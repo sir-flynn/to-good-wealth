@@ -45,7 +45,7 @@ next_change() {
 }
 
 step 'Whose account'
-echo "999999999999 arn:aws:iam::999999999999:user/flynn" >"$FAKE/identity"
+echo "999999999999 arn:aws:iam::999999999999:user/flynn.robinson" >"$FAKE/identity"
 check 'another account is refused' not deploy '' key
 check 'and says why' said 'is for account 999999999999'
 echo "$ACCOUNT_ID arn:aws:iam::$ACCOUNT_ID:root" >"$FAKE/identity"
