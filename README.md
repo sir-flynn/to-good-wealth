@@ -54,6 +54,7 @@ Every lesson is a decision with your own money on the table. Afterwards, the gam
 | **Insurance** | Which risks to cover | What you could pay for yourself may not need a policy |
 | **Interest rates** | Fix, or stay variable | What a forecast is worth, and what certainty costs |
 | **Credit score** | When to borrow and repay | How habits change the price of a loan |
+| **Hotel residency** | Move in, and when to leave | A good reason pays for a month or two. After that it is only comfort |
 | **Pension** | How much to put away | Why starting five paydays later costs so much |
 
 It is a game, not financial advice, and it takes itself about that seriously.

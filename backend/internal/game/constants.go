@@ -27,6 +27,7 @@ const (
 	kindBusiness    = "business"
 	kindShares      = "shares"
 	kindApproach    = "approach"
+	kindResidency   = "residency"
 
 	sizeSmall = "small"
 	sizeBig   = "big"

@@ -12,6 +12,7 @@ func (g *Game) escapeIfFree(p *Player) {
 	}
 	g.cashOut(p)
 	g.endCover(p)
+	g.endStay(p, stayEscaped)
 	g.payPension(p)
 	p.OuterIncome = p.Finances.Passive * outerIncomeMultiple
 	p.Cash += p.OuterIncome
@@ -22,18 +23,21 @@ func (g *Game) escapeIfFree(p *Player) {
 }
 
 func (g *Game) moveOuter(p *Player, steps int) {
+	paid := 0
 	for range steps {
 		p.Pos = (p.Pos + 1) % outerSize
 		space := g.state.Outer[p.Pos]
 		if space.Kind == kindPayday {
-			p.Cash += p.OuterIncome
-			g.log(p.ID, fmt.Sprintf("Payday for %s: %s.", p.Name, pounds(p.OuterIncome)))
+			paid = p.Finances.Cashflow
+			p.Cash += paid
+			g.log(p.ID, fmt.Sprintf("Payday for %s: %s.", p.Name, pounds(paid)))
+			g.monthInHotel(p)
 		}
 		if space.DreamID == p.DreamID && g.canBuyDream(p) {
 			break
 		}
 	}
-	g.landOuter(p)
+	g.landOuter(p, paid)
 }
 
 func (g *Game) canBuyDream(p *Player) bool {
@@ -41,12 +45,16 @@ func (g *Game) canBuyDream(p *Player) bool {
 	return p.Cash >= d.Price && len(p.Stamps) >= d.Stamps
 }
 
-func (g *Game) landOuter(p *Player) {
+// landOuter acts on the space the player stopped at; paid is the latest payday, for a landing on one.
+func (g *Game) landOuter(p *Player, paid int) {
 	space := &g.state.Outer[p.Pos]
 	switch space.Kind {
 	case kindPayday:
+		if g.offerResidency(p, paid) {
+			return
+		}
 		card := momentCard(kindPayday, "goodPayday")
-		card.Cashflow = p.OuterIncome
+		card.Cashflow = paid
 		g.show(p, card)
 	case kindVisit:
 		g.show(p, Card{

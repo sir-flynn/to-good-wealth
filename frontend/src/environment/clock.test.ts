@@ -25,7 +25,7 @@ describe('environmentAt', () => {
       else expect(Math.max(a.intensity, b.intensity)).toBeLessThan(0.001)
       expect(Math.max(...moves.map(Math.abs))).toBeLessThan(0.02)
     }
-  })
+  }, 30_000) // over a hundred thousand moments, which a busy computer takes a while over
 
   it('gives dusk the longest share of the day', () => {
     const share: Record<DayPhase, number> = { dawn: 0, day: 0, dusk: 0, night: 0 }

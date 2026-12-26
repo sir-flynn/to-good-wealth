@@ -171,6 +171,9 @@ type Player struct {
 	Pension Pension `json:"pension"`
 	years   []pensionYear
 
+	Residency *Residency `json:"residency,omitempty"` // the hotel they are living in
+	PastStay  *Residency `json:"pastStay,omitempty"`  // the last one they left
+
 	habits habits // this turn's, for the bank to judge at the start of the next
 }
 
@@ -221,6 +224,35 @@ type Card struct {
 	Floor  int     `json:"floor,omitempty"`
 
 	Approach *Approach `json:"approach,omitempty"`
+
+	Residency *Residency `json:"residency,omitempty"`
+}
+
+// Residency is a long stay in a hotel: on offer on a card, under way, or over. The bill comes every payday, whatever the month leads to.
+type Residency struct {
+	Place   Place       `json:"place"`
+	Nightly int         `json:"nightly"`
+	Nights  int         `json:"nights"`        // a month
+	Cost    int         `json:"cost"`          // a month
+	Fee     int         `json:"fee,omitempty"` // what one useful introduction pays, in The Grind
+	Longest int         `json:"longest"`       // months
+	Months  []StayMonth `json:"months"`        // so far
+	Spent   int         `json:"spent"`
+	Brought int         `json:"brought"`
+	// Once it is over.
+	Ended  string `json:"ended,omitempty"` // left, full, broke or escaped
+	Turn   int    `json:"turn,omitempty"`
+	Lesson string `json:"lesson,omitempty"`
+
+	useful bool
+	lesson string
+}
+
+// StayMonth is what a month in a hotel led to, if anything.
+type StayMonth struct {
+	Text    string `json:"text"`
+	Brought int    `json:"brought,omitempty"`
+	Stamp   string `json:"stamp,omitempty"`
 }
 
 // Insurance is a player's cover: what is on offer until they roll, what they pay for, and how earlier cover turned out.

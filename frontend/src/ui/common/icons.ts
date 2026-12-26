@@ -37,6 +37,7 @@ const KINDS: Record<CardKind, IconPaths> = {
   visit: plane,
   approach: { stroke: 'M12 24 H88 V78 H12 Z M12 24 L50 56 L88 24' },
   venture: bell,
+  residency: bell,
 }
 
 const CATEGORIES: Record<PlaceCategory, IconPaths> = {

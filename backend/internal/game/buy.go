@@ -40,11 +40,13 @@ func (g *Game) buy(p *Player, qty int) error {
 		g.win(p)
 	case kindApproach:
 		g.unmask(p, true)
+	case kindResidency:
+		g.moveIn(p, card)
 	}
 	return nil
 }
 
-var acceptable = []string{kindProperty, kindBusiness, kindSplurge, kindVisit, kindGiving, kindCompany, kindVenture, kindDream, kindApproach}
+var acceptable = []string{kindProperty, kindBusiness, kindSplurge, kindVisit, kindGiving, kindCompany, kindVenture, kindDream, kindApproach, kindResidency}
 
 func (g *Game) mayAccept(p *Player, card *Card, qty int) error {
 	switch {

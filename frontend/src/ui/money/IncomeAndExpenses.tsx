@@ -11,6 +11,7 @@ export function IncomeAndExpenses({ me }: { me: Player }) {
     ...(me.children > 0 ? [{ label: plural(me.children, 'child', 'children'), value: money(me.children * me.perChild) }] : []),
     ...me.loans.map((loan) => ({ label: `${loan.name} payment`, value: money(loan.payment) })),
     ...(me.insurance?.policies ?? []).filter(({ left }) => left > 0).map(({ name, premium }) => ({ label: name, value: money(premium), explain: 'Your insurance premium, until the last payment is made.' })),
+    ...(me.residency?.months.length ? [{ label: me.residency.place.name, value: money(me.residency.cost), explain: 'Your hotel. It comes out of every payday until you check out, which you can do at the start of your turn.' }] : []),
   ]
   const saved: Fact[] = pension > 0 ? [{ label: 'Into your pension', value: money(pension), explain: 'Not an expense, because it is still yours. It does not count against you when you leave The Grind, but you cannot spend it until then.' }] : []
   return (

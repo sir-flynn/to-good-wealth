@@ -1,0 +1,42 @@
+{
+  "grind": [
+    {"useful": true, "body": "Three firms in your line of work hold their away days here, one after another. A friend has given you the dates and the name of whoever books the help.", "lesson": "You knew who was coming and what they needed. That is a reason to be somewhere."},
+    {"useful": true, "body": "The hotel is refurbishing the east wing and keeps asking you small questions. The manager says the owner is in on Thursdays, and owns eleven more.", "lesson": "You were there for one person, and you knew which day to find them."},
+    {"useful": true, "body": "A regular client is living here while their house is rebuilt. They have more work than they can explain by email, and would like you down the corridor.", "lesson": "The work was there before you were. The room only put you next to it."},
+    {"useful": true, "body": "A trade fair is on next door, and this is where the buyers have breakfast. Last year you drove home each night and missed all of it.", "lesson": "The buyers were in one room for a short time. Being there mattered, and so did leaving when they did."},
+    {"useful": true, "body": "You have a big job to finish, a deadline, and a house with a drill next door. The client pays on delivery, and has two more waiting.", "lesson": "You bought quiet for a job with a fee on the end of it. Once it was done, so was the reason."},
+    {"useful": false, "body": "Successful people stay in places like this. Spend enough time in the lobby, looking like one, and something is bound to happen.", "lesson": "Something bound to happen, with no name and no date, is a hope. Hotels are full of people being hopeful at each other."},
+    {"useful": false, "body": "You have had a long year and you deserve it. There is a robe. You could think about your future in the robe.", "lesson": "There is nothing wrong with a treat. It was sold to you as a plan, and that is what made it dear."},
+    {"useful": false, "body": "An old colleague has posted a picture from the terrace. They look rested. They look, frankly, promoted.", "lesson": "You saw the picture. You did not see their bill, or who was paying it."},
+    {"useful": false, "body": "The loyalty scheme gives you a free night for every ten, and a small gold card. Members say it practically pays for itself.", "lesson": "Nine nights paid for the tenth. Spending more to save a little is still spending more."},
+    {"useful": false, "body": "It will be good for your image. People take you seriously when you ask them to meet you at your hotel.", "lesson": "They enjoyed the biscuits. Nobody has ever hired a lobby."}
+  ],
+  "goodLife": [
+    {"useful": true, "body": "The concierge has been here for thirty years and knows somebody everywhere. Guests who stay a while get taken along to things.", "lesson": "You paid to be near somebody who opens doors. They opened the good ones first."},
+    {"useful": true, "body": "A travel writer has the rooms above and is finishing a book. They hate going to places alone, and leave on Tuesdays.", "lesson": "Company with a plan took you further than a suite would have."},
+    {"useful": true, "body": "The hotel runs a small club for its residents. There is a list on the wall of where they are going next, and there are spaces on it.", "lesson": "The list was on the wall, with dates. That is as good as a reason gets."},
+    {"useful": true, "body": "An old friend is spending the season here before going home. They know every kitchen, harbour and back door for miles.", "lesson": "You came for the friend. The friend had only so many places to show you."},
+    {"useful": false, "body": "The suite has its own butler, two terraces and a bath with a view. You would never need to go out.", "lesson": "You would never need to go out, and so you did not. A passport fills up elsewhere."},
+    {"useful": false, "body": "It is the best suite in the building, and somebody else has asked about it. The manager thought you ought to know.", "lesson": "Somebody else has always asked about it. That was the sales pitch, not a reason."},
+    {"useful": false, "body": "It would be so much simpler. No house to run, no decisions, and somebody to fold the end of the paper into a point.", "lesson": "It was simpler. It was also one of the dearest ways there is to avoid buying milk."},
+    {"useful": false, "body": "Total privacy, a private lift, and staff who are trained never to introduce anybody. You will not be disturbed.", "lesson": "You were promised that nobody would introduce you to anybody. They were as good as their word."}
+  ],
+  "paid": [
+    "A conversation over breakfast turned into a paid job.",
+    "Somebody at the next table needed exactly what you do.",
+    "The person you came to meet had work for you, and paid promptly.",
+    "You were asked for a card, and then for an invoice."
+  ],
+  "stamped": [
+    "Another guest had a spare seat and would not hear of you staying in.",
+    "A friend of a friend was going, and there was room in the car.",
+    "Somebody knew the owner, and an evening became a story."
+  ],
+  "quiet": [
+    "Lovely towels. Nothing came of it.",
+    "The staff now know your name. Nobody else does.",
+    "You had the pool to yourself, which was nice, and rather the problem.",
+    "Everybody you met was also hoping to meet somebody.",
+    "Three good breakfasts and a long chat about parking."
+  ]
+}

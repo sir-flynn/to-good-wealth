@@ -1,6 +1,6 @@
 import type { Card } from '../../net/protocol'
 
-const OPTIONAL = new Set(['property', 'business', 'splurge', 'visit', 'giving', 'venture', 'dream', 'company', 'approach'])
+const OPTIONAL = new Set(['property', 'business', 'splurge', 'visit', 'giving', 'venture', 'dream', 'company', 'approach', 'residency'])
 
 /** Cards with a yes or no price. A venture somebody else owns is a compulsory stay, not an offer. */
 export const isOffer = (card: Card) => OPTIONAL.has(card.kind) && !card.ownerId

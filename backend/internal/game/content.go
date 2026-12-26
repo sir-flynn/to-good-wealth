@@ -78,6 +78,7 @@ type library struct {
 	rates       ratesContent
 	credit      map[string]string
 	pension     pensionContent
+	residency   residencyContent
 }
 
 // content is shared by every game and must never be modified.
@@ -102,6 +103,7 @@ var content = sync.OnceValue(func() *library {
 		rates:       mustRead[ratesContent]("rates"),
 		credit:      mustRead[map[string]string]("credit"),
 		pension:     mustRead[pensionContent]("pension"),
+		residency:   mustRead[residencyContent]("residency"),
 	}
 })
 

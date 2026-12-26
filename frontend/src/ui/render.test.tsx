@@ -132,6 +132,18 @@ describe('cards', () => {
     expect(watched).toContain('Bea put in £1,800 and lost it')
     expect(watched).not.toContain('Continue')
   })
+  it('a residency shows the monthly cost, and the way out once a payday has passed', () => {
+    const place = { id: 'the-grove', name: 'The Grove', category: 'hotel' as const, lat: 0, lng: 0 }
+    const residency = { place, nightly: 400, nights: 4, cost: 1600, fee: 2800, longest: 6, months: [], spent: 0, brought: 0 }
+    const offer = show(card({ kind: 'residency', title: 'The Grove', place, cost: 1600, residency }))
+    for (const words of ['4 nights at £400', 'Move in, £1,600 a month', 'You pay for the first month now', 'Go home']) expect(offer).toContain(words)
+    const turn = (months: { text: string }[]) => {
+      const guest = player({ residency: { ...residency, months, spent: 1600 } })
+      return read(<ActionPanel state={state([guest], { phase: 'roll' })} me={guest} moving={false} />)
+    }
+    expect(turn([])).not.toContain('Check out')
+    expect(turn([{ text: 'Lovely towels.' }])).toContain('Check out, save £1,600 a month')
+  })
   it('several things to sell still leave a way to decline', () => {
     const owner = player({ holdings: [holding(), holding({ id: 'h2' })] })
     expect(show(card({ kind: 'market', class: 'flat', mult: 135 }), owner)).toContain('Keep them')

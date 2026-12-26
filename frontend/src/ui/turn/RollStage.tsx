@@ -12,6 +12,7 @@ import { coverOf } from '../logic/insurance'
 import { canFix } from '../logic/rates'
 import { plural } from '../logic/words'
 import { RateNews } from '../rates/RateNews'
+import { HotelNews } from '../residency/HotelNews'
 import { useLayout } from '../useLayout'
 import { EscapeNote } from './EscapeNote'
 import { Stage } from './Stage'
@@ -27,7 +28,7 @@ export function RollStage({ me, state, act, busy }: Props) {
   const repay = repayHint(me)
   const pension = pensionHint(me)
   // Something that lapses when they roll takes the place of advice that will still be there next turn.
-  const deciding = Boolean(coverOf(me).quote || (state.rates && canFix(state.rates, me)))
+  const deciding = Boolean(coverOf(me).quote || me.residency || (state.rates && canFix(state.rates, me)))
   const wide = useLayout() === 'laptop' // where the money panel has a button for it
   return (
     <Stage
@@ -44,6 +45,7 @@ export function RollStage({ me, state, act, busy }: Props) {
     >
       {justEscaped && <EscapeNote me={me} />}
       {!deciding && <p className={text.body}>{rollHint(me, state)}</p>}
+      <HotelNews state={state} me={me} act={act} busy={busy} />
       <InsuranceNews state={state} me={me} act={act} busy={busy} />
       <RateNews state={state} me={me} />
       {credit && <p className={text.quiet}>{credit}</p>}

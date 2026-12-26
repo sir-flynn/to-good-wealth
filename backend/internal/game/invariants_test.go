@@ -110,6 +110,9 @@ func checkPlayer(t *testing.T, p *Player) {
 		}
 	}
 	checkCover(t, p)
+	if r := p.Residency; r != nil && (r.Months == nil || len(r.Months) >= residencyMonths || r.Spent != r.Cost*max(1, len(r.Months)) || r.Ended != "" || r.Lesson != "") {
+		t.Fatalf("bad residency: %+v", r)
+	}
 	names := map[string]bool{}
 	for _, stamp := range p.Stamps {
 		if names[stamp.Name] {
@@ -125,7 +128,7 @@ func randomAction(rng *rand.Rand, g *Game, id string) Action {
 	numbers := []int{0, 1, 2, 3, 5, 10, 1_000, 2_000, 10_000, -1, -1_000, 1<<63 - 1, -1 << 63}
 	number := func() int { return numbers[rng.IntN(len(numbers))] }
 	a := Action{
-		Type: pick("roll", "choose", "buy", "sell", "borrow", "repay", "invest", "divest", "insure", "settle", "haggle", "check", "fix", "pension", "done", "steal"),
+		Type: pick("roll", "choose", "buy", "sell", "borrow", "repay", "invest", "divest", "insure", "settle", "haggle", "check", "fix", "pension", "checkout", "done", "steal"),
 		Dice: rng.IntN(5), Size: pick(sizeSmall, sizeBig, ""), Qty: number(), Amount: number(),
 		LoanID: pick(bankLoanID, "car", "card", "yacht"),
 	}

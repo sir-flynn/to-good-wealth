@@ -31,6 +31,12 @@ export function GoodLifeProgress({ state, me, onShowDream }: Props) {
         <span>Each payday</span>
         <span>+{money(me.outerIncome)}</span>
       </p>
+      {me.residency && me.residency.months.length > 0 && (
+        <p className={styles.month}>
+          <span>{me.residency.place.name}</span>
+          <span>-{money(me.residency.cost)}</span>
+        </p>
+      )}
     </div>
   )
 }

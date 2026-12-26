@@ -1,12 +1,14 @@
 import type { Card, GameState, Player } from '../../net/protocol'
 import { CheckFirst } from '../approach/ApproachChoice'
 import { ApproachFacts } from '../approach/ApproachFacts'
+import { FactList } from '../common/FactList'
 import type { IconName } from '../common/icons'
 import text from '../common/text.module.css'
 import { CoverNote } from '../insurance/CoverNote'
 import { SellerNote } from '../haggling/SellerNote'
 import { isBought, isDeal } from '../logic/cardMoney'
 import { cardMoves } from '../logic/cardMoves'
+import { residencyFacts } from '../logic/residency'
 import { takenCopy } from '../logic/takenCopy'
 import { Stage } from '../turn/Stage'
 import type { ActionSender } from '../turn/useAction'
@@ -36,7 +38,8 @@ export function CardStage({ card, state, me, act, busy }: Props) {
       icon={icon}
       actions={moves.finish && <CardActions card={card} state={state} me={me} moves={moves} act={act} busy={busy} />}
     >
-      <p className={`${text.body} ${styles.story}`}>{card.body}</p>
+      {/* A residency's story is the clue to whether it is a good idea, so it always comes first. */}
+      <p className={card.residency ? text.body : `${text.body} ${styles.story}`}>{card.body}</p>
       <SellerNote card={card} mine={mine} />
       {card.kind === 'company' && <CompanyFacts card={card} />}
       {card.approach && mine ? (
@@ -44,7 +47,7 @@ export function CardStage({ card, state, me, act, busy }: Props) {
           <PriceLine card={card} />
           <CheckFirst approach={card.approach} me={me} act={act} busy={busy} />
         </div>
-      ) : <PriceLine card={card} />}
+      ) : (!card.residency || card.taken) && <PriceLine card={card} />}
       <CoverNote card={card} mine={mine} />
       <MonthlyLine card={card} />
       {!isBought(card) && <HardshipNote state={state} myId={me.id} />}
@@ -52,6 +55,7 @@ export function CardStage({ card, state, me, act, busy }: Props) {
       {card.approach && (
         <ApproachFacts card={card} approach={card.approach} watching={mine ? undefined : state.players.find((p) => p.id === state.turnId)?.name} />
       )}
+      {card.residency && !card.taken && <FactList facts={residencyFacts(card.residency)} />}
       {isDeal(card) && <DealFacts card={card} me={me} mine={mine} />}
       {card.kind === 'shares' && <ShareFacts card={card} />}
       {card.kind === 'dream' && mine && !moves.accept && <DreamNote state={state} me={me} />}

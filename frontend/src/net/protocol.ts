@@ -7,7 +7,7 @@ export type SpaceKind =
   | 'venture' | 'visit' | 'dream' | 'setback'
 export type CardKind =
   | 'property' | 'business' | 'shares' | 'market' | 'splurge' | 'bill' | 'giving' | 'baby' | 'redundancy'
-  | 'company' | 'payday' | 'venture' | 'visit' | 'dream' | 'setback' | 'approach'
+  | 'company' | 'payday' | 'venture' | 'visit' | 'dream' | 'setback' | 'approach' | 'residency'
 
 export type PlaceCategory = 'restaurant' | 'hotel' | 'bar' | 'club' | 'harbour' | 'airfield' | 'store' | 'landmark'
 
@@ -149,6 +149,9 @@ export interface Player {
   lastDeal?: DealResult
   credit?: Credit
   pension?: Pension
+  /** The hotel they are living in, and the last one they left. */
+  residency?: Residency
+  pastStay?: Residency
 }
 
 /** What a fixed rate saved over the last deals, or would have saved someone who did not take one. Below zero, it cost. */
@@ -218,6 +221,24 @@ export interface Card {
   floor?: number
   /** An offer from a stranger, which may be genuine or a scam. */
   approach?: Approach
+  /** An offer to live in a hotel. The first month is the card's cost. */
+  residency?: Residency
+}
+
+/** A long stay in a hotel: on offer on a card, under way, or over. The bill comes every payday, whatever the month leads to. */
+export interface Residency {
+  place: Place
+  nightly: number
+  nights: number // a month
+  cost: number // a month
+  fee?: number // what one useful introduction pays, in The Grind; in The Good Life it is a stamp
+  longest: number // months
+  months: { text: string; brought?: number; stamp?: string }[]
+  spent: number
+  brought: number
+  ended?: 'left' | 'full' | 'broke' | 'escaped'
+  turn?: number // when it ended
+  lesson?: string // once it is over
 }
 
 export type ClueKey = 'contact' | 'promise' | 'deadline' | 'payment' | 'secrecy'
@@ -359,6 +380,7 @@ export type GameAction =
   | { type: 'check' } // pay to have a stranger's offer looked into
   | { type: 'fix' } // take the fixed rate on offer, on your own turn
   | { type: 'pension'; amount: number } // percent of salary to put away each payday, on your own turn
+  | { type: 'checkout' } // leave the hotel you are living in, on your own turn, before rolling
   | { type: 'done' }
 
 export type ClientMessage =

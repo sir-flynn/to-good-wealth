@@ -35,6 +35,8 @@ type decks struct {
 	startUps    *deck[deal]
 	company     map[int]*deck[companyEvent] // by the stage of the business
 	plans       *deck[plan]
+	stays       *deck[stayReason] // reasons to live in a hotel, in The Grind and then in The Good Life
+	suites      *deck[stayReason]
 }
 
 // New opens a room in the lobby. The generator is injected so tests can replay a game.

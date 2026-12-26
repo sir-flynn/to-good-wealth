@@ -8,7 +8,8 @@ import (
 // refresh recalculates the derived figures. Call it after anything that changes income or outgoings.
 func (p *Player) refresh() {
 	if p.Ring == ringOuter {
-		p.Finances = Finances{Passive: p.OuterIncome, Income: p.OuterIncome, Cashflow: p.OuterIncome}
+		bill := p.hotelBill()
+		p.Finances = Finances{Passive: p.OuterIncome, Income: p.OuterIncome, Expenses: bill, Cashflow: p.OuterIncome - bill}
 		return
 	}
 	f := Finances{Expenses: p.Tax + p.Living + p.Children*p.PerChild}
@@ -19,7 +20,7 @@ func (p *Player) refresh() {
 		p.Loans[i].Payment, _ = p.repriced(l, p.Rate)
 		f.Expenses += p.Loans[i].Payment
 	}
-	f.Expenses += p.premiums()
+	f.Expenses += p.premiums() + p.hotelBill()
 	f.Income = p.Salary + f.Passive
 	f.Cashflow = f.Income - f.Expenses
 	p.savePension(&f)
@@ -110,7 +111,11 @@ func (g *Game) charge(p *Player, cost int) {
 
 // freshStartIfSunk is the kinder alternative to elimination.
 func (g *Game) freshStartIfSunk(p *Player) {
-	if p.Finances.Cashflow >= 0 || p.Cash >= -p.Finances.Cashflow {
+	sunk := func() bool { return p.Finances.Cashflow < 0 && p.Cash < -p.Finances.Cashflow }
+	if sunk() && p.Residency != nil {
+		g.endStay(p, stayBroke) // the hotel goes before everything else does
+	}
+	if !sunk() {
 		return
 	}
 	fresh := &FreshStart{Sold: make([]string, 0, len(p.Holdings)), Cash: content().profession(p.Profession).Savings}

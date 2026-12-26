@@ -27,6 +27,8 @@ export function takenCopy(card: Card, myId: string): string | null {
       return card.ownerId === myId ? 'You own a stake here, and it is stamped in your passport.' : 'Stamped in your passport.'
     case 'company':
       return companyNews(card)
+    case 'residency':
+      return 'You have moved in. The first month is paid for, and you can check out at the start of any turn after your next payday.'
     default:
       return 'Bought. It is on your books now.'
   }

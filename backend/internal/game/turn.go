@@ -46,6 +46,8 @@ func (g *Game) Apply(playerID string, a Action) error {
 		return g.fix(p)
 	case "pension":
 		return g.setPension(p, a.Amount)
+	case "checkout":
+		return g.checkOut(p)
 	case "done":
 		return g.done(p)
 	}

@@ -62,6 +62,11 @@ func TestCopyStaysOnBrand(t *testing.T) {
 		lines = append(lines, why)
 	}
 	lines = append(lines, slices.Concat(c.pension.Good, c.pension.Bad)...)
+	stays := c.residency
+	lines = append(lines, slices.Concat(stays.Paid, stays.Stamped, stays.Quiet)...)
+	for _, r := range slices.Concat(stays.Grind, stays.GoodLife) {
+		lines = append(lines, r.Body, r.Lesson)
+	}
 	for _, line := range lines {
 		if hit := banned.FindString(line); hit != "" {
 			t.Errorf("%q does not belong in %q", hit, line)

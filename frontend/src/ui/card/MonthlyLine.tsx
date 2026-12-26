@@ -4,6 +4,7 @@ import text from '../common/text.module.css'
 
 const MEANING: Partial<Record<CardKind, (amount: number) => string>> = {
   payday: (amount) => (amount < 0 ? `${money(-amount)} went out.` : `${money(amount)} came in.`),
+  residency: (amount) => `Your payday: ${money(amount)} came in.`,
   baby: (amount) => `Expenses go up by ${money(-amount)} a month.`,
 }
 

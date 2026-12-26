@@ -20,6 +20,7 @@ func (g *Game) innerPayday(p *Player) int {
 	defer g.agePension(p, true, month.Pension)
 	g.tallyDeal(p)
 	p.notePayday()
+	g.monthInHotel(p) // first, so that anything it brings in helps to pay the bill
 	g.log(p.ID, fmt.Sprintf("Payday for %s: %s.", p.Name, pounds(flow)))
 	if flow >= 0 {
 		p.Cash += flow
@@ -50,6 +51,9 @@ func (g *Game) landInner(p *Player, paid int) {
 	case kindCompany:
 		g.landCompany(p)
 	case kindSplurge:
+		if g.offerResidency(p, 0) {
+			return
+		}
 		place := g.drawSplurge(p)
 		g.show(p, Card{Kind: kind, Title: place.Name, Body: outingBody(place), Place: &place, Cost: outingCost(place)})
 	case kindGiving:
@@ -102,7 +106,7 @@ func (g *Game) landBaby(p *Player) {
 
 func (g *Game) landRedundancy(p *Player) {
 	card := momentCard(kindRedundancy, "redundancy")
-	card.Cost = p.Finances.Expenses
+	card.Cost = p.Finances.Expenses - p.hotelBill() // that is only ever paid on a payday
 	p.SkipTurns = turnsMissed
 	g.log(p.ID, fmt.Sprintf("%s was made redundant.", p.Name))
 	card.Covered = g.claim(p, kindRedundancy, card.Cost)

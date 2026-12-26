@@ -10,6 +10,7 @@ const STEPS = [
   { title: 'Fix your rate, or take your chances', text: 'What a mortgage or a bank loan costs moves with the bank\'s interest rate. Now and then you can fix yours: it costs a little more, and nothing can change it until the deal ends. The forecast hints at which way the rate will go.' },
   { title: 'Mind your credit score', text: 'It is how far the bank trusts you, and it sets what a bank loan costs. Meeting paydays while you owe the bank raises it. Being forced to borrow, or asking for loans close together, lowers it. Money and loans shows why it moved.' },
   { title: 'Think about later', text: 'Your job comes with a pension. Under Money and loans you can put part of your salary away each payday, and your employer adds to it. It grows, but it is locked until you leave The Grind, and until then it buys nothing.' },
+  { title: 'Live in a hotel, for a while', text: 'A hotel may offer you a residency. You pay every month until you check out. With a good reason to be there, the first month or two can lead to work or, in The Good Life, to passport stamps. After that you are mostly paying for the towels.' },
   { title: 'Enjoy The Good Life', text: 'The outer ring has bigger paydays, stakes in hotels, and places worth going. You can visit them on the way round.' },
   { title: 'Buy your dream', text: 'You need its deposit, or the money to set aside for it, in cash, and enough passport stamps. Reach or pass its space with both and it is yours. First to do it wins.' },
 ]
@@ -20,7 +21,7 @@ const SPACES: { icon: IconName; text: string }[] = [
   { icon: 'kind:market', text: 'Market. A buyer may want something you own.' },
   { icon: 'kind:approach', text: 'A stranger with an offer. They may turn up at the market when there is nothing to sell. Some are genuine and some are scams, so weigh up the clues, and pay for a check if you are not sure.' },
   { icon: 'kind:company', text: 'Company. Start a business, grow it, and ring the bell when it joins the stock market. Not every year is a good one.' },
-  { icon: 'kind:splurge', text: 'Splurge. Pay for a treat and earn a passport stamp.' },
+  { icon: 'kind:splurge', text: 'Splurge. Pay for a treat and earn a passport stamp. Now and then a hotel asks you to stay for longer.' },
   { icon: 'kind:bill', text: 'Bill. It has to be paid.' },
   { icon: 'kind:giving', text: 'Giving. Give some away, then roll extra dice for three turns.' },
   { icon: 'kind:baby', text: 'Baby. A new arrival, and higher expenses.' },

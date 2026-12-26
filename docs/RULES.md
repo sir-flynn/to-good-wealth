@@ -65,6 +65,14 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   the pot into own money, employer's money and growth, and gives what the same years would have paid from the first payday, and
   with a start five paydays later.
 - **Splurge**: a real place we love. Optional: go (pay, gain that place's stamp) or stay in (nothing).
+- **Residency**: 35% of splurges, for anyone not already living in a hotel, are an offer to stay in one that is not on the board. It is the cheapest room
+  (£400 to £650 a night, set for each hotel) for 2 to 10 nights a month, about 40-70% of salary. Moving in pays the first month and gains the stamp.
+  From the second payday the bill is a monthly expense, so it can hold a player back from The Good Life. Each payday, the month either leads to a
+  paid job worth 130-220% of the bill, or to nothing. The card's words give the reason to go, and half the reasons are good ones: a named person, a date,
+  work already waiting. With a good reason the chances are 85, 60, 30, 10, 5 and 5% from the first month to the sixth. With a poor one they are 20, 10
+  and then 5%. So one or two months for a good reason usually pay, and staying on does not. Clients are not told which kind it was until the stay is over.
+  `checkout`, before rolling, ends it with nothing more to pay. It also ends after six months, on leaving The Grind, and as soon as a cost leaves
+  cash below one month's shortfall, before any fresh start. Redundancy does not charge for the hotel. `pastStay` then gives the sums and the lesson.
 - **Bill**: compulsory cost.
 - **Giving**: optionally give 10% of salary for 3 boost turns and a "Gave back" stamp.
 - **Baby**: +1 child (max 3) adding `perChild` expense a month.
@@ -112,7 +120,10 @@ A place that is also a dream on the board (same id) is never a venture, visit or
 - `dreams` in the state is the whole catalogue in the lobby and only the six on the board once play starts.
 
 - Roll 2 dice (boost: choose 1, 2 or 3).
-- **Payday**: pass or land, receive `outerIncome`.
+- **Payday**: pass or land, receive `outerIncome`, less any hotel bill.
+- **Residency**: 60% of landings on a payday, for anyone not already living in a hotel, bring the offer of a suite. It works as in The Grind, but it is
+  every night of the month at £1,200 to £2,000 (£36,000 to £60,000 a payday), and a month that leads to something brings a stamp from a place not on the
+  board, not money. It is good value for somebody short of stamps and poor value for somebody short of cash.
 - **Venture**: unowned: buy a stake for `price`, adds `income` to outerIncome and gains the stamp. Owned by another player: compulsory stay, pay
   10% of price to the owner (capped at your cash) and gain the stamp. Your own: free stay, gain the stamp.
 - **Visit**: pay `cost`, gain the stamp. Optional.
@@ -134,5 +145,5 @@ pair that wins most often does so more than 1.6 times as often as the pair that 
 `roll` -> (inner opportunity: `choose`) -> `card` -> next player's `roll`. Every landing produces a card, including payday.
 In `card`, `waiting` lists players who still have to respond: the current player, plus holders who could sell. Each may act, then
 sends `done`. When `waiting` is empty the turn passes. A skipped turn is logged and passed automatically.
-Target length: every game is won, none stalls, and nobody takes more than 120 turns. Bots take a median of 62 turns each with two
+Target length: every game is won, none stalls, and nobody takes more than 120 turns. Bots take a median of 63 turns each with two
 players, 53 with four and 48 with six, over 600 games of each.

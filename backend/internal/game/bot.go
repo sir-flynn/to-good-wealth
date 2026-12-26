@@ -23,6 +23,9 @@ func (g *Game) BotAction(id string) Action {
 	}
 	switch g.state.Phase {
 	case phaseRoll:
+		if a, ok := g.botCheckOut(p); ok {
+			return a
+		}
 		if a, ok := botRepayment(p); ok {
 			return a
 		}
