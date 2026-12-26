@@ -1,0 +1,112 @@
+package game
+
+import "fmt"
+
+func (g *Game) moveInner(p *Player, steps int) {
+	paid := 0
+	for range steps {
+		p.Pos = (p.Pos + 1) % innerSize
+		if g.state.Inner[p.Pos].Kind == kindPayday {
+			paid = g.innerPayday(p)
+		}
+	}
+	g.landInner(p, paid)
+}
+
+// innerPayday returns what was paid, because settling a negative payday can change the monthly figures.
+func (g *Game) innerPayday(p *Player) int {
+	month := g.monthOfCover(p)
+	flow := month.Cashflow
+	defer g.agePension(p, true, month.Pension)
+	g.tallyDeal(p)
+	p.notePayday()
+	g.log(p.ID, fmt.Sprintf("Payday for %s: %s.", p.Name, pounds(flow)))
+	if flow >= 0 {
+		p.Cash += flow
+	} else {
+		g.charge(p, -flow)
+	}
+	return flow
+}
+
+// landInner acts on the space the player stopped at; paid is the latest payday, for a landing on one.
+func (g *Game) landInner(p *Player, paid int) {
+	switch kind := g.state.Inner[p.Pos].Kind; kind {
+	case kindOpportunity:
+		g.state.Phase = phaseChoose
+	case kindPayday:
+		card := momentCard(kind, "payday")
+		if paid < 0 {
+			card = momentCard(kind, "shortPayday")
+		}
+		card.Cashflow = paid
+		g.show(p, card)
+	case kindMarket:
+		offer := g.decks.market.draw()
+		buyer := Card{Kind: kind, Title: offer.Title, Body: offer.Body, Class: offer.Class, Mult: offer.Mult}
+		if !g.approached(p, buyer) {
+			g.show(p, buyer)
+		}
+	case kindCompany:
+		g.landCompany(p)
+	case kindSplurge:
+		place := g.drawSplurge(p)
+		g.show(p, Card{Kind: kind, Title: place.Name, Body: outingBody(place), Place: &place, Cost: outingCost(place)})
+	case kindGiving:
+		card := momentCard(kind, "giving")
+		card.Cost = p.Salary / 10
+		g.show(p, card)
+	case kindBill:
+		b := g.decks.bills.draw()
+		g.log(p.ID, fmt.Sprintf("%s paid a bill of %s.", p.Name, pounds(b.Cost)))
+		covered := g.claim(p, b.Title, b.Cost)
+		g.charge(p, b.Cost)
+		g.show(p, Card{Kind: kind, Title: b.Title, Body: b.Body, Cost: b.Cost, Covered: covered})
+	case kindBaby:
+		g.landBaby(p)
+	case kindRedundancy:
+		g.landRedundancy(p)
+	}
+}
+
+func momentCard(kind, name string) Card {
+	m := content().moments[name]
+	return Card{Kind: kind, Title: m.Title, Body: m.Body}
+}
+
+// drawSplurge looks for somewhere the player has not been, so going always earns a stamp while any place is left.
+func (g *Game) drawSplurge(p *Player) Place {
+	place := g.decks.splurges.draw()
+	for range g.decks.splurges.items {
+		if !p.hasStamp(place.Name) {
+			break
+		}
+		place = g.decks.splurges.draw()
+	}
+	return place
+}
+
+func (g *Game) landBaby(p *Player) {
+	if p.Children >= maxChildren {
+		g.show(p, momentCard(kindBaby, "fullHouse"))
+		return
+	}
+	p.Children++
+	p.refresh()
+	g.log(p.ID, fmt.Sprintf("%s welcomed a baby.", p.Name))
+	g.freshStartIfSunk(p)
+	card := momentCard(kindBaby, "baby")
+	card.Cashflow = -p.PerChild
+	g.show(p, card)
+}
+
+func (g *Game) landRedundancy(p *Player) {
+	card := momentCard(kindRedundancy, "redundancy")
+	card.Cost = p.Finances.Expenses
+	p.SkipTurns = turnsMissed
+	g.log(p.ID, fmt.Sprintf("%s was made redundant.", p.Name))
+	card.Covered = g.claim(p, kindRedundancy, card.Cost)
+	g.charge(p, card.Cost)
+	g.agePension(p, false, 0) // no salary, but the pot has its year all the same
+	g.show(p, card)
+}

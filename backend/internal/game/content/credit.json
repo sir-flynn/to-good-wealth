@@ -1,0 +1,12 @@
+{
+  "paidBank": "You met a payday with a bank loan to pay. Dull, reliable, and just what the bank likes to see.",
+  "paidOthers": "You kept up the payments on your other loans. Word gets round.",
+  "recovering": "A payday met from your own money. Old troubles fade.",
+  "cleared": "You cleared a loan. One less thing for the bank to fret about.",
+  "clearedEarly": "You cleared your bank loan early. That saved you money, but gave the bank few payments to judge you by.",
+  "asked": "You asked the bank for a loan. Every request leaves a small mark.",
+  "askedAgain": "You asked for another loan soon after the last. To a bank, that looks like worry.",
+  "stretched": "Your bank loan takes most of what you can spare. A small surprise could tip you over.",
+  "forced": "You had to borrow for a cost you could not cover.",
+  "freshStart": "You took a fresh start and the bank wrote off its loan. It forgives slowly, but it does forgive."
+}

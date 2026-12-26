@@ -1,0 +1,16 @@
+.button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--plaster);
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--plum);
+}

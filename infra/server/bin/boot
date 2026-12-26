@@ -1,0 +1,42 @@
+#!/bin/bash
+# Turns a bare machine into the game server: updates it, installs the current bundle, and only then reports healthy to
+# CloudFormation. It may reboot once on the way and carry on. bin/boot-result reports any failure.
+set -Eeuo pipefail
+cd /opt/tgw/lib
+. ./common.sh
+. ./system.sh
+
+OLDEST_AGENT=3.3.2746.0 # earlier ones do not pass the release document's values as environment variables
+PACKAGES=(amazon-cloudwatch-agent amazon-ssm-agent aws-cfn-bootstrap awscli-2 dnf-plugins-core jq logrotate openssl tar)
+
+take_lock 600 || die 'Something else holds the lock'
+log INFO 'First boot: updating the system'
+dnf --assumeyes --quiet --releasever=latest install "${PACKAGES[@]}"
+update_system
+if reboot_needed && [ ! -e "$STATE/boot-rebooted" ]; then
+  touch "$STATE/boot-rebooted"
+  log INFO 'First boot: rebooting to finish the update'
+  systemctl reboot
+  exit 0
+fi
+
+agent=$(rpm --query --queryformat '%{VERSION}' amazon-ssm-agent)
+[ "$(printf '%s\n' "$OLDEST_AGENT" "$agent" | sort --version-sort | head -1)" = "$OLDEST_AGENT" ] ||
+  die "SSM Agent $agent is too old to take releases"
+systemctl is-active --quiet amazon-ssm-agent || die 'SSM Agent is not running, so no release could reach this server'
+
+log INFO 'First boot: starting the log agent'
+/opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl -a fetch-config -m ec2 -s \
+  -c file:/opt/tgw/config/cloudwatch-agent.json
+systemctl is-active --quiet amazon-cloudwatch-agent || die 'The log agent is not running'
+
+aws s3api get-object --bucket "$BUCKET" --key current "$RUN/current" >/dev/null || die 'Could not read which bundle is current'
+commit=$(tr -d '[:space:]' <"$RUN/current")
+log INFO "First boot: installing $commit"
+/opt/tgw/bin/release "$commit" first
+
+systemctl enable --quiet "$GAME_UNIT"
+systemctl enable --quiet --now tgw-watchdog.timer tgw-heartbeat.timer tgw-os-update.timer logrotate.timer
+systemctl disable --quiet tgw-boot.service
+/opt/aws/bin/cfn-signal --exit-code 0 --stack "$STACK" --resource Server --region "$AWS_DEFAULT_REGION"
+log INFO 'First boot finished'

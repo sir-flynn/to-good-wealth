@@ -1,0 +1,18 @@
+.waiting {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  color: var(--quiet);
+  font-size: 15px;
+}
+
+.time,
+.urgent {
+  font-variant-numeric: tabular-nums;
+}
+
+.urgent {
+  color: var(--lamplight);
+  font-weight: 600;
+}

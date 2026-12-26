@@ -1,0 +1,100 @@
+.groups {
+  grid-area: grid;
+  display: grid;
+  gap: 18px;
+  align-content: start;
+}
+
+.title {
+  margin-bottom: 6px;
+  color: var(--quiet);
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.cells {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 10px 8px;
+}
+
+.cell {
+  position: relative;
+  display: block;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+  /* moving by keyboard must not bring a picture up underneath the chosen dream */
+  scroll-margin: calc(var(--detail-height) + 36px) 0 16px;
+}
+
+.frame {
+  position: relative;
+  display: block;
+}
+
+.frame::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+}
+
+.cell:hover .frame::after {
+  box-shadow: inset 0 0 0 2px var(--quiet);
+}
+
+.cell:has(:checked) .frame::after {
+  box-shadow: inset 0 0 0 3px var(--lamplight);
+}
+
+.cell:has(:focus-visible) .frame {
+  outline: 2px solid var(--plaster);
+  outline-offset: 2px;
+}
+
+.name {
+  display: block;
+  margin-top: 5px;
+  color: var(--soft);
+  font-size: 14px;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.cell:has(:checked) .name {
+  color: var(--plaster);
+  font-weight: 600;
+}
+
+/* The colours of the other players who are saving for it. */
+.pickedBy {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  gap: 3px;
+  padding: 5px;
+  background: var(--dusk);
+}
+
+.pickedBy > span {
+  width: 10px;
+  height: 14px;
+}
+
+/* Phone, upright: nor may it leave a picture behind the start bar. */
+@media (orientation: portrait) and (max-width: 767px) {
+  .input {
+    scroll-margin-bottom: calc(96px + var(--safe-bottom));
+  }
+}

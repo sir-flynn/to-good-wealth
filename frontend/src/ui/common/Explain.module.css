@@ -1,0 +1,48 @@
+/* The bubble hangs from the nearest positioned line, so it always has that line's full width. */
+.explain {
+  display: inline-block;
+  margin-left: 6px;
+}
+
+.button {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--quiet);
+  border-radius: 50%;
+  background: none;
+  color: var(--soft);
+  font: 600 12px/1 inherit;
+  font-size: 12px;
+  cursor: help;
+}
+
+/* Room enough for a thumb, without pushing the lines apart. */
+.button::after {
+  content: '';
+  position: absolute;
+  inset: -12px;
+}
+
+.button:hover,
+.button[aria-expanded='true'] {
+  border-color: var(--lamplight);
+  color: var(--lamplight);
+}
+
+.bubble {
+  position: absolute;
+  z-index: 2;
+  top: 100%;
+  left: 0;
+  right: 0;
+  padding: 10px 14px;
+  background: var(--plaster);
+  color: var(--dusk);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: left;
+  pointer-events: none;
+}

@@ -1,0 +1,64 @@
+.layout {
+  position: absolute;
+  inset: 0;
+}
+
+.top {
+  position: absolute;
+  inset: 0 32px auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.corner {
+  flex: none;
+  width: min-content;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 64px;
+  padding: 0 8px 0 18px;
+  background: var(--dusk);
+}
+
+.logo {
+  width: 40px;
+  margin-right: 8px;
+}
+
+.log {
+  position: absolute;
+  bottom: 32px;
+  left: 32px;
+  width: 300px;
+}
+
+/* Bottom aligned, so the money panel never moves and cards grow upwards into the sky. */
+.side {
+  position: absolute;
+  top: 76px;
+  right: 32px;
+  bottom: 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 16px;
+  width: 320px;
+  pointer-events: none;
+}
+
+@media (max-height: 720px) {
+  .side {
+    bottom: 16px;
+    gap: 8px;
+  }
+
+  .log {
+    bottom: 16px;
+  }
+}

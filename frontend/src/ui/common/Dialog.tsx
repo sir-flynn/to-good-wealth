@@ -1,0 +1,48 @@
+import { useId, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { audio } from '../../audio'
+import { IconButton } from './IconButton'
+import styles from './Dialog.module.css'
+
+interface Props { title: string; onClose: () => void; children: ReactNode }
+
+/** A side sheet on wide screens and a bottom sheet on a tall phone. The browser traps focus and restores it. */
+export function Dialog({ title, onClose, children }: Props) {
+  const ref = useRef<HTMLDialogElement>(null)
+  const titleId = useId()
+
+  // A layout effect closes it while it is still in the page, which is what lets the browser hand focus back.
+  useLayoutEffect(() => {
+    const dialog = ref.current
+    dialog?.showModal()
+    audio.play('ui-panel-open')
+    return () => dialog?.close()
+  }, [])
+
+  const close = () => {
+    audio.play('ui-panel-close')
+    onClose()
+  }
+
+  return (
+    <dialog
+      ref={ref}
+      className={styles.dialog}
+      aria-labelledby={titleId}
+      onCancel={(event) => {
+        event.preventDefault()
+        close()
+      }}
+      onClick={(event) => {
+        if (event.target === ref.current) close()
+      }}
+    >
+      <div className={styles.sheet}>
+        <header className={styles.header}>
+          <h2 id={titleId}>{title}</h2>
+          <IconButton icon="close" label="Close" onClick={close} />
+        </header>
+        <div className={styles.body}>{children}</div>
+      </div>
+    </dialog>
+  )
+}

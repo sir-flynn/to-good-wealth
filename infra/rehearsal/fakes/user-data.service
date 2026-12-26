@@ -1,0 +1,12 @@
+# Does what cloud-init does: runs the user data on the first start only.
+[Unit]
+Description=User data
+ConditionPathExists=!/var/lib/user-data-ran
+
+[Service]
+Type=oneshot
+ExecStartPre=/usr/bin/touch /var/lib/user-data-ran
+ExecStart=/bin/bash /fake/user-data.sh
+
+[Install]
+WantedBy=multi-user.target

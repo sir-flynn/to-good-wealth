@@ -1,0 +1,156 @@
+import {
+  type BufferGeometry, Color, DirectionalLight, type Material, Mesh, MeshStandardMaterial, NeutralToneMapping,
+  OrthographicCamera, PerspectiveCamera, PMREMGenerator, Scene, Vector3, WebGLRenderer, type WebGLRenderTarget,
+} from 'three'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+import type { PieceId } from '../../net/protocol'
+import { makeFinishes } from '../kit/finishes'
+import { turned } from '../kit/surfaces'
+import { sculpt } from '../sculpt'
+
+const LARGEST = 640
+const THREE_QUARTER = 0.85
+/** The turning stone under the preview; it keeps the frame steady whichever way a piece faces. */
+const STONE_RADIUS = 0.42
+const STONE_DEPTH = 0.05
+/** How far the preview looks down, in radians. */
+const TILT = 0.4
+/** Room left around a piece in its picture. */
+const MARGIN = 1.12
+
+/** One small offscreen renderer shared by every picture in the picker. Nothing in it is shared with the main scene. */
+export class Studio {
+  private readonly renderer = new WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' })
+  private readonly scene = new Scene()
+  private readonly surroundings: WebGLRenderTarget
+  private readonly geometries = new Map<PieceId, BufferGeometry>()
+  private readonly subject = new Mesh<BufferGeometry, Material[]>()
+  private readonly stone = new Mesh(
+    turned([[STONE_RADIUS, -STONE_DEPTH], [STONE_RADIUS, -0.01], [STONE_RADIUS - 0.012, 0], [0, 0]], 64),
+    new MeshStandardMaterial({ color: '#A183A6', roughness: 0.75 }),
+  )
+  private readonly portrait = new PerspectiveCamera(24, 1, 0.1, 10)
+  private readonly icon = new OrthographicCamera()
+  private colour = ''
+
+  constructor() {
+    this.renderer.setSize(LARGEST, LARGEST, false)
+    this.renderer.toneMapping = NeutralToneMapping
+    this.renderer.shadowMap.enabled = true
+    const pmrem = new PMREMGenerator(this.renderer)
+    const room = new RoomEnvironment()
+    this.surroundings = pmrem.fromScene(room, 0.04)
+    room.dispose()
+    pmrem.dispose()
+    this.scene.environment = this.surroundings.texture
+    this.scene.environmentIntensity = 0.5
+
+    const key = new DirectionalLight(new Color('#ffe0cf'), 2)
+    key.position.set(-2.5, 4, 2.5)
+    key.castShadow = true
+    key.shadow.mapSize.set(1024, 1024)
+    key.shadow.normalBias = 0.01
+    Object.assign(key.shadow.camera, { left: -0.8, right: 0.8, top: 0.8, bottom: -0.8, near: 1, far: 9 })
+    const fill = new DirectionalLight(new Color('#c9a8e0'), 1)
+    fill.position.set(3, 2, 2)
+
+    this.stone.receiveShadow = this.subject.receiveShadow = this.subject.castShadow = true
+    this.scene.add(key, fill, this.stone, this.subject)
+    this.icon.position.set(0, 1.6, 3)
+    this.icon.lookAt(0, 0, 0)
+    this.icon.updateMatrixWorld()
+  }
+
+  thumbnail(piece: PieceId, colour: string, target: HTMLCanvasElement) {
+    this.pose(piece, colour, THREE_QUARTER)
+    this.stone.visible = false
+    this.frameIcon()
+    this.expose(target, this.icon)
+  }
+
+  /** The piece on a stone from the board, turned by `angle` from its best side. */
+  preview(piece: PieceId, colour: string, angle: number, target: HTMLCanvasElement) {
+    this.pose(piece, colour, THREE_QUARTER + angle)
+    this.stone.visible = true
+    this.portrait.aspect = target.width / target.height
+    const top = this.subject.geometry.boundingBox?.max.y ?? 0
+    const height = (top + STONE_DEPTH) * Math.cos(TILT) + STONE_RADIUS * 2 * Math.sin(TILT)
+    const extent = Math.max(height, (STONE_RADIUS * 2) / this.portrait.aspect) * MARGIN
+    const distance = extent / 2 / Math.tan((this.portrait.fov * Math.PI) / 360) + STONE_RADIUS / 2
+    const middle = (top - STONE_DEPTH) / 2
+    this.portrait.position.set(0, middle + distance * Math.sin(TILT), distance * Math.cos(TILT))
+    this.portrait.lookAt(0, middle, 0)
+    this.portrait.updateProjectionMatrix()
+    this.expose(target, this.portrait)
+  }
+
+  dispose() {
+    for (const geometry of this.geometries.values()) geometry.dispose()
+    this.releaseFinishes()
+    this.stone.geometry.dispose()
+    this.stone.material.dispose()
+    this.surroundings.dispose()
+    this.renderer.dispose()
+    this.renderer.forceContextLoss()
+  }
+
+  private pose(piece: PieceId, colour: string, yaw: number) {
+    let geometry = this.geometries.get(piece)
+    if (!geometry) {
+      geometry = sculpt(piece, 'high')
+      geometry.computeBoundingBox()
+      this.geometries.set(piece, geometry)
+    }
+    if (colour !== this.colour) {
+      this.releaseFinishes()
+      this.subject.material = makeFinishes(colour, 'high')
+      this.colour = colour
+    }
+    this.subject.geometry = geometry
+    this.subject.rotation.y = this.stone.rotation.y = yaw
+    this.subject.updateMatrixWorld()
+  }
+
+  private releaseFinishes() {
+    if (this.colour) for (const material of this.subject.material) material.dispose()
+  }
+
+  /** Fits the thumbnail camera to the outline of the piece, so each one fills its cell. */
+  private frameIcon() {
+    const position = this.subject.geometry.getAttribute('position')
+    const toView = this.icon.matrixWorldInverse.clone().multiply(this.subject.matrixWorld)
+    const low = new Vector3(Infinity, Infinity, 0)
+    const high = new Vector3(-Infinity, -Infinity, 0)
+    const point = new Vector3()
+    for (let i = 0; i < position.count; i++) {
+      point.fromBufferAttribute(position, i).applyMatrix4(toView)
+      low.min(point)
+      high.max(point)
+    }
+    const half = (Math.max(high.x - low.x, high.y - low.y) / 2) * MARGIN
+    const [x, y] = [(low.x + high.x) / 2, (low.y + high.y) / 2]
+    Object.assign(this.icon, { left: x - half, right: x + half, bottom: y - half, top: y + half, near: 0.1, far: 10 })
+    this.icon.updateProjectionMatrix()
+  }
+
+  private expose(target: HTMLCanvasElement, camera: OrthographicCamera | PerspectiveCamera) {
+    const { width, height } = target
+    this.renderer.setViewport(0, 0, width, height)
+    this.renderer.setScissor(0, 0, width, height)
+    this.renderer.setScissorTest(true)
+    this.renderer.render(this.scene, camera)
+    const picture = target.getContext('2d')
+    picture?.clearRect(0, 0, width, height)
+    // The viewport sits at the bottom left of the drawing buffer.
+    picture?.drawImage(this.renderer.domElement, 0, LARGEST - height, width, height, 0, 0, width, height)
+  }
+}
+
+/** Matches a canvas to its size on the page, a little over-sampled on plain screens, within what the studio can render. */
+export function fitCanvas(canvas: HTMLCanvasElement) {
+  const sharp = Math.min(Math.max(devicePixelRatio, 1.5), 2, LARGEST / Math.max(canvas.clientWidth, canvas.clientHeight, 1))
+  const width = Math.max(1, Math.round(canvas.clientWidth * sharp))
+  const height = Math.max(1, Math.round(canvas.clientHeight * sharp))
+  if (canvas.width !== width) canvas.width = width
+  if (canvas.height !== height) canvas.height = height
+}

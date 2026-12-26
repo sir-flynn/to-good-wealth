@@ -1,0 +1,27 @@
+.bar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.buttons > button {
+  flex: 1 1 auto;
+  min-height: 52px;
+  padding-inline: 12px;
+}
+
+.hint,
+.waiting {
+  color: var(--soft);
+  line-height: 1.4;
+}
+
+.waiting {
+  color: var(--lamplight);
+  font-weight: 600;
+}

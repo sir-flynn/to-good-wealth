@@ -1,0 +1,13 @@
+#!/bin/bash
+# Run every minute. Asks for the public address, which tests DNS, the certificate, CloudFront, the origin key and the game
+# together. The site-down alarm fires when these lines stop saying ok, or stop altogether.
+set -Eeuo pipefail
+cd /opt/tgw/lib
+. ./common.sh
+. ./system.sh
+
+status=$(curl --silent --output /dev/null --max-time 20 --write-out '%{http_code}' "https://$DOMAIN/healthz") || true
+ok=false
+if [ "$status" = 200 ]; then ok=true; fi
+version=$(sed -n 's/^PRETTY_NAME="Amazon Linux \(.*\)"$/\1/p' /etc/os-release)
+log INFO heartbeat ok "$ok" status "$((10#${status:-0}))" os "\"$version\"" days_since_update "$(days_since_update)"

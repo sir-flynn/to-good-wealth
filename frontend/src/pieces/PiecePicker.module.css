@@ -1,0 +1,59 @@
+.picker {
+  container: picker / inline-size;
+  width: 100%;
+}
+
+.layout {
+  display: grid;
+  grid-template:
+    'canvas name' auto
+    'canvas actions' 1fr
+    'colours colours' auto
+    'pieces pieces' auto / minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px 14px;
+}
+
+/* Only a box of its own on a phone on its side. */
+.chosen {
+  display: contents;
+}
+
+.actions {
+  grid-area: actions;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@container picker (min-width: 520px) {
+  .layout {
+    grid-template:
+      'canvas pieces' auto
+      'name pieces' auto
+      'colours pieces' auto
+      'actions pieces' 1fr / minmax(176px, 2fr) minmax(0, 3fr);
+    column-gap: 24px;
+  }
+}
+
+/* A phone on its side: your piece stays put while the colours and the other pieces scroll beside it. */
+@media (max-height: 500px) {
+  @container picker (min-width: 320px) {
+    .layout {
+      grid-template:
+        'chosen colours' auto
+        'chosen pieces' 1fr / 140px minmax(0, 1fr);
+      column-gap: 20px;
+    }
+
+    .chosen {
+      position: sticky;
+      top: 50px;
+      display: grid;
+      grid-area: chosen;
+      grid-template: 'canvas' 'name' 'actions' / 1fr;
+      gap: 8px;
+      align-self: start;
+    }
+  }
+}

@@ -1,0 +1,13 @@
+.log li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 3px 0;
+  color: var(--soft);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.log li:first-child {
+  color: var(--plaster);
+}

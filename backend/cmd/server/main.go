@@ -1,0 +1,42 @@
+// Command server runs the To Good Wealth multiplayer server.
+package main
+
+import (
+	"context"
+	"log/slog"
+	"net"
+	"os"
+	"os/signal"
+	"strconv"
+	"syscall"
+
+	"github.com/sir-flynn/to-good-wealth/backend/internal/room"
+	"github.com/sir-flynn/to-good-wealth/backend/internal/server"
+)
+
+func main() {
+	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, nil)))
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	if err := run(ctx); err != nil {
+		slog.Error("server stopped", "error", err)
+		os.Exit(1)
+	}
+}
+
+func run(ctx context.Context) error {
+	config, err := server.ConfigFromEnv(os.Getenv)
+	if err != nil {
+		return err
+	}
+	srv, err := server.New(config, server.DefaultLimits(), room.NewManager(room.DefaultTimings(), config.MaxRooms))
+	if err != nil {
+		return err
+	}
+	listener, err := net.Listen("tcp", net.JoinHostPort("", strconv.Itoa(config.Port)))
+	if err != nil {
+		return err
+	}
+	slog.Info("listening", "address", listener.Addr().String())
+	return srv.Serve(ctx, listener)
+}

@@ -1,0 +1,67 @@
+package game
+
+import "slices"
+
+// buy accepts the card on the table, whatever kind of yes it is asking for.
+func (g *Game) buy(p *Player, qty int) error {
+	card := g.state.Card
+	switch {
+	case g.state.Phase != phaseCard:
+		return refuse("there is nothing to buy yet")
+	case p.ID != g.state.TurnID:
+		return refuse("this one is not offered to you")
+	case card.Taken:
+		return refuse("you have already done that")
+	}
+	if card.Kind == kindShares {
+		if err := g.buyShares(p, card, qty); err != nil {
+			return err
+		}
+		card.Taken = true
+		return nil
+	}
+	if err := g.mayAccept(p, card, qty); err != nil {
+		return err
+	}
+	p.Cash -= card.Cost
+	card.Taken = true
+	switch card.Kind {
+	case kindProperty, kindBusiness:
+		g.buyAsset(p, card)
+	case kindSplurge, kindVisit:
+		g.goOut(p, card)
+	case kindGiving:
+		g.give(p)
+	case kindCompany:
+		g.advance(p, card)
+	case kindVenture:
+		g.buyStake(p, card)
+	case kindDream:
+		g.win(p)
+	case kindApproach:
+		g.unmask(p, true)
+	}
+	return nil
+}
+
+var acceptable = []string{kindProperty, kindBusiness, kindSplurge, kindVisit, kindGiving, kindCompany, kindVenture, kindDream, kindApproach}
+
+func (g *Game) mayAccept(p *Player, card *Card, qty int) error {
+	switch {
+	case !slices.Contains(acceptable, card.Kind):
+		return refuse("there is nothing to buy here")
+	case card.gone():
+		return refuse("the seller has sold it to somebody else")
+	case card.Kind == kindApproach && !card.undecided():
+		return refuse("you have already turned this down")
+	case qty != 0 && qty != 1:
+		return refuse("there is only one of these")
+	case card.Kind == kindDream && g.state.Outer[p.Pos].DreamID != p.DreamID:
+		return refuse("this is somebody else's dream")
+	case card.Kind == kindDream && len(p.Stamps) < g.dream(p.DreamID).Stamps:
+		return refuse("you need more stamps in your passport first")
+	case card.Cost > p.Cash:
+		return refuse("you do not have enough cash")
+	}
+	return nil
+}

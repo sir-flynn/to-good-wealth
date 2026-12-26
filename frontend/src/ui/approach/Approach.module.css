@@ -1,0 +1,6 @@
+.signs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 6px;
+}

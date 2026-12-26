@@ -1,0 +1,2 @@
+# The same line endings everywhere: a script packed on Windows has to run on the Linux server.
+* text=auto eol=lf

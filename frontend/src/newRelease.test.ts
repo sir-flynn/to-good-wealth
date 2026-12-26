@@ -1,0 +1,78 @@
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { mendMissingParts, reloadIfReplaced } from './newRelease'
+
+const page = (entry: string) => new Response(`<script type="module" crossorigin src="/assets/${entry}.js"></script>`)
+const reload = vi.fn()
+const ask = vi.fn<() => Promise<Response>>()
+
+beforeEach(() => {
+  vi.useFakeTimers({ now: 1_000_000 })
+  reload.mockClear()
+  ask.mockReset()
+  const kept = new Map<string, string>()
+  vi.stubGlobal('sessionStorage', { getItem: (key: string) => kept.get(key) ?? null, setItem: (key: string, value: string) => kept.set(key, value) })
+  vi.stubGlobal('location', { reload })
+  vi.stubGlobal('fetch', ask)
+  vi.stubGlobal('window', new EventTarget())
+  vi.stubGlobal('document', { querySelector: () => ({ getAttribute: () => '/assets/old.js' }) })
+})
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+})
+
+it('reloads for a new release, at most once a minute', async () => {
+  ask.mockImplementation(async () => page('new'))
+  await reloadIfReplaced()
+  await reloadIfReplaced()
+  expect(reload).toHaveBeenCalledTimes(1)
+})
+
+it('asks the page just before going, and only when it would go', async () => {
+  const prepare = vi.fn(() => false)
+  ask.mockImplementation(async () => page('old'))
+  await reloadIfReplaced(prepare)
+  expect(prepare).not.toHaveBeenCalled()
+  ask.mockImplementation(async () => page('new'))
+  await reloadIfReplaced(prepare)
+  expect(reload).not.toHaveBeenCalled()
+  prepare.mockReturnValue(true)
+  await reloadIfReplaced(prepare) // the refusal did not count as a reload
+  await reloadIfReplaced(prepare)
+  expect(prepare).toHaveBeenCalledTimes(2)
+  expect(reload).toHaveBeenCalledTimes(1)
+})
+
+it('leaves the page alone when the server is unreachable, failing or on the same release', async () => {
+  ask.mockRejectedValueOnce(new Error('offline'))
+  await reloadIfReplaced()
+  ask.mockResolvedValueOnce(new Response('', { status: 502 }))
+  await reloadIfReplaced()
+  ask.mockResolvedValueOnce(page('old'))
+  await reloadIfReplaced()
+  expect(reload).not.toHaveBeenCalled()
+})
+
+it('mends a page with a missing part once the server answers', async () => {
+  ask.mockRejectedValueOnce(new Error('offline')).mockImplementation(async () => page('old'))
+  mendMissingParts()
+  window.dispatchEvent(new Event('vite:preloadError'))
+  await vi.advanceTimersByTimeAsync(2_900)
+  expect(reload).not.toHaveBeenCalled()
+  await vi.advanceTimersByTimeAsync(200)
+  expect(reload).toHaveBeenCalledTimes(1)
+})
+
+it('stops reloading when a part stays missing, until there is a newer release', async () => {
+  ask.mockImplementation(async () => page('old'))
+  for (let visit = 0; visit < 3; visit++) {
+    vi.stubGlobal('window', new EventTarget()) // the page starts afresh, but the tab remembers
+    mendMissingParts()
+    window.dispatchEvent(new Event('vite:preloadError'))
+    await vi.advanceTimersByTimeAsync(200_000)
+  }
+  expect(reload).toHaveBeenCalledTimes(2)
+  ask.mockImplementation(async () => page('new'))
+  await vi.advanceTimersByTimeAsync(60_000)
+  expect(reload).toHaveBeenCalledTimes(3)
+})

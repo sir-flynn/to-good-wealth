@@ -1,0 +1,6 @@
+# These are set by deploy.sh or by another file it reads, which shellcheck cannot see when it reads one file alone.
+disable=SC2154,SC2153
+# Lets shellcheck follow the server scripts into infra/server/lib.
+external-sources=true
+source-path=SCRIPTDIR/../lib
+source-path=SCRIPTDIR

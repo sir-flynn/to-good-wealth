@@ -1,0 +1,8 @@
+[Unit]
+Description=Update the operating system each night
+
+[Timer]
+OnCalendar=*-*-* 04:30:00 Europe/London
+
+[Install]
+WantedBy=timers.target

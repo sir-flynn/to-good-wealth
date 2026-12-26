@@ -1,0 +1,13 @@
+{
+  "agent": { "run_as_user": "root" },
+  "logs": {
+    "logs_collected": {
+      "files": {
+        "collect_list": [
+          { "file_path": "/var/log/tgw/game.log", "log_group_name": "/tgw/game", "log_stream_name": "{instance_id}/game" },
+          { "file_path": "/var/log/tgw/ops.log", "log_group_name": "/tgw/game", "log_stream_name": "{instance_id}/ops" }
+        ]
+      }
+    }
+  }
+}

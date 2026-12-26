@@ -1,0 +1,37 @@
+import type { GameState, Player } from '../../net/protocol'
+import { money, shortMoney } from '../../net/money'
+import { audio } from '../../audio'
+import { ProgressBar } from '../common/ProgressBar'
+import text from '../common/text.module.css'
+import type { OpenPanel } from '../panels'
+import { useLayout } from '../useLayout'
+import { cashProgress, dreamOf, grindProgress } from '../logic/progress'
+import styles from './MoneyButton.module.css'
+
+interface Props { state: GameState; me: Player; open: OpenPanel }
+
+/** Cash and progress in one line for phones. Tapping it opens the full statement. */
+export function MoneyButton({ state, me, open }: Props) {
+  const roomForDigits = useLayout() === 'landscape' ? 100_000 : 1_000_000
+  const dream = dreamOf(state, me)
+  const goodLife = me.ring === 'outer' && dream
+  const progress = goodLife ? cashProgress(me, dream) : grindProgress(me)
+  const label = goodLife ? 'of dream' : 'of expenses'
+  return (
+    <button
+      type="button"
+      className={styles.button}
+      aria-haspopup="dialog"
+      onClick={() => {
+        audio.play('ui-click')
+        open('statement')
+      }}
+    >
+      <span className={`${text.figure} ${styles.cash}`}>{me.cash >= roomForDigits ? shortMoney(me.cash) : money(me.cash)}</span>
+      <span className={styles.progress}>
+        <span className={styles.label}>{Math.floor(progress * 100)}% {label}</span>
+        <ProgressBar value={progress} label="Progress" />
+      </span>
+    </button>
+  )
+}

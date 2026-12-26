@@ -1,0 +1,40 @@
+.strip {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 44px;
+  background: var(--dusk);
+  color: var(--plaster);
+  pointer-events: auto;
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  padding-right: 14px;
+  overflow: hidden;
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.button:hover:enabled { color: var(--lamplight); }
+.button:disabled { opacity: 0.5; cursor: default; }
+
+.button:focus-visible {
+  outline: 2px solid var(--lamplight);
+  outline-offset: -3px;
+}

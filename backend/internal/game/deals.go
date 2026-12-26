@@ -1,0 +1,53 @@
+package game
+
+import "fmt"
+
+func (g *Game) choose(p *Player, size string) error {
+	if g.state.Phase != phaseChoose {
+		return refuse("there is no deal to choose")
+	}
+	switch size {
+	case sizeSmall:
+		g.show(p, g.decks.small.draw().card())
+	case sizeBig:
+		g.show(p, g.decks.big.draw().card())
+	default:
+		return refuse("choose a small deal or a big one")
+	}
+	return nil
+}
+
+func (d deal) card() Card {
+	c := Card{Kind: d.Kind, Class: d.Class, Title: d.Title, Body: d.Body, Price: d.Price, Cashflow: d.Cashflow}
+	if d.Kind == kindShares {
+		c.Low, c.High = d.Low, d.High
+	} else {
+		c.Cost, c.Mortgage, c.Worth = d.Down, d.Price-d.Down, d.Worth
+		if c.Worth == 0 {
+			c.Worth = d.Price
+		}
+	}
+	return c
+}
+
+func (g *Game) buyShares(p *Player, card *Card, qty int) error {
+	if qty <= 0 || qty > maxQty {
+		return refuse("choose how many shares to buy")
+	}
+	cost := card.Price * qty
+	if cost > p.Cash {
+		return refuse("you do not have enough cash for that many")
+	}
+	p.Cash -= cost
+	g.addShares(p, card, qty)
+	p.refresh()
+	g.log(p.ID, fmt.Sprintf("%s bought %d shares in %s.", p.Name, qty, card.Title))
+	return nil
+}
+
+func (g *Game) buyAsset(p *Player, card *Card) {
+	g.addAsset(p, card)
+	g.revealFloor(card)
+	p.refresh()
+	g.log(p.ID, fmt.Sprintf("%s bought: %s.", p.Name, card.Title))
+}

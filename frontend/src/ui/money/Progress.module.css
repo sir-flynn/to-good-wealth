@@ -1,0 +1,31 @@
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sum {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+}
+
+.month {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--soft);
+}
+
+.month span:last-child {
+  color: var(--plaster);
+  font-weight: 600;
+}
+
+/* Short laptop screens keep this for the statement, so the card has room. */
+@media (max-height: 800px) {
+  .extra {
+    display: none;
+  }
+}

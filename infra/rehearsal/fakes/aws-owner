@@ -1,0 +1,66 @@
+#!/bin/bash
+# shellcheck disable=SC2001,SC2005 # plain enough for a stand-in
+# Stands in for the owner's AWS command line. The state is files in $FAKE: stacks/NAME holds a status, live-NAME.json the
+# parameters a stack was given, parameters/NAME a stored value, next-change.json what the next change set will say.
+set -eu
+option() {
+  local name=$1
+  shift
+  while [ $# -gt 0 ] && [ "$1" != "--$name" ]; do shift; done
+  echo "${2:-}"
+}
+echo "$*" >>"$FAKE/calls"
+[ "$1 $2" = '--profile to-good-wealth' ] || { echo 'No profile named' >&2; exit 253; }
+[ -z "${AWS_ACCESS_KEY_ID:-}" ] || { echo 'Stray credentials' >&2; exit 253; }
+shift 5 # the profile, the region and --no-cli-pager
+stack=$(option stack-name "$@")
+case "$1 $2" in
+  'sts get-caller-identity') cat "$FAKE/identity" ;;
+  'route53 list-hosted-zones-by-name') echo /hostedzone/Z0EXAMPLE ;;
+  'ec2 describe-managed-prefix-lists') echo pl-0123abcd ;;
+  'ec2 describe-instances') cat "$FAKE/server" ;;
+  'ssm describe-parameters') if [ -e "$FAKE/parameters/tgw/origin-key" ]; then echo 1; else echo 0; fi ;;
+  'ssm get-parameter') cat "$FAKE/parameters$(option name "$@")" ;;
+  'ssm put-parameter')
+    file=$(option cli-input-json "$@")
+    jq -r .Value "${file#file://}" >"$FAKE/parameters$(jq -r .Name "${file#file://}")"
+    ;;
+  'ssm send-command') echo "$(option parameters "$@")" >>"$FAKE/on-server"; echo command-1 ;;
+  'ssm get-command-invocation') echo Success ;;
+  'ssm list-document-versions') echo 1 ;;
+  'ssm delete-document') ;;
+  's3api list-objects-v2') if [ -e "$FAKE/bucket/$(option prefix "$@")" ]; then option prefix "$@"; else echo None; fi ;;
+  's3api put-object') mkdir -p "$(dirname "$FAKE/bucket/$(option key "$@")")"; cp "$(option body "$@")" "$FAKE/bucket/$(option key "$@")" ;;
+  'cloudformation describe-stacks')
+    [ -e "$FAKE/stacks/$stack" ] || { echo "Stack with id $stack does not exist" >&2; exit 254; }
+    query=$(option query "$@")
+    [ -e "$FAKE/live-$stack.json" ] || [ "$query" = 'Stacks[0].StackStatus' ] || { echo None; exit 0; }
+    if [ "$query" = 'Stacks[0].StackStatus' ]; then
+      cat "$FAKE/stacks/$stack"
+    else
+      jq -r --arg k "$(sed "s/.*=='\(.*\)'.*/\1/" <<<"$query")" '.[] | select(.ParameterKey == $k).ParameterValue' "$FAKE/live-$stack.json"
+    fi
+    ;;
+  'cloudformation create-change-set')
+    file=$(option parameters "$@")
+    cp "${file#file://}" "$FAKE/asked-$stack.json"
+    [ -e "$FAKE/stacks/$stack" ] || echo REVIEW_IN_PROGRESS >"$FAKE/stacks/$stack"
+    ;;
+  'cloudformation describe-change-set') cat "$FAKE/next-change.json" ;;
+  'cloudformation delete-change-set') echo dropped >>"$FAKE/dropped" ;;
+  'cloudformation execute-change-set') echo "$stack" >>"$FAKE/executed" ;;
+  'cloudformation wait')
+    [ "$3" != change-set-create-complete ] || exit 0
+    if [ -e "$FAKE/fail" ]; then echo UPDATE_ROLLBACK_COMPLETE >"$FAKE/stacks/$stack"; exit 255; fi
+    echo UPDATE_COMPLETE >"$FAKE/stacks/$stack"
+    # Values that were kept stay as they were.
+    old=$FAKE/live-$stack.json
+    [ -e "$old" ] || echo '[]' >"$old"
+    jq --slurpfile old "$old" 'map(if .UsePreviousValue then .ParameterKey as $k | $old[0][] | select(.ParameterKey == $k) else . end)' \
+      "$FAKE/asked-$stack.json" >"$old.next"
+    mv "$old.next" "$old"
+    ;;
+  'cloudformation describe-stack-events') echo 'Server	Failed to receive 1 resource signal' ;;
+  'cloudformation update-termination-protection') echo "$stack" >>"$FAKE/protected" ;;
+  *) echo "The rehearsal has no answer to: $*" >&2; exit 252 ;;
+esac

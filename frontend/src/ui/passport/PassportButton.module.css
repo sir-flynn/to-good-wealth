@@ -1,0 +1,14 @@
+.button {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 52px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--plaster);
+  font-weight: 600;
+  cursor: pointer;
+}

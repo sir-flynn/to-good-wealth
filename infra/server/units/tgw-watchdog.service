@@ -1,0 +1,7 @@
+[Unit]
+Description=Restart the game if it has stopped answering
+
+[Service]
+Type=oneshot
+ExecStart=/opt/tgw/bin/watchdog
+TimeoutStartSec=60

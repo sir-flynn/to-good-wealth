@@ -1,0 +1,39 @@
+import type { Card, GameState, Player } from '../../net/protocol'
+import { ApproachChoice } from '../approach/ApproachChoice'
+import { Button } from '../common/Button'
+import { ButtonRow } from '../common/ButtonRow'
+import { HaggleOffer } from '../haggling/HaggleOffer'
+import type { CardMoves } from '../logic/cardMoves'
+import type { ActionSender } from '../turn/useAction'
+import { AssetSale } from './AssetSale'
+import { Offer } from './Offer'
+import { ShareTrade } from './ShareTrade'
+
+interface Props extends ActionSender { card: Card; state: GameState; me: Player; moves: CardMoves }
+
+/** The right controls for the card, always ending with one that finishes with it. */
+export function CardActions({ card, state, me, moves, act, busy }: Props) {
+  const { accept, sells, finish } = moves
+  if (!finish) return null
+  const deciding = accept || sells.length > 0
+  const shared = { card, state, me, act, busy }
+  const done = (
+    <Button primary={!deciding} cue={deciding ? 'ui-cancel' : 'ui-confirm'} disabled={busy} onClick={() => act({ type: 'done' })}>
+      {finish}
+    </Button>
+  )
+  if (!deciding) return <ButtonRow>{done}</ButtonRow>
+  if (card.kind === 'shares') return <ShareTrade {...shared} canBuy={accept === 'shares'} holding={sells[0]}>{done}</ShareTrade>
+  if (sells.length > 0) return <AssetSale card={card} holdings={sells} act={act} busy={busy}>{done}</AssetSale>
+  if (accept === 'dream') {
+    return (
+      <ButtonRow>
+        <Button primary disabled={busy} onClick={() => act({ type: 'buy' })}>Buy {card.title} and win</Button>
+        {done}
+      </ButtonRow>
+    )
+  }
+  if (card.offers?.length) return <HaggleOffer {...shared}>{done}</HaggleOffer>
+  if (card.approach) return <ApproachChoice {...shared} approach={card.approach}>{done}</ApproachChoice>
+  return <Offer {...shared}>{done}</Offer>
+}

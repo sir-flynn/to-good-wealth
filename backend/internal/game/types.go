@@ -1,0 +1,424 @@
+// Package game is the pure, single-threaded rules engine. It does no I/O and knows nothing about sockets.
+package game
+
+// These types are the wire contract; frontend/src/net/protocol.ts mirrors them. Change both together.
+
+// Pieces and Colours are the only looks a player may choose.
+var (
+	Pieces = []string{
+		"roadster", "camper", "scooter", "vintage-racer", "golf-buggy", "austere-merton", "ferocci",
+		"yacht", "sailing-boat", "speedboat", "seaplane", "swan-pedalo",
+		"jet", "helicopter", "balloon", "paper-plane",
+		"greyhound", "horse", "flamingo", "suitcase", "top-hat", "piano",
+	}
+	Colours = []string{"#F4E9EF", "#9DB8AE", "#E58E9A", "#7FA3C7", "#D9B36C", "#B79AE0", "#C9704F", "#5FA7A0"}
+)
+
+type Place struct {
+	ID       string  `json:"id"`
+	Name     string  `json:"name"`
+	Category string  `json:"category"`
+	Lat      float64 `json:"lat"`
+	Lng      float64 `json:"lng"`
+	Michelin int     `json:"michelin,omitempty"`
+	Note     string  `json:"note,omitempty"`
+}
+
+type Dream struct {
+	ID       string  `json:"id"`
+	Name     string  `json:"name"`
+	Location string  `json:"location"`
+	Blurb    string  `json:"blurb"`
+	Value    int     `json:"value"`            // what it costs in the real world, for show; Price is what wins
+	Yearly   bool    `json:"yearly,omitempty"` // Value is for each year, not to own it
+	Price    int     `json:"price"`
+	Stamps   int     `json:"stamps"`
+	Lat      float64 `json:"lat"`
+	Lng      float64 `json:"lng"`
+}
+
+type Space struct {
+	Kind    string `json:"kind"`
+	Label   string `json:"label"`
+	Place   *Place `json:"place,omitempty"`
+	DreamID string `json:"dreamId,omitempty"`
+	Price   int    `json:"price,omitempty"`
+	Income  int    `json:"income,omitempty"`
+	OwnerID string `json:"ownerId,omitempty"`
+}
+
+type Loan struct {
+	ID      string `json:"id"`
+	Name    string `json:"name"`
+	Balance int    `json:"balance"`
+	Payment int    `json:"payment"`
+}
+
+type Holding struct {
+	ID       string `json:"id"`
+	Kind     string `json:"kind"`
+	Class    string `json:"class"`
+	Name     string `json:"name"`
+	Price    int    `json:"price"`
+	Worth    int    `json:"worth,omitempty"` // what buyers base their offers on; for a listed company, today's share price
+	Mortgage int    `json:"mortgage"`
+	Cashflow int    `json:"cashflow"`
+	Qty      int    `json:"qty"`
+	Stage    int    `json:"stage,omitempty"` // for a business: 0 start-up, 1 growing, 2 listed
+}
+
+type Stamp struct {
+	Name     string `json:"name"`
+	PlaceID  string `json:"placeId,omitempty"`
+	Category string `json:"category,omitempty"`
+}
+
+// Rates is the central bank and the fixed deals on offer. Rates are in tenths of a percent, so 45 is 4.5%.
+type Rates struct {
+	Base       int       `json:"base"`
+	Fix        int       `json:"fix"`   // what a fixed deal costs, or cost when they were last on offer; 0 before the first
+	Offer      bool      `json:"offer"` // fixed deals are open now
+	DecisionIn int       `json:"decisionIn"`
+	DealsIn    int       `json:"dealsIn"` // rounds until fixed deals end and new ones open
+	Forecast   *Forecast `json:"forecast"`
+	Last       *Decision `json:"last"`
+}
+
+// Forecast is the only clue to which way the rate will go.
+type Forecast struct {
+	Title  string `json:"title"`
+	Body   string `json:"body"`
+	Prices int    `json:"prices"` // percent up over a year
+	Jobs   int    `json:"jobs"`   // percent change in jobs on offer
+	Tone   int    `json:"tone"`   // how the governor sounds: -1 relaxed, 1 tough
+}
+
+type Decision struct {
+	ID    string `json:"id"`
+	From  int    `json:"from"`
+	To    int    `json:"to"`
+	Title string `json:"title"`
+	Body  string `json:"body"`
+}
+
+// DealResult is what a fixed rate saved a player over the last deals, or would have if they had taken one. Below zero, it cost.
+type DealResult struct {
+	Fixed   bool `json:"fixed"`
+	Rate    int  `json:"rate"`
+	Saved   int  `json:"saved"`
+	Paydays int  `json:"paydays"`
+}
+
+type Finances struct {
+	Passive  int `json:"passive"`
+	Income   int `json:"income"`
+	Expenses int `json:"expenses"`
+	Cashflow int `json:"cashflow"`
+	Pension  int `json:"pension,omitempty"` // put away each payday, and already taken off Cashflow
+}
+
+// Pension is a pot locked away until its owner leaves The Grind.
+type Pension struct {
+	Rate     int    `json:"rate"` // percent of salary
+	Pot      int    `json:"pot"`
+	Own      int    `json:"own"` // paid in so far, by the player and by the employer; the rest of the pot is growth
+	Employer int    `json:"employer"`
+	Years    int    `json:"years"`  // paydays so far; each counts as a year for the pot
+	Growth   int    `json:"growth"` // percent, in the latest year
+	News     string `json:"news,omitempty"`
+	// Once it has paid out: what it paid, and what the same years would have paid with an earlier or a later start.
+	Paid       int `json:"paid,omitempty"`
+	Waited     int `json:"waited,omitempty"` // paydays that went by before the first contribution
+	Sooner     int `json:"sooner,omitempty"`
+	SoonerCost int `json:"soonerCost,omitempty"`
+	Later      int `json:"later,omitempty"`
+}
+
+type Player struct {
+	ID          string    `json:"id"`
+	Name        string    `json:"name"`
+	Colour      string    `json:"colour"`
+	Piece       string    `json:"piece"`
+	Bot         bool      `json:"bot"`
+	Connected   bool      `json:"connected"`
+	DreamID     string    `json:"dreamId"`
+	Profession  string    `json:"profession"`
+	Ring        string    `json:"ring"`
+	Pos         int       `json:"pos"`
+	Cash        int       `json:"cash"`
+	Salary      int       `json:"salary"`
+	Tax         int       `json:"tax"`
+	Living      int       `json:"living"`
+	PerChild    int       `json:"perChild"`
+	Children    int       `json:"children"`
+	Home        int       `json:"home,omitempty"` // what the home they live in is worth, for the balance sheet only
+	Loans       []Loan    `json:"loans"`
+	Holdings    []Holding `json:"holdings"`
+	Stamps      []Stamp   `json:"stamps"`
+	SkipTurns   int       `json:"skipTurns"`
+	BoostTurns  int       `json:"boostTurns"`
+	OuterIncome int       `json:"outerIncome"`
+	EscapedTurn int       `json:"escapedTurn"`
+	Finances    Finances  `json:"finances"`
+	Insurance   Insurance `json:"insurance"`
+	// What their mortgage and bank loan are priced at, in tenths of a percent, and how their last choice turned out.
+	Rate     int         `json:"rate"`
+	Fixed    bool        `json:"fixed"`
+	LastDeal *DealResult `json:"lastDeal,omitempty"`
+	tally    DealResult  // the same for the deals now running, kept back until they end
+	Credit   Credit      `json:"credit"`
+
+	Pension Pension `json:"pension"`
+	years   []pensionYear
+
+	habits habits // this turn's, for the bank to judge at the start of the next
+}
+
+// Credit is what the bank makes of a player. The score sets what their bank loan costs.
+type Credit struct {
+	Score   int    `json:"score"`
+	Saved   int    `json:"saved"`   // against a middling score, on every payday so far; negative is what it has cost
+	Proven  bool   `json:"proven"`  // has met a payday while owing the bank
+	Cooling int    `json:"cooling"` // own turns until another loan would no longer look worrying
+	Marks   []Mark `json:"marks"`   // why the score moved, newest last
+}
+
+type Mark struct {
+	Turn   int    `json:"turn"`
+	Change int    `json:"change"`
+	Why    string `json:"why"`
+}
+
+type Card struct {
+	ID       string `json:"id"`
+	Kind     string `json:"kind"`
+	Title    string `json:"title"`
+	Body     string `json:"body"`
+	Place    *Place `json:"place,omitempty"`
+	Cost     int    `json:"cost,omitempty"`
+	Class    string `json:"class,omitempty"`
+	Price    int    `json:"price,omitempty"`
+	Worth    int    `json:"worth,omitempty"`
+	Mortgage int    `json:"mortgage,omitempty"`
+	Cashflow int    `json:"cashflow,omitempty"`
+	Low      int    `json:"low,omitempty"`
+	High     int    `json:"high,omitempty"`
+	Mult     int    `json:"mult,omitempty"`
+	OwnerID  string `json:"ownerId,omitempty"`
+	Taken    bool   `json:"taken,omitempty"`
+	// For company cards: which business, what happens to it, the stage that leaves it at, and any cash it brings in.
+	About     string `json:"about,omitempty"`
+	HoldingID string `json:"holdingId,omitempty"`
+	Effect    string `json:"effect,omitempty"`
+	Stage     int    `json:"stage,omitempty"`
+	Gain      int    `json:"gain,omitempty"`
+	Covered   int    `json:"covered,omitempty"` // how much of a compulsory cost insurance paid
+	// For properties and businesses: a clue to the seller, the prices a player may try, how that went and, only once the deal is
+	// settled, the least the seller would have taken.
+	Seller string  `json:"seller,omitempty"`
+	Offers []int   `json:"offers,omitempty"`
+	Haggle *Haggle `json:"haggle,omitempty"`
+	Floor  int     `json:"floor,omitempty"`
+
+	Approach *Approach `json:"approach,omitempty"`
+}
+
+// Insurance is a player's cover: what is on offer until they roll, what they pay for, and how earlier cover turned out.
+type Insurance struct {
+	Quote    *Quote      `json:"quote"`
+	Policies []Policy    `json:"policies"`
+	Past     []PastCover `json:"past"` // newest last
+}
+
+// Quote reports the claims an insurer's last customers made between them, which hints at whether the premium is fair.
+type Quote struct {
+	Plan      string `json:"plan"`
+	Name      string `json:"name"`
+	About     string `json:"about"`
+	Print     string `json:"print"`
+	Premium   int    `json:"premium"` // a month
+	Months    int    `json:"months"`
+	Excess    int    `json:"excess"`
+	Limit     int    `json:"limit"` // the most it pays for one claim
+	Loss      int    `json:"loss"`  // the biggest single cost it covers
+	Typical   int    `json:"typical"`
+	Claims    int    `json:"claims"`
+	Customers int    `json:"customers"`
+}
+
+type Policy struct {
+	ID      string `json:"id"`
+	Plan    string `json:"plan"`
+	Name    string `json:"name"`
+	Print   string `json:"print"`
+	Premium int    `json:"premium"`
+	Excess  int    `json:"excess"`
+	Limit   int    `json:"limit"`
+	Live    bool   `json:"live"`   // cover starts at the first payday
+	Months  int    `json:"months"` // of cover to come
+	Left    int    `json:"left"`   // premiums still to pay
+	Paid    int    `json:"paid"`
+	Claimed int    `json:"claimed"`
+}
+
+// PastCover is how cover worked out, or how it would have if the player had taken it.
+type PastCover struct {
+	ID      string `json:"id"`
+	Name    string `json:"name"`
+	Taken   bool   `json:"taken"`
+	Paid    int    `json:"paid"`
+	Claimed int    `json:"claimed"`
+	Turn    int    `json:"turn"` // when it ended
+}
+
+// Haggle is the one offer a player made on a deal, and the answer: yes, meet, firm or gone. The card holds any new price.
+type Haggle struct {
+	Asked   int    `json:"asked"`
+	Offered int    `json:"offered"`
+	Answer  string `json:"answer"`
+	Reply   string `json:"reply"`
+}
+
+// Approach is an offer from a stranger, which may be genuine or a scam. Whether it is stays with the engine until the player
+// has decided: before that the card holds only what anybody could notice, and nothing here says which clues are warning signs.
+type Approach struct {
+	Pays   int      `json:"pays"` // what they say you would get back
+	Fee    int      `json:"fee"`  // to have it checked first
+	Clues  []Clue   `json:"clues"`
+	Check  *Finding `json:"check,omitempty"`
+	Reveal *Reveal  `json:"reveal,omitempty"`
+}
+
+type Clue struct {
+	Key  string `json:"key"`
+	Text string `json:"text"`
+}
+
+// Finding is what a check turned up. It is usually right.
+type Finding struct {
+	Clean bool   `json:"clean"`
+	Title string `json:"title"`
+	Body  string `json:"body"`
+}
+
+// Reveal is what the offer really was, sent only once the player has decided.
+type Reveal struct {
+	Kind   string `json:"kind"` // scam, paid or flop
+	Title  string `json:"title"`
+	Body   string `json:"body"`
+	Back   int    `json:"back"` // what saying yes brought back, or would have
+	Signs  []Sign `json:"signs"`
+	Misled string `json:"misled,omitempty"` // why the check was wrong, if it was
+}
+
+// Sign is a warning sign that was there to see, and what lay behind it.
+type Sign struct {
+	Key  string `json:"key"`
+	Text string `json:"text"`
+	Note string `json:"note"`
+}
+
+// Listing is a company anyone in The Grind may invest in. Its reports are the only clue to how it will turn out.
+type Listing struct {
+	ID      string   `json:"id"`
+	Name    string   `json:"name"`
+	About   string   `json:"about"`
+	Price   int      `json:"price"`
+	Reports []Report `json:"reports"`
+}
+
+type Report struct {
+	Title  string `json:"title"`
+	Body   string `json:"body"`
+	Price  int    `json:"price"`
+	Sales  int    `json:"sales"`  // percent up or down
+	Runway int    `json:"runway"` // months until its cash runs out
+	Bosses int    `json:"bosses"` // with their own shares: -1 selling, 0 neither, 1 buying
+}
+
+// Ending is how a company's story finished, and what that meant for everyone who had held its shares.
+type Ending struct {
+	ID     string  `json:"id"`
+	Name   string  `json:"name"`
+	Kind   string  `json:"kind"`
+	Title  string  `json:"title"`
+	Body   string  `json:"body"`
+	Price  int     `json:"price"`
+	Stakes []Stake `json:"stakes"`
+}
+
+type Stake struct {
+	PlayerID string `json:"playerId"`
+	Kept     int    `json:"kept"` // shares still held at the end, and what they had cost
+	Paid     int    `json:"paid"`
+	Sold     int    `json:"sold"` // shares sold before it, and what they fetched
+	Takings  int    `json:"takings"`
+}
+
+type Roll struct {
+	Seq      int    `json:"seq"`
+	PlayerID string `json:"playerId"`
+	Dice     []int  `json:"dice"`
+	Ring     string `json:"ring"`
+	From     int    `json:"from"`
+	To       int    `json:"to"`
+	// What compulsory costs along the way did besides taking cash.
+	Borrowed   int         `json:"borrowed,omitempty"`
+	FreshStart *FreshStart `json:"freshStart,omitempty"`
+}
+
+// FreshStart records what a player lost and kept when their money ran out.
+type FreshStart struct {
+	Sold    []string `json:"sold"`
+	Cleared int      `json:"cleared"`
+	Cash    int      `json:"cash"`
+}
+
+// Winner is kept apart from the players, so the result survives the winner leaving.
+type Winner struct {
+	Name    string  `json:"name"`
+	DreamID string  `json:"dreamId"`
+	Stamps  []Stamp `json:"stamps"`
+}
+
+type LogEntry struct {
+	Seq      int    `json:"seq"`
+	PlayerID string `json:"playerId,omitempty"`
+	Text     string `json:"text"`
+}
+
+// State is everything clients may see. Slices are never nil, so they always encode as arrays.
+type State struct {
+	Code      string     `json:"code"`
+	HostID    string     `json:"hostId"`
+	Phase     string     `json:"phase"`
+	TurnID    string     `json:"turnId"`
+	TurnNo    int        `json:"turnNo"`
+	Players   []*Player  `json:"players"`
+	Dreams    []Dream    `json:"dreams"` // the whole catalogue in the lobby, then only those on the board
+	Inner     []Space    `json:"inner"`
+	Outer     []Space    `json:"outer"`
+	Card      *Card      `json:"card"`
+	Waiting   []string   `json:"waiting"`
+	LastRoll  *Roll      `json:"lastRoll"`
+	Log       []LogEntry `json:"log"`
+	WinnerID  string     `json:"winnerId"`
+	Winner    *Winner    `json:"winner"`
+	Deadline  int64      `json:"deadline"`
+	Companies []Listing  `json:"companies"`
+	Endings   []Ending   `json:"endings"` // newest last
+	Rates     *Rates     `json:"rates"`   // nil in the lobby
+}
+
+// Action is a move sent by a player. Which fields matter depends on Type.
+type Action struct {
+	Type      string `json:"type"`
+	Dice      int    `json:"dice"`
+	Size      string `json:"size"`
+	Qty       int    `json:"qty"`
+	HoldingID string `json:"holdingId"`
+	CompanyID string `json:"companyId"`
+	LoanID    string `json:"loanId"`
+	Amount    int    `json:"amount"`
+	PolicyID  string `json:"policyId"`
+}

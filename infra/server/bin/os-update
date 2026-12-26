@@ -1,0 +1,41 @@
+#!/bin/bash
+# Run nightly. Updates the system, and reboots if that is needed. It leaves people who are playing alone, but not for more
+# than 14 nights running. A reboot that is put off is still needed the next night, and the count goes on until it happens.
+set -Eeuo pipefail
+cd /opt/tgw/lib
+. ./common.sh
+. ./health.sh
+. ./system.sh
+
+MOST_SKIPPED=14
+skipped_file=$STATE/skipped-updates
+skipped=$(cat "$skipped_file" 2>/dev/null || echo 0)
+
+skip() {
+  echo $((skipped + 1)) >"$skipped_file"
+  log INFO "Put off until tomorrow night: $1" nights_skipped $((skipped + 1))
+  exit 0
+}
+
+skip_if_playing() {
+  local state
+  state=$(players)
+  if [ "$state" != idle ] && [ "$skipped" -lt "$MOST_SKIPPED" ]; then skip "players: $state"; fi
+}
+
+take_lock 0 || skip 'a release is under way'
+if hold_active; then skip 'deploy.sh is running'; fi
+skip_if_playing
+
+update_system || die 'The system update failed'
+log INFO 'The system is up to date'
+reboot=no
+if reboot_needed; then
+  skip_if_playing # somebody may have started a game during the update
+  reboot=yes
+fi
+rm -f "$skipped_file"
+if [ "$reboot" = yes ]; then
+  log INFO 'Rebooting to finish the update'
+  systemctl reboot
+fi

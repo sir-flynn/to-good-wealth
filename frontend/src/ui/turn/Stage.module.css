@@ -1,0 +1,31 @@
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.icon {
+  color: var(--lamplight);
+}
+
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* The wrapper takes no part in the layout, so the final buttons can stick to the bottom of the whole step. */
+.actions {
+  display: contents;
+}
+
+@media (max-height: 760px) {
+  .header h2 {
+    font-size: 18px;
+  }
+
+  .detail {
+    gap: 8px;
+  }
+}

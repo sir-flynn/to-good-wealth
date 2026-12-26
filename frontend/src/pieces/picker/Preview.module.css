@@ -1,0 +1,30 @@
+.preview {
+  display: contents;
+}
+
+.canvas {
+  grid-area: canvas;
+  display: block;
+  width: 100%;
+  height: 140px;
+}
+
+.name {
+  grid-area: name;
+  align-self: end;
+  font-family: var(--krona);
+  font-size: 19px;
+  line-height: 1.25;
+}
+
+@container picker (min-width: 520px) {
+  .canvas {
+    height: 220px;
+  }
+}
+
+@media (max-height: 500px) {
+  .canvas {
+    height: 104px;
+  }
+}

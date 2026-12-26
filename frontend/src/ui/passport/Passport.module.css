@@ -1,0 +1,14 @@
+/* A page of the passport itself, so the stamps are ink on paper. */
+.page {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 18px;
+  padding: 20px 16px;
+  background: var(--plaster);
+}
+
+.empty {
+  min-height: 112px;
+  border: 1.5px dashed var(--mauve);
+}

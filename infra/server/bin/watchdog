@@ -1,0 +1,24 @@
+#!/bin/bash
+# Run every 20 seconds. systemd restarts a game that crashes; this restarts one that has stopped answering.
+set -Eeuo pipefail
+cd /opt/tgw/lib
+. ./common.sh
+. ./health.sh
+
+failures=$RUN/watchdog-failures
+
+take_lock 0 || exit 0 # a release restarts the game itself
+if hold_stopped_game; then exit 0; fi
+if healthy; then
+  rm -f "$failures"
+  exit 0
+fi
+
+count=$(($(cat "$failures" 2>/dev/null || echo 0) + 1))
+if [ "$count" -lt 3 ]; then
+  echo "$count" >"$failures"
+  exit 0
+fi
+rm -f "$failures"
+log WARN 'The game failed three health checks. Restarting it'
+systemctl restart "$GAME_UNIT"

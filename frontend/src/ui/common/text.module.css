@@ -1,0 +1,33 @@
+.title {
+  font: 400 21px/1.25 var(--krona);
+  overflow-wrap: anywhere;
+}
+
+.figure {
+  font-family: var(--krona);
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.body {
+  color: var(--soft);
+}
+
+.quiet {
+  color: var(--quiet);
+  font-size: 15px;
+}
+
+.note {
+  color: var(--lamplight);
+  font-weight: 600;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

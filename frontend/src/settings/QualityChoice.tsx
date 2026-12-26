@@ -1,0 +1,38 @@
+import { audio } from '../audio'
+import { LEVEL_NAMES, LEVEL_NOTES } from './copy'
+import { LEVELS, type Quality } from './levels'
+import { useSettings } from './store'
+import styles from './Settings.module.css'
+
+export function QualityChoice() {
+  const { quality, activeQuality, set } = useSettings()
+  const autoNote = quality === 'auto'
+    ? `Adjusts to keep the game smooth. Using ${LEVEL_NAMES[activeQuality]} now.`
+    : 'Adjusts to keep the game smooth.'
+  const options: { value: Quality; name: string; note: string }[] = [
+    { value: 'auto', name: 'Auto', note: autoNote },
+    ...LEVELS.map((value) => ({ value, name: LEVEL_NAMES[value], note: LEVEL_NOTES[value] })),
+  ]
+  return (
+    <fieldset className={styles.group}>
+      <legend>Graphics</legend>
+      {options.map(({ value, name, note }) => (
+        <label key={value} className={styles.option}>
+          <input
+            type="radio"
+            name="quality"
+            checked={quality === value}
+            onChange={() => {
+              audio.play('ui-click')
+              set({ quality: value })
+            }}
+          />
+          <span>
+            <span className={styles.name}>{name}</span>
+            <span className={styles.note}>{note}</span>
+          </span>
+        </label>
+      ))}
+    </fieldset>
+  )
+}

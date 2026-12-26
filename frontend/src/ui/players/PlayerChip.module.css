@@ -1,0 +1,56 @@
+.chip {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  height: 64px;
+  padding: 4px 12px 0;
+  border-bottom: 4px solid transparent;
+}
+
+.active {
+  border-color: var(--lamplight);
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  line-height: 22px;
+}
+
+.name {
+  flex: 1;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status {
+  flex: 1;
+  overflow: hidden;
+  color: var(--quiet);
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.active .status {
+  color: var(--lamplight);
+}
+
+.cash,
+.stamps {
+  flex: none;
+  color: var(--soft);
+  font-size: 14px;
+}
+
+.stamps {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}

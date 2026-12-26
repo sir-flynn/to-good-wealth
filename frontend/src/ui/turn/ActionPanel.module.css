@@ -1,0 +1,46 @@
+/* The thin plaster roofline overhangs the left edge, like the house. Pressing a button twice must not select the words. */
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  padding: var(--panel-padding, 32px 24px 22px);
+  background: var(--dusk);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.panel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: calc(-1 * var(--overhang, 28px));
+  right: 0;
+  height: var(--roofline);
+  background: var(--plaster);
+}
+
+/* Focus lands here only to keep a keyboard user's place; the controls inside show the ring. */
+.panel:focus {
+  outline: none;
+}
+
+/* The only part of a step that scrolls. Room is kept around the edges so that focus rings are not cut off. */
+.content {
+  --edge: 6px;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--panel-gap, 14px);
+  min-height: 0;
+  margin: calc(-1 * var(--edge));
+  padding: var(--edge);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--mauve) transparent;
+}
+
+.content > * {
+  flex: none;
+}

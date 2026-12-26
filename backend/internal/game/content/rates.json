@@ -1,0 +1,31 @@
+{
+  "heating": [
+    {"title": "Queues out of the door", "body": "Shops are busy, builders are busier and nobody can find a plumber."},
+    {"title": "The price of a sandwich", "body": "It has gone up again. The filling has not."},
+    {"title": "Everyone wants a loft conversion", "body": "Skips are booked until spring. So are the people who fill them."},
+    {"title": "Money is moving quickly", "body": "Mostly out of people's pockets, and mostly on a Saturday."},
+    {"title": "A very good year for conservatories", "body": "The glass people cannot keep up. They have asked everyone to stop calling."}
+  ],
+  "cooling": [
+    {"title": "A quiet month on the high street", "body": "The sales began early. The shoppers have yet to begin at all."},
+    {"title": "Everyone is mending things", "body": "Toasters, trousers and tempers. New ones can wait."},
+    {"title": "Plenty of tables free", "body": "Restaurants that once took names now take anybody."},
+    {"title": "The nation makes its own lunch", "body": "Sales of plastic tubs are up. Sales of almost everything else are not."},
+    {"title": "The car showroom echoes", "body": "The salesman has started waving at passing traffic."}
+  ],
+  "raised": [
+    {"title": "Time to cool things down", "body": "Dearer borrowing means less spending, and less spending slows prices. That is the plan."},
+    {"title": "A firm hand", "body": "The governor called it a gentle nudge. Your lender called it a letter in the post."},
+    {"title": "Up it goes", "body": "Savers were pleased. Borrowers were not asked."}
+  ],
+  "held": [
+    {"title": "No change", "body": "The committee met for six hours and agreed on the biscuits."},
+    {"title": "Wait and see", "body": "The bank is watching closely. Everyone is watching the bank."},
+    {"title": "Steady as she goes", "body": "Nine people voted. Eight of them were ready for lunch."}
+  ],
+  "cut": [
+    {"title": "A little help", "body": "Cheaper borrowing should get people spending again. The sofa shops have been told."},
+    {"title": "Down it comes", "body": "The governor smiled, briefly, and it made the evening news."},
+    {"title": "Room to breathe", "body": "Prices have calmed down, so the bank has too."}
+  ]
+}

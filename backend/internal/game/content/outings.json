@@ -1,0 +1,10 @@
+{
+  "restaurant": ["Phone away, napkin on, order the thing you cannot pronounce.", "Nobody here needs anything from you except a decision about pudding.", "A long dinner with your favourite people. The washing-up is not your problem."],
+  "hotel": ["One night. You will use every towel, on principle.", "Clean sheets, late checkout and a door that shuts out the week.", "A bag, a book and absolutely no plans before breakfast."],
+  "bar": ["Good company and the comfortable chairs. Stay for one more story.", "An evening out on a school night. You are allowed.", "Meet a friend, solve everything, forget the solutions by morning."],
+  "club": ["Dress up slightly. Pretend you do this all the time.", "A day as somebody's guest, best shoes and best behaviour.", "Go and see what the fuss is about. Report back."],
+  "harbour": ["Walk the pontoons and choose which one would be yours.", "An afternoon by the boats, talking about boats, near boats.", "Sea air, a sandwich and a completely unrealistic conversation."],
+  "airfield": ["Go somewhere. The where can be decided on the way.", "A bag by the door and a seat by the window.", "Up, over the clouds, and suddenly the emails look very small."],
+  "store": ["You only came in to look. Everyone only came in to look.", "Buy one good thing and keep it for thirty years.", "Take your time, touch the nice things, leave with a small bag."],
+  "landmark": ["Stand there until you have actually seen it. Then take the photo.", "You have walked past it in pictures for years. Go and check it is real.", "A day out with no purpose at all, which is the purpose."]
+}

@@ -1,0 +1,7 @@
+.note {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 0 10px 14px;
+  border-left: var(--roofline) solid var(--lamplight);
+}

@@ -1,0 +1,141 @@
+import { Box3, Matrix4, Mesh, PerspectiveCamera, Ray, Raycaster, Sphere, Vector3 } from 'three'
+import { expect, it } from 'vitest'
+import type { Layout } from '../../ui/useLayout'
+import { buildLitIcon, RING_NAMES } from '../board/geometry'
+import { buildHouse } from '../../models/house/build'
+import { buildModel } from '../../models/sculpt/model'
+import { DREAM_PLOTS, GLOBE, HOUSE_POSITION, HOUSE_SCALE, type Plot, PLOT_SCALE, tileOf } from '../layout'
+import { ringCount } from '../spaces'
+import { closeView, cramped, defaultView, dreamView, FOV, frame, type Insets, NO_INSETS, type View, viewDirection } from './framing'
+import { insetsFor, type Screen } from './insets'
+
+const CASES: [string, number, number, Insets][] = [
+  ['laptop', 1440, 900, { ...NO_INSETS, right: 340, top: 64 }],
+  ['ultrawide', 2560, 1080, NO_INSETS],
+  ['portrait phone', 390, 844, { ...NO_INSETS, bottom: 360, top: 56 }],
+  ['landscape phone', 844, 390, { ...NO_INSETS, right: 300 }],
+  ['tablet', 820, 1180, NO_INSETS],
+]
+
+/** Fails if any point leaves the clear part, and returns how much of that part the points fill. */
+function framed(view: View, width: number, height: number, insets: Insets): number {
+  const { distance, shiftX, shiftY } = frame(view, width, height, insets)
+  const camera = new PerspectiveCamera(FOV, width / height, 0.5, 3000)
+  camera.position.copy(viewDirection(view)).multiplyScalar(distance)
+  camera.lookAt(0, 0, 0)
+  camera.updateMatrixWorld()
+  let filled = 0
+  for (const point of view.points) {
+    const p = new Vector3(...point).project(camera)
+    const x = ((p.x + shiftX + 1) / 2) * width
+    const y = ((1 - p.y - shiftY) / 2) * height
+    expect(x).toBeGreaterThanOrEqual(insets.left)
+    expect(x).toBeLessThanOrEqual(width - insets.right)
+    expect(y).toBeGreaterThanOrEqual(insets.top)
+    expect(y).toBeLessThanOrEqual(height - insets.bottom)
+    const clearW = width - insets.left - insets.right
+    const clearH = height - insets.top - insets.bottom
+    filled = Math.max(filled, Math.abs(x - insets.left - clearW / 2) / (clearW / 2), Math.abs(y - insets.top - clearH / 2) / (clearH / 2))
+  }
+  return filled
+}
+
+it.each(CASES)('keeps the whole terrace in the clear part of a %s', (_, width, height, insets) => {
+  expect(framed(defaultView(width, height, insets), width, height, insets)).toBeGreaterThan(0.9)
+})
+
+it.each(CASES)('keeps the dream on every plot in the clear part of a %s', (_, width, height, insets) => {
+  for (const plot of DREAM_PLOTS) framed(dreamView(plot), width, height, insets)
+})
+
+it.each([[390, 664], [360, 640]])('shows the space in play when a tall sheet leaves little of a %d by %d phone', (width, height) => {
+  const insets = insetsFor('game', 'portrait', width, height, false, 450)
+  expect(cramped(height, insets)).toBe(true)
+  const whole = defaultView(width, height, insets)
+  expect(whole.sink).toBeCloseTo(0)
+  const view = closeView(whole, tileOf('outer', 9).position)
+  expect(frame(view, width, height, insets).distance).toBeLessThan(frame(whole, width, height, insets).distance)
+  expect(framed(view, width, height, insets)).toBeGreaterThan(0.9)
+})
+
+it('folding the sheet away gives the board the room', () => {
+  const [width, height] = [390, 844]
+  const distance = (covered: number) => {
+    const insets = insetsFor('game', 'portrait', width, height, false, covered)
+    return frame(defaultView(width, height, insets), width, height, insets).distance
+  }
+  expect(distance(120)).toBeLessThan(distance(520))
+})
+
+const WINDOWS: [Layout, number, number][] = [['laptop', 1440, 900], ['laptop', 1280, 720], ['laptop', 2560, 1080], ['landscape', 844, 390], ['portrait', 390, 844]]
+
+it.each(WINDOWS)('hides no part of any icon behind the globe on a %s of %d by %d', (layout, width, height) => {
+  const insets = insetsFor('game', layout, width, height, false)
+  const view = defaultView(width, height, insets)
+  const eye = viewDirection(view).multiplyScalar(frame(view, width, height, insets).distance)
+  const globe = new Sphere(new Vector3(GLOBE.position[0], GLOBE.centre, GLOBE.position[2]), GLOBE.radius)
+  const hidden = RING_NAMES.flatMap(ring => Array.from({ length: ringCount(ring) }, (_, i) => `${ring} ${i}`).filter((_, i) => {
+    const corners = buildLitIcon(ring, i).attributes.position
+    return Array.from({ length: corners.count }, (_, k) => new Vector3().fromBufferAttribute(corners, k))
+      .some(corner => new Ray(corner, eye.clone().sub(corner).normalize()).intersectsSphere(globe))
+  }))
+  expect(hidden).toEqual([])
+})
+
+/** The camera at rest, and the pixels across and down at which it sees a point. */
+function resting(view: View, width: number, height: number, insets: Insets) {
+  const { distance, shiftX, shiftY } = frame(view, width, height, insets)
+  const camera = new PerspectiveCamera(FOV, width / height, 0.5, 3000)
+  const centre = new Vector3(...view.centre)
+  camera.position.copy(viewDirection(view)).multiplyScalar(distance).add(centre)
+  camera.lookAt(centre)
+  camera.updateMatrixWorld()
+  const pixels = (point: Vector3) => {
+    const p = point.clone().project(camera)
+    return { x: ((p.x + shiftX + 1) / 2) * width, y: ((1 - p.y - shiftY) / 2) * height }
+  }
+  return { eye: camera.position, pixels }
+}
+
+/** The plinth of a plot, and room above it for a dream of ordinary height. */
+const standing = ({ position: [x, , z], rotation }: Plot) => [0, 1.5].flatMap(y => [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => new Vector3(a, 0, b)
+  .multiplyScalar(1.5 * PLOT_SCALE).applyAxisAngle(new Vector3(0, 1, 0), rotation).add(new Vector3(x, y, z))))
+
+const LAPTOPS = [[1280, 720], [1280, 800], [1440, 900], [1920, 1080], [2560, 1080]] as const
+
+it.each(LAPTOPS)('shows at least four of the dreams at rest during a game on a laptop of %d by %d', (width, height) => {
+  const insets = insetsFor('game', 'laptop', width, height, false)
+  const { pixels } = resting(defaultView(width, height, insets), width, height, insets)
+  const seen = DREAM_PLOTS.filter(plot => standing(plot).map(pixels).every(({ x, y }) =>
+    x >= insets.left && x <= width - insets.right && y >= insets.top && y <= height - insets.bottom))
+  expect(seen.length).toBeGreaterThanOrEqual(4)
+})
+
+it.each(['lobby', 'game', 'over'] as Screen[])('has no other dream behind the one looked at closely, on the %s screen', (screen) => {
+  const [width, height] = [1280, 800]
+  const insets = insetsFor(screen, 'laptop', width, height, true)
+  for (const plot of DREAM_PLOTS) {
+    const { eye, pixels } = resting(dreamView(plot), width, height, insets)
+    const ahead = new Vector3(...plot.position).sub(eye).normalize()
+    const behind = DREAM_PLOTS.filter(other => other !== plot && standing(other).every(corner => corner.clone().sub(eye).dot(ahead) > 1)).filter(other => {
+      const across = standing(other).map(corner => pixels(corner).x)
+      return Math.max(...across) > insets.left && Math.min(...across) < width - insets.right
+    })
+    expect(behind, `plot ${DREAM_PLOTS.indexOf(plot)}`).toEqual([])
+  }
+})
+
+it.each([['laptop', 1280, 800], ['laptop', 1920, 1080], ['landscape', 844, 390], ['portrait', 390, 844]] as [Layout, number, number][])('sees every dream past the house on a %s of %d by %d', (layout, width, height) => {
+  const house = new Mesh(buildModel(buildHouse, 'low').solid.applyMatrix4(new Matrix4().makeScale(HOUSE_SCALE, HOUSE_SCALE, HOUSE_SCALE).setPosition(...HOUSE_POSITION)))
+  const footprint = new Box3().setFromObject(house)
+  for (const screen of ['lobby', 'game', 'over'] as Screen[]) {
+    const insets = insetsFor(screen, layout, width, height, true)
+    for (const plot of DREAM_PLOTS) {
+      const { eye } = resting(dreamView(plot), width, height, insets)
+      const name = `${screen}, plot ${DREAM_PLOTS.indexOf(plot)}`
+      expect(footprint.containsPoint(eye), name).toBe(false)
+      const hidden = standing(plot).filter(corner => new Raycaster(eye, corner.clone().sub(eye).normalize(), 0, corner.distanceTo(eye)).intersectObject(house).length > 0)
+      expect(hidden, name).toEqual([])
+    }
+  }
+})

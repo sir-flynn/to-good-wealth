@@ -1,0 +1,76 @@
+import { create } from 'zustand'
+import type { DreamId, Ring } from '../net/protocol'
+import { useGame } from '../net/store'
+import { look, seatsIn, type Viewing } from './seats'
+import type { Spot } from './spaces'
+
+interface BoardState {
+  /** The space to light for each player: where the piece stands or, once its dice have settled, where it is going. */
+  marked: Record<string, Spot>
+  /** Players whose dice or piece are still moving. */
+  moving: string[]
+  hovered: Spot | null
+  tapped: Spot | null
+  /** The dream being looked at closely: in the lobby, when a piece lands by it, on request, or once it is won. */
+  viewing: Viewing | null
+  /** Height in pixels of the sheet in front of the bottom of the board, once it has been measured. */
+  covered: number | null
+  /** Goes up each time the player asks for the whole board again, after turning it by hand or looking at a dream. */
+  recentred: number
+}
+
+/** What the scene is showing, as opposed to what the server says. */
+export const useBoard = create<BoardState>()(() => ({ marked: {}, moving: [], hovered: null, tapped: null, viewing: null, covered: null, recentred: 0 }))
+
+/** A player's dice or piece have set off. The camera leaves whichever dream it was looking at, to follow. */
+export function departed(playerId: string) {
+  useBoard.setState(s => (s.moving.includes(playerId) ? s : { moving: [...s.moving, playerId], viewing: null }))
+}
+
+/** Dice were thrown for a piece that does not travel. A dream's own card keeps the camera; anything else gives it back. */
+export function thrownInstantly() {
+  if (useGame.getState().state?.card?.kind !== 'dream') view(null)
+}
+
+export function arrived(playerId: string, spot: Spot) {
+  useBoard.setState(s => ({
+    moving: s.moving.filter(id => id !== playerId),
+    marked: { ...s.marked, [playerId]: spot },
+  }))
+}
+
+export const mark = (playerId: string, spot: Spot) =>
+  useBoard.setState(s => ({ marked: { ...s.marked, [playerId]: spot } }))
+
+export function removed(playerId: string) {
+  useBoard.setState(s => {
+    const { [playerId]: _, ...marked } = s.marked
+    return { marked, moving: s.moving.filter(id => id !== playerId) }
+  })
+}
+
+export const recentre = () => useBoard.setState(s => ({ recentred: s.recentred + 1, viewing: null }))
+
+/** Looks closely at a dream where it stands, or at the whole board again. A dream that is only being tried out is not settled. */
+export function view(dreamId: DreamId | null, settled = true) {
+  useBoard.setState(({ viewing }) => ({
+    viewing: dreamId === null ? null : look(seatsIn(useGame.getState().state), viewing, dreamId, settled),
+  }))
+}
+
+const same = (a: Spot | null, b: Spot | null) => a?.ring === b?.ring && a?.pos === b?.pos
+
+export function hover(spot: Spot) {
+  if (!same(useBoard.getState().hovered, spot)) useBoard.setState({ hovered: spot })
+}
+
+/** The pointer has left this ring; whatever it has already moved on to in the other one stays. */
+export const unhover = (ring: Ring) =>
+  useBoard.setState(s => (s.hovered?.ring === ring ? { hovered: null } : s))
+
+export function tap(spot: Spot | null) {
+  useBoard.setState(s => ({ tapped: same(s.tapped, spot) ? null : spot }))
+}
+
+/** True until the dice have settled and the piece has arrived, so the card can wait for them. */
+export const useBoardBusy = () => useBoard(s => s.moving.length > 0)

@@ -1,0 +1,28 @@
+#!/bin/bash
+# hold start | stop-game | end
+# deploy.sh uses this to keep releases, updates and the watchdog away while it runs. A hold lapses by itself, so if
+# deploy.sh dies half way the watchdog brings the game back.
+set -Eeuo pipefail
+cd /opt/tgw/lib
+. ./common.sh
+
+LASTS=5400 # longer than the slowest stack update
+
+take_lock 600 || die 'A release or update is still under way'
+case ${1:-} in
+  start)
+    echo "$(($(date +%s) + LASTS)) running" >"$STATE/hold"
+    log INFO 'Releases are blocked while deploy.sh runs'
+    ;;
+  stop-game)
+    echo "$(($(date +%s) + LASTS)) stopped" >"$STATE/hold"
+    systemctl stop "$GAME_UNIT"
+    log INFO 'The game is stopped while the server is replaced'
+    ;;
+  end)
+    rm -f "$STATE/hold"
+    systemctl start "$GAME_UNIT"
+    log INFO 'The hold is over'
+    ;;
+  *) die 'Usage: hold start|stop-game|end' ;;
+esac

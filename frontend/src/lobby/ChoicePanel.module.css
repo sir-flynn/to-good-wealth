@@ -1,0 +1,60 @@
+.tabs {
+  display: flex;
+  gap: 24px;
+  border-bottom: 1px solid var(--line);
+  scroll-margin-top: calc(56px + var(--safe-top));
+}
+
+.tab {
+  min-height: 48px;
+  margin-bottom: -1px;
+  padding: 0;
+  border: 0;
+  border-bottom: 4px solid transparent;
+  background: none;
+  color: var(--quiet);
+  text-align: left;
+  font: 400 16px/1.25 var(--krona);
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--plaster);
+}
+
+.tab[aria-selected='true'] {
+  border-color: var(--lamplight);
+  color: var(--plaster);
+}
+
+.content {
+  padding-top: 16px;
+}
+
+.loading {
+  color: var(--soft);
+}
+
+/* Phone, on its side: the tabs stay level with the settings and mute buttons while the choices scroll under them. */
+@media (orientation: landscape) and (max-width: 959px), (orientation: landscape) and (max-height: 559px) {
+  .tabs {
+    position: sticky;
+    z-index: 1;
+    /* Up over the panel's own padding, which would otherwise show the choices passing above. */
+    top: -24px;
+    margin-top: -24px;
+    padding: 10px 92px 0 0; /* the words wrap rather than pass under the buttons */
+    background: var(--dusk);
+  }
+}
+
+/* Small phone, on its side: smaller words, which mostly saves them from wrapping. */
+@media (orientation: landscape) and (max-width: 719px) {
+  .tabs {
+    gap: 14px;
+  }
+
+  .tab {
+    font-size: 14px;
+  }
+}

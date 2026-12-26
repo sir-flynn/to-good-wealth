@@ -1,0 +1,36 @@
+import { useGame } from '../../net/store'
+import { useQuality } from '../../settings/quality'
+import { Globe } from '../globe/Globe'
+import { useBoard } from '../store'
+import { ActiveSpace } from './ActiveSpace'
+import { DreamPlots } from './DreamPlots'
+import { useBoardMaterials } from './materials'
+import { OwnerMarks } from './OwnerMarks'
+import { SpaceLabel } from './SpaceLabel'
+import { SpacePicker } from './SpacePicker'
+import { StampSpaces } from './StampSpaces'
+import { Terrace } from './Terrace'
+
+export function Board({ playing }: { playing: boolean }) {
+  const { detail } = useQuality()
+  const materials = useBoardMaterials(detail)
+  const turnId = useGame(s => s.state?.turnId)
+  const active = useBoard(s => (turnId ? s.marked[turnId] : undefined))
+
+  return (
+    <>
+      <Terrace materials={materials} detail={detail} />
+      <Globe materials={materials} />
+      <DreamPlots />
+      {playing && (
+        <>
+          {active && <ActiveSpace spot={active} materials={materials} />}
+          <StampSpaces materials={materials} />
+          <OwnerMarks />
+          <SpacePicker />
+          <SpaceLabel />
+        </>
+      )}
+    </>
+  )
+}

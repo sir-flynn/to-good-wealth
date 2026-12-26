@@ -1,0 +1,44 @@
+import type { BusLevels } from './volumes'
+
+const DUCKED = 0.35
+const FADE = 0.05
+
+/** The mixing desk: music passes through a duck, and everything through a limiter so stacked effects cannot clip. */
+export class Graph {
+  readonly context = new AudioContext({ latencyHint: 'interactive' })
+  readonly effects = this.context.createGain()
+  readonly ambience = this.context.createGain()
+  readonly music = this.context.createGain()
+  private readonly duck = this.context.createGain()
+  private readonly master = this.context.createGain()
+  private duckedUntil = 0
+
+  constructor(levels: BusLevels) {
+    const limiter = this.context.createDynamicsCompressor()
+    limiter.threshold.value = -9
+    limiter.ratio.value = 20
+    limiter.attack.value = 0.001
+    limiter.release.value = 0.15
+    this.music.connect(this.duck).connect(this.master)
+    this.ambience.connect(this.master)
+    this.effects.connect(this.master)
+    this.master.connect(limiter).connect(this.context.destination)
+    this.setLevels(levels)
+  }
+
+  setLevels(levels: BusLevels) {
+    for (const bus of ['master', 'music', 'ambience', 'effects'] as const) {
+      this[bus].gain.setTargetAtTime(levels[bus], this.context.currentTime, FADE)
+    }
+  }
+
+  /** Lower the music while a musical cue plays; overlapping cues extend the dip. */
+  duckFor(seconds: number) {
+    const now = this.context.currentTime
+    this.duckedUntil = Math.max(this.duckedUntil, now + seconds)
+    const { gain } = this.duck
+    gain.cancelScheduledValues(now)
+    gain.setTargetAtTime(DUCKED, now, 0.08)
+    gain.setTargetAtTime(1, this.duckedUntil, 0.5)
+  }
+}

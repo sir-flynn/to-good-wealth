@@ -1,0 +1,33 @@
+import type { Card, Player } from '../../net/protocol'
+import { money } from '../../net/money'
+import { FactList, type Fact } from '../common/FactList'
+import text from '../common/text.module.css'
+import { oneOf } from '../logic/assetClass'
+import { coverageAfter } from '../logic/coverage'
+import { lost } from '../logic/haggling'
+
+interface Props { card: Card; me: Player; mine: boolean }
+
+export function DealFacts({ card, me, mine }: Props) {
+  const monthly = card.cashflow ?? 0
+  const facts: Fact[] = [
+    { label: monthly < 0 ? 'Costs you each month' : 'Pays you each month', value: money(Math.abs(monthly)) },
+    { label: 'Full price', value: money(card.price ?? 0) },
+    { label: 'Similar ones sell for', value: money(card.worth ?? card.price ?? 0), explain: 'What a buyer would base an offer on. If it is well below the full price, you are paying too much, and may never get it back.' },
+    { label: 'Mortgage', value: money(card.mortgage ?? 0) },
+    { label: card.kind === 'property' ? 'Type of property' : 'Type of business', value: oneOf(card.class ?? '') },
+  ]
+  const { now, after } = coverageAfter(me, monthly)
+  return (
+    <>
+      <FactList facts={facts} />
+      {mine && !card.taken && !lost(card) && monthly > 0 && (
+        <p className={text.quiet}>
+          {after >= 100
+            ? 'This would cover all your expenses and get you out of The Grind.'
+            : `Your passive income would cover ${after}% of expenses, up from ${now}%.`}
+        </p>
+      )}
+    </>
+  )
+}

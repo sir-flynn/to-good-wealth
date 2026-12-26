@@ -1,0 +1,1270 @@
+{
+ "theme-main": {
+  "type": "music",
+  "name": "Main theme",
+  "files": [
+   "music/theme-main.mp3?v=61d7eda4"
+  ]
+ },
+ "theme-main-a": {
+  "type": "music",
+  "name": "Main theme, funky lounge",
+  "files": [
+   "music/theme-main-a.mp3?v=fd0031fd"
+  ]
+ },
+ "theme-main-b": {
+  "type": "music",
+  "name": "Main theme, nu-disco",
+  "files": [
+   "music/theme-main-b.mp3?v=e0a11611"
+  ]
+ },
+ "lobby": {
+  "type": "music",
+  "name": "Lobby",
+  "files": [
+   "music/lobby.mp3?v=a3cb999b"
+  ]
+ },
+ "grind-day": {
+  "type": "music",
+  "name": "The Grind, day",
+  "files": [
+   "music/grind-day.mp3?v=0d5124a3"
+  ]
+ },
+ "grind-late": {
+  "type": "music",
+  "name": "The Grind, late",
+  "files": [
+   "music/grind-late.mp3?v=01b5e763"
+  ]
+ },
+ "good-life-day": {
+  "type": "music",
+  "name": "The Good Life, day",
+  "files": [
+   "music/good-life-day.mp3?v=86ffa5bc"
+  ]
+ },
+ "good-life-evening": {
+  "type": "music",
+  "name": "The Good Life, evening",
+  "files": [
+   "music/good-life-evening.mp3?v=38d57071"
+  ]
+ },
+ "look-dusk": {
+  "type": "music",
+  "name": "Dusk terrace",
+  "files": [
+   "music/look-dusk.mp3?v=55906c5a"
+  ]
+ },
+ "look-morning": {
+  "type": "music",
+  "name": "Plaster and shadow",
+  "files": [
+   "music/look-morning.mp3?v=b2dfea8c"
+  ]
+ },
+ "look-night": {
+  "type": "music",
+  "name": "Night glass",
+  "files": [
+   "music/look-night.mp3?v=e554a744"
+  ]
+ },
+ "final-stretch": {
+  "type": "music",
+  "name": "Final stretch",
+  "files": [
+   "music/final-stretch.mp3?v=66353b82"
+  ]
+ },
+ "quiet": {
+  "type": "music",
+  "name": "Quiet",
+  "files": [
+   "music/quiet.mp3?v=850d3247"
+  ]
+ },
+ "victory": {
+  "type": "music",
+  "name": "Victory",
+  "files": [
+   "music/victory.mp3?v=6d8ea160"
+  ]
+ },
+ "results": {
+  "type": "music",
+  "name": "Final standings",
+  "files": [
+   "music/results.mp3?v=0e91aef2"
+  ]
+ },
+ "sting-logo": {
+  "type": "music",
+  "name": "Logo",
+  "files": [
+   "music/sting-logo.mp3?v=ad582864"
+  ]
+ },
+ "sting-start": {
+  "type": "music",
+  "name": "Game starts",
+  "files": [
+   "music/sting-start.mp3?v=7c7aa3e0"
+  ]
+ },
+ "sting-turn": {
+  "type": "music",
+  "name": "Your turn",
+  "files": [
+   "music/sting-turn.mp3?v=bea979a0"
+  ]
+ },
+ "sting-escape": {
+  "type": "music",
+  "name": "Escape The Grind",
+  "files": [
+   "music/sting-escape.mp3?v=f1463c7e"
+  ]
+ },
+ "sting-stamp": {
+  "type": "music",
+  "name": "New stamp",
+  "files": [
+   "music/sting-stamp.mp3?v=7614a647"
+  ]
+ },
+ "sting-deal": {
+  "type": "music",
+  "name": "Great deal",
+  "files": [
+   "music/sting-deal.mp3?v=231b24f2"
+  ]
+ },
+ "sting-dream-ready": {
+  "type": "music",
+  "name": "Dream within reach",
+  "files": [
+   "music/sting-dream-ready.mp3?v=3e0c9629"
+  ]
+ },
+ "sting-dream": {
+  "type": "music",
+  "name": "Dream bought",
+  "files": [
+   "music/sting-dream.mp3?v=c10c66df"
+  ]
+ },
+ "sting-win": {
+  "type": "music",
+  "name": "You win",
+  "files": [
+   "music/sting-win.mp3?v=36b7e55e"
+  ]
+ },
+ "sting-other-wins": {
+  "type": "music",
+  "name": "Someone else wins",
+  "files": [
+   "music/sting-other-wins.mp3?v=d94b4d16"
+  ]
+ },
+ "sting-setback": {
+  "type": "music",
+  "name": "Setback",
+  "files": [
+   "music/sting-setback.mp3?v=ecc1cbe9"
+  ]
+ },
+ "sting-redundancy": {
+  "type": "music",
+  "name": "Redundancy",
+  "files": [
+   "music/sting-redundancy.mp3?v=744819d8"
+  ]
+ },
+ "sting-baby": {
+  "type": "music",
+  "name": "New baby",
+  "files": [
+   "music/sting-baby.mp3?v=8da937f7"
+  ]
+ },
+ "sting-giving": {
+  "type": "music",
+  "name": "Giving back",
+  "files": [
+   "music/sting-giving.mp3?v=abe5c97d"
+  ]
+ },
+ "sting-fresh-start": {
+  "type": "music",
+  "name": "Fresh start",
+  "files": [
+   "music/sting-fresh-start.mp3?v=fc56023b"
+  ]
+ },
+ "amb-lake-dusk": {
+  "type": "ambience",
+  "name": "Lake at dusk",
+  "files": [
+   "ambience/amb-lake-dusk.mp3?v=207655c2"
+  ]
+ },
+ "amb-desert-morning": {
+  "type": "ambience",
+  "name": "Desert morning",
+  "files": [
+   "ambience/amb-desert-morning.mp3?v=4586889e"
+  ]
+ },
+ "amb-city-night": {
+  "type": "ambience",
+  "name": "City far below",
+  "files": [
+   "ambience/amb-city-night.mp3?v=d46aec82"
+  ]
+ },
+ "amb-office": {
+  "type": "ambience",
+  "name": "Office",
+  "files": [
+   "ambience/amb-office.mp3?v=e40915eb"
+  ]
+ },
+ "amb-commute": {
+  "type": "ambience",
+  "name": "Commute",
+  "files": [
+   "ambience/amb-commute.mp3?v=a2c3a261"
+  ]
+ },
+ "amb-pool": {
+  "type": "ambience",
+  "name": "Poolside",
+  "files": [
+   "ambience/amb-pool.mp3?v=4a2b239d"
+  ]
+ },
+ "amb-house": {
+  "type": "ambience",
+  "name": "House interior",
+  "files": [
+   "ambience/amb-house.mp3?v=0f4feaff"
+  ]
+ },
+ "amb-fireplace": {
+  "type": "ambience",
+  "name": "Fireplace",
+  "files": [
+   "ambience/amb-fireplace.mp3?v=c9fcecef"
+  ]
+ },
+ "amb-yacht": {
+  "type": "ambience",
+  "name": "On the yacht",
+  "files": [
+   "ambience/amb-yacht.mp3?v=64f36b77"
+  ]
+ },
+ "amb-high-desert": {
+  "type": "ambience",
+  "name": "High desert",
+  "files": [
+   "ambience/amb-high-desert.mp3?v=a72fc1ae"
+  ]
+ },
+ "amb-restaurant": {
+  "type": "ambience",
+  "name": "Restaurant",
+  "files": [
+   "ambience/amb-restaurant.mp3?v=7f30a88e"
+  ]
+ },
+ "amb-hotel": {
+  "type": "ambience",
+  "name": "Hotel lobby",
+  "files": [
+   "ambience/amb-hotel.mp3?v=4c3fadd8"
+  ]
+ },
+ "amb-bar": {
+  "type": "ambience",
+  "name": "Lounge",
+  "files": [
+   "ambience/amb-bar.mp3?v=2c0274ab"
+  ]
+ },
+ "amb-club": {
+  "type": "ambience",
+  "name": "Members' club",
+  "files": [
+   "ambience/amb-club.mp3?v=8c810cf9"
+  ]
+ },
+ "amb-harbour": {
+  "type": "ambience",
+  "name": "Harbour",
+  "files": [
+   "ambience/amb-harbour.mp3?v=4616c2a6"
+  ]
+ },
+ "amb-airfield": {
+  "type": "ambience",
+  "name": "Private airfield",
+  "files": [
+   "ambience/amb-airfield.mp3?v=5b9bb7d3"
+  ]
+ },
+ "amb-store": {
+  "type": "ambience",
+  "name": "Tailor and distillery shop",
+  "files": [
+   "ambience/amb-store.mp3?v=711568e6"
+  ]
+ },
+ "amb-concert-hall": {
+  "type": "ambience",
+  "name": "Concert hall",
+  "files": [
+   "ambience/amb-concert-hall.mp3?v=2a6e8d5c"
+  ]
+ },
+ "amb-rain": {
+  "type": "ambience",
+  "name": "Rain",
+  "files": [
+   "ambience/amb-rain.mp3?v=ca2d9aca"
+  ]
+ },
+ "amb-wind-high": {
+  "type": "ambience",
+  "name": "Hilltop breeze",
+  "files": [
+   "ambience/amb-wind-high.mp3?v=8bb79f4d"
+  ]
+ },
+ "amb-stables": {
+  "type": "ambience",
+  "name": "Stable yard",
+  "files": [
+   "ambience/amb-stables.mp3?v=352b2eb9"
+  ]
+ },
+ "amb-courtyard": {
+  "type": "ambience",
+  "name": "Andalusian courtyard",
+  "files": [
+   "ambience/amb-courtyard.mp3?v=245e82e4"
+  ]
+ },
+ "amb-alpine": {
+  "type": "ambience",
+  "name": "Alpine snow",
+  "files": [
+   "ambience/amb-alpine.mp3?v=178692bb"
+  ]
+ },
+ "amb-lake": {
+  "type": "ambience",
+  "name": "Mountain lake",
+  "files": [
+   "ambience/amb-lake.mp3?v=a49e8310"
+  ]
+ },
+ "amb-lagoon": {
+  "type": "ambience",
+  "name": "Lagoon beach",
+  "files": [
+   "ambience/amb-lagoon.mp3?v=5898e315"
+  ]
+ },
+ "amb-savannah": {
+  "type": "ambience",
+  "name": "Savannah",
+  "files": [
+   "ambience/amb-savannah.mp3?v=dd98f494"
+  ]
+ },
+ "amb-rainforest": {
+  "type": "ambience",
+  "name": "Ancient forest",
+  "files": [
+   "ambience/amb-rainforest.mp3?v=4f6c52d4"
+  ]
+ },
+ "amb-stadium": {
+  "type": "ambience",
+  "name": "Stadium",
+  "files": [
+   "ambience/amb-stadium.mp3?v=470b8141"
+  ]
+ },
+ "amb-park": {
+  "type": "ambience",
+  "name": "City park",
+  "files": [
+   "ambience/amb-park.mp3?v=472f13fe"
+  ]
+ },
+ "amb-city-farm": {
+  "type": "ambience",
+  "name": "City farm",
+  "files": [
+   "ambience/amb-city-farm.mp3?v=c752b2bd"
+  ]
+ },
+ "amb-library": {
+  "type": "ambience",
+  "name": "Library",
+  "files": [
+   "ambience/amb-library.mp3?v=6b325cae"
+  ]
+ },
+ "ui-hover": {
+  "type": "sfx",
+  "name": "Hover",
+  "files": [
+   "sfx/ui-hover.mp3?v=8a7da4cf"
+  ]
+ },
+ "ui-click": {
+  "type": "sfx",
+  "name": "Click",
+  "files": [
+   "sfx/ui-click.mp3?v=59e1e361"
+  ]
+ },
+ "ui-confirm": {
+  "type": "sfx",
+  "name": "Confirm",
+  "files": [
+   "sfx/ui-confirm.mp3?v=58297340"
+  ]
+ },
+ "ui-cancel": {
+  "type": "sfx",
+  "name": "Cancel",
+  "files": [
+   "sfx/ui-cancel.mp3?v=0ad53a87"
+  ]
+ },
+ "ui-toggle-on": {
+  "type": "sfx",
+  "name": "Switch on",
+  "files": [
+   "sfx/ui-toggle-on.mp3?v=9d12eef7"
+  ]
+ },
+ "ui-toggle-off": {
+  "type": "sfx",
+  "name": "Switch off",
+  "files": [
+   "sfx/ui-toggle-off.mp3?v=97712f36"
+  ]
+ },
+ "ui-panel-open": {
+  "type": "sfx",
+  "name": "Panel opens",
+  "files": [
+   "sfx/ui-panel-open.mp3?v=b11795f4"
+  ]
+ },
+ "ui-panel-close": {
+  "type": "sfx",
+  "name": "Panel closes",
+  "files": [
+   "sfx/ui-panel-close.mp3?v=5e878db0"
+  ]
+ },
+ "ui-tick": {
+  "type": "sfx",
+  "name": "Amount changes",
+  "files": [
+   "sfx/ui-tick.mp3?v=83606ec8"
+  ]
+ },
+ "ui-error": {
+  "type": "sfx",
+  "name": "Not allowed",
+  "files": [
+   "sfx/ui-error.mp3?v=e7484cf7"
+  ]
+ },
+ "ui-notify": {
+  "type": "sfx",
+  "name": "Notice",
+  "files": [
+   "sfx/ui-notify.mp3?v=68f106b1"
+  ]
+ },
+ "ui-copy": {
+  "type": "sfx",
+  "name": "Invite copied",
+  "files": [
+   "sfx/ui-copy.mp3?v=40297720"
+  ]
+ },
+ "ui-type": {
+  "type": "sfx",
+  "name": "Key press",
+  "files": [
+   "sfx/ui-type-1.mp3?v=e1eb3a3a",
+   "sfx/ui-type-2.mp3?v=6e982719",
+   "sfx/ui-type-3.mp3?v=6edaef6f"
+  ]
+ },
+ "lobby-join": {
+  "type": "sfx",
+  "name": "Player joins",
+  "files": [
+   "sfx/lobby-join.mp3?v=6504c734"
+  ]
+ },
+ "lobby-leave": {
+  "type": "sfx",
+  "name": "Player leaves",
+  "files": [
+   "sfx/lobby-leave.mp3?v=500c0df2"
+  ]
+ },
+ "lobby-bot": {
+  "type": "sfx",
+  "name": "Bot added",
+  "files": [
+   "sfx/lobby-bot.mp3?v=a21ea567"
+  ]
+ },
+ "lobby-dream": {
+  "type": "sfx",
+  "name": "Dream chosen",
+  "files": [
+   "sfx/lobby-dream.mp3?v=0043acec"
+  ]
+ },
+ "net-lost": {
+  "type": "sfx",
+  "name": "Connection lost",
+  "files": [
+   "sfx/net-lost.mp3?v=4fea3feb"
+  ]
+ },
+ "net-back": {
+  "type": "sfx",
+  "name": "Connection back",
+  "files": [
+   "sfx/net-back.mp3?v=521eca9e"
+  ]
+ },
+ "dice-pickup": {
+  "type": "sfx",
+  "name": "Dice picked up",
+  "files": [
+   "sfx/dice-pickup.mp3?v=fb2547a9"
+  ]
+ },
+ "dice-shake": {
+  "type": "sfx",
+  "name": "Dice shaken",
+  "files": [
+   "sfx/dice-shake.mp3?v=28c339c4"
+  ]
+ },
+ "dice-roll-one": {
+  "type": "sfx",
+  "name": "One die rolls",
+  "files": [
+   "sfx/dice-roll-one-1.mp3?v=baa670c1",
+   "sfx/dice-roll-one-2.mp3?v=440bee3f",
+   "sfx/dice-roll-one-3.mp3?v=93eee5bf"
+  ]
+ },
+ "dice-roll-two": {
+  "type": "sfx",
+  "name": "Two dice roll",
+  "files": [
+   "sfx/dice-roll-two-1.mp3?v=9e6348d7",
+   "sfx/dice-roll-two-2.mp3?v=8d2456ea",
+   "sfx/dice-roll-two-3.mp3?v=736fb025"
+  ]
+ },
+ "dice-roll-three": {
+  "type": "sfx",
+  "name": "Three dice roll",
+  "files": [
+   "sfx/dice-roll-three-1.mp3?v=f85dd2e1",
+   "sfx/dice-roll-three-2.mp3?v=e784c5ea"
+  ]
+ },
+ "dice-double": {
+  "type": "sfx",
+  "name": "Double",
+  "files": [
+   "sfx/dice-double.mp3?v=fa88a5af"
+  ]
+ },
+ "car-start": {
+  "type": "sfx",
+  "name": "Car starts",
+  "files": [
+   "sfx/car-start.mp3?v=c07093b2"
+  ]
+ },
+ "car-step": {
+  "type": "sfx",
+  "name": "Car moves a space",
+  "files": [
+   "sfx/car-step-1.mp3?v=600438b2",
+   "sfx/car-step-2.mp3?v=e1a349bd",
+   "sfx/car-step-3.mp3?v=84641971",
+   "sfx/car-step-4.mp3?v=013e96f9"
+  ]
+ },
+ "car-step-timber": {
+  "type": "sfx",
+  "name": "Car on timber",
+  "files": [
+   "sfx/car-step-timber-1.mp3?v=beff48cd",
+   "sfx/car-step-timber-2.mp3?v=02bd3196",
+   "sfx/car-step-timber-3.mp3?v=d099ba88"
+  ]
+ },
+ "car-stop": {
+  "type": "sfx",
+  "name": "Car stops",
+  "files": [
+   "sfx/car-stop.mp3?v=e7a4489f"
+  ]
+ },
+ "car-door": {
+  "type": "sfx",
+  "name": "Car door",
+  "files": [
+   "sfx/car-door.mp3?v=ad2e0dc6"
+  ]
+ },
+ "car-pass": {
+  "type": "sfx",
+  "name": "Car passes",
+  "files": [
+   "sfx/car-pass.mp3?v=98821287"
+  ]
+ },
+ "board-glow": {
+  "type": "sfx",
+  "name": "Space lights up",
+  "files": [
+   "sfx/board-glow.mp3?v=7b1b5dc7"
+  ]
+ },
+ "board-ring-change": {
+  "type": "sfx",
+  "name": "Ring opens",
+  "files": [
+   "sfx/board-ring-change.mp3?v=000981e0"
+  ]
+ },
+ "camera-move": {
+  "type": "sfx",
+  "name": "Camera glides",
+  "files": [
+   "sfx/camera-move.mp3?v=5d0723ef"
+  ]
+ },
+ "globe-spin": {
+  "type": "sfx",
+  "name": "Globe turns",
+  "files": [
+   "sfx/globe-spin.mp3?v=c4c96b39"
+  ]
+ },
+ "globe-pin": {
+  "type": "sfx",
+  "name": "Pin lights",
+  "files": [
+   "sfx/globe-pin.mp3?v=55f6e208"
+  ]
+ },
+ "card-in": {
+  "type": "sfx",
+  "name": "Card arrives",
+  "files": [
+   "sfx/card-in.mp3?v=6a9e8a02"
+  ]
+ },
+ "card-flip": {
+  "type": "sfx",
+  "name": "Card turns",
+  "files": [
+   "sfx/card-flip.mp3?v=c0b28f74"
+  ]
+ },
+ "card-out": {
+  "type": "sfx",
+  "name": "Card leaves",
+  "files": [
+   "sfx/card-out.mp3?v=79c87cfc"
+  ]
+ },
+ "choose-small": {
+  "type": "sfx",
+  "name": "Small deal",
+  "files": [
+   "sfx/choose-small.mp3?v=5c69caaf"
+  ]
+ },
+ "choose-big": {
+  "type": "sfx",
+  "name": "Big deal",
+  "files": [
+   "sfx/choose-big.mp3?v=31579c86"
+  ]
+ },
+ "money-in-small": {
+  "type": "sfx",
+  "name": "Money in",
+  "files": [
+   "sfx/money-in-small.mp3?v=c1e6a6aa"
+  ]
+ },
+ "money-in-big": {
+  "type": "sfx",
+  "name": "Big money in",
+  "files": [
+   "sfx/money-in-big.mp3?v=3b1fd3f9"
+  ]
+ },
+ "money-out": {
+  "type": "sfx",
+  "name": "Money out",
+  "files": [
+   "sfx/money-out.mp3?v=7b4f654e"
+  ]
+ },
+ "payday": {
+  "type": "sfx",
+  "name": "Payday",
+  "files": [
+   "sfx/payday.mp3?v=3813aed6"
+  ]
+ },
+ "money-count": {
+  "type": "sfx",
+  "name": "Counting up",
+  "files": [
+   "sfx/money-count.mp3?v=f973a1b2"
+  ]
+ },
+ "buy-property": {
+  "type": "sfx",
+  "name": "Property bought",
+  "files": [
+   "sfx/buy-property.mp3?v=34dc8c05"
+  ]
+ },
+ "buy-business": {
+  "type": "sfx",
+  "name": "Business bought",
+  "files": [
+   "sfx/buy-business.mp3?v=f5851134"
+  ]
+ },
+ "buy-shares": {
+  "type": "sfx",
+  "name": "Shares bought",
+  "files": [
+   "sfx/buy-shares.mp3?v=2e64987b"
+  ]
+ },
+ "sell-shares": {
+  "type": "sfx",
+  "name": "Shares sold",
+  "files": [
+   "sfx/sell-shares.mp3?v=5af6489d"
+  ]
+ },
+ "sell-asset": {
+  "type": "sfx",
+  "name": "Asset sold",
+  "files": [
+   "sfx/sell-asset.mp3?v=0345bf67"
+  ]
+ },
+ "market-offer": {
+  "type": "sfx",
+  "name": "Offer arrives",
+  "files": [
+   "sfx/market-offer.mp3?v=ca68a8fb"
+  ]
+ },
+ "loan-borrow": {
+  "type": "sfx",
+  "name": "Loan taken",
+  "files": [
+   "sfx/loan-borrow.mp3?v=cbbb1dae"
+  ]
+ },
+ "loan-repay": {
+  "type": "sfx",
+  "name": "Loan repaid",
+  "files": [
+   "sfx/loan-repay.mp3?v=ea5a4a9c"
+  ]
+ },
+ "bill": {
+  "type": "sfx",
+  "name": "Bill arrives",
+  "files": [
+   "sfx/bill.mp3?v=d4bb8b7c"
+  ]
+ },
+ "bill-boiler": {
+  "type": "sfx",
+  "name": "Boiler trouble",
+  "files": [
+   "sfx/bill-boiler.mp3?v=9f17cd3e"
+  ]
+ },
+ "bill-car": {
+  "type": "sfx",
+  "name": "Car trouble",
+  "files": [
+   "sfx/bill-car.mp3?v=1c10aea6"
+  ]
+ },
+ "baby": {
+  "type": "sfx",
+  "name": "Baby",
+  "files": [
+   "sfx/baby.mp3?v=75739210"
+  ]
+ },
+ "redundancy": {
+  "type": "sfx",
+  "name": "Desk cleared",
+  "files": [
+   "sfx/redundancy.mp3?v=2fe22fae"
+  ]
+ },
+ "miss-turn": {
+  "type": "sfx",
+  "name": "Turn missed",
+  "files": [
+   "sfx/miss-turn.mp3?v=c708c5bb"
+  ]
+ },
+ "giving": {
+  "type": "sfx",
+  "name": "Gift given",
+  "files": [
+   "sfx/giving.mp3?v=1f921cdb"
+  ]
+ },
+ "boost": {
+  "type": "sfx",
+  "name": "Boost gained",
+  "files": [
+   "sfx/boost.mp3?v=b5653ceb"
+  ]
+ },
+ "stamp": {
+  "type": "sfx",
+  "name": "Passport stamped",
+  "files": [
+   "sfx/stamp-1.mp3?v=db9f70fd",
+   "sfx/stamp-2.mp3?v=9c2f2215",
+   "sfx/stamp-3.mp3?v=66cdc805"
+  ]
+ },
+ "passport-page": {
+  "type": "sfx",
+  "name": "Passport page",
+  "files": [
+   "sfx/passport-page-1.mp3?v=e42c6b87",
+   "sfx/passport-page-2.mp3?v=ad12444b"
+  ]
+ },
+ "stay-in": {
+  "type": "sfx",
+  "name": "Stay in",
+  "files": [
+   "sfx/stay-in.mp3?v=840b9d01"
+  ]
+ },
+ "visit-restaurant": {
+  "type": "sfx",
+  "name": "Restaurant",
+  "files": [
+   "sfx/visit-restaurant.mp3?v=0d4219f5"
+  ]
+ },
+ "visit-hotel": {
+  "type": "sfx",
+  "name": "Hotel",
+  "files": [
+   "sfx/visit-hotel.mp3?v=bb599df8"
+  ]
+ },
+ "visit-bar": {
+  "type": "sfx",
+  "name": "Lounge",
+  "files": [
+   "sfx/visit-bar.mp3?v=12180ef7"
+  ]
+ },
+ "visit-club": {
+  "type": "sfx",
+  "name": "Members' club",
+  "files": [
+   "sfx/visit-club.mp3?v=b4c995d4"
+  ]
+ },
+ "visit-harbour": {
+  "type": "sfx",
+  "name": "Harbour",
+  "files": [
+   "sfx/visit-harbour.mp3?v=675941d1"
+  ]
+ },
+ "visit-airfield": {
+  "type": "sfx",
+  "name": "Airfield",
+  "files": [
+   "sfx/visit-airfield.mp3?v=f16d6005"
+  ]
+ },
+ "visit-store": {
+  "type": "sfx",
+  "name": "Shop",
+  "files": [
+   "sfx/visit-store.mp3?v=0518293e"
+  ]
+ },
+ "visit-landmark": {
+  "type": "sfx",
+  "name": "Landmark",
+  "files": [
+   "sfx/visit-landmark.mp3?v=ddba0172"
+  ]
+ },
+ "visit-secret": {
+  "type": "sfx",
+  "name": "Secret door",
+  "files": [
+   "sfx/visit-secret.mp3?v=7cf498ef"
+  ]
+ },
+ "venture-buy": {
+  "type": "sfx",
+  "name": "Hotel stake bought",
+  "files": [
+   "sfx/venture-buy.mp3?v=ca44625a"
+  ]
+ },
+ "venture-rent": {
+  "type": "sfx",
+  "name": "Guest pays you",
+  "files": [
+   "sfx/venture-rent.mp3?v=a25cbf3e"
+  ]
+ },
+ "dream-vegas-modest": {
+  "type": "sfx",
+  "name": "001 Vegas Modest",
+  "files": [
+   "sfx/dream-vegas-modest.mp3?v=6edb0cbf"
+  ]
+ },
+ "dream-starbonne": {
+  "type": "sfx",
+  "name": "882 Starbonne",
+  "files": [
+   "sfx/dream-starbonne.mp3?v=89dd104d"
+  ]
+ },
+ "dream-aqua": {
+  "type": "sfx",
+  "name": "Aqua",
+  "files": [
+   "sfx/dream-aqua.mp3?v=32221324"
+  ]
+ },
+ "dream-invisible-house": {
+  "type": "sfx",
+  "name": "Invisible House",
+  "files": [
+   "sfx/dream-invisible-house.mp3?v=780b10b8"
+  ]
+ },
+ "dream-equestrian-estate": {
+  "type": "sfx",
+  "name": "The equestrian estate",
+  "files": [
+   "sfx/dream-equestrian-estate.mp3?v=317ae2da"
+  ]
+ },
+ "dream-finca-cortesin": {
+  "type": "sfx",
+  "name": "Finca Cortesin",
+  "files": [
+   "sfx/dream-finca-cortesin.mp3?v=092735ab"
+  ]
+ },
+ "dream-grandvenor-house": {
+  "type": "sfx",
+  "name": "Grandvenor House",
+  "files": [
+   "sfx/dream-grandvenor-house.mp3?v=12bf9bbb"
+  ]
+ },
+ "dream-young-founders": {
+  "type": "sfx",
+  "name": "The young founders school",
+  "files": [
+   "sfx/dream-young-founders.mp3?v=a6094036"
+  ]
+ },
+ "dream-race-crew": {
+  "type": "sfx",
+  "name": "The race crew",
+  "files": [
+   "sfx/dream-race-crew.mp3?v=b87b7849"
+  ]
+ },
+ "dream-film-festival": {
+  "type": "sfx",
+  "name": "A fortnight at the festival",
+  "files": [
+   "sfx/dream-film-festival.mp3?v=0ef64972"
+  ]
+ },
+ "dream-lake-cabin": {
+  "type": "sfx",
+  "name": "The cabin on the lake",
+  "files": [
+   "sfx/dream-lake-cabin.mp3?v=bc87bbe0"
+  ]
+ },
+ "dream-namesake-park": {
+  "type": "sfx",
+  "name": "The park with your name on it",
+  "files": [
+   "sfx/dream-namesake-park.mp3?v=551fcdcf"
+  ]
+ },
+ "dream-town-hall": {
+  "type": "sfx",
+  "name": "Mayor of somewhere",
+  "files": [
+   "sfx/dream-town-hall.mp3?v=91ff1033"
+  ]
+ },
+ "dream-raise-the-roof": {
+  "type": "sfx",
+  "name": "Raise the roof",
+  "files": [
+   "sfx/dream-raise-the-roof.mp3?v=2515155f"
+  ]
+ },
+ "dream-alpine-winter": {
+  "type": "sfx",
+  "name": "A winter in the Alps",
+  "files": [
+   "sfx/dream-alpine-winter.mp3?v=01b6df89"
+  ]
+ },
+ "dream-top-table": {
+  "type": "sfx",
+  "name": "Dinner at the top table",
+  "files": [
+   "sfx/dream-top-table.mp3?v=d30c0d5f"
+  ]
+ },
+ "dream-fund-the-cure": {
+  "type": "sfx",
+  "name": "The research centre",
+  "files": [
+   "sfx/dream-fund-the-cure.mp3?v=dfd5ba68"
+  ]
+ },
+ "dream-seven-wonders": {
+  "type": "sfx",
+  "name": "Seven wonders, one trip",
+  "files": [
+   "sfx/dream-seven-wonders.mp3?v=16eb6b7a"
+  ]
+ },
+ "dream-ocean-watch": {
+  "type": "sfx",
+  "name": "Ocean watch",
+  "files": [
+   "sfx/dream-ocean-watch.mp3?v=d82e4573"
+  ]
+ },
+ "dream-year-of-jets": {
+  "type": "sfx",
+  "name": "A year with your own jet",
+  "files": [
+   "sfx/dream-year-of-jets.mp3?v=7ddad1a3"
+  ]
+ },
+ "dream-fairway-tour": {
+  "type": "sfx",
+  "name": "The great golf tour",
+  "files": [
+   "sfx/dream-fairway-tour.mp3?v=8344edd9"
+  ]
+ },
+ "dream-childrens-library": {
+  "type": "sfx",
+  "name": "The children's library",
+  "files": [
+   "sfx/dream-childrens-library.mp3?v=d4e6550a"
+  ]
+ },
+ "dream-island-escape": {
+  "type": "sfx",
+  "name": "Two months on the island",
+  "files": [
+   "sfx/dream-island-escape.mp3?v=243af0a6"
+  ]
+ },
+ "dream-founders-abroad": {
+  "type": "sfx",
+  "name": "Business without borders",
+  "files": [
+   "sfx/dream-founders-abroad.mp3?v=fe56de4b"
+  ]
+ },
+ "dream-mediterranean-summer": {
+  "type": "sfx",
+  "name": "A summer on the Med",
+  "files": [
+   "sfx/dream-mediterranean-summer.mp3?v=65f6d57f"
+  ]
+ },
+ "dream-city-farm": {
+  "type": "sfx",
+  "name": "The city farm",
+  "files": [
+   "sfx/dream-city-farm.mp3?v=a03e3df6"
+  ]
+ },
+ "dream-photo-safari": {
+  "type": "sfx",
+  "name": "The photo safari",
+  "files": [
+   "sfx/dream-photo-safari.mp3?v=f35369a5"
+  ]
+ },
+ "dream-ancient-forest": {
+  "type": "sfx",
+  "name": "The forest you saved",
+  "files": [
+   "sfx/dream-ancient-forest.mp3?v=995a4984"
+  ]
+ },
+ "dream-stadium-box": {
+  "type": "sfx",
+  "name": "The box at the stadium",
+  "files": [
+   "sfx/dream-stadium-box.mp3?v=59b84944"
+  ]
+ },
+ "dream-ancient-cities": {
+  "type": "sfx",
+  "name": "Lost cities of Asia",
+  "files": [
+   "sfx/dream-ancient-cities.mp3?v=0f25327b"
+  ]
+ },
+ "setback-tax": {
+  "type": "sfx",
+  "name": "Tax letter",
+  "files": [
+   "sfx/setback-tax.mp3?v=6d0f94b4"
+  ]
+ },
+ "setback-storm": {
+  "type": "sfx",
+  "name": "Storm",
+  "files": [
+   "sfx/setback-storm.mp3?v=d1d5cd0b"
+  ]
+ },
+ "fresh-start": {
+  "type": "sfx",
+  "name": "Slate wiped",
+  "files": [
+   "sfx/fresh-start.mp3?v=5e104d38"
+  ]
+ },
+ "timer-tick": {
+  "type": "sfx",
+  "name": "Countdown",
+  "files": [
+   "sfx/timer-tick.mp3?v=bef53941"
+  ]
+ },
+ "timer-tick-last": {
+  "type": "sfx",
+  "name": "Final seconds",
+  "files": [
+   "sfx/timer-tick-last.mp3?v=4afe290a"
+  ]
+ },
+ "timer-up": {
+  "type": "sfx",
+  "name": "Time up",
+  "files": [
+   "sfx/timer-up.mp3?v=63e9f7e7"
+  ]
+ },
+ "win-applause": {
+  "type": "sfx",
+  "name": "Applause",
+  "files": [
+   "sfx/win-applause.mp3?v=1442fe53"
+  ]
+ },
+ "win-fireworks": {
+  "type": "sfx",
+  "name": "Fireworks",
+  "files": [
+   "sfx/win-fireworks.mp3?v=63564903"
+  ]
+ },
+ "win-cheers": {
+  "type": "sfx",
+  "name": "Healthy toast",
+  "files": [
+   "sfx/win-cheers.mp3?v=02111063"
+  ]
+ },
+ "splash": {
+  "type": "sfx",
+  "name": "Pool splash",
+  "files": [
+   "sfx/splash.mp3?v=303db669"
+  ]
+ },
+ "yacht-tap": {
+  "type": "sfx",
+  "name": "Yacht horn",
+  "files": [
+   "sfx/yacht-tap.mp3?v=1f8b5d18"
+  ]
+ },
+ "palm-tap": {
+  "type": "sfx",
+  "name": "Palm rustle",
+  "files": [
+   "sfx/palm-tap.mp3?v=da5f6dca"
+  ]
+ }
+}

@@ -1,0 +1,155 @@
+name: Release
+run-name: Release ${{ inputs.commit || github.sha }} (${{ inputs.mode }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: page keeps games running. full restarts the server and ends them. upload-only stores the bundle
+        type: choice
+        options: [page, full, upload-only]
+        default: page
+      commit:
+        description: Full commit to release, such as an older one to roll back. Blank means the latest on main
+        type: string
+      force:
+        description: 'Full release: go ahead even if people are playing'
+        type: boolean
+        default: false
+
+permissions: {}
+
+# One release at a time, and never cut one short.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  COMMIT: ${{ inputs.commit || github.sha }}
+  AWS_ACCOUNT: '107252897903'
+  AWS_REGION: eu-west-2
+  BUCKET: tgw-releases-107252897903-eu-west-2
+  ROLE: arn:aws:iam::107252897903:role/tgw-github-release
+
+jobs:
+  look:
+    name: Look for a stored bundle
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      stored: ${{ steps.bundle.outputs.stored }}
+    steps:
+      - name: Check that the commit is on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ $COMMIT =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Give the full 40-character commit."; exit 1; }
+          status=$(gh api "repos/$GITHUB_REPOSITORY/compare/$COMMIT...main" --jq .status)
+          [[ $status == ahead || $status == identical ]] || { echo "::error::That commit is not on main."; exit 1; }
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ env.ROLE }}
+          aws-region: ${{ env.AWS_REGION }}
+          allowed-account-ids: ${{ env.AWS_ACCOUNT }}
+      - id: bundle
+        run: |
+          key="bundles/$COMMIT.tar.gz"
+          found=$(aws s3api list-objects-v2 --bucket "$BUCKET" --prefix "$key" --query 'Contents[0].Key' --output text)
+          if [[ $found == "$key" ]]; then stored=yes; else stored=no; fi
+          echo "stored=$stored" >> "$GITHUB_OUTPUT"
+
+  # Runs code from hundreds of packages, so it gets no sign-in to AWS and no shared cache.
+  build:
+    name: Build the bundle
+    needs: look
+    if: needs.look.outputs.stored == 'no'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.COMMIT }}
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: backend/go.mod
+          cache: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: .github/scripts/bundle.sh "$RUNNER_TEMP/bundle.tar.gz"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bundle
+          path: ${{ runner.temp }}/bundle.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
+  # Holds the sign-in to AWS, so it installs nothing and runs nothing from the repository or the bundle.
+  deploy:
+    name: Deploy
+    needs: [look, build]
+    if: >-
+      !cancelled() && needs.look.result == 'success' &&
+      (needs.build.result == 'success' || (needs.build.result == 'skipped' && inputs.mode != 'upload-only'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      id-token: write
+    steps:
+      - if: needs.look.outputs.stored == 'no'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: bundle
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ env.ROLE }}
+          aws-region: ${{ env.AWS_REGION }}
+          allowed-account-ids: ${{ env.AWS_ACCOUNT }}
+      - name: Store the bundle
+        if: needs.look.outputs.stored == 'no'
+        # One put-object, because "aws s3 cp" splits large files and then stores a different checksum.
+        run: |
+          checksum=$(openssl dgst -sha256 -binary bundle.tar.gz | base64)
+          aws s3api put-object --bucket "$BUCKET" --key "bundles/$COMMIT.tar.gz" --body bundle.tar.gz \
+            --checksum-algorithm SHA256 --checksum-sha256 "$checksum" --if-none-match '*'
+      - name: Release it on the server
+        if: inputs.mode != 'upload-only'
+        env:
+          MODE: ${{ inputs.mode }}
+          FORCE: ${{ inputs.force && 'yes' || 'no' }}
+        run: |
+          read -ra servers <<< "$(aws ec2 describe-instances \
+            --filters Name=tag:App,Values=tgw-server Name=instance-state-name,Values=running \
+            --query 'Reservations[].Instances[].InstanceId' --output text)"
+          if (( ${#servers[@]} != 1 )); then
+            echo "::error::Expected one running server and found ${#servers[@]}. Is the server being replaced?"
+            exit 1
+          fi
+
+          # The short timeout stops an unreachable server from running this release hours later.
+          command=$(aws ssm send-command --document-name tgw-release --instance-ids "${servers[0]}" \
+            --parameters "Commit=$COMMIT,Mode=$MODE,Force=$FORCE" --timeout-seconds 60 \
+            --query Command.CommandId --output text)
+
+          status=Pending
+          while [[ $status =~ ^(Pending|InProgress|Delayed|Cancelling)$ ]]; do
+            sleep 5
+            # For its first moments a command cannot be found yet.
+            status=$(aws ssm get-command-invocation --command-id "$command" --instance-id "${servers[0]}" \
+              --query Status --output text 2> lookup-error) || {
+              grep -q InvocationDoesNotExist lookup-error || { cat lookup-error; exit 1; }
+              status=Pending
+            }
+          done
+
+          aws ssm get-command-invocation --command-id "$command" --instance-id "${servers[0]}" \
+            --query '[StandardOutputContent, StandardErrorContent]' --output text
+          [[ $status == Success ]] || { echo "::error::The release ended as: $status"; exit 1; }

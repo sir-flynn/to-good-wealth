@@ -1,0 +1,34 @@
+#!/bin/bash
+# Stands in for the AWS command line on the rehearsal server. Knows only the calls the server scripts make, and refuses
+# what the server's role would be refused.
+set -eu
+# option NAME ARGUMENTS... prints the value given for --NAME.
+option() {
+  local name=$1
+  shift
+  while [ "$1" != "--$name" ]; do shift; done
+  echo "$2"
+}
+bucket=/fake/bucket
+echo "$*" >>/fake/aws.log
+case "$1 $2" in
+  's3api get-object')
+    key=$(option key "$@")
+    [[ $key =~ ^(bundles/|server/|current$) ]] || { echo "AccessDenied: $key" >&2; exit 254; }
+    [ -f "$bucket/$key" ] || { echo "NoSuchKey: $key" >&2; exit 254; }
+    cp "$bucket/$key" "${!#}"
+    # The checksum taken when the object was stored.
+    cat "$bucket/$key.sha256" 2>/dev/null || echo None
+    ;;
+  's3api put-object')
+    key=$(option key "$@") body=$(option body "$@")
+    [ "$key" = current ] || { echo "AccessDenied: $key" >&2; exit 254; }
+    [ ! -e /fake/refuse-pointer ] || { echo 'SlowDown' >&2; exit 254; }
+    cp "$body" "$bucket/current"
+    ;;
+  'ssm get-parameter')
+    name=$(option name "$@")
+    cat "/fake/parameters$name"
+    ;;
+  *) echo "The rehearsal has no answer to: aws $*" >&2; exit 252 ;;
+esac

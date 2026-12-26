@@ -1,0 +1,48 @@
+import { useCallback, useEffect, useState } from 'react'
+import type { GameState } from '../net/protocol'
+import { useGame, useMe } from '../net/store'
+import { view } from '../scene/store'
+import { Announcer } from './common/Announcer'
+import { Notices } from './common/Notices'
+import styles from './Hud.module.css'
+import { LandscapeLayout } from './layouts/LandscapeLayout'
+import { LaptopLayout } from './layouts/LaptopLayout'
+import { PortraitLayout } from './layouts/PortraitLayout'
+import { OpenedPanel } from './OpenedPanel'
+import { WinScreen } from './over/WinScreen'
+import type { PanelName } from './panels'
+import { useShown } from './turn/useShown'
+import { useLayout } from './useLayout'
+
+const LAYOUTS = { laptop: LaptopLayout, portrait: PortraitLayout, landscape: LandscapeLayout }
+
+/** Everything drawn over the board during a game. */
+export function Hud() {
+  const state = useGame((s) => s.state)
+  const me = useMe()
+  if (!state || !me || state.phase === 'lobby') return null
+  return (
+    <div className={styles.hud}>
+      {state.phase === 'over' ? <WinScreen state={state} myId={me.id} /> : <Playing state={state} myId={me.id} />}
+      <Notices />
+    </div>
+  )
+}
+
+function Playing({ state, myId }: { state: GameState; myId: string }) {
+  const Layout = LAYOUTS[useLayout()]
+  const [panel, setPanel] = useState<PanelName | null>(null)
+  const close = useCallback(() => setPanel(null), [])
+  const { shown, moving } = useShown(state)
+  // a dream looked at on request must not stay in view once the player has left the table
+  useEffect(() => () => view(null), [])
+  const me = shown.players.find((player) => player.id === myId)
+  if (!me) return null
+  return (
+    <>
+      <Layout state={shown} me={me} moving={moving} open={setPanel} />
+      {panel && <OpenedPanel name={panel} state={shown} me={me} onClose={close} />}
+      <Announcer state={shown} myId={me.id} moving={moving} />
+    </>
+  )
+}

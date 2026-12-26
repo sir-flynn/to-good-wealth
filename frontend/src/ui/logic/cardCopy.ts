@@ -1,0 +1,47 @@
+import type { Card, PlaceCategory, Player } from '../../net/protocol'
+import { money } from '../../net/money'
+
+const GO: Record<PlaceCategory, string> = {
+  restaurant: 'Go for dinner',
+  hotel: 'Check in',
+  bar: 'Go for the evening',
+  club: 'Go as a guest',
+  harbour: 'Go to the harbour',
+  airfield: 'Fly there',
+  store: 'Go shopping',
+  landmark: 'Go and see it',
+}
+
+export interface OfferCopy { accept: string; decline: string; reward: string }
+
+const hasStamp = (player: Player, name: string) => player.stamps.some((stamp) => stamp.name === name)
+// The names the server gives these two stamps.
+const gaveBefore = (me: Player) => hasStamp(me, me.ring === 'outer' ? 'Founded a good cause' : 'Gave back')
+
+/** Wording for the cards a player may simply say yes or no to. */
+export function offerCopy(card: Card, me: Player): OfferCopy {
+  switch (card.kind) {
+    case 'property':
+    case 'business':
+    case 'shares':
+      return { accept: 'Buy it', decline: 'Leave it', reward: '' }
+    case 'giving':
+      return { accept: `Give ${money(card.cost ?? 0)}`, decline: 'Not this time', reward: `You can roll ${me.ring === 'outer' ? 'one to three' : 'one or two'} dice for three turns${gaveBefore(me) ? '' : ', and you get a passport stamp'}.` }
+    case 'venture':
+      return { accept: 'Buy a stake', decline: 'Leave it', reward: `Adds ${money(card.cashflow ?? 0)} to every payday, and other players pay you to stay.${card.place && hasStamp(me, card.place.name) ? '' : ' You get a passport stamp too.'}` }
+    case 'company':
+      return card.effect === 'float'
+        ? { accept: 'Ring the bell', decline: 'Stay private', reward: `Raises ${money(card.gain ?? 0)} in cash. You keep the income${hasStamp(me, 'Rang the bell') ? '' : ', and get a passport stamp'}.` }
+        : { accept: 'Grow the business', decline: 'Stay small', reward: `It would leave you ${money(card.cashflow ?? 0)} better off each month, and could later join the stock market.` }
+    case 'approach':
+      return { accept: `Put in ${money(card.cost ?? 0)}`, decline: 'Turn it down', reward: '' }
+    case 'dream':
+      return { accept: 'Buy it', decline: 'Not yet', reward: '' }
+    default:
+      return {
+        accept: card.place ? GO[card.place.category] : 'Go',
+        decline: 'Stay in',
+        reward: card.place && hasStamp(me, card.place.name) ? 'You already have this stamp.' : 'Going earns a passport stamp.',
+      }
+  }
+}

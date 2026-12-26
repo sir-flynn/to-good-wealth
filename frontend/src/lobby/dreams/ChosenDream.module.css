@@ -1,0 +1,113 @@
+.chosen {
+  grid-area: chosen;
+  position: sticky;
+  z-index: 1;
+  top: -24px; /* the padding of the panel it scrolls in */
+  display: grid;
+  grid-template: 'about about' 1fr 'needs surprise' auto / 1fr auto;
+  gap: 10px 14px;
+  align-items: center;
+  min-height: var(--detail-height);
+  padding: 16px 0 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--dusk);
+}
+
+.about {
+  grid-area: about;
+  align-self: start;
+}
+
+.name {
+  font-size: 18px;
+  text-wrap: balance;
+}
+
+.place {
+  color: var(--soft);
+  font-size: 15px;
+}
+
+.blurb {
+  margin-top: 4px;
+  line-height: 1.4;
+}
+
+.needs {
+  grid-area: needs;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.value {
+  display: block;
+  color: var(--soft);
+  font-weight: 400;
+}
+
+.surprise {
+  grid-area: surprise;
+}
+
+/* Larger windows show the chosen dream itself, out on the water behind the panels. */
+.picture {
+  display: none;
+}
+
+/* Phones have no room for that once the page scrolls, so the dream brings its own picture. */
+@media (orientation: portrait) and (max-width: 767px) {
+  .chosen {
+    top: -26dvh; /* likewise, the terrace showing above the page */
+    grid-template: 'picture needs' auto 'picture surprise' auto 'about about' 1fr / minmax(0, 11fr) minmax(0, 9fr);
+    padding-top: calc(12px + var(--safe-top));
+  }
+
+  .picture {
+    display: block;
+    grid-area: picture;
+  }
+}
+
+/* On its side a phone is short, so the chosen dream takes a column of its own. */
+@media (orientation: landscape) and (max-width: 959px), (orientation: landscape) and (max-height: 559px) {
+  .chosen {
+    top: 50px; /* under the tabs, which stay put too */
+    align-self: start;
+    grid-template: 'picture' auto 'about' auto 'needs' auto 'surprise' auto / minmax(0, 1fr);
+    gap: 6px;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .picture {
+    display: block;
+    grid-area: picture;
+  }
+
+  .chosen .picture > * {
+    aspect-ratio: 3.4;
+  }
+
+  .name {
+    font-size: 15px;
+  }
+
+  .place,
+  .blurb,
+  .needs {
+    font-size: 14px;
+    line-height: 1.3;
+  }
+}
+
+/* The shortest screens have no height for it; the grid beside shows the same picture. */
+@media (orientation: landscape) and (max-height: 379px) {
+  .picture {
+    display: none;
+  }
+
+  .chosen {
+    grid-template: 'about' auto 'needs' auto 'surprise' auto / minmax(0, 1fr);
+  }
+}

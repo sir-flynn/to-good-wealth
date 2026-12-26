@@ -1,0 +1,24 @@
+# Routine updates come monthly, in one pull request for each part, to save workflow minutes. Security fixes do not
+# wait for the schedule once "Dependabot security updates" is on in the repository's settings.
+version: 2
+updates:
+  - package-ecosystem: gomod
+    directory: /backend
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 } # most poisoned releases are found within days
+    groups:
+      backend: { patterns: ['*'] }
+
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
+    groups:
+      frontend: { patterns: ['*'] }
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
+    groups:
+      actions: { patterns: ['*'] }

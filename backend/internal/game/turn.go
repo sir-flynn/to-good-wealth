@@ -1,0 +1,110 @@
+package game
+
+import (
+	"fmt"
+	"slices"
+)
+
+// Apply carries out a player's move. If it returns an error, nothing has changed.
+func (g *Game) Apply(playerID string, a Action) error {
+	p := g.player(playerID)
+	if p == nil {
+		return refuse("you are not in this game")
+	}
+	if !g.inPlay() {
+		return refuse("the game is not running")
+	}
+	if !slices.Contains(g.Pending(), playerID) {
+		return refuse("it is not your turn")
+	}
+	switch a.Type {
+	case "roll":
+		return g.roll(p, a.Dice)
+	case "choose":
+		return g.choose(p, a.Size)
+	case "buy":
+		return g.buy(p, a.Qty)
+	case "sell":
+		return g.sell(p, a.HoldingID, a.Qty)
+	case "borrow":
+		return g.borrow(p, a.Amount)
+	case "repay":
+		return g.repay(p, a.LoanID, a.Amount)
+	case "invest":
+		return g.invest(p, a.CompanyID, a.Qty)
+	case "divest":
+		return g.divest(p, a.CompanyID, a.Qty)
+	case "insure":
+		return g.insure(p)
+	case "settle":
+		return g.settle(p, a.PolicyID)
+	case "haggle":
+		return g.haggle(p, a.Amount)
+	case "check":
+		return g.check(p)
+	case "fix":
+		return g.fix(p)
+	case "pension":
+		return g.setPension(p, a.Amount)
+	case "done":
+		return g.done(p)
+	}
+	return refuse("that is not a move in this game")
+}
+
+// beginTurn hands the turn to the player at index, passing over anyone who is missing turns.
+func (g *Game) beginTurn(index int) {
+	s := &g.state
+	s.Card, s.Waiting = nil, []string{}
+	for ; ; index++ {
+		if index%len(s.Players) == 0 && s.TurnNo > 0 {
+			g.publish()
+			g.bankRound()
+		}
+		p := s.Players[index%len(s.Players)]
+		s.TurnID = p.ID
+		s.TurnNo++
+		if p.SkipTurns == 0 {
+			s.Phase = phaseRoll
+			g.reviewCredit(p)
+			g.escapeIfFree(p)
+			return
+		}
+		p.SkipTurns--
+		g.log(p.ID, fmt.Sprintf("%s misses a turn.", p.Name))
+	}
+}
+
+func (g *Game) done(p *Player) error {
+	if g.state.Phase != phaseCard {
+		return refuse("there is nothing to finish yet")
+	}
+	g.walkAway(p)
+	if p.ID == g.state.TurnID && g.state.Card.undecided() {
+		g.unmask(p, false) // the card stays up, so they can see what they turned down
+		return nil
+	}
+	g.stopWaitingFor(p.ID)
+	return nil
+}
+
+func (g *Game) stopWaitingFor(id string) {
+	s := &g.state
+	s.Waiting = slices.DeleteFunc(s.Waiting, func(w string) bool { return w == id })
+	if len(s.Waiting) == 0 {
+		g.beginTurn(g.indexOf(s.TurnID) + 1)
+	}
+}
+
+// show puts a card on the table and waits for the current player, plus anyone else who may sell.
+func (g *Game) show(p *Player, card Card) {
+	s := &g.state
+	card.ID = fmt.Sprintf("card-%d", g.nextID())
+	g.meetSeller(&card)
+	s.Card, s.Phase, s.Waiting = &card, phaseCard, []string{p.ID}
+	for _, other := range s.Players {
+		if other.ID != p.ID && slices.ContainsFunc(other.Holdings, card.wants) {
+			s.Waiting = append(s.Waiting, other.ID)
+		}
+	}
+}

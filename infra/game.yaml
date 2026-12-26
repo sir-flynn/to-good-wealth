@@ -1,0 +1,426 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'To Good Wealth, stack 2 of 3 (eu-west-2): the network, the one game server, its release document, logs and alarms.'
+
+# Deploy only with infra/deploy.sh, which fills in the parameters and warns before the server is replaced or restarted.
+
+Parameters:
+  DomainName:
+    Type: String
+    AllowedPattern: '^[a-z0-9-]+(\.[a-z0-9-]+)+$'
+  HostedZoneId:
+    Type: AWS::Route53::HostedZone::Id
+  AlertEmail:
+    Type: String
+    Description: Where alarms go. Not an address on the game's own domain
+    AllowedPattern: '^[^@\s]+@[^@\s]+\.[^@\s]+$'
+  InstanceType:
+    Type: String
+    Default: t4g.micro
+    AllowedValues: [t4g.micro, t4g.small, t4g.medium]
+  ImageId:
+    Type: AWS::EC2::Image::Id
+    Description: A pinned Amazon Linux 2023 arm64 image. A new one replaces the server
+  ActiveSubnet:
+    Type: String
+    Description: Changing this replaces the server
+    AllowedValues: [A, B]
+    Default: A
+  CloudFrontPrefixListId:
+    Type: String
+    Description: AWS's list of CloudFront's addresses in this region
+    AllowedPattern: '^pl-[0-9a-f]+$'
+  ServerFilesHash:
+    Type: String
+    Description: SHA-256 of the archive of infra/server, set by deploy.sh
+    AllowedPattern: '^[0-9a-f]{64}$'
+
+Conditions:
+  UseSubnetA: !Equals [!Ref ActiveSubnet, A]
+
+Resources:
+  # ---- Network. Two subnets from the start, so that a lost zone can be left by changing one parameter.
+  Network:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.20.0.0/16
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags: [{ Key: Name, Value: tgw }]
+
+  SubnetA:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Network
+      CidrBlock: 10.20.1.0/24
+      AvailabilityZone: !Sub '${AWS::Region}a'
+      MapPublicIpOnLaunch: true
+      Tags: [{ Key: Name, Value: tgw-a }]
+
+  SubnetB:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Network
+      CidrBlock: 10.20.2.0/24
+      AvailabilityZone: !Sub '${AWS::Region}b'
+      MapPublicIpOnLaunch: true
+      Tags: [{ Key: Name, Value: tgw-b }]
+
+  InternetGateway:
+    Type: AWS::EC2::InternetGateway
+
+  GatewayAttachment:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      VpcId: !Ref Network
+      InternetGatewayId: !Ref InternetGateway
+
+  RouteTable:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref Network
+
+  DefaultRoute:
+    Type: AWS::EC2::Route
+    DependsOn: GatewayAttachment
+    Properties:
+      RouteTableId: !Ref RouteTable
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !Ref InternetGateway
+
+  RouteForSubnetA:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: { SubnetId: !Ref SubnetA, RouteTableId: !Ref RouteTable }
+
+  RouteForSubnetB:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: { SubnetId: !Ref SubnetB, RouteTableId: !Ref RouteTable }
+
+  ServerSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Game traffic from CloudFront only. No SSH, as Session Manager gives the owner a shell
+      VpcId: !Ref Network
+      SecurityGroupIngress:
+        - Description: CloudFront
+          IpProtocol: tcp
+          FromPort: 8080
+          ToPort: 8080
+          SourcePrefixListId: !Ref CloudFrontPrefixListId
+      SecurityGroupEgress:
+        - Description: AWS, OS updates and the heartbeat
+          IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          CidrIp: 0.0.0.0/0
+
+  # ---- Server
+  ServerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: tgw-server # fixed, because the bucket policy names it
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: ec2.amazonaws.com }
+            Action: sts:AssumeRole
+      Policies:
+        # Not AmazonSSMManagedInstanceCore, which can read every parameter in the account.
+        - PolicyName: server
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              # AWS cannot narrow these to one server.
+              - Sid: SessionManagerAndReleaseCommands
+                Effect: Allow
+                Action:
+                  - ssm:UpdateInstanceInformation
+                  - ssm:ListAssociations
+                  - ssm:ListInstanceAssociations
+                  - ssmmessages:CreateControlChannel
+                  - ssmmessages:CreateDataChannel
+                  - ssmmessages:OpenControlChannel
+                  - ssmmessages:OpenDataChannel
+                  - ec2messages:AcknowledgeMessage
+                  - ec2messages:DeleteMessage
+                  - ec2messages:FailMessage
+                  - ec2messages:GetEndpoint
+                  - ec2messages:GetMessages
+                  - ec2messages:SendReply
+                Resource: '*'
+              - Sid: ReadTheGamesOwnParameters
+                Effect: Allow
+                Action: ssm:GetParameter
+                Resource:
+                  - !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/tgw/settings'
+                  - !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/tgw/origin-key'
+              - Sid: ReadReleases
+                Effect: Allow
+                Action: s3:GetObject
+                Resource:
+                  - !Sub
+                    - 'arn:aws:s3:::${Bucket}/bundles/*'
+                    - { Bucket: !ImportValue tgw-releases-bucket }
+                  - !Sub
+                    - 'arn:aws:s3:::${Bucket}/server/*'
+                    - { Bucket: !ImportValue tgw-releases-bucket }
+                  - !Sub
+                    - 'arn:aws:s3:::${Bucket}/current'
+                    - { Bucket: !ImportValue tgw-releases-bucket }
+              - Sid: RecordTheLiveRelease
+                Effect: Allow
+                Action: s3:PutObject
+                Resource: !Sub
+                  - 'arn:aws:s3:::${Bucket}/current'
+                  - { Bucket: !ImportValue tgw-releases-bucket }
+              - Sid: SendLogs
+                Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:DescribeLogStreams
+                  - logs:PutLogEvents
+                Resource: !GetAtt GameLogs.Arn
+
+  ServerProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles: [!Ref ServerRole]
+
+  Server:
+    Type: AWS::EC2::Instance
+    # Without its routes, settings or log group, a new server could never report healthy.
+    DependsOn: [DefaultRoute, RouteForSubnetA, RouteForSubnetB, GameSettings]
+    CreationPolicy:
+      ResourceSignal: { Count: 1, Timeout: PT30M }
+    Properties:
+      ImageId: !Ref ImageId
+      InstanceType: !Ref InstanceType
+      SubnetId: !If [UseSubnetA, !Ref SubnetA, !Ref SubnetB]
+      SecurityGroupIds: [!Ref ServerSecurityGroup]
+      IamInstanceProfile: !Ref ServerProfile
+      CreditSpecification: { CPUCredits: standard } # slows down instead of billing extra
+      MetadataOptions:
+        HttpTokens: required
+        HttpPutResponseHopLimit: 1
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs: { VolumeSize: 8, VolumeType: gp3, Encrypted: true, DeleteOnTermination: true }
+      Tags:
+        - { Key: Name, Value: tgw-server }
+        - { Key: App, Value: tgw-server }
+      # This runs at first launch only. An edit makes CloudFormation restart the machine and changes nothing on it, so
+      # deploy.sh refuses one unless the server is being replaced as well. It stays small: the work is in infra/server.
+      UserData:
+        Fn::Base64: !Sub
+          - |
+            #!/bin/bash
+            [ -e /opt/tgw ] && exit 0
+            set -Eeuo pipefail
+            trap '/opt/aws/bin/cfn-signal --exit-code 1 --reason "User data failed at line $LINENO" --stack ${AWS::StackName} --resource Server --region ${AWS::Region}' ERR
+            archive=$(mktemp)
+            for attempt in 1 2 3 4 5; do
+              aws s3api get-object --region ${AWS::Region} --bucket ${Bucket} --key server/${ServerFilesHash}.tar.gz "$archive" >/dev/null && break
+              sleep 10
+            done
+            echo "${ServerFilesHash}  $archive" | sha256sum --check --strict
+            mkdir -p /opt/tgw /etc/tgw
+            tar -xzf "$archive" -C /opt/tgw --no-same-owner
+            rm "$archive"
+            printf '%s\n' AWS_DEFAULT_REGION=${AWS::Region} STACK=${AWS::StackName} BUCKET=${Bucket} DOMAIN=${DomainName} >/etc/tgw/host.env
+            /opt/tgw/install.sh
+          - { Bucket: !ImportValue tgw-releases-bucket }
+
+  PublicAddress:
+    Type: AWS::EC2::EIP
+    DependsOn: GatewayAttachment
+    Properties:
+      Domain: vpc
+      Tags: [{ Key: Name, Value: tgw }]
+
+  # Waits for the server to report healthy, so the address only ever moves to a working one.
+  PublicAddressOnServer:
+    Type: AWS::EC2::EIPAssociation
+    Properties:
+      AllocationId: !GetAtt PublicAddress.AllocationId
+      InstanceId: !Ref Server
+
+  OriginRecord:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      Name: !Sub 'origin.${DomainName}'
+      Type: A
+      TTL: '3600'
+      ResourceRecords: [!Ref PublicAddress]
+
+  # ---- Operations
+  # Read at first boot and at each full release. The origin key is separate and encrypted, in /tgw/origin-key.
+  GameSettings:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Name: /tgw/settings
+      Type: String
+      Description: The game server's settings
+      Value: |
+        PORT=8080
+        STATIC_DIR=/srv/tgw/live/page
+        TRUST_PROXY=1
+        MAX_ROOMS=200
+
+  ReleaseDocument:
+    Type: AWS::SSM::Document
+    Properties:
+      Name: tgw-release # fixed, because GitHub's role names it
+      DocumentType: Command
+      DocumentFormat: YAML
+      TargetType: /AWS::EC2::Instance
+      UpdateMethod: NewVersion
+      Content:
+        schemaVersion: '2.2'
+        description: Installs a stored bundle on the game server
+        parameters:
+          Commit:
+            type: String
+            description: The commit whose bundle to install
+            allowedPattern: '^[0-9a-f]{40}$'
+            interpolationType: ENV_VAR
+          Mode:
+            type: String
+            description: page keeps games going; full ends them
+            allowedValues: [page, full]
+            interpolationType: ENV_VAR
+          Force:
+            type: String
+            description: Go ahead with a full release even if people are playing
+            default: 'no'
+            allowedValues: ['no', 'yes']
+            interpolationType: ENV_VAR
+        mainSteps:
+          - action: aws:runShellScript
+            name: release
+            precondition: { StringEquals: [platformType, Linux] }
+            inputs:
+              timeoutSeconds: '900'
+              runCommand:
+                - '#!/bin/bash'
+                - 'set -eu'
+                # Older agents leave these unset, and then nothing may run.
+                - ': "${SSM_Commit:?is empty}" "${SSM_Mode:?is empty}" "${SSM_Force:?is empty}"'
+                # Its own unit, so a release that has begun finishes even if the agent restarts.
+                - 'exec systemd-run --quiet --wait --pipe --collect --unit=tgw-release /opt/tgw/bin/release "$SSM_Commit" "$SSM_Mode" "$SSM_Force"'
+
+  GameLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /tgw/game
+      RetentionInDays: 30
+
+  HeartbeatFilter:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      LogGroupName: !Ref GameLogs
+      FilterPattern: '{ ($.msg = "heartbeat") && ($.ok IS TRUE) }'
+      MetricTransformations:
+        - { MetricNamespace: ToGoodWealth, MetricName: GoodHeartbeats, MetricValue: '1', DefaultValue: 0 }
+
+  TurnedAwayFilter:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      LogGroupName: !Ref GameLogs
+      FilterPattern: '{ $.msg = "players turned away: every room is taken" }'
+      MetricTransformations:
+        - { MetricNamespace: ToGoodWealth, MetricName: PlayersTurnedAway, MetricValue: '1', DefaultValue: 0 }
+
+  UpdateAgeFilter:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      LogGroupName: !Ref GameLogs
+      FilterPattern: '{ ($.msg = "heartbeat") && ($.days_since_update >= 0) }'
+      MetricTransformations:
+        - { MetricNamespace: ToGoodWealth, MetricName: DaysSinceUpdate, MetricValue: $.days_since_update }
+
+  Alerts:
+    Type: AWS::SNS::Topic
+    Properties:
+      Subscription: [{ Protocol: email, Endpoint: !Ref AlertEmail }]
+
+  SiteDownAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: tgw-site-down
+      AlarmDescription: The public site has not answered its own server for 5 minutes. If the server is beyond repair, run deploy.sh game --replace-server.
+      Namespace: ToGoodWealth
+      MetricName: GoodHeartbeats
+      Statistic: Sum
+      Period: 60
+      EvaluationPeriods: 5
+      Threshold: 1
+      ComparisonOperator: LessThanThreshold
+      TreatMissingData: breaching # a dead server sends nothing
+      AlarmActions: [!Ref Alerts]
+      OKActions: [!Ref Alerts]
+
+  ServerFullAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: tgw-server-full
+      AlarmDescription: Players were turned away because every room is taken. Real success, or someone filling the server.
+      Namespace: ToGoodWealth
+      MetricName: PlayersTurnedAway
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Alerts]
+
+  # A new server starts with no credits and earns them slowly, so a low balance matters only while it is spending faster
+  # than it earns. 20 credits is about 10 minutes of both processors at full speed.
+  ProcessorCreditsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: tgw-processor-credits
+      AlarmDescription: The server is close to being slowed down. If this is real play, consider a larger InstanceType.
+      EvaluationPeriods: 3
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Alerts]
+      Metrics:
+        - Id: running_low
+          Expression: IF(credits < 20 AND busy > 10, 1, 0)
+          Label: Credits running low
+        - Id: credits
+          ReturnData: false
+          MetricStat:
+            Metric: { Namespace: AWS/EC2, MetricName: CPUCreditBalance, Dimensions: [{ Name: InstanceId, Value: !Ref Server }] }
+            Period: 300
+            Stat: Minimum
+        - Id: busy
+          ReturnData: false
+          MetricStat:
+            Metric: { Namespace: AWS/EC2, MetricName: CPUUtilization, Dimensions: [{ Name: InstanceId, Value: !Ref Server }] }
+            Period: 300
+            Stat: Average
+
+  UpdatesOverdueAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: tgw-updates-overdue
+      AlarmDescription: The operating system has not updated itself for 16 days.
+      Namespace: ToGoodWealth
+      MetricName: DaysSinceUpdate
+      Statistic: Maximum
+      Period: 3600
+      EvaluationPeriods: 1
+      Threshold: 16
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Alerts]
+
+Outputs:
+  ServerId:
+    Value: !Ref Server
+  ServerAddress:
+    Value: !Ref PublicAddress

@@ -1,0 +1,34 @@
+package game
+
+import "fmt"
+
+// landVenture offers a free stake, or settles the stay at once if somebody holds it.
+func (g *Game) landVenture(p *Player, space *Space) {
+	card := Card{Kind: kindVenture, Title: space.Label, Place: space.Place, Cashflow: space.Income, OwnerID: space.OwnerID}
+	switch space.OwnerID {
+	case "":
+		card.Body, card.Cost = content().moments["venture"].Body, space.Price
+	case p.ID:
+		card.Body, card.Taken = content().moments["home"].Body, true
+		p.stamp(placeStamp(space.Place))
+		g.log(p.ID, fmt.Sprintf("%s stayed at %s, on the house.", p.Name, space.Label))
+	default:
+		owner := g.player(space.OwnerID)
+		fee := min(space.Price/10, p.Cash)
+		p.Cash -= fee
+		owner.Cash += fee
+		p.stamp(placeStamp(space.Place))
+		card.Body, card.Cost, card.Taken = content().moments["stay"].Body, fee, true
+		g.log(p.ID, fmt.Sprintf("%s stayed at %s and paid %s %s.", p.Name, space.Label, owner.Name, pounds(fee)))
+	}
+	g.show(p, card)
+}
+
+func (g *Game) buyStake(p *Player, card *Card) {
+	g.state.Outer[p.Pos].OwnerID = p.ID
+	card.OwnerID = p.ID
+	p.OuterIncome += card.Cashflow
+	p.refresh()
+	p.stamp(placeStamp(card.Place))
+	g.log(p.ID, fmt.Sprintf("%s bought a stake in %s.", p.Name, card.Title))
+}

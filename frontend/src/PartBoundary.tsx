@@ -1,0 +1,28 @@
+import { Component, type ReactNode } from 'react'
+import styles from './App.module.css'
+
+interface Props {
+  /** What to say if this part of the page fails. Without it, the part is quietly left out. */
+  problem?: string
+  children: ReactNode
+}
+
+/** Keeps a part that failed to download or draw from taking the whole page with it. */
+export class PartBoundary extends Component<Props, { failed: boolean }> {
+  state = { failed: false }
+
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  render() {
+    const { problem, children } = this.props
+    if (!this.state.failed) return children
+    return problem && (
+      <div role="alert" className={styles.failed}>
+        <p>{problem}</p>
+        <button type="button" className="button button-primary" onClick={() => location.reload()}>Reload</button>
+      </div>
+    )
+  }
+}

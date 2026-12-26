@@ -1,0 +1,49 @@
+import type { Level } from './levels'
+
+export interface Device {
+  renderer: string // GPU name, empty when the browser hides it
+  cores: number
+  memory: number // GB, 0 when unknown
+  touch: boolean
+  pixels: number // physical pixels on screen
+}
+
+const SOFTWARE = /swiftshader|llvmpipe|software|basic render/i
+const STRONG = /\b(rtx|radeon (rx|pro)|arc\(?(tm)?\)? [ab]\d|m\d+ (pro|max|ultra)|quadro|gtx 1[06][678]0)/i
+const WEAK = /mali-(4|t|g3|g5[12])|adreno.{0,5} ?[3-5]\d\d|powervr|intel.{0,12} (hd|uhd) graphics|videocore/i
+const INTEGRATED = /intel|radeon(\(tm\)|™)? (vega|graphics|\d{3}m)|vega \d/i
+const FOUR_K = 3840 * 2160
+
+/** Drawing on the processor, where smoothing edges costs half as much again. */
+export const drawsInSoftware = () => SOFTWARE.test(rendererName())
+
+/** A sensible place for Auto to start; measured frame time corrects it from there. */
+export function guessLevel(device: Device): Level {
+  const { renderer, cores, memory, touch, pixels } = device
+  if (SOFTWARE.test(renderer) || WEAK.test(renderer)) return 'low'
+  if ((cores > 0 && cores <= 2) || (memory > 0 && memory <= 2)) return 'low'
+  if (touch) return 'medium'
+  if (STRONG.test(renderer)) return 'high'
+  if (INTEGRATED.test(renderer)) return 'medium'
+  if (cores >= 8 && pixels < FOUR_K) return 'high'
+  return 'medium'
+}
+
+function rendererName(): string {
+  const gl = document.createElement('canvas').getContext('webgl2')
+  if (!gl) return ''
+  const info = gl.getExtension('WEBGL_debug_renderer_info')
+  const name = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? '')
+  gl.getExtension('WEBGL_lose_context')?.loseContext()
+  return name
+}
+
+export function readDevice(): Device {
+  return {
+    renderer: rendererName(),
+    cores: navigator.hardwareConcurrency ?? 0,
+    memory: (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 0,
+    touch: matchMedia('(pointer: coarse)').matches,
+    pixels: screen.width * screen.height * devicePixelRatio ** 2,
+  }
+}

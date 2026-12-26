@@ -1,0 +1,11 @@
+#!/bin/bash
+# Stands in for dnf, as the rehearsal has no network. An upgrade waits while /fake/slow-upgrade exists, and with
+# /fake/reboot-needed it leaves a need for a reboot, which only a reboot clears.
+echo "$*" >>/fake/dnf.log
+if [ "${!#}" = upgrade ]; then
+  while [ -e /fake/slow-upgrade ]; do sleep 1; done
+  [ ! -e /fake/reboot-needed ] || mv /fake/reboot-needed /run/reboot-needed
+fi
+[ "$1" = needs-restarting ] && [ -e /run/reboot-needed ] || exit 0
+echo 'Reboot is required to fully utilize these updates.'
+exit 1

@@ -1,0 +1,44 @@
+import { DoubleSide, MeshStandardMaterial } from 'three'
+import type { IUniform } from 'three'
+import {
+  FRAGMENT_COLOUR, FRAGMENT_EMISSIVE, FRAGMENT_HEAD, FRAGMENT_LIGHT, FRAGMENT_METALNESS, FRAGMENT_NORMAL, FRAGMENT_ROUGHNESS, VERTEX_BODY, VERTEX_HEAD,
+} from './solid.glsl'
+
+export type Detail = 'low' | 'high'
+
+export interface SolidMaterial {
+  material: MeshStandardMaterial
+  /** 0 to 1: how brightly every lamp in the model burns. */
+  lamps: IUniform<number>
+}
+
+/** Seconds, shared by the pools of every model. */
+export const waterTime: IUniform<number> = { value: 0 }
+
+/**
+ * One material draws every opaque part of a model: colour, roughness, metalness, glow and pattern come from its vertices.
+ * Instances share a compiled program and differ only in their lamps. `grain` sets the texture scale, larger for smaller models.
+ */
+export function createSolidMaterial(detail: Detail, grain: number): SolidMaterial {
+  const lamps: IUniform<number> = { value: 0 }
+  const material = new MeshStandardMaterial({ vertexColors: true, side: DoubleSide })
+  if (detail === 'high') material.defines = { ...material.defines, FINE_GRAIN: '' }
+  material.customProgramCacheKey = () => `model-solid-${detail}`
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uLamps = lamps
+    shader.uniforms.uTime = waterTime
+    shader.uniforms.uGrain = { value: grain }
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>\n${VERTEX_HEAD}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${VERTEX_BODY}`)
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>\n${FRAGMENT_HEAD}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>\n${FRAGMENT_COLOUR}`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n${FRAGMENT_ROUGHNESS}`)
+      .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>\n${FRAGMENT_METALNESS}`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${FRAGMENT_NORMAL}`)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n${FRAGMENT_LIGHT}`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${FRAGMENT_EMISSIVE}`)
+  }
+  return { material, lamps }
+}

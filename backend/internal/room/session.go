@@ -1,0 +1,161 @@
+package room
+
+import (
+	"strconv"
+
+	"github.com/sir-flynn/to-good-wealth/backend/internal/game"
+)
+
+// Session is one client's hold on one seat. It stops working once another client takes the seat over.
+type Session struct {
+	room     *Room
+	playerID string
+	client   Client
+}
+
+// Room is where the seat is, for as long as the room is open.
+func (s *Session) Room() *Room { return s.room }
+
+func (r *Room) join(name string, client Client) (*Session, error) {
+	var id string
+	err := r.locked(func() error {
+		r.lastID++
+		id = "p" + strconv.Itoa(r.lastID)
+		if err := r.game.AddPlayer(id, uniqueName(r.game.State(), name), false); err != nil {
+			return fromEngine(err)
+		}
+		s := &seat{token: newToken()}
+		r.seats[id] = s
+		r.attach(id, s, client)
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &Session{r, id, client}, nil
+}
+
+func (r *Room) rejoin(token string, client Client) (*Session, error) {
+	var id string
+	err := r.locked(func() error {
+		for seatID, s := range r.seats {
+			if sameToken(s.token, token) {
+				id = seatID
+				r.attach(id, s, client)
+				return nil
+			}
+		}
+		return errBadToken
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &Session{r, id, client}, nil
+}
+
+// withSeat runs fn if this session still holds its seat.
+func (s *Session) withSeat(fn func(*seat) error) error {
+	return s.room.locked(func() error {
+		held := s.room.seats[s.playerID]
+		if held == nil || held.client != s.client {
+			return errReplaced
+		}
+		return fn(held)
+	})
+}
+
+// change runs fn and, if it succeeds, shows everyone the result.
+func (s *Session) change(fn func() error) error {
+	return s.withSeat(func(*seat) error {
+		if err := fn(); err != nil {
+			return err
+		}
+		s.room.touch()
+		s.room.commit()
+		return nil
+	})
+}
+
+func (s *Session) hostInLobby(fn func() error) error {
+	return s.change(func() error {
+		state := s.room.game.State()
+		if state.HostID != s.playerID {
+			return errHostOnly
+		}
+		if state.Phase != "lobby" {
+			return errLobbyOnly
+		}
+		return fn()
+	})
+}
+
+// choose says nothing to the others when it leaves the player's choices as they were.
+func (s *Session) choose(fn func() error) error {
+	return s.withSeat(func(*seat) error {
+		before := s.room.choicesOf(s.playerID)
+		if err := fn(); err != nil {
+			return fromEngine(err)
+		}
+		s.room.touch()
+		if s.room.choicesOf(s.playerID) != before {
+			s.room.commit()
+		}
+		return nil
+	})
+}
+
+func (s *Session) SetDream(dreamID string) error {
+	return s.choose(func() error { return s.room.game.SetDream(s.playerID, dreamID) })
+}
+
+func (s *Session) SetPiece(piece, colour string) error {
+	return s.choose(func() error { return s.room.game.SetPiece(s.playerID, piece, colour) })
+}
+
+func (s *Session) AddBot() error { return s.hostInLobby(s.room.addBot) }
+
+// RemovePlayer takes a bot or another person out of the lobby.
+func (s *Session) RemovePlayer(id string) error {
+	return s.hostInLobby(func() error {
+		if id == s.playerID {
+			return errOwnSeat
+		}
+		return s.room.evict(id)
+	})
+}
+
+func (s *Session) Start() error {
+	return s.change(func() error { return fromEngine(s.room.game.Start(s.playerID)) })
+}
+
+// Rematch is the host's call, but anyone still here may make it when the host has gone.
+func (s *Session) Rematch() error {
+	return s.change(func() error {
+		by := s.playerID
+		hostID := s.room.game.State().HostID
+		if host := s.room.seats[hostID]; host != nil && host.client == nil {
+			by = hostID
+		}
+		return fromEngine(s.room.game.Rematch(by))
+	})
+}
+
+func (s *Session) Act(action game.Action) error {
+	return s.change(func() error { return fromEngine(s.room.game.Apply(s.playerID, action)) })
+}
+
+// Leave gives up the seat for good.
+func (s *Session) Leave() error {
+	return s.withSeat(func(*seat) error {
+		s.room.removeHuman(s.playerID)
+		return nil
+	})
+}
+
+// Disconnect keeps the seat for a rejoin. It does nothing if the seat has already moved on.
+func (s *Session) Disconnect() {
+	_ = s.withSeat(func(held *seat) error {
+		s.room.detach(s.playerID, held)
+		return nil
+	})
+}

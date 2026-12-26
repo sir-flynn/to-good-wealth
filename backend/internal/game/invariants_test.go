@@ -1,0 +1,221 @@
+package game
+
+import (
+	"encoding/json"
+	"fmt"
+	"math/rand/v2"
+	"slices"
+	"testing"
+)
+
+func checkInvariants(t *testing.T, g *Game) {
+	t.Helper()
+	s := g.state
+	if s.Players == nil || s.Waiting == nil || s.Log == nil || s.Dreams == nil || s.Companies == nil || s.Endings == nil || len(s.Log) > maxLogEntries {
+		t.Fatal("state has a nil or overlong list")
+	}
+	colours := map[string]bool{}
+	checkRates(t, g)
+	for _, p := range s.Players {
+		checkPlayer(t, p)
+		if colours[p.Colour] {
+			t.Fatalf("two players share %s", p.Colour)
+		}
+		colours[p.Colour] = true
+	}
+	for _, space := range s.Outer {
+		if owner := g.player(space.OwnerID); space.OwnerID != "" && (owner == nil || owner.Ring != ringOuter) {
+			t.Fatalf("%s is owned by a ghost", space.Label)
+		}
+	}
+	checkBoard(t, g)
+	if (s.Phase == phaseCard) != (len(s.Waiting) > 0) || (s.Phase == phaseCard && s.Card == nil) {
+		t.Fatalf("phase %s with card %v and waiting %v", s.Phase, s.Card, s.Waiting)
+	}
+	for _, id := range g.Pending() {
+		if g.player(id) == nil {
+			t.Fatalf("waiting for %q, who is not here", id)
+		}
+	}
+	if g.inPlay() && len(g.Pending()) == 0 {
+		t.Fatal("nobody can move")
+	}
+}
+
+// checkBoard makes sure six different dreams stand on the board, everyone's among them, and nothing is there twice.
+func checkBoard(t *testing.T, g *Game) {
+	t.Helper()
+	seen, dreams := map[string]bool{}, 0
+	for i, space := range g.state.Outer {
+		id := space.DreamID
+		switch space.Kind {
+		case kindDream:
+			dreams++
+			if d := g.dream(id); d == nil || space.Label != d.Name || space.Price != d.Price {
+				t.Fatalf("space %d does not match its dream: %+v", i, space)
+			}
+		case kindVenture, kindVisit:
+			id = space.Place.ID
+			if (space.Place.Category == categoryHotel) != (space.Kind == kindVenture) || space.Label != space.Place.Name {
+				t.Fatalf("space %d has the wrong place: %+v", i, space)
+			}
+		default:
+			continue
+		}
+		if seen[id] {
+			t.Fatalf("%q is on the board twice", id)
+		}
+		seen[id] = true
+	}
+	equal(t, "dreams on the board", dreams, maxPlayers)
+	for _, p := range g.state.Players {
+		if g.plotOf(p.DreamID) < 0 {
+			t.Fatalf("%s is saving for %q, which is not on the board", p.ID, p.DreamID)
+		}
+	}
+	want := len(content().dreams)
+	if g.state.Phase != phaseLobby {
+		want = maxPlayers
+	}
+	equal(t, "dreams sent", len(g.state.Dreams), want)
+}
+
+func checkPlayer(t *testing.T, p *Player) {
+	t.Helper()
+	if p.Loans == nil || p.Holdings == nil || p.Stamps == nil || p.Credit.Marks == nil {
+		t.Fatalf("%s has a nil list", p.ID)
+	}
+	if p.Cash < 0 || p.SkipTurns < 0 || p.BoostTurns < 0 || p.Children > maxChildren {
+		t.Fatalf("impossible player: %+v", p)
+	}
+	if c := p.Credit; c.Score < minScore || c.Score > maxScore || c.Cooling < 0 || len(c.Marks) > maxMarks {
+		t.Fatalf("%s has an impossible credit file: %+v", p.ID, c)
+	}
+	before := p.Finances
+	p.refresh()
+	if before != p.Finances {
+		t.Fatalf("%s has stale finances: %+v, want %+v", p.ID, before, p.Finances)
+	}
+	if pot := p.Pension; pot.Pot < 0 || pot.Pot > pensionFull || pot.Rate < 0 || pot.Rate > pensionMaxRate || (p.Finances.Pension > 0 && p.Finances.Cashflow < 0) {
+		t.Fatalf("bad pension: %+v", pot)
+	}
+	for _, l := range p.Loans {
+		if l.Balance <= 0 || (l.ID == bankLoanID && (l.Balance%loanStep != 0 || l.Payment != bankPayment(p, l.Balance, p.Rate))) {
+			t.Fatalf("bad loan: %+v", l)
+		}
+	}
+	for _, h := range p.Holdings {
+		if h.Qty <= 0 || h.Mortgage < 0 {
+			t.Fatalf("bad holding: %+v", h)
+		}
+	}
+	checkCover(t, p)
+	names := map[string]bool{}
+	for _, stamp := range p.Stamps {
+		if names[stamp.Name] {
+			t.Fatalf("%s has two stamps for %s", p.ID, stamp.Name)
+		}
+		names[stamp.Name] = true
+	}
+}
+
+// randomAction mixes legal moves with nonsense: wrong types, wild numbers and other people's things.
+func randomAction(rng *rand.Rand, g *Game, id string) Action {
+	pick := func(options ...string) string { return options[rng.IntN(len(options))] }
+	numbers := []int{0, 1, 2, 3, 5, 10, 1_000, 2_000, 10_000, -1, -1_000, 1<<63 - 1, -1 << 63}
+	number := func() int { return numbers[rng.IntN(len(numbers))] }
+	a := Action{
+		Type: pick("roll", "choose", "buy", "sell", "borrow", "repay", "invest", "divest", "insure", "settle", "haggle", "check", "fix", "pension", "done", "steal"),
+		Dice: rng.IntN(5), Size: pick(sizeSmall, sizeBig, ""), Qty: number(), Amount: number(),
+		LoanID: pick(bankLoanID, "car", "card", "yacht"),
+	}
+	if len(g.state.Companies) > 0 {
+		a.CompanyID = g.state.Companies[rng.IntN(len(g.state.Companies))].ID
+	}
+	if c := g.state.Card; c != nil && len(c.Offers) > 0 && rng.IntN(3) > 0 {
+		a.Amount = c.Offers[rng.IntN(len(c.Offers))]
+	}
+	owner := g.state.Players[rng.IntN(len(g.state.Players))]
+	if cover := owner.Insurance.Policies; len(cover) > 0 {
+		a.PolicyID = cover[0].ID
+	}
+	if len(owner.Holdings) > 0 {
+		a.HoldingID = owner.Holdings[rng.IntN(len(owner.Holdings))].ID
+	}
+	return a
+}
+
+func snapshot(t *testing.T, g *Game) string {
+	t.Helper()
+	raw, err := json.Marshal(g.state)
+	must(t, err)
+	return string(raw)
+}
+
+func TestRandomPlayKeepsTheRules(t *testing.T) {
+	for seed := range uint64(24) {
+		t.Run(fmt.Sprintf("seed %d", seed), func(t *testing.T) {
+			t.Parallel()
+			rng := rand.New(rand.NewPCG(seed, 99))
+			g := newBotGame(t, seed, 2+int(seed%5))
+			must(t, g.Start("p0"))
+			accepted, rejected := 0, 0
+			for range 2_500 {
+				if !g.inPlay() {
+					break
+				}
+				id := g.state.Players[rng.IntN(len(g.state.Players))].ID
+				if rng.IntN(4) > 0 {
+					id = g.Pending()[0]
+				}
+				if rng.IntN(5) == 0 {
+					id = g.Pending()[0]
+					must(t, g.Apply(id, g.BotAction(id)))
+					checkInvariants(t, g)
+					continue
+				}
+				before := snapshot(t, g)
+				if g.Apply(id, randomAction(rng, g, id)) == nil {
+					accepted++
+				} else if rejected++; snapshot(t, g) != before {
+					t.Fatal("a refused move changed the game")
+				}
+				checkInvariants(t, g)
+				if len(g.state.Players) > 1 && rng.IntN(800) == 0 {
+					g.RemovePlayer(g.state.Players[rng.IntN(len(g.state.Players))].ID)
+					checkInvariants(t, g)
+				}
+			}
+			if accepted == 0 || rejected == 0 {
+				t.Fatalf("%d accepted and %d refused: not a useful mix", accepted, rejected)
+			}
+		})
+	}
+}
+
+func TestIdlePlayersNeverBlockOrSpend(t *testing.T) {
+	g := newBotGame(t, 5, 3)
+	must(t, g.Start("p0"))
+	for range 3_000 {
+		if !g.inPlay() {
+			return
+		}
+		id := g.Pending()[0]
+		p := g.player(id)
+		if p.Bot {
+			must(t, g.Apply(id, g.BotAction(id)))
+			continue
+		}
+		must(t, g.Apply(id, g.IdleAction(id)))
+		if len(p.Holdings) > 0 || slices.ContainsFunc(p.Stamps, func(s Stamp) bool { return s.PlaceID == "" }) {
+			t.Fatal("an absent player spent by choice")
+		}
+	}
+	t.Fatal("the bots never finished")
+}
+
+func TestSameSeedSameGame(t *testing.T) {
+	a, b := playBots(t, 11, 4), playBots(t, 11, 4)
+	equal(t, "turns", a.turnsPerPlayer, b.turnsPerPlayer)
+	equal(t, "winner", a.winningTerms, b.winningTerms)
+}

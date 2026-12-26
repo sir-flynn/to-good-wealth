@@ -1,0 +1,71 @@
+import { expect, test } from 'vitest'
+import deals from '../../../../backend/internal/game/content/market.json'
+import type { Roll } from '../../net/protocol'
+import { stampSpaces } from '../../scene/board/openStamps'
+import { announcement } from './announcement'
+import { manyOf } from './assetClass'
+import { hardshipOf } from './hardship'
+import { repayHint, rollHint } from './hints'
+import { card, player, stamps, state } from './testState'
+
+const roll = (patch: Partial<Roll> = {}): Roll => ({ seq: 1, playerId: 'me', dice: [4], ring: 'inner', from: 0, to: 4, ...patch })
+
+test('points out the loan that is worth repaying, once cash covers it', () => {
+  const loans = [
+    { id: 'bank', name: 'Bank loan', balance: 4000, payment: 400 },
+    { id: 'car', name: 'Car finance', balance: 5000, payment: 130 },
+  ]
+  expect(repayHint(player({ loans, cash: 900 }))).toBeNull()
+  expect(repayHint(player({ loans, cash: 4500 }))).toBe('Repaying £4,000 to the bank would cut expenses by £400 a month. See Money and loans.')
+  expect(repayHint(player({ loans: loans.slice(1), cash: 5000 }))).toMatch(/your car finance .* £130 a month/)
+  expect(repayHint(player({ loans, cash: 4500, ring: 'outer' }))).toBeNull()
+})
+
+test('says where stamps come from while they are still needed', () => {
+  const me = player({ ring: 'outer', cash: 10, stamps: stamps(2) })
+  expect(rollHint(me, state([me]))).toMatch(/6 more stamps\. Hotels and visits give a stamp/)
+  const travelled = player({ ring: 'outer', cash: 10, stamps: stamps(8) })
+  expect(rollHint(travelled, state([travelled]))).not.toMatch(/give a stamp/)
+})
+
+test('lights only visits that would earn a new stamp, on your own turn', () => {
+  const place = (name: string) => ({ id: name, name, category: 'bar' as const, lat: 0, lng: 0 })
+  const outer = [
+    { kind: 'payday' as const, label: '' }, { kind: 'visit' as const, label: '', place: place('Place 0') },
+    { kind: 'visit' as const, label: '', place: place('New') }, { kind: 'venture' as const, label: '', place: place('Hotel') },
+  ]
+  const me = player({ ring: 'outer', stamps: stamps(1) })
+  const now = state([me], { phase: 'roll', outer })
+  expect(stampSpaces(now, me)).toEqual([2])
+  expect(stampSpaces({ ...now, turnId: 'bea' }, me)).toEqual([])
+  expect(stampSpaces({ ...now, phase: 'card' }, me)).toEqual([])
+  expect(stampSpaces(now, { ...me, stamps: stamps(8) })).toEqual([])
+})
+
+test('explains a loan or a fresh start that nobody chose', () => {
+  const me = player()
+  const now = (patch: Partial<Roll>) => state([me], { lastRoll: roll(patch) })
+  expect(hardshipOf(now({}), 'me')).toBeNull()
+  expect(hardshipOf(now({ borrowed: 3000 }), 'me')?.title).toBe('You had to borrow £3,000, which adds £300 a month.')
+  expect(hardshipOf(now({ borrowed: 3000 }), 'bea')?.title).toMatch(/^They had to borrow/)
+  expect(hardshipOf({ ...now({ borrowed: 3000 }), turnId: 'bea' }, 'me')).toBeNull()
+  const fresh = hardshipOf(now({ freshStart: { sold: ['A flat', 'A garage'], cleared: 9000, cash: 3500 } }), 'me')
+  expect(fresh?.lines).toEqual([
+    'A flat and A garage had to be sold, and the £9,000 bank loan is written off.',
+    'You have £3,500 to begin again with, and miss the next two turns.',
+  ])
+  expect(hardshipOf(now({ freshStart: { sold: [], cleared: 0, cash: 3500 } }), 'me')?.lines).toHaveLength(1)
+})
+
+test('announces the roll, then what came of saying yes', () => {
+  const me = player({ cash: 1400 })
+  const landed = state([me], { card: card({ kind: 'property', title: 'A small flat' }), lastRoll: roll() })
+  expect(announcement(landed, 'me')).toBe('You rolled 4 and landed on A small flat. Waiting for you.')
+  expect(announcement({ ...landed, card: { ...landed.card!, taken: true } }, 'me')).toMatch(/^Bought\..* You have £1,400 left\.$/)
+})
+
+test('has a plural for everything a buyer may want', () => {
+  const wanted = new Set(deals.map((deal) => manyOf(deal.class)))
+  expect(wanted).toContain('blocks of flats')
+  expect([...wanted].filter((name) => !/s( of flats)?$/.test(name))).toEqual([])
+})

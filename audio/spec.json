@@ -1,0 +1,1583 @@
+[
+ {
+  "id": "theme-main",
+  "name": "Main theme",
+  "when": "Title screen",
+  "type": "music",
+  "secs": 120,
+  "prompt": "Elegant modern lounge theme with a memorable rising four-note melody stated on Rhodes, answered by nylon guitar, then lifted by strings; optimistic, unhurried, 92 BPM, light brushed drums. D major with B minor colour, warm Rhodes piano, nylon-string guitar, upright bass, soft strings, crisp modern production, instrumental, no vocals. Clear beginning, fuller middle, gentle ending."
+ },
+ {
+  "id": "theme-main-a",
+  "name": "Main theme, funky lounge",
+  "when": "Title screen",
+  "type": "music",
+  "secs": 120,
+  "prompt": "Funky, stylish 70s-inspired lounge-funk theme, 102 BPM, D major with B minor colour. Syncopated fingerstyle electric bass groove up front, tight pocket drums with ghost notes, clavinet and wah guitar stabs, warm Rhodes stating a memorable rising four-note melody, nylon guitar answers, soft string lifts. Confident, sunny, head-nodding, crisp modern production. Purely instrumental, no vocals, no voices, no choir. Clear beginning, fuller middle, tidy ending."
+ },
+ {
+  "id": "theme-main-b",
+  "name": "Main theme, nu-disco",
+  "when": "Title screen",
+  "type": "music",
+  "secs": 120,
+  "prompt": "Smooth nu-disco funk theme, 108 BPM, D major with B minor colour. Bouncy slap-tinged bass line, crisp four-on-the-floor kick with handclaps and shaker, chopped rhythm guitar, plush Rhodes chords with a memorable rising four-note melody, short brass stabs, silky strings. Glamorous, playful, relaxed confidence, polished modern production. Purely instrumental, no vocals, no voices, no choir. Clear beginning, fuller middle, tidy ending."
+ },
+ {
+  "id": "lobby",
+  "name": "Lobby",
+  "when": "Waiting for players",
+  "type": "music",
+  "secs": 120,
+  "prompt": "Relaxed inviting lounge groove, 92 BPM, mellow and steady with room for conversation, light finger snaps and shaker, sparse melody. D major with B minor colour, warm Rhodes piano, nylon-string guitar, upright bass, soft strings, crisp modern production, instrumental, no vocals. Even energy throughout."
+ },
+ {
+  "id": "grind-day",
+  "name": "The Grind, day",
+  "when": "Inner ring",
+  "type": "music",
+  "secs": 150,
+  "prompt": "Made with the first version as reference. Keep this track's melody, pizzicato strings, ticking muted guitar, Rhodes and 100 BPM feel in D major. Open the same way for the first 35 seconds, then develop: bring in a proper drum beat with kick, snare and crisp hi-hats, and a warm, prominent, groovy bass line that carries the rest of the track, with a short breakdown around two thirds through before the beat returns. Purely instrumental, no vocals, no voices."
+ },
+ {
+  "id": "grind-late",
+  "name": "The Grind, late",
+  "when": "Inner ring, second track",
+  "type": "music",
+  "secs": 150,
+  "prompt": "Late-evening thoughtful groove, 88 BPM, B minor leaning to D major, soft Rhodes chords, muted guitar pulse, warm bass, brushed drums, quietly determined. D major with B minor colour, warm Rhodes piano, nylon-string guitar, upright bass, soft strings, crisp modern production, instrumental, no vocals. Even energy, unobtrusive."
+ },
+ {
+  "id": "good-life-day",
+  "name": "The Good Life, day",
+  "when": "Outer ring",
+  "type": "music",
+  "secs": 150,
+  "prompt": "Sunny modern bossa nova, 104 BPM, breezy nylon guitar rhythm, airy flute, light percussion, open and generous, effortless. D major with B minor colour, warm Rhodes piano, nylon-string guitar, upright bass, soft strings, crisp modern production, instrumental, no vocals. Even energy."
+ },
+ {
+  "id": "good-life-evening",
+  "name": "The Good Life, evening",
+  "when": "Outer ring, second track",
+  "type": "music",
+  "secs": 150,
+  "prompt": "Silky evening lounge with a slow deep-house pulse, 108 BPM, plush Rhodes, soft strings, round bass, gentle shaker, glamorous and relaxed. D major with B minor colour, warm Rhodes piano, nylon-string guitar, upright bass, soft strings, crisp modern production, instrumental, no vocals. Even energy."
+ },
+ {
+  "id": "look-dusk",
+  "name": "Dusk terrace",
+  "when": "Look: dusk",
+  "type": "music",
+  "secs": 150,
+  "prompt": "Calm cinematic downtempo, 80 BPM, warm analogue pads, slow Rhodes, distant nylon guitar, soft sub bass, spacious and glowing. D major with B minor colour, warm Rhodes piano, nylon-string guitar, upright bass, soft strings, crisp modern production, instrumental, no vocals."
+ },
+ {
+  "id": "look-morning",
+  "name": "Plaster and shadow",
+  "when": "Look: morning",
+  "type": "music",
+  "secs": 150,
+  "prompt": "Bright quiet morning music, 84 BPM, felt piano, nylon guitar harmonics, light marimba, airy strings, clean and fresh. D major with B minor colour, warm Rhodes piano, nylon-string guitar, upright bass, soft strings, crisp modern production, instrumental, no vocals."
+ },
+ {
+  "id": "look-night",
+  "name": "Night glass",
+  "when": "Look: night",
+  "type": "music",
+  "secs": 150,
+  "prompt": "Sleek nocturnal downtempo electronica, 96 BPM, B minor, deep smooth bass, crisp minimal beat, glassy Rhodes, restrained and expensive sounding, not synthwave. D major with B minor colour, warm Rhodes piano, nylon-string guitar, upright bass, soft strings, crisp modern production, instrumental, no vocals."
+ },
+ {
+  "id": "final-stretch",
+  "name": "Final stretch",
+  "when": "Someone can nearly afford their dream",
+  "type": "music",
+  "secs": 90,
+  "prompt": "Building anticipation, 112 BPM, pulsing strings ostinato, driving brushed drums, rising Rhodes chords, excited but elegant. D major with B minor colour, warm Rhodes piano, nylon-string guitar, upright bass, soft strings, crisp modern production, instrumental, no vocals. Energy climbs steadily."
+ },
+ {
+  "id": "quiet",
+  "name": "Quiet",
+  "when": "Reading statements and rules",
+  "type": "music",
+  "secs": 90,
+  "prompt": "Very sparse calm underscore, 70 BPM, felt piano and soft pads with long pauses, no drums. D major with B minor colour, warm Rhodes piano, nylon-string guitar, upright bass, soft strings, crisp modern production, instrumental, no vocals."
+ },
+ {
+  "id": "victory",
+  "name": "Victory",
+  "when": "Win screen",
+  "type": "music",
+  "secs": 60,
+  "prompt": "Joyful triumphant celebration, 104 BPM, full strings, handclaps, brass swells, bright Rhodes and guitar playing a rising four-note melody, generous and warm. D major with B minor colour, warm Rhodes piano, nylon-string guitar, upright bass, soft strings, crisp modern production, instrumental, no vocals. Strong ending."
+ },
+ {
+  "id": "results",
+  "name": "Final standings",
+  "when": "After a loss",
+  "type": "music",
+  "secs": 75,
+  "prompt": "Gracious reflective closing piece, 80 BPM, Rhodes and nylon guitar, soft strings, warm and consoling, hopeful ending. D major with B minor colour, warm Rhodes piano, nylon-string guitar, upright bass, soft strings, crisp modern production, instrumental, no vocals."
+ },
+ {
+  "id": "sting-logo",
+  "name": "Logo",
+  "when": "Start-up ident",
+  "type": "music",
+  "secs": 5,
+  "prompt": "Short logo ident: rising four-note Rhodes melody landing on a shimmering warm chord. D major, warm Rhodes, nylon guitar and soft strings, instrumental, no vocals."
+ },
+ {
+  "id": "sting-start",
+  "name": "Game starts",
+  "when": "The host starts the game",
+  "type": "music",
+  "secs": 5,
+  "prompt": "Short inviting flourish, quick guitar strum into an upward string swell, confident finish. D major, warm Rhodes, nylon guitar and soft strings, instrumental, no vocals."
+ },
+ {
+  "id": "sting-turn",
+  "name": "Your turn",
+  "when": "Your turn begins",
+  "type": "music",
+  "secs": 3,
+  "prompt": "Very short gentle two-note Rhodes call, friendly, clean ending. D major, warm Rhodes, nylon guitar and soft strings, instrumental, no vocals."
+ },
+ {
+  "id": "sting-escape",
+  "name": "Escape The Grind",
+  "when": "Moving to The Good Life",
+  "type": "music",
+  "secs": 9,
+  "prompt": "Soaring uplifting release, strings sweep upward, cymbal swell, bright resolved chord, huge sense of relief. D major, warm Rhodes, nylon guitar and soft strings, instrumental, no vocals."
+ },
+ {
+  "id": "sting-stamp",
+  "name": "New stamp",
+  "when": "Stamp added to the passport",
+  "type": "music",
+  "secs": 3,
+  "prompt": "Very short bright plucked guitar flourish with a small bell sparkle. D major, warm Rhodes, nylon guitar and soft strings, instrumental, no vocals."
+ },
+ {
+  "id": "sting-deal",
+  "name": "Great deal",
+  "when": "A strong deal bought",
+  "type": "music",
+  "secs": 5,
+  "prompt": "Short funky, progressive victory riff, 104 BPM: slap-tinged bass and clavinet lock into a syncopated groove that climbs through rising chords, tight drums, ending on a bright brass and Rhodes hit. D major, confident, crisp modern production. Purely instrumental, no vocals."
+ },
+ {
+  "id": "sting-dream-ready",
+  "name": "Dream within reach",
+  "when": "You can now afford your dream",
+  "type": "music",
+  "secs": 5,
+  "prompt": "Short hopeful rising harp and strings phrase that ends unresolved and expectant. D major, warm Rhodes, nylon guitar and soft strings, instrumental, no vocals."
+ },
+ {
+  "id": "sting-dream",
+  "name": "Dream bought",
+  "when": "Buying your dream",
+  "type": "music",
+  "secs": 9,
+  "prompt": "Grand warm orchestral arrival, full strings and brass, rising four-note melody, magnificent resolved chord. D major, warm Rhodes, nylon guitar and soft strings, instrumental, no vocals."
+ },
+ {
+  "id": "sting-win",
+  "name": "You win",
+  "when": "Before the victory track",
+  "type": "music",
+  "secs": 7,
+  "prompt": "Triumphant elegant fanfare, brass and strings with handclaps, bright final chord. D major, warm Rhodes, nylon guitar and soft strings, instrumental, no vocals."
+ },
+ {
+  "id": "sting-other-wins",
+  "name": "Someone else wins",
+  "when": "Another player wins",
+  "type": "music",
+  "secs": 5,
+  "prompt": "Gracious warm closing cadence on Rhodes and strings, slightly wistful, kind. D major, warm Rhodes, nylon guitar and soft strings, instrumental, no vocals."
+ },
+ {
+  "id": "sting-setback",
+  "name": "Setback",
+  "when": "Losing cash on the outer ring",
+  "type": "music",
+  "secs": 4,
+  "prompt": "Short comic-elegant descending pizzicato phrase ending on a low muted chord. D major, warm Rhodes, nylon guitar and soft strings, instrumental, no vocals."
+ },
+ {
+  "id": "sting-redundancy",
+  "name": "Redundancy",
+  "when": "Losing your job",
+  "type": "music",
+  "secs": 5,
+  "prompt": "Short deflating phrase in D minor: a muted trumpet sigh descending the D natural minor scale over a drooping upright bass, soft minor Rhodes chord to finish. Clearly minor key, wry but sad. Purely instrumental, no vocals."
+ },
+ {
+  "id": "sting-baby",
+  "name": "New baby",
+  "when": "A child arrives",
+  "type": "music",
+  "secs": 5,
+  "prompt": "Tender music box and celesta lullaby phrase with a soft string chord. D major, warm Rhodes, nylon guitar and soft strings, instrumental, no vocals."
+ },
+ {
+  "id": "sting-giving",
+  "name": "Giving back",
+  "when": "A gift is made",
+  "type": "music",
+  "secs": 5,
+  "prompt": "Made with the first version as reference. Keep the character of this short heart-warming swell of soft strings and felt piano, but make it unmistakably D major: a melody rising up the D major scale, bright major chords, resolving on a warm D major chord. Sincere, gentle finish. Purely instrumental, no vocals."
+ },
+ {
+  "id": "sting-fresh-start",
+  "name": "Fresh start",
+  "when": "Starting again after going broke",
+  "type": "music",
+  "secs": 6,
+  "prompt": "Low soft chord that slowly opens into a hopeful rising guitar phrase. D major, warm Rhodes, nylon guitar and soft strings, instrumental, no vocals."
+ },
+ {
+  "id": "amb-lake-dusk",
+  "name": "Lake at dusk",
+  "when": "Dusk terrace board",
+  "type": "ambience",
+  "secs": 30,
+  "loop": true,
+  "prompt": "Calm lake water lapping gently on stone at dusk, soft crickets, very light breeze"
+ },
+ {
+  "id": "amb-desert-morning",
+  "name": "Desert morning",
+  "when": "Plaster and shadow board",
+  "type": "ambience",
+  "secs": 30,
+  "loop": true,
+  "prompt": "Quiet desert morning, light warm breeze, a few distant songbirds, faint water ripple"
+ },
+ {
+  "id": "amb-city-night",
+  "name": "City far below",
+  "when": "Night glass board",
+  "type": "ambience",
+  "secs": 30,
+  "loop": true,
+  "prompt": "Distant city at night heard from a high hillside, faint low traffic hum, soft wind, quiet crickets"
+ },
+ {
+  "id": "amb-office",
+  "name": "Office",
+  "when": "The Grind",
+  "type": "ambience",
+  "secs": 30,
+  "loop": true,
+  "prompt": "Quiet open-plan office, soft keyboard typing, distant printer, muffled indistinct murmur"
+ },
+ {
+  "id": "amb-commute",
+  "name": "Commute",
+  "when": "The Grind",
+  "type": "ambience",
+  "secs": 30,
+  "loop": true,
+  "prompt": "Inside a commuter train, steady soft rail rhythm, low rumble, muffled"
+ },
+ {
+  "id": "amb-pool",
+  "name": "Poolside",
+  "when": "Vegas Modest and Starbonne",
+  "type": "ambience",
+  "secs": 30,
+  "loop": true,
+  "prompt": "Calm infinity pool, still water lapping very softly and slowly against smooth stone edges, sparse gentle ripples, quiet open air with a faint warm breeze. Peaceful and spacious. No fountain, no trickling, no running or pouring water."
+ },
+ {
+  "id": "amb-house",
+  "name": "House interior",
+  "when": "House close-up",
+  "type": "ambience",
+  "secs": 30,
+  "loop": true,
+  "prompt": "Quiet modern house room tone, very soft air, faint clock, distant fountain"
+ },
+ {
+  "id": "amb-fireplace",
+  "name": "Fireplace",
+  "when": "Evening at the house",
+  "type": "ambience",
+  "secs": 30,
+  "loop": true,
+  "prompt": "Indoor fireplace crackling softly, close, warm low rumble"
+ },
+ {
+  "id": "amb-yacht",
+  "name": "On the yacht",
+  "when": "Aqua",
+  "type": "ambience",
+  "secs": 30,
+  "loop": true,
+  "prompt": "On the deck of a large quiet yacht under way, smooth bow water, soft wind, very low hum"
+ },
+ {
+  "id": "amb-high-desert",
+  "name": "High desert",
+  "when": "Invisible House",
+  "type": "ambience",
+  "secs": 30,
+  "loop": true,
+  "prompt": "Open rocky desert, wide soft wind through dry shrubs, a single distant raven"
+ },
+ {
+  "id": "amb-restaurant",
+  "name": "Restaurant",
+  "when": "Restaurant spaces",
+  "type": "ambience",
+  "secs": 30,
+  "loop": true,
+  "prompt": "Fine dining restaurant, low indistinct conversation, soft cutlery on china"
+ },
+ {
+  "id": "amb-hotel",
+  "name": "Hotel lobby",
+  "when": "Hotel spaces",
+  "type": "ambience",
+  "secs": 30,
+  "loop": true,
+  "prompt": "Grand hotel lobby, marble reverb, soft footsteps, quiet indistinct murmur, distant luggage trolley"
+ },
+ {
+  "id": "amb-bar",
+  "name": "Lounge",
+  "when": "Bar spaces",
+  "type": "ambience",
+  "secs": 30,
+  "loop": true,
+  "prompt": "Intimate late lounge, low indistinct murmur, ice in a tumbler, soft laughter"
+ },
+ {
+  "id": "amb-club",
+  "name": "Members' club",
+  "when": "Members' club spaces and Grandvenor House",
+  "type": "ambience",
+  "secs": 30,
+  "loop": true,
+  "prompt": "Golf course in the morning, light breeze over grass, birdsong, a distant golf ball strike"
+ },
+ {
+  "id": "amb-harbour",
+  "name": "Harbour",
+  "when": "Harbour spaces",
+  "type": "ambience",
+  "secs": 30,
+  "loop": true,
+  "prompt": "Marina, halyards tapping on masts, water slapping hulls, a few distant gulls"
+ },
+ {
+  "id": "amb-airfield",
+  "name": "Private airfield",
+  "when": "Airfield spaces",
+  "type": "ambience",
+  "secs": 30,
+  "loop": true,
+  "prompt": "Large private business jet like a Gulfstream taking off: twin turbofan engines spool up from a smooth whine to a deep powerful roar, the jet accelerates down the runway past the listener, lifts off and fades into the distance, then quiet airfield with light wind. Jet engines only, no propellers, no voices, no music."
+ },
+ {
+  "id": "amb-store",
+  "name": "Tailor and distillery shop",
+  "when": "Store spaces",
+  "type": "ambience",
+  "secs": 30,
+  "loop": true,
+  "prompt": "Quiet old shop, wooden floor creaks, soft paper and cloth, ticking wall clock"
+ },
+ {
+  "id": "amb-concert-hall",
+  "name": "Concert hall",
+  "when": "Landmark spaces",
+  "type": "ambience",
+  "secs": 30,
+  "loop": true,
+  "prompt": "Orchestra tuning up in a large concert hall before a performance: occasional violins and cellos playing odd single notes and short bowed phrases, long natural reverb, hushed audience settling softly in the background. No singing, no speech."
+ },
+ {
+  "id": "amb-rain",
+  "name": "Rain",
+  "when": "Setbacks and bills",
+  "type": "ambience",
+  "secs": 30,
+  "loop": true,
+  "prompt": "Steady soft rain on a terrace and window, no thunder"
+ },
+ {
+  "id": "amb-wind-high",
+  "name": "Hilltop breeze",
+  "when": "Camera pulled far out",
+  "type": "ambience",
+  "secs": 30,
+  "loop": true,
+  "prompt": "High soft airy wind, smooth, very gentle"
+ },
+ {
+  "id": "amb-stables",
+  "name": "Stable yard",
+  "when": "The equestrian estate",
+  "type": "ambience",
+  "secs": 30,
+  "loop": true,
+  "prompt": "Country stable yard on a calm morning: horses shifting on straw, a soft snort, hooves on cobbles, a gentle distant whinny, birdsong. No voices, no music."
+ },
+ {
+  "id": "amb-courtyard",
+  "name": "Andalusian courtyard",
+  "when": "Finca Cortesin",
+  "type": "ambience",
+  "secs": 30,
+  "loop": true,
+  "prompt": "Andalusian courtyard on a warm evening: soft crickets, leaves of an orange tree moving, a faint small fountain in the distance, swallows, stone wall echo. No voices, no music."
+ },
+ {
+  "id": "amb-alpine",
+  "name": "Alpine snow",
+  "when": "A winter in the Alps",
+  "type": "ambience",
+  "secs": 30,
+  "loop": true,
+  "prompt": "High alpine snowfield, soft cold wind over snow, faint distant cowbell, a skier carving past softly once, great quiet space. No voices, no music."
+ },
+ {
+  "id": "amb-lake",
+  "name": "Mountain lake",
+  "when": "The cabin on the lake",
+  "type": "ambience",
+  "secs": 30,
+  "loop": true,
+  "prompt": "Remote mountain lake at dawn, small water laps under a wooden dock, timber creak, a loon calling far away, one fish jump, still air in pines. No voices, no music."
+ },
+ {
+  "id": "amb-lagoon",
+  "name": "Lagoon beach",
+  "when": "Two months on the island",
+  "type": "ambience",
+  "secs": 30,
+  "loop": true,
+  "prompt": "Tropical lagoon beach, very small warm waves on fine sand, palm fronds in a light breeze, a hammock rope creaking softly. No voices, no music."
+ },
+ {
+  "id": "amb-savannah",
+  "name": "Savannah",
+  "when": "The photo safari",
+  "type": "ambience",
+  "secs": 30,
+  "loop": true,
+  "prompt": "East African savannah at golden hour, dry grass in warm wind, insects, doves calling, a distant elephant rumble, far off lion once. No voices, no music."
+ },
+ {
+  "id": "amb-rainforest",
+  "name": "Ancient forest",
+  "when": "The forest you saved",
+  "type": "ambience",
+  "secs": 30,
+  "loop": true,
+  "prompt": "Ancient temperate rainforest, soft drips from moss, a wren singing high in giant trees, gentle canopy wind, deep hush. No voices, no music."
+ },
+ {
+  "id": "amb-stadium",
+  "name": "Stadium",
+  "when": "The box at the stadium",
+  "type": "ambience",
+  "secs": 30,
+  "loop": true,
+  "prompt": "Football stadium heard from a glazed box: muffled wordless crowd murmur, a rising swell and settling applause, large open space. No singing, no words, no music."
+ },
+ {
+  "id": "amb-park",
+  "name": "City park",
+  "when": "The park with your name on it",
+  "type": "ambience",
+  "secs": 30,
+  "loop": true,
+  "prompt": "City park on a sunny afternoon, leaves, songbirds, a playground swing creaking, children playing indistinctly far away. No clear words, no music."
+ },
+ {
+  "id": "amb-city-farm",
+  "name": "City farm",
+  "when": "The city farm",
+  "type": "ambience",
+  "secs": 30,
+  "loop": true,
+  "prompt": "Small city farm, contented hens clucking, a goat bleating now and then, a watering can on soil, faint city hum beyond the wall. No voices, no music."
+ },
+ {
+  "id": "amb-library",
+  "name": "Library",
+  "when": "The children's library",
+  "type": "ambience",
+  "secs": 30,
+  "loop": true,
+  "prompt": "Modern library reading room, pages turning, a pencil on paper, soft footsteps on carpet, a chair moved gently, airy quiet hall. No voices, no music."
+ },
+ {
+  "id": "ui-hover",
+  "name": "Hover",
+  "when": "Pointer over a button",
+  "type": "sfx",
+  "secs": 0.5,
+  "takes": 1,
+  "prompt": "Tiny soft felt tick, very quiet, dry"
+ },
+ {
+  "id": "ui-click",
+  "name": "Click",
+  "when": "Any button",
+  "type": "sfx",
+  "secs": 0.5,
+  "takes": 1,
+  "prompt": "Soft polished stone button tap, short, dry, close"
+ },
+ {
+  "id": "ui-confirm",
+  "name": "Confirm",
+  "when": "Main button",
+  "type": "sfx",
+  "secs": 0.7,
+  "takes": 1,
+  "prompt": "Warm wooden tap followed by a soft low marimba note"
+ },
+ {
+  "id": "ui-cancel",
+  "name": "Cancel",
+  "when": "Stay in, close",
+  "type": "sfx",
+  "secs": 0.6,
+  "takes": 1,
+  "prompt": "Soft muted low wooden tap, slightly descending"
+ },
+ {
+  "id": "ui-toggle-on",
+  "name": "Switch on",
+  "when": "Settings",
+  "type": "sfx",
+  "secs": 0.5,
+  "takes": 1,
+  "prompt": "Quality light switch clicked on, crisp, small"
+ },
+ {
+  "id": "ui-toggle-off",
+  "name": "Switch off",
+  "when": "Settings",
+  "type": "sfx",
+  "secs": 0.5,
+  "takes": 1,
+  "prompt": "Quality light switch clicked off, duller, small"
+ },
+ {
+  "id": "ui-panel-open",
+  "name": "Panel opens",
+  "when": "Statement or passport",
+  "type": "sfx",
+  "secs": 0.8,
+  "takes": 1,
+  "prompt": "Smooth sliding glass door gliding open, soft, short"
+ },
+ {
+  "id": "ui-panel-close",
+  "name": "Panel closes",
+  "when": "Statement or passport",
+  "type": "sfx",
+  "secs": 0.8,
+  "takes": 1,
+  "prompt": "Smooth sliding glass door gliding shut with a soft stop"
+ },
+ {
+  "id": "ui-tick",
+  "name": "Amount changes",
+  "when": "Quantity and loan steppers",
+  "type": "sfx",
+  "secs": 0.5,
+  "takes": 1,
+  "prompt": "Single fine mechanical dial detent click, precise"
+ },
+ {
+  "id": "ui-error",
+  "name": "Not allowed",
+  "when": "Something is unaffordable",
+  "type": "sfx",
+  "secs": 0.7,
+  "takes": 1,
+  "prompt": "Two soft low muted marimba knocks, polite refusal"
+ },
+ {
+  "id": "ui-notify",
+  "name": "Notice",
+  "when": "Something needs you",
+  "type": "sfx",
+  "secs": 1,
+  "takes": 1,
+  "prompt": "Gentle glass chime, two notes, soft"
+ },
+ {
+  "id": "ui-copy",
+  "name": "Invite copied",
+  "when": "Copying the invite link",
+  "type": "sfx",
+  "secs": 0.6,
+  "takes": 1,
+  "prompt": "Quick light paper flick with a small bright tick"
+ },
+ {
+  "id": "ui-type",
+  "name": "Key press",
+  "when": "Typing a name or code",
+  "type": "sfx",
+  "secs": 0.5,
+  "takes": 3,
+  "prompt": "Single soft laptop key press, close, dry"
+ },
+ {
+  "id": "lobby-join",
+  "name": "Player joins",
+  "when": "Lobby",
+  "type": "sfx",
+  "secs": 1.2,
+  "takes": 1,
+  "prompt": "Front door opening softly with a warm doorbell chime"
+ },
+ {
+  "id": "lobby-leave",
+  "name": "Player leaves",
+  "when": "Lobby and game",
+  "type": "sfx",
+  "secs": 1.2,
+  "takes": 1,
+  "prompt": "Front door closing gently, soft latch"
+ },
+ {
+  "id": "lobby-bot",
+  "name": "Bot added",
+  "when": "Lobby",
+  "type": "sfx",
+  "secs": 0.9,
+  "takes": 1,
+  "prompt": "Small friendly robotic chirp, soft, two notes"
+ },
+ {
+  "id": "lobby-dream",
+  "name": "Dream chosen",
+  "when": "Lobby",
+  "type": "sfx",
+  "secs": 1.2,
+  "takes": 1,
+  "prompt": "Soft airy shimmer rising, delicate"
+ },
+ {
+  "id": "net-lost",
+  "name": "Connection lost",
+  "when": "Reconnecting",
+  "type": "sfx",
+  "secs": 1,
+  "takes": 1,
+  "prompt": "Soft descending electronic two-note tone, muted"
+ },
+ {
+  "id": "net-back",
+  "name": "Connection back",
+  "when": "Reconnected",
+  "type": "sfx",
+  "secs": 1,
+  "takes": 1,
+  "prompt": "Soft ascending electronic two-note tone, clear"
+ },
+ {
+  "id": "dice-pickup",
+  "name": "Dice picked up",
+  "when": "Hold to roll",
+  "type": "sfx",
+  "secs": 0.7,
+  "takes": 1,
+  "prompt": "Two acrylic dice picked up in a hand, light clack"
+ },
+ {
+  "id": "dice-shake",
+  "name": "Dice shaken",
+  "when": "Holding the roll",
+  "type": "sfx",
+  "secs": 1.5,
+  "takes": 1,
+  "prompt": "Two dice rattling in cupped hands, close"
+ },
+ {
+  "id": "dice-roll-one",
+  "name": "One die rolls",
+  "when": "One die",
+  "type": "sfx",
+  "secs": 1.4,
+  "takes": 3,
+  "prompt": "Single heavy die tumbling and settling on polished stone"
+ },
+ {
+  "id": "dice-roll-two",
+  "name": "Two dice roll",
+  "when": "Two dice",
+  "type": "sfx",
+  "secs": 1.6,
+  "takes": 3,
+  "prompt": "Two heavy dice tumbling and settling on polished stone"
+ },
+ {
+  "id": "dice-roll-three",
+  "name": "Three dice roll",
+  "when": "Boost turns",
+  "type": "sfx",
+  "secs": 1.8,
+  "takes": 2,
+  "prompt": "Three heavy dice tumbling and settling on polished stone"
+ },
+ {
+  "id": "dice-double",
+  "name": "Double",
+  "when": "Matching dice",
+  "type": "sfx",
+  "secs": 1,
+  "takes": 1,
+  "prompt": "Bright double glass ping, delighted, short"
+ },
+ {
+  "id": "car-start",
+  "name": "Car starts",
+  "when": "Your move begins",
+  "type": "sfx",
+  "secs": 1.5,
+  "takes": 1,
+  "prompt": "Sports car engine starting with a refined short purr, quiet"
+ },
+ {
+  "id": "car-step",
+  "name": "Car moves a space",
+  "when": "Each step",
+  "type": "sfx",
+  "secs": 0.5,
+  "takes": 4,
+  "prompt": "Tyres rolling briefly over a stone paving joint, soft double thump"
+ },
+ {
+  "id": "car-step-timber",
+  "name": "Car on timber",
+  "when": "Each step on decking",
+  "type": "sfx",
+  "secs": 0.5,
+  "takes": 3,
+  "prompt": "Tyres rolling briefly over wooden decking boards, soft knock"
+ },
+ {
+  "id": "car-stop",
+  "name": "Car stops",
+  "when": "Arriving",
+  "type": "sfx",
+  "secs": 0.9,
+  "takes": 1,
+  "prompt": "Car coming to a gentle stop on stone, tiny tyre squeak"
+ },
+ {
+  "id": "car-door",
+  "name": "Car door",
+  "when": "Visiting a place",
+  "type": "sfx",
+  "secs": 0.9,
+  "takes": 1,
+  "prompt": "Luxury car door closing, solid deep soft thud"
+ },
+ {
+  "id": "car-pass",
+  "name": "Car passes",
+  "when": "Another player overtakes",
+  "type": "sfx",
+  "secs": 1.2,
+  "takes": 1,
+  "prompt": "Electric sports car passing by smoothly, soft whoosh"
+ },
+ {
+  "id": "board-glow",
+  "name": "Space lights up",
+  "when": "The active space",
+  "type": "sfx",
+  "secs": 1,
+  "takes": 1,
+  "prompt": "Soft warm lamp hum swelling on, gentle"
+ },
+ {
+  "id": "board-ring-change",
+  "name": "Ring opens",
+  "when": "Moving between rings",
+  "type": "sfx",
+  "secs": 2.5,
+  "takes": 1,
+  "prompt": "Large stone slab sliding smoothly over water, low, soft splash at the end"
+ },
+ {
+  "id": "camera-move",
+  "name": "Camera glides",
+  "when": "Focus changes",
+  "type": "sfx",
+  "secs": 0.9,
+  "takes": 1,
+  "prompt": "Very soft airy whoosh"
+ },
+ {
+  "id": "globe-spin",
+  "name": "Globe turns",
+  "when": "A place comes up",
+  "type": "sfx",
+  "secs": 1.6,
+  "takes": 1,
+  "prompt": "Heavy smooth globe spinning on a fine bearing, soft whirr slowing down"
+ },
+ {
+  "id": "globe-pin",
+  "name": "Pin lights",
+  "when": "Globe arrives",
+  "type": "sfx",
+  "secs": 0.8,
+  "takes": 1,
+  "prompt": "Small clear glass ting with a soft glow tail"
+ },
+ {
+  "id": "card-in",
+  "name": "Card arrives",
+  "when": "A new card",
+  "type": "sfx",
+  "secs": 0.7,
+  "takes": 1,
+  "prompt": "Thick card sliding across stone and stopping"
+ },
+ {
+  "id": "card-flip",
+  "name": "Card turns",
+  "when": "Reveal",
+  "type": "sfx",
+  "secs": 0.5,
+  "takes": 1,
+  "prompt": "Heavy card flipped over, crisp snap"
+ },
+ {
+  "id": "card-out",
+  "name": "Card leaves",
+  "when": "Turn passes",
+  "type": "sfx",
+  "secs": 0.6,
+  "takes": 1,
+  "prompt": "Thick card whisked away, soft swish"
+ },
+ {
+  "id": "choose-small",
+  "name": "Small deal",
+  "when": "Choosing small",
+  "type": "sfx",
+  "secs": 0.8,
+  "takes": 1,
+  "prompt": "Small leather notebook opened, light"
+ },
+ {
+  "id": "choose-big",
+  "name": "Big deal",
+  "when": "Choosing big",
+  "type": "sfx",
+  "secs": 1.5,
+  "takes": 1,
+  "prompt": "Briefcase opening: two brass latches snap one after the other, click, click, then leather creak"
+ },
+ {
+  "id": "money-in-small",
+  "name": "Money in",
+  "when": "Small amounts",
+  "type": "sfx",
+  "secs": 0.9,
+  "takes": 1,
+  "prompt": "A few heavy coins dropped onto a wooden tray"
+ },
+ {
+  "id": "money-in-big",
+  "name": "Big money in",
+  "when": "Large amounts",
+  "type": "sfx",
+  "secs": 1.6,
+  "takes": 1,
+  "prompt": "Generous cascade of heavy coins settling in a bowl"
+ },
+ {
+  "id": "money-out",
+  "name": "Money out",
+  "when": "Paying",
+  "type": "sfx",
+  "secs": 0.8,
+  "takes": 1,
+  "prompt": "Banknotes counted quickly and placed on a counter"
+ },
+ {
+  "id": "payday",
+  "name": "Payday",
+  "when": "Passing payday",
+  "type": "sfx",
+  "secs": 1.2,
+  "takes": 1,
+  "prompt": "Old-fashioned till bell and drawer opening, bright, refined"
+ },
+ {
+  "id": "money-count",
+  "name": "Counting up",
+  "when": "Cash total changes",
+  "type": "sfx",
+  "secs": 1.2,
+  "takes": 1,
+  "prompt": "Rapid soft mechanical counter ticks, even, light"
+ },
+ {
+  "id": "buy-property",
+  "name": "Property bought",
+  "when": "Flat or house",
+  "type": "sfx",
+  "secs": 1.2,
+  "takes": 1,
+  "prompt": "Set of house keys handed over, jingle, then a lock turning"
+ },
+ {
+  "id": "buy-business",
+  "name": "Business bought",
+  "when": "Business deal",
+  "type": "sfx",
+  "secs": 1.3,
+  "takes": 1,
+  "prompt": "Shop door bell jingles as a door opens"
+ },
+ {
+  "id": "buy-shares",
+  "name": "Shares bought",
+  "when": "Shares",
+  "type": "sfx",
+  "secs": 0.8,
+  "takes": 1,
+  "prompt": "Quick pen signature on paper, then a crisp tap"
+ },
+ {
+  "id": "sell-shares",
+  "name": "Shares sold",
+  "when": "Shares",
+  "type": "sfx",
+  "secs": 1,
+  "takes": 1,
+  "prompt": "Small brass market bell struck once, short"
+ },
+ {
+  "id": "sell-asset",
+  "name": "Asset sold",
+  "when": "Market offer accepted",
+  "type": "sfx",
+  "secs": 1,
+  "takes": 1,
+  "prompt": "Wooden auction gavel struck once on its block, firm"
+ },
+ {
+  "id": "market-offer",
+  "name": "Offer arrives",
+  "when": "Market card",
+  "type": "sfx",
+  "secs": 1,
+  "takes": 1,
+  "prompt": "Old telephone ringing once, soft bell"
+ },
+ {
+  "id": "loan-borrow",
+  "name": "Loan taken",
+  "when": "Borrowing",
+  "type": "sfx",
+  "secs": 1,
+  "takes": 1,
+  "prompt": "Rubber stamp pressed on paper, heavy, then page slides"
+ },
+ {
+  "id": "loan-repay",
+  "name": "Loan repaid",
+  "when": "Repaying",
+  "type": "sfx",
+  "secs": 1,
+  "takes": 1,
+  "prompt": "Sheet of paper torn cleanly in half, satisfying"
+ },
+ {
+  "id": "bill",
+  "name": "Bill arrives",
+  "when": "Bill card",
+  "type": "sfx",
+  "secs": 1,
+  "takes": 1,
+  "prompt": "Envelope dropping through a letterbox onto a mat"
+ },
+ {
+  "id": "bill-boiler",
+  "name": "Boiler trouble",
+  "when": "Household bills",
+  "type": "sfx",
+  "secs": 1.5,
+  "takes": 1,
+  "prompt": "Old boiler clanking and sputtering to a stop"
+ },
+ {
+  "id": "bill-car",
+  "name": "Car trouble",
+  "when": "Motoring bills",
+  "type": "sfx",
+  "secs": 1.4,
+  "takes": 1,
+  "prompt": "Car engine failing to start, tired cranking"
+ },
+ {
+  "id": "baby",
+  "name": "Baby",
+  "when": "Baby space",
+  "type": "sfx",
+  "secs": 1.5,
+  "takes": 1,
+  "prompt": "Happy baby giggle, short, close"
+ },
+ {
+  "id": "redundancy",
+  "name": "Desk cleared",
+  "when": "Redundancy",
+  "type": "sfx",
+  "secs": 1.3,
+  "takes": 1,
+  "prompt": "Cardboard box filled with desk items and folded shut"
+ },
+ {
+  "id": "miss-turn",
+  "name": "Turn missed",
+  "when": "Skipping",
+  "type": "sfx",
+  "secs": 1,
+  "takes": 1,
+  "prompt": "Slow single clock tick-tock, hollow"
+ },
+ {
+  "id": "giving",
+  "name": "Gift given",
+  "when": "Giving",
+  "type": "sfx",
+  "secs": 1.2,
+  "takes": 1,
+  "prompt": "Coins dropped into a charity tin, warm, with a soft chime"
+ },
+ {
+  "id": "boost",
+  "name": "Boost gained",
+  "when": "Extra dice",
+  "type": "sfx",
+  "secs": 1,
+  "takes": 1,
+  "prompt": "Bright rising sparkle, short, light"
+ },
+ {
+  "id": "stamp",
+  "name": "Passport stamped",
+  "when": "New stamp",
+  "type": "sfx",
+  "secs": 0.7,
+  "takes": 3,
+  "prompt": "Passport stamp pressed down, heavy satisfying clunk on paper"
+ },
+ {
+  "id": "passport-page",
+  "name": "Passport page",
+  "when": "Browsing stamps",
+  "type": "sfx",
+  "secs": 0.6,
+  "takes": 2,
+  "prompt": "Single thick passport page turned"
+ },
+ {
+  "id": "stay-in",
+  "name": "Stay in",
+  "when": "Declining a place",
+  "type": "sfx",
+  "secs": 1,
+  "takes": 1,
+  "prompt": "Kettle switch clicked on and curtains drawn softly"
+ },
+ {
+  "id": "visit-restaurant",
+  "name": "Restaurant",
+  "when": "Arriving",
+  "type": "sfx",
+  "secs": 1.3,
+  "takes": 1,
+  "prompt": "Silver cloche lifted off a plate, soft ring"
+ },
+ {
+  "id": "visit-hotel",
+  "name": "Hotel",
+  "when": "Arriving",
+  "type": "sfx",
+  "secs": 1,
+  "takes": 1,
+  "prompt": "Brass hotel reception bell tapped once, clear"
+ },
+ {
+  "id": "visit-bar",
+  "name": "Lounge",
+  "when": "Arriving",
+  "type": "sfx",
+  "secs": 1,
+  "takes": 1,
+  "prompt": "Ice cubes dropped into a tumbler of water, fizz"
+ },
+ {
+  "id": "visit-club",
+  "name": "Members' club",
+  "when": "Arriving",
+  "type": "sfx",
+  "secs": 1.2,
+  "takes": 1,
+  "prompt": "Golf ball struck cleanly by an iron, then airy flight"
+ },
+ {
+  "id": "visit-harbour",
+  "name": "Harbour",
+  "when": "Arriving",
+  "type": "sfx",
+  "secs": 1.6,
+  "takes": 1,
+  "prompt": "Small ship bell rung twice, water slap"
+ },
+ {
+  "id": "visit-airfield",
+  "name": "Airfield",
+  "when": "Arriving",
+  "type": "sfx",
+  "secs": 2,
+  "takes": 1,
+  "prompt": "Private jet taking off in the distance, smooth"
+ },
+ {
+  "id": "visit-store",
+  "name": "Shop",
+  "when": "Arriving",
+  "type": "sfx",
+  "secs": 2,
+  "takes": 1,
+  "prompt": "Large tailor's shears cutting heavy wool cloth, slow crunchy snip, snip, close-mic"
+ },
+ {
+  "id": "visit-landmark",
+  "name": "Landmark",
+  "when": "Arriving",
+  "type": "sfx",
+  "secs": 1.8,
+  "takes": 1,
+  "prompt": "Orchestra tuning briefly in a large hall"
+ },
+ {
+  "id": "visit-secret",
+  "name": "Secret door",
+  "when": "5 The Piazza",
+  "type": "sfx",
+  "secs": 1.8,
+  "takes": 1,
+  "prompt": "Two knocks on a mirror, then a hidden door clicking open"
+ },
+ {
+  "id": "venture-buy",
+  "name": "Hotel stake bought",
+  "when": "Buying a stake",
+  "type": "sfx",
+  "secs": 1.4,
+  "takes": 1,
+  "prompt": "Flag raised quickly on a pole, fabric snap"
+ },
+ {
+  "id": "venture-rent",
+  "name": "Guest pays you",
+  "when": "Someone stays at your hotel",
+  "type": "sfx",
+  "secs": 1.2,
+  "takes": 1,
+  "prompt": "Suitcase set down, then reception bell"
+ },
+ {
+  "id": "dream-vegas-modest",
+  "name": "001 Vegas Modest",
+  "when": "Reaching this dream",
+  "type": "sfx",
+  "secs": 2.5,
+  "takes": 1,
+  "prompt": "Large motorised glass wall sliding open to a calm pool"
+ },
+ {
+  "id": "dream-starbonne",
+  "name": "882 Starbonne",
+  "when": "Reaching this dream",
+  "type": "sfx",
+  "secs": 2.5,
+  "takes": 1,
+  "prompt": "Tall estate gate swinging open smoothly, birds, fountain"
+ },
+ {
+  "id": "dream-aqua",
+  "name": "Aqua",
+  "when": "Reaching this dream",
+  "type": "sfx",
+  "secs": 2.5,
+  "takes": 1,
+  "prompt": "Deep soft ship horn, single long note over open water"
+ },
+ {
+  "id": "dream-invisible-house",
+  "name": "Invisible House",
+  "when": "Reaching this dream",
+  "type": "sfx",
+  "secs": 2.5,
+  "takes": 1,
+  "prompt": "Resonant glass surface humming in desert wind, soft"
+ },
+ {
+  "id": "dream-equestrian-estate",
+  "name": "The equestrian estate",
+  "when": "Reaching this dream",
+  "type": "sfx",
+  "secs": 3,
+  "takes": 1,
+  "prompt": "Horse canters a few strides on soft sand, clears a jump and lands, soft snort"
+ },
+ {
+  "id": "dream-finca-cortesin",
+  "name": "Finca Cortesin",
+  "when": "Reaching this dream",
+  "type": "sfx",
+  "secs": 3,
+  "takes": 1,
+  "prompt": "Heavy old wooden courtyard door opening on to a fountain and swallows, stone echo"
+ },
+ {
+  "id": "dream-grandvenor-house",
+  "name": "Grandvenor House",
+  "when": "Reaching this dream",
+  "type": "sfx",
+  "secs": 3,
+  "takes": 1,
+  "prompt": "Tall timber driveway gates swing open smoothly, car tyres roll slowly over fine gravel, wind in tall pines and a wood pigeon. No voices, no music."
+ },
+ {
+  "id": "dream-young-founders",
+  "name": "The young founders school",
+  "when": "Reaching this dream",
+  "type": "sfx",
+  "secs": 3,
+  "takes": 1,
+  "prompt": "Brass hand bell rung twice in a school yard, then a coin dropped on a counter"
+ },
+ {
+  "id": "dream-race-crew",
+  "name": "The race crew",
+  "when": "Reaching this dream",
+  "type": "sfx",
+  "secs": 3,
+  "takes": 1,
+  "prompt": "Racing yacht sail snaps full in the wind, winch ratchets, hull slices through a wave"
+ },
+ {
+  "id": "dream-film-festival",
+  "name": "A fortnight at the festival",
+  "when": "Reaching this dream",
+  "type": "sfx",
+  "secs": 3,
+  "takes": 1,
+  "prompt": "Burst of old press camera shutters and flashbulbs on a red carpet, soft crowd gasp"
+ },
+ {
+  "id": "dream-lake-cabin",
+  "name": "The cabin on the lake",
+  "when": "Reaching this dream",
+  "type": "sfx",
+  "secs": 3,
+  "takes": 1,
+  "prompt": "Fishing line cast with a reel whirr, lure plops into a still lake"
+ },
+ {
+  "id": "dream-namesake-park",
+  "name": "The park with your name on it",
+  "when": "Reaching this dream",
+  "type": "sfx",
+  "secs": 3,
+  "takes": 1,
+  "prompt": "Iron park gate swings open with a gentle squeak, birds, a playground swing"
+ },
+ {
+  "id": "dream-town-hall",
+  "name": "Mayor of somewhere",
+  "when": "Reaching this dream",
+  "type": "sfx",
+  "secs": 3,
+  "takes": 1,
+  "prompt": "Small town hall clock chimes twice, light applause, seagull"
+ },
+ {
+  "id": "dream-raise-the-roof",
+  "name": "Raise the roof",
+  "when": "Reaching this dream",
+  "type": "sfx",
+  "secs": 3,
+  "takes": 1,
+  "prompt": "Mason's hammer and chisel tap stone three times, one deep warm bell with long echo"
+ },
+ {
+  "id": "dream-alpine-winter",
+  "name": "A winter in the Alps",
+  "when": "Reaching this dream",
+  "type": "sfx",
+  "secs": 3,
+  "takes": 1,
+  "prompt": "Skis carving a fast turn through fresh powder, helicopter fading behind the ridge"
+ },
+ {
+  "id": "dream-top-table",
+  "name": "Dinner at the top table",
+  "when": "Reaching this dream",
+  "type": "sfx",
+  "secs": 3,
+  "takes": 1,
+  "prompt": "Silver cutlery on fine china at a formal banquet, glass tapped with a spoon, room hushes"
+ },
+ {
+  "id": "dream-fund-the-cure",
+  "name": "The research centre",
+  "when": "Reaching this dream",
+  "type": "sfx",
+  "secs": 3,
+  "takes": 1,
+  "prompt": "Clean laboratory glass door slides open, soft instrument hum, one hopeful glassy ping"
+ },
+ {
+  "id": "dream-seven-wonders",
+  "name": "Seven wonders, one trip",
+  "when": "Reaching this dream",
+  "type": "sfx",
+  "secs": 3,
+  "takes": 1,
+  "prompt": "Desert canyon wind, camel bells passing, footsteps on sand, grand echo"
+ },
+ {
+  "id": "dream-ocean-watch",
+  "name": "Ocean watch",
+  "when": "Reaching this dream",
+  "type": "sfx",
+  "secs": 3,
+  "takes": 1,
+  "prompt": "Whale surfaces and blows beside a boat, water falls back, distant whale call"
+ },
+ {
+  "id": "dream-year-of-jets",
+  "name": "A year with your own jet",
+  "when": "Reaching this dream",
+  "type": "sfx",
+  "secs": 3,
+  "takes": 1,
+  "prompt": "Large private jet turbofans spool up from whine to roar and sweep past"
+ },
+ {
+  "id": "dream-fairway-tour",
+  "name": "The great golf tour",
+  "when": "Reaching this dream",
+  "type": "sfx",
+  "secs": 3,
+  "takes": 1,
+  "prompt": "Clean golf drive off the tee, whoosh, then a putt dropping into the cup"
+ },
+ {
+  "id": "dream-childrens-library",
+  "name": "The children's library",
+  "when": "Reaching this dream",
+  "type": "sfx",
+  "secs": 3,
+  "takes": 1,
+  "prompt": "Big picture book opened with a creak, pages riffle, tiny magical chime"
+ },
+ {
+  "id": "dream-island-escape",
+  "name": "Two months on the island",
+  "when": "Reaching this dream",
+  "type": "sfx",
+  "secs": 3,
+  "takes": 1,
+  "prompt": "Gentle dive into a warm lagoon, bubbles, small wave on sand"
+ },
+ {
+  "id": "dream-founders-abroad",
+  "name": "Business without borders",
+  "when": "Reaching this dream",
+  "type": "sfx",
+  "secs": 3,
+  "takes": 1,
+  "prompt": "Workshop shutter rolls up, chalk writes on a board, warm hand claps from a small group"
+ },
+ {
+  "id": "dream-mediterranean-summer",
+  "name": "A summer on the Med",
+  "when": "Reaching this dream",
+  "type": "sfx",
+  "secs": 3,
+  "takes": 1,
+  "prompt": "Classic wooden motor launch purrs into a small harbour, rope thrown on the quay, church bell far off"
+ },
+ {
+  "id": "dream-city-farm",
+  "name": "The city farm",
+  "when": "Reaching this dream",
+  "type": "sfx",
+  "secs": 3,
+  "takes": 1,
+  "prompt": "Friendly goat bleat, wooden farm gate latch, hens clucking"
+ },
+ {
+  "id": "dream-photo-safari",
+  "name": "The photo safari",
+  "when": "Reaching this dream",
+  "type": "sfx",
+  "secs": 3,
+  "takes": 1,
+  "prompt": "Two camera shutter clicks, elephant trumpets in the distance across dry grass"
+ },
+ {
+  "id": "dream-ancient-forest",
+  "name": "The forest you saved",
+  "when": "Reaching this dream",
+  "type": "sfx",
+  "secs": 3,
+  "takes": 1,
+  "prompt": "Footsteps on a mossy boardwalk stop, huge old tree creaks softly, one clear bird song"
+ },
+ {
+  "id": "dream-stadium-box",
+  "name": "The box at the stadium",
+  "when": "Reaching this dream",
+  "type": "sfx",
+  "secs": 3,
+  "takes": 1,
+  "prompt": "Referee whistle, ball struck into the net, huge stadium crowd erupts with a wordless roar"
+ },
+ {
+  "id": "dream-ancient-cities",
+  "name": "Lost cities of Asia",
+  "when": "Reaching this dream",
+  "type": "sfx",
+  "secs": 3,
+  "takes": 1,
+  "prompt": "Deep bronze temple gong struck once, small wind bells, birds rising at dawn"
+ },
+ {
+  "id": "setback-tax",
+  "name": "Tax letter",
+  "when": "Setback",
+  "type": "sfx",
+  "secs": 1.2,
+  "takes": 1,
+  "prompt": "Heavy official document slapped onto a desk"
+ },
+ {
+  "id": "setback-storm",
+  "name": "Storm",
+  "when": "Setback",
+  "type": "sfx",
+  "secs": 2.5,
+  "takes": 1,
+  "prompt": "Rolling distant thunder with a gust of wind"
+ },
+ {
+  "id": "fresh-start",
+  "name": "Slate wiped",
+  "when": "Fresh start",
+  "type": "sfx",
+  "secs": 1.5,
+  "takes": 1,
+  "prompt": "Chalkboard wiped clean with a cloth, two strokes"
+ },
+ {
+  "id": "timer-tick",
+  "name": "Countdown",
+  "when": "Last 20 seconds",
+  "type": "sfx",
+  "secs": 0.5,
+  "takes": 1,
+  "prompt": "Single dry woodblock tick, soft"
+ },
+ {
+  "id": "timer-tick-last",
+  "name": "Final seconds",
+  "when": "Last 5 seconds",
+  "type": "sfx",
+  "secs": 0.5,
+  "takes": 1,
+  "prompt": "Single firm woodblock tick, higher"
+ },
+ {
+  "id": "timer-up",
+  "name": "Time up",
+  "when": "The server moves for you",
+  "type": "sfx",
+  "secs": 0.9,
+  "takes": 1,
+  "prompt": "Soft low gong, muted, short"
+ },
+ {
+  "id": "win-applause",
+  "name": "Applause",
+  "when": "Win screen",
+  "type": "sfx",
+  "secs": 5,
+  "takes": 1,
+  "prompt": "Warm applause and cheering from a small elegant party"
+ },
+ {
+  "id": "win-fireworks",
+  "name": "Fireworks",
+  "when": "Win screen",
+  "type": "sfx",
+  "secs": 6,
+  "takes": 1,
+  "prompt": "Continuous firework display in the distance, repeated soft booms, crackle and fizz throughout"
+ },
+ {
+  "id": "win-cheers",
+  "name": "Healthy toast",
+  "when": "Win screen",
+  "type": "sfx",
+  "secs": 1.2,
+  "takes": 1,
+  "prompt": "Two sturdy water glasses clinking together, bright, then happy sigh"
+ },
+ {
+  "id": "splash",
+  "name": "Pool splash",
+  "when": "Tapping the pool",
+  "type": "sfx",
+  "secs": 1.2,
+  "takes": 1,
+  "prompt": "Someone diving cleanly into a pool, neat splash"
+ },
+ {
+  "id": "yacht-tap",
+  "name": "Yacht horn",
+  "when": "Tapping the yacht",
+  "type": "sfx",
+  "secs": 1.2,
+  "takes": 1,
+  "prompt": "Short friendly double toot of a boat horn"
+ },
+ {
+  "id": "palm-tap",
+  "name": "Palm rustle",
+  "when": "Tapping a palm",
+  "type": "sfx",
+  "secs": 1,
+  "takes": 1,
+  "prompt": "Palm fronds shaken briefly, dry rustle"
+ }
+]

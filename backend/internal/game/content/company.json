@@ -1,0 +1,20 @@
+[
+  {"stage": 0, "effect": "grow", "title": "Time to hire", "body": "You cannot answer the phone and do the work. Your first employee can, and people like them more."},
+  {"stage": 0, "effect": "grow", "title": "A second site", "body": "The first one is full by nine. The unit across town has a lease, a leak and enormous promise."},
+  {"stage": 0, "effect": "grow", "title": "The big order", "body": "A national chain wants a hundred times your usual. You will need equipment, and possibly a lie down."},
+  {"stage": 0, "effect": "windfall", "percent": 10, "title": "A glowing review", "body": "A stranger with many followers said something kind. There is a queue."},
+  {"stage": 0, "effect": "cost", "percent": 10, "title": "Paid late, again", "body": "Your biggest customer pays in ninety days. Your suppliers have not heard of ninety days."},
+  {"stage": 0, "effect": "shrink", "percent": 25, "title": "A rival opens next door", "body": "Same idea, bigger sign. You cut your prices and practise smiling."},
+  {"stage": 0, "effect": "close", "title": "It did not work out", "body": "Many new businesses close within five years, and this was one. The company's debts end with it. You keep the lessons."},
+  {"stage": 1, "effect": "float", "title": "Ring the bell", "body": "Three years of audited accounts, one new suit and a balcony over the trading floor. Sell some shares to the public and the money is yours to use."},
+  {"stage": 1, "effect": "float", "title": "The bankers think you are ready", "body": "There has been a roadshow, which had no road and little show. Investors want in. All that is left is the bell."},
+  {"stage": 1, "effect": "float", "title": "Going public", "body": "Strangers would like to own a slice of what you built. You would keep the rest, and the name on the door."},
+  {"stage": 1, "effect": "windfall", "percent": 15, "title": "Your best year yet", "body": "The accountant used the word lovely. Nobody has heard them say it before."},
+  {"stage": 1, "effect": "cost", "percent": 10, "title": "The systems go down", "body": "For two days nothing worked except the kettle. Putting it right was not cheap."},
+  {"stage": 1, "effect": "cost", "percent": 8, "title": "See you in court", "body": "A former partner remembers the early days differently. You settle, so that everyone can go home."},
+  {"stage": 1, "effect": "shrink", "percent": 25, "title": "The big customer leaves", "body": "They were a third of your sales. The farewell email had a smiling face in it."},
+  {"stage": 2, "effect": "windfall", "percent": 20, "title": "A special dividend", "body": "The company made more than it needs, so it sends some to the owners. You are still the largest."},
+  {"stage": 2, "effect": "windfall", "percent": 15, "title": "Results beat forecasts", "body": "Analysts are pleasantly surprised, which for analysts is practically dancing."},
+  {"stage": 2, "effect": "shrink", "percent": 20, "title": "A profit warning", "body": "You told the market first, in plain words. It still took it badly, and the dividend is trimmed."},
+  {"stage": 2, "effect": "cost", "percent": 6, "title": "An unhappy annual meeting", "body": "A shareholder with a very long question wants change. The advisers who answer it charge by the hour."}
+]

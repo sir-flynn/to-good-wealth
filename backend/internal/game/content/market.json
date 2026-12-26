@@ -1,0 +1,22 @@
+[
+  {"class": "garage", "mult": 160, "title": "A classic car club calls", "body": "They need garages, dry ones, and they are not good at hiding it."},
+  {"class": "garage", "mult": 200, "title": "New homes, no parking", "body": "The developer forgot about cars. You did not."},
+  {"class": "flat", "mult": 135, "title": "First-time buyers", "body": "They have a deposit, a spreadsheet and a very excited mum."},
+  {"class": "flat", "mult": 155, "title": "The new tram stop", "body": "It opens next to your flat. Suddenly everyone has always loved the area."},
+  {"class": "flat", "mult": 120, "title": "Cash buyer for flats", "body": "Quick, quiet and slightly under what your uncle says it is worth."},
+  {"class": "terrace", "mult": 135, "title": "A family needs a terrace", "body": "Good school, short walk. They have measured it twice."},
+  {"class": "terrace", "mult": 150, "title": "The street gets a bakery", "body": "Sourdough has arrived, and so have the offers."},
+  {"class": "holiday let", "mult": 140, "title": "Everyone wants the coast", "body": "A television detective was filmed nearby. Bookings are criminal."},
+  {"class": "holiday let", "mult": 160, "title": "Holiday company on the phone", "body": "They want your place and your nice handwritten welcome note."},
+  {"class": "student house", "mult": 140, "title": "The university is expanding", "body": "A thousand new students and nowhere to put their bicycles."},
+  {"class": "guest house", "mult": 145, "title": "A couple with a plan", "body": "They have always wanted to run a guest house. Do not talk them out of it."},
+  {"class": "block of flats", "mult": 135, "title": "Pension fund seeks flats", "body": "Eleven people came to the viewing and none of them smiled. A good sign."},
+  {"class": "block of flats", "mult": 85, "title": "A cheeky offer", "body": "He has kept his sunglasses on throughout. You may simply say no."},
+  {"class": "vending round", "mult": 180, "title": "Snack money", "body": "A bigger vending firm would like yours, crisps and all."},
+  {"class": "online shop", "mult": 300, "title": "Bought by the internet", "body": "A larger website wants your smaller website."},
+  {"class": "food truck", "mult": 200, "title": "Festival season", "body": "An events company will pay well for anything with a hatch."},
+  {"class": "laundrette", "mult": 175, "title": "Laundry chain comes calling", "body": "They promise to keep the bench by the window."},
+  {"class": "car wash", "mult": 180, "title": "Supermarket wants a car wash", "body": "Yours is the right size and, naturally, spotless."},
+  {"class": "self storage", "mult": 160, "title": "Everybody owns too much", "body": "A storage group is buying, mostly to store other storage groups."},
+  {"class": "cafe", "mult": 170, "title": "A chef wants a cafe", "body": "Something about small plates. The cheque is a normal size."}
+]

@@ -1,0 +1,26 @@
+/* Reaches over the space its scrolling parent keeps along the edge, or what is passing would show again below it. */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  position: sticky;
+  bottom: calc(-1 * var(--edge, 0px));
+  margin-bottom: calc(-1 * var(--edge, 0px));
+  padding-bottom: var(--edge, 0px);
+  z-index: 1;
+  background: var(--dusk);
+}
+
+/* Fades out whatever is passing beneath, which shows that there is more to scroll to. */
+.row::before {
+  content: '';
+  position: absolute;
+  inset: -16px 0 100%;
+  background: linear-gradient(transparent, var(--dusk));
+  pointer-events: none;
+}
+
+.row > button {
+  flex: 1 1 auto;
+  padding-inline: 14px;
+}

@@ -1,0 +1,261 @@
+.open {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--dusk);
+  color: var(--plaster);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.open:hover,
+.close:hover { color: var(--lamplight); }
+
+.open:focus-visible,
+.close:focus-visible,
+.switch input:focus-visible,
+.volume input:focus-visible,
+.option input:focus-visible {
+  outline: 2px solid var(--lamplight);
+  outline-offset: 3px;
+}
+
+/* No dimming behind it, so a change to the picture can be seen as it is made. */
+.dialog {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(420px, 100vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--plaster);
+  pointer-events: auto;
+  overflow: visible;
+}
+
+.dialog::backdrop { background: transparent; }
+
+.panel {
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding-right: env(safe-area-inset-right);
+  background: var(--dusk);
+}
+
+.panel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -28px;
+  right: 0;
+  height: 10px;
+  background: var(--plaster);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 26px 24px 10px;
+}
+
+.header h2 {
+  margin: 0;
+  font-family: 'Krona One', sans-serif;
+  font-weight: 400;
+  font-size: 21px;
+  line-height: 1.25;
+}
+
+.close {
+  min-width: 44px;
+  min-height: 44px;
+  margin-right: -12px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  padding: 0 24px calc(28px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--mauve) transparent;
+}
+
+.group {
+  min-width: 0;
+  margin: 0;
+  padding: 0 0 12px;
+  border: 0;
+}
+
+.group + .group { border-top: 1px solid var(--plum); }
+
+.group legend {
+  float: left;
+  width: 100%;
+  padding: 18px 0 6px;
+  font-family: 'Krona One', sans-serif;
+  font-size: 15px;
+}
+
+.group legend + * { clear: both; }
+
+.name {
+  display: block;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.note {
+  display: block;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #cdb9d0;
+}
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-height: 44px;
+  padding: 6px 0;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+
+.option input {
+  appearance: none;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 1px 0 0;
+  border: 2px solid var(--mauve);
+  border-radius: 50%;
+}
+
+.option input:checked {
+  border-color: var(--lamplight);
+  background: radial-gradient(circle, var(--lamplight) 0 5px, transparent 5.5px);
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 48px;
+  padding: 4px 0;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+
+.switch input {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 48px;
+  height: 26px;
+  margin: 0;
+  border: 2px solid var(--mauve);
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.switch input::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  background: var(--mauve);
+  transition: transform 0.15s;
+}
+
+.switch input:checked {
+  border-color: var(--lamplight);
+  background: var(--lamplight);
+}
+
+.switch input:checked::after {
+  background: var(--dusk);
+  transform: translateX(22px);
+}
+
+.volume {
+  display: grid;
+  grid-template-columns: 6.5em 1fr 2em;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+}
+
+.volume:has(:disabled) { opacity: 0.5; }
+
+.volume output {
+  text-align: right;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.volume input {
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: linear-gradient(to right, var(--lamplight) var(--filled), #5b4377 var(--filled)) center / 100% 6px no-repeat;
+  cursor: pointer;
+}
+
+.volume input::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 24px;
+  border: 0;
+  border-radius: 0;
+  background: var(--plaster);
+}
+
+.volume input::-moz-range-thumb {
+  width: 14px;
+  height: 24px;
+  border: 0;
+  border-radius: 0;
+  background: var(--plaster);
+}
+
+/* Phone, upright: a bottom sheet that leaves the board in view. */
+@media (max-width: 560px) and (orientation: portrait) {
+  .dialog {
+    inset: auto 0 0;
+    width: 100vw;
+    height: 68dvh;
+  }
+
+  .panel::before { left: 0; }
+  .header { padding-top: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch input::after { transition: none; }
+}

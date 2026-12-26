@@ -1,0 +1,113 @@
+package game
+
+import (
+	"fmt"
+	"slices"
+	"strings"
+)
+
+// openLobby resets everything except who is here and what they chose.
+func (g *Game) openLobby() {
+	s := &g.state
+	s.Phase, s.TurnID, s.TurnNo, s.WinnerID, s.Deadline = phaseLobby, "", 0, "", 0
+	s.Card, s.LastRoll, s.Winner = nil, nil, nil
+	s.Waiting, s.Log = []string{}, []LogEntry{}
+	s.Companies, s.Endings, s.Rates = []Listing{}, []Ending{}, nil
+	s.Dreams = slices.Clone(content().dreams)
+	s.Inner = buildInner()
+	g.layOuter()
+	for i, p := range s.Players {
+		s.Players[i] = freshPlayer(*p)
+	}
+}
+
+func freshPlayer(p Player) *Player {
+	return &Player{
+		ID: p.ID, Name: p.Name, Colour: p.Colour, Piece: p.Piece, Bot: p.Bot, Connected: p.Connected, DreamID: p.DreamID,
+		Ring: ringInner, Loans: []Loan{}, Holdings: []Holding{}, Stamps: []Stamp{}, Rate: startRate, Credit: newCredit(),
+		Insurance: Insurance{Policies: []Policy{}, Past: []PastCover{}},
+	}
+}
+
+// Start deals out jobs, shuffles the turn order and begins the first turn.
+func (g *Game) Start(by string) error {
+	if g.state.Phase != phaseLobby {
+		return fmt.Errorf("%w: this game is already under way", ErrStarted)
+	}
+	if by == "" || by != g.state.HostID {
+		return refuse("only the host can start the game")
+	}
+	if len(g.state.Players) < minPlayers {
+		return refuse("you need at least two players, and a bot counts")
+	}
+	g.state.Dreams = g.seatedDreams()
+	g.shuffleDecks()
+	g.openMarket()
+	g.declined = map[string][]Policy{}
+	g.shuffleSellers()
+	g.ventures = newDeck(content().approach.Ventures, g.rng)
+	g.openBank()
+	g.rng.Shuffle(len(g.state.Players), func(i, j int) {
+		g.state.Players[i], g.state.Players[j] = g.state.Players[j], g.state.Players[i]
+	})
+	for _, p := range g.state.Players {
+		p.takeJob(g.decks.professions.draw())
+		g.log(p.ID, fmt.Sprintf("%s starts out as %s.", p.Name, withArticle(p.Profession)))
+	}
+	g.shorten()
+	g.beginTurn(0)
+	return nil
+}
+
+// Rematch returns a finished game to the lobby with the same players, dreams and pieces.
+func (g *Game) Rematch(by string) error {
+	if g.state.Phase != phaseOver {
+		return refuse("finish this game first")
+	}
+	if by == "" || by != g.state.HostID {
+		return refuse("only the host can set up a rematch")
+	}
+	g.openLobby()
+	return nil
+}
+
+func (g *Game) shuffleDecks() {
+	c := content()
+	g.decks = decks{
+		professions: newDeck(c.professions, g.rng),
+		small:       newDeck(c.small, g.rng),
+		big:         newDeck(c.big, g.rng),
+		market:      newDeck(c.market, g.rng),
+		bills:       newDeck(c.bills, g.rng),
+		setbacks:    newDeck(c.setbacks, g.rng),
+		splurges:    newDeck(g.placesOffBoard(), g.rng),
+		startUps:    newDeck(slices.DeleteFunc(slices.Clone(c.small), func(d deal) bool { return d.Kind != kindBusiness }), g.rng),
+		company:     map[int]*deck[companyEvent]{},
+		plans:       newDeck(c.insurance, g.rng),
+	}
+	for stage := stageStartUp; stage <= stageListed; stage++ {
+		events := slices.DeleteFunc(slices.Clone(c.company), func(e companyEvent) bool { return e.Stage != stage })
+		g.decks.company[stage] = newDeck(events, g.rng)
+	}
+}
+
+func (p *Player) takeJob(job profession) {
+	p.Profession, p.Cash = job.Name, job.Savings
+	p.Salary, p.Tax, p.Living, p.PerChild = job.Salary, job.Tax, job.Living, job.PerChild
+	p.Loans = slices.Clone(job.Loans)
+	if home := p.loan(homeLoanID); home != nil {
+		p.Home = home.Balance * 5 / 4 // bought with a fifth down
+	}
+	p.refresh()
+}
+
+// withArticle fits a job title into a sentence: "a vet", "an electrician", "a GP".
+func withArticle(title string) string {
+	if strings.ToUpper(title) != title {
+		title = strings.ToLower(title[:1]) + title[1:]
+	}
+	if strings.ContainsAny(title[:1], "aeio") {
+		return "an " + title
+	}
+	return "a " + title
+}

@@ -1,0 +1,54 @@
+package game
+
+// botPurchase decides whether to say yes to the card on the table.
+func (g *Game) botPurchase(p *Player, card *Card) Action {
+	pass, accept := Action{Type: "done"}, Action{Type: "buy"}
+	switch card.Kind {
+	case kindShares:
+		return botShares(p, card)
+	case kindProperty, kindBusiness:
+		return g.botDeal(p, card)
+	case kindApproach:
+		return botApproach(p, card)
+	}
+	if g.mayAccept(p, card, 0) != nil {
+		return pass
+	}
+	worthIt := false
+	switch card.Kind {
+	case kindSplurge:
+		worthIt = p.Cash-card.Cost >= botReserve(p)/2 && !p.hasStamp(card.Title)
+	case kindVisit:
+		worthIt = !p.hasStamp(card.Title) && g.stampsShort(p) > 0
+	case kindGiving:
+		worthIt = g.botGives(p, card)
+	case kindCompany:
+		worthIt = p.Cash-card.Cost >= botReserve(p)
+	case kindVenture:
+		worthIt = card.Cashflow*g.botHorizon(p) > card.Cost
+	case kindDream:
+		worthIt = true
+	}
+	if worthIt {
+		return accept
+	}
+	return pass
+}
+
+func (g *Game) botGives(p *Player, card *Card) bool {
+	if p.Ring == ringInner {
+		return p.Cash-card.Cost >= botReserve(p)
+	}
+	return !p.hasStamp(stampFounded) && g.stampsShort(p) > 0
+}
+
+func (g *Game) stampsShort(p *Player) int {
+	return max(0, g.dream(p.DreamID).Stamps-len(p.Stamps))
+}
+
+// botHorizon estimates how many more paydays the bot will see before it can buy its dream.
+func (g *Game) botHorizon(p *Player) int {
+	const paydaysPerStamp = 3
+	saving := max(0, g.dream(p.DreamID).Price-p.Cash) / max(1, p.OuterIncome)
+	return max(saving, g.stampsShort(p)*paydaysPerStamp)
+}

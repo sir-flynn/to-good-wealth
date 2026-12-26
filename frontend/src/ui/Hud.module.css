@@ -1,0 +1,12 @@
+/* Empty areas let the board underneath be turned and zoomed. */
+.hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hud section,
+.hud ul,
+.hud button {
+  pointer-events: auto;
+}

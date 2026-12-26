@@ -1,0 +1,44 @@
+{
+  "companies": [
+    {"id": "kettle-cloud", "name": "Kettle Cloud", "about": "Kettles you can boil from another country. Nobody has asked why."},
+    {"id": "moss-and-sons", "name": "Moss & Sons", "about": "Living walls for offices. The sons are mostly in sales."},
+    {"id": "pedal-post", "name": "Pedal Post", "about": "Parcels by cargo bike, uphill and occasionally on time."},
+    {"id": "quiet-please", "name": "Quiet Please", "about": "Headphones that block out one person of your choice."},
+    {"id": "second-sock", "name": "Second Sock", "about": "Sells socks singly, for the other one."},
+    {"id": "tidal-toast", "name": "Tidal Toast", "about": "Wave-powered bakeries. The bread is excellent when the sea is rough."},
+    {"id": "teatime-tv", "name": "Teatime TV", "about": "Streaming with a pause for tea every twenty minutes."},
+    {"id": "hedge-robotics", "name": "Hedge Robotics", "about": "Robots that trim hedges. Not the financial sort."},
+    {"id": "marmalade-air", "name": "Marmalade Air", "about": "A small airline with two planes and a very good breakfast."},
+    {"id": "polite-parking", "name": "Polite Parking", "about": "Parking tickets that apologise. Councils adore them."}
+  ],
+  "cheerful": [
+    {"title": "Everyone is talking about us", "body": "Three newspapers and a breakfast programme. The figures are on page nine."},
+    {"title": "A famous face joins the board", "body": "They have never run a company, but they wave beautifully."},
+    {"title": "Our boldest year yet", "body": "The word bold appears fourteen times. The word profit appears once."},
+    {"title": "A big order from overseas", "body": "Signed on a napkin, and the napkin has been framed."},
+    {"title": "A new range is on its way", "body": "Early testers used the word nice without being asked."},
+    {"title": "We have moved to a bigger office", "body": "There is a slide. The finance team take the stairs."},
+    {"title": "Voted one to watch", "body": "By a magazine that also sells the trophies."},
+    {"title": "A record day on the website", "body": "Some of the visitors were even customers."}
+  ],
+  "gloomy": [
+    {"title": "A bumpy few months", "body": "The chairman blames the weather, the roads and a man called Clive."},
+    {"title": "A rival cuts its prices", "body": "Management calls this flattering. Investors call their brokers."},
+    {"title": "The launch has slipped", "body": "It will now arrive in spring. They have not said which one."},
+    {"title": "A product goes back to the shop", "body": "A small fault, now fixed, and a large headline, still going."},
+    {"title": "The finance chief moves on", "body": "To spend more time with a different company."},
+    {"title": "A critic was unkind", "body": "One bad review, read aloud on the radio twice."},
+    {"title": "Costs are creeping up", "body": "Mostly cardboard. Nobody warns you about cardboard."},
+    {"title": "A quiet meeting with shareholders", "body": "The biscuits were plain and so were the questions."}
+  ],
+  "endings": [
+    {"kind": "boom", "title": "A giant comes shopping", "body": "A household name wants the whole company and pays well over the odds."},
+    {"kind": "boom", "title": "It takes off", "body": "Suddenly everybody needs one. A bidding war does the rest."},
+    {"kind": "boom", "title": "The big breakthrough", "body": "The idea people laughed at is now the idea people wish they had."},
+    {"kind": "buyout", "title": "A quiet sale", "body": "A sensible firm makes a sensible offer. Hands are shaken."},
+    {"kind": "buyout", "title": "The founders retire", "body": "They sell up at a fair price and buy matching garden chairs."},
+    {"kind": "bust", "title": "The money runs out", "body": "The last investor changed their mind on a Thursday. By Friday the plants were for sale."},
+    {"kind": "bust", "title": "The doors close", "body": "The website says back soon. The website is mistaken."},
+    {"kind": "bust", "title": "The accounts did not add up", "body": "Somebody finally checked them. It took about a minute."}
+  ]
+}

@@ -1,0 +1,9 @@
+[Unit]
+Description=Check the public site every minute
+
+[Timer]
+OnCalendar=minutely
+AccuracySec=1
+
+[Install]
+WantedBy=timers.target

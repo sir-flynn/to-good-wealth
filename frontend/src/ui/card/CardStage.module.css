@@ -1,0 +1,28 @@
+.price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.price > button {
+  flex: none;
+  width: auto;
+  min-height: 40px;
+  padding: 6px 14px;
+}
+
+/* When height is short the figures come first and the story is what scrolls. */
+@media (max-height: 900px) {
+  .story {
+    order: 1;
+  }
+}
+
+/* Shorter still, it makes way for them, unless the story is all there is. */
+@media (max-height: 500px), (orientation: portrait) and (max-height: 700px) {
+  .story:not(:only-child) {
+    display: none;
+  }
+}

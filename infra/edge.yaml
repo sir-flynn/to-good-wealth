@@ -1,0 +1,318 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'To Good Wealth, stack 3 of 3 (us-east-1): certificate, firewall, CloudFront on the Free plan, public DNS and usage alarms.'
+
+Parameters:
+  DomainName:
+    Type: String
+    AllowedPattern: '^[a-z0-9-]+(\.[a-z0-9-]+)+$'
+  HostedZoneId:
+    Type: AWS::Route53::HostedZone::Id
+  AlertEmail:
+    Type: String
+    Description: Where usage alarms go. Not an address on the game's own domain
+    AllowedPattern: '^[^@\s]+@[^@\s]+\.[^@\s]+$'
+  OriginKey:
+    Type: String
+    Description: One key. During a rotation the server accepts the old and the new, and this is the new one
+    NoEcho: true
+    MinLength: 32
+    AllowedPattern: '^[A-Za-z0-9+/=_-]+$'
+    ConstraintDescription: must be a single key of at least 32 letters, digits or + / = _ -
+
+Resources:
+  # Creation waits here until the domain's name servers point at the hosted zone.
+  Certificate:
+    Type: AWS::CertificateManager::Certificate
+    Properties:
+      DomainName: !Ref DomainName
+      SubjectAlternativeNames: [!Sub 'www.${DomainName}']
+      ValidationMethod: DNS
+      DomainValidationOptions:
+        - DomainName: !Ref DomainName
+          HostedZoneId: !Ref HostedZoneId
+        - DomainName: !Sub 'www.${DomainName}'
+          HostedZoneId: !Ref HostedZoneId
+
+  # Both lists start empty. In an incident, add addresses in the console, then copy them here.
+  BlockedIPv4:
+    Type: AWS::WAFv2::IPSet
+    Properties:
+      Name: tgw-blocked-ipv4
+      Scope: CLOUDFRONT
+      IPAddressVersion: IPV4
+      Addresses: []
+
+  BlockedIPv6:
+    Type: AWS::WAFv2::IPSet
+    Properties:
+      Name: tgw-blocked-ipv6
+      Scope: CLOUDFRONT
+      IPAddressVersion: IPV6
+      Addresses: []
+
+  # The Free plan allows five rules. The fifth is spare, for blocking a country.
+  Firewall:
+    Type: AWS::WAFv2::WebACL
+    Properties:
+      Name: tgw-firewall
+      Scope: CLOUDFRONT
+      DefaultAction: { Allow: {} }
+      # Samples show visitors' addresses, so they stay off except during an incident.
+      VisibilityConfig: { SampledRequestsEnabled: false, CloudWatchMetricsEnabled: true, MetricName: tgw-firewall }
+      Rules:
+        - Name: block-list
+          Priority: 0
+          Action: { Block: {} }
+          VisibilityConfig: { SampledRequestsEnabled: false, CloudWatchMetricsEnabled: true, MetricName: tgw-block-list }
+          Statement:
+            OrStatement:
+              Statements:
+                - IPSetReferenceStatement: { Arn: !GetAtt BlockedIPv4.Arn }
+                - IPSetReferenceStatement: { Arn: !GetAtt BlockedIPv6.Arn }
+        # Paths are decoded first, because the server also answers to spellings such as /%61udio/.
+        - Name: audio-rate
+          Priority: 1
+          Action: { Block: {} }
+          VisibilityConfig: { SampledRequestsEnabled: false, CloudWatchMetricsEnabled: true, MetricName: tgw-audio-rate }
+          Statement:
+            RateBasedStatement:
+              AggregateKeyType: IP
+              EvaluationWindowSec: 300
+              Limit: 400
+              ScopeDownStatement:
+                ByteMatchStatement:
+                  FieldToMatch: { UriPath: {} }
+                  PositionalConstraint: STARTS_WITH
+                  SearchString: /audio/
+                  TextTransformations:
+                    - { Priority: 0, Type: URL_DECODE }
+                    - { Priority: 1, Type: NORMALIZE_PATH }
+        # A page retries about 40 times in 5 minutes while the server is down, and a full table may share one address.
+        - Name: socket-rate
+          Priority: 2
+          Action: { Block: {} }
+          VisibilityConfig: { SampledRequestsEnabled: false, CloudWatchMetricsEnabled: true, MetricName: tgw-socket-rate }
+          Statement:
+            RateBasedStatement:
+              AggregateKeyType: IP
+              EvaluationWindowSec: 300
+              Limit: 400
+              ScopeDownStatement:
+                ByteMatchStatement:
+                  FieldToMatch: { UriPath: {} }
+                  PositionalConstraint: EXACTLY
+                  SearchString: /ws
+                  TextTransformations:
+                    - { Priority: 0, Type: URL_DECODE }
+                    - { Priority: 1, Type: NORMALIZE_PATH }
+        - Name: overall-rate
+          Priority: 3
+          Action: { Block: {} }
+          VisibilityConfig: { SampledRequestsEnabled: false, CloudWatchMetricsEnabled: true, MetricName: tgw-overall-rate }
+          Statement:
+            RateBasedStatement:
+              AggregateKeyType: IP
+              EvaluationWindowSec: 300
+              Limit: 2000
+
+  # The code lives only here; infra/edge/viewer-request.test.mjs reads it from this file.
+  ViewerRequestFunction:
+    Type: AWS::CloudFront::Function
+    Properties:
+      Name: tgw-viewer-request
+      AutoPublish: true
+      FunctionConfig:
+        Comment: Sends www to the bare domain and keeps junk out of the cache key
+        Runtime: cloudfront-js-2.0
+      FunctionCode: |
+        // The managed cache policy puts these in the cache key, and no file depends on them.
+        const KEYED_HEADERS = ['origin', 'x-http-method', 'x-http-method-override', 'x-method-override'];
+
+        function handler(event) {
+          const request = event.request;
+          const host = request.headers.host.value;
+
+          if (host.startsWith('www.')) {
+            const query = request.rawQueryString();
+            const location = 'https://' + host.slice(4) + request.uri + (query ? '?' + query : '');
+            return { statusCode: 301, statusDescription: 'Moved Permanently', headers: { location: { value: location } } };
+          }
+
+          // Sockets belong on /ws, which skips this function. A disguised path such as /%77s would lose its Origin
+          // below, and so pass the server's origin check.
+          if (request.headers['sec-websocket-key']) {
+            return { statusCode: 400, statusDescription: 'Bad Request' };
+          }
+
+          for (const name of KEYED_HEADERS) delete request.headers[name];
+          request.cookies = {};
+
+          // Sound files carry their version in the query. Everything else ignores it.
+          const version = request.uri.startsWith('/audio/') && request.querystring.v;
+          request.querystring = version ? { v: { value: version.value } } : {};
+          return request;
+        }
+
+  Distribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Comment: To Good Wealth
+        Enabled: true
+        HttpVersion: http2and3
+        IPV6Enabled: true
+        Aliases: [!Ref DomainName, !Sub 'www.${DomainName}']
+        ViewerCertificate:
+          AcmCertificateArn: !Ref Certificate
+          MinimumProtocolVersion: TLSv1.2_2021
+          SslSupportMethod: sni-only
+        WebACLId: !GetAtt Firewall.Arn
+        Origins:
+          - Id: server
+            DomainName: !Sub 'origin.${DomainName}'
+            CustomOriginConfig:
+              OriginProtocolPolicy: http-only
+              HTTPPort: 8080
+            # Proves to the server that a request came through this distribution and not somebody else's.
+            OriginCustomHeaders:
+              - HeaderName: X-Origin-Key
+                HeaderValue: !Ref OriginKey
+        # The Free plan allows only policies managed by AWS, which are known by these IDs.
+        CacheBehaviors:
+          - PathPattern: /ws
+            TargetOriginId: server
+            ViewerProtocolPolicy: https-only
+            AllowedMethods: [GET, HEAD]
+            Compress: false
+            CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad # CachingDisabled
+            OriginRequestPolicyId: 216adef6-5c7f-47e4-b989-5492eafa07d3 # AllViewer
+        DefaultCacheBehavior:
+          TargetOriginId: server
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD]
+          Compress: true
+          CachePolicyId: 4cc15a8a-d715-48a4-82b8-cc0b614638fe # UseOriginCacheControlHeaders-QueryStrings
+          FunctionAssociations:
+            - EventType: viewer-request
+              FunctionARN: !GetAtt ViewerRequestFunction.FunctionMetadata.FunctionARN
+        # A brief fault should not be remembered.
+        CustomErrorResponses:
+          - { ErrorCode: 403, ErrorCachingMinTTL: 0 }
+          - { ErrorCode: 500, ErrorCachingMinTTL: 0 }
+          - { ErrorCode: 502, ErrorCachingMinTTL: 0 }
+          - { ErrorCode: 503, ErrorCachingMinTTL: 0 }
+          - { ErrorCode: 504, ErrorCachingMinTTL: 0 }
+
+  # Changing the tier works only in the console; then match it here.
+  FreePlan:
+    Type: AWS::PricingPlanManager::Subscription
+    Properties:
+      PlanFamily: CloudFront
+      PlanTier: FREE
+      UsageLevel: DEFAULT
+      ResourceArns:
+        - !Sub 'arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribution}'
+        - !GetAtt Firewall.Arn
+        - !Sub 'arn:aws:route53:::hostedzone/${HostedZoneId}'
+
+  # These four wait for the plan, so if AWS refuses it the domain never goes live at pay-as-you-go prices.
+  # Z2FDTNDATAQYW2 is the zone of every CloudFront distribution.
+  DomainIPv4:
+    Type: AWS::Route53::RecordSet
+    DependsOn: FreePlan
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      Name: !Ref DomainName
+      Type: A
+      AliasTarget: { DNSName: !GetAtt Distribution.DomainName, HostedZoneId: Z2FDTNDATAQYW2 }
+
+  DomainIPv6:
+    Type: AWS::Route53::RecordSet
+    DependsOn: FreePlan
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      Name: !Ref DomainName
+      Type: AAAA
+      AliasTarget: { DNSName: !GetAtt Distribution.DomainName, HostedZoneId: Z2FDTNDATAQYW2 }
+
+  WwwIPv4:
+    Type: AWS::Route53::RecordSet
+    DependsOn: FreePlan
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      Name: !Sub 'www.${DomainName}'
+      Type: A
+      AliasTarget: { DNSName: !GetAtt Distribution.DomainName, HostedZoneId: Z2FDTNDATAQYW2 }
+
+  WwwIPv6:
+    Type: AWS::Route53::RecordSet
+    DependsOn: FreePlan
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      Name: !Sub 'www.${DomainName}'
+      Type: AAAA
+      AliasTarget: { DNSName: !GetAtt Distribution.DomainName, HostedZoneId: Z2FDTNDATAQYW2 }
+
+  Alerts:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: tgw-edge-alerts
+      Subscription:
+        - { Protocol: email, Endpoint: !Ref AlertEmail }
+
+  HourlyTrafficAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: tgw-edge-traffic-hour
+      AlarmDescription: Over 3 GB left CloudFront in an hour; the plan allows 100 GB a month. Consider the firewall's block list.
+      Namespace: AWS/CloudFront
+      MetricName: BytesDownloaded
+      Dimensions: [{ Name: DistributionId, Value: !Ref Distribution }, { Name: Region, Value: Global }]
+      Statistic: Sum
+      Period: 3600
+      EvaluationPeriods: 1
+      ComparisonOperator: GreaterThanThreshold
+      Threshold: 3000000000
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Alerts]
+
+  HourlyRequestsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: tgw-edge-requests-hour
+      AlarmDescription: Over 30,000 requests in an hour; the plan allows 1 million a month. Consider the firewall's block list.
+      Namespace: AWS/CloudFront
+      MetricName: Requests
+      Dimensions: [{ Name: DistributionId, Value: !Ref Distribution }, { Name: Region, Value: Global }]
+      Statistic: Sum
+      Period: 3600
+      EvaluationPeriods: 1
+      ComparisonOperator: GreaterThanThreshold
+      Threshold: 30000
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Alerts]
+
+  DailyTrafficAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: tgw-edge-traffic-day
+      AlarmDescription: Over 10 GB left CloudFront in a day, which may be a slow leak under the hourly limit.
+      Namespace: AWS/CloudFront
+      MetricName: BytesDownloaded
+      Dimensions: [{ Name: DistributionId, Value: !Ref Distribution }, { Name: Region, Value: Global }]
+      Statistic: Sum
+      Period: 86400
+      EvaluationPeriods: 1
+      ComparisonOperator: GreaterThanThreshold
+      Threshold: 10000000000
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Alerts]
+
+Outputs:
+  DistributionId:
+    Value: !Ref Distribution
+  DistributionDomainName:
+    Value: !GetAtt Distribution.DomainName
+  PlanStatus:
+    Description: Must be ACTIVE. SYNC_IN_PROGRESS is normal for the first few minutes
+    Value: !GetAtt FreePlan.Status

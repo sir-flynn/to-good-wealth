@@ -1,0 +1,33 @@
+import { money } from '../../net/money'
+import type { Card } from '../../net/protocol'
+import { verdict } from './approach'
+
+function companyNews({ effect, gain = 0, cashflow = 0 }: Card): string | null {
+  switch (effect) {
+    case 'float': return `The bell rings. You raised ${money(gain)}, and the company is listed.`
+    case 'grow': return `You are ${money(cashflow)} better off each month.`
+    case 'windfall': return `${money(gain)} came in.`
+    case 'shrink': return `You are ${money(-cashflow)} worse off each month.`
+    case 'close': return cashflow > 0 ? `It has closed, and stops costing you ${money(cashflow)} a month.` : `It has closed. You lose its ${money(-cashflow)} a month.`
+    default: return null
+  }
+}
+
+/** Confirms what saying yes has just done, for the player who said it. */
+export function takenCopy(card: Card, myId: string): string | null {
+  if (card.kind === 'approach') return verdict(card)
+  if (!card.taken) return null
+  switch (card.kind) {
+    case 'splurge':
+    case 'visit':
+      return 'Stamped in your passport.'
+    case 'giving':
+      return 'Given. You choose how many dice to roll for the next three turns.'
+    case 'venture':
+      return card.ownerId === myId ? 'You own a stake here, and it is stamped in your passport.' : 'Stamped in your passport.'
+    case 'company':
+      return companyNews(card)
+    default:
+      return 'Bought. It is on your books now.'
+  }
+}

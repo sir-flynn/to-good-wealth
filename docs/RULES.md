@@ -1,0 +1,138 @@
+# To Good Wealth: rules (v1)
+
+Goal: escape **The Grind**, reach **The Good Life**, then buy your dream **having actually lived**: you need the
+money *and* enough passport stamps from places worth going. All names, cards and copy are
+our own; never use another game's names or copy its text.
+
+All money is whole pounds (integers). Prices are game values, not real quotes. 2-6 players, bots allowed (1 human + 1 bot is fine).
+
+## Setup
+Players pick a dream from a catalogue of 30 (shared dreams allowed), a playing piece (repeats allowed) and a colour (unique) in the lobby. On start, each gets a random profession (no duplicates
+until the deck runs out), its cash savings and its loans. Turn order is random. Everyone starts at inner space 0.
+
+## The Grind (inner ring, 24 spaces, clockwise from 0)
+Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 company. 4 giving. 12 baby. 20 redundancy. All others opportunity.
+- Roll 1 die (while `boostTurns > 0`, may choose 1 or 2; each such turn uses one up).
+- **Payday**: each time you pass or land, receive monthly cashflow (income - expenses), which may be negative.
+- **Opportunity**: choose `small` or `big`, draw a deal: property, business or shares.
+  Property/business: pay `down`, the rest is a mortgage held inside the asset; adds `cashflow` a month. Shares: buy any
+  quantity at `price`; some pay a dividend per share. When a shares card is out, ANY holder of that symbol may sell at that price.
+  About a third of the properties and businesses are bad deals: they lose money, barely pay, or cost more than their `worth`, which is what similar ones sell for and is
+  shown on the card. Bots turn those down.
+- **Haggling**: every property and business has a seller, with a clue to their mood on the card: eager, ordinary or firm. The clue is right 75%
+  of the time, and otherwise points to one of the other two. Before buying, a player may make one `haggle` offer from the card: 5%, 10% or 15% under,
+  or, where similar ones sell for more than 15% less than the price, 10% under or their `worth`. The least a seller will take is 10-16% under
+  the price for an eager one, 4-9% for an ordinary one and 0-3% (half of them nothing) for a firm one. On something overpriced an eager seller
+  first gives up all of the excess, an ordinary one half and a firm one none. An offer they can take is accepted. Below that, each percent short adds 5% (at most
+  90%) to the chance that they sell to somebody else, which ends the deal. Otherwise they meet the player 40-80% of the way from the asking price to their
+  lowest, or hold firm if they have no room. The player may then buy at the new price or leave it. A lower price shrinks the deposit and the mortgage by the same
+  share, and leaves the monthly figure alone. Their lowest price is sent only once the deal is bought or lost (`floor`), or in the log after a haggle that ends in no sale.
+- **Market**: a buyer pays `mult`% of the asset's `worth` for a class of asset. Any holder may sell; they get offer - mortgage (never below 0).
+- **Company**: with no business of your own, a small one is offered. Otherwise a card for one of yours, drawn for its stage:
+  start-up, growing or listed. Two are offers. *Grow*: pay 25% of its price, and it earns 60% more and is worth half as much again.
+  *Ring the bell*: float it for twice its price (60,000 to 300,000) in cash and a "Rang the bell" stamp, keeping its income.
+  The rest just happen: windfalls, costs, lost income and, for a start-up, closing down, which ends its debts too.
+- **Investor reports**: three companies are always open to investors. Each time round the table one of them, in turn, publishes a
+  report. Its headline moves the share price (up 8-30% or down 5-25%) and says little else. Its figures (sales, months of cash left, what
+  the bosses do with their own shares) hint at whether it is sound, but each misleads about a third of the time. Nobody is told which it is.
+  On your own turn, before rolling, `invest` and `divest` buy and sell any quantity at today's price.
+  After 4-7 reports (fewer for two of the first three) the story ends and a new company takes its place. A sound one is bought for 2-3 times its price 55% of the time, for a
+  fair price 30% and goes bust 15%; for a shaky one it is 15%, 25% and 60%. Holders are paid, or lose the lot, and `endings` shows
+  each player what holding or selling early was worth. Leaving The Grind sells any stake at today's price.
+- **Insurance**: on passing the payday on space 8, a player gets a quote for one plan (income, business, home, gadgets or pet) of a kind they
+  are not already covered for. It stands until they roll; `insure` takes it. Cover starts at the next payday and lasts six, which is exactly two laps, so
+  where a player stands when they buy makes no difference. The premium is a monthly expense, so it can hold a player back from The Good Life;
+  `settle` pays every premium still to come at once and ends that, and there are no refunds. Cover pays real bills, redundancies and company costs the
+  moment they land: the loss less the excess, up to the limit. What each plan leaves out is on the quote.
+  A quote's price is what it expects to pay this player times a random mark-up: 55-180% for the best plans, 220-340% for gadgets. It also reports
+  the claims of 100 made-up customers, sampled from the real odds. A fresh start or leaving The Grind ends all cover, with nothing more to pay.
+  When cover ends, `past` compares premiums with claims. A quote turned down is followed the same way, to show what going without was worth.
+- **Too good to be true**: when a market buyer wants nothing that anybody at the table owns, 60% of the time a stranger gets in touch
+  instead (about once in 19 turns in The Grind). They ask for 25-55% of a month's salary and name what you would get back. Half are scams.
+  Five clues (how you heard, what is promised, the deadline, how to pay, who you may tell) each read as a warning sign in 55% of scams and
+  25% of genuine offers, so one sign settles nothing. Say yes, say no, or first `check` for 6% of the stake (at least 50), which is right 88% of the time.
+  Then the card shows what it was, the signs that were there and what the choice was worth, and a second `done` ends the turn.
+  A scam takes the lot. A genuine offer pays what it named (130-170%, or 150-230% where it is called certain), but 12% fall short and return 40-70%.
+  Clients are not told which it is until the player has decided. Saying yes to everything loses about a quarter of each stake on average,
+  and reading the clues and checking the mixed ones gains about an eighth.
+- **Pension**: on your own turn (roll or card phase) `pension` sets the share of salary to put away each payday, 0, 2, 5 or 8%, until
+  it is changed. The employer adds three times what you do, up to 2% of salary. It is not an expense, so it does not count against
+  leaving The Grind, but it comes off what is left over each month, which also lowers what the bank will lend.
+  Each payday, whether or not you are saving, counts as a year: the pot grows 6-22% three years in four, falls 4-20% otherwise, and
+  then takes the contributions. A month that cannot carry the contribution skips it, so a pension never causes a loan or a fresh
+  start. Redundancy gives the pot a year with nothing paid in. A fresh start leaves the pot alone and sets the share to 0. A pot
+  holds at most £25,000. On leaving The Grind each pound pays £50 in cash, on top of the usual arrival. The state then splits
+  the pot into own money, employer's money and growth, and gives what the same years would have paid from the first payday, and
+  with a start five paydays later.
+- **Splurge**: a real place we love. Optional: go (pay, gain that place's stamp) or stay in (nothing).
+- **Bill**: compulsory cost.
+- **Giving**: optionally give 10% of salary for 3 boost turns and a "Gave back" stamp.
+- **Baby**: +1 child (max 3) adding `perChild` expense a month.
+- **Redundancy**: pay one month of total expenses, miss 2 turns.
+- **Loans**: on your own turn (roll or card phase) borrow in 1,000s at 10% a month payment (at the opening interest rate and credit score), only while monthly cashflow would stay >= 0 with rates at their highest and a credit score one band lower.
+  Repay the bank loan in 1,000s; other loans in full only (which removes their monthly payment).
+  A compulsory cost you cannot cover is borrowed automatically (rounded up to 1,000s).
+- **Interest rates**: the Bank of Middling's rate opens at 4% and stays between 2% and 6%. The home mortgage costs that plus 2% a year
+  and the bank loan that plus 6% a month, so at 4% both are as printed. Other loans never change. Every 4 rounds of the table, from round 5,
+  the bank raises its rate by a point, holds it or cuts it by a point. A change takes no cash: it shows in the next payday.
+  Every 12 rounds, from round 3, *fixed deals* open for 2 rounds, until the next decision. `fix` costs half a point more than the rate
+  that day and holds until the next deals open, for everything owed to the bank or borrowed from it meanwhile. There is no early way out, but no charge for repaying.
+  With each opening comes a forecast. Hidden from everyone, the economy is heating (a decision is a rise 70%, hold 20%, cut 10%) or cooling (the
+  reverse) until the deals after; it is likelier to turn back the further the rate is from 4%. Prices, jobs and the governor's tone each hint
+  at which, and each misleads about a quarter of the time. When deals end, `lastDeal` tells every borrower what fixing saved or cost, or would have,
+  over the paydays since they fixed or, if they did not, since the offer closed.
+- **Fresh start** (instead of elimination): if after a compulsory cost monthly cashflow is negative and cash is 0 or less than one
+  month's shortfall, sell all assets, clear the bank loan, cash = profession savings, miss 2 turns.
+- **Credit score**: everyone starts at 500, between 240 and 999. It sets the price of the whole bank loan, old and new:
+  Poor (below 300) 140 a month for each 1,000, Shaky (300) 120, Fair (420) 100, Good (600) 80, Excellent (760) 60.
+  The bank looks once a turn, at the start of your turn, at what you did on your last one. Turns missed do not count. Nothing you do changes the price
+  within a turn, and each habit counts once however often it was repeated.
+  - Up: a payday passed without being forced to borrow, +20 if you owed the bank at the time, or +8 if you only owed others. Below 420 it is always +25,
+    even with no debts, so there is always a way back. Clearing a loan, +20; for the bank's own, only if it was paid on two paydays or more and is
+    not taken out again the same turn. Clearing it sooner is worth 0, though it saves money.
+  - Down: asking for a loan, -10, or -50 within four of your turns of the last time; if the bank loan then takes 60% or more of what you could spare each month,
+    another -50. Being forced to borrow, -40. A fresh start, -150.
+  - A score cannot pass 599 until you have met a payday while owing the bank: never having borrowed tells it little.
+  - `credit` on each player holds the score, the last six changes with their reasons, and `saved`: what the score has saved or cost
+    on every payday so far, against a Fair one.
+- **Escape**: at the start of your turn, if passive income > total expenses you move automatically to The Good Life.
+
+## The Good Life (outer ring, 32 spaces)
+On arrival: position 0, `outerIncome = passive * 100`, cash += outerIncome. Inner assets, loans and children stop mattering.
+Kinds: 0,8,16,24 payday. 4,9,12,20,25,28 dream. 6,22 setback. 14,30 giving. 2,10,18,26 and 5,13,21,29 visit.
+The other ten are ventures.
+Venture and visit spaces are filled in the lobby with random real places from the map (ventures = hotels, visits = everything else).
+A place that is also a dream on the board (same id) is never a venture, visit or splurge in that game.
+
+**Dreams on the board**: there are six dream spaces, one for each possible player, and `dreamId` says which dream stands on each.
+- Every dream a player has chosen is always on the board. Spaces nobody has chosen hold random dreams from the catalogue.
+- In the lobby a newly chosen dream takes the space of the one the player gave up, or another nobody has chosen. No other dream moves.
+- New players and bots start with a random dream from those on the board that nobody else has.
+- The six are fixed when the game starts. A rematch keeps chosen dreams where they are and draws the rest again.
+- `dreams` in the state is the whole catalogue in the lobby and only the six on the board once play starts.
+
+- Roll 2 dice (boost: choose 1, 2 or 3).
+- **Payday**: pass or land, receive `outerIncome`.
+- **Venture**: unowned: buy a stake for `price`, adds `income` to outerIncome and gains the stamp. Owned by another player: compulsory stay, pay
+  10% of price to the owner (capped at your cash) and gain the stamp. Your own: free stay, gain the stamp.
+- **Visit**: pay `cost`, gain the stamp. Optional.
+- **Giving**: give 10% of cash (min 10,000) for a "Founded a good cause" stamp and 3 boost turns.
+- **Setback**: lose a share of cash (25-50%).
+- **Dream**: if a move reaches or passes YOUR dream space and you can afford it with enough stamps, you stop there and may buy it.
+No loans out here.
+
+**Real values**: each dream also has a `value`, roughly what it costs in the real world, shown in the lobby. It is for show and never
+affects play. `price` is presented as a deposit on something you own, or, where `yearly` is set, as money set aside for something
+that costs `value` each year. Values are rounded estimates from sale prices, listings and similar projects, not valuations.
+
+**Win**: buy your dream with at least its `stamps` requirement. Stamps are unique by name and carry over from The Grind.
+Pricier dreams need fewer stamps, so all are roughly equal in difficulty. There are six pairs: £5m and 13 stamps, £5.5m and 12,
+£6m and 11, £6.25m and 10, £6.5m and 9, £6.75m and 8. A test plays 600 bot games at each table size, and fails if the
+pair that wins most often does so more than 1.6 times as often as the pair that wins least.
+
+## Turn flow
+`roll` -> (inner opportunity: `choose`) -> `card` -> next player's `roll`. Every landing produces a card, including payday.
+In `card`, `waiting` lists players who still have to respond: the current player, plus holders who could sell. Each may act, then
+sends `done`. When `waiting` is empty the turn passes. A skipped turn is logged and passed automatically.
+Target length: every game is won, none stalls, and nobody takes more than 120 turns. Bots take a median of 62 turns each with two
+players, 53 with four and 48 with six, over 600 games of each.

@@ -1,0 +1,7 @@
+[Unit]
+Description=Log whether the public site answers
+
+[Service]
+Type=oneshot
+ExecStart=/opt/tgw/bin/heartbeat
+TimeoutStartSec=45

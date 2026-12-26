@@ -1,0 +1,128 @@
+package game
+
+import (
+	"embed"
+	"encoding/json"
+	"fmt"
+	"sync"
+)
+
+//go:embed content/*.json
+var contentFiles embed.FS
+
+type profession struct {
+	Name     string `json:"name"`
+	Salary   int    `json:"salary"`
+	Tax      int    `json:"tax"`
+	Living   int    `json:"living"`
+	PerChild int    `json:"perChild"`
+	Savings  int    `json:"savings"`
+	Loans    []Loan `json:"loans"`
+}
+
+// deal is a property, a business or a share offer. For shares, Price and Cashflow are per share.
+type deal struct {
+	Kind     string `json:"kind"`
+	Class    string `json:"class"`
+	Title    string `json:"title"`
+	Body     string `json:"body"`
+	Price    int    `json:"price"`
+	Worth    int    `json:"worth"` // what similar ones sell for, where that is not the price
+	Down     int    `json:"down"`
+	Cashflow int    `json:"cashflow"`
+	Low      int    `json:"low"`
+	High     int    `json:"high"`
+}
+
+type marketOffer struct {
+	Class string `json:"class"`
+	Mult  int    `json:"mult"`
+	Title string `json:"title"`
+	Body  string `json:"body"`
+}
+
+type bill struct {
+	Title string `json:"title"`
+	Body  string `json:"body"`
+	Cost  int    `json:"cost"`
+}
+
+type setback struct {
+	Title   string `json:"title"`
+	Body    string `json:"body"`
+	Percent int    `json:"percent"`
+}
+
+type moment struct {
+	Title string `json:"title"`
+	Body  string `json:"body"`
+}
+
+type library struct {
+	places      []Place
+	dreams      []Dream
+	professions []profession
+	small       []deal
+	big         []deal
+	market      []marketOffer
+	bills       []bill
+	setbacks    []setback
+	company     []companyEvent
+	moments     map[string]moment
+	outings     map[string][]string
+	timing      timing
+	investor    investorContent
+	insurance   []plan
+	haggling    hagglingContent
+	approach    approachContent
+	rates       ratesContent
+	credit      map[string]string
+	pension     pensionContent
+}
+
+// content is shared by every game and must never be modified.
+var content = sync.OnceValue(func() *library {
+	return &library{
+		places:      mustRead[[]Place]("places"),
+		dreams:      mustRead[[]Dream]("dreams"),
+		professions: mustRead[[]profession]("professions"),
+		small:       mustRead[[]deal]("small_deals"),
+		big:         mustRead[[]deal]("big_deals"),
+		market:      mustRead[[]marketOffer]("market"),
+		bills:       mustRead[[]bill]("bills"),
+		setbacks:    mustRead[[]setback]("setbacks"),
+		company:     mustRead[[]companyEvent]("company"),
+		moments:     mustRead[map[string]moment]("moments"),
+		outings:     mustRead[map[string][]string]("outings"),
+		timing:      mustRead[timing]("timing"),
+		investor:    mustRead[investorContent]("investor"),
+		insurance:   mustRead[[]plan]("insurance"),
+		haggling:    mustRead[hagglingContent]("haggling"),
+		approach:    mustRead[approachContent]("approach"),
+		rates:       mustRead[ratesContent]("rates"),
+		credit:      mustRead[map[string]string]("credit"),
+		pension:     mustRead[pensionContent]("pension"),
+	}
+})
+
+// mustRead panics because the files are compiled in: a bad one is a build mistake, caught by the tests.
+func mustRead[T any](name string) T {
+	var out T
+	raw, err := contentFiles.ReadFile("content/" + name + ".json")
+	if err == nil {
+		err = json.Unmarshal(raw, &out)
+	}
+	if err != nil {
+		panic(fmt.Sprintf("game content %s: %v", name, err))
+	}
+	return out
+}
+
+func (l *library) profession(name string) profession {
+	for _, p := range l.professions {
+		if p.Name == name {
+			return p
+		}
+	}
+	return profession{}
+}

@@ -1,0 +1,89 @@
+/* The game never scrolls as a page, but this does. These styles only load here. */
+body {
+  overflow: auto;
+}
+
+.page {
+  max-width: 680px;
+  margin-inline: auto;
+  padding: calc(40px + var(--safe-top)) calc(28px + var(--safe-right)) calc(56px + var(--safe-bottom)) calc(28px + var(--safe-left));
+  color: var(--soft);
+}
+
+.home {
+  display: inline-block;
+  color: var(--plaster);
+}
+
+.logo {
+  display: block;
+  width: 168px;
+}
+
+/* The plaster roof of the game's panels, overhanging to the left. */
+.title {
+  position: relative;
+  margin-top: 32px;
+  padding-top: 32px;
+  border-top: var(--roofline) solid var(--plaster);
+  color: var(--plaster);
+  font-size: 28px;
+}
+
+.title::before {
+  content: '';
+  position: absolute;
+  top: calc(-1 * var(--roofline));
+  left: -28px;
+  width: 28px;
+  height: var(--roofline);
+  background: var(--plaster);
+}
+
+.lead {
+  margin-top: 14px;
+  color: var(--plaster);
+  font-size: 18px;
+}
+
+.page h2 {
+  margin-top: 32px;
+  color: var(--plaster);
+  font-size: 17px;
+}
+
+.page h2 + p,
+.page p + p,
+.list + p {
+  margin-top: 10px;
+}
+
+.page p a {
+  color: var(--plaster);
+  text-underline-offset: 3px;
+}
+
+.page p a:hover {
+  color: var(--lamplight);
+}
+
+.list {
+  margin-top: 6px;
+  padding-left: 20px;
+  list-style: square;
+}
+
+.list li::marker {
+  color: var(--mauve);
+}
+
+.back {
+  margin-top: 32px;
+  text-decoration: none;
+}
+
+.page .updated {
+  margin-top: 20px;
+  color: var(--quiet);
+  font-size: 15px;
+}

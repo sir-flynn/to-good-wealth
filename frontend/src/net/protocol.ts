@@ -1,0 +1,380 @@
+// Wire contract with the Go server. Mirrors backend/internal/game/types.go; change both together.
+
+export type Phase = 'lobby' | 'roll' | 'choose' | 'card' | 'over'
+export type Ring = 'inner' | 'outer'
+export type SpaceKind =
+  | 'payday' | 'opportunity' | 'market' | 'splurge' | 'bill' | 'giving' | 'baby' | 'redundancy' | 'company'
+  | 'venture' | 'visit' | 'dream' | 'setback'
+export type CardKind =
+  | 'property' | 'business' | 'shares' | 'market' | 'splurge' | 'bill' | 'giving' | 'baby' | 'redundancy'
+  | 'company' | 'payday' | 'venture' | 'visit' | 'dream' | 'setback' | 'approach'
+
+export type PlaceCategory = 'restaurant' | 'hotel' | 'bar' | 'club' | 'harbour' | 'airfield' | 'store' | 'landmark'
+
+export const PIECES = [
+  'roadster', 'camper', 'scooter', 'vintage-racer', 'golf-buggy', 'austere-merton', 'ferocci', // on the road
+  'yacht', 'sailing-boat', 'speedboat', 'seaplane', 'swan-pedalo', // on the water
+  'jet', 'helicopter', 'balloon', 'paper-plane', // in the air
+  'greyhound', 'horse', 'flamingo', 'suitcase', 'top-hat', 'piano', // characters and keepsakes
+] as const
+export type PieceId = (typeof PIECES)[number]
+
+export const COLOURS = ['#F4E9EF', '#9DB8AE', '#E58E9A', '#7FA3C7', '#D9B36C', '#B79AE0', '#C9704F', '#5FA7A0'] as const
+
+export const DREAM_IDS = [
+  'vegas-modest', 'starbonne', 'aqua', 'invisible-house', 'equestrian-estate', 'finca-cortesin', 'grandvenor-house',
+  'young-founders', 'race-crew', 'film-festival', 'lake-cabin', 'namesake-park', 'town-hall', 'raise-the-roof',
+  'alpine-winter', 'top-table', 'fund-the-cure', 'seven-wonders', 'ocean-watch', 'year-of-jets',
+  'fairway-tour', 'childrens-library', 'island-escape', 'founders-abroad', 'mediterranean-summer', 'city-farm',
+  'photo-safari', 'ancient-forest', 'stadium-box', 'ancient-cities',
+] as const
+export type DreamId = (typeof DREAM_IDS)[number]
+
+export interface Place {
+  id: string
+  name: string
+  category: PlaceCategory
+  lat: number
+  lng: number
+  michelin?: number
+  note?: string
+}
+
+export interface Dream {
+  id: DreamId
+  name: string
+  location: string
+  blurb: string
+  /** Roughly what it costs in the real world, to own or, if `yearly`, for each year. For show: `price` is what wins. */
+  value: number
+  yearly?: boolean
+  price: number
+  stamps: number
+  lat: number
+  lng: number
+}
+
+export interface Space {
+  kind: SpaceKind
+  label: string
+  place?: Place
+  dreamId?: DreamId
+  price?: number // venture price or visit cost
+  income?: number // venture monthly income
+  ownerId?: string
+}
+
+export interface Loan {
+  id: string // 'home' | 'car' | 'student' | 'card' | 'bank'
+  name: string
+  balance: number
+  payment: number
+}
+
+export interface Holding {
+  id: string
+  kind: 'property' | 'business' | 'shares'
+  class: string // market cards match on this; for shares, the symbol
+  name: string
+  price: number // purchase price (per share for shares)
+  mortgage: number
+  cashflow: number // monthly, total for the holding
+  qty: number // 1 unless shares
+  /** For a business: 0 or missing is a start-up, 1 growing, 2 listed. */
+  stage?: number
+  /** What similar ones sell for, which buyers base their offers on. Today's share price for a listed company; missing for other shares. */
+  worth?: number
+}
+
+export interface Stamp { name: string; placeId?: string; category?: PlaceCategory }
+
+export interface Finances {
+  passive: number
+  income: number // salary + passive
+  expenses: number // tax + living + children + loan payments
+  cashflow: number
+  /** Put away each payday, and already taken off cashflow. */
+  pension?: number
+}
+
+/** A pot locked away until its owner leaves The Grind. */
+export interface Pension {
+  rate: number // percent of salary
+  pot: number
+  own: number // paid in so far, by the player and by the employer; the rest of the pot is growth
+  employer: number
+  years: number // paydays so far; each counts as a year for the pot
+  growth: number // percent, in the latest year
+  news?: string
+  // Once it has paid out: what it paid, and what the same years would have paid with an earlier or a later start.
+  paid?: number
+  waited?: number // paydays that went by before the first contribution
+  sooner?: number
+  soonerCost?: number
+  later?: number
+}
+
+export interface Player {
+  id: string
+  name: string
+  colour: string // one of COLOURS, unique in the room
+  piece: PieceId
+  bot: boolean
+  connected: boolean
+  dreamId: DreamId
+  profession: string
+  ring: Ring
+  pos: number
+  cash: number
+  salary: number
+  tax: number
+  living: number
+  perChild: number
+  children: number
+  /** What the home they live in is worth, if they own one. */
+  home?: number
+  loans: Loan[]
+  holdings: Holding[]
+  stamps: Stamp[]
+  skipTurns: number
+  boostTurns: number
+  outerIncome: number
+  escapedTurn: number // the turn on which they reached The Good Life, 0 before then
+  finances: Finances
+  insurance?: Insurance
+  /** What their mortgage and bank loan are priced at, in tenths of a percent. The bank's own rate unless they fixed. */
+  rate?: number
+  fixed?: boolean
+  /** What their choice was worth when fixed deals last ended, if they owed anything. */
+  lastDeal?: DealResult
+  credit?: Credit
+  pension?: Pension
+}
+
+/** What a fixed rate saved over the last deals, or would have saved someone who did not take one. Below zero, it cost. */
+export interface DealResult { fixed: boolean; rate: number; saved: number; paydays: number }
+
+/** The central bank and the fixed deals on offer. Rates are in tenths of a percent, so 45 is 4.5%. */
+export interface Rates {
+  base: number
+  fix: number // what a fixed deal costs, or cost when they were last on offer; 0 before the first
+  offer: boolean // fixed deals are open now
+  decisionIn: number // rounds of the table
+  dealsIn: number // rounds until fixed deals end and new ones open
+  forecast: Forecast | null
+  last: { id: string; from: number; to: number; title: string; body: string } | null
+}
+
+/** The only clue to which way the rate will go. */
+export interface Forecast {
+  title: string
+  body: string
+  prices: number // percent up over a year
+  jobs: number // percent change in jobs on offer
+  tone: -1 | 1 // how the governor sounds: relaxed, tough
+}
+
+/** What the bank makes of a player. The score sets what their bank loan costs. */
+export interface Credit {
+  score: number
+  saved: number // against a middling score, on every payday so far; negative is what it has cost
+  proven: boolean // has met a payday while owing the bank; until then the score cannot rise above Fair
+  cooling: number // own turns until another loan would no longer look worrying
+  marks: { turn: number; change: number; why: string }[] // why the score moved, newest last, capped at 6
+}
+
+export interface Card {
+  id: string
+  kind: CardKind
+  title: string
+  body: string
+  place?: Place
+  cost?: number // price of saying yes, or compulsory amount already taken
+  // deals
+  class?: string
+  price?: number
+  mortgage?: number
+  cashflow?: number // monthly; per share for shares
+  low?: number // usual share price range
+  high?: number
+  mult?: number // market offer, percent of purchase price
+  ownerId?: string
+  taken?: boolean // the current player has already bought / gone / given
+  /** Company cards: the business, what happens to it, the stage that leaves it at, and any cash it brings in. */
+  about?: string
+  holdingId?: string
+  effect?: 'grow' | 'float' | 'windfall' | 'cost' | 'shrink' | 'close'
+  stage?: number
+  gain?: number
+  /** What similar ones sell for, which buyers base their offers on. Missing for shares. */
+  worth?: number
+  /** How much of a compulsory cost insurance paid. */
+  covered?: number
+  /** Properties and businesses: a clue to the seller, the prices a player may offer once, and how that went. */
+  seller?: string
+  offers?: number[]
+  haggle?: Haggle
+  /** The least the seller would have taken. Sent only once the deal is bought or lost. */
+  floor?: number
+  /** An offer from a stranger, which may be genuine or a scam. */
+  approach?: Approach
+}
+
+export type ClueKey = 'contact' | 'promise' | 'deadline' | 'payment' | 'secrecy'
+
+export interface Approach {
+  pays: number // what they say you would get back
+  fee: number // to have it checked first
+  clues: { key: ClueKey; text: string }[]
+  /** What a check turned up. It is usually right. */
+  check?: { clean: boolean; title: string; body: string }
+  /** What it really was, sent only once the player has decided. */
+  reveal?: {
+    kind: 'scam' | 'paid' | 'flop' // a flop was honest but lost money
+    title: string
+    body: string
+    back: number // what saying yes brought back, or would have
+    signs: { key: ClueKey; text: string; note: string }[]
+    misled?: string // why the check was wrong, if it was
+  }
+}
+
+/** A player's cover: what is on offer until they roll, what they pay for, and how earlier cover turned out. */
+export interface Insurance { quote: Quote | null; policies: Policy[]; past: PastCover[] /* newest last, capped at 3 */ }
+
+/** The claims an insurer's last customers made between them hint at whether the premium is fair. */
+export interface Quote {
+  plan: string
+  name: string
+  about: string
+  print: string
+  premium: number // a month
+  months: number
+  excess: number
+  limit: number // the most it pays for one claim
+  loss: number // the biggest single cost it covers
+  typical: number // usual payout for a claim
+  claims: number
+  customers: number
+}
+
+export interface Policy {
+  id: string
+  plan: string
+  name: string
+  print: string
+  premium: number
+  excess: number
+  limit: number
+  live: boolean // cover starts at the first payday
+  months: number // of cover to come
+  left: number // premiums still to pay
+  paid: number
+  claimed: number
+}
+
+/** How cover worked out, or how it would have if the player had taken it. */
+export interface PastCover { id: string; name: string; taken: boolean; paid: number; claimed: number; turn: number }
+
+/** The offer a player made: accepted, met part of the way, refused, or the deal lost to somebody else. The card holds any new price. */
+export interface Haggle { asked: number; offered: number; answer: 'yes' | 'meet' | 'firm' | 'gone'; reply: string }
+
+/** A company anyone in The Grind may back. Its reports are the only clue to how it will turn out. */
+export interface Listing { id: string; name: string; about: string; price: number; reports: Report[] }
+
+export interface Report {
+  title: string
+  body: string
+  price: number
+  sales: number // percent up or down
+  runway: number // months until its cash runs out
+  bosses: -1 | 0 | 1 // with their own shares: selling, neither, buying
+}
+
+/** How a company's story finished, and what that meant for everyone who had held its shares. */
+export interface Ending {
+  id: string
+  name: string
+  kind: 'boom' | 'buyout' | 'bust'
+  title: string
+  body: string
+  price: number
+  /** Shares kept to the end and what they had cost; shares sold before it and what they fetched. */
+  stakes: { playerId: string; kept: number; paid: number; sold: number; takings: number }[]
+}
+
+export interface Roll {
+  seq: number
+  playerId: string
+  dice: number[]
+  ring: Ring
+  from: number
+  to: number
+  // what compulsory costs along the way did besides taking cash
+  borrowed?: number
+  freshStart?: FreshStart
+}
+
+/** What a player lost and kept when their money ran out. */
+export interface FreshStart { sold: string[]; cleared: number; cash: number }
+
+/** Kept apart from the players, so the result survives the winner leaving. */
+export interface Winner { name: string; dreamId: string; stamps: Stamp[] }
+
+export interface LogEntry { seq: number; playerId?: string; text: string }
+
+export interface GameState {
+  code: string
+  hostId: string
+  phase: Phase
+  turnId: string
+  turnNo: number
+  players: Player[]
+  dreams: Dream[] // the whole catalogue in the lobby, then only the six on the board
+  inner: Space[]
+  outer: Space[]
+  card: Card | null
+  waiting: string[]
+  lastRoll: Roll | null
+  log: LogEntry[] // newest last, capped at 60
+  winnerId: string
+  winner: Winner | null
+  deadline: number // unix ms when the server acts for whoever is holding things up; 0 = none
+  companies?: Listing[] // the ones open to investors; empty in the lobby
+  endings?: Ending[] // newest last, capped at 3
+  rates?: Rates | null // null in the lobby
+}
+
+export type GameAction =
+  | { type: 'roll'; dice: number }
+  | { type: 'choose'; size: 'small' | 'big' }
+  | { type: 'buy'; qty?: number } // accept the card: deal, splurge, visit, giving, venture, dream
+  | { type: 'sell'; holdingId: string; qty?: number }
+  | { type: 'borrow'; amount: number }
+  | { type: 'repay'; loanId: string; amount: number }
+  | { type: 'invest' | 'divest'; companyId: string; qty: number } // on your own turn, before rolling
+  | { type: 'insure' } // take the quote on offer, on your own turn, before rolling
+  | { type: 'settle'; policyId: string } // pay every premium still to come at once
+  | { type: 'haggle'; amount: number } // one of the card's offers
+  | { type: 'check' } // pay to have a stranger's offer looked into
+  | { type: 'fix' } // take the fixed rate on offer, on your own turn
+  | { type: 'pension'; amount: number } // percent of salary to put away each payday, on your own turn
+  | { type: 'done' }
+
+export type ClientMessage =
+  | { type: 'create'; name: string }
+  | { type: 'join'; code: string; name: string }
+  | { type: 'rejoin'; code: string; token: string }
+  | { type: 'setDream'; dreamId: DreamId }
+  | { type: 'setPiece'; piece: PieceId; colour: string }
+  | { type: 'addBot' }
+  | { type: 'removePlayer'; playerId: string } // host, in the lobby: a bot or another person
+  | { type: 'start' }
+  | { type: 'rematch' } // host, phase 'over': back to the lobby with the same players
+  | { type: 'leave' }
+  | GameAction
+
+export type ServerMessage =
+  | { type: 'joined'; code: string; playerId: string; token: string }
+  | { type: 'state'; state: GameState }
+  | { type: 'error'; code: 'bad_request' | 'no_room' | 'room_full' | 'started' | 'not_allowed' | 'rate_limited' | 'server_full'; message: string }

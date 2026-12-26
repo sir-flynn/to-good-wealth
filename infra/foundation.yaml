@@ -1,0 +1,188 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: "To Good Wealth, stack 1 of 3 (eu-west-2): the releases bucket and GitHub's permission to release."
+
+# The monthly budget alert was made by hand in the console, so it is not here. It covers the whole account, whatever runs in it.
+
+Parameters:
+  OwnerArn:
+    Type: String
+    Description: The owner's daily sign-in, the only one that runs deploy.sh
+    AllowedPattern: '^arn:aws:iam::[0-9]{12}:user/[A-Za-z0-9+=,.@_/-]+$'
+    ConstraintDescription: must be the full address of one IAM user
+  GitHubSubject:
+    Type: String
+    Description: The identity GitHub states for the main branch of the repository, with its permanent numeric IDs
+    AllowedPattern: '^repo:[A-Za-z0-9._-]+@[0-9]+/[A-Za-z0-9._-]+@[0-9]+:ref:refs/heads/main$'
+    ConstraintDescription: must name one repository, with its numeric IDs, and its main branch
+
+Resources:
+  ReleasesBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketName: !Sub 'tgw-releases-${AWS::AccountId}-eu-west-2'
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+      OwnershipControls:
+        Rules: [{ ObjectOwnership: BucketOwnerEnforced }]
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      VersioningConfiguration: { Status: Enabled }
+      # Live bundles never expire: a new server may need the current one, however old it is.
+      LifecycleConfiguration:
+        Rules:
+          - Id: remove-replaced-versions
+            Status: Enabled
+            NoncurrentVersionExpiration: { NoncurrentDays: 90 }
+            AbortIncompleteMultipartUpload: { DaysAfterInitiation: 1 }
+
+  # These are denials with conditions, because S3 rejects a policy that names a role which does not exist yet.
+  # They cover objects only. Nothing here denies changing this policy, so a wrong OwnerArn can always be put right
+  # by updating the stack.
+  ReleasesBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref ReleasesBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: HttpsOnly
+            Effect: Deny
+            Principal: '*'
+            Action: 's3:*'
+            Resource:
+              - !GetAtt ReleasesBucket.Arn
+              - !Sub '${ReleasesBucket.Arn}/*'
+            Condition:
+              Bool: { 'aws:SecureTransport': 'false' }
+          - Sid: OnlyKnownWriters
+            Effect: Deny
+            Principal: '*'
+            Action: s3:PutObject
+            Resource: !Sub '${ReleasesBucket.Arn}/*'
+            Condition:
+              ArnNotEquals:
+                aws:PrincipalArn:
+                  - !Ref OwnerArn
+                  - !Sub 'arn:aws:iam::${AWS::AccountId}:role/tgw-github-release'
+                  - !Sub 'arn:aws:iam::${AWS::AccountId}:role/tgw-server'
+          - Sid: BundlesOnlyFromGitHub
+            Effect: Deny
+            Principal: '*'
+            Action: s3:PutObject
+            Resource: !Sub '${ReleasesBucket.Arn}/bundles/*'
+            Condition:
+              ArnNotEquals:
+                aws:PrincipalArn: !Sub 'arn:aws:iam::${AWS::AccountId}:role/tgw-github-release'
+          # This also refuses uploads in parts, whose checksum would not be that of the whole file.
+          - Sid: BundlesAreWrittenOnce
+            Effect: Deny
+            Principal: '*'
+            Action: s3:PutObject
+            Resource: !Sub '${ReleasesBucket.Arn}/bundles/*'
+            Condition:
+              'Null': { 's3:if-none-match': 'true' }
+          - Sid: CurrentOnlyFromServerOrOwner
+            Effect: Deny
+            Principal: '*'
+            Action: s3:PutObject
+            Resource: !Sub '${ReleasesBucket.Arn}/current'
+            Condition:
+              ArnNotEquals:
+                aws:PrincipalArn:
+                  - !Ref OwnerArn
+                  - !Sub 'arn:aws:iam::${AWS::AccountId}:role/tgw-server'
+          # These scripts run as root on the server.
+          - Sid: ServerScriptsOnlyFromOwner
+            Effect: Deny
+            Principal: '*'
+            Action: s3:PutObject
+            Resource: !Sub '${ReleasesBucket.Arn}/server/*'
+            Condition:
+              ArnNotEquals:
+                aws:PrincipalArn: !Ref OwnerArn
+          - Sid: OnlyOwnerDeletes
+            Effect: Deny
+            Principal: '*'
+            Action: 's3:DeleteObject*'
+            Resource: !Sub '${ReleasesBucket.Arn}/*'
+            Condition:
+              ArnNotEquals:
+                aws:PrincipalArn: !Ref OwnerArn
+
+  # An account can hold only one of these for GitHub, so any other project shares it. It says who GitHub is and allows nothing:
+  # each project's own role does that. It is kept if this stack goes, because another project may be using it.
+  GitHubIdentityProvider:
+    Type: AWS::IAM::OIDCProvider
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList: [sts.amazonaws.com]
+
+  GitHubReleaseRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: tgw-github-release # fixed, because the bucket policy and release.yml name it
+      Description: Lets the release workflow on main add bundles and run the release document
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Federated: !Ref GitHubIdentityProvider }
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: !Ref GitHubSubject
+      Policies:
+        - PolicyName: release
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: AddBundles
+                Effect: Allow
+                Action: s3:PutObject
+                Resource: !Sub '${ReleasesBucket.Arn}/bundles/*'
+              - Sid: SeeWhichBundlesExist
+                Effect: Allow
+                Action: s3:ListBucket
+                Resource: !GetAtt ReleasesBucket.Arn
+                Condition:
+                  StringLike: { 's3:prefix': 'bundles/*' }
+              - Sid: UseTheReleaseDocument
+                Effect: Allow
+                Action: ssm:SendCommand
+                Resource: !Sub 'arn:aws:ssm:eu-west-2:${AWS::AccountId}:document/tgw-release'
+              - Sid: OnTheGameServerOnly
+                Effect: Allow
+                Action: ssm:SendCommand
+                Resource: !Sub 'arn:aws:ec2:eu-west-2:${AWS::AccountId}:instance/*'
+                Condition:
+                  StringEquals: { 'ssm:resourceTag/App': tgw-server }
+              # AWS cannot narrow these two reads to one server.
+              - Sid: FindTheServerAndReadTheResult
+                Effect: Allow
+                Action:
+                  - ec2:DescribeInstances
+                  - ssm:GetCommandInvocation
+                Resource: '*'
+                Condition:
+                  StringEquals: { 'aws:RequestedRegion': eu-west-2 }
+
+Outputs:
+  ReleasesBucketName:
+    Value: !Ref ReleasesBucket
+    Export: { Name: tgw-releases-bucket }
+  GitHubIdentityProviderArn:
+    Description: For the release roles of other projects
+    Value: !Ref GitHubIdentityProvider
+    Export: { Name: github-identity-provider }
+  GitHubReleaseRoleArn:
+    Value: !GetAtt GitHubReleaseRole.Arn

@@ -1,0 +1,51 @@
+/* The evening sky and lake, painted flat until the real ones are ready. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  contain: layout; /* the canvas is fixed too, and this keeps it inside */
+  background: linear-gradient(#d3a0ae, #a878a4 38%, #6a4583 39%, var(--dusk));
+}
+
+/* Where a panel fills one side of a phone, the scene takes the rest, so the terrace is framed in what can be seen. */
+@media (orientation: portrait) and (max-width: 767px) {
+  .backdrop[data-screen='welcome'] {
+    bottom: 440px;
+    min-height: 200px;
+  }
+
+  .backdrop[data-screen='lobby'] {
+    bottom: 74dvh;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 559px) {
+  .backdrop[data-screen='welcome'] {
+    right: calc(348px + var(--safe-right));
+  }
+}
+
+.noScene {
+  max-width: 440px;
+  padding: calc(72px + var(--safe-top)) 32px 24px calc(32px + var(--safe-left));
+  color: var(--dusk);
+  font-weight: 600;
+}
+
+.loading {
+  position: fixed;
+  bottom: calc(32px + var(--safe-bottom));
+  left: calc(32px + var(--safe-left));
+  padding: 12px 20px;
+  background: var(--dusk);
+}
+
+.failed {
+  position: relative;
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+  max-width: 440px;
+  margin: calc(32px + var(--safe-top)) 24px 24px calc(24px + var(--safe-left));
+  padding: 20px;
+  background: var(--dusk);
+}

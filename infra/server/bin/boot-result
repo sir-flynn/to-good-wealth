@@ -1,0 +1,15 @@
+#!/bin/bash
+# Runs after bin/boot however it ended, including a crash or a time-out, so CloudFormation hears of a failure at once
+# instead of waiting half an hour. systemd sets SERVICE_RESULT.
+set -uo pipefail
+[ "${SERVICE_RESULT:-}" != success ] || exit 0
+
+# shellcheck source=/dev/null
+. /etc/tgw/host.env
+reason=$(tail -n 1 /var/log/tgw/ops.log 2>/dev/null | sed -n 's/.*"msg":"\([^"]*\)".*/\1/p')
+for _ in 1 2 3 4 5; do
+  /opt/aws/bin/cfn-signal --exit-code 1 --reason "First boot failed ($SERVICE_RESULT). Last step: ${reason:-none}" \
+    --stack "$STACK" --resource Server --region "$AWS_DEFAULT_REGION" && exit 0
+  sleep 5
+done
+exit 1

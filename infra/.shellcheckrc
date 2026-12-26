@@ -1,0 +1,4 @@
+# Lets shellcheck follow the server scripts into infra/server/lib.
+external-sources=true
+source-path=SCRIPTDIR/../lib
+source-path=SCRIPTDIR

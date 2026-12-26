@@ -1,0 +1,147 @@
+#!/bin/bash
+# release COMMIT page|full|first [yes|no]
+# Installs a stored bundle. "page" adds the new files beside the old ones and leaves games running; "full" swaps
+# everything and ends them; "first" is a full release on a new server. A release that fails for any reason puts back what
+# was there. The bucket's "current" pointer moves only once the new release has proved healthy.
+set -Eeuo pipefail
+cd /opt/tgw/lib
+. ./common.sh
+. ./bundle.sh
+. ./settings.sh
+. ./health.sh
+
+commit=${1:-} mode=${2:-} force=${3:-no}
+[[ $commit =~ ^[0-9a-f]{40}$ ]] || die 'The commit must be 40 hexadecimal characters'
+[[ $mode =~ ^(page|full|first)$ ]] || die 'The mode must be page or full'
+[[ $force =~ ^(yes|no)$ ]] || die 'Force must be yes or no'
+
+if [ "$mode" != first ]; then # boot holds the lock itself
+  take_lock 5 || die 'Another release, update or restart is under way. Try again in a few minutes'
+  if hold_active; then die 'Releases are blocked while deploy.sh runs'; fi
+  [ -e "$LIVE" ] || die 'This server has not finished its first boot'
+fi
+
+incoming=$GAME_ROOT/incoming
+page_backup=$GAME_ROOT/page-backup
+previous=$(readlink "$LIVE" || true)
+undo='' # the function that puts back what was there, once there is something to put back
+
+finish() {
+  local result=$?
+  set +e
+  if [ "$result" -ne 0 ] && [ -n "$undo" ]; then
+    log WARN "Release of $commit failed. Putting back the previous one"
+    if "$undo"; then
+      log WARN 'The previous release is back and healthy'
+    else
+      log ERROR 'The previous release is not healthy either'
+    fi
+  fi
+  rm -rf "$incoming" "$incoming.tar.gz" "$page_backup" "$GAME_ENV.next" "$GAME_ENV.previous"
+  # Older releases are fetched again when wanted, so only the live one needs the disk.
+  find "$GAME_ROOT/releases" -mindepth 1 -maxdepth 1 ! -path "$(readlink "$LIVE")" -exec rm -rf {} +
+  exit "$result"
+}
+trap finish EXIT
+trap 'exit 1' TERM INT
+
+move_pointer() {
+  local file attempt
+  file=$(mktemp)
+  printf '%s' "$commit" >"$file"
+  for attempt in 1 2 3; do
+    aws s3api put-object --bucket "$BUCKET" --key current --body "$file" --content-type text/plain >/dev/null && break
+    [ "$attempt" -lt 3 ] || die 'Could not record the release as current'
+    sleep 2
+  done
+  rm "$file"
+}
+
+# ---- Page only
+
+# put_file FROM TO never leaves a half-written file where the server could send it.
+put_file() {
+  local temporary
+  temporary=$(dirname "$2")/.new-$$
+  mkdir -p "$(dirname "$2")" && cp "$1" "$temporary" && mv --force "$temporary" "$2"
+}
+
+# add_page FROM copies what differs. Sounds go before the list that names them, and the page that names the rest goes last.
+add_page() {
+  local from=$1 path
+  while IFS= read -r path; do
+    cmp --silent "$from/$path" "$LIVE/page/$path" || put_file "$from/$path" "$LIVE/page/$path" || return 1
+  done < <(
+    cd "$from"
+    find . -type f ! -path ./audio/manifest.json ! -path ./index.html
+    find . -type f -path ./audio/manifest.json
+    echo ./index.html
+  )
+}
+
+undo_page() {
+  add_page "$page_backup/page" && put_file "$page_backup/commit" "$LIVE/commit" && wait_until_healthy
+}
+
+release_page() {
+  cmp --silent "$incoming/needs-restart" "$LIVE/needs-restart" ||
+    die 'The server code or the messages differ from the running release, so this needs a full release'
+  mkdir "$page_backup"
+  # Links cost nothing, and stay as they were because put_file replaces files instead of writing into them.
+  cp --archive --link "$LIVE/page" "$page_backup/page"
+  cp "$LIVE/commit" "$page_backup/commit"
+  undo=undo_page
+  add_page "$incoming/page"
+  put_file "$incoming/commit" "$LIVE/commit"
+  wait_until_healthy || die 'The server did not serve the new page'
+  move_pointer
+  undo=''
+}
+
+# ---- Full
+
+refuse_if_playing() {
+  local state rooms connections
+  [ "$force" = no ] || return 0
+  read -r state rooms connections < <(players)
+  case $state in
+    idle) ;;
+    busy) die "Refused: $rooms rooms and $connections connections are open. Wait, or tick force to end the games" ;;
+    *) die 'Refused: cannot tell whether anybody is playing. Try again in two minutes, or tick force' ;;
+  esac
+}
+
+# point_live DIRECTORY swaps the link in one step, so a power cut leaves either the old release or the new one.
+point_live() {
+  ln --symbolic --no-dereference --force "$1" "$LIVE.next" &&
+    mv --no-target-directory "$LIVE.next" "$LIVE"
+}
+
+undo_full() {
+  systemctl stop "$GAME_UNIT"
+  point_live "$previous" && mv --force "$GAME_ENV.previous" "$GAME_ENV" && systemctl start "$GAME_UNIT" && wait_until_healthy
+}
+
+release_full() {
+  local new
+  write_settings "$GAME_ENV.next"
+  new=$GAME_ROOT/releases/$commit-$(date +%s)
+  mv "$incoming" "$new"
+  refuse_if_playing
+  if [ -n "$previous" ]; then
+    cp --preserve=all "$GAME_ENV" "$GAME_ENV.previous"
+    undo=undo_full
+  fi
+  systemctl stop "$GAME_UNIT"
+  mv "$GAME_ENV.next" "$GAME_ENV"
+  point_live "$new"
+  systemctl start "$GAME_UNIT"
+  wait_until_healthy || die 'The new server did not become healthy'
+  [ "$mode" = first ] || move_pointer # a new server installs what the pointer already names
+  undo=''
+}
+
+rm -rf "$incoming" "$page_backup" # left by a power cut
+fetch_bundle "$commit" "$incoming"
+if [ "$mode" = page ]; then release_page; else release_full; fi
+log INFO "Release finished: $commit ($mode)"

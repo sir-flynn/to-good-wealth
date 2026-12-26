@@ -1,0 +1,59 @@
+# Backend
+
+The multiplayer server for To Good Wealth, in Go. One process holds every game in memory, so a restart ends the games in progress.
+
+| Package | Job |
+| --- | --- |
+| `internal/game` | The rules. No clocks, sockets or locks. See `docs/RULES.md`. |
+| `internal/room` | Seats, session tokens, turn clocks, bots, and telling everyone the new state. |
+| `internal/server` | HTTP, WebSockets, limits, security headers and the built frontend. |
+| `cmd/server` | Reads the environment and starts it all. |
+
+## Run
+
+```sh
+DEV=1 go run ./cmd/server     # with "npm run dev" in frontend/
+go test -race ./...
+STATIC_DIR=../frontend/dist go run ./cmd/server
+```
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `PORT` | `8080` | Port to listen on |
+| `STATIC_DIR` | none | Built frontend to serve |
+| `ALLOWED_ORIGINS` | none | Extra exact origins, separated by commas. The server's own origin is always allowed |
+| `TRUST_PROXY` | `0` | Set to `1` behind one proxy that sets `X-Forwarded-For` (a load balancer), `2` behind two (CloudFront and a load balancer) |
+| `MAX_ROOMS` | `500` | Games at once |
+| `ORIGIN_KEY` | none | Secret that the proxy in front must send as `X-Origin-Key`; see below. At least 32 characters, or the server will not start |
+| `DEV` | none | `1` allows `http://localhost:5173` |
+
+`GET /healthz` answers `ok`. `GET /ws` speaks the protocol in `frontend/src/net/protocol.ts`.
+
+## Behaviour worth knowing
+
+- The server waits for the dice and the walk before it starts a bot's reading time (`room/pace.go`). Both sides take the length
+  of that animation from `internal/game/content/timing.json`.
+- A connected human has 90 s. A disconnected one has 20 s to come back, once; after that they are played for at the pace of a
+  bot until they return. The clock belongs to the roll, choice or card, so buying or borrowing does not restart it.
+  `deadline` covers humans only.
+- A room with nobody connected pauses and keeps its seats, then closes after 10 minutes, or after an hour in which no human does
+  anything. When every room is taken, the lobby or finished game abandoned longest (at least a minute) makes way for a new one.
+  While somebody is connected, a player missing from the lobby for a minute loses their seat.
+- The host can take anybody out of the lobby. A name already at the table gets a number.
+- If the host is away when a game ends, any player still connected may call the rematch.
+- Close codes: `4001` the same player connected elsewhere, `4002` the room closed, `4003` removed by the host, `4004` left as
+  asked (do not reconnect after any of these), `1012` the server is restarting, `1008` too many messages or no seat taken
+  within 30 s.
+- Limits are per IPv4 address or IPv6 /64, with a wider budget for each IPv6 /48.
+- Rooms open at once are limited too: 5 per IPv4 address or IPv6 /64, and 20 per /48. A room counts towards the address that
+  created it until it closes, even if that player has left. At the limit, the one of theirs that has been empty longest (at
+  least a minute) makes way, even with a game under way.
+- With `ORIGIN_KEY` set, every request without the key gets 403, so nobody can go round our own CloudFront distribution and forge
+  addresses. The one exception is `GET /healthz` from the machine itself, judged by the TCP connection and not by a header. To
+  change the key, set the old and new ones separated by a comma until the proxy sends the new one.
+- A table is sent at most 15 updates at once and then two a second, always ending with the latest state. Everyone at one address
+  shares 20 messages a second, on top of one a second kept for each seated player.
+- At startup and then every minute, even when nobody is here, the log gives the number of rooms, connections and refusals by kind.
+  A release reads the latest line to tell whether anybody is playing. The log never names players, rooms or addresses.
+- Run a single instance, or route by room, because rooms are not shared between processes.
+- Files are served uncompressed; let CloudFront compress them.

@@ -1,0 +1,145 @@
+.settings {
+  position: fixed;
+  top: var(--safe-top);
+  right: calc(32px + var(--safe-right));
+}
+
+.welcome {
+  position: fixed;
+  right: calc(32px + var(--safe-right));
+  bottom: calc(32px + var(--safe-bottom));
+  width: 372px;
+  max-height: calc(100dvh - 128px);
+}
+
+.logo {
+  width: 260px;
+}
+
+.logo svg {
+  display: block;
+  width: 100%;
+}
+
+.pitch {
+  margin-top: 20px;
+  color: var(--soft);
+}
+
+.error {
+  margin-top: 14px;
+  color: var(--lamplight);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.primary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.join {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+/* Level with the field, whose label is one line above it. */
+.join button {
+  margin-top: 28px;
+}
+
+.code {
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+.free {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 16px;
+  color: var(--quiet);
+  font-size: min(15px, 4.4vw); /* one line on the narrowest phones */
+}
+
+/* A full-sized target that takes no more room than its line. */
+.privacy {
+  margin: -11px -10px;
+  padding: 11px 10px;
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+.privacy:hover {
+  color: var(--plaster);
+}
+
+@media (orientation: portrait) and (max-width: 767px) {
+  .settings {
+    right: calc(12px + var(--safe-right));
+  }
+
+  .welcome {
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    max-height: calc(100dvh - 72px - var(--safe-top));
+    padding-bottom: var(--safe-bottom);
+  }
+
+  .logo {
+    width: 208px;
+  }
+
+  .pitch {
+    margin-top: 14px;
+    line-height: 1.4;
+  }
+}
+
+/* A phone on its side: a full-height column, tightened so that everything fits without scrolling. */
+@media (orientation: landscape) and (max-height: 559px) {
+  .settings {
+    right: auto;
+    left: calc(16px + var(--safe-left));
+  }
+
+  .welcome {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: calc(348px + var(--safe-right));
+    max-height: none;
+    padding-right: var(--safe-right);
+  }
+
+  .logo {
+    width: 128px;
+  }
+
+  .pitch {
+    display: none;
+  }
+
+  .primary {
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .join {
+    margin-top: 12px;
+    padding-top: 8px;
+  }
+
+  .free {
+    margin-top: 10px;
+  }
+}

@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""Turn a KML export of the "Little Map O' Wealth" Google map into the game's place list.
+
+Usage: import_places.py [--exclude names.txt] map.kml > backend/internal/game/content/places.json
+
+Private places on the map stay off the board and out of this repository: list them, one name to a line, in a file that is not
+committed and pass it with --exclude.
+"""
+import argparse
+import json
+import re
+import sys
+import unicodedata
+import xml.etree.ElementTree as ET
+
+NS = {"k": "http://www.opengis.net/kml/2.2"}
+CATEGORIES = {
+    "Restaurants": "restaurant",
+    "Hotels & Resorts": "hotel",
+    "Bars": "bar",
+    "Member's Clubs": "club",
+    "Harbours": "harbour",
+    "Private Airports, Hangars & Helipads": "airfield",
+    "Stores": "store",
+    "Other Places": "landmark",
+}  # AirBnB's is left out on purpose: private homes stay off the board.
+EXCLUDED = {"Invisible House"}  # a dream, not a hotel
+RENAMED = {
+    "5 The Piazza - Head for bathroom and knock on mirror": "5 The Piazza",
+    "ITC Grand Bharat, Delhi NCR- LEED Platinum all suite luxury retreat": "ITC Grand Bharat",
+    "Mr. White’s English Chophouse London Whitechapel": "Mr. White’s English Chophouse",
+    "Hotel Maria Cristina, a Luxury Collection Hotel, San Sebastian": "Hotel Maria Cristina",
+    "British Pullman, A Belmond Train, England": "British Pullman",
+    "CLUB DE GOLF FINCA CORTESIN": "Finca Cortesin Golf Club",
+    "Langdale Chase Hotel.": "Langdale Chase Hotel",
+}
+
+
+def slug(text):
+    ascii_text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", ascii_text.lower()).strip("-")
+
+
+def places(root, excluded):
+    seen = set()
+    for folder in root.iter(f"{{{NS['k']}}}Folder"):
+        category = CATEGORIES.get(folder.findtext("k:name", "", NS).strip())
+        for mark in folder.findall("k:Placemark", NS) if category else []:
+            raw = mark.findtext("k:name", "", NS).strip()
+            name = re.sub(r", (A|a) Belmond Hotel.*$", "", RENAMED.get(raw, raw))
+            if raw in excluded or slug(name) in seen:
+                continue
+            seen.add(slug(name))
+            lng, lat = mark.findtext(".//k:coordinates", "", NS).strip().split(",")[:2]
+            place = {"id": slug(name), "name": name, "category": category,
+                     "lat": round(float(lat), 4), "lng": round(float(lng), 4)}
+            note = mark.findtext("k:description", "", NS)
+            if stars := re.search(r"(\d) Michelin", note):
+                place["michelin"] = int(stars.group(1))
+            elif "knock on the mirror" in note:
+                place["note"] = "Knock on the mirror to get in."
+            yield place
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("map")
+    parser.add_argument("--exclude", type=argparse.FileType(encoding="utf-8"))
+    args = parser.parse_args()
+    private = {line.strip() for line in args.exclude} if args.exclude else set()
+    json.dump(list(places(ET.parse(args.map).getroot(), EXCLUDED | private)), sys.stdout, ensure_ascii=False, indent=1)
+    print()

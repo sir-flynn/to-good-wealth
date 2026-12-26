@@ -1,0 +1,38 @@
+.field {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.label {
+  color: var(--soft);
+  line-height: 1.5;
+}
+
+.input {
+  width: 100%;
+  height: 46px;
+  margin: 4px 0 0;
+  padding: 0 12px;
+  border: 1.5px solid var(--mauve);
+  border-radius: 0;
+  background: var(--plum);
+  color: var(--plaster);
+  appearance: none;
+}
+
+.input:focus-visible {
+  outline-offset: 0;
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--lamplight);
+}
+
+.problem {
+  margin-top: 6px;
+  color: var(--lamplight);
+  font-size: 15px;
+  line-height: 1.35;
+}

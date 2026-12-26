@@ -1,0 +1,14 @@
+[Unit]
+Description=First boot of the game server
+Wants=network-online.target
+After=network-online.target amazon-ssm-agent.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/tgw/bin/boot
+ExecStopPost=/opt/tgw/bin/boot-result
+# Less than CloudFormation's 30 minutes, so the reason still gets through.
+TimeoutStartSec=25min
+
+[Install]
+WantedBy=multi-user.target

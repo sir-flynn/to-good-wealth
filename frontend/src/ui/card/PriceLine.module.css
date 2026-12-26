@@ -1,0 +1,16 @@
+.price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+}
+
+.figure {
+  font-size: 30px;
+}
+
+@media (max-height: 720px) {
+  .figure {
+    font-size: 26px;
+  }
+}

@@ -1,0 +1,58 @@
+import { useEffect, useRef } from 'react'
+import type { GameState } from '../../net/protocol'
+import { useGame } from '../../net/store'
+import { view } from '../../scene/store'
+import { Button } from '../common/Button'
+import text from '../common/text.module.css'
+import { standings } from '../logic/standings'
+import { listOf, plural } from '../logic/words'
+import { StandingRow } from './StandingRow'
+import styles from './WinScreen.module.css'
+
+const NAMED = 3
+
+/** Sits to one side, so the dream itself stays in view. */
+export function WinScreen({ state, myId }: { state: GameState; myId: string }) {
+  const ref = useRef<HTMLHeadingElement>(null)
+  const send = useGame((s) => s.send)
+  const { winner } = state
+  const stamps = winner?.stamps ?? []
+  const dream = state.dreams.find((d) => d.id === winner?.dreamId)
+  const gone = !state.players.some((p) => p.id === state.winnerId)
+  const host = state.players.find((p) => p.id === state.hostId)
+
+  useEffect(() => ref.current?.focus({ preventScroll: true }), [])
+  useEffect(() => view(dream?.id ?? null), [dream?.id])
+  useEffect(() => () => view(null), [])
+
+  const places = stamps.slice(0, NAMED).map((stamp) => stamp.name)
+  const rest = stamps.length - places.length
+  return (
+    <section className={styles.screen} aria-labelledby="win-title">
+      <div className={styles.detail}>
+        <h1 id="win-title" ref={ref} tabIndex={-1}>
+          {state.winnerId === myId ? 'You' : (winner?.name ?? 'Somebody')} bought {dream?.name ?? 'the dream'}
+        </h1>
+        {gone && <p className={text.note}>The winner has left the table.</p>}
+        {dream && <p className={`${text.body} ${styles.blurb}`}>{dream.location}. {dream.blurb}</p>}
+        {places.length > 0 && (
+          <p className={`${text.body} ${styles.story}`}>
+            Lived a little on the way: {listOf(rest > 0 ? [...places, `${rest} more`] : places)}. That is{' '}
+            {plural(stamps.length, 'stamp')} in the passport.
+          </p>
+        )}
+        <ol className={styles.standings} aria-label="Final standings">
+          {standings(state).map((player) => <StandingRow key={player.id} player={player} state={state} />)}
+        </ol>
+      </div>
+      <div className={styles.buttons}>
+        {state.hostId === myId || !host?.connected ? (
+          <Button primary cue="ui-confirm" onClick={() => send({ type: 'rematch' })}>Play again together</Button>
+        ) : (
+          <p className={text.quiet}>{host.name} can start another game.</p>
+        )}
+        <Button cue="ui-cancel" onClick={() => send({ type: 'leave' })}>Leave</Button>
+      </div>
+    </section>
+  )
+}

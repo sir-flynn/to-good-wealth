@@ -1,0 +1,30 @@
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-bottom: 24px;
+}
+
+.steps h3,
+.heading {
+  font-size: 16px;
+}
+
+.steps p {
+  margin-top: 4px;
+  color: var(--soft);
+}
+
+.heading {
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.spaces li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 7px 0;
+  color: var(--soft);
+  line-height: 1.35;
+}

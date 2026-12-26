@@ -1,0 +1,20 @@
+import { useGame } from '../../net/store'
+import { IconButton } from './IconButton'
+import styles from './Notices.module.css'
+
+/** Trouble with the connection or a refused move. */
+export function Notices() {
+  const { status, error, clearError } = useGame()
+  const lost = status !== 'open'
+  return (
+    <div className={styles.notices} role="alert">
+      {lost && <p className={styles.notice}>Connection lost. Reconnecting, your place is safe.</p>}
+      {!lost && error && (
+        <p className={styles.notice}>
+          {error}
+          <IconButton icon="close" label="Dismiss" onClick={clearError} />
+        </p>
+      )}
+    </div>
+  )
+}

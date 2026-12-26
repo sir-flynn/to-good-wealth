@@ -1,0 +1,76 @@
+{
+  "ventures": [
+    {"title": "The Tuesday Arcade Club", "body": "Buys tired arcade machines, mends them on Tuesdays and sells them to people with large garages."},
+    {"title": "A lorryload of umbrellas", "body": "Bought in July and sold in November. They want backers before the clouds arrive."},
+    {"title": "Longcase and Daughters", "body": "Grandfather clocks, bought in house clearances and sold to people with high ceilings."},
+    {"title": "A slice of a field", "body": "Put money in now, and share the profit if the council lets somebody build on it."},
+    {"title": "Biscuit Coin", "body": "A new digital coin, backed by a warehouse of real biscuits. Dunking lowers the reserves."},
+    {"title": "The film with no name yet", "body": "A thriller set entirely in a car park. Backers share whatever it makes."},
+    {"title": "Tentshare", "body": "Collects tents left behind at festivals, washes them twice and hires them out again."},
+    {"title": "The Truffle Orchard", "body": "Two hundred oak trees, one trained pig and a share of the harvest."},
+    {"title": "Unclaimed luggage, by the crate", "body": "They buy it, open it and sell what is inside. Mostly it is phone chargers."},
+    {"title": "A second-hand carousel", "body": "Twenty-four painted horses in need of a summer job. Backers share the takings."},
+    {"title": "Moonlight Mushrooms", "body": "Rare mushrooms grown in a disused tunnel. The restaurants are said to be waiting."},
+    {"title": "The Hedgehog Tunnel Fund", "body": "Lend towards a crossing under the bypass, and be paid back from the toll. Hedgehogs go free."}
+  ],
+  "clues": [
+    {
+      "key": "contact",
+      "plain": ["You asked for the details", "You met them at a trade fair", "You answered their advert"],
+      "odd": [
+        {"text": "By message, out of the blue", "scam": "They had written to thousands of people that morning. It only takes a few replies.", "honest": "They were new, had no customers and were writing to everybody they could think of."},
+        {"text": "A call you did not expect", "scam": "A friendly voice is a tool of the trade, and this one had practised.", "honest": "It really was just a small firm with a phone and a list."},
+        {"text": "A new friend online", "scam": "The friendship was the first step. It is a cruel trick, and a common one.", "honest": "The friend was real, and a little too keen on the idea."}
+      ]
+    },
+    {
+      "key": "promise",
+      "plain": ["if it goes well", "hoped for", "not certain"],
+      "odd": [
+        {"text": "guaranteed", "scam": "Nobody can guarantee a big return. A promise costs nothing if you never mean to keep it.", "honest": "Somebody got carried away writing the leaflet. It was never truly certain."},
+        {"text": "with no risk", "scam": "Every investment has some risk. Saying otherwise is there to stop you looking for it.", "honest": "There was a risk. They believed in it so much that they forgot to say so."}
+      ]
+    },
+    {
+      "key": "deadline",
+      "plain": ["Whenever you are ready", "Any time this month", "After you have read it all"],
+      "odd": [
+        {"text": "Today, or it is gone", "scam": "The rush was made up. Hurry leaves no time to think or to ask anybody.", "honest": "The deadline was real. They had to pay for the goods that evening."},
+        {"text": "In the next hour", "scam": "There was no clock. The hurry was there to keep you from checking.", "honest": "An auction started at noon, and they had left the money rather late."}
+      ]
+    },
+    {
+      "key": "payment",
+      "plain": ["Card, to the firm", "Bank transfer, to the firm", "In stages, with receipts"],
+      "odd": [
+        {"text": "To a person, not the firm", "scam": "The account belonged to nobody you had heard of, and was empty by teatime.", "honest": "The firm was so new that its bank account had not opened yet."},
+        {"text": "Partly as a release fee", "scam": "A fee before you can have your own money is a sign on its own. There is usually another fee after it.", "honest": "It was an ordinary joining fee with an unfortunate name."},
+        {"text": "In cash only", "scam": "Cash leaves no trail, so there was nothing for the bank to follow or bring back.", "honest": "They were old-fashioned, and did give a receipt."}
+      ]
+    },
+    {
+      "key": "secrecy",
+      "plain": ["Anybody you like", "Talk it over at home", "Ask an adviser first"],
+      "odd": [
+        {"text": "Nobody, please", "scam": "A friend might have spotted it, which is why they asked you not to tell one.", "honest": "They were worried about a rival copying the idea."},
+        {"text": "Keep it between us", "scam": "Secrets keep people on their own, and that is where scams work best.", "honest": "It had not been announced yet, and they were nervous about it."}
+      ]
+    }
+  ],
+  "checks": [
+    {"clean": true, "title": "On the official register", "body": "The name is listed, and nobody has complained about it.", "wrong": "The check found a real firm. These people had borrowed its name, which is a trick that fools professionals too."},
+    {"clean": true, "title": "The paperwork looks right", "body": "The address exists, the accounts are filed and somebody answered the phone.", "wrong": "The paperwork was a very good copy. A check improves your odds, but it cannot catch everything."},
+    {"clean": false, "title": "Not on the official register", "body": "Firms that take investments should be listed. This name is not.", "wrong": "It was registered after all, and the list was a week behind."},
+    {"clean": false, "title": "Something does not match", "body": "The address belongs to a different business, and nobody there knows the name.", "wrong": "They had moved, and had forgotten to tell anybody."}
+  ],
+  "endings": [
+    {"kind": "scam", "title": "It was a scam", "body": "The website has gone and the number rings out. There was never any business behind it."},
+    {"kind": "scam", "title": "It was a scam", "body": "The office turned out to be a photograph of an office. Other people have reported it too."},
+    {"kind": "scam", "title": "It was a scam", "body": "The money went in and never went anywhere else. The people behind it are using a new name now."},
+    {"kind": "paid", "title": "It was genuine", "body": "Some months later it paid out as described, with a handwritten thank you."},
+    {"kind": "paid", "title": "It was genuine", "body": "Real people, real work and a real profit. The newsletter was longer than it needed to be."},
+    {"kind": "paid", "title": "It was genuine", "body": "It did what it said it would. Backers were paid, and one was sent a cake."},
+    {"kind": "flop", "title": "Genuine, but it fell short", "body": "They were honest and they tried hard. The customers had other plans."},
+    {"kind": "flop", "title": "Genuine, but it fell short", "body": "Costs went up and sales did not. Everybody got back a fair share of what was left."}
+  ]
+}

@@ -1,0 +1,39 @@
+import type { GameState, Loan, Player } from '../../net/protocol'
+import { money } from '../../net/money'
+import { repayLimit } from './loans'
+import { dreamGap, dreamOf } from './progress'
+import { listOf, plural } from './words'
+
+/** The one thing worth aiming for this turn, in plain words. */
+export function rollHint(me: Player, state: GameState): string {
+  if (me.ring === 'inner') {
+    const { passive, expenses } = me.finances
+    const gap = Math.max(1, expenses - passive + 1)
+    if (passive === 0) return 'Roll to move. Buy things that pay you every month until they cover your expenses.'
+    return `Roll to move. Another ${money(gap)} a month of passive income gets you out of The Grind.`
+  }
+  const dream = dreamOf(state, me)
+  if (!dream) return 'Roll to move.'
+  const gap = dreamGap(me, dream)
+  if (gap.cash === 0 && gap.stamps === 0) return `You can buy ${dream.name}. Reach or pass its space to do it.`
+  const needs = [gap.cash > 0 ? `${money(gap.cash)} more` : '', gap.stamps > 0 ? plural(gap.stamps, 'more stamp') : '']
+  const where = gap.stamps > 0 ? ' Hotels and visits give a stamp: the lit aeroplane spaces are visits.' : ''
+  return `Roll to move. ${dream.name} needs ${listOf(needs.filter(Boolean))}.${where}`
+}
+
+const saving = (loan: Loan, me: Player) => {
+  const amount = repayLimit(loan, me.cash)
+  return (loan.payment * amount) / loan.balance
+}
+
+/** Points out the loan whose repayment would save most, once the player's cash covers it. */
+export function repayHint(me: Player): string | null {
+  if (me.ring === 'outer') return null
+  const best = me.loans.reduce<{ loan: Loan; saves: number } | null>((found, loan) => {
+    const saves = saving(loan, me)
+    return saves > (found?.saves ?? 0) ? { loan, saves } : found
+  }, null)
+  if (!best) return null
+  const { loan, saves } = best
+  return `Repaying ${loan.id === 'bank' ? `${money(repayLimit(loan, me.cash))} to the bank` : `your ${loan.name.toLowerCase()}`} would cut expenses by ${money(saves)} a month. See Money and loans.`
+}

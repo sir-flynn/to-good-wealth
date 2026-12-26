@@ -1,0 +1,63 @@
+import type { Card, GameState, Player } from '../../net/protocol'
+import { CheckFirst } from '../approach/ApproachChoice'
+import { ApproachFacts } from '../approach/ApproachFacts'
+import type { IconName } from '../common/icons'
+import text from '../common/text.module.css'
+import { CoverNote } from '../insurance/CoverNote'
+import { SellerNote } from '../haggling/SellerNote'
+import { isBought, isDeal } from '../logic/cardMoney'
+import { cardMoves } from '../logic/cardMoves'
+import { takenCopy } from '../logic/takenCopy'
+import { Stage } from '../turn/Stage'
+import type { ActionSender } from '../turn/useAction'
+import { CardActions } from './CardActions'
+import styles from './CardStage.module.css'
+import { CompanyFacts } from './CompanyFacts'
+import { DealFacts } from './DealFacts'
+import { DreamNote } from './DreamNote'
+import { HardshipNote } from './HardshipNote'
+import { MonthlyLine } from './MonthlyLine'
+import { PriceLine } from './PriceLine'
+import { ShareFacts } from './ShareFacts'
+import { useDreamInView } from './useDreamInView'
+
+interface Props extends ActionSender { card: Card; state: GameState; me: Player }
+
+export function CardStage({ card, state, me, act, busy }: Props) {
+  useDreamInView(card, state)
+  const mine = state.turnId === me.id
+  const moves = cardMoves(card, state, me)
+  const taken = mine && takenCopy(card, me.id)
+  const icon: IconName = card.place ? `place:${card.place.category}` : card.effect === 'float' ? 'kind:venture' : `kind:${card.kind}`
+
+  return (
+    <Stage
+      title={card.title}
+      icon={icon}
+      actions={moves.finish && <CardActions card={card} state={state} me={me} moves={moves} act={act} busy={busy} />}
+    >
+      <p className={`${text.body} ${styles.story}`}>{card.body}</p>
+      <SellerNote card={card} mine={mine} />
+      {card.kind === 'company' && <CompanyFacts card={card} />}
+      {card.approach && mine ? (
+        <div className={styles.price}>
+          <PriceLine card={card} />
+          <CheckFirst approach={card.approach} me={me} act={act} busy={busy} />
+        </div>
+      ) : <PriceLine card={card} />}
+      <CoverNote card={card} mine={mine} />
+      <MonthlyLine card={card} />
+      {!isBought(card) && <HardshipNote state={state} myId={me.id} />}
+      {taken && <p className={text.note}>{taken}</p>}
+      {card.approach && (
+        <ApproachFacts card={card} approach={card.approach} watching={mine ? undefined : state.players.find((p) => p.id === state.turnId)?.name} />
+      )}
+      {isDeal(card) && <DealFacts card={card} me={me} mine={mine} />}
+      {card.kind === 'shares' && <ShareFacts card={card} />}
+      {card.kind === 'dream' && mine && !moves.accept && <DreamNote state={state} me={me} />}
+      {card.kind === 'market' && moves.finish && moves.sells.length === 0 && (
+        <p className={text.quiet}>You own nothing this buyer wants.</p>
+      )}
+    </Stage>
+  )
+}

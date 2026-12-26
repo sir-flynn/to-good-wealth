@@ -1,0 +1,138 @@
+#!/usr/bin/env bash
+# Rehearses the owner's deploy.sh against a pretend AWS. Needs only bash, jq and openssl. Takes a few seconds.
+set -Eeuo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+infra=$(dirname "$here")
+FAKE=$(mktemp -d)
+export FAKE POLL_SECONDS=0
+export AWS_ACCESS_KEY_ID=stray AWS_PROFILE=default # deploy.sh must ignore both
+. "$here/checks.sh"
+. "$infra/settings.env"
+trap 'rm -rf "$FAKE"' EXIT
+
+mkdir -p "$FAKE"/{bin,stacks,bucket/bundles,parameters/tgw,parameters/aws/service/ami-amazon-linux-latest}
+cp "$here/fakes/aws-owner" "$FAKE/bin/aws"
+case $OSTYPE in
+  msys | cygwin) # see lib/windows.sh: the stand-in needs the same help
+    printf '#!/bin/bash\nexec "%s" --binary "$@"\n' "$(command -v jq)" >"$FAKE/bin/jq"
+    PATH=$FAKE/bin:$PATH
+    FAKE=$(cygpath --mixed "$FAKE")
+    ;;
+  *) PATH=$FAKE/bin:$PATH ;;
+esac
+echo "$ACCOUNT_ID $OWNER_ARN" >"$FAKE/identity"
+: >"$FAKE/server"
+echo ami-0123456789abcdef0 >"$FAKE/parameters/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64"
+commit=$(printf '%040d' 7)
+
+# deploy ANSWER ARGUMENTS... runs deploy.sh, giving ANSWER to whatever it asks.
+deploy() {
+  local answer=$1
+  shift
+  "$infra/deploy.sh" "$@" <<<"$answer" >"$FAKE/output" 2>&1
+}
+said() { grep -q -- "$1" "$FAKE/output" || { cat "$FAKE/output"; false; }; }
+asked() { [ "$(jq -r --arg k "$2" '.[] | select(.ParameterKey == $k) | .ParameterValue // "kept"' "$FAKE/asked-$1.json")" = "$3" ]; }
+sent() { grep -q -- "$1" "$FAKE/on-server"; }
+last_sent() { grep -q -- "$1" <<<"$(tail -n 1 "$FAKE/on-server")"; }
+stored_key() { cat "$FAKE/parameters/tgw/origin-key"; }
+carried_out() { [ "$(wc -l <"$FAKE/executed")" -eq "$1" ]; }
+# next_change ACTION REPLACEMENT PROPERTY describes what the next change set does to the server.
+next_change() {
+  jq -n --arg a "$1" --arg r "$2" --arg p "$3" '{Status: "CREATE_COMPLETE", Changes: [{ResourceChange: {Action: $a,
+    LogicalResourceId: "Server", ResourceType: "AWS::EC2::Instance", Replacement: $r, Scope: ["Properties"],
+    Details: [{Target: {Attribute: "Properties", Name: $p}}]}}]}' >"$FAKE/next-change.json"
+}
+
+step 'Whose account'
+echo "999999999999 arn:aws:iam::999999999999:user/flynn" >"$FAKE/identity"
+check 'another account is refused' not deploy '' key
+check 'and says why' said 'is for account 999999999999'
+echo "$ACCOUNT_ID arn:aws:iam::$ACCOUNT_ID:root" >"$FAKE/identity"
+check 'another sign-in is refused' not deploy '' key
+check 'nothing else was asked of either' not grep -qv get-caller-identity "$FAKE/calls"
+echo "$ACCOUNT_ID $OWNER_ARN" >"$FAKE/identity"
+
+step 'First time'
+next_change Add '' ''
+check 'the foundation deploys' deploy '' foundation
+check 'for the right repository' asked tgw-foundation GitHubSubject "$GITHUB_SUBJECT"
+check 'labelled with the project' grep -q -- '--tags Key=Project,Value=to-good-wealth' "$FAKE/calls"
+check 'the server needs a key first' not deploy '' game
+check 'the key is made' deploy '' key
+key=$(stored_key)
+check 'and is long' test ${#key} = 64
+check 'a second time changes nothing' deploy '' key
+check 'it is still the same' test "$(stored_key)" = "$key"
+check 'a bundle that is not stored is refused' not deploy '' first-bundle "$commit"
+touch "$FAKE/bucket/bundles/$commit.tar.gz"
+check 'a stored one is chosen' deploy '' first-bundle "$commit"
+check 'the pointer names it' test "$(cat "$FAKE/bucket/current")" = "$commit"
+echo ROLLBACK_COMPLETE >"$FAKE/stacks/tgw-game"
+check 'after a failed first try another bundle can be chosen' deploy '' first-bundle "$commit"
+check 'and it says to delete the failed stack' said 'delete the tgw-game stack'
+check 'the server is refused until then' not deploy owner@example.com game
+check 'and says why' said 'never finished being created'
+echo REVIEW_IN_PROGRESS >"$FAKE/stacks/tgw-game"
+check 'so it can when the stack was only prepared' deploy '' first-bundle "$commit"
+check 'an alert address on the domain is refused' not deploy "me@$DOMAIN" game
+check 'the server deploys' deploy owner@example.com game
+check 'with the address given' asked tgw-game AlertEmail owner@example.com
+check 'in the first zone' asked tgw-game ActiveSubnet A
+hash=$(jq -r '.[] | select(.ParameterKey == "ServerFilesHash").ParameterValue' "$FAKE/asked-tgw-game.json")
+check 'its scripts are stored under their own hash' test "$(sha256sum "$FAKE/bucket/server/$hash.tar.gz" | cut -d ' ' -f 1)" = "$hash"
+echo i-0old >"$FAKE/server"
+check 'the site deploys without asking for the address again' deploy '' edge
+check 'with the key' asked tgw-edge OriginKey "$key"
+check 'choosing a first bundle is now refused' not deploy '' first-bundle "$commit"
+
+step 'Everyday changes'
+next_change Modify False SecurityGroupIds
+before=$(wc -l <"$FAKE/executed")
+check 'a restart is not done without a yes' not deploy no game
+check 'and is announced' said 'may be RESTARTED'
+check 'nothing was carried out' carried_out "$before"
+check 'the change set is dropped' test -s "$FAKE/dropped"
+check 'releases were blocked meanwhile' sent 'hold start'
+check 'and are allowed again' last_sent 'hold end'
+check 'a yes carries it out' deploy yes game
+check 'the image stays pinned' asked tgw-game ImageId kept
+next_change Modify Conditional UserData
+check 'an edited boot script alone is refused' not deploy yes game
+check 'and says why' said 'boot script has changed'
+jq 'map(if .ParameterKey == "ServerFilesHash" then .ParameterValue = "0" else . end)' "$FAKE/live-tgw-game.json" >"$FAKE/live"
+mv "$FAKE/live" "$FAKE/live-tgw-game.json"
+check 'so are changed server scripts' not deploy yes game
+check 'and says what to do' said 'Add --replace-server'
+
+step 'Replacing the server'
+next_change Modify True SubnetId
+touch "$FAKE/fail"
+check 'a replacement that fails is reported' not deploy yes game --replace-server
+check 'with the reason' said 'Failed to receive 1 resource signal'
+check 'the game was stopped politely first' sent 'hold stop-game'
+check 'and started again after' last_sent 'hold end'
+rm "$FAKE/fail"
+check 'one that works moves to the other zone' deploy yes game --replace-server
+check 'which is B' asked tgw-game ActiveSubnet B
+check 'and the next goes back' deploy yes game --replace-server
+check 'to A' asked tgw-game ActiveSubnet A
+
+step 'Changing the key'
+next_change Modify False DistributionConfig
+check 'the new key joins the old' deploy '' rotate-key begin
+check 'after it' test "$(stored_key | cut -d , -f 1)" = "$key"
+new=$(stored_key | cut -d , -f 2)
+check 'a second start is refused' not deploy '' rotate-key begin
+check 'CloudFront gets the new one' deploy "$(printf 'yes\nyes')" edge
+check 'and only that' asked tgw-edge OriginKey "$new"
+check 'the old one goes' deploy yes rotate-key finish
+check 'and it says to release once more' said 'Now do a full release'
+check 'leaving the new' test "$(stored_key)" = "$new"
+check 'no key was ever on a command line' not grep -q -e "$key" -e "$new" "$FAKE/calls"
+
+step 'Protection'
+check 'all three stacks' deploy '' protect
+check 'are protected' test "$(sort "$FAKE/protected" | tr '\n' ' ')" = 'tgw-edge tgw-foundation tgw-game '
+
+printf '\nThe rehearsal passed.\n'

@@ -1,0 +1,27 @@
+import { finish, PATTERN } from '../../sculpt/finish'
+
+const stone = { pattern: PATTERN.stone }
+
+export const honeyStone = finish('#cfae80', 0.88, stone)
+export const dressedStone = finish('#dfc6a0', 0.8, stone)
+export const stoneSlate = finish('#9a8a74', 0.9, stone)
+export const stoneSlateDark = finish('#918170', 0.9, stone)
+export const slateRidge = finish('#b09f88', 0.9)
+export const cobbles = finish('#ab9698', 0.85, stone)
+export const gravel = finish('#bda294', 0.95, stone)
+export const sand = finish('#cdb39c', 0.95)
+export const rakedSand = finish('#c4a994', 0.95)
+export const grass = finish('#6f7a5e', 0.95)
+export const hedge = finish('#5c6a50', 0.85)
+export const oakLeaf = finish('#727c58', 0.8)
+export const doorPaint = finish('#4f6259', 0.55)
+export const whitePaint = finish('#e9dfe2', 0.5)
+export const lead = finish('#8a8094', 0.45, { metalness: 0.3 })
+export const vane = finish('#c99a5b', 0.35, { metalness: 0.5 })
+export const clockFace = finish('#f0e2cf', 0.5, { glow: 0.9 })
+export const poleRed = finish('#a9584f', 0.5)
+export const poleBlue = finish('#5b6390', 0.5)
+export const straw = finish('#c9a868', 0.95)
+export const tyre = finish('#32293b', 0.8)
+export const lorryPaint = finish('#53336d', 0.35, { metalness: 0.2 })
+export const boxGlass = finish('#3b3350', 0.15, { metalness: 0.4, glow: 0.35 })

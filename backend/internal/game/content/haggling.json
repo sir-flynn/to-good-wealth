@@ -1,0 +1,53 @@
+{
+  "clues": [
+    {"mood": "eager", "body": "The seller starts a new job abroad in three weeks."},
+    {"mood": "eager", "body": "It has been for sale since last spring. The advert has been reworded twice."},
+    {"mood": "eager", "body": "The seller has already bought their next venture and is paying for both."},
+    {"mood": "eager", "body": "A buyer pulled out on Monday. The seller would rather not talk about Monday."},
+    {"mood": "eager", "body": "Two brothers own it and no longer speak. Both would like it gone."},
+    {"mood": "eager", "body": "The seller answered on the first ring and asked how soon you could pay."},
+    {"mood": "eager", "body": "The seller has a tax bill due, and has mentioned the date twice."},
+    {"mood": "eager", "body": "The seller says there is no rush, then asks if you are free this afternoon."},
+    {"mood": "ordinary", "body": "The seller would like a fair price and has looked up what one is."},
+    {"mood": "ordinary", "body": "It came up for sale last week. The seller is pleasant and in no particular hurry."},
+    {"mood": "ordinary", "body": "The seller has a number in mind, and a slightly lower one they would rather not mention."},
+    {"mood": "ordinary", "body": "The agent says sensible offers are welcome, and leans on the word sensible."},
+    {"mood": "ordinary", "body": "The seller plans to move on by the summer, if the price is about right."},
+    {"mood": "ordinary", "body": "One other person has been to look. They liked it, but they like everything."},
+    {"mood": "ordinary", "body": "The seller laughs when you mention money, then stops and asks how much."},
+    {"mood": "firm", "body": "The seller is not sure they want to sell at all."},
+    {"mood": "firm", "body": "Three people are coming to look this afternoon, and one is bringing a tape measure."},
+    {"mood": "firm", "body": "It went up for sale this morning. The phone has not stopped."},
+    {"mood": "firm", "body": "The seller does not need the money, and finds a way to tell you so."},
+    {"mood": "firm", "body": "The seller turned down an offer yesterday and is still cross about it."},
+    {"mood": "firm", "body": "The advert says no offers. It says it twice."},
+    {"mood": "firm", "body": "The seller would happily keep it for another ten years."},
+    {"mood": "eager", "deal": "One-bed flat", "body": "The van is booked and the kettle is already packed."},
+    {"mood": "eager", "deal": "Three terraces in a row", "body": "The seller has reserved a bungalow and talks of nothing else."},
+    {"mood": "eager", "deal": "Half-finished flats", "body": "The bank rings the builder twice a day. He has stopped picking up."},
+    {"mood": "eager", "deal": "Concept cafe", "body": "The owner's flights are booked. The passport is on the counter."},
+    {"mood": "firm", "deal": "Tired guest house", "body": "The price was cut last month. The seller says it will not be cut again."}
+  ],
+  "replies": {
+    "yes": [
+      "There is a pause, a sigh and then a nod.",
+      "The seller says yes and puts the kettle on.",
+      "You have a deal, says the seller, and shakes your hand."
+    ],
+    "meet": [
+      "The seller winces, then writes a different number on the back of an envelope.",
+      "Not quite, says the seller, but they would like to get this done.",
+      "The seller goes to ring their sister, and comes back with a new price."
+    ],
+    "firm": [
+      "The seller smiles and says the price is the price.",
+      "No, says the seller, quite kindly.",
+      "The seller repeats the asking price, slightly slower."
+    ],
+    "gone": [
+      "The seller says goodbye. By teatime it belongs to somebody else.",
+      "The seller has taken a better offer, which was not difficult to find.",
+      "The seller thanks you for your time and sells it to the next caller."
+    ]
+  }
+}

@@ -1,0 +1,84 @@
+.players {
+  margin-top: 24px;
+}
+
+.title {
+  margin-bottom: 4px;
+  font-size: 16px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 60px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.colour {
+  flex: none;
+  width: 12px;
+  height: 36px;
+}
+
+.who {
+  flex: 1;
+  min-width: 0;
+}
+
+.line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  line-height: 1.35;
+}
+
+.name {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tag {
+  flex: none;
+  color: var(--quiet);
+  font-size: 14px;
+}
+
+/* One line each, so a full table still fits beside the start button. */
+.detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--soft);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.change {
+  display: none;
+}
+
+/* Upright phones keep the choices further down the page. */
+@media (orientation: portrait) and (max-width: 767px) {
+  .change {
+    display: block;
+    flex: none;
+    min-height: 44px;
+    padding-inline: 14px;
+  }
+}
+
+.room {
+  margin-top: 10px;
+  color: var(--quiet);
+  font-size: 15px;
+}
+
+@media (orientation: landscape) and (max-width: 959px), (orientation: landscape) and (max-height: 559px) {
+  .players {
+    margin-top: 14px;
+  }
+}

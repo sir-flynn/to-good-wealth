@@ -1,0 +1,53 @@
+# Design direction: Dusk terrace
+
+Chosen by the owner on 2026-12-24 from the design canvas. References in `design/`: `dusk-terrace/board.jpg` (target picture),
+`dusk-terrace/Dusk.dc.html` (interface over it), `dusk-terrace/scene/` (three.js source of that picture), `logo/Logos.dc.html` (use logo 1, House and sun).
+
+**Idea:** the board is the terrace of a low modern desert house on still water, half an hour after sunset. Stone, timber, glass and water, never a boxed game.
+Kinds of space differ by inlaid icon and a restrained change of material, not by bright fills. Purple anchors everything. No alcohol imagery in the brand.
+
+| Token | Hex | Use |
+| --- | --- | --- |
+| `--dusk` | `#2E1A47` | panels, night, text on light |
+| `--plum` | `#53336D` | stone, secondary surfaces |
+| `--mauve` | `#A183A6` | stone, quiet lines |
+| `--plaster` | `#F4E9EF` | text on dark, light stone |
+| `--lamplight` | `#FFB469` | the one accent: the active space, the main button, money progress |
+
+**Type:** Krona One (titles, prices, big numbers) and Albert Sans Variable (everything else, tabular figures for money), via @fontsource. Krona's W
+overlaps itself at large sizes, so the logo uses the redrawn paths in `Logos.dc.html`.
+**Interface:** flat dusk panels with square corners; the card has a thin plaster roofline overhanging its left edge, like the house. Left-aligned text.
+Sentence case, no all-caps labels, no eyebrow text, no middle-dot metadata, no arrows on buttons, no emoji, no gradient decoration. Buttons say what
+happens ("Go for dinner", "Stay in"). Money: `£12,400`. AA contrast at every time of day (panels stay opaque enough), visible focus.
+
+## Day, night and weather
+A full day passes every 90 seconds: dawn, day, dusk, night, with dusk longest because it is the signature. Weather drifts between clear, breeze, haze, light rain
+and a rare storm. Both are pure functions of the wall clock and the room code, so every player sees the same sky with no extra messages.
+Icons, pieces and the active space must stay easy to read at every moment. Lamps in the house come on at dusk. Purely atmospheric: it never affects the rules.
+Settings can hold the sky at dusk or turn weather off. `prefers-reduced-motion` starts with dusk held and weather off.
+
+Sound: a mute button is always on screen. Laptops show the name of the track with music on or off and next track; phones have the same at the top of Settings. Each scene draws at random from a short playlist (`frontend/src/audio/playlists.ts`). No vocals, ever.
+
+## Dreams and scenery
+Each of the 30 dreams is a small sculpted model of the real thing, checked against photographs or published measurements where they could be found. They are one family:
+- the same dark stone plinth, 3 units square; nothing taller than 2.2, at most 25,000 triangles (9,000 on Low);
+- people of 0.1 to 0.19 units, without features; doors and furniture to match, with a prop enlarged only when it must read from the board;
+- muted finishes from `sculpt/palette.ts` or the dream's own `finishes.ts`, lamplight in the windows from dusk, no brands, no likenesses;
+- water glitters but never flares white.
+
+Six stand on plots around the board. The large yacht and the house are scenery and always there, with a low shore of hills and lit houses across the lake.
+The lobby pictures are all drawn at dusk from one side by a script (see the frontend README), so they compare fairly.
+
+## Playing pieces
+Twenty-two small sculpted pieces (list in `protocol.ts`) in the owner's colour, from a muted set of eight. Real proportions first, and the colour must hold at night. The selector is quick: a visual grid in four groups with a large live
+preview, one tap to choose, a "Surprise me" button, and the last choice remembered.
+
+## Screens
+Two real layouts, not one squeezed. **Laptop:** board fills the window, players along the top, card and finances at the right. **Phone, portrait:** board on top,
+a compact status bar, the card as a bottom sheet within thumb reach, finances and players behind buttons. **Phone, landscape:** board left, narrow action column right.
+Tablets take whichever fits. Touch targets at least 44 px, safe-area insets respected, one finger orbits, two fingers zoom.
+
+## Graphics quality
+Auto (default), Low, Medium, High, Ultra. Auto starts from the device and steps down or up on measured frame time. Low must run on a five-year-old laptop or phone.
+On Low and Medium, dreams across the water use their light versions; on Medium the one being looked at is drawn in full.
+A wide window shows four of the six dreams at rest. The camera goes over to a dream while its card is up, when its name is pressed beside your money, and when it is won, and every plot is looked at from a side with no other dream behind it.

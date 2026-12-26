@@ -1,0 +1,31 @@
+.seller {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Where the question mark's explanation hangs from. */
+.seller p,
+.offers p {
+  position: relative;
+}
+
+.offers {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.offer {
+  text-align: left;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 12px;
+}
+
+.note {
+  font-size: 14px;
+  font-weight: 400;
+}

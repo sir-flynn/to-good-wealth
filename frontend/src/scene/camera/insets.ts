@@ -1,0 +1,33 @@
+import type { Layout } from '../../ui/useLayout'
+import { type Insets, NO_INSETS } from './framing'
+
+export type Screen = 'welcome' | 'lobby' | 'game' | 'over'
+
+const TABLET = 768
+/** The most of a phone's height that the win panel takes, as in WinScreen.module.css. */
+const WIN_PANEL = 0.72
+
+/** Before a game a phone's canvas gets only the space its panels leave, so panels stand in front of the wider layouts alone. */
+function beforeTheGame(layout: Layout, screen: Screen, width: number, closeUp: boolean): Insets {
+  if (layout === 'portrait' && width >= TABLET) return { ...NO_INSETS, bottom: screen === 'welcome' ? 580 : 690 }
+  if (layout !== 'laptop') return NO_INSETS
+  if (closeUp) return { ...NO_INSETS, left: 340, right: 420 }
+  // the board runs a little way under the panels, which keeps the horizon in the picture
+  return screen === 'welcome' ? { ...NO_INSETS, right: 300 } : { ...NO_INSETS, left: 150, right: 200 }
+}
+
+function overTheWin(layout: Layout, width: number, height: number): Insets {
+  if (layout === 'portrait') return { ...NO_INSETS, bottom: height * (width < TABLET ? WIN_PANEL : 0.6) }
+  return { ...NO_INSETS, left: Math.min(480, width * 0.57) }
+}
+
+/** What the interface covers on each screen. */
+export function insetsFor(screen: Screen, layout: Layout, width: number, height: number, closeUp: boolean, covered: number | null = null): Insets {
+  if (screen === 'over') return overTheWin(layout, width, height)
+  if (screen !== 'game') return beforeTheGame(layout, screen, width, closeUp)
+  if (layout === 'portrait') return width < TABLET
+    ? { ...NO_INSETS, top: 60, bottom: covered ?? Math.min(420, height * 0.48) }
+    : { ...NO_INSETS, top: 60, bottom: 260 }
+  if (layout === 'landscape') return { ...NO_INSETS, right: Math.min(340, width * 0.45) }
+  return { ...NO_INSETS, top: 64, right: 352, bottom: 128 }
+}

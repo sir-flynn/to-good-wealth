@@ -1,0 +1,26 @@
+[
+  {"name": "Barista", "salary": 1900, "tax": 230, "living": 780, "perChild": 90, "savings": 3500, "loans": [
+    {"id": "student", "name": "Student loan", "balance": 9000, "payment": 45}, {"id": "card", "name": "Credit card", "balance": 1500, "payment": 45}]},
+  {"name": "Florist", "salary": 2150, "tax": 290, "living": 860, "perChild": 100, "savings": 3500, "loans": [
+    {"id": "car", "name": "Van finance", "balance": 4000, "payment": 110}, {"id": "card", "name": "Credit card", "balance": 1500, "payment": 45}]},
+  {"name": "Postie", "salary": 2350, "tax": 340, "living": 780, "perChild": 110, "savings": 3100, "loans": [
+    {"id": "home", "name": "Mortgage", "balance": 68000, "payment": 340}, {"id": "card", "name": "Credit card", "balance": 2000, "payment": 60}]},
+  {"name": "Paramedic", "salary": 2950, "tax": 510, "living": 900, "perChild": 130, "savings": 3400, "loans": [
+    {"id": "home", "name": "Mortgage", "balance": 82000, "payment": 410}, {"id": "car", "name": "Car finance", "balance": 5000, "payment": 130}, {"id": "card", "name": "Credit card", "balance": 2000, "payment": 60}]},
+  {"name": "Primary school teacher", "salary": 3050, "tax": 540, "living": 920, "perChild": 130, "savings": 3000, "loans": [
+    {"id": "home", "name": "Mortgage", "balance": 88000, "payment": 440}, {"id": "student", "name": "Student loan", "balance": 18000, "payment": 90}, {"id": "card", "name": "Credit card", "balance": 2000, "payment": 60}]},
+  {"name": "Electrician", "salary": 3500, "tax": 670, "living": 1050, "perChild": 150, "savings": 2900, "loans": [
+    {"id": "home", "name": "Mortgage", "balance": 100000, "payment": 500}, {"id": "car", "name": "Van finance", "balance": 8000, "payment": 200}, {"id": "card", "name": "Credit card", "balance": 2500, "payment": 75}]},
+  {"name": "Vet", "salary": 4300, "tax": 930, "living": 1250, "perChild": 180, "savings": 2800, "loans": [
+    {"id": "home", "name": "Mortgage", "balance": 126000, "payment": 630}, {"id": "car", "name": "Car finance", "balance": 7000, "payment": 180}, {"id": "student", "name": "Student loan", "balance": 30000, "payment": 150}]},
+  {"name": "Train driver", "salary": 4700, "tax": 1080, "living": 1400, "perChild": 190, "savings": 3100, "loans": [
+    {"id": "home", "name": "Mortgage", "balance": 140000, "payment": 700}, {"id": "car", "name": "Car finance", "balance": 9000, "payment": 220}, {"id": "card", "name": "Credit card", "balance": 3000, "payment": 90}]},
+  {"name": "Software engineer", "salary": 5300, "tax": 1300, "living": 1550, "perChild": 210, "savings": 2700, "loans": [
+    {"id": "home", "name": "Mortgage", "balance": 160000, "payment": 800}, {"id": "student", "name": "Student loan", "balance": 24000, "payment": 120}, {"id": "card", "name": "Credit card", "balance": 4000, "payment": 120}]},
+  {"name": "Solicitor", "salary": 6400, "tax": 1750, "living": 1850, "perChild": 250, "savings": 3400, "loans": [
+    {"id": "home", "name": "Mortgage", "balance": 190000, "payment": 950}, {"id": "car", "name": "Car finance", "balance": 13000, "payment": 320}, {"id": "card", "name": "Credit card", "balance": 5000, "payment": 150}]},
+  {"name": "GP", "salary": 7600, "tax": 2300, "living": 2100, "perChild": 290, "savings": 3400, "loans": [
+    {"id": "home", "name": "Mortgage", "balance": 224000, "payment": 1120}, {"id": "car", "name": "Car finance", "balance": 14000, "payment": 350}, {"id": "student", "name": "Student loan", "balance": 40000, "payment": 200}]},
+  {"name": "Airline pilot", "salary": 9200, "tax": 2950, "living": 2500, "perChild": 340, "savings": 4000, "loans": [
+    {"id": "home", "name": "Mortgage", "balance": 270000, "payment": 1350}, {"id": "car", "name": "Car finance", "balance": 20000, "payment": 480}, {"id": "card", "name": "Credit card", "balance": 7000, "payment": 210}]}
+]

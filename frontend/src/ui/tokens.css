@@ -1,0 +1,137 @@
+:root {
+  --dusk: #2e1a47;
+  --plum: #53336d;
+  --mauve: #a183a6;
+  --plaster: #f4e9ef;
+  --lamplight: #ffb469;
+
+  /* Quieter text on dusk, and the hairline between things on it. */
+  --soft: #e3d3e2;
+  --quiet: #cdb9d0;
+  --line: #5b4377;
+
+  --krona: 'Krona One', 'Albert Sans Variable', sans-serif;
+  --albert: 'Albert Sans Variable', system-ui, sans-serif;
+
+  --roofline: 10px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+  background: var(--dusk);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  color: var(--plaster);
+  font: 400 16px/1.5 var(--albert);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--krona);
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+button,
+input {
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+button,
+input,
+a,
+label {
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: 2px solid var(--lamplight);
+  outline-offset: 3px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  margin: 0;
+  padding: 8px 16px;
+  border: 1.5px solid var(--quiet);
+  border-radius: 0;
+  background: transparent;
+  color: var(--plaster);
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--plum);
+}
+
+.button-primary {
+  border-color: var(--lamplight);
+  background: var(--lamplight);
+  color: var(--dusk);
+}
+
+.button-primary:hover:not(:disabled) {
+  border-color: var(--plaster);
+  background: var(--plaster);
+}
+
+.button-primary:focus-visible {
+  outline-color: var(--plaster);
+}
+
+.button:disabled {
+  border-color: var(--line);
+  background: transparent;
+  color: var(--quiet);
+  cursor: not-allowed;
+}

@@ -1,0 +1,116 @@
+.screen {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: min(480px, 100%);
+  max-height: 100%;
+  padding: 40px 36px calc(32px + var(--safe-bottom)) calc(36px + var(--safe-left));
+  border-top: var(--roofline) solid var(--plaster);
+  background: var(--dusk);
+  pointer-events: auto;
+}
+
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  padding-bottom: 3px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--mauve) transparent;
+
+  /* A line along the bottom edge that shows only while there is more to scroll to. */
+  background:
+    linear-gradient(var(--dusk), var(--dusk)) bottom / 100% 8px no-repeat local,
+    linear-gradient(var(--mauve), var(--mauve)) 0 calc(100% - 2px) / 100% 1px no-repeat scroll;
+}
+
+.detail > * {
+  flex: none;
+}
+
+.detail h1 {
+  font-size: 30px;
+}
+
+.detail h1:focus {
+  outline: none;
+}
+
+.standings {
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+
+.standing {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 7px 0;
+}
+
+.standing > span:last-child {
+  display: flex;
+  flex-direction: column;
+}
+
+.buttons {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.buttons > :first-child {
+  flex: 1;
+}
+
+/* Where room is short, how everyone finished comes before the story of the winner. */
+@media (orientation: portrait) and (max-width: 767px), (max-height: 559px) {
+  .detail {
+    gap: 10px;
+  }
+
+  .story,
+  .blurb {
+    order: 1;
+  }
+
+  .standing {
+    padding: 5px 0;
+  }
+}
+
+@media (max-height: 559px) {
+  .blurb {
+    display: none;
+  }
+}
+
+@media (orientation: portrait) and (max-width: 767px) {
+  .screen {
+    width: 100%;
+    max-height: 72%;
+    padding: 24px 20px calc(20px + var(--safe-bottom));
+  }
+
+  .detail h1 {
+    font-size: 24px;
+  }
+}
+
+@media (max-height: 559px) {
+  .screen {
+    height: 100%;
+    padding-block: 20px calc(16px + var(--safe-bottom));
+  }
+
+  .detail h1 {
+    font-size: 21px;
+  }
+}

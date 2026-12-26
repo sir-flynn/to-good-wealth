@@ -1,0 +1,11 @@
+[Unit]
+Description=Pretend metadata address and public site
+Before=user-data.service
+
+[Service]
+ExecStartPre=/usr/sbin/ip address replace 169.254.169.254/32 dev lo
+ExecStart=/usr/bin/python3 /usr/local/lib/fake-network.py
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

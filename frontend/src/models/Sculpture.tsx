@@ -1,0 +1,35 @@
+import { useEffect, useMemo } from 'react'
+import { useFrame } from '@react-three/fiber'
+import { MathUtils } from 'three'
+import { glassMaterial } from './materials/glass'
+import { createSolidMaterial } from './materials/solid'
+import type { Detail } from './materials/solid'
+import { modelGeometry } from './sculpt/model'
+import type { ModelBuilder, ModelGeometry } from './sculpt/model'
+
+interface Finish {
+  detail: Detail
+  lamps: number
+  grain: number
+}
+
+/** A model that is kept for as long as the page is open. */
+export function Sculpture({ name, builder, ...finish }: Finish & { name: string; builder: ModelBuilder }) {
+  const geometry = useMemo(() => modelGeometry(name, finish.detail, builder), [name, finish.detail, builder])
+  return <Sculpted geometry={geometry} {...finish} />
+}
+
+/** Draws a sculpted model in two calls (solid, glass) and eases its lamps so they never jump. */
+export function Sculpted({ geometry, detail, lamps, grain }: Finish & { geometry: ModelGeometry }) {
+  const solid = useMemo(() => createSolidMaterial(detail, grain), [detail, grain])
+  useEffect(() => () => solid.material.dispose(), [solid])
+  useFrame((_, delta) => {
+    solid.lamps.value = MathUtils.damp(solid.lamps.value, lamps, 3, delta)
+  })
+  return (
+    <group dispose={null}>
+      <mesh geometry={geometry.solid} material={solid.material} castShadow receiveShadow />
+      {geometry.glass && <mesh geometry={geometry.glass} material={glassMaterial} />}
+    </group>
+  )
+}

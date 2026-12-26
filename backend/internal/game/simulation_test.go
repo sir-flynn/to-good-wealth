@@ -1,0 +1,132 @@
+package game
+
+import (
+	"fmt"
+	"maps"
+	"math/rand/v2"
+	"slices"
+	"testing"
+)
+
+const (
+	simGames          = 600
+	simTurnsPerPlayer = 200 // a game still going after this counts as stalled
+)
+
+// terms are what a dream asks for. Dreams on the same terms are equally hard, and any one dream is picked too rarely
+// to measure, so fairness is judged by terms.
+type terms struct{ price, stamps int }
+
+func termsOf(d Dream) terms { return terms{d.Price, d.Stamps} }
+
+// pickByTerms draws the terms first, so each is tried equally often however many dreams share them.
+func pickByTerms(g *Game) Dream {
+	byTerms := map[terms][]Dream{}
+	var order []terms
+	for _, d := range g.state.Dreams {
+		if byTerms[termsOf(d)] == nil {
+			order = append(order, termsOf(d))
+		}
+		byTerms[termsOf(d)] = append(byTerms[termsOf(d)], d)
+	}
+	dreams := byTerms[order[g.rng.IntN(len(order))]]
+	return dreams[g.rng.IntN(len(dreams))]
+}
+
+type simResult struct {
+	won            bool
+	turnsPerPlayer int
+	winningTerms   terms
+	picks          map[terms]int
+	escapeTurns    []int
+}
+
+func newBotGame(t *testing.T, seed uint64, players int) *Game {
+	t.Helper()
+	g := New("SIMS", rand.New(rand.NewPCG(seed, 7)))
+	must(t, g.AddPlayer("p0", "Host", false))
+	for i := 1; i < players; i++ {
+		must(t, g.AddPlayer(fmt.Sprintf("p%d", i), fmt.Sprintf("Bot %d", i), true))
+	}
+	return g
+}
+
+func playBots(t *testing.T, seed uint64, players int) simResult {
+	t.Helper()
+	g := newBotGame(t, seed, players)
+	res := simResult{picks: map[terms]int{}}
+	for _, p := range g.state.Players {
+		d := pickByTerms(g)
+		must(t, g.SetDream(p.ID, d.ID))
+		res.picks[termsOf(d)]++
+	}
+	must(t, g.Start("p0"))
+	escaped := map[string]bool{}
+	for g.inPlay() && g.state.TurnNo <= players*simTurnsPerPlayer {
+		id := g.Pending()[0]
+		a := g.BotAction(id)
+		if err := g.Apply(id, a); err != nil {
+			t.Fatalf("seed %d: bot move %+v refused: %v", seed, a, err)
+		}
+		if p := g.player(id); p.Ring == ringOuter && !escaped[id] {
+			escaped[id] = true
+			res.escapeTurns = append(res.escapeTurns, g.state.TurnNo/players)
+		}
+	}
+	res.turnsPerPlayer = g.state.TurnNo / players
+	if g.state.Phase == phaseOver {
+		res.won, res.winningTerms = true, termsOf(*g.dream(g.player(g.state.WinnerID).DreamID))
+	}
+	return res
+}
+
+func median(values []int) int {
+	slices.Sort(values)
+	return values[len(values)/2]
+}
+
+func TestBotGamesAreBalanced(t *testing.T) {
+	for _, players := range []int{2, 4, 6} {
+		t.Run(fmt.Sprintf("%d players", players), func(t *testing.T) {
+			t.Parallel()
+			var turns, escapes []int
+			wins, picks := map[terms]int{}, map[terms]int{}
+			won := 0
+			for seed := range uint64(simGames) {
+				r := playBots(t, seed, players)
+				turns = append(turns, r.turnsPerPlayer)
+				escapes = append(escapes, r.escapeTurns...)
+				for d, n := range r.picks {
+					picks[d] += n
+				}
+				if r.won {
+					won++
+					wins[r.winningTerms]++
+				}
+			}
+			mid := median(turns)
+			t.Logf("won %d/%d, turns per player: median %d, p10 %d, p90 %d; median escape %d",
+				won, simGames, mid, turns[simGames/10], turns[simGames*9/10], median(escapes))
+			if won*100 < simGames*98 {
+				t.Errorf("too many stalled games: only %d of %d were won", won, simGames)
+			}
+			if mid < 40 || mid > 90 {
+				t.Errorf("median game is %d turns per player, want 40 to 90", mid)
+			}
+			checkDreamOdds(t, wins, picks)
+		})
+	}
+}
+
+func checkDreamOdds(t *testing.T, wins, picks map[terms]int) {
+	t.Helper()
+	low, high := 1.0, 0.0
+	for _, d := range slices.SortedFunc(maps.Keys(picks), func(a, b terms) int { return a.price - b.price }) {
+		rate := float64(wins[d]) / float64(picks[d])
+		low, high = min(low, rate), max(high, rate)
+		t.Logf("%s and %d stamps won %.1f%% of %d picks", pounds(d.price), d.stamps, rate*100, picks[d])
+	}
+	if high > low*1.6 {
+		t.Errorf("dreams are unfair: best rate is %.2fx the worst", high/low)
+	}
+}

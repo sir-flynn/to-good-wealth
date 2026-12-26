@@ -1,0 +1,73 @@
+import { useState } from 'react'
+import { money } from '../../net/money'
+import type { Listing, Player } from '../../net/protocol'
+import { Button } from '../common/Button'
+import { FactList } from '../common/FactList'
+import { QuantityStepper } from '../common/QuantityStepper'
+import { Section } from '../common/Section'
+import text from '../common/text.module.css'
+import { figures, latest, stakeIn, stakeLine } from '../logic/investing'
+import { maxShares, stepFor } from '../logic/shares'
+import type { ActionSender } from '../turn/useAction'
+import styles from './InvestorReports.module.css'
+
+interface Props extends ActionSender { company: Listing; me: Player; open: boolean }
+
+/** One company: its price, its latest report with the figures behind it, the ones before, and buying or selling. */
+export function CompanyReport({ company, me, open, act, busy }: Props) {
+  const report = latest(company)
+  const stake = stakeIn(me, company.id)
+  const earlier = company.reports.slice(0, -1).reverse()
+  return (
+    <Section title={company.name}>
+      <p className={text.quiet}>{company.about}</p>
+      <p className={styles.price}><span className={text.figure}>{money(company.price)}</span> a share</p>
+      <div>
+        <p><strong>{report.title}</strong></p>
+        <p className={text.body}>{report.body}</p>
+      </div>
+      <FactList facts={figures(report)} />
+      {earlier.length > 0 && (
+        <details className={styles.earlier}>
+          <summary>Earlier reports ({earlier.length})</summary>
+          <ul>
+            {earlier.map((past, i) => (
+              <li key={earlier.length - i}>
+                <strong>{past.title}, {money(past.price)} a share</strong>
+                <span className={text.quiet}>{figures(past).map(({ label, value }) => `${label}: ${value.toLowerCase()}`).join('. ')}.</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+      {stake && <p className={text.note}>{stakeLine(stake, company.price)}</p>}
+      {open && stake && (
+        <Trade key="sell" verb="Sell" max={stake.qty} start={stake.qty} price={company.price} busy={busy}
+          onTrade={(qty) => act({ type: 'divest', companyId: company.id, qty })} />
+      )}
+      {open && <Buy company={company} me={me} act={act} busy={busy} />}
+    </Section>
+  )
+}
+
+function Buy({ company, me, act, busy }: Omit<Props, 'open'>) {
+  const max = maxShares(me.cash, company.price)
+  if (max === 0) return <p className={text.quiet}>You do not have the cash for a share.</p>
+  return (
+    <Trade verb="Buy" max={max} start={Math.max(1, Math.floor(max / 4))} price={company.price} busy={busy}
+      onTrade={(qty) => act({ type: 'invest', companyId: company.id, qty })} />
+  )
+}
+
+interface TradeProps { verb: 'Buy' | 'Sell'; max: number; start: number; price: number; busy: boolean; onTrade: (qty: number) => void }
+
+function Trade({ verb, max, start, price, busy, onTrade }: TradeProps) {
+  const [wanted, setWanted] = useState(start)
+  const qty = Math.min(wanted, max)
+  return (
+    <div className={styles.trade}>
+      <QuantityStepper label={`Shares to ${verb.toLowerCase()}`} value={qty} max={max} step={stepFor(max)} onChange={setWanted} />
+      <Button disabled={busy} onClick={() => onTrade(qty)}>{verb} {qty.toLocaleString('en-GB')} for {money(qty * price)}</Button>
+    </div>
+  )
+}

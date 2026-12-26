@@ -1,0 +1,17 @@
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 0 14px;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.line > strong,
+.line > span:first-child:not(:empty) {
+  flex: 1;
+}

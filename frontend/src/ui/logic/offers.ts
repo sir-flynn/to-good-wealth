@@ -1,0 +1,19 @@
+import type { Card, Holding, Player } from '../../net/protocol'
+
+/** Holdings the player may sell against this card. */
+export function sellable(card: Card, player: Player): Holding[] {
+  if (player.ring !== 'inner') return []
+  if (card.kind === 'shares') return player.holdings.filter((h) => h.kind === 'shares' && h.class === card.class)
+  if (card.kind === 'market') return player.holdings.filter((h) => h.kind !== 'shares' && h.class === card.class)
+  return []
+}
+
+/** What the player receives, after the mortgage is cleared. */
+export function offerValue(card: Card, holding: Holding, qty = holding.qty): number {
+  if (card.kind === 'shares') return (card.price ?? 0) * qty
+  const offer = Math.floor(((holding.worth || holding.price) * (card.mult ?? 100)) / 100)
+  return Math.max(0, offer - holding.mortgage)
+}
+
+/** Gain or loss against the purchase price. */
+export const shareProfit = (card: Card, holding: Holding, qty: number) => ((card.price ?? 0) - holding.price) * qty

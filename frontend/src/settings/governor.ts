@@ -1,0 +1,106 @@
+import { LEVELS, stepLevel, type Level } from './levels'
+
+export const WINDOW_MS = 2000
+export const SETTLE_MS = 3000
+const STALL_MS = 250
+const STALLS_IN_A_ROW = 4 // fewer are a hidden tab or a long load, not a slow graphics card
+const SLOW_MS = 24
+const VERY_SLOW_MS = 40
+const SMOOTH_MS = 18
+const SLOW_WINDOWS = 2
+const SMOOTH_WINDOWS = 6
+const RETRY_MS = 120_000
+const MAX_FAILURES = 2
+const HELPED = 0.9 // a drop has to bring frame time below this share of what it was
+const WORSE = 1.15
+
+/**
+ * Decides when Auto should change level from a stream of frame times. It drops quickly and climbs slowly, waits after
+ * every change, and gives up on a level that has been too slow twice, so it cannot swing back and forth. If a drop makes no
+ * difference, the frame rate is being held down by something else, such as a battery saver, so it goes back up and stays.
+ */
+export class Governor {
+  private readonly ceiling: Level
+  private readonly failures = new Map<Level, { count: number; at: number }>()
+  private clock = 0
+  private settledAt = SETTLE_MS
+  private spent = 0
+  private frames = 0
+  private slow = 0
+  private smooth = 0
+  private stalls = 0
+  private trial: { from: Level; average: number } | null = null
+  private heldAt = 0 // frame time that dropping a level did not improve
+
+  constructor(private current: Level) {
+    this.ceiling = stepLevel(current, 1)
+  }
+
+  /** Feed one frame, and whether it was drawn at full resolution; returns the new level when it is time to change. */
+  frame(deltaMs: number, fullSize = true): Level | null {
+    if (deltaMs > STALL_MS && ++this.stalls >= STALLS_IN_A_ROW) {
+      this.stalls = 0
+      return this.drop(deltaMs)
+    }
+    if (deltaMs <= 0 || deltaMs > STALL_MS) {
+      this.pause()
+      return null
+    }
+    this.stalls = 0
+    this.clock += deltaMs
+    if (this.clock < this.settledAt) return null
+    this.spent += deltaMs
+    this.frames += 1
+    if (this.spent < WINDOW_MS) return null
+    const average = this.spent / this.frames
+    this.spent = this.frames = 0
+    return this.judge(average, fullSize)
+  }
+
+  /** Forget the half-measured window, for when the tab was hidden. */
+  pause() {
+    this.spent = this.frames = this.slow = this.smooth = 0
+    this.settledAt = Math.max(this.settledAt, this.clock + SETTLE_MS / 3)
+  }
+
+  private judge(average: number, fullSize: boolean): Level | null {
+    const { trial } = this
+    this.trial = null
+    if (trial && average > trial.average * HELPED && average <= VERY_SLOW_MS) {
+      this.heldAt = average
+      this.failures.delete(trial.from)
+      return this.change(trial.from)
+    }
+    if (average > SLOW_MS && average < this.heldAt * WORSE) return null
+    this.slow = average > SLOW_MS ? this.slow + 1 : 0
+    this.smooth = average < SMOOTH_MS ? this.smooth + 1 : 0
+    if (average > VERY_SLOW_MS || this.slow >= SLOW_WINDOWS) return this.drop(average)
+    // smooth at a reduced resolution says nothing about a higher level
+    if (fullSize && this.smooth >= SMOOTH_WINDOWS) return this.climb()
+    return null
+  }
+
+  private drop(average: number): Level | null {
+    if (this.current === LEVELS[0]) return null
+    const count = (this.failures.get(this.current)?.count ?? 0) + 1
+    this.failures.set(this.current, { count, at: this.clock })
+    this.trial = { from: this.current, average }
+    return this.change(stepLevel(this.current, -1))
+  }
+
+  private climb(): Level | null {
+    this.smooth = 0
+    if (this.current === this.ceiling) return null
+    const next = stepLevel(this.current, 1)
+    const failed = this.failures.get(next)
+    if (failed && (failed.count >= MAX_FAILURES || this.clock - failed.at < RETRY_MS)) return null
+    return this.change(next)
+  }
+
+  private change(level: Level): Level {
+    this.current = level
+    this.slow = this.smooth = 0
+    this.settledAt = this.clock + SETTLE_MS
+    return level
+  }
+}

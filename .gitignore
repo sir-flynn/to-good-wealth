@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+.next/
+backend/bin/
+*.exe
+*.test
+*.out
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db
+
+# Audio working files: the approved sounds are in frontend/public/audio
+audio/raw/
+audio/final/
+
+# Names that must not appear on the board or in the repository
+private-places.txt

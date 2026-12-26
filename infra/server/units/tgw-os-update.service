@@ -1,0 +1,7 @@
+[Unit]
+Description=Update the operating system if nobody is playing
+
+[Service]
+Type=oneshot
+ExecStart=/opt/tgw/bin/os-update
+TimeoutStartSec=1h
