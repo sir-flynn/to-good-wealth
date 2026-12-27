@@ -77,12 +77,13 @@ func TestVisitGivingAndSetback(t *testing.T) {
 	do(t, g, p, Action{Type: "buy"})
 	equal(t, "visit", p.Cash, 1_000_000-g.state.Outer[at].Price)
 
-	p.Pos, p.Cash = spaceOf(g.state.Outer, kindGiving)-1, 50_000
+	p.Pos, p.Cash = spaceOf(g.state.Outer, kindGiving)-1, 5_000_000
 	g.moveOuter(p, 1)
-	equal(t, "least gift", g.state.Card.Cost, minFounding)
+	equal(t, "half a payday, however much is saved", g.state.Card.Cost, 51_000)
+	equal(t, "with the tax back", g.state.Card.Gift, 85_000)
 	do(t, g, p, Action{Type: "buy"})
 	equal(t, "stamp", p.Stamps[1].Name, stampFounded)
-	equal(t, "boost", p.BoostTurns, 3)
+	equal(t, "boost", p.BoostTurns, boostTurnsGiven)
 
 	p.Pos, p.Cash = spaceOf(g.state.Outer, kindSetback)-1, 100_000
 	g.moveOuter(p, 1)

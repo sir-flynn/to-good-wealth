@@ -15,7 +15,6 @@ const (
 	sameAgain      = -3
 	bigMistake     = -4 // a loss of this much is remembered
 	mostGrudge     = 3
-	softenedBy     = 2 // by having given something away before it was needed
 	calmedBy       = 2 // by a steady partner
 	suitedBy       = 1 // by a partner whose taste for company balances your own
 	hardToImprove  = 80
@@ -167,6 +166,10 @@ func (g *Game) stayQuiet(p *Player) {
 func (g *Game) respond(p *Player, option int, how string, r result) {
 	card, f := g.state.Card, p.Fame
 	change, style, notes := p.weigh(how, r.Points)
+	if less, softened := p.remembered(change); softened {
+		change = less
+		notes = append(notes, "You had given something away before anybody was watching. People remembered it, once, and it halved the damage.")
+	}
 	before := f.Reputation
 	f.adjust(change)
 	if change <= bigMistake {
@@ -219,18 +222,12 @@ func (p *Player) weigh(how string, points int) (change int, style string, notes 
 		change -= min(f.mistakes, mostGrudge)
 		notes = append(notes, "People remembered the last time, so it cost you more.")
 	}
-	if p.hasGiven() && change < -1 {
-		change = min(-1, change+softenedBy)
-		notes = append(notes, "You had given something back long before this, and people remembered that too.")
-	}
 	if x != nil && x.is[traitDiscretion] && change < -1 {
 		change = min(-1, change+calmedBy)
 		notes = append(notes, fmt.Sprintf("%s kept calm, and kept you off the telephone. It could have been worse.", x.Name))
 	}
 	return change, style, notes
 }
-
-func (p *Player) hasGiven() bool { return p.hasStamp(stampGaveBack) || p.hasStamp(stampFounded) }
 
 func (f *Fame) adjust(change int) {
 	f.Reputation = min(topReputation, max(0, f.Reputation+change))

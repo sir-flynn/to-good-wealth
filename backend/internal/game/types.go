@@ -157,6 +157,7 @@ type Player struct {
 	Stamps      []Stamp   `json:"stamps"`
 	SkipTurns   int       `json:"skipTurns"`
 	BoostTurns  int       `json:"boostTurns"`
+	Goodwill    int       `json:"goodwill,omitempty"` // gifts people have yet to remember, one for each bad answer once they are known
 	OuterIncome int       `json:"outerIncome"`
 	EscapedTurn int       `json:"escapedTurn"`
 	Finances    Finances  `json:"finances"`
@@ -222,6 +223,7 @@ type Card struct {
 	Stage     int    `json:"stage,omitempty"`
 	Gain      int    `json:"gain,omitempty"`
 	Covered   int    `json:"covered,omitempty"` // how much of a compulsory cost insurance paid
+	Gift      int    `json:"gift,omitempty"`    // what a cause would get, where Cost is after tax relief
 	// For properties and businesses: a clue to the seller, the prices a player may try, how that went and, only once the deal is
 	// settled, the least the seller would have taken.
 	Seller string  `json:"seller,omitempty"`
