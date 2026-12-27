@@ -8,11 +8,11 @@ interface Props { state: GameState; me: Player }
 
 export function WatchStage({ state, me }: Props) {
   const player = state.players.find((p) => p.id === state.turnId)
-  const choosing = state.phase === 'choose'
+  const doing = state.phase === 'choose' ? 'choosing between a small and a big deal' : 'about to roll'
   return (
-    <Stage title={choosing ? 'Small or big deal' : 'About to roll'}>
+    <Stage title={`${player?.name}'s turn`}>
       {player?.escapedTurn === state.turnNo && <p className={text.note}>{player.name} has escaped The Grind.</p>}
-      <p className={text.body}>{choosing && `${player?.name} is choosing. `}There is nothing you need to do.</p>
+      <p className={text.body}>{player?.name} is {doing}.</p>
       {state.closing && <p className={text.quiet}>{closingNews(state)}</p>}
       {me.skipTurns > 0 && <p className={text.note}>You miss your next {me.skipTurns === 1 ? 'turn' : plural(me.skipTurns, 'turn')}.</p>}
     </Stage>

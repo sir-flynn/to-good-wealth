@@ -7,7 +7,6 @@ import styles from './ActionPanel.module.css'
 import { ChooseStage } from './ChooseStage'
 import { MovingStage } from './MovingStage'
 import { RollStage } from './RollStage'
-import { TurnBanner } from './TurnBanner'
 import { useAction } from './useAction'
 import { Waiting } from './Waiting'
 import { WatchStage } from './WatchStage'
@@ -35,7 +34,6 @@ export function ActionPanel({ state, me, moving }: Props) {
 
   return (
     <section ref={ref} className={styles.panel} tabIndex={-1} aria-label={needed ? 'Your move' : 'Current move'}>
-      <TurnBanner state={state} myId={me.id} moving={moving} />
       <div ref={content} className={styles.content}>
         {moving && state.lastRoll && <MovingStage key={state.lastRoll.seq} state={state} roll={state.lastRoll} myId={me.id} />}
         {stage === 'roll' && mine && <RollStage key={key} me={me} state={state} act={act} busy={busy} />}
