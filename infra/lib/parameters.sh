@@ -45,7 +45,7 @@ give_alert_email() {
 give_zone() {
   local zones
   zones=$(home route53 list-hosted-zones-by-name --dns-name "$DOMAIN" \
-    --query "HostedZones[?Name=='$DOMAIN.' && !Config.PrivateZone].Id" --output text)
+    --query "HostedZones[?Name=='$DOMAIN.' && !(Config.PrivateZone)].Id" --output text)
   [ -n "$zones" ] && [ "$zones" != None ] || die "there is no hosted zone for $DOMAIN yet"
   [ "$(wc -w <<<"$zones")" -eq 1 ] || die "there is more than one hosted zone for $DOMAIN. Delete the unused one"
   give DomainName "$DOMAIN"
