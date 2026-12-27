@@ -16,6 +16,9 @@ import { ScenePass } from './ScenePass'
 
 const BLOOM = { strength: 0.18, radius: 0.55, threshold: 1 }
 
+/** Fine shade is worked out for each pixel of the canvas, but no more finely than this: on a large screen the difference cannot be seen. */
+const FINE_SHADE_ROWS = 1000
+
 export type Finishes = Pick<Preset, 'ao' | 'bloom' | 'antialias' | 'oversample' | 'lighting'>
 
 export const finishes = ({ ao, bloom, antialias }: Finishes) => Boolean(ao || bloom) || antialias !== 'none'
@@ -48,7 +51,7 @@ export function composeFinish(gl: WebGLRenderer, scene: Scene, camera: Perspecti
     composer,
     /** `ratio` is the canvas's pixels for each point of the page, and `over` how many are drawn along each side of one. */
     resize(width: number, height: number, ratio: number, over: number) {
-      if (occlusion && ao === 'fine') occlusion.scale = 1 / over
+      if (occlusion && ao === 'fine') occlusion.scale = Math.min(1, FINE_SHADE_ROWS / (height * ratio)) / over
       crisp?.setScreen(Math.floor(width * ratio), Math.floor(height * ratio))
       composer.setPixelRatio(ratio * over)
       composer.setSize(width, height)

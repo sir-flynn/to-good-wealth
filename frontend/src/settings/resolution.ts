@@ -1,7 +1,9 @@
 import type { Preset } from './quality'
 
-/** As many as a 4K screen has. Enough to draw an ordinary one twice over along each side, and a strong graphics card keeps up. */
+/** As many as a 4K screen has. A canvas is never larger. */
 const MOST_PIXELS = 3840 * 2160
+/** Room to draw an ordinary screen nearly twice over along each side, at a pace that a strong graphics card keeps up with. */
+const MOST_DRAWN = 7_400_000
 /** Beyond this many for each point of the page, more cannot be seen. */
 const FINEST_RATIO = 3
 /** The colour and depth of every sample are kept until the picture is done, so this bounds the memory it takes. */
@@ -19,7 +21,7 @@ export function canvasRatio({ dpr: [least, most], oversample }: Drawn, width: nu
 
 /** How many pixels to draw along each side of one on the canvas. `largest` is the biggest picture the graphics card can hold. */
 export function oversampling({ oversample }: Drawn, width: number, height: number, ratio: number, largest: number): number {
-  const room = Math.min(within(MOST_PIXELS, width * ratio, height * ratio), largest / (Math.max(width, height) * ratio))
+  const room = Math.min(within(MOST_DRAWN, width * ratio, height * ratio), largest / (Math.max(width, height) * ratio))
   return Math.max(1, Math.min(oversample, FINEST_RATIO / ratio, room))
 }
 

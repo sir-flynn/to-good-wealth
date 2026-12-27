@@ -1,7 +1,7 @@
 import { ShaderChunk } from 'three'
 
-const BLOCKERS = 10
-const TAPS = 16
+const BLOCKERS = 8
+const TAPS = 12
 
 /**
  * A shadow that is sharp where things touch and softens with the gap between them, as a real one does. It looks for whatever
