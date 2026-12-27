@@ -10,7 +10,7 @@ option() {
   echo "${2:-}"
 }
 echo "$*" >>"$FAKE/calls"
-[ "$1 $2" = '--profile to-good-wealth' ] || { echo 'No profile named' >&2; exit 253; }
+[ "$1 $2" = '--profile flynninc' ] || { echo 'No profile named' >&2; exit 253; }
 [ -z "${AWS_ACCESS_KEY_ID:-}" ] || { echo 'Stray credentials' >&2; exit 253; }
 shift 5 # the profile, the region and --no-cli-pager
 stack=$(option stack-name "$@")

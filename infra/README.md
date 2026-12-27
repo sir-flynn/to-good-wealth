@@ -11,7 +11,7 @@ How the game is hosted on AWS. The reasons are in [docs/HOSTING.md](../docs/HOST
 | `rehearsal/` | Tries out both of the above with no AWS |
 
 ## First time
-Sign in with `aws login --profile to-good-wealth`. The hosted zone must exist, and the domain's name servers must point at it before `edge`. The privacy page gives `hello@togoodwealth.com`, so before `edge` that mailbox must exist, with its MX and TXT records in the zone, and have received a test message.
+Sign in with `aws login --profile flynninc`. The hosted zone must exist, and the domain's name servers must point at it before `edge`. The privacy page gives `hello@togoodwealth.com`, so before `edge` that mailbox must exist, with its MX and TXT records in the zone, and have received a test message.
 
 ```sh
 infra/deploy.sh foundation
@@ -43,7 +43,7 @@ Other projects can live in the same AWS account. Everything here is named `tgw-.
 - **`deploy.sh` was interrupted:** once the stack has settled, `deploy.sh resume`. Otherwise the block on releases lapses within 90 minutes.
 
 ## On the server
-Get a shell with `aws ssm start-session --target <instance> --profile to-good-wealth --region eu-west-2`. This needs the Session Manager plugin.
+Get a shell with `aws ssm start-session --target <instance> --profile flynninc --region eu-west-2`. This needs the Session Manager plugin.
 
 | Path | What it is |
 | --- | --- |
