@@ -62,6 +62,7 @@ Every lesson is a decision with your own money on the table. Afterwards, the gam
 | **Credit score** | When to borrow and repay | How habits change the price of a loan |
 | **Hotel residency** | Move in, and when to leave | A good reason pays for a month or two. After that it is only comfort |
 | **Marriage** | Who to marry, if anybody | What people do tells you more than how you met |
+| **Fifteen minutes of fame** | What to do while everybody is looking | Attention passes. What you make of it may not |
 | **Reputation** | What to say, and when to say nothing | Answer first, then steer. The same words work differently for different people |
 | **Pension** | How much to put away | Why starting five paydays later costs so much |
 
