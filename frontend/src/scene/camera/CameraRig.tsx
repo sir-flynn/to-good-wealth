@@ -9,8 +9,10 @@ import { tileOf } from '../layout'
 import { live } from '../pieces/live'
 import { turnTowards } from '../pieces/travel'
 import { useBoard } from '../store'
+import { Dolly } from './Dolly'
 import { closeView, cramped, defaultView, frame, viewOf } from './framing'
 import { insetsFor, type Screen } from './insets'
+import { cameraInsets } from './shot'
 
 const PATIENCE_MS = 4000
 const SWAY = 0.14
@@ -34,20 +36,23 @@ export function CameraRig({ screen }: { screen: Screen }) {
   const viewing = useBoard(s => s.viewing)
   const covered = useBoard(s => s.covered)
   const recentred = useBoard(s => s.recentred)
+  const shot = useBoard(s => s.shot)
+  const dolly = useRef<Dolly>(null)
   const turnId = useGame(s => s.state?.turnId)
   const active = useBoard(s => (screen === 'game' && turnId ? s.marked[turnId] : undefined))
   const drifting = screen === 'welcome' || screen === 'lobby'
   const { view, framing, close } = useMemo(() => {
+    if (shot) return { view: shot.view, framing: frame(shot.view, width, height, cameraInsets(shot)), close: false }
     const insets = insetsFor(screen, layout, width, height, viewing !== null, covered)
     const whole = viewing ? viewOf(viewing) : defaultView(width, height, insets)
     const close = !viewing && active !== undefined && cramped(height, insets)
     const view = close ? closeView(whole, tileOf(active.ring, active.pos).position) : whole
     return { view, framing: frame(view, width, height, insets), close }
-  }, [width, height, layout, screen, viewing, covered, active])
+  }, [width, height, layout, screen, viewing, covered, active, shot])
   const fitted = useRef(framing.distance)
 
   // a new subject is worth letting go of the player's own angle for, and is followed all the way there
-  useEffect(() => { Object.assign(hand.current, { taken: false, homing: true }) }, [screen, viewing, recentred])
+  useEffect(() => { Object.assign(hand.current, { taken: false, homing: true }) }, [screen, viewing, recentred, shot])
 
   // turning a phone or resizing the window keeps the player's own angle and zoom
   useEffect(() => {
@@ -62,6 +67,16 @@ export function CameraRig({ screen }: { screen: Screen }) {
     const orbit = controls.current
     if (!orbit) return
     const { reducedMotion } = useSettings.getState()
+    if (shot) {
+      if (!dolly.current) (dolly.current = new Dolly()).begin(camera, orbit.target, shift.current)
+      const { moving } = useBoard.getState()
+      const play = { piece: live.travelling ? live.position : null, waiting: moving.length > 0 }
+      dolly.current.move(camera, orbit.target, shift.current, reducedMotion ? { ...shot, seconds: 0, creep: 0 } : shot, framing, play, delta)
+      camera.setViewOffset(width, height, (-shift.current.x * width) / 2, (shift.current.y * height) / 2, width, height)
+      shift.current.placed = true
+      return
+    }
+    dolly.current = null
     const { holding, taken, homing, releasedAt } = hand.current
     const first = !shift.current.placed
     const settle = (from: number, to: number, speed: number) => (first || reducedMotion ? to : MathUtils.damp(from, to, speed, delta))
@@ -105,9 +120,9 @@ export function CameraRig({ screen }: { screen: Screen }) {
       rotateSpeed={0.6}
       zoomSpeed={0.7}
       minPolarAngle={0.12}
-      maxPolarAngle={1.36}
-      minDistance={framing.distance * NEAREST}
-      maxDistance={framing.distance * FURTHEST}
+      maxPolarAngle={shot ? Math.PI / 2 : 1.36}
+      minDistance={shot ? 0 : framing.distance * NEAREST}
+      maxDistance={shot ? Infinity : framing.distance * FURTHEST}
       touches={{ ONE: TOUCH.ROTATE, TWO: TOUCH.DOLLY_PAN }}
       onStart={() => { Object.assign(hand.current, { holding: true, taken: true, homing: false }) }}
       onEnd={() => { Object.assign(hand.current, { holding: false, releasedAt: performance.now() }) }}

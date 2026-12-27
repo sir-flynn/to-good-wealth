@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import type { DreamId, Ring } from '../net/protocol'
 import { useGame } from '../net/store'
+import type { Shot } from './camera/shot'
 import { look, seatsIn, type Viewing } from './seats'
 import type { Spot } from './spaces'
 
@@ -17,10 +18,18 @@ interface BoardState {
   covered: number | null
   /** Goes up each time the player asks for the whole board again, after turning it by hand or looking at a dream. */
   recentred: number
+  /** Where the introductory reel stands the camera; null in a game. */
+  shot: Shot | null
+  /** Goes up when the reel goes to another moment, so that the pieces are put down there rather than walking. */
+  jumps: number
+  /** Whether there is a picture yet, or ever will be. */
+  picture: 'loading' | 'drawn' | 'failed'
 }
 
 /** What the scene is showing, as opposed to what the server says. */
-export const useBoard = create<BoardState>()(() => ({ marked: {}, moving: [], hovered: null, tapped: null, viewing: null, covered: null, recentred: 0 }))
+export const useBoard = create<BoardState>()(() => ({
+  marked: {}, moving: [], hovered: null, tapped: null, viewing: null, covered: null, recentred: 0, shot: null, jumps: 0, picture: 'loading',
+}))
 
 /** A player's dice or piece have set off. The camera leaves whichever dream it was looking at, to follow. */
 export function departed(playerId: string) {
