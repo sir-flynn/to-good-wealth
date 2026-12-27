@@ -10,6 +10,7 @@ import { Board } from './board/Board'
 import { CameraRig } from './camera/CameraRig'
 import { FOV } from './camera/framing'
 import type { Screen } from './camera/insets'
+import { Celebrations } from './celebrations/Celebrations'
 import { Dice } from './dice/Dice'
 import { Effects } from './effects/Effects'
 import styles from './GameCanvas.module.css'
@@ -53,6 +54,7 @@ export function GameCanvas({ screen }: { screen: Screen }) {
           <Board playing={playing} />
           {playing && <Pieces />}
           {playing && <Dice />}
+          <Celebrations screen={screen} />
           <Effects />
           <ShaderWarmth onHold={setHolding} />
         </Suspense>
