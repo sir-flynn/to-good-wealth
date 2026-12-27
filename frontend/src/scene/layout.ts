@@ -87,6 +87,9 @@ const GLOBE_RADIUS = 0.65
 export const GLOBE = { position: [0, 0, 1.12] as Vec3, radius: GLOBE_RADIUS, centre: 1.24 * GLOBE_RADIUS }
 export const DICE_DECK = { x: 1.98, z: 0.85, width: 1.9, depth: 1.6, top: 0.2 }
 
+/** What somebody left to the whole table stands across the court from the dice, turned a little towards the usual view. */
+export const LANDMARK = { x: -DICE_DECK.x, z: DICE_DECK.z, turn: -0.3, scale: 1.15 }
+
 export interface Slot { along: number; across: number; scale: number }
 
 const GRIDS: { upTo: number; along: number[]; across: number[]; scale: number }[] = [

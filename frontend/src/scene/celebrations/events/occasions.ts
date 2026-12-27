@@ -39,11 +39,14 @@ function forPlayer({ before, after, myId }: Change, was: Player, now: Player, tr
   const mine = now.id === myId
   if (now.ring === 'outer' && was.ring === 'inner') return [{ celebration: { kind: 'escape', from: spotOf(was), colour: now.colour, mine }, at: 0 }]
   if (now.fame && !was.fame) return [{ celebration: { kind: 'dream', dreamId: now.dreamId, mine }, at: 0 }]
+  if (now.craze?.ended === 'given' && was.craze?.ended !== 'given') return [{ celebration: { kind: 'legacy', mine }, at: 0 }]
   if (hadTrouble(before, after, was, now)) return [{ celebration: { kind: 'setback', spot: spotOf(now), mine }, at: TOGETHER }]
   const bought = purchase(before, after, now)
   const stamped = now.stamps.length > was.stamps.length && bought !== 'bell'
+  const famous = Boolean(now.craze && now.craze.minutes > (was.craze?.minutes ?? 0))
   return [
     ...paydays(after, now, travel).map((spot, i): Occasion => ({ celebration: { kind: 'payday', spot, mine }, at: i * TOGETHER })),
+    ...(famous ? [{ celebration: { kind: 'flashes', spot: spotOf(now), mine }, at: TOGETHER } satisfies Occasion] : []),
     ...(bought === 'bell' ? [{ celebration: { kind: 'bell', spot: spotOf(now), mine }, at: 0 } satisfies Occasion] : []),
     ...(bought === 'deal' ? [{ celebration: { kind: 'deal', spot: spotOf(now), colour: now.colour, marked: after.card?.kind === 'venture', mine }, at: 0 } satisfies Occasion] : []),
     ...(stamped ? [{ celebration: { kind: 'stamp', spot: spotOf(now), mine }, at: mine ? STAMP_LANDS.mine : STAMP_LANDS.theirs } satisfies Occasion] : []),
