@@ -3,23 +3,26 @@ import {
   type WebGLRenderer,
 } from 'three'
 import { compileFor, nextTask } from '../scene/compile'
+import type { Preset } from '../settings/quality'
 import { SOFTEN_SAMPLES, softenFragment, softenVertex } from './shaders/soften'
 import { createCaptureMaterial } from './skyMaterial'
 
-const SKY_SIZE = 64
+/** Pixels along each side of the captured sky: more give polished things a sharper reflection. */
+const SKY_SIZE: Record<Preset['lighting'], number> = { simple: 64, soft: 64, full: 64, cinematic: 256 }
 
 /**
  * The filtered light map every material reads. three's own generator makes it once; after that it is
  * redrawn in place, one roughness level per step, because a full rebuild would drop frames on a laptop.
  */
-export async function createSkyLightMap(gl: WebGLRenderer) {
-  const sky = new WebGLCubeRenderTarget(SKY_SIZE, { type: HalfFloatType, generateMipmaps: true, minFilter: LinearMipmapLinearFilter })
-  const capture = createCaptureMaterial()
+export async function createSkyLightMap(gl: WebGLRenderer, lighting: Preset['lighting']) {
+  const size = SKY_SIZE[lighting]
+  const sky = new WebGLCubeRenderTarget(size, { type: HalfFloatType, generateMipmaps: true, minFilter: LinearMipmapLinearFilter })
+  const capture = createCaptureMaterial(lighting)
   const soften = new ShaderMaterial({
     side: BackSide,
     depthWrite: false,
     defines: { SAMPLES: SOFTEN_SAMPLES },
-    uniforms: { sky: { value: sky.texture }, skySize: { value: SKY_SIZE }, roughness: { value: 0 } },
+    uniforms: { sky: { value: sky.texture }, skySize: { value: size }, roughness: { value: 0 } },
     vertexShader: softenVertex,
     fragmentShader: softenFragment,
   })

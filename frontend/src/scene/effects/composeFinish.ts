@@ -8,14 +8,15 @@ import type { Preset } from '../../settings/quality'
 import { CrispPass } from './CrispPass'
 import { feed } from './feed'
 import { FineBloomPass } from './FineBloomPass'
-import { GRADE } from './gradeShader'
+import { gradeFor } from './gradeShader'
+import { LightPass } from './light/LightPass'
 import { OcclusionPass } from './OcclusionPass'
 import { mostSamples } from './sampleLimit'
 import { ScenePass } from './ScenePass'
 
 const BLOOM = { strength: 0.18, radius: 0.55, threshold: 1 }
 
-export type Finishes = Pick<Preset, 'ao' | 'bloom' | 'antialias' | 'oversample'>
+export type Finishes = Pick<Preset, 'ao' | 'bloom' | 'antialias' | 'oversample' | 'lighting'>
 
 export const finishes = ({ ao, bloom, antialias }: Finishes) => Boolean(ao || bloom) || antialias !== 'none'
 
@@ -23,14 +24,17 @@ const glow = (kind: Exclude<Preset['bloom'], false>) =>
   kind === 'fine' ? new FineBloomPass(BLOOM.threshold) : new UnrealBloomPass(new Vector2(1, 1), BLOOM.strength, BLOOM.radius, BLOOM.threshold)
 
 /** Everything done to the picture between drawing the scene and showing it. */
-export function composeFinish(gl: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, { ao, bloom, antialias, oversample }: Finishes) {
+export function composeFinish(gl: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, { ao, bloom, antialias, oversample, lighting }: Finishes) {
   const composer = new EffectComposer(gl, new WebGLRenderTarget(1, 1, { type: HalfFloatType, depthBuffer: false }))
   const picture = new ScenePass(scene, camera, Boolean(ao), oversample > 1 ? mostSamples(gl) : undefined)
   const crisp = oversample > 1 ? new CrispPass() : null
   const occlusion = ao ? new OcclusionPass(camera, ao) : null
-  const grade = new ShaderPass(GRADE)
+  // light is worked out from exact distances, which a few graphics cards cannot store
+  const light = ao && lighting === 'cinematic' && gl.extensions.has('EXT_color_buffer_float') && new LightPass(camera, picture.target)
+  const grade = new ShaderPass(gradeFor(lighting))
   const steps = [
     occlusion,
+    light,
     bloom && glow(bloom),
     new OutputPass(),
     antialias === 'smaa' && new SMAAPass(),

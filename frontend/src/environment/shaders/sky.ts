@@ -1,6 +1,10 @@
 import { noiseGlsl } from './noise'
+import { richSkyGlsl } from './richSky'
 
-/** skyColour(direction): the whole sky down to the waterline, shared by the dome, the water and the light capture. */
+/**
+ * skyColour(direction): the whole sky down to the waterline, shared by the dome, the water and the light capture. RICH draws the
+ * finest clouds and stars; BOUNCE puts the lit terrace underfoot, for the undersides of things to be lit by.
+ */
 export const skyGlsl = /* glsl */ `
 uniform vec3 zenith, middle, horizon, glow, ridgeNear, ridgeFar, ridgeFoot, deep;
 uniform vec3 glowDir, sunDir, moonDir, flashDir;
@@ -8,6 +12,12 @@ uniform vec2 drift;
 uniform float glowAmount, stars, cloud, overcast, mist, flash, skyTime;
 uniform sampler2D ridges;
 ${noiseGlsl}
+#ifdef RICH
+${richSkyGlsl}
+#endif
+#ifdef BOUNCE
+uniform vec3 bounce;
+#endif
 
 float cloudShape(vec2 p) {
   float sum = 0., weight = .56;
@@ -62,11 +72,21 @@ vec3 skyColour(vec3 n, float detail) {
   #ifdef STARS
   // Seen from below the waterline this is the mirror pass, where bright stars would smear into rain.
   float lit = stars * detail * (cameraPosition.y < 0. ? .12 : 1.);
+  #ifdef RICH
+  if (lit > 0.) c += richStars(up) * lit * smoothstep(.0, .22, up.y);
+  #else
   if (lit > 0.) c += vec3(.80, .78, 1.) * starField(up) * lit * smoothstep(.02, .07, up.y);
   #endif
+  #endif
   // Likewise the discs: ripples break them into the glitter that the water adds for itself.
-  c += discs(up) * detail * (cameraPosition.y < 0. ? .1 : 1.);
-  #if CLOUD_OCTAVES > 0
+  vec3 lights = discs(up) * detail * (cameraPosition.y < 0. ? .1 : 1.);
+  #ifdef RICH
+  // the sun burns through thin cloud, so it goes on top
+  c = richClouds(c + embers(up, toGlow), up, toGlow, lights);
+  #else
+  c += lights;
+  #endif
+  #if CLOUD_OCTAVES > 0 && !defined(RICH)
   vec2 p = up.xz / (up.y + .16);
   float body = cloudShape(p * vec2(1.1, 1.9) + drift);
   float cover = smoothstep(.86 - cloud * .52, 1.06 - cloud * .42, body) * smoothstep(.0, .09, up.y);
@@ -77,7 +97,11 @@ vec3 skyColour(vec3 n, float detail) {
   float near = max(dot(normalize(up.xz + 1e-5), flashDir.xz), 0.);
   c += vec3(.62, .52, .86) * flash * pow(near, 6.) * smoothstep(.55, .0, up.y) * .5;
   c = withRidges(c, up);
-  return mix(c, deep * 2.2, smoothstep(0., -.25, n.y));
+  vec3 below = deep * 2.2;
+  #ifdef BOUNCE
+  below = mix(below, bounce, smoothstep(-.1, -.7, n.y));
+  #endif
+  return mix(c, below, smoothstep(0., -.25, n.y));
 }`
 
 export const skyVertex = /* glsl */ `

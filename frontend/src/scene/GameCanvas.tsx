@@ -17,6 +17,7 @@ import { LabelLayer } from './labels/LabelLayer'
 import { LevelGate } from './LevelGate'
 import { Pieces } from './pieces/Pieces'
 import { ShaderWarmth } from './ShaderWarmth'
+import { shadowType } from './shadowType'
 
 const GL = {
   // Every level above Low smooths its own finishing passes, so only a device that starts there needs the screen's own.
@@ -41,7 +42,7 @@ export function GameCanvas({ screen }: { screen: Screen }) {
         role="img"
         aria-label="The game board: a stone terrace on still water, with a globe at its centre and a modern house behind it"
         dpr={ratio * renderScale}
-        shadows={quality.shadows ? 'percentage' : false}
+        shadows={shadowType(quality)}
         gl={GL}
         frameloop={holding ? 'never' : 'always'}
         camera={CAMERA}

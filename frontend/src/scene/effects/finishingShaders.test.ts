@@ -8,12 +8,14 @@ import { CrispPass } from './CrispPass'
 import { FineBloomPass } from './FineBloomPass'
 import { settleOutput, shadersIn } from './finishingShaders'
 import { GRADE } from './gradeShader'
+import { LightPass } from './light/LightPass'
 import { OcclusionPass } from './OcclusionPass'
 
 // Bloom: one for the bright parts, five blurs, one to gather them and one to add them to the picture.
 it.each<[string, Pass, number]>([
   ['occlusion', new OcclusionPass(new PerspectiveCamera(), 'soft'), 3],
   ['fine occlusion', new OcclusionPass(new PerspectiveCamera(), 'fine'), 3],
+  ['light', new LightPass(new PerspectiveCamera(), new WebGLRenderTarget(1, 1)), 7],
   ['bloom', new UnrealBloomPass(new Vector2(1, 1), 1, 1, 1), 8],
   ['fine bloom', new FineBloomPass(1), 3],
   ['crisp', new CrispPass(), 2],
