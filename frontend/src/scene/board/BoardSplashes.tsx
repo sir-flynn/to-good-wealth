@@ -1,4 +1,4 @@
-import { Drips } from '../../environment/rainwater/Drips'
+import { Drips, type Eaves } from '../../environment/rainwater/Drips'
 import { Splashes } from '../../environment/rainwater/Splashes'
 import type { Ring } from '../../net/protocol'
 import { RINGS, tileOf } from '../layout'
@@ -21,23 +21,24 @@ function boardSpots(): Float32Array {
 }
 
 /** Places along the outer edge of each terrace, just clear of its kerb. */
-function edgeSpots(ring: Ring): Float32Array {
+function edgesOf(ring: Ring): Eaves {
   const random = seeded(37)
   const { across, deep, pitch, top } = RINGS[ring]
   const [x, z] = [(across * pitch) / 2 + CLEAR, (deep * pitch) / 2 + CLEAR]
-  return Float32Array.from(Array.from({ length: DRIPS }, () => {
+  const spots = Float32Array.from(Array.from({ length: DRIPS }, () => {
     const [along, side] = [random() * 2 - 1, random() < 0.5 ? -1 : 1]
     return random() < x / (x + z) ? [along * x, top - 0.05, side * z, random()] : [side * x, top - 0.05, along * z, random()]
   }).flat())
+  return { spots, falls: new Float32Array(DRIPS).fill(ring === 'outer' ? 0.1 : top - 0.05) }
 }
 
 const SPOTS = boardSpots()
-const EDGES = RING_NAMES.map(ring => ({ ring, spots: edgeSpots(ring), fall: ring === 'outer' ? 0.1 : RINGS[ring].top - 0.05 }))
+const EDGES = RING_NAMES.map(ring => ({ ring, eaves: edgesOf(ring) }))
 
 /** Rain leaping off the paving and running over its edges. */
 export const BoardSplashes = () => (
   <>
     <Splashes spots={SPOTS} size={0.085} wander={0.45} />
-    {EDGES.map(({ ring, spots, fall }) => <Drips key={ring} spots={spots} fall={fall} />)}
+    {EDGES.map(({ ring, eaves }) => <Drips key={ring} eaves={eaves} />)}
   </>
 )

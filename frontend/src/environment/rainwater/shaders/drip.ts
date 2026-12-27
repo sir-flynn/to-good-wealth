@@ -3,8 +3,8 @@ import { waterNoiseGlsl } from './noise'
 /** A drop leaves its place on an edge, gathers speed and is gone at the bottom. Drips slow down as the edge dries. */
 export const dripVertex = /* glsl */ `
 attribute vec4 spot;
+attribute float fall;
 uniform vec4 uRainwater;
-uniform float fall;
 varying vec2 across;
 varying float strength;
 ${waterNoiseGlsl}
@@ -13,7 +13,7 @@ void main() {
   float turn = waterHash(vec2(spot.w * 47., floor(clock)));
   float age = fract(clock) * 3.4;
   float falls = step(turn, uRainwater.x * .9) * step(age, 1.);
-  vec3 at = (modelMatrix * vec4(spot.xyz, 1.)).xyz - vec3(0., fall * age * age, 0.);
+  vec3 at = (modelMatrix * vec4(spot.xyz, 1.)).xyz - vec3(0., fall * length(modelMatrix[1].xyz) * age * age, 0.);
   vec3 toEye = cameraPosition - at;
   vec3 side = normalize(vec3(toEye.z, 0., -toEye.x));
   across = position.xy * 2.;

@@ -16,14 +16,14 @@ WaterGround waterGround(vec3 place, vec3 face, float rise) {
   float open = 1. - smoothstep(.02, .06, top.r - place.y);
   float leaf = smoothstep(0., .015, vColor.g - max(vColor.r, vColor.b));
   bool pool = kind == ${PATTERN.water};
-  float gap = 0.;
+  float gap = .07; // small things have small hollows, which fill sooner
   if (kind == ${PATTERN.timber}) {
     // the boards the timber pattern draws, whose gaps hold the water
     float edge = abs(fract(place.z * uGrain * 7.) - .5);
     gap = smoothstep(.40, .46, edge) - .62;
   }
-  float room = pool || kind == ${PATTERN.mirror} ? 0. : smoothstep(.6, .95, top.g) * (1. - leaf);
-  return WaterGround(open, room, gap, pool ? 0. : mix(.42, .22, leaf), pool ? 0. : mix(.5, .1, leaf), 0., uWaterScale);
+  float room = pool || kind == ${PATTERN.mirror} ? 0. : smoothstep(.5, .8, top.g) * (1. - leaf);
+  return WaterGround(open, room, gap, pool ? 0. : mix(.52, .36, leaf), pool ? 0. : mix(.62, .16, leaf), 0., uWaterScale);
 }
 `
 
