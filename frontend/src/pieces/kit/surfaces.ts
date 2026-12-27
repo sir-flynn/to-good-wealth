@@ -161,10 +161,10 @@ export function flowing(outline: readonly Point[], count: number): Point[] {
 }
 
 /** A bevelled slab with its outline in xy, centred on z. */
-export function slab(outline: readonly Point[], thickness: number, bevel: number): BufferGeometry {
+export function slab(outline: readonly Point[], thickness: number, bevel: number, bevelSegments: number): BufferGeometry {
   const depth = Math.max(0.01, thickness - bevel * 2)
   const geometry = new ExtrudeGeometry(new Shape(outline.map(([a, b]) => new Vector2(a, b))), {
-    depth, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: 1,
+    depth, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments,
   })
   geometry.deleteAttribute('uv')
   return toCreasedNormals(geometry.translate(0, 0, -depth / 2), CREASE)

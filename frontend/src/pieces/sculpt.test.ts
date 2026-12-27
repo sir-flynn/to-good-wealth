@@ -1,9 +1,10 @@
 import { Box3, Vector3 } from 'three'
 import { describe, expect, it } from 'vitest'
 import { PIECES } from '../net/protocol'
+import type { Detail } from './kit/finishes'
 import { sculpt } from './sculpt'
 
-const triangles = (piece: (typeof PIECES)[number], detail: 'low' | 'high') =>
+const triangles = (piece: (typeof PIECES)[number], detail: Detail) =>
   sculpt(piece, detail).getAttribute('position').count / 3
 
 describe.each(PIECES)('%s', (piece) => {
@@ -11,6 +12,7 @@ describe.each(PIECES)('%s', (piece) => {
     const high = triangles(piece, 'high')
     expect(high).toBeLessThan(1500)
     expect(triangles(piece, 'low')).toBeLessThanOrEqual(high)
+    expect(triangles(piece, 'finest')).toBeLessThan(8000)
   })
 
   it('stands on its origin and fits a tile', () => {
@@ -21,8 +23,8 @@ describe.each(PIECES)('%s', (piece) => {
     expect(Math.max(size.x, size.y, size.z)).toBeLessThan(0.72)
   })
 
-  it('has clean geometry', () => {
-    const { position, normal } = sculpt(piece, 'high').attributes
+  it.each(['high', 'finest'] as const)('has clean geometry at %s detail', (detail) => {
+    const { position, normal } = sculpt(piece, detail).attributes
     expect([...position.array, ...normal.array].every(Number.isFinite)).toBe(true)
   })
 })
