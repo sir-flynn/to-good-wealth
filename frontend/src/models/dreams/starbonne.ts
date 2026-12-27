@@ -5,6 +5,8 @@ import { finish } from '../sculpt/finish'
 import type { Finish } from '../sculpt/finish'
 import type { ModelBuilder } from '../sculpt/model'
 import * as P from '../sculpt/palette'
+import { FRAME_FIRE } from '../fire/fireLines'
+import { trough } from '../fire/trough'
 import { olive } from '../kit/plants/garden'
 import { seeded } from '../sculpt/random'
 import type { Sculptor } from '../sculpt/Sculptor'
@@ -83,8 +85,15 @@ export const buildStarbonne: ModelBuilder = (solid, glass, detail) => {
     const x = frame.x[0] + i * 0.25
     put([x - 0.012, x + 0.012], [frame.y[1] - t - 0.03, frame.y[1] - t], frame.z, P.timberDark, { bevel: 0 })
   }
-  // a line of fire along its sill, and a curved balcony above
-  put([-0.5, 0.26], [frame.y[0] + t, frame.y[0] + t + 0.016], [-0.06, -0.035], P.bulb, { bevel: 0 })
+  // a line of fire along its sill in front of a slim railing, and a curved balcony above
+  trough(solid, FRAME_FIRE, frame.y[0] + t, high)
+  const rail = frame.y[0] + t + 0.085
+  const inside: Span = [frame.x[0] + t, frame.x[1] - t]
+  put(inside, [rail, rail + 0.007], [-0.05, -0.043], P.bronze, { bevel: 0 })
+  for (let i = 0; i < 7; i++) {
+    const x = inside[0] + ((inside[1] - inside[0] - 0.006) * i) / 6
+    put([x, x + 0.006], [frame.y[0] + t, rail], [-0.05, -0.044], P.bronze, { bevel: 0 })
+  }
   put([-0.56, -0.2], [1.0, 1.08], [-0.32, -0.28], P.timberDark)
 
   put([-0.3, 0.05], [0.4, 0.47], [-0.8, -0.62], P.upholstery)
