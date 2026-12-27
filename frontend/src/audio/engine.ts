@@ -53,6 +53,11 @@ export class Engine {
     if (this.desk?.graph.context.state === 'running') void this.desk.effects.play(id, options)
   }
 
+  /** The game has gone somewhere else, and its sounds do not follow. Music and background carry on. */
+  hush() {
+    this.desk?.effects.hush()
+  }
+
   setMusic(playlist: Playlist | null, whenever = false) {
     this.playlist = playlist
     this.desk?.music.want(playlist, whenever)

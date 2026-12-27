@@ -4,12 +4,12 @@ import { ApproachFacts } from '../approach/ApproachFacts'
 import { FactList } from '../common/FactList'
 import type { IconName } from '../common/icons'
 import text from '../common/text.module.css'
-import { Known } from '../fame/Known'
 import { OutcomeNote } from '../fame/OutcomeNote'
 import { CoverNote } from '../insurance/CoverNote'
 import { SellerNote } from '../haggling/SellerNote'
 import { isBought, isDeal } from '../logic/cardMoney'
 import { cardMoves } from '../logic/cardMoves'
+import { closingNews } from '../logic/fame'
 import { residencyFacts } from '../logic/residency'
 import { takenCopy } from '../logic/takenCopy'
 import { Noticed } from '../romance/Noticed'
@@ -64,7 +64,7 @@ export function CardStage({ card, state, me, act, busy }: Props) {
       {taken && !card.publicity && <p className={text.note}>{taken}</p>}
       {outcome && <OutcomeNote card={card} outcome={outcome} watching={watching} />}
       {card.partner && !card.taken && <Noticed partner={card.partner} />}
-      {card.kind === 'dream' && card.taken && <Known state={state} mine={mine} />}
+      {card.kind === 'dream' && card.taken && <p className={text.body}>{closingNews(state)}</p>}
       {card.approach && <ApproachFacts card={card} approach={card.approach} watching={watching} />}
       {card.residency && !card.taken && <FactList facts={residencyFacts(card.residency)} />}
       {isDeal(card) && <DealFacts card={card} me={me} mine={mine} />}

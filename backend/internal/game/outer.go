@@ -67,9 +67,7 @@ func (g *Game) landOuter(p *Player, paid int) {
 	case kindVenture:
 		g.landVenture(p, space)
 	case kindGiving:
-		card := momentCard(kindGiving, "founding")
-		card.Cost = max(minFounding, p.Cash/10)
-		g.show(p, card)
+		g.offerGiving(p, "founding")
 	case kindSetback:
 		s := g.decks.setbacks.draw()
 		lost := p.Cash * s.Percent / 100

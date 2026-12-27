@@ -1,3 +1,4 @@
+import { GoalLine } from '../closing/GoalLine'
 import { Tools } from '../common/Tools'
 import { DreamReady } from '../money/DreamReady'
 import { MoneyButton } from '../money/MoneyButton'
@@ -15,6 +16,7 @@ export function LandscapeLayout({ state, me, moving, open }: LayoutProps) {
         <TurnButton state={state} myId={me.id} open={open} />
         <Tools open={open} />
       </header>
+      <div className={styles.goal}><GoalLine state={state} me={me} open={open} /></div>
       <div className={styles.column}>
         <div className={styles.bar}>
           <MoneyButton state={state} me={me} open={open} />

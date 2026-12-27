@@ -12,6 +12,10 @@
   max-height: calc(100dvh - 128px);
 }
 
+.head {
+  position: relative;
+}
+
 .logo {
   width: 260px;
 }
@@ -24,6 +28,12 @@
 .pitch {
   margin-top: 20px;
   color: var(--soft);
+}
+
+/* An offer to newcomers, quieter than the way into a game. */
+.reel {
+  width: 100%;
+  margin-top: 16px;
 }
 
 .error {
@@ -99,10 +109,6 @@
     max-height: calc(100dvh - 80px);
   }
 
-  .logo {
-    width: 180px;
-  }
-
   .pitch {
     margin-top: 12px;
     line-height: 1.4;
@@ -133,6 +139,23 @@
   }
 }
 
+/* Wherever height is short, the offer stands beside the logo instead of below it. */
+@media (max-height: 780px) {
+  .logo {
+    width: 128px;
+  }
+
+  .reel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 164px;
+    margin: 0;
+    padding-inline: 8px;
+    font-size: 14px;
+  }
+}
+
 /* A phone on its side: a full-height column, tightened so that everything fits without scrolling. */
 @media (orientation: landscape) and (max-height: 559px) {
   .settings {
@@ -147,10 +170,6 @@
     width: calc(348px + var(--safe-right));
     max-height: none;
     padding-right: var(--safe-right);
-  }
-
-  .logo {
-    width: 128px;
   }
 
   .pitch {

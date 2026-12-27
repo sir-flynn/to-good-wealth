@@ -4,6 +4,7 @@ import { useGame } from '../../net/store'
 import { view } from '../../scene/store'
 import { Button } from '../common/Button'
 import text from '../common/text.module.css'
+import { whyWon } from '../logic/closing'
 import { standings } from '../logic/standings'
 import { listOf, plural } from '../logic/words'
 import { StandingRow } from './StandingRow'
@@ -26,6 +27,7 @@ export function WinScreen({ state, myId }: { state: GameState; myId: string }) {
   useEffect(() => () => view(null), [])
 
   const places = stamps.slice(0, NAMED).map((stamp) => stamp.name)
+  const why = whyWon(state, myId)
   const rest = stamps.length - places.length
   return (
     <section className={styles.screen} aria-labelledby="win-title">
@@ -33,6 +35,7 @@ export function WinScreen({ state, myId }: { state: GameState; myId: string }) {
         <h1 id="win-title" ref={ref} tabIndex={-1}>
           {state.winnerId === myId ? 'You win' : `${winner?.name ?? 'Somebody'} wins`}{winner?.points ? ` with ${winner.points} points` : ''}
         </h1>
+        {why && <p className={text.body}>{why}</p>}
         {gone && <p className={text.note}>The winner has left the table.</p>}
         {dream && winner?.bought !== false && <p className={`${text.body} ${styles.blurb}`}>{dream.name}, {dream.location}. {dream.blurb}</p>}
         {places.length > 0 && (

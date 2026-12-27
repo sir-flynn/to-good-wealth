@@ -7,13 +7,18 @@ import { Voices } from './voices'
 export interface PlayOptions { gain?: number; rate?: number }
 
 const TOO_LATE_MS = 600 // an effect that arrives after its moment is worse than none
+const QUICK_FADE = 0.1
+const HUSH_FADE = 0.5
 const STING_TOO_LATE_MS = 1500
+
+const ofTheGame = (id: string) => !id.startsWith('ui-')
 
 /** One-shot sounds: effects, and the musical stings that push the music down while they play. */
 export class Effects {
   private readonly samples: Samples
   private readonly variations = new Variations()
   private readonly voices = new Voices(10, 2)
+  private hushes = 0
 
   constructor(private readonly graph: Graph, private readonly library: Library) {
     this.samples = new Samples(graph.context)
@@ -24,9 +29,17 @@ export class Effects {
     if (!files.length) return
     const sting = id.startsWith('sting-')
     const asked = performance.now()
+    const { hushes } = this
     const buffer = await this.samples.get(files[this.variations.pick(id, files.length)])
     if (!buffer || performance.now() - asked > (sting ? STING_TOO_LATE_MS : TOO_LATE_MS)) return
+    if (hushes !== this.hushes && ofTheGame(id)) return
     this.start(id, buffer, gain, rate, sting)
+  }
+
+  /** Fades out what the game is sounding, and drops what it was about to. The interface keeps its clicks. */
+  hush() {
+    this.hushes++
+    this.voices.endAll(ofTheGame, HUSH_FADE)
   }
 
   /** Have files ready before they are first needed. */
@@ -42,9 +55,9 @@ export class Effects {
     source.playbackRate.value = rate
     level.gain.value = gain
     source.connect(level).connect(effects)
-    const stop = () => {
-      level.gain.setTargetAtTime(0, context.currentTime, 0.02)
-      source.stop(context.currentTime + 0.1)
+    const stop = (seconds = QUICK_FADE) => {
+      level.gain.setTargetAtTime(0, context.currentTime, seconds / 5)
+      source.stop(context.currentTime + seconds)
     }
     const finished = this.voices.add(sting ? 'sting' : id, stop, sting ? 1 : undefined)
     source.onended = () => {

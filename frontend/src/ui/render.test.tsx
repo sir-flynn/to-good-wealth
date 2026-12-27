@@ -5,6 +5,7 @@ import type { Card, GameState, Player } from '../net/protocol'
 import { CardStage } from './card/CardStage'
 import { card, holding, player, stamps, state } from './logic/testState'
 import { REAL_PLACES } from './help/content'
+import { ReputationStory } from './fame/ReputationStory'
 import { HowToPlay } from './help/HowToPlay'
 import { WinScreen } from './over/WinScreen'
 import { InterestRates } from './rates/InterestRates'
@@ -92,6 +93,12 @@ describe('the current move', () => {
     const page = read(<ActionPanel state={state([quoted], { phase: 'roll' })} me={quoted} moving={false} />)
     expect(page).toContain('The Full House £45 a month cover, until you roll.')
   })
+  it('offers a choice of dice for this turn alone', () => {
+    const giver = player({ boostTurns: 1 })
+    const page = read(<ActionPanel state={state([giver], { phase: 'roll' })} me={giver} moving={false} />)
+    expect(page).toContain('Choose how many to roll.')
+    expect(page).not.toContain('more turn')
+  })
   it('welcomes a player to The Good Life on that turn only', () => {
     const out = player({ ring: 'outer', escapedTurn: 7, outerIncome: 400_000 })
     const page = (turnNo: number) => read(<ActionPanel state={state([out], { phase: 'roll', turnNo })} me={out} moving={false} />)
@@ -137,13 +144,21 @@ describe('coming back after dropping out', () => {
 })
 
 describe('extra dice', () => {
-  const giver = (boostTurns: number) => player({ id: 'bea', name: 'Bea', boostTurns })
-  const page = (who: Player, myself: Player) => read(<ActionPanel state={state([giver(3), me], { phase: 'roll', turnId: who.id })} me={myself} moving={false} />)
+  const giver = player({ id: 'bea', name: 'Bea', boostTurns: 1 })
+  const page = (who: Player, myself: Player) => read(<ActionPanel state={state([giver, me], { phase: 'roll', turnId: who.id })} me={myself} moving={false} />)
 
-  it('say where they came from and how long they last, to everybody', () => {
-    for (const reader of [giver(3), me]) expect(page(giver(3), reader)).toContain('Extra dice for giving to a good cause: this turn and 2 more turns.')
-    expect(page(giver(3), giver(3))).toMatch(/Your turn Extra dice/) // first, so that no other advice can push it out of sight
-    expect(read(<ActionPanel state={state([giver(1)], { phase: 'roll', turnId: 'bea' })} me={giver(1)} moving={false} />)).toContain('this turn is the last')
+  it('say where they came from, to everybody', () => {
+    for (const reader of [giver, me]) expect(page(giver, reader)).toContain('Extra dice this turn, for giving to a good cause.')
+    expect(page(giver, giver)).toMatch(/Your turn Extra dice/) // first, so that no other advice can push it out of sight
+  })
+})
+
+describe('the reputation page', () => {
+  it('says how bad an answer must be before a gift is used', () => {
+    const fame = { reputation: 40, style: 'builder' as const, name: 'The builder', about: '', why: '', since: 1, past: [] }
+    const page = read(<ReputationStory fame={fame} goodwill={2} />)
+    expect(page).toContain('one answer that would lose 4 points or more')
+    expect(page).toContain('Gifts still to be remembered: 2.')
   })
 })
 
@@ -280,12 +295,9 @@ describe('cards', () => {
     const fame = { reputation: 40, style: 'builder' as const, name: 'The builder', about: '', why: 'You bought one thing.', since: 1, past: [] }
     const bought = card({ kind: 'dream', title: 'Starbonne', body: 'A long way up.', cost: 7_000_000, taken: true })
     const closing = { closing: { least: 8, most: 14 } }
-    const page = show(bought, player({ ring: 'outer', fame }), closing)
-    for (const words of ['the most points wins', 'The game ends in 8 rounds.', 'The builder: you bought one thing.']) expect(page).toContain(words)
-    expect(page.indexOf('The game ends in 8 rounds.')).toBeLessThan(page.indexOf('A long way up.'))
     const watched = read(<CardStage card={bought} state={state([me, { ...bea, fame }], { turnId: 'bea', waiting: ['bea'], ...closing })} me={me} {...idle} />)
     expect(watched).toContain('The game ends once Marlowe has left The Grind')
-    expect(watched).not.toContain('you bought one thing')
+    expect(watched.indexOf('The game ends once')).toBeLessThan(watched.indexOf('A long way up.'))
   })
   it('several things to sell still leave a way to decline', () => {
     const owner = player({ holdings: [holding(), holding({ id: 'h2' })] })
@@ -293,6 +305,11 @@ describe('cards', () => {
   })
   it('a loan shows its monthly cost before it is taken', () => {
     expect(show(card({ kind: 'splurge', cost: 3400 }))).toMatch(/You are £400 short\. .*Borrow £1,000 for £100 a month/)
+  })
+  it('giving is never something to borrow for', () => {
+    const page = show(card({ kind: 'giving', cost: 3400, gift: 4250 }))
+    expect(page).toContain('You do not have it to spare today, and nobody is counting. Not now')
+    expect(page).not.toMatch(/Borrow|short/)
   })
   it('a covered bill says what insurance paid', () => {
     expect(show(card({ kind: 'bill', cost: 650, covered: 550 }))).toContain('Your insurance paid £550 of it, leaving £100.')

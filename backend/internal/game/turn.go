@@ -41,6 +41,8 @@ func (g *Game) apply(playerID string, a Action) error {
 		return g.borrow(p, a.Amount)
 	case "repay":
 		return g.repay(p, a.LoanID, a.Amount)
+	case "remortgage":
+		return g.remortgage(p, a.HoldingID, a.Owed)
 	case "invest":
 		return g.invest(p, a.CompanyID, a.Qty)
 	case "divest":
@@ -79,6 +81,9 @@ func (g *Game) beginTurn(index int) { g.handOver(index, false) }
 func (g *Game) handOver(index int, begun bool) {
 	s := &g.state
 	s.Card, s.Waiting = nil, []string{}
+	if last := g.player(s.TurnID); last != nil {
+		last.seeBuyer(nil)
+	}
 	for ; ; index++ {
 		newRound := index%len(s.Players) == 0 && s.TurnNo > 0 && !begun
 		begun = false
@@ -139,6 +144,7 @@ func (g *Game) show(p *Player, card Card) {
 	card.ID = fmt.Sprintf("card-%d", g.nextID())
 	g.meetSeller(&card)
 	s.Card, s.Phase, s.Waiting = &card, phaseCard, []string{p.ID}
+	p.seeBuyer(&card)
 	for _, other := range s.Players {
 		if other.ID != p.ID && slices.ContainsFunc(other.Holdings, card.wants) {
 			s.Waiting = append(s.Waiting, other.ID)

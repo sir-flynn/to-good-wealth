@@ -1,5 +1,4 @@
 import type { Player, Roll } from '../../net/protocol'
-import { plural } from './words'
 
 /** Numbers of dice the player may roll this turn, usual choice first. */
 export function diceChoices(player: Player): number[] {
@@ -10,11 +9,8 @@ export function diceChoices(player: Player): number[] {
 
 const usual = (ring: Player['ring']) => (ring === 'inner' ? 1 : 2)
 
-/** Why a player may roll more dice than usual, and for how long. */
-export function extraDice({ boostTurns }: Player): string {
-  const after = boostTurns - 1
-  return `Extra dice for giving to a good cause: ${after > 0 ? `this turn and ${plural(after, 'more turn')}` : 'this turn is the last'}.`
-}
+/** Why a player may roll more dice than usual. A gift gives one turn of it. */
+export const EXTRA_DICE = 'Extra dice this turn, for giving to a good cause.'
 
 export const usedExtra = (roll: Roll) => roll.dice.length > usual(roll.ring)
 

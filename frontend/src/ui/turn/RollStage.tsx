@@ -7,7 +7,7 @@ import { InsuranceNews } from '../insurance/InsuranceNews'
 import { InvestorNews } from '../investor/InvestorNews'
 import { creditNews } from '../logic/credit'
 import { isCrowded, openDecisions } from '../logic/decisions'
-import { diceChoices, extraDice } from '../logic/dice'
+import { diceChoices, EXTRA_DICE } from '../logic/dice'
 import { repayHint, rollHint } from '../logic/hints'
 import { pensionHint } from '../logic/pension'
 import { RateNews } from '../rates/RateNews'
@@ -46,11 +46,7 @@ export function RollStage({ me, state, act, busy }: Props) {
     >
       <Decisions state={state} me={me} act={act} busy={busy} />
       {justEscaped && <EscapeNote me={me} />}
-      {boosted && (
-        <p className={text.note}>
-          {extraDice(me)} Choose how many to roll.
-        </p>
-      )}
+      {boosted && <p className={text.note}>{EXTRA_DICE} Choose how many to roll.</p>}
       <RateNews state={state} me={me} />
       {!deciding && <p className={text.body}>{rollHint(me, state)}</p>}
       <FameNews state={state} me={me} />

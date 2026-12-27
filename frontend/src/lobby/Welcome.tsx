@@ -1,7 +1,9 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { invitedRoom, isWholeCode, tidyCode } from '../net/invite'
 import { useGame } from '../net/store'
 import { privacyLink } from '../privacy/address'
+import { entered, useReelOpen } from '../reel/door'
+import { Invitation } from '../reel/Invitation'
 import { CornerTools } from '../settings/CornerTools'
 import { Logo } from '../ui/Logo'
 import { HelpButton } from '../ui/help/HelpButton'
@@ -24,6 +26,8 @@ export function Welcome() {
   const error = useGame((game) => game.error)
   const entry = useEntry()
   const [invited] = useState(invitedRoom)
+  const [entering] = useState(() => useReelOpen.getState().entering)
+  useEffect(entered, [])
   const [code, setCode] = useState(invited)
   const joining = isWholeCode(code)
   const invitation = isWholeCode(invited) && !error // once it fails, the code can be corrected below
@@ -32,10 +36,13 @@ export function Welcome() {
     <>
       <div className={styles.settings}><CornerTools /></div>
       <Panel as="main" className={styles.welcome}>
-        <h1 className={styles.logo}><Logo variant="full" /></h1>
-        <p className={styles.pitch}>
-          Escape The Grind, see the world and buy your dream. A board game for two to six, bots included.
-        </p>
+        <header className={styles.head}>
+          <h1 className={styles.logo}><Logo variant="full" /></h1>
+          <p className={styles.pitch}>
+            Escape The Grind, see the world and buy your dream. A board game for two to six, bots included.
+          </p>
+          {!connecting && <Invitation className={styles.reel} />}
+        </header>
 
         {connecting ? <Connecting /> : (
           <>
@@ -48,7 +55,7 @@ export function Welcome() {
                 problem={entry.problemWith('name')}
                 maxLength={NAME_LENGTH}
                 autoComplete="nickname"
-                autoFocus={layout === 'laptop'}
+                autoFocus={entering || layout === 'laptop'}
                 enterKeyHint="go"
                 onChange={(event) => entry.setName(event.target.value)}
               />

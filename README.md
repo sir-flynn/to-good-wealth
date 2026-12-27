@@ -8,7 +8,8 @@
 
 <p align="center">
   Two to six players, or just you and some bots.<br>
-  Free, in the browser, on a laptop or a phone. No account needed.
+  Free, in the browser, on a laptop or a phone. No account needed.<br>
+  New to it? <a href="https://togoodwealth.com/about">Watch how it works</a>, on the board itself, in a little over a minute.
 </p>
 
 <p align="center">

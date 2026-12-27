@@ -24,14 +24,3 @@ func (g *Game) goOut(p *Player, card *Card) {
 	p.stamp(placeStamp(card.Place))
 	g.log(p.ID, fmt.Sprintf("%s went to %s.", p.Name, card.Place.Name))
 }
-
-func (g *Game) give(p *Player) {
-	p.BoostTurns = boostTurnsGiven
-	if p.Ring == ringOuter {
-		p.stamp(Stamp{Name: stampFounded})
-		g.log(p.ID, fmt.Sprintf("%s founded a good cause.", p.Name))
-		return
-	}
-	p.stamp(Stamp{Name: stampGaveBack})
-	g.log(p.ID, fmt.Sprintf("%s gave something back.", p.Name))
-}

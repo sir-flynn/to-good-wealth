@@ -61,9 +61,7 @@ func (g *Game) landInner(p *Player, paid int) {
 		place := g.drawSplurge(p)
 		g.show(p, Card{Kind: kind, Title: place.Name, Body: outingBody(place), Place: &place, Cost: outingCost(place)})
 	case kindGiving:
-		card := momentCard(kind, "giving")
-		card.Cost = p.Salary / 10
-		g.show(p, card)
+		g.offerGiving(p, "giving")
 	case kindBill:
 		b := g.decks.bills.draw()
 		g.log(p.ID, fmt.Sprintf("%s paid a bill of %s.", p.Name, pounds(b.Cost)))

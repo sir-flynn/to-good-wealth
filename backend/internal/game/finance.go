@@ -12,6 +12,7 @@ func (p *Player) refresh() {
 	}
 	if p.Ring == ringOuter {
 		bill := p.hotelBill()
+		p.Remortgages = nil
 		p.Finances = Finances{Passive: p.OuterIncome, Income: p.OuterIncome, Expenses: bill, Cashflow: p.OuterIncome - bill}
 		return
 	}
@@ -28,6 +29,7 @@ func (p *Player) refresh() {
 	f.Cashflow = f.Income - f.Expenses
 	p.savePension(&f)
 	p.Finances = f
+	p.Remortgages = p.remortgages()
 }
 
 func (p *Player) loan(id string) *Loan {
