@@ -17,4 +17,5 @@ The game is free to play, and may be paid for by sponsors. So that this stays po
 2. You keep the copyright in it.
 3. You give Flynn Robinson a permanent, worldwide, irrevocable, royalty-free right to use, change, publish and sublicense it, under any
    licence and for any purpose, including commercial ones.
-4. Everybody else may use it under this repository's [licence](LICENSE.md).
+4. Everybody else may use it under this repository's terms: the [code licence](LICENSE.md), or [all rights reserved](LICENSE-ASSETS.md) for
+   models, artwork, words and sound.

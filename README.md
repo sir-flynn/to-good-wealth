@@ -178,4 +178,4 @@ Ideas, fixes and bug reports are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) say
 
 ## Licence
 
-You may read, run, change and share the code for any noncommercial purpose, under the [PolyForm Noncommercial Licence](LICENSE.md). The name, artwork and sound are [all rights reserved](LICENSE-ASSETS.md). The music and sounds were generated with [ElevenLabs](https://elevenlabs.io).
+You may read, run, change and share the code for any noncommercial purpose, under the [PolyForm Noncommercial Licence](LICENSE.md). The name, artwork, 3D models, dream names, card text and sound are [all rights reserved](LICENSE-ASSETS.md). The music and sounds were generated with [ElevenLabs](https://elevenlabs.io).
