@@ -50,7 +50,8 @@ Resources:
       IPAddressVersion: IPV6
       Addresses: []
 
-  # The Free plan allows five rules. The fifth is spare, for blocking a country.
+  # The Free plan allows five rules, and refuses any that match on the path, so there is no closer limit on /audio/ or /ws.
+  # The server limits its own sockets. The spare rules are for blocking a country.
   Firewall:
     Type: AWS::WAFv2::WebACL
     Properties:
@@ -69,44 +70,8 @@ Resources:
               Statements:
                 - IPSetReferenceStatement: { Arn: !GetAtt BlockedIPv4.Arn }
                 - IPSetReferenceStatement: { Arn: !GetAtt BlockedIPv6.Arn }
-        # Paths are decoded first, because the server also answers to spellings such as /%61udio/.
-        - Name: audio-rate
-          Priority: 1
-          Action: { Block: {} }
-          VisibilityConfig: { SampledRequestsEnabled: false, CloudWatchMetricsEnabled: true, MetricName: tgw-audio-rate }
-          Statement:
-            RateBasedStatement:
-              AggregateKeyType: IP
-              EvaluationWindowSec: 300
-              Limit: 400
-              ScopeDownStatement:
-                ByteMatchStatement:
-                  FieldToMatch: { UriPath: {} }
-                  PositionalConstraint: STARTS_WITH
-                  SearchString: /audio/
-                  TextTransformations:
-                    - { Priority: 0, Type: URL_DECODE }
-                    - { Priority: 1, Type: NORMALIZE_PATH }
-        # A page retries about 40 times in 5 minutes while the server is down, and a full table may share one address.
-        - Name: socket-rate
-          Priority: 2
-          Action: { Block: {} }
-          VisibilityConfig: { SampledRequestsEnabled: false, CloudWatchMetricsEnabled: true, MetricName: tgw-socket-rate }
-          Statement:
-            RateBasedStatement:
-              AggregateKeyType: IP
-              EvaluationWindowSec: 300
-              Limit: 400
-              ScopeDownStatement:
-                ByteMatchStatement:
-                  FieldToMatch: { UriPath: {} }
-                  PositionalConstraint: EXACTLY
-                  SearchString: /ws
-                  TextTransformations:
-                    - { Priority: 0, Type: URL_DECODE }
-                    - { Priority: 1, Type: NORMALIZE_PATH }
         - Name: overall-rate
-          Priority: 3
+          Priority: 1
           Action: { Block: {} }
           VisibilityConfig: { SampledRequestsEnabled: false, CloudWatchMetricsEnabled: true, MetricName: tgw-overall-rate }
           Statement:

@@ -151,7 +151,7 @@ So a bad dependency cannot reach AWS from the build. It could still slip code in
 ## 9. Cost and abuse controls
 - **Free plan:** no overage for CloudFront or the firewall. AWS may slow delivery after unusually heavy use. **DNS is the exception:** past 1 million non-alias lookups a month, AWS can move the zone to normal pricing. So use alias records, no wildcards, and let the $20 budget alert (50% and 100% actual, 100% forecast) catch the rest. It lags by hours and is not a cap.
 - **Processor credits in `standard` mode:** the server slows down instead of billing extra.
-- **Firewall:** four of the five rules allowed.
+- **Firewall:** two of the five rules allowed: a block list, empty until needed, and at most 2,000 requests in 5 minutes from one address. The Free plan refuses rules that match on the path, so `/audio/` and `/ws` have no closer limit of their own; the server limits its own sockets.
 
 | Rule | Start with, per address in 5 minutes | Why |
 | --- | --- | --- |
@@ -194,7 +194,7 @@ Steps 2 and 3 are done. Nothing from step 6 on has begun.
 | Risk | Answer |
 | --- | --- |
 | Free plan refused | It is [open to paid accounts only](https://docs.aws.amazon.com/PricingPlanManager/latest/UserGuide/plans.html), hence step 4. If still refused, do not go live. Pay as you go is free to 1 TB a month, then uncapped: 10 TB pulled by a script costs about $770. Use it only with the firewall kept (about $10 a month, so about $23 in all) and an alarm that switches the distribution off automatically, tested once |
-| The Free plan's feature list does not name custom origin headers or firewall rules by path (**unconfirmed**) | Step 8 shows it. Header fallback: a firewall rule can insert the header, which the plan does list. Path fallback: the overall limit alone |
+| The Free plan's feature list does not name custom origin headers (**unconfirmed**). It did refuse firewall rules by path, on 27 December 2026 | Step 8 shows it. Header fallback: a firewall rule can insert the header, which the plan does list |
 | How WebSocket traffic counts towards the allowance is **unconfirmed** | Watch the console's usage figure during step 9 |
 | A CloudFront change might drop live sockets (**unconfirmed**) | Change `edge` only when nobody is playing. Clients reconnect and keep their seats |
 | Sudden hardware loss leaves players frozen until the browser notices | Rare. A silence check in the client would fix it later |
