@@ -173,12 +173,15 @@ the most points wins. `scores` holds them, best first, from the first dream onwa
 - 10 for each £1m of your dream's price, once you have it, so that dearer dreams, which need fewer stamps, are worth about the same;
 - your reputation, once you have your dream.
 
-Level scores go to the better reputation, then the earlier dream, then the most cash. Over 600 bot games at each size, the first player to their dream also wins 96% of the time
-with two players, 92% with three, 89% with four and 85% with six. They are about 100 points ahead on the day they buy it, and nobody has won without a dream, so the way
-to catch them is to reach yours. Once a player has their dream, only reputation still moves their points, apart from a stamp now and then for one staying in a hotel.
+Level scores go to the better reputation, then the earlier dream, then the most cash. Over 600 bot games at each size, the first player to their dream also wins 96% of the
+time with two players, 92% with three, 89% with four and 85% with six. They are about 100 points ahead on the day they buy it, and nobody has won without a dream. Of the
+players already in The Good Life that day 42% still get theirs, so they are pointed at it. Of those still in The Grind only 1.2% do, while 47% leave it and 86% earn another
+stamp, so they are pointed at those instead. Nobody is offered points that the turns they have left cannot bring. Once a player has their dream, only reputation still moves
+their points, apart from a stamp now and then for one staying in a hotel.
 
-`closing.worth` and each score's `dreamWorth` say what there is still to earn, so that the interface never works it out. When a dream is bought the buyer is told the new
-goal, and everybody else is told what they can still do, until they press on or a round has passed. From then on the goal, their points and place, and the rounds left stay in view.
+`closing.worth` and each score's `dreamWorth` say what there is still to earn, so that the interface never works it out. `closing.firstId` and each score's `dreamTurn` keep
+who was first after players have left. When a dream is bought the buyer is told the new goal, and everybody else is told what they can still do, until they press on or a round
+has passed. From then on the goal, their points and place, and the rounds left stay in view.
 
 ## Turn flow
 `roll` -> (inner opportunity: `choose`) -> `card` -> next player's `roll`. Every landing produces a card, including payday.

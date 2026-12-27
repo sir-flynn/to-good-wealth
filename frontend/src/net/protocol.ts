@@ -396,9 +396,11 @@ export interface Winner {
   points?: number
 }
 
-/** Rounds left once somebody has their dream. It ends when `least` has run out and nobody is left in The Grind, or when `most` has. */
-/** Rounds left, counting this one: at least so many, more while anybody is still in The Grind, and at most so many. */
-export interface Closing { least: number; most: number; worth?: Worth }
+/**
+ * Rounds left, counting this one: at least so many, more while anybody is still in The Grind, and at most so many. `firstId` had the
+ * first dream, even if they have since left.
+ */
+export interface Closing { least: number; most: number; worth?: Worth; firstId?: string }
 
 /** What there is still to earn, in points. Reputation is what a player starts with on the day they get their dream. */
 export interface Worth { freedom: number; stamp: number; reputation: number }
@@ -409,6 +411,7 @@ export interface Score {
   freedom: number
   dream: number
   dreamWorth?: number // what their dream brings, whether or not they have it yet
+  dreamTurn?: number // when they bought it, which outlives them leaving
   stamps: number
   reputation: number
   total: number

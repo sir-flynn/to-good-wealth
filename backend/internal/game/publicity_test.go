@@ -321,6 +321,27 @@ func TestTheEnd(t *testing.T) {
 		s := g.state.Scores[0]
 		equal(t, "total", s.Total, s.Freedom+s.Dream+s.Stamps+s.Reputation)
 	})
+	t.Run("who was first outlives them leaving", func(t *testing.T) {
+		for _, over := range []bool{false, true} {
+			g := table(t, 3)
+			p := current(g)
+			other := after(g, p)
+			buyDream(t, g, p)
+			do(t, g, p, Action{Type: "done"})
+			buyDream(t, g, other)
+			if over {
+				g.finish()
+			}
+			g.RemovePlayer(p.ID)
+			equal(t, "first", g.state.Closing.FirstID, p.ID)
+			for _, s := range g.state.Scores {
+				if s.PlayerID == other.ID {
+					equal(t, "their own dream", s.DreamTurn, other.DreamTurn)
+				}
+			}
+			equal(t, "still scored", slices.ContainsFunc(g.state.Scores, func(s Score) bool { return s.PlayerID == p.ID && s.DreamTurn == p.DreamTurn }), over)
+		}
+	})
 	t.Run("a dream is bought once", func(t *testing.T) {
 		g := table(t, 2)
 		p := current(g)

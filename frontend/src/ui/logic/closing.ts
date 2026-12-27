@@ -20,13 +20,21 @@ export function roundsLeft(state: Ending): string {
   return least > 1 ? `${least} to ${most} rounds left` : `Up to ${most} rounds left`
 }
 
+/** The most turns this player can still have before the end, counting one under way. */
+export function turnsLeft(state: GameState, me: Player): number {
+  const { closing, players, turnId } = state
+  if (!closing) return Infinity
+  const at = (id: string) => players.findIndex((player) => player.id === id)
+  const later = (isLastRound(state) ? 1 : anyGrinding(state) ? closing.most : closing.least) - 1
+  if (turnId === me.id) return 1 + Math.max(0, later - me.skipTurns)
+  return Math.max(0, later + (at(me.id) > at(turnId) ? 1 : 0) - me.skipTurns)
+}
+
 /** Whether this player has a turn still to come, in the last round. */
 export function lastTurn(state: GameState, me: Player): string | null {
   if (!isLastRound(state)) return null
-  const at = (id: string) => state.players.findIndex((player) => player.id === id)
-  const toGo = at(me.id) - at(state.turnId)
-  if (toGo === 0) return 'This is your last turn.'
-  return toGo > 0 && me.skipTurns === 0 ? 'Last round. You have one more turn.' : 'Last round. You have had your last turn.'
+  if (state.turnId === me.id) return 'Last round. This is your last turn.'
+  return turnsLeft(state, me) > 0 ? 'Last round. You have one more turn.' : 'Last round. You have had your last turn.'
 }
 
 const ORDINALS = ['1st', '2nd', '3rd', '4th', '5th', '6th']
@@ -45,23 +53,25 @@ export const dreamJustWon = ({ players, turnNo }: GameState, me: Player, seen: s
   players.find(({ id, dreamTurn }) => id !== me.id && dreamTurn && turnNo - dreamTurn <= players.length && !seen.includes(id))
 
 /** What settled it between two players on the same points, in the order the server looks at them. */
-function decider(state: GameState, first: Score, next: Score): string {
+function decider(first: Score, next: Score): string {
   if (first.reputation !== next.reputation) return 'the better reputation'
-  const turn = ({ playerId }: Score) => state.players.find(({ id }) => id === playerId)?.dreamTurn || Infinity
-  return turn(first) < turn(next) ? 'the earlier dream' : 'the most cash'
+  return (first.dreamTurn || Infinity) < (next.dreamTurn || Infinity) ? 'the earlier dream' : 'the most cash'
 }
 
-/** Why the game went the way it did: the points, a tie, or somebody overtaking the first to their dream. */
+/**
+ * Why the game went the way it did: the points, a tie, or somebody overtaking the first to their dream. It goes by the scores, since they
+ * still hold whoever has left the final screen.
+ */
 export function whyWon(state: GameState, myId: string): string | null {
   const [first, next] = state.scores ?? []
   if (!first || !next) return null
   const nameOf = ({ playerId, name }: Score) => (playerId === myId ? 'you' : name)
   if (first.total === next.total) {
     const level = state.scores!.filter(({ total }) => total === first.total).map(nameOf)
-    return `The most points wins. ${listOf(level).replace(/^you/, 'You')} were level, and ${decider(state, first, next)} settled it.`
+    return `The most points wins. ${listOf(level).replace(/^you/, 'You')} were level, and ${decider(first, next)} settled it.`
   }
-  const pioneer = state.players.filter(({ dreamTurn }) => dreamTurn).sort((a, b) => a.dreamTurn! - b.dreamTurn!)[0]
-  const passed = pioneer && pioneer.id !== first.playerId ? `${pioneer.id === myId ? 'You were' : `${pioneer.name} was`} first to a dream, but the most points wins.` : 'The most points wins.'
+  const pioneer = state.scores!.find(({ playerId }) => playerId === state.closing?.firstId)
+  const passed = pioneer && pioneer !== first ? `${pioneer.playerId === myId ? 'You were' : `${pioneer.name} was`} first to a dream, but the most points wins.` : 'The most points wins.'
   const mine = state.scores!.find(({ playerId }) => playerId === myId)
   const rest = mine && mine !== first ? `You came ${placeOf(state, myId)}, with ${mine.total}.` : `${next.name} came next, with ${next.total}.`
   return `${passed} ${rest}`
