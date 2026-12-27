@@ -56,8 +56,8 @@ export function PrivacyPage() {
         <li>any seat you are giving up, until the server has heard</li>
       </ul>
       <p>
-        Each tab also remembers its own seat, when it last reloaded for a new version, and any message to show you afterwards.
-        That goes when the tab is closed. Your browser keeps copies of our pictures, sounds and other files, as it does for any
+        Each tab also remembers its own seat, when it last reloaded for a new version, and any message to show you or game to
+        enter afterwards. That goes when the tab is closed. Your browser keeps copies of our pictures, sounds and other files, as it does for any
         website.
       </p>
 

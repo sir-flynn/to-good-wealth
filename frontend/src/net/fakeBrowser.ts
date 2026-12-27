@@ -53,10 +53,15 @@ class FakeChannel {
 
 const entry = (release: string) => `/assets/${release}.js`
 
-/** The server now has this release; tabs keep running the one they were opened with. */
-export function release(name: string) {
-  vi.stubGlobal('fetch', async () => new Response(`<script type="module" crossorigin src="${entry(name)}"></script>`))
-}
+/** Which release's page each address gets. Tabs keep running the one they were opened with. */
+export const releases = (at: (path: string) => string) =>
+  vi.stubGlobal('fetch', async (path: string) => new Response(`<script type="module" crossorigin src="${entry(at(path))}"></script>`))
+
+/** The server now has this release, and no other. */
+export const release = (name: string) => releases(() => name)
+
+/** Lets the page find out which release it needs. */
+export const settle = () => vi.advanceTimersByTimeAsync(0)
 
 function fakeStorage() {
   const items = new Map<string, string>()
@@ -77,13 +82,20 @@ export function installBrowser() {
 }
 
 /** A tab with its own page globals and its own copy of the store. Pass a tab's storage to duplicate it. */
-export async function openTab(search = '', storage = fakeStorage(), running = 'first') {
-  const location = { protocol: 'https:', host: 'togoodwealth.com', origin: 'https://togoodwealth.com', pathname: '/', search, reload: vi.fn() }
+export async function openTab(address = '/', storage = fakeStorage(), running = 'first') {
+  const origin = 'https://togoodwealth.com'
+  const { pathname, search } = new URL(address, origin)
+  const location = { protocol: 'https:', host: 'togoodwealth.com', origin, pathname, search, reload: vi.fn() }
   const page = Object.assign(new EventTarget(), { hidden: false, querySelector: () => ({ getAttribute: () => entry(running) }) })
   const channelsBefore = FakeChannel.open.length
   vi.stubGlobal('sessionStorage', storage)
   vi.stubGlobal('location', location)
-  vi.stubGlobal('history', { replaceState: (_: unknown, __: string, url: string) => (location.search = new URL(url, location.origin).search) })
+  vi.stubGlobal('history', {
+    replaceState(_: unknown, __: string, url: string) {
+      const next = new URL(url, origin)
+      Object.assign(location, { pathname: next.pathname, search: next.search })
+    },
+  })
   vi.stubGlobal('document', page)
   vi.stubGlobal('window', new EventTarget())
   vi.resetModules()
@@ -94,10 +106,16 @@ export async function openTab(search = '', storage = fakeStorage(), running = 'f
   return {
     game: () => useGame.getState(),
     location,
+    address: () => location.pathname + location.search,
     storage,
     setHidden(hidden: boolean) {
       page.hidden = hidden
       page.dispatchEvent(new Event('visibilitychange'))
+    },
+    /** What the reload this page asked for brings: the page that its address gets now. */
+    async reloaded(next: string) {
+      this.unload()
+      return openTab(this.address(), storage, next)
     },
     /** Reloading or closing: the page and its channel go away. */
     unload() {

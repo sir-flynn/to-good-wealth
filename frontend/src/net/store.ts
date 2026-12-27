@@ -5,6 +5,7 @@ import type { ClientMessage, GameState, Player } from './protocol'
 interface GameStore extends ConnectionState {
   send: (message: ClientMessage) => void
   clearError: () => void
+  clearWarning: () => void
 }
 
 export const useGame = create<GameStore>((set) => ({
@@ -12,8 +13,10 @@ export const useGame = create<GameStore>((set) => ({
   state: null,
   myId: null,
   error: null,
+  warning: null,
   send: (message) => connection.send(message),
   clearError: () => set({ error: null }),
+  clearWarning: () => set({ warning: null }),
 }))
 
 const connection = createConnection(useGame.setState)

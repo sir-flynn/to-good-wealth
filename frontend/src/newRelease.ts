@@ -2,16 +2,39 @@ const KEY = 'tgw-reloads'
 const PAUSE_MS = 60_000
 const MOST_RELOADS = 2
 const ASK_AGAIN_MS = 3_000
+const GO_AHEAD_MS = 3_000
 const ENTRY = /<script type="module"[^>]* src="([^"]+)"/
 
-/** The entry script of the release the server has now, or null if there is no answer. */
-async function latestEntry(): Promise<string | null> {
+let reloading = false
+
+/** True once this page is on its way out, though it runs on until the next one arrives. */
+export const isReloading = () => reloading
+
+function goAgain() {
+  reloading = true
+  location.reload()
+}
+
+/**
+ * The entry script of the page served at an address, or null if there is no answer. Two releases can be open at once, and a
+ * room's address gets the page of the release it is played on, so unless told otherwise this asks about the one we are at.
+ */
+async function latestEntry(path = location.pathname): Promise<string | null> {
   try {
-    const answer = await fetch('/', { cache: 'no-store' })
+    const answer = await fetch(path, { cache: 'no-store' })
     return answer.ok ? ((await answer.text()).match(ENTRY)?.[1] ?? null) : null
   } catch {
     return null
   }
+}
+
+const runningEntry = () => document.querySelector('script[type="module"][src]')?.getAttribute('src')
+
+/** The entry script of the page at an address, if it is not the page running now. A server slow to answer is not waited for. */
+export async function otherPageAt(path: string): Promise<string | null> {
+  const latest = await Promise.race([latestEntry(path), new Promise<null>((resolve) => setTimeout(resolve, GO_AHEAD_MS, null))])
+  const running = runningEntry()
+  return latest && running && latest !== running ? latest : null
 }
 
 /** How often this tab has reloaded for the release on offer. A newer one starts the count again. */
@@ -34,14 +57,27 @@ function reload(entry: string, prepare: () => boolean = () => true): boolean {
   } catch {
     return true // nothing to count with, so leave the page as it is
   }
-  location.reload()
+  goAgain()
   return true
 }
 
-/** Reloads only if the server has a newer release, whose files have replaced the ones this page asks for. */
+/**
+ * Reloads because the player is going somewhere that another page is needed for, however recent the last reload was. The
+ * caller sees to it that this ends. The time is noted, so that a reload nobody asked for does not follow on its heels.
+ */
+export function reloadOnPurpose(entry: string | null) {
+  try {
+    if (entry) sessionStorage.setItem(KEY, JSON.stringify({ ...pastReloads(entry), at: Date.now() }))
+  } catch {
+    // Nothing to do: only the other kind of reload needs it.
+  }
+  goAgain()
+}
+
+/** Reloads only if this address has another page by now, from the release that the server there runs. */
 export async function reloadIfReplaced(prepare?: () => boolean) {
   const latest = await latestEntry()
-  const running = document.querySelector('script[type="module"][src]')?.getAttribute('src')
+  const running = runningEntry()
   if (latest && running && latest !== running) reload(latest, prepare)
 }
 

@@ -1,12 +1,13 @@
-import { reloadIfReplaced } from '../newRelease'
+import { isReloading, otherPageAt, reloadIfReplaced, reloadOnPurpose } from '../newRelease'
+import { carry, dropCarried, takeCarried, type Entry } from './carried'
 import { sayFarewell } from './farewell'
 import { onForeground } from './foreground'
-import { invitedRoom, showRoom } from './invite'
+import { invitedRoom, roomPath, showRoom } from './invite'
 import { leaveNotice, takeNotice } from './notice'
 import type { ClientMessage, GameState, ServerMessage } from './protocol'
 import { ENDED, EVICTED, explainGreeting, OFFLINE, SEAT_LOST, TAKEN, UNREACHABLE, type Greeting } from './refusals'
 import {
-  departures, forgetSession, knownSessions, noteDeparture, releaseSession, saveSession, settleDeparture, type Session,
+  departures, forgetSession, knownSessions, noteDeparture, releaseSession, saveSession, type Session,
 } from './session'
 import { createSocket, PLAYING_ELSEWHERE, REMOVED, type Socket } from './socket'
 import { createTabs } from './tabs'
@@ -16,11 +17,11 @@ export interface ConnectionState {
   state: GameState | null
   myId: string | null
   error: string | null
+  warning: string | null // from a server about to stop. Unlike an error it stays through moves and reconnections
 }
 
 const FIRST_CONTACT_TRIES = 3
-
-const socketUrl = () => `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`
+const MOST_RELOADS = 2 // on the way to one seat: if that has not brought the right page, more will not
 
 /** Turns the raw socket into a seat at a table: entering, returning to it after a drop, and leaving. */
 export function createConnection(set: (patch: Partial<ConnectionState>) => void) {
@@ -30,6 +31,9 @@ export function createConnection(set: (patch: Partial<ConnectionState>) => void)
   let awaiting = false // we have introduced ourselves on a new socket and the server has yet to answer
   let seated = false // the server knows us, so moves can be sent
   let played = false // we have held this seat since the page loaded
+  let moving = false // the table is on its way to a newer release, and the end of its last game is still on show
+  let arriving: string | null = null // who we are there, once its first state replaces that game
+  let choice = 0 // counts what the player and the server decide, so that a slow check can tell it has been overtaken
 
   const tabs = createTabs({
     myToken: () => session?.token ?? null,
@@ -37,10 +41,12 @@ export function createConnection(set: (patch: Partial<ConnectionState>) => void)
   })
 
   function reset(error: string | null = null) {
+    choice += 1
+    dropCarried()
     socket?.close()
     socket = session = greeting = null
-    awaiting = seated = played = false
-    set({ status: 'idle', state: null, myId: null, error })
+    awaiting = seated = played = moving = false
+    set({ status: 'idle', state: null, myId: null, error, warning: null })
   }
 
   function stepAside() {
@@ -48,11 +54,28 @@ export function createConnection(set: (patch: Partial<ConnectionState>) => void)
     reset(TAKEN)
   }
 
-  function open() {
+  /**
+   * Goes to a seat, by way of the page that belongs to it: the room may be on another release than the one this page came with,
+   * and the two must never meet. If that means a reload, the new page finishes what was begun here.
+   */
+  async function enter(entry: Entry, reloads = 0) {
+    const mine = ++choice
     socket?.close()
-    seated = false
-    set({ status: 'connecting', error: null })
-    socket = createSocket(socketUrl(), { onOpen: introduce, onMessage: receive, onDown: drop, onDismissed: dismiss })
+    socket = null
+    awaiting = seated = false
+    session = entry.type === 'rejoin' ? { code: entry.code, token: entry.token } : null
+    greeting = entry.type === 'rejoin' ? null : entry
+    set({ error: null, warning: null, ...(!moving && { status: 'connecting' }) })
+
+    const code = entry.type === 'create' ? undefined : entry.code
+    const other = reloads < MOST_RELOADS ? await otherPageAt(roomPath(code ?? null)) : null
+    if (mine !== choice) return
+    if ((other || isReloading()) && carry(entry, reloads + 1)) {
+      showRoom(code ?? null)
+      reloadOnPurpose(other)
+    } else {
+      socket = createSocket(code, { onOpen: introduce, onMessage: receive, onDown: drop, onDismissed: dismiss })
+    }
   }
 
   function introduce() {
@@ -73,13 +96,14 @@ export function createConnection(set: (patch: Partial<ConnectionState>) => void)
   }
 
   /**
-   * The server may be a newer release than this page. This waits for the answer to a rejoin, because a reload before it would
-   * lose the reason a seat has gone. That reason is carried across, unless the player has since moved on to another game.
+   * The server here may have been replaced since this page came. This waits for its answer, because a reload before that would
+   * lose the reason a seat has gone. The reason is carried across, unless the player has since moved on to something else.
    */
   function catchUp(reason: string | null = null) {
+    const mine = choice
     void reloadIfReplaced(() => {
-      if (greeting) return false
-      if (reason && !session) leaveNotice(reason)
+      if (mine !== choice) return false
+      if (reason) leaveNotice(reason)
       return true
     })
   }
@@ -93,20 +117,30 @@ export function createConnection(set: (patch: Partial<ConnectionState>) => void)
   function receive(message: ServerMessage) {
     switch (message.type) {
       case 'joined': {
-        const returning = !greeting
         session = { code: message.code, token: message.token }
         greeting = null
         awaiting = false
         seated = played = true
         saveSession(session)
         tabs.announce(session.token)
+        socket?.settle(session.code)
         showRoom(session.code)
-        set({ status: 'open', myId: message.playerId, error: null })
-        if (returning) catchUp()
+        arriving = moving ? message.playerId : null // the last game knew them by another id
+        set({ status: 'open', error: null, ...(!moving && { myId: message.playerId }) })
+        catchUp()
         break
       }
       case 'state':
-        set({ state: message.state })
+        set({ state: message.state, ...(arriving && { myId: arriving }) })
+        if (arriving) moving = false
+        arriving = null
+        break
+      case 'moved':
+        if (session) forgetSession(session)
+        session = { code: message.code, token: message.token }
+        saveSession(session)
+        moving = played
+        void enter({ type: 'rejoin', ...session })
         break
       case 'error':
         refuse(message)
@@ -114,7 +148,9 @@ export function createConnection(set: (patch: Partial<ConnectionState>) => void)
   }
 
   function refuse(refusal: Extract<ServerMessage, { type: 'error' }>) {
-    if (!awaiting) {
+    if (refusal.code === 'closing') {
+      set({ warning: refusal.message })
+    } else if (!awaiting) {
       set({ error: refusal.message })
     } else if (greeting) {
       reset(explainGreeting(greeting, refusal))
@@ -135,7 +171,7 @@ export function createConnection(set: (patch: Partial<ConnectionState>) => void)
       const leaving = session
       forgetSession(leaving)
       noteDeparture(leaving)
-      sayFarewell(socketUrl(), leaving, () => settleDeparture(leaving), socket ? { socket, seated } : undefined)
+      sayFarewell(leaving, socket ? { socket, seated } : undefined)
       socket = null
     }
     showRoom(null)
@@ -148,31 +184,33 @@ export function createConnection(set: (patch: Partial<ConnectionState>) => void)
     const candidates = knownSessions().filter((s) => !invited || s.code === invited)
     if (!candidates.length) return
     set({ status: 'connecting' })
+    const mine = ++choice
     const inUse = await tabs.tokensInUse()
-    if (greeting) return
-    session = candidates.find((s) => !inUse.has(s.token)) ?? null
-    if (session) open()
+    if (mine !== choice) return
+    const seat = candidates.find((s) => !inUse.has(s.token))
+    if (seat) await enter({ type: 'rejoin', ...seat })
     else reset()
   }
 
   return {
     start() {
       onForeground((hiddenMs) => socket?.wake(hiddenMs))
-      for (const session of departures()) sayFarewell(socketUrl(), session, () => settleDeparture(session))
+      for (const session of departures()) sayFarewell(session)
       const notice = takeNotice()
-      if (notice) set({ error: notice }) // this tab's game is over, so it does not go looking for another seat
+      const carried = takeCarried()
+      if (carried) void enter(carried.entry, carried.reloads)
+      else if (notice) set({ error: notice }) // this tab's game is over, so it does not go looking for another seat
       else void resume()
     },
     send(message: ClientMessage) {
       if (message.type === 'create' || message.type === 'join') {
-        session = null
-        greeting = message
-        open()
+        moving = played = false
+        void enter(message)
       } else if (message.type === 'leave') {
         leave()
       } else if (seated) {
         socket?.send(message)
-      } else {
+      } else if (!moving) {
         set({ error: OFFLINE })
       }
     },

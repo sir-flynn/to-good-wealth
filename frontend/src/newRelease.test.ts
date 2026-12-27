@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { mendMissingParts, reloadIfReplaced } from './newRelease'
+import { mendMissingParts, otherPageAt, reloadIfReplaced, reloadOnPurpose } from './newRelease'
 
 const page = (entry: string) => new Response(`<script type="module" crossorigin src="/assets/${entry}.js"></script>`)
 const reload = vi.fn()
-const ask = vi.fn<() => Promise<Response>>()
+const ask = vi.fn<(path: string) => Promise<Response>>()
 
 beforeEach(() => {
   vi.useFakeTimers({ now: 1_000_000 })
@@ -11,7 +11,7 @@ beforeEach(() => {
   ask.mockReset()
   const kept = new Map<string, string>()
   vi.stubGlobal('sessionStorage', { getItem: (key: string) => kept.get(key) ?? null, setItem: (key: string, value: string) => kept.set(key, value) })
-  vi.stubGlobal('location', { reload })
+  vi.stubGlobal('location', { reload, pathname: '/play/ABCDE' })
   vi.stubGlobal('fetch', ask)
   vi.stubGlobal('window', new EventTarget())
   vi.stubGlobal('document', { querySelector: () => ({ getAttribute: () => '/assets/old.js' }) })
@@ -74,5 +74,33 @@ it('stops reloading when a part stays missing, until there is a newer release', 
   expect(reload).toHaveBeenCalledTimes(2)
   ask.mockImplementation(async () => page('new'))
   await vi.advanceTimersByTimeAsync(60_000)
+  expect(reload).toHaveBeenCalledTimes(3)
+})
+
+it('compares with the page of the room being played, not the newest one', async () => {
+  ask.mockImplementation(async (path) => page(path === '/play/ABCDE' ? 'old' : 'new'))
+  await reloadIfReplaced()
+  expect(reload).not.toHaveBeenCalled()
+})
+
+it('says which page another address has, and gives up on a slow answer', async () => {
+  ask.mockImplementation(async (path) => page(path === '/' ? 'new' : 'old'))
+  expect(await otherPageAt('/')).toBe('/assets/new.js')
+  expect(await otherPageAt('/play/ABCDE')).toBeNull()
+  ask.mockReturnValue(new Promise(() => {}))
+  const slow = otherPageAt('/')
+  await vi.advanceTimersByTimeAsync(3_000)
+  expect(await slow).toBeNull()
+})
+
+it('reloads on purpose whenever it is asked, and holds back the other kind for a minute after', async () => {
+  ask.mockImplementation(async () => page('new'))
+  reloadOnPurpose('/assets/new.js')
+  reloadOnPurpose('/assets/new.js')
+  expect(reload).toHaveBeenCalledTimes(2)
+  await reloadIfReplaced()
+  expect(reload).toHaveBeenCalledTimes(2)
+  await vi.advanceTimersByTimeAsync(60_000)
+  await reloadIfReplaced()
   expect(reload).toHaveBeenCalledTimes(3)
 })
