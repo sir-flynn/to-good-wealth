@@ -49,6 +49,6 @@ a compact status bar, the card as a bottom sheet within thumb reach, finances an
 Tablets take whichever fits. Touch targets at least 44 px, safe-area insets respected, one finger orbits, two fingers zoom.
 
 ## Graphics quality
-Auto (default), Low, Medium, High, Ultra. Auto starts from the device and steps down or up on measured frame time. Low must run on a five-year-old laptop or phone.
+Auto (default), Low, Medium, High, Ultra. Auto starts from the device and steps down or up on measured frame time. Low must run on a five-year-old laptop or phone. Ultra draws more pixels than the screen has, up to as many as a 4K screen, and brings them down to size; Auto climbs to it only on graphics cards known to manage it.
 On Low and Medium, dreams across the water use their light versions; on Medium the one being looked at is drawn in full.
 A wide window shows four of the six dreams at rest. The camera goes over to a dream while its card is up, when its name is pressed beside your money, and when it is won, and every plot is looked at from a side with no other dream behind it.

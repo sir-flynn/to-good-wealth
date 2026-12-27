@@ -5,6 +5,7 @@ import { Environment } from '../environment/Environment'
 import { drawsInSoftware } from '../settings/device'
 import { AutoQuality, LowResolution, useQuality } from '../settings/quality'
 import { useSettings } from '../settings/store'
+import { useCanvasRatio } from '../settings/useRatio'
 import { Board } from './board/Board'
 import { CameraRig } from './camera/CameraRig'
 import { FOV } from './camera/framing'
@@ -29,7 +30,8 @@ const CAMERA = { fov: FOV, near: 0.5, far: 3000, position: [-8, 10, 18] as [numb
 /** The living picture behind every screen, and the board itself once a game is on. */
 export function GameCanvas({ screen }: { screen: Screen }) {
   const playing = screen === 'game' || screen === 'over'
-  const { dpr: [least, most], shadows } = useQuality()
+  const quality = useQuality()
+  const ratio = useCanvasRatio(quality)
   const renderScale = useSettings(s => s.renderScale)
   const [holding, setHolding] = useState(true)
 
@@ -38,8 +40,8 @@ export function GameCanvas({ screen }: { screen: Screen }) {
       <Canvas
         role="img"
         aria-label="The game board: a stone terrace on still water, with a globe at its centre and a modern house behind it"
-        dpr={Math.min(most, Math.max(least, window.devicePixelRatio)) * renderScale}
-        shadows={shadows ? 'percentage' : false}
+        dpr={ratio * renderScale}
+        shadows={quality.shadows ? 'percentage' : false}
         gl={GL}
         frameloop={holding ? 'never' : 'always'}
         camera={CAMERA}

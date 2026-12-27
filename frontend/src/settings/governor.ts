@@ -11,6 +11,7 @@ const SLOW_WINDOWS = 2
 const SMOOTH_WINDOWS = 6
 const RETRY_MS = 120_000
 const MAX_FAILURES = 2
+const TOP_FAILURES = 1 // the top level costs the most to prepare, so it gets a single chance
 const HELPED = 0.9 // a drop has to bring frame time below this share of what it was
 const WORSE = 1.15
 
@@ -32,8 +33,8 @@ export class Governor {
   private trial: { from: Level; average: number } | null = null
   private heldAt = 0 // frame time that dropping a level did not improve
 
-  constructor(private current: Level) {
-    this.ceiling = stepLevel(current, 1)
+  constructor(private current: Level, highest: Level) {
+    this.ceiling = current === highest ? current : stepLevel(current, 1)
   }
 
   /** Feed one frame, and whether it was drawn at full resolution; returns the new level when it is time to change. */
@@ -93,7 +94,8 @@ export class Governor {
     if (this.current === this.ceiling) return null
     const next = stepLevel(this.current, 1)
     const failed = this.failures.get(next)
-    if (failed && (failed.count >= MAX_FAILURES || this.clock - failed.at < RETRY_MS)) return null
+    const chances = next === LEVELS.at(-1) ? TOP_FAILURES : MAX_FAILURES
+    if (failed && (failed.count >= chances || this.clock - failed.at < RETRY_MS)) return null
     return this.change(next)
   }
 

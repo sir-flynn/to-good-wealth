@@ -15,6 +15,7 @@ void main() {
   at += side * position.x * (.006 + dist * .0009) + streak * position.y * (.55 + drop.w * .5);
   along = position.y + .5;
   alpha = smoothstep(2., 9., dist) * step(drop.w, rain) * smoothstep(0., .4, rain);
+  if (cameraPosition.y < 0.) alpha *= .1; // this is the mirror, whose ripples would bend each streak into a squiggle
   gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.);
 }`
 

@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
 import { Governor } from './governor'
-import { setAutoLevel, useSettings } from './store'
+import { autoHighest, setAutoLevel, useSettings } from './store'
 
 /** Mounted inside the Canvas: while quality is Auto, steps it on measured frame time. */
 export function AutoQuality() {
@@ -14,7 +14,7 @@ function Measure() {
   const last = useRef(0)
 
   useEffect(() => {
-    governor.current = new Governor(useSettings.getState().activeQuality)
+    governor.current = new Governor(useSettings.getState().activeQuality, autoHighest)
     const onVisibility = () => {
       last.current = 0
       governor.current?.pause()

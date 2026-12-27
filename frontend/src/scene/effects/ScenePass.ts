@@ -1,5 +1,6 @@
 import { type Camera, DepthTexture, HalfFloatType, type Scene, UnsignedIntType, type WebGLRenderer, WebGLRenderTarget } from 'three'
 import { Pass } from 'three/addons/postprocessing/Pass.js'
+import { samplesFor } from '../../settings/resolution'
 
 const SAMPLES = 4
 
@@ -7,13 +8,19 @@ const SAMPLES = 4
 export class ScenePass extends Pass {
   readonly target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: SAMPLES })
 
-  constructor(private readonly scene: Scene, private readonly camera: Camera, withDepth: boolean) {
+  /** With `mostSamples`, edges are smoothed as finely as the size of the picture allows. */
+  constructor(private readonly scene: Scene, private readonly camera: Camera, withDepth: boolean, private readonly mostSamples?: number) {
     super()
     this.needsSwap = false
     if (withDepth) this.target.depthTexture = new DepthTexture(1, 1, UnsignedIntType)
   }
 
   override setSize(width: number, height: number) {
+    if (this.mostSamples !== undefined) {
+      const samples = samplesFor(width, height, this.mostSamples)
+      if (samples !== this.target.samples) this.target.dispose() // made again, with the new number, when next drawn to
+      this.target.samples = samples
+    }
     this.target.setSize(width, height)
   }
 
@@ -21,13 +28,6 @@ export class ScenePass extends Pass {
     renderer.setRenderTarget(this.target)
     renderer.clear()
     renderer.render(this.scene, this.camera)
-  }
-
-  /** Makes the first finishing pass start from this picture instead of the composer's own buffer. */
-  feed<T extends Pass>(pass: T): T {
-    const draw = pass.render.bind(pass)
-    pass.render = (renderer, write, _read, delta, masked) => draw(renderer, write, this.target, delta, masked)
-    return pass
   }
 
   override dispose() {
