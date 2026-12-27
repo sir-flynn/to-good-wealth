@@ -1,0 +1,61 @@
+/* Below what scrolls, so that nothing moves from under a hand as it arrives. */
+.bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+  padding: 7px calc(28px + var(--safe-right)) calc(7px + var(--safe-bottom)) 28px;
+  background: var(--lamplight);
+  color: var(--dusk);
+}
+
+.words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  min-width: 0;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.time {
+  white-space: nowrap;
+}
+
+.go.go {
+  flex: none;
+  border-color: var(--dusk);
+  background: var(--dusk);
+  color: var(--plaster);
+}
+
+.go.go:hover {
+  background: var(--plum);
+}
+
+.go.go:focus-visible {
+  outline-color: var(--dusk);
+}
+
+/* A bottom sheet is only as tall as what is in it, so there the bar stands on its roof instead. */
+@media (max-width: 640px) and (orientation: portrait) {
+  .bar {
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    left: 0;
+    padding: 7px 20px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bar {
+    animation: arrive 0.3s ease-out;
+  }
+
+  @keyframes arrive {
+    from { opacity: 0; }
+  }
+}

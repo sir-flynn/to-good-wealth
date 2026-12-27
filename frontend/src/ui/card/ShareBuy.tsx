@@ -6,6 +6,7 @@ import { Button } from '../common/Button'
 import { ButtonRow } from '../common/ButtonRow'
 import { QuantityStepper } from '../common/QuantityStepper'
 import text from '../common/text.module.css'
+import { paydayCost } from '../logic/affording'
 import { maxShares, stepFor } from '../logic/shares'
 import type { ActionSender } from '../turn/useAction'
 
@@ -19,11 +20,13 @@ export function ShareBuy({ card, state, me, act, busy, children }: Props) {
 
   if (max === 0) return <Purchase price={price} label="Buy a share" onBuy={() => act({ type: 'buy', qty: 1 })} state={state} me={me} act={act} busy={busy}>{children}</Purchase>
   const dividend = (card.cashflow ?? 0) * qty
+  const left = me.cash - qty * price
+  const due = paydayCost(me, dividend)
   return (
     <>
       <QuantityStepper label="Shares to buy" value={qty} max={max} step={stepFor(max)} onChange={setWanted} />
       <p className={text.quiet}>
-        Leaves you {money(me.cash - qty * price)} in cash{dividend > 0 && `, pays ${money(dividend)} a month`}.
+        Leaves you {money(left)} in cash{dividend > 0 && `, pays ${money(dividend)} a month`}{due > left && `, and payday takes ${money(due)}`}.
       </p>
       <ButtonRow>
         <Button primary disabled={busy} onClick={() => act({ type: 'buy', qty })}>

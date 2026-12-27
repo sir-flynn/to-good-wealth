@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
-import type { Card, GameState, Listing, Player, Quote } from '../../net/protocol'
+import type { Card, GameState, Listing, Player, Quote, Residency } from '../../net/protocol'
 import { CardStage } from '../card/CardStage'
 import { CoverQuote } from '../insurance/CoverQuote'
 import { CompanyReport } from '../investor/CompanyReport'
@@ -32,6 +32,7 @@ describe('a price', () => {
     const html = page(garage, player({ cash: 60_000 }))
     expect(unavailable(html)).toEqual([])
     expect(words(html)).not.toMatch(/short|You have|Borrow|Leaves you/)
+    expect(words(html)).toContain('£12,000 to pay now')
   })
 
   it('that is only just met says what would be left', () => {
@@ -47,6 +48,18 @@ describe('a price', () => {
 
   it('says when a loan would cost more than the thing pays', () => {
     expect(read({ ...garage, cashflow: 700 }, player({ cash: 3600 }))).toContain('The loan costs £200 more than it pays.')
+  })
+
+  it('says what a loan and a thing that costs money every month come to together', () => {
+    expect(read({ ...garage, cashflow: -350 }, player({ cash: 3600 }))).toContain('With the loan, it costs you £1,250 a month.')
+  })
+
+  it('warns in one line about asking again too soon, and folds the reason away', () => {
+    const credit = { score: 500, saved: 0, proven: false, cooling: 2, marks: [] }
+    const html = page(garage, player({ cash: 11_500, credit }))
+    expect(words(html)).toContain('Asking again so soon marks your credit score down more.')
+    expect(html).toContain('What is the harm in asking again?')
+    expect(words(html)).not.toContain('You asked for a loan not long ago')
   })
 
   it('beyond what the bank would lend says how much it would, why, and what would change that', () => {
@@ -77,6 +90,23 @@ describe('a price', () => {
     expect(unavailable(html)).toEqual(['Buy a share, £25 short'])
     expect(words(html)).toContain('You have £15')
     expect(read(shares, player({ cash: 400 }))).not.toContain('short')
+  })
+
+  it('of shares says what would be left once, for the number chosen', () => {
+    const shares = card({ kind: 'shares', class: 'DRZL', price: 40, low: 5, high: 40 })
+    const left = (me: Player) => read(shares, me).match(/Leaves you[^.]*\./g)
+    expect(left(player({ cash: 75 }))).toEqual(['Leaves you £35 in cash.'])
+    expect(left(player({ cash: 400, finances: earning(-500) }))).toEqual(['Leaves you £200 in cash, and payday takes £500.'])
+  })
+
+  it('of a hotel stay is compared straight after the bill, which is given once', () => {
+    const residency = { place: { name: 'Red Rock', category: 'hotel' }, nightly: 100, nights: 28, cost: 2800, fee: 3640, longest: 6, months: [], spent: 0, brought: 0 } as unknown as Residency
+    const stay = card({ kind: 'residency', cost: 2800, residency })
+    const html = page(stay, player({ cash: 100 }))
+    expect(unavailable(html)).toEqual(['Move in, £2,700 short'])
+    expect(words(html).match(/£2,800/g)).toHaveLength(1)
+    expect(words(html)).toMatch(/£2,800 You have £100 £2,700 short A useful introduction/)
+    expect(read(stay, player({ cash: 60_000 }))).toContain('Move in, £2,800 a month')
   })
 })
 

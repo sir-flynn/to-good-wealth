@@ -1,17 +1,15 @@
 import type { Card, GameState, Player } from '../../net/protocol'
-import { CashCheck } from '../afford/CashCheck'
+import { useCashCheck } from '../afford/useCashCheck'
 import { CheckFirst } from '../approach/ApproachChoice'
 import { ApproachFacts } from '../approach/ApproachFacts'
-import { FactList } from '../common/FactList'
 import type { IconName } from '../common/icons'
 import text from '../common/text.module.css'
-import { Known } from '../fame/Known'
 import { OutcomeNote } from '../fame/OutcomeNote'
 import { CoverNote } from '../insurance/CoverNote'
 import { SellerNote } from '../haggling/SellerNote'
 import { cashNeeded, isBought, isDeal, monthlyGain } from '../logic/cardMoney'
 import { cardMoves } from '../logic/cardMoves'
-import { residencyFacts } from '../logic/residency'
+import { closingNews } from '../logic/fame'
 import { takenCopy } from '../logic/takenCopy'
 import { Noticed } from '../romance/Noticed'
 import { Stage } from '../turn/Stage'
@@ -25,6 +23,7 @@ import { HardshipNote } from './HardshipNote'
 import { MonthlyLine } from './MonthlyLine'
 import { PriceLine } from './PriceLine'
 import { ShareFacts } from './ShareFacts'
+import { StayFacts } from './StayFacts'
 import { useDreamInView } from './useDreamInView'
 
 interface Props extends ActionSender { card: Card; state: GameState; me: Player }
@@ -34,7 +33,8 @@ export function CardStage({ card, state, me, act, busy }: Props) {
   const mine = state.turnId === me.id
   const moves = cardMoves(card, state, me)
   const price = cashNeeded(card)
-  const check = moves.accept && price > 0 && <CashCheck price={price} monthly={monthlyGain(card)} me={me} />
+  const unmoved = card.kind === 'giving' && price > me.cash // nobody is counting what they lack
+  const check = useCashCheck({ price: moves.accept && !unmoved ? price : 0, monthly: monthlyGain(card), me, leftIsSaid: card.kind === 'shares' })
   const watching = mine ? undefined : state.players.find((p) => p.id === state.turnId)?.name
   const taken = mine && takenCopy(card, me.id)
   const icon: IconName = card.place ? `place:${card.place.category}` : card.effect === 'float' ? 'kind:venture' : `kind:${card.kind}`
@@ -60,16 +60,16 @@ export function CardStage({ card, state, me, act, busy }: Props) {
           <PriceLine card={card}>{check}</PriceLine>
           {price <= me.cash && <CheckFirst approach={card.approach} me={me} act={act} busy={busy} />}
         </div>
-      ) : card.residency && !card.taken ? check : <PriceLine card={card}>{check}</PriceLine>}
+      ) : !(card.residency && !card.taken) && <PriceLine card={card}>{check}</PriceLine>}
       <CoverNote card={card} mine={mine} />
       <MonthlyLine card={card} watching={watching} />
       {!isBought(card) && <HardshipNote state={state} myId={me.id} />}
       {taken && !card.publicity && <p className={text.note}>{taken}</p>}
       {outcome && <OutcomeNote card={card} outcome={outcome} watching={watching} />}
       {card.partner && !card.taken && <Noticed partner={card.partner} />}
-      {card.kind === 'dream' && card.taken && <Known state={state} mine={mine} />}
+      {card.kind === 'dream' && card.taken && <p className={text.body}>{closingNews(state)}</p>}
       {card.approach && <ApproachFacts card={card} approach={card.approach} watching={watching} />}
-      {card.residency && !card.taken && <FactList facts={residencyFacts(card.residency)} />}
+      {card.residency && !card.taken && <StayFacts residency={card.residency}>{check}</StayFacts>}
       {isDeal(card) && <DealFacts card={card} me={me} mine={mine} />}
       {card.kind === 'shares' && <ShareFacts card={card} />}
       {card.kind === 'dream' && mine && !card.taken && <DreamNote state={state} me={me} />}

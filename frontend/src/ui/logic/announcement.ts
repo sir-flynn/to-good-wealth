@@ -20,6 +20,7 @@ function cardNews(state: GameState, myId: string, name: string): string {
   if (!card) return ''
   const mine = state.turnId === myId
   const taken = mine && takenCopy(card, myId)
+  if (!mine && card.kind === 'dream' && card.taken) return `${name} won their dream, ${card.title}. The game goes on, and the most points at the end wins.`
   const cash = state.players.find((p) => p.id === myId)?.cash ?? 0
   if (taken) return [taken, sellerHindsight(card), `You have ${money(cash)} left.`].filter(Boolean).join(' ')
   if (mine && card.haggle) return [sellerNews(card), reach(state, myId), 'Waiting for you.'].filter(Boolean).join(' ')

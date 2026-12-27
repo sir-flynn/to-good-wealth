@@ -1,0 +1,344 @@
+/* Only the picture, the card and the buttons take presses. */
+.reel {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: fade 0.3s;
+}
+
+.reel:focus {
+  outline: none;
+}
+
+.reel button {
+  pointer-events: auto;
+}
+
+.surface {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+}
+
+/* Where a finger taps, swipes and holds, rather than scrolling or selecting. */
+.surface,
+.table {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Out of the dark, into another time of day. */
+.dip {
+  position: absolute;
+  inset: 0;
+  background: var(--dusk);
+  opacity: 0;
+  animation: dip 0.9s ease-out;
+}
+
+.top {
+  position: absolute;
+  top: calc(14px + var(--safe-top));
+  right: calc(32px + var(--safe-right));
+  left: calc(32px + var(--safe-left));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.segments {
+  display: flex;
+  gap: 5px;
+  width: 100%;
+}
+
+.segments > span {
+  flex: 1;
+  height: 4px;
+  overflow: hidden;
+  background: rgb(46 26 71 / 60%);
+}
+
+.segments > span > span {
+  display: block;
+  height: 100%;
+  background: var(--lamplight);
+  transform-origin: left;
+}
+
+.controls {
+  display: flex;
+  background: var(--dusk);
+}
+
+/* A line at a time, on a strip of dusk that keeps it readable at any hour. */
+.words {
+  position: absolute;
+  top: calc(40px + var(--safe-top));
+  left: calc(32px + var(--safe-left));
+  max-width: min(680px, calc(100% - 420px));
+  font: 400 34px/1.5 var(--krona);
+}
+
+.words span {
+  padding: 3px 14px 5px;
+  background: var(--dusk);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  animation: speak 0.35s ease-out;
+}
+
+.table {
+  transition: opacity 0.35s, translate 0.35s ease-out, visibility 0.35s;
+}
+
+.table[data-out='false'] {
+  translate: 0 24px;
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* No taller than its card, so that the picture above can still be pressed. */
+.reel[data-layout='laptop'] .table {
+  top: auto;
+  max-height: calc(100% - 108px);
+}
+
+/* It takes the presses that its card and money do not, so that none falls through to the picture. */
+.table[data-out='true'] {
+  pointer-events: auto;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.card > section {
+  min-height: 0;
+}
+
+/* The button to press asks for it, or all of them where the choice is the point, and the one the reel presses itself gives way. */
+.card[data-live='first'] :global(.button):first-child,
+.card[data-live='all'] :global(.button) {
+  animation: ask 1.5s 1.2s ease-in-out infinite;
+}
+
+.card[data-pressing='first'] :global(.button):first-child,
+.card[data-pressing='last'] :global(.button):last-child {
+  scale: 0.95;
+  border-color: var(--plaster);
+  background: var(--plaster);
+  color: var(--dusk);
+  animation: none;
+}
+
+.card[data-pressing='first'] :global(.button):first-child > * {
+  color: inherit;
+}
+
+.sheet {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+
+/* The way on has a line to itself. */
+.reel section .out {
+  flex: 1 0 100%;
+}
+
+.hint {
+  position: absolute;
+  right: 0;
+  bottom: calc(28px + var(--safe-bottom));
+  left: 0;
+  width: max-content;
+  margin-inline: auto;
+  padding: 6px 14px;
+  background: var(--dusk);
+  color: var(--soft);
+  font-size: 15px;
+}
+
+.pace,
+.quiet {
+  position: absolute;
+  bottom: calc(24px + var(--safe-bottom));
+  left: calc(32px + var(--safe-left));
+  display: flex;
+  gap: 8px;
+}
+
+.pace button,
+.quiet button {
+  background: var(--dusk);
+}
+
+/* Just above the card, or beside one that fills the height of the window. */
+.nudge {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 10px);
+  width: max-content;
+  padding: 6px 14px;
+  background: var(--lamplight);
+  color: var(--dusk);
+  font-size: 16px;
+  font-weight: 600;
+  animation: speak 0.35s 1.2s ease-out backwards;
+}
+
+/* There for a keyboard or a screen reader, and seen only while one is on it. */
+.quiet:not(:focus-within) {
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (orientation: portrait) {
+  .top {
+    top: calc(10px + var(--safe-top));
+    right: 12px;
+    left: 12px;
+    gap: 6px;
+  }
+
+  .words {
+    top: calc(76px + var(--safe-top));
+    left: 12px;
+    max-width: calc(100% - 24px);
+    font-size: clamp(18px, 5.6vw, 34px);
+  }
+
+  .words span {
+    padding-inline: 10px;
+  }
+
+  .nudge {
+    right: 12px;
+  }
+}
+
+/* The card scrolls before it covers the picture. See insets.ts. */
+@media (orientation: portrait) and (max-width: 767px) {
+  .reel .sheet {
+    max-height: min(480px, 60dvh);
+  }
+}
+
+@media (orientation: portrait) and (max-width: 767px) {
+  .pace,
+  .quiet {
+    top: calc(20px + var(--safe-top));
+    bottom: auto;
+    left: 12px;
+  }
+}
+
+@media (orientation: portrait) and (min-width: 768px) {
+  .sheet {
+    left: auto;
+  }
+}
+
+/* A phone on its side: the card has the right of the window, from top to bottom. */
+.reel[data-layout='landscape'] .top {
+  right: calc(332px + var(--safe-right));
+  left: calc(12px + var(--safe-left));
+  gap: 4px;
+  top: calc(8px + var(--safe-top));
+}
+
+.reel[data-layout='landscape'] .top[data-over='true'] {
+  right: calc(12px + var(--safe-right));
+}
+
+/* Along the bottom, where the pause button does not take half the line. */
+.reel[data-layout='landscape'] .words {
+  top: auto;
+  bottom: calc(10px + var(--safe-bottom));
+  left: calc(12px + var(--safe-left));
+  max-width: calc(100% - 356px - var(--safe-right));
+  font-size: 19px;
+}
+
+.reel[data-layout='landscape'] .words span {
+  padding-inline: 10px;
+}
+
+/* Below the buttons, and clear of the words however many lines they take. */
+.reel[data-layout='landscape'] .hint {
+  top: calc(74px + var(--safe-top));
+  bottom: auto;
+  left: calc(12px + var(--safe-left));
+  max-width: calc(100% - 24px);
+  margin: 0;
+}
+
+.reel[data-layout='landscape'] .nudge {
+  right: calc(100% + 32px);
+  bottom: calc(76px + var(--safe-bottom));
+}
+
+@media (max-width: 640px) {
+  .reel[data-layout='landscape'] .nudge {
+    top: calc(74px + var(--safe-top));
+    bottom: auto;
+  }
+}
+
+.reel[data-layout='landscape'] :is(.pace, .quiet) {
+  top: calc(20px + var(--safe-top));
+  bottom: auto;
+  left: calc(12px + var(--safe-left));
+}
+
+.reel[data-layout='landscape'] .table > section {
+  flex: none;
+}
+
+.reel[data-layout='landscape'] .card {
+  flex: 1;
+}
+
+.reel[data-layout='landscape'] .card > section {
+  flex: 1;
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+}
+
+@keyframes dip {
+  from { opacity: 1; }
+  30% { opacity: 1; }
+}
+
+@keyframes speak {
+  from { opacity: 0; }
+}
+
+@keyframes ask {
+  50% { box-shadow: 0 0 0 5px rgb(255 180 105 / 45%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reel,
+  .words span,
+  .nudge,
+  .card[data-live] :global(.button):global(.button) {
+    animation: none;
+  }
+
+  .table {
+    transition: none;
+  }
+}

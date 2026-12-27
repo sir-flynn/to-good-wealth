@@ -2,9 +2,12 @@ import { useEffect, useRef } from 'react'
 import type { GameState, Player } from '../../net/protocol'
 import { useMyMove } from '../../net/store'
 import { CardStage } from '../card/CardStage'
+import { DreamNews } from '../closing/DreamNews'
+import { useDreamNews } from '../closing/useDreamNews'
 import { openDecisions } from '../logic/decisions'
 import styles from './ActionPanel.module.css'
 import { ChooseStage } from './ChooseStage'
+import { MOVE_PANEL } from './movePanel'
 import { MovingStage } from './MovingStage'
 import { RollStage } from './RollStage'
 import { useAction } from './useAction'
@@ -19,7 +22,8 @@ export function ActionPanel({ state, me, moving }: Props) {
   const content = useRef<HTMLDivElement>(null)
   const { act, busy } = useAction()
   const mine = state.turnId === me.id
-  const stage = moving ? 'moving' : state.phase
+  const { buyer, carryOn } = useDreamNews(state, me, act)
+  const stage = buyer ? 'dream' : moving ? 'moving' : state.phase
   const key = `${state.turnNo}-${stage}-${state.card?.id ?? ''}`
   const needed = useMyMove()
   const open = openDecisions(state, me).length
@@ -33,15 +37,16 @@ export function ActionPanel({ state, me, moving }: Props) {
   }, [key, needed, state.card?.taken, news, open, me.cash])
 
   return (
-    <section ref={ref} className={styles.panel} tabIndex={-1} aria-label={needed ? 'Your move' : 'Current move'}>
+    <section ref={ref} id={MOVE_PANEL} className={styles.panel} tabIndex={-1} aria-label={needed ? 'Your move' : 'Current move'}>
       <div ref={content} className={styles.content}>
-        {moving && state.lastRoll && <MovingStage key={state.lastRoll.seq} state={state} roll={state.lastRoll} myId={me.id} />}
+        {buyer && <DreamNews state={state} me={me} buyer={buyer} busy={busy} onCarryOn={carryOn} />}
+        {stage === 'moving' && state.lastRoll && <MovingStage key={state.lastRoll.seq} state={state} roll={state.lastRoll} myId={me.id} />}
         {stage === 'roll' && mine && <RollStage key={key} me={me} state={state} act={act} busy={busy} />}
         {stage === 'choose' && mine && <ChooseStage state={state} myId={me.id} act={act} busy={busy} />}
         {(stage === 'roll' || stage === 'choose') && !mine && <WatchStage state={state} me={me} />}
         {stage === 'card' && state.card && <CardStage key={key} card={state.card} state={state} me={me} act={act} busy={busy} />}
       </div>
-      {!moving && <Waiting state={state} myId={me.id} />}
+      {!moving && !(buyer && !needed) && <Waiting state={state} myId={me.id} />}
     </section>
   )
 }

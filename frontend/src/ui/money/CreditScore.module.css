@@ -1,0 +1,24 @@
+.score {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mark {
+  padding: 2px 0;
+  color: var(--quiet);
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.change {
+  flex: none;
+  color: var(--plaster);
+}

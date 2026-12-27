@@ -26,7 +26,8 @@
   display: none;
 }
 
-@media (max-height: 720px) {
+/* The same places where the bar beside the price goes. */
+@media (max-height: 720px), (orientation: portrait) and (max-height: 860px) {
   .told {
     display: none;
   }

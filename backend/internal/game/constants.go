@@ -42,9 +42,8 @@ const (
 	minPlayers = 2
 	maxPlayers = 6
 
-	maxChildren     = 3
-	boostTurnsGiven = 3
-	turnsMissed     = 2
+	maxChildren = 3
+	turnsMissed = 2
 
 	// loanStep is the unit the bank deals in. What each one costs a month depends on the interest rate and the player's credit score.
 	loanStep = 1_000
@@ -52,7 +51,6 @@ const (
 	maxQty   = 1_000_000
 
 	outerIncomeMultiple = 100
-	minFounding         = 10_000
 
 	maxLogEntries = 60
 

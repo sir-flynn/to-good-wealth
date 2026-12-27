@@ -2,12 +2,12 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { money } from '../../net/money'
 import type { GameState, Player } from '../../net/protocol'
 import { ButtonRow } from '../common/ButtonRow'
-import { afterLoan } from '../logic/affording'
-import { askingCost } from '../logic/credit'
+import { isCooling } from '../logic/credit'
 import { shortfall } from '../logic/loans'
 import type { ActionSender } from '../turn/useAction'
 import { BorrowButton } from './BorrowButton'
 import { BuyButton } from './BuyButton'
+import { LoanTerms } from './LoanTerms'
 import { Refusal } from './Refusal'
 
 interface Props extends ActionSender {
@@ -17,7 +17,7 @@ interface Props extends ActionSender {
   onBuy: () => void
   state: GameState
   me: Player
-  /** What it pays each month, to set against a loan. */
+  /** What it pays or costs each month, to set beside a loan. */
   monthly?: number
   /** Anything else it takes that the player does not have yet. */
   lacking?: string | null
@@ -40,9 +40,8 @@ export function Purchase({ price, label, onBuy, state, me, act, busy, monthly = 
     could.current = canBuy
   }, [canBuy])
 
-  const cooling = (me.credit?.cooling ?? 0) > 0
-  const terms = gap?.canBorrow ? [monthly > 0 && afterLoan(me, gap.borrow, monthly), cooling && askingCost(me)].filter(Boolean).join(' ') : ''
-  const note = gap && !gap.canBorrow ? <Refusal me={me} /> : terms
+  const hasTerms = monthly !== 0 || isCooling(me)
+  const note = gap && (!gap.canBorrow ? <Refusal me={me} /> : hasTerms && <LoanTerms me={me} amount={gap.borrow} monthly={monthly} />)
   return (
     <ButtonRow note={note}>
       <BuyButton ref={buy} primary={!even} lacking={gap ? `${money(gap.short)} short` : lacking} disabled={busy} onClick={onBuy}>{label}</BuyButton>

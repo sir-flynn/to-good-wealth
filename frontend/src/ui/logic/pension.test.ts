@@ -1,15 +1,15 @@
 import { expect, it } from 'vitest'
 import type { Pension } from '../../net/protocol'
 import { balanceSheet } from './balanceSheet'
-import { canAfford, contribution, forecast, pensionHindsight, pensionHint, rateLabel } from './pension'
+import { canAfford, contribution, forecast, pensionHindsight, pensionHint } from './pension'
 import { player, state } from './testState'
 
 const pension = (patch: Partial<Pension> = {}): Pension => ({ rate: 0, pot: 0, own: 0, employer: 0, years: 0, growth: 0, ...patch })
 
 it('says what each choice costs, and what the employer adds', () => {
-  expect(rateLabel(3050, 2)).toBe('2%: £61 from you, £183 from your employer')
-  expect(rateLabel(3050, 8)).toBe('8%: £244 from you, £183 from your employer')
-  expect(rateLabel(3050, 0)).toBe('Pay in nothing')
+  expect(contribution(3050, 2)).toEqual({ own: 61, employer: 183 })
+  expect(contribution(3050, 8)).toEqual({ own: 244, employer: 183 })
+  expect(contribution(3050, 0)).toEqual({ own: 0, employer: 0 })
   expect(contribution(3050, 5)).toEqual({ own: 152, employer: 183 })
 })
 
@@ -21,7 +21,7 @@ it('counts what already goes in as money that could go in', () => {
 
 it('gives a range for the payout, not a promise', () => {
   expect(forecast(pension(), 2000)).toBeNull()
-  expect(forecast(pension({ pot: 1000, rate: 2 }), 2000)).toMatch(/^If you left today it would pay you £50,000\. After 10 more paydays like this, usually between £[\d,]+ and £[\d,]+\.$/)
+  expect(forecast(pension({ pot: 1000, rate: 2 }), 2000)).toMatch(/^Leave today and it pays you £50,000\. After 10 more paydays, usually between £[\d,]+ and £[\d,]+\.$/)
   expect(forecast(pension({ pot: 25_000, rate: 2 }), 2000)).toBe('The pot is full. It will pay you £1,250,000 when you leave The Grind.')
 })
 

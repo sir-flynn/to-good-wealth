@@ -11,7 +11,7 @@ interface Props { card: Card; me: Player; mine: boolean }
 export function DealFacts({ card, me, mine }: Props) {
   const monthly = card.cashflow ?? 0
   const facts: Fact[] = [
-    { label: monthly < 0 ? 'Costs you each month' : 'Pays you each month', value: money(Math.abs(monthly)) },
+    { label: `${monthly < 0 ? 'Costs' : 'Pays'}${mine ? ' you' : ''} each month`, value: money(Math.abs(monthly)) },
     { label: 'Full price', value: money(card.price ?? 0) },
     { label: 'Similar ones sell for', value: money(card.worth ?? card.price ?? 0), explain: 'What a buyer would base an offer on. If it is well below the full price, you are paying too much, and may never get it back.' },
     { label: 'Mortgage', value: money(card.mortgage ?? 0) },

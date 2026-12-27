@@ -1,6 +1,7 @@
 import { Component, lazy, Suspense, type ReactNode } from 'react'
 import styles from './App.module.css'
 import type { Screen } from './scene/camera/insets'
+import { useBoard } from './scene/store'
 
 class DownloadError extends Error {}
 
@@ -24,15 +25,20 @@ class SceneBoundary extends Component<{ children: ReactNode }, { problem: string
     return { problem: error instanceof DownloadError ? NOT_DOWNLOADED : NOT_DRAWN }
   }
 
+  componentDidCatch() {
+    useBoard.setState({ picture: 'failed' })
+  }
+
   render() {
     const { problem } = this.state
     return problem ? <p className={styles.noScene}>{problem}</p> : this.props.children
   }
 }
 
-export function Backdrop({ screen }: { screen: Screen }) {
+/** The reel fills the window from its first moment, and has words of its own if there is no picture. */
+export function Backdrop({ screen, watching }: { screen: Screen; watching: boolean }) {
   return (
-    <div className={styles.backdrop} data-screen={screen}>
+    <div className={styles.backdrop} data-screen={watching ? 'reel' : screen}>
       <SceneBoundary>
         <Suspense>
           <GameCanvas screen={screen} />

@@ -1,5 +1,8 @@
 package game
 
+// botGoodwill is how many gifts a bot likes to have behind it before it is well known.
+const botGoodwill = 2
+
 // botPurchase decides whether to say yes to the card on the table.
 func (g *Game) botPurchase(p *Player, card *Card) Action {
 	pass, accept := Action{Type: "done"}, Action{Type: "buy"}
@@ -39,11 +42,14 @@ func (g *Game) botPurchase(p *Player, card *Card) Action {
 	return pass
 }
 
+// botGives clears the bank loan first. In The Good Life it gives for a stamp it needs, or once its dream is in sight.
 func (g *Game) botGives(p *Player, card *Card) bool {
 	if p.Ring == ringInner {
-		return p.Cash-card.Cost >= botReserve(p)
+		return p.Goodwill == 0 && p.loan(bankLoanID) == nil && p.Cash-card.Cost >= botReserve(p)
 	}
-	return !p.hasStamp(stampFounded) && g.stampsShort(p) > 0
+	needed := !p.hasStamp(stampFounded) && g.stampsShort(p) > 0
+	nearlyThere := p.Cash+p.OuterIncome >= g.dream(p.DreamID).Price
+	return needed || nearlyThere && p.Goodwill < botGoodwill
 }
 
 func (g *Game) stampsShort(p *Player) int {

@@ -5,7 +5,6 @@ import { ProgressBar } from '../common/ProgressBar'
 import text from '../common/text.module.css'
 import type { OpenPanel } from '../panels'
 import { useLayout } from '../useLayout'
-import { bankOpen } from '../logic/loans'
 import { cashProgress, dreamOf, grindProgress } from '../logic/progress'
 import styles from './MoneyButton.module.css'
 
@@ -30,7 +29,7 @@ export function MoneyButton({ state, me, open }: Props) {
     >
       <span>
         <span className={`${text.figure} ${styles.cash}`}>{me.cash >= roomForDigits ? shortMoney(me.cash) : money(me.cash)}</span>
-        {me.ring === 'inner' && <span className={styles.loans}>{bankOpen(state, me) ? 'Borrow, repay' : 'Loans'}</span>}
+        {me.ring === 'inner' && <span className={styles.loans}>Money and loans</span>}
       </span>
       <span className={styles.progress}>
         <span className={styles.label}>{me.fame ? `Reputation ${me.fame.reputation}` : `${Math.floor(progress * 100)}% ${label}`}</span>

@@ -11,7 +11,6 @@ import { diceChoices } from '../logic/dice'
 import { repayHint, rollHint } from '../logic/hints'
 import { loanHint } from '../logic/loanHint'
 import { pensionHint } from '../logic/pension'
-import { plural } from '../logic/words'
 import { RateNews } from '../rates/RateNews'
 import { HotelNews } from '../residency/HotelNews'
 import { PartnerNews } from '../romance/PartnerNews'
@@ -35,7 +34,7 @@ export function RollStage({ me, state, act, busy }: Props) {
   const deciding = openDecisions(state, me).length > 0
   const loans = loanHint(me, state)
   // Told once, in place of advice that comes round again.
-  const introduce = useOncePerGame('tgw-loan-hint', !deciding && !repay && loans !== null, state)
+  const introduce = useOncePerGame('tgw-loan-hint', !deciding && loans !== null, state)
   const inPanel = useLayout() === 'laptop' && !isCrowded(state, me) // where the money panel has a button for it
   return (
     <Stage
@@ -59,15 +58,11 @@ export function RollStage({ me, state, act, busy }: Props) {
       <InsuranceNews state={state} me={me} />
       <RateNews state={state} me={me} />
       {credit && <p className={text.quiet}>{credit}</p>}
-      {!deciding && repay && <p className={text.quiet}>{repay}</p>}
+      {!deciding && !introduce && repay && <p className={text.quiet}>{repay}</p>}
       {introduce && <p className={text.quiet}>{loans}</p>}
       {!deciding && !introduce && pension && <p className={text.quiet}>{pension}</p>}
       {!inPanel && <InvestorNews state={state} me={me} />}
-      {boosted && (
-        <p className={text.note}>
-          Choose how many dice to roll. Extra dice for {plural(me.boostTurns, 'more turn')}.
-        </p>
-      )}
+      {boosted && <p className={text.note}>Choose your dice this turn.</p>}
     </Stage>
   )
 }

@@ -16,10 +16,9 @@ export function CoverQuote({ quote, me, open, act, busy }: Props) {
   const short = quote.premium - spare
   return (
     <div className={styles.cover}>
-      <p className={styles.name}><strong>{quote.name}</strong><span className={text.body}>{quote.about}</span></p>
-      <p className={text.quiet}>The small print: {quote.print}</p>
+      <p><strong>{quote.name}.</strong> {quote.about} <span className={text.quiet}>{quote.print}</span></p>
       <FactList facts={quoteFacts(quote)} />
-      <p className={text.body}>{withoutCover(quote, me)}</p>
+      <p className={text.body}>{withoutCover(quote, me)} Rolling turns it down.</p>
       {open && short > 0 && (
         <>
           <CashAgainst has={`Each payday leaves you ${money(spare)}`} have={spare} need={quote.premium} />
@@ -31,7 +30,6 @@ export function CoverQuote({ quote, me, open, act, busy }: Props) {
           Take cover for {money(quote.premium)} a month
         </BuyButton>
       )}
-      <p className={text.quiet}>The quote stands until you roll. Rolling turns it down, and later you will hear how it would have gone.</p>
     </div>
   )
 }

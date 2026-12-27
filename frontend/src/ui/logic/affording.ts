@@ -3,7 +3,7 @@ import type { Player } from '../../net/protocol'
 import { borrowLimit, monthlyPayment } from './loans'
 
 /** What the next payday takes, or 0 if it brings something in. A pension waits for a month that can carry it. */
-function paydayCost({ finances: { cashflow, pension = 0 } }: Player, monthly: number): number {
+export function paydayCost({ finances: { cashflow, pension = 0 } }: Player, monthly: number): number {
   return Math.max(0, -(cashflow + monthly + pension))
 }
 
@@ -17,9 +17,10 @@ export function tightNote(price: number, me: Player, monthly = 0): string | null
   return null
 }
 
-/** What something that pays every month comes to once the loan for it is paid. */
+/** What something that pays or costs every month comes to with the loan for it. */
 export function afterLoan(me: Player, amount: number, monthly: number): string {
   const left = monthly - monthlyPayment(me, amount)
+  if (monthly < 0) return `With the loan, it costs you ${money(-left)} a month.`
   if (left === 0) return 'The loan costs exactly what it pays.'
   return left > 0 ? `Leaves ${money(left)} a month after the loan.` : `The loan costs ${money(-left)} more than it pays.`
 }
