@@ -9,7 +9,7 @@ const (
 	// A property's extra payment is set on the day at this much over the player's rate, and stays there, like the rest of its mortgage.
 	propertyMargin = 40
 
-	remortgageFeePercent = 2 // of the whole new mortgage, so taking a little at a time costs more
+	remortgageFeePercent = 4 // of the whole new mortgage, so a little at a time costs more, and at 2 a good score made it free money
 	leastRelease         = 1_000
 )
 
@@ -43,7 +43,7 @@ func (p *Player) remortgages() []Remortgage {
 // remortgageOf adds the amounts on offer, or the reason there are none: the most the bank would lend, and half of it.
 func (p *Player) remortgageOf(r Remortgage) Remortgage {
 	r.Quotes = []RemortgageQuote{}
-	room := (r.Worth*r.Limit/100 - r.Owed) / loanStep * loanStep
+	room := r.room(r.Limit)
 	if p.quoteFor(r, room).Cash < leastRelease {
 		r.Why = p.whyNoRoom(r)
 		return r
@@ -62,6 +62,9 @@ func (p *Player) remortgageOf(r Remortgage) Remortgage {
 	}
 	return r
 }
+
+// room is how much more the bank would lend at a limit, in whole steps.
+func (r Remortgage) room(limit int) int { return (r.Worth*limit/100 - r.Owed) / loanStep * loanStep }
 
 func (p *Player) quoteFor(r Remortgage, amount int) RemortgageQuote {
 	owed := r.Owed + amount
@@ -83,15 +86,22 @@ func (p *Player) dearestExtra(r Remortgage, amount int) int {
 
 func (p *Player) whyNoRoom(r Remortgage) string {
 	why := fmt.Sprintf("The bank lends you up to %d%% of what it is worth, and what you owe already leaves too little room.", r.Limit)
-	next := slices.Index(creditBands, bandOf(p.Credit.Score)) + 1
-	if next == len(creditBands) {
-		return why
+	for _, band := range creditBands {
+		if band.lends <= r.Limit || p.quoteFor(r, r.room(band.lends)).Cash < leastRelease {
+			continue
+		}
+		why += fmt.Sprintf(" With a credit score of %d it would lend up to %d%%.", band.from, band.lends)
+		if band.from > thinScore && !p.Credit.Proven {
+			why += fmt.Sprintf(" To pass %d you must first meet a payday while you owe the bank a loan.", thinScore)
+		}
+		break
 	}
-	return fmt.Sprintf("%s With a credit score of %d it would lend up to %d%%.", why, creditBands[next].from, creditBands[next].lends)
+	return why
 }
 
-// remortgage takes one of the quotes. Only an amount on offer is accepted, so everything about it has been checked already.
-func (g *Game) remortgage(p *Player, id string, amount int) error {
+// remortgage takes one of the quotes, which has been checked already. It is named by the mortgage it leaves, which only ever grows, so
+// the same move sent twice cannot take a second one.
+func (g *Game) remortgage(p *Player, id string, owed int) error {
 	switch {
 	case p.ID != g.state.TurnID || g.state.Phase == phaseChoose:
 		return refuse("you can only remortgage on your own turn, before rolling or with a card in front of you")
@@ -103,7 +113,7 @@ func (g *Game) remortgage(p *Player, id string, amount int) error {
 		return refuse("you have no mortgage on that")
 	}
 	r := p.Remortgages[at]
-	chosen := slices.IndexFunc(r.Quotes, func(q RemortgageQuote) bool { return q.Amount == amount })
+	chosen := slices.IndexFunc(r.Quotes, func(q RemortgageQuote) bool { return q.Owed == owed })
 	switch {
 	case len(r.Quotes) == 0:
 		return refuse("the bank will not lend more against that at the moment")

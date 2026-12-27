@@ -39,7 +39,7 @@ func (g *Game) apply(playerID string, a Action) error {
 	case "repay":
 		return g.repay(p, a.LoanID, a.Amount)
 	case "remortgage":
-		return g.remortgage(p, a.HoldingID, a.Amount)
+		return g.remortgage(p, a.HoldingID, a.Owed)
 	case "invest":
 		return g.invest(p, a.CompanyID, a.Qty)
 	case "divest":

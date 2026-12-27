@@ -133,7 +133,7 @@ func randomAction(rng *rand.Rand, g *Game, id string) Action {
 	number := func() int { return numbers[rng.IntN(len(numbers))] }
 	a := Action{
 		Type: pick("roll", "choose", "buy", "sell", "borrow", "repay", "invest", "divest", "insure", "settle", "haggle", "check", "fix", "remortgage", "pension", "checkout", "marry", "part", "answer", "done", "steal"),
-		Dice: rng.IntN(5), Size: pick(sizeSmall, sizeBig, ""), Qty: number(), Amount: number(),
+		Dice: rng.IntN(5), Size: pick(sizeSmall, sizeBig, ""), Qty: number(), Amount: number(), Owed: number(),
 		Option: rng.IntN(6) - 1, LoanID: pick(bankLoanID, "car", "card", "yacht"),
 	}
 	if len(g.state.Companies) > 0 {
@@ -153,7 +153,7 @@ func randomAction(rng *rand.Rand, g *Game, id string) Action {
 		r := offers[rng.IntN(len(offers))]
 		a.HoldingID = r.ID
 		if len(r.Quotes) > 0 && rng.IntN(3) > 0 {
-			a.Amount = r.Quotes[rng.IntN(len(r.Quotes))].Amount
+			a.Owed = r.Quotes[rng.IntN(len(r.Quotes))].Owed
 		}
 	}
 	return a

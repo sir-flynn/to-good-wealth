@@ -464,7 +464,7 @@ export type GameAction =
   | { type: 'sell'; holdingId: string; qty?: number }
   | { type: 'borrow'; amount: number }
   | { type: 'repay'; loanId: string; amount: number }
-  | { type: 'remortgage'; holdingId: string; amount: number } // 'home' or a property, for one of its quotes, on your own turn
+  | { type: 'remortgage'; holdingId: string; owed: number } // 'home' or a property, and the `owed` of one of its quotes, on your own turn
   | { type: 'invest' | 'divest'; companyId: string; qty: number } // on your own turn, before rolling
   | { type: 'insure' } // take the quote on offer, on your own turn, before rolling
   | { type: 'settle'; policyId: string } // pay every premium still to come at once

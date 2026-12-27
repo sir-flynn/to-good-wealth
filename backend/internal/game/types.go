@@ -170,7 +170,7 @@ type Player struct {
 	Living      int       `json:"living"`
 	PerChild    int       `json:"perChild"`
 	Children    int       `json:"children"`
-	Home        int       `json:"home,omitempty"` // what the home they live in is worth, for the balance sheet only
+	Home        int       `json:"home,omitempty"` // what the home they live in is worth, for the balance sheet and for the bank to lend against
 	Loans       []Loan    `json:"loans"`
 	Holdings    []Holding `json:"holdings"`
 	Stamps      []Stamp   `json:"stamps"`
@@ -566,6 +566,7 @@ type Action struct {
 	CompanyID string `json:"companyId"`
 	LoanID    string `json:"loanId"`
 	Amount    int    `json:"amount"`
+	Owed      int    `json:"owed"` // the mortgage a remortgage would leave
 	PolicyID  string `json:"policyId"`
 	Option    int    `json:"option"`
 }

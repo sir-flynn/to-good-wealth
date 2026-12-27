@@ -45,10 +45,10 @@ type creditBand struct {
 	from int
 	// what each loanStep costs above or below a middling score; the same number is the monthly rate in tenths of a percent
 	margin int
-	lends  int // percent of what a home is worth that the bank will lend against it
+	lends  int // percent of what a home or property is worth that the bank will lend against it
 }
 
-// Lowest first. frontend/src/ui/logic/credit.ts mirrors these.
+// Lowest first. frontend/src/ui/logic/credit.ts mirrors the names, scores and margins; it is sent the lending limit.
 var creditBands = []creditBand{
 	{"Poor", 0, 40, 70}, {"Shaky", 300, 20, 75}, {"Fair", lowScore, 0, 80}, {"Good", 600, -20, 85}, {"Excellent", 760, -40, 90},
 }

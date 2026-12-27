@@ -1,7 +1,9 @@
 package game
 
 import (
+	"fmt"
 	"reflect"
+	"slices"
 	"testing"
 )
 
@@ -54,17 +56,17 @@ func landlord(t *testing.T) (*Game, *Player) {
 func most(r Remortgage) RemortgageQuote { return r.Quotes[len(r.Quotes)-1] }
 
 func remortgageMost(p *Player, r Remortgage) Action {
-	return Action{Type: "remortgage", HoldingID: r.ID, Amount: most(r).Amount}
+	return Action{Type: "remortgage", HoldingID: r.ID, Owed: most(r).Owed}
 }
 
 func TestRemortgagingAHome(t *testing.T) {
 	g, p := owner(t, 760)
 	r := p.Remortgages[0]
-	equal(t, "half", r.Quotes[0], RemortgageQuote{Amount: 5_000, Fee: 1_700, Cash: 3_300, Monthly: 25, Owed: 85_000})
-	equal(t, "most", most(r), RemortgageQuote{Amount: 10_000, Fee: 1_800, Cash: 8_200, Monthly: 50, Owed: 90_000})
+	equal(t, "half", r.Quotes[0], RemortgageQuote{Amount: 5_000, Fee: 3_400, Cash: 1_600, Monthly: 25, Owed: 85_000})
+	equal(t, "most", most(r), RemortgageQuote{Amount: 10_000, Fee: 3_600, Cash: 6_400, Monthly: 50, Owed: 90_000})
 	flow := p.Finances.Cashflow
 	do(t, g, p, remortgageMost(p, r))
-	equal(t, "cash", p.Cash, 5_000+8_200)
+	equal(t, "cash", p.Cash, 5_000+6_400)
 	equal(t, "cashflow", p.Finances.Cashflow, flow-50)
 	equal(t, "nothing left to take", len(p.Remortgages[0].Quotes), 0)
 	rateBecomes(g, topRate)
@@ -91,6 +93,34 @@ func TestTheScoreDecidesHowMuch(t *testing.T) {
 	}
 }
 
+// The advice has to be worth following: the score it names must bring in money, and be within reach.
+func TestTheReasonNamesAScoreThatWouldHelp(t *testing.T) {
+	const (
+		reason = "The bank lends you up to %d%% of what it is worth, and what you owe already leaves too little room."
+		good   = " With a credit score of 600 it would lend up to 85%."
+		thin   = " To pass 599 you must first meet a payday while you owe the bank a loan."
+	)
+	for _, c := range []struct {
+		score, owed int
+		proven      bool
+		want        string
+	}{
+		{250, 80_000, true, fmt.Sprintf(reason, 70) + good},
+		{350, 80_000, true, fmt.Sprintf(reason, 75) + good},
+		{599, 80_000, false, fmt.Sprintf(reason, 80) + good + thin},
+		{250, 72_000, false, fmt.Sprintf(reason, 70) + " With a credit score of 420 it would lend up to 80%."},
+		{600, 84_000, true, fmt.Sprintf(reason, 85) + " With a credit score of 760 it would lend up to 90%."},
+		{500, 89_000, true, fmt.Sprintf(reason, 80)},
+		{760, 90_000, true, fmt.Sprintf(reason, 90)},
+	} {
+		_, p := owner(t, c.score)
+		p.Credit.Proven = c.proven
+		p.loan(homeLoanID).Balance = c.owed
+		p.refresh()
+		equal(t, "reason", p.Remortgages[0].Why, c.want)
+	}
+}
+
 func TestNobodyCanRemortgageOnTheirFirstTurn(t *testing.T) {
 	for _, job := range content().professions {
 		p := current(table(t, 2))
@@ -105,9 +135,9 @@ func TestRemortgagingAProperty(t *testing.T) {
 	g, p := landlord(t)
 	r := p.Remortgages[0]
 	equal(t, "valued at the offer", r.Worth, 120_000)
-	equal(t, "most", most(r), RemortgageQuote{Amount: 21_000, Fee: 1_920, Cash: 19_080, Monthly: 140, Owed: 96_000})
+	equal(t, "most", most(r), RemortgageQuote{Amount: 21_000, Fee: 3_840, Cash: 17_160, Monthly: 140, Owed: 96_000})
 	do(t, g, p, remortgageMost(p, r))
-	equal(t, "cash", p.Cash, 5_000+19_080)
+	equal(t, "cash", p.Cash, 5_000+17_160)
 	equal(t, "passive income", p.Finances.Passive, 160)
 	equal(t, "a sale pays less", g.state.Card.proceeds(p.Holdings[0], 1), 24_000)
 	rateBecomes(g, topRate)
@@ -127,12 +157,12 @@ func TestAPropertyNeedsABuyerOfYourOwn(t *testing.T) {
 }
 
 func TestRemortgagingIsRefused(t *testing.T) {
-	good := Action{Type: "remortgage", HoldingID: homeLoanID, Amount: 10_000}
+	good := Action{Type: "remortgage", HoldingID: homeLoanID, Owed: 90_000}
 	for name, spoil := range map[string]func(*Game, *Player, *Action){
-		"an amount not on offer": func(_ *Game, _ *Player, a *Action) { a.Amount = 9_000 },
-		"nothing":                func(_ *Game, _ *Player, a *Action) { a.Amount = 0 },
-		"less than nothing":      func(_ *Game, _ *Player, a *Action) { a.Amount = -10_000 },
-		"a fortune":              func(_ *Game, _ *Player, a *Action) { a.Amount = 1<<63 - 1 },
+		"an amount not on offer": func(_ *Game, _ *Player, a *Action) { a.Owed = 89_000 },
+		"nothing":                func(_ *Game, _ *Player, a *Action) { a.Owed = 80_000 },
+		"less than nothing":      func(_ *Game, _ *Player, a *Action) { a.Owed = 70_000 },
+		"a fortune":              func(_ *Game, _ *Player, a *Action) { a.Owed = 1<<63 - 1 },
 		"somebody else's":        func(_ *Game, _ *Player, a *Action) { a.HoldingID = "holding-99" },
 		"choosing a deal":        func(g *Game, _ *Player, _ *Action) { g.state.Phase = phaseChoose },
 		"in The Good Life":       func(_ *Game, p *Player, _ *Action) { sendOut(p, 0) },
@@ -155,6 +185,37 @@ func TestRemortgagingIsRefused(t *testing.T) {
 	refused(t, g.Apply(after(g, p).ID, good))
 	do(t, g, p, good)
 	refused(t, g.Apply(p.ID, good))
+}
+
+// Somebody weighing up an offer that came on another player's turn is being waited for, but the bank is not open to them.
+func TestRemortgagingWaitsForYourOwnTurn(t *testing.T) {
+	g, p := owner(t, 760)
+	other := after(g, p)
+	other.Home, other.Credit.Score, other.Loans = p.Home, p.Credit.Score, slices.Clone(p.Loans)
+	other.Holdings = []Holding{{ID: "flat", Kind: kindProperty, Class: "flat", Price: 80_000, Worth: 80_000, Mortgage: 75_000, Cashflow: 300, Qty: 1}}
+	other.refresh()
+	g.show(p, Card{Kind: kindMarket, Class: "flat", Mult: 150})
+	equal(t, "the seller is being waited for", slices.Contains(g.Pending(), other.ID), true)
+	a := remortgageMost(other, other.Remortgages[0])
+	refused(t, g.Apply(other.ID, a))
+	equal(t, "still owed", other.loan(homeLoanID).Balance, 80_000)
+	do(t, g, other, Action{Type: "done"})
+	do(t, g, p, Action{Type: "done"})
+	equal(t, "turn", g.state.TurnID, other.ID)
+	do(t, g, other, a)
+}
+
+func TestTheSameMoveSentTwiceCountsOnce(t *testing.T) {
+	g, p := owner(t, 760)
+	p.Home, p.Salary = 200_000, 5_000
+	p.loan(homeLoanID).Balance = 160_000
+	p.refresh()
+	half := p.Remortgages[0].Quotes[0]
+	a := Action{Type: "remortgage", HoldingID: homeLoanID, Owed: half.Owed}
+	do(t, g, p, a)
+	equal(t, "the same amount is on offer again", most(p.Remortgages[0]).Amount, half.Amount)
+	refused(t, g.Apply(p.ID, a))
+	equal(t, "owed", p.loan(homeLoanID).Balance, 170_000)
 }
 
 // Whatever happens to a property afterwards, its owner would have had more from selling to the buyer they borrowed against.
@@ -200,10 +261,10 @@ func TestRemortgagingAgainAndAgainGainsNothing(t *testing.T) {
 		for ; len(p.Remortgages[0].Quotes) > 0; times++ {
 			quotes := p.Remortgages[0].Quotes
 			q := quotes[min(first, len(quotes)-1)]
-			do(t, g, p, Action{Type: "remortgage", HoldingID: homeLoanID, Amount: q.Amount})
+			do(t, g, p, Action{Type: "remortgage", HoldingID: homeLoanID, Owed: q.Owed})
 			taken += q.Cash
 		}
-		if taken > 8_200 || times > 3 {
+		if taken > 6_400 || times > 3 {
 			t.Errorf("took %d in %d goes", taken, times)
 		}
 		g.reviewCredit(p)
@@ -247,8 +308,19 @@ func TestABotSwapsADearLoanForACheapOne(t *testing.T) {
 	p.addBankLoan(3_000)
 	p.Cash = 500
 	a := g.BotAction(p.ID)
-	equal(t, "move", a, Action{Type: "remortgage", HoldingID: homeLoanID, Amount: 5_000})
+	equal(t, "move", a, Action{Type: "remortgage", HoldingID: homeLoanID, Owed: 85_000})
 	do(t, g, p, a)
 	do(t, g, p, g.BotAction(p.ID))
-	equal(t, "owes the bank", p.loan(bankLoanID).Balance, 1_000)
+	equal(t, "owes the bank", p.loan(bankLoanID).Balance, 2_000)
+}
+
+func TestABotLeavesItsHomeOutOfAnOfferForSomethingElse(t *testing.T) {
+	g, p := owner(t, 760)
+	p.Cash = botBigDealCash - 2_000
+	p.Holdings = []Holding{{ID: "flat", Kind: kindProperty, Class: "flat", Price: 80_000, Worth: 80_000, Mortgage: 60_000, Cashflow: 3_000, Qty: 1}}
+	g.show(p, Card{Kind: kindMarket, Class: "garage", Mult: 150})
+	equal(t, "the home has room", len(p.Remortgages[0].Quotes) > 0, true)
+	equal(t, "somebody else's sort of place", g.BotAction(p.ID), Action{Type: "done"})
+	g.show(p, Card{Kind: kindMarket, Class: "flat", Mult: 110})
+	equal(t, "theirs", g.BotAction(p.ID).HoldingID, "flat")
 }

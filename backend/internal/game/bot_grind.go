@@ -102,7 +102,7 @@ func botAsset(p *Player, card *Card) Action {
 	if p.Cash >= card.Cost {
 		return Action{Type: "buy"}
 	}
-	if a, ok := botRemortgage(p, card.Cost-p.Cash, card.Cashflow/2); ok {
+	if a, ok := botRemortgage(p.Remortgages, card.Cost-p.Cash, card.Cashflow/2); ok {
 		return a
 	}
 	loan := (card.Cost - p.Cash + loanStep - 1) / loanStep * loanStep
