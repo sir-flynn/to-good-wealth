@@ -10,7 +10,7 @@ export function LoanTerms({ me, amount, monthly }: Props) {
   return (
     <>
       {monthly !== 0 && `${afterLoan(me, amount, monthly)} `}
-      {isCooling(me) && <>Asking again so soon marks your credit score down more.<Explain about="the harm in asking again">{askingCost(me)}</Explain></>}
+      {isCooling(me) && <>Asking so soon hurts your credit.<Explain about="the harm in asking again">{askingCost(me)}</Explain></>}
     </>
   )
 }

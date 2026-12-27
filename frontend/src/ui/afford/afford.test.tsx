@@ -57,7 +57,7 @@ describe('a price', () => {
   it('warns in one line about asking again too soon, and folds the reason away', () => {
     const credit = { score: 500, saved: 0, proven: false, cooling: 2, marks: [] }
     const html = page(garage, player({ cash: 11_500, credit }))
-    expect(words(html)).toContain('Asking again so soon marks your credit score down more.')
+    expect(words(html)).toContain('Asking so soon hurts your credit.')
     expect(html).toContain('What is the harm in asking again?')
     expect(words(html)).not.toContain('You asked for a loan not long ago')
   })

@@ -7,6 +7,7 @@ import text from '../common/text.module.css'
 import { OutcomeNote } from '../fame/OutcomeNote'
 import { CoverNote } from '../insurance/CoverNote'
 import { SellerNote } from '../haggling/SellerNote'
+import { stageReward } from '../logic/cardCopy'
 import { cashNeeded, isBought, isDeal, monthlyGain } from '../logic/cardMoney'
 import { cardMoves } from '../logic/cardMoves'
 import { closingNews } from '../logic/fame'
@@ -43,7 +44,7 @@ export function CardStage({ card, state, me, act, busy }: Props) {
   const outcome = card.publicity?.outcome
   const settled = outcome || (card.kind === 'dream' && card.taken)
   // Where the story is the clue to what to do, it always comes first.
-  const place = card.publicity ? styles.question : card.residency ? '' : card.partner ? styles.introduction : styles.story
+  const place = card.publicity || card.residency ? styles.question : card.partner ? styles.introduction : styles.story
   const story = <p className={`${text.body} ${place}`}>{card.body}</p>
 
   return (
@@ -63,6 +64,7 @@ export function CardStage({ card, state, me, act, busy }: Props) {
       ) : !(card.residency && !card.taken) && <PriceLine card={card}>{check}</PriceLine>}
       <CoverNote card={card} mine={mine} />
       <MonthlyLine card={card} watching={watching} />
+      {card.kind === 'company' && moves.accept && <p className={text.quiet}>{stageReward(card, me)}</p>}
       {!isBought(card) && <HardshipNote state={state} myId={me.id} />}
       {taken && !card.publicity && <p className={text.note}>{taken}</p>}
       {outcome && <OutcomeNote card={card} outcome={outcome} watching={watching} />}

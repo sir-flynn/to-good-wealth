@@ -7,10 +7,10 @@ import { residencyFacts } from '../logic/residency'
 export function StayFacts({ residency, children }: { residency: Residency; children: ReactNode }) {
   const [cost, ...brings] = residencyFacts(residency)
   return (
-    <>
+    <div>
       <FactList facts={[cost]} />
       {children}
       <FactList facts={brings} />
-    </>
+    </div>
   )
 }
