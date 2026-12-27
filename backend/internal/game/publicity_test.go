@@ -287,6 +287,9 @@ func TestTheEnd(t *testing.T) {
 		buyDream(t, g, p)
 		equal(t, "still playing", g.state.Phase, phaseCard)
 		equal(t, "one dream each", p.Fame.Reputation, startReputation)
+		equal(t, "what is left to earn", g.state.Closing.Worth, Worth{Freedom: freedomPoints, Stamp: stampPoints, Reputation: startReputation})
+		equal(t, "what a dream brings", g.state.Scores[0].Dream, g.state.Scores[0].DreamWorth)
+		equal(t, "and would bring the other", g.state.Scores[1].DreamWorth > 0 && g.state.Scores[1].Dream == 0, true)
 		for range mostRounds - 1 {
 			equal(t, "over early", g.closeRound(), false)
 		}

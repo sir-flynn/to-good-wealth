@@ -488,8 +488,16 @@ type Winner struct {
 // Closing counts down the rounds left once somebody has their dream. The game ends when Least has run out and nobody is left in
 // The Grind, or when Most has.
 type Closing struct {
-	Least int `json:"least"`
-	Most  int `json:"most"`
+	Least int   `json:"least"`
+	Most  int   `json:"most"`
+	Worth Worth `json:"worth"`
+}
+
+// Worth is what there is still to earn before the end, in points. What a dream brings differs, and is in each player's score.
+type Worth struct {
+	Freedom    int `json:"freedom"`
+	Stamp      int `json:"stamp"`
+	Reputation int `json:"reputation"` // to begin with, on the day a player gets their dream
 }
 
 type Score struct {
@@ -497,6 +505,7 @@ type Score struct {
 	Name       string `json:"name"`
 	Freedom    int    `json:"freedom"`
 	Dream      int    `json:"dream"`
+	DreamWorth int    `json:"dreamWorth"` // what their dream brings, whether or not they have it yet
 	Stamps     int    `json:"stamps"`
 	Reputation int    `json:"reputation"`
 	Total      int    `json:"total"`

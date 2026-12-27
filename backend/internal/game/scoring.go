@@ -23,7 +23,7 @@ func (g *Game) dreamCome(p *Player) {
 	g.becomeKnown(p)
 	g.log(p.ID, fmt.Sprintf("%s bought %s.", p.Name, s.Card.Title))
 	if s.Closing == nil {
-		s.Closing = &Closing{Least: leastRounds, Most: mostRounds}
+		s.Closing = &Closing{Least: leastRounds, Most: mostRounds, Worth: Worth{Freedom: freedomPoints, Stamp: stampPoints, Reputation: startReputation}}
 		g.shortenClosing()
 	}
 }
@@ -44,12 +44,12 @@ func (g *Game) closeRound() bool {
 }
 
 func (p *Player) score(g *Game) Score {
-	s := Score{PlayerID: p.ID, Name: p.Name, Stamps: len(p.Stamps) * stampPoints}
+	s := Score{PlayerID: p.ID, Name: p.Name, Stamps: len(p.Stamps) * stampPoints, DreamWorth: g.dream(p.DreamID).Price / dreamPointPound}
 	if p.Ring == ringOuter {
 		s.Freedom = freedomPoints
 	}
 	if p.Fame != nil {
-		s.Dream, s.Reputation, s.Style = g.dream(p.DreamID).Price/dreamPointPound, p.Fame.Reputation, p.Fame.Name
+		s.Dream, s.Reputation, s.Style = s.DreamWorth, p.Fame.Reputation, p.Fame.Name
 	}
 	s.Total = s.Freedom + s.Stamps + s.Dream + s.Reputation
 	return s
