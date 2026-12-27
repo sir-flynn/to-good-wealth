@@ -67,7 +67,7 @@ async function takeTurn({ page, state, id }) {
   if (state.phase === 'over' || !theirs) return
   const buttons = page.getByRole('region', { name: 'Your move' }).getByRole('button')
   if (!(await buttons.count())) return // still moving: waiting on a button now could press one that turns the dream down
-  const win = buttons.filter({ hasText: /^Buy (?!it|a stake)/ })
+  const win = buttons.filter({ hasText: /^Buy (?!it|a stake)/ }).and(page.locator(':not([aria-disabled])'))
   const target = (await win.count()) ? win : state.phase === 'roll' ? buttons.filter({ hasText: /^Roll/ }).first() : buttons.last()
   await target.click({ timeout: 1000 }).catch(() => {}) // the card may have moved on; look again
 }
@@ -91,14 +91,16 @@ async function checkQuestion({ page, state: { card } }) {
   const answer = (name) => move.getByRole('button', { name, exact: true })
   const ends = async (what) => {
     const box = await what.boundingBox()
-    return { top: box.y, bottom: box.y + box.height }
+    return box && { top: box.y, bottom: box.y + box.height }
   }
   for (const [width, height, where] of [[1366, 650, 'a small laptop'], [667, 375, 'a small phone on its side']]) {
     await page.setViewportSize({ width, height })
     await until(async () => {
-      const [panel, story, first, last] = await Promise.all([
+      const boxes = await Promise.all([
         move, move.getByText(card.body), answer(card.publicity.answers[0]), answer(card.publicity.answers.at(-1)),
       ].map(ends))
+      if (boxes.includes(null)) return false // still changing from one layout to the other
+      const [panel, story, first, last] = boxes
       return panel.top <= story.top && story.bottom <= first.top && last.bottom <= panel.bottom
     }, `the whole question to show on ${where}`)
   }
