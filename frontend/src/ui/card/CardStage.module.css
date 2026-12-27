@@ -28,6 +28,14 @@
   }
 }
 
+/* The longest story there is comes with the longest answers. */
+@media (max-height: 860px) {
+  .long {
+    font-size: 15px;
+    line-height: 1.4;
+  }
+}
+
 /* A phone held sideways has to fit a question from the press and all three answers. */
 @media (max-height: 500px) {
   .question {

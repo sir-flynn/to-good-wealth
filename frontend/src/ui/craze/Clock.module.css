@@ -1,0 +1,16 @@
+.dial {
+  display: block;
+  flex: none;
+}
+
+/* The time won sweeps in as a card opens, once. */
+@media (prefers-reduced-motion: no-preference) {
+  .dial > path {
+    transform-origin: 50px 50px;
+    animation: won 0.5s ease-out;
+  }
+
+  @keyframes won {
+    from { transform: rotate(-90deg); opacity: 0; }
+  }
+}

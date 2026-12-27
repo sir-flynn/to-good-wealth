@@ -1,4 +1,4 @@
-/* The one panel in the game that is lit up, because it is the one everybody has been playing for. */
+/* The one sort of panel that is lit up, because it changes the game for everybody. */
 .won {
   display: flex;
   align-items: center;

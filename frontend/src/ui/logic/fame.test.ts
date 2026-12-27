@@ -19,5 +19,5 @@ test('ranks by points once there are any', () => {
   const score = { name: '', freedom: 0, dream: 0, stamps: 3, reputation: 0, total: 3 }
   expect(standings(state([bea, me]))[0].id).toBe('me')
   expect(standings(state([me, bea], { scores: [{ ...score, playerId: 'bea' }, { ...score, playerId: 'me' }] }))[0].id).toBe('bea')
-  expect(scoreLine({ ...score, playerId: 'me' })).toBe('3 for stamps')
+  expect(scoreLine({ ...score, playerId: 'me' }, state([me]))).toBe('3 for stamps')
 })

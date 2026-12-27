@@ -1,5 +1,6 @@
 import { GoalLine } from '../closing/GoalLine'
 import { Tools } from '../common/Tools'
+import { isLongRead } from '../logic/craze'
 import { DreamReady } from '../money/DreamReady'
 import { MoneyButton } from '../money/MoneyButton'
 import { PassportButton } from '../passport/PassportButton'
@@ -17,7 +18,7 @@ export function LandscapeLayout({ state, me, moving, open }: LayoutProps) {
         <Tools open={open} />
       </header>
       <div className={styles.goal}><GoalLine state={state} me={me} open={open} /></div>
-      <div className={styles.column}>
+      <div className={`${styles.column} ${isLongRead(state, moving) ? styles.roomy : ''}`}>
         <div className={styles.bar}>
           <MoneyButton state={state} me={me} open={open} />
           <PassportButton state={state} me={me} open={open} />

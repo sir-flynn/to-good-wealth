@@ -6,13 +6,14 @@ interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
   cue?: string
 }
 
-/** The standard button, with its interface sound. */
+/** The standard button, with its interface sound. One that is `aria-disabled` can still be found and read, but not used. */
 export function Button({ primary, cue = 'ui-click', className = '', onClick, ...rest }: Props) {
   return (
     <button
       type="button"
       className={`button ${primary ? 'button-primary' : ''} ${className}`}
       onClick={(event) => {
+        if (rest['aria-disabled']) return
         audio.play(cue)
         onClick?.(event)
       }}

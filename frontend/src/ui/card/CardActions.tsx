@@ -2,6 +2,7 @@ import type { Card, GameState, Player } from '../../net/protocol'
 import { ApproachChoice } from '../approach/ApproachChoice'
 import { Button } from '../common/Button'
 import { ButtonRow } from '../common/ButtonRow'
+import { CrazeAnswers } from '../craze/CrazeAnswers'
 import { Answers } from '../fame/Answers'
 import { HaggleOffer } from '../haggling/HaggleOffer'
 import type { CardMoves } from '../logic/cardMoves'
@@ -34,6 +35,7 @@ export function CardActions({ card, state, me, moves, act, busy }: Props) {
       </ButtonRow>
     )
   }
+  if (card.craze) return <CrazeAnswers face={card.craze} state={state} me={me} act={act} busy={busy} />
   if (accept === 'answer') return <Answers card={card} act={act} busy={busy} />
   if (card.offers?.length) return <HaggleOffer {...shared}>{done}</HaggleOffer>
   if (card.approach) return <ApproachChoice {...shared} approach={card.approach}>{done}</ApproachChoice>
