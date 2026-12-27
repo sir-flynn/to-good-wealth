@@ -30,9 +30,12 @@ type machine struct {
 	web     *httptest.Server
 	servers map[slot.Slot]*httptest.Server
 	control map[slot.Slot]string
+	desk    *sockets
 }
 
-func start(t *testing.T) *machine {
+func start(t *testing.T) *machine { return startWith(t, DefaultLimits(), server.DefaultLimits()) }
+
+func startWith(t *testing.T, limits Limits, behind server.Limits) *machine {
 	root, err := os.MkdirTemp("", "front")
 	must(t, err)
 	t.Cleanup(func() { _ = os.RemoveAll(root) }) // Windows holds on to folders that a server has open
@@ -47,7 +50,7 @@ func start(t *testing.T) *machine {
 		must(t, os.WriteFile(filepath.Join(page, "assets", string(place)+".js"), []byte("script "+place), 0o644))
 		must(t, os.WriteFile(filepath.Join(page, "both.txt"), []byte("both "+place), 0o644))
 		config := server.Config{StaticDir: page, OriginKeys: keys, TrustedProxies: 1, MaxRooms: 5, Slot: place}
-		s, err := server.New(config, server.DefaultLimits(), room.NewManager(room.DefaultTimings(), 5).In(place))
+		s, err := server.New(config, behind, room.NewManager(room.DefaultTimings(), 5).In(place))
 		must(t, err)
 		web := httptest.NewServer(s)
 		control, err := net.Listen("tcp", "127.0.0.1:0")
@@ -63,8 +66,9 @@ func start(t *testing.T) *machine {
 		addresses[place] = web.Listener.Addr().String()
 	}
 	m.open(slot.A)
-	desk, err := New(Config{Root: m.root, Servers: addresses, OriginKeys: keys})
-	must(t, err)
+	d := newDesk(Config{Root: m.root, Servers: addresses, Proxies: 1, Limits: limits})
+	m.desk = d.sockets
+	desk := originkey.Require(keys, d)
 	m.web = httptest.NewServer(desk)
 	t.Cleanup(m.web.Close)
 	return m
@@ -161,16 +165,47 @@ type player struct {
 	ws *websocket.Conn
 }
 
-func (m *machine) dial(code string) *player {
+func (m *machine) dial(code string) *player { return m.dialFrom("203.0.113.9", code) }
+
+func (m *machine) dialFrom(address, code string) *player {
 	m.t.Helper()
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	defer cancel()
-	header := http.Header{originkey.Header: {key}, "Origin": {m.web.URL}, "X-Forwarded-For": {"203.0.113.9"}}
-	ws, _, err := websocket.Dial(ctx, m.web.URL+"/ws?room="+code, &websocket.DialOptions{HTTPHeader: header})
+	ws, _, err := m.tryFrom(address, code)
 	must(m.t, err)
 	ws.SetReadLimit(1 << 20)
 	m.t.Cleanup(func() { _ = ws.CloseNow() })
 	return &player{m.t, ws}
+}
+
+func (m *machine) tryFrom(address, code string) (*websocket.Conn, *http.Response, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	header := http.Header{originkey.Header: {key}, "Origin": {m.web.URL}, "X-Forwarded-For": {address}}
+	return websocket.Dial(ctx, m.web.URL+"/ws?room="+code, &websocket.DialOptions{HTTPHeader: header})
+}
+
+func (m *machine) refusedFrom(address string) int {
+	m.t.Helper()
+	ws, response, err := m.tryFrom(address, "")
+	if err == nil {
+		_ = ws.CloseNow()
+		return http.StatusSwitchingProtocols
+	}
+	return response.StatusCode
+}
+
+// freed waits until this many sockets are open at the desk.
+func (m *machine) freed(open int) {
+	m.t.Helper()
+	for range 1000 {
+		m.desk.mu.Lock()
+		total := m.desk.total
+		m.desk.mu.Unlock()
+		if total == open {
+			return
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	m.t.Fatalf("the desk never had %d sockets", open)
 }
 
 func (p *player) send(body any) {
@@ -237,6 +272,11 @@ func TestAGamePlaysOnThroughARelease(t *testing.T) {
 	if other := cleo.next("joined"); slot.Of(other.Code) != slot.B {
 		t.Fatalf("a new room opened on the older release: %s", other.Code)
 	}
+	eve := m.dial("A2222") // which is where the older release is
+	eve.send(map[string]string{"type": "create", "name": "Eve"})
+	if got := eve.next("error"); got.Code != "not_allowed" {
+		t.Errorf("the older release opened a room: %+v", got)
+	}
 	if got := m.tell(slot.A, "/activity", ""); !strings.Contains(got, `"rooms":1`) {
 		t.Errorf("the older release says %s", got)
 	}
@@ -244,4 +284,42 @@ func TestAGamePlaysOnThroughARelease(t *testing.T) {
 	if got := ben.next("error"); got.Code != "closing" || got.Message != "Ten minutes left." {
 		t.Errorf("got %+v", got)
 	}
+	late := m.dial(seat.Code)
+	late.send(map[string]string{"type": "rejoin", "code": seat.Code, "token": seat.Token})
+	if got := late.next("error"); got.Code != "closing" {
+		t.Errorf("somebody who came back was told %+v", got)
+	}
+}
+
+func TestSocketsAreCountedForBothReleasesTogether(t *testing.T) {
+	m := startWith(t, Limits{Sockets: 5, PerAddress: 2}, server.DefaultLimits())
+	first, second := m.dialFrom("203.0.113.1", "A2222"), m.dialFrom("203.0.113.1", "Z2222")
+	if status := m.refusedFrom("203.0.113.1"); status != http.StatusTooManyRequests {
+		t.Errorf("a third socket from one address: %d", status)
+	}
+	m.dialFrom("203.0.113.2", "")
+	m.dialFrom("203.0.113.3", "")
+	m.dialFrom("203.0.113.4", "")
+	if status := m.refusedFrom("203.0.113.5"); status != http.StatusServiceUnavailable {
+		t.Errorf("a sixth socket: %d", status)
+	}
+	_ = first.ws.CloseNow()
+	_ = second.ws.CloseNow()
+	m.freed(3)
+	m.dialFrom("203.0.113.1", "")
+}
+
+// A visitor who never hangs up must not keep a place that the game server has already given away.
+func TestTheDeskHangsUpWhenTheGameDoes(t *testing.T) {
+	behind := server.DefaultLimits()
+	behind.JoinWithin = 50 * time.Millisecond
+	m := startWith(t, DefaultLimits(), behind)
+	conn, err := net.Dial("tcp", m.web.Listener.Addr().String())
+	must(t, err)
+	defer conn.Close()
+	_, err = io.WriteString(conn, "GET /ws HTTP/1.1\r\nHost: game\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n"+
+		"Sec-WebSocket-Version: 13\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nX-Origin-Key: "+key+"\r\n\r\n")
+	must(t, err)
+	m.freed(1) // it has arrived
+	m.freed(0)
 }

@@ -15,6 +15,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/sir-flynn/to-good-wealth/backend/internal/address"
 	"github.com/sir-flynn/to-good-wealth/backend/internal/originkey"
 	"github.com/sir-flynn/to-good-wealth/backend/internal/slot"
 )
@@ -22,29 +23,41 @@ import (
 // PlayPath is where a room's own page lives, followed by its code.
 const PlayPath = "/play/"
 
-const currentFile = "current"
+const (
+	currentFile = "current"
+	socketPath  = "/ws"
+)
 
 type Config struct {
 	Root       string               // holds the file "current", which names a slot, and each slot's page in <slot>/page
 	Servers    map[slot.Slot]string // where each slot's game server listens
 	OriginKeys []originkey.Key
+	Proxies    int // in front of us that append to X-Forwarded-For
+	Limits     Limits
 }
 
 type desk struct {
 	root    string
 	proxies map[slot.Slot]*httputil.ReverseProxy
+	hops    int
+	sockets *sockets
 }
 
 // New refuses to start without a current slot, since it could then serve nobody.
 func New(config Config) (http.Handler, error) {
-	d := &desk{root: config.Root, proxies: map[slot.Slot]*httputil.ReverseProxy{}}
-	for place, address := range config.Servers {
-		d.proxies[place] = d.proxyTo(place, address)
-	}
+	d := newDesk(config)
 	if _, err := d.current(); err != nil {
 		return nil, err
 	}
 	return originkey.Require(config.OriginKeys, d), nil
+}
+
+func newDesk(config Config) *desk {
+	d := &desk{root: config.Root, proxies: map[slot.Slot]*httputil.ReverseProxy{}, hops: config.Proxies, sockets: newSockets(config.Limits)}
+	for place, server := range config.Servers {
+		d.proxies[place] = d.proxyTo(place, server)
+	}
+	return d
 }
 
 func (d *desk) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -53,6 +66,15 @@ func (d *desk) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		slog.Error("cannot tell which release is current", "error", err)
 		http.Error(w, http.StatusText(http.StatusServiceUnavailable), http.StatusServiceUnavailable)
 		return
+	}
+	if r.URL.Path == socketPath {
+		from := address.Of(r, d.hops)
+		if status := d.sockets.admit(from); status != 0 {
+			http.Error(w, "Too many connections", status)
+			return
+		}
+		defer d.sockets.leave(from) // the proxy returns when the socket ends
+		w = letGo{w}
 	}
 	d.proxies[d.slotFor(r, current)].ServeHTTP(w, r)
 }
@@ -74,7 +96,7 @@ func (d *desk) current() (slot.Slot, error) {
 // only the other one has, which a page from it may still ask for.
 func (d *desk) slotFor(r *http.Request, current slot.Slot) slot.Slot {
 	code, named := strings.CutPrefix(r.URL.Path, PlayPath)
-	if r.URL.Path == "/ws" {
+	if r.URL.Path == socketPath {
 		code, named = r.URL.Query().Get("room"), true
 	}
 	if named {
@@ -105,10 +127,10 @@ func (d *desk) has(place slot.Slot, name string) bool {
 	return err == nil && info.Mode().IsRegular()
 }
 
-func (d *desk) proxyTo(place slot.Slot, address string) *httputil.ReverseProxy {
+func (d *desk) proxyTo(place slot.Slot, server string) *httputil.ReverseProxy {
 	return &httputil.ReverseProxy{
 		Rewrite: func(p *httputil.ProxyRequest) {
-			p.SetURL(&url.URL{Scheme: "http", Host: address})
+			p.SetURL(&url.URL{Scheme: "http", Host: server})
 			p.Out.Host = p.In.Host // the server compares it with the page's origin
 			// Passed on as it came: the server counts hops, and this machine is not one of them.
 			p.Out.Header["X-Forwarded-For"] = p.In.Header["X-Forwarded-For"]

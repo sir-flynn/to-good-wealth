@@ -1,4 +1,8 @@
-export interface Session { code: string; token: string }
+export interface Session {
+  code: string
+  token: string
+  was?: string[] // codes the same table had before it moved, which old invitations still carry
+}
 
 const TAB_KEY = 'tgw-session'
 const BROWSER_KEY = 'tgw-recent-sessions'

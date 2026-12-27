@@ -9,6 +9,7 @@ import (
 
 	"github.com/coder/websocket"
 
+	"github.com/sir-flynn/to-good-wealth/backend/internal/address"
 	"github.com/sir-flynn/to-good-wealth/backend/internal/originkey"
 	"github.com/sir-flynn/to-good-wealth/backend/internal/room"
 )
@@ -58,7 +59,7 @@ func New(config Config, limits Limits, rooms *room.Manager) (*Server, error) {
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) { s.handler.ServeHTTP(w, r) }
 
 func (s *Server) serveWebSocket(w http.ResponseWriter, r *http.Request) {
-	from := clientOrigin(r, s.config.TrustedProxies)
+	from := address.Of(r, s.config.TrustedProxies)
 	if refusal := s.visitors.connect(from); refusal != "" {
 		s.tally.refused(refusal)
 		http.Error(w, "Too many connections", http.StatusTooManyRequests)

@@ -3,6 +3,8 @@ package server
 import (
 	"sync"
 	"time"
+
+	"github.com/sir-flynn/to-good-wealth/backend/internal/address"
 )
 
 const (
@@ -57,7 +59,7 @@ func (v *visitors) count() int {
 }
 
 // connect admits a connection, or says why not.
-func (v *visitors) connect(from origin) string {
+func (v *visitors) connect(from address.Origin) string {
 	v.mu.Lock()
 	defer v.mu.Unlock()
 	now := time.Now()
@@ -79,7 +81,7 @@ func (v *visitors) connect(from origin) string {
 	return ""
 }
 
-func (v *visitors) disconnect(from origin) {
+func (v *visitors) disconnect(from address.Origin) {
 	v.mu.Lock()
 	defer v.mu.Unlock()
 	for _, who := range v.parties(from) {
@@ -90,7 +92,7 @@ func (v *visitors) disconnect(from origin) {
 }
 
 // mayEnter charges a connected visitor for one attempt to create, join or rejoin.
-func (v *visitors) mayEnter(from origin, creating bool) bool {
+func (v *visitors) mayEnter(from address.Origin, creating bool) bool {
 	v.mu.Lock()
 	defer v.mu.Unlock()
 	now := time.Now()
@@ -103,7 +105,7 @@ func (v *visitors) mayEnter(from origin, creating bool) bool {
 }
 
 // maySend charges a visitor for one message.
-func (v *visitors) maySend(from origin) bool {
+func (v *visitors) maySend(from address.Origin) bool {
 	v.mu.Lock()
 	defer v.mu.Unlock()
 	now := time.Now()
@@ -116,11 +118,11 @@ func (v *visitors) maySend(from origin) bool {
 	return true
 }
 
-// parties are the address and, if it belongs to one, the site: everyone whose limits a visitor counts towards.
-func (v *visitors) parties(from origin) []*visitor {
-	parties := []*visitor{v.party(from.address, 1)}
-	if from.site != "" {
-		parties = append(parties, v.party(from.site, siteFactor))
+// parties are the address and, if it belongs to one, the Site: everyone whose limits a visitor counts towards.
+func (v *visitors) parties(from address.Origin) []*visitor {
+	parties := []*visitor{v.party(from.Address, 1)}
+	if from.Site != "" {
+		parties = append(parties, v.party(from.Site, address.SiteFactor))
 	}
 	return parties
 }

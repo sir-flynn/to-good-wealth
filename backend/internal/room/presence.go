@@ -79,6 +79,9 @@ func (r *Room) attach(id string, s *seat, client Client) {
 	r.touch()
 	r.game.SetConnected(id, true)
 	client.Send(encode(joinedMessage{"joined", r.code, id, s.token}))
+	if warning := r.manager.currentWarning(); warning != nil {
+		client.Send(warning)
+	}
 	r.commit()
 }
 

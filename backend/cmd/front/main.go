@@ -3,10 +3,12 @@ package main
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 	"net"
 	"os"
 	"os/signal"
+	"strconv"
 	"syscall"
 
 	"github.com/sir-flynn/to-good-wealth/backend/internal/front"
@@ -29,10 +31,16 @@ func run(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
+	hops, err := strconv.Atoi(or("TRUST_PROXY", "0"))
+	if err != nil || hops < 0 {
+		return errors.New("TRUST_PROXY must be a number")
+	}
 	desk, err := front.New(front.Config{
 		Root:       or("FRONT_ROOT", "/srv/tgw"),
 		Servers:    map[slot.Slot]string{slot.A: or("SLOT_A", "127.0.0.1:8081"), slot.B: or("SLOT_B", "127.0.0.1:8082")},
 		OriginKeys: keys,
+		Proxies:    hops,
+		Limits:     front.DefaultLimits(),
 	})
 	if err != nil {
 		return err

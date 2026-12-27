@@ -472,4 +472,4 @@ export type ServerMessage =
   | { type: 'joined'; code: string; playerId: string; token: string }
   | { type: 'state'; state: GameState }
   | { type: 'error'; code: 'bad_request' | 'no_room' | 'room_full' | 'started' | 'not_allowed' | 'rate_limited' | 'server_full' | 'closing'; message: string } // 'closing' refuses nothing: the server is about to stop
-  | { type: 'moved'; code: string; token: string } // the table plays its next game on a newer release, where this seat is waiting
+  | { type: 'moved'; code: string; token: string } // the table plays its next game on a newer release, where this seat is waiting. The token is empty for somebody who had no seat

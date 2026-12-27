@@ -62,20 +62,27 @@ func TestARematchMovesToTheNewerRelease(t *testing.T) {
 		if slot.Of(hostView.to.Code) != slot.B || hostView.to.Token == "" {
 			t.Fatalf("the host was sent to %+v", hostView.to)
 		}
-		if older.Open() != 1 {
-			t.Fatal("the old room did not wait for the guest who was away")
-		}
-		_, err := older.Rejoin(hostView.state().Code, oldToken, guestView)
-		must(t, err)
-		if guestView.to.Code != hostView.to.Code || guestView.to.Token == hostView.to.Token {
-			t.Fatalf("the guest was sent to %+v", guestView.to)
-		}
 		if older.Open() != 0 {
-			t.Fatal("the old room stayed open once everybody had heard")
+			t.Fatal("the old room stayed open")
+		}
+		old := hostView.state().Code
+		var guestSeat *Moved
+		for _, m := range []*Manager{older, older, newer} { // as often as they ask, and after the older release has closed
+			_, err := m.Rejoin(old, oldToken, &fakeClient{})
+			if !errors.As(err, &guestSeat) || guestSeat.Code != hostView.to.Code || guestSeat.Token == "" || guestSeat.Token == hostView.to.Token {
+				t.Fatalf("the guest who was away got %v", err)
+			}
+			var way *Moved
+			if _, err := m.Join(old, "Cleo", &fakeClient{}); !errors.As(err, &way) || way.Code != hostView.to.Code || way.Token != "" {
+				t.Fatalf("a friend with the old link got %v", err)
+			}
+			if _, err := m.Rejoin(old, "guess", &fakeClient{}); !errors.Is(err, errNoRoom) {
+				t.Fatalf("a wrong token got %v", err)
+			}
 		}
 
 		again := &fakeClient{}
-		_, err = newer.Rejoin(hostView.to.Code, hostView.to.Token, again)
+		_, err := newer.Rejoin(hostView.to.Code, hostView.to.Token, again)
 		must(t, err)
 		state := again.state()
 		if state.Phase != "lobby" || len(state.Players) != 3 {
@@ -85,8 +92,11 @@ func TestARematchMovesToTheNewerRelease(t *testing.T) {
 		if me.Name != "Ada" || me.DreamID != "aqua" || me.Piece != "yacht" || !me.Connected {
 			t.Fatalf("the host arrived as %+v", me)
 		}
-		_, err = newer.Rejoin(guestView.to.Code, guestView.to.Token, &fakeClient{})
+		_, err = newer.Rejoin(guestSeat.Code, guestSeat.Token, &fakeClient{})
 		must(t, err)
+		if _, err := older.Create("Dan", &fakeClient{}, func() {}); !errors.Is(err, errRetired) {
+			t.Fatalf("the older release opened another room: %v", err)
+		}
 		newer.Close()
 	})
 }
@@ -108,7 +118,7 @@ func TestAMovedTableDoesNotWaitForever(t *testing.T) {
 func TestATableThatCannotMovePlaysAgainWhereItIs(t *testing.T) {
 	m := NewManager(DefaultTimings(), 5)
 	host, _, view, _ := finished(t, m)
-	m.Retire(func([]Guest) (Booking, error) { return Booking{}, errors.New("full") })
+	m.Retire(func(Table) (Booking, error) { return Booking{}, errors.New("full") })
 	must(t, host.Rematch())
 	if view.state().Phase != "lobby" || view.to.Code != "" {
 		t.Fatalf("the table is in %s and was sent to %q", view.state().Phase, view.to.Code)
@@ -118,18 +128,33 @@ func TestATableThatCannotMovePlaysAgainWhereItIs(t *testing.T) {
 
 func TestAGuestWithUnknownThingsStillGetsASeat(t *testing.T) {
 	m := NewManager(DefaultTimings(), 5)
-	booking, err := m.TakeIn([]Guest{{Name: "Ada", Dream: "gone", Piece: "gone", Colour: "gone"}, {Bot: true}})
+	booking, err := m.TakeIn(Table{Guests: []Guest{{Name: "Ada", Dream: "gone", Piece: "gone", Colour: "gone"}, {Bot: true}}})
 	must(t, err)
 	if booking.Tokens[0] == "" || booking.Tokens[1] != "" {
 		t.Fatalf("got %+v", booking)
 	}
 	for _, guests := range [][]Guest{nil, {{Bot: true}}, make([]Guest, 7), {{Name: ""}}} {
-		if _, err := m.TakeIn(guests); err == nil {
+		if _, err := m.TakeIn(Table{Guests: guests}); err == nil {
 			t.Errorf("%+v were let in", guests)
 		}
 	}
 	if m.Open() != 1 {
 		t.Fatalf("%d rooms are open", m.Open())
+	}
+	m.Close()
+}
+
+func TestBotsDoNotTakeAnybodysName(t *testing.T) {
+	m := NewManager(DefaultTimings(), 5)
+	booking, err := m.TakeIn(Table{Guests: []Guest{{Name: "Ada"}, {Name: "Ottilie", Bot: true}, {Name: "Marlowe"}}})
+	must(t, err)
+	view := &fakeClient{}
+	_, err = m.Rejoin(booking.Code, booking.Tokens[2], view)
+	must(t, err)
+	for i, want := range []string{"Ada", "Ottilie", "Marlowe"} {
+		if got := view.state().Players[i].Name; got != want {
+			t.Errorf("player %d is called %q, want %q", i, got, want)
+		}
 	}
 	m.Close()
 }

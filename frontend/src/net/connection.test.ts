@@ -500,7 +500,7 @@ test('a table that moves to a newer release takes its players and the newer page
   await settle()
   expect(tab.location.reload).toHaveBeenCalledTimes(1)
   expect(tab.address()).toBe('/play/ZYXWV')
-  expect(localStorage.getItem('tgw-recent-sessions')).toBe('[{"code":"ZYXWV","token":"fresh"}]')
+  expect(localStorage.getItem('tgw-recent-sessions')).toBe('[{"code":"ZYXWV","token":"fresh","was":["ABCDE"]}]')
 
   const next = await tab.reloaded('second')
   expect(FakeWebSocket.latest.url).toBe('wss://togoodwealth.com/ws?room=ZYXWV')
@@ -564,4 +564,39 @@ test('word that the server is closing outlasts moves, refusals and a reconnectio
   expect(tab.game()).toMatchObject({ warning: 'Ten minutes left.', error: null })
   tab.game().clearWarning()
   expect(tab.game().warning).toBeNull()
+})
+
+test('an old invitation still leads somebody back to the seat their table took along', async () => {
+  const tab = await seatedTab()
+  FakeWebSocket.latest.deliver(tableMoved)
+  await settle()
+  FakeWebSocket.latest.accept()
+  FakeWebSocket.latest.deliver({ ...joined, code: 'ZYXWV', token: 'fresh' })
+  tab.unload()
+  await openTab('/play/ABCDE', tab.storage)
+  expect(FakeWebSocket.latest.url).toBe('wss://togoodwealth.com/ws?room=ZYXWV')
+  FakeWebSocket.latest.accept()
+  expect(FakeWebSocket.latest.sent).toEqual([{ type: 'rejoin', code: 'ZYXWV', token: 'fresh' }])
+})
+
+test('a friend with an old invitation joins the table where it is now', async () => {
+  const tab = await openTab('/play/ABCDE')
+  tab.game().send({ type: 'join', code: 'ABCDE', name: 'Cleo' })
+  await settle()
+  FakeWebSocket.latest.accept()
+  FakeWebSocket.latest.deliver({ type: 'moved', code: 'ZYXWV', token: '' })
+  await settle()
+  expect(FakeWebSocket.latest.url).toBe('wss://togoodwealth.com/ws?room=ZYXWV')
+  FakeWebSocket.latest.accept()
+  expect(FakeWebSocket.latest.sent).toEqual([{ type: 'join', code: 'ZYXWV', name: 'Cleo' }])
+})
+
+test('a seat that did not wait at the new table is explained with the code that works', async () => {
+  const tab = await seatedTab()
+  FakeWebSocket.latest.deliver(tableMoved)
+  await settle()
+  FakeWebSocket.latest.accept()
+  FakeWebSocket.latest.deliver({ type: 'error', code: 'not_allowed', message: '' })
+  expect(tab.game()).toMatchObject({ status: 'idle', error: expect.stringContaining('ZYXWV') })
+  expect(tab.address()).toBe('/play/ZYXWV')
 })

@@ -6,6 +6,7 @@ import (
 	"testing/synctest"
 	"time"
 
+	"github.com/sir-flynn/to-good-wealth/backend/internal/address"
 	"github.com/sir-flynn/to-good-wealth/backend/internal/room"
 )
 
@@ -61,7 +62,7 @@ func TestRoomThatNeverOpenedDoesNotCount(t *testing.T) {
 	client.create("Ada")
 }
 
-func mayOpen(v *visitors, from origin) bool {
+func mayOpen(v *visitors, from address.Origin) bool {
 	c, _ := v.claimRoom(from)
 	return c != nil
 }
@@ -78,7 +79,7 @@ func TestRoomsPerSite(t *testing.T) {
 			t.Fatalf("one /64 opened %d rooms", len(claims))
 		}
 	}
-	if want := limits.RoomsPerIP * siteFactor; len(claims) != want {
+	if want := limits.RoomsPerIP * address.SiteFactor; len(claims) != want {
 		t.Fatalf("one /48 opened %d rooms, want %d", len(claims), want)
 	}
 	if !mayOpen(v, network(2, 0)) {
@@ -131,10 +132,10 @@ func TestClosedServerFreesItsRooms(t *testing.T) {
 func TestAbandonedRoomsMakeWay(t *testing.T) {
 	for name, test := range map[string]struct {
 		rooms int
-		from  func(n int) origin
+		from  func(n int) address.Origin
 	}{
-		"address": {DefaultLimits().RoomsPerIP, func(int) origin { return network(1, 0) }},
-		"site":    {DefaultLimits().RoomsPerIP * siteFactor, func(n int) origin { return network(1, n/DefaultLimits().RoomsPerIP) }},
+		"address": {DefaultLimits().RoomsPerIP, func(int) address.Origin { return network(1, 0) }},
+		"site":    {DefaultLimits().RoomsPerIP * address.SiteFactor, func(n int) address.Origin { return network(1, n/DefaultLimits().RoomsPerIP) }},
 	} {
 		t.Run(name, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {

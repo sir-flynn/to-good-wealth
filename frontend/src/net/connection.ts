@@ -5,7 +5,7 @@ import { onForeground } from './foreground'
 import { invitedRoom, roomPath, showRoom } from './invite'
 import { leaveNotice, takeNotice } from './notice'
 import type { ClientMessage, GameState, ServerMessage } from './protocol'
-import { ENDED, EVICTED, explainGreeting, OFFLINE, SEAT_LOST, TAKEN, UNREACHABLE, type Greeting } from './refusals'
+import { ENDED, EVICTED, explainGreeting, OFFLINE, seatLost, TAKEN, UNREACHABLE, type Greeting } from './refusals'
 import {
   departures, forgetSession, knownSessions, noteDeparture, releaseSession, saveSession, type Session,
 } from './session'
@@ -63,7 +63,7 @@ export function createConnection(set: (patch: Partial<ConnectionState>) => void)
     socket?.close()
     socket = null
     awaiting = seated = false
-    session = entry.type === 'rejoin' ? { code: entry.code, token: entry.token } : null
+    session = entry.type === 'rejoin' ? { code: entry.code, token: entry.token, was: entry.was } : null
     greeting = entry.type === 'rejoin' ? null : entry
     set({ error: null, warning: null, ...(!moving && { status: 'connecting' }) })
 
@@ -80,7 +80,7 @@ export function createConnection(set: (patch: Partial<ConnectionState>) => void)
 
   function introduce() {
     awaiting = true
-    if (session) socket?.send({ type: 'rejoin', ...session })
+    if (session) socket?.send({ type: 'rejoin', code: session.code, token: session.token })
     else if (greeting) socket?.send(greeting)
   }
 
@@ -117,7 +117,7 @@ export function createConnection(set: (patch: Partial<ConnectionState>) => void)
   function receive(message: ServerMessage) {
     switch (message.type) {
       case 'joined': {
-        session = { code: message.code, token: message.token }
+        session = { code: message.code, token: message.token, was: session?.was }
         greeting = null
         awaiting = false
         seated = played = true
@@ -136,11 +136,17 @@ export function createConnection(set: (patch: Partial<ConnectionState>) => void)
         arriving = null
         break
       case 'moved':
-        if (session) forgetSession(session)
-        session = { code: message.code, token: message.token }
-        saveSession(session)
-        moving = played
-        void enter({ type: 'rejoin', ...session })
+        if (greeting?.type === 'join') { // by an old link, so there is no seat yet
+          void enter({ ...greeting, code: message.code })
+        } else if (session && message.token) {
+          const was = [...(session.was ?? []), session.code]
+          forgetSession(session)
+          session = { code: message.code, token: message.token, was }
+          saveSession(session)
+          showRoom(session.code)
+          moving = played
+          void enter({ type: 'rejoin', ...session })
+        }
         break
       case 'error':
         refuse(message)
@@ -160,9 +166,10 @@ export function createConnection(set: (patch: Partial<ConnectionState>) => void)
       endGame(ENDED)
       catchUp(ENDED)
     } else if (session) {
+      const reason = seatLost(session.code)
       forgetSession(session)
-      reset(SEAT_LOST)
-      catchUp(SEAT_LOST)
+      reset(reason)
+      catchUp(reason)
     }
   }
 
@@ -181,7 +188,7 @@ export function createConnection(set: (patch: Partial<ConnectionState>) => void)
   /** Returns to the seat this tab, or a closed one, was in. An invite to a different room comes first. */
   async function resume() {
     const invited = invitedRoom()
-    const candidates = knownSessions().filter((s) => !invited || s.code === invited)
+    const candidates = knownSessions().filter((s) => !invited || s.code === invited || s.was?.includes(invited))
     if (!candidates.length) return
     set({ status: 'connecting' })
     const mine = ++choice

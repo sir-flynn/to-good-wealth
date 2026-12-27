@@ -8,24 +8,46 @@ import (
 	"github.com/sir-flynn/to-good-wealth/backend/internal/game"
 )
 
-// Guest is one place at a table that moves to another release: who it is and what they chose. The two releases may differ,
-// so fields may be added but never change their meaning.
+// Table is what a newer release needs to know to take in a table. The two releases may differ, so fields may be added but
+// never change their meaning.
+type Table struct {
+	From   string  `json:"from"` // the code of the room they are leaving
+	Guests []Guest `json:"guests"`
+}
+
+// Guest is one place at a table that moves: who it is and what they chose.
 type Guest struct {
 	Name   string `json:"name"`
 	Bot    bool   `json:"bot"`
 	Dream  string `json:"dream"`
 	Piece  string `json:"piece"`
 	Colour string `json:"colour"`
+	Token  string `json:"token,omitempty"` // for the seat they are leaving
 }
 
-// Booking is where a table has gone, with a token for each guest in the order they were given. Bots get an empty one.
+// Booking is where a table has gone, with a new token for each guest in the order they were given. Bots get an empty one.
 type Booking struct {
 	Code   string   `json:"code"`
 	Tokens []string `json:"tokens"`
 }
 
 // Host takes in tables from an older release. It must answer quickly or fail, because the table waits.
-type Host func(guests []Guest) (Booking, error)
+type Host func(Table) (Booking, error)
+
+// forward is what is left of a room whose table has moved. Both releases keep it, because somebody may come back with the
+// old code long after, and the older one may have closed by then.
+type forward struct {
+	code  string
+	seats map[string]string // new tokens by old
+}
+
+// Moved answers somebody who asks for a room whose table has moved. Without a token they had no seat there.
+type Moved struct{ Code, Token string }
+
+func (m *Moved) Error() string { return "the table has moved to another room" }
+
+// Message is what to send them.
+func (m *Moved) Message() []byte { return encode(movedMessage{"moved", m.Code, m.Token}) }
 
 type movedMessage struct {
 	Type  string `json:"type"`
@@ -33,25 +55,37 @@ type movedMessage struct {
 	Token string `json:"token"`
 }
 
-var errOddTable = errors.New("a table needs between one and six guests, at least one of them human")
+type warningMessage struct {
+	Type    string `json:"type"`
+	Code    string `json:"code"`
+	Message string `json:"message"`
+}
 
-// Retire sends tables to a newer release from now on, when they ask to play again. A lobby stays, because its host may
-// already have shared the code.
+var (
+	errOddTable   = errors.New("a table needs between one and six guests, at least one of them human")
+	errOddBooking = errors.New("the newer release did not give everybody a seat")
+)
+
+// Retire opens no more rooms, and sends tables to a newer release from now on when they ask to play again. A lobby stays,
+// because its host may already have shared the code.
 func (m *Manager) Retire(next Host) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.next = next
 }
 
-func (m *Manager) nextHost() Host {
+func (m *Manager) retired() bool {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	return m.next
+	return m.next != nil
 }
 
-// Warn shows everybody a message.
+// Warn shows a message to everybody here, and to whoever takes a seat later.
 func (m *Manager) Warn(message string) {
-	data := encode(warning{"error", "closing", message})
+	data := encode(warningMessage{"error", "closing", message})
+	m.mu.Lock()
+	m.warning = data // first, so that nobody can arrive in between and miss it
+	m.mu.Unlock()
 	for _, r := range m.all() {
 		_ = r.locked(func() error {
 			for _, s := range r.seats {
@@ -64,14 +98,16 @@ func (m *Manager) Warn(message string) {
 	}
 }
 
-type warning struct {
-	Type    string `json:"type"`
-	Code    string `json:"code"`
-	Message string `json:"message"`
+func (m *Manager) currentWarning() []byte {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.warning
 }
 
 // TakeIn opens a lobby for a table from an older release. Nobody is connected to it yet: each guest comes with their token.
-func (m *Manager) TakeIn(guests []Guest) (Booking, error) {
+// The room counts towards no visitor's limit: it was counted when it was created, and it took a whole game to get here.
+func (m *Manager) TakeIn(table Table) (Booking, error) {
+	guests := table.Guests
 	if len(guests) == 0 || len(guests) > 6 || !slices.ContainsFunc(guests, func(g Guest) bool { return !g.Bot }) {
 		return Booking{}, errOddTable
 	}
@@ -96,27 +132,32 @@ func (m *Manager) TakeIn(guests []Guest) (Booking, error) {
 		r.shut()
 		return Booking{}, err
 	}
+	m.remember(table, booking)
 	return booking, nil
 }
 
 // expect seats a guest who has yet to arrive. A dream or piece this release does not have leaves them with another.
 func (r *Room) expect(guest Guest) (token string, err error) {
-	if guest.Bot {
-		if err := r.addBot(); err != nil {
-			return "", err
-		}
+	name, err := cleanName(guest.Name)
+	if err == nil {
+		name = uniqueName(r.game.State(), name)
+	} else if guest.Bot {
+		name = freeBotName(r.game.State())
 	} else {
-		name, err := cleanName(guest.Name)
-		if err != nil {
-			return "", err
-		}
+		return "", err
+	}
+	if guest.Bot {
+		err = r.addBotCalled(name)
+	} else {
 		id := r.nextID()
-		if err := r.game.AddPlayer(id, uniqueName(r.game.State(), name), false); err != nil {
-			return "", err
+		if err = r.game.AddPlayer(id, name, false); err == nil {
+			r.game.SetConnected(id, false)
+			token = newToken()
+			r.seats[id] = &seat{token: token}
 		}
-		r.game.SetConnected(id, false)
-		token = newToken()
-		r.seats[id] = &seat{token: token}
+	}
+	if err != nil {
+		return "", err
 	}
 	players := r.game.State().Players
 	id := players[len(players)-1].ID
@@ -125,64 +166,89 @@ func (r *Room) expect(guest Guest) (token string, err error) {
 	return token, nil
 }
 
-// moveOn sends a table whose game is over to the newer release, if there is one and it has room.
+func (m *Manager) remember(table Table, booking Booking) {
+	to := forward{booking.Code, map[string]string{}}
+	for i, guest := range table.Guests {
+		if guest.Token != "" {
+			to.seats[guest.Token] = booking.Tokens[i]
+		}
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.forwards[tidy(table.From)] = to
+}
+
+// whereTo replaces the refusal of a room that is not here with the way to where its table went, however often it is asked.
+func (m *Manager) whereTo(code, token string, err error) error {
+	if !errors.Is(err, errNoRoom) {
+		return err
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	to, known := m.forwards[tidy(code)]
+	if !known {
+		return err
+	}
+	if token == "" {
+		return &Moved{Code: to.code}
+	}
+	if seat := to.seats[token]; seat != "" {
+		return &Moved{Code: to.code, Token: seat}
+	}
+	return err
+}
+
+// book finds the table a place on the newer release. It is called with the table's room locked.
+func (m *Manager) book(table Table) (booking Booking, ok bool) {
+	m.mu.Lock()
+	next := m.next
+	m.mu.Unlock()
+	if next == nil {
+		return booking, false
+	}
+	booking, err := next(table)
+	if err == nil && len(booking.Tokens) != len(table.Guests) {
+		err = errOddBooking
+	}
+	if err != nil {
+		slog.Warn("a table could not move to the newer release, so it stays", "error", err)
+		return booking, false
+	}
+	m.remember(table, booking)
+	return booking, true
+}
+
+// moveOn sends a table whose game is over to the newer release, if there is one and it has space. Whoever is away, or whose
+// connection has died without anybody noticing, asks for the old room later and is sent after them.
 func (r *Room) moveOn() bool {
-	next := r.next()
 	state := r.game.State()
-	if next == nil || state.Phase != "over" {
+	if state.Phase != "over" {
 		return false
 	}
 	players := slices.Clone(state.Players)
-	slices.SortStableFunc(players, func(a, b *game.Player) int { return hostFirst(state.HostID, a, b) })
-	guests := make([]Guest, len(players))
-	for i, p := range players {
-		guests[i] = Guest{p.Name, p.Bot, p.DreamID, p.Piece, p.Colour}
+	if host := slices.IndexFunc(players, func(p *game.Player) bool { return p.ID == state.HostID }); host > 0 {
+		players = slices.Insert(slices.Delete(players, host, host+1), 0, state.Players[host]) // the first to sit down is the host
 	}
-	booking, err := next(guests)
-	if err != nil || len(booking.Tokens) != len(guests) {
-		slog.Warn("a table could not move to the newer release, so it stays", "error", err)
+	table := Table{From: r.code}
+	for _, p := range players {
+		guest := Guest{Name: p.Name, Bot: p.Bot, Dream: p.DreamID, Piece: p.Piece, Colour: p.Colour}
+		if s := r.seats[p.ID]; s != nil {
+			guest.Token = s.token
+		}
+		table.Guests = append(table.Guests, guest)
+	}
+	booking, ok := r.manager.book(table)
+	if !ok {
 		return false
 	}
-	r.turn.disarm()
-	r.later.disarm()
-	r.moved = map[string][]byte{}
 	for i, p := range players {
-		if s := r.seats[p.ID]; s != nil {
-			s.gone.disarm()
-			r.moved[p.ID] = encode(movedMessage{"moved", booking.Code, booking.Tokens[i]})
+		if s := r.seats[p.ID]; s != nil && s.client != nil {
+			s.client.Send((&Moved{booking.Code, booking.Tokens[i]}).Message())
+			s.client = nil // so that closing the room does not tell them their game has ended
 		}
 	}
-	for id, s := range r.seats { // only now, because the room closes when the last one has heard
-		if s.client != nil {
-			_ = r.redirect(id, s.client)
-		}
-	}
-	if !r.closed {
-		r.arm(&r.empty, r.timings.Empty, r.close) // for anybody who is away just now
-	}
+	r.close()
 	return true
-}
-
-// hostFirst, because the first human to be seated becomes the host.
-func hostFirst(hostID string, a, b *game.Player) int {
-	switch {
-	case a.ID == hostID && b.ID != hostID:
-		return -1
-	case b.ID == hostID && a.ID != hostID:
-		return 1
-	}
-	return 0
-}
-
-// redirect tells a client where their table went. The room closes once everybody has heard.
-func (r *Room) redirect(id string, client Client) error {
-	client.Send(r.moved[id])
-	r.seats[id].client = nil
-	delete(r.moved, id)
-	if len(r.moved) == 0 {
-		r.close()
-	}
-	return nil
 }
 
 // moveOn is for a player asking on behalf of the table.

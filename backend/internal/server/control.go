@@ -25,7 +25,7 @@ const (
 //	GET  /activity                 how many rooms and connections are open
 //	POST /retire {"to": address}   from now on, tables that play again go to the server with this control address
 //	POST /warn   {"message": ...}  show everybody a message
-//	POST /tables {"guests": [...]} take in a table from the other slot
+//	POST /tables {"from": code, "guests": [...]}  take in a table from the other slot
 func (s *Server) ServeControl(ctx context.Context, listener net.Listener) {
 	web := &http.Server{Handler: s.control(), ReadTimeout: 5 * time.Second, WriteTimeout: 10 * time.Second}
 	context.AfterFunc(ctx, func() { _ = web.Close() })
@@ -61,11 +61,11 @@ func (s *Server) control() http.Handler {
 		w.WriteHeader(http.StatusNoContent)
 	})
 	mux.HandleFunc("POST /tables", func(w http.ResponseWriter, r *http.Request) {
-		var table tableMessage
+		var table room.Table
 		if !readControl(w, r, &table) {
 			return
 		}
-		booking, err := s.rooms.TakeIn(table.Guests)
+		booking, err := s.rooms.TakeIn(table)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusConflict)
 			return
@@ -73,10 +73,6 @@ func (s *Server) control() http.Handler {
 		answer(w, booking)
 	})
 	return mux
-}
-
-type tableMessage struct {
-	Guests []room.Guest `json:"guests"`
 }
 
 func readControl(w http.ResponseWriter, r *http.Request, into any) bool {
@@ -95,8 +91,8 @@ func answer(w http.ResponseWriter, body any) {
 // hostAt books tables in with the server at a control address.
 func hostAt(address string) room.Host {
 	client := &http.Client{Timeout: moveWithin}
-	return func(guests []room.Guest) (booking room.Booking, err error) {
-		body, err := json.Marshal(tableMessage{guests})
+	return func(table room.Table) (booking room.Booking, err error) {
+		body, err := json.Marshal(table)
 		if err != nil {
 			return booking, err
 		}

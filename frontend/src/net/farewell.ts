@@ -15,7 +15,7 @@ export function sayFarewell(session: Session, link?: { socket: Socket; seated: b
   }
 
   const handlers: Handlers = {
-    onOpen: () => socket.send({ type: 'rejoin', ...session }),
+    onOpen: () => socket.send({ type: 'rejoin', code: session.code, token: session.token }),
     onMessage(message: ServerMessage) {
       if (message.type === 'joined') socket.send({ type: 'leave' })
       else if (message.type === 'moved') {
