@@ -25,7 +25,7 @@ export function InvestorReports({ state, me, onClose }: Props) {
           {me.ring === 'outer' ? 'You left the stock market behind in The Grind.' : 'You can buy and sell on your own turn, before you roll.'}
         </p>
       )}
-      {companies.map((company) => <CompanyReport key={company.id} company={company} me={me} open={open} act={act} busy={busy} />)}
+      {companies.map((company) => <CompanyReport key={company.id} company={company} state={state} me={me} open={open} act={act} busy={busy} />)}
       {endings.length > 0 && (
         <Section title="How others turned out">
           <ul className={styles.endings}>

@@ -1,0 +1,37 @@
+.loans {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--plaster);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* Room enough for a thumb, without pushing the lines apart. */
+.loans::after {
+  content: '';
+  position: absolute;
+  inset: -11px -6px;
+}
+
+.loans:hover {
+  color: var(--lamplight);
+}
+
+.folded {
+  display: none;
+}
+
+@media (max-height: 720px) {
+  .told {
+    display: none;
+  }
+
+  .folded {
+    display: inline;
+  }
+}

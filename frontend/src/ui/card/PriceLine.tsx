@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { Card } from '../../net/protocol'
 import { money } from '../../net/money'
 import text from '../common/text.module.css'
@@ -16,13 +17,17 @@ function priceOf(card: Card): { figure: string; note: string } | null {
   return { figure: money(cost), note: card.kind === 'dream' || (isOffer(card) && !card.taken) ? '' : 'already paid' }
 }
 
-/** The number that matters most on the card. */
-export function PriceLine({ card }: { card: Card }) {
+/** The number that matters most on the card, and beside it how it compares with the player's cash. */
+export function PriceLine({ card, children }: { card: Card; children?: ReactNode }) {
   const price = priceOf(card)
   if (!price) return null
+  const note = children && isDeal(card) ? '' : price.note // how it compares says enough about paying it now
   return (
-    <p className={styles.price}>
-      <span className={`${text.figure} ${styles.figure}`}>{price.figure}</span>{price.note && <> <span className={text.quiet}>{price.note}</span></>}
-    </p>
+    <div className={styles.line}>
+      <p className={styles.price}>
+        <span className={`${text.figure} ${styles.figure}`}>{price.figure}</span>{note && <> <span className={text.quiet}>{note}</span></>}
+      </p>
+      {children}
+    </div>
   )
 }

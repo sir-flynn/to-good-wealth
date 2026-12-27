@@ -1,0 +1,131 @@
+import type { ReactNode } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it, vi } from 'vitest'
+import type { Card, GameState, Listing, Player, Quote } from '../../net/protocol'
+import { CardStage } from '../card/CardStage'
+import { CoverQuote } from '../insurance/CoverQuote'
+import { CompanyReport } from '../investor/CompanyReport'
+import { card, player, stamps, state } from '../logic/testState'
+import { PartnerChoice } from '../romance/PartnerChoice'
+
+// The layouts ask the browser about its window as soon as they load.
+vi.hoisted(() => {
+  globalThis.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
+})
+
+const idle = { act: () => {}, busy: false }
+const markup = (node: ReactNode) => renderToStaticMarkup(node).replace(/&#x27;/g, "'")
+const words = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').replace(/ ,/g, ',')
+const page = (shown: Card, me: Player, patch: Partial<GameState> = {}) =>
+  markup(<CardStage card={shown} state={state([me], { card: shown, ...patch })} me={me} {...idle} />)
+const read = (...args: Parameters<typeof page>) => words(page(...args))
+
+/** Buttons that say they cannot be used, by their words. */
+const unavailable = (html: string) =>
+  [...html.matchAll(/<button[^>]*aria-disabled="true"[^>]*>(.*?)<\/button>/g)].map(([, inside]) => words(inside).trim())
+
+const earning = (cashflow: number) => ({ passive: 0, income: 2000, expenses: 1000, cashflow })
+const garage = card({ kind: 'property', class: 'garage', title: 'A garage', price: 40_000, cost: 12_000, mortgage: 28_000, cashflow: 1100 })
+
+describe('a price', () => {
+  it('that is easily met is left alone', () => {
+    const html = page(garage, player({ cash: 60_000 }))
+    expect(unavailable(html)).toEqual([])
+    expect(words(html)).not.toMatch(/short|You have|Borrow|Leaves you/)
+  })
+
+  it('that is only just met says what would be left', () => {
+    expect(read(garage, player({ cash: 12_300 }))).toContain('Leaves you £300.')
+    expect(read({ ...garage, cashflow: -400 }, player({ cash: 12_050, finances: earning(100) }))).toContain('Leaves you £50, and payday takes £300.')
+  })
+
+  it('out of reach keeps its button and says why, beside a loan the bank would give', () => {
+    const html = page(garage, player({ cash: 3600 }))
+    expect(unavailable(html)).toEqual(['Buy it, £8,400 short'])
+    for (const said of ['You have £3,600', '£8,400 short', 'Borrow £9,000 for £900 a month', 'Leaves £200 a month after the loan.', 'Leave it']) expect(words(html)).toContain(said)
+  })
+
+  it('says when a loan would cost more than the thing pays', () => {
+    expect(read({ ...garage, cashflow: 700 }, player({ cash: 3600 }))).toContain('The loan costs £200 more than it pays.')
+  })
+
+  it('beyond what the bank would lend says how much it would, why, and what would change that', () => {
+    const html = page(garage, player({ cash: 3600, finances: earning(450) }))
+    expect(unavailable(html)).toEqual(['Buy it, £8,400 short'])
+    expect(words(html)).toContain('The bank lends £4,000 at most . That is all your income can carry. Earn more each month first.')
+    expect(words(html)).not.toMatch(/Borrow £/)
+    const loans = [{ id: 'car', name: 'Car finance', balance: 5000, payment: 130 }]
+    expect(read(garage, player({ cash: 0, loans, finances: earning(20) }))).toContain('The bank cannot lend you more . That is all your income can carry. Earn more or clear a debt first.')
+  })
+
+  it('is nobody else\'s business', () => {
+    const me = player({ cash: 10 })
+    expect(read(garage, me, { turnId: 'bea', waiting: ['bea'] })).not.toMatch(/short|You have|Borrow/)
+  })
+
+  it('that came down after haggling is the one that counts', () => {
+    const haggle = { asked: 44_000, offered: 38_000, answer: 'meet' as const, reply: 'Go on then.' }
+    const html = page({ ...garage, haggle }, player({ cash: 11_500 }))
+    expect(unavailable(html)).toEqual(['Buy it, £500 short'])
+    expect(words(html)).toContain('Borrow £1,000 for £100 a month')
+    expect(unavailable(page({ ...garage, offers: [38_000] }, player({ cash: 11_500 })))).toEqual(['Buy it, £500 short'])
+  })
+
+  it('of a share is for one of them', () => {
+    const shares = card({ kind: 'shares', class: 'DRZL', price: 40, low: 5, high: 40 })
+    const html = page(shares, player({ cash: 15 }))
+    expect(unavailable(html)).toEqual(['Buy a share, £25 short'])
+    expect(words(html)).toContain('You have £15')
+    expect(read(shares, player({ cash: 400 }))).not.toContain('short')
+  })
+})
+
+describe('The Good Life', () => {
+  const rich = player({ ring: 'outer', pos: 4, cash: 5_000_000, stamps: stamps(6) })
+  const starbonne = card({ kind: 'dream', title: 'Starbonne', cost: 7_000_000 })
+
+  it('has no loans, and says so', () => {
+    const html = page(card({ kind: 'venture', cost: 6_000_000 }), rich)
+    expect(unavailable(html)).toEqual(['Buy a stake, £1,000,000 short'])
+    expect(words(html)).toContain('There are no loans in The Good Life.')
+    expect(words(html)).not.toMatch(/Borrow|Money and loans/)
+  })
+
+  it('keeps a dream in sight until there is the cash and the stamps for it', () => {
+    expect(unavailable(page(starbonne, rich))).toEqual(['Buy Starbonne, £2,000,000 short'])
+    expect(read(starbonne, rich)).toContain('You still need 2 more stamps.')
+    expect(unavailable(page(starbonne, { ...rich, cash: 7_000_000 }))).toEqual(['Buy Starbonne, 2 stamps short'])
+    expect(unavailable(page(starbonne, { ...rich, cash: 7_000_000, stamps: stamps(8) }))).toEqual([])
+  })
+})
+
+describe('prices that are not on a card', () => {
+  it('a check too dear to pay for', () => {
+    const approach = { pays: 2700, fee: 100, clues: [] }
+    const html = page(card({ kind: 'approach', title: 'Biscuit Coin', cost: 1800, approach }), player({ cash: 60 }))
+    expect(unavailable(html)).toEqual(['Put in £1,800, £1,740 short', 'Check first, £100, £40 short'])
+  })
+
+  it('a wedding', () => {
+    const sam = { name: 'Sam', job: 'vet', status: 'seeing' as const, since: 1, clues: [], wedding: 1000 }
+    const me = player({ cash: 200 })
+    const html = markup(<PartnerChoice state={state([me], { phase: 'roll' })} me={me} partner={sam} {...idle} />)
+    expect(unavailable(html)).toEqual(['Marry Sam, £1,000, £800 short'])
+    expect(words(html)).toContain('Borrow £1,000 for £100 a month')
+  })
+
+  it('cover, which has to fit each month', () => {
+    const quote: Quote = { plan: 'p', name: 'The Full House', about: '', print: '', premium: 45, months: 6, excess: 100, limit: 620, loss: 720, typical: 330, claims: 50, customers: 100 }
+    const html = markup(<CoverQuote quote={quote} me={player({ finances: earning(20) })} open {...idle} />)
+    expect(unavailable(html)).toEqual(['Take cover for £45 a month, £25 a month short'])
+    expect(words(html)).toContain('Each payday leaves you £20')
+  })
+
+  it('a share in a company', () => {
+    const report = { title: '', body: '', price: 80, sales: 0, runway: 9, bosses: 0 as const, tone: 0 as const }
+    const company = { id: 'c', name: 'Pop', about: '', price: 80, reports: [report] } as unknown as Listing
+    const me = player({ cash: 50 })
+    const html = markup(<CompanyReport company={company} state={state([me], { phase: 'roll' })} me={me} open {...idle} />)
+    expect(unavailable(html)).toEqual(['Buy a share, £30 short'])
+  })
+})

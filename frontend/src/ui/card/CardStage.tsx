@@ -1,4 +1,5 @@
 import type { Card, GameState, Player } from '../../net/protocol'
+import { CashCheck } from '../afford/CashCheck'
 import { CheckFirst } from '../approach/ApproachChoice'
 import { ApproachFacts } from '../approach/ApproachFacts'
 import { FactList } from '../common/FactList'
@@ -8,7 +9,7 @@ import { Known } from '../fame/Known'
 import { OutcomeNote } from '../fame/OutcomeNote'
 import { CoverNote } from '../insurance/CoverNote'
 import { SellerNote } from '../haggling/SellerNote'
-import { isBought, isDeal } from '../logic/cardMoney'
+import { cashNeeded, isBought, isDeal, monthlyGain } from '../logic/cardMoney'
 import { cardMoves } from '../logic/cardMoves'
 import { residencyFacts } from '../logic/residency'
 import { takenCopy } from '../logic/takenCopy'
@@ -32,6 +33,8 @@ export function CardStage({ card, state, me, act, busy }: Props) {
   useDreamInView(card, state)
   const mine = state.turnId === me.id
   const moves = cardMoves(card, state, me)
+  const price = cashNeeded(card)
+  const check = moves.accept && price > 0 && <CashCheck price={price} monthly={monthlyGain(card)} me={me} />
   const watching = mine ? undefined : state.players.find((p) => p.id === state.turnId)?.name
   const taken = mine && takenCopy(card, me.id)
   const icon: IconName = card.place ? `place:${card.place.category}` : card.effect === 'float' ? 'kind:venture' : `kind:${card.kind}`
@@ -54,10 +57,10 @@ export function CardStage({ card, state, me, act, busy }: Props) {
       {card.kind === 'company' && <CompanyFacts card={card} />}
       {card.approach && mine ? (
         <div className={styles.price}>
-          <PriceLine card={card} />
-          <CheckFirst approach={card.approach} me={me} act={act} busy={busy} />
+          <PriceLine card={card}>{check}</PriceLine>
+          {price <= me.cash && <CheckFirst approach={card.approach} me={me} act={act} busy={busy} />}
         </div>
-      ) : (!card.residency || card.taken) && <PriceLine card={card} />}
+      ) : card.residency && !card.taken ? check : <PriceLine card={card}>{check}</PriceLine>}
       <CoverNote card={card} mine={mine} />
       <MonthlyLine card={card} watching={watching} />
       {!isBought(card) && <HardshipNote state={state} myId={me.id} />}
@@ -69,7 +72,7 @@ export function CardStage({ card, state, me, act, busy }: Props) {
       {card.residency && !card.taken && <FactList facts={residencyFacts(card.residency)} />}
       {isDeal(card) && <DealFacts card={card} me={me} mine={mine} />}
       {card.kind === 'shares' && <ShareFacts card={card} />}
-      {card.kind === 'dream' && mine && !moves.accept && <DreamNote state={state} me={me} />}
+      {card.kind === 'dream' && mine && !card.taken && <DreamNote state={state} me={me} />}
       {card.kind === 'market' && moves.finish && moves.sells.length === 0 && (
         <p className={text.quiet}>You own nothing this buyer wants.</p>
       )}

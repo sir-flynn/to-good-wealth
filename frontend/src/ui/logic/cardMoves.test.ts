@@ -28,7 +28,7 @@ test('holders may sell on somebody else\'s turn', () => {
   expect(moves.sells).toHaveLength(1)
 })
 
-test('a dream needs its own space, the cash and the stamps', () => {
+test('a dream is on offer on its own space, whether or not they can afford it', () => {
   const rich = player({ ring: 'outer', pos: 4, cash: 7_000_000, stamps: stamps(8) })
   const accepts = (patch: Partial<typeof rich>) => {
     const p = { ...rich, ...patch }
@@ -36,6 +36,6 @@ test('a dream needs its own space, the cash and the stamps', () => {
   }
   expect(accepts({})).toBe('dream')
   expect(accepts({ pos: 12 })).toBeNull()
-  expect(accepts({ cash: 6_999_999 })).toBeNull()
-  expect(accepts({ stamps: stamps(7) })).toBeNull()
+  expect(accepts({ cash: 6_999_999 })).toBe('dream')
+  expect(accepts({ stamps: stamps(7) })).toBe('dream')
 })

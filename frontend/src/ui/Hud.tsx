@@ -10,7 +10,7 @@ import { LaptopLayout } from './layouts/LaptopLayout'
 import { PortraitLayout } from './layouts/PortraitLayout'
 import { OpenedPanel } from './OpenedPanel'
 import { WinScreen } from './over/WinScreen'
-import type { PanelName } from './panels'
+import { PanelContext, type PanelName } from './panels'
 import { useShown } from './turn/useShown'
 import { useLayout } from './useLayout'
 
@@ -39,10 +39,10 @@ function Playing({ state, myId }: { state: GameState; myId: string }) {
   const me = shown.players.find((player) => player.id === myId)
   if (!me) return null
   return (
-    <>
+    <PanelContext value={setPanel}>
       <Layout state={shown} me={me} moving={moving} open={setPanel} />
       {panel && <OpenedPanel name={panel} state={shown} me={me} onClose={close} />}
       <Announcer state={shown} myId={me.id} moving={moving} />
-    </>
+    </PanelContext>
   )
 }

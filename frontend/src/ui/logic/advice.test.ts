@@ -64,6 +64,15 @@ test('announces the roll, then what came of saying yes', () => {
   expect(announcement({ ...landed, card: { ...landed.card!, taken: true } }, 'me')).toMatch(/^Bought\..* You have £1,400 left\.$/)
 })
 
+test('says aloud whether a price is within reach, to the player it is put to', () => {
+  const bea = player({ id: 'bea' })
+  const at = (cash: number, myId = 'me') =>
+    announcement(state([player({ cash }), bea], { card: card({ kind: 'property', title: 'A small flat', cost: 3000 }) }), myId)
+  expect(at(1400)).toContain('It costs £3,000 and you are £1,600 short.')
+  expect(at(3400)).toContain('It costs £3,000 and you have £3,400.')
+  expect(at(1400, 'bea')).not.toContain('It costs')
+})
+
 test('has a plural for everything a buyer may want', () => {
   const wanted = new Set(deals.map((deal) => manyOf(deal.class)))
   expect(wanted).toContain('blocks of flats')

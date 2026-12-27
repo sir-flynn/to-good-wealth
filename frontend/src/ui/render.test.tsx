@@ -195,7 +195,7 @@ describe('cards', () => {
       return read(<ActionPanel state={state([who], { phase: 'roll', turnNo: 5 })} me={who} moving={false} />)
     }
     expect(turn({})).toContain('Seeing Sam, a vet 1 thing noticed. Marry, part or wait.')
-    const opened = read(<PartnerChoice me={player({ style: 'recluse' })} partner={sam} {...idle} />)
+    const opened = read(<PartnerChoice state={state([me], { phase: 'roll' })} me={player({ style: 'recluse' })} partner={sam} {...idle} />)
     for (const words of ['Sam mends coats.', 'Marry Sam, £1,000', 'Part, kindly', 'people would call you a recluse']) expect(opened).toContain(words)
     const wed = turn({ partner: { ...sam, status: 'married', since: 5, truths: ['Sam is steady.'] } })
     expect(wed).toContain('Sam is steady.')
@@ -221,9 +221,6 @@ describe('cards', () => {
   it('several things to sell still leave a way to decline', () => {
     const owner = player({ holdings: [holding(), holding({ id: 'h2' })] })
     expect(show(card({ kind: 'market', class: 'flat', mult: 135 }), owner)).toContain('Keep them')
-  })
-  it('a loan shows its monthly cost before it is taken', () => {
-    expect(show(card({ kind: 'splurge', cost: 3400 }))).toMatch(/You are £400 short\. .*Borrow £1,000 for £100 a month/)
   })
   it('a covered bill says what insurance paid', () => {
     expect(show(card({ kind: 'bill', cost: 650, covered: 550 }))).toContain('Your insurance paid £550 of it, leaving £100.')

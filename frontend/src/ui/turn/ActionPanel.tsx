@@ -30,7 +30,7 @@ export function ActionPanel({ state, me, moving }: Props) {
   // The control just used has gone, so bring keyboard users to whatever replaced it.
   useEffect(() => {
     if (needed && document.activeElement === document.body) ref.current?.focus({ preventScroll: true })
-  }, [key, needed, state.card?.taken, news, open])
+  }, [key, needed, state.card?.taken, news, open, me.cash])
 
   return (
     <section ref={ref} className={styles.panel} tabIndex={-1} aria-label={needed ? 'Your move' : 'Current move'}>
