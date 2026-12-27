@@ -1,5 +1,3 @@
-export const FLAT_VERTEX = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }'
-
 /** Reads the small picture of surfaces that the first step draws: which way each one faces the lens, and how far off it is. */
 export const VIEW = /* glsl */ `
 varying vec2 vUv;

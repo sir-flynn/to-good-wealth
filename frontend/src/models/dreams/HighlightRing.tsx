@@ -1,19 +1,28 @@
-import { BufferAttribute, BufferGeometry, MeshStandardMaterial, PlaneGeometry } from 'three'
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { BufferAttribute, BufferGeometry, ExtrudeGeometry, MeshStandardMaterial, Path, Shape } from 'three'
 import { halfBeam, HULL, LENGTH } from './yachtHull'
 
-const SIZE = 3
-const LINE = 0.03
-const HEIGHT = 0.02
+/** The line stands just clear of the plinth and has a height of its own, so it is as even seen from the water as from above. */
+const HALF = 1.503
+const LINE = 0.02
+const HEIGHT = 0.009
+const LIFT = 0.01
+const CORNER = 0.035
 
-const sides = [-1, 1].flatMap((side) => {
-  const offset = side * (SIZE / 2 - LINE / 2)
-  return [
-    new PlaneGeometry(SIZE, LINE).rotateX(-Math.PI / 2).translate(0, HEIGHT, offset),
-    new PlaneGeometry(LINE, SIZE).rotateX(-Math.PI / 2).translate(offset, HEIGHT, 0),
-  ]
-})
-const geometry = mergeGeometries(sides)
+function rounded<T extends Path>(outline: T, half: number, corner: number): T {
+  const straight = half - corner
+  outline.moveTo(half, -straight)
+  for (const [x, y, turn] of [[1, 1, 0], [-1, 1, 1], [-1, -1, 2], [1, -1, 3]]) outline.absarc(x * straight, y * straight, corner, (turn * Math.PI) / 2, ((turn + 1) * Math.PI) / 2, false)
+  outline.closePath()
+  return outline
+}
+
+function buildRing(): BufferGeometry {
+  const shape = rounded(new Shape(), HALF, CORNER)
+  shape.holes.push(rounded(new Path(), HALF - LINE, CORNER - LINE))
+  return new ExtrudeGeometry(shape, { depth: HEIGHT, bevelEnabled: false, curveSegments: 4 }).rotateX(-Math.PI / 2).translate(0, LIFT, 0)
+}
+
+const geometry = buildRing()
 const material = new MeshStandardMaterial({ color: '#ffb469', emissive: '#ffb469', emissiveIntensity: 2.4 })
 
 /** A line of lamplight round the plinth, matching the active space on the board. */

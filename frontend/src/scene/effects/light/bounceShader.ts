@@ -20,11 +20,11 @@ void main() {
     float out_ = (float(i) + .3 + .7 * start) / ${TAPS}., turn = float(i) * 2.39996323 + spin;
     vec2 at = vUv + vec2(cos(turn), sin(turn)) * out_ * wide;
     if (at.x < 0. || at.y < 0. || at.x > 1. || at.y > 1.) continue;
-    vec4 there = texture2D(surfaces, at);
+    vec4 there = textureLod(surfaces, at, 0.);
     vec3 to = placeAt(at, there.w) - p;
     float far2 = dot(to, to), near = 1. - smoothstep(reach * .5, reach, sqrt(far2));
     to *= inversesqrt(far2 + 1e-5);
-    vec3 light = min(textureLod(picture, at, 1. + out_ * sizes).rgb, vec3(6.));
+    vec3 light = min(textureLod(picture, at, 1. + out_ * sizes).rgb, vec3(4.));
     // taps crowd towards the middle, so each stands for an area that grows with its distance
     sum += light * max(dot(n, to) - .04, 0.) * (.25 + .75 * max(-dot(there.xyz, to), 0.)) * near * out_ / (far2 + .06);
   }

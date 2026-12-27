@@ -49,40 +49,44 @@ const BED: Colour = [0.62, 0.51, 0.6]
 const IRON: Colour = [0.83, 0.69, 0.67]
 const HOLLOW: Colour = [0.36, 0.27, 0.35]
 
-/** Honed travertine: long wavering beds, with rows of small hollows where the softer ones have worn away. `relief` is the size of their shine. */
+/** Honed limestone: soft clouds and fine grain, a hint of the beds it was laid down in, and a few small hollows. `relief` is the size of their shine. */
 export function limestone(size: number, relief: number) {
   const random = seeded(29)
-  const sway = layeredNoise(2, 3, 3, random)
-  const bands = layeredNoise(1, 11, 3, random)
-  const threads = layeredNoise(3, 60, 2, random)
-  const cloud = layeredNoise(4, 5, 4, random)
-  const hollows = layeredNoise(46, 150, 2, random)
-  const pinholes = gradientNoise(330, 420, random)
-  const where = layeredNoise(5, 16, 2, random)
-  const iron = layeredNoise(2, 9, 2, random)
-  const grain = layeredNoise(240, 260, 2, random)
+  const swayX = layeredNoise(3, 3, 3, random)
+  const swayY = layeredNoise(3, 3, 3, random)
+  const cloud = layeredNoise(5, 6, 5, random)
+  const mottle = layeredNoise(26, 30, 3, random)
+  const beds = layeredNoise(2, 6, 2, random)
+  const iron = layeredNoise(4, 6, 3, random)
+  const hollows = layeredNoise(120, 170, 2, random)
+  const pinholes = gradientNoise(370, 420, random)
+  const where = layeredNoise(9, 13, 2, random)
+  const shell = gradientNoise(150, 160, random)
+  const grain = layeredNoise(260, 280, 2, random)
 
   const at = (x: number, y: number) => {
-    const v = y + sway(x, y) * 0.035
-    const crowd = ramp(-0.1, 0.5, where(x, v))
-    const hollow = ramp(0.62, 0.82, hollows(x, v) + crowd * 0.42 - 0.02)
-    const pinhole = ramp(0.6, 0.85, pinholes(x, v) + crowd * 0.2) * 0.7
-    return { v, pit: Math.max(hollow, pinhole), thread: threads(x, v), band: bands(x, v) }
+    const u = x + swayX(x, y) * 0.05
+    const v = y + swayY(x, y) * 0.05
+    const crowd = ramp(-0.05, 0.55, where(u, v))
+    const hollow = ramp(0.66, 0.84, hollows(u, v) + crowd * 0.3 - 0.04)
+    const pinhole = ramp(0.68, 0.9, pinholes(u, v) + crowd * 0.18) * 0.6
+    return { u, v, pit: Math.max(hollow, pinhole), soft: cloud(u, v) * 0.62 + mottle(u, v) * 0.3 }
   }
   return {
     'limestone-finest': fill(size, (x, y) => {
-      const { v, pit, thread, band } = at(x, y)
-      const bed = ramp(-0.65, 0.75, band * 0.8 + thread * 0.42)
-      const stone = mix(mix(PALE, BED, bed * 0.55), IRON, ramp(0.05, 0.7, iron(x, v)) * 0.5)
-      return mix(shade(stone, 0.97 + cloud(x, y) * 0.09 + grain(x, y) * 0.05), HOLLOW, pit * 0.66)
+      const { u, v, pit, soft } = at(x, y)
+      const bed = ramp(-0.6, 0.75, soft + beds(u, v) * 0.35)
+      const stone = mix(mix(PALE, BED, bed * 0.42), IRON, ramp(0.1, 0.8, iron(u, v)) * 0.16)
+      const light = 0.98 + grain(x, y) * 0.07 + ramp(0.42, 0.62, shell(u, v)) * 0.06
+      return mix(shade(stone, light), HOLLOW, pit * 0.55)
     }),
     'limestone-finest-bump': fill(size, (x, y) => {
-      const { pit, thread, band } = at(x, y)
-      return 0.74 + band * 0.04 + thread * 0.05 + grain(x, y) * 0.055 - pit * 0.5
+      const { pit, soft } = at(x, y)
+      return 0.74 + soft * 0.05 + grain(x, y) * 0.05 - pit * 0.42
     }),
     'limestone-finest-rough': fill(relief, (x, y) => {
-      const { pit, thread } = at(x, y)
-      return 0.74 + thread * 0.12 + cloud(x, y) * 0.08 + pit * 0.24
+      const { pit, soft } = at(x, y)
+      return 0.74 + soft * 0.14 + pit * 0.24
     }),
   }
 }

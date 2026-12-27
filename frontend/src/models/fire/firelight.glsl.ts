@@ -11,7 +11,9 @@ void main() {
   vAt = position;
   vFacing = normal;
   vEye = (inverse(modelMatrix) * vec4(cameraPosition, 1.)).xyz;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+  // multiplied in the same order as three does, so that both drawings round to the same depth
+  vec4 seen = modelViewMatrix * vec4(position, 1.);
+  gl_Position = projectionMatrix * seen;
 }`
 
 /** What the fire adds to the sculpture round it: light on stone, and a broken reflection in still water. */

@@ -50,7 +50,7 @@ void main() {
     float open = 0., weight = 1., total = 0.;
     for (int i = 0; i < ${RAYS}; i++) {
       vec2 at = vUv + to * (float(i) + noise_) / ${RAYS}.;
-      open += step(300., texture2D(surfaces, clamp(at, 0., 1.)).w) * weight;
+      open += step(300., textureLod(surfaces, clamp(at, 0., 1.), 0.).w) * weight;
       total += weight;
       weight *= .97;
     }

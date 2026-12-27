@@ -1,8 +1,8 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { defaultChoices, type Choices } from './defaults'
-import { guessLevel, highestLevel, readDevice } from './device'
-import type { Level } from './levels'
+import { guessLevel, highestLevel, isCramped, readDevice } from './device'
+import { LEVELS, stepLevel, type Level } from './levels'
 
 interface Settings extends Choices {
   activeQuality: Level
@@ -17,6 +17,7 @@ const inBrowser = typeof window !== 'undefined'
 const device = inBrowser ? readDevice() : null
 const autoStart: Level = device ? guessLevel(device) : 'medium'
 export const autoHighest: Level = device ? highestLevel(device.renderer) : 'high'
+export const hasLittleRoom = device !== null && isCramped(device)
 const activeFor = (quality: Choices['quality']): Level => (quality === 'auto' ? autoStart : quality)
 const defaults = defaultChoices(inBrowser && matchMedia('(prefers-reduced-motion: reduce)').matches)
 
@@ -44,5 +45,14 @@ export const useSettings = create<Settings>()(
 /** Only Auto calls this, when measured frame time says so. */
 export const setAutoLevel = (level: Level) =>
   useSettings.setState((s) => (s.quality === 'auto' ? { activeQuality: level } : s))
+
+/** After the graphics card has given up on the top level, which would only happen again. Remembered, so that a reload is safe too. */
+export const leaveTopLevel = () => {
+  const { quality, activeQuality, set } = useSettings.getState()
+  const below = stepLevel(activeQuality, -1)
+  if (activeQuality !== LEVELS.at(-1)) return
+  if (quality === 'auto') setAutoLevel(below)
+  else set({ quality: below })
+}
 
 export const showLevel = (level: Level) => useSettings.setState({ drawnQuality: level })

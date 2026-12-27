@@ -37,7 +37,7 @@ void main() {
     vec4 clip = projection * vec4(at, 1.);
     vec2 uv = clip.xy / clip.w * .5 + .5;
     if (uv.x < 0. || uv.y < 0. || uv.x > 1. || uv.y > 1.) return;
-    float behind = -at.z - texture2D(surfaces, uv).w;
+    float behind = -at.z - textureLod(surfaces, uv, 0.).w;
     if (behind > .02 && behind < .12 + (gone - before) * 1.5) {
       float edge = smoothstep(0., .08, min(min(uv.x, 1. - uv.x), min(uv.y, 1. - uv.y)));
       vec3 seen = min(textureLod(picture, uv, 1. + min(gone * mix(1.1, .3, puddle), 4.)).rgb, vec3(2.2));

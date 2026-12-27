@@ -31,6 +31,9 @@ export function guessLevel(device: Device): Level {
   return 'medium'
 }
 
+/** Phones and tablets share a few gigabytes between everything, and close a page that asks for too much of it. */
+export const isCramped = ({ touch, memory }: Pick<Device, 'touch' | 'memory'>) => touch || (memory > 0 && memory <= 4)
+
 /** The highest level Auto may climb to: Ultra is for those who ask for it, or whose graphics card is known to manage it. */
 export const highestLevel = (renderer: string): Level => (POWERFUL.test(renderer) ? 'ultra' : 'high')
 

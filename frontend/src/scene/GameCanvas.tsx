@@ -3,7 +3,7 @@ import { Suspense, useState } from 'react'
 import { AgXToneMapping } from 'three'
 import { Environment } from '../environment/Environment'
 import { drawsInSoftware } from '../settings/device'
-import { AutoQuality, LowResolution, useQuality } from '../settings/quality'
+import { AutoQuality, LostContext, LowResolution, useQuality } from '../settings/quality'
 import { useSettings } from '../settings/store'
 import { useCanvasRatio } from '../settings/useRatio'
 import { Board } from './board/Board'
@@ -58,6 +58,7 @@ export function GameCanvas({ screen }: { screen: Screen }) {
         </Suspense>
         <LevelGate />
         <AutoQuality />
+        <LostContext />
         <LowResolution />
       </Canvas>
       <LabelLayer />

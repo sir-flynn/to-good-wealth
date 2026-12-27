@@ -4,7 +4,7 @@ import type { Color } from 'three'
 import { useQuality } from '../settings/quality'
 import { look } from './atmosphere'
 import { conduct } from './conduct'
-import { createSkyLightMap } from './skyLightMap'
+import { createSkyLightMap, SKY_SIZE } from './skyLightMap'
 
 const SECONDS_BETWEEN = { simple: 4, soft: 2, full: 1, cinematic: 0.6 }
 const NOTICEABLE = 0.006
@@ -16,19 +16,27 @@ export function SkyLight() {
   const gl = useThree((state) => state.gl)
   const scene = useThree((state) => state.scene)
   const { lighting } = useQuality()
+  const size = SKY_SIZE[lighting]
+  const wanted = useRef(lighting)
   const map = useRef<Awaited<ReturnType<typeof createSkyLightMap>>>(null)
   const drawn = useRef({ busy: false, at: 0, horizon: look.horizon.clone(), zenith: look.zenith.clone() })
 
   useLayoutEffect(() => {
+    wanted.current = lighting
+    void map.current?.see(lighting).then(changed => { if (changed) drawn.current.busy = true })
+  }, [lighting])
+
+  // Made again only for a level that needs it larger or smaller: that takes too long to do for every change.
+  useLayoutEffect(() => {
     let current = true
     const create = async () => {
       conduct(0) // the first map is made before the first frame has set the sky's colours
-      const made = await createSkyLightMap(gl, lighting)
+      const made = await createSkyLightMap(gl, wanted.current)
       if (!current) return made.dispose()
       map.current?.dispose()
       map.current = made
       scene.environment = made.texture
-      drawn.current.busy = false
+      drawn.current.busy = await made.see(wanted.current)
     }
     void create()
     // a graphics card that has restarted comes back with an empty map
@@ -40,7 +48,7 @@ export function SkyLight() {
       map.current?.dispose()
       map.current = null
     }
-  }, [gl, scene, lighting])
+  }, [gl, scene, size])
 
   useFrame(({ clock }) => {
     const last = drawn.current

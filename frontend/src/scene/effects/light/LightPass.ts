@@ -1,14 +1,15 @@
 import {
-  CustomBlending, FloatType, HalfFloatType, LinearMipmapLinearFilter, NearestFilter, OneFactor, type PerspectiveCamera, ShaderMaterial, type Texture, Vector2, type WebGLRenderer,
+  CustomBlending, FloatType, HalfFloatType, LinearMipmapLinearFilter, NearestFilter, OneFactor, type PerspectiveCamera, type Texture, Vector2, type WebGLRenderer,
   WebGLRenderTarget,
 } from 'three'
-import { FullScreenQuad, Pass } from 'three/addons/postprocessing/Pass.js'
+import { type FullScreenQuad, Pass } from 'three/addons/postprocessing/Pass.js'
 import { uniforms } from '../../../environment/atmosphere'
+import { disposeQuad, screenQuad } from '../screenQuad'
 import { BOUNCE } from './bounceShader'
 import { LAY, SPREAD } from './finishShaders'
 import { HAZE } from './hazeShader'
 import { createHazeUniforms, updateHaze } from './hazeUniforms'
-import { FLAT_VERTEX, SURFACES } from './viewShader'
+import { SURFACES } from './viewShader'
 import { WET } from './wetShader'
 
 const SCALE = 0.5
@@ -17,8 +18,6 @@ const MOST_ROWS = 640
 /** How far light carries from one surface to the next, in the terrace's units. */
 const REACH = 2.4
 
-const quad = (fragmentShader: string, values: ShaderMaterial['uniforms']) =>
-  new FullScreenQuad(new ShaderMaterial({ vertexShader: FLAT_VERTEX, fragmentShader, uniforms: values, depthTest: false, depthWrite: false }))
 const half = () => new WebGLRenderTarget(1, 1, { type: HalfFloatType, depthBuffer: false })
 
 /** Light between surfaces and light in the air, both worked out at half size and laid over the picture. */
@@ -47,14 +46,13 @@ export class LightPass extends Pass {
       source: { value: null as Texture | null }, step_: { value: new Vector2() }, sizes: { value: 0 },
     }
     const { depth, picture, texel, source, step_, sizes } = this.shared
-    this.shrink = quad('varying vec2 vUv; uniform sampler2D picture; void main() { gl_FragColor = texture2D(picture, vUv); }', { picture })
-    this.surfaces = quad(SURFACES, { ...lens, depth, texel })
-    this.bounce = quad(BOUNCE, { ...lens, picture: { value: this.small.texture }, reach: { value: REACH }, sizes })
-    this.haze = quad(HAZE, { ...lens, ...this.weather })
-    this.wet = quad(WET, { ...lens, picture: { value: this.small.texture }, toWorld: this.weather.toWorld, rain: uniforms.rain })
-    Object.assign(this.wet.material, { blending: CustomBlending, blendSrc: OneFactor, blendDst: OneFactor })
-    this.spread = quad(SPREAD, { ...lens, source, step_ })
-    this.lay = quad(LAY, { ...lens, depth, picture, texel, bounce: { value: this.bounced.texture }, haze: { value: this.air.texture } })
+    this.shrink = screenQuad('varying vec2 vUv; uniform sampler2D picture; void main() { gl_FragColor = texture2D(picture, vUv); }', { picture })
+    this.surfaces = screenQuad(SURFACES, { ...lens, depth, texel })
+    this.bounce = screenQuad(BOUNCE, { ...lens, picture: { value: this.small.texture }, reach: { value: REACH }, sizes })
+    this.haze = screenQuad(HAZE, { ...lens, ...this.weather })
+    this.wet = screenQuad(WET, { ...lens, picture: { value: this.small.texture }, toWorld: this.weather.toWorld, rain: uniforms.rain }, { blending: CustomBlending, blendSrc: OneFactor, blendDst: OneFactor })
+    this.spread = screenQuad(SPREAD, { ...lens, source, step_ })
+    this.lay = screenQuad(LAY, { ...lens, depth, picture, texel, bounce: { value: this.bounced.texture }, haze: { value: this.air.texture } })
   }
 
   override setSize(width: number, height: number) {
@@ -102,9 +100,6 @@ export class LightPass extends Pass {
 
   override dispose() {
     for (const target of [this.seen, this.small, this.bounced, this.air, this.spare]) target.dispose()
-    for (const step of [this.shrink, this.surfaces, this.bounce, this.haze, this.wet, this.spread, this.lay]) {
-      step.material.dispose()
-      step.dispose()
-    }
+    for (const step of [this.shrink, this.surfaces, this.bounce, this.haze, this.wet, this.spread, this.lay]) disposeQuad(step)
   }
 }

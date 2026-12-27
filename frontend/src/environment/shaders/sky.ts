@@ -73,6 +73,7 @@ vec3 skyColour(vec3 n, float detail) {
   // Seen from below the waterline this is the mirror pass, where bright stars would smear into rain.
   float lit = stars * detail * (cameraPosition.y < 0. ? .12 : 1.);
   #ifdef RICH
+  if (cameraPosition.y < 0.) lit *= .25; // the finest mirror is sharp enough to show them as specks of dust
   if (lit > 0.) c += richStars(up) * lit * smoothstep(.0, .22, up.y);
   #else
   if (lit > 0.) c += vec3(.80, .78, 1.) * starField(up) * lit * smoothstep(.02, .07, up.y);

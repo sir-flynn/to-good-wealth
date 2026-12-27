@@ -4,10 +4,10 @@ import type { Preset } from './quality'
 const MOST_PIXELS = 3840 * 2160
 /** Room to draw an ordinary screen nearly twice over along each side, at a pace that a strong graphics card keeps up with. */
 const MOST_DRAWN = 7_400_000
-/** Beyond this many for each point of the page, more cannot be seen. */
-const FINEST_RATIO = 3
 /** The colour and depth of every sample are kept until the picture is done, so this bounds the memory it takes. */
 const MOST_SAMPLES = 36_000_000
+/** What the levels below use at any size, which the finest never goes under. */
+export const USUAL_SAMPLES = 4
 
 type Drawn = Pick<Preset, 'dpr' | 'oversample'>
 
@@ -19,15 +19,12 @@ export function canvasRatio({ dpr: [least, most], oversample }: Drawn, width: nu
   return oversample === 1 ? ratio : Math.min(ratio, Math.max(least, within(MOST_PIXELS, width, height)))
 }
 
-/** How many pixels to draw along each side of one on the canvas. `largest` is the biggest picture the graphics card can hold. */
-export function oversampling({ oversample }: Drawn, width: number, height: number, ratio: number, largest: number): number {
+/** How many pixels to draw along each side of one on the canvas, up to the most that the level wants for each point of the page. `largest` is the biggest picture the graphics card can hold. */
+export function oversampling({ dpr: [, most], oversample }: Drawn, width: number, height: number, ratio: number, largest: number): number {
   const room = Math.min(within(MOST_DRAWN, width * ratio, height * ratio), largest / (Math.max(width, height) * ratio))
-  return Math.max(1, Math.min(oversample, FINEST_RATIO / ratio, room))
+  return Math.max(1, Math.min(oversample, most / ratio, room))
 }
 
-/** Edges are smoothed with up to `most` samples a pixel, fewer in a picture so large that they would fill the memory. */
-export function samplesFor(width: number, height: number, most: number): number {
-  let samples = 8
-  while (samples > 1 && (samples > most || samples * width * height > MOST_SAMPLES)) samples /= 2
-  return samples
-}
+/** Edges are smoothed with up to `most` samples a pixel. A picture so large that they would fill the memory gets the usual few. */
+export const samplesFor = (width: number, height: number, most: number): number =>
+  Math.min(most, most * width * height > MOST_SAMPLES ? USUAL_SAMPLES : most)

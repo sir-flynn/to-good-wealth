@@ -47,7 +47,7 @@ class Mason {
     const shiftV = this.random()
     const { position, normal, uv } = box.attributes
     const colours = new Float32Array(position.count * 3).fill(tone)
-    const turned = finest && (d > w * 1.5 || (w < d * 1.5 && shiftU > 0.5)) // beds run along a kerb, and either way across a square slab
+    const turned = finest && shiftU > 0.5 // so that the beds of one slab never run on into the next
     for (let i = 0; i < position.count; i++) {
       const flat = Math.abs(normal.getY(i)) > 0.5
       const side = Math.abs(normal.getX(i)) > 0.5

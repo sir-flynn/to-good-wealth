@@ -70,15 +70,17 @@ float worn = 0., thin = 0.;
     }
     float coarse = visible(24., pixel), fine = visible(75., pixel);
     if (coarse > 0.) {
-      vec4 n = rising(at * 24.);
-      lift += n.yzw * .13 * coarse;
-      diffuseColor.rgb *= 1. + (n.x - .5) * .2 * coarse;
+      // honed smooth: the grain is more in the colour than in the relief. The second layer lies across the first and breaks up its rows
+      vec4 n = rising(at * 17.), m = rising(at.yzx * 39. + n.x * 1.7);
+      lift += (n.yzw * .035 + m.wyz * .03) * coarse;
+      diffuseColor.rgb *= 1. + (n.x * .6 + m.x * .4 - .5) * .26 * coarse;
+      worn = max(worn, m.x * .5 * coarse);
     }
     if (fine > 0.) {
-      vec4 n = rising(at * 75.);
-      float pore = smoothstep(.7, .86, n.x);
-      lift += n.yzw * (.2 - pore * .9) * fine;
-      diffuseColor.rgb *= 1. - pore * .42 * fine;
+      vec4 n = rising(at.zxy * 83. + 5.);
+      float pore = smoothstep(.76, .9, n.x);
+      lift += n.zwy * (.05 - pore * .3) * fine;
+      diffuseColor.rgb *= 1. + ((n.x - .5) * .16 - pore * .3) * fine;
       worn = max(worn, pore * fine);
     }
   }

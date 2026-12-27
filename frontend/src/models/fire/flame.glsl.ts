@@ -45,6 +45,10 @@ vec2 flame(vec3 q) {
     float tall = .16 + .3 * noise(vec3(x * .9, 3., t * .55)) + .8 * pow(noise(vec3(x * 3.6, q.z * .8, t * 1.25)), 2.);
     float lick = noise(vec3(x * 6.5, q.y * 3.2 - t * 3.1, q.z * 1.4 + t * .4));
     lick = lick * .64 + .36 * noise(vec3(x * 14., q.y * 7. - t * 5.2, q.z * 2.6 - t * .5));
+    #if STEPS > 12
+      // finer threads, which tear the tips away into licks of their own
+      lick += (noise(vec3(x * 27., q.y * 11. - t * 7.4, q.z * 5. + t)) - .5) * (.2 + .34 * q.y);
+    #endif
   #else
     float x = q.x;
     float tall = .42 + .13 * sin(x * 2.3 + 2.) * sin(x * 5.1) + .1 * sin(x * 9.7 + sin(x * 3.1)) + .07 * sin(x * 23.3 + 1.);
@@ -81,11 +85,11 @@ void main() {
     vec3 q = vec3(p.x / uSize.y, p.y / uSize.y + .5, p.z / uSize.z * 2.);
     vec2 here = flame(q);
     float amount = here.x * stride / uSize.z;
-    vec3 colour = mix(vec3(.75, .075, .004), vec3(1.05, .25, .018), smoothstep(.0, .42, here.y));
-    colour = mix(colour, vec3(1.75, .66, .08), smoothstep(.35, 1., here.y));
+    vec3 colour = mix(vec3(.6, .03, .001), vec3(1.05, .17, .006), smoothstep(.0, .4, here.y));
+    colour = mix(colour, vec3(1.7, .52, .035), smoothstep(.5, 1.05, here.y));
     // gas burns blue where it leaves the stones, before it has found its air
-    float root = exp(-q.y * q.y * 150.);
-    colour = mix(colour, vec3(.014, .065, .42), root * .9);
+    float root = exp(-q.y * q.y * 190.) * (.25 + .6 * noise(vec3(q.x * 9., 1., uTime * .9)));
+    colour = mix(colour, vec3(.014, .065, .42), root);
     light += clear * colour * amount;
     // the blue is all but clear; only the body hides what is behind it
     clear *= exp(-amount * HIDES * (1. - .7 * root));

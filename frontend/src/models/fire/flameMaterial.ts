@@ -10,8 +10,8 @@ import { FLAME_FRAGMENT, FLAME_VERTEX } from './flame.glsl'
  * are solid through and through, burn lower. The deep ones hide more, so that they stay orange before the brighter rooms of the finest light.
  */
 const DRAWN: Record<Preset['fire'], { STEPS: number; BRIGHT: string; HIDES: string }> = {
-  glow: { STEPS: 0, BRIGHT: '2.4', HIDES: '2.6' }, sheets: { STEPS: 3, BRIGHT: '4.6', HIDES: '2.6' },
-  lively: { STEPS: 9, BRIGHT: '4.6', HIDES: '2.6' }, deep: { STEPS: 28, BRIGHT: '7.2', HIDES: '4.0' },
+  glow: { STEPS: 0, BRIGHT: '2.4', HIDES: '2.6' }, sheets: { STEPS: 3, BRIGHT: '3.4', HIDES: '3.6' },
+  lively: { STEPS: 9, BRIGHT: '3.4', HIDES: '3.6' }, deep: { STEPS: 28, BRIGHT: '4.4', HIDES: '4.6' },
 }
 
 /** Fire gives far more light than it hides, but hides enough to keep its colour in front of a bright room or a daylit sky. */
