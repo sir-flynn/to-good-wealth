@@ -10,8 +10,8 @@ export interface Frame {
   landed: boolean
   /** How far through the scene, 0 to 1. */
   progress: number
-  /** The card is being pressed, by the reel rather than the viewer. */
-  pressing: boolean
+  /** The button being pressed, by the reel rather than the viewer. */
+  pressing: Beat['presses']
   over: boolean
 }
 
@@ -30,6 +30,7 @@ interface Options {
 
 const PRESS_MS = 350
 const LINGER_MS = 3000
+const DOUBLE_TAP_MS = 450 // the second half of one belongs to the card that has gone
 
 /** The rest of the scene if nobody presses anything. */
 const length = (beats: Beat[]): number =>
@@ -43,7 +44,7 @@ export function createProjector({ scenes, show, settled, still }: Options) {
   let acting = 0
 
   const store = createStore<Frame>(() => ({
-    scene: 0, beat: scenes[0][0], count: 0, landed: false, progress: 0, pressing: false, over: false,
+    scene: 0, beat: scenes[0][0], count: 0, landed: false, progress: 0, pressing: undefined, over: false,
   }))
   const set = store.setState
   const now = store.getState
@@ -51,7 +52,7 @@ export function createProjector({ scenes, show, settled, still }: Options) {
   function put(beat: Beat, entrance: Entrance) {
     elapsed = 0
     acting = show(beat, entrance)
-    set(({ count }) => ({ beat, count: count + 1, landed: acting === 0 && settled(), pressing: false }))
+    set(({ count }) => ({ beat, count: count + 1, landed: acting === 0 && settled(), pressing: undefined }))
   }
 
   function open(scene: number, entrance: Entrance) {
@@ -68,7 +69,7 @@ export function createProjector({ scenes, show, settled, still }: Options) {
     const next = queue.shift()
     if (next) put(next, 'step')
     else if (now().scene + 1 < scenes.length) open(now().scene + 1, 'step')
-    else set({ over: true, progress: 1, pressing: false })
+    else set({ over: true, progress: 1, pressing: undefined })
   }
 
   function answer(given: string): boolean {
@@ -92,7 +93,12 @@ export function createProjector({ scenes, show, settled, still }: Options) {
     /** The viewer is busy with the card, so it is theirs for a while longer. */
     linger() {
       elapsed = -LINGER_MS
-      set({ pressing: false })
+      set({ pressing: undefined })
+    },
+    /** The viewer has pressed a card that is the reel's to press, which gets on with it. */
+    hurry() {
+      const { beat, landed, over } = now()
+      if (landed && !over && !beat.ask && elapsed >= DOUBLE_TAP_MS) advance()
     },
     start: () => open(0, 'jump'),
     /** Line by line for somebody going at their own pace, and otherwise a scene at a time. */
@@ -101,7 +107,7 @@ export function createProjector({ scenes, show, settled, still }: Options) {
       if (over) return
       if (still()) finish()
       else if (scene + 1 < scenes.length) open(scene + 1, 'jump')
-      else set({ over: true, progress: 1, pressing: false })
+      else set({ over: true, progress: 1, pressing: undefined })
     },
     back: () => open(Math.max(0, now().scene - (now().over ? 0 : 1)), 'jump'),
     tick(ms: number) {
@@ -116,9 +122,9 @@ export function createProjector({ scenes, show, settled, still }: Options) {
       const ahead = length([beat, ...queue]) - elapsed
       set({
         progress: Math.max(progress, (spent + elapsed) / (spent + elapsed + ahead)),
-        pressing: !still() && Boolean(beat.ask || beat.presses) && beat.ms - elapsed <= PRESS_MS,
+        pressing: !still() && beat.ms - elapsed <= PRESS_MS ? beat.presses : undefined,
       })
-      if (elapsed >= beat.ms && !still()) finish()
+      if (elapsed >= beat.ms && (beat.brief || !still())) finish()
     },
   }
 }

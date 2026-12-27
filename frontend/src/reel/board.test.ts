@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { Follower } from '../audio/director/follow'
 import { useGame } from '../net/store'
+import { live } from '../scene/pieces/live'
 import { useBoard } from '../scene/store'
 import { borrowBoard } from './board'
 import { momentOf, YOU } from './moments'
@@ -54,8 +55,10 @@ it('leaves everything as it was', () => {
   const { show, giveBack } = borrowBoard(vi.fn())
   show(castle, 'jump')
   useBoard.setState({ shot: {} as never, tapped: {} as never })
+  live.travelling = true
   giveBack()
   const { status, state, myId, error, send } = before
   expect(useGame.getState()).toMatchObject({ status, state, myId, error, send })
+  expect(live.travelling).toBe(false)
   expect(useBoard.getState()).toMatchObject({ shot: null, tapped: null, viewing: null })
 })

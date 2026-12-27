@@ -12,7 +12,8 @@ export function Invitation({ className }: { className: string }) {
       className={`button ${className}`}
       onPointerEnter={fetchAhead}
       onFocus={fetchAhead}
-      onClick={() => {
+      onClick={({ detail }) => {
+        if (detail > 1) return // the rest of a double click on whatever stood here before
         audio.play('camera-move')
         openReel()
       }}

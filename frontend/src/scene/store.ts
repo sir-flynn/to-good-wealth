@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import type { DreamId, Ring } from '../net/protocol'
 import { useGame } from '../net/store'
-import type { Shot } from './camera/Dolly'
+import type { Shot } from './camera/shot'
 import { look, seatsIn, type Viewing } from './seats'
 import type { Spot } from './spaces'
 

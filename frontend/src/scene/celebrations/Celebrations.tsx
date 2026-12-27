@@ -6,6 +6,7 @@ import { useQuality } from '../../settings/quality'
 import { useSettings } from '../../settings/store'
 import { useLayout } from '../../ui/useLayout'
 import { insetsFor, type Screen } from '../camera/insets'
+import { displayInsets } from '../camera/shot'
 import { useBoard } from '../store'
 import { budgetFor, needsReflection } from './budget'
 import { host } from './celebrate'
@@ -23,6 +24,7 @@ export function Celebrations({ screen }: { screen: Screen }) {
   const layout = useLayout()
   const closeUp = useBoard(s => s.viewing !== null)
   const covered = useBoard(s => s.covered)
+  const shot = useBoard(s => s.shot)
   const level = useSettings(s => s.drawnQuality)
   const quality = useQuality()
   const stage = useMemo(
@@ -31,8 +33,9 @@ export function Celebrations({ screen }: { screen: Screen }) {
   )
 
   useEffect(() => {
-    Object.assign(stage.outlook, { layout, width, height, insets: insetsFor(screen, layout, width, height, closeUp, covered) })
-  }, [stage, screen, layout, width, height, closeUp, covered])
+    const insets = displayInsets(shot, insetsFor(screen, layout, width, height, closeUp, covered))
+    Object.assign(stage.outlook, { layout, width, height, insets })
+  }, [stage, screen, layout, width, height, closeUp, covered, shot])
 
   useEffect(() => {
     host.current = {

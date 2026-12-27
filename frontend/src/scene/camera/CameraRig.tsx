@@ -12,6 +12,7 @@ import { useBoard } from '../store'
 import { Dolly } from './Dolly'
 import { closeView, cramped, defaultView, frame, viewOf } from './framing'
 import { insetsFor, type Screen } from './insets'
+import { cameraInsets } from './shot'
 
 const PATIENCE_MS = 4000
 const SWAY = 0.14
@@ -41,7 +42,7 @@ export function CameraRig({ screen }: { screen: Screen }) {
   const active = useBoard(s => (screen === 'game' && turnId ? s.marked[turnId] : undefined))
   const drifting = screen === 'welcome' || screen === 'lobby'
   const { view, framing, close } = useMemo(() => {
-    if (shot) return { view: shot.view, framing: frame(shot.view, width, height, shot.insets), close: false }
+    if (shot) return { view: shot.view, framing: frame(shot.view, width, height, cameraInsets(shot)), close: false }
     const insets = insetsFor(screen, layout, width, height, viewing !== null, covered)
     const whole = viewing ? viewOf(viewing) : defaultView(width, height, insets)
     const close = !viewing && active !== undefined && cramped(height, insets)

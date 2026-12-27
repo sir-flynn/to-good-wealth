@@ -4,44 +4,58 @@ const HOLD_MS = 260
 const SWIPE_PX = 45
 const BACK_SHARE = 0.3
 
-interface Handlers { onNext: () => void; onBack: () => void; onHold: (holding: boolean) => void }
-
-/** Reads a touch as stories do: a tap on the left goes back and anywhere else goes on, and so does a swipe, either across or upwards. */
-export function readTouch(from: { x: number; y: number }, to: { x: number; y: number }, width: number): 'next' | 'back' {
-  const [across, down] = [to.x - from.x, to.y - from.y]
-  const furthest = Math.abs(across) > Math.abs(down) ? across : down
-  if (Math.abs(furthest) >= SWIPE_PX) return furthest < 0 ? 'next' : 'back'
-  return from.x < width * BACK_SHARE ? 'back' : 'next'
+interface Handlers {
+  onNext: () => void
+  onBack: () => void
+  onHold: (holding: boolean) => void
+  /** What a tap does, where it does not go on or back. */
+  onTap?: () => void
 }
 
-/** Taps, swipes and holds on the picture. The cards lie in front of it, so pressing one is never taken for any of these. */
-export function useGestures({ onNext, onBack, onHold }: Handlers) {
-  const touch = useRef({ x: 0, y: 0, held: false, timer: 0 })
+interface Point { x: number; y: number }
+
+/** Which way a swipe goes, or null for a tap. Upwards is on, as it is across to the left. */
+export function readSwipe(from: Point, to: Point): 'next' | 'back' | null {
+  const [across, down] = [to.x - from.x, to.y - from.y]
+  const furthest = Math.abs(across) > Math.abs(down) ? across : down
+  if (Math.abs(furthest) < SWIPE_PX) return null
+  return furthest < 0 ? 'next' : 'back'
+}
+
+/** A tap on the left goes back, as in stories, and anywhere else goes on. */
+export const readTap = ({ x }: Point, width: number) => (x < width * BACK_SHARE ? 'back' : 'next')
+
+/** Taps, swipes and holds on something itself. What lies in front of it, or inside it, keeps its own. */
+export function useGestures({ onNext, onBack, onHold, onTap }: Handlers) {
+  const touch = useRef({ x: 0, y: 0, down: false, held: false, timer: 0 })
 
   const letGo = () => {
     clearTimeout(touch.current.timer)
+    touch.current.down = false
     if (touch.current.held) onHold(false)
   }
   useEffect(() => () => clearTimeout(touch.current.timer), [])
 
   return {
     onPointerDown(event: PointerEvent<HTMLElement>) {
-      if (event.button !== 0 || !event.isPrimary) return
+      if (event.button !== 0 || !event.isPrimary || event.target !== event.currentTarget) return
       event.currentTarget.setPointerCapture(event.pointerId)
       clearTimeout(touch.current.timer)
       const timer = window.setTimeout(() => {
         touch.current.held = true
         onHold(true)
       }, HOLD_MS)
-      touch.current = { x: event.clientX, y: event.clientY, held: false, timer }
+      touch.current = { x: event.clientX, y: event.clientY, down: true, held: false, timer }
     },
     onPointerUp(event: PointerEvent<HTMLElement>) {
-      if (event.button !== 0 || !event.isPrimary) return
+      if (event.button !== 0 || !event.isPrimary || !touch.current.down) return
       const { x, y, held } = touch.current
       letGo()
       const to = { x: event.clientX, y: event.clientY }
-      if (held && Math.hypot(to.x - x, to.y - y) < SWIPE_PX) return
-      if (readTouch({ x, y }, to, window.innerWidth) === 'next') onNext()
+      const swipe = readSwipe({ x, y }, to)
+      if (!swipe && held) return
+      if (!swipe && onTap) return onTap()
+      if ((swipe ?? readTap({ x, y }, window.innerWidth)) === 'next') onNext()
       else onBack()
     },
     onPointerCancel: letGo,

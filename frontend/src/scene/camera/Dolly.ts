@@ -1,20 +1,8 @@
 import { type PerspectiveCamera, Spherical, Vector3 } from 'three'
-import type { Framing, Insets, View } from './framing'
+import type { Framing } from './framing'
+import type { Shot } from './shot'
 import { at, spring } from './spring'
 import { turnTowards } from '../pieces/travel'
-
-/** Where the introductory reel stands the camera, in place of the usual framing. */
-export interface Shot {
-  view: View
-  /** What is in front of the picture. */
-  insets: Insets
-  /** How long it takes to get there. */
-  seconds: number
-  /** Goes along with a piece on the move. */
-  follow?: boolean
-  /** The share of the distance to close each second, once there. */
-  creep?: number
-}
 
 export interface Lens { x: number; y: number }
 

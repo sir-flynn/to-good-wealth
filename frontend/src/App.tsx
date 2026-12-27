@@ -6,7 +6,8 @@ import { Welcome } from './lobby/Welcome'
 import type { Phase } from './net/protocol'
 import { useGame } from './net/store'
 import { PartBoundary } from './PartBoundary'
-import { connect, useReelOpen, watchAddress } from './reel/door'
+import { closeReel, connect, useReelOpen, watchAddress } from './reel/door'
+import { Opening } from './reel/Opening'
 import type { Screen } from './scene/camera/insets'
 
 // Sound follows the pieces, so it brings three.js with it and must not hold up the first panel.
@@ -33,7 +34,9 @@ export function App() {
       <Backdrop screen={screen} watching={watching} />
       <PartBoundary><Suspense><AudioDirector /></Suspense></PartBoundary>
       {watching ? (
-        <PartBoundary problem="The introduction did not load. Reload to try again."><Suspense><Reel /></Suspense></PartBoundary>
+        <PartBoundary problem="The introduction did not load. Reload to try again." onLeave={closeReel}>
+          <Suspense fallback={<Opening />}><Reel /></Suspense>
+        </PartBoundary>
       ) : <Screens screen={screen} />}
     </>
   )

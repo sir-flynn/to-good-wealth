@@ -1,8 +1,8 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { invitedRoom, isWholeCode, tidyCode } from '../net/invite'
 import { useGame } from '../net/store'
 import { privacyLink } from '../privacy/address'
-import { useReelOpen } from '../reel/door'
+import { entered, useReelOpen } from '../reel/door'
 import { Invitation } from '../reel/Invitation'
 import { CornerTools } from '../settings/CornerTools'
 import { Logo } from '../ui/Logo'
@@ -27,6 +27,7 @@ export function Welcome() {
   const entry = useEntry()
   const [invited] = useState(invitedRoom)
   const [entering] = useState(() => useReelOpen.getState().entering)
+  useEffect(entered, [])
   const [code, setCode] = useState(invited)
   const joining = isWholeCode(code)
   const invitation = isWholeCode(invited) && !error // once it fails, the code can be corrected below
@@ -35,14 +36,16 @@ export function Welcome() {
     <>
       <div className={styles.settings}><CornerTools /></div>
       <Panel as="main" className={styles.welcome}>
-        <h1 className={styles.logo}><Logo variant="full" /></h1>
-        <p className={styles.pitch}>
-          Escape The Grind, see the world and buy your dream. A board game for two to six, bots included.
-        </p>
+        <header className={styles.head}>
+          <h1 className={styles.logo}><Logo variant="full" /></h1>
+          <p className={styles.pitch}>
+            Escape The Grind, see the world and buy your dream. A board game for two to six, bots included.
+          </p>
+          {!connecting && <Invitation className={styles.reel} />}
+        </header>
 
         {connecting ? <Connecting /> : (
           <>
-            <Invitation className={styles.reel} />
             {error && <p role="alert" className={styles.error}>{error}</p>}
             <form className={styles.primary} onSubmit={submitting(() => (joining ? entry.join(code) : entry.create()))}>
               <Field

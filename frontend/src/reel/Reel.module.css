@@ -18,11 +18,16 @@
 .surface {
   position: absolute;
   inset: 0;
+  pointer-events: auto;
+}
+
+/* Where a finger taps, swipes and holds, rather than scrolling or selecting. */
+.surface,
+.table {
   touch-action: none;
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
-  pointer-events: auto;
 }
 
 /* Out of the dark, into another time of day. */
@@ -97,6 +102,17 @@
   visibility: hidden;
 }
 
+/* No taller than its card, so that the picture above can still be pressed. */
+.reel[data-layout='laptop'] .table {
+  top: auto;
+  max-height: calc(100% - 108px);
+}
+
+/* It takes the presses that its card and money do not, so that none falls through to the picture. */
+.table[data-out='true'] {
+  pointer-events: auto;
+}
+
 .card {
   display: flex;
   flex-direction: column;
@@ -107,17 +123,23 @@
   min-height: 0;
 }
 
-/* The button to press asks for it, and gives way when the reel does the pressing. */
-.card[data-live] :global(.button):first-child {
+/* The button to press asks for it, or all of them where the choice is the point, and the one the reel presses itself gives way. */
+.card[data-live='first'] :global(.button):first-child,
+.card[data-live='all'] :global(.button) {
   animation: ask 1.5s 1.2s ease-in-out infinite;
 }
 
-.card[data-pressing] :global(.button):first-child {
+.card[data-pressing='first'] :global(.button):first-child,
+.card[data-pressing='last'] :global(.button):last-child {
   scale: 0.95;
   border-color: var(--plaster);
   background: var(--plaster);
   color: var(--dusk);
   animation: none;
+}
+
+.card[data-pressing='first'] :global(.button):first-child > * {
+  color: inherit;
 }
 
 .sheet {
@@ -159,6 +181,20 @@
   background: var(--dusk);
 }
 
+/* Just above the card, or beside one that fills the height of the window. */
+.nudge {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 10px);
+  width: max-content;
+  padding: 6px 14px;
+  background: var(--lamplight);
+  color: var(--dusk);
+  font-size: 16px;
+  font-weight: 600;
+  animation: speak 0.35s 1.2s ease-out backwards;
+}
+
 /* There for a keyboard or a screen reader, and seen only while one is on it. */
 .quiet:not(:focus-within) {
   width: 1px;
@@ -185,12 +221,16 @@
   .words span {
     padding-inline: 10px;
   }
+
+  .nudge {
+    right: 12px;
+  }
 }
 
-/* The card scrolls before it covers the words. */
+/* The card scrolls before it covers the picture. See insets.ts. */
 @media (orientation: portrait) and (max-width: 767px) {
   .reel .sheet {
-    max-height: min(500px, 100dvh - 168px - var(--safe-top));
+    max-height: min(480px, 60dvh);
   }
 }
 
@@ -234,11 +274,28 @@
   padding-inline: 10px;
 }
 
+/* Below the buttons, and clear of the words however many lines they take. */
 .reel[data-layout='landscape'] .hint {
+  top: calc(74px + var(--safe-top));
+  bottom: auto;
+  left: calc(12px + var(--safe-left));
+  max-width: calc(100% - 24px);
   margin: 0;
 }
 
-.reel[data-layout='landscape'] :is(.pace, .quiet, .hint) {
+.reel[data-layout='landscape'] .nudge {
+  right: calc(100% + 32px);
+  bottom: calc(76px + var(--safe-bottom));
+}
+
+@media (max-width: 640px) {
+  .reel[data-layout='landscape'] .nudge {
+    top: calc(74px + var(--safe-top));
+    bottom: auto;
+  }
+}
+
+.reel[data-layout='landscape'] :is(.pace, .quiet) {
   top: calc(20px + var(--safe-top));
   bottom: auto;
   left: calc(12px + var(--safe-left));
@@ -276,7 +333,8 @@
 @media (prefers-reduced-motion: reduce) {
   .reel,
   .words span,
-  .card[data-live] :global(.button):first-child {
+  .nudge,
+  .card[data-live] :global(.button):global(.button) {
     animation: none;
   }
 

@@ -3,7 +3,7 @@ import { createProjector } from './projector'
 import type { Beat, Scene } from './script'
 
 const beat = (words: string, more: Partial<Beat> = {}): Beat => ({ show: 'start', shot: 'start', words, ms: 1000, ...more })
-const ask = beat('Tempted?', { ask: { idle: 'buy', answers: { buy: [beat('Bought')], done: [beat('Left')] } } })
+const ask = beat('Tempted?', { presses: 'first', ask: { idle: 'buy', answers: { buy: [beat('Bought')], done: [beat('Left')] } } })
 const scenes: Scene[] = [[beat('One')], [ask, beat('After')], [beat('Last')]]
 
 function begin({ acting = 0, still = false, settled = () => true }: Partial<{ acting: number; still: boolean; settled: () => boolean }> = {}) {
@@ -34,6 +34,18 @@ it('follows the answer the viewer gives, once', () => {
   expect(words()).toBe('After')
 })
 
+it('gets on with it when its own card is pressed, but never answers for the viewer', () => {
+  const { projector, words, pass } = begin()
+  projector.hurry()
+  expect(words()).toBe('One') // the second half of a double tap
+  pass(500)
+  projector.hurry()
+  expect(words()).toBe('Tempted?')
+  pass(500)
+  projector.hurry()
+  expect(words()).toBe('Tempted?')
+})
+
 it('leaves the card alone while the viewer is busy with it', () => {
   const { projector, words, pass, frame } = begin()
   pass(1800)
@@ -60,9 +72,9 @@ it('lets the dice and the piece come to rest before the words have their time', 
 it('shows the press just before it makes it', () => {
   const { frame, pass } = begin()
   pass(1500)
-  expect(frame().pressing).toBe(false)
+  expect(frame().pressing).toBeUndefined()
   pass(300)
-  expect(frame().pressing).toBe(true)
+  expect(frame().pressing).toBe('first')
 })
 
 it('goes forward and back a scene at a time, putting each on the board afresh', () => {
@@ -88,4 +100,11 @@ it('waits for the viewer at every line when they want less movement', () => {
   projector.next()
   projector.next()
   expect(words()).toBe('Bought')
+})
+
+it('does not make them wait at a brief one', () => {
+  const projector = createProjector({ scenes: [[beat('Set', { brief: true }), beat('Told')]], show: () => 0, settled: () => true, still: () => true })
+  projector.start()
+  for (let t = 0; t < 3000; t += 50) projector.tick(50)
+  expect(projector.store.getState()).toMatchObject({ beat: { words: 'Told' }, over: false })
 })

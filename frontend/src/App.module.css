@@ -43,6 +43,23 @@
   background: var(--dusk);
 }
 
+/* Late, so that a quick download does not flash it. */
+.opening {
+  position: fixed;
+  bottom: calc(24px + var(--safe-bottom));
+  left: calc(24px + var(--safe-left));
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 12px 12px 20px;
+  background: var(--dusk);
+  animation: appear 0.2s 0.4s backwards;
+}
+
+@keyframes appear {
+  from { opacity: 0; }
+}
+
 .failed {
   position: relative;
   display: grid;

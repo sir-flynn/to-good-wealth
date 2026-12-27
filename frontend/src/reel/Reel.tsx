@@ -21,6 +21,7 @@ import { useTitle } from './useTitle'
 import { useWindowSize } from './useWindowSize'
 
 const DREAM = 'alpine-winter'
+const MAKE_ROOM_SECONDS = 1.2 // for the last panel, which comes in at once
 
 /** Keeps the last word off a line of its own, and a last sentence of a few words whole. */
 const together = (words: string) => words.replace(/(?<=\. ).{1,14}$|\S+ \S+$/, (end) => end.replaceAll(' ', '\u00a0'))
@@ -54,8 +55,14 @@ export function Reel() {
   const [paused, setPaused] = useState(false)
   const [held, setHeld] = useState(false)
   const root = useRef<HTMLElement>(null)
+  const again = () => {
+    setPaused(false)
+    projector.start()
+  }
   const toggle = useCallback(() => setPaused((now) => !now), [])
-  const gestures = useGestures({ onNext: projector.next, onBack: projector.back, onHold: setHeld })
+  const turning = { onNext: projector.next, onBack: projector.back, onHold: setHeld }
+  const gestures = useGestures(turning)
+  const onTable = useGestures({ ...turning, onTap: projector.hurry })
 
   useTitle('How it works | To Good Wealth')
   useClock(projector.tick, paused || held)
@@ -66,10 +73,11 @@ export function Reel() {
   const dark = beat.cut === 'later' // the camera is already there when the light comes back
   const place = landed ? beat.shot : (beat.via ?? beat.shot)
   useLayoutEffect(() => {
-    const insets = over ? endingInsets(layout, width, covered) : reelInsets(layout, width, height, table, covered)
-    useBoard.setState({ shot: { ...shotFor(place, { width, height, insets }), ...(dark && { seconds: 0 }) } })
+    const insets = over ? endingInsets(layout, width, covered) : reelInsets(layout, width, height, table)
+    useBoard.setState({ shot: { ...shotFor(place, { width, height, insets }), ...(dark && { seconds: 0 }), ...(over && { seconds: MAKE_ROOM_SECONDS }) } })
   }, [dark, place, table, over, covered, layout, width, height])
 
+  const said = landed ? beat.words : (beat.meanwhile ?? beat.words)
   const atDream = place === 'castle'
   useEffect(() => { view(atDream ? DREAM : null) }, [atDream, count, landed])
 
@@ -77,8 +85,18 @@ export function Reel() {
     <main ref={root} className={styles.reel} tabIndex={-1} aria-label="How it works" data-layout={layout}>
       {dark && !still && <div key={`dip ${count}`} className={styles.dip} />}
       <div className={styles.surface} {...(!over && gestures)} />
-      {!over && <p className={styles.words} aria-live="polite"><span key={count}>{together(landed ? beat.words : (beat.meanwhile ?? beat.words))}</span></p>}
-      {!over && <Table key={`table ${jumps}`} out={table} live={landed && Boolean(beat.ask)} pressing={pressing} onTouch={projector.linger} />}
+      {!over && <p className={styles.words} aria-live="polite"><span key={said}>{together(said)}</span></p>}
+      {!over && (
+        <Table
+          key={`table ${jumps}`}
+          out={table}
+          live={landed && beat.ask ? (beat.presses ? 'first' : 'all') : undefined}
+          pressing={pressing}
+          nudge={beat.nudge}
+          gestures={onTable}
+          onTouch={projector.linger}
+        />
+      )}
       <div className={styles.top} data-over={over}>
         <Segments total={SCENES.length} scene={scene} progress={progress} />
         <Controls paused={paused} playing={!over && !still} onPause={toggle} onClose={() => closeReel()} />
@@ -90,7 +108,7 @@ export function Reel() {
         </div>
       )}
       {scene === 0 && !still && <p className={styles.hint} aria-hidden="true">{layout === 'laptop' ? 'Click to skip ahead. Hold to pause.' : 'Tap to skip ahead. Hold to pause.'}</p>}
-      {over && <Ending onAgain={projector.start} />}
+      {over && <Ending onAgain={again} />}
     </main>
   )
 }

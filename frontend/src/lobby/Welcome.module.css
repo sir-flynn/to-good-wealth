@@ -12,6 +12,10 @@
   max-height: calc(100dvh - 128px);
 }
 
+.head {
+  position: relative;
+}
+
 .logo {
   width: 260px;
 }
@@ -105,10 +109,6 @@
     max-height: calc(100dvh - 80px);
   }
 
-  .logo {
-    width: 180px;
-  }
-
   .pitch {
     margin-top: 12px;
     line-height: 1.4;
@@ -139,6 +139,23 @@
   }
 }
 
+/* Wherever height is short, the offer stands beside the logo instead of below it. */
+@media (max-height: 780px) {
+  .logo {
+    width: 128px;
+  }
+
+  .reel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 164px;
+    margin: 0;
+    padding-inline: 8px;
+    font-size: 14px;
+  }
+}
+
 /* A phone on its side: a full-height column, tightened so that everything fits without scrolling. */
 @media (orientation: landscape) and (max-height: 559px) {
   .settings {
@@ -155,22 +172,8 @@
     padding-right: var(--safe-right);
   }
 
-  .logo {
-    width: 128px;
-  }
-
   .pitch {
     display: none;
-  }
-
-  .reel {
-    position: absolute;
-    top: 20px;
-    right: calc(20px + var(--safe-right));
-    width: 164px;
-    margin: 0;
-    padding-inline: 8px;
-    font-size: 14px;
   }
 
   .primary {

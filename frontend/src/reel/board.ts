@@ -1,6 +1,8 @@
+import { audio } from '../audio'
 import type { ClientMessage, GameState } from '../net/protocol'
 import { useGame } from '../net/store'
 import { clearCelebrations } from '../scene/celebrations/celebrate'
+import { live } from '../scene/pieces/live'
 import { useBoard, view } from '../scene/store'
 import { CROSS_MS, rollMs } from '../scene/timing'
 import { useSettings } from '../settings/store'
@@ -36,6 +38,7 @@ export function borrowBoard(press: (answer: string) => void) {
     // Nothing in between is told: not the money, the stamps, nor the walk from there to here.
     useGame.setState({ status: 'idle', state: next })
     clearCelebrations()
+    if (shown) audio.hush() // though not the sound of coming in
     useBoard.setState(({ jumps }) => ({ jumps: jumps + 1, moving: [] }))
     useGame.setState({ status: 'open', state: { ...next } })
   }
@@ -60,6 +63,8 @@ export function borrowBoard(press: (answer: string) => void) {
     giveBack() {
       useGame.setState({ status, state, myId, error, send })
       clearCelebrations()
+      audio.hush()
+      live.travelling = false // the piece may have been on its way somewhere
       view(null)
       useBoard.setState({ shot: null, tapped: null, hovered: null })
     },
