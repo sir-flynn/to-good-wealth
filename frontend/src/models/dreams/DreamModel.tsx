@@ -1,20 +1,23 @@
 import { useFrame } from '@react-three/fiber'
 import { useLayoutEffect, useRef } from 'react'
 import { type Group, MathUtils } from 'three'
-import type { DreamId } from '../../net/protocol'
 import { useQuality } from '../../settings/quality'
 import { useSettings } from '../../settings/store'
 import { Sculpted } from '../Sculpture'
 import { useWaterTime } from '../useWaterTime'
 import { HighlightRing } from './HighlightRing'
+import type { SculptureId } from './load/loadDream'
 import { useDreamGeometry } from './load/useDreamGeometry'
 
 const GRAIN = 3
 /** Deep enough that the tallest dream starts out of sight. */
 const DEPTH = 2.6
 
+/** How brightly a highlighted dream is lit by day. */
+export const HIGHLIGHT = 0.75
+
 interface DreamModelProps {
-  dreamId: DreamId | null
+  sculpture: SculptureId | null
   /** Whether the camera has come over for a closer look. */
   near: boolean
   highlighted: boolean
@@ -25,10 +28,10 @@ interface DreamModelProps {
  * A dream on its own 3 x 3 plinth: origin at the centre of the base, facing +z. A new one rises out of the water in place
  * of the last. A highlighted dream keeps its lights on by day.
  */
-export function DreamModel({ dreamId, near, highlighted, lamps }: DreamModelProps) {
+export function DreamModel({ sculpture, near, highlighted, lamps }: DreamModelProps) {
   const quality = useQuality()
   const detail = near ? quality.detail : quality.distant
-  const { shown, model } = useDreamGeometry(dreamId, detail, near)
+  const { shown, model } = useDreamGeometry(sculpture, detail, near)
   const stand = useRef<Group>(null)
   useWaterTime()
   useLayoutEffect(() => {
@@ -40,7 +43,7 @@ export function DreamModel({ dreamId, near, highlighted, lamps }: DreamModelProp
   if (!model) return null
   return (
     <group ref={stand}>
-      <Sculpted geometry={model} detail={detail} lamps={highlighted ? Math.max(lamps, 0.75) : lamps} grain={GRAIN} />
+      <Sculpted geometry={model} detail={detail} lamps={highlighted ? Math.max(lamps, HIGHLIGHT) : lamps} grain={GRAIN} />
       {highlighted && <HighlightRing />}
     </group>
   )

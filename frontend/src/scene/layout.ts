@@ -80,7 +80,8 @@ export const DREAM_PLOTS: Plot[] = [
 
 export const HOUSE_POSITION: Vec3 = [-0.5, 0, -5.8]
 export const HOUSE_SCALE = 0.8
-export const YACHT = { position: [19, 0, -17] as Vec3, rotation: 2.75, scale: 0.8 }
+/** Aqua at anchor, and the best angle to look at her from: over the stern, with nothing but the far shore behind. */
+export const AQUA = { position: [19, 0, -17] as Vec3, rotation: 2.75, scale: 0.8, azimuth: 0.45 }
 const GLOBE_RADIUS = 0.65
 /** Towards the front of the court, and as large as it can be there without hiding any of the paving behind it. */
 export const GLOBE = { position: [0, 0, 1.12] as Vec3, radius: GLOBE_RADIUS, centre: 1.24 * GLOBE_RADIUS }

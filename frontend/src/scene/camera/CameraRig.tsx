@@ -5,11 +5,11 @@ import { MathUtils, type PerspectiveCamera, Spherical, TOUCH, Vector3 } from 'th
 import { useGame } from '../../net/store'
 import { useSettings } from '../../settings/store'
 import { useLayout } from '../../ui/useLayout'
-import { DREAM_PLOTS, tileOf } from '../layout'
+import { tileOf } from '../layout'
 import { live } from '../pieces/live'
 import { turnTowards } from '../pieces/travel'
 import { useBoard } from '../store'
-import { closeView, cramped, defaultView, dreamView, frame } from './framing'
+import { closeView, cramped, defaultView, frame, viewOf } from './framing'
 import { insetsFor, type Screen } from './insets'
 
 const PATIENCE_MS = 4000
@@ -39,7 +39,7 @@ export function CameraRig({ screen }: { screen: Screen }) {
   const drifting = screen === 'welcome' || screen === 'lobby'
   const { view, framing, close } = useMemo(() => {
     const insets = insetsFor(screen, layout, width, height, viewing !== null, covered)
-    const whole = viewing ? dreamView(DREAM_PLOTS[viewing.plot]) : defaultView(width, height, insets)
+    const whole = viewing ? viewOf(viewing) : defaultView(width, height, insets)
     const close = !viewing && active !== undefined && cramped(height, insets)
     const view = close ? closeView(whole, tileOf(active.ring, active.pos).position) : whole
     return { view, framing: frame(view, width, height, insets), close }

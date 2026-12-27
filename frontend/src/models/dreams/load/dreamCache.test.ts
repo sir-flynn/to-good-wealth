@@ -1,11 +1,11 @@
 import { BufferGeometry } from 'three'
 import { expect, it, vi } from 'vitest'
-import type { DreamId } from '../../../net/protocol'
 import { createDreamCache } from './dreamCache'
+import type { SculptureId } from './loadDream'
 
 function setUp(limit: number) {
-  const freed: DreamId[] = []
-  const sculpt = vi.fn(async (dreamId: DreamId) => {
+  const freed: SculptureId[] = []
+  const sculpt = vi.fn(async (dreamId: SculptureId) => {
     const solid = new BufferGeometry()
     solid.addEventListener('dispose', () => freed.push(dreamId))
     return { solid, glass: null }

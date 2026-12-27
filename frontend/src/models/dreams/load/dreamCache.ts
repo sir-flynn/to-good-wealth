@@ -1,6 +1,6 @@
-import type { DreamId } from '../../../net/protocol'
 import type { Detail } from '../../materials/solid'
 import type { ModelGeometry } from '../../sculpt/model'
+import type { SculptureId } from './loadDream'
 
 export interface Loan { model: Promise<ModelGeometry>; giveBack: () => void }
 interface Entry { model: Promise<ModelGeometry>; ready: ModelGeometry | null; holders: number }
@@ -14,10 +14,10 @@ function dispose({ solid, glass }: ModelGeometry) {
  * Keeps the dreams looked at most recently, so going back to one costs nothing. A model is only ever freed once nothing
  * on screen is using it. A failure is not kept, so the next request tries again.
  */
-export function createDreamCache(sculpt: (dreamId: DreamId, detail: Detail) => Promise<ModelGeometry>, limit: number) {
+export function createDreamCache(sculpt: (dreamId: SculptureId, detail: Detail) => Promise<ModelGeometry>, limit: number) {
   /** The least recently wanted come first. */
   const entries = new Map<string, Entry>()
-  const keyOf = (dreamId: DreamId, detail: Detail) => `${dreamId} ${detail}`
+  const keyOf = (dreamId: SculptureId, detail: Detail) => `${dreamId} ${detail}`
 
   function trim() {
     for (const [key, { holders, ready }] of entries) {
@@ -28,7 +28,7 @@ export function createDreamCache(sculpt: (dreamId: DreamId, detail: Detail) => P
     }
   }
 
-  function add(key: string, dreamId: DreamId, detail: Detail): Entry {
+  function add(key: string, dreamId: SculptureId, detail: Detail): Entry {
     const entry: Entry = { model: sculpt(dreamId, detail), ready: null, holders: 0 }
     entry.model.then((model) => {
       entry.ready = model
@@ -40,8 +40,8 @@ export function createDreamCache(sculpt: (dreamId: DreamId, detail: Detail) => P
   }
 
   return {
-    has: (dreamId: DreamId, detail: Detail) => Boolean(entries.get(keyOf(dreamId, detail))?.ready),
-    borrow(dreamId: DreamId, detail: Detail): Loan {
+    has: (dreamId: SculptureId, detail: Detail) => Boolean(entries.get(keyOf(dreamId, detail))?.ready),
+    borrow(dreamId: SculptureId, detail: Detail): Loan {
       const key = keyOf(dreamId, detail)
       const entry = entries.get(key) ?? add(key, dreamId, detail)
       entries.delete(key)

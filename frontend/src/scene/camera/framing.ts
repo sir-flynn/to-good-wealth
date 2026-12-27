@@ -1,5 +1,6 @@
 import { Vector3 } from 'three'
-import { DREAM_PLOTS, type Plot, PLOT_SCALE, type Vec3 } from '../layout'
+import { AQUA, DREAM_PLOTS, type Plot, PLOT_SCALE, type Vec3 } from '../layout'
+import { AT_SEA, type Viewing } from '../seats'
 
 /** Pixels at each edge of the window that the interface covers. */
 export interface Insets { top: number; right: number; bottom: number; left: number }
@@ -71,6 +72,22 @@ export function dreamView(plot: Plot): View {
     sink: 0.25,
   }
 }
+
+/** Half the length and beam of Aqua with the line of light round her, and the height of her mast, before scaling. */
+const [HALF_LENGTH, HALF_BEAM, MAST] = [6.15, 1.15, 2.6]
+
+/** A closer look at Aqua where she lies. */
+export function aquaView(): View {
+  const { position, rotation, scale, azimuth } = AQUA
+  const at = (x: number, y: number, z: number): Vec3 => [
+    scale * (x * Math.cos(rotation) + z * Math.sin(rotation)), scale * y, scale * (z * Math.cos(rotation) - x * Math.sin(rotation)),
+  ]
+  const deck = [-1, 1].flatMap(x => [-1, 1].map(z => at(x * HALF_LENGTH, 0, z * HALF_BEAM)))
+  // any nearer and her stern comes so close to the lens on a wide window that the framing never settles
+  return { azimuth, elevation: 14 * RAD, centre: position, nearest: 8, points: [...deck, at(0, MAST, 0)], sink: 0.25 }
+}
+
+export const viewOf = ({ dreamId, plot }: Viewing): View => (dreamId === AT_SEA ? aquaView() : dreamView(DREAM_PLOTS[plot]))
 
 export const viewDirection = ({ azimuth, elevation }: Pick<View, 'azimuth' | 'elevation'>) =>
   new Vector3(Math.sin(azimuth) * Math.cos(elevation), Math.sin(elevation), Math.cos(azimuth) * Math.cos(elevation))

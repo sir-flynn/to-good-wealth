@@ -1,10 +1,9 @@
-import type { DreamId } from '../../../net/protocol'
 import type { Detail } from '../../materials/solid'
 import { buildModel } from '../../sculpt/model'
-import { loadDream } from './loadDream'
+import { loadDream, type SculptureId } from './loadDream'
 import { buffersOf, pack, type PackedModel } from './packed'
 
-export interface Order { id: number; dreamId: DreamId; detail: Detail }
+export interface Order { id: number; dreamId: SculptureId; detail: Detail }
 /** The model is null when the dream's sculpture could not be downloaded. */
 export interface Delivery { id: number; model: PackedModel | null }
 

@@ -7,30 +7,25 @@ import { prism } from '../sculpt/prism'
 import type { PlanPoint } from '../sculpt/prism'
 import { seeded } from '../sculpt/random'
 import { Sculptor } from '../sculpt/Sculptor'
-import { sculptYacht } from './yachtSculpture'
+import { basin, QUAY, WATER } from './yachtBasin'
 import { LENGTH } from './yachtHull'
+import { sculptYacht } from './yachtSculpture'
 
 const HULL = 3.35
-const WATER = 0.11
-
-const BASE = 0.07
-const QUAY = 0.15
 
 /** The corner of the plinth beyond the line x sx + z sz = reach. */
 const corner = (sx: number, sz: number, reach: number): PlanPoint[] => [
   [sx * 1.42, sz * 1.42], [sx * 1.42, sz * (reach - 1.42)], [sx * (reach - 1.42), sz * 1.42],
 ]
 
-/** The 112 m hydrogen-electric concept, moored corner to corner between two quays, stern towards the front. */
+/**
+ * The 112 m hydrogen-electric concept, moored corner to corner between two quays, stern towards the front. This is the dream
+ * as its picture shows it; round the board she lies out at sea (aquaAtSea.ts) and her plot has a berth (aquaBerth.ts).
+ */
 export const buildAqua: ModelBuilder = (solid, _glass, detail) => {
   const high = detail === 'high'
   const bevel = high ? 0.012 : 0
-  box(solid, [-1.42, 1.42], [BASE, WATER], [-1.42, 1.42], P.poolWater, { glow: [0.08, 0.08] })
-  box(solid, [-1.48, 1.48], [0, BASE], [-1.48, 1.48], P.darkStone, { bevel })
-  for (const side of [-1.405, 1.405]) {
-    box(solid, [-1.44, 1.44], [BASE, QUAY - 0.01], [side - 0.035, side + 0.035], P.paleStone, { bevel })
-    box(solid, [side - 0.035, side + 0.035], [BASE, QUAY - 0.01], [-1.37, 1.37], P.paleStone, { bevel })
-  }
+  basin(solid, bevel)
   prism(solid, corner(-1, 1, 1.28), 0, QUAY, P.paleStone)
   prism(solid, corner(-1, 1, 1.38), QUAY, QUAY + 0.012, P.timberDeck)
   prism(solid, corner(1, -1, 1.1), 0, QUAY, P.paleStone)
