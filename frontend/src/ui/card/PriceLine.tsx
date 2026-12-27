@@ -22,7 +22,7 @@ export function PriceLine({ card }: { card: Card }) {
   if (!price) return null
   return (
     <p className={styles.price}>
-      <span className={`${text.figure} ${styles.figure}`}>{price.figure}</span> <span className={text.quiet}>{price.note}</span>
+      <span className={`${text.figure} ${styles.figure}`}>{price.figure}</span>{price.note && <> <span className={text.quiet}>{price.note}</span></>}
     </p>
   )
 }

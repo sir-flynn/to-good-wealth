@@ -1,4 +1,8 @@
-/* The bubble hangs from the nearest positioned line, so it always has that line's full width. */
+/* The bubble hangs from the whole line it explains, never from a label within that line, which would squeeze it to a word a row. */
+:is(p, h3):has(.explain) {
+  position: relative;
+}
+
 .explain {
   display: inline-block;
   margin-left: 6px;
@@ -40,6 +44,7 @@
   padding: 10px 14px;
   background: var(--plaster);
   color: var(--dusk);
+  font-family: var(--albert);
   font-size: 15px;
   font-weight: 400;
   line-height: 1.4;

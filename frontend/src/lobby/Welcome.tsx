@@ -4,6 +4,7 @@ import { useGame } from '../net/store'
 import { privacyLink } from '../privacy/address'
 import { CornerTools } from '../settings/CornerTools'
 import { Logo } from '../ui/Logo'
+import { HelpButton } from '../ui/help/HelpButton'
 import { useLayout } from '../ui/useLayout'
 import { Connecting } from './Connecting'
 import { Field } from './Field'
@@ -75,9 +76,11 @@ export function Welcome() {
           </>
         )}
 
-        <p className={styles.free}>
-          <span>Free to play. No account needed.</span>
-          <a className={styles.privacy} href={privacyLink()}>Privacy</a>
+        <p className={styles.free}>Free to play. No account needed.</p>
+        <p className={styles.links}>
+          <HelpButton className={styles.link} />
+          <a className={styles.link} href={privacyLink()}>Privacy</a>
+          <a className={styles.link} href="/licences.txt" target="_blank">Licences</a>
         </p>
       </Panel>
     </>

@@ -9,7 +9,7 @@ export function LevelGate() {
   useEffect(() => {
     let current = true
     const show = () => { if (current) showLevel(wanted) }
-    textureSet(PRESETS[wanted].detail).then(show, () => {}) // offline: stay as we are
+    textureSet(PRESETS[wanted].surface).then(show, () => {}) // offline: stay as we are
     return () => { current = false }
   }, [wanted])
   return null

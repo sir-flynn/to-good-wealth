@@ -72,12 +72,23 @@ func serveFile(w http.ResponseWriter, r *http.Request, files fs.FS, name string)
 		return false
 	}
 	caching := cacheShort
-	if strings.HasPrefix(name, "assets/") { // Vite puts a content hash in these names
+	if strings.HasPrefix(name, "assets/") || isCurrentSound(files, name, r.URL.Query().Get("v")) { // Vite puts a content hash in asset names
 		caching = cacheImmutable
 	}
 	w.Header().Set("Cache-Control", caching)
 	http.ServeContent(w, r, name, info.ModTime(), content)
 	return true
+}
+
+// isCurrentSound reports whether the manifest lists this sound under this content hash. Any other hash belongs to another release, whose
+// address must not be tied to these bytes for a year.
+func isCurrentSound(files fs.FS, name, hash string) bool {
+	sound, isAudio := strings.CutPrefix(name, "audio/")
+	if !isAudio || hash == "" {
+		return false
+	}
+	manifest, err := fs.ReadFile(files, "audio/manifest.json")
+	return err == nil && bytes.Contains(manifest, []byte(`"`+sound+"?v="+hash+`"`))
 }
 
 // serveIndex tags the page by content, since file times can be identical across container builds.

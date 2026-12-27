@@ -40,7 +40,7 @@ func (g *Game) botAnswer(p *Player) Action {
 			next = i
 		}
 	}
-	if g.state.TurnNo%3 == 0 {
+	if g.rng.IntN(3) == 0 { // drawn, not counted off by turn, which would pick out the same seats every round
 		best = next
 	}
 	return Action{Type: "answer", Option: best}

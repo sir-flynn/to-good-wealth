@@ -24,7 +24,7 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
-  max-height: max(62%, 450px);
+  max-height: max(62%, 500px); /* enough on the shortest phones for a question from the press and its answers */
   pointer-events: none;
 }
 

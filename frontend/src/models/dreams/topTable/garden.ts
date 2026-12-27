@@ -1,5 +1,5 @@
 import { Vector3 } from 'three'
-import { finish } from '../../sculpt/finish'
+import { finish, PATTERN } from '../../sculpt/finish'
 import { leaf, limb } from '../../sculpt/organic'
 import * as P from '../../sculpt/palette'
 import { seeded } from '../../sculpt/random'
@@ -8,7 +8,7 @@ import { placer } from '../../kit/placing/placer'
 import { shingledFoliage } from '../../kit/plants/shingled'
 import { turned } from '../../kit/turned/smooth'
 
-export const lawnGreen = finish('#6f7a62', 0.95)
+export const lawnGreen = finish('#6f7a62', 0.95, { pattern: PATTERN.grass })
 const box = finish('#4f5c4c', 0.85)
 const tulip = finish('#a04c5c', 0.8)
 const salvia = finish('#6f629a', 0.85)

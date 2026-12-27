@@ -6,11 +6,11 @@ import { buildInlays, buildTerrace } from './geometry'
 import type { BoardMaterials } from './materials'
 import { wetnessOf } from './wetness'
 
-interface Props { materials: BoardMaterials; detail: Preset['detail'] }
+interface Props { materials: BoardMaterials; detail: Preset['detail']; surface: Preset['surface'] }
 
 /** The paving, kerbs, steps and inlays of both rings, one mesh for each finish. */
-export function Terrace({ materials, detail }: Props) {
-  const blocks = useMemo(() => buildTerrace(detail), [detail])
+export function Terrace({ materials, detail, surface }: Props) {
+  const blocks = useMemo(() => buildTerrace({ detail, surface }), [detail, surface])
   const inlays = useMemo(() => ({ pale: buildInlays(false), dark: buildInlays(true) }), [])
   useEffect(() => () => blocks.forEach(([, geometry]) => geometry.dispose()), [blocks])
   useEffect(() => () => Object.values(inlays).forEach(geometry => geometry.dispose()), [inlays])

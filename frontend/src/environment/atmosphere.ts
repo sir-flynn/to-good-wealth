@@ -18,7 +18,7 @@ export const uniforms = {
   ridgeNear: { value: look.ridgeNear }, ridgeFar: { value: look.ridgeFar }, ridgeFoot: { value: look.ridgeFoot },
   deep: { value: look.deep }, far: { value: look.distance }, sparkle: { value: new Color() },
   glowDir: { value: new Vector3() }, sunDir: { value: new Vector3() }, moonDir: { value: new Vector3() }, flashDir: { value: new Vector3() },
-  keyFrom: { value: look.keyFrom },
+  keyFrom: { value: look.keyFrom }, bounce: { value: new Color() },
   drift: { value: new Vector2() }, flow: { value: new Vector2() },
   glowAmount: amount(), stars: amount(), cloud: amount(), overcast: amount(), mist: amount(), rain: amount(),
   flash: amount(), wind: amount(), skyTime: amount(), lamps: amount(),
@@ -42,6 +42,15 @@ function placeSparkle() {
   uniforms.sparkle.value.copy(look.key).multiplyScalar(strength * (1 - Math.max(look.overcast, look.mist * 0.7)))
 }
 
+/** Pale violet stone, and how much of what lies underfoot is stone rather than water. */
+const STONE = new Color(0.4, 0.31, 0.38)
+const PAVED = 0.32
+
+/** What the lit terrace sends back up. */
+function placeBounce() {
+  uniforms.bounce.value.copy(look.key).multiplyScalar(look.keyPower * Math.max(0, look.keyFrom.y)).multiply(STONE).multiplyScalar(PAVED)
+}
+
 export function updateAtmosphere(moment: EnvironmentMoment, flash: Flash, seconds: number) {
   sampleLook(moment, look)
   const { sunDir, glowDir, flashDir, drift, flow } = uniforms
@@ -50,6 +59,7 @@ export function updateAtmosphere(moment: EnvironmentMoment, flash: Flash, second
   flashDir.value.set(Math.sin(flash.azimuth), 0, -Math.cos(flash.azimuth))
   placeMoon(moment.t)
   placeSparkle()
+  placeBounce()
 
   uniforms.skyTime.value += seconds
   drift.value.x += seconds * (0.006 + 0.03 * moment.wind)

@@ -38,6 +38,19 @@ it('is kind to anybody who was caught, and fair to anybody who was careful', () 
   expect(lesson(was('paid', 2700, false, { signs: [sign] }))).toMatch(/^With 1 warning sign, being careful was reasonable/)
 })
 
+it('takes a warning from the check into account', () => {
+  const check = { clean: false, title: '', body: '' }
+  const warned = (kind: Reveal['kind'], taken: boolean, patch: Partial<Reveal> = {}) => {
+    const settled = was(kind, 2700, taken, patch)
+    return lesson({ ...settled, approach: { ...settled.approach!, check } })
+  }
+  expect(warned('paid', false)).toBe('The check warned you off, so saying no was reasonable. Checks are sometimes wrong.')
+  expect(warned('paid', false, { signs: [sign] })).toMatch(/saying no was reasonable/)
+  expect(warned('paid', true)).toMatch(/this time it was wrong/)
+  expect(warned('scam', false)).toMatch(/the check caught it/)
+  expect(lesson(was('paid', 2700, false))).toMatch(/Saying no to everything has a price too/)
+})
+
 it('owns up when the check was wrong', () => {
   const check = { clean: true, title: '', body: '' }
   const reveal = was('scam', 0, true).approach!.reveal!

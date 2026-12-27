@@ -4,9 +4,9 @@ const stone = { pattern: PATTERN.stone }
 
 export const savanna = finish('#b39a7c', 0.95, stone)
 export const savannaDry = finish('#c0a78b', 0.95, stone)
-export const savannaGreen = finish('#8f8f70', 0.95)
+export const savannaGreen = finish('#8f8f70', 0.95, { pattern: PATTERN.grass })
 export const straw = finish('#c4ab84', 0.9)
-export const thornLeaf = finish('#77805f', 0.9)
+export const thornLeaf = finish('#77805f', 0.9, { pattern: PATTERN.leaf })
 export const thornShade = finish('#626d56', 0.9)
 export const thornBark = finish('#6a5354', 0.92)
 export const elephantHide = finish('#85747c', 0.95)

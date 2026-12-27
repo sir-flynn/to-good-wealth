@@ -20,7 +20,26 @@
   pointer-events: none;
 }
 
+.note {
+  flex: 1 1 100%;
+  color: var(--quiet);
+  font-size: 15px;
+}
+
 .row > button {
   flex: 1 1 auto;
-  padding-inline: 14px;
+  padding-inline: 12px;
+}
+
+/* On a phone held sideways, still a thumb's height, even with two lines of words. */
+@media (max-height: 500px) {
+  .row {
+    gap: 6px;
+  }
+
+  .row > button {
+    min-height: 44px;
+    padding-block: 2px;
+    font-size: 15px;
+  }
 }

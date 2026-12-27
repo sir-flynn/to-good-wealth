@@ -17,8 +17,8 @@ export function TableDialog({ state, myId, onClose }: Props) {
         {state.players.map((player) => <PlayerRow key={player.id} player={player} state={state} myId={myId} />)}
       </ul>
       {state.closing && <Section title="Points so far"><p className={text.quiet}>{closingNews(state)}</p><ScoreList state={state} /></Section>}
-      <Section title="What has happened"><Log state={state} /></Section>
       <Section title={`Room ${state.code}`}><LeaveButton /></Section>
+      <Section title="What has happened"><Log state={state} /></Section>
     </Dialog>
   )
 }

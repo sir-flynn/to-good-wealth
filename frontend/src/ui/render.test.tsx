@@ -4,8 +4,12 @@ import { describe, expect, it, vi } from 'vitest'
 import type { Card, GameState, Player } from '../net/protocol'
 import { CardStage } from './card/CardStage'
 import { card, holding, player, stamps, state } from './logic/testState'
-import { InterestRates } from './rates/InterestRates'
+import { REAL_PLACES } from './help/content'
+import { HowToPlay } from './help/HowToPlay'
 import { WinScreen } from './over/WinScreen'
+import { InterestRates } from './rates/InterestRates'
+import { StayChoice } from './residency/StayChoice'
+import { PartnerChoice } from './romance/PartnerChoice'
 import { ActionPanel } from './turn/ActionPanel'
 
 // The layouts ask the browser about its window as soon as they load.
@@ -64,6 +68,12 @@ describe('the current move', () => {
     expect(page).toContain('Rolling')
     expect(page).not.toMatch(/rolled 4|A bill/)
   })
+  it('says who everybody is waiting for, and never me', () => {
+    const theirs = { turnId: 'bea', waiting: ['bea'], card: card({ title: 'A bill' }) }
+    expect(panel(state([me, bea], theirs))).toContain('Waiting for Bea')
+    expect(panel(state([me, bea], { phase: 'roll', turnId: 'bea' }))).toContain('Waiting for Bea')
+    expect(panel(state([me, bea], { card: card({ title: 'A bill' }) }))).not.toContain('Waiting for')
+  })
   it('copes with the player whose turn it is having gone', () => {
     expect(panel(state([me], { phase: 'roll', turnId: 'gone' }))).toBeTruthy()
   })
@@ -71,7 +81,7 @@ describe('the current move', () => {
     const quote = { plan: 'p', name: 'The Full House', about: '', print: '', premium: 45, months: 6, excess: 100, limit: 620, loss: 720, typical: 330, claims: 50, customers: 100 }
     const quoted = player({ insurance: { quote, policies: [], past: [] } })
     const page = read(<ActionPanel state={state([quoted], { phase: 'roll' })} me={quoted} moving={false} />)
-    expect(page).toContain('The Full House, £45 a month. It stands until you roll.')
+    expect(page).toContain('The Full House £45 a month cover, until you roll.')
   })
   it('welcomes a player to The Good Life on that turn only', () => {
     const out = player({ ring: 'outer', escapedTurn: 7, outerIncome: 400_000 })
@@ -79,6 +89,18 @@ describe('the current move', () => {
     expect(page(7)).toContain('Every payday now pays you £400,000')
     expect(page(8)).toContain('Your turn')
     expect(page(8)).not.toContain('Welcome')
+  })
+})
+
+describe('how to play', () => {
+  const page = read(<HowToPlay onClose={() => {}} />)
+
+  it('opens with how to win, and leaves the rest folded', () => {
+    expect(page.indexOf('the most points wins')).toBeLessThan(page.indexOf('Leaving The Grind'))
+    expect(renderToStaticMarkup(<HowToPlay onClose={() => {}} />)).not.toContain('<details open')
+  })
+  it('says that the real places have nothing to do with it', () => {
+    expect(page).toContain(REAL_PLACES)
   })
 })
 
@@ -94,7 +116,7 @@ describe('interest rates', () => {
     expect(show({}, owner, false)).toContain('You can fix on your own turn.')
   })
   it('has nothing to sell once deals have closed, or to someone who owes nothing', () => {
-    expect(show({ offer: false })).toContain('next on offer in 12 rounds')
+    expect(show({ offer: false })).toContain('Next fixed deals In 12 rounds')
     expect(show({}, player())).not.toContain('Fix at')
   })
   it('comes up at the start of a turn only while there is a deal to take', () => {
@@ -150,8 +172,12 @@ describe('cards', () => {
       const guest = player({ residency: { ...residency, months, spent: 1600 } })
       return read(<ActionPanel state={state([guest], { phase: 'roll' })} me={guest} moving={false} />)
     }
-    expect(turn([])).not.toContain('Check out')
-    expect(turn([{ text: 'Lovely towels.' }])).toContain('Check out, save £1,600 a month')
+    expect(turn([])).toContain('Your first month is paid for.')
+    expect(turn([])).not.toContain('check out')
+    const months = [{ text: 'Lovely towels.' }]
+    expect(turn(months)).toContain('£1,600 a month. Stay or check out.')
+    const opened = read(<StayChoice stay={{ ...residency, months, spent: 1600 }} {...idle} />)
+    for (const words of ['Lovely towels.', 'Check out, save £1,600 a month']) expect(opened).toContain(words)
   })
   it('a brush with the public hides which answer is best, then says how it went', () => {
     const answers = ['Post it now', 'Go to bed']
@@ -161,6 +187,7 @@ describe('cards', () => {
     expect(page).not.toMatch(/Continue|eputation/)
     const outcome = { chosen: 0, change: -10, reputation: 30, text: 'There are rules.', style: 'It alarmed people.', notes: ['People remembered.'], lesson: 'Sleep.' }
     const told = { ...asked, taken: true, publicity: { answers, outcome } }
+    expect(show(told)).not.toContain('It has a number in it.')
     for (const words of ['goes down by 10, to 30', 'You chose: post it now', 'There are rules.', 'It alarmed people.', 'People remembered.', 'Sleep.', 'Continue']) expect(show(told)).toContain(words)
     const watched = read(<CardStage card={told} state={state([me, bea], { turnId: 'bea', waiting: ['bea'] })} me={me} {...idle} />)
     expect(watched).toContain('Bea: reputation -10, to 30')
@@ -173,17 +200,36 @@ describe('cards', () => {
       const who = player({ partner: sam, style: 'recluse', ...patch })
       return read(<ActionPanel state={state([who], { phase: 'roll', turnNo: 5 })} me={who} moving={false} />)
     }
-    for (const words of ['Marry Sam, £1,000', 'Part, kindly', 'people would call you a recluse']) expect(turn({})).toContain(words)
+    expect(turn({})).toContain('Seeing Sam, a vet 1 thing noticed. Marry, part or wait.')
+    const opened = read(<PartnerChoice me={player({ style: 'recluse' })} partner={sam} {...idle} />)
+    for (const words of ['Sam mends coats.', 'Marry Sam, £1,000', 'Part, kindly', 'people would call you a recluse']) expect(opened).toContain(words)
     const wed = turn({ partner: { ...sam, status: 'married', since: 5, truths: ['Sam is steady.'] } })
     expect(wed).toContain('Sam is steady.')
-    expect(wed).not.toContain('Part, kindly')
+    expect(wed).not.toContain('Marry, part or wait')
+  })
+  it('a payday belongs to whoever landed on it', () => {
+    const met = card({ kind: 'meeting', title: 'Sam, a vet', cashflow: 900 })
+    expect(show(met)).toContain('Your payday: £900 came in.')
+    const watched = read(<CardStage card={met} state={state([me, bea], { turnId: 'bea', waiting: ['bea'] })} me={me} {...idle} />)
+    expect(watched).toContain("Bea's payday: £900 came in.")
+  })
+  it('a dream says how the game now ends before anything else', () => {
+    const fame = { reputation: 40, style: 'builder' as const, name: 'The builder', about: '', why: 'You bought one thing.', since: 1, past: [] }
+    const bought = card({ kind: 'dream', title: 'Starbonne', body: 'A long way up.', cost: 7_000_000, taken: true })
+    const closing = { closing: { least: 8, most: 14 } }
+    const page = show(bought, player({ ring: 'outer', fame }), closing)
+    for (const words of ['the most points wins', 'The game ends in 8 rounds.', 'The builder: you bought one thing.']) expect(page).toContain(words)
+    expect(page.indexOf('The game ends in 8 rounds.')).toBeLessThan(page.indexOf('A long way up.'))
+    const watched = read(<CardStage card={bought} state={state([me, { ...bea, fame }], { turnId: 'bea', waiting: ['bea'], ...closing })} me={me} {...idle} />)
+    expect(watched).toContain('The game ends once Marlowe has left The Grind')
+    expect(watched).not.toContain('you bought one thing')
   })
   it('several things to sell still leave a way to decline', () => {
     const owner = player({ holdings: [holding(), holding({ id: 'h2' })] })
     expect(show(card({ kind: 'market', class: 'flat', mult: 135 }), owner)).toContain('Keep them')
   })
   it('a loan shows its monthly cost before it is taken', () => {
-    expect(show(card({ kind: 'splurge', cost: 3400 }))).toContain('Borrow £1,000 for £100 a month')
+    expect(show(card({ kind: 'splurge', cost: 3400 }))).toMatch(/You are £400 short\. .*Borrow £1,000 for £100 a month/)
   })
   it('a covered bill says what insurance paid', () => {
     expect(show(card({ kind: 'bill', cost: 650, covered: 550 }))).toContain('Your insurance paid £550 of it, leaving £100.')

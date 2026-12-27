@@ -1,4 +1,4 @@
-import { Matrix4, ShaderMaterial, type CircleGeometry, type Texture } from 'three'
+import { DepthTexture, Matrix4, ShaderMaterial, UnsignedIntType, type CircleGeometry, type Texture } from 'three'
 import { Reflector } from 'three/addons/objects/Reflector.js'
 import { SKY_BOOST, uniforms } from './atmosphere'
 import { waterFragment, waterVertex } from './shaders/water'
@@ -13,8 +13,15 @@ export const createSkyWater = (ripples: boolean) =>
     fragmentShader: waterFragment,
   })
 
+/** How finely the mirror is drawn: samples to smooth its edges, taps to soften it, and whether each ripple bends it by the distance of what it shows. */
+export interface MirrorFinish {
+  samples: number
+  taps: number
+  fine: boolean
+}
+
 /** A mirror that renders the scene once a frame however many passes draw it. */
-export function createMirrorWater(geometry: CircleGeometry, samples: number, taps: number) {
+export function createMirrorWater(geometry: CircleGeometry, { samples, taps, fine }: MirrorFinish) {
   const mirror = new Reflector(geometry, {
     textureWidth: 4,
     textureHeight: 4,
@@ -28,8 +35,12 @@ export function createMirrorWater(geometry: CircleGeometry, samples: number, tap
     },
   })
   const material = mirror.material as ShaderMaterial
-  material.defines = { CLOUD_OCTAVES: 0, RIPPLES: 1, MIRROR: 1, TAPS: taps }
-  Object.assign(material.uniforms, shared())
+  material.defines = { CLOUD_OCTAVES: 0, RIPPLES: 1, MIRROR: 1, TAPS: taps, ...(fine && { FINE: 1 }) }
+  const target = mirror.getRenderTarget()
+  const toMirror = new Matrix4()
+  const fromMirror = new Matrix4()
+  if (fine) target.depthTexture = new DepthTexture(4, 4, UnsignedIntType)
+  Object.assign(material.uniforms, shared(), fine && { tDepth: { value: target.depthTexture }, toMirror: { value: toMirror }, fromMirror: { value: fromMirror } })
 
   let stale = true
   const reflect = mirror.onBeforeRender
@@ -37,6 +48,17 @@ export function createMirrorWater(geometry: CircleGeometry, samples: number, tap
     if (!stale) return
     stale = false
     reflect.apply(mirror, args)
+    const seenBy = mirror.getReflectionCamera(args[2])
+    toMirror.multiplyMatrices(seenBy.projectionMatrix, seenBy.matrixWorldInverse)
+    fromMirror.copy(toMirror).invert()
   }
-  return { mirror, refresh: () => { stale = true } }
+  return {
+    mirror,
+    refresh: () => { stale = true },
+    dispose() {
+      target.depthTexture?.dispose()
+      mirror.dispose()
+      mirror.geometry.dispose()
+    },
+  }
 }

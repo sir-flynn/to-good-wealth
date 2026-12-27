@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { Environment } from '../../src/environment/Environment'
 import { loadDream } from '../../src/models/dreams/load/loadDream'
 import { modelGeometry } from '../../src/models/sculpt/model'
+import { Fire } from '../../src/models/fire/Fire'
 import { Sculpted } from '../../src/models/Sculpture'
 import type { DreamId } from '../../src/net/protocol'
 import { nextTask } from '../../src/scene/compile'
@@ -33,13 +34,16 @@ const ready = root.configure({
 })
 let seconds = 0
 
-function Stage({ geometry, drawn }: { geometry: ReturnType<typeof modelGeometry>; drawn: () => void }) {
+function Stage({ dreamId, geometry, drawn }: { dreamId: DreamId; geometry: ReturnType<typeof modelGeometry>; drawn: () => void }) {
   useLayoutEffect(drawn)
   return (
     <>
       <Environment />
       <Effects />
-      <group scale={SCALE}><Sculpted geometry={geometry} detail="high" lamps={1} grain={GRAIN} /></group>
+      <group scale={SCALE}>
+        <Sculpted geometry={geometry} detail="high" lamps={1} grain={GRAIN} />
+        <Fire sculpture={dreamId} geometry={geometry} lamps={1} />
+      </group>
     </>
   )
 }
@@ -56,7 +60,7 @@ window.picture = async (dreamId) => {
   await ready
   const geometry = modelGeometry(dreamId, 'high', await loadDream(dreamId))
   let store!: ReturnType<typeof root.render>
-  await new Promise<void>((drawn) => { store = root.render(<Stage geometry={geometry} drawn={drawn} />) })
+  await new Promise<void>((drawn) => { store = root.render(<Stage dreamId={dreamId} geometry={geometry} drawn={drawn} />) })
   const { camera, scene } = store.getState()
   while (!scene.environment) await nextTask() // the sky's light map takes a few tasks to make
   frame(camera as THREE.PerspectiveCamera, geometry.solid, SCALE)

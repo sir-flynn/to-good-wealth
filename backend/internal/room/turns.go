@@ -16,13 +16,15 @@ type stepKey struct {
 }
 
 // step is one stretch of waiting: a roll, a choice or a card. Its clocks do not restart when a player borrows or
-// sells, so nobody can hold up the table by fiddling.
+// sells, so nobody can hold up the table by fiddling. A result that comes late only adds enough time to read it.
 type step struct {
 	key       stepKey
 	startedAt time.Time
 	show      time.Duration        // how long the board takes to show what led here
 	movedAt   map[string]time.Time // last automatic move, per player
 	botMoves  map[string]int
+	results   int       // how many results the card has shown
+	resultAt  time.Time // when the latest of them appeared
 }
 
 func keyOf(state *game.State) stepKey {
@@ -44,6 +46,8 @@ func (r *Room) scheduleTurn(state *game.State) {
 	if key := keyOf(state); r.step.key != key {
 		r.step = step{key: key, startedAt: now, show: r.showTime(state), movedAt: map[string]time.Time{}, botMoves: map[string]int{}}
 	}
+
+	r.noteResults(state.Card, now)
 
 	var nextID string
 	var nextDue, humanDue time.Time
@@ -72,9 +76,12 @@ func (r *Room) dueAt(id string) time.Time {
 	if s == nil {
 		return r.autoDue(id)
 	}
-	due := r.step.startedAt.Add(r.timings.Turn)
+	due := r.step.startedAt.Add(r.turnTime())
 	if moved, ok := r.step.movedAt[id]; ok {
 		due = moved.Add(min(r.timings.Turn, r.timings.Absent)) // they have already used up their time once this step
+	}
+	if read := r.readDue(id); read.After(due) {
+		due = read
 	}
 	if s.client != nil {
 		return due
@@ -87,6 +94,14 @@ func (r *Room) dueAt(id string) time.Time {
 		return absentDue
 	}
 	return due
+}
+
+// turnTime is how long a connected human has. Seats are never added during a game, so it cannot shrink while somebody is thinking.
+func (r *Room) turnTime() time.Duration {
+	if len(r.seats) == 1 {
+		return r.timings.TurnAlone
+	}
+	return r.timings.Turn
 }
 
 // moveFor plays for a bot, or for a human who has run out of time.

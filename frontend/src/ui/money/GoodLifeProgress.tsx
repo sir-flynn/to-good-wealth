@@ -7,20 +7,13 @@ import { plural } from '../logic/words'
 import { DreamButton } from './DreamButton'
 import styles from './Progress.module.css'
 
-interface Props {
-  state: GameState
-  me: Player
-  /** Clears the way when the player asks to look at the dream. */
-  onShowDream?: () => void
-}
-
-export function GoodLifeProgress({ state, me, onShowDream }: Props) {
+export function GoodLifeProgress({ state, me }: { state: GameState; me: Player }) {
   const dream = dreamOf(state, me)
   return (
     <div className={styles.progress}>
       {dream && (
         <>
-          <DreamButton dream={dream} onShow={onShowDream} />
+          <DreamButton dream={dream} />
           <p className={text.quiet}>{shortMoney(me.cash)} of {shortMoney(dream.price)}</p>
           <ProgressBar value={cashProgress(me, dream)} label="Dream price in cash" />
           <p className={text.quiet}>{me.stamps.length} of {plural(dream.stamps, 'stamp')}</p>

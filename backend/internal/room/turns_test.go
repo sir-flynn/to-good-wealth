@@ -17,14 +17,14 @@ func inTurn(host, guest *Session, view *fakeClient) (current, other *Session) {
 	return guest, host
 }
 
-func TestConnectedPlayerHasNinetySeconds(t *testing.T) {
+func TestConnectedPlayerHasThreeMinutes(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		host, _, view, _ := table(t, NewManager(DefaultTimings(), 5))
 		must(t, host.Start())
-		if want := time.Now().Add(90 * time.Second).UnixMilli(); view.state().Deadline != want {
+		if want := time.Now().Add(3 * time.Minute).UnixMilli(); view.state().Deadline != want {
 			t.Fatalf("deadline %d, want %d", view.state().Deadline, want)
 		}
-		time.Sleep(89 * time.Second)
+		time.Sleep(3*time.Minute - time.Second)
 		synctest.Wait()
 		if view.state().LastRoll != nil {
 			t.Fatal("moved too early")
@@ -37,15 +37,32 @@ func TestConnectedPlayerHasNinetySeconds(t *testing.T) {
 	})
 }
 
+func TestPlayingOnlyBotsIsNotRushed(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		host, guest, view, _ := table(t, NewManager(DefaultTimings(), 5))
+		must(t, host.AddBot())
+		must(t, host.Start())
+		must(t, guest.Leave())
+		must(t, host.room.locked(func() error {
+			host.room.game.State().TurnID = host.playerID
+			host.room.commit()
+			return nil
+		}))
+		if left := time.Until(time.UnixMilli(view.state().Deadline)); left != 10*time.Minute {
+			t.Fatalf("%v to move with nobody waiting", left)
+		}
+	})
+}
+
 func TestActingInTimeRestartsTheClock(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		host, guest, view, _ := table(t, NewManager(DefaultTimings(), 5))
 		must(t, host.Start())
 		current, _ := inTurn(host, guest, view)
-		time.Sleep(89 * time.Second)
+		time.Sleep(3*time.Minute - time.Second)
 		must(t, current.Act(current.room.game.IdleAction(current.playerID)))
 		before := view.state()
-		time.Sleep(80 * time.Second)
+		time.Sleep(3*time.Minute - 10*time.Second)
 		synctest.Wait()
 		if view.state() != before {
 			t.Fatal("a stale turn alarm moved for a player with time left")
@@ -128,7 +145,9 @@ func TestBotCardsCanBeReadOnceThePieceArrives(t *testing.T) {
 	for _, bots := range []int{1, 4} {
 		synctest.Test(t, func(t *testing.T) {
 			view := &fakeClient{}
-			host, err := NewManager(DefaultTimings(), 5).Create("Ada", view, func() {})
+			timings := DefaultTimings()
+			timings.TurnAlone = 90 * time.Second // Ada never moves, and it is the bots that are watched
+			host, err := NewManager(timings, 5).Create("Ada", view, func() {})
 			must(t, err)
 			for range bots {
 				must(t, host.AddBot())
@@ -137,7 +156,7 @@ func TestBotCardsCanBeReadOnceThePieceArrives(t *testing.T) {
 			var card, seq = "", 0
 			var arrives, shown time.Time
 			seen := 0
-			for range 40 * 60 * 20 {
+			for range 60 * 60 * 20 { // an hour of play, looking twenty times a second
 				time.Sleep(50 * time.Millisecond)
 				synctest.Wait()
 				state := view.state()

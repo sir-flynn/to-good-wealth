@@ -18,7 +18,7 @@ test('a better score makes every thousand cheaper, and stretches further', () =>
 })
 
 test('always shows the way up', () => {
-  expect(nextBand(rated(570))).toBe('30 more points would make it Good, and take £20 a month off every £1,000 you owe the bank.')
+  expect(nextBand(rated(570))).toBe('30 more points would make it Good, and save £20 a month on each £1,000.')
   expect(nextBand(rated(390))).toMatch(/^30 more points would make it Fair.* 2 paydays without being forced to borrow will do it\.$/)
   expect(nextBand(rated(290))).toMatch(/One payday/)
   expect(nextBand(rated(900))).toMatch(/no better price/)
@@ -61,5 +61,7 @@ test('brings news only when it matters, with the reason and the price of it', ()
 
 test('says a repeated habit once', () => {
   const marks = [{ turn: 1, change: -10, why: 'You asked.' }, { turn: 3, change: 8, why: 'You paid.' }, { turn: 5, change: 8, why: 'You paid.' }]
-  expect(recentMarks(credit({ marks })).map(({ why, change }) => [why, change])).toEqual([['You paid. That is 2 times running.', 16], ['You asked.', -10]])
+  expect(recentMarks(credit({ marks })).map(({ why, change }) => [why, change])).toEqual([['You paid, 2 times running', 16], ['You asked', -10]])
+  const [mark] = recentMarks(credit({ marks: [{ turn: 1, change: 20, why: 'You cleared a loan. One less thing to fret about. Well done.' }] }))
+  expect(mark).toMatchObject({ why: 'You cleared a loan', more: 'One less thing to fret about. Well done.' })
 })

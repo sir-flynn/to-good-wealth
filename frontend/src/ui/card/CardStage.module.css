@@ -10,12 +10,13 @@
   flex: none;
   width: auto;
   min-height: 40px;
-  padding: 6px 14px;
+  padding: 6px 10px;
 }
 
 /* When height is short the figures come first and the story is what scrolls. */
 @media (max-height: 900px) {
-  .story {
+  .story,
+  .introduction {
     order: 1;
   }
 }
@@ -24,5 +25,13 @@
 @media (max-height: 500px), (orientation: portrait) and (max-height: 700px) {
   .story:not(:only-child) {
     display: none;
+  }
+}
+
+/* A phone held sideways has to fit a question from the press and all three answers. */
+@media (max-height: 500px) {
+  .question {
+    font-size: 15px;
+    line-height: 1.3;
   }
 }

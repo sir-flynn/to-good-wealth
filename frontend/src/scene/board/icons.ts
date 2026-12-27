@@ -44,7 +44,8 @@ function drawAtlas(cell: number, ground: string, passes: { colour: string; grow:
   const canvas = document.createElement('canvas')
   canvas.width = COLUMNS * cell
   canvas.height = ROWS * cell
-  const context = canvas.getContext('2d')
+  // kept off the graphics card, which may quietly refuse a picture this large when it is short of memory
+  const context = canvas.getContext('2d', { willReadFrequently: true })
   if (!context) return canvas
   context.fillStyle = ground
   context.fillRect(0, 0, canvas.width, canvas.height)

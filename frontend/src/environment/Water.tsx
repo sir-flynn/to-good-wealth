@@ -2,24 +2,27 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo } from 'react'
 import { CircleGeometry } from 'three'
 import { useQuality } from '../settings/quality'
-import { createMirrorWater, createSkyWater } from './waterMaterial'
+import { useOversampling } from '../settings/useRatio'
+import { createMirrorWater, createSkyWater, type MirrorFinish } from './waterMaterial'
 
 const RADIUS = 1400
 const FLAT: [number, number, number] = [-Math.PI / 2, 0, 0]
 
-function MirrorWater({ fine }: { fine: boolean }) {
+/** `share` is the size of the mirror beside that of the picture. The finest is never drawn smaller than the canvas, whatever its share. */
+const FINE = { samples: 4, taps: 3, fine: false, share: 0.85, least: 0 }
+const FINEST = { samples: 4, taps: 4, fine: true, share: 0.5, least: 1 }
+
+function MirrorWater({ finish }: { finish: MirrorFinish & { share: number; least: number } }) {
   const { width, height } = useThree((state) => state.size)
   const dpr = useThree((state) => state.viewport.dpr)
-  const water = useMemo(() => createMirrorWater(new CircleGeometry(RADIUS, 96), fine ? 4 : 2, fine ? 3 : 2), [fine])
+  const over = useOversampling(useQuality())
+  const water = useMemo(() => createMirrorWater(new CircleGeometry(RADIUS, 96), finish), [finish])
 
   useEffect(() => {
-    const scale = dpr * (fine ? 0.85 : 0.6)
+    const scale = dpr * Math.max(finish.least, over * finish.share)
     water.mirror.getRenderTarget().setSize(Math.round(width * scale), Math.round(height * scale))
-  }, [water, width, height, dpr, fine])
-  useEffect(() => () => {
-    water.mirror.dispose()
-    water.mirror.geometry.dispose()
-  }, [water])
+  }, [water, width, height, dpr, over, finish])
+  useEffect(() => water.dispose, [water])
   useFrame(water.refresh)
 
   return <primitive object={water.mirror} rotation={FLAT} />
@@ -36,7 +39,7 @@ function SkyWater({ ripples }: { ripples: boolean }) {
 }
 
 export function Water() {
-  const { reflections, antialias } = useQuality()
-  if (reflections === 'planar') return <MirrorWater fine={antialias === 'smaa'} />
+  const { reflections, surface } = useQuality()
+  if (reflections === 'planar') return <MirrorWater finish={surface === 'finest' ? FINEST : FINE} />
   return <SkyWater ripples={reflections === 'simple'} />
 }

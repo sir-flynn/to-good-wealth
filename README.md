@@ -1,3 +1,5 @@
+<h2 align="center"><a href="https://togoodwealth.com">Play now at togoodwealth.com</a></h2>
+
 <p align="center">
   <img src="docs/images/hero.jpg" alt="The To Good Wealth board on still water at dusk, beside a lit modern house and a yacht" width="100%">
 </p>
@@ -38,6 +40,7 @@ ever saved will lose to somebody who also went out for dinner.
 2. **Escape The Grind.** Buy property, businesses and shares until they earn more than you spend. About a third of the deals are bad ones, and
    it is up to you to read the card and notice. The cafe above costs nearly twice what it is worth, and loses money every month.
 3. **Go places.** The board is filled from more than 150 real restaurants, hotels, harbours and airfields. Each one you visit is a stamp.
+   We named them because we like them. None is connected with the game or endorses it, and every price and offer is invented.
 4. **Live The Good Life.** Bigger money, bigger setbacks, and your dream waiting across the water.
 5. **Look after your name.** Once you have your dream, people know who you are. While the others catch up, you face interviews, leaks, awards and your own family.
    How you played decides what sort of public figure you are. Most points wins.
@@ -65,7 +68,7 @@ It is a game, not financial advice, and it takes itself about that seriously.
 
 ## Thirty-one dreams
 
-Each is a small sculpture, lit from inside at dusk, with a rough idea of what the real thing would cost.
+Each is a small sculpture, lit from inside at dusk, with a price we made up.
 
 <img src="docs/images/dreams.jpg" alt="All thirty-one dreams, from an alpine castle to a football stadium" width="100%">
 
@@ -81,7 +84,7 @@ The phone has its own layout, with every decision within reach of your thumb. Sh
 
 ## Play it on your own computer
 
-The public version is on its way to `togoodwealth.com`. Until then, you need [Go](https://go.dev/dl/) 1.26 and [Node](https://nodejs.org) 22 or later.
+This is optional: the game is ready to play at [togoodwealth.com](https://togoodwealth.com). To run your own copy, you need [Go](https://go.dev/dl/) 1.26 and [Node](https://nodejs.org) 22 or later.
 
 ```sh
 (cd frontend && npm ci && npm run build)
@@ -109,7 +112,7 @@ If the phone cannot connect, let port 8080 through the computer's firewall.
 | --- | --- |
 | [`frontend/`](frontend/README.md) | React and three.js. Every building, boat and playing piece is modelled in code |
 | [`backend/`](backend/README.md) | One Go program that holds the rules, the bots and every game in memory |
-| [`infra/`](infra/README.md) | The AWS hosting, as CloudFormation. Not live yet: see [the plan](docs/HOSTING.md) |
+| [`infra/`](infra/README.md) | The AWS hosting behind [togoodwealth.com](https://togoodwealth.com), as CloudFormation. The reasons are in [docs/HOSTING.md](docs/HOSTING.md) |
 | [`docs/`](docs) | [Rules](docs/RULES.md) and [design direction](docs/DESIGN.md) |
 
 The balance is tested by bots: they play 600 whole games at each table size, and the test fails if any price of dream wins too often.
@@ -171,8 +174,8 @@ Every game lives in one server's memory, so run a single instance, and let Cloud
 
 ## Take part
 
-Ideas, fixes and bug reports are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) says how.
+Ideas, fixes and bug reports are welcome, and so are better 3D models: pick a dream or a playing piece and [improve it](CONTRIBUTING.md#improving-a-model). [CONTRIBUTING.md](CONTRIBUTING.md) says how.
 
 ## Licence
 
-You may read, run, change and share the code for any noncommercial purpose, under the [PolyForm Noncommercial Licence](LICENSE.md). The name, artwork and sound are [all rights reserved](LICENSE-ASSETS.md).
+You may read, run, change and share the code for any noncommercial purpose, under the [PolyForm Noncommercial Licence](LICENSE.md). The 3D models are yours to [use for anything](LICENSE-MODELS.md), even commercially. The name, artwork, dream names, card text and sound are [all rights reserved](LICENSE-ASSETS.md). The music and sounds were generated with [ElevenLabs](https://elevenlabs.io).

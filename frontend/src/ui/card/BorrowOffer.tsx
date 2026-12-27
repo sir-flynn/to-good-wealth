@@ -23,12 +23,8 @@ export function BorrowOffer({ price, state, me, act, busy, children }: Props) {
   if (!gap) return null
   return (
     <>
-      <div>
-        <p className={text.note}>You are {money(gap.short)} short.</p>
-        {!gap.canBorrow && <p className={text.quiet}>{refusal(me)}</p>}
-        {gap.canBorrow && (me.credit?.cooling ?? 0) > 0 && <p className={text.quiet}>{askingCost(me)}</p>}
-      </div>
-      <ButtonRow>
+      {gap.canBorrow && (me.credit?.cooling ?? 0) > 0 && <p className={text.quiet}>{askingCost(me)}</p>}
+      <ButtonRow note={<><span className={text.note}>You are {money(gap.short)} short.</span>{!gap.canBorrow && ` ${refusal(me)}`}</>}>
         {gap.canBorrow && (
           <Button disabled={busy} onClick={() => act({ type: 'borrow', amount: gap.borrow })}>
             <span>
