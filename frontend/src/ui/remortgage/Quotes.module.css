@@ -1,0 +1,59 @@
+.quotes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.quotes button {
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 8px 12px;
+  text-align: left;
+  white-space: normal;
+}
+
+.offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 12px;
+}
+
+.fee {
+  color: var(--lamplight);
+}
+
+.after {
+  display: block;
+  color: var(--soft);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.cost {
+  color: var(--soft);
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.cost strong {
+  color: var(--plaster);
+}
+
+/* A phone held sideways has to show both amounts and what they cost at once. */
+@media (max-height: 500px) {
+  .cost {
+    font-size: 14px;
+  }
+
+  .quotes {
+    gap: 6px;
+  }
+
+  .quotes button {
+    padding-block: 4px;
+  }
+}

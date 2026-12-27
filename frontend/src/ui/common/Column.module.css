@@ -29,8 +29,6 @@
 
 @container (min-width: 1000px) {
   .columns {
-    grid-template-columns: none;
-    grid-auto-columns: minmax(0, 1fr);
-    grid-auto-flow: column;
+    grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); /* four at most, and a fifth goes below */
   }
 }

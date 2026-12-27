@@ -1,0 +1,4 @@
+/* Focus lands here only so that it is read out, and there is nothing to press. */
+.done:focus {
+  outline: none;
+}

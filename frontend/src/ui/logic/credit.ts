@@ -82,6 +82,9 @@ export function bankAdvice(player: Player): string | null {
   return `The bank has never lent to you and been paid back, so it has little to go on. Your score stops at ${THIN_SCORE} until it has.`
 }
 
+/** Whether the player asked for a loan so recently that another would count against them more. */
+export const isCooling = (player: Player) => (player.credit?.cooling ?? 0) > 0
+
 /** A word of warning before asking for a loan. */
 export function askingCost(player: Player): string {
   const cooling = player.credit?.cooling ?? 0

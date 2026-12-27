@@ -10,6 +10,7 @@ import { creditNews } from '../logic/credit'
 import { isCrowded, openDecisions } from '../logic/decisions'
 import { diceChoices, EXTRA_DICE } from '../logic/dice'
 import { repayHint, rollHint } from '../logic/hints'
+import { loanHint } from '../logic/loanHint'
 import { pensionHint } from '../logic/pension'
 import { RateNews } from '../rates/RateNews'
 import { HotelNews } from '../residency/HotelNews'
@@ -19,6 +20,7 @@ import { Decisions } from './Decisions'
 import { EscapeNote } from './EscapeNote'
 import { Stage } from './Stage'
 import type { ActionSender } from './useAction'
+import { useOncePerGame } from './useOncePerGame'
 
 interface Props extends ActionSender { me: Player; state: GameState }
 
@@ -32,6 +34,9 @@ export function RollStage({ me, state, act, busy }: Props) {
   const pension = pensionHint(me)
   // Something to settle takes the place of advice that will still be there next turn.
   const deciding = openDecisions(state, me).length > 0
+  const loans = loanHint(me, state)
+  // Told once, in place of advice that comes round again.
+  const introduce = useOncePerGame('tgw-loan-hint', !deciding && loans !== null, state)
   const inPanel = useLayout() === 'laptop' && !isCrowded(state, me) // where the money panel has a button for it
   return (
     <Stage
@@ -57,8 +62,9 @@ export function RollStage({ me, state, act, busy }: Props) {
       <HotelNews state={state} me={me} />
       <InsuranceNews state={state} me={me} />
       {credit && <p className={text.quiet}>{credit}</p>}
-      {!deciding && repay && <p className={text.quiet}>{repay}</p>}
-      {!deciding && pension && <p className={text.quiet}>{pension}</p>}
+      {!deciding && !introduce && repay && <p className={text.quiet}>{repay}</p>}
+      {introduce && <p className={text.quiet}>{loans}</p>}
+      {!deciding && !introduce && pension && <p className={text.quiet}>{pension}</p>}
       {!inPanel && <InvestorNews state={state} me={me} />}
     </Stage>
   )

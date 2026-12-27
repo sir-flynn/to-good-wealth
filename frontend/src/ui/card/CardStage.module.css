@@ -36,7 +36,7 @@
   }
 }
 
-/* A phone held sideways has to fit a question from the press and all three answers. */
+/* A phone held sideways has to fit a question from the press and all three answers, or why to stay at a hotel and what it costs. */
 @media (max-height: 500px) {
   .question {
     font-size: 15px;

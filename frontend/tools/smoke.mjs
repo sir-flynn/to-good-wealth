@@ -71,7 +71,7 @@ async function takeTurn(person) {
   const { page, state } = person
   const buttons = page.getByRole('region', { name: 'Your move' }).getByRole('button')
   if (!(await buttons.count())) return // still moving: waiting on a button now could press one that turns the dream down
-  const win = buttons.filter({ hasText: /^Buy (?!it|a stake)/ })
+  const win = buttons.filter({ hasText: /^Buy (?!it|a stake)/ }).and(page.locator(':not([aria-disabled])'))
   const news = buttons.filter({ hasText: /^Carry on$/ }) // about somebody else's dream, and in the way of the roll until it is read
   const target = (await win.count()) ? win : (await news.count()) ? news : state.phase === 'roll' ? buttons.filter({ hasText: /^Roll/ }).first() : buttons.last()
   await target.click({ timeout: 1000 }).catch(() => {}) // the card may have moved on; look again

@@ -10,6 +10,12 @@
   padding: 3px 0;
 }
 
+@media (max-height: 860px) {
+  .list > div {
+    padding: 1px 0;
+  }
+}
+
 .list dt {
   flex: none;
   max-width: 64%;

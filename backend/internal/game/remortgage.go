@@ -85,14 +85,14 @@ func (p *Player) dearestExtra(r Remortgage, amount int) int {
 }
 
 func (p *Player) whyNoRoom(r Remortgage) string {
-	why := fmt.Sprintf("The bank lends you up to %d%% of what it is worth, and what you owe already leaves too little room.", r.Limit)
+	why := fmt.Sprintf("The bank lends you up to %d%% of what it is worth, and what you owe already leaves too little room once its %d%% fee is taken.", r.Limit, remortgageFeePercent)
 	for _, band := range creditBands {
 		if band.lends <= r.Limit || p.quoteFor(r, r.room(band.lends)).Cash < leastRelease {
 			continue
 		}
 		why += fmt.Sprintf(" With a credit score of %d it would lend up to %d%%.", band.from, band.lends)
 		if band.from > thinScore && !p.Credit.Proven {
-			why += fmt.Sprintf(" To pass %d you must first meet a payday while you owe the bank a loan.", thinScore)
+			why += fmt.Sprintf(" Yours cannot pass %d until you meet a payday while owing the bank a loan.", thinScore)
 		}
 		break
 	}
@@ -120,9 +120,10 @@ func (g *Game) remortgage(p *Player, id string, owed int) error {
 	case chosen < 0:
 		return refuse("choose one of the amounts on offer")
 	}
-	q, name := r.Quotes[chosen], r.Name
+	q, name, theirs := r.Quotes[chosen], r.Name, r.Name // as the player is told of it, and as everybody else is
 	if id == homeLoanID {
-		p.loan(homeLoanID).Balance, name = q.Owed, "their home"
+		p.loan(homeLoanID).Balance = q.Owed
+		name, theirs = "your home", "their home"
 	} else {
 		h := p.holding(id)
 		h.Mortgage = q.Owed
@@ -132,7 +133,7 @@ func (g *Game) remortgage(p *Player, id string, owed int) error {
 	p.habits.asked = true
 	p.deeds.risks++
 	p.refresh()
-	g.log(p.ID, fmt.Sprintf("%s remortgaged %s and took out %s, after a fee of %s.", p.Name, name, pounds(q.Cash), pounds(q.Fee)))
+	g.log(p.ID, fmt.Sprintf("%s remortgaged %s and took out %s, after a fee of %s.", p.Name, theirs, pounds(q.Cash), pounds(q.Fee)))
 	return nil
 }
 

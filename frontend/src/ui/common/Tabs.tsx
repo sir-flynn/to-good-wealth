@@ -21,10 +21,10 @@ const idsOf = (group: string, name: string) => {
   return { tab: `${part}-tab`, panel: part }
 }
 
-/** One part at a time. The others stay in the page, so nothing typed in them is lost. With only one part, there are no tabs. */
-export function Tabs({ label, tabs }: { label: string; tabs: Tab[] }) {
+/** One part at a time. The others stay in the page, so nothing typed in them is lost. With only one part, there are no tabs. It opens at the first, or at start. */
+export function Tabs({ label, tabs, start = tabs[0].name }: { label: string; tabs: Tab[]; start?: string }) {
   const id = useId()
-  const [wanted, setWanted] = useState(tabs[0].name)
+  const [wanted, setWanted] = useState(start)
   const chosen = Math.max(0, tabs.findIndex(({ name }) => name === wanted)) // a part may go while it is open
   const list = useRef<HTMLDivElement>(null)
   const top = useRef<HTMLDivElement>(null)

@@ -16,7 +16,19 @@
 }
 
 .cash {
+  display: block;
   font-size: 16px;
+}
+
+.loans {
+  display: block;
+  color: var(--soft);
+  font-size: 14px;
+  line-height: 1.25;
+  text-decoration: underline;
+  text-decoration-color: var(--quiet);
+  text-underline-offset: 3px;
+  white-space: nowrap;
 }
 
 .progress {
@@ -26,11 +38,8 @@
 
 .label {
   display: block;
-  margin-bottom: 4px;
-  overflow: hidden;
+  margin-bottom: 3px;
   color: var(--quiet);
   font-size: 14px;
-  line-height: 1.25;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.2;
 }

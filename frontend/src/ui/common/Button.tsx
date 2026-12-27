@@ -1,9 +1,10 @@
-import type { ButtonHTMLAttributes } from 'react'
+import type { ButtonHTMLAttributes, Ref } from 'react'
 import { audio } from '../../audio'
 
 interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
   primary?: boolean
   cue?: string
+  ref?: Ref<HTMLButtonElement>
 }
 
 /** The standard button, with its interface sound. One that is `aria-disabled` can still be found and read, but not used. */

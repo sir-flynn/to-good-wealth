@@ -57,6 +57,7 @@ const CATEGORIES: Record<PlaceCategory, IconPaths> = {
 const TOOLS = {
   help: { stroke: 'M34 36 C34 12 68 14 66 36 C65 48 50 48 50 64', fill: circle(50, 80, 5) },
   close: { stroke: 'M22 22 L78 78 M78 22 L22 78' },
+  tick: { stroke: 'M16 54 L40 78 L84 26' },
   passport: { stroke: `M22 12 H78 V88 H22 Z ${circle(50, 44, 14)} M36 72 H64` },
   players: { stroke: `${circle(36, 34, 14)} M12 82 C12 56 60 56 60 82 M62 22 C78 22 78 48 64 48 M70 58 C82 60 88 70 88 82` },
   down: { stroke: 'M20 36 L50 66 L80 36' },

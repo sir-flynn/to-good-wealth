@@ -31,6 +31,13 @@
   padding-inline: 12px;
 }
 
+/* Where height is short, slimmer buttons leave room for another fact. */
+@media (max-height: 720px) {
+  .row > button {
+    padding: 3px 8px;
+  }
+}
+
 /* On a phone held sideways, still a thumb's height, even with two lines of words. */
 @media (max-height: 500px) {
   .row {
