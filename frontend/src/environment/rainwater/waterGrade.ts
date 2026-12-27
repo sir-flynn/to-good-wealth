@@ -1,5 +1,6 @@
 import type { Material } from 'three'
 import type { Preset } from '../../settings/quality'
+import { digHollows } from './waterUniforms'
 
 /** How much water is drawn: 0 a sheen, 1 puddles and rings, 2 everything. */
 const GRADES: Record<Preset['surface'], number> = { plain: 0, fine: 1, finest: 2 }
@@ -19,6 +20,7 @@ export function followWaterGrade(material: Material) {
 export function setWaterGrade(surface: Preset['surface']) {
   if (grade === GRADES[surface]) return
   grade = GRADES[surface]
+  if (grade > 0) digHollows()
   for (const held of wet) {
     const material = held.deref()
     if (material) material.needsUpdate = true

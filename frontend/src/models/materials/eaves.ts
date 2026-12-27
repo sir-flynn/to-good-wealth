@@ -10,10 +10,10 @@ const LEAST_FALL = 0.09
 const CLEAR = 2
 const SIDES = [[CLEAR, 0], [-CLEAR, 0], [0, CLEAR], [0, -CLEAR]] as const
 
-/** Places along the edges of roofs, decks and walls where water would run off, and how far below each the next surface is. */
+/** Places along the edges of roofs, decks and walls, though not of a cut block of sea, where water would run off, and how far below each the next surface is. */
 export function eavesOf(shelter: Shelter | undefined): Eaves {
   if (!shelter) return { spots: new Float32Array(), falls: new Float32Array() }
-  const { values, columns, rows, span: [x0, z0, width, depth] } = shelter
+  const { values, pools, columns, rows, span: [x0, z0, width, depth] } = shelter
   const topAt = (column: number, row: number) =>
     column < 0 || row < 0 || column >= columns || row >= rows ? 0 : Math.max(0, DataUtils.fromHalfFloat(values[(row * columns + column) * 2]))
   const random = seeded(columns * 77 + rows)
@@ -21,7 +21,7 @@ export function eavesOf(shelter: Shelter | undefined): Eaves {
   for (let row = 0; row < rows; row++) {
     for (let column = 0; column < columns; column++) {
       const top = topAt(column, row)
-      if (top < LEAST_FALL) continue
+      if (top < LEAST_FALL || pools[row * columns + column]) continue
       for (const [dx, dz] of SIDES) {
         const fall = top - topAt(column + dx, row + dz)
         // a pole is all edge, and no water gathers on it

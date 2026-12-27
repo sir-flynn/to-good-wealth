@@ -1,8 +1,11 @@
 import { type BufferGeometry, DataUtils } from 'three'
+import { PATTERN } from './finish'
 
 /** A model seen from straight above, as pairs of half floats: how high the topmost surface is, and how flat and open it is there. */
 export interface Shelter {
   values: Uint16Array<ArrayBuffer>
+  /** 1 for each place where that surface is itself water. */
+  pools: Uint8Array<ArrayBuffer>
   columns: number
   rows: number
   /** The corner with the least x and z, and the reach along each. */
@@ -21,8 +24,8 @@ const NOTHING = -100
 /** Leaves drip, so whatever is green keeps nothing dry. */
 const isLeaf = (r: number, g: number, b: number) => g > r && g > b
 
-function drawTops({ attributes: { position, color }, index }: BufferGeometry, tops: Float32Array, { columns, rows, span: [x0, z0, width, depth] }: Shelter) {
-  const [at, tint, corners] = [position.array, color.array, index!.array]
+function drawTops({ attributes: { position, color, surface }, index }: BufferGeometry, tops: Float32Array, { pools, columns, rows, span: [x0, z0, width, depth] }: Shelter) {
+  const [at, tint, finishes, corners] = [position.array, color.array, surface.array, index!.array]
   const [toColumn, toRow] = [columns / width, rows / depth]
   for (let t = 0; t < corners.length; t += 3) {
     const [a, b, c] = [corners[t] * 3, corners[t + 1] * 3, corners[t + 2] * 3]
@@ -32,6 +35,7 @@ function drawTops({ attributes: { position, color }, index }: BufferGeometry, to
     const [cx, cy, cz] = [(at[c] - x0) * toColumn, at[c + 1], (at[c + 2] - z0) * toRow]
     const area = (bx - ax) * (cz - az) - (cx - ax) * (bz - az)
     if (Math.abs(area) < 1e-6) continue // a wall
+    const pool = Number(finishes[corners[t] * 4 + 3] === PATTERN.water)
     // cell centres lie at halves
     const lastColumn = Math.min(columns - 1, Math.floor(Math.max(ax, bx, cx) - 0.5))
     const lastRow = Math.min(rows - 1, Math.floor(Math.max(az, bz, cz) - 0.5))
@@ -42,7 +46,10 @@ function drawTops({ attributes: { position, color }, index }: BufferGeometry, to
         const v = ((bx - ax) * (z - az) - (x - ax) * (bz - az)) / area
         if (u < 0 || v < 0 || u + v > 1) continue
         const cell = row * columns + column
-        tops[cell] = Math.max(tops[cell], ay + u * (by - ay) + v * (cy - ay))
+        const top = ay + u * (by - ay) + v * (cy - ay)
+        if (top <= tops[cell]) continue
+        tops[cell] = top
+        pools[cell] = pool
       }
     }
   }
@@ -69,8 +76,9 @@ export function castShelter(solid: BufferGeometry, glass: BufferGeometry | null)
   const [width, depth] = [Math.max(max.x - min.x, CELL), Math.max(max.z - min.z, CELL)]
   const cell = Math.max(CELL, width / MOST_CELLS, depth / MOST_CELLS)
   const [columns, rows] = [Math.ceil(width / cell), Math.ceil(depth / cell)]
-  const shelter: Shelter = { values: new Uint16Array(columns * rows * 2), columns, rows, span: [min.x, min.z, width, depth] }
-  const tops = new Float32Array(columns * rows).fill(NOTHING)
+  const cells = columns * rows
+  const shelter: Shelter = { values: new Uint16Array(cells * 2), pools: new Uint8Array(cells), columns, rows, span: [min.x, min.z, width, depth] }
+  const tops = new Float32Array(cells).fill(NOTHING)
   for (const part of [solid, glass]) if (part) drawTops(part, tops, shelter)
   for (let row = 0; row < rows; row++) {
     for (let column = 0; column < columns; column++) {

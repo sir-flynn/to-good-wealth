@@ -6,10 +6,10 @@ import { eavesOf } from './eaves'
 const SIZE = 20
 
 /** Ground one unit across with something standing on it, given as a height for each cell. */
-function seenFromAbove(topAt: (column: number, row: number) => number): Shelter {
+function seenFromAbove(topAt: (column: number, row: number) => number, pool = 0): Shelter {
   const values = Uint16Array.from({ length: SIZE * SIZE * 2 }, (_, i) =>
     i % 2 ? 0 : DataUtils.toHalfFloat(topAt((i / 2) % SIZE, Math.floor(i / 2 / SIZE))))
-  return { values, columns: SIZE, rows: SIZE, span: [0, 0, 1, 1] }
+  return { values, pools: new Uint8Array(SIZE * SIZE).fill(pool), columns: SIZE, rows: SIZE, span: [0, 0, 1, 1] }
 }
 
 const isRoof = (column: number, row: number) => column >= 5 && column < 15 && row >= 5 && row < 15
@@ -31,6 +31,10 @@ it.each([
   ['a pole', (column: number, row: number) => (column === 9 && row === 9 ? 1 : 0)],
 ])('leaves %s without drips', (_, topAt) => {
   expect(eavesOf(seenFromAbove(topAt)).falls).toHaveLength(0)
+})
+
+it('has none along a block of the sea', () => {
+  expect(eavesOf(seenFromAbove((column, row) => (isRoof(column, row) ? 0.5 : 0.05), 1)).falls).toHaveLength(0)
 })
 
 it('has none for a model nobody has looked at from above', () => {

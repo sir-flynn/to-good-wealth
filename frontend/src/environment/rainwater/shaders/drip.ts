@@ -18,9 +18,9 @@ void main() {
   vec3 side = normalize(vec3(toEye.z, 0., -toEye.x));
   across = position.xy * 2.;
   // no thinner than a pixel, but fainter instead
-  float width = max(.012, length(toEye) * .0011);
-  strength = falls * .012 / width;
-  at += (side * position.x * width + vec3(0., position.y * (.03 + .06 * age), 0.)) * falls;
+  float width = max(.008, length(toEye) * .0011);
+  strength = falls * .008 / width;
+  at += (side * position.x * width + vec3(0., position.y * (.02 + .13 * age), 0.)) * falls;
   gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.);
 }`
 
@@ -29,7 +29,9 @@ uniform vec3 horizon;
 varying vec2 across;
 varying float strength;
 void main() {
-  gl_FragColor = vec4(horizon * .9 + .22, max(0., 1. - dot(across, across)) * .75 * strength);
+  // a bright thread with faint edges, lit by the sky and so no brighter than it
+  float body = max(0., 1. - dot(across, across));
+  gl_FragColor = vec4(horizon * 1.25, body * body * .45 * strength);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`

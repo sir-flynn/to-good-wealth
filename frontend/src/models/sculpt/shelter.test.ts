@@ -1,12 +1,13 @@
 import { DataUtils } from 'three'
 import { expect, it } from 'vitest'
 import { box } from './box'
-import { finish } from './finish'
+import { finish, PATTERN } from './finish'
 import { Sculptor } from './Sculptor'
 import { castShelter } from './shelter'
 
 const stone = finish('#8f7a93', 0.75)
 const leaf = finish('#6a785f', 0.9)
+const water = finish('#4d4c80', 0.1, { pattern: PATTERN.water })
 
 /** A two by two terrace with a roof over its left half and a tree over its right. */
 function garden() {
@@ -35,4 +36,14 @@ it('lets rain through leaves', () => {
 it('finds room for a puddle in the middle of a surface but not along its edge', () => {
   expect(look(0.5, 0).open).toBe(1)
   expect(look(0.995, 0).open).toBeLessThan(0.7)
+})
+
+it('knows water from what stands in it', () => {
+  const s = new Sculptor()
+  box(s, [-1, 1], [0, 0.4], [-1, 1], water)
+  box(s, [-1, 0], [0.4, 0.6], [-1, 1], stone)
+  const { pools, columns, rows } = castShelter(s.build(), null)
+  const middle = Math.floor(rows / 2) * columns
+  expect(pools[middle + Math.floor(columns * 0.25)]).toBe(0)
+  expect(pools[middle + Math.floor(columns * 0.75)]).toBe(1)
 })

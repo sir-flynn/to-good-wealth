@@ -18,14 +18,15 @@ export const waterVertexBody = /* glsl */ `
 vWaterPlace = position;
 vWaterFace = normal;
 #if WATER_GRADE > 0
-vWaterTurn = normalize(modelMatrix[0].xz);
+// a die can land with its own x axis bolt upright, which points no way at all across the ground
+vWaterTurn = normalize(modelMatrix[0].xz + vec2(1e-6, 0.));
 #endif
 `
 
 /** What a kind of surface says about itself, and the tools it may say it with. */
 export const waterHead = /* glsl */ `
 uniform vec4 uRainwater;
-uniform vec3 uWindowLight;
+uniform vec3 uWindowLight, uSkyline;
 uniform sampler2D uHollows;
 varying vec3 vWaterPlace;
 varying vec3 vWaterFace;
@@ -91,10 +92,11 @@ if (uRainwater.x + uRainwater.y > .002) {
       totalEmissiveRadiance *= 1. - .35 * waterPond;
 #if WATER_GRADE > 1
       if (waterPond > .01) {
-        // the edge of the water is rounded like a drop's, which bends what it mirrors into a line of light, until it is too fine to draw
+        // the edge of the water is rounded like a drop's, which bends what it mirrors into a line of light. From afar
+        // only the light is drawn, a pixel wide, and not in the joints and gaps, where it would break up into dots
         float near = 1. - smoothstep(.007, .02, footprint);
-        float line = max(.009, footprint * 1.3), inwards = over * footprint / max(steps, footprint * .4);
-        waterLip = smoothstep(line, line * .4, abs(inwards - line * .6)) * .009 / line * near;
+        float line = max(.009, footprint * mix(2.2, 1.3, near)), inwards = over * footprint / max(steps, footprint * .4);
+        waterLip = smoothstep(line, line * .4, abs(inwards - line * .6)) * mix(.6 * smoothstep(3., 1.5, steps / footprint), .009 / line, near);
         waterUp = waterBend(waterAcross, waterDown, waterUp, climb * max(0., 1. - max(over, 0.) / .04) * near * .45 / ground.scale);
       }
 #endif

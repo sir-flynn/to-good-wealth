@@ -1,5 +1,6 @@
 const STEPS = { clear: 12, blurred: 7 }
-const HALVINGS = 3
+/** Any fewer, and a wall close to the water shows in it as a stack of stripes. */
+const HALVINGS = 6
 
 /**
  * What a ray from a wet surface meets, looked up in the picture of the frame before: the colour, and in w how sure it is,

@@ -17,6 +17,7 @@ WaterGround waterGround(vec3 place, vec3 face, float rise) {
   float open = 1. - smoothstep(.02, .06, top.r - place.y);
   float leaf = smoothstep(0., .015, vColor.g - max(vColor.r, vColor.b));
   bool pool = kind == ${PATTERN.water};
+  if (kind == ${PATTERN.snow}) return WaterGround(open, 0., 0., .12, .22, 0., uWaterScale);
   float gap = .07; // small things have small hollows, which fill sooner
   if (kind == ${PATTERN.timber}) {
     // the boards the timber pattern draws, whose gaps hold the water

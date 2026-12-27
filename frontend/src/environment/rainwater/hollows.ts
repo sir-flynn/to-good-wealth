@@ -32,6 +32,9 @@ export function hollowsAt(size: number): Float32Array {
   })
 }
 
+/** Level ground, for as long as no puddles are drawn. */
+export const createLevelGround = () => new DataTexture(new Uint16Array(1), 1, 1, RedFormat, HalfFloatType)
+
 /** Worked out once, as every wet point on the screen would otherwise do it again in every frame. */
 export function createHollows(): DataTexture {
   const texture = new DataTexture(Uint16Array.from(hollowsAt(SIZE), DataUtils.toHalfFloat), SIZE, SIZE, RedFormat, HalfFloatType)
