@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { GameState, Roll } from '../../net/protocol'
 import { DICE_MS } from '../../scene/timing'
 import text from '../common/text.module.css'
-import { rolled } from '../logic/dice'
+import { rolled, usedExtra } from '../logic/dice'
 import { Dice } from './Dice'
 import { Stage } from './Stage'
 
@@ -23,6 +23,7 @@ export function MovingStage({ state, roll, myId }: Props) {
   return (
     <Stage title={`${mine ? 'You' : name} rolled ${rolled(roll)}`}>
       <Dice values={roll.dice} />
+      {usedExtra(roll) && <p className={text.quiet}>Extra dice, for giving to a good cause.</p>}
       {place && <p className={text.body}>Heading for {place.place?.name ?? place.label}</p>}
     </Stage>
   )

@@ -7,10 +7,9 @@ import { InsuranceNews } from '../insurance/InsuranceNews'
 import { InvestorNews } from '../investor/InvestorNews'
 import { creditNews } from '../logic/credit'
 import { isCrowded, openDecisions } from '../logic/decisions'
-import { diceChoices } from '../logic/dice'
+import { diceChoices, extraDice } from '../logic/dice'
 import { repayHint, rollHint } from '../logic/hints'
 import { pensionHint } from '../logic/pension'
-import { plural } from '../logic/words'
 import { RateNews } from '../rates/RateNews'
 import { HotelNews } from '../residency/HotelNews'
 import { PartnerNews } from '../romance/PartnerNews'
@@ -47,6 +46,11 @@ export function RollStage({ me, state, act, busy }: Props) {
     >
       <Decisions state={state} me={me} act={act} busy={busy} />
       {justEscaped && <EscapeNote me={me} />}
+      {boosted && (
+        <p className={text.note}>
+          {extraDice(me)} Choose how many to roll.
+        </p>
+      )}
       {!deciding && <p className={text.body}>{rollHint(me, state)}</p>}
       <FameNews state={state} me={me} />
       <PartnerNews state={state} me={me} />
@@ -57,11 +61,6 @@ export function RollStage({ me, state, act, busy }: Props) {
       {!deciding && repay && <p className={text.quiet}>{repay}</p>}
       {!deciding && pension && <p className={text.quiet}>{pension}</p>}
       {!inPanel && <InvestorNews state={state} me={me} />}
-      {boosted && (
-        <p className={text.note}>
-          Choose how many dice to roll. Extra dice for {plural(me.boostTurns, 'more turn')}.
-        </p>
-      )}
     </Stage>
   )
 }

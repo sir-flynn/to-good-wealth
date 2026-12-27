@@ -1,0 +1,29 @@
+import { money } from '../../net/money'
+import type { Missed, Player } from '../../net/protocol'
+import { listOf, plural } from './words'
+
+const NAMED = 3
+const MOVING_ON = 5 // seconds; the server takes less than this between the moves it makes for somebody
+
+export const isAway = ({ bot, connected }: Player) => !bot && !connected
+
+/** What the others are told while the game waits for somebody who has dropped, and then plays for them. */
+export const awayNews = ({ name }: Player, playedFor: boolean) =>
+  playedFor ? `Playing for ${name} until they are back` : `${name} has lost their connection. Playing on without them in`
+
+/** Whether the wait for somebody who has dropped is over. */
+export function isPlayedFor({ missed }: Player, seconds: number | null): boolean {
+  const begun = Boolean(missed && (missed.turns > 0 || missed.offers.length > 0))
+  return seconds === null || (begun && seconds <= MOVING_ON)
+}
+
+/** What a player hears when they are back. */
+export function missedNews({ turns, offers, before, after }: Missed): string[] {
+  const more = offers.length - NAMED
+  const named = more > 0 ? [...offers.slice(0, NAMED), `${more} more`] : offers
+  return [
+    turns > 0 ? `${plural(turns, 'turn was', 'turns were')} taken for you.` : '',
+    offers.length > 0 ? `${plural(offers.length, 'offer was', 'offers were')} turned down for you: ${listOf(named)}.` : '',
+    before === after ? 'Your cash has not changed.' : `Your cash went from ${money(before)} to ${money(after)}.`,
+  ].filter(Boolean)
+}

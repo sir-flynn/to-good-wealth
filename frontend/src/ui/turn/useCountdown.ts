@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 
-const SHOWN_FOR = 20
+export const LAST_SECONDS = 20
 
-/** Whole seconds left, only in the last twenty; otherwise null. */
-export function useCountdown(deadline: number): number | null {
+/** Whole seconds left, only once there are few enough of them to matter; otherwise null. */
+export function useCountdown(deadline: number, from = LAST_SECONDS): number | null {
   const [now, setNow] = useState(Date.now)
 
   useEffect(() => {
@@ -15,5 +15,5 @@ export function useCountdown(deadline: number): number | null {
 
   if (!deadline) return null
   const left = Math.ceil((deadline - now) / 1000)
-  return left > 0 && left <= SHOWN_FOR ? left : null
+  return left > 0 && left <= from ? left : null
 }

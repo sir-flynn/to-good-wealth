@@ -5,6 +5,7 @@ import { CardStage } from '../card/CardStage'
 import { openDecisions } from '../logic/decisions'
 import styles from './ActionPanel.module.css'
 import { ChooseStage } from './ChooseStage'
+import { MissedNote } from './MissedNote'
 import { MOVE_PANEL } from './movePanel'
 import { MovingStage } from './MovingStage'
 import { RollStage } from './RollStage'
@@ -36,6 +37,7 @@ export function ActionPanel({ state, me, moving }: Props) {
   return (
     <section ref={ref} id={MOVE_PANEL} className={styles.panel} tabIndex={-1} aria-label={needed ? 'Your move' : 'Current move'}>
       <div ref={content} className={styles.content}>
+        <MissedNote me={me} />
         {moving && state.lastRoll && <MovingStage key={state.lastRoll.seq} state={state} roll={state.lastRoll} myId={me.id} />}
         {stage === 'roll' && mine && <RollStage key={key} me={me} state={state} act={act} busy={busy} />}
         {stage === 'choose' && mine && <ChooseStage state={state} myId={me.id} act={act} busy={busy} />}

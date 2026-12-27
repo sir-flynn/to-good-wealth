@@ -92,6 +92,37 @@ describe('the current move', () => {
   })
 })
 
+describe('coming back after dropping out', () => {
+  const missed = { turns: 2, offers: ['Wobbly Shelf Co', 'A flat'], before: 12_000, after: 9400 }
+  const panel = (who: Player, patch: Partial<GameState> = {}, others = [bea]) =>
+    read(<ActionPanel state={state([who, ...others], { phase: 'roll', ...patch })} me={who} moving={false} />)
+
+  it('says what was done for a player while they were away', () => {
+    const page = panel(player({ missed }))
+    for (const words of ['While you were away', '2 turns were taken for you. 2 offers were turned down for you: Wobbly Shelf Co and A flat. Your cash went from £12,000 to £9,400.']) expect(page).toContain(words)
+    expect(panel(player({ missed: { ...missed, turns: 0, offers: [] } }))).not.toContain('While you were away')
+  })
+  it('tells the others how long they are waiting for somebody who has dropped, then that they are played for', () => {
+    const gone = { ...bea, connected: false, missed: { ...missed, turns: 0, offers: [] } }
+    const wait = (seconds: number, patch: Partial<Player> = {}) => panel(player(), { turnId: 'bea', deadline: Date.now() + seconds * 1000 }, [{ ...gone, ...patch }])
+    expect(wait(140)).toMatch(/Bea has lost their connection. Playing on without them in 1[34]\ds/)
+    expect(wait(2, { missed })).toMatch(/Playing for Bea until they are back $/)
+    expect(wait(140)).not.toContain('about to roll')
+    expect(wait(140, { connected: true })).toContain('Waiting for Bea')
+  })
+})
+
+describe('extra dice', () => {
+  const giver = (boostTurns: number) => player({ id: 'bea', name: 'Bea', boostTurns })
+  const page = (who: Player, myself: Player) => read(<ActionPanel state={state([giver(3), me], { phase: 'roll', turnId: who.id })} me={myself} moving={false} />)
+
+  it('say where they came from and how long they last, to everybody', () => {
+    for (const reader of [giver(3), me]) expect(page(giver(3), reader)).toContain('Extra dice for giving to a good cause: this turn and 2 more turns.')
+    expect(page(giver(3), giver(3))).toMatch(/Your turn Extra dice/) // first, so that no other advice can push it out of sight
+    expect(read(<ActionPanel state={state([giver(1)], { phase: 'roll', turnId: 'bea' })} me={giver(1)} moving={false} />)).toContain('this turn is the last')
+  })
+})
+
 describe('how to play', () => {
   const page = read(<HowToPlay onClose={() => {}} />)
 
@@ -175,9 +206,9 @@ describe('cards', () => {
     expect(turn([])).toContain('Your first month is paid for.')
     expect(turn([])).not.toContain('check out')
     const months = [{ text: 'Lovely towels.' }]
-    expect(turn(months)).toContain('£1,600 a month. Stay or check out.')
-    const opened = read(<StayChoice stay={{ ...residency, months, spent: 1600 }} {...idle} />)
-    for (const words of ['Lovely towels.', 'Check out, save £1,600 a month']) expect(opened).toContain(words)
+    expect(turn(months)).toContain('£1,600 a month. Stay on, or leave?')
+    const opened = read(<StayChoice stay={{ ...residency, months, spent: 1600 }} onStay={() => {}} {...idle} />)
+    for (const words of ['Lovely towels.', 'Stay on, £1,600 at your next payday', 'Leave the hotel, nothing more to pay']) expect(opened).toContain(words)
   })
   it('a brush with the public hides which answer is best, then says how it went', () => {
     const answers = ['Post it now', 'Go to bed']

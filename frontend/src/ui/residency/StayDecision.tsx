@@ -7,8 +7,8 @@ import { StayChoice } from './StayChoice'
 export function StayDecision({ me: { residency: stay }, act, busy }: DecisionProps) {
   if (!stay) return null
   return (
-    <Decision title={stay.place.name} detail={`${money(stay.cost)} a month. Stay or check out.`} sheet="Your stay">
-      <StayChoice stay={stay} act={act} busy={busy} />
+    <Decision title={stay.place.name} detail={`${money(stay.cost)} a month. Stay on, or leave?`} sheet="Your stay">
+      {(close) => <StayChoice stay={stay} onStay={close} act={act} busy={busy} />}
     </Decision>
   )
 }
