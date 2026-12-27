@@ -31,6 +31,10 @@
   font-weight: 600;
 }
 
+.backdrop[data-screen='reel'] .noScene {
+  display: none;
+}
+
 .loading {
   position: fixed;
   bottom: calc(32px + var(--safe-bottom));

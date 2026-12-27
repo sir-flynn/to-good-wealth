@@ -17,6 +17,7 @@ npm run build      # into dist/, which the Go server serves when STATIC_DIR poin
 | --- | --- |
 | `src/net` | The socket, seats and reconnecting, and the store everything reads. `protocol.ts` mirrors the server's `types.go`. |
 | `src/lobby` | The welcome panel and the lobby. |
+| `src/reel` | The introduction at `/about`, played on the real board with the real cards. See below. |
 | `src/privacy` | The page at `/privacy`. Change its words whenever what the game keeps, in the browser or on the server, changes. |
 | `src/ui` | Design tokens, the logo and everything drawn over the board in a game. |
 | `src/scene`, `src/environment`, `src/models`, `src/pieces` | The board, sky and weather, buildings and playing pieces. |
@@ -53,6 +54,19 @@ anything round. The basic tools under them (boxes, limbs, noise, the palette) ar
 A seat's token lives in `sessionStorage`, so a reload returns to the game and a second tab is a second player. It is also kept
 in `localStorage` for a tab that was closed and reopened; tabs ask each other which seats are in use before taking one.
 Invite links look like `/?room=K7QMR`.
+
+## The reel
+
+`/about` shows a newcomer how the game goes, one line at a time. `src/reel/script.ts` is all of it: what is on the board, where the camera
+stands, what is said, for how long, and what each press leads to. `projector.ts` runs it, `board.ts` lends it the store that everything on
+the board follows, and gives it back, and `shots.ts` places the camera. Nothing it does reaches the server.
+
+What it shows is what the rules do. `backend/internal/game/reel_test.go` plays each moment through the engine and holds `moments.json` to the
+result. After changing a rule, a card or the state's shape, write it again, then read the reel's words against it:
+
+```sh
+cd backend && go test ./internal/game -run Reel -update
+```
 
 ## New releases
 

@@ -1,0 +1,63 @@
+import { expect, it } from 'vitest'
+import { money } from '../net/money'
+import type { GameState } from '../net/protocol'
+import { rollMs } from '../scene/timing'
+import { momentOf, YOU } from './moments'
+import { type Beat, SCENES } from './script'
+
+const everyBeat = (beats: Beat[]): Beat[] => beats.flatMap((beat) => [beat, ...Object.values(beat.ask?.answers ?? {}).flatMap(everyBeat)])
+const ALL = SCENES.flatMap(everyBeat)
+const LINES = [...new Set(ALL.flatMap(({ words, meanwhile }) => [words, meanwhile ?? words]))]
+const you = (state: GameState) => state.players.find(({ id }) => id === YOU)!
+
+it.each(LINES)('says "%s" plainly', (line) => {
+  expect(line).not.toMatch(/[!\u2013\u2014]/)
+  expect(line).not.toMatch(/cashflow|rat race|fast track|doodad|rich dad|aqua/i)
+  expect(line.length).toBeLessThanOrEqual(52)
+})
+
+it('lasts about a minute and a quarter at most when left alone', () => {
+  let last: GameState | null = null
+  const play = (beats: Beat[]): number => beats.reduce((sum, { show, ms, cut, ask }) => {
+    const state = momentOf(show)
+    const roll = !cut && state.lastRoll && state.lastRoll.seq !== last?.lastRoll?.seq ? rollMs(state.lastRoll) : 0
+    last = state
+    return sum + roll + ms + (ask ? play(ask.answers[ask.idle]) : 0)
+  }, 0)
+  const seconds = SCENES.reduce((sum, scene) => sum + play(scene), 0) / 1000
+  expect(seconds).toBeGreaterThan(45)
+  expect(seconds).toBeLessThan(77)
+})
+
+it('quotes only figures that are true of the board at that moment', () => {
+  const said = (start: string) => {
+    const beat = ALL.find(({ words }) => words.startsWith(start))!
+    return { words: beat.words, state: momentOf(beat.show) }
+  }
+  const timeshare = said('You own February')
+  expect(timeshare.words).toContain(money(-timeshare.state.card!.cashflow!))
+  const left = said('Well spotted')
+  expect(left.words).toContain(money(momentOf('timeshare').card!.worth!))
+  const trailer = said('£380')
+  expect(you(trailer.state).finances.passive).toBe(380)
+  const bell = said('£60,000')
+  expect(you(bell.state).cash - you(momentOf('bell')).cash).toBe(60_000)
+  const out = said('£1,650')
+  expect(you(out.state).finances).toMatchObject({ passive: 1650, expenses: 1100 })
+  const dinner = said('The castle takes ten')
+  expect(you(dinner.state).stamps).toHaveLength(2)
+  expect(dinner.state.dreams.find(({ id }) => id === you(dinner.state).dreamId)!.stamps).toBe(10)
+  expect(you(momentOf('nearly')).stamps).toHaveLength(10)
+  const won = said('167')
+  expect(won.state.scores!.map(({ total }) => total)).toEqual([167, 163])
+  expect(won.state.winnerId).toBe(YOU)
+})
+
+it('gives the viewer something to press while a card is out, and an answer to everything the card offers', () => {
+  const asks = ALL.filter(({ ask }) => ask)
+  expect(asks.length).toBeGreaterThanOrEqual(2)
+  for (const { table, ask } of asks) {
+    expect(table).toBe(true)
+    expect(ask!.answers).toHaveProperty([ask!.idle])
+  }
+})

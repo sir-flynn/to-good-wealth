@@ -2,6 +2,8 @@ import { useState, type FormEvent } from 'react'
 import { invitedRoom, isWholeCode, tidyCode } from '../net/invite'
 import { useGame } from '../net/store'
 import { privacyLink } from '../privacy/address'
+import { useReelOpen } from '../reel/door'
+import { Invitation } from '../reel/Invitation'
 import { CornerTools } from '../settings/CornerTools'
 import { Logo } from '../ui/Logo'
 import { HelpButton } from '../ui/help/HelpButton'
@@ -24,6 +26,7 @@ export function Welcome() {
   const error = useGame((game) => game.error)
   const entry = useEntry()
   const [invited] = useState(invitedRoom)
+  const [entering] = useState(() => useReelOpen.getState().entering)
   const [code, setCode] = useState(invited)
   const joining = isWholeCode(code)
   const invitation = isWholeCode(invited) && !error // once it fails, the code can be corrected below
@@ -39,6 +42,7 @@ export function Welcome() {
 
         {connecting ? <Connecting /> : (
           <>
+            <Invitation className={styles.reel} />
             {error && <p role="alert" className={styles.error}>{error}</p>}
             <form className={styles.primary} onSubmit={submitting(() => (joining ? entry.join(code) : entry.create()))}>
               <Field
@@ -48,7 +52,7 @@ export function Welcome() {
                 problem={entry.problemWith('name')}
                 maxLength={NAME_LENGTH}
                 autoComplete="nickname"
-                autoFocus={layout === 'laptop'}
+                autoFocus={entering || layout === 'laptop'}
                 enterKeyHint="go"
                 onChange={(event) => entry.setName(event.target.value)}
               />

@@ -26,6 +26,12 @@
   color: var(--soft);
 }
 
+/* An offer to newcomers, quieter than the way into a game. */
+.reel {
+  width: 100%;
+  margin-top: 16px;
+}
+
 .error {
   margin-top: 14px;
   color: var(--lamplight);
@@ -155,6 +161,16 @@
 
   .pitch {
     display: none;
+  }
+
+  .reel {
+    position: absolute;
+    top: 20px;
+    right: calc(20px + var(--safe-right));
+    width: 164px;
+    margin: 0;
+    padding-inline: 8px;
+    font-size: 14px;
   }
 
   .primary {
