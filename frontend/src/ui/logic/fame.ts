@@ -1,4 +1,5 @@
 import type { GameState, Outcome, Player, Score, StyleId } from '../../net/protocol'
+import { isLastRound } from './closing'
 import { listOf, plural } from './words'
 
 export const signed = (change: number) => (change > 0 ? `+${change}` : `${change}`)
@@ -11,12 +12,13 @@ export function reputationNews({ change, reputation }: Outcome): string {
 /** How long is left, for everybody, once one player has their dream. */
 export function closingNews({ closing, players }: GameState): string {
   if (!closing) return ''
+  if (isLastRound({ closing, players })) return 'This is the last round.'
   const grinding = players.filter(({ ring }) => ring === 'inner').map(({ name }) => name)
   if (grinding.length > 0) {
     const early = closing.least > 1 ? `, and not for another ${plural(closing.least, 'round')} at least` : ''
     return `The game ends once ${listOf(grinding)} ${grinding.length === 1 ? 'has' : 'have'} left The Grind${early}. It ends in ${plural(closing.most, 'round')} whatever happens.`
   }
-  return closing.least > 1 ? `The game ends in ${plural(closing.least, 'round')}.` : 'This is the last round.'
+  return `The game ends in ${plural(closing.least, 'round')}.`
 }
 
 /** Where somebody's points came from. */

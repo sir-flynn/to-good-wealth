@@ -71,7 +71,8 @@ async function takeTurn(person) {
   const buttons = page.getByRole('region', { name: 'Your move' }).getByRole('button')
   if (!(await buttons.count())) return // still moving: waiting on a button now could press one that turns the dream down
   const win = buttons.filter({ hasText: /^Buy (?!it|a stake)/ })
-  const target = (await win.count()) ? win : state.phase === 'roll' ? buttons.filter({ hasText: /^Roll/ }).first() : buttons.last()
+  const news = buttons.filter({ hasText: /^Carry on$/ }) // about somebody else's dream, and in the way of the roll until it is read
+  const target = (await win.count()) ? win : (await news.count()) ? news : state.phase === 'roll' ? buttons.filter({ hasText: /^Roll/ }).first() : buttons.last()
   await target.click({ timeout: 1000 }).catch(() => {}) // the card may have moved on; look again
 }
 
@@ -153,8 +154,13 @@ async function play(browser, url) {
   let reader = first === ada ? bea : ada
   await button(reader, 'How to play').click()
   let questioned = false
+  let told = false
   await until(async () => {
     for (const person of [ada, bea]) {
+      if (!told && person.state.closing) {
+        await Promise.all([ada, bea].flatMap((each) => [see(each, /^(You won your|(Ada|Bea) won their) dream$/), see(each, 'Most points wins')]))
+        told = true
+      }
       if (person === reader) {
         if (!isTheirMove(person)) continue
         await answerCall(person)
@@ -170,6 +176,7 @@ async function play(browser, url) {
     return ada.state.phase === 'over'
   }, 'somebody to win', GAME_PATIENCE)
   assert(!reader, 'Nobody was called back from a sheet')
+  assert(told, 'Nobody was told what winning takes after the first dream')
   assert(questioned, 'Nobody was asked anything by the press')
 
   const [winner, other] = ada.state.winnerId === ada.id ? [ada, bea] : [bea, ada]

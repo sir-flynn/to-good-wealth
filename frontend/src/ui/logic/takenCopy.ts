@@ -29,7 +29,7 @@ export function takenCopy(card: Card, myId: string): string | null {
     case 'company':
       return companyNews(card)
     case 'dream':
-      return 'It is yours, but the game is not over. When it ends, the most points wins.'
+      return 'You won your dream. Now finish with the most points.'
     case 'meeting':
       return 'You are seeing each other. You will find out more at each payday.'
     case 'publicity':
