@@ -1,0 +1,16 @@
+.rates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.rates > button {
+  min-height: 50px;
+  padding: 4px 6px;
+}
+
+.added {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+}

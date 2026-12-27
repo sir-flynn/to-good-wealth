@@ -157,6 +157,8 @@ export interface Player {
   stamps: Stamp[]
   skipTurns: number
   boostTurns: number
+  /** Gifts people have yet to remember. Each halves one answer that loses 4 or more, once this player has their dream. */
+  goodwill?: number
   outerIncome: number
   escapedTurn: number // the turn on which they reached The Good Life, 0 before then
   finances: Finances
@@ -278,6 +280,8 @@ export interface Card {
   worth?: number
   /** How much of a compulsory cost insurance paid. */
   covered?: number
+  /** What a cause would get, where the cost is after tax relief. */
+  gift?: number
   /** Properties and businesses: a clue to the seller, the prices a player may offer once, and how that went. */
   seller?: string
   offers?: number[]
@@ -417,14 +421,22 @@ export interface Winner {
   points?: number
 }
 
-/** Rounds left once somebody has their dream. It ends when `least` has run out and nobody is left in The Grind, or when `most` has. */
-export interface Closing { least: number; most: number }
+/**
+ * Rounds left, counting this one: at least so many, more while anybody is still in The Grind, and at most so many. `firstId` had the
+ * first dream, even if they have since left.
+ */
+export interface Closing { least: number; most: number; worth?: Worth; firstId?: string }
+
+/** What there is still to earn, in points. Reputation is what a player starts with on the day they get their dream. */
+export interface Worth { freedom: number; stamp: number; reputation: number }
 
 export interface Score {
   playerId: string
   name: string
   freedom: number
   dream: number
+  dreamWorth?: number // what their dream brings, whether or not they have it yet
+  dreamTurn?: number // when they bought it, which outlives them leaving
   stamps: number
   reputation: number
   total: number

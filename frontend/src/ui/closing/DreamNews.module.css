@@ -1,0 +1,80 @@
+/* The one panel in the game that is lit up, because it is the one everybody has been playing for. */
+.won {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--lamplight);
+  color: var(--dusk);
+  font-weight: 600;
+}
+
+.won > div {
+  min-width: 0;
+}
+
+.icon {
+  flex: none;
+}
+
+.goal {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.facts li {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  align-items: baseline;
+  gap: 12px;
+  color: var(--soft);
+  line-height: 1.35;
+}
+
+.figure {
+  color: var(--lamplight);
+  font-size: 18px;
+  text-align: right;
+}
+
+@media (max-height: 760px) {
+  .won {
+    padding: 10px 14px;
+  }
+
+  .won h2 {
+    font-size: 18px;
+  }
+
+  .facts li {
+    font-size: 15px;
+  }
+}
+
+@media (max-height: 500px) {
+  .won {
+    padding: 6px 12px;
+    line-height: 1.3;
+  }
+
+  .icon {
+    display: none;
+  }
+
+  .won h2,
+  .goal {
+    font-size: 16px;
+  }
+
+  .facts {
+    gap: 5px;
+  }
+}

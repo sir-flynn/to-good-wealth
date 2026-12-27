@@ -27,12 +27,6 @@ export const canAfford = (me: Player, rate: number) =>
   rate <= (me.pension?.rate ?? 0) ||
   contribution(me.salary, rate).own <= me.finances.cashflow + (me.finances.pension ?? 0)
 
-export function rateLabel(salary: number, rate: number): string {
-  if (rate === 0) return 'Pay in nothing'
-  const { own, employer } = contribution(salary, rate)
-  return `${rate}%: ${money(own)} from you, ${money(employer)} from your employer`
-}
-
 function payoutAfter(pension: Pension, salary: number, growth: number): number {
   const { own, employer } = contribution(salary, pension.rate)
   let pot = pension.pot
@@ -47,13 +41,13 @@ export function forecast(pension: Pension, salary: number): string | null {
   if (isFull(pension)) return `The pot is full. It will pay you ${now} when you leave The Grind.`
   const [low, high] = [POOR_YEARS, KIND_YEARS].map((growth) => payoutAfter(pension, salary, growth))
   const range = low === high ? money(low) : `between ${money(low)} and ${money(high)}`
-  return `If you left today it would pay you ${now}. After ${AHEAD} more paydays like this, usually ${range}.`
+  return `Leave today and it pays you ${now}. After ${AHEAD} more paydays, usually ${range}.`
 }
 
 /** A nudge in a player's first few months, until they have made up their mind or let it go by. */
 export function pensionHint({ ring, pension }: Player): string | null {
   if (ring !== 'inner' || !pension || pension.rate > 0 || pension.own > 0 || pension.years > 2) return null
-  return 'Your job comes with a pension, and your employer will add to it. See Money and loans.'
+  return 'Your job comes with a pension, and your employer will add to it. See Money and loans, under Pension and cover.'
 }
 
 const difference = (amount: number) => `${money(Math.abs(amount))} ${amount < 0 ? 'less' : 'more'}`

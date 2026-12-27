@@ -14,13 +14,11 @@ export function CoverQuote({ quote, me, open, act, busy }: Props) {
   const afford = me.finances.cashflow >= quote.premium
   return (
     <div className={styles.cover}>
-      <p className={styles.name}><strong>{quote.name}</strong><span className={text.body}>{quote.about}</span></p>
-      <p className={text.quiet}>The small print: {quote.print}</p>
+      <p><strong>{quote.name}.</strong> {quote.about} <span className={text.quiet}>{quote.print}</span></p>
       <FactList facts={quoteFacts(quote)} />
-      <p className={text.body}>{withoutCover(quote, me)}</p>
+      <p className={text.body}>{withoutCover(quote, me)} Rolling turns it down.</p>
       {open && afford && <Button disabled={busy} onClick={() => act({ type: 'insure' })}>Take cover for {money(quote.premium)} a month</Button>}
       {open && !afford && <p className={text.quiet}>That premium would leave you losing money every month.</p>}
-      <p className={text.quiet}>The quote stands until you roll. Rolling turns it down, and later you will hear how it would have gone.</p>
     </div>
   )
 }

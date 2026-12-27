@@ -1,14 +1,18 @@
 import type { GameState, Player } from '../../net/protocol'
 import text from '../common/text.module.css'
-import { closingNews, signed } from '../logic/fame'
+import { lastTurn } from '../logic/closing'
+import { signed } from '../logic/fame'
 
-/** At the start of a turn: what has reached the papers since the last one, and how long the game has to run. */
+/** At the start of a turn: whether it is the last, what people make of a player who has just become known, and what has reached the papers. */
 export function FameNews({ state, me }: { state: GameState; me: Player }) {
-  const news = me.fame?.news
+  const { fame } = me
+  const last = lastTurn(state, me)
+  const newlyKnown = fame && fame.past.length === 0
   return (
     <>
-      {news && <p className={text.body}>{news.text} <strong>Reputation {signed(news.change)}.</strong></p>}
-      {state.closing && <p className={text.quiet}>{closingNews(state)}</p>}
+      {last && <p className={text.note}>{last}</p>}
+      {newlyKnown && <p className={text.quiet}>People know who you are now. {fame.name}: {fame.why.charAt(0).toLowerCase() + fame.why.slice(1)}</p>}
+      {fame?.news && <p className={text.body}>{fame.news.text} <strong>Reputation {signed(fame.news.change)}.</strong></p>}
     </>
   )
 }

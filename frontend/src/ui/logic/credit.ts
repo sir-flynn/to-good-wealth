@@ -42,14 +42,16 @@ export function nextBand(player: Player): string {
   const next = BANDS[BANDS.indexOf(band) + 1]
   if (!next) return 'The bank has no better price than this.'
   const points = next.from - score
-  const gain = `${points} more ${points === 1 ? 'point' : 'points'} would make it ${next.name}, and take ${money(band.margin - next.margin)} a month off every ${money(LOAN_STEP)} you owe the bank.`
+  const gain = `${points} more ${points === 1 ? 'point' : 'points'} would make it ${next.name}, and save ${money(band.margin - next.margin)} a month on each ${money(LOAN_STEP)}.`
   if (score >= FAIR_FROM) return gain
   const paydays = Math.ceil(points / RECOVERY)
   return `${gain} ${paydays === 1 ? 'One payday' : `${paydays} paydays`} without being forced to borrow will do it.`
 }
 
+export interface Mark { key: string; why: string; /** The bank's thoughts on it. */ more: string; change: number }
+
 /** What moved the score, newest first. The same habit several times running is said once, with what it came to. */
-export function recentMarks({ marks }: Credit): { key: string; why: string; change: number }[] {
+export function recentMarks({ marks }: Credit): Mark[] {
   const runs: { key: string; why: string; change: number; times: number }[] = []
   for (const { turn, change, why } of [...marks].reverse()) {
     const last = runs.at(-1)
@@ -58,7 +60,10 @@ export function recentMarks({ marks }: Credit): { key: string; why: string; chan
       last.times++
     } else runs.push({ key: `${turn} ${why}`, why, change, times: 1 })
   }
-  return runs.map(({ key, why, change, times }) => ({ key, change, why: times > 1 ? `${why} That is ${times} times running.` : why }))
+  return runs.map(({ key, why, change, times }) => {
+    const [first, ...rest] = why.split(/(?<=\.) /)
+    return { key, change, why: `${first.replace(/\.$/, '')}${times > 1 ? `, ${times} times running` : ''}`, more: rest.join(' ') }
+  })
 }
 
 /** What the score has been worth so far, in pounds. Null until it has made a difference. */

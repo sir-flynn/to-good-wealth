@@ -152,12 +152,14 @@ func TestSplurgeAndGiving(t *testing.T) {
 
 	p.Cash = 5_000
 	g.moveInner(p, 2)
+	equal(t, "with the tax back", g.state.Card.Gift, 375)
 	do(t, g, p, Action{Type: "buy"})
 	equal(t, "a tenth of salary", p.Cash, 4_700)
 	equal(t, "stamp", p.Stamps[1].Name, stampGaveBack)
-	equal(t, "boost", p.BoostTurns, 3)
+	equal(t, "boost", p.BoostTurns, boostTurnsGiven)
 	g.give(p)
 	equal(t, "stamps are unique", len(p.Stamps), 2)
+	equal(t, "each gift is remembered", p.Goodwill, 2)
 }
 
 func TestDiceRules(t *testing.T) {

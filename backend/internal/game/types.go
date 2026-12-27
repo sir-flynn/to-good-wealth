@@ -176,6 +176,7 @@ type Player struct {
 	Stamps      []Stamp   `json:"stamps"`
 	SkipTurns   int       `json:"skipTurns"`
 	BoostTurns  int       `json:"boostTurns"`
+	Goodwill    int       `json:"goodwill,omitempty"` // gifts people have yet to remember, one for each answer that loses 4 or more once they are known
 	OuterIncome int       `json:"outerIncome"`
 	EscapedTurn int       `json:"escapedTurn"`
 	Finances    Finances  `json:"finances"`
@@ -244,6 +245,7 @@ type Card struct {
 	Stage     int    `json:"stage,omitempty"`
 	Gain      int    `json:"gain,omitempty"`
 	Covered   int    `json:"covered,omitempty"` // how much of a compulsory cost insurance paid
+	Gift      int    `json:"gift,omitempty"`    // what a cause would get, where Cost is after tax relief
 	// For properties and businesses: a clue to the seller, the prices a player may try, how that went and, only once the deal is
 	// settled, the least the seller would have taken.
 	Seller string  `json:"seller,omitempty"`
@@ -510,8 +512,17 @@ type Winner struct {
 // Closing counts down the rounds left once somebody has their dream. The game ends when Least has run out and nobody is left in
 // The Grind, or when Most has.
 type Closing struct {
-	Least int `json:"least"`
-	Most  int `json:"most"`
+	Least   int    `json:"least"`
+	Most    int    `json:"most"`
+	Worth   Worth  `json:"worth"`
+	FirstID string `json:"firstId"` // who had the first dream, even if they have since left
+}
+
+// Worth is what there is still to earn before the end, in points. What a dream brings differs, and is in each player's score.
+type Worth struct {
+	Freedom    int `json:"freedom"`
+	Stamp      int `json:"stamp"`
+	Reputation int `json:"reputation"` // to begin with, on the day a player gets their dream
 }
 
 type Score struct {
@@ -519,6 +530,8 @@ type Score struct {
 	Name       string `json:"name"`
 	Freedom    int    `json:"freedom"`
 	Dream      int    `json:"dream"`
+	DreamWorth int    `json:"dreamWorth"` // what their dream brings, whether or not they have it yet
+	DreamTurn  int    `json:"dreamTurn,omitempty"`
 	Stamps     int    `json:"stamps"`
 	Reputation int    `json:"reputation"`
 	Total      int    `json:"total"`

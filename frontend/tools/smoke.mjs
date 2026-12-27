@@ -1,5 +1,6 @@
 // Plays a shortened game in a real browser against the real server: npm run smoke
-// Two people join by link, buy their dreams and answer the press. One wins and leaves, the other reloads, and is still able to start again.
+// First, somebody new watches the reel at /about, presses what it offers and is left with a working way into a game.
+// Two people join by link, one is called back from the rules when their turn comes, and both buy their dreams and answer the press. One wins and leaves, the other reloads, and is still able to start again.
 import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
 import { mkdtempSync, rmSync } from 'node:fs'
@@ -62,15 +63,25 @@ async function sitDown(browser, name, viewport) {
 const button = ({ page }, name) => page.getByRole('button', { name })
 const see = ({ page }, words) => page.getByText(words).first().waitFor()
 
+const isTheirMove = ({ state, id }) => state.phase !== 'over' && (state.phase === 'card' ? state.waiting.includes(id) : state.turnId === id)
+
 /** Presses the last button on offer, which always moves the game on, or buys the dream when that is possible. */
-async function takeTurn({ page, state, id }) {
-  const theirs = state.phase === 'card' ? state.waiting.includes(id) : state.turnId === id
-  if (state.phase === 'over' || !theirs) return
+async function takeTurn(person) {
+  if (!isTheirMove(person)) return
+  const { page, state } = person
   const buttons = page.getByRole('region', { name: 'Your move' }).getByRole('button')
   if (!(await buttons.count())) return // still moving: waiting on a button now could press one that turns the dream down
   const win = buttons.filter({ hasText: /^Buy (?!it|a stake)/ })
-  const target = (await win.count()) ? win : state.phase === 'roll' ? buttons.filter({ hasText: /^Roll/ }).first() : buttons.last()
+  const news = buttons.filter({ hasText: /^Carry on$/ }) // about somebody else's dream, and in the way of the roll until it is read
+  const target = (await win.count()) ? win : (await news.count()) ? news : state.phase === 'roll' ? buttons.filter({ hasText: /^Roll/ }).first() : buttons.last()
   await target.click({ timeout: 1000 }).catch(() => {}) // the card may have moved on; look again
+}
+
+/** Somebody reading a sheet when their move comes is told so inside it, and one press takes them there. */
+async function answerCall({ page }) {
+  const sheet = page.getByRole('dialog', { name: 'How to play' })
+  await sheet.getByRole('button', { name: /^(Go and|See the)/ }).click()
+  await sheet.waitFor({ state: 'detached' })
 }
 
 /** On a small phone on its side, the lobby's tabs share a line with the mute button. */
@@ -92,14 +103,16 @@ async function checkQuestion({ page, state: { card } }) {
   const answer = (name) => move.getByRole('button', { name, exact: true })
   const ends = async (what) => {
     const box = await what.boundingBox()
-    return box ? { top: box.y, bottom: box.y + box.height } : { top: NaN, bottom: NaN } // fits nowhere, so it is measured again once redrawn
+    return box && { top: box.y, bottom: box.y + box.height } // nothing while the panel is being laid out again
   }
   for (const [width, height, where] of [[1366, 650, 'a small laptop'], [667, 375, 'a small phone on its side']]) {
     await page.setViewportSize({ width, height })
     await until(async () => {
-      const [panel, story, first, last] = await Promise.all([
+      const parts = await Promise.all([
         move, move.getByText(card.body), answer(card.publicity.answers[0]), answer(card.publicity.answers.at(-1)),
       ].map(ends))
+      if (!parts.every(Boolean)) return false
+      const [panel, story, first, last] = parts
       return panel.top <= story.top && story.bottom <= first.top && last.bottom <= panel.bottom
     }, `the whole question to show on ${where}`)
   }
@@ -121,6 +134,44 @@ async function checkExplanation({ page, name }) {
   await page.setViewportSize(usual)
 }
 
+/** Opens the reel from the welcome screen and presses its buttons to the end. It keeps still in these browsers, so Next moves it on. */
+async function watchReel(browser, url) {
+  const eve = await sitDown(browser, 'Eve', { width: 1440, height: 900 })
+  const { page, problems } = eve
+  let sockets = 0
+  page.on('websocket', () => { sockets++ })
+  await page.goto(url)
+  await button(eve, /^New here/).click()
+  await page.waitForURL('**/about')
+  const presses = ['Roll the die', 'Leave it', 'Ring the bell', 'Go for dinner', /^Buy A winter/]
+  const card = page.locator('[data-live] button')
+  let pressed = 0
+  await until(async () => {
+    if (await button(eve, 'Watch again').isVisible()) return true
+    const wanted = pressed < presses.length && card.filter({ hasText: presses[pressed] })
+    if (wanted && await wanted.isVisible() && await wanted.isEnabled()) {
+      const words = () => page.locator('[aria-live]').textContent()
+      const before = await words()
+      await until(async () => { // a card that has only just come out ignores a press, in case it was meant for the last one
+        await wanted.click({ timeout: 1000 }).catch(() => {})
+        return (await words()) !== before
+      }, 'an answer to the press')
+      pressed++
+    } else if (!(await card.count())) await button(eve, 'Next').click()
+  }, 'the end of the reel')
+  assert.equal(pressed, presses.length, 'The reel did not offer everything there is to press')
+  assert.equal(sockets, 0, 'The reel opened a socket')
+  assert.equal(await page.title(), 'How it works | To Good Wealth')
+
+  await button(eve, 'Create a game').click()
+  await page.waitForURL(url)
+  await page.getByLabel('Your name').fill('Eve')
+  await button(eve, 'Create a game').click()
+  await until(() => eve.state?.phase === 'lobby', 'a lobby after the reel')
+  assert.deepEqual(problems, [], "Eve's console")
+  await page.context().close()
+}
+
 async function play(browser, url) {
   const ada = await sitDown(browser, 'Ada', { width: 1440, height: 900 })
   await ada.page.goto(url)
@@ -139,9 +190,21 @@ async function play(browser, url) {
 
   const first = [ada, bea].find(({ id }) => id === ada.state.turnId)
   await see(first, 'Welcome to The Good Life')
+  let reader = first === ada ? bea : ada
+  await button(reader, 'How to play').click()
   let questioned = false
+  let told = false
   await until(async () => {
     for (const person of [ada, bea]) {
+      if (!told && person.state.closing) {
+        await Promise.all([ada, bea].flatMap((each) => [see(each, /^(You won your|(Ada|Bea) won their) dream$/), see(each, 'Most points wins')]))
+        told = true
+      }
+      if (person === reader) {
+        if (!isTheirMove(person)) continue
+        await answerCall(person)
+        reader = null
+      }
       if (!questioned && facingThePress(person)) {
         await checkQuestion(person)
         await checkExplanation(person)
@@ -151,6 +214,8 @@ async function play(browser, url) {
     }
     return ada.state.phase === 'over'
   }, 'somebody to win', GAME_PATIENCE)
+  assert(!reader, 'Nobody was called back from a sheet')
+  assert(told, 'Nobody was told what winning takes after the first dream')
   assert(questioned, 'Nobody was asked anything by the press')
 
   const [winner, other] = ada.state.winnerId === ada.id ? [ada, bea] : [bea, ada]
@@ -174,6 +239,7 @@ let browser
 try {
   server = await startServer()
   browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+  await watchReel(browser, server.url)
   await play(browser, server.url)
   console.log('The whole journey works.')
 } finally {

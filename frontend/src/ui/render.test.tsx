@@ -5,6 +5,7 @@ import type { Card, GameState, Player } from '../net/protocol'
 import { CardStage } from './card/CardStage'
 import { card, holding, player, stamps, state } from './logic/testState'
 import { REAL_PLACES } from './help/content'
+import { ReputationStory } from './fame/ReputationStory'
 import { HowToPlay } from './help/HowToPlay'
 import { WinScreen } from './over/WinScreen'
 import { InterestRates } from './rates/InterestRates'
@@ -83,12 +84,27 @@ describe('the current move', () => {
     const page = read(<ActionPanel state={state([quoted], { phase: 'roll' })} me={quoted} moving={false} />)
     expect(page).toContain('The Full House £45 a month cover, until you roll.')
   })
+  it('offers a choice of dice for this turn alone', () => {
+    const giver = player({ boostTurns: 1 })
+    const page = read(<ActionPanel state={state([giver], { phase: 'roll' })} me={giver} moving={false} />)
+    expect(page).toContain('Choose your dice this turn.')
+    expect(page).not.toContain('more turn')
+  })
   it('welcomes a player to The Good Life on that turn only', () => {
     const out = player({ ring: 'outer', escapedTurn: 7, outerIncome: 400_000 })
     const page = (turnNo: number) => read(<ActionPanel state={state([out], { phase: 'roll', turnNo })} me={out} moving={false} />)
     expect(page(7)).toContain('Every payday now pays you £400,000')
     expect(page(8)).toContain('Your turn')
     expect(page(8)).not.toContain('Welcome')
+  })
+})
+
+describe('the reputation page', () => {
+  it('says how bad an answer must be before a gift is used', () => {
+    const fame = { reputation: 40, style: 'builder' as const, name: 'The builder', about: '', why: '', since: 1, past: [] }
+    const page = read(<ReputationStory fame={fame} goodwill={2} />)
+    expect(page).toContain('one answer that would lose 4 points or more')
+    expect(page).toContain('Gifts still to be remembered: 2.')
   })
 })
 
@@ -116,7 +132,7 @@ describe('interest rates', () => {
     expect(show({}, owner, false)).toContain('You can fix on your own turn.')
   })
   it('has nothing to sell once deals have closed, or to someone who owes nothing', () => {
-    expect(show({ offer: false })).toContain('next on offer in 12 rounds')
+    expect(show({ offer: false })).toContain('Next fixed deals In 12 rounds')
     expect(show({}, player())).not.toContain('Fix at')
   })
   it('comes up at the start of a turn only while there is a deal to take', () => {
@@ -217,12 +233,9 @@ describe('cards', () => {
     const fame = { reputation: 40, style: 'builder' as const, name: 'The builder', about: '', why: 'You bought one thing.', since: 1, past: [] }
     const bought = card({ kind: 'dream', title: 'Starbonne', body: 'A long way up.', cost: 7_000_000, taken: true })
     const closing = { closing: { least: 8, most: 14 } }
-    const page = show(bought, player({ ring: 'outer', fame }), closing)
-    for (const words of ['the most points wins', 'The game ends in 8 rounds.', 'The builder: you bought one thing.']) expect(page).toContain(words)
-    expect(page.indexOf('The game ends in 8 rounds.')).toBeLessThan(page.indexOf('A long way up.'))
     const watched = read(<CardStage card={bought} state={state([me, { ...bea, fame }], { turnId: 'bea', waiting: ['bea'], ...closing })} me={me} {...idle} />)
     expect(watched).toContain('The game ends once Marlowe has left The Grind')
-    expect(watched).not.toContain('you bought one thing')
+    expect(watched.indexOf('The game ends once')).toBeLessThan(watched.indexOf('A long way up.'))
   })
   it('several things to sell still leave a way to decline', () => {
     const owner = player({ holdings: [holding(), holding({ id: 'h2' })] })
@@ -230,6 +243,11 @@ describe('cards', () => {
   })
   it('a loan shows its monthly cost before it is taken', () => {
     expect(show(card({ kind: 'splurge', cost: 3400 }))).toMatch(/You are £400 short\. .*Borrow £1,000 for £100 a month/)
+  })
+  it('giving is never something to borrow for', () => {
+    const page = show(card({ kind: 'giving', cost: 3400, gift: 4250 }))
+    expect(page).toContain('You do not have it to spare today, and nobody is counting. Not now')
+    expect(page).not.toMatch(/Borrow|short/)
   })
   it('a covered bill says what insurance paid', () => {
     expect(show(card({ kind: 'bill', cost: 650, covered: 550 }))).toContain('Your insurance paid £550 of it, leaving £100.')

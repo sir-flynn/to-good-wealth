@@ -102,6 +102,12 @@ describe('momentOf', () => {
     expect(ids.filter((id) => id.startsWith('sting-'))).toEqual(['sting-escape'])
   })
 
+  it('rings once when a turn begins, and not again while it lasts', () => {
+    const mine = game({ turnNo: 2 })
+    expect(heard(change(game({ turnId: 'bea' }), mine))).toEqual(['sting-turn'])
+    expect(heard(change(mine, { ...mine, players: [player('me', { cash: 9000 }), player('bea')] }))).not.toContain('sting-turn')
+  })
+
   it('nudges a holder when somebody else\'s card needs an answer', () => {
     const before = game({ turnId: 'bea' })
     expect(heard(change(before, game({ turnId: 'bea', phase: 'card', card: card({ kind: 'market' }), waiting: ['bea', 'me'] })))).toEqual(

@@ -62,9 +62,9 @@ export function direct(): () => void {
   }
 
   const stopGame = useGame.subscribe((now, earlier) => {
-    if (now.status === 'reconnecting' && earlier.status === 'open') {
+    if (now.status !== 'open' && earlier.status === 'open') {
       schedule.clear()
-      audio.play('net-lost')
+      if (now.status === 'reconnecting') audio.play('net-lost')
     }
     if (now.status === 'open' && earlier.status === 'reconnecting') audio.play('net-back')
     if (now.status !== earlier.status || now.state !== earlier.state) {

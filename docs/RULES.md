@@ -80,7 +80,8 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   it and `marry` costs half a month's salary, or £50,000 in The Good Life. Clients are not told what somebody is really like until the wedding. Marrying somebody careful takes 8% off your
   living costs in The Grind, and somebody who is not adds 8%. The rest matters once you have your dream. There is no divorce, and nothing is lost by staying single.
 - **Bill**: compulsory cost.
-- **Giving**: optionally give 10% of salary for 3 boost turns and a "Gave back" stamp.
+- **Giving**: optionally give about 10% of salary for 1 boost turn, a "Gave back" stamp and goodwill (see In the public eye). The card's `cost` is after tax relief and
+  `gift` is what the cause gets: £125 for every £100. Passing costs nothing. The card tells anybody with a bank loan that clearing it first is a good answer too.
 - **Baby**: +1 child (max 3) adding `perChild` expense a month.
 - **Redundancy**: pay one month of total expenses, less any hotel bill, and miss 2 turns.
 - **Loans**: on your own turn (roll or card phase) borrow in 1,000s at 10% a month payment (at the opening interest rate and credit score), only while monthly cashflow would stay >= 0 with rates at their highest and a credit score one band lower.
@@ -146,7 +147,8 @@ A place that is also a dream on the board (same id) is never a venture, visit or
 - **Venture**: unowned: buy a stake for `price`, adds `income` to outerIncome and gains the stamp. Owned by another player: compulsory stay, pay
   10% of price to the owner (capped at your cash) and gain the stamp. Your own: free stay, gain the stamp.
 - **Visit**: pay `cost`, gain the stamp. Optional.
-- **Giving**: give 10% of cash (min 10,000) for a "Founded a good cause" stamp and 3 boost turns.
+- **Giving**: give half of `outerIncome`, whatever you have saved, for 1 boost turn, goodwill and a "Founded a good cause" stamp the first time. The cause gets £500 for every £300.
+  It costs far more than a stamp from a visit, so it is usually worth waiting until your dream is in sight.
 - **Setback**: lose a share of cash (25-50%).
 - **Dream**: if a move reaches or passes YOUR dream space and you can afford it with enough stamps, you stop there and may buy it.
 No loans out here.
@@ -170,9 +172,11 @@ Reputation starts at 40 and stays between 0 and 100.
   card say which this is. The result (from -10 to +6) is the same for everybody, and then your kind of public figure moves it by up to 3 either way: a joke suits a showman and puzzles people
   from a perfectionist, and a written statement suits a recluse and looks like hiding from a showman. Apologies, and dodging the question, work the same for nearly everybody.
   Not answering costs 4. The card then shows what happened, why, and what to take from it, and a second `done` ends the turn.
-- **What else counts**: the third answer running in the same manner, -3 (never for an apology). Each earlier loss of 4 or more makes the next loss a point worse, up to 3. Having given
-  something back or founded a good cause takes 2 off a loss, and so does a discreet husband or wife. One whose taste for company balances yours (outgoing for a
+- **What else counts**: the third answer running in the same manner, -3 (never for an apology). Each earlier loss of 4 or more makes the next loss a point worse, up to 3. A discreet
+  husband or wife takes 2 off a loss. One whose taste for company balances yours (outgoing for a
   recluse, a perfectionist or a builder, quiet for a showman or a provocateur) adds 1 to a gain. From 80 upwards, gains are halved.
+- **Goodwill**: every gift made on the way, in either ring, halves one answer that loses 4 or more, and is then used up. `goodwill` on each player counts those left.
+  It does nothing for small losses, or for lies and family news that come out later.
 - **Hiding things**: two of the lies on offer work on the day and come out later 75-80% of the time, for 9 or 10 points.
 - **Family**: each turn there is a 30% chance that the person you married is noticed (+2 if discreet, -3 if not), and otherwise 15% that a grown child is (+2 or -3). Some situations
   come only to people with a partner or children. A child still at school never does anything: the only question is whether you protect their privacy, and it is always right to.
@@ -186,12 +190,19 @@ the most points wins. `scores` holds them, best first, from the first dream onwa
 - 10 for each £1m of your dream's price, once you have it, so that dearer dreams, which need fewer stamps, are worth about the same;
 - your reputation, once you have your dream.
 
-Level scores go to the better reputation, then the earlier dream, then the most cash. Over 600 bot games at each size, the first player to their dream also wins 96% of the time
-with two players, 92% with three, 89% with four and 85% with six.
+Level scores go to the better reputation, then the earlier dream, then the most cash. Over 600 bot games at each size, the first player to their dream also wins 97% of the
+time with two players, 92% with three, 91% with four and 84% with six. They are about 100 points ahead on the day they buy it, and nobody has won without a dream. Of the
+players already in The Good Life that day 42% still get theirs, so they are pointed at it. Of those still in The Grind only 1.2% do, while 47% leave it and 86% earn another
+stamp, so they are pointed at those instead. Nobody is offered points that the turns they have left cannot bring. Once a player has their dream, only reputation still moves
+their points, apart from a stamp now and then for one staying in a hotel.
+
+`closing.worth` and each score's `dreamWorth` say what there is still to earn, so that the interface never works it out. `closing.firstId` and each score's `dreamTurn` keep
+who was first after players have left. When a dream is bought the buyer is told the new goal, and everybody else is told what they can still do, until they press on or a round
+has passed. From then on the goal, their points and place, and the rounds left stay in view.
 
 ## Turn flow
 `roll` -> (inner opportunity: `choose`) -> `card` -> next player's `roll`. Every landing produces a card, including payday.
 In `card`, `waiting` lists players who still have to respond: the current player, plus holders who could sell. Each may act, then
 sends `done`. When `waiting` is empty the turn passes. A skipped turn is logged and passed automatically.
-Target length: every game is won, none stalls, and nine games in ten take under 95 turns each. Bots take a median of 73 turns each with two
-players, 64 with four and 60 with six, over 600 games of each.
+Target length: every game is won, none stalls, and nine games in ten take under 95 turns each. Bots take a median of 75 turns each with two
+players, 65 with four and 62 with six, over 600 games of each.
