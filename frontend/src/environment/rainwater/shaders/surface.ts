@@ -1,6 +1,8 @@
+import { HOLLOWS_SPAN } from '../hollows'
 import { waterBeadsGlsl } from './beads'
 import { waterNeighboursGlsl } from './neighbours'
 import { waterNoiseGlsl } from './noise'
+import { waterReflectionGlsl } from './reflection'
 import { waterRingsGlsl } from './rings'
 import { waterStreaksGlsl } from './streaks'
 
@@ -21,6 +23,7 @@ export const waterHead = /* glsl */ `
 uniform vec4 uRainwater;
 uniform float uWaterGrade;
 uniform vec3 uWindowLight;
+uniform sampler2D uHollows;
 varying vec3 vWaterPlace;
 varying vec3 vWaterFace;
 varying vec2 vWaterTurn;
@@ -29,11 +32,15 @@ struct WaterGround {
   float room;    // 0 to 1: how much standing water it can hold
   float low;     // added to the hollows: above 0 fills early, below 0 late
   float soak;    // how much it darkens
-  float shine;   // how much of its roughness the film takes away
+  float shine;   // how much of its roughness the film takes away, and how clear a coat it lays
   float beads;   // drops standing on it, for paint and metal
   float scale;   // a place on it times this is in the units of the board
 };
-${waterNoiseGlsl}${waterRingsGlsl}${waterStreaksGlsl}${waterBeadsGlsl}${waterNeighboursGlsl}
+${waterNoiseGlsl}${waterRingsGlsl}${waterStreaksGlsl}${waterBeadsGlsl}${waterNeighboursGlsl}${waterReflectionGlsl}
+/** From the model's own directions to the lens's, for anything that stands upright. */
+vec3 waterToView(vec3 way) {
+  return mat3(viewMatrix) * vec3(way.x * vWaterTurn.x - way.z * vWaterTurn.y, way.y, way.x * vWaterTurn.y + way.z * vWaterTurn.x);
+}
 `
 
 /** Runs once colour, roughness, metalness and normal are all known, whatever set them. */
@@ -43,36 +50,52 @@ vec2 waterSlope = vec2(0.);
 float waterLip = 0.;
 float waterRun = 0.;
 float waterDamp = 0.;
-vec2 waterPixel = fwidth(vWaterPlace.xz);
+float waterGloss = 0.;
+float waterLevel = 0.;
+vec2 waterPixel = vec2(0.);
+// below the lake is the eye of its mirror, which sees none of this but the walls
+float waterGrade = cameraPosition.y > 0. ? uWaterGrade : 0.;
 if (uRainwater.x + uRainwater.y > .002) {
-  vec3 waterUp = viewMatrix[1].xyz;
-  float waterRise = dot(nonPerturbedNormal, waterUp);
-  WaterGround ground = waterGround(vWaterPlace, vWaterFace, waterRise);
-  float film = uRainwater.x * ground.open * mix(smoothstep(-.4, 0., waterRise) * .6, 1., smoothstep(0., .5, waterRise));
+  // asked for here, since a graphics card can only compare neighbouring pixels that are all doing the same thing
+  waterPixel = fwidth(vWaterPlace.xz);
+  vec3 waterAcross = dFdx(-vViewPosition), waterDown = dFdy(-vViewPosition), waterUp = viewMatrix[1].xyz;
+  waterLevel = dot(nonPerturbedNormal, waterUp);
+  WaterGround ground = waterGround(vWaterPlace, vWaterFace, waterLevel);
+  waterGloss = ground.shine;
+  float film = uRainwater.x * ground.open * mix(smoothstep(-.4, 0., waterLevel) * .6, 1., smoothstep(0., .5, waterLevel));
   float rim = 0.;
-  if (uWaterGrade > .5) {
+  if (waterGrade > .5) {
     vec2 plan = vWaterPlace.xz * ground.scale;
     float footprint = max(waterPixel.x, waterPixel.y) * ground.scale;
-    float room = ground.room * ground.open * smoothstep(.93, .985, waterRise);
-    if (room > .01 && uRainwater.y > .002) {
-      float over = waterHollows(plan) + ground.low - mix(.75, .38, uRainwater.y);
-      float edge = .012 + footprint * .6;
+    float room = ground.room * ground.open * smoothstep(.93, .985, waterLevel);
+    float over = -1.;
+    if (uRainwater.y > .002) over = textureGrad(uHollows, plan / ${HOLLOWS_SPAN}., dFdx(plan) / ${HOLLOWS_SPAN}., dFdy(plan) / ${HOLLOWS_SPAN}.).r + ground.low - mix(.75, .36, uRainwater.y);
+    // clean at the edge however near it is
+    vec2 climb = vec2(dFdx(over), dFdy(over));
+    float steps = abs(climb.x) + abs(climb.y), edge = clamp(steps, .002, .05);
+    if (over > -.1 && room > .01) {
       waterPond = smoothstep(-edge, edge, over) * room;
       rim = smoothstep(-.09, 0., over) * room * smoothstep(0., .1, uRainwater.y);
       if (waterPond > .01) waterSlope = waterRings(plan, footprint, uRainwater.z, uRainwater.w);
-      // the edge of the water curves, which catches a line of light round it
-      if (uWaterGrade > 1.5) waterLip = smoothstep(-.004, .012, over) * smoothstep(.034, .012, over);
       // deeper water shows less of the ground
-      diffuseColor.rgb *= 1. - waterPond * (.12 + .36 * smoothstep(0., .25, over));
+      diffuseColor.rgb *= 1. - waterPond * (.3 + .4 * smoothstep(0., .2, over));
       totalEmissiveRadiance *= 1. - .35 * waterPond;
+      if (waterGrade > 1.5 && waterPond > .01) {
+        // the edge of the water is rounded like a drop's, which bends what it mirrors into a line of light, until it is too fine to draw
+        float near = 1. - smoothstep(.007, .02, footprint);
+        float line = max(.009, footprint * 1.3), inwards = over * footprint / max(steps, footprint * .4);
+        waterLip = smoothstep(line, line * .4, abs(inwards - line * .6)) * .009 / line * near;
+        waterUp = waterBend(waterAcross, waterDown, waterUp, climb * max(0., 1. - max(over, 0.) / .04) * near * .45 / ground.scale);
+      }
     }
-    if (uWaterGrade > 1.5 && film > .01 && abs(waterRise) < .5) {
+    // threads of water thinner than a pixel are not worth working out
+    if (waterGrade > 1.5 && film > .01 && abs(waterLevel) < .94 && footprint < .06) {
       vec2 side = normalize(vec2(-vWaterFace.z, vWaterFace.x) + 1e-5);
-      vec2 run = waterStreaks(dot(vWaterPlace.xz, side) * ground.scale * 9., vWaterPlace.y * ground.scale, uRainwater.w);
-      run *= film * (1. - smoothstep(.04, .09, footprint)) * ground.shine;
+      vec2 run = waterStreaks(dot(vWaterPlace.xz, side) * ground.scale * 5.5, vWaterPlace.y * ground.scale, uRainwater.w);
+      run *= film * (1. - smoothstep(.025, .06, footprint)) * ground.shine;
       waterRun = run.y;
       vec2 tilt = side * run.x;
-      normal = normalize(normal + mat3(viewMatrix) * vec3(tilt.x * vWaterTurn.x - tilt.y * vWaterTurn.y, 0., tilt.x * vWaterTurn.y + tilt.y * vWaterTurn.x) * .35);
+      normal = normalize(normal + waterToView(vec3(tilt.x, 0., tilt.y)) * .35);
       diffuseColor.rgb *= 1. - .22 * run.y;
       roughnessFactor *= 1. - .6 * run.y;
     }
@@ -80,36 +103,17 @@ if (uRainwater.x + uRainwater.y > .002) {
       vec3 facing = abs(vWaterFace);
       vec2 flat2 = facing.y > max(facing.x, facing.z) ? vWaterPlace.xz : facing.x > facing.z ? vWaterPlace.zy : vWaterPlace.xy;
       float bead = waterBeads(flat2 * ground.beads, film) / ground.beads;
-      vec3 bent = waterBend(vViewPosition, normal, bead);
+      vec3 bent = waterBend(waterAcross, waterDown, normal, vec2(dFdx(bead), dFdy(bead)));
       float seen = film * (1. - smoothstep(.15, .5, length(fwidth(flat2)) * ground.beads));
       normal = normalize(mix(normal, bent, seen));
       roughnessFactor = mix(roughnessFactor, .08, seen * step(1e-5, bead));
     }
   }
-  float damp = waterDamp = max(film, rim);
-  diffuseColor.rgb *= 1. - ground.soak * damp;
-  roughnessFactor *= 1. - ground.shine * damp;
+  waterDamp = max(film, rim);
+  diffuseColor.rgb *= 1. - ground.soak * waterDamp;
+  roughnessFactor *= 1. - ground.shine * waterDamp;
   roughnessFactor = mix(roughnessFactor, .03, waterPond);
   metalnessFactor *= 1. - waterPond;
-  vec3 waterFlat = vec3(waterSlope.x * vWaterTurn.x - waterSlope.y * vWaterTurn.y, 0., waterSlope.x * vWaterTurn.y + waterSlope.y * vWaterTurn.x) * .5;
-  normal = normalize(mix(normal, waterUp + mat3(viewMatrix) * waterFlat, waterPond));
-}
-`
-
-/**
- * Real water mirrors only a fiftieth of what is straight above it. From the steep view of a phone that would be a dark
- * stain, so a puddle gives back as much of the sky as the lake round the board does.
- */
-export const waterMirror = /* glsl */ `
-// seen from above, sun on wet stone is a grey glare that hides the icons; from the side it is the glint one expects
-reflectedLight.directSpecular *= 1. - .8 * waterDamp * smoothstep(.45, .75, dot(normal, normalize(vViewPosition)));
-if (waterPond > .001) {
-  vec3 waterAt = cameraPosition - inverseTransformDirection(vViewPosition, viewMatrix) * length(vViewPosition);
-  vec3 waterRay = inverseTransformDirection(reflect(-normalize(vViewPosition), normal), viewMatrix);
-  vec3 mirrored = waterNeighbours(waterAt, waterRay, radiance) * (1. + 2.6 * dot(waterSlope, vec2(.6, -.8)) + .3 * waterLip);
-  float share = (.32 + .68 * pow(1. - saturate(dot(normal, normalize(vViewPosition))), 3.)) * waterPond;
-  reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular, mirrored * share, waterPond);
-  reflectedLight.directDiffuse *= 1. - share;
-  reflectedLight.indirectDiffuse *= 1. - share;
+  normal = normalize(mix(normal, waterUp + waterToView(vec3(waterSlope.x, 0., waterSlope.y)) * .5, waterPond));
 }
 `

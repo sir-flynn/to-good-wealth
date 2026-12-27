@@ -1,5 +1,7 @@
 import type { IUniform, Material } from 'three'
-import { waterHead, waterMirror, waterSurface, waterVertexBody, waterVertexHead } from './shaders/surface'
+import { lastPicture } from './lastPicture'
+import { waterMirror } from './shaders/mirror'
+import { waterHead, waterSurface, waterVertexBody, waterVertexHead } from './shaders/surface'
 import { waterUniforms } from './waterUniforms'
 
 /** A kind of surface: `waterGround(place, face, rise)` in GLSL, from a point and normal of the model and how far it faces up. */
@@ -24,7 +26,7 @@ export function wetten<M extends Material>(material: M, { name, glsl, after = ''
   material.customProgramCacheKey = () => `${key} wet ${name}`
   material.onBeforeCompile = (shader, renderer) => {
     before.call(material, shader, renderer)
-    Object.assign(shader.uniforms, waterUniforms, uniforms)
+    Object.assign(shader.uniforms, waterUniforms, lastPicture, uniforms)
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>\n${waterVertexHead}`)
       .replace('#include <project_vertex>', `#include <project_vertex>\n${waterVertexBody}`)

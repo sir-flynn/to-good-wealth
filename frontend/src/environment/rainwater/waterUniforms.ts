@@ -2,6 +2,7 @@ import type { IUniform } from 'three'
 import { Vector3, Vector4 } from 'three'
 import type { Preset } from '../../settings/quality'
 import type { GroundWater } from './groundWater'
+import { createHollows } from './hollows'
 
 const GRADE: Record<Preset['surface'], number> = { plain: 0, fine: 1, finest: 2 }
 /** Long enough that no one sees the drops start again, short enough to stay exact on a phone. */
@@ -13,6 +14,8 @@ export const waterUniforms = {
   uRainwater: { value: new Vector4() } satisfies IUniform<Vector4>,
   /** How much is drawn: 0 a sheen, 1 puddles and rings, 2 everything. */
   uWaterGrade: { value: 0 },
+  /** How low the ground lies, for the puddles to gather in. */
+  uHollows: { value: createHollows() },
   /** The light in the windows of the house, for puddles to reflect. */
   uWindowLight: { value: new Vector3() } satisfies IUniform<Vector3>,
 }

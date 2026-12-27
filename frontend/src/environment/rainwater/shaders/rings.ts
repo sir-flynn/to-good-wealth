@@ -2,16 +2,16 @@
 export const waterRingsGlsl = /* glsl */ `
 vec2 waterRing(vec2 p, float salt, float rain, float seconds) {
   vec2 cell = floor(p);
-  vec2 centre = vec2(waterHash(cell + salt), waterHash(cell + salt + 31.)) * .4 + .3;
   float clock = seconds * 1.15 + waterHash(cell + salt + 5.) * 7., age = fract(clock);
-  float lands = step(waterHash(cell + salt + floor(clock) * 3.1), rain * 1.4);
+  if (waterHash(cell + salt + floor(clock) * 3.1) > rain * 1.4) return vec2(0.);
+  vec2 centre = vec2(waterHash(cell + salt), waterHash(cell + salt + 31.)) * .4 + .3;
   vec2 away = p - cell - centre;
   float distance = length(away);
   float front = distance - age * .28;
   float width = .03 + age * .03;
   // a crest with a shallower one inside it, never beyond the cell, so that no neighbour has to be asked
   float wave = sin(front / width * 2.2) * exp(-front * front / (width * width));
-  return away / max(distance, 1e-4) * wave * (1. - age) * (1. - age) * lands * smoothstep(.3, .26, distance);
+  return away / max(distance, 1e-4) * wave * (1. - age) * (1. - age) * smoothstep(.3, .26, distance);
 }
 vec2 waterRings(vec2 p, float footprint, float rain, float seconds) {
   // rings smaller than a few pixels would only shimmer

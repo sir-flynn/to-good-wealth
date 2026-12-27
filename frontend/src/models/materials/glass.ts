@@ -20,8 +20,12 @@ normal = normalize(normal + (viewMatrix * vec4(bend.x, bend.y, bend.x, 0.)).xyz)
 // the pane covers what is behind it by just as much as it reflects.
 const MIRRORING = /* glsl */ `
 float facing = saturate(abs(dot(normal, normalize(vViewPosition))));
-float mirrored = .08 + .92 * pow(1. - facing, 5.);
+float mirrored = mix(diffuseColor.a - .01, 1., pow(1. - facing, 5.)); // rain running down it adds to how solid it is
+#ifdef USE_ENVMAP
 vec3 seen = getIBLRadiance(normalize(vViewPosition), faceDirection * normal, .05);
+#else
+vec3 seen = vec3(0.); // the sky has not been drawn yet
+#endif
 float tinted = .05 + .05 * (1. - facing);
 diffuseColor.a = mirrored + tinted * (1. - mirrored);
 vec3 glint = reflectedLight.directSpecular / (1. + max(reflectedLight.directSpecular.r, reflectedLight.directSpecular.b));

@@ -25,5 +25,5 @@ it('adds water after whatever a material already does to its shader', () => {
 it('finds every place it needs in the shaders of three', () => {
   const { vertexShader, fragmentShader } = compile(wetten(new MeshStandardMaterial(), wetPiece))
   expect(vertexShader).toContain('vWaterPlace = position')
-  for (const part of ['WaterGround waterGround(', 'float waterPond = 0.', 'waterNeighbours(waterAt']) expect(fragmentShader).toContain(part)
+  for (const part of ['WaterGround waterGround(', 'float waterPond = 0.', 'waterNeighbours(waterAt', 'waterSeen(waterAt']) expect(fragmentShader).toContain(part)
 })
