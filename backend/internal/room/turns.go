@@ -76,7 +76,7 @@ func (r *Room) dueAt(id string) time.Time {
 	if s == nil {
 		return r.autoDue(id)
 	}
-	due := r.step.startedAt.Add(r.timings.Turn)
+	due := r.step.startedAt.Add(r.turnTime())
 	if moved, ok := r.step.movedAt[id]; ok {
 		due = moved.Add(min(r.timings.Turn, r.timings.Absent)) // they have already used up their time once this step
 	}
@@ -94,6 +94,14 @@ func (r *Room) dueAt(id string) time.Time {
 		return absentDue
 	}
 	return due
+}
+
+// turnTime is how long a connected human has. Seats are never added during a game, so it cannot shrink while somebody is thinking.
+func (r *Room) turnTime() time.Duration {
+	if len(r.seats) == 1 {
+		return r.timings.TurnAlone
+	}
+	return r.timings.Turn
 }
 
 // moveFor plays for a bot, or for a human who has run out of time.

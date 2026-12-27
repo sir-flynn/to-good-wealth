@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 
 const PATIENCE = 30_000
+const GAME_PATIENCE = 120_000 // a whole game, drawn without a graphics card, on a machine that may be busy
 const root = fileURLToPath(new URL('../..', import.meta.url))
 const work = mkdtempSync(join(tmpdir(), 'tgw-smoke-'))
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -21,8 +22,8 @@ const freePort = () => new Promise((resolve) => {
   })
 })
 
-async function until(check, what) {
-  for (const end = Date.now() + PATIENCE; Date.now() < end; await sleep(50)) {
+async function until(check, what, patience = PATIENCE) {
+  for (const end = Date.now() + patience; Date.now() < end; await sleep(50)) {
     const found = await check()
     if (found) return found
   }
@@ -167,7 +168,7 @@ async function play(browser, url) {
       await takeTurn(person)
     }
     return ada.state.phase === 'over'
-  }, 'somebody to win')
+  }, 'somebody to win', GAME_PATIENCE)
   assert(!reader, 'Nobody was called back from a sheet')
   assert(questioned, 'Nobody was asked anything by the press')
 

@@ -33,10 +33,10 @@ STATIC_DIR=../frontend/dist go run ./cmd/server
 
 - The server waits for the dice and the walk before it starts a bot's reading time (`room/pace.go`). Both sides take the length
   of that animation from `internal/game/content/timing.json`.
-- A connected human has 90 s. A disconnected one has 20 s to come back, once; after that they are played for at the pace of a
+- A connected human has 3 minutes, or 10 when everybody else is a bot. A disconnected one has 20 s to come back, once; after that they are played for at the pace of a
   bot until they return. The clock belongs to the roll, choice or card, so buying or borrowing does not restart it.
   `deadline` covers humans only. A result that comes late (a haggle, a check, a reveal or an answer in public) extends it, once
-  each, so that there are at least 15 s to read it.
+  each, so that there are at least 30 s to read it.
 - What came of a bot's answer in public stays up for 4 s, or 2.5 s with three or more bots. Its other moves follow on sooner.
 - A room with nobody connected pauses and keeps its seats, then closes after 10 minutes, or after an hour in which no human does
   anything. When every room is taken, the lobby or finished game abandoned longest (at least a minute) makes way for a new one.

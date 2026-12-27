@@ -68,6 +68,12 @@ describe('the current move', () => {
     expect(page).toContain('Rolling')
     expect(page).not.toMatch(/rolled 4|A bill/)
   })
+  it('says who everybody is waiting for, and never me', () => {
+    const theirs = { turnId: 'bea', waiting: ['bea'], card: card({ title: 'A bill' }) }
+    expect(panel(state([me, bea], theirs))).toContain('Waiting for Bea')
+    expect(panel(state([me, bea], { phase: 'roll', turnId: 'bea' }))).toContain('Waiting for Bea')
+    expect(panel(state([me, bea], { card: card({ title: 'A bill' }) }))).not.toContain('Waiting for')
+  })
   it('copes with the player whose turn it is having gone', () => {
     expect(panel(state([me], { phase: 'roll', turnId: 'gone' }))).toBeTruthy()
   })
