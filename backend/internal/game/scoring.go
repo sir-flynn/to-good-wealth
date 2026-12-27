@@ -96,8 +96,11 @@ func (p *Player) dreamOrder() int {
 }
 
 func (g *Game) finish() {
-	g.keepScore()
 	s := &g.state
+	for _, p := range s.Players {
+		g.comeClean(p)
+	}
+	g.keepScore()
 	best := g.player(s.Scores[0].PlayerID)
 	s.Phase, s.WinnerID, s.Card, s.Waiting = phaseOver, best.ID, nil, []string{}
 	s.Winner = &Winner{Name: best.Name, DreamID: best.DreamID, Bought: best.Fame != nil, Stamps: slices.Clone(best.Stamps), Points: s.Scores[0].Total}

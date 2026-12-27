@@ -67,7 +67,7 @@ func TestVentureStakeAndStay(t *testing.T) {
 	equal(t, "own stamp", len(p.Stamps), 1)
 }
 
-func TestVisitGivingAndSetback(t *testing.T) {
+func TestVisitAndGiving(t *testing.T) {
 	g := table(t, 2)
 	p := current(g)
 	sendOut(p, 1_000_000)
@@ -84,12 +84,6 @@ func TestVisitGivingAndSetback(t *testing.T) {
 	do(t, g, p, Action{Type: "buy"})
 	equal(t, "stamp", p.Stamps[1].Name, stampFounded)
 	equal(t, "boost", p.BoostTurns, boostTurnsGiven)
-
-	p.Pos, p.Cash = spaceOf(g.state.Outer, kindSetback)-1, 100_000
-	g.moveOuter(p, 1)
-	if p.Cash < 50_000 || p.Cash > 75_000 {
-		t.Fatalf("setback left %d of 100,000", p.Cash)
-	}
 }
 
 func TestOuterPayday(t *testing.T) {

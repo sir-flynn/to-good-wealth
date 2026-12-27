@@ -94,3 +94,5 @@ func fillPassport(p *Player, n int) {
 func spaceOf(spaces []Space, kind string) int {
 	return slices.IndexFunc(spaces, func(s Space) bool { return s.Kind == kind })
 }
+
+func freshDice(seed uint64) *rand.Rand { return rand.New(rand.NewPCG(seed, 3)) }

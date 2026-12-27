@@ -19,6 +19,15 @@ type deeds struct {
 	nightsIn               int
 	risks                  int
 	built, grown           int
+
+	// What somebody may one day be asked to answer for, and what they did to prepare. A fresh start wipes none of it.
+	homes, firms, stakes                 int // bought, even if sold since
+	backed                               []string
+	trusted, vetted                      int // strangers, without a check and with one
+	fixes, gifts                         int
+	saved                                int // paydays on which they paid into a pension
+	insuredHome, insuredFirm, insuredAny bool
+	kinds                                int // of thing they owned on the day they left The Grind
 }
 
 // wantsCrowd says which kinds of public figure are helped by a partner who enjoys company. The others do better with a quiet one.
@@ -97,10 +106,21 @@ func times(n int) string {
 }
 
 func count(n int, noun string) string {
+	return several(n, noun, noun+"s")
+}
+
+func several(n int, one, many string) string {
 	if n == 1 {
-		return "one " + noun
+		return "one " + one
 	}
-	return fmt.Sprintf("%d %ss", n, noun)
+	return fmt.Sprintf("%d %s", n, many)
+}
+
+// covered notes that a policy has gone live.
+func (d *deeds) covered(kind string) {
+	d.insuredAny = true
+	d.insuredHome = d.insuredHome || kind == planHome
+	d.insuredFirm = d.insuredFirm || kind == planBusiness
 }
 
 // saidYes notes what taking up the card on the table says about somebody.
@@ -111,8 +131,15 @@ func (p *Player) saidYes(card *Card) {
 		d.outings++
 	case kindResidency:
 		d.hotels++
-	case kindProperty, kindBusiness, kindVenture:
+	case kindProperty:
 		d.built++
+		d.homes++
+	case kindBusiness:
+		d.built++
+		d.firms++
+	case kindVenture:
+		d.built++
+		d.stakes++
 	case kindCompany:
 		if card.Effect == effectFloat {
 			d.bells++
@@ -122,6 +149,7 @@ func (p *Player) saidYes(card *Card) {
 	case kindApproach:
 		if card.Approach.Check == nil {
 			d.risks += 2
+			d.trusted++
 		}
 	}
 }

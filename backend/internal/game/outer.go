@@ -9,6 +9,7 @@ func (g *Game) escapeIfFree(p *Player) {
 	if p.Ring != ringInner || p.Finances.Passive <= p.Finances.Expenses {
 		return
 	}
+	p.deeds.kinds = p.kindsOwned()
 	g.cashOut(p)
 	g.endCover(p)
 	g.endStay(p, stayEscaped)
@@ -27,8 +28,11 @@ func (g *Game) moveOuter(p *Player, steps int) {
 		p.Pos = (p.Pos + 1) % outerSize
 		space := g.state.Outer[p.Pos]
 		if space.Kind == kindPayday {
-			paid = p.Finances.Cashflow
-			p.pay(paid, "Payday")
+			cut := g.worldCut(p)
+			paid = p.Finances.Cashflow - cut
+			p.pay(p.Finances.Cashflow, "Payday")
+			_, why := owesGuests(g, p)
+			g.worldTakes(p, cut, why)
 			g.log(p.ID, fmt.Sprintf("Payday for %s: %s.", p.Name, pounds(paid)))
 			g.monthInHotel(p)
 			g.monthTogether(p)
@@ -50,14 +54,14 @@ func (g *Game) dreamInReach(p *Player) bool {
 
 func (g *Game) canBuyDream(p *Player) bool {
 	d := g.dream(p.DreamID)
-	return p.Cash >= d.Price && len(p.Stamps) >= d.Stamps
+	return p.Cash >= g.dreamPrice(d) && len(p.Stamps) >= d.Stamps
 }
 
 // landOuter acts on the space the player stopped at; paid is the latest payday, for a landing on one.
 func (g *Game) landOuter(p *Player, paid int) {
 	space := &g.state.Outer[p.Pos]
 	if p.Fame != nil {
-		g.invite(p, space)
+		g.meetPublic(p, space)
 		return
 	}
 	switch space.Kind {
@@ -77,14 +81,13 @@ func (g *Game) landOuter(p *Player, paid int) {
 	case kindGiving:
 		g.offerGiving(p, "founding")
 	case kindSetback:
-		s := g.decks.setbacks.draw()
-		lost, saved := g.setbackLoss(p.Cash, s.Percent)
-		p.pay(-lost, s.Title)
-		g.log(p.ID, fmt.Sprintf("%s lost %s to a setback.", p.Name, pounds(lost)))
-		g.noteSaving(p, saved, "setback")
-		g.show(p, Card{Kind: kindSetback, Title: s.Title, Body: s.Body, Cost: lost, Saved: saved})
+		if !g.post(p) {
+			g.show(p, momentCard(kindLetter, "quietPost"))
+		}
 	case kindDream:
-		g.landDream(p, space)
+		if space.DreamID == p.DreamID || !g.post(p) {
+			g.landDream(p, space)
+		}
 	}
 }
 

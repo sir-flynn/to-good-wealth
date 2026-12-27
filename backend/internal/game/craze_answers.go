@@ -117,7 +117,7 @@ func (g *Game) endCraze(p *Player, c lastChoice) {
 		g.log(p.ID, fmt.Sprintf("%s sold %s for %s.", p.Name, called, pounds(c.cash)))
 	case crazeGiven:
 		p.stamp(Stamp{Name: x.Name})
-		g.log(p.ID, fmt.Sprintf("%s gave %s to everybody. Bills and setbacks are halved from now on.", p.Name, called))
+		g.log(p.ID, fmt.Sprintf("%s gave %s to everybody. Bills are halved from now on, and so is putting a letter right.", p.Name, called))
 		g.changeTheRules(p)
 	case crazeRight:
 		p.stamp(Stamp{Name: stampAmends})

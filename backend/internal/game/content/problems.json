@@ -1,0 +1,478 @@
+{
+  "silence": {"points": -5, "text": "They waited for you to say something. After a while they said it themselves."},
+  "silenceLesson": "The people who count on you can live with bad news. No news is harder.",
+  "problems": [
+    {
+      "id": "damp",
+      "group": "tenants",
+      "title": "The damp at number nine",
+      "answers": [
+        {"label": "Mend it, and look at all the others", "cost": "full"},
+        {"label": "Pay for this one, quietly", "cost": "half"},
+        {"label": "Send them everything in the file"}
+      ],
+      "versions": [
+        {
+          "body": "A family at one of your old homes has a wall you could grow cress on. The new owner has found your survey from the time. It mentions damp, and it has your initials on it.",
+          "results": [
+            {"points": 4, "text": "Three of the others had it too. You mended those before anybody asked."},
+            {
+              "points": -1,
+              "text": "The family was grateful, and agreed not to mention it.",
+              "later": {"percent": 80, "points": -9, "text": "The families have found each other. There is a group, with a logo."}
+            },
+            {"points": -9, "text": "You sent the file. Your initials were on page two."}
+          ]
+        },
+        {
+          "body": "A family at one of your old homes has a wall you could grow cress on. Your file has the repair, the receipt and a photograph of a dry wall. The new owner has since bricked up the vents.",
+          "results": [
+            {"points": -2, "text": "Kind, and dear, and the vents are still bricked up."},
+            {"points": -5, "text": "You paid to keep quiet about something you had not done. It looked exactly as you would expect."},
+            {"points": 3, "text": "The receipt settled it. The vents were open by Thursday, and you went round to see."}
+          ]
+        }
+      ],
+      "lesson": "Mend the cause for everybody, not only for whoever complained. If you did do the work, the receipt is your best friend."
+    },
+    {
+      "id": "deposits",
+      "group": "tenants",
+      "title": "Where the deposits went",
+      "answers": [{"label": "Repay every tenant, with interest", "cost": "full"}, {"label": "Look after whoever cannot wait", "cost": "half"}, {"label": "Publish the bank records"}],
+      "versions": [
+        {
+          "body": "When you sold your houses, the tenants' deposits should have gone with them. Your accountant has found the money. It is in an account of yours called Sundries.",
+          "results": [
+            {"points": 4, "text": "Everybody had a cheque by Friday. One tenant had forgotten about hers, and has bought a bicycle."},
+            {"points": -4, "text": "You helped three families. The others asked how long you had been choosing."},
+            {"points": -8, "text": "The records were very clear, which was the difficulty."}
+          ]
+        },
+        {
+          "body": "When you sold your houses, the tenants' deposits went with them. You have the bank's receipt. The buyer says they never arrived, and has a new conservatory. Two families move house this week.",
+          "results": [
+            {"points": -3, "text": "You paid everybody twice. The conservatory now has underfloor heating."},
+            {"points": 3, "text": "Two families moved in on time. You took up the rest with the conservatory."},
+            {"points": -2, "text": "You were right. Two families moved without their deposits while you were being right."}
+          ]
+        }
+      ],
+      "lesson": "Money you hold for somebody else is never yours. If another person is at fault, look after whoever cannot wait, then go after them."
+    },
+    {
+      "id": "forty-firms",
+      "group": "staff",
+      "title": "Forty small firms",
+      "note": "Everybody at this table without a dream is owed some of it.",
+      "answers": [
+        {"label": "Pay all forty today", "cost": "full", "helps": true},
+        {"label": "Pay the smallest now, and give the rest a date", "cost": "half"},
+        {"label": "Leave it. It is within the contract"}
+      ],
+      "versions": [
+        {
+          "body": "Your finance director is proud to have moved every supplier from thirty days to a hundred and twenty. The account has never looked better. The laundry has rung twice, and has just let two people go.",
+          "results": [
+            {"points": 4, "text": "The laundry took both of them back, and returned your sheets folded into a swan."},
+            {"points": -3, "text": "Better. The rest have put the date on the wall, next to the other dates."},
+            {
+              "points": -1,
+              "text": "Nobody could fault the contract.",
+              "later": {"percent": 75, "points": -9, "text": "The laundry has closed. The owner kept your letters, and reads very well on the radio."}
+            }
+          ]
+        },
+        {
+          "body": "Your biggest customer has gone under, owing you a great deal. Forty small suppliers are waiting. So are your own staff, on Friday, and there is not enough for everybody at once.",
+          "results": [
+            {"points": -4, "text": "Forty firms were delighted until Friday, when your own people were not."},
+            {"points": 3, "text": "Wages went out on Friday, the smallest firms were paid first, and everybody else got a date you kept."},
+            {"points": -7, "text": "A supplier has published your contract, with the word 'partnership' underlined."}
+          ]
+        }
+      ],
+      "lesson": "Paying late is borrowing from people who did not offer. If you cannot pay everybody, pay the smallest first and give the others a true date."
+    },
+    {
+      "id": "the-works",
+      "group": "staff",
+      "title": "The works at Little Dunmere",
+      "answers": [
+        {"label": "Keep it open, and pay the wages", "cost": "full"},
+        {"label": "Close in six months, with pay and help finding work", "cost": "half"},
+        {"label": "Close on Friday"}
+      ],
+      "versions": [
+        {
+          "body": "The works has lost money for three years. Its last big customer now buys something with no moving parts. Three hundred people work there, and so did most of their parents.",
+          "results": [
+            {"points": -4, "text": "It closed in the winter anyway. You had meant well, and they had turned down other jobs because of it."},
+            {"points": 3, "text": "Nobody thanked you on the day. By the summer most had somewhere to go, and several wrote."},
+            {"points": -10, "text": "The news reached the car park before your letter did."}
+          ]
+        },
+        {
+          "body": "The works has had a bad year. Two customers have asked, in writing, how soon you could start again in the spring. Three hundred people work there, and so did most of their parents.",
+          "results": [
+            {"points": 4, "text": "The spring orders came. So did a cake in the shape of the works, with a working chimney."},
+            {"points": -4, "text": "It was decently done. In April the two customers rang, and nobody answered."},
+            {"points": -11, "text": "The orders came in on the Monday."}
+          ]
+        }
+      ],
+      "lesson": "Look for signs that the trouble will pass. If it will, hold on. If it will not, time is the most useful thing you can give people."
+    },
+    {
+      "id": "left-behind",
+      "group": "savers",
+      "title": "The pension you left behind",
+      "answers": [
+        {"label": "Fill the hole", "cost": "full"},
+        {"label": "Put in half, and press the others for the rest", "cost": "half"},
+        {"label": "Point out that it was all legal"}
+      ],
+      "versions": [
+        {
+          "body": "The company you floated has a hole in its pension fund. It was there on the day you rang the bell. The minutes show that you asked about it, and then asked about lunch.",
+          "results": [
+            {"points": 4, "text": "Nine hundred people can stop doing sums at night. One of them has sent you her sums."},
+            {"points": -4, "text": "The others brought the minutes with them."},
+            {"points": -10, "text": "It was legal. The old hands had never said otherwise. They had asked whether it was right."}
+          ]
+        },
+        {
+          "body": "The company you floated has a hole in its pension fund. It was full when you left. The people who run it now stopped paying in last year, and have since bought a helicopter.",
+          "results": [
+            {"points": -2, "text": "The pensions are safe. So, thanks to you, is the helicopter."},
+            {"points": 3, "text": "You paid first and then asked loudly. The helicopter is for sale, with one careful owner."},
+            {"points": -5, "text": "You were correct, and nine hundred people were poorer. Only one of those made the front page."}
+          ]
+        }
+      ],
+      "lesson": "A pension is pay that people have already earned. If you left it short, fill it. If somebody else did, help first and then make them pay."
+    },
+    {
+      "id": "leaflet",
+      "group": "money",
+      "title": "Your face is on a leaflet",
+      "answers": [
+        {"label": "Pay people back, and warn everybody", "cost": "full"},
+        {"label": "Warn everybody, and pay for a helpline", "cost": "half"},
+        {"label": "Say nothing, and hope it is recycled"}
+      ],
+      "versions": [
+        {
+          "body": "You once put money into something without asking many questions. They kept your photograph. It is on a leaflet, above the words 'It worked for me', and people have handed over their savings. You saw it in spring and meant to ring somebody.",
+          "results": [
+            {"points": 4, "text": "You stood beside the leaflet and explained how it had fooled you too. Three other people put their pens down."},
+            {"points": -4, "text": "The warning was a good one. People asked why it had not come in spring."},
+            {
+              "points": 0,
+              "text": "Nobody has rung.",
+              "later": {"percent": 75, "points": -11, "text": "Somebody has found out that you saw the leaflet in spring. It has been reprinted, by a newspaper."}
+            }
+          ]
+        },
+        {
+          "body": "A leaflet for a doubtful investment has a photograph on it that people say is you. It is somebody else with your haircut. Two people have paid already.",
+          "results": [
+            {"points": -3, "text": "You paid out on behalf of a haircut. Several more people have now remembered paying."},
+            {"points": 3, "text": "It was not your face, but it was a kind thing to do with it. Nobody else paid."},
+            {"points": -4, "text": "The haircut came forward in the end. By then it was five people."}
+          ]
+        }
+      ],
+      "lesson": "If your name is being used to fool people, say so on the day you find out. Then look at what is really yours to pay."
+    },
+    {
+      "id": "open-door",
+      "group": "money",
+      "title": "The door is only slightly open",
+      "answers": [
+        {"label": "Lend everybody what they are waiting for", "cost": "full"},
+        {"label": "Help the ones who cannot wait", "cost": "half"},
+        {"label": "Publish what you knew, and when"}
+      ],
+      "versions": [
+        {
+          "body": "A fund you recommended to everybody has stopped letting people take their money out. You took yours out in March, after a lunch with the manager. You did not mention the lunch.",
+          "results": [
+            {"points": 4, "text": "Nobody else had offered. When the door opened they paid you back, some of them with a cake."},
+            {"points": -4, "text": "People asked how you had chosen. Then they asked about March."},
+            {"points": -9, "text": "You published it. It said March, and it said lunch."}
+          ]
+        },
+        {
+          "body": "A fund you recommended to everybody has stopped letting people take their money out. Yours is in there too, further from the door than most. The manager has never bought you lunch.",
+          "results": [
+            {"points": -3, "text": "Most of them could have waited, and said so. Two put the loan into another fund."},
+            {"points": 0, "text": "It was a good thing to do. People still wondered whether you had got out early."},
+            {"points": 3, "text": "You published your own statement. After that, people came and stood next to you in the queue."}
+          ]
+        }
+      ],
+      "lesson": "Rich and able to pay are different things. Ask how you leave before you ask what it pays, and never recommend a door you have already used."
+    },
+    {
+      "id": "check-in",
+      "group": "guests",
+      "title": "Nobody can check in",
+      "note": "Everybody at this table without a dream is owed some of it.",
+      "answers": [
+        {"label": "Pay every supplier today, by hand", "cost": "full", "helps": true},
+        {"label": "Pay the smallest firms first", "cost": "half"},
+        {"label": "Call it routine, and carry on"}
+      ],
+      "versions": [
+        {
+          "body": "Thieves have locked the computers at your hotels and would like paying. Two hundred small firms supply you, and none of them can send a bill. You were told about the backups last year, on a slide.",
+          "results": [
+            {"points": 4, "text": "You paid two hundred firms from a list on the back of a menu. None of them closed."},
+            {"points": -3, "text": "The small firms got through it. The middle-sized ones had not known they were middle-sized."},
+            {
+              "points": 0,
+              "text": "People were told it was routine, and waited politely.",
+              "later": {"percent": 75, "points": -11, "text": "Somebody has found the slide."}
+            }
+          ]
+        },
+        {
+          "body": "The computers are off at your hotels because a digger has gone through a cable. It will be mended by Thursday. Your suppliers were paid on Friday, to the end of the month.",
+          "results": [
+            {"points": -3, "text": "You paid everybody twice. Getting it back took longer than the cable."},
+            {"points": -1, "text": "They had not been waiting for anything. They sent biscuits, and some questions."},
+            {"points": 3, "text": "You said it was routine, and it was. The digger driver apologised in person."}
+          ]
+        }
+      ],
+      "lesson": "When a big firm stops, the small ones behind it run out of money first. Find out whether they are waiting before you do anything else."
+    },
+    {
+      "id": "only-key",
+      "group": "guests",
+      "title": "The only key",
+      "answers": [
+        {"label": "Pay for good people to run everything", "cost": "full"},
+        {"label": "Promote your deputy, and hand over the key", "cost": "half"},
+        {"label": "Run it from bed"}
+      ],
+      "versions": [
+        {
+          "body": "Your doctor says a month's rest, and means a month. Nobody else can sign for the wages, the repairs or the boiler. You have a deputy, who started on Monday and is still looking for the canteen.",
+          "results": [
+            {"points": 4, "text": "It took four people to do what you did. Two of them asked why you had been doing it."},
+            {"points": -4, "text": "Your deputy found the canteen, and then hid in it."},
+            {"points": -8, "text": "You signed the wages on Tuesday and something else on Wednesday. Nobody is sure what it was, but it has been built."}
+          ]
+        },
+        {
+          "body": "Your doctor says a month's rest, and means a month. Your deputy has stood in for you twice, knows where everything is, and has asked you kindly not to ring.",
+          "results": [
+            {"points": -3, "text": "Four strangers arrived to help somebody who did not need any."},
+            {"points": 3, "text": "She had been doing the job for two years. Now it is on the door."},
+            {"points": -6, "text": "You rang eleven times. She answered every time, and then answered a letter from your rival."}
+          ]
+        }
+      ],
+      "lesson": "If only you can do it, you have not finished building it. Share the keys while you are well."
+    },
+    {
+      "id": "introductions",
+      "group": "family",
+      "needs": "partner",
+      "title": "Eleven introductions",
+      "answers": [{"label": "Pay all eleven back, and publish who may speak for you", "cost": "full"}, {"label": "Stand by him in public"}, {"label": "Say you hardly know him"}],
+      "versions": [
+        {
+          "body": "{partner}'s brother has been selling introductions to you. Eleven people have paid. He used your letterhead, and one couple used the money for their new kitchen.",
+          "results": [
+            {"points": 4, "text": "The couple got their kitchen. He got a stern lunch."},
+            {"points": -8, "text": "You said he was a man of his word. They printed the word, on your letterhead."},
+            {"points": 0, "text": "That seemed to settle it.", "later": {"percent": 80, "points": -9, "text": "A photograph has turned up. You are his best man."}}
+          ]
+        },
+        {
+          "body": "{partner}'s brother has set up as an adviser, and eleven people have paid him. He told each of them, in writing, that he could promise them nothing from you. A newspaper would like to know your cut.",
+          "results": [
+            {"points": -3, "text": "You refunded eleven people who had been quite happy. He has asked what he did wrong."},
+            {"points": 3, "text": "You said he had been straight with them, and he had. He cried, which took up most of the interview."},
+            {"points": -6, "text": "He has shown them the wedding video. You are in most of it, dancing."}
+          ]
+        }
+      ],
+      "lesson": "People close to you can spend your good name. Find out what was promised, put right what was wrong, and do not disown what was not."
+    },
+    {
+      "id": "eldest",
+      "group": "family",
+      "needs": "child",
+      "title": "Your eldest has a desk",
+      "answers": [
+        {"label": "Make up the wages, and hire somebody who has done it before", "cost": "full"},
+        {"label": "Put somebody experienced at the next desk", "cost": "half"},
+        {"label": "Stand by them, loudly"}
+      ],
+      "versions": [
+        {
+          "body": "Your eldest, grown up now, runs part of your business. The staff have been paid late three times. The new sign for the office door arrived early.",
+          "results": [
+            {"points": 4, "text": "Everybody was paid by Friday. Your eldest started again on the front desk, and turns out to be good with keys."},
+            {"points": -3, "text": "The next desk does all the work. The staff have noticed which desk that is."},
+            {"points": -8, "text": "You said talent runs in the family. The staff asked whether wages did."}
+          ]
+        },
+        {
+          "body": "Your eldest, grown up now, runs part of your business. The staff were paid late once, when the bank's computers failed. Your eldest had already lent them the money.",
+          "results": [
+            {"points": -4, "text": "You replaced the one person who had done something about it. The staff made a card, and did not send it to you."},
+            {"points": -1, "text": "They did not need much help. They did wonder what you thought had happened."},
+            {"points": 3, "text": "You stood by them, and so did the whole kitchen."}
+          ]
+        }
+      ],
+      "lesson": "Love them the same either way. Judge the job by how it is being done."
+    },
+    {
+      "id": "the-wall",
+      "group": "town",
+      "title": "Your insurer has looked at a map",
+      "answers": [
+        {"label": "Pay for banks to protect the whole valley", "cost": "full"},
+        {"label": "Build a wall round your own house", "cost": "half"},
+        {"label": "Wait. It has never flooded yet"}
+      ],
+      "versions": [
+        {
+          "body": "The river is nearer your house than it was. Your insurer wants a wall by the autumn. The surveyor mentions, on the last page, that the water would then go down Lower Street.",
+          "results": [
+            {"points": 4, "text": "The river rose, thought about it and went round. Lower Street has named a bench after you."},
+            {"points": -8, "text": "Your lawn was dry. Lower Street could see it from the upstairs windows."},
+            {
+              "points": -1,
+              "text": "It did not rain much.",
+              "later": {"percent": 60, "points": -9, "text": "It has rained. The surveyor's last page is in the newspaper."}
+            }
+          ]
+        },
+        {
+          "body": "The river is nearer your house than it was. Your insurer wants a wall by the autumn. The surveyor notes that Lower Street is up a hill, whatever it is called, and that you are at the bottom.",
+          "results": [
+            {"points": -2, "text": "It is a very handsome piece of engineering, protecting a hill."},
+            {"points": 3, "text": "It was the right size, and it worked. The village parked on your side of it."},
+            {"points": -5, "text": "Your cellar is now a feature. The neighbours lent you a pump, and a look."}
+          ]
+        }
+      ],
+      "lesson": "Read the last page. Protecting yourself is sensible until it moves the problem to somebody with less to spend on it."
+    },
+    {
+      "id": "last-bus",
+      "group": "town",
+      "title": "The last bus",
+      "answers": [{"label": "Pay for the bus for two years", "cost": "full"}, {"label": "Pay until the summer", "cost": "half"}, {"label": "Say it is the council's job"}],
+      "versions": [
+        {
+          "body": "The late bus is being cut, and you are the only person in town who could buy it. It takes the night staff to the hospital. The council has shown you its accounts, and has turned its own heating off.",
+          "results": [
+            {"points": 4, "text": "The bus still runs. The driver has worked out who you are, and says nothing, very loudly."},
+            {"points": -4, "text": "It ran until the summer. The hospital is open in the autumn as well."},
+            {"points": -9, "text": "It was quite true. Somebody read it out at the bus stop, at midnight."}
+          ]
+        },
+        {
+          "body": "The late bus is being cut, and the council would like you to pay for it. It has the money. It has set the money aside for a statue, and the statue is of you.",
+          "results": [
+            {"points": -4, "text": "The bus runs. The council spent what it had saved on a horse for the statue."},
+            {"points": -2, "text": "The bus runs until the summer. The statue has been finished, and is not a good likeness."},
+            {"points": 3, "text": "You said a bus was the council's job, and a statue was nobody's. The bus was back by Monday."}
+          ]
+        }
+      ],
+      "lesson": "Being able to help is a kind of duty. Look first at whether they cannot pay, or would rather not."
+    },
+    {
+      "id": "warm-rooms",
+      "world": "sea",
+      "title": "Warm rooms",
+      "answers": [
+        {"label": "Open your doors to anybody who is cold", "cost": "full"},
+        {"label": "Promise your staff the winter, and show them the books", "cost": "half"},
+        {"label": "Add a small charge for warmth"}
+      ],
+      "versions": [
+        {
+          "body": "Fuel has doubled. Your rooms are warm, and the streets around them are not. The town has asked whether anybody has a spare ballroom.",
+          "results": [
+            {"points": 4, "text": "Four hundred people came for the heating and stayed for the bingo."},
+            {"points": -3, "text": "Your staff were grateful. Through the window, so was nobody."},
+            {"points": -10, "text": "Eleven pounds a night for a radiator. Somebody framed the bill."}
+          ]
+        },
+        {
+          "body": "Fuel has doubled. The town has opened its own warm rooms, and they are half empty. Your night staff have asked, quietly, whether their jobs are safe.",
+          "results": [
+            {"points": -3, "text": "It was kind, and there was already one across the road. Your night staff are still waiting for an answer."},
+            {"points": 3, "text": "You showed them the books and promised them the winter. They told everybody."},
+            {"points": -9, "text": "Your night staff had to explain the charge to people. They explained it very fully."}
+          ]
+        }
+      ],
+      "lesson": "Find out who is short of what before you give it. Help that nobody needs is mostly advertising."
+    },
+    {
+      "id": "in-spring",
+      "world": "machines",
+      "title": "What you said in spring",
+      "answers": [{"label": "Buy more, to show faith", "cost": "half"}, {"label": "Publish everything you were told"}, {"label": "Say nobody could have known"}],
+      "versions": [
+        {
+          "body": "You told a full hall that clever machines were the future. The machines have turned out to be quite clever, which is less than people paid for. Your finance director saw it coming in spring, and wrote you a memo. You had it laminated.",
+          "results": [
+            {"points": -5, "text": "The price rose until lunch. Then somebody asked what you had known in spring."},
+            {"points": 3, "text": "It was an uncomfortable morning. By the evening you were the only one who had said anything true."},
+            {"points": -10, "text": "They played the clip of the hall. Then they found the laminator."}
+          ]
+        },
+        {
+          "body": "You told a full hall that clever machines were the future. The whole market has fallen, and your company with it. Its orders are up, its debts are paid, and there was no memo. Your staff own shares too, and have stopped eating lunch.",
+          "results": [
+            {"points": 3, "text": "You bought when it was cheap and said why, with figures. Lunch has resumed."},
+            {"points": -3, "text": "You published everything. It was mostly invitations, and it made people wonder what was missing."},
+            {"points": -5, "text": "It was true. Nobody found it helpful."}
+          ]
+        }
+      ],
+      "lesson": "A falling price and a failing business are different things. Say which one you have."
+    },
+    {
+      "id": "the-lobby",
+      "world": "cards",
+      "title": "Three hundred people in the lobby",
+      "answers": [
+        {"label": "Let everybody have what they need, and sort it out later", "cost": "full"},
+        {"label": "Take names on paper, and wait", "cost": "half"},
+        {"label": "Close until it is mended"}
+      ],
+      "versions": [
+        {
+          "body": "No card works anywhere. It is ten at night, the coaches have stopped, and three hundred people are in your lobby. Several of them are asleep on their luggage, and one of them is four.",
+          "results": [
+            {"points": 4, "text": "Everybody had a bed. Most of them paid later, and one sent a drawing of the lobby."},
+            {"points": -4, "text": "The queue for the paper was still there at two in the morning. So was the person who is four."},
+            {"points": -10, "text": "You locked the door. It is a glass door."}
+          ]
+        },
+        {
+          "body": "No card works anywhere. It is Monday morning, and the bank says lunchtime. There is a short queue, and a man at the front of it with four televisions.",
+          "results": [
+            {"points": -5, "text": "He came back for a fifth."},
+            {"points": 3, "text": "All but one had paid by evening. He had written down the wrong address, and rang to say so."},
+            {"points": -3, "text": "It was mended by lunch. Your customers had been to lunch somewhere else."}
+          ]
+        }
+      ],
+      "lesson": "When nobody is to blame, people remember who was kind about it. Kind and careless are still different."
+    }
+  ]
+}

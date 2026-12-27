@@ -30,6 +30,8 @@ const (
 	kindResidency   = "residency"
 	kindMeeting     = "meeting"
 	kindPublicity   = "publicity"
+	kindLetter      = "letter"
+	kindProblem     = "problem"
 	kindCraze       = "craze"
 
 	sizeSmall = "small"

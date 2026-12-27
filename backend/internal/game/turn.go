@@ -12,9 +12,25 @@ func (g *Game) Apply(playerID string, a Action) error {
 		if a.Type == "roll" {
 			g.player(playerID).Missed = nil // by now they have had the time to read it
 		}
-		g.keepScore()
+		g.takeStock(playerID)
 	}
 	return err
+}
+
+// takeStock brings everything that is worked out from the state up to date after a player's move. That can only have changed who counts
+// on them, or on whoever has the turn now. What is coming to somebody known also depends on the round.
+func (g *Game) takeStock(playerID string) {
+	for _, p := range g.state.Players {
+		moved := p.ID == playerID || p.ID == g.state.TurnID
+		if moved {
+			p.Relying = g.relying(p)
+		}
+		if moved || p.Fame != nil {
+			p.Next = g.next(p, p.Relying)
+		}
+	}
+	g.markDown()
+	g.keepScore()
 }
 
 func (g *Game) apply(playerID string, a Action) error {
@@ -91,6 +107,7 @@ func (g *Game) handOver(index int, begun bool) {
 			if g.closeRound() {
 				return
 			}
+			g.turnWorld()
 			g.publish()
 			g.bankRound()
 			g.stirCraze()
@@ -144,6 +161,7 @@ func (g *Game) show(p *Player, card Card) {
 	s := &g.state
 	card.ID = fmt.Sprintf("card-%d", g.nextID())
 	g.meetSeller(&card)
+	card.Lifts = g.lifts(p, &card)
 	s.Card, s.Phase, s.Waiting = &card, phaseCard, []string{p.ID}
 	p.seeBuyer(&card)
 	for _, other := range s.Players {

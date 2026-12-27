@@ -57,16 +57,19 @@ type result struct {
 
 // situation is a brush with the public. Its versions look alike and call for different answers: the words say which one it is.
 type situation struct {
-	ID       string   `json:"id"`
-	Title    string   `json:"title"`
-	Lesson   string   `json:"lesson"`
-	Needs    string   `json:"needs"`
-	Venue    bool     `json:"venue"` // it happens at the place the player has landed on
-	Answers  []answer `json:"answers"`
-	Versions []struct {
-		Body    string   `json:"body"`
-		Results []result `json:"results"`
-	} `json:"versions"`
+	ID       string    `json:"id"`
+	Title    string    `json:"title"`
+	Lesson   string    `json:"lesson"`
+	Needs    string    `json:"needs"`
+	Venue    bool      `json:"venue"` // it happens at the place the player has landed on
+	Answers  []answer  `json:"answers"`
+	Versions []version `json:"versions"`
+}
+
+// version is one way a card may read, with what each answer then does.
+type version struct {
+	Body    string   `json:"body"`
+	Results []result `json:"results"`
 }
 
 type publicityContent struct {
@@ -85,6 +88,7 @@ type spotlight struct {
 	hows    []string // in the order the answers are shown
 	results []result
 	lesson  string
+	because string // of a problem: why it came
 }
 
 type owed struct {
@@ -99,9 +103,9 @@ func (g *Game) becomeKnown(p *Player) {
 	p.Fame = &Fame{Reputation: startReputation - p.markAgainst(), Style: style, Name: about.Name, About: about.About, Why: why, Since: g.state.TurnNo, Past: []Appearance{}}
 }
 
-// ready tells whether a situation can happen to this player.
-func (s situation) ready(p *Player) bool {
-	switch s.Needs {
+// fits tells whether something that needs a partner or children can happen to this player.
+func (p *Player) fits(needs string) bool {
+	switch needs {
 	case needsPartner:
 		return p.spouse() != nil
 	case needsChild:
@@ -123,7 +127,7 @@ func (p *Player) named(text string) string {
 // invite puts a situation on the table for somebody who has their dream, wherever they have landed.
 func (g *Game) invite(p *Player, space *Space) {
 	s := g.decks.situations.draw()
-	for !s.ready(p) || slices.Contains(p.Fame.met, s.ID) && len(p.Fame.met) < len(content().publicity.Situations)/2 {
+	for !p.fits(s.Needs) || slices.Contains(p.Fame.met, s.ID) && len(p.Fame.met) < len(content().publicity.Situations)/2 {
 		s = g.decks.situations.draw()
 	}
 	p.Fame.met = append(p.Fame.met, s.ID)
@@ -165,26 +169,46 @@ func (g *Game) answer(p *Player, option int) error {
 		return g.answerCraze(p, option)
 	case option < 0 || option >= len(card.Publicity.Answers):
 		return refuse("choose one of the answers")
+	case !card.Publicity.affordable(option, p.Cash):
+		return refuse("you do not have enough cash")
 	}
-	g.respond(p, option, g.spotlight.hows[option], g.spotlight.results[option])
+	switch card.Kind {
+	case kindLetter:
+		g.reply(p, option)
+	case kindProblem:
+		g.solve(p, option)
+	default:
+		g.respond(p, option, g.spotlight.hows[option], g.spotlight.results[option], g.spotlight.lesson)
+	}
 	return nil
 }
 
-// leaveUnanswered is for somebody who ends the turn with a question still open.
+// affordable tells whether somebody with this much cash can give an answer. Most of them are free.
+func (a *Publicity) affordable(option, cash int) bool {
+	return a.Costs == nil || a.Costs[option] <= cash
+}
+
+// leaveUnanswered is for somebody who ends the turn with a question still open. It never spends their money.
 func (g *Game) leaveUnanswered(p *Player) {
-	if g.state.Card.Craze != nil {
+	switch g.state.Card.Kind {
+	case kindCraze:
 		g.stopCraze(p)
-		return
+	case kindLetter:
+		g.reply(p, answerLeave)
+	case kindProblem:
+		g.ignore(p)
+	default:
+		g.stayQuiet(p)
 	}
-	g.stayQuiet(p)
 }
 
 // stayQuiet is what happens to somebody who will not answer. It is an answer.
 func (g *Game) stayQuiet(p *Player) {
-	g.respond(p, -1, mannerSilence, result{Points: silencePoints, Text: content().publicity.Silence})
+	c := content().publicity
+	g.respond(p, -1, mannerSilence, result{Points: silencePoints, Text: c.Silence}, c.SilenceLesson)
 }
 
-func (g *Game) respond(p *Player, option int, how string, r result) {
+func (g *Game) respond(p *Player, option int, how string, r result, lesson string) {
 	card, f := g.state.Card, p.Fame
 	change, style, notes := p.weigh(how, r.Points)
 	if less, softened := p.remembered(change); softened {
@@ -196,13 +220,11 @@ func (g *Game) respond(p *Player, option int, how string, r result) {
 	if change <= bigMistake {
 		f.mistakes++
 	}
-	f.manners = append(f.manners, how)
+	if how != conduct {
+		f.manners = append(f.manners, how)
+	}
 	if r.Later != nil && g.chance(r.Later.Percent) {
 		f.due = append(f.due, owed{r.Later.Points, p.named(r.Later.Text)})
-	}
-	lesson := g.spotlight.lesson
-	if option < 0 {
-		lesson = content().publicity.SilenceLesson
 	}
 	card.Taken = true
 	card.Publicity.Outcome = &Outcome{
@@ -220,7 +242,7 @@ func (p *Player) weigh(how string, points int) (change int, style string, notes 
 	f := p.Fame
 	m := content().publicity.Manners[f.Style][how]
 	change, style, notes = points+m.Points, m.Text, []string{}
-	if n := len(f.manners); how != mannerSorry && n >= sameAgainAfter && !slices.ContainsFunc(f.manners[n-sameAgainAfter:], func(h string) bool { return h != how }) {
+	if n := len(f.manners); how != mannerSorry && how != conduct && n >= sameAgainAfter && !slices.ContainsFunc(f.manners[n-sameAgainAfter:], func(h string) bool { return h != how }) {
 		change += sameAgain
 		notes = append(notes, "It is the third time running that you have answered like this. It is starting to look like an act.")
 	}
@@ -246,6 +268,9 @@ func (p *Player) weigh(how string, points int) (change int, style string, notes 
 	if x != nil && x.is[traitDiscretion] && change < -1 {
 		change = min(-1, change+calmedBy)
 		notes = append(notes, fmt.Sprintf("%s kept calm, and kept you off the telephone. It could have been worse.", x.Name))
+	}
+	if how == conduct {
+		change = max(-mostLost, change)
 	}
 	return change, style, notes
 }
@@ -283,6 +308,20 @@ func (g *Game) overnight(p *Player) {
 			g.makeNews(p, -3, pick(g, c.ChildBad))
 		}
 	}
+}
+
+// comeClean brings out whatever a known player has hidden for as long as the game lasted.
+func (g *Game) comeClean(p *Player) {
+	if p.Fame == nil || len(p.Fame.due) == 0 {
+		return
+	}
+	points, texts := 0, []string{}
+	for _, late := range p.Fame.due {
+		points += late.points
+		texts = append(texts, late.text)
+	}
+	p.Fame.due = nil
+	g.makeNews(p, points, "It came out on the last day: "+strings.Join(texts, " "))
 }
 
 func (g *Game) makeNews(p *Player, change int, text string) {

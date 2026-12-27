@@ -19,6 +19,7 @@ type Game struct {
 	ventures  *deck[moment]
 	truth     approachTruth // about the stranger's offer on the table, if there is one
 	spotlight spotlight     // about the situation on the table, if there is one
+	letter    letterTruth   // about the letter on the table, if there is one
 	craze     crazeSecret
 	rates     ratesDecks
 	heating   bool // whether the central bank is likelier to raise its rate than cut it
@@ -32,7 +33,6 @@ type decks struct {
 	big         *deck[deal]
 	market      *deck[marketOffer]
 	bills       *deck[bill]
-	setbacks    *deck[setback]
 	splurges    *deck[Place]
 	startUps    *deck[deal]
 	company     map[int]*deck[companyEvent] // by the stage of the business

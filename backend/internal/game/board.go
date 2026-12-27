@@ -27,7 +27,7 @@ var outerKinds = map[int]string{
 
 var spaceLabels = map[string]string{
 	kindPayday: "Payday", kindOpportunity: "Opportunity", kindMarket: "Market", kindSplurge: "Splurge",
-	kindBill: "Bill", kindGiving: "Giving", kindBaby: "Baby", kindRedundancy: "Redundancy", kindSetback: "Setback",
+	kindBill: "Bill", kindGiving: "Giving", kindBaby: "Baby", kindRedundancy: "Redundancy", kindSetback: "Letter",
 	kindCompany: "Company",
 }
 

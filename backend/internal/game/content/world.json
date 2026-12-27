@@ -1,0 +1,29 @@
+[
+  {
+    "id": "sea",
+    "title": "The Narrow Sea",
+    "coming": "Ships are queuing at the Narrow Sea. Their insurers have stopped answering, over a form. Experts say it will take a week, and two of them have bought candles.",
+    "on": "The Narrow Sea is shut. Everything heated, frozen or delivered now costs more, which turns out to be everything.",
+    "over": "The Narrow Sea is open. The form has been signed, and somebody has two hundred sofas arriving at once.",
+    "reach": "the Narrow Sea is shut to everybody",
+    "ready": "you once fixed your rate, and like to know what a bill will be"
+  },
+  {
+    "id": "machines",
+    "title": "The clever machines",
+    "coming": "Everybody owns shares in clever machines. Somebody has asked one of the machines whether this is wise. It is still thinking.",
+    "on": "The clever machines have disappointed. Prices are down, people feel poorer, and nobody is booking a holiday.",
+    "over": "The market has steadied. The machines are doing the filing, and are very good at it.",
+    "reach": "the clever machines have disappointed everybody",
+    "ready": "you never kept everything in one kind of thing"
+  },
+  {
+    "id": "cards",
+    "title": "Nobody can pay",
+    "coming": "Every card in the country goes through one building. The building has a new caretaker, and he is keen.",
+    "on": "Nobody can pay for anything. Somebody unplugged something to use the vacuum cleaner. It is being looked into, by torchlight.",
+    "over": "Cards work again. There are now two buildings, and the caretaker has a certificate.",
+    "reach": "nobody anywhere can pay",
+    "ready": "you have had insurance, and kept the number"
+  }
+]

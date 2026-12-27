@@ -1,6 +1,7 @@
 package game
 
 import (
+	"cmp"
 	"encoding/json"
 	"fmt"
 	"math/rand/v2"
@@ -31,6 +32,7 @@ func checkInvariants(t *testing.T, g *Game) {
 	}
 	checkBoard(t, g)
 	checkLegacy(t, g)
+	checkCounting(t, g)
 	if (s.Phase == phaseCard) != (len(s.Waiting) > 0) || (s.Phase == phaseCard && s.Card == nil) {
 		t.Fatalf("phase %s with card %v and waiting %v", s.Phase, s.Card, s.Waiting)
 	}
@@ -53,7 +55,7 @@ func checkBoard(t *testing.T, g *Game) {
 		switch space.Kind {
 		case kindDream:
 			dreams++
-			if d := g.dream(id); d == nil || space.Label != d.Name || space.Price != d.Price {
+			if d := g.dream(id); d == nil || space.Label != d.Name || space.Price != cmp.Or(d.Now, d.Price) {
 				t.Fatalf("space %d does not match its dream: %+v", i, space)
 			}
 		case kindVenture, kindVisit:

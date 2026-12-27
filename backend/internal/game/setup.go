@@ -12,7 +12,7 @@ func (g *Game) openLobby() {
 	s.Phase, s.TurnID, s.TurnNo, s.WinnerID, s.Deadline = phaseLobby, "", 0, "", 0
 	s.Card, s.LastRoll, s.Winner = nil, nil, nil
 	s.Closing, s.Scores = nil, []Score{}
-	s.Legacy, g.craze = nil, crazeSecret{}
+	s.Legacy, s.World, g.craze = nil, nil, crazeSecret{}
 	s.Waiting, s.Log = []string{}, []LogEntry{}
 	s.Companies, s.Endings, s.Rates = []Listing{}, []Ending{}, nil
 	s.Dreams = slices.Clone(content().dreams)
@@ -27,7 +27,7 @@ func freshPlayer(p Player) *Player {
 	return &Player{
 		ID: p.ID, Name: p.Name, Colour: p.Colour, Piece: p.Piece, Bot: p.Bot, Connected: p.Connected, DreamID: p.DreamID,
 		Ring: ringInner, Loans: []Loan{}, Holdings: []Holding{}, Stamps: []Stamp{}, CashMoves: []CashMove{}, Rate: startRate, Credit: newCredit(),
-		Insurance: Insurance{Policies: []Policy{}, Past: []PastCover{}},
+		Insurance: Insurance{Policies: []Policy{}, Past: []PastCover{}}, Relying: []Relying{}, letters: map[string]string{},
 	}
 }
 
@@ -86,7 +86,6 @@ func (g *Game) shuffleDecks() {
 		big:         newDeck(c.big, g.rng),
 		market:      newDeck(c.market, g.rng),
 		bills:       newDeck(c.bills, g.rng),
-		setbacks:    newDeck(c.setbacks, g.rng),
 		splurges:    newDeck(g.placesOffBoard(), g.rng),
 		startUps:    newDeck(slices.DeleteFunc(slices.Clone(c.small), func(d deal) bool { return d.Kind != kindBusiness }), g.rng),
 		company:     map[int]*deck[companyEvent]{},

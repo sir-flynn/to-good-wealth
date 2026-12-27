@@ -162,7 +162,7 @@
         },
         "give": {
           "label": "Give it to everybody",
-          "detail": "You get a {cash} grant, a stamp and 20 points at the end. Every bill and every setback is halved, for everybody, for the rest of the game",
+          "detail": "You get a {cash} grant, a stamp and 20 points at the end. For the rest of the game every bill is halved for everybody, and so is putting a letter right in The Good Life",
           "text": "You published it, and put down the pen. By spring nobody can remember bills being any other way. Hardly anybody remembers who started it. You are at home, opening the post, and it takes eleven seconds.",
           "why": "It does not need you now. That is how you know."
         }

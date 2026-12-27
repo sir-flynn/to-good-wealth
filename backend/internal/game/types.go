@@ -35,6 +35,7 @@ type Dream struct {
 	Stamps   int     `json:"stamps"`
 	Lat      float64 `json:"lat"`
 	Lng      float64 `json:"lng"`
+	Now      int     `json:"now,omitempty"` // today's price, while that is lower and somebody could still buy it
 }
 
 type Space struct {
@@ -218,11 +219,41 @@ type Player struct {
 	Fame      *Fame    `json:"fame,omitempty"`      // their public life, once they have their dream
 	DreamTurn int      `json:"dreamTurn,omitempty"` // when they bought it
 
+	Relying []Relying `json:"relying"`        // who is counting on them, and why
+	Next    *Next     `json:"next,omitempty"` // who would bring the next problem
+
 	Craze  *Craze  `json:"craze,omitempty"` // their fifteen minutes of fame, once the first card has come
 	Missed *Missed `json:"missed,omitempty"`
 
 	habits habits // this turn's, for the bank to judge at the start of the next
 	deeds  deeds  // this game's, for the public to judge once they have their dream
+
+	letters  map[string]string // what became of the letter from each group
+	landings int               // since they got their dream; every second one brings a problem
+	faced    []string          // problems they have had
+	turnsHad []string          // groups that have brought one, until all have
+	metWorld bool              // they have had the problem that comes with the event
+}
+
+// Relying is a group of people who count on a player because of something they did.
+type Relying struct {
+	Group   string `json:"group"`
+	Name    string `json:"name"`
+	Size    int    `json:"size"` // 0 to 3: what putting a problem right would cost, in paydays
+	Why     string `json:"why"`
+	Eased   string `json:"eased,omitempty"` // what they did to prepare, which made it a size smaller
+	Left    bool   `json:"left,omitempty"`  // they left a letter that was true
+	Settled bool   `json:"settled,omitempty"`
+
+	capped bool // it was as big as it could be before they left the letter
+}
+
+// Next is who is first in line. In is how many landings away their problem is, or 0 for somebody who has no dream yet.
+type Next struct {
+	Group string `json:"group"`
+	Name  string `json:"name"`
+	Size  int    `json:"size"`
+	In    int    `json:"in"`
 }
 
 // Credit is what the bank makes of a player. The score sets what their bank loan costs.
@@ -279,8 +310,10 @@ type Card struct {
 	Partner   *Partner   `json:"partner,omitempty"` // on a meeting
 	Publicity *Publicity `json:"publicity,omitempty"`
 
+	Lifts *Lift `json:"lifts,omitempty"` // whose problem would grow if the player said yes
+
 	Craze *CrazeCard `json:"craze,omitempty"`
-	Saved int        `json:"saved,omitempty"` // what the legacy took off this bill or setback, which Cost already leaves out
+	Saved int        `json:"saved,omitempty"` // what the legacy took off this bill, which Cost already leaves out, or off putting this letter right
 }
 
 // Partner is somebody a player has met, is seeing or has married. What they are really like stays with the engine until the wedding.
@@ -301,7 +334,25 @@ type Partner struct {
 // Publicity is a brush with the public. Which answer is best depends on the words of the card and on who is answering.
 type Publicity struct {
 	Answers []string `json:"answers"`
+	Costs   []int    `json:"costs,omitempty"`   // of each answer, on a letter or a problem
+	Problem *Problem `json:"problem,omitempty"` // on the same
 	Outcome *Outcome `json:"outcome,omitempty"`
+}
+
+// Problem is who a letter or a problem comes from, and why.
+type Problem struct {
+	Group string `json:"group"`
+	Name  string `json:"name"`
+	Size  int    `json:"size"`
+	Why   string `json:"why"`
+	Helps *int   `json:"helps,omitempty"` // the answer that also pays the other players, if there is one
+	Note  string `json:"note,omitempty"`  // what to say about that
+}
+
+// Lift is a group that would become a bigger problem.
+type Lift struct {
+	Name string `json:"name"`
+	Size int    `json:"size"`
 }
 
 // Outcome is how an answer went down, sent once the player has given it.
@@ -313,6 +364,8 @@ type Outcome struct {
 	Style      string   `json:"style,omitempty"` // how it sounded coming from this kind of public figure
 	Notes      []string `json:"notes"`           // what else made it better or worse
 	Lesson     string   `json:"lesson"`
+	Paid       int      `json:"paid,omitempty"`    // for the answer
+	Because    string   `json:"because,omitempty"` // why it came to them, and what made it bigger or smaller
 }
 
 // Fame is the public life of a player who has their dream.
@@ -656,6 +709,28 @@ type State struct {
 	Closing   *Closing   `json:"closing"` // nil until somebody has their dream
 	Scores    []Score    `json:"scores"`  // best first; empty until then
 	Legacy    *Legacy    `json:"legacy"`  // nil unless somebody has changed the rules
+	World     *World     `json:"world"`   // nil until the first round after a dream has been bought
+}
+
+// World is the one event in a game that touches everybody.
+type World struct {
+	ID       string      `json:"id"`
+	Title    string      `json:"title"`
+	Body     string      `json:"body"`
+	Phase    string      `json:"phase"`    // coming, on or over
+	Left     int         `json:"left"`     // rounds until it arrives, or until it ends
+	DreamOff int         `json:"dreamOff"` // percent off every dream nobody has bought, from its arrival to the end of the game
+	Lines    []WorldLine `json:"lines"`    // what it has cost, for each player it has cost anything
+
+	event worldEvent
+	round int
+}
+
+type WorldLine struct {
+	PlayerID string `json:"playerId"`
+	Cost     int    `json:"cost"`
+	Why      string `json:"why"`
+	Ready    string `json:"ready,omitempty"` // what halved it
 }
 
 // Action is a move sent by a player. Which fields matter depends on Type.

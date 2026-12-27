@@ -1,6 +1,7 @@
 package game
 
 import (
+	"slices"
 	"strings"
 	"testing"
 )
@@ -31,23 +32,35 @@ func TestEveryBillIsHalved(t *testing.T) {
 	}
 }
 
-func TestEverySetbackIsHalved(t *testing.T) {
+func TestPuttingALetterRightIsHalved(t *testing.T) {
 	g := table(t, 2)
-	p, total := given(t, g), 0
-	for _, s := range content().setbacks {
-		stack(t, g.decks.setbacks, func(o setback) bool { return o.Title == s.Title })
-		sendOut(p, 100_000)
-		p.Pos = spaceOf(g.state.Outer, kindSetback)
-		g.landOuter(p, 0)
-		equal(t, s.Title, g.state.Card.Cost, 500*s.Percent)
-		equal(t, "cash", p.Cash, 100_000-500*s.Percent)
-		total += g.state.Card.Saved
+	p, total := given(t, g), g.state.Legacy.Saved
+	for _, l := range content().letters.Letters {
+		writeFrom(t, g, p, l.Group, true)
+		full := g.letter.from.Size * 50_000
+		equal(t, l.Title, g.state.Card.Publicity.Costs[answerRight], full/2)
+		equal(t, "taken off", g.state.Card.Saved, full/2)
+		equal(t, "nothing saved until it is paid", g.state.Legacy.Saved, total)
+		do(t, g, p, Action{Type: "answer", Option: answerRight})
+		equal(t, "cash", p.Cash, 1_000_000-full/2)
+		total += full / 2
+		equal(t, "total", g.state.Legacy.Saved, total)
 	}
-	equal(t, "total", g.state.Legacy.Saved, total)
-	sendOut(p, 0)
-	p.Pos = spaceOf(g.state.Outer, kindSetback)
-	g.landOuter(p, 0)
-	equal(t, "nothing to lose, nothing to save", g.state.Legacy.Saved, total)
+	if last := g.state.Log[len(g.state.Log)-1].Text; !strings.HasSuffix(last, " off "+p.Name+"'s letter.") {
+		t.Errorf("log: %s", last)
+	}
+	writeFrom(t, g, p, groupTenants, true)
+	do(t, g, p, Action{Type: "answer", Option: answerLeave})
+	equal(t, "leaving one saves nothing", g.state.Legacy.Saved, total)
+}
+
+func TestProblemsAreNotHalved(t *testing.T) {
+	g := table(t, 2)
+	given(t, g)
+	p := known(t, g, styleBuilder)
+	p.Cash = 1_000_000
+	g.bringProblem(p, find(g.relying(p), groupTown))
+	equal(t, "a payday for each size", slices.Max(g.state.Card.Publicity.Costs), 200_000)
 }
 
 func TestInsuranceAfterTheGift(t *testing.T) {
@@ -91,7 +104,7 @@ func TestTheGiftChangesTheBoardUntilARematch(t *testing.T) {
 			labels[s.Label]++
 		}
 	}
-	if labels[labelPlainBill] != 3 || labels[labelHalfSetback] != 2 || labels["Bill"]+labels["Setback"] != 0 {
+	if labels[labelPlainBill] != 3 || labels[labelHalfLetter] != 2 || labels["Bill"]+labels["Letter"] != 0 {
 		t.Fatalf("labels: %v", labels)
 	}
 	g.state.Closing = &Closing{Least: 1, Most: 1}

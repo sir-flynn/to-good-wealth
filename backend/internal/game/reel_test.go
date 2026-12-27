@@ -144,6 +144,7 @@ func (r *reel) buyTheDream(t *testing.T, m *moments) {
 	for _, pos := range []int{1, 7, 15, 19, 23} {
 		space := &r.state.Outer[pos]
 		space.OwnerID = r.you.ID
+		r.you.deeds.stakes++
 		r.you.OuterIncome += space.Income
 		r.you.stamp(placeStamp(space.Place))
 	}
@@ -155,6 +156,7 @@ func (r *reel) buyTheDream(t *testing.T, m *moments) {
 	for _, pos := range []int{3, 11, 17, 27, 31} {
 		space := &r.state.Outer[pos]
 		space.OwnerID = r.rival.ID
+		r.rival.deeds.stakes++
 		r.rival.OuterIncome += space.Income
 		r.rival.stamp(placeStamp(space.Place))
 	}

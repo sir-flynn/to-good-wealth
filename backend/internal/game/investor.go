@@ -232,6 +232,9 @@ func (g *Game) invest(p *Player, companyID string, qty int) error {
 	}
 	p.stakeIn(l.ID).Worth = l.Price
 	p.deeds.risks++
+	if !slices.Contains(p.deeds.backed, l.ID) {
+		p.deeds.backed = append(p.deeds.backed, l.ID)
+	}
 	return nil
 }
 

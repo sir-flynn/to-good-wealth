@@ -48,7 +48,7 @@ func (g *Game) botGives(p *Player, card *Card) bool {
 		return p.Goodwill == 0 && p.loan(bankLoanID) == nil && p.Cash-card.Cost >= botReserve(p)
 	}
 	needed := !p.hasStamp(stampFounded) && g.stampsShort(p) > 0
-	nearlyThere := p.Cash+p.OuterIncome >= g.dream(p.DreamID).Price
+	nearlyThere := p.Cash+p.OuterIncome >= g.dreamPrice(g.dream(p.DreamID))
 	return needed || nearlyThere && p.Goodwill < botGoodwill
 }
 
@@ -59,6 +59,6 @@ func (g *Game) stampsShort(p *Player) int {
 // botHorizon estimates how many more paydays the bot will see before it can buy its dream.
 func (g *Game) botHorizon(p *Player) int {
 	const paydaysPerStamp = 3
-	saving := max(0, g.dream(p.DreamID).Price-p.Cash) / max(1, p.OuterIncome)
+	saving := max(0, g.dreamPrice(g.dream(p.DreamID))-p.Cash) / max(1, p.OuterIncome)
 	return max(saving, g.stampsShort(p)*paydaysPerStamp)
 }

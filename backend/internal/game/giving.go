@@ -31,6 +31,7 @@ func (g *Game) offerGiving(p *Player, moment string) {
 func (g *Game) give(p *Player) {
 	p.BoostTurns = boostTurnsGiven
 	p.Goodwill++
+	p.deeds.gifts++
 	if p.Ring == ringOuter {
 		p.stamp(Stamp{Name: stampFounded})
 		g.log(p.ID, fmt.Sprintf("%s founded a good cause.", p.Name))

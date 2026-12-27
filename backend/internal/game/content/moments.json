@@ -12,5 +12,6 @@
   "home": {"title": "", "body": "Your own stake, so tonight is on the house."},
   "dreamReady": {"title": "", "body": "You have the money and you have the stories. All that is left is to say yes."},
   "dreamWaiting": {"title": "", "body": "Not yet. Stand at the gate for a minute, then go and finish the list."},
-  "dreamOther": {"title": "", "body": "Somebody else's dream. You wave, and they pretend not to see you looking."}
+  "dreamOther": {"title": "", "body": "Somebody else's dream. You wave, and they pretend not to see you looking."},
+  "quietPost": {"title": "Quiet post", "body": "You opened it with one eye shut. It was a leaflet about gutters."}
 }

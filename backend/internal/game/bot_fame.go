@@ -1,5 +1,7 @@
 package game
 
+import "slices"
+
 // botCluesToMarry is how much a bot likes to know about somebody first.
 const botCluesToMarry = 5
 
@@ -21,27 +23,28 @@ func botRomance(p *Player) (Action, bool) {
 	return Action{Type: "marry"}, p.Cash-x.Wedding >= botReserve(p)
 }
 
-// botAnswer gives the best answer two times in three and the next best otherwise, which is about how a careful reader does.
+// botAnswer gives the best answer it can pay for two times in three and the next best otherwise, which is about how a careful reader does.
 func (g *Game) botAnswer(p *Player) Action {
-	worth := func(i int) int {
-		r := g.spotlight.results[i]
-		change, _, _ := p.weigh(g.spotlight.hows[i], r.Points)
-		if r.Later != nil {
-			change += r.Later.Points * r.Later.Percent / 100
-		}
-		return change
-	}
-	best, next := 0, -1
-	for i := 1; i < len(g.spotlight.results); i++ {
-		switch {
-		case worth(i) > worth(best):
-			best, next = i, best
-		case next < 0 || worth(i) > worth(next):
-			next = i
+	var open []int
+	for i := range g.spotlight.results {
+		if g.state.Card.Publicity.affordable(i, p.Cash) {
+			open = append(open, i)
 		}
 	}
-	if g.rng.IntN(3) == 0 { // drawn, not counted off by turn, which would pick out the same seats every round
-		best = next
+	slices.SortStableFunc(open, func(a, b int) int { return g.botWorth(p, b) - g.botWorth(p, a) })
+	choice := open[0]
+	if g.rng.IntN(3) == 0 && len(open) > 1 { // drawn, not counted off by turn, which would pick out the same seats every round
+		choice = open[1]
 	}
-	return Action{Type: "answer", Option: best}
+	return Action{Type: "answer", Option: choice}
+}
+
+// botWorth is what an answer can be expected to do to a player's reputation, now and later.
+func (g *Game) botWorth(p *Player, option int) int {
+	r := g.spotlight.results[option]
+	change, _, _ := p.weigh(g.spotlight.hows[option], r.Points)
+	if r.Later != nil {
+		change += r.Later.Points * r.Later.Percent / 100
+	}
+	return change
 }

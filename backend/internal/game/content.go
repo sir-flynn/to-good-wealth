@@ -47,12 +47,6 @@ type bill struct {
 	Cost  int    `json:"cost"`
 }
 
-type setback struct {
-	Title   string `json:"title"`
-	Body    string `json:"body"`
-	Percent int    `json:"percent"`
-}
-
 type moment struct {
 	Title string `json:"title"`
 	Body  string `json:"body"`
@@ -66,7 +60,6 @@ type library struct {
 	big         []deal
 	market      []marketOffer
 	bills       []bill
-	setbacks    []setback
 	company     []companyEvent
 	moments     map[string]moment
 	outings     map[string][]string
@@ -82,6 +75,9 @@ type library struct {
 	romance     romanceContent
 	publicity   publicityContent
 	craze       crazeContent
+	problems    problemContent
+	letters     letterContent
+	world       []worldEvent
 }
 
 // content is shared by every game and must never be modified.
@@ -94,7 +90,6 @@ var content = sync.OnceValue(func() *library {
 		big:         mustRead[[]deal]("big_deals"),
 		market:      mustRead[[]marketOffer]("market"),
 		bills:       mustRead[[]bill]("bills"),
-		setbacks:    mustRead[[]setback]("setbacks"),
 		company:     mustRead[[]companyEvent]("company"),
 		moments:     mustRead[map[string]moment]("moments"),
 		outings:     mustRead[map[string][]string]("outings"),
@@ -110,6 +105,9 @@ var content = sync.OnceValue(func() *library {
 		romance:     mustRead[romanceContent]("romance"),
 		publicity:   mustRead[publicityContent]("publicity"),
 		craze:       mustRead[crazeContent]("craze"),
+		problems:    mustRead[problemContent]("problems"),
+		letters:     mustRead[letterContent]("letters"),
+		world:       mustRead[[]worldEvent]("world"),
 	}
 })
 

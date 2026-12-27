@@ -61,8 +61,11 @@ func (g *Game) BotAction(id string) Action {
 		return a
 	}
 	if p.ID == g.state.TurnID && g.state.Card.unanswered() {
-		if g.state.Card.Craze != nil {
+		switch g.state.Card.Kind {
+		case kindCraze:
 			return g.botCraze(p, g.state.Card)
+		case kindLetter:
+			return g.botLetter(p)
 		}
 		return g.botAnswer(p)
 	}

@@ -78,6 +78,7 @@ func (g *Game) agePension(p *Player, worked bool, own int) {
 	y := pensionYear{growth: g.pensionGrowth(), worked: worked, own: own}
 	if own > 0 {
 		_, y.employer = p.contribution(pot.Rate)
+		p.deeds.saved++
 	}
 	p.years = append(p.years, y)
 	lines := content().pension.Good

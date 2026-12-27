@@ -190,7 +190,7 @@ func TestGoodwillIsUsedUp(t *testing.T) {
 	} {
 		before := p.Fame.Reputation
 		g.invite(p, &Space{Kind: kindVisit})
-		g.respond(p, 0, mannerSorry, result{Points: tc.points})
+		g.respond(p, 0, mannerSorry, result{Points: tc.points}, "")
 		equal(t, tc.what, p.Fame.Reputation-before, tc.lost)
 		equal(t, tc.what+": gifts left", p.Goodwill, tc.left)
 	}

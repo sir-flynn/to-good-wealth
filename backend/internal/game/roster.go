@@ -115,7 +115,7 @@ func (g *Game) RemovePlayer(id string) {
 	case s.Phase == phaseCard:
 		g.stopWaitingFor(id)
 	}
-	g.keepScore()
+	g.takeStock(id)
 }
 
 func (g *Game) freeStakes(id string) {

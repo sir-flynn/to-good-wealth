@@ -16,6 +16,7 @@ const (
 
 	planIncome   = "income"
 	planBusiness = "business"
+	planHome     = "home"
 
 	// landingChance is how often one die, thrown again and again, stops on any one space each time round.
 	landingChance = 1 / 3.5
@@ -216,6 +217,9 @@ func (g *Game) monthOfCover(p *Player) Finances {
 	g.declined[p.ID] = turn(g.declined[p.ID], false)
 	p.refresh()
 	month := p.Finances
+	for _, c := range p.Insurance.Policies {
+		p.deeds.covered(content().plan(c.Plan).Kind)
+	}
 	for _, list := range [][]Policy{p.Insurance.Policies, g.declined[p.ID]} {
 		for i := range list {
 			c := &list[i]

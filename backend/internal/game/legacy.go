@@ -5,16 +5,16 @@ import "fmt"
 const (
 	legacyPoints = 20 // for giving it to everybody, as much as for leaving The Grind
 
-	labelPlainBill   = "Plain bill"
-	labelHalfSetback = "Half a setback"
+	labelPlainBill  = "Plain bill"
+	labelHalfLetter = "Half-price letter"
 )
 
-// changeTheRules leaves something behind for the whole table: every bill and every setback is halved for the rest of the game.
+// changeTheRules leaves something behind for the whole table: every bill, and the cost of putting a letter right, is halved for the rest of the game.
 func (g *Game) changeTheRules(p *Player) {
 	s := &g.state
 	s.Legacy = &Legacy{Name: p.Craze.Name, Line: p.Craze.story.Line, By: p.Name, ByID: p.ID, Colour: p.Colour, Turn: s.TurnNo}
 	relabel(s.Inner, kindBill, labelPlainBill)
-	relabel(s.Outer, kindSetback, labelHalfSetback)
+	relabel(s.Outer, kindSetback, labelHalfLetter)
 }
 
 func relabel(spaces []Space, kind, label string) {
@@ -27,11 +27,6 @@ func relabel(spaces []Space, kind, label string) {
 
 // billCost is what a bill comes to today, and how much of it has been taken off.
 func (g *Game) billCost(printed int) (due, saved int) { return g.halved(printed) }
-
-// setbackLoss is the same for a setback that takes a share of somebody's cash.
-func (g *Game) setbackLoss(cash, percent int) (lost, saved int) {
-	return g.halved(cash * percent / 100)
-}
 
 func (g *Game) halved(cost int) (due, saved int) {
 	if g.state.Legacy == nil {

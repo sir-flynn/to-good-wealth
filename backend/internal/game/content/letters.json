@@ -1,0 +1,76 @@
+{
+  "right": "Put it right",
+  "leave": "Leave it",
+  "letters": [
+    {
+      "group": "tenants",
+      "title": "A letter about a boiler",
+      "real": {
+        "body": "An old tenant writes that the boiler you promised to mend is still broken. She encloses your promise, and a photograph of herself indoors, in a hat.",
+        "right": "It was mended on Monday. She sent you the hat.",
+        "leave": "You meant to reply. She has kept a copy."
+      },
+      "empty": {
+        "body": "A letter says that a house you once let has a broken boiler. Your receipt for the new one is in the file. The letter is addressed to 'The Boiler Owner'.",
+        "right": "You bought a second boiler for a house with a good one. They keep it in the garden.",
+        "leave": "The gas company had written to the whole street."
+      }
+    },
+    {
+      "group": "staff",
+      "title": "A note from the wages office",
+      "real": {
+        "body": "Your staff have been locking up for ten minutes after every shift, and nobody has paid them for it. The wages clerk has added it up. She used both sides of the paper.",
+        "right": "Everybody was paid for every ten minutes. They still lock up, and now they whistle.",
+        "leave": "The clerk said that she quite understood. She has made a copy for her sister, who is a lawyer."
+      },
+      "empty": {
+        "body": "A note says your staff are owed for their Sundays. The payslips show the Sundays, at double. The man who wrote the note starts on Monday.",
+        "right": "You paid for the Sundays twice. Nobody mentioned it, which was kind of them.",
+        "leave": "He started on Monday, read his payslip and apologised."
+      }
+    },
+    {
+      "group": "savers",
+      "title": "A question about the pension",
+      "real": {
+        "body": "The firm's pension fund was a little short on the day you rang the bell. Somebody has found the page that says so, and the page has a ring on it from your cup.",
+        "right": "You filled the gap while it was small. The old hands sent a card, with all their names in it.",
+        "leave": "The gap has been put in a file marked 'Later'."
+      },
+      "empty": {
+        "body": "Somebody has asked whether the firm's pension fund was short on the day you rang the bell. The auditors signed it as full. The question is about page three, and page three says so.",
+        "right": "You topped up a full fund. The auditors have sent a very puzzled letter.",
+        "leave": "You sent them page three. They thanked you for page three."
+      }
+    },
+    {
+      "group": "money",
+      "title": "An old acquaintance",
+      "real": {
+        "body": "Somebody you once put money with is using your name to find new customers. Two people have rung to ask whether it is true. You recognised the voice on the advertisement.",
+        "right": "You warned everybody and paid for a lawyer. He has taken your name off, and somebody else's down.",
+        "leave": "The two people took your silence for a yes."
+      },
+      "empty": {
+        "body": "People say your name is on a poster for conservatories. It is a different person with the same name, who has been selling them for thirty years.",
+        "right": "You paid a lawyer to write to a man about his own name. He sent you a brochure.",
+        "leave": "He is very good, by all accounts. You are thinking about a conservatory."
+      }
+    },
+    {
+      "group": "family",
+      "title": "A word about a cousin",
+      "real": {
+        "body": "A cousin has been taking deposits for introductions to you. He gives receipts, and he has nearly finished the book.",
+        "right": "You paid everybody back, and wrote down who may speak for you. He has kept the book, as a souvenir.",
+        "leave": "He has started a second book."
+      },
+      "empty": {
+        "body": "A paper says that a cousin is trading on your name. It is his name too. He sells carpets, and his shop is older than you are.",
+        "right": "You paid him to change the sign. It now says 'No relation', which is not true.",
+        "leave": "The paper bought a carpet."
+      }
+    }
+  ]
+}

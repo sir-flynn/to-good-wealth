@@ -21,9 +21,6 @@ func TestCopyStaysOnBrand(t *testing.T) {
 	for _, b := range c.bills {
 		lines = append(lines, b.Title, b.Body)
 	}
-	for _, s := range c.setbacks {
-		lines = append(lines, s.Title, s.Body)
-	}
 	for _, e := range c.company {
 		lines = append(lines, e.Title, e.Body)
 	}
@@ -98,6 +95,7 @@ func TestCopyStaysOnBrand(t *testing.T) {
 		}
 	}
 	lines = append(lines, crazeLines()...)
+	lines = append(lines, countingLines()...)
 	for _, line := range lines {
 		if hit := banned.FindString(line); hit != "" {
 			t.Errorf("%q does not belong in %q", hit, line)
@@ -109,7 +107,7 @@ func TestDeckSizes(t *testing.T) {
 	c := content()
 	for name, size := range map[string][2]int{
 		"professions": {len(c.professions), 8}, "small": {len(c.small), 24}, "big": {len(c.big), 18},
-		"market": {len(c.market), 16}, "bills": {len(c.bills), 16}, "setbacks": {len(c.setbacks), 5},
+		"market": {len(c.market), 16}, "bills": {len(c.bills), 16},
 	} {
 		if size[0] < size[1] {
 			t.Errorf("%s has %d cards, want at least %d", name, size[0], size[1])
@@ -187,11 +185,6 @@ func TestDealsMakeSense(t *testing.T) {
 	for class := range classes {
 		if !slices.ContainsFunc(c.market, func(m marketOffer) bool { return m.Class == class }) {
 			t.Errorf("nobody ever buys a %s", class)
-		}
-	}
-	for _, s := range c.setbacks {
-		if s.Percent < 25 || s.Percent > 50 {
-			t.Errorf("%s takes %d%%", s.Title, s.Percent)
 		}
 	}
 }
