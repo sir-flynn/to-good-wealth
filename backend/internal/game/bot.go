@@ -32,6 +32,9 @@ func (g *Game) BotAction(id string) Action {
 		if a, ok := botRepayment(p); ok {
 			return a
 		}
+		if a, ok := botRefinance(p); ok {
+			return a
+		}
 		if a, ok := g.botFix(p); ok {
 			return a
 		}
@@ -52,6 +55,9 @@ func (g *Game) BotAction(id string) Action {
 		return Action{Type: "choose", Size: sizeSmall}
 	}
 	if a, ok := botSale(p, g.state.Card); ok {
+		return a
+	}
+	if a, ok := botRelease(p); ok {
 		return a
 	}
 	if p.ID == g.state.TurnID && g.state.Card.unanswered() {

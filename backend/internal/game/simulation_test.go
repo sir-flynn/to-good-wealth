@@ -10,6 +10,7 @@ import (
 
 const (
 	simGames          = 600
+	simGamesPerSeat   = 200 // with half as many, fair seats at a table of six looked unfair one time in seventy
 	simTurnsPerPlayer = 200 // a game still going after this counts as stalled
 )
 
@@ -112,6 +113,7 @@ func TestBotGamesAreBalanced(t *testing.T) {
 	for _, players := range []int{2, 3, 4, 6} {
 		t.Run(fmt.Sprintf("%d players", players), func(t *testing.T) {
 			t.Parallel()
+			games := max(simGames, players*simGamesPerSeat)
 			var turns, escapes []int
 			wins, picks := map[terms]int{}, map[terms]int{}
 			seats := make([]int, players)
@@ -119,7 +121,7 @@ func TestBotGamesAreBalanced(t *testing.T) {
 			firsts, dreams, married := 0, 0, 0
 			styles := map[string]int{}
 			var reputations []int
-			for seed := range uint64(simGames) {
+			for seed := range uint64(games) {
 				r := playBots(t, seed, players)
 				turns = append(turns, r.turnsPerPlayer)
 				escapes = append(escapes, r.escapeTurns...)
@@ -143,11 +145,11 @@ func TestBotGamesAreBalanced(t *testing.T) {
 			}
 			mid := median(turns)
 			t.Logf("won %d/%d, turns per player: median %d, p10 %d, p90 %d; median escape %d",
-				won, simGames, mid, turns[simGames/10], turns[simGames*9/10], median(escapes))
+				won, games, mid, turns[games/10], turns[games*9/10], median(escapes))
 			t.Logf("first to a dream won %d%%; dreams a game %.1f; marriages %.1f; styles %v; reputation median %d, p10 %d, p90 %d",
-				firsts*100/simGames, float64(dreams)/simGames, float64(married)/simGames, styles, median(reputations), reputations[len(reputations)/10], reputations[len(reputations)*9/10])
-			if won*100 < simGames*98 {
-				t.Errorf("too many stalled games: only %d of %d were won", won, simGames)
+				firsts*100/games, float64(dreams)/float64(games), float64(married)/float64(games), styles, median(reputations), reputations[len(reputations)/10], reputations[len(reputations)*9/10])
+			if won*100 < games*98 {
+				t.Errorf("too many stalled games: only %d of %d were won", won, games)
 			}
 			if mid < 40 || mid > 90 {
 				t.Errorf("median game is %d turns per player, want 40 to 90", mid)

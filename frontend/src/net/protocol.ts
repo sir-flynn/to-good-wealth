@@ -86,6 +86,25 @@ export interface Holding {
   worth?: number
 }
 
+/** A home or property that could carry a bigger mortgage, with up to two amounts on offer, smallest first, or the reason there are none. */
+export interface Remortgage {
+  id: string // 'home', or that of the holding
+  name: string
+  worth: number // a property is worth what the buyer in front of its owner is offering, if there is one
+  owed: number
+  limit: number // the most the bank lends, as a percentage of what it is worth
+  quotes: RemortgageQuote[]
+  why?: string
+}
+
+export interface RemortgageQuote {
+  amount: number // added to the mortgage
+  fee: number
+  cash: number // what arrives, after the fee
+  monthly: number // more to pay each month; on a property, that much less passive income
+  owed: number // the mortgage afterwards
+}
+
 export interface Stamp { name: string; placeId?: string; category?: PlaceCategory }
 
 export interface Finances {
@@ -138,6 +157,8 @@ export interface Player {
   stamps: Stamp[]
   skipTurns: number
   boostTurns: number
+  /** Gifts people have yet to remember. Each halves one answer that loses 4 or more, once this player has their dream. */
+  goodwill?: number
   outerIncome: number
   escapedTurn: number // the turn on which they reached The Good Life, 0 before then
   finances: Finances
@@ -148,6 +169,8 @@ export interface Player {
   /** What their choice was worth when fixed deals last ended, if they owed anything. */
   lastDeal?: DealResult
   credit?: Credit
+  /** What the bank would lend against their home and properties today. Missing if they have neither, or are in The Good Life. */
+  remortgages?: Remortgage[]
   pension?: Pension
   /** The hotel they are living in, and the last one they left. */
   residency?: Residency
@@ -257,6 +280,8 @@ export interface Card {
   worth?: number
   /** How much of a compulsory cost insurance paid. */
   covered?: number
+  /** What a cause would get, where the cost is after tax relief. */
+  gift?: number
   /** Properties and businesses: a clue to the seller, the prices a player may offer once, and how that went. */
   seller?: string
   offers?: number[]
@@ -396,14 +421,22 @@ export interface Winner {
   points?: number
 }
 
-/** Rounds left once somebody has their dream. It ends when `least` has run out and nobody is left in The Grind, or when `most` has. */
-export interface Closing { least: number; most: number }
+/**
+ * Rounds left, counting this one: at least so many, more while anybody is still in The Grind, and at most so many. `firstId` had the
+ * first dream, even if they have since left.
+ */
+export interface Closing { least: number; most: number; worth?: Worth; firstId?: string }
+
+/** What there is still to earn, in points. Reputation is what a player starts with on the day they get their dream. */
+export interface Worth { freedom: number; stamp: number; reputation: number }
 
 export interface Score {
   playerId: string
   name: string
   freedom: number
   dream: number
+  dreamWorth?: number // what their dream brings, whether or not they have it yet
+  dreamTurn?: number // when they bought it, which outlives them leaving
   stamps: number
   reputation: number
   total: number
@@ -443,6 +476,7 @@ export type GameAction =
   | { type: 'sell'; holdingId: string; qty?: number }
   | { type: 'borrow'; amount: number }
   | { type: 'repay'; loanId: string; amount: number }
+  | { type: 'remortgage'; holdingId: string; owed: number } // 'home' or a property, and the `owed` of one of its quotes, on your own turn
   | { type: 'invest' | 'divest'; companyId: string; qty: number } // on your own turn, before rolling
   | { type: 'insure' } // take the quote on offer, on your own turn, before rolling
   | { type: 'settle'; policyId: string } // pay every premium still to come at once
