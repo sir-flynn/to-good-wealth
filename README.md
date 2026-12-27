@@ -174,8 +174,8 @@ Every game lives in one server's memory, so run a single instance, and let Cloud
 
 ## Take part
 
-Ideas, fixes and bug reports are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) says how.
+Ideas, fixes and bug reports are welcome, and so are better 3D models: pick a dream or a playing piece and [improve it](CONTRIBUTING.md#improving-a-model). [CONTRIBUTING.md](CONTRIBUTING.md) says how.
 
 ## Licence
 
-You may read, run, change and share the code for any noncommercial purpose, under the [PolyForm Noncommercial Licence](LICENSE.md). The name, artwork, 3D models, dream names, card text and sound are [all rights reserved](LICENSE-ASSETS.md). The music and sounds were generated with [ElevenLabs](https://elevenlabs.io).
+You may read, run, change and share the code for any noncommercial purpose, under the [PolyForm Noncommercial Licence](LICENSE.md). The 3D models are yours to [use for anything](LICENSE-MODELS.md), even commercially. The name, artwork, dream names, card text and sound are [all rights reserved](LICENSE-ASSETS.md). The music and sounds were generated with [ElevenLabs](https://elevenlabs.io).
