@@ -6,7 +6,7 @@ The [code licence](LICENSE.md) does not cover these:
 
 - the name To Good Wealth, the logo and the icons (`frontend/public/icons/`, `design/logo/`, `frontend/src/ui/logoPaths.ts`)
 - the music and sounds (`frontend/public/audio/`)
-- the pictures (`frontend/public/dreams/`, `docs/images/`, `design/`)
+- the pictures (`frontend/public/dreams/`, `frontend/public/social.jpg`, `docs/images/`, `design/`)
 
 You may keep them in a copy or a fork of this repository, and use them there to run the game for yourself or to work on a contribution.
 You may show screenshots and videos of the game when you write or talk about it.
