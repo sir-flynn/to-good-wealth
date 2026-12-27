@@ -1,0 +1,16 @@
+import { plural, withArticle } from '../logic/words'
+import { Decision } from '../turn/Decision'
+import type { DecisionProps } from '../turn/Decisions'
+import { PartnerChoice } from './PartnerChoice'
+
+/** Whoever this player is seeing. */
+export function PartnerDecision({ me, act, busy }: DecisionProps) {
+  const { partner } = me
+  if (!partner) return null
+  const { name, job, clues } = partner
+  return (
+    <Decision title={`Seeing ${name}, ${withArticle(job)}`} detail={`${plural(clues.length, 'thing')} noticed. Marry, part or wait.`} sheet={`You and ${name}`}>
+      <PartnerChoice me={me} partner={partner} act={act} busy={busy} />
+    </Decision>
+  )
+}

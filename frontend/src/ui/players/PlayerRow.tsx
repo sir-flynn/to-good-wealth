@@ -21,7 +21,7 @@ export function PlayerRow({ player, state, myId }: Props) {
         <strong>{player.name}{player.id === myId && ' (you)'}{player.bot && ' (bot)'}</strong>
         <span>{money(player.cash)}</span>
       </p>
-      <p className={`${text.quiet} ${styles.line}`}>
+      <p className={`${text.quiet} ${styles.about}`}>
         <span>{playerStatus(player, state, myId)}, {plural(player.stamps.length, 'stamp')}</span>
         {dream && <span>{dream.name}, {shortMoney(dream.price)}</span>}
       </p>

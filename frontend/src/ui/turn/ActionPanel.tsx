@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import type { GameState, Player } from '../../net/protocol'
 import { useMyMove } from '../../net/store'
 import { CardStage } from '../card/CardStage'
+import { openDecisions } from '../logic/decisions'
 import styles from './ActionPanel.module.css'
 import { ChooseStage } from './ChooseStage'
 import { MovingStage } from './MovingStage'
@@ -21,6 +22,7 @@ export function ActionPanel({ state, me, moving }: Props) {
   const stage = moving ? 'moving' : state.phase
   const key = `${state.turnNo}-${stage}-${state.card?.id ?? ''}`
   const needed = useMyMove()
+  const open = openDecisions(state, me).length
   const news = state.card?.approach?.reveal?.kind ?? state.card?.approach?.check?.title ?? state.card?.publicity?.outcome?.text
 
   useEffect(() => { content.current?.scrollTo(0, 0) }, [key, news])
@@ -28,7 +30,7 @@ export function ActionPanel({ state, me, moving }: Props) {
   // The control just used has gone, so bring keyboard users to whatever replaced it.
   useEffect(() => {
     if (needed && document.activeElement === document.body) ref.current?.focus({ preventScroll: true })
-  }, [key, needed, state.card?.taken, news])
+  }, [key, needed, state.card?.taken, news, open])
 
   return (
     <section ref={ref} className={styles.panel} tabIndex={-1} aria-label={needed ? 'Your move' : 'Current move'}>

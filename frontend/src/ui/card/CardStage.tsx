@@ -32,8 +32,16 @@ export function CardStage({ card, state, me, act, busy }: Props) {
   useDreamInView(card, state)
   const mine = state.turnId === me.id
   const moves = cardMoves(card, state, me)
+  const watching = mine ? undefined : state.players.find((p) => p.id === state.turnId)?.name
   const taken = mine && takenCopy(card, me.id)
   const icon: IconName = card.place ? `place:${card.place.category}` : card.effect === 'float' ? 'kind:venture' : `kind:${card.kind}`
+
+  // Once it is settled, what came of it is the news. The question need not be asked again of the player who answered it.
+  const outcome = card.publicity?.outcome
+  const settled = outcome || (card.kind === 'dream' && card.taken)
+  // Where the story is the clue to what to do, it always comes first.
+  const place = card.publicity ? styles.question : card.residency ? '' : card.partner ? styles.introduction : styles.story
+  const story = <p className={`${text.body} ${place}`}>{card.body}</p>
 
   return (
     <Stage
@@ -41,8 +49,7 @@ export function CardStage({ card, state, me, act, busy }: Props) {
       icon={icon}
       actions={moves.finish && <CardActions card={card} state={state} me={me} moves={moves} act={act} busy={busy} />}
     >
-      {/* Where the story is the clue to what to do, it always comes first. */}
-      <p className={card.residency || card.publicity || card.partner ? text.body : `${text.body} ${styles.story}`}>{card.body}</p>
+      {!settled && story}
       <SellerNote card={card} mine={mine} />
       {card.kind === 'company' && <CompanyFacts card={card} />}
       {card.approach && mine ? (
@@ -52,15 +59,13 @@ export function CardStage({ card, state, me, act, busy }: Props) {
         </div>
       ) : (!card.residency || card.taken) && <PriceLine card={card} />}
       <CoverNote card={card} mine={mine} />
-      <MonthlyLine card={card} />
+      <MonthlyLine card={card} watching={watching} />
       {!isBought(card) && <HardshipNote state={state} myId={me.id} />}
       {taken && !card.publicity && <p className={text.note}>{taken}</p>}
-      {card.publicity?.outcome && <OutcomeNote card={card} outcome={card.publicity.outcome} watching={mine ? undefined : state.players.find((p) => p.id === state.turnId)?.name} />}
+      {outcome && <OutcomeNote card={card} outcome={outcome} watching={watching} />}
       {card.partner && !card.taken && <Noticed partner={card.partner} />}
-      {card.kind === 'dream' && card.taken && <Known state={state} />}
-      {card.approach && (
-        <ApproachFacts card={card} approach={card.approach} watching={mine ? undefined : state.players.find((p) => p.id === state.turnId)?.name} />
-      )}
+      {card.kind === 'dream' && card.taken && <Known state={state} mine={mine} />}
+      {card.approach && <ApproachFacts card={card} approach={card.approach} watching={watching} />}
       {card.residency && !card.taken && <FactList facts={residencyFacts(card.residency)} />}
       {isDeal(card) && <DealFacts card={card} me={me} mine={mine} />}
       {card.kind === 'shares' && <ShareFacts card={card} />}
@@ -68,6 +73,7 @@ export function CardStage({ card, state, me, act, busy }: Props) {
       {card.kind === 'market' && moves.finish && moves.sells.length === 0 && (
         <p className={text.quiet}>You own nothing this buyer wants.</p>
       )}
+      {settled && !(outcome && mine) && story}
     </Stage>
   )
 }
