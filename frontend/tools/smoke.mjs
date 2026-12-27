@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 
 const PATIENCE = 30_000
+const GAME_PATIENCE = 120_000 // a whole game, drawn without a graphics card, on a machine that may be busy
 const root = fileURLToPath(new URL('../..', import.meta.url))
 const work = mkdtempSync(join(tmpdir(), 'tgw-smoke-'))
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -22,8 +23,8 @@ const freePort = () => new Promise((resolve) => {
   })
 })
 
-async function until(check, what) {
-  for (const end = Date.now() + PATIENCE; Date.now() < end; await sleep(50)) {
+async function until(check, what, patience = PATIENCE) {
+  for (const end = Date.now() + patience; Date.now() < end; await sleep(50)) {
     const found = await check()
     if (found) return found
   }
@@ -92,7 +93,7 @@ async function checkQuestion({ page, state: { card } }) {
   const answer = (name) => move.getByRole('button', { name, exact: true })
   const ends = async (what) => {
     const box = await what.boundingBox()
-    return { top: box.y, bottom: box.y + box.height }
+    return box ? { top: box.y, bottom: box.y + box.height } : { top: NaN, bottom: NaN } // fits nowhere, so it is measured again once redrawn
   }
   for (const [width, height, where] of [[1366, 650, 'a small laptop'], [667, 375, 'a small phone on its side']]) {
     await page.setViewportSize({ width, height })
@@ -188,7 +189,7 @@ async function play(browser, url) {
       await takeTurn(person)
     }
     return ada.state.phase === 'over'
-  }, 'somebody to win')
+  }, 'somebody to win', GAME_PATIENCE)
   assert(questioned, 'Nobody was asked anything by the press')
 
   const [winner, other] = ada.state.winnerId === ada.id ? [ada, bea] : [bea, ada]
