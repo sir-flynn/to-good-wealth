@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { DREAM_IDS, type PlaceCategory } from '../net/protocol'
-import { loadDream } from './dreams/load/loadDream'
+import { loadDream, type SculptureId } from './dreams/load/loadDream'
 import { buildHouse } from './house/build'
 import { buildMarker } from './markers/builders'
+import { HULL } from './dreams/yachtHull'
 import { Sculptor } from './sculpt/Sculptor'
 
 const DETAILS = ['low', 'high'] as const
@@ -26,7 +27,7 @@ describe.each(DETAILS)('%s detail', (detail) => {
     expect(triangles).toBeLessThan(detail === 'high' ? 15000 : 5000)
   })
 
-  it.each(DREAM_IDS)('%s fits its plot and budget', async (dreamId) => {
+  it.each<SculptureId>([...DREAM_IDS, 'aqua-berth'])('%s fits its plot and budget', async (dreamId) => {
     const build = await loadDream(dreamId)
     const { triangles, bounds, finite } = measure((s, g) => build(s, g, detail))
     expect(finite).toBe(true)
@@ -37,6 +38,16 @@ describe.each(DETAILS)('%s detail', (detail) => {
     }
     expect(bounds.min.y).toBeGreaterThanOrEqual(-0.001)
     expect(bounds.max.y).toBeLessThanOrEqual(2.2)
+  })
+
+  it('keeps Aqua within the budget of a dream, afloat and centred where she lies', async () => {
+    const build = await loadDream('aqua-at-sea')
+    const { triangles, bounds, finite } = measure((s, g) => build(s, g, detail))
+    expect(finite).toBe(true)
+    expect(triangles).toBeLessThan(DREAM_LIMIT[detail])
+    expect(bounds.min.y).toBeLessThan(-0.05) // deeper than she rises as she rides
+    expect(bounds.max.x + bounds.min.x).toBeLessThan(0.2)
+    expect(bounds.max.x - bounds.min.x).toBeCloseTo(HULL, 0)
   })
 })
 

@@ -1,7 +1,7 @@
-import type { DreamId } from '../../../net/protocol'
 import type { Detail } from '../../materials/solid'
 import type { ModelGeometry } from '../../sculpt/model'
 import type { Delivery, Order } from './dreamWorker'
+import type { SculptureId } from './loadDream'
 import { unpack } from './packed'
 
 interface Waiting { resolve: (model: ModelGeometry) => void; reject: (reason: Error) => void }
@@ -35,7 +35,7 @@ function start(): Workshop {
 }
 
 /** Has a dream sculpted away from the page. Rejects if its files cannot be fetched; asking again tries afresh. */
-export function sculpt(dreamId: DreamId, detail: Detail): Promise<ModelGeometry> {
+export function sculpt(dreamId: SculptureId, detail: Detail): Promise<ModelGeometry> {
   const shop = (open ??= start())
   return new Promise((resolve, reject) => {
     const order: Order = { id: ++lastId, dreamId, detail }

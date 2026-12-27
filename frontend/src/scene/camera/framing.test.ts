@@ -6,7 +6,7 @@ import { buildHouse } from '../../models/house/build'
 import { buildModel } from '../../models/sculpt/model'
 import { DREAM_PLOTS, GLOBE, HOUSE_POSITION, HOUSE_SCALE, type Plot, PLOT_SCALE, tileOf } from '../layout'
 import { ringCount } from '../spaces'
-import { closeView, cramped, defaultView, dreamView, FOV, frame, type Insets, NO_INSETS, type View, viewDirection } from './framing'
+import { aquaView, closeView, cramped, defaultView, dreamView, FOV, frame, type Insets, NO_INSETS, type View, viewDirection } from './framing'
 import { insetsFor, type Screen } from './insets'
 
 const CASES: [string, number, number, Insets][] = [
@@ -46,6 +46,10 @@ it.each(CASES)('keeps the whole terrace in the clear part of a %s', (_, width, h
 
 it.each(CASES)('keeps the dream on every plot in the clear part of a %s', (_, width, height, insets) => {
   for (const plot of DREAM_PLOTS) framed(dreamView(plot), width, height, insets)
+})
+
+it.each(CASES)('keeps Aqua at sea in the clear part of a %s', (_, width, height, insets) => {
+  expect(framed(aquaView(), width, height, insets)).toBeGreaterThan(0.7) // a wide window stops short of filling, at the nearest distance
 })
 
 it.each([[390, 664], [360, 640]])('shows the space in play when a tall sheet leaves little of a %d by %d phone', (width, height) => {
@@ -122,6 +126,21 @@ it.each(['lobby', 'game', 'over'] as Screen[])('has no other dream behind the on
       return Math.max(...across) > insets.left && Math.min(...across) < width - insets.right
     })
     expect(behind, `plot ${DREAM_PLOTS.indexOf(plot)}`).toEqual([])
+  }
+})
+
+it.each(['lobby', 'game', 'over'] as Screen[])('has no dream in front of Aqua or behind her, on the %s screen', (screen) => {
+  for (const [layout, width, height] of WINDOWS) {
+    const insets = insetsFor(screen, layout, width, height, true)
+    const view = aquaView()
+    const { eye, pixels } = resting(view, width, height, insets)
+    const ahead = new Vector3(...view.centre).sub(eye).normalize()
+    const hull = view.points.map(([x, y, z]) => pixels(new Vector3(x, y, z).add(new Vector3(...view.centre))).x)
+    const across = DREAM_PLOTS.filter(plot => {
+      const corners = standing(plot).filter(corner => corner.clone().sub(eye).dot(ahead) > 0.5).map(corner => pixels(corner).x)
+      return corners.length > 0 && Math.max(...corners) > Math.min(...hull) && Math.min(...corners) < Math.max(...hull)
+    })
+    expect(across, `${layout} ${width} by ${height}`).toEqual([])
   }
 })
 

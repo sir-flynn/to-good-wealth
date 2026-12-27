@@ -34,6 +34,9 @@ npx playwright install chromium    # once
 node tools/dreamPictures/shoot.mjs equestrian-estate    # or no id, for all of them
 ```
 
+Aqua has two more sculptures. `aquaAtSea.ts` is the yacht at anchor beyond the board, which is what every view of that dream shows, and
+`aquaBerth.ts` is what stands on its plot. `aqua.ts` is only for the lobby picture.
+
 Dreams are sculpted in a worker, so the page never drops a frame for one (`src/models/dreams/load`). The last few are kept, a failed
 download is tried again until it works, with a bare plinth standing in, and a plot waits a second for a change of mind to settle. Nothing
 a dream uses may touch the page: no `document`, no `window`.
