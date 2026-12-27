@@ -11,7 +11,7 @@ Parameters:
     Type: AWS::Route53::HostedZone::Id
   AlertEmail:
     Type: String
-    Description: Where alarms go. Not an address on the game's own domain
+    Description: Where alarms go. May be on the game's own domain
     AllowedPattern: '^[^@\s]+@[^@\s]+\.[^@\s]+$'
   InstanceType:
     Type: String

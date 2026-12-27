@@ -25,20 +25,20 @@ live_parameter() {
     --query "Stacks[0].Parameters[?ParameterKey=='$3'].ParameterValue" --output text
 }
 
-# give_alert_email asks once. After that it is known only to the stacks, never to the repository.
+# give_alert_email [NEW] asks once. After that it is known only to the stacks, never to the repository. The game's comes
+# first, so changing it there carries over to edge.
 give_alert_email() {
-  local email='' known
+  local email=${1:-} known
   for known in "$REGION tgw-game" "$EDGE_REGION tgw-edge"; do
     # shellcheck disable=SC2086 # a region and a stack
     if [ -z "$email" ] && [ "$(stack_status $known)" != none ]; then email=$(live_parameter $known AlertEmail); fi
     if [ "$email" = None ]; then email=''; fi # a stack that was prepared but never created
   done
   if [ -z "$email" ]; then
-    printf 'Address for alarm emails (not on %s): ' "$DOMAIN"
+    printf 'Address for alarm emails: '
     read -r email || true
   fi
   [[ $email =~ ^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$ ]] || die 'that is not an email address'
-  [[ $email != *@"$DOMAIN" && $email != *."$DOMAIN" ]] || die "an address on $DOMAIN would go quiet along with the site"
   give AlertEmail "$email"
 }
 

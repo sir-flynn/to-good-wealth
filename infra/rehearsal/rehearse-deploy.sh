@@ -75,7 +75,7 @@ check 'the server is refused until then' not deploy owner@example.com game
 check 'and says why' said 'never finished being created'
 echo REVIEW_IN_PROGRESS >"$FAKE/stacks/tgw-game"
 check 'so it can when the stack was only prepared' deploy '' first-bundle "$commit"
-check 'an alert address on the domain is refused' not deploy "me@$DOMAIN" game
+check 'something that is not an alert address is refused' not deploy nobody game
 check 'the server deploys' deploy owner@example.com game
 check 'with the address given' asked tgw-game AlertEmail owner@example.com
 check 'in the first zone' asked tgw-game ActiveSubnet A
@@ -97,6 +97,10 @@ check 'releases were blocked meanwhile' sent 'hold start'
 check 'and are allowed again' last_sent 'hold end'
 check 'a yes carries it out' deploy yes game
 check 'the image stays pinned' asked tgw-game ImageId kept
+check 'alarms can move to another address' deploy yes game --alert-email "alarms@$DOMAIN"
+check 'which the server gets' asked tgw-game AlertEmail "alarms@$DOMAIN"
+check 'the site then deploys' deploy yes edge
+check 'with the same address' asked tgw-edge AlertEmail "alarms@$DOMAIN"
 next_change Modify Conditional UserData
 check 'an edited boot script alone is refused' not deploy yes game
 check 'and says why' said 'boot script has changed'

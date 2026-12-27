@@ -78,7 +78,7 @@ One lever does it: the `ActiveSubnet` parameter, `A` or `B`. Changing an instanc
 | Parameter | Stack | Value |
 | --- | --- | --- |
 | `DomainName`, `HostedZoneId` | game, edge | `togoodwealth.com`, and the ID of the hosted zone |
-| `AlertEmail` | game, edge | Owner's address, not on the game's own domain. `deploy.sh` asks for it once; it is never in the repo |
+| `AlertEmail` | game, edge | `deploy.sh` asks for it once, and `game --alert-email` changes it; it is never in the repo |
 | `OwnerArn` | foundation | The owner's daily AWS sign-in, the only one that runs `deploy.sh` |
 | `GitHubSubject` | foundation | Exact repository and `main` branch, with their numeric IDs, read from the live setting. Kept in `settings.env` |
 | `InstanceType` | game | `t4g.micro` |
@@ -209,7 +209,7 @@ Steps 2 and 3 are done. Nothing from step 6 on has begun.
 | Accept that a server restart ends games? | Yes for launch. Saving games would be a feature, not a hosting change |
 | Which AWS account? | **Decided:** the owner's personal account, outside any organisation, which other projects may share later. Everything of the game's is named `tgw-` and labelled `Project=to-good-wealth`. Its root email must not be used by another AWS account, and should not be on the game's own domain. Choose the "advanced" sign-up, because the simple one ties you to one region and has no firewall for CloudFront. Choose the Paid plan |
 | Buy `togoodwealth.com`? | **Done:** registered at GoDaddy. It can stay there; only the name servers move to Route 53, at go-live |
-| Which email for the account, alerts and privacy page? | **Decided** for alerts: one not on the game's domain, because losing the domain must not silence them. The privacy page shows `hello@togoodwealth.com`, so that mailbox must exist before launch |
+| Which email for the account, alerts and privacy page? | **Decided** for alerts: one on the game's own domain. It still works when the server is down, because Google handles the mail, but losing the domain or its DNS zone would silence it. The privacy page shows `hello@togoodwealth.com`, so that mailbox must exist before launch |
 | Who does the privacy page say runs the game? | Your name or a company's. It names nobody yet, and UK data protection law normally expects it |
 | Fixed bill or fully private server? | **Decided:** fixed bill (design A), with the budget alert at $20 a month |
 | Who may release? | Only you, by button. On GitHub's free plan a private repository has no approval step or branch protection, so anyone with write access can release |

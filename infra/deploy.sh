@@ -19,6 +19,7 @@ Later:
   game --replace-server  move to a new server in the other zone: a broken server, a lost zone, or changed server scripts
   game --new-image       move to a new server from the newest Amazon Linux image
   game --instance-type T change the server's size, which restarts it
+  game --alert-email A   send alarms to another address. Then run edge too
   rotate-key begin|finish
   resume                 lift the block on releases after an interrupted run
 TEXT
@@ -78,12 +79,13 @@ newest_image() {
 }
 
 deploy_game() {
-  local replace=no image=keep size='' new=no status subnet effect
+  local replace=no image=keep size='' alert='' new=no status subnet effect
   while [ $# -gt 0 ]; do
     case $1 in
       --replace-server) replace=yes ;;
       --new-image) image=newest ;;
       --instance-type) size=${2:?give the size} && shift ;;
+      --alert-email) alert=${2:?give the address} && shift ;;
       *) usage ;;
     esac
     shift
@@ -99,7 +101,7 @@ deploy_game() {
 
   start_parameters
   give_zone
-  give_alert_email
+  give_alert_email "$alert"
   give ServerFilesHash "$server_hash"
   give CloudFrontPrefixListId "$(home ec2 describe-managed-prefix-lists \
     --filters Name=prefix-list-name,Values=com.amazonaws.global.cloudfront.origin-facing \

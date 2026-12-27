@@ -38,6 +38,7 @@ Other projects can live in the same AWS account. Everything here is named `tgw-.
 - **Changed a template:** `deploy.sh game` or `deploy.sh edge`. It lists the changes, and asks first if the server would be replaced or restarted.
 - **Changed the game's settings** (`GameSettings` in `game.yaml`): `deploy.sh game`, then a full release.
 - **Changed `server/`, or the server is broken, or its zone is down:** `deploy.sh game --replace-server`. The site is down for several minutes.
+- **Send alarms elsewhere:** `deploy.sh game --alert-email ADDRESS`, then `deploy.sh edge`. Confirm both emails from AWS.
 - **Each quarter:** `deploy.sh game --new-image`.
 - **Change the origin key:** `deploy.sh rotate-key begin`, a full release, `deploy.sh edge`, `deploy.sh rotate-key finish`, then another full release. Until that last one the server still accepts the old key.
 - **`deploy.sh` was interrupted:** once the stack has settled, `deploy.sh resume`. Otherwise the block on releases lapses within 90 minutes.
