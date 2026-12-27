@@ -260,7 +260,7 @@ func (g *Game) claim(p *Player, cause string, loss int) int {
 			c.Claimed += paid
 			if i == 0 {
 				total += paid
-				p.pay(paid, "Claim on "+c.Name)
+				p.payToward(paid, "Claim on "+c.Name, moneyCover)
 				g.log(p.ID, fmt.Sprintf("%s paid %s %s.", c.Name, p.Name, pounds(paid)))
 			}
 		}

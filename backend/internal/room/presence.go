@@ -20,6 +20,13 @@ func (r *Room) hasCompany() bool {
 // Seats are safe while the room is paused, so a host can leave the page to share the code.
 func (r *Room) watchSeats(state *game.State) {
 	occupied := r.hasCompany()
+	playing := state.Phase != "lobby" && state.Phase != "over"
+	if playing && !occupied && r.occupied {
+		r.chargeMissing()
+	}
+	if playing && !r.playing.Load() {
+		r.restartGrace() // being away from the lobby held nobody up
+	}
 	if occupied && !r.occupied {
 		r.empty.disarm()
 		r.step = step{}
@@ -29,7 +36,7 @@ func (r *Room) watchSeats(state *game.State) {
 		r.arm(&r.empty, r.timings.Empty, r.close)
 	}
 	r.occupied = occupied
-	r.playing.Store(state.Phase != "lobby" && state.Phase != "over")
+	r.playing.Store(playing)
 	if occupied {
 		r.emptySince.Store(0)
 	} else {
@@ -50,7 +57,17 @@ func (r *Room) watchSeats(state *game.State) {
 	}
 }
 
-// restartGrace gives everyone still missing the full wait again, since the whole table was away.
+// chargeMissing counts how long the table has waited for the players still missing, as the last one at it leaves. Without it, the whole
+// wait would begin again each time that one came back.
+func (r *Room) chargeMissing() {
+	for _, s := range r.seats {
+		if s.client == nil {
+			s.away += time.Since(s.leftAt)
+		}
+	}
+}
+
+// restartGrace begins the wait for everyone still missing from now, since there was no game going on for them to hold up.
 func (r *Room) restartGrace() {
 	for _, s := range r.seats {
 		if s.client == nil {

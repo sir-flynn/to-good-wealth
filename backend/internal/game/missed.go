@@ -12,12 +12,16 @@ func (g *Game) SetConnected(id string, on bool) {
 	switch {
 	case !g.inPlay():
 	case !on && p.Missed == nil:
-		p.Missed = &Missed{Offers: []string{}, Before: p.Cash, After: p.Cash}
+		p.startMissing()
 	case on && p.Missed != nil && !p.Missed.any():
 		p.Missed = nil
 	case on && p.Missed != nil:
 		p.Missed.After = p.Cash
 	}
+}
+
+func (p *Player) startMissing() {
+	p.Missed = &Missed{Offers: []string{}, Before: p.Cash, After: p.Cash}
 }
 
 func (m *Missed) any() bool { return m.Turns > 0 || len(m.Offers) > 0 }

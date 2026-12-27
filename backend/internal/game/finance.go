@@ -42,14 +42,16 @@ func (p *Player) dropLoan(id string) {
 	p.Loans = slices.DeleteFunc(p.Loans, func(l Loan) bool { return l.ID == id })
 }
 
-func (p *Player) addBankLoan(amount int) {
+func (p *Player) addBankLoan(amount int) { p.bankLoanToward(amount, "") }
+
+func (p *Player) bankLoanToward(amount int, source string) {
 	bank := p.loan(bankLoanID)
 	if bank == nil {
 		p.Loans = append(p.Loans, Loan{ID: bankLoanID, Name: "Bank loan"})
 		bank = &p.Loans[len(p.Loans)-1]
 	}
 	bank.Balance += amount
-	p.pay(amount, "Bank loan")
+	p.payToward(amount, "Bank loan", source)
 	p.refresh()
 }
 
@@ -102,7 +104,7 @@ func (g *Game) repay(p *Player, loanID string, amount int) error {
 func (g *Game) charge(p *Player, cost int, why string) {
 	if short := cost - p.Cash; short > 0 {
 		loan := (short + loanStep - 1) / loanStep * loanStep
-		p.addBankLoan(loan)
+		p.bankLoanToward(loan, moneyLoan)
 		p.habits.forced = true
 		if throw := g.throwBy(p); throw != nil {
 			throw.Borrowed += loan

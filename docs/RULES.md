@@ -177,10 +177,11 @@ Level scores go to the better reputation, then the earlier dream, then the most 
 with two players, 92% with three, 89% with four and 85% with six.
 
 ## Away from the table
-- **Dropping out**: the table waits up to 2 minutes 30 seconds in all for a player who loses their connection, then 20 seconds each time they drop again. Everybody sees
+- **Dropping out**: the table waits up to 2 minutes 30 seconds in all, while anybody is there to wait, for a player who loses their connection, then 20 seconds each time they drop again. Everybody sees
   the wait counting down. After that the server makes their moves, which never spend by choice, until they are back.
 - **Coming back**: `missed` holds the turns taken for them, the offers passed on for them by name, and their cash before and after. It stays until they next roll.
-- **Cash**: `cashMoves` holds the last eight changes to each player's cash, each with its reason.
+- **Cash**: `cashMoves` holds the last eight changes to each player's cash, each with its reason. `toward` marks an insurance claim or a forced loan
+  that went straight to the cost after it, so the two can be shown as one change.
 
 ## Turn flow
 `roll` -> (inner opportunity: `choose`) -> `card` -> next player's `roll`. Every landing produces a card, including payday.

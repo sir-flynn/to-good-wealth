@@ -56,6 +56,11 @@ func (g *Game) Start(by string) error {
 		g.log(p.ID, fmt.Sprintf("%s starts out as %s.", p.Name, withArticle(p.Profession)))
 	}
 	g.shorten()
+	for _, p := range g.state.Players {
+		if !p.Connected {
+			p.startMissing() // they dropped in the lobby, and the game begins without them
+		}
+	}
 	g.beginTurn(0)
 	return nil
 }

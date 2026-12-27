@@ -138,6 +138,7 @@ type Pension struct {
 type CashMove struct {
 	Change int    `json:"change"`
 	Why    string `json:"why"`
+	Toward string `json:"toward,omitempty"` // moneyCover or moneyLoan, where it was found only to meet the change after it
 }
 
 // Missed is what happened while a player was away, for them to read when they are back. It stays until they next roll.

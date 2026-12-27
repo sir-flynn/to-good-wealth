@@ -44,3 +44,24 @@ func TestCashMovesKeepOnlyTheLatest(t *testing.T) {
 	equal(t, "kept", len(p.CashMoves), maxCashMoves)
 	equal(t, "newest", p.CashMoves[maxCashMoves-1].Change, maxCashMoves+2)
 }
+
+func TestMoneyFoundForACostIsMarkedAsPartOfIt(t *testing.T) {
+	g := table(t, 2)
+	p := current(g)
+	p.Cash, p.CashMoves = 200, []CashMove{}
+	p.Insurance.Policies = []Policy{{ID: "x", Plan: "home", Name: "Home cover", Excess: 100, Limit: 500, Live: true}}
+	cause := ""
+	for _, pl := range content().insurance {
+		if pl.Kind != planIncome && pl.Kind != planBusiness {
+			p.Insurance.Policies[0].Plan, cause = pl.ID, pl.Covers[0]
+		}
+	}
+	g.claim(p, cause, 1_000)
+	g.charge(p, 1_000, cause)
+	p.addBankLoan(1_000)
+	want := []string{moneyCover, moneyLoan, "", ""}
+	equal(t, "changes", len(p.CashMoves), len(want))
+	for i, source := range want {
+		equal(t, p.CashMoves[i].Why, p.CashMoves[i].Toward, source)
+	}
+}

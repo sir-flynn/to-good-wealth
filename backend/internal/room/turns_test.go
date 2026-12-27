@@ -279,3 +279,69 @@ func TestAnEmptyChairSlowsTheTableOnlyOnce(t *testing.T) {
 		}
 	})
 }
+
+func TestSomebodyLongGoneIsNotWaitedForAfreshWhenTheOtherBlinks(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		host, guest, view, _ := table(t, NewManager(DefaultTimings(), 5))
+		must(t, host.Start())
+		guestsTurn := func() {
+			t.Helper()
+			must(t, host.room.locked(func() error {
+				state := host.room.game.State()
+				state.TurnID, state.Phase, state.Card, state.Waiting = guest.playerID, "roll", nil, []string{}
+				host.room.commit()
+				return nil
+			}))
+		}
+		// blink drops the only player left for a second, and checks how long the guest is then waited for.
+		blink := func(want time.Duration) {
+			t.Helper()
+			host.Disconnect()
+			time.Sleep(time.Second)
+			back, err := host.room.rejoin(view.token, view)
+			must(t, err)
+			host = back
+			if left := time.Until(time.UnixMilli(view.state().Deadline)); left != want {
+				t.Fatalf("waiting %v, want %v", left, want)
+			}
+		}
+		guestsTurn()
+		guest.Disconnect()
+		time.Sleep(100 * time.Second)
+		blink(50 * time.Second) // while the table was empty, nobody was held up
+		time.Sleep(40 * time.Second)
+		blink(20 * time.Second)
+		for range 3 {
+			time.Sleep(5 * time.Minute)
+			guestsTurn()
+			blink(20 * time.Second)
+		}
+	})
+}
+
+func TestAPlayerWhoDropsInTheLobbyIsToldWhatTheyMissed(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		host, guest, view, guestView := table(t, NewManager(DefaultTimings(), 5))
+		guest.Disconnect()
+		time.Sleep(30 * time.Second)
+		must(t, host.Start())
+		must(t, host.room.locked(func() error {
+			host.room.game.State().TurnID = guest.playerID
+			host.room.commit()
+			return nil
+		}))
+		if left := time.Until(time.UnixMilli(view.state().Deadline)); left != 150*time.Second {
+			t.Fatalf("waiting %v, so the lobby was counted", left)
+		}
+		time.Sleep(160 * time.Second)
+		synctest.Wait()
+		_, err := host.room.rejoin(guestView.token, guestView)
+		must(t, err)
+		if me := guestView.player(guest.playerID); me.Missed == nil || me.Missed.Turns != 1 {
+			t.Fatalf("told %+v", me.Missed)
+		}
+		if away := host.room.seats[guest.playerID].away; away != 160*time.Second {
+			t.Fatalf("%v counted as time away", away)
+		}
+	})
+}
