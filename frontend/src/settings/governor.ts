@@ -11,13 +11,18 @@ const SLOW_WINDOWS = 2
 const SMOOTH_WINDOWS = 6
 const RETRY_MS = 120_000
 const MAX_FAILURES = 2
+const TOP_FAILURES = 1 // the top level costs the most to prepare, so it gets a single chance
 const HELPED = 0.9 // a drop has to bring frame time below this share of what it was
 const WORSE = 1.15
+const TOP_SLOW_MS = 18 // the top level is a luxury, worth having only at sixty frames a second
+const TOP_COST = 1.35 // or, on a quicker screen, while it loses little of the smoothness of the level below
+const TOP = LEVELS.at(-1)
 
 /**
  * Decides when Auto should change level from a stream of frame times. It drops quickly and climbs slowly, waits after
  * every change, and gives up on a level that has been too slow twice, so it cannot swing back and forth. If a drop makes no
- * difference, the frame rate is being held down by something else, such as a battery saver, so it goes back up and stays.
+ * difference, the frame rate is being held down by something else, such as a battery saver, so it goes back up and stays. The top
+ * level is judged more strictly: it has to stay nearly as smooth as the one below.
  */
 export class Governor {
   private readonly ceiling: Level
@@ -31,9 +36,10 @@ export class Governor {
   private stalls = 0
   private trial: { from: Level; average: number } | null = null
   private heldAt = 0 // frame time that dropping a level did not improve
+  private below = 0 // frame time on the level that Auto last climbed from
 
-  constructor(private current: Level) {
-    this.ceiling = stepLevel(current, 1)
+  constructor(private current: Level, highest: Level) {
+    this.ceiling = current === highest ? current : stepLevel(current, 1)
   }
 
   /** Feed one frame, and whether it was drawn at full resolution; returns the new level when it is time to change. */
@@ -71,13 +77,22 @@ export class Governor {
       this.failures.delete(trial.from)
       return this.change(trial.from)
     }
+    if (this.current === TOP && this.below > 0) return this.judgeTop(average)
     if (average > SLOW_MS && average < this.heldAt * WORSE) return null
     this.slow = average > SLOW_MS ? this.slow + 1 : 0
     this.smooth = average < SMOOTH_MS ? this.smooth + 1 : 0
     if (average > VERY_SLOW_MS || this.slow >= SLOW_WINDOWS) return this.drop(average)
     // smooth at a reduced resolution says nothing about a higher level
-    if (fullSize && this.smooth >= SMOOTH_WINDOWS) return this.climb()
+    if (fullSize && this.smooth >= SMOOTH_WINDOWS) return this.climb(average)
     return null
+  }
+
+  /** It costs so much more than the level below that going back is sure to help, so that is not put to the test. */
+  private judgeTop(average: number): Level | null {
+    this.slow = average > Math.min(TOP_SLOW_MS, this.below * TOP_COST) ? this.slow + 1 : 0
+    if (average <= VERY_SLOW_MS && this.slow < SLOW_WINDOWS) return null
+    this.failures.set(this.current, { count: TOP_FAILURES, at: this.clock })
+    return this.change(stepLevel(this.current, -1))
   }
 
   private drop(average: number): Level | null {
@@ -88,12 +103,14 @@ export class Governor {
     return this.change(stepLevel(this.current, -1))
   }
 
-  private climb(): Level | null {
+  private climb(average: number): Level | null {
     this.smooth = 0
     if (this.current === this.ceiling) return null
     const next = stepLevel(this.current, 1)
     const failed = this.failures.get(next)
-    if (failed && (failed.count >= MAX_FAILURES || this.clock - failed.at < RETRY_MS)) return null
+    const chances = next === TOP ? TOP_FAILURES : MAX_FAILURES
+    if (failed && (failed.count >= chances || this.clock - failed.at < RETRY_MS)) return null
+    this.below = average
     return this.change(next)
   }
 

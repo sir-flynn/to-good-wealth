@@ -76,4 +76,4 @@ The **licensor** is the individual or entity offering these terms, and the **sof
 
 Required Notice: Copyright 2026 Flynn Robinson (https://togoodwealth.com)
 
-The name, artwork and sound are not covered by this licence. See [LICENSE-ASSETS.md](LICENSE-ASSETS.md).
+The name, artwork, dream names, card text and sound are not covered by this licence. See [LICENSE-ASSETS.md](LICENSE-ASSETS.md). The 3D models have a more open one: see [LICENSE-MODELS.md](LICENSE-MODELS.md).

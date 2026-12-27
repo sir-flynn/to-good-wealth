@@ -1,0 +1,29 @@
+import type { FC } from 'react'
+import type { GameState, Player } from '../../net/protocol'
+import { CoverDecision } from '../insurance/CoverDecision'
+import { openDecisions, type DecisionKind } from '../logic/decisions'
+import { RateDecision } from '../rates/RateDecision'
+import { StayDecision } from '../residency/StayDecision'
+import { PartnerDecision } from '../romance/PartnerDecision'
+import styles from './Decisions.module.css'
+import type { ActionSender } from './useAction'
+
+export interface DecisionProps extends ActionSender { state: GameState; me: Player }
+
+const LINES: Record<DecisionKind, FC<DecisionProps>> = {
+  cover: CoverDecision, rate: RateDecision, stay: StayDecision, partner: PartnerDecision,
+}
+
+/** Everything a player may settle before rolling, short enough to stay in view together. */
+export function Decisions(props: DecisionProps) {
+  const kinds = openDecisions(props.state, props.me)
+  if (kinds.length === 0) return null
+  return (
+    <ul className={styles.list} aria-label="Before you roll">
+      {kinds.map((kind) => {
+        const Line = LINES[kind]
+        return <Line key={kind} {...props} />
+      })}
+    </ul>
+  )
+}

@@ -13,14 +13,14 @@ import { StampSpaces } from './StampSpaces'
 import { Terrace } from './Terrace'
 
 export function Board({ playing }: { playing: boolean }) {
-  const { detail } = useQuality()
-  const materials = useBoardMaterials(detail)
+  const { detail, surface } = useQuality()
+  const materials = useBoardMaterials(surface)
   const turnId = useGame(s => s.state?.turnId)
   const active = useBoard(s => (turnId ? s.marked[turnId] : undefined))
 
   return (
     <>
-      <Terrace materials={materials} detail={detail} />
+      <Terrace materials={materials} detail={detail} surface={surface} />
       <BoardSplashes />
       <Globe materials={materials} />
       <DreamPlots />

@@ -118,7 +118,7 @@ func (g *Game) RemovePlayer(id string) {
 	case len(s.Players) == 0:
 		s.Phase, s.TurnID, s.Card, s.Waiting = phaseOver, "", nil, []string{}
 	case s.TurnID == id:
-		g.beginTurn(i)
+		g.handOver(i, i == 0) // their round had already begun
 	case s.Phase == phaseCard:
 		g.stopWaitingFor(id)
 	}

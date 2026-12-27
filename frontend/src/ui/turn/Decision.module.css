@@ -1,0 +1,26 @@
+.decision.decision {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 5px 12px 6px;
+  text-align: left;
+}
+
+.title,
+.detail {
+  display: block;
+}
+
+.sheet {
+  --edge: calc(28px + var(--safe-bottom)); /* what the dialog keeps below, which its final buttons reach over */
+
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.detail {
+  color: var(--soft);
+  font-size: 14px;
+  font-weight: 400;
+}

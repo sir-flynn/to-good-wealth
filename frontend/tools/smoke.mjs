@@ -31,6 +31,7 @@ async function until(check, what) {
 
 async function startServer() {
   const run = (command, args, cwd) => execFileSync(command, args, { cwd, stdio: 'inherit' })
+  run('node', ['tools/licences.mjs', '--check'], join(root, 'frontend'))
   run('npx', ['vite', 'build', '--logLevel', 'warn', '--outDir', join(work, 'dist')], join(root, 'frontend'))
   run('go', ['build', '-tags', 'smoke', '-o', join(work, 'server'), './cmd/server'], join(root, 'backend'))
   const port = await freePort()
@@ -67,7 +68,7 @@ async function takeTurn({ page, state, id }) {
   const buttons = page.getByRole('region', { name: 'Your move' }).getByRole('button')
   if (!(await buttons.count())) return // still moving: waiting on a button now could press one that turns the dream down
   const win = buttons.filter({ hasText: /^Buy (?!it|a stake)/ })
-  const target = (await win.count()) ? win : state.phase === 'roll' ? buttons.first() : buttons.last()
+  const target = (await win.count()) ? win : state.phase === 'roll' ? buttons.filter({ hasText: /^Roll/ }).first() : buttons.last()
   await target.click({ timeout: 1000 }).catch(() => {}) // the card may have moved on; look again
 }
 
@@ -78,6 +79,44 @@ async function checkSmallLobby({ page }) {
   const tab = await page.getByRole('tab', { name: 'Your dream' }).boundingBox()
   const mute = await page.getByRole('button', { name: /sound/ }).boundingBox()
   assert(tab.x + tab.width <= mute.x, 'The mute button covers a tab')
+  await page.setViewportSize(usual)
+}
+
+const facingThePress = ({ state, id }) => state.card?.publicity && !state.card.publicity.outcome && state.waiting.includes(id)
+
+/** The words of the question decide which answer is wise, so all of it shows, with every answer below it, wherever height is short. */
+async function checkQuestion({ page, state: { card } }) {
+  const usual = page.viewportSize()
+  const move = page.getByRole('region', { name: 'Your move' })
+  const answer = (name) => move.getByRole('button', { name, exact: true })
+  const ends = async (what) => {
+    const box = await what.boundingBox()
+    return { top: box.y, bottom: box.y + box.height }
+  }
+  for (const [width, height, where] of [[1366, 650, 'a small laptop'], [667, 375, 'a small phone on its side']]) {
+    await page.setViewportSize({ width, height })
+    await until(async () => {
+      const [panel, story, first, last] = await Promise.all([
+        move, move.getByText(card.body), answer(card.publicity.answers[0]), answer(card.publicity.answers.at(-1)),
+      ].map(ends))
+      return panel.top <= story.top && story.bottom <= first.top && last.bottom <= panel.bottom
+    }, `the whole question to show on ${where}`)
+  }
+  await page.setViewportSize(usual)
+}
+
+/** The explanation of a figure is as wide as the line the figure is on, not squeezed beneath its label. */
+async function checkExplanation({ page, name }) {
+  const usual = page.viewportSize()
+  await page.setViewportSize({ width: 667, height: 375 })
+  await page.getByRole('button', { name: /\d players$/ }).click()
+  const sheet = page.getByRole('dialog', { name: 'Around the table' })
+  const mark = page.getByRole('button', { name: `What is ${name}?` })
+  await sheet.locator(mark).click()
+  const bubble = await sheet.getByRole('tooltip').boundingBox()
+  const line = await sheet.locator('dl > div').filter({ has: mark }).boundingBox()
+  assert(Math.abs(bubble.width - line.width) < 1, `An explanation is ${bubble.width}px wide on a line of ${line.width}px`)
+  await sheet.getByRole('button', { name: 'Close' }).click()
   await page.setViewportSize(usual)
 }
 
@@ -99,10 +138,19 @@ async function play(browser, url) {
 
   const first = [ada, bea].find(({ id }) => id === ada.state.turnId)
   await see(first, 'Welcome to The Good Life')
+  let questioned = false
   await until(async () => {
-    for (const person of [ada, bea]) await takeTurn(person)
+    for (const person of [ada, bea]) {
+      if (!questioned && facingThePress(person)) {
+        await checkQuestion(person)
+        await checkExplanation(person)
+        questioned = true
+      }
+      await takeTurn(person)
+    }
     return ada.state.phase === 'over'
   }, 'somebody to win')
+  assert(questioned, 'Nobody was asked anything by the press')
 
   const [winner, other] = ada.state.winnerId === ada.id ? [ada, bea] : [bea, ada]
   await see(winner, /^You win with \d+ points/)

@@ -2,6 +2,7 @@ package game
 
 import (
 	"errors"
+	"fmt"
 	"testing"
 )
 
@@ -88,6 +89,27 @@ func TestRemoveLastInOrderWrapsRound(t *testing.T) {
 	g.beginTurn(2)
 	g.RemovePlayer(current(g).ID)
 	equal(t, "turn", g.state.TurnID, g.state.Players[0].ID)
+}
+
+func TestLeavingInTurnCountsEachRoundOnce(t *testing.T) {
+	for seat, rounds := range []int{0, 0, 1} {
+		g := table(t, 3)
+		g.state.TurnID = g.state.Players[seat].ID
+		g.state.Closing = &Closing{Least: leastRounds, Most: mostRounds}
+		reports, bank := g.round, g.state.Rates.DecisionIn
+		g.RemovePlayer(g.state.TurnID)
+		equal(t, fmt.Sprintf("seat %d: rounds of the ending", seat), mostRounds-g.state.Closing.Most, rounds)
+		equal(t, fmt.Sprintf("seat %d: investor reports", seat), g.round-reports, rounds)
+		equal(t, fmt.Sprintf("seat %d: rounds at the bank", seat), bank-g.state.Rates.DecisionIn, rounds)
+	}
+}
+
+func TestARoundStillEndsWhenTheRestMissTheirTurns(t *testing.T) {
+	g := table(t, 3)
+	g.state.Closing = &Closing{Least: leastRounds, Most: mostRounds}
+	g.state.Players[1].SkipTurns, g.state.Players[2].SkipTurns = 1, 1
+	g.RemovePlayer(g.state.Players[0].ID)
+	equal(t, "rounds of the ending", mostRounds-g.state.Closing.Most, 1)
 }
 
 func TestRemoveWaitingSellerReleasesTheCard(t *testing.T) {

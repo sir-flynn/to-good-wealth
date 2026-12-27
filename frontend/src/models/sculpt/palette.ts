@@ -3,10 +3,10 @@ import { finish, PATTERN } from './finish'
 const stone = { pattern: PATTERN.stone }
 const timber = { pattern: PATTERN.timber }
 
-export const terraceStone = finish('#8f7a93', 0.75, stone)
-export const paleStone = finish('#c0aabd', 0.6, stone)
+export const terraceStone = finish('#8f7a93', 0.75, { pattern: PATTERN.paving })
+export const paleStone = finish('#c0aabd', 0.6, { pattern: PATTERN.paving })
 /** Paving that catches the light from the rooms beside it. */
-export const litPaving = finish('#c0aabd', 0.6, { ...stone, glow: 0.22 })
+export const litPaving = finish('#c0aabd', 0.6, { pattern: PATTERN.paving, glow: 0.22 })
 export const darkStone = finish('#5d4a69', 0.85, stone)
 export const bladeStone = finish('#7b6581', 0.8, stone)
 export const sandstone = finish('#b08f86', 0.85, stone)
@@ -33,6 +33,6 @@ export const mirror = finish('#efe9f2', 0.03, { metalness: 1, pattern: PATTERN.m
 export const desertSand = finish('#b3949a', 0.95, stone)
 export const granite = finish('#a98a8e', 0.92, stone)
 export const bark = finish('#6b5566', 0.9)
-export const palmLeaf = finish('#647060', 0.65)
-export const agaveLeaf = finish('#7f8c84', 0.6)
-export const oliveLeaf = finish('#76806c', 0.75)
+export const palmLeaf = finish('#647060', 0.65, { pattern: PATTERN.leaf })
+export const agaveLeaf = finish('#7f8c84', 0.6, { pattern: PATTERN.leaf })
+export const oliveLeaf = finish('#76806c', 0.75, { pattern: PATTERN.leaf })

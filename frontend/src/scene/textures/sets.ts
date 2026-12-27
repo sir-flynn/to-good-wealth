@@ -14,17 +14,17 @@ import limestone from './limestone.webp'
 import marbleRough from './marble-rough.webp'
 import marble from './marble.webp'
 
-type Detail = Preset['detail']
+type SurfaceLevel = Preset['surface']
 interface Relief { bumpMap?: Texture; roughnessMap?: Texture }
-interface Surface extends Relief { map: Texture }
+export interface Pictures extends Relief { map: Texture }
 
-export interface TextureSet { marble: Surface; limestone: Surface; deck: Surface; globe: Surface }
+export interface TextureSet { marble: Pictures; limestone: Pictures; deck: Pictures; globe: Pictures }
 
 const colour = { colour: true }
 const paving = { colour: true, tiles: true }
 const relief = { tiles: true }
 
-// The colours of the paving are the same at every level, so they are only fetched once.
+// The paving colours are the same at every level but the finest, so they are only fetched once.
 let pavingColours: Promise<Texture[]> | undefined
 const loadPaving = () => (pavingColours ??= Promise.all([marble, limestone, deck].map(url => loadTexture(url, paving))))
 
@@ -33,7 +33,7 @@ async function loadPlain(): Promise<TextureSet> {
   return { marble: { map: marbleMap }, limestone: { map: limestoneMap }, deck: { map: deckMap }, globe: { map: globeMap } }
 }
 
-async function loadRich(): Promise<TextureSet> {
+async function loadFine(): Promise<TextureSet> {
   const [
     [marbleMap, limestoneMap, deckMap], globeMap, marbleShine, limestoneRelief, limestoneShine, deckRelief, globeRelief, globeShine,
   ] = await Promise.all([
@@ -48,19 +48,27 @@ async function loadRich(): Promise<TextureSet> {
   }
 }
 
-const sets = new Map<Detail, Promise<TextureSet>>()
-const ready = new Map<Detail, TextureSet>()
+const LOADERS: Record<SurfaceLevel, () => Promise<TextureSet>> = {
+  plain: loadPlain,
+  fine: loadFine,
+  finest: async () => (await import('./finest')).loadFinest(),
+}
 
-/** The pictures for a level of detail, kept for the life of the page so that changing level and back costs nothing. */
-export function textureSet(detail: Detail): Promise<TextureSet> {
-  let set = sets.get(detail)
+/** Carries the marks React leaves on a promise it has waited for, so that using one already settled never blinks. */
+type Settled<T> = Promise<T> & { status?: 'fulfilled'; value?: T }
+const sets = new Map<SurfaceLevel, Settled<TextureSet>>()
+
+/** The pictures for a level of surface, kept for the life of the page so that changing level and back costs nothing. */
+export function textureSet(surface: SurfaceLevel): Promise<TextureSet> {
+  let set = sets.get(surface)
   if (!set) {
-    set = detail === 'high' ? loadRich() : loadPlain()
-    set.then(loaded => ready.set(detail, loaded), () => sets.delete(detail)) // a failed download may be tried again
-    sets.set(detail, set)
+    const loading: Settled<TextureSet> = LOADERS[surface]()
+    // a failed download may be tried again
+    loading.then(value => Object.assign(loading, { status: 'fulfilled', value }), () => sets.delete(surface))
+    sets.set(surface, (set = loading))
   }
   return set
 }
 
 /** Suspends until the pictures are there. */
-export const useTextures = (detail: Detail): TextureSet => ready.get(detail) ?? use(textureSet(detail))
+export const useTextures = (surface: SurfaceLevel): TextureSet => use(textureSet(surface))

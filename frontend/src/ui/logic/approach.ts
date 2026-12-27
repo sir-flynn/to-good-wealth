@@ -39,11 +39,18 @@ export function lesson({ taken, approach }: Card): string {
   const reveal = approach?.reveal
   if (!reveal) return ''
   const signs = reveal.signs.length
+  const warned = approach.check?.clean === false
   if (reveal.kind === 'scam') {
     if (taken) return 'People do this for a living and are very good at it. It catches careful, clever people every day, and telling somebody helps the next person.'
+    if (warned && signs === 0) return 'There was nothing odd to see, but the check caught it. That is what you paid for.'
     return signs === 0 ? 'There was nothing odd to see. Some scams are that polished.' : 'Taking a moment to look is most of the work.'
   }
   if (reveal.kind === 'flop') return 'Losing money is not the same as being cheated. An honest firm can still have a bad year.'
+  if (warned) {
+    return taken
+      ? 'The check warned you off, and this time it was wrong. Next time it may well be right.'
+      : 'The check warned you off, so saying no was reasonable. Checks are sometimes wrong.'
+  }
   if (taken) return signs === 0 ? 'Nothing about it looked odd, and nothing was.' : 'Some honest offers look odd. That is why a check is worth having.'
   return signs === 0 ? 'Nothing about it looked odd. Saying no to everything has a price too.' : `With ${plural(signs, 'warning sign')}, being careful was reasonable. It costs a little now and then.`
 }

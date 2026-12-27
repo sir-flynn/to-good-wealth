@@ -1,0 +1,6 @@
+.question {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scroll-margin: 20px;
+}

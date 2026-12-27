@@ -16,13 +16,17 @@ export function shadersIn(pass: Pass): ShaderMaterial[] {
   return [...new Set(held.filter(value => value instanceof ShaderMaterial))]
 }
 
-/**
- * Prepares the shaders of the finishing passes, of which only the last draws to the screen. The output pass is left out:
- * it settles on its shader, a small one, as it first draws.
- */
+/** The output pass settles on its shader only as it draws, so it is taken through the motions with nothing to draw on. */
+export function settleOutput(pass: OutputPass, { outputColorSpace, toneMapping, toneMappingExposure }: WebGLRenderer, target: WebGLRenderTarget) {
+  const nowhere = { outputColorSpace, toneMapping, toneMappingExposure, setRenderTarget() {}, clear() {}, render() {} }
+  pass.render(nowhere as unknown as WebGLRenderer, target, target, 0, false)
+}
+
+/** Prepares the shaders of the finishing passes, of which only the last draws to the screen. */
 export function compileFinishing(gl: WebGLRenderer, camera: Camera, offScreen: WebGLRenderTarget) {
   const passes = finishing.composer?.passes ?? []
-  return Promise.all(passes.filter(pass => !(pass instanceof OutputPass)).map(pass => {
+  return Promise.all(passes.map(pass => {
+    if (pass instanceof OutputPass) settleOutput(pass, gl, offScreen)
     const scene = new Scene()
     for (const material of shadersIn(pass)) scene.add(new Mesh(plane, material))
     return compileFor(pass === passes.at(-1) ? null : offScreen, gl, scene, camera)

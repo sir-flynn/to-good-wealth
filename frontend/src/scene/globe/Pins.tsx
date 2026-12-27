@@ -1,6 +1,5 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
-import { type InstancedMesh, Object3D, Vector3 } from 'three'
-import { BRONZE } from '../board/finishes'
+import { type InstancedMesh, type Material, Object3D, Vector3 } from 'three'
 import { PLACES } from '../places'
 import { gatherPins } from './globeMath'
 
@@ -11,7 +10,7 @@ const STEM = 0.13
 const headSize = (count: number) => 1 + Math.log2(count) * 0.16
 
 /** Where the places are, in two draws. The taller lit pin marks the exact one that comes up. */
-export function Pins({ radius }: { radius: number }) {
+export function Pins({ radius, metal }: { radius: number; metal: Material }) {
   const stems = useRef<InstancedMesh>(null)
   const heads = useRef<InstancedMesh>(null)
   const pins = useMemo(() => gatherPins(PLACES), [])
@@ -35,9 +34,8 @@ export function Pins({ radius }: { radius: number }) {
 
   return (
     <>
-      <instancedMesh ref={stems} args={[undefined, undefined, pins.length]} frustumCulled={false}>
+      <instancedMesh ref={stems} material={metal} args={[undefined, undefined, pins.length]} frustumCulled={false}>
         <cylinderGeometry args={[0.0065, 0.005, STEM, 6]} />
-        <meshStandardMaterial {...BRONZE} />
       </instancedMesh>
       <instancedMesh ref={heads} args={[undefined, undefined, pins.length]} frustumCulled={false}>
         <icosahedronGeometry args={[0.024, 2]} />

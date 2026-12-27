@@ -1,3 +1,4 @@
+import { fineWaterGlsl } from './fineWater'
 import { skyGlsl } from './sky'
 
 export const waterVertex = /* glsl */ `
@@ -10,7 +11,7 @@ void main() {
   gl_Position = projectionMatrix * viewMatrix * vec4(world, 1.);
 }`
 
-/** One material in three grades: MIRROR reflects the scene, RIPPLES reflects the sky alone, neither is a calm gradient. */
+/** One material in four grades: FINE reflects each thing as far away as it is, MIRROR the scene as a flat picture, RIPPLES the sky alone, none is a calm gradient. */
 export const waterFragment = /* glsl */ `
 uniform sampler2D tDiffuse;
 uniform vec3 far, sparkle;
@@ -19,10 +20,6 @@ uniform float wind, rain, boost;
 varying vec4 mirrored;
 varying vec3 world;
 ${skyGlsl}
-
-float swell(vec2 p) {
-  return noise(p * vec2(.7, 1.6) + flow) * .6 + noise(p * vec2(2.1, 4.3) + 9. + flow * 1.7) * .3 + noise(p * vec2(5., 9.) + 3. - flow * 2.3) * .1;
-}
 
 float ring(vec2 p, float salt) {
   vec2 cell = floor(p), at = vec2(hash(cell + salt), hash(cell + salt + 31.)) * .4 + .3;
@@ -35,6 +32,13 @@ float ring(vec2 p, float salt) {
 float rings(float dist) {
   if (rain < .01 || dist > 60.) return 0.;
   return (ring(world.xz * 1.1, 0.) + ring(world.xz * 1.7 + 4.7, 13.)) * smoothstep(60., 14., dist);
+}
+
+#ifdef FINE
+${fineWaterGlsl}
+#else
+float swell(vec2 p) {
+  return noise(p * vec2(.7, 1.6) + flow) * .6 + noise(p * vec2(2.1, 4.3) + 9. + flow * 1.7) * .3 + noise(p * vec2(5., 9.) + 3. - flow * 2.3) * .1;
 }
 
 vec2 surface(float dist) {
@@ -70,23 +74,43 @@ vec3 reflection(vec3 view, vec3 normal, vec2 slope, float dist) {
   #endif
 }
 
+vec3 glitter(vec3 view, vec2 slope, vec3 light) {
+  float shine = max(dot(reflect(-view, normalize(vec3(-slope.x, 16., -slope.y))), light), 0.);
+  return sparkle * (pow(shine, 420.) * 1.1 + pow(shine, 40.) * .10);
+}
+#endif
+
 void main() {
   vec3 toEye = cameraPosition - world;
   float dist = length(toEye);
   vec3 view = toEye / dist;
+  #ifdef FINE
+  vec3 water = ripples(world.xz);
+  vec2 slope = water.xy;
+  vec3 found = mirrorAt(view, slope, water.z);
+  float fresnel = .30 + .70 * pow(1. - max(dot(view, normalize(vec3(-slope.x, 1., -slope.y))), 0.), 3.);
+  #else
   vec2 slope = surface(dist);
-  vec3 normal = normalize(vec3(-slope.x, 40., -slope.y));
-  float fresnel = .30 + .70 * pow(1. - max(view.y, 0.), 3.);
+  vec3 found = reflection(view, normalize(vec3(-slope.x, 40., -slope.y)), slope, dist);
+  float fresnel = .30 + .70 * pow(1. - max(view.y, 0.), 3.) - slope.y * .012;
+  #endif
   // From high above, as on a phone, the sun's reflection falls across the board, so it is held back there.
   float steep = smoothstep(.55, .8, view.y);
-  vec3 mirrored = min(reflection(view, normal, slope, dist), vec3(mix(8., .9, steep)));
-  vec3 c = mix(deep, mirrored, clamp(fresnel - dot(slope, vec2(.0, .012)), 0., 1.));
+  #ifdef FINE
+  found = mix(min(found, vec3(8.)), eased(found, .7), steep);
+  #else
+  found = min(found, vec3(mix(8., .9, steep)));
+  #endif
+  vec3 c = mix(deep, found, clamp(fresnel, 0., 1.));
   #ifdef RIPPLES
   vec3 light = sunDir.y > -.03 ? sunDir : moonDir;
-  vec3 bounce = reflect(-view, normalize(vec3(-slope.x, 16., -slope.y)));
   // Glitter belongs to the distance; close to the board, or from high above, it would compete with the icons.
   float calm = (1. - .7 * smoothstep(.12, .42, view.y)) * (1. - .85 * steep);
-  c += calm * sparkle * (pow(max(dot(bounce, light), 0.), 420.) * 1.1 + pow(max(dot(bounce, light), 0.), 40.) * .10);
+  #ifdef FINE
+  c += calm * glint(view, light, slope, water.z, world.xz);
+  #else
+  c += calm * glitter(view, slope, light);
+  #endif
   c += horizon * boost * rings(dist) * .32;
   #endif
   c = mix(c, far * boost, smoothstep(120., 700., dist) * .45);

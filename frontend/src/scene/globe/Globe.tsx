@@ -1,16 +1,16 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
-import { type Group, MeshStandardMaterial, Quaternion, Vector3 } from 'three'
-import { wetGlobe } from '../../environment/rainwater/wetProp'
-import { wetten } from '../../environment/rainwater/wetten'
+import { type Group, Quaternion, Vector3 } from 'three'
 import { useQuality } from '../../settings/quality'
 import { useSettings } from '../../settings/store'
+import { bronzeFor } from '../board/bronze'
 import type { BoardMaterials } from '../board/materials'
 import { Label } from '../labels/Label'
 import { GLOBE, type Vec3 } from '../layout'
 import { useBoard } from '../store'
 import { useTextures } from '../textures/sets'
 import { facing } from './globeMath'
+import { createGlobeMaterial } from './globeMaterial'
 import { LitPin } from './LitPin'
 import { Pins } from './Pins'
 import { Stand } from './Stand'
@@ -30,18 +30,15 @@ const centre = new Vector3()
 
 /** The world on its plinth: it drifts until a place comes up, then turns to show it. */
 export function Globe({ materials }: { materials: BoardMaterials }) {
-  const { detail } = useQuality()
-  const rich = detail === 'high'
+  const { detail, surface } = useQuality()
   const focus = useFocus()
   const onTheBoard = useBoard(s => s.viewing === null)
   const ball = useRef<Group>(null)
   const yaw = useRef(LONDON_YAW)
-  const { globe } = useTextures(detail)
-  const surface = useMemo(
-    () => wetten(new MeshStandardMaterial({ ...globe, bumpScale: 1.2, roughness: rich ? 0.8 : 0.55 }), wetGlobe),
-    [globe, rich],
-  )
-  useEffect(() => () => surface.dispose(), [surface])
+  const { globe } = useTextures(surface)
+  const material = useMemo(() => createGlobeMaterial(surface, globe), [surface, globe])
+  useEffect(() => () => material.dispose(), [material])
+  const sides = surface === 'finest' ? 192 : detail === 'high' ? 96 : 48
 
   useFrame(({ camera }, delta) => {
     if (!ball.current) return
@@ -62,13 +59,13 @@ export function Globe({ materials }: { materials: BoardMaterials }) {
   return (
     <group position={GLOBE.position} scale={GLOBE.radius}>
       <group ref={ball} position-y={GLOBE.centre / GLOBE.radius}>
-        <mesh material={surface} castShadow receiveShadow>
-          <sphereGeometry args={[1, rich ? 96 : 48, rich ? 64 : 32]} />
+        <mesh material={material} castShadow receiveShadow>
+          <sphereGeometry args={[1, sides, (sides * 2) / 3]} />
         </mesh>
-        <Pins radius={1} />
+        <Pins radius={1} metal={bronzeFor(surface)} />
         {focus && <LitPin focus={focus} radius={1} />}
       </group>
-      <Stand materials={materials} />
+      <Stand materials={materials} metal={bronzeFor(surface)} />
       {focus && onTheBoard && <Label at={LABEL_AT} title={focus.name} lit />}
     </group>
   )

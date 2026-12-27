@@ -3,7 +3,7 @@ import { Explain } from '../common/Explain'
 import text from '../common/text.module.css'
 
 const READING =
-  'Everybody is careful with money or not, discreet or not, and fond of company or not. Most of what you notice is typical of them, but anybody can have an odd day, so it pays to see somebody a few times. Being good with money helps your monthly costs. Being discreet matters most once you are well known.'
+  'Everybody is careful with money or not, discreet or not, and fond of company or not. Most of what you notice is typical of them, but anybody can have an odd day, so it pays to see somebody a few times. Being good with money helps your monthly costs in The Grind. Being discreet matters most once you are well known.'
 
 /** What has been noticed about somebody, newest first. */
 export function Noticed({ partner }: { partner: Partner }) {

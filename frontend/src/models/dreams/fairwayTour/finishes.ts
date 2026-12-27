@@ -2,11 +2,11 @@ import { finish, PATTERN } from '../../sculpt/finish'
 
 const stone = { pattern: PATTERN.stone }
 
-export const fairway = finish('#7c8868', 0.95)
-export const green = finish('#93a07a', 0.9)
-export const collar = finish('#707c5c', 0.95)
-export const rough = finish('#8a8465', 0.95)
-export const turf = finish('#6a7056', 0.95)
+export const fairway = finish('#7c8868', 0.95, { pattern: PATTERN.grass })
+export const green = finish('#93a07a', 0.9, { pattern: PATTERN.grass })
+export const collar = finish('#707c5c', 0.95, { pattern: PATTERN.grass })
+export const rough = finish('#8a8465', 0.95, { pattern: PATTERN.grass })
+export const turf = finish('#6a7056', 0.95, { pattern: PATTERN.grass })
 export const sand = finish('#d3bba8', 0.95)
 export const burnWater = finish('#4f4a7c', 0.07, { glow: 0.12, pattern: PATTERN.water })
 export const ashlar = finish('#ab9184', 0.85, stone)
