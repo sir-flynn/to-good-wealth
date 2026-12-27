@@ -1,5 +1,5 @@
 import { Canvas } from '@react-three/fiber'
-import { Suspense, useState } from 'react'
+import { Fragment, Suspense, useEffect, useState } from 'react'
 import { AgXToneMapping } from 'three'
 import { Environment } from '../environment/Environment'
 import { drawsInSoftware } from '../settings/device'
@@ -10,6 +10,7 @@ import { Board } from './board/Board'
 import { CameraRig } from './camera/CameraRig'
 import { FOV } from './camera/framing'
 import type { Screen } from './camera/insets'
+import { Celebrations } from './celebrations/Celebrations'
 import { Dice } from './dice/Dice'
 import { Effects } from './effects/Effects'
 import styles from './GameCanvas.module.css'
@@ -18,6 +19,7 @@ import { LevelGate } from './LevelGate'
 import { Pieces } from './pieces/Pieces'
 import { ShaderWarmth } from './ShaderWarmth'
 import { shadowType } from './shadowType'
+import { useBoard } from './store'
 
 const GL = {
   // Every level above Low smooths its own finishing passes, so only a device that starts there needs the screen's own.
@@ -35,6 +37,9 @@ export function GameCanvas({ screen }: { screen: Screen }) {
   const ratio = useCanvasRatio(quality)
   const renderScale = useSettings(s => s.renderScale)
   const [holding, setHolding] = useState(true)
+  const jumps = useBoard(s => s.jumps)
+
+  useEffect(() => { if (!holding) useBoard.setState({ picture: 'drawn' }) }, [holding])
 
   return (
     <div className={styles.scene}>
@@ -51,8 +56,8 @@ export function GameCanvas({ screen }: { screen: Screen }) {
         <Suspense fallback={null}>
           <Environment />
           <Board playing={playing} />
-          {playing && <Pieces />}
-          {playing && <Dice />}
+          {playing && <Fragment key={jumps}><Pieces /><Dice /></Fragment>}
+          <Celebrations screen={screen} />
           <Effects />
           <ShaderWarmth onHold={setHolding} />
         </Suspense>

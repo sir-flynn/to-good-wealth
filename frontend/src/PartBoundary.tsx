@@ -4,6 +4,8 @@ import styles from './App.module.css'
 interface Props {
   /** What to say if this part of the page fails. Without it, the part is quietly left out. */
   problem?: string
+  /** A way out for somebody who would sooner do without it. */
+  onLeave?: () => void
   children: ReactNode
 }
 
@@ -16,12 +18,13 @@ export class PartBoundary extends Component<Props, { failed: boolean }> {
   }
 
   render() {
-    const { problem, children } = this.props
+    const { problem, onLeave, children } = this.props
     if (!this.state.failed) return children
     return problem && (
       <div role="alert" className={styles.failed}>
         <p>{problem}</p>
         <button type="button" className="button button-primary" onClick={() => location.reload()}>Reload</button>
+        {onLeave && <button type="button" className="button" onClick={() => onLeave()}>Close</button>}
       </div>
     )
   }
