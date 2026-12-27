@@ -66,3 +66,7 @@ test('headers the server and cache need are left alone', () => {
 test('a socket under a disguised path is refused', () => {
   assert.equal(visit('https://togoodwealth.com/%77s', { headers: { 'sec-websocket-key': 'x', origin: 'https://elsewhere.example' } }).statusCode, 400)
 })
+
+test('it avoids for...of, which works here but not in CloudFront', () => {
+  assert.doesNotMatch(code, /\bfor\s*\([^)]*\bof\b/)
+})

@@ -109,7 +109,7 @@ Resources:
             return { statusCode: 400, statusDescription: 'Bad Request' };
           }
 
-          for (const name of KEYED_HEADERS) delete request.headers[name];
+          KEYED_HEADERS.forEach((name) => delete request.headers[name]);
           request.cookies = {};
 
           // Sound files carry their version in the query. Everything else ignores it.
