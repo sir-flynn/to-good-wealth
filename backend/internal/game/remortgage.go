@@ -120,9 +120,10 @@ func (g *Game) remortgage(p *Player, id string, owed int) error {
 	case chosen < 0:
 		return refuse("choose one of the amounts on offer")
 	}
-	q, name := r.Quotes[chosen], r.Name
+	q, name, theirs := r.Quotes[chosen], r.Name, r.Name // as the player is told of it, and as everybody else is
 	if id == homeLoanID {
-		p.loan(homeLoanID).Balance, name = q.Owed, "their home"
+		p.loan(homeLoanID).Balance = q.Owed
+		name, theirs = "your home", "their home"
 	} else {
 		h := p.holding(id)
 		h.Mortgage = q.Owed
@@ -132,7 +133,7 @@ func (g *Game) remortgage(p *Player, id string, owed int) error {
 	p.habits.asked = true
 	p.deeds.risks++
 	p.refresh()
-	g.log(p.ID, fmt.Sprintf("%s remortgaged %s and took out %s, after a fee of %s.", p.Name, name, pounds(q.Cash), pounds(q.Fee)))
+	g.log(p.ID, fmt.Sprintf("%s remortgaged %s and took out %s, after a fee of %s.", p.Name, theirs, pounds(q.Cash), pounds(q.Fee)))
 	return nil
 }
 

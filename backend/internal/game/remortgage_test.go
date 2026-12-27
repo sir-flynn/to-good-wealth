@@ -67,6 +67,7 @@ func TestRemortgagingAHome(t *testing.T) {
 	flow := p.Finances.Cashflow
 	do(t, g, p, remortgageMost(p, r))
 	equal(t, "cash", p.Cash, 5_000+6_400)
+	equal(t, "what the player is told", p.CashMoves[len(p.CashMoves)-1].Why, "Remortgaged your home")
 	equal(t, "cashflow", p.Finances.Cashflow, flow-50)
 	equal(t, "nothing left to take", len(p.Remortgages[0].Quotes), 0)
 	rateBecomes(g, topRate)

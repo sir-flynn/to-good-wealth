@@ -1,4 +1,4 @@
-.list li {
+.list > li {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -6,6 +6,28 @@
   border-top: 1px solid var(--line);
 }
 
-.list li + li {
+.list > li + li {
   margin-top: 14px;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.choices > button {
+  flex: 1 1 auto;
+  padding-inline: 12px;
+}
+
+.borrowing {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Focus lands here only to keep a keyboard user's place; the choices inside show the ring. */
+.borrowing:focus {
+  outline: none;
 }
