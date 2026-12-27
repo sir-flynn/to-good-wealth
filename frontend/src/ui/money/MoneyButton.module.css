@@ -1,7 +1,7 @@
 .button {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
   flex: 1;
   min-width: 0;
   min-height: 52px;
@@ -14,7 +14,19 @@
 }
 
 .cash {
+  display: block;
   font-size: 16px;
+}
+
+.loans {
+  display: block;
+  color: var(--soft);
+  font-size: 14px;
+  line-height: 1.25;
+  text-decoration: underline;
+  text-decoration-color: var(--quiet);
+  text-underline-offset: 3px;
+  white-space: nowrap;
 }
 
 .progress {
