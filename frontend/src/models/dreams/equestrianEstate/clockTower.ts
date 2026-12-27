@@ -7,7 +7,7 @@ import { at } from '../../kit/placing/at'
 import { placed } from '../../kit/placing/placed'
 import { arch, cutout } from '../../kit/shapes/cutout'
 import { facet } from '../../kit/shapes/facet'
-import { bay, horse, walking } from './horse'
+import { bay, horse, walking } from '../../kit/horses/horse'
 import * as F from './finishes'
 import { lantern, quoins, YARD } from './stables'
 

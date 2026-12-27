@@ -29,7 +29,7 @@ Settings can hold the sky at dusk or turn weather off. `prefers-reduced-motion` 
 Sound: a mute button is always on screen. Laptops show the name of the track with music on or off and next track; phones have the same at the top of Settings. Each scene draws at random from a short playlist (`frontend/src/audio/playlists.ts`). No vocals, ever.
 
 ## Dreams and scenery
-Each of the 30 dreams is a small sculpted model of the real thing, checked against photographs or published measurements where they could be found. They are one family:
+Each of the 31 dreams is a small sculpted model of the real thing, checked against photographs or published measurements where they could be found. They are one family:
 - the same dark stone plinth, 3 units square; nothing taller than 2.2, at most 25,000 triangles (9,000 on Low);
 - people of 0.1 to 0.19 units, without features; doors and furniture to match, with a prop enlarged only when it must read from the board;
 - muted finishes from `sculpt/palette.ts` or the dream's own `finishes.ts`, lamplight in the windows from dusk, no brands, no likenesses;

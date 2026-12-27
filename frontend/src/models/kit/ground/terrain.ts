@@ -31,9 +31,13 @@ export function terrain(s: Sculptor, ground: Ground, { half, cells, foot, side, 
   for (let i = 0; i < cells; i++) {
     for (let j = 0; j < cells; j++) s.quad(ids[i][j], ids[i][j + 1], ids[i + 1][j + 1], ids[i + 1][j])
     for (const edge of [-half, half]) {
-      const skirt = (p: (along: number, y?: number) => Vector3) => facet(s, [p(at(i), foot), p(at(i + 1), foot), p(at(i + 1)), p(at(i))], side)
-      skirt((x, y = ground(x, edge)) => new Vector3(x, y, edge))
-      skirt((z, y = ground(edge, z)) => new Vector3(edge, y, z))
+      // both must face outwards, or they fall into their own shadow
+      const skirt = (out: boolean, p: (along: number, y?: number) => Vector3) => {
+        const [from, to] = out ? [at(i), at(i + 1)] : [at(i + 1), at(i)]
+        facet(s, [p(from, foot), p(to, foot), p(to), p(from)], side)
+      }
+      skirt(edge > 0, (x, y = ground(x, edge)) => new Vector3(x, y, edge))
+      skirt(edge < 0, (z, y = ground(edge, z)) => new Vector3(edge, y, z))
     }
   }
 }

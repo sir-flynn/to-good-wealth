@@ -11,9 +11,9 @@ import { at } from '../../kit/placing/at'
 import { placed } from '../../kit/placing/placed'
 import { facet } from '../../kit/shapes/facet'
 import * as F from './finishes'
-import { bay, grey, horse, jumping, standing } from './horse'
+import { bay, grey, horse, jumping, standing } from '../../kit/horses/horse'
 import { marker } from './letters'
-import { overFence, rider } from './rider'
+import { overFence, rider } from '../../kit/horses/rider'
 
 export const ARENA: { x: Span; z: Span } = { x: [-0.42, 1.36], z: [0.3, 1.3] }
 const SURFACE = 0.1

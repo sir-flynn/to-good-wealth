@@ -4,9 +4,9 @@ import { finish } from '../../sculpt/finish'
 import type { Finish } from '../../sculpt/finish'
 import { leaf, limb } from '../../sculpt/organic'
 import type { Sculptor } from '../../sculpt/Sculptor'
-import { placed } from '../../kit/placing/placed'
-import { loft } from '../../kit/shapes/loft'
-import type { Ring } from '../../kit/shapes/loft'
+import { placed } from '../placing/placed'
+import { loft } from '../shapes/loft'
+import type { Ring } from '../shapes/loft'
 
 type Point = readonly [y: number, z: number]
 /** Knee or hock, fetlock and toe of one leg. */

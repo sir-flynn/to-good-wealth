@@ -118,7 +118,7 @@ func TestDeckSizes(t *testing.T) {
 
 func TestDreams(t *testing.T) {
 	c := content()
-	equal(t, "dreams", len(c.dreams), 30)
+	equal(t, "dreams", len(c.dreams), 31)
 	stampsAt, seen := map[int]int{}, map[string]bool{}
 	for _, d := range c.dreams {
 		if seen[d.ID] || seen[d.Name] {

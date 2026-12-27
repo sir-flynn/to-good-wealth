@@ -7,7 +7,7 @@ our own; never use another game's names or copy its text.
 All money is whole pounds (integers). Prices are game values, not real quotes. 2-6 players, bots allowed (1 human + 1 bot is fine).
 
 ## Setup
-Players pick a dream from a catalogue of 30 (shared dreams allowed), a playing piece (repeats allowed) and a colour (unique) in the lobby. On start, each gets a random profession (no duplicates
+Players pick a dream from a catalogue of 31 (shared dreams allowed), a playing piece (repeats allowed) and a colour (unique) in the lobby. On start, each gets a random profession (no duplicates
 until the deck runs out), its cash savings and its loans. Turn order is random. Everyone starts at inner space 0.
 Everybody plays for points: see The end.
 
