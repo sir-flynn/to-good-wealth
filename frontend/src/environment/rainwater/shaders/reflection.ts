@@ -36,7 +36,10 @@ vec4 waterSeen(vec3 at, vec3 ray, bool clear) {
         else near = middle;
       }
       float edge = smoothstep(0., .06, min(min(uv.x, 1. - uv.x), min(uv.y, 1. - uv.y)));
-      return vec4(min(textureLod(uSeen, uv, min(blur * (1. + far), 5.)).rgb, vec3(3.)), edge);
+      // a ray that slips behind the rim of something meets what cannot be seen, which is given only as a blur of what hides it
+      clip = from + towards * far;
+      float hidden = smoothstep(.02, .06, clip.w - waterAway(clip.xy / clip.w * .5 + .5));
+      return vec4(min(textureLod(uSeen, uv, min(blur * (1. + far) + 5. * hidden, 5.)).rgb, vec3(3.)), edge);
     }
     before = gone;
   }
