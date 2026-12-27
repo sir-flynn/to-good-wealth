@@ -31,13 +31,16 @@ check_contents() {
 
 check_layout() {
   local commit=$1 dir=$2 unexpected
-  unexpected=$(find "$dir" -mindepth 1 -maxdepth 1 ! -name server ! -name page ! -name commit ! -name needs-restart)
+  unexpected=$(find "$dir" -mindepth 1 -maxdepth 1 \
+    ! -name server ! -name front ! -name page ! -name commit ! -name needs-restart)
   [ -z "$unexpected" ] || die 'The bundle holds unexpected files'
   [ -f "$dir/server" ] && [ -f "$dir/page/index.html" ] || die 'The bundle has no server or no page'
+  [ -f "$dir/front" ] ||
+    die "The bundle for $commit is from before releases ran side by side, and has no front desk. Choose a newer commit"
   [ "$(cat "$dir/commit")" = "$commit" ] || die 'The bundle was built from another commit'
   grep -Eqx '[0-9a-f]{64}' "$dir/needs-restart" || die 'The bundle does not say when it needs a restart'
   chown -R root:root "$dir"
   find "$dir" -type d -exec chmod 755 {} +
   find "$dir" -type f -exec chmod 644 {} +
-  chmod 755 "$dir/server"
+  chmod 755 "$dir/server" "$dir/front"
 }

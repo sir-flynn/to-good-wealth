@@ -1,0 +1,7 @@
+[Unit]
+Description=Close the older release once its games are over
+
+[Service]
+Type=oneshot
+ExecStart=/opt/tgw/bin/close-retired
+TimeoutStartSec=90

@@ -1,0 +1,40 @@
+name: Rehearse the server
+
+# Takes the server's own scripts through its whole life in a container. Slower than the checks, so only when they change.
+on:
+  push:
+    paths:
+      - infra/server/**
+      - infra/rehearsal/**
+      - infra/game.yaml
+      - backend/cmd/front/**
+      - backend/internal/front/**
+      - .github/workflows/rehearse.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push makes the older run pointless.
+concurrency:
+  group: rehearse-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  server:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: docker version # systemd in a container leans on what a recent one can do
+      - run: infra/rehearsal/rehearse.sh

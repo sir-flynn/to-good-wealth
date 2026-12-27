@@ -44,7 +44,7 @@ begin_rotation() {
   { tr '\n' , <"$key_file" && openssl rand -hex 32; } >"$key_file.next"
   mv "$key_file.next" "$key_file"
   save_key true
-  say 'The new key is stored beside the old one. Next: a full release, then deploy.sh edge, then deploy.sh rotate-key finish, then another full release.'
+  say 'The new key is stored beside the old one. Next: a full release, then deploy.sh edge once the older release has closed (6 hours at most), then deploy.sh rotate-key finish, then another full release.'
 }
 
 finish_rotation() {

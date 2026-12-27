@@ -254,7 +254,8 @@ Resources:
       ResourceRecords: [!Ref PublicAddress]
 
   # ---- Operations
-  # Read at first boot and at each full release. The origin key is separate and encrypted, in /tgw/origin-key.
+  # Read at first boot and at each full release. The origin key is separate and encrypted, in /tgw/origin-key. PORT is the
+  # front desk's; what differs between the two releases it stands before is in infra/server/config. MAX_ROOMS is for each.
   GameSettings:
     Type: AWS::SSM::Parameter
     Properties:
@@ -263,7 +264,6 @@ Resources:
       Description: The game server's settings
       Value: |
         PORT=8080
-        STATIC_DIR=/srv/tgw/live/page
         TRUST_PROXY=1
         MAX_ROOMS=200
 
@@ -286,12 +286,12 @@ Resources:
             interpolationType: ENV_VAR
           Mode:
             type: String
-            description: page keeps games going; full ends them
+            description: page changes only the page; full starts a new release beside the old one, which finishes its games
             allowedValues: [page, full]
             interpolationType: ENV_VAR
           Force:
             type: String
-            description: Go ahead with a full release even if people are playing
+            description: For a full release, end the games on the older release if it still has any
             default: 'no'
             allowedValues: ['no', 'yes']
             interpolationType: ENV_VAR

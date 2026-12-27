@@ -5,6 +5,7 @@ set -Eeuo pipefail
 cd /opt/tgw/lib
 . ./common.sh
 . ./health.sh
+. ./slots.sh
 . ./system.sh
 
 MOST_SKIPPED=14

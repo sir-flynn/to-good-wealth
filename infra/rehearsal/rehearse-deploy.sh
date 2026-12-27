@@ -24,6 +24,7 @@ echo "$ACCOUNT_ID $OWNER_ARN" >"$FAKE/identity"
 : >"$FAKE/server"
 echo ami-0123456789abcdef0 >"$FAKE/parameters/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64"
 commit=$(printf '%040d' 7)
+newer=$(printf '%040d' 8)
 
 # deploy ANSWER ARGUMENTS... runs deploy.sh, giving ANSWER to whatever it asks.
 deploy() {
@@ -36,6 +37,7 @@ asked() { [ "$(jq -r --arg k "$2" '.[] | select(.ParameterKey == $k) | .Paramete
 sent() { grep -q -- "$1" "$FAKE/on-server"; }
 last_sent() { grep -q -- "$1" <<<"$(tail -n 1 "$FAKE/on-server")"; }
 stored_key() { cat "$FAKE/parameters/tgw/origin-key"; }
+pointer_is() { [ "$(cat "$FAKE/bucket/current")" = "$1" ]; }
 carried_out() { [ "$(wc -l <"$FAKE/executed")" -eq "$1" ]; }
 # next_change ACTION REPLACEMENT PROPERTY describes what the next change set does to the server.
 next_change() {
@@ -121,6 +123,21 @@ check 'one that works moves to the other zone' deploy yes game --replace-server
 check 'which is B' asked tgw-game ActiveSubnet B
 check 'and the next goes back' deploy yes game --replace-server
 check 'to A' asked tgw-game ActiveSubnet A
+
+step 'Replacing the server with one that needs a newer bundle'
+check 'a bundle that is not stored is refused' not deploy yes game --replace-server --bundle "$newer"
+touch "$FAKE/bucket/bundles/$newer.tar.gz"
+check 'so is one for the server that is there' not deploy yes game --bundle "$newer"
+check 'and it says why' said 'only a new server installs a bundle'
+check 'a no leaves everything' not deploy no game --replace-server --bundle "$newer"
+check 'the pointer too' pointer_is "$commit"
+touch "$FAKE/fail"
+check 'if the new server fails' not deploy yes game --replace-server --bundle "$newer"
+check 'the pointer goes back' pointer_is "$commit"
+check 'and says so' said 'would install 0*7 again'
+rm "$FAKE/fail"
+check 'if it works' deploy yes game --replace-server --bundle "$newer"
+check 'the pointer stays' pointer_is "$newer"
 
 step 'Changing the key'
 next_change Modify False DistributionConfig

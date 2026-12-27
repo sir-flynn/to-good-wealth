@@ -1,0 +1,11 @@
+#!/bin/bash
+# Run at boot. Starts the slot that the "current" file names, so there is no second record of it to disagree. A retired
+# release stays down: its games were lost with the machine's memory.
+set -Eeuo pipefail
+cd /opt/tgw/lib
+. ./common.sh
+. ./health.sh
+. ./slots.sh
+
+slot=$(current_slot) || die 'There is no current release to start'
+systemctl start "$(unit_of "$slot")" "$FRONT_UNIT"

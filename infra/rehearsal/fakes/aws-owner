@@ -30,6 +30,7 @@ case "$1 $2" in
   'ssm list-document-versions') echo 1 ;;
   'ssm delete-document') ;;
   's3api list-objects-v2') if [ -e "$FAKE/bucket/$(option prefix "$@")" ]; then option prefix "$@"; else echo None; fi ;;
+  's3api get-object') cp "$FAKE/bucket/$(option key "$@")" "${!#}" ;;
   's3api put-object') mkdir -p "$(dirname "$FAKE/bucket/$(option key "$@")")"; cp "$(option body "$@")" "$FAKE/bucket/$(option key "$@")" ;;
   'cloudformation describe-stacks')
     [ -e "$FAKE/stacks/$stack" ] || { echo "Stack with id $stack does not exist" >&2; exit 254; }

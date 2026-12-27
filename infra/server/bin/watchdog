@@ -1,24 +1,39 @@
 #!/bin/bash
-# Run every 20 seconds. systemd restarts a game that crashes; this restarts one that has stopped answering.
+# Run every 20 seconds. systemd restarts a program that crashes; this restarts one that has stopped answering.
 set -Eeuo pipefail
 cd /opt/tgw/lib
 . ./common.sh
 . ./health.sh
+. ./slots.sh
 
-failures=$RUN/watchdog-failures
-
-take_lock 0 || exit 0 # a release restarts the game itself
-if hold_stopped_game; then exit 0; fi
-if healthy; then
+# check FILE NAME UNIT PORT fails unless the program answered.
+check() {
+  local failures=$RUN/watchdog-$1 count
+  if healthy "$4"; then
+    rm -f "$failures"
+    return 0
+  fi
+  count=$(($(cat "$failures" 2>/dev/null || echo 0) + 1))
+  if [ "$count" -lt 3 ]; then
+    echo "$count" >"$failures"
+    return 1
+  fi
   rm -f "$failures"
-  exit 0
-fi
+  log WARN "$2 failed three health checks. Restarting it"
+  systemctl restart "$3"
+  return 1
+}
 
-count=$(($(cat "$failures" 2>/dev/null || echo 0) + 1))
-if [ "$count" -lt 3 ]; then
-  echo "$count" >"$failures"
-  exit 0
+take_lock 0 || exit 0 # a release restarts things itself
+if hold_stopped_game; then exit 0; fi
+current=$(current_slot) || exit 0
+older=$(other_slot "$current")
+
+# One that is not running is not missed: bin/close-retired clears it away.
+if running "$older"; then
+  check "$older" 'The older release' "$(unit_of "$older")" "$(slot_setting "$older" PORT)" || true
 fi
-rm -f "$failures"
-log WARN 'The game failed three health checks. Restarting it'
-systemctl restart "$GAME_UNIT"
+# The front desk asks the current game, so it can be judged only while that one answers.
+if check "$current" 'The game' "$(unit_of "$current")" "$(slot_setting "$current" PORT)"; then
+  check front 'The front desk' "$FRONT_UNIT" "$(front_port)" || true
+fi

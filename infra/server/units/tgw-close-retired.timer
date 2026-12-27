@@ -1,0 +1,9 @@
+[Unit]
+Description=Look every minute whether the older release can close
+
+[Timer]
+OnCalendar=minutely
+AccuracySec=1
+
+[Install]
+WantedBy=timers.target

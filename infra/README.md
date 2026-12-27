@@ -34,14 +34,24 @@ Other projects can live in the same AWS account. Everything here is named `tgw-.
 - **The $20 budget alert:** it counts every project. Give each its own budget by label once there is a second one.
 
 ## Day to day
-- **Release or roll back:** the Release button in GitHub. A page-only release leaves games running.
+- **Release or roll back:** the Release button in GitHub. Neither kind ends a game. After a full release the old one stays until its games are over, for up to 6 hours, and only then is there room for the next full release. If one is refused because of that, wait, or tick force to end the oldest games.
 - **Changed a template:** `deploy.sh game` or `deploy.sh edge`. It lists the changes, and asks first if the server would be replaced or restarted.
 - **Changed the game's settings** (`GameSettings` in `game.yaml`): `deploy.sh game`, then a full release.
-- **Changed `server/`, or the server is broken, or its zone is down:** `deploy.sh game --replace-server`. The site is down for several minutes.
+- **Changed `server/`, or the server is broken, or its zone is down:** `deploy.sh game --replace-server`. All games end, and the site is down for several minutes.
 - **Send alarms elsewhere:** `deploy.sh game --alert-email ADDRESS`, then `deploy.sh edge`. Confirm both emails from AWS.
 - **Each quarter:** `deploy.sh game --new-image`.
-- **Change the origin key:** `deploy.sh rotate-key begin`, a full release, `deploy.sh edge`, `deploy.sh rotate-key finish`, then another full release. Until that last one the server still accepts the old key.
+- **Change the origin key:** `deploy.sh rotate-key begin`, a full release, `deploy.sh edge` once the older release has closed, `deploy.sh rotate-key finish`, then another full release. Until that last one the server still accepts the old key.
 - **`deploy.sh` was interrupted:** once the stack has settled, `deploy.sh resume`. Otherwise the block on releases lapses within 90 minutes.
+
+## Moving to side-by-side releases, once
+The server that is live now knows nothing of slots or the front desk, and it reads its scripts only when it is made. So the first time needs a new server. After that, the Release button does everything. Do it at a quiet moment: **all games end, and the site is down for several minutes.**
+
+1. Merge to `main`, and wait until Check and Rehearse the server are green.
+2. Run the Release workflow in **upload-only** mode, and note the commit. A full release cannot do this step: the present server refuses a bundle with a front desk in it, and the new one refuses a bundle without.
+3. `infra/deploy.sh game --replace-server --bundle <commit>`. It asks before it stops anything. The new server takes the public address only once it is healthy. If it never is, the old one comes back with the old bundle.
+4. Open a room on the site. Then do a full release of a small change, and see that the room plays on.
+
+From the merge until step 3, only commits from before it can be released. Do not run `game --replace-server` without `--bundle`, as the new scripts cannot install the old bundle. After step 3, commits from before the front desk can no longer be released.
 
 ## On the server
 Get a shell with `aws ssm start-session --target <instance> --profile flynninc --region eu-west-2`. This needs the Session Manager plugin.
@@ -49,16 +59,19 @@ Get a shell with `aws ssm start-session --target <instance> --profile flynninc -
 | Path | What it is |
 | --- | --- |
 | `/opt/tgw` | `infra/server`, as uploaded |
-| `/srv/tgw/live` | The running release |
+| `/srv/tgw/a`, `/srv/tgw/b` | The release in each slot. No link means that the slot is free |
+| `/srv/tgw/current` | Which slot gets new visitors |
+| `/srv/tgw/front` | The front desk program |
+| `/var/lib/tgw/retired-a` or `-b` | When the older release must close, whether its players were warned, and which process was told |
 | `/etc/tgw/game.env` | Settings and the origin key, readable by root only |
-| `/var/log/tgw/game.log`, `ops.log` | The game, and everything else. Both go to the `/tgw/game` log group |
+| `/var/log/tgw/game-a.log`, `game-b.log`, `front.log`, `ops.log` | Each slot, the front desk, and everything else. All go to the `/tgw/game` log group |
 
-`systemctl status tgw-game` shows the game, and `systemctl list-timers 'tgw-*'` the watchdog, heartbeat and nightly update.
+`systemctl status 'tgw-game@*' tgw-front` shows what is running, and `systemctl list-timers 'tgw-*'` the watchdog, heartbeat, nightly update and the check that closes the older release. `curl 127.0.0.1:9081/activity` says how many rooms slot a has open, and 9082 slot b.
 
 ## Rehearsing
 ```sh
 infra/rehearsal/rehearse-deploy.sh  # deploy.sh, a few seconds
-infra/rehearsal/rehearse.sh         # the server, about 10 minutes, needs Docker
+infra/rehearsal/rehearse.sh         # the server, about 25 minutes, needs Docker
 ```
 
-GitHub runs the first on every change. Run the second yourself after any change to `server/` or `game.yaml`. It runs the real scripts and the user data and release commands from the template, on Amazon Linux 2023, with stand-ins for `aws`, `dnf` and `cfn-signal`.
+GitHub runs the first on every change, and the second (`rehearse.yml`) when `server/`, `rehearsal/`, `game.yaml` or the front desk changes. That one runs the real scripts and the user data and release commands from the template, on Amazon Linux 2023, with stand-ins for `aws`, `dnf` and `cfn-signal`.

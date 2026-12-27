@@ -1,14 +1,15 @@
 #!/bin/bash
 # release COMMIT page|full|first [yes|no]
-# Installs a stored bundle. "page" adds the new files beside the old ones and leaves games running; "full" swaps
-# everything and ends them; "first" is a full release on a new server. A release that fails for any reason puts back what
-# was there. The bucket's "current" pointer moves only once the new release has proved healthy.
+# Installs a stored bundle. "page" adds the new files beside the old ones. "full" starts the new release in the spare slot,
+# sends new visitors there, and leaves the old one to finish its games. "first" is for a new server. A release that fails for
+# any reason puts back what was there. The bucket's "current" pointer moves only once the new release has proved healthy.
 set -Eeuo pipefail
 cd /opt/tgw/lib
 . ./common.sh
 . ./bundle.sh
 . ./settings.sh
 . ./health.sh
+. ./slots.sh
 
 commit=${1:-} mode=${2:-} force=${3:-no}
 [[ $commit =~ ^[0-9a-f]{40}$ ]] || die 'The commit must be 40 hexadecimal characters'
@@ -16,30 +17,32 @@ commit=${1:-} mode=${2:-} force=${3:-no}
 [[ $force =~ ^(yes|no)$ ]] || die 'Force must be yes or no'
 
 if [ "$mode" != first ]; then # boot holds the lock itself
-  take_lock 5 || die 'Another release, update or restart is under way. Try again in a few minutes'
+  take_lock 30 || die 'Another release, update or restart is under way. Try again in a few minutes'
   if hold_active; then die 'Releases are blocked while deploy.sh runs'; fi
-  [ -e "$LIVE" ] || die 'This server has not finished its first boot'
+  current=$(current_slot) || die 'This server has not finished its first boot'
+  spare=$(other_slot "$current")
 fi
 
 incoming=$GAME_ROOT/incoming
 page_backup=$GAME_ROOT/page-backup
-previous=$(readlink "$LIVE" || true)
-undo='' # the function that puts back what was there, once there is something to put back
+undo=() # functions that put back what was there, each added just before the change it undoes, and run last first
 
 finish() {
-  local result=$?
+  local result=$? step
   set +e
-  if [ "$result" -ne 0 ] && [ -n "$undo" ]; then
+  if [ "$result" -ne 0 ] && [ ${#undo[@]} -gt 0 ]; then
     log WARN "Release of $commit failed. Putting back the previous one"
-    if "$undo"; then
-      log WARN 'The previous release is back and healthy'
+    for ((step = ${#undo[@]} - 1; step >= 0; step--)); do
+      "${undo[step]}" || log ERROR "Could not finish ${undo[step]}"
+    done
+    if wait_until_serving "$(front_port)" "$GAME_ROOT/$current/page/index.html"; then
+      log WARN 'The previous release is serving and healthy'
     else
       log ERROR 'The previous release is not healthy either'
     fi
   fi
-  rm -rf "$incoming" "$incoming.tar.gz" "$page_backup" "$GAME_ENV.next" "$GAME_ENV.previous"
-  # Older releases are fetched again when wanted, so only the live one needs the disk.
-  find "$GAME_ROOT/releases" -mindepth 1 -maxdepth 1 ! -path "$(readlink "$LIVE")" -exec rm -rf {} +
+  rm -rf "$incoming" "$incoming.tar.gz" "$page_backup" "$GAME_ENV.next" "$GAME_ENV.previous" "$FRONT_PROGRAM.previous"
+  sweep_releases
   exit "$result"
 }
 trap finish EXIT
@@ -57,20 +60,13 @@ move_pointer() {
   rm "$file"
 }
 
-# ---- Page only
-
-# put_file FROM TO never leaves a half-written file where the server could send it.
-put_file() {
-  local temporary
-  temporary=$(dirname "$2")/.new-$$
-  mkdir -p "$(dirname "$2")" && cp "$1" "$temporary" && mv --force "$temporary" "$2"
-}
+# ---- Page only. The retired release, if there is one, keeps its own page.
 
 # add_page FROM copies what differs. Sounds go before the list that names them, and the page that names the rest goes last.
 add_page() {
-  local from=$1 path
+  local from=$1 to=$GAME_ROOT/$current/page path
   while IFS= read -r path; do
-    cmp --silent "$from/$path" "$LIVE/page/$path" || put_file "$from/$path" "$LIVE/page/$path" || return 1
+    cmp --silent "$from/$path" "$to/$path" || put_file "$from/$path" "$to/$path" || return 1
   done < <(
     cd "$from"
     find . -type f ! -path ./audio/manifest.json ! -path ./index.html
@@ -79,69 +75,125 @@ add_page() {
   )
 }
 
-undo_page() {
-  add_page "$page_backup/page" && put_file "$page_backup/commit" "$LIVE/commit" && wait_until_healthy
+put_page_back() {
+  add_page "$page_backup/page" && put_file "$page_backup/commit" "$GAME_ROOT/$current/commit"
 }
 
 release_page() {
-  cmp --silent "$incoming/needs-restart" "$LIVE/needs-restart" ||
+  local release=$GAME_ROOT/$current
+  cmp --silent "$incoming/needs-restart" "$release/needs-restart" ||
     die 'The server code or the messages differ from the running release, so this needs a full release'
   mkdir "$page_backup"
   # Links cost nothing, and stay as they were because put_file replaces files instead of writing into them.
-  cp --archive --link "$LIVE/page" "$page_backup/page"
-  cp "$LIVE/commit" "$page_backup/commit"
-  undo=undo_page
+  cp --archive --link "$release/page" "$page_backup/page"
+  cp "$release/commit" "$page_backup/commit"
+  undo+=(put_page_back)
   add_page "$incoming/page"
-  put_file "$incoming/commit" "$LIVE/commit"
-  wait_until_healthy || die 'The server did not serve the new page'
+  put_file "$incoming/commit" "$release/commit"
+  wait_until_serving "$(front_port)" "$release/page/index.html" || die 'The server did not serve the new page'
   move_pointer
-  undo=''
+  undo=()
 }
 
 # ---- Full
 
-refuse_if_playing() {
-  local state rooms connections
-  [ "$force" = no ] || return 0
-  read -r state rooms connections < <(players)
-  case $state in
-    idle) ;;
-    busy) die "Refused: $rooms rooms and $connections connections are open. Wait, or tick force to end the games" ;;
-    *) die 'Refused: cannot tell whether anybody is playing. Try again in two minutes, or tick force' ;;
-  esac
+# empty_spare makes sure that nobody is playing in the spare slot. Only two releases fit, so a third has to wait for the
+# oldest one's games.
+empty_spare() {
+  local rooms deadline until=''
+  if running "$spare"; then
+    rooms=$(activity "$spare") && rooms=${rooms% *} || rooms=unknown
+    if [ "$rooms" != 0 ] && [ "$force" = no ]; then
+      [ "$rooms" != unknown ] ||
+        die 'Refused: the older release does not say whether anybody is playing on it. Try again in two minutes, or tick force to close it'
+      if read -r deadline _ 2>/dev/null <"$(retired_file "$spare")"; then
+        until=", until $(date -u -d "@$deadline" +%H:%M) UTC at the latest"
+      fi
+      die "Refused: the older release still has $rooms rooms open$until. Wait, or tick force to end their games"
+    fi
+    [ "$rooms" = 0 ] || log WARN "Forced: ending the games on the older release, which has $rooms rooms open"
+  fi
+  close_slot "$spare"
 }
 
-# point_live DIRECTORY swaps the link in one step, so a power cut leaves either the old release or the new one.
-point_live() {
-  ln --symbolic --no-dereference --force "$1" "$LIVE.next" &&
-    mv --no-target-directory "$LIVE.next" "$LIVE"
+# open_slot SLOT starts the new release there. Nobody is sent to it yet.
+open_slot() {
+  local release
+  release=$GAME_ROOT/releases/$commit-$(date +%s)
+  mv "$incoming" "$release"
+  put_in_slot "$1" "$release"
+  systemctl start "$(unit_of "$1")"
+  wait_until_serving "$(slot_setting "$1" PORT)" "$GAME_ROOT/$1/page/index.html" ||
+    die 'The new server did not become healthy'
+  activity "$1" >/dev/null || die 'The new server does not say how many rooms it has'
+  sync --file-system "$GAME_ROOT" # before anything depends on it, in case the power goes
 }
 
-undo_full() {
-  systemctl stop "$GAME_UNIT"
-  point_live "$previous" && mv --force "$GAME_ENV.previous" "$GAME_ENV" && systemctl start "$GAME_UNIT" && wait_until_healthy
+close_spare() { close_slot "$spare"; }
+
+put_settings_back() { [ ! -e "$GAME_ENV.previous" ] || mv --force "$GAME_ENV.previous" "$GAME_ENV"; }
+
+# The front desk reads only these of the settings.
+front_settings() { grep -E '^(PORT|ORIGIN_KEY)=' "$1"; }
+
+# update_front restarts the front desk only if it would be any different: every player has to connect again, which their
+# page does by itself. The current release is still the old one, so this tries the new front desk with that, unless the old one
+# is broken, which may be why there is a new one. It gets less time than a game server, because everybody is waiting.
+update_front() {
+  local from=$GAME_ROOT/$spare/front works=no
+  if cmp --silent "$from" "$FRONT_PROGRAM" &&
+    cmp --silent <(front_settings "$GAME_ENV.previous") <(front_settings "$GAME_ENV"); then
+    return 0
+  fi
+  if healthy "$(slot_setting "$current" PORT)"; then works=yes; fi
+  cp --preserve=all "$FRONT_PROGRAM" "$FRONT_PROGRAM.previous"
+  undo+=(put_front_back)
+  log INFO 'Restarting the front desk, as it has changed'
+  put_file "$from" "$FRONT_PROGRAM"
+  systemctl restart "$FRONT_UNIT"
+  [ "$works" = no ] || wait_until_serving "$(front_port)" "$GAME_ROOT/$current/page/index.html" 10 ||
+    die 'The new front desk does not work'
 }
+
+put_front_back() {
+  put_settings_back && mv --force "$FRONT_PROGRAM.previous" "$FRONT_PROGRAM" && systemctl restart "$FRONT_UNIT"
+}
+
+switch_back() { switch_to "$current"; }
 
 release_full() {
-  local new
   write_settings "$GAME_ENV.next"
-  new=$GAME_ROOT/releases/$commit-$(date +%s)
-  mv "$incoming" "$new"
-  refuse_if_playing
-  if [ -n "$previous" ]; then
-    cp --preserve=all "$GAME_ENV" "$GAME_ENV.previous"
-    undo=undo_full
-  fi
-  systemctl stop "$GAME_UNIT"
+  empty_spare
+  cp --preserve=all "$GAME_ENV" "$GAME_ENV.previous"
+  undo+=(put_settings_back)
   mv "$GAME_ENV.next" "$GAME_ENV"
-  point_live "$new"
-  systemctl start "$GAME_UNIT"
-  wait_until_healthy || die 'The new server did not become healthy'
-  [ "$mode" = first ] || move_pointer # a new server installs what the pointer already names
-  undo=''
+  undo+=(close_spare)
+  open_slot "$spare"
+  update_front
+  undo+=(switch_back)
+  switch_to "$spare"
+  wait_until_serving "$(front_port)" "$GAME_ROOT/$spare/page/index.html" || die 'The front desk does not serve the new release'
+  move_pointer
+  undo=()
+  # From here on the release stands. If this fails, bin/close-retired makes up for it within the minute.
+  if retire "$current"; then
+    log INFO 'New games go to the new release. The older one closes when its last game is over, or in 6 hours'
+  else
+    log WARN 'New games go to the new release, but the older one could not be marked for closing yet'
+  fi
+}
+
+release_first() {
+  write_settings "$GAME_ENV"
+  open_slot a
+  switch_to a
+  put_file "$GAME_ROOT/a/front" "$FRONT_PROGRAM"
+  systemctl restart "$FRONT_UNIT"
+  wait_until_serving "$(front_port)" "$GAME_ROOT/a/page/index.html" || die 'The front desk did not become healthy'
+  # The pointer stays, as it is what named this bundle.
 }
 
 rm -rf "$incoming" "$page_backup" # left by a power cut
 fetch_bundle "$commit" "$incoming"
-if [ "$mode" = page ]; then release_page; else release_full; fi
+"release_$mode"
 log INFO "Release finished: $commit ($mode)"
