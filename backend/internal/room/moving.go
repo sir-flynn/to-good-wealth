@@ -150,9 +150,11 @@ func (r *Room) moveOn() bool {
 		if s := r.seats[p.ID]; s != nil {
 			s.gone.disarm()
 			r.moved[p.ID] = encode(movedMessage{"moved", booking.Code, booking.Tokens[i]})
-			if s.client != nil {
-				_ = r.redirect(p.ID, s.client)
-			}
+		}
+	}
+	for id, s := range r.seats { // only now, because the room closes when the last one has heard
+		if s.client != nil {
+			_ = r.redirect(id, s.client)
 		}
 	}
 	if !r.closed {
