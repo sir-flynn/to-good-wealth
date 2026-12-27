@@ -1,0 +1,20 @@
+/* Edged in the light of the space it speaks of. Nothing here is to be pressed, so it must not look like a button. */
+.ready {
+  flex: none;
+  padding: 9px 20px 10px 16px;
+  border-left: 4px solid var(--lamplight);
+  background: var(--dusk);
+  color: var(--soft);
+  font-size: 15px;
+  line-height: 1.3;
+  pointer-events: auto;
+}
+
+.ready strong,
+.ready span {
+  display: block;
+}
+
+.ready strong {
+  color: var(--lamplight);
+}

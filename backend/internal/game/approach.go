@@ -135,7 +135,7 @@ func (g *Game) check(p *Player) error {
 	case card.Approach.Fee > p.Cash:
 		return refuse("you do not have enough cash for a check")
 	}
-	p.Cash -= card.Approach.Fee
+	p.pay(-card.Approach.Fee, "Checking "+card.Title)
 	f, truth := g.lookInto(g.truth)
 	card.Approach.Check, g.truth = &f, truth
 	p.deeds.checks++
@@ -166,6 +166,6 @@ func (g *Game) unmask(p *Player, accepted bool) {
 		g.log(p.ID, fmt.Sprintf("%s turned down an offer: %s. %s.", p.Name, card.Title, was))
 		return
 	}
-	p.Cash += truth.back
+	p.pay(truth.back, "Back from "+card.Title)
 	g.log(p.ID, fmt.Sprintf("%s put %s into %s and got %s back. %s.", p.Name, pounds(card.Cost), card.Title, pounds(truth.back), was))
 }

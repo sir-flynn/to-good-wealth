@@ -15,8 +15,11 @@ git rev-parse HEAD:backend HEAD:frontend/src/net/protocol.ts | sha256sum | cut -
 (
   cd backend
   CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags '-s -w' -o "$stage/server" ./cmd/server
+  # Without the commit stamped into it, so it is byte for byte the same until its own code or Go changes: a release restarts
+  # the front desk, and drops everybody for a moment, only when it differs.
+  CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -buildvcs=false -ldflags '-s -w' -o "$stage/front" ./cmd/front
 ) &
-server=$!
+programs=$!
 
 # Packages' own install scripts are not needed, and are the usual way in for a bad one.
 (
@@ -24,7 +27,7 @@ server=$!
   npm ci --ignore-scripts --no-audit --no-fund
   npm run build -- --outDir "$stage/page" --emptyOutDir
 )
-wait "$server"
+wait "$programs"
 
 tar --create --gzip --file "$output" --directory "$stage" \
-  --sort=name --owner=0 --group=0 --numeric-owner server page commit needs-restart
+  --sort=name --owner=0 --group=0 --numeric-owner server front page commit needs-restart

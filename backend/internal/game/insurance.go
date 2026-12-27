@@ -167,7 +167,7 @@ func (g *Game) settle(p *Player, policyID string) error {
 	case due > p.Cash:
 		return refuse("you do not have enough cash")
 	}
-	p.Cash -= due
+	p.pay(-due, "Premiums on "+c.Name)
 	c.Paid += due
 	c.Left = 0
 	p.refresh()
@@ -260,11 +260,11 @@ func (g *Game) claim(p *Player, cause string, loss int) int {
 			c.Claimed += paid
 			if i == 0 {
 				total += paid
+				p.payToward(paid, "Claim on "+c.Name, moneyCover)
 				g.log(p.ID, fmt.Sprintf("%s paid %s %s.", c.Name, p.Name, pounds(paid)))
 			}
 		}
 	}
-	p.Cash += total
 	return total
 }
 

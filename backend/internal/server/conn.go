@@ -2,11 +2,13 @@ package server
 
 import (
 	"context"
+	"errors"
 	"sync"
 	"time"
 
 	"github.com/coder/websocket"
 
+	"github.com/sir-flynn/to-good-wealth/backend/internal/address"
 	"github.com/sir-flynn/to-good-wealth/backend/internal/room"
 )
 
@@ -27,7 +29,7 @@ type closing struct {
 type conn struct {
 	server  *Server
 	ws      *websocket.Conn
-	from    origin
+	from    address.Origin
 	session *room.Session // owned by the reader, as is dreams
 	dreams  bucket
 
@@ -38,7 +40,7 @@ type conn struct {
 	stopped  chan closing
 }
 
-func newConn(s *Server, ws *websocket.Conn, from origin) *conn {
+func newConn(s *Server, ws *websocket.Conn, from address.Origin) *conn {
 	ctx, cancel := context.WithCancel(context.Background())
 	return &conn{
 		ctx: ctx, cancel: cancel,
@@ -69,6 +71,11 @@ func (c *conn) Drop(reason room.DropReason) {
 }
 
 func (c *conn) refuse(err error) {
+	var moved *room.Moved
+	if errors.As(err, &moved) {
+		c.Send(moved.Message())
+		return
+	}
 	refusal := asRefusal(err)
 	kind := refusal.Code
 	if refusal == errManyRooms {

@@ -4,6 +4,8 @@ import (
 	"net/http"
 	"slices"
 	"testing"
+
+	"github.com/sir-flynn/to-good-wealth/backend/internal/address"
 )
 
 func env(values map[string]string) func(string) string {
@@ -44,7 +46,7 @@ func TestClientOrigin(t *testing.T) {
 		if c.forwarded != "" {
 			r.Header.Set("X-Forwarded-For", c.forwarded)
 		}
-		if got := clientOrigin(r, c.proxies); got.address != c.want {
+		if got := address.Of(r, c.proxies); got.Address != c.want {
 			t.Errorf("%+v: got %s", c, got)
 		}
 	}

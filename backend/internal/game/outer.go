@@ -14,7 +14,7 @@ func (g *Game) escapeIfFree(p *Player) {
 	g.endStay(p, stayEscaped)
 	g.payPension(p)
 	p.OuterIncome = p.Finances.Passive * outerIncomeMultiple
-	p.Cash += p.OuterIncome
+	p.pay(p.OuterIncome, "First payday in The Good Life")
 	p.Ring, p.Pos, p.EscapedTurn = ringOuter, 0, g.state.TurnNo
 	p.Holdings, p.Loans = []Holding{}, []Loan{}
 	p.refresh()
@@ -28,7 +28,7 @@ func (g *Game) moveOuter(p *Player, steps int) {
 		space := g.state.Outer[p.Pos]
 		if space.Kind == kindPayday {
 			paid = p.Finances.Cashflow
-			p.Cash += paid
+			p.pay(paid, "Payday")
 			g.log(p.ID, fmt.Sprintf("Payday for %s: %s.", p.Name, pounds(paid)))
 			g.monthInHotel(p)
 			g.monthTogether(p)
@@ -71,7 +71,7 @@ func (g *Game) landOuter(p *Player, paid int) {
 	case kindSetback:
 		s := g.decks.setbacks.draw()
 		lost := p.Cash * s.Percent / 100
-		p.Cash -= lost
+		p.pay(-lost, s.Title)
 		g.log(p.ID, fmt.Sprintf("%s lost %s to a setback.", p.Name, pounds(lost)))
 		g.show(p, Card{Kind: kindSetback, Title: s.Title, Body: s.Body, Cost: lost})
 	case kindDream:

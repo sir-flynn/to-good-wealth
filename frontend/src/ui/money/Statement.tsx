@@ -10,6 +10,7 @@ import { PartnerDetail } from '../romance/PartnerDetail'
 import { useAction } from '../turn/useAction'
 import { Accounts } from './Accounts'
 import { Borrowing } from './Borrowing'
+import { CashChanges } from './CashChanges'
 import { Headlines } from './Headlines'
 import { LookingBack } from './LookingBack'
 import { PensionAndCover } from './PensionAndCover'
@@ -23,6 +24,7 @@ export function Statement({ state, me, onClose }: Props) {
   const canBank = bankOpen(state, me)
   const parts: Record<SheetTab, () => ReactNode> = {
     Accounts: () => <Accounts state={state} me={me} act={act} busy={busy} />,
+    Cash: () => <CashChanges moves={me.cashMoves ?? []} />,
     Borrowing: () => <Borrowing state={state} me={me} canBank={canBank} act={act} busy={busy} />,
     'Pension and cover': () => <PensionAndCover state={state} me={me} canBank={canBank} act={act} busy={busy} />,
     Reputation: () => me.fame && <ReputationStory fame={me.fame} goodwill={me.goodwill} />,

@@ -4,6 +4,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/sir-flynn/to-good-wealth/backend/internal/slot"
 )
 
 func TestCleanName(t *testing.T) {
@@ -59,8 +61,8 @@ func TestNamesThatLookAlike(t *testing.T) {
 
 func TestCodesAndTokens(t *testing.T) {
 	for range 200 {
-		code := newCode()
-		if len(code) != codeLength || strings.Trim(code, codeAlphabet) != "" {
+		code := newCode("")
+		if len(code) != slot.CodeLength || strings.Trim(code, slot.Alphabet) != "" {
 			t.Fatalf("bad code %q", code)
 		}
 	}

@@ -23,7 +23,7 @@ func (g *Game) buy(p *Player, qty int) error {
 	if err := g.mayAccept(p, card, qty); err != nil {
 		return err
 	}
-	p.Cash -= card.Cost
+	p.pay(-card.Cost, card.Title)
 	card.Taken = true
 	p.saidYes(card)
 	switch card.Kind {

@@ -76,7 +76,7 @@ func TestCompulsoryCostBorrowsWhatIsMissing(t *testing.T) {
 	g := table(t, 2)
 	p := current(g)
 	p.Cash = 300
-	g.charge(p, 1_400)
+	g.charge(p, 1_400, "A bill")
 	equal(t, "loan", p.loan(bankLoanID).Balance, 2_000)
 	equal(t, "cash", p.Cash, 900)
 }
@@ -98,7 +98,7 @@ func TestFreshStart(t *testing.T) {
 	p.Holdings = []Holding{{ID: "h", Kind: kindProperty, Cashflow: 50, Qty: 1}}
 	p.Loans = []Loan{{ID: "car", Balance: 4_000, Payment: 100}}
 	p.refresh()
-	g.charge(p, 12_000)
+	g.charge(p, 12_000, "A bill")
 	equal(t, "cash", p.Cash, content().profession("Florist").Savings)
 	equal(t, "holdings", len(p.Holdings), 0)
 	equal(t, "only the bank is cleared", len(p.Loans), 1)

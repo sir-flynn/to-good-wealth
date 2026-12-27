@@ -18,10 +18,12 @@ In order, the first time:
 Later:
   game --replace-server  move to a new server in the other zone: a broken server, a lost zone, or changed server scripts
   game --new-image       move to a new server from the newest Amazon Linux image
+  game --replace-server --bundle COMMIT
+                         the same, with a stored bundle that the present server is too old to run
   game --instance-type T change the server's size, which restarts it
   game --alert-email A   send alarms to another address. Then run edge too
   rotate-key begin|finish
-  resume                 lift the block on releases after an interrupted run
+  resume                 after an interrupted run: put the bucket's pointer right, and lift the block on releases
 TEXT
   exit 2
 }
@@ -37,6 +39,7 @@ BUCKET=tgw-releases-$ACCOUNT_ID-$REGION
 . "$infra/lib/aws.sh"
 . "$infra/lib/archive.sh"
 . "$infra/lib/stack.sh"
+. "$infra/lib/bundle.sh"
 . "$infra/lib/parameters.sh"
 . "$infra/lib/server.sh"
 . "$infra/lib/key.sh"
@@ -45,6 +48,9 @@ finish() {
   local result=$?
   set +e
   drop_change_set
+  if [ -e "$unsettled" ]; then
+    settle_pointer || say 'The bucket may still name the wrong bundle for a new server. Once tgw-game has settled, run: deploy.sh resume'
+  fi
   allow_releases
   rm -rf "$private"
   exit "$result"
@@ -63,12 +69,10 @@ deploy_foundation() {
 
 set_first_bundle() {
   local commit=$1 status
-  [[ $commit =~ ^[0-9a-f]{40}$ ]] || die 'give the full 40-character commit'
   status=$(stack_status "$REGION" tgw-game)
   never_created "$status" || die 'the server is already there. Use the Release button in GitHub instead'
-  object_exists "bundles/$commit.tar.gz" || die 'that bundle is not stored. Run the Release workflow in upload-only mode first'
-  printf '%s' "$commit" >"$private/current"
-  home s3api put-object --bucket "$BUCKET" --key current --body "$private/current" --content-type text/plain >/dev/null
+  check_installable "$commit"
+  point_to "$commit"
   say "A new server will install $commit."
   if [[ $status == ROLLBACK_* ]]; then say 'Before deploy.sh game, delete the tgw-game stack that failed.'; fi
 }
@@ -79,11 +83,12 @@ newest_image() {
 }
 
 deploy_game() {
-  local replace=no image=keep size='' alert='' new=no status subnet effect
+  local replace=no image=keep size='' alert='' bundle='' new=no status subnet effect
   while [ $# -gt 0 ]; do
     case $1 in
       --replace-server) replace=yes ;;
       --new-image) image=newest ;;
+      --bundle) bundle=${2:?give the commit} && shift ;;
       --instance-type) size=${2:?give the size} && shift ;;
       --alert-email) alert=${2:?give the address} && shift ;;
       *) usage ;;
@@ -96,6 +101,12 @@ deploy_game() {
 
   key_exists || die 'there is no origin key yet. Run: deploy.sh key'
   object_exists current || die 'no bundle is chosen yet. Run: deploy.sh first-bundle COMMIT'
+  if object_exists "$UNSETTLED_KEY"; then die 'an earlier replacement was cut off. First run: deploy.sh resume'; fi
+  if [ -n "$bundle" ]; then
+    [ "$new" = no ] || die 'there is no server yet. Use first-bundle instead'
+    [ "$replace$image" != nokeep ] || die 'only a new server installs a bundle. Add --replace-server, or use the Release button in GitHub'
+    check_bundle "$bundle"
+  fi
   block_releases
   upload_server_files
 
@@ -112,7 +123,7 @@ deploy_game() {
     if [ -n "$size" ]; then give InstanceType "$size"; fi
   else
     if [ "$replace$image" = nokeep ] && [ "$(live_parameter "$REGION" tgw-game ServerFilesHash)" != "$server_hash" ]; then
-      die 'infra/server has changed, and those scripts are only read by a new server. Add --replace-server'
+      die 'infra/server has changed, and those scripts are only read by a new server. Add --replace-server, and --bundle COMMIT if the live release is too old for them'
     fi
     subnet=$(live_parameter "$REGION" tgw-game ActiveSubnet)
     if [ "$replace" = yes ]; then subnet=$(tr AB BA <<<"$subnet"); fi
@@ -128,11 +139,15 @@ deploy_game() {
     jq -e 'any(.Changes[].ResourceChange.Details[]?; .Target.Name == "UserData")' "$changes" >/dev/null; then
     die 'the boot script has changed, which would restart the server and do nothing else. Add --replace-server'
   fi
+  # Before anything stops, as a new server would find out too late.
+  if [[ $effect =~ ^(new|replaced)$ ]]; then check_installable "${bundle:-$(pointed_at)}"; fi
   case $effect in
     replaced) confirm 'The server will be REPLACED. All games end, and the site is down for several minutes.' && stop_game ;;
     restarted) confirm 'The server may be RESTARTED. All games end, and the site is down for a minute or two.' ;;
   esac
+  if [ -n "$bundle" ]; then point_new_server_to "$bundle"; fi
   carry_out
+  if [ -n "$bundle" ]; then settle_pointer; fi
   remove_old_documents
 }
 
@@ -142,7 +157,7 @@ deploy_edge() {
   give_alert_email
   read_key
   if two_keys; then
-    confirm 'A key rotation is under way. The server must already know the new key (a full release since rotate-key begin).'
+    confirm 'A key rotation is under way. Every running release must already know the new key: a full release since rotate-key begin, and then the older one closed, which takes up to 6 hours.'
   fi
   keep_newest_key
   give_secret OriginKey "$key_file"
@@ -163,6 +178,9 @@ protect() {
 }
 
 resume() {
+  if object_exists "$UNSETTLED_KEY"; then
+    home s3api get-object --bucket "$BUCKET" --key "$UNSETTLED_KEY" "$unsettled" >/dev/null # finish settles it
+  fi
   held=$(running_server) # finish lifts the block
   [ -n "$held" ] || die 'no game server is running'
 }

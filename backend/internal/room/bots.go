@@ -17,8 +17,10 @@ func freeBotName(state *game.State) string {
 	return uniqueName(state, "Bot")
 }
 
-func (r *Room) addBot() error {
+func (r *Room) addBot() error { return r.addBotCalled(freeBotName(r.game.State())) }
+
+func (r *Room) addBotCalled(name string) error {
 	r.lastID++
 	id := "b" + strconv.Itoa(r.lastID)
-	return fromEngine(r.game.AddPlayer(id, freeBotName(r.game.State()), true))
+	return fromEngine(r.game.AddPlayer(id, name, true))
 }

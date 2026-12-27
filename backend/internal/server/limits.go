@@ -46,7 +46,7 @@ func DefaultLimits() Limits {
 		PingEvery:     25 * time.Second,
 		PongTimeout:   10 * time.Second,
 		JoinWithin:    30 * time.Second,
-		MaxConns:      5000,
+		MaxConns:      1500, // about what the memory of a small machine allows
 		ConnsPerIP:    30,
 		RoomsPerIP:    5,
 		CreateBurst:   10,

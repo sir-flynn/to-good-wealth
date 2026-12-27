@@ -120,7 +120,7 @@ func (g *Game) payPension(p *Player) {
 	if pot.Paid == 0 {
 		return
 	}
-	p.Cash += pot.Paid
+	p.pay(pot.Paid, "Pension")
 	g.log(p.ID, fmt.Sprintf("%s's pension paid out %s.", p.Name, pounds(pot.Paid)))
 }
 

@@ -2,9 +2,13 @@ package server
 
 import (
 	"fmt"
+	"net/netip"
 	"net/url"
 	"strconv"
 	"strings"
+
+	"github.com/sir-flynn/to-good-wealth/backend/internal/originkey"
+	"github.com/sir-flynn/to-good-wealth/backend/internal/slot"
 )
 
 const devOrigin = "http://localhost:5173"
@@ -16,11 +20,13 @@ type Config struct {
 	AllowedOrigins []string // besides the server's own origin
 	TrustedProxies int      // proxies in front of us that append to X-Forwarded-For
 	MaxRooms       int
-	OriginKeys     []originKey // any one of them must come with every request; none turns the check off
+	Slot           slot.Slot       // which of two servers running side by side this is, if there are two
+	Control        string          // the address where the machine's own scripts and the other slot can reach us; empty for none
+	OriginKeys     []originkey.Key // any one of them must come with every request; none turns the check off
 }
 
 func ConfigFromEnv(getenv func(string) string) (Config, error) {
-	cfg := Config{StaticDir: getenv("STATIC_DIR")}
+	cfg := Config{StaticDir: getenv("STATIC_DIR"), Control: getenv("CONTROL")}
 	numbers := []struct {
 		name          string
 		into          *int
@@ -39,7 +45,16 @@ func ConfigFromEnv(getenv func(string) string) (Config, error) {
 		*n.into = value
 	}
 
-	keys, err := parseOriginKeys(getenv("ORIGIN_KEY"))
+	place, err := slot.Parse(getenv("SLOT"))
+	if err != nil {
+		return Config{}, err
+	}
+	cfg.Slot = place
+	if err := checkControl(cfg.Control); err != nil {
+		return Config{}, err
+	}
+
+	keys, err := originkey.Parse(getenv("ORIGIN_KEY"))
 	if err != nil {
 		return Config{}, err
 	}
@@ -59,6 +74,18 @@ func ConfigFromEnv(getenv func(string) string) (Config, error) {
 		cfg.AllowedOrigins = append(cfg.AllowedOrigins, devOrigin)
 	}
 	return cfg, nil
+}
+
+// checkControl keeps the control address off the network, as whoever reaches it needs no key.
+func checkControl(address string) error {
+	if address == "" {
+		return nil
+	}
+	at, err := netip.ParseAddrPort(address)
+	if err != nil || !at.Addr().IsLoopback() {
+		return fmt.Errorf("CONTROL: %q is not an address on this machine, such as 127.0.0.1:9081", address)
+	}
+	return nil
 }
 
 func intOr(raw string, fallback int) (int, error) {

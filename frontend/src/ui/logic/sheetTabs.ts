@@ -2,7 +2,7 @@ import type { Player } from '../../net/protocol'
 import { coverOf } from './insurance'
 import { pensionHindsight } from './pension'
 
-export type SheetTab = 'Accounts' | 'Borrowing' | 'Pension and cover' | 'Reputation' | 'Looking back' | 'Partner'
+export type SheetTab = 'Accounts' | 'Cash' | 'Borrowing' | 'Pension and cover' | 'Reputation' | 'Looking back' | 'Partner'
 
 /** The parts of the balance sheet that have something in them for this player. */
 export function sheetTabs(me: Player): SheetTab[] {
@@ -10,5 +10,6 @@ export function sheetTabs(me: Player): SheetTab[] {
   const rest: [SheetTab, boolean][] = me.ring === 'inner'
     ? [['Borrowing', true], ['Pension and cover', true]]
     : [['Reputation', Boolean(me.fame)], ['Looking back', looksBack]]
-  return ['Accounts', ...rest.filter(([, wanted]) => wanted).map(([tab]) => tab), ...(me.partner ? ['Partner' as const] : [])]
+  const moved = me.cashMoves?.length ? ['Cash' as const] : []
+  return ['Accounts', ...moved, ...rest.filter(([, wanted]) => wanted).map(([tab]) => tab), ...(me.partner ? ['Partner' as const] : [])]
 }

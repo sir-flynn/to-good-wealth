@@ -3,19 +3,31 @@ package room
 import (
 	"strings"
 	"sync"
+
+	"github.com/sir-flynn/to-good-wealth/backend/internal/slot"
 )
 
 // Manager finds rooms by code. Rooms remove themselves while locked, so never lock a room while holding mu.
 type Manager struct {
 	timings  Timings
 	maxRooms int
+	slot     slot.Slot
 
-	mu    sync.Mutex
-	rooms map[string]*Room
+	mu       sync.Mutex
+	rooms    map[string]*Room
+	next     Host               // where tables go once a newer release has taken over; nil until then
+	forwards map[string]forward // by the code of a room whose table has moved, for as long as the server runs
+	warning  []byte             // for everybody, now and as they arrive; nil for none
 }
 
 func NewManager(timings Timings, maxRooms int) *Manager {
-	return &Manager{timings: timings, maxRooms: maxRooms, rooms: map[string]*Room{}}
+	return &Manager{timings: timings, maxRooms: maxRooms, rooms: map[string]*Room{}, forwards: map[string]forward{}}
+}
+
+// In makes every new code one that belongs to a slot. It is for before the first room opens.
+func (m *Manager) In(place slot.Slot) *Manager {
+	m.slot = place
+	return m
 }
 
 // Create opens a room with one player in it. onClose is called when the room closes, for whatever reason, with the room
@@ -24,6 +36,9 @@ func (m *Manager) Create(name string, client Client, onClose func()) (*Session, 
 	name, err := cleanName(name)
 	if err != nil {
 		return nil, err
+	}
+	if m.retired() {
+		return nil, errRetired
 	}
 	r, err := m.open(onClose)
 	if err != nil {
@@ -43,30 +58,36 @@ func (m *Manager) Join(code, name string, client Client) (*Session, error) {
 	}
 	r, err := m.find(code)
 	if err != nil {
-		return nil, err
+		return nil, m.whereTo(code, "", err)
 	}
-	return r.join(name, client)
+	session, err := r.join(name, client)
+	return session, m.whereTo(code, "", err)
 }
 
 func (m *Manager) Rejoin(code, token string, client Client) (*Session, error) {
 	r, err := m.find(code)
 	if err != nil {
-		return nil, err
+		return nil, m.whereTo(code, token, err)
 	}
-	return r.rejoin(token, client)
+	session, err := r.rejoin(token, client)
+	return session, m.whereTo(code, token, err)
 }
 
 // Close ends every room.
 func (m *Manager) Close() {
+	for _, r := range m.all() {
+		r.shut()
+	}
+}
+
+func (m *Manager) all() []*Room {
 	m.mu.Lock()
+	defer m.mu.Unlock()
 	open := make([]*Room, 0, len(m.rooms))
 	for _, r := range m.rooms {
 		open = append(open, r)
 	}
-	m.mu.Unlock()
-	for _, r := range open {
-		r.shut()
-	}
+	return open
 }
 
 // Open is how many rooms there are.
@@ -85,11 +106,11 @@ func (m *Manager) open(onClose func()) (*Room, error) {
 	if len(m.rooms) >= m.maxRooms {
 		return nil, errServerFull
 	}
-	code := newCode()
-	for m.rooms[code] != nil {
-		code = newCode()
+	code := newCode(m.slot)
+	for m.rooms[code] != nil || m.forwards[code].code != "" {
+		code = newCode(m.slot)
 	}
-	r := newRoom(code, m.timings, func() {
+	r := newRoom(m, code, func() {
 		m.forget(code)
 		onClose()
 	})
@@ -117,12 +138,14 @@ func (m *Manager) spare() *Room {
 func (m *Manager) find(code string) (*Room, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	r := m.rooms[strings.ToUpper(strings.TrimSpace(code))]
+	r := m.rooms[tidy(code)]
 	if r == nil {
 		return nil, errNoRoom
 	}
 	return r, nil
 }
+
+func tidy(code string) string { return strings.ToUpper(strings.TrimSpace(code)) }
 
 func (m *Manager) forget(code string) {
 	m.mu.Lock()

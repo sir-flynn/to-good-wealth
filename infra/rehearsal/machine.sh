@@ -7,13 +7,18 @@ NETWORK=tgw-rehearsal
 machines=()
 
 build_servers() {
-  (cd "$infra/../backend" && CGO_ENABLED=0 go build -trimpath -ldflags '-s -w' -o "$work/server" ./cmd/server)
+  (
+    cd "$infra/../backend" || exit
+    export CGO_ENABLED=0
+    go build -trimpath -ldflags '-s -w' -o "$work/server" ./cmd/server
+    go build -trimpath -buildvcs=false -ldflags '-s -w' -o "$work/front" ./cmd/front
+  )
 }
 
 # commit_of LETTER makes a recognisable commit.
 commit_of() { printf '%040d' 0 | tr 0 "$1"; }
 
-# make_bundle LETTER PAGE_TEXT NEEDS_RESTART_LETTER [SERVER_FILE] stores a release the way GitHub does, with its checksum.
+# make_bundle LETTER PAGE_TEXT NEEDS_RESTART_LETTER [SERVER_FILE [FRONT_FILE]] stores a release the way GitHub does, with its checksum.
 make_bundle() {
   local commit dir=$work/bundle-$1 key
   commit=$(commit_of "$1")
@@ -23,7 +28,8 @@ make_bundle() {
   echo "$2 tune" >"$dir/page/audio/tune.mp3"
   echo "{\"tune\":\"$1\"}" >"$dir/page/audio/manifest.json"
   cp "${4:-$work/server}" "$dir/server"
-  chmod 755 "$dir/server"
+  cp "${5:-$work/front}" "$dir/front"
+  chmod 755 "$dir/server" "$dir/front"
   echo "$commit" >"$dir/commit"
   printf '%064d\n' 0 | tr 0 "$3" >"$dir/needs-restart"
   store_bundle "$1"
@@ -31,7 +37,7 @@ make_bundle() {
 
 store_bundle() {
   key=$work/fake/bucket/bundles/$(commit_of "$1").tar.gz
-  tar -czf "$key" -C "$work/bundle-$1" server page commit needs-restart
+  (cd "$work/bundle-$1" && tar -czf "$key" -- *)
   openssl dgst -sha256 -binary "$key" | base64 >"$key.sha256"
 }
 

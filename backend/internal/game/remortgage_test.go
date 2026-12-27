@@ -275,7 +275,7 @@ func TestRemortgagingAgainAndAgainGainsNothing(t *testing.T) {
 func TestAFreshStartLeavesTheHomeMortgage(t *testing.T) {
 	g, p := owner(t, 760)
 	do(t, g, p, remortgageMost(p, p.Remortgages[0]))
-	g.charge(p, 60_000)
+	g.charge(p, 60_000, "A bill")
 	equal(t, "cash", p.Cash, content().profession("Florist").Savings)
 	equal(t, "still owed", p.loan(homeLoanID).Balance, 90_000)
 }

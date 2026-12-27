@@ -1,0 +1,25 @@
+[Unit]
+Description=To Good Wealth game server, slot %i
+After=network.target
+# Never give up restarting.
+StartLimitIntervalSec=0
+
+# Not enabled: tgw-current.service starts the right one at boot. Its user and sandbox are in config/sandbox.conf.
+[Service]
+ExecStart=/srv/tgw/%i/server
+EnvironmentFile=/etc/tgw/game.env
+EnvironmentFile=/opt/tgw/config/slot-%i.env
+Restart=always
+RestartSec=2
+# The server allows itself 10 seconds to say goodbye to players.
+TimeoutStopSec=15
+StandardOutput=append:/var/log/tgw/game-%i.log
+StandardError=append:/var/log/tgw/game-%i.log
+# The machine has 1 GB, of which the system and the two agents need about 250 MB. Two games and the front desk may take
+# 700 MB between them. A game with its 100 rooms full needs about 75 MB: 0.1 MB for each connection, and the rooms. All the
+# 1,500 sockets that the front desk lets in would fit too. Past GOMEMLIMIT it tidies up harder, so that it slows down before
+# it is killed.
+MemoryMax=240M
+Environment=GOMEMLIMIT=200MiB
+TasksMax=256
+LimitNOFILE=16384

@@ -17,7 +17,7 @@ export const canFix = (rates: Rates, me: Player) => rates.offer && !me.fixed && 
 /** The clues in a forecast, each with why it matters to the bank. */
 export function clues({ prices, jobs, tone }: Forecast): Fact[] {
   return [
-    { label: 'Prices', value: prices === 0 ? 'Flat' : `Up ${prices}%`, explain: 'Over the last year. This is inflation. When prices climb quickly, the bank tends to raise its rate, so that people borrow and spend less.' },
+    { label: 'Shop prices', value: prices === 0 ? 'Same as last year' : `Up ${prices}% in a year`, explain: 'This is inflation: how much more things cost than a year ago. It is not a rate anybody can borrow at. When prices climb quickly, the bank tends to raise its rate, so that people borrow and spend less.' },
     { label: 'Jobs on offer', value: `${jobs > 0 ? 'Up' : 'Down'} ${Math.abs(jobs)}%`, explain: 'Plenty of jobs means people feel free to spend, which pushes prices up. Fewer jobs can lead the bank to cut its rate.' },
     { label: 'The governor', value: tone > 0 ? 'Sounds tough' : 'Sounds relaxed', explain: 'The person in charge drops hints before every decision. Governors have been known to change their minds.' },
   ]
@@ -65,17 +65,24 @@ export function dealHindsight({ fixed, rate, saved, paydays }: DealResult): stri
     : `You stayed variable, which saved you ${amount} ${over} compared with fixing at ${percent(rate)}.`
 }
 
+/** Whether the bank changed its rate in this round of the table. */
+const rateMoved = ({ last, decisionIn, offer }: Rates) => Boolean(last && last.from !== last.to && decisionIn === DECISION_ROUNDS && !offer)
+
+/** What the bank's latest decision does to this player, whether or not it is anything. */
+export function rateEffect(rates: Rates, { from, to }: NonNullable<Rates['last']>, me: Player): string {
+  if (!owes(me)) return 'Nothing changes for you: you have no mortgage or bank loan.'
+  if (me.fixed) return `Your rate stays at ${percent(me.rate ?? rates.fix)} for ${plural(rates.dealsIn, 'more round')}.`
+  const change = ratedPayments(me, to) - ratedPayments(me, from)
+  if (change === 0) return 'You owe too little for your payments to change.'
+  return `Your payments go ${change > 0 ? 'up' : 'down'} ${money(Math.abs(change))} a month.`
+}
+
 /** What is worth hearing about at the start of a turn. Most turns, nothing is. */
 export function rateNews(rates: Rates, me: Player): string[] {
   if (me.ring !== 'inner') return []
-  const lines: string[] = []
-  if (rates.offer) {
-    if (me.lastDeal) lines.push(dealHindsight(me.lastDeal))
-    return lines
-  }
+  if (rates.offer) return me.lastDeal ? [dealHindsight(me.lastDeal), ...(me.lastDeal.fixed && !me.fixed && owes(me) ? [`Your fixed deal has ended, so you now follow the bank's rate, ${percent(rates.base)}.`] : [])] : []
   const { last } = rates
-  if (!last || last.from === last.to || rates.decisionIn < DECISION_ROUNDS || !owes(me)) return lines
-  const headline = `The bank ${last.to > last.from ? 'raised' : 'cut'} its rate to ${percent(last.to)}.`
-  const change = ratedPayments(me, last.to) - ratedPayments(me, last.from)
-  return [me.fixed ? `${headline} Yours is fixed, so you pay the same.` : `${headline} You pay ${money(Math.abs(change))} a month ${change > 0 ? 'more' : 'less'}.`]
+  if (!last || !rateMoved(rates)) return []
+  const headline = `The bank's rate went ${last.to > last.from ? 'up' : 'down'} to ${percent(last.to)}.`
+  return [`${rateEffect(rates, last, me)} ${headline}`] // what it means for them first, in case the rest is out of view
 }

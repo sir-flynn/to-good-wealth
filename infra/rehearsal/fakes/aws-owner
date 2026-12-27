@@ -1,7 +1,9 @@
 #!/bin/bash
 # shellcheck disable=SC2001,SC2005 # plain enough for a stand-in
 # Stands in for the owner's AWS command line. The state is files in $FAKE: stacks/NAME holds a status, live-NAME.json the
-# parameters a stack was given, parameters/NAME a stored value, next-change.json what the next change set will say.
+# parameters a stack was given, parameters/NAME a stored value, next-change.json what the next change set will say, server the
+# running server, and server-of-stack the one tgw-game holds. If the file "fail" is there, waiting for a stack is cut off with
+# the stack at the status in it, and if refuse-execute is there, no change set is carried out.
 set -eu
 option() {
   local name=$1
@@ -30,10 +32,13 @@ case "$1 $2" in
   'ssm list-document-versions') echo 1 ;;
   'ssm delete-document') ;;
   's3api list-objects-v2') if [ -e "$FAKE/bucket/$(option prefix "$@")" ]; then option prefix "$@"; else echo None; fi ;;
+  's3api get-object') cp "$FAKE/bucket/$(option key "$@")" "${!#}" ;;
   's3api put-object') mkdir -p "$(dirname "$FAKE/bucket/$(option key "$@")")"; cp "$(option body "$@")" "$FAKE/bucket/$(option key "$@")" ;;
+  's3api delete-object') rm "$FAKE/bucket/$(option key "$@")" ;;
   'cloudformation describe-stacks')
     [ -e "$FAKE/stacks/$stack" ] || { echo "Stack with id $stack does not exist" >&2; exit 254; }
     query=$(option query "$@")
+    if [[ $query == *ServerId* ]]; then cat "$FAKE/server-of-stack"; exit 0; fi
     [ -e "$FAKE/live-$stack.json" ] || [ "$query" = 'Stacks[0].StackStatus' ] || { echo None; exit 0; }
     if [ "$query" = 'Stacks[0].StackStatus' ]; then
       cat "$FAKE/stacks/$stack"
@@ -48,17 +53,25 @@ case "$1 $2" in
     ;;
   'cloudformation describe-change-set') cat "$FAKE/next-change.json" ;;
   'cloudformation delete-change-set') echo dropped >>"$FAKE/dropped" ;;
-  'cloudformation execute-change-set') echo "$stack" >>"$FAKE/executed" ;;
+  'cloudformation execute-change-set')
+    [ ! -e "$FAKE/refuse-execute" ] || { echo 'Rate exceeded' >&2; exit 254; }
+    echo "$stack" >>"$FAKE/executed"
+    ;;
   'cloudformation wait')
     [ "$3" != change-set-create-complete ] || exit 0
-    if [ -e "$FAKE/fail" ]; then echo UPDATE_ROLLBACK_COMPLETE >"$FAKE/stacks/$stack"; exit 255; fi
-    echo UPDATE_COMPLETE >"$FAKE/stacks/$stack"
+    if [ -e "$FAKE/fail" ]; then cp "$FAKE/fail" "$FAKE/stacks/$stack"; else echo UPDATE_COMPLETE >"$FAKE/stacks/$stack"; fi
+    [ "$(cat "$FAKE/stacks/$stack")" = UPDATE_COMPLETE ] || exit 255
+    if [ "$stack" = tgw-game ] &&
+      jq -e 'any(.Changes[].ResourceChange; .Action == "Add" or .Replacement == "True")' "$FAKE/next-change.json" >/dev/null; then
+      echo "i-0$(wc -l <"$FAKE/executed")" | tee "$FAKE/server-of-stack" >"$FAKE/server"
+    fi
     # Values that were kept stay as they were.
     old=$FAKE/live-$stack.json
     [ -e "$old" ] || echo '[]' >"$old"
     jq --slurpfile old "$old" 'map(if .UsePreviousValue then .ParameterKey as $k | $old[0][] | select(.ParameterKey == $k) else . end)' \
       "$FAKE/asked-$stack.json" >"$old.next"
     mv "$old.next" "$old"
+    [ ! -e "$FAKE/fail" ] || exit 255
     ;;
   'cloudformation describe-stack-events') echo 'Server	Failed to receive 1 resource signal' ;;
   'cloudformation update-termination-protection') echo "$stack" >>"$FAKE/protected" ;;

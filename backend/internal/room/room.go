@@ -17,6 +17,7 @@ type seat struct {
 	token  string
 	client Client
 	leftAt time.Time
+	away   time.Duration // this game, while others were waiting at the table
 	gone   alarm
 }
 
@@ -25,6 +26,7 @@ type Room struct {
 	code    string
 	timings Timings
 	onClose func()
+	manager *Manager
 
 	mu       sync.Mutex
 	closed   bool
@@ -45,10 +47,11 @@ type Room struct {
 	playing    atomic.Bool  // between the lobby and the end of the game
 }
 
-func newRoom(code string, timings Timings, onClose func()) *Room {
+func newRoom(m *Manager, code string, onClose func()) *Room {
 	return &Room{
+		manager: m,
 		code:    code,
-		timings: timings,
+		timings: m.timings,
 		onClose: onClose,
 		game:    game.New(code, newGameRand()),
 		seats:   map[string]*seat{},

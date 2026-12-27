@@ -11,11 +11,12 @@ import (
 
 	"github.com/coder/websocket"
 
+	"github.com/sir-flynn/to-good-wealth/backend/internal/address"
 	"github.com/sir-flynn/to-good-wealth/backend/internal/room"
 )
 
-func network(third, fourth int) origin {
-	return originOf(netip.MustParseAddr(fmt.Sprintf("2001:db8:%x:%x::1", third, fourth)))
+func network(third, fourth int) address.Origin {
+	return address.Group(netip.MustParseAddr(fmt.Sprintf("2001:db8:%x:%x::1", third, fourth)))
 }
 
 func TestOneSiteCannotTakeEveryRoom(t *testing.T) {
@@ -31,7 +32,7 @@ func TestOneSiteCannotTakeEveryRoom(t *testing.T) {
 			created++
 		}
 	}
-	if want := int(limits.CreateBurst) * siteFactor; created != want {
+	if want := int(limits.CreateBurst) * address.SiteFactor; created != want {
 		t.Fatalf("one /48 created %d rooms, want %d", created, want)
 	}
 	other := network(2, 0)

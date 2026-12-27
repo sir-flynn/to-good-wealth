@@ -68,7 +68,7 @@ a field.
 
 A seat's token lives in `sessionStorage`, so a reload returns to the game and a second tab is a second player. It is also kept
 in `localStorage` for a tab that was closed and reopened; tabs ask each other which seats are in use before taking one.
-Invite links look like `/?room=K7QMR`.
+Invite links look like `/play/K7QMR`; older ones, `/?room=K7QMR`, still work.
 
 ## The reel
 
@@ -85,5 +85,11 @@ cd backend && go test ./internal/game -run Reel -update
 
 ## New releases
 
-After a dropped connection comes back and the server has answered the rejoin, `src/newRelease.ts` checks whether the server has a newer page and
-reloads if so. The seat is kept. If the game has gone, the reason crosses the reload in `sessionStorage` and is shown once.
+Two releases can be open at once, and the first letter of a room's code says which one the room is on. `/play/CODE` gets that release's page
+and `/ws?room=CODE` its server; `/` and a plain `/ws` get the newest. A page must only ever talk to its own server, so before going to any seat
+`src/net/connection.ts` asks for the page at the room's address. If it is another than the one running, the page reloads there, and where the
+player was going crosses the reload in `sessionStorage` (`src/net/carried.ts`). When a finished table plays again after a newer release has
+opened, the old server answers `moved` with a seat on the new one, and the page goes there the same way.
+
+After a dropped connection comes back and the server has answered the rejoin, `src/newRelease.ts` asks for the page at this address again and
+reloads if it has been replaced. The seat is kept. If the game has gone, the reason crosses the reload too and is shown once.

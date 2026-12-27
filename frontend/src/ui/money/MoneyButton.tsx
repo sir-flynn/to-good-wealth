@@ -5,7 +5,8 @@ import { ProgressBar } from '../common/ProgressBar'
 import text from '../common/text.module.css'
 import type { OpenPanel } from '../panels'
 import { useLayout } from '../useLayout'
-import { cashProgress, dreamOf, grindProgress } from '../logic/progress'
+import { barOf } from '../logic/progress'
+import { CashNote } from './CashNote'
 import styles from './MoneyButton.module.css'
 
 interface Props { state: GameState; me: Player; open: OpenPanel }
@@ -13,10 +14,7 @@ interface Props { state: GameState; me: Player; open: OpenPanel }
 /** Cash and progress in one line for phones, and where to borrow. Tapping it opens the full statement. */
 export function MoneyButton({ state, me, open }: Props) {
   const roomForDigits = useLayout() === 'landscape' ? 100_000 : 1_000_000
-  const dream = dreamOf(state, me)
-  const goodLife = me.ring === 'outer' && dream
-  const progress = me.fame ? me.fame.reputation / 100 : goodLife ? cashProgress(me, dream) : grindProgress(me)
-  const label = goodLife ? 'of dream' : 'of expenses'
+  const progress = barOf(state, me)
   return (
     <button
       type="button"
@@ -31,10 +29,13 @@ export function MoneyButton({ state, me, open }: Props) {
         <span className={`${text.figure} ${styles.cash}`}>{me.cash >= roomForDigits ? shortMoney(me.cash) : money(me.cash)}</span>
         {me.ring === 'inner' && <span className={styles.loans}>Money and loans</span>}
       </span>
-      <span className={styles.progress}>
-        <span className={styles.label}>{me.fame ? `Reputation ${me.fame.reputation}` : `${Math.floor(progress * 100)}% ${label}`}</span>
-        <ProgressBar value={progress} label="Progress" />
-      </span>
+      {progress && (
+        <span className={styles.progress}>
+          <span className={styles.label}>{progress.label}</span>
+          <ProgressBar value={progress.value} label="Progress" />
+        </span>
+      )}
+      {!me.fame && <CashNote me={me} />}
     </button>
   )
 }

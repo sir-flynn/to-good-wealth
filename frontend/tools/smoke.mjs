@@ -180,7 +180,7 @@ async function play(browser, url) {
   await until(() => ada.state, 'the lobby')
 
   const bea = await sitDown(browser, 'Bea', { width: 390, height: 844 })
-  await bea.page.goto(`${url}?room=${ada.state.code}`)
+  await bea.page.goto(`${url}play/${ada.state.code}`)
   await bea.page.getByLabel('Your name').fill('Bea')
   await button(bea, `Join game ${ada.state.code}`).click()
   await until(() => ada.state.players.length === 2, 'Bea to join')

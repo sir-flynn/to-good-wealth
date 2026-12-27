@@ -3,7 +3,9 @@ import { money } from '../../net/money'
 import { Button } from '../common/Button'
 import text from '../common/text.module.css'
 import { FameProgress } from '../fame/FameProgress'
+import { stampCount } from '../logic/dreamRoute'
 import type { OpenPanel } from '../panels'
+import { CashNote } from './CashNote'
 import { GoodLifeProgress } from './GoodLifeProgress'
 import { GrindProgress } from './GrindProgress'
 import styles from './MoneyPanel.module.css'
@@ -16,11 +18,12 @@ export function MoneyPanel({ state, me, open }: Props) {
       <p className={styles.cash}>
         <span>Cash</span>
         <span className={text.figure}>{money(me.cash)}</span>
+        <CashNote me={me} />
       </p>
       {me.ring === 'inner' ? <GrindProgress me={me} /> : me.fame ? <FameProgress state={state} me={me} fame={me.fame} /> : <GoodLifeProgress state={state} me={me} />}
       <div className={styles.buttons}>
-        <Button onClick={() => open('statement')}>Money and loans</Button>
-        <Button cue="passport-page" onClick={() => open('passport')}>Passport ({me.stamps.length})</Button>
+        <Button onClick={() => open('statement')}>{me.ring === 'inner' ? 'Money and loans' : 'Money'}</Button>
+        <Button cue="passport-page" onClick={() => open('passport')}>Passport ({stampCount(state, me)})</Button>
         {me.ring === 'inner' && <Button onClick={() => open('investor')}>Investor reports</Button>}
         {me.fame && <Button onClick={() => open('reputation')}>Reputation</Button>}
       </div>

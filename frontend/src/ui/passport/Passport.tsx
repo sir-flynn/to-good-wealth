@@ -1,3 +1,4 @@
+import { money } from '../../net/money'
 import type { GameState, Player } from '../../net/protocol'
 import { Dialog } from '../common/Dialog'
 import text from '../common/text.module.css'
@@ -10,14 +11,15 @@ interface Props { state: GameState; me: Player; onClose: () => void }
 
 export function Passport({ state, me, onClose }: Props) {
   const dream = dreamOf(state, me)
-  const missing = dream ? dreamGap(me, dream).stamps : 0
+  const { stamps: missing, cash } = dream ? dreamGap(me, dream) : { stamps: 0, cash: 0 }
+  const saving = me.ring === 'outer' && !me.fame && cash > 0 ? ` You still need ${money(cash)} in cash.` : ''
   return (
     <Dialog title="Passport" onClose={onClose}>
       {dream && (
         <p className={missing > 0 ? text.body : text.note}>
           {missing > 0
-            ? `${dream.name} needs ${plural(dream.stamps, 'stamp')}. You have ${me.stamps.length}. Say yes to dinners, stays and trips to collect more.`
-            : `You have the ${plural(dream.stamps, 'stamp')} ${dream.name} needs.`}
+            ? `You have ${me.stamps.length} of the ${plural(dream.stamps, 'stamp')} ${dream.name} needs. Say yes to dinners, stays and trips to collect more.`
+            : `You have the ${plural(dream.stamps, 'stamp')} ${dream.name} needs.${saving}`}
         </p>
       )}
       <ul className={styles.page} aria-label="Stamps">

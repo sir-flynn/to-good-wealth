@@ -23,7 +23,7 @@ test('points out the loan that is worth repaying, once cash covers it', () => {
 
 test('says where stamps come from while they are still needed', () => {
   const me = player({ ring: 'outer', cash: 10, stamps: stamps(2) })
-  expect(rollHint(me, state([me]))).toMatch(/6 more stamps\. Hotels and visits give a stamp/)
+  expect(rollHint(me, state([me]))).toMatch(/6 more stamps\. You have 2 of the 8\. Hotels and visits give a stamp/)
   const travelled = player({ ring: 'outer', cash: 10, stamps: stamps(8) })
   expect(rollHint(travelled, state([travelled]))).not.toMatch(/give a stamp/)
 })

@@ -133,6 +133,20 @@ export interface Pension {
   later?: number
 }
 
+export interface CashMove {
+  change: number
+  why: string
+  toward?: 'cover' | 'loan' // found only to meet the change after it
+}
+
+/** What happened while a player was away. It stays until they next roll. */
+export interface Missed {
+  turns: number // rolls made for them
+  offers: string[] // passed on for them, by title
+  before: number // their cash when they left
+  after: number // and when they came back
+}
+
 export interface Player {
   id: string
   name: string
@@ -145,6 +159,8 @@ export interface Player {
   ring: Ring
   pos: number
   cash: number
+  /** Why it changed, newest last, capped at 8. */
+  cashMoves?: CashMove[]
   salary: number
   tax: number
   living: number
@@ -182,6 +198,7 @@ export interface Player {
   /** Their public life, once they have their dream. */
   fame?: Fame
   dreamTurn?: number
+  missed?: Missed
 }
 
 export type StyleId = 'showman' | 'perfectionist' | 'recluse' | 'provocateur' | 'builder'
@@ -505,4 +522,5 @@ export type ClientMessage =
 export type ServerMessage =
   | { type: 'joined'; code: string; playerId: string; token: string }
   | { type: 'state'; state: GameState }
-  | { type: 'error'; code: 'bad_request' | 'no_room' | 'room_full' | 'started' | 'not_allowed' | 'rate_limited' | 'server_full'; message: string }
+  | { type: 'error'; code: 'bad_request' | 'no_room' | 'room_full' | 'started' | 'not_allowed' | 'rate_limited' | 'server_full' | 'closing'; message: string } // 'closing' refuses nothing: the server is about to stop
+  | { type: 'moved'; code: string; token: string } // the table plays its next game on a newer release, where this seat is waiting. The token is empty for somebody who had no seat

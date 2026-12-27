@@ -6,25 +6,26 @@ import (
 	"encoding/base64"
 	"math/big"
 	mathrand "math/rand/v2"
+
+	"github.com/sir-flynn/to-good-wealth/backend/internal/slot"
 )
 
-const (
-	codeLength   = 5
-	codeAlphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789" // no I, L, O, 0 or 1
-	tokenBytes   = 16
-)
+const tokenBytes = 16
 
-func newCode() string {
-	size := big.NewInt(int64(len(codeAlphabet)))
-	code := make([]byte, codeLength)
-	for i := range code {
-		n, err := rand.Int(rand.Reader, size)
-		if err != nil {
-			panic(err) // crypto/rand never fails on supported platforms
-		}
-		code[i] = codeAlphabet[n.Int64()]
+func newCode(in slot.Slot) string {
+	code := []byte{pick(in.Letters())}
+	for len(code) < slot.CodeLength {
+		code = append(code, pick(slot.Alphabet))
 	}
 	return string(code)
+}
+
+func pick(letters string) byte {
+	n, err := rand.Int(rand.Reader, big.NewInt(int64(len(letters))))
+	if err != nil {
+		panic(err) // crypto/rand never fails on supported platforms
+	}
+	return letters[n.Int64()]
 }
 
 func newToken() string {
