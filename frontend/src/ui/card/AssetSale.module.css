@@ -21,13 +21,47 @@
   padding-inline: 12px;
 }
 
-.borrowing {
+.about {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
+.owed {
+  white-space: nowrap;
+}
+
 /* Focus lands here only to keep a keyboard user's place; the choices inside show the ring. */
-.borrowing:focus {
+.about:focus {
   outline: none;
+}
+
+/* Where height is short, the whole of the first pair of choices has to show above the last button. */
+@media (max-height: 500px) {
+  .list > li {
+    gap: 4px;
+    padding-top: 8px;
+  }
+
+  .list p {
+    font-size: 14px;
+    line-height: 1.3;
+  }
+
+  .choices > button {
+    min-height: 40px;
+    padding-block: 2px;
+  }
+
+  .about {
+    gap: 4px;
+  }
+}
+
+/* An open offer needs the height that the last buttons keep for themselves, so there they wait at the end of it. */
+@media (max-height: 700px) {
+  .opened + * {
+    position: relative;
+    bottom: auto;
+  }
 }

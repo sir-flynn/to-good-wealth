@@ -1,8 +1,10 @@
-import type { ReactNode } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import type { GameState, Player, Remortgage } from '../../net/protocol'
 import { CardStage } from '../card/CardStage'
+import { SaleItem } from '../card/SaleItem'
+import { Button } from '../common/Button'
 import { card, holding, player, state } from '../logic/testState'
 import { Borrowing } from '../money/Borrowing'
 import { bankOpen } from '../logic/loans'
@@ -33,9 +35,9 @@ const tab = (me: Player, patch: Partial<GameState> = {}) => {
 describe('remortgaging a home', () => {
   it('offers each amount with its fee, what it costs each month and what is owed after', () => {
     const html = tab(player({ remortgages: [home] }))
-    expect(buttons(html)).toContain('Take £1,600 after a £3,400 fee £25 more to pay each month. You would owe £85,000.')
-    expect(buttons(html)).toContain('Take £6,400 after a £3,600 fee £50 more to pay each month. You would owe £90,000.')
-    for (const said of ['4% of the whole new mortgage', 'Your home £100,000', 'Bank lends up to 90% £90,000', 'leaving The Grind further away', 'marks your credit score down']) expect(words(html)).toContain(said)
+    expect(buttons(html)).toContain('Take £1,600 after a £3,400 fee £25 more to pay each month, at today\'s rate. You would owe £85,000.')
+    expect(buttons(html)).toContain('Take £6,400 after a £3,600 fee £50 more to pay each month, at today\'s rate. You would owe £90,000.')
+    for (const said of ['4% of the whole new mortgage', 'Your home £100,000', 'Bank lends up to 90% £90,000', 'Leaving The Grind gets further away', 'marks your credit score down']) expect(words(html)).toContain(said)
   })
 
   it('says why there is nothing on offer, on anybody\'s turn', () => {
@@ -70,6 +72,42 @@ it('warns somebody who is about to leave The Grind that it would keep them there
   expect(warned(quotes(free(900), flat))).toEqual([false])
 })
 
+it('hands over the quote on the button that was pressed', () => {
+  type Element = ReactElement<{ children?: ReactNode; onClick?: () => void }>
+  const pressable = (node: ReactNode): Element[] => {
+    if (Array.isArray(node)) return node.flatMap(pressable)
+    if (!node || typeof node !== 'object' || !('props' in node)) return []
+    const element = node as Element
+    return element.type === Button ? [element] : pressable(element.props.children)
+  }
+  const onTake = vi.fn()
+  pressable(Quotes({ remortgage: home, me: player(), busy: false, onTake })).forEach(({ props }) => props.onClick?.())
+  expect(onTake.mock.calls).toEqual(home.quotes.map((quote) => [quote]))
+})
+
+describe('an open offer on a property', () => {
+  const opened = (remortgage: Remortgage, cashflow = 200) => {
+    const mine = holding({ cashflow })
+    return words(markup(<ul><SaleItem holding={mine} me={player({ holdings: [mine] })} remortgage={remortgage} open goTo={() => {}} nameId="n" {...idle}>{null}</SaleItem></ul>))
+  }
+
+  it('names the property, what is owed on it now, and when it is worth it', () => {
+    const said = opened(flat)
+    for (const part of ['Flat Mortgage now £90,000.', 'You would owe £120,000.', 'only worth it if the cash buys something', 'Selling is what clears this mortgage']) expect(said).toContain(part)
+    expect(said).not.toContain('at today\'s rate')
+  })
+
+  it('says what the property would bring in or cost from then on', () => {
+    expect(opened(flat, 287)).toContain('It would still bring in £87 a month.')
+    expect(opened(flat, 200)).toContain('It would then bring in nothing.')
+    expect(opened(flat, 107)).toContain('It would then cost you £93 a month.')
+  })
+
+  it('gives only the reason once nothing more is on offer', () => {
+    expect(opened(refused(flat, 'Too little room. Try a better score.'))).toMatch(/£90,000\. Too little room\. $/)
+  })
+})
+
 describe('a buyer for a property', () => {
   const buyer = card({ kind: 'market', class: 'flat', mult: 150, title: 'The new tram stop' })
   const page = (me: Player, patch: Partial<GameState> = {}) => markup(<CardStage card={buyer} state={state([me], { card: buyer, ...patch })} me={me} {...idle} />)
@@ -82,9 +120,13 @@ describe('a buyer for a property', () => {
 
   it('keeps the choices for each of several apart', () => {
     const holdings = [holding(), holding({ id: 'other', name: 'Another flat' })]
-    const html = page(player({ holdings, remortgages: [flat, refused({ ...flat, id: 'other' }, 'Too little room.')] }))
-    expect(buttons(html)).toEqual(['Sell for £60,001', 'Keep it and borrow', 'Sell for £60,001', 'Keep them'])
-    expect(words(html)).toContain('Too little room.')
+    const html = page(player({ holdings, remortgages: [flat, refused({ ...flat, id: 'other' }, 'Too little room. Try a better score.')] }))
+    expect(buttons(html)).toEqual(['Sell for £60,001', 'Borrow', 'Sell for £60,001', 'Keep them'])
+    expect(words(html)).toContain('Borrow against it instead? Too little room.')
+    expect(words(html)).not.toContain('better score')
+    // Buttons with the same words are told apart by the name each one points to.
+    const named = [...html.matchAll(/<button[^>]*aria-describedby="([^"]+)"/g)].map(([, id]) => html.split(`id="${id}">`)[1].split('<')[0])
+    expect(named).toEqual(['Flat', 'Flat', 'Another flat'])
   })
 
   it('brings the bank to nobody but the player whose turn it is', () => {

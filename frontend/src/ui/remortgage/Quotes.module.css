@@ -33,8 +33,22 @@
   line-height: 1.35;
 }
 
-/* A phone held sideways has to show both amounts above the buttons. */
+.cost {
+  color: var(--soft);
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.cost strong {
+  color: var(--plaster);
+}
+
+/* A phone held sideways has to show both amounts and what they cost at once. */
 @media (max-height: 500px) {
+  .cost {
+    font-size: 14px;
+  }
+
   .quotes {
     gap: 6px;
   }

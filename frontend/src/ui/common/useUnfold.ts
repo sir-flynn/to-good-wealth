@@ -2,6 +2,9 @@ import { useCallback, useRef, useState } from 'react'
 
 const SETTLE_MS = 450
 
+/** Whether a press comes too long after the opening to be the second half of a double tap. */
+export const isSettled = (openedAt: number, now: number) => now - openedAt > SETTLE_MS
+
 // What has opened may be out of sight, and comes before the button that opened it.
 const goTo = (opened: HTMLElement | null) => {
   opened?.scrollIntoView({ block: 'start' })
@@ -17,7 +20,7 @@ export function useUnfold<Name extends string>() {
     setOpen(open === name ? null : name)
   }
   const whenSettled = useCallback((press: () => void) => {
-    if (performance.now() - openedAt.current > SETTLE_MS) press()
+    if (isSettled(openedAt.current, performance.now())) press()
   }, [])
   return { open, toggle, whenSettled, goTo }
 }

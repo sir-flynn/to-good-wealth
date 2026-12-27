@@ -97,9 +97,9 @@ func TestTheScoreDecidesHowMuch(t *testing.T) {
 // The advice has to be worth following: the score it names must bring in money, and be within reach.
 func TestTheReasonNamesAScoreThatWouldHelp(t *testing.T) {
 	const (
-		reason = "The bank lends you up to %d%% of what it is worth, and what you owe already leaves too little room."
+		reason = "The bank lends you up to %d%% of what it is worth, and what you owe already leaves too little room once its 4%% fee is taken."
 		good   = " With a credit score of 600 it would lend up to 85%."
-		thin   = " To pass 599 you must first meet a payday while you owe the bank a loan."
+		thin   = " Yours cannot pass 599 until you meet a payday while owing the bank a loan."
 	)
 	for _, c := range []struct {
 		score, owed int
