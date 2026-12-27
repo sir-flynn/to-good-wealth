@@ -22,6 +22,11 @@ export function PrivacyPage() {
         analytics, no cookies, and no code or pictures from other websites.
       </p>
 
+      <h2>Who runs the game</h2>
+      <p>
+        To Good Wealth is a personal project by Flynn Robinson, who makes things as FLYNNINC. Write to <Contact />.
+      </p>
+
       <h2>Your game</h2>
       <p>
         The nickname you type, your choices and your moves are held in our server’s memory and shown to everyone in the same
@@ -81,7 +86,7 @@ export function PrivacyPage() {
       </p>
 
       <a className={`button button-primary ${styles.back}`} href={gameLink()}>Back to the game</a>
-      <p className={styles.updated}>Last changed on 25 December 2026.</p>
+      <p className={styles.updated}>Last changed on 27 December 2026.</p>
     </main>
   )
 }
