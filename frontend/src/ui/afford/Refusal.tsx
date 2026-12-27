@@ -12,7 +12,7 @@ export function Refusal({ me }: { me: Player }) {
   const { limit, why } = refusal(me)
   return (
     <>
-      <button type="button" className={styles.loans} aria-haspopup="dialog" onClick={() => open('statement')}>
+      <button type="button" className={styles.loans} aria-haspopup="dialog" onClick={() => open('borrowing')}>
         {limit > 0 ? `The bank lends ${money(limit)} at most` : 'The bank cannot lend you more'}
       </button>
       <span className={styles.told}>. {why}</span>

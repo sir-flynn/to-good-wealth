@@ -3,6 +3,7 @@ import { expect, it } from 'vitest'
 import type { GameState, Player } from '../../net/protocol'
 import { sheetTabs } from '../logic/sheetTabs'
 import { holding, player, state } from '../logic/testState'
+import { OpenedPanel } from '../OpenedPanel'
 import { Statement } from './Statement'
 
 const loans = [
@@ -75,4 +76,11 @@ it('has no tabs when there is only one part to show', () => {
   const page = markup(player({ ring: 'outer', cash: 90_000, outerIncome: 400_000, finances: { passive: 400_000, income: 400_000, expenses: 0, cashflow: 400_000 } }))
   expect(page).not.toContain('role="tab"')
   expect(words(page)).toMatch(/£90k of £\S+ 0 of 8 stamps/)
+})
+
+it('opens at borrowing for somebody the bank has just turned down', () => {
+  const me = player({ loans, credit })
+  const open = (page: string) => page.match(/aria-selected="true"[^>]*>([^<]+)</)?.[1]
+  expect(open(markup(me))).toBe('Accounts')
+  expect(open(renderToStaticMarkup(<OpenedPanel name="borrowing" state={state([me], { phase: 'roll' })} me={me} onClose={() => {}} />))).toBe('Borrowing')
 })

@@ -16,10 +16,10 @@ import { LookingBack } from './LookingBack'
 import { PensionAndCover } from './PensionAndCover'
 import styles from './Statement.module.css'
 
-interface Props { state: GameState; me: Player; onClose: () => void }
+interface Props { state: GameState; me: Player; onClose: () => void; at?: SheetTab }
 
 /** A player's whole finances: the figures that matter most, then one part at a time. */
-export function Statement({ state, me, onClose }: Props) {
+export function Statement({ state, me, onClose, at }: Props) {
   const { act, busy } = useAction()
   const canBank = bankOpen(state, me)
   const parts: Record<SheetTab, () => ReactNode> = {
@@ -35,7 +35,7 @@ export function Statement({ state, me, onClose }: Props) {
     <Dialog title="Your balance sheet" wide onClose={onClose}>
       <div className={styles.statement}>
         <Headlines state={state} me={me} onShowDream={onClose} />
-        <Tabs label="Parts of your balance sheet" tabs={sheetTabs(me).map((name) => ({ name, content: parts[name]() }))} />
+        <Tabs label="Parts of your balance sheet" start={at} tabs={sheetTabs(me).map((name) => ({ name, content: parts[name]() }))} />
       </div>
     </Dialog>
   )
