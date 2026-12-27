@@ -137,7 +137,7 @@ func TestBotCardsCanBeReadOnceThePieceArrives(t *testing.T) {
 			var card, seq = "", 0
 			var arrives, shown time.Time
 			seen := 0
-			for range 40 * 60 * 20 {
+			for range 60 * 60 * 20 { // an hour of play, looking twenty times a second
 				time.Sleep(50 * time.Millisecond)
 				synctest.Wait()
 				state := view.state()
