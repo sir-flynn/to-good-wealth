@@ -10,13 +10,13 @@ export const GRADE = {
     void main() {
       vec3 c = texture2D(tDiffuse, vUv).rgb;
       #ifdef CINEMATIC
-      c = mix(c, c * c * (3. - 2. * c), .82);
+      c = mix(c, c * c * (3. - 2. * c), .76);
       float light = dot(c, vec3(.25, .62, .13)), most = max(c.r, max(c.g, c.b)), dull = 1. - (most - min(c.r, min(c.g, c.b)));
       // the dullest colours gain the most, so lamps and skies sing without turning garish
-      c = mix(vec3(light), c, 1.02 + .15 * dull);
+      c = mix(vec3(light), c, 1. + .1 * dull);
       // shade leans to violet and light to apricot
-      c += vec3(.002, -.010, .028) * (1. - smoothstep(.0, .38, light)) * smoothstep(.0, .10, light);
-      c *= mix(vec3(1.), vec3(1.035, 1.0, .945), smoothstep(.45, .95, light));
+      c += vec3(.001, -.006, .02) * (1. - smoothstep(.0, .38, light)) * smoothstep(.0, .10, light);
+      c *= mix(vec3(1.), vec3(1.02, 1., .985), smoothstep(.45, .95, light));
       vec2 off = vUv - .5;
       c *= 1. - .12 * smoothstep(.2, .9, dot(off, off) * 2.);
       #else

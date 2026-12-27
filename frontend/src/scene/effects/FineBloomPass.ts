@@ -6,7 +6,7 @@ import { disposeQuad, screenQuad } from './screenQuad'
 /** Counted from a fixed height, so that the glow is as wide in the picture whatever the resolution. */
 const FINEST_HEIGHT = 720
 const SIZES = 7
-const STRENGTH = 0.2
+const STRENGTH = 0.13
 
 /** The glow round lamps, made by halving their light step by step and gathering it back up again. */
 export class FineBloomPass extends Pass {

@@ -38,10 +38,10 @@ vec3 ripples(vec2 at) {
   return vec3(slope, sqrt(lost + 1e-7));
 }
 
-/** Where on the mirror a ray of some length from this point of the water ends. */
+/** Where on the mirror a ray of some length from this point of the water ends. Past the edge it folds back: stopping there would draw the edge out into bars. */
 vec2 meets(vec3 ray, float away) {
   vec4 p = toMirror * vec4(world + ray * away, 1.);
-  return clamp(p.xy / p.w * .5 + .5, vec2(.002), vec2(.998));
+  return clamp(1. - abs(1. - abs(p.xy / p.w * .5 + .5)), vec2(.002), vec2(.998));
 }
 
 float distanceAt(vec2 q) {

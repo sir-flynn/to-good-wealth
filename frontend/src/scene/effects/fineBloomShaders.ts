@@ -1,4 +1,7 @@
-/** Keeps what is brighter than white, coming in gently so that nothing pops, and weighs it so that no single bright speck can flicker. */
+/**
+ * Keeps what is brighter than white, coming in gently so that nothing pops, and weighs it so that no single bright speck can flicker.
+ * Half of the measure is the strongest colour alone, so that an amber lamp glows as readily as sunlit marble does not.
+ */
 export const BRIGHT = `
   varying vec2 vUv;
   uniform sampler2D source;
@@ -6,7 +9,7 @@ export const BRIGHT = `
   uniform float threshold;
   vec4 tap(float x, float y) {
     vec3 c = min(texture2D(source, vUv + texel * vec2(x, y)).rgb, vec3(40.));
-    float light = dot(c, vec3(.2126, .7152, .0722));
+    float light = .5 * (dot(c, vec3(.2126, .7152, .0722)) + max(c.r, max(c.g, c.b)));
     c *= smoothstep(threshold * .9, threshold * 1.35, light);
     return vec4(c, 1.) / (1. + light * .12);
   }

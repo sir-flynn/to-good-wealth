@@ -1,4 +1,4 @@
-import { CanvasTexture, MeshStandardMaterial, SRGBColorSpace } from 'three'
+import { CanvasTexture, Color, MeshStandardMaterial, SRGBColorSpace, type Vector3Tuple } from 'three'
 import type { Preset } from '../../settings/quality'
 import { type Pictures, type TextureSet, useTextures } from '../textures/sets'
 import { type CloseUp, closeUp } from './closeUp'
@@ -30,12 +30,12 @@ const atlasTexture = (canvas: HTMLCanvasElement) => {
 }
 
 const ICON_PIXELS = { plain: 256, fine: 512, finest: 768 }
-/** How three's own relief is scaled, and how the finest surfaces are laid. */
+/** How three's own relief is scaled, how the finest surfaces are laid, and what evens out the colour of their richer pictures. */
 const LAID = {
-  marble: { bumpScale: 1, near: { depth: 0, repeat: 4.3, tint: 0.15 } },
-  limestone: { bumpScale: 0.6, near: { depth: 0.011, repeat: 5.3, tint: 0.3, relief: 0.06 } },
-  deck: { bumpScale: 2, near: { depth: 0.022 } },
-} satisfies Record<string, { bumpScale: number; near: CloseUp }>
+  marble: { bumpScale: 1, near: { depth: 0, repeat: 4.3, tint: 0.15 }, evened: [1, 1, 1] },
+  limestone: { bumpScale: 0.6, near: { depth: 0.011, repeat: 5.3, tint: 0.3, relief: 0.06 }, evened: [1.06, 1.17, 1.15] },
+  deck: { bumpScale: 2, near: { depth: 0.022 }, evened: [1.08, 1.22, 1.18] },
+} satisfies Record<string, { bumpScale: number; near: CloseUp; evened: Vector3Tuple }>
 
 function createMaterials(surface: Preset['surface'], textures: TextureSet): BoardMaterials {
   const drawn = drawIconAtlases(ICON_PIXELS[surface])
@@ -46,7 +46,9 @@ function createMaterials(surface: Preset['surface'], textures: TextureSet): Boar
   const laid = (kind: keyof typeof LAID, color: string, roughness: number, vertexColors = true) => {
     const pictures: Pictures = textures[kind]
     const material = new MeshStandardMaterial({ color, roughness, ...pictures, bumpScale: LAID[kind].bumpScale, vertexColors })
-    return surface === 'finest' ? closeUp(material, LAID[kind].near) : softenShine(material)
+    if (surface !== 'finest') return softenShine(material)
+    material.color.multiply(new Color(...LAID[kind].evened))
+    return closeUp(material, LAID[kind].near)
   }
   const inlay = (color: string, emissive: string, glow: number, roughness: number) => {
     const material = new MeshStandardMaterial({

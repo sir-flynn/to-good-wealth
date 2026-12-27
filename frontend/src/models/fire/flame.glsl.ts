@@ -88,7 +88,7 @@ void main() {
     colour = mix(colour, vec3(.014, .065, .42), root * .9);
     light += clear * colour * amount;
     // the blue is all but clear; only the body hides what is behind it
-    clear *= exp(-amount * 2.6 * (1. - .7 * root));
+    clear *= exp(-amount * HIDES * (1. - .7 * root));
   }
   gl_FragColor = vec4(light * BRIGHT * uBurn, (1. - clear) * .92 * uBurn);
   #include <tonemapping_fragment>

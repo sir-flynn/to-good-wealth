@@ -23,16 +23,19 @@ interface Storey {
   y: Span
   front: number
   bays: number
+  /** The lamplight on the back wall, at its foot and at its top. */
+  wash: readonly [number, number]
 }
 
+/** The middle floor is dim, so that the fire in front of it is the brightest thing on the house. */
 const STOREYS: Storey[] = [
-  { x: [-0.95, 0.92], y: [FLOORS[0], FLOORS[1] - 0.04], front: -0.42, bays: 7 },
-  { x: [-1.12, 1.05], y: [FLOORS[1], FLOORS[2] - 0.04], front: -0.4, bays: 8 },
-  { x: [-1.12, 1.12], y: [FLOORS[2], ROOF], front: -0.45, bays: 8 },
+  { x: [-0.95, 0.92], y: [FLOORS[0], FLOORS[1] - 0.04], front: -0.42, bays: 7, wash: P.WALL_WASH },
+  { x: [-1.12, 1.05], y: [FLOORS[1], FLOORS[2] - 0.04], front: -0.4, bays: 8, wash: [0.1, 0.55] },
+  { x: [-1.12, 1.12], y: [FLOORS[2], ROOF], front: -0.45, bays: 8, wash: P.WALL_WASH },
 ]
 
-function storey(solid: Sculptor, glass: Sculptor, { x, y, front, bays }: Storey): void {
-  box(solid, x, y, [BACK, BACK + 0.04], P.warmWall, { glow: P.WALL_WASH })
+function storey(solid: Sculptor, glass: Sculptor, { x, y, front, bays, wash }: Storey): void {
+  box(solid, x, y, [BACK, BACK + 0.04], P.warmWall, { glow: wash })
   box(solid, x, [y[1] - 0.012, y[1]], [BACK, front], P.warmCeiling)
   box(solid, x, [y[0], y[0] + 0.008], [BACK, front], P.warmFloor)
   glazing(solid, glass, [x[0], front], [x[1], front], y, bays)

@@ -3,7 +3,7 @@ import { lerp } from '../math'
 
 export interface Balance { key: number; fill: number; ambient: number; exposure: number; across: number }
 
-const BASE_EXPOSURE = 1.52
+const BASE_EXPOSURE = 1.66
 /** The light of a dusk evening, which the picture was first balanced for. */
 const FAMILIAR = 2.6
 /** How far the eye makes up for a change of light: 0 not at all, 1 completely. */
