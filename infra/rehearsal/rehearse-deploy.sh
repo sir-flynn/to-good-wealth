@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Rehearses the owner's deploy.sh against a pretend AWS. Needs only bash, jq and openssl. Takes a few seconds.
+# Rehearses the owner's deploy.sh against a pretend AWS. Needs only bash, jq and openssl. Takes a few seconds, or some
+# minutes on Windows.
 set -Eeuo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 infra=$(dirname "$here")
@@ -25,6 +26,7 @@ echo "$ACCOUNT_ID $OWNER_ARN" >"$FAKE/identity"
 echo ami-0123456789abcdef0 >"$FAKE/parameters/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64"
 commit=$(printf '%040d' 7)
 newer=$(printf '%040d' 8)
+older=$(printf '%040d' 6) # from before releases ran side by side
 
 # deploy ANSWER ARGUMENTS... runs deploy.sh, giving ANSWER to whatever it asks.
 deploy() {
@@ -38,6 +40,14 @@ sent() { grep -q -- "$1" "$FAKE/on-server"; }
 last_sent() { grep -q -- "$1" <<<"$(tail -n 1 "$FAKE/on-server")"; }
 stored_key() { cat "$FAKE/parameters/tgw/origin-key"; }
 pointer_is() { [ "$(cat "$FAKE/bucket/current")" = "$1" ]; }
+settled() { [ ! -e "$FAKE/bucket/unsettled-pointer" ]; }
+# store_bundle COMMIT FILES... stores a small bundle that holds those.
+store_bundle() {
+  local file
+  mkdir -p "$FAKE/bundle-$1"
+  for file in "${@:2}"; do echo "$file" >"$FAKE/bundle-$1/$file"; done
+  tar --create --gzip --directory "$FAKE/bundle-$1" "${@:2}" >"$FAKE/bucket/bundles/$1.tar.gz"
+}
 carried_out() { [ "$(wc -l <"$FAKE/executed")" -eq "$1" ]; }
 # next_change ACTION REPLACEMENT PROPERTY describes what the next change set does to the server.
 next_change() {
@@ -67,7 +77,10 @@ check 'and is long' test ${#key} = 64
 check 'a second time changes nothing' deploy '' key
 check 'it is still the same' test "$(stored_key)" = "$key"
 check 'a bundle that is not stored is refused' not deploy '' first-bundle "$commit"
-touch "$FAKE/bucket/bundles/$commit.tar.gz"
+store_bundle "$older" server commit
+check 'so is one that is too old' not deploy '' first-bundle "$older"
+check 'and says why' said 'has no front desk'
+store_bundle "$commit" server front commit
 check 'a stored one is chosen' deploy '' first-bundle "$commit"
 check 'the pointer names it' test "$(cat "$FAKE/bucket/current")" = "$commit"
 echo ROLLBACK_COMPLETE >"$FAKE/stacks/tgw-game"
@@ -83,7 +96,6 @@ check 'with the address given' asked tgw-game AlertEmail owner@example.com
 check 'in the first zone' asked tgw-game ActiveSubnet A
 hash=$(jq -r '.[] | select(.ParameterKey == "ServerFilesHash").ParameterValue' "$FAKE/asked-tgw-game.json")
 check 'its scripts are stored under their own hash' test "$(sha256sum "$FAKE/bucket/server/$hash.tar.gz" | cut -d ' ' -f 1)" = "$hash"
-echo i-0old >"$FAKE/server"
 check 'the site deploys without asking for the address again' deploy '' edge
 check 'with the key' asked tgw-edge OriginKey "$key"
 check 'choosing a first bundle is now refused' not deploy '' first-bundle "$commit"
@@ -113,7 +125,7 @@ check 'and says what to do' said 'Add --replace-server'
 
 step 'Replacing the server'
 next_change Modify True SubnetId
-touch "$FAKE/fail"
+echo UPDATE_ROLLBACK_COMPLETE >"$FAKE/fail"
 check 'a replacement that fails is reported' not deploy yes game --replace-server
 check 'with the reason' said 'Failed to receive 1 resource signal'
 check 'the game was stopped politely first' sent 'hold stop-game'
@@ -125,19 +137,56 @@ check 'and the next goes back' deploy yes game --replace-server
 check 'to A' asked tgw-game ActiveSubnet A
 
 step 'Replacing the server with one that needs a newer bundle'
+echo "$older" >"$FAKE/bucket/current" # as the live server left it before the front desk came
+before=$(wc -l <"$FAKE/executed")
+: >"$FAKE/on-server"
+check 'without naming one it is refused' not deploy yes game --replace-server
+check 'and says why' said "bundle for $older is too old"
+check 'and what to do' said 'add --bundle COMMIT'
+check 'a new image is refused too' not deploy yes game --new-image
+check 'nothing was carried out' carried_out "$before"
+check 'and the game was not stopped' not sent 'stop-game'
 check 'a bundle that is not stored is refused' not deploy yes game --replace-server --bundle "$newer"
-touch "$FAKE/bucket/bundles/$newer.tar.gz"
+store_bundle "$newer" server front commit
 check 'so is one for the server that is there' not deploy yes game --bundle "$newer"
 check 'and it says why' said 'only a new server installs a bundle'
 check 'a no leaves everything' not deploy no game --replace-server --bundle "$newer"
-check 'the pointer too' pointer_is "$commit"
-touch "$FAKE/fail"
+check 'the pointer too' pointer_is "$older"
+echo UPDATE_ROLLBACK_COMPLETE >"$FAKE/fail"
 check 'if the new server fails' not deploy yes game --replace-server --bundle "$newer"
-check 'the pointer goes back' pointer_is "$commit"
-check 'and says so' said 'would install 0*7 again'
+check 'the pointer goes back' pointer_is "$older"
+check 'and says so' said 'would install 0*6 again'
+check 'nothing is left to settle' settled
 rm "$FAKE/fail"
-check 'if it works' deploy yes game --replace-server --bundle "$newer"
+touch "$FAKE/refuse-execute"
+check 'if the change never starts' not deploy yes game --replace-server --bundle "$newer"
+rm "$FAKE/refuse-execute"
+check 'the pointer goes back too' pointer_is "$older"
+echo UPDATE_IN_PROGRESS >"$FAKE/fail"
+check 'if this script is cut off during the change' not deploy yes game --replace-server --bundle "$newer"
+check 'the new server can still read what to install' pointer_is "$newer"
+check 'and it says what to do' said 'has settled, run: deploy.sh resume'
+echo UPDATE_ROLLBACK_COMPLETE >"$FAKE/stacks/tgw-game"
+check 'until then there is no second try' not deploy yes game --replace-server --bundle "$newer"
+check 'and it says why' said 'First run: deploy.sh resume'
+check 'which works' deploy '' resume
+check 'and puts the pointer back' pointer_is "$older"
+check 'and lifts the block' last_sent 'hold end'
+check 'nothing is left to settle' settled
+check 'cut off again' not deploy yes game --replace-server --bundle "$newer"
+echo UPDATE_ROLLBACK_COMPLETE >"$FAKE/stacks/tgw-game"
+echo "$commit" >"$FAKE/bucket/current"
+check 'and then a release, before resuming' deploy '' resume
+check 'the pointer stays with that release' pointer_is "$commit"
+echo UPDATE_COMPLETE >"$FAKE/fail"
+check 'if it is cut off just after the new server came up' not deploy yes game --replace-server --bundle "$newer"
 check 'the pointer stays' pointer_is "$newer"
+check 'and nothing is left to settle' settled
+rm "$FAKE/fail"
+echo "$commit" >"$FAKE/bucket/current"
+check 'if all goes well' deploy yes game --replace-server --bundle "$newer"
+check 'the pointer stays too' pointer_is "$newer"
+check 'and nothing is left to settle' settled
 
 step 'Changing the key'
 next_change Modify False DistributionConfig

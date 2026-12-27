@@ -2,7 +2,9 @@
 # release COMMIT page|full|first [yes|no]
 # Installs a stored bundle. "page" adds the new files beside the old ones. "full" starts the new release in the spare slot,
 # sends new visitors there, and leaves the old one to finish its games. "first" is for a new server. A release that fails for
-# any reason puts back what was there. The bucket's "current" pointer moves only once the new release has proved healthy.
+# any reason puts back what was there. The bucket's "current" pointer moves only once the new release has proved healthy. A
+# full release stands even if the pointer cannot be moved, because undoing it would end the games already begun on it:
+# bin/close-retired goes on trying.
 set -Eeuo pipefail
 cd /opt/tgw/lib
 . ./common.sh
@@ -48,18 +50,6 @@ finish() {
 trap finish EXIT
 trap 'exit 1' TERM INT
 
-move_pointer() {
-  local file attempt
-  file=$(mktemp)
-  printf '%s' "$commit" >"$file"
-  for attempt in 1 2 3; do
-    aws s3api put-object --bucket "$BUCKET" --key current --body "$file" --content-type text/plain >/dev/null && break
-    [ "$attempt" -lt 3 ] || die 'Could not record the release as current'
-    sleep 2
-  done
-  rm "$file"
-}
-
 # ---- Page only. The retired release, if there is one, keeps its own page.
 
 # add_page FROM copies what differs. Sounds go before the list that names them, and the page that names the rest goes last.
@@ -91,7 +81,9 @@ release_page() {
   add_page "$incoming/page"
   put_file "$incoming/commit" "$release/commit"
   wait_until_serving "$(front_port)" "$release/page/index.html" || die 'The server did not serve the new page'
-  move_pointer
+  # Undoing this ends no games, so here the bucket has to agree.
+  move_pointer "$commit" || { sleep 2 && move_pointer "$commit"; } || { sleep 2 && move_pointer "$commit"; } ||
+    die 'Could not record the release as current'
   undo=()
 }
 
@@ -129,12 +121,22 @@ open_slot() {
   sync --file-system "$GAME_ROOT" # before anything depends on it, in case the power goes
 }
 
-close_spare() { close_slot "$spare"; }
+# close_spare ends the new release, unless somebody has started a game on it since the switch. Then it is retired like any
+# other release that visitors are no longer sent to, and bin/close-retired finishes the job.
+close_spare() {
+  local rooms
+  rooms=$(activity "$spare") && rooms=${rooms% *} || rooms=0
+  if [ "$rooms" = 0 ] || ! retire "$spare"; then
+    close_slot "$spare"
+    return
+  fi
+  log WARN "The release that failed has $rooms rooms open, so it stays until they close"
+}
 
-put_settings_back() { [ ! -e "$GAME_ENV.previous" ] || mv --force "$GAME_ENV.previous" "$GAME_ENV"; }
+put_settings_back() { [ ! -e "$GAME_ENV.previous" ] || put_file "$GAME_ENV.previous" "$GAME_ENV"; }
 
 # The front desk reads only these of the settings.
-front_settings() { grep -E '^(PORT|ORIGIN_KEY)=' "$1"; }
+front_settings() { grep -E '^(PORT|TRUST_PROXY|ORIGIN_KEY)=' "$1"; }
 
 # update_front restarts the front desk only if it would be any different: every player has to connect again, which their
 # page does by itself. The current release is still the old one, so this tries the new front desk with that, unless the old one
@@ -166,21 +168,23 @@ release_full() {
   empty_spare
   cp --preserve=all "$GAME_ENV" "$GAME_ENV.previous"
   undo+=(put_settings_back)
-  mv "$GAME_ENV.next" "$GAME_ENV"
+  put_file "$GAME_ENV.next" "$GAME_ENV" # nothing rebuilds it at boot, and without its key the game would let anybody in
   undo+=(close_spare)
   open_slot "$spare"
   update_front
   undo+=(switch_back)
   switch_to "$spare"
   wait_until_serving "$(front_port)" "$GAME_ROOT/$spare/page/index.html" || die 'The front desk does not serve the new release'
-  move_pointer
+  # From here on the release stands, because people are starting games on it. If either of the next two steps fails,
+  # bin/close-retired makes up for it, trying each minute.
   undo=()
-  # From here on the release stands. If this fails, bin/close-retired makes up for it within the minute.
   if retire "$current"; then
     log INFO 'New games go to the new release. The older one closes when its last game is over, or in 6 hours'
   else
     log WARN 'New games go to the new release, but the older one could not be marked for closing yet'
   fi
+  move_pointer "$commit" ||
+    log WARN 'The release is live, but the bucket could not be told yet. The server goes on trying each minute'
 }
 
 release_first() {
@@ -190,7 +194,7 @@ release_first() {
   put_file "$GAME_ROOT/a/front" "$FRONT_PROGRAM"
   systemctl restart "$FRONT_UNIT"
   wait_until_serving "$(front_port)" "$GAME_ROOT/a/page/index.html" || die 'The front desk did not become healthy'
-  # The pointer stays, as it is what named this bundle.
+  record_commit "$commit" # the bucket already says so, as that is what named this bundle
 }
 
 rm -rf "$incoming" "$page_backup" # left by a power cut

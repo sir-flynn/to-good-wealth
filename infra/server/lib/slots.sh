@@ -58,6 +58,25 @@ players() {
   if [ "$rooms" -eq 0 ] && [ "$connections" -eq 0 ]; then echo idle; else echo "busy $rooms $connections"; fi
 }
 
+# ---- The bucket's "current" object names the bundle that a new server installs. It follows what is live here, and nothing
+# here depends on it. This file holds the commit that the bucket was last told, so that a missed update shows without
+# asking the bucket, where deploy.sh may have named another on purpose.
+POINTER=$STATE/pointer
+
+recorded_commit() { cat "$POINTER" 2>/dev/null || true; }
+
+record_commit() { echo "$1" >"$RUN/pointer" && put_file "$RUN/pointer" "$POINTER"; }
+
+# move_pointer COMMIT tries once, for 20 seconds at most. The file goes first, because an attempt that seems to fail, or is
+# cut off, may have got through all the same.
+move_pointer() {
+  rm -f "$POINTER" &&
+    printf '%s' "$1" >"$RUN/pointer-body" &&
+    timeout 20 aws s3api put-object --bucket "$BUCKET" --key current --body "$RUN/pointer-body" --content-type text/plain \
+      --cli-connect-timeout 5 --cli-read-timeout 10 >/dev/null &&
+    record_commit "$1"
+}
+
 # ---- The retired release. Its file holds the time it must close by, whether its players have been warned, and the process
 # that was told to send its tables on: a server that has restarted since needs telling again.
 

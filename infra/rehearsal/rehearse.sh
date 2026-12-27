@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Rehearses the server's whole life in containers, with no AWS and no way out to the network: first boot, every kind of
 # release, two of them side by side, rollback, the watchdog and the nightly update. Needs Docker, Go, Node 22 or later and jq.
-# Takes about 25 minutes.
+# Takes about 20 minutes.
 set -Eeuo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 infra=$(dirname "$here")
@@ -44,6 +44,19 @@ pointer_is() { [ "$(on cat /fake/bucket/current)" = "$(commit_of "$1")" ]; }
 signalled() { docker exec "$1" grep -q -- "--exit-code $2" /fake/signals.log 2>/dev/null; }
 log_has() { on grep -q -- "$1" /var/log/tgw/ops.log; }
 releases_kept() { [ "$(on sh -c 'ls /srv/tgw/releases | wc -l')" = "$1" ]; }
+nothing_left_over() { [ "$(on sh -c 'ls -A /srv/tgw /srv/tgw/front /etc/tgw | grep -c -e incoming -e backup -e next -e previous -e new')" = 0 ]; }
+# cut_release_off LETTER [PLAYER] stops a full release into slot b just after the switch. A player opens a room there first.
+cut_release_off() {
+  release "$1" full &
+  local releasing=$!
+  # shellcheck disable=SC2016 # for the shell in the container
+  on timeout 60 sh -c 'until [ "$(cat /srv/tgw/current)" = b ]; do sleep 0.1; done
+    systemctl kill --signal=STOP tgw-release.service' || return
+  [ -z "${2:-}" ] || start_player "$2" || return
+  on systemctl kill --signal=TERM tgw-release.service
+  on systemctl kill --signal=CONT tgw-release.service
+  ! wait "$releasing"
+}
 
 # The two slots and the front desk. UNIT is game@a, game@b or front.
 current_is() { [ "$(on cat /srv/tgw/current)" = "$1" ]; }
@@ -132,14 +145,14 @@ check 'the log agent runs with our settings' on systemctl is-active --quiet amaz
 check 'the heartbeat reports the public site' within 70 log_has '"msg":"heartbeat","ok":true,"status":200'
 
 step 'What the programs that face the public may do'
-# metadata [UNIT] joins the running unit's own control group first, so this tests the real one. Not being able to join
+# metadata UNIT joins the running unit's own control group first, so this tests the real one. '' stays outside. Failing to join
 # counts as an answer, so that it cannot pass for a refusal.
 metadata() {
   # shellcheck disable=SC2016 # for the shell in the container
   on sh -c '[ -z "$1" ] || echo $$ >"/sys/fs/cgroup$(systemctl show "tgw-$1" -P ControlGroup)/cgroup.procs" || exit 0
-    curl --silent --fail --max-time 3 -X PUT http://169.254.169.254/latest/api/token' sh "${1:-}"
+    curl --silent --fail --max-time 3 -X PUT http://169.254.169.254/latest/api/token' sh "$1"
 }
-check 'root can reach the metadata address' test "$(metadata)" = token
+check 'root can reach the metadata address' test "$(metadata '')" = token
 # as UNIT COMMAND... runs it as that unit's process sees the machine.
 as() { on nsenter --target "$(pid_of "$1")" --mount setpriv --reuid tgw-game --regid tgw-game --clear-groups "${@:2}"; }
 for unit in game@a front; do
@@ -183,13 +196,23 @@ check 'and says why' said 'has no front desk'
 check 'a bundle whose server will not run fails' not release d full
 check 'and says that nothing is lost' said 'previous release is serving and healthy'
 check 'its slot is free again' closed_slot b
-on touch /fake/refuse-pointer
-check 'so does one that cannot be recorded, after the switch' not release c full
-on rm /fake/refuse-pointer
+check 'one that is cut off after the switch is undone' cut_release_off c
+check 'and says so' said 'previous release is serving and healthy'
 check 'the slot is switched back' current_is a
+check 'the other is free again' closed_slot b
 check 'the page is the same' serving b
 check 'the pointer was left alone' pointer_is b
-check 'nothing is left over' test "$(on sh -c 'ls -A /srv/tgw /srv/tgw/front /etc/tgw | grep -c -e incoming -e backup -e next -e previous -e new')" = 0
+check 'nothing is left over' nothing_left_over
+check 'and only one release is kept' releases_kept 1
+check 'if somebody has started a game on it by then' cut_release_off c early
+check 'it is undone too' said 'previous release is serving and healthy'
+check 'the slot is switched back' current_is a
+check 'the page is the same' serving b
+check 'but that game goes on' in_slot early b
+check 'and its player noticed nothing' undisturbed early
+leave early
+check 'until they leave' within 5 heard early 'closed 4004'
+check 'then its slot is free again' within 70 closed_slot b
 check 'and only one release is kept' releases_kept 1
 check 'the game was not restarted' test "$(pid_of game@a)" = "$before"
 check 'and through all of it the player noticed nothing' undisturbed one
@@ -198,9 +221,13 @@ check 'an agent that passes no values runs nothing' not on bash /fake/release-do
 
 step 'Full release during a game'
 front=$(pid_of front)
-check 'the release succeeds' release c full
+on touch /fake/refuse-pointer
+check 'the release succeeds, though it cannot be recorded yet' release c full
+check 'and says so' said 'the bucket could not be told yet'
 check 'the new page is served' serving c
-check 'the pointer moved' pointer_is c
+check 'the pointer has not moved' pointer_is b
+on rm /fake/refuse-pointer
+check 'it moves once it can' within 70 pointer_is c
 check 'the older game goes on' test "$(pid_of game@a)" = "$before"
 check 'the front desk is the same, so it was not restarted' test "$(pid_of front)" = "$front"
 check 'the player noticed nothing' undisturbed one
@@ -218,8 +245,11 @@ check 'the new page is served' serving 4
 check 'the older room keeps its own' test "$(get "/play/$(room_of one)")" = "$(cat "$work/bundle-b/page/index.html")"
 check 'a third release is refused' not release a full
 check 'and says how many rooms are in its way' said 'Refused: the older release still has 1 rooms open, until'
+docker exec --detach "$game" flock /run/tgw/lock sleep 5 # as the watchdog or bin/close-retired would, for less
+sleep 1
 on systemctl start tgw-os-update.service
-check 'the nightly update sees the games on both' log_has 'players: busy 2 3"'
+check 'the nightly update waits its turn' not log_has 'Put off until tomorrow night: a release is under way'
+check 'and sees the games on both' log_has 'players: busy 2 3"'
 before=$(pid_of game@b)
 sleep 65 # more than one look at whether it can close
 check 'the older release stays while it has a game' active game@a
@@ -293,8 +323,14 @@ check 'and says why' said 'blocked while deploy.sh runs'
 on /opt/tgw/bin/hold stop-game >/dev/null
 sleep 45 # more than two watchdog rounds
 check 'the watchdog leaves a stopped game alone' not active game@b
+# As after a power cut in the middle of a release, and with the choice of deploy.sh --bundle in the bucket.
+# shellcheck disable=SC2016 # for the shell in the container
+on sh -c 'rm /var/lib/tgw/pointer; printf %s "$1" >/fake/bucket/current' sh "$(commit_of 9)"
+on systemctl start tgw-close-retired.service
+check 'a pointer that deploy.sh has moved is left alone' pointer_is 9
 on /opt/tgw/bin/hold end >/dev/null
 check 'the game comes back after the hold' within 10 active game@b
+check 'and the pointer names it again' within 70 pointer_is 1
 on /opt/tgw/bin/hold stop-game >/dev/null
 on sh -c 'echo "1 stopped" >/var/lib/tgw/hold'
 check 'and if deploy.sh dies, once the hold lapses' within 90 active game@b

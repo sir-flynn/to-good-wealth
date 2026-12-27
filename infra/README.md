@@ -41,7 +41,7 @@ Other projects can live in the same AWS account. Everything here is named `tgw-.
 - **Send alarms elsewhere:** `deploy.sh game --alert-email ADDRESS`, then `deploy.sh edge`. Confirm both emails from AWS.
 - **Each quarter:** `deploy.sh game --new-image`.
 - **Change the origin key:** `deploy.sh rotate-key begin`, a full release, `deploy.sh edge` once the older release has closed, `deploy.sh rotate-key finish`, then another full release. Until that last one the server still accepts the old key.
-- **`deploy.sh` was interrupted:** once the stack has settled, `deploy.sh resume`. Otherwise the block on releases lapses within 90 minutes.
+- **`deploy.sh` was interrupted:** once the stack has settled, `deploy.sh resume`. It lifts the block on releases, which otherwise lapses within 90 minutes. If a replacement with `--bundle` was cut off, it also makes the bucket name the right bundle again, whichever server won.
 
 ## Moving to side-by-side releases, once
 The server that is live now knows nothing of slots or the front desk, and it reads its scripts only when it is made. So the first time needs a new server. After that, the Release button does everything. Do it at a quiet moment: **all games end, and the site is down for several minutes.**
@@ -51,7 +51,7 @@ The server that is live now knows nothing of slots or the front desk, and it rea
 3. `infra/deploy.sh game --replace-server --bundle <commit>`. It asks before it stops anything. The new server takes the public address only once it is healthy. If it never is, the old one comes back with the old bundle.
 4. Open a room on the site. Then do a full release of a small change, and see that the room plays on.
 
-From the merge until step 3, only commits from before it can be released. Do not run `game --replace-server` without `--bundle`, as the new scripts cannot install the old bundle. After step 3, commits from before the front desk can no longer be released.
+From the merge until step 3, only commits from before it can be released. `game --replace-server` without `--bundle` is refused until then, as the new scripts cannot install the old bundle. After step 3, commits from before the front desk can no longer be released.
 
 ## On the server
 Get a shell with `aws ssm start-session --target <instance> --profile flynninc --region eu-west-2`. This needs the Session Manager plugin.
@@ -63,6 +63,7 @@ Get a shell with `aws ssm start-session --target <instance> --profile flynninc -
 | `/srv/tgw/current` | Which slot gets new visitors |
 | `/srv/tgw/front` | The front desk program |
 | `/var/lib/tgw/retired-a` or `-b` | When the older release must close, whether its players were warned, and which process was told |
+| `/var/lib/tgw/pointer` | The commit that the bucket was last told is live. If it differs from the live one, the bucket is told again within the minute |
 | `/etc/tgw/game.env` | Settings and the origin key, readable by root only |
 | `/var/log/tgw/game-a.log`, `game-b.log`, `front.log`, `ops.log` | Each slot, the front desk, and everything else. All go to the `/tgw/game` log group |
 
@@ -70,8 +71,8 @@ Get a shell with `aws ssm start-session --target <instance> --profile flynninc -
 
 ## Rehearsing
 ```sh
-infra/rehearsal/rehearse-deploy.sh  # deploy.sh, a few seconds
-infra/rehearsal/rehearse.sh         # the server, about 25 minutes, needs Docker
+infra/rehearsal/rehearse-deploy.sh  # deploy.sh, a few seconds, or some minutes on Windows
+infra/rehearsal/rehearse.sh         # the server, about 20 minutes, needs Docker
 ```
 
 GitHub runs the first on every change, and the second (`rehearse.yml`) when `server/`, `rehearsal/`, `game.yaml` or the front desk changes. That one runs the real scripts and the user data and release commands from the template, on Amazon Linux 2023, with stand-ins for `aws`, `dnf` and `cfn-signal`.

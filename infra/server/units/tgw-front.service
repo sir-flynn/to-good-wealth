@@ -14,9 +14,10 @@ RestartSec=1
 TimeoutStopSec=10
 StandardOutput=append:/var/log/tgw/front.log
 StandardError=append:/var/log/tgw/front.log
-# It holds two sockets and their buffers for each player, about 0.13 MB, so this is room for some 1,700 players. See the
-# sum in tgw-game@.service.
+# It holds two sockets and their buffers for each player, about 0.13 MB, and turns visitors away beyond 1,500 sockets, which
+# is about 200 MB. Past GOMEMLIMIT it tidies up harder. See the sum in tgw-game@.service.
 MemoryMax=220M
+Environment=GOMEMLIMIT=190MiB
 TasksMax=256
 LimitNOFILE=16384
 

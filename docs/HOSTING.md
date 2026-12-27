@@ -49,7 +49,7 @@ flowchart LR
 - **E** has the riskiest bill: 43 MB of music at $0.09 a GB beyond 100 GB, with no cap.
 - **Ruled out:** App Runner is closed to new customers, and ECS Express Mode always runs two versions during a release.
 
-**The ceiling.** Every design stops at one process. A desktop load test of 500 full rooms used 269 MB of memory. I estimate `t4g.micro` sustains about 200 full rooms, so start with `MAX_ROOMS=200` and raise it once step 11 has measured the real machine. While two releases run, each may hold that many (section 7 has the memory sums). `t4g.small` (about $7 more) should reach 500. A room's code already says which of two slots it is in, which is the start of routing by room, should one process ever not be enough.
+**The ceiling.** Every design stops at one process. A desktop load test of 500 full rooms used 269 MB of memory. I estimate `t4g.micro` sustains about 200 full rooms. While two releases run, each may hold `MAX_ROOMS`, so start with 100 and raise it once step 11 has measured the real machine (section 7 has the memory sums). `t4g.small` (about $7 more) should reach 500. A room's code already says which of two slots it is in, which is the start of routing by room, should one process ever not be enough.
 
 ## 3. Stacks
 Files live in `infra/`. Deploy them in this order. Only the owner deploys stacks; GitHub cannot.
@@ -87,7 +87,7 @@ One lever does it: the `ActiveSubnet` parameter, `A` or `B`. Changing an instanc
 | `CloudFrontPrefixListId`, `ServerFilesHash` | game | The first looked up once for eu-west-2; the second set by `deploy.sh` |
 | `OriginKey` | edge | Hidden (`NoEcho`). `deploy.sh` fills it in from the encrypted parameter in eu-west-2 |
 
-Game settings (`PORT=8080`, `TRUST_PROXY=1`, `MAX_ROOMS=200`) live in one SSM parameter in `game.yaml`. The server reads them, and the origin key, at first boot and at each full release. `ALLOWED_ORIGINS` stays empty. `PORT` is the front desk's; what differs between the two slots is in `infra/server/config`.
+Game settings (`PORT=8080`, `TRUST_PROXY=1`, `MAX_ROOMS=100`) live in one SSM parameter in `game.yaml`. The server reads them, and the origin key, at first boot and at each full release. `ALLOWED_ORIGINS` stays empty. `PORT` is the front desk's; what differs between the two slots is in `infra/server/config`.
 
 ## 5. Routing, caching and headers
 One distribution, one origin (`origin.<domain>`, HTTP, port 8080), two behaviours:
@@ -124,14 +124,14 @@ All tests run on each pull request and each push to `main`. A release is a butto
 
 So a bad dependency cannot reach AWS from the build. It could still slip code into the bundle, but that code runs only as the unprivileged game user: the install script and service files come from the owner's stack, and nothing in a bundle runs as root. All actions are pinned to a full commit. **Write access to `main` still means control of the game.**
 
-**The current bundle.** A small `current` object in the bucket holds the live commit. The server moves it only after a release, rollback or page-only release passes its health check, so a failed release leaves it alone. A new server always installs what it names. For the very first bundle, the workflow runs in upload-only mode and the owner sets the pointer with `deploy.sh`.
+**The current bundle.** A small `current` object in the bucket holds the live commit. The server moves it only after a release, rollback or page-only release passes its health check, so a failed release leaves it alone. It is a record, not a condition: if the bucket cannot be reached, a full release stands all the same, because undoing it would end the games already begun on it. The server then tries again each minute, which also makes up for a power cut. A new server always installs what the pointer names. For the very first bundle, the workflow runs in upload-only mode and the owner sets the pointer with `deploy.sh`.
 
 | | Page only | Full |
 | --- | --- | --- |
 | Allowed when | Nothing in `backend/` or `protocol.ts` differs from the running release | Always |
 | What happens | New files are copied beside the old ones: audio, then its manifest, then `index.html` last. No restart | The new release starts beside the old one, and is checked. Then new visitors are sent to it, and the old one finishes its games |
 | Games in progress | **Continue** | **Continue** on the old release, for up to 6 hours |
-| If it fails | The previous page returns | Before the switch, the old release was never touched. After it, visitors are sent back |
+| If it fails | The previous page returns | Before the switch, the old release was never touched. After it, visitors are sent back, and any game already begun on the new release is left to finish |
 
 ### Two releases side by side
 The machine has two slots, `a` and `b`, each with its own copy of the server and page. A small **front desk** program holds port 8080 and sends each visitor to the right one. It keeps nothing itself:
@@ -141,14 +141,14 @@ The machine has two slots, `a` and `b`, each with its own copy of the server and
 A full release goes like this:
 1. Refuse if the spare slot still has rooms from the release before last, and say how many. The owner can wait, or tick **force**, which ends those games. It never ends games on the current release.
 2. Start the new release in the spare slot. Wait until it is healthy and serves its own page.
-3. If the front desk program or its key has changed, restart it. Players drop for a moment and return to their seats by themselves. This is rare, as the program is built to be identical until its own code or Go changes.
+3. If the front desk program or its settings have changed, restart it. Players drop for a moment and return to their seats by themselves. This is rare, as the program is built to be identical until its own code or Go changes.
 4. Switch, check again through the front desk, and move the `current` pointer in the bucket.
-5. Retire the old release. A table there that asks to play again is moved to the new release.
+5. Retire the old release. A table there that asks to play again is moved to the new release, under a new code. The old code goes on working: the older server sends whoever uses it to the new table, and once that one has closed, the newer server does.
 
-Every minute the server looks whether the retired release can close. It closes with its last room, or after 6 hours, and its players are told 10 minutes before. An abandoned room closes itself after 10 minutes.
+Every minute the server looks whether the retired release can close. It closes with its last room, or after 6 hours, and its players are told 10 minutes before. Whoever comes back or joins after that is told too. An abandoned room closes itself after 10 minutes.
 
 - **What still ends games:** force, the 6 hours, a reboot for an OS update after 14 nights put off, replacing the server, and a crash.
-- **Why only two:** memory. The micro has 1 GB, of which the system and its two agents need about 250 MB. Each game server may use 240 MB and the front desk 220 MB. Measured on a desktop, a player costs about 0.1 MB in the game server and 0.13 MB at the front desk, so 1,200 players need some 300 MB in all. A flood of more than about 1,700 sockets would push the front desk over its limit: it restarts within a second or two, and players return to their seats.
+- **Why only two:** memory. The micro has 1 GB, of which the system and its two agents need about 250 MB. Each game server may use 240 MB and the front desk 220 MB. Measured on a desktop, a player costs about 0.1 MB in the game server and 0.13 MB at the front desk, so the 1,200 players of two full releases need some 300 MB in all. The front desk lets in 1,500 sockets, about 200 MB, and answers 503 beyond that. A flood is therefore turned away, instead of using up the memory of the one program that every player depends on.
 - **OS updates:** at first boot and nightly at 04:30, unless either release has a room or a connection open. A server that runs but does not answer counts as busy. The check is made again just before a reboot in case a game began during the update. A reboot that is put off is tried again the next night. The command is `dnf upgrade --releasever=latest`, then a reboot if needed. Without that flag each image is [locked to its own version](https://docs.aws.amazon.com/linux/al2023/ug/deterministic-upgrades-usage.html) and reports "Nothing to do". After 14 nights put off it goes ahead.
 - **Code updates:** Dependabot covers Go, npm and Actions. `govulncheck` runs with the tests and weekly on `main`. Aim to release a reachable high-severity fix within 7 days.
 
@@ -178,7 +178,8 @@ Every minute the server looks whether the retired release can close. It closes w
 | Everything | 2,000 | Six phones behind one home address need up to about 1,000 on a first visit |
 
 - These limits slow one abuser; they **do not guarantee the allowance**. One address inside them can still pull nearly 5 GB in 5 minutes by asking for the largest music file each time, which sets off alarm 5. Game traffic is held back by the server itself: a table is sent at most two updates a second once a short burst is spent, and everyone at one address shares 20 messages a second, plus one a second kept for each seated player so a neighbour cannot lock them out. In a test, one address flooding five full rooms got 1.3 MB a second, uncompressed. If alarm 5, 6 or 7 fires, add the address to the block list or block the country.
-- **Filling the server:** each address may hold 30 connections, and each can hold a room, so seven addresses could take all 200. So the server caps open rooms at 5 per address (for IPv6, 5 per /64 and 20 per /48), which raises that to 40. If alarm 2 fires, block the addresses.
+- **Filling the server:** each address may hold 30 connections (120 for an IPv6 /48), counted at the front desk for both releases together. Each can hold a room, so four addresses could take all 100. So the server caps open rooms at 5 per address (for IPv6, 5 per /64 and 20 per /48), which raises that to 20. A table that moved from an older release counts towards nobody, as it took a whole game to earn. If alarm 2 fires, block the addresses.
+- **While two releases run,** each server counts for itself how often an address tries to create or enter a room, and its messages. So those two limits double, for 6 hours at most. The limit on connections does not double, and the older release opens no new rooms.
 
 ## 10. What was built
 1. **Server (`backend/`):** the origin key check, the activity line written every minute even at zero, the cap on open rooms per address, the front desk, and moving a table to a newer release.
@@ -187,7 +188,7 @@ Every minute the server looks whether the retired release can close. It closes w
 4. **`infra/`:** three templates, the server's scripts and service files, `deploy.sh`, and a rehearsal of each. `deploy.sh` uploads the scripts to a part of the bucket GitHub cannot write, and the boot script checks their hash. It uses one named profile and refuses any AWS account but the game's.
 5. **`.github/`:** `check.yml` (tests, build, `cfn-lint`, `shellcheck`, `govulncheck` and the `deploy.sh` rehearsal), `rehearse.yml` (the server rehearsal), `release.yml` and Dependabot settings.
 
-The server rehearsal needs Docker and about 25 minutes. `rehearse.yml` runs it in GitHub when `infra/server/`, `infra/rehearsal/`, `game.yaml` or the front desk changes. No Dockerfile is needed for the game itself.
+The server rehearsal needs Docker and about 20 minutes. `rehearse.yml` runs it in GitHub when `infra/server/`, `infra/rehearsal/`, `game.yaml` or the front desk changes. No Dockerfile is needed for the game itself.
 
 ## 11. Build steps
 Steps 2 and 3 are done. Nothing from step 6 on has begun.
@@ -204,7 +205,7 @@ Steps 2 and 3 are done. Nothing from step 6 on has begun.
 | 8. Deploy `edge` | The plan is active **and lists the zone**. Headers match a local run; an unknown page gives the game, a missing file 404. A request without the key gets 403. Two requests with different cookies both hit the cache. The alarm clears |
 | 9. Test play | A phone and a laptop finish a game. One socket stays open 90 minutes. Two networks count as two visitors. Several devices on one address stay under the limits. Change one track, release, and hear the new one |
 | 10. Test failure | Kill the process, freeze it, block the heartbeat, and stop the whole server: it recovers or emails. Release, roll back, then flip `ActiveSubnet` and back |
-| 11. Load test with the existing script | Processor and memory at 200 full rooms; adjust `MAX_ROOMS` or size |
+| 11. Load test with the existing script | Processor and memory at 200 full rooms, 100 in each of two releases; adjust `MAX_ROOMS` or size |
 | 12. Turn on termination protection | Shown on all three stacks |
 
 ## 12. Risks

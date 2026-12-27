@@ -255,7 +255,8 @@ Resources:
 
   # ---- Operations
   # Read at first boot and at each full release. The origin key is separate and encrypted, in /tgw/origin-key. PORT is the
-  # front desk's; what differs between the two releases it stands before is in infra/server/config. MAX_ROOMS is for each.
+  # front desk's; what differs between the two releases it stands before is in infra/server/config. MAX_ROOMS is for each:
+  # two full releases are 1,200 players, and the front desk lets in 1,500.
   GameSettings:
     Type: AWS::SSM::Parameter
     Properties:
@@ -265,7 +266,7 @@ Resources:
       Value: |
         PORT=8080
         TRUST_PROXY=1
-        MAX_ROOMS=200
+        MAX_ROOMS=100
 
   ReleaseDocument:
     Type: AWS::SSM::Document

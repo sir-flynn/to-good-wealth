@@ -1,18 +1,30 @@
 #!/bin/bash
 # Run every minute. Closes the older release once its last room has closed, or when its time is up, with a warning to its
 # players 10 minutes before. It starts from what is really running, so it also clears up after a crash, a reboot, or a
-# release that was cut off half way.
+# release that was cut off half way or could not be recorded in the bucket.
 set -Eeuo pipefail
 cd /opt/tgw/lib
 . ./common.sh
 . ./health.sh
 . ./slots.sh
 
-WARNING='A newer version of the game is out, so this table closes in 10 minutes. Please finish up, then start a new game.'
+# The server repeats this to whoever arrives later, so it says "within".
+WARNING='A newer version of the game is out, so this table closes within 10 minutes. Please finish up, then start a new game.'
 
 take_lock 20 || exit 0 # during a release the newer slot is not current yet
 current=$(current_slot) || exit 0
 slot=$(other_slot "$current")
+
+# Tried once each time, and a failure stops nothing: closing the older release matters more. deploy.sh may have pointed at
+# another bundle on purpose, so its choice stands while it holds the server.
+live=$(cat "$GAME_ROOT/$current/commit" 2>/dev/null) || live=''
+if [ -n "$live" ] && ! hold_active && [ "$live" != "$(recorded_commit)" ]; then
+  if move_pointer "$live"; then
+    log WARN "The bucket had not been told which release is live. Now it names $live"
+  else
+    log WARN 'The bucket could not be told which release is live. Trying again in a minute'
+  fi
+fi
 
 if ! running "$slot"; then
   if [ -L "$GAME_ROOT/$slot" ] || [ -e "$(retired_file "$slot")" ]; then
