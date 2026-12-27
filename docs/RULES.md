@@ -95,6 +95,18 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   reverse) until the deals after; it is likelier to turn back the further the rate is from 4%. Prices, jobs and the governor's tone each hint
   at which, and each misleads about a quarter of the time. When deals end, `lastDeal` tells every borrower what fixing saved or cost, or would have,
   over the paydays since they fixed or, if they did not, since the offer closed.
+- **Remortgaging**: on your own turn (roll or card phase) `remortgage` swaps a mortgage for a bigger one, and the difference, less a fee of 2% of the whole
+  new mortgage, arrives as cash. You then pay more every month: on your home as an expense, on a property as less passive income, and selling that property pays less.
+  - The bank lends up to a share of the value that depends on your credit score: Poor 70%, Shaky 75%, Fair 80%, Good 85%, Excellent 90%. Homes start at 80%,
+    so nobody can do it before earning a Good score.
+  - A home is valued at `home`, which never changes. A property is valued at what a market buyer is offering for it, so it can only be remortgaged with that card in
+    front of you on your own turn. Selling to the same buyer always brings in more cash than borrowing does. Businesses are not eligible, and nor is anything with no mortgage.
+  - The extra on a home costs what the rest of that mortgage does: it follows the rate, and `fix` covers it. On a property it costs your rate that day plus 4% a year and is
+    set for good, like the rest of a property's mortgage.
+  - The monthly cost has to pass the same check as a bank loan, and to the credit score it is asking for a loan. A fresh start leaves a home mortgage as it is.
+  - `remortgages` on each player lists the home and each property with a mortgage, and for each up to two `quotes`, for the most on offer and about half of it, in 1,000s, that leave at
+    least 1,000 after the fee. Each gives the fee, cash, extra monthly cost and new mortgage. With none, `why` gives the reason. Only an `amount` from a quote is accepted.
+  - A mortgage can still only be repaid in full, and a property's only by selling it.
 - **Fresh start** (instead of elimination): if after a compulsory cost monthly cashflow is negative and cash is 0 or less than one
   month's shortfall, sell all assets, clear the bank loan, cash = profession savings, miss 2 turns.
 - **Credit score**: everyone starts at 500, between 240 and 999. It sets the price of the whole bank loan, old and new:
@@ -104,7 +116,7 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   - Up: a payday passed without being forced to borrow, +20 if you owed the bank at the time, or +8 if you only owed others. Below 420 it is always +25,
     even with no debts, so there is always a way back. Clearing a loan, +20; for the bank's own, only if it was paid on two paydays or more and is
     not taken out again the same turn. Clearing it sooner is worth 0, though it saves money.
-  - Down: asking for a loan, -10, or -50 within four of your turns of the last time; if the bank loan then takes 60% or more of what you could spare each month,
+  - Down: asking for a loan or remortgaging, -10, or -50 within four of your turns of the last time; if the bank loan then takes 60% or more of what you could spare each month,
     another -50. Being forced to borrow, -40. A fresh start, -150.
   - A score cannot pass 599 until you have met a payday while owing the bank: never having borrowed tells it little.
   - `credit` on each player holds the score, the last six changes with their reasons, and `saved`: what the score has saved or cost

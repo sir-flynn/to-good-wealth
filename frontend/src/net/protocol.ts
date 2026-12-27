@@ -86,6 +86,25 @@ export interface Holding {
   worth?: number
 }
 
+/** A home or property that could carry a bigger mortgage, with up to two amounts on offer, smallest first, or the reason there are none. */
+export interface Remortgage {
+  id: string // 'home', or that of the holding
+  name: string
+  worth: number // a property is worth what the buyer in front of its owner is offering, if there is one
+  owed: number
+  limit: number // the most the bank lends, as a percentage of what it is worth
+  quotes: RemortgageQuote[]
+  why?: string
+}
+
+export interface RemortgageQuote {
+  amount: number // added to the mortgage
+  fee: number
+  cash: number // what arrives, after the fee
+  monthly: number // more to pay each month; on a property, that much less passive income
+  owed: number // the mortgage afterwards
+}
+
 export interface Stamp { name: string; placeId?: string; category?: PlaceCategory }
 
 export interface Finances {
@@ -148,6 +167,8 @@ export interface Player {
   /** What their choice was worth when fixed deals last ended, if they owed anything. */
   lastDeal?: DealResult
   credit?: Credit
+  /** What the bank would lend against their home and properties today. Missing if they have neither, or are in The Good Life. */
+  remortgages?: Remortgage[]
   pension?: Pension
   /** The hotel they are living in, and the last one they left. */
   residency?: Residency
@@ -443,6 +464,7 @@ export type GameAction =
   | { type: 'sell'; holdingId: string; qty?: number }
   | { type: 'borrow'; amount: number }
   | { type: 'repay'; loanId: string; amount: number }
+  | { type: 'remortgage'; holdingId: string; amount: number } // 'home' or a property, for one of its quotes, on your own turn
   | { type: 'invest' | 'divest'; companyId: string; qty: number } // on your own turn, before rolling
   | { type: 'insure' } // take the quote on offer, on your own turn, before rolling
   | { type: 'settle'; policyId: string } // pay every premium still to come at once

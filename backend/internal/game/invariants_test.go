@@ -91,6 +91,7 @@ func checkPlayer(t *testing.T, p *Player) {
 	if c := p.Credit; c.Score < minScore || c.Score > maxScore || c.Cooling < 0 || len(c.Marks) > maxMarks {
 		t.Fatalf("%s has an impossible credit file: %+v", p.ID, c)
 	}
+	checkMortgages(t, p)
 	before := p.Finances
 	p.refresh()
 	if before != p.Finances {
@@ -131,7 +132,7 @@ func randomAction(rng *rand.Rand, g *Game, id string) Action {
 	numbers := []int{0, 1, 2, 3, 5, 10, 1_000, 2_000, 10_000, -1, -1_000, 1<<63 - 1, -1 << 63}
 	number := func() int { return numbers[rng.IntN(len(numbers))] }
 	a := Action{
-		Type: pick("roll", "choose", "buy", "sell", "borrow", "repay", "invest", "divest", "insure", "settle", "haggle", "check", "fix", "pension", "checkout", "marry", "part", "answer", "done", "steal"),
+		Type: pick("roll", "choose", "buy", "sell", "borrow", "repay", "invest", "divest", "insure", "settle", "haggle", "check", "fix", "remortgage", "pension", "checkout", "marry", "part", "answer", "done", "steal"),
 		Dice: rng.IntN(5), Size: pick(sizeSmall, sizeBig, ""), Qty: number(), Amount: number(),
 		Option: rng.IntN(6) - 1, LoanID: pick(bankLoanID, "car", "card", "yacht"),
 	}
@@ -147,6 +148,13 @@ func randomAction(rng *rand.Rand, g *Game, id string) Action {
 	}
 	if len(owner.Holdings) > 0 {
 		a.HoldingID = owner.Holdings[rng.IntN(len(owner.Holdings))].ID
+	}
+	if offers := g.player(id).Remortgages; a.Type == "remortgage" && len(offers) > 0 {
+		r := offers[rng.IntN(len(offers))]
+		a.HoldingID = r.ID
+		if len(r.Quotes) > 0 && rng.IntN(3) > 0 {
+			a.Amount = r.Quotes[rng.IntN(len(r.Quotes))].Amount
+		}
 	}
 	return a
 }

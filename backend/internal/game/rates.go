@@ -67,13 +67,22 @@ func (p *Player) ratedPayments(rate int) int {
 	return total
 }
 
-// canCarry is the bank's own check: the loan must leave nothing owing each month even with rates at their highest
-// and a score one band lower, because asking for the loan marks the score down. So a dearer price alone rarely sinks anybody.
-func (p *Player) canCarry(loan int) bool {
-	worst := max(p.Rate, topRate)
+// worstCashflow is what the player would have left each month, on what they owe now, with rates at their highest and a score one
+// band lower, because asking for a loan marks the score down.
+func (p *Player) worstCashflow() int {
+	return p.Finances.Cashflow + p.ratedPayments(p.Rate) - p.markedDown().ratedPayments(max(p.Rate, topRate))
+}
+
+func (p *Player) markedDown() *Player {
 	marked := *p
 	marked.Credit.Score = bandBelow(p.Credit.Score).from
-	return p.Finances.Cashflow+p.ratedPayments(p.Rate)-marked.ratedPayments(worst)-bankPayment(&marked, loan, worst) >= 0
+	return &marked
+}
+
+// canCarry is the bank's own check: the loan must leave nothing owing each month even at the worst. So a dearer price alone rarely
+// sinks anybody.
+func (p *Player) canCarry(loan int) bool {
+	return p.worstCashflow() >= bankPayment(p.markedDown(), loan, max(p.Rate, topRate))
 }
 
 func (g *Game) openBank() {

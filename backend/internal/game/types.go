@@ -67,6 +67,25 @@ type Holding struct {
 	Stage    int    `json:"stage,omitempty"` // for a business: 0 start-up, 1 growing, 2 listed
 }
 
+// Remortgage is a home or a property that could carry a bigger mortgage, with the amounts on offer or the reason there are none.
+type Remortgage struct {
+	ID     string            `json:"id"` // "home", or that of the holding
+	Name   string            `json:"name"`
+	Worth  int               `json:"worth"`
+	Owed   int               `json:"owed"`
+	Limit  int               `json:"limit"` // the most the bank lends, as a percentage of what it is worth
+	Quotes []RemortgageQuote `json:"quotes"`
+	Why    string            `json:"why,omitempty"`
+}
+
+type RemortgageQuote struct {
+	Amount  int `json:"amount"` // added to the mortgage
+	Fee     int `json:"fee"`
+	Cash    int `json:"cash"`    // what arrives, after the fee
+	Monthly int `json:"monthly"` // more to pay each month; on a property, that much less passive income
+	Owed    int `json:"owed"`    // the mortgage afterwards
+}
+
 type Stamp struct {
 	Name     string `json:"name"`
 	PlaceID  string `json:"placeId,omitempty"`
@@ -167,6 +186,9 @@ type Player struct {
 	LastDeal *DealResult `json:"lastDeal,omitempty"`
 	tally    DealResult  // the same for the deals now running, kept back until they end
 	Credit   Credit      `json:"credit"`
+	// What the bank would lend against their home and properties today.
+	Remortgages []Remortgage `json:"remortgages,omitempty"`
+	buyer       *Card        // on their own turn, for the bank to value their properties by
 
 	Pension Pension `json:"pension"`
 	years   []pensionYear
