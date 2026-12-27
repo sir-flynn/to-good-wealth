@@ -100,14 +100,16 @@ async function checkQuestion({ page, state: { card } }) {
   const answer = (name) => move.getByRole('button', { name, exact: true })
   const ends = async (what) => {
     const box = await what.boundingBox()
-    return { top: box.y, bottom: box.y + box.height }
+    return box && { top: box.y, bottom: box.y + box.height } // nothing while the panel is being laid out again
   }
   for (const [width, height, where] of [[1366, 650, 'a small laptop'], [667, 375, 'a small phone on its side']]) {
     await page.setViewportSize({ width, height })
     await until(async () => {
-      const [panel, story, first, last] = await Promise.all([
+      const parts = await Promise.all([
         move, move.getByText(card.body), answer(card.publicity.answers[0]), answer(card.publicity.answers.at(-1)),
       ].map(ends))
+      if (!parts.every(Boolean)) return false
+      const [panel, story, first, last] = parts
       return panel.top <= story.top && story.bottom <= first.top && last.bottom <= panel.bottom
     }, `the whole question to show on ${where}`)
   }
