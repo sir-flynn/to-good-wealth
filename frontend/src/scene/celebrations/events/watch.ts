@@ -32,7 +32,8 @@ export function watch(): () => void {
   const stop = useGame.subscribe((now, earlier) => {
     if (now.status === earlier.status && now.state === earlier.state) return
     const again = earlier.state?.phase === 'over' && now.state?.phase === 'lobby'
-    if (again || now.state?.code !== earlier.state?.code) {
+    const left = now.status === 'idle' && earlier.status === 'open'
+    if (again || left || now.state?.code !== earlier.state?.code) {
       prompter.clear()
       clearCelebrations()
     }
