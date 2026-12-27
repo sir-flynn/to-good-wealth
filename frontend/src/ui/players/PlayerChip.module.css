@@ -10,7 +10,10 @@
 }
 
 .active {
+  --line: var(--dusk); /* the empty part of the bar */
+
   border-color: var(--lamplight);
+  background: var(--plum);
 }
 
 .line {
