@@ -7,7 +7,7 @@ export type SpaceKind =
   | 'venture' | 'visit' | 'dream' | 'setback'
 export type CardKind =
   | 'property' | 'business' | 'shares' | 'market' | 'splurge' | 'bill' | 'giving' | 'baby' | 'redundancy'
-  | 'company' | 'payday' | 'venture' | 'visit' | 'dream' | 'setback' | 'approach' | 'residency'
+  | 'company' | 'payday' | 'venture' | 'visit' | 'dream' | 'setback' | 'approach' | 'residency' | 'meeting' | 'publicity'
 
 export type PlaceCategory = 'restaurant' | 'hotel' | 'bar' | 'club' | 'harbour' | 'airfield' | 'store' | 'landmark'
 
@@ -152,6 +152,50 @@ export interface Player {
   /** The hotel they are living in, and the last one they left. */
   residency?: Residency
   pastStay?: Residency
+  /** Whoever they are seeing or have married. */
+  partner?: Partner
+  /** The public figure they would make, as they have played so far. */
+  style?: StyleId
+  /** Their public life, once they have their dream. */
+  fame?: Fame
+  dreamTurn?: number
+}
+
+export type StyleId = 'showman' | 'perfectionist' | 'recluse' | 'provocateur' | 'builder'
+
+/** What a partner is really like stays with the server until the wedding. */
+export interface Partner {
+  name: string
+  job: string
+  status: 'seeing' | 'married'
+  since: number
+  clues: string[] // what the player has noticed, oldest first
+  wedding: number // what getting married would cost today
+  /** Once married: what they turned out to be like, and what they add to monthly expenses. Below zero, it saves. */
+  truths?: string[]
+  monthly?: number
+}
+
+export interface Fame {
+  reputation: number // 0 to 100
+  style: StyleId
+  name: string
+  about: string
+  why: string
+  since: number
+  news?: { text: string; change: number } // since their last turn
+  past: { turn: number; title: string; change: number; lesson: string }[] // newest last, capped at 6
+}
+
+/** How an answer went down. */
+export interface Outcome {
+  chosen: number // -1 for saying nothing
+  change: number
+  reputation: number
+  text: string
+  style?: string // how it sounded coming from this kind of public figure
+  notes: string[]
+  lesson: string
 }
 
 /** What a fixed rate saved over the last deals, or would have saved someone who did not take one. Below zero, it cost. */
@@ -223,6 +267,10 @@ export interface Card {
   approach?: Approach
   /** An offer to live in a hotel. The first month is the card's cost. */
   residency?: Residency
+  /** Somebody new. */
+  partner?: Partner
+  /** A brush with the public. How it went is sent only once the player has answered. */
+  publicity?: { answers: string[]; outcome?: Outcome }
 }
 
 /** A long stay in a hotel: on offer on a card, under way, or over. The bill comes every payday, whatever the month leads to. */
@@ -340,7 +388,27 @@ export interface Roll {
 export interface FreshStart { sold: string[]; cleared: number; cash: number }
 
 /** Kept apart from the players, so the result survives the winner leaving. */
-export interface Winner { name: string; dreamId: string; stamps: Stamp[] }
+export interface Winner {
+  name: string
+  dreamId: string
+  stamps: Stamp[]
+  bought?: boolean // whether they had their dream
+  points?: number
+}
+
+/** Rounds left once somebody has their dream. It ends when `least` has run out and nobody is left in The Grind, or when `most` has. */
+export interface Closing { least: number; most: number }
+
+export interface Score {
+  playerId: string
+  name: string
+  freedom: number
+  dream: number
+  stamps: number
+  reputation: number
+  total: number
+  style?: string
+}
 
 export interface LogEntry { seq: number; playerId?: string; text: string }
 
@@ -364,6 +432,8 @@ export interface GameState {
   companies?: Listing[] // the ones open to investors; empty in the lobby
   endings?: Ending[] // newest last, capped at 3
   rates?: Rates | null // null in the lobby
+  closing?: Closing | null // null until somebody has their dream
+  scores?: Score[] // best first; empty until then
 }
 
 export type GameAction =
@@ -381,6 +451,8 @@ export type GameAction =
   | { type: 'fix' } // take the fixed rate on offer, on your own turn
   | { type: 'pension'; amount: number } // percent of salary to put away each payday, on your own turn
   | { type: 'checkout' } // leave the hotel you are living in, on your own turn, before rolling
+  | { type: 'marry' | 'part' } // whoever you are seeing, on your own turn, before rolling
+  | { type: 'answer'; option: number } // one of the card's answers, counting from 0
   | { type: 'done' }
 
 export type ClientMessage =

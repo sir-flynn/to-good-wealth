@@ -8,7 +8,7 @@ import { listOf, plural } from '../logic/words'
 /** Why the dream on this space cannot be bought yet. */
 export function DreamNote({ state, me }: { state: GameState; me: Player }) {
   const dream = dreamOf(state, me)
-  if (!dream) return null
+  if (!dream || me.fame) return null
   if (!onOwnDream(state, me)) return <p className={text.quiet}>Your dream is {dream.name}.</p>
   const gap = dreamGap(me, dream)
   const needs = [gap.cash > 0 ? `${money(gap.cash)} more` : '', gap.stamps > 0 ? plural(gap.stamps, 'more stamp') : '']

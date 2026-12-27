@@ -231,6 +231,7 @@ func (g *Game) invest(p *Player, companyID string, qty int) error {
 		return err
 	}
 	p.stakeIn(l.ID).Worth = l.Price
+	p.deeds.risks++
 	return nil
 }
 

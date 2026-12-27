@@ -26,6 +26,9 @@ func (g *Game) BotAction(id string) Action {
 		if a, ok := g.botCheckOut(p); ok {
 			return a
 		}
+		if a, ok := botRomance(p); ok {
+			return a
+		}
 		if a, ok := botRepayment(p); ok {
 			return a
 		}
@@ -50,6 +53,9 @@ func (g *Game) BotAction(id string) Action {
 	}
 	if a, ok := botSale(p, g.state.Card); ok {
 		return a
+	}
+	if p.ID == g.state.TurnID && g.state.Card.unanswered() {
+		return g.botAnswer(p)
 	}
 	if p.ID == g.state.TurnID && !g.state.Card.Taken {
 		return g.botPurchase(p, g.state.Card)

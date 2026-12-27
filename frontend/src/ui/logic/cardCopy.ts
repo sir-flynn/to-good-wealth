@@ -37,6 +37,8 @@ export function offerCopy(card: Card, me: Player): OfferCopy {
       return { accept: `Put in ${money(card.cost ?? 0)}`, decline: 'Turn it down', reward: '' }
     case 'residency':
       return { accept: `Move in, ${money(card.cost ?? 0)} a month`, decline: 'Go home', reward: `You pay for the first month now.${card.place && hasStamp(me, card.place.name) ? '' : ' Moving in earns a passport stamp.'}` }
+    case 'meeting':
+      return { accept: 'See them again', decline: 'Leave it there', reward: 'You find out a little more at each payday. You can part, or marry, at the start of any turn.' }
     case 'dream':
       return { accept: 'Buy it', decline: 'Not yet', reward: '' }
     default:

@@ -1,0 +1,397 @@
+{
+  "styles": {
+    "showman": {"name": "The showman", "about": "People expect fun from you, and forgive a lot while they are having it. A cold statement worries them."},
+    "perfectionist": {"name": "The perfectionist", "about": "People expect polish from you. Prepare, show rather than tell, and leave the jokes to somebody else."},
+    "recluse": {"name": "The recluse", "about": "People do not expect to see you. A few careful words in writing go further than an evening on a sofa."},
+    "provocateur": {"name": "The provocateur", "about": "People expect you to say what others will not. Plain speaking suits you. A lawyer's letter does not."},
+    "builder": {"name": "The builder", "about": "People expect facts from you, and credit for the staff. Plain numbers suit you. Picking a fight does not."}
+  },
+  "manners": {
+    "showman": {
+      "joke": {"points": 3, "text": "A joke at your own expense is exactly what people hoped for from you."},
+      "show": {"points": 2, "text": "You are good in front of a crowd, and the crowd knows it."},
+      "written": {"points": -3, "text": "From somebody usually so loud, a written statement looked like hiding."},
+      "facts": {"points": -1},
+      "decline": {"points": -2, "text": "You never miss a party, so people wondered what was wrong."},
+      "warm": {"points": 1}
+    },
+    "perfectionist": {
+      "joke": {"points": -3, "text": "Nobody could tell whether you were joking. You usually are not."},
+      "show": {"points": 3, "text": "You had rehearsed, and it was beautiful. This is what people come to you for."},
+      "written": {"points": 1},
+      "blunt": {"points": -2, "text": "From somebody so polished, it sounded like a loss of temper."},
+      "facts": {"points": 1},
+      "decline": {"points": 1},
+      "warm": {"points": -1}
+    },
+    "recluse": {
+      "joke": {"points": -1},
+      "show": {"points": -2, "text": "You looked as though you wanted to go home, because you did."},
+      "written": {"points": 3, "text": "Nobody expected to see you, so a few good sentences were a treat."},
+      "blunt": {"points": -1},
+      "facts": {"points": 1},
+      "decline": {"points": 2, "text": "Nobody was surprised, and nobody minded. It is what you do."},
+      "warm": {"points": -1}
+    },
+    "provocateur": {
+      "joke": {"points": 1},
+      "show": {"points": -1},
+      "written": {"points": -2, "text": "It read as though a lawyer had hold of your phone."},
+      "blunt": {"points": 3, "text": "People come to you for the thing nobody else will say, and you said it."},
+      "sorry": {"points": 1}
+    },
+    "builder": {
+      "joke": {"points": -1},
+      "written": {"points": 1},
+      "blunt": {"points": -3, "text": "You are known for being reasonable, so it alarmed people."},
+      "facts": {"points": 3, "text": "Plain numbers from somebody who knows them. It is your best side."},
+      "sorry": {"points": 1},
+      "decline": {"points": 1},
+      "warm": {"points": -1}
+    }
+  },
+  "silence": "You said nothing, so they printed that you had said nothing, under a photograph of you getting into a car.",
+  "silenceLesson": "\"No comment\" is a comment. A short true sentence is nearly always better.",
+  "situations": [
+    {
+      "id": "breakfast", "title": "The breakfast sofa",
+      "lesson": "Decide the two things you want remembered before you sit down. Answer the question, then steer to one of them.",
+      "answers": [{"label": "Join in and laugh at yourself", "how": "joke"}, {"label": "Bring something and show it", "how": "show"}, {"label": "Give the figures, politely", "how": "facts"}],
+      "versions": [
+        {"body": "Breakfast television would like you for six minutes. The email says there will be a cooking segment, and asks for your shoe size.", "results": [
+          {"points": 5, "text": "You burnt the pancake and blamed nobody. It was the only clip anybody shared."},
+          {"points": 2, "text": "You had brought a model. The presenter put a spatula through it, and you took it well."},
+          {"points": -4, "text": "You explained your margins over a hot pan. The nation went to find its keys."}]},
+        {"body": "Breakfast television would like you for six minutes. Prices went up again last night, and the presenter has just interviewed a family who cannot heat their house.", "results": [
+          {"points": -7, "text": "The family had been very moving. You had a comedy apron on."},
+          {"points": -3, "text": "It was a good demonstration of something nobody watching could afford."},
+          {"points": 5, "text": "You said what bills had done to your own staff, and what you had done about it. It was short, and it was true."}]}
+      ]
+    },
+    {
+      "id": "podcast", "title": "Three hours and two microphones",
+      "lesson": "Nothing is off the record because the chairs are comfortable. In a long interview, tiredness does the talking.",
+      "answers": [{"label": "Say what you really think", "how": "blunt"}, {"label": "Tell stories against yourself", "how": "joke"}, {"label": "Send thoughtful written answers", "how": "written"}],
+      "versions": [
+        {"body": "A podcast wants you for three hours. The host has read your whole life story, likes an argument, and says proudly that they never edit.", "results": [
+          {"points": 4, "text": "You disagreed with the host for an hour, and both of you enjoyed it. So did a great many joggers."},
+          {"points": 3, "text": "The one about the caravan has been made into a cartoon."},
+          {"points": -3, "text": "The host read your answers aloud, in a voice. It took four minutes, and there were three hours to fill."}]},
+        {"body": "A podcast wants you for three hours. The last four guests all apologised within a week. The host calls this a good run.", "results": [
+          {"points": -7, "text": "In hour three you said something about your old neighbours. They have a lawyer, and now they have a hobby."},
+          {"points": -2, "text": "It was going well until one of the stories turned out to have somebody else in it."},
+          {"points": 4, "text": "You sent four good paragraphs instead. The host sulked, and everybody else read them."}]}
+      ]
+    },
+    {
+      "id": "hostile", "title": "The interview with a reputation",
+      "lesson": "Answer the hard question first, briefly. After that people will listen to whatever you came to say.",
+      "answers": [{"label": "Answer it, then steer", "how": "facts"}, {"label": "Go for the presenter", "how": "blunt"}, {"label": "Walk them round and show them", "how": "show"}],
+      "versions": [
+        {"body": "The evening news wants you live. Their first question will be about a promise you made and did not keep. The presenter's last three guests are still trending.", "results": [
+          {"points": 6, "text": "You said you had missed it, by how much, and the new date. The second question was much kinder."},
+          {"points": -6, "text": "You asked how much they earn. They told you, and then asked again about the promise."},
+          {"points": 0, "text": "It was a very good tour. They cut it to eleven seconds and kept the question."}]},
+        {"body": "The evening news wants you live. Their researcher has mixed you up with somebody else, twice, and has sent you the wrong person's crimes.", "results": [
+          {"points": 4, "text": "You corrected it calmly, with dates. The presenter thanked you, through some teeth."},
+          {"points": 2, "text": "You were sharp, you were right, and it was over quickly. Nobody enjoys being corrected at that volume."},
+          {"points": 6, "text": "You held up your own diary and invited them to look. It was hard to argue with, and rather good television."}]}
+      ]
+    },
+    {
+      "id": "award", "title": "Businessperson of the year",
+      "lesson": "Praise is a stage like any other. Ask who else will be looking at it, and what sort of year they have had.",
+      "venue": true,
+      "answers": [{"label": "Accept with a proper speech", "how": "show"}, {"label": "Take the whole team on stage", "how": "warm"}, {"label": "Decline, with thanks", "how": "decline"}],
+      "versions": [
+        {"body": "You have won an award. It weighs four kilos. Your accounts, out on the same morning, show a record year and a bonus for everybody who works for you.", "results": [
+          {"points": 4, "text": "Seven minutes, no notes, and one line people wrote down."},
+          {"points": 5, "text": "Thirty people on a stage built for four. Nobody remembers what you said, and everybody remembers them."},
+          {"points": 0, "text": "They gave it to the runner-up, who cried. You have a nice letter about it."}]},
+        {"body": "You have won an award. It weighs four kilos. Your accounts, out on the same morning, mention two hundred people who no longer work for you.", "results": [
+          {"points": -8, "text": "The picture of you holding it ran beside a picture of them holding boxes."},
+          {"points": -4, "text": "It was a shorter line on stage than last year, and people counted."},
+          {"points": 5, "text": "You said it was not the year for it, and spent the evening writing references. Somebody noticed, though not because you told them."}]}
+      ]
+    },
+    {
+      "id": "gala", "title": "A gala, for a good cause",
+      "lesson": "Do the good thing first and mention it second. If the money has not left your account, it is not news yet.",
+      "venue": true,
+      "answers": [{"label": "Hold up the big cheque", "how": "show"}, {"label": "Host the auction and make them laugh", "how": "joke"}, {"label": "Give quietly, and tell nobody", "how": "decline"}],
+      "versions": [
+        {"body": "A hospital charity wants you at its gala. Your donation went through last week, and the ward it paid for has already chosen its curtains.", "results": [
+          {"points": 4, "text": "It was a large cheque and a true one. The ward sent a photograph of the curtains."},
+          {"points": 5, "text": "You sold a haircut for nine thousand pounds, and then you gave the haircut."},
+          {"points": 3, "text": "A nurse let it slip a month later. It did you more good than a cheque the size of a door."}]},
+        {"body": "A hospital charity wants you at its gala, with a cheque. Their treasurer has written three times to ask whether last year's has cleared.", "results": [
+          {"points": -8, "text": "Somebody asked the treasurer. The treasurer is a very honest person."},
+          {"points": -3, "text": "It was a funny evening, and then the treasurer got up to give the thanks, and the list of thanks was exact."},
+          {"points": 5, "text": "You paid last year's and this year's, and stayed at home. The treasurer now speaks of you warmly, which is rare."}]}
+      ]
+    },
+    {
+      "id": "documentary", "title": "The story of you, in three parts",
+      "lesson": "Whoever pays for a story is part of the story. A true account with a flaw in it is believed; a perfect one is not.",
+      "answers": [{"label": "Do it, and show the failures too", "how": "warm"}, {"label": "Ask to approve the final cut", "how": "written"}, {"label": "Say no, and mean it", "how": "decline"}],
+      "versions": [
+        {"body": "A film-maker with two awards and one cardigan wants to follow you for a year. They pay for it themselves, and will not show you anything until it is done.", "results": [
+          {"points": 5, "text": "You let them film the bad week. People said afterwards that they had not known you had bad weeks."},
+          {"points": -4, "text": "They mentioned your request in the opening minute, over quiet piano."},
+          {"points": 0, "text": "They made one about a lighthouse instead. It is very good."}]},
+        {"body": "A production company wants to make a series about you. You would be paying for it. They have suggested a slow-motion shot of you looking at the sea.", "results": [
+          {"points": -3, "text": "You were honest on camera, but the credits were honest too, and your name was in them twice."},
+          {"points": -6, "text": "You approved all three hours of it. That was the review."},
+          {"points": 4, "text": "You kept your money and your dignity. The sea is still there."}]}
+      ]
+    },
+    {
+      "id": "panel", "title": "A panel, with a jug of water",
+      "lesson": "Find out who is in the room. A room that knows the subject wants an answer, and a room that does not wants a story.",
+      "venue": true,
+      "answers": [{"label": "Go into detail, with numbers", "how": "facts"}, {"label": "Tell them what they are doing wrong", "how": "blunt"}, {"label": "Tell the story of your worst day", "how": "warm"}],
+      "versions": [
+        {"body": "Three hundred engineers, one panel and a jug of water. The questions were sent in advance, and the first has a footnote.", "results": [
+          {"points": 5, "text": "You gave the real figure, and said how it was measured. Somebody in row four closed their laptop to listen."},
+          {"points": 1, "text": "Half of them agreed, and the other half have written papers about it."},
+          {"points": -2, "text": "They listened politely, and then asked about the footnote."}]},
+        {"body": "Three hundred school leavers, one panel and a jug of water. The front row is asleep, and the head teacher has asked you to be real.", "results": [
+          {"points": -3, "text": "You showed them a chart. The second row joined the first."},
+          {"points": 2, "text": "You told them most advice was rubbish, including some of yours. They woke up for that."},
+          {"points": 6, "text": "You told them about the day it all went wrong, and what you ate afterwards. They asked questions until the bell."}]}
+      ]
+    },
+    {
+      "id": "deadline", "title": "They publish at six",
+      "lesson": "In the first hour, say what you know, what you do not, and when you will know more. Then ring your own people before they read it.",
+      "answers": [{"label": "A short holding statement now", "how": "written"}, {"label": "Ring them and say what you know", "how": "facts"}, {"label": "Ask why they never report good news", "how": "blunt"}],
+      "versions": [
+        {"body": "It is five o'clock. A reporter has a story about your company and it runs at six. You have heard nothing about it, and the person who would know is on a plane.", "results": [
+          {"points": 4, "text": "Four lines, all of them true, and the time of the next one. At eight you sent the next one."},
+          {"points": -3, "text": "You said you were sure it was nothing. The plane landed, and it was something."},
+          {"points": -6, "text": "They did report it. It is the headline."}]},
+        {"body": "It is five o'clock. A reporter has a story about your company and it runs at six. You have the whole file in front of you, and it is not as bad as they think.", "results": [
+          {"points": 1, "text": "It was safe and correct, and it went in the last paragraph, where nobody goes."},
+          {"points": 5, "text": "You read them the figures. The story got smaller while you talked, and then moved to page nine."},
+          {"points": -5, "text": "You had the answer in your hand, and gave them a quarrel instead. They printed the quarrel."}]}
+      ]
+    },
+    {
+      "id": "between-us", "title": "Just between us",
+      "lesson": "\"Off the record\" is an agreement you make before you speak. If the notebook is open, so are you.",
+      "venue": true,
+      "answers": [{"label": "Tell them the truth, as it is a nice evening", "how": "blunt"}, {"label": "Agree the terms first, then help", "how": "facts"}, {"label": "Talk about the pudding", "how": "joke"}],
+      "versions": [
+        {"body": "You are next to a journalist at dinner. They ask, just between us, what you really think of your biggest rival. Their notebook is still open beside the bread.", "results": [
+          {"points": -7, "text": "It was between you, them and their forty thousand readers."},
+          {"points": 3, "text": "They closed the notebook, wrote down the terms and kept to them. Now you know a journalist."},
+          {"points": 5, "text": "You were very funny about the pudding. It was not a story, which was the idea."}]},
+        {"body": "You are next to a journalist at dinner. They have asked nothing about you all evening. They are writing about a dangerous product and cannot get anybody in your trade to speak.", "results": [
+          {"points": 3, "text": "You said it plainly, with your name on it. Two rivals were cross, and a great many parents were not."},
+          {"points": 5, "text": "You agreed what could be quoted, then sent the test results. The product came off the shelves on Friday."},
+          {"points": -3, "text": "They smiled, and turned to the person on the other side. You thought about it all the way home."}]}
+      ]
+    },
+    {
+      "id": "leak", "title": "Somebody has leaked your message",
+      "lesson": "If you wrote it, own it and put it right with the person first. Hunting for the leaker tells everybody it was true.",
+      "answers": [{"label": "Say sorry to them, then in public", "how": "sorry"}, {"label": "Find out who leaked it", "how": "dodge"}, {"label": "Stand by every word", "how": "blunt"}],
+      "versions": [
+        {"body": "A rude message you wrote is on the front page. It is about somebody junior, who is twenty-two and has had a very bad morning.", "results": [
+          {"points": 4, "text": "You went to see them before you spoke to anybody else. They said so, when asked, which you had not expected."},
+          {"points": -6, "text": "You found the leaker. By then there were two stories, and you were the villain in both."},
+          {"points": -9, "text": "You stood by it. They stood by their lawyer."}]},
+        {"body": "A rude message you wrote is on the front page. It is about a rival twice your size, who called you worse on television last week.", "results": [
+          {"points": 1, "text": "It was gracious. Some people felt you had apologised for being funny."},
+          {"points": -4, "text": "Your office spent a week being interviewed about its printer."},
+          {"points": 3, "text": "You said that you had meant it, and that you had been polite. There were mugs with it on by the weekend."}]}
+      ]
+    },
+    {
+      "id": "rumour", "title": "A rumour about you",
+      "lesson": "Do not carry a small lie to a large crowd. Deny what is false once, clearly, when it is big enough to hurt.",
+      "answers": [{"label": "One clear denial, with proof", "how": "facts"}, {"label": "Make a joke of it", "how": "joke"}, {"label": "Leave it alone", "how": "decline"}],
+      "versions": [
+        {"body": "Somebody online says you have never read a book. The account has three followers, and one of them is the person who told you.", "results": [
+          {"points": -4, "text": "You posted a photograph of your bookshelves. Four million people now know about the rumour, and have opinions on the shelves."},
+          {"points": 1, "text": "It was a good joke. It did also introduce the rumour to several million people."},
+          {"points": 3, "text": "By Thursday it had two followers."}]},
+        {"body": "Somebody online says you are selling up and sacking everybody. It has been shared three million times. Your staff have started bringing in boxes.", "results": [
+          {"points": 5, "text": "You said no, and showed the lease you had just signed for ten more years. The boxes went back under the stairs."},
+          {"points": -6, "text": "Nobody with a box was in the mood."},
+          {"points": -6, "text": "You left it alone. Six good people left you alone as well."}]}
+      ]
+    },
+    {
+      "id": "half-true", "title": "Nearly all of it is wrong",
+      "lesson": "Never deny the whole of something when part of it is true. The true part always turns up, and it brings friends.",
+      "answers": [{"label": "Admit the true part, correct the rest", "how": "sorry"}, {"label": "Deny it", "how": "dodge"}, {"label": "Have the lawyers write", "how": "written"}],
+      "versions": [
+        {"body": "A paper has nine claims about how you treat your suppliers. Eight are nonsense. Your own finance team has put a small pencil tick beside the ninth.", "results": [
+          {"points": 4, "text": "You owned the ninth and paid the supplier that afternoon. After that, people believed you about the eight."},
+          {"points": 1, "text": "The denial held. It sounded very sure of itself.", "later": {"percent": 75, "points": -10, "text": "The pencil tick has been published. You denied nine claims, and one of them was true, so now nobody believes you about the other eight."}},
+          {"points": -3, "text": "It was a very expensive letter. They printed it beside the ninth claim."}]},
+        {"body": "A paper has nine claims about how you treat your suppliers. You have checked all nine, twice, with the suppliers. Each of them laughed.", "results": [
+          {"points": -2, "text": "You looked hard for something to be sorry about, and found something. It has confused people."},
+          {"points": 4, "text": "You said it was untrue, and nine suppliers said so too. The paper ran a correction about the size of a stamp."},
+          {"points": 2, "text": "They withdrew it. Lawyers' letters make people wonder, but this one was at least right."}]}
+      ]
+    },
+    {
+      "id": "fault", "title": "Something you made has gone wrong",
+      "lesson": "If people may be hurt, act first and explain second. If it is only annoying, fix it and keep a sense of proportion.",
+      "answers": [{"label": "Recall it all today, and say sorry", "how": "sorry"}, {"label": "Explain how to use it properly", "how": "facts"}, {"label": "Send everybody a funny note and a new one", "how": "joke"}],
+      "versions": [
+        {"body": "Your kettles are switching themselves on. Two people have burnt their hands. This morning's email says four.", "results": [
+          {"points": 6, "text": "Every kettle came back, and it cost a fortune. People said it was what they would have wanted, and bought the next one."},
+          {"points": -9, "text": "You reminded people to read the leaflet. One of them held it up on the news, in a bandage."},
+          {"points": -8, "text": "There was a pun in it. The person with the bandage read it out."}]},
+        {"body": "Your kettles have begun to whistle slightly flat. Nobody is hurt. A choir has written to complain.", "results": [
+          {"points": -2, "text": "You recalled half a million working kettles. People asked what you were not telling them."},
+          {"points": 1, "text": "It was a clear note about limescale. The choir was not moved."},
+          {"points": 5, "text": "Each one came with a tuning fork. The choir recorded it, and it is rather lovely."}]}
+      ]
+    },
+    {
+      "id": "building", "title": "Your name on a building",
+      "lesson": "A name on a wall lasts longer than the mood on the day. Look at who is standing outside.",
+      "answers": [{"label": "Cut the ribbon", "how": "show"}, {"label": "Name it after somebody else", "how": "warm"}, {"label": "Wait until the dispute is settled", "how": "written"}],
+      "versions": [
+        {"body": "A university wants to put your name on its new library. It opens on Friday, there is a brass band, and the students chose the chairs.", "results": [
+          {"points": 4, "text": "You cut the ribbon at the second go. The band played over the first."},
+          {"points": 5, "text": "It is called after the librarian who retired in June. She had to sit down on one of the chairs."},
+          {"points": -2, "text": "Nobody could find a dispute. They have begun to wonder whether you have one."}]},
+        {"body": "A university wants to put your name on its new library. In the picture they sent, there are people outside it with placards. They are the cleaners, and they have not had a rise in four years.", "results": [
+          {"points": -7, "text": "You cut the ribbon. In the photograph, you appear to be cutting the cleaners."},
+          {"points": 0, "text": "It was a kind thought, and it is still a building people are standing outside."},
+          {"points": 5, "text": "You wrote that you would come when it was settled. It was settled on Tuesday."}]}
+      ]
+    },
+    {
+      "id": "late-night", "title": "Twenty to two in the morning",
+      "lesson": "Sleep is the cheapest adviser there is. If it is still a good idea at breakfast, it will still be a good idea.",
+      "answers": [{"label": "Post it now", "how": "blunt"}, {"label": "Post a picture of the dog instead", "how": "joke"}, {"label": "Save it, and go to bed", "how": "decline"}],
+      "versions": [
+        {"body": "You cannot sleep, and you have written something rather brilliant about your own company's share price. It has a number in it.", "results": [
+          {"points": -10, "text": "There are rules about numbers. The people who look after them had also been awake."},
+          {"points": 2, "text": "The dog has had more kind words tonight than you have had all year."},
+          {"points": 3, "text": "At breakfast you read it again, quietly, and then deleted it, quietly."}]},
+        {"body": "You cannot sleep, and you have written something rather brilliant about how badly your train company treats people. You have the ticket, the time and a photograph.", "results": [
+          {"points": 4, "text": "By morning the train company had rung you, and by lunch it had rung everybody else who was stuck."},
+          {"points": 1, "text": "It is a good dog. The trains are as they were."},
+          {"points": 0, "text": "At breakfast it was still brilliant, and by lunch somebody else had said it."}]}
+      ]
+    },
+    {
+      "id": "inquiry", "title": "An inquiry would like a word",
+      "lesson": "An empty chair speaks for you, and it is not on your side. Turn up, bring the documents, and say when you do not know.",
+      "answers": [{"label": "Go, and bring the documents", "how": "facts"}, {"label": "Send your deputy with a statement", "how": "written"}, {"label": "Call it a circus", "how": "blunt"}],
+      "versions": [
+        {"body": "Members of Parliament are looking into your trade, and have asked for you by name. They have put out a chair with your name on it, facing the cameras.", "results": [
+          {"points": 5, "text": "Three hours, eleven documents, and you said \"I do not know, I will find out\" twice. Then you found out."},
+          {"points": -6, "text": "Your deputy was excellent. The photograph was of the chair."},
+          {"points": -7, "text": "You called it a circus. They asked you to come and see the lions."}]},
+        {"body": "A committee is looking into parking near your office. It has asked for \"you or somebody who knows about the bollards\".", "results": [
+          {"points": 0, "text": "You came yourself, with a file. They were flattered, then puzzled, and it went on until eight."},
+          {"points": 4, "text": "You sent the person who knows about the bollards. They were so good that they have been asked back."},
+          {"points": -4, "text": "It was quite a small committee, and one of them was in tears."}]}
+      ]
+    },
+    {
+      "id": "critic", "title": "A bad review",
+      "lesson": "A critic who is right is free advice. Thank them, change it, and let somebody else mention that you did.",
+      "answers": [{"label": "Reply, point by point", "how": "facts"}, {"label": "Read the worst bits aloud, on video", "how": "joke"}, {"label": "Ask them in to help you fix it", "how": "warm"}],
+      "versions": [
+        {"body": "A customer has written two thousand careful words on what is wrong with your best product. You have read it four times. The annoying part is page three, where they are right.", "results": [
+          {"points": -2, "text": "You were right on eleven points. They were right on page three."},
+          {"points": 1, "text": "You read page three beautifully. People are now asking about page three."},
+          {"points": 6, "text": "They came in on a Tuesday with a folder. It is fixed, and they have written two thousand words about that."}]},
+        {"body": "A critic calls your best product \"a doorstop with ambitions\". They have reviewed it from a photograph, and say so.", "results": [
+          {"points": 0, "text": "You listed its features. They listed some doorstops."},
+          {"points": 5, "text": "You read it aloud and then used it to hold a door open. You have sold out."},
+          {"points": -1, "text": "They came, ate the biscuits and stood by the review."}]}
+      ]
+    },
+    {
+      "id": "partner-post", "title": "{partner} has posted something", "needs": "partner",
+      "lesson": "A partner is a person with their own opinions, not a department. Correct a fact, and leave an opinion alone.",
+      "answers": [{"label": "Say they are entitled to their view", "how": "warm"}, {"label": "Correct the fact, together", "how": "facts"}, {"label": "Say their account was hacked", "how": "dodge"}],
+      "versions": [
+        {"body": "{partner} has told the internet that your newest shop is ugly. Your phone is ringing. {partner} has seen the plans, and is not sorry.", "results": [
+          {"points": 5, "text": "You said you had been hearing about it for a year. People liked you both rather more."},
+          {"points": -1, "text": "You put out a joint note about sight lines. {partner} still thinks it is ugly."},
+          {"points": 1, "text": "People believed it for a day or so.", "later": {"percent": 80, "points": -9, "text": "{partner} was asked about the hacking, and is a poor liar. It was the shop, and now it is also the fib."}}]},
+        {"body": "{partner} has told the internet that your company gives away half its profits. It gives a tenth. {partner} had the right idea and the wrong number.", "results": [
+          {"points": -4, "text": "It is not really a matter of opinion, and people with calculators said so."},
+          {"points": 5, "text": "The two of you put the right number up within the hour. A tenth sounded better for having been corrected."},
+          {"points": 1, "text": "It sounded just about possible.", "later": {"percent": 80, "points": -9, "text": "It turns out that nobody hacked anything. There was a wrong number, and then there was a lie about it."}}]}
+      ]
+    },
+    {
+      "id": "partner-invited", "title": "They want {partner}, not you", "needs": "partner",
+      "lesson": "Read whose name is on the invitation. Being good at somebody else's moment is a skill, and people do notice.",
+      "venue": true,
+      "answers": [{"label": "Go along and hold the coats", "how": "warm"}, {"label": "Offer to say a few words", "how": "show"}, {"label": "Stay at home", "how": "decline"}],
+      "versions": [
+        {"body": "{partner} is being honoured for years of work that had nothing to do with you. The invitation says \"and guest\".", "results": [
+          {"points": 5, "text": "You held two coats and a plant. A photographer caught you beaming at the wrong moment, which was the right one."},
+          {"points": -6, "text": "You said a few words. There were a great many of them, and they were about you."},
+          {"points": -3, "text": "{partner} said it was fine. The empty seat beside them was in every picture."}]},
+        {"body": "{partner} is running a quiet reunion for old colleagues. No press, and {partner} has asked twice whether you would mind terribly not coming.", "results": [
+          {"points": -3, "text": "You came anyway, and so did the four people who follow you with cameras."},
+          {"points": -5, "text": "It was a reunion of twelve people. You used a microphone."},
+          {"points": 4, "text": "You stayed in and fixed the shelf. {partner} told somebody, and it got about."}]}
+      ]
+    },
+    {
+      "id": "grown-child", "title": "Your eldest has opinions", "needs": "child",
+      "lesson": "Grown children speak for themselves. Say you are listening, and then do whatever they were right about.",
+      "answers": [{"label": "Say they have a point, and act on it", "how": "warm"}, {"label": "Explain how it really works", "how": "facts"}, {"label": "Say nothing, and ring them", "how": "decline"}],
+      "versions": [
+        {"body": "Your eldest, grown up now, has written that people like you should pay their tenants' repairs sooner. The post mentions rent, a boiler and you by name.", "results": [
+          {"points": 6, "text": "You said it was a fair point, and the boiler was done on Monday. Your eldest liked the post, which is the highest honour there is."},
+          {"points": -5, "text": "You explained the economics of boilers. The tenant with the boiler replied."},
+          {"points": 1, "text": "You had a good talk. The boiler was mentioned again on Thursday."}]},
+        {"body": "Your eldest, grown up now, has been photographed asleep at their own graduation. A paper calls it \"the lazy rich\". They had been up all night with a sick friend, and would rather nobody knew.", "results": [
+          {"points": -3, "text": "You agreed with the paper that they should have been awake. That was not the point they had, or wanted."},
+          {"points": -5, "text": "You told everybody about the friend. Now two people are cross with you, and one of them is ill."},
+          {"points": 5, "text": "You said nothing and rang them. The friend told the story in the end, and told it better."}]}
+      ]
+    },
+    {
+      "id": "school-gate", "title": "At the school gate", "needs": "young",
+      "lesson": "A child's privacy is not yours to spend. Protecting it is never the wrong answer.",
+      "answers": [{"label": "Ask them to leave the children out of it", "how": "written"}, {"label": "Smile, and do the family portrait", "how": "show"}, {"label": "Put up your own picture first", "how": "warm"}],
+      "versions": [
+        {"body": "A magazine has a picture of your youngest at the school gate, and would like a nice family portrait to go with it.", "results": [
+          {"points": 6, "text": "One firm letter, and the picture was dropped. Several other parents asked for a copy of the letter."},
+          {"points": -6, "text": "It was a lovely portrait. By Monday the whole school had seen it, and your youngest did not want to go in."},
+          {"points": -5, "text": "You meant to get in first. Now there are two pictures."}]},
+        {"body": "Your youngest has won a prize for a very large marrow. The local paper would like the whole family, the marrow and the name of the school.", "results": [
+          {"points": 5, "text": "You suggested just the marrow. It made the front page, looking composed."},
+          {"points": -4, "text": "The marrow was charming. The name of the school was in the caption, and there have been visitors."},
+          {"points": -4, "text": "It was a proud moment, with the school badge in it, in front of four million people."}]}
+      ]
+    }
+  ],
+  "news": {
+    "partnerSteady": [
+      "Somebody rang {partner} for a quote about you, and got a recipe. The story was dropped.",
+      "{partner} told an interviewer that you still do the bins. People were charmed.",
+      "{partner} read your speech last night and took out the second half. It went very well."
+    ],
+    "partnerLoose": [
+      "{partner} told a stranger on a train what you really think of the mayor. The stranger was the mayor's brother.",
+      "{partner} has had words with a neighbour about a hedge. There is a recording.",
+      "{partner} answered one of your critics overnight, at length, and mostly in capitals."
+    ],
+    "childGood": [
+      "Your eldest was seen queueing for a bus and holding it for somebody. It got about.",
+      "Your eldest has started at the bottom of somebody else's company, and did not mention you once. Somebody else did."
+    ],
+    "childBad": [
+      "Your eldest asked a waiter whether they knew who you were. The waiter did, and has now told everybody.",
+      "Your eldest has parked your car across a lifeboat station. Nobody was at sea, happily."
+    ]
+  }
+}

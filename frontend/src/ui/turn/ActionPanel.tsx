@@ -21,7 +21,7 @@ export function ActionPanel({ state, me, moving }: Props) {
   const stage = moving ? 'moving' : state.phase
   const key = `${state.turnNo}-${stage}-${state.card?.id ?? ''}`
   const needed = useMyMove()
-  const news = state.card?.approach?.reveal?.kind ?? state.card?.approach?.check?.title
+  const news = state.card?.approach?.reveal?.kind ?? state.card?.approach?.check?.title ?? state.card?.publicity?.outcome?.text
 
   useEffect(() => { content.current?.scrollTo(0, 0) }, [key, news])
 

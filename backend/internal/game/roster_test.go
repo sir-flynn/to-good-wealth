@@ -127,6 +127,7 @@ func TestRematchKeepsChoices(t *testing.T) {
 	p.Pos = g.plotOf(dream) - 1
 	g.moveOuter(p, 2)
 	do(t, g, p, Action{Type: "buy"})
+	g.finish()
 	equal(t, "winner", g.state.WinnerID, p.ID)
 	equal(t, "pending", len(g.Pending()), 0)
 	refused(t, g.Rematch("p1"))
@@ -137,6 +138,8 @@ func TestRematchKeepsChoices(t *testing.T) {
 	equal(t, "dream", again.DreamID, dream)
 	equal(t, "stamps", len(again.Stamps), 0)
 	equal(t, "winner cleared", g.state.WinnerID, "")
+	equal(t, "scores cleared", len(g.state.Scores), 0)
+	equal(t, "nothing closing", g.state.Closing == nil, true)
 	must(t, g.Start("p0"))
 	if g.state.Log[0].Seq <= seq {
 		t.Fatal("log numbers must keep rising across a rematch")
@@ -160,6 +163,7 @@ func TestTheResultSurvivesTheWinnerLeaving(t *testing.T) {
 	p.Pos = g.plotOf(p.DreamID) - 1
 	g.moveOuter(p, 1)
 	do(t, g, p, Action{Type: "buy"})
+	g.finish()
 	g.RemovePlayer(p.ID)
 	equal(t, "phase", g.state.Phase, phaseOver)
 	equal(t, "winner", g.state.WinnerID, p.ID)

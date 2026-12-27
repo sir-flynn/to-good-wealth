@@ -392,6 +392,13 @@
   "lng": -0.6166
  },
  {
+  "id": "estelle-manor",
+  "name": "Estelle Manor",
+  "category": "hotel",
+  "lat": 51.7961,
+  "lng": -1.4337
+ },
+ {
   "id": "the-grove",
   "name": "The Grove",
   "category": "hotel",

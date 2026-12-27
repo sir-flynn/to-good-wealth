@@ -27,17 +27,26 @@ describe('the win screen', () => {
 
   it('names the winner and lists everyone', () => {
     const page = won([me, bea])
-    expect(page).toContain('Bea bought Starbonne')
+    expect(page).toContain('Bea wins')
     expect(page).toContain('Won with')
     expect(page).toContain('Play again together')
   })
   it('stays useful once the winner has left', () => {
     const page = won([me])
-    expect(page).toContain('Bea bought Starbonne')
+    expect(page).toContain('Bea wins')
     expect(page).toContain('The winner has left the table.')
     expect(page).toContain('Marlowe')
     expect(page).toContain('Play again together')
     expect(page).toContain('Leave')
+  })
+  it('says where everybody\'s points came from', () => {
+    const scores = [
+      { playerId: 'bea', name: 'Bea', freedom: 20, dream: 60, stamps: 33, reputation: 71, total: 184 },
+      { playerId: 'me', name: 'Marlowe', freedom: 0, dream: 0, stamps: 9, reputation: 0, total: 9 },
+    ]
+    const page = won([me, bea], { scores, winner: { ...winner, points: 184 } })
+    for (const words of ['Bea wins with 184 points', '60 for the dream, 71 for reputation, 33 for stamps and 20 for leaving The Grind', 'Marlowe, 9 points']) expect(page).toContain(words)
+    expect(page.indexOf('Bea, 184')).toBeLessThan(page.indexOf('Marlowe, 9'))
   })
   it('survives knowing nothing about the winner, or the host', () => {
     const page = won([me], { winner: null, hostId: 'gone' })
@@ -143,6 +152,31 @@ describe('cards', () => {
     }
     expect(turn([])).not.toContain('Check out')
     expect(turn([{ text: 'Lovely towels.' }])).toContain('Check out, save £1,600 a month')
+  })
+  it('a brush with the public hides which answer is best, then says how it went', () => {
+    const answers = ['Post it now', 'Go to bed']
+    const asked = card({ kind: 'publicity', title: 'Twenty to two', body: 'It has a number in it.', publicity: { answers } })
+    const page = show(asked)
+    for (const words of ['It has a number in it.', ...answers]) expect(page).toContain(words)
+    expect(page).not.toMatch(/Continue|eputation/)
+    const outcome = { chosen: 0, change: -10, reputation: 30, text: 'There are rules.', style: 'It alarmed people.', notes: ['People remembered.'], lesson: 'Sleep.' }
+    const told = { ...asked, taken: true, publicity: { answers, outcome } }
+    for (const words of ['goes down by 10, to 30', 'You chose: post it now', 'There are rules.', 'It alarmed people.', 'People remembered.', 'Sleep.', 'Continue']) expect(show(told)).toContain(words)
+    const watched = read(<CardStage card={told} state={state([me, bea], { turnId: 'bea', waiting: ['bea'] })} me={me} {...idle} />)
+    expect(watched).toContain('Bea: reputation -10, to 30')
+  })
+  it('somebody new comes with what you noticed, and a choice at the start of a turn', () => {
+    const sam = { name: 'Sam', job: 'vet', status: 'seeing' as const, since: 1, clues: ['Sam mends coats.'], wedding: 1000 }
+    const met = show(card({ kind: 'meeting', title: 'Sam, a vet', cashflow: 900, partner: sam }))
+    for (const words of ['Sam mends coats.', '£900 came in', 'See them again', 'Leave it there']) expect(met).toContain(words)
+    const turn = (patch: Partial<Player>) => {
+      const who = player({ partner: sam, style: 'recluse', ...patch })
+      return read(<ActionPanel state={state([who], { phase: 'roll', turnNo: 5 })} me={who} moving={false} />)
+    }
+    for (const words of ['Marry Sam, £1,000', 'Part, kindly', 'people would call you a recluse']) expect(turn({})).toContain(words)
+    const wed = turn({ partner: { ...sam, status: 'married', since: 5, truths: ['Sam is steady.'] } })
+    expect(wed).toContain('Sam is steady.')
+    expect(wed).not.toContain('Part, kindly')
   })
   it('several things to sell still leave a way to decline', () => {
     const owner = player({ holdings: [holding(), holding({ id: 'h2' })] })

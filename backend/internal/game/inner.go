@@ -21,6 +21,7 @@ func (g *Game) innerPayday(p *Player) int {
 	g.tallyDeal(p)
 	p.notePayday()
 	g.monthInHotel(p) // first, so that anything it brings in helps to pay the bill
+	g.monthTogether(p)
 	g.log(p.ID, fmt.Sprintf("Payday for %s: %s.", p.Name, pounds(flow)))
 	if flow >= 0 {
 		p.Cash += flow
@@ -36,6 +37,9 @@ func (g *Game) landInner(p *Player, paid int) {
 	case kindOpportunity:
 		g.state.Phase = phaseChoose
 	case kindPayday:
+		if paid >= 0 && g.meet(p, paid) {
+			return
+		}
 		card := momentCard(kind, "payday")
 		if paid < 0 {
 			card = momentCard(kind, "shortPayday")

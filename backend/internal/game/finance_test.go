@@ -55,6 +55,7 @@ func TestNoBankWhileChoosingOrInTheGoodLife(t *testing.T) {
 func TestPaydayPassingAndLanding(t *testing.T) {
 	g := table(t, 2)
 	p := current(g)
+	p.Partner = &Partner{Status: partnerSeeing, Clues: make([]string, mostClues)} // so that nobody new turns up
 	p.Pos = 7
 	g.moveInner(p, 2)
 	equal(t, "passed", p.Cash, 6_000)

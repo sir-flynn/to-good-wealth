@@ -25,6 +25,9 @@ CATEGORIES = {
     "Other Places": "landmark",
 }  # AirBnB's is left out on purpose: private homes stay off the board.
 EXCLUDED = {"Invisible House"}  # a dream, not a hotel
+ADDED = [
+    {"id": "estelle-manor", "name": "Estelle Manor", "category": "hotel", "lat": 51.7961, "lng": -1.4337},
+]  # not on the map yet
 RENAMED = {
     "5 The Piazza - Head for bathroom and knock on mirror": "5 The Piazza",
     "ITC Grand Bharat, Delhi NCR- LEED Platinum all suite luxury retreat": "ITC Grand Bharat",
@@ -60,6 +63,7 @@ def places(root, excluded):
             elif "knock on the mirror" in note:
                 place["note"] = "Knock on the mirror to get in."
             yield place
+    yield from ADDED
 
 
 if __name__ == "__main__":

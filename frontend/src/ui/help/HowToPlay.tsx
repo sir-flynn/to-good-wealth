@@ -12,7 +12,10 @@ const STEPS = [
   { title: 'Think about later', text: 'Your job comes with a pension. Under Money and loans you can put part of your salary away each payday, and your employer adds to it. It grows, but it is locked until you leave The Grind, and until then it buys nothing.' },
   { title: 'Live in a hotel, for a while', text: 'A hotel may offer you a residency. You pay every month until you check out. With a good reason to be there, the first month or two can lead to work or, in The Good Life, to passport stamps. After that you are mostly paying for the towels.' },
   { title: 'Enjoy The Good Life', text: 'The outer ring has bigger paydays, stakes in hotels, and places worth going. You can visit them on the way round.' },
-  { title: 'Buy your dream', text: 'You need its deposit, or the money to set aside for it, in cash, and enough passport stamps. Reach or pass its space with both and it is yours. First to do it wins.' },
+  { title: 'Buy your dream', text: 'You need its deposit, or the money to set aside for it, in cash, and enough passport stamps. Reach or pass its space with both and it is yours. The game is not over yet.' },
+  { title: 'Meet somebody, or do not', text: 'On a payday you may meet somebody. See them for a while and you notice things: how they are with money, with secrets and with a crowd. Most of what you notice is typical of them. Marry at the start of any turn, or part. The right person saves you a little now, and a lot of trouble once you are well known. Staying single costs you nothing.' },
+  { title: 'Look after your name', text: 'Once you have your dream, people know who you are. Wherever you land, somebody wants an interview, a favour or an explanation. How you have played decides what sort of public figure you are, and the same answer goes down differently from each. Read the card closely: a small detail usually settles it. Your partner and your grown children get noticed too.' },
+  { title: 'Most points wins', text: 'After the first dream, everybody plays at least eight more rounds, and until nobody is left in The Grind, but never more than 14. Leaving The Grind is worth 20 points, each stamp 3, your dream 10 for every £1m of its price, and your reputation up to 100.' },
 ]
 
 const SPACES: { icon: IconName; text: string }[] = [
@@ -21,6 +24,8 @@ const SPACES: { icon: IconName; text: string }[] = [
   { icon: 'kind:market', text: 'Market. A buyer may want something you own.' },
   { icon: 'kind:approach', text: 'A stranger with an offer. They may turn up at the market when there is nothing to sell. Some are genuine and some are scams, so weigh up the clues, and pay for a check if you are not sure.' },
   { icon: 'kind:company', text: 'Company. Start a business, grow it, and ring the bell when it joins the stock market. Not every year is a good one.' },
+  { icon: 'kind:meeting', text: 'Somebody new. They may turn up on a payday while you are single.' },
+  { icon: 'kind:publicity', text: 'In the public eye. Once you have your dream, this is what every space brings.' },
   { icon: 'kind:splurge', text: 'Splurge. Pay for a treat and earn a passport stamp. Now and then a hotel asks you to stay for longer.' },
   { icon: 'kind:bill', text: 'Bill. It has to be paid.' },
   { icon: 'kind:giving', text: 'Giving. Give some away, then roll extra dice for three turns.' },

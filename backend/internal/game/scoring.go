@@ -1,0 +1,98 @@
+package game
+
+import (
+	"cmp"
+	"fmt"
+	"slices"
+)
+
+const (
+	// Once somebody has their dream, the table plays on for at least this many more rounds and at most this many.
+	leastRounds = 8
+	mostRounds  = 14
+
+	freedomPoints   = 20
+	stampPoints     = 3
+	dreamPointPound = 100_000 // of a dream's price for each point, so that dearer dreams, which need fewer stamps, come out level
+)
+
+// dreamCome gives a player their dream. The first one to be bought starts the clock on the end of the game.
+func (g *Game) dreamCome(p *Player) {
+	s := &g.state
+	p.DreamTurn = s.TurnNo
+	g.becomeKnown(p)
+	g.log(p.ID, fmt.Sprintf("%s bought %s.", p.Name, s.Card.Title))
+	if s.Closing == nil {
+		s.Closing = &Closing{Least: leastRounds, Most: mostRounds}
+		g.shortenClosing()
+	}
+}
+
+// closeRound counts a round of the table down, and ends the game when it is time.
+func (g *Game) closeRound() bool {
+	c := g.state.Closing
+	if c == nil {
+		return false
+	}
+	c.Least, c.Most = max(0, c.Least-1), c.Most-1
+	allFree := !slices.ContainsFunc(g.state.Players, func(p *Player) bool { return p.Ring == ringInner })
+	if c.Most > 0 && (c.Least > 0 || !allFree) {
+		return false
+	}
+	g.finish()
+	return true
+}
+
+func (p *Player) score(g *Game) Score {
+	s := Score{PlayerID: p.ID, Name: p.Name, Stamps: len(p.Stamps) * stampPoints}
+	if p.Ring == ringOuter {
+		s.Freedom = freedomPoints
+	}
+	if p.Fame != nil {
+		s.Dream, s.Reputation, s.Style = g.dream(p.DreamID).Price/dreamPointPound, p.Fame.Reputation, p.Fame.Name
+	}
+	s.Total = s.Freedom + s.Stamps + s.Dream + s.Reputation
+	return s
+}
+
+// keepScore puts everybody in order, best first, from the moment the end is in sight. Level scores go to the better reputation, then to
+// whoever had their dream first, then to the most cash.
+func (g *Game) keepScore() {
+	s := &g.state
+	if s.Closing == nil || !g.inPlay() {
+		return
+	}
+	order := slices.Clone(s.Players)
+	scores := map[string]Score{}
+	for _, p := range order {
+		scores[p.ID] = p.score(g)
+	}
+	slices.SortStableFunc(order, func(a, b *Player) int {
+		return cmp.Or(
+			cmp.Compare(scores[b.ID].Total, scores[a.ID].Total),
+			cmp.Compare(scores[b.ID].Reputation, scores[a.ID].Reputation),
+			cmp.Compare(a.dreamOrder(), b.dreamOrder()),
+			cmp.Compare(b.Cash, a.Cash),
+		)
+	})
+	s.Scores = make([]Score, 0, len(order))
+	for _, p := range order {
+		s.Scores = append(s.Scores, scores[p.ID])
+	}
+}
+
+func (p *Player) dreamOrder() int {
+	if p.DreamTurn == 0 {
+		return 1 << 30
+	}
+	return p.DreamTurn
+}
+
+func (g *Game) finish() {
+	g.keepScore()
+	s := &g.state
+	best := g.player(s.Scores[0].PlayerID)
+	s.Phase, s.WinnerID, s.Card, s.Waiting = phaseOver, best.ID, nil, []string{}
+	s.Winner = &Winner{Name: best.Name, DreamID: best.DreamID, Bought: best.Fame != nil, Stamps: slices.Clone(best.Stamps), Points: s.Scores[0].Total}
+	g.log(best.ID, fmt.Sprintf("%s wins with %d points.", best.Name, s.Scores[0].Total))
+}

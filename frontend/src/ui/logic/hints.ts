@@ -12,6 +12,7 @@ export function rollHint(me: Player, state: GameState): string {
     if (passive === 0) return 'Roll to move. Buy things that pay you every month until they cover your expenses.'
     return `Roll to move. Another ${money(gap)} a month of passive income gets you out of The Grind.`
   }
+  if (me.fame) return 'Roll to move. Wherever you land, somebody will want something from you.'
   const dream = dreamOf(state, me)
   if (!dream) return 'Roll to move.'
   const gap = dreamGap(me, dream)

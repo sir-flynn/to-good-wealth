@@ -7,7 +7,7 @@ import { dreamGap, dreamOf } from './progress'
 
 export interface CardMoves {
   /** What this player may say yes to, if anything. */
-  accept: 'offer' | 'shares' | 'dream' | null
+  accept: 'offer' | 'shares' | 'dream' | 'answer' | null
   sells: Holding[]
   /** Wording of the button that finishes with the card; null once this player has answered. */
   finish: string | null
@@ -18,9 +18,10 @@ export const onOwnDream = (state: GameState, me: Player) => state.outer[me.pos]?
 function acceptable(card: Card, state: GameState, me: Player): CardMoves['accept'] {
   if (state.turnId !== me.id || card.taken || lost(card) || card.approach?.reveal) return null
   if (card.kind === 'shares') return 'shares'
+  if (card.publicity) return 'answer'
   if (card.kind === 'dream') {
     const dream = dreamOf(state, me)
-    if (!dream || !onOwnDream(state, me)) return null
+    if (!dream || me.fame || !onOwnDream(state, me)) return null
     const gap = dreamGap(me, dream)
     return gap.cash === 0 && gap.stamps === 0 ? 'dream' : null
   }

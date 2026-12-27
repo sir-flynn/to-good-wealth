@@ -42,7 +42,7 @@ type residencyContent struct {
 }
 
 // roomRates are the few hotels with a range of their own: the cheapest room, then the best suite, for one night.
-var roomRates = map[string][2]int{"the-grove": {400, 2_000}}
+var roomRates = map[string][2]int{"the-grove": {400, 2_000}, "estelle-manor": {450, 1_600}}
 
 func roomRate(p Place) (room, suite int) {
 	if r, ok := roomRates[p.ID]; ok {

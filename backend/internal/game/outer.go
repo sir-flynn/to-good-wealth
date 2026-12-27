@@ -2,7 +2,6 @@ package game
 
 import (
 	"fmt"
-	"slices"
 )
 
 // escapeIfFree moves a player to The Good Life once their assets cover every outgoing.
@@ -32,8 +31,9 @@ func (g *Game) moveOuter(p *Player, steps int) {
 			p.Cash += paid
 			g.log(p.ID, fmt.Sprintf("Payday for %s: %s.", p.Name, pounds(paid)))
 			g.monthInHotel(p)
+			g.monthTogether(p)
 		}
-		if space.DreamID == p.DreamID && g.canBuyDream(p) {
+		if p.Fame == nil && space.DreamID == p.DreamID && g.canBuyDream(p) {
 			break
 		}
 	}
@@ -48,9 +48,13 @@ func (g *Game) canBuyDream(p *Player) bool {
 // landOuter acts on the space the player stopped at; paid is the latest payday, for a landing on one.
 func (g *Game) landOuter(p *Player, paid int) {
 	space := &g.state.Outer[p.Pos]
+	if p.Fame != nil {
+		g.invite(p, space)
+		return
+	}
 	switch space.Kind {
 	case kindPayday:
-		if g.offerResidency(p, paid) {
+		if g.offerResidency(p, paid) || g.meet(p, paid) {
 			return
 		}
 		card := momentCard(kindPayday, "goodPayday")
@@ -88,11 +92,4 @@ func (g *Game) landDream(p *Player, space *Space) {
 	card := momentCard(kindDream, name)
 	card.Title, card.Cost = space.Label, space.Price
 	g.show(p, card)
-}
-
-func (g *Game) win(p *Player) {
-	s := &g.state
-	s.Phase, s.WinnerID, s.Waiting = phaseOver, p.ID, []string{}
-	s.Winner = &Winner{Name: p.Name, DreamID: p.DreamID, Stamps: slices.Clone(p.Stamps)}
-	g.log(p.ID, fmt.Sprintf("%s bought %s and wins.", p.Name, s.Card.Title))
 }

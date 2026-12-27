@@ -9,6 +9,7 @@ export function IncomeAndExpenses({ me }: { me: Player }) {
     { label: 'Tax', value: money(me.tax), explain: 'Taken from your salary before you see it. In this game it stays the same all the way through.' },
     { label: 'Living costs', value: money(me.living), explain: 'Rent, food, heating and everything else it takes to be you for a month.' },
     ...(me.children > 0 ? [{ label: plural(me.children, 'child', 'children'), value: money(me.children * me.perChild) }] : []),
+    ...(me.partner?.monthly ? [{ label: me.partner.monthly < 0 ? `Shared with ${me.partner.name}` : `${me.partner.name}'s tastes`, value: money(me.partner.monthly), explain: me.partner.monthly < 0 ? 'Two people who are careful share one rent and one boiler, so you each spend less.' : 'Your partner likes nice things. It is part of what you spend each month now.' }] : []),
     ...me.loans.map((loan) => ({ label: `${loan.name} payment`, value: money(loan.payment) })),
     ...(me.insurance?.policies ?? []).filter(({ left }) => left > 0).map(({ name, premium }) => ({ label: name, value: money(premium), explain: 'Your insurance premium, until the last payment is made.' })),
     ...(me.residency?.months.length ? [{ label: me.residency.place.name, value: money(me.residency.cost), explain: 'Your hotel. It comes out of every payday until you check out, which you can do at the start of your turn.' }] : []),

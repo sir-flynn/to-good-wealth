@@ -38,6 +38,8 @@ const KINDS: Record<CardKind, IconPaths> = {
   approach: { stroke: 'M12 24 H88 V78 H12 Z M12 24 L50 56 L88 24' },
   venture: bell,
   residency: bell,
+  meeting: { stroke: `${circle(38, 56, 22)} ${circle(62, 56, 22)} M50 14 V26 M38 18 L42 28 M62 18 L58 28` },
+  publicity: { stroke: 'M38 20 C38 6 62 6 62 20 V44 C62 58 38 58 38 44 Z M24 42 C24 78 76 78 76 42 M50 70 V88 M34 88 H66' },
 }
 
 const CATEGORIES: Record<PlaceCategory, IconPaths> = {

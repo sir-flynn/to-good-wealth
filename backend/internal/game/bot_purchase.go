@@ -30,6 +30,8 @@ func (g *Game) botPurchase(p *Player, card *Card) Action {
 		worthIt = g.botResidency(p, card)
 	case kindDream:
 		worthIt = true
+	case kindMeeting:
+		worthIt = botMeeting(card)
 	}
 	if worthIt {
 		return accept

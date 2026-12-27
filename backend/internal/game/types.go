@@ -174,7 +174,13 @@ type Player struct {
 	Residency *Residency `json:"residency,omitempty"` // the hotel they are living in
 	PastStay  *Residency `json:"pastStay,omitempty"`  // the last one they left
 
+	Partner   *Partner `json:"partner,omitempty"`   // whoever they are seeing or have married
+	Style     string   `json:"style"`               // the public figure they would make, as they have played so far
+	Fame      *Fame    `json:"fame,omitempty"`      // their public life, once they have their dream
+	DreamTurn int      `json:"dreamTurn,omitempty"` // when they bought it
+
 	habits habits // this turn's, for the bank to judge at the start of the next
+	deeds  deeds  // this game's, for the public to judge once they have their dream
 }
 
 // Credit is what the bank makes of a player. The score sets what their bank loan costs.
@@ -226,6 +232,70 @@ type Card struct {
 	Approach *Approach `json:"approach,omitempty"`
 
 	Residency *Residency `json:"residency,omitempty"`
+
+	Partner   *Partner   `json:"partner,omitempty"` // on a meeting
+	Publicity *Publicity `json:"publicity,omitempty"`
+}
+
+// Partner is somebody a player has met, is seeing or has married. What they are really like stays with the engine until the wedding.
+type Partner struct {
+	Name    string   `json:"name"`
+	Job     string   `json:"job"`
+	Status  string   `json:"status"` // seeing or married
+	Since   int      `json:"since"`
+	Clues   []string `json:"clues"`   // what the player has noticed, oldest first
+	Wedding int      `json:"wedding"` // what getting married would cost today
+	// Once married: what they turned out to be like, and what they add to monthly expenses. Below zero, it saves.
+	Truths  []string `json:"truths,omitempty"`
+	Monthly int      `json:"monthly,omitempty"`
+
+	character
+}
+
+// Publicity is a brush with the public. Which answer is best depends on the words of the card and on who is answering.
+type Publicity struct {
+	Answers []string `json:"answers"`
+	Outcome *Outcome `json:"outcome,omitempty"`
+}
+
+// Outcome is how an answer went down, sent once the player has given it.
+type Outcome struct {
+	Chosen     int      `json:"chosen"` // -1 for saying nothing
+	Change     int      `json:"change"`
+	Reputation int      `json:"reputation"`
+	Text       string   `json:"text"`
+	Style      string   `json:"style,omitempty"` // how it sounded coming from this kind of public figure
+	Notes      []string `json:"notes"`           // what else made it better or worse
+	Lesson     string   `json:"lesson"`
+}
+
+// Fame is the public life of a player who has their dream.
+type Fame struct {
+	Reputation int          `json:"reputation"` // 0 to 100
+	Style      string       `json:"style"`
+	Name       string       `json:"name"`  // of the style, for people
+	About      string       `json:"about"` // what suits it
+	Why        string       `json:"why"`
+	Since      int          `json:"since"`
+	News       *FameNews    `json:"news,omitempty"` // since their last turn
+	Past       []Appearance `json:"past"`           // newest last
+
+	manners  []string // of every answer so far
+	met      []string // situations they have been in
+	mistakes int
+	due      []owed
+}
+
+type FameNews struct {
+	Text   string `json:"text"`
+	Change int    `json:"change"`
+}
+
+type Appearance struct {
+	Turn   int    `json:"turn"`
+	Title  string `json:"title"`
+	Change int    `json:"change"`
+	Lesson string `json:"lesson"`
 }
 
 // Residency is a long stay in a hotel: on offer on a card, under way, or over. The bill comes every payday, whatever the month leads to.
@@ -410,7 +480,27 @@ type FreshStart struct {
 type Winner struct {
 	Name    string  `json:"name"`
 	DreamID string  `json:"dreamId"`
+	Bought  bool    `json:"bought"` // whether they had their dream
 	Stamps  []Stamp `json:"stamps"`
+	Points  int     `json:"points"`
+}
+
+// Closing counts down the rounds left once somebody has their dream. The game ends when Least has run out and nobody is left in
+// The Grind, or when Most has.
+type Closing struct {
+	Least int `json:"least"`
+	Most  int `json:"most"`
+}
+
+type Score struct {
+	PlayerID   string `json:"playerId"`
+	Name       string `json:"name"`
+	Freedom    int    `json:"freedom"`
+	Dream      int    `json:"dream"`
+	Stamps     int    `json:"stamps"`
+	Reputation int    `json:"reputation"`
+	Total      int    `json:"total"`
+	Style      string `json:"style,omitempty"`
 }
 
 type LogEntry struct {
@@ -440,6 +530,8 @@ type State struct {
 	Companies []Listing  `json:"companies"`
 	Endings   []Ending   `json:"endings"` // newest last
 	Rates     *Rates     `json:"rates"`   // nil in the lobby
+	Closing   *Closing   `json:"closing"` // nil until somebody has their dream
+	Scores    []Score    `json:"scores"`  // best first; empty until then
 }
 
 // Action is a move sent by a player. Which fields matter depends on Type.
@@ -453,4 +545,5 @@ type Action struct {
 	LoanID    string `json:"loanId"`
 	Amount    int    `json:"amount"`
 	PolicyID  string `json:"policyId"`
+	Option    int    `json:"option"`
 }

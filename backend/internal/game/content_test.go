@@ -67,6 +67,36 @@ func TestCopyStaysOnBrand(t *testing.T) {
 	for _, r := range slices.Concat(stays.Grind, stays.GoodLife) {
 		lines = append(lines, r.Body, r.Lesson)
 	}
+	for _, x := range c.romance.People {
+		lines = append(lines, x.Name, x.Job, x.Body)
+	}
+	for trait, clues := range c.romance.Clues {
+		lines = append(lines, slices.Concat(clues.Yes, clues.No, []string{c.romance.Truths[trait].Yes, c.romance.Truths[trait].No})...)
+	}
+	press := c.publicity
+	lines = append(lines, slices.Concat(press.News.PartnerSteady, press.News.PartnerLoose, press.News.ChildGood, press.News.ChildBad)...)
+	lines = append(lines, press.Silence, press.SilenceLesson)
+	for _, style := range styles {
+		lines = append(lines, press.Styles[style].Name, press.Styles[style].About)
+		for _, m := range press.Manners[style] {
+			lines = append(lines, m.Text)
+		}
+	}
+	for _, s := range press.Situations {
+		lines = append(lines, s.Title, s.Lesson)
+		for _, a := range s.Answers {
+			lines = append(lines, a.Label)
+		}
+		for _, v := range s.Versions {
+			lines = append(lines, v.Body)
+			for _, r := range v.Results {
+				lines = append(lines, r.Text)
+				if r.Later != nil {
+					lines = append(lines, r.Later.Text)
+				}
+			}
+		}
+	}
 	for _, line := range lines {
 		if hit := banned.FindString(line); hit != "" {
 			t.Errorf("%q does not belong in %q", hit, line)
@@ -121,6 +151,7 @@ func TestEveryProfessionCanAffordThreeChildren(t *testing.T) {
 		p := freshPlayer(Player{})
 		p.takeJob(job)
 		p.Children, p.Rate = maxChildren, topRate
+		wed(p, false, false, false) // with expensive tastes
 		p.refresh()
 		if p.Finances.Cashflow <= 0 || job.Savings <= 0 {
 			t.Errorf("%s: cashflow %d, savings %d", job.Name, p.Finances.Cashflow, job.Savings)

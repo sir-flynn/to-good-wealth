@@ -4,12 +4,15 @@ import { ApproachFacts } from '../approach/ApproachFacts'
 import { FactList } from '../common/FactList'
 import type { IconName } from '../common/icons'
 import text from '../common/text.module.css'
+import { Known } from '../fame/Known'
+import { OutcomeNote } from '../fame/OutcomeNote'
 import { CoverNote } from '../insurance/CoverNote'
 import { SellerNote } from '../haggling/SellerNote'
 import { isBought, isDeal } from '../logic/cardMoney'
 import { cardMoves } from '../logic/cardMoves'
 import { residencyFacts } from '../logic/residency'
 import { takenCopy } from '../logic/takenCopy'
+import { Noticed } from '../romance/Noticed'
 import { Stage } from '../turn/Stage'
 import type { ActionSender } from '../turn/useAction'
 import { CardActions } from './CardActions'
@@ -38,8 +41,8 @@ export function CardStage({ card, state, me, act, busy }: Props) {
       icon={icon}
       actions={moves.finish && <CardActions card={card} state={state} me={me} moves={moves} act={act} busy={busy} />}
     >
-      {/* A residency's story is the clue to whether it is a good idea, so it always comes first. */}
-      <p className={card.residency ? text.body : `${text.body} ${styles.story}`}>{card.body}</p>
+      {/* Where the story is the clue to what to do, it always comes first. */}
+      <p className={card.residency || card.publicity || card.partner ? text.body : `${text.body} ${styles.story}`}>{card.body}</p>
       <SellerNote card={card} mine={mine} />
       {card.kind === 'company' && <CompanyFacts card={card} />}
       {card.approach && mine ? (
@@ -51,7 +54,10 @@ export function CardStage({ card, state, me, act, busy }: Props) {
       <CoverNote card={card} mine={mine} />
       <MonthlyLine card={card} />
       {!isBought(card) && <HardshipNote state={state} myId={me.id} />}
-      {taken && <p className={text.note}>{taken}</p>}
+      {taken && !card.publicity && <p className={text.note}>{taken}</p>}
+      {card.publicity?.outcome && <OutcomeNote card={card} outcome={card.publicity.outcome} watching={mine ? undefined : state.players.find((p) => p.id === state.turnId)?.name} />}
+      {card.partner && !card.taken && <Noticed partner={card.partner} />}
+      {card.kind === 'dream' && card.taken && <Known state={state} />}
       {card.approach && (
         <ApproachFacts card={card} approach={card.approach} watching={mine ? undefined : state.players.find((p) => p.id === state.turnId)?.name} />
       )}

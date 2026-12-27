@@ -11,7 +11,7 @@ import (
 func checkInvariants(t *testing.T, g *Game) {
 	t.Helper()
 	s := g.state
-	if s.Players == nil || s.Waiting == nil || s.Log == nil || s.Dreams == nil || s.Companies == nil || s.Endings == nil || len(s.Log) > maxLogEntries {
+	if s.Players == nil || s.Waiting == nil || s.Log == nil || s.Dreams == nil || s.Companies == nil || s.Endings == nil || s.Scores == nil || len(s.Log) > maxLogEntries {
 		t.Fatal("state has a nil or overlong list")
 	}
 	colours := map[string]bool{}
@@ -110,6 +110,9 @@ func checkPlayer(t *testing.T, p *Player) {
 		}
 	}
 	checkCover(t, p)
+	if f := p.Fame; f != nil && (f.Reputation < 0 || f.Reputation > topReputation || f.Past == nil || len(f.Past) > maxAppearances || p.Ring != ringOuter) {
+		t.Fatalf("impossible public life: %+v", f)
+	}
 	if r := p.Residency; r != nil && (r.Months == nil || len(r.Months) >= residencyMonths || r.Spent != r.Cost*max(1, len(r.Months)) || r.Ended != "" || r.Lesson != "") {
 		t.Fatalf("bad residency: %+v", r)
 	}
@@ -128,9 +131,9 @@ func randomAction(rng *rand.Rand, g *Game, id string) Action {
 	numbers := []int{0, 1, 2, 3, 5, 10, 1_000, 2_000, 10_000, -1, -1_000, 1<<63 - 1, -1 << 63}
 	number := func() int { return numbers[rng.IntN(len(numbers))] }
 	a := Action{
-		Type: pick("roll", "choose", "buy", "sell", "borrow", "repay", "invest", "divest", "insure", "settle", "haggle", "check", "fix", "pension", "checkout", "done", "steal"),
+		Type: pick("roll", "choose", "buy", "sell", "borrow", "repay", "invest", "divest", "insure", "settle", "haggle", "check", "fix", "pension", "checkout", "marry", "part", "answer", "done", "steal"),
 		Dice: rng.IntN(5), Size: pick(sizeSmall, sizeBig, ""), Qty: number(), Amount: number(),
-		LoanID: pick(bankLoanID, "car", "card", "yacht"),
+		Option: rng.IntN(6) - 1, LoanID: pick(bankLoanID, "car", "card", "yacht"),
 	}
 	if len(g.state.Companies) > 0 {
 		a.CompanyID = g.state.Companies[rng.IntN(len(g.state.Companies))].ID

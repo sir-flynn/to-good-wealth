@@ -2,11 +2,13 @@ import type { GameState, Player } from '../../net/protocol'
 import { Dialog } from '../common/Dialog'
 import { Section } from '../common/Section'
 import text from '../common/text.module.css'
+import { ReputationDetail } from '../fame/ReputationDetail'
 import { InsuranceSection } from '../insurance/InsuranceSection'
 import { bankOpen } from '../logic/loans'
 import { InterestRates } from '../rates/InterestRates'
 import { PensionResult } from '../pension/PensionResult'
 import { PensionSection } from '../pension/PensionSection'
+import { PartnerDetail } from '../romance/PartnerDetail'
 import { useAction } from '../turn/useAction'
 import { BalanceSheet } from './BalanceSheet'
 import { BorrowForm } from './BorrowForm'
@@ -25,7 +27,7 @@ export function Statement({ state, me, onClose }: Props) {
     <Dialog title="Your balance sheet" onClose={onClose}>
       <BalanceSheet state={state} me={me} />
       {me.ring === 'outer' ? (
-        <Section title="Progress"><GoodLifeProgress state={state} me={me} onShowDream={onClose} /><PensionResult me={me} /></Section>
+        <Section title={me.fame ? 'Reputation' : 'Progress'}>{me.fame ? <ReputationDetail state={state} me={me} fame={me.fame} onShowDream={onClose} /> : <GoodLifeProgress state={state} me={me} onShowDream={onClose} />}<PensionResult me={me} /></Section>
       ) : (
         <>
           <p className={text.quiet}>Your job: {me.profession}</p>
@@ -44,6 +46,7 @@ export function Statement({ state, me, onClose }: Props) {
           </Section>
         </>
       )}
+      {me.partner && <Section title="The two of you"><PartnerDetail me={me} partner={me.partner} /></Section>}
       <InsuranceSection state={state} me={me} act={act} busy={busy} />
     </Dialog>
   )

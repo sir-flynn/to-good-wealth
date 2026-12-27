@@ -15,3 +15,6 @@ func (g *Game) shorten() {
 		p.refresh()
 	}
 }
+
+// shortenClosing leaves one more round after the first dream.
+func (g *Game) shortenClosing() { g.state.Closing = &Closing{Least: 2, Most: 2} }

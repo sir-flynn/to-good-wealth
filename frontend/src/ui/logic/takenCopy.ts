@@ -1,6 +1,7 @@
 import { money } from '../../net/money'
 import type { Card } from '../../net/protocol'
 import { verdict } from './approach'
+import { reputationNews } from './fame'
 
 function companyNews({ effect, gain = 0, cashflow = 0 }: Card): string | null {
   switch (effect) {
@@ -27,6 +28,12 @@ export function takenCopy(card: Card, myId: string): string | null {
       return card.ownerId === myId ? 'You own a stake here, and it is stamped in your passport.' : 'Stamped in your passport.'
     case 'company':
       return companyNews(card)
+    case 'dream':
+      return 'It is yours. The game is not over: people know who you are now, and what they make of you counts.'
+    case 'meeting':
+      return 'You are seeing each other. You will find out more at each payday.'
+    case 'publicity':
+      return card.publicity?.outcome ? `${reputationNews(card.publicity.outcome)} ${card.publicity.outcome.text}` : null
     case 'residency':
       return 'You have moved in. The first month is paid for, and you can check out at the start of any turn after your next payday.'
     default:

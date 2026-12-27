@@ -7,6 +7,14 @@ import (
 
 // Apply carries out a player's move. If it returns an error, nothing has changed.
 func (g *Game) Apply(playerID string, a Action) error {
+	err := g.apply(playerID, a)
+	if err == nil {
+		g.keepScore()
+	}
+	return err
+}
+
+func (g *Game) apply(playerID string, a Action) error {
 	p := g.player(playerID)
 	if p == nil {
 		return refuse("you are not in this game")
@@ -48,6 +56,12 @@ func (g *Game) Apply(playerID string, a Action) error {
 		return g.setPension(p, a.Amount)
 	case "checkout":
 		return g.checkOut(p)
+	case "marry":
+		return g.marry(p)
+	case "part":
+		return g.part(p)
+	case "answer":
+		return g.answer(p, a.Option)
 	case "done":
 		return g.done(p)
 	}
@@ -60,6 +74,9 @@ func (g *Game) beginTurn(index int) {
 	s.Card, s.Waiting = nil, []string{}
 	for ; ; index++ {
 		if index%len(s.Players) == 0 && s.TurnNo > 0 {
+			if g.closeRound() {
+				return
+			}
 			g.publish()
 			g.bankRound()
 		}
@@ -70,6 +87,8 @@ func (g *Game) beginTurn(index int) {
 			s.Phase = phaseRoll
 			g.reviewCredit(p)
 			g.escapeIfFree(p)
+			g.overnight(p)
+			p.Style, _ = p.image()
 			return
 		}
 		p.SkipTurns--
@@ -82,6 +101,13 @@ func (g *Game) done(p *Player) error {
 		return refuse("there is nothing to finish yet")
 	}
 	g.walkAway(p)
+	if p.ID == g.state.TurnID && g.state.Card.unanswered() {
+		g.stayQuiet(p) // the card stays up, so they can see how that went down
+		return nil
+	}
+	if p.ID == g.state.TurnID {
+		p.turnedDown(g.state.Card)
+	}
 	if p.ID == g.state.TurnID && g.state.Card.undecided() {
 		g.unmask(p, false) // the card stays up, so they can see what they turned down
 		return nil

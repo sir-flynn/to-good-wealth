@@ -15,7 +15,7 @@ export function MoneyButton({ state, me, open }: Props) {
   const roomForDigits = useLayout() === 'landscape' ? 100_000 : 1_000_000
   const dream = dreamOf(state, me)
   const goodLife = me.ring === 'outer' && dream
-  const progress = goodLife ? cashProgress(me, dream) : grindProgress(me)
+  const progress = me.fame ? me.fame.reputation / 100 : goodLife ? cashProgress(me, dream) : grindProgress(me)
   const label = goodLife ? 'of dream' : 'of expenses'
   return (
     <button
@@ -29,7 +29,7 @@ export function MoneyButton({ state, me, open }: Props) {
     >
       <span className={`${text.figure} ${styles.cash}`}>{me.cash >= roomForDigits ? shortMoney(me.cash) : money(me.cash)}</span>
       <span className={styles.progress}>
-        <span className={styles.label}>{Math.floor(progress * 100)}% {label}</span>
+        <span className={styles.label}>{me.fame ? `Reputation ${me.fame.reputation}` : `${Math.floor(progress * 100)}% ${label}`}</span>
         <ProgressBar value={progress} label="Progress" />
       </span>
     </button>

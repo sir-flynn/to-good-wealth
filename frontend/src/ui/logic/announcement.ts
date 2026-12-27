@@ -14,6 +14,7 @@ function cardNews(state: GameState, myId: string, name: string): string {
   if (taken) return [taken, sellerHindsight(card), `You have ${money(cash)} left.`].filter(Boolean).join(' ')
   if (mine && card.haggle) return `${sellerNews(card)} Waiting for you.`
   const roll = lastRoll?.playerId === state.turnId ? `rolled ${rolled(lastRoll)} and ` : ''
+  if (state.waiting.includes(myId) && mine && card.publicity) return `${roll ? `You ${roll}` : 'You '}were asked: ${card.title}. Waiting for you.`
   const hardship = hardshipOf(state, myId)
   return [
     `${mine ? 'You' : name} ${roll}landed on ${card.title}.`,

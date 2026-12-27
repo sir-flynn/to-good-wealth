@@ -31,10 +31,10 @@ export function WinScreen({ state, myId }: { state: GameState; myId: string }) {
     <section className={styles.screen} aria-labelledby="win-title">
       <div className={styles.detail}>
         <h1 id="win-title" ref={ref} tabIndex={-1}>
-          {state.winnerId === myId ? 'You' : (winner?.name ?? 'Somebody')} bought {dream?.name ?? 'the dream'}
+          {state.winnerId === myId ? 'You win' : `${winner?.name ?? 'Somebody'} wins`}{winner?.points ? ` with ${winner.points} points` : ''}
         </h1>
         {gone && <p className={text.note}>The winner has left the table.</p>}
-        {dream && <p className={`${text.body} ${styles.blurb}`}>{dream.location}. {dream.blurb}</p>}
+        {dream && winner?.bought !== false && <p className={`${text.body} ${styles.blurb}`}>{dream.name}, {dream.location}. {dream.blurb}</p>}
         {places.length > 0 && (
           <p className={`${text.body} ${styles.story}`}>
             Lived a little on the way: {listOf(rest > 0 ? [...places, `${rest} more`] : places)}. That is{' '}

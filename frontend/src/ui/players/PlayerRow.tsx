@@ -13,7 +13,7 @@ interface Props { player: Player; state: GameState; myId: string }
 export function PlayerRow({ player, state, myId }: Props) {
   const dream = dreamOf(state, player)
   const outside = player.ring === 'outer' && dream
-  const progress = outside ? cashProgress(player, dream) : grindProgress(player)
+  const progress = player.fame ? player.fame.reputation / 100 : outside ? cashProgress(player, dream) : grindProgress(player)
   return (
     <li className={styles.row}>
       <p className={styles.line}>
@@ -25,7 +25,7 @@ export function PlayerRow({ player, state, myId }: Props) {
         <span>{playerStatus(player, state, myId)}, {plural(player.stamps.length, 'stamp')}</span>
         {dream && <span>{dream.name}, {shortMoney(dream.price)}</span>}
       </p>
-      <ProgressBar value={progress} label={outside ? 'Dream price in cash' : 'Expenses covered by passive income'} />
+      <ProgressBar value={progress} label={player.fame ? 'Reputation' : outside ? 'Dream price in cash' : 'Expenses covered by passive income'} />
     </li>
   )
 }

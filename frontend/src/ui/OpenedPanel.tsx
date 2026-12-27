@@ -1,4 +1,5 @@
 import type { GameState, Player } from '../net/protocol'
+import { Reputation } from './fame/Reputation'
 import { HowToPlay } from './help/HowToPlay'
 import { InvestorReports } from './investor/InvestorReports'
 import { Statement } from './money/Statement'
@@ -14,6 +15,7 @@ export function OpenedPanel({ name, state, me, onClose }: Props) {
     case 'passport': return <Passport state={state} me={me} onClose={onClose} />
     case 'investor': return <InvestorReports state={state} me={me} onClose={onClose} />
     case 'table': return <TableDialog state={state} myId={me.id} onClose={onClose} />
+    case 'reputation': return <Reputation state={state} me={me} onClose={onClose} />
     case 'help': return <HowToPlay onClose={onClose} />
   }
 }

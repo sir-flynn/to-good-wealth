@@ -37,6 +37,11 @@ type simResult struct {
 	won            bool
 	turnsPerPlayer int
 	winningTerms   terms
+	firstWon       bool // the first to their dream also had the most points
+	dreams         int
+	styles         []string
+	reputations    []int
+	married        int
 	picks          map[terms]int
 	escapeTurns    []int
 }
@@ -76,6 +81,22 @@ func playBots(t *testing.T, seed uint64, players int) simResult {
 	res.turnsPerPlayer = g.state.TurnNo / players
 	if g.state.Phase == phaseOver {
 		res.won, res.winningTerms = true, termsOf(*g.dream(g.player(g.state.WinnerID).DreamID))
+		res.dreams = 0
+		first := 0
+		for _, p := range g.state.Players {
+			if p.spouse() != nil {
+				res.married++
+			}
+			if p.Fame == nil {
+				continue
+			}
+			res.dreams++
+			res.styles = append(res.styles, p.Fame.Style)
+			res.reputations = append(res.reputations, p.Fame.Reputation)
+			if first == 0 || p.DreamTurn < first {
+				first, res.firstWon = p.DreamTurn, p.ID == g.state.WinnerID
+			}
+		}
 	}
 	return res
 }
@@ -92,6 +113,9 @@ func TestBotGamesAreBalanced(t *testing.T) {
 			var turns, escapes []int
 			wins, picks := map[terms]int{}, map[terms]int{}
 			won := 0
+			firsts, dreams, married := 0, 0, 0
+			styles := map[string]int{}
+			var reputations []int
 			for seed := range uint64(simGames) {
 				r := playBots(t, seed, players)
 				turns = append(turns, r.turnsPerPlayer)
@@ -103,10 +127,21 @@ func TestBotGamesAreBalanced(t *testing.T) {
 					won++
 					wins[r.winningTerms]++
 				}
+				if r.firstWon {
+					firsts++
+				}
+				dreams += r.dreams
+				married += r.married
+				reputations = append(reputations, r.reputations...)
+				for _, s := range r.styles {
+					styles[s]++
+				}
 			}
 			mid := median(turns)
 			t.Logf("won %d/%d, turns per player: median %d, p10 %d, p90 %d; median escape %d",
 				won, simGames, mid, turns[simGames/10], turns[simGames*9/10], median(escapes))
+			t.Logf("first to a dream won %d%%; dreams a game %.1f; marriages %.1f; styles %v; reputation median %d, p10 %d, p90 %d",
+				firsts*100/simGames, float64(dreams)/simGames, float64(married)/simGames, styles, median(reputations), reputations[len(reputations)/10], reputations[len(reputations)*9/10])
 			if won*100 < simGames*98 {
 				t.Errorf("too many stalled games: only %d of %d were won", won, simGames)
 			}

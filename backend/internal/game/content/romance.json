@@ -1,0 +1,74 @@
+{
+  "people": [
+    {"name": "Sam", "job": "marine biologist", "body": "You were both reaching for the last clean fork. Sam knows a surprising amount about eels, and tells you some of it."},
+    {"name": "Robin", "job": "piano tuner", "body": "Robin came to mend a friend's piano and stayed for supper. You talked until somebody started stacking the chairs."},
+    {"name": "Alex", "job": "bridge engineer", "body": "Stuck in the same lift for forty minutes. Alex explained why it would not fall, and you found that you believed it."},
+    {"name": "Noor", "job": "pastry chef", "body": "You asked for the recipe. Noor said no, and then sat down."},
+    {"name": "Charlie", "job": "history teacher", "body": "The other team at the quiz had one more point and Charlie. You are fairly sure you lost on purpose."},
+    {"name": "Kit", "job": "stage designer", "body": "Kit had lost a wooden swan and thought you might have seen it. You had not, but you looked for an hour."},
+    {"name": "Rowan", "job": "tree surgeon", "body": "Rowan came down out of an oak to say you had parked under the wrong branch. It was the best news you had all week."},
+    {"name": "Ari", "job": "translator", "body": "You were lost and so was Ari, in four languages. Between you, it took most of the afternoon."},
+    {"name": "Morgan", "job": "paramedic", "body": "You had fainted, slightly. Morgan said it happens to all sorts of people, and wrote down your name rather slowly."},
+    {"name": "Jules", "job": "garden designer", "body": "You both bid on the same bench. Jules won it, and then asked whether you would like to sit on it."},
+    {"name": "Remi", "job": "sound engineer", "body": "Remi was the only other person at the party standing near the coats. It turned out to be the best room in the house."},
+    {"name": "Sasha", "job": "vet", "body": "You had found a hedgehog. Sasha said it was a brush, very kindly, and asked how else your day was going."}
+  ],
+  "clues": {
+    "money": {
+      "yes": [
+        "{name} keeps a list of what things cost, and is quietly thrilled when one goes down.",
+        "{name} mended the same coat twice and is rather proud of the pocket.",
+        "{name} split the bill to the penny, then left a proper tip.",
+        "{name} pays the gas bill on the day it arrives, as other people open presents."
+      ],
+      "no": [
+        "{name} owns three coffee machines and is thinking about a better one.",
+        "{name} upgraded your train tickets, and then remembered it was the end of the month.",
+        "{name} says money is for spending, and has three cards to prove it.",
+        "{name} has a drawer for unopened letters, and a second drawer."
+      ]
+    },
+    "discretion": {
+      "yes": [
+        "Somebody asked {name} about a friend's divorce. {name} asked them about their holiday.",
+        "{name} was shouted at by a stranger, let them finish, and asked if they were all right.",
+        "{name} knew about your birthday surprise for a month and said nothing at all.",
+        "{name} drafts a cross message, makes tea, and deletes it."
+      ],
+      "no": [
+        "By pudding, {name} had told you two secrets that belonged to other people.",
+        "{name} had a row with a parking company online. It has its own followers now.",
+        "{name} posted a picture of your dinner, your shoes and most of your address.",
+        "{name} never forgets a slight, and has several of them numbered."
+      ]
+    },
+    "company": {
+      "yes": [
+        "{name} left a wedding with nine new friends and somebody else's hat.",
+        "{name} talks to people in queues. The queues seem to like it.",
+        "A room gets louder when {name} walks in, and then warmer.",
+        "{name} knew everybody in the cafe by the time you had found the milk."
+      ],
+      "no": [
+        "{name} likes a party best from the kitchen, with one other person in it.",
+        "{name} would rather have a long walk than a long table.",
+        "{name} went home early, happily, and rang you from there.",
+        "{name} has had the same four friends since school and is not recruiting."
+      ]
+    }
+  },
+  "truths": {
+    "money": {
+      "yes": "{name} turned out to be careful with money. Two people cost less than one, done properly.",
+      "no": "{name} turned out to have expensive tastes, and to be generous with them."
+    },
+    "discretion": {
+      "yes": "{name} turned out to be steady. Whatever happens in public, somebody at home will be calm about it.",
+      "no": "{name} turned out to say things, and to say them where people can hear."
+    },
+    "company": {
+      "yes": "{name} loves a crowd.",
+      "no": "{name} prefers a quiet life."
+    }
+  }
+}

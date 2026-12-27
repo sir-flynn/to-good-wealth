@@ -28,6 +28,8 @@ const (
 	kindShares      = "shares"
 	kindApproach    = "approach"
 	kindResidency   = "residency"
+	kindMeeting     = "meeting"
+	kindPublicity   = "publicity"
 
 	sizeSmall = "small"
 	sizeBig   = "big"

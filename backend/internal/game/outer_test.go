@@ -132,9 +132,9 @@ func TestDreamStop(t *testing.T) {
 				return
 			}
 			must(t, err)
-			equal(t, "phase", g.state.Phase, phaseOver)
-			equal(t, "winner", g.state.WinnerID, p.ID)
-			refused(t, g.Apply(p.ID, Action{Type: "done"}))
+			equal(t, "the game goes on", g.state.Phase, phaseCard)
+			equal(t, "known", p.Fame != nil, true)
+			refused(t, g.Apply(p.ID, Action{Type: "buy"}))
 		})
 	}
 }

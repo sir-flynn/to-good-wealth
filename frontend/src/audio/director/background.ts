@@ -31,7 +31,7 @@ export function isFinalStretch(state: GameState | null, already: boolean): boole
   const [money, short] = already ? [0.5, 2] : [0.75, 1]
   return state.players.some((player) => {
     const dream = state.dreams.find((d) => d.id === player.dreamId)
-    return !!dream && player.ring === 'outer' && player.cash >= dream.price * money && player.stamps.length >= dream.stamps - short
+    return !!dream && !player.fame && player.ring === 'outer' && player.cash >= dream.price * money && player.stamps.length >= dream.stamps - short
   })
 }
 

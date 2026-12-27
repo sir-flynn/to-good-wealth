@@ -9,6 +9,7 @@ All money is whole pounds (integers). Prices are game values, not real quotes. 2
 ## Setup
 Players pick a dream from a catalogue of 30 (shared dreams allowed), a playing piece (repeats allowed) and a colour (unique) in the lobby. On start, each gets a random profession (no duplicates
 until the deck runs out), its cash savings and its loans. Turn order is random. Everyone starts at inner space 0.
+Everybody plays for points: see The end.
 
 ## The Grind (inner ring, 24 spaces, clockwise from 0)
 Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 company. 4 giving. 12 baby. 20 redundancy. All others opportunity.
@@ -73,6 +74,11 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   and then 5%. So one or two months for a good reason usually pay, and staying on does not. Clients are not told which kind it was until the stay is over.
   `checkout`, before rolling, ends it with nothing more to pay. It also ends after six months, on leaving The Grind, and as soon as a cost leaves
   cash below one month's shortfall, before any fresh start. Redundancy does not charge for the hotel. `pastStay` then gives the sums and the lesson.
+- **Meeting somebody**: 60% of landings on a payday that leaves money over, for anyone single, introduce one of twelve people (in The Good Life, whenever a landing
+  on a payday brings no offer of a suite). Each is, at even odds, careful with money or not, discreet or not, and outgoing or quiet. The card gives a clue to each, right
+  82% of the time. `buy` starts seeing them, which is free, and every payday then adds a clue, up to six. On your own turn, before rolling, `part` ends
+  it and `marry` costs half a month's salary, or £50,000 in The Good Life. Clients are not told what somebody is really like until the wedding. Marrying somebody careful takes 8% off your
+  living costs in The Grind, and somebody who is not adds 8%. The rest matters once you have your dream. There is no divorce, and nothing is lost by staying single.
 - **Bill**: compulsory cost.
 - **Giving**: optionally give 10% of salary for 3 boost turns and a "Gave back" stamp.
 - **Baby**: +1 child (max 3) adding `perChild` expense a month.
@@ -136,14 +142,43 @@ No loans out here.
 affects play. `price` is presented as a deposit on something you own, or, where `yearly` is set, as money set aside for something
 that costs `value` each year. Values are rounded estimates from sale prices, listings and similar projects, not valuations.
 
-**Win**: buy your dream with at least its `stamps` requirement. Stamps are unique by name and carry over from The Grind.
+**Your dream**: buy it with at least its `stamps` requirement. It does not end the game: see The end, below. Stamps are unique by name and carry over from The Grind.
 Pricier dreams need fewer stamps, so all are roughly equal in difficulty. There are six pairs: £5m and 13 stamps, £5.5m and 12,
 £6m and 11, £6.25m and 10, £6.5m and 9, £6.75m and 8. A test plays 600 bot games at each table size, and fails if the
 pair that wins most often does so more than 1.6 times as often as the pair that wins least.
+
+## In the public eye
+Whoever has their dream goes on rolling round the outer ring and being paid, but every landing brings a `publicity` card: an interview, a leak, an award, an inquiry.
+Reputation starts at 40 and stays between 0 and 100.
+- **Who you are**: how you have played makes you one of five public figures, fixed when you buy your dream. Going out, hotels and ringing the bell make a showman.
+  Haggling, checking and walking away from deals make a perfectionist. Staying in makes a recluse. Borrowing, big deals, investing and unchecked strangers make a
+  provocateur. Buying and growing things makes a builder. Your job and your dream each lean you a little one way.
+- **Answering**: there are three answers, in any order, sent as `answer` with the `option`. Each situation comes in versions that look alike and call for different answers, and the words of the
+  card say which this is. The result (from -10 to +6) is the same for everybody, and then your kind of public figure moves it by up to 3 either way: a joke suits a showman and puzzles people
+  from a perfectionist, and a written statement suits a recluse and looks like hiding from a showman. Apologies, and dodging the question, work the same for nearly everybody.
+  Not answering costs 4. The card then shows what happened, why, and what to take from it, and a second `done` ends the turn.
+- **What else counts**: the third answer running in the same manner, -3 (never for an apology). Each earlier loss of 4 or more makes the next loss a point worse, up to 3. Having given
+  something back or founded a good cause takes 2 off a loss, and so does a discreet husband or wife. One whose taste for company balances yours (outgoing for a
+  recluse, a perfectionist or a builder, quiet for a showman or a provocateur) adds 1 to a gain. From 80 upwards, gains are halved.
+- **Hiding things**: two of the lies on offer work on the day and come out later 75-80% of the time, for 9 or 10 points.
+- **Family**: each turn there is a 30% chance that the person you married is noticed (+2 if discreet, -3 if not), and otherwise 15% that a grown child is (+2 or -3). Some situations
+  come only to people with a partner or children. A child still at school never does anything: the only question is whether you protect their privacy, and it is always right to.
+- Hidden from clients until the answer is given: what each answer is worth, and which version this is.
+
+## The end
+The first dream to be bought starts the last stretch, `closing`. The table plays at least 8 more rounds, and goes on until nobody is left in The Grind, but never beyond 14. Then
+the most points wins. `scores` holds them, best first, from the first dream onwards:
+- 20 for leaving The Grind;
+- 3 for each stamp;
+- 10 for each £1m of your dream's price, once you have it, so that dearer dreams, which need fewer stamps, are worth about the same;
+- your reputation, once you have your dream.
+
+Level scores go to the better reputation, then the earlier dream, then the most cash. Over 600 bot games at each size, the first player to their dream also wins 96% of the time
+with two players, 91% with four and 77% with six.
 
 ## Turn flow
 `roll` -> (inner opportunity: `choose`) -> `card` -> next player's `roll`. Every landing produces a card, including payday.
 In `card`, `waiting` lists players who still have to respond: the current player, plus holders who could sell. Each may act, then
 sends `done`. When `waiting` is empty the turn passes. A skipped turn is logged and passed automatically.
-Target length: every game is won, none stalls, and nobody takes more than 120 turns. Bots take a median of 63 turns each with two
-players, 53 with four and 48 with six, over 600 games of each.
+Target length: every game is won, none stalls, and nine games in ten take under 95 turns each. Bots take a median of 72 turns each with two
+players, 63 with four and 60 with six, over 600 games of each.

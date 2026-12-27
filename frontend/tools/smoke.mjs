@@ -1,5 +1,5 @@
 // Plays a shortened game in a real browser against the real server: npm run smoke
-// Two people join by link, one wins and leaves, the other reloads, and is still able to start again.
+// Two people join by link, buy their dreams and answer the press. One wins and leaves, the other reloads, and is still able to start again.
 import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
 import { mkdtempSync, rmSync } from 'node:fs'
@@ -66,7 +66,7 @@ async function takeTurn({ page, state, id }) {
   if (state.phase === 'over' || !theirs) return
   const buttons = page.getByRole('region', { name: 'Your move' }).getByRole('button')
   if (!(await buttons.count())) return // still moving: waiting on a button now could press one that turns the dream down
-  const win = buttons.filter({ hasText: 'and win' })
+  const win = buttons.filter({ hasText: /^Buy (?!it|a stake)/ })
   const target = (await win.count()) ? win : state.phase === 'roll' ? buttons.first() : buttons.last()
   await target.click({ timeout: 1000 }).catch(() => {}) // the card may have moved on; look again
 }
@@ -105,12 +105,12 @@ async function play(browser, url) {
   }, 'somebody to win')
 
   const [winner, other] = ada.state.winnerId === ada.id ? [ada, bea] : [bea, ada]
-  await see(winner, /^You bought/)
+  await see(winner, /^You win with \d+ points/)
   await button(winner, 'Leave').click()
   await see(winner, 'Free to play')
   await see(other, 'The winner has left the table.')
   await other.page.reload()
-  await see(other, `${winner.name} bought`)
+  await see(other, `${winner.name} wins`)
   await button(other, 'Play again together').click()
   await until(() => other.state.phase === 'lobby', 'the lobby after a rematch')
   await button(other, 'Add a bot').click()

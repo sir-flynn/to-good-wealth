@@ -39,6 +39,8 @@ ever saved will lose to somebody who also went out for dinner.
    it is up to you to read the card and notice. The cafe above costs nearly twice what it is worth, and loses money every month.
 3. **Go places.** The board is filled from more than 150 real restaurants, hotels, harbours and airfields. Each one you visit is a stamp.
 4. **Live The Good Life.** Bigger money, bigger setbacks, and your dream waiting across the water.
+5. **Look after your name.** Once you have your dream, people know who you are. While the others catch up, you face interviews, leaks, awards and your own family.
+   How you played decides what sort of public figure you are. Most points wins.
 
 ## What you pick up along the way
 
@@ -55,6 +57,8 @@ Every lesson is a decision with your own money on the table. Afterwards, the gam
 | **Interest rates** | Fix, or stay variable | What a forecast is worth, and what certainty costs |
 | **Credit score** | When to borrow and repay | How habits change the price of a loan |
 | **Hotel residency** | Move in, and when to leave | A good reason pays for a month or two. After that it is only comfort |
+| **Marriage** | Who to marry, if anybody | What people do tells you more than how you met |
+| **Reputation** | What to say, and when to say nothing | Answer first, then steer. The same words work differently for different people |
 | **Pension** | How much to put away | Why starting five paydays later costs so much |
 
 It is a game, not financial advice, and it takes itself about that seriously.

@@ -25,6 +25,7 @@ func (g *Game) buy(p *Player, qty int) error {
 	}
 	p.Cash -= card.Cost
 	card.Taken = true
+	p.saidYes(card)
 	switch card.Kind {
 	case kindProperty, kindBusiness:
 		g.buyAsset(p, card)
@@ -37,16 +38,18 @@ func (g *Game) buy(p *Player, qty int) error {
 	case kindVenture:
 		g.buyStake(p, card)
 	case kindDream:
-		g.win(p)
+		g.dreamCome(p)
 	case kindApproach:
 		g.unmask(p, true)
 	case kindResidency:
 		g.moveIn(p, card)
+	case kindMeeting:
+		g.startSeeing(p, card)
 	}
 	return nil
 }
 
-var acceptable = []string{kindProperty, kindBusiness, kindSplurge, kindVisit, kindGiving, kindCompany, kindVenture, kindDream, kindApproach, kindResidency}
+var acceptable = []string{kindProperty, kindBusiness, kindSplurge, kindVisit, kindGiving, kindCompany, kindVenture, kindDream, kindApproach, kindResidency, kindMeeting}
 
 func (g *Game) mayAccept(p *Player, card *Card, qty int) error {
 	switch {
@@ -60,6 +63,8 @@ func (g *Game) mayAccept(p *Player, card *Card, qty int) error {
 		return refuse("there is only one of these")
 	case card.Kind == kindDream && g.state.Outer[p.Pos].DreamID != p.DreamID:
 		return refuse("this is somebody else's dream")
+	case card.Kind == kindDream && p.Fame != nil:
+		return refuse("you already have your dream")
 	case card.Kind == kindDream && len(p.Stamps) < g.dream(p.DreamID).Stamps:
 		return refuse("you need more stamps in your passport first")
 	case card.Cost > p.Cash:

@@ -11,6 +11,7 @@ func (g *Game) openLobby() {
 	s := &g.state
 	s.Phase, s.TurnID, s.TurnNo, s.WinnerID, s.Deadline = phaseLobby, "", 0, "", 0
 	s.Card, s.LastRoll, s.Winner = nil, nil, nil
+	s.Closing, s.Scores = nil, []Score{}
 	s.Waiting, s.Log = []string{}, []LogEntry{}
 	s.Companies, s.Endings, s.Rates = []Listing{}, []Ending{}, nil
 	s.Dreams = slices.Clone(content().dreams)
@@ -86,6 +87,8 @@ func (g *Game) shuffleDecks() {
 		plans:       newDeck(c.insurance, g.rng),
 		stays:       newDeck(c.residency.Grind, g.rng),
 		suites:      newDeck(c.residency.GoodLife, g.rng),
+		people:      newDeck(c.romance.People, g.rng),
+		situations:  newDeck(c.publicity.Situations, g.rng),
 	}
 	for stage := stageStartUp; stage <= stageListed; stage++ {
 		events := slices.DeleteFunc(slices.Clone(c.company), func(e companyEvent) bool { return e.Stage != stage })
@@ -101,6 +104,7 @@ func (p *Player) takeJob(job profession) {
 		p.Home = home.Balance * 5 / 4 // bought with a fifth down
 	}
 	p.refresh()
+	p.Style, _ = p.image()
 }
 
 // withArticle fits a job title into a sentence: "a vet", "an electrician", "a GP".

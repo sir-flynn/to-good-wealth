@@ -7,19 +7,20 @@ import (
 
 // Game is one room's rules and state. It is not safe for concurrent use; the room locks.
 type Game struct {
-	state    State
-	rng      *rand.Rand
-	decks    decks
-	investor investorDecks
-	outlooks []outlook           // one for each of state.Companies
-	round    int                 // times news has been published
-	declined map[string][]Policy // cover each player turned down, followed for hindsight
-	haggling hagglingDecks
-	seller   *seller // behind the deal on the table, if there is one
-	ventures *deck[moment]
-	truth    approachTruth // about the stranger's offer on the table, if there is one
-	rates    ratesDecks
-	heating  bool // whether the central bank is likelier to raise its rate than cut it
+	state     State
+	rng       *rand.Rand
+	decks     decks
+	investor  investorDecks
+	outlooks  []outlook           // one for each of state.Companies
+	round     int                 // times news has been published
+	declined  map[string][]Policy // cover each player turned down, followed for hindsight
+	haggling  hagglingDecks
+	seller    *seller // behind the deal on the table, if there is one
+	ventures  *deck[moment]
+	truth     approachTruth // about the stranger's offer on the table, if there is one
+	spotlight spotlight     // about the situation on the table, if there is one
+	rates     ratesDecks
+	heating   bool // whether the central bank is likelier to raise its rate than cut it
 	// lastID numbers cards, holdings, rolls and log entries. It survives a rematch so clients never see a repeat.
 	lastID int
 }
@@ -37,6 +38,8 @@ type decks struct {
 	plans       *deck[plan]
 	stays       *deck[stayReason] // reasons to live in a hotel, in The Grind and then in The Good Life
 	suites      *deck[stayReason]
+	people      *deck[person]
+	situations  *deck[situation]
 }
 
 // New opens a room in the lobby. The generator is injected so tests can replay a game.

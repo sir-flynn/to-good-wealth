@@ -7,12 +7,15 @@ import (
 
 // refresh recalculates the derived figures. Call it after anything that changes income or outgoings.
 func (p *Player) refresh() {
+	if p.Partner != nil {
+		p.Partner.Wedding = p.weddingCost()
+	}
 	if p.Ring == ringOuter {
 		bill := p.hotelBill()
 		p.Finances = Finances{Passive: p.OuterIncome, Income: p.OuterIncome, Expenses: bill, Cashflow: p.OuterIncome - bill}
 		return
 	}
-	f := Finances{Expenses: p.Tax + p.Living + p.Children*p.PerChild}
+	f := Finances{Expenses: p.Tax + p.Living + p.Children*p.PerChild + p.partnerCosts()}
 	for _, h := range p.Holdings {
 		f.Passive += h.Cashflow
 	}
@@ -63,6 +66,7 @@ func (g *Game) borrow(p *Player, amount int) error {
 	}
 	p.addBankLoan(amount)
 	p.habits.asked = true
+	p.deeds.risks++
 	g.log(p.ID, fmt.Sprintf("%s borrowed %s from the bank.", p.Name, pounds(amount)))
 	return nil
 }

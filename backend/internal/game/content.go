@@ -79,6 +79,8 @@ type library struct {
 	credit      map[string]string
 	pension     pensionContent
 	residency   residencyContent
+	romance     romanceContent
+	publicity   publicityContent
 }
 
 // content is shared by every game and must never be modified.
@@ -104,6 +106,8 @@ var content = sync.OnceValue(func() *library {
 		credit:      mustRead[map[string]string]("credit"),
 		pension:     mustRead[pensionContent]("pension"),
 		residency:   mustRead[residencyContent]("residency"),
+		romance:     mustRead[romanceContent]("romance"),
+		publicity:   mustRead[publicityContent]("publicity"),
 	}
 })
 

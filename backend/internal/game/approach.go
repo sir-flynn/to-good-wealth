@@ -138,6 +138,7 @@ func (g *Game) check(p *Player) error {
 	p.Cash -= card.Approach.Fee
 	f, truth := g.lookInto(g.truth)
 	card.Approach.Check, g.truth = &f, truth
+	p.deeds.checks++
 	g.log(p.ID, fmt.Sprintf("%s paid %s to have an offer checked: %s.", p.Name, pounds(card.Approach.Fee), card.Title))
 	return nil
 }
