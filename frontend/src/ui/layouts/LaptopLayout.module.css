@@ -52,11 +52,16 @@
   pointer-events: none;
 }
 
+/* A long story and three answers, each with a line of detail. */
+.roomy {
+  width: 480px;
+}
+
 .bar {
   display: flex;
   flex: none;
   align-items: center;
-  gap: 16px;
+  gap: 10px;
   padding: 4px 24px;
   background: var(--dusk);
 }

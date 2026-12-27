@@ -12,7 +12,7 @@ import { PortraitLayout } from './layouts/PortraitLayout'
 import { callFor } from './logic/call'
 import { OpenedPanel } from './OpenedPanel'
 import { WinScreen } from './over/WinScreen'
-import type { PanelName } from './panels'
+import { PanelContext, type PanelName } from './panels'
 import { CallContext } from './turn/CallContext'
 import { useCallTitle } from './turn/useCallTitle'
 import { useShown } from './turn/useShown'
@@ -46,12 +46,14 @@ function Playing({ state, myId }: { state: GameState; myId: string }) {
   const me = shown.players.find((player) => player.id === myId)
   if (!me) return null
   return (
-    <CallContext value={call}>
-      <SeenDreams value={seen}>
-        <Layout state={shown} me={me} moving={moving} open={setPanel} />
-      </SeenDreams>
-      {panel && <OpenedPanel name={panel} state={shown} me={me} onClose={close} />}
-      <Announcer state={shown} myId={me.id} moving={moving} />
-    </CallContext>
+    <PanelContext value={setPanel}>
+      <CallContext value={call}>
+        <SeenDreams value={seen}>
+          <Layout state={shown} me={me} moving={moving} open={setPanel} />
+        </SeenDreams>
+        {panel && <OpenedPanel name={panel} state={shown} me={me} onClose={close} />}
+        <Announcer state={shown} myId={me.id} moving={moving} />
+      </CallContext>
+    </PanelContext>
   )
 }

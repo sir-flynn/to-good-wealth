@@ -4,6 +4,8 @@ import { useMyMove } from '../../net/store'
 import { CardStage } from '../card/CardStage'
 import { DreamNews } from '../closing/DreamNews'
 import { useDreamNews } from '../closing/useDreamNews'
+import { LegacyNews } from '../craze/LegacyNews'
+import { useLegacyNews } from '../craze/useLegacyNews'
 import { openDecisions } from '../logic/decisions'
 import styles from './ActionPanel.module.css'
 import { ChooseStage } from './ChooseStage'
@@ -25,26 +27,28 @@ export function ActionPanel({ state, me, moving }: Props) {
   const { act, busy } = useAction()
   const mine = state.turnId === me.id
   const { buyer, carryOn } = useDreamNews(state, me, act)
-  const stage = buyer ? 'dream' : moving ? 'moving' : state.phase
+  const { legacy, readLegacy } = useLegacyNews(state, me)
+  const stage = buyer ? 'dream' : legacy ? 'legacy' : moving ? 'moving' : state.phase
   const key = `${state.turnNo}-${stage}-${state.card?.id ?? ''}`
   const needed = useMyMove()
   const open = openDecisions(state, me).length
   const read = useSettled((settled) => settled.missed)
   const missed = <MissedNote state={state} me={me} /> // below a card, whose title and price must stay in view
-  const news = state.card?.approach?.reveal?.kind ?? state.card?.approach?.check?.title ?? state.card?.publicity?.outcome?.text
+  const news = state.card?.approach?.reveal?.kind ?? state.card?.approach?.check?.title ?? state.card?.publicity?.outcome?.text ?? state.card?.craze?.outcome?.text
 
   useEffect(() => { content.current?.scrollTo(0, 0) }, [key, news])
 
   // The control just used has gone, so bring keyboard users to whatever replaced it.
   useEffect(() => {
     if (needed && document.activeElement === document.body) ref.current?.focus({ preventScroll: true })
-  }, [key, needed, state.card?.taken, news, open, read])
+  }, [key, needed, state.card?.taken, news, open, read, me.cash])
 
   return (
     <section ref={ref} id={MOVE_PANEL} className={styles.panel} tabIndex={-1} aria-label={needed ? 'Your move' : 'Current move'}>
       <div ref={content} className={styles.content}>
-        {stage !== 'card' && !buyer && missed}
+        {stage !== 'card' && !buyer && !legacy && missed}
         {buyer && <DreamNews state={state} me={me} buyer={buyer} busy={busy} onCarryOn={carryOn} />}
+        {stage === 'legacy' && legacy && <LegacyNews legacy={legacy} me={me} onCarryOn={readLegacy} />}
         {stage === 'moving' && state.lastRoll && <MovingStage key={state.lastRoll.seq} state={state} roll={state.lastRoll} myId={me.id} />}
         {stage === 'roll' && mine && <RollStage key={key} me={me} state={state} act={act} busy={busy} />}
         {stage === 'choose' && mine && <ChooseStage state={state} myId={me.id} act={act} busy={busy} />}
@@ -52,7 +56,7 @@ export function ActionPanel({ state, me, moving }: Props) {
         {stage === 'card' && state.card && <CardStage key={key} card={state.card} state={state} me={me} act={act} busy={busy} />}
         {stage === 'card' && missed}
       </div>
-      {!moving && !(buyer && !needed) && <Waiting state={state} myId={me.id} />}
+      {!moving && !((buyer || legacy) && !needed) && <Waiting state={state} myId={me.id} />}
     </section>
   )
 }

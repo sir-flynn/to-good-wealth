@@ -20,6 +20,10 @@ const DREAM: Cue[] = [
   ['willow', 1, 0.3, 0.86], ['peony', 1.9, -0.4, 0.78], ['peony', 2.4, 0.42, 0.8], ['ring', 3.2, -0.3, 0.88], ['peony', 4, 0.3, 0.76], ['peony', 4.5, -0.3, 0.84],
   ['willow', 5.4, -0.34, 0.86], ['willow', 5.9, 0.3, 0.82],
 ]
+/** For a change to the rules, once the bells have rung: as good for everybody as it is for whoever made it. */
+const TABLE: Cue[] = [
+  ['ring', 2.6, 0, 0.84], ['peony', 3.4, -0.5, 0.8], ['peony', 3.9, 0.5, 0.82], ['willow', 4.8, -0.2, 0.86], ['ring', 5.6, 0.32, 0.82], ['willow', 6.4, 0.1, 0.86],
+]
 const WIN: Cue[] = [
   ['peony', 1.8, -0.55, 0.78], ['peony', 2.4, 0.5, 0.8], ['willow', 3.1, 0, 0.86], ['ring', 4, -0.3, 0.84], ['ring', 4.4, 0.34, 0.8], ['peony', 5.1, 0.72, 0.76],
   ['peony', 5.6, -0.7, 0.82], ['willow', 6.3, 0.25, 0.86], ['willow', 6.8, -0.35, 0.82], ['peony', 7.6, 0.05, 0.78], ['ring', 8, 0.6, 0.84], ['peony', 8.5, -0.55, 0.8],
@@ -42,6 +46,11 @@ export function overTheWater(stage: Stage, mine: boolean) {
 export function overTheBay(stage: Stage, mine: boolean) {
   for (const [type, at, across, up] of WIN) firework(stage, at, () => spread(stage, type, across, up, type === 'willow' ? 0.2 : 0.17))
   if (!mine) sound(stage, 2, 0.4)
+}
+
+export function overTheTable(stage: Stage) {
+  for (const [type, at, across, up] of TABLE) firework(stage, at, () => spread(stage, type, across, stage.outlook.steep ? NEAR_SHORE : up, 0.16))
+  sound(stage, 2.4, 0.4)
 }
 
 function spread(stage: Stage, type: Firework, across: number, up: number, share: number) {

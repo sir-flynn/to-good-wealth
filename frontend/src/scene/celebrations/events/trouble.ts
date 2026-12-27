@@ -15,9 +15,10 @@ function mishap(card: Card): boolean {
   }
 }
 
-/** A deal that has just gone wrong: the seller walked away, or the stranger was not what they seemed. */
+/** A deal that has just gone wrong: the seller walked away, a large cheque was a mistake, or the stranger was not what they seemed. */
 function letDown(before: Card, after: Card): boolean {
   if (after.haggle?.answer === 'gone' && before.haggle?.answer !== 'gone') return true
+  if (after.craze?.outcome?.spoiled && !before.craze?.outcome) return true
   const { reveal } = after.approach ?? {}
   return Boolean(reveal && !before.approach?.reveal && after.taken && reveal.kind !== 'paid')
 }

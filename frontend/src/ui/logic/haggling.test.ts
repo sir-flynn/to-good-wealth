@@ -42,5 +42,5 @@ test('a deal lost to somebody else can only be left behind', () => {
 
 test('reads the answer out to the player who asked', () => {
   const me = player()
-  expect(announcement(state([me], { card: after('firm') }), 'me')).toBe('A nod. The offer was £54,000. The price is still £60,000. Waiting for you.')
+  expect(announcement(state([me], { card: after('firm') }), 'me')).toBe('A nod. The offer was £54,000. The price is still £60,000. It costs £6,000 and you are £3,000 short. Waiting for you.')
 })

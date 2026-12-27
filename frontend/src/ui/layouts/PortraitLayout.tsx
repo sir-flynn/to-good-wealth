@@ -5,6 +5,7 @@ import { useCover } from '../../scene/useCover'
 import { Icon } from '../common/Icon'
 import { GoalLine } from '../closing/GoalLine'
 import { Tools } from '../common/Tools'
+import { isLongRead } from '../logic/craze'
 import { DreamReady } from '../money/DreamReady'
 import { MoneyButton } from '../money/MoneyButton'
 import { PassportButton } from '../passport/PassportButton'
@@ -31,7 +32,7 @@ export function PortraitLayout({ state, me, moving, open }: LayoutProps) {
         </header>
         <GoalLine state={state} me={me} open={open} />
       </div>
-      <div ref={sheet} className={styles.sheet}>
+      <div ref={sheet} className={`${styles.sheet} ${isLongRead(state, moving) ? styles.roomy : ''}`}>
         <button
           type="button"
           className={styles.fold}

@@ -1,0 +1,42 @@
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.how {
+  color: var(--lamplight);
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.small {
+  color: var(--quiet);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+/* The answers stay in view over whatever has yet to be scrolled to, so what a key press reaches has to come up clear of them. */
+.small button {
+  scroll-margin-bottom: 260px;
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--soft);
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+@media (max-height: 760px) {
+  .facts {
+    gap: 6px;
+  }
+
+  .how {
+    font-size: 14px;
+    line-height: 1.3;
+  }
+}

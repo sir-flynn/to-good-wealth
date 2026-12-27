@@ -110,7 +110,7 @@ label {
   cursor: pointer;
 }
 
-.button:hover:not(:disabled) {
+.button:hover:not(:disabled, [aria-disabled='true']) {
   background: var(--plum);
 }
 
@@ -120,13 +120,20 @@ label {
   color: var(--dusk);
 }
 
-.button-primary:hover:not(:disabled) {
+.button-primary:hover:not(:disabled, [aria-disabled='true']) {
   border-color: var(--plaster);
   background: var(--plaster);
 }
 
 .button-primary:focus-visible {
   outline-color: var(--plaster);
+}
+
+.button[aria-disabled='true'] {
+  border: 1.5px dashed var(--mauve);
+  background: transparent;
+  color: var(--quiet);
+  cursor: not-allowed;
 }
 
 .button:disabled {

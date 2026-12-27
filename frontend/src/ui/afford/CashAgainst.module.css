@@ -1,0 +1,57 @@
+.words {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 12px;
+  color: var(--soft);
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.short,
+.enough {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.short {
+  padding: 0 7px;
+  background: var(--plaster);
+  color: var(--dusk);
+}
+
+.enough {
+  color: var(--lamplight);
+}
+
+/* Lamplight for the cash there is. What is missing is hatched, so that the gap does not depend on colour. */
+.bar {
+  display: block;
+  height: 7px;
+  margin-top: 3px;
+  border: 1px solid var(--quiet);
+  background: repeating-linear-gradient(-45deg, transparent 0 4px, var(--mauve) 4px 6px);
+}
+
+.bar > span {
+  display: block;
+  height: 100%;
+  background: var(--lamplight);
+}
+
+/* Where height is short the words say it all. */
+@media (max-height: 720px), (orientation: portrait) and (max-height: 860px) {
+  .bar {
+    display: none;
+  }
+}
+
+@media (max-height: 500px) {
+  .words {
+    font-size: 14px;
+    line-height: 1.2;
+  }
+}

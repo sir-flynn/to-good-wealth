@@ -3,6 +3,8 @@ import { GoalLine } from '../closing/GoalLine'
 import { useNewDream } from '../closing/useDreamNews'
 import { Tools } from '../common/Tools'
 import { Logo } from '../Logo'
+import { useLegacyNews } from '../craze/useLegacyNews'
+import { isLongRead } from '../logic/craze'
 import { isCrowded } from '../logic/decisions'
 import { DreamReady } from '../money/DreamReady'
 import { MoneyButton } from '../money/MoneyButton'
@@ -16,10 +18,13 @@ import type { LayoutProps } from './props'
 
 /** The board fills the window; players run along the top and everything to act on stands at the right. */
 export function LaptopLayout({ state, me, moving, open }: LayoutProps) {
-  // A card may need the room to be read whole, so while one is waiting for an answer, or a dream has just been won, the money shrinks to a line.
+  // A card may need the room to be read whole, so while one is waiting for an answer, or there is news for the whole table, the money shrinks to a line.
   const answering = state.phase === 'card' && state.waiting.includes(me.id)
-  const news = Boolean(useNewDream(state, me))
-  const brief = news || (!moving && (answering || isCrowded(state, me)))
+  const dream = useNewDream(state, me)
+  const { legacy } = useLegacyNews(state, me)
+  const news = Boolean(dream || legacy)
+  const long = isLongRead(state, moving)
+  const brief = news || long || (!moving && (answering || isCrowded(state, me)))
   return (
     <div className={styles.layout}>
       <header className={styles.top}>
@@ -33,7 +38,7 @@ export function LaptopLayout({ state, me, moving, open }: LayoutProps) {
         <PlayersStrip state={state} myId={me.id} />
       </header>
       <div className={styles.log}><GoalLine state={state} me={me} open={open} /><LogPanel state={state} open={open} /></div>
-      <div className={styles.side}>
+      <div className={`${styles.side} ${long ? styles.roomy : ''}`}>
         <ActionPanel state={state} me={me} moving={moving} />
         <DreamReady state={state} me={me} />
         {brief ? (

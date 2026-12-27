@@ -33,6 +33,11 @@
   pointer-events: auto;
 }
 
+/* A long story, with three answers side by side below it. */
+.roomy {
+  width: calc(min(76vw, 580px) + var(--safe-right));
+}
+
 .bar {
   display: flex;
   flex: none;

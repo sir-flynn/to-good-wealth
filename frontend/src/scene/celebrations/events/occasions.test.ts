@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { card, change, game, player } from '../../../audio/director/fixtures'
-import type { Card, GameState, Player, Roll } from '../../../net/protocol'
+import type { Card, Craze, GameState, Player, Roll } from '../../../net/protocol'
 import type { Celebration } from '../celebration'
 import { occasionsIn } from './occasions'
 
@@ -89,6 +89,30 @@ describe('what is celebrated', () => {
     const fame = { reputation: 50, style: 'builder' as const, name: '', about: '', why: '', since: 1, past: [] }
     expect(saidYes({ kind: 'dream' }, { fame })).toEqual(['dream'])
     expect(kinds(table({ fame }), table({ fame }))).toEqual([])
+  })
+
+  const craze = (patch: Partial<Craze> = {}): Craze => ({ name: 'The Plain Bill', caption: '', minutes: 15, left: 3, past: [], ...patch })
+
+  it('has flashbulbs when somebody becomes famous, and each time their time doubles', () => {
+    expect(kinds(game(), table({ craze: craze() }))).toEqual(['flashes'])
+    expect(kinds(table({ craze: craze() }), table({ craze: craze({ minutes: 30, left: 2 }) }))).toEqual(['flashes'])
+    expect(kinds(table({ craze: craze() }), table({ craze: craze({ left: 2 }) }))).toEqual([])
+    expect(kinds(table({ craze: craze({ left: 0 }) }), table({ craze: craze({ left: 0, ended: 'faded' }) }))).toEqual([])
+  })
+
+  it('shudders when a bad offer is signed, once', () => {
+    const face = { step: 3 as const, how: '', ladder: [], answers: [] }
+    const outcome = { chosen: 0, before: 30 as const, minutes: 30 as const, doubled: false, spoiled: true, text: '', why: '' }
+    const asked = table({ craze: craze({ minutes: 30, left: 1 }) }, { card: card({ kind: 'craze', craze: face }) })
+    const signed = table({ craze: craze({ minutes: 30, left: 0, spoiled: true }) }, { card: card({ kind: 'craze', taken: true, craze: { ...face, outcome } }) })
+    expect(kinds(asked, signed)).toEqual(['setback'])
+    expect(kinds(signed, { ...signed })).toEqual([])
+  })
+
+  it('has one celebration for a gift to everybody, in place of its stamp', () => {
+    const famous = craze({ minutes: 120, left: 0 })
+    expect(kinds(table({ craze: famous }), table({ craze: { ...famous, ended: 'given' }, stamps: stamps(1) }))).toEqual(['legacy'])
+    expect(kinds(table({ craze: famous }), table({ craze: { ...famous, ended: 'kept' } }))).toEqual([])
   })
 
   it('ends with one display, for whoever won', () => {

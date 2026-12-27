@@ -1,0 +1,38 @@
+.answer.answer {
+  display: block;
+  flex: 1 1 100%;
+  min-height: 46px;
+  padding: 5px 12px 6px;
+  text-align: left;
+}
+
+.label,
+.detail {
+  display: block;
+}
+
+.detail {
+  color: var(--soft);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+/* Heard, not seen: a line of its own is pause enough on screen. */
+.pause {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+/* On a phone held sideways the answers stand side by side, so that the story above them shows whole. */
+@media (max-height: 500px) {
+  .answer.answer {
+    flex: 1 1 0;
+    min-width: 30%;
+    padding: 4px 8px;
+    line-height: 1.2;
+  }
+
+  .long.long {
+    flex-grow: 2;
+  }
+}

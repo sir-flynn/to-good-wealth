@@ -1,11 +1,12 @@
 import { Color, Vector3 } from 'three'
+import { HALVED } from '../../board/plainBillMark'
 import type { Spot } from '../../spaces'
 import type { Celebration } from '../celebration'
-import { DULL, LAMPLIGHT } from '../colours'
+import { DULL, LAMPLIGHT, PLASTER } from '../colours'
 import type { Patch } from '../stage/Patches'
 import type { Stage } from '../stage/Stage'
 import { placeOf } from './display'
-import { groundOf } from './ground'
+import { atTheLandmark, groundOf } from './ground'
 
 const SMALL = 3.5
 const LARGE = 8
@@ -25,6 +26,11 @@ export function still(stage: Stage, celebration: Celebration) {
     case 'escape':
       on({ ring: 'outer', pos: 0 }, 'tile', LAMPLIGHT, 1.4)
       return glow(stage, stage.outlook.aim(0, 0.8, 40, 3), 0.6)
+    case 'flashes': return on(celebration.spot, 'pool', PLASTER, 1.2)
+    case 'legacy':
+      stage.patch({ kind: 'pool', ...atTheLandmark(), life: LARGE, colour: LAMPLIGHT, strength: 1.2 })
+      for (const spot of HALVED) on(spot, 'tile', LAMPLIGHT, 1.2)
+      return glow(stage, stage.outlook.aim(0, 0.8, 40, 3), 0.8)
     case 'dream': return glow(stage, placeOf(celebration.dreamId).setY(1.6), 0.8)
     case 'win': return glow(stage, stage.outlook.aim(0, 0.8, 40, 3), 0.9)
   }

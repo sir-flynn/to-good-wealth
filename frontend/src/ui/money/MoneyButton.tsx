@@ -11,7 +11,7 @@ import styles from './MoneyButton.module.css'
 
 interface Props { state: GameState; me: Player; open: OpenPanel }
 
-/** Cash and progress in one line for phones. Tapping it opens the full statement. */
+/** Cash and progress in one line for phones, and where to borrow. Tapping it opens the full statement. */
 export function MoneyButton({ state, me, open }: Props) {
   const roomForDigits = useLayout() === 'landscape' ? 100_000 : 1_000_000
   const progress = barOf(state, me)
@@ -25,7 +25,10 @@ export function MoneyButton({ state, me, open }: Props) {
         open('statement')
       }}
     >
-      <span className={`${text.figure} ${styles.cash}`}>{me.cash >= roomForDigits ? shortMoney(me.cash) : money(me.cash)}</span>
+      <span>
+        <span className={`${text.figure} ${styles.cash}`}>{me.cash >= roomForDigits ? shortMoney(me.cash) : money(me.cash)}</span>
+        {me.ring === 'inner' && <span className={styles.loans}>Money and loans</span>}
+      </span>
       {progress && (
         <span className={styles.progress}>
           <span className={styles.label}>{progress.label}</span>
