@@ -1,6 +1,8 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import { type Group, MeshStandardMaterial } from 'three'
+import { wetPiece } from '../../environment/rainwater/wetProp'
+import { wetten } from '../../environment/rainwater/wetten'
 import { useGame } from '../../net/store'
 import { useSettings } from '../../settings/store'
 import { DICE_DECK } from '../layout'
@@ -14,7 +16,7 @@ export function Dice() {
   const roll = useGame(s => s.state?.lastRoll ?? null)
   const group = useRef<Group>(null)
   const geometry = useMemo(buildDie, [])
-  const material = useMemo(() => new MeshStandardMaterial({ vertexColors: true, roughness: 0.35 }), [])
+  const material = useMemo(() => wetten(new MeshStandardMaterial({ vertexColors: true, roughness: 0.35 }), wetPiece), [])
   useEffect(() => () => geometry.dispose(), [geometry])
   useEffect(() => () => material.dispose(), [material])
 

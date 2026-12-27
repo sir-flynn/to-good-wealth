@@ -1,6 +1,8 @@
 import { useFrame } from '@react-three/fiber'
-import { useRef } from 'react'
-import { type Group, Quaternion, Vector3 } from 'three'
+import { useEffect, useMemo, useRef } from 'react'
+import { type Group, MeshStandardMaterial, Quaternion, Vector3 } from 'three'
+import { wetGlobe } from '../../environment/rainwater/wetProp'
+import { wetten } from '../../environment/rainwater/wetten'
 import { useQuality } from '../../settings/quality'
 import { useSettings } from '../../settings/store'
 import type { BoardMaterials } from '../board/materials'
@@ -35,6 +37,11 @@ export function Globe({ materials }: { materials: BoardMaterials }) {
   const ball = useRef<Group>(null)
   const yaw = useRef(LONDON_YAW)
   const { globe } = useTextures(detail)
+  const surface = useMemo(
+    () => wetten(new MeshStandardMaterial({ ...globe, bumpScale: 1.2, roughness: rich ? 0.8 : 0.55 }), wetGlobe),
+    [globe, rich],
+  )
+  useEffect(() => () => surface.dispose(), [surface])
 
   useFrame(({ camera }, delta) => {
     if (!ball.current) return
@@ -55,9 +62,8 @@ export function Globe({ materials }: { materials: BoardMaterials }) {
   return (
     <group position={GLOBE.position} scale={GLOBE.radius}>
       <group ref={ball} position-y={GLOBE.centre / GLOBE.radius}>
-        <mesh castShadow receiveShadow>
+        <mesh material={surface} castShadow receiveShadow>
           <sphereGeometry args={[1, rich ? 96 : 48, rich ? 64 : 32]} />
-          <meshStandardMaterial key={detail} {...globe} bumpScale={1.2} roughness={rich ? 0.8 : 0.55} />
         </mesh>
         <Pins radius={1} />
         {focus && <LitPin focus={focus} radius={1} />}

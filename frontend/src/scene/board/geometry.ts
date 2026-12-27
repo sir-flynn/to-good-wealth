@@ -17,8 +17,8 @@ const THICKNESS = 0.08
 const STONE_SCALE = 0.28
 const KERB = { width: 0.07, rise: 0.028 }
 const WALKWAY = { width: 0.42, slab: 0.85, top: 0.085 }
-const ICON_SHARE = 0.57
-const ICON_OFFSET = 0.2
+export const ICON_SHARE = 0.57
+export const ICON_OFFSET = 0.2
 
 export const RING_NAMES: Ring[] = ['inner', 'outer']
 

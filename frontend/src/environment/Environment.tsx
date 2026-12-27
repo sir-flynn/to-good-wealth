@@ -5,6 +5,7 @@ import { conduct } from './conduct'
 import { Lights } from './Lights'
 import { lerp } from './math'
 import { Rain } from './Rain'
+import { Rainwater } from './rainwater/Rainwater'
 import { Shore } from './Shore'
 import { SkyDome } from './SkyDome'
 import { SkyLight } from './SkyLight'
@@ -34,6 +35,7 @@ export function Environment() {
       <Shore />
       <Water />
       <Rain />
+      <Rainwater />
       <Lights />
       <SkyLight />
     </>

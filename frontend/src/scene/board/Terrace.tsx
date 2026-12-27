@@ -4,7 +4,6 @@ import { getEnvironment } from '../../environment/useEnvironment'
 import type { Preset } from '../../settings/quality'
 import { buildInlays, buildTerrace } from './geometry'
 import type { BoardMaterials } from './materials'
-import { wetnessOf } from './wetness'
 
 interface Props { materials: BoardMaterials; detail: Preset['detail'] }
 
@@ -15,11 +14,7 @@ export function Terrace({ materials, detail }: Props) {
   useEffect(() => () => blocks.forEach(([, geometry]) => geometry.dispose()), [blocks])
   useEffect(() => () => Object.values(inlays).forEach(geometry => geometry.dispose()), [inlays])
 
-  useFrame(() => {
-    const moment = getEnvironment()
-    materials.light(moment.lamps)
-    materials.soak(wetnessOf(moment))
-  })
+  useFrame(() => materials.light(getEnvironment().lamps))
 
   return (
     <group>

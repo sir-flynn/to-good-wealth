@@ -3,6 +3,7 @@ import { useQuality } from '../../settings/quality'
 import { Globe } from '../globe/Globe'
 import { useBoard } from '../store'
 import { ActiveSpace } from './ActiveSpace'
+import { BoardSplashes } from './BoardSplashes'
 import { DreamPlots } from './DreamPlots'
 import { useBoardMaterials } from './materials'
 import { OwnerMarks } from './OwnerMarks'
@@ -20,6 +21,7 @@ export function Board({ playing }: { playing: boolean }) {
   return (
     <>
       <Terrace materials={materials} detail={detail} />
+      <BoardSplashes />
       <Globe materials={materials} />
       <DreamPlots />
       {playing && (
