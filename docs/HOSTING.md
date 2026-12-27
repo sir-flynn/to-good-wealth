@@ -157,10 +157,8 @@ So a bad dependency cannot reach AWS from the build. It could still slip code in
 | --- | --- | --- |
 | Block list | Empty | Ready for an incident |
 | Everything | 2,000 | Six phones behind one home address need up to about 1,000 on a first visit |
-| `/audio/` | 400 | 194 files exist, loaded as needed |
-| `/ws` | 400 | A page retries about 40 times in 5 minutes while the server is down. A lower limit would lock out a full table at home after an outage |
 
-- These limits slow one abuser; they **do not guarantee the allowance**. One address inside them can still pull about 1 GB of files in 5 minutes. Game traffic is held back by the server itself: a table is sent at most two updates a second once a short burst is spent, and everyone at one address shares 20 messages a second, plus one a second kept for each seated player so a neighbour cannot lock them out. In a test, one address flooding five full rooms got 1.3 MB a second, uncompressed. If alarm 5, 6 or 7 fires, add the address to the block list or block the country.
+- These limits slow one abuser; they **do not guarantee the allowance**. One address inside them can still pull nearly 5 GB in 5 minutes by asking for the largest music file each time, which sets off alarm 5. Game traffic is held back by the server itself: a table is sent at most two updates a second once a short burst is spent, and everyone at one address shares 20 messages a second, plus one a second kept for each seated player so a neighbour cannot lock them out. In a test, one address flooding five full rooms got 1.3 MB a second, uncompressed. If alarm 5, 6 or 7 fires, add the address to the block list or block the country.
 - **Filling the server:** each address may hold 30 connections, and each can hold a room, so seven addresses could take all 200. So the server caps open rooms at 5 per address (for IPv6, 5 per /64 and 20 per /48), which raises that to 40. If alarm 2 fires, block the addresses.
 
 ## 10. What was built
