@@ -37,7 +37,7 @@ function advance(id: string, journey: Journey, ms: number, motion: Parameters<ty
 interface Props { player: Player; roll: Roll | null; slot: Slot }
 
 export function MovingPiece({ player, roll, slot }: Props) {
-  const { detail } = useQuality()
+  const { detail, surface } = useQuality()
   const group = useRef<Group>(null)
   const journey = useJourney(player, roll)
   const stance = useRef({ ...slot })
@@ -68,5 +68,5 @@ export function MovingPiece({ player, roll, slot }: Props) {
     }
   })
 
-  return <group ref={group}><Piece piece={player.piece} colour={player.colour} detail={detail} /></group>
+  return <group ref={group}><Piece piece={player.piece} colour={player.colour} detail={surface === 'finest' ? 'finest' : detail} /></group>
 }

@@ -3,7 +3,7 @@ import { createSolidMaterial } from '../materials/solid'
 import { modelGeometry } from '../sculpt/model'
 import { buildMarker } from './builders'
 
-const marker = createSolidMaterial('low', 8)
+const marker = createSolidMaterial('low', 'plain', 8)
 marker.lamps.value = 1
 
 /** A tiny sculpture for one kind of place, about 0.32 tall on a 0.25 wide disc, standing on its origin. */

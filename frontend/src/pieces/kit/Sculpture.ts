@@ -11,6 +11,8 @@ interface Cut extends Placement { bevel?: number; smooth?: number }
 
 /** Pieces are drawn in hundredths of a board unit, nose towards +z, standing on y = 0. */
 const UNIT = 0.01
+/** How finely curves are cut, against the numbers each piece asks for at high detail. */
+const FACETS = { low: 0.6, finest: 2.2 }
 const SIDEWAYS: Triple = [0, -Math.PI / 2, 0]
 const FLAT: Triple = [Math.PI / 2, 0, 0]
 const UPRIGHT: Triple = [0, 0, 0]
@@ -111,12 +113,12 @@ export class Sculpture {
   }
 
   private count(n: number) {
-    return this.detail === 'high' ? n : Math.max(3, Math.ceil(n * 0.6))
+    return this.detail === 'high' ? n : Math.max(3, Math.ceil(n * FACETS[this.detail]))
   }
 
   private cut(finish: Finish, outline: readonly Point[], thickness: number, { bevel = 0.6, smooth, ...place }: Cut, lay: Triple) {
     const points = smooth ? flowing(outline, this.count(smooth)) : outline
-    const geometry = slab(points, thickness, bevel)
+    const geometry = slab(points, thickness, bevel, this.detail === 'finest' ? 3 : 1)
     // Laying flat about x maps y to z; laying sideways about y maps x to z.
     geometry.applyMatrix4(new Matrix4().makeRotationFromEuler(new Euler(...lay)))
     this.add(finish, geometry, place)

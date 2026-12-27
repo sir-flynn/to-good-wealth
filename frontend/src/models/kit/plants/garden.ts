@@ -1,5 +1,5 @@
 import { Vector3 } from 'three'
-import { finish } from '../../sculpt/finish'
+import { finish, PATTERN } from '../../sculpt/finish'
 import type { Finish } from '../../sculpt/finish'
 import { leaf, limb } from '../../sculpt/organic'
 import { agaveLeaf, bark, oliveLeaf, palmLeaf } from '../../sculpt/palette'
@@ -7,7 +7,7 @@ import type { Random } from '../../sculpt/random'
 import type { Sculptor } from '../../sculpt/Sculptor'
 
 const GOLDEN_ANGLE = 2.399
-const dryLeaf = finish('#8d7468', 0.9)
+const dryLeaf = finish('#8d7468', 0.9, { pattern: PATTERN.leaf })
 const grassBlade = finish('#a59a86', 0.85)
 const cactusRib = finish('#6f7a5e', 0.8)
 const cactusSpines = finish('#bfa982', 0.8)

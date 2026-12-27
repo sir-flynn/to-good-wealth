@@ -2,7 +2,8 @@ import { useEffect, useMemo } from 'react'
 import type { BufferGeometry } from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { BRONZE } from '../board/finishes'
+import { useQuality } from '../../settings/quality'
+import { bronzeFor } from '../board/bronze'
 import { DICE_DECK } from '../layout'
 
 const THICK = 0.045
@@ -21,11 +22,10 @@ function buildRail(): BufferGeometry {
 
 /** A low bronze lip round the dice deck, so it is plain why the dice never roll into the water. */
 export function DiceRail() {
+  const { surface } = useQuality()
   const rail = useMemo(buildRail, [])
   useEffect(() => () => rail.dispose(), [rail])
   return (
-    <mesh geometry={rail} position={[DICE_DECK.x, DICE_DECK.top, DICE_DECK.z]} castShadow receiveShadow>
-      <meshStandardMaterial {...BRONZE} />
-    </mesh>
+    <mesh geometry={rail} material={bronzeFor(surface)} position={[DICE_DECK.x, DICE_DECK.top, DICE_DECK.z]} castShadow receiveShadow />
   )
 }
