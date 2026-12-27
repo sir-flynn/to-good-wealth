@@ -65,6 +65,12 @@ it('keeps the bank shut outside a player\'s own turn, and says when it opens', (
   expect(page).not.toMatch(/Repay £|Borrow £/)
 })
 
+it('lists the latest changes in cash, newest first', () => {
+  const me = player({ cashMoves: [{ change: 900, why: 'Payday' }, { change: -4200, why: 'The boiler' }] })
+  expect(words(markup(me))).toMatch(/The boiler -£4,200 Payday \+£900/)
+  expect(sheetTabs(me)[1]).toBe('Cash')
+})
+
 it('has no tabs when there is only one part to show', () => {
   const page = markup(player({ ring: 'outer', cash: 90_000, outerIncome: 400_000, finances: { passive: 400_000, income: 400_000, expenses: 0, cashflow: 400_000 } }))
   expect(page).not.toContain('role="tab"')

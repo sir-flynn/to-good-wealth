@@ -9,15 +9,16 @@
 
 .cash {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  gap: 2px 12px;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--line);
   color: var(--soft);
 }
 
-.cash span:last-child {
+.cash span:nth-child(2) {
   color: var(--plaster);
   font-size: 21px;
 }

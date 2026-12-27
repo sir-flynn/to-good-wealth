@@ -21,6 +21,17 @@ export const dreamGap = (player: Player, dream: Dream): DreamGap => ({
   stamps: Math.max(0, dream.stamps - player.stamps.length),
 })
 
+/** The bar beside a player's cash. Money alone does not buy a dream, so once it is all there the bar turns to the stamps, and
+ * with both there is nothing left to show. */
+export function barOf(state: GameState, me: Player): Race | null {
+  const { value } = raceOf(state, me)
+  if (me.fame) return { value, label: `Reputation ${me.fame.reputation}` }
+  const dream = me.ring === 'outer' && dreamOf(state, me)
+  if (!dream || value < 1) return { value, label: `${Math.floor(value * 100)}% of ${dream ? 'dream' : 'expenses'}` }
+  const stamps = stampProgress(me, dream)
+  return stamps < 1 ? { value: stamps, label: 'Stamps' } : null
+}
+
 export interface Race { value: number; label: string }
 
 /** The one bar that says how far along a player is: out of The Grind, then towards their dream, then as a public figure. */

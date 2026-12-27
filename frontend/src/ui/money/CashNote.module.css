@@ -1,0 +1,15 @@
+/* Always a line of its own, across the whole of whatever it stands in. */
+.note {
+  flex: 1 0 100%;
+  overflow: hidden;
+  color: var(--soft);
+  font-size: 14px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.note b {
+  color: var(--plaster);
+  font-weight: 600;
+}

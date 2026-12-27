@@ -5,6 +5,7 @@ import { useBoard } from '../store'
 import { ActiveSpace } from './ActiveSpace'
 import { DreamPlots } from './DreamPlots'
 import { useBoardMaterials } from './materials'
+import { DreamSpace } from './DreamSpace'
 import { OwnerMarks } from './OwnerMarks'
 import { SpaceLabel } from './SpaceLabel'
 import { SpacePicker } from './SpacePicker'
@@ -26,6 +27,7 @@ export function Board({ playing }: { playing: boolean }) {
         <>
           {active && <ActiveSpace spot={active} materials={materials} />}
           <StampSpaces materials={materials} />
+          <DreamSpace />
           <OwnerMarks />
           <SpacePicker />
           <SpaceLabel />

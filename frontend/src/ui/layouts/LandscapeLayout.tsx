@@ -1,4 +1,5 @@
 import { Tools } from '../common/Tools'
+import { DreamReady } from '../money/DreamReady'
 import { MoneyButton } from '../money/MoneyButton'
 import { PassportButton } from '../passport/PassportButton'
 import { TurnButton } from '../players/TurnButton'
@@ -17,8 +18,9 @@ export function LandscapeLayout({ state, me, moving, open }: LayoutProps) {
       <div className={styles.column}>
         <div className={styles.bar}>
           <MoneyButton state={state} me={me} open={open} />
-          <PassportButton me={me} open={open} />
+          <PassportButton state={state} me={me} open={open} />
         </div>
+        <DreamReady state={state} me={me} />
         <ActionPanel state={state} me={me} moving={moving} />
       </div>
     </div>

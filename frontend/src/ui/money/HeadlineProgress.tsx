@@ -3,6 +3,7 @@ import { money, shortMoney } from '../../net/money'
 import { Explain } from '../common/Explain'
 import { ProgressBar } from '../common/ProgressBar'
 import text from '../common/text.module.css'
+import { dreamAhead, dreamReady, stampWords } from '../logic/dreamRoute'
 import { cashProgress, dreamOf, grindProgress, hasEscaped, stampProgress } from '../logic/progress'
 import { scoreOf } from '../logic/standings'
 import { plural } from '../logic/words'
@@ -45,10 +46,10 @@ function ToDream({ state, me, onShowDream }: Props) {
         </div>
         <div>
           <ProgressBar value={stamps} label="Passport stamps needed" />
-          <p className={styles.togo}>{me.stamps.length} of {plural(dream.stamps, 'stamp')}</p>
+          <p className={styles.togo}>{stampWords(state, me)}</p>
         </div>
       </div>
-      {cash === 1 && stamps === 1 && <p className={text.note}>Yours when you reach it</p>}
+      {dreamReady(state, me) && <p className={text.note}>Yours when you reach it, {dreamAhead(state, me)}</p>}
     </>
   )
 }

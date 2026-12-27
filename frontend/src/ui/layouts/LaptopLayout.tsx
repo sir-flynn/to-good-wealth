@@ -2,6 +2,7 @@ import { NowPlaying } from '../../settings/NowPlaying'
 import { Tools } from '../common/Tools'
 import { Logo } from '../Logo'
 import { isCrowded } from '../logic/decisions'
+import { DreamReady } from '../money/DreamReady'
 import { MoneyButton } from '../money/MoneyButton'
 import { MoneyPanel } from '../money/MoneyPanel'
 import { PassportButton } from '../passport/PassportButton'
@@ -31,10 +32,11 @@ export function LaptopLayout({ state, me, moving, open }: LayoutProps) {
       <div className={styles.log}><LogPanel state={state} open={open} /></div>
       <div className={styles.side}>
         <ActionPanel state={state} me={me} moving={moving} />
+        <DreamReady state={state} me={me} />
         {brief ? (
           <section className={styles.bar} aria-label="Your money">
             <MoneyButton state={state} me={me} open={open} />
-            <PassportButton me={me} open={open} />
+            <PassportButton state={state} me={me} open={open} />
           </section>
         ) : <MoneyPanel state={state} me={me} open={open} />}
       </div>
