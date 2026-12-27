@@ -31,6 +31,7 @@ async function shipped() {
     },
   })
   await build({ root, logLevel: 'warn', build: { write: false }, plugins: [collect()], worker: { format: 'es', plugins: () => [collect()] } })
+  if (names.has('vitest')) throw new Error('A test file has got into the site. Leave it out of whichever import.meta.glob picked it up.')
   return [...names].sort()
 }
 
