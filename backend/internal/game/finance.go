@@ -49,7 +49,7 @@ func (p *Player) addBankLoan(amount int) {
 		bank = &p.Loans[len(p.Loans)-1]
 	}
 	bank.Balance += amount
-	p.Cash += amount
+	p.pay(amount, "Bank loan")
 	p.refresh()
 }
 
@@ -87,7 +87,7 @@ func (g *Game) repay(p *Player, loanID string, amount int) error {
 		return refuse("you do not have enough cash")
 	}
 	name := loan.Name
-	p.Cash -= amount
+	p.pay(-amount, "Repaid "+name)
 	loan.Balance -= amount
 	if loan.Balance == 0 {
 		p.dropLoan(loanID)
@@ -99,7 +99,7 @@ func (g *Game) repay(p *Player, loanID string, amount int) error {
 }
 
 // charge takes a compulsory cost, borrowing whatever cash cannot cover.
-func (g *Game) charge(p *Player, cost int) {
+func (g *Game) charge(p *Player, cost int, why string) {
 	if short := cost - p.Cash; short > 0 {
 		loan := (short + loanStep - 1) / loanStep * loanStep
 		p.addBankLoan(loan)
@@ -109,7 +109,7 @@ func (g *Game) charge(p *Player, cost int) {
 		}
 		g.log(p.ID, fmt.Sprintf("%s had to borrow %s.", p.Name, pounds(loan)))
 	}
-	p.Cash -= cost
+	p.pay(-cost, why)
 	g.freshStartIfSunk(p)
 }
 
@@ -132,7 +132,7 @@ func (g *Game) freshStartIfSunk(p *Player) {
 	p.Holdings = []Holding{}
 	g.endCover(p)
 	p.dropLoan(bankLoanID)
-	p.Cash = fresh.Cash
+	p.pay(fresh.Cash-p.Cash, "Fresh start")
 	p.Pension.Rate = 0 // the pot itself is locked, so it is safe
 	p.SkipTurns = turnsMissed
 	p.habits = habits{freshStart: true}

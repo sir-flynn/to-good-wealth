@@ -97,14 +97,14 @@ func TestTroubleHurtsAndTimeHeals(t *testing.T) {
 	g := table(t, 2)
 	p := current(g)
 	p.Cash = 0
-	g.charge(p, 1_400)
-	g.charge(p, 1_400)
+	g.charge(p, 1_400, "A bill")
+	g.charge(p, 1_400, "A bill")
 	nextTurn(g, p)
 	equal(t, "forced, counted once a turn", p.Credit.Score, startScore+forcedPoints)
 
 	for range 10 {
 		p.Cash = 0
-		g.charge(p, 40_000)
+		g.charge(p, 40_000, "A bill")
 		equal(t, "bank loan written off", p.loan(bankLoanID) == nil, true)
 		nextTurn(g, p)
 	}
@@ -121,7 +121,7 @@ func TestMissedTurnsWaitForTheNews(t *testing.T) {
 	g := table(t, 2)
 	p := current(g)
 	p.Cash, p.SkipTurns = 0, 2
-	g.charge(p, 1_000)
+	g.charge(p, 1_000, "A bill")
 	g.show(p, Card{Kind: kindRedundancy})
 	do(t, g, p, Action{Type: "done"})
 	for g.state.TurnID != p.ID {

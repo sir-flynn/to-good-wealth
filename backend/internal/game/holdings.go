@@ -84,7 +84,7 @@ func (g *Game) sell(p *Player, holdingID string, qty int) error {
 	}
 	paid := g.state.Card.proceeds(*h, qty)
 	name := h.Name
-	p.Cash += paid
+	p.pay(paid, "Sold "+name)
 	h.Cashflow -= h.Cashflow / h.Qty * qty
 	h.Qty -= qty
 	if h.Qty == 0 {

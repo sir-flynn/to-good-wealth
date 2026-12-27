@@ -24,9 +24,9 @@ func (g *Game) innerPayday(p *Player) int {
 	g.monthTogether(p)
 	g.log(p.ID, fmt.Sprintf("Payday for %s: %s.", p.Name, pounds(flow)))
 	if flow >= 0 {
-		p.Cash += flow
+		p.pay(flow, "Payday")
 	} else {
-		g.charge(p, -flow)
+		g.charge(p, -flow, "Short payday")
 	}
 	return flow
 }
@@ -68,7 +68,7 @@ func (g *Game) landInner(p *Player, paid int) {
 		b := g.decks.bills.draw()
 		g.log(p.ID, fmt.Sprintf("%s paid a bill of %s.", p.Name, pounds(b.Cost)))
 		covered := g.claim(p, b.Title, b.Cost)
-		g.charge(p, b.Cost)
+		g.charge(p, b.Cost, b.Title)
 		g.show(p, Card{Kind: kind, Title: b.Title, Body: b.Body, Cost: b.Cost, Covered: covered})
 	case kindBaby:
 		g.landBaby(p)
@@ -117,7 +117,7 @@ func (g *Game) landRedundancy(p *Player) {
 	p.SkipTurns = turnsMissed
 	g.log(p.ID, fmt.Sprintf("%s was made redundant.", p.Name))
 	card.Covered = g.claim(p, kindRedundancy, card.Cost)
-	g.charge(p, card.Cost)
+	g.charge(p, card.Cost, "Redundancy")
 	g.agePension(p, false, 0) // no salary, but the pot has its year all the same
 	g.show(p, card)
 }

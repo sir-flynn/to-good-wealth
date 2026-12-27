@@ -83,13 +83,13 @@ func (g *Game) happen(p *Player, h *Holding, event companyEvent, card *Card) {
 	switch event.Effect {
 	case effectWindfall:
 		card.Gain = tens(h.Price * event.Percent / 100)
-		p.Cash += card.Gain
+		p.pay(card.Gain, event.Title)
 		g.log(p.ID, fmt.Sprintf("%s made an extra %s from %s.", p.Name, pounds(card.Gain), name))
 	case effectCost:
 		card.Cost = tens(h.Price * event.Percent / 100)
 		g.log(p.ID, fmt.Sprintf("%s paid %s to put things right at %s.", p.Name, pounds(card.Cost), name))
 		card.Covered = g.claim(p, event.Title, card.Cost)
-		g.charge(p, card.Cost)
+		g.charge(p, card.Cost, event.Title)
 	case effectShrink:
 		lost := share(h.Cashflow, event.Percent)
 		card.Cashflow = -lost
@@ -111,7 +111,7 @@ func (g *Game) advance(p *Player, card *Card) {
 	h := p.holding(card.HoldingID)
 	h.Stage = card.Stage
 	if card.Effect == effectFloat {
-		p.Cash += card.Gain
+		p.pay(card.Gain, "Shares sold in "+h.Name)
 		p.stamp(Stamp{Name: stampBell})
 		g.log(p.ID, fmt.Sprintf("%s rang the bell: %s is on the stock market and raised %s.", p.Name, h.Name, pounds(card.Gain)))
 		return

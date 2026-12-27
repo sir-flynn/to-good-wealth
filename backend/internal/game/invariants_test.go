@@ -82,7 +82,7 @@ func checkBoard(t *testing.T, g *Game) {
 
 func checkPlayer(t *testing.T, p *Player) {
 	t.Helper()
-	if p.Loans == nil || p.Holdings == nil || p.Stamps == nil || p.Credit.Marks == nil {
+	if p.Loans == nil || p.Holdings == nil || p.Stamps == nil || p.CashMoves == nil || len(p.CashMoves) > maxCashMoves || p.Credit.Marks == nil {
 		t.Fatalf("%s has a nil list", p.ID)
 	}
 	if p.Cash < 0 || p.SkipTurns < 0 || p.BoostTurns < 0 || p.Children > maxChildren {

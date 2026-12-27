@@ -87,7 +87,7 @@ func TestRedundancyAndFreshStartLeaveThePotAlone(t *testing.T) {
 
 	pot := p.Pension.Pot
 	p.Cash = 0
-	g.charge(p, 15_000)
+	g.charge(p, 15_000, "A bill")
 	equal(t, "fresh start", p.SkipTurns, turnsMissed)
 	equal(t, "the pot is safe", p.Pension.Pot, pot)
 	equal(t, "paying in stops", p.Pension.Rate, 0)

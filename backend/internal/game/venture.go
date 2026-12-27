@@ -15,8 +15,8 @@ func (g *Game) landVenture(p *Player, space *Space) {
 	default:
 		owner := g.player(space.OwnerID)
 		fee := min(space.Price/10, p.Cash)
-		p.Cash -= fee
-		owner.Cash += fee
+		p.pay(-fee, "Stay at "+space.Label)
+		owner.pay(fee, fmt.Sprintf("%s stayed at %s", p.Name, space.Label))
 		p.stamp(placeStamp(space.Place))
 		card.Body, card.Cost, card.Taken = content().moments["stay"].Body, fee, true
 		g.log(p.ID, fmt.Sprintf("%s stayed at %s and paid %s %s.", p.Name, space.Label, owner.Name, pounds(fee)))
