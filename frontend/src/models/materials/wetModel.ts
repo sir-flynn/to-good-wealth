@@ -11,7 +11,8 @@ uniform vec4 uShelterSpan;
 uniform float uWaterScale;
 const float CLEAR = .045; // a wall is asked about just outside itself, where its own roof does not cover it
 WaterGround waterGround(vec3 place, vec3 face, float rise) {
-  vec2 top = textureLod(uShelter, (place.xz + face.xz * CLEAR - uShelterSpan.xy) * uShelterSpan.zw, 0.).rg;
+  vec2 at = (place.xz + face.xz * CLEAR - uShelterSpan.xy) * uShelterSpan.zw;
+  vec2 top = at == clamp(at, 0., 1.) ? textureLod(uShelter, at, 0.).rg : vec2(-100., 0.); // nothing stands beyond the model
   int kind = int(vSurface.w + .5);
   float open = 1. - smoothstep(.02, .06, top.r - place.y);
   float leaf = smoothstep(0., .015, vColor.g - max(vColor.r, vColor.b));
@@ -23,7 +24,7 @@ WaterGround waterGround(vec3 place, vec3 face, float rise) {
     gap = smoothstep(.40, .46, edge) - .62;
   }
   float room = pool || kind == ${PATTERN.mirror} ? 0. : smoothstep(.5, .8, top.g) * (1. - leaf);
-  return WaterGround(open, room, gap, pool ? 0. : mix(.52, .36, leaf), pool ? 0. : mix(.62, .16, leaf), 0., uWaterScale);
+  return WaterGround(open, room, gap, pool ? 0. : mix(.52, .44, leaf), pool ? 0. : mix(.62, .32, leaf), 0., uWaterScale);
 }
 `
 
