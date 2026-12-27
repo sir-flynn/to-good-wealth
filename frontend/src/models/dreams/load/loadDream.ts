@@ -5,7 +5,7 @@ import type { ModelBuilder } from '../../sculpt/model'
 export type SculptureId = DreamId | 'aqua-at-sea' | 'aqua-berth'
 
 /** One chunk for each dream, fetched only when it is about to be shown. */
-const FILES = import.meta.glob<Record<string, ModelBuilder>>(['../*.ts', '!../yacht*.ts'])
+const FILES = import.meta.glob<Record<string, ModelBuilder>>(['../*.ts', '!../yacht*.ts', '!../*.test.ts'])
 
 const pascalCase = (id: string) => id.replace(/(^|-)(.)/g, (_, _dash, letter: string) => letter.toUpperCase())
 

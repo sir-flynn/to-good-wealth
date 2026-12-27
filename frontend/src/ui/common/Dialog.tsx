@@ -1,12 +1,13 @@
 import { useId, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { audio } from '../../audio'
+import { TurnBar } from '../turn/TurnBar'
 import { IconButton } from './IconButton'
 import styles from './Dialog.module.css'
 
-interface Props { title: string; onClose: () => void; children: ReactNode }
+interface Props { title: string; /** With room for columns side by side. */ wide?: boolean; onClose: () => void; children: ReactNode }
 
 /** A side sheet on wide screens and a bottom sheet on a tall phone. The browser traps focus and restores it. */
-export function Dialog({ title, onClose, children }: Props) {
+export function Dialog({ title, wide, onClose, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
 
@@ -26,7 +27,7 @@ export function Dialog({ title, onClose, children }: Props) {
   return (
     <dialog
       ref={ref}
-      className={styles.dialog}
+      className={`${styles.dialog} ${wide ? styles.wide : ''}`}
       aria-labelledby={titleId}
       onCancel={(event) => {
         event.preventDefault()
@@ -42,6 +43,7 @@ export function Dialog({ title, onClose, children }: Props) {
           <IconButton icon="close" label="Close" onClick={close} />
         </header>
         <div className={styles.body}>{children}</div>
+        <TurnBar onClose={close} />
       </div>
     </dialog>
   )

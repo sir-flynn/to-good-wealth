@@ -30,8 +30,8 @@ it('lends only what could still be paid at the highest rate', () => {
 it('sets the choices side by side', () => {
   expect(values(choices(rates(), me))).toEqual(['£791', '£740', '£843', '£636'])
   expect(choices(rates({ base: 60, fix: 65 }), me)).toHaveLength(3)
-  expect(values(clues(rates().forecast!))).toEqual(['Up 6% in a year', 'Down 4%', 'Tough'])
-  expect(values(rateFacts(rates(), { ...me, fixed: true, rate: 45 }))).toEqual(['4%', 'Fixed at 4.5%', 'In 2 rounds'])
+  expect(values(clues(rates().forecast!))).toEqual(['Up 6%', 'Down 4%', 'Sounds tough'])
+  expect(values(rateFacts(rates(), { ...me, fixed: true, rate: 45 }))).toEqual(['4%', 'Fixed at 4.5%', 'In 2 rounds', 'In 12 rounds'])
   expect(values(rateFacts(rates({ decisionIn: 1 }), player()))).toEqual(['4%', 'In 1 round'])
   expect(percent(45)).toBe('4.5%')
 })
@@ -55,6 +55,6 @@ it('speaks up only when there is something to say', () => {
   expect(rateNews(after, { ...me, rate: 50 })).toEqual(['The bank raised its rate to 5%. You pay £103 a month more.'])
   expect(rateNews(after, { ...me, fixed: true, rate: 45 })).toEqual(['The bank raised its rate to 5%. Yours is fixed, so you pay the same.'])
   expect(rateNews({ ...after, decisionIn: 3 }, me)).toEqual([])
-  expect(decisionHeadline(last)).toBe('Raised from 4% to 5%')
+  expect(decisionHeadline(last)).toBe('4% to 5%')
   expect(decisionHeadline({ ...last, to: 40 })).toBe('Kept at 4%')
 })

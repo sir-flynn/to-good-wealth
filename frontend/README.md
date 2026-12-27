@@ -9,7 +9,7 @@ npm run dev        # http://localhost:5173, passing /ws to the Go server on port
 npm run typecheck
 npm test
 npm run smoke      # plays a shortened game in Chromium against the Go server; needs Go, and "npx playwright install chromium-headless-shell" once
-npm run textures   # repaints src/scene/textures after a change to tools/textures
+npm run textures   # repaints src/scene/textures after a change to tools/textures (tools/textures/finest is for Ultra)
 npm run build      # into dist/, which the Go server serves when STATIC_DIR points at it
 ```
 
@@ -38,7 +38,8 @@ node tools/dreamPictures/shoot.mjs equestrian-estate    # or no id, for all of t
 Aqua has two more sculptures. `aquaAtSea.ts` is the yacht at anchor beyond the board, which is what every view of that dream shows, and
 `aquaBerth.ts` is what stands on its plot. `aqua.ts` is only for the lobby picture.
 
-An open fire is drawn live beside its sculpture (`src/models/fire`). Name its line in `fireLines.ts` and give the sculpture a trough for it.
+An open fire is drawn live beside its sculpture (`src/models/fire`). Name its line in `fireLines.ts` and give the sculpture a trough for it. Its
+flames are held to be the brightest thing near them, so after a change to exposure or glow look at them again and redraw the lobby picture.
 
 Dreams are sculpted in a worker, so the page never drops a frame for one (`src/models/dreams/load`). The last few are kept, a failed
 download is tried again until it works, with a bare plinth standing in, and a plot waits a second for a change of mind to settle. Nothing
@@ -48,6 +49,20 @@ Shared parts are in `src/models/kit`, in folders named after what they make. Sev
 finished dream uses would change the dream. A new model starts with these: `people/person` for people (`silhouette` far off, `jointed` for a pose in
 metres, `crew` aboard a boat), `plants/sprays` for trees and bushes, `placing/placed` with `stand` to set a part down, and `turned/creased` for
 anything round. The basic tools under them (boxes, limbs, noise, the palette) are in `src/models/sculpt`.
+
+## Graphics levels
+
+`src/settings/quality.ts` says what each level draws. The scene reads those fields and never asks which level it is, so a new effect belongs to
+a field.
+
+- **High** and below draw one pixel for each on the canvas. **Ultra** draws up to four and shrinks them (`resolution.ts` holds its budgets of
+  pixels and samples), with its own stone and timber pictures (`src/scene/textures/finest.ts`, fetched only for it), soft shadows, water that
+  follows each reflection, and light handed on between surfaces.
+- A phone, or a machine with little memory, gets a smaller Ultra (`compact.ts`). A graphics card that gives up on Ultra comes back to High.
+- **Auto** steps on measured frame time (`governor.ts`). It tries Ultra only on graphics cards known to be strong, and keeps it only while it
+  is about as smooth as High was.
+- New shaders must be found by `src/scene/ShaderWarmth.tsx`, or the page freezes while they are made. Several change parts of three.js by name:
+  `finestShaders.test.ts` and `contactShadow.test.ts` notice if a new release renames them.
 
 ## Seats and tabs
 

@@ -1,0 +1,76 @@
+import type { GameState, Player } from '../../net/protocol'
+import { Column } from '../common/Column'
+import text from '../common/text.module.css'
+import { balanceSheet, incomeLines, spendingLines } from '../logic/balanceSheet'
+import { bankOpen } from '../logic/loans'
+import { plural } from '../logic/words'
+import type { ActionSender } from '../turn/useAction'
+import styles from './Accounts.module.css'
+import { Line, Lines, Total } from './Lines'
+import { LoanLine } from './LoanLine'
+
+interface Props extends ActionSender { state: GameState; me: Player }
+
+const OWNED = "Your assets. Property and businesses are at what similar ones sell for, companies that publish reports at today's share price, and other shares at what you paid. A buyer may offer more or less."
+const OWED = 'Your liabilities. The bank loan can be repaid in steps of £1,000, the others only in full. A mortgage on something you bought is settled when you sell it, and what it pays you is what is left after the mortgage.'
+const COMING_IN = 'Your salary stops the day you leave The Grind. Passive income is what your assets pay you, whether or not you go to work. When it is more than your expenses, you are free.'
+const GOING_OUT = 'Tax never changes. Living costs are rent, food, heating and the rest. Clearing a loan brings expenses down, which gets you out of The Grind sooner. A pension is not an expense, because the money is still yours.'
+
+/** What comes in beside what goes out, and what a player owes beside what they own. The month comes first, because it is short and wanted most. */
+export function Accounts(props: Props) {
+  return props.me.ring === 'inner' ? <GrindAccounts {...props} /> : <GoodLifeAccounts {...props} />
+}
+
+function GrindAccounts({ state, me, act, busy }: Props) {
+  const { assets, mortgages, owned, owed } = balanceSheet(state, me)
+  const { income, expenses, pension = 0 } = me.finances
+  const canBank = bankOpen(state, me)
+  return (
+    <div className={styles.grind}>
+      <div className={styles.month}>
+        <Column title="Comes in" explain={COMING_IN}>
+          <Lines lines={incomeLines(state, me)} />
+          <Total label="Income" value={income} />
+        </Column>
+        <Column title="Goes out" explain={GOING_OUT}>
+          <Lines lines={spendingLines(me)} />
+          <Total label="Expenses" value={expenses} />
+          {pension > 0 && <Lines lines={[{ id: 'pension', label: 'Into your pension', value: pension }]} />}
+        </Column>
+      </div>
+      <Column title="You owe" explain={OWED}>
+        {owed === 0 ? <p className={text.quiet}>Nothing at all.</p> : (
+          <>
+            <ul>
+              {me.loans.map((loan) => <LoanLine key={loan.id} loan={loan} cash={me.cash} canBank={canBank} act={act} busy={busy} />)}
+              {mortgages.count > 0 && <Line label={me.loans.some(({ id }) => id === 'home') ? 'Other mortgages' : 'Mortgages'} detail={`On ${plural(mortgages.count, 'thing')} you own`} value={mortgages.value} />}
+            </ul>
+            <Total label="Total" value={owed} />
+            {!canBank && me.loans.length > 0 && <p className={text.quiet}>You can repay on your own turn.</p>}
+          </>
+        )}
+      </Column>
+      <Column title="You own" explain={OWNED}>
+        {assets.length > 0 ? <Lines lines={assets} /> : <p className={text.quiet}>Only your cash, so far.</p>}
+        <Total label="Total with cash" value={owned} />
+      </Column>
+    </div>
+  )
+}
+
+function GoodLifeAccounts({ state, me }: Props) {
+  const { assets, owned } = balanceSheet(state, me)
+  const spending = spendingLines(me)
+  return (
+    <div className={styles.goodLife}>
+      <Column title="You own" explain="Your cash, and your stakes in hotels at the price you paid. You owe nothing out here.">
+        {assets.length > 0 ? <Lines lines={assets} many /> : <p className={text.quiet}>No hotel stakes yet. Land on a venture to buy one.</p>}
+        <Total label="Total with cash" value={owned} />
+      </Column>
+      <Column title="Each payday">
+        <Lines lines={incomeLines(state, me)} />
+        {spending.length > 0 && <><Total label="Income" value={me.outerIncome} /><Lines lines={spending.map((line) => ({ ...line, value: -line.value }))} /></>}
+      </Column>
+    </div>
+  )
+}

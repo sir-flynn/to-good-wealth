@@ -9,12 +9,12 @@ const quote: Quote = {
 const past = (patch: Partial<PastCover>): PastCover => ({ id: 'x', name: 'Payslip Protector', taken: true, paid: 540, claimed: 0, turn: 5, ...patch })
 
 it('shows the whole cost of a quote, and leaves out an excess of nothing', () => {
-  expect(quoteFacts(quote).map(({ value }) => value)).toEqual(['£90 a month', '£540', '£1,800', '£200', '57 by 100 customers', '£1,800'])
-  expect(quoteFacts({ ...quote, excess: 0 })).toHaveLength(5)
+  expect(quoteFacts(quote).map(({ value }) => value)).toEqual(['£90 a month', '£540', '£1,800', '£200', '57 per 100, £1,800 each'])
+  expect(quoteFacts({ ...quote, excess: 0 })).toHaveLength(4)
 })
 
 it('compares the loss with the cash in hand', () => {
-  expect(withoutCover(quote, player({ cash: 2000 }))).toContain('you could pay that yourself')
+  expect(withoutCover(quote, player({ cash: 2000 }))).toContain('You could pay that yourself')
   expect(withoutCover(quote, player({ cash: 900 }))).toContain('borrow £2,000, at £200 a month')
 })
 

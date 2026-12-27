@@ -107,7 +107,7 @@ void main() {
   // Glitter belongs to the distance; close to the board, or from high above, it would compete with the icons.
   float calm = (1. - .7 * smoothstep(.12, .42, view.y)) * (1. - .85 * steep);
   #ifdef FINE
-  c += calm * glint(view, light, slope, water.z);
+  c += calm * glint(view, light, slope, water.z, world.xz);
   #else
   c += calm * glitter(view, slope, light);
   #endif

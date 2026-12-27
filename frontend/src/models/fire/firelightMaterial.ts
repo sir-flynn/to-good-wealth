@@ -27,9 +27,9 @@ export function createFirelightMaterial(lamps: number, { at: [x, y, z], length, 
     transparent: true,
     depthWrite: false,
     blending: AdditiveBlending,
-    // the same surfaces drawn again: one step nearer, so that rounding never hides it
+    // the same surfaces drawn again: a few steps nearer, so that rounding never hides it
     polygonOffset: true,
     polygonOffsetFactor: 0,
-    polygonOffsetUnits: -1,
+    polygonOffsetUnits: -4,
   })
 }

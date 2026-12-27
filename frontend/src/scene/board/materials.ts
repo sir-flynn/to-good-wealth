@@ -33,7 +33,7 @@ const ICON_PIXELS = { plain: 256, fine: 512, finest: 768 }
 /** How three's own relief is scaled, how the finest surfaces are laid, and what evens out the colour of their richer pictures. */
 const LAID = {
   marble: { bumpScale: 1, near: { depth: 0, repeat: 4.3, tint: 0.15 }, evened: [1, 1, 1] },
-  limestone: { bumpScale: 0.6, near: { depth: 0.011, repeat: 5.3, tint: 0.3, relief: 0.06 }, evened: [1.06, 1.17, 1.15] },
+  limestone: { bumpScale: 0.6, near: { depth: 0.011, repeat: 5.3, tint: 0.3, relief: 0.06 }, evened: [0.95, 1.02, 1] },
   deck: { bumpScale: 2, near: { depth: 0.022 }, evened: [1.08, 1.22, 1.18] },
 } satisfies Record<string, { bumpScale: number; near: CloseUp; evened: Vector3Tuple }>
 

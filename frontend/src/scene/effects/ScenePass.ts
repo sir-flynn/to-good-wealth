@@ -1,12 +1,10 @@
 import { type Camera, DepthTexture, HalfFloatType, type Scene, UnsignedIntType, type WebGLRenderer, WebGLRenderTarget } from 'three'
 import { Pass } from 'three/addons/postprocessing/Pass.js'
-import { samplesFor } from '../../settings/resolution'
-
-const SAMPLES = 4
+import { samplesFor, USUAL_SAMPLES } from '../../settings/resolution'
 
 /** Draws the scene into a smoothed target of its own, so the composer's two buffers need neither samples nor depth. */
 export class ScenePass extends Pass {
-  readonly target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: SAMPLES })
+  readonly target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: USUAL_SAMPLES })
 
   /** With `mostSamples`, edges are smoothed as finely as the size of the picture allows. */
   constructor(private readonly scene: Scene, private readonly camera: Camera, withDepth: boolean, private readonly mostSamples?: number) {

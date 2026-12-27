@@ -1,6 +1,6 @@
 // Plays a shortened game in a real browser against the real server: npm run smoke
 // First, somebody new watches the reel at /about, presses what it offers and is left with a working way into a game.
-// Two people join by link, buy their dreams and answer the press. One wins and leaves, the other reloads, and is still able to start again.
+// Two people join by link, one is called back from the rules when their turn comes, and both buy their dreams and answer the press. One wins and leaves, the other reloads, and is still able to start again.
 import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
 import { mkdtempSync, rmSync } from 'node:fs'
@@ -63,15 +63,24 @@ async function sitDown(browser, name, viewport) {
 const button = ({ page }, name) => page.getByRole('button', { name })
 const see = ({ page }, words) => page.getByText(words).first().waitFor()
 
+const isTheirMove = ({ state, id }) => state.phase !== 'over' && (state.phase === 'card' ? state.waiting.includes(id) : state.turnId === id)
+
 /** Presses the last button on offer, which always moves the game on, or buys the dream when that is possible. */
-async function takeTurn({ page, state, id }) {
-  const theirs = state.phase === 'card' ? state.waiting.includes(id) : state.turnId === id
-  if (state.phase === 'over' || !theirs) return
+async function takeTurn(person) {
+  if (!isTheirMove(person)) return
+  const { page, state } = person
   const buttons = page.getByRole('region', { name: 'Your move' }).getByRole('button')
   if (!(await buttons.count())) return // still moving: waiting on a button now could press one that turns the dream down
   const win = buttons.filter({ hasText: /^Buy (?!it|a stake)/ })
   const target = (await win.count()) ? win : state.phase === 'roll' ? buttons.filter({ hasText: /^Roll/ }).first() : buttons.last()
   await target.click({ timeout: 1000 }).catch(() => {}) // the card may have moved on; look again
+}
+
+/** Somebody reading a sheet when their move comes is told so inside it, and one press takes them there. */
+async function answerCall({ page }) {
+  const sheet = page.getByRole('dialog', { name: 'How to play' })
+  await sheet.getByRole('button', { name: /^(Go and|See the)/ }).click()
+  await sheet.waitFor({ state: 'detached' })
 }
 
 /** On a small phone on its side, the lobby's tabs share a line with the mute button. */
@@ -93,14 +102,16 @@ async function checkQuestion({ page, state: { card } }) {
   const answer = (name) => move.getByRole('button', { name, exact: true })
   const ends = async (what) => {
     const box = await what.boundingBox()
-    return box ? { top: box.y, bottom: box.y + box.height } : { top: NaN, bottom: NaN } // fits nowhere, so it is measured again once redrawn
+    return box && { top: box.y, bottom: box.y + box.height } // nothing while the panel is being laid out again
   }
   for (const [width, height, where] of [[1366, 650, 'a small laptop'], [667, 375, 'a small phone on its side']]) {
     await page.setViewportSize({ width, height })
     await until(async () => {
-      const [panel, story, first, last] = await Promise.all([
+      const parts = await Promise.all([
         move, move.getByText(card.body), answer(card.publicity.answers[0]), answer(card.publicity.answers.at(-1)),
       ].map(ends))
+      if (!parts.every(Boolean)) return false
+      const [panel, story, first, last] = parts
       return panel.top <= story.top && story.bottom <= first.top && last.bottom <= panel.bottom
     }, `the whole question to show on ${where}`)
   }
@@ -178,9 +189,16 @@ async function play(browser, url) {
 
   const first = [ada, bea].find(({ id }) => id === ada.state.turnId)
   await see(first, 'Welcome to The Good Life')
+  let reader = first === ada ? bea : ada
+  await button(reader, 'How to play').click()
   let questioned = false
   await until(async () => {
     for (const person of [ada, bea]) {
+      if (person === reader) {
+        if (!isTheirMove(person)) continue
+        await answerCall(person)
+        reader = null
+      }
       if (!questioned && facingThePress(person)) {
         await checkQuestion(person)
         await checkExplanation(person)
@@ -190,6 +208,7 @@ async function play(browser, url) {
     }
     return ada.state.phase === 'over'
   }, 'somebody to win', GAME_PATIENCE)
+  assert(!reader, 'Nobody was called back from a sheet')
   assert(questioned, 'Nobody was asked anything by the press')
 
   const [winner, other] = ada.state.winnerId === ada.id ? [ada, bea] : [bea, ada]

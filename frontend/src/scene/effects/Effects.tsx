@@ -12,17 +12,17 @@ const TAKES_OVER = 1
 export function Effects() {
   const quality = useQuality()
   if (!finishes(quality)) return null
-  const { ao, bloom, antialias, oversample, lighting } = quality
-  return <Finish key={`${ao} ${bloom} ${antialias} ${oversample} ${lighting}`} ao={ao} bloom={bloom} antialias={antialias} oversample={oversample} lighting={lighting} />
+  const { ao, bloom, antialias, oversample, lighting, samples } = quality
+  return <Finish key={`${ao} ${bloom} ${antialias} ${oversample} ${lighting} ${samples}`} ao={ao} bloom={bloom} antialias={antialias} oversample={oversample} lighting={lighting} samples={samples} />
 }
 
-function Finish({ ao, bloom, antialias, oversample, lighting }: Finishes) {
+function Finish({ ao, bloom, antialias, oversample, lighting, samples }: Finishes) {
   const { gl, scene } = useThree()
   const camera = useThree(s => s.camera) as PerspectiveCamera
   const { width, height } = useThree(s => s.size)
   const dpr = useThree(s => s.viewport.dpr)
   const over = useOversampling(useQuality())
-  const finish = useMemo(() => composeFinish(gl, scene, camera, { ao, bloom, antialias, oversample, lighting }), [gl, scene, camera, ao, bloom, antialias, oversample, lighting])
+  const finish = useMemo(() => composeFinish(gl, scene, camera, { ao, bloom, antialias, oversample, lighting, samples }), [gl, scene, camera, ao, bloom, antialias, oversample, lighting, samples])
 
   useLayoutEffect(() => {
     finishing.composer = finish.composer

@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { defaultChoices } from './defaults'
-import { guessLevel, highestLevel, type Device } from './device'
+import { guessLevel, highestLevel, isCramped, type Device } from './device'
 import { Governor } from './governor'
 import type { Level } from './levels'
 import { RenderScale } from './renderScale'
-import { setAutoLevel, useSettings } from './store'
+import { leaveTopLevel, setAutoLevel, useSettings } from './store'
 
 const laptop: Device = { renderer: '', cores: 8, memory: 8, touch: false, pixels: 1920 * 1080 }
 
@@ -37,6 +37,12 @@ describe('highestLevel', () => {
     ['Apple M2 Pro', 'high'],
     ['', 'high'],
   ])('%s', (renderer, level) => expect(highestLevel(renderer)).toBe(level))
+})
+
+it('knows a phone, or a laptop short of memory', () => {
+  expect(isCramped({ touch: true, memory: 8 })).toBe(true)
+  expect(isCramped({ touch: false, memory: 4 })).toBe(true)
+  expect(isCramped({ touch: false, memory: 0 })).toBe(false)
 })
 
 it('drops when every frame takes a quarter of a second, but forgives a single long one', () => {
@@ -83,6 +89,14 @@ describe('Governor', () => {
   it('gives the top level a single chance', () => {
     expect(run('high', 3600, (level) => (level === 'ultra' ? 30 : 16.7), 'ultra')).toEqual(['ultra', 'high'])
   })
+  it('keeps the top level only while it holds sixty frames a second', () => {
+    expect(run('high', 3600, (level) => (level === 'ultra' ? 21 : 16.7), 'ultra')).toEqual(['ultra', 'high'])
+    expect(run('high', 3600, () => 16.7, 'ultra')).toEqual(['ultra'])
+  })
+  it('gives up the top level if it costs a quick screen its smoothness', () => {
+    expect(run('high', 3600, (level) => (level === 'ultra' ? 14 : 6.9), 'ultra')).toEqual(['ultra', 'high'])
+    expect(run('high', 3600, (level) => (level === 'ultra' ? 8.4 : 6.9), 'ultra')).toEqual(['ultra'])
+  })
   it('drops to the bottom on a very slow machine and stays', () => {
     expect(run('high', 600, () => 60)).toEqual(['medium', 'low'])
   })
@@ -118,6 +132,14 @@ describe('store', () => {
     expect(useSettings.getState().activeQuality).toBe('low')
     set({ music: 0.2 })
     expect(useSettings.getState().activeQuality).toBe('low')
+  })
+  it('comes down from the top level for good once the graphics card has given up on it', () => {
+    const { set } = useSettings.getState()
+    for (const [quality, after] of [['ultra', 'high'], ['high', 'high'], ['low', 'low']] as const) {
+      set({ quality })
+      leaveTopLevel()
+      expect(useSettings.getState()).toMatchObject({ quality: after, activeQuality: after })
+    }
   })
   it('starts calm for reduced motion', () => {
     expect(defaultChoices(true)).toMatchObject({ sky: 'dusk', weather: false, reducedMotion: true })

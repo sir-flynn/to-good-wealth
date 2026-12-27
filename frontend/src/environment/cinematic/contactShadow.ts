@@ -1,7 +1,8 @@
 import { ShaderChunk } from 'three'
 
 const BLOCKERS = 8
-const TAPS = 12
+/** A wide blur takes more of them, or the pattern they are taken in would show as grain. */
+const TAPS = { few: 12, many: 20 }
 
 /**
  * A shadow that is sharp where things touch and softens with the gap between them, as a real one does. It looks for whatever
@@ -33,11 +34,12 @@ float contactShadow(sampler2D shadowMap, vec2 shadowMapSize, float shadowIntensi
   if (found < .5) return 1.;
   if (found > ${BLOCKERS}. - .5) return 1. - shadowIntensity;
   float radius = clamp((at.z - above / found) * shadowRadius, 1.4 * texel, reach), lit = 0.;
-  for (int i = 0; i < ${TAPS}; i++) {
-    vec2 o = shadowTap(i, ${TAPS}, spin) * radius;
+  int taps = radius > 3. * texel ? ${TAPS.many} : ${TAPS.few};
+  for (int i = 0; i < taps; i++) {
+    vec2 o = shadowTap(i, taps, spin) * radius;
     lit += step(nearest + dot(lean, o), textureLod(shadowMap, at.xy + o, 0.).r);
   }
-  return mix(1., lit / ${TAPS}., shadowIntensity);
+  return mix(1., lit / float(taps), shadowIntensity);
 }
 `
 

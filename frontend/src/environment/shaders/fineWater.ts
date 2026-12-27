@@ -44,12 +44,19 @@ vec2 meets(vec3 ray, float away) {
   return clamp(1. - abs(1. - abs(p.xy / p.w * .5 + .5)), vec2(.002), vec2(.998));
 }
 
-float distanceAt(vec2 q) {
-  float depth = texture2D(tDepth, q).x;
+float distanceOf(vec2 q, float depth) {
   if (depth > .999999) return SKY_AWAY;
   vec4 p = fromMirror * vec4(vec3(q, depth) * 2. - 1., 1.);
   float away = distance(p.xyz / p.w, world);
   return away < SKY_AWAY ? away : SKY_AWAY;
+}
+
+float distanceAt(vec2 q) { return distanceOf(q, textureLod(tDepth, q, 0.).x); }
+
+/** To the nearest thing within a pixel of here. Along an outline the picture holds a blend of both sides, which must not pass for the far one. */
+float nearestAt(vec2 q) {
+  vec2 e = .8 / vec2(textureSize(tDepth, 0));
+  return distanceOf(q, min(textureLod(tDepth, q + e, 0.).x, textureLod(tDepth, q - e, 0.).x));
 }
 
 vec3 bounced(vec3 view, vec2 slope) {
@@ -66,8 +73,8 @@ vec2 follow(vec3 ray) {
   float before = 0., reach = .12;
   for (int i = 0; i < 14; i++) {
     float away = distanceAt(meets(ray, reach));
-    // Nearer than the ray has already been: it went over the top, and what lies beyond is hidden. What a flat mirror shows here stands in.
-    if (away <= reach) return away < before ? vec2(.001, before) : vec2(away, away * .5);
+    // Nearer than the ray has already been: it went over the top, and what lies beyond is hidden. What was last in view stands in.
+    if (away <= reach) return away < before ? vec2(before, before) : vec2(away, away * .5);
     if (reach >= SKY_AWAY) break;
     before = reach;
     // On to the thing in view, or a few times further if that is less, so that nothing thin is stepped over.
@@ -82,12 +89,13 @@ vec3 mirrorAt(vec3 view, vec2 slope, float rough) {
   vec2 along = normalize(view.xz + 1e-5) * rough * 1.2;
   float total = .02;
   // Where every tap below lands on something in the way, what a flat mirror would show stands in.
-  vec3 sum = min(texture2D(tDiffuse, meets(bounced(view, vec2(0.)), .001)).rgb, vec3(12.)) * total;
+  vec3 sum = min(textureLod(tDiffuse, meets(bounced(view, vec2(0.)), .001), 0.).rgb, vec3(12.)) * total;
   for (int i = -TAPS; i <= TAPS; i++) {
     float x = float(i) / float(TAPS), k = exp(-2. * x * x);
     vec2 q = meets(bounced(view, slope + along * x), found.x);
-    k *= step(min(found.y, 100.), distanceAt(q)) + 1e-4; // not what stands in front of the thing being looked at
-    sum += min(texture2D(tDiffuse, q).rgb, vec3(12.)) * k;
+    float least = min(found.y, 100.);
+    k *= smoothstep(least * .7, least * 1.05, nearestAt(q)) + 1e-4; // not what stands in front of the thing being looked at
+    sum += min(textureLod(tDiffuse, q, 0.).rgb, vec3(12.)) * k;
     total += k;
   }
   return sum / total;
@@ -99,11 +107,26 @@ vec3 eased(vec3 light, float limit) {
   return light * limit * (1. - exp(-most / limit)) / most;
 }
 
+/** Which way the small waves lean that throw the light about, too slight to bend the picture in the water. */
+vec2 chop(vec2 p) {
+  return rippled(p + flow * 3.).yz * .6 + rippled(p * 2.1 + 31. - flow * 2.).zy * .4;
+}
+
+/** The same at any distance: further off, where a pixel covers more, larger waves take over, or the light would break up finer than one. */
+vec2 choppy(vec2 at, float pixel) {
+  vec2 p = at * vec2(2.4, 4.4);
+  float size = max(0., log2(pixel * 10.4)), whole = floor(size);
+  return mix(chop(p * exp2(-whole)), chop(p * exp2(-whole - 1.)), size - whole);
+}
+
 /** How much of the water within a pixel is tilted just so as to throw the light at the eye. */
-vec3 glint(vec3 view, vec3 light, vec2 slope, float rough) {
+vec3 glint(vec3 view, vec3 light, vec2 slope, float rough, vec2 at) {
   vec3 between = normalize(view + light);
   // the ripples count for more than they are, or on still water the moon would lie as one smooth pool of light
   vec2 off = -between.xz / max(between.y, .05) - slope * 16.;
-  float tight = rough * rough * 9. + .0006, wide = .02;
-  return sparkle * (exp(-dot(off, off) / (2. * tight)) * min(.0022 / tight, 1.6) + exp(-dot(off, off) / (2. * wide)) * .1);
+  float path = exp(-dot(off, off) / .2), pixel = sqrt(length(dFdx(at)) * length(dFdy(at)));
+  if (path < .004) return vec3(0.);
+  vec2 points = off - choppy(at, pixel) * .3;
+  float tight = rough * rough * 9. + .0006, wide = .03;
+  return sparkle * (exp(-dot(off, off) / (2. * tight)) * min(.0022 / tight, 1.2) + exp(-dot(off, off) / (2. * wide)) * .08 + path * exp(-dot(points, points) / .004) * 1.5);
 }`

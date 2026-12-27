@@ -19,7 +19,7 @@ const BLOOM = { strength: 0.18, radius: 0.55, threshold: 1 }
 /** Fine shade is worked out for each pixel of the canvas, but no more finely than this: on a large screen the difference cannot be seen. */
 const FINE_SHADE_ROWS = 1000
 
-export type Finishes = Pick<Preset, 'ao' | 'bloom' | 'antialias' | 'oversample' | 'lighting'>
+export type Finishes = Pick<Preset, 'ao' | 'bloom' | 'antialias' | 'oversample' | 'lighting' | 'samples'>
 
 export const finishes = ({ ao, bloom, antialias }: Finishes) => Boolean(ao || bloom) || antialias !== 'none'
 
@@ -27,9 +27,9 @@ const glow = (kind: Exclude<Preset['bloom'], false>) =>
   kind === 'fine' ? new FineBloomPass(BLOOM.threshold) : new UnrealBloomPass(new Vector2(1, 1), BLOOM.strength, BLOOM.radius, BLOOM.threshold)
 
 /** Everything done to the picture between drawing the scene and showing it. */
-export function composeFinish(gl: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, { ao, bloom, antialias, oversample, lighting }: Finishes) {
+export function composeFinish(gl: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, { ao, bloom, antialias, oversample, lighting, samples }: Finishes) {
   const composer = new EffectComposer(gl, new WebGLRenderTarget(1, 1, { type: HalfFloatType, depthBuffer: false }))
-  const picture = new ScenePass(scene, camera, Boolean(ao), oversample > 1 ? mostSamples(gl) : undefined)
+  const picture = new ScenePass(scene, camera, Boolean(ao), oversample > 1 ? Math.min(samples, mostSamples(gl)) : undefined)
   const crisp = oversample > 1 ? new CrispPass() : null
   const occlusion = ao ? new OcclusionPass(camera, ao) : null
   // light is worked out from exact distances, which a few graphics cards cannot store

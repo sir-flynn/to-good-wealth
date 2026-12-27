@@ -13,6 +13,7 @@ type Timings struct {
 	SkipBoard     bool          // do not wait for the dice and pieces, for tests with nobody watching
 	Absent        time.Duration // before a disconnected human is played for at the pace of a bot
 	Turn          time.Duration // before moving for a connected human
+	TurnAlone     time.Duration // the same when everybody else is a bot, so nobody is kept waiting
 	ReadResult    time.Duration // the least a connected human has to read what came of a choice, however late they made it
 	LobbyGone     time.Duration // before an absent player loses their lobby seat
 	Empty         time.Duration // before a room with no connected humans is deleted
@@ -30,8 +31,9 @@ func DefaultTimings() Timings {
 		BotAnswer:     4 * time.Second,
 		BotAnswerMany: 2500 * time.Millisecond,
 		Absent:        20 * time.Second,
-		Turn:          90 * time.Second,
-		ReadResult:    15 * time.Second,
+		Turn:          3 * time.Minute,
+		TurnAlone:     10 * time.Minute,
+		ReadResult:    30 * time.Second,
 		LobbyGone:     time.Minute,
 		Empty:         10 * time.Minute,
 		Idle:          time.Hour,

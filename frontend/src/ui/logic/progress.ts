@@ -20,3 +20,14 @@ export const dreamGap = (player: Player, dream: Dream): DreamGap => ({
   cash: Math.max(0, dream.price - player.cash),
   stamps: Math.max(0, dream.stamps - player.stamps.length),
 })
+
+export interface Race { value: number; label: string }
+
+/** The one bar that says how far along a player is: out of The Grind, then towards their dream, then as a public figure. */
+export function raceOf(state: GameState, player: Player): Race {
+  if (player.fame) return { value: player.fame.reputation / 100, label: 'Reputation' }
+  const dream = player.ring === 'outer' && dreamOf(state, player)
+  return dream
+    ? { value: cashProgress(player, dream), label: 'Dream price in cash' }
+    : { value: grindProgress(player), label: 'Expenses covered by passive income' }
+}
