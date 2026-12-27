@@ -1,0 +1,67 @@
+package game
+
+import "slices"
+
+// SetConnected marks a player as present or away, and keeps what they miss in between. It never affects the rules.
+func (g *Game) SetConnected(id string, on bool) {
+	p := g.player(id)
+	if p == nil {
+		return
+	}
+	p.Connected = on
+	switch {
+	case !g.inPlay():
+	case !on && p.Missed == nil:
+		p.startMissing()
+	case on && p.Missed != nil && !p.Missed.any():
+		p.Missed = nil
+	case on && p.Missed != nil:
+		p.Missed.After = p.Cash
+	}
+}
+
+func (p *Player) startMissing() {
+	p.Missed = &Missed{Offers: []string{}, Before: p.Cash, After: p.Cash}
+}
+
+func (m *Missed) any() bool { return m.Turns > 0 || len(m.Offers) > 0 }
+
+// PlayFor makes the neutral move for a person who is not making their own. If they are away, it is noted for when they are back.
+func (g *Game) PlayFor(id string) error {
+	p, action := g.player(id), g.IdleAction(id)
+	if p == nil {
+		return g.Apply(id, action)
+	}
+	missed, offer := p.Missed, ""
+	if action.Type == "done" {
+		offer = g.offered(p)
+	}
+	if err := g.Apply(id, action); err != nil {
+		return err
+	}
+	p.Missed = missed // which a roll of their own would have cleared
+	if missed == nil || p.Connected || !g.inPlay() {
+		return nil
+	}
+	if action.Type == "roll" {
+		missed.Turns++
+	}
+	if offer != "" {
+		missed.Offers = append(missed.Offers, offer)
+	}
+	return nil
+}
+
+// offered is the title of the card on the table if this player could still say yes to it or sell into it.
+func (g *Game) offered(p *Player) string {
+	card := g.state.Card
+	if p.ID == g.state.TurnID && card.unanswered() {
+		return card.Title
+	}
+	toBuy := p.ID == g.state.TurnID && !card.Taken && !card.gone() && (card.Approach == nil || card.undecided()) &&
+		(card.Kind == kindShares || slices.Contains(acceptable, card.Kind) && g.mayAccept(p, card, 1) == nil)
+	if toBuy || slices.ContainsFunc(p.Holdings, card.wants) {
+		return card.Title
+	}
+	return ""
+}

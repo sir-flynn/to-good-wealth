@@ -17,6 +17,7 @@ type seat struct {
 	token  string
 	client Client
 	leftAt time.Time
+	away   time.Duration // this game, while others were waiting at the table
 	gone   alarm
 }
 

@@ -128,7 +128,7 @@ func (g *Game) remortgage(p *Player, id string, owed int) error {
 		h.Mortgage = q.Owed
 		h.Cashflow -= q.Monthly
 	}
-	p.Cash += q.Cash
+	p.pay(q.Cash, "Remortgaged "+name)
 	p.habits.asked = true
 	p.deeds.risks++
 	p.refresh()

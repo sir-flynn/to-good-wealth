@@ -159,7 +159,7 @@ func TestAFreshStartEndsCover(t *testing.T) {
 	p := quoted(t, g, "the-full-house", 50)
 	do(t, g, p, Action{Type: "insure"})
 	p.Cash = 0
-	g.charge(p, 12_000)
+	g.charge(p, 12_000, "A bill")
 	equal(t, "policies", len(p.Insurance.Policies), 0)
 	equal(t, "expenses", p.Finances.Expenses, 2_000)
 }

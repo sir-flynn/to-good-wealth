@@ -1,6 +1,8 @@
 import type { GameState, Player } from '../../net/protocol'
 import text from '../common/text.module.css'
+import { isAway } from '../logic/away'
 import { lastTurn } from '../logic/closing'
+import { EXTRA_DICE } from '../logic/dice'
 import { plural } from '../logic/words'
 import { Stage } from './Stage'
 
@@ -13,7 +15,8 @@ export function WatchStage({ state, me }: Props) {
   return (
     <Stage title={`${player?.name}'s turn`}>
       {player?.escapedTurn === state.turnNo && <p className={text.note}>{player.name} has escaped The Grind.</p>}
-      <p className={text.body}>{player?.name} is {doing}.</p>
+      {player && !isAway(player) && <p className={text.body}>{player.name} is {doing}.</p>}
+      {player && player.boostTurns > 0 && state.phase === 'roll' && <p className={text.quiet}>{EXTRA_DICE}</p>}
       {last && <p className={text.note}>{last}</p>}
       {!last && me.skipTurns > 0 && <p className={text.note}>You miss your next {me.skipTurns === 1 ? 'turn' : plural(me.skipTurns, 'turn')}.</p>}
     </Stage>

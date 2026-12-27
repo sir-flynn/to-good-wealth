@@ -60,6 +60,6 @@ const Frame = ({ like, out, gestures, children }: Pick<Props, 'out' | 'gestures'
 const Money = ({ bar, state, me }: { bar: string; state: GameState; me: Player }) => (
   <section className={bar} aria-label="Your money" inert>
     <MoneyButton state={state} me={me} open={nothing} />
-    <PassportButton me={me} open={nothing} />
+    <PassportButton state={state} me={me} open={nothing} />
   </section>
 )

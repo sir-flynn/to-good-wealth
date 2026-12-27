@@ -133,6 +133,20 @@ export interface Pension {
   later?: number
 }
 
+export interface CashMove {
+  change: number
+  why: string
+  toward?: 'cover' | 'loan' // found only to meet the change after it
+}
+
+/** What happened while a player was away. It stays until they next roll. */
+export interface Missed {
+  turns: number // rolls made for them
+  offers: string[] // passed on for them, by title
+  before: number // their cash when they left
+  after: number // and when they came back
+}
+
 export interface Player {
   id: string
   name: string
@@ -145,6 +159,8 @@ export interface Player {
   ring: Ring
   pos: number
   cash: number
+  /** Why it changed, newest last, capped at 8. */
+  cashMoves?: CashMove[]
   salary: number
   tax: number
   living: number
@@ -182,6 +198,7 @@ export interface Player {
   /** Their public life, once they have their dream. */
   fame?: Fame
   dreamTurn?: number
+  missed?: Missed
 }
 
 export type StyleId = 'showman' | 'perfectionist' | 'recluse' | 'provocateur' | 'builder'

@@ -153,34 +153,50 @@ type Pension struct {
 	Later      int `json:"later,omitempty"`
 }
 
+// CashMove is one change to a player's cash and what it was for.
+type CashMove struct {
+	Change int    `json:"change"`
+	Why    string `json:"why"`
+	Toward string `json:"toward,omitempty"` // moneyCover or moneyLoan, where it was found only to meet the change after it
+}
+
+// Missed is what happened while a player was away, for them to read when they are back. It stays until they next roll.
+type Missed struct {
+	Turns  int      `json:"turns"`  // rolls made for them
+	Offers []string `json:"offers"` // passed on for them, by title
+	Before int      `json:"before"` // their cash when they left
+	After  int      `json:"after"`  // and when they came back
+}
+
 type Player struct {
-	ID          string    `json:"id"`
-	Name        string    `json:"name"`
-	Colour      string    `json:"colour"`
-	Piece       string    `json:"piece"`
-	Bot         bool      `json:"bot"`
-	Connected   bool      `json:"connected"`
-	DreamID     string    `json:"dreamId"`
-	Profession  string    `json:"profession"`
-	Ring        string    `json:"ring"`
-	Pos         int       `json:"pos"`
-	Cash        int       `json:"cash"`
-	Salary      int       `json:"salary"`
-	Tax         int       `json:"tax"`
-	Living      int       `json:"living"`
-	PerChild    int       `json:"perChild"`
-	Children    int       `json:"children"`
-	Home        int       `json:"home,omitempty"` // what the home they live in is worth, for the balance sheet and for the bank to lend against
-	Loans       []Loan    `json:"loans"`
-	Holdings    []Holding `json:"holdings"`
-	Stamps      []Stamp   `json:"stamps"`
-	SkipTurns   int       `json:"skipTurns"`
-	BoostTurns  int       `json:"boostTurns"`
-	Goodwill    int       `json:"goodwill,omitempty"` // gifts people have yet to remember, one for each answer that loses 4 or more once they are known
-	OuterIncome int       `json:"outerIncome"`
-	EscapedTurn int       `json:"escapedTurn"`
-	Finances    Finances  `json:"finances"`
-	Insurance   Insurance `json:"insurance"`
+	ID          string     `json:"id"`
+	Name        string     `json:"name"`
+	Colour      string     `json:"colour"`
+	Piece       string     `json:"piece"`
+	Bot         bool       `json:"bot"`
+	Connected   bool       `json:"connected"`
+	DreamID     string     `json:"dreamId"`
+	Profession  string     `json:"profession"`
+	Ring        string     `json:"ring"`
+	Pos         int        `json:"pos"`
+	Cash        int        `json:"cash"`
+	CashMoves   []CashMove `json:"cashMoves"` // why it changed, newest last
+	Salary      int        `json:"salary"`
+	Tax         int        `json:"tax"`
+	Living      int        `json:"living"`
+	PerChild    int        `json:"perChild"`
+	Children    int        `json:"children"`
+	Home        int        `json:"home,omitempty"` // what the home they live in is worth, for the balance sheet and for the bank to lend against
+	Loans       []Loan     `json:"loans"`
+	Holdings    []Holding  `json:"holdings"`
+	Stamps      []Stamp    `json:"stamps"`
+	SkipTurns   int        `json:"skipTurns"`
+	BoostTurns  int        `json:"boostTurns"`
+	Goodwill    int        `json:"goodwill,omitempty"` // gifts people have yet to remember, one for each answer that loses 4 or more once they are known
+	OuterIncome int        `json:"outerIncome"`
+	EscapedTurn int        `json:"escapedTurn"`
+	Finances    Finances   `json:"finances"`
+	Insurance   Insurance  `json:"insurance"`
 	// What their mortgage and bank loan are priced at, in tenths of a percent, and how their last choice turned out.
 	Rate     int         `json:"rate"`
 	Fixed    bool        `json:"fixed"`
@@ -201,6 +217,8 @@ type Player struct {
 	Style     string   `json:"style"`               // the public figure they would make, as they have played so far
 	Fame      *Fame    `json:"fame,omitempty"`      // their public life, once they have their dream
 	DreamTurn int      `json:"dreamTurn,omitempty"` // when they bought it
+
+	Missed *Missed `json:"missed,omitempty"`
 
 	habits habits // this turn's, for the bank to judge at the start of the next
 	deeds  deeds  // this game's, for the public to judge once they have their dream

@@ -44,14 +44,16 @@ func (p *Player) dropLoan(id string) {
 	p.Loans = slices.DeleteFunc(p.Loans, func(l Loan) bool { return l.ID == id })
 }
 
-func (p *Player) addBankLoan(amount int) {
+func (p *Player) addBankLoan(amount int) { p.bankLoanToward(amount, "") }
+
+func (p *Player) bankLoanToward(amount int, source string) {
 	bank := p.loan(bankLoanID)
 	if bank == nil {
 		p.Loans = append(p.Loans, Loan{ID: bankLoanID, Name: "Bank loan"})
 		bank = &p.Loans[len(p.Loans)-1]
 	}
 	bank.Balance += amount
-	p.Cash += amount
+	p.payToward(amount, "Bank loan", source)
 	p.refresh()
 }
 
@@ -89,7 +91,7 @@ func (g *Game) repay(p *Player, loanID string, amount int) error {
 		return refuse("you do not have enough cash")
 	}
 	name := loan.Name
-	p.Cash -= amount
+	p.pay(-amount, "Repaid "+name)
 	loan.Balance -= amount
 	if loan.Balance == 0 {
 		p.dropLoan(loanID)
@@ -101,17 +103,17 @@ func (g *Game) repay(p *Player, loanID string, amount int) error {
 }
 
 // charge takes a compulsory cost, borrowing whatever cash cannot cover.
-func (g *Game) charge(p *Player, cost int) {
+func (g *Game) charge(p *Player, cost int, why string) {
 	if short := cost - p.Cash; short > 0 {
 		loan := (short + loanStep - 1) / loanStep * loanStep
-		p.addBankLoan(loan)
+		p.bankLoanToward(loan, moneyLoan)
 		p.habits.forced = true
 		if throw := g.throwBy(p); throw != nil {
 			throw.Borrowed += loan
 		}
 		g.log(p.ID, fmt.Sprintf("%s had to borrow %s.", p.Name, pounds(loan)))
 	}
-	p.Cash -= cost
+	p.pay(-cost, why)
 	g.freshStartIfSunk(p)
 }
 
@@ -134,7 +136,7 @@ func (g *Game) freshStartIfSunk(p *Player) {
 	p.Holdings = []Holding{}
 	g.endCover(p)
 	p.dropLoan(bankLoanID)
-	p.Cash = fresh.Cash
+	p.pay(fresh.Cash-p.Cash, "Fresh start")
 	p.Pension.Rate = 0 // the pot itself is locked, so it is safe
 	p.SkipTurns = turnsMissed
 	p.habits = habits{freshStart: true}

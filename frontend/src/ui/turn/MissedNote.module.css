@@ -1,0 +1,26 @@
+.top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.done {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--plaster);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+/* Room enough for a thumb, without pushing the lines apart. */
+.done::after {
+  content: '';
+  position: absolute;
+  inset: -11px -14px;
+}
