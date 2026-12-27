@@ -116,3 +116,15 @@ func TestABotsPublicAnswerCanBeRead(t *testing.T) {
 		})
 	}
 }
+
+// Letters and problems are answered as the press is, and so are given the same time to be read.
+func TestWhatCameOfALetterOrAProblemCanBeRead(t *testing.T) {
+	for _, kind := range []string{"letter", "problem"} {
+		card := &game.Card{Kind: kind, Publicity: &game.Publicity{Answers: []string{"Pay", "Leave it"}, Costs: []int{200_000, 0}, Problem: &game.Problem{}}}
+		before := resultsOn(card)
+		card.Publicity.Outcome = &game.Outcome{Because: "There was nothing in it, and it is closed."}
+		if after := resultsOn(card); before != 0 || after != 1 {
+			t.Errorf("%s: %d results before the answer and %d after it", kind, before, after)
+		}
+	}
+}

@@ -176,9 +176,18 @@ func (r *reel) buyTheDream(t *testing.T, m *moments) {
 	m.note(t, "dreamBought", r.Game)
 
 	r.rival.SkipTurns = 0
+	asked, shut := false, false
 	for r.inPlay() {
 		id := r.Pending()[0]
 		must(t, r.Apply(id, r.BotAction(id)))
+		if card := r.state.Card; !asked && card.isProblem() && card.unanswered() && r.state.TurnID == r.you.ID {
+			asked = true
+			m.note(t, "problem", r.Game)
+		}
+		if w := r.state.World; !shut && w != nil && w.Phase == worldOn {
+			shut = true
+			m.note(t, "world", r.Game)
+		}
 	}
 	equal(t, "winner", r.state.WinnerID, r.you.ID)
 	if !slices.ContainsFunc(r.state.Scores, func(s Score) bool { return s.PlayerID == r.rival.ID && s.Dream > 0 }) {

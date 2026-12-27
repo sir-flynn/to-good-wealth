@@ -60,6 +60,8 @@ func troubleCalled(t *testing.T, g *Game, p *Player, id string, version, size in
 	return nil
 }
 
+func (c *Card) isProblem() bool { return c != nil && c.Kind == kindProblem }
+
 // checkCounting is part of the invariants every random game is held to.
 func checkCounting(t *testing.T, g *Game) {
 	t.Helper()

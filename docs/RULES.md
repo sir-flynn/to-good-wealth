@@ -127,7 +127,7 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
 
 ## The Good Life (outer ring, 32 spaces)
 On arrival: position 0, `outerIncome = passive * 100`, cash += outerIncome. Inner assets, loans and children stop mattering.
-Kinds: 0,8,16,24 payday. 4,9,12,20,25,28 dream. 6,22 setback. 14,30 giving. 2,10,18,26 and 5,13,21,29 visit.
+Kinds: 0,8,16,24 payday. 4,9,12,20,25,28 dream. 6,22 letter (`setback` in code). 14,30 giving. 2,10,18,26 and 5,13,21,29 visit.
 The other ten are ventures.
 Venture and visit spaces are filled in the lobby with random real places from the map (ventures = hotels, visits = everything else).
 A place that is also a dream on the board (same id) is never a venture, visit or splurge in that game.
@@ -149,8 +149,8 @@ A place that is also a dream on the board (same id) is never a venture, visit or
 - **Visit**: pay `cost`, gain the stamp. Optional.
 - **Giving**: give half of `outerIncome`, whatever you have saved, for 1 boost turn, goodwill and a "Founded a good cause" stamp the first time. The cause gets £500 for every £300.
   It costs far more than a stamp from a visit, so it is usually worth waiting until your dream is in sight.
-- **Setback**: lose a share of cash (25-50%), halved in the same way.
-- **Dream**: if a move reaches or passes YOUR dream space and you can afford it with enough stamps, you stop there and may buy it.
+- **Letter**: something you did on the way up has written to you. See Counting on you. When nobody has anything left to say, it is a leaflet.
+- **Dream**: somebody else's may bring a letter too. If a move reaches or passes YOUR dream space and you can afford it with enough stamps, you stop there and may buy it.
 No loans out here.
 
 **Real values**: each dream also has a `value`, roughly what it costs in the real world, shown in the lobby. It is for show and never
@@ -161,6 +161,46 @@ that costs `value` each year. Values are rounded estimates from sale prices, lis
 Pricier dreams need fewer stamps, so all are roughly equal in difficulty. There are six pairs: £5m and 13 stamps, £5.5m and 12,
 £6m and 11, £6.25m and 10, £6.5m and 9, £6.75m and 8. A test plays 600 bot games at each table size, and fails if the
 pair that wins most often does so more than 1.6 times as often as the pair that wins least. It holds the seats round the table to the same limit.
+
+## Counting on you
+What a player does on the way up leaves people who count on them. `relying` lists them for every player, for everybody to see, from the first one on, and `next` says who is first in line.
+Each has a size from 0 to 3: what they did, less one if they prepared. Homes and businesses count when bought, whether or not they are sold later, and a fresh start wipes nothing.
+Forced loans, redundancy and fresh starts never count.
+
+| Who | Size 1, 2, 3 | One size smaller if you once |
+|---|---|---|
+| Old tenants | 1, 3, 5 homes bought | had home cover |
+| Staff | 1, 2, 4 businesses bought or grown | had business cover |
+| Savers | rang the bell once is 2, twice is 3 | paid into a pension on 4 paydays |
+| People who followed your money | 1, 2, 4 strangers trusted without a check and different companies backed | had a stranger checked |
+| Guests | 1, 3, 5 hotel stakes | fixed your rate |
+| Family | married is 1, to somebody not discreet is 2, and a grown child adds 1 | married somebody discreet |
+| The town | 2, from the day of your dream | gave something away |
+
+A card for a property, a business or a stake that would make one of these bigger says so (`lifts`). A child is grown once their parent has reached The Good Life. One still at school is never mentioned.
+
+**Letters** come before the dream, on a letter space or somebody else's dream. The first five groups write once a game each, the biggest first. A letter is true or has nothing in it, at even odds, and the
+words say which. Send `answer`: 0 puts it right, for half a payday (`outerIncome`) for each size, and 1 leaves it, for nothing. A `done` leaves it too.
+- True and put right: that group is settled for the rest of the game. True and left: it goes up a size and is first in line after the dream.
+- Nothing in it: it is settled either way, and paying was wasted.
+
+**Problems** come after the dream, on every second landing, in place of a press card. The first in line is anybody whose letter was left, then the biggest, then the order above. Everybody has a turn
+before anybody has a second, and no card comes twice. With none left it is a press card. `next.in` counts the landings.
+- There are two versions and three answers, in any order, with a price on each (`costs`): a payday for each size, half that, or nothing. At least one is always free. An answer you cannot pay for is refused.
+  Paying the most is right in about half the versions, so the words have to be read.
+- A gain is the same at any size. A loss is written for size 2: half as much at size 1, and half as much again at size 3. Not answering loses 5 in the same way. Then your partner, your past mistakes and
+  a gift count as they do with the press, but not your style or your manner. No problem costs more than 16 points on the day, or 16 more if something comes out later.
+- Two answers also pay the other players, if they do not have their dream: a quarter of their own payday in The Good Life, or half a month's salary in The Grind.
+- The result ends with why it came, and what made it bigger or smaller (`because`).
+- Hidden from clients until the answer is given: which version this is, what each answer is worth and what may come out.
+
+## The wide world
+One event a game touches everybody (`world`), drawn from three: the Narrow Sea is shut, the clever machines disappoint, or nobody can pay. Rounds are counted from the first dream.
+- **Round 1** brings the headline. It arrives in **round 3** and ends as **round 6** begins.
+- **While it lasts**, in The Good Life each payday is 5% smaller for each hotel you own, up to 30%. In The Grind it is one bill of 5% of salary, and never more than the cash you have.
+- **Half as much** for anybody ready: somebody who once fixed their rate, who held at least two of property, businesses and shares on leaving The Grind (or holds them now), or who once had any insurance.
+- **Dreams** that somebody could still buy cost 10% less from its arrival to the end of the game (`now`). Their points go by the full price.
+- The first problem each dream owner meets while it lasts is its own, as big as their hotels make it and at least 1. It takes nobody's turn.
 
 ## Fifteen minutes
 In about one game in four, one player suddenly becomes famous, for making a gas bill readable. In code it is a `craze`.
@@ -184,7 +224,7 @@ In about one game in four, one player suddenly becomes famous, for making a gas 
 - **Card 4**, for anybody past 15 minutes: *keep it*, as a business with no mortgage, worth 40 times what it makes a month, that company cards can grow, float or close; *sell it*;
   or, if it has lasted for good, *give it to everybody*, for a £4,000 grant, a stamp and 20 points at the end.
   After a bad offer: *put it right* for £2,000 and a stamp, or *say nothing*, and start on a reputation of 30, not 40, if they later buy their dream.
-- **The gift**: for the rest of the game every bill in The Grind and every setback in The Good Life is halved, for everybody. `legacy` says who gave it and what it has saved the table,
+- **The gift**: for the rest of the game every bill in The Grind is halved for everybody, and so is what it costs to put a letter right in The Good Life. Problems after the dream are not. `legacy` says who gave it and what it has saved the table,
   the spaces are renamed, and each card's `saved` is what was taken off. Insurance quotes made afterwards use the halved bills. Redundancy and company costs do not change.
   It stays if its maker leaves, and goes at a rematch.
 - **Not answering** stops it there: it is sold for what it is worth, and after a bad offer it counts as saying nothing. It never spends an absent player's money.
@@ -194,7 +234,8 @@ In about one game in four, one player suddenly becomes famous, for making a gas 
   Made famous at round 14, that careful player wins 31% of bot games with four players. With two they win 60%, which is a little more than was meant (57%).
 
 ## In the public eye
-Whoever has their dream goes on rolling round the outer ring and being paid, but every landing brings a `publicity` card: an interview, a leak, an award, an inquiry.
+Whoever has their dream goes on rolling round the outer ring and being paid, but every landing brings a `publicity` card: an interview, a leak, an award, an inquiry. Every
+second one is a problem instead: see Counting on you.
 Reputation starts at 40 (30 after saying nothing about a bad offer) and stays between 0 and 100.
 - **Who you are**: how you have played makes you one of five public figures, fixed when you buy your dream. Going out, hotels and ringing the bell make a showman.
   Haggling, checking and walking away from deals make a perfectionist. Staying in makes a recluse. Borrowing, big deals, investing and unchecked strangers make a
@@ -208,7 +249,8 @@ Reputation starts at 40 (30 after saying nothing about a bad offer) and stays be
   recluse, a perfectionist or a builder, quiet for a showman or a provocateur) adds 1 to a gain. From 80 upwards, gains are halved.
 - **Goodwill**: every gift made on the way, in either ring, halves one answer that loses 4 or more, and is then used up. `goodwill` on each player counts those left.
   It does nothing for small losses, or for lies and family news that come out later.
-- **Hiding things**: two of the lies on offer work on the day and come out later 75-80% of the time, for 9 or 10 points.
+- **Hiding things**: two of the lies on offer work on the day and come out later 75-80% of the time, for 9 or 10 points. Anything still hidden when the game
+  ends comes out before the final scores.
 - **Family**: each turn there is a 30% chance that the person you married is noticed (+2 if discreet, -3 if not), and otherwise 15% that a grown child is (+2 or -3). Some situations
   come only to people with a partner or children. A child still at school never does anything: the only question is whether you protect their privacy, and it is always right to.
 - Hidden from clients until the answer is given: what each answer is worth, and which version this is.
@@ -222,9 +264,9 @@ the most points wins. `scores` holds them, best first, from the first dream onwa
 - your reputation, once you have your dream;
 - 20 for giving the Plain Bill to everybody (`lasting`).
 
-Level scores go to the better reputation, then the earlier dream, then the most cash. Over 600 bot games at each size, the first player to their dream also wins 96% of the
-time with two players, 91% with three, 89% with four and 85% with six. They are about 100 points ahead on the day they buy it, and nobody has won without a dream. Of the
-players already in The Good Life that day 42% still get theirs, so they are pointed at it. Of those still in The Grind only 1.2% do, while 47% leave it and 86% earn another
+Level scores go to the better reputation, then the earlier dream, then the most cash. Over 2,000 bot games at each size, the first player to their dream also wins 94% of the
+time with two players, 90% with three, 85% with four and 78% with six. They are about 100 points ahead on the day they buy it, and nobody has won without a dream. With four
+players 59% of those already in The Good Life that day still get theirs, so they are pointed at it. Of those still in The Grind only 1.2% do, while 47% leave it and 86% earn another
 stamp, so they are pointed at those instead. Nobody is offered points that the turns they have left cannot bring. Once a player has their dream, only reputation still moves
 their points, apart from a stamp now and then for one staying in a hotel.
 
@@ -243,5 +285,5 @@ has passed. From then on the goal, their points and place, and the rounds left s
 `roll` -> (inner opportunity: `choose`) -> `card` -> next player's `roll`. Every landing produces a card, including payday.
 In `card`, `waiting` lists players who still have to respond: the current player, plus holders who could sell. Each may act, then
 sends `done`. When `waiting` is empty the turn passes. A skipped turn is logged and passed automatically.
-Target length: every game is won, none stalls, and nine games in ten take under 95 turns each. Bots take a median of 73 turns each with two
-players, 65 with four and 62 with six, over 600 games of each.
+Target length: every game is won, none stalls, and nine games in ten take under 95 turns each. Bots take a median of 72 turns each with two
+players, 64 with four and 60 with six, over 2,000 games of each.
