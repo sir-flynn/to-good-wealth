@@ -161,11 +161,10 @@ func TestWhatElseMovesReputation(t *testing.T) {
 	equal(t, "a plain loss", worth(mannerDodge, -8), -8)
 	p.Fame.mistakes = 5
 	equal(t, "a loss after others", worth(mannerDodge, -8), -8-mostGrudge)
-	p.stamp(Stamp{Name: stampGaveBack})
-	equal(t, "softened by giving", worth(mannerDodge, -8), -8-mostGrudge+softenedBy)
 	wed(p, true, true, true)
-	equal(t, "and by a steady partner", worth(mannerDodge, -8), -8-mostGrudge+softenedBy+calmedBy)
-	equal(t, "never below a point", worth(mannerDodge, -1), -1)
+	equal(t, "softened by a steady partner", worth(mannerDodge, -8), -8-mostGrudge+calmedBy)
+	p.Fame.mistakes = 0
+	equal(t, "never below a point", worth(mannerDodge, -2), -1)
 	equal(t, "a partner who suits you", worth(mannerSorry, 5), 5+suitedBy)
 	p.Partner.is[traitCompany] = false
 	equal(t, "one who does not costs nothing", worth(mannerSorry, 5), 5)
@@ -175,6 +174,26 @@ func TestWhatElseMovesReputation(t *testing.T) {
 	equal(t, "apologies do not wear out", worth(mannerSorry, 5), 5)
 	p.Fame.Reputation = 90
 	equal(t, "harder near the top", worth(mannerSorry, 5), 3)
+}
+
+func TestGoodwillIsUsedUp(t *testing.T) {
+	g := table(t, 2)
+	p := known(t, g, stylePerfectionist)
+	p.Goodwill = 1
+	for _, tc := range []struct {
+		what               string
+		points, lost, left int
+	}{
+		{"a small loss does not use it", bigMistake + 1, bigMistake + 1, 1},
+		{"a bad one is halved", -8, -4, 0},
+		{"the next is not", -8, -9, 0},
+	} {
+		before := p.Fame.Reputation
+		g.invite(p, &Space{Kind: kindVisit})
+		g.respond(p, 0, mannerSorry, result{Points: tc.points})
+		equal(t, tc.what, p.Fame.Reputation-before, tc.lost)
+		equal(t, tc.what+": gifts left", p.Goodwill, tc.left)
+	}
 }
 
 func TestWhatIsHiddenComesOut(t *testing.T) {

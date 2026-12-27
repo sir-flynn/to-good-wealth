@@ -23,7 +23,7 @@ export function takenCopy(card: Card, myId: string): string | null {
     case 'visit':
       return 'Stamped in your passport.'
     case 'giving':
-      return 'Given. You choose how many dice to roll for the next three turns.'
+      return 'Given. You choose how many dice to roll next turn.'
     case 'venture':
       return card.ownerId === myId ? 'You own a stake here, and it is stamped in your passport.' : 'Stamped in your passport.'
     case 'company':

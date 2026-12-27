@@ -6,6 +6,6 @@ import { ReputationStory } from './ReputationStory'
 export const ReputationDetail = (props: FameProps) => (
   <div className={styles.detail}>
     <FameProgress {...props} />
-    <ReputationStory fame={props.fame} />
+    <ReputationStory fame={props.fame} goodwill={props.me.goodwill} />
   </div>
 )

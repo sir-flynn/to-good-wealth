@@ -25,7 +25,7 @@ export function Statement({ state, me, onClose }: Props) {
     Accounts: () => <Accounts state={state} me={me} act={act} busy={busy} />,
     Borrowing: () => <Borrowing state={state} me={me} canBank={canBank} act={act} busy={busy} />,
     'Pension and cover': () => <PensionAndCover state={state} me={me} canBank={canBank} act={act} busy={busy} />,
-    Reputation: () => me.fame && <ReputationStory fame={me.fame} />,
+    Reputation: () => me.fame && <ReputationStory fame={me.fame} goodwill={me.goodwill} />,
     'Looking back': () => <LookingBack me={me} />,
     Partner: () => me.partner && <Column title={`You and ${me.partner.name}`}><PartnerDetail me={me} partner={me.partner} /></Column>,
   }
