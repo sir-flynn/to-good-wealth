@@ -12,6 +12,7 @@ func (g *Game) openLobby() {
 	s.Phase, s.TurnID, s.TurnNo, s.WinnerID, s.Deadline = phaseLobby, "", 0, "", 0
 	s.Card, s.LastRoll, s.Winner = nil, nil, nil
 	s.Closing, s.Scores = nil, []Score{}
+	s.Legacy, g.craze = nil, crazeSecret{}
 	s.Waiting, s.Log = []string{}, []LogEntry{}
 	s.Companies, s.Endings, s.Rates = []Listing{}, []Ending{}, nil
 	s.Dreams = slices.Clone(content().dreams)

@@ -33,11 +33,19 @@ func (g *Game) moveOuter(p *Player, steps int) {
 			g.monthInHotel(p)
 			g.monthTogether(p)
 		}
-		if p.Fame == nil && space.DreamID == p.DreamID && g.canBuyDream(p) {
+		if g.dreamInReach(p) {
 			break
 		}
 	}
+	if !g.dreamInReach(p) && g.crazeTurn(p) {
+		return
+	}
 	g.landOuter(p, paid)
+}
+
+// dreamInReach is standing in front of one's own dream with enough to buy it, which comes before everything else.
+func (g *Game) dreamInReach(p *Player) bool {
+	return p.Fame == nil && g.state.Outer[p.Pos].DreamID == p.DreamID && g.canBuyDream(p)
 }
 
 func (g *Game) canBuyDream(p *Player) bool {
@@ -70,10 +78,11 @@ func (g *Game) landOuter(p *Player, paid int) {
 		g.offerGiving(p, "founding")
 	case kindSetback:
 		s := g.decks.setbacks.draw()
-		lost := p.Cash * s.Percent / 100
+		lost, saved := g.setbackLoss(p.Cash, s.Percent)
 		p.pay(-lost, s.Title)
 		g.log(p.ID, fmt.Sprintf("%s lost %s to a setback.", p.Name, pounds(lost)))
-		g.show(p, Card{Kind: kindSetback, Title: s.Title, Body: s.Body, Cost: lost})
+		g.noteSaving(p, saved, "setback")
+		g.show(p, Card{Kind: kindSetback, Title: s.Title, Body: s.Body, Cost: lost, Saved: saved})
 	case kindDream:
 		g.landDream(p, space)
 	}

@@ -1,6 +1,7 @@
 package room
 
 import (
+	"math/rand/v2"
 	"testing"
 	"testing/synctest"
 	"time"
@@ -72,6 +73,19 @@ func TestAnEarlyAnswerKeepsTheRestOfTheTime(t *testing.T) {
 			t.Fatal("no card")
 		}
 	})
+}
+
+func TestATurnOfFameIsGivenTheSameTime(t *testing.T) {
+	card := &game.Card{Craze: &game.CrazeCard{}}
+	before := resultsOn(card)
+	card.Craze.Outcome = &game.CrazeOutcome{}
+	if after := resultsOn(card); before != 0 || after != 1 {
+		t.Errorf("%d results before the answer and %d after it", before, after)
+	}
+	r := &Room{timings: DefaultTimings(), game: game.New("FAME", rand.New(rand.NewPCG(1, 2)))}
+	if wait := r.nextTime(card); wait != r.timings.BotAnswer {
+		t.Errorf("a bot's answer is up for %v", wait)
+	}
 }
 
 func TestABotsPublicAnswerCanBeRead(t *testing.T) {

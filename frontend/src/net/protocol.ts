@@ -7,7 +7,7 @@ export type SpaceKind =
   | 'venture' | 'visit' | 'dream' | 'setback'
 export type CardKind =
   | 'property' | 'business' | 'shares' | 'market' | 'splurge' | 'bill' | 'giving' | 'baby' | 'redundancy'
-  | 'company' | 'payday' | 'venture' | 'visit' | 'dream' | 'setback' | 'approach' | 'residency' | 'meeting' | 'publicity'
+  | 'company' | 'payday' | 'venture' | 'visit' | 'dream' | 'setback' | 'approach' | 'residency' | 'meeting' | 'publicity' | 'craze'
 
 export type PlaceCategory = 'restaurant' | 'hotel' | 'bar' | 'club' | 'harbour' | 'airfield' | 'store' | 'landmark'
 
@@ -198,7 +198,23 @@ export interface Player {
   /** Their public life, once they have their dream. */
   fame?: Fame
   dreamTurn?: number
+  /** Their fifteen minutes of fame, from the first card on. At most one player in a game has this. */
+  craze?: Craze
   missed?: Missed
+}
+
+export type CrazeMinutes = 15 | 30 | 60 | 120 // 120 is for good
+
+/** What somebody is briefly famous for, how long it has lasted and how it ended. */
+export interface Craze {
+  name: string
+  caption: string // goes from the person to the thing as the time doubles
+  minutes: CrazeMinutes
+  left: number // turns still to use, 3 to 0
+  spoiled?: boolean // they signed a bad offer, and a last card follows
+  ended?: 'home' | 'faded' | 'kept' | 'sold' | 'given' | 'righted' | 'silent'
+  mark?: number // off their reputation on the day they get their dream, after saying nothing
+  past: { title: string; chose: string; doubled: boolean }[] // one for each turn used, oldest first
 }
 
 export type StyleId = 'showman' | 'perfectionist' | 'recluse' | 'provocateur' | 'builder'
@@ -313,6 +329,38 @@ export interface Card {
   partner?: Partner
   /** A brush with the public. How it went is sent only once the player has answered. */
   publicity?: { answers: string[]; outcome?: Outcome }
+  /** A turn of fame. How it went is sent only once the player has answered, with `answer`. A `done` before then stops there. */
+  craze?: CrazeCard
+  /** What a legacy took off this bill or setback. The cost already leaves it out. */
+  saved?: number
+}
+
+export interface CrazeCard {
+  step: 1 | 2 | 3 | 4
+  how: string // the rule or a hint; empty on the last card
+  ladder: { minutes: CrazeMinutes; name: string; worth: string }[]
+  answers: { label: string; detail: string; cash: number }[] // below zero, the cash is a cost
+  outcome?: {
+    chosen: number // -1 for not answering
+    before: CrazeMinutes
+    minutes: CrazeMinutes
+    doubled: boolean
+    spoiled?: boolean // the offer was a bad one, and signing it ended everything
+    text: string
+    why: string // empty after not answering
+    ending?: string // the last word on something that never got past 15 minutes
+  }
+}
+
+/** What somebody gave to the whole table: every bill and setback is halved from then on. It outlives them leaving. */
+export interface Legacy {
+  name: string
+  line: string
+  by: string
+  byId: string
+  colour: string
+  turn: number
+  saved: number // so far, for everybody together
 }
 
 /** A long stay in a hotel: on offer on a card, under way, or over. The bill comes every payday, whatever the month leads to. */
@@ -456,6 +504,7 @@ export interface Score {
   dreamTurn?: number // when they bought it, which outlives them leaving
   stamps: number
   reputation: number
+  lasting?: number // for a legacy, and part of the total
   total: number
   style?: string
 }
@@ -484,6 +533,7 @@ export interface GameState {
   rates?: Rates | null // null in the lobby
   closing?: Closing | null // null until somebody has their dream
   scores?: Score[] // best first; empty until then
+  legacy?: Legacy | null // null until somebody has changed the rules
 }
 
 export type GameAction =

@@ -20,6 +20,7 @@ const (
 func (g *Game) dreamCome(p *Player) {
 	s := &g.state
 	p.DreamTurn = s.TurnNo
+	g.settleCraze(p)
 	g.becomeKnown(p)
 	g.log(p.ID, fmt.Sprintf("%s bought %s.", p.Name, s.Card.Title))
 	if s.Closing == nil {
@@ -54,7 +55,10 @@ func (p *Player) score(g *Game) Score {
 	if p.Fame != nil {
 		s.Dream, s.Reputation, s.Style = s.DreamWorth, p.Fame.Reputation, p.Fame.Name
 	}
-	s.Total = s.Freedom + s.Stamps + s.Dream + s.Reputation
+	if l := g.state.Legacy; l != nil && l.ByID == p.ID {
+		s.Lasting = legacyPoints
+	}
+	s.Total = s.Freedom + s.Stamps + s.Dream + s.Reputation + s.Lasting
 	return s
 }
 

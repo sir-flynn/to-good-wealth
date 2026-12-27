@@ -97,6 +97,7 @@ func TestCopyStaysOnBrand(t *testing.T) {
 			}
 		}
 	}
+	lines = append(lines, crazeLines()...)
 	for _, line := range lines {
 		if hit := banned.FindString(line); hit != "" {
 			t.Errorf("%q does not belong in %q", hit, line)

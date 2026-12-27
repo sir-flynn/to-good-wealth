@@ -93,6 +93,7 @@ func (g *Game) handOver(index int, begun bool) {
 			}
 			g.publish()
 			g.bankRound()
+			g.stirCraze()
 		}
 		p := s.Players[index%len(s.Players)]
 		s.TurnID = p.ID
@@ -116,7 +117,7 @@ func (g *Game) done(p *Player) error {
 	}
 	g.walkAway(p)
 	if p.ID == g.state.TurnID && g.state.Card.unanswered() {
-		g.stayQuiet(p) // the card stays up, so they can see how that went down
+		g.leaveUnanswered(p) // the card stays up, so they can see how that went down
 		return nil
 	}
 	if p.ID == g.state.TurnID {

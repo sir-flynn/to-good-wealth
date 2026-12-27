@@ -1,0 +1,189 @@
+{
+  "ladder": [
+    {"minutes": 15, "name": "15 minutes", "worth": "nothing yet", "sold": 0, "kept": 0},
+    {"minutes": 30, "name": "30 minutes", "worth": "{sold}, or {kept} a month", "sold": 3000, "kept": 200},
+    {"minutes": 60, "name": "An hour", "worth": "{sold}, or {kept} a month", "sold": 6000, "kept": 400},
+    {"minutes": 120, "name": "For good", "worth": "{sold}, or {kept} a month, or give it to everybody", "sold": 10000, "kept": 650}
+  ],
+  "grant": 4000,
+  "amends": 2000,
+  "stories": [
+    {
+      "name": "The Plain Bill",
+      "called": "the Plain Bill",
+      "line": "What you owe, what for and by when, on one side of paper.",
+      "famousFor": "It was the gas bill.",
+      "captions": ["the one from the bus", "does something with bills", "makes the Plain Bill", "The Plain Bill"],
+      "turns": [
+        {
+          "title": "You are everywhere this morning",
+          "how": "You have 15 minutes of fame, and three turns to use them. Give people something worth staying for and your time doubles. The longer it lasts, the more it is worth.",
+          "answers": [
+            {
+              "label": "Set it up, so anybody can post you a bill", "chose": "Set it up", "cash": -1500, "why": "Setting up the Plain Bill",
+              "detail": "Costs {cash}. Your time doubles", "free": "Free, because you already run a business. Your time doubles"
+            },
+            {
+              "label": "Do the sofas: breakfast, lunch and a quiz", "chose": "Do the sofas", "cash": 1000, "why": "A morning on three sofas",
+              "detail": "You get {cash}. Your time stays at 15 minutes"
+            },
+            {"label": "Enjoy it, and be home by six", "chose": "Be home by six", "cash": 0, "detail": "It ends here", "ends": true}
+          ],
+          "versions": [
+            {
+              "body": "On the bus, somebody could not make sense of a four-page gas bill. You turned over an envelope and wrote: You owe £62. It is for gas. Pay by the ninth. Somebody filmed it. Nine million people have watched it, and your postman would like a photograph.",
+              "doubles": 0,
+              "results": [
+                {
+                  "text": "You call it the Plain Bill. By four o'clock the postman has stopped asking for photographs and started asking for a trolley.",
+                  "why": "A clip is over in a minute. This will still be here on Monday."
+                },
+                {
+                  "text": "You read out a gas bill on three sofas. On the third one they asked you to do it faster.",
+                  "why": "They were pleased to see you. You gave them nothing to come back for."
+                },
+                {"text": "You had a lovely Thursday and slept well.", "why": "Not everything has to become a business."}
+              ]
+            }
+          ]
+        },
+        {
+          "title": "The post has arrived",
+          "how": "One of these doubles your time. The words above say which.",
+          "answers": [
+            {"label": "Take every one", "chose": "Take every one", "cash": 2000, "why": "Bills taken on", "detail": "You get {cash}"},
+            {"label": "Do what you can, and keep a list", "chose": "Keep a list", "cash": 500, "why": "Bills taken on", "detail": "You get {cash}"},
+            {"label": "Put the price up", "chose": "Put the price up", "cash": 1500, "why": "Bills taken on", "detail": "You get {cash}"}
+          ],
+          "versions": [
+            {
+              "body": "Forty thousand people have posted you a bill. There are two of you, a kitchen table and a kettle, and you can do two hundred a day. Most of the letters say there is no hurry.",
+              "doubles": 1,
+              "why": "Two of you, two hundred a day and nobody in a hurry. You can only promise what you can do.",
+              "results": [
+                {"text": "You took them all. Most are still in the hall, and the people who sent them have formed a group with its own logo."},
+                {"text": "The first two hundred were very good. The list has started its own newsletter."},
+                {"text": "They had trouble reading a gas bill. They had no trouble reading your prices."}
+              ]
+            },
+            {
+              "body": "Forty thousand people have posted you a bill, and most are due on Friday. The print works on the ring road has had a quiet spring. It has offered forty people and a machine, and its first hundred came back perfect.",
+              "doubles": 0,
+              "why": "It was urgent, and you had the help to do it. Caution is only wise when there is something to be careful of.",
+              "results": [
+                {"text": "They all went out on Thursday. The print works has asked whether you know anybody with a water bill."},
+                {"text": "The list opened on Monday. The bills had been due on Friday."},
+                {"text": "The bill was for £62. You had charged £40 to explain it."}
+              ]
+            },
+            {
+              "body": "Four hundred shops want their bills rewritten by you, by hand. You can do ten a week. Nobody has asked what it costs, and two have asked whether paying double would help.",
+              "doubles": 2,
+              "why": "Few of you, plenty of them, and they had offered to pay double. A fair price is also a way of saying no.",
+              "results": [
+                {"text": "You did ten. Three hundred and ninety shops have your home number."},
+                {"text": "The list was nine months long. Most of them had gone back to the old bill by then."},
+                {"text": "Forty shops stayed, and paid on time. One has framed theirs."}
+              ]
+            }
+          ]
+        },
+        {
+          "title": "The large cheque",
+          "how": "One of these doubles your time. If the offer is a bad one, signing ends it.",
+          "answers": [
+            {"label": "Sign it", "chose": "Sign it", "cash": 3000, "why": "The large cheque", "detail": "You get {cash}"},
+            {"label": "Offer them the bill, but not your face", "chose": "Offer the bill", "cash": 500, "why": "The bill, without your face", "detail": "You get {cash}"},
+            {"label": "Say no, and say why", "chose": "Say no", "cash": 0, "detail": "No money"}
+          ],
+          "versions": [
+            {
+              "body": "Somebody is launching a coin at noon, with your face on it. It is not for paying bills. It is for selling to somebody else later, for more. The people behind it are keeping most of the coins, and would rather not give their surnames.",
+              "doubles": 2,
+              "quiet": "The coin is worth a third of a biscuit. The people holding it bought it because they had seen you on a bus.",
+              "why": "Ask who loses if it goes wrong. Here it was whoever bought last, and they would have bought because of you.",
+              "results": [
+                {"text": "It went up for nine minutes. Then the people without surnames sold theirs."},
+                {"text": "They had not known there was a bill. They sent £500 for your trouble, and drew a different face."},
+                {"text": "You read their email aloud, including the part about the surnames. More people watched it than had watched the bus."}
+              ]
+            },
+            {
+              "body": "A lender would like your face at the top of its letters. They are down to one page now, which it says is thanks to you. What people will pay back is on the reverse, in grey.",
+              "doubles": 2,
+              "quiet": "People have turned the letters over. They are asking why your face was on the front.",
+              "why": "The clue was on the reverse. Do not lend a trusted name to something that hides the price.",
+              "results": [
+                {"text": "The letters were very clear. Then people turned them over."},
+                {"text": "They used the layout, and kept the grey. It is a very tidy trap now."},
+                {"text": "You held the letter up and turned it round. The lender has since bought some black ink."}
+              ]
+            },
+            {
+              "body": "An energy company would like you, and the Plain Bill, on every letter it sends. That is four million a month. Its own staff wrote to you first. The contract is one page, and you may leave whenever you like.",
+              "doubles": 0,
+              "why": "You could explain it, it suited the bill, and nobody lost by it. That is what a good offer looks like.",
+              "results": [
+                {"text": "Four million people read their gas bill to the end. Several rang up just to say so."},
+                {"text": "They sent it out with nobody's face on it. Half the country thought it was a mistake, and rang to check."},
+                {"text": "You were stern with the one company that had asked nicely. People felt a little sorry for it."}
+              ]
+            },
+            {
+              "body": "A chain of shops would like the Plain Bill at nine hundred tills. It would also like you at forty openings, and as a cardboard figure by the door. The manager says the cardboard is the part they are excited about.",
+              "doubles": 1,
+              "why": "You can only be in one place. The bill can be in nine hundred.",
+              "results": [
+                {"text": "You cut forty ribbons. The bill was in the stockroom, behind you, and behind the cardboard you."},
+                {"text": "There is one at every till now. Nobody has asked where you are."},
+                {"text": "You turned down nine hundred tills because of some cardboard."}
+              ]
+            }
+          ]
+        }
+      ],
+      "faded": "That was your fifteen minutes. You kept the money, and a very good story about a gas bill. Most things end here.",
+      "whose": {
+        "title": "Whose is it now?",
+        "bodies": [
+          "The cameras have gone to look at a goose that can count. A few hundred people still post you their bills, and they pay on time.",
+          "It is still going. People now ask for the plain version of things that are not bills. The school has asked for one of the headmaster.",
+          "Nobody calls it a craze any more. It is just how people expect a bill to look. You played it well. Plenty of people do, and are forgotten anyway. Somebody has to decide what happens next, and for the moment that is you."
+        ],
+        "keep": {
+          "label": "Keep it", "detail": "A business that pays you {cash} a month", "goodLife": "Every payday brings {cash} more",
+          "text": "It has your name on the door and your number on the van. It can grow now, or go wrong, like anything else you own.",
+          "why": "Attention made it known. Turning up is what will keep it going."
+        },
+        "sell": {
+          "label": "Sell it", "detail": "You get {cash}",
+          "text": "The new owners have added an app and changed the lettering. You have your evenings back.",
+          "why": "Letting it go to somebody able is not giving up."
+        },
+        "give": {
+          "label": "Give it to everybody",
+          "detail": "You get a {cash} grant, a stamp and 20 points at the end. Every bill and every setback is halved, for everybody, for the rest of the game",
+          "text": "You published it, and put down the pen. By spring nobody can remember bills being any other way. Hardly anybody remembers who started it. You are at home, opening the post, and it takes eleven seconds.",
+          "why": "It does not need you now. That is how you know."
+        }
+      },
+      "quiet": {
+        "title": "The room has gone quiet",
+        "right": {
+          "label": "Put it right", "detail": "Costs {cash}. You get a stamp, and nobody holds it against you",
+          "text": "You paid back what you could, and said so once. It was not a good clip. It was a good week.",
+          "why": "Paying it back costs more than saying sorry, which is why it works better."
+        },
+        "silent": {
+          "label": "Say nothing", "detail": "Free. If you buy your dream, your reputation will start at 30 and not 40",
+          "text": "The telephone has stopped, as you hoped. So have the letters.",
+          "why": "They have not forgotten. They are waiting to see what you do next."
+        }
+      },
+      "stopped": {
+        "early": "You stopped here, and the crowd found something else to look at.",
+        "sold": "You stopped here. Somebody took the Plain Bill off your hands for {cash}."
+      }
+    }
+  ]
+}
