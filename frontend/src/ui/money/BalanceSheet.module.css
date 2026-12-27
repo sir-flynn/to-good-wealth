@@ -5,11 +5,6 @@
   padding: 8px 0 22px;
 }
 
-.heading,
-.worth {
-  position: relative;
-}
-
 .heading {
   padding-bottom: 8px;
   border-bottom: 2px solid var(--quiet);

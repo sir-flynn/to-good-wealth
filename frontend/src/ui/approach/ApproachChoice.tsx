@@ -23,7 +23,7 @@ export function ApproachChoice({ approach: { fee, check }, children, ...offer }:
   return (
     <>
       {canCheck && <p className={text.quiet}>Not sure? Pay to have it checked first.<Explain about="a check">{CHECK_EXPLAINED}</Explain></p>}
-      <Offer {...offer}>
+      <Offer {...offer} even>
         {children}
       </Offer>
     </>

@@ -14,7 +14,7 @@
 
 .column {
   --overhang: 20px;
-  --panel-padding: 20px calc(16px + var(--safe-right)) calc(12px + var(--safe-bottom)) 20px;
+  --panel-padding: 18px calc(16px + var(--safe-right)) calc(8px + var(--safe-bottom)) 20px;
   --panel-gap: 9px;
 
   position: absolute;

@@ -11,6 +11,8 @@
 }
 
 .list dt {
+  flex: none;
+  max-width: 64%;
   color: var(--soft);
 }
 

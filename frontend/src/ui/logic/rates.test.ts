@@ -46,7 +46,7 @@ it('says what each choice was worth', () => {
 })
 
 it('speaks up only when there is something to say', () => {
-  expect(rateNews(rates(), me)).toEqual(['Fixed rates are on offer at 4.5%, but only until the bank\'s next decision.'])
+  expect(rateNews(rates(), me)).toEqual([])
   expect(rateNews(rates(), { ...me, fixed: true })).toEqual([])
   expect(rateNews(rates(), player())).toEqual([])
   expect(rateNews(rates(), { ...me, ring: 'outer' })).toEqual([])

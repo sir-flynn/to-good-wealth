@@ -1,0 +1,104 @@
+package room
+
+import (
+	"testing"
+	"testing/synctest"
+	"time"
+
+	"github.com/sir-flynn/to-good-wealth/backend/internal/game"
+)
+
+// asked puts a public question to whoever's turn it is, and returns the card.
+func asked(r *Room) *game.Card {
+	state := r.game.State()
+	state.Phase, state.Waiting = "card", []string{state.TurnID}
+	state.Card = &game.Card{ID: "card-asked", Kind: "publicity", Publicity: &game.Publicity{Answers: []string{"Yes", "No", "Maybe"}}}
+	r.commit()
+	return state.Card
+}
+
+func TestALateAnswerLeavesTimeToReadTheResult(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		host, _, view, _ := table(t, NewManager(DefaultTimings(), 5))
+		must(t, host.Start())
+		var card *game.Card
+		must(t, host.room.locked(func() error {
+			card = asked(host.room)
+			return nil
+		}))
+		time.Sleep(88 * time.Second)
+		must(t, host.room.locked(func() error {
+			card.Publicity.Outcome = &game.Outcome{Text: "It went well."}
+			host.room.commit()
+			return nil
+		}))
+		synctest.Wait()
+		deadline := view.state().Deadline
+		if left := time.Until(time.UnixMilli(deadline)); left < 10*time.Second || left > 20*time.Second {
+			t.Fatalf("%v to read the result", left)
+		}
+		time.Sleep(5 * time.Second)
+		must(t, host.room.locked(func() error {
+			host.room.commit()
+			return nil
+		}))
+		synctest.Wait()
+		if view.state().Card == nil || view.state().Deadline != deadline {
+			t.Fatal("the time to read a result is given once, and in full")
+		}
+		time.Sleep(15 * time.Second)
+		synctest.Wait()
+		if c := view.state().Card; c != nil && c.ID == card.ID {
+			t.Fatal("the table is still waiting")
+		}
+	})
+}
+
+func TestAnEarlyAnswerKeepsTheRestOfTheTime(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		host, _, view, _ := table(t, NewManager(DefaultTimings(), 5))
+		must(t, host.Start())
+		must(t, host.room.locked(func() error {
+			card := asked(host.room)
+			before := host.room.game.State().Deadline
+			card.Publicity.Outcome = &game.Outcome{}
+			host.room.commit()
+			if host.room.game.State().Deadline != before {
+				t.Error("answering moved the deadline")
+			}
+			return nil
+		}))
+		if view.state().Card == nil {
+			t.Fatal("no card")
+		}
+	})
+}
+
+func TestABotsPublicAnswerCanBeRead(t *testing.T) {
+	for bots, least := range map[int]time.Duration{1: 3500 * time.Millisecond, 4: 2 * time.Second} {
+		synctest.Test(t, func(t *testing.T) {
+			host, err := NewManager(DefaultTimings(), 5).Create("Ada", &fakeClient{}, func() {})
+			must(t, err)
+			for range bots {
+				must(t, host.AddBot())
+			}
+			must(t, host.Start())
+			must(t, host.room.locked(func() error {
+				r := host.room
+				bot := ""
+				for _, p := range r.game.State().Players {
+					if p.Bot {
+						bot = p.ID
+					}
+				}
+				r.game.State().TurnID = bot
+				asked(r).Publicity.Outcome = &game.Outcome{}
+				r.step.movedAt[bot] = time.Now()
+				if wait := time.Until(r.autoDue(bot)); wait < least {
+					t.Errorf("%d bots: the answer is up for %v", bots, wait)
+				}
+				return nil
+			}))
+		})
+	}
+}

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { audio } from '../audio'
 import { inviteLink } from '../net/invite'
 import { useGame } from '../net/store'
+import { HelpButton } from '../ui/help/HelpButton'
 import { Logo } from '../ui/Logo'
 import styles from './RoomHeader.module.css'
 import { copyInvite } from './shareInvite'
@@ -28,7 +29,10 @@ export function RoomHeader({ code }: { code: string }) {
     <header className={styles.header}>
       <div className={styles.top}>
         <Logo variant="mark" className={styles.mark} />
-        <button type="button" className={styles.leave} onClick={() => send({ type: 'leave' })}>Leave</button>
+        <div>
+          <HelpButton className={styles.action} />
+          <button type="button" className={styles.action} onClick={() => send({ type: 'leave' })}>Leave</button>
+        </div>
       </div>
       <div className={styles.invite}>
         <h1 className={styles.code}>

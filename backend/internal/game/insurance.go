@@ -56,7 +56,7 @@ func (pl plan) hazards(p *Player) (found []hazard, spaces int) {
 	c := content()
 	switch pl.Kind {
 	case planIncome:
-		return []hazard{{1, p.Finances.Expenses}}, 1
+		return []hazard{{1, p.redundancyCost()}}, 1
 	case planBusiness:
 		owned := p.businesses()
 		for _, h := range owned {

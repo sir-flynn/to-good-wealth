@@ -1,0 +1,32 @@
+.fold {
+  border-top: 1px solid var(--line);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+/* Safari draws its own triangle. */
+.title::-webkit-details-marker {
+  display: none;
+}
+
+.title:hover {
+  color: var(--lamplight);
+}
+
+.fold[open] .title svg {
+  rotate: 180deg;
+}
+
+.content {
+  padding-bottom: 16px;
+  color: var(--soft);
+}

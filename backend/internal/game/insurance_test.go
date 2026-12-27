@@ -58,6 +58,18 @@ func TestTakingCover(t *testing.T) {
 	equal(t, "a bill is not a redundancy", g.claim(p, "Locked out", 130), 0)
 }
 
+func TestIncomeCoverLeavesOutTheHotel(t *testing.T) {
+	g := table(t, 2)
+	p := current(g)
+	p.Residency = &Residency{Cost: 2_000, Months: []StayMonth{{}}}
+	p.refresh()
+	equal(t, "expenses", p.Finances.Expenses, 4_000)
+	q := g.price(p, content().plan("payslip-protector"))
+	g.landRedundancy(p)
+	equal(t, "worst loss", q.Loss, g.state.Card.Cost)
+	equal(t, "worst loss, in pounds", q.Loss, 2_000)
+}
+
 func TestAPremiumNobodyCanAffordIsRefused(t *testing.T) {
 	g := table(t, 2)
 	p := quoted(t, g, "the-full-house", 1_001)

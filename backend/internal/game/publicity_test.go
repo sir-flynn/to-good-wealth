@@ -240,6 +240,23 @@ func TestMarriage(t *testing.T) {
 	refused(t, g.Apply(p.ID, Action{Type: "part"}))
 }
 
+func TestMarriageCostsNothingAMonthInTheGoodLife(t *testing.T) {
+	g := table(t, 2)
+	p := current(g)
+	wed(p, false, true, true)
+	p.Partner.Status = partnerSeeing
+	sendOut(p, goodLifeWedding)
+	do(t, g, p, Action{Type: "marry"})
+	equal(t, "expenses", p.Finances.Expenses, 0)
+	equal(t, "married out there", p.Partner.Monthly, 0)
+
+	other := after(g, p)
+	wed(other, false, true, true)
+	equal(t, "married in The Grind", other.Partner.Monthly, 120)
+	sendOut(other, 0)
+	equal(t, "and then out of it", other.Partner.Monthly, 0)
+}
+
 func TestParting(t *testing.T) {
 	g := table(t, 2)
 	p := current(g)

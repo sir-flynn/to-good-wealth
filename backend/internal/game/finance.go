@@ -8,7 +8,7 @@ import (
 // refresh recalculates the derived figures. Call it after anything that changes income or outgoings.
 func (p *Player) refresh() {
 	if p.Partner != nil {
-		p.Partner.Wedding = p.weddingCost()
+		p.Partner.Wedding, p.Partner.Monthly = p.weddingCost(), p.partnerCosts()
 	}
 	if p.Ring == ringOuter {
 		bill := p.hotelBill()

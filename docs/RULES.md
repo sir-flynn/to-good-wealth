@@ -82,7 +82,7 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
 - **Bill**: compulsory cost.
 - **Giving**: optionally give 10% of salary for 3 boost turns and a "Gave back" stamp.
 - **Baby**: +1 child (max 3) adding `perChild` expense a month.
-- **Redundancy**: pay one month of total expenses, miss 2 turns.
+- **Redundancy**: pay one month of total expenses, less any hotel bill, and miss 2 turns.
 - **Loans**: on your own turn (roll or card phase) borrow in 1,000s at 10% a month payment (at the opening interest rate and credit score), only while monthly cashflow would stay >= 0 with rates at their highest and a credit score one band lower.
   Repay the bank loan in 1,000s; other loans in full only (which removes their monthly payment).
   A compulsory cost you cannot cover is borrowed automatically (rounded up to 1,000s).
@@ -145,7 +145,7 @@ that costs `value` each year. Values are rounded estimates from sale prices, lis
 **Your dream**: buy it with at least its `stamps` requirement. It does not end the game: see The end, below. Stamps are unique by name and carry over from The Grind.
 Pricier dreams need fewer stamps, so all are roughly equal in difficulty. There are six pairs: £5m and 13 stamps, £5.5m and 12,
 £6m and 11, £6.25m and 10, £6.5m and 9, £6.75m and 8. A test plays 600 bot games at each table size, and fails if the
-pair that wins most often does so more than 1.6 times as often as the pair that wins least.
+pair that wins most often does so more than 1.6 times as often as the pair that wins least. It holds the seats round the table to the same limit.
 
 ## In the public eye
 Whoever has their dream goes on rolling round the outer ring and being paid, but every landing brings a `publicity` card: an interview, a leak, an award, an inquiry.
@@ -174,11 +174,11 @@ the most points wins. `scores` holds them, best first, from the first dream onwa
 - your reputation, once you have your dream.
 
 Level scores go to the better reputation, then the earlier dream, then the most cash. Over 600 bot games at each size, the first player to their dream also wins 96% of the time
-with two players, 91% with four and 77% with six.
+with two players, 92% with three, 89% with four and 85% with six.
 
 ## Turn flow
 `roll` -> (inner opportunity: `choose`) -> `card` -> next player's `roll`. Every landing produces a card, including payday.
 In `card`, `waiting` lists players who still have to respond: the current player, plus holders who could sell. Each may act, then
 sends `done`. When `waiting` is empty the turn passes. A skipped turn is logged and passed automatically.
-Target length: every game is won, none stalls, and nine games in ten take under 95 turns each. Bots take a median of 72 turns each with two
-players, 63 with four and 60 with six, over 600 games of each.
+Target length: every game is won, none stalls, and nine games in ten take under 95 turns each. Bots take a median of 73 turns each with two
+players, 64 with four and 60 with six, over 600 games of each.

@@ -101,9 +101,9 @@ func (g *Game) monthTogether(p *Player) {
 	}
 }
 
-// partnerCosts is what being married adds to a player's monthly living costs. Below zero, it saves.
+// partnerCosts is what being married adds to a player's monthly living costs, which only The Grind charges. Below zero, it saves.
 func (p *Player) partnerCosts() int {
-	if p.Partner == nil || p.Partner.Status != partnerMarried {
+	if p.spouse() == nil || p.Ring == ringOuter {
 		return 0
 	}
 	shared := tens(p.Living * sharedBillsPercent / 100)
@@ -152,7 +152,6 @@ func (g *Game) marry(p *Player) error {
 		x.Truths = append(x.Truths, strings.ReplaceAll(line, "{name}", x.Name))
 	}
 	p.refresh()
-	x.Monthly = p.partnerCosts()
 	g.log(p.ID, fmt.Sprintf("%s married %s.", p.Name, x.Name))
 	return nil
 }

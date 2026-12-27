@@ -69,7 +69,6 @@ export function rateNews(rates: Rates, me: Player): string[] {
   const lines: string[] = []
   if (rates.offer) {
     if (me.lastDeal) lines.push(dealHindsight(me.lastDeal))
-    if (canFix(rates, me)) lines.push(`Fixed rates are on offer at ${percent(rates.fix)}, but only until the bank\'s next decision.`)
     return lines
   }
   const { last } = rates

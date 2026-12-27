@@ -38,7 +38,7 @@
   width: 300px;
 }
 
-/* Bottom aligned, so the money panel never moves and cards grow upwards into the sky. */
+/* Bottom aligned, so the money never moves and cards grow upwards into the sky. */
 .side {
   position: absolute;
   top: 76px;
@@ -50,6 +50,15 @@
   gap: 16px;
   width: 320px;
   pointer-events: none;
+}
+
+.bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 16px;
+  padding: 4px 24px;
+  background: var(--dusk);
 }
 
 @media (max-height: 720px) {

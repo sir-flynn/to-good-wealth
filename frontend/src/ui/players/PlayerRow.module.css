@@ -11,7 +11,14 @@
   gap: 10px;
 }
 
-.line > strong,
-.line > span:first-child:not(:empty) {
+/* A long dream drops to a line of its own on a narrow phone, rather than squeezing what is beside it. */
+.about {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 10px;
+}
+
+.line > strong {
   flex: 1;
 }

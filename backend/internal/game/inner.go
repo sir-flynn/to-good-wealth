@@ -108,9 +108,12 @@ func (g *Game) landBaby(p *Player) {
 	g.show(p, card)
 }
 
+// redundancyCost is a month of expenses without the hotel, which is only ever paid on a payday.
+func (p *Player) redundancyCost() int { return p.Finances.Expenses - p.hotelBill() }
+
 func (g *Game) landRedundancy(p *Player) {
 	card := momentCard(kindRedundancy, "redundancy")
-	card.Cost = p.Finances.Expenses - p.hotelBill() // that is only ever paid on a payday
+	card.Cost = p.redundancyCost()
 	p.SkipTurns = turnsMissed
 	g.log(p.ID, fmt.Sprintf("%s was made redundant.", p.Name))
 	card.Covered = g.claim(p, kindRedundancy, card.Cost)
