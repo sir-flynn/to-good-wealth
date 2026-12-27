@@ -46,8 +46,8 @@ preview, one tap to choose, a "Surprise me" button, and the last choice remember
 ## Screens
 Two real layouts, not one squeezed. **Laptop:** board fills the window, players along the top, card and finances at the right. **Phone, portrait:** board on top,
 a compact status bar, the card as a bottom sheet within thumb reach, finances and players behind buttons. **Phone, landscape:** board left, narrow action column right.
-Tablets take whichever fits. The balance sheet is a wide sheet that hangs from the top, with what belongs together side by side and the rest behind tabs.
-Touch targets at least 44 px, safe-area insets respected, one finger orbits, two fingers zoom.
+Tablets take whichever fits. The balance sheet is a wide sheet that hangs from the top, with what belongs together side by side and the rest behind tabs. If the game starts waiting for somebody who has a sheet open,
+a lamplight bar on that sheet says so, without moving anything they are doing. Touch targets at least 44 px, safe-area insets respected, one finger orbits, two fingers zoom.
 
 ## Graphics quality
 Auto (default), Low, Medium, High, Ultra. Auto starts from the device and steps down or up on measured frame time. Low must run on a five-year-old laptop or phone. Ultra draws more pixels than the screen has, up to about seven million, and brings them down to size; Auto climbs to it only on graphics cards known to manage it.

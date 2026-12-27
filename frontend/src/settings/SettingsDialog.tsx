@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
 import { audio } from '../audio'
+import { TurnBar } from '../ui/turn/TurnBar'
 import { NowPlaying } from './NowPlaying'
 import { QualityChoice } from './QualityChoice'
 import { useSettings } from './store'
@@ -72,6 +73,7 @@ export function SettingsDialog({ onClose }: { onClose(): void }) {
             />
           </fieldset>
         </div>
+        <TurnBar onClose={onClose} />
       </div>
     </dialog>
   )

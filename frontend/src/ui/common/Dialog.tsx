@@ -1,5 +1,6 @@
 import { useId, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { audio } from '../../audio'
+import { TurnBar } from '../turn/TurnBar'
 import { IconButton } from './IconButton'
 import styles from './Dialog.module.css'
 
@@ -42,6 +43,7 @@ export function Dialog({ title, wide, onClose, children }: Props) {
           <IconButton icon="close" label="Close" onClick={close} />
         </header>
         <div className={styles.body}>{children}</div>
+        <TurnBar onClose={close} />
       </div>
     </dialog>
   )
