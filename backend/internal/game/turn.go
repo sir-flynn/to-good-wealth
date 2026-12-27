@@ -68,12 +68,18 @@ func (g *Game) apply(playerID string, a Action) error {
 	return refuse("that is not a move in this game")
 }
 
-// beginTurn hands the turn to the player at index, passing over anyone who is missing turns.
-func (g *Game) beginTurn(index int) {
+// beginTurn hands the turn to the player at index. Coming back to the first seat begins a new round.
+func (g *Game) beginTurn(index int) { g.handOver(index, false) }
+
+// handOver passes over anyone who is missing turns. When the first seat leaves in their own turn, the next player takes that seat in a
+// round which has already begun, and it must not be counted twice.
+func (g *Game) handOver(index int, begun bool) {
 	s := &g.state
 	s.Card, s.Waiting = nil, []string{}
 	for ; ; index++ {
-		if index%len(s.Players) == 0 && s.TurnNo > 0 {
+		newRound := index%len(s.Players) == 0 && s.TurnNo > 0 && !begun
+		begun = false
+		if newRound {
 			if g.closeRound() {
 				return
 			}

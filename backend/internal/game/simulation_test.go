@@ -37,6 +37,7 @@ type simResult struct {
 	won            bool
 	turnsPerPlayer int
 	winningTerms   terms
+	winningSeat    int
 	firstWon       bool // the first to their dream also had the most points
 	dreams         int
 	styles         []string
@@ -81,6 +82,7 @@ func playBots(t *testing.T, seed uint64, players int) simResult {
 	res.turnsPerPlayer = g.state.TurnNo / players
 	if g.state.Phase == phaseOver {
 		res.won, res.winningTerms = true, termsOf(*g.dream(g.player(g.state.WinnerID).DreamID))
+		res.winningSeat = g.indexOf(g.state.WinnerID)
 		res.dreams = 0
 		first := 0
 		for _, p := range g.state.Players {
@@ -107,11 +109,12 @@ func median(values []int) int {
 }
 
 func TestBotGamesAreBalanced(t *testing.T) {
-	for _, players := range []int{2, 4, 6} {
+	for _, players := range []int{2, 3, 4, 6} {
 		t.Run(fmt.Sprintf("%d players", players), func(t *testing.T) {
 			t.Parallel()
 			var turns, escapes []int
 			wins, picks := map[terms]int{}, map[terms]int{}
+			seats := make([]int, players)
 			won := 0
 			firsts, dreams, married := 0, 0, 0
 			styles := map[string]int{}
@@ -126,6 +129,7 @@ func TestBotGamesAreBalanced(t *testing.T) {
 				if r.won {
 					won++
 					wins[r.winningTerms]++
+					seats[r.winningSeat]++
 				}
 				if r.firstWon {
 					firsts++
@@ -149,6 +153,7 @@ func TestBotGamesAreBalanced(t *testing.T) {
 				t.Errorf("median game is %d turns per player, want 40 to 90", mid)
 			}
 			checkDreamOdds(t, wins, picks)
+			checkSeatOdds(t, seats)
 		})
 	}
 }
@@ -163,5 +168,14 @@ func checkDreamOdds(t *testing.T, wins, picks map[terms]int) {
 	}
 	if high > low*1.6 {
 		t.Errorf("dreams are unfair: best rate is %.2fx the worst", high/low)
+	}
+}
+
+// checkSeatOdds makes sure that where somebody sits, which is drawn at random, does not decide how they do.
+func checkSeatOdds(t *testing.T, wins []int) {
+	t.Helper()
+	t.Logf("wins by seat: %v", wins)
+	if low, high := slices.Min(wins), slices.Max(wins); high*10 > low*16 {
+		t.Errorf("seats are unfair: the best won %d games and the worst %d", high, low)
 	}
 }
