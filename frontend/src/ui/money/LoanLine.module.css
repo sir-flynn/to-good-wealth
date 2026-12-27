@@ -1,0 +1,28 @@
+.loan {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.about {
+  flex: 1;
+  min-width: 0;
+}
+
+.repay {
+  flex: none;
+  min-height: 44px;
+  padding-inline: 12px;
+}
+
+.part {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 0;
+}
+
+.part > button {
+  min-height: 44px;
+  padding-inline: 8px;
+}

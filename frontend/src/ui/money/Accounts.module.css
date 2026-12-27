@@ -1,0 +1,48 @@
+.grind,
+.goodLife {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px 32px;
+}
+
+/* What comes in stands beside what goes out, even on a phone. */
+.month {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 18px;
+}
+
+/* Too narrow for a paragraph alone, so an explanation covers both. */
+.month > :first-child [role='tooltip'] {
+  right: calc(-100% - 18px);
+}
+
+.month > :last-child [role='tooltip'] {
+  left: calc(-90% - 18px);
+}
+
+@container (min-width: 620px) {
+  .grind {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .month {
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+
+  .goodLife {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+
+@container (min-width: 1000px) {
+  .grind {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1.45fr) minmax(0, 0.9fr) minmax(0, 1fr);
+  }
+
+  .month {
+    grid-column: 3 / -1;
+    gap: 32px;
+  }
+}

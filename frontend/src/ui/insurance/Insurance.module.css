@@ -1,11 +1,6 @@
 .cover {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding-bottom: 10px;
-}
-
-.name {
-  display: flex;
-  flex-direction: column;
+  gap: 8px;
+  line-height: 1.4;
 }

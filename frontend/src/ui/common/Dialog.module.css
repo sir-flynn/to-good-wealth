@@ -54,7 +54,30 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--mauve) transparent;
   padding: 6px calc(28px + var(--safe-right)) calc(28px + var(--safe-bottom)) 28px;
+}
+
+/* Hangs from the top, and is only as tall as it needs to be, so the board stays in view below. */
+.wide {
+  width: min(1180px, 100vw);
+  height: auto;
+  max-height: 100dvh;
+}
+
+.wide .sheet {
+  height: auto;
+  min-height: min(420px, 100dvh);
+  max-height: 100dvh;
+}
+
+.wide .header {
+  padding-bottom: 4px;
+}
+
+.wide .body {
+  padding-bottom: calc(16px + var(--safe-bottom));
 }
 
 @media (max-width: 640px) and (orientation: portrait) {
@@ -67,6 +90,12 @@
 
   .sheet {
     max-height: 88dvh;
+  }
+
+  /* Keeps its height as its parts change, so that nothing jumps from under a thumb. */
+  .wide .sheet {
+    height: 88dvh;
+    max-height: none;
   }
 
   .sheet::before {

@@ -11,10 +11,10 @@ export const coverOf = (me: Player): Insurance => me.insurance ?? NONE
 export function quoteFacts({ premium, months, excess, limit, typical, claims, customers }: Quote): Fact[] {
   return [
     { label: 'Premium', value: `${money(premium)} a month`, explain: 'What you pay to be covered, whether or not anything goes wrong. It counts as an expense, so it makes The Grind a little harder to leave.' },
-    { label: `Cost over ${plural(months, 'month')}`, value: money(premium * months), strong: true, explain: 'You sign up for all of it, from your next payday. You can pay the rest early, but you cannot hand the cover back.' },
+    { label: `All ${plural(months, 'month')}`, value: money(premium * months), strong: true, explain: 'You sign up for all of it, from your next payday. You can pay the rest early, but you cannot hand the cover back.' },
     { label: 'Most it pays', value: money(limit), explain: 'For any one claim. It is fixed when you sign up, even if your costs grow later.' },
     ...(excess > 0 ? [{ label: 'You pay the first', value: money(excess), explain: 'This is the excess: your share of every claim. A big one makes cover cheaper, and small claims pointless.' }] : []),
-    { label: 'Claims made', value: `${claims} by ${customers} customers`, explain: 'What their last customers claimed over the same length of cover. Times the usual payout, shared among them all, it is what cover gives back on average. The rest pays for the insurer, and for your sleep.' },
+    { label: 'Claims made', value: `${claims} by ${customers} people`, explain: 'What their last customers claimed over the same length of cover. Times the usual payout, shared among them all, it is what cover gives back on average. The rest pays for the insurer, and for your sleep.' },
     { label: 'Usual payout', value: money(typical), explain: 'What a typical claim was paid, once the customer had covered their own share.' },
   ]
 }
@@ -22,9 +22,9 @@ export function quoteFacts({ premium, months, excess, limit, typical, claims, cu
 /** What the worst of it would do to this player without cover. */
 export function withoutCover({ loss }: Quote, me: Player): string {
   const { cash } = me
-  if (cash >= loss) return `The worst it covers would cost you ${money(loss)}. You have ${money(cash)}, so you could pay that yourself.`
+  if (cash >= loss) return `The worst it covers costs ${money(loss)}. You could pay that yourself.`
   const borrow = Math.ceil((loss - cash) / LOAN_STEP) * LOAN_STEP
-  return `The worst it covers would cost you ${money(loss)}. You have ${money(cash)}, so you would have to borrow ${money(borrow)}, at ${money(monthlyPayment(me, borrow))} a month.`
+  return `The worst it covers costs ${money(loss)}. You would have to borrow ${money(borrow)}, at ${money(monthlyPayment(me, borrow))} a month.`
 }
 
 export function policyLine({ live, months, premium, left, limit, excess }: Policy): string {
@@ -33,7 +33,7 @@ export function policyLine({ live, months, premium, left, limit, excess }: Polic
   return `${when}, ${cost}. Pays up to ${money(limit)} a claim${excess > 0 ? `, after the first ${money(excess)}` : ''}.`
 }
 
-export const toDate = ({ paid, claimed }: Policy) => `So far you have paid ${money(paid)} and claimed ${money(claimed)}.`
+export const toDate = ({ paid, claimed }: Policy) => `Paid ${money(paid)} so far, claimed ${money(claimed)}.`
 
 /** What taking cover, or turning it down, came to in the end. A bad result is not the same as a bad decision. */
 export function coverHindsight({ name, taken, paid, claimed }: PastCover): string {

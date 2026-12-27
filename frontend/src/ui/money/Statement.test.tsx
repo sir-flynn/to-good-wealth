@@ -1,0 +1,56 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { expect, it } from 'vitest'
+import type { GameState, Player } from '../../net/protocol'
+import { sheetTabs } from '../logic/sheetTabs'
+import { holding, player, state } from '../logic/testState'
+import { Statement } from './Statement'
+
+const loans = [
+  { id: 'car', name: 'Car finance', balance: 2400, payment: 96 },
+  { id: 'student', name: 'Student loan', balance: 31_000, payment: 180 },
+  { id: 'bank', name: 'Bank loan', balance: 5000, payment: 500 },
+]
+const credit = { score: 500, saved: 0, proven: true, cooling: 0, marks: [] }
+const pension = { rate: 0, pot: 0, own: 0, employer: 0, years: 0, growth: 0 }
+const partner = { name: 'Kit', job: 'vet', status: 'seeing' as const, since: 1, clues: ['Kit mends coats.'], wedding: 0 }
+const fame = { reputation: 40, style: 'builder' as const, name: 'The builder', about: '', why: '', since: 1, past: [] }
+
+const markup = (me: Player, patch: Partial<GameState> = {}) => renderToStaticMarkup(<Statement state={state([me], { phase: 'roll', ...patch })} me={me} onClose={() => {}} />)
+const words = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/\s+/g, ' ')
+const times = (page: string, what: string) => page.split(what).length - 1
+
+it('groups what there is for each stage of the game', () => {
+  expect(sheetTabs(player())).toEqual(['Accounts', 'Borrowing', 'Pension and cover'])
+  expect(sheetTabs(player({ partner }))).toEqual(['Accounts', 'Borrowing', 'Pension and cover', 'Partner'])
+  expect(sheetTabs(player({ ring: 'outer' }))).toEqual(['Accounts'])
+  expect(sheetTabs(player({ ring: 'outer', fame, partner, pension: { ...pension, sooner: 900 } }))).toEqual(['Accounts', 'Reputation', 'Looking back', 'Partner'])
+})
+
+it('lists each loan once, with its repayment', () => {
+  const page = markup(player({ loans, credit, pension, cash: 3000, holdings: [holding()] }))
+  const read = words(page)
+  for (const { name } of loans) expect(times(read, name)).toBe(1)
+  for (const amount of ['£2,400', '£31,000', '£5,000', '£96 a month', '£180 a month']) expect(times(read, amount)).toBe(1)
+  expect(page).toContain('aria-label="Repay Car finance, £2,400"')
+  expect(read).toContain('£28,000 short of repaying')
+  expect(read).toContain('Repay £3,000, save £300 a month')
+  expect(times(read, 'Loan payments')).toBe(1)
+})
+
+it('leads with net worth, cash, what is left and how far there is to go', () => {
+  const page = words(markup(player({ cash: 3000, loans: [loans[0]] })))
+  expect(page).toMatch(/Net worth \? £600 Cash £3,000 Left each payday \? £1,000 Leaving The Grind \? £1,001 a month to go/)
+})
+
+it('keeps the bank shut outside a player\'s own turn, and says when it opens', () => {
+  const page = words(markup(player({ loans, credit }), { turnId: 'bea' }))
+  expect(page).toContain('You can repay on your own turn.')
+  expect(page).toContain('on your own turn. Each £1,000 costs £100 a month.')
+  expect(page).not.toMatch(/Repay £|Borrow £/)
+})
+
+it('has no tabs when there is only one part to show', () => {
+  const page = markup(player({ ring: 'outer', cash: 90_000, outerIncome: 400_000, finances: { passive: 400_000, income: 400_000, expenses: 0, cashflow: 400_000 } }))
+  expect(page).not.toContain('role="tab"')
+  expect(words(page)).toContain('£6.91m and 8 stamps to go')
+})

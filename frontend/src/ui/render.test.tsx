@@ -110,7 +110,7 @@ describe('interest rates', () => {
     expect(show({}, owner, false)).toContain('You can fix on your own turn.')
   })
   it('has nothing to sell once deals have closed, or to someone who owes nothing', () => {
-    expect(show({ offer: false })).toContain('next on offer in 12 rounds')
+    expect(show({ offer: false })).toContain('Next fixed deals In 12 rounds')
     expect(show({}, player())).not.toContain('Fix at')
   })
   it('comes up at the start of a turn only while there is a deal to take', () => {

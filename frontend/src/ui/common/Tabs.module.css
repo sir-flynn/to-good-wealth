@@ -1,0 +1,47 @@
+.tabs {
+  position: sticky;
+  z-index: 3; /* over anything passing beneath, and its explanations */
+  top: 0;
+  display: flex;
+  gap: 24px;
+  border-bottom: 1px solid var(--line);
+  background: var(--dusk);
+}
+
+.tab {
+  min-height: 44px;
+  margin-bottom: -1px;
+  padding: 0;
+  border: 0;
+  border-bottom: 4px solid transparent;
+  background: none;
+  color: var(--quiet);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--plaster);
+}
+
+.tab[aria-selected='true'] {
+  border-color: var(--lamplight);
+  color: var(--plaster);
+}
+
+.panel {
+  padding-top: 10px;
+}
+
+@media (max-width: 480px) {
+  .tabs {
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .tab {
+    font-size: 15px;
+  }
+}
