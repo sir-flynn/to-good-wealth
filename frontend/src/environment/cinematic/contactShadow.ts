@@ -2,7 +2,7 @@ import { ShaderChunk } from 'three'
 
 const BLOCKERS = 8
 /** A wide blur takes more of them, or the pattern they are taken in would show as grain. */
-const TAPS = { few: 12, many: 28 }
+const TAPS = { few: 12, many: 20 }
 
 /**
  * A shadow that is sharp where things touch and softens with the gap between them, as a real one does. It looks for whatever

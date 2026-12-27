@@ -86,7 +86,7 @@ void main() {
     vec2 here = flame(q);
     float amount = here.x * stride / uSize.z;
     vec3 colour = mix(vec3(.6, .03, .001), vec3(1.05, .17, .006), smoothstep(.0, .4, here.y));
-    colour = mix(colour, vec3(1.7, .52, .035), smoothstep(.5, 1.05, here.y));
+    colour = mix(colour, vec3(1.7, .52, .035), smoothstep(.58, 1.05, here.y));
     // gas burns blue where it leaves the stones, before it has found its air
     float root = exp(-q.y * q.y * 190.) * (.25 + .6 * noise(vec3(q.x * 9., 1., uTime * .9)));
     colour = mix(colour, vec3(.014, .065, .42), root);

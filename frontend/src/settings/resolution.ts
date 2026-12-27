@@ -3,7 +3,7 @@ import type { Preset } from './quality'
 /** As many as a 4K screen has. A canvas is never larger. */
 const MOST_PIXELS = 3840 * 2160
 /** Room to draw an ordinary screen nearly twice over along each side, at a pace that a strong graphics card keeps up with. */
-const MOST_DRAWN = 7_400_000
+const MOST_DRAWN = 6_800_000
 /** The colour and depth of every sample are kept until the picture is done, so this bounds the memory it takes. */
 const MOST_SAMPLES = 36_000_000
 /** What the levels below use at any size, which the finest never goes under. */

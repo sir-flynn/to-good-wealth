@@ -10,7 +10,7 @@ const FLAT: [number, number, number] = [-Math.PI / 2, 0, 0]
 
 /** `share` is the size of the mirror beside that of the picture. The finest is never drawn smaller than the canvas, whatever its share. */
 const FINE = { samples: 4, taps: 3, fine: false, share: 0.85, least: 0 }
-const FINEST = { samples: 4, taps: 6, fine: true, share: 0.5, least: 1 }
+const FINEST = { samples: 4, taps: 4, fine: true, share: 0.5, least: 1 }
 
 function MirrorWater({ finish }: { finish: MirrorFinish & { share: number; least: number } }) {
   const { width, height } = useThree((state) => state.size)

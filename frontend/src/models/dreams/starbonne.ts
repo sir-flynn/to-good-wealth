@@ -33,7 +33,7 @@ interface Storey {
 /** The middle floor is panelled in dark timber and dimly lit, so that the fire in front of it is the brightest thing on the house. */
 const STOREYS: Storey[] = [
   { x: [-0.95, 0.92], y: [FLOORS[0], FLOORS[1] - 0.04], front: -0.42, bays: 7, wall: P.warmWall, wash: P.WALL_WASH },
-  { x: [-1.12, 1.05], y: [FLOORS[1], FLOORS[2] - 0.04], front: -0.4, bays: 8, wall: P.timberDeck, wash: [0.05, 0.32] },
+  { x: [-1.12, 1.05], y: [FLOORS[1], FLOORS[2] - 0.04], front: -0.4, bays: 8, wall: P.timberDark, wash: [0.03, 0.2] },
   { x: [-1.12, 1.12], y: [FLOORS[2], ROOF - CLEAR], front: -0.45, bays: 8, wall: P.warmWall, wash: P.WALL_WASH },
 ]
 

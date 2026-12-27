@@ -11,8 +11,8 @@ const drawn = (width: number, height: number, screenRatio = 1) => {
 
 describe('the resolution of Ultra', () => {
   it('draws a laptop twice over along each side', () => expect(drawn(1440, 900)).toEqual({ canvas: 1, scene: 2 }))
-  it('draws more than three pixels for each one of an ordinary screen', () => expect(drawn(1920, 1080).scene).toBeCloseTo(1.89))
-  it('draws twice as many pixels as there are at 1440p', () => expect(drawn(2560, 1440).scene).toBeCloseTo(1.42))
+  it('draws more than three pixels for each one of an ordinary screen', () => expect(drawn(1920, 1080).scene).toBeCloseTo(1.81))
+  it('draws nearly twice as many pixels as there are at 1440p', () => expect(drawn(2560, 1440).scene).toBeCloseTo(1.36))
   it('keeps to the budget on a dense screen', () => expect(drawn(1728, 1117, 2).scene).toBeCloseTo(2, 1))
   it('never draws less than the levels below it', () => {
     for (const [width, height] of [[3840, 2160], [5120, 2880], [7680, 4320]]) expect(drawn(width, height)).toEqual({ canvas: 1, scene: 1 })
