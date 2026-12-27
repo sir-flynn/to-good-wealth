@@ -70,19 +70,19 @@ const rateMoved = ({ last, decisionIn, offer }: Rates) => Boolean(last && last.f
 
 /** What the bank's latest decision does to this player, whether or not it is anything. */
 export function rateEffect(rates: Rates, { from, to }: NonNullable<Rates['last']>, me: Player): string {
-  if (!owes(me)) return 'You have no mortgage or bank loan, so nothing changes for you.'
-  if (me.fixed) return `Yours is fixed at ${percent(me.rate ?? rates.fix)} for ${plural(rates.dealsIn, 'more round')}, so nothing changes.`
+  if (!owes(me)) return 'Nothing changes for you: you have no mortgage or bank loan.'
+  if (me.fixed) return `Your rate stays at ${percent(me.rate ?? rates.fix)} for ${plural(rates.dealsIn, 'more round')}.`
   const change = ratedPayments(me, to) - ratedPayments(me, from)
-  if (change === 0) return 'Yours follows it, but you owe too little for your payments to change.'
-  return `Yours follows it, so your payments go ${change > 0 ? 'up' : 'down'} ${money(Math.abs(change))} a month.`
+  if (change === 0) return 'You owe too little for your payments to change.'
+  return `Your payments go ${change > 0 ? 'up' : 'down'} ${money(Math.abs(change))} a month.`
 }
 
 /** What is worth hearing about at the start of a turn. Most turns, nothing is. */
 export function rateNews(rates: Rates, me: Player): string[] {
   if (me.ring !== 'inner') return []
-  if (rates.offer) return me.lastDeal ? [dealHindsight(me.lastDeal), ...(me.lastDeal.fixed && !me.fixed ? [`Your fixed deal has ended, so you now follow the bank's rate, ${percent(rates.base)}.`] : [])] : []
+  if (rates.offer) return me.lastDeal ? [dealHindsight(me.lastDeal), ...(me.lastDeal.fixed && !me.fixed && owes(me) ? [`Your fixed deal has ended, so you now follow the bank's rate, ${percent(rates.base)}.`] : [])] : []
   const { last } = rates
   if (!last || !rateMoved(rates)) return []
-  const headline = `The bank ${last.to > last.from ? 'raised' : 'cut'} its rate to ${percent(last.to)}.`
-  return [`${headline} ${rateEffect(rates, last, me)}`]
+  const headline = `The bank's rate went ${last.to > last.from ? 'up' : 'down'} to ${percent(last.to)}.`
+  return [`${rateEffect(rates, last, me)} ${headline}`] // what it means for them first, in case the rest is out of view
 }

@@ -18,11 +18,11 @@ for (const [name, Layout] of Object.entries({ LaptopLayout, PortraitLayout, Land
   it(`${name}: says a dream can be bought, and how far it is, until it is bought`, () => {
     const me = player({ ring: 'outer', cash: 7_000_000, stamps: stamps(8), pos: 30 })
     const bill = state([me], { turnId: 'bea', waiting: ['bea'], card: card({ title: 'A setback' }) })
-    expect(read(Layout, { state: bill, me })).toContain('You can buy Starbonne. 6 spaces ahead. You cannot roll past it.')
-    expect(read(Layout, { state: bill, me: { ...me, stamps: stamps(7) } })).not.toContain('You can buy')
+    expect(read(Layout, { state: bill, me })).toContain('Reach Starbonne to buy it 6 spaces ahead. You cannot roll past it.')
+    expect(read(Layout, { state: bill, me: { ...me, stamps: stamps(7) } })).not.toContain('to buy it')
     const there = { ...me, pos: 4 }
     const offered = state([there], { card: card({ kind: 'dream', title: 'Starbonne' }) })
-    expect(read(Layout, { state: offered, me: there })).not.toContain('You can buy Starbonne.')
+    expect(read(Layout, { state: offered, me: there })).not.toContain('to buy it')
   })
   it(`${name}: says why the cash last changed`, () => {
     const me = player({ cashMoves: [{ change: 900, why: 'Payday' }, { change: -4200, why: 'The boiler' }] })

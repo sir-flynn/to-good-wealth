@@ -25,7 +25,7 @@ test('allows the dice the server allows', () => {
 test('says what is still needed', () => {
   expect(rollHint(player(passive(400)), state([]))).toContain('£601')
   expect(rollHint(player({ ring: 'outer', cash: 6_000_000, stamps: stamps(7) }), state([]))).toContain('£1,000,000 more and 1 more stamp')
-  expect(rollHint(player({ ring: 'outer', cash: 7_000_000, stamps: stamps(8) }), state([]))).toBe('Roll to move.')
+  expect(rollHint(player({ ring: 'outer', cash: 7_000_000, stamps: stamps(8) }), state([]))).toBe('Roll to move. The lit space on the board is where you buy your dream.')
 })
 
 test('ranks the winner, then The Good Life, then The Grind', () => {

@@ -114,7 +114,11 @@ export interface Pension {
   later?: number
 }
 
-export interface CashMove { change: number; why: string }
+export interface CashMove {
+  change: number
+  why: string
+  toward?: 'cover' | 'loan' // found only to meet the change after it
+}
 
 /** What happened while a player was away. It stays until they next roll. */
 export interface Missed {

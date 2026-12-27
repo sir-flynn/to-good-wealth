@@ -11,6 +11,13 @@ export const isAway = ({ bot, connected }: Player) => !bot && !connected
 export const awayNews = ({ name }: Player, playedFor: boolean) =>
   playedFor ? `Playing for ${name} until they are back` : `${name} has lost their connection. Playing on without them in`
 
+/** The same when they are not the only one being waited for. */
+export function waitingNews(others: Player[]): string {
+  const gone = others.filter(isAway).map(({ name }) => name)
+  const lost = gone.length === 0 ? '' : ` ${listOf(gone)} ${gone.length === 1 ? 'has lost their connection' : 'have lost their connections'}.`
+  return `Waiting for ${listOf(others.map(({ name }) => name))}${lost && `.${lost}`}`
+}
+
 /** Whether the wait for somebody who has dropped is over. */
 export function isPlayedFor({ missed }: Player, seconds: number | null): boolean {
   const begun = Boolean(missed && (missed.turns > 0 || missed.offers.length > 0))

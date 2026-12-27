@@ -16,7 +16,7 @@ export function rollHint(me: Player, state: GameState): string {
   const dream = dreamOf(state, me)
   if (!dream) return 'Roll to move.'
   const gap = dreamGap(me, dream)
-  if (gap.cash === 0 && gap.stamps === 0) return 'Roll to move.' // how far the dream is stays in view beside the money
+  if (gap.cash === 0 && gap.stamps === 0) return 'Roll to move. The lit space on the board is where you buy your dream.'
   const needs = [gap.cash > 0 ? `${money(gap.cash)} more` : '', gap.stamps > 0 ? plural(gap.stamps, 'more stamp') : '']
   const count = gap.stamps > 0 ? ` You have ${me.stamps.length} of the ${dream.stamps}.` : ''
   const where = gap.stamps > 0 ? ' Hotels and visits give a stamp: the lit aeroplane spaces are visits.' : ''

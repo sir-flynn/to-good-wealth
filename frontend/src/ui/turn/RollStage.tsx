@@ -51,12 +51,12 @@ export function RollStage({ me, state, act, busy }: Props) {
           {extraDice(me)} Choose how many to roll.
         </p>
       )}
+      <RateNews state={state} me={me} />
       {!deciding && <p className={text.body}>{rollHint(me, state)}</p>}
       <FameNews state={state} me={me} />
       <PartnerNews state={state} me={me} />
       <HotelNews state={state} me={me} />
       <InsuranceNews state={state} me={me} />
-      <RateNews state={state} me={me} />
       {credit && <p className={text.quiet}>{credit}</p>}
       {!deciding && repay && <p className={text.quiet}>{repay}</p>}
       {!deciding && pension && <p className={text.quiet}>{pension}</p>}

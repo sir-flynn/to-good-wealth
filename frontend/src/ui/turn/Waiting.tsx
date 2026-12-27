@@ -1,6 +1,5 @@
 import type { GameState } from '../../net/protocol'
-import { awayNews, isAway, isPlayedFor } from '../logic/away'
-import { listOf } from '../logic/words'
+import { awayNews, isAway, isPlayedFor, waitingNews } from '../logic/away'
 import { Swatch } from '../players/Swatch'
 import { LAST_SECONDS, useCountdown } from './useCountdown'
 import styles from './Waiting.module.css'
@@ -19,7 +18,7 @@ export function Waiting({ state, myId }: { state: GameState; myId: string }) {
   return (
     <p className={styles.waiting}>
       {others.map(({ id, colour }) => <Swatch key={id} colour={colour} />)}
-      <span className={styles.who}>{away ? awayNews(away, playedFor) : `Waiting for ${listOf(others.map(({ name }) => name))}`}</span>
+      <span className={styles.who}>{away ? awayNews(away, playedFor) : waitingNews(others)}</span>
       {seconds !== null && !playedFor && <span className={styles.time} role="timer">{seconds}s</span>}
     </p>
   )
