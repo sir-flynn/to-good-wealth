@@ -71,7 +71,7 @@
 }
 
 /* Where room is short, how everyone finished comes before the story of the winner. */
-@media (orientation: portrait) and (max-width: 767px), (max-height: 559px) {
+@media (orientation: portrait) and (max-width: 767px), (max-height: 760px) {
   .detail {
     gap: 10px;
   }
