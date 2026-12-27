@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/sir-flynn/to-good-wealth/backend/internal/originkey"
 	"github.com/sir-flynn/to-good-wealth/backend/internal/room"
 )
 
@@ -15,9 +16,9 @@ const (
 	newKey = "new-key-new-key-new-key-new-key-"
 )
 
-func originKeys(t *testing.T, raw string) []originKey {
+func originKeys(t *testing.T, raw string) []originkey.Key {
 	t.Helper()
-	keys, err := parseOriginKeys(raw)
+	keys, err := originkey.Parse(raw)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -72,7 +73,7 @@ func TestOriginKeyIsRequired(t *testing.T) {
 	} {
 		r := httptest.NewRequest(c.method, "http://game.example"+c.path, nil)
 		r.RemoteAddr = c.peer
-		for name, value := range map[string]string{originKeyHeader: c.key, "X-Forwarded-For": c.forwarded} {
+		for name, value := range map[string]string{originkey.Header: c.key, "X-Forwarded-For": c.forwarded} {
 			if value != "" {
 				r.Header.Set(name, value)
 			}
@@ -90,7 +91,7 @@ func TestPlayersNeedTheOriginKeyToo(t *testing.T) {
 	if _, response, err := tryDial(web, nil); err == nil || response.StatusCode != http.StatusForbidden {
 		t.Fatalf("without a key: %v", err)
 	}
-	ws, _, err := tryDial(web, http.Header{originKeyHeader: {oldKey}})
+	ws, _, err := tryDial(web, http.Header{originkey.Header: {oldKey}})
 	if err != nil {
 		t.Fatal(err)
 	}

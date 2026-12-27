@@ -25,11 +25,13 @@ type Room struct {
 	code    string
 	timings Timings
 	onClose func()
+	next    func() Host // gives nil while this release is the current one
 
 	mu       sync.Mutex
 	closed   bool
 	game     *game.Game
 	seats    map[string]*seat
+	moved    map[string][]byte // once the table has gone to a newer release: what to tell each seat that has not heard
 	lastID   int
 	step     step
 	watched  int // the last roll the table has been given time to watch
@@ -74,6 +76,9 @@ func (r *Room) locked(fn func() error) (err error) {
 
 // commit follows every change: it resets the clocks and shows everyone the new state.
 func (r *Room) commit() {
+	if r.moved != nil {
+		return // nothing here matters any more
+	}
 	state := r.game.State()
 	r.watchSeats(state)
 	r.scheduleTurn(state)

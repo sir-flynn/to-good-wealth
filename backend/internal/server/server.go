@@ -9,6 +9,7 @@ import (
 
 	"github.com/coder/websocket"
 
+	"github.com/sir-flynn/to-good-wealth/backend/internal/originkey"
 	"github.com/sir-flynn/to-good-wealth/backend/internal/room"
 )
 
@@ -50,7 +51,7 @@ func New(config Config, limits Limits, rooms *room.Manager) (*Server, error) {
 		}
 		mux.Handle("GET /", files)
 	}
-	s.handler = securityHeaders(requireOriginKey(config.OriginKeys, mux))
+	s.handler = securityHeaders(originkey.Require(config.OriginKeys, mux))
 	return s, nil
 }
 

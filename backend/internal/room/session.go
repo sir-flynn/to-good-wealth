@@ -19,8 +19,10 @@ func (s *Session) Room() *Room { return s.room }
 func (r *Room) join(name string, client Client) (*Session, error) {
 	var id string
 	err := r.locked(func() error {
-		r.lastID++
-		id = "p" + strconv.Itoa(r.lastID)
+		if r.moved != nil {
+			return errNoRoom
+		}
+		id = r.nextID()
 		if err := r.game.AddPlayer(id, uniqueName(r.game.State(), name), false); err != nil {
 			return fromEngine(err)
 		}
@@ -35,12 +37,20 @@ func (r *Room) join(name string, client Client) (*Session, error) {
 	return &Session{r, id, client}, nil
 }
 
+func (r *Room) nextID() string {
+	r.lastID++
+	return "p" + strconv.Itoa(r.lastID)
+}
+
 func (r *Room) rejoin(token string, client Client) (*Session, error) {
 	var id string
 	err := r.locked(func() error {
 		for seatID, s := range r.seats {
 			if sameToken(s.token, token) {
 				id = seatID
+				if r.moved != nil {
+					return r.redirect(id, client)
+				}
 				r.attach(id, s, client)
 				return nil
 			}
@@ -57,7 +67,7 @@ func (r *Room) rejoin(token string, client Client) (*Session, error) {
 func (s *Session) withSeat(fn func(*seat) error) error {
 	return s.room.locked(func() error {
 		held := s.room.seats[s.playerID]
-		if held == nil || held.client != s.client {
+		if held == nil || held.client != s.client || s.room.moved != nil {
 			return errReplaced
 		}
 		return fn(held)
@@ -130,6 +140,9 @@ func (s *Session) Start() error {
 
 // Rematch is the host's call, but anyone still here may make it when the host has gone.
 func (s *Session) Rematch() error {
+	if s.moveOn() {
+		return nil
+	}
 	return s.change(func() error {
 		by := s.playerID
 		hostID := s.room.game.State().HostID

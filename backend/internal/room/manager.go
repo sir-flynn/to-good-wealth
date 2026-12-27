@@ -3,19 +3,29 @@ package room
 import (
 	"strings"
 	"sync"
+
+	"github.com/sir-flynn/to-good-wealth/backend/internal/slot"
 )
 
 // Manager finds rooms by code. Rooms remove themselves while locked, so never lock a room while holding mu.
 type Manager struct {
 	timings  Timings
 	maxRooms int
+	slot     slot.Slot
 
 	mu    sync.Mutex
 	rooms map[string]*Room
+	next  Host // where tables go once a newer release has taken over; nil until then
 }
 
 func NewManager(timings Timings, maxRooms int) *Manager {
 	return &Manager{timings: timings, maxRooms: maxRooms, rooms: map[string]*Room{}}
+}
+
+// In makes every new code one that belongs to a slot. It is for before the first room opens.
+func (m *Manager) In(place slot.Slot) *Manager {
+	m.slot = place
+	return m
 }
 
 // Create opens a room with one player in it. onClose is called when the room closes, for whatever reason, with the room
@@ -58,15 +68,19 @@ func (m *Manager) Rejoin(code, token string, client Client) (*Session, error) {
 
 // Close ends every room.
 func (m *Manager) Close() {
+	for _, r := range m.all() {
+		r.shut()
+	}
+}
+
+func (m *Manager) all() []*Room {
 	m.mu.Lock()
+	defer m.mu.Unlock()
 	open := make([]*Room, 0, len(m.rooms))
 	for _, r := range m.rooms {
 		open = append(open, r)
 	}
-	m.mu.Unlock()
-	for _, r := range open {
-		r.shut()
-	}
+	return open
 }
 
 // Open is how many rooms there are.
@@ -85,14 +99,15 @@ func (m *Manager) open(onClose func()) (*Room, error) {
 	if len(m.rooms) >= m.maxRooms {
 		return nil, errServerFull
 	}
-	code := newCode()
+	code := newCode(m.slot)
 	for m.rooms[code] != nil {
-		code = newCode()
+		code = newCode(m.slot)
 	}
 	r := newRoom(code, m.timings, func() {
 		m.forget(code)
 		onClose()
 	})
+	r.next = m.nextHost
 	m.rooms[code] = r
 	return r, nil
 }
