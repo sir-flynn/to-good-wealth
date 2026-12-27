@@ -93,10 +93,17 @@ vec3 mirrorAt(vec3 view, vec2 slope, float rough) {
   return sum / total;
 }
 
+/** Eases a light too strong for the board beside it down to a limit, with no edge where the limit is met. */
+vec3 eased(vec3 light, float limit) {
+  float most = max(light.r, max(light.g, max(light.b, 1e-4)));
+  return light * limit * (1. - exp(-most / limit)) / most;
+}
+
 /** How much of the water within a pixel is tilted just so as to throw the light at the eye. */
 vec3 glint(vec3 view, vec3 light, vec2 slope, float rough) {
   vec3 between = normalize(view + light);
-  vec2 off = -between.xz / max(between.y, .05) - slope * 3.;
-  float tight = rough * rough * 9. + .0009, wide = .02;
+  // the ripples count for more than they are, or on still water the moon would lie as one smooth pool of light
+  vec2 off = -between.xz / max(between.y, .05) - slope * 16.;
+  float tight = rough * rough * 9. + .0006, wide = .02;
   return sparkle * (exp(-dot(off, off) / (2. * tight)) * min(.0022 / tight, 1.6) + exp(-dot(off, off) / (2. * wide)) * .1);
 }`

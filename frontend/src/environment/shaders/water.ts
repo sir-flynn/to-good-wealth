@@ -96,7 +96,12 @@ void main() {
   #endif
   // From high above, as on a phone, the sun's reflection falls across the board, so it is held back there.
   float steep = smoothstep(.55, .8, view.y);
-  vec3 c = mix(deep, min(found, vec3(mix(8., .9, steep))), clamp(fresnel, 0., 1.));
+  #ifdef FINE
+  found = mix(min(found, vec3(8.)), eased(found, .7), steep);
+  #else
+  found = min(found, vec3(mix(8., .9, steep)));
+  #endif
+  vec3 c = mix(deep, found, clamp(fresnel, 0., 1.));
   #ifdef RIPPLES
   vec3 light = sunDir.y > -.03 ? sunDir : moonDir;
   // Glitter belongs to the distance; close to the board, or from high above, it would compete with the icons.
