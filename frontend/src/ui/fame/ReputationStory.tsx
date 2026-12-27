@@ -5,7 +5,7 @@ import text from '../common/text.module.css'
 import { signed } from '../logic/fame'
 
 const RULES =
-  'Mistakes cost more after other mistakes. The same sort of answer three times running looks like an act. A steady partner softens a bad day. Each gift you have made halves the harm of one bad answer, and is then used up. Anything you hide may come out later, and costs more when it does.'
+  'Mistakes cost more after other mistakes. The same sort of answer three times running looks like an act. A steady partner softens a bad day. Each gift you have made halves the harm of one answer that would lose 4 points or more, and is then used up. Anything you hide may come out later, and costs more when it does.'
 
 /** What sort of public figure somebody is, what moves their reputation, and how they have done so far. */
 export function ReputationStory({ fame: { name, about, why, past }, goodwill = 0 }: { fame: Fame; goodwill?: number }) {

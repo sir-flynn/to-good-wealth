@@ -35,7 +35,7 @@ export const SPACES: { icon: IconName; text: string }[] = [
   { icon: 'kind:publicity', text: 'In the public eye. Once you have your dream, this is what every space brings.' },
   { icon: 'kind:splurge', text: 'Splurge. Pay for a treat and earn a passport stamp. Now and then a hotel asks you to stay for longer.' },
   { icon: 'kind:bill', text: 'Bill. It has to be paid.' },
-  { icon: 'kind:giving', text: 'Giving. Give some away if you can spare it. You choose your dice next turn, and people remember it later, when you are well known and an answer goes badly. Passing costs you nothing.' },
+  { icon: 'kind:giving', text: 'Giving. Give some away if you can spare it. You choose your dice next turn, and people remember it later, once you have your dream and an answer goes badly wrong. Passing costs you nothing.' },
   { icon: 'kind:baby', text: 'Baby. A new arrival, and higher expenses.' },
   { icon: 'kind:redundancy', text: 'Redundancy. Pay a month of expenses and miss two turns.' },
   { icon: 'kind:venture', text: 'Venture. Buy a stake in a hotel for a stamp and a bigger payday, and other players pay to stay.' },

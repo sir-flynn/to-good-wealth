@@ -7,7 +7,7 @@ const gift = card({ kind: 'giving', cost: 200, gift: 250 })
 test('says what giving does before anybody has to choose', () => {
   const { accept, decline, reward } = offerCopy(gift, player())
   expect([accept, decline]).toEqual(['Give £200', 'Not now'])
-  expect(reward).toMatch(/one or two dice next turn, and you get a passport stamp\. .*halves the harm of one bad answer/)
+  expect(reward).toMatch(/one or two dice next turn, and you get a passport stamp\. .*Once you have your dream, .*one answer that goes badly wrong/)
   expect(reward).not.toMatch(/bank loan|already/)
 })
 

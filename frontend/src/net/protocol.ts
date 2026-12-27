@@ -138,7 +138,7 @@ export interface Player {
   stamps: Stamp[]
   skipTurns: number
   boostTurns: number
-  /** Gifts people have yet to remember. Each halves one bad answer once this player is well known. */
+  /** Gifts people have yet to remember. Each halves one answer that loses 4 or more, once this player has their dream. */
   goodwill?: number
   outerIncome: number
   escapedTurn: number // the turn on which they reached The Good Life, 0 before then

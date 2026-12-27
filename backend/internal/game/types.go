@@ -157,7 +157,7 @@ type Player struct {
 	Stamps      []Stamp   `json:"stamps"`
 	SkipTurns   int       `json:"skipTurns"`
 	BoostTurns  int       `json:"boostTurns"`
-	Goodwill    int       `json:"goodwill,omitempty"` // gifts people have yet to remember, one for each bad answer once they are known
+	Goodwill    int       `json:"goodwill,omitempty"` // gifts people have yet to remember, one for each answer that loses 4 or more once they are known
 	OuterIncome int       `json:"outerIncome"`
 	EscapedTurn int       `json:"escapedTurn"`
 	Finances    Finances  `json:"finances"`

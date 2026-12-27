@@ -19,10 +19,9 @@ const hasStamp = (player: Player, name: string) => player.stamps.some((stamp) =>
 // The names the server gives these two stamps.
 const gaveBefore = (me: Player) => hasStamp(me, me.ring === 'outer' ? 'Founded a good cause' : 'Gave back')
 
-
 function givingReward(me: Player): string {
   const now = `You can roll ${me.ring === 'outer' ? 'one to three' : 'one or two'} dice next turn${gaveBefore(me) ? '' : ', and you get a passport stamp'}.`
-  const later = ' Once you are well known, people remember it, and it halves the harm of one bad answer.'
+  const later = ' Once you have your dream, people remember it, and it halves the harm of one answer that goes badly wrong.'
   const soFar = me.goodwill ? ` You have ${plural(me.goodwill, 'gift')} saved up for that already.` : ''
   const owing = me.loans.some((loan) => loan.id === 'bank') ? ' Clearing the bank loan first is a perfectly good answer.' : ''
   return now + later + soFar + owing
