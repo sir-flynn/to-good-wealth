@@ -138,6 +138,8 @@ export interface Player {
   stamps: Stamp[]
   skipTurns: number
   boostTurns: number
+  /** Gifts people have yet to remember. Each halves one bad answer once this player is well known. */
+  goodwill?: number
   outerIncome: number
   escapedTurn: number // the turn on which they reached The Good Life, 0 before then
   finances: Finances
@@ -257,6 +259,8 @@ export interface Card {
   worth?: number
   /** How much of a compulsory cost insurance paid. */
   covered?: number
+  /** What a cause would get, where the cost is after tax relief. */
+  gift?: number
   /** Properties and businesses: a clue to the seller, the prices a player may offer once, and how that went. */
   seller?: string
   offers?: number[]
