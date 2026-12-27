@@ -82,19 +82,21 @@
 
 @media (max-width: 640px) and (orientation: portrait) {
   .dialog {
+    --tallest: min(88dvh, 100dvh - 100px); /* leaves room for the turn notice, which stands on the roof */
+
     inset: auto 0 0;
     width: 100vw;
     height: auto;
-    max-height: 88dvh;
+    max-height: var(--tallest);
   }
 
   .sheet {
-    max-height: 88dvh;
+    max-height: var(--tallest);
   }
 
   /* Keeps its height as its parts change, so that nothing jumps from under a thumb. */
   .wide .sheet {
-    height: 88dvh;
+    height: var(--tallest);
     max-height: none;
   }
 

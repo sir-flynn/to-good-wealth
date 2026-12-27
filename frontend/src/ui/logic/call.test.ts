@@ -17,7 +17,7 @@ it('calls for a roll, a choice and a card, and only from whoever they belong to'
 
 it('calls for an answer to somebody else\'s card, until it is given', () => {
   const asked = state(table, { turnId: 'bea', card: card({ kind: 'market' }), waiting: ['bea', 'me'] })
-  expect(callFor(asked, 'me', false)).toMatchObject({ title: 'Your answer', words: "Bea's card needs your answer" })
+  expect(callFor(asked, 'me', false)).toMatchObject({ title: 'Your answer', words: 'Bea needs your answer' })
   expect(callFor({ ...asked, waiting: ['bea'] }, 'me', false)).toBeNull()
 })
 

@@ -15,6 +15,12 @@ function moveTo(key: string, from: number, count: number): number | null {
   }
 }
 
+/** Spaces are taken out, because a space in an id reads as two of them. */
+const idsOf = (group: string, name: string) => {
+  const part = `${group}-${name.replaceAll(' ', '-')}`
+  return { tab: `${part}-tab`, panel: part }
+}
+
 /** One part at a time. The others stay in the page, so nothing typed in them is lost. With only one part, there are no tabs. */
 export function Tabs({ label, tabs }: { label: string; tabs: Tab[] }) {
   const id = useId()
@@ -54,9 +60,9 @@ export function Tabs({ label, tabs }: { label: string; tabs: Tab[] }) {
             key={name}
             type="button"
             role="tab"
-            id={`${id}-tab-${name}`}
+            id={idsOf(id, name).tab}
             aria-selected={i === chosen}
-            aria-controls={`${id}-${name}`}
+            aria-controls={idsOf(id, name).panel}
             tabIndex={i === chosen ? 0 : -1}
             className={styles.tab}
             onClick={() => choose(i)}
@@ -66,7 +72,7 @@ export function Tabs({ label, tabs }: { label: string; tabs: Tab[] }) {
         ))}
       </div>
       {tabs.map(({ name, content }, i) => (
-        <div key={name} role="tabpanel" id={`${id}-${name}`} aria-labelledby={`${id}-tab-${name}`} hidden={i !== chosen} className={styles.panel}>{content}</div>
+        <div key={name} role="tabpanel" id={idsOf(id, name).panel} aria-labelledby={idsOf(id, name).tab} hidden={i !== chosen} className={styles.panel}>{content}</div>
       ))}
     </div>
   )

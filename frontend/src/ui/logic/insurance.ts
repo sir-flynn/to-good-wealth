@@ -14,8 +14,7 @@ export function quoteFacts({ premium, months, excess, limit, typical, claims, cu
     { label: `All ${plural(months, 'month')}`, value: money(premium * months), strong: true, explain: 'You sign up for all of it, from your next payday. You can pay the rest early, but you cannot hand the cover back.' },
     { label: 'Most it pays', value: money(limit), explain: 'For any one claim. It is fixed when you sign up, even if your costs grow later.' },
     ...(excess > 0 ? [{ label: 'You pay the first', value: money(excess), explain: 'This is the excess: your share of every claim. A big one makes cover cheaper, and small claims pointless.' }] : []),
-    { label: 'Claims made', value: `${claims} by ${customers} people`, explain: 'What their last customers claimed over the same length of cover. Times the usual payout, shared among them all, it is what cover gives back on average. The rest pays for the insurer, and for your sleep.' },
-    { label: 'Usual payout', value: money(typical), explain: 'What a typical claim was paid, once the customer had covered their own share.' },
+    { label: 'Claims', value: `${claims} per ${customers}, ${money(typical)} each`, explain: `How many claims their last ${customers} customers made over the same length of cover, and what a typical one paid once the customer had covered their own share. Multiply the two and share it among them all, and that is what cover gives back on average. The rest pays for the insurer, and for your sleep.` },
   ]
 }
 

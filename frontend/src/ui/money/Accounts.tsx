@@ -16,7 +16,7 @@ const OWED = 'Your liabilities. The bank loan can be repaid in steps of £1,000,
 const COMING_IN = 'Your salary stops the day you leave The Grind. Passive income is what your assets pay you, whether or not you go to work. When it is more than your expenses, you are free.'
 const GOING_OUT = 'Tax never changes. Living costs are rent, food, heating and the rest. Clearing a loan brings expenses down, which gets you out of The Grind sooner. A pension is not an expense, because the money is still yours.'
 
-/** What a player owns beside what they owe, and what comes in beside what goes out. */
+/** What comes in beside what goes out, and what a player owes beside what they own. The month comes first, because it is short and wanted most. */
 export function Accounts(props: Props) {
   return props.me.ring === 'inner' ? <GrindAccounts {...props} /> : <GoodLifeAccounts {...props} />
 }
@@ -27,22 +27,6 @@ function GrindAccounts({ state, me, act, busy }: Props) {
   const canBank = bankOpen(state, me)
   return (
     <div className={styles.grind}>
-      <Column title="You own" explain={OWNED}>
-        {assets.length > 0 ? <Lines lines={assets} /> : <p className={text.quiet}>Only your cash, so far.</p>}
-        <Total label="Total with cash" value={owned} />
-      </Column>
-      <Column title="You owe" explain={OWED}>
-        {owed === 0 ? <p className={text.quiet}>Nothing at all.</p> : (
-          <>
-            <ul>
-              {me.loans.map((loan) => <LoanLine key={loan.id} loan={loan} cash={me.cash} canBank={canBank} act={act} busy={busy} />)}
-              {mortgages.count > 0 && <Line label="Other mortgages" detail={`On ${plural(mortgages.count, 'thing')} you own`} value={mortgages.value} />}
-            </ul>
-            <Total label="Total" value={owed} />
-            {!canBank && me.loans.length > 0 && <p className={text.quiet}>You can repay on your own turn.</p>}
-          </>
-        )}
-      </Column>
       <div className={styles.month}>
         <Column title="Comes in" explain={COMING_IN}>
           <Lines lines={incomeLines(state, me)} />
@@ -54,6 +38,22 @@ function GrindAccounts({ state, me, act, busy }: Props) {
           {pension > 0 && <Lines lines={[{ id: 'pension', label: 'Into your pension', value: pension }]} />}
         </Column>
       </div>
+      <Column title="You owe" explain={OWED}>
+        {owed === 0 ? <p className={text.quiet}>Nothing at all.</p> : (
+          <>
+            <ul>
+              {me.loans.map((loan) => <LoanLine key={loan.id} loan={loan} cash={me.cash} canBank={canBank} act={act} busy={busy} />)}
+              {mortgages.count > 0 && <Line label={me.loans.some(({ id }) => id === 'home') ? 'Other mortgages' : 'Mortgages'} detail={`On ${plural(mortgages.count, 'thing')} you own`} value={mortgages.value} />}
+            </ul>
+            <Total label="Total" value={owed} />
+            {!canBank && me.loans.length > 0 && <p className={text.quiet}>You can repay on your own turn.</p>}
+          </>
+        )}
+      </Column>
+      <Column title="You own" explain={OWNED}>
+        {assets.length > 0 ? <Lines lines={assets} /> : <p className={text.quiet}>Only your cash, so far.</p>}
+        <Total label="Total with cash" value={owned} />
+      </Column>
     </div>
   )
 }

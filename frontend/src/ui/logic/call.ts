@@ -24,7 +24,7 @@ export function callFor(state: GameState, myId: string, moving: boolean): Call |
   if (phase === 'card' && waiting.includes(myId)) {
     if (mine) return call('Your turn', 'Your card is waiting', 'See the card')
     const name = state.players.find(({ id }) => id === turnId)?.name ?? 'Somebody'
-    return call('Your answer', `${name}'s card needs your answer`, 'See the card')
+    return call('Your answer', `${name} needs your answer`, 'See the card')
   }
   if (phase === 'roll' && mine) return call('Your turn', 'Your turn', 'Go and roll')
   if (phase === 'choose' && mine) return call('Your turn', 'You have a deal to choose', 'Go and choose')

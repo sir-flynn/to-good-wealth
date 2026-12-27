@@ -37,6 +37,22 @@ it('lists each loan once, with its repayment', () => {
   expect(times(read, 'Loan payments')).toBe(1)
 })
 
+it('calls mortgages other only when there is one on the home', () => {
+  const holdings = [holding({ mortgage: 4000 })]
+  const home = { id: 'home', name: 'Mortgage', balance: 90_000, payment: 400 }
+  expect(words(markup(player({ holdings, loans: [home] })))).toContain('Other mortgages')
+  expect(words(markup(player({ holdings, loans })))).toMatch(/ Mortgages /)
+})
+
+it('ties every tab to its part, by ids that exist', () => {
+  const tied = (page: string) => [...page.matchAll(/aria-(?:controls|labelledby)="([^"]+)"/g)].flatMap(([, ids]) => ids.split(' '))
+  for (const me of [player({ partner }), player({ ring: 'outer', fame, partner, pension: { ...pension, sooner: 900 } })]) {
+    const page = markup(me)
+    expect(tied(page).length).toBeGreaterThan(8)
+    for (const id of tied(page)) expect(page).toContain(` id="${id}"`)
+  }
+})
+
 it('leads with net worth, cash, what is left and how far there is to go', () => {
   const page = words(markup(player({ cash: 3000, loans: [loans[0]] })))
   expect(page).toMatch(/Net worth \? £600 Cash £3,000 Left each payday \? £1,000 Leaving The Grind \? £1,001 a month to go/)
@@ -52,5 +68,5 @@ it('keeps the bank shut outside a player\'s own turn, and says when it opens', (
 it('has no tabs when there is only one part to show', () => {
   const page = markup(player({ ring: 'outer', cash: 90_000, outerIncome: 400_000, finances: { passive: 400_000, income: 400_000, expenses: 0, cashflow: 400_000 } }))
   expect(page).not.toContain('role="tab"')
-  expect(words(page)).toContain('£6.91m and 8 stamps to go')
+  expect(words(page)).toMatch(/£90k of £\S+ 0 of 8 stamps/)
 })

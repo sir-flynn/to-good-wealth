@@ -3,9 +3,9 @@ import { money, shortMoney } from '../../net/money'
 import { Explain } from '../common/Explain'
 import { ProgressBar } from '../common/ProgressBar'
 import text from '../common/text.module.css'
-import { cashProgress, dreamGap, dreamOf, grindProgress, hasEscaped, stampProgress } from '../logic/progress'
+import { cashProgress, dreamOf, grindProgress, hasEscaped, stampProgress } from '../logic/progress'
 import { scoreOf } from '../logic/standings'
-import { listOf, plural } from '../logic/words'
+import { plural } from '../logic/words'
 import { DreamButton } from './DreamButton'
 import styles from './Headlines.module.css'
 
@@ -33,16 +33,22 @@ function ToFreedom({ me }: { me: Player }) {
 function ToDream({ state, me, onShowDream }: Props) {
   const dream = dreamOf(state, me)
   if (!dream) return null
-  const gap = dreamGap(me, dream)
-  const needs = [gap.cash > 0 ? shortMoney(gap.cash) : '', gap.stamps > 0 ? plural(gap.stamps, 'stamp') : ''].filter(Boolean)
+  const cash = cashProgress(me, dream)
+  const stamps = stampProgress(me, dream)
   return (
     <>
       <DreamButton dream={dream} onShow={onShowDream} />
       <div className={styles.bars}>
-        <ProgressBar value={cashProgress(me, dream)} label="Dream price in cash" />
-        <ProgressBar value={stampProgress(me, dream)} label="Passport stamps needed" />
+        <div>
+          <ProgressBar value={cash} label="Dream price in cash" />
+          <p className={styles.togo}>{shortMoney(me.cash)} of {shortMoney(dream.price)}</p>
+        </div>
+        <div>
+          <ProgressBar value={stamps} label="Passport stamps needed" />
+          <p className={styles.togo}>{me.stamps.length} of {plural(dream.stamps, 'stamp')}</p>
+        </div>
       </div>
-      <p className={needs.length ? styles.togo : text.note}>{needs.length ? `${listOf(needs)} to go` : 'Yours when you reach it'}</p>
+      {cash === 1 && stamps === 1 && <p className={text.note}>Yours when you reach it</p>}
     </>
   )
 }

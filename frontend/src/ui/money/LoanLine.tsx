@@ -23,11 +23,9 @@ export function LoanLine({ loan, cash, canBank, act, busy }: Props) {
 
   return (
     <li className={lines.line}>
-      <div className={styles.loan}>
-        <div className={styles.about}>
-          <p className={lines.main}><span>{title}</span><span className={lines.amount}>{money(balance)}</span></p>
-          <p className={lines.detail}>{money(payment)} a month{short}</p>
-        </div>
+      <p className={lines.main}><span>{title}</span><span className={lines.amount}>{money(balance)}</span></p>
+      <div className={styles.cost}>
+        <p className={lines.detail}>{money(payment)} a month{short}</p>
         {canBank && limit > 0 && !partial && (
           <Button className={styles.repay} disabled={busy} aria-label={`Repay ${title}, ${money(balance)}`} onClick={repay}>Repay</Button>
         )}

@@ -1,18 +1,23 @@
-.loan {
+.cost {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 12px;
 }
 
-.about {
-  flex: 1;
-  min-width: 0;
+.repay {
+  position: relative;
+  flex: none;
+  min-height: 36px;
+  margin-top: 4px;
+  padding: 4px 12px;
 }
 
-.repay {
-  flex: none;
-  min-height: 44px;
-  padding-inline: 12px;
+/* Room enough for a thumb, without pushing the lines apart. */
+.repay::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
 }
 
 .part {
