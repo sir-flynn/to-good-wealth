@@ -109,8 +109,8 @@ export const SCENES: Scene[] = [
   ],
   [
     // so that somebody who skips to the end still sees the game being won
-    { show: 'dreamBought', shot: 'bay', words: 'Marlowe has at least eight rounds to catch you.', ms: 200, brief: true },
-    { show: 'won', shot: 'bay', words: 'Marlowe has at least eight rounds to catch you.', ms: 700 },
+    { show: 'dreamBought', shot: 'bay', words: 'Your rival has at least eight rounds to catch you.', ms: 200, brief: true },
+    { show: 'won', shot: 'bay', words: 'Your rival has at least eight rounds to catch you.', ms: 700 },
     { show: 'won', shot: 'bay', words: '167 points to 163. You win.', ms: 2800 },
   ],
 ]
