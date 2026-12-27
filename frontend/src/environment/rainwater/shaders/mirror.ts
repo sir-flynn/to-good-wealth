@@ -13,15 +13,21 @@ if (uRainwater.x + uRainwater.y > .002) {
   float waterCoat = waterDamp * waterGloss * min(1., pow(1. - waterFacing, 4.) + .14 * waterSloped + .5 * waterRun);
   if (waterPond > .001 || waterCoat > .01) {
     vec3 mirrored = radiance;
+#if WATER_GRADE > 0
     // looked at from above, the film shows too little to be worth following a ray for
     float worth = max(waterPond, smoothstep(.06, .12, waterCoat) * .75);
-    if (waterLevel > .9 && (waterPond > .001 || worth * waterGrade > .1)) {
+    if (waterLevel > .9 && (waterPond > .001 || worth * float(WATER_GRADE - 1) > .1)) {
       vec3 waterAt = cameraPosition - inverseTransformDirection(vViewPosition, viewMatrix) * length(vViewPosition);
       vec3 waterRay = inverseTransformDirection(reflect(-waterEye, normal), viewMatrix);
-      vec4 seen = waterGrade > 1.5 ? waterSeen(waterAt, waterRay, waterPond > .5) : vec4(0.);
+#if WATER_GRADE > 1
+      vec4 seen = cameraPosition.y > 0. ? waterSeen(waterAt, waterRay, waterPond > .5) : vec4(0.);
+#else
+      vec4 seen = vec4(0.);
+#endif
       if (waterPond > .001 && seen.a >= 0. && seen.a < .99) mirrored = mix(mirrored, waterNeighbours(waterAt, waterRay, radiance), waterPond);
       mirrored = mix(mirrored, seen.rgb, max(seen.a, 0.) * worth);
     }
+#endif
     // each ring is lit on the side that leans towards the sky's light, and dark on the other
     float ringed = dot(waterSlope, vec2(.6, -.8));
     mirrored = mirrored * max(.25, 1. + 3.2 * ringed) + radiance * (.8 * max(ringed, 0.) + .55 * waterLip);

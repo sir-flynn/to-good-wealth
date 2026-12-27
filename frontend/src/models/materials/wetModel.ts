@@ -30,11 +30,13 @@ WaterGround waterGround(vec3 place, vec3 face, float rise) {
 
 /** Rain on a pool, on top of its own ripples. */
 const POOL = /* glsl */ `
-if (pattern == ${PATTERN.water} && uWaterGrade > .5 && uRainwater.z > .01 && vWaterFace.y > .5) {
+#if WATER_GRADE > 0
+if (pattern == ${PATTERN.water} && uRainwater.z > .01 && vWaterFace.y > .5) {
   vec2 poolRing = waterRings(vWaterPlace.xz * uWaterScale, max(waterPixel.x, waterPixel.y) * uWaterScale, uRainwater.z, uRainwater.w);
   normal = normalize(normal + mat3(viewMatrix) * vec3(poolRing.x, 0., poolRing.y) * .6);
   diffuseColor.rgb *= 1. + 1.4 * dot(poolRing, vec2(.6, -.8));
 }
+#endif
 `
 
 /** Open sky everywhere and no room for a puddle, for small things that have not been looked at from above. */

@@ -18,7 +18,9 @@ vec2 waterRings(vec2 p, float footprint, float rain, float seconds) {
   float seen = 1. - smoothstep(.02, .06, footprint);
   if (rain < .01 || seen <= 0.) return vec2(0.);
   vec2 slope = waterRing(p * 2.6, 0., rain, seconds) + waterRing(p * 3.9 + 4.7, 13., rain, seconds) * .8;
-  if (uWaterGrade > 1.5) slope += waterRing(p * 5.7 + 9.1, 29., rain, seconds) * .6;
+#if WATER_GRADE > 1
+  slope += waterRing(p * 5.7 + 9.1, 29., rain, seconds) * .6;
+#endif
   return slope * seen;
 }
 `
