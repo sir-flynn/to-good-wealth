@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef } from 'react'
 import { type Group, MathUtils } from 'three'
 import { useQuality } from '../../settings/quality'
 import { useSettings } from '../../settings/store'
+import { Fire } from '../fire/Fire'
 import { Sculpted } from '../Sculpture'
 import { useWaterTime } from '../useWaterTime'
 import { HighlightRing } from './HighlightRing'
@@ -41,9 +42,11 @@ export function DreamModel({ sculpture, near, highlighted, lamps }: DreamModelPr
     if (stand.current) stand.current.position.y = MathUtils.damp(stand.current.position.y, 0, 6, delta)
   })
   if (!model) return null
+  const lit = highlighted ? Math.max(lamps, HIGHLIGHT) : lamps
   return (
     <group ref={stand}>
-      <Sculpted geometry={model} detail={detail} lamps={highlighted ? Math.max(lamps, HIGHLIGHT) : lamps} grain={GRAIN} />
+      <Sculpted geometry={model} detail={detail} lamps={lit} grain={GRAIN} />
+      <Fire sculpture={shown} geometry={model} lamps={lit} />
       {highlighted && <HighlightRing />}
     </group>
   )

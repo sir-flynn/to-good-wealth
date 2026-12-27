@@ -1,14 +1,12 @@
 import { useThree } from '@react-three/fiber'
 import { useLayoutEffect } from 'react'
-import { Mesh, type Object3D, Texture, type WebGLRenderer, WebGLRenderTarget } from 'three'
+import { Mesh, type Object3D, Texture, type WebGLRenderer } from 'three'
 import { useQuality } from '../settings/quality'
 import { useSettings } from '../settings/store'
-import { compileFor, nextTask } from './compile'
+import { compileFor, elsewhere, nextTask } from './compile'
 import { finishes } from './effects/composeFinish'
 import { compileFinishing } from './effects/finishingShaders'
 import { shadowsMatch } from './shadowType'
-
-const elsewhere = new WebGLRenderTarget(1, 1)
 
 function texturesIn(scene: Object3D): Set<Texture> {
   const found = new Set<Texture>()
