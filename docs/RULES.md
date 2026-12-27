@@ -8,7 +8,8 @@ All money is whole pounds (integers). Prices are game values, not real quotes. 2
 
 ## Setup
 Players pick a dream from a catalogue of 31 (shared dreams allowed), a playing piece (repeats allowed) and a colour (unique) in the lobby. On start, each gets a random profession (no duplicates
-until the deck runs out), its cash savings and its loans. Turn order is random. Everyone starts at inner space 0.
+until the deck runs out), its cash savings and its loans. A job that pays more than £4,000 a month
+starts with £1 extra in savings for each £1 above that, on the first day only: a vet has £300 more, a pilot £5,200. Turn order is random. Everyone starts at inner space 0.
 Everybody plays for points: see The end.
 
 ## The Grind (inner ring, 24 spaces, clockwise from 0)
@@ -26,8 +27,8 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   the price for an eager one, 4-9% for an ordinary one and 0-3% (half of them nothing) for a firm one. On something overpriced an eager seller
   first gives up all of the excess, an ordinary one half and a firm one none. An offer they can take is accepted. Below that, each percent short adds 5% (at most
   90%) to the chance that they sell to somebody else, which ends the deal. Otherwise they meet the player 40-80% of the way from the asking price to their
-  lowest, or hold firm if they have no room. The player may then buy at the new price or leave it. A lower price shrinks the deposit and the mortgage by the same
-  share, and leaves the monthly figure alone. Their lowest price is sent only once the deal is bought or lost (`floor`), or in the log after a haggle that ends in no sale.
+  lowest, or hold firm if they have no room. The player may then buy at the new price or leave it. A discount comes off the deposit first, down to half of it,
+  and only the rest comes off the mortgage. The monthly figure stays the same. Their lowest price is sent only once the deal is bought or lost (`floor`), or in the log after a haggle that ends in no sale.
 - **Market**: a buyer pays `mult`% of the asset's `worth` for a class of asset. Any holder may sell; they get offer - mortgage (never below 0).
 - **Company**: with no business of your own, a small one is offered. Otherwise a card for one of yours, drawn for its stage:
   start-up, growing or listed. Two are offers. *Grow*: pay 25% of its price, and it earns 60% more and is worth half as much again.

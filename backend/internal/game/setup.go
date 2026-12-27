@@ -101,8 +101,15 @@ func (g *Game) shuffleDecks() {
 	}
 }
 
+// paidWellFrom is the salary above which each pound a month comes with a pound more in savings. Better paid jobs have dearer lives, so
+// without it they are harder to leave.
+const paidWellFrom = 4_000
+
+// startingCash is only for the first day. A fresh start gives back the ordinary savings, or going under would pay the best paid.
+func (job profession) startingCash() int { return job.Savings + max(0, job.Salary-paidWellFrom) }
+
 func (p *Player) takeJob(job profession) {
-	p.Profession, p.Cash = job.Name, job.Savings
+	p.Profession, p.Cash = job.Name, job.startingCash()
 	p.Salary, p.Tax, p.Living, p.PerChild = job.Salary, job.Tax, job.Living, job.PerChild
 	p.Loans = slices.Clone(job.Loans)
 	if home := p.loan(homeLoanID); home != nil {

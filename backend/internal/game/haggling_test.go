@@ -29,7 +29,7 @@ func TestOffersOnTheCard(t *testing.T) {
 	}
 }
 
-func TestAnAcceptedOfferShrinksDepositAndMortgage(t *testing.T) {
+func TestAnAcceptedOfferComesOffTheDepositFirst(t *testing.T) {
 	g, p, card := sale(t, 0, 52_000)
 	refused(t, g.Apply(after(g, p).ID, Action{Type: "haggle", Amount: 54_000}))
 	for _, amount := range []int{0, -54_000, 53_999, 60_000, 1 << 62} {
@@ -38,17 +38,46 @@ func TestAnAcceptedOfferShrinksDepositAndMortgage(t *testing.T) {
 	do(t, g, p, Action{Type: "haggle", Amount: 54_000})
 	equal(t, "answer", card.Haggle.Answer, answerYes)
 	equal(t, "price", card.Price, 54_000)
-	equal(t, "deposit", card.Cost, 5_400)
-	equal(t, "mortgage", card.Mortgage, 48_600)
+	equal(t, "deposit, which cannot fall below half", card.Cost, 3_000)
+	equal(t, "the rest comes off the mortgage", card.Mortgage, 51_000)
 	equal(t, "monthly", card.Cashflow, 200)
 	equal(t, "nothing bought yet", p.Cash, 10_000)
 	equal(t, "kept back", card.Floor, 0)
 	refused(t, g.Apply(p.ID, Action{Type: "haggle", Amount: 51_000}))
 	do(t, g, p, Action{Type: "buy"})
-	equal(t, "cash", p.Cash, 4_600)
-	equal(t, "holding", p.Holdings[0].Mortgage, 48_600)
+	equal(t, "cash", p.Cash, 7_000)
+	equal(t, "holding", p.Holdings[0].Mortgage, 51_000)
 	equal(t, "worth", p.Holdings[0].Worth, 60_000)
 	equal(t, "what they would have taken", card.Floor, 52_000)
+}
+
+func TestWhereADiscountGoes(t *testing.T) {
+	for _, c := range []struct{ asked, down, agreed, deposit, mortgage int }{
+		{60_000, 6_000, 60_000, 6_000, 54_000},
+		{60_000, 6_000, 58_000, 4_000, 54_000}, // all of it off the deposit
+		{60_000, 6_000, 57_000, 3_000, 54_000}, // exactly half of the deposit
+		{60_000, 6_000, 51_000, 3_000, 48_000},
+		{14_000, 1_500, 12_600, 750, 11_850},
+		{5_000, 3_500, 1_000, 1_000, 0}, // never a deposit above the price
+	} {
+		card := deal{Kind: kindBusiness, Price: c.asked, Down: c.down}.card()
+		card.reprice(c.agreed)
+		equal(t, "deposit", card.Cost, c.deposit)
+		equal(t, "mortgage", card.Mortgage, c.mortgage)
+	}
+	for _, d := range slices.Concat(content().small, content().big) {
+		if d.Kind == kindShares {
+			continue
+		}
+		asked := d.card()
+		for _, offer := range offersFor(&asked) {
+			card := asked
+			card.reprice(offer)
+			if card.Cost <= 0 || card.Mortgage < 0 || card.Cost > asked.Cost || card.Mortgage > asked.Mortgage || card.Cost+card.Mortgage != offer {
+				t.Errorf("%s at %d: %d down and %d owed", d.Title, offer, card.Cost, card.Mortgage)
+			}
+		}
+	}
 }
 
 func TestBuyingAtTheAskingPriceIsOneMove(t *testing.T) {
