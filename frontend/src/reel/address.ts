@@ -1,11 +1,14 @@
-import { isWholeCode } from '../net/invite'
+import { invitedRoom, isWholeCode } from '../net/invite'
 
 const PATH = '/about'
 
 export const onAboutPage = () => location.pathname.replace(/\/$/, '') === PATH
 
-/** Keeps the query, so somebody with an invitation can watch first and still join. */
-export const aboutLink = () => PATH + location.search
+/** Keeps the room, so somebody with an invitation can watch first and still join. */
+export function aboutLink() {
+  const code = invitedRoom()
+  return code ? `${PATH}?room=${code}` : PATH
+}
 
 /**
  * What the way out leads to: the invitation, a seat somebody may have, or a game of their own. Only on the way out does it turn out

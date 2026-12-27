@@ -42,14 +42,14 @@ it.each([['/about', true], ['/about/', true], ['/', false], ['/about-us', false]
 })
 
 it('keeps an invitation on the way in and out', async () => {
-  const browser = visit('/?room=K7QMR')
+  const browser = visit('/play/K7QMR')
   const { openReel, closeReel, isOpen } = await door()
   expect(aboutLink()).toBe('/about?room=K7QMR')
   openReel()
   expect([isOpen(), browser.address()]).toEqual([true, '/about?room=K7QMR'])
   closeReel()
   browser.catchUp()
-  expect([isOpen(), browser.address()]).toEqual([false, '/?room=K7QMR'])
+  expect([isOpen(), browser.address()]).toEqual([false, '/play/K7QMR'])
 })
 
 it('closes once, however many times it is asked', async () => {
@@ -86,5 +86,5 @@ it('becomes the game when somebody came straight to it, invitation and all', asy
   expect(useReelOpen.getState()).toEqual({ open: false, entering: true })
   entered()
   expect(useReelOpen.getState().entering).toBe(false)
-  expect([browser.address(), browser.length()]).toEqual(['/?room=K7QMR', 1])
+  expect([browser.address(), browser.length()]).toEqual(['/play/K7QMR', 1])
 })

@@ -1,6 +1,6 @@
 # Hosting plan: To Good Wealth on AWS with CloudFormation
 
-**Written and rehearsed, not deployed.** Everything in section 10 exists; no stack has been created. How to use it is in [infra/README.md](../infra/README.md); this page says why it is so. Checked against AWS documentation on 24 December 2026. Prices are US dollars before VAT, for London, with no free credits counted. **Unconfirmed** marks what the documentation does not settle.
+The game has been live at togoodwealth.com since December 2026. How to use it is in [infra/README.md](../infra/README.md); this page says why it is so. Checked against AWS documentation on 24 December 2026. Prices are US dollars before VAT, for London, with no free credits counted. **Unconfirmed** marks what the documentation does not settle.
 
 ## 1. Recommendation
 Run one small server in London, with CloudFront in front of it on the Free flat-rate plan. The Go server keeps serving both the page and the games. Three CloudFormation stacks describe all of it.
