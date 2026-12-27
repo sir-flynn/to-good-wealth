@@ -1,7 +1,8 @@
-import { type Camera, Mesh, PlaneGeometry, Scene, ShaderMaterial, type WebGLRenderer, type WebGLRenderTarget } from 'three'
+import { type Camera, Mesh, PlaneGeometry, RawShaderMaterial, Scene, ShaderMaterial, type WebGLRenderer, type WebGLRenderTarget } from 'three'
 import type { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 import { FullScreenQuad, type Pass } from 'three/addons/postprocessing/Pass.js'
+import { OutputShader } from 'three/addons/shaders/OutputShader.js'
 import { compileFor } from '../compile'
 
 /** The finishing passes in use, for whoever prepares their shaders. Null on the lowest level, which has none. */
@@ -16,15 +17,15 @@ export function shadersIn(pass: Pass): ShaderMaterial[] {
   return [...new Set(held.filter(value => value instanceof ShaderMaterial))]
 }
 
-/**
- * Prepares the shaders of the finishing passes, of which only the last draws to the screen. The output pass is left out:
- * it settles on its shader, a small one, as it first draws.
- */
+/** The output pass settles on its shader only as it first draws, which held up the page. This has the same one ready, for it to share. */
+const output = new RawShaderMaterial({ ...OutputShader, defines: { SRGB_TRANSFER: '', AGX_TONE_MAPPING: '' } })
+
+/** Prepares the shaders of the finishing passes, of which only the last draws to the screen. */
 export function compileFinishing(gl: WebGLRenderer, camera: Camera, offScreen: WebGLRenderTarget) {
   const passes = finishing.composer?.passes ?? []
-  return Promise.all(passes.filter(pass => !(pass instanceof OutputPass)).map(pass => {
+  return Promise.all(passes.map(pass => {
     const scene = new Scene()
-    for (const material of shadersIn(pass)) scene.add(new Mesh(plane, material))
+    for (const material of pass instanceof OutputPass ? [output] : shadersIn(pass)) scene.add(new Mesh(plane, material))
     return compileFor(pass === passes.at(-1) ? null : offScreen, gl, scene, camera)
   }))
 }

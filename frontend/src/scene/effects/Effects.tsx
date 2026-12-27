@@ -8,7 +8,8 @@ import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { type Preset, useQuality } from '../../settings/quality'
 import { finishing } from './finishingShaders'
-import { GRADE } from './gradeShader'
+import { gradeFor } from './gradeShader'
+import { LightPass } from './light/LightPass'
 import { OcclusionPass } from './OcclusionPass'
 import { ScenePass } from './ScenePass'
 
@@ -21,11 +22,11 @@ export const finishes = ({ ao, bloom, antialias }: Preset) => ao || bloom || ant
 export function Effects() {
   const quality = useQuality()
   if (!finishes(quality)) return null
-  const { ao, bloom, antialias } = quality
-  return <Finish key={`${ao} ${bloom} ${antialias}`} ao={ao} bloom={bloom} antialias={antialias} />
+  const { ao, bloom, antialias, lighting } = quality
+  return <Finish key={`${ao} ${bloom} ${antialias} ${lighting}`} ao={ao} bloom={bloom} antialias={antialias} lighting={lighting} />
 }
 
-function Finish({ ao, bloom, antialias }: Pick<Preset, 'ao' | 'bloom' | 'antialias'>) {
+function Finish({ ao, bloom, antialias, lighting }: Pick<Preset, 'ao' | 'bloom' | 'antialias' | 'lighting'>) {
   const { gl, scene } = useThree()
   const camera = useThree(s => s.camera) as PerspectiveCamera
   const { width, height } = useThree(s => s.size)
@@ -36,15 +37,16 @@ function Finish({ ao, bloom, antialias }: Pick<Preset, 'ao' | 'bloom' | 'antiali
     const picture = new ScenePass(scene, camera, ao)
     const steps = [
       ao && new OcclusionPass(camera),
+      ao && lighting === 'cinematic' && new LightPass(camera, picture.target),
       bloom && new UnrealBloomPass(new Vector2(1, 1), BLOOM.strength, BLOOM.radius, BLOOM.threshold),
       new OutputPass(),
       antialias === 'smaa' && new SMAAPass(),
-      new ShaderPass(GRADE),
+      new ShaderPass(gradeFor(lighting)),
     ].filter(pass => pass !== false)
     chain.addPass(picture)
     steps.forEach((pass, i) => chain.addPass(i === 0 ? picture.feed(pass) : pass))
     return chain
-  }, [gl, scene, camera, ao, bloom, antialias])
+  }, [gl, scene, camera, ao, bloom, antialias, lighting])
 
   useLayoutEffect(() => {
     finishing.composer = composer

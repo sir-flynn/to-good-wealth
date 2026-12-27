@@ -3,13 +3,14 @@ import { useRef } from 'react'
 import type { DirectionalLight } from 'three'
 import { useQuality } from '../settings/quality'
 import { look, uniforms } from './atmosphere'
+import { CinematicLights } from './cinematic/CinematicLights'
 
 const DISTANCE = 24
 const REACH = 13
 const CENTRE_Z = -2
 
 /** One moving key light, the sun handing over to the moon, plus a soft fill from the camera's side. */
-export function Lights() {
+function SunAndFill() {
   const { shadows } = useQuality()
   const scene = useThree((state) => state.scene)
   const key = useRef<DirectionalLight>(null)
@@ -44,4 +45,9 @@ export function Lights() {
       <directionalLight ref={fill} position={[6, 9, 12]} />
     </>
   )
+}
+
+export function Lights() {
+  const { lighting, shadows } = useQuality()
+  return lighting === 'cinematic' && shadows ? <CinematicLights shadows={shadows} /> : <SunAndFill />
 }

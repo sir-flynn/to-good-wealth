@@ -3,8 +3,8 @@ import { useQuality } from '../settings/quality'
 import { createSkyMaterial } from './skyMaterial'
 
 export function SkyDome() {
-  const { detail } = useQuality()
-  const material = useMemo(() => createSkyMaterial(detail), [detail])
+  const { lighting } = useQuality()
+  const material = useMemo(() => createSkyMaterial(lighting), [lighting])
   useEffect(() => () => material.dispose(), [material])
   return (
     <mesh material={material} frustumCulled={false} renderOrder={1}>

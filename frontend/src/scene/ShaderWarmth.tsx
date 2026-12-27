@@ -6,6 +6,7 @@ import { useSettings } from '../settings/store'
 import { compileFor, nextTask } from './compile'
 import { finishes } from './effects/Effects'
 import { compileFinishing } from './effects/finishingShaders'
+import { shadowsMatch } from './shadowType'
 
 const elsewhere = new WebGLRenderTarget(1, 1)
 
@@ -46,7 +47,6 @@ export function ShaderWarmth({ onHold }: { onHold: (holding: boolean) => void })
   const level = useSettings(s => s.drawnQuality)
   const quality = useQuality()
   const offScreen = finishes(quality)
-  const shadows = Boolean(quality.shadows)
   const gl = useThree(s => s.gl)
   const scene = useThree(s => s.scene)
   const camera = useThree(s => s.camera)
@@ -62,8 +62,8 @@ export function ShaderWarmth({ onHold }: { onHold: (holding: boolean) => void })
     internal.frames = 0
     const prepare = async () => {
       try {
-        // Every material's shader depends on the sky's light map, and on shadows, which the canvas turns on or off a little later.
-        while (wanted && (!scene.environment || gl.shadowMap.enabled !== shadows)) await nextTask()
+        // Every material's shader depends on the sky's light map, and on the kind of shadow, which the canvas changes a little later.
+        while (wanted && (!scene.environment || !shadowsMatch(gl, quality))) await nextTask()
         await Promise.all([compileFor(offScreen ? elsewhere : null, gl, scene, camera), compileFinishing(gl, camera, elsewhere)])
         await meetShaders(gl, () => wanted)
         await upload(gl, scene, () => wanted)
@@ -73,7 +73,7 @@ export function ShaderWarmth({ onHold }: { onHold: (holding: boolean) => void })
     }
     void prepare()
     return () => { wanted = false }
-  }, [level, offScreen, shadows, gl, scene, camera, setFrameloop, internal, onHold])
+  }, [level, offScreen, quality, gl, scene, camera, setFrameloop, internal, onHold])
 
   return null
 }
