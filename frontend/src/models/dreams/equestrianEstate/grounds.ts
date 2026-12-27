@@ -8,7 +8,7 @@ import { at } from '../../kit/placing/at'
 import { broadleaf, sprayFoliage } from '../../kit/plants/sprays'
 import { ARENA, fence } from './arena'
 import * as F from './finishes'
-import { chestnut, grazing, horse, standing } from './horse'
+import { chestnut, grazing, horse, standing } from '../../kit/horses/horse'
 import { DEPTH, lantern, quoins, YARD } from './stables'
 
 const TURF = 0.085

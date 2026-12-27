@@ -12,7 +12,7 @@
 <p align="center">
   <a href="#how-it-plays">How it plays</a> &nbsp;&nbsp;
   <a href="#what-you-pick-up-along-the-way">What you learn</a> &nbsp;&nbsp;
-  <a href="#thirty-dreams">Dreams</a> &nbsp;&nbsp;
+  <a href="#thirty-one-dreams">Dreams</a> &nbsp;&nbsp;
   <a href="#play-it-on-your-own-computer">Run it</a> &nbsp;&nbsp;
   <a href="docs/RULES.md">Full rules</a>
 </p>
@@ -59,11 +59,11 @@ Every lesson is a decision with your own money on the table. Afterwards, the gam
 
 It is a game, not financial advice, and it takes itself about that seriously.
 
-## Thirty dreams
+## Thirty-one dreams
 
 Each is a small sculpture, lit from inside at dusk, with a rough idea of what the real thing would cost.
 
-<img src="docs/images/dreams.jpg" alt="All thirty dreams, from an alpine castle to a football stadium" width="100%">
+<img src="docs/images/dreams.jpg" alt="All thirty-one dreams, from an alpine castle to a football stadium" width="100%">
 
 Choose one and the camera takes you there.
 

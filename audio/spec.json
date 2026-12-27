@@ -422,7 +422,7 @@
  {
   "id": "amb-stables",
   "name": "Stable yard",
-  "when": "The equestrian estate",
+  "when": "The equestrian estate and Queensdown House",
   "type": "ambience",
   "secs": 30,
   "loop": true,
@@ -1264,6 +1264,15 @@
   "secs": 3,
   "takes": 1,
   "prompt": "Tall timber driveway gates swing open smoothly, car tyres roll slowly over fine gravel, wind in tall pines and a wood pigeon. No voices, no music."
+ },
+ {
+  "id": "dream-queensdown-house",
+  "name": "Queensdown House",
+  "when": "Reaching this dream",
+  "type": "sfx",
+  "secs": 3,
+  "takes": 1,
+  "prompt": "A string of racehorses canters past on springy turf, soft snorts, a skylark over open downland. No voices, no music."
  },
  {
   "id": "dream-young-founders",

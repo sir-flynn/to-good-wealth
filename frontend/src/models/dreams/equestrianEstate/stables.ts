@@ -10,7 +10,7 @@ import type { Covering } from '../../kit/buildings/slope'
 import { at } from '../../kit/placing/at'
 import { placed } from '../../kit/placing/placed'
 import * as F from './finishes'
-import { bay, chestnut, horseLookingOut } from './horse'
+import { bay, chestnut, horseLookingOut } from '../../kit/horses/horse'
 
 export const EAVES = 0.375
 const RISE = 0.24

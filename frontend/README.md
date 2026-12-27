@@ -25,7 +25,7 @@ npm run build      # into dist/, which the Go server serves when STATIC_DIR poin
 
 ## Dreams
 
-Each of the 30 dreams is one sculpture on its own plinth: `equestrian-estate` is `buildEquestrianEstate` in
+Each of the 31 dreams is one sculpture on its own plinth: `equestrian-estate` is `buildEquestrianEstate` in
 `src/models/dreams/equestrianEstate.ts`. It is fetched only when it is about to be shown, and `models.test.ts` holds it to its
 plot and its triangle limits. After changing one, draw its picture for the lobby again:
 

@@ -15,6 +15,7 @@ export const DREAM_SOUNDS: Record<Dream['id'], string> = {
   'equestrian-estate': 'amb-stables',
   'finca-cortesin': 'amb-courtyard',
   'grandvenor-house': 'amb-club',
+  'queensdown-house': 'amb-stables',
   'young-founders': 'amb-park',
   'race-crew': 'amb-yacht',
   'film-festival': 'amb-harbour',
