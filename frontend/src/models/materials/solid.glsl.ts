@@ -57,7 +57,7 @@ int pattern = int(vSurface.w + .5);
 float landInMirror = 0.;
 float caustic = 1.;
 vec3 mirrorNormal = vec3(0.);
-if (pattern == 1) diffuseColor.rgb *= stoneTone(vLocal * uGrain);
+if (pattern == 1 || pattern >= 8) diffuseColor.rgb *= stoneTone(vLocal * uGrain);
 else if (pattern == 2) diffuseColor.rgb *= timberTone(vLocal * uGrain, vLocalNormal);
 else if (pattern == 3) {
   #ifdef FINE_GRAIN

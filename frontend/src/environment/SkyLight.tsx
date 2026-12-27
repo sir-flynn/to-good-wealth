@@ -1,12 +1,12 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useLayoutEffect, useRef } from 'react'
 import type { Color } from 'three'
-import { useSettings } from '../settings/store'
+import { useQuality } from '../settings/quality'
 import { look } from './atmosphere'
 import { conduct } from './conduct'
 import { createSkyLightMap } from './skyLightMap'
 
-const SECONDS_BETWEEN = { low: 4, medium: 2, high: 1, ultra: 0.6 }
+const SECONDS_BETWEEN = { simple: 4, soft: 2, full: 1, cinematic: 0.6 }
 const NOTICEABLE = 0.006
 
 const apart = (a: Color, b: Color) => Math.abs(a.r - b.r) + Math.abs(a.g - b.g) + Math.abs(a.b - b.b)
@@ -15,7 +15,7 @@ const apart = (a: Color, b: Color) => Math.abs(a.r - b.r) + Math.abs(a.g - b.g) 
 export function SkyLight() {
   const gl = useThree((state) => state.gl)
   const scene = useThree((state) => state.scene)
-  const pause = SECONDS_BETWEEN[useSettings((settings) => settings.drawnQuality)]
+  const { lighting } = useQuality()
   const map = useRef<Awaited<ReturnType<typeof createSkyLightMap>>>(null)
   const drawn = useRef({ busy: false, at: 0, horizon: look.horizon.clone(), zenith: look.zenith.clone() })
 
@@ -23,7 +23,7 @@ export function SkyLight() {
     let current = true
     const create = async () => {
       conduct(0) // the first map is made before the first frame has set the sky's colours
-      const made = await createSkyLightMap(gl)
+      const made = await createSkyLightMap(gl, lighting)
       if (!current) return made.dispose()
       map.current?.dispose()
       map.current = made
@@ -40,7 +40,7 @@ export function SkyLight() {
       map.current?.dispose()
       map.current = null
     }
-  }, [gl, scene])
+  }, [gl, scene, lighting])
 
   useFrame(({ clock }) => {
     const last = drawn.current
@@ -50,7 +50,7 @@ export function SkyLight() {
       return
     }
     const changed = apart(last.horizon, look.horizon) + apart(last.zenith, look.zenith) > NOTICEABLE
-    if (!changed || clock.elapsedTime - last.at < pause) return
+    if (!changed || clock.elapsedTime - last.at < SECONDS_BETWEEN[lighting]) return
     last.busy = true
     last.at = clock.elapsedTime
     last.horizon.copy(look.horizon)

@@ -1,6 +1,4 @@
-export const VERTEX = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }'
-
-const LENS = `
+export const LENS = `
   varying vec2 vUv;
   uniform sampler2D tDepth;
   uniform vec2 texel;
@@ -51,12 +49,30 @@ export const SMOOTH = `${LENS}
   }`
 
 /** Shades towards violet rather than black, and leaves lamps alone. */
+const TINT = `
+  vec4 tinted(vec4 c, float open) {
+    float bright = smoothstep(1.2, 2.5, dot(c.rgb, vec3(.3, .6, .1)));
+    return vec4(c.rgb * mix(mix(vec3(.16, .08, .24), vec3(1.), pow(open, 1.4)), vec3(1.), bright), 1.);
+  }`
+
 export const MIX = `
   varying vec2 vUv;
   uniform sampler2D shade, picture;
+  ${TINT}
+  void main() { gl_FragColor = tinted(texture2D(picture, vUv), texture2D(shade, vUv).x); }`
+
+/** For a picture larger than its shade: takes it only from neighbours that lie as far away, so that none leaks past an edge. */
+export const FINE_MIX = `${LENS}
+  uniform sampler2D shade, picture;
+  ${TINT}
   void main() {
-    vec4 c = texture2D(picture, vUv);
-    float open = pow(texture2D(shade, vUv).x, 1.4);
-    float bright = smoothstep(1.2, 2.5, dot(c.rgb, vec3(.3, .6, .1)));
-    gl_FragColor = vec4(c.rgb * mix(mix(vec3(.16, .08, .24), vec3(1.), open), vec3(1.), bright), 1.);
+    vec2 at = vUv / texel - .5, base = floor(at), f = at - base;
+    float z = seen(vUv).z, open = 0., total = 0.;
+    for (int i = 0; i < 4; i++) {
+      vec2 by = vec2(i & 1, i >> 1), q = (base + by + .5) * texel, near = mix(1. - f, f, by);
+      float k = (near.x * near.y + 1e-3) / (1e-3 + abs(seen(q).z - z) / -z);
+      open += texture2D(shade, q).x * k;
+      total += k;
+    }
+    gl_FragColor = tinted(texture2D(picture, vUv), open / total);
   }`

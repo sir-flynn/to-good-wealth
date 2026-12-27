@@ -1,13 +1,12 @@
 import { useThree } from '@react-three/fiber'
 import { useLayoutEffect } from 'react'
-import { Mesh, type Object3D, Texture, type WebGLRenderer, WebGLRenderTarget } from 'three'
+import { Mesh, type Object3D, Texture, type WebGLRenderer } from 'three'
 import { useQuality } from '../settings/quality'
 import { useSettings } from '../settings/store'
-import { compileFor, nextTask } from './compile'
-import { finishes } from './effects/Effects'
+import { compileFor, elsewhere, nextTask } from './compile'
+import { finishes } from './effects/composeFinish'
 import { compileFinishing } from './effects/finishingShaders'
-
-const elsewhere = new WebGLRenderTarget(1, 1)
+import { shadowsMatch } from './shadowType'
 
 function texturesIn(scene: Object3D): Set<Texture> {
   const found = new Set<Texture>()
@@ -46,7 +45,6 @@ export function ShaderWarmth({ onHold }: { onHold: (holding: boolean) => void })
   const level = useSettings(s => s.drawnQuality)
   const quality = useQuality()
   const offScreen = finishes(quality)
-  const shadows = Boolean(quality.shadows)
   const gl = useThree(s => s.gl)
   const scene = useThree(s => s.scene)
   const camera = useThree(s => s.camera)
@@ -62,8 +60,8 @@ export function ShaderWarmth({ onHold }: { onHold: (holding: boolean) => void })
     internal.frames = 0
     const prepare = async () => {
       try {
-        // Every material's shader depends on the sky's light map, and on shadows, which the canvas turns on or off a little later.
-        while (wanted && (!scene.environment || gl.shadowMap.enabled !== shadows)) await nextTask()
+        // Every material's shader depends on the sky's light map, and on the kind of shadow, which the canvas changes a little later.
+        while (wanted && (!scene.environment || !shadowsMatch(gl, quality))) await nextTask()
         await Promise.all([compileFor(offScreen ? elsewhere : null, gl, scene, camera), compileFinishing(gl, camera, elsewhere)])
         await meetShaders(gl, () => wanted)
         await upload(gl, scene, () => wanted)
@@ -73,7 +71,7 @@ export function ShaderWarmth({ onHold }: { onHold: (holding: boolean) => void })
     }
     void prepare()
     return () => { wanted = false }
-  }, [level, offScreen, shadows, gl, scene, camera, setFrameloop, internal, onHold])
+  }, [level, offScreen, quality, gl, scene, camera, setFrameloop, internal, onHold])
 
   return null
 }

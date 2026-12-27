@@ -1,7 +1,7 @@
 import { IcosahedronGeometry, Matrix4, Vector3 } from 'three'
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { Detail } from '../../materials/solid'
-import { finish } from '../../sculpt/finish'
+import { finish, PATTERN } from '../../sculpt/finish'
 import type { Finish } from '../../sculpt/finish'
 import { limb } from '../../sculpt/organic'
 import * as P from '../../sculpt/palette'
@@ -13,7 +13,7 @@ import { blend, surface } from '../../kit/shapes/surface'
 
 const scrub = finish('#5f6a58', 0.95)
 const scrubLight = finish('#7c8168', 0.95)
-const pine = finish('#56664f', 0.9)
+const pine = finish('#56664f', 0.9, { pattern: PATTERN.leaf })
 const cypress = finish('#46564b', 0.9)
 
 export const CHURCH = { x: -0.62, z: -1.02, y: 0.66 }
