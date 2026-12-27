@@ -70,25 +70,79 @@ func TestActingInTimeRestartsTheClock(t *testing.T) {
 	})
 }
 
-func TestAbsentPlayerHasTwentySeconds(t *testing.T) {
+// dropInTurn starts a game and disconnects whoever is to move. It returns them, what they last saw and what the other one sees.
+func dropInTurn(t *testing.T) (gone *Session, goneView, view *fakeClient) {
+	host, guest, hostView, guestView := table(t, NewManager(DefaultTimings(), 5))
+	must(t, host.Start())
+	gone, _ = inTurn(host, guest, hostView)
+	if gone == host {
+		goneView, view = hostView, guestView
+	} else {
+		goneView, view = guestView, hostView
+	}
+	gone.Disconnect()
+	return gone, goneView, view
+}
+
+func TestADroppedPlayerIsWaitedFor(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
-		host, guest, hostView, guestView := table(t, NewManager(DefaultTimings(), 5))
-		must(t, host.Start())
-		current, _ := inTurn(host, guest, hostView)
-		view := hostView
-		if current == host {
-			view = guestView
+		gone, _, view := dropInTurn(t)
+		if want := time.Now().Add(150 * time.Second).UnixMilli(); view.state().Deadline != want {
+			t.Fatalf("the others are told %d, want %d", view.state().Deadline, want)
 		}
-		current.Disconnect()
-		time.Sleep(19 * time.Second)
+		time.Sleep(149 * time.Second)
 		synctest.Wait()
-		if view.state().LastRoll != nil {
+		if view.state().LastRoll != nil || view.player(gone.playerID).Missed.Turns != 0 {
 			t.Fatal("moved too early")
 		}
 		time.Sleep(2 * time.Second)
 		synctest.Wait()
-		if view.state().LastRoll == nil {
-			t.Fatal("never moved for the absent player")
+		if view.state().LastRoll == nil || view.player(gone.playerID).Missed.Turns != 1 {
+			t.Fatal("never moved for the absent player, or nobody was told")
+		}
+	})
+}
+
+func TestAConnectionThatComesAndGoesIsNotWaitedForEachTime(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		gone, goneView, view := dropInTurn(t)
+		time.Sleep(100 * time.Second)
+		back, err := gone.room.rejoin(goneView.token, goneView)
+		must(t, err)
+		if goneView.player(back.playerID).Missed != nil {
+			t.Fatal("told about missing nothing")
+		}
+		wait := func(want time.Duration) {
+			t.Helper()
+			back.Disconnect()
+			if left := time.Until(time.UnixMilli(view.state().Deadline)); left != want {
+				t.Fatalf("waiting %v, want %v", left, want)
+			}
+		}
+		wait(50 * time.Second)
+		time.Sleep(49 * time.Second)
+		back, err = gone.room.rejoin(goneView.token, goneView)
+		must(t, err)
+		if view.state().LastRoll != nil {
+			t.Fatal("moved too early")
+		}
+		wait(20 * time.Second)
+	})
+}
+
+func TestAPlayerWhoComesBackIsToldWhatTheyMissed(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		gone, goneView, view := dropInTurn(t)
+		time.Sleep(160 * time.Second)
+		synctest.Wait()
+		_, err := gone.room.rejoin(goneView.token, goneView)
+		must(t, err)
+		me := goneView.player(gone.playerID)
+		if me.Missed == nil || me.Missed.Turns != 1 || me.Missed.After != me.Cash {
+			t.Fatalf("told %+v", me.Missed)
+		}
+		if !view.player(gone.playerID).Connected {
+			t.Fatal("still shown as away")
 		}
 	})
 }
@@ -215,7 +269,7 @@ func TestAnEmptyChairSlowsTheTableOnlyOnce(t *testing.T) {
 				turns++
 			}
 		}
-		if waited := time.Since(started); waited > 20*time.Second+20*8*time.Second {
+		if waited := time.Since(started); waited > 150*time.Second+20*8*time.Second {
 			t.Fatalf("waited %v for somebody who had left", waited)
 		}
 		back, err := host.room.rejoin(guestView.token, &fakeClient{})

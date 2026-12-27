@@ -176,6 +176,12 @@ the most points wins. `scores` holds them, best first, from the first dream onwa
 Level scores go to the better reputation, then the earlier dream, then the most cash. Over 600 bot games at each size, the first player to their dream also wins 96% of the time
 with two players, 92% with three, 89% with four and 85% with six.
 
+## Away from the table
+- **Dropping out**: the table waits up to 2 minutes 30 seconds in all for a player who loses their connection, then 20 seconds each time they drop again. Everybody sees
+  the wait counting down. After that the server makes their moves, which never spend by choice, until they are back.
+- **Coming back**: `missed` holds the turns taken for them, the offers passed on for them by name, and their cash before and after. It stays until they next roll.
+- **Cash**: `cashMoves` holds the last eight changes to each player's cash, each with its reason.
+
 ## Turn flow
 `roll` -> (inner opportunity: `choose`) -> `card` -> next player's `roll`. Every landing produces a card, including payday.
 In `card`, `waiting` lists players who still have to respond: the current player, plus holders who could sell. Each may act, then

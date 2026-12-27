@@ -9,6 +9,9 @@ import (
 func (g *Game) Apply(playerID string, a Action) error {
 	err := g.apply(playerID, a)
 	if err == nil {
+		if a.Type == "roll" {
+			g.player(playerID).Missed = nil // by now they have had the time to read it
+		}
 		g.keepScore()
 	}
 	return err

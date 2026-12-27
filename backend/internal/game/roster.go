@@ -45,13 +45,6 @@ func (g *Game) unusedPiece() string {
 	return free[g.rng.IntN(len(free))]
 }
 
-// SetConnected marks a player as present or away. It never affects the rules.
-func (g *Game) SetConnected(id string, on bool) {
-	if p := g.player(id); p != nil {
-		p.Connected = on
-	}
-}
-
 // SetDream changes what a player is saving for. Lobby only.
 func (g *Game) SetDream(id, dreamID string) error {
 	p, err := g.lobbyPlayer(id)
