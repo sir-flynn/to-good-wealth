@@ -81,7 +81,8 @@ export function PrivacyPage() {
       <h2>Questions and requests</h2>
       <p>
         You can also ask for a copy of what we hold about you, or for it to be corrected, deleted or used less. Write
-        to <Contact />. We will have your email address then too, and use it only to reply. If you are unhappy with our answer, you
+        to <Contact />. We will have your email address then too, and use it only to reply. Google handles our
+        email, as its <a href="https://policies.google.com/privacy">privacy policy</a> explains. If you are unhappy with our answer, you
         can complain to the <a href="https://ico.org.uk/make-a-complaint/">Information Commissioner’s Office</a>.
       </p>
 
