@@ -49,7 +49,8 @@ vec3 lift = vec3(0.);
 float worn = 0., thin = 0.;
 {
   vec3 at = vLocal * uGrain, out3 = normalize(vLocalNormal);
-  float pixel = length(fwidth(at));
+  // the lake, seen by an eye below it, blurs whatever is finer than this
+  float pixel = length(fwidth(at)) * (cameraPosition.y < 0. ? 2.5 : 1.);
   bool upward = abs(out3.y) > .7;
   if (pattern == 1 || pattern >= 8) {
     if (pattern == 8 && upward) {
