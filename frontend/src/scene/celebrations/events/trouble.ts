@@ -7,8 +7,7 @@ const hurts = ({ cost = 0, covered = 0 }: Card) => cost > covered
 /** Something on a card that has just come up and was never a choice. */
 function mishap(card: Card): boolean {
   switch (card.kind) {
-    case 'bill':
-    case 'setback': return hurts(card)
+    case 'bill': return hurts(card)
     case 'redundancy': return true
     case 'company': return card.effect === 'shrink' || card.effect === 'close' || (card.effect === 'cost' && hurts(card))
     default: return false

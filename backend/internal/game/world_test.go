@@ -167,7 +167,8 @@ func TestDreamsCostLessFromTheEventOn(t *testing.T) {
 func TestTheEventBringsItsOwnProblem(t *testing.T) {
 	g, p := eventAt(t, 2, worldMachines, worldArrives)
 	p.deeds.stakes = 5
-	before := queue(p, g.relying(p))[0].Group
+	in, _ := firstInLine(p, g.relying(p))
+	before := in.Group
 	p.landings = 1
 	n := g.next(p, g.relying(p))
 	equal(t, "coming", n.Group, groupWorld)

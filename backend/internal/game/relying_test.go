@@ -55,7 +55,8 @@ func TestWhatMakesEachGroupSmaller(t *testing.T) {
 	r := find(g.relying(p), groupTenants)
 	equal(t, "small and prepared is still listed", r.Size, 0)
 	equal(t, "with a reason", r.Why, "you let one home")
-	equal(t, "but brings nothing", len(queue(p, g.relying(p))) > 0 && queue(p, g.relying(p))[0].Group != groupTenants, true)
+	_, brings := firstInLine(p, []Relying{r})
+	equal(t, "but brings nothing", brings, false)
 }
 
 func TestFamilyCounts(t *testing.T) {

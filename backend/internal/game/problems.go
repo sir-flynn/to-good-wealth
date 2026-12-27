@@ -84,21 +84,26 @@ func (p *Player) troubles(group string) []*trouble {
 	return open
 }
 
-// queue is who may bring the next problem, first in line first. Everybody has a turn before anybody has a second.
-func queue(p *Player, relying []Relying) []Relying {
-	open := slices.DeleteFunc(slices.Clone(relying), func(r Relying) bool { return r.Size == 0 || len(p.troubles(r.Group)) == 0 })
-	waiting := slices.DeleteFunc(slices.Clone(open), func(r Relying) bool { return slices.Contains(p.turnsHad, r.Group) })
-	if len(waiting) > 0 {
-		open = waiting
-	}
+// firstInLine is who may bring the next problem: anybody whose letter was left, then the biggest. Everybody has a turn before anybody
+// has a second.
+func firstInLine(p *Player, relying []Relying) (first Relying, found bool) {
 	rank := func(r Relying) int {
 		if r.Left {
 			return biggestSize + r.Size
 		}
 		return r.Size
 	}
-	slices.SortStableFunc(open, func(a, b Relying) int { return rank(b) - rank(a) })
-	return open
+	for _, again := range []bool{false, true} {
+		for _, r := range relying {
+			if rank(r) > rank(first) && (again || !slices.Contains(p.turnsHad, r.Group)) && len(p.troubles(r.Group)) > 0 {
+				first, found = r, true
+			}
+		}
+		if found {
+			break
+		}
+	}
+	return first, found
 }
 
 // inLine is who brings a player's next problem, if an event is on at the time or not.
@@ -106,10 +111,7 @@ func (g *Game) inLine(p *Player, relying []Relying, eventOn bool) (Relying, bool
 	if eventOn && !p.metWorld {
 		return g.reached(p), true
 	}
-	if line := queue(p, relying); len(line) > 0 {
-		return line[0], true
-	}
-	return Relying{}, false
+	return firstInLine(p, relying)
 }
 
 // next is what a player may see coming, before their dream as well as after it.

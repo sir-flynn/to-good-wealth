@@ -44,6 +44,6 @@ export const SPACES: { icon: IconName; text: string }[] = [
   { icon: 'kind:redundancy', text: 'Redundancy. Pay a month of expenses and miss two turns.' },
   { icon: 'kind:venture', text: 'Venture. Buy a stake in a hotel for a stamp and a bigger payday, and other players pay to stay.' },
   { icon: 'kind:visit', text: 'Visit. Pay to go, and earn a passport stamp.' },
-  { icon: 'kind:setback', text: 'Setback. Costs you a share of your cash.' },
+  { icon: 'kind:letter', text: 'A letter. Something you did on the way up. Putting it right now is half price, but not every letter is true.' },
   { icon: 'kind:dream', text: 'Dream. Six stand round the board, and one of them is yours.' },
 ]

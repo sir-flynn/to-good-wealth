@@ -52,8 +52,8 @@ it('quotes only figures that are true of the board at that moment', () => {
   const nearly = said('Five hotels')
   expect(nearly.state.outer.filter(({ ownerId, place }) => ownerId === YOU && place?.category === 'hotel')).toHaveLength(5)
   expect(you(nearly.state).stamps!.length - you(dinner.state).stamps!.length).toBe(8)
-  const won = said('167')
-  expect(won.state.scores!.map(({ total }) => total)).toEqual([167, 163])
+  const won = said('176')
+  expect(won.state.scores!.map(({ total }) => total)).toEqual([176, 166])
   expect(won.state.winnerId).toBe(YOU)
 })
 

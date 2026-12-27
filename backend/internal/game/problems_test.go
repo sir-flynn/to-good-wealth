@@ -137,7 +137,8 @@ func TestALetterLeftComesFirst(t *testing.T) {
 	n := g.next(p, g.relying(p))
 	equal(t, "first", n.Group, groupTenants)
 	equal(t, "one size bigger", n.Size, 2)
-	equal(t, "never", slices.ContainsFunc(queue(p, g.relying(p)), func(r Relying) bool { return r.Group == groupSavers }), false)
+	p.deeds.homes, p.deeds.firms = 0, 0
+	equal(t, "never the one put right", g.next(p, g.relying(p)).Group, groupMoney)
 	p.deeds.homes = 5
 	equal(t, "at most", g.next(p, g.relying(p)).Size, biggestSize)
 }

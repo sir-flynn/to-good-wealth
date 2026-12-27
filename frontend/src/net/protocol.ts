@@ -7,7 +7,7 @@ export type SpaceKind =
   | 'venture' | 'visit' | 'dream' | 'setback'
 export type CardKind =
   | 'property' | 'business' | 'shares' | 'market' | 'splurge' | 'bill' | 'giving' | 'baby' | 'redundancy'
-  | 'company' | 'payday' | 'venture' | 'visit' | 'dream' | 'setback' | 'approach' | 'residency' | 'meeting' | 'publicity' | 'craze'
+  | 'company' | 'payday' | 'venture' | 'visit' | 'dream' | 'approach' | 'residency' | 'meeting' | 'publicity' | 'letter' | 'problem' | 'craze'
 
 export type PlaceCategory = 'restaurant' | 'hotel' | 'bar' | 'club' | 'harbour' | 'airfield' | 'store' | 'landmark'
 
@@ -52,6 +52,8 @@ export interface Dream {
   stamps: number
   lat: number
   lng: number
+  /** Today's price, while it is lower and somebody could still buy it. */
+  now?: number
 }
 
 export interface Space {
@@ -198,10 +200,29 @@ export interface Player {
   /** Their public life, once they have their dream. */
   fame?: Fame
   dreamTurn?: number
+  /** Who is counting on them, and why. Empty in the lobby, and until there is somebody. */
+  relying?: Relying[]
+  next?: Next
   /** Their fifteen minutes of fame, from the first card on. At most one player in a game has this. */
   craze?: Craze
   missed?: Missed
 }
+
+export type GroupId = 'tenants' | 'staff' | 'savers' | 'money' | 'guests' | 'family' | 'town'
+
+/** A group of people who count on a player because of something they did. */
+export interface Relying {
+  group: GroupId
+  name: string
+  size: number // 0 to 3: how many paydays putting a problem right would take
+  why: string // fits after "because"
+  eased?: string // the same, for what made it a size smaller
+  left?: boolean // they left a letter that was true
+  settled?: boolean
+}
+
+/** Who is first in line. `in` is how many landings away their problem is, or 0 for somebody who has no dream yet. */
+export interface Next { group: GroupId | 'world'; name: string; size: number; in: number }
 
 export type CrazeMinutes = 15 | 30 | 60 | 120 // 120 is for good
 
@@ -251,7 +272,10 @@ export interface Outcome {
   text: string
   style?: string // how it sounded coming from this kind of public figure
   notes: string[]
-  lesson: string
+  lesson: string // empty on a letter
+  /** On a letter or a problem: what the answer cost, and why it came or what it was. A letter never moves a reputation. */
+  paid?: number
+  because?: string
 }
 
 /** What a fixed rate saved over the last deals, or would have saved someone who did not take one. Below zero, it cost. */
@@ -328,11 +352,23 @@ export interface Card {
   /** Somebody new. */
   partner?: Partner
   /** A brush with the public. How it went is sent only once the player has answered. */
-  publicity?: { answers: string[]; outcome?: Outcome }
+  publicity?: { answers: string[]; costs?: number[]; problem?: Problem; outcome?: Outcome }
+  /** Whose problem would grow if the player said yes to this property, business or stake. */
+  lifts?: { name: string; size: number }
   /** A turn of fame. How it went is sent only once the player has answered, with `answer`. A `done` before then stops there. */
   craze?: CrazeCard
-  /** What a legacy took off this bill or setback. The cost already leaves it out. */
+  /** What a legacy took off this bill, which the cost already leaves out, or off a letter that was put right. */
   saved?: number
+}
+
+/** Who a letter or a problem comes from, and why. */
+export interface Problem {
+  group: GroupId | 'world'
+  name: string
+  size: number
+  why: string
+  helps?: number // the answer that also pays everybody without a dream
+  note?: string // what to say about that
 }
 
 export interface CrazeCard {
@@ -352,7 +388,7 @@ export interface CrazeCard {
   }
 }
 
-/** What somebody gave to the whole table: every bill and setback is halved from then on. It outlives them leaving. */
+/** What somebody gave to the whole table: every bill, and the cost of putting a letter right, is halved from then on. It outlives them leaving. */
 export interface Legacy {
   name: string
   line: string
@@ -534,6 +570,18 @@ export interface GameState {
   closing?: Closing | null // null until somebody has their dream
   scores?: Score[] // best first; empty until then
   legacy?: Legacy | null // null until somebody has changed the rules
+  world?: World | null // null until the first round after a dream has been bought
+}
+
+/** The one event in a game that touches everybody. */
+export interface World {
+  id: 'sea' | 'machines' | 'cards'
+  title: string
+  body: string
+  phase: 'coming' | 'on' | 'over'
+  left: number // rounds until it arrives, or until it ends
+  dreamOff: number // percent off every dream nobody has bought, from its arrival to the end of the game
+  lines: { playerId: string; cost: number; why: string; ready?: string }[] // so far, for each player it has cost anything
 }
 
 export type GameAction =

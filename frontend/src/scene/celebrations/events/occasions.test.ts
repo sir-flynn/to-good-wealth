@@ -64,7 +64,6 @@ describe('what is celebrated', () => {
     const came = (what: Partial<Card>) => kinds(game(), table({}, { card: card(what) }))
     expect(came({ kind: 'bill', cost: 500 })).toEqual(['setback'])
     expect(came({ kind: 'bill', cost: 500, covered: 500 })).toEqual([])
-    expect(came({ kind: 'setback', cost: 500 })).toEqual(['setback'])
     expect(came({ kind: 'redundancy' })).toEqual(['setback'])
     expect(came({ kind: 'company', effect: 'close', taken: true })).toEqual(['setback'])
     expect(came({ kind: 'company', effect: 'windfall', taken: true })).toEqual([])

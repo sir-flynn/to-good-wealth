@@ -39,9 +39,10 @@ func TestPuttingALetterRightIsHalved(t *testing.T) {
 		writeFrom(t, g, p, l.Group, true)
 		full := g.letter.from.Size * 50_000
 		equal(t, l.Title, g.state.Card.Publicity.Costs[answerRight], full/2)
-		equal(t, "taken off", g.state.Card.Saved, full/2)
+		equal(t, "nothing taken off yet", g.state.Card.Saved, 0)
 		equal(t, "nothing saved until it is paid", g.state.Legacy.Saved, total)
 		do(t, g, p, Action{Type: "answer", Option: answerRight})
+		equal(t, "taken off", g.state.Card.Saved, full/2)
 		equal(t, "cash", p.Cash, 1_000_000-full/2)
 		total += full / 2
 		equal(t, "total", g.state.Legacy.Saved, total)

@@ -1,6 +1,7 @@
 package game
 
 import (
+	"fmt"
 	"slices"
 	"testing"
 )
@@ -139,4 +140,53 @@ func countingLines() []string {
 		lines = append(lines, e.Title, e.Coming, e.On, e.Over, e.Reach, e.Ready)
 	}
 	return lines
+}
+
+// TestWhatIsForetoldComes plays whole games, which reach the end that random moves seldom do, and holds every problem to what was said
+// of it the turn before.
+func TestWhatIsForetoldComes(t *testing.T) {
+	for _, players := range []int{2, 4, 6} {
+		t.Run(fmt.Sprintf("%d players", players), func(t *testing.T) {
+			t.Parallel()
+			problems, letters, events := 0, 0, 0
+			for seed := range uint64(30) {
+				g := newBotGame(t, seed, players)
+				must(t, g.Start("p0"))
+				for g.inPlay() {
+					id := g.Pending()[0]
+					p, phase := g.player(id), g.state.Phase
+					var coming *Next
+					if p.Fame != nil && phase == phaseRoll {
+						coming = p.Next
+					}
+					must(t, g.Apply(id, g.BotAction(id)))
+					checkInvariants(t, g)
+					card := g.state.Card
+					if card == nil || phase != phaseRoll || g.state.Phase != phaseCard {
+						continue
+					}
+					switch card.Kind {
+					case kindLetter:
+						letters++
+					case kindProblem:
+						problems++
+						from := card.Publicity.Problem
+						if from.Group == groupWorld {
+							events++
+						}
+						if coming == nil || coming.In != 1 || coming.Group != from.Group || coming.Size != from.Size || coming.Name != from.Name {
+							t.Fatalf("seed %d: %+v came, after %+v was foretold", seed, from, coming)
+						}
+					case kindPublicity:
+						if coming != nil && coming.In == 1 {
+							t.Fatalf("seed %d: %+v never came", seed, coming)
+						}
+					}
+				}
+			}
+			if problems == 0 || letters == 0 || events == 0 {
+				t.Errorf("%d problems, %d of them from the event, and %d letters: not a useful mix", problems, events, letters)
+			}
+		})
+	}
 }

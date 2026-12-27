@@ -13,7 +13,7 @@ const ENDINGS: Record<NonNullable<Craze['ended']>, string> = {
   silent: 'said nothing about how it ended',
 }
 
-/** What the gift took off a bill or a setback, for whoever had to pay it. */
+/** What the gift took off a bill or a letter, for whoever had to pay it. */
 export const savedBy = ({ name }: Legacy, saved: number, who = 'you') => `${name} saved ${who} ${money(saved)}.`
 
 /**
@@ -26,7 +26,7 @@ export function newLegacy({ legacy, players, turnNo, card }: GameState, me: Play
 
 /** What changes for the table, and what the giver gets for it. */
 export const legacyFacts = ({ by, byId }: Legacy, me: Player): Fact[] => [
-  { figure: 'Half', words: 'is all anybody pays on a bill or a setback, for the rest of the game.' },
+  { figure: 'Half', words: 'is all anybody pays on a bill, or to put a letter right, for the rest of the game.' },
   { figure: '20', words: `points go to ${byId === me.id ? 'you' : by} at the end, as much as for leaving The Grind.` },
 ]
 

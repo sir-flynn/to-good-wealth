@@ -313,7 +313,7 @@ type Card struct {
 	Lifts *Lift `json:"lifts,omitempty"` // whose problem would grow if the player said yes
 
 	Craze *CrazeCard `json:"craze,omitempty"`
-	Saved int        `json:"saved,omitempty"` // what the legacy took off this bill, which Cost already leaves out, or off putting this letter right
+	Saved int        `json:"saved,omitempty"` // what the legacy took off this bill, which Cost already leaves out, or off a letter that was put right
 }
 
 // Partner is somebody a player has met, is seeing or has married. What they are really like stays with the engine until the wedding.

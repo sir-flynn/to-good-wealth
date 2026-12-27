@@ -5,7 +5,7 @@ import { crazeLabel } from './CrazeLabel'
 import { legacyLine } from './Landmark'
 import { buildPlainBillMark, HALVED } from './plainBillMark'
 
-it('marks the three bills of The Grind and the two setbacks of The Good Life', () => {
+it('marks the three bills of The Grind and the two letters of The Good Life', () => {
   expect(HALVED).toEqual([7, 15, 23].map(pos => ({ ring: 'inner', pos })).concat([6, 22].map(pos => ({ ring: 'outer', pos }))))
 })
 

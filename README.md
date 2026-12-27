@@ -42,7 +42,7 @@ ever saved will lose to somebody who also went out for dinner.
    it is up to you to read the card and notice. The cafe above costs nearly twice what it is worth, and loses money every month.
 3. **Go places.** The board is filled from more than 150 real restaurants, hotels, harbours and airfields. Each one you visit is a stamp.
    We named them because we like them. None is connected with the game or endorses it, and every price and offer is invented.
-4. **Live The Good Life.** Bigger money, bigger setbacks, and your dream waiting across the water.
+4. **Live The Good Life.** Bigger money, bigger problems, and your dream waiting across the water.
 5. **Look after your name.** Once you have your dream, people know who you are. While the others catch up, you face interviews, leaks, awards and your own family.
    How you played decides what sort of public figure you are. Most points wins.
 

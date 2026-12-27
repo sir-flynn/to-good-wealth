@@ -16,6 +16,7 @@ const plane: IconPaths = {
 }
 const house: IconPaths = { stroke: 'M14 50 L50 20 L86 50 M24 44 V82 H76 V44 M43 82 V60 H57 V82' }
 const bars: IconPaths = { stroke: 'M14 80 H86 M24 80 V58 H38 V80 M46 80 V42 H60 V80 M68 80 V22 H82 V80' }
+const envelope: IconPaths = { stroke: 'M12 24 H88 V78 H12 Z M12 24 L50 56 L88 24' }
 const briefcase: IconPaths = { stroke: 'M14 34 H86 V80 H14 Z M36 34 V20 H64 V34 M14 54 H86' }
 
 const KINDS: Record<CardKind, IconPaths> = {
@@ -33,9 +34,10 @@ const KINDS: Record<CardKind, IconPaths> = {
   redundancy: briefcase,
   company: { stroke: 'M12 80 L38 52 L56 66 L86 28 M60 26 H88 V54' },
   dream: { stroke: 'M12 66 H88 M32 80 H68 M50 14 V26 M20 26 L28 34 M80 26 L72 34', fill: 'M28 58 A22 22 0 0 1 72 58 Z' },
-  setback: { stroke: 'M50 16 V74 C50 86 34 86 34 74 M12 52 C12 6 88 6 88 52 Z' },
+  problem: { stroke: 'M50 16 V74 C50 86 34 86 34 74 M12 52 C12 6 88 6 88 52 Z' },
+  letter: envelope,
   visit: plane,
-  approach: { stroke: 'M12 24 H88 V78 H12 Z M12 24 L50 56 L88 24' },
+  approach: envelope,
   venture: bell,
   residency: bell,
   meeting: { stroke: `${circle(38, 56, 22)} ${circle(62, 56, 22)} M50 14 V26 M38 18 L42 28 M62 18 L58 28` },

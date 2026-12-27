@@ -36,6 +36,7 @@ type letterTruth struct {
 	real  bool
 	from  Relying
 	words letterVersion
+	saved int // what the legacy would take off putting it right
 }
 
 // post brings a letter from whoever has most to say to a player and has not written yet.
@@ -57,9 +58,9 @@ func (g *Game) post(p *Player) bool {
 	if g.letter.real {
 		g.letter.words = chosen.Real
 	}
-	c := content().letters
-	cost, saved := g.halved(troubleAnswer{Cost: costHalf}.price(from.Size, p.OuterIncome))
-	g.show(p, Card{Kind: kindLetter, Title: chosen.Title, Body: g.letter.words.Body, Saved: saved, Publicity: &Publicity{
+	c, cost := content().letters, 0
+	cost, g.letter.saved = g.halved(troubleAnswer{Cost: costHalf}.price(from.Size, p.OuterIncome))
+	g.show(p, Card{Kind: kindLetter, Title: chosen.Title, Body: g.letter.words.Body, Publicity: &Publicity{
 		Answers: []string{c.Right, c.Leave}, Costs: []int{cost, 0},
 		Problem: &Problem{Group: from.Group, Name: from.Name, Size: from.Size, Why: from.Why},
 	}})
@@ -84,6 +85,7 @@ func (g *Game) reply(p *Player, option int) {
 		out.Text, out.Paid = truth.words.Right, card.Publicity.Costs[answerRight]
 		p.pay(-out.Paid, card.Title)
 		g.log(p.ID, fmt.Sprintf("%s put a letter right.", p.Name))
+		card.Saved = truth.saved
 		g.noteSaving(p, card.Saved, "letter")
 	} else {
 		g.log(p.ID, fmt.Sprintf("%s left a letter.", p.Name))

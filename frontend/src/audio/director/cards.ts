@@ -4,7 +4,6 @@ import { find, nearness, type Change, type Cue } from './cue'
 
 const HOUSEHOLD = /boiler|washing machine|energy|leak/i
 const MOTORING = /tyre|\bMOT\b|parking|\bcar\b/i
-const WEATHERED = /roof|storm|wind/i
 const SMALLEST_BIG_DEAL = 7000 // small deals ask for less than this down, big ones for more
 
 /** A new card, and what it announces. */
@@ -21,7 +20,7 @@ export function cardCues({ before, after, myId }: Change, at: number): Cue[] {
   if (after.turnId === myId) {
     if (card.kind === 'baby' && children(after, myId) > children(before, myId)) cues.push({ id: 'sting-baby', at: at + 600 })
     if (card.kind === 'redundancy') cues.push({ id: 'sting-redundancy', at: at + 600 })
-    if (card.kind === 'setback') cues.push({ id: 'sting-setback', at: at + 600 })
+    if (card.kind === 'problem') cues.push({ id: 'sting-setback', at: at + 600 })
   }
   return cues
 }
@@ -31,10 +30,11 @@ function announce(card: Card, state: GameState): string | null {
     case 'bill':
       if (HOUSEHOLD.test(card.title)) return 'bill-boiler'
       return MOTORING.test(card.title) ? 'bill-car' : 'bill'
-    case 'setback': return WEATHERED.test(card.title) ? 'setback-storm' : 'setback-tax'
+    case 'problem': return card.publicity?.problem?.group === 'world' ? 'setback-storm' : 'setback-tax'
     case 'market':
     case 'approach': return 'market-offer'
     case 'publicity':
+    case 'letter':
     case 'meeting': return 'ui-notify'
     case 'baby': return 'baby'
     case 'company': return card.effect === 'cost' || card.effect === 'shrink' || card.effect === 'close' ? 'bill' : 'market-offer'
