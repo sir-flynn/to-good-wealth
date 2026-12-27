@@ -19,6 +19,15 @@
 
 ---
 
+<p align="center">
+  <a href="https://youtu.be/sl8w3z043pQ">
+    <img src="https://img.youtube.com/vi/sl8w3z043pQ/maxresdefault.jpg" alt="Watch the To Good Wealth demo" width="100%">
+  </a>
+</p>
+<p align="center">
+  <a href="https://youtu.be/sl8w3z043pQ">Watch the official demo on YouTube</a>
+</p>
+
 You start in **The Grind**: a salary, some loans and not much left on payday. Build enough income to leave it, and you reach
 **The Good Life**. Then buy your dream.
 
