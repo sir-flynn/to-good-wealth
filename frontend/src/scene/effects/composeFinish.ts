@@ -1,0 +1,57 @@
+import { HalfFloatType, type PerspectiveCamera, type Scene, Vector2, type WebGLRenderer, WebGLRenderTarget } from 'three'
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js'
+import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js'
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
+import type { Preset } from '../../settings/quality'
+import { CrispPass } from './CrispPass'
+import { feed } from './feed'
+import { FineBloomPass } from './FineBloomPass'
+import { GRADE } from './gradeShader'
+import { OcclusionPass } from './OcclusionPass'
+import { mostSamples } from './sampleLimit'
+import { ScenePass } from './ScenePass'
+
+const BLOOM = { strength: 0.18, radius: 0.55, threshold: 1 }
+
+export type Finishes = Pick<Preset, 'ao' | 'bloom' | 'antialias' | 'oversample'>
+
+export const finishes = ({ ao, bloom, antialias }: Finishes) => Boolean(ao || bloom) || antialias !== 'none'
+
+const glow = (kind: Exclude<Preset['bloom'], false>) =>
+  kind === 'fine' ? new FineBloomPass(BLOOM.threshold) : new UnrealBloomPass(new Vector2(1, 1), BLOOM.strength, BLOOM.radius, BLOOM.threshold)
+
+/** Everything done to the picture between drawing the scene and showing it. */
+export function composeFinish(gl: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, { ao, bloom, antialias, oversample }: Finishes) {
+  const composer = new EffectComposer(gl, new WebGLRenderTarget(1, 1, { type: HalfFloatType, depthBuffer: false }))
+  const picture = new ScenePass(scene, camera, Boolean(ao), oversample > 1 ? mostSamples(gl) : undefined)
+  const crisp = oversample > 1 ? new CrispPass() : null
+  const occlusion = ao ? new OcclusionPass(camera, ao) : null
+  const grade = new ShaderPass(GRADE)
+  const steps = [
+    occlusion,
+    bloom && glow(bloom),
+    new OutputPass(),
+    antialias === 'smaa' && new SMAAPass(),
+    crisp,
+    crisp ? feed(grade, crisp.target) : grade,
+  ].filter(pass => pass !== false && pass !== null)
+  composer.addPass(picture)
+  steps.forEach((pass, i) => composer.addPass(i === 0 ? feed(pass, picture.target) : pass))
+
+  return {
+    composer,
+    /** `ratio` is the canvas's pixels for each point of the page, and `over` how many are drawn along each side of one. */
+    resize(width: number, height: number, ratio: number, over: number) {
+      if (occlusion && ao === 'fine') occlusion.scale = 1 / over
+      crisp?.setScreen(Math.floor(width * ratio), Math.floor(height * ratio))
+      composer.setPixelRatio(ratio * over)
+      composer.setSize(width, height)
+    },
+    dispose() {
+      composer.passes.forEach(pass => pass.dispose())
+      composer.dispose()
+    },
+  }
+}

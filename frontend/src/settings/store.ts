@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { defaultChoices, type Choices } from './defaults'
-import { guessLevel, readDevice } from './device'
+import { guessLevel, highestLevel, readDevice } from './device'
 import type { Level } from './levels'
 
 interface Settings extends Choices {
@@ -14,7 +14,9 @@ interface Settings extends Choices {
 }
 
 const inBrowser = typeof window !== 'undefined'
-const autoStart: Level = inBrowser ? guessLevel(readDevice()) : 'medium'
+const device = inBrowser ? readDevice() : null
+const autoStart: Level = device ? guessLevel(device) : 'medium'
+export const autoHighest: Level = device ? highestLevel(device.renderer) : 'high'
 const activeFor = (quality: Choices['quality']): Level => (quality === 'auto' ? autoStart : quality)
 const defaults = defaultChoices(inBrowser && matchMedia('(prefers-reduced-motion: reduce)').matches)
 

@@ -4,7 +4,7 @@ import { Mesh, type Object3D, Texture, type WebGLRenderer, WebGLRenderTarget } f
 import { useQuality } from '../settings/quality'
 import { useSettings } from '../settings/store'
 import { compileFor, nextTask } from './compile'
-import { finishes } from './effects/Effects'
+import { finishes } from './effects/composeFinish'
 import { compileFinishing } from './effects/finishingShaders'
 
 const elsewhere = new WebGLRenderTarget(1, 1)

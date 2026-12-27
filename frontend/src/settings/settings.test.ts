@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { defaultChoices } from './defaults'
-import { guessLevel, type Device } from './device'
+import { guessLevel, highestLevel, type Device } from './device'
 import { Governor } from './governor'
 import type { Level } from './levels'
 import { RenderScale } from './renderScale'
@@ -24,6 +24,21 @@ describe('guessLevel', () => {
   ])('%s', (_name, device, level) => expect(guessLevel({ ...laptop, ...device })).toBe(level))
 })
 
+describe('highestLevel', () => {
+  it.each<[string, Level]>([
+    ['ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Direct3D11 vs_5_0 ps_5_0)', 'ultra'],
+    ['NVIDIA GeForce RTX 4080 Laptop GPU', 'ultra'],
+    ['AMD Radeon RX 6800 XT', 'ultra'],
+    ['ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Max, Unspecified Version)', 'ultra'],
+    ['NVIDIA GeForce RTX 3070 Ti Laptop GPU', 'high'],
+    ['NVIDIA GeForce RTX 3060', 'high'],
+    ['NVIDIA GeForce GTX 1060 6GB', 'high'],
+    ['AMD Radeon RX 6800M', 'high'],
+    ['Apple M2 Pro', 'high'],
+    ['', 'high'],
+  ])('%s', (renderer, level) => expect(highestLevel(renderer)).toBe(level))
+})
+
 it('drops when every frame takes a quarter of a second, but forgives a single long one', () => {
   expect(run('high', 20, () => 400)).toEqual(['medium', 'low'])
   expect(run('high', 20, (_level, at) => (at > 6000 && at < 6100 ? 900 : 17))).not.toContain('medium')
@@ -41,8 +56,8 @@ describe('RenderScale', () => {
 })
 
 /** Runs the governor against a machine whose frame time depends on the level. */
-function run(start: Level, seconds: number, frameMs: (level: Level, at: number) => number) {
-  const governor = new Governor(start)
+function run(start: Level, seconds: number, frameMs: (level: Level, at: number) => number, highest: Level = 'high') {
+  const governor = new Governor(start, highest)
   const changes: Level[] = []
   let level = start
   for (let at = 0; at < seconds * 1000; ) {
@@ -61,6 +76,13 @@ describe('Governor', () => {
   it('climbs one level above its start when there is room, and no further', () => {
     expect(run('medium', 600, () => 8)).toEqual(['high'])
   })
+  it('climbs to the top only on a graphics card known to manage it', () => {
+    expect(run('high', 600, () => 8)).toEqual([])
+    expect(run('high', 600, () => 8, 'ultra')).toEqual(['ultra'])
+  })
+  it('gives the top level a single chance', () => {
+    expect(run('high', 3600, (level) => (level === 'ultra' ? 30 : 16.7), 'ultra')).toEqual(['ultra', 'high'])
+  })
   it('drops to the bottom on a very slow machine and stays', () => {
     expect(run('high', 600, () => 60)).toEqual(['medium', 'low'])
   })
@@ -74,12 +96,12 @@ describe('Governor', () => {
     expect(run('high', 60, (level, at) => (at < 30_000 || level !== 'high' ? 1000 / 30 : 50))).toEqual(['medium', 'high', 'medium'])
   })
   it('does not take smooth frames at a reduced resolution for spare power', () => {
-    const governor = new Governor('low')
+    const governor = new Governor('low', 'high')
     for (let i = 0; i < 5000; i++) expect(governor.frame(8, false)).toBeNull()
   })
   it('ignores a single stall and a short slow patch', () => {
     expect(run('high', 60, (_level, at) => (at > 10_000 && at < 11_500 ? 30 : 20))).toEqual([])
-    const governor = new Governor('high')
+    const governor = new Governor('high', 'high')
     for (let i = 0; i < 1000; i++) expect(governor.frame(i % 100 === 0 ? 900 : 20)).toBeNull()
   })
 })
