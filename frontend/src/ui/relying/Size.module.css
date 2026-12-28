@@ -1,0 +1,16 @@
+.size {
+  display: inline-flex;
+  flex: none;
+  gap: 3px;
+}
+
+.size > span {
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--quiet);
+}
+
+.size > .full {
+  border-color: var(--lamplight);
+  background: var(--lamplight);
+}

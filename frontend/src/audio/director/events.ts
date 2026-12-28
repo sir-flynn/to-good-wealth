@@ -7,6 +7,7 @@ import { movementCues } from './movement'
 import { stampCues } from './stamps'
 import { travelOf } from './travel'
 import { turnCues } from './turns'
+import { worldCues } from './world'
 
 /** Two musical phrases at once is a muddle, so only the most important is kept. */
 const STINGS = [
@@ -30,6 +31,7 @@ export function momentOf(change: Change): Moment {
     ...declineCues(change, arriveAt),
     ...stampCues(change, arriveAt),
     ...crazeCues(change, arriveAt),
+    ...worldCues(change, arriveAt),
     ...moneyCues(change, travel, arriveAt),
     ...turnCues(change, arriveAt),
   ]

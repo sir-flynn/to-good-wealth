@@ -26,7 +26,10 @@ export const TOPICS = [
   { title: 'Live in a hotel, for a while', text: 'A hotel may offer you a residency. You pay every month until you check out. With a good reason to be there, the first month or two can lead to work or, in The Good Life, to passport stamps. After that you are mostly paying for the towels.' },
   { title: 'Meet somebody, or do not', text: 'On a payday you may meet somebody. See them for a while and you notice things: how they are with money, with secrets and with a crowd. Most of what you notice is typical of them. Marry at the start of any turn, or part. The right person saves you a little now, and a lot of trouble once you are well known. Staying single costs you nothing.' },
   { title: 'Fifteen minutes of fame', text: 'Now and then somebody at the table becomes famous overnight, for something small. They have three turns to make it last. Taking the money is never foolish. But if they build something and read each offer closely, it can become a business, or change a rule for everybody.' },
-  { title: 'Look after your name', text: 'Once you have your dream, people know who you are. Wherever you land, somebody wants an interview, a favour or an explanation. How you have played decides what sort of public figure you are, and the same answer goes down differently from each. Read the card closely: a small detail usually settles it. Your partner and your grown children get noticed too.' },
+  { title: 'Counting on you', text: 'Homes you buy, businesses you grow, strangers you trust, hotels you own, your family: they all leave people who count on you, and Money shows who. Each has a size, and a little care on the way makes it smaller: insure a home and a business, pay into your pension, have a stranger checked, fix your rate, marry somebody discreet, give something away. In The Good Life some of them write to you. Put a true letter right and that is settled for good. Leave it, and it comes back bigger.' },
+  { title: 'When it goes wrong', text: 'After your dream, every second turn brings a serious problem from somebody who counts on you. You always see who is next, so keep some cash back. Putting it all right costs two paydays for each size, half measures cost half, and one answer is always free. Read the card twice: the words say which is right, and paying the most is right only about half the time. What you hide can come out later.' },
+  { title: 'The wide world', text: 'Soon after the first dream, something happens that touches everybody. You read about it two rounds before it arrives, and it lasts three. It takes a small bill from anybody in The Grind, and part of each payday from anybody who owns hotels. Being ready halves it. From then on, a dream that nobody has bought yet costs 15% less.' },
+  { title: 'Look after your name', text: 'Once you have your dream, people know who you are. On most turns somebody wants an interview, a favour or an explanation, wherever you land. How you have played decides what sort of public figure you are, and the same answer goes down differently from each. Read the card closely: a small detail usually settles it. Your partner and your grown children get noticed too.' },
 ]
 
 export const SPACES: { icon: IconName; text: string }[] = [
@@ -36,7 +39,8 @@ export const SPACES: { icon: IconName; text: string }[] = [
   { icon: 'kind:approach', text: 'A stranger with an offer. They may turn up at the market when there is nothing to sell. Some are genuine and some are scams, so weigh up the clues, and pay for a check if you are not sure.' },
   { icon: 'kind:company', text: 'Company. Start a business, grow it, and ring the bell when it joins the stock market. Not every year is a good one.' },
   { icon: 'kind:meeting', text: 'Somebody new. They may turn up on a payday while you are single.' },
-  { icon: 'kind:publicity', text: 'In the public eye. Once you have your dream, this is what every space brings.' },
+  { icon: 'kind:publicity', text: 'In the public eye. Once you have your dream, every space brings this or a problem.' },
+  { icon: 'kind:problem', text: 'A problem. Every second turn after your dream, from somebody who counts on you because of what you did.' },
   { icon: 'kind:craze', text: 'Fifteen minutes. In some games, one player is suddenly famous. For a few turns, people reach them before the board does.' },
   { icon: 'kind:splurge', text: 'Splurge. Pay for a treat and earn a passport stamp. Now and then a hotel asks you to stay for longer.' },
   { icon: 'kind:bill', text: 'Bill. It has to be paid.' },
@@ -45,6 +49,6 @@ export const SPACES: { icon: IconName; text: string }[] = [
   { icon: 'kind:redundancy', text: 'Redundancy. Pay a month of expenses and miss two turns.' },
   { icon: 'kind:venture', text: 'Venture. Buy a stake in a hotel for a stamp and a bigger payday, and other players pay to stay.' },
   { icon: 'kind:visit', text: 'Visit. Pay to go, and earn a passport stamp.' },
-  { icon: 'kind:letter', text: 'A letter. Something you did on the way up. Putting it right now costs a fifth of what it would after your dream, but not every letter is true.' },
+  { icon: 'kind:letter', text: 'Letter. Somebody writes about something you did on the way up. Putting it right now costs a fifth of what it would after your dream, but not every letter is true.' },
   { icon: 'kind:dream', text: 'Dream. Six stand round the board, and one of them is yours.' },
 ]

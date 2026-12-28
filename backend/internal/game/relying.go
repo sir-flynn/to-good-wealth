@@ -27,23 +27,64 @@ type group struct {
 	id, name string
 	owes     func(g *Game, p *Player) (size int, why string)
 	eased    func(p *Player) string // empty if they did not prepare
+	hint     string                 // how to make it smaller, while there is still time
+	missed   string                 // what would have made it smaller, once there is not
 }
 
 var groups = []group{
-	{groupTenants, "Old tenants", owesTenants, func(p *Player) string { return said(p.deeds.insuredHome, "you once insured your home") }},
-	{groupStaff, "Staff", owesStaff, func(p *Player) string { return said(p.deeds.insuredFirm, "you once insured a business") }},
-	{groupSavers, "Savers", owesSavers, func(p *Player) string {
-		return said(p.deeds.saved >= savedPaydays, "you paid into a pension of your own")
-	}},
-	{groupMoney, "People who followed your money", owesFollowers, func(p *Player) string { return said(p.deeds.vetted > 0, "you had a stranger checked") }},
-	{groupGuests, "Guests", owesGuests, func(p *Player) string { return said(p.deeds.fixes > 0, "you fixed your rate") }},
-	{groupFamily, "Family", owesFamily, func(p *Player) string {
-		x := p.spouse()
-		return said(x != nil && x.is[traitDiscretion], p.named("{partner} is discreet"))
-	}},
-	{groupTown, "The town", owesTown, func(p *Player) string {
-		return said(p.deeds.gifts > 0, "you gave something away before anybody was watching")
-	}},
+	{
+		groupTenants, "Old tenants", owesTenants,
+		func(p *Player) string { return said(p.deeds.insuredHome, "you once insured your home") },
+		"It is a size smaller once you insure your home.", "It would have been smaller if you had insured your home.",
+	},
+	{
+		groupStaff, "Staff", owesStaff,
+		func(p *Player) string { return said(p.deeds.insuredFirm, "you once insured a business") },
+		"It is a size smaller once you insure a business.", "It would have been smaller if you had insured a business.",
+	},
+	{
+		groupSavers, "Savers", owesSavers,
+		func(p *Player) string {
+			return said(p.deeds.saved >= savedPaydays, "you paid into a pension of your own")
+		},
+		"It is a size smaller once you have paid into a pension for four paydays.", "It would have been smaller if you had paid into a pension for four paydays.",
+	},
+	{
+		groupMoney, "People who followed your money", owesFollowers,
+		func(p *Player) string { return said(p.deeds.vetted > 0, "you had a stranger checked") },
+		"It is a size smaller once you pay to have a stranger checked.", "It would have been smaller if you had paid to have a stranger checked.",
+	},
+	{
+		groupGuests, "Guests", owesGuests,
+		func(p *Player) string { return said(p.deeds.fixes > 0, "you fixed your rate") },
+		"", "It would have been smaller if you had fixed your rate in The Grind.",
+	},
+	{
+		groupFamily, "Family", owesFamily,
+		func(p *Player) string {
+			x := p.spouse()
+			return said(x != nil && x.is[traitDiscretion], p.named("{partner} is discreet"))
+		},
+		"", "It would have been smaller if you had married somebody discreet.",
+	},
+	{
+		groupTown, "The town", owesTown,
+		func(p *Player) string {
+			return said(p.deeds.gifts > 0, "you gave something away before anybody was watching")
+		},
+		"It is a size smaller once you give something away.", "It would have been smaller if you had given something away.",
+	},
+}
+
+// advice is how to make a group's problems smaller, or how the player could have.
+func (b group) advice(p *Player) string {
+	switch {
+	case b.id == groupFamily && p.spouse() == nil:
+		return ""
+	case p.Ring == ringInner && b.hint != "", b.id == groupTown && p.Fame == nil:
+		return b.hint
+	}
+	return b.missed
 }
 
 func said(is bool, words string) string {
@@ -129,10 +170,12 @@ func (g *Game) relying(p *Player) []Relying {
 		r := Relying{Group: b.id, Name: b.name, Size: size, Why: why, Eased: b.eased(p)}
 		if r.Eased != "" {
 			r.Size--
+		} else {
+			r.Advice = b.advice(p)
 		}
 		switch p.letters[b.id] {
 		case letterSettled:
-			r.Settled, r.Size = true, 0
+			r.Settled, r.Size, r.Advice = true, 0, ""
 		case letterLeft:
 			r.Left, r.capped = true, r.Size == biggestSize
 			r.Size = min(biggestSize, r.Size+1)
@@ -142,7 +185,7 @@ func (g *Game) relying(p *Player) []Relying {
 	return list
 }
 
-// because is the reason a problem came, and what made it bigger or smaller.
+// because is the reason a problem came, and what made it bigger or smaller, or would have.
 func (r Relying) because() string {
 	line := "This came to you because " + r.Why + "."
 	switch {
@@ -152,6 +195,8 @@ func (r Relying) because() string {
 		return line + " It was bigger because you had a letter about it, and left it."
 	case r.Eased != "":
 		return line + " It was smaller because " + r.Eased + "."
+	case r.Advice != "":
+		return line + " " + r.Advice
 	}
 	return line
 }

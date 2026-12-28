@@ -1,0 +1,58 @@
+.from {
+  padding: 6px 10px;
+  border-left: 4px solid var(--lamplight);
+  background: var(--plum);
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.size {
+  display: inline-flex;
+  margin-right: 8px;
+}
+
+.rule {
+  color: var(--quiet);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.answers {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--soft);
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.answers > li {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.answers span:last-child {
+  flex: none;
+  color: var(--plaster);
+  font-weight: 600;
+}
+
+@media (max-height: 500px) {
+  .from {
+    padding-block: 3px;
+    font-size: 14px;
+    line-height: 1.25;
+  }
+
+  .rule {
+    font-size: 13px;
+    line-height: 1.25;
+  }
+
+  .answers {
+    gap: 2px;
+    font-size: 14px;
+    line-height: 1.25;
+  }
+}

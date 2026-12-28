@@ -10,6 +10,7 @@ import { MoneyButton } from '../money/MoneyButton'
 import { PassportButton } from '../passport/PassportButton'
 import { TurnButton } from '../players/TurnButton'
 import { ActionPanel } from '../turn/ActionPanel'
+import { WorldLine } from '../world/WorldLine'
 import styles from './LandscapeLayout.module.css'
 import type { LayoutProps } from './props'
 
@@ -26,7 +27,7 @@ export function LandscapeLayout({ state, me, moving, open }: LayoutProps) {
         <TurnButton state={state} myId={me.id} open={open} />
         <Tools open={open} />
       </header>
-      <div className={styles.goal}><GoalLine state={state} me={me} open={open} /></div>
+      <div className={styles.goal}><GoalLine state={state} me={me} open={open} /><WorldLine state={state} open={open} /></div>
       <div ref={column} className={`${styles.column} ${long ? styles.roomy : gift ? styles.gift : ''}`}>
         <div className={styles.bar}>
           <MoneyButton state={state} me={me} open={open} />

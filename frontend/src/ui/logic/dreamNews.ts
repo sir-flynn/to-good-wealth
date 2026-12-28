@@ -2,6 +2,7 @@ import type { GameState, Player, Worth } from '../../net/protocol'
 import { money, shortMoney } from '../../net/money'
 import { lastTurn, placeOf, turnsLeft } from './closing'
 import { dreamGap, dreamOf } from './progress'
+import { named } from './relying'
 import { scoreOf } from './standings'
 import { listOf, plural } from './words'
 
@@ -31,6 +32,11 @@ function reputation(points: number, me: Player): Fact {
   return { figure: `${points}`, words: `reputation. It counts point for point.${mark > 0 ? ` Saying nothing about that bad offer cost you ${mark}.` : ''}` }
 }
 
+/** What their dream brings besides the press, and what to keep back for it. */
+function firstProblem({ next }: Player): Fact[] {
+  return next?.in ? [{ figure: `${next.in}`, words: `turns until your first problem. ${named(next)}${next.cost ? `: ${shortMoney(next.cost)} to put it all right` : ''}.` }] : []
+}
+
 /** For whoever has just won their dream: where they stand, what they can still earn, what is safe and how long there is. */
 export function forTheBuyer(state: GameState, me: Player): Fact[] {
   const mine = scoreOf(state, me.id)
@@ -41,6 +47,7 @@ export function forTheBuyer(state: GameState, me: Player): Fact[] {
     { figure: `${mine.total}`, words: `points, ${placeOf(state, me.id)}${rival ? `. ${rival.name} has ${rival.total}` : ''}.` },
     reputation(mine.reputation, me),
     ...(worth && mine.stamps > 0 ? [{ figure: `${mine.stamps}`, words: `for stamps, ${worth.stamp} each. These are safe.` }] : []),
+    ...firstProblem(me),
     ...timeLeft(state, me),
   ]
 }

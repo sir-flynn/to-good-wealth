@@ -14,6 +14,9 @@ import { cashNeeded, isBought, isDeal, monthlyGain } from '../logic/cardMoney'
 import { cardMoves } from '../logic/cardMoves'
 import { closingNews } from '../logic/fame'
 import { takenCopy } from '../logic/takenCopy'
+import { LetterOutcome } from '../relying/LetterOutcome'
+import { LiftNote } from '../relying/LiftNote'
+import { ProblemNote } from '../relying/ProblemNote'
 import { Noticed } from '../romance/Noticed'
 import { Stage } from '../turn/Stage'
 import type { ActionSender } from '../turn/useAction'
@@ -60,6 +63,7 @@ export function CardStage({ card, state, me, act, busy }: Props) {
       {sunk && <HardshipNote state={state} myId={me.id} />}
       {!settled && story}
       <CrazeStage card={card} state={state} mine={mine} />
+      <ProblemNote card={card} watching={watching} />
       <SellerNote card={card} mine={mine} short={price > me.cash} />
       {card.kind === 'company' && <CompanyFacts card={card} />}
       {card.approach && mine ? (
@@ -74,12 +78,13 @@ export function CardStage({ card, state, me, act, busy }: Props) {
       {card.kind === 'company' && moves.accept && <p className={text.quiet}>{stageReward(card, me)}</p>}
       {!isBought(card) && !sunk && <HardshipNote state={state} myId={me.id} />}
       {taken && !card.publicity && <p className={text.note}>{taken}</p>}
-      {outcome && <OutcomeNote card={card} outcome={outcome} watching={watching} />}
+      {outcome && (card.kind === 'letter' ? <LetterOutcome outcome={outcome} watching={watching} /> : <OutcomeNote card={card} outcome={outcome} watching={watching} />)}
       {card.partner && !card.taken && <Noticed partner={card.partner} />}
       {card.kind === 'dream' && card.taken && <p className={text.body}>{closingNews(state)}</p>}
       {card.approach && <ApproachFacts card={card} approach={card.approach} watching={watching} />}
       {card.residency && !card.taken && <StayFacts residency={card.residency}>{check}</StayFacts>}
       {isDeal(card) && <DealFacts card={card} me={me} mine={mine} />}
+      {mine && <LiftNote card={card} />}
       {card.kind === 'shares' && <ShareFacts card={card} />}
       {card.kind === 'dream' && mine && !card.taken && <DreamNote state={state} me={me} />}
       {unwanted && <p className={text.quiet}>You own nothing this buyer wants.</p>}

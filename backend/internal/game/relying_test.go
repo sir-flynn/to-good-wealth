@@ -46,10 +46,11 @@ func TestWhatMakesEachGroupSmaller(t *testing.T) {
 		before := find(g.relying(p), group)
 		equal(t, group, before.Size, 2)
 		equal(t, group+", unprepared", before.Eased, "")
+		equal(t, group+", told how to", before.Advice != "", true)
 		prepare(&p.deeds)
 		after := find(g.relying(p), group)
 		equal(t, group+", prepared", after.Size, 1)
-		equal(t, group+", told why", after.Eased != "", true)
+		equal(t, group+", told why", after.Eased != "" && after.Advice == "", true)
 	}
 	p.deeds = deeds{homes: 1, insuredHome: true}
 	r := find(g.relying(p), groupTenants)
@@ -57,6 +58,23 @@ func TestWhatMakesEachGroupSmaller(t *testing.T) {
 	equal(t, "with a reason", r.Why, "you let one home")
 	_, brings := firstInLine(p, []Relying{r})
 	equal(t, "but brings nothing", brings, false)
+}
+
+func TestAdviceFitsTheTimeLeft(t *testing.T) {
+	g := table(t, 2)
+	p := current(g)
+	p.deeds.homes = 1
+	advice := func(group string) string { return find(g.relying(p), group).Advice }
+	equal(t, "in The Grind", advice(groupTenants), "It is a size smaller once you insure your home.")
+	sendOut(p, 0)
+	equal(t, "too late", advice(groupTenants), "It would have been smaller if you had insured your home.")
+	equal(t, "still time to give", advice(groupTown), "It is a size smaller once you give something away.")
+	g.becomeKnown(p)
+	equal(t, "no more time", advice(groupTown), "It would have been smaller if you had given something away.")
+	p.Children = 1
+	equal(t, "nothing to be done about growing up", advice(groupFamily), "")
+	p.letters[groupTenants] = letterSettled
+	equal(t, "settled", advice(groupTenants), "")
 }
 
 func TestFamilyCounts(t *testing.T) {
@@ -194,6 +212,7 @@ func TestACardSaysWhomItWouldLift(t *testing.T) {
 func TestReasonsReadWell(t *testing.T) {
 	for want, r := range map[string]Relying{
 		"This came to you because you let 3 homes.":                                                               {Why: "you let 3 homes"},
+		"This came to you because you let 3 homes. It would have been smaller.":                                   {Why: "you let 3 homes", Advice: "It would have been smaller."},
 		"This came to you because you let 3 homes. It was smaller because you once insured your home.":            {Why: "you let 3 homes", Eased: "you once insured your home"},
 		"This came to you because you let 3 homes. It was bigger because you had a letter about it, and left it.": {Why: "you let 3 homes", Eased: "x", Left: true},
 		"This came to you because you let 3 homes. It came first because you had a letter about it, and left it.": {Why: "you let 3 homes", Left: true, capped: true},
@@ -205,7 +224,7 @@ func TestReasonsReadWell(t *testing.T) {
 	sendOut(p, 0)
 	answerable(p)
 	for _, r := range g.relying(p) {
-		if hit := banned.FindString(r.Name + r.Why); hit != "" || slices.Contains([]string{r.Name, r.Why}, "") {
+		if hit := banned.FindString(r.Name + r.Why + r.Advice); hit != "" || r.Advice == "" || slices.Contains([]string{r.Name, r.Why}, "") {
 			t.Errorf("%+v", r)
 		}
 	}

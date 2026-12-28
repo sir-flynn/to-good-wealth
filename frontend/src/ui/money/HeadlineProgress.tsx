@@ -1,5 +1,6 @@
 import type { GameState, Player } from '../../net/protocol'
 import { money, shortMoney } from '../../net/money'
+import { priceNow } from '../../net/priceNow'
 import { Explain } from '../common/Explain'
 import { ProgressBar } from '../common/ProgressBar'
 import text from '../common/text.module.css'
@@ -42,7 +43,7 @@ function ToDream({ state, me, onShowDream }: Props) {
       <div className={styles.bars}>
         <div>
           <ProgressBar value={cash} label="Dream price in cash" />
-          <p className={styles.togo}>{shortMoney(me.cash)} of {shortMoney(dream.price)}</p>
+          <p className={styles.togo}>{shortMoney(me.cash)} of {shortMoney(priceNow(dream))}</p>
         </div>
         <div>
           <ProgressBar value={stamps} label="Passport stamps needed" />

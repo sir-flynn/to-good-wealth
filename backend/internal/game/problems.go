@@ -127,7 +127,7 @@ func (g *Game) next(p *Player, relying []Relying) *Next {
 	if !ok {
 		return nil
 	}
-	return &Next{Group: r.Group, Name: r.Name, Size: r.Size, In: in}
+	return &Next{Group: r.Group, Name: r.Name, Size: r.Size, In: in, Cost: troubleAnswer{Cost: costFull}.price(r.Size, p.OuterIncome)}
 }
 
 // roundsUntil is how many new rounds begin before a player has landed this many more times.

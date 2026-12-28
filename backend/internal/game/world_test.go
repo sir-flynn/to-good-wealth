@@ -194,6 +194,7 @@ func TestHowBigTheEventIsForSomebody(t *testing.T) {
 		r := g.reached(p)
 		equal(t, "size", r.Size, tc.want)
 		equal(t, "eased", r.Eased != "", tc.eased)
+		equal(t, "told how it could have been", r.Advice != "", tc.stakes >= 3 && !tc.eased)
 	}
 	p.deeds.stakes = 0
 	equal(t, "without hotels", g.reached(p).Why, "the Narrow Sea is shut to everybody")

@@ -1,10 +1,12 @@
 import type { GameState, Player } from '../../net/protocol'
 import { money, shortMoney } from '../../net/money'
+import { priceNow } from '../../net/priceNow'
 import { ProgressBar } from '../common/ProgressBar'
 import text from '../common/text.module.css'
 import { stampWords } from '../logic/dreamRoute'
 import { dreamOf, raceOf } from '../logic/progress'
 import { playerStatus } from '../logic/status'
+import { WhoCounts } from '../relying/WhoCounts'
 import styles from './PlayerRow.module.css'
 import { Swatch } from './Swatch'
 
@@ -21,9 +23,10 @@ export function PlayerRow({ player, state, myId }: Props) {
       </p>
       <p className={`${text.quiet} ${styles.about}`}>
         <span>{playerStatus(player, state, myId)}, {stampWords(state, player)}</span>
-        {dream && <span>{dream.name}, {shortMoney(dream.price)}</span>}
+        {dream && <span>{dream.name}, {shortMoney(priceNow(dream))}</span>}
       </p>
       <ProgressBar {...raceOf(state, player)} colour={player.colour} />
+      <WhoCounts state={state} player={player} />
     </li>
   )
 }

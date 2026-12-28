@@ -15,6 +15,7 @@ import { PassportButton } from '../passport/PassportButton'
 import { LogPanel } from '../players/LogPanel'
 import { PlayersStrip } from '../players/PlayersStrip'
 import { ActionPanel } from '../turn/ActionPanel'
+import { WorldLine } from '../world/WorldLine'
 import styles from './LaptopLayout.module.css'
 import type { LayoutProps } from './props'
 
@@ -41,7 +42,7 @@ export function LaptopLayout({ state, me, moving, open }: LayoutProps) {
         </div>
         <PlayersStrip state={state} myId={me.id} />
       </header>
-      <div className={styles.log}><GoalLine state={state} me={me} open={open} /><LogPanel state={state} open={open} /></div>
+      <div className={styles.log}><GoalLine state={state} me={me} open={open} /><WorldLine state={state} open={open} /><LogPanel state={state} open={open} /></div>
       <div ref={side} className={`${styles.side} ${long ? styles.roomy : ''}`}>
         <ActionPanel state={state} me={me} moving={moving} />
         <DreamReady state={state} me={me} />

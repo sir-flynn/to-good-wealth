@@ -199,9 +199,10 @@ func TestGoodwillIsUsedUp(t *testing.T) {
 func TestWhatIsHiddenComesOut(t *testing.T) {
 	g := table(t, 2)
 	p := known(t, g, styleBuilder)
-	p.Fame.due = []owed{{-10, "It came out."}}
+	p.Fame.due = []owed{{-10, "The leak", "It came out."}}
 	g.overnight(p)
 	equal(t, "news", p.Fame.News.Text, "It came out.")
+	equal(t, "where from", p.Fame.News.About, "The leak")
 	equal(t, "reputation", p.Fame.Reputation, startReputation-10)
 	p.Children = 0
 	g.overnight(p)

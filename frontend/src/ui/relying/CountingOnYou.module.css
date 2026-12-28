@@ -1,0 +1,47 @@
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+.list > li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.list > li:last-child {
+  border-bottom: 0;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.standing {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 8px;
+}
+
+/* Nobody here can bring any trouble, or not yet. */
+.quiet .head,
+.quiet .why {
+  color: var(--quiet);
+}
+
+.next {
+  padding: 8px 12px;
+  border-left: 4px solid var(--lamplight);
+  background: var(--plum);
+}
+
+@container (min-width: 620px) {
+  .list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 32px;
+  }
+}

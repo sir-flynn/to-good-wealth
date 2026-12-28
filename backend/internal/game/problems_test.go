@@ -313,6 +313,8 @@ func TestALieInTheLastRoundIsNotFree(t *testing.T) {
 	g.finish()
 	equal(t, "it came out", p.Fame.Reputation, before-16)
 	equal(t, "in the news", p.Fame.News.Text, "It came out on the last day: Somebody has found the slide.")
+	equal(t, "and where from", p.Fame.News.About, "Nobody can check in")
+	equal(t, "as the game ended", p.Fame.News.Last, true)
 	i := slices.IndexFunc(g.state.Scores, func(s Score) bool { return s.PlayerID == p.ID })
 	equal(t, "before the scores", g.state.Scores[i].Reputation, before-16)
 }

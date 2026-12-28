@@ -8,6 +8,7 @@ import { whyWon } from '../logic/closing'
 import { fameStory } from '../logic/legacy'
 import { standings } from '../logic/standings'
 import { listOf, plural } from '../logic/words'
+import { LastDayNews } from './LastDayNews'
 import { StandingRow } from './StandingRow'
 import styles from './WinScreen.module.css'
 
@@ -38,6 +39,7 @@ export function WinScreen({ state, myId }: { state: GameState; myId: string }) {
           {state.winnerId === myId ? 'You win' : `${winner?.name ?? 'Somebody'} wins`}{winner?.points ? ` with ${winner.points} points` : ''}
         </h1>
         {why && <p className={text.body}>{why}</p>}
+        <LastDayNews state={state} myId={myId} />
         {fame && <p className={state.legacy ? text.note : text.quiet}>{fame}</p>}
         {gone && <p className={text.note}>The winner has left the table.</p>}
         {dream && winner?.bought !== false && <p className={`${text.body} ${styles.blurb}`}>{dream.name}, {dream.location}. {dream.blurb}</p>}

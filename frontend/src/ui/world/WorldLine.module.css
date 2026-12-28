@@ -1,0 +1,26 @@
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 14px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: var(--dusk);
+  color: var(--soft);
+  font-size: 15px;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+
+.on {
+  color: var(--lamplight);
+}
+
+.line:focus-visible {
+  outline-offset: -4px;
+}

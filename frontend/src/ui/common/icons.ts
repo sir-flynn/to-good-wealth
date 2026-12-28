@@ -35,7 +35,7 @@ const KINDS: Record<CardKind, IconPaths> = {
   company: { stroke: 'M12 80 L38 52 L56 66 L86 28 M60 26 H88 V54' },
   dream: { stroke: 'M12 66 H88 M32 80 H68 M50 14 V26 M20 26 L28 34 M80 26 L72 34', fill: 'M28 58 A22 22 0 0 1 72 58 Z' },
   problem: { stroke: 'M50 16 V74 C50 86 34 86 34 74 M12 52 C12 6 88 6 88 52 Z' },
-  letter: envelope,
+  letter: { stroke: 'M12 46 V88 H88 V46 L50 72 Z M24 54 V12 H76 V54 M38 28 H62 M38 42 H62' },
   visit: plane,
   approach: envelope,
   venture: bell,

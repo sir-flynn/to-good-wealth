@@ -6,6 +6,7 @@ import { Tabs } from '../common/Tabs'
 import { ReputationStory } from '../fame/ReputationStory'
 import { bankOpen } from '../logic/loans'
 import { sheetTabs, type SheetTab } from '../logic/sheetTabs'
+import { CountingOnYou } from '../relying/CountingOnYou'
 import { PartnerDetail } from '../romance/PartnerDetail'
 import { useAction } from '../turn/useAction'
 import { Accounts } from './Accounts'
@@ -29,6 +30,7 @@ export function Statement({ state, me, onClose, at }: Props) {
     'Pension and cover': () => <PensionAndCover state={state} me={me} canBank={canBank} act={act} busy={busy} />,
     Reputation: () => me.fame && <ReputationStory fame={me.fame} goodwill={me.goodwill} />,
     'Looking back': () => <LookingBack me={me} />,
+    'Counting on you': () => <CountingOnYou state={state} me={me} />,
     Partner: () => me.partner && <Column title={`You and ${me.partner.name}`}><PartnerDetail me={me} partner={me.partner} /></Column>,
   }
   return (

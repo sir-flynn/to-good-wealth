@@ -244,12 +244,19 @@ export interface Relying {
   size: number // 0 to 3: how many paydays putting a problem right would take
   why: string // fits after "because"
   eased?: string // the same, for what made it a size smaller
+  advice?: string // otherwise, a sentence on what still would, or would have
   left?: boolean // they left a letter that was true
   settled?: boolean
 }
 
 /** Who is first in line. `in` is how many landings away their problem is, or 0 for somebody who has no dream yet. */
-export interface Next { group: GroupId | 'world'; name: string; size: number; in: number }
+export interface Next {
+  group: GroupId | 'world'
+  name: string
+  size: number
+  in: number
+  cost?: number // to put it all right, as things stand; missing in The Grind
+}
 
 export type CrazeMinutes = 15 | 30 | 60 | 120 // 120 is for good
 
@@ -287,7 +294,8 @@ export interface Fame {
   about: string
   why: string
   since: number
-  news?: { text: string; change: number } // since their last turn
+  /** Since their last turn. `about` is the card something was kept back on, and `last` is set if it came out as the game ended. */
+  news?: { text: string; change: number; about?: string; last?: boolean }
   past: { turn: number; title: string; change: number; lesson: string }[] // newest last, capped at 6
 }
 

@@ -17,6 +17,7 @@ import { RateNews } from '../rates/RateNews'
 import { HotelNews } from '../residency/HotelNews'
 import { PartnerNews } from '../romance/PartnerNews'
 import { useLayout } from '../useLayout'
+import { WorldNews } from '../world/WorldNews'
 import { Decisions } from './Decisions'
 import { EscapeNote } from './EscapeNote'
 import { Stage } from './Stage'
@@ -57,6 +58,7 @@ export function RollStage({ me, state, act, busy }: Props) {
       <Decisions state={state} me={me} act={act} busy={busy} />
       {justEscaped && <EscapeNote me={me} />}
       {boosted && <p className={text.note}>{EXTRA_DICE} Choose how many to roll.</p>}
+      <WorldNews state={state} me={me} />
       <RateNews state={state} me={me} />
       {famous && <p className={text.note}>{famous}</p>}
       {!deciding && !famous && !borrowed && <p className={text.body}>{rollHint(me, state)}</p>}

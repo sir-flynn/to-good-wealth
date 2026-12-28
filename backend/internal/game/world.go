@@ -35,6 +35,7 @@ type worldEvent struct {
 	Over   string `json:"over"`
 	Reach  string `json:"reach"`
 	Ready  string `json:"ready"`
+	Missed string `json:"missed"` // what would have made its own problem smaller
 }
 
 // turnWorld moves the event on at the start of a round.
@@ -137,8 +138,12 @@ func (g *Game) reached(p *Player) Relying {
 	if size > 0 {
 		r.Why += ", and " + why
 	}
-	if ready := g.readyForWorld(p); ready != "" && r.Size > 1 {
+	switch ready := g.readyForWorld(p); {
+	case r.Size == 1:
+	case ready != "":
 		r.Size, r.Eased = r.Size-1, ready
+	default:
+		r.Advice = g.state.World.event.Missed
 	}
 	return r
 }

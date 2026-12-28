@@ -1,3 +1,4 @@
+import { priceNow } from '../../net/priceNow'
 import type { GameState } from '../../net/protocol'
 import { find, type Change, type Cue } from './cue'
 
@@ -37,5 +38,5 @@ const endCues = (won: boolean, at: number): Cue[] =>
 function dreamInReach(state: GameState, id: string | null): boolean {
   const player = find(state, id)
   const dream = state.dreams.find((d) => d.id === player?.dreamId)
-  return !!player && !!dream && !player.fame && player.ring === 'outer' && player.cash >= dream.price && player.stamps.length >= dream.stamps
+  return !!player && !!dream && !player.fame && player.ring === 'outer' && player.cash >= priceNow(dream) && player.stamps.length >= dream.stamps
 }

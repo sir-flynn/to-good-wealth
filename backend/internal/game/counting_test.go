@@ -139,7 +139,7 @@ func countingLines() []string {
 		lines = append(lines, l.Title, l.Real.Body, l.Real.Right, l.Real.Leave, l.Empty.Body, l.Empty.Right, l.Empty.Leave)
 	}
 	for _, e := range c.world {
-		lines = append(lines, e.Title, e.Coming, e.On, e.Over, e.Reach, e.Ready)
+		lines = append(lines, e.Title, e.Coming, e.On, e.Over, e.Reach, e.Ready, e.Missed)
 	}
 	return lines
 }

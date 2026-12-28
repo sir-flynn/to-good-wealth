@@ -1,3 +1,4 @@
+import { priceNow } from '../../net/priceNow'
 import type { Dream, GameState, Player } from '../../net/protocol'
 
 const share = (part: number, whole: number) => (whole > 0 ? Math.min(1, Math.max(0, part / whole)) : 1)
@@ -11,13 +12,13 @@ export const hasEscaped = (player: Player) => player.finances.passive > player.f
 export const dreamOf = (state: GameState, player: Player): Dream | undefined =>
   state.dreams.find((d) => d.id === player.dreamId)
 
-export const cashProgress = (player: Player, dream: Dream) => share(player.cash, dream.price)
+export const cashProgress = (player: Player, dream: Dream) => share(player.cash, priceNow(dream))
 export const stampProgress = (player: Player, dream: Dream) => share(player.stamps.length, dream.stamps)
 
 export interface DreamGap { cash: number; stamps: number }
 
 export const dreamGap = (player: Player, dream: Dream): DreamGap => ({
-  cash: Math.max(0, dream.price - player.cash),
+  cash: Math.max(0, priceNow(dream) - player.cash),
   stamps: Math.max(0, dream.stamps - player.stamps.length),
 })
 

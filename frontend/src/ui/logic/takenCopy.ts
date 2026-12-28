@@ -1,5 +1,5 @@
 import { money } from '../../net/money'
-import type { Card } from '../../net/protocol'
+import type { Card, Outcome } from '../../net/protocol'
 import { verdict } from './approach'
 import { reputationNews } from './fame'
 
@@ -13,6 +13,9 @@ function companyNews({ effect, gain = 0, cashflow = 0 }: Card): string | null {
     default: return null
   }
 }
+
+/** A letter never moves a reputation, and the press give no reason for asking. */
+const outcomeNews = ({ kind }: Card, outcome: Outcome) => [kind !== 'letter' && reputationNews(outcome), outcome.text, outcome.because].filter(Boolean).join(' ')
 
 /** Confirms what saying yes has just done, for the player who said it. */
 export function takenCopy(card: Card, myId: string): string | null {
@@ -33,7 +36,9 @@ export function takenCopy(card: Card, myId: string): string | null {
     case 'meeting':
       return 'You are seeing each other. You will find out more at each payday.'
     case 'publicity':
-      return card.publicity?.outcome ? `${reputationNews(card.publicity.outcome)} ${card.publicity.outcome.text}` : null
+    case 'problem':
+    case 'letter':
+      return card.publicity?.outcome ? outcomeNews(card, card.publicity.outcome) : null
     case 'craze':
       return null // it says what came of it itself
     case 'residency':

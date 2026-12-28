@@ -244,8 +244,9 @@ type Relying struct {
 	Name    string `json:"name"`
 	Size    int    `json:"size"` // 0 to 3: what putting a problem right would cost, in paydays
 	Why     string `json:"why"`
-	Eased   string `json:"eased,omitempty"` // what they did to prepare, which made it a size smaller
-	Left    bool   `json:"left,omitempty"`  // they left a letter that was true
+	Eased   string `json:"eased,omitempty"`  // what they did to prepare, which made it a size smaller
+	Advice  string `json:"advice,omitempty"` // or how to prepare, or how they could have
+	Left    bool   `json:"left,omitempty"`   // they left a letter that was true
 	Settled bool   `json:"settled,omitempty"`
 
 	capped bool // it was as big as it could be before they left the letter
@@ -257,6 +258,7 @@ type Next struct {
 	Name  string `json:"name"`
 	Size  int    `json:"size"`
 	In    int    `json:"in"`
+	Cost  int    `json:"cost,omitempty"` // what putting it all right would take today, once they are in The Good Life
 }
 
 // Credit is what the bank makes of a player. The score sets what their bank loan costs.
@@ -422,6 +424,8 @@ type Fame struct {
 type FameNews struct {
 	Text   string `json:"text"`
 	Change int    `json:"change"`
+	About  string `json:"about,omitempty"` // the title of the card it was kept back on, if it was
+	Last   bool   `json:"last,omitempty"`  // it came out as the game ended
 }
 
 type Appearance struct {

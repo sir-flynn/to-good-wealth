@@ -93,6 +93,7 @@ type spotlight struct {
 
 type owed struct {
 	points int
+	about  string // the title of the card it was kept back on
 	text   string
 }
 
@@ -224,7 +225,7 @@ func (g *Game) respond(p *Player, option int, how string, r result, lesson strin
 		f.manners = append(f.manners, how)
 	}
 	if r.Later != nil && g.chance(r.Later.Percent) {
-		f.due = append(f.due, owed{r.Later.Points, p.named(r.Later.Text)})
+		f.due = append(f.due, owed{r.Later.Points, card.Title, p.named(r.Later.Text)})
 	}
 	card.Taken = true
 	card.Publicity.Outcome = &Outcome{
@@ -291,6 +292,7 @@ func (g *Game) overnight(p *Player) {
 		f.due = f.due[1:]
 		f.mistakes++
 		g.makeNews(p, late.points, late.text)
+		f.News.About = late.about
 		return
 	}
 	c, x := content().publicity.News, p.spouse()
@@ -315,13 +317,14 @@ func (g *Game) comeClean(p *Player) {
 	if p.Fame == nil || len(p.Fame.due) == 0 {
 		return
 	}
-	points, texts := 0, []string{}
+	points, abouts, texts := 0, []string{}, []string{}
 	for _, late := range p.Fame.due {
 		points += late.points
-		texts = append(texts, late.text)
+		abouts, texts = append(abouts, late.about), append(texts, late.text)
 	}
 	p.Fame.due = nil
 	g.makeNews(p, points, "It came out on the last day: "+strings.Join(texts, " "))
+	p.Fame.News.About, p.Fame.News.Last = strings.Join(abouts, ", "), true
 }
 
 func (g *Game) makeNews(p *Player, change int, text string) {

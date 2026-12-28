@@ -25,7 +25,7 @@ const ICONS: Record<SpaceKind, Shape[]> = {
     ['stroke', 'M8 70 H92 M28 86 H72'], ['fill', 'M25 60 A25 25 0 0 1 75 60 Z'],
     ['stroke', 'M50 8 V25 M16 22 L27 33 M84 22 L73 33'],
   ],
-  setback: [['stroke', 'M50 9 V76 C50 92 31 92 31 76'], ['stroke', 'M9 53 C9 3 91 3 91 53 Z']],
+  setback: [['stroke', 'M10 45 V90 H90 V45 L50 73 Z'], ['stroke', 'M23 53 V10 H77 V53 M38 27 H62 M38 42 H62']], // a letter
   visit: [[
     'fill',
     'M50 6 C55 6 57 13 57 20 V39 L94 61 V70 L57 59 V77 L68 86 V92 L50 87 L32 92 V86 L43 77 V59 L6 70 V61 L43 39 V20 C43 13 45 6 50 6 Z',
