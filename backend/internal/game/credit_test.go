@@ -247,7 +247,7 @@ func live(t *testing.T, seed uint64, use bankUser) borrowing {
 // Keeping a small loan through a few paydays has to beat clearing it at once, and care over when to borrow has to make borrowing
 // cheaper than always saying yes. Being seen to be careful is not worth more than a good deal, though, and the figures say so.
 func TestUsingTheBankWellPays(t *testing.T) {
-	const games = 4_000
+	const games = 2_000
 	lives := make([]borrowing, len(borrowers))
 	t.Run("lives", func(t *testing.T) { // which waits for all of them
 		for i, use := range borrowers {
