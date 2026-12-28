@@ -1,18 +1,28 @@
+/* A band across the foot of the panel, so that somebody else's card is not mistaken for one to answer. */
 .waiting {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 2px 12px;
-  color: var(--quiet);
-  font-size: 15px;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 10px 14px;
+  background: var(--plum);
+  font-weight: 600;
+}
+
+.who {
+  flex: 1;
+  min-width: 0;
+  padding-left: 2px;
 }
 
 .time,
 .urgent {
+  color: var(--lamplight);
   font-variant-numeric: tabular-nums;
+  font-weight: 600;
 }
 
 .urgent {
-  color: var(--lamplight);
-  font-weight: 600;
+  font-size: 15px;
 }

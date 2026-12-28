@@ -46,6 +46,16 @@ describe('Voices', () => {
     voices.add('d', vi.fn())
     expect(stops[2]).not.toHaveBeenCalled()
   })
+  it('fades out some cues and leaves the rest', () => {
+    const voices = new Voices(10, 2)
+    const [firework, click] = [vi.fn(), vi.fn()]
+    voices.add('win-fireworks', firework)
+    voices.add('ui-click', click)
+    voices.endAll((id) => !id.startsWith('ui-'), 0.5)
+    voices.endAll((id) => !id.startsWith('ui-'), 0.5)
+    expect(firework.mock.calls).toEqual([[0.5]])
+    expect(click).not.toHaveBeenCalled()
+  })
 })
 
 describe('seamless', () => {

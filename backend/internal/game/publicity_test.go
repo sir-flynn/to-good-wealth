@@ -161,11 +161,10 @@ func TestWhatElseMovesReputation(t *testing.T) {
 	equal(t, "a plain loss", worth(mannerDodge, -8), -8)
 	p.Fame.mistakes = 5
 	equal(t, "a loss after others", worth(mannerDodge, -8), -8-mostGrudge)
-	p.stamp(Stamp{Name: stampGaveBack})
-	equal(t, "softened by giving", worth(mannerDodge, -8), -8-mostGrudge+softenedBy)
 	wed(p, true, true, true)
-	equal(t, "and by a steady partner", worth(mannerDodge, -8), -8-mostGrudge+softenedBy+calmedBy)
-	equal(t, "never below a point", worth(mannerDodge, -1), -1)
+	equal(t, "softened by a steady partner", worth(mannerDodge, -8), -8-mostGrudge+calmedBy)
+	p.Fame.mistakes = 0
+	equal(t, "never below a point", worth(mannerDodge, -2), -1)
 	equal(t, "a partner who suits you", worth(mannerSorry, 5), 5+suitedBy)
 	p.Partner.is[traitCompany] = false
 	equal(t, "one who does not costs nothing", worth(mannerSorry, 5), 5)
@@ -175,6 +174,26 @@ func TestWhatElseMovesReputation(t *testing.T) {
 	equal(t, "apologies do not wear out", worth(mannerSorry, 5), 5)
 	p.Fame.Reputation = 90
 	equal(t, "harder near the top", worth(mannerSorry, 5), 3)
+}
+
+func TestGoodwillIsUsedUp(t *testing.T) {
+	g := table(t, 2)
+	p := known(t, g, stylePerfectionist)
+	p.Goodwill = 1
+	for _, tc := range []struct {
+		what               string
+		points, lost, left int
+	}{
+		{"a small loss does not use it", bigMistake + 1, bigMistake + 1, 1},
+		{"a bad one is halved", -8, -4, 0},
+		{"the next is not", -8, -9, 0},
+	} {
+		before := p.Fame.Reputation
+		g.invite(p, &Space{Kind: kindVisit})
+		g.respond(p, 0, mannerSorry, result{Points: tc.points})
+		equal(t, tc.what, p.Fame.Reputation-before, tc.lost)
+		equal(t, tc.what+": gifts left", p.Goodwill, tc.left)
+	}
 }
 
 func TestWhatIsHiddenComesOut(t *testing.T) {
@@ -287,6 +306,9 @@ func TestTheEnd(t *testing.T) {
 		buyDream(t, g, p)
 		equal(t, "still playing", g.state.Phase, phaseCard)
 		equal(t, "one dream each", p.Fame.Reputation, startReputation)
+		equal(t, "what is left to earn", g.state.Closing.Worth, Worth{Freedom: freedomPoints, Stamp: stampPoints, Reputation: startReputation})
+		equal(t, "what a dream brings", g.state.Scores[0].Dream, g.state.Scores[0].DreamWorth)
+		equal(t, "and would bring the other", g.state.Scores[1].DreamWorth > 0 && g.state.Scores[1].Dream == 0, true)
 		for range mostRounds - 1 {
 			equal(t, "over early", g.closeRound(), false)
 		}
@@ -317,6 +339,27 @@ func TestTheEnd(t *testing.T) {
 		equal(t, "points", g.state.Winner.Points, g.state.Scores[0].Total)
 		s := g.state.Scores[0]
 		equal(t, "total", s.Total, s.Freedom+s.Dream+s.Stamps+s.Reputation)
+	})
+	t.Run("who was first outlives them leaving", func(t *testing.T) {
+		for _, over := range []bool{false, true} {
+			g := table(t, 3)
+			p := current(g)
+			other := after(g, p)
+			buyDream(t, g, p)
+			do(t, g, p, Action{Type: "done"})
+			buyDream(t, g, other)
+			if over {
+				g.finish()
+			}
+			g.RemovePlayer(p.ID)
+			equal(t, "first", g.state.Closing.FirstID, p.ID)
+			for _, s := range g.state.Scores {
+				if s.PlayerID == other.ID {
+					equal(t, "their own dream", s.DreamTurn, other.DreamTurn)
+				}
+			}
+			equal(t, "still scored", slices.ContainsFunc(g.state.Scores, func(s Score) bool { return s.PlayerID == p.ID && s.DreamTurn == p.DreamTurn }), over)
+		}
 	})
 	t.Run("a dream is bought once", func(t *testing.T) {
 		g := table(t, 2)

@@ -3,6 +3,7 @@ package server
 import (
 	"time"
 
+	"github.com/sir-flynn/to-good-wealth/backend/internal/address"
 	"github.com/sir-flynn/to-good-wealth/backend/internal/room"
 )
 
@@ -16,7 +17,7 @@ type claim struct {
 // claimRoom counts a new room towards a visitor. If they have too many open already it returns no claim, but the room of
 // theirs that could be given up instead, if there is one. Rooms call release while locked, so never lock a room while
 // holding mu.
-func (v *visitors) claimRoom(from origin) (*claim, *room.Room) {
+func (v *visitors) claimRoom(from address.Origin) (*claim, *room.Room) {
 	v.mu.Lock()
 	defer v.mu.Unlock()
 	owners := v.parties(from)

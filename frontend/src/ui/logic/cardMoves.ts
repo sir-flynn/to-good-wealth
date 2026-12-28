@@ -3,10 +3,10 @@ import { offerCopy } from './cardCopy'
 import { isOffer } from './cardMoney'
 import { lost } from './haggling'
 import { sellable } from './offers'
-import { dreamGap, dreamOf } from './progress'
+import { dreamOf } from './progress'
 
 export interface CardMoves {
-  /** What this player may say yes to, if anything. */
+  /** What is on offer to this player, if anything, whether or not they can afford it. */
   accept: 'offer' | 'shares' | 'dream' | 'answer' | null
   sells: Holding[]
   /** Wording of the button that finishes with the card; null once this player has answered. */
@@ -19,16 +19,11 @@ function acceptable(card: Card, state: GameState, me: Player): CardMoves['accept
   if (state.turnId !== me.id || card.taken || lost(card) || card.approach?.reveal) return null
   if (card.kind === 'shares') return 'shares'
   if (card.publicity) return 'answer'
-  if (card.kind === 'dream') {
-    const dream = dreamOf(state, me)
-    if (!dream || me.fame || !onOwnDream(state, me)) return null
-    const gap = dreamGap(me, dream)
-    return gap.cash === 0 && gap.stamps === 0 ? 'dream' : null
-  }
+  if (card.kind === 'dream') return dreamOf(state, me) && !me.fame && onOwnDream(state, me) ? 'dream' : null
   return isOffer(card) ? 'offer' : null
 }
 
-/** Everything the server would let this player do with the card on the table. */
+/** Everything the card on the table asks of this player. */
 export function cardMoves(card: Card, state: GameState, me: Player): CardMoves {
   if (!state.waiting.includes(me.id)) return { accept: null, sells: [], finish: null }
   const accept = acceptable(card, state, me)

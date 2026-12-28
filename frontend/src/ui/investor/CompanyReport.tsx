@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { money } from '../../net/money'
-import type { Listing, Player } from '../../net/protocol'
+import type { GameState, Listing, Player } from '../../net/protocol'
+import { CashCheck } from '../afford/CashCheck'
+import { Purchase } from '../afford/Purchase'
 import { Button } from '../common/Button'
 import { FactList } from '../common/FactList'
 import { QuantityStepper } from '../common/QuantityStepper'
@@ -11,10 +13,10 @@ import { maxShares, stepFor } from '../logic/shares'
 import type { ActionSender } from '../turn/useAction'
 import styles from './InvestorReports.module.css'
 
-interface Props extends ActionSender { company: Listing; me: Player; open: boolean }
+interface Props extends ActionSender { company: Listing; state: GameState; me: Player; open: boolean }
 
 /** One company: its price, its latest report with the figures behind it, the ones before, and buying or selling. */
-export function CompanyReport({ company, me, open, act, busy }: Props) {
+export function CompanyReport({ company, state, me, open, act, busy }: Props) {
   const report = latest(company)
   const stake = stakeIn(me, company.id)
   const earlier = company.reports.slice(0, -1).reverse()
@@ -45,14 +47,21 @@ export function CompanyReport({ company, me, open, act, busy }: Props) {
         <Trade key="sell" verb="Sell" max={stake.qty} start={stake.qty} price={company.price} busy={busy}
           onTrade={(qty) => act({ type: 'divest', companyId: company.id, qty })} />
       )}
-      {open && <Buy company={company} me={me} act={act} busy={busy} />}
+      {open && <Buy company={company} state={state} me={me} act={act} busy={busy} />}
     </Section>
   )
 }
 
-function Buy({ company, me, act, busy }: Omit<Props, 'open'>) {
+function Buy({ company, state, me, act, busy }: Omit<Props, 'open'>) {
   const max = maxShares(me.cash, company.price)
-  if (max === 0) return <p className={text.quiet}>You do not have the cash for a share.</p>
+  if (max === 0) {
+    return (
+      <>
+        <CashCheck price={company.price} me={me} />
+        <Purchase even price={company.price} label="Buy a share" onBuy={() => act({ type: 'invest', companyId: company.id, qty: 1 })} state={state} me={me} act={act} busy={busy} />
+      </>
+    )
+  }
   return (
     <Trade verb="Buy" max={max} start={Math.max(1, Math.floor(max / 4))} price={company.price} busy={busy}
       onTrade={(qty) => act({ type: 'invest', companyId: company.id, qty })} />

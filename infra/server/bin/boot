@@ -35,8 +35,9 @@ commit=$(tr -d '[:space:]' <"$RUN/current")
 log INFO "First boot: installing $commit"
 /opt/tgw/bin/release "$commit" first
 
-systemctl enable --quiet "$GAME_UNIT"
-systemctl enable --quiet --now tgw-watchdog.timer tgw-heartbeat.timer tgw-os-update.timer logrotate.timer
+systemctl enable --quiet tgw-current.service tgw-front.service
+systemctl enable --quiet --now tgw-watchdog.timer tgw-close-retired.timer tgw-heartbeat.timer \
+  tgw-os-update.timer logrotate.timer
 systemctl disable --quiet tgw-boot.service
 /opt/aws/bin/cfn-signal --exit-code 0 --stack "$STACK" --resource Server --region "$AWS_DEFAULT_REGION"
 log INFO 'First boot finished'

@@ -1,0 +1,10 @@
+[Unit]
+Description=Start the current release at boot
+After=network.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/tgw/bin/start-current
+
+[Install]
+WantedBy=multi-user.target

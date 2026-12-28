@@ -22,8 +22,12 @@ export interface Handlers {
 
 export type Socket = ReturnType<typeof createSocket>
 
-/** One lasting link to the server, made of as many WebSockets as it takes. */
-export function createSocket(url: string, handlers: Handlers) {
+/** The front desk reads the room, to pick the release it is played on. A new room has no code yet, and gets the newest. */
+export const socketUrl = (code?: string) =>
+  `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws${code ? `?room=${code}` : ''}`
+
+/** One lasting link to a room, made of as many WebSockets as it takes. Give no code for a room that is yet to be created. */
+export function createSocket(code: string | undefined, handlers: Handlers) {
   let current: WebSocket | null = null
   let pending: WebSocket | null = null
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -46,7 +50,7 @@ export function createSocket(url: string, handlers: Handlers) {
   function connect() {
     clearTimeout(timer)
     discard(pending)
-    const ws = new WebSocket(url)
+    const ws = new WebSocket(socketUrl(code))
     pending = ws
     timer = setTimeout(retryLater, HANDSHAKE_MS)
 
@@ -90,6 +94,10 @@ export function createSocket(url: string, handlers: Handlers) {
       if (healthy && hiddenMs < DOUBTFUL_MS) return
       failures = 0
       connect()
+    },
+    /** The room now has a code, which reconnecting needs. */
+    settle(room: string) {
+      code = room
     },
     /** Lets somebody else deal with whatever arrives from now on. */
     handOver(next: Handlers) {

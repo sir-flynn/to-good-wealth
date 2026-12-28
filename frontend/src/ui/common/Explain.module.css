@@ -44,6 +44,7 @@
   padding: 10px 14px;
   background: var(--plaster);
   color: var(--dusk);
+  font-family: var(--albert);
   font-size: 15px;
   font-weight: 400;
   line-height: 1.4;

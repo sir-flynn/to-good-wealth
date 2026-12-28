@@ -3,7 +3,9 @@ import { audio } from '../../audio'
 import { recentre } from '../../scene/store'
 import { useCover } from '../../scene/useCover'
 import { Icon } from '../common/Icon'
+import { GoalLine } from '../closing/GoalLine'
 import { Tools } from '../common/Tools'
+import { DreamReady } from '../money/DreamReady'
 import { MoneyButton } from '../money/MoneyButton'
 import { PassportButton } from '../passport/PassportButton'
 import { TurnButton } from '../players/TurnButton'
@@ -22,10 +24,13 @@ export function PortraitLayout({ state, me, moving, open }: LayoutProps) {
 
   return (
     <div className={styles.layout}>
-      <header className={styles.top}>
-        <TurnButton state={state} myId={me.id} open={open} />
-        <Tools open={open} />
-      </header>
+      <div>
+        <header className={styles.top}>
+          <TurnButton state={state} myId={me.id} open={open} />
+          <Tools open={open} />
+        </header>
+        <GoalLine state={state} me={me} open={open} />
+      </div>
       <div ref={sheet} className={styles.sheet}>
         <button
           type="button"
@@ -41,9 +46,10 @@ export function PortraitLayout({ state, me, moving, open }: LayoutProps) {
           {hidden ? 'Show the move' : 'See the board'}
         </button>
         {!hidden && <ActionPanel state={state} me={me} moving={moving} />}
+        <DreamReady state={state} me={me} />
         <div className={styles.bar}>
           <MoneyButton state={state} me={me} open={open} />
-          <PassportButton me={me} open={open} />
+          <PassportButton state={state} me={me} open={open} />
         </div>
       </div>
     </div>

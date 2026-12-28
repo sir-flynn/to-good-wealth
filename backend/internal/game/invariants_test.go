@@ -82,7 +82,7 @@ func checkBoard(t *testing.T, g *Game) {
 
 func checkPlayer(t *testing.T, p *Player) {
 	t.Helper()
-	if p.Loans == nil || p.Holdings == nil || p.Stamps == nil || p.Credit.Marks == nil {
+	if p.Loans == nil || p.Holdings == nil || p.Stamps == nil || p.CashMoves == nil || len(p.CashMoves) > maxCashMoves || p.Credit.Marks == nil {
 		t.Fatalf("%s has a nil list", p.ID)
 	}
 	if p.Cash < 0 || p.SkipTurns < 0 || p.BoostTurns < 0 || p.Children > maxChildren {
@@ -91,6 +91,7 @@ func checkPlayer(t *testing.T, p *Player) {
 	if c := p.Credit; c.Score < minScore || c.Score > maxScore || c.Cooling < 0 || len(c.Marks) > maxMarks {
 		t.Fatalf("%s has an impossible credit file: %+v", p.ID, c)
 	}
+	checkMortgages(t, p)
 	before := p.Finances
 	p.refresh()
 	if before != p.Finances {
@@ -131,8 +132,8 @@ func randomAction(rng *rand.Rand, g *Game, id string) Action {
 	numbers := []int{0, 1, 2, 3, 5, 10, 1_000, 2_000, 10_000, -1, -1_000, 1<<63 - 1, -1 << 63}
 	number := func() int { return numbers[rng.IntN(len(numbers))] }
 	a := Action{
-		Type: pick("roll", "choose", "buy", "sell", "borrow", "repay", "invest", "divest", "insure", "settle", "haggle", "check", "fix", "pension", "checkout", "marry", "part", "answer", "done", "steal"),
-		Dice: rng.IntN(5), Size: pick(sizeSmall, sizeBig, ""), Qty: number(), Amount: number(),
+		Type: pick("roll", "choose", "buy", "sell", "borrow", "repay", "invest", "divest", "insure", "settle", "haggle", "check", "fix", "remortgage", "pension", "checkout", "marry", "part", "answer", "done", "steal"),
+		Dice: rng.IntN(5), Size: pick(sizeSmall, sizeBig, ""), Qty: number(), Amount: number(), Owed: number(),
 		Option: rng.IntN(6) - 1, LoanID: pick(bankLoanID, "car", "card", "yacht"),
 	}
 	if len(g.state.Companies) > 0 {
@@ -147,6 +148,13 @@ func randomAction(rng *rand.Rand, g *Game, id string) Action {
 	}
 	if len(owner.Holdings) > 0 {
 		a.HoldingID = owner.Holdings[rng.IntN(len(owner.Holdings))].ID
+	}
+	if offers := g.player(id).Remortgages; a.Type == "remortgage" && len(offers) > 0 {
+		r := offers[rng.IntN(len(offers))]
+		a.HoldingID = r.ID
+		if len(r.Quotes) > 0 && rng.IntN(3) > 0 {
+			a.Owed = r.Quotes[rng.IntN(len(r.Quotes))].Owed
+		}
 	}
 	return a
 }

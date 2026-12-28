@@ -12,14 +12,15 @@ export function rollHint(me: Player, state: GameState): string {
     if (passive === 0) return 'Roll to move. Buy things that pay you every month until they cover your expenses.'
     return `Roll to move. Another ${money(gap)} a month of passive income gets you out of The Grind.`
   }
-  if (me.fame) return 'Roll to move. Wherever you land, somebody will want something from you.'
+  if (me.fame) return 'Roll to move. Somebody will want something from you, and how you answer moves your points.'
   const dream = dreamOf(state, me)
   if (!dream) return 'Roll to move.'
   const gap = dreamGap(me, dream)
-  if (gap.cash === 0 && gap.stamps === 0) return `You can buy ${dream.name}. Reach or pass its space to do it.`
+  if (gap.cash === 0 && gap.stamps === 0) return 'Roll to move. The lit space on the board is where you buy your dream.'
   const needs = [gap.cash > 0 ? `${money(gap.cash)} more` : '', gap.stamps > 0 ? plural(gap.stamps, 'more stamp') : '']
+  const count = gap.stamps > 0 ? ` You have ${me.stamps.length} of the ${dream.stamps}.` : ''
   const where = gap.stamps > 0 ? ' Hotels and visits give a stamp: the lit aeroplane spaces are visits.' : ''
-  return `Roll to move. ${dream.name} needs ${listOf(needs.filter(Boolean))}.${where}`
+  return `Roll to move. ${dream.name} needs ${listOf(needs.filter(Boolean))}.${count}${where}`
 }
 
 const saving = (loan: Loan, me: Player) => {

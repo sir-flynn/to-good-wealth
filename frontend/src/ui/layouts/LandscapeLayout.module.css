@@ -12,6 +12,12 @@
   pointer-events: auto;
 }
 
+.goal {
+  position: absolute;
+  top: calc(48px + var(--safe-top));
+  left: var(--safe-left);
+}
+
 .column {
   --overhang: 20px;
   --panel-padding: 18px calc(16px + var(--safe-right)) calc(8px + var(--safe-bottom)) 20px;

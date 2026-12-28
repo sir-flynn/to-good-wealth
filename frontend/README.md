@@ -17,6 +17,7 @@ npm run build      # into dist/, which the Go server serves when STATIC_DIR poin
 | --- | --- |
 | `src/net` | The socket, seats and reconnecting, and the store everything reads. `protocol.ts` mirrors the server's `types.go`. |
 | `src/lobby` | The welcome panel and the lobby. |
+| `src/reel` | The introduction at `/about`, played on the real board with the real cards. See below. |
 | `src/privacy` | The page at `/privacy`. Change its words whenever what the game keeps, in the browser or on the server, changes. |
 | `src/ui` | Design tokens, the logo and everything drawn over the board in a game. |
 | `src/scene`, `src/environment`, `src/models`, `src/pieces` | The board, sky and weather, buildings and playing pieces. |
@@ -67,9 +68,28 @@ a field.
 
 A seat's token lives in `sessionStorage`, so a reload returns to the game and a second tab is a second player. It is also kept
 in `localStorage` for a tab that was closed and reopened; tabs ask each other which seats are in use before taking one.
-Invite links look like `/?room=K7QMR`.
+Invite links look like `/play/K7QMR`; older ones, `/?room=K7QMR`, still work.
+
+## The reel
+
+`/about` shows a newcomer how the game goes, one line at a time. `src/reel/script.ts` is all of it: what is on the board, where the camera
+stands, what is said, for how long, and what each press leads to. `projector.ts` runs it, `board.ts` lends it the store that everything on
+the board follows, and gives it back, and `shots.ts` places the camera. Nothing it does reaches the server.
+
+What it shows is what the rules do. `backend/internal/game/reel_test.go` plays each moment through the engine and holds `moments.json` to the
+result. After changing a rule, a card or the state's shape, write it again, then read the reel's words against it:
+
+```sh
+cd backend && go test ./internal/game -run Reel -update
+```
 
 ## New releases
 
-After a dropped connection comes back and the server has answered the rejoin, `src/newRelease.ts` checks whether the server has a newer page and
-reloads if so. The seat is kept. If the game has gone, the reason crosses the reload in `sessionStorage` and is shown once.
+Two releases can be open at once, and the first letter of a room's code says which one the room is on. `/play/CODE` gets that release's page
+and `/ws?room=CODE` its server; `/` and a plain `/ws` get the newest. A page must only ever talk to its own server, so before going to any seat
+`src/net/connection.ts` asks for the page at the room's address. If it is another than the one running, the page reloads there, and where the
+player was going crosses the reload in `sessionStorage` (`src/net/carried.ts`). When a finished table plays again after a newer release has
+opened, the old server answers `moved` with a seat on the new one, and the page goes there the same way.
+
+After a dropped connection comes back and the server has answered the rejoin, `src/newRelease.ts` asks for the page at this address again and
+reloads if it has been replaced. The seat is kept. If the game has gone, the reason crosses the reload too and is shown once.

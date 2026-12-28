@@ -1,4 +1,6 @@
 .notices {
+  display: grid;
+  gap: 8px;
   position: absolute;
   top: calc(76px + var(--safe-top));
   left: 50%;

@@ -29,13 +29,20 @@ func run(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	srv, err := server.New(config, server.DefaultLimits(), room.NewManager(room.DefaultTimings(), config.MaxRooms))
+	srv, err := server.New(config, server.DefaultLimits(), room.NewManager(room.DefaultTimings(), config.MaxRooms).In(config.Slot))
 	if err != nil {
 		return err
 	}
 	listener, err := net.Listen("tcp", net.JoinHostPort("", strconv.Itoa(config.Port)))
 	if err != nil {
 		return err
+	}
+	if config.Control != "" {
+		control, err := net.Listen("tcp", config.Control)
+		if err != nil {
+			return err
+		}
+		go srv.ServeControl(ctx, control)
 	}
 	slog.Info("listening", "address", listener.Addr().String())
 	return srv.Serve(ctx, listener)

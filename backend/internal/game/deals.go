@@ -39,7 +39,7 @@ func (g *Game) buyShares(p *Player, card *Card, qty int) error {
 	if cost > p.Cash {
 		return refuse("you do not have enough cash for that many")
 	}
-	p.Cash -= cost
+	p.pay(-cost, "Shares in "+card.Title)
 	g.addShares(p, card, qty)
 	p.refresh()
 	g.log(p.ID, fmt.Sprintf("%s bought %d shares in %s.", p.Name, qty, card.Title))

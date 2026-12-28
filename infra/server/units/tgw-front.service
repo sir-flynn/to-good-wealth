@@ -1,0 +1,25 @@
+[Unit]
+Description=To Good Wealth front desk, which sends each visitor to the right release
+After=network.target
+# Never give up restarting.
+StartLimitIntervalSec=0
+
+# Its user and sandbox are in config/sandbox.conf.
+[Service]
+ExecStart=/srv/tgw/front/front
+EnvironmentFile=/etc/tgw/game.env
+Environment=FRONT_ROOT=/srv/tgw SLOT_A=127.0.0.1:8081 SLOT_B=127.0.0.1:8082
+Restart=always
+RestartSec=1
+TimeoutStopSec=10
+StandardOutput=append:/var/log/tgw/front.log
+StandardError=append:/var/log/tgw/front.log
+# It holds two sockets and their buffers for each player, about 0.13 MB, and turns visitors away beyond 1,500 sockets, which
+# is about 200 MB. Past GOMEMLIMIT it tidies up harder. See the sum in tgw-game@.service.
+MemoryMax=220M
+Environment=GOMEMLIMIT=190MiB
+TasksMax=256
+LimitNOFILE=16384
+
+[Install]
+WantedBy=multi-user.target

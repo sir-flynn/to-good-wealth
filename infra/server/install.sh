@@ -6,8 +6,11 @@ cd /opt/tgw
 chown -R root:root .
 chmod 755 bin/*
 id tgw-game >/dev/null 2>&1 || useradd --system --no-create-home --shell /sbin/nologin tgw-game
-mkdir -p /srv/tgw/releases /var/lib/tgw /var/log/tgw
+mkdir -p /srv/tgw/releases /srv/tgw/front /var/lib/tgw /var/log/tgw
 install -m 644 units/* /etc/systemd/system/
+for unit in tgw-game@ tgw-front; do
+  install -D -m 644 config/sandbox.conf "/etc/systemd/system/$unit.service.d/sandbox.conf"
+done
 install -m 644 config/logrotate.conf /etc/logrotate.d/tgw
 install -D -m 644 config/journald.conf /etc/systemd/journald.conf.d/tgw.conf
 systemctl restart systemd-journald.service

@@ -5,12 +5,15 @@
   justify-content: center;
   min-width: 0;
   height: 64px;
-  padding: 4px 12px 0;
+  padding: 2px 12px 0;
   border-bottom: 4px solid transparent;
 }
 
 .active {
+  --line: var(--dusk); /* the empty part of the bar */
+
   border-color: var(--lamplight);
+  background: var(--plum);
 }
 
 .line {
@@ -36,6 +39,10 @@
   font-size: 14px;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.race {
+  padding: 3px 0 4px;
 }
 
 .active .status {

@@ -69,16 +69,16 @@ func (r *Room) scheduleTurn(state *game.State) {
 	r.arm(&r.turn, nextDue.Sub(now), func() { r.moveFor(nextID) })
 }
 
-// dueAt gives a connected human their full time. One who leaves gets a grace period, once, and is then played for at the
-// pace of a bot until they return, so an empty chair does not slow the table for the rest of the game.
+// dueAt gives a connected human their full time. One who leaves is waited for, once, and is then played for at the pace of a bot
+// until they return, so an empty chair does not slow the table for the rest of the game.
 func (r *Room) dueAt(id string) time.Time {
 	s := r.seats[id]
 	if s == nil {
 		return r.autoDue(id)
 	}
-	due := r.step.startedAt.Add(r.timings.Turn)
+	due := r.step.startedAt.Add(r.turnTime())
 	if moved, ok := r.step.movedAt[id]; ok {
-		due = moved.Add(min(r.timings.Turn, r.timings.Absent)) // they have already used up their time once this step
+		due = moved.Add(min(r.timings.Turn, r.timings.AbsentAgain)) // they have already used up their time once this step
 	}
 	if read := r.readDue(id); read.After(due) {
 		due = read
@@ -87,13 +87,21 @@ func (r *Room) dueAt(id string) time.Time {
 		return due
 	}
 	absentDue := r.autoDue(id)
-	if grace := s.leftAt.Add(r.timings.Absent); grace.After(absentDue) {
+	if grace := s.leftAt.Add(r.patience(s)); grace.After(absentDue) {
 		absentDue = grace
 	}
 	if absentDue.Before(due) {
 		return absentDue
 	}
 	return due
+}
+
+// turnTime is how long a connected human has. Seats are never added during a game, so it cannot shrink while somebody is thinking.
+func (r *Room) turnTime() time.Duration {
+	if len(r.seats) == 1 {
+		return r.timings.TurnAlone
+	}
+	return r.timings.Turn
 }
 
 // moveFor plays for a bot, or for a human who has run out of time.
@@ -110,9 +118,8 @@ func (r *Room) moveFor(id string) {
 		}
 		slog.Error("bot move refused", "action", action.Type, "error", err)
 	}
-	action := r.game.IdleAction(id)
-	if err := r.game.Apply(id, action); err != nil {
-		slog.Error("idle move refused", "action", action.Type, "error", err)
+	if err := r.game.PlayFor(id); err != nil {
+		slog.Error("idle move refused", "error", err)
 	}
 	r.commit()
 }

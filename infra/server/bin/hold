@@ -5,6 +5,8 @@
 set -Eeuo pipefail
 cd /opt/tgw/lib
 . ./common.sh
+. ./health.sh
+. ./slots.sh
 
 LASTS=5400 # longer than the slowest stack update
 
@@ -16,12 +18,13 @@ case ${1:-} in
     ;;
   stop-game)
     echo "$(($(date +%s) + LASTS)) stopped" >"$STATE/hold"
-    systemctl stop "$GAME_UNIT"
+    # The front desk stays, to pass on each server's goodbye.
+    systemctl stop "$(unit_of a)" "$(unit_of b)"
     log INFO 'The game is stopped while the server is replaced'
     ;;
   end)
     rm -f "$STATE/hold"
-    systemctl start "$GAME_UNIT"
+    /opt/tgw/bin/start-current
     log INFO 'The hold is over'
     ;;
   *) die 'Usage: hold start|stop-game|end' ;;

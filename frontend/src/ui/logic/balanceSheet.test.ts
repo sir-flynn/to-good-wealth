@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { balanceSheet } from './balanceSheet'
+import { balanceSheet, incomeLines, spendingLines } from './balanceSheet'
 import { holding, player, state } from './testState'
 
 it('takes what is owed from what is owned', () => {
@@ -14,8 +14,8 @@ it('takes what is owed from what is owned', () => {
   })
   const sheet = balanceSheet(state([me]), me)
   expect(sheet).toMatchObject({ owned: 116_000, owed: 92_000, netWorth: 24_000 })
-  expect(sheet.assets.map(({ detail }) => detail)).toEqual([undefined, '£200 a month', '200 shares at £5, No income', 'Growing, £200 a month'])
-  expect(sheet.debts.map(({ label }) => label)).toEqual(['Mortgage', 'Bank loan'])
+  expect(sheet.assets.map(({ detail }) => detail)).toEqual(['£200 a month, £90,000 mortgage', '200 shares at £5', 'Growing, £200 a month'])
+  expect(sheet.mortgages).toEqual({ count: 1, value: 90_000 })
 })
 
 it('counts a bad buy at what it is worth, not what was paid', () => {
@@ -33,4 +33,24 @@ it('counts cash and hotel stakes in The Good Life, and nothing from before', () 
   const now = state([me])
   now.outer[1] = { kind: 'venture', label: 'Hotel', ownerId: 'me', price: 80_000, income: 4000 }
   expect(balanceSheet(now, me)).toMatchObject({ owned: 580_000, owed: 0, netWorth: 580_000 })
+})
+
+it('says so when something costs money to keep', () => {
+  const me = player({ holdings: [holding({ cashflow: -90 }), holding({ id: 'b', cashflow: 0, mortgage: 0 })] })
+  expect(balanceSheet(state([me]), me).assets.map(({ detail }) => detail)).toEqual(['Costs £90 a month, £90,000 mortgage', 'No income'])
+})
+
+it('brings all loans to one line among what goes out, and adds up', () => {
+  const partner = { name: 'Kit', job: 'vet', status: 'married' as const, since: 1, clues: [], wedding: 0, monthly: -50 }
+  const loans = [{ id: 'car', name: 'Car finance', balance: 900, payment: 90 }, { id: 'bank', name: 'Bank loan', balance: 1000, payment: 100 }]
+  const lines = spendingLines(player({ loans, partner, children: 2 }))
+  expect(lines.map(({ label, value }) => [label, value])).toEqual([['Tax', 200], ['Living costs', 800], ['2 children', 180], ['Shared with Kit', -50], ['Loan payments', 190]])
+})
+
+it('tells hotel stakes from the rest of a payday in The Good Life', () => {
+  const me = player({ ring: 'outer', outerIncome: 104_000 })
+  const now = state([me])
+  expect(incomeLines(now, me).map(({ value }) => value)).toEqual([104_000])
+  now.outer[1] = { kind: 'venture', label: 'Hotel', ownerId: 'me', price: 80_000, income: 4000 }
+  expect(incomeLines(now, me).map(({ label, value }) => [label, value])).toEqual([['The Good Life', 100_000], ['1 hotel stake', 4000]])
 })

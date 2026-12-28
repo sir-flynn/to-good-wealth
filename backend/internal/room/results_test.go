@@ -26,7 +26,7 @@ func TestALateAnswerLeavesTimeToReadTheResult(t *testing.T) {
 			card = asked(host.room)
 			return nil
 		}))
-		time.Sleep(88 * time.Second)
+		time.Sleep(3*time.Minute - 2*time.Second)
 		must(t, host.room.locked(func() error {
 			card.Publicity.Outcome = &game.Outcome{Text: "It went well."}
 			host.room.commit()
@@ -34,7 +34,7 @@ func TestALateAnswerLeavesTimeToReadTheResult(t *testing.T) {
 		}))
 		synctest.Wait()
 		deadline := view.state().Deadline
-		if left := time.Until(time.UnixMilli(deadline)); left < 10*time.Second || left > 20*time.Second {
+		if left := time.Until(time.UnixMilli(deadline)); left < 25*time.Second || left > 35*time.Second {
 			t.Fatalf("%v to read the result", left)
 		}
 		time.Sleep(5 * time.Second)
@@ -46,7 +46,7 @@ func TestALateAnswerLeavesTimeToReadTheResult(t *testing.T) {
 		if view.state().Card == nil || view.state().Deadline != deadline {
 			t.Fatal("the time to read a result is given once, and in full")
 		}
-		time.Sleep(15 * time.Second)
+		time.Sleep(30 * time.Second)
 		synctest.Wait()
 		if c := view.state().Card; c != nil && c.ID == card.ID {
 			t.Fatal("the table is still waiting")

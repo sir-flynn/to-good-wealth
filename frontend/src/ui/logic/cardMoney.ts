@@ -12,3 +12,9 @@ export const isBought = (card: Card) => isDeal(card) || card.kind === 'shares'
 
 /** Cash needed to say yes. */
 export const acceptCost = (card: Card) => card.cost ?? 0
+
+/** Cash needed to say yes to the least of it: one share, or the whole price of anything else. */
+export const cashNeeded = (card: Card) => (card.kind === 'shares' ? card.price ?? 0 : acceptCost(card))
+
+/** What saying yes adds to every payday in The Grind. Elsewhere the card's monthly figure means something else. */
+export const monthlyGain = (card: Card) => (isDeal(card) || card.kind === 'company' ? card.cashflow ?? 0 : 0)

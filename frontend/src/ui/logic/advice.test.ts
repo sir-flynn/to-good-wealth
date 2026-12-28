@@ -23,7 +23,7 @@ test('points out the loan that is worth repaying, once cash covers it', () => {
 
 test('says where stamps come from while they are still needed', () => {
   const me = player({ ring: 'outer', cash: 10, stamps: stamps(2) })
-  expect(rollHint(me, state([me]))).toMatch(/6 more stamps\. Hotels and visits give a stamp/)
+  expect(rollHint(me, state([me]))).toMatch(/6 more stamps\. You have 2 of the 8\. Hotels and visits give a stamp/)
   const travelled = player({ ring: 'outer', cash: 10, stamps: stamps(8) })
   expect(rollHint(travelled, state([travelled]))).not.toMatch(/give a stamp/)
 })
@@ -62,6 +62,15 @@ test('announces the roll, then what came of saying yes', () => {
   const landed = state([me], { card: card({ kind: 'property', title: 'A small flat' }), lastRoll: roll() })
   expect(announcement(landed, 'me')).toBe('You rolled 4 and landed on A small flat. Waiting for you.')
   expect(announcement({ ...landed, card: { ...landed.card!, taken: true } }, 'me')).toMatch(/^Bought\..* You have £1,400 left\.$/)
+})
+
+test('says aloud whether a price is within reach, to the player it is put to', () => {
+  const bea = player({ id: 'bea' })
+  const at = (cash: number, myId = 'me') =>
+    announcement(state([player({ cash }), bea], { card: card({ kind: 'property', title: 'A small flat', cost: 3000 }) }), myId)
+  expect(at(1400)).toContain('It costs £3,000 and you are £1,600 short.')
+  expect(at(3400)).toContain('It costs £3,000 and you have £3,400.')
+  expect(at(1400, 'bea')).not.toContain('It costs')
 })
 
 test('has a plural for everything a buyer may want', () => {

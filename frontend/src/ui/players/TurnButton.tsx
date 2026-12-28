@@ -2,6 +2,7 @@ import type { GameState } from '../../net/protocol'
 import { audio } from '../../audio'
 import type { OpenPanel } from '../panels'
 import { Swatch } from './Swatch'
+import { RaceBars } from './RaceBars'
 import styles from './TurnButton.module.css'
 
 interface Props { state: GameState; myId: string; open: OpenPanel }
@@ -21,7 +22,7 @@ export function TurnButton({ state, myId, open }: Props) {
     >
       <Swatch colour={player?.colour ?? 'transparent'} />
       <span className={styles.name}>{player?.id === myId ? 'Your turn' : `${player?.name}'s turn`}</span>
-      <span className={styles.more}>{state.players.length} players</span>
+      <RaceBars state={state} />
     </button>
   )
 }

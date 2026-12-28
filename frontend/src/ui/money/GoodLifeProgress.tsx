@@ -2,28 +2,22 @@ import type { GameState, Player } from '../../net/protocol'
 import { money, shortMoney } from '../../net/money'
 import { ProgressBar } from '../common/ProgressBar'
 import text from '../common/text.module.css'
+import { dreamReady, stampWords } from '../logic/dreamRoute'
 import { cashProgress, dreamOf, stampProgress } from '../logic/progress'
-import { plural } from '../logic/words'
 import { DreamButton } from './DreamButton'
 import styles from './Progress.module.css'
 
-interface Props {
-  state: GameState
-  me: Player
-  /** Clears the way when the player asks to look at the dream. */
-  onShowDream?: () => void
-}
-
-export function GoodLifeProgress({ state, me, onShowDream }: Props) {
+/** What the dream still needs, until there is nothing more to say than how far it is, and what each payday brings. */
+export function GoodLifeProgress({ state, me }: { state: GameState; me: Player }) {
   const dream = dreamOf(state, me)
   return (
     <div className={styles.progress}>
-      {dream && (
+      {dream && !dreamReady(state, me) && (
         <>
-          <DreamButton dream={dream} onShow={onShowDream} />
+          <DreamButton dream={dream} />
           <p className={text.quiet}>{shortMoney(me.cash)} of {shortMoney(dream.price)}</p>
           <ProgressBar value={cashProgress(me, dream)} label="Dream price in cash" />
-          <p className={text.quiet}>{me.stamps.length} of {plural(dream.stamps, 'stamp')}</p>
+          <p className={text.quiet}>{stampWords(state, me)}</p>
           <ProgressBar value={stampProgress(me, dream)} label="Passport stamps needed" />
         </>
       )}

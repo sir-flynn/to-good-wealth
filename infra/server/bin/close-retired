@@ -1,0 +1,62 @@
+#!/bin/bash
+# Run every minute. Closes the older release once its last room has closed, or when its time is up, with a warning to its
+# players 10 minutes before. It starts from what is really running, so it also clears up after a crash, a reboot, or a
+# release that was cut off half way or could not be recorded in the bucket.
+set -Eeuo pipefail
+cd /opt/tgw/lib
+. ./common.sh
+. ./health.sh
+. ./slots.sh
+
+# The server repeats this to whoever arrives later, so it says "within".
+WARNING='A newer version of the game is out, so this table closes within 10 minutes. Please finish up, then start a new game.'
+
+take_lock 20 || exit 0 # during a release the newer slot is not current yet
+current=$(current_slot) || exit 0
+slot=$(other_slot "$current")
+
+# Tried once each time, and a failure stops nothing: closing the older release matters more. deploy.sh may have pointed at
+# another bundle on purpose, so its choice stands while it holds the server.
+live=$(cat "$GAME_ROOT/$current/commit" 2>/dev/null) || live=''
+if [ -n "$live" ] && ! hold_active && [ "$live" != "$(recorded_commit)" ]; then
+  if move_pointer "$live"; then
+    log WARN "The bucket had not been told which release is live. Now it names $live"
+  else
+    log WARN 'The bucket could not be told which release is live. Trying again in a minute'
+  fi
+fi
+
+if ! running "$slot"; then
+  if [ -L "$GAME_ROOT/$slot" ] || [ -e "$(retired_file "$slot")" ]; then
+    close_slot "$slot"
+    log INFO 'The older release was no longer running, so it is cleared away'
+  fi
+  exit 0
+fi
+
+now=$(date +%s)
+read -r deadline warned told 2>/dev/null <"$(retired_file "$slot")" || true
+if ! [[ ${deadline:-} =~ ^[0-9]+$ ]]; then # the release was cut off before it could say
+  deadline=$((now + RETIRED_FOR)) warned=no told=''
+fi
+
+rooms=$(activity "$slot") && rooms=${rooms% *} || rooms=unknown
+if [ "$rooms" = 0 ]; then
+  close_slot "$slot"
+  log INFO 'The last game on the older release is over, so it is closed'
+  exit 0
+fi
+
+if [ "$now" -ge $((deadline - WARN_BEFORE)) ] && [ "$warned" = no ] && tell "$slot" warn "{\"message\":\"$WARNING\"}"; then
+  # Counted from here, so that what the players were told is true even if this ran late.
+  warned=yes deadline=$((now + WARN_BEFORE))
+  log INFO 'The older release closes in 10 minutes, and its players know' rooms "\"$rooms\""
+fi
+if [ "$now" -ge "$deadline" ]; then
+  close_slot "$slot"
+  log WARN 'The older release ran out of time, so it is closed' rooms "\"$rooms\""
+  exit 0
+fi
+
+if [ "${told:-}" != "$(main_pid "$slot")" ]; then told=$(send_tables_on "$slot") || told=''; fi
+save_retired "$slot" "$deadline $warned $told"

@@ -67,6 +67,25 @@ type Holding struct {
 	Stage    int    `json:"stage,omitempty"` // for a business: 0 start-up, 1 growing, 2 listed
 }
 
+// Remortgage is a home or a property that could carry a bigger mortgage, with the amounts on offer or the reason there are none.
+type Remortgage struct {
+	ID     string            `json:"id"` // "home", or that of the holding
+	Name   string            `json:"name"`
+	Worth  int               `json:"worth"`
+	Owed   int               `json:"owed"`
+	Limit  int               `json:"limit"` // the most the bank lends, as a percentage of what it is worth
+	Quotes []RemortgageQuote `json:"quotes"`
+	Why    string            `json:"why,omitempty"`
+}
+
+type RemortgageQuote struct {
+	Amount  int `json:"amount"` // added to the mortgage
+	Fee     int `json:"fee"`
+	Cash    int `json:"cash"`    // what arrives, after the fee
+	Monthly int `json:"monthly"` // more to pay each month; on a property, that much less passive income
+	Owed    int `json:"owed"`    // the mortgage afterwards
+}
+
 type Stamp struct {
 	Name     string `json:"name"`
 	PlaceID  string `json:"placeId,omitempty"`
@@ -134,39 +153,59 @@ type Pension struct {
 	Later      int `json:"later,omitempty"`
 }
 
+// CashMove is one change to a player's cash and what it was for.
+type CashMove struct {
+	Change int    `json:"change"`
+	Why    string `json:"why"`
+	Toward string `json:"toward,omitempty"` // moneyCover or moneyLoan, where it was found only to meet the change after it
+}
+
+// Missed is what happened while a player was away, for them to read when they are back. It stays until they next roll.
+type Missed struct {
+	Turns  int      `json:"turns"`  // rolls made for them
+	Offers []string `json:"offers"` // passed on for them, by title
+	Before int      `json:"before"` // their cash when they left
+	After  int      `json:"after"`  // and when they came back
+}
+
 type Player struct {
-	ID          string    `json:"id"`
-	Name        string    `json:"name"`
-	Colour      string    `json:"colour"`
-	Piece       string    `json:"piece"`
-	Bot         bool      `json:"bot"`
-	Connected   bool      `json:"connected"`
-	DreamID     string    `json:"dreamId"`
-	Profession  string    `json:"profession"`
-	Ring        string    `json:"ring"`
-	Pos         int       `json:"pos"`
-	Cash        int       `json:"cash"`
-	Salary      int       `json:"salary"`
-	Tax         int       `json:"tax"`
-	Living      int       `json:"living"`
-	PerChild    int       `json:"perChild"`
-	Children    int       `json:"children"`
-	Home        int       `json:"home,omitempty"` // what the home they live in is worth, for the balance sheet only
-	Loans       []Loan    `json:"loans"`
-	Holdings    []Holding `json:"holdings"`
-	Stamps      []Stamp   `json:"stamps"`
-	SkipTurns   int       `json:"skipTurns"`
-	BoostTurns  int       `json:"boostTurns"`
-	OuterIncome int       `json:"outerIncome"`
-	EscapedTurn int       `json:"escapedTurn"`
-	Finances    Finances  `json:"finances"`
-	Insurance   Insurance `json:"insurance"`
+	ID          string     `json:"id"`
+	Name        string     `json:"name"`
+	Colour      string     `json:"colour"`
+	Piece       string     `json:"piece"`
+	Bot         bool       `json:"bot"`
+	Connected   bool       `json:"connected"`
+	DreamID     string     `json:"dreamId"`
+	Profession  string     `json:"profession"`
+	Ring        string     `json:"ring"`
+	Pos         int        `json:"pos"`
+	Cash        int        `json:"cash"`
+	CashMoves   []CashMove `json:"cashMoves"` // why it changed, newest last
+	Salary      int        `json:"salary"`
+	Tax         int        `json:"tax"`
+	Living      int        `json:"living"`
+	PerChild    int        `json:"perChild"`
+	Children    int        `json:"children"`
+	Home        int        `json:"home,omitempty"` // what the home they live in is worth, for the balance sheet and for the bank to lend against
+	Loans       []Loan     `json:"loans"`
+	Holdings    []Holding  `json:"holdings"`
+	Stamps      []Stamp    `json:"stamps"`
+	SkipTurns   int        `json:"skipTurns"`
+	BoostTurns  int        `json:"boostTurns"`
+	Goodwill    int        `json:"goodwill,omitempty"` // gifts people have yet to remember, one for each answer that loses 4 or more once they are known
+	OuterIncome int        `json:"outerIncome"`
+	EscapedTurn int        `json:"escapedTurn"`
+	Finances    Finances   `json:"finances"`
+	Insurance   Insurance  `json:"insurance"`
 	// What their mortgage and bank loan are priced at, in tenths of a percent, and how their last choice turned out.
 	Rate     int         `json:"rate"`
 	Fixed    bool        `json:"fixed"`
 	LastDeal *DealResult `json:"lastDeal,omitempty"`
 	tally    DealResult  // the same for the deals now running, kept back until they end
 	Credit   Credit      `json:"credit"`
+	// What the bank would lend against their home and properties today.
+	Remortgages []Remortgage `json:"remortgages,omitempty"`
+	buyer       *Card        // on their own turn, for the bank to value their properties by
 
 	Pension Pension `json:"pension"`
 	years   []pensionYear
@@ -178,6 +217,8 @@ type Player struct {
 	Style     string   `json:"style"`               // the public figure they would make, as they have played so far
 	Fame      *Fame    `json:"fame,omitempty"`      // their public life, once they have their dream
 	DreamTurn int      `json:"dreamTurn,omitempty"` // when they bought it
+
+	Missed *Missed `json:"missed,omitempty"`
 
 	habits habits // this turn's, for the bank to judge at the start of the next
 	deeds  deeds  // this game's, for the public to judge once they have their dream
@@ -222,6 +263,7 @@ type Card struct {
 	Stage     int    `json:"stage,omitempty"`
 	Gain      int    `json:"gain,omitempty"`
 	Covered   int    `json:"covered,omitempty"` // how much of a compulsory cost insurance paid
+	Gift      int    `json:"gift,omitempty"`    // what a cause would get, where Cost is after tax relief
 	// For properties and businesses: a clue to the seller, the prices a player may try, how that went and, only once the deal is
 	// settled, the least the seller would have taken.
 	Seller string  `json:"seller,omitempty"`
@@ -488,8 +530,17 @@ type Winner struct {
 // Closing counts down the rounds left once somebody has their dream. The game ends when Least has run out and nobody is left in
 // The Grind, or when Most has.
 type Closing struct {
-	Least int `json:"least"`
-	Most  int `json:"most"`
+	Least   int    `json:"least"`
+	Most    int    `json:"most"`
+	Worth   Worth  `json:"worth"`
+	FirstID string `json:"firstId"` // who had the first dream, even if they have since left
+}
+
+// Worth is what there is still to earn before the end, in points. What a dream brings differs, and is in each player's score.
+type Worth struct {
+	Freedom    int `json:"freedom"`
+	Stamp      int `json:"stamp"`
+	Reputation int `json:"reputation"` // to begin with, on the day a player gets their dream
 }
 
 type Score struct {
@@ -497,6 +548,8 @@ type Score struct {
 	Name       string `json:"name"`
 	Freedom    int    `json:"freedom"`
 	Dream      int    `json:"dream"`
+	DreamWorth int    `json:"dreamWorth"` // what their dream brings, whether or not they have it yet
+	DreamTurn  int    `json:"dreamTurn,omitempty"`
 	Stamps     int    `json:"stamps"`
 	Reputation int    `json:"reputation"`
 	Total      int    `json:"total"`
@@ -544,6 +597,7 @@ type Action struct {
 	CompanyID string `json:"companyId"`
 	LoanID    string `json:"loanId"`
 	Amount    int    `json:"amount"`
+	Owed      int    `json:"owed"` // the mortgage a remortgage would leave
 	PolicyID  string `json:"policyId"`
 	Option    int    `json:"option"`
 }

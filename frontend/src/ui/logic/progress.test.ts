@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { coverageAfter } from './coverage'
 import { diceChoices } from './dice'
 import { rollHint } from './hints'
-import { hasEscaped } from './progress'
+import { hasEscaped, raceOf } from './progress'
 import { standings } from './standings'
 import { player, stamps, state } from './testState'
 
@@ -25,7 +25,7 @@ test('allows the dice the server allows', () => {
 test('says what is still needed', () => {
   expect(rollHint(player(passive(400)), state([]))).toContain('£601')
   expect(rollHint(player({ ring: 'outer', cash: 6_000_000, stamps: stamps(7) }), state([]))).toContain('£1,000,000 more and 1 more stamp')
-  expect(rollHint(player({ ring: 'outer', cash: 7_000_000, stamps: stamps(8) }), state([]))).toContain('You can buy Starbonne')
+  expect(rollHint(player({ ring: 'outer', cash: 7_000_000, stamps: stamps(8) }), state([]))).toBe('Roll to move. The lit space on the board is where you buy your dream.')
 })
 
 test('ranks the winner, then The Good Life, then The Grind', () => {
@@ -36,4 +36,13 @@ test('ranks the winner, then The Good Life, then The Grind', () => {
     player({ id: 'won', ring: 'outer', cash: 0 }),
   ]
   expect(standings(state(players, { winnerId: 'won' })).map((p) => p.id)).toEqual(['won', 'out', 'far', 'grind'])
+})
+
+test('the race bar follows a player from The Grind to their dream and beyond', () => {
+  const [grinding, saving] = [player(passive(250)), player({ ring: 'outer', cash: 3_500_000 })]
+  const table = state([grinding, saving])
+  expect(raceOf(table, grinding)).toEqual({ value: 0.25, label: 'Expenses covered by passive income' })
+  expect(raceOf(table, saving)).toEqual({ value: 0.5, label: 'Dream price in cash' })
+  const known = player({ ring: 'outer', fame: { reputation: 60 } as NonNullable<ReturnType<typeof player>['fame']> })
+  expect(raceOf(table, known)).toEqual({ value: 0.6, label: 'Reputation' })
 })

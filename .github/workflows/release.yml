@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: page keeps games running. full restarts the server and ends them. upload-only stores the bundle
+        description: Games go on either way. page changes only the page. full also changes the server, for new games. upload-only stores the bundle
         type: choice
         options: [page, full, upload-only]
         default: page
@@ -13,7 +13,7 @@ on:
         description: Full commit to release, such as an older one to roll back. Blank means the latest on main
         type: string
       force:
-        description: 'Full release: go ahead even if people are playing'
+        description: 'Full release: if the older of two running releases still has games, end them'
         type: boolean
         default: false
 

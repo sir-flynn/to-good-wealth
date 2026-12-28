@@ -5,6 +5,7 @@ set -Eeuo pipefail
 cd /opt/tgw/lib
 . ./common.sh
 . ./health.sh
+. ./slots.sh
 . ./system.sh
 
 MOST_SKIPPED=14
@@ -23,7 +24,9 @@ skip_if_playing() {
   if [ "$state" != idle ] && [ "$skipped" -lt "$MOST_SKIPPED" ]; then skip "players: $state"; fi
 }
 
-take_lock 0 || skip 'a release is under way'
+# The watchdog and bin/close-retired hold the lock for a few seconds at a time, and are due at the same moment as this. A
+# release that takes longer puts the update off.
+take_lock 60 || skip 'a release is under way'
 if hold_active; then skip 'deploy.sh is running'; fi
 skip_if_playing
 

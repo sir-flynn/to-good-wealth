@@ -12,9 +12,18 @@ it.each([['/privacy', true], ['/privacy/', true], ['/', false], ['/privacy-polic
 })
 
 it('keeps an invitation on the way there and back', () => {
-  visit('/', '?room=K7QMR')
-  expect(privacyLink()).toBe('/privacy?room=K7QMR')
+  for (const [path, search] of [['/play/K7QMR'], ['/', '?room=K7QMR']] as const) {
+    visit(path, search)
+    expect(privacyLink()).toBe('/privacy?room=K7QMR')
+  }
   visit('/privacy', '?room=K7QMR')
-  expect(gameLink()).toBe('/?room=K7QMR')
-  expect(renderToStaticMarkup(<PrivacyPage />)).toContain('href="/?room=K7QMR"')
+  expect(gameLink()).toBe('/play/K7QMR')
+  expect(renderToStaticMarkup(<PrivacyPage />)).toContain('href="/play/K7QMR"')
+})
+
+it('leads home without an invitation', () => {
+  visit('/')
+  expect(privacyLink()).toBe('/privacy')
+  visit('/privacy')
+  expect(gameLink()).toBe('/')
 })

@@ -117,7 +117,7 @@ func (g *Game) monthInHotel(p *Player) {
 	if g.chance(r.odds(len(r.Months))) {
 		if p.Ring == ringInner {
 			month = StayMonth{Text: pick(g, c.Paid), Brought: r.Fee}
-			p.Cash += r.Fee
+			p.pay(r.Fee, "Work found at "+r.Place.Name)
 			r.Brought += r.Fee
 			g.log(p.ID, fmt.Sprintf("%s earned %s through somebody they met at %s.", p.Name, pounds(r.Fee), r.Place.Name))
 		} else if place := g.drawSplurge(p); !p.hasStamp(place.Name) {

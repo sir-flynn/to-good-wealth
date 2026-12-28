@@ -5,12 +5,14 @@ import type { Card, GameState, Player } from '../net/protocol'
 import { CardStage } from './card/CardStage'
 import { card, holding, player, stamps, state } from './logic/testState'
 import { REAL_PLACES } from './help/content'
+import { ReputationStory } from './fame/ReputationStory'
 import { HowToPlay } from './help/HowToPlay'
 import { WinScreen } from './over/WinScreen'
 import { InterestRates } from './rates/InterestRates'
 import { StayChoice } from './residency/StayChoice'
 import { PartnerChoice } from './romance/PartnerChoice'
 import { ActionPanel } from './turn/ActionPanel'
+import { missedKey, stayKey, useSettled } from './turn/settled'
 
 // The layouts ask the browser about its window as soon as they load.
 vi.hoisted(() => {
@@ -20,6 +22,14 @@ vi.hoisted(() => {
 const bea = player({ id: 'bea', name: 'Bea', ring: 'outer', cash: 90_000 })
 const me = player()
 const idle = { act: () => {}, busy: false }
+
+/** Renders with something already read or decided. A page rendered to a string sees only what a store began with. */
+function having(settled: Partial<ReturnType<typeof useSettled.getState>>, render: () => string) {
+  const begun = useSettled.getInitialState()
+  const before = { ...begun }
+  Object.assign(begun, settled)
+  try { return render() } finally { Object.assign(begun, before) }
+}
 
 /** The words on the page, without the markup. */
 const read = (node: ReactNode) => renderToStaticMarkup(node).replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/\s+/g, ' ')
@@ -68,6 +78,12 @@ describe('the current move', () => {
     expect(page).toContain('Rolling')
     expect(page).not.toMatch(/rolled 4|A bill/)
   })
+  it('says who everybody is waiting for, and never me', () => {
+    const theirs = { turnId: 'bea', waiting: ['bea'], card: card({ title: 'A bill' }) }
+    expect(panel(state([me, bea], theirs))).toContain('Waiting for Bea')
+    expect(panel(state([me, bea], { phase: 'roll', turnId: 'bea' }))).toContain('Waiting for Bea')
+    expect(panel(state([me, bea], { card: card({ title: 'A bill' }) }))).not.toContain('Waiting for')
+  })
   it('copes with the player whose turn it is having gone', () => {
     expect(panel(state([me], { phase: 'roll', turnId: 'gone' }))).toBeTruthy()
   })
@@ -77,12 +93,72 @@ describe('the current move', () => {
     const page = read(<ActionPanel state={state([quoted], { phase: 'roll' })} me={quoted} moving={false} />)
     expect(page).toContain('The Full House £45 a month cover, until you roll.')
   })
+  it('offers a choice of dice for this turn alone', () => {
+    const giver = player({ boostTurns: 1 })
+    const page = read(<ActionPanel state={state([giver], { phase: 'roll' })} me={giver} moving={false} />)
+    expect(page).toContain('Choose how many to roll.')
+    expect(page).not.toContain('more turn')
+  })
   it('welcomes a player to The Good Life on that turn only', () => {
     const out = player({ ring: 'outer', escapedTurn: 7, outerIncome: 400_000 })
     const page = (turnNo: number) => read(<ActionPanel state={state([out], { phase: 'roll', turnNo })} me={out} moving={false} />)
     expect(page(7)).toContain('Every payday now pays you £400,000')
     expect(page(8)).toContain('Your turn')
     expect(page(8)).not.toContain('Welcome')
+  })
+})
+
+describe('coming back after dropping out', () => {
+  const missed = { turns: 2, offers: ['Wobbly Shelf Co', 'A flat'], before: 12_000, after: 9400 }
+  const panel = (who: Player, patch: Partial<GameState> = {}, others = [bea]) =>
+    read(<ActionPanel state={state([who, ...others], { phase: 'roll', ...patch })} me={who} moving={false} />)
+
+  it('says what was done for a player while they were away', () => {
+    const page = panel(player({ missed }))
+    for (const words of ['While you were away', '2 turns were taken for you. 2 offers were turned down for you: Wobbly Shelf Co and A flat. Your cash went from £12,000 to £9,400.']) expect(page).toContain(words)
+    expect(panel(player({ missed: { ...missed, turns: 0, offers: [] } }))).not.toContain('While you were away')
+  })
+  it('keeps that below a card, and drops it once it has been read', () => {
+    const page = panel(player({ missed }), { phase: 'card', card: card({ title: 'A shed', cost: 4000 }) })
+    expect(page.indexOf('£4,000')).toBeGreaterThan(-1)
+    expect(page.indexOf('£4,000')).toBeLessThan(page.indexOf('While you were away'))
+    expect(having({ missed: missedKey(state([]), missed) }, () => panel(player({ missed })))).not.toContain('While you were away')
+    expect(having({ missed: missedKey(state([]), { ...missed, turns: 1 }) }, () => panel(player({ missed })))).toContain('While you were away')
+  })
+  it('names whoever has dropped among several being waited for', () => {
+    const gone = { ...bea, connected: false }
+    const ada = player({ id: 'ada', name: 'Ada' })
+    const page = (others: Player[]) => panel(player(), { phase: 'card', turnId: 'bea', waiting: ['bea', 'ada'], card: card({}) }, others)
+    expect(page([gone, ada])).toContain('Waiting for Bea and Ada. Bea has lost their connection.')
+    expect(page([gone, { ...ada, connected: false }])).toContain('Bea and Ada have lost their connections.')
+    expect(page([bea, ada])).toMatch(/Waiting for Bea and Ada $/)
+  })
+  it('tells the others how long they are waiting for somebody who has dropped, then that they are played for', () => {
+    const gone = { ...bea, connected: false, missed: { ...missed, turns: 0, offers: [] } }
+    const wait = (seconds: number, patch: Partial<Player> = {}) => panel(player(), { turnId: 'bea', deadline: Date.now() + seconds * 1000 }, [{ ...gone, ...patch }])
+    expect(wait(140)).toMatch(/Bea has lost their connection. Playing on without them in 1[34]\ds/)
+    expect(wait(2, { missed })).toMatch(/Playing for Bea until they are back $/)
+    expect(wait(140)).not.toContain('about to roll')
+    expect(wait(140, { connected: true })).toContain('Waiting for Bea')
+  })
+})
+
+describe('extra dice', () => {
+  const giver = player({ id: 'bea', name: 'Bea', boostTurns: 1 })
+  const page = (who: Player, myself: Player) => read(<ActionPanel state={state([giver, me], { phase: 'roll', turnId: who.id })} me={myself} moving={false} />)
+
+  it('say where they came from, to everybody', () => {
+    for (const reader of [giver, me]) expect(page(giver, reader)).toContain('Extra dice this turn, for giving to a good cause.')
+    expect(page(giver, giver)).toMatch(/Your turn Extra dice/) // first, so that no other advice can push it out of sight
+  })
+})
+
+describe('the reputation page', () => {
+  it('says how bad an answer must be before a gift is used', () => {
+    const fame = { reputation: 40, style: 'builder' as const, name: 'The builder', about: '', why: '', since: 1, past: [] }
+    const page = read(<ReputationStory fame={fame} goodwill={2} />)
+    expect(page).toContain('one answer that would lose 4 points or more')
+    expect(page).toContain('Gifts still to be remembered: 2.')
   })
 })
 
@@ -109,8 +185,13 @@ describe('interest rates', () => {
     for (const words of ['Fix at 4.5% for £476 a month', '£440', '£513', 'queues out of the door']) expect(show()).toContain(words)
     expect(show({}, owner, false)).toContain('You can fix on your own turn.')
   })
+  it('say what a change does to the player before anything else about the turn', () => {
+    const last = { id: 'd', from: 30, to: 40, title: '', body: '' }
+    const page = read(<ActionPanel state={state([owner], { phase: 'roll', rates: { ...rates, offer: false, decisionIn: 4, last } })} me={owner} moving={false} />)
+    expect(page).toMatch(/Your turn Your payments go up £\d+ a month. The bank's rate went up to 4%. Roll to move/)
+  })
   it('has nothing to sell once deals have closed, or to someone who owes nothing', () => {
-    expect(show({ offer: false })).toContain('next on offer in 12 rounds')
+    expect(show({ offer: false })).toContain('Next fixed deals In 12 rounds')
     expect(show({}, player())).not.toContain('Fix at')
   })
   it('comes up at the start of a turn only while there is a deal to take', () => {
@@ -169,9 +250,12 @@ describe('cards', () => {
     expect(turn([])).toContain('Your first month is paid for.')
     expect(turn([])).not.toContain('check out')
     const months = [{ text: 'Lovely towels.' }]
-    expect(turn(months)).toContain('£1,600 a month. Stay or check out.')
-    const opened = read(<StayChoice stay={{ ...residency, months, spent: 1600 }} {...idle} />)
-    for (const words of ['Lovely towels.', 'Check out, save £1,600 a month']) expect(opened).toContain(words)
+    expect(turn(months)).toContain('£1,600 a month. Stay on, or leave?')
+    const stay = { ...residency, months, spent: 1600 }
+    expect(having({ stay: stayKey(state([]), stay) }, () => turn(months))).toContain('Staying on. £1,600 at your next payday.')
+    expect(having({ stay: stayKey(state([]), stay) }, () => turn([...months, ...months]))).toContain('Stay on, or leave?')
+    const opened = read(<StayChoice stay={{ ...residency, months, spent: 1600 }} onStay={() => {}} {...idle} />)
+    for (const words of ['Lovely towels.', 'Stay on, £1,600 at your next payday', 'Leave the hotel, nothing more to pay']) expect(opened).toContain(words)
   })
   it('a brush with the public hides which answer is best, then says how it went', () => {
     const answers = ['Post it now', 'Go to bed']
@@ -195,7 +279,7 @@ describe('cards', () => {
       return read(<ActionPanel state={state([who], { phase: 'roll', turnNo: 5 })} me={who} moving={false} />)
     }
     expect(turn({})).toContain('Seeing Sam, a vet 1 thing noticed. Marry, part or wait.')
-    const opened = read(<PartnerChoice me={player({ style: 'recluse' })} partner={sam} {...idle} />)
+    const opened = read(<PartnerChoice state={state([me], { phase: 'roll' })} me={player({ style: 'recluse' })} partner={sam} {...idle} />)
     for (const words of ['Sam mends coats.', 'Marry Sam, £1,000', 'Part, kindly', 'people would call you a recluse']) expect(opened).toContain(words)
     const wed = turn({ partner: { ...sam, status: 'married', since: 5, truths: ['Sam is steady.'] } })
     expect(wed).toContain('Sam is steady.')
@@ -211,19 +295,18 @@ describe('cards', () => {
     const fame = { reputation: 40, style: 'builder' as const, name: 'The builder', about: '', why: 'You bought one thing.', since: 1, past: [] }
     const bought = card({ kind: 'dream', title: 'Starbonne', body: 'A long way up.', cost: 7_000_000, taken: true })
     const closing = { closing: { least: 8, most: 14 } }
-    const page = show(bought, player({ ring: 'outer', fame }), closing)
-    for (const words of ['the most points wins', 'The game ends in 8 rounds.', 'The builder: you bought one thing.']) expect(page).toContain(words)
-    expect(page.indexOf('The game ends in 8 rounds.')).toBeLessThan(page.indexOf('A long way up.'))
     const watched = read(<CardStage card={bought} state={state([me, { ...bea, fame }], { turnId: 'bea', waiting: ['bea'], ...closing })} me={me} {...idle} />)
     expect(watched).toContain('The game ends once Marlowe has left The Grind')
-    expect(watched).not.toContain('you bought one thing')
+    expect(watched.indexOf('The game ends once')).toBeLessThan(watched.indexOf('A long way up.'))
   })
   it('several things to sell still leave a way to decline', () => {
     const owner = player({ holdings: [holding(), holding({ id: 'h2' })] })
     expect(show(card({ kind: 'market', class: 'flat', mult: 135 }), owner)).toContain('Keep them')
   })
-  it('a loan shows its monthly cost before it is taken', () => {
-    expect(show(card({ kind: 'splurge', cost: 3400 }))).toMatch(/You are £400 short\. .*Borrow £1,000 for £100 a month/)
+  it('giving is never something to borrow for', () => {
+    const page = show(card({ kind: 'giving', cost: 3400, gift: 4250 }))
+    expect(page).toContain('You do not have it to spare today, and nobody is counting. Not now')
+    expect(page).not.toMatch(/Borrow|short/)
   })
   it('a covered bill says what insurance paid', () => {
     expect(show(card({ kind: 'bill', cost: 650, covered: 550 }))).toContain('Your insurance paid £550 of it, leaving £100.')

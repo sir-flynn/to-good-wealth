@@ -18,6 +18,7 @@ func (e *Error) Error() string { return e.Code + ": " + e.Message }
 var (
 	errNoRoom     = &Error{"no_room", "We can't find that game. Check the code, or start a new one."}
 	errServerFull = &Error{"server_full", "Every table is taken right now. Please try again in a few minutes."}
+	errRetired    = &Error{"not_allowed", "A newer version of the game is out. Please try once more to get it."}
 	errBadToken   = &Error{"not_allowed", "We couldn't put you back in that game."}
 	errReplaced   = &Error{"not_allowed", "You are playing this game somewhere else."}
 	errHostOnly   = &Error{"not_allowed", "Only the host can do that."}

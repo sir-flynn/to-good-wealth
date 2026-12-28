@@ -1,9 +1,11 @@
 import type { GameState, Player } from '../../net/protocol'
 import { shortMoney } from '../../net/money'
 import { Icon } from '../common/Icon'
+import { ProgressBar } from '../common/ProgressBar'
 import text from '../common/text.module.css'
+import { stampCount, stampWords } from '../logic/dreamRoute'
+import { raceOf } from '../logic/progress'
 import { playerStatus } from '../logic/status'
-import { plural } from '../logic/words'
 import styles from './PlayerChip.module.css'
 import { Swatch } from './Swatch'
 
@@ -16,6 +18,7 @@ function Tag({ player, myId }: Omit<Props, 'state'>) {
 
 export function PlayerChip({ player, state, myId }: Props) {
   const active = player.id === state.turnId
+  const race = raceOf(state, player)
   return (
     <li className={`${styles.chip} ${active ? styles.active : ''}`} aria-current={active || undefined}>
       <span className={styles.line}>
@@ -25,11 +28,14 @@ export function PlayerChip({ player, state, myId }: Props) {
       </span>
       <span className={styles.line}>
         <span className={styles.status}>{playerStatus(player, state, myId)}</span>
-        <span className={styles.stamps} title={plural(player.stamps.length, 'passport stamp')}>
-          <span aria-hidden="true">{player.stamps.length}</span>
+        <span className={styles.stamps} title={`${stampWords(state, player)} in the passport`}>
+          <span aria-hidden="true">{stampCount(state, player)}</span>
           <Icon name="passport" size={16} weight={8} />
-          <span className={text.hidden}>{plural(player.stamps.length, 'stamp')}</span>
+          <span className={text.hidden}>{stampWords(state, player)}</span>
         </span>
+      </span>
+      <span className={styles.race} title={`${race.label}: ${Math.floor(race.value * 100)}%`}>
+        <ProgressBar {...race} colour={player.colour} />
       </span>
     </li>
   )

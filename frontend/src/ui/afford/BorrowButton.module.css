@@ -1,0 +1,6 @@
+/* On a line of its own, so that the choices still fit side by side on a phone. */
+.monthly {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+}

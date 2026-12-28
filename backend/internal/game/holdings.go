@@ -62,8 +62,11 @@ func (c *Card) proceeds(h Holding, qty int) int {
 	if c.Kind == kindShares {
 		return c.Price * qty
 	}
-	return max(0, h.value()*c.Mult/100-h.Mortgage)
+	return max(0, c.offer(h)-h.Mortgage)
 }
+
+// offer is what a market buyer pays for h, before the mortgage.
+func (c *Card) offer(h Holding) int { return h.value() * c.Mult / 100 }
 
 func (g *Game) sell(p *Player, holdingID string, qty int) error {
 	if g.state.Phase != phaseCard {
@@ -84,7 +87,7 @@ func (g *Game) sell(p *Player, holdingID string, qty int) error {
 	}
 	paid := g.state.Card.proceeds(*h, qty)
 	name := h.Name
-	p.Cash += paid
+	p.pay(paid, "Sold "+name)
 	h.Cashflow -= h.Cashflow / h.Qty * qty
 	h.Qty -= qty
 	if h.Qty == 0 {

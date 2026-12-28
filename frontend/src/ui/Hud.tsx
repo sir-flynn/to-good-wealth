@@ -2,15 +2,19 @@ import { useCallback, useEffect, useState } from 'react'
 import type { GameState } from '../net/protocol'
 import { useGame, useMe } from '../net/store'
 import { view } from '../scene/store'
+import { SeenDreams } from './closing/SeenDreams'
 import { Announcer } from './common/Announcer'
 import { Notices } from './common/Notices'
 import styles from './Hud.module.css'
 import { LandscapeLayout } from './layouts/LandscapeLayout'
 import { LaptopLayout } from './layouts/LaptopLayout'
 import { PortraitLayout } from './layouts/PortraitLayout'
+import { callFor } from './logic/call'
 import { OpenedPanel } from './OpenedPanel'
 import { WinScreen } from './over/WinScreen'
-import type { PanelName } from './panels'
+import { PanelContext, type PanelName } from './panels'
+import { CallContext } from './turn/CallContext'
+import { useCallTitle } from './turn/useCallTitle'
 import { useShown } from './turn/useShown'
 import { useLayout } from './useLayout'
 
@@ -34,15 +38,22 @@ function Playing({ state, myId }: { state: GameState; myId: string }) {
   const [panel, setPanel] = useState<PanelName | null>(null)
   const close = useCallback(() => setPanel(null), [])
   const { shown, moving } = useShown(state)
+  const seen = useState<string[]>([])
+  const call = callFor(shown, myId, moving)
+  useCallTitle(call)
   // a dream looked at on request must not stay in view once the player has left the table
   useEffect(() => () => view(null), [])
   const me = shown.players.find((player) => player.id === myId)
   if (!me) return null
   return (
-    <>
-      <Layout state={shown} me={me} moving={moving} open={setPanel} />
-      {panel && <OpenedPanel name={panel} state={shown} me={me} onClose={close} />}
-      <Announcer state={shown} myId={me.id} moving={moving} />
-    </>
+    <PanelContext value={setPanel}>
+      <CallContext value={call}>
+        <SeenDreams value={seen}>
+          <Layout state={shown} me={me} moving={moving} open={setPanel} />
+        </SeenDreams>
+        {panel && <OpenedPanel name={panel} state={shown} me={me} onClose={close} />}
+        <Announcer state={shown} myId={me.id} moving={moving} />
+      </CallContext>
+    </PanelContext>
   )
 }

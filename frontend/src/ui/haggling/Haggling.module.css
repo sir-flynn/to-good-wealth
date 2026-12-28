@@ -23,3 +23,8 @@
   font-size: 14px;
   font-weight: 400;
 }
+
+/* Focus lands here only to keep a keyboard user's place; the offers inside show the ring. */
+.offers:focus {
+  outline: none;
+}
