@@ -33,9 +33,18 @@
   pointer-events: auto;
 }
 
-/* A long story, with three answers side by side below it. */
+/* A long story, with three answers side by side below it. The bar beside it gives up the race, so that every tool can still be reached. */
+.layout:has(.roomy) {
+  --roomy: calc(min(76vw, 580px) + var(--safe-right));
+  --race-bars: none;
+}
+
+.layout:has(.roomy) .top {
+  max-width: calc(100% - var(--roomy) - var(--safe-left));
+}
+
 .roomy {
-  width: calc(min(76vw, 580px) + var(--safe-right));
+  width: var(--roomy);
 }
 
 .bar {
