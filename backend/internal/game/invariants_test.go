@@ -101,6 +101,9 @@ func checkPlayer(t *testing.T, p *Player) {
 		t.Fatalf("bad pension: %+v", pot)
 	}
 	for _, l := range p.Loans {
+		if l.ID == dearLoanID && (l.Balance%loanStep != 0 || l.Balance > p.dearLimit() || l.Payment != l.Balance*dearPrice/loanStep) {
+			t.Fatalf("bad dear loan: %+v", l)
+		}
 		if l.Balance <= 0 || (l.ID == bankLoanID && (l.Balance%loanStep != 0 || l.Payment != bankPayment(p, l.Balance, p.Rate))) {
 			t.Fatalf("bad loan: %+v", l)
 		}
@@ -110,6 +113,7 @@ func checkPlayer(t *testing.T, p *Player) {
 			t.Fatalf("bad holding: %+v", h)
 		}
 	}
+	checkDear(t, p)
 	checkCover(t, p)
 	if f := p.Fame; f != nil && (f.Reputation < 0 || f.Reputation > topReputation || f.Past == nil || len(f.Past) > maxAppearances || p.Ring != ringOuter) {
 		t.Fatalf("impossible public life: %+v", f)
@@ -134,7 +138,10 @@ func randomAction(rng *rand.Rand, g *Game, id string) Action {
 	a := Action{
 		Type: pick("roll", "choose", "buy", "sell", "borrow", "repay", "invest", "divest", "insure", "settle", "haggle", "check", "fix", "remortgage", "pension", "checkout", "marry", "part", "answer", "done", "steal"),
 		Dice: rng.IntN(5), Size: pick(sizeSmall, sizeBig, ""), Qty: number(), Amount: number(), Owed: number(),
-		Option: rng.IntN(6) - 1, LoanID: pick(bankLoanID, "car", "card", "yacht"),
+		Option: rng.IntN(6) - 1, LoanID: pick(bankLoanID, dearLoanID, "car", "card", "yacht"),
+	}
+	if a.Type == "borrow" && rng.IntN(2) == 0 {
+		a = g.player(id).borrowing((1 + rng.IntN(12)) * loanStep)
 	}
 	if len(g.state.Companies) > 0 {
 		a.CompanyID = g.state.Companies[rng.IntN(len(g.state.Companies))].ID

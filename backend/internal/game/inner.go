@@ -20,6 +20,7 @@ func (g *Game) innerPayday(p *Player) int {
 	defer g.agePension(p, true, month.Pension)
 	g.tallyDeal(p)
 	p.notePayday()
+	p.tallyDear()
 	g.monthInHotel(p) // first, so that anything it brings in helps to pay the bill
 	g.monthTogether(p)
 	g.log(p.ID, fmt.Sprintf("Payday for %s: %s.", p.Name, pounds(flow)))

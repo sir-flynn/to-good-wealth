@@ -1,0 +1,133 @@
+package game
+
+import (
+	"fmt"
+	"slices"
+)
+
+// How a loan from One Question Loans ended.
+const (
+	dearRepaid     = "repaid"
+	dearLeft       = "left"
+	dearFreshStart = "freshStart"
+
+	maxDearPast = 4
+)
+
+// purchase is what a loan helped to buy, or as much of it as is still owned. Shares join any the player already had, so they are counted
+// rather than taken to be the whole holding.
+type purchase struct {
+	holdingID string
+	qty       int
+	paid      int
+}
+
+// refreshDear keeps what One Question Loans would lend up to date. In The Good Life only the memory of it is left, if there is any.
+func (p *Player) refreshDear() {
+	if p.Dear == nil {
+		p.Dear = &Dear{Past: []DearLoan{}}
+	}
+	if p.Ring == ringOuter {
+		p.Dear.Limit, p.Dear.Room = 0, 0
+		if len(p.Dear.Past) == 0 {
+			p.Dear = nil
+		}
+		return
+	}
+	p.Dear.Price, p.Dear.Limit = dearPrice, p.dearLimit()
+	p.Dear.Room = max(0, p.Dear.Limit-p.dearOwed())
+}
+
+// noteDear starts or adds to the record of a loan, with the card in front of the player, since that is what the money is for.
+func (g *Game) noteDear(p *Player, amount int) {
+	d := p.Dear
+	if d.Now == nil {
+		d.Now = &DearLoan{ID: fmt.Sprintf("dear-%d", g.nextID()), Turn: g.state.TurnNo, Bought: []string{}}
+	}
+	d.Now.Lent += amount
+	if g.state.Phase == phaseCard {
+		d.Now.card = g.state.Card.ID
+	}
+}
+
+// followPurchase remembers something bought from the card that a loan was taken out for.
+func (p *Player) followPurchase(card *Card, holdingID string, qty, paid int) {
+	if card.ID == "" || p.Dear == nil || p.Dear.Now == nil || p.Dear.Now.card != card.ID {
+		return // a listed company has no card, and its own hindsight
+	}
+	now := p.Dear.Now
+	now.Bought = append(now.Bought, card.Title)
+	now.Sold = false
+	now.purchases = append(now.purchases, purchase{holdingID, qty, paid})
+}
+
+// eachPurchase visits whatever is still owned that a loan helped to buy, long after that loan has gone.
+func (p *Player) eachPurchase(holdingID string, visit func(*DearLoan, *purchase)) {
+	if p.Dear == nil {
+		return
+	}
+	look := func(l *DearLoan) {
+		for i := range l.purchases {
+			if b := &l.purchases[i]; b.holdingID == holdingID && b.qty > 0 {
+				visit(l, b)
+			}
+		}
+	}
+	for i := range p.Dear.Past {
+		look(&p.Dear.Past[i])
+	}
+	if p.Dear.Now != nil {
+		look(p.Dear.Now)
+	}
+}
+
+// brought counts money that something owned has made or, below zero, cost.
+func (p *Player) brought(h *Holding, amount int) {
+	p.eachPurchase(h.ID, func(l *DearLoan, b *purchase) { l.Brought += amount * b.qty / h.Qty })
+}
+
+// tookOut counts cash released from a property as part of what it cost coming back, since the bigger mortgage is paid when it is sold.
+func (p *Player) tookOut(h *Holding, cash int) {
+	p.eachPurchase(h.ID, func(_ *DearLoan, b *purchase) { b.paid -= cash })
+}
+
+// parted counts what some or all of a holding was sold for, less what it had cost. Call it before the holding shrinks.
+func (p *Player) parted(h *Holding, qty, proceeds int) {
+	left := qty
+	p.eachPurchase(h.ID, func(l *DearLoan, b *purchase) {
+		sold := min(left, b.qty)
+		cost := b.paid * sold / b.qty
+		l.Brought += proceeds*sold/qty - cost
+		left, b.qty, b.paid = left-sold, b.qty-sold, b.paid-cost
+		l.Sold = !slices.ContainsFunc(l.purchases, func(b purchase) bool { return b.qty > 0 })
+	})
+}
+
+// tallyDear notes at each payday what the loan cost and what the things it bought brought in.
+func (p *Player) tallyDear() {
+	if p.Dear == nil {
+		return
+	}
+	if owed := p.dearOwed(); owed > 0 {
+		p.Dear.Now.Paydays++
+		p.Dear.Now.Cost += dearPayment(owed)
+	}
+	for i := range p.Holdings {
+		p.brought(&p.Holdings[i], p.Holdings[i].Cashflow)
+	}
+}
+
+// closeDear ends the loan, however it ended, and keeps the sums on it.
+func (g *Game) closeDear(p *Player, how string) {
+	p.dropLoan(dearLoanID)
+	d := p.Dear
+	if d == nil || d.Now == nil {
+		return
+	}
+	d.Now.Ended, d.Now.Turn = how, g.state.TurnNo
+	d.Past = append(d.Past, *d.Now)
+	d.Now = nil
+	if extra := len(d.Past) - maxDearPast; extra > 0 {
+		d.Past = slices.Delete(d.Past, 0, extra)
+	}
+}

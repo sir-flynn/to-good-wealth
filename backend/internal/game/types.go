@@ -206,6 +206,8 @@ type Player struct {
 	// What the bank would lend against their home and properties today.
 	Remortgages []Remortgage `json:"remortgages,omitempty"`
 	buyer       *Card        // on their own turn, for the bank to value their properties by
+	// What One Question Loans would lend them, and how earlier loans from it turned out. In The Good Life, only the second.
+	Dear *Dear `json:"dear,omitempty"`
 
 	Pension Pension `json:"pension"`
 	years   []pensionYear
@@ -237,6 +239,32 @@ type Mark struct {
 	Turn   int    `json:"turn"`
 	Change int    `json:"change"`
 	Why    string `json:"why"`
+}
+
+// Dear is One Question Loans, which lends whatever the bank will not. Its loan is among the player's other loans, with the id "dear".
+type Dear struct {
+	Limit int        `json:"limit"` // the most it lends this player in all
+	Room  int        `json:"room"`  // the most it would lend them now
+	Price int        `json:"price"` // a month for each 1,000
+	Now   *DearLoan  `json:"now,omitempty"`
+	Past  []DearLoan `json:"past"` // newest last
+}
+
+// DearLoan is what a loan has cost so far and what came of it. Borrowing more before it is cleared adds to the same one. What it bought
+// is followed after the loan has gone, for as long as the player is in The Grind.
+type DearLoan struct {
+	ID      string   `json:"id"`
+	Turn    int      `json:"turn"` // when it was taken out or, once it is over, when it ended
+	Lent    int      `json:"lent"`
+	Cost    int      `json:"cost"`            // paid for it so far, besides the loan itself
+	Paydays int      `json:"paydays"`         // on which that was paid
+	Bought  []string `json:"bought"`          // from the cards it was taken out for: properties, businesses and shares
+	Brought int      `json:"brought"`         // paid by those so far and, for any sold, what the sale made or lost
+	Sold    bool     `json:"sold,omitempty"`  // all of those have been sold or closed down
+	Ended   string   `json:"ended,omitempty"` // repaid, left or freshStart
+
+	card      string // the latest it was taken out for
+	purchases []purchase
 }
 
 type Card struct {
@@ -514,7 +542,8 @@ type Roll struct {
 // FreshStart records what a player lost and kept when their money ran out.
 type FreshStart struct {
 	Sold    []string `json:"sold"`
-	Cleared int      `json:"cleared"`
+	Cleared int      `json:"cleared"`        // from the bank and One Question Loans together
+	Dear    int      `json:"dear,omitempty"` // the part of that owed to One Question Loans
 	Cash    int      `json:"cash"`
 }
 
@@ -597,7 +626,7 @@ type Action struct {
 	CompanyID string `json:"companyId"`
 	LoanID    string `json:"loanId"`
 	Amount    int    `json:"amount"`
-	Owed      int    `json:"owed"` // the mortgage a remortgage would leave
+	Owed      int    `json:"owed"` // the mortgage a remortgage would leave, or what a loan would leave owing to One Question Loans
 	PolicyID  string `json:"policyId"`
 	Option    int    `json:"option"`
 }

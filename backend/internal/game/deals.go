@@ -40,14 +40,14 @@ func (g *Game) buyShares(p *Player, card *Card, qty int) error {
 		return refuse("you do not have enough cash for that many")
 	}
 	p.pay(-cost, "Shares in "+card.Title)
-	g.addShares(p, card, qty)
+	p.followPurchase(card, g.addShares(p, card, qty), qty, cost)
 	p.refresh()
 	g.log(p.ID, fmt.Sprintf("%s bought %d shares in %s.", p.Name, qty, card.Title))
 	return nil
 }
 
 func (g *Game) buyAsset(p *Player, card *Card) {
-	g.addAsset(p, card)
+	p.followPurchase(card, g.addAsset(p, card), 1, card.Cost)
 	g.revealFloor(card)
 	p.refresh()
 	g.log(p.ID, fmt.Sprintf("%s bought: %s.", p.Name, card.Title))

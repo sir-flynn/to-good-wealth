@@ -19,7 +19,8 @@ const (
 
 func botReserve(p *Player) int { return p.Finances.Expenses * botReservePercent / 100 }
 
-// botRepayment clears the bank first, then any debt whose removal would open the gate or that cash easily covers.
+// botRepayment clears One Question Loans first, as everybody must, then the bank, then any debt that cash easily covers. A debt whose
+// removal would open the gate comes before any of those it is free to.
 func botRepayment(p *Player) (Action, bool) {
 	if p.Ring != ringInner {
 		return Action{}, false
@@ -28,6 +29,10 @@ func botRepayment(p *Player) (Action, bool) {
 		return Action{Type: "repay", LoanID: l.ID, Amount: l.Balance}, true
 	}
 	spare := p.Cash - botReserve(p)
+	if owed := p.dearOwed(); owed > 0 {
+		amount := min(owed, max(0, spare)/loanStep*loanStep)
+		return Action{Type: "repay", LoanID: dearLoanID, Amount: amount}, amount > 0
+	}
 	if bank := p.loan(bankLoanID); bank != nil && spare >= loanStep {
 		return Action{Type: "repay", LoanID: bankLoanID, Amount: min(spare/loanStep*loanStep, bank.Balance)}, true
 	}
@@ -43,7 +48,7 @@ func botRepayment(p *Player) (Action, bool) {
 // escapeLoan finds the next debt to clear when cash on hand is enough to buy the player's way out of The Grind.
 func escapeLoan(p *Player) *Loan {
 	gap := p.Finances.Expenses - p.Finances.Passive
-	if gap < 0 {
+	if gap < 0 || p.dearOwed() > p.Cash { // which costs the most for its size, so it is first in the order below
 		return nil
 	}
 	loans := slices.Clone(p.Loans)
@@ -106,9 +111,11 @@ func botAsset(p *Player, card *Card) Action {
 		return a
 	}
 	loan := (card.Cost - p.Cash + loanStep - 1) / loanStep * loanStep
+	bank, dear := p.splitLoan(loan)
 	beatsBank := yield*loanStep/100 > bankPayment(p, loanStep, p.Rate) // even when borrowed for
-	if beatsBank && loan <= maxLoan && p.canCarry(loan) {
-		return Action{Type: "borrow", Amount: loan}
+	keepsUp := p.Finances.Cashflow+card.Cashflow >= bankPayment(p, bank, p.Rate)+dearPayment(dear)
+	if dear == 0 && beatsBank || dear > 0 && dear <= p.Dear.Room && keepsUp {
+		return p.borrowing(loan)
 	}
 	return Action{Type: "done"}
 }
