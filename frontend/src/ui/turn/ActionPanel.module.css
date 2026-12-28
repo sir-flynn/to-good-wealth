@@ -36,7 +36,7 @@
   min-height: 0;
   margin: calc(-1 * var(--edge));
   padding: var(--edge);
-  overflow-y: auto;
+  overflow: hidden auto; /* a question mark at the end of a line has room for a thumb past the edge, which is nothing to scroll to */
   scrollbar-width: thin;
   scrollbar-color: var(--mauve) transparent;
 }

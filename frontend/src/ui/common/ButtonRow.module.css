@@ -1,5 +1,6 @@
 /* Reaches over the space its scrolling parent keeps along the edge, or what is passing would show again below it. */
 .row {
+  container-type: inline-size;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -60,9 +61,10 @@
     gap: 6px;
   }
 
-  .note {
+  .note [role='tooltip'] {
+    padding: 6px 12px;
     font-size: 14px;
-    line-height: 1.3;
+    line-height: 1.25;
   }
 
   .row > button {

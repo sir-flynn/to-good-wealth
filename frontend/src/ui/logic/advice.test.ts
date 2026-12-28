@@ -58,6 +58,7 @@ test('explains a loan or a fresh start that nobody chose', () => {
   const scored = player({ credit: { score: 500, saved: 0, proven: false, cooling: 0, marks: [] }, dear: { limit: 6000, room: 6000, price: 200, past } })
   const told = hardshipOf({ ...now({ freshStart: { sold: ['A flat'], cleared: 9000, dear: 4000, cash: 3500 } }), players: [scored] }, 'me')!.lines
   expect(told[0]).toMatch(/^£4,000 from One Question Loans cost you £1,600/) // the lesson, before anything can cut it off
+  expect(told[1]).toBe('The £9,000 borrowed from the bank and One Question Loans is written off.') // which leaves out the flat it has just named
   expect(told[2]).toMatch(/Your credit score drops by 150, so the bank charges you more\.$/)
   expect(hardshipOf(now({ freshStart: { sold: [], cleared: 0, cash: 3500 } }), 'me')?.lines).toHaveLength(1)
 })

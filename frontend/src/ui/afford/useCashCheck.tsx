@@ -26,9 +26,9 @@ export function useCashCheck({ price, me, monthly, stay, leftIsSaid }: Asked): R
   const tight = leftIsSaid ? null : tightNote(price, me, monthly, stay)
   if (!compare && !tight) return null
   return (
-    <div>
+    <>
       {compare && <CashAgainst has={`You have ${money(me.cash)}`} have={me.cash} need={price} />}
       {tight && <p className={text.quiet}>{tight}</p>}
-    </div>
+    </>
   )
 }

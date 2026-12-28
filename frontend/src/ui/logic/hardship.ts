@@ -9,8 +9,9 @@ import { listOf } from './words'
 export interface Hardship { title: string; lines: string[] }
 
 function startAgain(fresh: FreshStart, mine: boolean, who?: Player, loan?: DearLoan): Hardship {
+  const others = mine && loan ? fresh.sold.filter((name) => !loan.bought.includes(name)) : fresh.sold // the loan's own story names what it bought
   const lost = [
-    fresh.sold.length > 0 ? `${listOf(fresh.sold)} had to be sold` : '',
+    others.length > 0 ? `${listOf(others)} had to be sold` : '',
     fresh.cleared > 0 ? `the ${money(fresh.cleared)} borrowed ${fresh.dear === fresh.cleared ? `from ${DEAR_LENDER} ` : fresh.dear ? `from the bank and ${DEAR_LENDER} ` : 'from the bank '}is written off` : '',
   ].filter(Boolean).join(', and ')
   const marked = mine && who ? freshStartMark(who) : ''

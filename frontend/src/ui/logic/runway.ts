@@ -24,11 +24,10 @@ export function runwayNow({ loss, paydays }: Runway, deciding = false): string {
 export const runwayThen = ({ loss, paydays }: Runway) =>
   `You would lose ${money(loss)} a month. ${paydays === 0 ? 'Your savings would not cover one payday.' : `Your savings would last ${plural(paydays, 'payday')}.`}`
 
-/** What a fresh start takes. Every mention of one before it happens says all of this. */
-export const FRESH_START = 'what you bought is sold, what you borrowed is written off, you miss two turns and your credit score drops by up to 150, so bank loans can cost more'
+const FRESH_START = 'you get a fresh start: what you bought is sold, what you borrowed is written off, you miss two turns and lose up to 150 from your credit score'
 
 /** What happens when savings run out. With too little for the next payday, a loan nobody chose comes first. */
 export const runningOut = ({ paydays }: Runway) =>
   paydays === 0
-    ? `The bank makes you borrow what is missing. That adds to every month and takes 40 off your credit score. If you still cannot cover the month after, you get a fresh start: ${FRESH_START}.`
-    : `${paydays === 1 ? 'With that payday' : 'With the last of those paydays'} comes a fresh start: ${FRESH_START}. That is if nothing else comes up. A bill would bring it sooner.`
+    ? `First the bank makes you borrow the rest. That adds to every month and takes 40 off your credit score. If that is not enough, ${FRESH_START}.`
+    : `With ${paydays === 1 ? 'that payday' : 'the last of those paydays'}, ${FRESH_START}. Any bill brings it sooner.`

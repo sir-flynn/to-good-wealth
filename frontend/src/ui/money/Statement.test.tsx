@@ -76,7 +76,7 @@ it('shows a loan that cannot be carried: what it takes, how long savings last, a
   for (const said of [
     'You lose £500 a month. Your savings last 2 paydays.', 'Repay £1,000, save £200 a month', 'One Question Loans has to be repaid before any other loan.',
     'The bank will not lend you more today. Up to £1,000 from One Question Loans, at £200 a month for each £1,000.', 'Borrow £1,000 , £200 a month until repaid',
-    '£5,000 from One Question Loans has cost you £2,000 in 2 paydays so far. Corner flat made you £600 so far. That is £1,400 less than the loan cost.',
+    '£5,000 from One Question Loans has cost you £2,000 in 2 paydays so far. Corner flat made you £600 so far: £1,400 less than the loan cost.',
   ]) expect(page).toContain(said)
   expect(page).not.toMatch(/short of repaying/)
 })

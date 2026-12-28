@@ -17,8 +17,8 @@ test('leaves how long they last to the price while there is one to decide on', (
 })
 
 test('says what comes when they run out: a fresh start, or a loan nobody chose first', () => {
-  expect(runningOut({ loss: 240, paydays: 3 })).toMatch(/^With the last of those paydays comes a fresh start: .*credit score drops by up to 150.*A bill would bring it sooner\.$/)
-  expect(runningOut({ loss: 240, paydays: 0 })).toMatch(/^The bank makes you borrow what is missing\. .*takes 40 off your credit score\. .*fresh start/)
+  expect(runningOut({ loss: 240, paydays: 3 })).toMatch(/^With the last of those paydays, you get a fresh start: .*lose up to 150 from your credit score\. Any bill brings it sooner\.$/)
+  expect(runningOut({ loss: 240, paydays: 0 })).toMatch(/^First the bank makes you borrow the rest\. .*takes 40 off your credit score\. .*fresh start/)
 })
 
 test('counts a loan and what it buys', () => {

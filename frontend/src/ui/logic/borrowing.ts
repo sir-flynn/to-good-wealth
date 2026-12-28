@@ -32,15 +32,15 @@ export function borrowing(me: Player, amount: number): GameAction {
 export function lenders(me: Player, amount: number): string | null {
   const { bank, dear } = shareLoan(me, amount)
   if (dear === 0) return null
-  if (bank === 0) return `The bank will not lend this on your income, so it comes from ${DEAR_LENDER}.`
-  return `${money(dear)} of it from ${DEAR_LENDER}.`
+  if (bank === 0) return `The bank will not lend this on your income. ${DEAR_LENDER} will.`
+  return `${money(dear)} is from ${DEAR_LENDER}.`
 }
 
 /** What each lender charges for its part, and the terms of the dearer one. */
 export function aboutDear(me: Player, amount: number): string {
   const { bank, dear, bankCost, dearCost } = shareLoan(me, amount)
-  const split = bank > 0 ? `The bank lends you ${money(bank)} for ${money(bankCost)} a month. ` : ''
-  return `${split}${DEAR_LENDER} charges ${money(dearCost)} a month for ${money(dear)}. Paying that never makes the loan smaller: you owe all of it until you repay it, and before any other loan. It lends up to three months' salary, ${money(me.dear?.limit ?? 0)} for you, and asks nothing else.`
+  const split = bank > 0 ? `The bank charges ${money(bankCost)} a month for its ${money(bank)}. ` : ''
+  return `${split}${DEAR_LENDER} charges ${money(dearCost)}${split ? '' : ' a month'} for ${money(dear)}. That is only the cost: you owe all ${money(dear)} until you repay it, before any other loan. It lends three months' salary at most, ${money(me.dear?.limit ?? 0)} for you.`
 }
 
 /** Why nobody lends more than this. */

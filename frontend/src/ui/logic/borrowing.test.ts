@@ -22,9 +22,9 @@ test('the move says what would be owed to the dearer lender, and only then', () 
 
 test('says who lends what, once the bank will not lend it all', () => {
   expect(lenders(me, 8000)).toBeNull()
-  expect(lenders(stretched, 7000)).toBe('£3,000 of it from One Question Loans.')
-  expect(lenders(player({ finances: { ...me.finances, cashflow: 0 } }), 2000)).toBe('The bank will not lend this on your income, so it comes from One Question Loans.')
-  expect(aboutDear(stretched, 7000)).toMatch(/^The bank lends you £4,000 for £400 a month\. One Question Loans charges £600 a month for £3,000\. Paying that never makes the loan smaller/)
+  expect(lenders(stretched, 7000)).toBe('£3,000 is from One Question Loans.')
+  expect(lenders(player({ finances: { ...me.finances, cashflow: 0 } }), 2000)).toBe('The bank will not lend this on your income. One Question Loans will.')
+  expect(aboutDear(stretched, 7000)).toMatch(/^The bank charges £400 a month for its £4,000\. One Question Loans charges £600 for £3,000\. That is only the cost: you owe all £3,000 until you repay it/)
   expect(aboutDear(player({ finances: { ...me.finances, cashflow: 0 } }), 2000)).toMatch(/^One Question Loans charges £400 a month for £2,000\./)
 })
 

@@ -53,12 +53,12 @@ export function RollStage({ me, state, act, busy }: Props) {
         </ButtonRow>
       }
     >
+      {borrowed && <p className={text.quiet}>{borrowed}</p>}
       <Decisions state={state} me={me} act={act} busy={busy} />
       {justEscaped && <EscapeNote me={me} />}
       {boosted && <p className={text.note}>{EXTRA_DICE} Choose how many to roll.</p>}
       <RateNews state={state} me={me} />
       {famous && <p className={text.note}>{famous}</p>}
-      {borrowed && <p className={text.body}>{borrowed}</p>}
       {!deciding && !famous && !borrowed && <p className={text.body}>{rollHint(me, state)}</p>}
       <FameNews state={state} me={me} />
       <PartnerNews state={state} me={me} />

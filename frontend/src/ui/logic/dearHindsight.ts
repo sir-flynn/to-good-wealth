@@ -24,7 +24,7 @@ function cameOf({ bought, brought, cost, bankCost = 0, lost = 0, sold, ended }: 
   const ahead = brought - cost - bankCost
   const loans = bankCost > 0 ? 'the loans' : 'the loan'
   const verdict = ahead === 0 ? `exactly what ${loans} cost` : `${money(Math.abs(ahead))} ${ahead > 0 ? 'more' : 'less'} than ${loans} cost`
-  return ` ${things} ${made(brought)}${soFar}. That is ${verdict}.`
+  return ` ${things} ${made(brought)}${soFar}: ${verdict}.`
 }
 
 /** What a loan from the dearer lender cost, with anything the bank lent for the same thing, and what came of it. */

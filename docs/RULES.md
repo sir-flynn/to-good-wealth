@@ -99,11 +99,15 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   - The payment is a monthly expense like any other: it raises a redundancy bill, holds a player back from The Good Life, and lowers what the bank lends.
   - To the credit score, asking is asking for a loan and its payment counts towards the 60%. A payday met while owing it is one of owing others. Clearing it is worth 0.
   - A fresh start writes it off. Leaving The Grind does not: it is paid out of the first payday in The Good Life, which always covers it.
+  - What it costs each month never reduces what is owed, and that is said before pressing. Savings that cover at least the next payday last exactly as many paydays as the
+    player is told, if nothing else happens. If they do not cover it, the bank's compulsory loan comes first, and a fresh start only if that is not enough.
   - `dear` on each player holds the most it lends them (`limit`), what is left of that (`room`), its price, the loan now owed (`now`) and the last four (`past`). Each loan has
     what was lent, what it cost over how many paydays, and what came of it: the properties, businesses and shares bought from the card it was taken out for, and what they
-    have paid since. That is followed after the loan has gone, and counts what a sale made or lost.
-  - Over 8,000 games of two, somebody who says yes to everything and borrows for it from anybody wins 34% against careful play. Of their loans that lost money every month, 70% ended
-    in a fresh start and 30% were repaid. Bots that top up a good deal there win 52% against bots that never do. Going under on purpose to have it written off loses.
+    have paid since. That is followed after the loan has gone, and counts what a sale made or lost, and whatever had been put in when a fresh start takes it (`lost`).
+    `bank` and `bankCost` are what the bank lent for the same thing and has charged for it, so that nothing looks cheaper than it was.
+  - Over 8,000 games of two, somebody who says yes to everything and borrows for it from anybody wins 34% against careful play. Of their loans that lost money every month, 72% ended
+    in a fresh start. Bots that top up a good deal there win about as often as bots that never do (51% over 8,000 games). Going under on purpose to have it written off loses, even
+    for somebody who first has the bank clear the debts that a fresh start would leave: they win 42%.
 - **Interest rates**: the Bank of Middling's rate opens at 4% and stays between 2% and 6%. The home mortgage costs that plus 2% a year
   and the bank loan that plus 6% a month, so at 4% both are as printed. Other loans never change. Every 4 rounds of the table, from round 5,
   the bank raises its rate by a point, holds it or cuts it by a point. A change takes no cash: it shows in the next payday.

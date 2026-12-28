@@ -67,14 +67,14 @@ describe('a price', () => {
     const html = page(garage, player({ cash: 3600, finances: earning(450) }))
     expect(unavailable(html)).toEqual(['Buy it, £8,400 short'])
     for (const said of [
-      'Borrow £9,000, £1,400 a month until repaid', '£5,000 of it from One Question Loans.',
+      'Borrow £9,000, £1,400 a month until repaid', '£5,000 is from One Question Loans.',
       'The loan costs £300 more than it pays.',
     ]) expect(words(html)).toContain(said)
   })
 
   it('that would leave somebody losing money says how much, and how long their savings would last', () => {
     const me = player({ cash: 7600, finances: earning(0) })
-    expect(read(garage, me)).toMatch(/The bank will not lend this on your income, so it comes from One Question Loans\. .*Borrow £5,000, £1,000 a month until repaid/)
+    expect(read(garage, me)).toMatch(/The bank will not lend this on your income\. One Question Loans will\. .*Borrow £5,000, £1,000 a month until repaid/)
     expect(read({ ...garage, cashflow: 700 }, me)).toContain('You would lose £300 a month. Your savings would last 2 paydays.')
     expect(read({ ...garage, cashflow: 200 }, me)).toContain('You would lose £800 a month. Your savings would not cover one payday.')
     expect(read(garage, player({ cash: 7600, finances: earning(0) }))).not.toMatch(/bad idea|should|careful/i)
