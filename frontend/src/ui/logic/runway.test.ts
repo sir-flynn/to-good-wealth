@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { runwayNow, runwayOf, runwayThen } from './runway'
+import { runningOut, runwayNow, runwayOf, runwayThen } from './runway'
 import { player } from './testState'
 
 const losing = (cash: number, cashflow = -240, pension = 0) => player({ cash, finances: { passive: 0, income: 0, expenses: 0, cashflow, pension } })
@@ -9,6 +9,16 @@ test('says how many paydays savings last for somebody losing money', () => {
   expect(runwayOf(losing(720))).toEqual({ loss: 240, paydays: 3 })
   expect(runwayNow(runwayOf(losing(300))!)).toBe('You lose £240 a month. Your savings last 1 payday.')
   expect(runwayNow(runwayOf(losing(200))!)).toBe('You lose £240 a month. Your savings do not cover the next payday.')
+})
+
+test('leaves how long they last to the price while there is one to decide on', () => {
+  expect(runwayNow(runwayOf(losing(8160))!, true)).toBe('You lose £240 a month.')
+  expect(runwayNow(runwayOf(losing(200))!, true)).toMatch(/do not cover the next payday/)
+})
+
+test('says what comes when they run out: a fresh start, or a loan nobody chose first', () => {
+  expect(runningOut({ loss: 240, paydays: 3 })).toMatch(/^With the last of those paydays comes a fresh start: .*credit score drops by up to 150.*A bill would bring it sooner\.$/)
+  expect(runningOut({ loss: 240, paydays: 0 })).toMatch(/^The bank makes you borrow what is missing\. .*takes 40 off your credit score\. .*fresh start/)
 })
 
 test('counts a loan and what it buys', () => {

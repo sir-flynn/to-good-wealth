@@ -21,7 +21,7 @@ export function MoneyPanel({ state, me, open }: Props) {
         <span className={text.figure}>{money(me.cash)}</span>
         <CashNote me={me} />
       </p>
-      <Runway me={me} />
+      <Runway state={state} me={me} />
       {me.ring === 'inner' ? <GrindProgress me={me} /> : me.fame ? <FameProgress state={state} me={me} fame={me.fame} /> : <GoodLifeProgress state={state} me={me} />}
       <div className={styles.buttons}>
         <Button onClick={() => open('statement')}>{me.ring === 'inner' ? 'Money and loans' : 'Money'}</Button>

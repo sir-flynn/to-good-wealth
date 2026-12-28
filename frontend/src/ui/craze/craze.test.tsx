@@ -48,7 +48,7 @@ describe('a turn of fame', () => {
     expect(setUp.attributes).toContain('aria-disabled="true"')
     expect(setUp.words).toContain('£600 short')
     expect(sofas.attributes).not.toContain('disabled="true"')
-    expect(borrow.words).toBe('Borrow £1,000 for £100 a month')
+    expect(borrow.words).toBe('Borrow £1,000, £100 a month until repaid')
     const outside = words(panel({ ...poor, ring: 'outer' }, { card: asked }))
     expect(outside).toContain('There are no loans in The Good Life.')
     expect(outside).not.toContain('Borrow')

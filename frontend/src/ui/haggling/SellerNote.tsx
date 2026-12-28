@@ -11,12 +11,12 @@ const READING =
 const bringIntoView = (reply: HTMLElement | null) => reply?.scrollIntoView({ block: 'center' })
 
 /** Who is selling, how they took an offer and, once it is settled, how low they would have gone. */
-export function SellerNote({ card, mine }: { card: Card; mine: boolean }) {
+export function SellerNote({ card, mine, short }: { card: Card; mine: boolean; /** Of the price, so what the thing pays matters more than who is selling. */ short: boolean }) {
   if (!card.seller) return null
   const result = outcome(card)
   const hindsight = mine && sellerHindsight(card)
   return (
-    <div className={styles.seller}>
+    <div className={`${styles.seller} ${short && !card.haggle ? styles.later : ''}`}>
       <p className={text.quiet}>{card.seller}<Explain about="the seller telling you">{READING}</Explain></p>
       {card.haggle && <p ref={bringIntoView} className={text.body}>{card.haggle.reply}</p>}
       {result && <p className={text.note}>{result}</p>}

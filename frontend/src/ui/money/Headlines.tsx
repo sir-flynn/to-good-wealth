@@ -33,7 +33,7 @@ export function Headlines({ state, me, onShowDream }: Props) {
         />
         <HeadlineProgress state={state} me={me} onShowDream={onShowDream} />
       </div>
-      <Runway me={me} />
+      <Runway state={state} me={me} />
     </>
   )
 }

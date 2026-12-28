@@ -87,9 +87,12 @@ export interface DearLoan {
   lent: number
   cost: number // paid for it so far, besides the loan itself
   paydays: number // on which that was paid
+  bank?: number // lent by the bank for the same thing
+  bankCost?: number // paid for that, until this loan has ended and the thing has gone
   bought: string[] // from the cards it was taken out for: properties, businesses and shares
-  brought: number // paid by those so far and, for any sold, what the sale made or lost
-  sold?: boolean // all of those have been sold or closed down
+  brought: number // paid by those so far and, for any sold or lost, what that made or cost
+  lost?: number // the part of that put into whatever went in a fresh start
+  sold?: boolean // none of those is left: sold, closed down or gone in a fresh start
   ended?: 'repaid' | 'left' | 'freshStart' // 'left' is out of the first payday in The Good Life
 }
 

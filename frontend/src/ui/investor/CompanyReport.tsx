@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { money } from '../../net/money'
 import type { GameState, Listing, Player } from '../../net/protocol'
+import { BorrowLink } from '../afford/BorrowLink'
 import { CashCheck } from '../afford/CashCheck'
 import { Purchase } from '../afford/Purchase'
 import { Button } from '../common/Button'
@@ -9,6 +10,7 @@ import { QuantityStepper } from '../common/QuantityStepper'
 import { Section } from '../common/Section'
 import text from '../common/text.module.css'
 import { figures, latest, stakeIn, stakeLine } from '../logic/investing'
+import { bankOpen } from '../logic/loans'
 import { maxShares, stepFor } from '../logic/shares'
 import type { ActionSender } from '../turn/useAction'
 import styles from './InvestorReports.module.css'
@@ -64,19 +66,22 @@ function Buy({ company, state, me, act, busy }: Omit<Props, 'open'>) {
   }
   return (
     <Trade verb="Buy" max={max} start={Math.max(1, Math.floor(max / 4))} price={company.price} busy={busy}
-      onTrade={(qty) => act({ type: 'invest', companyId: company.id, qty })} />
+      onTrade={(qty) => act({ type: 'invest', companyId: company.id, qty })}>
+      {bankOpen(state, me) && <BorrowLink me={me} busy={busy} />}
+    </Trade>
   )
 }
 
-interface TradeProps { verb: 'Buy' | 'Sell'; max: number; start: number; price: number; busy: boolean; onTrade: (qty: number) => void }
+interface TradeProps { verb: 'Buy' | 'Sell'; max: number; start: number; price: number; busy: boolean; onTrade: (qty: number) => void; children?: ReactNode }
 
-function Trade({ verb, max, start, price, busy, onTrade }: TradeProps) {
+function Trade({ verb, max, start, price, busy, onTrade, children }: TradeProps) {
   const [wanted, setWanted] = useState(start)
   const qty = Math.min(wanted, max)
   return (
     <div className={styles.trade}>
       <QuantityStepper label={`Shares to ${verb.toLowerCase()}`} value={qty} max={max} step={stepFor(max)} onChange={setWanted} />
       <Button disabled={busy} onClick={() => onTrade(qty)}>{verb} {qty.toLocaleString('en-GB')} for {money(qty * price)}</Button>
+      {children}
     </div>
   )
 }

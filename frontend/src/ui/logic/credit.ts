@@ -48,6 +48,18 @@ export function nextBand(player: Player): string {
   return `${gain} ${paydays === 1 ? 'One payday' : `${paydays} paydays`} without being forced to borrow will do it.`
 }
 
+const FRESH_START = 150 // points, for losing everything
+const LOWEST_SCORE = 240
+
+/** What a fresh start takes off somebody's score, and whether the bank then charges them more. */
+export function freshStartMark(player: Player): string {
+  if (!player.credit) return ''
+  const { score } = player.credit
+  const after = Math.max(LOWEST_SCORE, score - FRESH_START)
+  if (after === score) return ''
+  return `Your credit score drops by ${score - after}${bandOf(after) === bandOf(score) ? '' : ', so the bank charges you more'}.`
+}
+
 export interface Mark { key: string; why: string; /** The bank's thoughts on it. */ more: string; change: number }
 
 /** What moved the score, newest first. The same habit several times running is said once, with what it came to. */

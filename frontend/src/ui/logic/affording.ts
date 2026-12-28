@@ -1,14 +1,19 @@
 import { money } from '../../net/money'
 import type { Player } from '../../net/protocol'
 import { shareLoan } from './borrowing'
-import { paydayCost } from './runway'
+import { paydayCost, runwayOf } from './runway'
+import { plural } from './words'
 
-/** A quiet word where saying yes takes most of the cash and leaves less than a month of expenses, or less than the next payday takes. It says nothing about whether it is worth it. */
-export function tightNote(price: number, me: Player, monthly = 0): string | null {
+const SOON = 12 // paydays. Savings that last longer than this are no worry yet
+
+/** A quiet word where saying yes takes most of the cash and leaves less than a month of expenses, or savings that will run out. It says nothing about whether it is worth it, nor how long savings last on a hotel stay, whose bill has yet to start. */
+export function tightNote(price: number, me: Player, monthly = 0, stay = false): string | null {
   const left = me.cash - price
   if (me.ring !== 'inner' || price <= 0 || left < 0) return null
   const due = paydayCost(me, monthly)
   if (due > left) return `Leaves you ${money(left)}, and payday takes ${money(due)}.`
+  const runway = runwayOf(me, { cash: -price, monthly })
+  if (!stay && runway && runway.paydays <= SOON) return `Leaves you ${money(left)}, which lasts ${plural(runway.paydays, 'payday')} at ${money(runway.loss)} a month.`
   if (left < price && left < me.finances.expenses) return `Leaves you ${money(left)}.`
   return null
 }

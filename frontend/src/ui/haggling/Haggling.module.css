@@ -4,6 +4,13 @@
   gap: 4px;
 }
 
+/* Where height is short, a loan's terms leave room for only a line or two of the card. */
+@media (max-height: 500px), (orientation: portrait) and (max-height: 700px) {
+  .later {
+    order: 1;
+  }
+}
+
 .offers {
   display: flex;
   flex-direction: column;

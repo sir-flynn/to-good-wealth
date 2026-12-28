@@ -7,7 +7,7 @@ import { offerCopy } from '../logic/cardCopy'
 import { cashNeeded, monthlyGain } from '../logic/cardMoney'
 import type { ActionSender } from '../turn/useAction'
 
-interface Props extends ActionSender { card: Card; state: GameState; me: Player; children: ReactNode; /** Yes and no look alike, where which is wiser is for the player to work out. */ even?: boolean }
+interface Props extends ActionSender { card: Card; state: GameState; me: Player; children: ReactNode; /** An offer for less is being chosen. */ talking?: boolean; /** Yes and no look alike, where which is wiser is for the player to work out. */ even?: boolean }
 
 /** A yes-or-no card. The button that says no comes in as children. */
 export function Offer({ card, me, act, even, children, ...rest }: Props) {
@@ -18,7 +18,7 @@ export function Offer({ card, me, act, even, children, ...rest }: Props) {
   return (
     <>
       {reward && <p className={text.quiet}>{reward}</p>}
-      <Purchase {...rest} even={even || giving} price={price} monthly={monthlyGain(card)} label={accept} onBuy={() => act({ type: 'buy' })} me={me} act={act}>
+      <Purchase {...rest} even={even || giving} price={price} monthly={monthlyGain(card)} stay={card.kind === 'residency'} label={accept} onBuy={() => act({ type: 'buy' })} me={me} act={act}>
         {children}
       </Purchase>
     </>

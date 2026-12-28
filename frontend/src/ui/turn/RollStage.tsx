@@ -7,12 +7,12 @@ import { InsuranceNews } from '../insurance/InsuranceNews'
 import { InvestorNews } from '../investor/InvestorNews'
 import { crazeHint } from '../logic/craze'
 import { creditNews } from '../logic/credit'
+import { dearNews } from '../logic/dearHindsight'
 import { isCrowded, openDecisions } from '../logic/decisions'
 import { diceChoices, EXTRA_DICE } from '../logic/dice'
 import { repayHint, rollHint } from '../logic/hints'
 import { loanHint } from '../logic/loanHint'
 import { pensionHint } from '../logic/pension'
-import { DearNews } from '../money/DearNews'
 import { RateNews } from '../rates/RateNews'
 import { HotelNews } from '../residency/HotelNews'
 import { PartnerNews } from '../romance/PartnerNews'
@@ -30,6 +30,7 @@ export function RollStage({ me, state, act, busy }: Props) {
   const boosted = me.boostTurns > 0
   const justEscaped = me.escapedTurn === state.turnNo
   const credit = me.ring === 'inner' && creditNews(me, state)
+  const borrowed = dearNews(state, me)
   const repay = repayHint(me)
   const famous = crazeHint(me)
   const pension = pensionHint(me)
@@ -57,12 +58,12 @@ export function RollStage({ me, state, act, busy }: Props) {
       {boosted && <p className={text.note}>{EXTRA_DICE} Choose how many to roll.</p>}
       <RateNews state={state} me={me} />
       {famous && <p className={text.note}>{famous}</p>}
-      {!deciding && !famous && <p className={text.body}>{rollHint(me, state)}</p>}
+      {borrowed && <p className={text.body}>{borrowed}</p>}
+      {!deciding && !famous && !borrowed && <p className={text.body}>{rollHint(me, state)}</p>}
       <FameNews state={state} me={me} />
       <PartnerNews state={state} me={me} />
       <HotelNews state={state} me={me} />
       <InsuranceNews state={state} me={me} />
-      <DearNews state={state} me={me} />
       {credit && <p className={text.quiet}>{credit}</p>}
       {!deciding && !introduce && repay && <p className={text.quiet}>{repay}</p>}
       {introduce && <p className={text.quiet}>{loans}</p>}

@@ -30,7 +30,7 @@ export function HaggleOffer({ card, state, me, act, busy, children }: Props) {
           ))}
         </div>
       )}
-      <Offer card={card} state={state} me={me} act={act} busy={busy}>
+      <Offer card={card} state={state} me={me} act={act} busy={busy} talking={open !== null}>
         <Button aria-expanded={open !== null} disabled={busy} onClick={() => toggle('offers')}>{open ? 'No offer' : 'Make an offer'}</Button>
         {children}
       </Offer>

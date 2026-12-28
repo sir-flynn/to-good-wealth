@@ -26,6 +26,10 @@
   font-size: 15px;
 }
 
+.note:empty {
+  display: none;
+}
+
 /* An explanation opens upwards, since the choices below reach the edge of the panel. */
 
 .note [role='tooltip'] {
@@ -40,6 +44,11 @@
 
 /* Where height is short, slimmer buttons leave room for another fact. */
 @media (max-height: 720px) {
+  .note {
+    font-size: 14px;
+    line-height: 1.3;
+  }
+
   .row > button {
     padding: 3px 8px;
   }

@@ -5,6 +5,7 @@ import { ProgressBar } from '../common/ProgressBar'
 import text from '../common/text.module.css'
 import type { OpenPanel } from '../panels'
 import { useLayout } from '../useLayout'
+import { isDeciding } from '../logic/cardMoves'
 import { barOf } from '../logic/progress'
 import { runwayNow, runwayOf } from '../logic/runway'
 import { CashNote } from './CashNote'
@@ -37,7 +38,7 @@ export function MoneyButton({ state, me, open }: Props) {
           <ProgressBar value={progress.value} label="Progress" />
         </span>
       )}
-      {runway ? <span className={styles.runway}>{runwayNow(runway)}</span> : !me.fame && <CashNote me={me} />}
+      {runway ? <span className={styles.runway}>{runwayNow(runway, isDeciding(state, me))}</span> : !me.fame && <CashNote me={me} />}
     </button>
   )
 }

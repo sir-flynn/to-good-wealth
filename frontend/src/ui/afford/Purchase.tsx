@@ -3,12 +3,10 @@ import { money } from '../../net/money'
 import type { GameState, Player } from '../../net/protocol'
 import { ButtonRow } from '../common/ButtonRow'
 import { shortfall } from '../logic/borrowing'
-import { bankOpen } from '../logic/loans'
 import type { ActionSender } from '../turn/useAction'
-import { BorrowButton } from './BorrowButton'
+import { BorrowRest } from './BorrowRest'
 import { BuyButton } from './BuyButton'
-import { Ceiling } from './Ceiling'
-import { LoanTerms } from './LoanTerms'
+import { GapNote } from './GapNote'
 
 interface Props extends ActionSender {
   price: number
@@ -19,6 +17,10 @@ interface Props extends ActionSender {
   me: Player
   /** What it pays or costs each month, to set beside a loan. */
   monthly?: number
+  /** A hotel, whose bill comes with every payday but the first. */
+  stay?: boolean
+  /** While an offer for less is being chosen, since a loan's terms are for this price. */
+  talking?: boolean
   /** Anything else it takes that the player does not have yet. */
   lacking?: string | null
   /** Yes and no look alike. */
@@ -28,7 +30,7 @@ interface Props extends ActionSender {
 }
 
 /** Everything with a price is bought here: yes, a loan for whatever is missing with what it would do, and the other choices. */
-export function Purchase({ price, label, onBuy, state, me, act, busy, monthly = 0, lacking, even, children }: Props) {
+export function Purchase({ price, label, onBuy, state, me, act, busy, monthly, stay, talking, lacking, even, children }: Props) {
   const buy = useRef<HTMLButtonElement>(null)
   const gap = shortfall(price, me, state)
   const canBuy = !gap && !lacking
@@ -40,11 +42,11 @@ export function Purchase({ price, label, onBuy, state, me, act, busy, monthly = 
     could.current = canBuy
   }, [canBuy])
 
-  const note = gap && (gap.inReach ? <LoanTerms me={me} amount={gap.borrow} price={price} monthly={monthly} /> : <Ceiling me={me} short={gap.short} />)
+  const note = gap && !talking && <GapNote gap={gap} me={me} price={price} monthly={monthly} stay={stay} />
   return (
     <ButtonRow note={note}>
       <BuyButton ref={buy} primary={!even} lacking={gap ? `${money(gap.short)} short` : lacking} disabled={busy} onClick={onBuy}>{label}</BuyButton>
-      {gap && bankOpen(state, me) && <BorrowButton amount={gap.borrow} inReach={gap.inReach} me={me} act={act} busy={busy} />}
+      {gap && <BorrowRest gap={gap} state={state} me={me} act={act} busy={busy} />}
       {children}
     </ButtonRow>
   )

@@ -12,12 +12,12 @@ import { borrowLimit, LOAN_STEP, monthlyPayment } from '../logic/loans'
 import { runwayOf } from '../logic/runway'
 import type { ActionSender } from '../turn/useAction'
 
-/** Any amount that somebody would lend, with who that is and what it would do to every month. */
+/** Any amount that somebody would lend. Who that is and what it would do to every month stand above the button, to be passed on the way to it. */
 export function BorrowForm({ me, canBank, act, busy }: ActionSender & { me: Player; canBank: boolean }) {
   const most = mostToBorrow(me)
   const [wanted, setWanted] = useState(LOAN_STEP)
   const amount = Math.min(wanted, most)
-  const { monthly } = shareLoan(me, amount)
+  const { dear, monthly } = shareLoan(me, amount)
   const runway = runwayOf(me, { cash: amount, monthly: -monthly })
 
   if (most === 0) return <p className={text.quiet}>{ceiling(me)}</p>
@@ -27,12 +27,9 @@ export function BorrowForm({ me, canBank, act, busy }: ActionSender & { me: Play
       {!canBank ? <p className={text.quiet}>You can borrow on your own turn.</p> : (
         <>
           <QuantityStepper label="Amount to borrow" value={amount} max={most} unit={LOAN_STEP} onChange={setWanted} />
-          <BorrowButton amount={amount} inReach me={me} act={act} busy={busy} />
-          <p className={text.quiet}>
-            <Lenders me={me} amount={amount} />
-            {runway && <RunwayThen runway={runway} />}
-            {askingCost(me)}
-          </p>
+          {(dear > 0 || runway) && <p className={text.quiet}><Lenders me={me} amount={amount} />{runway && <RunwayThen runway={runway} />}</p>}
+          <BorrowButton amount={amount} me={me} act={act} busy={busy} />
+          <p className={text.quiet}>{askingCost(me)}</p>
         </>
       )}
     </>

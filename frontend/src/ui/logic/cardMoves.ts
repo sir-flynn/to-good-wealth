@@ -1,6 +1,6 @@
 import type { Card, GameState, Holding, Player } from '../../net/protocol'
 import { offerCopy } from './cardCopy'
-import { isOffer } from './cardMoney'
+import { cashNeeded, isOffer } from './cardMoney'
 import { lost } from './haggling'
 import { sellable } from './offers'
 import { dreamOf } from './progress'
@@ -32,3 +32,7 @@ export function cardMoves(card: Card, state: GameState, me: Player): CardMoves {
   const finish = accept ? offerCopy(card, me).decline : sells.length > 0 && !bought ? (sells.length === 1 && card.kind === 'market' ? 'Keep it' : 'Keep them') : 'Continue'
   return { accept, sells, finish }
 }
+
+/** Whether a price stands in front of this player, waiting for a yes or no. */
+export const isDeciding = (state: GameState, me: Player) =>
+  state.phase === 'card' && state.card !== null && cardMoves(state.card, state, me).accept !== null && cashNeeded(state.card) > 0

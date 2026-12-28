@@ -28,19 +28,24 @@ export function borrowing(me: Player, amount: number): GameAction {
   return { type: 'borrow', amount, ...(dear > 0 && { owed: dearOwed(me) + dear }) }
 }
 
-/** Who lends what, for a loan the bank will not give all of. */
+/** Who lends it, for a loan the bank will not give all of. The button beside it has what it costs in all. */
 export function lenders(me: Player, amount: number): string | null {
-  const { bank, dear, bankCost, dearCost } = shareLoan(me, amount)
+  const { bank, dear } = shareLoan(me, amount)
   if (dear === 0) return null
-  if (bank === 0) return `The bank says no. ${DEAR_LENDER} says yes, for ${money(dearCost)} a month.`
-  return `Bank: ${money(bank)} for ${money(bankCost)} a month. ${DEAR_LENDER}: ${money(dear)} for ${money(dearCost)}.`
+  if (bank === 0) return `The bank will not lend this on your income, so it comes from ${DEAR_LENDER}.`
+  return `${money(dear)} of it from ${DEAR_LENDER}.`
 }
 
-export const aboutDear = (me: Player) =>
-  `They lend up to three months' salary, ${money(me.dear?.limit ?? 0)} for you, and ask nothing else. Each ${money(LOAN_STEP)} costs ${money(dearPrice(me))} a month. They have to be repaid before any other loan.`
+/** What each lender charges for its part, and the terms of the dearer one. */
+export function aboutDear(me: Player, amount: number): string {
+  const { bank, dear, bankCost, dearCost } = shareLoan(me, amount)
+  const split = bank > 0 ? `The bank lends you ${money(bank)} for ${money(bankCost)} a month. ` : ''
+  return `${split}${DEAR_LENDER} charges ${money(dearCost)} a month for ${money(dear)}. Paying that never makes the loan smaller: you owe all of it until you repay it, and before any other loan. It lends up to three months' salary, ${money(me.dear?.limit ?? 0)} for you, and asks nothing else.`
+}
 
 /** Why nobody lends more than this. */
 export function ceiling(me: Player): string {
+  if (!me.dear) return 'The bank stops at what your income can carry.' // an older server has nobody else
   if (mostToBorrow(me) === 0) return `Nobody will lend you more today. You owe ${DEAR_LENDER} ${money(dearOwed(me))}, which is three months' salary and the most they lend. The bank stops at what your income can carry. Repay some, or earn more each month.`
   return `The bank stops at what your income can carry, and ${DEAR_LENDER} at three months' salary, ${money(me.dear?.limit ?? 0)}.`
 }
