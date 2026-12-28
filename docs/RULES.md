@@ -28,7 +28,7 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   first gives up all of the excess, an ordinary one half and a firm one none. An offer they can take is accepted. Below that, each percent short adds 5% (at most
   90%) to the chance that they sell to somebody else, which ends the deal. Otherwise they meet the player 40-80% of the way from the asking price to their
   lowest, or hold firm if they have no room. The player may then buy at the new price or leave it. A discount comes off the deposit first, down to half of it,
-  and only the rest comes off the mortgage. The monthly figure stays the same. Haggling by the clue wins about 57% of games against the same play without it. Their lowest price is sent only once the deal is bought or lost (`floor`), or in the log after a haggle that ends in no sale.
+  and only the rest comes off the mortgage. The monthly figure stays the same. Against the same play without it, haggling by the clue wins about 57% of games for a sharp player and 65% for a bot. Their lowest price is sent only once the deal is bought or lost (`floor`), or in the log after a haggle that ends in no sale.
 - **Market**: a buyer pays `mult`% of the asset's `worth` for a class of asset. Any holder may sell; they get offer - mortgage (never below 0).
 - **Company**: with no business of your own, a small one is offered. Otherwise a card for one of yours, drawn for its stage:
   start-up, growing or listed. Two are offers. *Grow*: pay 25% of its price, and it earns 60% more and is worth half as much again.
@@ -244,9 +244,9 @@ the most points wins. `scores` holds them, best first, from the first dream onwa
 - your reputation, once you have your dream;
 - 20 for giving the Plain Bill to everybody (`lasting`).
 
-Level scores go to the better reputation, then the earlier dream, then the most cash. Over 600 bot games at each size, the first player to their dream also wins 96% of the
-time with two players, 91% with three, 89% with four and 85% with six. They are about 100 points ahead on the day they buy it, and nobody has won without a dream. Of the
-players already in The Good Life that day 42% still get theirs, so they are pointed at it. Of those still in The Grind only 1.2% do, while 47% leave it and 86% earn another
+Level scores go to the better reputation, then the earlier dream, then the most cash. Over 600 bot games at each size, the first player to their dream also wins 95% of the
+time with two players, 93% with three, 88% with four and 83% with six. They are about 100 points ahead on the day they buy it, and nobody has won without a dream. Of the
+players already in The Good Life that day 40% still get theirs, so they are pointed at it. Of those still in The Grind only 1.1% do, while 52% leave it and 86% earn another
 stamp, so they are pointed at those instead. Nobody is offered points that the turns they have left cannot bring. Once a player has their dream, only reputation still moves
 their points, apart from a stamp now and then for one staying in a hotel.
 
@@ -265,5 +265,5 @@ has passed. From then on the goal, their points and place, and the rounds left s
 `roll` -> (inner opportunity: `choose`) -> `card` -> next player's `roll`. Every landing produces a card, including payday.
 In `card`, `waiting` lists players who still have to respond: the current player, plus holders who could sell. Each may act, then
 sends `done`. When `waiting` is empty the turn passes. A skipped turn is logged and passed automatically.
-Target length: every game is won, none stalls, and nine games in ten take under 95 turns each. Bots take a median of 73 turns each with two
-players, 65 with four and 62 with six, over 600 games of each.
+Target length: every game is won, none stalls, and nine games in ten take under 85 turns each. Bots take a median of 65 turns each with two
+players, 57 with four and 54 with six, over 600 games of each.

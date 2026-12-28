@@ -3,6 +3,7 @@ package game
 import (
 	"fmt"
 	"maps"
+	"math"
 	"math/rand/v2"
 	"slices"
 	"testing"
@@ -172,9 +173,7 @@ func TestBotGamesAreBalanced(t *testing.T) {
 			t.Logf("first to a dream won %d%%; dreams a game %.1f; marriages %.1f; styles %v; reputation median %d, p10 %d, p90 %d",
 				firsts*100/games, float64(dreams)/float64(games), float64(married)/float64(games), styles, median(reputations), reputations[len(reputations)/10], reputations[len(reputations)*9/10])
 			t.Logf("somebody became famous in %.1f%% of games: %v", float64(crazes)*100/float64(games), endings)
-			if crazes*100 < games*20 || crazes*100 > games*27 {
-				t.Errorf("fifteen minutes of fame came in %d of %d games, want 20 to 27%%", crazes, games)
-			}
+			checkFame(t, crazes, games)
 			if won*100 < games*98 {
 				t.Errorf("too many stalled games: only %d of %d were won", won, games)
 			}
@@ -184,6 +183,15 @@ func TestBotGamesAreBalanced(t *testing.T) {
 			checkDreamOdds(t, wins, picks)
 			checkSeatOdds(t, seats)
 		})
+	}
+}
+
+// checkFame allows for luck: over 9,000 games of each size it comes in 25 to 26%, but over a few hundred that alone can look like 28%.
+func checkFame(t *testing.T, crazes, games int) {
+	t.Helper()
+	luck := 3 * math.Sqrt(0.25*0.75/float64(games))
+	if rate := float64(crazes) / float64(games); rate < 0.20-luck || rate > 0.27+luck {
+		t.Errorf("fifteen minutes of fame came in %d of %d games, want 20 to 27%%, give or take %.1f", crazes, games, luck*100)
 	}
 }
 
