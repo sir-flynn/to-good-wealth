@@ -19,7 +19,7 @@ export function CreditScore({ me, credit }: { me: Player; credit: Credit }) {
         <p className={styles.line}><strong>{bandOf(credit.score).name}</strong><span className={text.figure}>{credit.score}</span></p>
         <ProgressBar value={credit.score / TOP_SCORE} label="Credit score" />
       </div>
-      <p>{money(monthlyPayment(me, LOAN_STEP))} a month for each {money(LOAN_STEP)} you borrow</p>
+      <p>{money(monthlyPayment(me, LOAN_STEP))} a month for each {money(LOAN_STEP)} from the bank</p>
       {worth && <p className={text.note}>{worth}</p>}
       <p className={text.quiet}>{nextBand(me)}</p>
       {advice && <p className={text.quiet}>{advice}</p>}

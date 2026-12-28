@@ -21,6 +21,8 @@ const (
 	// Each percent of the asking price that an offer falls below the seller's lowest adds this much to the chance of losing the deal.
 	walkPerPercent = 5
 	walkMost       = 90
+
+	leastDepositPercent = 50 // how much of the deposit a discount leaves to pay
 )
 
 var moods = []string{moodEager, moodOrdinary, moodFirm}
@@ -147,9 +149,11 @@ func walkChance(asked, floor, offer int) int {
 	return min(walkMost, (floor-offer)*100*walkPerPercent/asked)
 }
 
-// reprice shrinks the deposit and the mortgage by the same share. What it pays each month does not change.
+// reprice takes a discount off the deposit first, down to half of it, and only the rest off the mortgage. What it pays each month
+// does not change. frontend/src/ui/logic/haggling.ts mirrors this, to show the new deposit beside each offer.
 func (c *Card) reprice(price int) {
-	c.Cost = tens(c.Cost * price / c.Price)
+	least := tens(c.Cost * leastDepositPercent / 100)
+	c.Cost = min(price, max(least, c.Cost-(c.Price-price)))
 	c.Price, c.Mortgage = price, price-c.Cost
 }
 

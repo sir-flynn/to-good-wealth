@@ -13,7 +13,7 @@ import styles from './Haggling.module.css'
 interface Props extends ActionSender { card: Card; state: GameState; me: Player; children: ReactNode }
 
 const DISCOUNT =
-  'A lower price shrinks the deposit you pay today and the mortgage by the same share. You owe less, so you keep more when you sell. What it pays or costs each month stays the same.'
+  'A lower price comes off the deposit you pay today first, down to half of it. Anything more comes off the mortgage, so you keep more when you sell. What it pays or costs each month stays the same.'
 
 /** A deal with a seller still willing to talk. Buying at the asking price stays one press away. */
 export function HaggleOffer({ card, state, me, act, busy, children }: Props) {
@@ -30,7 +30,7 @@ export function HaggleOffer({ card, state, me, act, busy, children }: Props) {
           ))}
         </div>
       )}
-      <Offer card={card} state={state} me={me} act={act} busy={busy}>
+      <Offer card={card} state={state} me={me} act={act} busy={busy} talking={open !== null}>
         <Button aria-expanded={open !== null} disabled={busy} onClick={() => toggle('offers')}>{open ? 'No offer' : 'Make an offer'}</Button>
         {children}
       </Offer>

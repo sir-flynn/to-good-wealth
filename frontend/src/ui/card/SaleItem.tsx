@@ -22,8 +22,8 @@ interface Props extends ActionSender {
 }
 
 function consequence({ mortgage, cashflow }: Holding): string {
-  const monthly = cashflow < 0 ? `save ${money(-cashflow)}` : `lose ${money(cashflow)}`
-  return `${mortgage > 0 ? `After clearing the ${money(mortgage)} mortgage. ` : ''}You would ${monthly} a month.`
+  const monthly = cashflow === 0 ? 'It pays you nothing each month.' : `You would ${cashflow < 0 ? 'save' : 'lose'} ${money(Math.abs(cashflow))} a month.`
+  return `${mortgage > 0 ? `After clearing the ${money(mortgage)} mortgage. ` : ''}${monthly}`
 }
 
 /** One thing this buyer wants: what selling it does or, once asked for, what the bank would lend against it. */

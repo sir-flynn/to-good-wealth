@@ -7,6 +7,7 @@ import { InsuranceNews } from '../insurance/InsuranceNews'
 import { InvestorNews } from '../investor/InvestorNews'
 import { crazeHint } from '../logic/craze'
 import { creditNews } from '../logic/credit'
+import { dearNews } from '../logic/dearHindsight'
 import { isCrowded, openDecisions } from '../logic/decisions'
 import { diceChoices, EXTRA_DICE } from '../logic/dice'
 import { repayHint, rollHint } from '../logic/hints'
@@ -29,6 +30,7 @@ export function RollStage({ me, state, act, busy }: Props) {
   const boosted = me.boostTurns > 0
   const justEscaped = me.escapedTurn === state.turnNo
   const credit = me.ring === 'inner' && creditNews(me, state)
+  const borrowed = dearNews(state, me)
   const repay = repayHint(me)
   const famous = crazeHint(me)
   const pension = pensionHint(me)
@@ -51,12 +53,13 @@ export function RollStage({ me, state, act, busy }: Props) {
         </ButtonRow>
       }
     >
+      {borrowed && <p className={text.quiet}>{borrowed}</p>}
       <Decisions state={state} me={me} act={act} busy={busy} />
       {justEscaped && <EscapeNote me={me} />}
       {boosted && <p className={text.note}>{EXTRA_DICE} Choose how many to roll.</p>}
       <RateNews state={state} me={me} />
       {famous && <p className={text.note}>{famous}</p>}
-      {!deciding && !famous && <p className={text.body}>{rollHint(me, state)}</p>}
+      {!deciding && !famous && !borrowed && <p className={text.body}>{rollHint(me, state)}</p>}
       <FameNews state={state} me={me} />
       <PartnerNews state={state} me={me} />
       <HotelNews state={state} me={me} />

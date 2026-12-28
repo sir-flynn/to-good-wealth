@@ -42,10 +42,10 @@ func (g *Game) botPurchase(p *Player, card *Card) Action {
 	return pass
 }
 
-// botGives clears the bank loan first. In The Good Life it gives for a stamp it needs, or once its dream is in sight.
+// botGives clears what it has borrowed first. In The Good Life it gives for a stamp it needs, or once its dream is in sight.
 func (g *Game) botGives(p *Player, card *Card) bool {
 	if p.Ring == ringInner {
-		return p.Goodwill == 0 && p.loan(bankLoanID) == nil && p.Cash-card.Cost >= botReserve(p)
+		return p.Goodwill == 0 && p.loan(bankLoanID) == nil && p.dearOwed() == 0 && p.Cash-card.Cost >= botReserve(p)
 	}
 	needed := !p.hasStamp(stampFounded) && g.stampsShort(p) > 0
 	nearlyThere := p.Cash+p.OuterIncome >= g.dreamPrice(g.dream(p.DreamID))

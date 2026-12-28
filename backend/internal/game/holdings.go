@@ -13,27 +13,31 @@ func (p *Player) holding(id string) *Holding {
 	return &p.Holdings[i]
 }
 
-// addShares keeps one holding per company, at the average price paid.
-func (g *Game) addShares(p *Player, card *Card, qty int) {
+// addShares keeps one holding per company, at the average price paid, and returns its id.
+func (g *Game) addShares(p *Player, card *Card, qty int) string {
 	i := slices.IndexFunc(p.Holdings, func(h Holding) bool { return h.Kind == kindShares && h.Class == card.Class })
 	if i >= 0 {
 		h := &p.Holdings[i]
 		h.Price = roundTo(h.Price*h.Qty+card.Price*qty, h.Qty+qty) / (h.Qty + qty)
 		h.Qty += qty
 		h.Cashflow += card.Cashflow * qty
-		return
+		return h.ID
 	}
+	id := g.holdingID()
 	p.Holdings = append(p.Holdings, Holding{
-		ID: g.holdingID(), Kind: kindShares, Class: card.Class, Name: card.Title,
+		ID: id, Kind: kindShares, Class: card.Class, Name: card.Title,
 		Price: card.Price, Cashflow: card.Cashflow * qty, Qty: qty,
 	})
+	return id
 }
 
-func (g *Game) addAsset(p *Player, card *Card) {
+func (g *Game) addAsset(p *Player, card *Card) string {
+	id := g.holdingID()
 	p.Holdings = append(p.Holdings, Holding{
-		ID: g.holdingID(), Kind: card.Kind, Class: card.Class, Name: card.Title,
+		ID: id, Kind: card.Kind, Class: card.Class, Name: card.Title,
 		Price: card.Price, Worth: card.Worth, Mortgage: card.Mortgage, Cashflow: card.Cashflow, Qty: 1,
 	})
+	return id
 }
 
 func (g *Game) holdingID() string { return fmt.Sprintf("holding-%d", g.nextID()) }
@@ -88,6 +92,7 @@ func (g *Game) sell(p *Player, holdingID string, qty int) error {
 	paid := g.state.Card.proceeds(*h, qty)
 	name := h.Name
 	p.pay(paid, "Sold "+name)
+	p.parted(h, qty, paid)
 	h.Cashflow -= h.Cashflow / h.Qty * qty
 	h.Qty -= qty
 	if h.Qty == 0 {

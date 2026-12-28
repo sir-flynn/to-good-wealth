@@ -20,5 +20,5 @@ test('says what has been given already, and offers no second stamp', () => {
 
 test('lets somebody who owes the bank off lightly', () => {
   const owing = player({ loans: [{ id: 'bank', name: 'Bank loan', balance: 4000, payment: 400 }] })
-  expect(offerCopy(gift, owing).reward).toMatch(/Clearing the bank loan first is a perfectly good answer\.$/)
+  expect(offerCopy(gift, owing).reward).toMatch(/Clearing what you have borrowed first is a perfectly good answer\.$/)
 })

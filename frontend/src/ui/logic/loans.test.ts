@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { bankOpen, borrowLimit, repayLimit, shortfall } from './loans'
+import { bankOpen, borrowLimit, repayLimit } from './loans'
 import { player, state } from './testState'
 
 const withCashflow = (cashflow: number) => player({ finances: { passive: 0, income: 0, expenses: 0, cashflow } })
@@ -22,17 +22,20 @@ test('the bank is open only on your own turn, until you have answered the card',
   expect(bankOpen(state([me], { turnId: 'other' }), me)).toBe(false)
 })
 
-test('repays the bank in thousands and other loans only in full', () => {
+test('repays what was borrowed in play in thousands, and other loans only in full', () => {
   const bank = { id: 'bank', name: 'Bank loan', balance: 5000, payment: 500 }
-  expect(repayLimit(bank, 3900)).toBe(3000)
-  expect(repayLimit(bank, 50_000)).toBe(5000)
-  expect(repayLimit({ ...bank, id: 'car' }, 4999)).toBe(0)
-  expect(repayLimit({ ...bank, id: 'car' }, 5000)).toBe(5000)
+  const holding = (cash: number) => player({ cash })
+  expect(repayLimit(bank, holding(3900))).toBe(3000)
+  expect(repayLimit(bank, holding(50_000))).toBe(5000)
+  expect(repayLimit({ ...bank, id: 'dear' }, holding(3900))).toBe(3000)
+  expect(repayLimit({ ...bank, id: 'car' }, holding(4999))).toBe(0)
+  expect(repayLimit({ ...bank, id: 'car' }, holding(5000))).toBe(5000)
 })
 
-test('offers the smallest loan that closes the gap, if the bank would lend it', () => {
-  const me = player({ cash: 3000 })
-  expect(shortfall(3000, me, state([me]))).toBeNull()
-  expect(shortfall(4400, me, state([me]))).toEqual({ short: 1400, borrow: 2000, canBorrow: true })
-  expect(shortfall(13_001, me, state([me]))).toEqual({ short: 10_001, borrow: 11_000, canBorrow: false })
+test('the dearer lender is repaid before anybody else', () => {
+  const bank = { id: 'bank', name: 'Bank loan', balance: 5000, payment: 500 }
+  const dear = { id: 'dear', name: 'One Question Loans', balance: 2000, payment: 400 }
+  const me = player({ cash: 9000, loans: [bank, dear] })
+  expect(repayLimit(bank, me)).toBe(0)
+  expect(repayLimit(dear, me)).toBe(2000)
 })

@@ -84,11 +84,13 @@ func (g *Game) happen(p *Player, h *Holding, event companyEvent, card *Card) {
 	case effectWindfall:
 		card.Gain = tens(h.Price * event.Percent / 100)
 		p.pay(card.Gain, event.Title)
+		p.brought(h, card.Gain)
 		g.log(p.ID, fmt.Sprintf("%s made an extra %s from %s.", p.Name, pounds(card.Gain), name))
 	case effectCost:
 		card.Cost = tens(h.Price * event.Percent / 100)
 		g.log(p.ID, fmt.Sprintf("%s paid %s to put things right at %s.", p.Name, pounds(card.Cost), name))
 		card.Covered = g.claim(p, event.Title, card.Cost)
+		p.brought(h, card.Covered-card.Cost)
 		g.charge(p, card.Cost, event.Title)
 	case effectShrink:
 		lost := share(h.Cashflow, event.Percent)
@@ -99,6 +101,7 @@ func (g *Game) happen(p *Player, h *Holding, event companyEvent, card *Card) {
 		g.freshStartIfSunk(p)
 	case effectClose:
 		card.Cashflow = -h.Cashflow
+		p.parted(h, h.Qty, 0)
 		p.Holdings = slices.DeleteFunc(p.Holdings, func(o Holding) bool { return o.ID == card.HoldingID })
 		p.refresh()
 		g.log(p.ID, fmt.Sprintf("%s had to close %s.", p.Name, name))
@@ -110,6 +113,7 @@ func (g *Game) happen(p *Player, h *Holding, event companyEvent, card *Card) {
 func (g *Game) advance(p *Player, card *Card) {
 	h := p.holding(card.HoldingID)
 	h.Stage = card.Stage
+	p.brought(h, card.Gain-card.Cost)
 	if card.Effect == effectFloat {
 		p.pay(card.Gain, "Shares sold in "+h.Name)
 		p.stamp(Stamp{Name: stampBell})

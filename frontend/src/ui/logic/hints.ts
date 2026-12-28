@@ -1,6 +1,6 @@
 import type { GameState, Loan, Player } from '../../net/protocol'
 import { money } from '../../net/money'
-import { repayLimit } from './loans'
+import { inSteps, repayLimit } from './loans'
 import { dreamGap, dreamOf } from './progress'
 import { listOf, plural } from './words'
 
@@ -24,7 +24,7 @@ export function rollHint(me: Player, state: GameState): string {
 }
 
 const saving = (loan: Loan, me: Player) => {
-  const amount = repayLimit(loan, me.cash)
+  const amount = repayLimit(loan, me)
   return (loan.payment * amount) / loan.balance
 }
 
@@ -37,5 +37,6 @@ export function repayHint(me: Player): string | null {
   }, null)
   if (!best) return null
   const { loan, saves } = best
-  return `Repaying ${loan.id === 'bank' ? `${money(repayLimit(loan, me.cash))} to the bank` : `your ${loan.name.toLowerCase()}`} would cut expenses by ${money(saves)} a month. See Money and loans.`
+  const what = inSteps(loan) ? `${money(repayLimit(loan, me))} to ${loan.id === 'bank' ? 'the bank' : loan.name}` : `your ${loan.name.toLowerCase()}`
+  return `Repaying ${what} would cut expenses by ${money(saves)} a month. See Money and loans.`
 }

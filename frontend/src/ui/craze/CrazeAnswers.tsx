@@ -1,12 +1,10 @@
 import { money } from '../../net/money'
 import type { CrazeCard, GameState, Player } from '../../net/protocol'
-import { BorrowButton } from '../afford/BorrowButton'
-import { LoanTerms } from '../afford/LoanTerms'
-import { Refusal } from '../afford/Refusal'
+import { BorrowRest } from '../afford/BorrowRest'
+import { GapNote } from '../afford/GapNote'
 import { Button } from '../common/Button'
 import { ButtonRow } from '../common/ButtonRow'
-import { isCooling } from '../logic/credit'
-import { shortfall } from '../logic/loans'
+import { shortfall } from '../logic/borrowing'
 import type { ActionSender } from '../turn/useAction'
 import styles from './CrazeAnswers.module.css'
 
@@ -16,10 +14,10 @@ const LONG = 80 // letters, past which a line of detail needs more than its shar
 
 /** Every answer looks alike, with what it pays or costs beneath it. One the player cannot afford keeps its place and says how much is missing. */
 export function CrazeAnswers({ face, state, me, act, busy }: Props) {
-  const gap = shortfall(Math.max(0, ...face.answers.map(({ cash }) => -cash)), me, state)
-  const note = gap && (!gap.canBorrow ? <Refusal me={me} /> : isCooling(me) && <LoanTerms me={me} amount={gap.borrow} monthly={0} />)
+  const price = Math.max(0, ...face.answers.map(({ cash }) => -cash))
+  const gap = shortfall(price, me, state)
   return (
-    <ButtonRow note={note}>
+    <ButtonRow note={gap && <GapNote gap={gap} me={me} price={price} />}>
       {face.answers.map(({ label, detail, cash }, option) => {
         const short = -cash - me.cash
         const lacking = cash < 0 && short > 0
@@ -36,7 +34,7 @@ export function CrazeAnswers({ face, state, me, act, busy }: Props) {
           </Button>
         )
       })}
-      {gap?.canBorrow && <BorrowButton amount={gap.borrow} me={me} act={act} busy={busy} />}
+      {gap && <BorrowRest gap={gap} state={state} me={me} act={act} busy={busy} />}
     </ButtonRow>
   )
 }

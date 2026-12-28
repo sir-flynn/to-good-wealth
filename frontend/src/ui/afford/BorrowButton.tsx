@@ -1,17 +1,15 @@
 import { money } from '../../net/money'
 import type { Player } from '../../net/protocol'
 import { Button } from '../common/Button'
-import { monthlyPayment } from '../logic/loans'
+import { borrowing, shareLoan } from '../logic/borrowing'
 import type { ActionSender } from '../turn/useAction'
-import styles from './BorrowButton.module.css'
+import { TwoLines } from './TwoLines'
 
-/** Borrows just enough, with what it adds to every month. */
-export function BorrowButton({ amount, me, act, busy }: ActionSender & { amount: number; me: Player }) {
-  return (
-    <Button disabled={busy} onClick={() => act({ type: 'borrow', amount })}>
-      <span>
-        Borrow {money(amount)} <span className={styles.monthly}>for {money(monthlyPayment(me, amount))} a month</span>
-      </span>
-    </Button>
-  )
-}
+interface Props extends ActionSender { amount: number; me: Player }
+
+/** Borrows this much, and says what it costs for as long as it is owed. */
+export const BorrowButton = ({ amount, me, act, busy }: Props) => (
+  <Button disabled={busy} onClick={() => act(borrowing(me, amount))}>
+    <TwoLines detail={`${money(shareLoan(me, amount).monthly)} a month until repaid`}>Borrow {money(amount)}</TwoLines>
+  </Button>
+)

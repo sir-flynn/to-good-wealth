@@ -95,6 +95,7 @@ func (p *Player) notePayday() {
 	}
 }
 
+// noteCleared is not told about One Question Loans. Clearing that earns nothing, or borrowing and repaying on one turn would.
 func (p *Player) noteCleared(loanID string) {
 	if loanID == bankLoanID {
 		p.habits.bankLoan = true
@@ -162,10 +163,15 @@ func (g *Game) reviewCredit(p *Player) {
 	}
 }
 
-// stretched reports whether the bank loan takes most of what the player could spare each month.
+// stretched reports whether what they have borrowed takes most of what the player could spare each month.
 func (p *Player) stretched() bool {
-	bank := p.loan(bankLoanID)
-	return bank != nil && bank.Payment*100 >= (p.Finances.Cashflow+bank.Payment)*stretchedPercent
+	pays := 0
+	for _, l := range p.Loans {
+		if l.ID == bankLoanID || l.ID == dearLoanID {
+			pays += l.Payment
+		}
+	}
+	return pays > 0 && pays*100 >= (p.Finances.Cashflow+pays)*stretchedPercent
 }
 
 // mark moves the score and says why. A change with no room left to happen is not worth reporting.

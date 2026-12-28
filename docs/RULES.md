@@ -8,7 +8,8 @@ All money is whole pounds (integers). Prices are game values, not real quotes. 2
 
 ## Setup
 Players pick a dream from a catalogue of 31 (shared dreams allowed), a playing piece (repeats allowed) and a colour (unique) in the lobby. On start, each gets a random profession (no duplicates
-until the deck runs out), its cash savings and its loans. Turn order is random. Everyone starts at inner space 0.
+until the deck runs out), its cash savings and its loans. A job that pays more than £4,000 a month
+starts with £1 extra in savings for each £1 above that, on the first day only: a vet has £300 more, a pilot £5,200. Turn order is random. Everyone starts at inner space 0.
 Everybody plays for points: see The end.
 
 ## The Grind (inner ring, 24 spaces, clockwise from 0)
@@ -26,8 +27,8 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   the price for an eager one, 4-9% for an ordinary one and 0-3% (half of them nothing) for a firm one. On something overpriced an eager seller
   first gives up all of the excess, an ordinary one half and a firm one none. An offer they can take is accepted. Below that, each percent short adds 5% (at most
   90%) to the chance that they sell to somebody else, which ends the deal. Otherwise they meet the player 40-80% of the way from the asking price to their
-  lowest, or hold firm if they have no room. The player may then buy at the new price or leave it. A lower price shrinks the deposit and the mortgage by the same
-  share, and leaves the monthly figure alone. Their lowest price is sent only once the deal is bought or lost (`floor`), or in the log after a haggle that ends in no sale.
+  lowest, or hold firm if they have no room. The player may then buy at the new price or leave it. A discount comes off the deposit first, down to half of it,
+  and only the rest comes off the mortgage. The monthly figure stays the same. Against the same play without it, haggling by the clue wins about 57% of games for a sharp player and 65% for a bot. Their lowest price is sent only once the deal is bought or lost (`floor`), or in the log after a haggle that ends in no sale.
 - **Market**: a buyer pays `mult`% of the asset's `worth` for a class of asset. Any holder may sell; they get offer - mortgage (never below 0).
 - **Company**: with no business of your own, a small one is offered. Otherwise a card for one of yours, drawn for its stage:
   start-up, growing or listed. Two are offers. *Grow*: pay 25% of its price, and it earns 60% more and is worth half as much again.
@@ -81,12 +82,32 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   living costs in The Grind, and somebody who is not adds 8%. The rest matters once you have your dream. There is no divorce, and nothing is lost by staying single.
 - **Bill**: compulsory cost, halved once somebody has given the Plain Bill away (see Fifteen minutes).
 - **Giving**: optionally give about 10% of salary for 1 boost turn, a "Gave back" stamp and goodwill (see In the public eye). The card's `cost` is after tax relief and
-  `gift` is what the cause gets: £125 for every £100. Passing costs nothing. The card tells anybody with a bank loan that clearing it first is a good answer too.
+  `gift` is what the cause gets: £125 for every £100. Passing costs nothing. The card tells anybody who owes the bank or One Question Loans that clearing it first is a good answer too.
 - **Baby**: +1 child (max 3) adding `perChild` expense a month.
 - **Redundancy**: pay one month of total expenses, less any hotel bill, and miss 2 turns.
-- **Loans**: on your own turn (roll or card phase) borrow in 1,000s at 10% a month payment (at the opening interest rate and credit score), only while monthly cashflow would stay >= 0 with rates at their highest and a credit score one band lower.
-  Repay the bank loan in 1,000s; other loans in full only (which removes their monthly payment).
-  A compulsory cost you cannot cover is borrowed automatically (rounded up to 1,000s).
+- **Loans**: on your own turn (roll or card phase) `borrow` in 1,000s. The bank lends first, at 10% a month (at the opening interest rate and credit score), only while monthly cashflow would stay >= 0 with rates at their highest and a credit score one band lower.
+  Where the bank stops, One Question Loans begins (see below). Repay either in 1,000s; other loans in full only (which removes their monthly payment).
+  A compulsory cost you cannot cover is borrowed from the bank automatically (rounded up to 1,000s).
+- **One Question Loans**: borrowing is never closed to a player on the grounds that they cannot afford it. Whatever part of a loan the bank will not lend comes from
+  this second lender, which asks only what they earn. It can leave a player losing money every month, to be met from savings for as long as those last.
+  - It costs £200 a month for each £1,000, for everybody. The price never follows the interest rate or the credit score, and `fix` does not cover it. Borrowing a whole
+    deposit there costs more each month than any deal pays, while topping up the last £1,000 to £3,000 of one often pays.
+  - It lends at most three months' salary in all, rounded down to £1,000. That is the only limit.
+  - `borrow` names in `owed` what the player would then owe it, whenever part of the loan comes from there, or the move is refused. So nobody borrows there unawares, or twice
+    by pressing twice.
+  - It has to be cleared before any other loan can be repaid. Otherwise it would pay to clear every debt with it and then take a fresh start on purpose.
+  - The payment is a monthly expense like any other: it raises a redundancy bill, holds a player back from The Good Life, and lowers what the bank lends.
+  - To the credit score, asking is asking for a loan and its payment counts towards the 60%. A payday met while owing it is one of owing others. Clearing it is worth 0.
+  - A fresh start writes it off. Leaving The Grind does not: it is paid out of the first payday in The Good Life, which always covers it.
+  - What it costs each month never reduces what is owed, and that is said before pressing. Savings that cover at least the next payday last exactly as many paydays as the
+    player is told, if nothing else happens. If they do not cover it, the bank's compulsory loan comes first, and a fresh start only if that is not enough.
+  - `dear` on each player holds the most it lends them (`limit`), what is left of that (`room`), its price, the loan now owed (`now`) and the last four (`past`). Each loan has
+    what was lent, what it cost over how many paydays, and what came of it: the properties, businesses and shares bought from the card it was taken out for, and what they
+    have paid since. That is followed after the loan has gone, and counts what a sale made or lost, and whatever had been put in when a fresh start takes it (`lost`).
+    `bank` and `bankCost` are what the bank lent for the same thing and has charged for it, so that nothing looks cheaper than it was.
+  - Over 8,000 games of two, somebody who says yes to everything and borrows for it from anybody wins 34% against careful play. Of their loans that lost money every month, 72% ended
+    in a fresh start. Bots that top up a good deal there win about as often as bots that never do (51% over 8,000 games). Going under on purpose to have it written off loses, even
+    for somebody who first has the bank clear the debts that a fresh start would leave: they win 42%.
 - **Interest rates**: the Bank of Middling's rate opens at 4% and stays between 2% and 6%. The home mortgage costs that plus 2% a year
   and the bank loan that plus 6% a month, so at 4% both are as printed. Other loans never change. Every 4 rounds of the table, from round 5,
   the bank raises its rate by a point, holds it or cuts it by a point. A change takes no cash: it shows in the next payday.
@@ -110,7 +131,7 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
     and the lowest credit score that would help if there is one. The move names the `owed` of a quote, so the same move sent twice takes only one.
   - A mortgage can still only be repaid in full, and a property's only by selling it.
 - **Fresh start** (instead of elimination): if after a compulsory cost monthly cashflow is negative and cash is 0 or less than one
-  month's shortfall, sell all assets, clear the bank loan, cash = profession savings, miss 2 turns.
+  month's shortfall, sell all assets, clear the bank loan and One Question Loans, cash = the profession's ordinary savings, miss 2 turns.
 - **Credit score**: everyone starts at 500, between 240 and 999. It sets the price of the whole bank loan, old and new:
   Poor (below 300) 140 a month for each 1,000, Shaky (300) 120, Fair (420) 100, Good (600) 80, Excellent (760) 60.
   The bank looks once a turn, at the start of your turn, at what you did on your last one. Turns missed do not count. Nothing you do changes the price
@@ -118,7 +139,7 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   - Up: a payday passed without being forced to borrow, +20 if you owed the bank at the time, or +8 if you only owed others. Below 420 it is always +25,
     even with no debts, so there is always a way back. Clearing a loan, +20; for the bank's own, only if it was paid on two paydays or more and is
     not taken out again the same turn. Clearing it sooner is worth 0, though it saves money.
-  - Down: asking for a loan or remortgaging, -10, or -50 within four of your turns of the last time; if the bank loan then takes 60% or more of what you could spare each month,
+  - Down: asking for a loan or remortgaging, -10, or -50 within four of your turns of the last time; if what you have borrowed then takes 60% or more of what you could spare each month,
     another -50. Being forced to borrow, -40. A fresh start, -150.
   - A score cannot pass 599 until you have met a payday while owing the bank: never having borrowed tells it little.
   - `credit` on each player holds the score, the last six changes with their reasons, and `saved`: what the score has saved or cost

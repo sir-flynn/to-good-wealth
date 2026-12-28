@@ -16,6 +16,7 @@ func (g *Game) escapeIfFree(p *Player) {
 	g.payPension(p)
 	p.OuterIncome = p.Finances.Passive * outerIncomeMultiple
 	p.pay(p.OuterIncome, "First payday in The Good Life")
+	g.settleDear(p)
 	p.Ring, p.Pos, p.EscapedTurn = ringOuter, 0, g.state.TurnNo
 	p.Holdings, p.Loans = []Holding{}, []Loan{}
 	p.refresh()

@@ -52,6 +52,8 @@ func (p *Player) repriced(l Loan, rate int) (payment int, moves bool) {
 		return bankPayment(p, l.Balance, rate), true
 	case homeLoanID:
 		return homePayment(l.Balance, rate), true
+	case dearLoanID:
+		return dearPayment(l.Balance), false
 	}
 	return l.Payment, false
 }
@@ -79,10 +81,11 @@ func (p *Player) markedDown() *Player {
 	return &marked
 }
 
-// canCarry is the bank's own check: the loan must leave nothing owing each month even at the worst. So a dearer price alone rarely
-// sinks anybody.
-func (p *Player) canCarry(loan int) bool {
-	return p.worstCashflow() >= bankPayment(p.markedDown(), loan, max(p.Rate, topRate))
+// bankLimit is the most the bank would add to what a player owes. Its check is that they could still pay everything each month even at
+// the worst, so a dearer price alone rarely sinks anybody. frontend/src/ui/logic/loans.ts mirrors it.
+func (p *Player) bankLimit() int {
+	step := bankPayment(p.markedDown(), loanStep, max(p.Rate, topRate))
+	return min(maxLoan, max(0, p.worstCashflow()/step*loanStep))
 }
 
 func (g *Game) openBank() {

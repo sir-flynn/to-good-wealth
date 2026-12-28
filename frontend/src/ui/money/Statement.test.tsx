@@ -62,8 +62,23 @@ it('leads with net worth, cash, what is left and how far there is to go', () => 
 it('keeps the bank shut outside a player\'s own turn, and says when it opens', () => {
   const page = words(markup(player({ loans, credit }), { turnId: 'bea' }))
   expect(page).toContain('You can repay on your own turn.')
-  expect(page).toContain('on your own turn. Each £1,000 costs £100 a month.')
+  expect(page).toContain('You can borrow on your own turn.')
   expect(page).not.toMatch(/Repay £|Borrow £/)
+})
+
+it('shows a loan that cannot be carried: what it takes, how long savings last, and that it comes first', () => {
+  const dear = { id: 'dear', name: 'One Question Loans', balance: 5000, payment: 1000 }
+  const now = { id: 'dear-1', turn: 3, lent: 5000, cost: 2000, paydays: 2, bought: ['Corner flat'], brought: 600 }
+  const page = words(markup(player({
+    cash: 1100, loans: [...loans, dear], credit, dear: { limit: 6000, room: 1000, price: 200, now, past: [] },
+    finances: { passive: 0, income: 2000, expenses: 2500, cashflow: -500 },
+  })))
+  for (const said of [
+    'You lose £500 a month. Your savings last 2 paydays.', 'Repay £1,000, save £200 a month', 'One Question Loans has to be repaid before any other loan.',
+    'The bank will not lend you more today. Up to £1,000 from One Question Loans, at £200 a month for each £1,000.', 'Borrow £1,000 , £200 a month until repaid',
+    '£5,000 from One Question Loans has cost you £2,000 in 2 paydays so far. Corner flat made you £600 so far: £1,400 less than the loan cost.',
+  ]) expect(page).toContain(said)
+  expect(page).not.toMatch(/short of repaying/)
 })
 
 it('lists the latest changes in cash, newest first', () => {

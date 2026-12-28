@@ -13,6 +13,7 @@ func (p *Player) refresh() {
 	if p.Ring == ringOuter {
 		bill := p.hotelBill()
 		p.Remortgages = nil
+		p.refreshDear()
 		p.Finances = Finances{Passive: p.OuterIncome, Income: p.OuterIncome, Expenses: bill, Cashflow: p.OuterIncome - bill}
 		return
 	}
@@ -30,6 +31,7 @@ func (p *Player) refresh() {
 	p.savePension(&f)
 	p.Finances = f
 	p.Remortgages = p.remortgages()
+	p.refreshDear()
 }
 
 func (p *Player) loan(id string) *Loan {
@@ -57,21 +59,32 @@ func (p *Player) bankLoanToward(amount int, source string) {
 	p.refresh()
 }
 
-func (g *Game) borrow(p *Player, amount int) error {
+// borrow never turns a player down for being unable to afford it. Whatever the bank will not lend comes from One Question Loans, and the
+// move has to say what they would then be owed, so that nobody borrows there unawares or twice by accident.
+func (g *Game) borrow(p *Player, amount, owed int) error {
+	bank, dear := p.splitLoan(amount)
 	switch {
 	case p.ID != g.state.TurnID || g.state.Phase == phaseChoose:
 		return refuse("you can only borrow on your own turn, before rolling or with a card in front of you")
 	case p.Ring != ringInner:
 		return refuse("there are no loans in The Good Life")
 	case amount <= 0 || amount > maxLoan || amount%loanStep != 0:
-		return refuse("the bank lends in steps of %s", pounds(loanStep))
-	case !p.canCarry(amount):
-		return refuse("your monthly cashflow could not carry that loan if it got dearer")
+		return refuse("loans come in steps of %s", pounds(loanStep))
+	case dear > p.Dear.Room:
+		return refuse("nobody will lend you that much. %s stops at three months' salary", dearLender)
+	case dear > 0 && owed != p.dearOwed()+dear:
+		return refuse("look at that loan again. The part from %s has changed", dearLender)
 	}
-	p.addBankLoan(amount)
+	if bank > 0 {
+		p.addBankLoan(bank)
+		g.noteBank(p, bank)
+	}
+	if dear > 0 {
+		g.lendDear(p, dear)
+	}
 	p.habits.asked = true
 	p.deeds.risks++
-	g.log(p.ID, fmt.Sprintf("%s borrowed %s from the bank.", p.Name, pounds(amount)))
+	g.log(p.ID, fmt.Sprintf("%s borrowed %s.", p.Name, lentBy(bank, dear)))
 	return nil
 }
 
@@ -79,13 +92,15 @@ func (g *Game) repay(p *Player, loanID string, amount int) error {
 	if p.ID != g.state.TurnID || g.state.Phase == phaseChoose {
 		return refuse("you can only repay on your own turn, before rolling or with a card in front of you")
 	}
-	loan := p.loan(loanID)
+	loan, inSteps := p.loan(loanID), loanID == bankLoanID || loanID == dearLoanID
 	switch {
 	case loan == nil:
 		return refuse("you do not have that loan")
-	case loanID == bankLoanID && (amount <= 0 || amount > loan.Balance || amount%loanStep != 0):
-		return refuse("repay the bank in steps of %s, up to what you owe", pounds(loanStep))
-	case loanID != bankLoanID && amount != loan.Balance:
+	case loanID != dearLoanID && p.dearOwed() > 0: // or it would pay to clear the others with it and then go under
+		return refuse("you have to clear %s before any other loan", dearLender)
+	case inSteps && (amount <= 0 || amount > loan.Balance || amount%loanStep != 0):
+		return refuse("repay this loan in steps of %s, up to what you owe", pounds(loanStep))
+	case !inSteps && amount != loan.Balance:
 		return refuse("this loan can only be cleared in full: %s", pounds(loan.Balance))
 	case amount > p.Cash:
 		return refuse("you do not have enough cash")
@@ -93,10 +108,15 @@ func (g *Game) repay(p *Player, loanID string, amount int) error {
 	name := loan.Name
 	p.pay(-amount, "Repaid "+name)
 	loan.Balance -= amount
-	if loan.Balance == 0 {
+	switch {
+	case loan.Balance > 0:
+	case loanID == dearLoanID:
+		g.closeDear(p, dearRepaid)
+	default:
 		p.dropLoan(loanID)
 		p.noteCleared(loanID)
 	}
+	p.settleBank()
 	p.refresh()
 	g.log(p.ID, fmt.Sprintf("%s paid %s off: %s.", p.Name, pounds(amount), name))
 	return nil
@@ -117,7 +137,7 @@ func (g *Game) charge(p *Player, cost int, why string) {
 	g.freshStartIfSunk(p)
 }
 
-// freshStartIfSunk is the kinder alternative to elimination.
+// freshStartIfSunk is the kinder alternative to elimination. It writes off the loans taken in play, not the ones that came with the job.
 func (g *Game) freshStartIfSunk(p *Player) {
 	sunk := func() bool { return p.Finances.Cashflow < 0 && p.Cash < -p.Finances.Cashflow }
 	if sunk() && p.Residency != nil {
@@ -126,16 +146,20 @@ func (g *Game) freshStartIfSunk(p *Player) {
 	if !sunk() {
 		return
 	}
-	fresh := &FreshStart{Sold: make([]string, 0, len(p.Holdings)), Cash: content().profession(p.Profession).Savings}
-	for _, h := range p.Holdings {
-		fresh.Sold = append(fresh.Sold, h.Name)
+	fresh := &FreshStart{Sold: make([]string, 0, len(p.Holdings)), Cash: content().profession(p.Profession).Savings, Dear: p.dearOwed()}
+	for i := range p.Holdings {
+		fresh.Sold = append(fresh.Sold, p.Holdings[i].Name)
+		p.lose(&p.Holdings[i])
 	}
+	fresh.Cleared = fresh.Dear
 	if bank := p.loan(bankLoanID); bank != nil {
-		fresh.Cleared = bank.Balance
+		fresh.Cleared += bank.Balance
 	}
 	p.Holdings = []Holding{}
 	g.endCover(p)
 	p.dropLoan(bankLoanID)
+	g.closeDear(p, dearFreshStart)
+	p.settleBank()
 	p.pay(fresh.Cash-p.Cash, "Fresh start")
 	p.Pension.Rate = 0 // the pot itself is locked, so it is safe
 	p.SkipTurns = turnsMissed
@@ -144,7 +168,7 @@ func (g *Game) freshStartIfSunk(p *Player) {
 	if throw := g.throwBy(p); throw != nil {
 		throw.Borrowed, throw.FreshStart = 0, fresh
 	}
-	g.log(p.ID, fmt.Sprintf("%s takes a fresh start: assets sold, bank loan cleared, two turns to regroup.", p.Name))
+	g.log(p.ID, fmt.Sprintf("%s takes a fresh start: assets sold, what they had borrowed written off, two turns to regroup.", p.Name))
 }
 
 // throwBy is the latest roll, if this player made it. Compulsory costs only ever follow from one's own roll.

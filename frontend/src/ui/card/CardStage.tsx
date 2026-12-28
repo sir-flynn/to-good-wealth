@@ -37,7 +37,7 @@ export function CardStage({ card, state, me, act, busy }: Props) {
   const moves = cardMoves(card, state, me)
   const price = cashNeeded(card)
   const unmoved = card.kind === 'giving' && price > me.cash // nobody is counting what they lack
-  const check = useCashCheck({ price: moves.accept && !unmoved ? price : 0, monthly: monthlyGain(card), me, leftIsSaid: card.kind === 'shares' })
+  const check = useCashCheck({ price: moves.accept && !unmoved ? price : 0, monthly: monthlyGain(card), stay: card.kind === 'residency', me, leftIsSaid: card.kind === 'shares' })
   const watching = mine ? undefined : state.players.find((p) => p.id === state.turnId)?.name
   const taken = mine && takenCopy(card, me.id)
   const icon: IconName = card.place ? `place:${card.place.category}` : card.effect === 'float' ? 'kind:venture' : `kind:${card.kind}`
@@ -47,6 +47,8 @@ export function CardStage({ card, state, me, act, busy }: Props) {
   const settled = outcome || card.craze?.outcome || (card.kind === 'dream' && card.taken)
   // Where the story is the clue to what to do, it always comes first.
   const place = card.craze ? `${styles.question} ${styles.long} ${card.craze.step === 1 ? styles.opening : ''}` : card.publicity || card.residency ? styles.question : card.partner ? styles.introduction : styles.story
+  const sunk = !isBought(card) && Boolean(state.lastRoll?.freshStart) && state.lastRoll?.playerId === state.turnId // which matters more than the card
+  const unwanted = card.kind === 'market' && moves.finish !== null && moves.sells.length === 0
   const story = <p className={`${text.body} ${place}`}>{card.body}</p>
 
   return (
@@ -55,21 +57,22 @@ export function CardStage({ card, state, me, act, busy }: Props) {
       icon={icon}
       actions={moves.finish && <CardActions card={card} state={state} me={me} moves={moves} act={act} busy={busy} />}
     >
+      {sunk && <HardshipNote state={state} myId={me.id} />}
       {!settled && story}
       <CrazeStage card={card} state={state} mine={mine} />
-      <SellerNote card={card} mine={mine} />
+      <SellerNote card={card} mine={mine} short={price > me.cash} />
       {card.kind === 'company' && <CompanyFacts card={card} />}
       {card.approach && mine ? (
         <div className={styles.price}>
           <PriceLine card={card}>{check}</PriceLine>
           {price <= me.cash && <CheckFirst approach={card.approach} me={me} act={act} busy={busy} />}
         </div>
-      ) : !(card.residency && !card.taken) && <PriceLine card={card}>{check}</PriceLine>}
+      ) : !(card.residency && !card.taken) && !(sunk && unwanted) && <PriceLine card={card}>{check}</PriceLine>}
       <SavedNote card={card} legacy={state.legacy} watching={watching} />
       <CoverNote card={card} mine={mine} />
       <MonthlyLine card={card} watching={watching} />
       {card.kind === 'company' && moves.accept && <p className={text.quiet}>{stageReward(card, me)}</p>}
-      {!isBought(card) && <HardshipNote state={state} myId={me.id} />}
+      {!isBought(card) && !sunk && <HardshipNote state={state} myId={me.id} />}
       {taken && !card.publicity && <p className={text.note}>{taken}</p>}
       {outcome && <OutcomeNote card={card} outcome={outcome} watching={watching} />}
       {card.partner && !card.taken && <Noticed partner={card.partner} />}
@@ -79,9 +82,7 @@ export function CardStage({ card, state, me, act, busy }: Props) {
       {isDeal(card) && <DealFacts card={card} me={me} mine={mine} />}
       {card.kind === 'shares' && <ShareFacts card={card} />}
       {card.kind === 'dream' && mine && !card.taken && <DreamNote state={state} me={me} />}
-      {card.kind === 'market' && moves.finish && moves.sells.length === 0 && (
-        <p className={text.quiet}>You own nothing this buyer wants.</p>
-      )}
+      {unwanted && <p className={text.quiet}>You own nothing this buyer wants.</p>}
       {settled && !(mine && (outcome || card.craze)) && story}
     </Stage>
   )

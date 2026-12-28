@@ -67,10 +67,35 @@ export interface Space {
 }
 
 export interface Loan {
-  id: string // 'home' | 'car' | 'student' | 'card' | 'bank'
+  id: string // 'home' | 'car' | 'student' | 'card' | 'bank' | 'dear', which is One Question Loans
   name: string
   balance: number
   payment: number
+}
+
+/** One Question Loans, which lends whatever the bank will not. What is owed to it is among the player's loans, as 'dear'. */
+export interface Dear {
+  limit: number // the most it lends this player in all, or 0 in The Good Life
+  room: number // the most it would lend them now
+  price: number // a month for each 1,000. It never moves
+  now?: DearLoan
+  past: DearLoan[] // newest last, capped at 4
+}
+
+/** What a loan has cost and what came of it. What it bought is followed after it is cleared, until the player leaves The Grind. */
+export interface DearLoan {
+  id: string
+  turn: number // when it was taken out or, once it is over, when it ended
+  lent: number
+  cost: number // paid for it so far, besides the loan itself
+  paydays: number // on which that was paid
+  bank?: number // lent by the bank for the same thing
+  bankCost?: number // paid for that, until this loan has ended and the thing has gone
+  bought: string[] // from the cards it was taken out for: properties, businesses and shares
+  brought: number // paid by those so far and, for any sold or lost, what that made or cost
+  lost?: number // the part of that put into whatever went in a fresh start
+  sold?: boolean // none of those is left: sold, closed down or gone in a fresh start
+  ended?: 'repaid' | 'left' | 'freshStart' // 'left' is out of the first payday in The Good Life
 }
 
 export interface Holding {
@@ -189,6 +214,8 @@ export interface Player {
   credit?: Credit
   /** What the bank would lend against their home and properties today. Missing if they have neither, or are in The Good Life. */
   remortgages?: Remortgage[]
+  /** Missing from an older server, and in The Good Life for anybody who never used it. */
+  dear?: Dear
   pension?: Pension
   /** The hotel they are living in, and the last one they left. */
   residency?: Residency
@@ -305,7 +332,7 @@ export interface Forecast {
 export interface Credit {
   score: number
   saved: number // against a middling score, on every payday so far; negative is what it has cost
-  proven: boolean // has met a payday while owing the bank; until then the score cannot rise above Fair
+  proven: boolean // has met a payday while owing the bank, which One Question Loans is not; until then the score cannot rise above Fair
   cooling: number // own turns until another loan would no longer look worrying
   marks: { turn: number; change: number; why: string }[] // why the score moved, newest last, capped at 6
 }
@@ -512,7 +539,12 @@ export interface Roll {
 }
 
 /** What a player lost and kept when their money ran out. */
-export interface FreshStart { sold: string[]; cleared: number; cash: number }
+export interface FreshStart {
+  sold: string[]
+  cleared: number // from the bank and One Question Loans together
+  dear?: number // the part of that owed to One Question Loans
+  cash: number
+}
 
 /** Kept apart from the players, so the result survives the winner leaving. */
 export interface Winner {
@@ -590,7 +622,8 @@ export type GameAction =
   | { type: 'choose'; size: 'small' | 'big' }
   | { type: 'buy'; qty?: number } // accept the card: deal, splurge, visit, giving, venture, dream
   | { type: 'sell'; holdingId: string; qty?: number }
-  | { type: 'borrow'; amount: number }
+  /** The bank lends up to its limit and One Question Loans the rest. If there is a rest, `owed` is what would then be owed to it. */
+  | { type: 'borrow'; amount: number; owed?: number }
   | { type: 'repay'; loanId: string; amount: number }
   | { type: 'remortgage'; holdingId: string; owed: number } // 'home' or a property, and the `owed` of one of its quotes, on your own turn
   | { type: 'invest' | 'divest'; companyId: string; qty: number } // on your own turn, before rolling

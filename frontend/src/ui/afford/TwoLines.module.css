@@ -1,0 +1,20 @@
+/* What a button comes with, on a line of its own, so that the choices still fit side by side on a phone. */
+.detail {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+/* In a narrow panel, words that would push the button onto a line of its own fold instead. */
+@container (max-width: 300px) {
+  .detail {
+    max-width: 14ch;
+    margin-inline: auto;
+  }
+}
+
+/* Heard, not seen: a line of its own is pause enough on screen. */
+.pause {
+  position: absolute;
+  clip-path: inset(50%);
+}
