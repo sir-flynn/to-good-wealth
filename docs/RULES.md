@@ -216,9 +216,10 @@ before anybody has a second, and no card comes twice. With none left it is a pre
 - Two answers also pay the other players, if they do not have their dream: a quarter of their own payday in The Good Life, or half a month's salary in The Grind.
 - The result ends with why it came, and what made it bigger or smaller (`because`).
 - Hidden from clients until the answer is given: which version this is, what each answer is worth and what may come out.
-- Bots answer about as well as a careful reader and can pay for the best answer 81 to 84% of the time. Over 4,000 games with four players, where somebody is first to a dream and another follows, a perfect
-  reader wins 83%, always paying the most they can wins 64% and always taking the free answer 40%. Everything in the last column above, against none of it, is worth 77% against 43%.
-  Reading letters wins 2 games in 100 more than always paying, or always leaving them.
+- Bots answer about as well as a careful reader and can pay for the best answer 85 to 88% of the time. Where that is to put a very large one right in full, they can 32 to 39% of the time, and where it is
+  half of that, 82 to 86%. One owner in eleven can pay for only one answer to their first problem. Over 12,000 games with four players, where somebody is first to a dream and another follows, a perfect
+  reader wins 82%, always paying the most they can wins 64% and always taking the free answer 37%. Everything in the last column above, against none of it, is worth 75% against 65%, whoever they marry.
+  Reading letters wins about 1 game in 100 more than always paying, or always leaving them.
 
 ## The wide world
 One event a game touches everybody (`world`), drawn from three: the Narrow Sea is shut, the clever machines disappoint, or nobody can pay. Rounds are counted from the first dream.
@@ -291,10 +292,10 @@ the most points wins. `scores` holds them, best first, from the first dream onwa
 - your reputation, once you have your dream;
 - 12 for giving the Plain Bill to everybody (`lasting`).
 
-Level scores go to the better reputation, then the earlier dream, then the most cash. Over 2,000 bot games at each size, the first player to their dream also wins 93% of the
-time with two players, 85% with three, 78% with four and 69% with six. They are about 100 points ahead on the day they buy it, and nobody has won without a dream. Where somebody
-else buys one too, which happens in 30, 54, 73 and 87% of games, the first wins 77, 71, 70 and 64% of the time. With four
-players 59% of those already in The Good Life that day still get theirs, so they are pointed at it. Of those still in The Grind only 3% do, while 52% leave it and 88% earn another
+Level scores go to the better reputation, then the earlier dream, then the most cash. Over 12,000 bot games at each size, the first player to their dream also wins 93% of the
+time with two players, 85% with three, 79% with four and 71% with six. They are about 100 points ahead on the day they buy it, and nobody has won without a dream. Where somebody
+else buys one too, which happens in 31, 56, 71 and 87% of games, the first wins 75, 74, 71 and 66% of the time. With four
+players 57% of those already in The Good Life that day still get theirs, so they are pointed at it. Of those still in The Grind only 2% do, while 53% leave it and 89% earn another
 stamp, so they are pointed at those instead. Nobody is offered points that the turns they have left cannot bring. Once a player has their dream, only reputation still moves
 their points, apart from a stamp now and then for one staying in a hotel.
 
@@ -314,4 +315,4 @@ has passed. From then on the goal, their points and place, and the rounds left s
 In `card`, `waiting` lists players who still have to respond: the current player, plus holders who could sell. Each may act, then
 sends `done`. When `waiting` is empty the turn passes. A skipped turn is logged and passed automatically.
 Target length: every game is won, none stalls, and nine games in ten take under 80 turns each. Bots take a median of 63 turns each with two
-players, 55 with four and 53 with six, over 2,000 games of each.
+players, 56 with four and 53 with six, over 12,000 games of each.

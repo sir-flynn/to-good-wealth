@@ -14,7 +14,7 @@ The multiplayer server for To Good Wealth, in Go. One process holds every game i
 ```sh
 DEV=1 go run ./cmd/server     # with "npm run dev" in frontend/
 go test -race ./...
-go test -tags balance ./internal/game -run 'Fame|LastChoice|Gift'    # about a minute more of bot games, after changing the sums in craze.json
+go test -tags balance ./internal/game -run 'Fame|LastChoice|Gift|FirstToADream|ReadingAndPreparing' -timeout 90m    # several minutes of bot games, after changing the sums of fame, problems or letters
 STATIC_DIR=../frontend/dist go run ./cmd/server
 ```
 
