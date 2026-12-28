@@ -92,7 +92,7 @@ func winsWith(t *testing.T, seed uint64, players int, move remortgager) bool {
 	must(t, g.Start("p0"))
 	for g.inPlay() && g.state.TurnNo <= players*simTurnsPerPlayer {
 		p := g.player(g.Pending()[0])
-		a := Action{}
+		var a Action
 		if p.ID == "p1" {
 			a = move(g, p)
 		} else {
