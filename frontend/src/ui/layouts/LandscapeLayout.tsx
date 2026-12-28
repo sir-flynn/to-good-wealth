@@ -2,7 +2,9 @@ import { useRef } from 'react'
 import { useCover } from '../../scene/useCover'
 import { GoalLine } from '../closing/GoalLine'
 import { Tools } from '../common/Tools'
+import { useLegacyNews } from '../craze/useLegacyNews'
 import { useLongRead } from '../craze/useLongRead'
+import { isBeingGiven } from '../logic/craze'
 import { DreamReady } from '../money/DreamReady'
 import { MoneyButton } from '../money/MoneyButton'
 import { PassportButton } from '../passport/PassportButton'
@@ -16,6 +18,8 @@ export function LandscapeLayout({ state, me, moving, open }: LayoutProps) {
   const column = useRef<HTMLDivElement>(null)
   useCover(column, 'right')
   const long = useLongRead(state, me, moving)
+  const { legacy } = useLegacyNews(state, me)
+  const gift = legacy !== null || isBeingGiven(state)
   return (
     <div className={styles.layout}>
       <header className={styles.top}>
@@ -23,7 +27,7 @@ export function LandscapeLayout({ state, me, moving, open }: LayoutProps) {
         <Tools open={open} />
       </header>
       <div className={styles.goal}><GoalLine state={state} me={me} open={open} /></div>
-      <div ref={column} className={`${styles.column} ${long ? styles.roomy : ''}`}>
+      <div ref={column} className={`${styles.column} ${long ? styles.roomy : gift ? styles.gift : ''}`}>
         <div className={styles.bar}>
           <MoneyButton state={state} me={me} open={open} />
           <PassportButton state={state} me={me} open={open} />

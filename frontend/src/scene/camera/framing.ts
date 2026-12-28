@@ -22,6 +22,7 @@ export const FOV = 44
 const RAD = Math.PI / 180
 const MARGIN = 0.94
 const CRAMPED_PX = { across: 280, down: 260 }
+const GIFT_PX = { across: 280, down: 120 }
 const CLOSE_REACH = 2.2
 
 const TERRACE: Vec3[] = [[-6.3, 0, 5.1], [6.3, 0, 5.1], [-6.3, 0, -5.1], [6.3, 0, -5.1]]
@@ -55,11 +56,13 @@ export function defaultView(width: number, height: number, insets: Insets): View
   }
 }
 
-/** Too little of the window is left to show the whole terrace at a useful size. */
-export const cramped = (width: number, height: number, insets: Insets) =>
-  width - insets.left - insets.right < CRAMPED_PX.across || height - insets.top - insets.bottom < CRAMPED_PX.down
+/** Too little of the window is left to show the whole terrace at a useful size. A gift changes spaces all round it, so that is shown whole for longer. */
+export function cramped(width: number, height: number, insets: Insets, giving = false) {
+  const { across, down } = giving ? GIFT_PX : CRAMPED_PX
+  return width - insets.left - insets.right < across || height - insets.top - insets.bottom < down
+}
 
-/** Only the stretch of paving around the space in play. */
+/** Only what stands around the space in play. */
 export const closeView = (view: View, centre: Vec3): View => ({ ...view, centre, points: around(CLOSE_REACH), nearest: 6 })
 
 /** A closer look at whichever dream stands on a plot, from the plot's best side. */

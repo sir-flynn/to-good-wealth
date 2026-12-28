@@ -7,7 +7,7 @@ import { buildModel } from '../../models/sculpt/model'
 import { DREAM_PLOTS, GLOBE, HOUSE_POSITION, HOUSE_SCALE, type Plot, PLOT_SCALE, tileOf } from '../layout'
 import { ringCount } from '../spaces'
 import { aquaView, closeView, cramped, defaultView, dreamView, FOV, frame, type Insets, NO_INSETS, type View, viewDirection } from './framing'
-import { insetsFor, type Screen } from './insets'
+import { insetsFor, type Screen, tooThinForLabels } from './insets'
 
 const CASES: [string, number, number, Insets][] = [
   ['laptop', 1440, 900, { ...NO_INSETS, right: 340, top: 64 }],
@@ -62,12 +62,26 @@ it.each([[390, 664], [360, 640]])('shows the space in play when a tall sheet lea
   expect(framed(view, width, height, insets)).toBeGreaterThan(0.9)
 })
 
+it('shows the whole terrace on a phone while a gift is celebrated, unless hardly any of it is clear', () => {
+  const left = (covered: number) => insetsFor('game', 'portrait', 390, 844, false, covered)
+  expect(cramped(390, 844, left(560))).toBe(true)
+  expect(cramped(390, 844, left(560), true)).toBe(false)
+  expect(cramped(390, 844, left(720), true)).toBe(true)
+})
+
 it('shows the space in play when a long card covers most of a phone on its side', () => {
   const [width, height] = [844, 390]
   expect(cramped(width, height, insetsFor('game', 'landscape', width, height, false, 320))).toBe(false)
   const insets = insetsFor('game', 'landscape', width, height, false, 600)
   expect(cramped(width, height, insets)).toBe(true)
   framed(closeView(defaultView(width, height, insets), tileOf('inner', 9).position), width, height, insets)
+})
+
+it('leaves the label off a piece that a panel all but covers', () => {
+  expect(tooThinForLabels('portrait', 664, 600)).toBe(true)
+  expect(tooThinForLabels('portrait', 844, 720)).toBe(false)
+  expect(tooThinForLabels('portrait', 664, null)).toBe(false)
+  expect(tooThinForLabels('landscape', 390, 600)).toBe(false)
 })
 
 it('folding the sheet away gives the board the room', () => {

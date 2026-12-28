@@ -1,11 +1,11 @@
 {
   "ladder": [
     {"minutes": 15, "name": "15 minutes", "worth": "nothing yet", "sold": 0, "kept": 0},
-    {"minutes": 30, "name": "30 minutes", "worth": "{sold}, or {kept} a month", "sold": 3000, "kept": 200},
-    {"minutes": 60, "name": "An hour", "worth": "{sold}, or {kept} a month", "sold": 6000, "kept": 400},
-    {"minutes": 120, "name": "For good", "worth": "{sold}, or {kept} a month, or give it to everybody", "sold": 10000, "kept": 650}
+    {"minutes": 30, "name": "30 minutes", "worth": "{sold} if sold, or {kept} a month if kept", "sold": 2000, "kept": 150},
+    {"minutes": 60, "name": "An hour", "worth": "{sold} if sold, or {kept} a month if kept", "sold": 4000, "kept": 250},
+    {"minutes": 120, "name": "For good", "worth": "{sold} if sold, {kept} a month if kept, or give it to everybody", "sold": 8000, "kept": 500}
   ],
-  "grant": 4000,
+  "grant": 1000,
   "amends": 2000,
   "stories": [
     {
@@ -17,14 +17,14 @@
       "turns": [
         {
           "title": "You are everywhere this morning",
-          "how": "You have 15 minutes of fame, and three turns to use them. Give people something worth staying for and your time doubles. The longer it lasts, the more it is worth.",
+          "how": "You have 15 minutes of fame and three turns. Give people something worth staying for and your time doubles.",
           "answers": [
             {
               "label": "Set it up, so anybody can post you a bill", "chose": "Set it up", "cash": -1500, "why": "Setting up the Plain Bill",
               "detail": "Costs {cash}. Your time doubles", "free": "Free, because you already run a business. Your time doubles"
             },
             {
-              "label": "Do the sofas: breakfast, lunch and a quiz", "chose": "Do the sofas", "cash": 1000, "why": "A morning on three sofas",
+              "label": "Do the sofas: breakfast, lunch and a quiz", "chose": "Do the sofas", "cash": 500, "why": "A morning on three sofas",
               "detail": "You get {cash}. Your time stays at 15 minutes"
             },
             {"label": "Enjoy it, and be home by six", "chose": "Be home by six", "cash": 0, "detail": "It ends here", "ends": true}
@@ -49,17 +49,17 @@
         },
         {
           "title": "The post has arrived",
-          "how": "One of these doubles your time. The words above say which.",
+          "how": "One of these doubles the time. The words above say which.",
           "answers": [
-            {"label": "Take every one", "chose": "Take every one", "cash": 2000, "why": "Bills taken on", "detail": "You get {cash}"},
-            {"label": "Do what you can, and keep a list", "chose": "Keep a list", "cash": 500, "why": "Bills taken on", "detail": "You get {cash}"},
-            {"label": "Put the price up", "chose": "Put the price up", "cash": 1500, "why": "Bills taken on", "detail": "You get {cash}"}
+            {"label": "Take every one", "chose": "Take every one", "cash": 1000, "why": "Bills taken on", "detail": "You get {cash}"},
+            {"label": "Do what you can, and keep a list", "chose": "Keep a list", "cash": 250, "why": "Bills taken on", "detail": "You get {cash}"},
+            {"label": "Put the price up", "chose": "Put the price up", "cash": 750, "why": "Bills taken on", "detail": "You get {cash}"}
           ],
           "versions": [
             {
-              "body": "Forty thousand people have posted you a bill. There are two of you, a kitchen table and a kettle, and you can do two hundred a day. Most of the letters say there is no hurry.",
+              "body": "Forty thousand people have posted you a bill. There are two of you, a kitchen table and a kettle, and you can do two hundred a day. Most say there is no hurry, and a good few have enclosed a stamp because it is all they could spare.",
               "doubles": 1,
-              "why": "Two of you, two hundred a day and nobody in a hurry. You can only promise what you can do.",
+              "why": "There were two of you and nobody was in a hurry, so a list cost them nothing. A higher price would have turned away the people it was for.",
               "results": [
                 {"text": "You took them all. Most are still in the hall, and the people who sent them have formed a group with its own logo."},
                 {"text": "The first two hundred were very good. The list has started its own newsletter."},
@@ -90,10 +90,10 @@
         },
         {
           "title": "The large cheque",
-          "how": "One of these doubles your time. If the offer is a bad one, signing ends it.",
+          "how": "One of these doubles the time. If the offer is a bad one, signing ends it.",
           "answers": [
-            {"label": "Sign it", "chose": "Sign it", "cash": 3000, "why": "The large cheque", "detail": "You get {cash}"},
-            {"label": "Offer them the bill, but not your face", "chose": "Offer the bill", "cash": 500, "why": "The bill, without your face", "detail": "You get {cash}"},
+            {"label": "Sign it", "chose": "Sign it", "cash": 2000, "why": "The large cheque", "detail": "You get {cash}"},
+            {"label": "Offer them the bill, but not your face", "chose": "Offer the bill", "cash": 250, "why": "The bill, without your face", "detail": "You get {cash}"},
             {"label": "Say no, and say why", "chose": "Say no", "cash": 0, "detail": "No money"}
           ],
           "versions": [
@@ -104,7 +104,7 @@
               "why": "Ask who loses if it goes wrong. Here it was whoever bought last, and they would have bought because of you.",
               "results": [
                 {"text": "It went up for nine minutes. Then the people without surnames sold theirs."},
-                {"text": "They had not known there was a bill. They sent £500 for your trouble, and drew a different face."},
+                {"text": "They had not known there was a bill. They sent £250 for your trouble, and drew a different face."},
                 {"text": "You read their email aloud, including the part about the surnames. More people watched it than had watched the bus."}
               ]
             },

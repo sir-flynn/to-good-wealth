@@ -24,6 +24,9 @@ export function newLegacy({ legacy, players, turnNo, card }: GameState, me: Play
   return legacy.byId === me.id && card?.craze ? null : legacy
 }
 
+/** What was given, and what whoever made it could have had instead. */
+export const legacyStory = ({ line, by, byId, worth }: Legacy, me: Player) => `${line} ${byId === me.id ? 'You' : by} could have sold it for ${money(worth)}.`
+
 /** What changes for the table, and what the giver gets for it. */
 export const legacyFacts = ({ by, byId }: Legacy, me: Player): Fact[] => [
   { figure: 'Half', words: 'is all anybody pays on a bill or a setback, for the rest of the game.' },

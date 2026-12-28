@@ -7,8 +7,8 @@
   line-height: 1.3;
 }
 
-/* Lit up, because it is what every turn of fame is played for. */
-.doubled {
+/* Lit up, because it is what every turn of fame is played for, or the best that can come of it. */
+.lit {
   padding: 8px 12px;
   background: var(--lamplight);
   color: var(--dusk);
@@ -20,7 +20,7 @@
   color: var(--soft);
 }
 
-@media (max-height: 500px) {
+@media (max-height: 500px), (orientation: portrait) and (max-height: 760px) {
   .told {
     font-size: 15px;
     line-height: 1.35;
@@ -35,7 +35,7 @@
     height: 28px;
   }
 
-  .doubled {
+  .lit {
     padding-block: 3px;
   }
 }

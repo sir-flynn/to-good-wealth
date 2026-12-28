@@ -360,6 +360,7 @@ export interface Legacy {
   byId: string
   colour: string
   turn: number
+  worth: number // what it could have been sold for
   saved: number // so far, for everybody together
 }
 

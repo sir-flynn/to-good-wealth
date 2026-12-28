@@ -20,8 +20,15 @@ export function fameFor(minutes: CrazeMinutes, [has, is]: ['have' | 'has' | 'had
 
 const isFamous = (craze?: Craze): craze is Craze => Boolean(craze && !craze.ended)
 
-/** A turn of fame has more to read than any other card, so the panel makes room for it. */
-export const isLongRead = ({ phase, card }: GameState, moving: boolean) => phase === 'card' && Boolean(card?.craze) && !moving
+/** The gift has just been made, and is being celebrated on the board. */
+export const isBeingGiven = ({ card, legacy }: Pick<GameState, 'card' | 'legacy'>) => Boolean(legacy && card?.craze?.outcome)
+
+/** A turn of fame has more to read than any other card, so the panel makes room for it. Once it is a gift, the board needs the room more. */
+export const isLongRead = (state: GameState, moving: boolean) => state.phase === 'card' && Boolean(state.card?.craze) && !moving && !isBeingGiven(state)
+
+/** The one rule on the first card, then the hint that goes with each question. */
+export const ruleFor = ({ step, how }: CrazeCard, mine: boolean) =>
+  mine || step > 1 ? how : 'Each turn, one answer doubles their time. The longer it lasts, the more it is worth.'
 
 /** For the line under a player's name, while it lasts. */
 export function fameStatus({ craze }: Player): string | null {
@@ -64,7 +71,8 @@ export function crazeResult({ outcome }: CrazeCard, player: Player, mine: boolea
   if (doubled) return `${whose} time doubles: ${CLOCK[minutes]}.`
   const ended = player.craze?.ended
   if (chosen >= 0 && ended && ENDED[ended]) return `${mine ? 'You' : player.name} ${ENDED[ended]}.`
-  if (chosen < 0 || spoiled || ended === 'home') return 'It ends here.'
+  if (spoiled) return `It ends here, but ${mine ? 'you' : player.name} will hear about it next turn.`
+  if (chosen < 0 || ended === 'home') return 'It ends here.'
   return `${whose} time stays at ${CLOCK[minutes]}.`
 }
 
@@ -80,7 +88,11 @@ export function crazeAnnouncement(state: GameState, myId: string): string {
   if (!card?.craze || !player) return ''
   const mine = turnId === myId
   const { outcome } = card.craze
-  if (outcome) return [crazeResult(card.craze, player, mine), outcome.text, outcome.ending].filter(Boolean).join(' ')
+  if (outcome) {
+    const result = crazeResult(card.craze, player, mine)
+    if (!mine && player.craze?.ended === 'given') return `${result} Every bill and every setback is halved for everybody, for the rest of the game.`
+    return [result, !mine && `${player.name} was told:`, outcome.text, outcome.ending].filter(Boolean).join(' ')
+  }
   const roll = lastRoll?.playerId === turnId ? `${mine ? 'You' : player.name} rolled ${rolled(lastRoll)}. ` : ''
   return `${roll}${timeInHand(player, mine)} ${card.title}.${waiting.includes(myId) ? ' Waiting for you.' : ''}`
 }

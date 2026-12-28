@@ -31,7 +31,7 @@
 }
 
 /* An onlooker has nothing to weigh up, so what could be answered comes first where height is short. */
-@media (max-height: 500px) {
+@media (max-height: 500px), (orientation: portrait) and (max-height: 760px) {
   .facts:has(.choices) .small {
     display: none;
   }
@@ -50,6 +50,13 @@
 
   .how {
     font-size: 14px;
+    line-height: 1.3;
+  }
+}
+
+@media (orientation: portrait) and (max-height: 760px) {
+  .small {
+    font-size: 13px;
     line-height: 1.3;
   }
 }

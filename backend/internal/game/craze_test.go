@@ -292,7 +292,7 @@ func TestTheFirstAnswer(t *testing.T) {
 		cash, minutes, left int
 		ended               string
 		doubled             bool
-	}{{3_500, 30, 2, "", true}, {6_000, 15, 2, "", false}, {5_000, 15, 0, crazeHome, false}} {
+	}{{3_500, 30, 2, "", true}, {5_500, 15, 2, "", false}, {5_000, 15, 0, crazeHome, false}} {
 		g := table(t, 2)
 		p := famous(t, g, 0, 0, 0)
 		out := reply(t, g, option)

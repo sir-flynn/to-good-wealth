@@ -6,6 +6,7 @@ export type Screen = 'welcome' | 'lobby' | 'game' | 'over'
 const TABLET = 768
 /** The most of a phone's height that the win panel takes, as in WinScreen.module.css. */
 const WIN_PANEL = 0.72
+const THIN = 110
 
 /** Before a game a phone's canvas gets only the space its panels leave, so panels stand in front of the wider layouts alone. */
 function beforeTheGame(layout: Layout, screen: Screen, width: number, closeUp: boolean): Insets {
@@ -20,6 +21,9 @@ function overTheWin(layout: Layout, width: number, height: number): Insets {
   if (layout === 'portrait') return { ...NO_INSETS, bottom: height * (width < TABLET ? WIN_PANEL : 0.6) }
   return { ...NO_INSETS, left: Math.min(480, width * 0.57) }
 }
+
+/** So little of the board is showing that a label over a piece would be cut off by the panel, or hide the piece. */
+export const tooThinForLabels = (layout: Layout, height: number, covered: number | null) => layout === 'portrait' && covered !== null && height - covered < THIN
 
 /** What the interface covers on each screen. */
 export function insetsFor(screen: Screen, layout: Layout, width: number, height: number, closeUp: boolean, covered: number | null = null): Insets {

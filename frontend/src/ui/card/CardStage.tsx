@@ -46,7 +46,7 @@ export function CardStage({ card, state, me, act, busy }: Props) {
   const outcome = card.publicity?.outcome
   const settled = outcome || card.craze?.outcome || (card.kind === 'dream' && card.taken)
   // Where the story is the clue to what to do, it always comes first.
-  const place = card.craze ? `${styles.question} ${styles.long}` : card.publicity || card.residency ? styles.question : card.partner ? styles.introduction : styles.story
+  const place = card.craze ? `${styles.question} ${styles.long} ${card.craze.step === 1 ? styles.opening : ''}` : card.publicity || card.residency ? styles.question : card.partner ? styles.introduction : styles.story
   const story = <p className={`${text.body} ${place}`}>{card.body}</p>
 
   return (

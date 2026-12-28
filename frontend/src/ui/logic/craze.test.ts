@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import type { Craze, CrazeCard } from '../../net/protocol'
 import { announcement } from './announcement'
 import { cardMoves } from './cardMoves'
-import { crazeHint, crazeResult, fameStatus, timeInHand, turnsSoFar, worthLine } from './craze'
+import { crazeHint, crazeResult, fameStatus, isBeingGiven, isLongRead, timeInHand, turnsSoFar, worthLine } from './craze'
 import { playerStatus } from './status'
 import { card, player, state } from './testState'
 
@@ -50,7 +50,8 @@ test('names every result', () => {
   expect(result({ doubled: true, minutes: 60 })).toBe('Your time doubles: an hour.')
   expect(result({ doubled: true, minutes: 120 }, {}, false)).toBe('Marlowe\'s time doubles: for good.')
   expect(result({ minutes: 15 }, { ended: 'faded' })).toBe('Your time stays at 15 minutes.')
-  expect(result({ spoiled: true })).toBe('It ends here.')
+  expect(result({ spoiled: true })).toBe('It ends here, but you will hear about it next turn.')
+  expect(result({ spoiled: true }, {}, false)).toBe('It ends here, but Marlowe will hear about it next turn.')
   expect(result({}, { ended: 'home' })).toBe('It ends here.')
   expect(result({ chosen: -1 }, { ended: 'sold' })).toBe('It ends here.')
   expect(result({}, { ended: 'given' })).toBe('You gave it to everybody.')
@@ -76,5 +77,21 @@ test('tells a screen reader who has been reached, and what came of it', () => {
     state([famous()], { card: card({ kind: 'craze', title: 'The post has arrived', taken: Boolean(outcome), craze: face(outcome) }), lastRoll: { seq: 1, playerId: 'me', dice: [4], ring: 'inner', from: 0, to: 4 } })
   expect(announcement(now(), 'me')).toBe('You rolled 4. You have 30 minutes of fame, and one turn left to use it. The post has arrived. Waiting for you.')
   expect(announcement(now({ doubled: true, minutes: 60 }), 'me')).toBe('Your time doubles: an hour. It rained.')
-  expect(announcement(now({ doubled: true, minutes: 60 }), 'bea')).toBe('Marlowe\'s time doubles: an hour. It rained.')
+  expect(announcement(now({ doubled: true, minutes: 60 }), 'bea')).toBe('Marlowe\'s time doubles: an hour. Marlowe was told: It rained.')
+})
+
+const legacy = { name: 'The Plain Bill', line: '', by: 'Marlowe', byId: 'me', colour: '', turn: 1, worth: 8000, saved: 0 }
+
+test('tells everybody else what a gift changes, and keeps the story for whoever made it', () => {
+  const now = state([famous({ minutes: 120, left: 0, ended: 'given' })], { legacy, card: card({ kind: 'craze', taken: true, craze: face({ minutes: 120 }, 4) }) })
+  expect(announcement(now, 'me')).toBe('You gave it to everybody. It rained.')
+  expect(announcement(now, 'bea')).toBe('Marlowe gave it to everybody. Every bill and every setback is halved for everybody, for the rest of the game.')
+})
+
+test('a gift hands the room for its card back to the board', () => {
+  const at = (outcome?: Parameters<typeof face>[0], patch = {}) => state([famous()], { card: card({ kind: 'craze', craze: face(outcome) }), ...patch })
+  expect(isLongRead(at(), false)).toBe(true)
+  expect(isLongRead(at({}), false)).toBe(true)
+  expect([isBeingGiven(at({}, { legacy })), isLongRead(at({}, { legacy }), false)]).toEqual([true, false])
+  expect(isBeingGiven(state([famous()], { legacy, card: card({ kind: 'bill' }) }))).toBe(false)
 })

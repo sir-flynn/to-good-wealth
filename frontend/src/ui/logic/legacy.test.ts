@@ -2,10 +2,10 @@ import { expect, test } from 'vitest'
 import type { Craze, Legacy } from '../../net/protocol'
 import { forTheBuyer, forTheRest } from './dreamNews'
 import { scoreLine } from './fame'
-import { fameStory, newLegacy } from './legacy'
+import { fameStory, legacyStory, newLegacy } from './legacy'
 import { card, player, stamps, state } from './testState'
 
-const legacy: Legacy = { name: 'The Plain Bill', line: '', by: 'Bea', byId: 'bea', colour: '', turn: 5, saved: 4310 }
+const legacy: Legacy = { name: 'The Plain Bill', line: 'What you owe, on one side of paper.', by: 'Bea', byId: 'bea', colour: '', turn: 5, worth: 8000, saved: 4310 }
 const [me, bea] = [player(), player({ id: 'bea', name: 'Bea' })]
 const craze = (patch: Partial<Craze>): Craze => ({ name: 'The Plain Bill', caption: '', minutes: 60, left: 0, past: [], ...patch })
 
@@ -20,6 +20,11 @@ test('a gift is news for a round, until it is read, and for its maker only after
   expect(newLegacy(now({ card: shown }), bea, false)).toBeNull()
   expect(newLegacy(now({ card: shown }), me, false)).toBe(legacy)
   expect(newLegacy(now(), bea, false)).toBe(legacy)
+})
+
+test('the news says what was given, and what it could have been sold for', () => {
+  expect(legacyStory(legacy, me)).toBe('What you owe, on one side of paper. Bea could have sold it for £8,000.')
+  expect(legacyStory(legacy, bea)).toBe('What you owe, on one side of paper. You could have sold it for £8,000.')
 })
 
 test('the last screen tells how it went, whoever won and whoever has left', () => {

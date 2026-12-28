@@ -15,6 +15,9 @@ func TestFifteenMinutesThatNeverLasted(t *testing.T) {
 	}
 }
 
+// lastLogged is the lasting record, for anybody who was away.
+func lastLogged(g *Game) string { return g.state.Log[len(g.state.Log)-1].Text }
+
 func TestTheLastCard(t *testing.T) {
 	for rung := 1; rung <= 3; rung++ {
 		today := content().craze.Ladder[rung]
@@ -30,6 +33,7 @@ func TestTheLastCard(t *testing.T) {
 			switch option {
 			case 0:
 				equal(t, "ended", p.Craze.Ended, crazeKept)
+				equal(t, "log", lastLogged(g), p.Name+" kept the Plain Bill.")
 				h := p.Holdings[0]
 				if h.Kind != kindBusiness || h.Name != "The Plain Bill" || h.Cashflow != today.Kept || h.Price != 40*today.Kept || h.Worth != h.Price || h.Mortgage != 0 || h.Stage != stageStartUp {
 					t.Fatalf("kept: %+v", h)
@@ -40,11 +44,13 @@ func TestTheLastCard(t *testing.T) {
 				equal(t, "the next company card is about it", g.state.Card.HoldingID, h.ID)
 			case 1:
 				equal(t, "ended", p.Craze.Ended, crazeSold)
+				equal(t, "log", lastLogged(g), p.Name+" sold the Plain Bill for "+pounds(today.Sold)+".")
 				equal(t, "cash", p.Cash, 5_000+today.Sold)
 			case 2:
 				equal(t, "ended", p.Craze.Ended, crazeGiven)
-				equal(t, "grant", p.Cash, 9_000)
-				if l := g.state.Legacy; l == nil || l.ByID != p.ID || l.By != p.Name || l.Name != "The Plain Bill" || !p.hasStamp(l.Name) {
+				equal(t, "log", lastLogged(g), p.Name+" gave the Plain Bill to everybody. Bills and setbacks are halved from now on.")
+				equal(t, "grant", p.Cash, 5_000+content().craze.Grant)
+				if l := g.state.Legacy; l == nil || l.Worth != today.Sold || l.ByID != p.ID || l.By != p.Name || l.Name != "The Plain Bill" || !p.hasStamp(l.Name) {
 					t.Fatalf("legacy: %+v", l)
 				}
 			}
@@ -66,6 +72,7 @@ func TestAfterABadOffer(t *testing.T) {
 	was := p.Cash
 	reply(t, g, 0)
 	equal(t, "ended", p.Craze.Ended, crazeRight)
+	equal(t, "log", lastLogged(g), p.Name+" put it right.")
 	equal(t, "cash", p.Cash, was-2_000)
 	if !p.hasStamp(stampAmends) || p.Craze.Mark != 0 {
 		t.Fatalf("put right: %+v", p.Craze)
@@ -78,6 +85,7 @@ func TestAfterABadOffer(t *testing.T) {
 	was = p.Cash
 	reply(t, g, 1)
 	equal(t, "ended", p.Craze.Ended, crazeSilent)
+	equal(t, "log", lastLogged(g), p.Name+" is saying nothing.")
 	equal(t, "cash", p.Cash, was)
 	sendOut(p, 0)
 	g.becomeKnown(p)
@@ -89,18 +97,22 @@ func TestAfterABadOffer(t *testing.T) {
 }
 
 func TestSilenceStopsItAndNeverSpends(t *testing.T) {
+	soldAt := func(rung int) string {
+		return " sold the Plain Bill for " + pounds(content().craze.Ladder[rung].Sold) + "."
+	}
 	for _, c := range []struct {
 		name                string
 		step, rung, version int
 		spoiled             bool
 		ended               string
 		paid                int
+		logged              string
 	}{
-		{"on the first card", 0, 0, 0, false, crazeHome, 0},
-		{"at fifteen minutes on the last turn", 2, 0, 0, false, crazeHome, 0},
-		{"at thirty", 1, 1, 0, false, crazeSold, content().craze.Ladder[1].Sold},
-		{"on the last card", 3, 3, 0, false, crazeSold, content().craze.Ladder[3].Sold},
-		{"after a bad offer", 3, 1, 0, true, crazeSilent, 0},
+		{"on the first card", 0, 0, 0, false, crazeHome, 0, ""},
+		{"at fifteen minutes on the last turn", 2, 0, 0, false, crazeHome, 0, ""},
+		{"at thirty", 1, 1, 0, false, crazeSold, content().craze.Ladder[1].Sold, soldAt(1)},
+		{"on the last card", 3, 3, 0, false, crazeSold, content().craze.Ladder[3].Sold, soldAt(3)},
+		{"after a bad offer", 3, 1, 0, true, crazeSilent, 0, " is saying nothing."},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			g := table(t, 2)
@@ -115,6 +127,9 @@ func TestSilenceStopsItAndNeverSpends(t *testing.T) {
 				t.Fatalf("outcome: %+v", out)
 			}
 			equal(t, "ended", p.Craze.Ended, c.ended)
+			if c.logged != "" {
+				equal(t, "log", lastLogged(g), p.Name+c.logged)
+			}
 			equal(t, "cash", p.Cash, 5_000+c.paid)
 			equal(t, "offers missed", len(p.Missed.Offers), 1)
 			must(t, g.PlayFor(p.ID))
