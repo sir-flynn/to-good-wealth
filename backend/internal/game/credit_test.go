@@ -209,6 +209,14 @@ type borrowing struct {
 	escape, saved, forced, fresh, score int
 }
 
+func (b *borrowing) add(o borrowing) {
+	b.escape += o.escape
+	b.saved += o.saved
+	b.forced += o.forced
+	b.fresh += o.fresh
+	b.score += o.score
+}
+
 // live plays one game in which only the host uses the bank this way, up to the point they leave The Grind.
 func live(t *testing.T, seed uint64, use bankUser) borrowing {
 	t.Helper()
@@ -239,18 +247,21 @@ func live(t *testing.T, seed uint64, use bankUser) borrowing {
 // Keeping a small loan through a few paydays has to beat clearing it at once, and care over when to borrow has to make borrowing
 // cheaper than always saying yes. Being seen to be careful is not worth more than a good deal, though, and the figures say so.
 func TestUsingTheBankWellPays(t *testing.T) {
-	const games = 2_000
-	escape, saved := map[string]float64{}, map[string]float64{}
-	for _, use := range borrowers {
-		total := borrowing{}
-		for seed := range uint64(games) {
-			b := live(t, seed, use)
-			total.escape += b.escape
-			total.saved += b.saved
-			total.forced += b.forced
-			total.fresh += b.fresh
-			total.score += b.score
+	const games = 4_000
+	lives := make([]borrowing, len(borrowers))
+	t.Run("lives", func(t *testing.T) { // which waits for all of them
+		for i, use := range borrowers {
+			t.Run(use.name, func(t *testing.T) {
+				t.Parallel()
+				for seed := range uint64(games) {
+					lives[i].add(live(t, seed, use))
+				}
+			})
 		}
+	})
+	escape, saved := map[string]float64{}, map[string]float64{}
+	for i, use := range borrowers {
+		total := lives[i]
 		escape[use.name], saved[use.name] = float64(total.escape)/games, float64(total.saved)/games
 		t.Logf("%-22s left The Grind on turn %.2f with a score of %d, which had saved £%.0f; forced to borrow %.2f times, %.3f fresh starts",
 			use.name, escape[use.name], total.score/games, saved[use.name], float64(total.forced)/games, float64(total.fresh)/games)

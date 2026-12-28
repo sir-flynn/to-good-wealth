@@ -56,6 +56,25 @@ func TestTheBankLendsFirstAndOneQuestionLoansTheRest(t *testing.T) {
 	equal(t, "dear", p.dearOwed(), 5_000)
 }
 
+// The bank's limit is exactly where its own check begins to fail, whatever somebody earns, owes and scores.
+func TestTheBankLendsAllItSafelyCan(t *testing.T) {
+	for _, job := range content().professions {
+		for _, band := range creditBands {
+			for _, rate := range []int{lowestRate, startRate, topRate, topRate + fixExtra} {
+				p := current(table(t, 2))
+				p.takeJob(job)
+				p.Credit.Score, p.Rate = band.from, rate
+				p.refresh()
+				limit, spare := p.bankLimit(), p.worstCashflow()
+				cost := func(loan int) int { return bankPayment(p.markedDown(), loan, max(rate, topRate)) }
+				if limit > 0 && cost(limit) > spare || cost(limit+loanStep) <= spare {
+					t.Errorf("%s, %s, at %s: the bank stops at %d with %d to spare", job.Name, band.name, percent(rate), limit, spare)
+				}
+			}
+		}
+	}
+}
+
 func TestOneQuestionLoansStopsAtThreeMonthsSalary(t *testing.T) {
 	g := table(t, 2)
 	p := current(g)
@@ -265,11 +284,8 @@ func TestBotsUseItToTopUpADeposit(t *testing.T) {
 	g.lendDear(p, 5_000)
 	p.Cash, g.state.Phase = 4_900, phaseRoll
 	move, _ = botRepayment(p)
-	equal(t, "repays it first", move.LoanID, dearLoanID)
+	equal(t, "repays it first", move, Action{Type: "repay", LoanID: dearLoanID, Amount: 3_000})
 	do(t, g, p, move)
-	if slices.ContainsFunc(p.Loans, func(l Loan) bool { return l.ID == "car" }) && p.dearOwed() > 0 {
-		if again, ok := botRepayment(p); ok && again.LoanID != dearLoanID {
-			t.Errorf("tried %+v before One Question Loans was clear", again)
-		}
-	}
+	_, more := botRepayment(p)
+	equal(t, "leaves the car until it is clear", more, false)
 }

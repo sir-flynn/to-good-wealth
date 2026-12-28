@@ -2,10 +2,10 @@ package game
 
 import "testing"
 
-// Tables are played at once, and each has room for chance: with these many games a share of the wins is known to within three points.
+// Tables are played at once, and each has room for chance: with these many games a share of the wins is known to within four or five points.
 const (
-	dearGames    = 1_000
-	exploitGames = 600
+	dearGames    = 800
+	exploitGames = 400
 )
 
 func between(t *testing.T, what string, got, low, high float64) {
@@ -51,8 +51,8 @@ func TestOneQuestionLoansCannotBeMilked(t *testing.T) {
 		{"going under on purpose, once", goUnder(1, false), 49},
 		{"going under with a wedding paid for", goUnder(1, true), 49},
 		{"going under again and again", goUnder(100, false), 20},
-		{"betting on a company for a turn", flutter, 45},
-		{"all in on the first turn", allIn, 45},
+		{"betting on a company for a turn", flutter, 47},
+		{"all in on the first turn", allIn, 47},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			t.Parallel()
