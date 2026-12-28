@@ -241,15 +241,15 @@ In about one game in four, one player suddenly becomes famous, for making a gas 
 | Time | Worth if sold | Worth if kept |
 |---|---|---|
 | 15 minutes | nothing | nothing |
-| 30 minutes | £2,000 | £150 a month |
-| An hour | £4,000 | £250 a month |
-| For good | £8,000 | £500 a month, or give it to everybody |
+| 30 minutes | £1,500 | £150 a month |
+| An hour | £3,500 | £250 a month |
+| For good | £7,000 | £500 a month, or give it to everybody |
 
 - **Card 1** brings a "Fifteen minutes" stamp. Setting it up properly costs £1,500, or nothing for somebody who already has a business, and doubles the time. The sofas pay £500. Or it can end there.
 - **Card 2** pays £1,000, £250 or £750, and **card 3** £2,000, £250 or nothing. Each comes in versions that look and pay the same, and only the words say which
   answer doubles the time. The money is always paid. On card 3 half the offers are bad ones, and signing one of those ends it.
 - **Card 4**, for anybody past 15 minutes: *keep it*, as a business with no mortgage, worth 40 times what it makes a month, that company cards can grow, float or close; *sell it*;
-  or, if it has lasted for good, *give it to everybody*, for a £1,000 grant, a stamp and 12 points at the end.
+  or, if it has lasted for good, *give it to everybody*, for a £1,000 grant, a stamp and 10 points at the end.
   After a bad offer: *put it right* for £2,000 and a stamp, or *say nothing*, and start on a reputation of 30, not 40, if they later buy their dream.
 - **The gift**: for the rest of the game every bill in The Grind is halved for everybody, and so is what it costs to put a letter right in The Good Life. Problems after the dream are not. `legacy` says who gave it, what they could have sold it for and what it has saved the table,
   the spaces are renamed, and each card's `saved` is what was taken off. Insurance quotes made afterwards use the halved bills. Redundancy and company costs do not change.
@@ -257,7 +257,7 @@ In about one game in four, one player suddenly becomes famous, for making a gas 
 - **Not answering** stops it there: it is sold for what it is worth, and after a bad offer it counts as saying nothing. It never spends an absent player's money.
 - **In The Good Life** it goes on with the same sums, and keeping it adds 100 times its monthly figure to each payday. Reaching your own dream with enough comes first, and buying it sells the rest of your fame.
 - Hidden from clients until the answer is given: which version this is, and which answer doubles the time.
-- Somebody right three times in four gets it to last for good 56% of the time and makes about £5,700, selling at the end. Taking the biggest payment every time makes £4,300 and spoils it half the time.
+- Somebody right three times in four gets it to last for good 56% of the time and makes about £5,000, selling at the end. Taking the biggest payment every time makes £4,200 and spoils it half the time.
   Made famous at round 14, that careful player wins 28% of bot games with four players and 58% with two, where 25% and 50% would be even.
   Giving it away wins about as often as selling it with two players, and 7 games in 100 more with four.
 
@@ -290,7 +290,7 @@ the most points wins. `scores` holds them, best first, from the first dream onwa
 - 3 for each stamp;
 - 10 for each £1m of your dream's price, once you have it, so that dearer dreams, which need fewer stamps, are worth about the same;
 - your reputation, once you have your dream;
-- 12 for giving the Plain Bill to everybody (`lasting`).
+- 10 for giving the Plain Bill to everybody (`lasting`).
 
 Level scores go to the better reputation, then the earlier dream, then the most cash. Over 12,000 bot games at each size, the first player to their dream also wins 93% of the
 time with two players, 85% with three, 79% with four and 71% with six. They are about 100 points ahead on the day they buy it, and nobody has won without a dream. Where somebody

@@ -12,7 +12,7 @@ const face = (outcome?: Partial<NonNullable<CrazeCard['outcome']>>, step: CrazeC
   step, how: '', answers: [{ label: 'Sign it', detail: 'You get £3,000', cash: 3000 }],
   ladder: [
     { minutes: 15, name: '15 minutes', worth: 'nothing yet' }, { minutes: 30, name: '30 minutes', worth: '£3,000' },
-    { minutes: 60, name: 'An hour', worth: '£6,000' }, { minutes: 120, name: 'For good', worth: '£10,000' },
+    { minutes: 60, name: 'An hour', worth: '£7,000' }, { minutes: 120, name: 'For good', worth: '£10,000' },
   ],
   outcome: outcome && { chosen: 0, before: 30, minutes: 30, doubled: false, text: 'It rained.', why: 'Weather.', ...outcome },
 })
@@ -41,8 +41,8 @@ test('shows the time in the player strip while it lasts, but never in place of w
 
 test('sets what stopping now is worth beside the next doubling', () => {
   expect(worthLine(face(), 15)).toBe('At 30 minutes: £3,000.')
-  expect(worthLine(face(), 30)).toBe('Worth £3,000. At an hour: £6,000.')
-  expect(worthLine(face(), 60)).toBe('Worth £6,000. For good: £10,000.')
+  expect(worthLine(face(), 30)).toBe('Worth £3,000. At an hour: £7,000.')
+  expect(worthLine(face(), 60)).toBe('Worth £7,000. For good: £10,000.')
 })
 
 test('names every result', () => {
@@ -80,7 +80,7 @@ test('tells a screen reader who has been reached, and what came of it', () => {
   expect(announcement(now({ doubled: true, minutes: 60 }), 'bea')).toBe('Marlowe\'s time doubles: an hour. Marlowe was told: It rained.')
 })
 
-const legacy = { name: 'The Plain Bill', line: '', by: 'Marlowe', byId: 'me', colour: '', turn: 1, worth: 8000, saved: 0 }
+const legacy = { name: 'The Plain Bill', line: '', by: 'Marlowe', byId: 'me', colour: '', turn: 1, worth: 7000, saved: 0 }
 
 test('tells everybody else what a gift changes, and keeps the story for whoever made it', () => {
   const now = state([famous({ minutes: 120, left: 0, ended: 'given' })], { legacy, card: card({ kind: 'craze', taken: true, craze: face({ minutes: 120 }, 4) }) })

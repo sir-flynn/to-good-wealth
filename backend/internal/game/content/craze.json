@@ -1,9 +1,9 @@
 {
   "ladder": [
     {"minutes": 15, "name": "15 minutes", "worth": "nothing yet", "sold": 0, "kept": 0},
-    {"minutes": 30, "name": "30 minutes", "worth": "{sold} if sold, {kept} a month if kept", "sold": 2000, "kept": 150},
-    {"minutes": 60, "name": "An hour", "worth": "{sold} if sold, {kept} a month if kept", "sold": 4000, "kept": 250},
-    {"minutes": 120, "name": "For good", "worth": "{sold} if sold, {kept} a month if kept, or give it to everybody", "sold": 8000, "kept": 500}
+    {"minutes": 30, "name": "30 minutes", "worth": "{sold} if sold, {kept} a month if kept", "sold": 1500, "kept": 150},
+    {"minutes": 60, "name": "An hour", "worth": "{sold} if sold, {kept} a month if kept", "sold": 3500, "kept": 250},
+    {"minutes": 120, "name": "For good", "worth": "{sold} if sold, {kept} a month if kept, or give it to everybody", "sold": 7000, "kept": 500}
   ],
   "grant": 1000,
   "amends": 2000,
@@ -162,7 +162,7 @@
         },
         "give": {
           "label": "Give it to everybody",
-          "detail": "You get a {cash} grant, a stamp and 12 points at the end. For the rest of the game every bill is halved for everybody, and so is putting a letter right in The Good Life",
+          "detail": "You get a {cash} grant, a stamp and 10 points at the end. For the rest of the game every bill is halved for everybody, and so is putting a letter right in The Good Life",
           "text": "You published it, and put down the pen. By spring nobody can remember bills being any other way. Hardly anybody remembers who started it. You are at home, opening the post, and it takes eleven seconds.",
           "why": "It does not need you now. That is how you know."
         }

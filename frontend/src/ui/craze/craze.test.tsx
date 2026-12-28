@@ -20,7 +20,7 @@ const face: CrazeCard = {
   step: 1, how: 'Your time doubles if you give people something.',
   ladder: [
     { minutes: 15, name: '15 minutes', worth: 'nothing yet' }, { minutes: 30, name: '30 minutes', worth: '£3,000' },
-    { minutes: 60, name: 'An hour', worth: '£6,000' }, { minutes: 120, name: 'For good', worth: '£10,000' },
+    { minutes: 60, name: 'An hour', worth: '£7,000' }, { minutes: 120, name: 'For good', worth: '£10,000' },
   ],
   answers: [
     { label: 'Set it up', detail: 'Costs £1,500. Your time doubles', cash: -1500 },
@@ -97,11 +97,11 @@ describe('a turn of fame', () => {
 })
 
 describe('the gift', () => {
-  const legacy: Legacy = { name: 'The Plain Bill', line: 'On one side of paper.', by: 'Bea', byId: 'bea', colour: '', turn: 1, worth: 8000, saved: 325 }
+  const legacy: Legacy = { name: 'The Plain Bill', line: 'On one side of paper.', by: 'Bea', byId: 'bea', colour: '', turn: 1, worth: 7000, saved: 325 }
 
   it('is told to the whole table, over whatever else is going on', () => {
     const page = words(panel(player(), { phase: 'roll', legacy }))
-    for (const part of ['Bea has changed the rules', 'The Plain Bill belongs to everybody now.', 'On one side of paper. Bea could have sold it for £8,000.', 'Half is all anybody pays', '12 points go to Bea', 'Carry on']) expect(page).toContain(part)
+    for (const part of ['Bea has changed the rules', 'The Plain Bill belongs to everybody now.', 'On one side of paper. Bea could have sold it for £7,000.', 'Half is all anybody pays', '10 points go to Bea', 'Carry on']) expect(page).toContain(part)
     expect(page).not.toContain('Your turn')
     expect(words(panel(player(), { phase: 'roll', legacy, turnNo: 9 }))).toContain('Your turn')
   })
