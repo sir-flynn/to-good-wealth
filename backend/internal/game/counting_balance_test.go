@@ -211,6 +211,9 @@ func TestTheFirstToADreamCanStillLose(t *testing.T) {
 			if percentOf(made, ready) < 52 {
 				t.Errorf("only %.1f%% of those ready got their dream", percentOf(made, ready))
 			}
+			if rate := percentOf(affordable, problems); rate < 60 || rate > 85 {
+				t.Errorf("the best answer could be paid for %.1f%% of the time, want 60 to 85%%", rate)
+			}
 			if want.turns > 0 && mid > want.turns || turns[balanceGames*9/10] >= 95 || stalled > 0 {
 				t.Errorf("games are too long")
 			}
