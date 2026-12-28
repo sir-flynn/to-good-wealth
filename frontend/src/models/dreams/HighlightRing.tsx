@@ -30,7 +30,7 @@ export function HighlightRing() {
   return <mesh geometry={geometry} material={material} dispose={null} />
 }
 
-/** How far the line round Aqua stands off from her hull and how wide it is, in metres of the real yacht. */
+/** How far the line round Aqualot stands off from her hull and how wide it is, in metres of the real yacht. */
 const CLEAR = 2.4
 const WIDTH = 0.6
 /** Clear of the water however she rides it. */
@@ -63,7 +63,7 @@ function buildHullRing(): BufferGeometry {
 
 const hullRing = buildHullRing()
 
-/** The same line on the water round Aqua. */
+/** The same line on the water round Aqualot. */
 export function HullRing() {
   return <mesh geometry={hullRing} material={material} dispose={null} />
 }

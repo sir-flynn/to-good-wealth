@@ -141,7 +141,7 @@ func TestDreamStop(t *testing.T) {
 }
 
 func TestOnlyYourOwnDream(t *testing.T) {
-	g := dreamTable(t, 2, "aqua")
+	g := dreamTable(t, 2, "aqualot")
 	p := current(g)
 	sendOut(p, 90_000_000)
 	fillPassport(p, 20)

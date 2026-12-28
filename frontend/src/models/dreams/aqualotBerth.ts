@@ -29,8 +29,8 @@ function shelter(s: Sculptor, bevel: number): void {
   box(s, [-1.2, -0.42], [DECK, DECK + 0.075], [-1.24, -1.1], P.linen, { bevel })
 }
 
-/** Aqua's own landing, for while she lies at anchor: a quay, a jetty and the tender that runs guests out to her. */
-export const buildAquaBerth: ModelBuilder = (solid, _glass, detail) => {
+/** Aqualot's own landing, for while she lies at anchor: a quay, a jetty and the tender that runs guests out to her. */
+export const buildAqualotBerth: ModelBuilder = (solid, _glass, detail) => {
   const high = detail === 'high'
   const bevel = high ? 0.012 : 0
   basin(solid, bevel)

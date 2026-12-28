@@ -1,10 +1,11 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useLayoutEffect, useMemo } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { MathUtils } from 'three'
 import { useQuality } from '../settings/quality'
 import { glassFor } from './materials/glass'
 import { createSolidMaterial } from './materials/solid'
 import type { Detail } from './materials/solid'
+import { ModelWater } from './ModelWater'
 import { modelGeometry } from './sculpt/model'
 import type { ModelBuilder, ModelGeometry } from './sculpt/model'
 
@@ -25,12 +26,14 @@ export function Sculpted({ geometry, detail, lamps, grain }: Finish & { geometry
   const { surface } = useQuality()
   const solid = useMemo(() => createSolidMaterial(detail, surface, grain), [detail, surface, grain])
   useEffect(() => () => solid.material.dispose(), [solid])
+  useLayoutEffect(() => solid.shelter(geometry.solid), [solid, geometry])
   useFrame((_, delta) => {
     solid.lamps.value = MathUtils.damp(solid.lamps.value, lamps, 3, delta)
   })
   return (
     <group dispose={null}>
       <mesh geometry={geometry.solid} material={solid.material} castShadow receiveShadow />
+      {surface === 'finest' && <ModelWater shelter={geometry.solid.userData.shelter} grain={grain} />}
       {geometry.glass && <mesh geometry={geometry.glass} material={glassFor(surface)} />}
     </group>
   )

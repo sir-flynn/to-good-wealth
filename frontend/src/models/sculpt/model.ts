@@ -1,6 +1,7 @@
 import type { BufferGeometry } from 'three'
 import type { Detail } from '../materials/solid'
 import { Sculptor } from './Sculptor'
+import { castShelter } from './shelter'
 
 export interface ModelGeometry {
   solid: BufferGeometry
@@ -13,7 +14,9 @@ export function buildModel(builder: ModelBuilder, detail: Detail): ModelGeometry
   const solid = new Sculptor()
   const glass = new Sculptor()
   builder(solid, glass, detail)
-  return { solid: solid.build(), glass: glass.isEmpty ? null : glass.build() }
+  const model = { solid: solid.build(), glass: glass.isEmpty ? null : glass.build() }
+  model.solid.userData.shelter = castShelter(model.solid, model.glass)
+  return model
 }
 
 const built = new Map<string, ModelGeometry>()

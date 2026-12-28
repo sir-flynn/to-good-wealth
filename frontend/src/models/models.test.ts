@@ -27,7 +27,7 @@ describe.each(DETAILS)('%s detail', (detail) => {
     expect(triangles).toBeLessThan(detail === 'high' ? 15000 : 5000)
   })
 
-  it.each<SculptureId>([...DREAM_IDS, 'aqua-berth'])('%s fits its plot and budget', async (dreamId) => {
+  it.each<SculptureId>([...DREAM_IDS, 'aqualot-berth'])('%s fits its plot and budget', async (dreamId) => {
     const build = await loadDream(dreamId)
     const { triangles, bounds, finite } = measure((s, g) => build(s, g, detail))
     expect(finite).toBe(true)
@@ -40,8 +40,8 @@ describe.each(DETAILS)('%s detail', (detail) => {
     expect(bounds.max.y).toBeLessThanOrEqual(2.2)
   })
 
-  it('keeps Aqua within the budget of a dream, afloat and centred where she lies', async () => {
-    const build = await loadDream('aqua-at-sea')
+  it('keeps Aqualot within the budget of a dream, afloat and centred where she lies', async () => {
+    const build = await loadDream('aqualot-at-sea')
     const { triangles, bounds, finite } = measure((s, g) => build(s, g, detail))
     expect(finite).toBe(true)
     expect(triangles).toBeLessThan(DREAM_LIMIT[detail])

@@ -1,10 +1,11 @@
 import { DoubleSide, MeshStandardMaterial } from 'three'
-import type { IUniform } from 'three'
+import type { BufferGeometry, IUniform } from 'three'
 import type { Preset } from '../../settings/quality'
 import { FINEST_COLOUR, FINEST_HEAD, FINEST_LIGHT, FINEST_NORMAL, FINEST_ROUGHNESS } from './finest.glsl'
 import {
   FRAGMENT_COLOUR, FRAGMENT_EMISSIVE, FRAGMENT_HEAD, FRAGMENT_LIGHT, FRAGMENT_METALNESS, FRAGMENT_NORMAL, FRAGMENT_ROUGHNESS, VERTEX_BODY, VERTEX_HEAD,
 } from './solid.glsl'
+import { wetModel } from './wetModel'
 
 export type Detail = 'low' | 'high'
 
@@ -12,6 +13,8 @@ export interface SolidMaterial {
   material: MeshStandardMaterial
   /** 0 to 1: how brightly every lamp in the model burns. */
   lamps: IUniform<number>
+  /** Tells the rain which model this is, for what its roofs keep dry. */
+  shelter: (geometry: BufferGeometry) => void
 }
 
 /** Seconds, shared by the pools of every model. */
@@ -44,5 +47,5 @@ export function createSolidMaterial(detail: Detail, surface: Preset['surface'], 
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n${FRAGMENT_LIGHT}${also(FINEST_LIGHT)}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${FRAGMENT_EMISSIVE}`)
   }
-  return { material, lamps }
+  return { material, lamps, shelter: wetModel(material, grain) }
 }

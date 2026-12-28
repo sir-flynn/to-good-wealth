@@ -9,13 +9,13 @@ export interface WeatherMoment {
 }
 
 export const SPELL_MS = 48_000
-const FADE_MS = 8_000
+export const FADE_MS = 8_000
 const CALM_WIND = 0.12
 
 const CHANCES: [Weather, number][] = [['clear', 0.4], ['breeze', 0.27], ['haze', 0.16], ['rain', 0.14], ['storm', 0.03]]
 const WIND: Record<Weather, number> = { clear: 0.16, breeze: 0.6, haze: 0.05, rain: 0.4, storm: 0.9 }
 
-function spellWeather(index: number, seed: string): Weather {
+export function spellWeather(index: number, seed: string): Weather {
   let roll = hash01(`${seed}/weather/${index}`)
   for (const [weather, chance] of CHANCES) {
     if (roll < chance) return weather

@@ -19,9 +19,9 @@ func TestLobbyRules(t *testing.T) {
 	refused(t, g.Start("b"))
 
 	refused(t, g.SetDream("a", "castle"))
-	refused(t, g.SetDream("nobody", "aqua"))
-	must(t, g.SetDream("a", "aqua"))
-	must(t, g.SetDream("b", "aqua"))
+	refused(t, g.SetDream("nobody", "aqualot"))
+	must(t, g.SetDream("a", "aqualot"))
+	must(t, g.SetDream("b", "aqualot"))
 
 	refused(t, g.SetPiece("a", "tank", Colours[7]))
 	refused(t, g.SetPiece("a", "piano", "#000000"))

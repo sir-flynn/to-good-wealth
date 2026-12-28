@@ -23,7 +23,8 @@ function overTheWin(layout: Layout, width: number, height: number): Insets {
 }
 
 /** So little of the board is showing that a label over a piece would be cut off by the panel, or hide the piece. */
-export const tooThinForLabels = (layout: Layout, height: number, covered: number | null) => layout === 'portrait' && covered !== null && height - covered < THIN
+export const tooThinForLabels = (width: number, height: number, covered: number | null) =>
+  width < TABLET && height > width && covered !== null && height - covered < THIN
 
 /** What the interface covers on each screen. */
 export function insetsFor(screen: Screen, layout: Layout, width: number, height: number, closeUp: boolean, covered: number | null = null): Insets {

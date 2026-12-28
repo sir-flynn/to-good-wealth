@@ -22,11 +22,12 @@ varying vec3 world;
 ${skyGlsl}
 
 float ring(vec2 p, float salt) {
-  vec2 cell = floor(p), at = vec2(hash(cell + salt), hash(cell + salt + 31.)) * .4 + .3;
+  vec2 cell = floor(p);
   float clock = skyTime * .9 + hash(cell + salt + 5.) * 7., age = fract(clock);
-  float wet = step(hash(cell + salt + floor(clock) * 3.1), rain * .8);
+  if (hash(cell + salt + floor(clock) * 3.1) > rain * .8) return 0.;
+  vec2 at = vec2(hash(cell + salt), hash(cell + salt + 31.)) * .4 + .3;
   float edge = (length(p - cell - at) - age * .28) / (.018 + age * .02);
-  return exp(-edge * edge) * (1. - age) * (1. - age) * wet;
+  return exp(-edge * edge) * (1. - age) * (1. - age);
 }
 
 float rings(float dist) {

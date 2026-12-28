@@ -5,7 +5,7 @@ import type { Sculptor } from '../sculpt/Sculptor'
 
 // All yacht dimensions are in metres on a 112 m hull: x runs from the stern (0) to the bow, y up from the waterline.
 export const LENGTH = 112
-/** The length of Aqua at sea, in the units of the scene before the board scales her. */
+/** The length of Aqualot at sea, in the units of the scene before the board scales her. */
 export const HULL = 11.6
 const HALF_BEAM = 7.8
 const RAKE = 9

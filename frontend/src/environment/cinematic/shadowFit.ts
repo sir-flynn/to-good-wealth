@@ -7,7 +7,7 @@ const ROOF = 2.7
 /** The board with the house behind it, and the ends of the walkways. */
 const PAVED = [[-6.6, 5.6], [10.1, 5.6], [-6.6, -10.2], [5.2, -10.2]] as const
 
-/** The outline of everything that stands on the water near the terrace. Aqua, far beyond, does without. */
+/** The outline of everything that stands on the water near the terrace. Aqualot, far beyond, does without. */
 const OUTLINE = [
   ...PAVED,
   ...DREAM_PLOTS.flatMap(({ position: [x, , z] }) => [[-1, 0], [1, 0], [0, -1], [0, 1]].map(([a, b]) => [x + a * PLINTH, z + b * PLINTH] as const)),
