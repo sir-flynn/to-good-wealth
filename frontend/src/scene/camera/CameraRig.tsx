@@ -30,7 +30,7 @@ export function CameraRig({ screen }: { screen: Screen }) {
   const camera = useThree(s => s.camera) as PerspectiveCamera
   const { width, height } = useThree(s => s.size)
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null)
-  const hand = useRef({ holding: false, taken: false, homing: true, releasedAt: 0 })
+  const hand = useRef({ holding: false, taken: false, homing: true, releasedAt: -PATIENCE_MS })
   const shift = useRef({ x: 0, y: 0, placed: false })
   const layout = useLayout()
   const viewing = useBoard(s => s.viewing)
@@ -45,7 +45,7 @@ export function CameraRig({ screen }: { screen: Screen }) {
     if (shot) return { view: shot.view, framing: frame(shot.view, width, height, cameraInsets(shot)), close: false }
     const insets = insetsFor(screen, layout, width, height, viewing !== null, covered)
     const whole = viewing ? viewOf(viewing) : defaultView(width, height, insets)
-    const close = !viewing && active !== undefined && cramped(height, insets)
+    const close = !viewing && active !== undefined && cramped(width, height, insets)
     const view = close ? closeView(whole, tileOf(active.ring, active.pos).position) : whole
     return { view, framing: frame(view, width, height, insets), close }
   }, [width, height, layout, screen, viewing, covered, active, shot])
@@ -53,6 +53,9 @@ export function CameraRig({ screen }: { screen: Screen }) {
 
   // a new subject is worth letting go of the player's own angle for, and is followed all the way there
   useEffect(() => { Object.assign(hand.current, { taken: false, homing: true }) }, [screen, viewing, recentred, shot])
+
+  // close to, the space in play has to be found again whenever it changes, even where nothing is seen to travel there
+  useEffect(() => { if (close && !hand.current.taken) hand.current.homing = true }, [close, active])
 
   // turning a phone or resizing the window keeps the player's own angle and zoom
   useEffect(() => {

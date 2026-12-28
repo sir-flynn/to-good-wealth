@@ -15,7 +15,7 @@
 .row::before {
   content: '';
   position: absolute;
-  inset: -16px 0 100%;
+  inset: calc(-1 * var(--panel-gap, 14px)) 0 100%;
   background: linear-gradient(transparent, var(--dusk));
   pointer-events: none;
 }

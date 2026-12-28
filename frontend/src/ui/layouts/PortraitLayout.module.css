@@ -30,7 +30,7 @@
 
 /* A long story and three answers, each with a line of detail. */
 .roomy {
-  max-height: max(82%, 600px);
+  max-height: max(90%, 600px);
 }
 
 .sheet > * {

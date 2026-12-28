@@ -30,6 +30,19 @@
   line-height: 1.35;
 }
 
+/* An onlooker has nothing to weigh up, so what could be answered comes first where height is short. */
+@media (max-height: 500px) {
+  .facts:has(.choices) .small {
+    display: none;
+  }
+
+  .choices {
+    gap: 2px;
+    font-size: 14px;
+    line-height: 1.25;
+  }
+}
+
 @media (max-height: 760px) {
   .facts {
     gap: 6px;

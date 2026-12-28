@@ -21,6 +21,11 @@
 }
 
 @media (max-height: 500px) {
+  .told {
+    font-size: 15px;
+    line-height: 1.35;
+  }
+
   .result {
     font-size: 16px;
   }
