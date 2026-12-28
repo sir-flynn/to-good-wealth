@@ -186,7 +186,7 @@ func (g *Game) answer(p *Player, option int) error {
 
 // affordable tells whether somebody with this much cash can give an answer. Most of them are free.
 func (a *Publicity) affordable(option, cash int) bool {
-	return a.Costs == nil || a.Costs[option] <= cash
+	return a.Costs == nil || a.Costs[option] <= max(0, cash) // what is free stays free, whatever is owed
 }
 
 // leaveUnanswered is for somebody who ends the turn with a question still open. It never spends their money.
@@ -323,7 +323,7 @@ func (g *Game) comeClean(p *Player) {
 		abouts, texts = append(abouts, late.about), append(texts, late.text)
 	}
 	p.Fame.due = nil
-	g.makeNews(p, points, "It came out on the last day: "+strings.Join(texts, " "))
+	g.makeNews(p, points, strings.Join(texts, " "))
 	p.Fame.News.About, p.Fame.News.Last = strings.Join(abouts, ", "), true
 }
 

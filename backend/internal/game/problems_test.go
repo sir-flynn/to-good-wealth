@@ -241,6 +241,12 @@ func TestAGiftHalvesABadProblem(t *testing.T) {
 	equal(t, "used", p.Goodwill, 0)
 }
 
+func TestFreeStaysFreeInDebt(t *testing.T) {
+	asked := &Publicity{Answers: []string{"Pay", "Wait"}, Costs: []int{100, 0}}
+	equal(t, "paying in debt", asked.affordable(0, -10), false)
+	equal(t, "a free answer in debt", asked.affordable(1, -10), true)
+}
+
 func TestSayingNothingToAProblem(t *testing.T) {
 	for size, want := range map[int]int{1: -2, 2: -5, 3: -7} {
 		g := table(t, 2)
@@ -312,7 +318,7 @@ func TestALieInTheLastRoundIsNotFree(t *testing.T) {
 	before := p.Fame.Reputation
 	g.finish()
 	equal(t, "it came out", p.Fame.Reputation, before-16)
-	equal(t, "in the news", p.Fame.News.Text, "It came out on the last day: Somebody has found the slide.")
+	equal(t, "in the news", p.Fame.News.Text, "Somebody has found the slide.")
 	equal(t, "and where from", p.Fame.News.About, "Nobody can check in")
 	equal(t, "as the game ended", p.Fame.News.Last, true)
 	i := slices.IndexFunc(g.state.Scores, func(s Score) bool { return s.PlayerID == p.ID })

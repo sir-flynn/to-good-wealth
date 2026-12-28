@@ -28,8 +28,9 @@ export function LaptopLayout({ state, me, moving, open }: LayoutProps) {
   const dream = useNewDream(state, me)
   const { legacy } = useLegacyNews(state, me)
   const news = Boolean(dream || legacy)
-  const long = useLongRead(state, me, moving)
-  const brief = news || long || (!moving && (reading || isCrowded(state, me)))
+  const crowded = !moving && !news && isCrowded(state, me)
+  const long = useLongRead(state, me, moving) || crowded
+  const brief = news || long || (!moving && reading)
   return (
     <div className={styles.layout}>
       <header className={styles.top}>

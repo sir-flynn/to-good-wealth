@@ -4,6 +4,7 @@ import type { GameState, Player } from '../net/protocol'
 import landscape from '../ui/layouts/LandscapeLayout.module.css'
 import laptop from '../ui/layouts/LaptopLayout.module.css'
 import portrait from '../ui/layouts/PortraitLayout.module.css'
+import { isLongRead } from '../ui/logic/craze'
 import { MoneyButton } from '../ui/money/MoneyButton'
 import { PassportButton } from '../ui/passport/PassportButton'
 import { ActionPanel } from '../ui/turn/ActionPanel'
@@ -47,14 +48,14 @@ function Seat({ state, myId, out, live, pressing, nudge, gestures, onTouch }: Pr
     </div>
   )
   const hint = live && nudge && <p className={styles.nudge} aria-hidden="true">{nudge}</p>
-  const frame = { out, gestures }
+  const frame = { out, long: isLongRead(shown, moving), gestures }
   if (layout === 'portrait') return <Frame like={`${portrait.sheet} ${styles.sheet}`} {...frame}>{hint}{card}<Money bar={portrait.bar} state={shown} me={me} /></Frame>
   if (layout === 'landscape') return <Frame like={landscape.column} {...frame}>{hint}<Money bar={landscape.bar} state={shown} me={me} />{card}</Frame>
   return <Frame like={laptop.side} {...frame}>{hint}{card}<Money bar={laptop.bar} state={shown} me={me} /></Frame>
 }
 
-const Frame = ({ like, out, gestures, children }: Pick<Props, 'out' | 'gestures'> & { like: string; children: ReactNode }) => (
-  <div className={`${like} ${styles.table}`} data-out={out} {...gestures}>{children}</div>
+const Frame = ({ like, out, long, gestures, children }: Pick<Props, 'out' | 'gestures'> & { like: string; long: boolean; children: ReactNode }) => (
+  <div className={`${like} ${styles.table} ${long ? styles.long : ''}`} data-out={out} {...gestures}>{children}</div>
 )
 
 const Money = ({ bar, state, me }: { bar: string; state: GameState; me: Player }) => (

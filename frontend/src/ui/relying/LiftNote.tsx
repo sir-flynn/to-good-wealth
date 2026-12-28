@@ -6,4 +6,4 @@ const WHY = 'What you own and what you do leaves people who count on you. After 
 
 /** On something that would make a group of people count on its buyer more. */
 export const LiftNote = ({ card }: { card: Card }) =>
-  card.lifts && !card.taken ? <FactList facts={[{ label: 'Will count on you', value: named(card.lifts), explain: WHY }]} /> : null
+  card.lifts && !card.taken ? <FactList facts={[{ label: 'Counts on you', value: named(card.lifts), explain: WHY }]} /> : null

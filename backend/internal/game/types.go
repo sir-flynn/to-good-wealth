@@ -242,7 +242,7 @@ type Player struct {
 type Relying struct {
 	Group   string `json:"group"`
 	Name    string `json:"name"`
-	Size    int    `json:"size"` // 0 to 3: what putting a problem right would cost, in paydays
+	Size    int    `json:"size"` // 0 to 3. Putting a problem right costs two paydays for each
 	Why     string `json:"why"`
 	Eased   string `json:"eased,omitempty"`  // what they did to prepare, which made it a size smaller
 	Advice  string `json:"advice,omitempty"` // or how to prepare, or how they could have

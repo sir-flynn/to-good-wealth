@@ -83,8 +83,8 @@ export function CardStage({ card, state, me, act, busy }: Props) {
       {card.kind === 'dream' && card.taken && <p className={text.body}>{closingNews(state)}</p>}
       {card.approach && <ApproachFacts card={card} approach={card.approach} watching={watching} />}
       {card.residency && !card.taken && <StayFacts residency={card.residency}>{check}</StayFacts>}
-      {isDeal(card) && <DealFacts card={card} me={me} mine={mine} />}
       {mine && <LiftNote card={card} />}
+      {isDeal(card) && <DealFacts card={card} me={me} mine={mine} />}
       {card.kind === 'shares' && <ShareFacts card={card} />}
       {card.kind === 'dream' && mine && !card.taken && <DreamNote state={state} me={me} />}
       {unwanted && <p className={text.quiet}>You own nothing this buyer wants.</p>}

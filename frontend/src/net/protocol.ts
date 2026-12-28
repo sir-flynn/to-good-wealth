@@ -241,7 +241,7 @@ export type GroupId = 'tenants' | 'staff' | 'savers' | 'money' | 'guests' | 'fam
 export interface Relying {
   group: GroupId
   name: string
-  size: number // 0 to 3: how many paydays putting a problem right would take
+  size: number // 0 to 3. Putting a problem right takes two paydays for each
   why: string // fits after "because"
   eased?: string // the same, for what made it a size smaller
   advice?: string // otherwise, a sentence on what still would, or would have

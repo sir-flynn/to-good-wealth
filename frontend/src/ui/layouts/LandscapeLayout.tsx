@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { useCover } from '../../scene/useCover'
 import { GoalLine } from '../closing/GoalLine'
+import { useNewDream } from '../closing/useDreamNews'
 import { Tools } from '../common/Tools'
 import { useLegacyNews } from '../craze/useLegacyNews'
 import { useLongRead } from '../craze/useLongRead'
@@ -19,9 +20,10 @@ import type { LayoutProps } from './props'
 export function LandscapeLayout({ state, me, moving, open }: LayoutProps) {
   const column = useRef<HTMLDivElement>(null)
   useCover(column, 'right')
-  const reading = useLongRead(state, me, moving)
-  const long = reading || (!moving && isCrowded(state, me))
+  const dream = useNewDream(state, me)
   const { legacy } = useLegacyNews(state, me)
+  const crowded = !moving && !dream && !legacy && isCrowded(state, me)
+  const long = useLongRead(state, me, moving) || crowded
   const gift = legacy !== null || isBeingGiven(state)
   return (
     <div className={styles.layout}>

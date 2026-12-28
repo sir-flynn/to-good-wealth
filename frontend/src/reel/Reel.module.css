@@ -232,6 +232,10 @@
   .reel .sheet {
     max-height: min(480px, 60dvh);
   }
+
+  .reel .long {
+    max-height: 74dvh;
+  }
 }
 
 @media (orientation: portrait) and (max-width: 767px) {
@@ -249,9 +253,25 @@
   }
 }
 
-/* A phone on its side: the card has the right of the window, from top to bottom. */
+.reel[data-layout='laptop'] .long {
+  width: min(38vw, 480px);
+}
+
+/* A phone on its side: the card has the right of the window, from top to bottom, and more of it for a long story. */
+.reel[data-layout='landscape'] {
+  --column: 320px;
+}
+
+.reel[data-layout='landscape']:has(.long) {
+  --column: min(56vw, 480px);
+}
+
+.reel[data-layout='landscape'] .long {
+  width: calc(var(--column) + var(--safe-right));
+}
+
 .reel[data-layout='landscape'] .top {
-  right: calc(332px + var(--safe-right));
+  right: calc(var(--column) + 12px + var(--safe-right));
   left: calc(12px + var(--safe-left));
   gap: 4px;
   top: calc(8px + var(--safe-top));
@@ -266,7 +286,7 @@
   top: auto;
   bottom: calc(10px + var(--safe-bottom));
   left: calc(12px + var(--safe-left));
-  max-width: calc(100% - 356px - var(--safe-right));
+  max-width: calc(100% - var(--column) - 36px - var(--safe-right));
   font-size: 19px;
 }
 

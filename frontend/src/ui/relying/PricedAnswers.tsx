@@ -20,7 +20,7 @@ export function PricedAnswers({ card, costs, state, me, act, busy }: Props) {
   return (
     <ButtonRow note={gap && <GapNote gap={gap} me={me} price={dearest} />}>
       {answers.map((label, option) => {
-        const short = costs[option] - me.cash
+        const short = costs[option] > 0 ? costs[option] - me.cash : 0 // free stays free, whatever is owed
         const answer = () => act({ type: 'answer', option })
         if (card.kind === 'problem') return <AnswerButton key={label} label={label} detail={priceOf(costs[option])} short={short} busy={busy} onClick={answer} />
         return (

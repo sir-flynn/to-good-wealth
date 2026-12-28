@@ -21,6 +21,14 @@ describe('momentOf', () => {
     expect(heard(change(before, game({ phase: 'lobby', players: [player('me', { dreamId: 'aqualot' })] })))).toEqual(['lobby-dream'])
   })
 
+  it('hears the event that touches everybody make the news, arrive and end, once each', () => {
+    const at = (phase?: 'coming' | 'on' | 'over') => game({ world: phase && { id: 'sea', title: '', body: '', phase, left: 2, dreamOff: 0, lines: [] } })
+    expect(heard(change(at(), at('coming')))).toEqual(['ui-notify'])
+    expect(heard(change(at('coming'), at('coming')))).toEqual([])
+    expect(heard(change(at('coming'), at('on')))).toEqual(['setback-storm'])
+    expect(heard(change(at('on'), at('over')))).toEqual(['ui-notify'])
+  })
+
   it('opens the game with one phrase', () => expect(heard(change(game({ phase: 'lobby' }), game()))).toEqual(['sting-start']))
 
   it('rolls, drives over timber, and stops', () => {
