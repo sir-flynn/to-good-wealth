@@ -44,12 +44,12 @@ export function crazeHint(me: Player): string | null {
   return time && `${time} People will reach you before anything on the board does.`
 }
 
-/** What stopping here would bring, and what one more doubling would. */
+/** What stopping here would bring, if anything, and what one more doubling would. */
 export function worthLine({ ladder }: CrazeCard, minutes: CrazeMinutes): string {
   const at = ladder.findIndex((rung) => rung.minutes === minutes)
   const [now, then] = [ladder[at], ladder[at + 1]]
   return [
-    now && `Worth ${now.worth}.`,
+    now && minutes > 15 && `Worth ${now.worth}.`,
     then && `${then.minutes === 120 ? 'For good' : `At ${CLOCK[then.minutes]}`}: ${then.worth}.`,
   ].filter(Boolean).join(' ')
 }

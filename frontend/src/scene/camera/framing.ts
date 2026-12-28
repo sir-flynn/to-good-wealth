@@ -21,7 +21,7 @@ export interface Framing { distance: number; shiftX: number; shiftY: number }
 export const FOV = 44
 const RAD = Math.PI / 180
 const MARGIN = 0.94
-const CRAMPED_PX = 260
+const CRAMPED_PX = { across: 280, down: 260 }
 const CLOSE_REACH = 2.2
 
 const TERRACE: Vec3[] = [[-6.3, 0, 5.1], [6.3, 0, 5.1], [-6.3, 0, -5.1], [6.3, 0, -5.1]]
@@ -56,7 +56,8 @@ export function defaultView(width: number, height: number, insets: Insets): View
 }
 
 /** Too little of the window is left to show the whole terrace at a useful size. */
-export const cramped = (height: number, insets: Insets) => height - insets.top - insets.bottom < CRAMPED_PX
+export const cramped = (width: number, height: number, insets: Insets) =>
+  width - insets.left - insets.right < CRAMPED_PX.across || height - insets.top - insets.bottom < CRAMPED_PX.down
 
 /** Only the stretch of paving around the space in play. */
 export const closeView = (view: View, centre: Vec3): View => ({ ...view, centre, points: around(CLOSE_REACH), nearest: 6 })

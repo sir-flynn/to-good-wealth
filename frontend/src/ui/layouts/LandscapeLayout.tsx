@@ -1,6 +1,8 @@
+import { useRef } from 'react'
+import { useCover } from '../../scene/useCover'
 import { GoalLine } from '../closing/GoalLine'
 import { Tools } from '../common/Tools'
-import { isLongRead } from '../logic/craze'
+import { useLongRead } from '../craze/useLongRead'
 import { DreamReady } from '../money/DreamReady'
 import { MoneyButton } from '../money/MoneyButton'
 import { PassportButton } from '../passport/PassportButton'
@@ -11,6 +13,9 @@ import type { LayoutProps } from './props'
 
 /** Board on the left, one full-height column of money and moves under the right thumb. */
 export function LandscapeLayout({ state, me, moving, open }: LayoutProps) {
+  const column = useRef<HTMLDivElement>(null)
+  useCover(column, 'right')
+  const long = useLongRead(state, me, moving)
   return (
     <div className={styles.layout}>
       <header className={styles.top}>
@@ -18,7 +23,7 @@ export function LandscapeLayout({ state, me, moving, open }: LayoutProps) {
         <Tools open={open} />
       </header>
       <div className={styles.goal}><GoalLine state={state} me={me} open={open} /></div>
-      <div className={`${styles.column} ${isLongRead(state, moving) ? styles.roomy : ''}`}>
+      <div ref={column} className={`${styles.column} ${long ? styles.roomy : ''}`}>
         <div className={styles.bar}>
           <MoneyButton state={state} me={me} open={open} />
           <PassportButton state={state} me={me} open={open} />

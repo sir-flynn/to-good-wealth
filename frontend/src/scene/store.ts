@@ -14,7 +14,7 @@ interface BoardState {
   tapped: Spot | null
   /** The dream being looked at closely: in the lobby, when a piece lands by it, on request, or once it is won. */
   viewing: Viewing | null
-  /** Height in pixels of the sheet in front of the bottom of the board, once it has been measured. */
+  /** Pixels hidden by the sheet at the bottom of a phone held upright, or the column at the right of any wider window, once measured. */
   covered: number | null
   /** Goes up each time the player asks for the whole board again, after turning it by hand or looking at a dream. */
   recentred: number

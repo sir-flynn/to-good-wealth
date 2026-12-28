@@ -23,6 +23,13 @@
   clip-path: inset(50%);
 }
 
+/* On a low window the way to borrow shares the last answer's line, which leaves the ladder in view. */
+@media (min-width: 480px) and (min-height: 501px) and (max-height: 760px) {
+  .answer.answer:has(+ :not(.answer)) {
+    flex-basis: 45%;
+  }
+}
+
 /* On a phone held sideways the answers stand side by side, so that the story above them shows whole. */
 @media (max-height: 500px) {
   .answer.answer {

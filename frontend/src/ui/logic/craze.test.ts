@@ -40,7 +40,7 @@ test('shows the time in the player strip while it lasts, but never in place of w
 })
 
 test('sets what stopping now is worth beside the next doubling', () => {
-  expect(worthLine(face(), 15)).toBe('Worth nothing yet. At 30 minutes: £3,000.')
+  expect(worthLine(face(), 15)).toBe('At 30 minutes: £3,000.')
   expect(worthLine(face(), 30)).toBe('Worth £3,000. At an hour: £6,000.')
   expect(worthLine(face(), 60)).toBe('Worth £6,000. For good: £10,000.')
 })

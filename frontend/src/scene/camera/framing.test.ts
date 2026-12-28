@@ -54,12 +54,20 @@ it.each(CASES)('keeps Aqua at sea in the clear part of a %s', (_, width, height,
 
 it.each([[390, 664], [360, 640]])('shows the space in play when a tall sheet leaves little of a %d by %d phone', (width, height) => {
   const insets = insetsFor('game', 'portrait', width, height, false, 450)
-  expect(cramped(height, insets)).toBe(true)
+  expect(cramped(width, height, insets)).toBe(true)
   const whole = defaultView(width, height, insets)
   expect(whole.sink).toBeCloseTo(0)
   const view = closeView(whole, tileOf('outer', 9).position)
   expect(frame(view, width, height, insets).distance).toBeLessThan(frame(whole, width, height, insets).distance)
   expect(framed(view, width, height, insets)).toBeGreaterThan(0.9)
+})
+
+it('shows the space in play when a long card covers most of a phone on its side', () => {
+  const [width, height] = [844, 390]
+  expect(cramped(width, height, insetsFor('game', 'landscape', width, height, false, 320))).toBe(false)
+  const insets = insetsFor('game', 'landscape', width, height, false, 600)
+  expect(cramped(width, height, insets)).toBe(true)
+  framed(closeView(defaultView(width, height, insets), tileOf('inner', 9).position), width, height, insets)
 })
 
 it('folding the sheet away gives the board the room', () => {
@@ -157,4 +165,12 @@ it.each([['laptop', 1280, 800], ['laptop', 1920, 1080], ['landscape', 844, 390],
       expect(hidden, name).toEqual([])
     }
   }
+})
+
+it('makes room on a laptop for a card wider than most', () => {
+  const right = (covered: number | null) => insetsFor('game', 'laptop', 1366, 650, false, covered).right
+  expect(right(320)).toBe(right(null))
+  const insets = insetsFor('game', 'laptop', 1366, 650, false, 520)
+  expect(insets.right).toBeGreaterThan(520)
+  framed(defaultView(1366, 650, insets), 1366, 650, insets)
 })

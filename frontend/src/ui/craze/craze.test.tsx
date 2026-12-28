@@ -35,7 +35,7 @@ const panel = (me: Player, patch: Partial<GameState>, others = [bea]) => markup(
 describe('a turn of fame', () => {
   it('tells the story, then the rule, the clock and what it is worth, then every answer with its price', () => {
     const page = words(panel(player({ craze }), { card: asked }))
-    const order = ['Somebody filmed it.', 'Your time doubles if', '15 minutes', 'Worth nothing yet. At 30 minutes: £3,000.', 'Set it up', 'Do the sofas', 'Be home by six'].map((part) => page.indexOf(part))
+    const order = ['Somebody filmed it.', 'Your time doubles if', '15 minutes', 'At 30 minutes: £3,000.', 'Set it up', 'Do the sofas', 'Be home by six'].map((part) => page.indexOf(part))
     expect(order).toEqual([...order].sort((a, b) => a - b))
     expect(order).not.toContain(-1)
   })

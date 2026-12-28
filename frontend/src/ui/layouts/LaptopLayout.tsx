@@ -1,10 +1,12 @@
+import { useRef } from 'react'
+import { useCover } from '../../scene/useCover'
 import { NowPlaying } from '../../settings/NowPlaying'
 import { GoalLine } from '../closing/GoalLine'
 import { useNewDream } from '../closing/useDreamNews'
 import { Tools } from '../common/Tools'
 import { Logo } from '../Logo'
 import { useLegacyNews } from '../craze/useLegacyNews'
-import { isLongRead } from '../logic/craze'
+import { useLongRead } from '../craze/useLongRead'
 import { isCrowded } from '../logic/decisions'
 import { DreamReady } from '../money/DreamReady'
 import { MoneyButton } from '../money/MoneyButton'
@@ -18,12 +20,14 @@ import type { LayoutProps } from './props'
 
 /** The board fills the window; players run along the top and everything to act on stands at the right. */
 export function LaptopLayout({ state, me, moving, open }: LayoutProps) {
+  const side = useRef<HTMLDivElement>(null)
+  useCover(side, 'right')
   // A card may need the room to be read whole, so while one is waiting for an answer, or there is news for the whole table, the money shrinks to a line.
   const answering = state.phase === 'card' && state.waiting.includes(me.id)
   const dream = useNewDream(state, me)
   const { legacy } = useLegacyNews(state, me)
   const news = Boolean(dream || legacy)
-  const long = isLongRead(state, moving)
+  const long = useLongRead(state, me, moving)
   const brief = news || long || (!moving && (answering || isCrowded(state, me)))
   return (
     <div className={styles.layout}>
@@ -38,7 +42,7 @@ export function LaptopLayout({ state, me, moving, open }: LayoutProps) {
         <PlayersStrip state={state} myId={me.id} />
       </header>
       <div className={styles.log}><GoalLine state={state} me={me} open={open} /><LogPanel state={state} open={open} /></div>
-      <div className={`${styles.side} ${long ? styles.roomy : ''}`}>
+      <div ref={side} className={`${styles.side} ${long ? styles.roomy : ''}`}>
         <ActionPanel state={state} me={me} moving={moving} />
         <DreamReady state={state} me={me} />
         {brief ? (
