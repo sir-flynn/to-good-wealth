@@ -55,10 +55,11 @@ it('quotes only figures that are true of the board at that moment', () => {
   const asked = said('Five hotels, and only')
   expect(asked.state.card!.publicity!.problem).toMatchObject({ group: 'guests', why: 'you own 5 hotels' })
   expect(asked.state.card!.title).toBe('The only key')
+  expect(Math.max(...asked.state.card!.publicity!.costs!)).toBeLessThanOrEqual(you(asked.state).cash) // a choice, not a penalty
   expect(said('Then the clever').state.world).toMatchObject({ id: 'machines', phase: 'on' })
   expect(said('Your rival').state.closing!.least).toBe(8)
-  const won = said('170')
-  expect(won.state.scores!.map(({ total }) => total)).toEqual([170, 166])
+  const won = said('177')
+  expect(won.state.scores!.map(({ total }) => total)).toEqual([177, 166])
   expect(won.state.winnerId).toBe(YOU)
 })
 

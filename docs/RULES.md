@@ -190,7 +190,7 @@ Forced loans, redundancy and fresh starts never count.
 
 | Who | Size 1, 2, 3 | One size smaller if you once |
 |---|---|---|
-| Old tenants | 1, 3, 5 homes bought | had home cover |
+| Old tenants | 1, 3, 5 homes bought that people live in: flats, terraces, student houses and blocks of flats | had home cover |
 | Staff | 1, 2, 4 businesses bought or grown | had business cover |
 | Savers | rang the bell once is 2, twice is 3 | paid into a pension on 4 paydays |
 | People who followed your money | 1, 2, 4 strangers trusted without a check and different companies backed | had a stranger checked |
@@ -198,18 +198,20 @@ Forced loans, redundancy and fresh starts never count.
 | Family | married is 1, to somebody not discreet is 2, and a grown child adds 1 | married somebody discreet |
 | The town | 2, from the day of your dream | gave something away |
 
-A card for a property, a business or a stake that would make one of these bigger says so (`lifts`). A child is grown once their parent has reached The Good Life. One still at school is never mentioned.
+A card for a property, a business or a stake that would make one of these bigger says so (`lifts`). Fixing a rate and marrying say what they do for guests and family, since by the time those are listed it is too late. A child is grown once their parent has reached The Good Life. One still at school is never mentioned.
 
 **Letters** come before the dream, on a letter space or somebody else's dream. The first five groups write once a game each, the biggest first. A letter is true or has nothing in it, at even odds, and the
-words say which. Send `answer`: 0 puts it right, for a fifth of what it would cost after the dream, which is two fifths of a payday (`outerIncome`) for each size, and 1 leaves it, for nothing. A `done` leaves it too.
+words say which. Send `answer`: 0 puts it right, for a fifth of what it would cost after the dream, and 1 leaves it, for nothing. A `done` leaves it too.
 - True and put right: that group is settled for the rest of the game. True and left: it goes up a size and is first in line after the dream.
 - Nothing in it: it is settled either way, and paying was wasted.
 
 **Problems** come after the dream, on every second landing, in place of a press card. The first in line is anybody whose letter was left, then the biggest, then the order above. Everybody has a turn
 before anybody has a second, and no card comes twice. With none left it is a press card. `next.in` counts the landings.
-- There are two versions and three answers, in any order, with a price on each (`costs`): two paydays for each size, half that, or nothing. At least one is always free. An answer you cannot pay for is refused.
+- There are two versions and three answers, in any order, with a price on each (`costs`): all of what it takes, half that, or nothing. All of it is 2 paydays (`outerIncome`) at size 1, 3½ at size 2
+  and 5 at size 3. At least one is always free. An answer you cannot pay for is refused.
   Paying the most is right in about half the versions, so the words have to be read.
-- A gain is the same at any size. A loss is written for size 2: half as much at size 1, and half as much again at size 3. Not answering loses 5 in the same way. Then your partner, your past mistakes and
+- A gain is the same at any size. A loss is written for size 2: half as much at size 1, and half as much again at size 3. Not answering does whatever the worst free answer would have done, now and later,
+  or the worst of them all where the free one is right, so it never pays to wait for the clock. Then your partner, your past mistakes and
   a gift count as they do with the press, but not your style or your manner. No problem costs more than 16 points on the day, or 16 more if something comes out later.
 - Two answers also pay the other players, if they do not have their dream: a quarter of their own payday in The Good Life, or half a month's salary in The Grind.
 - The result ends with why it came, and what made it bigger or smaller (`because`).
@@ -224,7 +226,7 @@ One event a game touches everybody (`world`), drawn from three: the Narrow Sea i
 - **While it lasts**, in The Good Life each payday is 5% smaller for each hotel you own, up to 30%. In The Grind it is one bill of 5% of salary, and never more than the cash you have.
 - **Half as much** for anybody ready: somebody who once fixed their rate, who held at least two of property, businesses and shares on leaving The Grind (or holds them now), or who once had any insurance.
 - **Dreams** that somebody could still buy cost 15% less from its arrival to the end of the game (`now`). Their points go by the full price.
-- The first problem each dream owner meets while it lasts is its own, as big as their hotels make it and at least 1. It takes nobody's turn.
+- The first problem that a dream owner with a hotel meets while it lasts is its own, as big as their hotels make it. It takes nobody's turn. Without a hotel they meet whoever is next as usual.
 
 ## Fifteen minutes
 In about one game in four, one player suddenly becomes famous, for making a gas bill readable. In code it is a `craze`.

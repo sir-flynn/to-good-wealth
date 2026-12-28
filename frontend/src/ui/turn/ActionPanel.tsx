@@ -4,6 +4,7 @@ import { useMyMove } from '../../net/store'
 import { CardStage } from '../card/CardStage'
 import { DreamNews } from '../closing/DreamNews'
 import { useDreamNews } from '../closing/useDreamNews'
+import { useMoreBelow } from '../common/useMoreBelow'
 import { LegacyNews } from '../craze/LegacyNews'
 import { useLegacyNews } from '../craze/useLegacyNews'
 import { openDecisions } from '../logic/decisions'
@@ -24,6 +25,7 @@ interface Props { state: GameState; me: Player; moving: boolean }
 export function ActionPanel({ state, me, moving }: Props) {
   const ref = useRef<HTMLElement>(null)
   const content = useRef<HTMLDivElement>(null)
+  const more = useMoreBelow(content)
   const { act, busy } = useAction()
   const mine = state.turnId === me.id
   const { buyer, carryOn } = useDreamNews(state, me, act)
@@ -45,7 +47,7 @@ export function ActionPanel({ state, me, moving }: Props) {
 
   return (
     <section ref={ref} id={MOVE_PANEL} className={styles.panel} tabIndex={-1} aria-label={needed ? 'Your move' : 'Current move'}>
-      <div ref={content} className={styles.content}>
+      <div ref={content} className={styles.content} data-more={more || undefined}>
         {stage !== 'card' && !buyer && !legacy && missed}
         {buyer && <DreamNews state={state} me={me} buyer={buyer} busy={busy} onCarryOn={carryOn} />}
         {stage === 'legacy' && legacy && <LegacyNews legacy={legacy} me={me} onCarryOn={readLegacy} />}

@@ -8,7 +8,7 @@ import { InvestorNews } from '../investor/InvestorNews'
 import { crazeHint } from '../logic/craze'
 import { creditNews } from '../logic/credit'
 import { dearNews } from '../logic/dearHindsight'
-import { isCrowded, openDecisions } from '../logic/decisions'
+import { openDecisions } from '../logic/decisions'
 import { diceChoices, EXTRA_DICE } from '../logic/dice'
 import { repayHint, rollHint } from '../logic/hints'
 import { loanHint } from '../logic/loanHint'
@@ -17,11 +17,13 @@ import { RateNews } from '../rates/RateNews'
 import { HotelNews } from '../residency/HotelNews'
 import { PartnerNews } from '../romance/PartnerNews'
 import { useLayout } from '../useLayout'
+import { useWorldNews } from '../world/useWorldNews'
 import { WorldNews } from '../world/WorldNews'
 import { Decisions } from './Decisions'
 import { EscapeNote } from './EscapeNote'
 import { Stage } from './Stage'
 import type { ActionSender } from './useAction'
+import { useCrowded } from './useCrowded'
 import { useOncePerGame } from './useOncePerGame'
 
 interface Props extends ActionSender { me: Player; state: GameState }
@@ -40,11 +42,11 @@ export function RollStage({ me, state, act, busy }: Props) {
   const loans = loanHint(me, state)
   // Told once, in place of advice that comes round again.
   const introduce = useOncePerGame('tgw-loan-hint', !deciding && loans !== null, state)
-  const newPhase = useOncePerGame(`tgw-world-${state.world?.phase}`, Boolean(state.world), state)
-  const headline = newPhase && state.world
+  const headline = useWorldNews(state, me)
   const news = headline && <WorldNews state={state} me={me} world={headline} />
   const ended = headline && headline.phase === 'over' // when what comes next matters more
-  const inPanel = useLayout() === 'laptop' && !isCrowded(state, me) // where the money panel has a button for it
+  const crowded = useCrowded(state, me)
+  const inPanel = useLayout() === 'laptop' && !crowded // where the money panel has a button for it
   return (
     <Stage
       title={justEscaped ? 'Welcome to The Good Life' : 'Your turn'}

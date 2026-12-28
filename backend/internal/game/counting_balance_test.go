@@ -26,16 +26,16 @@ type countedGame struct {
 	readyWhoMadeIt   int
 	turns            int
 	stalled          bool
-	overtaken        bool // the lead changed hands in the last round
-	affordable       int  // problems whose best answer could be paid for
-	problems         int
-	met              map[string]int // by group and size
-	reputations      map[int][]int  // at the end, by the sum of the sizes on the day of the dream
-	behind           [4]int         // players in The Grind on that day, and how many still got their dream, left, or earned another stamp
-	lead             int            // the first owner's, over the next best, on that day
-	unbought         bool           // whoever won had no dream
-	discounted       int            // dreams bought with less than the full price
-	fifthStake       [2]int         // first owners with five hotels or more, and how many of them won
+	overtaken        bool              // the lead changed hands in the last round
+	best             map[string][2]int // by size and by what the best answer costs: how many problems, and in how many it could be paid for
+	firstProblems    [2]int            // for whoever had the first dream: how many, and how many with only one answer they could pay for
+	met              map[string]int    // by group and size
+	reputations      map[int][]int     // at the end, by the sum of the sizes on the day of the dream
+	behind           [4]int            // players in The Grind on that day, and how many still got their dream, left, or earned another stamp
+	lead             int               // the first owner's, over the next best, on that day
+	unbought         bool              // whoever won had no dream
+	discounted       int               // dreams bought with less than the full price
+	fifthStake       [2]int            // first owners with five hotels or more, and how many of them won
 	fourStakes       [2]int
 	homes, firms     int // of the first owner, on the day
 	stakes, backed   int
@@ -49,7 +49,7 @@ func playCounted(t *testing.T, seed uint64, players int, h habit) countedGame {
 		must(t, g.SetDream(p.ID, pickByTerms(g).ID))
 	}
 	must(t, g.Start("p0"))
-	out := countedGame{met: map[string]int{}, reputations: map[int][]int{}}
+	out := countedGame{best: map[string][2]int{}, met: map[string]int{}, reputations: map[int][]int{}}
 	ready, behind, sizes, leader, round := map[string]bool{}, map[string]int{}, map[string]int{}, "", 0
 	for g.inPlay() && g.state.TurnNo <= players*simTurnsPerPlayer {
 		id := g.Pending()[0]
@@ -59,11 +59,20 @@ func playCounted(t *testing.T, seed uint64, players int, h habit) countedGame {
 		}
 		a, card, closing := g.BotAction(id), g.state.Card, g.state.Closing != nil
 		if card.isProblem() && card.unanswered() {
-			out.problems++
-			from := card.Publicity.Problem
+			from, option := card.Publicity.Problem, g.bestAnswer(p, 1<<40)
 			out.met[fmt.Sprintf("%s %d", from.Group, from.Size)]++
-			if card.Publicity.affordable(g.bestAnswer(p, 1<<40), p.Cash) {
-				out.affordable++
+			kind := fmt.Sprintf("size %d, best %s", from.Size, shareOf(card.Publicity.Costs[option], from, p))
+			n := out.best[kind]
+			n[0]++
+			if card.Publicity.affordable(option, p.Cash) {
+				n[1]++
+			}
+			out.best[kind] = n
+			if id == g.state.Closing.FirstID && p.landings == problemEvery {
+				out.firstProblems[0]++
+				if g.choices(p) == 1 {
+					out.firstProblems[1]++
+				}
 			}
 		}
 		if id == "p1" && card != nil && card.unanswered() {
@@ -143,15 +152,59 @@ func playCounted(t *testing.T, seed uint64, players int, h habit) countedGame {
 	return out
 }
 
+// shareOf says whether a price is all of what a problem takes, half of it or nothing.
+func shareOf(cost int, r *Problem, p *Player) string {
+	switch cost {
+	case 0:
+		return "free"
+	case troubleAnswer{Cost: costFull}.price(r.Size, p.OuterIncome):
+		return costFull
+	}
+	return costHalf
+}
+
+// choices is how many of the answers on the table a player can pay for.
+func (g *Game) choices(p *Player) int {
+	n := 0
+	for i := range g.state.Card.Publicity.Answers {
+		if g.state.Card.Publicity.affordable(i, p.Cash) {
+			n++
+		}
+	}
+	return n
+}
+
 // bestAnswer is what a perfect reader with this much cash would say.
 func (g *Game) bestAnswer(p *Player, cash int) int {
 	best := -1
 	for i := range g.spotlight.results {
-		if g.state.Card.Publicity.affordable(i, cash) && (best < 0 || g.botWorth(p, i) > g.botWorth(p, best)) {
+		if g.state.Card.Publicity.affordable(i, cash) && (best < 0 || g.worthOf(p, i) > g.worthOf(p, best)) {
 			best = i
 		}
 	}
 	return best
+}
+
+// checkAffordable gives how often the best answer could be paid for. An average of them all hides the big problems among the many small
+// ones, so what matters most is held to a limit of its own: a very large one is dear, but not hopeless.
+func checkAffordable(t *testing.T, best map[string][2]int) float64 {
+	t.Helper()
+	all := [2]int{}
+	for _, k := range slices.Sorted(maps.Keys(best)) {
+		n := best[k]
+		all[0], all[1] = all[0]+n[0], all[1]+n[1]
+		t.Logf("  %s: could be paid for %.1f%% of %d", k, percentOf(n[1], n[0]), n[0])
+	}
+	for k, least := range map[string]float64{"size 2, best full": 55, "size 2, best half": 90, "size 3, best full": 28, "size 3, best half": 75} {
+		if rate := percentOf(best[k][1], best[k][0]); rate < least {
+			t.Errorf("%s: could be paid for %.1f%% of the time, want at least %.0f%%", k, rate, least)
+		}
+	}
+	rate := percentOf(all[1], all[0])
+	if rate < 60 || rate > 90 {
+		t.Errorf("the best answer could be paid for %.1f%% of the time, want 60 to 90%%", rate)
+	}
+	return rate
 }
 
 func percentOf(n, of int) float64 { return float64(n) * 100 / float64(max(1, of)) }
@@ -162,10 +215,10 @@ func TestTheFirstToADreamCanStillLose(t *testing.T) {
 			t.Parallel()
 			var turns, paydays, left, leads []int
 			var behind [4]int
-			firsts, contested, held, dreams, ready, made, overtaken, affordable, problems, discounted, stalled := 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+			firsts, contested, held, dreams, ready, made, overtaken, discounted, stalled := 0, 0, 0, 0, 0, 0, 0, 0, 0
 			homes, firms, stakes, backed := 0, 0, 0, 0
 			var four, five [2]int
-			met, reputations := map[string]int{}, map[int][]int{}
+			met, reputations, best, firstProblems := map[string]int{}, map[int][]int{}, map[string][2]int{}, [2]int{}
 			for seed := range uint64(balanceGames) {
 				r := playCounted(t, seed, want.players, habit{})
 				turns = append(turns, r.turns)
@@ -193,7 +246,11 @@ func TestTheFirstToADreamCanStillLose(t *testing.T) {
 					behind[i] += n
 				}
 				dreams, ready, made = dreams+r.dreams, ready+r.readyThatDay, made+r.readyWhoMadeIt
-				affordable, problems, discounted = affordable+r.affordable, problems+r.problems, discounted+r.discounted
+				discounted += r.discounted
+				for k, n := range r.best {
+					best[k] = [2]int{best[k][0] + n[0], best[k][1] + n[1]}
+				}
+				firstProblems[0], firstProblems[1] = firstProblems[0]+r.firstProblems[0], firstProblems[1]+r.firstProblems[1]
 				homes, firms, stakes, backed = homes+r.homes, firms+r.firms, stakes+r.stakes, backed+r.backed
 				for i := range four {
 					four[i] += r.fourStakes[i]
@@ -214,7 +271,8 @@ func TestTheFirstToADreamCanStillLose(t *testing.T) {
 			t.Logf("turns each: median %d, nine in ten under %d; %d stalled", mid, turns[balanceGames*9/10], stalled)
 			t.Logf("the first owner had a payday of %s and %s left; %.1f homes, %.1f businesses, %.1f hotels, %.1f companies", pounds(median(paydays)), pounds(median(left)), float64(homes)/float64(n), float64(firms)/float64(n), float64(stakes)/float64(n), float64(backed)/float64(n))
 			t.Logf("with four hotels they won %.1f%% of %d, with five or more %.1f%% of %d", percentOf(four[1], four[0]), four[0], percentOf(five[1], five[0]), five[0])
-			t.Logf("the best answer could be paid for %.1f%% of the time, in %d problems", percentOf(affordable, problems), problems)
+			affordable := checkAffordable(t, best)
+			t.Logf("the best answer could be paid for %.1f%% of the time; the first owner had only one answer to their first problem in %.1f%% of %d", affordable, percentOf(firstProblems[1], firstProblems[0]), firstProblems[0])
 			for _, k := range slices.Sorted(maps.Keys(met)) {
 				t.Logf("  %-10s %.2f a game", k, float64(met[k])/float64(n))
 			}
@@ -226,9 +284,6 @@ func TestTheFirstToADreamCanStillLose(t *testing.T) {
 			}
 			if percentOf(made, ready) < 52 {
 				t.Errorf("only %.1f%% of those ready got their dream", percentOf(made, ready))
-			}
-			if rate := percentOf(affordable, problems); rate < 60 || rate > 85 {
-				t.Errorf("the best answer could be paid for %.1f%% of the time, want 60 to 85%%", rate)
 			}
 			if want.turns > 0 && mid > want.turns || turns[balanceGames*9/10] >= 95 || stalled > 0 {
 				t.Errorf("games are too long")

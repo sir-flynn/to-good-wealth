@@ -34,30 +34,42 @@ type group struct {
 var groups = []group{
 	{
 		groupTenants, "Old tenants", owesTenants,
-		func(p *Player) string { return said(p.deeds.insuredHome, "you once insured your home") },
-		"It is a size smaller once you insure your home.", "It would have been smaller if you had insured your home.",
+		func(p *Player) string {
+			return said(p.deeds.insuredHome, "you once insured your home, and have kept records ever since")
+		},
+		"It is a size smaller once you insure your home. Insurers teach people to keep records.",
+		"It would have been smaller if you had insured your home. Insurers teach people to keep records.",
 	},
 	{
 		groupStaff, "Staff", owesStaff,
-		func(p *Player) string { return said(p.deeds.insuredFirm, "you once insured a business") },
-		"It is a size smaller once you insure a business.", "It would have been smaller if you had insured a business.",
+		func(p *Player) string {
+			return said(p.deeds.insuredFirm, "you once insured a business, and had to list what could go wrong")
+		},
+		"It is a size smaller once you insure a business, and have to list what could go wrong.",
+		"It would have been smaller if you had insured a business, and had to list what could go wrong.",
 	},
 	{
 		groupSavers, "Savers", owesSavers,
 		func(p *Player) string {
-			return said(p.deeds.saved >= savedPaydays, "you paid into a pension of your own")
+			return said(p.deeds.saved >= savedPaydays, "you paid into a pension of your own, and knew what to ask about theirs")
 		},
-		"It is a size smaller once you have paid into a pension for four paydays.", "It would have been smaller if you had paid into a pension for four paydays.",
+		"It is a size smaller once you have paid into a pension for four paydays, and know what to ask about one.",
+		"It would have been smaller if you had paid into a pension for four paydays, and known what to ask about theirs.",
 	},
 	{
 		groupMoney, "People who followed your money", owesFollowers,
-		func(p *Player) string { return said(p.deeds.vetted > 0, "you had a stranger checked") },
-		"It is a size smaller once you pay to have a stranger checked.", "It would have been smaller if you had paid to have a stranger checked.",
+		func(p *Player) string {
+			return said(p.deeds.vetted > 0, "you had a stranger checked, and have asked questions ever since")
+		},
+		"It is a size smaller once you pay to have a stranger checked, and learn what to ask.",
+		"It would have been smaller if you had paid to have a stranger checked, and learned what to ask.",
 	},
 	{
 		groupGuests, "Guests", owesGuests,
-		func(p *Player) string { return said(p.deeds.fixes > 0, "you fixed your rate") },
-		"", "It would have been smaller if you had fixed your rate in The Grind.",
+		func(p *Player) string {
+			return said(p.deeds.fixes > 0, "you once fixed your rate, and have planned for bad months ever since")
+		},
+		"", "It would have been smaller if you had fixed your rate in The Grind, and got used to planning for bad months.",
 	},
 	{
 		groupFamily, "Family", owesFamily,

@@ -44,3 +44,19 @@
 .content > * {
   flex: none;
 }
+
+/* Words fade out where there are more of them to scroll to: above the choices, or at the edge of the panel where there are none. */
+.content[data-more] {
+  --fade: 40px;
+}
+
+.content[data-more]::after {
+  content: '';
+  position: sticky;
+  bottom: calc(-1 * var(--edge));
+  flex: none;
+  height: var(--fade);
+  margin-top: calc(-1 * var(--fade) - var(--panel-gap, 14px));
+  background: linear-gradient(transparent, var(--dusk));
+  pointer-events: none;
+}

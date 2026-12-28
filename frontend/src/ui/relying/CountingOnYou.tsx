@@ -5,7 +5,7 @@ import { capital, changeOf, nextInLine, standingOf } from '../logic/relying'
 import styles from './CountingOnYou.module.css'
 import { Size } from './Size'
 
-const ABOUT = 'What you do on the way up leaves people who count on you. Each has a size. After your dream they bring you problems, and putting one right costs two paydays for each size.'
+const ABOUT = 'What you do on the way up leaves people who count on you. Each has a size. After your dream they bring you problems, and putting one right costs two paydays if it is small, three and a half if it is large and five if it is very large.'
 const BEFORE = ' Before then they may write to you, and that costs a fifth as much to put right.'
 
 /** Who counts on this player, why, and what made each of them bigger or smaller. */

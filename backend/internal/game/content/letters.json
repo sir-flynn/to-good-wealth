@@ -60,15 +60,15 @@
     },
     {
       "group": "family",
-      "title": "A word about a cousin",
+      "title": "A friend of the family",
       "real": {
-        "body": "A cousin has been taking deposits for introductions to you. He gives receipts, and he has nearly finished the book.",
+        "body": "A friend of somebody in your family has been taking deposits for introductions to you. He gives receipts, and he has nearly finished the book.",
         "right": "You paid everybody back, and wrote down who may speak for you. He has kept the book, as a souvenir.",
         "leave": "He has started a second book."
       },
       "empty": {
-        "body": "A paper says that a cousin is trading on your name. It is his name too. He sells carpets, and his shop is older than you are.",
-        "right": "You paid him to change the sign. It now says 'No relation', which is not true.",
+        "body": "A paper says that a friend of the family is trading on your name. It is his name too. He sells carpets, and his shop is older than you are.",
+        "right": "You paid him to change the sign. It now says 'No relation', which was true all along.",
         "leave": "The paper bought a carpet."
       }
     }

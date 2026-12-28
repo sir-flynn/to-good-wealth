@@ -9,7 +9,7 @@ import (
 )
 
 const (
-	balanceGames = 2_000
+	balanceGames = 12_000 // fewer leave the closest of the limits to luck
 	famousRound  = 14
 	legacyRound  = 18
 )

@@ -15,6 +15,7 @@ export function PartnerChoice({ state, me, partner, act, busy }: ActionSender & 
     <>
       <Noticed partner={partner} />
       {me.style && !me.fame && <p className={text.quiet}>{suits(me.style)}</p>}
+      {!me.fame && <p className={text.quiet}>After your dream, a husband or wife who is not discreet makes your family a large worry. A discreet one is no trouble at all.</p>}
       <p className={text.quiet}>Decide now, or roll and see how it goes.</p>
       <CashCheck price={wedding} me={me} />
       <Purchase even price={wedding} label={`Marry ${name}, ${money(wedding)}`} onBuy={() => act({ type: 'marry' })} state={state} me={me} act={act} busy={busy}>

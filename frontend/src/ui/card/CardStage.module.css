@@ -50,6 +50,19 @@
   }
 }
 
+/* Once somebody else has answered, what came of it matters more. */
+.answered {
+  color: var(--quiet);
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+@media (max-height: 500px) {
+  .answered {
+    display: none;
+  }
+}
+
 /* A phone held sideways has to fit a question from the press and all three answers, or why to stay at a hotel and what it costs. */
 @media (max-height: 500px) {
   .question {

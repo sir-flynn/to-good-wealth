@@ -6,12 +6,12 @@ import { Tools } from '../common/Tools'
 import { useLegacyNews } from '../craze/useLegacyNews'
 import { useLongRead } from '../craze/useLongRead'
 import { isBeingGiven } from '../logic/craze'
-import { isCrowded } from '../logic/decisions'
 import { DreamReady } from '../money/DreamReady'
 import { MoneyButton } from '../money/MoneyButton'
 import { PassportButton } from '../passport/PassportButton'
 import { TurnButton } from '../players/TurnButton'
 import { ActionPanel } from '../turn/ActionPanel'
+import { useCrowded } from '../turn/useCrowded'
 import { WorldLine } from '../world/WorldLine'
 import styles from './LandscapeLayout.module.css'
 import type { LayoutProps } from './props'
@@ -22,9 +22,10 @@ export function LandscapeLayout({ state, me, moving, open }: LayoutProps) {
   useCover(column, 'right')
   const dream = useNewDream(state, me)
   const { legacy } = useLegacyNews(state, me)
-  const crowded = !moving && !dream && !legacy && isCrowded(state, me)
+  const crowds = useCrowded(state, me)
+  const crowded = !moving && !dream && !legacy && crowds
   const long = useLongRead(state, me, moving) || crowded
-  const gift = legacy !== null || isBeingGiven(state)
+  const news = Boolean(dream) || legacy !== null || isBeingGiven(state)
   return (
     <div className={styles.layout}>
       <header className={styles.top}>
@@ -32,7 +33,7 @@ export function LandscapeLayout({ state, me, moving, open }: LayoutProps) {
         <Tools open={open} />
       </header>
       <div className={styles.goal}><GoalLine state={state} me={me} open={open} /><WorldLine state={state} open={open} /></div>
-      <div ref={column} className={`${styles.column} ${long ? styles.roomy : gift ? styles.gift : ''}`}>
+      <div ref={column} className={`${styles.column} ${long ? styles.roomy : news ? styles.news : ''}`}>
         <div className={styles.bar}>
           <MoneyButton state={state} me={me} open={open} />
           <PassportButton state={state} me={me} open={open} />

@@ -164,6 +164,34 @@ func TestDreamsCostLessFromTheEventOn(t *testing.T) {
 	checkBoard(t, g)
 }
 
+// Whoever can pay today's price stops at their dream, however far the dice would have taken them.
+func TestTheLowerPriceIsEnoughToStopFor(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		short int
+		stops bool
+	}{{"exactly today's price", 0, true}, {"a pound less", 1, false}} {
+		t.Run(tc.name, func(t *testing.T) {
+			g := dreamTable(t, 2, "starbonne")
+			p := known(t, g, styleBuilder)
+			other, d := after(g, p), g.dream("starbonne")
+			g.state.Closing = &Closing{Least: leastRounds, Most: mostRounds, FirstID: p.ID}
+			for range worldArrives {
+				g.turnWorld()
+			}
+			plot := g.plotOf(d.ID)
+			sendOut(other, g.dreamPrice(d)-tc.short)
+			fillPassport(other, d.Stamps)
+			other.Pos, g.state.TurnID = plot-1, other.ID
+			g.moveOuter(other, 3)
+			equal(t, "stopped", other.Pos == plot, tc.stops)
+			if tc.stops {
+				equal(t, "ready to buy", g.state.Card.Body, content().moments["dreamReady"].Body)
+			}
+		})
+	}
+}
+
 func TestTheEventBringsItsOwnProblem(t *testing.T) {
 	g, p := eventAt(t, 2, worldMachines, worldArrives)
 	p.deeds.stakes = 5
@@ -189,15 +217,24 @@ func TestHowBigTheEventIsForSomebody(t *testing.T) {
 	for _, tc := range []struct {
 		stakes, fixes, want int
 		eased               bool
-	}{{0, 0, 1, false}, {0, 1, 1, false}, {3, 0, 2, false}, {3, 1, 1, true}, {5, 1, 2, true}, {9, 0, 3, false}} {
+	}{{1, 0, 1, false}, {1, 1, 1, false}, {3, 0, 2, false}, {3, 1, 1, true}, {5, 1, 2, true}, {9, 0, 3, false}} {
 		p.deeds.stakes, p.deeds.fixes = tc.stakes, tc.fixes
 		r := g.reached(p)
 		equal(t, "size", r.Size, tc.want)
 		equal(t, "eased", r.Eased != "", tc.eased)
 		equal(t, "told how it could have been", r.Advice != "", tc.stakes >= 3 && !tc.eased)
 	}
-	p.deeds.stakes = 0
-	equal(t, "without hotels", g.reached(p).Why, "the Narrow Sea is shut to everybody")
+}
+
+func TestTheEventsProblemIsForHotelOwners(t *testing.T) {
+	g, p := eventAt(t, 2, worldSea, worldArrives)
+	p.deeds.homes = 5
+	for _, landings := range []int{0, 1} {
+		p.landings = landings
+		equal(t, "foretold", g.next(p, g.relying(p)).Group, groupTenants)
+	}
+	g.landOuter(p, 0)
+	equal(t, "somebody with no hotels meets whoever is next", g.state.Card.Publicity.Problem.Group, groupTenants)
 }
 
 // What is said to be coming has to be right about an event that starts or ends in between.
@@ -215,7 +252,7 @@ func TestWhatIsComingKnowsWhenTheEventIs(t *testing.T) {
 		{worldEnds, 1, false, false},
 	} {
 		g, p := eventAt(t, 2, worldCards, tc.round)
-		p.landings = tc.landings
+		p.landings, p.deeds.stakes = tc.landings, 1
 		g.state.Phase = phaseRoll
 		if tc.rolled {
 			g.state.Phase, p.landings = phaseCard, tc.landings

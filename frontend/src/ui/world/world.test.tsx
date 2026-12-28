@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it, vi } from 'vitest'
-import type { Player, World } from '../../net/protocol'
+import type { GameState, Player, World } from '../../net/protocol'
 import { LastDayNews } from '../over/LastDayNews'
-import { headlineOf, isNewsToday, worldClock } from '../logic/world'
+import { headlineOf, worldClock, worldEffect } from '../logic/world'
 import { dream, player, state } from '../logic/testState'
 import { WorldLine } from './WorldLine'
 import { WorldNews } from './WorldNews'
@@ -21,15 +21,25 @@ const news = (event: World, me: Player, owned = false) => {
 }
 
 it('says when it comes, how long it stays and nothing once it is over', () => {
-  expect([['coming', 2], ['coming', 1], ['on', 3], ['on', 1], ['over', 0]].map(([phase, left]) => worldClock(world({ phase, left } as Partial<World>))))
+  expect([['coming', 2], ['coming', 1], ['on', 3], ['on', 1], ['over', 0]].map(([phase, left]) => worldClock(world({ phase, left } as Partial<World>), state([]))))
     .toEqual(['Arrives in 2 rounds', 'Arrives next round', '3 rounds left', 'Last round of it', null])
   expect(words(<WorldLine state={state([player()], { world: world() })} open={() => {}} />)).toBe('The Narrow Sea 3 rounds left')
   expect(words(<WorldLine state={state([player()], { world: world({ phase: 'over', left: 0 }) })} open={() => {}} />)).toBe('')
   expect(words(<WorldLine state={state([player()])} open={() => {}} />)).toBe('')
 })
 
-it('is news on the day of its headline and the day it arrives', () => {
-  expect([world({ phase: 'coming', left: 2 }), world({ phase: 'coming', left: 1 }), world(), world({ left: 2 }), world({ phase: 'over', left: 0 })].map(isNewsToday)).toEqual([true, false, true, false, false])
+it('promises nothing that the game will not last long enough to see', () => {
+  const closing = { least: 2, most: 2, firstId: 'me' } as GameState['closing']
+  const late = world({ phase: 'coming', left: 2 })
+  const now = state([player({ ring: 'outer' })], { closing, world: late })
+  expect(worldClock(late, now)).toBeNull()
+  expect(worldEffect(late, now, now.players[0])).toBe('The game ends before it arrives.')
+  expect(words(<WorldLine state={now} open={() => {}} />)).toBe('')
+  expect(worldClock(world({ phase: 'coming', left: 1 }), now)).toBe('Arrives next round')
+  expect(worldClock(late, { ...now, closing: { ...closing!, least: 3, most: 3 } })).toBe('Arrives in 2 rounds')
+})
+
+it('has a headline', () => {
   expect(headlineOf(world())).toEqual(['The Narrow Sea is shut.', ' Everything costs more.'])
   expect(headlineOf(world({ body: 'It is shut.' }))).toEqual(['It is shut.', ''])
 })

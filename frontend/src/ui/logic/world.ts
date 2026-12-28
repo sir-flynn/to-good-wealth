@@ -1,11 +1,19 @@
 import { money } from '../../net/money'
 import type { Dream, GameState, Player, World } from '../../net/protocol'
 import { priceNow } from '../../net/priceNow'
+import { roundsToCome } from './closing'
 import { plural } from './words'
 
-/** Short enough for a line that is always in view. Nothing once it is over. */
-export function worldClock({ phase, left }: World): string | null {
-  if (phase === 'over') return null
+/** Whether the game ends before what is in the papers gets here. */
+const isTooLate = ({ phase, left }: World, state: GameState) => phase === 'coming' && left > roundsToCome(state)
+
+/** What the papers say of something that will never arrive. */
+export const TOO_LATE = 'The game ends before it arrives.'
+
+/** Short enough for a line that is always in view. Nothing once it is over, or if it will never arrive. */
+export function worldClock(world: World, state: GameState): string | null {
+  const { phase, left } = world
+  if (phase === 'over' || isTooLate(world, state)) return null
   if (phase === 'coming') return left === 1 ? 'Arrives next round' : `Arrives in ${plural(left, 'round')}`
   return left === 1 ? 'Last round of it' : `${plural(left, 'round')} left`
 }
@@ -15,16 +23,15 @@ const cut = ({ outer }: GameState, { id }: Player) =>
   outer.some(({ kind, ownerId }) => kind === 'venture' && ownerId === id) ? 'each payday is 5% smaller for each hotel you own, up to 30%' : 'it takes nothing from anybody who owns no hotels, like you'
 
 /** What it does to somebody, or is about to. */
-export function worldEffect({ phase, left }: World, state: GameState, me: Player): string | null {
+export function worldEffect(world: World, state: GameState, me: Player): string | null {
+  const { phase, left } = world
+  if (isTooLate(world, state)) return TOO_LATE
   const outside = me.ring === 'outer'
   if (phase === 'over') return outside ? 'Paydays are whole again.' : null
   if (phase === 'on') return outside ? `While it lasts, ${cut(state, me)}.` : null
   const when = `It arrives ${left === 1 ? 'next round' : `in ${plural(left, 'round')}`} and lasts three.`
   return `${when} ${outside ? `Until it ends, ${cut(state, me)}.` : 'It will cost you one bill of 5% of your salary.'}`
 }
-
-/** The round in which it makes the news, or arrives. */
-export const isNewsToday = ({ phase, left }: World) => (phase === 'coming' && left === 2) || (phase === 'on' && left === 3)
 
 /** The first sentence of what is in the papers, and the rest of it. */
 export function headlineOf({ body }: World): [string, string] {

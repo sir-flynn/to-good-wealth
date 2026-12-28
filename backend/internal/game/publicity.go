@@ -276,6 +276,16 @@ func (p *Player) weigh(how string, points int) (change int, style string, notes 
 	return change, style, notes
 }
 
+// worthOf is what an answer can be expected to do to a player's reputation, now and later.
+func (g *Game) worthOf(p *Player, option int) int {
+	r := g.spotlight.results[option]
+	change, _, _ := p.weigh(g.spotlight.hows[option], r.Points)
+	if r.Later != nil {
+		change += r.Later.Points * r.Later.Percent / 100
+	}
+	return change
+}
+
 func (f *Fame) adjust(change int) {
 	f.Reputation = min(topReputation, max(0, f.Reputation+change))
 }

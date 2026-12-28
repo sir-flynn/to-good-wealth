@@ -52,7 +52,8 @@ export function CardStage({ card, state, me, act, busy }: Props) {
   const place = card.craze ? `${styles.question} ${styles.long} ${card.craze.step === 1 ? styles.opening : ''}` : card.publicity || card.residency ? styles.question : card.partner ? styles.introduction : styles.story
   const sunk = !isBought(card) && Boolean(state.lastRoll?.freshStart) && state.lastRoll?.playerId === state.turnId // which matters more than the card
   const unwanted = card.kind === 'market' && moves.finish !== null && moves.sells.length === 0
-  const story = <p className={`${text.body} ${place}`}>{card.body}</p>
+  const answered = watching && outcome // the question stays for whoever may not have finished reading it
+  const story = <p className={`${text.body} ${place} ${answered ? styles.answered : ''}`}>{watching && card.publicity ? `${watching} was told: “${card.body}”` : card.body}</p>
 
   return (
     <Stage
@@ -61,9 +62,9 @@ export function CardStage({ card, state, me, act, busy }: Props) {
       actions={moves.finish && <CardActions card={card} state={state} me={me} moves={moves} act={act} busy={busy} />}
     >
       {sunk && <HardshipNote state={state} myId={me.id} />}
-      {!settled && story}
+      {(!settled || answered) && story}
       <CrazeStage card={card} state={state} mine={mine} />
-      <ProblemNote card={card} watching={watching} />
+      <ProblemNote card={card} cash={me.cash} watching={watching} />
       <SellerNote card={card} mine={mine} short={price > me.cash} />
       {card.kind === 'company' && <CompanyFacts card={card} />}
       {card.approach && mine ? (
@@ -88,7 +89,7 @@ export function CardStage({ card, state, me, act, busy }: Props) {
       {card.kind === 'shares' && <ShareFacts card={card} />}
       {card.kind === 'dream' && mine && !card.taken && <DreamNote state={state} me={me} />}
       {unwanted && <p className={text.quiet}>You own nothing this buyer wants.</p>}
-      {settled && !(mine && (outcome || card.craze)) && story}
+      {settled && !outcome && !(mine && card.craze) && story}
     </Stage>
   )
 }

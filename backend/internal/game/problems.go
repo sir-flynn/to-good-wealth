@@ -12,8 +12,6 @@ const (
 	mostLost     = 16
 	costStep     = 5_000
 
-	paydaysPerSize = 2 // to put a problem right in full
-
 	costFull = "full"
 	costHalf = "half"
 
@@ -21,7 +19,7 @@ const (
 )
 
 type problemContent struct {
-	Silence       result    `json:"silence"`
+	Silence       string    `json:"silence"`
 	SilenceLesson string    `json:"silenceLesson"`
 	Problems      []trouble `json:"problems"`
 }
@@ -45,13 +43,17 @@ type troubleAnswer struct {
 	Helps bool   `json:"helps"` // it pays the other players too
 }
 
+// inFull is what it takes to put a problem of this size right: two paydays for a small one, three and a half for a large one and five for
+// a very large one. Losses grow faster than that, so that a big one can still be put right by somebody who kept cash back.
+func inFull(size, payday int) int { return (3*size + 1) * payday / 2 }
+
 // price is what an answer costs somebody with this payday when the problem is this size.
 func (a troubleAnswer) price(size, payday int) int {
 	switch a.Cost {
 	case costFull:
-		return roundTo(size*payday*paydaysPerSize, costStep)
+		return roundTo(inFull(size, payday), costStep)
 	case costHalf:
-		return roundTo(size*payday*paydaysPerSize/2, costStep)
+		return roundTo(inFull(size, payday)/2, costStep)
 	}
 	return 0
 }
@@ -108,9 +110,9 @@ func firstInLine(p *Player, relying []Relying) (first Relying, found bool) {
 	return first, found
 }
 
-// inLine is who brings a player's next problem, if an event is on at the time or not.
+// inLine is who brings a player's next problem, if an event is on at the time or not. An event reaches people through their hotels.
 func (g *Game) inLine(p *Player, relying []Relying, eventOn bool) (Relying, bool) {
-	if eventOn && !p.metWorld {
+	if eventOn && !p.metWorld && p.deeds.stakes > 0 {
 		return g.reached(p), true
 	}
 	return firstInLine(p, relying)
@@ -207,8 +209,29 @@ func (g *Game) solve(p *Player, option int) {
 // ignore is what happens to somebody who does not answer a problem.
 func (g *Game) ignore(p *Player) {
 	c := content().problems
-	g.respond(p, -1, conduct, c.Silence.atSize(g.state.Card.Publicity.Problem.Size), c.SilenceLesson)
+	r := g.spotlight.results[g.worstFor(p)]
+	r.Text = c.Silence
+	g.respond(p, -1, conduct, r, c.SilenceLesson)
 	g.state.Card.Publicity.Outcome.Because = g.spotlight.because
+}
+
+// worstFor is the answer that silence is taken for: the worst of the free ones or, where the only free one does some good, the worst of
+// them all. So nobody gains by letting the clock run out.
+func (g *Game) worstFor(p *Player) int {
+	worst := func(from []int) int {
+		return slices.MinFunc(from, func(a, b int) int { return g.worthOf(p, a) - g.worthOf(p, b) })
+	}
+	var all, free []int
+	for i, cost := range g.state.Card.Publicity.Costs {
+		all = append(all, i)
+		if cost == 0 {
+			free = append(free, i)
+		}
+	}
+	if i := worst(free); g.worthOf(p, i) <= 0 {
+		return i
+	}
+	return worst(all)
 }
 
 // stillSaving are the other players who do not have their dream yet.

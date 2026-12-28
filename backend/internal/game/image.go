@@ -2,6 +2,7 @@ package game
 
 import (
 	"fmt"
+	"slices"
 	"strconv"
 )
 
@@ -24,7 +25,7 @@ type deeds struct {
 	built, grown           int
 
 	// What somebody may one day be asked to answer for, and what they did to prepare. A fresh start wipes none of it.
-	homes, firms, stakes                 int // bought, even if sold since
+	homes, firms, stakes                 int // bought, even if sold since. A home is somewhere that people live
 	backed                               []string
 	trusted, vetted                      int // strangers, without a check and with one
 	fixes, gifts                         int
@@ -119,6 +120,9 @@ func several(n int, one, many string) string {
 	return strconv.Itoa(n) + " " + many
 }
 
+// livedIn is every class of property with tenants. Nobody asks for their deposit back on a garage.
+var livedIn = []string{"flat", "terrace", "student house", "block of flats"}
+
 // covered notes that a policy has gone live.
 func (d *deeds) covered(kind string) {
 	d.insuredAny = true
@@ -136,7 +140,9 @@ func (p *Player) saidYes(card *Card) {
 		d.hotels++
 	case kindProperty:
 		d.built++
-		d.homes++
+		if slices.Contains(livedIn, card.Class) {
+			d.homes++
+		}
 	case kindBusiness:
 		d.built++
 		d.firms++

@@ -119,7 +119,7 @@ func checkWorld(t *testing.T, g *Game) {
 // countingLines is every line of the three files, for the check on the words we use.
 func countingLines() []string {
 	c := content()
-	lines := []string{c.problems.Silence.Text, c.problems.SilenceLesson, c.letters.Right, c.letters.Leave}
+	lines := []string{c.problems.Silence, c.problems.SilenceLesson, c.letters.Right, c.letters.Leave}
 	for _, p := range c.problems.Problems {
 		lines = append(lines, p.Title, p.Lesson, p.Note)
 		for _, a := range p.Answers {

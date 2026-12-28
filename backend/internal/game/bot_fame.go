@@ -31,20 +31,10 @@ func (g *Game) botAnswer(p *Player) Action {
 			open = append(open, i)
 		}
 	}
-	slices.SortStableFunc(open, func(a, b int) int { return g.botWorth(p, b) - g.botWorth(p, a) })
+	slices.SortStableFunc(open, func(a, b int) int { return g.worthOf(p, b) - g.worthOf(p, a) })
 	choice := open[0]
 	if g.rng.IntN(3) == 0 && len(open) > 1 { // drawn, not counted off by turn, which would pick out the same seats every round
 		choice = open[1]
 	}
 	return Action{Type: "answer", Option: choice}
-}
-
-// botWorth is what an answer can be expected to do to a player's reputation, now and later.
-func (g *Game) botWorth(p *Player, option int) int {
-	r := g.spotlight.results[option]
-	change, _, _ := p.weigh(g.spotlight.hows[option], r.Points)
-	if r.Later != nil {
-		change += r.Later.Points * r.Later.Percent / 100
-	}
-	return change
 }

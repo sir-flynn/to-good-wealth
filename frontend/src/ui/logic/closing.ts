@@ -20,12 +20,19 @@ export function roundsLeft(state: Ending): string {
   return least > 1 ? `${least} to ${most} rounds left` : `Up to ${most} rounds left`
 }
 
+/** The most rounds that can still begin before the end. */
+export function roundsToCome(state: Ending): number {
+  const { closing } = state
+  if (!closing) return Infinity
+  return (isLastRound(state) ? 1 : anyGrinding(state) ? closing.most : closing.least) - 1
+}
+
 /** The most turns this player can still have before the end, counting one under way. */
 export function turnsLeft(state: GameState, me: Player): number {
   const { closing, players, turnId } = state
   if (!closing) return Infinity
   const at = (id: string) => players.findIndex((player) => player.id === id)
-  const later = (isLastRound(state) ? 1 : anyGrinding(state) ? closing.most : closing.least) - 1
+  const later = roundsToCome(state)
   if (turnId === me.id) return 1 + Math.max(0, later - me.skipTurns)
   return Math.max(0, later + (at(me.id) > at(turnId) ? 1 : 0) - me.skipTurns)
 }

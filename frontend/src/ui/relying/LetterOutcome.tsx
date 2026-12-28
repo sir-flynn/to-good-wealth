@@ -11,7 +11,7 @@ export function LetterOutcome({ outcome: { paid = 0, text: story, because = '' }
   return (
     <>
       <p className={text.note}>{paid > 0 ? `${who} put it right, for ${money(paid)}.` : `${who} left it.`}</p>
-      {!watching && <p className={text.body}>{story}</p>}
+      <p className={text.body}>{watching ? `Then they heard: “${story}”` : story}</p>
       <p className={text.body}><strong>{watching ? aboutThem(because, watching) : because}</strong></p>
     </>
   )

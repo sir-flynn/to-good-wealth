@@ -131,13 +131,10 @@ func (p *Player) kindsOwned() int {
 	return len(seen)
 }
 
-// reached is the event as somebody counting on a player, for the problem it brings to everybody who has their dream.
+// reached is the event as somebody counting on a player, for the problem it brings to anybody with a dream and a hotel.
 func (g *Game) reached(p *Player) Relying {
 	size, why := owesGuests(g, p)
-	r := Relying{Group: groupWorld, Name: g.state.World.Title, Size: max(1, size), Why: g.state.World.event.Reach}
-	if size > 0 {
-		r.Why += ", and " + why
-	}
+	r := Relying{Group: groupWorld, Name: g.state.World.Title, Size: size, Why: g.state.World.event.Reach + ", and " + why}
 	switch ready := g.readyForWorld(p); {
 	case r.Size == 1:
 	case ready != "":

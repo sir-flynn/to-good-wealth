@@ -1,5 +1,5 @@
 {
-  "silence": {"points": -5, "text": "They waited for you to say something. After a while they said it themselves."},
+  "silence": "They waited for you to say something. After a while they said it themselves.",
   "silenceLesson": "The people who count on you can live with bad news. No news is harder.",
   "problems": [
     {
@@ -64,7 +64,7 @@
       "id": "forty-firms",
       "group": "staff",
       "title": "Forty small firms",
-      "note": "Everybody at this table without a dream is owed some of it.",
+      "note": "If you pay them all, everybody at this table without a dream is paid too.",
       "answers": [
         {"label": "Pay all forty today", "cost": "full", "helps": true},
         {"label": "Pay the smallest now, and give the rest a date", "cost": "half"},
@@ -72,7 +72,7 @@
       ],
       "versions": [
         {
-          "body": "Your finance director is proud to have moved every supplier from thirty days to a hundred and twenty. The account has never looked better. The laundry has rung twice, and has just let two people go.",
+          "body": "Your business has a finance director now. She is proud to have moved every supplier from thirty days to a hundred and twenty. The account has never looked better. The laundry has rung twice, and has just let two people go.",
           "results": [
             {"points": 4, "text": "The laundry took both of them back, and returned your sheets folded into a swan."},
             {"points": -4, "text": "Better. The rest have put the date on the wall, next to the other dates."},
@@ -84,7 +84,7 @@
           ]
         },
         {
-          "body": "Your biggest customer has gone under, owing you a great deal. Forty small suppliers are waiting. So are your own staff, on Friday, and there is not enough for everybody at once.",
+          "body": "Your business has grown, and its biggest customer has gone under, owing it a great deal. Forty small suppliers are waiting. So are your own staff, on Friday, and there is not enough for everybody at once.",
           "results": [
             {"points": -5, "text": "Forty firms were delighted until Friday, when your own people were not."},
             {"points": 3, "text": "Wages went out on Friday, the smallest firms were paid first, and everybody else got a date you kept."},
@@ -105,7 +105,7 @@
       ],
       "versions": [
         {
-          "body": "The works has lost money for three years. Its last big customer now buys something with no moving parts. Three hundred people work there, and so did most of their parents.",
+          "body": "Your business grew, and on the way it bought a works. The works has lost money for three years. Its last big customer now buys something with no moving parts. Three hundred people work there, and so did most of their parents.",
           "results": [
             {"points": -5, "text": "It closed in the winter anyway. You had meant well, and they had turned down other jobs because of it."},
             {"points": 3, "text": "Nobody thanked you on the day. By the summer most had somewhere to go, and several wrote."},
@@ -113,7 +113,7 @@
           ]
         },
         {
-          "body": "The works has had a bad year. Two customers have asked, in writing, how soon you could start again in the spring. Three hundred people work there, and so did most of their parents.",
+          "body": "Your business grew, and on the way it bought a works. The works has had a bad year. Two customers have asked, in writing, how soon you could start again in the spring. Three hundred people work there, and so did most of their parents.",
           "results": [
             {"points": 4, "text": "The spring orders came. So did a cake in the shape of the works, with a working chimney."},
             {"points": -5, "text": "It was decently done. In April the two customers rang, and nobody answered."},
@@ -190,7 +190,7 @@
       "group": "money",
       "title": "The door is only slightly open",
       "answers": [
-        {"label": "Lend everybody what they are waiting for", "cost": "full"},
+        {"label": "Lend everybody what they are waiting for, and say what you knew", "cost": "full"},
         {"label": "Help the ones who cannot wait", "cost": "half"},
         {"label": "Publish what you knew, and when"}
       ],
@@ -198,9 +198,9 @@
         {
           "body": "A fund you recommended to everybody has stopped letting people take their money out. You took yours out in March, after a lunch with the manager. You did not mention the lunch.",
           "results": [
-            {"points": 4, "text": "Nobody else had offered. When the door opened they paid you back, some of them with a cake."},
+            {"points": 4, "text": "You said March, you said lunch, and then you lent them the money. When the door opened they paid you back, some of them with a cake."},
             {"points": -5, "text": "People asked how you had chosen. Then they asked about March."},
-            {"points": -9, "text": "You published it. It said March, and it said lunch."}
+            {"points": -9, "text": "You published it. It said March and it said lunch, and everybody was still waiting for their money."}
           ]
         },
         {
@@ -212,13 +212,13 @@
           ]
         }
       ],
-      "lesson": "Rich and able to pay are different things. Ask how you leave before you ask what it pays, and never recommend a door you have already used."
+      "lesson": "Rich and able to pay are different things. Ask how you leave before you ask what it pays. If you leave first, tell the people who came in after you."
     },
     {
       "id": "check-in",
       "group": "guests",
       "title": "Nobody can check in",
-      "note": "Everybody at this table without a dream is owed some of it.",
+      "note": "If you pay them all, everybody at this table without a dream is paid too.",
       "answers": [
         {"label": "Pay every supplier today, by hand", "cost": "full", "helps": true},
         {"label": "Pay the smallest firms first", "cost": "half"},
@@ -315,15 +315,15 @@
       ],
       "versions": [
         {
-          "body": "Your eldest, grown up now, runs part of your business. The staff have been paid late three times. The new sign for the office door arrived early.",
+          "body": "Your eldest, grown up now, runs your household. The staff have been paid late three times. The new sign for the office door arrived early.",
           "results": [
-            {"points": 4, "text": "Everybody was paid by Friday. Your eldest started again on the front desk, and turns out to be good with keys."},
+            {"points": 4, "text": "Everybody was paid by Friday. Your eldest started again, under the caretaker, and turns out to be good with keys."},
             {"points": -4, "text": "The next desk does all the work. The staff have noticed which desk that is."},
             {"points": -8, "text": "You said talent runs in the family. The staff asked whether wages did."}
           ]
         },
         {
-          "body": "Your eldest, grown up now, runs part of your business. The staff were paid late once, when the bank's computers failed. Your eldest had already lent them the money.",
+          "body": "Your eldest, grown up now, runs your household. The staff were paid late once, when the bank's computers failed. Your eldest had already lent them the money.",
           "results": [
             {"points": -4, "text": "You replaced the one person who had done something about it. The staff made a card, and did not send it to you."},
             {"points": -2, "text": "They did not need much help. They did wonder what you thought had happened."},
@@ -427,15 +427,15 @@
       "answers": [{"label": "Buy more, to show faith", "cost": "half"}, {"label": "Publish everything you were told"}, {"label": "Say nobody could have known"}],
       "versions": [
         {
-          "body": "You told a full hall that clever machines were the future. The machines have turned out to be quite clever, which is less than people paid for. Your finance director saw it coming in spring, and wrote you a memo. You had it laminated.",
+          "body": "In spring you put your hotels' savings into clever machines, and told the staff that it was wise. The machines have turned out to be quite clever, which is less than you paid for. Your finance director saw it coming, and wrote you a memo. You had it laminated.",
           "results": [
             {"points": -6, "text": "The price rose until lunch. Then somebody asked what you had known in spring."},
             {"points": 3, "text": "It was an uncomfortable morning. By the evening you were the only one who had said anything true."},
-            {"points": -10, "text": "They played the clip of the hall. Then they found the laminator."}
+            {"points": -10, "text": "They believed you, until somebody found the laminator."}
           ]
         },
         {
-          "body": "You told a full hall that clever machines were the future. The whole market has fallen, and your company with it. Its orders are up, its debts are paid, and there was no memo. Your staff own shares too, and have stopped eating lunch.",
+          "body": "In spring you put your hotels' savings into clever machines, and told the staff that it was wise. The whole market has fallen since. The firm you chose has more orders than ever and no debts, and there was no memo. Your staff own shares in it too, and have stopped eating lunch.",
           "results": [
             {"points": 3, "text": "You bought when it was cheap and said why, with figures. Lunch has resumed."},
             {"points": -4, "text": "You published everything. It was mostly invitations, and it made people wonder what was missing."},
@@ -448,7 +448,7 @@
     {
       "id": "the-lobby",
       "world": "cards",
-      "title": "Three hundred people in the lobby",
+      "title": "The queue at the front desk",
       "answers": [
         {"label": "Let everybody have what they need, and sort it out later", "cost": "full"},
         {"label": "Take names on paper, and wait", "cost": "half"},
@@ -464,11 +464,11 @@
           ]
         },
         {
-          "body": "No card works anywhere. It is Monday morning, and the bank says lunchtime. There is a short queue, and a man at the front of it with four televisions.",
+          "body": "No card works anywhere. It is Monday morning, and the bank says lunchtime. A few guests are waiting to pay and leave, and the first of them has four of your televisions.",
           "results": [
             {"points": -5, "text": "He came back for a fifth."},
             {"points": 3, "text": "All but one had paid by evening. He had written down the wrong address, and rang to say so."},
-            {"points": -4, "text": "It was mended by lunch. Your customers had been to lunch somewhere else."}
+            {"points": -4, "text": "It was mended by lunch. Your guests had gone to have theirs somewhere else, and stayed there."}
           ]
         }
       ],

@@ -12,11 +12,11 @@
   background: var(--dusk);
 }
 
-/* Fades out whatever is passing beneath, which shows that there is more to scroll to. */
+/* Fades out whatever is passing beneath. The panel makes it taller while there is more to scroll to. */
 .row::before {
   content: '';
   position: absolute;
-  inset: calc(-1 * var(--panel-gap, 14px)) 0 100%;
+  inset: calc(-1 * var(--fade, var(--panel-gap, 14px))) 0 100%;
   background: linear-gradient(transparent, var(--dusk));
   pointer-events: none;
 }

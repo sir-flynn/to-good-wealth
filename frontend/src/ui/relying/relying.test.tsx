@@ -2,6 +2,8 @@ import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import type { Card, Fame, GameState, Next, Outcome, Player, Relying } from '../../net/protocol'
+import { forTheBuyer } from '../logic/dreamNews'
+import { nextInLine, problemAhead } from '../logic/relying'
 import { card, player, state } from '../logic/testState'
 import { ActionPanel } from '../turn/ActionPanel'
 import { CountingOnYou } from './CountingOnYou'
@@ -40,7 +42,13 @@ describe('a problem', () => {
     expect(attributes).toContain('aria-disabled="true"')
     expect(words(inside)).toContain('£700,000 short')
     expect(answer(page, 'Mend one')![1]).not.toContain('aria-disabled')
-    expect(words(page)).toContain('There are no loans in The Good Life.')
+    expect(words(page)).toContain('Paying the most is not always it. There are no loans out here.')
+  })
+  it('does not tell somebody with one answer left that reading will help', () => {
+    const me = known(700_000)
+    const page = words(panel(state([me], { card: asked('problem', [1_600_000, 800_000, 0]) }), me))
+    expect(page).toContain('You can only pay for one of these. There are no loans out here. Cash kept back buys you a choice next time.')
+    expect(page).not.toContain('The words say what is right')
   })
   it('never puts a free answer out of reach', () => {
     const me = known(-10)
@@ -51,7 +59,18 @@ describe('a problem', () => {
     const now = state([player(), bea], { card: asked('problem', [1_600_000, 800_000, 0]), turnId: 'bea', waiting: ['bea'] })
     const page = panel(now, now.players[0])
     for (const part of ['There is a wall.', 'It came to Bea because they let 3 homes.', 'Mend them all £1,600,000', 'Say nothing Free', 'Waiting for Bea']) expect(words(page)).toContain(part)
+    expect(words(page)).toContain('Bea was told: “There is a wall.”')
     expect(answer(page, 'Mend')).toBeUndefined()
+  })
+  it('tells an onlooker how it ended, after what it was about', () => {
+    const bea = { ...known(5_000_000), id: 'bea', name: 'Bea' }
+    const outcome = { chosen: 0, change: 4, reputation: 52, text: 'They sent you the hat.', notes: ['Sam was beside you.'], lesson: 'Mend the cause.', because: 'This came to you because you let 3 homes.' }
+    const now = state([player(), bea], { card: asked('problem', [1_600_000, 800_000, 0], outcome), turnId: 'bea', waiting: ['bea'] })
+    const page = words(panel(now, now.players[0]))
+    const order = ['Bea was told: “There is a wall.”', 'Bea: reputation +4, to 52. They chose: mend them all.', 'Then they heard: “They sent you the hat.”', 'This came to Bea because they let 3 homes.', 'Mend the cause.'].map((part) => page.indexOf(part))
+    expect(order).not.toContain(-1)
+    expect(order).toEqual([...order].sort((a, b) => a - b))
+    expect(page).not.toContain('Sam was beside')
   })
   it('says what it cost, why it came and what would have made it smaller', () => {
     const because = 'This came to you because you let 3 homes. It would have been smaller if you had insured your home.'
@@ -65,7 +84,7 @@ describe('a letter', () => {
   it('has two priced answers and says that it may be nothing', () => {
     const me = player({ ring: 'outer', cash: 100_000 })
     const page = panel(state([me], { card: asked('letter', [320_000, 0]) }), me)
-    expect(words(page)).toContain('It may be true, or there may be nothing in it.')
+    expect(words(page)).toContain('It may be true or not. A true one that you leave comes back bigger.')
     expect(words(answer(page, 'Put it right')![2])).toBe('Put it right, £320,000, £220,000 short')
     expect(answer(page, 'Leave it')![1]).not.toContain('aria-disabled')
   })
@@ -75,7 +94,7 @@ describe('a letter', () => {
     const mine = words(panel(state([player()], { card: asked('letter', [1, 0], outcome) }), player()))
     const theirs = state([player(), bea], { card: asked('letter', [1, 0], outcome), turnId: 'bea', waiting: ['bea'] })
     expect(mine).toContain('You left it. You meant to reply. It will be first in line after your dream, and one size bigger.')
-    expect(words(panel(theirs, theirs.players[0]))).toContain("Bea left it. It will be first in line after Bea's dream, and one size bigger.")
+    expect(words(panel(theirs, theirs.players[0]))).toContain("Bea left it. Then they heard: “You meant to reply.” It will be first in line after Bea's dream, and one size bigger.")
     expect(mine).not.toMatch(/reputation/i)
   })
 })
@@ -103,6 +122,36 @@ describe('the list', () => {
     expect(line(player({ relying, next }))).toBe('Counted on by: Old tenants, very large; Staff, small.')
     expect(line({ ...known(0), relying, next: { ...next, in: 1 } })).toBe('Counted on by: Old tenants, very large; Staff, small; The town, large. Next problem, next turn: Old tenants, very large.')
     expect(line(player())).toBe('')
+  })
+})
+
+describe('near the end', () => {
+  const last = { least: 1, most: 1, firstId: 'me', worth: { freedom: 20, stamp: 3, reputation: 40 } } as GameState['closing']
+  const owner = (turns: number): Player => ({ ...known(0), relying, next: { ...next, in: turns, cost: 2_400_000 } })
+  const all = (me: Player, now: GameState) => [words(markup(<CountingOnYou state={now} me={me} />)), words(markup(<WhoCounts state={now} player={me} />)), nextInLine(now, me)?.when ?? '', problemAhead(now, me) ?? ''].join(' ')
+  it('promises no problem that the game will not last long enough to bring', () => {
+    const me = owner(2)
+    expect(all(me, state([me], { phase: 'roll', closing: last }))).not.toMatch(/Next problem|brings a problem/)
+    expect(words(panel(state([me], { phase: 'roll', closing: last }), me))).toContain('Somebody will want something from you')
+    const after = owner(1)
+    expect(all(after, state([after], { closing: last }))).not.toMatch(/Next problem|brings a problem/) // their last card is on the table
+    const waiting = state([after, player({ id: 'bea' })], { phase: 'roll', turnId: 'bea', closing: last })
+    expect(all(after, waiting)).not.toMatch(/Next problem|brings a problem/) // and they have gone before
+  })
+  it('still says what the last turn will bring', () => {
+    const me = owner(1)
+    expect(all(me, state([me], { phase: 'roll', closing: last }))).toMatch(/Next problem, this turn.*This turn brings a problem/)
+    const waiting = state([player({ id: 'bea' }), me], { phase: 'roll', turnId: 'bea', closing: last })
+    expect(all(me, waiting)).toContain('Next problem, next turn')
+    const two = owner(2)
+    expect(all(two, state([two], { phase: 'roll', closing: { ...last!, least: 2, most: 2 } }))).toContain('Next problem, next turn')
+  })
+  it('leaves it out of the news of a dream bought on the last turn', () => {
+    const me = owner(2)
+    const scores = [{ playerId: 'me', name: 'Marlowe', total: 120, dream: 60, freedom: 20, stamps: 0, reputation: 40, dreamTurn: 9 }] as unknown as GameState['scores']
+    const facts = (left: number) => forTheBuyer(state([me], { closing: { ...last!, least: left, most: left }, scores }), me).map(({ words: line }) => line).join(' ')
+    expect(facts(1)).not.toContain('first problem')
+    expect(facts(3)).toContain('first problem')
   })
 })
 

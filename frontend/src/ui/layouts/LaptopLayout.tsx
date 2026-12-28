@@ -7,7 +7,6 @@ import { Tools } from '../common/Tools'
 import { Logo } from '../Logo'
 import { useLegacyNews } from '../craze/useLegacyNews'
 import { useLongRead } from '../craze/useLongRead'
-import { isCrowded } from '../logic/decisions'
 import { DreamReady } from '../money/DreamReady'
 import { MoneyButton } from '../money/MoneyButton'
 import { MoneyPanel } from '../money/MoneyPanel'
@@ -15,6 +14,7 @@ import { PassportButton } from '../passport/PassportButton'
 import { LogPanel } from '../players/LogPanel'
 import { PlayersStrip } from '../players/PlayersStrip'
 import { ActionPanel } from '../turn/ActionPanel'
+import { useCrowded } from '../turn/useCrowded'
 import { WorldLine } from '../world/WorldLine'
 import styles from './LaptopLayout.module.css'
 import type { LayoutProps } from './props'
@@ -28,7 +28,8 @@ export function LaptopLayout({ state, me, moving, open }: LayoutProps) {
   const dream = useNewDream(state, me)
   const { legacy } = useLegacyNews(state, me)
   const news = Boolean(dream || legacy)
-  const crowded = !moving && !news && isCrowded(state, me)
+  const crowds = useCrowded(state, me)
+  const crowded = !moving && !news && crowds
   const long = useLongRead(state, me, moving) || crowded
   const brief = news || long || (!moving && reading)
   return (

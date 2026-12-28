@@ -31,7 +31,7 @@ export function CardActions({ card, state, me, moves, act, busy }: Props) {
   if (sells.length > 0) return <AssetSale {...shared} holdings={sells}>{done}</AssetSale>
   if (accept === 'dream') return <DreamOffer {...shared}>{done}</DreamOffer>
   if (card.craze) return <CrazeAnswers face={card.craze} state={state} me={me} act={act} busy={busy} />
-  if (card.publicity?.costs) return <PricedAnswers card={card} costs={card.publicity.costs} state={state} me={me} act={act} busy={busy} />
+  if (card.publicity?.costs) return <PricedAnswers card={card} costs={card.publicity.costs} me={me} act={act} busy={busy} />
   if (accept === 'answer') return <Answers card={card} act={act} busy={busy} />
   if (card.offers?.length) return <HaggleOffer {...shared}>{done}</HaggleOffer>
   if (card.approach) return <ApproachChoice {...shared} approach={card.approach}>{done}</ApproachChoice>

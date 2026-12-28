@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-const judgementGames = 4_000
+const judgementGames = 12_000 // fewer leave the closest of these to luck
 
 func dearest(g *Game, p *Player) int {
 	costs, best := g.state.Card.Publicity.Costs, 0
@@ -35,7 +35,8 @@ func readLetter(g *Game, p *Player) int {
 	return answerLeave
 }
 
-// prepared puts every preparation in place, or takes them all away.
+// prepared puts every preparation in place, or takes them all away. Whoever they married stays as they were met: a discreet partner is worth
+// a good deal more than a smaller problem.
 func prepared(yes bool) func(*Player) {
 	n := 0
 	if yes {
@@ -44,9 +45,6 @@ func prepared(yes bool) func(*Player) {
 	return func(p *Player) {
 		d := &p.deeds
 		d.insuredHome, d.insuredFirm, d.insuredAny, d.saved, d.vetted, d.fixes, d.gifts = yes, yes, yes, n, n, n, n
-		if x := p.spouse(); x != nil {
-			x.is[traitDiscretion] = yes
-		}
 	}
 }
 

@@ -12,9 +12,11 @@ export function OutcomeNote({ card, outcome, watching }: Props) {
   const said = card.publicity?.answers[chosen]
   return (
     <>
-      <p className={text.note}>{watching ? `${watching}: reputation ${signed(change)}, to ${outcome.reputation}.` : reputationNews(outcome)}</p>
-      <p className={text.quiet}>{watching ? 'They chose' : 'You chose'}: {said ? said.charAt(0).toLowerCase() + said.slice(1) : 'to say nothing'}{paid ? `, for ${money(paid)}` : ''}.</p>
-      {watching ? null : <p className={text.body}>{story}</p>}
+      <p>
+        <span className={text.note}>{watching ? `${watching}: reputation ${signed(change)}, to ${outcome.reputation}.` : reputationNews(outcome)}</span>{' '}
+        <span className={text.quiet}>{watching ? 'They chose' : 'You chose'}: {said ? said.charAt(0).toLowerCase() + said.slice(1) : 'to say nothing'}{paid ? `, for ${money(paid)}` : ''}.</span>
+      </p>
+      <p className={text.body}>{watching ? `Then they heard: “${story}”` : story}</p>
       {!watching && style && <p className={text.body}>{style}</p>}
       {!watching && notes.map((note) => <p key={note} className={text.quiet}>{note}</p>)}
       {because && <p className={text.body}>{watching ? aboutThem(because, watching) : because}</p>}

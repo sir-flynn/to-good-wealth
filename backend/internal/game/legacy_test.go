@@ -37,7 +37,7 @@ func TestPuttingALetterRightIsHalved(t *testing.T) {
 	p, total := given(t, g), g.state.Legacy.Saved
 	for _, l := range content().letters.Letters {
 		writeFrom(t, g, p, l.Group, true)
-		full := g.letter.from.Size * 40_000
+		full := (3*g.letter.from.Size + 1) * 10_000
 		equal(t, l.Title, g.state.Card.Publicity.Costs[answerRight], full/2)
 		equal(t, "nothing taken off yet", g.state.Card.Saved, 0)
 		equal(t, "nothing saved until it is paid", g.state.Legacy.Saved, total)
@@ -61,7 +61,7 @@ func TestProblemsAreNotHalved(t *testing.T) {
 	p := known(t, g, styleBuilder)
 	p.Cash = 1_000_000
 	g.bringProblem(p, find(g.relying(p), groupTown))
-	equal(t, "two paydays for each size", slices.Max(g.state.Card.Publicity.Costs), 400_000)
+	equal(t, "the whole price", slices.Max(g.state.Card.Publicity.Costs), 350_000)
 }
 
 func TestInsuranceAfterTheGift(t *testing.T) {

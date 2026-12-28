@@ -30,16 +30,16 @@ func TestWhatBecomesOfALetter(t *testing.T) {
 		left, settled  bool
 		because        string
 	}{
-		{"true, put right", true, answerRight, 80_000, 0, false, true, "That is settled for good. After your dream it would have cost £400,000."},
+		{"true, put right", true, answerRight, 70_000, 0, false, true, "That is settled for good. After your dream it would have cost £350,000."},
 		{"true, left", true, answerLeave, 0, 3, true, false, "It will be first in line after your dream, and one size bigger."},
-		{"empty, paid", false, answerRight, 80_000, 0, false, true, "There was nothing in it. A second look would have saved you £80,000."},
+		{"empty, paid", false, answerRight, 70_000, 0, false, true, "There was nothing in it. A second look would have saved you £70,000."},
 		{"empty, left", false, answerLeave, 0, 0, false, true, "There was nothing in it, and it is closed."},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			g := table(t, 2)
 			p := current(g)
 			writeFrom(t, g, p, groupTenants, tc.real)
-			equal(t, "a fifth of the price", g.state.Card.Publicity.Costs[answerRight], 80_000)
+			equal(t, "a fifth of the price", g.state.Card.Publicity.Costs[answerRight], 70_000)
 			do(t, g, p, Action{Type: "answer", Option: tc.option})
 			out := g.state.Card.Publicity.Outcome
 			equal(t, "paid", out.Paid, tc.paid)
@@ -87,7 +87,7 @@ func TestALetterThatCannotBePaidFor(t *testing.T) {
 	g := table(t, 2)
 	p := current(g)
 	writeFrom(t, g, p, groupStaff, true)
-	p.Cash = 79_999
+	p.Cash = 69_999
 	refused(t, g.Apply(p.ID, Action{Type: "answer", Option: answerRight}))
 	refused(t, g.Apply(p.ID, Action{Type: "answer", Option: 2}))
 	do(t, g, p, Action{Type: "answer", Option: answerLeave})
@@ -165,7 +165,7 @@ func TestBotsAndLetters(t *testing.T) {
 	if n := paid(false, nothing); n < 70 || n > 130 {
 		t.Errorf("an empty one was believed %d times in 300", n)
 	}
-	equal(t, "too dear", paid(true, func() { p.Cash = 79_999 }), 0)
+	equal(t, "too dear", paid(true, func() { p.Cash = 69_999 }), 0)
 	price := g.dream(p.DreamID).Price
 	equal(t, "it would put off the dream", paid(true, func() {
 		fillPassport(p, g.dream(p.DreamID).Stamps)

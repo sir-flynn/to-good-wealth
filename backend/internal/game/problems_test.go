@@ -70,7 +70,7 @@ func TestPricesAndLossesFollowTheSize(t *testing.T) {
 		cost               string
 		size, payday, want int
 	}{
-		{costFull, 1, 400_000, 800_000}, {costHalf, 1, 400_000, 400_000}, {costFull, 2, 400_000, 1_600_000}, {costHalf, 3, 400_000, 1_200_000},
+		{costFull, 1, 400_000, 800_000}, {costHalf, 1, 400_000, 400_000}, {costFull, 2, 400_000, 1_400_000}, {costHalf, 3, 400_000, 1_000_000},
 		{costFull, 1, 201_200, 400_000}, {costFull, 1, 201_250, 405_000}, {costHalf, 1, 211_000, 210_000}, {"", 3, 400_000, 0},
 	} {
 		equal(t, tc.cost, troubleAnswer{Cost: tc.cost}.price(tc.size, tc.payday), tc.want)
@@ -137,6 +137,12 @@ func TestALetterLeftComesFirst(t *testing.T) {
 	n := g.next(p, g.relying(p))
 	equal(t, "first", n.Group, groupTenants)
 	equal(t, "one size bigger", n.Size, 2)
+	p.landings = 1
+	g.landOuter(p, 0)
+	from := g.state.Card.Publicity.Problem
+	equal(t, "it came", from.Group, groupTenants)
+	equal(t, "and the card says so before anybody answers", from.Why, "you let one home, and left the letter about it")
+	p.landings, p.turnsHad, p.faced = 0, nil, nil
 	p.deeds.homes, p.deeds.firms = 0, 0
 	equal(t, "never the one put right", g.next(p, g.relying(p)).Group, groupMoney)
 	p.deeds.homes = 5
@@ -185,18 +191,18 @@ func TestAnsweringAProblem(t *testing.T) {
 	other := after(g, p)
 	at := troubleCalled(t, g, p, "damp", 0, 2)
 	costs := g.state.Card.Publicity.Costs
-	equal(t, "full", costs[at[0]], 400_000)
-	equal(t, "half", costs[at[1]], 200_000)
+	equal(t, "full", costs[at[0]], 350_000)
+	equal(t, "half", costs[at[1]], 175_000)
 	equal(t, "free", costs[at[2]], 0)
-	p.Cash = 399_999
+	p.Cash = 349_999
 	refused(t, g.Apply(p.ID, Action{Type: "answer", Option: at[0]}))
 	refused(t, g.Apply(other.ID, Action{Type: "answer", Option: at[2]}))
 	refused(t, g.Apply(p.ID, Action{Type: "answer", Option: 3}))
 	refused(t, g.Apply(p.ID, Action{Type: "buy"}))
-	p.Cash = 400_000
+	p.Cash = 350_000
 	do(t, g, p, Action{Type: "answer", Option: at[0]})
 	out := g.state.Card.Publicity.Outcome
-	equal(t, "paid", out.Paid, 400_000)
+	equal(t, "paid", out.Paid, 350_000)
 	equal(t, "cash", p.Cash, 0)
 	equal(t, "why", p.CashMoves[len(p.CashMoves)-1].Why, "The damp at number nine")
 	equal(t, "the same from anybody", out.Change, 4)
@@ -248,7 +254,7 @@ func TestFreeStaysFreeInDebt(t *testing.T) {
 }
 
 func TestSayingNothingToAProblem(t *testing.T) {
-	for size, want := range map[int]int{1: -2, 2: -5, 3: -7} {
+	for size, want := range map[int]int{1: -4, 2: -9, 3: -13} { // as if they had said that it is the council's job
 		g := table(t, 2)
 		p := known(t, g, styleRecluse)
 		p.Cash = 5_000_000
@@ -257,13 +263,50 @@ func TestSayingNothingToAProblem(t *testing.T) {
 		out := g.state.Card.Publicity.Outcome
 		equal(t, "change", out.Change, want)
 		equal(t, "chosen", out.Chosen, -1)
-		equal(t, "words", out.Text, content().problems.Silence.Text)
+		equal(t, "words", out.Text, content().problems.Silence)
 		equal(t, "lesson", out.Lesson, content().problems.SilenceLesson)
 		equal(t, "nothing spent", p.Cash, 5_000_000)
 		equal(t, "still theirs to read", g.state.TurnID, p.ID)
 		do(t, g, p, Action{Type: "done"})
 		equal(t, "turn passes", g.state.TurnID != p.ID, true)
 	}
+}
+
+func TestSilenceIsNeverTheBestAnswer(t *testing.T) {
+	g := table(t, 2)
+	p := known(t, g, styleBuilder)
+	p.Children = 1
+	for _, discreet := range []bool{false, true} {
+		wed(p, true, discreet, true)
+		for _, tr := range content().problems.Problems {
+			for v := range tr.Versions {
+				for size := 1; size <= biggestSize; size++ {
+					troubleCalled(t, g, p, tr.ID, v, size)
+					silent := g.worthOf(p, g.worstFor(p))
+					if silent > 0 {
+						t.Errorf("%s, version %d at size %d: silence does some good", tr.ID, v, size)
+					}
+					for i, cost := range g.state.Card.Publicity.Costs {
+						if cost == 0 && silent > g.worthOf(p, i) {
+							t.Errorf("%s, version %d at size %d: silence is worth %d, and a free answer %d", tr.ID, v, size, silent, g.worthOf(p, i))
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+// Hiding something by saying nothing comes out as surely as hiding it in words.
+func TestSilenceCanComeOutLater(t *testing.T) {
+	g := table(t, 2)
+	p := known(t, g, styleBuilder)
+	for len(p.Fame.due) == 0 {
+		troubleCalled(t, g, p, "check-in", 0, 2)
+		do(t, g, p, Action{Type: "done"})
+		equal(t, "nothing on the day", g.state.Card.Publicity.Outcome.Change, 0)
+	}
+	equal(t, "and the rest later", p.Fame.due[0].points, -11)
 }
 
 func TestPayingEverybodyPaysTheTable(t *testing.T) {

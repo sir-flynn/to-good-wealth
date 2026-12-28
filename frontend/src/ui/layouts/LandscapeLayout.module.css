@@ -48,8 +48,8 @@
   width: var(--roomy);
 }
 
-/* A little more for a gift, which has more to say than most and still needs the whole board in view. */
-.gift {
+/* A little more for a dream that has been won, or a gift, which have more to say than most and still need the whole board in view. */
+.news {
   width: calc(min(48vw, 400px) + var(--safe-right));
 }
 

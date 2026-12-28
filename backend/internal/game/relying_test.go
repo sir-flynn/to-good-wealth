@@ -65,9 +65,9 @@ func TestAdviceFitsTheTimeLeft(t *testing.T) {
 	p := current(g)
 	p.deeds.homes = 1
 	advice := func(group string) string { return find(g.relying(p), group).Advice }
-	equal(t, "in The Grind", advice(groupTenants), "It is a size smaller once you insure your home.")
+	equal(t, "in The Grind", advice(groupTenants), "It is a size smaller once you insure your home. Insurers teach people to keep records.")
 	sendOut(p, 0)
-	equal(t, "too late", advice(groupTenants), "It would have been smaller if you had insured your home.")
+	equal(t, "too late", advice(groupTenants), "It would have been smaller if you had insured your home. Insurers teach people to keep records.")
 	equal(t, "still time to give", advice(groupTown), "It is a size smaller once you give something away.")
 	g.becomeKnown(p)
 	equal(t, "no more time", advice(groupTown), "It would have been smaller if you had given something away.")
@@ -131,7 +131,7 @@ func TestADeedIsNotedOnce(t *testing.T) {
 		card Card
 		got  func() int
 	}{
-		{Card{Kind: kindProperty}, func() int { return p.deeds.homes }},
+		{Card{Kind: kindProperty, Class: "flat"}, func() int { return p.deeds.homes }},
 		{Card{Kind: kindBusiness}, func() int { return p.deeds.firms }},
 		{Card{Kind: kindApproach, Approach: &Approach{}}, func() int { return p.deeds.trusted }},
 	} {
@@ -172,6 +172,74 @@ func TestPreparingIsNoted(t *testing.T) {
 	equal(t, "gifts", p.deeds.gifts, 1)
 }
 
+// The moves themselves have to be remembered, or the game would promise a smaller problem and then forget.
+func TestEveryPreparationIsRemembered(t *testing.T) {
+	smaller := func(t *testing.T, g *Game, p *Player, group string, prepare func()) {
+		t.Helper()
+		before := find(g.relying(p), group).Size
+		prepare()
+		equal(t, group, find(g.relying(p), group).Size, before-1)
+	}
+	t.Run("a stranger checked", func(t *testing.T) {
+		g, p := offered(t, approachScam, 0)
+		p.deeds.backed = []string{"a", "b"}
+		smaller(t, g, p, groupMoney, func() { do(t, g, p, Action{Type: "check"}) })
+	})
+	t.Run("a rate fixed", func(t *testing.T) {
+		g, p := borrower(t)
+		p.deeds.stakes = 3
+		smaller(t, g, p, groupGuests, func() { do(t, g, p, Action{Type: "fix"}) })
+	})
+	t.Run("a business insured", func(t *testing.T) {
+		g := table(t, 2)
+		p := current(g)
+		p.Holdings = []Holding{{ID: "h", Kind: kindBusiness, Class: "cafe", Name: "Station cafe", Price: 90_000, Qty: 1, Stage: stageStartUp}}
+		p.deeds.firms = 2
+		quoted(t, g, "open-all-hours", 100)
+		do(t, g, p, Action{Type: "insure"})
+		equal(t, "not until it is live", p.deeds.insuredFirm, false)
+		smaller(t, g, p, groupStaff, func() { g.innerPayday(p) })
+	})
+	for _, tc := range []struct {
+		name string
+		owns []Holding
+		cost int
+	}{
+		{"two kinds of thing", []Holding{{ID: "a", Kind: kindProperty, Qty: 1, Cashflow: 9_000}, {ID: "b", Kind: kindBusiness, Qty: 1}}, 5_000},
+		{"one kind of thing", []Holding{{ID: "a", Kind: kindProperty, Qty: 1, Cashflow: 9_000}, {ID: "b", Kind: kindProperty, Qty: 1}}, 10_000},
+	} {
+		t.Run("leaving with "+tc.name, func(t *testing.T) {
+			g, first := eventAt(t, 2, worldMachines, worldArrives)
+			p := after(g, first)
+			p.Holdings = tc.owns
+			p.refresh()
+			g.escapeIfFree(p)
+			equal(t, "out", p.Ring, ringOuter)
+			p.OuterIncome, p.deeds.stakes = 100_000, 2
+			p.refresh()
+			equal(t, "what the event takes", g.worldCut(p), tc.cost)
+		})
+	}
+}
+
+func TestOnlyHomesHaveTenants(t *testing.T) {
+	c, seen := content(), map[string]bool{}
+	for _, d := range slices.Concat(c.small, c.big) {
+		if d.Kind != kindProperty {
+			continue
+		}
+		seen[d.Class] = true
+		p := &Player{}
+		p.saidYes(&Card{Kind: kindProperty, Class: d.Class})
+		equal(t, d.Title, p.deeds.homes == 1, slices.Contains(livedIn, d.Class))
+		equal(t, "built all the same", p.deeds.built, 1)
+	}
+	for _, class := range livedIn {
+		equal(t, class, seen[class], true)
+	}
+	equal(t, "a garage", slices.Contains(livedIn, "garage") || slices.Contains(livedIn, "holiday let"), false)
+}
+
 func TestAFreshStartWipesNothing(t *testing.T) {
 	g := table(t, 2)
 	p := current(g)
@@ -187,7 +255,7 @@ func TestAFreshStartWipesNothing(t *testing.T) {
 func TestACardSaysWhomItWouldLift(t *testing.T) {
 	g := table(t, 2)
 	p := current(g)
-	home := Card{Kind: kindProperty}
+	home := Card{Kind: kindProperty, Class: "terrace"}
 	equal(t, "the first home", *g.lifts(p, &home), Lift{Name: "Old tenants", Size: 1})
 	p.deeds.homes = 1
 	if g.lifts(p, &home) != nil {
@@ -195,6 +263,9 @@ func TestACardSaysWhomItWouldLift(t *testing.T) {
 	}
 	p.deeds.homes = 2
 	equal(t, "the third", g.lifts(p, &home).Size, 2)
+	if g.lifts(p, &Card{Kind: kindProperty, Class: "garage"}) != nil {
+		t.Fatal("nobody lives in a garage")
+	}
 	equal(t, "only asked", p.deeds.homes, 2)
 	equal(t, "a business", g.lifts(p, &Card{Kind: kindBusiness}).Name, "Staff")
 	equal(t, "a stake", g.lifts(p, &Card{Kind: kindVenture}).Name, "Guests")

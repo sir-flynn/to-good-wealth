@@ -61,7 +61,7 @@ func (g *Game) post(p *Player) bool {
 		g.letter.words = chosen.Real
 	}
 	c, cost := content().letters, 0
-	cost, g.letter.saved = g.halved(roundTo(from.Size*p.OuterIncome*paydaysPerSize/letterShare, costStep))
+	cost, g.letter.saved = g.halved(roundTo(inFull(from.Size, p.OuterIncome)/letterShare, costStep))
 	g.show(p, Card{Kind: kindLetter, Title: chosen.Title, Body: g.letter.words.Body, Publicity: &Publicity{
 		Answers: []string{c.Right, c.Leave}, Costs: []int{cost, 0},
 		Problem: &Problem{Group: from.Group, Name: from.Name, Size: from.Size, Why: from.Why},
