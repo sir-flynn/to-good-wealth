@@ -5,6 +5,7 @@ import { Tools } from '../common/Tools'
 import { useLegacyNews } from '../craze/useLegacyNews'
 import { useLongRead } from '../craze/useLongRead'
 import { isBeingGiven } from '../logic/craze'
+import { isCrowded } from '../logic/decisions'
 import { DreamReady } from '../money/DreamReady'
 import { MoneyButton } from '../money/MoneyButton'
 import { PassportButton } from '../passport/PassportButton'
@@ -18,7 +19,8 @@ import type { LayoutProps } from './props'
 export function LandscapeLayout({ state, me, moving, open }: LayoutProps) {
   const column = useRef<HTMLDivElement>(null)
   useCover(column, 'right')
-  const long = useLongRead(state, me, moving)
+  const reading = useLongRead(state, me, moving)
+  const long = reading || (!moving && isCrowded(state, me))
   const { legacy } = useLegacyNews(state, me)
   const gift = legacy !== null || isBeingGiven(state)
   return (

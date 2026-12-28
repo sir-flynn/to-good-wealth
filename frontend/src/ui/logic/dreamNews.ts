@@ -34,7 +34,7 @@ function reputation(points: number, me: Player): Fact {
 
 /** What their dream brings besides the press, and what to keep back for it. */
 function firstProblem({ next }: Player): Fact[] {
-  return next?.in ? [{ figure: `${next.in}`, words: `turns until your first problem. ${named(next)}${next.cost ? `: ${shortMoney(next.cost)} to put it all right` : ''}.` }] : []
+  return next?.in ? [{ figure: `${next.in}`, words: `turns to your first problem: ${named(next)}${next.cost ? `, ${shortMoney(next.cost)}` : ''}.` }] : []
 }
 
 /** For whoever has just won their dream: where they stand, what they can still earn, what is safe and how long there is. */

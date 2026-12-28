@@ -65,7 +65,7 @@ const see = ({ page }, words) => page.getByText(words).first().waitFor()
 
 const isTheirMove = ({ state, id }) => state.phase !== 'over' && (state.phase === 'card' ? state.waiting.includes(id) : state.turnId === id)
 
-/** Presses the last button on offer, which always moves the game on, or buys the dream when that is possible. */
+/** Presses the last button that can be pressed, which always moves the game on, or buys the dream when that is possible. */
 async function takeTurn(person) {
   if (!isTheirMove(person)) return
   const { page, state } = person
@@ -73,7 +73,7 @@ async function takeTurn(person) {
   if (!(await buttons.count())) return // still moving: waiting on a button now could press one that turns the dream down
   const win = buttons.filter({ hasText: /^Buy (?!it|a stake)/ }).and(page.locator(':not([aria-disabled])'))
   const news = buttons.filter({ hasText: /^Carry on$/ }) // about somebody else's dream, and in the way of the roll until it is read
-  const target = (await win.count()) ? win : (await news.count()) ? news : state.phase === 'roll' ? buttons.filter({ hasText: /^Roll/ }).first() : buttons.last()
+  const target = (await win.count()) ? win : (await news.count()) ? news : state.phase === 'roll' ? buttons.filter({ hasText: /^Roll/ }).first() : buttons.and(page.locator(':not([aria-disabled])')).last()
   await target.click({ timeout: 1000 }).catch(() => {}) // the card may have moved on; look again
 }
 
@@ -100,7 +100,7 @@ const facingThePress = ({ state, id }) => state.card?.publicity && !state.card.p
 async function checkQuestion({ page, state: { card } }) {
   const usual = page.viewportSize()
   const move = page.getByRole('region', { name: 'Your move' })
-  const answer = (name) => move.getByRole('button', { name, exact: true })
+  const answer = (words) => move.getByRole('button').filter({ hasText: words }) // a price may follow the words
   const ends = async (what) => {
     const box = await what.boundingBox()
     return box && { top: box.y, bottom: box.y + box.height } // nothing while the panel is being laid out again

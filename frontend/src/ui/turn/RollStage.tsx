@@ -40,6 +40,10 @@ export function RollStage({ me, state, act, busy }: Props) {
   const loans = loanHint(me, state)
   // Told once, in place of advice that comes round again.
   const introduce = useOncePerGame('tgw-loan-hint', !deciding && loans !== null, state)
+  const newPhase = useOncePerGame(`tgw-world-${state.world?.phase}`, Boolean(state.world), state)
+  const headline = newPhase && state.world
+  const news = headline && <WorldNews state={state} me={me} world={headline} />
+  const ended = headline && headline.phase === 'over' // when what comes next matters more
   const inPanel = useLayout() === 'laptop' && !isCrowded(state, me) // where the money panel has a button for it
   return (
     <Stage
@@ -58,11 +62,12 @@ export function RollStage({ me, state, act, busy }: Props) {
       <Decisions state={state} me={me} act={act} busy={busy} />
       {justEscaped && <EscapeNote me={me} />}
       {boosted && <p className={text.note}>{EXTRA_DICE} Choose how many to roll.</p>}
-      <WorldNews state={state} me={me} />
+      <FameNews state={state} me={me} />
+      {!ended && news}
       <RateNews state={state} me={me} />
       {famous && <p className={text.note}>{famous}</p>}
-      {!deciding && !famous && !borrowed && <p className={text.body}>{rollHint(me, state)}</p>}
-      <FameNews state={state} me={me} />
+      {!deciding && !famous && !borrowed && (me.fame || !headline) && <p className={text.body}>{rollHint(me, state)}</p>}
+      {ended && news}
       <PartnerNews state={state} me={me} />
       <HotelNews state={state} me={me} />
       <InsuranceNews state={state} me={me} />

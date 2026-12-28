@@ -1,5 +1,5 @@
 import { money } from '../../net/money'
-import type { Dream, Player, World } from '../../net/protocol'
+import type { Dream, GameState, Player, World } from '../../net/protocol'
 import { priceNow } from '../../net/priceNow'
 import { plural } from './words'
 
@@ -10,16 +10,26 @@ export function worldClock({ phase, left }: World): string | null {
   return left === 1 ? 'Last round of it' : `${plural(left, 'round')} left`
 }
 
-const CUT = 'Each payday is 5% smaller for each hotel you own, up to 30%.'
+/** How it touches paydays in The Good Life, which goes by hotels. */
+const cut = ({ outer }: GameState, { id }: Player) =>
+  outer.some(({ kind, ownerId }) => kind === 'venture' && ownerId === id) ? 'each payday is 5% smaller for each hotel you own, up to 30%' : 'it takes nothing from anybody who owns no hotels, like you'
 
 /** What it does to somebody, or is about to. */
-export function worldEffect({ phase, left }: World, { ring }: Player): string | null {
-  if (phase === 'over') return ring === 'outer' ? 'Paydays are whole again.' : null
-  if (phase === 'coming') {
-    const when = `It arrives ${left === 1 ? 'next round' : `in ${plural(left, 'round')}`} and lasts three.`
-    return `${when} ${ring === 'inner' ? 'It will cost you one bill of 5% of your salary.' : `Until it ends, ${CUT.charAt(0).toLowerCase()}${CUT.slice(1)}`}`
-  }
-  return ring === 'inner' ? null : CUT
+export function worldEffect({ phase, left }: World, state: GameState, me: Player): string | null {
+  const outside = me.ring === 'outer'
+  if (phase === 'over') return outside ? 'Paydays are whole again.' : null
+  if (phase === 'on') return outside ? `While it lasts, ${cut(state, me)}.` : null
+  const when = `It arrives ${left === 1 ? 'next round' : `in ${plural(left, 'round')}`} and lasts three.`
+  return `${when} ${outside ? `Until it ends, ${cut(state, me)}.` : 'It will cost you one bill of 5% of your salary.'}`
+}
+
+/** The round in which it makes the news, or arrives. */
+export const isNewsToday = ({ phase, left }: World) => (phase === 'coming' && left === 2) || (phase === 'on' && left === 3)
+
+/** The first sentence of what is in the papers, and the rest of it. */
+export function headlineOf({ body }: World): [string, string] {
+  const end = body.indexOf('. ') + 1
+  return end ? [body.slice(0, end), body.slice(end)] : [body, '']
 }
 
 /** What it has cost somebody so far, and what being ready did for them. */

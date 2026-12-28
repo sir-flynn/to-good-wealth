@@ -155,6 +155,9 @@ func (g *Game) bringProblem(p *Player, r Relying) {
 	t := g.takeTrouble(p, r.Group)
 	v := pick(g, t.Versions)
 	from := &Problem{Group: r.Group, Name: r.Name, Size: r.Size, Why: r.Why}
+	if r.Left {
+		from.Why += ", and left the letter about it"
+	}
 	card := Card{Kind: kindProblem, Title: t.Title, Body: p.named(v.Body), Publicity: &Publicity{Problem: from}}
 	g.spotlight = spotlight{lesson: t.Lesson, because: r.because()}
 	for at, i := range g.rng.Perm(len(t.Answers)) {

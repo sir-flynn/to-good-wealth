@@ -1,4 +1,4 @@
-import { money } from '../../net/money'
+import { shortMoney } from '../../net/money'
 import type { GameState, Player, Relying } from '../../net/protocol'
 
 const SIZES = ['no trouble', 'small', 'large', 'very large']
@@ -42,13 +42,12 @@ export function nextInLine(state: GameState, player: Player): { when: string; wh
   return { when: next.in === 0 ? 'First in line after the dream' : `Next problem, ${whenNext(state, player)}`, who: named(next) }
 }
 
-const inFull = (cost?: number) => (cost ? ` Putting it all right would take ${money(cost)}.` : '')
+const inFull = (cost?: number) => (cost ? `, ${shortMoney(cost)} to put it all right` : '')
 
 /** Before a roll by somebody who has their dream. */
 export function problemAhead(state: GameState, me: Player): string | null {
   const { next } = me
   if (!next || next.in === 0) return null
   const now = whenNext(state, me) === 'this turn'
-  const what = `${now ? 'This turn' : 'The press are waiting, and next turn'} brings a problem. ${named(next)}.`
-  return `${what}${inFull(next.cost)}`
+  return `${now ? 'This turn' : 'The press are waiting, and next turn'} brings a problem: ${named(next)}${inFull(next.cost)}.`
 }

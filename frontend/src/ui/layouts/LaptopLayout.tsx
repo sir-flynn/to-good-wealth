@@ -23,13 +23,13 @@ import type { LayoutProps } from './props'
 export function LaptopLayout({ state, me, moving, open }: LayoutProps) {
   const side = useRef<HTMLDivElement>(null)
   useCover(side, 'right')
-  // A card may need the room to be read whole, so while one is waiting for an answer, or there is news for the whole table, the money shrinks to a line.
-  const answering = state.phase === 'card' && state.waiting.includes(me.id)
+  // A card may need the room to be read whole, so while one is waiting for an answer, or somebody else has one with a story, or there is news for the whole table, the money shrinks to a line.
+  const reading = state.phase === 'card' && (state.waiting.includes(me.id) || Boolean(state.card?.publicity))
   const dream = useNewDream(state, me)
   const { legacy } = useLegacyNews(state, me)
   const news = Boolean(dream || legacy)
   const long = useLongRead(state, me, moving)
-  const brief = news || long || (!moving && (answering || isCrowded(state, me)))
+  const brief = news || long || (!moving && (reading || isCrowded(state, me)))
   return (
     <div className={styles.layout}>
       <header className={styles.top}>

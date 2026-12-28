@@ -39,7 +39,8 @@
   --race-bars: none;
 }
 
-.layout:has(.roomy) .top {
+.layout:has(.roomy) .top,
+.layout:has(.roomy) .goal {
   max-width: calc(100% - var(--roomy) - var(--safe-left));
 }
 
