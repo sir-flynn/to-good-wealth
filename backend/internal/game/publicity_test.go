@@ -88,7 +88,7 @@ func TestImageFollowsPlay(t *testing.T) {
 		styleShowman: {outings: 12, bells: 1}, stylePerfectionist: {checks: 6, passes: 8}, styleRecluse: {nightsIn: 12},
 		styleProvocateur: {risks: 14}, styleBuilder: {built: 9, grown: 3},
 	} {
-		p := freshPlayer(Player{Profession: "Barista", DreamID: "aqua"})
+		p := freshPlayer(Player{Profession: "Barista", DreamID: "aqualot"})
 		p.deeds = d
 		got, why := p.image()
 		equal(t, "image", got, style)

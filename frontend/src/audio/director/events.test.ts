@@ -18,7 +18,7 @@ describe('momentOf', () => {
     const before = game({ phase: 'lobby', players: [player('me')] })
     expect(heard(change(before, game({ phase: 'lobby', players: [player('me'), player('bea')] })))).toEqual(['lobby-join'])
     expect(heard(change(before, game({ phase: 'lobby', players: [player('me'), player('b', { bot: true })] })))).toEqual(['lobby-bot'])
-    expect(heard(change(before, game({ phase: 'lobby', players: [player('me', { dreamId: 'aqua' })] })))).toEqual(['lobby-dream'])
+    expect(heard(change(before, game({ phase: 'lobby', players: [player('me', { dreamId: 'aqualot' })] })))).toEqual(['lobby-dream'])
   })
 
   it('opens the game with one phrase', () => expect(heard(change(game({ phase: 'lobby' }), game()))).toEqual(['sting-start']))

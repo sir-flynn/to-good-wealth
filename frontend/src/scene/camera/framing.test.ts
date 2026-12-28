@@ -6,7 +6,7 @@ import { buildHouse } from '../../models/house/build'
 import { buildModel } from '../../models/sculpt/model'
 import { DREAM_PLOTS, GLOBE, HOUSE_POSITION, HOUSE_SCALE, type Plot, PLOT_SCALE, tileOf } from '../layout'
 import { ringCount } from '../spaces'
-import { aquaView, closeView, cramped, defaultView, dreamView, FOV, frame, type Insets, NO_INSETS, type View, viewDirection } from './framing'
+import { aqualotView, closeView, cramped, defaultView, dreamView, FOV, frame, type Insets, NO_INSETS, type View, viewDirection } from './framing'
 import { insetsFor, type Screen } from './insets'
 
 const CASES: [string, number, number, Insets][] = [
@@ -48,8 +48,8 @@ it.each(CASES)('keeps the dream on every plot in the clear part of a %s', (_, wi
   for (const plot of DREAM_PLOTS) framed(dreamView(plot), width, height, insets)
 })
 
-it.each(CASES)('keeps Aqua at sea in the clear part of a %s', (_, width, height, insets) => {
-  expect(framed(aquaView(), width, height, insets)).toBeGreaterThan(0.7) // a wide window stops short of filling, at the nearest distance
+it.each(CASES)('keeps Aqualot at sea in the clear part of a %s', (_, width, height, insets) => {
+  expect(framed(aqualotView(), width, height, insets)).toBeGreaterThan(0.7) // a wide window stops short of filling, at the nearest distance
 })
 
 it.each([[390, 664], [360, 640]])('shows the space in play when a tall sheet leaves little of a %d by %d phone', (width, height) => {
@@ -129,10 +129,10 @@ it.each(['lobby', 'game', 'over'] as Screen[])('has no other dream behind the on
   }
 })
 
-it.each(['lobby', 'game', 'over'] as Screen[])('has no dream in front of Aqua or behind her, on the %s screen', (screen) => {
+it.each(['lobby', 'game', 'over'] as Screen[])('has no dream in front of Aqualot or behind her, on the %s screen', (screen) => {
   for (const [layout, width, height] of WINDOWS) {
     const insets = insetsFor(screen, layout, width, height, true)
-    const view = aquaView()
+    const view = aqualotView()
     const { eye, pixels } = resting(view, width, height, insets)
     const ahead = new Vector3(...view.centre).sub(eye).normalize()
     const hull = view.points.map(([x, y, z]) => pixels(new Vector3(x, y, z).add(new Vector3(...view.centre))).x)

@@ -314,7 +314,7 @@
  {
   "id": "amb-yacht",
   "name": "On the yacht",
-  "when": "Aqua",
+  "when": "Aqualot",
   "type": "ambience",
   "secs": 30,
   "loop": true,
@@ -1221,8 +1221,8 @@
   "prompt": "Tall estate gate swinging open smoothly, birds, fountain"
  },
  {
-  "id": "dream-aqua",
-  "name": "Aqua",
+  "id": "dream-aqualot",
+  "name": "Aqualot",
   "when": "Reaching this dream",
   "type": "sfx",
   "secs": 2.5,

@@ -8,7 +8,7 @@ import { persist } from './persist'
 import { buildPlinth } from './plinth'
 import { sculpt } from './workshop'
 
-/** Six on their plots and Aqua at sea, and as many again for going back and forth between a few favourites. */
+/** Six on their plots and Aqualot at sea, and as many again for going back and forth between a few favourites. */
 const KEPT = 14
 /** How long a plot waits for somebody else to stop changing their mind. */
 const SETTLE_MS = 1_000

@@ -8,18 +8,18 @@ import { HIGHLIGHT } from './DreamModel'
 import { HullRing } from './HighlightRing'
 import { useDreamGeometry } from './load/useDreamGeometry'
 
-interface MooredAquaProps {
+interface MooredAqualotProps {
   /** Whether the camera has come over for a closer look. */
   near: boolean
   highlighted: boolean
   lamps: number
 }
 
-/** Aqua at anchor on the open water, riding it very slightly. */
-export function MooredAqua({ near, highlighted, lamps }: MooredAquaProps) {
+/** Aqualot at anchor on the open water, riding it very slightly. */
+export function MooredAqualot({ near, highlighted, lamps }: MooredAqualotProps) {
   const quality = useQuality()
   const detail = near ? quality.detail : quality.distant
-  const { shown, model } = useDreamGeometry('aqua-at-sea', detail, near)
+  const { shown, model } = useDreamGeometry('aqualot-at-sea', detail, near)
   const hull = useRef<Group>(null)
   useFrame(({ clock }) => {
     if (!hull.current || useSettings.getState().reducedMotion) return

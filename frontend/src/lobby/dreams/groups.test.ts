@@ -15,5 +15,5 @@ it('always surprises with a new dream that nobody has', () => {
 })
 
 it('shares a dream only when every other one is chosen', () => {
-  expect(surprise(dreams, 'aqua', DREAM_IDS)).not.toBe('aqua')
+  expect(surprise(dreams, 'aqualot', DREAM_IDS)).not.toBe('aqualot')
 })

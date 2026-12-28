@@ -35,7 +35,7 @@ Each of the 31 dreams is a small sculpted model of the real thing, checked again
 - muted finishes from `sculpt/palette.ts` or the dream's own `finishes.ts`, lamplight in the windows from dusk, no brands, no likenesses;
 - water glitters but never flares white.
 
-Six stand on plots around the board. Aqua is the exception to the plinth: she always lies at anchor beyond the board, in play or not, and when she is in play
+Six stand on plots around the board. Aqualot is the exception to the plinth: she always lies at anchor beyond the board, in play or not, and when she is in play
 her plot has a berth with a jetty and a tender instead of a second yacht. The house is always there too, with a low shore of hills and lit houses across the lake.
 The lobby pictures are all drawn at dusk from one side by a script (see the frontend README), so they compare fairly.
 

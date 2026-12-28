@@ -22,7 +22,7 @@ export type PieceId = (typeof PIECES)[number]
 export const COLOURS = ['#F4E9EF', '#9DB8AE', '#E58E9A', '#7FA3C7', '#D9B36C', '#B79AE0', '#C9704F', '#5FA7A0'] as const
 
 export const DREAM_IDS = [
-  'vegas-modest', 'starbonne', 'aqua', 'invisible-house', 'equestrian-estate', 'finca-cortesin', 'grandvenor-house',
+  'vegas-modest', 'starbonne', 'aqualot', 'invisible-house', 'equestrian-estate', 'finca-cortesin', 'grandvenor-house',
   'queensdown-house', 'young-founders', 'race-crew', 'film-festival', 'lake-cabin', 'namesake-park', 'town-hall', 'raise-the-roof',
   'alpine-winter', 'top-table', 'fund-the-cure', 'seven-wonders', 'ocean-watch', 'year-of-jets',
   'fairway-tour', 'childrens-library', 'island-escape', 'founders-abroad', 'mediterranean-summer', 'city-farm',

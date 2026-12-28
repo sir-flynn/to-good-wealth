@@ -10,7 +10,7 @@ export const PLACE_SOUNDS: Record<PlaceCategory, string> = {
 export const DREAM_SOUNDS: Record<Dream['id'], string> = {
   'vegas-modest': 'amb-pool',
   starbonne: 'amb-pool',
-  aqua: 'amb-yacht',
+  aqualot: 'amb-yacht',
   'invisible-house': 'amb-high-desert',
   'equestrian-estate': 'amb-stables',
   'finca-cortesin': 'amb-courtyard',
