@@ -49,6 +49,7 @@ func botWithPension(g *Game, me *Player, policy saver) Action {
 // judgement beat never bothering by 0.1 of a turn, which this many cannot see, so there is half a turn of slack. It beat always paying
 // the most by 2.8.
 func TestJudgementPaysInAPension(t *testing.T) {
+	manyGames(t)
 	const games = 1_500
 	plans := []struct {
 		name  string

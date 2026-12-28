@@ -19,6 +19,7 @@ func between(t *testing.T, what string, got, low, high float64) {
 // Nobody is told that a loan is a bad idea, so it has to be true in play. Saying yes to everything on borrowed money should usually lose
 // to choosing, and sometimes win. Most loans that leave somebody losing money every month should end badly, and some should come good.
 func TestRecklessBorrowingUsuallyLoses(t *testing.T) {
+	manyGames(t)
 	t.Run("two players", func(t *testing.T) {
 		t.Parallel()
 		r := contest(t, dearGames, asBot, reckless)
@@ -36,6 +37,7 @@ func TestRecklessBorrowingUsuallyLoses(t *testing.T) {
 
 // Using it with judgement should be neither a must nor a trap.
 func TestBorrowingBeyondTheBankIsAChoice(t *testing.T) {
+	manyGames(t)
 	t.Parallel()
 	r := contest(t, dearGames, asBot, bankOnly)
 	between(t, "bots that use it, against bots that do not", r[0].winRate(), 47, 56)
@@ -43,6 +45,7 @@ func TestBorrowingBeyondTheBankIsAChoice(t *testing.T) {
 
 // Each of these looked like a way to make money out of the lender.
 func TestOneQuestionLoansCannotBeMilked(t *testing.T) {
+	manyGames(t)
 	for _, c := range []struct {
 		name string
 		play policy

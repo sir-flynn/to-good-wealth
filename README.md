@@ -136,7 +136,7 @@ Settings such as `PORT` are listed in the [backend README](backend/README.md#run
 <summary><strong>Test</strong></summary>
 
 ```sh
-cd backend && go vet ./... && go test -race ./...
+cd backend && go vet ./... && go test ./internal/game && go test -race ./...
 cd frontend && npm run typecheck && npm test
 cd frontend && npx playwright install chromium-headless-shell && npm run smoke    # a short game in a real browser
 ```

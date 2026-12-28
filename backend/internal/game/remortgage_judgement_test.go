@@ -50,6 +50,7 @@ func judgeRemortgage(g *Game, me *Player) Action { return g.BotAction(me.ID) }
 // Bots seldom reach a good score, so it is also tried by somebody who sets out to. More games would move these figures by about a
 // point, so only a clear difference fails.
 func TestRemortgagingIsNotAnAutomaticMove(t *testing.T) {
+	manyGames(t)
 	const games, players = 2_000, 4
 	policies := []struct {
 		name string

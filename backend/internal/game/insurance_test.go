@@ -220,6 +220,7 @@ func grindOn(t *testing.T, g *Game, seed uint64, months float64, take func(*Play
 
 // Judging each quote should beat both taking them all and taking none, for rich and poor alike.
 func TestJudgingCoverPays(t *testing.T) {
+	manyGames(t)
 	const lives = 10_000
 	habits := []struct {
 		name string

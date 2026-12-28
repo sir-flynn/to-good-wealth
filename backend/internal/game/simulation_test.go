@@ -130,6 +130,7 @@ func median(values []int) int {
 var mostFirsts = map[int]int{2: 98, 3: 92, 4: 88, 6: 78}
 
 func TestBotGamesAreBalanced(t *testing.T) {
+	manyGames(t)
 	for _, players := range []int{2, 3, 4, 6} {
 		t.Run(fmt.Sprintf("%d players", players), func(t *testing.T) {
 			t.Parallel()
