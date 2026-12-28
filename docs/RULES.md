@@ -258,8 +258,8 @@ In about one game in four, one player suddenly becomes famous, for making a gas 
 - **In The Good Life** it goes on with the same sums, and keeping it adds 100 times its monthly figure to each payday. Reaching your own dream with enough comes first, and buying it sells the rest of your fame.
 - Hidden from clients until the answer is given: which version this is, and which answer doubles the time.
 - Somebody right three times in four gets it to last for good 56% of the time and makes about £5,000, selling at the end. Taking the biggest payment every time makes £4,200 and spoils it half the time.
-  Made famous at round 14, that careful player wins 28% of bot games with four players and 58% with two, where 25% and 50% would be even.
-  Giving it away wins about as often as selling it with two players, and 7 games in 100 more with four.
+  Made famous at round 14, that careful player wins 27% of bot games with four players and 57% with two, where 25% and 50% would be even.
+  Giving it away wins about as often as selling it with two players, and 6 games in 100 more with four.
 
 ## In the public eye
 Whoever has their dream goes on rolling round the outer ring and being paid, but every landing brings a `publicity` card: an interview, a leak, an award, an inquiry. Every
@@ -294,7 +294,7 @@ the most points wins. `scores` holds them, best first, from the first dream onwa
 
 Level scores go to the better reputation, then the earlier dream, then the most cash. Over 12,000 bot games at each size, the first player to their dream also wins 93% of the
 time with two players, 85% with three, 79% with four and 71% with six. They are about 100 points ahead on the day they buy it, and nobody has won without a dream. Where somebody
-else buys one too, which happens in 31, 56, 71 and 87% of games, the first wins 75, 74, 71 and 66% of the time. With four
+else buys one too, which happens in 31, 56, 71 and 87% of games, the first wins 75, 74, 71 and 67% of the time. With four
 players 57% of those already in The Good Life that day still get theirs, so they are pointed at it. Of those still in The Grind only 2% do, while 53% leave it and 89% earn another
 stamp, so they are pointed at those instead. Nobody is offered points that the turns they have left cannot bring. Once a player has their dream, only reputation still moves
 their points, apart from a stamp now and then for one staying in a hotel.
