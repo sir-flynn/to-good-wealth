@@ -1,6 +1,9 @@
 package game
 
-import "fmt"
+import (
+	"fmt"
+	"strconv"
+)
 
 const (
 	styleShowman       = "showman"
@@ -113,7 +116,7 @@ func several(n int, one, many string) string {
 	if n == 1 {
 		return "one " + one
 	}
-	return fmt.Sprintf("%d %s", n, many)
+	return strconv.Itoa(n) + " " + many
 }
 
 // covered notes that a policy has gone live.

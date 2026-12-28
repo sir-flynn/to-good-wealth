@@ -120,7 +120,7 @@ func owesTown(g *Game, p *Player) (int, string) {
 
 // relying lists everybody who is counting on a player. The town joins once there is somebody else to list, or with their dream.
 func (g *Game) relying(p *Player) []Relying {
-	list := []Relying{}
+	list := make([]Relying, 0, len(groups))
 	for _, b := range groups {
 		size, why := b.owes(g, p)
 		if size == 0 || b.id == groupTown && len(list) == 0 && p.Fame == nil {
