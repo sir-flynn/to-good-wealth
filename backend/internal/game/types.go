@@ -207,7 +207,8 @@ type Player struct {
 	Remortgages []Remortgage `json:"remortgages,omitempty"`
 	buyer       *Card        // on their own turn, for the bank to value their properties by
 	// What One Question Loans would lend them, and how earlier loans from it turned out. In The Good Life, only the second.
-	Dear *Dear `json:"dear,omitempty"`
+	Dear   *Dear     `json:"dear,omitempty"`
+	lately bankShare // the bank's latest loan to them, in case the rest of it comes from One Question Loans
 
 	Pension Pension `json:"pension"`
 	years   []pensionYear
@@ -254,16 +255,21 @@ type Dear struct {
 // DearLoan is what a loan has cost so far and what came of it. Borrowing more before it is cleared adds to the same one. What it bought
 // is followed after the loan has gone, for as long as the player is in The Grind.
 type DearLoan struct {
-	ID      string   `json:"id"`
-	Turn    int      `json:"turn"` // when it was taken out or, once it is over, when it ended
-	Lent    int      `json:"lent"`
-	Cost    int      `json:"cost"`            // paid for it so far, besides the loan itself
-	Paydays int      `json:"paydays"`         // on which that was paid
-	Bought  []string `json:"bought"`          // from the cards it was taken out for: properties, businesses and shares
-	Brought int      `json:"brought"`         // paid by those so far and, for any sold, what the sale made or lost
-	Sold    bool     `json:"sold,omitempty"`  // all of those have been sold or closed down
-	Ended   string   `json:"ended,omitempty"` // repaid, left or freshStart
+	ID      string `json:"id"`
+	Turn    int    `json:"turn"` // when it was taken out or, once it is over, when it ended
+	Lent    int    `json:"lent"`
+	Cost    int    `json:"cost"`    // paid for it so far, besides the loan itself
+	Paydays int    `json:"paydays"` // on which that was paid
+	// Lent by the bank for the same thing, and paid for that until this loan has ended and the thing has gone.
+	Bank     int      `json:"bank,omitempty"`
+	BankCost int      `json:"bankCost,omitempty"`
+	Bought   []string `json:"bought"`          // from the cards it was taken out for: properties, businesses and shares
+	Brought  int      `json:"brought"`         // paid by those so far and, for any sold or lost, what that made or cost
+	Lost     int      `json:"lost,omitempty"`  // the part of that put into whatever went in a fresh start
+	Sold     bool     `json:"sold,omitempty"`  // none of those is left: sold, closed down or gone in a fresh start
+	Ended    string   `json:"ended,omitempty"` // repaid, left or freshStart
 
+	bankOwed  int    // of what the bank lent
 	card      string // the latest it was taken out for
 	purchases []purchase
 }

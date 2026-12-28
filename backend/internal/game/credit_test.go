@@ -174,7 +174,7 @@ func (b bankUser) move(g *Game, p *Player) Action {
 		return Action{Type: "buy"}
 	}
 	loan := (card.Cost - p.Cash + loanStep - 1) / loanStep * loanStep
-	if p.canCarry(loan) && b.borrow(p, card, loan) {
+	if loan <= p.bankLimit() && b.borrow(p, card, loan) {
 		return Action{Type: "borrow", Amount: loan}
 	}
 	return Action{Type: "done"}

@@ -88,8 +88,6 @@ func (p *Player) bankLimit() int {
 	return min(maxLoan, max(0, p.worstCashflow()/step*loanStep))
 }
 
-func (p *Player) canCarry(loan int) bool { return loan <= p.bankLimit() }
-
 func (g *Game) openBank() {
 	c := content().rates
 	g.rates = ratesDecks{

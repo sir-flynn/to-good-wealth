@@ -169,12 +169,33 @@ func TestSavingsLastAsLongAsThePlayerIsTold(t *testing.T) {
 			}
 		}
 	}
-	g := table(t, 2)
-	p := current(g)
-	g.lendDear(p, 9_000)
-	p.Cash = 500 // less than the 800 the next payday takes
-	g.innerPayday(p)
-	equal(t, "the first payday cannot be met, so the bank steps in", p.habits.forced || p.habits.freshStart, true)
+}
+
+// Savings that do not cover the next payday bring a loan from the bank first, and a fresh start only if that does not cover the one after.
+func TestSavingsForNoPaydaysBringAForcedLoan(t *testing.T) {
+	for _, c := range []struct {
+		dear, cash, due int
+		fresh           bool
+	}{
+		{dear: 6_000, cash: 100, due: 200},
+		{dear: 6_000, cash: 0, due: 200},
+		{dear: 9_000, cash: 700, due: 800},
+		{dear: 9_000, cash: 500, due: 800, fresh: true}, // 700 would be left, and the bank's loan makes it 900 a month
+	} {
+		g := table(t, 2)
+		p := current(g)
+		g.lendDear(p, c.dear)
+		p.Cash = c.cash
+		equal(t, "due", -p.Finances.Cashflow, c.due)
+		g.innerPayday(p)
+		equal(t, "a fresh start", p.habits.freshStart, c.fresh)
+		if c.fresh {
+			continue
+		}
+		equal(t, "made to borrow", p.habits.forced, true)
+		equal(t, "cash", p.Cash, c.cash+loanStep-c.due)
+		equal(t, "due next", -p.Finances.Cashflow, c.due+100)
+	}
 }
 
 func TestLeavingTheGrindRepaysIt(t *testing.T) {
@@ -238,9 +259,21 @@ func TestItNeverBuildsAScore(t *testing.T) {
 	nextTurn(g, p)
 	equal(t, "clearing it earns nothing", p.Credit.Score, startScore+paidOthersPoints)
 
-	do(t, g, p, p.borrowing(testBankLimit+1_000))
-	nextTurn(g, p)
-	equal(t, "both payments count as a stretch", lastWhy(p), content().credit[markStretched])
+}
+
+func TestBothPaymentsCountAsAStretch(t *testing.T) {
+	for _, c := range []struct {
+		bank, dear int
+		why        string
+	}{{2_000, 0, markAsked}, {0, 2_000, markAsked}, {2_000, 2_000, markStretched}} { // 200 and 400, of the 1,000 they can spare
+		g := table(t, 2)
+		p := current(g)
+		p.addBankLoan(c.bank)
+		g.lendDear(p, c.dear)
+		p.habits.asked = true
+		nextTurn(g, p)
+		equal(t, "why", lastWhy(p), content().credit[c.why])
+	}
 }
 
 // Or it would be a way out of The Grind for anybody, and not a judgement.

@@ -29,7 +29,7 @@ func whileBuildingCredit(move remortgager) remortgager {
 	return func(g *Game, me *Player) Action {
 		building := me.Ring == ringInner && g.state.Phase == phaseRoll && bandOf(me.Credit.Score) != creditBands[len(creditBands)-1]
 		bank := me.loan(bankLoanID)
-		if building && bank == nil && me.Credit.Cooling == 0 && me.canCarry(loanStep) {
+		if building && bank == nil && me.Credit.Cooling == 0 && me.bankLimit() >= loanStep {
 			return Action{Type: "borrow", Amount: loanStep}
 		}
 		a := move(g, me)

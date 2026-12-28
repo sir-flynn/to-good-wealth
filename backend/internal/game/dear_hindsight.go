@@ -2,6 +2,7 @@ package game
 
 import (
 	"fmt"
+	"iter"
 	"slices"
 )
 
@@ -45,8 +46,9 @@ func (g *Game) noteDear(p *Player, amount int) {
 		d.Now = &DearLoan{ID: fmt.Sprintf("dear-%d", g.nextID()), Turn: g.state.TurnNo, Bought: []string{}}
 	}
 	d.Now.Lent += amount
-	if g.state.Phase == phaseCard {
-		d.Now.card = g.state.Card.ID
+	g.shareWithBank(p)
+	if card := g.inFront(); card != "" {
+		d.Now.card = card
 	}
 }
 
@@ -61,23 +63,35 @@ func (p *Player) followPurchase(card *Card, holdingID string, qty, paid int) {
 	now.purchases = append(now.purchases, purchase{holdingID, qty, paid})
 }
 
+// dearLoans are the loans remembered, oldest first, with any still owed last.
+func (p *Player) dearLoans() iter.Seq[*DearLoan] {
+	return func(yield func(*DearLoan) bool) {
+		if p.Dear == nil {
+			return
+		}
+		for i := range p.Dear.Past {
+			if !yield(&p.Dear.Past[i]) {
+				return
+			}
+		}
+		if p.Dear.Now != nil {
+			yield(p.Dear.Now)
+		}
+	}
+}
+
+func (l *DearLoan) owns() bool {
+	return slices.ContainsFunc(l.purchases, func(b purchase) bool { return b.qty > 0 })
+}
+
 // eachPurchase visits whatever is still owned that a loan helped to buy, long after that loan has gone.
 func (p *Player) eachPurchase(holdingID string, visit func(*DearLoan, *purchase)) {
-	if p.Dear == nil {
-		return
-	}
-	look := func(l *DearLoan) {
+	for l := range p.dearLoans() {
 		for i := range l.purchases {
 			if b := &l.purchases[i]; b.holdingID == holdingID && b.qty > 0 {
 				visit(l, b)
 			}
 		}
-	}
-	for i := range p.Dear.Past {
-		look(&p.Dear.Past[i])
-	}
-	if p.Dear.Now != nil {
-		look(p.Dear.Now)
 	}
 }
 
@@ -99,15 +113,19 @@ func (p *Player) parted(h *Holding, qty, proceeds int) {
 		cost := b.paid * sold / b.qty
 		l.Brought += proceeds*sold/qty - cost
 		left, b.qty, b.paid = left-sold, b.qty-sold, b.paid-cost
-		l.Sold = !slices.ContainsFunc(l.purchases, func(b purchase) bool { return b.qty > 0 })
+		l.Sold = !l.owns()
 	})
+}
+
+// lose counts something taken by a fresh start: it brings in nothing, and whatever was put into it has gone.
+func (p *Player) lose(h *Holding) {
+	p.eachPurchase(h.ID, func(l *DearLoan, b *purchase) { l.Lost += max(0, b.paid) })
+	p.parted(h, h.Qty, 0)
 }
 
 // tallyDear notes at each payday what the loan cost and what the things it bought brought in.
 func (p *Player) tallyDear() {
-	if p.Dear == nil {
-		return
-	}
+	p.tallyBank()
 	if owed := p.dearOwed(); owed > 0 {
 		p.Dear.Now.Paydays++
 		p.Dear.Now.Cost += dearPayment(owed)

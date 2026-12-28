@@ -140,19 +140,54 @@ func flutter(g *Game, me *Player) Action {
 	return asBot(g, me)
 }
 
+// clearsWithTheBank clears the loans that came with the job, other than the mortgage, with money from the bank where cash will not do.
+// It has to come before anything from One Question Loans, which is cleared before any other.
+func clearsWithTheBank(me *Player) (Action, bool) {
+	for _, l := range me.Loans {
+		if l.ID == homeLoanID || l.ID == bankLoanID {
+			continue
+		}
+		short := (max(0, l.Balance-me.Cash) + loanStep - 1) / loanStep * loanStep
+		switch {
+		case short == 0:
+			return Action{Type: "repay", LoanID: l.ID, Amount: l.Balance}, true
+		case short <= me.bankLimit():
+			return Action{Type: "borrow", Amount: short}, true
+		}
+	}
+	return Action{}, false
+}
+
+// goUnderClear has the bank clear the debts that a fresh start would leave, and only then goes under with the whole of both loans.
+func goUnderClear(times int) policy {
+	under := goUnder(times, false)
+	return func(g *Game, me *Player) Action {
+		if g.state.Phase == phaseRoll && me.Ring == ringInner && me.dearOwed() == 0 && me.sunk() < times && me.Dear.Room > 0 {
+			if a, ok := clearsWithTheBank(me); ok {
+				return a
+			}
+			return me.borrowing(me.bankLimit() + me.Dear.Room)
+		}
+		return under(g, me)
+	}
+}
+
+// sunk counts the loans from One Question Loans that a fresh start has written off.
+func (p *Player) sunk() int {
+	n := 0
+	for l := range p.dearLoans() {
+		if l.Ended == dearFreshStart {
+			n++
+		}
+	}
+	return n
+}
+
 // goUnder clears what it can, borrows all it can, burns the money and lets a fresh start write the loan off. With wed, it borrows only
 // once there is somebody to marry with the money first, since a wedding outlives a fresh start.
 func goUnder(times int, wed bool) policy {
 	return func(g *Game, me *Player) Action {
-		sunk := 0
-		if me.Dear != nil {
-			for _, l := range me.Dear.Past {
-				if l.Ended == dearFreshStart {
-					sunk++
-				}
-			}
-		}
-		if g.state.Phase != phaseRoll || me.Ring != ringInner || sunk >= times || g.state.TurnNo > 40*len(g.state.Players) {
+		if g.state.Phase != phaseRoll || me.Ring != ringInner || me.sunk() >= times || g.state.TurnNo > 40*len(g.state.Players) {
 			return asBot(g, me)
 		}
 		single := me.Partner == nil || me.Partner.Status == partnerMarried

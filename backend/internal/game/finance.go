@@ -77,6 +77,7 @@ func (g *Game) borrow(p *Player, amount, owed int) error {
 	}
 	if bank > 0 {
 		p.addBankLoan(bank)
+		g.noteBank(p, bank)
 	}
 	if dear > 0 {
 		g.lendDear(p, dear)
@@ -115,6 +116,7 @@ func (g *Game) repay(p *Player, loanID string, amount int) error {
 		p.dropLoan(loanID)
 		p.noteCleared(loanID)
 	}
+	p.settleBank()
 	p.refresh()
 	g.log(p.ID, fmt.Sprintf("%s paid %s off: %s.", p.Name, pounds(amount), name))
 	return nil
@@ -145,8 +147,9 @@ func (g *Game) freshStartIfSunk(p *Player) {
 		return
 	}
 	fresh := &FreshStart{Sold: make([]string, 0, len(p.Holdings)), Cash: content().profession(p.Profession).Savings, Dear: p.dearOwed()}
-	for _, h := range p.Holdings {
-		fresh.Sold = append(fresh.Sold, h.Name)
+	for i := range p.Holdings {
+		fresh.Sold = append(fresh.Sold, p.Holdings[i].Name)
+		p.lose(&p.Holdings[i])
 	}
 	fresh.Cleared = fresh.Dear
 	if bank := p.loan(bankLoanID); bank != nil {
@@ -156,6 +159,7 @@ func (g *Game) freshStartIfSunk(p *Player) {
 	g.endCover(p)
 	p.dropLoan(bankLoanID)
 	g.closeDear(p, dearFreshStart)
+	p.settleBank()
 	p.pay(fresh.Cash-p.Cash, "Fresh start")
 	p.Pension.Rate = 0 // the pot itself is locked, so it is safe
 	p.SkipTurns = turnsMissed

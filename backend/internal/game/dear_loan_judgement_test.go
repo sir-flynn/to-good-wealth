@@ -49,6 +49,7 @@ func TestOneQuestionLoansCannotBeMilked(t *testing.T) {
 		most float64
 	}{
 		{"going under on purpose, once", goUnder(1, false), 49},
+		{"going under with the job's debts cleared by the bank", goUnderClear(1), 49},
 		{"going under with a wedding paid for", goUnder(1, true), 49},
 		{"going under again and again", goUnder(100, false), 20},
 		{"betting on a company for a turn", flutter, 47},
