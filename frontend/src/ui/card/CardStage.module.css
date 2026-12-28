@@ -37,11 +37,13 @@
 }
 
 /* On a short phone every word is a little smaller, and the rule and the clock come before the story of how it began, which gives nothing away. */
-@media (orientation: portrait) and (max-height: 760px) {
+@media (max-height: 500px), (orientation: portrait) and (max-height: 760px) {
   .opening {
     order: 1;
   }
+}
 
+@media (orientation: portrait) and (max-height: 760px) {
   .long {
     font-size: 14px;
     line-height: 1.35;

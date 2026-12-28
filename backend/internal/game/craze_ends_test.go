@@ -173,9 +173,10 @@ func TestFameGoesOnInTheGoodLife(t *testing.T) {
 	do(t, g, p, Action{Type: "roll", Dice: 2})
 	equal(t, "card", g.state.Card.Craze.Step, 2)
 	famous(t, g, 3, 1, 0)
-	equal(t, "detail", g.state.Card.Craze.Answers[0].Detail, "Every payday brings £20,000 more")
+	more := content().craze.Ladder[1].Kept * outerIncomeMultiple
+	equal(t, "detail", g.state.Card.Craze.Answers[0].Detail, "Every payday brings "+pounds(more)+" more")
 	reply(t, g, 0)
-	equal(t, "payday", p.Finances.Cashflow, 120_000)
+	equal(t, "payday", p.Finances.Cashflow, 100_000+more)
 	equal(t, "holdings", len(p.Holdings), 0)
 }
 

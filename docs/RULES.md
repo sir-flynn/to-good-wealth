@@ -184,7 +184,7 @@ In about one game in four, one player suddenly becomes famous, for making a gas 
 - **Card 4**, for anybody past 15 minutes: *keep it*, as a business with no mortgage, worth 40 times what it makes a month, that company cards can grow, float or close; *sell it*;
   or, if it has lasted for good, *give it to everybody*, for a £1,000 grant, a stamp and 20 points at the end.
   After a bad offer: *put it right* for £2,000 and a stamp, or *say nothing*, and start on a reputation of 30, not 40, if they later buy their dream.
-- **The gift**: for the rest of the game every bill in The Grind and every setback in The Good Life is halved, for everybody. `legacy` says who gave it and what it has saved the table,
+- **The gift**: for the rest of the game every bill in The Grind and every setback in The Good Life is halved, for everybody. `legacy` says who gave it, what they could have sold it for and what it has saved the table,
   the spaces are renamed, and each card's `saved` is what was taken off. Insurance quotes made afterwards use the halved bills. Redundancy and company costs do not change.
   It stays if its maker leaves, and goes at a rematch.
 - **Not answering** stops it there: it is sold for what it is worth, and after a bad offer it counts as saying nothing. It never spends an absent player's money.

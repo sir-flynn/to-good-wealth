@@ -43,6 +43,13 @@
   }
 }
 
+/* On a phone held sideways there is no room for the clock as well, and the line about them says what it shows. */
+@media (max-height: 500px) {
+  .facts:has(.choices) > ol {
+    display: none;
+  }
+}
+
 @media (max-height: 760px) {
   .facts {
     gap: 6px;

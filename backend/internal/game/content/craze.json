@@ -1,8 +1,8 @@
 {
   "ladder": [
     {"minutes": 15, "name": "15 minutes", "worth": "nothing yet", "sold": 0, "kept": 0},
-    {"minutes": 30, "name": "30 minutes", "worth": "{sold} if sold, or {kept} a month if kept", "sold": 2000, "kept": 150},
-    {"minutes": 60, "name": "An hour", "worth": "{sold} if sold, or {kept} a month if kept", "sold": 4000, "kept": 250},
+    {"minutes": 30, "name": "30 minutes", "worth": "{sold} if sold, {kept} a month if kept", "sold": 2000, "kept": 150},
+    {"minutes": 60, "name": "An hour", "worth": "{sold} if sold, {kept} a month if kept", "sold": 4000, "kept": 250},
     {"minutes": 120, "name": "For good", "worth": "{sold} if sold, {kept} a month if kept, or give it to everybody", "sold": 8000, "kept": 500}
   ],
   "grant": 1000,
