@@ -82,7 +82,7 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   living costs in The Grind, and somebody who is not adds 8%. The rest matters once you have your dream. There is no divorce, and nothing is lost by staying single.
 - **Bill**: compulsory cost.
 - **Giving**: optionally give about 10% of salary for 1 boost turn, a "Gave back" stamp and goodwill (see In the public eye). The card's `cost` is after tax relief and
-  `gift` is what the cause gets: £125 for every £100. Passing costs nothing. The card tells anybody with a bank loan that clearing it first is a good answer too.
+  `gift` is what the cause gets: £125 for every £100. Passing costs nothing. The card tells anybody who owes the bank or One Question Loans that clearing it first is a good answer too.
 - **Baby**: +1 child (max 3) adding `perChild` expense a month.
 - **Redundancy**: pay one month of total expenses, less any hotel bill, and miss 2 turns.
 - **Loans**: on your own turn (roll or card phase) `borrow` in 1,000s. The bank lends first, at 10% a month (at the opening interest rate and credit score), only while monthly cashflow would stay >= 0 with rates at their highest and a credit score one band lower.

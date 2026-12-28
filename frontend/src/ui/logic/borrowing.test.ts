@@ -22,7 +22,7 @@ test('the move says what would be owed to the dearer lender, and only then', () 
 
 test('says who lends what, once the bank will not lend it all', () => {
   expect(lenders(me, 8000)).toBeNull()
-  expect(lenders(stretched, 7000)).toBe('£4,000 from the bank for £400 a month, and £3,000 from One Question Loans for £600.')
+  expect(lenders(stretched, 7000)).toBe('Bank: £4,000 for £400 a month. One Question Loans: £3,000 for £600.')
   expect(lenders(player({ finances: { ...me.finances, cashflow: 0 } }), 2000)).toBe('The bank says no. One Question Loans says yes, for £400 a month.')
 })
 

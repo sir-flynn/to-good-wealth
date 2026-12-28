@@ -33,17 +33,16 @@ export function lenders(me: Player, amount: number): string | null {
   const { bank, dear, bankCost, dearCost } = shareLoan(me, amount)
   if (dear === 0) return null
   if (bank === 0) return `The bank says no. ${DEAR_LENDER} says yes, for ${money(dearCost)} a month.`
-  return `${money(bank)} from the bank for ${money(bankCost)} a month, and ${money(dear)} from ${DEAR_LENDER} for ${money(dearCost)}.`
+  return `Bank: ${money(bank)} for ${money(bankCost)} a month. ${DEAR_LENDER}: ${money(dear)} for ${money(dearCost)}.`
 }
 
 export const aboutDear = (me: Player) =>
-  `They lend what the bank will not, up to three months' salary: ${money(me.dear?.limit ?? 0)} for you. They ask what you earn and nothing else. Each ${money(LOAN_STEP)} costs ${money(dearPrice(me))} a month, whatever your credit score, and has to be repaid before any other loan.`
+  `They lend up to three months' salary, ${money(me.dear?.limit ?? 0)} for you, and ask nothing else. Each ${money(LOAN_STEP)} costs ${money(dearPrice(me))} a month. They have to be repaid before any other loan.`
 
 /** Why nobody lends more than this. */
 export function ceiling(me: Player): string {
-  const limit = money(me.dear?.limit ?? 0)
-  if (mostToBorrow(me) === 0) return `Nobody will lend you more today. You owe ${DEAR_LENDER} ${money(dearOwed(me))}, and they stop at three months' salary, ${limit}. The bank stops at what your income can carry. Repay some, or earn more each month.`
-  return `The bank stops at what your income can carry, and ${DEAR_LENDER} at three months' salary, ${limit}.`
+  if (mostToBorrow(me) === 0) return `Nobody will lend you more today. You owe ${DEAR_LENDER} ${money(dearOwed(me))}, which is three months' salary and the most they lend. The bank stops at what your income can carry. Repay some, or earn more each month.`
+  return `The bank stops at what your income can carry, and ${DEAR_LENDER} at three months' salary, ${money(me.dear?.limit ?? 0)}.`
 }
 
 export interface Shortfall { short: number; borrow: number; /** Whether anybody would lend that much. */ inReach: boolean }

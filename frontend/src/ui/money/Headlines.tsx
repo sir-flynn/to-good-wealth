@@ -23,17 +23,17 @@ export function Headlines({ state, me, onShowDream }: Props) {
   const inGrind = me.ring === 'inner'
   return (
     <>
-    <div className={styles.headlines}>
-      <Figure label="Net worth" value={balanceSheet(state, me).netWorth} explain="What you own minus what you owe: what would be left if you sold everything and cleared every debt." />
-      <Figure label="Cash" value={me.cash} />
-      <Figure
-        label="Left each payday"
-        value={me.finances.cashflow}
-        explain={inGrind ? 'Income minus expenses, and minus anything that goes into your pension. You get it each time you land on or pass a payday.' : 'You get it each time you land on or pass a payday.'}
-      />
-      <HeadlineProgress state={state} me={me} onShowDream={onShowDream} />
-    </div>
-    <Runway me={me} />
+      <div className={styles.headlines}>
+        <Figure label="Net worth" value={balanceSheet(state, me).netWorth} explain="What you own minus what you owe: what would be left if you sold everything and cleared every debt." />
+        <Figure label="Cash" value={me.cash} />
+        <Figure
+          label="Left each payday"
+          value={me.finances.cashflow}
+          explain={inGrind ? 'Income minus expenses, and minus anything that goes into your pension. You get it each time you land on or pass a payday.' : 'You get it each time you land on or pass a payday.'}
+        />
+        <HeadlineProgress state={state} me={me} onShowDream={onShowDream} />
+      </div>
+      <Runway me={me} />
     </>
   )
 }

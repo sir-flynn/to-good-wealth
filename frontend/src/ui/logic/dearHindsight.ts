@@ -6,10 +6,13 @@ import { listOf, plural } from './words'
 const OVER: Record<NonNullable<DearLoan['ended']>, string> = {
   repaid: 'You repaid it.',
   left: 'Your first payday in The Good Life cleared it.',
-  freshStart: 'Then your savings ran out, and what you still owed was written off.',
+  freshStart: 'Then your savings ran out.',
 }
 
-const costOf = ({ cost, paydays }: DearLoan) => (cost === 0 ? 'It cost nothing, as no payday came in between.' : `It cost you ${money(cost)} over ${plural(paydays, 'payday')}.`)
+function costOf({ cost, paydays, ended }: DearLoan): string {
+  if (cost === 0) return ended ? 'It cost nothing, as no payday came in between.' : 'It has cost you nothing yet.'
+  return `It ${ended ? 'cost' : 'has cost'} you ${money(cost)} over ${plural(paydays, 'payday')}${ended ? '' : ' so far'}.`
+}
 
 function cameOf({ bought, brought, cost, sold, ended }: DearLoan): string {
   if (bought.length === 0) return ''
@@ -19,7 +22,7 @@ function cameOf({ bought, brought, cost, sold, ended }: DearLoan): string {
   if (ended === 'freshStart' && !sold) return ` ${things} ${made}, then went with everything else.`
   const ahead = brought - cost
   const verdict = ahead === 0 ? 'exactly what the loan cost' : `${money(Math.abs(ahead))} ${ahead > 0 ? 'more' : 'less'} than the loan cost`
-  return ` ${things} ${made}${held ? ' so far' : ''}${brought < 0 ? '' : `, ${verdict}`}.`
+  return ` ${things} ${made}${held ? ' so far' : ''}${brought < 0 ? '' : `. That is ${verdict}`}.`
 }
 
 /** What a loan from the dearer lender cost in all, and what came of it. */

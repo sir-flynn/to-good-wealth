@@ -66,7 +66,7 @@ describe('a price', () => {
     const html = page(garage, player({ cash: 3600, finances: earning(450) }))
     expect(unavailable(html)).toEqual(['Buy it, £8,400 short'])
     for (const said of [
-      'Borrow £9,000 for £1,400 a month', '£4,000 from the bank for £400 a month, and £5,000 from One Question Loans for £1,000.',
+      'Borrow £9,000 for £1,400 a month', 'Bank: £4,000 for £400 a month. One Question Loans', ': £5,000 for £1,000.',
       'The loan costs £300 more than it pays.',
     ]) expect(words(html)).toContain(said)
   })

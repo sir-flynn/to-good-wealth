@@ -1,6 +1,5 @@
 /* Edged like a mark in the margin of the accounts: a fact to notice, not an alarm. */
 .runway {
-  flex: 1 0 100%;
   padding-left: 10px;
   border-left: 3px solid var(--lamplight);
   color: var(--plaster);

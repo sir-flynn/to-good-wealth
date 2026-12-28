@@ -21,4 +21,4 @@ export const runwayNow = ({ loss, paydays }: Runway) =>
 export const runwayThen = ({ loss, paydays }: Runway) =>
   `You would lose ${money(loss)} a month. ${paydays === 0 ? 'Your savings would not cover one payday.' : `Your savings would last ${plural(paydays, 'payday')}.`}`
 
-export const RUNNING_OUT = 'When your savings cannot cover another month, you get a fresh start: everything you bought is sold, what you borrowed is written off, and you miss two turns. A sale, a raise in what you earn or a loan repaid can come first.'
+export const RUNNING_OUT = 'Once they cannot cover another month, you get a fresh start: what you bought is sold, what you borrowed is written off, and you miss two turns.'
