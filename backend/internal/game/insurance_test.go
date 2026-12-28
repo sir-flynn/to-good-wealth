@@ -221,29 +221,43 @@ func grindOn(t *testing.T, g *Game, seed uint64, months float64, take func(*Play
 // Judging each quote should beat both taking them all and taking none, for rich and poor alike.
 func TestJudgingCoverPays(t *testing.T) {
 	const lives = 10_000
-	g := newBotGame(t, 1, 2)
-	must(t, g.Start("p0"))
-	for _, who := range []struct {
+	habits := []struct {
+		name string
+		take func(*Player) bool
+	}{
+		{"never", func(*Player) bool { return false }},
+		{"always", func(*Player) bool { return true }},
+		{"judged", func(p *Player) bool { _, ok := botCover(p); return ok }},
+	}
+	people := []struct {
 		name   string
 		months float64
-	}{{"poor", 0.2}, {"rich", 6}} {
-		never, always, judged := 0, 0, 0
-		var sunk [3]int
-		for seed := range uint64(lives) {
-			for i, take := range []func(*Player) bool{
-				func(*Player) bool { return false },
-				func(*Player) bool { return true },
-				func(p *Player) bool { _, ok := botCover(p); return ok },
-			} {
-				worth, broke := grindOn(t, g, seed, who.months, take)
-				*[]*int{&never, &always, &judged}[i] += worth
-				if broke {
-					sunk[i]++
-				}
+		worth  [3]int
+	}{{name: "poor", months: 0.2}, {name: "rich", months: 6}}
+	t.Run("lives", func(t *testing.T) { // the group waits for all of them
+		for w := range people {
+			who := &people[w]
+			for i, habit := range habits {
+				t.Run(who.name+" "+habit.name, func(t *testing.T) {
+					t.Parallel()
+					g := newBotGame(t, 1, 2)
+					must(t, g.Start("p0"))
+					total, sunk := 0, 0
+					for seed := range uint64(lives) {
+						worth, broke := grindOn(t, g, seed, who.months, habit.take)
+						total += worth
+						if broke {
+							sunk++
+						}
+					}
+					who.worth[i] = total / lives
+					t.Logf("worth %d; fresh starts %d of %d", who.worth[i], sunk, lives)
+				})
 			}
 		}
-		t.Logf("%s: never %d, always %d, judged %d; fresh starts %v of %d", who.name, never/lives, always/lives, judged/lives, sunk, lives)
-		if judged <= never || judged <= always {
+	})
+	for _, who := range people {
+		if judged := who.worth[2]; judged <= who.worth[0] || judged <= who.worth[1] {
 			t.Errorf("%s: judging quotes does not pay", who.name)
 		}
 	}
