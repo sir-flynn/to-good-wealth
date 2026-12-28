@@ -31,7 +31,7 @@ func TestTheEventComesAndGoes(t *testing.T) {
 	for i, want := range []struct {
 		phase     string
 		left, off int
-	}{{worldComing, 2, 0}, {worldComing, 1, 0}, {worldOn, 3, 10}, {worldOn, 2, 10}, {worldOn, 1, 10}, {worldOver, 0, 10}, {worldOver, 0, 10}} {
+	}{{worldComing, 2, 0}, {worldComing, 1, 0}, {worldOn, 3, worldDreamOff}, {worldOn, 2, worldDreamOff}, {worldOn, 1, worldDreamOff}, {worldOver, 0, worldDreamOff}, {worldOver, 0, worldDreamOff}} {
 		g.turnWorld()
 		w := g.state.World
 		equal(t, "phase", w.Phase, want.phase)
@@ -135,7 +135,7 @@ func TestDreamsCostLessFromTheEventOn(t *testing.T) {
 	equal(t, "not yet", d.Now, 0)
 	g.turnWorld()
 	g.takeStock(p.ID)
-	less := d.Price * 9 / 10
+	less := d.Price * 85 / 100
 	equal(t, "shown", d.Now, less)
 	equal(t, "on the board", g.state.Outer[g.plotOf(d.ID)].Price, less)
 	for range worldEnds {

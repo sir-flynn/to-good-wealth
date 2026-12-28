@@ -38,8 +38,8 @@ test('the last screen tells how it went, whoever won and whoever has left', () =
 })
 
 test('the points for it are named', () => {
-  const score = { playerId: 'bea', name: 'Bea', freedom: 20, dream: 0, stamps: 0, reputation: 0, lasting: 20, total: 40 }
-  expect(scoreLine(score, state([me, bea], { legacy }))).toBe('20 for leaving The Grind and 20 for the Plain Bill')
+  const score = { playerId: 'bea', name: 'Bea', freedom: 20, dream: 0, stamps: 0, reputation: 0, lasting: 15, total: 35 }
+  expect(scoreLine(score, state([me, bea], { legacy }))).toBe('20 for leaving The Grind and 15 for the Plain Bill')
 })
 
 test('saying nothing is remembered on the day of the dream', () => {

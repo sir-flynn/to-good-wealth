@@ -57,8 +57,8 @@ it('quotes only figures that are true of the board at that moment', () => {
   expect(asked.state.card!.title).toBe('The only key')
   expect(said('Then the clever').state.world).toMatchObject({ id: 'machines', phase: 'on' })
   expect(said('Your rival').state.closing!.least).toBe(8)
-  const won = said('176')
-  expect(won.state.scores!.map(({ total }) => total)).toEqual([176, 166])
+  const won = said('170')
+  expect(won.state.scores!.map(({ total }) => total)).toEqual([170, 166])
   expect(won.state.winnerId).toBe(YOU)
 })
 

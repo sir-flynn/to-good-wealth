@@ -37,7 +37,7 @@ func TestPuttingALetterRightIsHalved(t *testing.T) {
 	p, total := given(t, g), g.state.Legacy.Saved
 	for _, l := range content().letters.Letters {
 		writeFrom(t, g, p, l.Group, true)
-		full := g.letter.from.Size * 50_000
+		full := g.letter.from.Size * 40_000
 		equal(t, l.Title, g.state.Card.Publicity.Costs[answerRight], full/2)
 		equal(t, "nothing taken off yet", g.state.Card.Saved, 0)
 		equal(t, "nothing saved until it is paid", g.state.Legacy.Saved, total)
@@ -61,7 +61,7 @@ func TestProblemsAreNotHalved(t *testing.T) {
 	p := known(t, g, styleBuilder)
 	p.Cash = 1_000_000
 	g.bringProblem(p, find(g.relying(p), groupTown))
-	equal(t, "a payday for each size", slices.Max(g.state.Card.Publicity.Costs), 200_000)
+	equal(t, "two paydays for each size", slices.Max(g.state.Card.Publicity.Costs), 400_000)
 }
 
 func TestInsuranceAfterTheGift(t *testing.T) {
@@ -109,8 +109,8 @@ func TestTheGiftChangesTheBoardUntilARematch(t *testing.T) {
 		t.Fatalf("labels: %v", labels)
 	}
 	g.state.Closing = &Closing{Least: 1, Most: 1}
-	equal(t, "points for it", p.score(g).Lasting, 20)
-	equal(t, "in the total", p.score(g).Total, 20+len(p.Stamps)*stampPoints)
+	equal(t, "points for it", p.score(g).Lasting, legacyPoints)
+	equal(t, "in the total", p.score(g).Total, legacyPoints+len(p.Stamps)*stampPoints)
 	equal(t, "nobody else has them", after(g, p).score(g).Lasting, 0)
 
 	other := after(g, p)

@@ -14,7 +14,7 @@ const (
 	worldOn     = "on"
 	worldOver   = "over"
 
-	worldDreamOff = 10 // percent
+	worldDreamOff = 15 // percent
 	worldBill     = 5  // percent of salary, once, in The Grind
 	worldPerHotel = 5  // percent of each payday in The Good Life
 	worldMostCut  = 30

@@ -12,7 +12,9 @@ const (
 	mostLost     = 16
 	costStep     = 5_000
 
-	costFull = "full" // a payday for each size
+	paydaysPerSize = 2 // to put a problem right in full
+
+	costFull = "full"
 	costHalf = "half"
 
 	conduct = "" // the manner of an answer that is about what somebody does, and not how they say it
@@ -47,9 +49,9 @@ type troubleAnswer struct {
 func (a troubleAnswer) price(size, payday int) int {
 	switch a.Cost {
 	case costFull:
-		return roundTo(size*payday, costStep)
+		return roundTo(size*payday*paydaysPerSize, costStep)
 	case costHalf:
-		return roundTo(size*payday/2, costStep)
+		return roundTo(size*payday*paydaysPerSize/2, costStep)
 	}
 	return 0
 }

@@ -144,6 +144,9 @@ func randomAction(rng *rand.Rand, g *Game, id string) Action {
 	if len(g.state.Companies) > 0 {
 		a.CompanyID = g.state.Companies[rng.IntN(len(g.state.Companies))].ID
 	}
+	if c := g.state.Card; c != nil && c.unanswered() && rng.IntN(2) == 0 { // or most questions would never be answered
+		a.Type = "answer"
+	}
 	if c := g.state.Card; c != nil && len(c.Offers) > 0 && rng.IntN(3) > 0 {
 		a.Amount = c.Offers[rng.IntN(len(c.Offers))]
 	}

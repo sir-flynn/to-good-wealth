@@ -180,26 +180,29 @@ Forced loans, redundancy and fresh starts never count.
 A card for a property, a business or a stake that would make one of these bigger says so (`lifts`). A child is grown once their parent has reached The Good Life. One still at school is never mentioned.
 
 **Letters** come before the dream, on a letter space or somebody else's dream. The first five groups write once a game each, the biggest first. A letter is true or has nothing in it, at even odds, and the
-words say which. Send `answer`: 0 puts it right, for half a payday (`outerIncome`) for each size, and 1 leaves it, for nothing. A `done` leaves it too.
+words say which. Send `answer`: 0 puts it right, for a fifth of what it would cost after the dream, which is two fifths of a payday (`outerIncome`) for each size, and 1 leaves it, for nothing. A `done` leaves it too.
 - True and put right: that group is settled for the rest of the game. True and left: it goes up a size and is first in line after the dream.
 - Nothing in it: it is settled either way, and paying was wasted.
 
 **Problems** come after the dream, on every second landing, in place of a press card. The first in line is anybody whose letter was left, then the biggest, then the order above. Everybody has a turn
 before anybody has a second, and no card comes twice. With none left it is a press card. `next.in` counts the landings.
-- There are two versions and three answers, in any order, with a price on each (`costs`): a payday for each size, half that, or nothing. At least one is always free. An answer you cannot pay for is refused.
+- There are two versions and three answers, in any order, with a price on each (`costs`): two paydays for each size, half that, or nothing. At least one is always free. An answer you cannot pay for is refused.
   Paying the most is right in about half the versions, so the words have to be read.
 - A gain is the same at any size. A loss is written for size 2: half as much at size 1, and half as much again at size 3. Not answering loses 5 in the same way. Then your partner, your past mistakes and
   a gift count as they do with the press, but not your style or your manner. No problem costs more than 16 points on the day, or 16 more if something comes out later.
 - Two answers also pay the other players, if they do not have their dream: a quarter of their own payday in The Good Life, or half a month's salary in The Grind.
 - The result ends with why it came, and what made it bigger or smaller (`because`).
 - Hidden from clients until the answer is given: which version this is, what each answer is worth and what may come out.
+- Bots answer about as well as a careful reader and can pay for the best answer 81 to 84% of the time. Over 4,000 games with four players, where somebody is first to a dream and another follows, a perfect
+  reader wins 80%, always paying the most they can wins 63% and always taking the free answer 36%. Everything in the last column above, against none of it, is worth 76% against 40%.
+  Reading letters wins 2 games in 100 more than always paying, or always leaving them.
 
 ## The wide world
 One event a game touches everybody (`world`), drawn from three: the Narrow Sea is shut, the clever machines disappoint, or nobody can pay. Rounds are counted from the first dream.
 - **Round 1** brings the headline. It arrives in **round 3** and ends as **round 6** begins.
 - **While it lasts**, in The Good Life each payday is 5% smaller for each hotel you own, up to 30%. In The Grind it is one bill of 5% of salary, and never more than the cash you have.
 - **Half as much** for anybody ready: somebody who once fixed their rate, who held at least two of property, businesses and shares on leaving The Grind (or holds them now), or who once had any insurance.
-- **Dreams** that somebody could still buy cost 10% less from its arrival to the end of the game (`now`). Their points go by the full price.
+- **Dreams** that somebody could still buy cost 15% less from its arrival to the end of the game (`now`). Their points go by the full price.
 - The first problem each dream owner meets while it lasts is its own, as big as their hotels make it and at least 1. It takes nobody's turn.
 
 ## Fifteen minutes
@@ -222,7 +225,7 @@ In about one game in four, one player suddenly becomes famous, for making a gas 
 - **Card 2** pays £1,000, £250 or £750, and **card 3** £2,000, £250 or nothing. Each comes in versions that look and pay the same, and only the words say which
   answer doubles the time. The money is always paid. On card 3 half the offers are bad ones, and signing one of those ends it.
 - **Card 4**, for anybody past 15 minutes: *keep it*, as a business with no mortgage, worth 40 times what it makes a month, that company cards can grow, float or close; *sell it*;
-  or, if it has lasted for good, *give it to everybody*, for a £1,000 grant, a stamp and 20 points at the end.
+  or, if it has lasted for good, *give it to everybody*, for a £1,000 grant, a stamp and 15 points at the end.
   After a bad offer: *put it right* for £2,000 and a stamp, or *say nothing*, and start on a reputation of 30, not 40, if they later buy their dream.
 - **The gift**: for the rest of the game every bill in The Grind is halved for everybody, and so is what it costs to put a letter right in The Good Life. Problems after the dream are not. `legacy` says who gave it, what they could have sold it for and what it has saved the table,
   the spaces are renamed, and each card's `saved` is what was taken off. Insurance quotes made afterwards use the halved bills. Redundancy and company costs do not change.
@@ -231,8 +234,8 @@ In about one game in four, one player suddenly becomes famous, for making a gas 
 - **In The Good Life** it goes on with the same sums, and keeping it adds 100 times its monthly figure to each payday. Reaching your own dream with enough comes first, and buying it sells the rest of your fame.
 - Hidden from clients until the answer is given: which version this is, and which answer doubles the time.
 - Somebody right three times in four gets it to last for good 56% of the time and makes about £5,700, selling at the end. Taking the biggest payment every time makes £4,300 and spoils it half the time.
-  Made famous at round 14, that careful player wins 28% of bot games with four players and 56% with two, where 25% and 50% would be even.
-  Giving it away wins about as many games as selling it with two players, and about 5 in 100 more with four.
+  Made famous at round 14, that careful player wins 29% of bot games with four players and 57% with two, where 25% and 50% would be even.
+  Giving it away wins 1 or 2 games in 100 more than selling it with two players, and 6 or 7 more with four.
 
 ## In the public eye
 Whoever has their dream goes on rolling round the outer ring and being paid, but every landing brings a `publicity` card: an interview, a leak, an award, an inquiry. Every
@@ -263,11 +266,12 @@ the most points wins. `scores` holds them, best first, from the first dream onwa
 - 3 for each stamp;
 - 10 for each £1m of your dream's price, once you have it, so that dearer dreams, which need fewer stamps, are worth about the same;
 - your reputation, once you have your dream;
-- 20 for giving the Plain Bill to everybody (`lasting`).
+- 15 for giving the Plain Bill to everybody (`lasting`).
 
-Level scores go to the better reputation, then the earlier dream, then the most cash. Over 2,000 bot games at each size, the first player to their dream also wins 94% of the
-time with two players, 90% with three, 85% with four and 78% with six. They are about 100 points ahead on the day they buy it, and nobody has won without a dream. With four
-players 59% of those already in The Good Life that day still get theirs, so they are pointed at it. Of those still in The Grind only 1.2% do, while 47% leave it and 86% earn another
+Level scores go to the better reputation, then the earlier dream, then the most cash. Over 2,000 bot games at each size, the first player to their dream also wins 93% of the
+time with two players, 86% with three, 80% with four and 70% with six. They are 100 points or more ahead on the day they buy it, and nobody has won without a dream. Where somebody
+else buys one too, which happens in 25, 50, 69 and 85% of games, the first wins 71, 73, 71 and 65% of the time. With four
+players 62% of those already in The Good Life that day still get theirs, so they are pointed at it. Of those still in The Grind only 3% do, while 45% leave it and 88% earn another
 stamp, so they are pointed at those instead. Nobody is offered points that the turns they have left cannot bring. Once a player has their dream, only reputation still moves
 their points, apart from a stamp now and then for one staying in a hotel.
 

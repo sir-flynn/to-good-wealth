@@ -124,6 +124,10 @@ func median(values []int) int {
 	return values[len(values)/2]
 }
 
+// mostFirsts is how often, in percent, the first to a dream may go on to win at each size of table. It is a few points more than was meant,
+// for so few games. TestTheFirstToADreamCanStillLose, behind the balance tag, holds enough of them to the real figures.
+var mostFirsts = map[int]int{2: 98, 3: 92, 4: 88, 6: 78}
+
 func TestBotGamesAreBalanced(t *testing.T) {
 	for _, players := range []int{2, 3, 4, 6} {
 		t.Run(fmt.Sprintf("%d players", players), func(t *testing.T) {
@@ -180,6 +184,9 @@ func TestBotGamesAreBalanced(t *testing.T) {
 			}
 			if mid < 40 || mid > 90 {
 				t.Errorf("median game is %d turns per player, want 40 to 90", mid)
+			}
+			if firsts*100 > games*mostFirsts[players] {
+				t.Errorf("the first to a dream won %d of %d games, want at most %d%%", firsts, games, mostFirsts[players])
 			}
 			checkDreamOdds(t, wins, picks)
 			checkSeatOdds(t, seats)

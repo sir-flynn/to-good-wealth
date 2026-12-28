@@ -9,8 +9,6 @@ import (
 	"testing"
 )
 
-const judgementGames = 4_000
-
 // habit is how p1 deals with whoever counts on them, while everybody else plays as a bot does.
 type habit struct {
 	name    string
@@ -33,6 +31,8 @@ type countedGame struct {
 	problems         int
 	met              map[string]int // by group and size
 	reputations      map[int][]int  // at the end, by the sum of the sizes on the day of the dream
+	behind           [4]int         // players in The Grind on that day, and how many still got their dream, left, or earned another stamp
+	lead             int            // the first owner's, over the next best, on that day
 	unbought         bool           // whoever won had no dream
 	discounted       int            // dreams bought with less than the full price
 	fifthStake       [2]int         // first owners with five hotels or more, and how many of them won
@@ -50,7 +50,7 @@ func playCounted(t *testing.T, seed uint64, players int, h habit) countedGame {
 	}
 	must(t, g.Start("p0"))
 	out := countedGame{met: map[string]int{}, reputations: map[int][]int{}}
-	ready, sizes, leader, round := map[string]bool{}, map[string]int{}, "", 0
+	ready, behind, sizes, leader, round := map[string]bool{}, map[string]int{}, map[string]int{}, "", 0
 	for g.inPlay() && g.state.TurnNo <= players*simTurnsPerPlayer {
 		id := g.Pending()[0]
 		p := g.player(id)
@@ -94,8 +94,12 @@ func playCounted(t *testing.T, seed uint64, players int, h habit) countedGame {
 		if !closing {
 			out.homes, out.firms, out.stakes, out.backed = p.deeds.homes, p.deeds.firms+p.deeds.grown, p.deeds.stakes, len(p.deeds.backed)
 			out.paydays, out.cashNow = p.OuterIncome, p.Cash
+			out.lead = g.state.Scores[0].Total - g.state.Scores[1].Total
 			for _, o := range g.state.Players {
-				if o != p && o.Ring == ringOuter {
+				switch {
+				case o.Ring == ringInner:
+					behind[o.ID] = len(o.Stamps)
+				case o != p:
 					ready[o.ID] = true
 				}
 			}
@@ -110,6 +114,13 @@ func playCounted(t *testing.T, seed uint64, players int, h habit) countedGame {
 	out.unbought = !g.state.Winner.Bought
 	out.overtaken, out.readyThatDay = leader != g.state.WinnerID, len(ready)
 	for _, p := range g.state.Players {
+		if stamps, was := behind[p.ID]; was {
+			for i, so := range []bool{true, p.Fame != nil, p.Ring == ringOuter, len(p.Stamps) > stamps} {
+				if so {
+					out.behind[i]++
+				}
+			}
+		}
 		if p.Fame == nil {
 			continue
 		}
@@ -149,7 +160,8 @@ func TestTheFirstToADreamCanStillLose(t *testing.T) {
 	for _, want := range []struct{ players, low, high, turns int }{{2, 82, 95, 77}, {3, 70, 87, 0}, {4, 65, 83, 67}, {6, 53, 73, 64}} {
 		t.Run(fmt.Sprintf("%d players", want.players), func(t *testing.T) {
 			t.Parallel()
-			var turns, paydays, left []int
+			var turns, paydays, left, leads []int
+			var behind [4]int
 			firsts, contested, held, dreams, ready, made, overtaken, affordable, problems, discounted, stalled := 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 			homes, firms, stakes, backed := 0, 0, 0, 0
 			var four, five [2]int
@@ -176,7 +188,10 @@ func TestTheFirstToADreamCanStillLose(t *testing.T) {
 				if r.overtaken {
 					overtaken++
 				}
-				paydays, left = append(paydays, r.paydays), append(left, r.cashNow)
+				paydays, left, leads = append(paydays, r.paydays), append(left, r.cashNow), append(leads, r.lead)
+				for i, n := range r.behind {
+					behind[i] += n
+				}
 				dreams, ready, made = dreams+r.dreams, ready+r.readyThatDay, made+r.readyWhoMadeIt
 				affordable, problems, discounted = affordable+r.affordable, problems+r.problems, discounted+r.discounted
 				homes, firms, stakes, backed = homes+r.homes, firms+r.firms, stakes+r.stakes, backed+r.backed
@@ -195,6 +210,7 @@ func TestTheFirstToADreamCanStillLose(t *testing.T) {
 			rate, mid := percentOf(firsts, n), median(turns)
 			t.Logf("the first to a dream won %.1f%% (want %d to %d); a second dream came in %.1f%% of games, and then the first won %.1f%%", rate, want.low, want.high, percentOf(contested, n), percentOf(held, contested))
 			t.Logf("dreams a game %.2f, and %.1f%% of those ready that day got theirs; %.1f%% of all needed the lower price; the lead changed in the last round of %.1f%%", float64(dreams)/float64(n), percentOf(made, ready), percentOf(discounted, dreams), percentOf(overtaken, n))
+			t.Logf("the first was %d points ahead on the day; of those in The Grind then, %.1f%% got their dream, %.1f%% left and %.1f%% earned another stamp", median(leads), percentOf(behind[1], behind[0]), percentOf(behind[2], behind[0]), percentOf(behind[3], behind[0]))
 			t.Logf("turns each: median %d, nine in ten under %d; %d stalled", mid, turns[balanceGames*9/10], stalled)
 			t.Logf("the first owner had a payday of %s and %s left; %.1f homes, %.1f businesses, %.1f hotels, %.1f companies", pounds(median(paydays)), pounds(median(left)), float64(homes)/float64(n), float64(firms)/float64(n), float64(stakes)/float64(n), float64(backed)/float64(n))
 			t.Logf("with four hotels they won %.1f%% of %d, with five or more %.1f%% of %d", percentOf(four[1], four[0]), four[0], percentOf(five[1], five[0]), five[0])
@@ -218,97 +234,5 @@ func TestTheFirstToADreamCanStillLose(t *testing.T) {
 				t.Errorf("games are too long")
 			}
 		})
-	}
-}
-
-func dearest(g *Game, p *Player) int {
-	costs, best := g.state.Card.Publicity.Costs, 0
-	for i, c := range costs {
-		if c <= p.Cash && (costs[best] > p.Cash || c > costs[best]) {
-			best = i
-		}
-	}
-	return best
-}
-
-func free(g *Game, _ *Player) int { return slices.Index(g.state.Card.Publicity.Costs, 0) }
-
-func payIfAble(g *Game, p *Player) int {
-	if g.state.Card.Publicity.Costs[answerRight] <= p.Cash {
-		return answerRight
-	}
-	return answerLeave
-}
-
-func readLetter(g *Game, p *Player) int {
-	if g.letter.real {
-		return payIfAble(g, p)
-	}
-	return answerLeave
-}
-
-// prepared puts every preparation in place, or takes them all away.
-func prepared(yes bool) func(*Player) {
-	n := 0
-	if yes {
-		n = savedPaydays
-	}
-	return func(p *Player) {
-		d := &p.deeds
-		d.insuredHome, d.insuredFirm, d.insuredAny, d.saved, d.vetted, d.fixes, d.gifts = yes, yes, yes, n, n, n, n
-		if x := p.spouse(); x != nil {
-			x.is[traitDiscretion] = yes
-		}
-	}
-}
-
-func TestReadingAndPreparingPay(t *testing.T) {
-	habits := []habit{
-		{name: "as a bot"},
-		{name: "reads well", problem: func(g *Game, p *Player) int { return g.bestAnswer(p, p.Cash) }},
-		{name: "always free", problem: free},
-		{name: "always the dearest", problem: dearest},
-		{name: "prepared", prepare: prepared(true)},
-		{name: "unprepared", prepare: prepared(false)},
-		{name: "reads letters", letter: readLetter},
-		{name: "pays every letter", letter: payIfAble},
-		{name: "leaves every letter", letter: func(*Game, *Player) int { return answerLeave }},
-	}
-	contested, held, won := make([]int, len(habits)), make([]int, len(habits)), make([]int, len(habits))
-	t.Run("games", func(t *testing.T) { // which waits for all of them
-		for i, h := range habits {
-			t.Run(h.name, func(t *testing.T) {
-				t.Parallel()
-				for seed := range uint64(judgementGames) {
-					r := playCounted(t, seed, 4, h)
-					if r.won {
-						won[i]++
-					}
-					if r.first && r.dreams > 1 {
-						contested[i]++
-						if r.won {
-							held[i]++
-						}
-					}
-				}
-			})
-		}
-	})
-	lead, all := map[string]float64{}, map[string]float64{}
-	for i, h := range habits {
-		lead[h.name], all[h.name] = percentOf(held[i], contested[i]), percentOf(won[i], judgementGames)
-		t.Logf("%-20s first and contested: won %.1f%% of %d; over all games %.1f%%", h.name, lead[h.name], contested[i], all[h.name])
-	}
-	for what, ok := range map[string]bool{
-		"reading well should win at least 70%":                      lead["reads well"] >= 70,
-		"the free answer every time should win at most 40%":         lead["always free"] <= 40,
-		"the dearest every time should be 10 points behind reading": lead["reads well"]-lead["always the dearest"] >= 10,
-		"preparing should be worth 8 points":                        lead["prepared"]-lead["unprepared"] >= 8,
-		"reading letters should beat paying them all by a point":    all["reads letters"]-all["pays every letter"] >= 1,
-		"reading letters should beat leaving them all by a point":   all["reads letters"]-all["leaves every letter"] >= 1,
-	} {
-		if !ok {
-			t.Error(what)
-		}
 	}
 }

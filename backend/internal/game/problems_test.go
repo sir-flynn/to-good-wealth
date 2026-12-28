@@ -70,8 +70,8 @@ func TestPricesAndLossesFollowTheSize(t *testing.T) {
 		cost               string
 		size, payday, want int
 	}{
-		{costFull, 1, 400_000, 400_000}, {costHalf, 1, 400_000, 200_000}, {costFull, 2, 400_000, 800_000}, {costHalf, 3, 400_000, 600_000},
-		{costFull, 1, 202_400, 200_000}, {costFull, 1, 202_500, 205_000}, {costHalf, 1, 211_000, 105_000}, {"", 3, 400_000, 0},
+		{costFull, 1, 400_000, 800_000}, {costHalf, 1, 400_000, 400_000}, {costFull, 2, 400_000, 1_600_000}, {costHalf, 3, 400_000, 1_200_000},
+		{costFull, 1, 201_200, 400_000}, {costFull, 1, 201_250, 405_000}, {costHalf, 1, 211_000, 210_000}, {"", 3, 400_000, 0},
 	} {
 		equal(t, tc.cost, troubleAnswer{Cost: tc.cost}.price(tc.size, tc.payday), tc.want)
 	}
@@ -185,18 +185,18 @@ func TestAnsweringAProblem(t *testing.T) {
 	other := after(g, p)
 	at := troubleCalled(t, g, p, "damp", 0, 2)
 	costs := g.state.Card.Publicity.Costs
-	equal(t, "full", costs[at[0]], 200_000)
-	equal(t, "half", costs[at[1]], 100_000)
+	equal(t, "full", costs[at[0]], 400_000)
+	equal(t, "half", costs[at[1]], 200_000)
 	equal(t, "free", costs[at[2]], 0)
-	p.Cash = 199_999
+	p.Cash = 399_999
 	refused(t, g.Apply(p.ID, Action{Type: "answer", Option: at[0]}))
 	refused(t, g.Apply(other.ID, Action{Type: "answer", Option: at[2]}))
 	refused(t, g.Apply(p.ID, Action{Type: "answer", Option: 3}))
 	refused(t, g.Apply(p.ID, Action{Type: "buy"}))
-	p.Cash = 200_000
+	p.Cash = 400_000
 	do(t, g, p, Action{Type: "answer", Option: at[0]})
 	out := g.state.Card.Publicity.Outcome
-	equal(t, "paid", out.Paid, 200_000)
+	equal(t, "paid", out.Paid, 400_000)
 	equal(t, "cash", p.Cash, 0)
 	equal(t, "why", p.CashMoves[len(p.CashMoves)-1].Why, "The damp at number nine")
 	equal(t, "the same from anybody", out.Change, 4)
@@ -332,7 +332,7 @@ func TestBotsAnswerWhatTheyCanPayFor(t *testing.T) {
 	if rich[0] < 160 || rich[1]+rich[2] < 60 {
 		t.Errorf("two in three should be the best: %v", rich)
 	}
-	if short := count(60_000); short[0] > 0 || short[1] == 0 || short[2] == 0 {
+	if short := count(120_000); short[0] > 0 || short[1] == 0 || short[2] == 0 {
 		t.Errorf("only what it can pay for: %v", short)
 	}
 	equal(t, "with one answer left it takes it", count(0)[2], 300)

@@ -3,7 +3,7 @@ package game
 import "fmt"
 
 const (
-	legacyPoints = 20 // for giving it to everybody, as much as for leaving The Grind
+	legacyPoints = 15 // for giving it to everybody
 
 	labelPlainBill  = "Plain bill"
 	labelHalfLetter = "Half-price letter"
