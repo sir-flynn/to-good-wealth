@@ -30,7 +30,7 @@ export const legacyStory = ({ line, by, byId, worth }: Legacy, me: Player) => `$
 /** What changes for the table, and what the giver gets for it. */
 export const legacyFacts = ({ by, byId }: Legacy, me: Player): Fact[] => [
   { figure: 'Half', words: 'is all anybody pays on a bill, or to put a letter right, for the rest of the game.' },
-  { figure: '15', words: `points go to ${byId === me.id ? 'you' : by} at the end.` },
+  { figure: '12', words: `points go to ${byId === me.id ? 'you' : by} at the end.` },
 ]
 
 /** How the fifteen minutes went, for the final screen. A gift outlives whoever made it. */

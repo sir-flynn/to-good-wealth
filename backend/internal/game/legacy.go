@@ -3,7 +3,7 @@ package game
 import "fmt"
 
 const (
-	legacyPoints = 15 // for giving it to everybody
+	legacyPoints = 12 // for giving it to everybody
 
 	labelPlainBill  = "Plain bill"
 	labelHalfLetter = "Half-price letter"

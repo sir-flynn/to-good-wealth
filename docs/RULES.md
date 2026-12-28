@@ -184,7 +184,7 @@ Pricier dreams need fewer stamps, so all are roughly equal in difficulty. There 
 pair that wins most often does so more than 1.6 times as often as the pair that wins least. It holds the seats round the table to the same limit.
 
 ## Counting on you
-What a player does on the way up leaves people who count on them. `relying` lists them for every player, for everybody to see, from the first one on, and `next` says who is first in line.
+What a player does on the way up leaves people who count on them. `relying` lists them for every player, for everybody to see, from the first one on, and `next` says who is first in line. Each group's `advice` is what would still make it smaller, or would have, and `next.cost` is what putting that problem right would take today, for somebody in The Good Life.
 Each has a size from 0 to 3: what they did, less one if they prepared. Homes and businesses count when bought, whether or not they are sold later, and a fresh start wipes nothing.
 Forced loans, redundancy and fresh starts never count.
 
@@ -215,7 +215,7 @@ before anybody has a second, and no card comes twice. With none left it is a pre
 - The result ends with why it came, and what made it bigger or smaller (`because`).
 - Hidden from clients until the answer is given: which version this is, what each answer is worth and what may come out.
 - Bots answer about as well as a careful reader and can pay for the best answer 81 to 84% of the time. Over 4,000 games with four players, where somebody is first to a dream and another follows, a perfect
-  reader wins 80%, always paying the most they can wins 63% and always taking the free answer 36%. Everything in the last column above, against none of it, is worth 76% against 40%.
+  reader wins 83%, always paying the most they can wins 64% and always taking the free answer 40%. Everything in the last column above, against none of it, is worth 77% against 43%.
   Reading letters wins 2 games in 100 more than always paying, or always leaving them.
 
 ## The wide world
@@ -246,7 +246,7 @@ In about one game in four, one player suddenly becomes famous, for making a gas 
 - **Card 2** pays £1,000, £250 or £750, and **card 3** £2,000, £250 or nothing. Each comes in versions that look and pay the same, and only the words say which
   answer doubles the time. The money is always paid. On card 3 half the offers are bad ones, and signing one of those ends it.
 - **Card 4**, for anybody past 15 minutes: *keep it*, as a business with no mortgage, worth 40 times what it makes a month, that company cards can grow, float or close; *sell it*;
-  or, if it has lasted for good, *give it to everybody*, for a £1,000 grant, a stamp and 15 points at the end.
+  or, if it has lasted for good, *give it to everybody*, for a £1,000 grant, a stamp and 12 points at the end.
   After a bad offer: *put it right* for £2,000 and a stamp, or *say nothing*, and start on a reputation of 30, not 40, if they later buy their dream.
 - **The gift**: for the rest of the game every bill in The Grind is halved for everybody, and so is what it costs to put a letter right in The Good Life. Problems after the dream are not. `legacy` says who gave it, what they could have sold it for and what it has saved the table,
   the spaces are renamed, and each card's `saved` is what was taken off. Insurance quotes made afterwards use the halved bills. Redundancy and company costs do not change.
@@ -255,8 +255,8 @@ In about one game in four, one player suddenly becomes famous, for making a gas 
 - **In The Good Life** it goes on with the same sums, and keeping it adds 100 times its monthly figure to each payday. Reaching your own dream with enough comes first, and buying it sells the rest of your fame.
 - Hidden from clients until the answer is given: which version this is, and which answer doubles the time.
 - Somebody right three times in four gets it to last for good 56% of the time and makes about £5,700, selling at the end. Taking the biggest payment every time makes £4,300 and spoils it half the time.
-  Made famous at round 14, that careful player wins 29% of bot games with four players and 57% with two, where 25% and 50% would be even.
-  Giving it away wins 1 or 2 games in 100 more than selling it with two players, and 6 or 7 more with four.
+  Made famous at round 14, that careful player wins 28% of bot games with four players and 58% with two, where 25% and 50% would be even.
+  Giving it away wins about as often as selling it with two players, and 7 games in 100 more with four.
 
 ## In the public eye
 Whoever has their dream goes on rolling round the outer ring and being paid, but every landing brings a `publicity` card: an interview, a leak, an award, an inquiry. Every
@@ -275,7 +275,7 @@ Reputation starts at 40 (30 after saying nothing about a bad offer) and stays be
 - **Goodwill**: every gift made on the way, in either ring, halves one answer that loses 4 or more, and is then used up. `goodwill` on each player counts those left.
   It does nothing for small losses, or for lies and family news that come out later.
 - **Hiding things**: two of the lies on offer work on the day and come out later 75-80% of the time, for 9 or 10 points. Anything still hidden when the game
-  ends comes out before the final scores.
+  ends comes out before the final scores. `news.about` names the card it was kept back on, and `news.last` marks what came out at the end.
 - **Family**: each turn there is a 30% chance that the person you married is noticed (+2 if discreet, -3 if not), and otherwise 15% that a grown child is (+2 or -3). Some situations
   come only to people with a partner or children. A child still at school never does anything: the only question is whether you protect their privacy, and it is always right to.
 - Hidden from clients until the answer is given: what each answer is worth, and which version this is.
@@ -287,12 +287,12 @@ the most points wins. `scores` holds them, best first, from the first dream onwa
 - 3 for each stamp;
 - 10 for each £1m of your dream's price, once you have it, so that dearer dreams, which need fewer stamps, are worth about the same;
 - your reputation, once you have your dream;
-- 15 for giving the Plain Bill to everybody (`lasting`).
+- 12 for giving the Plain Bill to everybody (`lasting`).
 
 Level scores go to the better reputation, then the earlier dream, then the most cash. Over 2,000 bot games at each size, the first player to their dream also wins 93% of the
-time with two players, 86% with three, 80% with four and 70% with six. They are 100 points or more ahead on the day they buy it, and nobody has won without a dream. Where somebody
-else buys one too, which happens in 25, 50, 69 and 85% of games, the first wins 71, 73, 71 and 65% of the time. With four
-players 62% of those already in The Good Life that day still get theirs, so they are pointed at it. Of those still in The Grind only 3% do, while 45% leave it and 88% earn another
+time with two players, 85% with three, 78% with four and 69% with six. They are about 100 points ahead on the day they buy it, and nobody has won without a dream. Where somebody
+else buys one too, which happens in 30, 54, 73 and 87% of games, the first wins 77, 71, 70 and 64% of the time. With four
+players 59% of those already in The Good Life that day still get theirs, so they are pointed at it. Of those still in The Grind only 3% do, while 52% leave it and 88% earn another
 stamp, so they are pointed at those instead. Nobody is offered points that the turns they have left cannot bring. Once a player has their dream, only reputation still moves
 their points, apart from a stamp now and then for one staying in a hotel.
 
@@ -311,5 +311,5 @@ has passed. From then on the goal, their points and place, and the rounds left s
 `roll` -> (inner opportunity: `choose`) -> `card` -> next player's `roll`. Every landing produces a card, including payday.
 In `card`, `waiting` lists players who still have to respond: the current player, plus holders who could sell. Each may act, then
 sends `done`. When `waiting` is empty the turn passes. A skipped turn is logged and passed automatically.
-Target length: every game is won, none stalls, and nine games in ten take under 95 turns each. Bots take a median of 72 turns each with two
-players, 64 with four and 60 with six, over 2,000 games of each.
+Target length: every game is won, none stalls, and nine games in ten take under 80 turns each. Bots take a median of 63 turns each with two
+players, 55 with four and 53 with six, over 2,000 games of each.
