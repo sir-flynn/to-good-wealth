@@ -47,6 +47,11 @@
   width: var(--roomy);
 }
 
+/* A little more for a gift, which has more to say than most and still needs the whole board in view. */
+.gift {
+  width: calc(min(48vw, 400px) + var(--safe-right));
+}
+
 .bar {
   display: flex;
   flex: none;

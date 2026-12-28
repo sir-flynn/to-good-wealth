@@ -3,7 +3,7 @@ import type { Dream, DreamId } from '../../net/protocol'
 /** Every dream, sorted by the kind of life it is. */
 export const GROUPS: readonly { title: string; ids: readonly DreamId[] }[] = [
   { title: 'Homes and estates', ids: ['vegas-modest', 'starbonne', 'invisible-house', 'grandvenor-house', 'queensdown-house', 'equestrian-estate', 'finca-cortesin', 'lake-cabin'] },
-  { title: 'On the sea', ids: ['aqua', 'mediterranean-summer', 'race-crew', 'ocean-watch', 'island-escape'] },
+  { title: 'On the sea', ids: ['aqualot', 'mediterranean-summer', 'race-crew', 'ocean-watch', 'island-escape'] },
   { title: 'Great adventures', ids: ['seven-wonders', 'ancient-cities', 'photo-safari', 'alpine-winter', 'fairway-tour', 'year-of-jets'] },
   { title: 'Big moments', ids: ['film-festival', 'top-table', 'town-hall', 'stadium-box'] },
   {

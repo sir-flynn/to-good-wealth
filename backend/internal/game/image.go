@@ -41,7 +41,7 @@ var styleOfJob = map[string]string{
 }
 
 var styleOfDream = map[string]string{
-	"vegas-modest": styleShowman, "starbonne": styleShowman, "aqua": styleShowman, "film-festival": styleShowman, "stadium-box": styleShowman,
+	"vegas-modest": styleShowman, "starbonne": styleShowman, "aqualot": styleShowman, "film-festival": styleShowman, "stadium-box": styleShowman,
 	"mediterranean-summer": styleShowman,
 	"finca-cortesin":       stylePerfectionist, "grandvenor-house": stylePerfectionist, "fairway-tour": stylePerfectionist, "top-table": stylePerfectionist,
 	"equestrian-estate": stylePerfectionist, "queensdown-house": stylePerfectionist,

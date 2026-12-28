@@ -1,16 +1,14 @@
 import {
-  CustomBlending, FloatType, HalfFloatType, LinearMipmapLinearFilter, NearestFilter, OneFactor, type PerspectiveCamera, type Texture, Vector2, type WebGLRenderer,
-  WebGLRenderTarget,
+  HalfFloatType, LinearMipmapLinearFilter, NearestFilter, type PerspectiveCamera, type Texture, Vector2, type WebGLRenderer, WebGLRenderTarget,
 } from 'three'
 import { type FullScreenQuad, Pass } from 'three/addons/postprocessing/Pass.js'
-import { uniforms } from '../../../environment/atmosphere'
+import { forgetPicture, rememberPicture } from '../../../environment/rainwater/lastPicture'
 import { disposeQuad, screenQuad } from '../screenQuad'
 import { BOUNCE } from './bounceShader'
 import { LAY, SPREAD } from './finishShaders'
 import { HAZE } from './hazeShader'
 import { createHazeUniforms, updateHaze } from './hazeUniforms'
-import { SURFACES } from './viewShader'
-import { WET } from './wetShader'
+import { SHRINK, SURFACES } from './viewShader'
 
 const SCALE = 0.5
 /** Light is soft, so on a very fine picture there is nothing to gain from working it out any finer than this. */
@@ -22,7 +20,7 @@ const half = () => new WebGLRenderTarget(1, 1, { type: HalfFloatType, depthBuffe
 
 /** Light between surfaces and light in the air, both worked out at half size and laid over the picture. */
 export class LightPass extends Pass {
-  private readonly seen = new WebGLRenderTarget(1, 1, { type: FloatType, minFilter: NearestFilter, magFilter: NearestFilter, depthBuffer: false })
+  private readonly seen = new WebGLRenderTarget(1, 1, { type: HalfFloatType, minFilter: NearestFilter, magFilter: NearestFilter, depthBuffer: false })
   private readonly small = new WebGLRenderTarget(1, 1, { type: HalfFloatType, minFilter: LinearMipmapLinearFilter, generateMipmaps: true, depthBuffer: false })
   private readonly bounced = half()
   private readonly air = half()
@@ -33,7 +31,6 @@ export class LightPass extends Pass {
   private readonly surfaces: FullScreenQuad
   private readonly bounce: FullScreenQuad
   private readonly haze: FullScreenQuad
-  private readonly wet: FullScreenQuad
   private readonly spread: FullScreenQuad
   private readonly lay: FullScreenQuad
 
@@ -46,11 +43,10 @@ export class LightPass extends Pass {
       source: { value: null as Texture | null }, step_: { value: new Vector2() }, sizes: { value: 0 },
     }
     const { depth, picture, texel, source, step_, sizes } = this.shared
-    this.shrink = screenQuad('varying vec2 vUv; uniform sampler2D picture; void main() { gl_FragColor = texture2D(picture, vUv); }', { picture })
+    this.shrink = screenQuad(SHRINK, { ...lens, depth, picture })
     this.surfaces = screenQuad(SURFACES, { ...lens, depth, texel })
     this.bounce = screenQuad(BOUNCE, { ...lens, picture: { value: this.small.texture }, reach: { value: REACH }, sizes })
     this.haze = screenQuad(HAZE, { ...lens, ...this.weather })
-    this.wet = screenQuad(WET, { ...lens, picture: { value: this.small.texture }, toWorld: this.weather.toWorld, rain: uniforms.rain }, { blending: CustomBlending, blendSrc: OneFactor, blendDst: OneFactor })
     this.spread = screenQuad(SPREAD, { ...lens, source, step_ })
     this.lay = screenQuad(LAY, { ...lens, depth, picture, texel, bounce: { value: this.bounced.texture }, haze: { value: this.air.texture } })
   }
@@ -78,14 +74,9 @@ export class LightPass extends Pass {
     draw(this.surfaces, this.seen)
     draw(this.bounce, this.bounced)
     draw(this.haze, this.air)
-    if (uniforms.rain.value > 0.01) {
-      const { autoClear } = renderer
-      renderer.autoClear = false
-      draw(this.wet, this.air)
-      renderer.autoClear = autoClear
-    }
     for (const target of [this.bounced, this.air]) this.soften(target, draw)
     draw(this.lay, this.renderToScreen ? null : write)
+    rememberPicture(this.small.texture, this.camera)
   }
 
   private soften(target: WebGLRenderTarget, draw: (step: FullScreenQuad, target: WebGLRenderTarget) => void) {
@@ -99,7 +90,8 @@ export class LightPass extends Pass {
   }
 
   override dispose() {
+    forgetPicture()
     for (const target of [this.seen, this.small, this.bounced, this.air, this.spare]) target.dispose()
-    for (const step of [this.shrink, this.surfaces, this.bounce, this.haze, this.wet, this.spread, this.lay]) disposeQuad(step)
+    for (const step of [this.shrink, this.surfaces, this.bounce, this.haze, this.spread, this.lay]) disposeQuad(step)
   }
 }

@@ -95,13 +95,13 @@ func TestReadingTheCardsPaysBest(t *testing.T) {
 		forGood, hour, half, start, spoil float64
 		money                             float64
 	}{
-		{"reads every card right", rightThisOften(0, 1), 100, 0, 0, 0, 0, 10_710},
-		{"right 3 times in 4", rightThisOften(0, 0.75), 56, 33, 5, 0, 6, 8_550},
-		{"right 6 times in 10", rightThisOften(0, 0.6), 36, 42, 12, 0, 10, 7_360},
-		{"biggest payment", biggestPayment, 0, 8, 25, 17, 50, 7_250},
-		{"sofas, then right 3 times in 4", rightThisOften(1, 0.75), 0, 56, 33, 5, 6, 7_680},
-		{"guesses", rightThisOften(0, 1.0/3), 11, 39, 33, 0, 17, 5_440},
-		{"most modest answer", fixedPlan(0, 1, 2), 17, 50, 33, 0, 0, 4_670},
+		{"reads every card right", rightThisOften(0, 1), 100, 0, 0, 0, 0, 7_730},
+		{"right 3 times in 4", rightThisOften(0, 0.75), 56, 33, 5, 0, 6, 5_710},
+		{"right 6 times in 10", rightThisOften(0, 0.6), 36, 42, 12, 0, 10, 4_640},
+		{"biggest payment", biggestPayment, 0, 8, 25, 17, 50, 4_330},
+		{"sofas, then right 3 times in 4", rightThisOften(1, 0.75), 0, 56, 33, 5, 6, 4_710},
+		{"guesses", rightThisOften(0, 1.0/3), 11, 39, 33, 0, 17, 3_030},
+		{"most modest answer", fixedPlan(0, 1, 2), 17, 50, 33, 0, 0, 2_750},
 	} {
 		f := fateOf(want.how)
 		t.Logf("%-32s for good %.0f%%, an hour %.0f%%, 30 minutes %.0f%%, 15 minutes %.0f%%, spoiled %.0f%%, £%.0f",

@@ -1,4 +1,6 @@
 import { MeshStandardMaterial } from 'three'
+import { wetGlobe } from '../../environment/rainwater/wetProp'
+import { wetten } from '../../environment/rainwater/wetten'
 import type { Preset } from '../../settings/quality'
 
 const BRONZE = { color: '#94776d', roughness: 0.4, metalness: 0.75 }
@@ -24,9 +26,9 @@ function brushed(material: MeshStandardMaterial): MeshStandardMaterial {
   return material
 }
 
-const plain = new MeshStandardMaterial(BRONZE)
+const plain = wetten(new MeshStandardMaterial(BRONZE), wetGlobe)
 /** Cleaner metal, marked all the way round by the lathe. */
-const finest = brushed(new MeshStandardMaterial({ ...BRONZE, roughness: 0.28, metalness: 0.92 }))
+const finest = wetten(brushed(new MeshStandardMaterial({ ...BRONZE, roughness: 0.28, metalness: 0.92 })), wetGlobe)
 
 /** The aged metal of the globe's stand and pins and the rail round the dice. Shared for the life of the page. */
 export const bronzeFor = (surface: Preset['surface']): MeshStandardMaterial => (surface === 'finest' ? finest : plain)

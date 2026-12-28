@@ -4,8 +4,8 @@ import { Sculptor } from '../sculpt/Sculptor'
 import { HULL, LENGTH } from './yachtHull'
 import { sculptYacht } from './yachtSculpture'
 
-/** Aqua at the size of the main house, for the open water: centred, bow towards +x, waterline at y = 0. */
-export const buildAquaAtSea: ModelBuilder = (solid, _glass, detail) => {
+/** Aqualot at the size of the main house, for the open water: centred, bow towards +x, waterline at y = 0. */
+export const buildAqualotAtSea: ModelBuilder = (solid, _glass, detail) => {
   const yacht = new Sculptor()
   sculptYacht(yacht, detail)
   const k = HULL / LENGTH

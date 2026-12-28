@@ -58,7 +58,8 @@ export function SkyLight() {
       return
     }
     const changed = apart(last.horizon, look.horizon) + apart(last.zenith, look.zenith) > NOTICEABLE
-    if (!changed || clock.elapsedTime - last.at < SECONDS_BETWEEN[lighting]) return
+    // a change of level starts the clock again, which can leave the last time ahead of this one
+    if (!changed || Math.abs(clock.elapsedTime - last.at) < SECONDS_BETWEEN[lighting]) return
     last.busy = true
     last.at = clock.elapsedTime
     last.horizon.copy(look.horizon)

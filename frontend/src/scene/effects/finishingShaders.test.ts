@@ -15,7 +15,7 @@ import { OcclusionPass } from './OcclusionPass'
 it.each<[string, Pass, number]>([
   ['occlusion', new OcclusionPass(new PerspectiveCamera(), 'soft'), 3],
   ['fine occlusion', new OcclusionPass(new PerspectiveCamera(), 'fine'), 3],
-  ['light', new LightPass(new PerspectiveCamera(), new WebGLRenderTarget(1, 1)), 7],
+  ['light', new LightPass(new PerspectiveCamera(), new WebGLRenderTarget(1, 1)), 6],
   ['bloom', new UnrealBloomPass(new Vector2(1, 1), 1, 1, 1), 8],
   ['fine bloom', new FineBloomPass(1), 3],
   ['crisp', new CrispPass(), 2],

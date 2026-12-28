@@ -24,6 +24,7 @@ void main() {
 export const shoreFragment = /* glsl */ `
 uniform vec3 ridgeNear, ridgeFar, ridgeFoot, horizon, keyFrom;
 uniform float mist, lamps, wind, boost;
+uniform vec4 uRainwater;
 varying vec3 vNormal;
 varying float vKind;
 varying float vDistance;
@@ -35,6 +36,7 @@ void main() {
   if (kind == 1) c = mix(ridgeFoot, horizon, .35);
   else if (kind == 2) c = ridgeNear * .42;
   else if (kind == 3) c = mix(ridgeNear * .8, vec3(1.9, .95, .38), lamps);
+  if (kind != 3) c = mix(c, horizon, max(normalize(vNormal).y, 0.) * .3 * uRainwater.x) * (1. - .34 * uRainwater.x); // dark with rain, and shining on top
   float far = smoothstep(320., 1250., vDistance);
   c = mix(c, mix(ridgeNear, ridgeFoot, .22), far * (kind == 3 ? .3 : .8));
   c = mix(c, horizon, mist * .6 * smoothstep(60., 600., vDistance));

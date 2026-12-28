@@ -45,7 +45,7 @@ void main() {
   }
   for (int i = 0; i < ${LAMPS}; i++) light += vec3(1., .5, .2) * halo(eye, along, length_, lampAt[i].xyz) * lampAt[i].w * lamps * (.12 + 20. * density);
   // shafts: how much open sky lies between here and the sun's place in the picture
-  if (sun.z > 0.) {
+  if (sun.z > .01) {
     vec2 to = (sun.xy - vUv);
     float open = 0., weight = 1., total = 0.;
     for (int i = 0; i < ${RAYS}; i++) {

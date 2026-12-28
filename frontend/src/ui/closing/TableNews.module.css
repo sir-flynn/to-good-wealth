@@ -30,6 +30,10 @@
   gap: 8px;
 }
 
+.about {
+  line-height: 1.4;
+}
+
 .facts li {
   display: grid;
   grid-template-columns: 52px 1fr;
@@ -54,6 +58,7 @@
     font-size: 18px;
   }
 
+  .about,
   .facts li {
     font-size: 15px;
   }

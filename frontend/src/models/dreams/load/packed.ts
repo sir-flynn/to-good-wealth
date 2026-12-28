@@ -7,6 +7,7 @@ interface PackedPart {
   index: Values
   /** The middle and radius of the sphere around it. */
   bounds: [number, number, number, number]
+  notes: BufferGeometry['userData']
 }
 /** A model as plain arrays, which a worker can hand over without copying them. */
 export interface PackedModel { solid: PackedPart; glass: PackedPart | null }
@@ -17,14 +18,16 @@ function packPart(geometry: BufferGeometry): PackedPart {
     attributes: Object.entries(geometry.attributes).map(([name, { array, itemSize }]) => ({ name, values: array as Values, size: itemSize })),
     index: geometry.index!.array as Values,
     bounds: [...center.toArray(), radius],
+    notes: geometry.userData,
   }
 }
 
-function unpackPart({ attributes, index, bounds: [x, y, z, radius] }: PackedPart): BufferGeometry {
+function unpackPart({ attributes, index, bounds: [x, y, z, radius], notes }: PackedPart): BufferGeometry {
   const geometry = new BufferGeometry()
   for (const { name, values, size } of attributes) geometry.setAttribute(name, new BufferAttribute(values, size))
   geometry.setIndex(new BufferAttribute(index, 1))
   geometry.boundingSphere = new Sphere(new Vector3(x, y, z), radius)
+  geometry.userData = notes
   return geometry
 }
 

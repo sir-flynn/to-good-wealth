@@ -18,7 +18,7 @@ describe('momentOf', () => {
     const before = game({ phase: 'lobby', players: [player('me')] })
     expect(heard(change(before, game({ phase: 'lobby', players: [player('me'), player('bea')] })))).toEqual(['lobby-join'])
     expect(heard(change(before, game({ phase: 'lobby', players: [player('me'), player('b', { bot: true })] })))).toEqual(['lobby-bot'])
-    expect(heard(change(before, game({ phase: 'lobby', players: [player('me', { dreamId: 'aqua' })] })))).toEqual(['lobby-dream'])
+    expect(heard(change(before, game({ phase: 'lobby', players: [player('me', { dreamId: 'aqualot' })] })))).toEqual(['lobby-dream'])
   })
 
   it('opens the game with one phrase', () => expect(heard(change(game({ phase: 'lobby' }), game()))).toEqual(['sting-start']))
@@ -117,7 +117,7 @@ describe('momentOf', () => {
   it('follows fifteen minutes of fame', () => {
     const at = (craze: Partial<Craze> | null, more: Partial<GameState> = {}) =>
       game({ players: [player('me', craze ? { craze: { name: '', caption: '', minutes: 15, left: 3, past: [], ...craze } } : {}), player('bea')], ...more })
-    const legacy = { name: '', line: '', by: 'me', byId: 'me', colour: '', turn: 1, saved: 0 }
+    const legacy = { name: '', line: '', by: 'me', byId: 'me', colour: '', turn: 1, worth: 0, saved: 0 }
     expect(heard(change(at(null), at({})))).toEqual(['ui-notify', 'win-applause'])
     expect(heard(change(at({}), at({ minutes: 30, left: 2 })))).toEqual(['boost'])
     expect(heard(change(at({}), at({ left: 2 })))).toEqual([])

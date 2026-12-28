@@ -459,6 +459,7 @@ type Legacy struct {
 	ByID   string `json:"byId"`
 	Colour string `json:"colour"`
 	Turn   int    `json:"turn"`
+	Worth  int    `json:"worth"` // what it could have been sold for
 	Saved  int    `json:"saved"` // so far, for everybody together
 }
 

@@ -12,7 +12,10 @@ const (
 // changeTheRules leaves something behind for the whole table: every bill, and the cost of putting a letter right, is halved for the rest of the game.
 func (g *Game) changeTheRules(p *Player) {
 	s := &g.state
-	s.Legacy = &Legacy{Name: p.Craze.Name, Line: p.Craze.story.Line, By: p.Name, ByID: p.ID, Colour: p.Colour, Turn: s.TurnNo}
+	s.Legacy = &Legacy{
+		Name: p.Craze.Name, Line: p.Craze.story.Line, By: p.Name, ByID: p.ID, Colour: p.Colour, Turn: s.TurnNo,
+		Worth: content().craze.Ladder[p.Craze.rung].Sold,
+	}
 	relabel(s.Inner, kindBill, labelPlainBill)
 	relabel(s.Outer, kindSetback, labelHalfLetter)
 }

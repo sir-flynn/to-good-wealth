@@ -1,5 +1,5 @@
 import { Vector3 } from 'three'
-import { AQUA, DREAM_PLOTS, type Plot, PLOT_SCALE, type Vec3 } from '../layout'
+import { AQUALOT, DREAM_PLOTS, type Plot, PLOT_SCALE, type Vec3 } from '../layout'
 import { AT_SEA, type Viewing } from '../seats'
 
 /** Pixels at each edge of the window that the interface covers. */
@@ -22,6 +22,7 @@ export const FOV = 44
 const RAD = Math.PI / 180
 const MARGIN = 0.94
 const CRAMPED_PX = { across: 280, down: 260 }
+const GIFT_PX = { across: 280, down: 120 }
 const CLOSE_REACH = 2.2
 
 const TERRACE: Vec3[] = [[-6.3, 0, 5.1], [6.3, 0, 5.1], [-6.3, 0, -5.1], [6.3, 0, -5.1]]
@@ -55,11 +56,13 @@ export function defaultView(width: number, height: number, insets: Insets): View
   }
 }
 
-/** Too little of the window is left to show the whole terrace at a useful size. */
-export const cramped = (width: number, height: number, insets: Insets) =>
-  width - insets.left - insets.right < CRAMPED_PX.across || height - insets.top - insets.bottom < CRAMPED_PX.down
+/** Too little of the window is left to show the whole terrace at a useful size. A gift changes spaces all round it, so that is shown whole for longer. */
+export function cramped(width: number, height: number, insets: Insets, giving = false) {
+  const { across, down } = giving ? GIFT_PX : CRAMPED_PX
+  return width - insets.left - insets.right < across || height - insets.top - insets.bottom < down
+}
 
-/** Only the stretch of paving around the space in play. */
+/** Only what stands around the space in play. */
 export const closeView = (view: View, centre: Vec3): View => ({ ...view, centre, points: around(CLOSE_REACH), nearest: 6 })
 
 /** A closer look at whichever dream stands on a plot, from the plot's best side. */
@@ -74,12 +77,12 @@ export function dreamView(plot: Plot): View {
   }
 }
 
-/** Half the length and beam of Aqua with the line of light round her, and the height of her mast, before scaling. */
+/** Half the length and beam of Aqualot with the line of light round her, and the height of her mast, before scaling. */
 const [HALF_LENGTH, HALF_BEAM, MAST] = [6.15, 1.15, 2.6]
 
-/** A closer look at Aqua where she lies. */
-export function aquaView(): View {
-  const { position, rotation, scale, azimuth } = AQUA
+/** A closer look at Aqualot where she lies. */
+export function aqualotView(): View {
+  const { position, rotation, scale, azimuth } = AQUALOT
   const at = (x: number, y: number, z: number): Vec3 => [
     scale * (x * Math.cos(rotation) + z * Math.sin(rotation)), scale * y, scale * (z * Math.cos(rotation) - x * Math.sin(rotation)),
   ]
@@ -88,7 +91,7 @@ export function aquaView(): View {
   return { azimuth, elevation: 14 * RAD, centre: position, nearest: 8, points: [...deck, at(0, MAST, 0)], sink: 0.25 }
 }
 
-export const viewOf = ({ dreamId, plot }: Viewing): View => (dreamId === AT_SEA ? aquaView() : dreamView(DREAM_PLOTS[plot]))
+export const viewOf = ({ dreamId, plot }: Viewing): View => (dreamId === AT_SEA ? aqualotView() : dreamView(DREAM_PLOTS[plot]))
 
 export const viewDirection = ({ azimuth, elevation }: Pick<View, 'azimuth' | 'elevation'>) =>
   new Vector3(Math.sin(azimuth) * Math.cos(elevation), Math.sin(elevation), Math.cos(azimuth) * Math.cos(elevation))

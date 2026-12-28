@@ -85,8 +85,7 @@ func eachPercent(t *testing.T, names []string, win func(t *testing.T, variant in
 	return out
 }
 
-// With two players this still fails by about three points after every change of sums the design allows: money by round 17 simply counts
-// for more there. The target is left as it was agreed, so that the choice is not made here.
+// Money by round 17 counts for more with two players than with four, so that is where sums that are too generous show first.
 func TestFameIsWorthHavingButDoesNotDecideTheGame(t *testing.T) {
 	names := []string{"never famous", "a bot", "right 3 times in 4", "reads everything right", "guesses", "biggest payment"}
 	readers := []reader{nil, nil, rightThisOften(0, 0.75), rightThisOften(0, 1), rightThisOften(0, 1.0/3), biggestPayment}

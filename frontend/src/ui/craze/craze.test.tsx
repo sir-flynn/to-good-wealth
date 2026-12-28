@@ -68,6 +68,27 @@ describe('a turn of fame', () => {
     for (const part of ['Somebody filmed it.', 'Bea has 15 minutes of fame, and three turns left to use it.', 'Set it up. Costs £1,500. Your time doubles.', 'Waiting for Bea']) expect(words(page)).toContain(part)
     expect(buttons(page).filter(({ words: said }) => said !== '?')).toEqual([])
   })
+  it('gives everybody else the rule or the hint too, about whoever is answering', () => {
+    const watched = (step: CrazeCard['step'], how: string) =>
+      words(panel(player(), { card: { ...asked, craze: { ...face, step, how } }, turnId: 'bea', waiting: ['bea'] }, [{ ...bea, craze }]))
+    expect(watched(1, face.how)).toContain('Each turn, one answer doubles their time.')
+    expect(watched(1, face.how)).not.toContain(face.how)
+    expect(watched(3, 'If the offer is a bad one, signing ends it.')).toContain('If the offer is a bad one, signing ends it.')
+  })
+  it('says whose story it is to everybody who did not answer', () => {
+    const outcome = { chosen: 1, before: 15 as const, minutes: 15 as const, doubled: false, text: 'You have your evenings back.', why: '' }
+    const now = { card: { ...asked, taken: true, craze: { ...face, outcome } }, turnId: 'bea', waiting: ['bea'] }
+    expect(words(panel(player(), now, [{ ...bea, craze }]))).toContain('What Bea was told: You have your evenings back.')
+    expect(words(panel(player({ craze }), { ...now, turnId: 'me', waiting: ['me'] }))).not.toContain('was told')
+  })
+  it('puts the ladder away once a bad offer has ended it, and says that more is to come', () => {
+    const outcome = { chosen: 1, before: 30 as const, minutes: 30 as const, doubled: false, spoiled: true, text: 'It went up for nine minutes.', why: '' }
+    const me = player({ craze: { ...craze, minutes: 30, left: 0, spoiled: true } })
+    const signed = panel(me, { card: { ...asked, taken: true, craze: { ...face, step: 3, outcome } } })
+    expect(words(signed)).toContain('It ends here, but you will hear about it next turn.')
+    const quiet = panel(me, { card: { ...asked, craze: { ...face, step: 4, how: '' } } })
+    for (const page of [signed, quiet]) expect(page).not.toContain('How long it can last')
+  })
   it('is announced before the roll, in place of the usual aim', () => {
     const page = words(panel(player({ craze: { ...craze, minutes: 60, left: 1 } }), { phase: 'roll' }))
     expect(page).toContain('You have an hour of fame, and one turn left to use it.')
@@ -76,13 +97,21 @@ describe('a turn of fame', () => {
 })
 
 describe('the gift', () => {
-  const legacy: Legacy = { name: 'The Plain Bill', line: '', by: 'Bea', byId: 'bea', colour: '', turn: 1, saved: 325 }
+  const legacy: Legacy = { name: 'The Plain Bill', line: 'On one side of paper.', by: 'Bea', byId: 'bea', colour: '', turn: 1, worth: 8000, saved: 325 }
 
   it('is told to the whole table, over whatever else is going on', () => {
     const page = words(panel(player(), { phase: 'roll', legacy }))
-    for (const part of ['Bea has changed the rules', 'The Plain Bill belongs to everybody now.', 'Half is all anybody pays', '20 points go to Bea', 'Carry on']) expect(page).toContain(part)
+    for (const part of ['Bea has changed the rules', 'The Plain Bill belongs to everybody now.', 'On one side of paper. Bea could have sold it for £8,000.', 'Half is all anybody pays', '20 points go to Bea', 'Carry on']) expect(page).toContain(part)
     expect(page).not.toContain('Your turn')
     expect(words(panel(player(), { phase: 'roll', legacy, turnNo: 9 }))).toContain('Your turn')
+  })
+  it('is lit up for whoever made it, with nothing left to look back at', () => {
+    const outcome = { chosen: 2, before: 120 as const, minutes: 120 as const, doubled: false, text: 'You put down the pen.', why: '' }
+    const past = [{ title: '', chose: 'Set it up', doubled: true }]
+    const me = player({ id: 'bea', craze: { ...craze, minutes: 120, left: 0, ended: 'given', past } })
+    const page = panel(me, { legacy, turnId: 'bea', card: { ...asked, taken: true, craze: { ...face, step: 4, outcome } } }, [])
+    expect(page).toMatch(/class="[^"]*lit[^"]*"(?:(?!<\/p>).)*You gave it to everybody\./)
+    expect(page).not.toMatch(/How long it can last|Your turns/)
   })
   it('says what it took off a bill, to whoever paid and to everybody else', () => {
     const bill = { legacy, turnNo: 9, card: card({ title: 'The boiler', cost: 325, saved: 325 }) }

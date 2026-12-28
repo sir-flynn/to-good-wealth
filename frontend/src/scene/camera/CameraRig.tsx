@@ -4,8 +4,9 @@ import { type ComponentRef, useEffect, useMemo, useRef } from 'react'
 import { MathUtils, type PerspectiveCamera, Spherical, TOUCH, Vector3 } from 'three'
 import { useGame } from '../../net/store'
 import { useSettings } from '../../settings/store'
+import { isBeingGiven } from '../../ui/logic/craze'
 import { useLayout } from '../../ui/useLayout'
-import { tileOf } from '../layout'
+import { LANDMARK, tileOf, type Vec3 } from '../layout'
 import { live } from '../pieces/live'
 import { turnTowards } from '../pieces/travel'
 import { useBoard } from '../store'
@@ -19,6 +20,7 @@ const SWAY = 0.14
 const NEAREST = 0.38
 const FURTHEST = 1.5
 const HOME = 0.05
+const LANDMARK_AT: Vec3 = [LANDMARK.x, 0, LANDMARK.z]
 
 const offset = new Vector3()
 const aim = new Vector3()
@@ -40,22 +42,24 @@ export function CameraRig({ screen }: { screen: Screen }) {
   const dolly = useRef<Dolly>(null)
   const turnId = useGame(s => s.state?.turnId)
   const active = useBoard(s => (screen === 'game' && turnId ? s.marked[turnId] : undefined))
+  const giving = useGame(s => s.state !== null && isBeingGiven(s.state))
   const drifting = screen === 'welcome' || screen === 'lobby'
   const { view, framing, close } = useMemo(() => {
     if (shot) return { view: shot.view, framing: frame(shot.view, width, height, cameraInsets(shot)), close: false }
     const insets = insetsFor(screen, layout, width, height, viewing !== null, covered)
     const whole = viewing ? viewOf(viewing) : defaultView(width, height, insets)
-    const close = !viewing && active !== undefined && cramped(width, height, insets)
-    const view = close ? closeView(whole, tileOf(active.ring, active.pos).position) : whole
+    const subject = giving ? LANDMARK_AT : active && tileOf(active.ring, active.pos).position // a gift is worth more of the picture than whoever made it
+    const close = !viewing && subject !== undefined && cramped(width, height, insets, giving)
+    const view = close ? closeView(whole, subject) : whole
     return { view, framing: frame(view, width, height, insets), close }
-  }, [width, height, layout, screen, viewing, covered, active, shot])
+  }, [width, height, layout, screen, viewing, covered, active, giving, shot])
   const fitted = useRef(framing.distance)
 
   // a new subject is worth letting go of the player's own angle for, and is followed all the way there
   useEffect(() => { Object.assign(hand.current, { taken: false, homing: true }) }, [screen, viewing, recentred, shot])
 
   // close to, the space in play has to be found again whenever it changes, even where nothing is seen to travel there
-  useEffect(() => { if (close && !hand.current.taken) hand.current.homing = true }, [close, active])
+  useEffect(() => { if (close && !hand.current.taken) hand.current.homing = true }, [close, active, giving])
 
   // turning a phone or resizing the window keeps the player's own angle and zoom
   useEffect(() => {

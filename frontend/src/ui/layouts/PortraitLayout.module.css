@@ -33,6 +33,14 @@
   max-height: max(90%, 600px);
 }
 
+/* A phone with its browser's bars showing has a fifth less height, so the edges give some up to the words. */
+@media (max-height: 760px) {
+  .roomy {
+    --panel-padding: 16px 20px 10px;
+    --panel-gap: 8px;
+  }
+}
+
 .sheet > * {
   pointer-events: auto;
 }
