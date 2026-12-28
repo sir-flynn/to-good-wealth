@@ -1,24 +1,24 @@
 import { useState } from 'react'
-import type { Loan } from '../../net/protocol'
+import type { Loan, Player } from '../../net/protocol'
 import { money } from '../../net/money'
 import { Button } from '../common/Button'
 import { QuantityStepper } from '../common/QuantityStepper'
-import { LOAN_STEP, repayLimit } from '../logic/loans'
+import { inSteps, LOAN_STEP, mustWait, repayLimit } from '../logic/loans'
 import type { ActionSender } from '../turn/useAction'
 import lines from './Lines.module.css'
 import styles from './LoanLine.module.css'
 
-interface Props extends ActionSender { loan: Loan; cash: number; canBank: boolean }
+interface Props extends ActionSender { loan: Loan; me: Player; canBank: boolean }
 
 /** One loan: what is left of it, what it costs, and how to be rid of it. */
-export function LoanLine({ loan, cash, canBank, act, busy }: Props) {
+export function LoanLine({ loan, me, canBank, act, busy }: Props) {
   const { id, name, balance, payment } = loan
-  const limit = repayLimit(loan, cash)
-  const partial = id === 'bank'
+  const limit = repayLimit(loan, me)
+  const partial = inSteps(loan)
   const [wanted, setWanted] = useState(limit)
   const amount = partial ? Math.min(Math.max(wanted, LOAN_STEP), limit) : limit
   const title = id === 'home' ? 'Home mortgage' : name
-  const short = canBank && limit === 0 ? `, ${money((partial ? LOAN_STEP : balance) - cash)} short of repaying${partial ? ` ${money(LOAN_STEP)}` : ''}` : ''
+  const short = canBank && limit === 0 && !mustWait(loan, me) ? `, ${money((partial ? LOAN_STEP : balance) - me.cash)} short of repaying${partial ? ` ${money(LOAN_STEP)}` : ''}` : ''
   const repay = () => act({ type: 'repay', loanId: id, amount })
 
   return (

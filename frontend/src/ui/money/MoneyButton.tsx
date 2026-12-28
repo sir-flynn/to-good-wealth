@@ -6,6 +6,7 @@ import text from '../common/text.module.css'
 import type { OpenPanel } from '../panels'
 import { useLayout } from '../useLayout'
 import { barOf } from '../logic/progress'
+import { runwayNow, runwayOf } from '../logic/runway'
 import { CashNote } from './CashNote'
 import styles from './MoneyButton.module.css'
 
@@ -15,6 +16,7 @@ interface Props { state: GameState; me: Player; open: OpenPanel }
 export function MoneyButton({ state, me, open }: Props) {
   const roomForDigits = useLayout() === 'landscape' ? 100_000 : 1_000_000
   const progress = barOf(state, me)
+  const runway = runwayOf(me)
   return (
     <button
       type="button"
@@ -35,7 +37,7 @@ export function MoneyButton({ state, me, open }: Props) {
           <ProgressBar value={progress.value} label="Progress" />
         </span>
       )}
-      {!me.fame && <CashNote me={me} />}
+      {runway ? <span className={styles.runway}>{runwayNow(runway)}</span> : !me.fame && <CashNote me={me} />}
     </button>
   )
 }

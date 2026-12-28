@@ -1,5 +1,6 @@
 import type { Card, PlaceCategory, Player } from '../../net/protocol'
 import { money } from '../../net/money'
+import { inSteps } from './loans'
 import { plural } from './words'
 
 const GO: Record<PlaceCategory, string> = {
@@ -23,7 +24,7 @@ function givingReward(me: Player): string {
   const now = `You can roll ${me.ring === 'outer' ? 'one to three' : 'one or two'} dice next turn${gaveBefore(me) ? '' : ', and you get a passport stamp'}.`
   const later = ' Once you have your dream, people remember it, and it halves the harm of one answer that goes badly wrong.'
   const soFar = me.goodwill ? ` You have ${plural(me.goodwill, 'gift')} saved up for that already.` : ''
-  const owing = me.loans.some((loan) => loan.id === 'bank') ? ' Clearing the bank loan first is a perfectly good answer.' : ''
+  const owing = me.loans.some(inSteps) ? ' Clearing what you have borrowed first is a perfectly good answer.' : ''
   return now + later + soFar + owing
 }
 

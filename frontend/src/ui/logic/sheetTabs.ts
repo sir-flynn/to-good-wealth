@@ -1,4 +1,5 @@
 import type { Player } from '../../net/protocol'
+import { dearLoans } from './dearHindsight'
 import { coverOf } from './insurance'
 import { pensionHindsight } from './pension'
 
@@ -6,7 +7,7 @@ export type SheetTab = 'Accounts' | 'Cash' | 'Borrowing' | 'Pension and cover' |
 
 /** The parts of the balance sheet that have something in them for this player. */
 export function sheetTabs(me: Player): SheetTab[] {
-  const looksBack = coverOf(me).past.length > 0 || Boolean(me.pension && pensionHindsight(me.pension).length > 0)
+  const looksBack = dearLoans(me).length > 0 || coverOf(me).past.length > 0 || Boolean(me.pension && pensionHindsight(me.pension).length > 0)
   const rest: [SheetTab, boolean][] = me.ring === 'inner'
     ? [['Borrowing', true], ['Pension and cover', true]]
     : [['Reputation', Boolean(me.fame)], ['Looking back', looksBack]]

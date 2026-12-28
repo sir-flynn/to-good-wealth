@@ -6,7 +6,7 @@ import { Button } from '../common/Button'
 import { ButtonRow } from '../common/ButtonRow'
 import { QuantityStepper } from '../common/QuantityStepper'
 import text from '../common/text.module.css'
-import { paydayCost } from '../logic/affording'
+import { paydayCost } from '../logic/runway'
 import { maxShares, stepFor } from '../logic/shares'
 import type { ActionSender } from '../turn/useAction'
 

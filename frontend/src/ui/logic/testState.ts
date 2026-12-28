@@ -7,7 +7,7 @@ export const player = (patch: Partial<Player> = {}): Player => ({
   id: 'me', name: 'Marlowe', colour: '#F4E9EF', piece: 'roadster', bot: false, connected: true, dreamId: 'starbonne',
   profession: 'Barista', ring: 'inner', pos: 0, cash: 3000, salary: 2000, tax: 200, living: 800, perChild: 90, children: 0,
   loans: [], holdings: [], stamps: [], skipTurns: 0, boostTurns: 0, outerIncome: 0, escapedTurn: 0,
-  finances: { passive: 0, income: 2000, expenses: 1000, cashflow: 1000 }, ...patch,
+  finances: { passive: 0, income: 2000, expenses: 1000, cashflow: 1000 }, dear: { limit: 6000, room: 6000, price: 200, past: [] }, ...patch,
 })
 
 export const state = (players: Player[], patch: Partial<GameState> = {}): GameState => ({

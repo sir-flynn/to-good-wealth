@@ -11,6 +11,7 @@ import { diceChoices, EXTRA_DICE } from '../logic/dice'
 import { repayHint, rollHint } from '../logic/hints'
 import { loanHint } from '../logic/loanHint'
 import { pensionHint } from '../logic/pension'
+import { DearNews } from '../money/DearNews'
 import { RateNews } from '../rates/RateNews'
 import { HotelNews } from '../residency/HotelNews'
 import { PartnerNews } from '../romance/PartnerNews'
@@ -58,6 +59,7 @@ export function RollStage({ me, state, act, busy }: Props) {
       <PartnerNews state={state} me={me} />
       <HotelNews state={state} me={me} />
       <InsuranceNews state={state} me={me} />
+      <DearNews state={state} me={me} />
       {credit && <p className={text.quiet}>{credit}</p>}
       {!deciding && !introduce && repay && <p className={text.quiet}>{repay}</p>}
       {introduce && <p className={text.quiet}>{loans}</p>}

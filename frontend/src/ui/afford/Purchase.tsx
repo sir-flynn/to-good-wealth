@@ -2,13 +2,13 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { money } from '../../net/money'
 import type { GameState, Player } from '../../net/protocol'
 import { ButtonRow } from '../common/ButtonRow'
-import { isCooling } from '../logic/credit'
-import { shortfall } from '../logic/loans'
+import { shortfall } from '../logic/borrowing'
+import { bankOpen } from '../logic/loans'
 import type { ActionSender } from '../turn/useAction'
 import { BorrowButton } from './BorrowButton'
 import { BuyButton } from './BuyButton'
+import { Ceiling } from './Ceiling'
 import { LoanTerms } from './LoanTerms'
-import { Refusal } from './Refusal'
 
 interface Props extends ActionSender {
   price: number
@@ -27,7 +27,7 @@ interface Props extends ActionSender {
   children?: ReactNode
 }
 
-/** Everything with a price is bought here: yes, a loan where one would cover the gap, or why there is none, and the other choices. */
+/** Everything with a price is bought here: yes, a loan for whatever is missing with what it would do, and the other choices. */
 export function Purchase({ price, label, onBuy, state, me, act, busy, monthly = 0, lacking, even, children }: Props) {
   const buy = useRef<HTMLButtonElement>(null)
   const gap = shortfall(price, me, state)
@@ -40,12 +40,11 @@ export function Purchase({ price, label, onBuy, state, me, act, busy, monthly = 
     could.current = canBuy
   }, [canBuy])
 
-  const hasTerms = monthly !== 0 || isCooling(me)
-  const note = gap && (!gap.canBorrow ? <Refusal me={me} /> : hasTerms && <LoanTerms me={me} amount={gap.borrow} monthly={monthly} />)
+  const note = gap && (gap.inReach ? <LoanTerms me={me} amount={gap.borrow} price={price} monthly={monthly} /> : <Ceiling me={me} short={gap.short} />)
   return (
     <ButtonRow note={note}>
       <BuyButton ref={buy} primary={!even} lacking={gap ? `${money(gap.short)} short` : lacking} disabled={busy} onClick={onBuy}>{label}</BuyButton>
-      {gap?.canBorrow && <BorrowButton amount={gap.borrow} me={me} act={act} busy={busy} />}
+      {gap && bankOpen(state, me) && <BorrowButton amount={gap.borrow} inReach={gap.inReach} me={me} act={act} busy={busy} />}
       {children}
     </ButtonRow>
   )

@@ -59,6 +59,7 @@ Every lesson is a decision with your own money on the table. Afterwards, the gam
 | **Scams** | Trust a stranger, or check first | One warning sign settles nothing. Several do |
 | **Insurance** | Which risks to cover | What you could pay for yourself may not need a policy |
 | **Interest rates** | Fix, or stay variable | What a forecast is worth, and what certainty costs |
+| **Borrowing** | How much, and from whom | A loan you cannot carry each month is paid for out of your savings, while they last |
 | **Credit score** | When to borrow and repay | How habits change the price of a loan |
 | **Hotel residency** | Move in, and when to leave | A good reason pays for a month or two. After that it is only comfort |
 | **Marriage** | Who to marry, if anybody | What people do tells you more than how you met |

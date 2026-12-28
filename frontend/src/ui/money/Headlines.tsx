@@ -5,6 +5,7 @@ import text from '../common/text.module.css'
 import { balanceSheet } from '../logic/balanceSheet'
 import { HeadlineProgress } from './HeadlineProgress'
 import styles from './Headlines.module.css'
+import { Runway } from './Runway'
 
 interface FigureProps { label: string; value: number; explain?: string }
 
@@ -21,6 +22,7 @@ interface Props { state: GameState; me: Player; onShowDream: () => void }
 export function Headlines({ state, me, onShowDream }: Props) {
   const inGrind = me.ring === 'inner'
   return (
+    <>
     <div className={styles.headlines}>
       <Figure label="Net worth" value={balanceSheet(state, me).netWorth} explain="What you own minus what you owe: what would be left if you sold everything and cleared every debt." />
       <Figure label="Cash" value={me.cash} />
@@ -31,5 +33,7 @@ export function Headlines({ state, me, onShowDream }: Props) {
       />
       <HeadlineProgress state={state} me={me} onShowDream={onShowDream} />
     </div>
+    <Runway me={me} />
+    </>
   )
 }

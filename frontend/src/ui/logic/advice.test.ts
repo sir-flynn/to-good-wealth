@@ -51,7 +51,7 @@ test('explains a loan or a fresh start that nobody chose', () => {
   expect(hardshipOf({ ...now({ borrowed: 3000 }), turnId: 'bea' }, 'me')).toBeNull()
   const fresh = hardshipOf(now({ freshStart: { sold: ['A flat', 'A garage'], cleared: 9000, cash: 3500 } }), 'me')
   expect(fresh?.lines).toEqual([
-    'A flat and A garage had to be sold, and the £9,000 bank loan is written off.',
+    'A flat and A garage had to be sold, and the £9,000 borrowed from the bank is written off.',
     'You have £3,500 to begin again with, and miss the next two turns.',
   ])
   expect(hardshipOf(now({ freshStart: { sold: [], cleared: 0, cash: 3500 } }), 'me')?.lines).toHaveLength(1)

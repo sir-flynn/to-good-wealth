@@ -36,18 +36,16 @@ export function bankOpen(state: GameState, player: Player): boolean {
   return player.ring === 'inner' && state.turnId === player.id && (state.phase === 'roll' || state.waiting.includes(player.id))
 }
 
-/** Most of this loan the player can clear now. The bank loan goes in thousands, the others only in full. */
-export function repayLimit(loan: Loan, cash: number): number {
-  if (loan.id === 'bank') return Math.floor(Math.max(0, Math.min(loan.balance, cash)) / LOAN_STEP) * LOAN_STEP
+/** Loans taken out in play are repaid in steps. The ones that came with the job go only in full. */
+export const inSteps = ({ id }: Loan) => id === 'bank' || id === 'dear'
+
+/** The dearer lender has to be cleared before anybody else. */
+export const mustWait = ({ id }: Loan, me: Player) => id !== 'dear' && me.loans.some((loan) => loan.id === 'dear')
+
+/** Most of this loan the player can clear now. */
+export function repayLimit(loan: Loan, me: Player): number {
+  const { cash } = me
+  if (mustWait(loan, me)) return 0
+  if (inSteps(loan)) return Math.floor(Math.max(0, Math.min(loan.balance, cash)) / LOAN_STEP) * LOAN_STEP
   return cash >= loan.balance ? loan.balance : 0
-}
-
-export interface Shortfall { short: number; borrow: number; canBorrow: boolean }
-
-/** How far a price is out of reach, and whether a loan would close the gap. */
-export function shortfall(price: number, player: Player, state: GameState): Shortfall | null {
-  const short = price - player.cash
-  if (short <= 0) return null
-  const borrow = Math.ceil(short / LOAN_STEP) * LOAN_STEP
-  return { short, borrow, canBorrow: bankOpen(state, player) && borrow <= borrowLimit(player) }
 }

@@ -51,7 +51,7 @@ describe('a price', () => {
   })
 
   it('says what a loan and a thing that costs money every month come to together', () => {
-    expect(read({ ...garage, cashflow: -350 }, player({ cash: 3600 }))).toContain('With the loan, it costs you £1,250 a month.')
+    expect(read({ ...garage, cashflow: -350 }, player({ cash: 3600, finances: earning(2000) }))).toContain('With the loan, it costs you £1,250 a month.')
   })
 
   it('warns in one line about asking again too soon, and folds the reason away', () => {
@@ -62,13 +62,30 @@ describe('a price', () => {
     expect(words(html)).not.toContain('You asked for a loan not long ago')
   })
 
-  it('beyond what the bank would lend says how much it would, why, and what would change that', () => {
+  it('beyond what the bank would lend still has its loan, and says who lends it and what it would do', () => {
     const html = page(garage, player({ cash: 3600, finances: earning(450) }))
     expect(unavailable(html)).toEqual(['Buy it, £8,400 short'])
-    expect(words(html)).toContain('The bank lends £4,000 at most . That is all your income can carry. Earn more each month first.')
-    expect(words(html)).not.toMatch(/Borrow £/)
-    const loans = [{ id: 'car', name: 'Car finance', balance: 5000, payment: 130 }]
-    expect(read(garage, player({ cash: 0, loans, finances: earning(20) }))).toContain('The bank cannot lend you more . That is all your income can carry. Earn more or clear a debt first.')
+    for (const said of [
+      'Borrow £9,000 for £1,400 a month', '£4,000 from the bank for £400 a month, and £5,000 from One Question Loans for £1,000.',
+      'The loan costs £300 more than it pays.',
+    ]) expect(words(html)).toContain(said)
+  })
+
+  it('that would leave somebody losing money says how much, and how long their savings would last', () => {
+    const me = player({ cash: 7600, finances: earning(0) })
+    expect(read(garage, me)).toMatch(/The bank says no\. One Question Loans says yes, for £1,000 a month\. .*Borrow £5,000 for £1,000 a month/)
+    expect(read({ ...garage, cashflow: 700 }, me)).toContain('You would lose £300 a month. Your savings would last 2 paydays.')
+    expect(read({ ...garage, cashflow: 200 }, me)).toContain('You would lose £800 a month. Your savings would not cover one payday.')
+    expect(read(garage, player({ cash: 7600, finances: earning(0) }))).not.toMatch(/bad idea|should|careful/i)
+  })
+
+  it('beyond what anybody would lend keeps the button, which leads to why', () => {
+    const html = page(garage, player({ cash: 1000, finances: earning(0) }))
+    expect(unavailable(html)).toEqual(['Buy it, £11,000 short'])
+    expect(words(html)).toContain('Everything you could borrow leaves you £5,000 short.')
+    expect(words(html)).toContain('Borrow £6,000 at most')
+    const full = player({ cash: 1000, finances: earning(0), dear: { limit: 6000, room: 0, price: 200, past: [] } })
+    expect(read(garage, full)).toMatch(/You have borrowed all that anybody will lend you\..*Borrow you are at the limit/)
   })
 
   it('is nobody else\'s business', () => {

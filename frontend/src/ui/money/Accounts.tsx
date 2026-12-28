@@ -2,6 +2,7 @@ import type { GameState, Player } from '../../net/protocol'
 import { Column } from '../common/Column'
 import text from '../common/text.module.css'
 import { balanceSheet, incomeLines, spendingLines } from '../logic/balanceSheet'
+import { DEAR_LENDER, dearOwed } from '../logic/borrowing'
 import { bankOpen } from '../logic/loans'
 import { plural } from '../logic/words'
 import type { ActionSender } from '../turn/useAction'
@@ -12,7 +13,7 @@ import { LoanLine } from './LoanLine'
 interface Props extends ActionSender { state: GameState; me: Player }
 
 const OWNED = "Your assets. Property and businesses are at what similar ones sell for, companies that publish reports at today's share price, and other shares at what you paid. A buyer may offer more or less."
-const OWED = 'Your liabilities. The bank loan can be repaid in steps of £1,000, the others only in full. A mortgage on something you bought is settled when you sell it, and what it pays you is what is left after the mortgage.'
+const OWED = 'Your liabilities. What you borrowed yourself can be repaid in steps of £1,000, the other loans only in full. A mortgage on something you bought is settled when you sell it, and what it pays you is what is left after the mortgage.'
 const COMING_IN = 'Your salary stops the day you leave The Grind. Passive income is what your assets pay you, whether or not you go to work. When it is more than your expenses, you are free.'
 const GOING_OUT = 'Tax never changes. Living costs are rent, food, heating and the rest. Clearing a loan brings expenses down, which gets you out of The Grind sooner. A pension is not an expense, because the money is still yours.'
 
@@ -42,10 +43,11 @@ function GrindAccounts({ state, me, act, busy }: Props) {
         {owed === 0 ? <p className={text.quiet}>Nothing at all.</p> : (
           <>
             <ul>
-              {me.loans.map((loan) => <LoanLine key={loan.id} loan={loan} cash={me.cash} canBank={canBank} act={act} busy={busy} />)}
+              {me.loans.map((loan) => <LoanLine key={loan.id} loan={loan} me={me} canBank={canBank} act={act} busy={busy} />)}
               {mortgages.count > 0 && <Line label={me.loans.some(({ id }) => id === 'home') ? 'Other mortgages' : 'Mortgages'} detail={`On ${plural(mortgages.count, 'thing')} you own`} value={mortgages.value} />}
             </ul>
             <Total label="Total" value={owed} />
+            {dearOwed(me) > 0 && me.loans.length > 1 && <p className={text.quiet}>{DEAR_LENDER} has to be repaid before any other loan.</p>}
             {!canBank && me.loans.length > 0 && <p className={text.quiet}>You can repay on your own turn.</p>}
           </>
         )}

@@ -1,14 +1,16 @@
-import type { FreshStart, GameState } from '../../net/protocol'
+import type { DearLoan, FreshStart, GameState } from '../../net/protocol'
 import { money } from '../../net/money'
+import { DEAR_LENDER } from './borrowing'
+import { dearHindsight, justOver } from './dearHindsight'
 import { monthlyPayment } from './loans'
 import { listOf } from './words'
 
 export interface Hardship { title: string; lines: string[] }
 
-function startAgain(fresh: FreshStart, mine: boolean): Hardship {
+function startAgain(fresh: FreshStart, mine: boolean, loan?: DearLoan): Hardship {
   const lost = [
     fresh.sold.length > 0 ? `${listOf(fresh.sold)} had to be sold` : '',
-    fresh.cleared > 0 ? `the ${money(fresh.cleared)} bank loan is written off` : '',
+    fresh.cleared > 0 ? `the ${money(fresh.cleared)} borrowed ${fresh.dear === fresh.cleared ? `from ${DEAR_LENDER} ` : fresh.dear ? `from the bank and ${DEAR_LENDER} ` : 'from the bank '}is written off` : '',
   ].filter(Boolean).join(', and ')
   const next = mine ? 'You have' : 'They have'
   return {
@@ -16,6 +18,7 @@ function startAgain(fresh: FreshStart, mine: boolean): Hardship {
     lines: [
       ...(lost ? [`${lost[0].toUpperCase()}${lost.slice(1)}.`] : []),
       `${next} ${money(fresh.cash)} to begin again with, and ${mine ? 'miss' : 'will miss'} the next two turns.`,
+      ...(mine && loan ? [dearHindsight(loan)] : []),
     ],
   }
 }
@@ -25,8 +28,8 @@ export function hardshipOf(state: GameState, myId: string): Hardship | null {
   const roll = state.lastRoll
   if (!roll || roll.playerId !== state.turnId) return null
   const mine = roll.playerId === myId
-  if (roll.freshStart) return startAgain(roll.freshStart, mine)
   const borrower = state.players.find(({ id }) => id === roll.playerId)
+  if (roll.freshStart) return startAgain(roll.freshStart, mine, borrower && justOver(state, borrower, 'freshStart'))
   if (!roll.borrowed || !borrower) return null
   return {
     title: `${mine ? 'You' : 'They'} had to borrow ${money(roll.borrowed)}, which adds ${money(monthlyPayment(borrower, roll.borrowed))} a month.`,

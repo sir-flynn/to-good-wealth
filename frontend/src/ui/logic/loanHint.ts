@@ -1,10 +1,10 @@
 import type { GameState, Player } from '../../net/protocol'
 import { money } from '../../net/money'
-import { borrowLimit, LOAN_STEP, monthlyPayment } from './loans'
+import { borrowLimit, inSteps, LOAN_STEP, monthlyPayment } from './loans'
 
 /** The bank keeps no list of everybody it has lent to, but these are the marks a loan leaves. */
 const hasBorrowed = ({ loans, credit }: Player) =>
-  loans.some(({ id }) => id === 'bank') || Boolean(credit && (credit.proven || credit.cooling > 0))
+  loans.some(inSteps) || Boolean(credit && (credit.proven || credit.cooling > 0))
 
 /** Introduces loans to somebody who has never had one, once they have found their feet and could borrow more than they hold. */
 export function loanHint(me: Player, state: GameState): string | null {
