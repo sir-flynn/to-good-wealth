@@ -15,19 +15,19 @@ function setUp(limit: number) {
 
 it('sculpts a dream once, however often it is wanted', async () => {
   const { sculpt, cache } = setUp(2)
-  const first = cache.borrow('aqua', 'high')
-  const second = cache.borrow('aqua', 'high')
+  const first = cache.borrow('aqualot', 'high')
+  const second = cache.borrow('aqualot', 'high')
   expect(await first.model).toBe(await second.model)
   first.giveBack()
   second.giveBack()
-  expect(cache.has('aqua', 'high')).toBe(true)
-  expect(cache.has('aqua', 'low')).toBe(false)
+  expect(cache.has('aqualot', 'high')).toBe(true)
+  expect(cache.has('aqualot', 'low')).toBe(false)
   expect(sculpt).toHaveBeenCalledTimes(1)
 })
 
 it('frees the one wanted longest ago, but never one on screen', async () => {
   const { freed, cache } = setUp(2)
-  const onScreen = cache.borrow('aqua', 'high')
+  const onScreen = cache.borrow('aqualot', 'high')
   await onScreen.model
   for (const dreamId of ['starbonne', 'city-farm', 'town-hall'] as const) {
     const loan = cache.borrow(dreamId, 'high')
@@ -39,14 +39,14 @@ it('frees the one wanted longest ago, but never one on screen', async () => {
   onScreen.giveBack()
   const next = cache.borrow('race-crew', 'high')
   await next.model
-  expect(freed).toEqual(['starbonne', 'city-farm', 'aqua'])
+  expect(freed).toEqual(['starbonne', 'city-farm', 'aqualot'])
 })
 
 it('forgets a failure, so asking again can succeed', async () => {
   const { sculpt, cache } = setUp(2)
   sculpt.mockRejectedValueOnce(new Error('offline'))
-  const failed = cache.borrow('aqua', 'high')
+  const failed = cache.borrow('aqualot', 'high')
   await expect(failed.model).rejects.toThrow('offline')
   failed.giveBack()
-  await expect(cache.borrow('aqua', 'high').model).resolves.toBeTruthy()
+  await expect(cache.borrow('aqualot', 'high').model).resolves.toBeTruthy()
 })

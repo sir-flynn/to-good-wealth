@@ -42,9 +42,9 @@ func (r *Room) nextTime(card *game.Card) time.Duration {
 		return r.timings.BotNext
 	case card.Approach != nil && card.Approach.Reveal != nil:
 		return r.thinkTime() // what a stranger was really up to takes as long to read as a new card
-	case card.Publicity != nil && card.Publicity.Outcome != nil && r.manyBots():
+	case answered(card) && r.manyBots():
 		return r.timings.BotAnswerMany
-	case card.Publicity != nil && card.Publicity.Outcome != nil:
+	case answered(card):
 		return r.timings.BotAnswer
 	}
 	return r.timings.BotNext

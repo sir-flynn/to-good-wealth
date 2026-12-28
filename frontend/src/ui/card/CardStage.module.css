@@ -28,6 +28,28 @@
   }
 }
 
+/* The longest story there is comes with the longest answers. */
+@media (max-height: 860px) {
+  .long {
+    font-size: 15px;
+    line-height: 1.4;
+  }
+}
+
+/* On a short phone every word is a little smaller, and the rule and the clock come before the story of how it began, which gives nothing away. */
+@media (max-height: 500px), (orientation: portrait) and (max-height: 760px) {
+  .opening {
+    order: 1;
+  }
+}
+
+@media (orientation: portrait) and (max-height: 760px) {
+  .long {
+    font-size: 14px;
+    line-height: 1.35;
+  }
+}
+
 /* A phone held sideways has to fit a question from the press and all three answers, or why to stay at a hotel and what it costs. */
 @media (max-height: 500px) {
   .question {

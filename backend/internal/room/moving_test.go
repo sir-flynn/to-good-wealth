@@ -36,7 +36,7 @@ func finished(t *testing.T, m *Manager) (host, guest *Session, hostView, guestVi
 	guest, err = m.Join(hostView.state().Code, "Ben", guestView)
 	must(t, err)
 	must(t, host.AddBot())
-	must(t, host.SetDream("aqua"))
+	must(t, host.SetDream("aqualot"))
 	must(t, host.SetPiece("yacht", hostView.state().Players[0].Colour))
 	must(t, host.Start())
 	must(t, host.room.locked(func() error {
@@ -89,7 +89,7 @@ func TestARematchMovesToTheNewerRelease(t *testing.T) {
 			t.Fatalf("the new room is in %s with %d players", state.Phase, len(state.Players))
 		}
 		me := again.player(state.HostID)
-		if me.Name != "Ada" || me.DreamID != "aqua" || me.Piece != "yacht" || !me.Connected {
+		if me.Name != "Ada" || me.DreamID != "aqualot" || me.Piece != "yacht" || !me.Connected {
 			t.Fatalf("the host arrived as %+v", me)
 		}
 		_, err = newer.Rejoin(guestSeat.Code, guestSeat.Token, &fakeClient{})

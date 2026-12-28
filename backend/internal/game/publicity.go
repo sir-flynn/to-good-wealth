@@ -96,7 +96,7 @@ type owed struct {
 func (g *Game) becomeKnown(p *Player) {
 	style, why := p.image()
 	about := content().publicity.Styles[style]
-	p.Fame = &Fame{Reputation: startReputation, Style: style, Name: about.Name, About: about.About, Why: why, Since: g.state.TurnNo, Past: []Appearance{}}
+	p.Fame = &Fame{Reputation: startReputation - p.markAgainst(), Style: style, Name: about.Name, About: about.About, Why: why, Since: g.state.TurnNo, Past: []Appearance{}}
 }
 
 // ready tells whether a situation can happen to this player.
@@ -142,7 +142,17 @@ func (g *Game) invite(p *Player, space *Space) {
 	g.show(p, card)
 }
 
-func (c *Card) unanswered() bool { return c.Publicity != nil && c.Publicity.Outcome == nil }
+func (c *Card) unanswered() bool {
+	return c.Publicity != nil && c.Publicity.Outcome == nil || c.Craze != nil && c.Craze.Outcome == nil
+}
+
+// markAgainst is what people have not forgotten about somebody by the time they get their dream.
+func (p *Player) markAgainst() int {
+	if p.Craze == nil {
+		return 0
+	}
+	return p.Craze.Mark
+}
 
 func (g *Game) answer(p *Player, option int) error {
 	card := g.state.Card
@@ -151,11 +161,22 @@ func (g *Game) answer(p *Player, option int) error {
 		return refuse("nobody is waiting for an answer")
 	case p.ID != g.state.TurnID:
 		return refuse("they did not ask you")
+	case card.Craze != nil:
+		return g.answerCraze(p, option)
 	case option < 0 || option >= len(card.Publicity.Answers):
 		return refuse("choose one of the answers")
 	}
 	g.respond(p, option, g.spotlight.hows[option], g.spotlight.results[option])
 	return nil
+}
+
+// leaveUnanswered is for somebody who ends the turn with a question still open.
+func (g *Game) leaveUnanswered(p *Player) {
+	if g.state.Card.Craze != nil {
+		g.stopCraze(p)
+		return
+	}
+	g.stayQuiet(p)
 }
 
 // stayQuiet is what happens to somebody who will not answer. It is an answer.

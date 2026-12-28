@@ -32,7 +32,7 @@ export function composeFinish(gl: WebGLRenderer, scene: Scene, camera: Perspecti
   const picture = new ScenePass(scene, camera, Boolean(ao), oversample > 1 ? Math.min(samples, mostSamples(gl)) : undefined)
   const crisp = oversample > 1 ? new CrispPass() : null
   const occlusion = ao ? new OcclusionPass(camera, ao) : null
-  // light is worked out from exact distances, which a few graphics cards cannot store
+  // light and distance are kept finer than a screen's own colours, which a few graphics cards cannot do
   const light = ao && lighting === 'cinematic' && gl.extensions.has('EXT_color_buffer_float') && new LightPass(camera, picture.target)
   const grade = new ShaderPass(gradeFor(lighting))
   const steps = [

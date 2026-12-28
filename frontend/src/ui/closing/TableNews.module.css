@@ -1,4 +1,4 @@
-/* The one panel in the game that is lit up, because it is the one everybody has been playing for. */
+/* The one sort of panel that is lit up, because it changes the game for everybody. */
 .won {
   display: flex;
   align-items: center;
@@ -30,6 +30,10 @@
   gap: 8px;
 }
 
+.about {
+  line-height: 1.4;
+}
+
 .facts li {
   display: grid;
   grid-template-columns: 52px 1fr;
@@ -54,6 +58,7 @@
     font-size: 18px;
   }
 
+  .about,
   .facts li {
     font-size: 15px;
   }

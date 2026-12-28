@@ -49,9 +49,10 @@ vec3 lift = vec3(0.);
 float worn = 0., thin = 0.;
 {
   vec3 at = vLocal * uGrain, out3 = normalize(vLocalNormal);
-  float pixel = length(fwidth(at));
+  // the lake, seen by an eye below it, blurs whatever is finer than this
+  float pixel = length(fwidth(at)) * (cameraPosition.y < 0. ? 2.5 : 1.);
   bool upward = abs(out3.y) > .7;
-  if (pattern == 1 || pattern >= 8) {
+  if (pattern == 1 || pattern == 8 || pattern == 9) {
     if (pattern == 8 && upward) {
       // flagstones, each row laid half a stone along from the last
       vec2 flags = at.xz / vec2(.56, .38);
@@ -123,7 +124,7 @@ float worn = 0., thin = 0.;
     caustic = mix(1., .62 + 1.5 * min(light, 1.3), clear);
     diffuseColor.rgb = vColor.rgb * .7 * mix(vec3(.62, .7, .86), vec3(1.05, 1.12, 1.1), clamp(caustic * .5, 0., 1.));
   }
-  else if (pattern == 0 && vSurface.x > .55 && vSurface.y < .2) {
+  else if ((pattern == 0 || pattern == 10) && vSurface.x > .55 && vSurface.y < .2) {
     float coarse = visible(30., pixel), fine = visible(90., pixel);
     if (coarse > 0.) {
       vec4 n = rising(at * 30.);

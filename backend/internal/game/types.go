@@ -220,6 +220,7 @@ type Player struct {
 	Fame      *Fame    `json:"fame,omitempty"`      // their public life, once they have their dream
 	DreamTurn int      `json:"dreamTurn,omitempty"` // when they bought it
 
+	Craze  *Craze  `json:"craze,omitempty"` // their fifteen minutes of fame, once the first card has come
 	Missed *Missed `json:"missed,omitempty"`
 
 	habits habits // this turn's, for the bank to judge at the start of the next
@@ -305,6 +306,9 @@ type Card struct {
 
 	Partner   *Partner   `json:"partner,omitempty"` // on a meeting
 	Publicity *Publicity `json:"publicity,omitempty"`
+
+	Craze *CrazeCard `json:"craze,omitempty"`
+	Saved int        `json:"saved,omitempty"` // what the legacy took off this bill or setback, which Cost already leaves out
 }
 
 // Partner is somebody a player has met, is seeing or has married. What they are really like stays with the engine until the wedding.
@@ -366,6 +370,72 @@ type Appearance struct {
 	Title  string `json:"title"`
 	Change int    `json:"change"`
 	Lesson string `json:"lesson"`
+}
+
+// Craze is a player's fifteen minutes of fame: the thing they are famous for, how long it has lasted and how it ended.
+type Craze struct {
+	Name    string      `json:"name"`
+	Caption string      `json:"caption"`
+	Minutes int         `json:"minutes"`           // 15, 30, 60, or 120 for good
+	Left    int         `json:"left"`              // turns still to use
+	Spoiled bool        `json:"spoiled,omitempty"` // they signed a bad offer
+	Ended   string      `json:"ended,omitempty"`   // home, faded, kept, sold, given, righted or silent
+	Mark    int         `json:"mark,omitempty"`    // off their reputation on the day they get their dream
+	Past    []CrazeTurn `json:"past"`
+
+	story crazeStory
+	rung  int
+	quiet string // what is being said, once they have signed a bad offer
+}
+
+type CrazeTurn struct {
+	Title   string `json:"title"`
+	Chose   string `json:"chose"`
+	Doubled bool   `json:"doubled"`
+}
+
+// CrazeCard is one turn of fame. Nothing here says which answer doubles the time until one has been given.
+type CrazeCard struct {
+	Step    int           `json:"step"` // 1 to 4
+	How     string        `json:"how"`  // the rule, or a hint; empty on the last card
+	Ladder  []CrazeRung   `json:"ladder"`
+	Answers []CrazeAnswer `json:"answers"`
+	Outcome *CrazeOutcome `json:"outcome,omitempty"`
+}
+
+type CrazeRung struct {
+	Minutes int    `json:"minutes"`
+	Name    string `json:"name"`
+	Worth   string `json:"worth"`
+}
+
+type CrazeAnswer struct {
+	Label  string `json:"label"`
+	Detail string `json:"detail"`
+	Cash   int    `json:"cash"` // below zero, it costs
+}
+
+type CrazeOutcome struct {
+	Chosen  int    `json:"chosen"` // -1 for not answering
+	Before  int    `json:"before"` // the clock, and what it says now
+	Minutes int    `json:"minutes"`
+	Doubled bool   `json:"doubled"`
+	Spoiled bool   `json:"spoiled,omitempty"`
+	Text    string `json:"text"`
+	Why     string `json:"why"`
+	Ending  string `json:"ending,omitempty"` // the last word on something that never lasted
+}
+
+// Legacy is what somebody gave to the whole table. It outlives them leaving.
+type Legacy struct {
+	Name   string `json:"name"`
+	Line   string `json:"line"`
+	By     string `json:"by"`
+	ByID   string `json:"byId"`
+	Colour string `json:"colour"`
+	Turn   int    `json:"turn"`
+	Worth  int    `json:"worth"` // what it could have been sold for
+	Saved  int    `json:"saved"` // so far, for everybody together
 }
 
 // Residency is a long stay in a hotel: on offer on a card, under way, or over. The bill comes every payday, whatever the month leads to.
@@ -581,6 +651,7 @@ type Score struct {
 	DreamTurn  int    `json:"dreamTurn,omitempty"`
 	Stamps     int    `json:"stamps"`
 	Reputation int    `json:"reputation"`
+	Lasting    int    `json:"lasting"` // for a legacy
 	Total      int    `json:"total"`
 	Style      string `json:"style,omitempty"`
 }
@@ -614,6 +685,7 @@ type State struct {
 	Rates     *Rates     `json:"rates"`   // nil in the lobby
 	Closing   *Closing   `json:"closing"` // nil until somebody has their dream
 	Scores    []Score    `json:"scores"`  // best first; empty until then
+	Legacy    *Legacy    `json:"legacy"`  // nil unless somebody has changed the rules
 }
 
 // Action is a move sent by a player. Which fields matter depends on Type.

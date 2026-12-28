@@ -33,6 +33,25 @@
   pointer-events: auto;
 }
 
+/* A long story, with three answers side by side below it. The bar beside it gives up the race, so that every tool can still be reached. */
+.layout:has(.roomy) {
+  --roomy: calc(min(76vw, 580px) + var(--safe-right));
+  --race-bars: none;
+}
+
+.layout:has(.roomy) .top {
+  max-width: calc(100% - var(--roomy) - var(--safe-left));
+}
+
+.roomy {
+  width: var(--roomy);
+}
+
+/* A little more for a gift, which has more to say than most and still needs the whole board in view. */
+.gift {
+  width: calc(min(48vw, 400px) + var(--safe-right));
+}
+
 .bar {
   display: flex;
   flex: none;

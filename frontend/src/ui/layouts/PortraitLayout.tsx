@@ -5,6 +5,7 @@ import { useCover } from '../../scene/useCover'
 import { Icon } from '../common/Icon'
 import { GoalLine } from '../closing/GoalLine'
 import { Tools } from '../common/Tools'
+import { useLongRead } from '../craze/useLongRead'
 import { DreamReady } from '../money/DreamReady'
 import { MoneyButton } from '../money/MoneyButton'
 import { PassportButton } from '../passport/PassportButton'
@@ -21,6 +22,7 @@ export function PortraitLayout({ state, me, moving, open }: LayoutProps) {
   const hidden = folded === moment
   const sheet = useRef<HTMLDivElement>(null)
   useCover(sheet)
+  const long = useLongRead(state, me, moving)
 
   return (
     <div className={styles.layout}>
@@ -31,7 +33,7 @@ export function PortraitLayout({ state, me, moving, open }: LayoutProps) {
         </header>
         <GoalLine state={state} me={me} open={open} />
       </div>
-      <div ref={sheet} className={styles.sheet}>
+      <div ref={sheet} className={`${styles.sheet} ${long ? styles.roomy : ''}`}>
         <button
           type="button"
           className={styles.fold}

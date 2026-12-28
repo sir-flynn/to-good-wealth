@@ -7,8 +7,8 @@ export type Seats = (DreamId | null)[]
 /** The dream being looked at closely, and the plot it is shown on. */
 export interface Viewing { dreamId: DreamId; plot: number }
 
-/** Aqua is far too large for a plot. She always lies at anchor beyond the board, and when she is in play her plot has a berth. */
-export const AT_SEA: DreamId = 'aqua'
+/** Aqualot is far too large for a plot. She always lies at anchor beyond the board, and when she is in play her plot has a berth. */
+export const AT_SEA: DreamId = 'aqualot'
 
 /** What stands round the board before there is a game. */
 const WELCOME: Seats = ['vegas-modest', 'lake-cabin', 'starbonne', 'invisible-house', 'finca-cortesin', 'alpine-winter']

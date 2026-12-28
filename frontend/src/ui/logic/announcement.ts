@@ -2,6 +2,7 @@ import type { GameState } from '../../net/protocol'
 import { money } from '../../net/money'
 import { cashNeeded } from './cardMoney'
 import { cardMoves } from './cardMoves'
+import { crazeAnnouncement } from './craze'
 import { rolled } from './dice'
 import { sellerHindsight, sellerNews } from './haggling'
 import { hardshipOf } from './hardship'
@@ -18,6 +19,7 @@ function reach(state: GameState, myId: string): string {
 function cardNews(state: GameState, myId: string, name: string): string {
   const { card, lastRoll } = state
   if (!card) return ''
+  if (card.craze) return crazeAnnouncement(state, myId)
   const mine = state.turnId === myId
   const taken = mine && takenCopy(card, myId)
   if (!mine && card.kind === 'dream' && card.taken) return `${name} won their dream, ${card.title}. The game goes on, and the most points at the end wins.`

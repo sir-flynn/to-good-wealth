@@ -1,5 +1,6 @@
 import type { GameState, Outcome, Player, Score, StyleId } from '../../net/protocol'
 import { isLastRound } from './closing'
+import { inSentence } from './craze'
 import { listOf, plural } from './words'
 
 export const signed = (change: number) => (change > 0 ? `+${change}` : `${change}`)
@@ -22,10 +23,10 @@ export function closingNews({ closing, players }: GameState): string {
 }
 
 /** Where somebody's points came from. */
-export function scoreLine({ dream, freedom, stamps, reputation }: Score, state?: GameState, player?: Player): string {
-  const parts = [dream > 0 ? `${dream} for the dream` : '', reputation > 0 ? `${reputation} for reputation` : '', stamps > 0 ? `${stamps} for stamps` : '', freedom > 0 ? `${freedom} for leaving The Grind` : '']
+export function scoreLine({ dream, freedom, stamps, reputation, lasting = 0 }: Score, state: GameState, player?: Player): string {
+  const parts = [dream > 0 ? `${dream} for the dream` : '', reputation > 0 ? `${reputation} for reputation` : '', stamps > 0 ? `${stamps} for stamps` : '', freedom > 0 ? `${freedom} for leaving The Grind` : '', lasting > 0 && state.legacy ? `${lasting} for ${inSentence(state.legacy.name)}` : '']
   const line = listOf(parts.filter(Boolean))
-  return line || (state && player ? 'Still in The Grind' : 'Nothing yet')
+  return line || (player ? 'Still in The Grind' : 'Nothing yet')
 }
 
 export const STYLE_NAMES: Record<StyleId, string> = {

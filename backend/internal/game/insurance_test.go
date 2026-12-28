@@ -221,7 +221,7 @@ func grindOn(t *testing.T, g *Game, seed uint64, months float64, take func(*Play
 // Judging each quote should beat both taking them all and taking none, for rich and poor alike.
 func TestJudgingCoverPays(t *testing.T) {
 	const lives = 10_000
-	ways := []struct {
+	habits := []struct {
 		name string
 		take func(*Player) bool
 	}{
@@ -229,35 +229,37 @@ func TestJudgingCoverPays(t *testing.T) {
 		{"always", func(*Player) bool { return true }},
 		{"judged", func(p *Player) bool { _, ok := botCover(p); return ok }},
 	}
-	for _, who := range []struct {
+	people := []struct {
 		name   string
 		months float64
-	}{{"poor", 0.2}, {"rich", 6}} {
-		t.Run(who.name, func(t *testing.T) {
-			t.Parallel()
-			left := make([]int, len(ways))
-			t.Run("lives", func(t *testing.T) { // which waits for all of them
-				for i, way := range ways {
-					t.Run(way.name, func(t *testing.T) {
-						t.Parallel()
-						g := newBotGame(t, 1, 2)
-						must(t, g.Start("p0"))
-						total, sunk := 0, 0
-						for seed := range uint64(lives) {
-							worth, broke := grindOn(t, g, seed, who.months, way.take)
-							if total += worth; broke {
-								sunk++
-							}
+		worth  [3]int
+	}{{name: "poor", months: 0.2}, {name: "rich", months: 6}}
+	t.Run("lives", func(t *testing.T) { // the group waits for all of them
+		for w := range people {
+			who := &people[w]
+			for i, habit := range habits {
+				t.Run(who.name+" "+habit.name, func(t *testing.T) {
+					t.Parallel()
+					g := newBotGame(t, 1, 2)
+					must(t, g.Start("p0"))
+					total, sunk := 0, 0
+					for seed := range uint64(lives) {
+						worth, broke := grindOn(t, g, seed, who.months, habit.take)
+						total += worth
+						if broke {
+							sunk++
 						}
-						left[i] = total / lives
-						t.Logf("left with %d; fresh starts %d of %d", left[i], sunk, lives)
-					})
-				}
-			})
-			if never, always, judged := left[0], left[1], left[2]; judged <= never || judged <= always {
-				t.Errorf("judging quotes does not pay: never %d, always %d, judged %d", never, always, judged)
+					}
+					who.worth[i] = total / lives
+					t.Logf("worth %d; fresh starts %d of %d", who.worth[i], sunk, lives)
+				})
 			}
-		})
+		}
+	})
+	for _, who := range people {
+		if judged := who.worth[2]; judged <= who.worth[0] || judged <= who.worth[1] {
+			t.Errorf("%s: judging quotes does not pay", who.name)
+		}
 	}
 }
 

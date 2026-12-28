@@ -39,6 +39,7 @@ type simResult struct {
 	turnsPerPlayer int
 	winningTerms   terms
 	winningSeat    int
+	winnerID       string
 	firstWon       bool // the first to their dream also had the most points
 	dreams         int
 	styles         []string
@@ -46,6 +47,7 @@ type simResult struct {
 	married        int
 	picks          map[terms]int
 	escapeTurns    []int
+	crazes         []string // how each fifteen minutes of fame ended, or "" for one cut off by the end of the game
 }
 
 func newBotGame(t *testing.T, seed uint64, players int) *Game {
@@ -60,6 +62,12 @@ func newBotGame(t *testing.T, seed uint64, players int) *Game {
 
 func playBots(t *testing.T, seed uint64, players int) simResult {
 	t.Helper()
+	return playBotsWith(t, seed, players, func(*Game) {})
+}
+
+// playBotsWith looks at the game before every move, and may change it.
+func playBotsWith(t *testing.T, seed uint64, players int, look func(*Game)) simResult {
+	t.Helper()
 	g := newBotGame(t, seed, players)
 	res := simResult{picks: map[terms]int{}}
 	for _, p := range g.state.Players {
@@ -68,8 +76,9 @@ func playBots(t *testing.T, seed uint64, players int) simResult {
 		res.picks[termsOf(d)]++
 	}
 	must(t, g.Start("p0"))
-	escaped := map[string]bool{}
+	escaped, famous := map[string]bool{}, map[*Craze]bool{}
 	for g.inPlay() && g.state.TurnNo <= players*simTurnsPerPlayer {
+		look(g)
 		id := g.Pending()[0]
 		a := g.BotAction(id)
 		if err := g.Apply(id, a); err != nil {
@@ -79,11 +88,17 @@ func playBots(t *testing.T, seed uint64, players int) simResult {
 			escaped[id] = true
 			res.escapeTurns = append(res.escapeTurns, g.state.TurnNo/players)
 		}
+		if x := g.player(id).Craze; x != nil {
+			famous[x] = true
+		}
+	}
+	for x := range famous {
+		res.crazes = append(res.crazes, x.Ended)
 	}
 	res.turnsPerPlayer = g.state.TurnNo / players
 	if g.state.Phase == phaseOver {
 		res.won, res.winningTerms = true, termsOf(*g.dream(g.player(g.state.WinnerID).DreamID))
-		res.winningSeat = g.indexOf(g.state.WinnerID)
+		res.winningSeat, res.winnerID = g.indexOf(g.state.WinnerID), g.state.WinnerID
 		res.dreams = 0
 		first := 0
 		for _, p := range g.state.Players {
@@ -121,6 +136,7 @@ func TestBotGamesAreBalanced(t *testing.T) {
 			firsts, dreams, married := 0, 0, 0
 			styles := map[string]int{}
 			var reputations []int
+			crazes, endings := 0, map[string]int{}
 			for seed := range uint64(games) {
 				r := playBots(t, seed, players)
 				turns = append(turns, r.turnsPerPlayer)
@@ -139,6 +155,13 @@ func TestBotGamesAreBalanced(t *testing.T) {
 				dreams += r.dreams
 				married += r.married
 				reputations = append(reputations, r.reputations...)
+				if len(r.crazes) > 1 {
+					t.Fatalf("seed %d: two crazes in one game", seed)
+				}
+				for _, how := range r.crazes {
+					crazes++
+					endings[how]++
+				}
 				for _, s := range r.styles {
 					styles[s]++
 				}
@@ -148,6 +171,10 @@ func TestBotGamesAreBalanced(t *testing.T) {
 				won, games, mid, turns[games/10], turns[games*9/10], median(escapes))
 			t.Logf("first to a dream won %d%%; dreams a game %.1f; marriages %.1f; styles %v; reputation median %d, p10 %d, p90 %d",
 				firsts*100/games, float64(dreams)/float64(games), float64(married)/float64(games), styles, median(reputations), reputations[len(reputations)/10], reputations[len(reputations)*9/10])
+			t.Logf("somebody became famous in %.1f%% of games: %v", float64(crazes)*100/float64(games), endings)
+			if crazes*100 < games*20 || crazes*100 > games*27 {
+				t.Errorf("fifteen minutes of fame came in %d of %d games, want 20 to 27%%", crazes, games)
+			}
 			if won*100 < games*98 {
 				t.Errorf("too many stalled games: only %d of %d were won", won, games)
 			}

@@ -34,6 +34,8 @@ export function takenCopy(card: Card, myId: string): string | null {
       return 'You are seeing each other. You will find out more at each payday.'
     case 'publicity':
       return card.publicity?.outcome ? `${reputationNews(card.publicity.outcome)} ${card.publicity.outcome.text}` : null
+    case 'craze':
+      return null // it says what came of it itself
     case 'residency':
       return 'You have moved in. The first month is paid for, and you can check out at the start of any turn after your next payday.'
     default:

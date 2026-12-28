@@ -13,6 +13,7 @@ const spot = { ring: 'inner', pos: 3 } as const
 const EVERY: Celebration[] = [
   { kind: 'payday', spot, mine: true }, { kind: 'stamp', spot, mine: true }, { kind: 'deal', spot, colour: '#9DB8AE', marked: true, mine: true },
   { kind: 'setback', spot, mine: true }, { kind: 'bell', spot, mine: true }, { kind: 'escape', from: spot, colour: '#9DB8AE', mine: true },
+  { kind: 'flashes', spot, mine: true }, { kind: 'legacy', mine: true },
   { kind: 'dream', dreamId: 'lake-cabin', mine: true }, { kind: 'win', mine: true },
 ]
 const STEP = 1 / 30
@@ -80,15 +81,41 @@ describe('the stage', () => {
     expect(most).toBeLessThanOrEqual(budgetFor(level).room)
   })
 
-  it('opens at most three fireworks in any second, with everything going on at once', () => {
+  it('opens at most three fireworks or flashbulbs in any second, with everything going on at once', () => {
     const stage = setUp()
     const opened: number[] = []
     const spark = stage.spark.bind(stage)
     stage.spark = one => { if (one.shape === 'glow') opened.push(stage.now + (one.wait ?? 0)); spark(one) }
     for (const celebration of EVERY) perform(stage, celebration)
     finish(stage)
-    expect(opened.length).toBeGreaterThan(15)
-    for (const from of opened) expect(opened.filter(at => at >= from && at < from + 1).length).toBeLessThanOrEqual(3)
+    const moments = [...new Set(opened)] // a flashbulb is two lights in one
+    expect(moments.length).toBeGreaterThan(15)
+    for (const from of moments) expect(moments.filter(at => at >= from && at < from + 1).length).toBeLessThanOrEqual(3)
+  })
+
+  it.each([true, false])('sets off at most two flashbulbs in any second, however many bursts there are (mine: %s)', mine => {
+    const stage = setUp()
+    const opened: number[] = []
+    const spark = stage.spark.bind(stage)
+    stage.spark = one => { opened.push(stage.now + (one.wait ?? 0)); spark(one) }
+    for (let i = 0; i < 3; i++) perform(stage, { kind: 'flashes', spot, mine })
+    finish(stage)
+    const moments = [...new Set(opened)]
+    expect(moments.length).toBeGreaterThan(3)
+    for (const from of moments) expect(moments.filter(at => at >= from && at < from + 1).length).toBeLessThanOrEqual(2)
+  })
+
+  it('lights the landmark and every space that costs half, and has fireworks once the bells are done', () => {
+    const stage = setUp()
+    const patches = vi.spyOn(stage, 'patch')
+    const sparks = vi.spyOn(stage, 'spark')
+    perform(stage, { kind: 'legacy', mine: false })
+    const kinds = patches.mock.calls.map(([{ kind }]) => kind)
+    expect(kinds.filter(kind => kind === 'ripple')).toHaveLength(3)
+    expect(kinds.filter(kind => kind === 'tile')).toHaveLength(5)
+    expect(sparks.mock.calls.some(([{ shape }]) => shape === 'glow')).toBe(false)
+    expect(finish(stage)).toBeGreaterThan(7)
+    expect(sparks.mock.calls.filter(([{ shape }]) => shape === 'glow').length).toBeGreaterThan(4)
   })
 
   it('keeps still for players who have asked for less motion', () => {

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math/rand/v2"
 	"slices"
+	"sync"
 	"testing"
 )
 
@@ -29,6 +30,7 @@ func checkInvariants(t *testing.T, g *Game) {
 		}
 	}
 	checkBoard(t, g)
+	checkLegacy(t, g)
 	if (s.Phase == phaseCard) != (len(s.Waiting) > 0) || (s.Phase == phaseCard && s.Card == nil) {
 		t.Fatalf("phase %s with card %v and waiting %v", s.Phase, s.Card, s.Waiting)
 	}
@@ -115,6 +117,7 @@ func checkPlayer(t *testing.T, p *Player) {
 	}
 	checkDear(t, p)
 	checkCover(t, p)
+	checkCraze(t, p)
 	if f := p.Fame; f != nil && (f.Reputation < 0 || f.Reputation > topReputation || f.Past == nil || len(f.Past) > maxAppearances || p.Ring != ringOuter) {
 		t.Fatalf("impossible public life: %+v", f)
 	}
@@ -174,6 +177,14 @@ func snapshot(t *testing.T, g *Game) string {
 }
 
 func TestRandomPlayKeepsTheRules(t *testing.T) {
+	endings := sync.Map{}
+	t.Cleanup(func() { // once every game is over
+		for _, how := range []string{crazeHome, crazeFaded, crazeKept, crazeSold, crazeGiven, crazeRight, crazeSilent} {
+			if _, seen := endings.Load(how); !seen && !t.Failed() {
+				t.Errorf("no game ended somebody's fame with %q", how)
+			}
+		}
+	})
 	for seed := range uint64(24) {
 		t.Run(fmt.Sprintf("seed %d", seed), func(t *testing.T) {
 			t.Parallel()
@@ -185,6 +196,7 @@ func TestRandomPlayKeepsTheRules(t *testing.T) {
 				if !g.inPlay() {
 					break
 				}
+				strikeAgain(rng, g, &endings)
 				id := g.state.Players[rng.IntN(len(g.state.Players))].ID
 				if rng.IntN(4) > 0 {
 					id = g.Pending()[0]
@@ -217,6 +229,7 @@ func TestRandomPlayKeepsTheRules(t *testing.T) {
 func TestIdlePlayersNeverBlockOrSpend(t *testing.T) {
 	g := newBotGame(t, 5, 3)
 	must(t, g.Start("p0"))
+	g.craze.struck = "p0"
 	for range 3_000 {
 		if !g.inPlay() {
 			return
@@ -228,7 +241,7 @@ func TestIdlePlayersNeverBlockOrSpend(t *testing.T) {
 			continue
 		}
 		must(t, g.Apply(id, g.IdleAction(id)))
-		if len(p.Holdings) > 0 || slices.ContainsFunc(p.Stamps, func(s Stamp) bool { return s.PlaceID == "" }) {
+		if len(p.Holdings) > 0 || slices.ContainsFunc(p.Stamps, func(s Stamp) bool { return s.PlaceID == "" && s.Name != stampFamous }) {
 			t.Fatal("an absent player spent by choice")
 		}
 	}

@@ -25,7 +25,7 @@ const cabin = (aft: number, fore: number, half: number): PlanPoint[] => [
   [aft, half], [fore - 1.8, half], [fore - 0.5, half * 0.7], [fore, half * 0.3], [fore, -half * 0.3], [fore - 0.5, -half * 0.7], [fore - 1.8, -half], [aft, -half],
 ]
 
-/** The boat that runs guests out to Aqua, in her own white, teak and dark glass, with her bow that leans back. */
+/** The boat that runs guests out to Aqualot, in her own white, teak and dark glass, with her bow that leans back. */
 export function tender(s: Sculptor, detail: Detail): void {
   const high = detail === 'high'
   hull(s, shape, [

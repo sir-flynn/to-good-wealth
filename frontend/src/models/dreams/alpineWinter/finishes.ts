@@ -3,11 +3,12 @@ import type { Capping } from '../../kit/buildings/roofs'
 import type { Covering } from '../../kit/buildings/slope'
 
 const stone = { pattern: PATTERN.stone }
+const snowy = { pattern: PATTERN.snow }
 
-export const snow = finish('#ece6ef', 0.85)
-export const snowShade = finish('#d3c9dd', 0.85)
-export const snowCut = finish('#b3a3c4', 0.9)
-export const trackLine = finish('#a99bbf', 0.95)
+export const snow = finish('#ece6ef', 0.85, snowy)
+export const snowShade = finish('#d3c9dd', 0.85, snowy)
+export const snowCut = finish('#b3a3c4', 0.9, snowy)
+export const trackLine = finish('#a99bbf', 0.95, snowy)
 export const rock = finish('#917f95', 0.95)
 export const rockDark = finish('#776680', 0.95)
 export const castleStone = finish('#a08d8f', 0.9, stone)

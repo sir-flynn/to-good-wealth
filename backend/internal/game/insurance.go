@@ -52,7 +52,7 @@ func (p *Player) businesses() []Holding {
 }
 
 // hazards lists what a plan would cover this player for, and how many spaces on the board can cause it.
-func (pl plan) hazards(p *Player) (found []hazard, spaces int) {
+func (g *Game) hazards(p *Player, pl plan) (found []hazard, spaces int) {
 	c := content()
 	switch pl.Kind {
 	case planIncome:
@@ -71,7 +71,8 @@ func (pl plan) hazards(p *Player) (found []hazard, spaces int) {
 	}
 	for _, b := range c.bills {
 		if slices.Contains(pl.Covers, b.Title) {
-			found = append(found, hazard{1 / float64(len(c.bills)), b.Cost})
+			due, _ := g.billCost(b.Cost)
+			found = append(found, hazard{1 / float64(len(c.bills)), due})
 		}
 	}
 	return found, 3
@@ -81,7 +82,7 @@ func payout(loss, excess, limit int) int { return min(limit, max(0, loss-excess)
 
 // price works out a quote for this player, or none if the plan could never pay them anything.
 func (g *Game) price(p *Player, pl plan) *Quote {
-	hazards, spaces := pl.hazards(p)
+	hazards, spaces := g.hazards(p, pl)
 	worst := 0
 	for _, h := range hazards {
 		worst = max(worst, h.loss)

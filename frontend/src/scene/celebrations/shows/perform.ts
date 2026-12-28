@@ -5,7 +5,9 @@ import { bell } from './bell'
 import { deal } from './deal'
 import { overADream, overTheBay } from './display'
 import { escape } from './escape'
+import { flashes } from './flashes'
 import { groundOf } from './ground'
+import { legacy } from './legacy'
 import { payday } from './payday'
 import { stamp } from './stamp'
 
@@ -22,6 +24,8 @@ export function perform(stage: Stage, celebration: Celebration) {
     }
     case 'bell': return bell(stage, celebration.spot, mine)
     case 'escape': return escape(stage, celebration.from, celebration.colour, mine)
+    case 'flashes': return flashes(stage, celebration.spot, mine)
+    case 'legacy': return legacy(stage)
     case 'dream': return overADream(stage, celebration.dreamId, mine)
     case 'win': return overTheBay(stage, mine)
   }

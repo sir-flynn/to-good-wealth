@@ -2,7 +2,7 @@ import { Vector3 } from 'three'
 import { audio } from '../../../audio'
 import type { DreamId } from '../../../net/protocol'
 import { useGame } from '../../../net/store'
-import { AQUA, DREAM_PLOTS } from '../../layout'
+import { AQUALOT, DREAM_PLOTS } from '../../layout'
 import { AT_SEA, seatsIn } from '../../seats'
 import type { Stage } from '../stage/Stage'
 import { type Firework, firework } from './fireworks'
@@ -19,6 +19,10 @@ const ESCAPE: Cue[] = [['peony', 2.6, -0.35, 0.8], ['ring', 3.2, 0.3, 0.86], ['p
 const DREAM: Cue[] = [
   ['willow', 1, 0.3, 0.86], ['peony', 1.9, -0.4, 0.78], ['peony', 2.4, 0.42, 0.8], ['ring', 3.2, -0.3, 0.88], ['peony', 4, 0.3, 0.76], ['peony', 4.5, -0.3, 0.84],
   ['willow', 5.4, -0.34, 0.86], ['willow', 5.9, 0.3, 0.82],
+]
+/** For a change to the rules, once the bells have rung: as good for everybody as it is for whoever made it. */
+const TABLE: Cue[] = [
+  ['ring', 2.6, 0, 0.84], ['peony', 3.4, -0.5, 0.8], ['peony', 3.9, 0.5, 0.82], ['willow', 4.8, -0.2, 0.86], ['ring', 5.6, 0.32, 0.82], ['willow', 6.4, 0.1, 0.86],
 ]
 const WIN: Cue[] = [
   ['peony', 1.8, -0.55, 0.78], ['peony', 2.4, 0.5, 0.8], ['willow', 3.1, 0, 0.86], ['ring', 4, -0.3, 0.84], ['ring', 4.4, 0.34, 0.8], ['peony', 5.1, 0.72, 0.76],
@@ -44,6 +48,11 @@ export function overTheBay(stage: Stage, mine: boolean) {
   if (!mine) sound(stage, 2, 0.4)
 }
 
+export function overTheTable(stage: Stage) {
+  for (const [type, at, across, up] of TABLE) firework(stage, at, () => spread(stage, type, across, stage.outlook.steep ? NEAR_SHORE : up, 0.16))
+  sound(stage, 2.4, 0.4)
+}
+
 function spread(stage: Stage, type: Firework, across: number, up: number, share: number) {
   const at = stage.outlook.aim(across + between(-0.06, 0.06), up, between(34, 46), LOWEST)
   return { type, at, radius: stage.outlook.sized(share, at) }
@@ -63,7 +72,7 @@ export function overADream(stage: Stage, dreamId: DreamId, mine: boolean) {
 }
 
 export function placeOf(dreamId: DreamId): Vector3 {
-  if (dreamId === AT_SEA) return new Vector3(...AQUA.position)
+  if (dreamId === AT_SEA) return new Vector3(...AQUALOT.position)
   const seat = seatsIn(useGame.getState().state).indexOf(dreamId)
   return new Vector3(...DREAM_PLOTS[Math.max(0, seat)].position)
 }

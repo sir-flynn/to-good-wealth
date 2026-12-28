@@ -1,6 +1,8 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import { type Group, MeshPhysicalMaterial, MeshStandardMaterial } from 'three'
+import { wetPiece } from '../../environment/rainwater/wetProp'
+import { wetten } from '../../environment/rainwater/wetten'
 import { useGame } from '../../net/store'
 import { useQuality } from '../../settings/quality'
 import { useSettings } from '../../settings/store'
@@ -16,9 +18,9 @@ export function Dice() {
   const group = useRef<Group>(null)
   const geometry = useMemo(buildDie, [])
   const { surface } = useQuality()
-  const material = useMemo(() => (surface === 'finest'
+  const material = useMemo(() => wetten(surface === 'finest'
     ? new MeshPhysicalMaterial({ vertexColors: true, roughness: 0.42, clearcoat: 0.7, clearcoatRoughness: 0.12 })
-    : new MeshStandardMaterial({ vertexColors: true, roughness: 0.35 })), [surface])
+    : new MeshStandardMaterial({ vertexColors: true, roughness: 0.35 }), wetPiece), [surface])
   useEffect(() => () => geometry.dispose(), [geometry])
   useEffect(() => () => material.dispose(), [material])
 

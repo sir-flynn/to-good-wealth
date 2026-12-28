@@ -1,4 +1,5 @@
 import { CanvasTexture, Color, MeshStandardMaterial, SRGBColorSpace, type Vector3Tuple } from 'three'
+import { wetten } from '../../environment/rainwater/wetten'
 import type { Preset } from '../../settings/quality'
 import { type Pictures, type TextureSet, useTextures } from '../textures/sets'
 import { type CloseUp, closeUp } from './closeUp'
@@ -6,7 +7,7 @@ import type { Finish } from './finishes'
 import { drawIconAtlases } from './icons'
 import { inlaid } from './inlaid'
 import { softenShine } from './softShine'
-import { soaking } from './wetness'
+import { wetDecking, wetPlinth, wetStone } from './wetGround'
 
 export interface BoardMaterials {
   paving: Record<Finish, MeshStandardMaterial>
@@ -17,8 +18,6 @@ export interface BoardMaterials {
   litInlay: MeshStandardMaterial
   /** Lets the pale icons take up some of the lamplight, from 0 by day to 1 at night, so they always read. */
   light: (lamps: number) => void
-  /** Wets the paving, from 0 for dry to 1 for heavy rain. */
-  soak: (wet: number) => void
 }
 
 const PALE_INLAY_GLOW = 0.2
@@ -67,6 +66,8 @@ function createMaterials(surface: Preset['surface'], textures: TextureSet): Boar
     deck: laid('deck', '#a57d86', 0.62),
   }
   const plinth = laid('limestone', '#7d6887', 0.55, false)
+  Object.entries(paving).forEach(([finish, material]) => wetten(material, finish === 'deck' ? wetDecking : wetStone))
+  wetten(plinth, wetPlinth)
   const paleInlay = inlay('#e4d5df', '#f3e7ee', PALE_INLAY_GLOW, 0.5)
   return {
     paving,
@@ -75,7 +76,6 @@ function createMaterials(surface: Preset['surface'], textures: TextureSet): Boar
     darkInlay: inlay('#24132f', '#000000', 0, 0.9),
     litInlay: inlay('#ffb469', '#ffb469', 1.5, 0.5),
     light: lamps => { paleInlay.emissiveIntensity = PALE_INLAY_GLOW * (0.3 + 1.3 * lamps) },
-    soak: soaking([...Object.values(paving), plinth]),
   }
 }
 

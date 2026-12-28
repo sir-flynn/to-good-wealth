@@ -1,5 +1,5 @@
 .bars {
-  display: flex;
+  display: var(--race-bars, flex);
   flex: none;
   flex-direction: column;
   gap: 3px;

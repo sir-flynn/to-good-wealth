@@ -25,6 +25,7 @@ export const TOPICS = [
   { title: 'Think about later', text: 'Your job comes with a pension. Under Money and loans, then Pension and cover, you can put part of your salary away each payday, and your employer adds to it. It grows, but it is locked until you leave The Grind, and until then it buys nothing.' },
   { title: 'Live in a hotel, for a while', text: 'A hotel may offer you a residency. You pay every month until you check out. With a good reason to be there, the first month or two can lead to work or, in The Good Life, to passport stamps. After that you are mostly paying for the towels.' },
   { title: 'Meet somebody, or do not', text: 'On a payday you may meet somebody. See them for a while and you notice things: how they are with money, with secrets and with a crowd. Most of what you notice is typical of them. Marry at the start of any turn, or part. The right person saves you a little now, and a lot of trouble once you are well known. Staying single costs you nothing.' },
+  { title: 'Fifteen minutes of fame', text: 'Now and then somebody at the table becomes famous overnight, for something small. They have three turns to make it last. Taking the money is never foolish. But if they build something and read each offer closely, it can become a business, or change a rule for everybody.' },
   { title: 'Look after your name', text: 'Once you have your dream, people know who you are. Wherever you land, somebody wants an interview, a favour or an explanation. How you have played decides what sort of public figure you are, and the same answer goes down differently from each. Read the card closely: a small detail usually settles it. Your partner and your grown children get noticed too.' },
 ]
 
@@ -36,6 +37,7 @@ export const SPACES: { icon: IconName; text: string }[] = [
   { icon: 'kind:company', text: 'Company. Start a business, grow it, and ring the bell when it joins the stock market. Not every year is a good one.' },
   { icon: 'kind:meeting', text: 'Somebody new. They may turn up on a payday while you are single.' },
   { icon: 'kind:publicity', text: 'In the public eye. Once you have your dream, this is what every space brings.' },
+  { icon: 'kind:craze', text: 'Fifteen minutes. In some games, one player is suddenly famous. For a few turns, people reach them before the board does.' },
   { icon: 'kind:splurge', text: 'Splurge. Pay for a treat and earn a passport stamp. Now and then a hotel asks you to stay for longer.' },
   { icon: 'kind:bill', text: 'Bill. It has to be paid.' },
   { icon: 'kind:giving', text: 'Giving. Give some away if you can spare it. You choose your dice next turn, and people remember it later, once you have your dream and an answer goes badly wrong. Passing costs you nothing.' },

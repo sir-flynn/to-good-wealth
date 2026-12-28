@@ -81,6 +81,7 @@ type library struct {
 	residency   residencyContent
 	romance     romanceContent
 	publicity   publicityContent
+	craze       crazeContent
 }
 
 // content is shared by every game and must never be modified.
@@ -108,6 +109,7 @@ var content = sync.OnceValue(func() *library {
 		residency:   mustRead[residencyContent]("residency"),
 		romance:     mustRead[romanceContent]("romance"),
 		publicity:   mustRead[publicityContent]("publicity"),
+		craze:       mustRead[crazeContent]("craze"),
 	}
 })
 

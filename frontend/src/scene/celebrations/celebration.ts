@@ -11,6 +11,10 @@ export type Celebration = { mine: boolean } & (
   | { kind: 'bell'; spot: Spot }
   /** Leaving The Grind, from a space on the inner ring. */
   | { kind: 'escape'; from: Spot; colour: string }
+  /** Flashbulbs for somebody suddenly famous, or still famous after all. */
+  | { kind: 'flashes'; spot: Spot }
+  /** Somebody has changed the rules for the whole table. */
+  | { kind: 'legacy' }
   | { kind: 'dream'; dreamId: DreamId }
   | { kind: 'win' }
 )

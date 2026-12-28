@@ -5,6 +5,7 @@ import text from '../common/text.module.css'
 import { FameNews } from '../fame/FameNews'
 import { InsuranceNews } from '../insurance/InsuranceNews'
 import { InvestorNews } from '../investor/InvestorNews'
+import { crazeHint } from '../logic/craze'
 import { creditNews } from '../logic/credit'
 import { isCrowded, openDecisions } from '../logic/decisions'
 import { diceChoices, EXTRA_DICE } from '../logic/dice'
@@ -30,6 +31,7 @@ export function RollStage({ me, state, act, busy }: Props) {
   const justEscaped = me.escapedTurn === state.turnNo
   const credit = me.ring === 'inner' && creditNews(me, state)
   const repay = repayHint(me)
+  const famous = crazeHint(me)
   const pension = pensionHint(me)
   // Something to settle takes the place of advice that will still be there next turn.
   const deciding = openDecisions(state, me).length > 0
@@ -54,7 +56,8 @@ export function RollStage({ me, state, act, busy }: Props) {
       {justEscaped && <EscapeNote me={me} />}
       {boosted && <p className={text.note}>{EXTRA_DICE} Choose how many to roll.</p>}
       <RateNews state={state} me={me} />
-      {!deciding && <p className={text.body}>{rollHint(me, state)}</p>}
+      {famous && <p className={text.note}>{famous}</p>}
+      {!deciding && !famous && <p className={text.body}>{rollHint(me, state)}</p>}
       <FameNews state={state} me={me} />
       <PartnerNews state={state} me={me} />
       <HotelNews state={state} me={me} />

@@ -23,7 +23,13 @@ function timeLeft(state: GameState, me: Player): Fact[] {
     : [{ figure: `${most}`, words: `rounds left at most.${over}` }]
 }
 
-const reputation = (points: number): Fact => ({ figure: `${points}`, words: 'reputation. It counts point for point.' })
+/** Saying nothing after a bad offer is remembered on the day somebody gets their dream. */
+const markOf = ({ craze }: Player) => craze?.mark ?? 0
+
+function reputation(points: number, me: Player): Fact {
+  const mark = me.fame?.past.length === 0 ? markOf(me) : 0
+  return { figure: `${points}`, words: `reputation. It counts point for point.${mark > 0 ? ` Saying nothing about that bad offer cost you ${mark}.` : ''}` }
+}
 
 /** For whoever has just won their dream: where they stand, what they can still earn, what is safe and how long there is. */
 export function forTheBuyer(state: GameState, me: Player): Fact[] {
@@ -33,7 +39,7 @@ export function forTheBuyer(state: GameState, me: Player): Fact[] {
   const worth = state.closing?.worth
   return [
     { figure: `${mine.total}`, words: `points, ${placeOf(state, me.id)}${rival ? `. ${rival.name} has ${rival.total}` : ''}.` },
-    reputation(mine.reputation),
+    reputation(mine.reputation, me),
     ...(worth && mine.stamps > 0 ? [{ figure: `${mine.stamps}`, words: `for stamps, ${worth.stamp} each. These are safe.` }] : []),
     ...timeLeft(state, me),
   ]
@@ -49,7 +55,7 @@ function dreamToCome(state: GameState, me: Player, worth: Worth, turns: number):
   if (!dream || !points) return [newStamp(worth, turns)]
   const gap = dreamGap(me, dream)
   if (gap.stamps >= turns || (gap.cash > 0 && turns === 1)) return [newStamp(worth, turns)]
-  const dreamFact = (how: string): Fact => ({ figure: `${points}`, words: `for your dream, and ${worth.reputation} for reputation. ${how}` })
+  const dreamFact = (how: string): Fact => ({ figure: `${points}`, words: `for your dream, and ${worth.reputation - markOf(me)} for reputation. ${how}` })
   if (gap.cash === 0 && gap.stamps === 0) return [dreamFact('You only have to reach it.')]
   const needs = [gap.cash > 0 ? `${shortMoney(gap.cash)} more` : '', gap.stamps > 0 ? plural(gap.stamps, 'more stamp') : ''].filter(Boolean)
   return [dreamFact(`You need ${listOf(needs)}.`), newStamp(worth, turns)]
@@ -70,7 +76,7 @@ function leaving(state: GameState, me: Player, worth: Worth, turns: number): Fac
 function nextStep(state: GameState, me: Player, turns: number): Fact[] {
   const worth = state.closing?.worth
   if (turns === 0) return []
-  if (me.fame) return [reputation(me.fame.reputation)]
+  if (me.fame) return [reputation(me.fame.reputation, me)]
   if (!worth) return []
   return me.ring === 'inner' ? [...leaving(state, me, worth, turns), newStamp(worth, turns)] : dreamToCome(state, me, worth, turns)
 }

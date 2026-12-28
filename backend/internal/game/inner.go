@@ -10,6 +10,9 @@ func (g *Game) moveInner(p *Player, steps int) {
 			paid = g.innerPayday(p)
 		}
 	}
+	if g.crazeTurn(p) {
+		return
+	}
 	g.landInner(p, paid)
 }
 
@@ -65,10 +68,12 @@ func (g *Game) landInner(p *Player, paid int) {
 		g.offerGiving(p, "giving")
 	case kindBill:
 		b := g.decks.bills.draw()
-		g.log(p.ID, fmt.Sprintf("%s paid a bill of %s.", p.Name, pounds(b.Cost)))
-		covered := g.claim(p, b.Title, b.Cost)
-		g.charge(p, b.Cost, b.Title)
-		g.show(p, Card{Kind: kind, Title: b.Title, Body: b.Body, Cost: b.Cost, Covered: covered})
+		due, saved := g.billCost(b.Cost)
+		g.log(p.ID, fmt.Sprintf("%s paid a bill of %s.", p.Name, pounds(due)))
+		g.noteSaving(p, saved, "bill")
+		covered := g.claim(p, b.Title, due)
+		g.charge(p, due, b.Title)
+		g.show(p, Card{Kind: kind, Title: b.Title, Body: b.Body, Cost: due, Covered: covered, Saved: saved})
 	case kindBaby:
 		g.landBaby(p)
 	case kindRedundancy:

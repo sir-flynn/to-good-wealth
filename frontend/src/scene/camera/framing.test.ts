@@ -6,8 +6,8 @@ import { buildHouse } from '../../models/house/build'
 import { buildModel } from '../../models/sculpt/model'
 import { DREAM_PLOTS, GLOBE, HOUSE_POSITION, HOUSE_SCALE, type Plot, PLOT_SCALE, tileOf } from '../layout'
 import { ringCount } from '../spaces'
-import { aquaView, closeView, cramped, defaultView, dreamView, FOV, frame, type Insets, NO_INSETS, type View, viewDirection } from './framing'
-import { insetsFor, type Screen } from './insets'
+import { aqualotView, closeView, cramped, defaultView, dreamView, FOV, frame, type Insets, NO_INSETS, type View, viewDirection } from './framing'
+import { insetsFor, type Screen, tooThinForLabels } from './insets'
 
 const CASES: [string, number, number, Insets][] = [
   ['laptop', 1440, 900, { ...NO_INSETS, right: 340, top: 64 }],
@@ -48,18 +48,40 @@ it.each(CASES)('keeps the dream on every plot in the clear part of a %s', (_, wi
   for (const plot of DREAM_PLOTS) framed(dreamView(plot), width, height, insets)
 })
 
-it.each(CASES)('keeps Aqua at sea in the clear part of a %s', (_, width, height, insets) => {
-  expect(framed(aquaView(), width, height, insets)).toBeGreaterThan(0.7) // a wide window stops short of filling, at the nearest distance
+it.each(CASES)('keeps Aqualot at sea in the clear part of a %s', (_, width, height, insets) => {
+  expect(framed(aqualotView(), width, height, insets)).toBeGreaterThan(0.7) // a wide window stops short of filling, at the nearest distance
 })
 
 it.each([[390, 664], [360, 640]])('shows the space in play when a tall sheet leaves little of a %d by %d phone', (width, height) => {
   const insets = insetsFor('game', 'portrait', width, height, false, 450)
-  expect(cramped(height, insets)).toBe(true)
+  expect(cramped(width, height, insets)).toBe(true)
   const whole = defaultView(width, height, insets)
   expect(whole.sink).toBeCloseTo(0)
   const view = closeView(whole, tileOf('outer', 9).position)
   expect(frame(view, width, height, insets).distance).toBeLessThan(frame(whole, width, height, insets).distance)
   expect(framed(view, width, height, insets)).toBeGreaterThan(0.9)
+})
+
+it('shows the whole terrace on a phone while a gift is celebrated, unless hardly any of it is clear', () => {
+  const left = (covered: number) => insetsFor('game', 'portrait', 390, 844, false, covered)
+  expect(cramped(390, 844, left(560))).toBe(true)
+  expect(cramped(390, 844, left(560), true)).toBe(false)
+  expect(cramped(390, 844, left(720), true)).toBe(true)
+})
+
+it('shows the space in play when a long card covers most of a phone on its side', () => {
+  const [width, height] = [844, 390]
+  expect(cramped(width, height, insetsFor('game', 'landscape', width, height, false, 320))).toBe(false)
+  const insets = insetsFor('game', 'landscape', width, height, false, 600)
+  expect(cramped(width, height, insets)).toBe(true)
+  framed(closeView(defaultView(width, height, insets), tileOf('inner', 9).position), width, height, insets)
+})
+
+it('leaves the label off a piece that a panel all but covers', () => {
+  expect(tooThinForLabels(390, 664, 600)).toBe(true)
+  expect(tooThinForLabels(390, 844, 720)).toBe(false)
+  expect(tooThinForLabels(390, 664, null)).toBe(false)
+  expect(tooThinForLabels(844, 390, 600)).toBe(false)
 })
 
 it('folding the sheet away gives the board the room', () => {
@@ -129,10 +151,10 @@ it.each(['lobby', 'game', 'over'] as Screen[])('has no other dream behind the on
   }
 })
 
-it.each(['lobby', 'game', 'over'] as Screen[])('has no dream in front of Aqua or behind her, on the %s screen', (screen) => {
+it.each(['lobby', 'game', 'over'] as Screen[])('has no dream in front of Aqualot or behind her, on the %s screen', (screen) => {
   for (const [layout, width, height] of WINDOWS) {
     const insets = insetsFor(screen, layout, width, height, true)
-    const view = aquaView()
+    const view = aqualotView()
     const { eye, pixels } = resting(view, width, height, insets)
     const ahead = new Vector3(...view.centre).sub(eye).normalize()
     const hull = view.points.map(([x, y, z]) => pixels(new Vector3(x, y, z).add(new Vector3(...view.centre))).x)
@@ -157,4 +179,12 @@ it.each([['laptop', 1280, 800], ['laptop', 1920, 1080], ['landscape', 844, 390],
       expect(hidden, name).toEqual([])
     }
   }
+})
+
+it('makes room on a laptop for a card wider than most', () => {
+  const right = (covered: number | null) => insetsFor('game', 'laptop', 1366, 650, false, covered).right
+  expect(right(320)).toBe(right(null))
+  const insets = insetsFor('game', 'laptop', 1366, 650, false, 520)
+  expect(insets.right).toBeGreaterThan(520)
+  framed(defaultView(1366, 650, insets), 1366, 650, insets)
 })

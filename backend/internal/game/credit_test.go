@@ -209,14 +209,6 @@ type borrowing struct {
 	escape, saved, forced, fresh, score int
 }
 
-func (b *borrowing) add(o borrowing) {
-	b.escape += o.escape
-	b.saved += o.saved
-	b.forced += o.forced
-	b.fresh += o.fresh
-	b.score += o.score
-}
-
 // live plays one game in which only the host uses the bank this way, up to the point they leave The Grind.
 func live(t *testing.T, seed uint64, use bankUser) borrowing {
 	t.Helper()
@@ -248,23 +240,29 @@ func live(t *testing.T, seed uint64, use bankUser) borrowing {
 // cheaper than always saying yes. Being seen to be careful is not worth more than a good deal, though, and the figures say so.
 func TestUsingTheBankWellPays(t *testing.T) {
 	const games = 2_000
-	lives := make([]borrowing, len(borrowers))
-	t.Run("lives", func(t *testing.T) { // which waits for all of them
+	totals := make([]borrowing, len(borrowers))
+	t.Run("borrowers", func(t *testing.T) { // the group waits for all of them
 		for i, use := range borrowers {
 			t.Run(use.name, func(t *testing.T) {
 				t.Parallel()
+				total := borrowing{}
 				for seed := range uint64(games) {
-					lives[i].add(live(t, seed, use))
+					b := live(t, seed, use)
+					total.escape += b.escape
+					total.saved += b.saved
+					total.forced += b.forced
+					total.fresh += b.fresh
+					total.score += b.score
 				}
+				totals[i] = total
+				t.Logf("left The Grind on turn %.2f with a score of %d, which had saved £%.0f; forced to borrow %.2f times, %.3f fresh starts",
+					float64(total.escape)/games, total.score/games, float64(total.saved)/games, float64(total.forced)/games, float64(total.fresh)/games)
 			})
 		}
 	})
 	escape, saved := map[string]float64{}, map[string]float64{}
 	for i, use := range borrowers {
-		total := lives[i]
-		escape[use.name], saved[use.name] = float64(total.escape)/games, float64(total.saved)/games
-		t.Logf("%-22s left The Grind on turn %.2f with a score of %d, which had saved £%.0f; forced to borrow %.2f times, %.3f fresh starts",
-			use.name, escape[use.name], total.score/games, saved[use.name], float64(total.forced)/games, float64(total.fresh)/games)
+		escape[use.name], saved[use.name] = float64(totals[i].escape)/games, float64(totals[i].saved)/games
 	}
 	if escape["always, keeps a little"] >= escape["always, repays fast"] || saved["always, keeps a little"] <= saved["always, repays fast"] {
 		t.Error("building a record with the bank does not pay")

@@ -80,7 +80,7 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   82% of the time. `buy` starts seeing them, which is free, and every payday then adds a clue, up to six. On your own turn, before rolling, `part` ends
   it and `marry` costs half a month's salary, or £50,000 in The Good Life. Clients are not told what somebody is really like until the wedding. Marrying somebody careful takes 8% off your
   living costs in The Grind, and somebody who is not adds 8%. The rest matters once you have your dream. There is no divorce, and nothing is lost by staying single.
-- **Bill**: compulsory cost.
+- **Bill**: compulsory cost, halved once somebody has given the Plain Bill away (see Fifteen minutes).
 - **Giving**: optionally give about 10% of salary for 1 boost turn, a "Gave back" stamp and goodwill (see In the public eye). The card's `cost` is after tax relief and
   `gift` is what the cause gets: £125 for every £100. Passing costs nothing. The card tells anybody who owes the bank or One Question Loans that clearing it first is a good answer too.
 - **Baby**: +1 child (max 3) adding `perChild` expense a month.
@@ -166,7 +166,7 @@ A place that is also a dream on the board (same id) is never a venture, visit or
 - **Visit**: pay `cost`, gain the stamp. Optional.
 - **Giving**: give half of `outerIncome`, whatever you have saved, for 1 boost turn, goodwill and a "Founded a good cause" stamp the first time. The cause gets £500 for every £300.
   It costs far more than a stamp from a visit, so it is usually worth waiting until your dream is in sight.
-- **Setback**: lose a share of cash (25-50%).
+- **Setback**: lose a share of cash (25-50%), halved in the same way.
 - **Dream**: if a move reaches or passes YOUR dream space and you can afford it with enough stamps, you stop there and may buy it.
 No loans out here.
 
@@ -179,9 +179,41 @@ Pricier dreams need fewer stamps, so all are roughly equal in difficulty. There 
 £6m and 11, £6.25m and 10, £6.5m and 9, £6.75m and 8. A test plays 600 bot games at each table size, and fails if the
 pair that wins most often does so more than 1.6 times as often as the pair that wins least. It holds the seats round the table to the same limit.
 
+## Fifteen minutes
+In about one game in four, one player suddenly becomes famous, for making a gas bill readable. In code it is a `craze`.
+- **Who and when**: at the start of each round from 8 to 20 there is 1 chance in 45, once a game at most, and never after somebody has their dream. It goes to a random
+  person, or to a bot if no person qualifies. They must be in The Grind, not missing turns, with £1,500 or a business, and with passive income under 60% of their expenses.
+  Clients are not told until that player next rolls.
+- **A famous turn**: they roll, move and are paid as usual. Then a `craze` card takes the place of whatever they landed on, good or bad, for four turns at most.
+  They send `answer` with the `option`. The card shows what happened and why, and a `done` ends the turn. Missed turns and a fresh start pause it.
+- **The clock** starts at 15 minutes and doubles to 30, an hour, and then for good. There are three turns to use, and on each one answer doubles it. It never goes down.
+
+| Time | Worth if sold | Worth if kept |
+|---|---|---|
+| 15 minutes | nothing | nothing |
+| 30 minutes | £2,000 | £150 a month |
+| An hour | £4,000 | £250 a month |
+| For good | £8,000 | £500 a month, or give it to everybody |
+
+- **Card 1** brings a "Fifteen minutes" stamp. Setting it up properly costs £1,500, or nothing for somebody who already has a business, and doubles the time. The sofas pay £500. Or it can end there.
+- **Card 2** pays £1,000, £250 or £750, and **card 3** £2,000, £250 or nothing. Each comes in versions that look and pay the same, and only the words say which
+  answer doubles the time. The money is always paid. On card 3 half the offers are bad ones, and signing one of those ends it.
+- **Card 4**, for anybody past 15 minutes: *keep it*, as a business with no mortgage, worth 40 times what it makes a month, that company cards can grow, float or close; *sell it*;
+  or, if it has lasted for good, *give it to everybody*, for a £1,000 grant, a stamp and 20 points at the end.
+  After a bad offer: *put it right* for £2,000 and a stamp, or *say nothing*, and start on a reputation of 30, not 40, if they later buy their dream.
+- **The gift**: for the rest of the game every bill in The Grind and every setback in The Good Life is halved, for everybody. `legacy` says who gave it, what they could have sold it for and what it has saved the table,
+  the spaces are renamed, and each card's `saved` is what was taken off. Insurance quotes made afterwards use the halved bills. Redundancy and company costs do not change.
+  It stays if its maker leaves, and goes at a rematch.
+- **Not answering** stops it there: it is sold for what it is worth, and after a bad offer it counts as saying nothing. It never spends an absent player's money.
+- **In The Good Life** it goes on with the same sums, and keeping it adds 100 times its monthly figure to each payday. Reaching your own dream with enough comes first, and buying it sells the rest of your fame.
+- Hidden from clients until the answer is given: which version this is, and which answer doubles the time.
+- Somebody right three times in four gets it to last for good 56% of the time and makes about £5,700, selling at the end. Taking the biggest payment every time makes £4,300 and spoils it half the time.
+  Made famous at round 14, that careful player wins 28% of bot games with four players and 56% with two, where 25% and 50% would be even.
+  Giving it away wins about as many games as selling it with two players, and about 5 in 100 more with four.
+
 ## In the public eye
 Whoever has their dream goes on rolling round the outer ring and being paid, but every landing brings a `publicity` card: an interview, a leak, an award, an inquiry.
-Reputation starts at 40 and stays between 0 and 100.
+Reputation starts at 40 (30 after saying nothing about a bad offer) and stays between 0 and 100.
 - **Who you are**: how you have played makes you one of five public figures, fixed when you buy your dream. Going out, hotels and ringing the bell make a showman.
   Haggling, checking and walking away from deals make a perfectionist. Staying in makes a recluse. Borrowing, big deals, investing and unchecked strangers make a
   provocateur. Buying and growing things makes a builder. Your job and your dream each lean you a little one way.
@@ -205,11 +237,12 @@ the most points wins. `scores` holds them, best first, from the first dream onwa
 - 20 for leaving The Grind;
 - 3 for each stamp;
 - 10 for each £1m of your dream's price, once you have it, so that dearer dreams, which need fewer stamps, are worth about the same;
-- your reputation, once you have your dream.
+- your reputation, once you have your dream;
+- 20 for giving the Plain Bill to everybody (`lasting`).
 
-Level scores go to the better reputation, then the earlier dream, then the most cash. Over 600 bot games at each size, the first player to their dream also wins 95% of the
-time with two players, 90% with three, 88% with four and 84% with six. They are about 100 points ahead on the day they buy it, and nobody has won without a dream. Of the
-players already in The Good Life that day 41% still get theirs, so they are pointed at it. Of those still in The Grind only 0.9% do, while 52% leave it and 88% earn another
+Level scores go to the better reputation, then the earlier dream, then the most cash. Over 600 bot games at each size, the first player to their dream also wins 96% of the
+time with two players, 91% with three, 89% with four and 85% with six. They are about 100 points ahead on the day they buy it, and nobody has won without a dream. Of the
+players already in The Good Life that day 42% still get theirs, so they are pointed at it. Of those still in The Grind only 1.2% do, while 47% leave it and 86% earn another
 stamp, so they are pointed at those instead. Nobody is offered points that the turns they have left cannot bring. Once a player has their dream, only reputation still moves
 their points, apart from a stamp now and then for one staying in a hotel.
 
@@ -228,5 +261,5 @@ has passed. From then on the goal, their points and place, and the rounds left s
 `roll` -> (inner opportunity: `choose`) -> `card` -> next player's `roll`. Every landing produces a card, including payday.
 In `card`, `waiting` lists players who still have to respond: the current player, plus holders who could sell. Each may act, then
 sends `done`. When `waiting` is empty the turn passes. A skipped turn is logged and passed automatically.
-Target length: every game is won, none stalls, and nine games in ten take under 95 turns each. Bots take a median of 66 turns each with two
-players, 56 with four and 54 with six, over at least 600 games of each.
+Target length: every game is won, none stalls, and nine games in ten take under 95 turns each. Bots take a median of 73 turns each with two
+players, 65 with four and 62 with six, over 600 games of each.

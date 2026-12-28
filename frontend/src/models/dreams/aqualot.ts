@@ -20,9 +20,9 @@ const corner = (sx: number, sz: number, reach: number): PlanPoint[] => [
 
 /**
  * The 112 m hydrogen-electric concept, moored corner to corner between two quays, stern towards the front. This is the dream
- * as its picture shows it; round the board she lies out at sea (aquaAtSea.ts) and her plot has a berth (aquaBerth.ts).
+ * as its picture shows it; round the board she lies out at sea (aqualotAtSea.ts) and her plot has a berth (aqualotBerth.ts).
  */
-export const buildAqua: ModelBuilder = (solid, _glass, detail) => {
+export const buildAqualot: ModelBuilder = (solid, _glass, detail) => {
   const high = detail === 'high'
   const bevel = high ? 0.012 : 0
   basin(solid, bevel)

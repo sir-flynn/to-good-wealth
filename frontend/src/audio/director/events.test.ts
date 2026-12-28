@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Roll } from '../../net/protocol'
+import type { Craze, GameState, Roll } from '../../net/protocol'
 import type { Change } from './cue'
 import { momentOf } from './events'
 import { card, change, game, player } from './fixtures'
@@ -18,7 +18,7 @@ describe('momentOf', () => {
     const before = game({ phase: 'lobby', players: [player('me')] })
     expect(heard(change(before, game({ phase: 'lobby', players: [player('me'), player('bea')] })))).toEqual(['lobby-join'])
     expect(heard(change(before, game({ phase: 'lobby', players: [player('me'), player('b', { bot: true })] })))).toEqual(['lobby-bot'])
-    expect(heard(change(before, game({ phase: 'lobby', players: [player('me', { dreamId: 'aqua' })] })))).toEqual(['lobby-dream'])
+    expect(heard(change(before, game({ phase: 'lobby', players: [player('me', { dreamId: 'aqualot' })] })))).toEqual(['lobby-dream'])
   })
 
   it('opens the game with one phrase', () => expect(heard(change(game({ phase: 'lobby' }), game()))).toEqual(['sting-start']))
@@ -112,6 +112,20 @@ describe('momentOf', () => {
     const before = game({ turnId: 'bea' })
     expect(heard(change(before, game({ turnId: 'bea', phase: 'card', card: card({ kind: 'market' }), waiting: ['bea', 'me'] })))).toEqual(
       expect.arrayContaining(['market-offer', 'ui-notify']))
+  })
+
+  it('follows fifteen minutes of fame', () => {
+    const at = (craze: Partial<Craze> | null, more: Partial<GameState> = {}) =>
+      game({ players: [player('me', craze ? { craze: { name: '', caption: '', minutes: 15, left: 3, past: [], ...craze } } : {}), player('bea')], ...more })
+    const legacy = { name: '', line: '', by: 'me', byId: 'me', colour: '', turn: 1, worth: 0, saved: 0 }
+    expect(heard(change(at(null), at({})))).toEqual(['ui-notify', 'win-applause'])
+    expect(heard(change(at({}), at({ minutes: 30, left: 2 })))).toEqual(['boost'])
+    expect(heard(change(at({}), at({ left: 2 })))).toEqual([])
+    expect(heard(change(at({}), at({ spoiled: true })))).toEqual(['sting-setback'])
+    expect(heard(change(at({}), at({ spoiled: true }), { myId: 'bea' }))).toEqual([])
+    for (const myId of ['me', 'bea']) {
+      expect(heard(change(at({ minutes: 120 }), at({ minutes: 120, ended: 'given' }, { legacy }), { myId }))).toEqual(['sting-giving', 'win-cheers'])
+    }
   })
 
   it('ends for the winner and for everyone else', () => {
