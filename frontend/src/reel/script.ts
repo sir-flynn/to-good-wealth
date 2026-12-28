@@ -105,12 +105,12 @@ export const SCENES: Scene[] = [
         answers: { buy: [], done: [{ show: 'dream', shot: 'castle', words: 'It has waited long enough.', ms: 2000 }] },
       },
     },
-    { show: 'dreamBought', shot: 'castle', words: 'It is yours. Somebody has already lit the fires.', ms: 4500 },
+    { show: 'dreamBought', shot: 'castle', words: 'It is yours. Somebody has already lit the fires.', ms: 3800 },
   ],
   [
-    // so that somebody who skips to the end still sees the game being won
-    { show: 'dreamBought', shot: 'bay', words: 'Your rival has at least eight rounds to catch you.', ms: 200, brief: true },
-    { show: 'won', shot: 'bay', words: 'Your rival has at least eight rounds to catch you.', ms: 700 },
-    { show: 'won', shot: 'bay', words: '176 points to 166. You win.', ms: 2800 },
+    { show: 'dreamBought', shot: 'bay', words: 'Your rival has at least eight rounds to catch you.', ms: 1200 },
+    { show: 'problem', shot: 'terrace', cut: 'later', table: true, words: 'Five hotels, and only you have the key.', ms: 1800 },
+    { show: 'world', shot: 'bay', cut: 'later', words: 'Then the clever machines let everybody down.', ms: 1600 },
+    { show: 'won', shot: 'bay', meanwhile: 'The last round.', words: '176 points to 166. You win.', ms: 2800 },
   ],
 ]
