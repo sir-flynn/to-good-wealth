@@ -1,3 +1,4 @@
+import { hasDream } from '../../../net/hasDream'
 import { find, type Change } from '../../../audio/director/cue'
 import { ring, type Travel, travelOf } from '../../../audio/director/travel'
 import type { GameState, Player } from '../../../net/protocol'
@@ -38,7 +39,7 @@ export function occasionsIn(change: Change): Occasions {
 function forPlayer({ before, after, myId }: Change, was: Player, now: Player, travel: Travel | null): Occasion[] {
   const mine = now.id === myId
   if (now.ring === 'outer' && was.ring === 'inner') return [{ celebration: { kind: 'escape', from: spotOf(was), colour: now.colour, mine }, at: 0 }]
-  if (now.fame && !was.fame) return [{ celebration: { kind: 'dream', dreamId: now.dreamId, mine }, at: 0 }]
+  if (hasDream(now) && !hasDream(was)) return [{ celebration: { kind: 'dream', dreamId: now.dreamId, mine }, at: 0 }]
   if (now.craze?.ended === 'given' && was.craze?.ended !== 'given') return [{ celebration: { kind: 'legacy', mine }, at: 0 }]
   if (hadTrouble(before, after, was, now)) return [{ celebration: { kind: 'setback', spot: spotOf(now), mine }, at: TOGETHER }]
   const bought = purchase(before, after, now)

@@ -1,3 +1,4 @@
+import { hasDream } from '../../net/hasDream'
 import type { GameState, Player } from '../../net/protocol'
 import { Button } from '../common/Button'
 import { ButtonRow } from '../common/ButtonRow'
@@ -68,7 +69,7 @@ export function RollStage({ me, state, act, busy }: Props) {
       {!ended && news}
       <RateNews state={state} me={me} />
       {famous && <p className={text.note}>{famous}</p>}
-      {!deciding && !famous && !borrowed && (me.fame || !headline) && <p className={text.body}>{rollHint(me, state)}</p>}
+      {!deciding && !famous && !borrowed && (hasDream(me) || !headline) && <p className={text.body}>{rollHint(me, state)}</p>}
       {ended && news}
       <PartnerNews state={state} me={me} />
       <HotelNews state={state} me={me} />

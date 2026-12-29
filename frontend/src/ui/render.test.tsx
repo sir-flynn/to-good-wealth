@@ -295,7 +295,7 @@ describe('cards', () => {
     const fame = { reputation: 40, style: 'builder' as const, name: 'The builder', about: '', why: 'You bought one thing.', since: 1, past: [] }
     const bought = card({ kind: 'dream', title: 'Starbonne', body: 'A long way up.', cost: 7_000_000, taken: true })
     const closing = { closing: { least: 8, most: 14 } }
-    const watched = read(<CardStage card={bought} state={state([me, { ...bea, fame }], { turnId: 'bea', waiting: ['bea'], ...closing })} me={me} {...idle} />)
+    const watched = read(<CardStage card={bought} state={state([me, { ...bea, fame, dreamTurn: 1 }], { turnId: 'bea', waiting: ['bea'], ...closing })} me={me} {...idle} />)
     expect(watched).toContain('The game ends once Marlowe has left The Grind')
     expect(watched.indexOf('The game ends once')).toBeLessThan(watched.indexOf('A long way up.'))
   })

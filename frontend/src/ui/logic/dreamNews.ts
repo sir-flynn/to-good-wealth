@@ -1,3 +1,4 @@
+import { hasDream } from '../../net/hasDream'
 import type { GameState, Player, Worth } from '../../net/protocol'
 import { money, shortMoney } from '../../net/money'
 import { lastTurn, placeOf, turnsLeft } from './closing'
@@ -84,7 +85,7 @@ function leaving(state: GameState, me: Player, worth: Worth, turns: number): Fac
 function nextStep(state: GameState, me: Player, turns: number): Fact[] {
   const worth = state.closing?.worth
   if (turns === 0) return []
-  if (me.fame) return [reputation(me.fame.reputation, me)]
+  if (hasDream(me)) return me.fame ? [reputation(me.fame.reputation, me)] : []
   if (!worth) return []
   return me.ring === 'inner' ? [...leaving(state, me, worth, turns), newStamp(worth, turns)] : dreamToCome(state, me, worth, turns)
 }

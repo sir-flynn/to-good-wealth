@@ -25,7 +25,7 @@ const asked = (kind: 'letter' | 'problem', costs: number[], outcome?: Outcome): 
   kind, title: 'The damp at number nine', body: 'There is a wall.', taken: Boolean(outcome),
   publicity: { answers: kind === 'letter' ? ['Put it right', 'Leave it'] : ['Mend them all', 'Mend one', 'Say nothing'], costs, problem: { ...tenants, size: 2, why: 'you let 3 homes' }, outcome },
 })
-const known = (cash: number) => player({ ring: 'outer', cash, fame })
+const known = (cash: number) => player({ ring: 'outer', cash, fame, dreamTurn: 1 })
 
 describe('a problem', () => {
   it('says whose it is, how big and why it came, then every answer with its price', () => {
@@ -56,7 +56,7 @@ describe('a problem', () => {
   })
   it('shows an onlooker the story, the reason and the prices, with nothing to press', () => {
     const bea = { ...known(5_000_000), id: 'bea', name: 'Bea' }
-    const now = state([player(), bea], { card: asked('problem', [1_600_000, 800_000, 0]), turnId: 'bea', waiting: ['bea'] })
+    const now = state([player(), bea], { turnNo: 20, card: asked('problem', [1_600_000, 800_000, 0]), turnId: 'bea', waiting: ['bea'] })
     const page = panel(now, now.players[0])
     for (const part of ['There is a wall.', 'It came to Bea because they let 3 homes.', 'Mend them all £1,600,000', 'Say nothing Free', 'Waiting for Bea']) expect(words(page)).toContain(part)
     expect(words(page)).toContain('Bea was told: “There is a wall.”')
@@ -65,7 +65,7 @@ describe('a problem', () => {
   it('tells an onlooker how it ended, after what it was about', () => {
     const bea = { ...known(5_000_000), id: 'bea', name: 'Bea' }
     const outcome = { chosen: 0, change: 4, reputation: 52, text: 'They sent you the hat.', notes: ['Sam was beside you.'], lesson: 'Mend the cause.', because: 'This came to you because you let 3 homes.' }
-    const now = state([player(), bea], { card: asked('problem', [1_600_000, 800_000, 0], outcome), turnId: 'bea', waiting: ['bea'] })
+    const now = state([player(), bea], { turnNo: 20, card: asked('problem', [1_600_000, 800_000, 0], outcome), turnId: 'bea', waiting: ['bea'] })
     const page = words(panel(now, now.players[0]))
     const order = ['Bea was told: “There is a wall.”', 'Bea: reputation +4, to 52. They chose: mend them all.', 'Then they heard: “They sent you the hat.”', 'This came to Bea because they let 3 homes.', 'Mend the cause.'].map((part) => page.indexOf(part))
     expect(order).not.toContain(-1)

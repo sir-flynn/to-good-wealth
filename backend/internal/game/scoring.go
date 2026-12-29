@@ -52,8 +52,11 @@ func (p *Player) score(g *Game) Score {
 	if p.Ring == ringOuter {
 		s.Freedom = freedomPoints
 	}
+	if p.hasDream() {
+		s.Dream = s.DreamWorth
+	}
 	if p.Fame != nil {
-		s.Dream, s.Reputation, s.Style = s.DreamWorth, p.Fame.Reputation, p.Fame.Name
+		s.Reputation, s.Style = p.Fame.Reputation, p.Fame.Name
 	}
 	if l := g.state.Legacy; l != nil && l.ByID == p.ID {
 		s.Lasting = legacyPoints
@@ -103,6 +106,6 @@ func (g *Game) finish() {
 	g.keepScore()
 	best := g.player(s.Scores[0].PlayerID)
 	s.Phase, s.WinnerID, s.Card, s.Waiting = phaseOver, best.ID, nil, []string{}
-	s.Winner = &Winner{Name: best.Name, DreamID: best.DreamID, Bought: best.Fame != nil, Stamps: slices.Clone(best.Stamps), Points: s.Scores[0].Total}
+	s.Winner = &Winner{Name: best.Name, DreamID: best.DreamID, Bought: best.hasDream(), Stamps: slices.Clone(best.Stamps), Points: s.Scores[0].Total}
 	g.log(best.ID, fmt.Sprintf("%s wins with %d points.", best.Name, s.Scores[0].Total))
 }

@@ -83,7 +83,7 @@ func playCounted(t *testing.T, seed uint64, players int, h habit) countedGame {
 				a.Option = h.letter(g, p)
 			}
 		}
-		known := p.Fame != nil
+		known := p.hasDream()
 		if c := g.state.Closing; c != nil && c.Most != round && len(g.state.Scores) > 0 {
 			round, leader = c.Most, g.state.Scores[0].PlayerID
 		}
@@ -91,7 +91,7 @@ func playCounted(t *testing.T, seed uint64, players int, h habit) countedGame {
 		if p.Cash < 0 {
 			t.Fatalf("seed %d: %s has %d", seed, id, p.Cash)
 		}
-		if p.Fame == nil || known {
+		if !p.hasDream() || known {
 			continue
 		}
 		for _, r := range p.Relying {
@@ -124,7 +124,7 @@ func playCounted(t *testing.T, seed uint64, players int, h habit) countedGame {
 	out.overtaken, out.readyThatDay = leader != g.state.WinnerID, len(ready)
 	for _, p := range g.state.Players {
 		if stamps, was := behind[p.ID]; was {
-			for i, so := range []bool{true, p.Fame != nil, p.Ring == ringOuter, len(p.Stamps) > stamps} {
+			for i, so := range []bool{true, p.hasDream(), p.Ring == ringOuter, len(p.Stamps) > stamps} {
 				if so {
 					out.behind[i]++
 				}

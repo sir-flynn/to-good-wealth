@@ -49,6 +49,6 @@ test('saying nothing is remembered on the day of the dream', () => {
   const silent = player({ ring: 'outer', cash: 7_000_000, stamps: stamps(8), craze: craze({ ended: 'silent', mark: 10 }) })
   const said = (facts: { words: string }[]) => facts.map(({ words }) => words).join(' ')
   expect(said(forTheRest(state([silent, bea], { closing, scores }), silent, bea))).toContain('and 30 for reputation.')
-  const buyer = { ...silent, fame: { reputation: 30, style: 'builder' as const, name: '', about: '', why: '', since: 1, past: [] } }
+  const buyer = { ...silent, dreamTurn: 1, fame: { reputation: 30, style: 'builder' as const, name: '', about: '', why: '', since: 1, past: [] } }
   expect(said(forTheBuyer(state([buyer, bea], { closing, scores }), buyer))).toContain('Saying nothing about that bad offer cost you 10.')
 })

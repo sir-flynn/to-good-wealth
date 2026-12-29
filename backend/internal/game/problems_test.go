@@ -317,7 +317,7 @@ func TestPayingEverybodyPaysTheTable(t *testing.T) {
 	done := after(g, grind)
 	sendOut(out, 0)
 	sendOut(done, 0)
-	g.becomeKnown(done)
+	winDream(g, done)
 	grind.Cash = 0
 	at := troubleCalled(t, g, p, "forty-firms", 0, 1)
 	from := g.state.Card.Publicity.Problem
@@ -333,8 +333,8 @@ func TestPayingEverybodyPaysTheTable(t *testing.T) {
 	at = troubleCalled(t, g, p, "forty-firms", 0, 1)
 	do(t, g, p, Action{Type: "answer", Option: at[1]})
 	equal(t, "half measures pay nobody else", out.Cash, 25_000)
-	g.becomeKnown(out)
-	grind.Fame = out.Fame
+	winDream(g, out)
+	grind.DreamTurn, grind.Fame = out.DreamTurn, out.Fame
 	troubleCalled(t, g, p, "forty-firms", 0, 1)
 	if g.state.Card.Publicity.Problem.Helps != nil {
 		t.Fatal("nobody is left to be paid")

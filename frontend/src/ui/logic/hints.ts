@@ -1,3 +1,4 @@
+import { hasDream } from '../../net/hasDream'
 import type { GameState, Loan, Player } from '../../net/protocol'
 import { money } from '../../net/money'
 import { inSteps, repayLimit } from './loans'
@@ -13,7 +14,7 @@ export function rollHint(me: Player, state: GameState): string {
     if (passive === 0) return 'Roll to move. Buy things that pay you every month until they cover your expenses.'
     return `Roll to move. Another ${money(gap)} a month of passive income gets you out of The Grind.`
   }
-  if (me.fame) return `Roll to move. ${problemAhead(state, me) ?? 'Somebody will want something from you, and how you answer moves your points.'}`
+  if (hasDream(me)) return `Roll to move. ${problemAhead(state, me) ?? 'Somebody will want something from you, and how you answer moves your points.'}`
   const dream = dreamOf(state, me)
   if (!dream) return 'Roll to move.'
   const gap = dreamGap(me, dream)

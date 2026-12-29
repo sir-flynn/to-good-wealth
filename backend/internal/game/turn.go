@@ -25,7 +25,7 @@ func (g *Game) takeStock(playerID string) {
 		if moved {
 			p.Relying = g.relying(p)
 		}
-		if moved || p.Fame != nil {
+		if moved || p.hasDream() {
 			p.Next = g.next(p, p.Relying)
 		}
 	}

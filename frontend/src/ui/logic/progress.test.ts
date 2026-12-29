@@ -43,6 +43,6 @@ test('the race bar follows a player from The Grind to their dream and beyond', (
   const table = state([grinding, saving])
   expect(raceOf(table, grinding)).toEqual({ value: 0.25, label: 'Expenses covered by passive income' })
   expect(raceOf(table, saving)).toEqual({ value: 0.5, label: 'Dream price in cash' })
-  const known = player({ ring: 'outer', fame: { reputation: 60 } as NonNullable<ReturnType<typeof player>['fame']> })
+  const known = player({ ring: 'outer', dreamTurn: 1, fame: { reputation: 60 } as NonNullable<ReturnType<typeof player>['fame']> })
   expect(raceOf(table, known)).toEqual({ value: 0.6, label: 'Reputation' })
 })

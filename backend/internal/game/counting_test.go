@@ -74,7 +74,7 @@ func checkCounting(t *testing.T, g *Game) {
 				t.Fatalf("%s has an impossible line: %+v", p.ID, r)
 			}
 		}
-		if n := p.Next; n != nil && (n.Size < 1 || n.Size > biggestSize || (n.In == 0) != (p.Fame == nil) || n.In > problemEvery) {
+		if n := p.Next; n != nil && (n.Size < 1 || n.Size > biggestSize || (n.In == 0) != !p.hasDream() || n.In > problemEvery) {
 			t.Fatalf("%s has an impossible problem coming: %+v", p.ID, n)
 		}
 		owned := 0
@@ -158,7 +158,7 @@ func TestWhatIsForetoldComes(t *testing.T) {
 					id := g.Pending()[0]
 					p, phase := g.player(id), g.state.Phase
 					var coming *Next
-					if p.Fame != nil && phase == phaseRoll {
+					if p.hasDream() && phase == phaseRoll {
 						coming = p.Next
 					}
 					must(t, g.Apply(id, g.BotAction(id)))

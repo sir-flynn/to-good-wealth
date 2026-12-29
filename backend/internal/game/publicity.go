@@ -97,7 +97,7 @@ type owed struct {
 	text   string
 }
 
-// becomeKnown begins a player's public life, once they have their dream.
+// becomeKnown gives a player a reputation. For now that is on the day they get their dream.
 func (g *Game) becomeKnown(p *Player) {
 	style, why := p.image()
 	about := content().publicity.Styles[style]
@@ -304,6 +304,9 @@ func (g *Game) overnight(p *Player) {
 		g.makeNews(p, late.points, late.text)
 		f.News.About = late.about
 		return
+	}
+	if !p.hasDream() {
+		return // the papers take no interest in a family until then
 	}
 	c, x := content().publicity.News, p.spouse()
 	switch {

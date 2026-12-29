@@ -219,8 +219,8 @@ type Player struct {
 
 	Partner   *Partner `json:"partner,omitempty"`   // whoever they are seeing or have married
 	Style     string   `json:"style"`               // the public figure they would make, as they have played so far
-	Fame      *Fame    `json:"fame,omitempty"`      // their public life, once they have their dream
-	DreamTurn int      `json:"dreamTurn,omitempty"` // when they bought it
+	Fame      *Fame    `json:"fame,omitempty"`      // what people make of them, once they are known
+	DreamTurn int      `json:"dreamTurn,omitempty"` // when they bought their dream, or 0. Being known and having a dream are two things
 
 	Relying []Relying `json:"relying"`        // who is counting on them, and why
 	Next    *Next     `json:"next,omitempty"` // who would bring the next problem
@@ -404,7 +404,7 @@ type Outcome struct {
 	Because    string   `json:"because,omitempty"` // why it came to them, and what made it bigger or smaller
 }
 
-// Fame is the public life of a player who has their dream.
+// Fame is the reputation and public life of a player whom people know.
 type Fame struct {
 	Reputation int          `json:"reputation"` // 0 to 100
 	Style      string       `json:"style"`

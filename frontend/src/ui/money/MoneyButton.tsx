@@ -1,3 +1,4 @@
+import { hasDream } from '../../net/hasDream'
 import type { GameState, Player } from '../../net/protocol'
 import { money, shortMoney } from '../../net/money'
 import { audio } from '../../audio'
@@ -38,7 +39,7 @@ export function MoneyButton({ state, me, open }: Props) {
           <ProgressBar value={progress.value} label="Progress" />
         </span>
       )}
-      {runway ? <span className={styles.runway}>{runwayNow(runway, isDeciding(state, me))}</span> : !me.fame && <CashNote me={me} />}
+      {runway ? <span className={styles.runway}>{runwayNow(runway, isDeciding(state, me))}</span> : !hasDream(me) && <CashNote me={me} />}
     </button>
   )
 }

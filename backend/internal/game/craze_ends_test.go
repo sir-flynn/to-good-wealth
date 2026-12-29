@@ -78,7 +78,7 @@ func TestAfterABadOffer(t *testing.T) {
 		t.Fatalf("put right: %+v", p.Craze)
 	}
 	sendOut(p, 0)
-	g.becomeKnown(p)
+	winDream(g, p)
 	equal(t, "reputation", p.Fame.Reputation, startReputation)
 
 	g, p = quiet(t)
@@ -88,7 +88,7 @@ func TestAfterABadOffer(t *testing.T) {
 	equal(t, "log", lastLogged(g), p.Name+" is saying nothing.")
 	equal(t, "cash", p.Cash, was)
 	sendOut(p, 0)
-	g.becomeKnown(p)
+	winDream(g, p)
 	equal(t, "reputation", p.Fame.Reputation, startReputation-10)
 
 	g, p = quiet(t)

@@ -196,3 +196,23 @@ func TestSeatedDreamIsNotAlsoAPlace(t *testing.T) {
 		t.Fatal("no game had the hotel on the board first, so nothing was tested")
 	}
 }
+
+// Being known and having a dream are two things: a reputation counts for points, and leaves a dream still to be won.
+func TestBeingKnownIsNotHavingADream(t *testing.T) {
+	g := table(t, 2)
+	p := current(g)
+	sendOut(p, g.dream(p.DreamID).Price)
+	fillPassport(p, g.dream(p.DreamID).Stamps)
+	g.becomeKnown(p)
+	p.Pos = g.plotOf(p.DreamID)
+	equal(t, "still in reach", g.dreamInReach(p), true)
+	equal(t, "in line for a problem", g.next(p, g.relying(p)) == nil, true)
+	s := p.score(g)
+	equal(t, "for the dream", s.Dream, 0)
+	equal(t, "for reputation", s.Reputation, startReputation)
+
+	p.Partner, p.Children = nil, 0
+	g.landDream(p, &g.state.Outer[p.Pos])
+	do(t, g, p, Action{Type: "buy"})
+	equal(t, "bought", p.hasDream(), true)
+}

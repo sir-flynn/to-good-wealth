@@ -1,10 +1,11 @@
+import { hasDream } from '../../net/hasDream'
 import type { GameState, Player } from '../../net/protocol'
 import { dreamGap, dreamOf } from './progress'
 import { plural } from './words'
 
 /** Whether all that is left is to reach it. */
 export function dreamReady(state: GameState, me: Player): boolean {
-  const dream = me.ring === 'outer' && !me.fame && dreamOf(state, me)
+  const dream = me.ring === 'outer' && !hasDream(me) && dreamOf(state, me)
   if (!dream) return false
   const { cash, stamps } = dreamGap(me, dream)
   return cash === 0 && stamps === 0
@@ -18,7 +19,7 @@ export function dreamAhead(state: GameState, me: Player): string {
   return `${plural(((dreamSpace(state, me) - me.pos + lap - 1) % lap) + 1, 'space')} ahead`
 }
 
-const target = (state: GameState, player: Player) => (player.ring === 'outer' && !player.fame ? dreamOf(state, player)?.stamps : undefined)
+const target = (state: GameState, player: Player) => (player.ring === 'outer' && !hasDream(player) ? dreamOf(state, player)?.stamps : undefined)
 
 /** A passport's count for small places: "10 of 13" while a dream in The Good Life still wants them. */
 export function stampCount(state: GameState, player: Player): string {

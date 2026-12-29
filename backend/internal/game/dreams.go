@@ -76,3 +76,6 @@ func (g *Game) seatedDreams() []Dream {
 	}
 	return seated
 }
+
+// hasDream is having bought it. It is not the same as being known: see Player.Fame.
+func (p *Player) hasDream() bool { return p.DreamTurn > 0 }

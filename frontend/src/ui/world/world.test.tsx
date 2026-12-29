@@ -63,7 +63,7 @@ it('says what waiting for a dream has saved, only to somebody who can still buy 
 
 it('says on the final screen what came out as the game ended', () => {
   const fame = { reputation: 29, style: 'builder' as const, name: '', about: '', why: '', since: 1, past: [], news: { text: 'It has rained.', change: -9, about: 'A map', last: true } }
-  const seats = [player({ fame }), player({ id: 'bea', name: 'Bea', fame: { ...fame, news: { ...fame.news, last: undefined } } })]
+  const seats = [player({ fame, dreamTurn: 1 }), player({ id: 'bea', name: 'Bea', dreamTurn: 1, fame: { ...fame, news: { ...fame.news, last: undefined } } })]
   expect(words(<LastDayNews state={state(seats)} myId="me" />)).toBe('On the last day, “A map” came back for you. It has rained. Reputation -9.')
   expect(words(<LastDayNews state={state(seats)} myId="bea" />)).toContain('came back for Marlowe.')
 })

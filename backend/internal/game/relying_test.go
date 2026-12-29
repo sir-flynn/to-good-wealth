@@ -69,7 +69,7 @@ func TestAdviceFitsTheTimeLeft(t *testing.T) {
 	sendOut(p, 0)
 	equal(t, "too late", advice(groupTenants), "It would have been smaller if you had insured your home. Insurers teach people to keep records.")
 	equal(t, "still time to give", advice(groupTown), "It is a size smaller once you give something away.")
-	g.becomeKnown(p)
+	winDream(g, p)
 	equal(t, "no more time", advice(groupTown), "It would have been smaller if you had given something away.")
 	p.Children = 1
 	equal(t, "nothing to be done about growing up", advice(groupFamily), "")
@@ -110,7 +110,7 @@ func TestTheTownWaitsForTheDream(t *testing.T) {
 	equal(t, "first in line", *g.next(p, g.relying(p)), Next{Group: groupTown, Name: "The town", Size: 2})
 	p.deeds.homes = 0
 	sendOut(p, 0)
-	g.becomeKnown(p)
+	winDream(g, p)
 	equal(t, "alone, with a dream", len(g.relying(p)), 1)
 	equal(t, "two landings away", g.next(p, g.relying(p)).In, problemEvery)
 }

@@ -1,3 +1,4 @@
+import { hasDream } from '../../net/hasDream'
 import { priceNow } from '../../net/priceNow'
 import type { Dream, GameState } from '../../net/protocol'
 import type { Layers } from '../ambience'
@@ -32,7 +33,7 @@ export function isFinalStretch(state: GameState | null, already: boolean): boole
   const [money, short] = already ? [0.5, 2] : [0.75, 1]
   return state.players.some((player) => {
     const dream = state.dreams.find((d) => d.id === player.dreamId)
-    return !!dream && !player.fame && player.ring === 'outer' && player.cash >= priceNow(dream) * money && player.stamps.length >= dream.stamps - short
+    return !!dream && !hasDream(player) && player.ring === 'outer' && player.cash >= priceNow(dream) * money && player.stamps.length >= dream.stamps - short
   })
 }
 
