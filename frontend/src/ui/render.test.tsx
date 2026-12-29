@@ -269,6 +269,7 @@ describe('cards', () => {
     for (const words of ['goes down by 10, to 30', 'You chose: post it now', 'There are rules.', 'It alarmed people.', 'People remembered.', 'Sleep.', 'Continue']) expect(show(told)).toContain(words)
     const watched = read(<CardStage card={told} state={state([me, bea], { turnId: 'bea', waiting: ['bea'] })} me={me} {...idle} />)
     expect(watched).toContain('Bea: reputation -10, to 30')
+    expect(watched).toContain("Bea's card")
   })
   it('somebody new comes with what you noticed, and a choice at the start of a turn', () => {
     const sam = { name: 'Sam', job: 'vet', status: 'seeing' as const, since: 1, clues: ['Sam mends coats.'], wedding: 1000 }
