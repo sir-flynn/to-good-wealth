@@ -126,6 +126,7 @@ func TestLeavingFreesAPlotButKeepsTheBoard(t *testing.T) {
 	must(t, g.SetDream("new", wanted))
 	equal(t, "plot", g.plotOf(wanted), plot)
 
+	everybodyReady(t, g)
 	started(t, g)
 	before = plots(g)
 	g.RemovePlayer("new")
