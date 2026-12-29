@@ -18,6 +18,12 @@ export function waitingNews(others: Player[]): string {
   return `Waiting for ${listOf(others.map(({ name }) => name))}${lost && `.${lost}`}`
 }
 
+/** "40 seconds", "a minute", "2 minutes" */
+const howLong = (seconds: number) => (seconds < 60 ? `${seconds} seconds` : seconds < 120 ? 'a minute' : `${Math.floor(seconds / 60)} minutes`)
+
+/** After a while of nothing happening, that somebody is still there and thinking. */
+export const decidingNews = ({ name }: Player, seconds: number) => `${name} has been deciding for ${howLong(seconds)}`
+
 /** Whether the wait for somebody who has dropped is over. */
 export function isPlayedFor({ missed }: Player, seconds: number | null): boolean {
   const begun = Boolean(missed && (missed.turns > 0 || missed.offers.length > 0))
