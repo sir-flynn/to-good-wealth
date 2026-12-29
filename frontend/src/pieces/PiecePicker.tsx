@@ -31,7 +31,7 @@ export function PiecePicker({ piece, colour, takenColours, onChange }: PiecePick
         <div className={styles.chosen}>
           <Preview studio={studio} choice={shown} />
           <div className={styles.actions}>
-            <button type="button" className="button" onClick={() => pick(surprise(shown, takenColours), 'ui-confirm')}>Pick a piece for me</button>
+            <button type="button" className="button" onClick={() => pick(surprise(shown, takenColours), 'ui-confirm')}>Pick one for me</button>
           </div>
         </div>
         <ColourRow colour={shown.colour} taken={takenColours} onPick={(next) => pick({ ...shown, colour: next })} />

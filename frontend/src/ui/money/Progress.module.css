@@ -23,6 +23,21 @@
   font-weight: 600;
 }
 
+/* On one line, because the card above needs the room more. */
+.dream button {
+  max-width: 100%;
+}
+
+@media (max-height: 800px) {
+  .dream button {
+    margin-block: -11px;
+    padding-block: 11px; /* room for a thumb, which would otherwise be cut off */
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
 /* Short laptop screens keep this for the statement, so the card has room. */
 @media (max-height: 800px) {
   .extra {

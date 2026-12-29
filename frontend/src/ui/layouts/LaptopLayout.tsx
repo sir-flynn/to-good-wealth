@@ -10,6 +10,7 @@ import { useLongRead } from '../craze/useLongRead'
 import { DreamReady } from '../money/DreamReady'
 import { MoneyButton } from '../money/MoneyButton'
 import { MoneyPanel } from '../money/MoneyPanel'
+import { useOpening } from '../opening/useOpening'
 import { PassportButton } from '../passport/PassportButton'
 import { LogPanel } from '../players/LogPanel'
 import { PlayersStrip } from '../players/PlayersStrip'
@@ -31,7 +32,8 @@ export function LaptopLayout({ state, me, moving, open }: LayoutProps) {
   const crowds = useCrowded(state, me)
   const crowded = !moving && !news && crowds
   const long = useLongRead(state, me, moving) || crowded
-  const brief = news || long || (!moving && reading)
+  const opening = useOpening(state, me)
+  const brief = news || long || Boolean(opening) || Boolean(state.pause) || (!moving && reading)
   return (
     <div className={styles.layout}>
       <header className={styles.top}>

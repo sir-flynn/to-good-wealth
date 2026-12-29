@@ -11,8 +11,8 @@ export function GrindProgress({ state, me }: { state: GameState; me: Player }) {
   const { passive, expenses, cashflow } = me.finances
   return (
     <div className={styles.progress}>
-      <p className={text.quiet}>{me.profession}, paid {money(me.salary)} a month</p>
-      {dream && <DreamButton dream={dream} />}
+      <p className={`${text.quiet} ${styles.extra}`}>{me.profession}, paid {money(me.salary)} a month</p>
+      {dream && <div className={styles.dream}><DreamButton dream={dream} /></div>}
       <p>Passive income</p>
       <p className={styles.sum}>
         <span className={text.figure}>{money(passive)}</span>
