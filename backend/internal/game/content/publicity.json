@@ -276,8 +276,8 @@
           {"points": -10, "text": "There are rules about numbers. The people who look after them had also been awake."},
           {"points": 2, "text": "The dog has had more kind words tonight than you have had all year."},
           {"points": 3, "text": "At breakfast you read it again, quietly, and then deleted it, quietly."}]},
-        {"body": "You cannot sleep, and you have written something rather brilliant about how badly your train company treats people. You have the ticket, the time and a photograph.", "results": [
-          {"points": 4, "text": "By morning the train company had rung you, and by lunch it had rung everybody else who was stuck."},
+        {"body": "You cannot sleep, and you have written something rather brilliant about how badly the railway treated everybody on your train home. You have the ticket, the time and a photograph.", "results": [
+          {"points": 4, "text": "By morning the railway had rung you to apologise, and by lunch it had rung everybody else who was stuck."},
           {"points": 1, "text": "It is a good dog. The trains are as they were."},
           {"points": 0, "text": "At breakfast it was still brilliant, and by lunch somebody else had said it."}]}
       ]
