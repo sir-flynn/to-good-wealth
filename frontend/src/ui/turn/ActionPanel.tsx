@@ -8,6 +8,8 @@ import { useMoreBelow } from '../common/useMoreBelow'
 import { LegacyNews } from '../craze/LegacyNews'
 import { useLegacyNews } from '../craze/useLegacyNews'
 import { openDecisions } from '../logic/decisions'
+import { OpeningStage } from '../opening/OpeningStage'
+import { useOpening } from '../opening/useOpening'
 import { Paused } from '../pause/Paused'
 import { PauseQuestion } from '../pause/PauseQuestion'
 import styles from './ActionPanel.module.css'
@@ -33,8 +35,9 @@ export function ActionPanel({ state, me, moving }: Props) {
   const mine = state.turnId === me.id
   const { buyer, carryOn } = useDreamNews(state, me, act)
   const { legacy, readLegacy } = useLegacyNews(state, me)
+  const opening = useOpening(state, me)
   const { pause } = state
-  const stage = pause?.on ? 'paused' : buyer ? 'dream' : legacy ? 'legacy' : moving ? 'moving' : state.phase
+  const stage = pause?.on ? 'paused' : buyer ? 'dream' : legacy ? 'legacy' : opening ? 'opening' : moving ? 'moving' : state.phase
   const key = `${state.turnNo}-${stage}-${state.card?.id ?? ''}`
   const needed = useMyMove()
   const open = openDecisions(state, me).length
@@ -57,6 +60,7 @@ export function ActionPanel({ state, me, moving }: Props) {
         {stage !== 'card' && !buyer && !legacy && missed}
         {stage === 'dream' && buyer && <DreamNews state={state} me={me} buyer={buyer} busy={busy} onCarryOn={carryOn} />}
         {stage === 'legacy' && legacy && <LegacyNews legacy={legacy} me={me} onCarryOn={readLegacy} />}
+        {stage === 'opening' && opening && <OpeningStage state={state} me={me} onCarryOn={opening.carryOn} />}
         {stage === 'moving' && state.lastRoll && <MovingStage key={state.lastRoll.seq} state={state} roll={state.lastRoll} myId={me.id} />}
         {(stage === 'roll' || stage === 'choose') && <PassedNote state={state} myId={me.id} />}
         {stage === 'roll' && mine && <RollStage key={key} me={me} state={state} act={act} busy={busy} />}

@@ -1,14 +1,18 @@
-import type { Player } from '../../net/protocol'
+import type { GameState, Player } from '../../net/protocol'
 import { money } from '../../net/money'
 import { ProgressBar } from '../common/ProgressBar'
 import text from '../common/text.module.css'
-import { grindProgress, hasEscaped } from '../logic/progress'
+import { dreamOf, grindProgress, hasEscaped } from '../logic/progress'
+import { DreamButton } from './DreamButton'
 import styles from './Progress.module.css'
 
-export function GrindProgress({ me }: { me: Player }) {
+export function GrindProgress({ state, me }: { state: GameState; me: Player }) {
+  const dream = dreamOf(state, me)
   const { passive, expenses, cashflow } = me.finances
   return (
     <div className={styles.progress}>
+      <p className={text.quiet}>{me.profession}, paid {money(me.salary)} a month</p>
+      {dream && <DreamButton dream={dream} />}
       <p>Passive income</p>
       <p className={styles.sum}>
         <span className={text.figure}>{money(passive)}</span>

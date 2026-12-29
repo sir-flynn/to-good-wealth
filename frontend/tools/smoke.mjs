@@ -191,6 +191,10 @@ async function play(browser, url) {
   await until(() => ada.state.phase !== 'lobby', 'the game to start')
 
   const first = [ada, bea].find(({ id }) => id === ada.state.turnId)
+  for (const person of [ada, bea]) {
+    await see(person, 'drawn at random')
+    await button(person, 'Carry on').click()
+  }
   await see(first, 'Welcome to The Good Life')
   let reader = first === ada ? bea : ada
   await button(reader, 'How to play').click()
