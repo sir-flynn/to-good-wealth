@@ -90,7 +90,7 @@ func (g *Game) sell(p *Player, holdingID string, qty int) error {
 		return refuse("you can sell between 1 and %d", h.Qty)
 	}
 	paid := g.state.Card.proceeds(*h, qty)
-	name, built := h.Name, h.stands()
+	was, name := *h, h.Name
 	p.pay(paid, "Sold "+name)
 	p.parted(h, qty, paid)
 	h.Cashflow -= h.Cashflow / h.Qty * qty
@@ -100,8 +100,8 @@ func (g *Game) sell(p *Player, holdingID string, qty int) error {
 	}
 	p.refresh()
 	g.log(p.ID, fmt.Sprintf("%s sold %s for %s.", p.Name, name, pounds(paid)))
-	if built {
-		g.tell(Happening{Kind: saysSold, PlayerID: p.ID, HoldingID: holdingID, Amount: paid, Result: "buyer"})
+	if was.stands() {
+		g.tellOf(p, was, Happening{Kind: saysSold, Amount: paid, Result: "buyer"})
 	}
 	return nil
 }

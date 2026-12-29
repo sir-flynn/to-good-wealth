@@ -114,7 +114,7 @@ export interface Holding {
   /** What similar ones sell for, which buyers base their offers on. Today's share price for a listed company; missing for other shares. */
   worth?: number
   /**
-   * Where it stands on its owner's edge of the board, from 1. It never changes, so nothing moves when a neighbour goes. Shares have no
+   * Where it stands on its owner's street, from 0. It never changes, so nothing moves when a neighbour goes. Shares have no
    * building and hotels stand on their space, so neither has a plot.
    */
   plot?: number
@@ -217,6 +217,8 @@ export interface Player {
   piece: PieceId
   bot: boolean
   connected: boolean
+  /** Where what they own is built, 0 to 5. Dealt in turn order as the game starts, and kept when others leave. Missing in the lobby. */
+  street?: number
   dreamId: DreamId
   profession: string
   ring: Ring
@@ -777,7 +779,7 @@ export type HappeningKind =
   | 'grown' | 'floated' | 'closed' | 'stake-bought' | 'stayed' | 'sold'
   | 'harmed' | 'suit-served' | 'suit-answered' | 'suit-heard'
   | 'gift-sent' | 'gift-opened' | 'gift-returned' | 'name-changed'
-  | 'dream-reserved' | 'dream-bought' | 'shares-ended'
+  | 'fresh-start' | 'dream-reserved' | 'dream-bought' | 'shares-ended'
   | 'casino-arrived' | 'casino-spin' | 'casino-left'
   | 'car-ticking' | 'car-died' | 'car-replaced'
 
@@ -790,7 +792,9 @@ export interface Happening {
   kind: HappeningKind
   playerId: string
   otherId?: string
-  holdingId?: string
+  holdingId?: string // which may have gone by now, so its plot and class come too
+  plot?: number // on the street of playerId, from 0
+  class?: string
   space?: number // on the outer ring
   amount?: number
   level?: number

@@ -138,7 +138,7 @@ func (g *Game) keepCraze(p *Player, monthly int) {
 		p.Holdings = append(p.Holdings, Holding{
 			ID: id, Kind: kindBusiness, Class: crazeClass, Name: p.Craze.Name, Price: worth, Worth: worth, Cashflow: monthly, Qty: 1, Plot: p.freePlot(),
 		})
-		g.tell(Happening{Kind: saysDealBought, PlayerID: p.ID, HoldingID: id, Amount: worth, Result: "fame"})
+		g.tellOf(p, *p.holding(id), Happening{Kind: saysDealBought, Amount: worth, Result: "fame"})
 	}
 	p.refresh()
 }

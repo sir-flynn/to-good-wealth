@@ -52,5 +52,5 @@ func (g *Game) buyAsset(p *Player, card *Card) {
 	g.revealFloor(card)
 	p.refresh()
 	g.log(p.ID, fmt.Sprintf("%s bought: %s.", p.Name, card.Title))
-	g.tell(Happening{Kind: saysDealBought, PlayerID: p.ID, HoldingID: id, Amount: card.Price})
+	g.tellOf(p, *p.holding(id), Happening{Kind: saysDealBought, Amount: card.Price})
 }

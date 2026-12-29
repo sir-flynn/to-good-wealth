@@ -30,6 +30,7 @@ const (
 	saysGiftOpened    = "gift-opened"    // the same, with whose garden in HoldingID
 	saysGiftReturned  = "gift-returned"  //
 	saysNameChanged   = "name-changed"   // Result is doubted, known or trusted
+	saysFreshStart    = "fresh-start"    // followed by whatever had a building, each as sold
 	saysDreamReserved = "dream-reserved" // Space, Amount
 	saysDreamBought   = "dream-bought"   // Space, Amount
 	saysSharesEnded   = "shares-ended"   // Result is boom, buyout or bust; Amount is what they paid out
@@ -52,7 +53,7 @@ const (
 // shots is how far each deserves the camera. Anything not here is worth a look if the camera is free.
 var shots = map[string]int{
 	saysArrived: shotAll, saysDealBought: shotAll, saysDealSnag: shotAll, saysWorksDone: shotAll, saysGrown: shotAll, saysFloated: shotAll,
-	saysClosed: shotAll, saysStakeBought: shotAll, saysHarmed: shotAll, saysSuitServed: shotAll, saysSuitHeard: shotAll,
+	saysClosed: shotAll, saysFreshStart: shotAll, saysStakeBought: shotAll, saysHarmed: shotAll, saysSuitServed: shotAll, saysSuitHeard: shotAll,
 	saysDreamReserved: shotAll, saysDreamBought: shotAll, saysCasinoArrived: shotAll,
 	saysCarried: shotNone, saysStayed: shotNone, saysNameChanged: shotNone, saysSharesEnded: shotNone,
 }
@@ -94,14 +95,27 @@ func (g *Game) tell(h Happening) {
 	g.state.Happenings = list
 }
 
+// tellOf tells the board about something a player owns, or owned until just now.
+func (g *Game) tellOf(p *Player, thing Holding, h Happening) {
+	h.PlayerID, h.HoldingID, h.Plot, h.Class = p.ID, thing.ID, thing.Plot, thing.Class
+	g.tell(h)
+}
+
 // stands reports whether something a player owns has a building of its own.
 func (h Holding) stands() bool { return h.Kind == kindProperty || h.Kind == kindBusiness }
 
-// freePlot is the lowest place that is free on a player's edge of the board.
-func (p *Player) freePlot() int {
-	plot := 1
-	for slices.ContainsFunc(p.Holdings, func(h Holding) bool { return h.Plot == plot }) {
+// freePlot is the lowest place that is free on a player's street.
+func (p *Player) freePlot() *int {
+	plot := 0
+	for slices.ContainsFunc(p.Holdings, func(h Holding) bool { return h.Plot != nil && *h.Plot == plot }) {
 		plot++
 	}
-	return plot
+	return &plot
+}
+
+// dealStreets gives everybody their side of the board, in the order they play.
+func (g *Game) dealStreets() {
+	for i, p := range g.state.Players {
+		p.Street = &i
+	}
 }

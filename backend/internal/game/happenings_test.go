@@ -20,11 +20,18 @@ func latest(t *testing.T, g *Game) Happening {
 func told(t *testing.T, g *Game, want Happening) {
 	t.Helper()
 	got := latest(t, g)
-	if (got.Space == nil) != (want.Space == nil) || got.Space != nil && *got.Space != *want.Space {
-		t.Fatalf("told of another space: %+v, want %+v", got, want)
-	}
-	got.Space, want.Space = nil, nil
+	equal(t, "space", number(got.Space), number(want.Space))
+	equal(t, "plot", number(got.Plot), number(want.Plot))
+	got.Space, want.Space, got.Plot, want.Plot = nil, nil, nil, nil
 	equal(t, "told", got, want)
+}
+
+// number reads one that may be missing, which is -1.
+func number(n *int) int {
+	if n == nil {
+		return -1
+	}
+	return *n
 }
 
 func aFlat() Card {
@@ -38,11 +45,11 @@ func TestTheBoardIsToldOfADeal(t *testing.T) {
 	told(t, g, Happening{Kind: saysDealShown, PlayerID: p.ID, Amount: 100_000, Result: "flat", Shot: shotFree})
 	do(t, g, p, Action{Type: "buy"})
 	id := p.Holdings[0].ID
-	told(t, g, Happening{Kind: saysDealBought, PlayerID: p.ID, HoldingID: id, Amount: 100_000, Shot: shotAll})
+	told(t, g, Happening{Kind: saysDealBought, PlayerID: p.ID, HoldingID: id, Plot: at(0), Class: "flat", Amount: 100_000, Shot: shotAll})
 
 	g.show(p, Card{Kind: kindMarket, Class: "flat", Mult: 120})
 	do(t, g, p, Action{Type: "sell", HoldingID: id})
-	told(t, g, Happening{Kind: saysSold, PlayerID: p.ID, HoldingID: id, Amount: 21_000, Result: "buyer", Shot: shotFree})
+	told(t, g, Happening{Kind: saysSold, PlayerID: p.ID, HoldingID: id, Plot: at(0), Class: "flat", Amount: 21_000, Result: "buyer", Shot: shotFree})
 }
 
 func TestTheBoardIsToldOfABusiness(t *testing.T) {
@@ -53,13 +60,13 @@ func TestTheBoardIsToldOfABusiness(t *testing.T) {
 	id := p.Holdings[0].ID
 	g.show(p, Card{Kind: kindCompany, HoldingID: id, Effect: effectGrow, Stage: stageGrowing, Cost: 2_500, Cashflow: 60})
 	do(t, g, p, Action{Type: "buy"})
-	told(t, g, Happening{Kind: saysGrown, PlayerID: p.ID, HoldingID: id, Amount: 2_500, Shot: shotAll})
+	told(t, g, Happening{Kind: saysGrown, PlayerID: p.ID, HoldingID: id, Plot: at(0), Class: "cafe", Amount: 2_500, Shot: shotAll})
 	g.show(p, Card{Kind: kindCompany, HoldingID: id, Effect: effectFloat, Stage: stageListed, Gain: 60_000})
 	do(t, g, p, Action{Type: "buy"})
-	told(t, g, Happening{Kind: saysFloated, PlayerID: p.ID, HoldingID: id, Amount: 60_000, Shot: shotAll})
+	told(t, g, Happening{Kind: saysFloated, PlayerID: p.ID, HoldingID: id, Plot: at(0), Class: "cafe", Amount: 60_000, Shot: shotAll})
 	g.told.newMove()
 	g.happen(p, p.holding(id), companyEvent{Effect: effectClose}, &Card{HoldingID: id})
-	told(t, g, Happening{Kind: saysClosed, PlayerID: p.ID, HoldingID: id, Shot: shotAll})
+	told(t, g, Happening{Kind: saysClosed, PlayerID: p.ID, HoldingID: id, Plot: at(0), Class: "cafe", Shot: shotAll})
 }
 
 func TestTheBoardIsToldOfHotelsAndDreams(t *testing.T) {
@@ -94,6 +101,59 @@ func TestTheBoardIsToldOfAnArrival(t *testing.T) {
 	told(t, g, Happening{Kind: saysArrived, PlayerID: p.ID, Amount: 900_000, Shot: shotAll})
 }
 
+func TestTheBoardIsToldOfAFreshStart(t *testing.T) {
+	g := table(t, 2)
+	p := current(g)
+	flat, cafe := aFlat(), Card{Kind: kindBusiness, Class: "cafe", Title: "A cafe", Price: 10_000}
+	g.addAsset(p, &flat)
+	g.addShares(p, &Card{Kind: kindShares, Class: "THRP", Price: 1}, 5)
+	g.addAsset(p, &cafe)
+	gone := slices.Clone(p.Holdings)
+	broke := func() []Happening {
+		t.Helper()
+		g.state.Happenings = []Happening{}
+		g.told.newMove()
+		p.Living, p.Cash = 100_000, 0
+		p.refresh()
+		g.freshStartIfSunk(p)
+		return g.state.Happenings
+	}
+	list := broke()
+	if len(list) != 3 || list[0].Kind != saysFreshStart || list[0].PlayerID != p.ID || list[0].Shot != shotAll {
+		t.Fatalf("told %+v", list)
+	}
+	for i, was := range []Holding{gone[0], gone[2]} {
+		sold := list[i+1]
+		equal(t, "sold", sold.Kind+" "+sold.Result, saysSold+" freshStart")
+		equal(t, "which", sold.HoldingID+" "+sold.Class, was.ID+" "+was.Class)
+		equal(t, "where", number(sold.Plot), i)
+	}
+	if list = broke(); len(list) != 1 || list[0].Kind != saysFreshStart {
+		t.Fatalf("with nothing to sell, told %+v", list)
+	}
+}
+
+func TestAStreetIsDealtInTurnOrderAndKept(t *testing.T) {
+	g := lobby(t, 4)
+	streets := func() (out []int) {
+		for _, p := range g.state.Players {
+			out = append(out, number(p.Street))
+		}
+		return out
+	}
+	if got := streets(); !slices.Equal(got, []int{-1, -1, -1, -1}) {
+		t.Fatalf("in the lobby %v", got)
+	}
+	must(t, g.Start("p0"))
+	if got := streets(); !slices.Equal(got, []int{0, 1, 2, 3}) {
+		t.Fatalf("at the start %v", got)
+	}
+	g.RemovePlayer(g.state.Players[1].ID)
+	if got := streets(); !slices.Equal(got, []int{0, 2, 3}) {
+		t.Fatalf("somebody moved: %v", got)
+	}
+}
+
 func TestAPlotIsKeptAndTheLowestFreeOneIsNext(t *testing.T) {
 	g := table(t, 2)
 	p := current(g)
@@ -104,19 +164,19 @@ func TestAPlotIsKeptAndTheLowestFreeOneIsNext(t *testing.T) {
 	g.addShares(p, &Card{Kind: kindShares, Class: "THRP", Price: 1}, 5)
 	plots := func() (out []int) {
 		for _, h := range p.Holdings {
-			out = append(out, h.Plot)
+			out = append(out, number(h.Plot))
 		}
 		return out
 	}
-	if got := plots(); !slices.Equal(got, []int{1, 2, 3, 0}) {
+	if got := plots(); !slices.Equal(got, []int{0, 1, 2, -1}) {
 		t.Fatalf("plots %v", got)
 	}
 	p.Holdings = slices.Delete(p.Holdings, 1, 2)
-	if got := plots(); !slices.Equal(got, []int{1, 3, 0}) {
+	if got := plots(); !slices.Equal(got, []int{0, 2, -1}) {
 		t.Fatalf("something moved: %v", got)
 	}
 	g.addAsset(p, &card)
-	equal(t, "the gap", p.Holdings[3].Plot, 2)
+	equal(t, "the gap", number(p.Holdings[3].Plot), 1)
 }
 
 func TestTheCameraIsRationed(t *testing.T) {
@@ -176,10 +236,11 @@ func checkPlots(t *testing.T, p *Player) {
 	t.Helper()
 	seen := map[int]bool{}
 	for _, h := range p.Holdings {
-		if h.stands() != (h.Plot > 0) || h.Plot > 0 && seen[h.Plot] {
+		plot := number(h.Plot)
+		if h.stands() != (plot >= 0) || seen[plot] && plot >= 0 {
 			t.Fatalf("%s has something out of place: %+v", p.ID, p.Holdings)
 		}
-		seen[h.Plot] = true
+		seen[plot] = true
 	}
 }
 

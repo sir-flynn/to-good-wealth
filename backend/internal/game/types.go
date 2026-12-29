@@ -66,9 +66,9 @@ type Holding struct {
 	Cashflow int    `json:"cashflow"`
 	Qty      int    `json:"qty"`
 	Stage    int    `json:"stage,omitempty"` // for a business: 0 start-up, 1 growing, 2 listed
-	// Where it stands on its owner's edge of the board, from 1. It never changes, so nothing moves when a neighbour goes. Shares and
-	// hotels have none: shares have no building, and a hotel stands on its space of the outer ring.
-	Plot    int      `json:"plot,omitempty"`
+	// Where it stands on its owner's street, from 0. It never changes, so nothing moves when a neighbour goes. Shares and hotels have
+	// none: shares have no building, and a hotel stands on its space of the outer ring.
+	Plot    *int     `json:"plot,omitempty"`
 	PlaceID string   `json:"placeId,omitempty"` // of a hotel
 	Space   *int     `json:"space,omitempty"`   // of a hotel, on the outer ring
 	Level   int      `json:"level,omitempty"`   // 0 as found, 1 done up, 2 extended
@@ -213,6 +213,7 @@ type Player struct {
 	Piece       string     `json:"piece"`
 	Bot         bool       `json:"bot"`
 	Connected   bool       `json:"connected"`
+	Street      *int       `json:"street,omitempty"` // where what they own is built, 0 to 5. Dealt in turn order at the start, and kept when others leave
 	DreamID     string     `json:"dreamId"`
 	Profession  string     `json:"profession"`
 	Ring        string     `json:"ring"`
@@ -959,8 +960,10 @@ type Happening struct {
 	Kind      string `json:"kind"`
 	PlayerID  string `json:"playerId"`
 	OtherID   string `json:"otherId,omitempty"`
-	HoldingID string `json:"holdingId,omitempty"` // which may have gone by now
-	Space     *int   `json:"space,omitempty"`     // on the outer ring
+	HoldingID string `json:"holdingId,omitempty"` // which may have gone by now, so its plot and class come too
+	Plot      *int   `json:"plot,omitempty"`      // on the street of PlayerID
+	Class     string `json:"class,omitempty"`
+	Space     *int   `json:"space,omitempty"` // on the outer ring
 	Amount    int    `json:"amount,omitempty"`
 	Level     int    `json:"level,omitempty"`
 	Result    string `json:"result,omitempty"`

@@ -54,6 +54,7 @@ func (g *Game) Start(by string) error {
 	g.rng.Shuffle(len(g.state.Players), func(i, j int) {
 		g.state.Players[i], g.state.Players[j] = g.state.Players[j], g.state.Players[i]
 	})
+	g.dealStreets()
 	for _, p := range g.state.Players {
 		p.takeJob(g.decks.professions.draw())
 		g.log(p.ID, fmt.Sprintf("%s starts out as %s.", p.Name, withArticle(p.Profession)))
