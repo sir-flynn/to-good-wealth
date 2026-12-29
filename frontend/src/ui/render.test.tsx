@@ -10,6 +10,7 @@ import { HowToPlay } from './help/HowToPlay'
 import { WinScreen } from './over/WinScreen'
 import { InterestRates } from './rates/InterestRates'
 import { StayChoice } from './residency/StayChoice'
+import { Noticed } from './romance/Noticed'
 import { PartnerChoice } from './romance/PartnerChoice'
 import { ActionPanel } from './turn/ActionPanel'
 import { missedKey, stayKey, useSettled } from './turn/settled'
@@ -285,6 +286,10 @@ describe('cards', () => {
     const wed = turn({ partner: { ...sam, status: 'married', since: 5, truths: ['Sam is steady.'] } })
     expect(wed).toContain('Sam is steady.')
     expect(wed).not.toContain('Marry, part or wait')
+  })
+  it('what you noticed keeps its place, and the latest is marked', () => {
+    const page = read(<Noticed partner={{ name: 'Sam', job: 'vet', status: 'seeing', since: 1, clues: ['Sam mends coats.', 'Sam counts the change.'], wedding: 1000 }} />)
+    expect(page).toContain('Sam mends coats. Sam counts the change. New')
   })
   it('a payday belongs to whoever landed on it', () => {
     const met = card({ kind: 'meeting', title: 'Sam, a vet', cashflow: 900 })
