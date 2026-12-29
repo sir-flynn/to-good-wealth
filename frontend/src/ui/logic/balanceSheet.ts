@@ -57,9 +57,12 @@ export function balanceSheet(state: GameState, me: Player): BalanceSheet {
 
 const line = (id: string, label: string, value: number, detail?: string): SheetLine => ({ id, label, detail, value })
 
+/** A job as it reads inside a sentence. Initials, such as GP, keep their capitals. */
+const jobName = (job: string) => (job === job.toUpperCase() ? job : job.toLowerCase())
+
 /** What each payday brings, by where it comes from. */
 export function incomeLines(state: GameState, me: Player): SheetLine[] {
-  if (me.ring === 'inner') return [line('salary', `Salary as ${withArticle(me.profession.toLowerCase())}`, me.salary), line('passive', 'Passive income', me.finances.passive)]
+  if (me.ring === 'inner') return [line('salary', `Salary as ${withArticle(jobName(me.profession))}`, me.salary), line('passive', 'Passive income', me.finances.passive)]
   const stakes = state.outer.filter(({ ownerId }) => ownerId === me.id)
   const theirs = stakes.reduce((sum, { income = 0 }) => sum + income, 0)
   return [line('living', 'The Good Life', me.outerIncome - theirs), ...(stakes.length ? [line('stakes', plural(stakes.length, 'hotel stake'), theirs)] : [])]

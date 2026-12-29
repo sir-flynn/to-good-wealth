@@ -47,6 +47,13 @@ it('brings all loans to one line among what goes out, and adds up', () => {
   expect(lines.map(({ label, value }) => [label, value])).toEqual([['Tax', 200], ['Living costs', 800], ['2 children', 180], ['Shared with Kit', -50], ['Loan payments', 190]])
 })
 
+it('names the job a salary is for, leaving initials alone', () => {
+  const salary = (profession: string) => incomeLines(state([]), player({ profession }))[0].label
+  expect(salary('Primary school teacher')).toBe('Salary as a primary school teacher')
+  expect(salary('Electrician')).toBe('Salary as an electrician')
+  expect(salary('GP')).toBe('Salary as a GP')
+})
+
 it('tells hotel stakes from the rest of a payday in The Good Life', () => {
   const me = player({ ring: 'outer', outerIncome: 104_000 })
   const now = state([me])
