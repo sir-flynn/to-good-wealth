@@ -242,7 +242,7 @@ describe('cards', () => {
     const place = { id: 'the-grove', name: 'The Grove', category: 'hotel' as const, lat: 0, lng: 0 }
     const residency = { place, nightly: 400, nights: 4, cost: 1600, fee: 2800, longest: 6, months: [], spent: 0, brought: 0 }
     const offer = show(card({ kind: 'residency', title: 'The Grove', place, cost: 1600, residency }))
-    for (const words of ['4 nights at £400', 'Move in, £1,600 a month', 'You pay for the first month now', 'Go home']) expect(offer).toContain(words)
+    for (const words of ['4 nights at £400', 'Move in, £1,600 a month', 'You pay £1,600 now, and £1,600 again every payday', 'Go home']) expect(offer).toContain(words)
     const turn = (months: { text: string }[]) => {
       const guest = player({ residency: { ...residency, months, spent: 1600 } })
       return read(<ActionPanel state={state([guest], { phase: 'roll' })} me={guest} moving={false} />)

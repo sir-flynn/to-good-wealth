@@ -42,7 +42,7 @@ export function CardStage({ card, state, me, act, busy }: Props) {
   const unmoved = card.kind === 'giving' && price > me.cash // nobody is counting what they lack
   const check = useCashCheck({ price: moves.accept && !unmoved ? price : 0, monthly: monthlyGain(card), stay: card.kind === 'residency', me, leftIsSaid: card.kind === 'shares' })
   const watching = mine ? undefined : state.players.find((p) => p.id === state.turnId)?.name
-  const taken = mine && takenCopy(card, me.id)
+  const taken = mine && takenCopy(card, me)
   const icon: IconName = card.place ? `place:${card.place.category}` : card.effect === 'float' ? 'kind:venture' : `kind:${card.kind}`
 
   // Once it is settled, what came of it is the news. The question need not be asked again of the player who answered it.

@@ -21,10 +21,11 @@ export function DealFacts({ card, me, mine }: Props) {
   return (
     <>
       <FactList facts={facts} />
+      {mine && !card.taken && !lost(card) && card.kind === 'business' && <p className={text.quiet}>Start-ups sometimes close. One that has grown does not.</p>}
       {mine && !card.taken && !lost(card) && monthly > 0 && (
         <p className={text.quiet}>
           {after >= 100
-            ? 'This would cover all your expenses and get you out of The Grind.'
+            ? 'This would cover all your expenses and get you out of The Grind at the start of your next turn.'
             : `Your passive income would cover ${after}% of expenses, up from ${now}%.`}
         </p>
       )}
