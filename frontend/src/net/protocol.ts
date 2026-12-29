@@ -5,9 +5,11 @@ export type Ring = 'inner' | 'outer'
 export type SpaceKind =
   | 'payday' | 'opportunity' | 'market' | 'splurge' | 'bill' | 'giving' | 'baby' | 'redundancy' | 'company'
   | 'venture' | 'visit' | 'dream' | 'setback'
+  | 'deal' // a big one, in The Good Life. Its card is a property or a business
 export type CardKind =
   | 'property' | 'business' | 'shares' | 'market' | 'splurge' | 'bill' | 'giving' | 'baby' | 'redundancy'
   | 'company' | 'payday' | 'venture' | 'visit' | 'dream' | 'approach' | 'residency' | 'meeting' | 'publicity' | 'letter' | 'problem' | 'craze'
+  | 'repair' | 'casino' | 'car' | 'last' // the last is what becomes of what a player built
 
 export type PlaceCategory = 'restaurant' | 'hotel' | 'bar' | 'club' | 'harbour' | 'airfield' | 'store' | 'landmark'
 
@@ -100,7 +102,7 @@ export interface DearLoan {
 
 export interface Holding {
   id: string
-  kind: 'property' | 'business' | 'shares'
+  kind: 'property' | 'business' | 'shares' | 'hotel'
   class: string // market cards match on this; for shares, the symbol
   name: string
   price: number // purchase price (per share for shares)
@@ -111,6 +113,40 @@ export interface Holding {
   stage?: number
   /** What similar ones sell for, which buyers base their offers on. Today's share price for a listed company; missing for other shares. */
   worth?: number
+  /**
+   * Where it stands on its owner's edge of the board, from 1. It never changes, so nothing moves when a neighbour goes. Shares have no
+   * building and hotels stand on their space, so neither has a plot.
+   */
+  plot?: number
+  /** Of a hotel: the place, and its space on the outer ring. */
+  placeId?: string
+  space?: number
+  level?: 1 | 2 // done up, extended; missing as found
+  runDown?: boolean
+  snag?: string // what turned out to be wrong with it, until it is mended
+  works?: Works
+  garden?: string[] // ornaments given to its owner, by id
+  quick?: number // what a quick sale would bring in now
+  /** To do it up or make it grow, properly first, while its owner may. */
+  ways?: Way[]
+}
+
+/** Under way on something a player owns. */
+export interface Works {
+  level: number // what it will be once they are done
+  cheap?: boolean
+  started: number // the turn
+  left: number // paydays to go
+  cost?: number // still needed to finish, once they have stopped
+  stopped?: boolean
+}
+
+/** One way of doing something up or making a business grow. The server picks who it harms: nobody can aim. */
+export interface Way {
+  cost: number
+  adds: number // to each payday
+  risk: number // percent chance of overrunning
+  harms?: { playerId: string; holdingId: string; what: string }
 }
 
 /** A home or property that could carry a bigger mortgage, with up to two amounts on offer, smallest first, or the reason there are none. */
@@ -224,15 +260,94 @@ export interface Player {
   partner?: Partner
   /** The public figure they would make, as they have played so far. */
   style?: StyleId
-  /** Their public life, once they have their dream. */
+  /** What people make of them, once they are known. It does not say whether they have their dream: see `hasDream`. */
   fame?: Fame
-  dreamTurn?: number
+  dreamTurn?: number // when they bought their dream
   /** Who is counting on them, and why. Empty in the lobby, and until there is somebody. */
   relying?: Relying[]
   next?: Next
   /** Their fifteen minutes of fame, from the first card on. At most one player in a game has this. */
   craze?: Craze
   missed?: Missed
+  // In The Good Life
+  scale?: number // the highest payday they have had out here, which prices go by
+  owing?: number // to come out of their next payday
+  cover?: boolean // paid up, and halves the next overrun or award
+  reserved?: number // put down on their dream, and part of its price
+  builder?: boolean // their next works cannot overrun
+  standing?: Standing
+  grounds?: Ground[] // for a lawsuit, oldest first
+  gifts?: Gift[] // sent to them, oldest first
+  /** What came with them, on the turn they arrive. */
+  carried?: { paid: number; cleared: number; loans: string[] }
+  lastChoice?: LastChoice
+  /** In The Grind, once there is something to say about it. */
+  car?: { ticking?: boolean; lesson?: string }
+}
+
+/** What becomes of what somebody built: it is kept running, handed on or given away. */
+export type LastChoice = 'running' | 'handed' | 'given'
+
+/** What only this player may see. It comes beside the state, never in it. */
+export interface Mine {
+  evidence?: Record<string, string> // what they kept, by the id of the grounds or the case
+  score?: Score // their own points, while the standings are sealed
+}
+
+export type NameId = 'doubted' | 'known' | 'trusted'
+
+/** What a player's name does for them, and against them. */
+export interface Standing { name: NameId; lines: string[] }
+
+export type GroundKind = 'works' | 'staff' | 'stay' | 'unpaid'
+
+/** Something another player did that this one could take to court. What they kept as evidence is in `Mine`, under the same id. */
+export interface Ground {
+  id: string
+  kind: GroundKind
+  byId: string
+  what: string
+  harm: number // what it lost them
+  left: number // turns of theirs to decide in
+  seen: string // the fact that everybody knows
+  fee: number
+}
+
+/** A case in court. What either side kept is in their own `Mine` until it is heard. */
+export interface Suit {
+  id: string // that of the grounds it came from
+  kind: GroundKind
+  fromId: string
+  toId: string
+  what: string
+  harm: number
+  fee: number
+  seen: string
+  settle: number // what each answer costs
+  sorry: number
+  costs: number
+  phase: 'served' | 'fighting' | 'over'
+  outcome?: {
+    result: 'settled' | 'sorry' | 'won' | 'lost' // by whoever sued
+    chance?: number // percent that they would win, if it was heard
+    paid: number // to whoever sued; below zero, to the other side
+    facts: { keptBy: 'everybody' | 'from' | 'to'; text: string; helps: 'from' | 'to' }[]
+    changes: { playerId: string; change: number }[] // to their names
+    line: string
+  }
+}
+
+export type GiftKind = 'weekend' | 'builder' | 'garden'
+
+/** From one player to another. It is never money. */
+export interface Gift {
+  id: string
+  fromId: string
+  kind: GiftKind
+  note: string
+  place?: Place // for a weekend
+  ornament?: string // for the garden, by id
+  answered?: 'kept' | 'returned'
 }
 
 export type GroupId = 'tenants' | 'staff' | 'savers' | 'money' | 'guests' | 'family' | 'town'
@@ -394,6 +509,36 @@ export interface Card {
   craze?: CrazeCard
   /** What a legacy took off this bill, which the cost already leaves out, or off a letter that was put right. */
   saved?: number
+  /** The figures are only the seller's word. */
+  sayso?: boolean
+  /** What was wrong with it. Sent only once it is bought. */
+  snag?: string
+  /** What `holdingId` names needs mending. Answered with `answer`. */
+  repair?: Mending
+  /** For a business that could grow. */
+  ways?: Way[]
+  casino?: CasinoCard
+  car?: Mending
+}
+
+/** Something that needs putting right. Its words are the only clue to how deep the trouble goes. */
+export interface Mending {
+  answers: string[]
+  costs: number[]
+  outcome?: { chosen: number /* -1 for not answering */; result: 'mended' | 'wasted' | 'worse'; text: string; paid?: number }
+}
+
+export type BetKind = 'even' | 'dozen' | 'number'
+
+/** An evening at the tables. The odds are true, and shown before every bet. `done` walks away. */
+export interface CasinoCard {
+  bets: { kind: BetKind; in: number /* chances out of 37 */; pays: number /* to 1 */ }[]
+  stakes: number[]
+  spins: number // left this evening
+  table: number // winnings left on it
+  net: number // so far this evening; below zero, lost
+  last?: { kind: BetKind; on: number /* the number, or which dozen or half */; stake: number; ball: number; won: number /* with the stake; 0 if it lost */ }
+  lesson?: string // on leaving
 }
 
 /** Who a letter or a problem comes from, and why. */
@@ -565,12 +710,28 @@ export interface Winner {
 
 /**
  * Rounds left, counting this one: at least so many, more while anybody is still in The Grind, and at most so many. `firstId` had the
- * first dream, even if they have since left.
+ * first dream, even if they have since left. `left` says the same in one figure, which is what will remain once the length is fixed.
  */
-export interface Closing { least: number; most: number; worth?: Worth; firstId?: string }
+export interface Closing {
+  least: number
+  most: number
+  worth?: Worth
+  firstId?: string
+  left?: number // rounds, counting this one, if nobody else leaves The Grind
+  total?: number // rounds from start to finish, on the same terms
+  why?: 'dream' | 'called' | 'late'
+  door?: boolean // anybody still in The Grind may walk out of it
+  sealed?: boolean // everybody sees only their own points, in `Mine`
+}
 
 /** What there is still to earn, in points. Reputation is what a player starts with on the day they get their dream. */
-export interface Worth { freedom: number; stamp: number; reputation: number }
+export interface Worth {
+  freedom: number
+  stamp: number
+  reputation: number
+  keptEach?: number // of payday from things owned, for each point
+  keptMost?: number // points
+}
 
 export interface Score {
   playerId: string
@@ -582,8 +743,60 @@ export interface Score {
   stamps: number
   reputation: number
   lasting?: number // for a legacy, and part of the total
+  kept?: number // for what carries on, and part of the total
   total: number
   style?: string
+}
+
+/** How the game ended. It is kept apart, so that playing on cannot change it. */
+export interface Result {
+  winnerIds: string[] // more than one if they share it
+  scores: Score[]
+  decided: 'freedom' | 'stamps' | 'dream' | 'reputation' | 'lasting' | 'kept' // the part of the score that settled it
+  loose: { kind: 'suit' | 'news'; playerId: string; ref?: string; text: string; change?: number }[]
+  epilogues: Epilogue[] // in the order of the seats, then whoever had left
+  carryOn?: Vote
+}
+
+/** Somebody's life ten years on. */
+export interface Epilogue {
+  playerId: string
+  name: string
+  holdingId?: string // the best thing they own, for the camera
+  lines: string[]
+  left?: boolean // before the end
+}
+
+/** A question to everybody who is connected. */
+export interface Vote { byId: string; yes: string[]; waiting: string[] }
+
+export type HappeningKind =
+  | 'arrived' | 'carried'
+  | 'deal-shown' | 'deal-bought' | 'deal-snag' | 'deal-lost'
+  | 'works-started' | 'works-done' | 'works-overran' | 'works-stopped' | 'run-down' | 'mended'
+  | 'grown' | 'floated' | 'closed' | 'stake-bought' | 'stayed' | 'sold'
+  | 'harmed' | 'suit-served' | 'suit-answered' | 'suit-heard'
+  | 'gift-sent' | 'gift-opened' | 'gift-returned' | 'name-changed'
+  | 'dream-reserved' | 'dream-bought' | 'shares-ended'
+  | 'casino-arrived' | 'casino-spin' | 'casino-left'
+  | 'car-ticking' | 'car-died' | 'car-replaced'
+
+/**
+ * One thing for the board to show. What each kind carries is listed in backend/internal/game/happenings.go. Everything lasting is in the
+ * rest of the state, so a page that missed one is not wrong, and who or what it names may have gone by now.
+ */
+export interface Happening {
+  seq: number // always rises, through a rematch too
+  kind: HappeningKind
+  playerId: string
+  otherId?: string
+  holdingId?: string
+  space?: number // on the outer ring
+  amount?: number
+  level?: number
+  result?: string
+  ref?: string // the case or the gift
+  shot: 1 | 2 | 3 // everybody goes to look, only if the camera is free, no camera
 }
 
 export interface LogEntry { seq: number; playerId?: string; text: string }
@@ -612,6 +825,14 @@ export interface GameState {
   scores?: Score[] // best first; empty until then
   legacy?: Legacy | null // null until somebody has changed the rules
   world?: World | null // null until the first round after a dream has been bought
+  happenings?: Happening[] // newest last, capped at 20. The store's `happened` has those that are new to this page
+  suits?: Suit[] // those open, and the last few that were
+  tickers?: { class: string; name: string; price: number }[] // today's prices of the companies whose shares come on cards
+  house?: number // what the casino has made tonight, from everybody together
+  call?: Vote // somebody has asked to call time
+  callIn?: number // rounds until anybody may ask again
+  result?: Result // once the game is over
+  encore?: { rounds: number; postcard?: string } // while the table plays on after it
 }
 
 /** The one event in a game that touches everybody. */
@@ -644,6 +865,22 @@ export type GameAction =
   | { type: 'checkout' } // leave the hotel you are living in, on your own turn, before rolling
   | { type: 'marry' | 'part' } // whoever you are seeing, on your own turn, before rolling
   | { type: 'answer'; option: number } // one of the card's answers, counting from 0
+  // The rules for the rest have still to be written, and until then the server refuses them. All but the last few are for your own turn,
+  // before rolling.
+  | { type: 'improve'; holdingId: string; option: 0 | 1 } // properly, or for less
+  | { type: 'quickSale'; holdingId: string; qty?: number }
+  | { type: 'sue' | 'forgive'; ref: string } // the grounds
+  | { type: 'plead'; ref: string; option: 0 | 1 | 2 } // a case: settle, say sorry or fight
+  | { type: 'gift'; toId: string; option: 0 | 1 | 2; ref?: string } // a weekend at a place, a builder, or an ornament for the garden
+  | { type: 'receive'; ref: string; option: 0 | 1 } // keep a gift, or send it back
+  | { type: 'buyDream' } // once it is reserved, from anywhere
+  | { type: 'bet'; option: number; qty: number; amount: number } // which of the card's bets, what it is on, and the stake
+  | { type: 'callTime' } // ask the table to agree on a last few rounds
+  | { type: 'vote'; option: 0 | 1 } // yes or no to that, whoever's turn it is
+  | { type: 'goNow' } // leave The Grind by the open door
+  | { type: 'lastChoice'; option: 0 | 1 | 2 } // keep it running, hand it on or give it away
+  | { type: 'carryOn'; option: 0 | 1 } // yes or no, once the game is over
+  | { type: 'stopHere' } // host, playing on: back to the result
   | { type: 'done' }
 
 export type ClientMessage =
@@ -661,6 +898,6 @@ export type ClientMessage =
 
 export type ServerMessage =
   | { type: 'joined'; code: string; playerId: string; token: string }
-  | { type: 'state'; state: GameState }
+  | { type: 'state'; state: GameState; mine?: Mine }
   | { type: 'error'; code: 'bad_request' | 'no_room' | 'room_full' | 'started' | 'not_allowed' | 'rate_limited' | 'server_full' | 'closing'; message: string } // 'closing' refuses nothing: the server is about to stop
   | { type: 'moved'; code: string; token: string } // the table plays its next game on a newer release, where this seat is waiting. The token is empty for somebody who had no seat

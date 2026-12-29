@@ -21,6 +21,7 @@ func (g *Game) escapeIfFree(p *Player) {
 	p.Holdings, p.Loans = []Holding{}, []Loan{}
 	p.refresh()
 	g.log(p.ID, fmt.Sprintf("%s has escaped The Grind.", p.Name))
+	g.tell(Happening{Kind: saysArrived, PlayerID: p.ID, Amount: p.OuterIncome})
 }
 
 func (g *Game) moveOuter(p *Player, steps int) {

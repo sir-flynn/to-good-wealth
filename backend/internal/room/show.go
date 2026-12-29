@@ -22,7 +22,7 @@ func (p *pacer) wait(now time.Time, burst int, every time.Duration) time.Duratio
 	return 0
 }
 
-// show sends everyone the state. Each update goes to the whole table, so a player who changes things very quickly has
+// show sends everyone the state, and each of them whatever only they may see. Each update goes to the whole table, so a player who changes things very quickly has
 // their changes combined: the table always ends up with the latest state, but not with every one on the way.
 func (r *Room) show() {
 	if r.later.armed {
@@ -32,10 +32,10 @@ func (r *Room) show() {
 		r.arm(&r.later, wait, r.show)
 		return
 	}
-	message := encode(stateMessage{"state", r.game.State()})
-	for _, s := range r.seats {
+	shared := encode(stateMessage{Type: "state", State: r.game.State()})
+	for id, s := range r.seats {
 		if s.client != nil {
-			s.client.Send(message)
+			s.client.Send(withMine(shared, r.game.Mine(id)))
 		}
 	}
 }

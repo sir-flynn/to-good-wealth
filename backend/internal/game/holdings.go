@@ -35,7 +35,7 @@ func (g *Game) addAsset(p *Player, card *Card) string {
 	id := g.holdingID()
 	p.Holdings = append(p.Holdings, Holding{
 		ID: id, Kind: card.Kind, Class: card.Class, Name: card.Title,
-		Price: card.Price, Worth: card.Worth, Mortgage: card.Mortgage, Cashflow: card.Cashflow, Qty: 1,
+		Price: card.Price, Worth: card.Worth, Mortgage: card.Mortgage, Cashflow: card.Cashflow, Qty: 1, Plot: p.freePlot(),
 	})
 	return id
 }
@@ -90,7 +90,7 @@ func (g *Game) sell(p *Player, holdingID string, qty int) error {
 		return refuse("you can sell between 1 and %d", h.Qty)
 	}
 	paid := g.state.Card.proceeds(*h, qty)
-	name := h.Name
+	name, built := h.Name, h.stands()
 	p.pay(paid, "Sold "+name)
 	p.parted(h, qty, paid)
 	h.Cashflow -= h.Cashflow / h.Qty * qty
@@ -100,5 +100,8 @@ func (g *Game) sell(p *Player, holdingID string, qty int) error {
 	}
 	p.refresh()
 	g.log(p.ID, fmt.Sprintf("%s sold %s for %s.", p.Name, name, pounds(paid)))
+	if built {
+		g.tell(Happening{Kind: saysSold, PlayerID: p.ID, HoldingID: holdingID, Amount: paid, Result: "buyer"})
+	}
 	return nil
 }

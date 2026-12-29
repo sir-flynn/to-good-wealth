@@ -14,6 +14,8 @@ func (g *Game) openLobby() {
 	s.Closing, s.Scores = nil, []Score{}
 	s.Legacy, s.World, g.craze = nil, nil, crazeSecret{}
 	s.Waiting, s.Log = []string{}, []LogEntry{}
+	s.Happenings, s.Suits, s.Tickers, s.House = []Happening{}, []Suit{}, nil, 0
+	s.Call, s.CallIn, s.Result, s.Encore = nil, 0, nil, nil
 	s.Companies, s.Endings, s.Rates = []Listing{}, []Ending{}, nil
 	s.Dreams = slices.Clone(content().dreams)
 	s.Inner = buildInner()

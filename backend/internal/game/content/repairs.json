@@ -1,0 +1,18 @@
+[
+  {
+    "title": "A stain on the ceiling", "kind": "property",
+    "answers": ["Mend the roof", "Paint the ceiling", "Leave it"],
+    "versions": [
+      {
+        "deep": false,
+        "body": "There is a brown ring on the top ceiling. The tenant upstairs has admitted to a bath, a telephone call and a nap.",
+        "results": ["The roofer found nothing wrong, and charged you for finding it.", "Two coats, and a kitchen timer for the bathroom.", "The ring has been joined by a second ring."]
+      },
+      {
+        "deep": true,
+        "body": "There is a brown ring on the top ceiling. It grows when it rains, and it has rained since March.",
+        "results": ["Forty slates later, it is dry.", "The paint was lovely until the weekend.", "The tenant has moved the bed, and then the wardrobe."]
+      }
+    ]
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "notes": {
+    "weekend": ["We thought you could do with the rest."],
+    "builder": ["Lend him a mug and he will never leave."],
+    "garden": ["We saw this and thought of your garden."]
+  },
+  "opened": ["It has been unwrapped, admired and put where everybody can see it."],
+  "returned": ["It has come back, with the ribbon ironed."],
+  "ornaments": [
+    {"id": "gnome", "name": "A gnome with a briefcase"},
+    {"id": "flamingo", "name": "A flamingo"},
+    {"id": "swan", "name": "A very large swan"},
+    {"id": "sundial", "name": "A sundial that is wrong"},
+    {"id": "bench", "name": "A bench with somebody else's name on it"},
+    {"id": "fountain", "name": "A fountain of moderate size"}
+  ]
+}

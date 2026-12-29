@@ -1,0 +1,6 @@
+{
+  "started": ["The scaffolding is up at {name}. So is a radio."],
+  "done": ["{name} is finished, and even the skip has gone."],
+  "overran": ["They found something behind the wall at {name}. They always do."],
+  "stopped": ["The builders have left {name}, and taken the kettle."]
+}

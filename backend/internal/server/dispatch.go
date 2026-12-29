@@ -40,7 +40,9 @@ func (c *conn) handle(data []byte) error {
 		return c.session.Start()
 	case "rematch":
 		return c.session.Rematch()
-	case "roll", "choose", "buy", "sell", "borrow", "repay", "invest", "divest", "insure", "settle", "haggle", "check", "fix", "remortgage", "pension", "checkout", "marry", "part", "answer", "done":
+	case "roll", "choose", "buy", "sell", "borrow", "repay", "invest", "divest", "insure", "settle", "haggle", "check", "fix", "remortgage", "pension", "checkout", "marry", "part", "answer", "done",
+		"improve", "quickSale", "sue", "forgive", "plead", "gift", "receive", "buyDream", "bet",
+		"callTime", "vote", "goNow", "lastChoice", "carryOn", "stopHere":
 		return c.session.Act(m.Action)
 	}
 	return errBadRequest

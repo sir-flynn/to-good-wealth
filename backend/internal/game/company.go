@@ -105,6 +105,7 @@ func (g *Game) happen(p *Player, h *Holding, event companyEvent, card *Card) {
 		p.Holdings = slices.DeleteFunc(p.Holdings, func(o Holding) bool { return o.ID == card.HoldingID })
 		p.refresh()
 		g.log(p.ID, fmt.Sprintf("%s had to close %s.", p.Name, name))
+		g.tell(Happening{Kind: saysClosed, PlayerID: p.ID, HoldingID: card.HoldingID})
 		g.freshStartIfSunk(p)
 	}
 }
@@ -118,6 +119,7 @@ func (g *Game) advance(p *Player, card *Card) {
 		p.pay(card.Gain, "Shares sold in "+h.Name)
 		p.stamp(Stamp{Name: stampBell})
 		g.log(p.ID, fmt.Sprintf("%s rang the bell: %s is on the stock market and raised %s.", p.Name, h.Name, pounds(card.Gain)))
+		g.tell(Happening{Kind: saysFloated, PlayerID: p.ID, HoldingID: h.ID, Amount: card.Gain})
 		return
 	}
 	h.Worth = tens(h.value() * growPricePercent / 100)
@@ -125,4 +127,5 @@ func (g *Game) advance(p *Player, card *Card) {
 	h.Cashflow += card.Cashflow
 	p.refresh()
 	g.log(p.ID, fmt.Sprintf("%s grew %s.", p.Name, h.Name))
+	g.tell(Happening{Kind: saysGrown, PlayerID: p.ID, HoldingID: h.ID, Amount: card.Cost})
 }

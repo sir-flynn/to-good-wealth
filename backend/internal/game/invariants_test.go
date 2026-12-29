@@ -13,7 +13,7 @@ import (
 func checkInvariants(t *testing.T, g *Game) {
 	t.Helper()
 	s := g.state
-	if s.Players == nil || s.Waiting == nil || s.Log == nil || s.Dreams == nil || s.Companies == nil || s.Endings == nil || s.Scores == nil || len(s.Log) > maxLogEntries {
+	if s.Players == nil || s.Waiting == nil || s.Log == nil || s.Dreams == nil || s.Companies == nil || s.Endings == nil || s.Scores == nil || s.Happenings == nil || s.Suits == nil || len(s.Log) > maxLogEntries {
 		t.Fatal("state has a nil or overlong list")
 	}
 	colours := map[string]bool{}
@@ -117,6 +117,7 @@ func checkPlayer(t *testing.T, p *Player) {
 			t.Fatalf("bad holding: %+v", h)
 		}
 	}
+	checkPlots(t, p)
 	checkDear(t, p)
 	checkCover(t, p)
 	checkCraze(t, p)
@@ -141,7 +142,7 @@ func randomAction(rng *rand.Rand, g *Game, id string) Action {
 	numbers := []int{0, 1, 2, 3, 5, 10, 1_000, 2_000, 10_000, -1, -1_000, 1<<63 - 1, -1 << 63}
 	number := func() int { return numbers[rng.IntN(len(numbers))] }
 	a := Action{
-		Type: pick("roll", "choose", "buy", "sell", "borrow", "repay", "invest", "divest", "insure", "settle", "haggle", "check", "fix", "remortgage", "pension", "checkout", "marry", "part", "answer", "done", "steal"),
+		Type: pick("roll", "choose", "buy", "sell", "borrow", "repay", "invest", "divest", "insure", "settle", "haggle", "check", "fix", "remortgage", "pension", "checkout", "marry", "part", "answer", "done", "steal", "improve", "quickSale", "plead", "gift", "vote", "carryOn"),
 		Dice: rng.IntN(5), Size: pick(sizeSmall, sizeBig, ""), Qty: number(), Amount: number(), Owed: number(),
 		Option: rng.IntN(6) - 1, LoanID: pick(bankLoanID, dearLoanID, "car", "card", "yacht"),
 	}
