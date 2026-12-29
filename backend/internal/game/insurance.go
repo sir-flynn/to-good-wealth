@@ -29,6 +29,7 @@ type plan struct {
 	Name          string   `json:"name"`
 	About         string   `json:"about"`
 	Print         string   `json:"print"`
+	For           string   `json:"for"` // fits before "could cost you"
 	Covers        []string `json:"covers"`
 	Excess        int      `json:"excess"`        // in pounds
 	ExcessPercent int      `json:"excessPercent"` // of the biggest loss it covers
@@ -88,7 +89,7 @@ func (g *Game) price(p *Player, pl plan) *Quote {
 	for _, h := range hazards {
 		worst = max(worst, h.loss)
 	}
-	q := &Quote{Plan: pl.ID, Name: pl.Name, About: pl.About, Print: pl.Print, Months: coverMonths, Loss: worst, Customers: customers}
+	q := &Quote{Plan: pl.ID, Name: pl.Name, About: pl.About, Print: pl.Print, For: pl.For, Months: coverMonths, Loss: worst, Customers: customers}
 	q.Excess = pl.Excess + tens(worst*pl.ExcessPercent/100)
 	q.Limit = min(worst-q.Excess, tens(worst*pl.Share/100))
 	if q.Limit <= 0 {
@@ -243,7 +244,7 @@ func (g *Game) remember(p *Player, c Policy, taken bool) {
 		return
 	}
 	past := &p.Insurance.Past
-	*past = append(*past, PastCover{ID: c.ID, Name: c.Name, Taken: taken, Paid: c.Paid, Claimed: c.Claimed, Turn: g.state.TurnNo})
+	*past = append(*past, PastCover{ID: c.ID, Name: c.Name, For: content().plan(c.Plan).For, Taken: taken, Paid: c.Paid, Claimed: c.Claimed, Turn: g.state.TurnNo})
 	if extra := len(*past) - maxPast; extra > 0 {
 		*past = slices.Delete(*past, 0, extra)
 	}

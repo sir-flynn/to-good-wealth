@@ -1,5 +1,6 @@
 import type { GameState, Player } from '../../net/protocol'
 import text from '../common/text.module.css'
+import { EndingNews } from '../investor/EndingNews'
 import { isAway } from '../logic/away'
 import { lastTurn } from '../logic/closing'
 import { timeInHand } from '../logic/craze'
@@ -18,6 +19,7 @@ export function WatchStage({ state, me }: Props) {
     <Stage title={`${player?.name}'s turn`}>
       {player?.escapedTurn === state.turnNo && <p className={text.note}>{player.name} has escaped The Grind.</p>}
       {player && !isAway(player) && <p className={text.body}>{player.name} is {doing}.</p>}
+      <EndingNews state={state} me={me} />
       {famous && <p className={text.quiet}>{famous}</p>}
       {player && player.boostTurns > 0 && state.phase === 'roll' && <p className={text.quiet}>{EXTRA_DICE}</p>}
       {last && <p className={text.note}>{last}</p>}

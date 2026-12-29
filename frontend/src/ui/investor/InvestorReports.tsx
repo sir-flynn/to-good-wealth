@@ -2,30 +2,29 @@ import type { GameState, Player } from '../../net/protocol'
 import { Dialog } from '../common/Dialog'
 import { Section } from '../common/Section'
 import text from '../common/text.module.css'
-import { endingHeadline, hindsight, marketOpen } from '../logic/investing'
+import { endingHeadline, hindsight, marketShut, otherShares } from '../logic/investing'
 import { useAction } from '../turn/useAction'
 import { CompanyReport } from './CompanyReport'
 import styles from './InvestorReports.module.css'
+import { OtherShares } from './OtherShares'
 
 interface Props { state: GameState; me: Player; onClose: () => void }
 
 /** The companies anyone may back, what they last said, and how earlier ones turned out. */
 export function InvestorReports({ state, me, onClose }: Props) {
   const { act, busy } = useAction()
-  const open = marketOpen(state, me)
+  const shut = marketShut(state, me)
+  const others = otherShares(state, me)
   const { companies = [], endings = [] } = state
   return (
-    <Dialog title="Investor reports" onClose={onClose}>
+    <Dialog title="Stock market" onClose={onClose}>
       <p className={text.body}>
-        A headline moves the price. The figures below it hint at how the company is really doing. Sooner or later each one is bought or
-        goes bust, and nobody can be sure which.
+        Buy and sell shares in three companies at the start of any turn of yours, before you roll. The headline of a report moves the price.
+        The figures below it hint at how the company is really doing. In the end each one is bought or goes bust.
       </p>
-      {!open && (
-        <p className={`${text.quiet} ${styles.closed}`}>
-          {me.ring === 'outer' ? 'You left the stock market behind in The Grind.' : 'You can buy and sell on your own turn, before you roll.'}
-        </p>
-      )}
-      {companies.map((company) => <CompanyReport key={company.id} company={company} state={state} me={me} open={open} act={act} busy={busy} />)}
+      {shut && <p className={`${text.note} ${styles.closed}`}>{shut}</p>}
+      {companies.map((company) => <CompanyReport key={company.id} company={company} state={state} me={me} open={!shut} act={act} busy={busy} />)}
+      {others.length > 0 && <OtherShares holdings={others} />}
       {endings.length > 0 && (
         <Section title="How others turned out">
           <ul className={styles.endings}>

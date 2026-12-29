@@ -9,7 +9,7 @@ import { FactList } from '../common/FactList'
 import { QuantityStepper } from '../common/QuantityStepper'
 import { Section } from '../common/Section'
 import text from '../common/text.module.css'
-import { figures, latest, stakeIn, stakeLine } from '../logic/investing'
+import { figures, latest, priceMove, stakeIn, stakeLine, tradeNews, type Trade as Asked } from '../logic/investing'
 import { bankOpen } from '../logic/loans'
 import { maxShares, stepFor } from '../logic/shares'
 import type { ActionSender } from '../turn/useAction'
@@ -19,13 +19,20 @@ interface Props extends ActionSender { company: Listing; state: GameState; me: P
 
 /** One company: its price, its latest report with the figures behind it, the ones before, and buying or selling. */
 export function CompanyReport({ company, state, me, open, act, busy }: Props) {
+  const [asked, setAsked] = useState<Asked>()
   const report = latest(company)
   const stake = stakeIn(me, company.id)
+  const held = stake?.qty ?? 0
+  const done = asked && tradeNews(asked, company.name, held)
+  const trade = (verb: Asked['verb'], qty: number) => {
+    setAsked({ verb, qty, price: company.price, held })
+    act({ type: verb === 'Buy' ? 'invest' : 'divest', companyId: company.id, qty })
+  }
   const earlier = company.reports.slice(0, -1).reverse()
   return (
     <Section title={company.name}>
       <p className={text.quiet}>{company.about}</p>
-      <p className={styles.price}><span className={text.figure}>{money(company.price)}</span> a share</p>
+      <p className={styles.price}><span className={text.figure}>{money(company.price)}</span> a share{priceMove(company)}</p>
       <div>
         <p><strong>{report.title}</strong></p>
         <p className={text.body}>{report.body}</p>
@@ -45,42 +52,42 @@ export function CompanyReport({ company, state, me, open, act, busy }: Props) {
         </details>
       )}
       {stake && <p className={text.note}>{stakeLine(stake, company.price)}</p>}
-      {open && stake && (
-        <Trade key="sell" verb="Sell" max={stake.qty} start={stake.qty} price={company.price} busy={busy}
-          onTrade={(qty) => act({ type: 'divest', companyId: company.id, qty })} />
-      )}
-      {open && <Buy company={company} state={state} me={me} act={act} busy={busy} />}
+      <p role="status" className={done ? text.note : text.hidden}>{done}</p>
+      {open && stake && <Trade key="sell" verb="Sell" company={company} max={held} start={held} busy={busy} onTrade={trade} />}
+      {open && <Buy company={company} state={state} me={me} act={act} busy={busy} onTrade={trade} />}
     </Section>
   )
 }
 
-function Buy({ company, state, me, act, busy }: Omit<Props, 'open'>) {
+type OnTrade = (verb: Asked['verb'], qty: number) => void
+
+function Buy({ company, state, me, act, busy, onTrade }: Omit<Props, 'open'> & { onTrade: OnTrade }) {
   const max = maxShares(me.cash, company.price)
   if (max === 0) {
     return (
       <>
         <CashCheck price={company.price} me={me} />
-        <Purchase even price={company.price} label="Buy a share" onBuy={() => act({ type: 'invest', companyId: company.id, qty: 1 })} state={state} me={me} act={act} busy={busy} />
+        <Purchase even price={company.price} label="Buy a share" onBuy={() => onTrade('Buy', 1)} state={state} me={me} act={act} busy={busy} />
       </>
     )
   }
   return (
-    <Trade verb="Buy" max={max} start={Math.max(1, Math.floor(max / 4))} price={company.price} busy={busy}
-      onTrade={(qty) => act({ type: 'invest', companyId: company.id, qty })}>
+    <Trade verb="Buy" company={company} max={max} start={Math.max(1, Math.floor(max / 4))} busy={busy} onTrade={onTrade}>
       {bankOpen(state, me) && <BorrowLink me={me} busy={busy} />}
     </Trade>
   )
 }
 
-interface TradeProps { verb: 'Buy' | 'Sell'; max: number; start: number; price: number; busy: boolean; onTrade: (qty: number) => void; children?: ReactNode }
+interface TradeProps { verb: Asked['verb']; company: Listing; max: number; start: number; busy: boolean; onTrade: OnTrade; children?: ReactNode }
 
-function Trade({ verb, max, start, price, busy, onTrade, children }: TradeProps) {
+/** The button names the company, because three of these stand in one sheet. */
+function Trade({ verb, company: { name, price }, max, start, busy, onTrade, children }: TradeProps) {
   const [wanted, setWanted] = useState(start)
   const qty = Math.min(wanted, max)
   return (
     <div className={styles.trade}>
-      <QuantityStepper label={`Shares to ${verb.toLowerCase()}`} value={qty} max={max} step={stepFor(max)} onChange={setWanted} />
-      <Button disabled={busy} onClick={() => onTrade(qty)}>{verb} {qty.toLocaleString('en-GB')} for {money(qty * price)}</Button>
+      <QuantityStepper label={`${name} shares to ${verb.toLowerCase()}`} value={qty} max={max} step={stepFor(max)} onChange={setWanted} />
+      <Button disabled={busy} onClick={() => onTrade(verb, qty)}>{verb} {qty.toLocaleString('en-GB')} {name} for {money(qty * price)}</Button>
       {children}
     </div>
   )

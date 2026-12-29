@@ -166,7 +166,7 @@ func (g *Game) endListing(i int) {
 	} else {
 		g.log("", fmt.Sprintf("%s has been bought for %s a share.", l.Name, pounds(price)))
 	}
-	end := Ending{ID: fmt.Sprintf("ending-%d", g.nextID()), Name: l.Name, Kind: kind, Title: e.Title, Body: e.Body, Price: price, Stakes: []Stake{}}
+	end := Ending{ID: fmt.Sprintf("ending-%d", g.nextID()), Name: l.Name, Kind: kind, Title: e.Title, Body: e.Body, Price: price, Turn: g.state.TurnNo, Stakes: []Stake{}}
 	for _, p := range g.state.Players {
 		stake := Stake{PlayerID: p.ID}
 		if sold := o.sales[p.ID]; sold != nil {

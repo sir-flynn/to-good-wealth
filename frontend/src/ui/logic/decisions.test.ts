@@ -3,7 +3,7 @@ import type { Player, Residency } from '../../net/protocol'
 import { isCrowded, openDecisions } from './decisions'
 import { player, state } from './testState'
 
-const quote = { plan: 'p', name: '', about: '', print: '', premium: 45, months: 6, excess: 0, limit: 600, loss: 700, typical: 300, claims: 5, customers: 10 }
+const quote = { plan: 'p', name: '', about: '', print: '', for: '', premium: 45, months: 6, excess: 0, limit: 600, loss: 700, typical: 300, claims: 5, customers: 10 }
 const stay = (months: Residency['months']): Residency => ({
   place: { id: 'inn', name: 'The Inn', category: 'hotel', lat: 0, lng: 0 }, nightly: 100, nights: 4, cost: 400, longest: 6, months, spent: 400, brought: 0,
 })

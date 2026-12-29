@@ -88,7 +88,7 @@ describe('the current move', () => {
     expect(panel(state([me], { phase: 'roll', turnId: 'gone' }))).toBeTruthy()
   })
   it('brings a quote for cover before the roll', () => {
-    const quote = { plan: 'p', name: 'The Full House', about: '', print: '', premium: 45, months: 6, excess: 100, limit: 620, loss: 720, typical: 330, claims: 50, customers: 100 }
+    const quote = { plan: 'p', name: 'The Full House', about: '', print: '', for: 'a repair at home', premium: 45, months: 6, excess: 100, limit: 620, loss: 720, typical: 330, claims: 50, customers: 100 }
     const quoted = player({ insurance: { quote, policies: [], past: [] } })
     const page = read(<ActionPanel state={state([quoted], { phase: 'roll' })} me={quoted} moving={false} />)
     expect(page).toContain('The Full House £45 a month cover, until you roll.')

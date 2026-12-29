@@ -26,7 +26,7 @@ export function MoneyPanel({ state, me, open }: Props) {
       <div className={styles.buttons}>
         <Button onClick={() => open('statement')}>{me.ring === 'inner' ? 'Money and loans' : 'Money'}</Button>
         <Button cue="passport-page" onClick={() => open('passport')}>Passport ({stampCount(state, me)})</Button>
-        {me.ring === 'inner' && <Button onClick={() => open('investor')}>Investor reports</Button>}
+        {me.ring === 'inner' && <Button onClick={() => open('investor')}>Stock market</Button>}
         {me.fame && <Button onClick={() => open('reputation')}>Reputation</Button>}
       </div>
     </section>

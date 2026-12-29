@@ -6,6 +6,7 @@ import { crazeAnnouncement } from './craze'
 import { rolled } from './dice'
 import { sellerHindsight, sellerNews } from './haggling'
 import { hardshipOf } from './hardship'
+import { endingNews } from './investing'
 import { named } from './relying'
 import { takenCopy } from './takenCopy'
 
@@ -52,7 +53,7 @@ export function announcement(state: GameState, myId: string): string {
   switch (state.phase) {
     case 'roll':
       if (player?.escapedTurn === state.turnNo) return `${mine ? 'You have' : `${name} has`} escaped The Grind.${mine ? ' Roll to move.' : ''}`
-      return mine ? 'Your turn. Roll to move.' : `${name}'s turn.`
+      return mine ? ['Your turn.', ...(player ? endingNews(state, player) : []), 'Roll to move.'].join(' ') : `${name}'s turn.`
     case 'choose':
       return mine ? 'Choose a small or big deal.' : `${name} is choosing a deal.`
     case 'card':

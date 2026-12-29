@@ -479,6 +479,7 @@ export interface Quote {
   name: string
   about: string
   print: string
+  for: string // what it covers, in a word or two: "losing your job"
   premium: number // a month
   months: number
   excess: number
@@ -505,7 +506,7 @@ export interface Policy {
 }
 
 /** How cover worked out, or how it would have if the player had taken it. */
-export interface PastCover { id: string; name: string; taken: boolean; paid: number; claimed: number; turn: number }
+export interface PastCover { id: string; name: string; for: string; taken: boolean; paid: number; claimed: number; turn: number }
 
 /** The offer a player made: accepted, met part of the way, refused, or the deal lost to somebody else. The card holds any new price. */
 export interface Haggle { asked: number; offered: number; answer: 'yes' | 'meet' | 'firm' | 'gone'; reply: string }
@@ -530,6 +531,7 @@ export interface Ending {
   title: string
   body: string
   price: number
+  turn: number // the last one before it
   /** Shares kept to the end and what they had cost; shares sold before it and what they fetched. */
   stakes: { playerId: string; kept: number; paid: number; sold: number; takings: number }[]
 }

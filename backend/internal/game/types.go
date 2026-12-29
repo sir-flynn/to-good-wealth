@@ -541,6 +541,7 @@ type Quote struct {
 	Name      string `json:"name"`
 	About     string `json:"about"`
 	Print     string `json:"print"`
+	For       string `json:"for"`     // what it covers, in a word or two: "losing your job"
 	Premium   int    `json:"premium"` // a month
 	Months    int    `json:"months"`
 	Excess    int    `json:"excess"`
@@ -570,6 +571,7 @@ type Policy struct {
 type PastCover struct {
 	ID      string `json:"id"`
 	Name    string `json:"name"`
+	For     string `json:"for"` // as on the quote
 	Taken   bool   `json:"taken"`
 	Paid    int    `json:"paid"`
 	Claimed int    `json:"claimed"`
@@ -649,6 +651,7 @@ type Ending struct {
 	Title  string  `json:"title"`
 	Body   string  `json:"body"`
 	Price  int     `json:"price"`
+	Turn   int     `json:"turn"` // the last one before it
 	Stakes []Stake `json:"stakes"`
 }
 

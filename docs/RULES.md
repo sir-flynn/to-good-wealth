@@ -34,13 +34,13 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   start-up, growing or listed. Two are offers. *Grow*: pay 25% of its price, and it earns 60% more and is worth half as much again.
   *Ring the bell*: float it for twice its price (60,000 to 300,000) in cash and a "Rang the bell" stamp, keeping its income.
   The rest just happen: windfalls, costs, lost income and, for a start-up, closing down, which ends its debts too.
-- **Investor reports**: three companies are always open to investors. Each time round the table one of them, in turn, publishes a
+- **Investor reports** (Stock market on the screens): three companies are always open to investors. Each time round the table one of them, in turn, publishes a
   report. Its headline moves the share price (up 8-30% or down 5-25%) and says little else. Its figures (sales, months of cash left, what
   the bosses do with their own shares) hint at whether it is sound, but each misleads about a third of the time. Nobody is told which it is.
   On your own turn, before rolling, `invest` and `divest` buy and sell any quantity at today's price.
   After 4-7 reports (fewer for two of the first three) the story ends and a new company takes its place. A sound one is bought for 2-3 times its price 55% of the time, for a
   fair price 30% and goes bust 15%; for a shaky one it is 15%, 25% and 60%. Holders are paid, or lose the lot, and `endings` shows
-  each player what holding or selling early was worth. Leaving The Grind sells any stake at today's price.
+  each player what holding or selling early was worth. A holder is told at the start of their next turn. Leaving The Grind sells any stake at today's price.
 - **Insurance**: on passing the payday on space 8, a player gets a quote for one plan (income, business, home, gadgets or pet) of a kind they
   are not already covered for. It stands until they roll; `insure` takes it. Cover starts at the next payday and lasts six, which is exactly two laps, so
   where a player stands when they buy makes no difference. The premium is a monthly expense, so it can hold a player back from The Good Life;

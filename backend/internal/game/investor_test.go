@@ -66,6 +66,7 @@ func TestEndingsSettleUp(t *testing.T) {
 		seen[end.Kind] = true
 		equal(t, "cash", p.Cash, 5_000-2_000+600+70*end.Price)
 		equal(t, "bust means nothing", end.Kind == endingBust, end.Price == 0)
+		equal(t, "turn", end.Turn, g.state.TurnNo)
 		equal(t, "stakes", len(end.Stakes), 1)
 		equal(t, "stake", end.Stakes[0], Stake{PlayerID: p.ID, Kept: 70, Paid: 1_400, Sold: 30, Takings: 600})
 		equal(t, "sold up", p.stakeIn(id) == nil, true)

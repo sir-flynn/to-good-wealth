@@ -206,7 +206,7 @@ describe('prices that are not on a card', () => {
   })
 
   it('cover, which has to fit each month', () => {
-    const quote: Quote = { plan: 'p', name: 'The Full House', about: '', print: '', premium: 45, months: 6, excess: 100, limit: 620, loss: 720, typical: 330, claims: 50, customers: 100 }
+    const quote: Quote = { plan: 'p', name: 'The Full House', about: '', print: '', for: 'a repair at home', premium: 45, months: 6, excess: 100, limit: 620, loss: 720, typical: 330, claims: 50, customers: 100 }
     const html = markup(<CoverQuote quote={quote} me={player({ finances: earning(20) })} open {...idle} />)
     expect(unavailable(html)).toEqual(['Take cover for £45 a month, £25 a month short'])
     expect(words(html)).toContain('Each payday leaves you £20')

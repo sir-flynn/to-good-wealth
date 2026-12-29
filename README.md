@@ -54,7 +54,7 @@ Every lesson is a decision with your own money on the table. Afterwards, the gam
 
 | | You decide | You learn |
 | --- | --- | --- |
-| **Investor reports** | Hold, sell or buy more | A headline moves the price. The figures under it matter more |
+| **The stock market** | Hold, sell or buy more | A headline moves the price. The figures under it matter more |
 | **Haggling** | How low to offer | Everything has a lowest price, and pushing too hard can lose it |
 | **Scams** | Trust a stranger, or check first | One warning sign settles nothing. Several do |
 | **Insurance** | Which risks to cover | What you could pay for yourself may not need a policy |

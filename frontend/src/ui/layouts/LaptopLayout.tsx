@@ -7,6 +7,7 @@ import { Tools } from '../common/Tools'
 import { Logo } from '../Logo'
 import { useLegacyNews } from '../craze/useLegacyNews'
 import { useLongRead } from '../craze/useLongRead'
+import { ReadReports } from '../investor/ReadReports'
 import { DreamReady } from '../money/DreamReady'
 import { MoneyButton } from '../money/MoneyButton'
 import { MoneyPanel } from '../money/MoneyPanel'
@@ -46,7 +47,7 @@ export function LaptopLayout({ state, me, moving, open }: LayoutProps) {
       </header>
       <div className={styles.log}><GoalLine state={state} me={me} open={open} /><WorldLine state={state} open={open} /><LogPanel state={state} open={open} /></div>
       <div ref={side} className={`${styles.side} ${long ? styles.roomy : ''}`}>
-        <ActionPanel state={state} me={me} moving={moving} />
+        <ActionPanel state={state} me={me} moving={moving}>{brief && <ReadReports state={state} me={me} open={open} />}</ActionPanel>
         <DreamReady state={state} me={me} />
         {brief ? (
           <section className={styles.bar} aria-label="Your money">

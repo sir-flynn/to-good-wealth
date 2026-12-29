@@ -1,10 +1,10 @@
 import { expect, it } from 'vitest'
 import type { Ending } from '../../net/protocol'
-import { figures, hindsight, marketOpen, stakeLine } from './investing'
+import { endingNews, figures, hindsight, marketOpen, marketShut, otherShares, priceMove, stakeLine, tradeNews } from './investing'
 import { holding, player, state } from './testState'
 
 const ending = (patch: Partial<Ending>): Ending => ({
-  id: 'e', name: 'Kettle Cloud', kind: 'boom', title: '', body: '', price: 50, stakes: [], ...patch,
+  id: 'e', name: 'Kettle Cloud', kind: 'boom', title: '', body: '', price: 50, turn: 4, stakes: [], ...patch,
 })
 const stake = { playerId: 'me', kept: 0, paid: 0, sold: 0, takings: 0 }
 
@@ -24,7 +24,51 @@ it('tells a holder what it was worth', () => {
 it('puts figures and stakes into words', () => {
   const report = { title: '', body: '', price: 20, sales: -8, runway: 1, bosses: -1 as const }
   expect(figures(report).map(({ value }) => value)).toEqual(['Down 8%', '1 month', 'Selling their shares'])
-  expect(stakeLine(holding({ kind: 'shares', price: 20, qty: 10 }), 26)).toBe('You hold 10 shares worth £260, £60 more than you paid.')
+  expect(stakeLine(holding({ kind: 'shares', price: 20, qty: 10 }), 26)).toBe('You hold 10 shares, bought at £20 each. They are worth £260, £60 more than you paid.')
+})
+
+it('says how the latest report moved the price', () => {
+  const company = (...prices: number[]) => ({
+    id: 'c', name: '', about: '', price: prices.at(-1)!, reports: prices.map((price) => ({ title: '', body: '', price, sales: 0, runway: 9, bosses: 0 as const })),
+  })
+  expect(priceMove(company(19))).toBe('')
+  expect(priceMove(company(15, 19, 12))).toBe(', down from £19')
+  expect(priceMove(company(12, 19))).toBe(', up from £12')
+})
+
+it('confirms a trade once the shares have changed hands, and not before', () => {
+  const bought = { verb: 'Buy' as const, qty: 230, price: 37, held: 20 }
+  expect(tradeNews(bought, 'Tidal Toast', 20)).toBeNull()
+  expect(tradeNews(bought, 'Tidal Toast', 250)).toBe('You bought 230 shares in Tidal Toast at £37, for £8,510.')
+  expect(tradeNews({ verb: 'Sell', qty: 1, price: 37, held: 1 }, 'Tidal Toast', 0)).toBe('You sold 1 share in Tidal Toast at £37, for £37.')
+})
+
+it('tells a holder for one round when a company has gone, whether it was lost or bought', () => {
+  const me = player()
+  const others = [me, player({ id: 'bea' })]
+  const kept = { ...stake, kept: 100, paid: 2000 }
+  const bust = ending({ kind: 'bust', price: 0, stakes: [kept] })
+  const at = (turnNo: number, endings = [bust]) => endingNews(state(others, { turnNo, endings }), me)
+  expect(at(5)).toEqual(['Kettle Cloud went bust. You held on and lost the £2,000 you put in.'])
+  expect(at(6)).toHaveLength(1)
+  expect(at(7)).toEqual([])
+  expect(at(5, [ending({ stakes: [kept] })])).toEqual(['Kettle Cloud was bought for £50 a share. You held on and received £5,000, £3,000 more than you paid.'])
+  expect(at(5, [ending({ stakes: [{ ...stake, sold: 9, takings: 90 }] })])).toEqual([]) // sold up long ago
+  expect(endingNews(state(others, { turnNo: 5, endings: [bust] }), others[1])).toEqual([])
+})
+
+it('finds the shares that came from cards', () => {
+  const me = player({ holdings: [holding(), holding({ id: 'a', kind: 'shares', class: 'tidal-toast' }), holding({ id: 'b', kind: 'shares', class: 'CRMP' })] })
+  const companies = [{ id: 'tidal-toast', name: '', about: '', price: 1, reports: [] }]
+  expect(otherShares(state([me], { companies }), me).map(({ id }) => id)).toEqual(['b'])
+})
+
+it('says why the market is shut', () => {
+  const me = player()
+  const table = [me, player({ id: 'bea', name: 'Bea' })]
+  expect(marketShut(state(table, { phase: 'roll' }), me)).toBeNull()
+  expect(marketShut(state(table), me)).toBe('You have rolled, so the market is shut until your next turn.')
+  expect(marketShut(state(table, { phase: 'roll', turnId: 'bea' }), me)).toBe("It is Bea's turn. You can read now, and trade on your next turn.")
 })
 
 it('opens the market only before your own roll, in The Grind', () => {
