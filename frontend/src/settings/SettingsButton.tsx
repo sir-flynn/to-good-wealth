@@ -3,7 +3,8 @@ import { audio } from '../audio'
 import { SettingsDialog } from './SettingsDialog'
 import styles from './Settings.module.css'
 
-export function SettingsButton() {
+/** In a game, the same sheet is where people look for a way to stop. */
+export function SettingsButton({ inGame }: { inGame?: boolean }) {
   const [open, setOpen] = useState(false)
   const show = (next: boolean) => {
     audio.play(next ? 'ui-panel-open' : 'ui-panel-close')
@@ -17,7 +18,7 @@ export function SettingsButton() {
           <path d="M12 4H18V10H12ZM6 14H12V20H6Z" fill="none" stroke="currentColor" strokeWidth="2" />
         </svg>
       </button>
-      {open && <SettingsDialog onClose={() => show(false)} />}
+      {open && <SettingsDialog inGame={inGame} onClose={() => show(false)} />}
     </>
   )
 }
