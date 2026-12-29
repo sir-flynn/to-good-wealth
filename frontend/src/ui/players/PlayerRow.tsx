@@ -4,6 +4,7 @@ import { priceNow } from '../../net/priceNow'
 import { ProgressBar } from '../common/ProgressBar'
 import text from '../common/text.module.css'
 import { stampWords } from '../logic/dreamRoute'
+import { SendGift } from '../gifts/SendGift'
 import { dreamOf, raceOf } from '../logic/progress'
 import { playerStatus } from '../logic/status'
 import { WhoCounts } from '../relying/WhoCounts'
@@ -14,6 +15,7 @@ interface Props { player: Player; state: GameState; myId: string }
 
 export function PlayerRow({ player, state, myId }: Props) {
   const dream = dreamOf(state, player)
+  const me = state.players.find(({ id }) => id === myId)
   return (
     <li className={styles.row}>
       <p className={styles.line}>
@@ -27,6 +29,7 @@ export function PlayerRow({ player, state, myId }: Props) {
       </p>
       <ProgressBar {...raceOf(state, player)} colour={player.colour} />
       <WhoCounts state={state} player={player} />
+      {me && me !== player && <SendGift state={state} me={me} to={player} />}
     </li>
   )
 }

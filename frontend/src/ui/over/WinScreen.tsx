@@ -8,6 +8,8 @@ import { whyWon } from '../logic/closing'
 import { fameStory } from '../logic/legacy'
 import { standings } from '../logic/standings'
 import { listOf, plural } from '../logic/words'
+import { CarryOn } from './CarryOn'
+import { Finale } from './Finale'
 import { LastDayNews } from './LastDayNews'
 import { StandingRow } from './StandingRow'
 import styles from './WinScreen.module.css'
@@ -34,6 +36,7 @@ export function WinScreen({ state, myId }: { state: GameState; myId: string }) {
   const rest = stamps.length - places.length
   return (
     <section className={styles.screen} aria-labelledby="win-title">
+      <Finale state={state} myId={myId} />
       <div className={styles.detail}>
         <h1 id="win-title" ref={ref} tabIndex={-1}>
           {state.winnerId === myId ? 'You win' : `${winner?.name ?? 'Somebody'} wins`}{winner?.points ? ` with ${winner.points} points` : ''}
@@ -54,6 +57,7 @@ export function WinScreen({ state, myId }: { state: GameState; myId: string }) {
         </ol>
       </div>
       <div className={styles.buttons}>
+        <CarryOn state={state} myId={myId} />
         {state.hostId === myId || !host?.connected ? (
           <Button primary cue="ui-confirm" onClick={() => send({ type: 'rematch' })}>Play again together</Button>
         ) : (

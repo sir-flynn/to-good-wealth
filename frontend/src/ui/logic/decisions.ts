@@ -1,8 +1,10 @@
+import { hasDream } from '../../net/hasDream'
 import type { GameState, Player } from '../../net/protocol'
 import { coverOf } from './insurance'
+import { dreamGap, dreamOf } from './progress'
 import { canFix } from './rates'
 
-export type DecisionKind = 'cover' | 'rate' | 'stay' | 'partner'
+export type DecisionKind = 'suit' | 'gift' | 'grounds' | 'dream' | 'door' | 'cover' | 'rate' | 'stay' | 'partner'
 
 /** News that takes some reading: a first turn in The Good Life or in the public eye, or something in the papers. */
 const hasNews = ({ turnNo }: GameState, { escapedTurn, fame }: Player) => escapedTurn === turnNo || fame?.past.length === 0 || Boolean(fame?.news)
@@ -11,9 +13,31 @@ const hasNews = ({ turnNo }: GameState, { escapedTurn, fame }: Player) => escape
 export const isCrowded = (state: GameState, me: Player) =>
   state.phase === 'roll' && state.turnId === me.id && (openDecisions(state, me).length > 1 || hasNews(state, me))
 
+/** What other players have put to this one. Only one is asked at a time, and the rest wait for another turn. */
+function fromOthers({ suits = [] }: GameState, me: Player): DecisionKind | null {
+  if (suits.some(({ phase, toId }) => phase === 'served' && toId === me.id)) return 'suit'
+  if (me.gifts?.some(({ answered }) => !answered)) return 'gift'
+  return me.grounds?.length ? 'grounds' : null
+}
+
+/** Whether a dream that was reserved can be bought from wherever they are. */
+function canCollect(state: GameState, me: Player): boolean {
+  const dream = dreamOf(state, me)
+  if (!dream || !me.reserved || hasDream(me)) return false
+  const { cash, stamps } = dreamGap(me, dream)
+  return cash <= me.reserved && stamps === 0
+}
+
 /** What a player may settle before they roll. Whatever rolling could take away comes first. */
-export function openDecisions({ rates }: GameState, me: Player): DecisionKind[] {
+export function openDecisions(state: GameState, me: Player): DecisionKind[] {
+  const { rates, closing } = state
+  const asked = fromOthers(state, me)
   const open: Record<DecisionKind, boolean> = {
+    suit: asked === 'suit',
+    gift: asked === 'gift',
+    grounds: asked === 'grounds',
+    dream: canCollect(state, me),
+    door: Boolean(closing?.door) && me.ring === 'inner',
     cover: Boolean(coverOf(me).quote),
     rate: Boolean(rates && canFix(rates, me)),
     stay: Boolean(me.residency?.months.length),

@@ -3,6 +3,7 @@ import type { GameState, Player } from '../../net/protocol'
 import { Column } from '../common/Column'
 import { Dialog } from '../common/Dialog'
 import { Tabs } from '../common/Tabs'
+import { CourtRecord } from '../court/CourtRecord'
 import { ReputationStory } from '../fame/ReputationStory'
 import { bankOpen } from '../logic/loans'
 import { sheetTabs, type SheetTab } from '../logic/sheetTabs'
@@ -29,6 +30,7 @@ export function Statement({ state, me, onClose, at }: Props) {
     Borrowing: () => <Borrowing state={state} me={me} canBank={canBank} act={act} busy={busy} />,
     'Pension and cover': () => <PensionAndCover state={state} me={me} canBank={canBank} act={act} busy={busy} />,
     Reputation: () => me.fame && <ReputationStory fame={me.fame} goodwill={me.goodwill} />,
+    'In court': () => <CourtRecord state={state} me={me} />,
     'Looking back': () => <LookingBack me={me} />,
     'Counting on you': () => <CountingOnYou state={state} me={me} />,
     Partner: () => me.partner && <Column title={`You and ${me.partner.name}`}><PartnerDetail me={me} partner={me.partner} /></Column>,
@@ -37,7 +39,7 @@ export function Statement({ state, me, onClose, at }: Props) {
     <Dialog title="Your balance sheet" wide onClose={onClose}>
       <div className={styles.statement}>
         <Headlines state={state} me={me} onShowDream={onClose} />
-        <Tabs label="Parts of your balance sheet" start={at} tabs={sheetTabs(me).map((name) => ({ name, content: parts[name]() }))} />
+        <Tabs label="Parts of your balance sheet" start={at} tabs={sheetTabs(me, state).map((name) => ({ name, content: parts[name]() }))} />
       </div>
     </Dialog>
   )
