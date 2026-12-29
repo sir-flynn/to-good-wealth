@@ -3,12 +3,16 @@ import { Column } from '../common/Column'
 import text from '../common/text.module.css'
 import { balanceSheet, incomeLines, spendingLines } from '../logic/balanceSheet'
 import { DEAR_LENDER, dearOwed } from '../logic/borrowing'
-import { bankOpen } from '../logic/loans'
+import { bandOf } from '../logic/credit'
+import { bankShut } from '../logic/loans'
 import { plural } from '../logic/words'
 import type { ActionSender } from '../turn/useAction'
 import styles from './Accounts.module.css'
 import { Line, Lines, Total } from './Lines'
 import { LoanLine } from './LoanLine'
+
+/** The part with every loan and its repayment. */
+export const YOU_OWE = 'you-owe'
 
 interface Props extends ActionSender { state: GameState; me: Player }
 
@@ -25,7 +29,7 @@ export function Accounts(props: Props) {
 function GrindAccounts({ state, me, act, busy }: Props) {
   const { assets, mortgages, owned, owed } = balanceSheet(state, me)
   const { income, expenses, pension = 0 } = me.finances
-  const canBank = bankOpen(state, me)
+  const shut = bankShut(state, me, 'repay')
   return (
     <div className={styles.grind}>
       <div className={styles.month}>
@@ -39,18 +43,19 @@ function GrindAccounts({ state, me, act, busy }: Props) {
           {pension > 0 && <Lines lines={[{ id: 'pension', label: 'Into your pension', value: pension }]} />}
         </Column>
       </div>
-      <Column title="You owe" explain={OWED}>
+      <Column title="You owe" explain={OWED} id={YOU_OWE}>
+        {shut && me.loans.length > 0 && <p className={text.note}>{shut}</p>}
         {owed === 0 ? <p className={text.quiet}>Nothing at all.</p> : (
           <>
             <ul>
-              {me.loans.map((loan) => <LoanLine key={loan.id} loan={loan} me={me} canBank={canBank} act={act} busy={busy} />)}
+              {me.loans.map((loan) => <LoanLine key={loan.id} loan={loan} me={me} canBank={!shut} act={act} busy={busy} />)}
               {mortgages.count > 0 && <Line label={me.loans.some(({ id }) => id === 'home') ? 'Other mortgages' : 'Mortgages'} detail={`On ${plural(mortgages.count, 'thing')} you own`} value={mortgages.value} />}
             </ul>
             <Total label="Total" value={owed} />
             {dearOwed(me) > 0 && me.loans.length > 1 && <p className={text.quiet}>{DEAR_LENDER} has to be repaid before any other loan.</p>}
-            {!canBank && me.loans.length > 0 && <p className={text.quiet}>You can repay on your own turn.</p>}
           </>
         )}
+        {me.credit && <p className={text.quiet}>Credit score {me.credit.score}, {bandOf(me.credit.score).name}</p>}
       </Column>
       <Column title="You own" explain={OWNED}>
         {assets.length > 0 ? <Lines lines={assets} /> : <p className={text.quiet}>Only your cash, so far.</p>}

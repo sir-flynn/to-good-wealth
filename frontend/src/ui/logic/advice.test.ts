@@ -19,6 +19,17 @@ test('points out the loan that is worth repaying, once cash covers it', () => {
   expect(repayHint(player({ loans, cash: 4500 }))).toBe('Repaying £4,000 to the bank would cut expenses by £400 a month. See Money and loans.')
   expect(repayHint(player({ loans: loans.slice(1), cash: 5000 }))).toMatch(/your car finance .* £130 a month/)
   expect(repayHint(player({ loans, cash: 4500, ring: 'outer' }))).toBeNull()
+  const near = player({ loans, cash: 4500, finances: { passive: 700, income: 2000, expenses: 1000, cashflow: 1000 } })
+  expect(repayHint(near)).toContain('by £400 a month and get you out of The Grind at the start of your next turn.')
+})
+
+test('says when a player has done enough to leave, and never asks for another £1', () => {
+  const at = (passive: number) => {
+    const me = player({ finances: { passive, income: 3000, expenses: 1000, cashflow: 2000 } })
+    return rollHint(me, state([me]))
+  }
+  expect(at(1000)).toContain('Another £1 a month')
+  expect(at(1001)).toMatch(/^You have done it\. Roll once more/)
 })
 
 test('says where stamps come from while they are still needed', () => {

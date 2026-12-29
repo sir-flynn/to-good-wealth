@@ -24,7 +24,7 @@ export function Remortgaging({ remortgages, me, canBank, act, busy }: Props) {
       {home && (canBank || !most) && (
         <RemortgageOffer remortgage={home} me={me} act={act} busy={busy}><p className={text.quiet}>{home.why}</p></RemortgageOffer>
       )}
-      {!canBank && most && <p className={text.quiet}>Up to {money(most.cash)}, after a {money(most.fee)} fee, on your own turn.</p>}
+      {!canBank && most && <p className={text.quiet}>Up to {money(most.cash)}, after a {money(most.fee)} fee.</p>}
       {remortgages.some((each) => !isHome(each)) && (
         <p className={text.quiet}>{home ? 'You can also borrow' : 'You can borrow'} against a property you bought, when your own turn brings a buyer for one like it.</p>
       )}

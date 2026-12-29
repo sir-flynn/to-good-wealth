@@ -26,7 +26,7 @@ function ToFreedom({ me }: { me: Player }) {
       <p>Leaving The Grind<Explain about="leaving The Grind">You are out once your passive income is more than your expenses. The bar shows how much of them it covers.</Explain></p>
       <ProgressBar value={grindProgress(me)} label="Expenses covered by passive income" />
       <p className={hasEscaped(me) ? text.note : styles.togo}>
-        {hasEscaped(me) ? 'You leave on your next turn.' : `${money(expenses - passive + 1)} a month to go`}
+        {hasEscaped(me) ? 'You leave at the start of your next turn.' : `${money(expenses - passive + 1)} a month to go`}
       </p>
     </>
   )

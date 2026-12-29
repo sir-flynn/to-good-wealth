@@ -1,8 +1,12 @@
-import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { createContext, useContext, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { audio } from '../../audio'
 import styles from './Tabs.module.css'
 
 export interface Tab { name: string; content: ReactNode }
+
+const TabContext = createContext<(name: string) => void>(() => {})
+/** For something in one part that leads to another. */
+export const useOpenTab = () => useContext(TabContext)
 
 /** Where a key takes somebody from one tab, or null if it is not a key for tabs. */
 function moveTo(key: string, from: number, count: number): number | null {
@@ -72,7 +76,7 @@ export function Tabs({ label, tabs, start = tabs[0].name }: { label: string; tab
         ))}
       </div>
       {tabs.map(({ name, content }, i) => (
-        <div key={name} role="tabpanel" id={idsOf(id, name).panel} aria-labelledby={idsOf(id, name).tab} hidden={i !== chosen} className={styles.panel}>{content}</div>
+        <div key={name} role="tabpanel" id={idsOf(id, name).panel} aria-labelledby={idsOf(id, name).tab} hidden={i !== chosen} className={styles.panel}><TabContext value={setWanted}>{content}</TabContext></div>
       ))}
     </div>
   )

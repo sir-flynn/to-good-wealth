@@ -183,7 +183,7 @@ describe('interest rates', () => {
 
   it('offers a fixed deal with both prices, on your own turn', () => {
     for (const words of ['Fix at 4.5% for £476 a month', '£440', '£513', 'queues out of the door']) expect(show()).toContain(words)
-    expect(show({}, owner, false)).toContain('You can fix on your own turn.')
+    expect(show({}, owner, false)).not.toMatch(/Fix at|Do nothing/)
   })
   it('say what a change does to the player before anything else about the turn', () => {
     const last = { id: 'd', from: 30, to: 40, title: '', body: '' }

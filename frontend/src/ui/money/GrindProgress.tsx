@@ -16,7 +16,7 @@ export function GrindProgress({ me }: { me: Player }) {
       </p>
       <ProgressBar value={grindProgress(me)} label="Expenses covered by passive income" />
       <p className={hasEscaped(me) ? text.note : `${text.quiet} ${styles.extra}`}>
-        {hasEscaped(me) ? 'You leave The Grind on your next turn.' : 'Fill the bar to leave The Grind.'}
+        {hasEscaped(me) ? 'You leave The Grind at the start of your next turn.' : 'Fill the bar to leave The Grind.'}
       </p>
       <p className={`${styles.month} ${styles.extra}`}>
         <span>Each payday</span>

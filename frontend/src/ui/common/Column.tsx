@@ -2,12 +2,12 @@ import type { ReactNode } from 'react'
 import styles from './Column.module.css'
 import { Explain } from './Explain'
 
-interface Props { title: string; /** Behind the question mark. */ explain?: string; children: ReactNode }
+interface Props { title: string; /** Behind the question mark. */ explain?: string; /** For whatever leads here, which then takes the focus to it. */ id?: string; children: ReactNode }
 
 /** One part of a wide sheet, under a ruled heading. */
-export function Column({ title, explain, children }: Props) {
+export function Column({ title, explain, id, children }: Props) {
   return (
-    <section className={styles.column}>
+    <section id={id} tabIndex={id ? -1 : undefined} className={styles.column}>
       <h3 className={styles.heading}>{title}{explain && <Explain about={title}>{explain}</Explain>}</h3>
       {children}
     </section>

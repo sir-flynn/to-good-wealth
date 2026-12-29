@@ -4,6 +4,7 @@ import { CoverPast } from '../insurance/CoverPast'
 import { CoverPolicies } from '../insurance/CoverPolicies'
 import { CoverQuote } from '../insurance/CoverQuote'
 import { coverOf } from '../logic/insurance'
+import { bankShut } from '../logic/loans'
 import { PensionPlan } from '../pension/PensionPlan'
 import type { ActionSender } from '../turn/useAction'
 
@@ -18,7 +19,7 @@ export function PensionAndCover({ state, me, canBank, act, busy }: Props) {
   const { quote, past } = coverOf(me)
   return (
     <Columns>
-      {me.pension && <Column title="Your pension" explain={PENSION}><PensionPlan me={me} pension={me.pension} open={canBank} act={act} busy={busy} /></Column>}
+      {me.pension && <Column title="Your pension" explain={PENSION}><PensionPlan me={me} pension={me.pension} shut={bankShut(state, me, 'change this')} act={act} busy={busy} /></Column>}
       {quote && <Column title="Insurance quote" explain={QUOTE}><CoverQuote quote={quote} me={me} open={state.phase === 'roll' && state.turnId === me.id} act={act} busy={busy} /></Column>}
       <Column title="Your insurance"><CoverPolicies me={me} canPay={canBank} act={act} busy={busy} /></Column>
       {past.length > 0 && <Column title="How it turned out"><CoverPast past={past} /></Column>}

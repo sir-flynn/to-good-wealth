@@ -51,7 +51,7 @@ describe('remortgaging a home', () => {
 
   it('waits for the player\'s own turn, and says what it would bring', () => {
     const html = tab(player({ remortgages: [home] }), { turnId: 'bea' })
-    expect(words(html)).toContain('Up to £6,400, after a £3,600 fee, on your own turn.')
+    expect(words(html)).toContain('Up to £6,400, after a £3,600 fee.')
     expect(words(html)).not.toContain('Take £')
   })
 

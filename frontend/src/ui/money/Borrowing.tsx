@@ -1,15 +1,19 @@
 import type { GameState, Player } from '../../net/protocol'
 import { Column, Columns } from '../common/Column'
+import text from '../common/text.module.css'
 import { DEAR_LENDER } from '../logic/borrowing'
 import { dearLoans } from '../logic/dearHindsight'
+import { bankShut } from '../logic/loans'
 import { canFix } from '../logic/rates'
 import { BankRate } from '../rates/BankRate'
 import { FixedDeal } from '../rates/FixedDeal'
 import { Remortgaging } from '../remortgage/Remortgaging'
 import type { ActionSender } from '../turn/useAction'
 import { BorrowForm } from './BorrowForm'
+import styles from './Borrowing.module.css'
 import { CreditScore } from './CreditScore'
 import { DearLoans } from './DearLoans'
+import { RepayLink } from './RepayLink'
 
 interface Props extends ActionSender { state: GameState; me: Player; canBank: boolean }
 
@@ -18,15 +22,20 @@ const REMORTGAGE = 'You swap your mortgage for a bigger one, and the difference 
 const SCORE = 'How far the bank trusts you to pay it back. It looks at your habits at the start of each of your turns. Paying on time and clearing loans help. Being forced to borrow, asking again soon and borrowing nearly all you can afford do harm.'
 
 /** A new loan or a bigger mortgage, and the two things that set the price of borrowing. */
-export function Borrowing({ state: { rates }, me, canBank, act, busy }: Props) {
+export function Borrowing({ state, me, canBank, act, busy }: Props) {
+  const { rates } = state
+  const shut = bankShut(state, me, 'borrow')
   return (
-    <Columns>
-      <Column title="Borrow" explain={LIMIT}><BorrowForm me={me} canBank={canBank} act={act} busy={busy} /></Column>
-      {dearLoans(me).length > 0 && <Column title={DEAR_LENDER}><DearLoans me={me} /></Column>}
-      {me.remortgages && <Column title="Remortgage" explain={REMORTGAGE}><Remortgaging remortgages={me.remortgages} me={me} canBank={canBank} act={act} busy={busy} /></Column>}
-      {rates && <Column title="Interest rates"><BankRate rates={rates} me={me} /></Column>}
-      {rates && canFix(rates, me) && <Column title="Fix your rate?"><FixedDeal rates={rates} me={me} canBank={canBank} act={act} busy={busy} /></Column>}
-      {me.credit && <Column title="Credit score" explain={SCORE}><CreditScore me={me} credit={me.credit} /></Column>}
-    </Columns>
+    <>
+      {shut && <p className={`${text.note} ${styles.shut}`}>{shut}</p>}
+      <Columns>
+        <Column title="Borrow" explain={LIMIT}><BorrowForm me={me} canBank={canBank} act={act} busy={busy} /><RepayLink me={me} /></Column>
+        {dearLoans(me).length > 0 && <Column title={DEAR_LENDER}><DearLoans me={me} /></Column>}
+        {me.remortgages && <Column title="Remortgage" explain={REMORTGAGE}><Remortgaging remortgages={me.remortgages} me={me} canBank={canBank} act={act} busy={busy} /></Column>}
+        {rates && <Column title="Interest rates"><BankRate rates={rates} me={me} /></Column>}
+        {rates && canFix(rates, me) && <Column title="Fix your rate?"><FixedDeal rates={rates} me={me} canBank={canBank} act={act} busy={busy} /></Column>}
+        {me.credit && <Column title="Credit score" explain={SCORE}><CreditScore me={me} credit={me.credit} /></Column>}
+      </Columns>
+    </>
   )
 }
