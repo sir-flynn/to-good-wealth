@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
 import type { Ending } from '../../net/protocol'
+import { announcement } from './announcement'
 import { endingNews, figures, hindsight, marketOpen, marketShut, otherShares, priceMove, stakeLine, tradeNews } from './investing'
 import { holding, player, state } from './testState'
 
@@ -43,18 +44,28 @@ it('confirms a trade once the shares have changed hands, and not before', () => 
   expect(tradeNews({ verb: 'Sell', qty: 1, price: 37, held: 1 }, 'Tidal Toast', 0)).toBe('You sold 1 share in Tidal Toast at £37, for £37.')
 })
 
-it('tells a holder for one round when a company has gone, whether it was lost or bought', () => {
-  const me = player()
-  const others = [me, player({ id: 'bea' })]
+it('tells a holder until they next roll when a company has gone, whether it was lost or bought', () => {
+  const bea = player({ id: 'bea' })
   const kept = { ...stake, kept: 100, paid: 2000 }
   const bust = ending({ kind: 'bust', price: 0, stakes: [kept] })
-  const at = (turnNo: number, endings = [bust]) => endingNews(state(others, { turnNo, endings }), me)
-  expect(at(5)).toEqual(['Kettle Cloud went bust. You held on and lost the £2,000 you put in.'])
-  expect(at(6)).toHaveLength(1)
-  expect(at(7)).toEqual([])
-  expect(at(5, [ending({ stakes: [kept] })])).toEqual(['Kettle Cloud was bought for £50 a share. You held on and received £5,000, £3,000 more than you paid.'])
-  expect(at(5, [ending({ stakes: [{ ...stake, sold: 9, takings: 90 }] })])).toEqual([]) // sold up long ago
-  expect(endingNews(state(others, { turnNo: 5, endings: [bust] }), others[1])).toEqual([])
+  const told = (turnNo: number, rolled: number, endings = [bust]) => {
+    const me = player({ rolled })
+    return endingNews(state([bea, me], { turnNo, endings }), me)
+  }
+  expect(told(5, 2)).toEqual(['Kettle Cloud went bust. You held on and lost the £2,000 you put in.'])
+  expect(told(6, 4)).toHaveLength(1) // had the last turn before it
+  expect(told(10, 4)).toHaveLength(1) // then missed two, at turns 6 and 8
+  expect(told(7, 6)).toEqual([])
+  expect(told(5, 2, [ending({ stakes: [kept] })])).toEqual(['Kettle Cloud was bought for £50 a share. You held on and received £5,000, £3,000 more than you paid.'])
+  expect(told(5, 2, [ending({ stakes: [{ ...stake, sold: 9, takings: 90 }] })])).toEqual([]) // sold up long ago
+  expect(endingNews(state([bea], { turnNo: 5, endings: [bust] }), bea)).toEqual([])
+})
+
+it('reads the news out on the holder\'s own turn, even as they escape', () => {
+  const endings = [ending({ kind: 'bust', price: 0, stakes: [{ ...stake, kept: 100, paid: 2000 }] })]
+  const heard = (escapedTurn: number) => announcement(state([player({ rolled: 2, escapedTurn }), player({ id: 'bea' })], { phase: 'roll', turnNo: 9, endings }), 'me')
+  expect(heard(0)).toBe('Your turn. Kettle Cloud went bust. You held on and lost the £2,000 you put in. Roll to move.')
+  expect(heard(9)).toBe('You have escaped The Grind. Kettle Cloud went bust. You held on and lost the £2,000 you put in. Roll to move.')
 })
 
 it('finds the shares that came from cards', () => {

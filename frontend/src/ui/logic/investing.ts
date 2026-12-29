@@ -69,10 +69,10 @@ export function marketShut(state: GameState, me: Player): string | null {
   return `${name ? `It is ${name}'s turn. ` : ''}You can read now, and trade on your next turn.`
 }
 
-/** Companies whose story has just ended while this player held their shares: what came of each, for a whole round of the table. */
-export function endingNews({ endings = [], turnNo, players }: GameState, me: Player): string[] {
+/** Companies whose story has just ended while this player held their shares: what came of each, until they next roll. Missing turns must not cost them the news. */
+export function endingNews({ endings = [] }: GameState, me: Player): string[] {
   return endings
-    .filter(({ turn, stakes }) => turnNo - turn <= players.length && stakes.some(({ playerId, kept }) => playerId === me.id && kept > 0))
+    .filter(({ turn, stakes }) => turn >= (me.rolled ?? 0) && stakes.some(({ playerId, kept }) => playerId === me.id && kept > 0))
     .map((ending) => `${endingHeadline(ending)}. ${hindsight(ending, me.id)[0]}`)
 }
 

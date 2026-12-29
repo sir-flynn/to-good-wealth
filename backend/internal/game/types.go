@@ -192,6 +192,7 @@ type Player struct {
 	Holdings    []Holding  `json:"holdings"`
 	Stamps      []Stamp    `json:"stamps"`
 	SkipTurns   int        `json:"skipTurns"`
+	Rolled      int        `json:"rolled,omitempty"` // the last turn on which they rolled for themselves, so had read what was new
 	BoostTurns  int        `json:"boostTurns"`
 	Goodwill    int        `json:"goodwill,omitempty"` // gifts people have yet to remember, one for each answer that loses 4 or more once they are known
 	OuterIncome int        `json:"outerIncome"`

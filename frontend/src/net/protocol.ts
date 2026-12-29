@@ -199,6 +199,7 @@ export interface Player {
   holdings: Holding[]
   stamps: Stamp[]
   skipTurns: number
+  rolled?: number // the last turn on which they rolled for themselves, so had read what was new
   boostTurns: number
   /** Gifts people have yet to remember. Each halves one answer that loses 4 or more, once this player has their dream. */
   goodwill?: number

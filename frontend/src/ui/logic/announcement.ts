@@ -51,9 +51,11 @@ export function announcement(state: GameState, myId: string): string {
   const player = state.players.find((p) => p.id === state.turnId)
   const name = player?.name ?? ''
   switch (state.phase) {
-    case 'roll':
-      if (player?.escapedTurn === state.turnNo) return `${mine ? 'You have' : `${name} has`} escaped The Grind.${mine ? ' Roll to move.' : ''}`
-      return mine ? ['Your turn.', ...(player ? endingNews(state, player) : []), 'Roll to move.'].join(' ') : `${name}'s turn.`
+    case 'roll': {
+      const escaped = player?.escapedTurn === state.turnNo
+      if (!mine || !player) return escaped ? `${name} has escaped The Grind.` : `${name}'s turn.`
+      return [escaped ? 'You have escaped The Grind.' : 'Your turn.', ...endingNews(state, player), 'Roll to move.'].join(' ')
+    }
     case 'choose':
       return mine ? 'Choose a small or big deal.' : `${name} is choosing a deal.`
     case 'card':

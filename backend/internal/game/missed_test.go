@@ -31,7 +31,10 @@ func TestAPlayerWhoWasAwayHearsWhatTheyMissed(t *testing.T) {
 		t.Fatalf("an idle turn changed what they missed: %+v", p.Missed)
 	}
 	g.state.Card, g.state.Waiting, g.state.Phase, g.state.TurnID, p.SkipTurns = nil, []string{}, phaseRoll, p.ID, 0
+	equal(t, "never rolled for themselves", p.Rolled, 0)
+	turn := g.state.TurnNo
 	do(t, g, p, g.IdleAction(p.ID))
+	equal(t, "rolled for themselves", p.Rolled, turn)
 	if p.Missed != nil {
 		t.Fatal("still told after rolling")
 	}
