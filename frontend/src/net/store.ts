@@ -11,6 +11,8 @@ interface GameStore extends ConnectionState {
 export const useGame = create<GameStore>((set) => ({
   status: 'idle',
   state: null,
+  mine: null,
+  happened: [],
   myId: null,
   error: null,
   warning: null,
