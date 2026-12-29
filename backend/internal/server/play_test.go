@@ -61,6 +61,13 @@ func TestCreateJoinStartAndPlay(t *testing.T) {
 	guest.next("state")
 
 	host.send(map[string]any{"type": "start"})
+	host.refused("not_allowed") // nobody starts without somebody who is still choosing
+	guest.send(map[string]any{"type": "setReady", "ready": true})
+	if guest.next("state"); !host.next("state").State.Players[1].Ready {
+		t.Fatal("the host was not told that the guest is ready")
+	}
+
+	host.send(map[string]any{"type": "start"})
 	state = host.next("state").State
 	guest.next("state")
 	if len(state.Dreams) != 6 {

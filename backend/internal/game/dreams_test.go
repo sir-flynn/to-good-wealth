@@ -164,6 +164,7 @@ func TestRematchKeepsChosenDreamsAndRedrawsTheRest(t *testing.T) {
 		t.Error("the dreams nobody chose should be drawn again")
 	}
 	must(t, g.SetDream("p0", spareDreams(g)[0]))
+	everybodyReady(t, g)
 	must(t, g.Start("p0"))
 	checkBoard(t, g)
 }

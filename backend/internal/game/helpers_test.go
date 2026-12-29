@@ -29,14 +29,22 @@ func equal[T comparable](t *testing.T, what string, got, want T) {
 	}
 }
 
-// lobby seats p0 (the host) and others, all human.
+// lobby seats p0 (the host) and others, all human and ready to start.
 func lobby(t *testing.T, players int) *Game {
 	t.Helper()
 	g := New("TEST", rand.New(rand.NewPCG(1, 2)))
 	for i := range players {
 		must(t, g.AddPlayer(fmt.Sprintf("p%d", i), fmt.Sprintf("Player %d", i), false))
 	}
+	everybodyReady(t, g)
 	return g
+}
+
+func everybodyReady(t *testing.T, g *Game) {
+	t.Helper()
+	for _, p := range g.state.Players {
+		must(t, g.SetReady(p.ID, true))
+	}
 }
 
 // table starts a game and gives everyone the same plain finances: 3,000 in, 2,000 out, 5,000 in the bank.

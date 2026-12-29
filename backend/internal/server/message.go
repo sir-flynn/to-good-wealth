@@ -21,6 +21,7 @@ type inbound struct {
 	Piece    string `json:"piece"`
 	Colour   string `json:"colour"`
 	PlayerID string `json:"playerId"`
+	Ready    bool   `json:"ready"`
 	game.Action
 }
 

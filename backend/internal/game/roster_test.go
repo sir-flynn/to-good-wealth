@@ -36,7 +36,11 @@ func TestLobbyRules(t *testing.T) {
 	if err := g.AddPlayer("g", "Seventh", false); !errors.Is(err, ErrRoomFull) {
 		t.Fatalf("seventh player: %v", err)
 	}
+	refused(t, g.Start("a")) // while Ben is still choosing
+	refused(t, g.SetReady("nobody", true))
+	must(t, g.SetReady("b", true))
 	must(t, g.Start("a"))
+	refused(t, g.SetReady("b", false))
 	if err := g.AddPlayer("h", "Late", false); !errors.Is(err, ErrStarted) {
 		t.Fatalf("late player: %v", err)
 	}
@@ -46,6 +50,23 @@ func TestLobbyRules(t *testing.T) {
 	refused(t, g.SetPiece("a", "piano", Colours[7]))
 	refused(t, g.SetDream("a", "starbonne"))
 	refused(t, g.Rematch("a"))
+}
+
+func TestNobodyWhoIsAwayHoldsUpTheStart(t *testing.T) {
+	g := lobby(t, 3)
+	must(t, g.AddPlayer("bot", "Bot", true))
+	must(t, g.SetReady("p1", false))
+	refused(t, g.Start("p0"))
+	g.SetConnected("p1", false)
+	must(t, g.Start("p0"))
+}
+
+func TestANewHostIsReadyByPressingStart(t *testing.T) {
+	g := lobby(t, 3)
+	must(t, g.SetReady("p1", false))
+	g.RemovePlayer("p0")
+	equal(t, "host", g.state.HostID, "p1")
+	must(t, g.Start("p1"))
 }
 
 func TestStartNeedsTwo(t *testing.T) {
@@ -162,6 +183,8 @@ func TestRematchKeepsChoices(t *testing.T) {
 	equal(t, "winner cleared", g.state.WinnerID, "")
 	equal(t, "scores cleared", len(g.state.Scores), 0)
 	equal(t, "nothing closing", g.state.Closing == nil, true)
+	refused(t, g.Start("p0")) // everybody says again that they are ready
+	everybodyReady(t, g)
 	must(t, g.Start("p0"))
 	if g.state.Log[0].Seq <= seq {
 		t.Fatal("log numbers must keep rising across a rematch")

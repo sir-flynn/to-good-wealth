@@ -116,6 +116,10 @@ func (s *Session) SetPiece(piece, colour string) error {
 	return s.choose(func() error { return s.room.game.SetPiece(s.playerID, piece, colour) })
 }
 
+func (s *Session) SetReady(on bool) error {
+	return s.choose(func() error { return s.room.game.SetReady(s.playerID, on) })
+}
+
 func (s *Session) AddBot() error { return s.hostInLobby(s.room.addBot) }
 
 // RemovePlayer takes a bot or another person out of the lobby.

@@ -176,6 +176,7 @@ type Player struct {
 	Piece       string     `json:"piece"`
 	Bot         bool       `json:"bot"`
 	Connected   bool       `json:"connected"`
+	Ready       bool       `json:"ready,omitempty"` // to start, in the lobby only; bots always are
 	DreamID     string     `json:"dreamId"`
 	Profession  string     `json:"profession"`
 	Ring        string     `json:"ring"`

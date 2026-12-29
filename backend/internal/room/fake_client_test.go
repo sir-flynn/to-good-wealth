@@ -69,7 +69,7 @@ func must(t *testing.T, err error) {
 	}
 }
 
-// table opens a room with two connected humans; the first is the host.
+// table opens a room with two connected humans who are ready to start; the first is the host.
 func table(t *testing.T, m *Manager) (host, guest *Session, hostView, guestView *fakeClient) {
 	t.Helper()
 	hostView, guestView = &fakeClient{}, &fakeClient{}
@@ -77,5 +77,6 @@ func table(t *testing.T, m *Manager) (host, guest *Session, hostView, guestView 
 	must(t, err)
 	guest, err = m.Join(hostView.state().Code, "Ben", guestView)
 	must(t, err)
+	must(t, guest.SetReady(true))
 	return host, guest, hostView, guestView
 }

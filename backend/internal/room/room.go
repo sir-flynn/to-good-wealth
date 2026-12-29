@@ -83,12 +83,15 @@ func (r *Room) commit() {
 	r.show()
 }
 
-type choices struct{ dream, piece, colour string }
+type choices struct {
+	dream, piece, colour string
+	ready                bool
+}
 
 func (r *Room) choicesOf(playerID string) choices {
 	players := r.game.State().Players
 	if i := slices.IndexFunc(players, func(p *game.Player) bool { return p.ID == playerID }); i >= 0 {
-		return choices{players[i].DreamID, players[i].Piece, players[i].Colour}
+		return choices{players[i].DreamID, players[i].Piece, players[i].Colour, players[i].Ready}
 	}
 	return choices{}
 }

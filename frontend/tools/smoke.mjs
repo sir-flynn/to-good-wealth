@@ -185,6 +185,8 @@ async function play(browser, url) {
   await button(bea, `Join game ${ada.state.code}`).click()
   await until(() => ada.state.players.length === 2, 'Bea to join')
   await checkSmallLobby(ada)
+  assert(await button(ada, 'Start the game').isDisabled(), 'Ada could start while Bea was still choosing')
+  await button(bea, "I'm ready").click()
   await button(ada, 'Start the game').click()
   await until(() => ada.state.phase !== 'lobby', 'the game to start')
 

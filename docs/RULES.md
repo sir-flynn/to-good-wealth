@@ -7,6 +7,7 @@ our own; never use another game's names or copy its text.
 All money is whole pounds (integers). Prices are game values, not real quotes. 2-6 players, bots allowed (1 human + 1 bot is fine).
 
 ## Setup
+The host can start once every other person has said they are ready. Bots always are, and nobody waits for somebody who has lost their connection. A rematch asks again.
 Players pick a dream from a catalogue of 31 (shared dreams allowed), a playing piece (repeats allowed) and a colour (unique) in the lobby. On start, each gets a random profession (no duplicates
 until the deck runs out), its cash savings and its loans. A job that pays more than £4,000 a month
 starts with £1 extra in savings for each £1 above that, on the first day only: a vet has £300 more, a pilot £5,200. Turn order is random. Everyone starts at inner space 0.

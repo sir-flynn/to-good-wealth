@@ -32,6 +32,8 @@ func (c *conn) handle(data []byte) error {
 		return c.session.SetDream(m.DreamID)
 	case "setPiece":
 		return c.session.SetPiece(m.Piece, m.Colour)
+	case "setReady":
+		return c.session.SetReady(m.Ready)
 	case "addBot":
 		return c.session.AddBot()
 	case "removePlayer":

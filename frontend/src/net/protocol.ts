@@ -181,6 +181,8 @@ export interface Player {
   piece: PieceId
   bot: boolean
   connected: boolean
+  /** To start, in the lobby. Missing for somebody still choosing, and in a game. Bots always are. */
+  ready?: boolean
   dreamId: DreamId
   profession: string
   ring: Ring
@@ -652,6 +654,7 @@ export type ClientMessage =
   | { type: 'rejoin'; code: string; token: string }
   | { type: 'setDream'; dreamId: DreamId }
   | { type: 'setPiece'; piece: PieceId; colour: string }
+  | { type: 'setReady'; ready: boolean } // in the lobby. The host is ready by starting
   | { type: 'addBot' }
   | { type: 'removePlayer'; playerId: string } // host, in the lobby: a bot or another person
   | { type: 'start' }

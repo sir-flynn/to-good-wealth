@@ -25,7 +25,7 @@ func (g *Game) openLobby() {
 
 func freshPlayer(p Player) *Player {
 	return &Player{
-		ID: p.ID, Name: p.Name, Colour: p.Colour, Piece: p.Piece, Bot: p.Bot, Connected: p.Connected, DreamID: p.DreamID,
+		ID: p.ID, Name: p.Name, Colour: p.Colour, Piece: p.Piece, Bot: p.Bot, Connected: p.Connected, Ready: p.Bot, DreamID: p.DreamID,
 		Ring: ringInner, Loans: []Loan{}, Holdings: []Holding{}, Stamps: []Stamp{}, CashMoves: []CashMove{}, Rate: startRate, Credit: newCredit(),
 		Insurance: Insurance{Policies: []Policy{}, Past: []PastCover{}}, Relying: []Relying{}, letters: map[string]string{},
 	}
@@ -42,6 +42,9 @@ func (g *Game) Start(by string) error {
 	if len(g.state.Players) < minPlayers {
 		return refuse("you need at least two players, and a bot counts")
 	}
+	if name := g.stillChoosing(); name != "" {
+		return refuse("%s is not ready yet, so wait for them or remove them from the list", name)
+	}
 	g.state.Dreams = g.seatedDreams()
 	g.shuffleDecks()
 	g.openMarket()
@@ -53,6 +56,7 @@ func (g *Game) Start(by string) error {
 		g.state.Players[i], g.state.Players[j] = g.state.Players[j], g.state.Players[i]
 	})
 	for _, p := range g.state.Players {
+		p.Ready = false // it has done its work
 		p.takeJob(g.decks.professions.draw())
 		g.log(p.ID, fmt.Sprintf("%s starts out as %s.", p.Name, withArticle(p.Profession)))
 	}
@@ -64,6 +68,17 @@ func (g *Game) Start(by string) error {
 	}
 	g.beginTurn(0)
 	return nil
+}
+
+// stillChoosing names somebody the start has to wait for. The host is ready once they press start, and nobody who has lost their
+// connection can hold up the rest.
+func (g *Game) stillChoosing() string {
+	for _, p := range g.state.Players {
+		if !p.Ready && p.Connected && p.ID != g.state.HostID {
+			return p.Name
+		}
+	}
+	return ""
 }
 
 // Rematch returns a finished game to the lobby with the same players, dreams and pieces.

@@ -28,7 +28,7 @@ function Table({ state, me }: { state: GameState; me: Player }) {
       <Panel ref={choices} className={styles.choices} aria-label="Your choices">
         <ChoicePanel state={state} me={me} />
       </Panel>
-      <div className={styles.start}><StartBar state={state} hosting={hosting} /></div>
+      <div className={styles.start}><StartBar state={state} me={me} /></div>
       <div className={styles.settings}><CornerTools /></div>
       <div className={styles.notices}><Notices /></div>
     </main>
