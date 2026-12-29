@@ -78,6 +78,16 @@ func TestCreateJoinStartAndPlay(t *testing.T) {
 			t.Fatalf("%s is saving for %s, which is not in play", p.Name, p.DreamID)
 		}
 	}
+	guest.send(map[string]any{"type": "pause"})
+	guest.next("state")
+	host.next("state")
+	host.send(map[string]any{"type": "agreePause"})
+	if guest.next("state"); !host.next("state").State.Pause.On {
+		t.Fatal("both agreed, and there is no pause")
+	}
+	host.send(map[string]any{"type": "resume"})
+	guest.next("state")
+	host.next("state")
 	current, other := host, guest
 	if state.TurnID == second.PlayerID {
 		current, other = guest, host

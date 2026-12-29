@@ -42,6 +42,12 @@ func (c *conn) handle(data []byte) error {
 		return c.session.Start()
 	case "rematch":
 		return c.session.Rematch()
+	case "pause":
+		return c.session.Pause()
+	case "agreePause":
+		return c.session.AgreePause()
+	case "resume":
+		return c.session.Resume()
 	case "roll", "choose", "buy", "sell", "borrow", "repay", "invest", "divest", "insure", "settle", "haggle", "check", "fix", "remortgage", "pension", "checkout", "marry", "part", "answer", "done":
 		return c.session.Act(m.Action)
 	}

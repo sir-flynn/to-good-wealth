@@ -152,7 +152,12 @@ func (s *Session) Rematch() error {
 }
 
 func (s *Session) Act(action game.Action) error {
-	return s.change(func() error { return fromEngine(s.room.game.Apply(s.playerID, action)) })
+	return s.change(func() error {
+		if s.room.paused() {
+			return errPaused
+		}
+		return fromEngine(s.room.game.Apply(s.playerID, action))
+	})
 }
 
 // Leave gives up the seat for good.

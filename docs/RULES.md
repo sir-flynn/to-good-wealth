@@ -305,6 +305,7 @@ who was first after players have left. When a dream is bought the buyer is told 
 has passed. From then on the goal, their points and place, and the rounds left stay in view.
 
 ## Away from the table
+- **Pausing**: anybody may ask, and the game pauses once everybody connected has agreed. Nothing moves and no clock runs until somebody resumes it, which anybody may do, or for 30 minutes at most.
 - **Dropping out**: the table waits up to 2 minutes 30 seconds in all, while anybody is there to wait, for a player who loses their connection, then 20 seconds each time they drop again. Everybody sees
   the wait counting down. After that the server makes their moves, which never spend by choice, until they are back.
 - **Coming back**: `missed` holds the turns taken for them, the offers passed on for them by name, and their cash before and after. It stays until they next roll.

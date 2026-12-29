@@ -6,6 +6,7 @@ import { crazeAnnouncement } from './craze'
 import { rolled } from './dice'
 import { sellerHindsight, sellerNews } from './haggling'
 import { hardshipOf } from './hardship'
+import { askedWords, isAskedToPause } from './pause'
 import { named } from './relying'
 import { takenCopy } from './takenCopy'
 
@@ -46,6 +47,9 @@ function cardNews(state: GameState, myId: string, name: string): string {
 }
 
 export function announcement(state: GameState, myId: string): string {
+  const { pause } = state
+  if (pause?.on) return 'The game is paused.'
+  if (pause && isAskedToPause(state, myId)) return askedWords(state, pause)
   const mine = state.turnId === myId
   const player = state.players.find((p) => p.id === state.turnId)
   const name = player?.name ?? ''

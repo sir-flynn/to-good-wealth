@@ -15,12 +15,14 @@ type fakeClient struct {
 	token string
 	last  *game.State
 	drops []DropReason
+	told  []string // refusals and other notices
 }
 
 func (c *fakeClient) Send(message []byte) {
 	var m struct {
-		Token string
-		State *game.State
+		Token   string
+		Message string
+		State   *game.State
 	}
 	if err := json.Unmarshal(message, &m); err != nil {
 		panic(err)
@@ -29,6 +31,9 @@ func (c *fakeClient) Send(message []byte) {
 	defer c.mu.Unlock()
 	if m.Token != "" {
 		c.token = m.Token
+	}
+	if m.Message != "" {
+		c.told = append(c.told, m.Message)
 	}
 	if m.State != nil {
 		c.last = m.State
@@ -45,6 +50,12 @@ func (c *fakeClient) dropped() []DropReason {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	return slices.Clone(c.drops)
+}
+
+func (c *fakeClient) heard() []string {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return slices.Clone(c.told)
 }
 
 func (c *fakeClient) state() *game.State {

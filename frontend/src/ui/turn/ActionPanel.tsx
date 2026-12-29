@@ -8,6 +8,8 @@ import { useMoreBelow } from '../common/useMoreBelow'
 import { LegacyNews } from '../craze/LegacyNews'
 import { useLegacyNews } from '../craze/useLegacyNews'
 import { openDecisions } from '../logic/decisions'
+import { Paused } from '../pause/Paused'
+import { PauseQuestion } from '../pause/PauseQuestion'
 import styles from './ActionPanel.module.css'
 import { ChooseStage } from './ChooseStage'
 import { MissedNote } from './MissedNote'
@@ -30,7 +32,8 @@ export function ActionPanel({ state, me, moving }: Props) {
   const mine = state.turnId === me.id
   const { buyer, carryOn } = useDreamNews(state, me, act)
   const { legacy, readLegacy } = useLegacyNews(state, me)
-  const stage = buyer ? 'dream' : legacy ? 'legacy' : moving ? 'moving' : state.phase
+  const { pause } = state
+  const stage = pause?.on ? 'paused' : buyer ? 'dream' : legacy ? 'legacy' : moving ? 'moving' : state.phase
   const key = `${state.turnNo}-${stage}-${state.card?.id ?? ''}`
   const needed = useMyMove()
   const open = openDecisions(state, me).length
@@ -46,10 +49,12 @@ export function ActionPanel({ state, me, moving }: Props) {
   }, [key, needed, state.card?.taken, news, open, read, me.cash])
 
   return (
-    <section ref={ref} id={MOVE_PANEL} className={styles.panel} tabIndex={-1} aria-label={needed ? 'Your move' : 'Current move'}>
+    <section ref={ref} id={MOVE_PANEL} className={styles.panel} tabIndex={-1} aria-label={pause?.on ? 'Paused' : needed ? 'Your move' : 'Current move'}>
       <div ref={content} className={styles.content} data-more={more || undefined}>
+        {pause && !pause.on && <PauseQuestion state={state} pause={pause} myId={me.id} />}
+        {stage === 'paused' && pause && <Paused state={state} pause={pause} myId={me.id} />}
         {stage !== 'card' && !buyer && !legacy && missed}
-        {buyer && <DreamNews state={state} me={me} buyer={buyer} busy={busy} onCarryOn={carryOn} />}
+        {stage === 'dream' && buyer && <DreamNews state={state} me={me} buyer={buyer} busy={busy} onCarryOn={carryOn} />}
         {stage === 'legacy' && legacy && <LegacyNews legacy={legacy} me={me} onCarryOn={readLegacy} />}
         {stage === 'moving' && state.lastRoll && <MovingStage key={state.lastRoll.seq} state={state} roll={state.lastRoll} myId={me.id} />}
         {stage === 'roll' && mine && <RollStage key={key} me={me} state={state} act={act} busy={busy} />}
@@ -58,7 +63,7 @@ export function ActionPanel({ state, me, moving }: Props) {
         {stage === 'card' && state.card && <CardStage key={key} card={state.card} state={state} me={me} act={act} busy={busy} />}
         {stage === 'card' && missed}
       </div>
-      {!moving && !((buyer || legacy) && !needed) && <Waiting state={state} myId={me.id} />}
+      {!moving && !pause?.on && !((buyer || legacy) && !needed) && <Waiting state={state} myId={me.id} />}
     </section>
   )
 }

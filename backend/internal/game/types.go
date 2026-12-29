@@ -751,6 +751,15 @@ type State struct {
 	Scores    []Score    `json:"scores"`  // best first; empty until then
 	Legacy    *Legacy    `json:"legacy"`  // nil unless somebody has changed the rules
 	World     *World     `json:"world"`   // nil until the first round after a dream has been bought
+	Pause     *Pause     `json:"pause,omitempty"`
+}
+
+// Pause is one that somebody has asked for or, once everybody who is here has agreed, one that is on. The room runs it, not the rules.
+type Pause struct {
+	ByID   string   `json:"byId"`
+	Agreed []string `json:"agreed"`
+	On     bool     `json:"on"`
+	Until  int64    `json:"until"` // when the question lapses or, once it is on, when the game carries on by itself
 }
 
 // World is the one event in a game that touches everybody.

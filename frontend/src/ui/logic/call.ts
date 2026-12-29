@@ -1,4 +1,5 @@
 import type { GameState } from '../../net/protocol'
+import { askedWords, isAskedToPause } from './pause'
 
 /** What the game is waiting for one player to do. */
 export interface Call {
@@ -17,8 +18,11 @@ export const newsSince = (known: string | undefined, call: Call | null) => (call
 
 /** What a player is being waited for, or null while it is not their move or the pieces are still on their way. */
 export function callFor(state: GameState, myId: string, moving: boolean): Call | null {
-  if (moving) return null
-  const { phase, turnNo, turnId, card, waiting, deadline } = state
+  const { phase, turnNo, turnId, card, waiting, deadline, pause } = state
+  if (pause && isAskedToPause(state, myId)) {
+    return { key: `pause-${pause.byId}-${pause.until}`, title: 'Pause?', words: askedWords(state, pause).replace(/\.$/, ''), action: 'Go and answer', deadline: pause.until }
+  }
+  if (moving || pause?.on) return null
   const mine = turnId === myId
   const call = (title: string, words: string, action: string): Call => ({ key: `${turnNo}-${phase}-${card?.id ?? ''}`, title, words, action, deadline })
   if (phase === 'card' && waiting.includes(myId)) {

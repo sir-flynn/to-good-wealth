@@ -19,6 +19,9 @@ type Timings struct {
 	LobbyGone     time.Duration // before an absent player loses their lobby seat
 	Empty         time.Duration // before a room with no connected humans is deleted
 	Idle          time.Duration // before a room where no human has done anything is deleted
+	PauseAsk      time.Duration // how long the others have to agree to a pause
+	PauseAgain    time.Duration // before somebody turned down may ask again
+	PauseMost     time.Duration // before a pause ends by itself
 	ShowBurst     int           // updates a table may be sent at once
 	ShowEvery     time.Duration // the steady rate after that; 0 sends every one
 }
@@ -39,6 +42,9 @@ func DefaultTimings() Timings {
 		LobbyGone:     time.Minute,
 		Empty:         10 * time.Minute,
 		Idle:          time.Hour,
+		PauseAsk:      time.Minute,
+		PauseAgain:    2 * time.Minute,
+		PauseMost:     30 * time.Minute,
 		ShowBurst:     15,
 		ShowEvery:     500 * time.Millisecond,
 	}

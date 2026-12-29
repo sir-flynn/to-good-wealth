@@ -614,6 +614,15 @@ export interface GameState {
   scores?: Score[] // best first; empty until then
   legacy?: Legacy | null // null until somebody has changed the rules
   world?: World | null // null until the first round after a dream has been bought
+  pause?: Pause // missing while nobody has asked for one
+}
+
+/** A pause that somebody has asked for or, once everybody who is here has agreed, one that is on. No clock runs and no move is taken during it. */
+export interface Pause {
+  byId: string
+  agreed: string[]
+  on: boolean
+  until: number // unix ms when the question lapses or, once it is on, when the game carries on by itself
 }
 
 /** The one event in a game that touches everybody. */
@@ -659,6 +668,9 @@ export type ClientMessage =
   | { type: 'removePlayer'; playerId: string } // host, in the lobby: a bot or another person
   | { type: 'start' }
   | { type: 'rematch' } // host, phase 'over': back to the lobby with the same players
+  | { type: 'pause' } // asks for one, or agrees to one being asked for. With nobody else connected it begins at once
+  | { type: 'agreePause' } // nothing, once the question has gone
+  | { type: 'resume' } // ends a pause, or says no to one being asked for
   | { type: 'leave' }
   | GameAction
 

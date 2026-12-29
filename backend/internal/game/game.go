@@ -57,6 +57,9 @@ func (g *Game) State() *State { return &g.state }
 // SetDeadline records when the server will act for whoever is holding things up.
 func (g *Game) SetDeadline(unixMs int64) { g.state.Deadline = unixMs }
 
+// SetPause records a pause, or one being asked for. It never affects the rules: the room makes no moves until it is over.
+func (g *Game) SetPause(pause *Pause) { g.state.Pause = pause }
+
 // Pending lists the players the game is waiting on.
 func (g *Game) Pending() []string {
 	switch g.state.Phase {

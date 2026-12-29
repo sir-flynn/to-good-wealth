@@ -39,7 +39,7 @@ func keyOf(state *game.State) stepKey {
 func (r *Room) scheduleTurn(state *game.State) {
 	r.turn.disarm()
 	r.game.SetDeadline(0)
-	if !r.occupied || state.Phase == "lobby" || state.Phase == "over" {
+	if !r.occupied || !underWay(state) || r.paused() {
 		return
 	}
 	now := time.Now()
