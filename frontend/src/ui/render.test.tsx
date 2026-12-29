@@ -91,7 +91,7 @@ describe('the current move', () => {
     const quote = { plan: 'p', name: 'The Full House', about: '', print: '', premium: 45, months: 6, excess: 100, limit: 620, loss: 720, typical: 330, claims: 50, customers: 100 }
     const quoted = player({ insurance: { quote, policies: [], past: [] } })
     const page = read(<ActionPanel state={state([quoted], { phase: 'roll' })} me={quoted} moving={false} />)
-    expect(page).toContain('The Full House £45 a month cover, until you roll.')
+    expect(page).toContain('Before you roll, you can settle: Insurance offer: The Full House £45 a month cover, until you roll.')
   })
   it('offers a choice of dice for this turn alone', () => {
     const giver = player({ boostTurns: 1 })
@@ -278,7 +278,7 @@ describe('cards', () => {
       const who = player({ partner: sam, style: 'recluse', ...patch })
       return read(<ActionPanel state={state([who], { phase: 'roll', turnNo: 5 })} me={who} moving={false} />)
     }
-    expect(turn({})).toContain('Seeing Sam, a vet 1 thing noticed. Marry, part or wait.')
+    expect(turn({})).toContain('You are seeing Sam, a vet 1 thing noticed. Marry, part or wait.')
     const opened = read(<PartnerChoice state={state([me], { phase: 'roll' })} me={player({ style: 'recluse' })} partner={sam} {...idle} />)
     for (const words of ['Sam mends coats.', 'Marry Sam, £1,000', 'Part, kindly', 'people would call you a recluse']) expect(opened).toContain(words)
     const wed = turn({ partner: { ...sam, status: 'married', since: 5, truths: ['Sam is steady.'] } })

@@ -11,7 +11,7 @@ export function StayDecision({ state, me: { residency: stay }, act, busy }: Deci
   const key = stayKey(state, stay)
   const detail = settled === key ? `Staying on. ${money(stay.cost)} at your next payday.` : `${money(stay.cost)} a month. Stay on, or leave?`
   return (
-    <Decision title={stay.place.name} detail={detail} sheet="Your stay">
+    <Decision title={`Your hotel: ${stay.place.name}`} detail={detail} sheet="Your stay">
       {(close) => (
         <StayChoice
           stay={stay}
