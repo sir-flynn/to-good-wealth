@@ -21,7 +21,7 @@ export function Ending({ onAgain }: { onAgain: () => void }) {
     <section ref={panel} className={win.screen}>
       <div className={win.detail}>
         <h1 ref={title} tabIndex={-1}>Now try it with your own bad decisions.</h1>
-        <p className={text.body}>Free, with no account. Two to six players, or just you and some bots. Works on a phone.</p>
+        <p className={text.body}>Free. Two to six players, or just you and some bots. Works on a phone.</p>
       </div>
       <div className={win.buttons}>
         <Button primary className={styles.out} cue="ui-confirm" onClick={() => closeReel(true)}>{out}</Button>

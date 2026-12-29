@@ -83,7 +83,7 @@ export function Welcome() {
           </>
         )}
 
-        <p className={styles.free}>Free to play. No account needed.</p>
+        <p className={styles.free}>Free to play.</p>
         <p className={styles.links}>
           <HelpButton className={styles.link} />
           <a className={styles.link} href={privacyLink()}>Privacy</a>

@@ -9,7 +9,7 @@ When one is taken up, move it to an issue or a branch and delete it from this pa
 
 **The idea:** a profile that keeps a player's past games, so that they can see themselves getting better at the decisions the game teaches.
 
-**Why not now:** the game promises that no account is needed, and keeps no personal details. Accounts would change that promise, the privacy page and the security of the hosting.
+**Why not now:** the game comes first. The game keeps no personal details today, so accounts would need changes to the privacy page and to the security of the hosting.
 
 **A smaller first step:** keep past results in the player's own browser and show them on the welcome screen. It needs no account and nothing leaves the device.
 
@@ -19,4 +19,4 @@ When one is taken up, move it to an issue or a branch and delete it from this pa
 
 **The idea:** a sponsor pays for a place on the board, which helps to keep the game free.
 
-**Why not now:** the privacy page promises no adverts, and the [design direction](DESIGN.md) keeps brands off the models. Both would have to be thought through first. The game should also be polished, and have videos to show, before anybody is asked.
+**Why not now:** the [design direction](DESIGN.md) keeps brands off the models, which would have to be thought through first. The game should also be polished, and have videos to show, before anybody is asked.

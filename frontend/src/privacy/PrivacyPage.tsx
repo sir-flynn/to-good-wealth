@@ -18,8 +18,8 @@ export function PrivacyPage() {
       <a className={styles.home} href={gameLink()}><Logo variant="full" className={styles.logo} /></a>
       <h1 className={styles.title}>Privacy</h1>
       <p className={styles.lead}>
-        You can play without giving us your real name, an email address or a password. There are no accounts, no adverts, no
-        analytics, no cookies, and no code or pictures from other websites.
+        You can play without giving us your real name, an email address or a password. There are no analytics,
+        no cookies, and no code or pictures from other websites.
       </p>
 
       <h2>Who runs the game</h2>
@@ -87,7 +87,7 @@ export function PrivacyPage() {
       </p>
 
       <a className={`button button-primary ${styles.back}`} href={gameLink()}>Back to the game</a>
-      <p className={styles.updated}>Last changed on 27 December 2026.</p>
+      <p className={styles.updated}>Last changed on 29 December 2026.</p>
     </main>
   )
 }
