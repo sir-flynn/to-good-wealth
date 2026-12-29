@@ -40,6 +40,16 @@ test('creating a game takes a seat and makes the address shareable', async () =>
   expect(tab.address()).toBe('/play/ABCDE')
 })
 
+test('only a seat just taken counts as new, not one come back to', async () => {
+  const tab = await seatedTab()
+  expect(tab.game().newSeat).toBe(true)
+  FakeWebSocket.latest.drop()
+  await vi.advanceTimersByTimeAsync(500)
+  FakeWebSocket.latest.accept()
+  FakeWebSocket.latest.deliver(joined)
+  expect(tab.game().newSeat).toBe(false)
+})
+
 test('a dropped connection backs off, then rejoins with the token', async () => {
   const tab = await seatedTab()
   FakeWebSocket.latest.drop()

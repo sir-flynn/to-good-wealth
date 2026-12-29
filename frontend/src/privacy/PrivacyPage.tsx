@@ -50,7 +50,7 @@ export function PrivacyPage() {
       <h2>In your browser</h2>
       <p>These stay on your device until you clear this site’s data:</p>
       <ul className={styles.list}>
-        <li>your last nickname, playing piece and colour</li>
+        <li>your last nickname, playing piece, colour and dream</li>
         <li>your sound and display settings</li>
         <li>the codes and keys to your last few seats, so you can return to a game</li>
         <li>any seat you are giving up, until the server has heard</li>

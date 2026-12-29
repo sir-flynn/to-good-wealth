@@ -12,6 +12,7 @@ export const useGame = create<GameStore>((set) => ({
   status: 'idle',
   state: null,
   myId: null,
+  newSeat: false,
   error: null,
   warning: null,
   send: (message) => connection.send(message),
