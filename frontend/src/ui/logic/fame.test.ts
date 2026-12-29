@@ -1,6 +1,8 @@
 import { expect, test } from 'vitest'
-import { closingNews, scoreLine } from './fame'
+import { closingNews, justKnown, scoreLine } from './fame'
+import { isCrowded } from './decisions'
 import { standings } from './standings'
+import { playerStatus } from './status'
 import { player, state } from './testState'
 
 test('says how long the game has to run, and who is holding it up', () => {
@@ -12,6 +14,29 @@ test('says how long the game has to run, and who is holding it up', () => {
   expect(news([me, bea], 0, 3)).toBe('The game ends once Bea has left The Grind. It ends in 3 rounds whatever happens.')
   expect(news([me], 5, 11)).toBe('The game ends in 5 rounds.')
   expect(news([me], 1, 7)).toBe('This is the last round.')
+})
+
+const fame = { reputation: 40, style: 'builder' as const, name: 'The builder', about: '', why: '', since: 5, past: [] }
+
+test('says that people know somebody once, and until their first card if it was their dream that did it', () => {
+  const rolling = (turnNo: number) => state([], { phase: 'roll', turnNo })
+  const known = player({ ring: 'outer', escapedTurn: 5, fame })
+  expect([5, 7, 9].map((turn) => justKnown(rolling(turn), known))).toEqual([true, false, false])
+  expect([5, 7, 9].map((turn) => isCrowded(rolling(turn), known))).toEqual([true, false, false])
+  expect(justKnown(rolling(9), { ...known, dreamTurn: 8 })).toBe(false)
+
+  const bought = player({ ring: 'outer', escapedTurn: 2, dreamTurn: 5, fame })
+  expect(justKnown(rolling(7), bought)).toBe(true)
+  expect(isCrowded(rolling(7), bought)).toBe(true)
+  const past = [{ turn: 7, title: '', change: 1, lesson: '' }]
+  expect(justKnown(rolling(9), { ...bought, fame: { ...fame, past } })).toBe(false)
+  expect(justKnown(rolling(9), player())).toBe(false)
+})
+
+test('gives a reputation as what somebody is up to only once they have their dream', () => {
+  const status = (dreamTurn?: number) => playerStatus(player({ id: 'bea', ring: 'outer', fame, dreamTurn }), state([]), 'me')
+  expect(status()).toBe('The Good Life')
+  expect(status(5)).toBe('Reputation 40')
 })
 
 test('ranks by points once there are any', () => {

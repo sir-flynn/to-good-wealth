@@ -1,13 +1,14 @@
 import { hasDream } from '../../net/hasDream'
 import type { GameState, Player } from '../../net/protocol'
 import { coverOf } from './insurance'
+import { justKnown } from './fame'
 import { dreamGap, dreamOf } from './progress'
 import { canFix } from './rates'
 
 export type DecisionKind = 'suit' | 'gift' | 'grounds' | 'dream' | 'door' | 'cover' | 'rate' | 'stay' | 'partner'
 
 /** News that takes some reading: a first turn in The Good Life or in the public eye, or something in the papers. */
-const hasNews = ({ turnNo }: GameState, { escapedTurn, fame }: Player) => escapedTurn === turnNo || fame?.past.length === 0 || Boolean(fame?.news)
+const hasNews = (state: GameState, me: Player) => me.escapedTurn === state.turnNo || justKnown(state, me) || Boolean(me.fame?.news)
 
 /** More than one thing to settle, or news about this player. See useCrowded for news about everybody. */
 export const isCrowded = (state: GameState, me: Player) =>
