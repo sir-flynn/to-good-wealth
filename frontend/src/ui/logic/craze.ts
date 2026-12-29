@@ -27,8 +27,11 @@ export const isBeingGiven = ({ card, legacy }: Pick<GameState, 'card' | 'legacy'
 export const isLongRead = (state: GameState, moving: boolean) => state.phase === 'card' && Boolean(state.card?.craze || state.card?.kind === 'problem') && !moving && !isBeingGiven(state)
 
 /** The one rule on the first card, then the hint that goes with each question. */
-export const ruleFor = ({ step, how }: CrazeCard, mine: boolean) =>
-  mine || step > 1 ? how : 'Each turn, one answer doubles their time. The longer it lasts, the more it is worth.'
+export function ruleFor({ step, how, ladder }: CrazeCard, mine: boolean) {
+  if (mine || step > 1) return how
+  const most = ladder[ladder.length - 1]
+  return `Each turn, one answer doubles their time. The longer it lasts, the more it is worth${most ? `. ${most.name}: ${most.worth}` : ''}.`
+}
 
 /** For the line under a player's name, while it lasts. */
 export function fameStatus({ craze }: Player): string | null {

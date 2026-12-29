@@ -183,7 +183,7 @@ func (g *Game) crazeCard(p *Player) Card {
 	case x.Left > 0:
 		turn := s.Turns[crazeTurns-x.Left]
 		g.craze.version = pick(g, turn.Versions)
-		card.Title, card.Body, face.How = turn.Title, g.craze.version.Body, turn.How
+		card.Title, card.Body, face.How = turn.Title, g.craze.version.Body, worthIn(turn.How, content().craze.Ladder[len(content().craze.Ladder)-1])
 		for _, a := range turn.Answers {
 			if a.Free != "" && len(p.businesses()) > 0 {
 				a.Cash, a.Detail = 0, a.Free
@@ -203,8 +203,12 @@ func (g *Game) crazeCard(p *Player) Card {
 func crazeLadder() []CrazeRung {
 	var out []CrazeRung
 	for _, r := range content().craze.Ladder {
-		worth := strings.NewReplacer("{sold}", pounds(r.Sold), "{kept}", pounds(r.Kept)).Replace(r.Worth)
-		out = append(out, CrazeRung{Minutes: r.Minutes, Name: r.Name, Worth: worth})
+		out = append(out, CrazeRung{Minutes: r.Minutes, Name: r.Name, Worth: worthIn(r.Worth, r)})
 	}
 	return out
+}
+
+// worthIn fills in what a rung is worth.
+func worthIn(text string, r rung) string {
+	return strings.NewReplacer("{sold}", pounds(r.Sold), "{kept}", pounds(r.Kept)).Replace(text)
 }
