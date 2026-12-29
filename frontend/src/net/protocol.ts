@@ -167,6 +167,8 @@ export interface CashMove {
 }
 
 /** What happened while a player was away. It stays until they next roll. */
+export type MissedWhy = 'redundancy' | 'freshStart'
+
 export interface Missed {
   turns: number // rolls made for them
   offers: string[] // passed on for them, by title
@@ -201,6 +203,7 @@ export interface Player {
   holdings: Holding[]
   stamps: Stamp[]
   skipTurns: number
+  skipWhy?: MissedWhy // while there are turns to miss
   boostTurns: number
   /** Gifts people have yet to remember. Each halves one answer that loses 4 or more, once this player has their dream. */
   goodwill?: number
@@ -614,6 +617,7 @@ export interface GameState {
   scores?: Score[] // best first; empty until then
   legacy?: Legacy | null // null until somebody has changed the rules
   world?: World | null // null until the first round after a dream has been bought
+  passed?: { playerId: string; why?: MissedWhy; left: number }[] // whoever missed a turn just before this one, and how many more they will
   pause?: Pause // missing while nobody has asked for one
 }
 

@@ -15,6 +15,7 @@ import { ChooseStage } from './ChooseStage'
 import { MissedNote } from './MissedNote'
 import { MOVE_PANEL } from './movePanel'
 import { MovingStage } from './MovingStage'
+import { PassedNote } from './PassedNote'
 import { RollStage } from './RollStage'
 import { useSettled } from './settled'
 import { useAction } from './useAction'
@@ -57,6 +58,7 @@ export function ActionPanel({ state, me, moving }: Props) {
         {stage === 'dream' && buyer && <DreamNews state={state} me={me} buyer={buyer} busy={busy} onCarryOn={carryOn} />}
         {stage === 'legacy' && legacy && <LegacyNews legacy={legacy} me={me} onCarryOn={readLegacy} />}
         {stage === 'moving' && state.lastRoll && <MovingStage key={state.lastRoll.seq} state={state} roll={state.lastRoll} myId={me.id} />}
+        {(stage === 'roll' || stage === 'choose') && <PassedNote state={state} myId={me.id} />}
         {stage === 'roll' && mine && <RollStage key={key} me={me} state={state} act={act} busy={busy} />}
         {stage === 'choose' && mine && <ChooseStage state={state} myId={me.id} act={act} busy={busy} />}
         {(stage === 'roll' || stage === 'choose') && !mine && <WatchStage state={state} me={me} />}

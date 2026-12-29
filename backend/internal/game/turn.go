@@ -96,7 +96,7 @@ func (g *Game) beginTurn(index int) { g.handOver(index, false) }
 // round which has already begun, and it must not be counted twice.
 func (g *Game) handOver(index int, begun bool) {
 	s := &g.state
-	s.Card, s.Waiting = nil, []string{}
+	s.Card, s.Waiting, s.Passed = nil, []string{}, nil
 	if last := g.player(s.TurnID); last != nil {
 		last.seeBuyer(nil)
 	}
@@ -123,8 +123,18 @@ func (g *Game) handOver(index int, begun bool) {
 			p.Style, _ = p.image()
 			return
 		}
-		p.SkipTurns--
-		g.log(p.ID, fmt.Sprintf("%s misses a turn.", p.Name))
+		g.passOver(p)
+	}
+}
+
+// passOver has a player miss a turn. It goes by in a moment, so everybody is told why.
+func (g *Game) passOver(p *Player) {
+	p.SkipTurns--
+	g.state.Passed = append(g.state.Passed, Passed{PlayerID: p.ID, Why: p.SkipWhy, Left: p.SkipTurns})
+	why := map[string]string{missesRedundancy: " after being made redundant", missesFreshStart: " after a fresh start"}[p.SkipWhy]
+	g.log(p.ID, fmt.Sprintf("%s misses a turn%s.", p.Name, why))
+	if p.SkipTurns == 0 {
+		p.SkipWhy = ""
 	}
 }
 

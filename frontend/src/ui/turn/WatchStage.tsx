@@ -21,7 +21,7 @@ export function WatchStage({ state, me }: Props) {
       {famous && <p className={text.quiet}>{famous}</p>}
       {player && player.boostTurns > 0 && state.phase === 'roll' && <p className={text.quiet}>{EXTRA_DICE}</p>}
       {last && <p className={text.note}>{last}</p>}
-      {!last && me.skipTurns > 0 && <p className={text.note}>You miss your next {me.skipTurns === 1 ? 'turn' : plural(me.skipTurns, 'turn')}.</p>}
+      {!last && me.skipTurns > 0 && !state.passed?.some(({ playerId }) => playerId === me.id) && <p className={text.note}>You miss your next {me.skipTurns === 1 ? 'turn' : plural(me.skipTurns, 'turn')}.</p>}
     </Stage>
   )
 }

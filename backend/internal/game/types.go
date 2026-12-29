@@ -193,6 +193,7 @@ type Player struct {
 	Holdings    []Holding  `json:"holdings"`
 	Stamps      []Stamp    `json:"stamps"`
 	SkipTurns   int        `json:"skipTurns"`
+	SkipWhy     string     `json:"skipWhy,omitempty"` // redundancy or freshStart, while there are turns to miss
 	BoostTurns  int        `json:"boostTurns"`
 	Goodwill    int        `json:"goodwill,omitempty"` // gifts people have yet to remember, one for each answer that loses 4 or more once they are known
 	OuterIncome int        `json:"outerIncome"`
@@ -752,6 +753,14 @@ type State struct {
 	Legacy    *Legacy    `json:"legacy"`  // nil unless somebody has changed the rules
 	World     *World     `json:"world"`   // nil until the first round after a dream has been bought
 	Pause     *Pause     `json:"pause,omitempty"`
+	Passed    []Passed   `json:"passed,omitempty"` // whoever missed a turn just before this one
+}
+
+// Passed is a turn that somebody missed, why, and how many more they will.
+type Passed struct {
+	PlayerID string `json:"playerId"`
+	Why      string `json:"why,omitempty"`
+	Left     int    `json:"left"`
 }
 
 // Pause is one that somebody has asked for or, once everybody who is here has agreed, one that is on. The room runs it, not the rules.

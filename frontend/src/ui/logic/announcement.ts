@@ -7,6 +7,7 @@ import { rolled } from './dice'
 import { sellerHindsight, sellerNews } from './haggling'
 import { hardshipOf } from './hardship'
 import { askedWords, isAskedToPause } from './pause'
+import { passedNews } from './passed'
 import { named } from './relying'
 import { takenCopy } from './takenCopy'
 
@@ -54,9 +55,11 @@ export function announcement(state: GameState, myId: string): string {
   const player = state.players.find((p) => p.id === state.turnId)
   const name = player?.name ?? ''
   switch (state.phase) {
-    case 'roll':
-      if (player?.escapedTurn === state.turnNo) return `${mine ? 'You have' : `${name} has`} escaped The Grind.${mine ? ' Roll to move.' : ''}`
-      return mine ? 'Your turn. Roll to move.' : `${name}'s turn.`
+    case 'roll': {
+      const passed = passedNews(state, myId).map((news) => `${news} `).join('')
+      if (player?.escapedTurn === state.turnNo) return `${passed}${mine ? 'You have' : `${name} has`} escaped The Grind.${mine ? ' Roll to move.' : ''}`
+      return passed + (mine ? 'Your turn. Roll to move.' : `${name}'s turn.`)
+    }
     case 'choose':
       return mine ? 'Choose a small or big deal.' : `${name} is choosing a deal.`
     case 'card':
