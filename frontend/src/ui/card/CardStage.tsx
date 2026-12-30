@@ -35,6 +35,7 @@ import { PriceLine } from './PriceLine'
 import { ShareFacts } from './ShareFacts'
 import { StayFacts } from './StayFacts'
 import { useDreamInView } from './useDreamInView'
+import { TradeFacts } from '../vat/TradeFacts'
 import { WhoseDream } from './WhoseDream'
 
 interface Props extends ActionSender { card: Card; state: GameState; me: Player }
@@ -77,6 +78,7 @@ export function CardStage({ card, state, me, act, busy }: Props) {
       <ProblemNote card={card} cash={me.cash} watching={watching} />
       <SellerNote card={card} mine={mine} short={price > me.cash} />
       {card.kind === 'company' && <CompanyFacts card={card} />}
+      {card.kind === 'company' && <TradeFacts card={card} me={me} mine={mine} />}
       {card.approach && mine ? (
         <div className={styles.price}>
           <PriceLine card={card}>{check}</PriceLine>
@@ -97,6 +99,7 @@ export function CardStage({ card, state, me, act, busy }: Props) {
       <AffairNote card={card} state={state} me={me} watching={watching} />
       {mine && <LiftNote card={card} />}
       {isDeal(card) && <DealFacts card={card} me={me} mine={mine} period={periodOf(theirs ?? me)} />}
+      {isDeal(card) && <TradeFacts card={card} me={me} mine={mine} />}
       {card.kind === 'shares' && <ShareFacts card={card} />}
       {card.kind === 'dream' && mine && !card.taken && <DreamNote card={card} state={state} me={me} />}
       <WhoseDream card={card} state={state} me={me} />

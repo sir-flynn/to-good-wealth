@@ -10,8 +10,16 @@ export function choseWords({ answers, outcome }: Mending, who = 'You'): string {
   return `${who} chose: ${said ? said.charAt(0).toLowerCase() + said.slice(1) : 'to do nothing'}${outcome.paid ? `, for ${money(outcome.paid)}` : ''}.`
 }
 
+/** The same for a business that has spent its VAT. */
+const SQUEEZED: Partial<Record<NonNullable<Mending['outcome']>['result'], string>> = {
+  mended: 'It is settled.',
+  wasted: 'It is settled, but a little time would have done.',
+  worse: 'The business is short of money now, and pays less until it is put right.',
+}
+
 /** How a repair turned out. A car says nothing here, because putting it off looks harmless on the day. */
-export function mendingNews({ repair }: Card): string | null {
+export function mendingNews({ repair, vat }: Card): string | null {
+  if (vat) return repair?.outcome ? SQUEEZED[repair.outcome.result] ?? null : null
   switch (repair?.outcome?.result) {
     case 'mended': return 'It is mended.'
     case 'wasted': return 'It is mended, but a smaller job would have done.'
