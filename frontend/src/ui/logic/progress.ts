@@ -13,13 +13,16 @@ export const hasEscaped = (player: Player) => player.finances.passive > player.f
 export const dreamOf = (state: GameState, player: Player): Dream | undefined =>
   state.dreams.find((d) => d.id === player.dreamId)
 
-export const cashProgress = (player: Player, dream: Dream) => share(player.cash, priceNow(dream))
+/** Their cash, with what they have already put down on it. */
+export const towardsDream = ({ cash, reserved = 0 }: Player) => cash + reserved
+
+export const cashProgress = (player: Player, dream: Dream) => share(towardsDream(player), priceNow(dream))
 export const stampProgress = (player: Player, dream: Dream) => share(player.stamps.length, dream.stamps)
 
 export interface DreamGap { cash: number; stamps: number }
 
 export const dreamGap = (player: Player, dream: Dream): DreamGap => ({
-  cash: Math.max(0, priceNow(dream) - player.cash),
+  cash: Math.max(0, priceNow(dream) - towardsDream(player)),
   stamps: Math.max(0, dream.stamps - player.stamps.length),
 })
 

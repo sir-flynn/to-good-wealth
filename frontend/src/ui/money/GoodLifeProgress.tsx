@@ -4,7 +4,7 @@ import { priceNow } from '../../net/priceNow'
 import { ProgressBar } from '../common/ProgressBar'
 import text from '../common/text.module.css'
 import { dreamReady, stampWords } from '../logic/dreamRoute'
-import { cashProgress, dreamOf, stampProgress } from '../logic/progress'
+import { cashProgress, dreamOf, stampProgress, towardsDream } from '../logic/progress'
 import { NextInLine } from '../relying/NextInLine'
 import { DreamButton } from './DreamButton'
 import styles from './Progress.module.css'
@@ -17,7 +17,7 @@ export function GoodLifeProgress({ state, me }: { state: GameState; me: Player }
       {dream && !dreamReady(state, me) && (
         <>
           <DreamButton dream={dream} />
-          <p className={text.quiet}>{shortMoney(me.cash)} of {shortMoney(priceNow(dream))}</p>
+          <p className={text.quiet}>{shortMoney(towardsDream(me))} of {shortMoney(priceNow(dream))}{me.reserved ? `, with ${shortMoney(me.reserved)} put down` : ''}</p>
           <ProgressBar value={cashProgress(me, dream)} label="Dream price in cash" />
           <p className={text.quiet}>{stampWords(state, me)}</p>
           <ProgressBar value={stampProgress(me, dream)} label="Passport stamps needed" />

@@ -1,7 +1,16 @@
 import type { ReactNode } from 'react'
-import type { Card, Player } from '../../net/protocol'
+import type { Card, GameState, Player } from '../../net/protocol'
 import { ButtonRow } from '../common/ButtonRow'
 import type { ActionSender } from '../turn/useAction'
+import { CasinoTable } from './CasinoTable'
+import { MendingAnswers } from './MendingAnswers'
 
-/** The answers to something that needs mending, and the casino's table. Only the way out is here until it is built. */
-export const AffairActions = ({ children }: ActionSender & { card: Card; me: Player; /** The button that walks away. */ children: ReactNode }) => <ButtonRow>{children}</ButtonRow>
+interface Props extends ActionSender { card: Card; state: GameState; me: Player; /** The button that walks away. */ children: ReactNode }
+
+/** The answers to something that needs mending, and the casino's table. */
+export function AffairActions({ card, children, ...rest }: Props) {
+  const mending = card.repair ?? card.car
+  if (mending) return <MendingAnswers {...rest} mending={mending}>{children}</MendingAnswers>
+  if (card.casino) return <CasinoTable {...rest} casino={card.casino}>{children}</CasinoTable>
+  return <ButtonRow>{children}</ButtonRow>
+}

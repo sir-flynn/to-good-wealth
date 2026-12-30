@@ -6,7 +6,7 @@ import { Explain } from '../common/Explain'
 import { ProgressBar } from '../common/ProgressBar'
 import text from '../common/text.module.css'
 import { dreamAhead, dreamReady, stampWords } from '../logic/dreamRoute'
-import { cashProgress, dreamOf, grindProgress, hasEscaped, stampProgress } from '../logic/progress'
+import { cashProgress, dreamOf, grindProgress, hasEscaped, stampProgress, towardsDream } from '../logic/progress'
 import { scoreOf } from '../logic/standings'
 import { plural } from '../logic/words'
 import { DreamButton } from './DreamButton'
@@ -46,14 +46,14 @@ function ToDream({ state, me, onShowDream }: Props) {
       <div className={styles.bars}>
         <div>
           <ProgressBar value={cash} label="Dream price in cash" />
-          <p className={styles.togo}>{shortMoney(me.cash)} of {shortMoney(priceNow(dream))}</p>
+          <p className={styles.togo}>{shortMoney(towardsDream(me))} of {shortMoney(priceNow(dream))}</p>
         </div>
         <div>
           <ProgressBar value={stamps} label="Passport stamps needed" />
           <p className={styles.togo}>{stampWords(state, me)}</p>
         </div>
       </div>
-      {dreamReady(state, me) && <p className={text.note}>Yours when you reach it, {dreamAhead(state, me)}</p>}
+      {dreamReady(state, me) && <p className={text.note}>{me.reserved ? 'Yours at the start of your turn' : `Yours when you reach it, ${dreamAhead(state, me)}`}</p>}
     </>
   )
 }

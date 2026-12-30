@@ -7,7 +7,7 @@ import { ButtonRow } from '../common/ButtonRow'
 import { CrazeAnswers } from '../craze/CrazeAnswers'
 import { Answers } from '../fame/Answers'
 import { HaggleOffer } from '../haggling/HaggleOffer'
-import { isAffair } from '../logic/cardMoney'
+import { isAffair, isDeal } from '../logic/cardMoney'
 import type { CardMoves } from '../logic/cardMoves'
 import { PricedAnswers } from '../relying/PricedAnswers'
 import type { ActionSender } from '../turn/useAction'
@@ -33,12 +33,12 @@ export function CardActions({ card, state, me, moves, act, busy }: Props) {
   if (card.kind === 'shares') return <ShareTrade {...shared} canBuy={accept === 'shares'} holding={sells[0]}>{done}</ShareTrade>
   if (sells.length > 0) return <AssetSale {...shared} holdings={sells}>{done}</AssetSale>
   if (accept === 'dream') return <DreamOffer {...shared}>{done}</DreamOffer>
-  if (isAffair(card)) return <AffairActions card={card} me={me} act={act} busy={busy}>{done}</AffairActions>
+  if (isAffair(card)) return <AffairActions {...shared}>{done}</AffairActions>
   if (card.kind === 'last') return <LastChoices card={card} me={me} act={act} busy={busy}>{done}</LastChoices>
   if (card.craze) return <CrazeAnswers face={card.craze} state={state} me={me} act={act} busy={busy} />
   if (card.publicity?.costs) return <PricedAnswers card={card} costs={card.publicity.costs} me={me} act={act} busy={busy} />
   if (accept === 'answer') return <Answers card={card} act={act} busy={busy} />
   if (card.offers?.length) return <HaggleOffer {...shared}>{done}</HaggleOffer>
-  if (card.approach) return <ApproachChoice {...shared} approach={card.approach}>{done}</ApproachChoice>
+  if (card.approach && !isDeal(card)) return <ApproachChoice {...shared} approach={card.approach}>{done}</ApproachChoice>
   return <Offer {...shared}>{done}</Offer>
 }

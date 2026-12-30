@@ -18,6 +18,9 @@ export function choices(card: Card): Choice[] {
   })
 }
 
+/** Whether the player could pay the deposit, if only at the lowest offer they may still try. There are no loans in The Good Life, so finding out more about anything dearer is money wasted. */
+export const inReach = (card: Card, cash: number) => [card.price ?? 0, ...(card.offers ?? [])].some((price) => depositAt(card, price) <= cash)
+
 /** The seller has sold it to somebody else. */
 export const lost = (card: Card) => card.haggle?.answer === 'gone'
 

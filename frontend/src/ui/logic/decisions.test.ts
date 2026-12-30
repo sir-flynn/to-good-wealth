@@ -35,10 +35,10 @@ it('leaves out what is not open yet, or is settled', () => {
 
 it('asks about one thing from the others at a time, and a case comes first', () => {
   const suit: Suit = {
-    id: 's1', kind: 'stay', fromId: 'bea', toId: player().id, what: '', harm: 1, fee: 1, seen: '', settle: 1, sorry: 1, costs: 1, phase: 'served',
+    id: 's1', kind: 'stay', fromId: 'bea', toId: player().id, what: '', harm: 1, fee: 1, seen: '', settle: 1, sorry: 1, costs: 1, lose: 1, phase: 'served',
   }
   const gift: Gift = { id: 'g1', fromId: 'bea', kind: 'garden', note: '' }
-  const ground: Ground = { id: 'g2', kind: 'works', byId: 'bea', what: '', harm: 1, left: 2, seen: '', fee: 1 }
+  const ground: Ground = { id: 'g2', kind: 'works', byId: 'bea', what: '', harm: 1, left: 2, seen: '', fee: 1, win: 1, lose: 1 }
   const asked = (suits: Suit[], patch: Partial<Player>) => openDecisions(state([], { suits }), player(patch))
   expect(asked([suit], { gifts: [gift], grounds: [ground] })).toEqual(['suit'])
   expect(asked([{ ...suit, phase: 'over' }], { gifts: [gift], grounds: [ground] })).toEqual(['gift'])

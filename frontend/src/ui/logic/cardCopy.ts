@@ -2,7 +2,7 @@ import type { Card, GameState, PlaceCategory, Player } from '../../net/protocol'
 import { money } from '../../net/money'
 import { inSteps } from './loans'
 import { dreamGap, dreamOf } from './progress'
-import { plural } from './words'
+import { periodOf, plural } from './words'
 
 const GO: Record<PlaceCategory, string> = {
   restaurant: 'Go for dinner',
@@ -55,7 +55,7 @@ function stayReward({ cost = 0, place, residency }: Card, me: Player): string {
 
 /** What the next stage would do for one of the player's companies. It stands with the figures, not above the buttons, so that the story is what scrolls. */
 export function stageReward(card: Card, me: Player): string {
-  if (card.effect !== 'float') return `Adds ${money(card.cashflow ?? 0)} a month, and could later join the stock market. Start-ups sometimes close. Growing companies do not.`
+  if (card.effect !== 'float') return `Adds ${money(card.cashflow ?? 0)} a ${periodOf(me)}, and could later join the stock market. Start-ups sometimes close. Growing companies do not.`
   const gain = card.gain ?? 0
   return `This is a flotation, or IPO${gain < JUNIOR ? ', on the junior market for small companies' : ''}. It raises ${money(gain)} in cash. You keep the income${hasStamp(me, 'Rang the bell') ? '' : ', and get a passport stamp'}.`
 }

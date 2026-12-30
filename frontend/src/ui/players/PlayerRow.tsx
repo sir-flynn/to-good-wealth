@@ -6,6 +6,7 @@ import text from '../common/text.module.css'
 import { stampWords } from '../logic/dreamRoute'
 import { SendGift } from '../gifts/SendGift'
 import { dreamOf, raceOf } from '../logic/progress'
+import { NAMES } from '../logic/standing'
 import { playerStatus } from '../logic/status'
 import { WhoCounts } from '../relying/WhoCounts'
 import styles from './PlayerRow.module.css'
@@ -24,7 +25,7 @@ export function PlayerRow({ player, state, myId }: Props) {
         <span>{money(player.cash)}</span>
       </p>
       <p className={`${text.quiet} ${styles.about}`}>
-        <span>{player.ring === 'inner' && `${player.profession}. `}{playerStatus(player, state, myId)}, {stampWords(state, player)}</span>
+        <span>{player.ring === 'inner' && `${player.profession}. `}{playerStatus(player, state, myId)}, {stampWords(state, player)}{player.standing && `, ${NAMES[player.standing.name].toLowerCase()}`}</span>
         {dream && <span>{dream.name}, {shortMoney(priceNow(dream))}</span>}
       </p>
       <ProgressBar {...raceOf(state, player)} colour={player.colour} />

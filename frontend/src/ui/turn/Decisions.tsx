@@ -27,7 +27,7 @@ export function Decisions(props: DecisionProps) {
   if (kinds.length === 0) return null
   return (
     <div>
-      <h3 id={title} className={styles.title}>Before you roll, you can settle:</h3>
+      <h3 id={title} className={styles.title}>{kinds[0] === 'suit' ? 'Before you roll, you have a case to answer:' : 'Before you roll, you can settle:'}</h3>
       <ul className={styles.list} aria-labelledby={title}>
         {kinds.map((kind) => {
           const Line = LINES[kind]

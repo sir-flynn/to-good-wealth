@@ -1,0 +1,20 @@
+.answers {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--soft);
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.answers > li {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.answers span:last-child {
+  flex: none;
+  color: var(--plaster);
+  font-weight: 600;
+}

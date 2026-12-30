@@ -9,6 +9,7 @@ import { useMoreBelow } from '../common/useMoreBelow'
 import { LegacyNews } from '../craze/LegacyNews'
 import { useLegacyNews } from '../craze/useLegacyNews'
 import { openDecisions } from '../logic/decisions'
+import { mendingOf } from '../logic/mending'
 import { OpeningStage } from '../opening/OpeningStage'
 import { useOpening } from '../opening/useOpening'
 import { Paused } from '../pause/Paused'
@@ -45,7 +46,9 @@ export function ActionPanel({ state, me, moving, children }: Props) {
   const open = openDecisions(state, me).length
   const read = useSettled((settled) => settled.missed)
   const missed = <MissedNote state={state} me={me} /> // below a card, whose title and price must stay in view
-  const news = state.card?.approach?.reveal?.kind ?? state.card?.approach?.check?.title ?? state.card?.publicity?.outcome?.text ?? state.card?.craze?.outcome?.text
+  const casino = state.card?.casino
+  const spun = casino?.last && `${casino.spins} ${casino.lesson ?? ''}`
+  const news = (state.card && mendingOf(state.card)?.outcome?.text) ?? spun ?? state.card?.approach?.reveal?.kind ?? state.card?.approach?.check?.title ?? state.card?.publicity?.outcome?.text ?? state.card?.craze?.outcome?.text
 
   useEffect(() => { content.current?.scrollTo(0, 0) }, [key, news])
 

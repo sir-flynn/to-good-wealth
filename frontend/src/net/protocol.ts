@@ -287,6 +287,7 @@ export interface Player {
   standing?: Standing
   grounds?: Ground[] // for a lawsuit, oldest first
   gifts?: Gift[] // sent to them, oldest first
+  giving?: GiftOffer[] // what they may send today, and to whom
   /** What came with them, on the turn they arrive. */
   carried?: { paid: number; cleared: number; loans: string[] }
   lastChoice?: LastChoice
@@ -320,6 +321,9 @@ export interface Ground {
   left: number // turns of theirs to decide in
   seen: string // the fact that everybody knows
   fee: number
+  win: number // what winning would bring them, with the fee back
+  lose: number // what losing would cost them besides the fee
+  waits?: boolean // nothing can be done about it today, and its clock has stopped
 }
 
 /** A case in court. What either side kept is in their own `Mine` until it is heard. */
@@ -335,6 +339,7 @@ export interface Suit {
   settle: number // what each answer costs
   sorry: number
   costs: number
+  lose: number // what losing would cost whoever was sued besides those costs, after any cover
   phase: 'served' | 'fighting' | 'over'
   outcome?: {
     result: 'settled' | 'sorry' | 'won' | 'lost' // by whoever sued
@@ -358,6 +363,9 @@ export interface Gift {
   ornament?: string // for the garden, by id
   answered?: 'kept' | 'returned'
 }
+
+/** Something a player may send to another today. A weekend may be at any place they have been to and the other has not. */
+export interface GiftOffer { toId: string; kind: GiftKind; cost: number }
 
 export type GroupId = 'tenants' | 'staff' | 'savers' | 'money' | 'guests' | 'family' | 'town'
 
@@ -522,6 +530,8 @@ export interface Card {
   sayso?: boolean
   /** What was wrong with it. Sent only once it is bought. */
   snag?: string
+  /** On a dream too dear today: what `buy` puts down on it. That sets the player's `reserved`, and does not make it `taken`. */
+  reserve?: number
   /** What `holdingId` names needs mending. Answered with `answer`. */
   repair?: Mending
   /** For a business that could grow. */
@@ -544,9 +554,10 @@ export interface CasinoCard {
   bets: { kind: BetKind; in: number /* chances out of 37 */; pays: number /* to 1 */ }[]
   stakes: number[]
   spins: number // left this evening
-  table: number // winnings left on it
+  table: number // winnings left on it, which may be a stake too, and go home with the player
+  most: number // the most that this evening may still win: at 0, a bet could only lose
   net: number // so far this evening; below zero, lost
-  last?: { kind: BetKind; on: number /* the number, or which dozen or half */; stake: number; ball: number; won: number /* with the stake; 0 if it lost */ }
+  last?: { kind: BetKind; on: number /* the number, the dozen from 1 to 3, or the half: 1 for 1 to 18, 2 for 19 to 36 */; stake: number; ball: number; won: number /* with the stake; 0 if it lost */ }
   lesson?: string // on leaving
 }
 

@@ -1,4 +1,5 @@
 import type { Craze, CrazeCard, CrazeMinutes, GameState, Player } from '../../net/protocol'
+import { isAffair } from './cardMoney'
 import { rolled } from './dice'
 
 /** What the clock says, in the middle of a sentence. */
@@ -23,8 +24,8 @@ const isFamous = (craze?: Craze): craze is Craze => Boolean(craze && !craze.ende
 /** The gift has just been made, and is being celebrated on the board. */
 export const isBeingGiven = ({ card, legacy }: Pick<GameState, 'card' | 'legacy'>) => Boolean(legacy && card?.craze?.outcome)
 
-/** A turn of fame and a problem have more to read than any other card, so the panel makes room for them. Once it is a gift, the board needs the room more. */
-export const isLongRead = (state: GameState, moving: boolean) => state.phase === 'card' && Boolean(state.card?.craze || state.card?.kind === 'problem') && !moving && !isBeingGiven(state)
+/** A turn of fame, a problem, a big deal, something to mend and an evening at the casino have more to read than any other card, so the panel makes room for them. Once it is a gift, the board needs the room more. */
+export const isLongRead = (state: GameState, moving: boolean) => state.phase === 'card' && Boolean(state.card && (state.card.craze || state.card.kind === 'problem' || state.card.sayso || isAffair(state.card))) && !moving && !isBeingGiven(state)
 
 /** The one rule on the first card, then the hint that goes with each question. */
 export function ruleFor({ step, how, ladder }: CrazeCard, mine: boolean) {
