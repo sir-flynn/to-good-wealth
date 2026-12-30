@@ -20,6 +20,11 @@ func (c *conn) handle(data []byte) error {
 		return errNotSeated
 	}
 	switch m.Type {
+	case "letters":
+		if !c.letters.take(time.Now(), c.server.limits.LettersBurst, c.server.limits.LettersPerS) {
+			return errRateLimited
+		}
+		return c.session.SendLetters()
 	case "leave":
 		err := c.session.Leave()
 		c.session = nil

@@ -178,7 +178,7 @@ func (g *Game) handOver(index int, begun bool) {
 			g.reviewCredit(p)
 			g.escapeIfFree(p)
 			g.firstLetter(p)
-			p.announceReturn()
+			g.announceReturn(p)
 			g.overnight(p)
 			g.attendCourt(p)
 			p.Style, _ = p.image()
@@ -248,6 +248,7 @@ func (g *Game) show(p *Player, card Card) {
 	card.Sale, card.Days = g.saleOn(p, &card), p.daysFor(&card)
 	s.Card, s.Phase, s.Waiting = &card, phaseCard, []string{p.ID}
 	p.seeBuyer(&card)
+	g.fileCard(p, &card)
 	if card.Kind == kindProperty || card.Kind == kindBusiness {
 		g.tell(Happening{Kind: saysDealShown, PlayerID: p.ID, Result: card.Class, Amount: card.Price})
 	}

@@ -1,0 +1,30 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.letter.letter {
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  text-align: left;
+}
+
+.title,
+.about {
+  display: block;
+}
+
+.about {
+  color: var(--soft);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.open {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}

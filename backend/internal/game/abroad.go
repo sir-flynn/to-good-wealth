@@ -179,10 +179,17 @@ func (g *Game) comeHome(p *Player) error {
 	return nil
 }
 
+func taxDue(due int) *Figures {
+	if due == 0 {
+		return nil
+	}
+	return &Figures{Tax: due}
+}
+
 // endAbroad has somebody count as living in Britain again, and pay what they owe for it.
 func (g *Game) endAbroad(p *Player, due int, w moment) {
 	p.Taxes.Abroad = nil
-	p.Taxes.news(w, "{tax}", pounds(due))
+	g.outerNews(p, w, marks{"", taxDue(due)}, "{tax}", pounds(due))
 	g.log(p.ID, fmt.Sprintf("%s lives in Britain again, as far as the Ministry is concerned.", p.Name))
 	if due > 0 {
 		g.payMinistry(p, due)

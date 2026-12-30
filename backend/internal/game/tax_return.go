@@ -29,7 +29,7 @@ func (g *Game) askForReturn(p *Player) bool {
 	m, words := p.Ministry, content().tax.Return
 	r := &Return{Untaxed: p.post.untaxed, Free: m.Free, Rate: m.Rate, Tax: m.Due, Pot: m.Pot, Monthly: g.instalment(p.spread(m.Due - m.Pot)), Fine: content().taxFacts.LateReturn.Value}
 	m.Due = 0
-	g.show(p, Card{Kind: kindTax, Title: words.Title, Body: words.Body, Return: r, Tax: &Mending{Answers: returnAnswers, Costs: []int{r.Tax - r.Pot, 0, 0}}})
+	g.show(p, Card{Kind: kindTax, From: fromMinistry, Title: words.Title, Body: words.Body, Return: r, Tax: &Mending{Answers: returnAnswers, Costs: []int{r.Tax - r.Pot, 0, 0}}})
 	return true
 }
 
@@ -49,6 +49,7 @@ func (g *Game) settleReturn(p *Player, chosen, does int) {
 	switch does {
 	case returnPay:
 		out.Result, out.Text, out.Paid = returnSent, pick(g, words.Sent), p.payTax(tax)
+		card.Stamp = stampPaid
 		g.logTax(p, tax)
 	case returnTime:
 		out.Result, out.Text = "time", pick(g, words.Time)
@@ -56,6 +57,7 @@ func (g *Game) settleReturn(p *Player, chosen, does int) {
 	case returnLater:
 		fine := content().taxFacts.LateReturn.Value
 		out.Result, out.Text = returnLate, strings.ReplaceAll(pick(g, words.Late), "{fine}", pounds(fine))
+		card.Stamp = stampLate
 		p.Ministry.Late = &LateReturn{Tax: tax, Fines: fine, Left: latePaydays}
 		g.priceLate(p)
 		g.log(p.ID, fmt.Sprintf("%s has put a tax return in a drawer.", p.Name))
@@ -64,6 +66,10 @@ func (g *Game) settleReturn(p *Player, chosen, does int) {
 }
 
 func (l *LateReturn) owed() int { return l.Tax + l.Fines + l.Interest }
+
+func (l *LateReturn) figures() *Figures {
+	return &Figures{Tax: l.Tax, Fines: l.Fines, Interest: l.Interest, Total: l.owed()}
+}
 
 // laterStill is what a late return comes to once this many paydays have gone by.
 func (g *Game) laterStill(l LateReturn, gone int) LateReturn {
@@ -101,7 +107,7 @@ func (g *Game) chase(p *Player) {
 	fine := pounds(l.Fines - before)
 	if l.Left > 0 {
 		g.priceLate(p)
-		m.news(words.Chased[latePaydays-1-l.Left], "{fine}", fine)
+		g.taxNews(p, words.Chased[latePaydays-1-l.Left], marks{stampLate, l.figures()}, "{fine}", fine)
 		return
 	}
 	m.Late = nil
@@ -109,7 +115,7 @@ func (g *Game) chase(p *Player) {
 	m.Pot -= fromPot
 	g.log(p.ID, fmt.Sprintf("The Ministry of Brown Envelopes collected %s from %s.", pounds(l.owed()), p.Name))
 	g.charge(p, l.owed()-fromPot, "Late tax")
-	m.news(words.Collected, "{fine}", fine, "{fines}", pounds(l.Fines), "{tax}", pounds(l.Tax))
+	g.taxNews(p, words.Collected, marks{stampPaid, l.figures()}, "{fine}", fine, "{fines}", pounds(l.Fines), "{tax}", pounds(l.Tax))
 	g.tell(Happening{Kind: saysTaxPaid, PlayerID: p.ID, Amount: l.owed()})
 }
 
@@ -132,15 +138,16 @@ func (g *Game) sendLate(p *Player, how int) error {
 		return refuse("you can pay it all today, and the Ministry has noticed")
 	}
 	righted, fines := moment{Title: "The drawer is empty", Body: content().tax.Righted}, pounds(m.Late.Fines)
+	figures := m.Late.figures()
 	m.Late = nil
 	p.post.last = g.state.TurnNo
 	if how == returnTime {
 		g.payOverTime(p, owed)
 		righted.Body = content().tax.InTime
-		m.news(righted, "{fines}", fines, "{monthly}", pounds(p.loan(taxLoanID).Payment))
+		g.taxNews(p, righted, marks{"", figures}, "{fines}", fines, "{monthly}", pounds(p.loan(taxLoanID).Payment))
 		return nil
 	}
-	m.news(righted, "{fines}", fines)
+	g.taxNews(p, righted, marks{stampPaid, figures}, "{fines}", fines)
 	p.payTax(owed)
 	g.logTax(p, owed)
 	return nil

@@ -6,6 +6,7 @@ import { Button } from '../common/Button'
 import text from '../common/text.module.css'
 import { FameProgress } from '../fame/FameProgress'
 import { stampCount } from '../logic/dreamRoute'
+import { LettersButton } from '../letter/LettersButton'
 import type { OpenPanel } from '../panels'
 import { HiddenLine } from '../tax/HiddenLine'
 import { TaxToCome } from '../tax/TaxToCome'
@@ -37,6 +38,7 @@ export function MoneyPanel({ state, me, open }: Props) {
         <Button cue="passport-page" onClick={() => open('passport')}>Passport ({stampCount(state, me)})</Button>
         <Button onClick={() => open('investor')}>Stock market</Button>
         {me.fame && <Button onClick={() => open('reputation')}>Reputation</Button>}
+        <LettersButton />
       </div>
     </section>
   )

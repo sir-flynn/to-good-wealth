@@ -4,6 +4,7 @@ import { Column } from '../common/Column'
 import text from '../common/text.module.css'
 import { balanceSheet, incomeLines, spendingLines } from '../logic/balanceSheet'
 import { DEAR_LENDER, dearOwed } from '../logic/borrowing'
+import { LettersButton } from '../letter/LettersButton'
 import { bandOf } from '../logic/credit'
 import { bankShut } from '../logic/loans'
 import { plural } from '../logic/words'
@@ -53,6 +54,7 @@ function GrindAccounts({ state, me, act, busy }: Props) {
           <Total label="Expenses" value={expenses} />
           {pension > 0 && <Lines lines={[{ id: 'pension', label: 'Into your pension', value: pension }]} />}
           <TaxToCome state={state} me={me} />
+          <LettersButton />
         </Column>
       </div>
       <Column title="You owe" explain={OWED} id={YOU_OWE}>
@@ -96,6 +98,7 @@ function GoodLifeAccounts({ state, me, act, busy }: Props) {
           {spending.length > 0 && <Lines lines={spending.map((line) => ({ ...line, value: -line.value }))} />}
           {Boolean(me.owing) && <p className={text.note}>You still owe {money(me.owing ?? 0)}. It comes out of your next payday.</p>}
         </Column>
+        <LettersButton />
         <HiddenColumn state={state} me={me} act={act} busy={busy} />
         {me.taxes?.abroad && <AbroadColumn abroad={me.taxes.abroad} state={state} me={me} act={act} busy={busy} />}
         {me.taxes && <GainsFacts taxes={me.taxes} />}

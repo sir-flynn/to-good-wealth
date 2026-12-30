@@ -1,13 +1,5 @@
 import type { Player } from '../../net/protocol'
-import text from '../common/text.module.css'
+import { LetterNews } from '../letter/LetterNews'
 
 /** How a registration for VAT turned out, until its reader rolls. */
-export function VATNews({ me: { vat } }: { me: Player }) {
-  if (!vat?.news) return null
-  return (
-    <div>
-      <p className={text.note}>{vat.news.title}</p>
-      <p className={text.body}>{vat.news.body}</p>
-    </div>
-  )
-}
+export const VATNews = ({ me: { name, vat } }: { me: Player }) => (vat?.news ? <LetterNews news={vat.news} to={name} /> : null)

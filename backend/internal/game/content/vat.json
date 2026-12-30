@@ -35,7 +35,8 @@
     },
     "due": {
       "title": "Over the line",
-      "body": "Your businesses take in {turnover} a year, so it is time to register for VAT. A friend at a barbecue says to make it two smaller businesses, on paper. There would still be one till.",
+      "body": "Your businesses take in {turnover} a year, so it is time to register for VAT.",
+      "aside": "A friend at a barbecue says to make it two smaller businesses, on paper. There would still be one till.",
       "answers": ["Register today", "Leave it in the drawer", "Split it in two, on paper"],
       "notes": ["VAT takes {takes} a month, and {back} comes back to you", "It still adds up, at {missed} a month, with a penalty on top", "{split} for a second sign, and the VAT stays in the till"],
       "results": [

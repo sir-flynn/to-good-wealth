@@ -54,13 +54,17 @@ func (g *Game) leaveAsked(p *Player) {
 }
 
 func (g *Game) settleAsked(p *Player, chosen, does int) {
-	switch card := g.state.Card; {
+	card := g.state.Card
+	defer p.markCard(card)
+	switch {
 	case card.Car != nil:
 		g.settleCar(p, chosen, does)
 	case card.Return != nil:
 		g.settleReturn(p, chosen, does)
 	case card.VAT != "":
 		g.settleVAT(p, chosen, does)
+	case card.Approach != nil && g.truth.false:
+		g.settleFalse(p, chosen, does)
 	case p.Ring == ringOuter:
 		g.settleAdvice(p, chosen, does)
 	default:

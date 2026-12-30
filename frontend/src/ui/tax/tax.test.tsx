@@ -25,7 +25,7 @@ const panel = (it: Card, me = player(), patch: Partial<GameState> = {}) => marku
 const roll = (me: Player) => markup(<ActionPanel state={state([me, bea], { phase: 'roll' })} me={me} moving={false} />)
 const money = (me: Player, patch: Partial<GameState> = {}) => markup(<MoneyPanel state={state([me, bea], { phase: 'roll', ...patch })} me={me} open={() => {}} />)
 const asked = (patch: Partial<Card> = {}) => card({
-  kind: 'tax', title: 'Your return is due', body: 'It has enclosed a form.', return: figures,
+  kind: 'tax', from: 'ministry', title: 'Your return is due', body: 'It has enclosed a form.', return: figures,
   tax: { answers: ['Send it and pay', 'Send it, and ask for time', 'Deal with it later'], costs: [800, 0, 0] }, ...patch,
 })
 
@@ -59,7 +59,7 @@ describe('a tax return', () => {
 
 describe('a letter', () => {
   it('that brings money back says so', () => {
-    expect(words(panel(card({ kind: 'tax', title: 'A refund', gain: 210 })))).toContain('£210 paid back')
+    expect(words(panel(card({ kind: 'tax', from: 'ministry', title: 'A refund', gain: 210 })))).toContain('£210 paid back')
   })
   it('that wants nothing is read before the roll', () => {
     expect(words(roll(player({ ministry: ministry({ news: { title: 'A brown envelope', body: 'Tell us by 5 October.' } }) })))).toContain('A brown envelope Tell us by 5 October.')

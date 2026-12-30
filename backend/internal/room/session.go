@@ -183,6 +183,15 @@ func (s *Session) Act(action game.Action) error {
 	})
 }
 
+// SendLetters sends this player every letter the Ministry has written to them. It changes nothing, so it works during a pause and once the
+// game is over, and the others are told nothing.
+func (s *Session) SendLetters() error {
+	return s.withSeat(func(held *seat) error {
+		held.client.Send(encode(lettersMessage{Type: "letters", Letters: s.room.game.Letters(s.playerID)}))
+		return nil
+	})
+}
+
 // Leave gives up the seat for good.
 func (s *Session) Leave() error {
 	return s.withSeat(func(*seat) error {

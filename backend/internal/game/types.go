@@ -315,6 +315,8 @@ type Player struct {
 	wheels wheels // what the engine keeps back about their car
 	post   post   // and about their letters from the Ministry
 
+	letterbox letterbox // those letters, for their eyes only
+
 	VAT  *VAT `json:"vat,omitempty"` // in The Grind, while they own a business that trades
 	till till // and what the engine keeps back about it
 
@@ -342,6 +344,7 @@ type Mine struct {
 	Score    *Score            `json:"score,omitempty"`    // their own points, while the standings are sealed
 	Hidden   *Hidden           `json:"hidden,omitempty"`   // what they have not told the Ministry
 	Arrival  string            `json:"arrival,omitempty"`  // on arriving in The Good Life, what they brought that nobody else knows about
+	Letters  int               `json:"letters,omitempty"`  // goes up whenever their letters from the Ministry change. The letters are sent when asked for
 }
 
 // Hidden is what a player has not declared, and what owning up with the action "tellMinistry" would cost today.
@@ -473,8 +476,40 @@ type Ministry struct {
 }
 
 type TaxNews struct {
-	Title string `json:"title"`
-	Body  string `json:"body"`
+	Title   string   `json:"title"`
+	Body    string   `json:"body"`
+	Stamp   string   `json:"stamp,omitempty"`   // paid or late
+	Figures *Figures `json:"figures,omitempty"` // those its words mention
+}
+
+// Figures are the sums in a letter. One that is nothing is left out.
+type Figures struct {
+	Tax      int `json:"tax,omitempty"`
+	VAT      int `json:"vat,omitempty"`
+	Fines    int `json:"fines,omitempty"`
+	Interest int `json:"interest,omitempty"`
+	Penalty  int `json:"penalty,omitempty"`
+	Total    int `json:"total,omitempty"` // where there is more than one
+}
+
+// Letters is every letter from the Ministry that a player has kept, newest first. Only they are sent it, when they ask.
+type Letters struct {
+	Letters []Letter `json:"letters"`
+	Older   int      `json:"older,omitempty"` // that were not kept
+}
+
+// Letter is one of them. Its stamp says how it was answered, and stays as it was: what came of it later is in later letters.
+type Letter struct {
+	No      int      `json:"no"` // in the order they came, from 1
+	Round   int      `json:"round"`
+	Title   string   `json:"title"`
+	Body    string   `json:"body"`
+	Stamp   string   `json:"stamp,omitempty"`
+	Return  *Return  `json:"return,omitempty"`
+	Figures *Figures `json:"figures,omitempty"`
+	Cost    int      `json:"cost,omitempty"`  // what it took
+	Gain    int      `json:"gain,omitempty"`  // or brought
+	False   bool     `json:"false,omitempty"` // only once that has come out
 }
 
 // LateReturn is one that was put off. It can be sent before any roll, with the action "sendReturn", and costs more at every payday.
@@ -698,7 +733,11 @@ type Card struct {
 	Casino *CasinoCard `json:"casino,omitempty"`
 	Car    *Mending    `json:"car,omitempty"`
 
-	Tax    *Mending `json:"tax,omitempty"`    // a letter from the Ministry that wants an answer
+	From  string `json:"from,omitempty"`  // ministry, for a letter with its seal. Whether it is a real one is for its reader to judge. An adviser has none
+	Stamp string `json:"stamp,omitempty"` // on such a letter: paid or late
+	Aside string `json:"aside,omitempty"` // what somebody else has to say about it
+
+	Tax    *Mending `json:"tax,omitempty"`    // a letter about tax that wants an answer
 	Return *Return  `json:"return,omitempty"` // the figures, where that is a return
 	Sale   *SaleTax `json:"sale,omitempty"`   // in The Good Life, what saying yes to a buyer or a float comes to after tax
 

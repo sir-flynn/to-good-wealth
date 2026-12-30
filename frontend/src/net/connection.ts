@@ -5,7 +5,7 @@ import { onForeground } from './foreground'
 import { happenedSince, newestOf } from './happenings'
 import { invitedRoom, roomPath, showRoom } from './invite'
 import { leaveNotice, takeNotice } from './notice'
-import type { ClientMessage, GameState, Happening, Mine, ServerMessage } from './protocol'
+import type { ClientMessage, GameState, Happening, Letters, Mine, ServerMessage } from './protocol'
 import { ENDED, EVICTED, explainGreeting, OFFLINE, seatLost, TAKEN, UNREACHABLE, type Greeting } from './refusals'
 import {
   departures, forgetSession, knownSessions, noteDeparture, releaseSession, saveSession, type Session,
@@ -17,6 +17,7 @@ export interface ConnectionState {
   status: 'idle' | 'connecting' | 'open' | 'reconnecting'
   state: GameState | null
   mine: Mine | null // what only this player may see
+  letters: Letters | null // theirs from the Ministry, once they have asked for them
   happened: Happening[] // what came with this state that the page has not shown. Nothing on arriving or coming back
   myId: string | null
   newSeat: boolean // just taken, not come back to, until the lobby has seen to it
@@ -55,7 +56,7 @@ export function createConnection(set: (patch: Partial<ConnectionState>) => void)
     socket?.close()
     socket = session = greeting = null
     awaiting = seated = played = moving = false
-    set({ status: 'idle', state: null, mine: null, happened: [], myId: null, newSeat: false, error, warning: null })
+    set({ status: 'idle', state: null, mine: null, letters: null, happened: [], myId: null, newSeat: false, error, warning: null })
   }
 
   function stepAside() {
@@ -137,18 +138,22 @@ export function createConnection(set: (patch: Partial<ConnectionState>) => void)
         socket?.settle(session.code)
         showRoom(session.code)
         arriving = moving ? message.playerId : null // the last game knew them by another id
-        set({ status: 'open', error: null, newSeat, ...(!moving && { myId: message.playerId }) })
+        set({ status: 'open', error: null, letters: null, newSeat, ...(!moving && { myId: message.playerId }) })
         catchUp()
         break
       }
       case 'state':
         set({
           state: withOwnScore(message), mine: message.mine ?? null, happened: happenedSince(shown, message.state.happenings),
+          ...(!message.mine?.letters && { letters: null }), // a new game, which begins with none
           ...(arriving && { myId: arriving }),
         })
         shown = newestOf(message.state.happenings, shown)
         if (arriving) moving = false
         arriving = null
+        break
+      case 'letters':
+        set({ letters: { letters: message.letters, older: message.older } })
         break
       case 'moved':
         if (greeting?.type === 'join') { // by an old link, so there is no seat yet

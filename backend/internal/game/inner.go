@@ -71,7 +71,7 @@ func (g *Game) landInner(p *Player, paid int) {
 		g.offerGiving(p, "giving")
 	case kindBill:
 		b := g.drawBill(p)
-		if !insurable(b) && (g.carTrouble(p) || g.taxLetter(p)) { // in place of one that no quote was priced on
+		if !insurable(b) && (g.carTrouble(p) || g.letterAtBill(p)) { // in place of one that no quote was priced on
 			return
 		}
 		due, saved := g.billCost(b.Cost)

@@ -75,6 +75,7 @@
       "no": "You declare it. The Ministry thanks you for the statement, and says that it had been wondering whose that was."
     }
   ],
+  "asked": {"title": "The Ministry has a question", "body": "It would like to know about {tax} of tax. Only you can see this."},
   "found": {
     "title": "The Ministry has found it",
     "body": "It asked, and you did not answer, so it looked. {things}: that is tax evasion, which is a crime. You owe the {tax} that everybody else had been paying for you, {interest} in interest and {penalty} for doing it on purpose. Telling it yourself would have cost far less."

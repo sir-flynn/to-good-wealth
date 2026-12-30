@@ -8,15 +8,16 @@ import { ButtonRow } from '../common/ButtonRow'
 import { shortfall } from '../logic/borrowing'
 import type { ActionSender } from '../turn/useAction'
 
-interface Props extends ActionSender { mending: Mending; state: GameState; me: Player; /** A way out, for when none of the answers is free. */ children: ReactNode }
+interface Props extends ActionSender { mending: Mending; state: GameState; me: Player; /** What may be done before answering. */ first?: ReactNode; /** A way out, for when none of the answers is free. */ children: ReactNode }
 
 /** What could be done about it and what each would cost, none of them made to look like the wise one. In The Grind the rest may be borrowed,
  * except where the answer with a price is a crime. */
-export function MendingAnswers({ mending: { answers, costs, notes }, state, me, act, busy, children }: Props) {
+export function MendingAnswers({ mending: { answers, costs, notes }, state, me, act, busy, first, children }: Props) {
   const price = Math.max(0, ...costs)
   const gap = me.ring === 'inner' && state.card?.vat !== 'due' ? shortfall(price, me, state) : null
   return (
     <ButtonRow note={gap && <GapNote gap={gap} me={me} price={price} />}>
+      {first}
       {answers.map((label, option) => {
         const cost = costs[option] ?? 0
         return <AnswerButton key={label} label={label} detail={notes?.[option] ?? (cost > 0 ? money(cost) : 'Free')} short={cost > 0 ? cost - me.cash : 0} busy={busy} onClick={() => act({ type: 'answer', option })} />

@@ -19,10 +19,10 @@ func taxLines() []string {
 	for _, f := range content().approach.False.Checks {
 		lines = append(lines, f.Title, f.Body+f.Wrong)
 	}
-	for _, s := range content().approach.False.Clues {
+	for _, s := range content().approach.False.Signs {
 		lines = append(lines, s.Text+s.Note)
 	}
-	return append(lines, c.Receipts.Title, c.Receipts.Body, c.Question.Title, c.Question.Good, c.Question.Bad, content().approach.False.Title, content().approach.False.Body)
+	return append(lines, c.Receipts.Title, c.Receipts.Body, c.Question.Title, c.Question.Good, c.Question.Bad, content().approach.False.Title, content().approach.False.Body, strings.Join(content().approach.False.Answers, " "))
 }
 
 func checkTax(t *testing.T, p *Player) {
@@ -442,21 +442,20 @@ func TestTheFalseLetterGivesItselfAwayOnlyByItsClues(t *testing.T) {
 	g := table(t, 2)
 	p := letting(t, g, 5_000)
 	hear(t, func() bool { return g.falseLetterDue(p) })
-	card, truth := newFalseLetter()
-	g.truth = truth
-	g.show(p, card)
+	g.showFalseLetter(p)
 	told := len(g.state.Happenings)
 	if strings.Contains(snapshot(t, g), approachScam) {
 		t.Fatal("the state says that it is a scam")
 	}
-	if card.Approach.warnings() < 3 {
-		t.Errorf("only %d of its clues can be told from an honest offer", card.Approach.warnings())
+	if n := len(content().approach.False.Signs); n < 3 {
+		t.Errorf("only %d signs in its words", n)
 	}
 	do(t, g, p, Action{Type: "check"})
 	equal(t, "cash after a check", p.Cash, 4_990)
-	do(t, g, p, Action{Type: "buy"})
+	do(t, g, p, Action{Type: "answer", Option: receiptsKept})
 	equal(t, "cash once it has gone", p.Cash, 4_900)
 	equal(t, "ending", g.state.Card.Approach.Reveal.Title, content().approach.False.Ending.Title)
+	equal(t, "every sign is named", len(g.state.Card.Approach.Reveal.Signs), len(content().approach.False.Signs))
 	last := g.state.Happenings[len(g.state.Happenings)-1]
 	if len(g.state.Happenings) != told+1 || last.Kind != saysTaxLetter || last.Result != letterFalse {
 		t.Errorf("told %+v", last)

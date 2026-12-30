@@ -30,6 +30,8 @@ func (g *Game) botAsked(p *Player, card *Card) (Action, bool) {
 		return answer(returnPay)
 	case card.Return != nil:
 		return answer(returnTime)
+	case card.misspelt():
+		return answer(receiptsLost)
 	case card.Tax != nil && p.Cash >= card.Tax.Costs[receiptsKept]:
 		return answer(receiptsKept)
 	case card.Tax != nil:

@@ -9,7 +9,7 @@ export type SpaceKind =
 export type CardKind =
   | 'property' | 'business' | 'shares' | 'market' | 'splurge' | 'bill' | 'giving' | 'baby' | 'redundancy'
   | 'company' | 'payday' | 'venture' | 'visit' | 'dream' | 'approach' | 'residency' | 'meeting' | 'publicity' | 'letter' | 'problem' | 'craze'
-  | 'tax' // a letter from the Ministry of Brown Envelopes
+  | 'tax' // a letter from the Ministry of Brown Envelopes, or somebody with an idea about tax
   | 'repair' | 'casino' | 'car' | 'last' // the last is what becomes of what a player built
 
 export type PlaceCategory = 'restaurant' | 'hotel' | 'bar' | 'club' | 'harbour' | 'airfield' | 'store' | 'landmark'
@@ -326,7 +326,7 @@ export interface VAT {
   split?: boolean // in two, on paper
   late?: LateVAT
   inTill?: number // each payday, VAT that nobody has sent on. It is in no figure in Finances
-  news?: { title: string; body: string } // until they next roll
+  news?: TaxNews // until they next roll
 }
 
 /** One business. On a card, it is what saying yes would bring. */
@@ -355,7 +355,7 @@ export interface Taxes {
   lower?: number // gains on long owned businesses still to be taxed at `lowerRate`, once they have claimed that
   lowerRate: number
   saves?: number // on each payday for now, by ordinary planning. It is part of their finances
-  news?: { title: string; body: string } // a letter that wants nothing today, until they next roll
+  news?: TaxNews // a letter that wants nothing today, until they next roll
   abroad?: Abroad
 }
 
@@ -383,6 +383,46 @@ export interface SaleTax {
   never?: boolean // they bought it since they moved abroad, so it is not taxed whatever they do
 }
 
+/** A letter that wants nothing today, until its reader next rolls. */
+export interface TaxNews {
+  title: string
+  body: string
+  stamp?: LetterStamp
+  figures?: Figures // those its words mention
+}
+
+export type LetterStamp = 'paid' | 'late'
+
+/** The sums in a letter. One that is nothing is left out. */
+export interface Figures {
+  tax?: number
+  vat?: number
+  fines?: number
+  interest?: number
+  penalty?: number
+  total?: number // where there is more than one
+}
+
+/** Every letter from the Ministry that a player has kept, newest first. Only they are sent it, when they ask with `letters`. */
+export interface Letters {
+  letters: Letter[]
+  older?: number // that were not kept
+}
+
+/** One of them. Its stamp says how it was answered, and stays as it was: what came of it later is in later letters. */
+export interface Letter {
+  no: number // in the order they came, from 1
+  round: number
+  title: string
+  body: string
+  stamp?: LetterStamp
+  return?: TaxReturn
+  figures?: Figures
+  cost?: number // what it took
+  gain?: number // or brought
+  false?: boolean // only once that has come out
+}
+
 /** What a player and the Ministry of Brown Envelopes have between them. Tax on wages is `tax`, and never comes into this. */
 export interface Ministry {
   untaxed: number // what their properties and businesses have paid since the last return
@@ -393,7 +433,7 @@ export interface Ministry {
   saving: boolean // whether each payday adds to that
   dueIn: number // paydays until the next return
   due?: number // tax on a return that is asked for once the card on the table is done
-  news?: { title: string; body: string } // a letter that wants nothing today, until they next roll
+  news?: TaxNews // a letter that wants nothing today, until they next roll
   late?: LateReturn
 }
 
@@ -427,6 +467,7 @@ export interface Mine {
   score?: Score // their own points, while the standings are sealed
   hidden?: Hidden // what they have not told the Ministry
   arrival?: string // on arriving in The Good Life, what they brought that nobody else knows about
+  letters?: number // goes up whenever their letters from the Ministry change. The letters are sent when asked for
 }
 
 /** What a player has not declared, and what owning up would cost today. */
@@ -677,7 +718,10 @@ export interface Card {
   ways?: Way[]
   casino?: CasinoCard
   car?: Mending
-  tax?: Mending // a letter from the Ministry that wants an answer
+  from?: 'ministry' // a letter with its seal. Whether it is a real one is for its reader to judge. An adviser has none
+  stamp?: LetterStamp // on such a letter
+  aside?: string // what somebody else has to say about it
+  tax?: Mending // a letter about tax that wants an answer
   return?: TaxReturn // the figures, where that is a return
   vat?: 'early' | 'near' | 'due' | 'squeeze' // what it asks about VAT, the last of them in The Good Life
   trade?: Trade // for a business to buy, or one that could grow, in The Grind
@@ -1042,7 +1086,7 @@ export type GameAction =
   | { type: 'insure' } // take the quote on offer, on your own turn, before rolling
   | { type: 'settle'; policyId: string } // pay every premium still to come at once
   | { type: 'haggle'; amount: number } // one of the card's offers
-  | { type: 'check' } // pay to have a stranger's offer looked into, or a big deal surveyed
+  | { type: 'check' } // pay to have a stranger's offer or a doubtful letter looked into, or a big deal surveyed
   | { type: 'fix' } // take the fixed rate on offer, on your own turn
   | { type: 'pension'; amount: number } // percent of salary to put away each payday, on your own turn
   | { type: 'checkout' } // leave the hotel you are living in, on your own turn, before rolling
@@ -1085,11 +1129,13 @@ export type ClientMessage =
   | { type: 'pause' } // asks for one, or agrees to one being asked for. With nobody else connected it begins at once
   | { type: 'agreePause' } // nothing, once the question has gone
   | { type: 'resume' } // ends a pause, or says no to one being asked for
+  | { type: 'letters' } // asks for one's own letters from the Ministry, at any time
   | { type: 'leave' }
   | GameAction
 
 export type ServerMessage =
   | { type: 'joined'; code: string; playerId: string; token: string }
   | { type: 'state'; state: GameState; mine?: Mine }
+  | ({ type: 'letters' } & Letters)
   | { type: 'error'; code: 'bad_request' | 'no_room' | 'room_full' | 'started' | 'not_allowed' | 'rate_limited' | 'server_full' | 'closing'; message: string } // 'closing' refuses nothing: the server is about to stop
   | { type: 'moved'; code: string; token: string } // the table plays its next game on a newer release, where this seat is waiting. The token is empty for somebody who had no seat

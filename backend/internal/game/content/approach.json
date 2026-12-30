@@ -86,19 +86,19 @@
     {"kind": "flop", "title": "Genuine, but it fell short", "body": "Costs went up and sales did not. Everybody got back a fair share of what was left."}
   ],
   "falseLetter": {
-    "title": "MINISTRY OF BROWN ENVELOPE", "pays": 387, "fee": 90, "check": 10,
-    "body": "A message on your phone: you are owed £387.20. Tap here before midnight, and have your card ready for the £90 release fee.",
-    "clues": [
-      {"key": "contact", "text": "By text, with a link", "note": "The real Ministry of Brown Envelopes writes letters, and spells its own name with an S. Never follow a link like that: look the office up yourself."},
-      {"key": "promise", "text": "and 20 pence, waiting for you", "note": "The pence were there to make it look worked out. Nobody had worked out anything."},
-      {"key": "deadline", "text": "Midnight tonight", "note": "The hurry was made up. Money that is really yours is still yours in the morning."},
-      {"key": "payment", "text": "A release fee, by card", "note": "Nobody has to pay to be paid. They wanted the card number more than the £90."},
-      {"key": "secrecy", "text": "It does not say", "note": ""}
+    "title": "MINISTRY OF BROWN ENVELOPE", "fee": 90, "check": 10,
+    "body": "We have found £387.20 that is yours. Use the link at the foot of this letter before midnight, and have your card ready for the £90 release fee.",
+    "answers": ["Pay the release fee", "Put it in the bin"],
+    "signs": [
+      {"key": "contact", "text": "The name, and the link", "note": "The real Ministry of Brown Envelopes spells its own name with an S, and never sends a link. Look the office up yourself."},
+      {"key": "promise", "text": "The 20 pence", "note": "The pence were there to make it look worked out. Nobody had worked out anything."},
+      {"key": "deadline", "text": "Before midnight", "note": "The hurry was made up. Money that is really yours is still yours in the morning."},
+      {"key": "payment", "text": "A release fee, by card", "note": "Nobody has to pay to be paid. They wanted the card number more than the £90."}
     ],
     "checks": [
-      {"clean": false, "title": "Nobody there sent it", "body": "You looked up the Ministry of Brown Envelopes yourself and asked. It has not written to you, and it does not own a phone."},
-      {"clean": true, "title": "There is such a ministry", "body": "The name is on the official list, or one very like it is.", "wrong": "The check found the real Ministry of Brown Envelopes. The message had borrowed its name, less one letter."}
+      {"clean": false, "title": "Nobody there sent it", "body": "You looked up the Ministry of Brown Envelopes yourself and asked. It has not written to you about £387.20, or about anything else today."},
+      {"clean": true, "title": "There is such a ministry", "body": "The name is on the official list, or one very like it is.", "wrong": "The check found the real Ministry of Brown Envelopes. This letter had borrowed its name, less one letter."}
     ],
-    "ending": {"title": "It was a false one", "body": "There was no £387.20. The link has already gone, and by morning the same message will say it is about a parcel."}
+    "ending": {"title": "It was a false one", "body": "There was no £387.20. The link has already gone, and by morning the same letter will say it is about a parcel."}
   }
 }

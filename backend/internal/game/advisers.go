@@ -58,7 +58,8 @@ type adviceContent struct {
 	Hides   []offer       `json:"hides"`
 	Abroad  abroadContent `json:"abroad"`
 	Failed  moment        `json:"failed"`
-	// Of what somebody hid: found, found and large, told in time, told once asked, and still hidden as the game ends.
+	// Of what somebody hid: asked about, found, found and large, told in time, told once asked, and still hidden as the game ends.
+	Asked      moment `json:"asked"`
 	Found      moment `json:"found"`
 	Named      string `json:"named"`
 	Told       moment `json:"told"`
@@ -214,20 +215,20 @@ func (g *Game) monthOfPlans(p *Player) {
 // judgeScheme is the Ministry making up its mind.
 func (g *Game) judgeScheme(p *Player, x taxScheme) {
 	if !x.fails {
-		p.taxes().news(content().advice.Stood, "{scheme}", inQuotes(x.title))
+		g.outerNews(p, content().advice.Stood, marks{}, "{scheme}", inQuotes(x.title))
 		return
 	}
-	text, _ := g.failScheme(p, x)
+	text, figures := g.failScheme(p, x)
 	change := g.changeName(p, schemePoints)
-	p.taxes().news(moment{Title: content().advice.Failed.Title, Body: text + offTheirName(change)})
+	g.outerNews(p, moment{Title: content().advice.Failed.Title, Body: text + offTheirName(change)}, marks{"", figures})
 	g.log(p.ID, fmt.Sprintf("The Ministry of Brown Envelopes did not think much of a clever arrangement that %s had joined. Reputation %+d.", p.Name, change))
 }
 
 // failScheme takes what a failed scheme costs, and says so. It leaves a player's name to whoever asked.
-func (g *Game) failScheme(p *Player, x taxScheme) (text string, paid int) {
+func (g *Game) failScheme(p *Player, x taxScheme) (text string, figures *Figures) {
 	interest, penalty := g.interestOn(x.tax, p.taxes().paydays-x.since), x.tax*content().taxFacts.SchemePenalty.Value/100
 	g.payMinistry(p, x.tax+interest+penalty)
-	return strings.NewReplacer("{scheme}", inQuotes(x.title), "{tax}", pounds(x.tax), "{interest}", pounds(interest), "{penalty}", pounds(penalty)).Replace(content().advice.Failed.Body), x.tax + interest + penalty
+	return strings.NewReplacer("{scheme}", inQuotes(x.title), "{tax}", pounds(x.tax), "{interest}", pounds(interest), "{penalty}", pounds(penalty)).Replace(content().advice.Failed.Body), &Figures{Tax: x.tax, Interest: interest, Penalty: penalty, Total: x.tax + interest + penalty}
 }
 
 func inQuotes(title string) string { return "“" + title + "”" }
@@ -239,8 +240,8 @@ func (g *Game) openDrawers(p *Player) {
 	}
 	for _, x := range p.Taxes.schemes {
 		if x.fails {
-			_, paid := g.failScheme(p, x)
-			p.Fame.due = append(p.Fame.due, owed{schemePoints, x.title, strings.NewReplacer("{scheme}", inQuotes(x.title), "{total}", pounds(paid)).Replace(content().advice.Open)})
+			_, figures := g.failScheme(p, x)
+			p.Fame.due = append(p.Fame.due, owed{schemePoints, x.title, strings.NewReplacer("{scheme}", inQuotes(x.title), "{total}", pounds(figures.Total)).Replace(content().advice.Open)})
 		}
 	}
 	p.Taxes.schemes = nil
@@ -262,16 +263,17 @@ func (g *Game) payMinistry(p *Player, amount int) {
 // enquire asks about The Grind. Whoever kept records there has nothing to pay.
 func (g *Game) enquire(p *Player) {
 	c, f := content().advice.Enquiry, content().taxFacts
-	p.Taxes.asking = p.hides() // somebody who comes to ask about one thing may ask about another
 	if p.post.kept || p.keepsRecords(groundUnpaid) {
-		g.show(p, Card{Kind: kindTax, Title: c.Title, Body: c.Good})
+		g.show(p, Card{Kind: kindTax, From: fromMinistry, Title: c.Title, Body: c.Good})
+		g.askHidden(p)
 		g.tell(Happening{Kind: saysTaxLetter, PlayerID: p.ID, Result: letterReal})
 		return
 	}
 	tax := tens(p.Scale * enquiryTax / 100)
 	penalty := tax * f.Careless.Value / 100
 	g.payMinistry(p, tax+penalty)
-	g.show(p, Card{Kind: kindTax, Title: c.Title, Body: strings.NewReplacer("{tax}", pounds(tax), "{penalty}", pounds(penalty)).Replace(c.Bad), Cost: tax + penalty})
+	g.show(p, Card{Kind: kindTax, From: fromMinistry, Stamp: stampPaid, Title: c.Title, Body: strings.NewReplacer("{tax}", pounds(tax), "{penalty}", pounds(penalty)).Replace(c.Bad), Cost: tax + penalty})
+	g.askHidden(p) // somebody who comes to ask about one thing may ask about another
 }
 
 // news writes a letter that wants nothing today. The pairs fill its gaps. Two that come on the same day go in one envelope.
