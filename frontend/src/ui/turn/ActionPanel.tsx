@@ -54,8 +54,8 @@ export function ActionPanel({ state, me, moving }: Props) {
 
   return (
     <section ref={ref} id={MOVE_PANEL} className={styles.panel} tabIndex={-1} aria-label={pause?.on ? 'Paused' : needed ? 'Your move' : 'Current move'}>
+      {pause && !pause.on && <PauseQuestion state={state} pause={pause} myId={me.id} />}
       <div ref={content} className={styles.content} data-more={more || undefined}>
-        {pause && !pause.on && <PauseQuestion state={state} pause={pause} myId={me.id} />}
         {stage === 'paused' && pause && <Paused state={state} pause={pause} myId={me.id} />}
         {stage !== 'card' && !buyer && !legacy && missed}
         {stage === 'dream' && buyer && <DreamNews state={state} me={me} buyer={buyer} busy={busy} onCarryOn={carryOn} />}
