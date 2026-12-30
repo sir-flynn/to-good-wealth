@@ -122,6 +122,11 @@ describe('a big deal', () => {
     for (const part of ["These figures are the seller's word for it.", 'Pays you each payday £90,000', 'Have it surveyed, £36,000']) expect(page).toContain(part)
     expect(page).not.toMatch(/The Grind|a month|each month/)
   })
+  it('never calls a big business a start-up', () => {
+    const cafes = (sayso: boolean) => words(panel(offices({ kind: 'business', class: 'cafe', sayso })))
+    expect(cafes(true)).not.toContain('Start-ups')
+    expect(cafes(false)).toContain('Start-ups sometimes close.')
+  })
   it('never speaks of a survey as a check on a stranger, and offers one only while the deal could be bought', () => {
     const offers = [1_700_000] // for a deposit of £300,000
     for (const [cash, patch, surveys] of [[900_000, {}, 1], [900_000, { offers }, 1], [350_000, { offers }, 1], [350_000, {}, 0], [100_000, { offers }, 0]] as const) {

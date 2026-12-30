@@ -62,6 +62,30 @@ func TestASnagShowsOnceItIsBought(t *testing.T) {
 	checkInvariants(t, g)
 }
 
+// Nine cafes on a railway line are nobody's start-up, and must not close like one.
+func TestABigBusinessIsAlreadyGrown(t *testing.T) {
+	for _, d := range content().goodDeals {
+		for _, snag := range []bool{false, true} {
+			g, p := dealt(t, d.Title, snag, 1_000_000)
+			do(t, g, p, Action{Type: "buy"})
+			want := stageGrowing
+			if d.Kind == kindProperty {
+				want = stageStartUp // which says nothing about a property
+			}
+			equal(t, "stage of "+d.Title, p.Holdings[0].Stage, want)
+			if d.Kind != kindBusiness {
+				continue
+			}
+			for range 2 * len(content().company) {
+				g.landCompany(p)
+				if card := g.state.Card; card.Effect == effectClose || card.Effect == effectGrow {
+					t.Fatalf("%s was sent %q", d.Title, card.Title)
+				}
+			}
+		}
+	}
+}
+
 // Apart from the story, the two versions have to look the same, or there would be nothing to read.
 func TestASnagIsOnlyInTheWords(t *testing.T) {
 	var seen []Card

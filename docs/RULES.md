@@ -213,6 +213,7 @@ who pays `100 + (mult - 100) / 2`% of its worth, less any mortgage, and never ca
 
 **Big deals** are properties and businesses at £900,000 to £4m, with 20-25% to pay and the rest a mortgage held inside them. After the mortgage they pay 20-25% of the deposit every payday. They are haggled over as in The Grind.
 - Every figure is the seller's word (`sayso`). One in three has a **snag**, and what the card says gives it away: each comes in two versions that differ only in their words.
+- A business bought this way has been trading for years, so it joins what you own as growing, not as a start-up: it cannot close, and may be floated.
 - `check` has it **surveyed**, for 2% of the asking price. A survey is right 88% of the time.
 - A snag shows as soon as the deal is bought (`snag`): it pays 35% of what was said and is worth 65%. Somebody who leaves a deal is told in the log what it was.
 - Clients are not told that there is a snag until then.

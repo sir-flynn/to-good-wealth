@@ -24,7 +24,7 @@ export function DealFacts({ card, me, mine, period }: Props) {
   return (
     <>
       <FactList facts={facts} />
-      {mine && !card.taken && !lost(card) && card.kind === 'business' && <p className={text.quiet}>Start-ups sometimes close. One that has grown does not.</p>}
+      {mine && !card.taken && !lost(card) && card.kind === 'business' && !card.sayso && <p className={text.quiet}>Start-ups sometimes close. One that has grown does not.</p>}
       {mine && grinding && !card.taken && !lost(card) && monthly > 0 && (
         <p className={text.quiet}>
           {after >= 100
