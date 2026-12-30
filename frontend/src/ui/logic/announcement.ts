@@ -1,6 +1,6 @@
 import type { Card, GameState, Player } from '../../net/protocol'
 import { money } from '../../net/money'
-import { cashNeeded } from './cardMoney'
+import { cashNeeded, isPersonal } from './cardMoney'
 import { cardMoves } from './cardMoves'
 import { callWords, isAskedForTime } from './calling'
 import { stageNews } from './closing'
@@ -60,7 +60,7 @@ function cardNews(state: GameState, myId: string, name: string): string {
   if (state.waiting.includes(myId) && mine && card.publicity) return `${roll ? `You ${roll}` : 'You '}${asked(card)} Waiting for you.`
   const hardship = hardshipOf(state, myId)
   return [
-    `${mine ? 'You' : name} ${roll}landed on ${card.title}.`,
+    `${mine ? 'You' : name} ${roll}${!mine && isPersonal(card) ? `was told: “${card.title}”.` : `landed on ${card.title}.`}`,
     hardship?.title ?? '',
     reach(state, myId),
     state.waiting.includes(myId) ? 'Waiting for you.' : '',
