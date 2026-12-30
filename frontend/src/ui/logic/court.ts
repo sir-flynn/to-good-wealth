@@ -75,3 +75,7 @@ export function progressOf({ phase, fromId, toId }: Suit, state: GameState, me: 
   if (phase === 'fighting') return `It is decided at the start of ${fromId === me.id ? 'your' : `${nameOf(state, fromId)}'s`} next turn. Nobody has to do anything.`
   return toId === me.id ? 'You answer it at the start of your turn.' : `${nameOf(state, toId)} has to answer at the start of their next turn.`
 }
+
+/** A player's cases that are under way, where the next move is not theirs. */
+export const openCases = (state: GameState, me: Player) =>
+  casesOf(state, me).filter(({ phase, toId }) => phase === 'fighting' || (phase === 'served' && toId !== me.id))

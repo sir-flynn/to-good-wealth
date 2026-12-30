@@ -583,6 +583,10 @@ Rematches should not tell the same stories. The server remembers what the table 
 - Over 150 tables and a rematch at each, with two and four players: no company comes twice in a game (26 and 15% did), a rematch brings back none of the big deals in The Grind (25 and 44% did), 0 and 3% of those in
   The Good Life (24 and 37%), 51 and 31% of the companies (all of them) and 9 and 12% of the problems (23 and 25%). `go test -tags balance ./internal/game -run HowOftenCardsRepeat -v` measures it.
 
+## The start of a turn
+A turn opens with at most three pieces of news, the most urgent first: what changes this turn, then what brought or cost the player something, then how older choices turned out. The rest is behind
+one line ("4 more pieces of news"). A letter from the Ministry and anything to decide are never folded away, and each takes the place of one piece of news. Advice waits for a turn with less to read.
+
 ## Away from the table
 - **Pausing**: anybody may ask, and the game pauses once everybody connected has agreed. Nothing moves and no clock runs until somebody resumes it, which anybody may do, or for 30 minutes at most.
 - **Dropping out**: the table waits up to 2 minutes 30 seconds in all, while anybody is there to wait, for a player who loses their connection, then 20 seconds each time they drop again. Everybody sees

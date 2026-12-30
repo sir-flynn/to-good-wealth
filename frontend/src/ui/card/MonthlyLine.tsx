@@ -6,6 +6,7 @@ const MEANING: Partial<Record<CardKind, (amount: number, whose: string) => strin
   payday: (amount) => (amount < 0 ? `${money(-amount)} went out.` : `${money(amount)} came in.`),
   residency: (amount, whose) => `${whose} payday: ${money(amount)} came in.`,
   meeting: (amount, whose) => `${whose} payday: ${money(amount)} came in.`,
+  splurge: (amount, whose) => `${whose} payday: ${money(amount)} came in.`, // where one comes in place of the payday's own card
   baby: (amount, whose) => `${whose} expenses go up by ${money(-amount)} a month.`,
 }
 
