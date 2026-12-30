@@ -56,6 +56,10 @@ const (
 	maxChildren = 3
 	turnsMissed = 2
 
+	// Losing a job again within two laps, which are six paydays, costs half as much and a turn less. The day itself counts as one more.
+	shakenPaydays    = 7
+	turnsMissedAgain = 1
+
 	// loanStep is the unit the bank deals in. What each one costs a month depends on the interest rate and the player's credit score.
 	loanStep = 1_000
 	maxLoan  = 1_000_000

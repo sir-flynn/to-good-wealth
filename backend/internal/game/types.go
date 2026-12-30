@@ -228,6 +228,9 @@ type Missed struct {
 	VAT     bool     `json:"vat,omitempty"`     // registered for them
 	More    int      `json:"more,omitempty"`    // offers passed on for them besides those
 	Settled []string `json:"settled,omitempty"` // who took them to court, in cases that were settled for them
+
+	Reasons []CashMove     `json:"reasons,omitempty"` // why their cash changed, biggest first, once they are back
+	changes map[string]int // the same in full, by what it was for
 }
 
 type Player struct {
@@ -257,6 +260,7 @@ type Player struct {
 	SkipTurns   int        `json:"skipTurns"`
 	Rolled      int        `json:"rolled,omitempty"`  // the last turn on which they rolled for themselves, so had read what was new
 	SkipWhy     string     `json:"skipWhy,omitempty"` // redundancy or freshStart, while there are turns to miss
+	Haggled     bool       `json:"haggled,omitempty"` // they have made a seller an offer in this game
 	BoostTurns  int        `json:"boostTurns"`
 	Goodwill    int        `json:"goodwill,omitempty"` // gifts people have yet to remember, one for each answer that loses 4 or more once they have their dream
 	OuterIncome int        `json:"outerIncome"`        // each payday in The Good Life: what everything they own pays, and their pension
@@ -322,8 +326,12 @@ type Player struct {
 
 	jobs       jobs     // what they have done up, and who it touched
 	kindness   kindness // what they have sent and kept
-	casinoWait int      // turns until they may be asked to the casino again
-	taxWait    int      // the same, for anything about tax
+	lastNews   int      // what the last news of a business that could move up was. See newsFor
+	sinceTreat int      // turns in The Grind since they were last offered an outing
+	shaken     int      // paydays until losing their job would cost them the whole of it again
+
+	casinoWait int // turns until they may be asked to the casino again
+	taxWait    int // the same, for anything about tax
 
 	Craze  *Craze  `json:"craze,omitempty"` // their fifteen minutes of fame, once the first card has come
 	Missed *Missed `json:"missed,omitempty"`

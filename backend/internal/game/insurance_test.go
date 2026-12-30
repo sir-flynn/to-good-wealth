@@ -270,32 +270,67 @@ func TestQuotesAreHonest(t *testing.T) {
 	p := current(g)
 	p.Holdings = []Holding{{ID: "h", Kind: kindBusiness, Class: "cafe", Price: 40_000, Qty: 1, Stage: stageGrowing}}
 	for _, pl := range content().insurance {
-		cost, back, paid := 0, 0, 0
-		const tries = 4_000
-		for i := range tries {
-			q := g.price(p, pl)
-			cost += q.Premium * q.Months
-			back += q.back()
-			// Follow two laps of real landings with this cover in place.
-			if i%2 == 0 {
-				paid += 2 * lapsWith(p, pl, q, uint64(i))
-			}
+		honest(t, g, p, pl)
+	}
+}
+
+// The same for somebody who lost their job on the last lap, or the one before it, for whom losing it again soon costs half.
+func TestQuotesAreHonestSoonAfterLosingAJob(t *testing.T) {
+	g := table(t, 2)
+	p := current(g)
+	p.Holdings = []Holding{{ID: "h", Kind: kindBusiness, Class: "cafe", Price: 40_000, Qty: 1, Stage: stageGrowing}}
+	for _, p.shaken = range []int{5, 2} { // what is left at the quote, a lap apart
+		honest(t, g, p, content().plan("payslip-protector"))
+	}
+}
+
+func honest(t *testing.T, g *Game, p *Player, pl plan) {
+	t.Helper()
+	cost, back, paid := 0, 0, 0
+	const tries = 4_000
+	for i := range tries {
+		q := g.price(p, pl)
+		cost += q.Premium * q.Months
+		back += q.back()
+		// Follow two laps of real landings with this cover in place.
+		if i%2 == 0 {
+			paid += 2 * lapsWith(p, pl, q, uint64(i))
 		}
-		t.Logf("%s: costs %d, its figures promise %d, it really pays %d", pl.Name, cost/tries, back/tries, paid/tries)
-		if off := float64(paid) / float64(back); off < 0.85 || off > 1.15 {
-			t.Errorf("%s promises %d and pays %d", pl.Name, back/tries, paid/tries)
-		}
+	}
+	t.Logf("%s: costs %d, its figures promise %d, it really pays %d", pl.Name, cost/tries, back/tries, paid/tries)
+	if off := float64(paid) / float64(back); off < 0.85 || off > 1.15 {
+		t.Errorf("%s promises %d and pays %d", pl.Name, back/tries, paid/tries)
 	}
 }
 
 func lapsWith(p *Player, pl plan, q *Quote, seed uint64) (paid int) {
-	rng := rand.New(rand.NewPCG(seed, 5))
+	rng, papers := rand.New(rand.NewPCG(seed, 5)), rand.New(rand.NewPCG(seed, 6))
 	c := content()
-	events := slices.DeleteFunc(slices.Clone(c.company), func(e companyEvent) bool { return e.Stage != stageGrowing })
+	offered, lost := false, -5*innerSize // whether the last news of the business was an offer, and where they last lost their job
 	board := buildInner()
+	job := slices.IndexFunc(board, func(s Space) bool { return s.Kind == kindRedundancy })
+	switch p.shaken { // paydays left at the quote, two laps into the walk
+	case 5:
+		lost = innerSize + job
+	case 2:
+		lost = job
+	}
+	events := slices.DeleteFunc(slices.Clone(c.company), func(e companyEvent) bool { return e.Stage != stageGrowing })
 	pos := 0
 	for pos < 5*innerSize { // let the start of the walk wear off, then count two laps
 		pos += rng.IntN(6) + 1
+		again := board[pos%innerSize].Kind == kindRedundancy && pos-lost <= 2*innerSize
+		if board[pos%innerSize].Kind == kindRedundancy && pos > 2*innerSize {
+			lost = pos // what came before the quote is set above
+		}
+		news := companyEvent{}
+		if board[pos%innerSize].Kind == kindCompany { // from the start, since what came last decides what may come next
+			news = events[papers.IntN(len(events))]
+			for news.offers() == offered {
+				news = events[papers.IntN(len(events))]
+			}
+			offered = !offered
+		}
 		if pos <= 2*innerSize || pos > 4*innerSize {
 			continue
 		}
@@ -306,11 +341,14 @@ func lapsWith(p *Player, pl plan, q *Quote, seed uint64) (paid int) {
 			b := bills[rng.IntN(len(bills))]
 			cause, loss = b.Title, b.Cost
 		case kindCompany:
-			if e := events[rng.IntN(len(events))]; e.Effect == effectCost {
-				cause, loss = e.Title, tens(p.Holdings[0].Price*e.Percent/100)
+			if news.Effect == effectCost {
+				cause, loss = news.Title, tens(p.Holdings[0].Price*news.Percent/100)
 			}
 		case kindRedundancy:
 			cause, loss = kindRedundancy, p.Finances.Expenses
+			if again {
+				loss /= 2
+			}
 		}
 		if slices.Contains(pl.Covers, cause) {
 			paid += payout(loss, q.Excess, q.Limit)

@@ -19,6 +19,9 @@ export const towardsDream = ({ cash, reserved = 0 }: Player) => cash + reserved
 export const cashProgress = (player: Player, dream: Dream) => share(towardsDream(player), priceNow(dream))
 export const stampProgress = (player: Player, dream: Dream) => share(player.stamps.length, dream.stamps)
 
+/** Told before they have both, since until then they might fear rolling past it. */
+export const STOPS_AT_DREAM = 'Once you have the money and the stamps, you stop at your dream even if you would roll past.'
+
 export interface DreamGap { cash: number; stamps: number }
 
 export const dreamGap = (player: Player, dream: Dream): DreamGap => ({

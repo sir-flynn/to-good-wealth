@@ -22,6 +22,7 @@ export function InvestorReports({ state, me, onClose }: Props) {
         Buy and sell shares in three companies at the start of any turn of yours, before you roll. The headline of a report moves the price.
         The figures below it hint at how the company is really doing. In the end each one is bought or goes bust.
       </p>
+      <p className={text.body}>A lower price does not make a company safer. Its figures tell you that. At best, a share ends at two or three times its last price. At worst, it ends at nothing.</p>
       {shut && <p className={`${text.note} ${styles.closed}`}>{shut}</p>}
       {companies.map((company) => <CompanyReport key={company.id} company={company} state={state} me={me} open={!shut} act={act} busy={busy} />)}
       {others.length > 0 && <OtherShares state={state} holdings={others} ring={me.ring} />}

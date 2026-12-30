@@ -15,7 +15,7 @@ interface Props extends ActionSender { card: Card; state: GameState; me: Player;
 const DISCOUNT =
   'A lower price comes off the deposit you pay today first, down to half of it. Anything more comes off the mortgage, so you keep more when you sell. What it pays or costs each month stays the same. Being turned down does not touch your credit score.'
 
-/** A deal with a seller still willing to talk. Buying at the asking price stays one press away. */
+/** A deal with a seller still willing to talk. Buying at the asking price stays one press away. Until they have made an offer once, it looks no wiser than making one. */
 export function HaggleOffer({ card, state, me, act, busy, children }: Props) {
   const { open, toggle, whenSettled, goTo } = useUnfold<'offers'>()
   return (
@@ -30,7 +30,7 @@ export function HaggleOffer({ card, state, me, act, busy, children }: Props) {
           ))}
         </div>
       )}
-      <Offer card={card} state={state} me={me} act={act} busy={busy} talking={open !== null}>
+      <Offer card={card} state={state} me={me} act={act} busy={busy} talking={open !== null} even={!me.haggled}>
         <Button aria-expanded={open !== null} disabled={busy} onClick={() => toggle('offers')}>{open ? 'No offer' : 'Make an offer'}</Button>
         {children}
       </Offer>

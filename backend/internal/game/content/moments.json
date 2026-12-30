@@ -6,6 +6,7 @@
   "baby": {"title": "A new arrival", "body": "Tiny, loud and already the head of the household."},
   "fullHouse": {"title": "A full house", "body": "Three is plenty. You babysit for a friend and hand this one back."},
   "redundancy": {"title": "Your job has been restructured", "body": "There was a slide deck and a biscuit. A month's outgoings, and two turns to find your feet."},
+  "redundancyAgain": {"title": "Not again", "body": "The last new job had hardly begun. You know what to do this time, so it takes half a month's outgoings, and only one turn to find your feet."},
   "venture": {"title": "", "body": "A stake is going. Own a piece of it and every payday gets a little better."},
   "stay": {"title": "", "body": "Somebody you know owns a piece of this. You stay, you pay, you admit it was lovely."},
   "home": {"title": "", "body": "Your own stake, so tonight is on the house."},

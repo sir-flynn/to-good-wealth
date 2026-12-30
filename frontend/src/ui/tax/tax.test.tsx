@@ -32,7 +32,7 @@ const asked = (patch: Partial<Card> = {}) => card({
 describe('a tax return', () => {
   it('shows how it adds up, and what each answer means', () => {
     const page = words(panel(asked()))
-    for (const part of ['Paid to you untaxed ? £6,000', 'Free of tax £1,000', 'Tax, 20% of the rest £1,000', 'Set aside £200', 'Send it and pay. £800', 'Deal with it later. £100 more at once, and more again at every payday']) expect(page).toContain(part)
+    for (const part of ['Paid to you untaxed ? £6,000', 'Free of tax £1,000', 'Tax, 20% of the rest £1,000', 'Set aside £200', 'Send it and pay. £800, leaves you £2,200', 'Deal with it later. £100 more at once, and more again at every payday']) expect(page).toContain(part)
     expect(page).not.toContain('Free Deal')
   })
   it('gives time only to somebody who cannot pay', () => {

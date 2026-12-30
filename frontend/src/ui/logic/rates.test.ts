@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import type { Rates } from '../../net/protocol'
 import { borrowLimit, monthlyPayment } from './loans'
-import { choices, clues, dealHindsight, decisionHeadline, percent, rateFacts, rateNews } from './rates'
+import { choices, clues, dealHindsight, dealNews, decisionHeadline, percent, rateFacts, rateNews } from './rates'
 import { player } from './testState'
 
 const rates = (patch: Partial<Rates> = {}): Rates => ({
@@ -48,23 +48,26 @@ it('says what each choice was worth', () => {
 
 it('says when a fixed deal has ended, because the payments change with it', () => {
   const lastDeal = { fixed: true, rate: 45, saved: 210, paydays: 6 }
-  expect(rateNews(rates({ base: 50 }), { ...me, lastDeal })[1]).toBe('Your fixed deal has ended, so you now follow the bank\'s rate, 5%.')
-  expect(rateNews(rates(), { ...me, lastDeal: { ...lastDeal, fixed: false } })).toHaveLength(1)
-  expect(rateNews(rates(), { ...me, lastDeal, loans: [car] })).toHaveLength(1) // the bank's rate is nothing to them now
+  expect(rateNews(rates({ base: 50 }), { ...me, lastDeal })).toBe('Your fixed deal has ended, so you now follow the bank\'s rate, 5%.')
+  expect(rateNews(rates(), { ...me, lastDeal: { ...lastDeal, fixed: false } })).toBeNull()
+  expect(rateNews(rates(), { ...me, lastDeal, loans: [car] })).toBeNull() // the bank's rate is nothing to them now
+  expect(dealNews(rates(), { ...me, lastDeal })).toBe('You fixed at 4.5% and saved £210 over 6 paydays.')
+  expect(dealNews(rates({ offer: false }), { ...me, lastDeal })).toBeNull()
+  expect(dealNews(rates(), { ...me, lastDeal, ring: 'outer' })).toBeNull()
 })
 
 it('speaks up only when there is something to say', () => {
-  expect(rateNews(rates(), me)).toEqual([])
-  expect(rateNews(rates(), { ...me, fixed: true })).toEqual([])
-  expect(rateNews(rates(), player())).toEqual([])
-  expect(rateNews(rates(), { ...me, ring: 'outer' })).toEqual([])
+  expect(rateNews(rates(), me)).toBeNull()
+  expect(rateNews(rates(), { ...me, fixed: true })).toBeNull()
+  expect(rateNews(rates(), player())).toBeNull()
+  expect(rateNews(rates(), { ...me, ring: 'outer' })).toBeNull()
   const last = { id: 'd', from: 40, to: 50, title: '', body: '' }
   const after = rates({ offer: false, base: 50, decisionIn: 4, last })
-  expect(rateNews(after, { ...me, rate: 50 })).toEqual(['Your payments go up £103 a month. The bank\'s rate went up to 5%.'])
-  expect(rateNews({ ...after, base: 30, last: { ...last, to: 30 } }, { ...me, rate: 30 })).toEqual(['Your payments go down £104 a month. The bank\'s rate went down to 3%.'])
-  expect(rateNews({ ...after, dealsIn: 9 }, { ...me, fixed: true, rate: 45 })).toEqual(['Your rate stays at 4.5% for 9 more rounds. The bank\'s rate went up to 5%.'])
-  expect(rateNews(after, player())).toEqual(['Nothing changes for you: you have no mortgage or bank loan. The bank\'s rate went up to 5%.'])
-  expect(rateNews({ ...after, decisionIn: 3 }, me)).toEqual([])
+  expect(rateNews(after, { ...me, rate: 50 })).toBe('Your payments go up £103 a month. The bank\'s rate went up to 5%.')
+  expect(rateNews({ ...after, base: 30, last: { ...last, to: 30 } }, { ...me, rate: 30 })).toBe('Your payments go down £104 a month. The bank\'s rate went down to 3%.')
+  expect(rateNews({ ...after, dealsIn: 9 }, { ...me, fixed: true, rate: 45 })).toBe('Your rate stays at 4.5% for 9 more rounds. The bank\'s rate went up to 5%.')
+  expect(rateNews(after, player())).toBe('Nothing changes for you: you have no mortgage or bank loan. The bank\'s rate went up to 5%.')
+  expect(rateNews({ ...after, decisionIn: 3 }, me)).toBeNull()
   expect(decisionHeadline(last)).toBe('4% to 5%')
   expect(decisionHeadline({ ...last, to: 40 })).toBe('Kept at 4%')
 })
