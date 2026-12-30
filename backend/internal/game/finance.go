@@ -19,9 +19,7 @@ func (p *Player) refresh() {
 	for _, h := range p.Holdings {
 		f.Passive += h.Cashflow
 	}
-	if p.till.unpaid() {
-		f.Passive -= p.vatMissed() // it is in the till, but was never theirs, so it gets nobody out of The Grind. See monthOfVAT
-	}
+	f.Passive -= p.vatInTill()
 	for i, l := range p.Loans {
 		p.Loans[i].Payment, _ = p.repriced(l, p.Rate)
 		f.Expenses += p.Loans[i].Payment
@@ -148,7 +146,10 @@ func (g *Game) freshStartIfSunk(p *Player) {
 	if p.Ring == ringOuter { // where there are no loans to write off, and a bad payday takes no more than there is
 		return
 	}
-	sunk := func() bool { return p.Finances.Cashflow < 0 && p.Cash < -p.Finances.Cashflow }
+	sunk := func() bool {
+		flow := p.Finances.Cashflow + p.vatInTill()
+		return flow < 0 && p.Cash < -flow
+	}
 	if sunk() && p.Residency != nil {
 		g.endStay(p, stayBroke) // the hotel goes before everything else does
 	}

@@ -126,7 +126,8 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   - **In the drawer** (`vat.late`): a month of VAT at the full 17% is owed at once and another at each payday, since nobody can go back and ask customers for it, with a penalty of 20%. `registerVat`, before rolling, puts it right: 0 pays it all and 1 asks for time, which joins any other
     tax being paid off. At the third payday the Ministry asks for itself, and the penalty is 70%.
   - **Splitting** is tax evasion, which is said once it is over and not before. Three times in four it is found, two to five paydays later, and costs the VAT for each and as much again. That is drawn when it is chosen, and no client is told. The rest is never found.
-  - Either way the money for the VAT still arrives with each payday. It is not theirs, so it does not count as passive income, and gets nobody out of The Grind sooner.
+  - Either way the money for the VAT still arrives with each payday. It is not theirs, so it does not count as passive income, gets nobody out of The Grind sooner and has no income tax on it. It is real money all the same (`vat.inTill`),
+    so it comes in before a short payday is paid for, and nobody takes a fresh start while it covers the gap. A card for a business says how much of what it would pay is VAT (`trade.takes`).
   - **At the crossing** anybody in the drawer or split is registered before their things are carried over, and what they owe is paid at the scale of The Good Life, a hundred times over (`carried.vat`, and part of `carried.tax`), even if they left before the day it would have been found.
     Nothing changes for anybody else, and there are no more questions: every business out there has long been registered.
   - Somebody who is away, or does not answer, is registered when it is due (`missed.vat`) and otherwise carries on as they are. A fresh start wipes all of it.

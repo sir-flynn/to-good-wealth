@@ -10,7 +10,8 @@ export function TradeFacts({ card: { trade, taken }, me: { vat }, mine }: { card
   const { turnover, customers, total = turnover, takes = 0 } = trade
   const { name, means } = CUSTOMERS[customers]
   const open = mine && !taken
-  const registered = Boolean(vat?.registered)
+  const pretending = Boolean(vat?.late || vat?.split)
+  const past = pretending || Boolean(vat?.registered) // the line, so there is nothing to warn them of
   const line = vat?.line ?? 0
   return (
     <>
@@ -18,11 +19,11 @@ export function TradeFacts({ card: { trade, taken }, me: { vat }, mine }: { card
         facts={[
           { label: 'Turnover a year', value: money(turnover), explain: VAT_EXPLAINED },
           { label: 'Customers', value: name, explain: means },
-          ...(open && !registered && total > turnover ? [{ label: 'With your other businesses', value: money(total) }] : []),
-          ...(open && takes > 0 ? [{ label: 'VAT would take', value: `${money(takes)} a month` }] : []),
+          ...(open && !vat?.registered && total > turnover ? [{ label: 'With your other businesses', value: money(total) }] : []),
+          ...(open && takes > 0 ? [{ label: pretending ? 'VAT in that, which is not yours' : 'VAT would take', value: `${money(takes)} a month` }] : []),
         ]}
       />
-      {open && !registered && line > 0 && total > line && <p className={text.quiet}>That would take you past {money(line)} a year, where you have to register for VAT.</p>}
+      {open && !past && line > 0 && total > line && <p className={text.quiet}>That would take you past {money(line)} a year, where you have to register for VAT.</p>}
     </>
   )
 }

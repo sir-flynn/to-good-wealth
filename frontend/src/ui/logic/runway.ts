@@ -2,9 +2,9 @@ import { money } from '../../net/money'
 import type { Player } from '../../net/protocol'
 import { plural } from './words'
 
-/** What the next payday takes, or 0 if it brings something in. A pension waits for a month that can carry it. */
-export function paydayCost({ finances: { cashflow, pension = 0 } }: Player, monthly = 0): number {
-  return Math.max(0, -(cashflow + monthly + pension))
+/** What the next payday takes, or 0 if it brings something in. A pension waits for a month that can carry it, and VAT that is still in the till covers a short one. */
+export function paydayCost({ finances: { cashflow, pension = 0 }, vat }: Player, monthly = 0): number {
+  return Math.max(0, -(cashflow + monthly + pension + (vat?.inTill ?? 0)))
 }
 
 export interface Runway { loss: number; paydays: number }

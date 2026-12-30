@@ -5,6 +5,7 @@ import type { Card, GameState, Player, VAT } from '../../net/protocol'
 import { arrivalLines } from '../logic/arrival'
 import { isPlayedFor, missedNews } from '../logic/away'
 import { card, player, state } from '../logic/testState'
+import { paydayCost } from '../logic/runway'
 import { vatStanding } from '../logic/vat'
 import { MoneyPanel } from '../money/MoneyPanel'
 import { ActionPanel } from '../turn/ActionPanel'
@@ -74,6 +75,23 @@ describe('a business on a card', () => {
     const page = panel({ ...cafe, trade: { ...cafe.trade!, takes: 255 } }, player({ vat: vat({ registered: true }) }))
     expect(page).toContain('VAT would take £255 a month')
     expect(page).not.toContain('where you have to register')
+  })
+})
+
+describe('VAT that is still in the till', () => {
+  const split = vat({ turnover: 120_000, split: true, inTill: 340 })
+  const finances = { ...player().finances, passive: 1_501, expenses: 2_000, cashflow: -140 }
+  it('is left out of what a new business does towards leaving', () => {
+    const cafe = card({ kind: 'business', class: 'cafe', title: 'Station cafe', price: 90_000, worth: 90_000, cost: 500, cashflow: 550, trade: { turnover: 33_000, customers: 'public', total: 153_000, takes: 93 } })
+    const page = panel(cafe, player({ vat: split, finances }))
+    expect(page).toContain('Your passive income would cover 97% of expenses')
+    expect(page).toContain('VAT in that, which is not yours £93 a month')
+    expect(page).not.toContain('get you out of The Grind')
+    expect(page).not.toContain('where you have to register')
+  })
+  it('covers a short payday', () => {
+    expect(paydayCost(player({ vat: split, finances }))).toBe(0)
+    expect(paydayCost(player({ finances }))).toBe(140)
   })
 })
 

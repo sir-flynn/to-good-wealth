@@ -78,6 +78,12 @@ func askedAboutVAT(t *testing.T, g *Game, p *Player, what string) *Card {
 	return g.state.Card
 }
 
+// aPaydayOfVAT is what a payday does about VAT, without anything else that comes with one.
+func aPaydayOfVAT(g *Game, p *Player) {
+	p.pay(p.vatInTill(), "VAT you have yet to pay")
+	g.monthOfVAT(p)
+}
+
 func TestTurnoverCountsEverythingOneOwnerTradesIn(t *testing.T) {
 	g := table(t, 2)
 	p := trading(t, g, 5_000, 500, 400)
@@ -235,11 +241,12 @@ func TestTheDrawerIsAlwaysDearer(t *testing.T) {
 	equal(t, "owed", p.VAT.Late.Owed, 340)
 	equal(t, "penalty", p.VAT.Late.Penalty, 68)
 	equal(t, "what counts towards leaving", p.Finances.Passive, 2_000-340)
-	next := p.VAT.Late.Next
-	g.monthOfVAT(p)
-	equal(t, "as they were told", p.till.late.owed(), 408+next)
-	g.monthOfVAT(p)
-	g.monthOfVAT(p)
+	for range latePaydays - 1 {
+		told := p.till.late.owed() + p.VAT.Late.Next
+		aPaydayOfVAT(g, p)
+		equal(t, "as they were told", p.till.late.owed(), told)
+	}
+	aPaydayOfVAT(g, p)
 	equal(t, "registered for them", p.VAT.Registered, true)
 	equal(t, "four months, and seven tenths more", 20_000-p.Cash, 1_360+952-3*340) // three of those months came in with the paydays
 	equal(t, "and what counts is what is left", p.Finances.Passive, p.Holdings[0].Cashflow)
@@ -299,21 +306,58 @@ func TestSplittingOnPaper(t *testing.T) {
 	equal(t, "nothing says whether it will be found", snapshot(t, g), same)
 	p.till.foundIn = 3
 	for i := range 2 {
-		g.monthOfVAT(p)
+		aPaydayOfVAT(g, p)
 		equal(t, "only the money so far", p.Cash, 19_600+340*(i+1))
 		equal(t, "which gets them out no sooner", p.Finances.Passive, 1_660)
 	}
-	g.monthOfVAT(p)
+	aPaydayOfVAT(g, p)
 	equal(t, "three months, and as much again", 19_600-p.Cash, 3*340)
 	equal(t, "registered", p.VAT.Registered && !p.VAT.Split, true)
 	equal(t, "told", p.VAT.News.Title, content().vat.Found.Title)
 
 	g, p = splitUp(t, 0)
 	for range 30 {
-		g.monthOfVAT(p)
+		aPaydayOfVAT(g, p)
 	}
 	equal(t, "never found", p.Cash, 19_600+30*340)
 	equal(t, "and nothing piles up", p.till.owed, 0)
+}
+
+// What is in the till is real money, so it keeps somebody going who would sink without it. It is only not theirs.
+func TestVATInTheTillCoversAShortMonth(t *testing.T) {
+	for option, cash := range map[int]int{vatDrawer: 50, vatSplit: 50 + splitCost} {
+		g := table(t, 2)
+		p := trading(t, g, cash, 2_000)
+		p.Living = 0
+		p.refresh()
+		p.Living = p.Finances.Cashflow - 200 // to spare, with the VAT still in it
+		p.refresh()
+		askedAboutVAT(t, g, p, askDue)
+		do(t, g, p, Action{Type: "answer", Option: option})
+		equal(t, "still in business", len(p.Holdings), 1)
+		equal(t, "of their own", p.Finances.Cashflow, 200-340)
+		equal(t, "in the till", p.VAT.InTill, 340)
+		equal(t, "left", p.Cash, 50)
+		p.till.foundIn = 0
+		equal(t, "came in", g.innerPayday(p), 200)
+		equal(t, "and no more", p.Cash, 250)
+		equal(t, "nothing borrowed", p.loan(bankLoanID) == nil, true)
+		equal(t, "income tax is on what is theirs", p.Ministry.Untaxed, 1_660)
+	}
+}
+
+func TestACardSaysWhatWouldNotCount(t *testing.T) {
+	for _, option := range []int{vatDrawer, vatSplit} {
+		g := table(t, 2)
+		p := trading(t, g, 20_000, 2_000)
+		askedAboutVAT(t, g, p, askDue)
+		do(t, g, p, Action{Type: "answer", Option: option})
+		g.show(p, Card{Kind: kindBusiness, Class: "cafe", Title: "Another cafe", Price: 60_000, Worth: 60_000, Cost: 1_000, Cashflow: 550})
+		takes, before := g.state.Card.Trade.Takes, p.Finances.Passive
+		equal(t, "said", takes, 93)
+		do(t, g, p, Action{Type: "buy"})
+		equal(t, "and so it is", p.Finances.Passive-before, 550-takes)
+	}
 }
 
 func TestSplittingIsUsuallyFound(t *testing.T) {

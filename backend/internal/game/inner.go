@@ -16,17 +16,18 @@ func (g *Game) moveInner(p *Player, steps int) {
 	g.landInner(p, paid)
 }
 
-// innerPayday returns what was paid, because settling a negative payday can change the monthly figures.
+// innerPayday returns what came in or went out, because settling a negative payday can change the monthly figures.
 func (g *Game) innerPayday(p *Player) int {
 	month := g.monthOfCover(p)
-	flow := month.Cashflow
+	flow, till := month.Cashflow, p.vatInTill()
 	defer g.agePension(p, true, month.Pension)
 	g.tallyDeal(p)
 	p.notePayday()
 	p.tallyDear()
 	g.monthInHotel(p) // first, so that anything it brings in helps to pay the bill
 	g.monthTogether(p)
-	g.log(p.ID, fmt.Sprintf("Payday for %s: %s.", p.Name, pounds(flow)))
+	g.log(p.ID, fmt.Sprintf("Payday for %s: %s.", p.Name, pounds(flow+till)))
+	p.pay(till, "VAT you have yet to pay") // first, or somebody would borrow for what it covers
 	if flow >= 0 {
 		p.pay(flow, "Payday")
 	} else {
@@ -34,7 +35,7 @@ func (g *Game) innerPayday(p *Player) int {
 	}
 	g.monthOfTax(p, flow)
 	g.monthOfVAT(p)
-	return flow
+	return flow + till
 }
 
 // landInner acts on the space the player stopped at; paid is the latest payday, for a landing on one.

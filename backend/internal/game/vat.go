@@ -153,6 +153,15 @@ func (p *Player) vatTakes(t till) int {
 // vatMissed is a month of VAT that nobody charged. Yesterday's customers cannot be asked for it, so no preparing helps.
 func (p *Player) vatMissed() int { return p.vatTakes(till{}) }
 
+// vatInTill is what comes in each payday that was never theirs. It is real money until somebody asks for it, so it can cover a short
+// payday, but it is no income: it gets nobody out of The Grind, and no income tax is due on it.
+func (p *Player) vatInTill() int {
+	if !p.till.unpaid() {
+		return 0
+	}
+	return p.vatMissed()
+}
+
 // paidByPublic is what those of a player's businesses pay that sell to the public.
 func (p *Player) paidByPublic() int {
 	total := 0
@@ -166,7 +175,7 @@ func (p *Player) paidByPublic() int {
 
 // refreshVAT works out what everybody may see of it. A business that joins the others of somebody registered charges VAT from the start.
 func (p *Player) refreshVAT() {
-	v := &VAT{Line: content().taxFacts.VATLine.Value, Trades: []Trade{}, Registered: p.till.registered, Small: p.till.small, Split: p.till.split, Late: p.till.late, News: p.till.news}
+	v := &VAT{Line: content().taxFacts.VATLine.Value, Trades: []Trade{}, Registered: p.till.registered, Small: p.till.small, Split: p.till.split, Late: p.till.late, InTill: p.vatInTill(), News: p.till.news}
 	for i := range p.Holdings {
 		h := &p.Holdings[i]
 		if !h.trades() {
@@ -199,8 +208,11 @@ func (p *Player) tradeOn(card *Card) *Trade {
 	case card.Kind == kindBusiness:
 		t := &Trade{Turnover: takings(card.Class, card.Cashflow, card.Worth), Customers: customersOf(card.Class, card.Title)}
 		t.Total = total + t.Turnover
-		if p.till.registered {
-			t.Takes = max(0, card.Cashflow) * p.till.vatOn(t.Customers) / 100
+		switch pays := max(0, card.Cashflow); {
+		case p.till.registered:
+			t.Takes = pays * p.till.vatOn(t.Customers) / 100
+		case p.till.unpaid():
+			t.Takes = pays * (&till{}).vatOn(t.Customers) / 100 // as in vatMissed
 		}
 		return t
 	case card.Kind == kindCompany && card.Effect == effectGrow:
@@ -344,15 +356,14 @@ func (g *Game) registerVAT(p *Player) int {
 // missVAT adds a month to what somebody owes who should have registered by now. While the Ministry has
 // not asked, the penalty is the least there is for knowing and saying nothing.
 func (g *Game) missVAT(p *Player) {
-	l, month := p.till.late, p.vatMissed()
-	price := func(owed int) int { return owed * content().taxFacts.VATTold.Value / 100 }
+	l, month, facts := p.till.late, p.vatMissed(), content().taxFacts
 	l.Owed += month
-	l.Penalty = price(l.Owed)
+	l.Penalty = l.Owed * facts.VATTold.Value / 100
 	l.Monthly = g.instalment(p.spread(max(0, l.Owed+l.Penalty-p.Ministry.Pot)))
-	l.Next = month + price(l.Owed+month) - l.Penalty
+	l.Next = month + (l.Owed+month)*facts.VATTold.Value/100 - l.Penalty
 }
 
-// monthOfVAT moves a player's VAT on by a payday.
+// monthOfVAT moves a player's VAT on by a payday, which has already brought in what is not theirs. See innerPayday.
 func (g *Game) monthOfVAT(p *Player) {
 	t, words := &p.till, content().vat
 	if p.Ring != ringInner {
@@ -363,9 +374,6 @@ func (g *Game) monthOfVAT(p *Player) {
 		p.pay(-min(p.Cash, p.paidByPublic()*slowPercent/100), "A slow spell")
 	}
 	t.small = max(0, t.small-1)
-	if t.unpaid() {
-		p.pay(p.vatMissed(), "VAT you have yet to pay")
-	}
 	switch {
 	case t.late != nil:
 		if t.late.Left--; t.late.Left > 0 {

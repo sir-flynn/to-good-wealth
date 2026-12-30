@@ -317,6 +317,7 @@ export interface VAT {
   small?: number // paydays in which nothing they own grows, by choice
   split?: boolean // in two, on paper
   late?: LateVAT
+  inTill?: number // each payday, VAT that nobody has sent on. It is in no figure in Finances
   news?: { title: string; body: string } // until they next roll
 }
 
@@ -326,7 +327,7 @@ export interface Trade {
   turnover: number // a year
   customers: Customers
   total?: number // with everything else they trade in
-  takes?: number // each month, from somebody registered
+  takes?: number // each month, from somebody registered. From anybody in the drawer or split, what would not count as theirs
 }
 
 /** Owed by somebody who should have registered by now. Put right with `registerVat`, before any roll. */

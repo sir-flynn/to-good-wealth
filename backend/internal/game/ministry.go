@@ -83,7 +83,7 @@ func (m *Ministry) news(w moment, pairs ...string) {
 	m.News = &TaxNews{Title: w.Title, Body: strings.NewReplacer(pairs...).Replace(w.Body)}
 }
 
-// untaxedProfit is what a player's properties and businesses bring in each payday, losses and all.
+// untaxedProfit is what a player's properties and businesses bring in each payday, losses and all. Any VAT in it is not profit.
 func (p *Player) untaxedProfit() int {
 	total := 0
 	for _, h := range p.Holdings {
@@ -91,7 +91,7 @@ func (p *Player) untaxedProfit() int {
 			total += h.Cashflow
 		}
 	}
-	return total
+	return total - p.vatInTill()
 }
 
 // firstLetter comes at the start of a turn, once something the player owns pays them. It costs nothing.

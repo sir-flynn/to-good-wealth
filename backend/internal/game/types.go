@@ -479,7 +479,8 @@ type VAT struct {
 	Small      int      `json:"small,omitempty"` // paydays in which nothing they own grows, by choice
 	Split      bool     `json:"split,omitempty"` // in two, on paper
 	Late       *LateVAT `json:"late,omitempty"`
-	News       *TaxNews `json:"news,omitempty"` // until they next roll
+	InTill     int      `json:"inTill,omitempty"` // each payday, VAT that nobody has sent on. It is in no figure in Finances
+	News       *TaxNews `json:"news,omitempty"`   // until they next roll
 }
 
 // Trade is one business. On a card, it is what saying yes would bring.
@@ -488,7 +489,7 @@ type Trade struct {
 	Turnover  int    `json:"turnover"`        // a year
 	Customers string `json:"customers"`       // public, business or zero
 	Total     int    `json:"total,omitempty"` // with everything else they trade in
-	Takes     int    `json:"takes,omitempty"` // each month, from somebody registered
+	Takes     int    `json:"takes,omitempty"` // each month, from somebody registered. From anybody in the drawer or split, what would not count as theirs
 }
 
 // LateVAT is owed by somebody who should have registered by now. It can be put right before any roll, with the action "registerVat".
