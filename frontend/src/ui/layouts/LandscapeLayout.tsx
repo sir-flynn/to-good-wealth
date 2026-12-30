@@ -5,6 +5,7 @@ import { useNewDream } from '../closing/useDreamNews'
 import { Tools } from '../common/Tools'
 import { useLegacyNews } from '../craze/useLegacyNews'
 import { useLongRead } from '../craze/useLongRead'
+import { ReadReports } from '../investor/ReadReports'
 import { isBeingGiven } from '../logic/craze'
 import { DreamReady } from '../money/DreamReady'
 import { MoneyButton } from '../money/MoneyButton'
@@ -39,7 +40,7 @@ export function LandscapeLayout({ state, me, moving, open }: LayoutProps) {
           <PassportButton state={state} me={me} open={open} />
         </div>
         <DreamReady state={state} me={me} />
-        <ActionPanel state={state} me={me} moving={moving} />
+        <ActionPanel state={state} me={me} moving={moving}><ReadReports state={state} me={me} open={open} /></ActionPanel>
       </div>
     </div>
   )

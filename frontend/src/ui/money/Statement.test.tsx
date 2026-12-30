@@ -32,7 +32,7 @@ it('lists each loan once, with its repayment', () => {
   const read = words(page)
   for (const { name } of loans) expect(times(read, name)).toBe(1)
   for (const amount of ['£2,400', '£31,000', '£5,000', '£96 a month', '£180 a month']) expect(times(read, amount)).toBe(1)
-  expect(page).toContain('aria-label="Repay Car finance, £2,400"')
+  expect(page).toContain('aria-label="Repay Car finance, £2,400, and save £96 a month"')
   expect(read).toContain('£28,000 short of repaying')
   expect(read).toContain('Repay £3,000, save £300 a month')
   expect(times(read, 'Loan payments')).toBe(1)
@@ -60,10 +60,32 @@ it('leads with net worth, cash, what is left and how far there is to go', () => 
 })
 
 it('keeps the bank shut outside a player\'s own turn, and says when it opens', () => {
-  const page = words(markup(player({ loans, credit }), { turnId: 'bea' }))
-  expect(page).toContain('You can repay on your own turn.')
-  expect(page).toContain('You can borrow on your own turn.')
+  const me = player({ loans, credit })
+  const page = words(renderToStaticMarkup(<Statement state={state([me, player({ id: 'bea', name: 'Bea' })], { phase: 'roll', turnId: 'bea' })} me={me} onClose={() => {}} />))
+  expect(page).toContain("It is Bea's turn. You can repay on yours.")
+  expect(page).toContain("It is Bea's turn. You can borrow on yours.")
   expect(page).not.toMatch(/Repay £|Borrow £/)
+})
+
+it('does not tell a player to wait for their turn while they have it and are choosing a deal', () => {
+  const page = words(markup(player({ loans, credit, pension, remortgages: [] }), { phase: 'choose', waiting: [] }))
+  expect(page).toContain('Choose a deal first. Then you can repay.')
+  expect(page).toContain('Choose a deal first. Then you can borrow.')
+  expect(page).not.toMatch(/own turn|on yours/)
+})
+
+it('leads from borrowing to repaying, and gives the credit score beside what is owed', () => {
+  const page = words(markup(player({ loans, credit })))
+  expect(page).toContain('Repay what you owe, £38,400')
+  expect(page).toContain('Credit score 500, Fair')
+  expect(words(markup(player({ credit })))).not.toContain('Repay what you owe')
+})
+
+it('says which repayment would get a player out', () => {
+  const near = (passive: number) => player({ loans: [loans[0]], cash: 5000, finances: { passive, income: 2000, expenses: 1000, cashflow: 1000 } })
+  expect(words(markup(near(920)))).toMatch(/Repay, save £96 a month That gets you out of The Grind at the start of your next turn\./)
+  expect(words(markup(near(900)))).not.toContain('That gets you out')
+  expect(words(markup(near(1001)))).not.toContain('That gets you out') // already on the way
 })
 
 it('shows a loan that cannot be carried: what it takes, how long savings last, and that it comes first', () => {

@@ -24,7 +24,7 @@ export function PlayerRow({ player, state, myId }: Props) {
         <span>{money(player.cash)}</span>
       </p>
       <p className={`${text.quiet} ${styles.about}`}>
-        <span>{playerStatus(player, state, myId)}, {stampWords(state, player)}</span>
+        <span>{player.ring === 'inner' && `${player.profession}. `}{playerStatus(player, state, myId)}, {stampWords(state, player)}</span>
         {dream && <span>{dream.name}, {shortMoney(priceNow(dream))}</span>}
       </p>
       <ProgressBar {...raceOf(state, player)} colour={player.colour} />

@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import type { Card, Haggle } from '../../net/protocol'
 import { announcement } from './announcement'
 import { cardMoves } from './cardMoves'
-import { choices, depositAt, outcome, sellerHindsight } from './haggling'
+import { choices, depositAt, outcome, sellerHindsight, stillOpen } from './haggling'
 import { card, player, state } from './testState'
 
 const flat = (patch: Partial<Card> = {}) =>
@@ -25,6 +25,12 @@ test('says where the price stands after an offer', () => {
   expect(outcome(after('yes', { price: 54_000 }))).toBe('Offer accepted: £54,000, down from £60,000.')
   expect(outcome(after('meet', { price: 57_000 }))).toMatch(/will take £57,000/)
   expect(outcome(after('firm'))).toMatch(/still £60,000/)
+})
+
+test('says that a price agreed is not a deal done, until it is', () => {
+  expect(stillOpen(after('yes'))).toBe('Buy it at that price, or leave it.')
+  expect(stillOpen(after('yes', { taken: true }))).toBeNull()
+  expect(stillOpen(after('gone'))).toBeNull()
 })
 
 test('hindsight waits until the deal is settled, then says what the choice was worth', () => {

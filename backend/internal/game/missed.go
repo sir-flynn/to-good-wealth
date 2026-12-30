@@ -32,14 +32,14 @@ func (g *Game) PlayFor(id string) error {
 	if p == nil {
 		return g.Apply(id, action)
 	}
-	missed, offer := p.Missed, ""
+	missed, rolled, offer := p.Missed, p.Rolled, ""
 	if action.Type == "done" {
 		offer = g.offered(p)
 	}
 	if err := g.Apply(id, action); err != nil {
 		return err
 	}
-	p.Missed = missed // which a roll of their own would have cleared
+	p.Missed, p.Rolled = missed, rolled // which a roll of their own would have changed
 	if missed == nil || p.Connected || !g.inPlay() {
 		return nil
 	}

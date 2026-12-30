@@ -24,7 +24,7 @@ export function BorrowForm({ me, canBank, act, busy }: ActionSender & { me: Play
   return (
     <>
       <Sources me={me} />
-      {!canBank ? <p className={text.quiet}>You can borrow on your own turn.</p> : (
+      {canBank && (
         <>
           <QuantityStepper label="Amount to borrow" value={amount} max={most} unit={LOAN_STEP} onChange={setWanted} />
           {(dear > 0 || runway) && <p className={text.quiet}><Lenders me={me} amount={amount} />{runway && <RunwayThen runway={runway} />}</p>}

@@ -28,9 +28,9 @@ function acceptable(card: Card, state: GameState, me: Player): CardMoves['accept
 export function cardMoves(card: Card, state: GameState, me: Player): CardMoves {
   if (!state.waiting.includes(me.id)) return { accept: null, sells: [], finish: null }
   const accept = acceptable(card, state, me)
-  const sells = sellable(card, me)
   const bought = state.turnId === me.id && card.taken
-  const finish = accept ? offerCopy(card, me).decline : sells.length > 0 && !bought ? (sells.length === 1 && card.kind === 'market' ? 'Keep it' : 'Keep them') : 'Continue'
+  const sells = bought ? [] : sellable(card, me) // nobody wants to sell what they have just bought at the same price
+  const finish = accept ? offerCopy(card, me).decline : sells.length > 0 ? (sells.length === 1 && card.kind === 'market' ? 'Keep it' : 'Keep them') : 'Continue'
   return { accept, sells, finish }
 }
 

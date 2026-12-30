@@ -35,7 +35,7 @@ func (g *Game) roll(p *Player, count int) error {
 		total += dice[i]
 	}
 	throw := &Roll{Seq: g.nextID(), PlayerID: p.ID, Dice: dice, Ring: p.Ring, From: p.Pos}
-	g.state.LastRoll = throw
+	g.state.LastRoll, p.Rolled = throw, g.state.TurnNo
 	g.log(p.ID, fmt.Sprintf("%s rolled %d.", p.Name, total))
 	if p.Ring == ringInner {
 		g.moveInner(p, total)

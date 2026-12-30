@@ -22,7 +22,7 @@ export function FixedDeal({ rates, me, canBank, act, busy }: Props) {
         </Button>
       )}
       <p className={text.quiet}>
-        {canBank ? 'Do nothing to stay variable.' : 'You can fix on your own turn.'} Fixing lasts {plural(rates.dealsIn, 'round')} and
+        {canBank && 'Do nothing to stay variable. '}Fixing lasts {plural(rates.dealsIn, 'round')} and
         covers new bank loans too. You can still repay at any time.
       </p>
       {canBank && <p className={text.quiet}>It also teaches you to plan for bad months, so if you own hotels later, their guests will be a smaller worry.</p>}

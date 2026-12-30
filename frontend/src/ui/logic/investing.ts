@@ -23,11 +23,57 @@ export function figures({ sales, runway, bosses }: Report): Fact[] {
   ]
 }
 
+/** How the latest report moved the price, to follow it in a sentence. Empty before there have been two. */
+export function priceMove({ price, reports }: Listing): string {
+  const before = reports.at(-2)?.price
+  if (before === undefined) return ''
+  return before === price ? ', the same as before' : `, ${price > before ? 'up' : 'down'} from ${money(before)}`
+}
+
 /** What a player's stake has gained or lost so far. */
 export function stakeLine(stake: Holding, price: number): string {
   const change = (price - stake.price) * stake.qty
   const since = change === 0 ? 'the same as you paid' : `${money(Math.abs(change))} ${change > 0 ? 'more' : 'less'} than you paid`
-  return `You hold ${plural(stake.qty, 'share')} worth ${money(price * stake.qty)}, ${since}.`
+  return `You hold ${shares(stake.qty)}, bought at ${money(stake.price)} each. They are worth ${money(price * stake.qty)}, ${since}.`
+}
+
+const shares = (qty: number) => `${qty.toLocaleString('en-GB')} ${qty === 1 ? 'share' : 'shares'}`
+
+/** A trade that has been asked for, and what the player held when they asked. */
+export interface Trade { verb: 'Buy' | 'Sell'; qty: number; price: number; held: number }
+
+/** Confirms a trade. It goes by what the player holds now, not by what was pressed, since a press can be ignored or refused. */
+export function tradeNews({ verb, qty, price, held }: Trade, name: string, holds: number): string | null {
+  const buying = verb === 'Buy'
+  if (holds !== held + (buying ? qty : -qty)) return null
+  return `You ${buying ? 'bought' : 'sold'} ${shares(qty)} in ${name} at ${money(price)}, for ${money(qty * price)}.`
+}
+
+/** Shares from a card, whose companies are not among those that publish reports. */
+export const otherShares = ({ companies = [] }: GameState, me: Player) =>
+  me.holdings.filter(({ kind, class: symbol }) => kind === 'shares' && !companies.some(({ id }) => id === symbol))
+
+/** Introduces the stock market to somebody who has no shares in it, once they have found their feet and could buy one. */
+export function marketHint(state: GameState, me: Player): string | null {
+  const { companies = [], turnNo, players } = state
+  if (turnNo <= players.length || !companies.some(({ price }) => price <= me.cash) || companies.some(({ id }) => stakeIn(me, id))) return null
+  return 'There is a stock market here too. You can buy and sell shares in three companies before you roll. See Stock market.'
+}
+
+/** Why nobody can trade now, or null while they can. */
+export function marketShut(state: GameState, me: Player): string | null {
+  if (marketOpen(state, me)) return null
+  if (me.ring === 'outer') return 'You can only buy and sell in The Grind.'
+  if (state.turnId === me.id) return 'You have rolled, so the market is shut until your next turn.'
+  const name = state.players.find(({ id }) => id === state.turnId)?.name
+  return `${name ? `It is ${name}'s turn. ` : ''}You can read now, and trade on your next turn.`
+}
+
+/** Companies whose story has just ended while this player held their shares: what came of each, until they next roll. Missing turns must not cost them the news. */
+export function endingNews({ endings = [] }: GameState, me: Player): string[] {
+  return endings
+    .filter(({ turn, stakes }) => turn >= (me.rolled ?? 0) && stakes.some(({ playerId, kept }) => playerId === me.id && kept > 0))
+    .map((ending) => `${endingHeadline(ending)}. ${hindsight(ending, me.id)[0]}`)
 }
 
 export const endingHeadline = ({ name, kind, price }: Ending) =>

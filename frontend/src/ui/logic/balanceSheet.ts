@@ -1,7 +1,7 @@
 import { money } from '../../net/money'
 import type { GameState, Holding, Player } from '../../net/protocol'
 import { stageName } from './companyStage'
-import { plural } from './words'
+import { plural, withArticle } from './words'
 
 export interface SheetLine { id: string; label: string; detail?: string; value: number }
 export interface BalanceSheet {
@@ -25,6 +25,10 @@ function describe({ kind, price, qty, cashflow, mortgage, stage }: Holding): str
   ].filter(Boolean).join(', ')
 }
 
+export const holdingLine = (holding: Holding): SheetLine => ({
+  id: holding.id, label: holding.name, detail: capital(describe(holding)), value: (holding.worth || holding.price) * holding.qty,
+})
+
 function assetsOf(state: GameState, me: Player): SheetLine[] {
   // Everything from The Grind was left behind at the gate.
   if (me.ring === 'outer') {
@@ -33,9 +37,7 @@ function assetsOf(state: GameState, me: Player): SheetLine[] {
   }
   return [
     ...(me.home ? [{ id: 'home', label: 'Your home', detail: 'Pays you nothing', value: me.home }] : []),
-    ...me.holdings.map((holding) => ({
-      id: holding.id, label: holding.name, detail: capital(describe(holding)), value: (holding.worth || holding.price) * holding.qty,
-    })),
+    ...me.holdings.map(holdingLine),
     ...(me.pension?.pot ? [{ id: 'pension', label: 'Pension pot', detail: 'Locked until you leave The Grind', value: me.pension.pot }] : []),
   ]
 }
@@ -55,9 +57,12 @@ export function balanceSheet(state: GameState, me: Player): BalanceSheet {
 
 const line = (id: string, label: string, value: number, detail?: string): SheetLine => ({ id, label, detail, value })
 
+/** A job as it reads inside a sentence. Initials, such as GP, keep their capitals. */
+const jobName = (job: string) => (job === job.toUpperCase() ? job : job.toLowerCase())
+
 /** What each payday brings, by where it comes from. */
 export function incomeLines(state: GameState, me: Player): SheetLine[] {
-  if (me.ring === 'inner') return [line('salary', 'Salary', me.salary, me.profession), line('passive', 'Passive income', me.finances.passive)]
+  if (me.ring === 'inner') return [line('salary', `Salary as ${withArticle(jobName(me.profession))}`, me.salary), line('passive', 'Passive income', me.finances.passive)]
   const stakes = state.outer.filter(({ ownerId }) => ownerId === me.id)
   const theirs = stakes.reduce((sum, { income = 0 }) => sum + income, 0)
   return [line('living', 'The Good Life', me.outerIncome - theirs), ...(stakes.length ? [line('stakes', plural(stakes.length, 'hotel stake'), theirs)] : [])]

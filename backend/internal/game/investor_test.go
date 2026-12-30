@@ -66,6 +66,7 @@ func TestEndingsSettleUp(t *testing.T) {
 		seen[end.Kind] = true
 		equal(t, "cash", p.Cash, 5_000-2_000+600+70*end.Price)
 		equal(t, "bust means nothing", end.Kind == endingBust, end.Price == 0)
+		equal(t, "turn", end.Turn, g.state.TurnNo)
 		equal(t, "stakes", len(end.Stakes), 1)
 		equal(t, "stake", end.Stakes[0], Stake{PlayerID: p.ID, Kept: 70, Paid: 1_400, Sold: 30, Takings: 600})
 		equal(t, "sold up", p.stakeIn(id) == nil, true)
@@ -73,6 +74,31 @@ func TestEndingsSettleUp(t *testing.T) {
 		equal(t, "companies", len(g.state.Companies), listingsOpen)
 	}
 	equal(t, "kinds of ending", len(seen), 3)
+}
+
+// The screens tell a holder until they have rolled since, so that must hold however many turns they miss.
+func TestAHolderMissingTurnsIsStillToldOfAnEnding(t *testing.T) {
+	g := table(t, 2)
+	first, holder := g.state.Players[0], g.state.Players[1]
+	g.beginTurn(1)
+	l := story(g, 20, 0)
+	do(t, g, holder, Action{Type: "invest", CompanyID: l.ID, Qty: 100})
+	do(t, g, holder, Action{Type: "roll", Dice: 1})
+	g.show(holder, Card{Kind: kindRedundancy})
+	holder.SkipTurns = turnsMissed
+	do(t, g, holder, Action{Type: "done"})
+	equal(t, "endings", len(g.state.Endings), 1)
+	id := g.state.Endings[0].ID
+	for g.state.TurnID == first.ID {
+		g.show(first, Card{Kind: kindBill})
+		do(t, g, first, Action{Type: "done"})
+	}
+	end := g.state.Endings[0]
+	equal(t, "still listed", end.ID, id)
+	equal(t, "longer than a round ago", g.state.TurnNo-end.Turn > len(g.state.Players), true)
+	equal(t, "news to them", end.Turn >= holder.Rolled, true)
+	do(t, g, holder, Action{Type: "roll", Dice: 1})
+	equal(t, "told by now", end.Turn < holder.Rolled, true)
 }
 
 func TestLeavingTheGrindCashesOut(t *testing.T) {

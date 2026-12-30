@@ -85,6 +85,17 @@ describe('momentOf', () => {
     expect(hers).toEqual([])
   })
 
+  it('hears a loss, and no money coming in, when a company goes bust or a business closes', () => {
+    const owning = (kind: 'shares' | 'business') => game({ turnId: 'bea', players: [player('me', { holdings: [{ id: 'h', kind, class: 'c', name: '', price: 9, mortgage: 0, cashflow: 0, qty: 5 }] }), player('bea')] })
+    const ended = (kind: 'bust' | 'buyout', price: number) =>
+      [{ id: 'e', name: '', kind, title: '', body: '', price, turn: 1, stakes: [{ playerId: 'me', kept: 5, paid: 45, sold: 0, takings: 0 }] }]
+    expect(heard(change(owning('shares'), game({ turnId: 'bea', endings: ended('bust', 0) })))).toEqual(['money-out'])
+    expect(heard(change(owning('shares'), game({ turnId: 'bea', endings: ended('buyout', 12), players: [player('me', { cash: 5060 }), player('bea')] })))).toEqual(['sell-shares', 'money-in-small'])
+    const closed = heard(change(owning('business'), game({ phase: 'card', card: card({ kind: 'company', effect: 'close', taken: true }) })))
+    expect(closed).toContain('money-out')
+    expect(closed).not.toContain('money-in-small')
+  })
+
   it('separates borrowing, repaying and a fresh start', () => {
     const bank = (balance: number) => ({ id: 'bank', name: '', balance, payment: 1 })
     const at = (patch: object, more = {}) => game({ players: [player('me', patch), player('bea')], ...more })

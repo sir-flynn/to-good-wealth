@@ -36,11 +36,24 @@ export function bankOpen(state: GameState, player: Player): boolean {
   return player.ring === 'inner' && state.turnId === player.id && (state.phase === 'roll' || state.waiting.includes(player.id))
 }
 
+/** Why a player cannot do this at the bank now, said where they would otherwise do it. Null while it is open. */
+export function bankShut(state: GameState, me: Player, what: string): string | null {
+  if (bankOpen(state, me)) return null
+  if (state.turnId !== me.id) {
+    const name = state.players.find(({ id }) => id === state.turnId)?.name
+    return `${name ? `It is ${name}'s turn. ` : ''}You can ${what} on yours.`
+  }
+  return state.phase === 'choose' ? `Choose a deal first. Then you can ${what}.` : `You can ${what} on your next turn.`
+}
+
 /** Loans taken out in play are repaid in steps. The ones that came with the job go only in full. */
 export const inSteps = ({ id }: Loan) => id === 'bank' || id === 'dear'
 
 /** The dearer lender has to be cleared before anybody else. */
 export const mustWait = ({ id }: Loan, me: Player) => id !== 'dear' && me.loans.some((loan) => loan.id === 'dear')
+
+/** Whether spending this much less each month would take a player out of The Grind who is not on the way out already. */
+export const setsFree = ({ finances: { passive, expenses } }: Player, saves: number) => passive <= expenses && passive > expenses - Math.floor(saves)
 
 /** Most of this loan the player can clear now. */
 export function repayLimit(loan: Loan, me: Player): number {

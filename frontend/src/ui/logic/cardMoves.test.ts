@@ -28,6 +28,14 @@ test('holders may sell on somebody else\'s turn', () => {
   expect(moves.sells).toHaveLength(1)
 })
 
+test('shares just bought are not offered back for sale, but a holder who has not bought may sell', () => {
+  const holder = player({ holdings: [holding({ kind: 'shares', class: 'CRMP' })] })
+  const shares = card({ kind: 'shares', class: 'CRMP', price: 4 })
+  expect(cardMoves({ ...shares, taken: true }, state([holder]), holder)).toEqual({ accept: null, sells: [], finish: 'Continue' })
+  expect(cardMoves(shares, state([holder]), holder).sells).toHaveLength(1)
+  expect(cardMoves({ ...shares, taken: true }, state([holder], { turnId: 'other' }), holder).sells).toHaveLength(1)
+})
+
 test('a dream is on offer on its own space, whether or not they can afford it', () => {
   const rich = player({ ring: 'outer', pos: 4, cash: 7_000_000, stamps: stamps(8) })
   const accepts = (patch: Partial<typeof rich>) => {

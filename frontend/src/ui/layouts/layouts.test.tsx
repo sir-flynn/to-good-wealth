@@ -1,6 +1,7 @@
 import type { FC } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it, vi } from 'vitest'
+import type { GameState } from '../../net/protocol'
 import { card, player, stamps, state } from '../logic/testState'
 import { LandscapeLayout } from './LandscapeLayout'
 import { LaptopLayout } from './LaptopLayout'
@@ -23,6 +24,19 @@ for (const [name, Layout] of Object.entries({ LaptopLayout, PortraitLayout, Land
     const there = { ...me, pos: 4 }
     const offered = state([there], { card: card({ kind: 'dream', title: 'Starbonne' }) })
     expect(read(Layout, { state: offered, me: there })).not.toContain('to buy it')
+  })
+  it(`${name}: lets somebody in The Grind read the stock market while another plays, and says when a company has gone`, () => {
+    const me = player({ skipTurns: 1 })
+    const bea = player({ id: 'bea', name: 'Bea' })
+    const companies = [{ id: 'c', name: 'Pop', about: '', price: 9, reports: [] }]
+    const endings = [{ id: 'e', name: 'Polite Parking', kind: 'bust' as const, title: '', body: '', price: 0, turn: 3, stakes: [{ playerId: 'me', kept: 10, paid: 300, sold: 0, takings: 0 }] }]
+    const page = (patch: Partial<GameState>, who = me) => read(Layout, { state: state([who, bea], { companies, endings, turnNo: 4, phase: 'roll', turnId: 'bea', ...patch }), me: who })
+    expect(page({})).toMatch(/[Ss]tock market/)
+    expect(page({})).toContain('Polite Parking went bust. You held on and lost the £300 you put in.')
+    expect(page({ turnId: 'me' })).toContain('Polite Parking went bust.')
+    const theirs = card({ kind: 'publicity', title: 'A question', publicity: { answers: [] } })
+    expect(page({ phase: 'card', card: theirs, waiting: ['bea'] })).toContain('Read the stock market')
+    expect(page({ phase: 'card', card: theirs, waiting: ['bea'] }, { ...me, ring: 'outer' })).not.toContain('stock market')
   })
   it(`${name}: says why the cash last changed`, () => {
     const me = player({ cashMoves: [{ change: 900, why: 'Payday' }, { change: -4200, why: 'The boiler' }] })

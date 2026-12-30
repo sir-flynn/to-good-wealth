@@ -1,7 +1,7 @@
 import type { Card } from '../../net/protocol'
 import { Explain } from '../common/Explain'
 import text from '../common/text.module.css'
-import { outcome, sellerHindsight } from '../logic/haggling'
+import { outcome, sellerHindsight, stillOpen } from '../logic/haggling'
 import styles from './Haggling.module.css'
 
 const READING =
@@ -19,7 +19,7 @@ export function SellerNote({ card, mine, short }: { card: Card; mine: boolean; /
     <div className={`${styles.seller} ${short && !card.haggle ? styles.later : ''}`}>
       <p className={text.quiet}>{card.seller}<Explain about="the seller telling you">{READING}</Explain></p>
       {card.haggle && <p ref={bringIntoView} className={text.body}>{card.haggle.reply}</p>}
-      {result && <p className={text.note}>{result}</p>}
+      {result && <p className={text.note}>{result}{mine && stillOpen(card) && ` ${stillOpen(card)}`}</p>}
       {hindsight && <p className={text.quiet}>{hindsight}</p>}
     </div>
   )

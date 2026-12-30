@@ -33,6 +33,10 @@ export function outcome(card: Card): string | null {
   }
 }
 
+/** An offer that went well can sound like a deal that is done. */
+export const stillOpen = ({ haggle, taken }: Card) =>
+  !taken && (haggle?.answer === 'yes' || haggle?.answer === 'meet') ? 'Buy it at that price, or leave it.' : null
+
 /** Once the deal is settled, what the seller would have taken and what that made the player's choice worth. */
 export function sellerHindsight(card: Card): string | null {
   const { haggle, floor, price = 0 } = card
@@ -54,4 +58,4 @@ export function sellerHindsight(card: Card): string | null {
 
 /** Read out when the seller answers, for the player who asked. */
 export const sellerNews = (card: Card) =>
-  card.haggle ? [card.haggle.reply, outcome(card), sellerHindsight(card)].filter(Boolean).join(' ') : ''
+  card.haggle ? [card.haggle.reply, outcome(card), stillOpen(card), sellerHindsight(card)].filter(Boolean).join(' ') : ''

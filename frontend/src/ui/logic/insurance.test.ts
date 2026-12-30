@@ -1,21 +1,23 @@
 import { expect, it } from 'vitest'
 import type { PastCover, Policy, Quote } from '../../net/protocol'
-import { coverHindsight, justEnded, policyLine, quoteFacts, withoutCover } from './insurance'
+import { coverHindsight, coverWorth, justEnded, policyLine, quoteFacts } from './insurance'
 import { player, state } from './testState'
 
 const quote: Quote = {
-  plan: 'p', name: 'Payslip Protector', about: '', print: '', premium: 90, months: 6, excess: 200, limit: 1800, loss: 2000, typical: 1800, claims: 57, customers: 100,
+  plan: 'p', name: 'Payslip Protector', about: '', print: '', for: 'losing your job', premium: 90, months: 6, excess: 200, limit: 1800, loss: 2000, typical: 1800, claims: 57, customers: 100,
 }
-const past = (patch: Partial<PastCover>): PastCover => ({ id: 'x', name: 'Payslip Protector', taken: true, paid: 540, claimed: 0, turn: 5, ...patch })
+const past = (patch: Partial<PastCover>): PastCover => ({ id: 'x', name: 'Payslip Protector', for: 'losing your job', taken: true, paid: 540, claimed: 0, turn: 5, ...patch })
 
 it('shows the whole cost of a quote, and leaves out an excess of nothing', () => {
   expect(quoteFacts(quote).map(({ value }) => value)).toEqual(['£90 a month', '£540', '£1,800', '£200', '57 per 100, £1,800 each'])
   expect(quoteFacts({ ...quote, excess: 0 })).toHaveLength(4)
 })
 
-it('compares the loss with the cash in hand', () => {
-  expect(withoutCover(quote, player({ cash: 2000 }))).toContain('You could pay that yourself')
-  expect(withoutCover(quote, player({ cash: 900 }))).toContain('borrow £2,000, at £200 a month')
+it('sets what the worst would cost without cover beside what it would cost with it', () => {
+  expect(coverWorth(quote, player({ cash: 2000 }))).toBe('Without cover, losing your job could cost you £2,000. You could pay that yourself. With it, you would pay £200.')
+  expect(coverWorth(quote, player({ cash: 900 }))).toContain('borrow £2,000, at £200 a month')
+  expect(coverWorth({ ...quote, excess: 0, limit: 1000 }, player())).toContain('With it, you would pay £1,000.')
+  expect(coverWorth({ ...quote, excess: 0, limit: 2000 }, player())).toContain('With it, you would pay nothing.')
 })
 
 it('tells a buyer what cover came to, without scolding', () => {
@@ -24,8 +26,9 @@ it('tells a buyer what cover came to, without scolding', () => {
   expect(coverHindsight(past({ claimed: 300 }))).toContain('Being covered cost you £240')
 })
 
-it('tells a player who said no what they saved or missed', () => {
-  expect(coverHindsight(past({ taken: false }))).toContain('You kept the money')
+it('tells a player who said no what it was for, and what they saved or missed', () => {
+  expect(coverHindsight(past({ taken: false }))).toMatch(/^You turned down Payslip Protector, cover for losing your job, and never needed it\./)
+  expect(coverHindsight(past({ taken: false }))).toContain('You kept the £540')
   expect(coverHindsight(past({ taken: false, claimed: 1800 }))).toContain('Going without cost you £1,260')
   expect(coverHindsight(past({ taken: false, claimed: 300 }))).toContain('saved you £240')
 })

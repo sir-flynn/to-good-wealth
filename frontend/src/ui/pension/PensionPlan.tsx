@@ -7,10 +7,10 @@ import { canAfford, contribution, forecast, isFull, PENSION_RATES, PENSION_SCALE
 import type { ActionSender } from '../turn/useAction'
 import styles from './PensionPlan.module.css'
 
-interface Props extends ActionSender { me: Player; pension: Pension; open: boolean }
+interface Props extends ActionSender { me: Player; pension: Pension; /** Why it cannot be changed now. */ shut: string | null }
 
 /** The pot so far, what it may come to, and how much of each payday goes into it. */
-export function PensionPlan({ me, pension, open, act, busy }: Props) {
+export function PensionPlan({ me, pension, shut, act, busy }: Props) {
   const { rate, pot, own, employer, growth, news } = pension
   const guess = forecast(pension, me.salary)
   const waiting = rate > 0 && !me.finances.pension && !isFull(pension)
@@ -30,7 +30,7 @@ export function PensionPlan({ me, pension, open, act, busy }: Props) {
       )}
       {guess && <p className={text.quiet}>{guess}</p>}
       {waiting && <p className={text.note}>There is not enough left over each month, so nothing is going in for now.</p>}
-      {open ? (
+      {!shut ? (
         <div className={styles.rates} role="group" aria-label="How much to pay in each month">
           {PENSION_RATES.map((option) => {
             const share = contribution(me.salary, option)
@@ -49,7 +49,7 @@ export function PensionPlan({ me, pension, open, act, busy }: Props) {
         </div>
       ) : (
         <p className={text.quiet}>
-          {rate > 0 ? `You are putting in ${rate}% of your salary.` : 'You are not paying in.'} You can change this on your own turn.
+          {rate > 0 ? `You are putting in ${rate}% of your salary.` : 'You are not paying in.'} {shut}
         </p>
       )}
     </>

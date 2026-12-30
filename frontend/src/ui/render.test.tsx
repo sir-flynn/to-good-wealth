@@ -88,7 +88,7 @@ describe('the current move', () => {
     expect(panel(state([me], { phase: 'roll', turnId: 'gone' }))).toBeTruthy()
   })
   it('brings a quote for cover before the roll', () => {
-    const quote = { plan: 'p', name: 'The Full House', about: '', print: '', premium: 45, months: 6, excess: 100, limit: 620, loss: 720, typical: 330, claims: 50, customers: 100 }
+    const quote = { plan: 'p', name: 'The Full House', about: '', print: '', for: 'a repair at home', premium: 45, months: 6, excess: 100, limit: 620, loss: 720, typical: 330, claims: 50, customers: 100 }
     const quoted = player({ insurance: { quote, policies: [], past: [] } })
     const page = read(<ActionPanel state={state([quoted], { phase: 'roll' })} me={quoted} moving={false} />)
     expect(page).toContain('The Full House £45 a month cover, until you roll.')
@@ -183,7 +183,7 @@ describe('interest rates', () => {
 
   it('offers a fixed deal with both prices, on your own turn', () => {
     for (const words of ['Fix at 4.5% for £476 a month', '£440', '£513', 'queues out of the door']) expect(show()).toContain(words)
-    expect(show({}, owner, false)).toContain('You can fix on your own turn.')
+    expect(show({}, owner, false)).not.toMatch(/Fix at|Do nothing/)
   })
   it('say what a change does to the player before anything else about the turn', () => {
     const last = { id: 'd', from: 30, to: 40, title: '', body: '' }
@@ -242,7 +242,7 @@ describe('cards', () => {
     const place = { id: 'the-grove', name: 'The Grove', category: 'hotel' as const, lat: 0, lng: 0 }
     const residency = { place, nightly: 400, nights: 4, cost: 1600, fee: 2800, longest: 6, months: [], spent: 0, brought: 0 }
     const offer = show(card({ kind: 'residency', title: 'The Grove', place, cost: 1600, residency }))
-    for (const words of ['4 nights at £400', 'Move in, £1,600 a month', 'You pay for the first month now', 'Go home']) expect(offer).toContain(words)
+    for (const words of ['4 nights at £400', 'Move in, £1,600 a month', 'You pay £1,600 now, and £1,600 again every payday', 'Go home']) expect(offer).toContain(words)
     const turn = (months: { text: string }[]) => {
       const guest = player({ residency: { ...residency, months, spent: 1600 } })
       return read(<ActionPanel state={state([guest], { phase: 'roll' })} me={guest} moving={false} />)

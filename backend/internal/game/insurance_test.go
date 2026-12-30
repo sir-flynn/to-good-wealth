@@ -92,7 +92,7 @@ func TestCoverLastsSixMonths(t *testing.T) {
 	equal(t, "payday", g.innerPayday(p), 1_000)
 	equal(t, "over", len(p.Insurance.Policies), 0)
 	past := p.Insurance.Past[0]
-	equal(t, "hindsight", past, PastCover{ID: past.ID, Name: "The Full House", Taken: true, Paid: 300, Claimed: 960, Turn: 1})
+	equal(t, "hindsight", past, PastCover{ID: past.ID, Name: "The Full House", For: "a repair at home", Taken: true, Paid: 300, Claimed: 960, Turn: 1})
 }
 
 func TestTurningCoverDownIsFollowedToo(t *testing.T) {
@@ -108,7 +108,7 @@ func TestTurningCoverDownIsFollowedToo(t *testing.T) {
 	g.innerPayday(p)
 	equal(t, "cash", p.Cash, cash+7_000)
 	past := p.Insurance.Past[0]
-	equal(t, "hindsight", past, PastCover{ID: past.ID, Name: "The Full House", Paid: 300, Claimed: 620, Turn: g.state.TurnNo})
+	equal(t, "hindsight", past, PastCover{ID: past.ID, Name: "The Full House", For: "a repair at home", Paid: 300, Claimed: 620, Turn: g.state.TurnNo})
 }
 
 func TestPayingPremiumsEarlyOpensTheGate(t *testing.T) {

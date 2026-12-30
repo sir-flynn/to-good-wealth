@@ -7,6 +7,7 @@ import { CallTime } from '../closing/CallTime'
 import { CourtNews } from '../court/CourtNews'
 import { FameNews } from '../fame/FameNews'
 import { InsuranceNews } from '../insurance/InsuranceNews'
+import { EndingNews } from '../investor/EndingNews'
 import { InvestorNews } from '../investor/InvestorNews'
 import { crazeHint } from '../logic/craze'
 import { creditNews } from '../logic/credit'
@@ -14,6 +15,7 @@ import { dearNews } from '../logic/dearHindsight'
 import { openDecisions } from '../logic/decisions'
 import { diceChoices, EXTRA_DICE } from '../logic/dice'
 import { repayHint, rollHint } from '../logic/hints'
+import { marketHint } from '../logic/investing'
 import { loanHint } from '../logic/loanHint'
 import { pensionHint } from '../logic/pension'
 import { RateNews } from '../rates/RateNews'
@@ -46,6 +48,9 @@ export function RollStage({ me, state, act, busy }: Props) {
   const loans = loanHint(me, state)
   // Told once, in place of advice that comes round again.
   const introduce = useOncePerGame('tgw-loan-hint', !deciding && loans !== null, state)
+  const market = me.ring === 'inner' ? marketHint(state, me) : null
+  const introduceMarket = useOncePerGame('tgw-market-hint', !deciding && !introduce && market !== null, state)
+  const introducing = introduce || introduceMarket
   const headline = useWorldNews(state, me)
   const news = headline && <WorldNews state={state} me={me} world={headline} />
   const ended = headline && headline.phase === 'over' // when what comes next matters more
@@ -69,6 +74,7 @@ export function RollStage({ me, state, act, busy }: Props) {
       {justEscaped && <EscapeNote me={me} />}
       {justEscaped && <ArrivalSummary me={me} />}
       <CourtNews state={state} me={me} />
+      <EndingNews state={state} me={me} />
       {boosted && <p className={text.note}>{EXTRA_DICE} Choose how many to roll.</p>}
       <FameNews state={state} me={me} />
       {!ended && news}
@@ -80,9 +86,9 @@ export function RollStage({ me, state, act, busy }: Props) {
       <HotelNews state={state} me={me} />
       <InsuranceNews state={state} me={me} />
       {credit && <p className={text.quiet}>{credit}</p>}
-      {!deciding && !introduce && repay && <p className={text.quiet}>{repay}</p>}
-      {introduce && <p className={text.quiet}>{loans}</p>}
-      {!deciding && !introduce && pension && <p className={text.quiet}>{pension}</p>}
+      {!deciding && !introducing && repay && <p className={text.quiet}>{repay}</p>}
+      {introducing && <p className={text.quiet}>{introduce ? loans : market}</p>}
+      {!deciding && !introducing && pension && <p className={text.quiet}>{pension}</p>}
       {!inPanel && <InvestorNews state={state} me={me} />}
       <CallTime state={state} me={me} act={act} busy={busy} />
     </Stage>

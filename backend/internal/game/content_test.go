@@ -43,7 +43,7 @@ func TestCopyStaysOnBrand(t *testing.T) {
 		lines = append(lines, e.Title, e.Body)
 	}
 	for _, pl := range c.insurance {
-		lines = append(lines, pl.Name, pl.About, pl.Print)
+		lines = append(lines, pl.Name, pl.About, pl.Print, pl.For)
 	}
 	for _, s := range c.haggling.Clues {
 		lines = append(lines, s.Body)

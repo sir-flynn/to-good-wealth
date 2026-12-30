@@ -9,6 +9,11 @@
   flex-direction: column;
   gap: 7px;
   min-width: 0;
+  scroll-margin-top: 100px; /* below the tabs, which stay in view, on two rows on a phone */
+}
+
+.column:focus:not(:focus-visible) {
+  outline: none;
 }
 
 .heading {

@@ -13,7 +13,7 @@ export function ShareFacts({ card }: { card: Card }) {
         <span style={{ left: `${pricePosition(price, low, high) * 100}%` }} />
       </div>
       <p className={text.quiet}>
-        Usually {money(low)} to {money(high)}. {cashflow > 0 ? `Each share pays ${money(cashflow)} a month.` : 'Buy low, sell high.'}
+        Usually {money(low)} to {money(high)}. {cashflow > 0 ? `Each share pays ${money(cashflow)} a month.` : 'Buy low, sell high.'} You can sell when a card for this company comes up again.
       </p>
     </div>
   )

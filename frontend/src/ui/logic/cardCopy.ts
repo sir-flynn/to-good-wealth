@@ -1,6 +1,7 @@
-import type { Card, PlaceCategory, Player } from '../../net/protocol'
+import type { Card, GameState, PlaceCategory, Player } from '../../net/protocol'
 import { money } from '../../net/money'
 import { inSteps } from './loans'
+import { dreamGap, dreamOf } from './progress'
 import { plural } from './words'
 
 const GO: Record<PlaceCategory, string> = {
@@ -16,6 +17,9 @@ const GO: Record<PlaceCategory, string> = {
 
 export interface OfferCopy { accept: string; decline: string; reward: string }
 
+const STAMP_POINTS = 3 // at the end of the game
+const JUNIOR = 100_000 // raised by a company too small for the main market
+
 const hasStamp = (player: Player, name: string) => player.stamps.some((stamp) => stamp.name === name)
 // The names the server gives these two stamps.
 const gaveBefore = (me: Player) => hasStamp(me, me.ring === 'outer' ? 'Founded a good cause' : 'Gave back')
@@ -28,14 +32,36 @@ function givingReward(me: Player): string {
   return now + later + soFar + owing
 }
 
+/** What going out would earn, for somebody who may think they have to. */
+function stampReward(card: Card, me: Player, state?: GameState): string {
+  if (alreadyStamped(card, me)) return 'You already have this stamp, so going earns you nothing more.'
+  const dream = state && dreamOf(state, me)
+  if (!dream) return 'It is up to you. Going earns a passport stamp.'
+  if (dreamGap(me, dream).stamps === 0) return `It is up to you. You have the stamps your dream needs, and one more is worth ${state.closing?.worth?.stamp ?? STAMP_POINTS} points at the end.`
+  return `It is up to you. Going earns a passport stamp, and you have ${me.stamps.length} of the ${dream.stamps} your dream needs.`
+}
+
+/** Whether going somewhere would only be for the pleasure of it. */
+export const alreadyStamped = (card: Card, me: Player) =>
+  (card.kind === 'splurge' || card.kind === 'visit') && Boolean(card.place && hasStamp(me, card.place.name))
+
+/** The hotel's bill, in plain sight, because it is easily taken for something paid once. */
+function stayReward({ cost = 0, place, residency }: Card, me: Player): string {
+  const left = me.finances.cashflow - cost
+  const losing = left < 0 ? ` You would then lose ${money(-left)} a month.` : ''
+  const stamp = place && hasStamp(me, place.name) ? '' : ' Moving in earns a passport stamp.'
+  return `You pay ${money(cost)} now, and ${money(cost)} again every payday from the second one until you check out${residency ? `, for up to ${plural(residency.longest, 'month')}` : ''}.${losing}${stamp}`
+}
+
 /** What the next stage would do for one of the player's companies. It stands with the figures, not above the buttons, so that the story is what scrolls. */
 export function stageReward(card: Card, me: Player): string {
-  if (card.effect !== 'float') return `Adds ${money(card.cashflow ?? 0)} a month, and could later join the stock market.`
-  return `Raises ${money(card.gain ?? 0)} in cash. You keep the income${hasStamp(me, 'Rang the bell') ? '' : ', and get a passport stamp'}.`
+  if (card.effect !== 'float') return `Adds ${money(card.cashflow ?? 0)} a month, and could later join the stock market. Start-ups sometimes close. Growing companies do not.`
+  const gain = card.gain ?? 0
+  return `This is a flotation, or IPO${gain < JUNIOR ? ', on the junior market for small companies' : ''}. It raises ${money(gain)} in cash. You keep the income${hasStamp(me, 'Rang the bell') ? '' : ', and get a passport stamp'}.`
 }
 
 /** Wording for the cards a player may simply say yes or no to. */
-export function offerCopy(card: Card, me: Player): OfferCopy {
+export function offerCopy(card: Card, me: Player, state?: GameState): OfferCopy {
   switch (card.kind) {
     case 'property':
     case 'business':
@@ -51,7 +77,7 @@ export function offerCopy(card: Card, me: Player): OfferCopy {
       return { accept: `Put in ${money(card.cost ?? 0)}`, decline: 'Turn it down', reward: '' }
     case 'residency':
       if ((card.cost ?? 0) > me.cash) return { accept: 'Move in', decline: 'Go home', reward: '' } // the figures say it, and leave room for a loan
-      return { accept: `Move in, ${money(card.cost ?? 0)} a month`, decline: 'Go home', reward: `You pay for the first month now.${card.place && hasStamp(me, card.place.name) ? '' : ' Moving in earns a passport stamp.'}` }
+      return { accept: `Move in, ${money(card.cost ?? 0)} a month`, decline: 'Go home', reward: stayReward(card, me) }
     case 'meeting':
       return { accept: 'See them again', decline: 'Leave it there', reward: 'You find out a little more at each payday. You can part, or marry, at the start of any turn.' }
     case 'repair':
@@ -67,7 +93,7 @@ export function offerCopy(card: Card, me: Player): OfferCopy {
       return {
         accept: card.place ? GO[card.place.category] : 'Go',
         decline: 'Stay in',
-        reward: card.place && hasStamp(me, card.place.name) ? 'You already have this stamp.' : 'Going earns a passport stamp.',
+        reward: stampReward(card, me, state),
       }
   }
 }
