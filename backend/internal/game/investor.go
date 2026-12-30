@@ -172,7 +172,7 @@ func (g *Game) endListing(i int) {
 		}
 		if h := p.stakeIn(l.ID); h != nil {
 			held := h.ID
-			stake.Kept, stake.Paid = h.Qty, h.Price*h.Qty
+			stake.Kept, stake.Paid = h.Qty, h.cost()
 			p.pay(price*h.Qty, l.Name+" was bought")
 			p.dropStake(l.ID)
 			g.tell(Happening{Kind: saysSharesEnded, PlayerID: p.ID, HoldingID: held, Amount: price * stake.Kept, Result: kind})
@@ -277,7 +277,7 @@ func (g *Game) sellStake(p *Player, i, qty int) {
 	sold.Sold += qty
 	sold.Takings += paid
 	p.pay(paid, "Sold shares in "+l.Name)
-	if h.Qty -= qty; h.Qty == 0 {
+	if h.letGo(qty); h.Qty == 0 {
 		p.dropStake(l.ID)
 	}
 	p.refresh()

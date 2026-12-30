@@ -62,6 +62,7 @@ type Holding struct {
 	Name     string `json:"name"`
 	Price    int    `json:"price"`
 	Worth    int    `json:"worth,omitempty"` // what buyers base their offers on; for a listed company, or any shares in The Good Life, today's share price
+	Paid     int    `json:"paid,omitempty"`  // for shares brought from The Grind: what they cost in all, since their price is now that of the day they came
 	Mortgage int    `json:"mortgage"`
 	Cashflow int    `json:"cashflow"`
 	Qty      int    `json:"qty"`
@@ -848,6 +849,7 @@ type Stake struct {
 	Paid     int    `json:"paid"`
 	Sold     int    `json:"sold"` // shares sold before it, and what they fetched
 	Takings  int    `json:"takings"`
+	Extra    int    `json:"extra,omitempty"` // how many more those sold would have become, had they come to The Good Life
 }
 
 type Roll struct {

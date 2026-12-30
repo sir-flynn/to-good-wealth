@@ -106,6 +106,7 @@ export interface Holding {
   class: string // market cards match on this; for shares, the symbol
   name: string
   price: number // purchase price (per share for shares)
+  paid?: number // for shares brought from The Grind: what they cost in all, since their price is now that of the day they came
   mortgage: number
   cashflow: number // monthly, total for the holding
   qty: number // 1 unless shares
@@ -685,8 +686,8 @@ export interface Ending {
   body: string
   price: number
   turn: number // the last one before it
-  /** Shares kept to the end and what they had cost; shares sold before it and what they fetched. */
-  stakes: { playerId: string; kept: number; paid: number; sold: number; takings: number }[]
+  /** Shares kept to the end and what they had cost; shares sold before it, what they fetched, and how many more they would have become in The Good Life. */
+  stakes: { playerId: string; kept: number; paid: number; sold: number; takings: number; extra?: number }[]
 }
 
 export interface Roll {

@@ -41,7 +41,7 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   On your own turn, before rolling, `invest` and `divest` buy and sell any quantity at today's price (in The Good Life, see What comes with you).
   After 4-7 reports (fewer for two of the first three) the story ends and a new company takes its place. A sound one is bought for 2-3 times its price 55% of the time, for a
   fair price 30% and goes bust 15%; for a shaky one it is 15%, 25% and 60%. Holders are paid, or lose the lot, and `endings` shows
-  each player what holding or selling early was worth. A holder is told until they next roll for themselves, however many turns they miss first.
+  each player what holding or selling early was worth, going by what they really paid (`paid`) and by the 20 that each share would have become (`extra`). A holder is told until they next roll for themselves, however many turns they miss first.
   A stake goes with its owner to The Good Life, where the same companies go on.
 - **Insurance**: on passing the payday on space 8, a player gets a quote for one plan (income, business, home, gadgets or pet) of a kind they
   are not already covered for. It stands until they roll; `insure` takes it. Cover starts at the next payday and lasts six, which is exactly two laps, so

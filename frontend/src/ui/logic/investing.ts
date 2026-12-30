@@ -43,9 +43,10 @@ export function priceMove({ price, reports }: Listing): string {
 
 /** What a player's stake has gained or lost so far. */
 export function stakeLine(stake: Holding, price: number): string {
-  const change = (price - stake.price) * stake.qty
+  const change = price * stake.qty - (stake.paid ?? stake.price * stake.qty)
   const since = change === 0 ? 'the same as you paid' : `${money(Math.abs(change))} ${change > 0 ? 'more' : 'less'} than you paid`
-  return `You hold ${shares(stake.qty)}, bought at ${money(stake.price)} each. They are worth ${money(price * stake.qty)}, ${since}.`
+  const cost = stake.paid ? `which cost you ${money(stake.paid)} in all` : `bought at ${money(stake.price)} each`
+  return `You hold ${shares(stake.qty)}, ${cost}. They are worth ${money(price * stake.qty)}, ${since}.`
 }
 
 const shares = (qty: number) => `${qty.toLocaleString('en-GB')} ${qty === 1 ? 'share' : 'shares'}`
@@ -101,9 +102,10 @@ export function hindsight({ price, stakes }: Ending, myId: string): string[] {
       : `You held on and received ${money(price * mine.kept)}, ${profit === 0 ? 'what you paid' : `${money(Math.abs(profit))} ${profit > 0 ? 'more' : 'less'} than you paid`}.`)
   }
   if (mine.sold > 0) {
-    const missed = price * mine.sold - mine.takings
+    const { extra = 0 } = mine
+    const missed = price * (mine.sold + extra) - mine.takings
     lines.push(missed > 0
-      ? `You sold ${plural(mine.sold, 'share')} early for ${money(mine.takings)}. Waiting would have paid ${money(missed)} more.`
+      ? `You sold ${plural(mine.sold, 'share')} early for ${money(mine.takings)}. Waiting would have paid ${money(missed)} more${extra > 0 ? ', because each share from The Grind became 20 in The Good Life' : ''}.`
       : missed < 0
         ? `You sold ${plural(mine.sold, 'share')} in time for ${money(mine.takings)}. Waiting would have cost you ${money(-missed)}.`
         : `You sold ${plural(mine.sold, 'share')} for ${money(mine.takings)}, the same as waiting would have paid.`)

@@ -32,6 +32,7 @@ func (g *Game) crossOver(p *Player) {
 	for i := range p.Holdings {
 		p.Holdings[i].carry(g.priceToday(&p.Holdings[i]))
 	}
+	g.carrySales(p)
 	p.dropLoan(homeLoanID) // the years at the gate paid it off
 	p.Ring, p.Pos, p.EscapedTurn = ringOuter, 0, g.state.TurnNo
 	p.refresh()
@@ -50,12 +51,22 @@ func (g *Game) crossOver(p *Player) {
 func (h *Holding) carry(today int) {
 	h.Cashflow *= outerIncomeMultiple
 	if h.Kind == kindShares {
+		h.Paid = h.cost()
 		h.Qty *= outerShares
 		h.Worth, h.Price = today, today
 		return
 	}
 	h.Worth = max(h.value(), h.Cashflow*paydaysOfWorth)
 	h.Price, h.Mortgage = h.Worth, 0
+}
+
+// carrySales counts what shares a player sold in The Grind would have become by now, so that what waiting was worth is told truly.
+func (g *Game) carrySales(p *Player) {
+	for _, o := range g.outlooks {
+		if sold := o.sales[p.ID]; sold != nil {
+			sold.Extra = sold.Sold * (outerShares - 1)
+		}
+	}
 }
 
 // settleLoans pays off everything still owed out of the first payday, pound for pound. That always covers it: to leave, a player's passive

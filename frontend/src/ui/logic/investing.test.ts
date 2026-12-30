@@ -22,6 +22,19 @@ it('tells a holder what it was worth', () => {
   expect(hindsight(ending({ stakes: [kept] }), 'bea')).toEqual(['You had no shares in this one.'])
 })
 
+it('goes by what shares from The Grind really cost, and what those sold there would have become', () => {
+  const both = { ...stake, kept: 1000, paid: 1000, sold: 50, takings: 1000, extra: 950 }
+  expect(hindsight(ending({ kind: 'bust', price: 0, stakes: [both] }), 'me')).toEqual([
+    'You held on and lost the £1,000 you put in.',
+    'You sold 50 shares in time for £1,000. Waiting would have cost you £1,000.',
+  ])
+  expect(hindsight(ending({ stakes: [both] }), 'me')).toEqual([
+    'You held on and received £50,000, £49,000 more than you paid.',
+    'You sold 50 shares early for £1,000. Waiting would have paid £49,000 more, because each share from The Grind became 20 in The Good Life.',
+  ])
+  expect(stakeLine(holding({ kind: 'shares', price: 25, qty: 1000, paid: 1000 }), 30)).toBe('You hold 1,000 shares, which cost you £1,000 in all. They are worth £30,000, £29,000 more than you paid.')
+})
+
 it('puts figures and stakes into words', () => {
   const report = { title: '', body: '', price: 20, sales: -8, runway: 1, bosses: -1 as const }
   expect(figures(report).map(({ value }) => value)).toEqual(['Down 8%', '1 month', 'Selling their shares'])

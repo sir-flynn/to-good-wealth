@@ -19,6 +19,9 @@ func (g *Game) addShares(p *Player, card *Card, qty int) string {
 	if i >= 0 {
 		h := &p.Holdings[i]
 		h.Price = roundTo(h.Price*h.Qty+card.Price*qty, h.Qty+qty) / (h.Qty + qty)
+		if h.Paid > 0 {
+			h.Paid += card.Price * qty
+		}
 		h.Qty += qty
 		h.Cashflow += card.Cashflow * qty
 		return h.ID
@@ -41,6 +44,20 @@ func (g *Game) addAsset(p *Player, card *Card) string {
 }
 
 func (g *Game) holdingID() string { return fmt.Sprintf("holding-%d", g.nextID()) }
+
+// cost is what an owner paid for all of it.
+func (h *Holding) cost() int {
+	if h.Paid > 0 {
+		return h.Paid
+	}
+	return h.Price * h.Qty
+}
+
+// letGo takes some away, with their share of what was paid. It rounds up, so that what is left never seems to have been free.
+func (h *Holding) letGo(qty int) {
+	h.Paid = (h.Paid*(h.Qty-qty) + h.Qty - 1) / h.Qty
+	h.Qty -= qty
+}
 
 // value is what similar ones sell for, which may be less than the owner paid.
 func (h Holding) value() int {
@@ -117,7 +134,7 @@ func (g *Game) partWith(p *Player, h *Holding, qty, paid int, how string) {
 	p.pay(paid, "Sold "+name)
 	p.parted(h, qty, paid)
 	h.Cashflow -= h.Cashflow / h.Qty * qty
-	h.Qty -= qty
+	h.letGo(qty)
 	if h.Qty == 0 {
 		p.Holdings = slices.DeleteFunc(p.Holdings, func(o Holding) bool { return o.ID == id })
 	}

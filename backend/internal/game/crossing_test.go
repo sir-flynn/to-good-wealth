@@ -41,6 +41,7 @@ func TestEverythingComesToTheGoodLife(t *testing.T) {
 		equal(t, "is worth", h.Worth, want.worth)
 		equal(t, "counts any gain from today", h.Price, want.worth)
 		equal(t, "how many", h.Qty, want.qty)
+		equal(t, "what shares cost", h.Paid, map[string]int{kindShares: 2_000}[h.Kind])
 		equal(t, "in a hurry", h.Quick, want.quick)
 		equal(t, "its mortgage", h.Mortgage, 0)
 	}
@@ -198,6 +199,29 @@ func TestSharesGoOnInTheGoodLife(t *testing.T) {
 	end := g.state.Endings[len(g.state.Endings)-1]
 	equal(t, "the story ends", end.Name, name)
 	equal(t, "and pays", p.Cash, cash+end.Price*held)
+}
+
+func TestSharesRememberWhatTheyReallyCost(t *testing.T) {
+	g := table(t, 2)
+	p := current(g)
+	l := story(g, 20, 0)
+	id := l.ID
+	do(t, g, p, Action{Type: "invest", CompanyID: id, Qty: 100})
+	do(t, g, p, Action{Type: "divest", CompanyID: id, Qty: 50})
+	p.Holdings = append(p.Holdings, Holding{ID: "mine", Kind: kindBusiness, Qty: 1, Cashflow: 3_000, Plot: at(0)})
+	p.refresh()
+	l.Price = 25
+	g.escapeIfFree(p)
+	equal(t, "gains out here count from today", p.stakeIn(id).Price, 25)
+	equal(t, "but this is what they cost", p.stakeIn(id).Paid, 1_000)
+	do(t, g, p, Action{Type: "invest", CompanyID: id, Qty: 200})
+	equal(t, "with more bought", p.stakeIn(id).Paid, 6_000)
+	do(t, g, p, Action{Type: "divest", CompanyID: id, Qty: 300})
+	do(t, g, p, Action{Type: "quickSale", HoldingID: p.stakeIn(id).ID, Qty: 300})
+	equal(t, "and half sold", p.stakeIn(id).Paid, 3_000)
+	g.publish()
+	equal(t, "what the ending says", g.state.Endings[0].Stakes[0],
+		Stake{PlayerID: p.ID, Kept: 600, Paid: 3_000, Sold: 650, Takings: 1_000 + 600*25, Extra: 50 * 19})
 }
 
 func TestACardMovesThePriceOfSharesOutThere(t *testing.T) {
