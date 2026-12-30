@@ -1,4 +1,6 @@
 import { useEffect, useRef } from 'react'
+import { Beat } from '../../scene/pace/Beat'
+import { PACES } from '../../scene/pace/Pacer'
 import { useSettings } from '../../settings/store'
 import { pieceInfo } from '../info'
 import type { Choice } from './choice'
@@ -25,9 +27,10 @@ export function Preview({ studio, choice }: { studio: Studio | null; choice: Cho
       return () => resized.disconnect()
     }
     const start = performance.now()
+    const beat = new Beat()
     let frame = 0
     const turn = (now: number) => {
-      draw(Math.max(0, now - start) * TURN_PER_MS)
+      if (beat.tick(now, PACES.full) !== null) draw(Math.max(0, now - start) * TURN_PER_MS)
       frame = requestAnimationFrame(turn)
     }
     frame = requestAnimationFrame(turn)

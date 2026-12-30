@@ -30,10 +30,15 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   90%) to the chance that they sell to somebody else, which ends the deal. Otherwise they meet the player 40-80% of the way from the asking price to their
   lowest, or hold firm if they have no room. The player may then buy at the new price or leave it. A discount comes off the deposit first, down to half of it,
   and only the rest comes off the mortgage. The monthly figure stays the same. Against the same play without it, haggling by the clue wins about 57% of games for a sharp player and 65% for a bot. Their lowest price is sent only once the deal is bought or lost (`floor`), or in the log after a haggle that ends in no sale.
+  `haggled` is set by a player's first offer in a game. Until then the page makes offering look as good as buying.
 - **Market**: a buyer pays `mult`% of the asset's `worth` for a class of asset. Any holder may sell; they get offer - mortgage (never below 0).
-- **Company**: with no business of your own, a small one is offered. Otherwise a card for one of yours, drawn for its stage:
+- **Company**: with no business of your own, a small one is offered. Otherwise a card for one of yours that could move up, the one nearest the stock market first, drawn for its stage:
   start-up, growing or listed. Two are offers. *Grow*: pay 25% of its price, and it earns 60% more and is worth half as much again.
   *Ring the bell*: float it for twice its price (60,000 to 300,000) in cash and a "Rang the bell" stamp, keeping its income.
+  A business with something wrong cannot be floated, and one that is staying small for VAT is not asked to grow. If none could move up, the card may be for any of them.
+  The two offers and everything else take turns, so an offer is never more than two landings away. Only the very first card may be either.
+  With this, the milder second redundancy and the outing after a long wait (both below), bots leave The Grind after 41.1 turns on average with two players (42.3 before, over 9,000 games) and 35.3 with four (35.8, over 3,000),
+  which is 2.9% sooner (2.1 to 3.7%, counting each table once) and 1.3% (0.3 to 2.3%). Fewer than 1 in 2,000 never get out, before or after. A company is floated 0.36 and 0.22 times for each player (0.25 and 0.18). `go test -tags balance ./internal/game -run HowLongTheGrindLasts -v -timeout 60m` measures it.
   The rest just happen: windfalls, costs, lost income and, for a start-up, closing down, which ends its debts too.
 - **Investor reports** (Stock market on the screens): three companies are always open to investors. Each time round the table one of them, in turn, publishes a
   report. Its headline moves the share price (up 8-30% or down 5-25%) and says little else. Its figures (sales, months of cash left, what
@@ -85,6 +90,7 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   the game (`paid`). The state then splits the pot into own money, employer's money and growth, and gives what each payday would have been
   had the player started at the first payday, or five paydays later.
 - **Splurge**: a real place we love. Optional: go (pay, gain that place's stamp) or stay in (nothing).
+  After 12 turns in The Grind without one on offer, the next landing that would ask nothing brings one: a payday that paid, or a market whose buyer wants nothing anybody has.
 - **Residency**: 35% of splurges, for anyone not already living in a hotel, are an offer to stay in one that is not on the board. It is the cheapest room
   (£400 to £650 a night, set for each hotel) for 2 to 10 nights a month, about 40-70% of salary. Moving in pays the first month and gains the stamp.
   From the second payday the bill is a monthly expense, so it can hold a player back from The Good Life. Each payday, the month either leads to a
@@ -193,6 +199,7 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   `gift` is what the cause gets: £125 for every £100. Passing costs nothing. The card tells anybody who owes the bank or One Question Loans that clearing it first is a good answer too.
 - **Baby**: +1 child (max 3) adding `perChild` expense a month.
 - **Redundancy**: pay one month of total expenses, less any hotel bill, hobby or tax in instalments, and miss 2 turns.
+  Within two laps (six paydays) of the last time, it is half of that and 1 turn, and the card says so. Quotes for insurance allow for it.
 - **Loans**: on your own turn (roll or card phase) `borrow` in 1,000s. The bank lends first, at 10% a month (at the opening interest rate and credit score), only while monthly cashflow would stay >= 0 with rates at their highest and a credit score one band lower.
   Where the bank stops, One Question Loans begins (see below). Repay either in 1,000s; other loans in full only (which removes their monthly payment).
   A compulsory cost you cannot cover is borrowed from the bank automatically (rounded up to 1,000s).
@@ -436,7 +443,7 @@ who pays `100 + (mult - 100) / 2`% of its worth, less any mortgage, and never ca
   Each of the four comes once, and one of them needs a partner. The adviser with a plain office also claims the lower rate, 18% on up to £1m of gains, for a business that came with you or has been yours for eight paydays.
 - **A clever arrangement** brings half a payday at once, for a fifth of that. Whether it fails is drawn there and then, six times in ten, and nobody is told. Three to six paydays later the Ministry has read it: it stands, or the player pays the
   tax, the interest and 30% more, and loses 4 points of their name. One that would have failed after the game comes out in the finale. The words give it away, and nothing else does. At most two in a game.
-- **Hiding it** is evasion, and what it says afterwards calls it a crime in one plain sentence. Not declaring brings 45% of a best payday at once. That anybody said yes is as plain to the table as any other answer. What is hidden, what it would cost and
+- **Hiding it** is evasion, and what it says afterwards calls it a crime in one plain sentence. Not declaring brings 45% of a best payday at once. That anybody said yes is as plain to the table as any other answer. What it all comes to, what it would cost and
   whether the Ministry has asked are only in `Mine` (`hidden`). At each payday it asks 15% of the time, or 25% once the player has their dream, by a private letter. At the payday after that it looks, and takes the tax, interest and the real penalty for conduct:
   70% if it was deliberate, or 100% if it was covered up too. That costs 6 points of their name, or 12, in public (`tax-named`), where the tax is over £50,000. At most two are offered in a game, and a business split on paper in The Grind may come on top.
 - **Owning up**: `tellMinistry`, on your own turn with or without a card, costs the tax, interest and 20% (30% if covered up) with nothing off your name, or 35% (50%) and 4 points once the Ministry has asked. `hidden.points` and `hidden.laterPoints` say so beforehand, and every letter that takes points off a name says how many. It is on the balance sheet, beside your money and, once it has asked,
@@ -683,11 +690,16 @@ Rematches should not tell the same stories. The server remembers what the table 
 - Over 150 tables and a rematch at each, with two and four players: no company comes twice in a game (26 and 15% did), a rematch brings back none of the big deals in The Grind (25 and 44% did), 0 and 3% of those in
   The Good Life (24 and 37%), 51 and 31% of the companies (all of them) and 9 and 12% of the problems (23 and 25%). `go test -tags balance ./internal/game -run HowOftenCardsRepeat -v` measures it.
 
+## The start of a turn
+A turn opens with at most three pieces of news, the most urgent first: what is told only once, then what changes this turn, then what brought or cost the player something, and last how older choices turned out. The rest is behind
+one line ("4 more pieces of news"). Letters from the Ministry and anything to decide are never folded away. Each letter takes the place of one piece of news, and everything to decide takes the place of one between them, but at least one piece of news
+always shows. A verdict, and an event in the papers that is coming or has just arrived, are told on one turn only, so they are always in view, however many there are. Advice waits for a turn with less to read.
+
 ## Away from the table
 - **Pausing**: anybody may ask, and the game pauses once everybody connected has agreed. Nothing moves and no clock runs until somebody resumes it, which anybody may do, or for 30 minutes at most.
 - **Dropping out**: the table waits up to 2 minutes 30 seconds in all, while anybody is there to wait, for a player who loses their connection, then 20 seconds each time they drop again. Everybody sees
   the wait counting down. After that the server makes their moves, which never spend by choice, until they are back.
-- **Coming back**: `missed` holds the turns taken for them, the offers passed on for them by name, the tax sent for them, and their cash before and after. It stays until they next roll.
+- **Coming back**: `missed` holds the turns taken for them, the offers passed on for them by name, the tax sent for them, their cash before and after, and the three biggest reasons it changed (`reasons`, added up by what each was for). It stays until they next roll.
 - **Cash**: `cashMoves` holds the last eight changes to each player's cash, each with its reason. `toward` marks an insurance claim or a forced loan
   that went straight to the cost after it, so the two can be shown as one change.
 

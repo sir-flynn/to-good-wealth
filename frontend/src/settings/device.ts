@@ -1,4 +1,4 @@
-import type { Level } from './levels'
+import type { Level, Quality } from './levels'
 
 export interface Device {
   renderer: string // GPU name, empty when the browser hides it
@@ -18,6 +18,9 @@ const FOUR_K = 3840 * 2160
 
 /** Drawing on the processor, where smoothing edges costs half as much again. */
 export const drawsInSoftware = () => SOFTWARE.test(rendererName())
+
+/** The strongest graphics chip in a laptop is also the hottest, so only somebody who chose the top level gets it asked for. */
+export const chipFor = (chosen: Quality): WebGLPowerPreference => (chosen === 'ultra' ? 'high-performance' : 'default')
 
 /** A sensible place for Auto to start; measured frame time corrects it from there. */
 export function guessLevel(device: Device): Level {

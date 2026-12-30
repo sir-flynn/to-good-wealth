@@ -20,6 +20,9 @@ func (p *Player) payToward(change int, why, source string) {
 		return
 	}
 	p.Cash += change
+	if !p.Connected {
+		p.Missed.note(change, why)
+	}
 	p.CashMoves = append(p.CashMoves, CashMove{Change: change, Why: why, Toward: source})
 	if extra := len(p.CashMoves) - maxCashMoves; extra > 0 {
 		p.CashMoves = slices.Delete(p.CashMoves, 0, extra)

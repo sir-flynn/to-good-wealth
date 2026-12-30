@@ -58,14 +58,15 @@ func (g *Game) hazards(p *Player, pl plan) (found []hazard, spaces int) {
 	c := content()
 	switch pl.Kind {
 	case planIncome:
-		return []hazard{{1, p.redundancyCost()}}, 1
+		return p.jobHazards(), 1
 	case planBusiness:
-		owned := p.businesses()
-		for _, h := range owned {
+		due, rising := p.nextInBusiness()
+		for _, h := range due {
 			events := slices.DeleteFunc(slices.Clone(c.company), func(e companyEvent) bool { return e.Stage != h.Stage })
+			chance := chanceOfNews(events, rising) / float64(len(due))
 			for _, e := range events {
 				if e.Effect == effectCost && slices.Contains(pl.Covers, e.Title) {
-					found = append(found, hazard{1 / float64(len(events)*len(owned)), tens(h.Price * e.Percent / 100)})
+					found = append(found, hazard{chance, tens(h.Price * e.Percent / 100)})
 				}
 			}
 		}
@@ -79,6 +80,21 @@ func (g *Game) hazards(p *Player, pl plan) (found []hazard, spaces int) {
 		}
 	}
 	return found, 3
+}
+
+// jobHazards is what losing a job would cost on each of the two laps that cover lasts, and how likely each cost is. Soon after the last
+// time it is only half. A quote comes at one payday and its cover begins at the next, and losing a job on the first lap halves the second.
+func (p *Player) jobHazards() []hazard {
+	half := landingChance
+	if p.shaken > shakenPaydays-3 {
+		half = 1
+	}
+	if p.shaken > 1 {
+		half++
+	}
+	half /= 2
+	cost := p.redundancyCost()
+	return slices.DeleteFunc([]hazard{{1 - half, cost}, {half, cost / 2}}, func(h hazard) bool { return h.chance == 0 })
 }
 
 func payout(loss, excess, limit int) int { return min(limit, max(0, loss-excess)) }

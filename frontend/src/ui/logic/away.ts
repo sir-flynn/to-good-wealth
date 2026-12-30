@@ -1,5 +1,6 @@
 import { money } from '../../net/money'
-import type { Missed, Player } from '../../net/protocol'
+import type { CashReason, Missed, Player } from '../../net/protocol'
+import { signedMoney } from './signedMoney'
 import { listOf, plural } from './words'
 
 const MOVING_ON = 5 // seconds; the server takes less than this between the moves it makes for somebody
@@ -29,8 +30,12 @@ export function isPlayedFor({ missed }: Player, seconds: number | null): boolean
   return seconds === null || (begun && seconds <= MOVING_ON)
 }
 
+/** What moved their cash most while they were away: "Mostly that was The boiler (-£4,200) and Payday (+£900)." */
+const whyIt = (reasons: CashReason[]) =>
+  reasons.length === 0 ? '' : ` ${reasons.length === 1 ? 'That was' : 'Mostly that was'} ${listOf(reasons.map(({ change, why }) => `${why} (${signedMoney(change)})`))}.`
+
 /** What a player hears when they are back. */
-export function missedNews({ turns, offers, more = 0, settled = [], tax = 0, vat, before, after }: Missed): string[] {
+export function missedNews({ turns, offers, more = 0, settled = [], tax = 0, vat, before, after }: Missed, reasons: CashReason[] = []): string[] {
   const named = more > 0 ? [...offers, `${more} more`] : offers
   return [
     turns > 0 ? `${plural(turns, 'turn was', 'turns were')} taken for you.` : '',
@@ -38,6 +43,6 @@ export function missedNews({ turns, offers, more = 0, settled = [], tax = 0, vat
     settled.length > 0 ? `${listOf(settled)} took you to court, and it was settled for you.` : '',
     vat ? 'Your businesses were registered for VAT for you, because it was due.' : '',
     tax > 0 ? `The Ministry was answered for you, for ${money(tax)}.` : '',
-    before === after ? 'Your cash has not changed.' : `Your cash went from ${money(before)} to ${money(after)}.`,
+    before === after ? 'Your cash has not changed.' : `Your cash went from ${money(before)} to ${money(after)}.${whyIt(reasons)}`,
   ].filter(Boolean)
 }

@@ -165,6 +165,7 @@ func TestGrowingAndFloatingABusinessAreFollowed(t *testing.T) {
 	do(t, g, p, Action{Type: "buy"})
 	want := 0
 	for _, next := range []companyEvent{{Effect: effectGrow}, {Effect: effectFloat}} {
+		p.lastNews = newsNone // as if other news had come between the two
 		stack(t, g.decks.company[p.Holdings[0].Stage], func(e companyEvent) bool { return e.Effect == next.Effect })
 		g.landCompany(p)
 		card := g.state.Card

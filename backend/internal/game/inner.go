@@ -25,6 +25,7 @@ const (
 // innerPayday returns what came in or went out, because settling a negative payday can change the monthly figures.
 func (g *Game) innerPayday(p *Player) int {
 	g.monthOfHobby(p)
+	p.shaken = max(0, p.shaken-1)
 	month := g.monthOfCover(p)
 	flow, till := month.Cashflow, p.vatInTill()
 	defer g.agePension(p, true, month.Pension)
@@ -56,7 +57,7 @@ func (g *Game) landInner(p *Player, paid int) {
 	case kindOpportunity:
 		g.state.Phase = phaseChoose
 	case kindPayday:
-		if paid >= 0 && g.meet(p, paid) {
+		if paid >= 0 && (g.meet(p, paid) || g.treat(p, paid)) {
 			return
 		}
 		card := momentCard(kind, "payday")
@@ -68,7 +69,7 @@ func (g *Game) landInner(p *Player, paid int) {
 	case kindMarket:
 		offer := g.decks.market.draw()
 		buyer := Card{Kind: kind, Title: offer.Title, Body: offer.Body, Class: offer.Class, Mult: offer.Mult}
-		if !g.approached(p, buyer) {
+		if !g.approached(p, buyer) && !(g.unwanted(buyer) && g.treat(p, 0)) {
 			g.show(p, buyer)
 		}
 	case kindCompany:
@@ -77,8 +78,7 @@ func (g *Game) landInner(p *Player, paid int) {
 		if g.offerResidency(p, 0) || g.offerHobby(p) {
 			return
 		}
-		place := g.drawSplurge(p)
-		g.show(p, Card{Kind: kind, Title: place.Name, Body: outingBody(place), Place: &place, Cost: outingCost(place)})
+		g.offerOuting(p, 0)
 	case kindGiving:
 		g.offerGiving(p, "giving")
 	case kindBill:
@@ -147,12 +147,16 @@ func (p *Player) redundancyCost() int {
 }
 
 func (g *Game) landRedundancy(p *Player) {
-	card, turns := momentCard(kindRedundancy, "redundancy"), turnsMissed
-	if p.use(learntFriends) {
+	card, turns, cost := momentCard(kindRedundancy, "redundancy"), turnsMissed, p.redundancyCost()
+	switch {
+	case p.shaken > 0: // which is one turn already, so friends keep for another time
+		card, turns, cost = momentCard(kindRedundancy, "redundancyAgain"), turnsMissedAgain, cost/2
+	case p.use(learntFriends):
 		card, turns = momentCard(kindRedundancy, "redundancyWithFriends"), turnsMissed-1
 	}
+	p.shaken = shakenPaydays
 	p.tight.redundant = g.state.TurnNo
-	card.Cost = p.redundancyCost()
+	card.Cost = cost
 	p.SkipTurns, p.SkipWhy = turns, missesRedundancy
 	g.log(p.ID, fmt.Sprintf("%s was made redundant.", p.Name))
 	card.Covered = g.claim(p, kindRedundancy, card.Cost)

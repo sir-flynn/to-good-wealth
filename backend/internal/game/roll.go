@@ -41,6 +41,7 @@ func (g *Game) roll(p *Player, count int) error {
 	g.state.LastRoll, p.Rolled = throw, g.state.TurnNo
 	g.log(p.ID, fmt.Sprintf("%s rolled %d.", p.Name, total))
 	if p.Ring == ringInner {
+		p.sinceTreat++
 		g.moveInner(p, total)
 	} else {
 		g.moveOuter(p, total)

@@ -1,10 +1,16 @@
 package game
 
-import "slices"
+import (
+	"cmp"
+	"slices"
+)
 
 // offersNamed is how many of the offers somebody missed they are told by name. A table may play on without them for ever, so the rest are
 // only counted.
 const offersNamed = 3
+
+// reasonsNamed is how many of the reasons their cash changed they are told.
+const reasonsNamed = 3
 
 // SetConnected marks a player as present or away, and keeps what they miss in between. It never affects the rules.
 func (g *Game) SetConnected(id string, on bool) {
@@ -16,7 +22,7 @@ func (g *Game) SetConnected(id string, on bool) {
 	switch {
 	case g.state.Phase == phaseOver:
 		if on && p.Missed != nil {
-			p.Missed.After = p.Cash
+			p.Missed.back(p.Cash)
 		}
 		g.lookedAway(id)
 	case !g.inPlay():
@@ -25,7 +31,7 @@ func (g *Game) SetConnected(id string, on bool) {
 	case on && p.Missed != nil && !p.Missed.any():
 		p.Missed = nil
 	case on && p.Missed != nil:
-		p.Missed.After = p.Cash
+		p.Missed.back(p.Cash)
 	}
 }
 
@@ -37,9 +43,46 @@ func (p *Player) startMissing() {
 	p.Missed = &Missed{Offers: []string{}, Before: p.Cash, After: p.Cash}
 }
 
-func (m *Missed) any() bool {
-	return m.VAT || m.Tax > 0 || m.Turns > 0 || len(m.Offers) > 0 || len(m.Settled) > 0
+// note keeps a change in the cash of somebody who may be away, together with the others for the same reason.
+func (m *Missed) note(change int, why string) {
+	if m == nil {
+		return
+	}
+	if m.changes == nil {
+		m.changes = map[string]int{}
+	}
+	m.changes[why] += change
 }
+
+// much grows with everything there is to tell.
+func (m *Missed) much() int {
+	n := m.Turns + len(m.Offers) + m.More + len(m.Settled) + m.Tax
+	if m.VAT {
+		n++
+	}
+	return n
+}
+
+// back settles what somebody is told once they return: the cash they have now, and what moved it most.
+func (m *Missed) back(cash int) {
+	if m.much() == m.told {
+		return // they only dropped for a moment, and what they have done since is their own
+	}
+	m.told = m.much()
+	m.After, m.reasons = cash, nil
+	for why, change := range m.changes {
+		if change != 0 {
+			m.reasons = append(m.reasons, CashMove{Change: change, Why: why})
+		}
+	}
+	size := func(c CashMove) int { return max(c.Change, -c.Change) }
+	slices.SortFunc(m.reasons, func(a, b CashMove) int {
+		return cmp.Or(cmp.Compare(size(b), size(a)), cmp.Compare(a.Why, b.Why))
+	})
+	m.reasons = m.reasons[:min(len(m.reasons), reasonsNamed)]
+}
+
+func (m *Missed) any() bool { return m.much() > 0 }
 
 // PlayFor makes the neutral move for a person who is not making their own. If they are away, it is noted for when they are back.
 func (g *Game) PlayFor(id string) error {

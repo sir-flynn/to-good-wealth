@@ -45,7 +45,7 @@ func TestOwningUpCostsLeastBeforeAnybodyAsks(t *testing.T) {
 		equal(t, "and a little of their name", p.Fame.Reputation, name+toldLatePoints)
 		equal(t, "as they were told", strings.HasSuffix(p.Taxes.News.Body, "Your reputation goes down by 4."), true)
 		equal(t, "and everybody else", strings.Contains(snapshot(t, g), "come and see. Reputation -4."), true)
-		equal(t, "over", g.Mine(p.ID) == nil, true)
+		equal(t, "over", g.Mine(p.ID).Hidden == nil, true)
 		refused(t, g.Apply(p.ID, Action{Type: "tellMinistry"}))
 	}
 	g, p := hiding(t, 0)

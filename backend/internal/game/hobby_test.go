@@ -164,8 +164,15 @@ func TestFriendsHalveARedundancyOnce(t *testing.T) {
 	g, p := finished(t, "choir")
 	g.landRedundancy(p)
 	equal(t, "turns", p.SkipTurns, 1)
+	p.shaken = 0 // long after
 	g.landRedundancy(p)
 	equal(t, "turns the next time", p.SkipTurns, turnsMissed)
+
+	g, p = finished(t, "choir")
+	p.shaken = 1
+	g.landRedundancy(p)
+	equal(t, "soon after the last", p.SkipTurns, turnsMissedAgain)
+	equal(t, "friends keep for another time", p.knows(learntFriends), true)
 }
 
 func TestWhatHobbiesGive(t *testing.T) {

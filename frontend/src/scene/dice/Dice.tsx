@@ -7,6 +7,7 @@ import { useGame } from '../../net/store'
 import { useQuality } from '../../settings/quality'
 import { useSettings } from '../../settings/store'
 import { DICE_DECK } from '../layout'
+import { useMoving } from '../pace/useMoving'
 import { DICE_MS } from '../timing'
 import { buildDie } from './dieGeometry'
 import { dicePose } from './dicePose'
@@ -27,6 +28,7 @@ export function Dice() {
   const seq = roll?.seq ?? 0
   // the throw on the table when the page opens has already landed
   const thrown = useRef({ seq, elapsed: DICE_MS })
+  const tell = useMoving('dice')
 
   useFrame((_, delta) => {
     if (!group.current || !roll) return
@@ -34,6 +36,7 @@ export function Dice() {
     if (now.seq !== seq) thrown.current = { seq, elapsed: useSettings.getState().reducedMotion ? DICE_MS : 0 }
     else now.elapsed = Math.min(DICE_MS, now.elapsed + Math.min(delta, 0.1) * 1000)
     const t = thrown.current.elapsed / DICE_MS
+    tell(t < 1)
     group.current.children.forEach((die, i) => {
       dicePose(seq, i, roll.dice.length, roll.dice[i], t, die.position, die.quaternion)
     })

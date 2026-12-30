@@ -17,8 +17,8 @@ export type CardKind =
 export type PlaceCategory = 'restaurant' | 'hotel' | 'bar' | 'club' | 'harbour' | 'airfield' | 'store' | 'landmark'
 
 export const PIECES = [
-  'roadster', 'camper', 'scooter', 'vintage-racer', 'golf-buggy', 'austere-merton', 'ferocci', // on the road
-  'yacht', 'sailing-boat', 'speedboat', 'seaplane', 'swan-pedalo', // on the water
+  'roadster', 'camper', 'scooter', 'vintage-racer', 'golf-buggy', 'austere-merton', 'ferocci', 'voltaire', // on the road
+  'yacht', 'sailing-boat', 'speedboat', 'seaplane', 'swan-pedalo', 'windhover', // on the water
   'jet', 'helicopter', 'balloon', 'paper-plane', // in the air
   'greyhound', 'horse', 'flamingo', 'suitcase', 'top-hat', 'piano', // characters and keepsakes
 ] as const
@@ -279,6 +279,7 @@ export interface Player {
   skipTurns: number
   rolled?: number // the last turn on which they rolled for themselves, so had read what was new
   skipWhy?: MissedWhy // while there are turns to miss
+  haggled?: boolean // they have made a seller an offer in this game
   boostTurns: number
   /** Gifts people have yet to remember. Each halves one answer that loses 4 or more, once this player has their dream. */
   goodwill?: number
@@ -518,6 +519,8 @@ export interface TaxReturn {
 /** What becomes of what somebody built: it is kept running, handed on or given away. */
 export type LastChoice = 'running' | 'handed' | 'given'
 
+export interface CashReason { change: number; why: string }
+
 /** What only this player may see. It comes beside the state, never in it. */
 export interface Mine {
   evidence?: Record<string, string> // what they kept, by the id of the grounds or the case
@@ -526,6 +529,7 @@ export interface Mine {
   arrival?: string // on arriving in The Good Life, what they brought that nobody else knows about
   sleeping?: Sleeping // a month they could not pay for, and what they did about it
   letters?: number // goes up whenever their letters from the Ministry change. The letters are sent when asked for
+  reasons?: CashReason[] // why their cash changed while they were away, biggest first, once they are back. At most 3
 }
 
 /** The table sees none of this. Going home is the action `goHome`. */

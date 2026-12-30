@@ -45,7 +45,7 @@ describe('something to mend', () => {
 
   it('gives every answer its price, and says what is missing', () => {
     const page = words(panel(roof(), owner(50_000)))
-    for (const part of ['Flat £90,000 a payday', 'Mend the roof. £80,000, £30,000 short', 'Paint the ceiling. £40,000', 'Leave it. Free']) expect(page).toContain(part)
+    for (const part of ['Flat £90,000 a payday', 'Mend the roof. £80,000, £30,000 short', 'Paint the ceiling. £40,000, leaves you £10,000', 'Leave it. Free']) expect(page).toContain(part)
     expect(page.match(/Leave it/g)).toHaveLength(1)
   })
   it('says how it turned out, and has nothing more to press', () => {

@@ -7,6 +7,7 @@ import { bronzeFor } from '../board/bronze'
 import type { BoardMaterials } from '../board/materials'
 import { Label } from '../labels/Label'
 import { GLOBE, type Vec3 } from '../layout'
+import { useMoving } from '../pace/useMoving'
 import { useBoard } from '../store'
 import { useTextures } from '../textures/sets'
 import { facing } from './globeMath'
@@ -19,6 +20,8 @@ import { useFocus } from './useFocus'
 const LABEL_AT: Vec3 = [GLOBE.position[0], GLOBE.centre + GLOBE.radius + 0.42, GLOBE.position[2]]
 const DRIFT = 0.045
 const TURN_SPEED = 2.6
+/** Radians from where it is going. Further than its drift ever leaves it, so that drifting is not taken for turning. */
+const TURNED = 0.03
 const X = new Vector3(1, 0, 0)
 const Y = new Vector3(0, 1, 0)
 const TILT = new Quaternion().setFromAxisAngle(X, 0.45)
@@ -35,6 +38,7 @@ export function Globe({ materials }: { materials: BoardMaterials }) {
   const onTheBoard = useBoard(s => s.viewing === null)
   const ball = useRef<Group>(null)
   const yaw = useRef(LONDON_YAW)
+  const tell = useMoving('globe')
   const { globe } = useTextures(surface)
   const material = useMemo(() => createGlobeMaterial(surface, globe), [surface, globe])
   useEffect(() => () => material.dispose(), [material])
@@ -53,6 +57,7 @@ export function Globe({ materials }: { materials: BoardMaterials }) {
       if (!reducedMotion) yaw.current += delta * DRIFT
       goal.setFromAxisAngle(Y, yaw.current).premultiply(TILT)
     }
+    tell(ball.current.quaternion.angleTo(goal) > TURNED)
     ball.current.quaternion.slerp(goal, reducedMotion ? 1 : 1 - Math.exp(-TURN_SPEED * Math.min(delta, 0.1)))
   })
 

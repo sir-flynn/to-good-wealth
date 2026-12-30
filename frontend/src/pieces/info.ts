@@ -12,11 +12,13 @@ export const pieceInfo: Record<PieceId, PieceInfo> = {
   'golf-buggy': { name: 'Golf buggy', group: 'road', motion: 'drive' },
   'austere-merton': { name: 'Austere Merton', group: 'road', motion: 'drive' },
   ferocci: { name: 'Ferocci', group: 'road', motion: 'drive' },
+  voltaire: { name: 'Voltaire', group: 'road', motion: 'fly' }, // electric, and takes to the air
   yacht: { name: 'Yacht', group: 'water', motion: 'glide' },
   'sailing-boat': { name: 'Sailing boat', group: 'water', motion: 'glide' },
   speedboat: { name: 'Speedboat', group: 'water', motion: 'glide' },
   seaplane: { name: 'Seaplane', group: 'water', motion: 'fly' },
   'swan-pedalo': { name: 'Swan pedalo', group: 'water', motion: 'glide' },
+  windhover: { name: 'Windhover', group: 'water', motion: 'glide' }, // a racing yacht on foils
   jet: { name: 'Private jet', group: 'air', motion: 'fly' },
   helicopter: { name: 'Helicopter', group: 'air', motion: 'fly' },
   balloon: { name: 'Hot-air balloon', group: 'air', motion: 'fly' },
