@@ -1,31 +1,24 @@
-import type { GameState, Player, Score } from '../../net/protocol'
-import { listOf, plural } from './words'
+import type { GameState, Player } from '../../net/protocol'
+import { plural } from './words'
 
-type Ending = Pick<GameState, 'closing' | 'players'>
+type Ending = Pick<GameState, 'closing'>
 
-const anyGrinding = ({ players }: Ending) => players.some(({ ring }) => ring === 'inner')
+export const DOOR_ROUNDS = 5 // left, when anybody still in The Grind may walk out of it
+const LAST_SUITS = 4 // left, in the last round that a lawsuit can start in
 
-export function isLastRound(state: Ending): boolean {
-  const { closing } = state
-  return Boolean(closing) && (closing!.most <= 1 || (closing!.least <= 1 && !anyGrinding(state)))
-}
+export const isLastRound = ({ closing }: Ending): boolean => Boolean(closing) && closing!.left <= 1
+
+/** Whether everybody now sees only their own points. */
+export const isSealed = ({ closing }: Ending): boolean => Boolean(closing?.sealed)
 
 /** How long there is to go, short enough for a line that is always in view. */
 export function roundsLeft(state: Ending): string {
-  const { closing } = state
-  if (!closing) return ''
-  if (isLastRound(state)) return 'Last round'
-  const { least, most } = closing
-  if (!anyGrinding(state) || least === most) return `${plural(least, 'round')} left`
-  return least > 1 ? `${least} to ${most} rounds left` : `Up to ${most} rounds left`
+  if (!state.closing) return ''
+  return isLastRound(state) ? 'Last round' : `${plural(state.closing.left, 'round')} left`
 }
 
-/** The most rounds that can still begin before the end. */
-export function roundsToCome(state: Ending): number {
-  const { closing } = state
-  if (!closing) return Infinity
-  return (isLastRound(state) ? 1 : anyGrinding(state) ? closing.most : closing.least) - 1
-}
+/** The rounds that have still to begin before the end. */
+export const roundsToCome = ({ closing }: Ending): number => (closing ? Math.max(0, closing.left - 1) : Infinity)
 
 /** The most turns this player can still have before the end, counting one under way. */
 export function turnsLeft(state: GameState, me: Player): number {
@@ -37,6 +30,9 @@ export function turnsLeft(state: GameState, me: Player): number {
   return Math.max(0, later + (at(me.id) > at(turnId) ? 1 : 0) - me.skipTurns)
 }
 
+/** Turns this player has yet to roll for. A turn whose card is on the table has been rolled for already. */
+export const rollsLeft = (state: GameState, me: Player): number => turnsLeft(state, me) - (state.turnId === me.id && state.phase !== 'roll' ? 1 : 0)
+
 /** Whether this player has a turn still to come, in the last round. */
 export function lastTurn(state: GameState, me: Player): string | null {
   if (!isLastRound(state)) return null
@@ -44,10 +40,23 @@ export function lastTurn(state: GameState, me: Player): string | null {
   return turnsLeft(state, me) > 0 ? 'Last round. You have one more turn.' : 'Last round. You have had your last turn.'
 }
 
+/** What is different about this round of the countdown, if anything is. */
+export function stageNews(state: GameState, me: Player): string | null {
+  const { closing, players } = state
+  const last = lastTurn(state, me)
+  if (last || !closing) return last
+  if (closing.sealed) return 'The standings are sealed. From here on you see only your own points.'
+  const court = me.ring === 'outer' && players.length > 1
+  if (court && closing.left === LAST_SUITS) return 'This is the last round to start a lawsuit.'
+  if (court && closing.left === LAST_SUITS + 1) return 'Next round is the last to start a lawsuit.'
+  return null
+}
+
 const ORDINALS = ['1st', '2nd', '3rd', '4th', '5th', '6th']
 
-/** "1st of 3" */
-export function placeOf({ scores = [] }: GameState, id: string): string {
+/** "1st of 3", or nothing while the standings are sealed. */
+export function placeOf({ scores = [], closing }: Pick<GameState, 'scores' | 'closing'>, id: string): string {
+  if (closing?.sealed) return ''
   return `${ORDINALS[scores.findIndex(({ playerId }) => playerId === id)] ?? 'last'} of ${scores.length}`
 }
 
@@ -59,27 +68,8 @@ export const onMyNewDream = ({ phase, card, turnId, waiting }: GameState, me: Pl
 export const dreamJustWon = ({ players, turnNo }: GameState, me: Player, seen: string[]): Player | undefined =>
   players.find(({ id, dreamTurn }) => id !== me.id && dreamTurn && turnNo - dreamTurn <= players.length && !seen.includes(id))
 
-/** What settled it between two players on the same points, in the order the server looks at them. */
-function decider(first: Score, next: Score): string {
-  if (first.reputation !== next.reputation) return 'the better reputation'
-  return (first.dreamTurn || Infinity) < (next.dreamTurn || Infinity) ? 'the earlier dream' : 'the most cash'
-}
+export const COUNTDOWN = 'countdown' // among what has been seen
 
-/**
- * Why the game went the way it did: the points, a tie, or somebody overtaking the first to their dream. It goes by the scores, since they
- * still hold whoever has left the final screen.
- */
-export function whyWon(state: GameState, myId: string): string | null {
-  const [first, next] = state.scores ?? []
-  if (!first || !next) return null
-  const nameOf = ({ playerId, name }: Score) => (playerId === myId ? 'you' : name)
-  if (first.total === next.total) {
-    const level = state.scores!.filter(({ total }) => total === first.total).map(nameOf)
-    return `The most points wins. ${listOf(level).replace(/^you/, 'You')} were level, and ${decider(first, next)} settled it.`
-  }
-  const pioneer = state.scores!.find(({ playerId }) => playerId === state.closing?.firstId)
-  const passed = pioneer && pioneer !== first ? `${pioneer.playerId === myId ? 'You were' : `${pioneer.name} was`} first to a dream, but the most points wins.` : 'The most points wins.'
-  const mine = state.scores!.find(({ playerId }) => playerId === myId)
-  const rest = mine && mine !== first ? `You came ${placeOf(state, myId)}, with ${mine.total}.` : `${next.name} came next, with ${next.total}.`
-  return `${passed} ${rest}`
-}
+/** A countdown that no dream began, in its first two rounds, if this player has yet to be told. */
+export const clockJustStarted = ({ closing }: GameState, seen: string[]): boolean =>
+  Boolean(closing?.why && closing.why !== 'dream' && closing.left >= (closing.total ?? 0) - 1) && !seen.includes(COUNTDOWN)

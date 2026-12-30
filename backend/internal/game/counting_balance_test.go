@@ -84,8 +84,8 @@ func playCounted(t *testing.T, seed uint64, players int, h habit) countedGame {
 			}
 		}
 		known := p.hasDream()
-		if c := g.state.Closing; c != nil && c.Most != round && len(g.state.Scores) > 0 {
-			round, leader = c.Most, g.state.Scores[0].PlayerID
+		if c := g.state.Closing; c != nil && c.Left != round && len(g.state.Scores) > 0 {
+			round, leader = c.Left, g.state.Scores[0].PlayerID
 		}
 		must(t, g.Apply(id, a))
 		if p.Cash < 0 {

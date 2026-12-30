@@ -126,7 +126,7 @@ describe('the list', () => {
 })
 
 describe('near the end', () => {
-  const last = { least: 1, most: 1, firstId: 'me', worth: { freedom: 20, stamp: 3, reputation: 40 } } as GameState['closing']
+  const last = { left: 1, firstId: 'me', worth: { freedom: 20, stamp: 3, reputation: 40 } } as GameState['closing']
   const owner = (turns: number): Player => ({ ...known(0), relying, next: { ...next, in: turns, cost: 2_400_000 } })
   const all = (me: Player, now: GameState) => [words(markup(<CountingOnYou state={now} me={me} />)), words(markup(<WhoCounts state={now} player={me} />)), nextInLine(now, me)?.when ?? '', problemAhead(now, me) ?? ''].join(' ')
   it('promises no problem that the game will not last long enough to bring', () => {
@@ -144,12 +144,12 @@ describe('near the end', () => {
     const waiting = state([player({ id: 'bea' }), me], { phase: 'roll', turnId: 'bea', closing: last })
     expect(all(me, waiting)).toContain('Next problem, next turn')
     const two = owner(2)
-    expect(all(two, state([two], { phase: 'roll', closing: { ...last!, least: 2, most: 2 } }))).toContain('Next problem, next turn')
+    expect(all(two, state([two], { phase: 'roll', closing: { ...last!, left: 2 } }))).toContain('Next problem, next turn')
   })
   it('leaves it out of the news of a dream bought on the last turn', () => {
     const me = owner(2)
     const scores = [{ playerId: 'me', name: 'Marlowe', total: 120, dream: 60, freedom: 20, stamps: 0, reputation: 40, dreamTurn: 9 }] as unknown as GameState['scores']
-    const facts = (left: number) => forTheBuyer(state([me], { closing: { ...last!, least: left, most: left }, scores }), me).map(({ words: line }) => line).join(' ')
+    const facts = (left: number) => forTheBuyer(state([me], { closing: { ...last!, left }, scores }), me).map(({ words: line }) => line).join(' ')
     expect(facts(1)).not.toContain('first problem')
     expect(facts(3)).toContain('first problem')
   })

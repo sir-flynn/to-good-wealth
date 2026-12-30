@@ -30,6 +30,7 @@ type Game struct {
 	lastID int
 	told   telling
 	court  courtroom
+	after  afterwards
 }
 
 type decks struct {

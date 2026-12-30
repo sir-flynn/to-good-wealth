@@ -108,7 +108,7 @@ func TestTheGiftChangesTheBoardUntilARematch(t *testing.T) {
 	if labels[labelPlainBill] != 3 || labels[labelHalfLetter] != 2 || labels["Bill"]+labels["Letter"] != 0 {
 		t.Fatalf("labels: %v", labels)
 	}
-	g.state.Closing = &Closing{Least: 1, Most: 1}
+	g.state.Closing = &Closing{Left: 1}
 	equal(t, "points for it", p.score(g).Lasting, legacyPoints)
 	equal(t, "in the total", p.score(g).Total, legacyPoints+len(p.Stamps)*stampPoints)
 	equal(t, "nobody else has them", after(g, p).score(g).Lasting, 0)
@@ -123,6 +123,7 @@ func TestTheGiftChangesTheBoardUntilARematch(t *testing.T) {
 	if g.state.Legacy == nil {
 		t.Fatal("the final screen needs it")
 	}
+	g.StopWatching()
 	must(t, g.Rematch(other.ID))
 	if g.state.Legacy != nil || g.craze.used || g.player(other.ID).Craze != nil || g.state.Inner[spaceOf(g.state.Inner, kindBill)].Label != "Bill" {
 		t.Fatal("a rematch starts afresh")

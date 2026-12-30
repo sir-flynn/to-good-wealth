@@ -17,6 +17,7 @@ func (g *Game) openLobby() {
 	g.court = newCourtroom(g.court.last)
 	s.Happenings, s.Suits, s.Tickers, s.House = []Happening{}, []Suit{}, nil, 0
 	s.Call, s.CallIn, s.Result, s.Encore = nil, 0, nil, nil
+	g.after = afterwards{}
 	s.Companies, s.Endings, s.Rates = []Listing{}, []Ending{}, nil
 	s.Dreams = slices.Clone(content().dreams)
 	s.Inner = buildInner()
@@ -93,6 +94,9 @@ func (g *Game) Rematch(by string) error {
 	}
 	if by == "" || by != g.state.HostID {
 		return refuse("only the host can set up a rematch")
+	}
+	if g.Watching() {
+		return g.stillWatching()
 	}
 	g.openLobby()
 	return nil

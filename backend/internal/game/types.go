@@ -83,7 +83,8 @@ type Holding struct {
 	// Taken off what it pays and what it is worth, until it is put right. See spoil.
 	lost, lostWorth int
 	// What it has gained in worth by growing since its owner's last payday, which nobody pays for in a hurry.
-	fresh int
+	fresh   int
+	brought bool // from The Grind
 }
 
 // Works are under way on something a player owns.
@@ -287,11 +288,15 @@ type Player struct {
 	Gifts      []Gift    `json:"gifts,omitempty"`      // sent to them, oldest first
 	Carried    *Carried  `json:"carried,omitempty"`    // what came with them, on the turn they arrive
 	LastChoice string    `json:"lastChoice,omitempty"` // running, handed or given: what becomes of what they built
+	Resting    bool      `json:"resting,omitempty"`    // while the table plays on, somebody who did not say yes to that. They are played for
 	Car        *Car      `json:"car,omitempty"`        // in The Grind, once there is something to say about it
 
 	Giving []GiftOffer `json:"giving,omitempty"` // what they may send today, and to whom
 
 	mine Mine // for their eyes only
+
+	walked bool // out of The Grind by the open door
+	kept   *int // the points for what carries on, fixed as the last round begins
 
 	jobs       jobs     // what they have done up, and who it touched
 	kindness   kindness // what they have sent and kept
@@ -912,25 +917,24 @@ type Winner struct {
 	Points  int     `json:"points"`
 }
 
-// Closing counts down the rounds left once somebody has their dream. The game ends when Least has run out and nobody is left in
-// The Grind, or when Most has. Left says the same in one figure, which is what will remain once the length is fixed.
+// Closing counts down the rounds left. The first dream starts it, or everybody agreeing to call time, or a game that has gone on for long
+// enough. Its length is fixed on that day, and nothing starts it again.
 type Closing struct {
-	Left   int    `json:"left"`             // rounds, counting this one, if nobody else leaves The Grind
-	Total  int    `json:"total"`            // rounds from start to finish, on the same terms
+	Left   int    `json:"left"`             // rounds, counting this one
+	Total  int    `json:"total"`            // rounds from start to finish, counting the one it began in
 	Why    string `json:"why"`              // dream, called or late
 	Door   bool   `json:"door,omitempty"`   // anybody still in The Grind may walk out of it
 	Sealed bool   `json:"sealed,omitempty"` // everybody sees only their own points, in Mine
+	Skip   bool   `json:"skip,omitempty"`   // only one person is left, who may go straight to the end
 
-	gone    int    // rounds
-	Least   int    `json:"least"`
-	Most    int    `json:"most"`
 	Worth   Worth  `json:"worth"`
-	FirstID string `json:"firstId"` // who had the first dream, even if they have since left
+	FirstID string `json:"firstId"` // who had the first dream, even if they have since left; empty if no dream began it
 }
 
 // Worth is what there is still to earn before the end, in points. What a dream brings differs, and is in each player's score.
 type Worth struct {
 	Freedom    int `json:"freedom"`
+	Walk       int `json:"walk,omitempty"` // instead of that, for going while the door is open
 	Stamp      int `json:"stamp"`
 	Reputation int `json:"reputation"`         // to begin with, on the day a player gets their dream
 	KeptEach   int `json:"keptEach,omitempty"` // of payday from things owned, for each point
@@ -956,10 +960,11 @@ type Score struct {
 type Result struct {
 	WinnerIDs []string   `json:"winnerIds"` // more than one if they share it
 	Scores    []Score    `json:"scores"`
-	Decided   string     `json:"decided"` // the part of the score that settled it, by its name in Score
+	Decided   string     `json:"decided"` // the part of the score that settled it, by its name in Score; cash, or shared if nothing did; empty with nobody to beat
 	Loose     []LooseEnd `json:"loose"`
 	Epilogues []Epilogue `json:"epilogues"` // in the order of the seats, then whoever had left
 	CarryOn   *Vote      `json:"carryOn,omitempty"`
+	Watching  []string   `json:"watching,omitempty"` // whoever is still being shown the end, which nothing new starts without
 }
 
 // LooseEnd is something that was still open on the last day.
@@ -1044,7 +1049,7 @@ type State struct {
 	Companies []Listing  `json:"companies"`
 	Endings   []Ending   `json:"endings"` // newest last
 	Rates     *Rates     `json:"rates"`   // nil in the lobby
-	Closing   *Closing   `json:"closing"` // nil until somebody has their dream
+	Closing   *Closing   `json:"closing"` // nil until something starts the countdown
 	Scores    []Score    `json:"scores"`  // best first; empty until then
 	Legacy    *Legacy    `json:"legacy"`  // nil unless somebody has changed the rules
 	World     *World     `json:"world"`   // nil until the first round after a dream has been bought

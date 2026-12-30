@@ -8,10 +8,14 @@ import (
 // Apply carries out a player's move. If it returns an error, nothing has changed.
 func (g *Game) Apply(playerID string, a Action) error {
 	g.told.newMove()
+	playingOn := g.state.Encore != nil
 	err := g.apply(playerID, a)
 	if err == nil {
 		if a.Type == "roll" {
 			g.player(playerID).Missed = nil // by now they have had the time to read it
+		}
+		if playingOn {
+			g.player(playerID).Resting = false // anything they do has them back at the table
 		}
 		g.takeStock(playerID)
 	}
@@ -34,6 +38,7 @@ func (g *Game) takeStock(playerID string) {
 	}
 	g.priceCourt()
 	g.markDown()
+	g.countCall()
 	g.countDown()
 	g.keepScore()
 }
@@ -50,6 +55,8 @@ func (g *Game) apply(playerID string, a Action) error {
 		return g.carryOn(p, a.Option)
 	case "stopHere":
 		return g.stopHere(p)
+	case "watched":
+		return g.watched(p)
 	}
 	if !g.inPlay() {
 		return refuse("the game is not running")
@@ -144,6 +151,9 @@ func (g *Game) handOver(index int, begun bool) {
 			if g.closeRound() {
 				return
 			}
+			s.CallIn = max(0, s.CallIn-1)
+			g.callLate()
+			g.playOn()
 			g.turnWorld()
 			g.publish()
 			g.bankRound()
@@ -152,6 +162,7 @@ func (g *Game) handOver(index int, begun bool) {
 		p := s.Players[index%len(s.Players)]
 		s.TurnID = p.ID
 		s.TurnNo++
+		g.dropCall(p.ID)
 		if p.SkipTurns == 0 {
 			s.Phase = phaseRoll
 			g.reviewCredit(p)
@@ -180,6 +191,9 @@ func (g *Game) done(p *Player) error {
 	if g.state.Phase != phaseCard {
 		return refuse("there is nothing to finish yet")
 	}
+	if g.state.Card.Kind == kindLast {
+		return g.lastChoice(p, 0)
+	}
 	g.walkAway(p)
 	if p.ID == g.state.TurnID && g.state.Card.unanswered() {
 		g.leaveUnanswered(p) // the card stays up, so they can see how that went down
@@ -202,7 +216,7 @@ func (g *Game) done(p *Player) error {
 func (g *Game) stopWaitingFor(id string) {
 	s := &g.state
 	s.Waiting = slices.DeleteFunc(s.Waiting, func(w string) bool { return w == id })
-	if len(s.Waiting) == 0 {
+	if len(s.Waiting) == 0 && !g.askLast() {
 		g.beginTurn(g.indexOf(s.TurnID) + 1)
 	}
 }

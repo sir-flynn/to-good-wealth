@@ -223,7 +223,7 @@ On your own turn, before rolling, `gift` sends something to another player in Th
 - `receive` keeps it (0) or sends it back (1), before rolling. A roll sends back anything unopened. The giver has paid either way.
 - **Keeping it is peace**: it closes any grounds for a lawsuit against whoever sent it, and they cannot be sued by that player for 3 rounds.
 - Whoever sent it is thought a little better of (+1), the first time for each person who keeps something from them.
-- **Limits**: one present every 3 rounds each. Nobody keeps more than 2 weekends a game, or 3 ornaments. Nothing that would be opened in the last 2 rounds changes anybody's points, so no weekends are sent then. If the last player leaves The Grind and brings the end closer, a weekend already on its way can still be kept, for the peace, but brings no stamp.
+- **Limits**: one present every 3 rounds each. Nobody keeps more than 2 weekends a game, or 3 ornaments. Nothing that would be opened in the last 2 rounds changes anybody's points, so no weekends are sent then. A weekend that waited too long, because its owner was missing turns, can still be kept for the peace, but brings no stamp.
 - An ornament stands with the most valuable thing its owner has, and moves to the next when that goes.
 - A bot sends something to one in three of those it has harmed. It keeps whatever comes from somebody it has nothing against, and otherwise only a stamp it needs.
 
@@ -325,8 +325,8 @@ before anybody has a second, and no card comes twice. With none left it is a pre
   Reading letters wins about 1 game in 100 more than always paying, or always leaving them.
 
 ## The wide world
-One event a game touches everybody (`world`), drawn from three: the Narrow Sea is shut, the clever machines disappoint, or nobody can pay. Rounds are counted from the first dream.
-- **Round 1** brings the headline. It arrives in **round 3** and ends as **round 6** begins.
+One event a game touches everybody (`world`), drawn from three: the Narrow Sea is shut, the clever machines disappoint, or nobody can pay. Rounds are counted from the start of the countdown.
+- **Round 1** brings the headline. It arrives in **round 3** and ends as **round 6** begins, or with the game. If the table plays on after the end, it runs its course.
 - **While it lasts**, in The Good Life each payday is 5% smaller for each hotel you own, up to 30%. In The Grind it is one bill of 5% of salary, and never more than the cash you have.
 - **Half as much** for anybody ready: somebody who once fixed their rate, who held at least two of property, businesses and shares on leaving The Grind (or, in The Grind, holds them now), or who once had any insurance.
 - **Dreams** that somebody could still buy cost 15% less from its arrival to the end of the game (`now`). Their points go by the full price.
@@ -419,24 +419,60 @@ Reputation starts at 40 (30 after saying nothing about a bad offer) and stays be
 - Hidden from clients until the answer is given: what each answer is worth, and which version this is.
 
 ## The end
-The first dream to be bought starts the last stretch, `closing`. The table plays at least 8 more rounds, and goes on until nobody is left in The Grind, but never beyond 14. Then
-the most points wins. `scores` holds them, best first, from the first dream onwards:
-- 20 for leaving The Grind;
+A countdown, `closing`, runs to a fixed length, and then the most points wins. The first of these starts it, and nothing starts it again:
+- **The first dream** (`why` is `dream`): the table finishes this round, then plays 10 more with two players, 9 with three or four and 8 with five or six.
+- **Calling time** (`called`): `callTime` asks the table, before a roll on your own turn and once every 5 rounds at most (`callIn`). Every person who is not away
+  answers with `vote`, 0 for yes and 1 for no, whoever has the turn (`call`). One no ends it. If everybody agrees, the table finishes this round and plays 6 more. Bots
+  are not asked. The question lapses when the turn comes back to whoever asked it.
+- **A long evening** (`late`): nobody has a dream when round 65 ends.
+
+`left` counts the rounds still to play with this one, out of `total`. Dreams can be bought until the end. As the rounds run down:
+
+| Rounds left | |
+|---|---|
+| 5 | **The door of The Grind is propped open** (`door`), for anybody still inside. See below |
+| 4 | The last round in which a lawsuit can start, which is said a round before too |
+| 2 | **The standings are sealed** (`sealed`): `scores` is empty for everybody, and each player's own points come in `Mine` |
+| 1 | The last round. What carries on is counted as it begins |
+
+**The open door**: before a roll, `goNow` walks out of The Grind for 10 points of freedom instead of 20. Everything comes too, by the same rules as for anybody else, but the first
+payday is at least £100,000. What they owe comes out of it, and anything it does not cover is let go. The offer comes round each turn until the end. Bots take it unless what they
+own pays at least 90% of their expenses, and always in the last round. Somebody who is away takes it. Whoever stays is counted where they stand.
+
+**Points**. `scores` holds them, best first, from the start of the countdown:
+- 20 for leaving The Grind, or 10 by the open door;
 - 3 for each stamp;
 - 60 for your dream, once you have it, whichever it is;
-- your reputation, once you have your dream;
+- your reputation, once people know you;
+- **what carries on** (`kept`): in The Good Life, 1 for each £25,000 a payday from the things you own, up to 30. A pension and cash count for nothing. It is fixed as the last
+  round begins, or on arriving for somebody who only comes out then;
 - 10 for giving the Plain Bill to everybody (`lasting`).
 
-Level scores go to the better reputation, then the earlier dream, then the most cash. Over 12,000 bot games at each size, the first player to their dream also wins 93% of the
-time with two players, 85% with three, 79% with four and 71% with six. They are about 100 points ahead on the day they buy it, and nobody has won without a dream. Where somebody
-else buys one too, which happens in 31, 56, 71 and 87% of games, the first wins 75, 74, 71 and 67% of the time. With four
-players 57% of those already in The Good Life that day still get theirs, so they are pointed at it. Of those still in The Grind only 2% do, while 53% leave it and 89% earn another
-stamp, so they are pointed at those instead. Nobody is offered points that the turns they have left cannot bring. Once a player has their dream, only reputation still moves
-their points, apart from a stamp now and then for one staying in a hotel.
+**The last choice**: after the final card, anybody who owns something says what becomes of it with `lastChoice`: keep it running (0), hand it on (1) or give it away (2). It changes no
+points, and settles what is said about them afterwards. Saying nothing keeps it running. Bots go by the public figure they are.
+
+**The finale**: the server settles everything at once, so nothing waits for a browser. Open lawsuits are heard, then whatever was kept back comes out, and then the points are
+counted. `result` holds the winners, the scores, what settled it (`decided`), those loose ends, and three true lines about each player ten years on, with one kind line for whoever
+had left. Each page plays it in 45 to 90 seconds, and anybody may skip it (`watched`). A rematch or playing on waits until everybody connected has seen it, or for 90 seconds.
+
+**Carrying on**: after the result, `carryOn` asks everybody connected whether to play on, for a minute at most. Whoever says no, or nothing, is played for as if they were away
+(`resting`), and can join in later. The same board goes on from the first seat with `encore` set: no countdown, no points, and a postcard every 10 rounds. The result
+is kept as it was. `stopHere` goes back to it, for the host or for anybody while the host is not connected.
+
+**Leaving**: the clock runs on, even without the first to their dream. Whoever leaves is not ranked, and their lawsuits lapse. Once only one person is left with bots, `callTime` takes
+them straight to the finale (`skip`).
+
+Level scores go to the better reputation, then the earlier dream, then more for what carries on, then the most cash. If they are still level, they share the win.
+
+Over 400 bot games at each size, the first player to their dream also wins 79% of the time with two players, 81% with three, 78% with four and 73% with six. They are about
+110 points ahead on the day they buy it, and the lead changes after that in 18, 25, 30 and 37% of games. Where somebody else buys one too, which happens in 40, 55, 69 and 77%
+of games, the first wins 70, 69, 68 and 65% of the time. Of those already in The Good Life that day, half to three quarters still get theirs. One in five leaves by the open door,
+or nearly one in three with six. The middle score for what carries on is 24 to 29. With two players 3% of games are won without a dream, and 10% are started by the long evening.
+These are first figures, to be balanced later. Nobody is offered points that the turns they have left cannot bring.
 
 `closing.worth` and each score's `dreamWorth` say what there is still to earn, so that the interface never works it out. `closing.firstId` and each score's `dreamTurn` keep
 who was first after players have left. When a dream is bought the buyer is told the new goal, and everybody else is told what they can still do, until they press on or a round
-has passed. From then on the goal, their points and place, and the rounds left stay in view.
+has passed. A countdown that no dream began is explained to everybody in the same way. From then on the goal, their points and place, and the rounds left stay in view.
 
 ## Away from the table
 - **Pausing**: anybody may ask, and the game pauses once everybody connected has agreed. Nothing moves and no clock runs until somebody resumes it, which anybody may do, or for 30 minutes at most.
@@ -449,6 +485,6 @@ has passed. From then on the goal, their points and place, and the rounds left s
 ## Turn flow
 `roll` -> (inner opportunity: `choose`) -> `card` -> next player's `roll`. Every landing produces a card, including payday.
 In `card`, `waiting` lists players who still have to respond: the current player, plus holders who could sell. Each may act, then
-sends `done`. When `waiting` is empty the turn passes. A skipped turn is logged and passed automatically.
-Target length: every game is won, none stalls, and nine games in ten take under 80 turns each. Bots take a median of 63 turns each with two
-players, 56 with four and 53 with six, over 12,000 games of each.
+sends `done`. When `waiting` is empty the turn passes, except that the last turn of the game ends with one more card (`last`). A skipped turn is logged and passed automatically.
+Target length: every game is won, none stalls, and nine games in ten take under 80 turns each. Bots take a median of 62 turns each with two
+players, 52 with four and 47 with six, over 400 games of each.

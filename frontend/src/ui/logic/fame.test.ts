@@ -5,15 +5,14 @@ import { standings } from './standings'
 import { playerStatus } from './status'
 import { player, state } from './testState'
 
-test('says how long the game has to run, and who is holding it up', () => {
+test('says how long the game has to run, and what that means', () => {
   const [me, bea] = [player({ ring: 'outer' }), player({ id: 'bea', name: 'Bea' })]
-  const news = (players: ReturnType<typeof player>[], least: number, most: number) => closingNews(state(players, { closing: { least, most } }))
+  const news = (players: ReturnType<typeof player>[], left: number, sealed = false) => closingNews(state(players, { closing: { left, sealed } }))
   expect(closingNews(state([me]))).toBe('')
-  expect(news([me, bea], 5, 11)).toBe('The game ends once Bea has left The Grind, and not for another 5 rounds at least. It ends in 11 rounds whatever happens.')
-  expect(news([me, bea], 0, 1)).toBe('This is the last round.')
-  expect(news([me, bea], 0, 3)).toBe('The game ends once Bea has left The Grind. It ends in 3 rounds whatever happens.')
-  expect(news([me], 5, 11)).toBe('The game ends in 5 rounds.')
-  expect(news([me], 1, 7)).toBe('This is the last round.')
+  expect(news([me], 5)).toBe('The game ends in 5 rounds.')
+  expect(news([me, bea], 9)).toBe('The game ends in 9 rounds. For the last 5, anybody still in The Grind may walk out.')
+  expect(news([me, bea], 2, true)).toBe('The game ends in 2 rounds. The standings are sealed, so you see only your own points.')
+  expect(news([me], 1, true)).toContain('This is the last round.')
 })
 
 const fame = { reputation: 40, style: 'builder' as const, name: 'The builder', about: '', why: '', since: 5, past: [] }
@@ -45,4 +44,5 @@ test('ranks by points once there are any', () => {
   expect(standings(state([bea, me]))[0].id).toBe('me')
   expect(standings(state([me, bea], { scores: [{ ...score, playerId: 'bea' }, { ...score, playerId: 'me' }] }))[0].id).toBe('bea')
   expect(scoreLine({ ...score, playerId: 'me' }, state([me]))).toBe('3 for stamps')
+  expect(scoreLine({ ...score, playerId: 'me', kept: 12 }, state([me]))).toBe('3 for stamps and 12 for what carries on')
 })

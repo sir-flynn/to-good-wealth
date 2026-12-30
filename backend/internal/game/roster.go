@@ -115,14 +115,19 @@ func (g *Game) RemovePlayer(id string) {
 	if s.LastRoll != nil && s.LastRoll.PlayerID == id {
 		s.LastRoll = nil
 	}
-	if !g.inPlay() {
+	if s.Phase == phaseLobby {
 		return
 	}
-	g.log("", fmt.Sprintf("%s has left the game.", leaver.Name))
-	g.leaveCourt(id)
+	g.leaveCourt(id) // even once the game is over, since the table may play on
 	for _, gr := range leaver.Grounds {
 		delete(g.court.facts, gr.ID)
 	}
+	if s.Phase == phaseOver {
+		g.lookedAway(id)
+		return
+	}
+	g.noteLeaver(leaver)
+	g.log("", fmt.Sprintf("%s has left the game.", leaver.Name))
 	switch {
 	case len(s.Players) == 0:
 		s.Phase, s.TurnID, s.Card, s.Waiting = phaseOver, "", nil, []string{}

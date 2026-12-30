@@ -51,6 +51,10 @@ STATIC_DIR=../frontend/dist go run ./cmd/server
 - The host cannot start while somebody connected has yet to say they are ready, except by starting without them, which takes them out.
 - The host can take anybody out of the lobby. A name already at the table gets a number.
 - If the host is away when a game ends, any player still connected may call the rematch.
+- When a game ends the server has already settled everything. Each page then shows how it ended and says `watched` when it is done. A rematch, a move to a newer
+  release and playing on all wait for that, for 90 s at most, and never for anybody who has lost their connection (`room/ending.go`). Somebody who asks to play on
+  gives the others a minute to answer. Those who do not are played for at the pace of a bot until they join in.
+- While the standings are sealed the state holds nobody's points. Each player's own go in their `Mine`.
 - Close codes: `4001` the same player connected elsewhere, `4002` the room closed, `4003` removed by the host, `4004` left as
   asked (do not reconnect after any of these), `1012` the server is restarting, `1008` too many messages or no seat taken
   within 30 s.

@@ -60,7 +60,8 @@ export function CardStage({ card, state, me, act, busy }: Props) {
   const sunk = !isBought(card) && Boolean(state.lastRoll?.freshStart) && state.lastRoll?.playerId === state.turnId // which matters more than the card
   const unwanted = card.kind === 'market' && moves.finish !== null && moves.sells.length === 0
   const answered = watching && outcome // the question stays for whoever may not have finished reading it
-  const story = <p className={`${text.body} ${place} ${answered ? styles.answered : ''}`}>{watching && (card.publicity || card.craze || affair) ? `${watching} was told: “${card.body}”` : card.body}</p>
+  const theirsToSettle = watching && card.kind === 'last' // it is written to whoever is asked
+  const story = <p className={`${text.body} ${place} ${answered ? styles.answered : ''}`}>{theirsToSettle ? `That was the last turn ${watching} has. They are choosing what becomes of everything they built.` : watching && (card.publicity || card.craze || affair) ? `${watching} was told: “${card.body}”` : card.body}</p>
 
   return (
     <Stage

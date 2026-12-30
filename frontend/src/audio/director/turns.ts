@@ -1,12 +1,13 @@
 import { hasDream } from '../../net/hasDream'
 import { priceNow } from '../../net/priceNow'
 import type { GameState, Player } from '../../net/protocol'
-import { find, type Change, type Cue } from './cue'
+import { find, hasWon, isWatching, type Change, type Cue } from './cue'
 
 /** Whose move it is, missed turns, crossing to The Good Life, a dream coming within reach, and the end. */
 export function turnCues(change: Change, at: number): Cue[] {
   const { before, after, myId } = change
-  if (after.phase === 'over') return before.phase === 'over' ? [] : endCues(after.winnerId === myId, at)
+  if (isOver(after, myId)) return isOver(before, myId) || before.encore ? [] : endCues(hasWon(after, myId), at)
+  if (after.phase === 'over') return [] // the finale is on, and a fanfare would give it away
   const cues: Cue[] = []
   const turnPassed = after.turnNo !== before.turnNo || after.turnId !== before.turnId
   if (turnPassed && after.turnId === myId) cues.push({ id: 'sting-turn', at })
@@ -32,6 +33,9 @@ function newlyWon(player: Player, before: GameState): boolean {
   const was = find(before, player.id)
   return hasDream(player) && !(was && hasDream(was))
 }
+
+/** Whether the game is over and this player has been shown how it ended. */
+const isOver = (state: GameState, myId: string | null) => state.phase === 'over' && !isWatching(state, myId)
 
 const endCues = (won: boolean, at: number): Cue[] =>
   won

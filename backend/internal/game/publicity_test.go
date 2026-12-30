@@ -307,22 +307,22 @@ func TestTheEnd(t *testing.T) {
 		buyDream(t, g, p)
 		equal(t, "still playing", g.state.Phase, phaseCard)
 		equal(t, "one dream each", p.Fame.Reputation, startReputation)
-		equal(t, "what is left to earn", g.state.Closing.Worth, Worth{Freedom: freedomPoints, Stamp: stampPoints, Reputation: startReputation})
+		equal(t, "what is left to earn", g.state.Closing.Worth, Worth{Freedom: 20, Walk: 10, Stamp: 3, Reputation: startReputation, KeptEach: 25_000, KeptMost: 30})
 		equal(t, "what a dream brings", g.state.Scores[0].Dream, g.state.Scores[0].DreamWorth)
 		equal(t, "and would bring the other", g.state.Scores[1].DreamWorth > 0 && g.state.Scores[1].Dream == 0, true)
-		for range mostRounds - 1 {
+		for range roundsForTwo {
 			equal(t, "over early", g.closeRound(), false)
 		}
 		equal(t, "over at last", g.closeRound(), true)
 		equal(t, "winner", g.state.WinnerID, p.ID)
 	})
-	t.Run("everybody is out", func(t *testing.T) {
+	t.Run("no sooner once everybody is out", func(t *testing.T) {
 		g := table(t, 2)
 		p := current(g)
 		other := after(g, p)
 		sendOut(other, 0)
 		buyDream(t, g, p)
-		for range leastRounds - 1 {
+		for range roundsForTwo {
 			equal(t, "over early", g.closeRound(), false)
 		}
 		equal(t, "over", g.closeRound(), true)

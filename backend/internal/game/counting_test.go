@@ -107,7 +107,7 @@ func checkWorld(t *testing.T, g *Game) {
 	case w.round >= worldArrives:
 		want = worldOn
 	}
-	if g.state.Closing == nil || w.Phase != want || w.Lines == nil || w.Left < 0 || (w.Left == 0) != (want == worldOver) || (w.DreamOff > 0) != (want != worldComing) {
+	if !g.closing() || w.Phase != want || w.Lines == nil || w.Left < 0 || (w.Left == 0) != (want == worldOver) || (w.DreamOff > 0) != (want != worldComing) {
 		t.Fatalf("impossible event in round %d: %+v", w.round, w)
 	}
 	for _, l := range w.Lines {

@@ -41,7 +41,7 @@ type worldEvent struct {
 // turnWorld moves the event on at the start of a round.
 func (g *Game) turnWorld() {
 	s := &g.state
-	if s.Closing == nil {
+	if s.Closing == nil && s.World == nil { // once begun, it runs its course even if the table plays on
 		return
 	}
 	if s.World == nil {

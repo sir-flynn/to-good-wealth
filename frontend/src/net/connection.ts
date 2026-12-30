@@ -24,6 +24,10 @@ export interface ConnectionState {
   warning: string | null // from a server about to stop. Unlike an error it stays through moves and reconnections
 }
 
+/** While the standings are sealed the server tells everybody only their own points, which then stand where all of them did. */
+const withOwnScore = ({ state, mine }: Extract<ServerMessage, { type: 'state' }>): GameState =>
+  mine?.score && state.closing?.sealed ? { ...state, scores: [mine.score] } : state
+
 const FIRST_CONTACT_TRIES = 3
 const MOST_RELOADS = 2 // on the way to one seat: if that has not brought the right page, more will not
 
@@ -139,7 +143,7 @@ export function createConnection(set: (patch: Partial<ConnectionState>) => void)
       }
       case 'state':
         set({
-          state: message.state, mine: message.mine ?? null, happened: happenedSince(shown, message.state.happenings),
+          state: withOwnScore(message), mine: message.mine ?? null, happened: happenedSince(shown, message.state.happenings),
           ...(arriving && { myId: arriving }),
         })
         shown = newestOf(message.state.happenings, shown)

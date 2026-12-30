@@ -224,29 +224,26 @@ func TestNoGiftChangesTheLastTwoRounds(t *testing.T) {
 		left     int
 		open     bool
 	}{{first, other, 3, true}, {first, other, 2, false}, {other, first, 4, true}, {other, first, 3, false}} {
-		g.state.Closing = &Closing{Left: tc.left, Least: tc.left, Most: tc.left}
+		g.state.Closing = &Closing{Left: tc.left}
 		ready(g, tc.from)
 		equal(t, "a weekend", offers(tc.from, tc.to, giftWeekend), tc.open)
 		equal(t, "a swan is always welcome", offers(tc.from, tc.to, giftGarden), true)
 	}
-	g.state.Closing = &Closing{Left: 2, Least: 2, Most: 2}
+	g.state.Closing = &Closing{Left: 2}
 	g.thank(p, other)
 	equal(t, "and nobody is better thought of", g.court.unknown[other.ID], 0)
 }
 
-// The end can come closer after a weekend has been sent, when the last player leaves The Grind.
+// A weekend may wait for somebody who is missing their turns until it is too late for it to change their points.
 func TestAWeekendOpenedTooLateBringsNoStamp(t *testing.T) {
 	g, p := outThere(t, 3)
-	to, last := after(g, p), after(g, after(g, p))
-	last.Ring = ringInner
+	to := after(g, p)
 	beenTo(p, content().places[0])
-	g.state.Closing = &Closing{Least: 2, Most: 8}
+	g.state.Closing = &Closing{Left: 8}
 	ready(g, p)
-	equal(t, "with six rounds more, perhaps", g.state.Closing.Left, 8)
 	do(t, g, p, Action{Type: "gift", ToID: to.ID, Ref: content().places[0].ID})
-	last.Ring = ringOuter
+	g.state.Closing.Left = 2
 	ready(g, to)
-	equal(t, "but now two", g.state.Closing.Left, 2)
 	to.Grounds = []Ground{{ID: "a", ByID: p.ID}}
 	equal(t, "a bot sees nothing in it", g.botKeeps(to, to.Gifts[0]), false)
 	stamps := len(to.Stamps)

@@ -10,7 +10,7 @@ func eventAt(t *testing.T, players int, id string, round int) (*Game, *Player) {
 	t.Helper()
 	g := table(t, players)
 	p := known(t, g, styleBuilder)
-	g.state.Closing = &Closing{Least: leastRounds, Most: mostRounds, FirstID: p.ID}
+	g.state.Closing = &Closing{Left: 11, FirstID: p.ID}
 	e := content().world[slices.IndexFunc(content().world, func(e worldEvent) bool { return e.ID == id })]
 	g.state.World = &World{ID: id, Title: e.Title, Phase: worldComing, Left: worldArrives, Lines: []WorldLine{}, event: e}
 	for range round {
@@ -26,7 +26,7 @@ func TestTheEventComesAndGoes(t *testing.T) {
 		t.Fatal("nothing happens before the first dream")
 	}
 	p := known(t, g, styleBuilder)
-	g.state.Closing = &Closing{Least: leastRounds, Most: mostRounds, FirstID: p.ID}
+	g.state.Closing = &Closing{Left: 11, FirstID: p.ID}
 	var id string
 	for i, want := range []struct {
 		phase     string
@@ -129,7 +129,7 @@ func TestDreamsCostLessFromTheEventOn(t *testing.T) {
 	p := known(t, g, styleBuilder)
 	other := after(g, p)
 	d := g.dream("starbonne")
-	g.state.Closing = &Closing{Least: leastRounds, Most: mostRounds, FirstID: p.ID}
+	g.state.Closing = &Closing{Left: 11, FirstID: p.ID}
 	for range worldArrives - 1 {
 		g.turnWorld()
 	}
@@ -159,6 +159,7 @@ func TestDreamsCostLessFromTheEventOn(t *testing.T) {
 	}
 	g.state.HostID = p.ID
 	g.finish()
+	g.StopWatching()
 	must(t, g.Rematch(p.ID))
 	if g.state.World != nil || slices.ContainsFunc(g.state.Dreams, func(d Dream) bool { return d.Now > 0 }) || len(g.player(p.ID).Relying) > 0 {
 		t.Fatal("a rematch starts afresh")
@@ -177,7 +178,7 @@ func TestTheLowerPriceIsEnoughToStopFor(t *testing.T) {
 			g := dreamTable(t, 2, "starbonne")
 			p := known(t, g, styleBuilder)
 			other, d := after(g, p), g.dream("starbonne")
-			g.state.Closing = &Closing{Least: leastRounds, Most: mostRounds, FirstID: p.ID}
+			g.state.Closing = &Closing{Left: 11, FirstID: p.ID}
 			for range worldArrives {
 				g.turnWorld()
 			}

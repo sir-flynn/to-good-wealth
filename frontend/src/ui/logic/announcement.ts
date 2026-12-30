@@ -2,6 +2,8 @@ import type { Card, GameState } from '../../net/protocol'
 import { money } from '../../net/money'
 import { cashNeeded } from './cardMoney'
 import { cardMoves } from './cardMoves'
+import { callWords, isAskedForTime } from './calling'
+import { stageNews } from './closing'
 import { crazeAnnouncement } from './craze'
 import { rolled } from './dice'
 import { sellerHindsight, sellerNews } from './haggling'
@@ -33,9 +35,10 @@ function cardNews(state: GameState, myId: string, name: string): string {
   if (!card) return ''
   if (card.craze) return crazeAnnouncement(state, myId)
   const mine = state.turnId === myId
+  if (card.kind === 'last') return mine ? `${card.title} That was your last turn. Waiting for you.` : `${name} is choosing what becomes of everything they built.`
   const me = state.players.find((p) => p.id === myId)
   const taken = mine && me && takenCopy(card, me)
-  if (!mine && card.kind === 'dream' && card.taken) return `${name} won their dream, ${card.title}. The game goes on, and the most points at the end wins.`
+  if (!mine && card.kind === 'dream' && card.taken) return `${name} won their dream, ${card.title}.${state.encore ? '' : ' The game goes on, and the most points at the end wins.'}`
   if (taken) return [taken, sellerHindsight(card), `You have ${money(me?.cash ?? 0)} left.`].filter(Boolean).join(' ')
   if (mine && card.haggle) return [sellerNews(card), reach(state, myId), 'Waiting for you.'].filter(Boolean).join(' ')
   const roll = lastRoll?.playerId === state.turnId ? `rolled ${rolled(lastRoll)} and ` : ''
@@ -49,7 +52,14 @@ function cardNews(state: GameState, myId: string, name: string): string {
   ].filter(Boolean).join(' ')
 }
 
+/** What there is to say, and after it a vote that waits for this player: it can wait for a whole round, so it must not silence the rest. */
 export function announcement(state: GameState, myId: string): string {
+  const news = turnNews(state, myId)
+  if (state.pause?.on || isAskedToPause(state, myId) || !isAskedForTime(state, myId)) return news
+  return `${news} ${callWords(state)}`.trim()
+}
+
+function turnNews(state: GameState, myId: string): string {
   const { pause } = state
   if (pause?.on) return 'The game is paused.'
   if (pause && isAskedToPause(state, myId)) return askedWords(state, pause)
@@ -61,7 +71,7 @@ export function announcement(state: GameState, myId: string): string {
       const passed = passedNews(state, myId)
       const escaped = player?.escapedTurn === state.turnNo
       if (!mine || !player) return [...passed, escaped ? `${name} has escaped The Grind.` : `${name}'s turn.`].join(' ')
-      return [...passed, escaped ? 'You have escaped The Grind.' : 'Your turn.', ...endingNews(state, player), caseToAnswer(state, player) ? 'You have a case to answer before you roll.' : 'Roll to move.'].join(' ')
+      return [...passed, escaped ? 'You have escaped The Grind.' : 'Your turn.', ...endingNews(state, player), caseToAnswer(state, player) ? 'You have a case to answer before you roll.' : 'Roll to move.', stageNews(state, player) ?? ''].filter(Boolean).join(' ')
     }
     case 'choose':
       return mine ? 'Choose a small or big deal.' : `${name} is choosing a deal.`

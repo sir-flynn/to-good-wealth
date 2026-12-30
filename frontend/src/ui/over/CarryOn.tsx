@@ -1,4 +1,35 @@
 import type { GameState } from '../../net/protocol'
+import { useGame } from '../../net/store'
+import { Button } from '../common/Button'
+import text from '../common/text.module.css'
+import { namesOf } from '../logic/calling'
+import { stillWatching } from '../logic/finale'
+import { listOf } from '../logic/words'
+import styles from './CarryOn.module.css'
 
-/** Playing on with the result kept safe. Empty until it is built. */
-export const CarryOn = (_: { state: GameState; myId: string }) => null
+/** Playing on with the result kept safe, once somebody wants to and everybody else has answered. */
+export function CarryOn({ state, myId }: { state: GameState; myId: string }) {
+  const send = useGame((s) => s.send)
+  const answer = (option: 0 | 1) => () => send({ type: 'carryOn', option })
+  const vote = state.result?.carryOn
+  const watching = stillWatching(state)
+  if (watching.length > 0) return <p className={`${text.quiet} ${styles.note}`}>{listOf(watching)} {watching.length === 1 ? 'is' : 'are'} still seeing how it ended.</p>
+  if (!vote) return <Button primary cue="ui-confirm" onClick={answer(0)}>Carry on living</Button>
+
+  const waiting = `Waiting for ${namesOf(state, vote.waiting)}. Anybody who does not answer is played for.`
+  if (vote.yes.includes(myId)) {
+    return (
+      <div className={styles.asked} role="status">
+        <p className={text.note}>You are carrying on. {waiting}</p>
+        <Button cue="ui-cancel" onClick={answer(1)}>Not after all</Button>
+      </div>
+    )
+  }
+  return (
+    <div className={styles.asked} role="group" aria-label="Carry on living">
+      <p className={text.note}>{namesOf(state, vote.yes)} would like to carry on living, with this result kept safe. {vote.waiting.includes(myId) ? 'Will you?' : waiting}</p>
+      <Button primary cue="ui-confirm" onClick={answer(0)}>Carry on too</Button>
+      {vote.waiting.includes(myId) && <Button cue="ui-cancel" onClick={answer(1)}>No, thank you</Button>}
+    </div>
+  )
+}

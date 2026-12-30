@@ -229,14 +229,17 @@ func (g *Game) shutFile(id string, players ...string) {
 	}
 }
 
-// hearTheRest decides whatever is still open when the game ends, so that everybody's name is settled before the points are counted.
-func (g *Game) hearTheRest() {
+// hearTheRest decides whatever is still open when the game ends, so that everybody's name is settled before the points are counted. It
+// returns those cases, in the order they were heard.
+func (g *Game) hearTheRest() []Suit {
+	var heard []Suit
 	for {
 		s := g.openSuit(func(Suit) bool { return true })
 		if s == nil {
-			return
+			return heard
 		}
 		g.hear(s)
+		heard = append(heard, g.state.Suits[len(g.state.Suits)-1])
 	}
 }
 

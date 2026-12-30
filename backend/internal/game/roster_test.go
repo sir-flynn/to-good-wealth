@@ -116,10 +116,10 @@ func TestLeavingInTurnCountsEachRoundOnce(t *testing.T) {
 	for seat, rounds := range []int{0, 0, 1} {
 		g := table(t, 3)
 		g.state.TurnID = g.state.Players[seat].ID
-		g.state.Closing = &Closing{Least: leastRounds, Most: mostRounds}
+		g.state.Closing = &Closing{Left: 9}
 		reports, bank := g.round, g.state.Rates.DecisionIn
 		g.RemovePlayer(g.state.TurnID)
-		equal(t, fmt.Sprintf("seat %d: rounds of the ending", seat), mostRounds-g.state.Closing.Most, rounds)
+		equal(t, fmt.Sprintf("seat %d: rounds of the ending", seat), 9-g.state.Closing.Left, rounds)
 		equal(t, fmt.Sprintf("seat %d: investor reports", seat), g.round-reports, rounds)
 		equal(t, fmt.Sprintf("seat %d: rounds at the bank", seat), bank-g.state.Rates.DecisionIn, rounds)
 	}
@@ -127,10 +127,10 @@ func TestLeavingInTurnCountsEachRoundOnce(t *testing.T) {
 
 func TestARoundStillEndsWhenTheRestMissTheirTurns(t *testing.T) {
 	g := table(t, 3)
-	g.state.Closing = &Closing{Least: leastRounds, Most: mostRounds}
+	g.state.Closing = &Closing{Left: 9}
 	g.state.Players[1].SkipTurns, g.state.Players[2].SkipTurns = 1, 1
 	g.RemovePlayer(g.state.Players[0].ID)
-	equal(t, "rounds of the ending", mostRounds-g.state.Closing.Most, 1)
+	equal(t, "rounds of the ending", 9-g.state.Closing.Left, 1)
 }
 
 func TestRemoveWaitingSellerReleasesTheCard(t *testing.T) {
@@ -174,6 +174,8 @@ func TestRematchKeepsChoices(t *testing.T) {
 	equal(t, "winner", g.state.WinnerID, p.ID)
 	equal(t, "pending", len(g.Pending()), 0)
 	refused(t, g.Rematch("p1"))
+	refused(t, g.Rematch("p0")) // they are still being shown the end
+	g.StopWatching()
 	must(t, g.Rematch("p0"))
 	again := g.player(p.ID)
 	equal(t, "phase", g.state.Phase, phaseLobby)
@@ -216,6 +218,7 @@ func TestTheResultSurvivesTheWinnerLeaving(t *testing.T) {
 	equal(t, "dream", g.state.Winner.DreamID, p.DreamID)
 	equal(t, "stamps", len(g.state.Winner.Stamps), 13)
 	equal(t, "host", g.state.HostID, other.ID)
+	g.StopWatching()
 	must(t, g.Rematch(other.ID))
 	equal(t, "cleared for the next game", g.state.Winner == nil, true)
 }

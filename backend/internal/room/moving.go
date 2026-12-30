@@ -222,7 +222,7 @@ func (m *Manager) book(table Table) (booking Booking, ok bool) {
 // connection has died without anybody noticing, asks for the old room later and is sent after them.
 func (r *Room) moveOn() bool {
 	state := r.game.State()
-	if state.Phase != "over" {
+	if state.Phase != "over" || r.game.Watching() { // moving would take them out of the finale
 		return false
 	}
 	players := slices.Clone(state.Players)

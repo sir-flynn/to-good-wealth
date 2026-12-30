@@ -56,7 +56,7 @@ func (r *Room) scheduleTurn(state *game.State) {
 		if nextID == "" || due.Before(nextDue) {
 			nextID, nextDue = id, due
 		}
-		if r.seats[id] != nil && (humanDue.IsZero() || due.Before(humanDue)) {
+		if r.seats[id] != nil && !r.resting(id) && (humanDue.IsZero() || due.Before(humanDue)) {
 			humanDue = due
 		}
 	}
@@ -73,7 +73,7 @@ func (r *Room) scheduleTurn(state *game.State) {
 // until they return, so an empty chair does not slow the table for the rest of the game.
 func (r *Room) dueAt(id string) time.Time {
 	s := r.seats[id]
-	if s == nil {
+	if s == nil || r.resting(id) {
 		return r.autoDue(id)
 	}
 	due := r.step.startedAt.Add(r.turnTime())

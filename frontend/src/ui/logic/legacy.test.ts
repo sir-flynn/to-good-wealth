@@ -43,7 +43,7 @@ test('the points for it are named', () => {
 })
 
 test('saying nothing is remembered on the day of the dream', () => {
-  const closing = { least: 8, most: 14, worth: { freedom: 20, stamp: 3, reputation: 40 } }
+  const closing = { left: 11, worth: { freedom: 20, stamp: 3, reputation: 40 } }
   const score = { name: '', freedom: 20, dream: 0, dreamWorth: 70, stamps: 24, reputation: 30, total: 74 }
   const scores = [{ ...score, playerId: 'me' }, { ...score, playerId: 'bea' }]
   const silent = player({ ring: 'outer', cash: 7_000_000, stamps: stamps(8), craze: craze({ ended: 'silent', mark: 10 }) })
