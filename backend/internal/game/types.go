@@ -213,6 +213,7 @@ type Missed struct {
 	Before int      `json:"before"` // their cash when they left
 	After  int      `json:"after"`  // and when they came back
 
+	Tax     int      `json:"tax,omitempty"`     // sent to the Ministry of Brown Envelopes for them
 	Settled []string `json:"settled,omitempty"` // who took them to court, for each case that was settled for them
 }
 
@@ -288,10 +289,14 @@ type Player struct {
 	Carried    *Carried  `json:"carried,omitempty"`    // what came with them, on the turn they arrive
 	LastChoice string    `json:"lastChoice,omitempty"` // running, handed or given: what becomes of what they built
 	Car        *Car      `json:"car,omitempty"`        // in The Grind, once there is something to say about it
+	Ministry   *Ministry `json:"ministry,omitempty"`   // in The Grind, from the first income that nobody has taxed
 
 	Giving []GiftOffer `json:"giving,omitempty"` // what they may send today, and to whom
 
 	mine Mine // for their eyes only
+
+	wheels wheels // what the engine keeps back about their car
+	post   post   // and about their letters from the Ministry
 
 	jobs       jobs     // what they have done up, and who it touched
 	kindness   kindness // what they have sent and kept
@@ -327,6 +332,9 @@ type Carried struct {
 	Paid    int      `json:"paid"`    // the first payday
 	Cleared int      `json:"cleared"` // of loans, out of it
 	Loans   []string `json:"loans"`   // by name
+
+	Tax int    `json:"tax,omitempty"` // settled on the way in, out of what was set aside and then the first payday
+	Car string `json:"car,omitempty"` // what became of one that was still ticking
 }
 
 // Ground is something another player did that this one could take to court.
@@ -405,6 +413,51 @@ type GiftOffer struct {
 type Car struct {
 	Ticking bool   `json:"ticking,omitempty"`
 	Lesson  string `json:"lesson,omitempty"` // once its story is over
+}
+
+// Ministry is what a player and the Ministry of Brown Envelopes have between them. Tax on their wages is taken before they see it, and is
+// Player.Tax. This is the tax on everything else.
+type Ministry struct {
+	Untaxed int         `json:"untaxed"` // what their properties and businesses have paid since the last return
+	Free    int         `json:"free"`    // how much of that nobody taxes
+	Rate    int         `json:"rate"`    // percent, on the rest
+	ToCome  int         `json:"toCome"`
+	Pot     int         `json:"pot"`            // set aside for it, and no part of Cash
+	Saving  bool        `json:"saving"`         // whether each payday adds to that
+	DueIn   int         `json:"dueIn"`          // paydays until the next return
+	Due     int         `json:"due,omitempty"`  // tax on a return that is asked for once the card on the table is done
+	News    *TaxNews    `json:"news,omitempty"` // a letter that wants nothing today, until they next roll
+	Late    *LateReturn `json:"late,omitempty"`
+
+	share int // of what they are paying off in instalments, that goes each payday
+}
+
+type TaxNews struct {
+	Title string `json:"title"`
+	Body  string `json:"body"`
+}
+
+// LateReturn is one that was put off. It can be sent before any roll, with the action "sendReturn", and costs more at every payday.
+type LateReturn struct {
+	Tax      int `json:"tax"`
+	Fines    int `json:"fines"`
+	Interest int `json:"interest"`
+	Monthly  int `json:"monthly"` // each payday, if it were paid in instalments
+	Next     int `json:"next"`    // what the next payday would add
+	Left     int `json:"left"`    // paydays until the Ministry collects it
+
+	untaxed int
+}
+
+// Return is what a tax return comes to. The answers are in the Tax of the same card.
+type Return struct {
+	Untaxed int `json:"untaxed"`
+	Free    int `json:"free"`
+	Rate    int `json:"rate"`
+	Tax     int `json:"tax"`
+	Pot     int `json:"pot"`     // set aside, and used first
+	Monthly int `json:"monthly"` // each payday, if they asked for time
+	Fine    int `json:"fine"`    // at once, for putting it off
 }
 
 // Relying is a group of people who count on a player because of something they did.
@@ -527,10 +580,13 @@ type Card struct {
 	Casino *CasinoCard `json:"casino,omitempty"`
 	Car    *Mending    `json:"car,omitempty"`
 
+	Tax    *Mending `json:"tax,omitempty"`    // a letter from the Ministry that wants an answer
+	Return *Return  `json:"return,omitempty"` // the figures, where that is a return
+
 	Reserve int `json:"reserve,omitempty"` // on a dream too dear today: what "buy" puts down on it. That does not make it Taken
 }
 
-// Mending is something that needs putting right. Its words are the only clue to how deep the trouble goes. It is answered with "answer".
+// Mending is something that needs putting right, or anything else with a price on each answer. Its words are the only clue to how deep the trouble goes. It is answered with "answer".
 type Mending struct {
 	Answers []string        `json:"answers"`
 	Costs   []int           `json:"costs"`
@@ -539,7 +595,7 @@ type Mending struct {
 
 type MendingOutcome struct {
 	Chosen int    `json:"chosen"` // -1 for not answering
-	Result string `json:"result"` // mended, wasted or worse
+	Result string `json:"result"` // mended, wasted or worse; for tax, sent, time, late or kept
 	Text   string `json:"text"`
 	Paid   int    `json:"paid,omitempty"`
 }

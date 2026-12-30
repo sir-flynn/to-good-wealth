@@ -1,0 +1,16 @@
+{
+  "year": "2026 to 2027",
+  "allowance": {"value": 1000, "what": "Trading income up to £1,000 a year is free of tax, and so is property income up to £1,000. The game has one allowance for both", "page": "https://www.gov.uk/guidance/tax-free-allowances-on-property-and-trading-income", "checked": "2026-12-30"},
+  "basicRate": {"value": 20, "what": "Percent, on income from £12,571 to £50,270", "page": "https://www.gov.uk/income-tax-rates", "checked": "2026-12-30"},
+  "higherRate": {"value": 40, "what": "Percent, on income from £50,271 to £125,140", "page": "https://www.gov.uk/income-tax-rates", "checked": "2026-12-30"},
+  "lateReturn": {"value": 100, "what": "Pounds, as soon as a return is late", "page": "https://www.gov.uk/self-assessment-tax-returns/penalties", "checked": "2026-12-30"},
+  "dailyMost": {"value": 900, "what": "Pounds, the most that £10 a day comes to once a return is 3 months late", "page": "https://www.gov.uk/self-assessment-tax-returns/penalties", "checked": "2026-12-30"},
+  "laterLeast": {"value": 300, "what": "Pounds, the least added at 6 months and again at 12", "page": "https://www.gov.uk/self-assessment-tax-returns/penalties", "checked": "2026-12-30"},
+  "laterPercent": {"value": 5, "what": "Percent of the tax, added at 6 months and again at 12 where that is more than £300", "page": "https://www.gov.uk/self-assessment-tax-returns/penalties", "checked": "2026-12-30"},
+  "unpaidPercent": {"value": 5, "what": "Percent of the tax still unpaid at 30 days, 6 months and 12 months", "page": "https://www.gov.uk/self-assessment-tax-returns/penalties", "checked": "2026-12-30"},
+  "interestOverBank": {"value": 4, "what": "Percentage points above Bank Rate, on tax paid late. It was 8% in all from 24 November 2026", "page": "https://www.gov.uk/government/publications/rates-and-allowances-hmrc-interest-rates-for-late-and-early-payments/rates-and-allowances-hmrc-interest-rates", "checked": "2026-12-30"},
+  "tellBy": {"value": 5, "what": "October, to say that a return is needed for the year before", "page": "https://www.gov.uk/register-for-self-assessment", "checked": "2026-12-30"},
+  "sendBy": {"value": 31, "what": "January, to send a return online and to pay", "page": "https://www.gov.uk/self-assessment-tax-returns/deadlines", "checked": "2026-12-30"},
+  "recordYears": {"value": 5, "what": "Years after the 31 January deadline to keep business records", "page": "https://www.gov.uk/self-employed-records/how-long-to-keep-your-records", "checked": "2026-12-30"},
+  "estimateYears": {"value": 3, "what": "Years in which the office may work out the tax itself where no return comes", "page": "https://www.gov.uk/hmrc-internal-manuals/self-assessment-legal-framework/salf209", "checked": "2026-12-30"}
+}

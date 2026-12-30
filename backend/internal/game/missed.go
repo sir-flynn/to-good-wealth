@@ -28,7 +28,9 @@ func (p *Player) startMissing() {
 	p.Missed = &Missed{Offers: []string{}, Before: p.Cash, After: p.Cash}
 }
 
-func (m *Missed) any() bool { return m.Turns > 0 || len(m.Offers) > 0 || len(m.Settled) > 0 }
+func (m *Missed) any() bool {
+	return m.Tax > 0 || m.Turns > 0 || len(m.Offers) > 0 || len(m.Settled) > 0
+}
 
 // PlayFor makes the neutral move for a person who is not making their own. If they are away, it is noted for when they are back.
 func (g *Game) PlayFor(id string) error {
@@ -40,8 +42,10 @@ func (g *Game) PlayFor(id string) error {
 	if s := g.caseToAnswer(p); s != nil && action.Type == "plead" {
 		suer = g.player(s.FromID).Name
 	}
+	tax := 0
 	if action.Type == "done" {
 		offer = g.offered(p)
+		tax = g.returnOf(p)
 	}
 	if err := g.Apply(id, action); err != nil {
 		return err
@@ -53,6 +57,7 @@ func (g *Game) PlayFor(id string) error {
 	if action.Type == "roll" {
 		missed.Turns++
 	}
+	missed.Tax += tax
 	if offer != "" {
 		missed.Offers = append(missed.Offers, offer)
 	}
@@ -65,7 +70,10 @@ func (g *Game) PlayFor(id string) error {
 // offered is the title of the card on the table if this player could still say yes to it or sell into it.
 func (g *Game) offered(p *Player) string {
 	card := g.state.Card
-	if p.ID == g.state.TurnID && card.unanswered() {
+	if p.ID == g.state.TurnID && card.asks() {
+		if card.Return != nil {
+			return "" // it is sent for them, not turned down
+		}
 		return card.Title
 	}
 	toBuy := p.ID == g.state.TurnID && !card.Taken && !card.gone() && (card.Kind != kindApproach || card.undecided()) &&

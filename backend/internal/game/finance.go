@@ -173,6 +173,8 @@ func (g *Game) freshStartIfSunk(p *Player) {
 	p.Pension.Rate = 0 // the pot itself is locked, so it is safe
 	p.SkipTurns, p.SkipWhy = turnsMissed, missesFreshStart
 	p.habits = habits{freshStart: true}
+	p.dropLoan(taxLoanID)
+	p.Ministry.startAgain()
 	p.refresh()
 	if throw := g.throwBy(p); throw != nil {
 		throw.Borrowed, throw.FreshStart = 0, fresh

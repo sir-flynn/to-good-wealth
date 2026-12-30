@@ -9,9 +9,12 @@ const (
 
 // warnings counts the clues that are warning signs, as any player could from the words on the card.
 func (a *Approach) warnings() int {
-	n := 0
-	for i, clue := range content().approach.Clues {
-		if slices.ContainsFunc(clue.Odd, func(o oddClue) bool { return o.Text == a.Clues[i].Text }) {
+	n, c := 0, content().approach
+	for _, clue := range a.Clues {
+		odd := slices.ContainsFunc(c.Clues, func(known clueContent) bool {
+			return known.Key == clue.Key && slices.ContainsFunc(known.Odd, func(o oddClue) bool { return o.Text == clue.Text })
+		})
+		if odd || slices.ContainsFunc(c.False.Clues, func(s Sign) bool { return s.Text == clue.Text && s.Note != "" }) {
 			n++
 		}
 	}

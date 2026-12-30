@@ -31,6 +31,7 @@ type approachTruth struct {
 	back  int // what saying yes brings back
 	signs []Sign
 	wrong string // why a check misled, if it did
+	false bool   // it calls itself the Ministry of Brown Envelopes
 }
 
 type oddClue struct {
@@ -58,6 +59,7 @@ type approachContent struct {
 	Checks   []checkContent `json:"checks"`
 	Surveys  []checkContent `json:"surveys"` // of a big deal
 	Endings  []ending       `json:"endings"`
+	False    falseLetter    `json:"falseLetter"`
 }
 
 func pick[T any](g *Game, items []T) T { return items[g.rng.IntN(len(items))] }
@@ -73,6 +75,9 @@ func (g *Game) approached(p *Player, buyer Card) bool {
 		return false
 	}
 	card, truth := g.newApproach(p)
+	if g.falseLetterDue(p) {
+		card, truth = newFalseLetter()
+	}
 	g.truth = truth
 	g.show(p, card)
 	return true
@@ -157,7 +162,7 @@ func (g *Game) check(p *Player) error {
 func (g *Game) lookInto(truth approachTruth) (Finding, approachTruth) {
 	right := g.chance(checkRightPercent)
 	clean := (truth.kind != approachScam) == right
-	c := pick(g, slices.DeleteFunc(slices.Clone(content().approach.Checks), func(c checkContent) bool { return c.Clean != clean }))
+	c := pick(g, slices.DeleteFunc(slices.Clone(truth.checks()), func(c checkContent) bool { return c.Clean != clean }))
 	if !right {
 		truth.wrong = c.Wrong
 	}
@@ -167,7 +172,7 @@ func (g *Game) lookInto(truth approachTruth) (Finding, approachTruth) {
 // unmask ends the wondering: it pays out if the player said yes, and tells everyone what the offer really was.
 func (g *Game) unmask(p *Player, accepted bool) {
 	card, truth := g.state.Card, g.truth
-	e := pick(g, slices.DeleteFunc(slices.Clone(content().approach.Endings), func(e ending) bool { return e.Kind != truth.kind }))
+	e := g.endingOf(p, truth)
 	card.Approach.Reveal = &Reveal{Kind: truth.kind, Title: e.Title, Body: e.Body, Back: truth.back, Signs: truth.signs, Misled: truth.wrong}
 	was := "It was genuine"
 	if truth.kind == approachScam {

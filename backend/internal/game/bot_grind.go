@@ -48,11 +48,19 @@ func botRepayment(p *Player) (Action, bool) {
 // escapeLoan finds the next debt to clear when cash on hand is enough to buy the player's way out of The Grind.
 func escapeLoan(p *Player) *Loan {
 	gap := p.Finances.Expenses - p.Finances.Passive
-	if gap < 0 || p.dearOwed() > p.Cash { // which costs the most for its size, so it is first in the order below
+	if gap < 0 || p.dearOwed() > p.Cash { // which has to be cleared before any other
 		return nil
 	}
 	loans := slices.Clone(p.Loans)
-	slices.SortFunc(loans, func(a, b Loan) int { return cmp.Compare(b.Payment*a.Balance, a.Payment*b.Balance) })
+	slices.SortFunc(loans, func(a, b Loan) int {
+		switch dearLoanID { // tax that is nearly paid off costs even more for its size
+		case a.ID:
+			return -1
+		case b.ID:
+			return 1
+		}
+		return cmp.Compare(b.Payment*a.Balance, a.Payment*b.Balance)
+	})
 	cash := p.Cash
 	var first *Loan
 	for i, l := range loans {

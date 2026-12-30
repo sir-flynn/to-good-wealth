@@ -56,6 +56,8 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   instead (about once in 19 turns in The Grind). They ask for 25-55% of a month's salary and name what you would get back. Half are scams.
   Five clues (how you heard, what is promised, the deadline, how to pay, who you may tell) each read as a warning sign in 55% of scams and
   25% of genuine offers, so one sign settles nothing. Say yes, say no, or first `check` for 6% of the stake (at least 50), which is right 88% of the time.
+  Once the Ministry has written to a player, 40% of their strangers, but only one in a game, are a message from the "MINISTRY OF BROWN ENVELOPE" about a refund, with a fee of £90 and a check for £10. It is always a scam. Four of its clues are
+  warning signs, of which the spelling is only a part.
   Then the card shows what it was, the signs that were there and what the choice was worth, and a second `done` ends the turn.
   A scam takes the lot. A genuine offer pays what it named (130-170%, or 150-230% where it is called certain), but 12% fall short and return 40-70%.
   Clients are not told which it is until the player has decided. Saying yes to everything loses about a quarter of each stake on average,
@@ -83,7 +85,31 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   82% of the time. `buy` starts seeing them, which is free, and every payday then adds a clue, up to six. On your own turn, before rolling, `part` ends
   it and `marry` costs half a month's salary, or £50,000 in The Good Life. Clients are not told what somebody is really like until the wedding. Marrying somebody careful takes 8% off your
   living costs in The Grind, and somebody who is not adds 8%. The rest matters once you have your dream. There is no divorce, and nothing is lost by staying single.
-- **Bill**: compulsory cost, halved once somebody has given the Plain Bill away (see Fifteen minutes).
+- **Bill**: compulsory cost, halved once somebody has given the Plain Bill away (see Fifteen minutes). Four of the twenty are about a car, two of them its windscreen wiper, and never come
+  to somebody who walks to work (the barista). A bill that no insurer covers may give way to the garage or to a letter from the Ministry, below, so the odds behind a quote stay true.
+- **Car trouble**: once a game, a garage offers a service for £180: `answer` 0 has it done, 1 puts it off, and nothing on the card says that it matters. Only for somebody who put it off, at least
+  three turns later, the engine may start ticking (about one player in twelve, never twice). Mending it costs £1,200. Turning the radio up is free, and then the engine draws at once, and tells
+  nobody, whether the car will die (70%) and on which of that player's next three to six turns. `car.ticking` says only that it ticks. When it dies, that card takes the place of
+  wherever they landed, and another car costs £3,600, which is the largest bill in The Grind and is borrowed for like any other. If it never does, they are told that they got away with it. Either way `car.lesson` says what the
+  service would have cost. On leaving The Grind with a ticking engine, the years at the gate pay for the car (`carried.car`). Turns of fame do not wear it on. Not answering puts it off.
+- **The Ministry of Brown Envelopes**: tax comes off wages before anybody sees them (`tax`), and nobody takes it off the rest. The Ministry does that, by letter. It is dry, exact and never a villain. Every figure
+  below that is a real one is in backend/internal/game/content/tax_facts.json, with its page on GOV.UK and the day it was checked.
+  - The first letter comes at the start of a turn once a property or business of yours pays you. It costs nothing, and opens the file (`ministry`).
+  - Each payday adds what your properties and businesses paid to `untaxed`. The first £1,000 between two returns is free, and the rest is taxed at 20%, or 40% for a GP or an airline pilot. That is `toCome`. It never counts
+    against leaving The Grind. Dividends and what a sale makes are not taxed yet.
+  - `setAside` (option 1 on, 0 off; on your own turn, roll or card phase) moves what the tax still needs from each payday into `pot`, never more than the payday left. A pot can only pay tax.
+  - A return is due every sixth payday, and announced on the payday before. If the pot covers it, it goes by itself. Otherwise it is asked for once the card you landed on is done, so it never costs anybody
+    an opportunity. *Send it and pay* uses the pot first. *Send it, and ask for time* is only for somebody who cannot pay it all: the pot goes, and the rest is a loan with the id `tax`, over six paydays at the Bank of Middling's rate plus 4% a year,
+    fixed that day. *Deal with it later* costs £100 at once.
+  - A late return gets dearer at each payday: £900 of daily fines and 5% of the tax; then £300, or 5% if that is more, and another 5%; then the same again, when the Ministry works the tax out for itself and collects everything, borrowing if it has to.
+    Interest runs at the same rate as above. Until then `sendReturn`, before rolling, puts it right: 0 pays it all and 1 asks for time. `late.next` says what waiting would add.
+  - Somebody who is away, or does not answer, has the return sent and paid for them, or paid over time (`missed.tax`).
+  - Letters by chance take the place of a bill, each kind once and at least five turns after anything else from the Ministry: a wrong tax code (£80 to £240, for or against you), a refund, tax from a year you had forgotten, a leaflet asking whether to
+    keep your receipts for £40, and later a question about them, which costs £20 if you did and £340 if you did not.
+  - A stranger may borrow its name: see Too good to be true.
+  - A fresh start wipes the file, pot and all. On leaving The Grind the tax to come and anything late are settled from the pot, then from the first payday (`carried.tax`), and what is left of the pot is cash.
+  - Over 400 games of four bots, the way out of The Grind takes 34 turns with or without tax and cars. Sending every return wins 51.5% of 3,000 games against hiding them all; setting tax aside wins 49% against never doing so, because
+    time to pay costs less than a good deal earns.
 - **Giving**: optionally give about 10% of salary for 1 boost turn, a "Gave back" stamp and goodwill (see In the public eye). The card's `cost` is after tax relief and
   `gift` is what the cause gets: £125 for every £100. Passing costs nothing. The card tells anybody who owes the bank or One Question Loans that clearing it first is a good answer too.
 - **Baby**: +1 child (max 3) adding `perChild` expense a month.
@@ -442,7 +468,7 @@ has passed. From then on the goal, their points and place, and the rounds left s
 - **Pausing**: anybody may ask, and the game pauses once everybody connected has agreed. Nothing moves and no clock runs until somebody resumes it, which anybody may do, or for 30 minutes at most.
 - **Dropping out**: the table waits up to 2 minutes 30 seconds in all, while anybody is there to wait, for a player who loses their connection, then 20 seconds each time they drop again. Everybody sees
   the wait counting down. After that the server makes their moves, which never spend by choice, until they are back.
-- **Coming back**: `missed` holds the turns taken for them, the offers passed on for them by name, and their cash before and after. It stays until they next roll.
+- **Coming back**: `missed` holds the turns taken for them, the offers passed on for them by name, the tax sent for them, and their cash before and after. It stays until they next roll.
 - **Cash**: `cashMoves` holds the last eight changes to each player's cash, each with its reason. `toward` marks an insurance claim or a forced loan
   that went straight to the cost after it, so the two can be shown as one change.
 

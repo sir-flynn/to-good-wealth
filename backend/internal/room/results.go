@@ -34,7 +34,8 @@ func resultsOn(card *game.Card) int {
 
 // answered tells whether a card has asked its player something, and shown what came of the answer.
 func answered(card *game.Card) bool {
-	return card.Publicity != nil && card.Publicity.Outcome != nil || card.Craze != nil && card.Craze.Outcome != nil || card.Repair != nil && card.Repair.Outcome != nil
+	return card.Publicity != nil && card.Publicity.Outcome != nil || card.Craze != nil && card.Craze.Outcome != nil || card.Repair != nil && card.Repair.Outcome != nil ||
+		card.Car != nil && card.Car.Outcome != nil || card.Tax != nil && card.Tax.Outcome != nil
 }
 
 // spun tells whether the wheel at the casino has turned, which has to be seen as an answer has to be read.

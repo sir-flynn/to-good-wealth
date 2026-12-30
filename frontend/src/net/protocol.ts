@@ -9,6 +9,7 @@ export type SpaceKind =
 export type CardKind =
   | 'property' | 'business' | 'shares' | 'market' | 'splurge' | 'bill' | 'giving' | 'baby' | 'redundancy'
   | 'company' | 'payday' | 'venture' | 'visit' | 'dream' | 'approach' | 'residency' | 'meeting' | 'publicity' | 'letter' | 'problem' | 'craze'
+  | 'tax' // a letter from the Ministry of Brown Envelopes
   | 'repair' | 'casino' | 'car' | 'last' // the last is what becomes of what a player built
 
 export type PlaceCategory = 'restaurant' | 'hotel' | 'bar' | 'club' | 'harbour' | 'airfield' | 'store' | 'landmark'
@@ -212,6 +213,7 @@ export interface Missed {
   before: number // their cash when they left
   after: number // and when they came back
   settled?: string[] // who took them to court, for each case that was settled for them
+  tax?: number // sent to the Ministry of Brown Envelopes for them
 }
 
 export interface Player {
@@ -290,10 +292,47 @@ export interface Player {
   gifts?: Gift[] // sent to them, oldest first
   giving?: GiftOffer[] // what they may send today, and to whom
   /** What came with them, on the turn they arrive. */
-  carried?: { paid: number; cleared: number; loans: string[] }
+  carried?: { paid: number; cleared: number; loans: string[]; tax?: number /* settled on the way in */; car?: string /* what became of one that was still ticking */ }
   lastChoice?: LastChoice
   /** In The Grind, once there is something to say about it. */
   car?: { ticking?: boolean; lesson?: string }
+  /** In The Grind, from the first income that nobody has taxed. */
+  ministry?: Ministry
+}
+
+/** What a player and the Ministry of Brown Envelopes have between them. Tax on wages is `tax`, and never comes into this. */
+export interface Ministry {
+  untaxed: number // what their properties and businesses have paid since the last return
+  free: number // how much of that nobody taxes
+  rate: number // percent, on the rest
+  toCome: number
+  pot: number // set aside for it, and no part of cash
+  saving: boolean // whether each payday adds to that
+  dueIn: number // paydays until the next return
+  due?: number // tax on a return that is asked for once the card on the table is done
+  news?: { title: string; body: string } // a letter that wants nothing today, until they next roll
+  late?: LateReturn
+}
+
+/** A return that was put off. It can be sent before any roll, and costs more at every payday. */
+export interface LateReturn {
+  tax: number
+  fines: number
+  interest: number
+  monthly: number // each payday, if it were paid in instalments
+  next: number // what the next payday would add
+  left: number // paydays until the Ministry collects it
+}
+
+/** What a tax return comes to. The answers are in the `tax` of the same card. */
+export interface TaxReturn {
+  untaxed: number
+  free: number
+  rate: number
+  tax: number
+  pot: number // set aside, and used first
+  monthly: number // each payday, if they asked for time
+  fine: number // at once, for putting it off
 }
 
 /** What becomes of what somebody built: it is kept running, handed on or given away. */
@@ -539,13 +578,15 @@ export interface Card {
   ways?: Way[]
   casino?: CasinoCard
   car?: Mending
+  tax?: Mending // a letter from the Ministry that wants an answer
+  return?: TaxReturn // the figures, where that is a return
 }
 
 /** Something that needs putting right. Its words are the only clue to how deep the trouble goes. */
 export interface Mending {
   answers: string[]
   costs: number[]
-  outcome?: { chosen: number /* -1 for not answering */; result: 'mended' | 'wasted' | 'worse'; text: string; paid?: number }
+  outcome?: { chosen: number /* -1 for not answering */; result: 'mended' | 'wasted' | 'worse' | 'sent' | 'time' | 'late' | 'kept' /* the last four are for tax */; text: string; paid?: number }
 }
 
 export type BetKind = 'even' | 'dozen' | 'number'
@@ -803,6 +844,7 @@ export type HappeningKind =
   | 'fresh-start' | 'dream-reserved' | 'dream-bought' | 'shares-ended'
   | 'casino-arrived' | 'casino-spin' | 'casino-left'
   | 'car-ticking' | 'car-died' | 'car-replaced'
+  | 'tax-letter' | 'tax-late' | 'tax-paid'
 
 /**
  * One thing for the board to show. What each kind carries is listed in backend/internal/game/happenings.go. Everything lasting is in the
@@ -899,6 +941,8 @@ export type GameAction =
   | { type: 'pension'; amount: number } // percent of salary to put away each payday, on your own turn
   | { type: 'checkout' } // leave the hotel you are living in, on your own turn, before rolling
   | { type: 'marry' | 'part' } // whoever you are seeing, on your own turn, before rolling
+  | { type: 'setAside'; option: 0 | 1 } // put money aside for tax each payday, off or on, on your own turn
+  | { type: 'sendReturn'; option: 0 | 1 } // a late one, before rolling: pay it, or ask for time
   | { type: 'answer'; option: number } // one of the card's answers, counting from 0
   | { type: 'bet'; option: number; qty: number; amount: number } // at the casino: which of the card's bets, what it is on, and the stake
   // From here to the presents, all are for your own turn, before rolling.

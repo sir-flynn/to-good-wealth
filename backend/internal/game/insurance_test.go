@@ -302,7 +302,8 @@ func lapsWith(p *Player, pl plan, q *Quote, seed uint64) (paid int) {
 		cause, loss := "", 0
 		switch board[pos%innerSize].Kind {
 		case kindBill:
-			b := c.bills[rng.IntN(len(c.bills))]
+			bills := billsFor(p)
+			b := bills[rng.IntN(len(bills))]
 			cause, loss = b.Title, b.Cost
 		case kindCompany:
 			if e := events[rng.IntN(len(events))]; e.Effect == effectCost {

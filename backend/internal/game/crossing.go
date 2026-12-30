@@ -39,6 +39,8 @@ func (g *Game) crossOver(p *Player) {
 	p.refresh()
 	p.pay(p.OuterIncome, "First payday in The Good Life")
 	g.settleLoans(p)
+	g.settleTax(p)
+	p.leaveCar()
 	p.refresh()
 	g.log(p.ID, fmt.Sprintf("%s has escaped The Grind.", p.Name))
 	g.tell(Happening{Kind: saysArrived, PlayerID: p.ID, Amount: p.OuterIncome})

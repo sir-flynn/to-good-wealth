@@ -38,6 +38,7 @@ const (
 	kindHotel       = "hotel"  // a holding
 	kindCasino      = "casino"
 	kindCar         = "car"
+	kindTax         = "tax"  // a letter from the Ministry of Brown Envelopes
 	kindLast        = "last" // what becomes of what a player built
 
 	sizeSmall = "small"
@@ -45,6 +46,7 @@ const (
 
 	bankLoanID = "bank"
 	homeLoanID = "home"
+	taxLoanID  = "tax"
 )
 
 const (

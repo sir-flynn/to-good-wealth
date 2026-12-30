@@ -14,10 +14,14 @@ type record struct {
 	seats, won, fresh int
 	// loans from One Question Loans that left somebody losing money every month, and how many of those ended in a fresh start
 	losing, sunk int
+	// how many left The Grind, and the turns of their own that took them together
+	out, outAfter int
 }
 
 func (r record) winRate() float64   { return float64(r.won) * 100 / float64(r.seats) }
 func (r record) freshEach() float64 { return float64(r.fresh) / float64(r.seats) }
+
+func (r record) escapeTurns() float64 { return float64(r.outAfter) / float64(max(1, r.out)) }
 
 func (r record) sunkRate() float64 { return float64(r.sunk) * 100 / float64(max(1, r.losing)) }
 
@@ -62,6 +66,12 @@ func contest(t *testing.T, games int, policies ...policy) []record {
 					}
 				}
 				losing[p.ID] = false
+			}
+		}
+		for _, p := range g.state.Players {
+			if p.EscapedTurn > 0 {
+				records[seat[p.ID]].out++
+				records[seat[p.ID]].outAfter += p.EscapedTurn / len(policies)
 			}
 		}
 		if g.state.WinnerID != "" {

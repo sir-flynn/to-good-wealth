@@ -95,7 +95,11 @@ func (g *Game) apply(playerID string, a Action) error {
 	case "part":
 		return g.part(p)
 	case "answer":
-		return g.answer(p, a.Option)
+		return g.answerAsked(p, a.Option)
+	case "setAside":
+		return g.setAside(p, a.Option)
+	case "sendReturn":
+		return g.sendLate(p, a.Option)
 	case "improve":
 		return g.improve(p, a.HoldingID, a.Option)
 	case "quickSale":
@@ -156,6 +160,7 @@ func (g *Game) handOver(index int, begun bool) {
 			s.Phase = phaseRoll
 			g.reviewCredit(p)
 			g.escapeIfFree(p)
+			g.firstLetter(p)
 			g.overnight(p)
 			g.attendCourt(p)
 			p.Style, _ = p.image()
@@ -181,8 +186,8 @@ func (g *Game) done(p *Player) error {
 		return refuse("there is nothing to finish yet")
 	}
 	g.walkAway(p)
-	if p.ID == g.state.TurnID && g.state.Card.unanswered() {
-		g.leaveUnanswered(p) // the card stays up, so they can see how that went down
+	if p.ID == g.state.TurnID && g.state.Card.asks() {
+		g.leaveAsked(p) // the card stays up, so they can see how that went down
 		return nil
 	}
 	if p.ID == g.state.TurnID && g.leaveCasino(p) {
@@ -202,7 +207,7 @@ func (g *Game) done(p *Player) error {
 func (g *Game) stopWaitingFor(id string) {
 	s := &g.state
 	s.Waiting = slices.DeleteFunc(s.Waiting, func(w string) bool { return w == id })
-	if len(s.Waiting) == 0 {
+	if len(s.Waiting) == 0 && !g.askForReturn(g.player(s.TurnID)) {
 		g.beginTurn(g.indexOf(s.TurnID) + 1)
 	}
 }

@@ -40,6 +40,9 @@ const (
 	saysCarTicking    = "car-ticking"    //
 	saysCarDied       = "car-died"       //
 	saysCarReplaced   = "car-replaced"   // Amount
+	saysTaxLetter     = "tax-letter"     // Result is real, refund or, once it has been found out, false; Amount for the first two
+	saysTaxLate       = "tax-late"       //
+	saysTaxPaid       = "tax-paid"       // Amount
 )
 
 const (

@@ -1,0 +1,42 @@
+{
+  "first": {"title": "A brown envelope", "body": "It is the kind with a little window that nobody wants to open. The Ministry of Brown Envelopes writes: you have income that nobody has taxed. Tell us by 5 October. You have now told them, and that costs nothing."},
+  "soon": {"title": "Your return is due", "body": "The Ministry of Brown Envelopes would like it by 31 January, which is your next payday. It mentions this now so that nobody need mention it later."},
+  "nothing": {"title": "No return this time", "body": "You made {profit} that nobody has taxed. Up to {free} is free, so the Ministry of Brown Envelopes wants nothing. It has closed the drawer very quietly."},
+  "itself": {"title": "Your return went in on time", "body": "You had set the tax aside, so {tax} went from there and nothing was asked of you. The Ministry of Brown Envelopes has nothing to add, and has written to say so."},
+  "return": {"title": "Your return is due", "body": "Tax comes off your wages before you see them. Nobody takes it off the rest, so the Ministry of Brown Envelopes asks. It has enclosed a form, and a smaller form about the form."},
+  "sent": [
+    "The Ministry thanks you. It has put your return in a tray marked In, which is as close as it comes to applause.",
+    "It is done, and it is January outside. The Ministry found your sums correct and your sevens interesting.",
+    "The Ministry has received your return and your money, in that order, and is content."
+  ],
+  "time": [
+    "The Ministry quite understands. You asked before it had to, and it has sent you six neat dates.",
+    "The Ministry has agreed, and thanks you for asking. Hardly anybody asks. They mostly hide."
+  ],
+  "late": [
+    "It goes in the drawer, on top of the others. You are fined {fine}. The Ministry thanks you for your handwriting, which it enjoyed.",
+    "The Ministry of Brown Envelopes notes that 31 January has been and gone. It did mention it. You are fined {fine}."
+  ],
+  "chased": [
+    {"title": "Another brown envelope", "body": "It is £10 for each day your return is late, and it stopped counting at £900. With 5% for the tax you have not paid, that is {fine}. The Ministry hopes that you are well."},
+    {"title": "A thicker brown envelope", "body": "Your return is six months late. That is {fine} more. The Ministry has started a second folder, and sounds sorry about the shelf."}
+  ],
+  "collected": {"title": "The Ministry has done it for you", "body": "A year late is long enough. It fined you {fine} more, worked out the tax itself and collected {tax}. The fines came to {fines} in all. Sent on time, there would have been none."},
+  "righted": "It is sent and paid. The fines came to {fines}, and the Ministry bears no grudge. It has nowhere to keep one.",
+  "letters": [
+    {"id": "code", "title": "Your tax code was wrong", "low": 80, "high": 240, "body": "Your code was wrong, so you have paid too little. The Ministry of Brown Envelopes apologises for the letter K, and asks for the difference.", "owed": "Your code was wrong, so you have paid too much. The Ministry of Brown Envelopes apologises for the letter K, and encloses the difference."},
+    {"id": "refund", "title": "The Ministry owes you money", "low": 120, "high": 300, "owed": "The Ministry of Brown Envelopes has found {cash} that is yours. It would like you to know that this gives it no pleasure either way."},
+    {"id": "arrears", "title": "A year you had forgotten", "low": 150, "high": 400, "body": "Three years ago you had a summer job, and somebody forgot to tax it. The Ministry of Brown Envelopes has remembered. It asks for the tax, and how the summer was."}
+  ],
+  "receipts": {
+    "title": "A leaflet about receipts", "cost": 40,
+    "body": "The Ministry of Brown Envelopes suggests that you keep your receipts for five years. It has enclosed a drawing of a box.",
+    "answers": ["Keep the receipts", "Trust your memory"],
+    "results": ["You buy a box, and an afternoon goes into it. Everything is there, in order, with a lid.", "You have an excellent memory. You had a list of the things it has kept somewhere."]
+  },
+  "question": {
+    "title": "A question about receipts", "kept": 20, "lost": 340,
+    "good": "The Ministry of Brown Envelopes asks about a ladder. You post it page nine from the box of receipts. That costs you the postage, and it writes back: thank you for the ladder.",
+    "bad": "The Ministry of Brown Envelopes asks about a ladder. You remember the ladder. You do not have the receipt, so it cannot count, and there is tax to pay on a ladder."
+  }
+}

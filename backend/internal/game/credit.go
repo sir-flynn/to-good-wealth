@@ -97,9 +97,11 @@ func (p *Player) notePayday() {
 
 // noteCleared is not told about One Question Loans. Clearing that earns nothing, or borrowing and repaying on one turn would.
 func (p *Player) noteCleared(loanID string) {
-	if loanID == bankLoanID {
+	switch loanID {
+	case bankLoanID:
 		p.habits.bankLoan = true
-	} else {
+	case taxLoanID: // or tax paid late would do more for a score than tax paid on time
+	default:
 		p.habits.otherLoan = true
 	}
 }

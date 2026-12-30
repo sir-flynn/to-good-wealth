@@ -26,7 +26,7 @@ func (g *Game) BotAction(id string) Action {
 	}
 	switch g.state.Phase {
 	case phaseRoll:
-		for _, decide := range []func(*Player) (Action, bool){g.botCourt, g.botGifts, g.botEnding, g.botReserve, g.botWorks} {
+		for _, decide := range []func(*Player) (Action, bool){g.botCourt, g.botGifts, g.botEnding, g.botReserve, g.botWorks, g.botTax} {
 			if a, ok := decide(p); ok {
 				return a
 			}
@@ -69,6 +69,9 @@ func (g *Game) BotAction(id string) Action {
 		if a, ok := g.botAffairs(p, g.state.Card); ok {
 			return a
 		}
+	}
+	if a, ok := g.botAsked(p, g.state.Card); ok {
+		return a
 	}
 	if a, ok := g.botSale(p, g.state.Card); ok {
 		return a
