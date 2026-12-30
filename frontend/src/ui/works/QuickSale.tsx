@@ -20,7 +20,7 @@ export function QuickSale({ holding, state, me, busy, onSell }: Props) {
   return (
     <>
       {saleFacts(state, me, holding, count).map((fact) => <p key={fact} className={text.quiet}>{fact}</p>)}
-      {me.taxes && <SaleNote sale={sale} />}
+      {me.taxes && <SaleNote sale={sale} abroad={me.taxes.abroad} />}
       {mayFindBuyer(holding) && <p className={text.quiet}>If you can wait, a buyer may turn up and pay more.</p>}
       {kind === 'shares' && qty > 1 && <QuantityStepper label="Shares to sell" value={count} max={qty} step={stepFor(qty)} onChange={setWanted} />}
       <Button cue="ui-confirm" disabled={busy} onClick={() => onSell(count, sale.net)}>Sell for {money(sale.net)}</Button>

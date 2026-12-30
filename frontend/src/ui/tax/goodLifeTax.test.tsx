@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
-import type { Abroad, Card, GameState, Hidden, Player, Taxes } from '../../net/protocol'
+import type { Abroad, Card, GameState, Hidden, Listing, Player, Residency, Taxes } from '../../net/protocol'
 import { card, holding, player, state } from '../logic/testState'
 import { Accounts } from '../money/Accounts'
+import { StayChoice } from '../residency/StayChoice'
 import { ActionPanel } from '../turn/ActionPanel'
+import { CompanyReport } from '../investor/CompanyReport'
 import { AskedAbout } from './HiddenAsked'
 import { NotDeclared } from './HiddenColumn'
 import { HiddenReminder } from './HiddenLine'
@@ -30,6 +32,23 @@ describe('selling in The Good Life', () => {
   it('shows it on a float too', () => {
     const page = panel(card({ kind: 'company', effect: 'float', about: 'A mill', holdingId: 'mill', gain: 300_000, sale: { gain: 100_000, free: 3000, tax: 23_280, net: 276_720 } }))
     expect(page).toContain('It raises £300,000 in cash. You get £276,720 after £23,280 tax.')
+  })
+})
+
+describe('the stock market', () => {
+  const report = { title: '', body: '', price: 30, sales: 0, runway: 9, bosses: 0 as const }
+  const company = { id: 'c', name: 'Pop', about: '', price: 30, reports: [report] } as unknown as Listing
+  const stake = holding({ id: 's', kind: 'shares', class: 'c', name: 'Pop', qty: 10_000, mortgage: 0, price: 30, worth: 30, quick: 252_720, quickTax: 47_280, base: 100_000 })
+  const market = (who: Player) => words(<CompanyReport company={company} state={state([who, bea], { phase: 'roll' })} me={who} open act={() => {}} busy={false} />)
+  it('says what is left after tax, before anybody sells', () => {
+    const page = market(me({ holdings: [stake] }))
+    expect(page).toContain('You get £252,720 after £47,280 tax.')
+    expect(page).toContain('Sell 10,000 Pop for £252,720')
+  })
+  it('has no tax in The Grind', () => {
+    const page = market(player({ holdings: [stake] }))
+    expect(page).toContain('Sell 10,000 Pop for £300,000')
+    expect(page).not.toContain('tax')
   })
 })
 
@@ -87,7 +106,7 @@ describe('something the Ministry does not know', () => {
 })
 
 describe('living somewhere else', () => {
-  const abroad = (patch: Partial<Abroad> = {}): Abroad => ({ place: 'the Isle of Considerable Discretion', costs: 20_000, brings: 30_000, days: 45, limit: 90, left: 3, due: 96_000, ...patch })
+  const abroad = (patch: Partial<Abroad> = {}): Abroad => ({ place: 'the Isle of Considerable Discretion', costs: 20_000, brings: 30_000, days: 45, limit: 90, left: 3, due: 96_000, year: 2, ...patch })
   const away = (patch: Partial<Abroad> = {}) => me({ taxes: taxes({ abroad: abroad(patch) }), finances: { passive: 400_000, income: 430_000, expenses: 20_000, cashflow: 410_000 } })
   it('shows the days, the paydays, what each brings and the way home', () => {
     const page = accounts(away())
@@ -98,6 +117,19 @@ describe('living somewhere else', () => {
     const visit = card({ kind: 'visit', title: 'A pier', cost: 1000, days: 45 })
     expect(panel(visit, {}, away())).toContain('it uses 45 of the 45 days you have left')
     expect(panel(visit, {}, away({ days: 90 }))).toContain('one visit too many. You would count as living there again, and owe £96,000 in tax.')
+  })
+  const place = { id: 'x', name: 'A hotel', category: 'hotel', lat: 51.5, lng: 0 } as unknown as Residency['place']
+  const suite: Residency = { place, nightly: 1000, nights: 30, cost: 30_000, fee: 0, longest: 6, months: [{ text: 'Quiet.', brought: 0 }], spent: 30_000, brought: 0 } as Residency
+  it('says that a suite in Britain uses days at every payday', () => {
+    const offer = card({ kind: 'residency', title: 'A hotel', cost: 30_000, days: 45, place, residency: suite })
+    expect(panel(offer, {}, away({ days: 0, limit: 45 }))).toContain('it uses 45 of the 45 days you have left there this year, and 45 more at each payday you stay. Check out before your next payday, or you count as living there again, and owe £96,000 in tax.')
+    expect(panel(offer, {}, away({ days: 0, year: 4 }))).toContain('Check out before you have had 2 more paydays, or you count as living there again, and owe £96,000 in tax.')
+    expect(panel(offer, {}, away({ days: 0, year: 1 }))).toContain('Check out before you have had 3 more paydays, or you count as living there again.')
+  })
+  it('says it again to somebody who is staying', () => {
+    expect(accounts(away({ days: 90, suite: 45 }))).toContain('each payday there uses 45 days. Check out before your next payday')
+    expect(words(<StayChoice stay={suite} abroad={abroad({ days: 45, suite: 45, year: 4 })} onStay={() => {}} act={() => {}} busy={false} />)).toContain('Check out before you have had 2 more paydays')
+    expect(accounts(away())).not.toContain('Your hotel')
   })
   it('is no tax on a sale, unless they come home too soon', () => {
     expect(panel(card({ kind: 'market', holdingId: 'mill', mult: 92, sale: { gain: 403_000, free: 3000, tax: 0, net: 736_000, away: 96_000 } }), {}, away())).toContain('You live abroad, so there is no tax. If you come home too soon, there is £96,000.')

@@ -75,6 +75,9 @@ func (g *Game) moveAbroad(p *Player) string {
 		a.Limit = f.AbroadDaysFamily.Value
 	}
 	p.Taxes.Abroad, p.Taxes.press = a, true
+	for i := range p.Holdings {
+		p.Holdings[i].left = true
+	}
 	p.stamp(Stamp{Name: c.Place})
 	change := g.changeName(p, abroadPoints)
 	g.log(p.ID, fmt.Sprintf("%s has moved to %s. Reputation %+d.", p.Name, c.Place, change))
@@ -92,6 +95,10 @@ func (p *Player) sellsAbroad(h *Holding) bool {
 	}
 	return h.Kind == kindBusiness || h.Kind == kindShares
 }
+
+// boughtAbroad reports whether somebody bought this since they moved away, and may sell it free of tax for good. More shares in a company
+// they had before count as those they had.
+func (p *Player) boughtAbroad(h *Holding) bool { return !h.left && p.sellsAbroad(h) }
 
 func placeByID(id string) Place {
 	all := content().places
@@ -120,6 +127,27 @@ func (p *Player) daysFor(card *Card) int {
 	return 0
 }
 
+// suiteDays is what each payday in a hotel in Britain uses up, for somebody who lives abroad.
+func (p *Player) suiteDays() int {
+	if r := p.Residency; r != nil && p.livesAbroad() && r.Place.inBritain() {
+		return visitDays
+	}
+	return 0
+}
+
+// overstays reports whether a payday in a hotel in Britain, after this many days there, would be too many. A new year starts from none.
+func (a *Abroad) overstays(days int) bool {
+	if a.Year == 1 {
+		days = 0
+	}
+	return days+visitDays > a.Limit
+}
+
+// mustCheckOut reports whether staying on until the next payday would have somebody live in Britain again.
+func (p *Player) mustCheckOut() bool {
+	return p.suiteDays() > 0 && p.Taxes.Abroad.overstays(p.Taxes.Abroad.Days)
+}
+
 // spendDays counts a visit. Too many, and they lived in Britain after all.
 func (g *Game) spendDays(p *Player, days int) {
 	if days == 0 || !p.livesAbroad() {
@@ -127,7 +155,7 @@ func (g *Game) spendDays(p *Player, days int) {
 	}
 	a := p.Taxes.Abroad
 	if a.Days += days; a.Days > a.Limit {
-		due := max(a.Due, a.thisYear)
+		due := max(a.Due, a.ThisYear)
 		g.endAbroad(p, due, content().advice.Abroad.Counted)
 	}
 	p.refresh()
@@ -169,16 +197,13 @@ func (g *Game) monthAbroad(p *Player) {
 		return
 	}
 	a := t.Abroad
-	a.paydays++
 	if a.Left = max(0, a.Left-1); a.Left == 0 {
 		a.Due = 0
 	}
 	if t.paydays%taxYear == 0 {
-		a.Days, a.thisYear = 0, 0
+		a.Days, a.ThisYear = 0, 0
 	}
-	if r := p.Residency; r != nil && r.Place.inBritain() {
-		g.spendDays(p, visitDays)
-	}
+	g.spendDays(p, p.suiteDays())
 }
 
 // askAboutMoving is the one question from the press, the next time that nothing else is asked.

@@ -150,15 +150,16 @@ func (p *Player) refreshOuter() {
 	for i := range p.Holdings {
 		h := &p.Holdings[i]
 		p.OuterIncome += h.Cashflow
+		h.Base = h.counted() // so that its owner sees what the tax is worked out from
 		b := p.quickTax(h, h.Qty)
-		h.Quick, h.QuickTax = b.Net, b.Tax
+		h.Quick, h.QuickTax, h.QuickAway, h.Since = b.Net, b.Tax, b.Away, b.Never
 	}
 	p.Scale = max(leastScale, p.Scale, p.OuterIncome)
 	bill := p.hotelBill()
 	p.taxes().Saves = p.Taxes.planned()
 	income := p.OuterIncome + p.Taxes.Saves
 	if a := p.Taxes.Abroad; a != nil {
-		a.Brings = p.lighter()
+		a.Brings, a.Year, a.Suite = p.lighter(), taxYear-p.Taxes.paydays%taxYear, p.suiteDays()
 		income, bill = income+a.Brings, bill+a.Costs
 	}
 	p.Finances = Finances{Passive: p.OuterIncome, Income: income, Expenses: bill, Cashflow: income - bill}

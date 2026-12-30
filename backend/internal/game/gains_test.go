@@ -144,3 +144,20 @@ func TestOnlyWhatIsGainedOutHereIsTaxed(t *testing.T) {
 		equal(t, h.Name+" sells for what it was worth on the day", p.saleTax(&h, h.value()*h.Qty, h.counted(), h.value()*h.Qty).Tax, 0)
 	}
 }
+
+// The browser works out the tax on some of a player's shares from this, so it must never have to guess.
+func TestWhatAThingCostIsAlwaysShown(t *testing.T) {
+	g, p := gainer(t, 0)
+	l := &g.state.Companies[0]
+	l.Price = 20
+	beforeRoll(g)
+	do(t, g, p, Action{Type: "invest", CompanyID: l.ID, Qty: 5_000})
+	equal(t, "bought here", p.stakeIn(l.ID).Base, 100_000)
+	equal(t, "and what came along", p.holding("flat").Base, 1_000_000)
+	l.Price = 30
+	do(t, g, p, Action{Type: "invest", CompanyID: l.ID, Qty: 1_000})
+	equal(t, "with more of them", p.stakeIn(l.ID).Base, 130_000)
+	do(t, g, p, Action{Type: "divest", CompanyID: l.ID, Qty: 3_000})
+	equal(t, "and fewer", p.stakeIn(l.ID).Base, 65_000)
+	equal(t, "taxed on the gain alone", p.Cash, 1_000_000-130_000+90_000-(25_000-3_000)*24/100)
+}

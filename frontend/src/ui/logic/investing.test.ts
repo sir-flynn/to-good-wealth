@@ -55,6 +55,7 @@ it('confirms a trade once the shares have changed hands, and not before', () => 
   expect(tradeNews(bought, 'Tidal Toast', 20)).toBeNull()
   expect(tradeNews(bought, 'Tidal Toast', 250)).toBe('You bought 230 shares in Tidal Toast at £37, for £8,510.')
   expect(tradeNews({ verb: 'Sell', qty: 1, price: 37, held: 1 }, 'Tidal Toast', 0)).toBe('You sold 1 share in Tidal Toast at £37, for £37.')
+  expect(tradeNews({ verb: 'Sell', qty: 10_000, price: 30, held: 10_000, tax: 47_280 }, 'Tidal Toast', 0)).toBe('You sold 10,000 shares in Tidal Toast at £30, for £252,720 after £47,280 tax.')
 })
 
 it('tells a holder until they next roll when a company has gone, whether it was lost or bought', () => {

@@ -82,12 +82,17 @@ type Holding struct {
 	// In The Good Life: what it counts as having cost, for the tax on a gain, and what of that tax a quick sale would bring. Quick is after it.
 	Base     int `json:"base,omitempty"`
 	QuickTax int `json:"quickTax,omitempty"`
+	// For an owner who lives abroad: what they would owe on a quick sale by coming home too soon, or that it was bought since they left and
+	// so is never taxed here.
+	QuickAway int  `json:"quickAway,omitempty"`
+	Since     bool `json:"since,omitempty"`
 
 	// Taken off what it pays and what it is worth, until it is put right. See spoil.
 	lost, lostWorth int
 	// What it has gained in worth by growing since its owner's last payday, which nobody pays for in a hurry.
 	fresh   int
 	brought bool // from The Grind
+	left    bool // it was theirs when they moved abroad
 	held    int  // paydays in The Good Life since it was theirs
 }
 
@@ -343,14 +348,14 @@ type Hidden struct {
 	Later    int      `json:"later"`            // what it would come to if the Ministry found it now
 	Asking   bool     `json:"asking,omitempty"` // it has written, and finds it at their next payday
 	Named    bool     `json:"named,omitempty"`  // it is so much that being found would be made public
+
+	Points      int `json:"points,omitempty"` // off their reputation for telling it today
+	LaterPoints int `json:"laterPoints"`      // and for being found
 }
 
 // Standing is what a player's name does for them, and against them.
 type Standing struct {
 	Name  string   `json:"name"` // doubted, known or trusted
-
-	Points      int `json:"points,omitempty"` // off their reputation for telling it today
-	LaterPoints int `json:"laterPoints"`      // and for being found
 	Lines []string `json:"lines"`
 }
 
@@ -518,9 +523,10 @@ type Abroad struct {
 	Limit  int    `json:"limit"`  // one more than this, and they count as living there
 	Left   int    `json:"left"`   // paydays until they may come home owing nothing
 	Due    int    `json:"due"`    // what they would owe if they came home today
+	Year   int    `json:"year"`   // paydays until the days start again from none
 
-	paydays  int // since they moved
-	thisYear int // tax not paid on what they sold this year
+	ThisYear int `json:"thisYear,omitempty"` // tax not paid on what they sold this year, which is owed after too many days, however long they have been away
+	Suite    int `json:"suite,omitempty"`    // days that each payday uses, while they live in a hotel in Britain
 }
 
 // SaleTax is what selling something comes to, for its owner to see before they choose.
@@ -530,6 +536,8 @@ type SaleTax struct {
 	Tax  int `json:"tax"`
 	Net  int `json:"net"`            // what is left for them
 	Away int `json:"away,omitempty"` // for somebody who lives abroad, what the tax would have been, and will be if they come home too soon
+
+	Never bool `json:"never,omitempty"` // they bought it since they moved abroad, so it is not taxed whatever they do
 }
 
 // Relying is a group of people who count on a player because of something they did.

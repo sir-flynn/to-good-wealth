@@ -177,3 +177,86 @@ func TestLivingInABritishHotelIsLivingInBritain(t *testing.T) {
 	}
 	equal(t, "after three paydays", p.livesAbroad(), false)
 }
+
+func TestSomethingBoughtOnTheDayAfterMovingIsNeverTaxed(t *testing.T) {
+	g, p := moved(t, false)
+	p.Holdings = append(p.Holdings, Holding{ID: "new", Kind: kindBusiness, Class: "cafe", Name: "New", Price: 100_000, Worth: 1_100_000, Qty: 1})
+	p.refresh()
+	equal(t, "said on what they own", p.holding("new").Since, true)
+	equal(t, "and not on what they had", p.holding("cafe").Since, false)
+	equal(t, "which would be taxed if they came home", callFor(g, p, "cafe", 200).Sale.Away > 0, true)
+	equal(t, "nothing to warn of", *callFor(g, p, "new", 100).Sale, SaleTax{Gain: 1_000_000, Net: 1_100_000, Never: true})
+	do(t, g, p, Action{Type: "sell", HoldingID: "new"})
+	equal(t, "nothing owed", p.Taxes.Abroad.Due, 0)
+	equal(t, "and their allowance is whole", p.Taxes.Free, 3_000)
+}
+
+func TestTheYearsSalesAreOwedAfterTooManyDays(t *testing.T) {
+	g, p := moved(t, false)
+	for range 5 {
+		g.yearOfTax(p)
+	}
+	callFor(g, p, "cafe", 200)
+	do(t, g, p, Action{Type: "sell", HoldingID: "cafe"})
+	equal(t, "coming home costs nothing by now", p.Taxes.Abroad.Due, 0)
+	equal(t, "but too many days would", p.Taxes.Abroad.ThisYear, 239_280)
+}
+
+// inSuite has somebody live in a British hotel.
+func inSuite(p *Player) {
+	p.Residency = &Residency{Place: Place{Lat: 51.5, Lng: -0.1}, Months: []StayMonth{}, Cost: 1_000}
+	p.refresh()
+}
+
+func TestNobodyStaysInASuiteUntilTheyLiveInBritain(t *testing.T) {
+	g, p := moved(t, true)
+	beforeRoll(g)
+	equal(t, "no suite", p.Taxes.Abroad.Suite, 0)
+	p.Taxes.Abroad.Days = visitDays
+	inSuite(p)
+	equal(t, "each payday counts", p.Taxes.Abroad.Suite, visitDays)
+	_, leaves := g.botCheckOut(p)
+	equal(t, "a bot leaves", leaves, true)
+	equal(t, "somebody who is only slow is left to choose", g.IdleAction(p.ID).Type, "roll")
+	p.Connected, p.Missed = false, &Missed{Offers: []string{}, Turns: 1}
+	equal(t, "somebody who is away is checked out", g.IdleAction(p.ID).Type, "checkout")
+	do(t, g, p, g.IdleAction(p.ID))
+	equal(t, "and then rolls", g.IdleAction(p.ID).Type, "roll")
+
+	g, p = moved(t, true)
+	for p.Taxes.Abroad.Year != 1 {
+		g.yearOfTax(p)
+	}
+	p.Taxes.Abroad.Days = visitDays
+	inSuite(p)
+	equal(t, "a new year starts from none", p.mustCheckOut(), false)
+	g.yearOfTax(p)
+	equal(t, "so they still live abroad", p.livesAbroad(), true)
+	equal(t, "for one payday", p.mustCheckOut(), true)
+}
+
+func TestABotLooksPastTheFirstMonthInASuite(t *testing.T) {
+	for _, stays := range []bool{false, true} {
+		g, p := moved(t, stays)
+		p.Stamps, p.Cash = []Stamp{}, 50_000_000
+		p.DreamID = slices.MaxFunc(g.state.Dreams, func(a, b Dream) int { return a.Stamps - b.Stamps }).ID
+		place := Place{ID: "x", Name: "X", Category: categoryHotel, Lat: 51.5, Lng: -0.1}
+		g.show(p, Card{Kind: kindResidency, Title: "X", Place: &place, Cost: 1_000, Residency: &Residency{Place: place, Cost: 1_000, Months: []StayMonth{}, useful: true}})
+		want := "buy"
+		if stays {
+			want = "done" // 45 days, and 45 more at the next payday
+		}
+		equal(t, "a suite", g.botPurchase(p, g.state.Card).Type, want)
+	}
+}
+
+func TestMovingSaysWhatItDoesToAName(t *testing.T) {
+	g := table(t, 2)
+	p := current(g)
+	comfortable(p, 1_000_000)
+	g.becomeKnown(p)
+	g.advise(p, adviceAbroad, content().advice.Abroad.offer)
+	equal(t, "before they choose", strings.Contains(g.state.Card.Body, "takes 4 points off your reputation"), true)
+	do(t, g, p, Action{Type: "answer", Option: adviceYes})
+	equal(t, "and in the log", strings.Contains(snapshot(t, g), "Discretion. Reputation -4."), true)
+}

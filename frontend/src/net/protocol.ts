@@ -134,6 +134,9 @@ export interface Holding {
   /** In The Good Life: what it counts as having cost, for the tax on a gain, and what of that tax a quick sale would bring. `quick` is after it. */
   base?: number
   quickTax?: number
+  /** For an owner who lives abroad: what they would owe on a quick sale by coming home too soon, or that it was bought since they left and so is never taxed. */
+  quickAway?: number
+  since?: boolean
 }
 
 /** Under way on something a player owns. */
@@ -328,6 +331,9 @@ export interface Abroad {
   limit: number // one more than this, and they count as living there
   left: number // paydays until they may come home owing nothing
   due: number // what they would owe if they came home today
+  year: number // paydays until the days start again from none
+  thisYear?: number // tax not paid on what they sold this year, which is owed after too many days, however long they have been away
+  suite?: number // days that each payday uses, while they live in a hotel in Britain
 }
 
 /** What selling something comes to, for its owner to see before they choose. */
@@ -337,6 +343,7 @@ export interface SaleTax {
   tax: number
   net: number // what is left for them
   away?: number // for somebody who lives abroad, what the tax would have been, and will be if they come home too soon
+  never?: boolean // they bought it since they moved abroad, so it is not taxed whatever they do
 }
 
 /** What a player and the Ministry of Brown Envelopes have between them. Tax on wages is `tax`, and never comes into this. */
@@ -394,6 +401,8 @@ export interface Hidden {
   later: number // what it would come to if the Ministry found it now
   asking?: boolean // it has written, and finds it at their next payday
   named?: boolean // it is so much that being found would be made public
+  points?: number // off their reputation for telling it today
+  laterPoints: number // and for being found
 }
 
 export type NameId = 'doubted' | 'known' | 'trusted'
@@ -401,8 +410,6 @@ export type NameId = 'doubted' | 'known' | 'trusted'
 /** What a player's name does for them, and against them. */
 export interface Standing { name: NameId; lines: string[] }
 
-  points?: number // off their reputation for telling it today
-  laterPoints: number // and for being found
 export type GroundKind = 'works' | 'staff' | 'stay' | 'unpaid'
 
 /** Something another player did that this one could take to court. What they kept as evidence is in `Mine`, under the same id. */

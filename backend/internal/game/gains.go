@@ -38,7 +38,8 @@ func (h *Holding) longOwned() bool {
 // takes more than that, since nobody goes into debt out here.
 func (p *Player) saleTax(h *Holding, gross, cost, paid int) gainsBill {
 	b := gainsBill{SaleTax: SaleTax{Gain: gross - cost, Net: paid}}
-	if p.Ring != ringOuter || b.Gain <= 0 {
+	b.Never = p.boughtAbroad(h)
+	if p.Ring != ringOuter || b.Gain <= 0 || b.Never {
 		return b
 	}
 	t, f := p.taxes(), content().taxFacts
@@ -66,7 +67,7 @@ func (g *Game) takeGains(p *Player, h *Holding, gross, cost, paid int) int {
 	t, b := p.taxes(), p.saleTax(h, gross, cost, paid)
 	abroad := p.sellsAbroad(h)
 	switch {
-	case abroad && h.held < t.Abroad.paydays: // what is bought while living there is never taxed here
+	case b.Never:
 		return 0
 	case b.Gain < 0:
 		t.Losses -= b.Gain
@@ -76,7 +77,7 @@ func (g *Game) takeGains(p *Player, h *Holding, gross, cost, paid int) int {
 		t.Lower -= b.lower
 	}
 	if abroad {
-		t.Abroad.thisYear += b.Away
+		t.Abroad.ThisYear += b.Away
 		if t.Abroad.Left > 0 {
 			t.Abroad.Due += b.Away
 		}
