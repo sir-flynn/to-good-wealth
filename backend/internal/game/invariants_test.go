@@ -126,6 +126,7 @@ func checkPlayer(t *testing.T, p *Player) {
 	checkDear(t, p)
 	checkCover(t, p)
 	checkCraze(t, p)
+	checkTax(t, p)
 	if f := p.Fame; f != nil && (f.Reputation < 0 || f.Reputation > topReputation || f.Past == nil || len(f.Past) > maxAppearances || p.Ring != ringOuter) {
 		t.Fatalf("impossible public life: %+v", f)
 	}
@@ -147,9 +148,9 @@ func randomAction(rng *rand.Rand, g *Game, id string) Action {
 	numbers := []int{0, 1, 2, 3, 5, 10, 1_000, 2_000, 10_000, -1, -1_000, 1<<63 - 1, -1 << 63}
 	number := func() int { return numbers[rng.IntN(len(numbers))] }
 	a := Action{
-		Type: pick("roll", "choose", "buy", "sell", "borrow", "repay", "invest", "divest", "insure", "settle", "haggle", "check", "fix", "remortgage", "pension", "checkout", "marry", "part", "answer", "done", "steal", "improve", "quickSale", "plead", "sue", "sue", "forgive", "gift", "quickSale", "vote", "carryOn", "bet", "goNow", "goNow", "lastChoice", "stopHere", "watched", "buyDream"),
+		Type: pick("roll", "choose", "buy", "sell", "borrow", "repay", "invest", "divest", "insure", "settle", "haggle", "check", "fix", "remortgage", "pension", "checkout", "marry", "part", "answer", "done", "steal", "improve", "quickSale", "plead", "sue", "sue", "forgive", "gift", "quickSale", "vote", "carryOn", "bet", "goNow", "goNow", "lastChoice", "stopHere", "watched", "buyDream", "setAside", "sendReturn"),
 		Dice: rng.IntN(5), Size: pick(sizeSmall, sizeBig, ""), Qty: number(), Amount: number(), Owed: number(),
-		Option: rng.IntN(6) - 1, LoanID: pick(bankLoanID, dearLoanID, "car", "card", "yacht"),
+		Option: rng.IntN(6) - 1, LoanID: pick(bankLoanID, dearLoanID, taxLoanID, "car", "card", "yacht"),
 	}
 	if a.Type == "gift" || a.Type == "receive" {
 		a.ToID = g.state.Players[rng.IntN(len(g.state.Players))].ID
@@ -179,7 +180,7 @@ func randomAction(rng *rand.Rand, g *Game, id string) Action {
 	if len(g.state.Companies) > 0 {
 		a.CompanyID = g.state.Companies[rng.IntN(len(g.state.Companies))].ID
 	}
-	if c := g.state.Card; c != nil && c.unanswered() && rng.IntN(2) == 0 { // or most questions would never be answered
+	if c := g.state.Card; c != nil && c.asks() && rng.IntN(2) == 0 { // or most questions would never be answered
 		a.Type = "answer"
 	}
 	if c := g.state.Card; c != nil && len(c.Offers) > 0 && rng.IntN(3) > 0 {

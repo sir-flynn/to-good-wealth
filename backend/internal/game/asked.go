@@ -1,0 +1,61 @@
+package game
+
+// The garage and the Ministry of Brown Envelopes ask their questions in the same way as somebody whose roof leaks. This joins their cards
+// to the others that wait for an answer.
+
+func (m *Mending) waits() bool { return m != nil && m.Outcome == nil }
+
+// asks tells whether a card waits for an answer from whoever's turn it is.
+func (c *Card) asks() bool { return c.unanswered() || c.Car.waits() || c.Tax.waits() }
+
+func (g *Game) answerAsked(p *Player, option int) error {
+	card := g.state.Card
+	if g.state.Phase != phaseCard || p.ID != g.state.TurnID || !card.Car.waits() && !card.Tax.waits() {
+		return g.answer(p, option)
+	}
+	m := card.Car
+	if m == nil {
+		m = card.Tax
+	}
+	switch {
+	case option < 0 || option >= len(m.Answers):
+		return refuse("choose one of the answers")
+	case m.Costs[option] > p.Cash:
+		return refuse("you do not have enough cash")
+	case card.Return != nil && option == returnTime && p.canPay(card.Return.Tax):
+		return refuse("you can pay it all today, and the Ministry has noticed")
+	}
+	g.settleAsked(p, option, option)
+	return nil
+}
+
+// leaveAsked is what happens when nobody answers. Nothing is bought, but a tax return is sent, because somebody who is away should never
+// come back to a fine.
+func (g *Game) leaveAsked(p *Player) {
+	card := g.state.Card
+	switch {
+	case card.Car.waits():
+		g.settleAsked(p, -1, carPutOff)
+	case card.Return != nil && card.Tax.waits():
+		does := returnPay
+		if !p.canPay(card.Return.Tax) {
+			does = returnTime
+		}
+		g.settleAsked(p, -1, does)
+	case card.Tax.waits():
+		g.settleAsked(p, -1, receiptsLost)
+	default:
+		g.leaveUnanswered(p)
+	}
+}
+
+func (g *Game) settleAsked(p *Player, chosen, does int) {
+	switch card := g.state.Card; {
+	case card.Car != nil:
+		g.settleCar(p, chosen, does)
+	case card.Return != nil:
+		g.settleReturn(p, chosen, does)
+	default:
+		g.settleReceipts(p, chosen, does)
+	}
+}

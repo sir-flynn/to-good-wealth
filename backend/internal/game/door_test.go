@@ -38,6 +38,28 @@ func TestWhoeverWalksOutIsNeverLeftOwing(t *testing.T) {
 	equal(t, "paid", p.Carried.Cleared, walkPayday+500)
 }
 
+func TestTaxThatNothingIsLeftForIsLetGoAtTheDoor(t *testing.T) {
+	g, p := inTheGrind(t, 3)
+	p.Cash = 500
+	p.Loans = []Loan{{ID: bankLoanID, Name: "Bank", Balance: walkPayday}}
+	p.Ministry = &Ministry{ToCome: 4_000, Pot: 300}
+	do(t, g, p, Action{Type: "goNow"})
+	equal(t, "cash", p.Cash, 0)
+	equal(t, "tax, from what was set aside and what the bank left", p.Carried.Tax, 800)
+	equal(t, "the file is closed", p.Ministry == nil, true)
+}
+
+func TestSomebodySittingOutHasTheirLateReturnSent(t *testing.T) {
+	g := table(t, 2)
+	p := current(g)
+	ready(g, p)
+	p.Cash = 50_000
+	p.Ministry = &Ministry{Late: &LateReturn{Tax: 1_000, Left: 2}}
+	equal(t, "somebody playing may leave it", g.IdleAction(p.ID).Type, "roll")
+	p.Resting = true
+	equal(t, "but nobody is fined for sitting out", g.IdleAction(p.ID).Type, "sendReturn")
+}
+
 func TestWhatWalksOutComesByTheSameRules(t *testing.T) {
 	g, p := inTheGrind(t, 3)
 	wellOff(p)

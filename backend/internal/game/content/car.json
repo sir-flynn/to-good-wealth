@@ -1,0 +1,27 @@
+{
+  "service": {
+    "title": "The car is due a service",
+    "body": "It wants new oil. The garage can fit you in on Thursday, and has a calendar with tractors on it.",
+    "cost": 180,
+    "answers": ["Have it done", "Put it off"],
+    "results": ["New oil, and a stamp in the little book. You feel briefly like somebody who owns a drill.", "Not this month. The garage says that Thursdays come round quite often."]
+  },
+  "ticking": {
+    "title": "The engine has started ticking",
+    "body": "It ticks faster when you go faster. The garage listened on the phone, went quiet, and asked when it last had new oil.",
+    "cost": 1200,
+    "answers": ["Have the engine mended", "Turn the radio up"],
+    "results": ["The garage had it for a week, and gave you back the bits in a bag. It runs like a sewing machine.", "It is a good song, and there is another one after it. Underneath, something keeps time."]
+  },
+  "died": {
+    "title": "The car has died",
+    "body": "It stopped ticking on the bypass, and then it stopped everything else. A man with a truck took his hat off. You need another car.",
+    "cost": 3600
+  },
+  "lessons": {
+    "died": "The oil change would have cost {cash}.",
+    "mended": "The oil change would have cost {cash}.",
+    "survived": "The ticking has stopped, and nobody knows why. You got away with it. The oil change would have cost {cash}.",
+    "left": "The engine was still ticking. It gave out in the years at the gate, and they have paid for another car. The oil change would have cost {cash}."
+  }
+}

@@ -17,7 +17,7 @@ func TestPointsForWhatCarriesOn(t *testing.T) {
 		g, p := outThere(t, 2)
 		ownsOne(p, tc.cashflow)
 		equal(t, "points", p.score(g).Kept, tc.points)
-		equal(t, "in the total", p.score(g).Total, freedomPoints+tc.points)
+		equal(t, "in the total", p.score(g).Total, freedomPoints+startReputation+tc.points)
 		p.Ring = ringInner
 		equal(t, "nothing in The Grind", p.score(g).Kept, 0)
 	}

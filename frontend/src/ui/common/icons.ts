@@ -46,6 +46,7 @@ const KINDS: Record<CardKind, IconPaths> = {
   repair: { stroke: 'M20 80 L56 44 M50 24 L76 50 M44 30 L62 12 L88 38 L70 56 Z' },
   casino: { stroke: `${circle(50, 50, 36)} ${circle(50, 50, 14)} M50 14 V36 M50 64 V86 M14 50 H36 M64 50 H86` },
   car: { stroke: `M10 66 V50 L24 46 L34 28 H66 L78 46 L90 50 V66 Z ${circle(30, 68, 9)} ${circle(70, 68, 9)}` },
+  tax: { stroke: 'M12 24 H88 V78 H12 Z M22 48 H56 V66 H22 Z M70 34 H78 V42 H70 Z' },
   last: house,
 }
 

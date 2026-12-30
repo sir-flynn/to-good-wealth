@@ -18,6 +18,8 @@ type profession struct {
 	PerChild int    `json:"perChild"`
 	Savings  int    `json:"savings"`
 	Loans    []Loan `json:"loans"`
+	Walks    bool   `json:"walks"`  // to work, so has no car
+	Higher   bool   `json:"higher"` // pays the higher rate of tax on anything more
 }
 
 // deal is a property, a business or a share offer. For shares, Price and Cashflow are per share.
@@ -45,6 +47,7 @@ type bill struct {
 	Title string `json:"title"`
 	Body  string `json:"body"`
 	Cost  int    `json:"cost"`
+	Car   bool   `json:"car"` // only for somebody who has one
 }
 
 type moment struct {
@@ -86,6 +89,9 @@ type library struct {
 	gifts       giftContent
 	standing    map[string]standingWords
 	ending      endingContent
+	car         carContent
+	tax         taxContent
+	taxFacts    taxFacts
 }
 
 // content is shared by every game and must never be modified.
@@ -124,6 +130,9 @@ var content = sync.OnceValue(func() *library {
 		gifts:       mustRead[giftContent]("gifts"),
 		standing:    mustRead[map[string]standingWords]("standing"),
 		ending:      mustRead[endingContent]("ending"),
+		car:         mustRead[carContent]("car"),
+		tax:         mustRead[taxContent]("tax"),
+		taxFacts:    mustRead[taxFacts]("tax_facts"),
 	}
 })
 

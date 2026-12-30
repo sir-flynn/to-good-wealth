@@ -36,6 +36,7 @@ function assetsOf(state: GameState, me: Player): SheetLine[] {
   return [
     ...(me.home ? [{ id: 'home', label: 'Your home', detail: 'Pays you nothing', value: me.home }] : []),
     ...me.holdings.map(holdingLine),
+    ...(me.ministry?.pot ? [{ id: 'aside', label: 'Set aside for tax', detail: 'Only the Ministry can have it', value: me.ministry.pot }] : []),
     ...(me.pension?.pot ? [{ id: 'pension', label: 'Pension pot', detail: 'Locked until you leave The Grind', value: me.pension.pot }] : []),
   ]
 }
@@ -51,7 +52,7 @@ export const restOutHere = (me: Player): SheetLine[] => [
   ...(me.reserved && !hasDream(me) ? [{ id: 'reserved', label: 'Put down on your dream', detail: 'Part of its price', value: me.reserved }] : []),
 ]
 
-const capital = (words: string) => `${words.charAt(0).toUpperCase()}${words.slice(1)}`
+export const capital = (words: string) => `${words.charAt(0).toUpperCase()}${words.slice(1)}`
 
 /** What a player owns and owes, at what similar things sell for. In The Grind, shares from cards are at the price paid. */
 export function balanceSheet(state: GameState, me: Player): BalanceSheet {
@@ -95,7 +96,7 @@ export function spendingLines(me: Player): SheetLine[] {
   const premiums = (me.insurance?.policies ?? []).filter(({ left }) => left > 0).reduce((sum, { premium }) => sum + premium, 0)
   const payments = me.loans.reduce((sum, { payment }) => sum + payment, 0)
   return [
-    line('tax', 'Tax', me.tax),
+    line('tax', 'Tax on your wages', me.tax),
     line('costs', 'Living costs', me.living),
     ...(me.children > 0 ? [line('children', plural(me.children, 'child', 'children'), me.children * me.perChild)] : []),
     ...(partner?.monthly ? [line('partner', partner.monthly < 0 ? `Shared with ${partner.name}` : `${partner.name}'s tastes`, partner.monthly)] : []),

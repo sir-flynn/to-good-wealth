@@ -7,6 +7,11 @@ func (g *Game) IdleAction(id string) Action {
 	switch g.state.Phase {
 	case phaseRoll:
 		p := g.player(id)
+		if p != nil && (p.away() || p.Resting) {
+			if a, ok := botTax(p); ok { // or they would come back to fines for every payday they missed
+				return a
+			}
+		}
 		if p != nil && p.Ring == ringOuter {
 			if s := g.caseToAnswer(p); s != nil {
 				return Action{Type: "plead", Ref: s.ID, Option: pleadSilent}
@@ -32,7 +37,7 @@ func (g *Game) BotAction(id string) Action {
 	}
 	switch g.state.Phase {
 	case phaseRoll:
-		for _, decide := range []func(*Player) (Action, bool){g.botCourt, g.botGifts, g.botLeaves, g.botReserve, g.botWorks} {
+		for _, decide := range []func(*Player) (Action, bool){g.botCourt, g.botGifts, g.botLeaves, g.botReserve, g.botWorks, botTax} {
 			if a, ok := decide(p); ok {
 				return a
 			}
@@ -78,6 +83,9 @@ func (g *Game) BotAction(id string) Action {
 		if a, ok := g.botAffairs(p, g.state.Card); ok {
 			return a
 		}
+	}
+	if a, ok := g.botAsked(p, g.state.Card); ok {
+		return a
 	}
 	if a, ok := g.botSale(p, g.state.Card); ok {
 		return a

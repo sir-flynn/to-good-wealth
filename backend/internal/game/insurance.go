@@ -71,10 +71,11 @@ func (g *Game) hazards(p *Player, pl plan) (found []hazard, spaces int) {
 		}
 		return found, 3
 	}
-	for _, b := range c.bills {
+	bills := billsFor(p)
+	for _, b := range bills {
 		if slices.Contains(pl.Covers, b.Title) {
 			due, _ := g.billCost(b.Cost)
-			found = append(found, hazard{1 / float64(len(c.bills)), due})
+			found = append(found, hazard{1 / float64(len(bills)), due})
 		}
 	}
 	return found, 3

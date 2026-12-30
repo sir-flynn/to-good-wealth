@@ -2,6 +2,7 @@ import { money } from '../../net/money'
 import type { Card, Mending, Player } from '../../net/protocol'
 import { FactList } from '../common/FactList'
 import text from '../common/text.module.css'
+import { returnDetails } from '../logic/tax'
 import { choseWords, mendingNews } from '../logic/mending'
 import styles from './MendingNote.module.css'
 
@@ -19,6 +20,7 @@ export function MendingNote({ card, mending, owner, watching }: Props) {
       </>
     )
   }
+  const prices = card.return ? returnDetails(card.return) : costs.map((cost) => (cost ? money(cost) : 'Free'))
   const thing = owner?.holdings.find(({ id }) => id === card.holdingId)
   return (
     <>
@@ -26,7 +28,7 @@ export function MendingNote({ card, mending, owner, watching }: Props) {
       {card.repair && !watching && <p className={text.quiet}>The words say how deep the trouble goes. Do too little and it pays less until it is mended. Do too much and the money is wasted.</p>}
       {watching && (
         <ul className={styles.answers} aria-label="What they can answer">
-          {answers.map((label, i) => <li key={label}><span>{label}</span><span>{costs[i] ? money(costs[i]) : 'Free'}</span></li>)}
+          {answers.map((label, i) => <li key={label}><span>{label}</span><span>{prices[i]}</span></li>)}
         </ul>
       )}
     </>

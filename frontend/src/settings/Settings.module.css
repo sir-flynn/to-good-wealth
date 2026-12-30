@@ -192,6 +192,11 @@
   transition: transform 0.15s;
 }
 
+.switch input:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 .switch input:checked {
   border-color: var(--lamplight);
   background: var(--lamplight);

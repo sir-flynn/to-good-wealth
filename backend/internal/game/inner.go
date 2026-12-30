@@ -10,7 +10,7 @@ func (g *Game) moveInner(p *Player, steps int) {
 			paid = g.innerPayday(p)
 		}
 	}
-	if g.crazeTurn(p) {
+	if g.crazeTurn(p) || g.driveOn(p) {
 		return
 	}
 	g.landInner(p, paid)
@@ -32,6 +32,7 @@ func (g *Game) innerPayday(p *Player) int {
 	} else {
 		g.charge(p, -flow, "Short payday")
 	}
+	g.monthOfTax(p, flow)
 	return flow
 }
 
@@ -67,7 +68,10 @@ func (g *Game) landInner(p *Player, paid int) {
 	case kindGiving:
 		g.offerGiving(p, "giving")
 	case kindBill:
-		b := g.decks.bills.draw()
+		b := g.drawBill(p)
+		if !insurable(b) && (g.carTrouble(p) || g.taxLetter(p)) { // in place of one that no quote was priced on
+			return
+		}
 		due, saved := g.billCost(b.Cost)
 		g.log(p.ID, fmt.Sprintf("%s paid a bill of %s.", p.Name, pounds(due)))
 		g.noteSaving(p, saved, "bill")
@@ -112,8 +116,14 @@ func (g *Game) landBaby(p *Player) {
 	g.show(p, card)
 }
 
-// redundancyCost is a month of expenses without the hotel, which is only ever paid on a payday.
-func (p *Player) redundancyCost() int { return p.Finances.Expenses - p.hotelBill() }
+// redundancyCost is a month of expenses without the hotel or tax in instalments, which are only ever paid on a payday.
+func (p *Player) redundancyCost() int {
+	cost := p.Finances.Expenses - p.hotelBill()
+	if l := p.loan(taxLoanID); l != nil {
+		cost -= l.Payment
+	}
+	return cost
+}
 
 func (g *Game) landRedundancy(p *Player) {
 	card := momentCard(kindRedundancy, "redundancy")

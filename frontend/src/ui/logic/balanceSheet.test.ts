@@ -44,7 +44,7 @@ it('brings all loans to one line among what goes out, and adds up', () => {
   const partner = { name: 'Kit', job: 'vet', status: 'married' as const, since: 1, clues: [], wedding: 0, monthly: -50 }
   const loans = [{ id: 'car', name: 'Car finance', balance: 900, payment: 90 }, { id: 'bank', name: 'Bank loan', balance: 1000, payment: 100 }]
   const lines = spendingLines(player({ loans, partner, children: 2 }))
-  expect(lines.map(({ label, value }) => [label, value])).toEqual([['Tax', 200], ['Living costs', 800], ['2 children', 180], ['Shared with Kit', -50], ['Loan payments', 190]])
+  expect(lines.map(({ label, value }) => [label, value])).toEqual([['Tax on your wages', 200], ['Living costs', 800], ['2 children', 180], ['Shared with Kit', -50], ['Loan payments', 190]])
 })
 
 it('names the job a salary is for, leaving initials alone', () => {

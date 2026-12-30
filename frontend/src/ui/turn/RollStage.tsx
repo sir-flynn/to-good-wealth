@@ -22,6 +22,8 @@ import { pensionHint } from '../logic/pension'
 import { RateNews } from '../rates/RateNews'
 import { HotelNews } from '../residency/HotelNews'
 import { PartnerNews } from '../romance/PartnerNews'
+import { MinistryNews } from '../tax/MinistryNews'
+import { TaxLine } from '../tax/TaxLine'
 import { useLayout } from '../useLayout'
 import { useWorldNews } from '../world/useWorldNews'
 import { WorldNews } from '../world/WorldNews'
@@ -73,6 +75,7 @@ export function RollStage({ me, state, act, busy }: Props) {
       {borrowed && <p className={text.quiet}>{borrowed}</p>}
       <Decisions state={state} me={me} act={act} busy={busy} />
       {justEscaped && <EscapeNote me={me} />}
+      <MinistryNews me={me} />
       <CourtNews state={state} me={me} />
       <EndingNews state={state} me={me} />
       {boosted && <p className={text.note}>{EXTRA_DICE} Choose how many to roll.</p>}
@@ -89,7 +92,8 @@ export function RollStage({ me, state, act, busy }: Props) {
       {!deciding && !introducing && repay && <p className={text.quiet}>{repay}</p>}
       {introducing && <p className={text.quiet}>{introduce ? loans : market}</p>}
       {!deciding && !introducing && pension && <p className={text.quiet}>{pension}</p>}
-      {!inPanel && <CarNote me={me} />}
+      {!inPanel && <CarNote state={state} me={me} />}
+      {!inPanel && <TaxLine me={me} />}
       {!inPanel && <InvestorNews state={state} me={me} />}
       <CallTime state={state} me={me} act={act} busy={busy} />
     </Stage>

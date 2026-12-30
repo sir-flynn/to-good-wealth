@@ -40,6 +40,8 @@ func (g *Game) crossOver(p *Player, atLeast int) {
 	first := max(p.OuterIncome, atLeast)
 	p.pay(first, "First payday in The Good Life")
 	g.settleLoans(p, first)
+	g.settleTax(p)
+	p.leaveCar()
 	p.refresh()
 	if p.kept != nil {
 		p.fixKept() // they came out in the last round, after everybody else had been counted

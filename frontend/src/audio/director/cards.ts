@@ -31,6 +31,8 @@ function announce(card: Card, state: GameState): string | null {
       if (HOUSEHOLD.test(card.title)) return 'bill-boiler'
       return MOTORING.test(card.title) ? 'bill-car' : 'bill'
     case 'problem': return card.publicity?.problem?.group === 'world' ? 'setback-storm' : 'setback-tax'
+    case 'car': return 'bill-car'
+    case 'tax': return card.gain ? 'market-offer' : 'ui-notify'
     case 'market':
     case 'approach': return 'market-offer'
     case 'publicity':

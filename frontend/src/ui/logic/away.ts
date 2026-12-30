@@ -26,18 +26,19 @@ export const decidingNews = ({ name }: Player, seconds: number) => `${name} has 
 
 /** Whether the wait for somebody who has dropped is over. */
 export function isPlayedFor({ missed }: Player, seconds: number | null): boolean {
-  const begun = Boolean(missed && (missed.turns > 0 || missed.offers.length > 0 || missed.settled?.length))
+  const begun = Boolean(missed && (missed.turns > 0 || missed.offers.length > 0 || missed.settled?.length || missed.tax))
   return seconds === null || (begun && seconds <= MOVING_ON)
 }
 
 /** What a player hears when they are back. */
-export function missedNews({ turns, offers, settled = [], before, after }: Missed): string[] {
+export function missedNews({ turns, offers, settled = [], tax = 0, before, after }: Missed): string[] {
   const more = offers.length - NAMED
   const named = more > 0 ? [...offers.slice(0, NAMED), `${more} more`] : offers
   return [
     turns > 0 ? `${plural(turns, 'turn was', 'turns were')} taken for you.` : '',
     offers.length > 0 ? `${plural(offers.length, 'offer was', 'offers were')} turned down for you: ${listOf(named)}.` : '',
     settled.length > 0 ? `${listOf([...new Set(settled)])} took you to court, and it was settled for you.` : '',
+    tax > 0 ? `Your tax return was sent for you, for ${money(tax)}.` : '',
     before === after ? 'Your cash has not changed.' : `Your cash went from ${money(before)} to ${money(after)}.`,
   ].filter(Boolean)
 }
