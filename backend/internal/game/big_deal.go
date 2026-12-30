@@ -12,19 +12,27 @@ const (
 	surveyPercent    = 2  // of the price
 )
 
-// bigDeal is a property or a business in The Good Life. Its two versions differ only in what they say, and one of them has a snag.
+// bigDeal is a property or a business in The Good Life. It is sound or has a snag, and only what is said differs. Each can be said in more
+// than one way, so that nobody who has met it before knows it by its first few words.
 type bigDeal struct {
-	Kind     string `json:"kind"`
-	Class    string `json:"class"`
-	Title    string `json:"title"`
-	Price    int    `json:"price"`
-	Worth    int    `json:"worth"` // where that is not the price
-	Down     int    `json:"down"`
-	Cashflow int    `json:"cashflow"` // a payday, after the mortgage
-	Sound    string `json:"sound"`
-	Snag     string `json:"snag"`
-	Wrong    string `json:"wrong"` // what the snag was
+	Kind     string   `json:"kind"`
+	Class    string   `json:"class"`
+	Title    string   `json:"title"`
+	Price    int      `json:"price"`
+	Worth    int      `json:"worth"` // where that is not the price
+	Down     int      `json:"down"`
+	Cashflow int      `json:"cashflow"` // a payday, after the mortgage
+	Sound    []string `json:"sound"`
+	Snag     []snag   `json:"snag"`
 }
+
+// snag is one thing that may be wrong, and the words that give it away.
+type snag struct {
+	Says  string `json:"says"`
+	Wrong string `json:"wrong"`
+}
+
+func (d bigDeal) name() string { return d.Title }
 
 // dealTruth is what the engine keeps back about the big deal on the table.
 type dealTruth struct {
@@ -36,10 +44,14 @@ type dealTruth struct {
 // on the card is what the seller says, and is the same either way.
 func (g *Game) offerBigDeal(p *Player) {
 	d := g.decks.bigDeals.draw()
+	g.lately.note(d.name())
 	g.dealt = dealTruth{misread: g.rng.IntN(3) == 0}
-	body := d.Sound
+	var body string
 	if g.rng.IntN(snagOneIn) == 0 {
-		body, g.dealt.snag = d.Snag, d.Wrong
+		s := pick(g, d.Snag)
+		body, g.dealt.snag = s.Says, s.Wrong
+	} else {
+		body = pick(g, d.Sound)
 	}
 	card := deal{Kind: d.Kind, Class: d.Class, Title: d.Title, Body: body, Price: d.Price, Worth: d.Worth, Down: d.Down, Cashflow: d.Cashflow}.card()
 	card.Sayso = true

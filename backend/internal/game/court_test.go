@@ -792,5 +792,5 @@ func TestTheCourtHasAllItsWords(t *testing.T) {
 		}
 	}
 	equal(t, "kinds", len(c.Evidence), 4)
-	equal(t, "said by the court", len(slices.Concat(c.Won, c.Lost, c.Settled, c.Sorry, c.Silent)), 22)
+	equal(t, "said by the court", len(slices.Concat(c.Won, c.Lost, c.Settled, c.Sorry, c.Silent)), 33)
 }

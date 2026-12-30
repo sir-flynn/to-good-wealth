@@ -21,3 +21,8 @@ export const monthlyGain = (card: Card) => (isDeal(card) || card.kind === 'compa
 
 /** Cards of The Good Life with controls of their own: something to mend, and an evening at the casino. A car's trouble and a letter about tax are answered the same way. */
 export const isAffair = ({ repair, car, tax, casino }: Card) => Boolean(repair || car || tax || casino)
+
+const PERSONAL = new Set(['bill', 'company', 'baby', 'redundancy', 'residency', 'meeting'])
+
+/** Cards whose words are written to one player, about what is theirs. Anybody else has to be told whose 'you' it is. */
+export const isPersonal = (card: Card) => PERSONAL.has(card.kind) || Boolean(card.publicity || card.craze) || isAffair(card)

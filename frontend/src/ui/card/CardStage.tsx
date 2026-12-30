@@ -11,7 +11,7 @@ import { OutcomeNote } from '../fame/OutcomeNote'
 import { CoverNote } from '../insurance/CoverNote'
 import { SellerNote } from '../haggling/SellerNote'
 import { stageReward } from '../logic/cardCopy'
-import { cashNeeded, isAffair, isBought, isDeal, monthlyGain } from '../logic/cardMoney'
+import { cashNeeded, isAffair, isBought, isDeal, isPersonal, monthlyGain } from '../logic/cardMoney'
 import { cardMoves } from '../logic/cardMoves'
 import { closingNews } from '../logic/fame'
 import { inReach, lost } from '../logic/haggling'
@@ -62,7 +62,7 @@ export function CardStage({ card, state, me, act, busy }: Props) {
   const unwanted = card.kind === 'market' && moves.finish !== null && moves.sells.length === 0
   const answered = watching && outcome // the question stays for whoever may not have finished reading it
   const theirsToSettle = watching && card.kind === 'last' // it is written to whoever is asked
-  const story = <p className={`${text.body} ${place} ${answered ? styles.answered : ''}`}>{theirsToSettle ? `That was the last turn ${watching} has. They are choosing what becomes of everything they built.` : watching && (card.publicity || card.craze || affair) ? `${watching} was told: “${card.body}”` : card.body}</p>
+  const story = <p className={`${text.body} ${place} ${answered ? styles.answered : ''}`}>{theirsToSettle ? `That was the last turn ${watching} has. They are choosing what becomes of everything they built.` : watching && isPersonal(card) ? `${watching} was told: “${card.body}”` : card.body}</p>
 
   return (
     <Stage

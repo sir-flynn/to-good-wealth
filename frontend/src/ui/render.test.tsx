@@ -13,6 +13,7 @@ import { StayChoice } from './residency/StayChoice'
 import { Noticed } from './romance/Noticed'
 import { PartnerChoice } from './romance/PartnerChoice'
 import { ActionPanel } from './turn/ActionPanel'
+import { announcement } from './logic/announcement'
 import { missedKey, stayKey, useSettled } from './turn/settled'
 
 // The layouts ask the browser about its window as soon as they load.
@@ -300,6 +301,15 @@ describe('cards', () => {
     expect(show(met)).toContain('Your payday: £900 came in.')
     const watched = read(<CardStage card={met} state={state([me, bea], { turnId: 'bea', waiting: ['bea'] })} me={me} {...idle} />)
     expect(watched).toContain("Bea's payday: £900 came in.")
+  })
+  it('a card written to one player says whose it is to everybody else', () => {
+    const bills = card({ kind: 'bill', title: 'New glasses', body: 'You sat on the old ones.', cost: 175 })
+    expect(show(bills)).not.toContain('was told')
+    const table = state([me, bea], { turnId: 'bea', waiting: ['bea'], card: bills })
+    const watched = read(<CardStage card={bills} state={table} me={me} {...idle} />)
+    expect(watched).toContain("Bea's card")
+    expect(watched).toContain('Bea was told: “You sat on the old ones.”')
+    expect(announcement(table, me.id)).toContain('was told: “New glasses”.')
   })
   it('a dream says how the game now ends before anything else', () => {
     const fame = { reputation: 40, style: 'builder' as const, name: 'The builder', about: '', why: 'You bought one thing.', since: 1, past: [] }

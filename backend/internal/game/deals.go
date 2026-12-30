@@ -11,12 +11,16 @@ func (g *Game) choose(p *Player, size string) error {
 		g.show(p, g.decks.small.draw().card())
 	case sizeBig:
 		p.deeds.risks++
-		g.show(p, g.decks.big.draw().card())
+		d := g.decks.big.draw()
+		g.lately.note(d.name())
+		g.show(p, d.card())
 	default:
 		return refuse("choose a small deal or a big one")
 	}
 	return nil
 }
+
+func (d deal) name() string { return d.Title }
 
 func (d deal) card() Card {
 	c := Card{Kind: d.Kind, Class: d.Class, Title: d.Title, Body: d.Body, Price: d.Price, Cashflow: d.Cashflow}

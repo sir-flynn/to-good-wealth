@@ -10,7 +10,10 @@ func lifeLines() []string {
 	c := content()
 	var lines []string
 	for _, d := range c.goodDeals {
-		lines = append(lines, d.Title, d.Sound, d.Snag, d.Wrong)
+		lines = append(append(lines, d.Title), d.Sound...)
+		for _, s := range d.Snag {
+			lines = append(lines, s.Says, s.Wrong)
+		}
 	}
 	for _, r := range c.repairs {
 		lines = append(append(lines, r.Title), r.Answers...)

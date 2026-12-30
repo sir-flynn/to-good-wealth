@@ -57,8 +57,11 @@ func (g *Game) repair(p *Player) bool {
 	h := pick(g, own)
 	could := slices.DeleteFunc(slices.Clone(all), func(r repair) bool { return !r.fits(h) })
 	fresh := slices.DeleteFunc(slices.Clone(could), func(r repair) bool { return slices.Contains(p.jobs.mended, r.Title) })
-	if len(fresh) == 0 {
+	if len(fresh) == 0 { // they start again, so that the list never outgrows the cards
 		fresh = could
+		p.jobs.mended = slices.DeleteFunc(p.jobs.mended, func(title string) bool {
+			return slices.ContainsFunc(could, func(r repair) bool { return r.Title == title })
+		})
 	}
 	r := pick(g, fresh)
 	v := pick(g, r.Versions)

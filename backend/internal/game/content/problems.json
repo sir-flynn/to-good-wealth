@@ -13,7 +13,7 @@
       ],
       "versions": [
         {
-          "body": "A family at one of your old homes has a wall you could grow cress on. The new owner has found your survey from the time. It mentions damp, and it has your initials on it.",
+          "body": "A family at one of the homes you let has a wall you could grow cress on. In your file is the survey from before they moved in. It mentions damp, and it has your initials on it.",
           "results": [
             {"points": 4, "text": "Three of the others had it too. You mended those before anybody asked."},
             {
@@ -25,7 +25,7 @@
           ]
         },
         {
-          "body": "A family at one of your old homes has a wall you could grow cress on. Your file has the repair, the receipt and a photograph of a dry wall. The new owner has since bricked up the vents.",
+          "body": "A family at one of the homes you let has a wall you could grow cress on. Your file has the repair, the receipt and a photograph of a dry wall. A builder working next door has since bricked up the vents.",
           "results": [
             {"points": -3, "text": "Kind, and dear, and the vents are still bricked up."},
             {"points": -5, "text": "You paid to keep quiet about something you had not done. It looked exactly as you would expect."},
@@ -42,7 +42,7 @@
       "answers": [{"label": "Repay every tenant, with interest", "cost": "full"}, {"label": "Look after whoever cannot wait", "cost": "half"}, {"label": "Publish the bank records"}],
       "versions": [
         {
-          "body": "When you sold your houses, the tenants' deposits should have gone with them. Your accountant has found the money. It is in an account of yours called Sundries.",
+          "body": "The deposits of everybody who rented a home from you should be in an account of their own. Your accountant has found the money. It is in an account of yours called Sundries.",
           "results": [
             {"points": 4, "text": "Everybody had a cheque by Friday. One tenant had forgotten about hers, and has bought a bicycle."},
             {"points": -5, "text": "You helped three families. The others asked how long you had been choosing."},
@@ -50,7 +50,7 @@
           ]
         },
         {
-          "body": "When you sold your houses, the tenants' deposits went with them. You have the bank's receipt. The buyer says they never arrived, and has a new conservatory. Two families move house this week.",
+          "body": "You sent your tenants' deposits to the agent who was to look after them. You have the bank's receipt. The agent says they never arrived, and has a new conservatory. Two families move house this week.",
           "results": [
             {"points": -3, "text": "You paid everybody twice. The conservatory now has underfloor heating."},
             {"points": 3, "text": "Two families moved in on time. You took up the rest with the conservatory."},
@@ -59,6 +59,68 @@
         }
       ],
       "lesson": "Money you hold for somebody else is never yours. If another person is at fault, look after whoever cannot wait, then go after them."
+    },
+    {
+      "id": "rent-letter",
+      "group": "tenants",
+      "title": "The rent letter",
+      "answers": [
+        {"label": "Pay the difference for everybody, for a year", "cost": "full"},
+        {"label": "Pay it for whoever cannot manage", "cost": "half"},
+        {"label": "Say that rents go up"}
+      ],
+      "versions": [
+        {
+          "body": "Every rent at the homes you let has gone up by half. You had told the agent in writing that the tenants would never complain. Eleven of them now have a copy of that letter.",
+          "results": [
+            {"points": 4, "text": "You paid, and took the letter back in front of everybody. The agent has gone rather quiet about the next rise."},
+            {"points": -5, "text": "You helped the four who asked. The other seven had not known that they had to."},
+            {"points": -9, "text": "They complained. They began by reading your letter aloud."}
+          ]
+        },
+        {
+          "body": "Every rent at the homes you let has gone up, for the first time in six years, and by less than bread has. Ten of the eleven tenants say that it is fair. The eleventh lost her job on Monday.",
+          "results": [
+            {"points": -3, "text": "Ten people sent the money back, with a polite note. One of them enclosed a loaf."},
+            {"points": 3, "text": "You paid hers until she found work, which took nine weeks. She has started a savings account called Rent."},
+            {"points": -5, "text": "It was true of ten of them. She had been hoping that somebody would ask about the eleventh."}
+          ]
+        }
+      ],
+      "lesson": "Look at what has been done to people, and to whom. A bad rise is everybody's problem. A fair one can still be too much for one person."
+    },
+    {
+      "id": "the-alarm",
+      "group": "tenants",
+      "title": "The alarm that did not ring",
+      "answers": [
+        {"label": "Fit new alarms in every home you let", "cost": "full"},
+        {"label": "Replace this one, and say no more", "cost": "half"},
+        {"label": "Publish your safety records"}
+      ],
+      "versions": [
+        {
+          "body": "There was a small fire at one of the homes you let. Nobody was hurt, but the smoke alarm did not ring. In your file is a reminder to test the alarms in all of them. It is still in its envelope.",
+          "results": [
+            {"points": 4, "text": "Nine of the others did not ring either. They do now, and the whole street knows when somebody makes toast."},
+            {
+              "points": -1,
+              "text": "The new alarm is excellent.",
+              "later": {"percent": 75, "points": -10, "text": "Somebody has tested the one next door. The envelope is on the evening news, still sealed."}
+            },
+            {"points": -9, "text": "You published an envelope. People asked what was in it, and then you had to open it."}
+          ]
+        },
+        {
+          "body": "There was a small fire at one of the homes you let. Nobody was hurt, but the smoke alarm did not ring. A decorator had taken it down to paint. In your file are six years of tests, each signed by the tenants.",
+          "results": [
+            {"points": -3, "text": "Every home now has two alarms. When somebody makes toast, nobody can hear themselves think."},
+            {"points": -4, "text": "You paid, and asked people not to mention it. They wondered what there was to mention."},
+            {"points": 3, "text": "The records settled it by lunch. The decorator has put the alarm back, and painted round it."}
+          ]
+        }
+      ],
+      "lesson": "Test what keeps people safe, and write down that you did. If you did not, put them all right before you explain anything."
     },
     {
       "id": "forty-firms",
@@ -72,7 +134,7 @@
       ],
       "versions": [
         {
-          "body": "Your business has a finance director now. She is proud to have moved every supplier from thirty days to a hundred and twenty. The account has never looked better. The laundry has rung twice, and has just let two people go.",
+          "body": "A business you built has a finance director now. She is proud to have moved every supplier from thirty days to a hundred and twenty. The account has never looked better. The laundry has rung twice, and has just let two people go.",
           "results": [
             {"points": 4, "text": "The laundry took both of them back, and returned your sheets folded into a swan."},
             {"points": -4, "unpaid": true, "text": "Better. The rest have put the date on the wall, next to the other dates."},
@@ -85,9 +147,9 @@
           ]
         },
         {
-          "body": "Your business has grown, and its biggest customer has gone under, owing it a great deal. Forty small suppliers are waiting. So are your own staff, on Friday, and there is not enough for everybody at once.",
+          "body": "A business you built has grown, and its biggest customer has gone under, owing it a great deal. Forty small suppliers are waiting. So are its own staff, on Friday, and there is not enough for everybody at once.",
           "results": [
-            {"points": -5, "text": "Forty firms were delighted until Friday, when your own people were not."},
+            {"points": -5, "text": "Forty firms were delighted until Friday, when its own people were not."},
             {"points": 3, "text": "Wages went out on Friday, the smallest firms were paid first, and everybody else got a date you kept."},
             {"points": -7, "unpaid": true, "text": "A supplier has published your contract, with the word 'partnership' underlined."}
           ]
@@ -106,7 +168,7 @@
       ],
       "versions": [
         {
-          "body": "Your business grew, and on the way it bought a works. The works has lost money for three years. Its last big customer now buys something with no moving parts. Three hundred people work there, and so did most of their parents.",
+          "body": "A business you built grew, and on the way it bought a works. The works has lost money for three years. Its last big customer now buys something with no moving parts. Three hundred people work there, and so did most of their parents.",
           "results": [
             {"points": -5, "text": "It closed in the winter anyway. You had meant well, and they had turned down other jobs because of it."},
             {"points": 3, "text": "Nobody thanked you on the day. By the summer most had somewhere to go, and several wrote."},
@@ -114,7 +176,7 @@
           ]
         },
         {
-          "body": "Your business grew, and on the way it bought a works. The works has had a bad year. Two customers have asked, in writing, how soon you could start again in the spring. Three hundred people work there, and so did most of their parents.",
+          "body": "A business you built grew, and on the way it bought a works. The works has had a bad year. Two customers have asked, in writing, how soon you could start again in the spring. Three hundred people work there, and so did most of their parents.",
           "results": [
             {"points": 4, "text": "The spring orders came. So did a cake in the shape of the works, with a working chimney."},
             {"points": -5, "text": "It was decently done. In April the two customers rang, and nobody answered."},
@@ -123,6 +185,97 @@
         }
       ],
       "lesson": "Look for signs that the trouble will pass. If it will, hold on. If it will not, time is the most useful thing you can give people."
+    },
+    {
+      "id": "apprentices",
+      "group": "staff",
+      "title": "Twelve apprentices",
+      "answers": [
+        {"label": "Hire good people to teach all twelve", "cost": "full"},
+        {"label": "Keep five, and find the others good places", "cost": "half"},
+        {"label": "Let them learn by watching"}
+      ],
+      "versions": [
+        {
+          "body": "A business you built took on twelve apprentices. Eight months later they have been taught to make tea, to three different standards. There is two years' work in the order book, and nobody to do it.",
+          "results": [
+            {"points": 4, "text": "By the spring all twelve could do the work. The tea has gone downhill."},
+            {"points": -5, "text": "Seven went to a rival, who taught them. The rival also has your order book now."},
+            {"points": -9, "text": "They watched. They could describe the work beautifully, and did, to a newspaper."}
+          ]
+        },
+        {
+          "body": "A business you built took on twelve apprentices for one big order, and the order has been cancelled. There is work for five. Two firms along the road have asked, in writing, whether you have any to spare.",
+          "results": [
+            {"points": -4, "text": "They were taught by the best in the country, seven of them for jobs that were not there."},
+            {"points": 3, "text": "Seven started along the road on Monday. All twelve still have lunch together."},
+            {"points": -8, "text": "Twelve people watched five people work. By the summer they had also watched seven jobs along the road go to somebody else."}
+          ]
+        }
+      ],
+      "lesson": "If you take somebody on to learn, you owe them the learning. If there is no work for them, help them to where there is."
+    },
+    {
+      "id": "the-farm",
+      "group": "staff",
+      "title": "The farm at the end of the lane",
+      "answers": [
+        {"label": "Go on buying, at a fair price", "cost": "full"},
+        {"label": "Give a year's notice, and help them find others", "cost": "half"},
+        {"label": "Change supplier on Monday"}
+      ],
+      "versions": [
+        {
+          "body": "A business you built buys all its milk from one small farm, which sells to nobody else. A buyer has found it a penny cheaper. The farm borrowed for a bigger barn last year, because your business asked it to.",
+          "results": [
+            {"points": 4, "text": "The barn is full and the milk is good. One of the cows has been named after your buyer, who is trying to be pleased."},
+            {"points": -4, "text": "It was a polite year. The barn has nine more years to pay for."},
+            {"points": -10, "text": "You saved a penny a bottle. The farm put the barn up for sale, with your letter pinned to the door."}
+          ]
+        },
+        {
+          "body": "A business you built buys all its milk from one small farm, and hardly anybody orders milk now. Half of it goes down the drain. The farmer has seen the lorries go back full, and asks only for time to find somebody else.",
+          "results": [
+            {"points": -4, "text": "You bought a lake of milk that nobody wanted. The farmer found it hard to watch."},
+            {"points": 3, "text": "By the autumn the farm was selling to a cheesemaker. You are sent one at Christmas, and it needs two people to lift it."},
+            {"points": -8, "text": "She had asked for time, and got until Monday. She had been up since four, as usual."}
+          ]
+        }
+      ],
+      "lesson": "If somebody has built their living round you, you cannot leave it like a shop. Keep a promise they borrowed on. If the need has gone, give them time."
+    },
+    {
+      "id": "the-ladder",
+      "group": "staff",
+      "title": "The ladder in the stockroom",
+      "answers": [
+        {"label": "Replace everything unsafe, and pay them while they mend", "cost": "full"},
+        {"label": "Pay for the wrist, quietly", "cost": "half"},
+        {"label": "Publish the accident book"}
+      ],
+      "versions": [
+        {
+          "body": "Somebody has broken a wrist, falling off a ladder at a business you built. The accident book mentions that ladder four times. Beside each one somebody has written 'mind the ladder', and the initials are yours.",
+          "results": [
+            {"points": 4, "text": "The ladder went, and so did two shelves and a step. The first box down from the new shelf was signed by everybody."},
+            {
+              "points": -1,
+              "text": "They were grateful, and said nothing.",
+              "later": {"percent": 75, "points": -9, "text": "The wrist has met the other three. They have compared notes, and your initials."}
+            },
+            {"points": -9, "text": "It was very open of you. It said 'mind the ladder' four times, in your writing."}
+          ]
+        },
+        {
+          "body": "Somebody has broken a wrist, falling off a ladder at a business you built. The ladder is new, and there was a safety lesson on Monday. They were putting a party hat on the clock at the time, and have said sorry to the clock.",
+          "results": [
+            {"points": -3, "text": "You replaced a new ladder with a newer one. The clock now has a rail round it."},
+            {"points": -4, "text": "You paid to keep a party hat quiet. People began to wonder what else was in the stockroom."},
+            {"points": 3, "text": "It was the dullest book anybody had read, up to the hat. Everybody signed the plaster."}
+          ]
+        }
+      ],
+      "lesson": "Act on a warning the first time it is written down. If you did, the book will speak for you. If you did not, it will speak about you."
     },
     {
       "id": "left-behind",
@@ -278,6 +431,64 @@
         }
       ],
       "lesson": "If only you can do it, you have not finished building it. Share the keys while you are well."
+    },
+    {
+      "id": "two-weddings",
+      "group": "guests",
+      "title": "Two weddings and one ballroom",
+      "answers": [
+        {"label": "Give one of them a better place, at your expense", "cost": "full"},
+        {"label": "Give one their money back, and say sorry", "cost": "half"},
+        {"label": "Send them both the small print"}
+      ],
+      "versions": [
+        {
+          "body": "One of your hotels has promised its ballroom to two weddings, and both are on Saturday. You had told it to take a few bookings too many, in case somebody dropped out. Nobody has. One of the grandmothers is already on a plane.",
+          "results": [
+            {"points": 4, "text": "You found them a castle by Thursday. The grandmother danced with the owner, and has asked for the bill for the owner."},
+            {"points": -5, "text": "It was all their money, and it arrived on Saturday. They would sooner have had a roof."},
+            {"points": -10, "text": "It was on page nine. One of the best men read it out, in the car park, to both weddings."}
+          ]
+        },
+        {
+          "body": "One of your hotels has promised its ballroom to two weddings, both in June of next year. It told them the same afternoon. No invitations have gone out, and one couple has found a barn that they like better.",
+          "results": [
+            {"points": -3, "text": "You offered them a castle. They had to explain, several times, that they wanted the barn."},
+            {"points": 3, "text": "They had their money back by Friday, and spent it on a band. You were invited, and danced."},
+            {"points": -7, "text": "They had only wanted their deposit. Now they have the small print too, and a cousin who can read it."}
+          ]
+        }
+      ],
+      "lesson": "If you sell the same thing twice, somebody pays for it, and it should be you. How much depends on how late you tell them."
+    },
+    {
+      "id": "the-sheets",
+      "group": "guests",
+      "title": "Remarkably cheap sheets",
+      "answers": [
+        {"label": "Pay what it really costs, and check it is passed on", "cost": "full"},
+        {"label": "Pay for inspections, and give them a year", "cost": "half"},
+        {"label": "Say that they are a different company"}
+      ],
+      "versions": [
+        {
+          "body": "The firm that washes your hotels' sheets has always been remarkably cheap. Now a newspaper knows why. Its people are paid half of what the law says. On the contract, somebody in your office had written 'best not to ask'.",
+          "results": [
+            {"points": 4, "text": "Everybody there was paid properly by the end of the month, and for the months before. Your sheets now cost what sheets cost."},
+            {"points": -5, "text": "The inspections were thorough. They found the same thing twelve times, once a month."},
+            {"points": -10, "text": "They were a different company. It said so on the contract, just under 'best not to ask'."}
+          ]
+        },
+        {
+          "body": "A newspaper says that the firm that washes your hotels' sheets pays its people badly. It has mixed up two firms with nearly the same name. You had yours checked in May, and everybody there had just been given a rise.",
+          "results": [
+            {"points": -3, "text": "You paid extra to a firm that had asked for nothing. It has bought everybody a very good lunch, and wonders what you know."},
+            {"points": -4, "text": "Twelve inspectors came to look at some very happy people. The newspaper asked why you had needed twelve."},
+            {"points": 3, "text": "You sent the paper both names and the report from May. It printed all three, and has gone to see the other firm."}
+          ]
+        }
+      ],
+      "lesson": "A price that seems too low is being paid by somebody. Ask who, before a newspaper does, and keep the answer."
     },
     {
       "id": "introductions",

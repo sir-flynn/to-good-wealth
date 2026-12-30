@@ -7,17 +7,24 @@ import (
 	"unicode"
 )
 
-// dealt puts one big deal in front of the current player, sound or with its snag.
+// dealt puts one big deal in front of the current player, sound or with its snag, in the first of its wordings.
 func dealt(t *testing.T, title string, snag bool, cash int) (*Game, *Player) {
 	t.Helper()
 	g := table(t, 2)
 	p := current(g)
 	sendOut(p, cash)
 	g.becomeKnown(p)
+	all := content().goodDeals
+	d := all[slices.IndexFunc(all, func(d bigDeal) bool { return d.Title == title })]
+	want := d.Sound[0]
+	if snag {
+		want = d.Snag[0].Says
+	}
 	for range 1_000 {
 		stack(t, g.decks.bigDeals, func(d bigDeal) bool { return d.Title == title })
 		g.offerBigDeal(p)
-		if (g.dealt.snag != "") == snag {
+		if g.state.Card.Body == want {
+			equal(t, "a snag", g.dealt.snag != "", snag)
 			g.takeStock(p.ID)
 			return g, p
 		}
@@ -232,7 +239,7 @@ func TestBotsHaggleOverABigDeal(t *testing.T) {
 
 // What the words mean gives a snag away. No one word may, or it could be looked for without reading the rest.
 func TestNoSingleWordGivesASnagAway(t *testing.T) {
-	const most = 7 // of the 24 cards, which is no more than "is" and "and" come to by chance
+	const most = 9 // of the 48 ways of each kind, which is no more than "is" and "and" come to by chance
 	extra := map[string]int{}
 	count := func(text string, by int) {
 		words := strings.FieldsFunc(strings.ToLower(text), func(r rune) bool { return !unicode.IsLetter(r) && r != '\'' && r != '-' })
@@ -242,8 +249,12 @@ func TestNoSingleWordGivesASnagAway(t *testing.T) {
 		}
 	}
 	for _, d := range content().goodDeals {
-		count(d.Snag, 1)
-		count(d.Sound, -1)
+		for _, s := range d.Snag {
+			count(s.Says, 1)
+		}
+		for _, s := range d.Sound {
+			count(s, -1)
+		}
 	}
 	for word, n := range extra {
 		if max(n, -n) > most {
@@ -271,10 +282,18 @@ func TestBigDealsAreWorthReading(t *testing.T) {
 		if d.Cashflow*100 < d.Down*20 || d.Cashflow*100 > d.Down*25 {
 			t.Errorf("%s pays %d on a deposit of %d", d.Title, d.Cashflow, d.Down)
 		}
-		if d.Sound == d.Snag || d.Wrong == "" {
-			t.Errorf("%s has no snag to find", d.Title)
+		if len(d.Sound) < 2 || len(d.Snag) != len(d.Sound) {
+			t.Errorf("%s needs as many ways to have a snag as to be sound, and more than one of each", d.Title)
 		}
-		for text, most := range map[string]int{d.Sound: 35, d.Snag: 35, d.Wrong: 20} {
+		lengths := map[string]int{}
+		for _, s := range d.Sound {
+			lengths[s] = 35
+		}
+		for _, s := range d.Snag {
+			lengths[s.Says], lengths[s.Wrong] = 35, 20
+		}
+		equal(t, "different things said of "+d.Title, len(lengths), 3*len(d.Sound))
+		for text, most := range lengths {
 			if n := len(strings.Fields(text)); n > most {
 				t.Errorf("%d words is too long: %s", n, text)
 			}
