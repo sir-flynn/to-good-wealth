@@ -253,14 +253,13 @@ func TestMovesStillToComeArePolitelyRefused(t *testing.T) {
 	before := snapshot(t, g)
 	p := current(g)
 	for _, move := range []string{
-		"improve", "sue", "forgive", "plead", "gift", "receive", "buyDream", "bet", "callTime", "vote", "goNow", "lastChoice", "carryOn", "stopHere",
+		"improve", "sue", "forgive", "plead", "gift", "receive", "buyDream", "callTime", "vote", "goNow", "lastChoice", "carryOn", "stopHere",
 	} {
 		err := g.Apply(p.ID, Action{Type: move})
 		refused(t, err)
 		equal(t, move, err.Error(), notYet().Error())
 	}
 	g.wrong(groundStay, p, after(g, p), nil)
-	g.affairs(p)
 	g.peace(p, after(g, p))
 	equal(t, "anything to mend", g.repair(p), false)
 	equal(t, "nothing has changed", snapshot(t, g), before)

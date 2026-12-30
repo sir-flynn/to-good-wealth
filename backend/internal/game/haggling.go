@@ -168,11 +168,22 @@ func (g *Game) revealFloor(card *Card) {
 	}
 }
 
-// walkAway tells a player who haggled and still said no how low the seller would have gone.
+// walkAway tells a player who did not buy how low the seller would have gone, if they haggled, and what a big deal really was.
 func (g *Game) walkAway(p *Player) {
 	card := g.state.Card
-	if p.ID != g.state.TurnID || card.Haggle == nil || card.Taken || card.gone() {
+	if p.ID != g.state.TurnID || card.Taken {
 		return
 	}
-	g.log(p.ID, fmt.Sprintf("%s left %s. The seller would have taken %s.", p.Name, card.Title, pounds(g.seller.floor)))
+	news, did := "", "left"
+	if card.gone() {
+		did = "missed"
+	} else if card.Haggle != nil {
+		news = fmt.Sprintf(" The seller would have taken %s.", pounds(g.seller.floor))
+	}
+	if card.Sayso {
+		news += " " + g.dealt.truly()
+	}
+	if news != "" {
+		g.log(p.ID, fmt.Sprintf("%s %s %s.%s", p.Name, did, card.Title, news))
+	}
 }

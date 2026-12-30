@@ -34,6 +34,7 @@ func checkInvariants(t *testing.T, g *Game) {
 	checkBoard(t, g)
 	checkLegacy(t, g)
 	checkCounting(t, g)
+	checkCasino(t, g)
 	if (s.Phase == phaseCard) != (len(s.Waiting) > 0) || (s.Phase == phaseCard && s.Card == nil) {
 		t.Fatalf("phase %s with card %v and waiting %v", s.Phase, s.Card, s.Waiting)
 	}
@@ -143,7 +144,7 @@ func randomAction(rng *rand.Rand, g *Game, id string) Action {
 	numbers := []int{0, 1, 2, 3, 5, 10, 1_000, 2_000, 10_000, -1, -1_000, 1<<63 - 1, -1 << 63}
 	number := func() int { return numbers[rng.IntN(len(numbers))] }
 	a := Action{
-		Type: pick("roll", "choose", "buy", "sell", "borrow", "repay", "invest", "divest", "insure", "settle", "haggle", "check", "fix", "remortgage", "pension", "checkout", "marry", "part", "answer", "done", "steal", "improve", "quickSale", "plead", "gift", "quickSale", "vote", "carryOn"),
+		Type: pick("roll", "choose", "buy", "sell", "borrow", "repay", "invest", "divest", "insure", "settle", "haggle", "check", "fix", "remortgage", "pension", "checkout", "marry", "part", "answer", "done", "steal", "improve", "quickSale", "plead", "gift", "quickSale", "vote", "carryOn", "bet"),
 		Dice: rng.IntN(5), Size: pick(sizeSmall, sizeBig, ""), Qty: number(), Amount: number(), Owed: number(),
 		Option: rng.IntN(6) - 1, LoanID: pick(bankLoanID, dearLoanID, "car", "card", "yacht"),
 	}
@@ -158,6 +159,10 @@ func randomAction(rng *rand.Rand, g *Game, id string) Action {
 	}
 	if c := g.state.Card; c != nil && len(c.Offers) > 0 && rng.IntN(3) > 0 {
 		a.Amount = c.Offers[rng.IntN(len(c.Offers))]
+	}
+	if c := g.state.Card; c != nil && c.Casino != nil && rng.IntN(3) > 0 {
+		stakes := append([]int{c.Casino.Table}, c.Casino.Stakes...)
+		a = Action{Type: pick("bet", "bet", "done"), Option: rng.IntN(5) - 1, Qty: rng.IntN(40) - 1, Amount: stakes[rng.IntN(len(stakes))]}
 	}
 	owner := g.state.Players[rng.IntN(len(g.state.Players))]
 	if cover := owner.Insurance.Policies; len(cover) > 0 {

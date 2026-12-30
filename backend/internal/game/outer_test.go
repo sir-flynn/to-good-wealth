@@ -141,8 +141,8 @@ func TestOnlyYourOwnDream(t *testing.T) {
 	fillPassport(p, 20)
 	p.Pos = slices.IndexFunc(g.state.Outer, func(s Space) bool {
 		return s.Kind == kindDream && s.DreamID != p.DreamID
-	}) - 1
-	g.moveOuter(p, 1)
+	})
+	g.landDream(p, &g.state.Outer[p.Pos])
 	refused(t, g.Apply(p.ID, Action{Type: "buy"}))
 }
 

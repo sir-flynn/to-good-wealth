@@ -38,7 +38,10 @@ func lifeLines() []string {
 	for _, s := range c.standing {
 		lines = append(append(lines, s.Title), s.Lines...)
 	}
-	return lines
+	for _, f := range c.approach.Surveys {
+		lines = append(lines, f.Title, f.Body)
+	}
+	return append(lines, casinoLines()...)
 }
 
 func TestTheGoodLifeHasAllItsWords(t *testing.T) {

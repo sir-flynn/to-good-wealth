@@ -282,7 +282,7 @@ func TestStrangersComeNowAndThen(t *testing.T) {
 				turns++
 			}
 			turn = g.state.TurnNo
-			if card := g.state.Card; card != nil && card.ID != last && card.Approach != nil {
+			if card := g.state.Card; card != nil && card.ID != last && card.Kind == kindApproach {
 				last = card.ID
 				offers++
 			}

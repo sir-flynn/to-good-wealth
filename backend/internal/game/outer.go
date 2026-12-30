@@ -1,6 +1,7 @@
 package game
 
 func (g *Game) moveOuter(p *Player, steps int) {
+	p.casinoWait = max(0, p.casinoWait-1)
 	paid := 0
 	for range steps {
 		p.Pos = (p.Pos + 1) % outerSize
@@ -39,12 +40,9 @@ func (g *Game) landOuter(p *Player, paid int) {
 		if g.offerResidency(p, paid) || g.meet(p, paid) {
 			return
 		}
-		card := momentCard(kindPayday, "goodPayday")
-		if paid < 0 {
-			card = momentCard(kindPayday, "shortPayday")
-		}
-		card.Cashflow = paid
-		g.show(p, card)
+		g.affairs(p)
+	case kindDeal:
+		g.offerBigDeal(p)
 	case kindVisit:
 		g.show(p, Card{
 			Kind: kindVisit, Title: space.Label, Body: outingBody(*space.Place), Place: space.Place, Cost: space.Price,
@@ -55,11 +53,13 @@ func (g *Game) landOuter(p *Player, paid int) {
 		g.offerGiving(p, "founding")
 	case kindSetback:
 		if !g.post(p) {
-			g.show(p, momentCard(kindLetter, "quietPost"))
+			g.affairs(p)
 		}
 	case kindDream:
-		if space.DreamID == p.DreamID || !g.post(p) {
+		if space.DreamID == p.DreamID {
 			g.landDream(p, space)
+		} else if !g.post(p) {
+			g.affairs(p)
 		}
 	}
 }

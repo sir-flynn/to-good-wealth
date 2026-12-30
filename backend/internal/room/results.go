@@ -23,6 +23,12 @@ func resultsOn(card *game.Card) int {
 			n++
 		}
 	}
+	if card.Casino != nil {
+		n += game.CasinoSpins - card.Casino.Spins // never more than one evening has
+		if card.Casino.Lesson != "" {
+			n++
+		}
+	}
 	return n
 }
 
@@ -30,6 +36,9 @@ func resultsOn(card *game.Card) int {
 func answered(card *game.Card) bool {
 	return card.Publicity != nil && card.Publicity.Outcome != nil || card.Craze != nil && card.Craze.Outcome != nil
 }
+
+// spun tells whether the wheel at the casino has turned, which has to be seen as an answer has to be read.
+func spun(card *game.Card) bool { return card.Casino != nil && card.Casino.Last != nil }
 
 // noteResults starts the time to read a result when it first appears.
 func (r *Room) noteResults(card *game.Card, now time.Time) {

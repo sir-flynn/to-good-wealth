@@ -1,0 +1,19 @@
+{
+  "title": "An evening at The Reasonable Chance",
+  "bodies": [
+    "Somebody has sent a car. There is one wheel, a very deep carpet and no clock. You may play, or simply look at the carpet.",
+    "It is an old friend's idea of a night out. The wheel is honest, the chairs are comfortable, and neither of them minds whether you stay.",
+    "The lights are on along the shore, and the wheel is turning. The door behind you is exactly as wide as the one in front."
+  ],
+  "up": [
+    "The same bets lose {loss} on average. Tonight was luck, and luck keeps no regular hours.",
+    "The same bets lose {loss} on average. This time the house paid. It can afford to, because of all the other times."
+  ],
+  "down": [
+    "The same bets lose {loss} on average. Nobody played badly. That is how the carpet is paid for.",
+    "The same bets lose {loss} on average. The wheel does not remember tonight, so it will never owe anybody a win."
+  ],
+  "level": [
+    "The same bets lose {loss} on average. Coming out level is a good evening, and a rarer one than it looks."
+  ]
+}

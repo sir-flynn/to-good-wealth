@@ -284,6 +284,8 @@ type Player struct {
 
 	mine Mine // for their eyes only
 
+	casinoWait int // turns until they may be asked to the casino again
+
 	Craze  *Craze  `json:"craze,omitempty"` // their fifteen minutes of fame, once the first card has come
 	Missed *Missed `json:"missed,omitempty"`
 

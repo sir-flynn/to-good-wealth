@@ -18,6 +18,7 @@ var innerKinds = map[int]string{
 
 var outerKinds = map[int]string{
 	0: kindPayday, 8: kindPayday, 16: kindPayday, 24: kindPayday,
+	7: kindDeal, 17: kindDeal, 27: kindDeal,
 	4: kindDream, 9: kindDream, 12: kindDream, 20: kindDream, 25: kindDream, 28: kindDream,
 	6: kindSetback, 22: kindSetback,
 	14: kindGiving, 30: kindGiving,
@@ -28,7 +29,7 @@ var outerKinds = map[int]string{
 var spaceLabels = map[string]string{
 	kindPayday: "Payday", kindOpportunity: "Opportunity", kindMarket: "Market", kindSplurge: "Splurge",
 	kindBill: "Bill", kindGiving: "Giving", kindBaby: "Baby", kindRedundancy: "Redundancy", kindSetback: "Letter",
-	kindCompany: "Company",
+	kindCompany: "Company", kindDeal: "Big deal",
 }
 
 func buildInner() []Space {

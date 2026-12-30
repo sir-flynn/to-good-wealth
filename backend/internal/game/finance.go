@@ -119,8 +119,13 @@ func (g *Game) repay(p *Player, loanID string, amount int) error {
 	return nil
 }
 
-// charge takes a compulsory cost, borrowing whatever cash cannot cover.
+// charge takes a compulsory cost, borrowing whatever cash cannot cover. In The Good Life there is nobody to borrow it from, so a cost
+// there stops at what a player has.
 func (g *Game) charge(p *Player, cost int, why string) {
+	if p.Ring == ringOuter {
+		p.pay(-min(cost, p.Cash), why)
+		return
+	}
 	if short := cost - p.Cash; short > 0 {
 		loan := (short + loanStep - 1) / loanStep * loanStep
 		p.bankLoanToward(loan, moneyLoan)
@@ -140,7 +145,7 @@ func (g *Game) freshStartIfSunk(p *Player) {
 	if sunk() && p.Residency != nil {
 		g.endStay(p, stayBroke) // the hotel goes before everything else does
 	}
-	if !sunk() {
+	if p.Ring == ringOuter || !sunk() { // there is no fresh start from The Good Life
 		return
 	}
 	fresh := &FreshStart{Sold: make([]string, 0, len(p.Holdings)), Cash: content().profession(p.Profession).Savings, Dear: p.dearOwed()}

@@ -53,4 +53,8 @@ func (g *Game) buyAsset(p *Player, card *Card) {
 	p.refresh()
 	g.log(p.ID, fmt.Sprintf("%s bought: %s.", p.Name, card.Title))
 	g.tellOf(p, *p.holding(id), Happening{Kind: saysDealBought, Amount: card.Price})
+	if card.Sayso {
+		g.turnOut(p, p.holding(id), card)
+		p.refresh()
+	}
 }

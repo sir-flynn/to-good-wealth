@@ -56,6 +56,7 @@ type approachContent struct {
 	Ventures []moment       `json:"ventures"`
 	Clues    []clueContent  `json:"clues"`
 	Checks   []checkContent `json:"checks"`
+	Surveys  []checkContent `json:"surveys"` // of a big deal
 	Endings  []ending       `json:"endings"`
 }
 
@@ -120,13 +121,15 @@ func (g *Game) newApproach(p *Player) (Card, approachTruth) {
 }
 
 // undecided reports whether the card is an offer whose truth is still to come out.
-func (c *Card) undecided() bool { return c.Approach != nil && c.Approach.Reveal == nil }
+func (c *Card) undecided() bool {
+	return c.Kind == kindApproach && c.Approach.Reveal == nil
+}
 
-// check pays to have the offer looked into. The answer is usually right.
+// check pays to have a stranger's offer or a big deal looked into. The answer is usually right.
 func (g *Game) check(p *Player) error {
 	card := g.state.Card
 	switch {
-	case g.state.Phase != phaseCard || !card.undecided():
+	case g.state.Phase != phaseCard || !card.undecided() && !card.surveyable():
 		return refuse("there is nothing to check")
 	case p.ID != g.state.TurnID:
 		return refuse("this one was not offered to you")
@@ -134,6 +137,14 @@ func (g *Game) check(p *Player) error {
 		return refuse("you have already had this checked")
 	case card.Approach.Fee > p.Cash:
 		return refuse("you do not have enough cash for a check")
+	}
+	if card.Sayso {
+		p.pay(-card.Approach.Fee, "Survey, "+card.Title)
+		f := g.survey()
+		card.Approach.Check = &f
+		p.deeds.checks++
+		g.log(p.ID, fmt.Sprintf("%s paid %s for a survey: %s.", p.Name, pounds(card.Approach.Fee), card.Title))
+		return nil
 	}
 	p.pay(-card.Approach.Fee, "Checking "+card.Title)
 	f, truth := g.lookInto(g.truth)
