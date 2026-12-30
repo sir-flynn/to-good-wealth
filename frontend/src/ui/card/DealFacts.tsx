@@ -20,7 +20,7 @@ export function DealFacts({ card, me, mine, period }: Props) {
     { label: card.kind === 'property' ? 'Type of property' : 'Type of business', value: oneOf(card.class ?? '') },
   ]
   const grinding = me.ring === 'inner'
-  const { now, after } = coverageAfter(me, monthly)
+  const { now, after } = coverageAfter(me, monthly - (card.trade?.takes ?? 0))
   return (
     <>
       <FactList facts={facts} />

@@ -38,7 +38,7 @@ func (p *Player) startMissing() {
 }
 
 func (m *Missed) any() bool {
-	return m.Tax > 0 || m.Turns > 0 || len(m.Offers) > 0 || len(m.Settled) > 0
+	return m.VAT || m.Tax > 0 || m.Turns > 0 || len(m.Offers) > 0 || len(m.Settled) > 0
 }
 
 // PlayFor makes the neutral move for a person who is not making their own. If they are away, it is noted for when they are back.
@@ -51,10 +51,11 @@ func (g *Game) PlayFor(id string) error {
 	if s := g.caseToAnswer(p); s != nil && action.Type == "plead" {
 		suer = g.player(s.FromID).Name
 	}
-	tax := 0
+	tax, vat := 0, action.Type == "registerVat"
 	if action.Type == "done" {
 		offer = g.offered(p)
 		tax = g.returnOf(p)
+		vat = p.ID == g.state.TurnID && g.state.Card.VAT == askDue && g.state.Card.asks()
 	}
 	if action.Type == "sendReturn" {
 		tax = p.Ministry.Late.owed()
@@ -70,6 +71,7 @@ func (g *Game) PlayFor(id string) error {
 		missed.Turns++
 	}
 	missed.Tax += tax
+	missed.VAT = missed.VAT || vat
 	switch {
 	case offer == "":
 	case len(missed.Offers) < offersNamed:
@@ -87,7 +89,7 @@ func (g *Game) PlayFor(id string) error {
 func (g *Game) offered(p *Player) string {
 	card := g.state.Card
 	if p.ID == g.state.TurnID && card.asks() {
-		if card.Return != nil {
+		if card.Return != nil || card.VAT == askDue {
 			return "" // it is sent for them, not turned down
 		}
 		return card.Title

@@ -42,6 +42,10 @@ func (g *Game) leaveAsked(p *Player) {
 			does = returnTime
 		}
 		g.settleAsked(p, -1, does)
+	case card.VAT == askDue && card.Tax.waits():
+		g.settleAsked(p, -1, vatRegister) // for the same reason
+	case card.VAT != "" && card.Tax.waits():
+		g.settleAsked(p, -1, vatLeave)
 	case card.Tax.waits():
 		g.settleAsked(p, -1, receiptsLost)
 	default:
@@ -55,6 +59,8 @@ func (g *Game) settleAsked(p *Player, chosen, does int) {
 		g.settleCar(p, chosen, does)
 	case card.Return != nil:
 		g.settleReturn(p, chosen, does)
+	case card.VAT != "":
+		g.settleVAT(p, chosen, does)
 	default:
 		g.settleReceipts(p, chosen, does)
 	}

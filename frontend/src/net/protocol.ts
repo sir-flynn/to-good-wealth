@@ -215,6 +215,7 @@ export interface Missed {
   after: number // and when they came back
   settled?: string[] // who took them to court, in cases that were settled for them
   tax?: number // sent to the Ministry of Brown Envelopes for them
+  vat?: boolean // registered for them
 }
 
 export interface Player {
@@ -293,13 +294,49 @@ export interface Player {
   gifts?: Gift[] // sent to them, oldest first
   giving?: GiftOffer[] // what they may send today, and to whom
   /** What came with them, on the turn they arrive. */
-  carried?: { paid: number; cleared: number; loans: string[]; tax?: number /* settled on the way in */; car?: string /* how the story of one that ticked ended */ }
+  carried?: { paid: number; cleared: number; loans: string[]; tax?: number /* settled on the way in */; car?: string /* how the story of one that ticked ended */; vat?: string /* how it ended for somebody who had not registered */ }
   lastChoice?: LastChoice
   resting?: boolean // while the table plays on, somebody who did not say yes to that. They are played for
   /** In The Grind, once there is something to say about it. */
   car?: { ticking?: boolean; lesson?: string }
   /** In The Grind, from the first income that nobody has taxed. */
   ministry?: Ministry
+  /** In The Grind, while they own a business that trades. */
+  vat?: VAT
+}
+
+/** Who buys from a business. The last buy what is taxed at a zero rate. */
+export type Customers = 'public' | 'business' | 'zero'
+
+/** What a player's businesses take in together, which decides whether they have to register for VAT, and where they stand with it. */
+export interface VAT {
+  turnover: number // a year, of all of them
+  line: number // past which they have to register
+  trades: Trade[] // one for each business
+  registered?: boolean
+  small?: number // paydays in which nothing they own grows, by choice
+  split?: boolean // in two, on paper
+  late?: LateVAT
+  inTill?: number // each payday, VAT that nobody has sent on. It is in no figure in Finances
+  news?: { title: string; body: string } // until they next roll
+}
+
+/** One business. On a card, it is what saying yes would bring. */
+export interface Trade {
+  holdingId?: string
+  turnover: number // a year
+  customers: Customers
+  total?: number // with everything else they trade in
+  takes?: number // each month, from somebody registered. From anybody in the drawer or split, what would not count as theirs
+}
+
+/** Owed by somebody who should have registered by now. Put right with `registerVat`, before any roll. */
+export interface LateVAT {
+  owed: number
+  penalty: number // if they say so before the Ministry asks
+  monthly: number // each payday, if it were all paid over time
+  next: number // what the next payday would add
+  left: number // paydays until the Ministry asks
 }
 
 /** What a player and the Ministry of Brown Envelopes have between them. Tax on wages is `tax`, and never comes into this. */
@@ -582,12 +619,15 @@ export interface Card {
   car?: Mending
   tax?: Mending // a letter from the Ministry that wants an answer
   return?: TaxReturn // the figures, where that is a return
+  vat?: 'early' | 'near' | 'due' | 'squeeze' // what it asks about VAT, the last of them in The Good Life
+  trade?: Trade // for a business to buy, or one that could grow, in The Grind
 }
 
 /** Something that needs putting right. Its words are the only clue to how deep the trouble goes. */
 export interface Mending {
   answers: string[]
   costs: number[]
+  notes?: string[] // what each would mean, where a price does not say it
   outcome?: { chosen: number /* -1 for not answering */; result: 'mended' | 'wasted' | 'worse' | 'sent' | 'time' | 'late' | 'kept' /* the last four are for tax */; text: string; paid?: number }
 }
 
@@ -847,7 +887,7 @@ export type HappeningKind =
   | 'casino-arrived' | 'casino-spin' | 'casino-left'
   | 'car-ticking' | 'car-died' | 'car-replaced'
   | 'countdown' | 'door-open' | 'sealed' | 'last-round' | 'last-day'
-  | 'tax-letter' | 'tax-late' | 'tax-paid'
+  | 'tax-letter' | 'tax-late' | 'tax-paid' | 'vat-registered'
 
 /**
  * One thing for the board to show. What each kind carries is listed in backend/internal/game/happenings.go. Everything lasting is in the
@@ -946,6 +986,7 @@ export type GameAction =
   | { type: 'marry' | 'part' } // whoever you are seeing, on your own turn, before rolling
   | { type: 'setAside'; option: 0 | 1 } // put money aside for tax each payday, off or on, on your own turn
   | { type: 'sendReturn'; option: 0 | 1 } // a late one, before rolling: pay it, or ask for time
+  | { type: 'registerVat'; option: 0 | 1 } // late, before rolling: pay what is owed, or ask for time
   | { type: 'answer'; option: number } // one of the card's answers, counting from 0
   | { type: 'bet'; option: number; qty: number; amount: number } // at the casino: which of the card's bets, what it is on, and the stake
   // From here to the presents, all are for your own turn, before rolling.

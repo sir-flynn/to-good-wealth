@@ -85,6 +85,7 @@ type Holding struct {
 	// What it has gained in worth by growing since its owner's last payday, which nobody pays for in a hurry.
 	fresh   int
 	brought bool // from The Grind
+	vat     int  // percent of what it pays that VAT has taken already
 }
 
 // Works are under way on something a player owns.
@@ -215,6 +216,7 @@ type Missed struct {
 	After  int      `json:"after"`  // and when they came back
 
 	Tax     int      `json:"tax,omitempty"`     // sent to the Ministry of Brown Envelopes for them
+	VAT     bool     `json:"vat,omitempty"`     // registered for them
 	More    int      `json:"more,omitempty"`    // offers passed on for them besides those
 	Settled []string `json:"settled,omitempty"` // who took them to court, in cases that were settled for them
 }
@@ -303,6 +305,9 @@ type Player struct {
 	wheels wheels // what the engine keeps back about their car
 	post   post   // and about their letters from the Ministry
 
+	VAT  *VAT `json:"vat,omitempty"` // in The Grind, while they own a business that trades
+	till till // and what the engine keeps back about it
+
 	jobs       jobs     // what they have done up, and who it touched
 	kindness   kindness // what they have sent and kept
 	casinoWait int      // turns until they may be asked to the casino again
@@ -340,6 +345,7 @@ type Carried struct {
 
 	Tax int    `json:"tax,omitempty"` // settled on the way in, out of what was set aside and then the first payday
 	Car string `json:"car,omitempty"` // how the story of one that ticked ended
+	VAT string `json:"vat,omitempty"` // how it ended for somebody who had not registered
 }
 
 // Ground is something another player did that this one could take to court.
@@ -462,6 +468,37 @@ type Return struct {
 	Pot     int `json:"pot"`     // set aside, and used first
 	Monthly int `json:"monthly"` // each payday, if they asked for time
 	Fine    int `json:"fine"`    // at once, for putting it off
+}
+
+// VAT is what a player's businesses take in together, which decides whether they have to register, and where they stand with it.
+type VAT struct {
+	Turnover   int      `json:"turnover"` // a year, of all of them
+	Line       int      `json:"line"`     // past which they have to register
+	Trades     []Trade  `json:"trades"`   // one for each business
+	Registered bool     `json:"registered,omitempty"`
+	Small      int      `json:"small,omitempty"` // paydays in which nothing they own grows, by choice
+	Split      bool     `json:"split,omitempty"` // in two, on paper
+	Late       *LateVAT `json:"late,omitempty"`
+	InTill     int      `json:"inTill,omitempty"` // each payday, VAT that nobody has sent on. It is in no figure in Finances
+	News       *TaxNews `json:"news,omitempty"`   // until they next roll
+}
+
+// Trade is one business. On a card, it is what saying yes would bring.
+type Trade struct {
+	HoldingID string `json:"holdingId,omitempty"`
+	Turnover  int    `json:"turnover"`        // a year
+	Customers string `json:"customers"`       // public, business or zero
+	Total     int    `json:"total,omitempty"` // with everything else they trade in
+	Takes     int    `json:"takes,omitempty"` // each month, from somebody registered. From anybody in the drawer or split, what would not count as theirs
+}
+
+// LateVAT is owed by somebody who should have registered by now. It can be put right before any roll, with the action "registerVat".
+type LateVAT struct {
+	Owed    int `json:"owed"`
+	Penalty int `json:"penalty"` // if they say so before the Ministry asks
+	Monthly int `json:"monthly"` // each payday, if it were all paid over time
+	Next    int `json:"next"`    // what the next payday would add
+	Left    int `json:"left"`    // paydays until the Ministry asks
 }
 
 // Relying is a group of people who count on a player because of something they did.
@@ -587,6 +624,9 @@ type Card struct {
 	Tax    *Mending `json:"tax,omitempty"`    // a letter from the Ministry that wants an answer
 	Return *Return  `json:"return,omitempty"` // the figures, where that is a return
 
+	VAT   string `json:"vat,omitempty"`   // what it asks about VAT: early, near, due or, in The Good Life, squeeze
+	Trade *Trade `json:"trade,omitempty"` // for a business to buy, or one that could grow, in The Grind
+
 	Reserve int `json:"reserve,omitempty"` // on a dream too dear today: what "buy" puts down on it. That does not make it Taken
 }
 
@@ -594,6 +634,7 @@ type Card struct {
 type Mending struct {
 	Answers []string        `json:"answers"`
 	Costs   []int           `json:"costs"`
+	Notes   []string        `json:"notes,omitempty"` // what each would mean, where a price does not say it
 	Outcome *MendingOutcome `json:"outcome,omitempty"`
 }
 

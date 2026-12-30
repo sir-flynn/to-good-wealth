@@ -43,6 +43,9 @@ func (p *Player) hasAffairs() bool {
 // is none to bring.
 func (g *Game) ownAffair(p *Player) bool {
 	trading := slices.ContainsFunc(p.Holdings, func(h Holding) bool { return h.Kind == kindBusiness })
+	if g.squeezeTill(p) {
+		return true
+	}
 	if !(trading && g.chance(50)) && g.repair(p) {
 		return true
 	}

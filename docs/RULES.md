@@ -110,6 +110,30 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   - A fresh start wipes the file, pot and all, and its summary says what went and what was written off (`freshStart.pot`, `freshStart.tax`). On leaving The Grind the tax to come and anything late are settled from the pot, then from the first payday (`carried.tax`), and what is left of the pot is cash.
   - Over 400 games of four bots, the way out of The Grind takes 34.6 turns with tax and cars and 33.9 without. Sending every return wins 51.5% of 3,000 games against hiding them all; setting tax aside wins 49% against never doing so, because
     time to pay costs less than a good deal earns.
+- **VAT**, for a business that grows: it goes by turnover, which is what a business takes in and not what it keeps. It is all in The Grind, and simplified. The figures from the real rules are in tax_facts.json too, and the rest is in content/vat.json.
+  - **Turnover** (`vat.turnover`) is a year of what each business pays before VAT, divided by the share of its takings that its class keeps: a food truck keeps 15%, a cafe or a vending round 20%, a laundrette or a car wash 25%, storage 40%, and an online shop or
+    something famous 50%. One that hardly pays still takes in 30% of its worth. All of one owner's businesses count together against the line of £90,000. One on the stock market is a company of its own and does not count, and nor does any property.
+  - **Customers** (`customers`) decide what VAT takes of what a business pays once its owner is registered: 17% where they are the public, 2% where they are other businesses, which claim it back, and nothing where what they buy is zero-rated. A card for a business to buy or to grow
+    says all this (`trade`). Whoever is registered pays VAT on what they buy later too.
+  - **The questions** come once the card you landed on is done, each once and as cards of kind `tax` with `vat` set. None comes within five turns of anything else from the Ministry, nor in the two paydays before a return. The answer is an `answer`, and `notes` says what each means today.
+
+| When | Answers |
+|---|---|
+| `early`, from £60,000, for somebody who sells to the public | *Put prices up a little*: those businesses pay 4% less from today, and VAT will take 8% and not 17%. *Win business customers*: half a month of what they pay, and 10% of it at each of two paydays, and VAT will take 5%. *Carry on* |
+| `near`, from £80,000 | *Register early*: VAT begins today, at 7 points less than otherwise, and 1% of what the businesses cost comes back, for the VAT on what was bought before. *Stay small on purpose*: no business is offered growth for six paydays. *Carry on* |
+| `due`, past £90,000 | *Register today*: VAT begins, and the same 1% comes back. *Leave it in the drawer*. *Split it in two, on paper*, for £400 |
+
+  - **In the drawer** (`vat.late`): a month of VAT at the full 17% is owed at once and another at each payday, since nobody can go back and ask customers for it, with a penalty of 20%. `registerVat`, before rolling, puts it right: 0 pays it all and 1 asks for time, which joins any other
+    tax being paid off. At the third payday the Ministry asks for itself, and the penalty is 70%. `late.next` is what the next payday would add, and at the last one that is with the penalty of 70%.
+  - **Splitting** is tax evasion, which is said once it is over and not before. Three times in four it is found, two to five paydays later, and costs the VAT for each and as much again. That is drawn when it is chosen, and no client is told. The rest is never found.
+  - Either way the money for the VAT still arrives with each payday. It is not theirs, so it does not count as passive income, gets nobody out of The Grind sooner and has no income tax on it. It is real money all the same (`vat.inTill`),
+    so it comes in before a short payday is paid for, and nobody takes a fresh start while it covers the gap. A card for a business says how much of what it would pay is VAT (`trade.takes`).
+  - **At the crossing** anybody in the drawer or split is registered before their things are carried over, and what they owe is paid at the scale of The Good Life, a hundred times over (`carried.vat`, and part of `carried.tax`), even if they left before the day it would have been found.
+    Nothing changes for anybody else, and there are no more questions: every business out there has long been registered.
+  - Somebody who is away, or does not answer, is registered when it is due (`missed.vat`) and otherwise carries on as they are. A fresh start wipes all of it.
+  - In The Good Life it appears three times: in the words of a big deal, as the unpaid bill behind the snag in another, and once a game among your affairs, as a business that has spent its VAT. That last is answered like a repair (`repair`, with `vat` as `squeeze`).
+  - Measured with bots: in 500 games of four, about one player in four (27%) meets a question about VAT in The Grind, and leaving The Grind takes 35.8 turns with VAT and 35.6 without. In 3,000 games of two, from both seats, those in which it was due were won 46% of the time by registering, 45% from the
+    drawer and 41% by splitting. Preparing is worth about what it costs: it came out a point better in one run and nearly two worse in another, which is no more than luck.
 - **Giving**: optionally give about 10% of salary for 1 boost turn, a "Gave back" stamp and goodwill (see In the public eye). The card's `cost` is after tax relief and
   `gift` is what the cause gets: £125 for every £100. Passing costs nothing. The card tells anybody who owes the bank or One Question Loans that clearing it first is a good answer too.
 - **Baby**: +1 child (max 3) adding `perChild` expense a month.

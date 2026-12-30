@@ -171,7 +171,7 @@
     "kind": "business", "class": "laundrette", "title": "A hotel laundry",
     "price": 1100000, "down": 250000, "cashflow": 58000,
     "sound": [
-      "It washes the sheets of eleven hotels. The longest contract has outlasted two of the hotels.",
+      "It washes the sheets of eleven hotels, at so much plus VAT, which they claim back. The longest contract has outlasted two of the hotels.",
       "It has washed the sheets of eleven hotels for nine years. All eleven contracts are up for renewal, and all eleven are on the desk, signed."
     ],
     "snag": [
@@ -271,7 +271,7 @@
       "The takings from all eleven are written in one notebook. The bank has the same figures, to the penny, says the seller, and shows you both."
     ],
     "snag": [
-      {"says": "The takings from all eleven are written in one notebook, and the notebook has just been through the wash.", "wrong": "The bank had its own figures. They came to about a third of what was said."},
+      {"says": "The takings from all eleven are written in one notebook. The seller marks the page with a brown envelope, and has never run out of them.", "wrong": "The VAT had not been paid for two years. Part of the money in every till was never the seller's."},
       {"says": "The flats there are being rebuilt, with room for a washing machine. An aunt counts the takings every Friday, and is now home for lunch.", "wrong": "Most of the town had bought a washing machine. The aunt had said so for a year."}
     ]
   },

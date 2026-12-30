@@ -20,6 +20,8 @@ func (g *Game) botAsked(p *Player, card *Card) (Action, bool) {
 	}
 	answer := func(option int) (Action, bool) { return Action{Type: "answer", Option: option}, true }
 	switch {
+	case card.VAT != "":
+		return answer(g.botVATAnswer(p, card))
 	case card.Return != nil && p.canPay(card.Return.Tax):
 		return answer(returnPay)
 	case card.Return != nil:

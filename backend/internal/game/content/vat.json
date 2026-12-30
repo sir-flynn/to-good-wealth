@@ -1,0 +1,82 @@
+{
+  "trades": {
+    "cafe": {"keeps": 20, "customers": "public"},
+    "food truck": {"keeps": 15, "customers": "public"},
+    "laundrette": {"keeps": 25, "customers": "public"},
+    "car wash": {"keeps": 25, "customers": "public"},
+    "self storage": {"keeps": 40, "customers": "public"},
+    "vending round": {"keeps": 20, "customers": "public"},
+    "online shop": {"keeps": 50, "customers": "public"},
+    "own idea": {"keeps": 50, "customers": "public"}
+  },
+  "named": {"Container storage": "business", "Spreadsheet templates": "business", "Small pyjamas": "zero"},
+  "questions": {
+    "early": {
+      "title": "Business is good",
+      "body": "Your businesses take in {turnover} a year. Past {line} you have to register for VAT, and that is a cliff, not a slope. It counts everything you take in, not what you keep.",
+      "answers": ["Put prices up a little", "Win business customers", "Carry on as you are"],
+      "notes": ["A few customers leave: {leave} less a month. VAT would then take {raised} a month, not {takes}", "{win}, and a slow spell. VAT would then take {won} a month, not {takes}", "Nothing changes today"],
+      "results": [
+        "There is a new price list, and three people who still quote the old one. When VAT comes, much of it will already be in the price.",
+        "You buy a jacket and some biscuits. Other businesses claim VAT back, so they will hardly notice it. The biscuits went in an hour.",
+        "The price list stays where it is. So does the cliff."
+      ]
+    },
+    "near": {
+      "title": "Close to the line",
+      "body": "Your businesses take in {turnover} a year, and the line for VAT is {line}. You may register before you have to, or stay small on purpose. Both are allowed, and the Ministry minds neither.",
+      "answers": ["Register early", "Stay small on purpose", "Carry on as you are"],
+      "notes": ["VAT takes {takes} a month from today, and {back} comes back to you", "Nothing you own grows for {paydays} paydays, and there is no VAT below the line", "Nothing changes today"],
+      "results": [
+        "You chose the day, and told everybody first. The Ministry sent back {back}, the VAT on what you had already bought, and a certificate to hang behind a door.",
+        "You turn down a large order, politely. There is a great deal to be said for going home at five.",
+        "You carry on. The line has not moved, though you have."
+      ]
+    },
+    "due": {
+      "title": "Over the line",
+      "body": "Your businesses take in {turnover} a year, so it is time to register for VAT. A friend at a barbecue says to make it two smaller businesses, on paper. There would still be one till.",
+      "answers": ["Register today", "Leave it in the drawer", "Split it in two, on paper"],
+      "notes": ["VAT takes {takes} a month, and {back} comes back to you", "It still adds up, at {missed} a month, with a penalty on top", "{split} for a second sign, and the VAT stays in the till"],
+      "results": [
+        "You are registered, and in time. The Ministry sent back {back}, the VAT on what you had already bought. It hopes the till is well.",
+        "It goes in the drawer. The VAT goes on adding up in there, and none of the customers has been asked for it.",
+        "There are two signs on one door now. Your friend calls it paperwork. The customers call it the same place as last week."
+      ]
+    }
+  },
+  "zero": {"title": "Registered, and none the poorer", "body": "Your businesses have passed the line for VAT, so you registered. What you sell is taxed at nothing at all, so nothing comes off, and the Ministry of Brown Envelopes sent back {back} for what you had bought."},
+  "collected": {"title": "The Ministry has registered you", "body": "You passed the line, and said nothing. You owe {owed} in VAT that no customer was ever asked for, and a penalty of {penalty}. Saying so first would have cost far less."},
+  "found": {"title": "Two signs, one till", "body": "Pretending that one business is two, to stay below the line, is tax evasion. The Ministry of Brown Envelopes counted the tills. You owe {owed} in VAT and a penalty of {penalty}, and are registered now."},
+  "righted": {"title": "Registered, a little late", "body": "You told the Ministry before it asked. You paid {owed} in VAT, and {penalty} for the wait, which is the least it can charge somebody who knew."},
+  "rightedInTime": "You told the Ministry before it asked. It is {owed} in VAT and {penalty} for the wait, and you pay it off with any other tax, at {monthly} a payday.",
+  "leaving": {
+    "late": "You had yet to register for VAT, which came to {owed} for the months you missed. Every business out here is registered.",
+    "found": "The business that you split in two was one business. The VAT and the penalty came to {owed}. Pretending otherwise is tax evasion.",
+    "missed": "Nobody ever asked about your two signs. It was one business all along, and that was tax evasion. It is registered now."
+  },
+  "squeeze": {
+    "title": "The VAT is due", "kind": "business",
+    "answers": ["Pay it, and open a separate account", "Ask for a little time", "Leave the envelope shut"],
+    "versions": [
+      {
+        "deep": false,
+        "body": "The VAT for the quarter is due, and the till is light. One large customer pays on Friday, as they have every month for six years.",
+        "results": [
+          "You found it all today, at some cost, and opened an account for the next one. On Friday the customer paid, as usual.",
+          "The Ministry gave you until Monday. On Friday the customer paid, and so did you.",
+          "The customer paid on Friday. The envelope is still shut, and the suppliers have begun to ask for cash."
+        ]
+      },
+      {
+        "deep": true,
+        "body": "The VAT for the quarter is due, and the till is light. It went on a new sign, and the VAT before that went on the wall behind it.",
+        "results": [
+          "The new account is called Not Ours. Everybody looks at the till differently now, and there is always enough.",
+          "You had three more months. By the second, there was a light over the sign.",
+          "Some of the money in the till was never yours. The Ministry has now explained which part."
+        ]
+      }
+    ]
+  }
+}

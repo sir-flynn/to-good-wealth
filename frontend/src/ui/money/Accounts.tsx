@@ -9,6 +9,7 @@ import { bankShut } from '../logic/loans'
 import { plural } from '../logic/words'
 import type { ActionSender } from '../turn/useAction'
 import { TaxToCome } from '../tax/TaxToCome'
+import { Turnover } from '../vat/Turnover'
 import { Owned } from '../works/Owned'
 import { UpYourSleeve } from '../works/UpYourSleeve'
 import styles from './Accounts.module.css'
@@ -42,6 +43,7 @@ function GrindAccounts({ state, me, act, busy }: Props) {
         <Column title="Comes in" explain={COMING_IN}>
           <Lines lines={incomeLines(me)} />
           <Total label="Income" value={income} />
+          <Turnover me={me} />
         </Column>
         <Column title="Goes out" explain={GOING_OUT}>
           <Lines lines={spendingLines(me)} />
