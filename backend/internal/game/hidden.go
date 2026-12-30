@@ -7,7 +7,8 @@ import (
 )
 
 // What somebody has not told the Ministry. The money is really there, and the thing follows them until they own up, or are found out, or
-// the game ends and it comes out with everything else. What is hidden, and whether anybody has asked, is only ever in Mine.
+// the game ends and it comes out with everything else. The table sees them say yes, as it
+// does any answer, and the money come in. What they still hide, and whether anybody has asked, is only ever in Mine.
 
 const (
 	adviceHide = "hide"
