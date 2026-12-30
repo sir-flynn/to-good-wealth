@@ -79,12 +79,13 @@ func (g *Game) billEverybody() {
 	}
 }
 
-// worldCut is what the event takes from a payday in The Good Life, which is more for each hotel.
+// worldCut is what the event takes from a payday in The Good Life, which is more for each hotel. It never pays somebody whose
+// things lose money.
 func (g *Game) worldCut(p *Player) int {
 	if !g.eventOnIn(0) {
 		return 0
 	}
-	cut := p.OuterIncome * min(worldMostCut, p.hotels()*worldPerHotel) / 100
+	cut := max(0, p.OuterIncome) * min(worldMostCut, p.hotels()*worldPerHotel) / 100
 	return min(g.softened(p, cut), max(0, p.Finances.Cashflow))
 }
 

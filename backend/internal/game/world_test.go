@@ -264,3 +264,16 @@ func TestWhatIsComingKnowsWhenTheEventIs(t *testing.T) {
 		equal(t, "the event", g.next(p, g.relying(p)).Group == groupWorld, tc.event)
 	}
 }
+
+func TestTheEventNeverPaysSomebodyWhoIsLosingMoney(t *testing.T) {
+	g, p := eventAt(t, 2, worldSea, worldArrives)
+	sendOut(p, 200_000)
+	g.state.World.Lines = []WorldLine{} // what it cost them in The Grind
+	p.Holdings = []Holding{{ID: "pit", Kind: kindProperty, Name: "A money pit", Cashflow: -160_000, Qty: 1, Plot: at(0)}}
+	ownHotels(p, 1)
+	equal(t, "payday", p.OuterIncome, -60_000)
+	equal(t, "what the event takes", g.worldCut(p), 0)
+	equal(t, "what they get", g.outerPayday(p), -60_000)
+	equal(t, "cash", p.Cash, 140_000)
+	equal(t, "nothing said about it", len(g.state.World.Lines), 0)
+}
