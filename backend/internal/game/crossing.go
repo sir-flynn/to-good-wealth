@@ -7,7 +7,7 @@ import "fmt"
 const (
 	outerIncomeMultiple = 100
 	paydaysOfWorth      = 5
-	outerShares         = 20 // for each share. A dividend grows a hundred times, so this keeps the price of a share the same in both rings
+	outerShares         = 20 // for each share, at most. A dividend grows a hundred times, so this keeps the price of a share the same in both rings
 
 	leastScale = 100_000
 )
@@ -29,10 +29,11 @@ func (g *Game) crossOver(p *Player) {
 	g.endStay(p, stayEscaped)
 	g.endPension(p)
 	p.stopFollowing()
+	become := g.sharesBecome(p)
 	for i := range p.Holdings {
-		p.Holdings[i].carry(g.priceToday(&p.Holdings[i]))
+		p.Holdings[i].carry(g.priceToday(&p.Holdings[i]), become)
 	}
-	g.carrySales(p)
+	g.carrySales(p, become)
 	p.dropLoan(homeLoanID) // the years at the gate paid it off
 	p.Ring, p.Pos, p.EscapedTurn = ringOuter, 0, g.state.TurnNo
 	p.refresh()
@@ -46,13 +47,32 @@ func (g *Game) crossOver(p *Player) {
 	}
 }
 
+// sharesBecome tells how many shares any number of them turn into. All that a player brings may be worth one payday, or what it was worth
+// already if that is more. Otherwise the best thing to do with every last pound in The Grind would be to buy shares on the way out.
+func (g *Game) sharesBecome(p *Player) func(int) int {
+	payday, worth := p.Pension.Pot*pensionScale, 0
+	for i := range p.Holdings {
+		h := &p.Holdings[i]
+		payday += h.Cashflow * outerIncomeMultiple
+		if h.Kind == kindShares {
+			worth += h.Qty * g.priceToday(h)
+		}
+	}
+	return func(qty int) int {
+		if worth*outerShares <= payday {
+			return qty * outerShares
+		}
+		return max(qty, qty*payday/worth)
+	}
+}
+
 // carry turns something from The Grind into what it is in The Good Life. Its price becomes what it is worth on the day, so that any later
 // gain is counted from there. Today is the price of a share.
-func (h *Holding) carry(today int) {
+func (h *Holding) carry(today int, become func(int) int) {
 	h.Cashflow *= outerIncomeMultiple
 	if h.Kind == kindShares {
 		h.Paid = h.cost()
-		h.Qty *= outerShares
+		h.Qty = become(h.Qty)
 		h.Worth, h.Price = today, today
 		return
 	}
@@ -61,10 +81,10 @@ func (h *Holding) carry(today int) {
 }
 
 // carrySales counts what shares a player sold in The Grind would have become by now, so that what waiting was worth is told truly.
-func (g *Game) carrySales(p *Player) {
+func (g *Game) carrySales(p *Player, become func(int) int) {
 	for _, o := range g.outlooks {
 		if sold := o.sales[p.ID]; sold != nil {
-			sold.Extra = sold.Sold * (outerShares - 1)
+			sold.Extra = max(0, min(become(sold.Sold), sold.Sold*outerShares)-sold.Sold)
 		}
 	}
 }

@@ -105,7 +105,7 @@ export function hindsight({ price, stakes }: Ending, myId: string): string[] {
     const { extra = 0 } = mine
     const missed = price * (mine.sold + extra) - mine.takings
     lines.push(missed > 0
-      ? `You sold ${plural(mine.sold, 'share')} early for ${money(mine.takings)}. Waiting would have paid ${money(missed)} more${extra > 0 ? ', because each share from The Grind became 20 in The Good Life' : ''}.`
+      ? `You sold ${plural(mine.sold, 'share')} early for ${money(mine.takings)}. Waiting would have paid ${money(missed)} more${extra > 0 ? ', because shares from The Grind became more of them in The Good Life' : ''}.`
       : missed < 0
         ? `You sold ${plural(mine.sold, 'share')} in time for ${money(mine.takings)}. Waiting would have cost you ${money(-missed)}.`
         : `You sold ${plural(mine.sold, 'share')} for ${money(mine.takings)}, the same as waiting would have paid.`)

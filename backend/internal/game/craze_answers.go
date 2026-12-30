@@ -135,7 +135,7 @@ func (g *Game) keepCraze(p *Player, monthly int) {
 		ID: g.holdingID(), Kind: kindBusiness, Class: crazeClass, Name: p.Craze.Name, Price: worth, Worth: worth, Cashflow: monthly, Qty: 1, Plot: p.freePlot(),
 	}
 	if p.Ring == ringOuter {
-		h.carry(0)
+		h.carry(0, nil) // not shares, so neither matters
 	}
 	p.Holdings = append(p.Holdings, h)
 	g.tellOf(p, h, Happening{Kind: saysDealBought, Amount: h.Price, Result: "fame"})

@@ -30,7 +30,7 @@ it('goes by what shares from The Grind really cost, and what those sold there wo
   ])
   expect(hindsight(ending({ stakes: [both] }), 'me')).toEqual([
     'You held on and received £50,000, £49,000 more than you paid.',
-    'You sold 50 shares early for £1,000. Waiting would have paid £49,000 more, because each share from The Grind became 20 in The Good Life.',
+    'You sold 50 shares early for £1,000. Waiting would have paid £49,000 more, because shares from The Grind became more of them in The Good Life.',
   ])
   expect(stakeLine(holding({ kind: 'shares', price: 25, qty: 1000, paid: 1000 }), 30)).toBe('You hold 1,000 shares, which cost you £1,000 in all. They are worth £30,000, £29,000 more than you paid.')
 })

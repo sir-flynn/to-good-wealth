@@ -309,3 +309,26 @@ func checkGoodLife(t *testing.T, g *Game, p *Player) {
 		t.Fatalf("%s has something The Good Life does not: %+v", p.ID, p)
 	}
 }
+
+// Every last pound put into shares on the way out must not come back twenty times over.
+func TestSharesBoughtOnTheWayOutBringOnePaydayAtMost(t *testing.T) {
+	for _, c := range []struct {
+		name           string
+		bought, become int
+	}{
+		{"a few", 100, 2_000},
+		{"as many as make a payday", 750, 15_000},
+		{"more than that", 1_500, 15_000},
+		{"so many that they were worth more already", 20_000, 20_000},
+	} {
+		g := table(t, 2)
+		p := current(g)
+		l := story(g, 20, 1)
+		p.Cash = c.bought * 20
+		do(t, g, p, Action{Type: "invest", CompanyID: l.ID, Qty: c.bought})
+		p.Holdings = append(p.Holdings, Holding{ID: "mine", Kind: kindBusiness, Qty: 1, Cashflow: 3_000})
+		p.refresh()
+		g.escapeIfFree(p)
+		equal(t, c.name, p.stakeIn(l.ID).Qty, c.become)
+	}
+}
