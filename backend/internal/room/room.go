@@ -44,6 +44,8 @@ type Room struct {
 	pausedAt time.Time
 	shown    pacer
 	later    alarm // shows what was held back
+	finale   alarm // stops waiting for whoever is still being shown the end
+	asking   alarm // plays on after it, without whoever has not answered
 	occupied bool
 
 	// Readable without the lock, so that rooms can be compared.
@@ -83,6 +85,7 @@ func (r *Room) locked(fn func() error) (err error) {
 // commit follows every change: it resets the clocks and shows everyone the new state.
 func (r *Room) commit() {
 	state := r.game.State()
+	r.watchEnding()
 	r.watchPause(state)
 	r.watchSeats(state)
 	r.scheduleTurn(state)
@@ -120,6 +123,8 @@ func (r *Room) close() {
 	r.idle.disarm()
 	r.pausing.disarm()
 	r.later.disarm()
+	r.finale.disarm()
+	r.asking.disarm()
 	for _, s := range r.seats {
 		s.gone.disarm()
 		if s.client != nil {

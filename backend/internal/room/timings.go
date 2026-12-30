@@ -22,6 +22,8 @@ type Timings struct {
 	PauseAsk      time.Duration // how long the others have to agree to a pause
 	PauseAgain    time.Duration // before somebody turned down may ask again
 	PauseMost     time.Duration // before a pause ends by itself
+	Finale        time.Duration // how long the table waits for everybody to be shown how it ended; 0 is not at all
+	CarryOn       time.Duration // how long everybody has to say whether they will play on after that; 0 is no time
 	ShowBurst     int           // updates a table may be sent at once
 	ShowEvery     time.Duration // the steady rate after that; 0 sends every one
 }
@@ -45,6 +47,8 @@ func DefaultTimings() Timings {
 		PauseAsk:      time.Minute,
 		PauseAgain:    2 * time.Minute,
 		PauseMost:     30 * time.Minute,
+		Finale:        90 * time.Second,
+		CarryOn:       time.Minute,
 		ShowBurst:     15,
 		ShowEvery:     500 * time.Millisecond,
 	}
