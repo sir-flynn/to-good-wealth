@@ -650,8 +650,12 @@ test('letters arrive when they are asked for, stay through other news, and never
   expect(FakeWebSocket.latest.sent.at(-1)).toEqual({ type: 'letters' })
   const letter = { no: 1, round: 2, title: 'A brown envelope', body: 'Tell us.' }
   FakeWebSocket.latest.deliver({ type: 'letters', letters: [letter] })
-  FakeWebSocket.latest.deliver({ type: 'state', state: { players: [] } as unknown as GameState })
+  const state = { players: [] } as unknown as GameState
+  FakeWebSocket.latest.deliver({ type: 'state', state, mine: { letters: 1 } })
   expect(tab.game().letters?.letters).toEqual([letter])
+  FakeWebSocket.latest.deliver({ type: 'state', state })
+  expect(tab.game().letters, 'after a rematch').toBeNull()
+  FakeWebSocket.latest.deliver({ type: 'letters', letters: [letter] })
   FakeWebSocket.latest.deliver({ ...joined, playerId: 'p2' })
   expect(tab.game().letters).toBeNull()
 })

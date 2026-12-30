@@ -30,8 +30,9 @@ type conn struct {
 	server  *Server
 	ws      *websocket.Conn
 	from    address.Origin
-	session *room.Session // owned by the reader, as is dreams
+	session *room.Session // owned by the reader, as are the buckets
 	dreams  bucket
+	letters bucket
 
 	ctx      context.Context // ends with the connection
 	cancel   context.CancelFunc

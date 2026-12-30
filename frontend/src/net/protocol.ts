@@ -409,7 +409,7 @@ export interface Letters {
   older?: number // that were not kept
 }
 
-/** One of them, as it stands now. */
+/** One of them. Its stamp says how it was answered, and stays as it was: what came of it later is in later letters. */
 export interface Letter {
   no: number // in the order they came, from 1
   round: number

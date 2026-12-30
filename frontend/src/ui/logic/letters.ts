@@ -29,8 +29,11 @@ export function referenceOf(title: string): string {
   return `MBE/${1 + (sum % 97)}/${String.fromCharCode(65 + (sum % 26))}`
 }
 
-/** What nobody should have to open a letter to learn: every sentence with a figure or a date in it, or else the first. */
+const SHORT = 240 // letters, up to which a letter is its own summary
+
+/** What nobody should have to open a letter to learn: all of a short one and, of a longer one, every sentence with a figure or a date in it. */
 export function gistOf(body: string): string {
+  if (body.length <= SHORT) return body
   const sentences = body.split(/(?:\. )(?=[A-Z“£])/).map((words, i, all) => (i < all.length - 1 ? `${words}.` : words))
   const exact = sentences.filter((words) => /\d/.test(words))
   return (exact.length > 0 ? exact : sentences.slice(0, 1)).join(' ')

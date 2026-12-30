@@ -145,6 +145,7 @@ export function createConnection(set: (patch: Partial<ConnectionState>) => void)
       case 'state':
         set({
           state: withOwnScore(message), mine: message.mine ?? null, happened: happenedSince(shown, message.state.happenings),
+          ...(!message.mine?.letters && { letters: null }), // a new game, which begins with none
           ...(arriving && { myId: arriving }),
         })
         shown = newestOf(message.state.happenings, shown)

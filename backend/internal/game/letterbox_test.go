@@ -215,3 +215,21 @@ func TestARematchStartsWithNoLetters(t *testing.T) {
 		t.Error("something was left over")
 	}
 }
+
+func TestTheSpaceDoesNotSayWhetherALetterIsFalse(t *testing.T) {
+	places := map[string]func(*Game, *Player) bool{"the market": (*Game).letterAtMarket, "a bill": (*Game).letterAtBill}
+	for place, comes := range places {
+		came := map[string]int{}
+		g := table(t, 2)
+		p := letting(t, g, 5_000)
+		for range 100 {
+			p.post.had = nil
+			g.state.TurnNo += 2 * letterRests
+			hear(t, func() bool { return comes(g, p) })
+			came[g.state.Card.Title]++
+		}
+		if came[content().tax.Receipts.Title] == 0 || came[content().approach.False.Title] == 0 {
+			t.Errorf("at %s came %v", place, came)
+		}
+	}
+}

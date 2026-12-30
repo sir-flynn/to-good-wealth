@@ -1,9 +1,12 @@
 import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
+import advice from '../../../../backend/internal/game/content/advice.json'
+import taxWords from '../../../../backend/internal/game/content/tax.json'
 import type { Approach, Card, GameState, Letter as Kept } from '../../net/protocol'
 import { card, player, state } from '../logic/testState'
 import { gistOf, referenceOf, sumsOf } from '../logic/letters'
+import { AskedAbout } from '../tax/HiddenAsked'
 import { ActionPanel } from '../turn/ActionPanel'
 import { EnvelopeMark } from './EnvelopeMark'
 import { Letter } from './Letter'
@@ -21,6 +24,7 @@ const words = (node: ReactNode) => html(node).replace(/<[^>]+>/g, ' ').replace(/
 const me = player()
 const bea = player({ id: 'bea', name: 'Bea' })
 const panel = (it: Card, patch: Partial<GameState> = {}) => <ActionPanel state={state([me, bea], { card: it, ...patch })} me={me} moving={false} />
+const LONG = ', which is a long story'.repeat(10)
 const SEAL = 'MINISTRY OF BROWN ENVELOPES'
 const doubt: Approach = { pays: 0, fee: 10, clues: [] }
 const leaflet = card({ kind: 'tax', from: 'ministry', title: 'A leaflet', body: 'Keep your receipts.', approach: doubt, tax: { answers: ['Keep them', 'Trust your memory'], costs: [40, 0] } })
@@ -90,14 +94,32 @@ describe('a false letter', () => {
   })
 })
 
+it('a paid check is answered above the letter, where it is seen at once', () => {
+  const page = words(panel({ ...leaflet, approach: { ...doubt, check: { clean: true, title: 'There is such a ministry', body: 'It is on the list.' } } }))
+  expect(page.indexOf('It is on the list.')).toBeLessThan(page.indexOf('Department of Things'))
+  expect(page).not.toContain('Check first')
+})
+
+it('the private question says the same on the table as in the list', () => {
+  const hidden = { things: ['A'], tax: 5000, interest: 0, penalty: 0, total: 5000, later: 9000, laterPoints: 6, asking: true }
+  expect(words(<AskedAbout hidden={hidden} act={() => {}} busy={false} />)).toContain(`${advice.asked.title} ${advice.asked.body.replace('{tax}', '£5,000')}`)
+})
+
 describe('news from the Ministry', () => {
   it('says what matters beside a way to open it', () => {
-    const page = words(<LetterNews to="Bea" news={{ title: 'A thicker brown envelope', body: 'The Ministry has a new shelf. That is £300 more. It sounds sorry.' }} />)
+    const page = words(<LetterNews to="Bea" news={{ title: 'A thicker brown envelope', body: `The Ministry has a new shelf${LONG}. That is £300 more. It sounds sorry.` }} />)
     expect(page).toBe('A thicker brown envelope That is £300 more. Open it')
   })
   it('keeps every sum and date, whole', () => {
-    expect(gistOf('You owe the £10.50, and £3 in interest. The adviser has moved. Your reputation goes down by 4.')).toBe('You owe the £10.50, and £3 in interest. Your reputation goes down by 4.')
-    expect(gistOf('It has looked, and moved on. This time it stands.')).toBe('It has looked, and moved on.')
+    expect(gistOf(`You owe the £10.50, and £3 in interest. The adviser has moved${LONG}. Your reputation goes down by 4.`)).toBe('You owe the £10.50, and £3 in interest. Your reputation goes down by 4.')
+    expect(gistOf(`It has looked, and moved on. This time it stands${LONG}.`)).toBe('It has looked, and moved on.')
+  })
+  it('never leaves out what matters in the letters of the game', () => {
+    expect(gistOf(taxWords.first.body)).toContain('that costs nothing')
+    expect(gistOf(taxWords.chased[1]!.body)).toContain('six months late')
+    expect(gistOf(advice.abroad.home.body)).toContain('no tax to pay')
+    expect(gistOf(advice.abroad.homeDue)).toContain('taxed as if you had never left')
+    expect(gistOf(advice.failed.body.replaceAll(/\{(tax|interest|penalty)\}/g, '£900'))).toContain('You owe the £900')
   })
 })
 

@@ -10,6 +10,7 @@ const (
 	letterPercent = 60 // of the bills it could take the place of
 	letterRests   = 5  // turns between two things from the Ministry
 	falsePercent  = 40 // of the strangers who come to somebody the Ministry has written to
+	swapPercent   = 30 // how often the real leaflet is tried at the market, and the false letter in place of a bill
 
 	letterReal   = "real"
 	letterRefund = "refund"
@@ -44,9 +45,8 @@ type post struct {
 
 // taxLetter puts a letter from the Ministry on the table, in place of a bill.
 func (g *Game) taxLetter(p *Player) bool {
-	c, m := content().tax, p.Ministry
-	busy := m != nil && (m.DueIn == 1 || m.Due > 0 || m.Late != nil)
-	if busy || g.turnsSince(p.post.last) < letterRests {
+	c := content().tax
+	if !g.mayWrite(p) {
 		return false
 	}
 	could := []string{}
@@ -64,13 +64,12 @@ func (g *Game) taxLetter(p *Player) bool {
 		return false
 	}
 	id := pick(g, could)
+	if id == leaflet {
+		g.showLeaflet(p)
+		return true
+	}
 	p.post.had, p.post.last = append(p.post.had, id), g.state.TurnNo
 	switch id {
-	case leaflet:
-		p.post.leaflet = g.state.TurnNo
-		due, _ := g.billCost(c.Receipts.Cost)
-		g.truth = approachTruth{letter: true}
-		g.showDoubtful(p, c.Receipts.Title, c.Receipts.Body, c.Receipts.Answers, due)
 	case question:
 		body, cost := c.Question.Bad, c.Question.Lost
 		if p.post.kept {
@@ -79,6 +78,45 @@ func (g *Game) taxLetter(p *Player) bool {
 		g.taxDemand(p, c.Question.Title, body, cost)
 	default:
 		g.openLetter(p, c.Letters[slices.IndexFunc(c.Letters, func(l taxLetter) bool { return l.ID == id })])
+	}
+	return true
+}
+
+// mayWrite is whether the Ministry has been quiet for long enough to write by chance.
+func (g *Game) mayWrite(p *Player) bool {
+	m := p.Ministry
+	busy := m != nil && (m.DueIn == 1 || m.Due > 0 || m.Late != nil)
+	return !busy && g.turnsSince(p.post.last) >= letterRests
+}
+
+func (g *Game) showLeaflet(p *Player) {
+	r := content().tax.Receipts
+	p.post.had, p.post.last, p.post.leaflet = append(p.post.had, leaflet), g.state.TurnNo, g.state.TurnNo
+	due, _ := g.billCost(r.Cost)
+	g.truth = approachTruth{letter: true}
+	g.showDoubtful(p, r.Title, r.Body, r.Answers, due)
+}
+
+// letterAtBill brings a letter in place of a bill, which now and then is the false one, for the same reason as letterAtMarket.
+func (g *Game) letterAtBill(p *Player) bool {
+	if g.mayWrite(p) && g.chance(swapPercent) && g.falseLetterDue(p) {
+		g.showFalseLetter(p)
+		return true
+	}
+	return g.taxLetter(p)
+}
+
+// letterAtMarket brings a letter in place of a stranger. It may be the real leaflet as well as the false letter, or the space somebody stands
+// on would say which.
+func (g *Game) letterAtMarket(p *Player) bool {
+	leafletFits := p.Ministry != nil && p.untaxedProfit() > 0 && !slices.Contains(p.post.had, leaflet) && g.mayWrite(p)
+	switch {
+	case leafletFits && g.chance(swapPercent):
+		g.showLeaflet(p)
+	case g.falseLetterDue(p):
+		g.showFalseLetter(p)
+	default:
+		return false
 	}
 	return true
 }

@@ -56,7 +56,7 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   instead (about once in 19 turns in The Grind). They ask for 25-55% of a month's salary and name what you would get back. Half are scams.
   Five clues (how you heard, what is promised, the deadline, how to pay, who you may tell) each read as a warning sign in 55% of scams and
   25% of genuine offers, so one sign settles nothing. Say yes, say no, or first `check` for 6% of the stake (at least 50), which is right 88% of the time.
-  Once the Ministry has written to a player, 40% of their strangers, but only one in a game, are a false letter instead: see The false letter, below.
+  Once the Ministry has written to a player, some strangers give way to a letter: 30% to the leaflet about receipts, if that has yet to come and the Ministry has been quiet for five turns, and 40% of the rest to a false letter. Each comes once in a game. See The false letter, below.
   Then the card shows what it was, the signs that were there and what the choice was worth, and a second `done` ends the turn.
   A scam takes the lot. A genuine offer pays what it named (130-170%, or 150-230% where it is called certain), but 12% fall short and return 40-70%.
   Clients are not told which it is until the player has decided. Saying yes to everything loses about a quarter of each stake on average,
@@ -105,9 +105,9 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   - Somebody who is away, or does not answer, has the return sent and paid for them, or paid over time (`missed.tax`). A late one is sent for somebody once the table has begun to play for them.
   - Letters by chance take the place of a bill, each kind once and at least five turns after anything else from the Ministry: a wrong tax code (£80 to £240, for or against you), a refund, tax from a year you had forgotten, a leaflet asking whether to
     keep your receipts for £40, and later a question about them, which costs £20 if you did and £340 if you did not.
-  - **The false letter** comes in place of a stranger at the market, from the "MINISTRY OF BROWN ENVELOPE", about £387.20 and a release fee of £90. It is always false. It has the same seal and the same paper, and every field that is sent is like those of the
+  - **The false letter** comes in place of a stranger at the market or of a bill, from the "MINISTRY OF BROWN ENVELOPE", about £387.20 and a release fee of £90. It is always false. It has the same seal and the same paper, and every field that is sent is like those of the
     real leaflet about receipts: `from`, two answers of which the second is free, and a `check` for £10. Only its words tell them apart. A check is right 88% of the time about the false one, and always about the leaflet. Once it is answered, `approach.reveal` says what it was, with the signs in its words, and the page says that a seal can be copied.
-    Not answering puts it in the bin. Where it comes from is a hint that has always been there: letters by chance come in place of a bill, and this one at the market.
+    Not answering puts it in the bin. The real leaflet may come at the market too, and the false letter in place of a bill (12% of the bills a letter could take the place of), so the space a player stands on does not say which it is.
   - **On paper**: a card with `from: "ministry"` is drawn as a letter with the seal. So are the letters that want nothing (`news`), behind *Open it*, and the private one about something hidden. `stamp` is the red one, paid or late. `figures` are the sums that the words mention.
     An adviser, a scheme and a friend at a barbecue never have the seal. What the friend says about VAT is `aside`, below the letter.
   - **Letters are kept** (`letterbox.go`): the last 40 for each player, one record for each letter, with the round it came in. An answer or finding out a false one changes its record. Nobody else is ever sent them. `Mine.letters` is a number that goes up when they change, and the message `letters` asks for them all,

@@ -75,11 +75,10 @@ func (g *Game) approached(p *Player, buyer Card) bool {
 	if !g.chance(approachPercent) {
 		return false
 	}
-	card, truth := g.newApproach(p)
-	if g.falseLetterDue(p) {
-		g.showFalseLetter(p)
+	if g.letterAtMarket(p) {
 		return true
 	}
+	card, truth := g.newApproach(p)
 	g.truth = truth
 	g.show(p, card)
 	return true
@@ -183,6 +182,14 @@ func (g *Game) unmask(p *Player, accepted bool) {
 	was := "It was genuine"
 	if truth.kind == approachScam {
 		was = "It was a scam"
+	}
+	if card.Kind == kindTax {
+		did := "threw away a letter"
+		if accepted {
+			did = "paid " + pounds(card.Cost) + " to answer a letter"
+		}
+		g.log(p.ID, fmt.Sprintf("%s %s: %s. It was false.", p.Name, did, card.Title))
+		return
 	}
 	if !accepted {
 		g.log(p.ID, fmt.Sprintf("%s turned down an offer: %s. %s.", p.Name, card.Title, was))

@@ -498,7 +498,7 @@ type Letters struct {
 	Older   int      `json:"older,omitempty"` // that were not kept
 }
 
-// Letter is one of them, as it stands now.
+// Letter is one of them. Its stamp says how it was answered, and stays as it was: what came of it later is in later letters.
 type Letter struct {
 	No      int      `json:"no"` // in the order they came, from 1
 	Round   int      `json:"round"`

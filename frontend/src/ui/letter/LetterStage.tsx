@@ -29,11 +29,12 @@ export function LetterStage({ card, state, me, act, busy }: Props) {
       whose={watching ? reader : undefined}
       actions={moves.finish && <CardActions card={card} state={state} me={me} moves={moves} act={act} busy={busy} />}
     >
+      {approach?.check && !found && <ApproachFacts card={card} approach={approach} watching={watching} />}
       {!tax?.outcome && sheet}
       {!tax?.outcome && aside && <p className={text.body}>{aside}</p>}
       {found && !watching && <p className={text.note}>{verdict(card)}</p>}
       {found && <p className={text.body}>{SEALS_COPIED}</p>}
-      {approach && <ApproachFacts card={card} approach={approach} watching={watching} />}
+      {approach && found && <ApproachFacts card={card} approach={approach} watching={watching} />}
       {!found && tax && <MendingNote card={card} mending={tax} owner={reader} watching={watching} />}
       {!tax && <PriceLine card={card} />}
       <SavedNote card={card} legacy={state.legacy} watching={watching} />
