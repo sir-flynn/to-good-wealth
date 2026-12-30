@@ -95,6 +95,15 @@ describe('VAT that is still in the till', () => {
   })
 })
 
+it('offers no loan for the one answer that is a crime', () => {
+  const tax = { answers: ['Register today', 'Leave it in the drawer', 'Split it in two, on paper'], costs: [0, 0, 400], notes: ['VAT takes £340', 'It adds up', '£400 for a second sign'] }
+  const poor = player({ cash: 100 })
+  expect(panel(card({ kind: 'tax', vat: 'early', title: 'Business is good', tax }), poor)).toMatch(/borrow/i)
+  const page = panel(card({ kind: 'tax', vat: 'due', title: 'Over the line', tax }), poor)
+  expect(page).toContain('£300 short')
+  expect(page).not.toMatch(/borrow/i)
+})
+
 describe('registering late', () => {
   const late = { owed: 340, penalty: 68, monthly: 71, next: 408, left: 3 }
   it('can be put right before a roll', () => {
