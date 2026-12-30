@@ -20,7 +20,7 @@ export function GroundsChoice({ ground, onWait, state, me, act, busy }: Decision
       <ButtonRow>
         <AnswerButton
           label={`Sue ${them}`}
-          detail={`Pay ${money(fee)} now, which you get back unless you lose. Win in court: ${money(win)}. Lose: pay ${money(lose)} more, and your name goes down.`}
+          detail={`${fee > 0 ? `Pay ${money(fee)} now, which you get back unless you lose.` : 'Free, because the court has had all it may take from you.'} Win in court: ${money(win)}. Lose: ${lose > 0 ? `pay ${money(lose)} more, and` : 'nothing more to pay, but'} your name goes down.`}
           short={fee - me.cash}
           busy={busy}
           onClick={() => act({ type: 'sue', ref: id })}

@@ -187,6 +187,7 @@ func (g *Game) sue(p *Player, ref string) error {
 		return refuse("the court asks for %s first", pounds(gr.Fee))
 	}
 	by := g.player(gr.ByID)
+	g.court.taken[p.ID] += gr.Fee // it counts from now, and no longer if it comes back
 	p.pay(-gr.Fee, "Court fee")
 	p.Grounds = slices.Delete(p.Grounds, i, i+1)
 	s := Suit{ID: gr.ID, Kind: gr.Kind, FromID: p.ID, ToID: by.ID, What: gr.What, Harm: gr.Harm, Fee: gr.Fee, Seen: gr.Seen, Phase: suitServed}

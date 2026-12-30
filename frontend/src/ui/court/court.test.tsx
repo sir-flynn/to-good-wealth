@@ -78,6 +78,9 @@ describe('grounds to sue', () => {
     ]) expect(page({})).toContain(part)
     expect(page({ left: 1 })).toContain('If you roll without deciding, the chance has gone.')
   })
+  it('asks for no money from somebody of whom the court has had its most', () => {
+    expect(page({ fee: 0, lose: 0 })).toContain('Sue Bea. Free, because the court has had all it may take from you. Win in court: £162,500. Lose: nothing more to pay, but your name goes down.')
+  })
   it('names what is missing when the fee is out of reach', () => {
     expect(page({}, out({ cash: 10_000 }))).toContain('£2,500 short')
   })

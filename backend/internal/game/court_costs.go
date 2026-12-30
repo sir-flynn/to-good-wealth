@@ -1,6 +1,9 @@
 package game
 
-import "slices"
+import (
+	"fmt"
+	"slices"
+)
 
 // The most that the court takes from anybody in a game: paydays, and points of their name. So nobody can be sued out of it.
 const (
@@ -26,8 +29,8 @@ func (g *Game) courtDone(p *Player, harm int) bool {
 // priceGround says what suing costs and what it could bring.
 func (g *Game) priceGround(p *Player, gr *Ground) {
 	by := g.player(gr.ByID)
-	gr.Fee = gr.Harm / feeShare
-	gr.Win = award(by, gr.Harm, g.courtRoom(by)-gr.Harm/feeShare)
+	gr.Fee = min(gr.Harm/feeShare, g.courtRoom(p)) // whoever has already paid the court its most may still sue
+	gr.Win = award(by, gr.Harm, gr.Fee, g.courtRoom(by)-gr.Harm/feeShare)
 	gr.Lose = min(gr.Harm/feeShare, max(0, g.courtRoom(p)-gr.Fee))
 }
 
@@ -41,12 +44,12 @@ func (g *Game) priceSuit(s *Suit) {
 		s.Costs = min(s.Harm/feeShare, room)
 		room -= s.Costs
 	}
-	s.Lose = award(to, s.Harm, room)
+	s.Lose = award(to, s.Harm, s.Fee, room)
 }
 
 // award is what whoever was sued pays if they lose in court, the other side's fee included. Cover that is paid up halves it.
-func award(to *Player, harm, room int) int {
-	sum := awardTimes*harm + harm/feeShare
+func award(to *Player, harm, fee, room int) int {
+	sum := awardTimes*harm + fee
 	if to.Cover {
 		sum /= 2
 	}
@@ -80,6 +83,15 @@ func (g *Game) makePay(from, to *Player, amount int, ref, why, whyTo string) {
 		g.court.debts = append(g.court.debts, owed)
 		g.countOwing()
 	}
+}
+
+// makeUp has the court itself give back what whoever won had paid it, if the other side cannot be made to, and says so.
+func makeUp(p *Player, amount int, why string) string {
+	if amount <= 0 {
+		return ""
+	}
+	p.pay(amount, why)
+	return fmt.Sprintf(" The court itself gives %s back %s of what the case cost them.", p.Name, pounds(amount))
 }
 
 // collect takes what a player owes out of a payday, oldest first, and passes it on.

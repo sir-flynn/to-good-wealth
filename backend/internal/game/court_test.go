@@ -37,6 +37,12 @@ func turnTo(g *Game, p *Player) {
 func sued(t *testing.T, g *Game, by, victim *Player) *Suit {
 	t.Helper()
 	g.wrong(groundWorks, by, victim, nil)
+	return suedOver(t, g, by, victim)
+}
+
+// suedOver is the same, for harm that has been done already.
+func suedOver(t *testing.T, g *Game, by, victim *Player) *Suit {
+	t.Helper()
 	turnTo(g, victim)
 	do(t, g, victim, Action{Type: "sue", Ref: victim.Grounds[0].ID})
 	turnTo(g, by)
@@ -381,6 +387,57 @@ func TestTheCourtTakesOnlySoMuch(t *testing.T) {
 	equal(t, "nine points at most", p.Fame.Reputation, startReputation-2)
 	equal(t, "and it says so", lastSuit(g).Outcome.Changes[0], NameChange{p.ID, -2})
 	equal(t, "enough", g.courtDone(p, 1_000), true)
+}
+
+// Whoever wins has back what they paid the court, and the other side pays no more than the court may take.
+func TestWhoeverWinsIsNeverOutOfPocket(t *testing.T) {
+	for _, c := range []struct{ room, fee, costs int }{{0, 0, 0}, {10_000, 10_000, 0}, {30_000, 25_000, 5_000}, {60_000, 25_000, 25_000}} {
+		t.Run(fmt.Sprint(c.room), func(t *testing.T) {
+			g, p, other := courtTable(t, 2)
+			g.court.taken[other.ID] = mostTaken*other.Scale - c.room
+			g.wrong(groundWorks, p, other, nil)
+			equal(t, "fee", other.Grounds[0].Fee, c.fee)
+			equal(t, "to lose", other.Grounds[0].Lose, c.costs)
+			s := suedOver(t, g, p, other)
+			do(t, g, p, Action{Type: "plead", Ref: s.ID, Option: pleadFight})
+			settleFacts(g, s.ID, false)
+			decide(g, false)
+			turnTo(g, other)
+			out := lastSuit(g).Outcome
+			equal(t, "who was sued", p.Cash, 1_000_000)
+			equal(t, "who sued", other.Cash, 1_000_000-100_000-c.fee-c.costs)
+			equal(t, "paid", out.Paid, -c.costs)
+			equal(t, "said", strings.Contains(out.Line, "The court itself"), c.costs < 25_000)
+			equal(t, "taken", fmt.Sprint(g.court.taken[p.ID], g.courtRoom(other)), fmt.Sprint(0, c.room-c.fee-c.costs))
+		})
+	}
+
+	// Whoever was sued lost so much in another case meanwhile that they cannot be made to pay even the fee.
+	g, p, other := courtTable(t, 2)
+	s := sued(t, g, p, other)
+	g.court.taken[p.ID] = mostTaken*p.Scale - 30_000
+	g.takeStock(p.ID)
+	do(t, g, p, Action{Type: "plead", Ref: s.ID, Option: pleadFight})
+	settleFacts(g, s.ID, true)
+	decide(g, true)
+	turnTo(g, other)
+	equal(t, "won", lastSuit(g).Outcome.Paid, 5_000)
+	equal(t, "and the fee is back", other.Cash, 900_000)
+	equal(t, "taken", fmt.Sprint(g.courtRoom(p), g.court.taken[other.ID]), "0 0")
+}
+
+func TestAFeeCountsOnlyWhileTheCourtHasIt(t *testing.T) {
+	for _, option := range []int{pleadSettle, pleadSorry} {
+		g, p, other := courtTable(t, 2)
+		s := sued(t, g, p, other)
+		equal(t, "while the case is open", g.court.taken[other.ID], 25_000)
+		do(t, g, p, Action{Type: "plead", Ref: s.ID, Option: option})
+		equal(t, "given back", g.court.taken[other.ID], 0)
+	}
+	g, p, other := courtTable(t, 3)
+	sued(t, g, p, other)
+	g.RemovePlayer(p.ID)
+	equal(t, "given back when they leave", g.court.taken[other.ID], 0)
 }
 
 // Grounds that somebody already held when the court had taken all it may are paid off too, once the one who did it is here.

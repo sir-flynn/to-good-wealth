@@ -143,6 +143,7 @@ func (g *Game) plead(p *Player, ref string, option int) error {
 func (g *Game) payUp(s *Suit, amount int, why, whyTo string) {
 	from, to := g.player(s.FromID), g.player(s.ToID)
 	g.court.taken[to.ID] += amount
+	g.court.taken[from.ID] -= s.Fee
 	from.pay(s.Fee, "Court fee returned")
 	g.makePay(to, from, amount, s.ID, why, whyTo)
 }
@@ -160,17 +161,20 @@ func (g *Game) hear(s *Suit) {
 			notes = fmt.Sprintf(" The cover that %s had paid up halved it, and has now been used.", to.Name)
 		}
 		g.court.taken[to.ID] += out.Paid
+		g.court.taken[from.ID] -= s.Fee
 		g.makePay(to, from, out.Paid, s.ID, "Lost in court to "+from.Name, "Won in court against "+to.Name)
+		notes += makeUp(from, s.Fee-out.Paid, "Court fee returned")
 		out.Changes = g.changeNames(to, nameLostCase, from, nameWonSuit)
 		g.log(from.ID, fmt.Sprintf("%s won in court against %s, who pays %s.", from.Name, to.Name, pounds(out.Paid)))
 	} else {
 		costs := 0 // there are none for somebody who never had the time to answer
 		if s.Phase == suitFighting {
-			costs = min(s.Costs, max(0, g.courtRoom(from)-s.Fee))
+			costs = min(s.Costs, g.courtRoom(from))
 			g.court.taken[to.ID] -= s.Costs
+			notes = makeUp(to, s.Costs-costs, "Court costs returned")
 		}
 		out.Paid, out.Line = -costs, pick(g, words.Lost)
-		g.court.taken[from.ID] += s.Fee + costs
+		g.court.taken[from.ID] += costs
 		g.makePay(from, to, costs, s.ID, "Lost in court to "+to.Name, "Costs back from "+from.Name)
 		out.Changes = g.changeNames(from, nameLostCase, to, nameCleared)
 		g.log(from.ID, fmt.Sprintf("%s lost in court to %s.", from.Name, to.Name))
@@ -252,6 +256,7 @@ func (g *Game) leaveCourt(id string) {
 			return false
 		}
 		if from := g.player(s.FromID); from != nil {
+			g.court.taken[from.ID] -= s.Fee
 			from.pay(s.Fee, "Court fee returned")
 		}
 		if to := g.player(s.ToID); to != nil && s.Phase == suitFighting {

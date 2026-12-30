@@ -316,6 +316,8 @@ their people (`staff`), letting a hotel run down that they then stay in (`stay`)
 - What a side kept is sent only to that side, in `mine`, until the hearing. Then everybody is shown all three facts, the chance and the result. A case that is settled never tells.
 - **Limits**: one open case against a player and one brought by them. After a case, nobody may sue the same player for two rounds. Nobody can be harmed twice by the same rival within three rounds.
   The court takes at most 2 of a player's best paydays and 9 points of their name in a game. Once it could no longer have them pay for the harm, they pay for any further harm at once, and it is closed.
+  Fees and costs count towards the 2 paydays until they come back. Somebody close to that limit pays only as much of a fee as is left, or none, and may still sue. Whoever wins always gets back what
+  they paid the court: if the other side cannot be made to pay all of it, the court gives back the rest itself.
 - **Nobody goes into debt**: what cash does not cover comes out of the next payday (`owing`), and reaches the other side then. Paid-up cover halves one award.
 - **Away**: nobody who has lost their connection can be sued, and nor does the clock run for somebody who has. A case that nobody answers is settled, and `missed` says so. If either side leaves, the
   case is dropped and the fee or the costs are returned.
