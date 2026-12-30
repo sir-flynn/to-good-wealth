@@ -37,6 +37,11 @@ describe('calling time', () => {
     expect(callFor(asked, 'me', false)?.title).toBe('Call time?')
     expect(callFor(asked, 'bea', false)?.title).toBe('Your turn')
     expect(announcement(asked, 'me')).toContain('call time')
+    const mine = { byId: 'bea', yes: ['bea'], waiting: ['me'] }
+    const read = announcement(table({ call: mine }), 'me')
+    for (const part of ['Your turn. Roll to move.', 'Bea would like to call time']) expect(read).toContain(part)
+    expect(announcement(table({ call: mine, phase: 'card', card: card({ title: 'A new boiler' }) }), 'me')).toContain('You landed on A new boiler.')
+    expect(announcement(table({ call: mine, pause: { byId: 'bea', on: true, yes: [], waiting: [], until: 0 } as unknown as GameState['pause'] }), 'me')).toBe('The game is paused.')
     const waiting = table({ call: { byId: 'me', yes: ['me'], waiting: ['bea'] } })
     expect(panel(waiting)).toContain('Waiting for Bea to say whether to call time')
     expect(panel(waiting)).not.toContain('Agree')

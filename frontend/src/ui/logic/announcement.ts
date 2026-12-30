@@ -52,11 +52,17 @@ function cardNews(state: GameState, myId: string, name: string): string {
   ].filter(Boolean).join(' ')
 }
 
+/** What there is to say, and after it a vote that waits for this player: it can wait for a whole round, so it must not silence the rest. */
 export function announcement(state: GameState, myId: string): string {
+  const news = turnNews(state, myId)
+  if (state.pause?.on || isAskedToPause(state, myId) || !isAskedForTime(state, myId)) return news
+  return `${news} ${callWords(state)}`.trim()
+}
+
+function turnNews(state: GameState, myId: string): string {
   const { pause } = state
   if (pause?.on) return 'The game is paused.'
   if (pause && isAskedToPause(state, myId)) return askedWords(state, pause)
-  if (isAskedForTime(state, myId)) return callWords(state)
   const mine = state.turnId === myId
   const player = state.players.find((p) => p.id === state.turnId)
   const name = player?.name ?? ''
