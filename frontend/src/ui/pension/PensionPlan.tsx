@@ -24,7 +24,7 @@ export function PensionPlan({ me, pension, shut, act, busy }: Props) {
             { label: 'Employer', value: money(employer), explain: 'They add £3 for every £1 of yours, up to 2% of your salary. Above that, you are on your own.' },
             { label: 'Growth', value: money(pot - own - employer), explain: 'Every payday counts as a year for the pot. Growth earns growth of its own, which is called compound growth, so the early years matter most. About one year in four goes the wrong way.' },
             { label: 'Latest year', value: `${growth < 0 ? 'Down' : 'Up'} ${Math.abs(growth)}%`, explain: news },
-            { label: 'In the pot', value: money(pot), strong: true, explain: `When you leave The Grind, each pound here pays you ${PENSION_SCALE}, because money comes in bigger sizes out there. If you need a fresh start before then, the pot is safe but you stop paying in.` },
+            { label: 'In the pot', value: money(pot), strong: true, explain: `Once you leave The Grind, each pound here pays you ${money(PENSION_SCALE)} on every payday, for the rest of the game. If you need a fresh start before then, the pot is safe but you stop paying in.` },
           ]}
         />
       )}

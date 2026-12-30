@@ -47,7 +47,7 @@ type troubleAnswer struct {
 // a very large one. Losses grow faster than that, so that a big one can still be put right by somebody who kept cash back.
 func inFull(size, payday int) int { return (3*size + 1) * payday / 2 }
 
-// price is what an answer costs somebody with this payday when the problem is this size.
+// price is what an answer costs somebody whose best payday is this when the problem is this size.
 func (a troubleAnswer) price(size, payday int) int {
 	switch a.Cost {
 	case costFull:
@@ -112,7 +112,7 @@ func firstInLine(p *Player, relying []Relying) (first Relying, found bool) {
 
 // inLine is who brings a player's next problem, if an event is on at the time or not. An event reaches people through their hotels.
 func (g *Game) inLine(p *Player, relying []Relying, eventOn bool) (Relying, bool) {
-	if eventOn && !p.metWorld && p.deeds.stakes > 0 {
+	if eventOn && !p.metWorld && p.hotels() > 0 {
 		return g.reached(p), true
 	}
 	return firstInLine(p, relying)
@@ -129,7 +129,7 @@ func (g *Game) next(p *Player, relying []Relying) *Next {
 	if !ok {
 		return nil
 	}
-	return &Next{Group: r.Group, Name: r.Name, Size: r.Size, In: in, Cost: troubleAnswer{Cost: costFull}.price(r.Size, p.OuterIncome)}
+	return &Next{Group: r.Group, Name: r.Name, Size: r.Size, In: in, Cost: troubleAnswer{Cost: costFull}.price(r.Size, p.Scale)}
 }
 
 // roundsUntil is how many new rounds begin before a player has landed this many more times.
@@ -165,7 +165,7 @@ func (g *Game) bringProblem(p *Player, r Relying) {
 	for at, i := range g.rng.Perm(len(t.Answers)) {
 		a := t.Answers[i]
 		card.Publicity.Answers = append(card.Publicity.Answers, a.Label)
-		card.Publicity.Costs = append(card.Publicity.Costs, a.price(r.Size, p.OuterIncome))
+		card.Publicity.Costs = append(card.Publicity.Costs, a.price(r.Size, p.Scale))
 		g.spotlight.hows = append(g.spotlight.hows, conduct)
 		g.spotlight.results = append(g.spotlight.results, v.Results[i].atSize(r.Size))
 		if a.Helps && len(g.stillSaving(p)) > 0 {
@@ -245,7 +245,7 @@ func (g *Game) payTheOthers(p *Player) string {
 	for _, o := range g.stillSaving(p) {
 		owed := o.Salary / 2
 		if o.Ring == ringOuter {
-			owed = o.OuterIncome / 4
+			owed = o.Scale / 4
 		}
 		o.pay(owed, "Paid by "+p.Name)
 		names = append(names, o.Name)

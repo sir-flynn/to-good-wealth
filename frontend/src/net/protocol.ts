@@ -106,12 +106,13 @@ export interface Holding {
   class: string // market cards match on this; for shares, the symbol
   name: string
   price: number // purchase price (per share for shares)
+  paid?: number // for shares brought from The Grind: what they cost in all, since their price is now that of the day they came
   mortgage: number
   cashflow: number // monthly, total for the holding
   qty: number // 1 unless shares
   /** For a business: 0 or missing is a start-up, 1 growing, 2 listed. */
   stage?: number
-  /** What similar ones sell for, which buyers base their offers on. Today's share price for a listed company; missing for other shares. */
+  /** What similar ones sell for, which buyers base their offers on. Today's share price for a listed company and, in The Good Life, for any shares; missing for other shares in The Grind. */
   worth?: number
   /**
    * Where it stands on its owner's street, from 0. It never changes, so nothing moves when a neighbour goes. Shares have no
@@ -179,7 +180,7 @@ export interface Finances {
   pension?: number
 }
 
-/** A pot locked away until its owner leaves The Grind. */
+/** A pot locked away until its owner leaves The Grind. From then on it pays them every payday. */
 export interface Pension {
   rate: number // percent of salary
   pot: number
@@ -188,7 +189,7 @@ export interface Pension {
   years: number // paydays so far; each counts as a year for the pot
   growth: number // percent, in the latest year
   news?: string
-  // Once it has paid out: what it paid, and what the same years would have paid with an earlier or a later start.
+  // In The Good Life: what it pays each payday, and what the same years would have paid with an earlier or a later start.
   paid?: number
   waited?: number // paydays that went by before the first contribution
   sooner?: number
@@ -246,7 +247,7 @@ export interface Player {
   boostTurns: number
   /** Gifts people have yet to remember. Each halves one answer that loses 4 or more, once this player has their dream. */
   goodwill?: number
-  outerIncome: number
+  outerIncome: number // each payday in The Good Life: what everything they own pays, and their pension
   escapedTurn: number // the turn on which they reached The Good Life, 0 before then
   finances: Finances
   insurance?: Insurance
@@ -685,8 +686,8 @@ export interface Ending {
   body: string
   price: number
   turn: number // the last one before it
-  /** Shares kept to the end and what they had cost; shares sold before it and what they fetched. */
-  stakes: { playerId: string; kept: number; paid: number; sold: number; takings: number }[]
+  /** Shares kept to the end and what they had cost; shares sold before it, what they fetched, and how many more they would have become in The Good Life. */
+  stakes: { playerId: string; kept: number; paid: number; sold: number; takings: number; extra?: number }[]
 }
 
 export interface Roll {

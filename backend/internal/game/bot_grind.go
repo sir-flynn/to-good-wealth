@@ -71,7 +71,7 @@ func escapeLoan(p *Player) *Loan {
 	return nil
 }
 
-func botSale(p *Player, card *Card) (Action, bool) {
+func (g *Game) botSale(p *Player, card *Card) (Action, bool) {
 	for _, h := range p.Holdings {
 		if !card.wants(h) {
 			continue
@@ -79,6 +79,9 @@ func botSale(p *Player, card *Card) (Action, bool) {
 		sell := card.Mult >= botGoodMult && card.proceeds(h, h.Qty) > h.Cashflow*botSaleMonths
 		if card.Kind == kindShares {
 			sell = card.Price > h.Price && card.Price*2 >= card.High
+		}
+		if p.Ring == ringOuter {
+			sell = g.botTakesOffer(p, card, h)
 		}
 		if sell {
 			return Action{Type: "sell", HoldingID: h.ID, Qty: h.Qty}, true

@@ -206,13 +206,14 @@ func (g *Game) show(p *Player, card Card) {
 	card.ID = fmt.Sprintf("card-%d", g.nextID())
 	g.meetSeller(&card)
 	card.Lifts = g.lifts(p, &card)
+	g.quote(&card)
 	s.Card, s.Phase, s.Waiting = &card, phaseCard, []string{p.ID}
 	p.seeBuyer(&card)
 	if card.Kind == kindProperty || card.Kind == kindBusiness {
 		g.tell(Happening{Kind: saysDealShown, PlayerID: p.ID, Result: card.Class, Amount: card.Price})
 	}
 	for _, other := range s.Players {
-		if other.ID != p.ID && slices.ContainsFunc(other.Holdings, card.wants) {
+		if other.ID != p.ID && card.waitsFor(other) {
 			s.Waiting = append(s.Waiting, other.ID)
 		}
 	}

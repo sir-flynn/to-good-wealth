@@ -27,13 +27,33 @@ func (g *Game) landVenture(p *Player, space *Space) {
 }
 
 func (g *Game) buyStake(p *Player, card *Card) {
-	g.state.Outer[p.Pos].OwnerID = p.ID
 	card.OwnerID = p.ID
-	p.OuterIncome += card.Cashflow
-	p.refresh()
+	g.holdStake(p, p.Pos)
 	p.stamp(placeStamp(card.Place))
 	g.log(p.ID, fmt.Sprintf("%s bought a stake in %s.", p.Name, card.Title))
 	g.tell(Happening{Kind: saysStakeBought, PlayerID: p.ID, HoldingID: stakeID(p.Pos), Space: at(p.Pos), Amount: card.Cost})
+}
+
+// holdStake makes a hotel one of the things a player owns. Its space keeps their name too, for the board.
+func (g *Game) holdStake(p *Player, pos int) {
+	space := &g.state.Outer[pos]
+	space.OwnerID = p.ID
+	p.Holdings = append(p.Holdings, Holding{
+		ID: stakeID(pos), Kind: kindHotel, Class: kindHotel, Name: space.Label, Price: space.Price, Worth: space.Income * paydaysOfWorth,
+		Cashflow: space.Income, Qty: 1, PlaceID: space.Place.ID, Space: at(pos),
+	})
+	p.refresh()
+}
+
+// hotels is how many a player owns today.
+func (p *Player) hotels() int {
+	n := 0
+	for _, h := range p.Holdings {
+		if h.Kind == kindHotel {
+			n++
+		}
+	}
+	return n
 }
 
 // stakeID names the stake in the hotel on a space. Nobody else can hold that one, so it needs no number of its own.

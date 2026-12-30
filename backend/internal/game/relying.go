@@ -142,7 +142,7 @@ func owesFollowers(_ *Game, p *Player) (int, string) {
 }
 
 func owesGuests(_ *Game, p *Player) (int, string) {
-	return sized(p.deeds.stakes, 3, 5), "you own " + several(p.deeds.stakes, "hotel", "hotels")
+	return sized(p.hotels(), 3, 5), "you own " + several(p.hotels(), "hotel", "hotels")
 }
 
 // owesFamily never speaks of a child at school. The eldest has grown up by the time anybody reaches The Good Life.
@@ -221,6 +221,9 @@ func (g *Game) lifts(p *Player, card *Card) *Lift {
 	}
 	with := *p
 	with.saidYes(card)
+	if card.Kind == kindVenture {
+		with.Holdings = append(slices.Clone(p.Holdings), Holding{Kind: kindHotel})
+	}
 	before, after := find(g.relying(p), id), find(g.relying(&with), id)
 	if after.Size == before.Size {
 		return nil

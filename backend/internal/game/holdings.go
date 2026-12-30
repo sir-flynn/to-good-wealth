@@ -19,6 +19,9 @@ func (g *Game) addShares(p *Player, card *Card, qty int) string {
 	if i >= 0 {
 		h := &p.Holdings[i]
 		h.Price = roundTo(h.Price*h.Qty+card.Price*qty, h.Qty+qty) / (h.Qty + qty)
+		if h.Paid > 0 {
+			h.Paid += card.Price * qty
+		}
 		h.Qty += qty
 		h.Cashflow += card.Cashflow * qty
 		return h.ID
@@ -42,6 +45,20 @@ func (g *Game) addAsset(p *Player, card *Card) string {
 
 func (g *Game) holdingID() string { return fmt.Sprintf("holding-%d", g.nextID()) }
 
+// cost is what an owner paid for all of it.
+func (h *Holding) cost() int {
+	if h.Paid > 0 {
+		return h.Paid
+	}
+	return h.Price * h.Qty
+}
+
+// letGo takes some away, with their share of what was paid. It rounds up, so that what is left never seems to have been free.
+func (h *Holding) letGo(qty int) {
+	h.Paid = (h.Paid*(h.Qty-qty) + h.Qty - 1) / h.Qty
+	h.Qty -= qty
+}
+
 // value is what similar ones sell for, which may be less than the owner paid.
 func (h Holding) value() int {
 	if h.Worth > 0 {
@@ -50,12 +67,21 @@ func (h Holding) value() int {
 	return h.Price
 }
 
+// waitsFor reports whether a card waits for a player who does not have the turn, because they could sell into it. That is only in The Grind,
+// so nobody in The Good Life is held up by its cards.
+func (c *Card) waitsFor(p *Player) bool {
+	return p.Ring == ringInner && slices.ContainsFunc(p.Holdings, c.wants)
+}
+
 // wants reports whether this card lets the owner of h sell it.
 func (c *Card) wants(h Holding) bool {
 	switch c.Kind {
 	case kindShares:
 		return h.Kind == kindShares && h.Class == c.Class
 	case kindMarket:
+		if c.HoldingID != "" { // in The Good Life, a buyer has one thing in mind
+			return h.ID == c.HoldingID
+		}
 		return h.Kind != kindShares && h.Class == c.Class
 	}
 	return false
@@ -83,25 +109,41 @@ func (g *Game) sell(p *Player, holdingID string, qty int) error {
 	if !g.state.Card.wants(*h) {
 		return refuse("nobody is buying that today")
 	}
-	if h.Kind != kindShares && qty == 0 {
-		qty = 1
+	qty, err := h.quantity(qty)
+	if err != nil {
+		return err
 	}
-	if qty <= 0 || qty > h.Qty {
-		return refuse("you can sell between 1 and %d", h.Qty)
+	g.partWith(p, h, qty, g.state.Card.proceeds(*h, qty), "buyer")
+	return nil
+}
+
+// quantity is how many somebody means to sell. There is only one of anything but shares, so they need not say.
+func (h *Holding) quantity(asked int) (int, error) {
+	if h.Kind != kindShares && asked == 0 {
+		return 1, nil
 	}
-	paid := g.state.Card.proceeds(*h, qty)
-	was, name := *h, h.Name
+	if asked <= 0 || asked > h.Qty {
+		return 0, refuse("you can sell between 1 and %d", h.Qty)
+	}
+	return asked, nil
+}
+
+// partWith lets go of some or all of a holding, for what it has fetched. How it went is for the board.
+func (g *Game) partWith(p *Player, h *Holding, qty, paid int, how string) {
+	was, id, name := *h, h.ID, h.Name
 	p.pay(paid, "Sold "+name)
 	p.parted(h, qty, paid)
 	h.Cashflow -= h.Cashflow / h.Qty * qty
-	h.Qty -= qty
+	h.letGo(qty)
 	if h.Qty == 0 {
-		p.Holdings = slices.DeleteFunc(p.Holdings, func(o Holding) bool { return o.ID == holdingID })
+		p.Holdings = slices.DeleteFunc(p.Holdings, func(o Holding) bool { return o.ID == id })
+	}
+	if was.Space != nil {
+		g.state.Outer[*was.Space].OwnerID = ""
 	}
 	p.refresh()
 	g.log(p.ID, fmt.Sprintf("%s sold %s for %s.", p.Name, name, pounds(paid)))
-	if was.stands() {
-		g.tellOf(p, was, Happening{Kind: saysSold, Amount: paid, Result: "buyer"})
+	if was.Kind != kindShares {
+		g.tellOf(p, was, Happening{Kind: saysSold, Space: was.Space, Amount: paid, Result: how})
 	}
-	return nil
 }

@@ -38,10 +38,11 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
 - **Investor reports** (Stock market on the screens): three companies are always open to investors. Each time round the table one of them, in turn, publishes a
   report. Its headline moves the share price (up 8-30% or down 5-25%) and says little else. Its figures (sales, months of cash left, what
   the bosses do with their own shares) hint at whether it is sound, but each misleads about a third of the time. Nobody is told which it is.
-  On your own turn, before rolling, `invest` and `divest` buy and sell any quantity at today's price.
+  On your own turn, before rolling, `invest` and `divest` buy and sell any quantity at today's price (in The Good Life, see What comes with you).
   After 4-7 reports (fewer for two of the first three) the story ends and a new company takes its place. A sound one is bought for 2-3 times its price 55% of the time, for a
   fair price 30% and goes bust 15%; for a shaky one it is 15%, 25% and 60%. Holders are paid, or lose the lot, and `endings` shows
-  each player what holding or selling early was worth. A holder is told until they next roll for themselves, however many turns they miss first. The last three are kept. Leaving The Grind sells any stake at today's price.
+  each player what holding or selling early was worth, going by what they really paid (`paid`) and by the 20 that each share would have become (`extra`). A holder is told until they next roll for themselves, however many turns they miss first. The last three are kept.
+  A stake goes with its owner to The Good Life, where the same companies go on.
 - **Insurance**: on passing the payday on space 8, a player gets a quote for one plan (income, business, home, gadgets or pet) of a kind they
   are not already covered for. It stands until they roll; `insure` takes it. Cover starts at the next payday and lasts six, which is exactly two laps, so
   where a player stands when they buy makes no difference. The premium is a monthly expense, so it can hold a player back from The Good Life;
@@ -49,6 +50,7 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   moment they land: the loss less the excess, up to the limit. What each plan leaves out is on the quote.
   A quote's price is what it expects to pay this player times a random mark-up: 55-180% for the best plans, 220-340% for gadgets. It also reports
   the claims of 100 made-up customers, sampled from the real odds. A fresh start or leaving The Grind ends all cover, with nothing more to pay.
+  Live cover on a home or a business is then paid up (`cover`): see What comes with you.
   When cover ends, `past` compares premiums with claims. A quote turned down is followed the same way, to show what going without was worth.
 - **Too good to be true**: when a market buyer wants nothing that anybody at the table owns, 60% of the time a stranger gets in touch
   instead (about once in 19 turns in The Grind). They ask for 25-55% of a month's salary and name what you would get back. Half are scams.
@@ -64,9 +66,9 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   Each payday, whether or not you are saving, counts as a year: the pot grows 6-22% three years in four, falls 4-20% otherwise, and
   then takes the contributions. A month that cannot carry the contribution skips it, so a pension never causes a loan or a fresh
   start. Redundancy gives the pot a year with nothing paid in. A fresh start leaves the pot alone and sets the share to 0. A pot
-  holds at most £25,000. On leaving The Grind each pound pays £50 in cash, on top of the usual arrival. The state then splits
-  the pot into own money, employer's money and growth, and gives what the same years would have paid from the first payday, and
-  with a start five paydays later.
+  holds at most £25,000. On leaving The Grind nothing is paid out. Instead each pound pays £5 on every payday in The Good Life, for the rest of
+  the game (`paid`). The state then splits the pot into own money, employer's money and growth, and gives what each payday would have been
+  had the player started at the first payday, or five paydays later.
 - **Splurge**: a real place we love. Optional: go (pay, gain that place's stamp) or stay in (nothing).
 - **Residency**: 35% of splurges, for anyone not already living in a hotel, are an offer to stay in one that is not on the board. It is the cheapest room
   (£400 to £650 a night, set for each hotel) for 2 to 10 nights a month, about 40-70% of salary. Moving in pays the first month and gains the stamp.
@@ -99,7 +101,7 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   - It has to be cleared before any other loan can be repaid. Otherwise it would pay to clear every debt with it and then take a fresh start on purpose.
   - The payment is a monthly expense like any other: it raises a redundancy bill, holds a player back from The Good Life, and lowers what the bank lends.
   - To the credit score, asking is asking for a loan and its payment counts towards the 60%. A payday met while owing it is one of owing others. Clearing it is worth 0.
-  - A fresh start writes it off. Leaving The Grind does not: it is paid out of the first payday in The Good Life, which always covers it.
+  - A fresh start writes it off. Leaving The Grind does not: it is paid out of the first payday in The Good Life, which always covers it, like every other loan.
   - What it costs each month never reduces what is owed, and that is said before pressing. Savings that cover at least the next payday last exactly as many paydays as the
     player is told, if nothing else happens. If they do not cover it, the bank's compulsory loan comes first, and a fresh start only if that is not enough.
   - `dear` on each player holds the most it lends them (`limit`), what is left of that (`room`), its price, the loan now owed (`now`) and the last four (`past`). Each loan has
@@ -148,7 +150,36 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
 - **Escape**: at the start of your turn, if passive income > total expenses you move automatically to The Good Life.
 
 ## The Good Life (outer ring, 32 spaces)
-On arrival: position 0, `outerIncome = passive * 100`, cash += outerIncome. Inner assets, loans and children stop mattering.
+On arrival: position 0, and the first payday is paid at once, less any loans. After that the ring pays on its own paydays.
+
+### What comes with you
+Everything owned in The Grind comes too, and nothing is sold or paid out. **A payday out here is worth a hundred of the old ones, and a thing is worth
+five paydays of what it brings in.** `outerIncome` is never added to: it is always what each thing owned pays, and the pension.
+
+| From The Grind | In The Good Life |
+|---|---|
+| Property and businesses | The same, at the same stage. Each pays 100 times its monthly figure every payday, or loses it, and is worth 5 times that, or its old worth if that is more. Mortgages are paid off |
+| Shares, from cards and in the open companies | Every share becomes 20, at today's price. Dividends pay 100 times what they did |
+| Pension | Pays £5 for each pound in the pot, every payday |
+| Bank loan, One Question Loans and other loans | Paid off, pound for pound, out of the first payday. `carried` says how much, until the player's next turn |
+| Home and its mortgage | Theirs outright. It pays nothing |
+| Live home or business cover | One paid-up cover (`cover`), for a use still to come |
+| Salary, tax, living costs and what children cost | End |
+
+For example, a flat that pays £260 a month, a cafe that pays £2,350, 100 shares paying £100 and a pension pot of £12,000 come to a payday of
+£26,000 + £235,000 + £10,000 + £60,000 = £331,000. The flat is worth £130,000 and the cafe £1,175,000.
+
+- **Hotel stakes** are things owned like any other, worth five paydays of what they pay.
+- **`scale`** is the best payday a player has ever had out here, and at least £100,000. Letters, problems and giving go by it, so that nobody can sell everything and
+  then put every problem right for nothing.
+- **Quick sale**: on your own turn, before rolling, `quickSale` sells anything for 70% of what it is worth, less any mortgage. `quick` on each holding is what that comes to. Shares fetch
+  today's price in full, and any number can be sold at once. For shares from cards, today's price is that on the latest card for the company (`tickers`).
+- **Buying shares**: `invest` and `divest` work as before, up to one payday's worth in each company. Shares from cards can only be sold.
+- Cards drawn in The Grind never ask for anything out here, so nobody out here is kept waiting by them.
+- **A payday that takes money** ends any hotel stay first if cash cannot cover it, and then takes what there is. Nobody goes into debt.
+- Bots sell what brings in nothing. They sell more only when that buys their dream with about an even chance of reaching it on that roll, and never below half of their best payday.
+
+### Round the ring
 Kinds: 0,8,16,24 payday. 4,9,12,20,25,28 dream. 6,22 letter (`setback` in code). 14,30 giving. 2,10,18,26 and 5,13,21,29 visit.
 The other ten are ventures.
 Venture and visit spaces are filled in the lobby with random real places from the map (ventures = hotels, visits = everything else).
@@ -166,10 +197,10 @@ A place that is also a dream on the board (same id) is never a venture, visit or
 - **Residency**: 60% of landings on a payday, for anyone not already living in a hotel, bring the offer of a suite. It works as in The Grind, but it is
   every night of the month at £1,200 to £2,000 (£36,000 to £60,000 a payday), and a month that leads to something brings a stamp from a place not on the
   board, not money. It is good value for somebody short of stamps and poor value for somebody short of cash.
-- **Venture**: unowned: buy a stake for `price`, adds `income` to outerIncome and gains the stamp. Owned by another player: compulsory stay, pay
+- **Venture**: unowned: buy a stake for `price`, which pays `income` every payday, and gain the stamp. Owned by another player: compulsory stay, pay
   10% of price to the owner (capped at your cash) and gain the stamp. Your own: free stay, gain the stamp.
 - **Visit**: pay `cost`, gain the stamp. Optional.
-- **Giving**: give half of `outerIncome`, whatever you have saved, for 1 boost turn, goodwill and a "Founded a good cause" stamp the first time. The cause gets £500 for every £300.
+- **Giving**: give half of your best payday (`scale`), whatever you have saved, for 1 boost turn, goodwill and a "Founded a good cause" stamp the first time. The cause gets £500 for every £300.
   It costs far more than a stamp from a visit, so it is usually worth waiting until your dream is in sight.
 - **Letter**: something you did on the way up has written to you. See Counting on you. When nobody has anything left to say, it is a leaflet.
 - **Dream**: somebody else's may bring a letter too. If a move reaches or passes YOUR dream space and you can afford it with enough stamps, you stop there and may buy it.
@@ -186,7 +217,7 @@ pair that wins most often does so more than 1.6 times as often as the pair that 
 
 ## Counting on you
 What a player does on the way up leaves people who count on them. `relying` lists them for every player, for everybody to see, from the first one on, and `next` says who is first in line. Each group's `advice` is what would still make it smaller, or would have, and `next.cost` is what putting that problem right would take today, for somebody in The Good Life.
-Each has a size from 0 to 3: what they did, less one if they prepared. Homes and businesses count when bought, whether or not they are sold later, and a fresh start wipes nothing.
+Each has a size from 0 to 3: what they did, less one if they prepared. Homes and businesses count when bought, whether or not they are sold later, and a fresh start wipes nothing. Hotels count while they are owned.
 Forced loans, redundancy and fresh starts never count.
 
 | Who | Size 1, 2, 3 | One size smaller if you once |
@@ -208,13 +239,13 @@ words say which. Send `answer`: 0 puts it right, for a fifth of what it would co
 
 **Problems** come after the dream, on every second landing, in place of a press card. The first in line is anybody whose letter was left, then the biggest, then the order above. Everybody has a turn
 before anybody has a second, and no card comes twice. With none left it is a press card. `next.in` counts the landings.
-- There are two versions and three answers, in any order, with a price on each (`costs`): all of what it takes, half that, or nothing. All of it is 2 paydays (`outerIncome`) at size 1, 3½ at size 2
+- There are two versions and three answers, in any order, with a price on each (`costs`): all of what it takes, half that, or nothing. All of it is 2 of the player's best paydays (`scale`) at size 1, 3½ at size 2
   and 5 at size 3. At least one is always free. An answer you cannot pay for is refused.
   Paying the most is right in about half the versions, so the words have to be read.
 - A gain is the same at any size. A loss is written for size 2: half as much at size 1, and half as much again at size 3. Not answering does whatever the worst free answer would have done, now and later,
   or the worst of them all where the free one is right, so it never pays to wait for the clock. Then your partner, your past mistakes and
   a gift count as they do with the press, but not your style or your manner. No problem costs more than 16 points on the day, or 16 more if something comes out later.
-- Two answers also pay the other players, if they do not have their dream: a quarter of their own payday in The Good Life, or half a month's salary in The Grind.
+- Two answers also pay the other players, if they do not have their dream: a quarter of their own best payday in The Good Life, or half a month's salary in The Grind.
 - The result ends with why it came, and what made it bigger or smaller (`because`).
 - Hidden from clients until the answer is given: which version this is, what each answer is worth and what may come out.
 - Bots answer about as well as a careful reader and can pay for the best answer 85 to 88% of the time. Where that is to put a very large one right in full, they can 32 to 39% of the time, and where it is
@@ -226,7 +257,7 @@ before anybody has a second, and no card comes twice. With none left it is a pre
 One event a game touches everybody (`world`), drawn from three: the Narrow Sea is shut, the clever machines disappoint, or nobody can pay. Rounds are counted from the first dream.
 - **Round 1** brings the headline. It arrives in **round 3** and ends as **round 6** begins.
 - **While it lasts**, in The Good Life each payday is 5% smaller for each hotel you own, up to 30%. In The Grind it is one bill of 5% of salary, and never more than the cash you have.
-- **Half as much** for anybody ready: somebody who once fixed their rate, who held at least two of property, businesses and shares on leaving The Grind (or holds them now), or who once had any insurance.
+- **Half as much** for anybody ready: somebody who once fixed their rate, who held at least two of property, businesses and shares on leaving The Grind (or, in The Grind, holds them now), or who once had any insurance.
 - **Dreams** that somebody could still buy cost 15% less from its arrival to the end of the game (`now`). Their points go by the full price.
 - The first problem that a dream owner with a hotel meets while it lasts is its own, as big as their hotels make it. It takes nobody's turn. Without a hotel they meet whoever is next as usual.
 
@@ -256,7 +287,7 @@ In about one game in four, one player suddenly becomes famous, for making a gas 
   the spaces are renamed, and each card's `saved` is what was taken off. Insurance quotes made afterwards use the halved bills. Redundancy and company costs do not change.
   It stays if its maker leaves, and goes at a rematch.
 - **Not answering** stops it there: it is sold for what it is worth, and after a bad offer it counts as saying nothing. It never spends an absent player's money.
-- **In The Good Life** it goes on with the same sums, and keeping it adds 100 times its monthly figure to each payday. Reaching your own dream with enough comes first, and buying it sells the rest of your fame.
+- **In The Good Life** it goes on with the same sums, and keeping it makes a business that pays 100 times its monthly figure every payday. Reaching your own dream with enough comes first, and buying it sells the rest of your fame.
 - Hidden from clients until the answer is given: which version this is, and which answer doubles the time.
 - Somebody right three times in four gets it to last for good 56% of the time and makes about £5,000, selling at the end. Taking the biggest payment every time makes £4,200 and spoils it half the time.
   Made famous at round 14, that careful player wins 27% of bot games with four players and 57% with two, where 25% and 50% would be even.

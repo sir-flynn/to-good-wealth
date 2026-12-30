@@ -135,11 +135,8 @@ func (g *Game) outcome(l *Listing, o *outlook) (kind string, price int) {
 	return endingBuyout, l.Price * g.between(105, 140) / 100
 }
 
-// publish brings news of one company each time round the table, while anybody can still invest.
+// publish brings news of one company each time round the table.
 func (g *Game) publish() {
-	if !slices.ContainsFunc(g.state.Players, func(p *Player) bool { return p.Ring == ringInner }) {
-		return
-	}
 	i := g.round % len(g.state.Companies)
 	g.round++
 	l, o := &g.state.Companies[i], &g.outlooks[i]
@@ -151,6 +148,7 @@ func (g *Game) publish() {
 	for _, p := range g.state.Players {
 		if h := p.stakeIn(l.ID); h != nil {
 			h.Worth = l.Price
+			p.refresh()
 		}
 	}
 	g.log("", fmt.Sprintf("Investor report from %s: %s. Shares are now %s.", l.Name, l.Reports[len(l.Reports)-1].Title, pounds(l.Price)))
@@ -174,7 +172,7 @@ func (g *Game) endListing(i int) {
 		}
 		if h := p.stakeIn(l.ID); h != nil {
 			held := h.ID
-			stake.Kept, stake.Paid = h.Qty, h.Price*h.Qty
+			stake.Kept, stake.Paid = h.Qty, h.cost()
 			p.pay(price*h.Qty, l.Name+" was bought")
 			p.dropStake(l.ID)
 			g.tell(Happening{Kind: saysSharesEnded, PlayerID: p.ID, HoldingID: held, Amount: price * stake.Kept, Result: kind})
@@ -209,14 +207,12 @@ func (p *Player) dropStake(companyID string) {
 	p.refresh()
 }
 
-// tradable finds a company the player may deal in now: on their own turn, before rolling, in The Grind.
+// tradable finds a company the player may deal in now: on their own turn, before rolling.
 func (g *Game) tradable(p *Player, companyID string) (int, error) {
 	i := slices.IndexFunc(g.state.Companies, func(l Listing) bool { return l.ID == companyID })
 	switch {
 	case g.state.Phase != phaseRoll:
 		return 0, refuse("you can only trade on your own turn, before rolling")
-	case p.Ring != ringInner:
-		return 0, refuse("you have left the stock market behind")
 	case i < 0:
 		return 0, refuse("that company is no longer listed")
 	}
@@ -229,15 +225,29 @@ func (g *Game) invest(p *Player, companyID string, qty int) error {
 		return err
 	}
 	l := g.state.Companies[i]
+	if p.Ring == ringOuter && qty > p.shareRoom(&l) {
+		return refuse("in The Good Life you can hold up to one payday's worth of each company: %s", pounds(p.OuterIncome))
+	}
 	if err := g.buyShares(p, &Card{Class: l.ID, Title: l.Name, Price: l.Price}, qty); err != nil {
 		return err
 	}
 	p.stakeIn(l.ID).Worth = l.Price
+	p.refresh()
 	p.deeds.risks++
 	if !slices.Contains(p.deeds.backed, l.ID) {
 		p.deeds.backed = append(p.deeds.backed, l.ID)
 	}
 	return nil
+}
+
+// shareRoom is how many more shares in a company somebody in The Good Life may buy. Without a limit, a player with millions could do nothing
+// better than read reports.
+func (p *Player) shareRoom(l *Listing) int {
+	held := 0
+	if h := p.stakeIn(l.ID); h != nil {
+		held = h.Qty
+	}
+	return max(0, p.OuterIncome/l.Price-held)
 }
 
 func (g *Game) divest(p *Player, companyID string, qty int) error {
@@ -267,17 +277,9 @@ func (g *Game) sellStake(p *Player, i, qty int) {
 	sold.Sold += qty
 	sold.Takings += paid
 	p.pay(paid, "Sold shares in "+l.Name)
-	if h.Qty -= qty; h.Qty == 0 {
+	if h.letGo(qty); h.Qty == 0 {
 		p.dropStake(l.ID)
 	}
+	p.refresh()
 	g.log(p.ID, fmt.Sprintf("%s sold %d shares in %s for %s.", p.Name, qty, l.Name, pounds(paid)))
-}
-
-// cashOut sells every stake at today's price, for a player leaving The Grind.
-func (g *Game) cashOut(p *Player) {
-	for i := range g.state.Companies {
-		if h := p.stakeIn(g.state.Companies[i].ID); h != nil {
-			g.sellStake(p, i, h.Qty)
-		}
-	}
 }

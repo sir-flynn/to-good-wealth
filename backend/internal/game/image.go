@@ -25,7 +25,7 @@ type deeds struct {
 	built, grown           int
 
 	// What somebody may one day be asked to answer for, and what they did to prepare. A fresh start wipes none of it.
-	homes, firms, stakes                 int // bought, even if sold since. A home is somewhere that people live
+	homes, firms                         int // bought, even if sold since. A home is somewhere that people live
 	backed                               []string
 	trusted, vetted                      int // strangers, without a check and with one
 	fixes, gifts                         int
@@ -148,7 +148,6 @@ func (p *Player) saidYes(card *Card) {
 		d.firms++
 	case kindVenture:
 		d.built++
-		d.stakes++
 	case kindCompany:
 		if card.Effect == effectFloat {
 			d.bells++

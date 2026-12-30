@@ -274,6 +274,14 @@ func (g *Game) claim(p *Player, cause string, loss int) int {
 	return total
 }
 
+// paidUpCover is whether a player has live cover on a home or a business, which goes on protecting them in The Good Life.
+func (p *Player) paidUpCover() bool {
+	return slices.ContainsFunc(p.Insurance.Policies, func(c Policy) bool {
+		kind := content().plan(c.Plan).Kind
+		return c.Live && (kind == planHome || kind == planBusiness)
+	})
+}
+
 // endCover stops all of a player's cover at once, on a fresh start or on leaving The Grind. Nothing more is owed.
 func (g *Game) endCover(p *Player) {
 	for _, c := range p.Insurance.Policies {

@@ -2,6 +2,8 @@ import type { Card, Holding, Player } from '../../net/protocol'
 
 /** Holdings the player may sell against this card. */
 export function sellable(card: Card, player: Player): Holding[] {
+  // A buyer in The Good Life wants one particular thing, and cards from The Grind ask nobody out there.
+  if (card.kind === 'market' && card.holdingId) return player.holdings.filter(({ id }) => id === card.holdingId)
   if (player.ring !== 'inner') return []
   if (card.kind === 'shares') return player.holdings.filter((h) => h.kind === 'shares' && h.class === card.class)
   if (card.kind === 'market') return player.holdings.filter((h) => h.kind !== 'shares' && h.class === card.class)

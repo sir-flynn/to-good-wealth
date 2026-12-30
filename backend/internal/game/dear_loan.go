@@ -1,7 +1,6 @@
 package game
 
 import (
-	"fmt"
 	"strings"
 )
 
@@ -61,16 +60,4 @@ func lentBy(bank, dear int) string {
 		parts = append(parts, pounds(dear)+" from "+dearLender)
 	}
 	return strings.Join(parts, " and ")
-}
-
-// settleDear takes what is owed out of the first payday in The Good Life. That always covers it: to leave, a player's passive income
-// has to beat expenses that hold a fifth of the balance, and the first payday is a hundred times that income.
-func (g *Game) settleDear(p *Player) {
-	owed := p.dearOwed()
-	if owed == 0 {
-		return
-	}
-	p.pay(-owed, "Repaid "+dearLender)
-	g.closeDear(p, dearLeft)
-	g.log(p.ID, fmt.Sprintf("%s took %s from %s's first payday in The Good Life.", dearLender, pounds(owed), p.Name))
 }

@@ -101,18 +101,6 @@ func TestAHolderMissingTurnsIsStillToldOfAnEnding(t *testing.T) {
 	equal(t, "told by now", end.Turn < holder.Rolled, true)
 }
 
-func TestLeavingTheGrindCashesOut(t *testing.T) {
-	g := table(t, 2)
-	p := current(g)
-	l := story(g, 20, 3)
-	do(t, g, p, Action{Type: "invest", CompanyID: l.ID, Qty: 100})
-	p.Holdings = append(p.Holdings, Holding{ID: "mine", Kind: kindBusiness, Qty: 1, Cashflow: 3_000})
-	p.refresh()
-	g.escapeIfFree(p)
-	equal(t, "cash", p.Cash, 5_000+300_000)
-	refused(t, g.Apply(p.ID, Action{Type: "invest", CompanyID: l.ID, Qty: 1}))
-}
-
 func TestTheFutureStaysSecret(t *testing.T) {
 	g := table(t, 2)
 	raw, err := json.Marshal(g.State())
