@@ -291,7 +291,9 @@ let server
 let browser
 try {
   server = await startServer()
-  browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+  // Drawn without a graphics card, as in CI, unless told which one to use: SMOKE_ANGLE=d3d11 on Windows, or metal on a Mac.
+  const { SMOKE_ANGLE: angle = 'swiftshader' } = process.env
+  browser = await chromium.launch({ args: [`--use-angle=${angle}`, '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
   await watchReel(browser, server.url)
   await play(browser, server.url)
   console.log('The whole journey works.')
