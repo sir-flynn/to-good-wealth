@@ -192,6 +192,12 @@ func TestWhatHobbiesGive(t *testing.T) {
 	equal(t, "bees that pay for themselves are not missed", p.Hobby.waits, false)
 }
 
+func TestGivingLeavesTheDiceSomebodyAlreadyHad(t *testing.T) {
+	g, p := finished(t, "swimming")
+	g.give(p)
+	equal(t, "dice to choose", p.BoostTurns, 2)
+}
+
 func TestSalsaBringsSomebody(t *testing.T) {
 	g, p := finished(t, "salsa")
 	p.Partner = nil
@@ -269,6 +275,18 @@ func TestWingsGoStraightToAVisitOnce(t *testing.T) {
 	equal(t, "no payday on the way", p.Cash, cash)
 	g.state.Phase = phaseRoll
 	refused(t, g.Apply(p.ID, Action{Type: "fly", Option: last}))
+}
+
+func TestNobodyFliesPastAProblem(t *testing.T) {
+	g, p := dreamOwner(t, 2, "lake-cabin")
+	visit := spaceOf(g.state.Outer, kindVisit)
+	for i, want := range []string{kindVisit, kindPublicity, kindProblem} {
+		ready(g, p)
+		p.Learnt = []Learnt{{Kind: learntWings}}
+		do(t, g, p, Action{Type: "fly", Option: visit})
+		equal(t, "landings", p.landings, i+1)
+		equal(t, "card", g.state.Card.Kind, want)
+	}
 }
 
 func TestHobbiesAreOfferedToThoseTheySuit(t *testing.T) {

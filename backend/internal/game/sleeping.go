@@ -6,7 +6,7 @@ import (
 )
 
 // Living in a car happens to people with jobs. It buys a little time here and very little else, and asking for help is nearly always the
-// better answer. Only the player it happens to is ever told: the table sees their cash change, as living costs.
+// better answer. Only the player it happens to is ever told: the table sees their cash change, and no word or part of it that says why.
 const (
 	sleepPaydays   = 3 // the longest anybody does it
 	sleepCosts     = 180
@@ -16,7 +16,7 @@ const (
 	tightPercent   = 10 // of salary left each month, or less
 	lateRedundancy = 5  // turns
 	lateScore      = "late"
-	livingCosts    = "Living costs"
+	oddsAndEnds    = "Odds and ends" // to the table, whatever it was
 
 	homeHelp = 0
 	homeCar  = 1
@@ -80,10 +80,20 @@ func (p *Player) homeCost() (cost int, rents bool) {
 func (g *Game) hardMonth(p *Player) bool {
 	t, f := &p.tight, p.Finances
 	home, _ := p.homeCost()
-	if t.asked || p.Ring != ringInner || !p.drives() || p.Children > 0 || p.spouse() != nil || p.Residency != nil || home <= sleepCosts || p.Cash*2 >= f.Expenses {
+	if t.asked || p.Ring != ringInner || !p.drives() || p.Children > 0 || p.spouse() != nil || p.Residency != nil || home <= sleepCosts || g.inReach(p)*2 >= f.Expenses {
 		return false
 	}
 	return f.Cashflow*100 < p.Salary*tightPercent || p.dearOwed() > 0 || t.redundant > 0 && g.turnsSince(t.redundant) < lateRedundancy
+}
+
+// inReach is what somebody could lay their hands on today: cash, and what their shares in the open companies would sell for. Money put
+// there on purpose does not make a month hard.
+func (g *Game) inReach(p *Player) int {
+	money := p.Cash
+	for _, l := range g.state.Companies {
+		money += p.sharesIn(l.ID) * l.Price
+	}
+	return money
 }
 
 // hardTimes asks somebody whose sums do not work what they will do about it, in place of a bill.
@@ -104,10 +114,10 @@ func (g *Game) hardTimes(p *Player) bool {
 	return true
 }
 
+// settleHome never marks the card as taken, which would tell the table that this was no ordinary bill.
 func (g *Game) settleHome(p *Player, chosen, does int) {
-	card, t := g.state.Card, &p.tight
-	card.Taken = true
-	card.home.Outcome = &MendingOutcome{Chosen: chosen, Text: content().sleeping.Results[does]}
+	t := &p.tight
+	g.state.Card.home.Outcome = &MendingOutcome{Chosen: chosen, Text: content().sleeping.Results[does]}
 	switch does {
 	case homeHelp:
 		t.help = helpPaydays
@@ -116,22 +126,23 @@ func (g *Game) settleHome(p *Player, chosen, does int) {
 	}
 }
 
-// saveOnHome comes before a payday is settled, so that it helps to pay for the month. It is in no figure that decides whether somebody may
+// saveOnHome is what comes in with a payday, so that it helps to pay for the month. It is in no figure that decides whether somebody may
 // leave The Grind.
-func (g *Game) saveOnHome(p *Player) {
+func (p *Player) saveOnHome() (brings int) {
 	t := &p.tight
 	if t.help > 0 {
 		t.help--
 		if !t.told {
 			t.told, t.news = true, content().sleeping.Help
 		}
-		p.pay(t.home/2, livingCosts)
+		brings += t.home / 2
 	}
 	if t.inCar {
 		t.paydays++
 		t.saved += t.home - sleepCosts
-		p.pay(t.home-sleepCosts, livingCosts)
+		brings += t.home - sleepCosts
 	}
+	return brings
 }
 
 // nightsInCar is what goes wrong by a payday, never the same thing twice. The third is the end of it.
@@ -140,6 +151,7 @@ func (g *Game) nightsInCar(p *Player) {
 	if !t.inCar {
 		return
 	}
+	defer p.inOneFigure()
 	if g.chance(mishapPercent[t.paydays-1]) {
 		m := pick(g, slices.DeleteFunc(slices.Clone(c.Mishaps), func(m mishap) bool { return slices.Contains(t.had, m.ID) }))
 		t.had = append(t.had, m.ID)
@@ -147,7 +159,7 @@ func (g *Game) nightsInCar(p *Player) {
 		if m.Score != 0 {
 			g.mark(p, lateScore, m.Score)
 		}
-		t.news = m.Text
+		t.news = andThen(t.news, m.Text)
 	}
 	if t.paydays == sleepPaydays {
 		words := c.Autumn
@@ -162,7 +174,29 @@ func (g *Game) nightsInCar(p *Player) {
 func (t *tight) lose(p *Player, amount int) {
 	amount = min(amount, max(0, p.Cash))
 	t.cost += amount
-	p.pay(-amount, livingCosts)
+	p.pay(-amount, oddsAndEnds)
+}
+
+// inOneFigure puts what went wrong by a payday in with that payday, or the table could tell from the amount what it was.
+func (p *Player) inOneFigure() {
+	day := -1
+	for i, m := range p.CashMoves {
+		if m.Why == fullPayday || m.Why == shortPayday {
+			day = i
+		}
+	}
+	if day < 0 {
+		return
+	}
+	kept := slices.Clone(p.CashMoves[:day+1])
+	for _, m := range p.CashMoves[day+1:] {
+		if m.Why == oddsAndEnds {
+			kept[day].Change += m.Change
+		} else {
+			kept = append(kept, m)
+		}
+	}
+	p.CashMoves = kept
 }
 
 // indoors ends it because of something else that has happened.
@@ -182,7 +216,7 @@ func (p *Player) leaveSleeping(words string, cost int) {
 		}
 		words += " " + strings.NewReplacer("{saved}", pounds(t.saved), "{cost}", pounds(t.cost), "{paydays}", paydays).Replace(content().sleeping.Afterwards)
 	}
-	t.news = strings.TrimSpace(t.news + " " + words)
+	t.news = andThen(t.news, words)
 }
 
 // goHome ends it before a roll, either by going home or by asking for help, which costs nothing.

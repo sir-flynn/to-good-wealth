@@ -30,7 +30,7 @@ func (g *Game) offerGiving(p *Player, moment string) {
 }
 
 func (g *Game) give(p *Player) {
-	p.BoostTurns = boostTurnsGiven
+	p.BoostTurns += boostTurnsGiven
 	p.Goodwill++
 	p.deeds.gifts++
 	if p.Ring == ringOuter {

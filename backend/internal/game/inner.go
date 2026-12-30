@@ -16,6 +16,12 @@ func (g *Game) moveInner(p *Player, steps int) {
 	g.landInner(p, paid)
 }
 
+// What a payday is called beside the money, by whether there is anything left of it.
+const (
+	fullPayday  = "Payday"
+	shortPayday = "Short payday"
+)
+
 // innerPayday returns what came in or went out, because settling a negative payday can change the monthly figures.
 func (g *Game) innerPayday(p *Player) int {
 	g.monthOfHobby(p)
@@ -28,12 +34,14 @@ func (g *Game) innerPayday(p *Player) int {
 	g.monthInHotel(p) // first, so that anything it brings in helps to pay the bill
 	g.monthTogether(p)
 	g.log(p.ID, fmt.Sprintf("Payday for %s: %s.", p.Name, pounds(flow+till)))
-	g.saveOnHome(p)
+	all := flow + p.saveOnHome()
 	p.pay(till, "VAT you have yet to pay") // first, or somebody would borrow for what it covers
 	if flow >= 0 {
-		p.pay(flow, "Payday")
+		p.pay(all, fullPayday)
+	} else if all >= 0 {
+		g.charge(p, -all, fullPayday)
 	} else {
-		g.charge(p, -flow, "Short payday")
+		g.charge(p, -all, shortPayday)
 	}
 	g.monthOfTax(p, flow)
 	g.monthOfVAT(p)

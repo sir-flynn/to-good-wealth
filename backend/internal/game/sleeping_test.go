@@ -61,12 +61,14 @@ func TestOnlySomebodyWhoseSumsDoNotWorkIsAsked(t *testing.T) {
 
 func TestNobodyElseIsTold(t *testing.T) {
 	g, p := hardUp(t)
+	p.Hobby = &Hobby{ID: "choir", Name: "Choir", Monthly: 15}
+	p.refresh()
 	g.hardTimes(p)
 	secret := func(when string) {
 		t.Helper()
 		raw, err := json.Marshal(g.state)
 		must(t, err)
-		for _, word := range []string{"sleep", "car outside", "envelope", "adviser", "Shelter", "homeless", "a kettle", "at your desk"} {
+		for _, word := range []string{"sleep", "car outside", "envelope", "adviser", "Shelter", "homeless", "a kettle", "at your desk", "paid late", "a charge on it", "living costs", "has to wait", `"taken":true`, `"missed"`} {
 			if strings.Contains(strings.ToLower(string(raw)), strings.ToLower(word)) {
 				t.Errorf("%s, the table can read %q", when, word)
 			}
@@ -80,8 +82,12 @@ func TestNobodyElseIsTold(t *testing.T) {
 	equal(t, "time to read what came of it", g.state.Card.Answered(), true)
 	secret("once answered")
 	for range sleepPaydays {
+		p.CashMoves = []CashMove{}
+		before := p.Cash
 		g.innerPayday(p)
 		secret("at a payday")
+		equal(t, "one figure for it all", len(p.CashMoves), 1)
+		equal(t, "which adds up", p.CashMoves[0].Change, p.Cash-before)
 	}
 	for _, l := range g.state.Log[lines:] {
 		if !strings.Contains(l.Text, "ayday") {
@@ -206,7 +212,20 @@ func TestHobbiesWaitInTheCar(t *testing.T) {
 	p.refresh()
 	paydays(g, p, 1)
 	equal(t, "paydays", p.Hobby.Paydays, 0)
-	equal(t, "missed", p.Hobby.Missed, 1)
+	equal(t, "nothing for the table to see", p.HobbyNews == "" && p.Hobby.Missed == 0, true)
+	equal(t, "and they are told", strings.Contains(g.Mine(p.ID).Sleeping.News, "The choir will keep"), true)
+	p.indoors()
+	paydays(g, p, 1)
+	equal(t, "paydays at home", p.Hobby.Paydays, 1)
+}
+
+func TestMoneyPutIntoSharesMakesNoMonthHard(t *testing.T) {
+	g, p := hardUp(t)
+	l := story(g, 20, 3)
+	p.Cash = p.Finances.Expenses
+	do(t, g, p, g.trading(p, "invest", l.ID, p.Cash/l.Price))
+	equal(t, "hardly any cash", p.Cash < l.Price, true)
+	equal(t, "asked", g.hardMonth(p), false)
 }
 
 func TestBotsAlwaysAskForHelp(t *testing.T) {

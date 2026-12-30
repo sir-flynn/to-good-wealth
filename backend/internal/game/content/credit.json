@@ -8,6 +8,6 @@
   "askedAgain": "You asked for another loan soon after the last. To a bank, that looks like worry.",
   "stretched": "What you have borrowed takes most of what you can spare. A small surprise could tip you over.",
   "forced": "You had to borrow for a cost you could not cover.",
-  "late": "Something was paid late, and there was a charge on it.",
+  "late": "The bank has had another look at your file.",
   "freshStart": "You took a fresh start, and what you had borrowed was written off. The bank forgives slowly, but it does forgive."
 }

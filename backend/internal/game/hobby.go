@@ -151,6 +151,13 @@ func (g *Game) afterHobby(p *Player) {
 	}
 	if h.waits {
 		h.waits = false
+		if p.tight.inCar { // which is nobody else's business
+			if p.tight.paydays == 1 {
+				p.tight.news = andThen(p.tight.news, content().hobby(h.ID).Called+" will keep until you are indoors again.")
+			}
+			p.refresh()
+			return
+		}
 		h.Missed++
 		p.HobbyNews = fmt.Sprintf("%s has to wait a month. There is not the money for it.", content().hobby(h.ID).Called)
 		p.refresh()
@@ -283,7 +290,8 @@ func (g *Game) garageBill(p *Player, printed int) (due, saved int, body string) 
 	return due, saved, ""
 }
 
-// fly takes somebody with wings straight to a visit, once, in place of a roll. Paydays on the way are not paid.
+// fly takes somebody with wings straight to a visit, once, in place of a roll. Paydays on the way are not paid. It
+// is a landing like any other, so nobody can fly past a problem, the press or a turn of fame.
 func (g *Game) fly(p *Player, pos int) error {
 	switch {
 	case p.ID != g.state.TurnID || g.state.Phase != phaseRoll:
@@ -299,8 +307,9 @@ func (g *Game) fly(p *Player, pos int) error {
 	g.setOff(p)
 	p.casinoWait, p.taxWait = max(0, p.casinoWait-1), max(0, p.taxWait-1)
 	p.Pos, p.Rolled = pos, g.state.TurnNo
-	space := &g.state.Outer[pos]
-	g.log(p.ID, fmt.Sprintf("%s flew to %s.", p.Name, space.Label))
-	g.visit(p, space)
+	g.log(p.ID, fmt.Sprintf("%s flew to %s.", p.Name, g.state.Outer[pos].Label))
+	if !g.crazeTurn(p) {
+		g.landOuter(p, 0)
+	}
 	return nil
 }
