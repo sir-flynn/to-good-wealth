@@ -108,7 +108,7 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
     keep your receipts for £40, and later a question about them, which costs £20 if you did and £340 if you did not.
   - A stranger may borrow its name: see Too good to be true.
   - A fresh start wipes the file, pot and all, and its summary says what went and what was written off (`freshStart.pot`, `freshStart.tax`). On leaving The Grind the tax to come and anything late are settled from the pot, then from the first payday (`carried.tax`), and what is left of the pot is cash.
-  - Over 400 games of four bots, the way out of The Grind takes 34 turns with or without tax and cars. Sending every return wins 51.5% of 3,000 games against hiding them all; setting tax aside wins 49% against never doing so, because
+  - Over 400 games of four bots, the way out of The Grind takes 34.6 turns with tax and cars and 33.9 without. Sending every return wins 51.5% of 3,000 games against hiding them all; setting tax aside wins 49% against never doing so, because
     time to pay costs less than a good deal earns.
 - **Giving**: optionally give about 10% of salary for 1 boost turn, a "Gave back" stamp and goodwill (see In the public eye). The card's `cost` is after tax relief and
   `gift` is what the cause gets: £125 for every £100. Passing costs nothing. The card tells anybody who owes the bank or One Question Loans that clearing it first is a good answer too.
