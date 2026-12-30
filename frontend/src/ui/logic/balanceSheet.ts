@@ -52,7 +52,7 @@ export const restOutHere = (me: Player): SheetLine[] => [
   ...(me.reserved && !hasDream(me) ? [{ id: 'reserved', label: 'Put down on your dream', detail: 'Part of its price', value: me.reserved }] : []),
 ]
 
-const capital = (words: string) => `${words.charAt(0).toUpperCase()}${words.slice(1)}`
+export const capital = (words: string) => `${words.charAt(0).toUpperCase()}${words.slice(1)}`
 
 /** What a player owns and owes, at what similar things sell for. In The Grind, shares from cards are at the price paid. */
 export function balanceSheet(state: GameState, me: Player): BalanceSheet {

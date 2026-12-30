@@ -258,6 +258,21 @@ func TestAnAbsentPlayersReturnIsSentForThem(t *testing.T) {
 	}
 }
 
+func TestALateReturnIsSentForSomebodyWhoHasGone(t *testing.T) {
+	g := table(t, 2)
+	p := letting(t, g, 5_000)
+	askedForReturn(t, g, p)
+	do(t, g, p, Action{Type: "answer", Option: returnLater})
+	g.state.Phase, g.state.Card, g.state.Waiting = phaseRoll, nil, []string{}
+	equal(t, "for somebody who is only slow", g.IdleAction(p.ID).Type, "roll")
+	g.SetConnected(p.ID, false)
+	p.Missed.Turns = 1
+	must(t, g.PlayFor(p.ID))
+	equal(t, "sent for them", p.Missed.Tax, 1_100)
+	equal(t, "cash", p.Cash, 3_900)
+	equal(t, "then", g.IdleAction(p.ID).Type, "roll")
+}
+
 func TestAFreshStartWipesTheFile(t *testing.T) {
 	g := table(t, 2)
 	p := letting(t, g, 100)

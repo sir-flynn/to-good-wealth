@@ -103,7 +103,7 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
     fixed that day. *Deal with it later* costs £100 at once.
   - A late return gets dearer at each payday: £900 of daily fines and 5% of the tax; then £300, or 5% if that is more, and another 5%; then the same again, when the Ministry works the tax out for itself and collects everything, borrowing if it has to.
     Interest runs at the same rate as above. Until then `sendReturn`, before rolling, puts it right: 0 pays it all and 1 asks for time. `late.next` says what waiting would add.
-  - Somebody who is away, or does not answer, has the return sent and paid for them, or paid over time (`missed.tax`).
+  - Somebody who is away, or does not answer, has the return sent and paid for them, or paid over time (`missed.tax`). A late one is sent for somebody once the table has begun to play for them.
   - Letters by chance take the place of a bill, each kind once and at least five turns after anything else from the Ministry: a wrong tax code (£80 to £240, for or against you), a refund, tax from a year you had forgotten, a leaflet asking whether to
     keep your receipts for £40, and later a question about them, which costs £20 if you did and £340 if you did not.
   - A stranger may borrow its name: see Too good to be true.

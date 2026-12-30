@@ -47,6 +47,9 @@ func (g *Game) PlayFor(id string) error {
 		offer = g.offered(p)
 		tax = g.returnOf(p)
 	}
+	if action.Type == "sendReturn" {
+		tax = p.Ministry.Late.owed()
+	}
 	if err := g.Apply(id, action); err != nil {
 		return err
 	}

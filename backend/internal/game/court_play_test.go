@@ -141,7 +141,7 @@ func TestBotGamesWithTheCourtAreWon(t *testing.T) {
 	for seed := range uint64(12) {
 		rng := rand.New(rand.NewPCG(seed, 43))
 		cases := 0
-		r := playBotsWith(t, seed, 2+int(seed%5), func(g *Game) {
+		r := playBotsWith(t, 100+seed, 2+int(seed%5), func(g *Game) {
 			harmSomebody(rng, g, 12)
 			checkCourt(t, g)
 			cases = g.court.last

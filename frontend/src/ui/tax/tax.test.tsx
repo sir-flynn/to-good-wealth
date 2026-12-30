@@ -69,7 +69,7 @@ describe('a letter', () => {
 describe('tax to come', () => {
   it('stands beside the money, with a switch', () => {
     const page = money(player({ ministry: ministry({ pot: 150 }) }))
-    expect(words(page)).toContain('Tax to come ? £400 It is due in 3 paydays. You have set £150 aside. Set it aside each payday')
+    expect(words(page)).toContain('Tax to come ? £400 Set it aside each payday £150 so far, due in 3 paydays')
     expect(page).toMatch(/role="switch"/)
     expect(page).not.toMatch(/<input[^>]*disabled/)
   })

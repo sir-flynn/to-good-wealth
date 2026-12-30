@@ -1,13 +1,13 @@
 package game
 
-// botTax settles a late return, which only happens to a bot that has taken over from somebody.
-func (g *Game) botTax(p *Player) (Action, bool) {
+// botTax sends a return that is late. Bots never leave one, but somebody who has gone may have.
+func botTax(p *Player) (Action, bool) {
 	m := p.Ministry
 	switch {
-	case m == nil:
-	case m.Late != nil && p.canPay(m.Late.owed()):
+	case m == nil || m.Late == nil:
+	case p.canPay(m.Late.owed()):
 		return Action{Type: "sendReturn", Option: returnPay}, true
-	case m.Late != nil:
+	default:
 		return Action{Type: "sendReturn", Option: returnTime}, true
 	}
 	return Action{}, false

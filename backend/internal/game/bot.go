@@ -4,7 +4,13 @@ package game
 func (g *Game) IdleAction(id string) Action {
 	switch g.state.Phase {
 	case phaseRoll:
-		if p := g.player(id); p != nil && p.Ring == ringOuter {
+		p := g.player(id)
+		if p != nil && p.away() {
+			if a, ok := botTax(p); ok { // or they would come back to fines for every payday they missed
+				return a
+			}
+		}
+		if p != nil && p.Ring == ringOuter {
 			if s := g.caseToAnswer(p); s != nil {
 				return Action{Type: "plead", Ref: s.ID, Option: pleadSilent}
 			}
@@ -26,7 +32,7 @@ func (g *Game) BotAction(id string) Action {
 	}
 	switch g.state.Phase {
 	case phaseRoll:
-		for _, decide := range []func(*Player) (Action, bool){g.botCourt, g.botGifts, g.botEnding, g.botReserve, g.botWorks, g.botTax} {
+		for _, decide := range []func(*Player) (Action, bool){g.botCourt, g.botGifts, g.botEnding, g.botReserve, g.botWorks, botTax} {
 			if a, ok := decide(p); ok {
 				return a
 			}
