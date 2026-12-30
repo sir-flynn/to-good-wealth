@@ -1,6 +1,7 @@
+import { hasDream } from '../../net/hasDream'
 import type { Card, GameState, Holding, Player } from '../../net/protocol'
 import { offerCopy } from './cardCopy'
-import { cashNeeded, isOffer } from './cardMoney'
+import { cashNeeded, isAffair, isOffer } from './cardMoney'
 import { lost } from './haggling'
 import { sellable } from './offers'
 import { dreamOf } from './progress'
@@ -18,8 +19,8 @@ export const onOwnDream = (state: GameState, me: Player) => state.outer[me.pos]?
 function acceptable(card: Card, state: GameState, me: Player): CardMoves['accept'] {
   if (state.turnId !== me.id || card.taken || lost(card) || card.approach?.reveal) return null
   if (card.kind === 'shares') return 'shares'
-  if (card.publicity || card.craze) return 'answer'
-  if (card.kind === 'dream') return dreamOf(state, me) && !me.fame && onOwnDream(state, me) ? 'dream' : null
+  if (card.publicity || card.craze || isAffair(card) || card.kind === 'last') return 'answer'
+  if (card.kind === 'dream') return dreamOf(state, me) && !hasDream(me) && onOwnDream(state, me) ? 'dream' : null
   return isOffer(card) ? 'offer' : null
 }
 

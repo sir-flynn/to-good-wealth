@@ -111,7 +111,7 @@ func (g *Game) endCraze(p *Player, c lastChoice) {
 	x.end(c.ended)
 	switch c.ended {
 	case crazeKept:
-		p.keepCraze(g.holdingID(), monthly)
+		g.keepCraze(p, monthly)
 		g.log(p.ID, fmt.Sprintf("%s kept %s.", p.Name, called))
 	case crazeSold:
 		g.log(p.ID, fmt.Sprintf("%s sold %s for %s.", p.Name, called, pounds(c.cash)))
@@ -129,14 +129,16 @@ func (g *Game) endCraze(p *Player, c lastChoice) {
 }
 
 // keepCraze makes a business of it, or a bigger payday for somebody who has left The Grind.
-func (p *Player) keepCraze(id string, monthly int) {
+func (g *Game) keepCraze(p *Player, monthly int) {
+	id := g.holdingID()
 	if p.Ring == ringOuter {
 		p.OuterIncome += monthly * outerIncomeMultiple
 	} else {
 		worth := monthly * crazeKeptPrice
 		p.Holdings = append(p.Holdings, Holding{
-			ID: id, Kind: kindBusiness, Class: crazeClass, Name: p.Craze.Name, Price: worth, Worth: worth, Cashflow: monthly, Qty: 1,
+			ID: id, Kind: kindBusiness, Class: crazeClass, Name: p.Craze.Name, Price: worth, Worth: worth, Cashflow: monthly, Qty: 1, Plot: p.freePlot(),
 		})
+		g.tellOf(p, *p.holding(id), Happening{Kind: saysDealBought, Amount: worth, Result: "fame"})
 	}
 	p.refresh()
 }

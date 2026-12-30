@@ -18,12 +18,12 @@ func TestServerKnowsEveryMoveThePageCanSend(t *testing.T) {
 	_, rest, _ := strings.Cut(string(raw), "export type GameAction =")
 	actions, _, _ := strings.Cut(rest, "export type ClientMessage")
 	var moves []string
-	for _, line := range regexp.MustCompile(`type: ('[a-z]+'(?: \| '[a-z]+')*)`).FindAllStringSubmatch(actions, -1) {
+	for _, line := range regexp.MustCompile(`type: ('[a-zA-Z]+'(?: \| '[a-zA-Z]+')*)`).FindAllStringSubmatch(actions, -1) {
 		for _, move := range strings.Split(line[1], " | ") {
 			moves = append(moves, strings.Trim(move, "'"))
 		}
 	}
-	if len(moves) < 15 {
+	if len(moves) < 35 {
 		t.Fatalf("only found %v", moves)
 	}
 	limits := DefaultLimits()

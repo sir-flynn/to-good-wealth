@@ -1,0 +1,32 @@
+package game
+
+import "maps"
+
+// Mine is what only this player may see, or nil if there is nothing. It is a copy, so it may be kept once the lock has gone.
+func (g *Game) Mine(playerID string) *Mine {
+	p := g.player(playerID)
+	if p == nil || len(p.mine.Evidence) == 0 && p.mine.Score == nil {
+		return nil
+	}
+	mine := Mine{Evidence: maps.Clone(p.mine.Evidence)}
+	if p.mine.Score != nil {
+		score := *p.mine.Score
+		mine.Score = &score
+	}
+	return &mine
+}
+
+// Confide tells one player something that nobody else may know, under the id of the grounds or the case it belongs to. An empty fact
+// takes it back.
+func (g *Game) Confide(playerID, id, fact string) {
+	p := g.player(playerID)
+	switch {
+	case p == nil:
+	case fact == "":
+		delete(p.mine.Evidence, id)
+	case p.mine.Evidence == nil:
+		p.mine.Evidence = map[string]string{id: fact}
+	default:
+		p.mine.Evidence[id] = fact
+	}
+}

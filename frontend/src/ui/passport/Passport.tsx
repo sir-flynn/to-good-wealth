@@ -1,3 +1,4 @@
+import { hasDream } from '../../net/hasDream'
 import { money } from '../../net/money'
 import type { GameState, Player } from '../../net/protocol'
 import { Dialog } from '../common/Dialog'
@@ -12,7 +13,7 @@ interface Props { state: GameState; me: Player; onClose: () => void }
 export function Passport({ state, me, onClose }: Props) {
   const dream = dreamOf(state, me)
   const { stamps: missing, cash } = dream ? dreamGap(me, dream) : { stamps: 0, cash: 0 }
-  const saving = me.ring === 'outer' && !me.fame && cash > 0 ? ` You still need ${money(cash)} in cash.` : ''
+  const saving = me.ring === 'outer' && !hasDream(me) && cash > 0 ? ` You still need ${money(cash)} in cash.` : ''
   return (
     <Dialog title="Passport" onClose={onClose}>
       {dream && (

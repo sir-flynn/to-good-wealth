@@ -47,8 +47,10 @@ func (g *Game) buyShares(p *Player, card *Card, qty int) error {
 }
 
 func (g *Game) buyAsset(p *Player, card *Card) {
-	p.followPurchase(card, g.addAsset(p, card), 1, card.Cost)
+	id := g.addAsset(p, card)
+	p.followPurchase(card, id, 1, card.Cost)
 	g.revealFloor(card)
 	p.refresh()
 	g.log(p.ID, fmt.Sprintf("%s bought: %s.", p.Name, card.Title))
+	g.tellOf(p, *p.holding(id), Happening{Kind: saysDealBought, Amount: card.Price})
 }

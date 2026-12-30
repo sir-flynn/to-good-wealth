@@ -1,0 +1,5 @@
+{
+  "doubted": {"title": "Doubted", "lines": ["Sellers will not haggle with you, and buyers pay you 10% less.", "In court, a witness speaks for the other side."]},
+  "known": {"title": "Known", "lines": ["People take you as they find you."]},
+  "trusted": {"title": "Trusted", "lines": ["Sellers come down further, and problems and letters cost you 15% less.", "In court, a witness speaks for you."]}
+}

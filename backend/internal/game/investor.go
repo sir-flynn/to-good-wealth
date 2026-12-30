@@ -173,9 +173,11 @@ func (g *Game) endListing(i int) {
 			stake = *sold
 		}
 		if h := p.stakeIn(l.ID); h != nil {
+			held := h.ID
 			stake.Kept, stake.Paid = h.Qty, h.Price*h.Qty
 			p.pay(price*h.Qty, l.Name+" was bought")
 			p.dropStake(l.ID)
+			g.tell(Happening{Kind: saysSharesEnded, PlayerID: p.ID, HoldingID: held, Amount: price * stake.Kept, Result: kind})
 			if price > 0 {
 				g.log(p.ID, fmt.Sprintf("%s held on to %s and received %s.", p.Name, l.Name, pounds(price*stake.Kept)))
 			} else {

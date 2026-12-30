@@ -43,6 +43,10 @@ const KINDS: Record<CardKind, IconPaths> = {
   meeting: { stroke: `${circle(38, 56, 22)} ${circle(62, 56, 22)} M50 14 V26 M38 18 L42 28 M62 18 L58 28` },
   publicity: { stroke: 'M38 20 C38 6 62 6 62 20 V44 C62 58 38 58 38 44 Z M24 42 C24 78 76 78 76 42 M50 70 V88 M34 88 H66' },
   craze: { stroke: `${circle(50, 50, 36)} M50 26 V50 L68 60` },
+  repair: { stroke: 'M20 80 L56 44 M50 24 L76 50 M44 30 L62 12 L88 38 L70 56 Z' },
+  casino: { stroke: `${circle(50, 50, 36)} ${circle(50, 50, 14)} M50 14 V36 M50 64 V86 M14 50 H36 M64 50 H86` },
+  car: { stroke: `M10 66 V50 L24 46 L34 28 H66 L78 46 L90 50 V66 Z ${circle(30, 68, 9)} ${circle(70, 68, 9)}` },
+  last: house,
 }
 
 const CATEGORIES: Record<PlaceCategory, IconPaths> = {

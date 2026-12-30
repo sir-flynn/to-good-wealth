@@ -1,0 +1,16 @@
+[
+  {
+    "kind": "property", "class": "block of flats", "title": "Offices over a bus station",
+    "price": 1600000, "down": 360000, "cashflow": 80000,
+    "sound": "The leases run for nine years and the tenants are the council, who have never once moved quickly.",
+    "snag": "Fully let, says the seller, whose brother has taken all four floors since Tuesday.",
+    "wrong": "The brother has gone, and so has the rent."
+  },
+  {
+    "kind": "business", "class": "laundrette", "title": "A hotel laundry",
+    "price": 1100000, "down": 250000, "cashflow": 58000,
+    "sound": "It washes the sheets of eleven hotels. The longest contract has outlasted two of the hotels.",
+    "snag": "It has eleven contracts with hotels, all of them ending on Friday, which the seller calls exciting.",
+    "wrong": "Eight of the eleven hotels have bought a washing machine."
+  }
+]

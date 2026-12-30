@@ -23,13 +23,39 @@ func (g *Game) dreamCome(p *Player) {
 	g.settleCraze(p)
 	g.becomeKnown(p)
 	g.log(p.ID, fmt.Sprintf("%s bought %s.", p.Name, s.Card.Title))
+	g.tell(Happening{Kind: saysDreamBought, PlayerID: p.ID, Space: at(g.plotOf(p.DreamID)), Amount: s.Card.Cost})
 	if s.Closing == nil {
 		s.Closing = &Closing{
-			Least: leastRounds, Most: mostRounds, FirstID: p.ID,
+			Why: closingDream, Least: leastRounds, Most: mostRounds, FirstID: p.ID,
 			Worth: Worth{Freedom: freedomPoints, Stamp: stampPoints, Reputation: startReputation},
 		}
 		g.shortenClosing()
 	}
+}
+
+// Why the countdown began.
+const (
+	closingDream  = "dream"  // somebody bought theirs
+	closingCalled = "called" // everybody agreed to call time
+	closingLate   = "late"   // it had gone on for long enough
+)
+
+// countDown puts the rounds left into one figure. While somebody is in The Grind that is the most there can be, since only their leaving
+// makes it fewer.
+func (g *Game) countDown() {
+	c := g.state.Closing
+	if c == nil || !g.inPlay() {
+		return
+	}
+	c.Left = c.Most
+	if g.allFree() {
+		c.Left = max(1, c.Least)
+	}
+	c.Total = c.gone + c.Left
+}
+
+func (g *Game) allFree() bool {
+	return !slices.ContainsFunc(g.state.Players, func(p *Player) bool { return p.Ring == ringInner })
 }
 
 // closeRound counts a round of the table down, and ends the game when it is time.
@@ -39,8 +65,8 @@ func (g *Game) closeRound() bool {
 		return false
 	}
 	c.Least, c.Most = max(0, c.Least-1), c.Most-1
-	allFree := !slices.ContainsFunc(g.state.Players, func(p *Player) bool { return p.Ring == ringInner })
-	if c.Most > 0 && (c.Least > 0 || !allFree) {
+	c.gone++
+	if c.Most > 0 && (c.Least > 0 || !g.allFree()) {
 		return false
 	}
 	g.finish()
@@ -52,8 +78,11 @@ func (p *Player) score(g *Game) Score {
 	if p.Ring == ringOuter {
 		s.Freedom = freedomPoints
 	}
+	if p.hasDream() {
+		s.Dream = s.DreamWorth
+	}
 	if p.Fame != nil {
-		s.Dream, s.Reputation, s.Style = s.DreamWorth, p.Fame.Reputation, p.Fame.Name
+		s.Reputation, s.Style = p.Fame.Reputation, p.Fame.Name
 	}
 	if l := g.state.Legacy; l != nil && l.ByID == p.ID {
 		s.Lasting = legacyPoints
@@ -101,8 +130,9 @@ func (g *Game) finish() {
 		g.comeClean(p)
 	}
 	g.keepScore()
+	s.Closing.Left, s.Closing.Total = 0, s.Closing.gone
 	best := g.player(s.Scores[0].PlayerID)
 	s.Phase, s.WinnerID, s.Card, s.Waiting = phaseOver, best.ID, nil, []string{}
-	s.Winner = &Winner{Name: best.Name, DreamID: best.DreamID, Bought: best.Fame != nil, Stamps: slices.Clone(best.Stamps), Points: s.Scores[0].Total}
+	s.Winner = &Winner{Name: best.Name, DreamID: best.DreamID, Bought: best.hasDream(), Stamps: slices.Clone(best.Stamps), Points: s.Scores[0].Total}
 	g.log(best.ID, fmt.Sprintf("%s wins with %d points.", best.Name, s.Scores[0].Total))
 }

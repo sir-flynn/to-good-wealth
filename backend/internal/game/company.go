@@ -79,7 +79,7 @@ func (g *Game) landCompany(p *Player) {
 // happen carries out an event nobody gets to refuse, and notes what it did on the card.
 func (g *Game) happen(p *Player, h *Holding, event companyEvent, card *Card) {
 	card.Taken = true
-	name := h.Name
+	was, name := *h, h.Name
 	switch event.Effect {
 	case effectWindfall:
 		card.Gain = tens(h.Price * event.Percent / 100)
@@ -105,6 +105,7 @@ func (g *Game) happen(p *Player, h *Holding, event companyEvent, card *Card) {
 		p.Holdings = slices.DeleteFunc(p.Holdings, func(o Holding) bool { return o.ID == card.HoldingID })
 		p.refresh()
 		g.log(p.ID, fmt.Sprintf("%s had to close %s.", p.Name, name))
+		g.tellOf(p, was, Happening{Kind: saysClosed})
 		g.freshStartIfSunk(p)
 	}
 }
@@ -118,6 +119,7 @@ func (g *Game) advance(p *Player, card *Card) {
 		p.pay(card.Gain, "Shares sold in "+h.Name)
 		p.stamp(Stamp{Name: stampBell})
 		g.log(p.ID, fmt.Sprintf("%s rang the bell: %s is on the stock market and raised %s.", p.Name, h.Name, pounds(card.Gain)))
+		g.tellOf(p, *h, Happening{Kind: saysFloated, Amount: card.Gain})
 		return
 	}
 	h.Worth = tens(h.value() * growPricePercent / 100)
@@ -125,4 +127,5 @@ func (g *Game) advance(p *Player, card *Card) {
 	h.Cashflow += card.Cashflow
 	p.refresh()
 	g.log(p.ID, fmt.Sprintf("%s grew %s.", p.Name, h.Name))
+	g.tellOf(p, *h, Happening{Kind: saysGrown, Amount: card.Cost})
 }

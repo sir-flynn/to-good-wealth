@@ -78,6 +78,12 @@ type library struct {
 	problems    problemContent
 	letters     letterContent
 	world       []worldEvent
+	goodDeals   []bigDeal
+	repairs     []repair
+	works       worksContent
+	court       courtContent
+	gifts       giftContent
+	standing    map[string]standingWords
 }
 
 // content is shared by every game and must never be modified.
@@ -108,6 +114,12 @@ var content = sync.OnceValue(func() *library {
 		problems:    mustRead[problemContent]("problems"),
 		letters:     mustRead[letterContent]("letters"),
 		world:       mustRead[[]worldEvent]("world"),
+		goodDeals:   mustRead[[]bigDeal]("good_deals"),
+		repairs:     mustRead[[]repair]("repairs"),
+		works:       mustRead[worksContent]("works"),
+		court:       mustRead[courtContent]("court"),
+		gifts:       mustRead[giftContent]("gifts"),
+		standing:    mustRead[map[string]standingWords]("standing"),
 	}
 })
 

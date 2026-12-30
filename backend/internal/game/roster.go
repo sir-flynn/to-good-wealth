@@ -94,6 +94,7 @@ func (g *Game) RemovePlayer(id string) {
 		return
 	}
 	s := &g.state
+	g.told.newMove()
 	leaver := s.Players[i]
 	s.Players = slices.Delete(s.Players, i, i+1)
 	g.freeStakes(id)

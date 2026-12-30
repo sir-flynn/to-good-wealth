@@ -30,7 +30,7 @@ function actingMs(before: GameState | null, after: GameState): number {
  * other, while whatever a card sends comes here and not to the server. Call only while no game is on; `giveBack` leaves things as they were.
  */
 export function borrowBoard(press: (answer: string) => void) {
-  const { status, state, myId, error, send } = useGame.getState()
+  const { status, state, mine, happened, myId, error, send } = useGame.getState()
   let code = SAME_SKY
   let shown: Beat['show'] | null = null
 
@@ -43,7 +43,7 @@ export function borrowBoard(press: (answer: string) => void) {
     useGame.setState({ status: 'open', state: { ...next } })
   }
 
-  useGame.setState({ myId: YOU, error: null, send: (message) => press(nameOf(message)) })
+  useGame.setState({ mine: null, happened: [], myId: YOU, error: null, send: (message) => press(nameOf(message)) })
 
   return {
     show({ show, cut, sky }: Beat, entrance: Entrance): number {
@@ -61,7 +61,7 @@ export function borrowBoard(press: (answer: string) => void) {
       return ms
     },
     giveBack() {
-      useGame.setState({ status, state, myId, error, send })
+      useGame.setState({ status, state, mine, happened, myId, error, send })
       clearCelebrations()
       audio.hush()
       live.travelling = false // the piece may have been on its way somewhere

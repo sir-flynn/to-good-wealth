@@ -12,6 +12,9 @@ var (
 	ErrStarted    = errors.New("already started")
 )
 
+// notYet turns down a move whose rules have still to be written.
+func notYet() error { return refuse("that is not part of the game yet") }
+
 func refuse(format string, args ...any) error {
 	return fmt.Errorf("%w: %s", ErrNotAllowed, fmt.Sprintf(format, args...))
 }

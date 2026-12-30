@@ -14,6 +14,8 @@ type fakeClient struct {
 	mu    sync.Mutex
 	token string
 	last  *game.State
+	mine  *game.Mine
+	heard []string // every message, as it came
 	drops []DropReason
 }
 
@@ -21,17 +23,19 @@ func (c *fakeClient) Send(message []byte) {
 	var m struct {
 		Token string
 		State *game.State
+		Mine  *game.Mine
 	}
 	if err := json.Unmarshal(message, &m); err != nil {
 		panic(err)
 	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	c.heard = append(c.heard, string(message))
 	if m.Token != "" {
 		c.token = m.Token
 	}
 	if m.State != nil {
-		c.last = m.State
+		c.last, c.mine = m.State, m.Mine
 	}
 }
 

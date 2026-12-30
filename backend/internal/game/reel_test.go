@@ -20,7 +20,7 @@ type moments struct {
 }
 
 // hidden is what the reel never shows and so leaves out, emptied rather than dropped.
-var hidden = []string{"log", "companies", "endings"}
+var hidden = []string{"log", "companies", "endings", "happenings"}
 
 func (m *moments) note(t *testing.T, name string, g *Game) {
 	t.Helper()

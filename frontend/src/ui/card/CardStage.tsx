@@ -1,4 +1,5 @@
 import type { Card, GameState, Player } from '../../net/protocol'
+import { AffairNote } from '../affairs/AffairNote'
 import { useCashCheck } from '../afford/useCashCheck'
 import { CheckFirst } from '../approach/ApproachChoice'
 import { ApproachFacts } from '../approach/ApproachFacts'
@@ -84,6 +85,7 @@ export function CardStage({ card, state, me, act, busy }: Props) {
       {card.kind === 'dream' && card.taken && <p className={text.body}>{closingNews(state)}</p>}
       {card.approach && <ApproachFacts card={card} approach={card.approach} watching={watching} />}
       {card.residency && !card.taken && <StayFacts residency={card.residency}>{check}</StayFacts>}
+      <AffairNote card={card} me={me} mine={mine} />
       {mine && <LiftNote card={card} />}
       {isDeal(card) && <DealFacts card={card} me={me} mine={mine} />}
       {card.kind === 'shares' && <ShareFacts card={card} />}

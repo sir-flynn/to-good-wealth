@@ -63,7 +63,7 @@ func (g *Game) mayAccept(p *Player, card *Card, qty int) error {
 		return refuse("there is only one of these")
 	case card.Kind == kindDream && g.state.Outer[p.Pos].DreamID != p.DreamID:
 		return refuse("this is somebody else's dream")
-	case card.Kind == kindDream && p.Fame != nil:
+	case card.Kind == kindDream && p.hasDream():
 		return refuse("you already have your dream")
 	case card.Kind == kindDream && len(p.Stamps) < g.dream(p.DreamID).Stamps:
 		return refuse("you need more stamps in your passport first")

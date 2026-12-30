@@ -600,3 +600,36 @@ test('a seat that did not wait at the new table is explained with the code that 
   expect(tab.game()).toMatchObject({ status: 'idle', error: expect.stringContaining('ZYXWV') })
   expect(tab.address()).toBe('/play/ZYXWV')
 })
+
+const table = (seqs: number[]) => ({ phase: 'roll', happenings: seqs.map((seq) => ({ seq, kind: 'grown', playerId: 'p1', shot: 1 })) }) as unknown as GameState
+
+test('the board is told each thing once, and nothing old after coming back', async () => {
+  const tab = await seatedTab()
+  const heard = (seqs: number[]) => {
+    FakeWebSocket.latest.deliver({ type: 'state', state: table(seqs) })
+    return tab.game().happened.map(({ seq }) => seq)
+  }
+  expect(heard([1, 2])).toEqual([])
+  expect(heard([1, 2, 3])).toEqual([3])
+  expect(heard([1, 2, 3])).toEqual([])
+
+  FakeWebSocket.latest.drop()
+  await vi.advanceTimersByTimeAsync(500)
+  FakeWebSocket.latest.accept()
+  FakeWebSocket.latest.deliver(joined)
+  expect(heard([3, 4, 5])).toEqual([])
+  expect(heard([4, 5, 6])).toEqual([6])
+})
+
+test('what only this player may see comes beside the state, and goes when it is no longer sent', async () => {
+  const tab = await seatedTab()
+  const mine = { evidence: { 'suit-1': 'She kept the receipt.' } }
+  FakeWebSocket.latest.deliver({ type: 'state', state: table([]), mine })
+  expect(tab.game().mine).toEqual(mine)
+  FakeWebSocket.latest.deliver({ type: 'state', state: table([]) })
+  expect(tab.game().mine).toBeNull()
+
+  FakeWebSocket.latest.deliver({ type: 'state', state: table([]), mine })
+  tab.game().send({ type: 'leave' })
+  expect(tab.game().mine).toBeNull()
+})

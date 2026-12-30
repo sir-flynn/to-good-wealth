@@ -135,6 +135,7 @@ func (g *Game) haggle(p *Player, amount int) error {
 	case g.chance(walkChance(card.Price, floor, amount)):
 		h.Answer, card.Floor = answerGone, floor
 		g.log(p.ID, fmt.Sprintf("%s offered %s for %s. The seller sold it to somebody else.", p.Name, pounds(amount), card.Title))
+		g.tell(Happening{Kind: saysDealLost, PlayerID: p.ID, Result: card.Class})
 	default:
 		if meet := tens(floor + (card.Price-floor)*g.between(20, 60)/100); meet >= floor && meet < card.Price {
 			h.Answer = answerMeet

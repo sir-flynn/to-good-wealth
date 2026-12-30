@@ -1,3 +1,4 @@
+import { hasDream } from '../../net/hasDream'
 import type { GameState, Player } from '../../net/protocol'
 import { money, shortMoney } from '../../net/money'
 import { priceNow } from '../../net/priceNow'
@@ -16,7 +17,7 @@ interface Props { state: GameState; me: Player; onShowDream: () => void }
 /** How close a player is to leaving The Grind, to their dream, or to being well thought of. */
 export function HeadlineProgress(props: Props) {
   const { me } = props
-  return <div className={styles.progress}>{me.ring === 'inner' ? <ToFreedom me={me} /> : me.fame ? <Known {...props} fame={me.fame} /> : <ToDream {...props} />}</div>
+  return <div className={styles.progress}>{me.ring === 'inner' ? <ToFreedom me={me} /> : hasDream(me) && me.fame ? <Known {...props} fame={me.fame} /> : <ToDream {...props} />}</div>
 }
 
 function ToFreedom({ me }: { me: Player }) {

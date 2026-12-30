@@ -66,6 +66,43 @@ type Holding struct {
 	Cashflow int    `json:"cashflow"`
 	Qty      int    `json:"qty"`
 	Stage    int    `json:"stage,omitempty"` // for a business: 0 start-up, 1 growing, 2 listed
+	// Where it stands on its owner's street, from 0. It never changes, so nothing moves when a neighbour goes. Shares and hotels have
+	// none: shares have no building, and a hotel stands on its space of the outer ring.
+	Plot    *int     `json:"plot,omitempty"`
+	PlaceID string   `json:"placeId,omitempty"` // of a hotel
+	Space   *int     `json:"space,omitempty"`   // of a hotel, on the outer ring
+	Level   int      `json:"level,omitempty"`   // 0 as found, 1 done up, 2 extended
+	RunDown bool     `json:"runDown,omitempty"`
+	Snag    string   `json:"snag,omitempty"` // what turned out to be wrong with it, until it is mended
+	Works   *Works   `json:"works,omitempty"`
+	Garden  []string `json:"garden,omitempty"` // ornaments given to its owner, by id
+	Quick   int      `json:"quick,omitempty"`  // what a quick sale would bring in now
+	Ways    []Way    `json:"ways,omitempty"`   // to do it up or make it grow, properly first, while its owner may
+}
+
+// Works are under way on something a player owns.
+type Works struct {
+	Level   int  `json:"level"` // what it will be once they are done
+	Cheap   bool `json:"cheap,omitempty"`
+	Started int  `json:"started"`        // the turn
+	Left    int  `json:"left"`           // paydays to go
+	Cost    int  `json:"cost,omitempty"` // still needed to finish, once they have stopped
+	Stopped bool `json:"stopped,omitempty"`
+}
+
+// Way is one way of doing something up or making a business grow, with what it would do.
+type Way struct {
+	Cost  int   `json:"cost"`
+	Adds  int   `json:"adds"` // to each payday
+	Risk  int   `json:"risk"` // percent chance of overrunning
+	Harms *Harm `json:"harms,omitempty"`
+}
+
+// Harm is who else would lose by it. The engine picks them: nobody can aim.
+type Harm struct {
+	PlayerID  string `json:"playerId"`
+	HoldingID string `json:"holdingId"`
+	What      string `json:"what"` // a sentence for the player who is choosing
 }
 
 // Remortgage is a home or a property that could carry a bigger mortgage, with the amounts on offer or the reason there are none.
@@ -176,6 +213,7 @@ type Player struct {
 	Piece       string     `json:"piece"`
 	Bot         bool       `json:"bot"`
 	Connected   bool       `json:"connected"`
+	Street      *int       `json:"street,omitempty"` // where what they own is built, 0 to 5. Dealt in turn order at the start, and kept when others leave
 	DreamID     string     `json:"dreamId"`
 	Profession  string     `json:"profession"`
 	Ring        string     `json:"ring"`
@@ -219,11 +257,26 @@ type Player struct {
 
 	Partner   *Partner `json:"partner,omitempty"`   // whoever they are seeing or have married
 	Style     string   `json:"style"`               // the public figure they would make, as they have played so far
-	Fame      *Fame    `json:"fame,omitempty"`      // their public life, once they have their dream
-	DreamTurn int      `json:"dreamTurn,omitempty"` // when they bought it
+	Fame      *Fame    `json:"fame,omitempty"`      // what people make of them, once they are known
+	DreamTurn int      `json:"dreamTurn,omitempty"` // when they bought their dream, or 0. Being known and having a dream are two things
 
 	Relying []Relying `json:"relying"`        // who is counting on them, and why
 	Next    *Next     `json:"next,omitempty"` // who would bring the next problem
+
+	// In The Good Life. Scale is the highest payday they have had out here, which prices go by.
+	Scale      int       `json:"scale,omitempty"`
+	Owing      int       `json:"owing,omitempty"`    // to come out of their next payday
+	Cover      bool      `json:"cover,omitempty"`    // paid up, and halves the next overrun or award
+	Reserved   int       `json:"reserved,omitempty"` // put down on their dream, and part of its price
+	Builder    bool      `json:"builder,omitempty"`  // their next works cannot overrun
+	Standing   *Standing `json:"standing,omitempty"`
+	Grounds    []Ground  `json:"grounds,omitempty"`    // for a lawsuit, oldest first
+	Gifts      []Gift    `json:"gifts,omitempty"`      // sent to them, oldest first
+	Carried    *Carried  `json:"carried,omitempty"`    // what came with them, on the turn they arrive
+	LastChoice string    `json:"lastChoice,omitempty"` // running, handed or given: what becomes of what they built
+	Car        *Car      `json:"car,omitempty"`        // in The Grind, once there is something to say about it
+
+	mine Mine // for their eyes only
 
 	Craze  *Craze  `json:"craze,omitempty"` // their fifteen minutes of fame, once the first card has come
 	Missed *Missed `json:"missed,omitempty"`
@@ -236,6 +289,91 @@ type Player struct {
 	faced    []string          // problems they have had
 	turnsHad []string          // groups that have brought one, until all have
 	metWorld bool              // they have had the problem that comes with the event
+}
+
+// Mine is what one player may see and nobody else. The state goes to the whole table, so nothing in here may be put there.
+type Mine struct {
+	Evidence map[string]string `json:"evidence,omitempty"` // what they kept, by the id of the grounds or the case
+	Score    *Score            `json:"score,omitempty"`    // their own points, while the standings are sealed
+}
+
+// Standing is what a player's name does for them, and against them.
+type Standing struct {
+	Name  string   `json:"name"` // doubted, known or trusted
+	Lines []string `json:"lines"`
+}
+
+// Carried is how somebody arrived in The Good Life.
+type Carried struct {
+	Paid    int      `json:"paid"`    // the first payday
+	Cleared int      `json:"cleared"` // of loans, out of it
+	Loans   []string `json:"loans"`   // by name
+}
+
+// Ground is something another player did that this one could take to court.
+type Ground struct {
+	ID   string `json:"id"`
+	Kind string `json:"kind"` // works, staff, stay or unpaid
+	ByID string `json:"byId"`
+	What string `json:"what"`
+	Harm int    `json:"harm"` // what it lost them
+	Left int    `json:"left"` // turns of theirs to decide in
+	Seen string `json:"seen"` // the fact that everybody knows
+	Fee  int    `json:"fee"`
+}
+
+// Suit is a case in court. What either side kept is in their own Mine until it is heard.
+type Suit struct {
+	ID      string       `json:"id"` // that of the grounds it came from
+	Kind    string       `json:"kind"`
+	FromID  string       `json:"fromId"`
+	ToID    string       `json:"toId"`
+	What    string       `json:"what"`
+	Harm    int          `json:"harm"`
+	Fee     int          `json:"fee"`
+	Seen    string       `json:"seen"`
+	Settle  int          `json:"settle"` // what each answer costs
+	Sorry   int          `json:"sorry"`
+	Costs   int          `json:"costs"`
+	Phase   string       `json:"phase"` // served, fighting or over
+	Outcome *SuitOutcome `json:"outcome,omitempty"`
+}
+
+type SuitOutcome struct {
+	Result  string       `json:"result"`           // settled, sorry, or won or lost by whoever sued
+	Chance  int          `json:"chance,omitempty"` // percent that they would win, if it was heard
+	Paid    int          `json:"paid"`             // from one side to the other; below zero, to whoever was sued
+	Facts   []SuitFact   `json:"facts"`
+	Changes []NameChange `json:"changes"`
+	Line    string       `json:"line"`
+}
+
+type SuitFact struct {
+	KeptBy string `json:"keptBy"` // everybody, from or to
+	Text   string `json:"text"`
+	Helps  string `json:"helps"` // from or to
+}
+
+type NameChange struct {
+	PlayerID string `json:"playerId"`
+	Change   int    `json:"change"`
+}
+
+// Gift is from one player to another. It is never money.
+type Gift struct {
+	ID       string `json:"id"`
+	FromID   string `json:"fromId"`
+	Kind     string `json:"kind"` // weekend, builder or garden
+	Note     string `json:"note"`
+	Place    *Place `json:"place,omitempty"`    // for a weekend
+	Ornament string `json:"ornament,omitempty"` // for the garden, by id
+	Answered string `json:"answered,omitempty"` // kept or returned
+}
+
+// Car is the one a player drives to work.
+type Car struct {
+	Ticking bool   `json:"ticking,omitempty"`
+	Lesson  string `json:"lesson,omitempty"` // once its story is over
 }
 
 // Relying is a group of people who count on a player because of something they did.
@@ -350,6 +488,52 @@ type Card struct {
 
 	Craze *CrazeCard `json:"craze,omitempty"`
 	Saved int        `json:"saved,omitempty"` // what the legacy took off this bill, which Cost already leaves out, or off a letter that was put right
+
+	Sayso  bool        `json:"sayso,omitempty"`  // the figures are only the seller's word
+	Snag   string      `json:"snag,omitempty"`   // what was wrong with it, sent only once it is bought
+	Repair *Mending    `json:"repair,omitempty"` // of what HoldingID names
+	Ways   []Way       `json:"ways,omitempty"`   // for a business that could grow
+	Casino *CasinoCard `json:"casino,omitempty"`
+	Car    *Mending    `json:"car,omitempty"`
+}
+
+// Mending is something that needs putting right. Its words are the only clue to how deep the trouble goes. It is answered with "answer".
+type Mending struct {
+	Answers []string        `json:"answers"`
+	Costs   []int           `json:"costs"`
+	Outcome *MendingOutcome `json:"outcome,omitempty"`
+}
+
+type MendingOutcome struct {
+	Chosen int    `json:"chosen"` // -1 for not answering
+	Result string `json:"result"` // mended, wasted or worse
+	Text   string `json:"text"`
+	Paid   int    `json:"paid,omitempty"`
+}
+
+// CasinoCard is an evening at the tables. The odds are true and shown before every bet.
+type CasinoCard struct {
+	Bets   []CasinoBet `json:"bets"`
+	Stakes []int       `json:"stakes"`
+	Spins  int         `json:"spins"` // left this evening
+	Table  int         `json:"table"` // winnings left on it
+	Net    int         `json:"net"`   // so far this evening; below zero, lost
+	Last   *CasinoSpin `json:"last,omitempty"`
+	Lesson string      `json:"lesson,omitempty"` // on leaving
+}
+
+type CasinoBet struct {
+	Kind string `json:"kind"` // even, dozen or number
+	In   int    `json:"in"`   // chances out of 37
+	Pays int    `json:"pays"` // to 1
+}
+
+type CasinoSpin struct {
+	Kind  string `json:"kind"`
+	On    int    `json:"on"` // the number, or which dozen or half
+	Stake int    `json:"stake"`
+	Ball  int    `json:"ball"`
+	Won   int    `json:"won"` // with the stake; 0 if it lost
 }
 
 // Partner is somebody a player has met, is seeing or has married. What they are really like stays with the engine until the wedding.
@@ -404,7 +588,7 @@ type Outcome struct {
 	Because    string   `json:"because,omitempty"` // why it came to them, and what made it bigger or smaller
 }
 
-// Fame is the public life of a player who has their dream.
+// Fame is the reputation and public life of a player whom people know.
 type Fame struct {
 	Reputation int          `json:"reputation"` // 0 to 100
 	Style      string       `json:"style"`
@@ -690,8 +874,15 @@ type Winner struct {
 }
 
 // Closing counts down the rounds left once somebody has their dream. The game ends when Least has run out and nobody is left in
-// The Grind, or when Most has.
+// The Grind, or when Most has. Left says the same in one figure, which is what will remain once the length is fixed.
 type Closing struct {
+	Left   int    `json:"left"`             // rounds, counting this one, if nobody else leaves The Grind
+	Total  int    `json:"total"`            // rounds from start to finish, on the same terms
+	Why    string `json:"why"`              // dream, called or late
+	Door   bool   `json:"door,omitempty"`   // anybody still in The Grind may walk out of it
+	Sealed bool   `json:"sealed,omitempty"` // everybody sees only their own points, in Mine
+
+	gone    int    // rounds
 	Least   int    `json:"least"`
 	Most    int    `json:"most"`
 	Worth   Worth  `json:"worth"`
@@ -702,7 +893,9 @@ type Closing struct {
 type Worth struct {
 	Freedom    int `json:"freedom"`
 	Stamp      int `json:"stamp"`
-	Reputation int `json:"reputation"` // to begin with, on the day a player gets their dream
+	Reputation int `json:"reputation"`         // to begin with, on the day a player gets their dream
+	KeptEach   int `json:"keptEach,omitempty"` // of payday from things owned, for each point
+	KeptMost   int `json:"keptMost,omitempty"` // points
 }
 
 type Score struct {
@@ -714,9 +907,75 @@ type Score struct {
 	DreamTurn  int    `json:"dreamTurn,omitempty"`
 	Stamps     int    `json:"stamps"`
 	Reputation int    `json:"reputation"`
-	Lasting    int    `json:"lasting"` // for a legacy
+	Lasting    int    `json:"lasting"`        // for a legacy
+	Kept       int    `json:"kept,omitempty"` // for what carries on
 	Total      int    `json:"total"`
 	Style      string `json:"style,omitempty"`
+}
+
+// Result is how the game ended. It is kept apart, so that playing on cannot change it.
+type Result struct {
+	WinnerIDs []string   `json:"winnerIds"` // more than one if they share it
+	Scores    []Score    `json:"scores"`
+	Decided   string     `json:"decided"` // the part of the score that settled it, by its name in Score
+	Loose     []LooseEnd `json:"loose"`
+	Epilogues []Epilogue `json:"epilogues"` // in the order of the seats, then whoever had left
+	CarryOn   *Vote      `json:"carryOn,omitempty"`
+}
+
+// LooseEnd is something that was still open on the last day.
+type LooseEnd struct {
+	Kind     string `json:"kind"` // suit or news
+	PlayerID string `json:"playerId"`
+	Ref      string `json:"ref,omitempty"` // the case
+	Text     string `json:"text"`
+	Change   int    `json:"change,omitempty"`
+}
+
+// Epilogue is somebody's life ten years on.
+type Epilogue struct {
+	PlayerID  string   `json:"playerId"`
+	Name      string   `json:"name"`
+	HoldingID string   `json:"holdingId,omitempty"` // the best thing they own, for the camera
+	Lines     []string `json:"lines"`
+	Left      bool     `json:"left,omitempty"` // before the end
+}
+
+// Vote is a question to everybody who is connected.
+type Vote struct {
+	ByID    string   `json:"byId"`
+	Yes     []string `json:"yes"`
+	Waiting []string `json:"waiting"`
+}
+
+// Encore is a table playing on after the result.
+type Encore struct {
+	Rounds   int    `json:"rounds"` // so far
+	Postcard string `json:"postcard,omitempty"`
+}
+
+// Happening is one thing for the board to show. Everything lasting is in the rest of the state, so a page that missed one is not wrong.
+type Happening struct {
+	Seq       int    `json:"seq"` // always rises, through a rematch too
+	Kind      string `json:"kind"`
+	PlayerID  string `json:"playerId"`
+	OtherID   string `json:"otherId,omitempty"`
+	HoldingID string `json:"holdingId,omitempty"` // which may have gone by now, so its plot and class come too
+	Plot      *int   `json:"plot,omitempty"`      // on the street of PlayerID
+	Class     string `json:"class,omitempty"`
+	Space     *int   `json:"space,omitempty"` // on the outer ring
+	Amount    int    `json:"amount,omitempty"`
+	Level     int    `json:"level,omitempty"`
+	Result    string `json:"result,omitempty"`
+	Ref       string `json:"ref,omitempty"` // the case or the gift
+	Shot      int    `json:"shot"`          // 1 everybody goes to look, 2 only if the camera is free, 3 no camera
+}
+
+// Ticker is today's price of a company whose shares come on cards.
+type Ticker struct {
+	Class string `json:"class"`
+	Name  string `json:"name"`
+	Price int    `json:"price"`
 }
 
 type LogEntry struct {
@@ -750,6 +1009,15 @@ type State struct {
 	Scores    []Score    `json:"scores"`  // best first; empty until then
 	Legacy    *Legacy    `json:"legacy"`  // nil unless somebody has changed the rules
 	World     *World     `json:"world"`   // nil until the first round after a dream has been bought
+
+	Happenings []Happening `json:"happenings"` // the last few, newest last
+	Suits      []Suit      `json:"suits"`      // those open, and the last few that were
+	Tickers    []Ticker    `json:"tickers,omitempty"`
+	House      int         `json:"house,omitempty"`  // what the casino has made tonight, from everybody together
+	Call       *Vote       `json:"call,omitempty"`   // somebody has asked to call time
+	CallIn     int         `json:"callIn,omitempty"` // rounds until anybody may ask again
+	Result     *Result     `json:"result,omitempty"` // once the game is over
+	Encore     *Encore     `json:"encore,omitempty"` // while the table plays on after it
 }
 
 // World is the one event in a game that touches everybody.
@@ -786,4 +1054,6 @@ type Action struct {
 	Owed      int    `json:"owed"` // the mortgage a remortgage would leave, or what a loan would leave owing to One Question Loans
 	PolicyID  string `json:"policyId"`
 	Option    int    `json:"option"`
+	Ref       string `json:"ref"` // grounds, a case, a gift, a place or an ornament
+	ToID      string `json:"toId"`
 }

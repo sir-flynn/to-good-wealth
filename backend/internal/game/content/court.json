@@ -1,0 +1,35 @@
+{
+  "grounds": {
+    "works": ["{name} did the work next door on the cheap, and your guests got the dust."],
+    "staff": ["{name} hired your best people, in one lunch."],
+    "stay": ["{name} let the hotel run down, and you had the room with the bucket."],
+    "unpaid": ["{name} did not pay the suppliers in full, and you were one of them."]
+  },
+  "evidence": {
+    "works": {
+      "everybody": {"victim": ["The scaffolding was up for a month, and across the sign."], "defendant": ["The scaffolding was down by Thursday."]},
+      "victim": {"victim": ["Eleven guests asked for their money back, in writing."], "defendant": ["The visitors' book for that week says 'very restful'."]},
+      "defendant": {"victim": ["The builder's quote says 'noisy' twice, and is signed."], "defendant": ["A letter gave warning in March. The reply says thank you."]}
+    },
+    "staff": {
+      "everybody": {"victim": ["Six people left on one Friday, in one minibus."], "defendant": ["The jobs were in the paper for a month."]},
+      "victim": {"victim": ["The leaving cards all name the same new office."], "defendant": ["Two of them had already handed in their notice."]},
+      "defendant": {"victim": ["There is a list of names, with ticks."], "defendant": ["All six applied first, and one brought references."]}
+    },
+    "stay": {
+      "everybody": {"victim": ["The lift has said 'back soon' since spring."], "defendant": ["Everybody else that night asked to stay longer."]},
+      "victim": {"victim": ["There are photographs of the suitcase, before and after."], "defendant": ["The receipt for the suitcase is for a different suitcase."]},
+      "defendant": {"victim": ["The plumber wrote three times. The letters are unopened."], "defendant": ["Another room was offered, and turned down for the view."]}
+    },
+    "unpaid": {
+      "everybody": {"victim": ["Forty firms were owed, and forty say so."], "defendant": ["The terms were on the back of every order."]},
+      "victim": {"victim": ["The invoice was sent four times, once with a biscuit."], "defendant": ["The invoice was for a different month."]},
+      "defendant": {"victim": ["The money was there. It is in the minutes."], "defendant": ["Half was offered at once, with a plan for the rest."]}
+    }
+  },
+  "won": ["The judge finds for whoever brought the case, and asks for the radio to be turned off."],
+  "lost": ["The judge finds no harm that a cup of tea would not have mended."],
+  "settled": ["It was settled on the steps, which are very good steps."],
+  "sorry": ["Somebody said sorry, and paid for the harm. The court was a little disappointed."],
+  "silent": ["There was no answer, so it was settled."]
+}

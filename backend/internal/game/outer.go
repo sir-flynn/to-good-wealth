@@ -21,6 +21,7 @@ func (g *Game) escapeIfFree(p *Player) {
 	p.Holdings, p.Loans = []Holding{}, []Loan{}
 	p.refresh()
 	g.log(p.ID, fmt.Sprintf("%s has escaped The Grind.", p.Name))
+	g.tell(Happening{Kind: saysArrived, PlayerID: p.ID, Amount: p.OuterIncome})
 }
 
 func (g *Game) moveOuter(p *Player, steps int) {
@@ -50,7 +51,7 @@ func (g *Game) moveOuter(p *Player, steps int) {
 
 // dreamInReach is standing in front of one's own dream with enough to buy it, which comes before everything else.
 func (g *Game) dreamInReach(p *Player) bool {
-	return p.Fame == nil && g.state.Outer[p.Pos].DreamID == p.DreamID && g.canBuyDream(p)
+	return !p.hasDream() && g.state.Outer[p.Pos].DreamID == p.DreamID && g.canBuyDream(p)
 }
 
 func (g *Game) canBuyDream(p *Player) bool {
@@ -61,7 +62,7 @@ func (g *Game) canBuyDream(p *Player) bool {
 // landOuter acts on the space the player stopped at; paid is the latest payday, for a landing on one.
 func (g *Game) landOuter(p *Player, paid int) {
 	space := &g.state.Outer[p.Pos]
-	if p.Fame != nil {
+	if p.hasDream() {
 		g.meetPublic(p, space)
 		return
 	}

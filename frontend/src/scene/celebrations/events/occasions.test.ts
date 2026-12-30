@@ -86,8 +86,9 @@ describe('what is celebrated', () => {
     const escaped = occasionsIn(change(game({ players: [player('me', { pos: 21 })] }), game({ players: [player('me', { ring: 'outer', stamps: stamps(1) })] })))
     expect(escaped.found.map(({ celebration }) => celebration)).toEqual([{ kind: 'escape', from: { ring: 'inner', pos: 21 }, colour: '#F4E9EF', mine: true }])
     const fame = { reputation: 50, style: 'builder' as const, name: '', about: '', why: '', since: 1, past: [] }
-    expect(saidYes({ kind: 'dream' }, { fame })).toEqual(['dream'])
-    expect(kinds(table({ fame }), table({ fame }))).toEqual([])
+    expect(saidYes({ kind: 'dream' }, { fame, dreamTurn: 1 })).toEqual(['dream'])
+    expect(kinds(table({ fame, dreamTurn: 1 }), table({ fame, dreamTurn: 1 }))).toEqual([])
+    expect(kinds(table({}), table({ fame }))).toEqual([]) // only becoming known
   })
 
   const craze = (patch: Partial<Craze> = {}): Craze => ({ name: 'The Plain Bill', caption: '', minutes: 15, left: 3, past: [], ...patch })

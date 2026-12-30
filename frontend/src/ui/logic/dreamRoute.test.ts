@@ -11,7 +11,8 @@ it('is ready only with both the money and the stamps, in The Good Life, and unti
   expect(dreamReady(table, out(7))).toBe(false)
   expect(dreamReady(table, out(8, 6_999_999))).toBe(false)
   expect(dreamReady(table, { ...out(8), ring: 'inner' })).toBe(false)
-  expect(dreamReady(table, { ...out(8), fame: { reputation: 40 } as never })).toBe(false)
+  expect(dreamReady(table, { ...out(8), dreamTurn: 1 })).toBe(false)
+  expect(dreamReady(table, { ...out(8), fame: { reputation: 40 } as never })).toBe(true) // known, and still saving
 })
 
 it('counts the way to the dream, which is always still ahead', () => {

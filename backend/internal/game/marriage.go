@@ -53,7 +53,7 @@ type character struct {
 
 // meet sometimes introduces a single player to somebody. Paid is the payday they have just had, for the card.
 func (g *Game) meet(p *Player, paid int) bool {
-	if p.Partner != nil || p.Fame != nil || !g.chance(meetingPercent) {
+	if p.Partner != nil || p.hasDream() || !g.chance(meetingPercent) {
 		return false
 	}
 	who := g.decks.people.draw()

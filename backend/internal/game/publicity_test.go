@@ -11,7 +11,7 @@ func known(t *testing.T, g *Game, style string) *Player {
 	t.Helper()
 	p := current(g)
 	sendOut(p, 0)
-	g.becomeKnown(p)
+	winDream(g, p)
 	p.Fame.Style = style
 	return p
 }

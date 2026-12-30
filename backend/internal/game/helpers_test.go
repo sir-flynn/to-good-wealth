@@ -96,3 +96,9 @@ func spaceOf(spaces []Space, kind string) int {
 }
 
 func freshDice(seed uint64) *rand.Rand { return rand.New(rand.NewPCG(seed, 3)) }
+
+// winDream gives a player their dream without a card, and so a reputation.
+func winDream(g *Game, p *Player) {
+	p.DreamTurn = g.state.TurnNo
+	g.becomeKnown(p)
+}

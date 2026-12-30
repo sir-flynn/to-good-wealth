@@ -33,6 +33,12 @@ const (
 	kindLetter      = "letter"
 	kindProblem     = "problem"
 	kindCraze       = "craze"
+	kindDeal        = "deal"   // a space for a big deal; its card is a property or a business
+	kindRepair      = "repair" // something a player owns needs mending
+	kindHotel       = "hotel"  // a holding
+	kindCasino      = "casino"
+	kindCar         = "car"
+	kindLast        = "last" // what becomes of what a player built
 
 	sizeSmall = "small"
 	sizeBig   = "big"

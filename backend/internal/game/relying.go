@@ -93,7 +93,7 @@ func (b group) advice(p *Player) string {
 	switch {
 	case b.id == groupFamily && p.spouse() == nil:
 		return ""
-	case p.Ring == ringInner && b.hint != "", b.id == groupTown && p.Fame == nil:
+	case p.Ring == ringInner && b.hint != "", b.id == groupTown && !p.hasDream():
 		return b.hint
 	}
 	return b.missed
@@ -165,7 +165,7 @@ func owesFamily(_ *Game, p *Player) (size int, why string) {
 }
 
 func owesTown(g *Game, p *Player) (int, string) {
-	if p.Fame == nil {
+	if !p.hasDream() {
 		return 2, "once you have your dream"
 	}
 	return 2, fmt.Sprintf("you bought %s, and everybody knows you can help", g.dream(p.DreamID).Name)
@@ -176,7 +176,7 @@ func (g *Game) relying(p *Player) []Relying {
 	list := make([]Relying, 0, len(groups))
 	for _, b := range groups {
 		size, why := b.owes(g, p)
-		if size == 0 || b.id == groupTown && len(list) == 0 && p.Fame == nil {
+		if size == 0 || b.id == groupTown && len(list) == 0 && !p.hasDream() {
 			continue
 		}
 		r := Relying{Group: b.id, Name: b.name, Size: size, Why: why, Eased: b.eased(p)}

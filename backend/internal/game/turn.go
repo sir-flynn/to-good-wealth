@@ -7,6 +7,7 @@ import (
 
 // Apply carries out a player's move. If it returns an error, nothing has changed.
 func (g *Game) Apply(playerID string, a Action) error {
+	g.told.newMove()
 	err := g.apply(playerID, a)
 	if err == nil {
 		if a.Type == "roll" {
@@ -25,11 +26,12 @@ func (g *Game) takeStock(playerID string) {
 		if moved {
 			p.Relying = g.relying(p)
 		}
-		if moved || p.Fame != nil {
+		if moved || p.hasDream() {
 			p.Next = g.next(p, p.Relying)
 		}
 	}
 	g.markDown()
+	g.countDown()
 	g.keepScore()
 }
 
@@ -37,6 +39,14 @@ func (g *Game) apply(playerID string, a Action) error {
 	p := g.player(playerID)
 	if p == nil {
 		return refuse("you are not in this game")
+	}
+	switch a.Type { // these do not wait for a turn
+	case "vote":
+		return g.vote(p, a.Option)
+	case "carryOn":
+		return g.carryOn(p, a.Option)
+	case "stopHere":
+		return g.stopHere(p)
 	}
 	if !g.inPlay() {
 		return refuse("the game is not running")
@@ -83,6 +93,30 @@ func (g *Game) apply(playerID string, a Action) error {
 		return g.part(p)
 	case "answer":
 		return g.answer(p, a.Option)
+	case "improve":
+		return g.improve(p, a.HoldingID, a.Option)
+	case "quickSale":
+		return g.quickSale(p, a.HoldingID, a.Qty)
+	case "sue":
+		return g.sue(p, a.Ref)
+	case "forgive":
+		return g.forgive(p, a.Ref)
+	case "plead":
+		return g.plead(p, a.Ref, a.Option)
+	case "gift":
+		return g.sendGift(p, a.ToID, a.Option, a.Ref)
+	case "receive":
+		return g.receive(p, a.Ref, a.Option)
+	case "buyDream":
+		return g.buyDream(p)
+	case "bet":
+		return g.bet(p, a.Option, a.Qty, a.Amount)
+	case "callTime":
+		return g.callTime(p)
+	case "goNow":
+		return g.goNow(p)
+	case "lastChoice":
+		return g.lastChoice(p, a.Option)
 	case "done":
 		return g.done(p)
 	}
@@ -164,6 +198,9 @@ func (g *Game) show(p *Player, card Card) {
 	card.Lifts = g.lifts(p, &card)
 	s.Card, s.Phase, s.Waiting = &card, phaseCard, []string{p.ID}
 	p.seeBuyer(&card)
+	if card.Kind == kindProperty || card.Kind == kindBusiness {
+		g.tell(Happening{Kind: saysDealShown, PlayerID: p.ID, Result: card.Class, Amount: card.Price})
+	}
 	for _, other := range s.Players {
 		if other.ID != p.ID && slices.ContainsFunc(other.Holdings, card.wants) {
 			s.Waiting = append(s.Waiting, other.ID)

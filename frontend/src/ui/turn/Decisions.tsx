@@ -1,5 +1,10 @@
 import type { FC } from 'react'
 import type { GameState, Player } from '../../net/protocol'
+import { DreamDecision } from '../affairs/DreamDecision'
+import { DoorDecision } from '../closing/DoorDecision'
+import { GroundsDecision } from '../court/GroundsDecision'
+import { SuitDecision } from '../court/SuitDecision'
+import { GiftDecision } from '../gifts/GiftDecision'
 import { CoverDecision } from '../insurance/CoverDecision'
 import { openDecisions, type DecisionKind } from '../logic/decisions'
 import { RateDecision } from '../rates/RateDecision'
@@ -11,6 +16,7 @@ import type { ActionSender } from './useAction'
 export interface DecisionProps extends ActionSender { state: GameState; me: Player }
 
 const LINES: Record<DecisionKind, FC<DecisionProps>> = {
+  suit: SuitDecision, gift: GiftDecision, grounds: GroundsDecision, dream: DreamDecision, door: DoorDecision,
   cover: CoverDecision, rate: RateDecision, stay: StayDecision, partner: PartnerDecision,
 }
 

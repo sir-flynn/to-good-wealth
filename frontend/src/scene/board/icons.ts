@@ -30,6 +30,7 @@ const ICONS: Record<SpaceKind, Shape[]> = {
     'fill',
     'M50 6 C55 6 57 13 57 20 V39 L94 61 V70 L57 59 V77 L68 86 V92 L50 87 L32 92 V86 L43 77 V59 L6 70 V61 L43 39 V20 C43 13 45 6 50 6 Z',
   ]],
+  deal: [['stroke', 'M22 88 V24 H78 V88 M10 88 H90 M42 88 V70 H58 V88'], ['stroke', 'M38 40 H40 M60 40 H62 M38 54 H40 M60 54 H62']], // a building
   venture: [['stroke', 'M14 80 H86 M21 67 C21 28 79 28 79 67 Z M50 38 V22 M39 22 H61']],
 }
 

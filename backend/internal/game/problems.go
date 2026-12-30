@@ -121,7 +121,7 @@ func (g *Game) inLine(p *Player, relying []Relying, eventOn bool) (Relying, bool
 // next is what a player may see coming, before their dream as well as after it.
 func (g *Game) next(p *Player, relying []Relying) *Next {
 	in, eventOn := 0, false
-	if p.Fame != nil {
+	if p.hasDream() {
 		in = problemEvery - p.landings%problemEvery
 		eventOn = g.eventOnIn(g.roundsUntil(p, in))
 	}
@@ -236,7 +236,7 @@ func (g *Game) worstFor(p *Player) int {
 
 // stillSaving are the other players who do not have their dream yet.
 func (g *Game) stillSaving(p *Player) []*Player {
-	return slices.DeleteFunc(slices.Clone(g.state.Players), func(o *Player) bool { return o == p || o.Fame != nil })
+	return slices.DeleteFunc(slices.Clone(g.state.Players), func(o *Player) bool { return o == p || o.hasDream() })
 }
 
 // payTheOthers settles what suppliers were owed, and the other players are among the suppliers.

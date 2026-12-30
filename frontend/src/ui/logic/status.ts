@@ -1,3 +1,4 @@
+import { hasDream } from '../../net/hasDream'
 import type { GameState, Player } from '../../net/protocol'
 import { fameStatus } from './craze'
 import { scoreOf } from './standings'
@@ -12,6 +13,6 @@ export function playerStatus(player: Player, state: GameState, myId: string): st
   if (famous) return famous
   const score = scoreOf(state, player.id)
   if (score) return plural(score.total, 'point')
-  if (player.fame) return `Reputation ${player.fame.reputation}`
+  if (hasDream(player) && player.fame) return `Reputation ${player.fame.reputation}`
   return player.ring === 'outer' ? 'The Good Life' : 'The Grind'
 }

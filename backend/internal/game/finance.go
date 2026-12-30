@@ -147,9 +147,13 @@ func (g *Game) freshStartIfSunk(p *Player) {
 		return
 	}
 	fresh := &FreshStart{Sold: make([]string, 0, len(p.Holdings)), Cash: content().profession(p.Profession).Savings, Dear: p.dearOwed()}
+	g.tell(Happening{Kind: saysFreshStart, PlayerID: p.ID})
 	for i := range p.Holdings {
 		fresh.Sold = append(fresh.Sold, p.Holdings[i].Name)
 		p.lose(&p.Holdings[i])
+		if p.Holdings[i].stands() {
+			g.tellOf(p, p.Holdings[i], Happening{Kind: saysSold, Result: "freshStart"})
+		}
 	}
 	fresh.Cleared = fresh.Dear
 	if bank := p.loan(bankLoanID); bank != nil {

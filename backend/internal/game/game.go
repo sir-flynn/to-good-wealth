@@ -25,6 +25,7 @@ type Game struct {
 	heating   bool // whether the central bank is likelier to raise its rate than cut it
 	// lastID numbers cards, holdings, rolls and log entries. It survives a rematch so clients never see a repeat.
 	lastID int
+	told   telling
 }
 
 type decks struct {

@@ -172,5 +172,5 @@ func (g *Game) markDown() {
 func (g *Game) dreamBought(id string) bool {
 	wanted := func(p *Player) bool { return p.DreamID == id }
 	return slices.ContainsFunc(g.state.Players, wanted) &&
-		!slices.ContainsFunc(g.state.Players, func(p *Player) bool { return wanted(p) && p.Fame == nil })
+		!slices.ContainsFunc(g.state.Players, func(p *Player) bool { return wanted(p) && !p.hasDream() })
 }

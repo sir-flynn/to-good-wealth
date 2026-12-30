@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import type { GameState, Player } from '../../net/protocol'
 import { useMyMove } from '../../net/store'
 import { CardStage } from '../card/CardStage'
+import { CallVote } from '../closing/CallVote'
 import { DreamNews } from '../closing/DreamNews'
 import { useDreamNews } from '../closing/useDreamNews'
 import { useMoreBelow } from '../common/useMoreBelow'
@@ -57,6 +58,7 @@ export function ActionPanel({ state, me, moving }: Props) {
         {(stage === 'roll' || stage === 'choose') && !mine && <WatchStage state={state} me={me} />}
         {stage === 'card' && state.card && <CardStage key={key} card={state.card} state={state} me={me} act={act} busy={busy} />}
         {stage === 'card' && missed}
+        {state.call && <CallVote state={state} me={me} act={act} busy={busy} />}
       </div>
       {!moving && !((buyer || legacy) && !needed) && <Waiting state={state} myId={me.id} />}
     </section>

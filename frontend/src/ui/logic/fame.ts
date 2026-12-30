@@ -5,6 +5,13 @@ import { listOf, plural } from './words'
 
 export const signed = (change: number) => (change > 0 ? `+${change}` : `${change}`)
 
+/**
+ * What people make of somebody is still news: on the turn they became known or, if their dream did it, until their first card in the public
+ * eye. Nobody gets such a card before their dream, so having had none says little about whoever is known without one.
+ */
+export const justKnown = ({ turnNo }: Pick<GameState, 'turnNo'>, { fame, dreamTurn }: Player) =>
+  fame !== undefined && fame.past.length === 0 && (fame.since === turnNo || fame.since === dreamTurn)
+
 export function reputationNews({ change, reputation }: Outcome): string {
   if (change === 0) return `Your reputation stays at ${reputation}.`
   return `Your reputation goes ${change > 0 ? 'up' : 'down'} by ${Math.abs(change)}, to ${reputation}.`

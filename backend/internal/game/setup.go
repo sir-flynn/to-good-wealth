@@ -14,6 +14,8 @@ func (g *Game) openLobby() {
 	s.Closing, s.Scores = nil, []Score{}
 	s.Legacy, s.World, g.craze = nil, nil, crazeSecret{}
 	s.Waiting, s.Log = []string{}, []LogEntry{}
+	s.Happenings, s.Suits, s.Tickers, s.House = []Happening{}, []Suit{}, nil, 0
+	s.Call, s.CallIn, s.Result, s.Encore = nil, 0, nil, nil
 	s.Companies, s.Endings, s.Rates = []Listing{}, []Ending{}, nil
 	s.Dreams = slices.Clone(content().dreams)
 	s.Inner = buildInner()
@@ -52,6 +54,7 @@ func (g *Game) Start(by string) error {
 	g.rng.Shuffle(len(g.state.Players), func(i, j int) {
 		g.state.Players[i], g.state.Players[j] = g.state.Players[j], g.state.Players[i]
 	})
+	g.dealStreets()
 	for _, p := range g.state.Players {
 		p.takeJob(g.decks.professions.draw())
 		g.log(p.ID, fmt.Sprintf("%s starts out as %s.", p.Name, withArticle(p.Profession)))
