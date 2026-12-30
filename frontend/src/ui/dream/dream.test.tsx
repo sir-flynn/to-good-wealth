@@ -1,0 +1,136 @@
+import type { ReactNode } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it, vi } from 'vitest'
+import type { Card, DreamLife, Player } from '../../net/protocol'
+import { incomeLines, spendingLines } from '../logic/balanceSheet'
+import { isCrowded } from '../logic/decisions'
+import { deedGain, dreamSum, soonWords } from '../logic/dreamLife'
+import { giftWords } from '../logic/gifts'
+import { sheetTabs } from '../logic/sheetTabs'
+import { gift } from '../logic/testLife'
+import { card, dream, player, state } from '../logic/testState'
+import { SendGift } from '../gifts/SendGift'
+import { ChosenDream } from '../../lobby/dreams/ChosenDream'
+import { ActionPanel } from '../turn/ActionPanel'
+import { DreamPage } from './DreamPage'
+
+// The layouts ask the browser about its window as soon as they load.
+vi.hoisted(() => {
+  globalThis.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
+})
+
+const markup = (node: ReactNode) => renderToStaticMarkup(node).replace(/&#x27;/g, "'")
+const words = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').replace(/ ([,.:])/g, '$1').trim()
+const buttonFor = (html: string, label: string) => [...html.matchAll(/<button([^>]*)>(.*?)<\/button>/g)].find(([, , inside]) => words(inside).startsWith(label))
+
+const star = { ...dream, day: 'You wake to gulls.', brings: 'Twice, somebody offers a fifth more.' }
+const life = (patch: Partial<DreamLife> = {}): DreamLife => ({ paydays: 2, did: [], soon: [], ...patch })
+const owner = (patch: Partial<Player> = {}) => player({ ring: 'outer', cash: 900_000, dreamTurn: 1, dreamLife: life(), ...patch })
+const panel = (me: Player, patch: Parameters<typeof state>[1] = {}, others: Player[] = []) => markup(<ActionPanel state={state([me, ...others], { dreams: [star], turnNo: 5, ...patch })} me={me} moving={false} />)
+
+describe('choosing a dream', () => {
+  it('shows a day of the life, and then what it brings', () => {
+    const page = words(markup(<ChosenDream dream={star} others={[]} onSurprise={() => {}} />))
+    expect(page).toContain('You wake to gulls. What it brings. Twice, somebody offers a fifth more.')
+  })
+  it('leaves both out for a server that sends neither', () => {
+    expect(words(markup(<ChosenDream dream={dream} others={[]} onSurprise={() => {}} />))).not.toContain('What it brings')
+  })
+})
+
+describe('on the day a dream is bought', () => {
+  const bought = card({ kind: 'dream', title: 'Starbonne', taken: true })
+  it('tells its owner what it will do from now on', () => {
+    expect(words(panel(owner({ pos: 4, dreamTurn: 5 }), { card: bought }))).toContain('From now on: Twice, somebody offers a fifth more.')
+  })
+  it('promises nothing of the sort to anybody else', () => {
+    const ada = owner({ id: 'ada', name: 'Ada', pos: 4, dreamTurn: 5 })
+    const me = player({ ring: 'outer' })
+    expect(words(panel(me, { turnId: 'ada', waiting: ['ada', 'me'], card: bought }, [ada]))).not.toContain('From now on')
+  })
+})
+
+describe('when it does something', () => {
+  const news = owner({ dreamLife: life({ news: 'A film crew has borrowed the sunset.' }) })
+  it('says so at the start of a turn, with a way to go and look', () => {
+    const page = panel(news, { phase: 'roll' })
+    expect(words(page)).toContain('A film crew has borrowed the sunset. Go and look')
+    expect(buttonFor(page, 'Go and look')?.[1]).toContain('aria-pressed="false"')
+    expect(words(panel(owner(), { phase: 'roll' }))).not.toContain('Go and look')
+  })
+  it('counts as news that takes some reading', () => {
+    expect(isCrowded(state([news], { phase: 'roll' }), news)).toBe(true)
+  })
+})
+
+describe('its page under Money', () => {
+  const page = (patch: Partial<DreamLife>) => words(markup(<DreamPage dream={star} life={life(patch)} />))
+  it('is there once there is a dream to tell of', () => {
+    expect(sheetTabs(owner())).toContain('Your dream')
+    expect(sheetTabs(player({ ring: 'outer' }))).not.toContain('Your dream')
+  })
+  it('tells what it has done, newest first, and what is to come', () => {
+    const read = page({
+      money: 66_000, points: 1,
+      did: [{ turn: 3, text: 'They cut your line.', money: 66_000 }, { turn: 5, text: 'A bench has your name on it.', points: 1 }],
+      soon: [{ text: 'A wrong answer, crossed out for you', left: 2 }, { in: 1, text: 'The film opens' }, { in: 4, text: 'A charter' }],
+    })
+    expect(read).toContain('So far it has brought in or saved you £66,000, and added 1 point to your reputation.')
+    expect(read.indexOf('A bench')).toBeLessThan(read.indexOf('They cut'))
+    expect(read).toContain('A wrong answer, crossed out for you 2 left The film opens at your next payday A charter in 4 paydays')
+  })
+  it('is honest before and after', () => {
+    expect(page({})).toContain('Nothing yet.')
+    expect(page({})).toContain('nothing more up its sleeve')
+    expect(dreamSum(life({ money: -13_000 }))).toBe('So far it has cost you £13,000.')
+    expect(dreamSum(life())).toBeNull()
+    expect(deedGain({ money: 5000, points: -1 })).toBe('+£5,000, -1 reputation')
+    expect(soonWords({ text: '' })).toBe('')
+  })
+})
+
+describe('what it pays', () => {
+  const sum = (lines: { value: number }[]) => lines.reduce((all, { value }) => all + value, 0)
+  it('has a line of its own that adds up with the rest', () => {
+    const paid = owner({ outerIncome: 100_000, dreamLife: life({ pays: 5000, paysFor: 'Film crews' }) })
+    expect(incomeLines(paid)).toContainEqual(expect.objectContaining({ label: 'Film crews', value: 5000 }))
+    expect(sum(incomeLines(paid)) - sum(spendingLines(paid))).toBe(105_000)
+    const costs = owner({ outerIncome: 100_000, dreamLife: life({ pays: -4000, paysFor: 'Hay' }) })
+    expect(spendingLines(costs)).toContainEqual(expect.objectContaining({ label: 'Hay', value: 4000 }))
+    expect(sum(incomeLines(costs)) - sum(spendingLines(costs))).toBe(96_000)
+  })
+})
+
+describe('on a card', () => {
+  const ask: Card = card({ kind: 'publicity', title: 'A question', body: 'Well?', publicity: { answers: ['Yes', 'No', 'Perhaps'], struck: 1 }, help: 'Somebody who knows has crossed one out.' })
+  it('crosses out a wrong answer, which stays to be read and cannot be given', () => {
+    const page = panel(owner(), { card: ask })
+    expect(words(page)).toContain('Somebody who knows has crossed one out.')
+    expect(buttonFor(page, 'No, crossed out')?.[1]).toContain('aria-disabled="true"')
+    expect(buttonFor(page, 'Yes')?.[1]).not.toContain('aria-disabled')
+  })
+  it('does the same where answers have a price', () => {
+    const priced = { ...ask, kind: 'problem' as const, publicity: { ...ask.publicity!, costs: [500, 200, 0], problem: { group: 'town' as const, name: 'The town', size: 1, why: 'you are here' } } }
+    const page = panel(owner(), { card: priced })
+    expect(buttonFor(page, 'No, crossed out')?.[1]).toContain('aria-disabled="true"')
+    expect(buttonFor(page, 'Yes')).toBeDefined()
+  })
+  it('lets its owner answer what it asks, and shows how that went', () => {
+    const favour = { answers: ['Say yes', 'Leave it'], costs: [33_000, 0] }
+    const asks = card({ kind: 'favour', title: 'Bins', body: 'It is about the bins.', favour })
+    const page = panel(owner(), { card: asks })
+    expect(words(page)).toContain('Say yes. £33,000')
+    expect(words(page)).toContain('Leave it. Free')
+    const done = { ...asks, taken: true, favour: { ...favour, outcome: { chosen: 0, result: 'done' as const, text: 'They sent a cake.', paid: 33_000 } } }
+    expect(words(panel(owner(), { card: done }))).toContain('You chose: say yes, for £33,000. They sent a cake.')
+  })
+})
+
+describe('a seat in the box', () => {
+  it('is a present that costs nothing and leaves nothing to choose', () => {
+    expect(giftWords(gift({ kind: 'seat', ornament: undefined })).what).toBe('A seat in their box at the stadium')
+    const bea = player({ id: 'bea', name: 'Bea' })
+    const me = owner({ giving: [{ toId: 'bea', kind: 'seat', cost: 0 }] })
+    expect(words(markup(<SendGift state={state([me, bea])} me={me} to={bea} />))).toBe('Send Bea a present')
+  })
+})

@@ -42,7 +42,7 @@ export function SendGift({ me, to }: Props) {
             <>
               <p className={text.quiet}>If {to.name} keeps it, they forgive anything they could take you to court for.</p>
               {offers.map(({ kind, cost }) => {
-                const several = kind !== 'builder'
+                const several = kind === 'weekend' || kind === 'garden'
                 return (
                   <AnswerButton
                     key={kind}

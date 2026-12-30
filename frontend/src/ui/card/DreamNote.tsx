@@ -16,6 +16,7 @@ export function DreamNote({ card, state, me }: { card: Card; state: GameState; m
   const cheaper = dreamCheaper(dream)
   return (
     <>
+      {dream.brings && <p className={text.quiet}>What it brings: {dream.brings}</p>}
       {stamps > 0 && <p className={text.note}>You still need {plural(stamps, 'more stamp')}.</p>}
       <ReserveNote reserve={card.reserve} me={me} />
       {cheaper && <p className={text.quiet}>{cheaper}</p>}

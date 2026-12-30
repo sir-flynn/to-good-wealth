@@ -5,7 +5,9 @@ import { Dialog } from '../common/Dialog'
 import { Tabs } from '../common/Tabs'
 import { CourtRecord } from '../court/CourtRecord'
 import { ReputationStory } from '../fame/ReputationStory'
+import { DreamPage } from '../dream/DreamPage'
 import { bankOpen } from '../logic/loans'
+import { dreamOf } from '../logic/progress'
 import { sheetTabs, type SheetTab } from '../logic/sheetTabs'
 import { CountingOnYou } from '../relying/CountingOnYou'
 import { PartnerDetail } from '../romance/PartnerDetail'
@@ -24,9 +26,11 @@ interface Props { state: GameState; me: Player; onClose: () => void; at?: SheetT
 export function Statement({ state, me, onClose, at }: Props) {
   const { act, busy } = useAction()
   const canBank = bankOpen(state, me)
+  const dream = dreamOf(state, me)
   const parts: Record<SheetTab, () => ReactNode> = {
     Accounts: () => <Accounts state={state} me={me} act={act} busy={busy} />,
     Cash: () => <CashChanges moves={me.cashMoves ?? []} />,
+    'Your dream': () => dream && me.dreamLife && <DreamPage dream={dream} life={me.dreamLife} />,
     Borrowing: () => <Borrowing state={state} me={me} canBank={canBank} act={act} busy={busy} />,
     'Pension and cover': () => <PensionAndCover state={state} me={me} canBank={canBank} act={act} busy={busy} />,
     Reputation: () => me.fame && <ReputationStory fame={me.fame} goodwill={me.goodwill} standing={me.standing} />,

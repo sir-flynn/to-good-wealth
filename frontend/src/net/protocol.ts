@@ -11,6 +11,7 @@ export type CardKind =
   | 'company' | 'payday' | 'venture' | 'visit' | 'dream' | 'approach' | 'residency' | 'meeting' | 'publicity' | 'letter' | 'problem' | 'craze'
   | 'tax' // a letter from the Ministry of Brown Envelopes, or somebody with an idea about tax
   | 'hobby' // somebody asks them along to something
+  | 'favour' // something their dream asks
   | 'repair' | 'casino' | 'car' | 'last' // the last is what becomes of what a player built
 
 export type PlaceCategory = 'restaurant' | 'hotel' | 'bar' | 'club' | 'harbour' | 'airfield' | 'store' | 'landmark'
@@ -58,6 +59,28 @@ export interface Dream {
   lng: number
   /** Today's price, while it is lower and somebody could still buy it. */
   now?: number
+  /** A day in the life that goes with it. Missing, like the next, from an older server. */
+  day?: string
+  /** What it does for whoever has it. */
+  brings?: string
+}
+
+/** What a dream does for whoever has it. None of it counts as something they own. */
+export interface DreamLife {
+  paydays: number // since they bought it
+  pays?: number // at each payday for now, or below zero what it costs. Part of their finances, and never of outerIncome
+  paysFor?: string
+  money?: number // so far: brought in, or not spent
+  points?: number // so far, on their reputation
+  news?: string // until they next roll
+  did: { turn: number; text: string; money?: number; points?: number }[] // the last few things, newest last
+  soon: DreamSoon[] // first whatever waits until it is needed, then the soonest
+}
+
+export interface DreamSoon {
+  in?: number // paydays away. Without it, it waits until it is needed
+  left?: number // how often, where that is counted
+  text: string
 }
 
 export interface Space {
@@ -308,6 +331,7 @@ export interface Player {
   car?: { ticking?: boolean; lesson?: string }
   hobby?: Hobby
   hobbyNews?: string // the latest of its story, until they next roll
+  dreamLife?: DreamLife // from the day they buy their dream
   learnt?: Learnt[] // from hobbies, to be used once
   /** In The Grind, from the first income that nobody has taxed. */
   ministry?: Ministry
@@ -582,7 +606,7 @@ export interface Suit {
   }
 }
 
-export type GiftKind = 'weekend' | 'builder' | 'garden'
+export type GiftKind = 'weekend' | 'builder' | 'garden' | 'seat'
 
 /** From one player to another. It is never money. */
 export interface Gift {
@@ -750,7 +774,7 @@ export interface Card {
   /** Somebody new. */
   partner?: Partner
   /** A brush with the public. How it went is sent only once the player has answered. */
-  publicity?: { answers: string[]; costs?: number[]; problem?: Problem; outcome?: Outcome }
+  publicity?: { answers: string[]; costs?: number[]; problem?: Problem; outcome?: Outcome; struck?: number /* a wrong answer, crossed out by their dream. It cannot be given */; absent?: number /* the answer that nobody is in, from the same */ }
   /** Whose problem would grow if the player said yes to this property, business or stake. */
   lifts?: { name: string; size: number }
   /** A turn of fame. How it went is sent only once the player has answered, with `answer`. A `done` before then stops there. */
@@ -770,6 +794,10 @@ export interface Card {
   casino?: CasinoCard
   car?: Mending
   hobby?: HobbyCard
+  /** Something their dream asks, answered with `answer`. */
+  favour?: Mending
+  /** What their dream has done about this card. */
+  help?: string
   from?: 'ministry' // a letter with its seal. Whether it is a real one is for its reader to judge. An adviser has none
   stamp?: LetterStamp // on such a letter
   aside?: string // what somebody else has to say about it
@@ -786,7 +814,7 @@ export interface Mending {
   answers: string[]
   costs: number[]
   notes?: string[] // what each would mean, where a price does not say it
-  outcome?: { chosen: number /* -1 for not answering */; result: 'mended' | 'wasted' | 'worse' | 'sent' | 'time' | 'late' | 'kept' | 'advised' /* the last five are for tax */ | 'joined' | 'left' /* a hobby */ | ''; text: string; paid?: number }
+  outcome?: { chosen: number /* -1 for not answering */; result: 'mended' | 'wasted' | 'worse' | 'sent' | 'time' | 'late' | 'kept' | 'advised' /* the last five are for tax */ | 'joined' | 'left' /* a hobby. The last is for a dream too */ | 'done' /* a dream */ | ''; text: string; paid?: number }
 }
 
 export type BetKind = 'even' | 'dozen' | 'number'
@@ -1159,7 +1187,7 @@ export type GameAction =
   | { type: 'quickSale'; holdingId: string; qty?: number }
   | { type: 'sue' | 'forgive'; ref: string } // the grounds
   | { type: 'plead'; ref: string; option: 0 | 1 | 2 } // a case: settle, say sorry or fight
-  | { type: 'gift'; toId: string; option: 0 | 1 | 2; ref?: string } // a weekend at a place, a builder, or an ornament for the garden
+  | { type: 'gift'; toId: string; option: 0 | 1 | 2 | 3; ref?: string } // a weekend at a place, a builder, an ornament for the garden, or a seat at the stadium
   | { type: 'receive'; ref: string; option: 0 | 1 } // keep a gift, or send it back
   | { type: 'buyDream' } // once it is reserved, from anywhere
   | { type: 'callTime' } // ask the table to agree on a last few rounds or, for the last person left, go straight to the end

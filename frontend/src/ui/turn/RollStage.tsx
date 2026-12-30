@@ -6,6 +6,7 @@ import { ButtonRow } from '../common/ButtonRow'
 import text from '../common/text.module.css'
 import { CallTime } from '../closing/CallTime'
 import { CourtNews } from '../court/CourtNews'
+import { DreamLifeNews } from '../dream/DreamLifeNews'
 import { FameNews } from '../fame/FameNews'
 import { FlyButton } from '../hobby/FlyButton'
 import { HobbyNote } from '../hobby/HobbyNote'
@@ -81,6 +82,7 @@ export function RollStage({ me, state, act, busy }: Props) {
     >
       {borrowed && <p className={text.quiet}>{borrowed}</p>}
       {me.hobbyNews && <p className={text.body}>{me.hobbyNews}</p>}
+      <DreamLifeNews me={me} />
       <Decisions state={state} me={me} act={act} busy={busy} />
       <HiddenAsked act={act} busy={busy} />
       <SleepingNews act={act} busy={busy} />

@@ -1,0 +1,15 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.list li {
+  line-height: 1.4;
+}
+
+.gain {
+  display: block;
+  color: var(--soft);
+  font-size: 15px;
+}

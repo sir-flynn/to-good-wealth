@@ -9,7 +9,7 @@ import { canFix } from './rates'
 export type DecisionKind = 'suit' | 'gift' | 'grounds' | 'tax' | 'vat' | 'dream' | 'door' | 'cover' | 'rate' | 'stay' | 'hobby' | 'partner'
 
 /** News that takes some reading: a first turn in The Good Life or in the public eye, something in the papers, a brown envelope, or the end of a hobby's story with something to settle about it. */
-const hasNews = (state: GameState, me: Player) => me.escapedTurn === state.turnNo || justKnown(state, me) || Boolean(me.fame?.news) || Boolean(me.ministry?.news) || Boolean(me.vat?.news) || Boolean(me.taxes?.news) || Boolean(me.hobbyNews) && hobbyJustDone(me)
+const hasNews = (state: GameState, me: Player) => me.escapedTurn === state.turnNo || justKnown(state, me) || Boolean(me.fame?.news) || Boolean(me.ministry?.news) || Boolean(me.vat?.news) || Boolean(me.taxes?.news) || Boolean(me.dreamLife?.news) || Boolean(me.hobbyNews) && hobbyJustDone(me)
 
 /** More than one thing to settle, a case to answer, or news about this player. See useCrowded for how a case ended, and for news about everybody. */
 export const isCrowded = (state: GameState, me: Player) =>

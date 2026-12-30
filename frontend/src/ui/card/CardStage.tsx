@@ -86,6 +86,7 @@ export function CardStage({ card, state, me, act, busy }: Props) {
         </div>
       ) : !(card.residency && !card.taken) && !(sunk && unwanted) && <PriceLine card={card}>{check}</PriceLine>}
       <SavedNote card={card} legacy={state.legacy} watching={watching} />
+      {card.help && <p className={mine ? text.note : text.quiet}>{watching ? `${watching} was told: “${card.help}”` : card.help}</p>}
       <CoverNote card={card} mine={mine} />
       <MonthlyLine card={card} watching={watching} />
       {card.kind === 'company' && moves.accept && <p className={text.quiet}>{stageReward(card, me)}</p>}

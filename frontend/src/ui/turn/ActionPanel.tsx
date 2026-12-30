@@ -11,6 +11,7 @@ import { useDreamNews } from '../closing/useDreamNews'
 import { useMoreBelow } from '../common/useMoreBelow'
 import { LegacyNews } from '../craze/LegacyNews'
 import { useLegacyNews } from '../craze/useLegacyNews'
+import { FromNowOn } from '../dream/FromNowOn'
 import { LetterStage } from '../letter/LetterStage'
 import { openDecisions } from '../logic/decisions'
 import { mendingOf } from '../logic/mending'
@@ -73,6 +74,7 @@ export function ActionPanel({ state, me, moving }: Props) {
       <div ref={content} className={styles.content} data-more={more || undefined}>
         {stage === 'paused' && pause && <Paused state={state} pause={pause} myId={me.id} />}
         {stage !== 'card' && !buyer && !started && !legacy && missed}
+        {stage === 'dream' && buyer === me && <FromNowOn state={state} me={me} />}
         {stage === 'dream' && buyer && <DreamNews state={state} me={me} buyer={buyer} busy={busy} onCarryOn={carryOn} />}
         {stage === 'clock' && <ClockNews state={state} me={me} onCarryOn={readClock} />}
         {stage === 'legacy' && legacy && <LegacyNews legacy={legacy} me={me} onCarryOn={readLegacy} />}
