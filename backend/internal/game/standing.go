@@ -47,6 +47,14 @@ func nameFor(reputation int) string {
 // called reports whether this is the name a player has. Nobody has one in The Grind.
 func (p *Player) called(name string) bool { return p.Standing != nil && p.Standing.Name == name }
 
+// repute is what people make of a player, or nothing for somebody nobody knows.
+func (p *Player) repute() int {
+	if p.Fame == nil {
+		return 0
+	}
+	return p.Fame.Reputation
+}
+
 // adjust moves a reputation, and the name that goes with it.
 func (g *Game) adjust(p *Player, change int) {
 	p.Fame.Reputation = min(topReputation, max(0, p.Fame.Reputation+change))

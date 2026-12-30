@@ -14,76 +14,17 @@ func calls(t *testing.T, players int) (*Game, *Player) {
 	return g, p
 }
 
-func TestTheCountdownHasAFixedLength(t *testing.T) {
-	for players, rounds := range map[int]int{2: 10, 3: 9, 4: 9, 5: 8, 6: 8} {
-		g := table(t, players)
-		p := current(g)
-		winDream(g, p)
-		g.startClosing(closingDream, p.ID, g.fullRounds()+1)
-		c := g.state.Closing
-		equal(t, "this round and then", c.Left-1, rounds)
-		equal(t, "in all", c.Total, c.Left)
-		equal(t, "whose", c.FirstID, p.ID)
-		played := 0
-		for g.inPlay() {
-			if played == 3 { // it used to be over sooner once everybody was out
-				for _, p := range g.state.Players {
-					sendOut(p, 0)
-				}
-			}
-			g.closeRound()
-			played++
-		}
-		equal(t, "played", played, rounds+1)
-		equal(t, "left at the end", c.Left, 0)
-	}
-}
-
-func TestTheCountdownStartsOnce(t *testing.T) {
+func TestTheLastLapIsCalledOnce(t *testing.T) {
 	g := table(t, 3)
 	p := current(g)
-	g.startClosing(closingCalled, "", 7)
+	g.startClosing(closingCalled, "")
+	equal(t, "this round and one more", g.state.Closing.Left, 2)
 	g.closeRound()
-	g.startClosing(closingDream, p.ID, 11)
-	equal(t, "still", g.state.Closing.Left, 6)
+	g.startClosing(closingFlag, p.ID)
+	equal(t, "still", g.state.Closing.Left, 1)
 	equal(t, "and nobody's", g.state.Closing.FirstID, "")
-}
-
-func TestAGameWithNoDreamsEndsAllTheSame(t *testing.T) {
-	g := table(t, 2)
-	g.round = lateRound - 2
-	turnTo(g, g.state.Players[1])
-	turnTo(g, g.state.Players[0]) // the first seat again, so round 64 is over
-	equal(t, "not yet", g.state.Closing == nil, true)
-	turnTo(g, g.state.Players[1])
-	turnTo(g, g.state.Players[0])
-	c := g.state.Closing
-	equal(t, "why", c.Why, closingLate)
-	equal(t, "rounds, counting this one", c.Left, roundsForTwo)
-	equal(t, "whose", c.FirstID, "")
-}
-
-func TestTheStagesOfTheCountdown(t *testing.T) {
-	g := table(t, 2)
-	sendOut(g.state.Players[0], 0)
-	g.startClosing(closingLate, "", 6)
-	told := func() string { return g.state.Happenings[len(g.state.Happenings)-1].Kind }
-	for _, stage := range []struct {
-		left         int
-		door, sealed bool
-		kind         string
-	}{{5, true, false, saysDoorOpen}, {4, true, false, saysDoorOpen}, {3, true, false, saysDoorOpen}, {2, true, true, saysSealed}, {1, true, true, saysLastRound}} {
-		g.closeRound()
-		g.takeStock(g.state.TurnID)
-		c := g.state.Closing
-		equal(t, "left", c.Left, stage.left)
-		equal(t, "door", c.Door, stage.door)
-		equal(t, "sealed", c.Sealed, stage.sealed)
-		equal(t, "told", told(), stage.kind)
-	}
-	sendOut(g.state.Players[1], 0)
-	g.countDown()
-	equal(t, "nobody is left to use the door", g.state.Closing.Door, false)
+	equal(t, "told", g.state.Happenings[len(g.state.Happenings)-1].Kind, saysLastRound)
+	equal(t, "over", g.closeRound(), true)
 }
 
 func TestCallingTime(t *testing.T) {
@@ -96,7 +37,7 @@ func TestCallingTime(t *testing.T) {
 	refused(t, g.Apply(second.ID, Action{Type: "vote"}))
 	equal(t, "not yet", g.state.Closing == nil, true)
 	do(t, g, third, Action{Type: "vote"})
-	equal(t, "six rounds after this one", g.state.Closing.Left, 7)
+	equal(t, "this round and one more turn each", g.state.Closing.Left, 2)
 	equal(t, "why", g.state.Closing.Why, closingCalled)
 	equal(t, "answered", g.state.Call == nil, true)
 	equal(t, "everybody has points", len(g.state.Scores), 3)
@@ -154,10 +95,12 @@ func TestNobodyHoldsAVoteOpen(t *testing.T) {
 	})
 }
 
-func TestTheFirstDreamSettlesAVote(t *testing.T) {
+func TestTheFlagSettlesAVote(t *testing.T) {
 	g, p := calls(t, 2)
-	winDream(g, p)
-	g.startClosing(closingDream, p.ID, 11)
+	reachFlag(g, p)
+	g.takeStock(p.ID)
+	g.lookForTarget()
+	equal(t, "called", g.state.Closing.Why, closingFlag)
 	equal(t, "nothing left to ask", g.state.Call == nil, true)
 	refused(t, g.Apply(after(g, p).ID, Action{Type: "vote"}))
 }
@@ -167,7 +110,7 @@ func TestTheLastPersonMayGoStraightToTheEnd(t *testing.T) {
 	must(t, g.Start("p0"))
 	p := g.player("p0")
 	ready(g, p)
-	g.startClosing(closingLate, "", 9)
+	g.startClosing(closingLate, "")
 	g.takeStock("p0")
 	equal(t, "not somebody who began alone with bots", g.state.Closing.Skip, false)
 	g.after.leavers = []leaver{{id: "x", name: "Ann"}}
@@ -183,18 +126,11 @@ func checkEnding(t *testing.T, g *Game) {
 	t.Helper()
 	s := g.state
 	if c := s.Closing; c != nil && g.inPlay() {
-		if c.Left < 1 || c.Left > c.Total || c.Sealed != (c.Left <= sealedRounds) || c.Door && c.Left > doorRounds || s.Encore != nil || s.Call != nil {
-			t.Fatalf("impossible countdown: %+v", c)
-		}
-		if c.Sealed == (len(s.Scores) > 0) {
-			t.Fatalf("sealed is %t, with %d scores on the table", c.Sealed, len(s.Scores))
-		}
-		for _, p := range s.Players {
-			if (p.mine.Score != nil) != c.Sealed {
-				t.Fatalf("%s should be told their own points only while they are sealed", p.ID)
-			}
+		if c.Left < 1 || c.Left > c.Total || s.Encore != nil || s.Call != nil {
+			t.Fatalf("impossible last lap: %+v", c)
 		}
 	}
+	checkRace(t, g)
 	if v := s.Call; v != nil && (g.player(v.ByID) == nil || len(v.Waiting) == 0) {
 		t.Fatalf("a question nobody has to answer: %+v", v)
 	}

@@ -70,7 +70,7 @@ func TestBuyingAReservedDreamFromAnywhere(t *testing.T) {
 	equal(t, "cash", p.Cash, 0)
 	equal(t, "they have not moved", p.Pos, 1)
 	equal(t, "and can still roll", g.state.Phase, phaseRoll)
-	equal(t, "the clock has started", g.state.Closing.FirstID, p.ID)
+	equal(t, "and nothing ends for it", g.state.Closing == nil, true)
 	h := lastOf(t, g, saysDreamBought)
 	equal(t, "where it stands", *h.Space, g.plotOf(p.DreamID))
 	equal(t, "what was paid", h.Amount, rest)
@@ -103,7 +103,7 @@ func TestABotReservesAndBuys(t *testing.T) {
 	equal(t, "buys it from anywhere", g.BotAction(p.ID).Type, "buyDream")
 }
 
-// The first landing after the dream is like anybody else's, so a venue can still be bought and another payday still counts.
+// The first landings after the dream are like anybody else's, so a venue can still be bought and another payday still counts.
 func TestTheGoodLifeGoesOnAfterTheDream(t *testing.T) {
 	g := table(t, 2)
 	p := known(t, g, styleBuilder)
@@ -112,7 +112,9 @@ func TestTheGoodLifeGoesOnAfterTheDream(t *testing.T) {
 	equal(t, "a venue", g.state.Card.Kind, kindVenture)
 	do(t, g, p, Action{Type: "buy"})
 	equal(t, "theirs", g.state.Outer[p.Pos].OwnerID, p.ID)
-	g.landOuter(p, 0)
+	for range publicEvery - 1 {
+		g.landOuter(p, 0)
+	}
 	equal(t, "then the press", g.state.Card.Kind, kindPublicity)
 }
 

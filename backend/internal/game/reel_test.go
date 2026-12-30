@@ -177,7 +177,7 @@ func (r *reel) buyTheDream(t *testing.T, m *moments) {
 	// So that the problem is the one the reel tells, and comes before the event does.
 	r.rival.SkipTurns, r.you.faced, r.you.landings = 0, []string{"check-in", "two-weddings", "the-sheets"}, 1
 	asked, shut := false, false
-	for r.inPlay() {
+	for r.inPlay() && r.state.TurnNo <= 2*simTurnsPerPlayer {
 		id := r.Pending()[0]
 		must(t, r.Apply(id, r.BotAction(id)))
 		if card := r.state.Card; !asked && card.isProblem() && card.unanswered() && r.state.TurnID == r.you.ID {

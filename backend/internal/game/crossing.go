@@ -16,13 +16,13 @@ const (
 func (g *Game) escapeIfFree(p *Player) {
 	p.Carried, p.mine.Arrival = nil, "" // by now they have had a whole turn to read it
 	if p.Ring == ringInner && p.Finances.Passive > p.Finances.Expenses {
-		g.crossOver(p, 0)
+		g.crossOver(p)
 	}
 }
 
 // crossOver takes a player and all they own out of The Grind. Nothing is sold or paid out: the first payday is an ordinary one, and what
-// they borrowed comes out of it. Somebody who walks out by the open door gets at least so much that day, whatever their things pay.
-func (g *Game) crossOver(p *Player, atLeast int) {
+// they borrowed comes out of it.
+func (g *Game) crossOver(p *Player) {
 	p.deeds.kinds = p.kindsOwned()
 	vat := p.leaveVAT()
 	p.Cover = p.paidUpCover()
@@ -35,10 +35,14 @@ func (g *Game) crossOver(p *Player, atLeast int) {
 	for i := range p.Holdings {
 		p.Holdings[i].carry(g.priceToday(&p.Holdings[i]), become)
 	}
+	p.carryComebacks()
+	if g.firstOut == 0 {
+		g.firstOut = g.state.Race.Round
+	}
 	p.dropLoan(homeLoanID) // the years at the gate paid it off
 	p.Ring, p.Pos, p.EscapedTurn = ringOuter, 0, g.state.TurnNo
 	p.refresh()
-	first := max(p.OuterIncome, atLeast)
+	first := p.OuterIncome
 	p.pay(first, "First payday in The Good Life")
 	g.settleLoans(p, first)
 	g.settleTax(p, vat.owed)
@@ -50,12 +54,7 @@ func (g *Game) crossOver(p *Player, atLeast int) {
 	}
 	p.leaveCar()
 	p.refresh()
-	if p.kept != nil {
-		p.fixKept() // they came out in the last round, after everybody else had been counted
-	}
-	if !p.walked { // which has been said
-		g.log(p.ID, fmt.Sprintf("%s has escaped The Grind.", p.Name))
-	}
+	g.log(p.ID, fmt.Sprintf("%s has escaped The Grind.", p.Name))
 	g.becomeKnown(p)
 	g.tell(Happening{Kind: saysArrived, PlayerID: p.ID, Amount: first})
 	for _, h := range p.Holdings {
@@ -131,8 +130,8 @@ func (g *Game) carrySales(p *Player) {
 	}
 }
 
-// settleLoans pays off everything still owed out of the first payday, pound for pound. That covers it for anybody who earned their way out,
-// whose passive income beats their tax, living costs and payments. Whoever took the open door pays what they can, and is let off the rest.
+// settleLoans pays off everything still owed out of the first payday, pound for pound. That covers it, since the passive income of anybody who
+// leaves beats their tax, living costs and payments.
 func (g *Game) settleLoans(p *Player, first int) {
 	p.Carried = &Carried{Paid: first, Loans: []string{}}
 	for _, l := range p.Loans {
@@ -185,6 +184,7 @@ func (g *Game) outerPayday(p *Player) int {
 		why = "Short payday"
 	}
 	cut := g.worldCut(p)
+	p.haveHeldOn()
 	p.pay(flow, why)
 	_, because := owesGuests(g, p)
 	g.worldTakes(p, cut, because)

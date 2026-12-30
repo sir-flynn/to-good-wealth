@@ -7,66 +7,82 @@ import (
 )
 
 const (
-	freedomPoints = 20
-	stampPoints   = 3
-	dreamPoints   = 60 // for any dream. Points by price made the cheap ones, which need the most stamps, win half as often as the dear ones
+	freedomPoints  = 10
+	dreamPoints    = 30 // for any dream. Points by price made the cheap ones win half as often as the dear ones
+	landmarkPoints = 5  // for each part of something built for everybody. The Plain Bill is one
 
-	keptEach = 25_000 // of each payday, from things owned
-	keptMost = 30
+	nameStep      = 10 // of reputation above what everybody starts with, for each step of points
+	namePoints    = 5
+	doubtedPoints = -5
 )
 
-// dreamCome gives a player their dream, for what they have just paid. The first one to be bought starts the clock on the end of the game.
+// rungs are what the businesses, properties and hotels somebody owns have to pay each payday for each five points. Every second one is about
+// twice as much as the last but one.
+var rungs = []int{180_000, 250_000, 350_000, 500_000, 700_000, 1_000_000, 1_400_000, 2_000_000, 2_800_000}
+
+const rungPoints = 5
+
+// dreamCome gives a player their dream, for what they have just paid.
 func (g *Game) dreamCome(p *Player, paid int) {
 	s := &g.state
-	p.DreamTurn = s.TurnNo
+	p.DreamTurn, g.dreamt = s.TurnNo, true
 	g.settleCraze(p)
 	g.becomeKnown(p)
 	g.log(p.ID, fmt.Sprintf("%s bought %s.", p.Name, g.dream(p.DreamID).Name))
 	g.tell(Happening{Kind: saysDreamBought, PlayerID: p.ID, Space: at(g.plotOf(p.DreamID)), Amount: paid})
-	g.startClosing(closingDream, p.ID, g.fullRounds()+1)
+	g.cheapenDreams()
 }
 
 func (p *Player) score(g *Game) Score {
-	s := Score{PlayerID: p.ID, Name: p.Name, Stamps: len(p.Stamps) * stampPoints, DreamWorth: dreamPoints, DreamTurn: p.DreamTurn, Kept: p.keeps()}
+	s := Score{
+		PlayerID: p.ID, Name: p.Name, DreamWorth: dreamPoints, DreamTurn: p.DreamTurn,
+		Empire: rungsAt(p.empire()) * rungPoints, Comebacks: p.cameBack(),
+	}
 	if p.Ring == ringOuter {
 		s.Freedom = freedomPoints
-		if p.walked {
-			s.Freedom = walkPoints
-		}
 	}
 	if p.hasDream() {
-		s.Dream = s.DreamWorth
+		s.Dream = dreamPoints
 	}
 	if p.Fame != nil {
-		s.Reputation, s.Style = p.Fame.Reputation, p.Fame.Name
+		s.Reputation, s.Style = pointsForName(p.Fame.Reputation), p.Fame.Name
 	}
 	if l := g.state.Legacy; l != nil && l.ByID == p.ID {
-		s.Lasting = legacyPoints
+		s.Landmarks = landmarkPoints
 	}
-	s.Total = s.Freedom + s.Stamps + s.Dream + s.Reputation + s.Lasting + s.Kept
+	s.Total = max(0, s.Freedom+s.Dream+s.Empire+s.Reputation+s.Landmarks+s.Comebacks)
 	return s
 }
 
-// keeps is the points for what carries on without its owner. A pension is not something they own, and stops with them.
-func (p *Player) keeps() int {
-	switch {
-	case p.Ring != ringOuter:
+// empire is what the businesses, properties and hotels of somebody in The Good Life pay each payday. Shares, a pension and cash are not
+// something they run.
+func (p *Player) empire() int {
+	if p.Ring != ringOuter {
 		return 0
-	case p.kept != nil:
-		return *p.kept
 	}
 	pays := 0
 	for _, h := range p.Holdings {
-		pays += h.Cashflow
+		if h.Kind != kindShares {
+			pays += h.Cashflow
+		}
 	}
-	return min(keptMost, max(0, pays)/keptEach)
+	return pays
 }
 
-// fixKept counts what carries on once and for all, so that nobody gains by buying on their last turn.
-func (p *Player) fixKept() {
-	p.kept = nil
-	points := p.keeps()
-	p.kept = &points
+// rungsAt is how many rungs somebody whose empire pays this much stands on.
+func rungsAt(pays int) int {
+	n := 0
+	for n < len(rungs) && pays >= rungs[n] {
+		n++
+	}
+	return n
+}
+
+func pointsForName(reputation int) int {
+	if reputation < doubtedBelow {
+		return doubtedPoints
+	}
+	return max(0, reputation-startReputation) / nameStep * namePoints
 }
 
 // placed is a player with their points, for putting everybody in order.
@@ -84,9 +100,8 @@ var decisions = []struct {
 	compare func(a, b placed) int
 }{
 	{"total", func(a, b placed) int { return cmp.Compare(b.Total, a.Total) }},
-	{"reputation", func(a, b placed) int { return cmp.Compare(b.Reputation, a.Reputation) }},
 	{"dream", func(a, b placed) int { return cmp.Compare(a.p.dreamOrder(), b.p.dreamOrder()) }},
-	{"kept", func(a, b placed) int { return cmp.Compare(b.Kept, a.Kept) }},
+	{"kept", func(a, b placed) int { return cmp.Compare(b.p.empire(), a.p.empire()) }},
 	{"cash", func(a, b placed) int { return cmp.Compare(b.p.savings(), a.p.savings()) }},
 }
 
@@ -113,16 +128,19 @@ func (g *Game) standings() []placed {
 	return order
 }
 
-// parts are what a total is made of, in the order it is counted.
-var parts = []struct {
+// part is one source of points, by its name in Score.
+type part struct {
 	name   string
 	points func(s Score) int
-}{
+}
+
+// parts are what a total is made of, in the order it is counted.
+var parts = []part{
 	{"freedom", func(s Score) int { return s.Freedom }},
-	{"stamps", func(s Score) int { return s.Stamps }},
 	{"dream", func(s Score) int { return s.Dream }},
-	{"kept", func(s Score) int { return s.Kept }},
-	{"lasting", func(s Score) int { return s.Lasting }},
+	{"kept", func(s Score) int { return s.Empire }},
+	{"lasting", func(s Score) int { return s.Landmarks }},
+	{"comebacks", func(s Score) int { return s.Comebacks }},
 	{"reputation", func(s Score) int { return s.Reputation }},
 }
 
@@ -145,21 +163,13 @@ func decided(order []placed) string {
 	return by
 }
 
-// keepScore puts everybody's points on the table from the moment the end is in sight. While they are sealed, each player hears only of
-// their own, and nobody is told who is ahead.
+// keepScore puts everybody's points on the table, from the first turn to the last. There are none while a table plays on after the end.
 func (g *Game) keepScore() {
 	s := &g.state
-	if s.Closing == nil || !g.inPlay() {
+	if s.Encore != nil || !g.inPlay() {
 		return
 	}
 	s.Scores = []Score{}
-	if s.Closing.Sealed {
-		for _, p := range s.Players {
-			own := p.score(g)
-			p.mine.Score = &own
-		}
-		return
-	}
 	for _, at := range g.standings() {
 		s.Scores = append(s.Scores, at.Score)
 	}

@@ -126,7 +126,7 @@ func (g *Game) firstLetter(p *Player) {
 	}
 	p.Ministry = &Ministry{Free: facts.Allowance.Value, Rate: rate, DueIn: returnEvery}
 	p.Ministry.news(content().tax.First)
-	p.post.last = g.state.TurnNo
+	p.post.last = g.turnsTaken()
 	g.tell(Happening{Kind: saysTaxLetter, PlayerID: p.ID, Result: letterReal})
 }
 
@@ -201,7 +201,7 @@ func (g *Game) fallDue(p *Player) {
 	m, words := p.Ministry, content().tax
 	due, untaxed := m.ToCome, m.Untaxed
 	m.DueIn, m.ToCome, m.Untaxed, m.announced = returnEvery, 0, 0, false
-	p.post.last, p.post.untaxed = g.state.TurnNo, untaxed
+	p.post.last, p.post.untaxed = g.turnsTaken(), untaxed
 	switch {
 	case due == 0:
 		if untaxed > 0 {

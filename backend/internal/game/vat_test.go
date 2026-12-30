@@ -387,7 +387,7 @@ func TestSplittingIsUsuallyFound(t *testing.T) {
 func TestVATIsSettledAtTheCrossing(t *testing.T) {
 	leave := func(p *Player, g *Game) (paid int) {
 		p.Ministry.Pot = 0
-		g.crossOver(p, 0)
+		g.crossOver(p)
 		checkVAT(t, p)
 		equal(t, "registered on the way in", p.Holdings[0].Cashflow, 166_000)
 		equal(t, "the first payday", p.Carried.Paid, 166_000)
@@ -417,12 +417,12 @@ func TestVATIsSettledAtTheCrossing(t *testing.T) {
 
 	g, p = splitUp(t, 0)
 	p.Holdings = []Holding{}
-	g.crossOver(p, 0)
+	g.crossOver(p)
 	equal(t, "with no business there is nothing to hide", p.hides() || p.mine.Arrival != "" || p.Carried.VAT != "", false)
 
 	g = table(t, 2)
 	p = trading(t, g, 20_000, 2_000)
-	g.crossOver(p, 0)
+	g.crossOver(p)
 	equal(t, "nothing changes for anybody else", p.Holdings[0].Cashflow, 200_000)
 	equal(t, "and nothing is said", p.Carried.VAT, "")
 }

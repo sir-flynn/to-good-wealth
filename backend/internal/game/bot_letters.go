@@ -1,7 +1,7 @@
 package game
 
-// botLetter reads a letter rightly two times in three. It pays for one it believes while nobody has their dream yet, unless that would
-// put off its own.
+// botLetter reads a letter rightly two times in three. It pays for one it believes until the last lap is called, unless that would put
+// off its dream.
 func (g *Game) botLetter(p *Player) Action {
 	believed := g.letter.real == (g.rng.IntN(3) > 0)
 	cost := g.state.Card.Publicity.Costs[answerRight]

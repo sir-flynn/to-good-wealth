@@ -63,10 +63,10 @@ func (g *Game) taxLetter(p *Player) bool {
 		return false
 	}
 	id := pick(g, could)
-	p.post.had, p.post.last = append(p.post.had, id), g.state.TurnNo
+	p.post.had, p.post.last = append(p.post.had, id), g.turnsTaken()
 	switch id {
 	case leaflet:
-		p.post.leaflet = g.state.TurnNo
+		p.post.leaflet = g.turnsTaken()
 		due, _ := g.billCost(c.Receipts.Cost)
 		g.show(p, Card{Kind: kindTax, Title: c.Receipts.Title, Body: c.Receipts.Body, Tax: &Mending{Answers: c.Receipts.Answers, Costs: []int{due, 0}}})
 		g.tell(Happening{Kind: saysTaxLetter, PlayerID: p.ID, Result: letterReal})

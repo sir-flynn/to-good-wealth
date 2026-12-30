@@ -156,6 +156,7 @@ func (g *Game) freshStartIfSunk(p *Player) {
 	if p.Ring == ringOuter || !sunk() { // there is no fresh start from The Good Life
 		return
 	}
+	g.wentBroke(p)
 	fresh := &FreshStart{Sold: make([]string, 0, len(p.Holdings)), Cash: content().profession(p.Profession).Savings, Dear: p.dearOwed()}
 	g.tell(Happening{Kind: saysFreshStart, PlayerID: p.ID})
 	for i := range p.Holdings {

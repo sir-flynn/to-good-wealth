@@ -213,6 +213,7 @@ type borrowing struct {
 func live(t *testing.T, seed uint64, use bankUser) borrowing {
 	t.Helper()
 	g := newBotGame(t, seed, 4)
+	g.state.Race.HeadStart = false // it shortens The Grind so much that no way of borrowing makes a difference to speed
 	must(t, g.Start("p0"))
 	p, out := g.player("p0"), borrowing{}
 	for g.inPlay() && p.Ring == ringInner && g.state.TurnNo < 4*simTurnsPerPlayer {

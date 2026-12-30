@@ -21,6 +21,7 @@ func (g *Game) innerPayday(p *Player) int {
 	month := g.monthOfCover(p)
 	flow, till := month.Cashflow, p.vatInTill()
 	defer g.agePension(p, true, month.Pension)
+	p.haveHeldOn()
 	g.tallyDeal(p)
 	p.notePayday()
 	p.tallyDear()

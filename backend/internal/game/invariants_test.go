@@ -149,7 +149,7 @@ func randomAction(rng *rand.Rand, g *Game, id string) Action {
 	numbers := []int{0, 1, 2, 3, 5, 10, 1_000, 2_000, 10_000, -1, -1_000, 1<<63 - 1, -1 << 63}
 	number := func() int { return numbers[rng.IntN(len(numbers))] }
 	a := Action{
-		Type: pick("roll", "choose", "buy", "sell", "borrow", "repay", "invest", "divest", "insure", "settle", "haggle", "check", "fix", "remortgage", "pension", "checkout", "marry", "part", "answer", "done", "steal", "improve", "quickSale", "plead", "sue", "sue", "forgive", "gift", "quickSale", "vote", "carryOn", "bet", "goNow", "goNow", "lastChoice", "stopHere", "watched", "buyDream", "setAside", "sendReturn", "registerVat", "tellMinistry", "comeHome"),
+		Type: pick("roll", "choose", "buy", "sell", "borrow", "repay", "invest", "divest", "insure", "settle", "haggle", "check", "fix", "remortgage", "pension", "checkout", "marry", "part", "answer", "done", "steal", "improve", "quickSale", "plead", "sue", "sue", "forgive", "gift", "quickSale", "vote", "carryOn", "bet", "lastChoice", "stopHere", "watched", "buyDream", "setAside", "sendReturn", "registerVat", "tellMinistry", "comeHome"),
 		Dice: rng.IntN(5), Size: pick(sizeSmall, sizeBig, ""), Qty: number(), Amount: number(), Owed: number(),
 		Option: rng.IntN(6) - 1, LoanID: pick(bankLoanID, dearLoanID, taxLoanID, "car", "card", "yacht"),
 	}
@@ -245,7 +245,7 @@ func TestRandomPlayKeepsTheRules(t *testing.T) {
 			if seed%2 == 0 { // or most games would end with hardly anybody in The Good Life long enough to meet there
 				for _, p := range g.state.Players {
 					wellOff(p)
-					g.crossOver(p, 0)
+					g.crossOver(p)
 					for i := range p.Holdings {
 						p.Holdings[i].ID += "-" + p.ID
 					}
@@ -308,6 +308,10 @@ func TestIdlePlayersNeverBlockOrSpend(t *testing.T) {
 	g := newBotGame(t, 5, 3)
 	must(t, g.Start("p0"))
 	g.craze.struck = "p0"
+	began := map[string]bool{}
+	for _, h := range g.player("p0").Holdings {
+		began[h.ID] = true
+	}
 	for range 3_000 {
 		if !g.inPlay() {
 			return
@@ -319,7 +323,7 @@ func TestIdlePlayersNeverBlockOrSpend(t *testing.T) {
 			continue
 		}
 		must(t, g.Apply(id, g.IdleAction(id)))
-		if len(p.Holdings) > 0 || slices.ContainsFunc(p.Stamps, func(s Stamp) bool { return s.PlaceID == "" && s.Name != stampFamous }) {
+		if slices.ContainsFunc(p.Holdings, func(h Holding) bool { return !began[h.ID] }) || slices.ContainsFunc(p.Stamps, func(s Stamp) bool { return s.PlaceID == "" && s.Name != stampFamous }) {
 			t.Fatal("an absent player spent by choice")
 		}
 	}

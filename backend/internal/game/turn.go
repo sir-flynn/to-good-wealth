@@ -40,6 +40,7 @@ func (g *Game) takeStock(playerID string) {
 	g.markDown()
 	g.countCall()
 	g.countDown()
+	g.seeComebacks()
 	g.keepScore()
 }
 
@@ -133,8 +134,6 @@ func (g *Game) apply(playerID string, a Action) error {
 		return g.bet(p, a.Option, a.Qty, a.Amount)
 	case "callTime":
 		return g.callTime(p)
-	case "goNow":
-		return g.goNow(p)
 	case "lastChoice":
 		return g.lastChoice(p, a.Option)
 	case "done":
@@ -144,17 +143,28 @@ func (g *Game) apply(playerID string, a Action) error {
 }
 
 // beginTurn hands the turn to the player at index. Coming back to the first seat begins a new round.
-func (g *Game) beginTurn(index int) { g.handOver(index, false) }
+func (g *Game) beginTurn(index int) { g.handOver(index, false, false) }
+
+// endTurn is what follows a turn: another for the same player, if they have two a round, or the next player's.
+func (g *Game) endTurn() {
+	at := g.indexOf(g.state.TurnID)
+	if !g.second && g.goesAgain(g.state.Players[at]) {
+		g.handOver(at, true, true)
+		return
+	}
+	g.beginTurn(at + 1)
+}
 
 // handOver passes over anyone who is missing turns. When the first seat leaves in their own turn, the next player takes that seat in a
-// round which has already begun, and it must not be counted twice.
-func (g *Game) handOver(index int, begun bool) {
+// round which has already begun, and it must not be counted twice. Nor must it be when somebody has their second turn of a round.
+func (g *Game) handOver(index int, begun, second bool) {
+	g.lookForTarget()
 	s := &g.state
 	s.Card, s.Waiting, s.Passed = nil, []string{}, nil
 	if last := g.player(s.TurnID); last != nil {
 		last.seeBuyer(nil)
 	}
-	for ; ; index++ {
+	for {
 		newRound := index%len(s.Players) == 0 && s.TurnNo > 0 && !begun
 		begun = false
 		if newRound {
@@ -162,7 +172,9 @@ func (g *Game) handOver(index int, begun bool) {
 				return
 			}
 			s.CallIn = max(0, s.CallIn-1)
-			g.callLate()
+			s.Race.Round++
+			g.walkFlag()
+			g.untie()
 			g.playOn()
 			g.turnWorld()
 			g.publish()
@@ -172,7 +184,11 @@ func (g *Game) handOver(index int, begun bool) {
 		p := s.Players[index%len(s.Players)]
 		s.TurnID = p.ID
 		s.TurnNo++
-		g.dropCall(p.ID)
+		if g.second = second; second {
+			g.seconds++
+		} else {
+			g.dropCall(p.ID) // a second turn comes too soon for anybody to have answered
+		}
 		if p.SkipTurns == 0 {
 			s.Phase = phaseRoll
 			g.reviewCredit(p)
@@ -188,6 +204,11 @@ func (g *Game) handOver(index int, begun bool) {
 			return
 		}
 		g.passOver(p)
+		if second = !second && g.goesAgain(p); second {
+			begun = true
+		} else {
+			index++
+		}
 	}
 }
 
@@ -232,7 +253,7 @@ func (g *Game) stopWaitingFor(id string) {
 	s := &g.state
 	s.Waiting = slices.DeleteFunc(s.Waiting, func(w string) bool { return w == id })
 	if len(s.Waiting) == 0 && !g.askForReturn(g.player(s.TurnID)) && !g.askAboutVAT(g.player(s.TurnID)) && !g.askLast() {
-		g.beginTurn(g.indexOf(s.TurnID) + 1)
+		g.endTurn()
 	}
 }
 

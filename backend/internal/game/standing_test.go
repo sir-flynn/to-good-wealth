@@ -24,7 +24,7 @@ func TestANameComesWithTheGoodLife(t *testing.T) {
 	p := current(g)
 	equal(t, "nobody in The Grind has one", p.Fame == nil && p.Standing == nil, true)
 	wellOff(p)
-	g.crossOver(p, 0)
+	g.crossOver(p)
 	equal(t, "reputation", p.Fame.Reputation, startReputation)
 	equal(t, "name", p.Standing.Name, nameKnown)
 	equal(t, "without a dream", p.hasDream(), false)
@@ -37,7 +37,7 @@ func TestABadFameOfferIsRemembered(t *testing.T) {
 	g.becomeFamous(p)
 	p.Craze.Mark, p.Craze.Ended = silenceMark, crazeSilent
 	wellOff(p)
-	g.crossOver(p, 0)
+	g.crossOver(p)
 	equal(t, "reputation", p.Fame.Reputation, 30)
 	equal(t, "still known", p.Standing.Name, nameKnown)
 }

@@ -68,7 +68,7 @@ func insurable(b bill) bool {
 }
 
 // turnsSince is about how many turns of their own everybody has had since one of them.
-func (g *Game) turnsSince(turn int) int { return (g.state.TurnNo - turn) / len(g.state.Players) }
+func (g *Game) turnsSince(turn int) int { return (g.turnsTaken() - turn) / len(g.state.Players) }
 
 // carTrouble puts one of the two questions about a car on the table, in place of a bill.
 func (g *Game) carTrouble(p *Player) bool {
@@ -110,7 +110,7 @@ func (g *Game) settleCar(p *Player, chosen, does int) {
 		if engine {
 			w.dies, w.left = g.chance(carDiesPercent), g.between(carDiesFrom, carDiesBy)
 		} else {
-			w.putOff = g.state.TurnNo
+			w.putOff = g.turnsTaken()
 		}
 		return
 	}

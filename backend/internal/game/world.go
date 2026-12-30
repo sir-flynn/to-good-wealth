@@ -5,8 +5,10 @@ import (
 	"slices"
 )
 
-// One event a game touches everybody. Its rounds are counted from the start of the countdown.
+// One event a game touches everybody. Its rounds are counted from the first dream or, where that takes longer, from so many rounds after
+// somebody first left The Grind.
 const (
+	worldWaits   = 8
 	worldArrives = 3
 	worldEnds    = 6
 
@@ -41,7 +43,7 @@ type worldEvent struct {
 // turnWorld moves the event on at the start of a round.
 func (g *Game) turnWorld() {
 	s := &g.state
-	if s.Closing == nil && s.World == nil { // once begun, it runs its course even if the table plays on
+	if s.World == nil && !g.worldDue() { // once begun, it runs its course even if the table plays on
 		return
 	}
 	if s.World == nil {
@@ -54,13 +56,29 @@ func (g *Game) turnWorld() {
 	w.Left = max(0, w.Left-1)
 	switch w.round {
 	case worldArrives:
-		w.Phase, w.Body, w.Left, w.DreamOff = worldOn, w.event.On, worldEnds-worldArrives, worldDreamOff
-		g.log("", fmt.Sprintf("%s Dreams nobody has bought cost %d%% less from now on.", w.Body, w.DreamOff))
+		w.Phase, w.Body, w.Left = worldOn, w.event.On, worldEnds-worldArrives
+		g.log("", w.Body)
+		g.cheapenDreams()
 		g.billEverybody()
 	case worldEnds:
 		w.Phase, w.Body = worldOver, w.event.Over
 		g.log("", w.Body)
 	}
+}
+
+func (g *Game) worldDue() bool {
+	return g.state.Encore == nil && (g.dreamt || g.firstOut > 0 && g.state.Race.Round >= g.firstOut+worldWaits)
+}
+
+// cheapenDreams takes something off every dream once the event has arrived and somebody has theirs. It is there to help the others catch up,
+// so it waits until there is somebody to catch.
+func (g *Game) cheapenDreams() {
+	w := g.state.World
+	if w == nil || w.round < worldArrives || !g.dreamt || w.DreamOff > 0 {
+		return
+	}
+	w.DreamOff = worldDreamOff
+	g.log("", fmt.Sprintf("Dreams nobody has bought cost %d%% less from now on.", w.DreamOff))
 }
 
 // eventOnIn tells whether the event will be on once this many more rounds have begun.

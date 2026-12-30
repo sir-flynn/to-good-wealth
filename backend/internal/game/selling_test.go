@@ -11,7 +11,7 @@ func TestAQuickSale(t *testing.T) {
 	p := current(g)
 	wellOff(p)
 	refused(t, g.Apply(p.ID, Action{Type: "quickSale", HoldingID: "flat"}))
-	g.crossOver(p, 0)
+	g.crossOver(p)
 	cash := p.Cash
 	for _, a := range []Action{{HoldingID: "yacht"}, {HoldingID: "flat", Qty: 2}, {HoldingID: "flat", Qty: -1}, {HoldingID: "energy"}, {HoldingID: "energy", Qty: 2_001}} {
 		a.Type = "quickSale"
@@ -115,7 +115,7 @@ func nearDream(t *testing.T, steps, short int) (*Game, *Player) {
 	p := current(g)
 	p.DreamID = clearRun(t, g)
 	wellOff(p)
-	g.crossOver(p, 0)
+	g.crossOver(p)
 	d := g.dream(p.DreamID)
 	fillPassport(p, d.Stamps)
 	p.Pos = (g.plotOf(p.DreamID) - steps + outerSize) % outerSize

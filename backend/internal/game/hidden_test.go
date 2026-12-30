@@ -92,7 +92,7 @@ func TestNobodyElseLearnsWhatIsHidden(t *testing.T) {
 func TestWhatIsStillHiddenComesOutAtTheEnd(t *testing.T) {
 	g, p := hiding(t, 0)
 	name := p.Fame.Reputation
-	loose := g.tieUp()
+	loose := g.tellSecrets(g.standings())
 	equal(t, "one loose end", len(loose), 1)
 	equal(t, "about it", loose[0].About, content().advice.Hides[0].Title)
 	equal(t, "their name", p.Fame.Reputation, name+namedPoints)

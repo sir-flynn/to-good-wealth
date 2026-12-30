@@ -7,7 +7,9 @@ import (
 )
 
 const (
-	problemEvery = 3 // landings, once somebody has their dream: an ordinary one, the press and then a problem
+	// Landings, once somebody has their dream: three like anybody else's and then the press, three more and then a problem.
+	publicEvery  = 4
+	problemEvery = 8
 	printedSize  = 2 // the size a problem's points are written for
 	mostLost     = 16
 	costStep     = 5_000
@@ -112,22 +114,23 @@ func firstInLine(p *Player, relying []Relying) (first Relying, found bool) {
 	return first, found
 }
 
-// inLine is who brings a player's next problem, if an event is on at the time or not. An event reaches people through their hotels.
-func (g *Game) inLine(p *Player, relying []Relying, eventOn bool) (Relying, bool) {
-	if eventOn && !p.metWorld && p.hotels() > 0 {
-		return g.reached(p), true
-	}
-	return firstInLine(p, relying)
+// meetsEvent tells whether an event reaches a player who is in public this many rounds from now. It does so through their hotels, and once.
+func (g *Game) meetsEvent(p *Player, rounds int) bool {
+	return g.eventOnIn(rounds) && !p.metWorld && p.hotels() > 0
 }
 
 // next is what a player may see coming, before their dream as well as after it.
 func (g *Game) next(p *Player, relying []Relying) *Next {
-	in, eventOn := 0, false
+	in := 0
+	r, ok := firstInLine(p, relying)
 	if p.hasDream() {
 		in = problemEvery - p.landings%problemEvery
-		eventOn = g.eventOnIn(g.roundsUntil(p, in))
+		for soon := publicEvery - p.landings%publicEvery; soon <= in; soon += publicEvery {
+			if g.meetsEvent(p, g.roundsUntil(p, soon)) { // which takes the place of the press too
+				r, in, ok = g.reached(p), soon, true
+			}
+		}
 	}
-	r, ok := g.inLine(p, relying, eventOn)
 	if !ok {
 		return nil
 	}
@@ -143,15 +146,20 @@ func (g *Game) roundsUntil(p *Player, landings int) int {
 	return landings
 }
 
-// meetPublic is a landing by somebody who has their dream. They go in threes: one like anybody else's, for which it reports false, then
-// the press, then a problem, or the press again once there are none left.
+// meetPublic is a landing by somebody who has their dream. One in four is the press or, every other time, a problem. The rest are like
+// anybody else's, for which it reports false, or what they own would hardly grow once they had their dream. While an event is on, it comes
+// first. Once there are no problems left it is always the press.
 func (g *Game) meetPublic(p *Player, space *Space) bool {
 	p.landings++
-	switch p.landings % problemEvery {
-	case 1:
+	if p.landings%publicEvery != 0 {
 		return false
-	case 0:
-		if r, ok := g.inLine(p, g.relying(p), g.eventOnIn(0)); ok {
+	}
+	if g.meetsEvent(p, 0) {
+		g.bringProblem(p, g.reached(p))
+		return true
+	}
+	if p.landings%problemEvery == 0 {
+		if r, ok := firstInLine(p, g.relying(p)); ok {
 			g.bringProblem(p, r)
 			return true
 		}

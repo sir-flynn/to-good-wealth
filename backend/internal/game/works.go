@@ -50,6 +50,15 @@ func (p *Player) atWork() bool {
 	return slices.ContainsFunc(p.Holdings, func(h Holding) bool { return h.Works != nil && !h.Works.Stopped })
 }
 
+// buildersBusy reports whether nobody can be found to work on something today. In the last lap there are builders for everything at once, so
+// that somebody with properties can do as much on their last turn as somebody with businesses.
+func (g *Game) buildersBusy(p *Player, h *Holding) bool {
+	if g.lastLap() {
+		return h.Works != nil && !h.Works.Stopped
+	}
+	return p.atWork()
+}
+
 // fullPay is what a thing would pay if there were nothing wrong with it, which is what work on it is priced by. For something that
 // loses money it is what other things of the same worth pay.
 func (h *Holding) fullPay() int {
@@ -81,7 +90,9 @@ func (g *Game) offerWays(p *Player) {
 
 func (g *Game) waysFor(p *Player, h *Holding) []Way {
 	switch {
-	case p.Ring != ringOuter || p.ID != g.state.TurnID || g.state.Phase != phaseRoll || h.Kind == kindShares || p.atWork():
+	case p.Ring != ringOuter || p.ID != g.state.TurnID || g.state.Phase != phaseRoll || h.Kind == kindShares || g.buildersBusy(p, h):
+		return nil
+	case h.raised && !h.onlyToPutRight():
 		return nil
 	case h.Works != nil:
 		return []Way{{Cost: h.Works.Cost, Adds: h.Works.adds}}
@@ -161,7 +172,7 @@ func (g *Game) improve(p *Player, holdingID string, option int) error {
 		return refuse("you can only do things up on your own turn, before rolling")
 	case h == nil:
 		return refuse("you do not own that")
-	case p.atWork():
+	case g.buildersBusy(p, h):
 		return refuse("you already have builders in, and they do one job at a time")
 	}
 	ways := g.waysFor(p, h)
@@ -174,6 +185,7 @@ func (g *Game) improve(p *Player, holdingID string, option int) error {
 		return refuse("you do not have enough cash")
 	}
 	way := ways[option]
+	h.raised = h.raised || g.lastLap() && !h.onlyToPutRight()
 	switch {
 	case h.Works != nil:
 		g.carryOnWith(p, h)

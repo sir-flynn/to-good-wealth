@@ -107,7 +107,7 @@ func checkWorld(t *testing.T, g *Game) {
 	case w.round >= worldArrives:
 		want = worldOn
 	}
-	if !g.closing() || w.Phase != want || w.Lines == nil || w.Left < 0 || (w.Left == 0) != (want == worldOver) || (w.DreamOff > 0) != (want != worldComing) {
+	if w.Phase != want || w.Lines == nil || w.Left < 0 || (w.Left == 0) != (want == worldOver) || (w.DreamOff > 0) != (want != worldComing && g.dreamt) {
 		t.Fatalf("impossible event in round %d: %+v", w.round, w)
 	}
 	for _, l := range w.Lines {
@@ -155,7 +155,7 @@ func TestWhatIsForetoldComes(t *testing.T) {
 			for seed := range uint64(30) {
 				g := newBotGame(t, seed, players)
 				must(t, g.Start("p0"))
-				for g.inPlay() {
+				for g.inPlay() && g.state.TurnNo <= players*simTurnsPerPlayer {
 					id := g.Pending()[0]
 					p, phase := g.player(id), g.state.Phase
 					var coming *Next

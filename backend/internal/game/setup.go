@@ -13,6 +13,8 @@ func (g *Game) openLobby() {
 	s.Card, s.LastRoll, s.Winner = nil, nil, nil
 	s.Closing, s.Scores = nil, []Score{}
 	s.Legacy, s.World, g.craze = nil, nil, crazeSecret{}
+	s.Race.Round, g.second, g.seconds, g.firstOut, g.dreamt = 0, false, 0, 0, false
+	g.plant()
 	s.Waiting, s.Log = []string{}, []LogEntry{}
 	g.court = newCourtroom(g.court.last)
 	s.Happenings, s.Suits, s.Tickers, s.House = []Happening{}, []Suit{}, nil, 0
@@ -64,6 +66,9 @@ func (g *Game) Start(by string) error {
 	for _, p := range g.state.Players {
 		p.Ready = false // it has done its work
 		p.takeJob(g.decks.professions.draw())
+		if g.state.Race.HeadStart {
+			g.headStart(p)
+		}
 		g.log(p.ID, fmt.Sprintf("%s starts out as %s.", p.Name, withArticle(p.Profession)))
 	}
 	g.shorten()
@@ -72,7 +77,9 @@ func (g *Game) Start(by string) error {
 			p.startMissing() // they dropped in the lobby, and the game begins without them
 		}
 	}
+	g.state.Race.Round = 1
 	g.beginTurn(0)
+	g.keepScore()
 	return nil
 }
 

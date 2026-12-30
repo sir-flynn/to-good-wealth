@@ -11,6 +11,8 @@ const (
 	botBetsProvocateur = 67 // percent, for the first bet of an evening. The second is half as likely
 	botBetsOther       = 10
 	botMostBets        = 2
+
+	botLooksAhead = 10 // paydays, once it has its dream
 )
 
 // botAffairs answers the cards that The Good Life deals: a big deal, a company with an offer to make, or an evening at the casino.
@@ -23,7 +25,7 @@ func (g *Game) botAffairs(p *Player, card *Card) (Action, bool) {
 	case card.Sayso:
 		return g.botBigDeal(p, card), true
 	case card.Kind == kindCompany:
-		if g.mayAccept(p, card, 0) == nil && (card.Effect == effectFloat || g.paysBack(p, card.Cost, card.Cashflow)) {
+		if g.mayAccept(p, card, 0) == nil && (card.Effect == effectFloat || g.paysBack(p, card.Cost, card.Cashflow) || g.worthPoints(p, card.Cost, card.Cashflow)) {
 			return Action{Type: "buy"}, true
 		}
 		return Action{Type: "done"}, true
@@ -37,18 +39,21 @@ func (g *Game) paysBack(p *Player, cost, cashflow int) bool {
 	return cost <= g.botSpare(p) && cashflow*g.paydaysLeft(p) > cost && !g.putsOffDream(p, cost)
 }
 
-// paydaysLeft is how many more paydays a bot counts on: up to its dream, or up to the end of the game where that is sooner or is all
-// there is left.
+// paydaysLeft is how many more paydays a bot counts on: up to its dream, and then a good few, since nobody knows when the flag will be
+// reached. Once it has been, there is about one more, and on the last turn none.
 func (g *Game) paydaysLeft(p *Player) int {
 	c := g.state.Closing
-	if c == nil {
-		return g.botHorizon(p)
+	switch {
+	case c != nil && p.hasDream():
+		return c.Left - 1
+	case c != nil:
+		return min(c.Left-1, g.botHorizon(p))
+	case p.hasDream() && p.unaware:
+		return 0
+	case p.hasDream():
+		return botLooksAhead
 	}
-	left := c.Left * 7 / 8 // two dice go 7 spaces, and there are 8 from one payday to the next
-	if p.hasDream() {
-		return left
-	}
-	return min(left, g.botHorizon(p))
+	return g.botHorizon(p)
 }
 
 // botBigDeal reads the words, haggles by the clue, and has a survey done only where the words worry it and the answer would settle it.
@@ -62,7 +67,9 @@ func (g *Game) botBigDeal(p *Player, card *Card) Action {
 	if worried {
 		expects = expectsSurveyed // which is what it would think after a good one
 	}
-	worthIt := func(c *Card, fee int) bool { return g.paysBack(p, c.Cost+fee, c.Cashflow*expects/100) }
+	worthIt := func(c *Card, fee int) bool {
+		return g.paysBack(p, c.Cost+fee, c.Cashflow*expects/100) || g.worthPoints(p, c.Cost+fee, c.Cashflow*expects/100)
+	}
 	fee := 0
 	if worried && survey == nil {
 		fee = card.Approach.Fee

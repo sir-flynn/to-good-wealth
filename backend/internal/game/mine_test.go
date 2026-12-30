@@ -23,9 +23,6 @@ func TestWhatIsConfidedStaysOutOfTheState(t *testing.T) {
 	g.Mine("p1").Evidence["suit-1"] = "Changed."
 	equal(t, "a copy", g.Mine("p1").Evidence["suit-1"], "She kept the receipt.")
 
-	g.player("p1").mine.Score = &Score{PlayerID: "p1", Total: 4_321}
-	equal(t, "their own points", g.Mine("p1").Score.Total, 4_321)
-	g.player("p1").mine.Score = nil
 	g.Confide("p1", "suit-1", "")
 	equal(t, "taken back", g.Mine("p1") == nil, true)
 

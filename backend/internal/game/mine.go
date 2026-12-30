@@ -9,12 +9,8 @@ func (g *Game) Mine(playerID string) *Mine {
 		return nil
 	}
 	mine := Mine{Evidence: maps.Clone(p.mine.Evidence), Hidden: g.hiddenOf(p), Arrival: p.mine.Arrival}
-	if len(mine.Evidence) == 0 && p.mine.Score == nil && mine.Hidden == nil && mine.Arrival == "" {
+	if len(mine.Evidence) == 0 && mine.Hidden == nil && mine.Arrival == "" {
 		return nil
-	}
-	if p.mine.Score != nil {
-		score := *p.mine.Score
-		mine.Score = &score
 	}
 	return &mine
 }

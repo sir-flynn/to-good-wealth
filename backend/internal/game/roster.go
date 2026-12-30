@@ -26,6 +26,7 @@ func (g *Game) AddPlayer(id, name string, bot bool) error {
 	if g.state.HostID == "" && !bot {
 		g.state.HostID = id
 	}
+	g.plant()
 	return nil
 }
 
@@ -116,6 +117,7 @@ func (g *Game) RemovePlayer(id string) {
 		s.LastRoll = nil
 	}
 	if s.Phase == phaseLobby {
+		g.plant()
 		return
 	}
 	g.leaveCourt(id) // even once the game is over, since the table may play on
@@ -132,7 +134,7 @@ func (g *Game) RemovePlayer(id string) {
 	case len(s.Players) == 0:
 		s.Phase, s.TurnID, s.Card, s.Waiting = phaseOver, "", nil, []string{}
 	case s.TurnID == id:
-		g.handOver(i, i == 0) // their round had already begun
+		g.handOver(i, i == 0, false) // their round had already begun
 	case s.Phase == phaseCard:
 		g.stopWaitingFor(id)
 	}

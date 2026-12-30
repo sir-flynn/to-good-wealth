@@ -79,7 +79,7 @@ func newCourtroom(last int) courtroom {
 }
 
 // inRounds is the turn that comes this many rounds of the table from now.
-func (g *Game) inRounds(n int) int { return g.state.TurnNo + n*len(g.state.Players) }
+func (g *Game) inRounds(n int) int { return g.turnsTaken() + n*len(g.state.Players) }
 
 // openSuit finds the case that is not over yet and fits.
 func (g *Game) openSuit(fits func(Suit) bool) *Suit {
@@ -152,6 +152,7 @@ func (g *Game) payUp(s *Suit, amount int, why, whyTo string) {
 func (g *Game) hear(s *Suit) {
 	g.priceSuit(s)
 	from, to, facts := g.player(s.FromID), g.player(s.ToID), g.court.facts[s.ID]
+	fromWas, toWas := from.repute(), to.repute()
 	out := SuitOutcome{Result: endLost, Chance: facts.chance(witness(from, to)), Facts: facts.told()}
 	words, notes := content().court, ""
 	if g.chance(out.Chance) {
@@ -165,6 +166,7 @@ func (g *Game) hear(s *Suit) {
 		g.makePay(to, from, out.Paid, s.ID, "Lost in court to "+from.Name, "Won in court against "+to.Name)
 		notes += makeUp(from, s.Fee-out.Paid, "Court fee returned")
 		out.Changes = g.changeNames(to, nameLostCase, from, nameWonSuit)
+		g.lostCase(to, s.ID, 100-out.Chance, s.Costs+out.Paid, toWas)
 		g.log(from.ID, fmt.Sprintf("%s won in court against %s, who pays %s.", from.Name, to.Name, pounds(out.Paid)))
 	} else {
 		costs := 0 // there are none for somebody who never had the time to answer
@@ -177,6 +179,7 @@ func (g *Game) hear(s *Suit) {
 		g.court.taken[from.ID] += costs
 		g.makePay(from, to, costs, s.ID, "Lost in court to "+to.Name, "Costs back from "+from.Name)
 		out.Changes = g.changeNames(from, nameLostCase, to, nameCleared)
+		g.lostCase(from, s.ID, out.Chance, s.Fee+costs, fromWas)
 		g.log(from.ID, fmt.Sprintf("%s lost in court to %s.", from.Name, to.Name))
 	}
 	g.endSuit(s, out, notes)
@@ -196,7 +199,7 @@ func (g *Game) endSuit(s *Suit, out SuitOutcome, notes ...string) {
 	}
 	s.Phase, s.Outcome = suitOver, &out
 	g.court.rested[to.ID] = g.inRounds(restRounds)
-	g.court.ended[s.ID] = g.state.TurnNo
+	g.court.ended[s.ID] = g.turnsTaken()
 	g.shutFile(s.ID, from.ID, to.ID)
 	done := *s
 	g.state.Suits = append(slices.DeleteFunc(slices.Clone(g.state.Suits), func(o Suit) bool { return o.ID == done.ID }), done)
@@ -212,7 +215,7 @@ func (g *Game) tidySuits() {
 		}
 	}
 	g.state.Suits = slices.DeleteFunc(g.state.Suits, func(s Suit) bool {
-		if s.Phase != suitOver || over <= casesKept || g.state.TurnNo <= g.court.ended[s.ID]+len(g.state.Players) {
+		if s.Phase != suitOver || over <= casesKept || g.turnsTaken() <= g.court.ended[s.ID]+len(g.state.Players) {
 			return false
 		}
 		over--
