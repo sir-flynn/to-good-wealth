@@ -6,6 +6,7 @@ import { bySeat, finalePages, partsOf } from '../logic/finale'
 import { mount } from '../logic/testMount'
 import { player, state } from '../logic/testState'
 import { CarryOn } from './CarryOn'
+import { Finale } from './Finale'
 import { FinaleContent } from './FinaleContent'
 import { usePages } from './usePages'
 import { WinScreen } from './WinScreen'
@@ -65,6 +66,18 @@ describe('turning them', () => {
     await vi.waitFor(() => expect(page.now().at).toBe(1))
     await vi.waitFor(() => expect(done).toHaveBeenCalledOnce())
     page.unmount()
+  })
+  it('does not start a page again when somebody else has finished', () => {
+    const clock = vi.spyOn(globalThis, 'setTimeout')
+    const done = vi.fn()
+    const page = mount(Finale)
+    const now = over({ watching: ['me', 'bea'] })
+    const show = (watching: string[]) => page.render({ state: structuredClone({ ...now, result: { ...now.result!, watching } }), myId: 'me', onDone: done })
+    show(['me', 'bea'])
+    show(['me'])
+    expect(clock.mock.calls.filter(([, ms]) => ms === finalePages(now)[0].ms)).toHaveLength(1)
+    page.unmount()
+    clock.mockRestore()
   })
   it('stops once somebody goes back to read one again', async () => {
     const { page, done } = start()

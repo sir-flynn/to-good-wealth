@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import type { GameState } from '../../net/protocol'
 import { Button } from '../common/Button'
 import { finalePages } from '../logic/finale'
@@ -11,9 +11,9 @@ interface Props { state: GameState; myId: string; onDone: () => void }
 
 /** The end of the game, a page at a time: the last day, loose ends, ten years on, the count and the winner. It can be skipped at any point. */
 export function Finale({ state, myId, onDone }: Props) {
-  const { result } = state
-  const pages = useMemo(() => finalePages({ result }), [result?.epilogues]) // which is settled, while who is watching changes
-  const times = useMemo(() => pages.map(({ ms }) => ms), [pages])
+  // Settled once, since every message from the server is a new state, and new times would start the page's time again.
+  const [pages] = useState(() => finalePages(state))
+  const [times] = useState(() => pages.map(({ ms }) => ms))
   const { at, last, waits, still, next, back } = usePages(times, onDone)
   const ref = useRef<HTMLElement>(null)
   useEffect(() => ref.current?.focus({ preventScroll: true }), [])
