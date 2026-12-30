@@ -76,8 +76,8 @@ func (g *Game) moveAbroad(p *Player) string {
 	}
 	p.Taxes.Abroad, p.Taxes.press = a, true
 	p.stamp(Stamp{Name: c.Place})
-	g.changeName(p, abroadPoints)
-	g.log(p.ID, fmt.Sprintf("%s has moved to %s.", p.Name, c.Place))
+	change := g.changeName(p, abroadPoints)
+	g.log(p.ID, fmt.Sprintf("%s has moved to %s. Reputation %+d.", p.Name, c.Place, change))
 	g.tell(Happening{Kind: saysMovedAbroad, PlayerID: p.ID})
 	return line
 }
@@ -195,5 +195,5 @@ func (g *Game) askAboutMoving(p *Player) bool {
 // abroadBody fills the gaps in the offer.
 func abroadBody(p *Player, text string) string {
 	move, each := abroadPrice(p)
-	return strings.NewReplacer("{fee}", pounds(move), "{costs}", pounds(each)).Replace(text)
+	return strings.NewReplacer("{fee}", pounds(move), "{costs}", pounds(each), "{points}", fmt.Sprint(-abroadPoints)).Replace(text)
 }

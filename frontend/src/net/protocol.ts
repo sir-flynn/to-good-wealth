@@ -401,6 +401,8 @@ export type NameId = 'doubted' | 'known' | 'trusted'
 /** What a player's name does for them, and against them. */
 export interface Standing { name: NameId; lines: string[] }
 
+  points?: number // off their reputation for telling it today
+  laterPoints: number // and for being found
 export type GroundKind = 'works' | 'staff' | 'stay' | 'unpaid'
 
 /** Something another player did that this one could take to court. What they kept as evidence is in `Mine`, under the same id. */

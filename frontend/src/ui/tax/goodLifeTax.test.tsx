@@ -65,11 +65,11 @@ it('reads a letter that wants nothing before the roll', () => {
 })
 
 describe('something the Ministry does not know', () => {
-  const hidden = (patch: Partial<Hidden> = {}): Hidden => ({ things: ['Nobody need know'], tax: 180_000, interest: 3600, penalty: 36_000, total: 219_600, later: 309_600, named: true, ...patch })
+  const hidden = (patch: Partial<Hidden> = {}): Hidden => ({ things: ['Nobody need know'], tax: 180_000, interest: 3600, penalty: 36_000, total: 219_600, later: 309_600, named: true, laterPoints: 12, ...patch })
   const column = (patch: Partial<Hidden> = {}, game: Partial<GameState> = {}) => <NotDeclared hidden={hidden(patch)} state={state([me(), bea], { phase: 'roll', ...game })} me={me({ cash: 200_000 })} act={() => {}} busy={false} />
   it('can be put right from the balance sheet, with what that costs and what waiting may', () => {
     const page = words(column())
-    for (const part of ['“Nobody need know”. Only you can see this.', 'Tax £180,000', 'Penalty £36,000', 'To tell it today £219,600', 'that is £309,600, and your name in public', 'comes out of your next payday', 'Tell the Ministry, for £219,600']) expect(page).toContain(part)
+    for (const part of ['“Nobody need know”. Only you can see this.', 'Tax £180,000', 'Penalty £36,000', 'To tell it today £219,600', 'that is £309,600, and your name in public. It also takes 12 points off your reputation.', 'costs more, in money and in reputation', 'comes out of your next payday', 'Tell the Ministry, for £219,600']) expect(page).toContain(part)
   })
   it('waits for their own turn', () => {
     expect(words(column({}, { turnId: 'bea' }))).toContain('You can tell it on your own turn.')
@@ -77,7 +77,9 @@ describe('something the Ministry does not know', () => {
   })
   it('is asked about before a roll', () => {
     expect(words(<AskedAbout hidden={hidden({ asking: true })} act={() => {}} busy={false} />)).toContain('The Ministry has a question It would like to know about £180,000 of tax.')
-    expect(words(column({ asking: true }))).toContain('at your next payday it will look')
+    expect(words(column({ asking: true, points: 4 }))).toContain('at your next payday it will look')
+    expect(words(column({ asking: true, points: 4 }))).toContain('Off your reputation 4 points')
+    expect(words(column())).not.toContain('Off your reputation')
   })
   it('is never quite forgotten', () => {
     expect(words(<HiddenReminder hidden={hidden()} />)).toContain('You can tell it, under Money.')

@@ -57,7 +57,13 @@ func (g *Game) reckon(p *Player) (h Hidden) {
 		h.Later += s.tax + interest + s.tax*s.sins().found/100
 	}
 	h.Total = h.Tax + h.Interest + h.Penalty
-	h.Named = h.Tax > content().taxFacts.NamedOver.Value
+	h.Named, h.LaterPoints = h.Tax > content().taxFacts.NamedOver.Value, -foundPoints
+	if h.Named {
+		h.LaterPoints = -namedPoints
+	}
+	if h.Asking {
+		h.Points = -toldLatePoints
+	}
 	return h
 }
 
@@ -73,12 +79,12 @@ func (g *Game) monthHidden(p *Player) {
 	case !p.hides():
 	case t.asking:
 		c, h := content().advice, g.foundOut(p)
-		body, change := c.Found.Body, foundPoints
+		body := c.Found.Body
 		if h.Named {
-			body, change = c.Named, namedPoints
+			body = c.Named
 		}
-		t.news(moment{Title: c.Found.Title, Body: body}, h.pairs()...)
-		change = g.changeName(p, change)
+		change := g.changeName(p, -h.LaterPoints)
+		t.news(moment{Title: c.Found.Title, Body: body + offTheirName(change)}, h.pairs()...)
 		if h.Named {
 			g.tell(Happening{Kind: saysTaxNamed, PlayerID: p.ID, Amount: h.Tax})
 		}
@@ -95,6 +101,14 @@ func (g *Game) foundOut(p *Player) Hidden {
 	p.Taxes.secrets, p.Taxes.asking = nil, false
 	g.payMinistry(p, h.Total)
 	return h
+}
+
+// offTheirName ends a letter that has cost its reader some of their name.
+func offTheirName(change int) string {
+	if change == 0 {
+		return ""
+	}
+	return fmt.Sprintf(" Your reputation goes down by %d.", -change)
 }
 
 func (h Hidden) pairs() []string {
@@ -115,13 +129,13 @@ func (g *Game) tellMinistry(p *Player) error {
 	}
 	h, c := g.reckon(p), content().advice
 	p.Taxes.secrets, p.Taxes.asking = nil, false
-	g.log(p.ID, fmt.Sprintf("%s wrote to the Ministry of Brown Envelopes, before it had to come and see.", p.Name))
-	g.payMinistry(p, h.Total)
-	body := c.Told.Body
+	body, said := c.Told.Body, ""
 	if h.Asking {
-		body = c.ToldLate
-		g.changeName(p, toldLatePoints)
+		change := g.changeName(p, -h.Points)
+		body, said = c.ToldLate+offTheirName(change), fmt.Sprintf(" Reputation %+d.", change)
 	}
+	g.log(p.ID, fmt.Sprintf("%s wrote to the Ministry of Brown Envelopes, before it had to come and see.%s", p.Name, said))
+	g.payMinistry(p, h.Total)
 	p.Taxes.news(moment{Title: c.Told.Title, Body: body}, h.pairs()...)
 	return nil
 }
@@ -131,11 +145,8 @@ func (g *Game) openSecrets(p *Player) {
 	if !p.hides() {
 		return
 	}
-	h, points := g.foundOut(p), foundPoints
-	if h.Named {
-		points = namedPoints
-	}
-	p.Fame.due = append(p.Fame.due, owed{points, strings.Join(h.Things, ", "), strings.NewReplacer(h.pairs()...).Replace(content().advice.HiddenOpen)})
+	h := g.foundOut(p)
+	p.Fame.due = append(p.Fame.due, owed{-h.LaterPoints, strings.Join(h.Things, ", "), strings.NewReplacer(h.pairs()...).Replace(content().advice.HiddenOpen)})
 }
 
 // hiddenOf is for the player's own eyes.

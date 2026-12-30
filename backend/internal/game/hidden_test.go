@@ -33,13 +33,18 @@ func TestOwningUpCostsLeastBeforeAnybodyAsks(t *testing.T) {
 		equal(t, "unasked", h.Penalty, tc.penalty)
 		equal(t, "if it were found", h.Later, 180_000+tc.found)
 		equal(t, "and it would be in public", h.Named, true)
+		equal(t, "at a price", h.LaterPoints, 12)
+		equal(t, "which telling it now does not have", h.Points, 0)
 		p.Taxes.asking = true
 		equal(t, "once asked", g.Mine(p.ID).Hidden.Penalty, tc.late)
+		equal(t, "and in points", g.Mine(p.ID).Hidden.Points, 4)
 
 		name, cash := p.Fame.Reputation, p.Cash
 		do(t, g, p, Action{Type: "tellMinistry"})
 		equal(t, "paid", p.Cash, cash-180_000-tc.late)
 		equal(t, "and a little of their name", p.Fame.Reputation, name+toldLatePoints)
+		equal(t, "as they were told", strings.HasSuffix(p.Taxes.News.Body, "Your reputation goes down by 4."), true)
+		equal(t, "and everybody else", strings.Contains(snapshot(t, g), "come and see. Reputation -4."), true)
 		equal(t, "over", g.Mine(p.ID) == nil, true)
 		refused(t, g.Apply(p.ID, Action{Type: "tellMinistry"}))
 	}
@@ -49,6 +54,7 @@ func TestOwningUpCostsLeastBeforeAnybodyAsks(t *testing.T) {
 	do(t, g, p, Action{Type: "tellMinistry"})
 	equal(t, "in time", p.Cash, 1_000_000-36_000)
 	equal(t, "nobody thinks less of them", p.Fame.Reputation, name)
+	equal(t, "and nothing says so", strings.Contains(p.Taxes.News.Body, "reputation"), false)
 }
 
 func TestTheMinistryAsksBeforeItLooks(t *testing.T) {

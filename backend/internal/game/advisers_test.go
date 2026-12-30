@@ -109,6 +109,7 @@ func TestAnArtificialSchemeMayFail(t *testing.T) {
 		failed++
 		equal(t, "the tax, the interest and three tenths more", p.Cash, cash-200_000-g.interestOn(200_000, x.left)-60_000)
 		equal(t, "and their name", p.Fame.Reputation, name+schemePoints)
+		equal(t, "which the letter mentions", strings.HasSuffix(p.Taxes.News.Body, "Your reputation goes down by 4."), true)
 	}
 	if percent := failed * 100 / tries; percent < schemeFails-7 || percent > schemeFails+7 {
 		t.Errorf("%d%% failed, want about %d%%", percent, schemeFails)

@@ -218,8 +218,9 @@ func (g *Game) judgeScheme(p *Player, x taxScheme) {
 		return
 	}
 	text, _ := g.failScheme(p, x)
-	p.taxes().news(moment{Title: content().advice.Failed.Title, Body: text})
-	g.changeName(p, schemePoints)
+	change := g.changeName(p, schemePoints)
+	p.taxes().news(moment{Title: content().advice.Failed.Title, Body: text + offTheirName(change)})
+	g.log(p.ID, fmt.Sprintf("The Ministry of Brown Envelopes did not think much of a clever arrangement that %s had joined. Reputation %+d.", p.Name, change))
 }
 
 // failScheme takes what a failed scheme costs, and says so. It leaves a player's name to whoever asked.

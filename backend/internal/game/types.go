@@ -348,6 +348,9 @@ type Hidden struct {
 // Standing is what a player's name does for them, and against them.
 type Standing struct {
 	Name  string   `json:"name"` // doubted, known or trusted
+
+	Points      int `json:"points,omitempty"` // off their reputation for telling it today
+	LaterPoints int `json:"laterPoints"`      // and for being found
 	Lines []string `json:"lines"`
 }
 

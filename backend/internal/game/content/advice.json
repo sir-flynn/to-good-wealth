@@ -88,7 +88,7 @@
   "hiddenOpen": "On the last day the Ministry of Brown Envelopes opened the drawer. {things}: that is tax evasion, which is a crime, and with interest and the penalty it came to {total}.",
   "abroad": {
     "id": "abroad", "place": "the Isle of Considerable Discretion", "title": "Somewhere else to live",
-    "body": "The Isle of Considerable Discretion would be glad to have you. It has sun, eleven lawyers, and no tax on a business or shares you sell while you live there. Moving, advice and a house come to {fee}, and living there to {costs} at each payday. Property in Britain is taxed as before. Days spent in Britain are counted, and if you come home within five paydays you pay the tax after all. People do notice who has gone.",
+    "body": "The Isle of Considerable Discretion would be glad to have you. It has sun, eleven lawyers, and no tax on a business or shares you sell while you live there. Moving, advice and a house come to {fee}, and living there to {costs} at each payday. Property in Britain is taxed as before. Days spent in Britain are counted, and if you come home within five paydays you pay the tax after all. People do notice who has gone, which takes {points} points off your reputation.",
     "answers": ["Move there", "Stay where you are"],
     "yes": "You have a view of the sea, and of a great many brass plates. What you sell from here is taxed by nobody, for as long as you stay long enough. Try to remember which days you were where.",
     "no": "You stay. It rains, and somebody you know waves from a bus.",
