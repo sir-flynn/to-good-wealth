@@ -19,17 +19,25 @@ type course struct{ flag, walks int }
 
 // courses are for 2, 3, 4, 5 and 6 players.
 //
-// The flags are for the points there are today. Quarters and landmarks will bring more, and then they have to be chosen again.
+// The flags are for the points there are today. Quarters and landmarks will bring more, and then they have to be chosen again. They were
+// chosen from games that no flag ended, 1,200 for each size of table: the walk begins where the slowest twentieth of them were still going.
 var courses = map[string][maxPlayers - MinPlayers + 1]course{
-	raceShort:  {{60, 52}, {60, 48}, {60, 46}, {60, 43}, {60, 40}},
-	raceNormal: {{75, 72}, {75, 66}, {75, 62}, {75, 59}, {75, 56}},
-	raceLong:   {{90, 98}, {90, 90}, {90, 86}, {90, 82}, {90, 78}},
+	raceShort:  {{65, 61}, {65, 55}, {65, 51}, {65, 48}, {65, 45}},
+	raceNormal: {{80, 72}, {80, 65}, {80, 61}, {80, 58}, {80, 55}},
+	raceLong:   {{95, 94}, {95, 86}, {95, 83}, {95, 79}, {95, 75}},
 }
+
+// slowerStart is how many rounds later the walk begins where nobody has the running start, since The Grind takes that much longer.
+var slowerStart = [maxPlayers - MinPlayers + 1]int{16, 14, 12, 11, 11}
 
 // plant puts the flag where it belongs for the length the table has chosen and how many are playing. It is fixed once the game starts.
 func (g *Game) plant() {
 	r := &g.state.Race
-	at := courses[r.Length][min(maxPlayers, max(MinPlayers, len(g.state.Players)))-MinPlayers]
+	size := min(maxPlayers, max(MinPlayers, len(g.state.Players))) - MinPlayers
+	at := courses[r.Length][size]
+	if !r.HeadStart {
+		at.walks += slowerStart[size]
+	}
 	r.Flag, r.Planted, r.Walks = at.flag, at.flag, at.walks
 }
 
@@ -56,6 +64,7 @@ func (g *Game) SetHeadStart(by string, on bool) error {
 	}
 	if on != g.state.Race.HeadStart {
 		g.state.Race.HeadStart = on
+		g.plant()
 		g.askAgain()
 	}
 	return nil

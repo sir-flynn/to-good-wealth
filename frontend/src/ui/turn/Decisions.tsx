@@ -1,7 +1,6 @@
 import { useId, type FC } from 'react'
 import type { GameState, Player } from '../../net/protocol'
 import { DreamDecision } from '../affairs/DreamDecision'
-import { DoorDecision } from '../closing/DoorDecision'
 import { GroundsDecision } from '../court/GroundsDecision'
 import { SuitDecision } from '../court/SuitDecision'
 import { GiftDecision } from '../gifts/GiftDecision'
@@ -18,7 +17,7 @@ import type { ActionSender } from './useAction'
 export interface DecisionProps extends ActionSender { state: GameState; me: Player }
 
 const LINES: Record<DecisionKind, FC<DecisionProps>> = {
-  suit: SuitDecision, gift: GiftDecision, grounds: GroundsDecision, tax: LateDecision, vat: VATDecision, dream: DreamDecision, door: DoorDecision,
+  suit: SuitDecision, gift: GiftDecision, grounds: GroundsDecision, tax: LateDecision, vat: VATDecision, dream: DreamDecision,
   cover: CoverDecision, rate: RateDecision, stay: StayDecision, partner: PartnerDecision,
 }
 

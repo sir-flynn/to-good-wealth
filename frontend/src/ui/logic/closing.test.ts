@@ -26,12 +26,12 @@ it('says what is different about a round as it begins', () => {
   expect(news(1, me, true)).toContain('your last turn')
 })
 
-it('tells the table once about a countdown that no dream began', () => {
+it('tells the table once that the last lap has been called, whatever called it', () => {
   const news = (closing: GameState['closing'], seen: string[] = []) => clockJustStarted(state([me], { closing }), seen)
-  expect(news({ left: 7, total: 7, why: 'called' })).toBe(true)
-  expect(news({ left: 7, total: 7, why: 'called' }, ['countdown'])).toBe(false)
-  expect(news({ left: 5, total: 7, why: 'called' })).toBe(false)
-  expect(news({ left: 11, total: 11, why: 'dream' })).toBe(false)
+  expect(news({ left: 2, total: 2, why: 'called' })).toBe(true)
+  expect(news({ left: 2, total: 2, why: 'called' }, ['countdown'])).toBe(false)
+  expect(news({ left: 1, total: 2, why: 'flag' })).toBe(true)
+  expect(news({ left: 0, total: 2, why: 'flag' })).toBe(false)
   expect(news(null)).toBe(false)
 })
 
@@ -70,10 +70,10 @@ it('says the same once somebody has left the final screen', () => {
   expect(says(scores, 'me')).toBe('The most points wins. You came 2nd of 3, with 150. A fuller passport made the biggest difference.')
   expect(says(scores, 'ada')).toBe('The most points wins. You came 3rd of 3, with 50. A fuller passport made the biggest difference.')
   expect(whyWon(ended([score(bea, 150), score(me, 150)], [me], 'dream'), 'me')).toContain('the earlier dream settled it')
-  expect(says([score(me, 180), score(bea, 150)], 'me')).toContain('Bea was first to a dream')
+  expect(says([score(me, 180), score(bea, 150)], 'me')).toContain('Bea was first to the flag')
 })
 
-it('gives nobody else the credit when the first to a dream left during play', () => {
+it('gives nobody else the credit when the first to the flag left during play', () => {
   expect(whyWon(ended([score(grinding, 180), score(me, 150)], [me, grinding]), 'me')).toBe('The most points wins. You came 2nd of 2, with 150. A fuller passport made the biggest difference.')
 })
 
@@ -89,10 +89,10 @@ it('counts the turns a player can still have', () => {
 
 it('says why the winner won', () => {
   const over = (scores: Score[], myId: string, decided: Result['decided'] = 'kept') => whyWon(ended(scores, [bea, me], decided), myId)
-  const why = 'What carries on without them made the biggest difference.'
+  const why = 'What they run made the biggest difference.'
   expect(over([score(bea, 180), score(me, 150)], 'me')).toBe(`The most points wins. You came 2nd of 2, with 150. ${why}`)
   expect(over([score(bea, 180), score(me, 150)], 'bea')).toBe(`The most points wins. Marlowe came next, with 150. ${why}`)
-  expect(over([score(me, 180), score(bea, 150)], 'bea')).toBe(`You were first to a dream, but the most points wins. You came 2nd of 2, with 150. ${why}`)
+  expect(over([score(me, 180), score(bea, 150)], 'bea')).toBe(`You were first to the flag, but the most points wins. You came 2nd of 2, with 150. ${why}`)
   expect(over([score(me, 150, 60), score(bea, 150, 50)], 'me', 'reputation')).toBe('You and Bea were level, and the better reputation settled it.')
   expect(over([score(bea, 150), score(me, 150)], 'me', 'cash')).toBe('Bea and you were level, and the most cash settled it.')
   expect(over([score(bea, 150), score(me, 150)], 'me', 'shared')).toBe('Nothing at all could tell them apart, so the win is shared.')

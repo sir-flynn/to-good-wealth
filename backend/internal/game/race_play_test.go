@@ -12,6 +12,7 @@ const (
 	noFlag         = 1 << 20 // points that nobody ever has
 	halfShares     = 2       // of what somebody's things pay, one part in this many from shares makes them live mostly on dividends
 	closeEnough    = 25      // points between the first two as the last lap is called
+	idlePaydays    = 4       // of cash, from which it counts as idle
 	raceRoundsMost = 200     // rounds after which a game counts as never ending
 )
 
@@ -70,6 +71,7 @@ type raced struct {
 	fame           bool
 	busy, spare    int   // turns after a dream with something bought, grown or mended, and all of them
 	idle           []int // cash at the start of those, in tenths of a payday
+	rich, slept    int   // turns begun with too much of it, and those on which something they own could have been worked on and nothing was done
 	problems, news int
 }
 
@@ -100,7 +102,9 @@ func playRace(rt raceTable) (raced, error) {
 			return raced{}, err
 		}
 	}
-	g.state.Race.HeadStart = rt.headStart
+	if err := g.SetHeadStart("p0", rt.headStart); err != nil {
+		return raced{}, err
+	}
 	if rt.length != "" {
 		if err := g.SetLength("p0", rt.length); err != nil {
 			return raced{}, err
@@ -165,6 +169,7 @@ type raceWatch struct {
 
 	dreamed                    bool // whoever's turn it is had their dream when it began
 	did                        bool // and has done something with their money since
+	tempted                    bool // they had idle cash, and something they own could be worked on
 	rungs                      map[string]int
 	plan                       map[string]int // rungs that somebody could have reached on their last turn
 	atDream                    map[string]int
@@ -186,12 +191,18 @@ func (w *raceWatch) before(p *Player) {
 		return
 	}
 	w.endTurn()
-	w.turn, w.dreamed, w.did = g.state.TurnNo, p.hasDream(), false
+	w.turn, w.dreamed, w.did, w.tempted = g.state.TurnNo, p.hasDream(), false, false
 	if g.second {
 		w.by[p.ID].seconds++
 	}
 	if w.dreamed && !g.closing() {
 		w.out.idle = append(w.out.idle, p.Cash*10/max(1, p.Scale))
+		if p.Cash >= idlePaydays*p.Scale {
+			w.out.rich++
+			for i := range p.Holdings {
+				w.tempted = w.tempted || len(g.waysFor(p, &p.Holdings[i])) > 0
+			}
+		}
 	}
 	if g.lastLap() {
 		w.rungs[p.ID] = rungsAt(p.empireToCome())
@@ -271,8 +282,11 @@ func (w *raceWatch) endTurn() {
 		return
 	}
 	w.out.spare++
-	if w.did {
+	switch {
+	case w.did:
 		w.out.busy++
+	case w.tempted:
+		w.out.slept++
 	}
 }
 

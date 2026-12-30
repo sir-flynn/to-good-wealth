@@ -878,14 +878,13 @@ export interface Winner {
   points?: number
 }
 
-/** The rounds left. Its length is fixed on the day it starts, and nothing starts it again. */
+/** The last lap: this round is finished, and then everybody has one more turn. Nothing calls it off. */
 export interface Closing {
   left: number // rounds, counting this one
   total?: number // rounds from start to finish, counting the one it began in
   worth?: Worth
-  firstId?: string // who had the first dream, even if they have since left. Empty if no dream began it
-  why?: 'dream' | 'called' | 'late'
-  door?: boolean // anybody still in The Grind may walk out of it
+  firstId?: string // who reached the flag, even if they have since left. Empty if nobody did
+  why?: 'flag' | 'called' | 'late'
   sealed?: boolean // everybody sees only their own points, in `Mine`
   skip?: boolean // only one person is left, who may go straight to the end
 }
@@ -893,11 +892,20 @@ export interface Closing {
 /** What there is still to earn, in points. Reputation is what a player starts with on the day they leave The Grind. */
 export interface Worth {
   freedom: number
-  walk?: number // instead of that, for going while the door is open
-  stamp: number
+  stamp: number // 0, since stamps are only for the dream
   reputation: number
   keptEach?: number // of payday from things owned, for each point
   keptMost?: number // points
+}
+
+/** How long the table has chosen to play, and where the flag stands. */
+export interface Race {
+  length: 'short' | 'normal' | 'long'
+  headStart: boolean // everybody begins with two things that already pay them
+  flag: number // points that call the last lap, today
+  planted: number // and to begin with
+  walks: number // the first round in which it comes closer
+  round: number // from 1, or 0 in the lobby
 }
 
 export interface Score {
@@ -908,9 +916,10 @@ export interface Score {
   dreamWorth?: number // what their dream brings, whether or not they have it yet
   dreamTurn?: number // when they bought it, which outlives them leaving
   stamps: number
-  reputation: number
-  lasting?: number // for a legacy, and part of the total
-  kept?: number // for what carries on, and part of the total
+  reputation: number // points for a name, which a bad one takes away
+  lasting?: number // for something built for everybody
+  kept?: number // for what their businesses, properties and hotels pay
+  comebacks?: number // from their real losses
   total: number
   style?: string
 }
@@ -919,8 +928,10 @@ export interface Score {
 export interface Result {
   winnerIds: string[] // more than one if they share it
   scores: Score[]
-  decided: 'freedom' | 'stamps' | 'dream' | 'reputation' | 'lasting' | 'kept' | 'cash' | 'shared' | '' // the part of the score that settled it, or shared if nothing did. Empty with nobody to beat
-  loose: { kind: 'suit' | 'news'; playerId: string; ref?: string; about?: string /* for news */; text: string; change?: number }[]
+  decided: 'freedom' | 'stamps' | 'dream' | 'reputation' | 'lasting' | 'kept' | 'comebacks' | 'cash' | 'shared' | '' // the part of the score that settled it, or shared if nothing did. Empty with nobody to beat
+  loose: { kind: 'suit' | 'news'; playerId: string; ref?: string; about?: string /* for news */; text: string; change?: number; points?: number /* that a secret cost */; order?: string[] /* after it, if it changed places */ }[]
+  places?: { playerId: string; place: number; by: string }[] // in the order of scores, with the source that did most for each
+  before?: string[] // the order before any secret came out
   epilogues: Epilogue[] // in the order of the seats, then whoever had left
   carryOn?: Vote
   watching?: string[] // whoever is still being shown the end, which nothing new starts without
@@ -994,8 +1005,9 @@ export interface GameState {
   companies?: Listing[] // the ones open to investors; empty in the lobby
   endings?: Ending[] // newest last, capped at 3
   rates?: Rates | null // null in the lobby
-  closing?: Closing | null // null until something starts the countdown
-  scores?: Score[] // best first; empty until then, and only this player's own while the standings are sealed
+  race?: Race
+  closing?: Closing | null // null until the last lap is called
+  scores?: Score[] // best first, from the first turn on
   legacy?: Legacy | null // null until somebody has changed the rules
   world?: World | null // null until the first round after a dream has been bought
   happenings?: Happening[] // newest last, capped at 20. The store's `happened` has those that are new to this page
@@ -1064,7 +1076,6 @@ export type GameAction =
   | { type: 'buyDream' } // once it is reserved, from anywhere
   | { type: 'callTime' } // ask the table to agree on a last few rounds or, for the last person left, go straight to the end
   | { type: 'vote'; option: 0 | 1 } // yes or no to that, whoever's turn it is
-  | { type: 'goNow' } // leave The Grind by the open door
   | { type: 'lastChoice'; option: 0 | 1 | 2 } // keep it running, hand it on or give it away
   | { type: 'carryOn'; option: 0 | 1 } // yes or no, once the game is over. While the table plays on, a yes joins in
   | { type: 'watched' } // the finale, or skipped it

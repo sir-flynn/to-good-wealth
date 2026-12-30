@@ -3,7 +3,6 @@ import { plural } from './words'
 
 type Ending = Pick<GameState, 'closing'>
 
-export const DOOR_ROUNDS = 5 // left, when anybody still in The Grind may walk out of it
 const LAST_SUITS = 4 // left, in the last round that a lawsuit can start in
 
 export const isLastRound = ({ closing }: Ending): boolean => Boolean(closing) && closing!.left <= 1
@@ -74,6 +73,6 @@ export const dreamJustWon = ({ players, turnNo, encore, result }: GameState, me:
 
 export const COUNTDOWN = 'countdown' // among what has been seen
 
-/** A countdown that no dream began, in its first two rounds, if this player has yet to be told. */
+/** The last lap, if this player has yet to be told. */
 export const clockJustStarted = ({ closing }: GameState, seen: string[]): boolean =>
-  Boolean(closing?.why && closing.why !== 'dream' && closing.left >= (closing.total ?? 0) - 1) && !seen.includes(COUNTDOWN)
+  Boolean(closing?.why && closing.left >= (closing.total ?? 0) - 1) && !seen.includes(COUNTDOWN)

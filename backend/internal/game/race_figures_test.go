@@ -86,11 +86,12 @@ func figures(games []raced, length string) []figure {
 	players := len(games[0].racers)
 	var rounds, gaps, named, last, idle []int
 	ended, walked, called, callerWon, changed, dreams, firstWon, firstCalled := 0, 0, 0, 0, 0, 0, 0, 0
+	rich, slept := 0, 0
 	halves, halfWon, close, dreamless, level, events, busy, spare, fame := 0, 0, 0, 0, 0, 0, 0, 0, 0
 	out90, nought, all, threes, planned, missed, dividends, opened := 0, 0, 0, 0, 0, 0, 0, 0
 	biggest := 0.0
 	problems, comebacks, by := 0, map[string]int{}, map[string]int{}
-	seats, after, jobs, wants := map[int]*winShare{}, map[int]*winShare{}, map[string]*winShare{}, map[terms]*winShare{}
+	seats, after, rest, jobs, wants := map[int]*winShare{}, map[int]*winShare{}, map[int]*winShare{}, map[string]*winShare{}, map[terms]*winShare{}
 	helped, living := map[bool][]int{}, map[bool]*winShare{}
 	for _, g := range games {
 		if g.over {
@@ -142,7 +143,7 @@ func figures(games []raced, length string) []figure {
 			events++
 		}
 		busy, spare, problems = busy+g.busy, spare+g.spare, problems+g.problems
-		idle = append(idle, g.idle...)
+		idle, rich, slept = append(idle, g.idle...), rich+g.rich, slept+g.slept
 		for _, r := range g.racers {
 			all++
 			if r.out {
@@ -175,6 +176,9 @@ func figures(games []raced, length string) []figure {
 			}
 			add(seats, r.seat, g, r.id)
 			add(after, r.afterCaller, g, r.id)
+			if r.id != g.caller {
+				add(rest, r.afterCaller, g, r.id)
+			}
 			add(jobs, r.job, g, r.id)
 			add(wants, r.terms, g, r.id)
 			if g.winners[0] == r.id {
@@ -217,6 +221,10 @@ func figures(games []raced, length string) []figure {
 	fair("F18 by seat", a, b, c, d)
 	a, b, c, d = unfairness(after, 0)
 	fair("F18 by seat after whoever called", a, b, c, d)
+	if players > 2 { // whoever called is ahead by then, so the seats can only be compared among the others
+		a, b, c, d = unfairness(rest, 0)
+		fair("F18 by seat after them, among the others", a, b, c, d)
+	}
 	jr, jb, jw, jn := unfairness(jobs, 50)
 	fair("F19 by job", jr, jb, jw, jn)
 	tr, tb, tw, tn := unfairness(wants, 50)
@@ -229,7 +237,8 @@ func figures(games []raced, length string) []figure {
 	}
 	note("F25 leave mostly on dividends", true, "to report", "%.1f%% of those who leave; they win %.2fx their share", outOf(dividends, out90), living[true].rate())
 	note("A1 bots busy after the dream", outOf(busy, spare) >= 100.0/6, "1 turn in 6", "%.1f%% of %d turns", outOf(busy, spare), spare)
-	note("A2 idle cash after the dream", quantile(idle, 50) < 40, "under 4 paydays", "%.1f paydays", float64(quantile(idle, 50))/10)
+	note("A2 idle cash after the dream", quantile(idle, 50) < idlePaydays*10, "under 4 paydays", "%.1f paydays", float64(quantile(idle, 50))/10)
+	note("turns with idle cash and something to work on", true, "to report: with little, the cash is idle for want of things to buy", "nothing done on %.1f%% of %d", outOf(slept, rich), rich)
 	note("A3 rungs within reach that were taken", outOf(missed, planned) <= 5, "at least 95%", "%.1f%% of %d", 100-outOf(missed, planned), planned)
 	lost := 0
 	for _, k := range slices.Sorted(maps.Keys(comebacks)) {

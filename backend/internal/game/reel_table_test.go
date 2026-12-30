@@ -23,6 +23,7 @@ func reelAtTimeshare(t *testing.T, m *moments) *reel {
 	g := New("reel", rand.New(rand.NewPCG(27, 12)))
 	must(t, g.AddPlayer("you", "You", false))
 	must(t, g.AddPlayer("rival", "Marlowe", true))
+	must(t, g.SetHeadStart("you", false)) // it tells how somebody with nothing gets out
 	must(t, g.SetPiece("you", "suitcase", "#E58E9A"))
 	must(t, g.SetPiece("rival", "vintage-racer", "#9DB8AE"))
 	for pos := range g.state.Outer {
@@ -112,6 +113,9 @@ func (r *reel) deal(t *testing.T, size string, from *deck[deal], title string) {
 func (r *reel) endTurn(t *testing.T) {
 	t.Helper()
 	r.rival.SkipTurns = 1
+	if r.you.Ring == ringOuter {
+		r.rival.SkipTurns = 2 // whoever is last in The Grind has two turns a round
+	}
 	do(t, r.Game, r.you, Action{Type: "done"})
 	equal(t, "turn", r.state.TurnID, r.you.ID)
 }

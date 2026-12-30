@@ -242,7 +242,9 @@ func TestChoosingTheRace(t *testing.T) {
 	equal(t, "asked again", g.player(guest).Ready || g.player(host).Ready, false)
 	everybodyReady(t, g)
 	refused(t, g.SetHeadStart(guest, true))
+	late := g.state.Race.Walks
 	must(t, g.SetHeadStart(host, true))
+	equal(t, "The Grind is shorter", g.state.Race.Walks < late, true)
 	equal(t, "asked again", g.player(guest).Ready, false)
 	everybodyReady(t, g)
 	started(t, g)

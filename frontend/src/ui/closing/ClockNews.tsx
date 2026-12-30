@@ -2,13 +2,16 @@ import type { GameState, Player } from '../../net/protocol'
 import { forTheTable } from '../logic/dreamNews'
 import { TableNews } from './TableNews'
 
-/** The countdown has begun without a dream, and what counts at the end is news to everybody. */
+/** The last lap has been called, and what counts at the end is news to everybody. */
 export function ClockNews({ state, me, onCarryOn }: { state: GameState; me: Player; onCarryOn: () => void }) {
-  const called = state.closing?.why === 'called'
+  const { why, firstId } = state.closing ?? {}
+  const called = why === 'called'
+  const first = firstId === me.id ? 'You' : state.scores?.find(({ playerId }) => playerId === firstId)?.name
+  const reached = why === 'flag' ? `${first ?? 'Somebody'} reached the flag.` : 'It has been a long evening.'
   return (
     <TableNews
-      title={called ? 'Time has been called' : 'The end is in sight'} subtitle={called ? 'Everybody agreed.' : 'It has been a long evening.'} icon="kind:craze"
-      goal="Most points wins when the rounds run out." facts={forTheTable(state, me)} onCarryOn={onCarryOn}
+      title={called ? 'Time has been called' : 'The last lap'} subtitle={called ? 'Everybody agreed.' : reached} icon="kind:craze"
+      goal="Finish this round, then everybody has one more turn. Most points wins." facts={forTheTable(state, me)} onCarryOn={onCarryOn}
     />
   )
 }

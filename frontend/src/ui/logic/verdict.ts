@@ -4,11 +4,11 @@ import { listOf } from './words'
 
 /** What settled it, where one part of the points did. */
 const LEAD: Record<Exclude<Result['decided'], 'shared' | ''>, string> = {
-  freedom: 'Leaving The Grind', stamps: 'A fuller passport', dream: 'A dream come true', kept: 'What carries on without them', lasting: 'What they left behind', reputation: 'A good name', cash: 'A little more cash',
+  freedom: 'Leaving The Grind', stamps: 'A fuller passport', dream: 'A dream come true', kept: 'What they run', comebacks: 'Coming back from a loss', lasting: 'What they left behind', reputation: 'A good name', cash: 'A little more cash',
 }
 
 /** What broke a tie, in the order the server looks at them. */
-const TIE: Partial<Record<Result['decided'], string>> = { reputation: 'the better reputation', dream: 'the earlier dream', kept: 'more that carries on', cash: 'the most cash' }
+const TIE: Partial<Record<Result['decided'], string>> = { reputation: 'the better reputation', dream: 'the earlier dream', kept: 'more from what they run', cash: 'the most cash' }
 
 const SMALLEST = 'the smallest thing'
 
@@ -33,7 +33,7 @@ export function decidedBy({ result, scores = [] }: GameState): string | null {
 }
 
 /**
- * Why the game went the way it did: the points, a tie, or somebody overtaking the first to their dream. It goes by the scores, since they
+ * Why the game went the way it did: the points, a tie, or somebody overtaking the first to the flag. It goes by the scores, since they
  * still hold whoever has left the final screen.
  */
 export function whyWon(state: GameState, myId: string): string | null {
@@ -48,7 +48,7 @@ export function whyWon(state: GameState, myId: string): string | null {
     return `${listOf(level).replace(/^you/, 'You')} were level, and ${TIE[result.decided] ?? SMALLEST} settled it.`
   }
   const pioneer = scores.find(({ playerId }) => playerId === closing?.firstId)
-  const passed = pioneer && pioneer !== first ? `${pioneer.playerId === myId ? 'You were' : `${pioneer.name} was`} first to a dream, but the most points wins.` : 'The most points wins.'
+  const passed = pioneer && pioneer !== first ? `${pioneer.playerId === myId ? 'You were' : `${pioneer.name} was`} first to the flag, but the most points wins.` : 'The most points wins.'
   const mine = scores.find(({ playerId }) => playerId === myId)
   const rest = mine && mine !== first ? `You came ${placeOf(state, myId)}, with ${mine.total}.` : `${next.name} came next, with ${next.total}.`
   return [passed, rest, decided].filter(Boolean).join(' ')

@@ -5,7 +5,7 @@ import { justKnown } from './fame'
 import { dreamGap, dreamOf } from './progress'
 import { canFix } from './rates'
 
-export type DecisionKind = 'suit' | 'gift' | 'grounds' | 'tax' | 'vat' | 'dream' | 'door' | 'cover' | 'rate' | 'stay' | 'partner'
+export type DecisionKind = 'suit' | 'gift' | 'grounds' | 'tax' | 'vat' | 'dream' | 'cover' | 'rate' | 'stay' | 'partner'
 
 /** News that takes some reading: a first turn in The Good Life or in the public eye, something in the papers, or a brown envelope. */
 const hasNews = (state: GameState, me: Player) => me.escapedTurn === state.turnNo || justKnown(state, me) || Boolean(me.fame?.news) || Boolean(me.ministry?.news) || Boolean(me.vat?.news) || Boolean(me.taxes?.news)
@@ -39,7 +39,7 @@ function canCollect(state: GameState, me: Player): boolean {
 
 /** What a player may settle before they roll. Whatever rolling could take away comes first. */
 export function openDecisions(state: GameState, me: Player): DecisionKind[] {
-  const { rates, closing } = state
+  const { rates } = state
   const asked = fromOthers(state, me)
   const open: Record<DecisionKind, boolean> = {
     suit: asked === 'suit',
@@ -48,7 +48,6 @@ export function openDecisions(state: GameState, me: Player): DecisionKind[] {
     tax: Boolean(me.ministry?.late),
     vat: Boolean(me.vat?.late),
     dream: canCollect(state, me),
-    door: Boolean(closing?.door) && me.ring === 'inner',
     cover: Boolean(coverOf(me).quote),
     rate: Boolean(rates && canFix(rates, me)),
     stay: Boolean(me.residency?.months.length),
