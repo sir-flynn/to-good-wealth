@@ -19,6 +19,7 @@ export function Owned({ state, me, act, busy }: Props) {
   const openedAt = useRef(0)
   const said = useRef<HTMLParagraphElement>(null)
   const things = ownedOutHere(state, me)
+  const rest = restOutHere(me)
   const open = canManage(state, me)
   const shut = manageShut(state, me)
   const working = underWay(things)
@@ -47,9 +48,10 @@ export function Owned({ state, me, act, busy }: Props) {
       <p ref={said} tabIndex={-1} role="status" className={news ? `${text.note} ${styles.said}` : text.hidden}>{news}</p>
       {things.length > 0 && shut && <p className={text.quiet}>{shut}</p>}
       {open && working && <p className={text.quiet}>One job at a time: nothing else can be started until {working.name} is finished.</p>}
+      {things.length + rest.length === 0 && <p className={text.quiet}>Only your cash, so far. Land on a venture to buy a stake in a hotel.</p>}
       <ul className={styles.things}>
         {things.map((holding) => <OwnedItem key={holding.id} holding={holding} line={ownedLine(state, holding)} open={open} onManage={() => manage(holding)} />)}
-        {restOutHere(me).map(({ id, ...line }) => <Line key={id} {...line} />)}
+        {rest.map(({ id, ...line }) => <Line key={id} {...line} />)}
       </ul>
       {chosen && (
         <HoldingSheet

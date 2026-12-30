@@ -35,6 +35,12 @@ describe('what a player owns in The Good Life', () => {
     }
     expect(accounts(owner({ holdings: [{ ...flat, quick: undefined, ways: undefined }] }))).not.toContain('aria-haspopup')
   })
+  it('keeps a place to say what was sold when nothing is left', () => {
+    const page = accounts(owner({ holdings: [], outerIncome: 0 }))
+    expect(page).toContain('role="status"')
+    expect(words(page)).toContain('Only your cash, so far.')
+    expect(words(accounts(owner({ holdings: [], home: 200_000 })))).not.toContain('Only your cash')
+  })
   it('names the job that keeps others waiting', () => {
     const working = { ...flat, id: 'w', name: 'Offices', ways: undefined, works: { level: 1, started: 1, left: 2 } }
     const page = words(accounts(owner({ holdings: [working, { ...flat, ways: undefined }] })))

@@ -71,12 +71,12 @@ function GrindAccounts({ state, me, act, busy }: Props) {
 }
 
 function GoodLifeAccounts({ state, me, act, busy }: Props) {
-  const { assets, mortgages, owned } = balanceSheet(state, me)
+  const { mortgages, owned } = balanceSheet(state, me)
   const spending = spendingLines(me)
   return (
     <div className={styles.goodLife}>
       <Column title="You own" explain={OUT_HERE}>
-        {assets.length > 0 ? <Owned state={state} me={me} act={act} busy={busy} /> : <p className={text.quiet}>Only your cash, so far. Land on a venture to buy a stake in a hotel.</p>}
+        <Owned state={state} me={me} act={act} busy={busy} />
         <Total label="Total with cash" value={owned} />
         {mortgages.count > 0 && <Lines lines={[{ id: 'mortgages', label: 'Of that, owed on mortgages', value: mortgages.value }]} />}
       </Column>
