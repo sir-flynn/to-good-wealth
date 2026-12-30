@@ -11,7 +11,7 @@ export function EscapeNote({ state, me }: { state: GameState; me: Player }) {
   const worth = creditWorth(me)
   return (
     <>
-      <p className={text.note}>You are out of The Grind.</p>
+      <p className={text.note}>You are out of The Grind{me.carried ? ', and what you built came with you' : ''}.</p>
       {!me.carried && (
         <p className={text.body}>
           Every payday now pays you {money(me.outerIncome)}, and the first is already in your cash. Your old loans and monthly

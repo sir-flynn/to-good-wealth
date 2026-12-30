@@ -13,12 +13,12 @@ export function ArrivalSummary({ state, me }: { state: GameState; me: Player }) 
   return (
     <>
       <section aria-label="What came with you">
-        <p className={text.body}>What you built came with you, and a payday out here is worth a hundred of the old ones. Yours now bring:</p>
+        <p className={text.body}>A payday out here is worth a hundred of the old ones:</p>
         <Lines lines={incomeLines(state, me)} />
         <Total label="Each payday" value={me.outerIncome} />
       </section>
-      {arrivalLines(me, me.carried).map((line) => <p key={line} className={text.body}>{line}</p>)}
       <Button aria-haspopup="dialog" onClick={() => open('statement')}>See what you own</Button>
+      {arrivalLines(me, me.carried).map((line) => <p key={line} className={text.body}>{line}</p>)}
     </>
   )
 }

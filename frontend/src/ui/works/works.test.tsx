@@ -52,7 +52,7 @@ describe('the sheet for one thing', () => {
   it('names who a cheap job hurts, and keeps one out of reach in its place', () => {
     const page = sheet(flat)
     expect(words(page)).toMatch(/Do it properly £31,200 Adds £7,800 .* It hurts nobody else\. You are £11,200 short\./)
-    expect(words(page)).toMatch(/Do it for less £18,200 .* Bea's hotel next door loses bookings\. They could take you to court over it\./)
+    expect(words(page)).toMatch(/Do it for less £18,200 .* Bea's hotel next door loses bookings\. Bea could take you to court over it\./)
     expect(page.match(/aria-disabled="true"/g)).toHaveLength(1)
     expect(words(page)).toContain('Sell for £91,000')
   })
@@ -67,8 +67,7 @@ describe('arriving in The Good Life', () => {
   const panel = (me: Player) => words(renderToStaticMarkup(<ActionPanel state={state([me], { phase: 'roll', turnNo: 7 })} me={me} moving={false} />))
   it('sums up what came too, and leads to it', () => {
     const page = panel(owner({ escapedTurn: 7, carried }))
-    expect(page).toMatch(/1 property £26,000 Each payday £26,000 The first payday was £26,000\. It paid off what you owed, £400 in all \(Car finance\)/)
-    expect(page).toContain('See what you own')
+    expect(page).toMatch(/1 property £26,000 Each payday £26,000 See what you own The first, £26,000, has paid off the £400 you owed \(Car finance\)\./)
     expect(page).not.toContain('Every payday now pays you')
   })
   it('is over by the next turn', () => {

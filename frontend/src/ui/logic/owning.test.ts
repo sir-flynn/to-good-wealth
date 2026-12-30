@@ -112,8 +112,8 @@ describe('what is said once it is done', () => {
 
 it('sums up an arrival, with whatever was paid off', () => {
   const carried = { paid: 331_000, cleared: 12_400, loans: ['Car finance', 'Bank loan'] }
-  expect(arrivalLines(player(), carried)).toEqual(['The first payday was £331,000. It paid off what you owed, £12,400 in all (Car finance and Bank loan), and the rest is in your cash. Your salary and your monthly expenses are behind you.'])
+  expect(arrivalLines(player(), carried)).toEqual(['The first, £331,000, has paid off the £12,400 you owed (Car finance and Bank loan). The rest is in your cash. Your salary and monthly expenses have stopped.'])
   expect(arrivalLines(player({ home: 1, cover: true }), { paid: 331_000, cleared: 0, loans: [] })).toEqual([
-    'The first payday, £331,000, is already in your cash. Your salary and your monthly expenses are behind you.', 'Your home is yours outright.', 'Your insurance is paid up, and will halve the next overrun or court award.',
+    'The first, £331,000, is already in your cash. Your salary and monthly expenses have stopped.', 'Your home is yours outright and your insurance will halve one overrun or court award.',
   ])
 })

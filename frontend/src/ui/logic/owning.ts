@@ -89,6 +89,13 @@ export function wayName({ kind, works }: Holding, { harms }: Way, option: number
   return option === 0 ? 'Take on people of your own' : `Hire ${rival ? `${rival.name}'s` : "a rival's"} people`
 }
 
+/** Who else a way of doing it hurts, and what they may do about it. */
+export function harmOf({ harms }: Way, { players }: GameState): string | null {
+  if (!harms) return null
+  const name = players.find(({ id }) => id === harms.playerId)?.name ?? 'They'
+  return `${harms.what} ${name} could take you to court over it.`
+}
+
 /** What a way of doing it would lead to, for its owner. Who else it touches is said apart, because that is what the choice turns on. */
 export function wayFacts(holding: Holding, { cost, adds, risk }: Way, me: Player): string[] {
   const building = holding.kind !== 'business'
@@ -104,15 +111,16 @@ export const saleOf = ({ quick = 0, qty }: Holding, count = qty) => Math.floor((
 
 /** What selling would do, to weigh against the money. */
 export function saleFacts(state: GameState, me: Player, holding: Holding, count = holding.qty): string[] {
-  const { mortgage, qty, cashflow, works } = holding
+  const { kind, mortgage, qty, cashflow, works } = holding
+  const several = kind === 'shares' && count > 1
   const brings = saleOf(holding, count)
   const pays = Math.floor((cashflow * count) / qty)
   const waits = pays > 0 ? Math.max(1, Math.round(brings / pays)) : 0
   const dream = hasDream(me) ? undefined : dreamOf(state, me)
   const short = dream ? Math.max(0, dreamGap(me, dream).cash - (me.reserved ?? 0)) : 0
   return [
-    `${count < qty ? 'Those are' : 'It is'} worth ${money(Math.floor((worthToday(state, holding) * count) / qty))}. A quick sale pays less${mortgage > 0 ? `, and the ${money(mortgage)} mortgage comes out of it` : ''}.`,
-    pays > 0 && `Each payday would be ${money(pays)} smaller. Keep ${count < qty ? 'them' : 'it'} and you have as much in about ${plural(waits, 'payday')}.`,
+    `${several ? 'They are' : 'It is'} worth ${money(Math.floor((worthToday(state, holding) * count) / qty))}. A quick sale pays less${mortgage > 0 ? `, and the ${money(mortgage)} mortgage comes out of it` : ''}.`,
+    pays > 0 && `Each payday would be ${money(pays)} smaller. Keep ${several ? 'them' : 'it'} and you have as much in about ${plural(waits, 'payday')}.`,
     pays < 0 && `Each payday would be ${money(-pays)} bigger.`,
     works && 'What the work on it has cost would be lost.',
     dream && short > 0 && brings >= short && `That would be all the money ${dream.name} still needs.`,
