@@ -41,15 +41,15 @@
     ],
     "home": [
       "Ten years on, “{thing}” is still let. The tenant has outlasted three boilers.",
-      "{name} still owns “{thing}”, the first thing that ever paid them while they slept.",
+      "“{thing}” has been in the story since The Grind, and {name} still slows down whenever they go past it.",
       "“{thing}” came all the way from The Grind with {name}. It has a new roof, and the same squeaky gate.",
       "Whenever anybody asks {name} how it started, they are driven past “{thing}”."
     ],
     "business": [
-      "“{thing}” is still trading. {name} looks in on Tuesdays, and is told to stop tidying.",
+      "“{thing}” is still trading. There is a photograph of {name} on the wall, from the early days, looking for a screwdriver.",
       "“{thing}” came with {name} from The Grind, and has since had its photograph in the local paper twice.",
       "Two people who met working at “{thing}” have married. {name} made the speech.",
-      "“{thing}” still has its first sign over the door. {name} will not hear of a new one."
+      "“{thing}” still has its first sign over the door. It has been repainted twice, and nobody would dream of replacing it."
     ],
     "running": [
       "{name} kept it all running, and is still the first to notice when a light needs changing.",

@@ -16,7 +16,7 @@ const (
 	tellsWeekend = "weekend" // a gift that was kept
 	tellsBuilder = "builder"
 	tellsGarden  = "garden"
-	tellsHome    = "home"     // the oldest thing they brought from The Grind that is still theirs
+	tellsHome    = "home"     // the oldest thing they brought from The Grind and had at the end
 	tellsWork    = "business" // the same, for a business
 	tellsDream   = "dream"
 	tellsWishing = "wishing"  // the dream they never bought
@@ -123,7 +123,8 @@ func (g *Game) betweenPlayers(p *Player) (tale, bool) {
 	return tale{}, false
 }
 
-// keptLongest is the oldest property or business that came all the way from The Grind.
+// keptLongest is the oldest property or business that came all the way from The Grind and was theirs at the end. What they chose to do with it
+// all may be the next line, so these words must not say that they still own or run it.
 func (p *Player) keptLongest() (tale, bool) {
 	for _, h := range p.Holdings {
 		if h.brought && h.stands() {

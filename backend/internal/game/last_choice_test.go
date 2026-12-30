@@ -107,6 +107,17 @@ func TestTheEpilogues(t *testing.T) {
 	equal(t, "somebody with nothing has their dream still to come, and a seat", len(bare.Lines), 2)
 }
 
+func TestWhatWasKeptFitsEveryLastChoice(t *testing.T) {
+	e := content().ending.Epilogues
+	for _, line := range slices.Concat(e[tellsHome], e[tellsWork]) {
+		for _, claim := range []string{"still own", "still run", "looks in", "will not hear", "gave", "sold", "first thing"} {
+			if strings.Contains(line, claim) {
+				t.Errorf("%q may be followed by its owner giving it away, or keeping it", line)
+			}
+		}
+	}
+}
+
 // endingLines are the words of the end, for the check on what does not belong in the game.
 func endingLines() []string {
 	e := content().ending
