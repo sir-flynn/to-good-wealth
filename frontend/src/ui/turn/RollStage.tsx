@@ -22,6 +22,7 @@ import { pensionHint } from '../logic/pension'
 import { RateNews } from '../rates/RateNews'
 import { HotelNews } from '../residency/HotelNews'
 import { PartnerNews } from '../romance/PartnerNews'
+import { HiddenAsked } from '../tax/HiddenAsked'
 import { MinistryNews } from '../tax/MinistryNews'
 import { TaxLine } from '../tax/TaxLine'
 import { useLayout } from '../useLayout'
@@ -74,6 +75,7 @@ export function RollStage({ me, state, act, busy }: Props) {
     >
       {borrowed && <p className={text.quiet}>{borrowed}</p>}
       <Decisions state={state} me={me} act={act} busy={busy} />
+      <HiddenAsked act={act} busy={busy} />
       {justEscaped && <EscapeNote me={me} />}
       <MinistryNews me={me} />
       <CourtNews state={state} me={me} />

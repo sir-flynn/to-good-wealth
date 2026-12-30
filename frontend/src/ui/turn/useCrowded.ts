@@ -1,3 +1,4 @@
+import { useGame } from '../../net/store'
 import type { GameState, Player } from '../../net/protocol'
 import { isCrowded } from '../logic/decisions'
 import { useVerdictNews } from '../court/useVerdictNews'
@@ -7,5 +8,6 @@ import { useWorldNews } from '../world/useWorldNews'
 export function useCrowded(state: GameState, me: Player): boolean {
   const news = useWorldNews(state, me)
   const verdict = useVerdictNews(state, me).length > 0
-  return isCrowded(state, me) || verdict || Boolean(news)
+  const asking = useGame(({ mine }) => Boolean(mine?.hidden?.asking))
+  return asking || isCrowded(state, me) || verdict || Boolean(news)
 }

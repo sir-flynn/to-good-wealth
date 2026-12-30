@@ -42,6 +42,13 @@ type taxFacts struct {
 	LowerGainsMost   taxFact `json:"lowerGainsMost"`
 	SchemePenalty    taxFact `json:"schemePenalty"`
 	Careless         taxFact `json:"careless"`
+	Deliberate       taxFact `json:"deliberate"`
+	DeliberateAsked  taxFact `json:"deliberateAsked"`
+	DeliberateTold   taxFact `json:"deliberateTold"`
+	Concealed        taxFact `json:"concealed"`
+	ConcealedAsked   taxFact `json:"concealedAsked"`
+	ConcealedTold    taxFact `json:"concealedTold"`
+	NamedOver        taxFact `json:"namedOver"`
 }
 
 type taxContent struct {

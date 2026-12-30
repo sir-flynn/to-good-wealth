@@ -330,6 +330,19 @@ type Player struct {
 type Mine struct {
 	Evidence map[string]string `json:"evidence,omitempty"` // what they kept, by the id of the grounds or the case
 	Score    *Score            `json:"score,omitempty"`    // their own points, while the standings are sealed
+	Hidden   *Hidden           `json:"hidden,omitempty"`   // what they have not told the Ministry
+}
+
+// Hidden is what a player has not declared, and what owning up with the action "tellMinistry" would cost today.
+type Hidden struct {
+	Things   []string `json:"things"` // the cards it came from
+	Tax      int      `json:"tax"`
+	Interest int      `json:"interest"`
+	Penalty  int      `json:"penalty"`
+	Total    int      `json:"total"`
+	Later    int      `json:"later"`            // what it would come to if the Ministry found it now
+	Asking   bool     `json:"asking,omitempty"` // it has written, and finds it at their next payday
+	Named    bool     `json:"named,omitempty"`  // it is so much that being found would be made public
 }
 
 // Standing is what a player's name does for them, and against them.
@@ -485,6 +498,9 @@ type Taxes struct {
 	plans   []savingPlan
 	schemes []taxScheme
 	joined  int // schemes, in all
+	secrets []secret
+	hid     int  // of those, in all
+	asking  bool // about them. It is a private letter
 }
 
 // SaleTax is what selling something comes to, for its owner to see before they choose.

@@ -48,6 +48,7 @@ const (
 	saysTaxLetter     = "tax-letter"     // Result is real, refund or, once it has been found out, false; Amount for the first two
 	saysTaxLate       = "tax-late"       //
 	saysTaxPaid       = "tax-paid"       // Amount
+	saysTaxNamed      = "tax-named"      // a large sum was hidden, and everybody may read whose; Amount is the tax
 )
 
 const (

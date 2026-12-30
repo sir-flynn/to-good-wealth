@@ -471,7 +471,8 @@ func TestTheFalseLetterGivesItselfAwayOnlyByItsClues(t *testing.T) {
 func TestEveryFigureFromTheRealRulesHasItsPage(t *testing.T) {
 	f := content().taxFacts
 	for i, fact := range []taxFact{f.Allowance, f.BasicRate, f.HigherRate, f.LateReturn, f.DailyMost, f.LaterLeast, f.LaterPercent, f.UnpaidPercent, f.InterestOverBank, f.TellBy, f.SendBy, f.RecordYears, f.EstimateYears,
-		f.GainsFree, f.Gains, f.LowerGains, f.LowerGainsMost, f.SchemePenalty, f.Careless} {
+		f.GainsFree, f.Gains, f.LowerGains, f.LowerGainsMost, f.SchemePenalty, f.Careless,
+		f.Deliberate, f.DeliberateAsked, f.DeliberateTold, f.Concealed, f.ConcealedAsked, f.ConcealedTold, f.NamedOver} {
 		_, err := time.Parse(time.DateOnly, fact.Checked)
 		if fact.Value <= 0 || fact.What == "" || !strings.HasPrefix(fact.Page, "https://www.gov.uk/") && !strings.HasPrefix(fact.Page, "https://www.legislation.gov.uk/") || err != nil {
 			t.Errorf("figure %d is not vouched for: %+v", i, fact)

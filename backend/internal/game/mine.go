@@ -5,10 +5,13 @@ import "maps"
 // Mine is what only this player may see, or nil if there is nothing. It is a copy, so it may be kept once the lock has gone.
 func (g *Game) Mine(playerID string) *Mine {
 	p := g.player(playerID)
-	if p == nil || len(p.mine.Evidence) == 0 && p.mine.Score == nil {
+	if p == nil {
 		return nil
 	}
-	mine := Mine{Evidence: maps.Clone(p.mine.Evidence)}
+	mine := Mine{Evidence: maps.Clone(p.mine.Evidence), Hidden: g.hiddenOf(p)}
+	if len(mine.Evidence) == 0 && p.mine.Score == nil && mine.Hidden == nil {
+		return nil
+	}
 	if p.mine.Score != nil {
 		score := *p.mine.Score
 		mine.Score = &score

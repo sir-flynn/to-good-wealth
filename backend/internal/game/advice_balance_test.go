@@ -38,3 +38,34 @@ func TestHonestPlanningPays(t *testing.T) {
 		t.Error("artificial schemes pay")
 	}
 }
+
+// confesses hides everything it can, and owns up on the turn it has its dream or is asked.
+func confesses(g *Game, me *Player) Action {
+	if g.state.Phase == phaseRoll && g.state.TurnID == me.ID && me.hides() && me.hasDream() {
+		return Action{Type: "tellMinistry"}
+	}
+	return advisedTo(map[string]int{adviceHide: adviceYes})(g, me)
+}
+
+// brazen hides everything it can, and never answers a letter.
+func brazen(g *Game, me *Player) Action {
+	a := advisedTo(map[string]int{adviceHide: adviceYes})(g, me)
+	if a.Type == "tellMinistry" {
+		asking := me.Taxes.asking
+		me.Taxes.asking = false
+		a = asBot(g, me)
+		me.Taxes.asking = asking
+	}
+	return a
+}
+
+func TestEvasionLoses(t *testing.T) {
+	const games = 1_500
+	declares := advisedTo(map[string]int{adviceHide: adviceNo})
+	if won := compared(t, games, "always evading rather than declaring", brazen, declares); won >= 50 {
+		t.Error("evasion pays")
+	}
+	if won := compared(t, games, "evading and then owning up rather than declaring", confesses, declares); won > 51 {
+		t.Error("evasion pays for somebody who owns up later")
+	}
+}

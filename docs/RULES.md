@@ -306,10 +306,16 @@ who pays `100 + (mult - 100) / 2`% of its worth, less any mortgage, and never ca
   Each of the four comes once, and one of them needs a partner. The adviser with a plain office also claims the lower rate, 18% on up to £1m of gains, for a business that came with you or has been yours for eight paydays.
 - **A clever arrangement** brings half a payday at once, for a fifth of that. Whether it fails is drawn there and then, six times in ten, and nobody is told. Three to six paydays later the Ministry has read it: it stands, or the player pays the
   tax, the interest and 30% more, and loses 4 points of their name. One that would have failed after the game comes out in the finale. The words give it away, and nothing else does. At most two in a game.
-- **An enquiry** asks about a year in The Grind. It costs nothing to somebody who kept their receipts or their records, and otherwise 8% of their best payday and 15% more for being careless.
+- **Hiding it** is evasion, and what it says afterwards calls it a crime in one plain sentence. Not declaring brings 45% of a best payday at once. That anybody said yes is as plain to the table as any other answer. What is hidden, what it would cost and
+  whether the Ministry has asked are only in `Mine` (`hidden`). At each payday it asks 15% of the time, or 25% once the player has their dream, by a private letter. At the payday after that it looks, and takes the tax, interest and the real penalty for conduct:
+  70% if it was deliberate, or 100% if it was covered up too. That costs 6 points of their name, or 12, in public (`tax-named`), where the tax is over £50,000. At most two in a game.
+- **Owning up**: `tellMinistry`, on your own turn with or without a card, costs the tax, interest and 20% (30% if covered up) with nothing off your name, or 35% (50%) and 4 points once the Ministry has asked. It is on the balance sheet, beside your money and, once it has asked,
+  before your roll. Somebody who is away, or resting, owns up once they are asked.
+- What is still hidden as the game ends is found then, and comes out in the finale with the other lies. A rematch starts clean. Nobody goes to prison in the game. The help says that people do.
+- **An enquiry** asks about a year in The Grind. It costs nothing to somebody who kept their receipts or their records, and otherwise 8% of their best payday and 15% more for being careless. It also has the Ministry ask about anything hidden.
 - Nothing comes in the last two rounds. Saying nothing is saying no. What somebody cannot pay the Ministry comes out of their next payday, with what they owe the court (`owing`).
-- Bots take ordinary advice when two paydays are left to use it. Only a provocateur joins a clever arrangement, one time in four.
-- Over 3,000 games of two bots, taking every ordinary plan wins 50.3% against taking none, since a player meets one only every other game, and joining every clever arrangement wins 49.1% against joining none.
+- Bots take ordinary advice when two paydays are left to use it. Only a provocateur joins a clever arrangement or hides anything, one time in four, and all of them own up once they are asked.
+- Over 3,000 games of two bots, taking every ordinary plan wins 50.3% against taking none, since a player meets one only every other game, and joining every clever arrangement wins 49.1% against joining none. Hiding all there is and never answering a letter wins 48.4% against declaring everything, and hiding it but owning up when asked, or on getting their dream, 49.6%.
 
 **The casino** can help, and the house always wins. It never comes twice within 4 of a player's turns, nor to somebody who could not make the smallest bet. Walking away costs nothing.
 - It is a wheel with one zero, and the ball is drawn when the bet is placed. Half the numbers (18 in 37) pay 1 to 1, a dozen (12 in 37) pays 2 to 1 and one number (1 in 37) pays 35 to 1. So every bet loses 2.7% on average.

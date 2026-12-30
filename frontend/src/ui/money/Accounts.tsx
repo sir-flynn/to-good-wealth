@@ -9,6 +9,7 @@ import { bankShut } from '../logic/loans'
 import { plural } from '../logic/words'
 import type { ActionSender } from '../turn/useAction'
 import { GainsFacts } from '../tax/GainsFacts'
+import { HiddenColumn } from '../tax/HiddenColumn'
 import { TaxToCome } from '../tax/TaxToCome'
 import { Owned } from '../works/Owned'
 import { UpYourSleeve } from '../works/UpYourSleeve'
@@ -91,6 +92,7 @@ function GoodLifeAccounts({ state, me, act, busy }: Props) {
           {spending.length > 0 && <Lines lines={spending.map((line) => ({ ...line, value: -line.value }))} />}
           {Boolean(me.owing) && <p className={text.note}>You still owe {money(me.owing ?? 0)}. It comes out of your next payday.</p>}
         </Column>
+        <HiddenColumn state={state} me={me} act={act} busy={busy} />
         {me.taxes && <GainsFacts taxes={me.taxes} />}
         <UpYourSleeve me={me} />
       </div>

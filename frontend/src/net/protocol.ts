@@ -368,6 +368,19 @@ export type LastChoice = 'running' | 'handed' | 'given'
 export interface Mine {
   evidence?: Record<string, string> // what they kept, by the id of the grounds or the case
   score?: Score // their own points, while the standings are sealed
+  hidden?: Hidden // what they have not told the Ministry
+}
+
+/** What a player has not declared, and what owning up would cost today. */
+export interface Hidden {
+  things: string[] // the cards it came from
+  tax: number
+  interest: number
+  penalty: number
+  total: number
+  later: number // what it would come to if the Ministry found it now
+  asking?: boolean // it has written, and finds it at their next payday
+  named?: boolean // it is so much that being found would be made public
 }
 
 export type NameId = 'doubted' | 'known' | 'trusted'
@@ -872,7 +885,7 @@ export type HappeningKind =
   | 'casino-arrived' | 'casino-spin' | 'casino-left'
   | 'car-ticking' | 'car-died' | 'car-replaced'
   | 'countdown' | 'door-open' | 'sealed' | 'last-round' | 'last-day'
-  | 'tax-letter' | 'tax-late' | 'tax-paid'
+  | 'tax-letter' | 'tax-late' | 'tax-paid' | 'tax-named'
 
 /**
  * One thing for the board to show. What each kind carries is listed in backend/internal/game/happenings.go. Everything lasting is in the
@@ -971,6 +984,7 @@ export type GameAction =
   | { type: 'marry' | 'part' } // whoever you are seeing, on your own turn, before rolling
   | { type: 'setAside'; option: 0 | 1 } // put money aside for tax each payday, off or on, on your own turn
   | { type: 'sendReturn'; option: 0 | 1 } // a late one, before rolling: pay it, or ask for time
+  | { type: 'tellMinistry' } // own up to whatever is in `Mine.hidden`, on your own turn
   | { type: 'answer'; option: number } // one of the card's answers, counting from 0
   | { type: 'bet'; option: number; qty: number; amount: number } // at the casino: which of the card's bets, what it is on, and the stake
   // From here to the presents, all are for your own turn, before rolling.

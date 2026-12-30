@@ -14,6 +14,7 @@ func (g *Game) yearOfTax(p *Player) {
 	t := p.taxes()
 	t.paydays++
 	g.monthOfPlans(p)
+	g.monthHidden(p)
 	for i := range p.Holdings {
 		p.Holdings[i].held++
 	}

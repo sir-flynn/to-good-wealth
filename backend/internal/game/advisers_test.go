@@ -8,8 +8,9 @@ import (
 
 func adviceLines() []string {
 	c := content().advice
-	lines := []string{c.Failed.Title, c.Failed.Body, c.Stood.Title, c.Stood.Body, c.Open, c.Enquiry.Title, c.Enquiry.Good, c.Enquiry.Bad}
-	for _, o := range slices.Concat(c.Plans, c.Schemes) {
+	lines := []string{c.Failed.Title, c.Failed.Body, c.Stood.Title, c.Stood.Body, c.Open, c.Enquiry.Title, c.Enquiry.Good, c.Enquiry.Bad,
+		c.Found.Title, c.Found.Body, c.Named, c.Told.Title, c.Told.Body, c.ToldLate, c.HiddenOpen}
+	for _, o := range slices.Concat(c.Plans, c.Schemes, c.Hides) {
 		lines = append(append(lines, o.Title, o.Body, o.Yes, o.No), o.Answers...)
 	}
 	return lines
@@ -28,8 +29,8 @@ func advised(t *testing.T, kind string, all []offer) (*Game, *Player) {
 
 func TestAdviceIsComplete(t *testing.T) {
 	seen := map[string]bool{}
-	for _, o := range slices.Concat(content().advice.Plans, content().advice.Schemes) {
-		if seen[o.ID] || len(o.Answers) != 2 || !strings.Contains(o.Body, "{fee}") || !strings.Contains(o.Body, "{saves}") {
+	for _, o := range slices.Concat(content().advice.Plans, content().advice.Schemes, content().advice.Hides) {
+		if seen[o.ID] || len(o.Answers) != 2 || !strings.Contains(o.Body, "{saves}") {
 			t.Errorf("%q is not a whole offer", o.ID)
 		}
 		seen[o.ID] = true
@@ -165,5 +166,5 @@ func TestTaxIsAThreadAndNotTheGame(t *testing.T) {
 			g.settleAsked(p, adviceYes, adviceYes)
 		}
 	}
-	equal(t, "three plans without a partner, two schemes and a question", len(seen), 6)
+	equal(t, "three plans without a partner, two schemes, two things to hide and a question", len(seen), 8)
 }

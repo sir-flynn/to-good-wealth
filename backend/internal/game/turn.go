@@ -107,6 +107,8 @@ func (g *Game) apply(playerID string, a Action) error {
 		return g.setAside(p, a.Option)
 	case "sendReturn":
 		return g.sendLate(p, a.Option)
+	case "tellMinistry":
+		return g.tellMinistry(p)
 	case "improve":
 		return g.improve(p, a.HoldingID, a.Option)
 	case "quickSale":

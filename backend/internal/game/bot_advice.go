@@ -12,7 +12,7 @@ func (g *Game) botAdvised(p *Player, card *Card) int {
 	case fee > g.botSpare(p) || g.putsOffDream(p, fee):
 	case g.advice.kind == advicePlan && g.paydaysLeft(p) >= botPlanPaydays:
 		return adviceYes
-	case g.advice.kind == adviceScheme && p.Style == styleProvocateur && g.chance(botCrooked):
+	case g.advice.kind != advicePlan && p.Style == styleProvocateur && g.chance(botCrooked):
 		return adviceYes
 	}
 	return adviceNo

@@ -43,7 +43,8 @@ const (
 type offer struct {
 	ID      string   `json:"id"`
 	Needs   string   `json:"needs"`
-	Relief  bool     `json:"relief"` // it claims the lower rate on a business that is sold
+	Relief  bool     `json:"relief"`    // it claims the lower rate on a business that is sold
+	Covers  bool     `json:"concealed"` // it hides that there is something hidden
 	Title   string   `json:"title"`
 	Body    string   `json:"body"`
 	Answers []string `json:"answers"`
@@ -54,10 +55,17 @@ type offer struct {
 type adviceContent struct {
 	Plans   []offer `json:"plans"`
 	Schemes []offer `json:"schemes"`
+	Hides   []offer `json:"hides"`
 	Failed  moment  `json:"failed"`
-	Stood   moment  `json:"stood"`
-	Open    string  `json:"stillOpen"` // of one that would have failed after the game
-	Enquiry struct {
+	// Of what somebody hid: found, found and large, told in time, told once asked, and still hidden as the game ends.
+	Found      moment `json:"found"`
+	Named      string `json:"named"`
+	Told       moment `json:"told"`
+	ToldLate   string `json:"toldLate"`
+	HiddenOpen string `json:"hiddenOpen"`
+	Stood      moment `json:"stood"`
+	Open       string `json:"stillOpen"` // of one that would have failed after the game
+	Enquiry    struct {
 		Title string `json:"title"`
 		Good  string `json:"good"`
 		Bad   string `json:"bad"`
@@ -96,6 +104,9 @@ func (g *Game) adviceFor(p *Player) map[string][]offer {
 	if t.joined < mostSchemes {
 		could[adviceScheme] = fits(c.Schemes)
 	}
+	if t.hid < mostHidden {
+		could[adviceHide] = fits(c.Hides)
+	}
 	if !t.had(adviceEnquiry) {
 		could[adviceEnquiry] = []offer{{ID: adviceEnquiry}}
 	}
@@ -109,7 +120,7 @@ func (g *Game) taxAffair(p *Player) bool {
 	}
 	could := g.adviceFor(p)
 	kinds := []string{}
-	for _, kind := range []string{advicePlan, advicePlan, adviceScheme, adviceEnquiry} { // an honest one is twice as likely
+	for _, kind := range []string{advicePlan, advicePlan, adviceScheme, adviceHide, adviceEnquiry} { // an honest one is twice as likely
 		if len(could[kind]) > 0 {
 			kinds = append(kinds, kind)
 		}
@@ -132,6 +143,8 @@ func (g *Game) advise(p *Player, kind string, o offer) {
 		return
 	case advicePlan:
 		fee, saves = tens(p.Scale*planFee/100), tens(p.Scale*planSaves/100)
+	case adviceHide:
+		saves = tens(p.Scale * hideSaves / 100)
 	case adviceScheme:
 		saves = tens(p.Scale * schemeSaves / 100)
 		fee = tens(saves * schemeFee / 100)
@@ -157,6 +170,10 @@ func (g *Game) settleAdvice(p *Player, chosen, does int) {
 			if a.offer.Relief {
 				t.Lower = content().taxFacts.LowerGainsMost.Value
 			}
+		case adviceHide:
+			p.pay(a.saves, "Tax not declared")
+			t.hid++
+			t.secrets = append(t.secrets, secret{title: card.Title, tax: a.saves, since: t.paydays, concealed: a.offer.Covers})
 		case adviceScheme:
 			p.pay(a.saves, "Tax that went away")
 			t.joined++
@@ -219,6 +236,7 @@ func (g *Game) openDrawers(p *Player) {
 		}
 	}
 	p.Taxes.schemes = nil
+	g.openSecrets(p)
 }
 
 // interestOn is what tax that is this many paydays late has gathered.
@@ -236,6 +254,7 @@ func (g *Game) payMinistry(p *Player, amount int) {
 // enquire asks about The Grind. Whoever kept records there has nothing to pay.
 func (g *Game) enquire(p *Player) {
 	c, f := content().advice.Enquiry, content().taxFacts
+	p.Taxes.asking = p.hides() // somebody who comes to ask about one thing may ask about another
 	if p.post.kept || p.keepsRecords(groundUnpaid) {
 		g.show(p, Card{Kind: kindTax, Title: c.Title, Body: c.Good})
 		g.tell(Happening{Kind: saysTaxLetter, PlayerID: p.ID, Result: letterReal})
