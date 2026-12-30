@@ -23,3 +23,9 @@ export const find = (state: GameState, id: string | null): Player | undefined =>
 
 /** Other players' events are heard, but further away. */
 export const nearness = (playerId: string, myId: string | null) => (playerId === myId ? 1 : 0.5)
+
+/** Whether somebody is still being shown how the game ended, and so must not hear it first. */
+export const isWatching = ({ result }: GameState, id: string | null) => id !== null && Boolean(result?.watching?.includes(id))
+
+/** Whoever shares a win has won. */
+export const hasWon = ({ winnerId, result }: GameState, id: string | null) => id !== null && (result?.winnerIds.includes(id) ?? winnerId === id)

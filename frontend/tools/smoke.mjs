@@ -1,6 +1,6 @@
 // Plays a shortened game in a real browser against the real server: npm run smoke
 // First, somebody new watches the reel at /about, presses what it offers and is left with a working way into a game.
-// Two people join by link, one is called back from the rules when their turn comes, and both buy their dreams and answer the press. One wins and leaves, the other reloads, and is still able to start again.
+// Two people join by link, one is called back from the rules when their turn comes, and both buy their dreams and answer the press. Both see how it ended. One wins and leaves, the other reloads, and is still able to start again.
 import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
 import { mkdtempSync, rmSync } from 'node:fs'
@@ -247,10 +247,11 @@ async function play(browser, url) {
   await button(reader, 'How to play').click()
   let questioned = false
   let told = false
+  let chose = false
   await until(async () => {
     for (const person of [ada, bea]) {
       if (!told && person.state.closing) {
-        await Promise.all([ada, bea].flatMap((each) => [see(each, /^(You won your|(Ada|Bea) won their) dream$/), see(each, 'Most points wins')]))
+        await Promise.all([ada, bea].flatMap((each) => [see(each, /^(You won your|(Ada|Bea) won their) dream$/), see(each, 'Standings sealed')]))
         told = true
       }
       if (person === reader) {
@@ -263,6 +264,10 @@ async function play(browser, url) {
         await checkExplanation(person)
         questioned = true
       }
+      if (!chose && person.state.card?.kind === 'last' && isTheirMove(person)) {
+        await see(person, 'Keep it running')
+        chose = true
+      }
       await takeTurn(person)
     }
     return ada.state.phase === 'over'
@@ -270,14 +275,19 @@ async function play(browser, url) {
   assert(!reader, 'Nobody was called back from a sheet')
   assert(told, 'Nobody was told what winning takes after the first dream')
   assert(questioned, 'Nobody was asked anything by the press')
+  assert(chose, 'Nobody was asked what becomes of it all')
 
   const [winner, other] = ada.state.winnerId === ada.id ? [ada, bea] : [bea, ada]
+  for (const person of [ada, bea]) {
+    await see(person, 'The last day')
+    await button(person, 'Skip to the results').click()
+  }
   await see(winner, /^You win with \d+ points/)
   await button(winner, 'Leave').click()
   await see(winner, 'Free to play')
   await see(other, 'The winner has left the table.')
   await other.page.reload()
-  await see(other, `${winner.name} wins`)
+  await see(other, new RegExp(`^${winner.name} wins`)) // and is not shown the ending again
   await button(other, 'Play again together').click()
   await until(() => other.state.phase === 'lobby', 'the lobby after a rematch')
   await button(other, 'Add a bot').click()

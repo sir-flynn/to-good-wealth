@@ -3,7 +3,10 @@ import type { GameState, Player } from '../../net/protocol'
 import { useMyMove } from '../../net/store'
 import { CardStage } from '../card/CardStage'
 import { CallVote } from '../closing/CallVote'
+import { ClockNews } from '../closing/ClockNews'
 import { DreamNews } from '../closing/DreamNews'
+import { EncoreBar } from '../closing/EncoreBar'
+import { useClockNews } from '../closing/useClockNews'
 import { useDreamNews } from '../closing/useDreamNews'
 import { useMoreBelow } from '../common/useMoreBelow'
 import { LegacyNews } from '../craze/LegacyNews'
@@ -38,9 +41,10 @@ export function ActionPanel({ state, me, moving, children }: Props) {
   const mine = state.turnId === me.id
   const { buyer, carryOn } = useDreamNews(state, me, act)
   const { legacy, readLegacy } = useLegacyNews(state, me)
+  const { started, readClock } = useClockNews(state)
   const opening = useOpening(state, me)
   const { pause } = state
-  const stage = pause?.on ? 'paused' : buyer ? 'dream' : legacy ? 'legacy' : opening ? 'opening' : moving ? 'moving' : state.phase
+  const stage = pause?.on ? 'paused' : buyer ? 'dream' : started ? 'clock' : legacy ? 'legacy' : opening ? 'opening' : moving ? 'moving' : state.phase
   const key = `${state.turnNo}-${stage}-${state.card?.id ?? ''}`
   const needed = useMyMove()
   const open = openDecisions(state, me).length
@@ -61,10 +65,13 @@ export function ActionPanel({ state, me, moving, children }: Props) {
   return (
     <section ref={ref} id={MOVE_PANEL} className={styles.panel} tabIndex={-1} onFocus={notePlace} aria-label={pause?.on ? 'Paused' : needed ? 'Your move' : 'Current move'}>
       {pause && !pause.on && <PauseQuestion state={state} pause={pause} myId={me.id} />}
+      {!pause?.on && <CallVote state={state} me={me} act={act} busy={busy} />}
+      {!pause?.on && <EncoreBar state={state} me={me} act={act} busy={busy} />}
       <div ref={content} className={styles.content} data-more={more || undefined}>
         {stage === 'paused' && pause && <Paused state={state} pause={pause} myId={me.id} />}
-        {stage !== 'card' && !buyer && !legacy && missed}
+        {stage !== 'card' && !buyer && !started && !legacy && missed}
         {stage === 'dream' && buyer && <DreamNews state={state} me={me} buyer={buyer} busy={busy} onCarryOn={carryOn} />}
+        {stage === 'clock' && <ClockNews state={state} me={me} onCarryOn={readClock} />}
         {stage === 'legacy' && legacy && <LegacyNews legacy={legacy} me={me} onCarryOn={readLegacy} />}
         {stage === 'opening' && opening && <OpeningStage state={state} me={me} onCarryOn={opening.carryOn} />}
         {stage === 'moving' && state.lastRoll && <MovingStage key={state.lastRoll.seq} state={state} roll={state.lastRoll} myId={me.id} />}
@@ -74,9 +81,8 @@ export function ActionPanel({ state, me, moving, children }: Props) {
         {(stage === 'roll' || stage === 'choose') && !mine && <WatchStage state={state} me={me} />}
         {stage === 'card' && state.card && <CardStage key={key} card={state.card} state={state} me={me} act={act} busy={busy} />}
         {stage === 'card' && missed}
-        {state.call && <CallVote state={state} me={me} act={act} busy={busy} />}
       </div>
-      {!moving && !pause?.on && !((buyer || legacy) && !needed) && <Waiting state={state} myId={me.id} />}
+      {!moving && !pause?.on && !((buyer || started || legacy) && !needed) && <Waiting state={state} myId={me.id} />}
       {children}
     </section>
   )

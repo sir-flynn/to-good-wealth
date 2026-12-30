@@ -29,14 +29,14 @@ it('says when it comes, how long it stays and nothing once it is over', () => {
 })
 
 it('promises nothing that the game will not last long enough to see', () => {
-  const closing = { least: 2, most: 2, firstId: 'me' } as GameState['closing']
+  const closing = { left: 2, firstId: 'me' } as GameState['closing']
   const late = world({ phase: 'coming', left: 2 })
   const now = state([player({ ring: 'outer' })], { closing, world: late })
   expect(worldClock(late, now)).toBeNull()
   expect(worldEffect(late, now, now.players[0])).toBe('The game ends before it arrives.')
   expect(words(<WorldLine state={now} open={() => {}} />)).toBe('')
   expect(worldClock(world({ phase: 'coming', left: 1 }), now)).toBe('Arrives next round')
-  expect(worldClock(late, { ...now, closing: { ...closing!, least: 3, most: 3 } })).toBe('Arrives in 2 rounds')
+  expect(worldClock(late, { ...now, closing: { ...closing!, left: 3 } })).toBe('Arrives in 2 rounds')
 })
 
 it('has a headline', () => {

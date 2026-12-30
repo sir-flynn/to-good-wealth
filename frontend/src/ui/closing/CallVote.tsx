@@ -1,5 +1,23 @@
 import type { GameState, Player } from '../../net/protocol'
+import { Button } from '../common/Button'
+import text from '../common/text.module.css'
+import { callWords, isAskedForTime, namesOf } from '../logic/calling'
+import styles from '../pause/PauseQuestion.module.css'
 import type { ActionSender } from '../turn/useAction'
 
-/** Somebody has asked to call time, and this player may answer whoever's turn it is. Empty until it is built. */
-export const CallVote = (_: ActionSender & { state: GameState; me: Player }) => null
+/** Somebody has asked to call time, and this player may answer whoever's turn it is. The game goes on meanwhile. */
+export function CallVote({ state, me, act, busy }: ActionSender & { state: GameState; me: Player }) {
+  if (!state.call) return null
+  if (!isAskedForTime(state, me.id)) {
+    return <div className={styles.question} role="group" aria-label="Calling time"><p className={text.note}>Waiting for {namesOf(state, state.call.waiting)} to say whether to call time. Play on meanwhile.</p></div>
+  }
+  return (
+    <div className={styles.question} role="group" aria-label="Calling time">
+      <p className={text.note}>{callWords(state)}</p>
+      <div className={styles.answers}>
+        <Button cue="ui-confirm" disabled={busy} onClick={() => act({ type: 'vote', option: 0 })}>Agree</Button>
+        <Button cue="ui-cancel" disabled={busy} onClick={() => act({ type: 'vote', option: 1 })}>Play on</Button>
+      </div>
+    </div>
+  )
+}

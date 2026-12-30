@@ -25,7 +25,7 @@ describe('a gift', () => {
   })
   it('never promises a stamp when the end is too near for one', () => {
     const place = { id: 'x', name: 'Lake Como', category: 'hotel' as const, lat: 0, lng: 0 }
-    const late = (left: number) => words(<GiftChoice gift={gift({ kind: 'weekend', place })} state={state([out(), bea], { closing: { least: left, most: 14 } })} me={out()} act={() => {}} busy={false} />)
+    const late = (left: number) => words(<GiftChoice gift={gift({ kind: 'weekend', place })} state={state([out(), bea], { closing: { left } })} me={out()} act={() => {}} busy={false} />)
     expect(late(3)).toContain('It brings a stamp')
     expect(late(2)).toContain('too near the end for it to bring a stamp')
   })

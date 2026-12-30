@@ -152,5 +152,9 @@ describe('momentOf', () => {
     expect(heard(change(game(), end))).toContain('sting-win')
     expect(heard(change(game(), end, { myId: 'bea' }))).toContain('sting-other-wins')
     expect(heard(change(end, { ...end }))).toEqual([])
+    const finale = { ...end, result: { winnerIds: ['me'], scores: [], decided: 'dream' as const, loose: [], epilogues: [], watching: ['me', 'bea'] } }
+    expect(heard(change(game(), finale))).toEqual([]) // or it would give the finale away
+    expect(heard(change(finale, { ...finale, result: { ...finale.result, watching: ['bea'] } }))).toContain('sting-win')
+    expect(heard(change(game({ encore: { rounds: 3 } }), end))).toEqual([]) // it has been won already
   })
 })

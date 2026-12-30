@@ -46,7 +46,7 @@ it('asks about one thing from the others at a time, and a case comes first', () 
 })
 
 it('shows the open door only to those still in The Grind', () => {
-  const closing = { least: 3, most: 3, door: true }
+  const closing = { left: 3, door: true }
   expect(openDecisions(state([], { closing }), player({ ring: 'inner' }))).toEqual(['door'])
   expect(openDecisions(state([], { closing }), player({ ring: 'outer' }))).toEqual([])
 })

@@ -1,6 +1,6 @@
 import { shortMoney } from '../../net/money'
 import type { GameState, Player, Relying } from '../../net/protocol'
-import { turnsLeft } from './closing'
+import { rollsLeft } from './closing'
 
 const SIZES = ['no trouble', 'small', 'large', 'very large']
 
@@ -33,7 +33,7 @@ export function whenNext(state: GameState, player: Player): string | null {
   if (!next || next.in === 0) return null
   const playing = state.turnId === player.id
   const rolling = playing && state.phase === 'roll'
-  if (next.in > turnsLeft(state, player) - (playing && !rolling ? 1 : 0)) return null
+  if (next.in > rollsLeft(state, player)) return null
   const turns = next.in - (rolling ? 1 : 0)
   return turns === 0 ? 'this turn' : turns === 1 ? 'next turn' : `in ${turns} turns`
 }

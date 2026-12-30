@@ -1,5 +1,5 @@
 import type { GameState, Outcome, Player, Score, StyleId } from '../../net/protocol'
-import { isLastRound } from './closing'
+import { DOOR_ROUNDS, isLastRound } from './closing'
 import { inSentence } from './craze'
 import { listOf, plural } from './words'
 
@@ -17,21 +17,19 @@ export function reputationNews({ change, reputation }: Outcome): string {
   return `Your reputation goes ${change > 0 ? 'up' : 'down'} by ${Math.abs(change)}, to ${reputation}.`
 }
 
-/** How long is left, for everybody, once one player has their dream. */
-export function closingNews({ closing, players }: GameState): string {
+/** How long is left, for everybody, once the end is in sight, and what is different about it. */
+export function closingNews({ closing, players }: Pick<GameState, 'closing' | 'players'>): string {
   if (!closing) return ''
-  if (isLastRound({ closing, players })) return 'This is the last round.'
-  const grinding = players.filter(({ ring }) => ring === 'inner').map(({ name }) => name)
-  if (grinding.length > 0) {
-    const early = closing.least > 1 ? `, and not for another ${plural(closing.least, 'round')} at least` : ''
-    return `The game ends once ${listOf(grinding)} ${grinding.length === 1 ? 'has' : 'have'} left The Grind${early}. It ends in ${plural(closing.most, 'round')} whatever happens.`
-  }
-  return `The game ends in ${plural(closing.least, 'round')}.`
+  const left = isLastRound({ closing }) ? 'This is the last round.' : `The game ends in ${plural(closing.left, 'round')}.`
+  if (closing.sealed) return `${left} The standings are sealed, so you see only your own points.`
+  const grinding = players.some(({ ring }) => ring === 'inner')
+  if (grinding && closing.left > DOOR_ROUNDS) return `${left} For the last ${DOOR_ROUNDS}, anybody still in The Grind may walk out.`
+  return left
 }
 
 /** Where somebody's points came from. */
-export function scoreLine({ dream, freedom, stamps, reputation, lasting = 0 }: Score, state: GameState, player?: Player): string {
-  const parts = [dream > 0 ? `${dream} for the dream` : '', reputation > 0 ? `${reputation} for reputation` : '', stamps > 0 ? `${stamps} for stamps` : '', freedom > 0 ? `${freedom} for leaving The Grind` : '', lasting > 0 && state.legacy ? `${lasting} for ${inSentence(state.legacy.name)}` : '']
+export function scoreLine({ dream, freedom, stamps, reputation, lasting = 0, kept = 0 }: Score, state: GameState, player?: Player): string {
+  const parts = [dream > 0 ? `${dream} for the dream` : '', reputation > 0 ? `${reputation} for reputation` : '', stamps > 0 ? `${stamps} for stamps` : '', freedom > 0 ? `${freedom} for leaving The Grind` : '', kept > 0 ? `${kept} for what carries on` : '', lasting > 0 && state.legacy ? `${lasting} for ${inSentence(state.legacy.name)}` : '']
   const line = listOf(parts.filter(Boolean))
   return line || (player ? 'Still in The Grind' : 'Nothing yet')
 }

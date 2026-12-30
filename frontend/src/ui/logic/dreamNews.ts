@@ -1,7 +1,7 @@
 import { hasDream } from '../../net/hasDream'
 import type { GameState, Player, Worth } from '../../net/protocol'
 import { money, shortMoney } from '../../net/money'
-import { lastTurn, placeOf, turnsLeft } from './closing'
+import { DOOR_ROUNDS, lastTurn, placeOf, turnsLeft } from './closing'
 import { dreamGap, dreamOf } from './progress'
 import { named, whenNext } from './relying'
 import { scoreOf } from './standings'
@@ -11,18 +11,20 @@ import { listOf, plural } from './words'
 export interface Fact { figure: string; words: string }
 
 /** How long there is, and near the end of it, whether this player gets another turn. */
-function timeLeft(state: GameState, me: Player): Fact[] {
-  const { closing, players } = state
+export function timeLeft(state: GameState, me: Player): Fact[] {
+  const { closing } = state
   if (!closing) return []
   const last = lastTurn(state, me)
   if (last) return [{ figure: '1', words: last.replace('Last round.', 'round left.') }]
-  const over = turnsLeft(state, me) === 0 ? ' You have had your last turn.' : ''
-  const { least, most } = closing
-  const grinding = players.some(({ ring }) => ring === 'inner')
-  if (!grinding || least === most) return [{ figure: `${least}`, words: `${least === 1 ? 'round' : 'rounds'} left.${over}` }]
-  return least > 1
-    ? [{ figure: `${least}`, words: `to ${most} rounds left.${over}` }]
-    : [{ figure: `${most}`, words: `rounds left at most.${over}` }]
+  return [{ figure: `${closing.left}`, words: `rounds left, counting this one.${turnsLeft(state, me) === 0 ? ' You have had your last turn.' : ''}` }]
+}
+
+/** What carries on is new when the countdown starts, so it is explained along with where this player stands. */
+function carriesOn(state: GameState, me: Player): Fact[] {
+  const { worth, left = 0 } = state.closing ?? {}
+  if (!worth?.keptEach || left <= 1) return []
+  const kept = scoreOf(state, me.id)?.kept ?? 0
+  return [{ figure: `${kept}`, words: `for what carries on: 1 for each ${money(worth.keptEach)} a payday from things you own, up to ${worth.keptMost}. It is counted as the last round begins, and cash counts for nothing.` }]
 }
 
 /** Saying nothing after a bad offer is remembered on the day somebody gets their dream. */
@@ -49,6 +51,7 @@ export function forTheBuyer(state: GameState, me: Player): Fact[] {
     { figure: `${mine.total}`, words: `points, ${placeOf(state, me.id)}${rival ? `. ${rival.name} has ${rival.total}` : ''}.` },
     reputation(mine.reputation, me),
     ...(worth && mine.stamps > 0 ? [{ figure: `${mine.stamps}`, words: `for stamps, ${worth.stamp} each. These are safe.` }] : []),
+    ...carriesOn(state, me),
     ...firstProblem(state, me),
     ...timeLeft(state, me),
   ]
@@ -74,15 +77,16 @@ function dreamToCome(state: GameState, me: Player, worth: Worth, turns: number):
 function leaving(state: GameState, me: Player, worth: Worth, turns: number): Fact[] {
   const { passive, expenses } = me.finances
   const gap = expenses - passive + 1
-  if (turns < 2 && (gap > 0 || state.turnId === me.id)) return []
-  return [{ figure: `${worth.freedom}`, words: `for leaving The Grind. ${gap > 0 ? `You need another ${money(gap)} a month.` : 'You leave on your next turn.'}` }]
+  const door: Fact[] = worth.walk ? [{ figure: `${worth.walk}`, words: `for walking out instead, ${state.closing?.door ? 'now that the door is open' : `once ${DOOR_ROUNDS} rounds are left`}.` }] : []
+  if (turns < 2 && (gap > 0 || state.turnId === me.id)) return door
+  return [{ figure: `${worth.freedom}`, words: `for leaving The Grind. ${gap > 0 ? `You need another ${money(gap)} a month.` : 'You leave on your next turn.'}` }, ...(gap > 0 ? door : [])]
 }
 
 /**
  * What somebody can still do in the turns they have, and what it is worth. Nobody in The Grind is pointed at their dream: hardly any get
  * there before the end.
  */
-function nextStep(state: GameState, me: Player, turns: number): Fact[] {
+export function nextStep(state: GameState, me: Player, turns: number): Fact[] {
   const worth = state.closing?.worth
   if (turns === 0) return []
   if (hasDream(me)) return me.fame ? [reputation(me.fame.reputation, me)] : []
@@ -102,6 +106,20 @@ export function forTheRest(state: GameState, me: Player, buyer: Player): Fact[] 
   return [
     ...(mine && theirs ? [{ figure: `${theirs.total}`, words: `points for ${buyer.name}. You have ${mine.total}, ${placeOf(state, me.id)}.` }, ...newlyKnown(buyer)] : []),
     ...nextStep(state, me, turns),
+    ...(me.ring === 'outer' ? carriesOn(state, me) : []),
+    ...timeLeft(state, me),
+  ]
+}
+
+/** For everybody, when no dream began the countdown: where they stand, how all the points work and how long there is. */
+export function forTheTable(state: GameState, me: Player): Fact[] {
+  const mine = scoreOf(state, me.id)
+  const dream = scoreOf(state, me.id)?.dreamWorth
+  return [
+    ...(mine ? [{ figure: `${mine.total}`, words: `points so far, ${placeOf(state, me.id)}.` }] : []),
+    ...nextStep(state, me, turnsLeft(state, me)),
+    ...(me.ring === 'inner' && dream ? [{ figure: `${dream}`, words: 'for a dream. They can all still be bought.' }] : []),
+    ...carriesOn(state, me),
     ...timeLeft(state, me),
   ]
 }
