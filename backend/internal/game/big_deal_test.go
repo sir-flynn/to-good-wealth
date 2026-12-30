@@ -4,6 +4,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"unicode"
 )
 
 // dealt puts one big deal in front of the current player, sound or with its snag.
@@ -220,6 +221,33 @@ func TestBotsHaggleOverABigDeal(t *testing.T) {
 	g, p := dealt(t, offices, false, 1_000_000)
 	g.dealt.misread, g.seller.clue = false, moodEager
 	equal(t, "move", g.BotAction(p.ID), Action{Type: "haggle", Amount: g.state.Card.Offers[1]})
+}
+
+// What the words mean gives a snag away. No one word may, or it could be looked for without reading the rest.
+func TestNoSingleWordGivesASnagAway(t *testing.T) {
+	const most = 7 // of the 24 cards, which is no more than "is" and "and" come to by chance
+	extra := map[string]int{}
+	count := func(text string, by int) {
+		words := strings.FieldsFunc(strings.ToLower(text), func(r rune) bool { return !unicode.IsLetter(r) && r != '\'' && r != '-' })
+		slices.Sort(words)
+		for _, w := range slices.Compact(words) {
+			extra[w] += by
+		}
+	}
+	for _, d := range content().goodDeals {
+		count(d.Snag, 1)
+		count(d.Sound, -1)
+	}
+	for word, n := range extra {
+		if max(n, -n) > most {
+			t.Errorf("%q is in %d more snags than sound versions", word, n)
+		}
+	}
+	for _, word := range []string{"seller", "says"} {
+		if n := extra[word]; max(n, -n) > 2 {
+			t.Errorf("%q is in %d more snags than sound versions", word, n)
+		}
+	}
 }
 
 func TestBigDealsAreWorthReading(t *testing.T) {

@@ -212,7 +212,7 @@ One in ten is an evening at the casino. Of the rest 40% are a big deal, 40% news
 who pays `100 + (mult - 100) / 2`% of its worth, less any mortgage, and never calls to offer less than is owed. Where there is nothing to bring, it is a big deal instead. Somebody who owns nothing but shares always gets a big deal.
 
 **Big deals** are properties and businesses at £900,000 to £4m, with 20-25% to pay and the rest a mortgage held inside them. After the mortgage they pay 20-25% of the deposit every payday. They are haggled over as in The Grind.
-- Every figure is the seller's word (`sayso`). One in three has a **snag**, and what the card says gives it away: each comes in two versions that differ only in their words.
+- Every figure is the seller's word (`sayso`). One in three has a **snag**, and what the card says gives it away: each comes in two versions that differ only in their words. It is what they mean that tells, and no single word: the seller speaks up as often in either.
 - A business bought this way has been trading for years, so it joins what you own as growing, not as a start-up: it cannot close, and may be floated.
 - `check` has it **surveyed**, for 2% of the asking price. A survey is right 88% of the time.
 - A snag shows as soon as the deal is bought (`snag`): it pays 35% of what was said and is worth 65%. Somebody who leaves a deal is told in the log what it was.
