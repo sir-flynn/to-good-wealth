@@ -17,3 +17,13 @@ it('names whoever chose a dream, says when it is theirs already, and when nobody
   expect(whoseDream(at(0, [me]), 'me')).toContain("nobody's dream")
   expect(whoseDream(at(1, [me, bea]), 'me')).toBeNull()
 })
+
+it('speaks to whoever is reading when the dream is theirs', () => {
+  const bea = player({ id: 'bea', name: 'Bea', ring: 'outer', dreamId: 'aqualot' })
+  const me = player({ ring: 'outer', dreamId: 'starbonne' })
+  const ada = { ...me, id: 'ada', name: 'Ada' }
+  const cleo = { ...me, id: 'cleo', name: 'Cleo' }
+  expect(whoseDream(at(0, [bea, me]), 'me')).toBe('This is Starbonne. It is your dream.')
+  expect(whoseDream(at(0, [bea, ada, me, cleo]), 'me')).toBe('This is Starbonne. It is your dream, shared with Ada and Cleo.')
+  expect(whoseDream(at(0, [bea, { ...me, dreamTurn: 3 }]), 'me')).toBe('This is Starbonne. It belongs to you.')
+})

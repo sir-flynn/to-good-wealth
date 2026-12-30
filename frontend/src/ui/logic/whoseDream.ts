@@ -11,5 +11,7 @@ export function whoseDream({ players, turnId, outer }: GameState, myId: string):
   if (dreamers.length === 0) return `This is ${space.label}. It is nobody's dream in this game, so it only looks out to sea.`
   const names = listOf(dreamers.map(({ id, name }) => (id === myId ? 'you' : name)))
   if (dreamers.every(hasDream)) return `This is ${space.label}. It belongs to ${names}.`
-  return `This is ${space.label}. It is the dream of ${names}.`
+  if (!dreamers.some(({ id }) => id === myId)) return `This is ${space.label}. It is the dream of ${names}.`
+  const others = dreamers.filter(({ id }) => id !== myId).map(({ name }) => name)
+  return `This is ${space.label}. It is your dream${others.length > 0 ? `, shared with ${listOf(others)}` : ''}.`
 }
