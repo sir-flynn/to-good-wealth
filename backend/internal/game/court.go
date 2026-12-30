@@ -157,8 +157,11 @@ func (g *Game) hear(s *Suit) {
 	if g.chance(out.Chance) {
 		out.Result, out.Paid, out.Line = endWon, s.Lose, pick(g, words.Won)
 		if g.coverHelps(s) {
+			notes = fmt.Sprintf(" The name of %s's house brought it down, which it does once.", to.Name)
+			if to.Cover {
+				notes = fmt.Sprintf(" The cover that %s had paid up brought it down, and has now been used.", to.Name)
+			}
 			g.takeCover(to)
-			notes = fmt.Sprintf(" What %s had put by for a day like this brought it down, and has now been used.", to.Name)
 		}
 		g.court.taken[to.ID] += out.Paid
 		g.court.taken[from.ID] -= s.Fee
