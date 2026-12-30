@@ -109,17 +109,23 @@ export function wayFacts(holding: Holding, { cost, adds, risk }: Way, me: Player
 /** What a quick sale of this many brings in. */
 export const saleOf = ({ quick = 0, qty }: Holding, count = qty) => Math.floor((quick * count) / qty)
 
+/** Whether a buyer may turn up for it. Shares are sold at the day's price, and nobody ever calls about a hotel. */
+export const mayFindBuyer = ({ kind }: Holding) => kind === 'property' || kind === 'business'
+
 /** What selling would do, to weigh against the money. */
 export function saleFacts(state: GameState, me: Player, holding: Holding, count = holding.qty): string[] {
   const { kind, mortgage, qty, cashflow, works } = holding
   const several = kind === 'shares' && count > 1
   const brings = saleOf(holding, count)
+  const worth = Math.floor((worthToday(state, holding) * count) / qty)
+  // Shares may go at today's price in full.
+  const terms = brings + mortgage < worth ? 'A quick sale pays less' : 'A quick sale pays all of that'
   const pays = Math.floor((cashflow * count) / qty)
   const waits = pays > 0 ? Math.max(1, Math.round(brings / pays)) : 0
   const dream = hasDream(me) ? undefined : dreamOf(state, me)
   const short = dream ? Math.max(0, dreamGap(me, dream).cash - (me.reserved ?? 0)) : 0
   return [
-    `${several ? 'They are' : 'It is'} worth ${money(Math.floor((worthToday(state, holding) * count) / qty))}. A quick sale pays less${mortgage > 0 ? `, and the ${money(mortgage)} mortgage comes out of it` : ''}.`,
+    `${several ? 'They are' : 'It is'} worth ${money(worth)}. ${terms}${mortgage > 0 ? `, and the ${money(mortgage)} mortgage comes out of it` : ''}.`,
     pays > 0 && `Each payday would be ${money(pays)} smaller. Keep ${several ? 'them' : 'it'} and you have as much in about ${plural(waits, 'payday')}.`,
     pays < 0 && `Each payday would be ${money(-pays)} bigger.`,
     works && 'What the work on it has cost would be lost.',

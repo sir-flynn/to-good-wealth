@@ -78,6 +78,12 @@ describe('a quick sale', () => {
     expect(saleOf(shares, 500)).toBe(8750)
     expect(saleFacts(now, me, shares, 500)[1]).toBe('Each payday would be £2,500 smaller. Keep them and you have as much in about 4 paydays.')
   })
+  it('does not say it pays less when it pays in full', () => {
+    const shares = holding({ kind: 'shares', price: 20, worth: 25, qty: 2000, cashflow: 0, mortgage: 0, quick: 50_000 })
+    expect(saleFacts(now, me, shares)).toEqual(['They are worth £50,000. A quick sale pays all of that.'])
+    expect(saleFacts(now, me, shares, 1)).toEqual(['It is worth £25. A quick sale pays all of that.'])
+    expect(saleFacts(now, me, { ...shares, quick: 35_000 })[0]).toBe('They are worth £50,000. A quick sale pays less.')
+  })
   it('says when it is all the dream still needs, counting what was put down', () => {
     const enough = 'That would be all the money Starbonne still needs.'
     const near = (patch: object) => saleFacts(now, { ...me, cash: 6_800_000, ...patch }, flat)

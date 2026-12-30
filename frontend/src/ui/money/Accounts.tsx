@@ -23,7 +23,7 @@ const OWNED = "Your assets. Property and businesses are at what similar ones sel
 const OWED = 'Your liabilities. What you borrowed yourself can be repaid in steps of £1,000, the other loans only in full. A mortgage on something you bought is settled when you sell it, and what it pays you is what is left after the mortgage.'
 const COMING_IN = 'Your salary stops the day you leave The Grind. Passive income is what your assets pay you, whether or not you go to work. When it is more than your expenses, you are free.'
 const GOING_OUT = 'Tax never changes. Living costs are rent, food, heating and the rest. Clearing a loan brings expenses down, which gets you out of The Grind sooner. A pension is not an expense, because the money is still yours.'
-const OUT_HERE = 'Everything you built came with you. Property, businesses and hotels are at what similar ones sell for, and shares at today\'s price. Before you roll you can do things up, so that they pay more, or sell them in a hurry for less than they are worth. There are no loans out here.'
+const OUT_HERE = 'Everything you built came with you. Property, businesses and hotels are at what similar ones sell for, and shares at today\'s price. Before you roll you can do things up, so that they pay more, or sell them in a hurry, often for less than they are worth. There are no loans out here.'
 const EACH_PAYDAY = 'You get it each time you land on or pass a payday. What a thing pays is what is left after its mortgage. Sell it, and its part goes.'
 
 /** What comes in beside what goes out, and what a player owes beside what they own. The month comes first, because it is short and wanted most. */

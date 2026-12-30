@@ -62,6 +62,12 @@ describe('the sheet for one thing', () => {
     expect(page.match(/aria-disabled="true"/g)).toHaveLength(1)
     expect(words(page)).toContain('Sell for £91,000')
   })
+  it('promises a better offer only for what buyers call about', () => {
+    const buyer = 'a buyer may turn up and pay more'
+    expect(words(sheet(flat))).toContain(buyer)
+    expect(words(sheet({ ...flat, kind: 'business' }))).toContain(buyer)
+    for (const kind of ['hotel', 'shares'] as const) expect(words(sheet({ ...flat, kind }))).not.toContain(buyer)
+  })
   it('shows only what the server has priced', () => {
     expect(words(sheet({ ...flat, ways: undefined }))).not.toMatch(/Do it|overrun/)
     expect(words(sheet({ ...flat, quick: undefined }))).not.toContain('Sell')
