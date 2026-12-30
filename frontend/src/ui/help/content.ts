@@ -49,6 +49,8 @@ export const SPACES: { icon: IconName; text: string }[] = [
   { icon: 'kind:baby', text: 'Baby. A new arrival, and higher expenses.' },
   { icon: 'kind:redundancy', text: 'Redundancy. Pay a month of expenses and miss two turns.' },
   { icon: 'kind:venture', text: 'Venture. Buy a stake in a hotel for a stamp and a bigger payday, and other players pay to stay.' },
+  { icon: 'kind:business', text: 'Big deal, in The Good Life. The figures are only what the seller says, and one in three has a snag. Read the words closely: they usually give it away. A survey costs a little and is right about nine times in ten.' },
+  { icon: 'kind:casino', text: 'The casino. Now and then you are asked there for an evening. The odds are true and shown before every bet, and every bet loses a little on average. You can always walk away.' },
   { icon: 'kind:visit', text: 'Visit. Pay to go, and earn a passport stamp.' },
   { icon: 'kind:letter', text: 'Letter. Somebody writes about something you did on the way up. Putting it right now costs a fifth of what it would after your dream, but not every letter is true.' },
   { icon: 'kind:dream', text: 'Dream. Six stand round the board, and one of them is yours.' },
