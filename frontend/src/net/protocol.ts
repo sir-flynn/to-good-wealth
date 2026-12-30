@@ -15,8 +15,8 @@ export type CardKind =
 export type PlaceCategory = 'restaurant' | 'hotel' | 'bar' | 'club' | 'harbour' | 'airfield' | 'store' | 'landmark'
 
 export const PIECES = [
-  'roadster', 'camper', 'scooter', 'vintage-racer', 'golf-buggy', 'austere-merton', 'ferocci', // on the road
-  'yacht', 'sailing-boat', 'speedboat', 'seaplane', 'swan-pedalo', // on the water
+  'roadster', 'camper', 'scooter', 'vintage-racer', 'golf-buggy', 'austere-merton', 'ferocci', 'voltaire', // on the road
+  'yacht', 'sailing-boat', 'speedboat', 'seaplane', 'swan-pedalo', 'windhover', // on the water
   'jet', 'helicopter', 'balloon', 'paper-plane', // in the air
   'greyhound', 'horse', 'flamingo', 'suitcase', 'top-hat', 'piano', // characters and keepsakes
 ] as const

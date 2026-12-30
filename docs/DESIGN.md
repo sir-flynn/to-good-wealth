@@ -42,7 +42,7 @@ five spaces that now cost half get a small bronze sheet.
 The lobby pictures are all drawn at dusk from one side by a script (see the frontend README), so they compare fairly.
 
 ## Playing pieces
-Twenty-two small sculpted pieces (list in `protocol.ts`) in the owner's colour, from a muted set of eight. Real proportions first, and the colour must hold at night. The selector is quick: a visual grid in four groups with a large live
+Twenty-four small sculpted pieces (list in `protocol.ts`) in the owner's colour, from a muted set of eight. Real proportions first, and the colour must hold at night. The selector is quick: a visual grid in four groups with a large live
 preview, one tap to choose, a "Pick one for me" button, and the last piece, colour and dream put back when a player joins a new game.
 
 ## Screens

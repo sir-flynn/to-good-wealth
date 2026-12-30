@@ -6,8 +6,8 @@ package game
 // Pieces and Colours are the only looks a player may choose.
 var (
 	Pieces = []string{
-		"roadster", "camper", "scooter", "vintage-racer", "golf-buggy", "austere-merton", "ferocci",
-		"yacht", "sailing-boat", "speedboat", "seaplane", "swan-pedalo",
+		"roadster", "camper", "scooter", "vintage-racer", "golf-buggy", "austere-merton", "ferocci", "voltaire",
+		"yacht", "sailing-boat", "speedboat", "seaplane", "swan-pedalo", "windhover",
 		"jet", "helicopter", "balloon", "paper-plane",
 		"greyhound", "horse", "flamingo", "suitcase", "top-hat", "piano",
 	}
