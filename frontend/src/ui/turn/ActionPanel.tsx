@@ -21,6 +21,7 @@ import { PassedNote } from './PassedNote'
 import { RollStage } from './RollStage'
 import { useSettled } from './settled'
 import { useAction } from './useAction'
+import { useKeepPlace } from './useKeepPlace'
 import { Waiting } from './Waiting'
 import { WatchStage } from './WatchStage'
 
@@ -47,13 +48,14 @@ export function ActionPanel({ state, me, moving }: Props) {
 
   useEffect(() => { content.current?.scrollTo(0, 0) }, [key, news])
 
-  // The control just used has gone, so bring keyboard users to whatever replaced it.
+  // A move may come to somebody who is nowhere on the page, so bring keyboard users to it.
   useEffect(() => {
     if (needed && document.activeElement === document.body) ref.current?.focus({ preventScroll: true })
   }, [key, needed, state.card?.taken, news, open, read, me.cash])
+  const notePlace = useKeepPlace(ref)
 
   return (
-    <section ref={ref} id={MOVE_PANEL} className={styles.panel} tabIndex={-1} aria-label={pause?.on ? 'Paused' : needed ? 'Your move' : 'Current move'}>
+    <section ref={ref} id={MOVE_PANEL} className={styles.panel} tabIndex={-1} onFocus={notePlace} aria-label={pause?.on ? 'Paused' : needed ? 'Your move' : 'Current move'}>
       {pause && !pause.on && <PauseQuestion state={state} pause={pause} myId={me.id} />}
       <div ref={content} className={styles.content} data-more={more || undefined}>
         {stage === 'paused' && pause && <Paused state={state} pause={pause} myId={me.id} />}
