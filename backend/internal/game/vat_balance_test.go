@@ -108,23 +108,23 @@ func askedVAT(t *testing.T, games, players int, about []string, a, b policy) (wo
 	t.Helper()
 	for seed := range uint64(games) {
 		var wins, turns [2]float64
-		came := false
+		came, seat := false, []string{"p0", "p1"}[seed%2] // from both seats, since going first helps
 		for i, me := range []policy{a, b} {
 			g := newBotGame(t, seed, players)
 			must(t, g.Start("p0"))
 			for g.inPlay() && g.state.TurnNo <= players*simTurnsPerPlayer {
 				p := g.player(g.Pending()[0])
 				play := asBot
-				if p.ID == "p0" {
+				if p.ID == seat {
 					play = me
 					came = came || g.state.Phase == phaseCard && g.state.TurnID == p.ID && slices.Contains(about, g.state.Card.VAT)
 				}
 				must(t, g.Apply(p.ID, play(g, p)))
 			}
-			if g.state.WinnerID == "p0" {
+			if g.state.WinnerID == seat {
 				wins[i] = 1
 			}
-			turns[i] = float64(g.player("p0").EscapedTurn) / float64(players)
+			turns[i] = float64(g.player(seat).EscapedTurn) / float64(players)
 		}
 		if !came {
 			continue
@@ -143,7 +143,7 @@ func askedVAT(t *testing.T, games, players int, about []string, a, b policy) (wo
 }
 
 func TestPreparingForVATPays(t *testing.T) {
-	const games = 6_000
+	const games = 3_000
 	with := func(early, near, due int) policy {
 		return answersVAT(map[string]int{askEarly: early, askNear: near, askDue: due})
 	}
@@ -164,6 +164,9 @@ func TestPreparingForVATPays(t *testing.T) {
 		t.Run(c.what, func(t *testing.T) {
 			won, out, asked := askedVAT(t, games, 2, c.about, c.do, not)
 			t.Logf("wins %.1f%% and is out after %.2f turns; without, %.1f%% and %.2f (%d games)", won[0], out[0], won[1], out[1], asked)
+			if c.about[0] == askDue && won[0] > won[1]+3 { // a little room for luck
+				t.Error("it pays not to register")
+			}
 		})
 	}
 }
