@@ -183,6 +183,9 @@ func (g *Game) done(p *Player) error {
 		g.leaveUnanswered(p) // the card stays up, so they can see how that went down
 		return nil
 	}
+	if p.ID == g.state.TurnID && g.leaveCasino(p) {
+		return nil // the card stays up, so they can see what the evening came to
+	}
 	if p.ID == g.state.TurnID {
 		p.turnedDown(g.state.Card)
 	}

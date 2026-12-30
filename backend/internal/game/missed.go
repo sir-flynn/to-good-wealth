@@ -58,7 +58,7 @@ func (g *Game) offered(p *Player) string {
 	if p.ID == g.state.TurnID && card.unanswered() {
 		return card.Title
 	}
-	toBuy := p.ID == g.state.TurnID && !card.Taken && !card.gone() && (card.Approach == nil || card.undecided()) &&
+	toBuy := p.ID == g.state.TurnID && !card.Taken && !card.gone() && (card.Kind != kindApproach || card.undecided()) &&
 		(card.Kind == kindShares || slices.Contains(acceptable, card.Kind) && g.mayAccept(p, card, 1) == nil)
 	if toBuy || slices.ContainsFunc(p.Holdings, card.wants) {
 		return card.Title

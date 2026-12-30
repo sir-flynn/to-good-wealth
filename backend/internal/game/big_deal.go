@@ -1,5 +1,17 @@
 package game
 
+import (
+	"fmt"
+	"slices"
+)
+
+const (
+	snagOneIn        = 3
+	snagPaysPercent  = 35 // of what the seller said it pays
+	snagWorthPercent = 65 // and of what they said it is worth
+	surveyPercent    = 2  // of the price
+)
+
 // bigDeal is a property or a business in The Good Life. Its two versions differ only in what they say, and one of them has a snag.
 type bigDeal struct {
 	Kind     string `json:"kind"`
@@ -12,4 +24,58 @@ type bigDeal struct {
 	Sound    string `json:"sound"`
 	Snag     string `json:"snag"`
 	Wrong    string `json:"wrong"` // what the snag was
+}
+
+// dealTruth is what the engine keeps back about the big deal on the table.
+type dealTruth struct {
+	snag    string // what is wrong with it, if anything is
+	misread bool   // whether a bot takes the words the wrong way
+}
+
+// offerBigDeal puts a property or a business with bigger figures on the table. The words are the only sign of a snag: everything else
+// on the card is what the seller says, and is the same either way.
+func (g *Game) offerBigDeal(p *Player) {
+	d := g.decks.bigDeals.draw()
+	g.dealt = dealTruth{misread: g.rng.IntN(3) == 0}
+	body := d.Sound
+	if g.rng.IntN(snagOneIn) == 0 {
+		body, g.dealt.snag = d.Snag, d.Wrong
+	}
+	card := deal{Kind: d.Kind, Class: d.Class, Title: d.Title, Body: body, Price: d.Price, Worth: d.Worth, Down: d.Down, Cashflow: d.Cashflow}.card()
+	card.Sayso = true
+	card.Approach = &Approach{Fee: tens(d.Price * surveyPercent / 100), Clues: []Clue{}}
+	g.show(p, card)
+}
+
+// surveyable reports whether this is a big deal that could still be bought, and so is worth having looked at.
+func (c *Card) surveyable() bool { return c.Sayso && !c.Taken && !c.gone() }
+
+// survey looks for a snag. It is as good as any other check, and no better.
+func (g *Game) survey() Finding {
+	clean := (g.dealt.snag == "") == g.chance(checkRightPercent)
+	c := pick(g, slices.DeleteFunc(slices.Clone(content().approach.Surveys), func(c checkContent) bool { return c.Clean != clean }))
+	return Finding{Clean: c.Clean, Title: c.Title, Body: c.Body}
+}
+
+// turnOut tells the buyer of a big deal what they have really bought. A snag shows at once, and stays until it is mended.
+func (g *Game) turnOut(p *Player, h *Holding, card *Card) {
+	if g.dealt.snag == "" {
+		return
+	}
+	card.Snag, h.Snag = g.dealt.snag, g.dealt.snag
+	h.spoil(h.Cashflow-tens(h.Cashflow*snagPaysPercent/100), h.Worth-tens(h.Worth*snagWorthPercent/100))
+	missed := ""
+	if found := card.Approach.Check; found != nil && found.Clean {
+		missed = " The survey had missed it."
+	}
+	g.log(p.ID, fmt.Sprintf("%s found a snag in what they bought. %s%s", p.Name, card.Snag, missed))
+	g.tellOf(p, *h, Happening{Kind: saysDealSnag})
+}
+
+// truly says in a sentence what a big deal was, for somebody who did not buy it.
+func (d dealTruth) truly() string {
+	if d.snag == "" {
+		return "It was as good as the seller said."
+	}
+	return "There was a snag. " + d.snag
 }

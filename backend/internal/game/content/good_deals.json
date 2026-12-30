@@ -7,10 +7,164 @@
     "wrong": "The brother has gone, and so has the rent."
   },
   {
+    "kind": "property", "class": "terrace", "title": "A street of twelve terraces",
+    "price": 1900000, "down": 420000, "cashflow": 92000,
+    "sound": "Twelve front doors, twelve tenants, and a waiting list on the back of a calendar. The seller lets you knock at any door you like.",
+    "snag": "Twelve front doors, freshly painted. You are shown round the end two. The keys to the other ten are thought to be in a van.",
+    "wrong": "The other ten have no kitchens, and so no tenants."
+  },
+  {
+    "kind": "property", "class": "student house", "title": "Halls by the university",
+    "price": 2400000, "down": 540000, "cashflow": 125000,
+    "sound": "Ninety rooms, full every September for eleven years. The university sends the students, and a man to count the bins.",
+    "snag": "Ninety rooms, full all this week for the open day. There is a rucksack on every bed, and a coach waiting outside.",
+    "wrong": "They had only come for the open day. Nineteen stayed."
+  },
+  {
+    "kind": "property", "class": "block of flats", "title": "Flats above a library",
+    "price": 1200000, "down": 260000, "cashflow": 58000,
+    "sound": "Fourteen flats, all let, says the seller, and shows you the rent book. Nobody has ever complained about the neighbours downstairs.",
+    "snag": "Fourteen flats, all let to friends of the seller, who finds that friends seldom like to talk about rent.",
+    "wrong": "The friends had never paid any. They thought it was a favour."
+  },
+  {
+    "kind": "property", "class": "holiday let", "title": "Nine cottages on a bay",
+    "price": 1500000, "down": 340000, "cashflow": 80000,
+    "sound": "Nine cottages and a sandy bay. The diary is full until the summer after next, and the seller knows most of the names by heart.",
+    "snag": "Nine cottages and a sandy bay. All the photographs were taken at low tide, and there is a little seaweed on the doorsteps.",
+    "wrong": "For the rest of the day, four of the cottages are in the bay."
+  },
+  {
+    "kind": "property", "class": "guest house", "title": "A lighthouse with rooms",
+    "price": 950000, "down": 210000, "cashflow": 50000,
+    "sound": "Eight round rooms. Guests arrive with square luggage, complain about it happily and book again before they leave.",
+    "snag": "Eight round rooms, and a light that has to flash all night. Guests call it memorable, says the seller, who has not heard another word.",
+    "wrong": "It is memorable from dusk until dawn. Few guests stay for a second night."
+  },
+  {
+    "kind": "property", "class": "block of flats", "title": "Forty flats in an old mill",
+    "price": 2800000, "worth": 3000000, "down": 620000, "cashflow": 140000,
+    "sound": "Forty flats in an old cotton mill. The roof is new, says the seller, and the folder of receipts is as thick as the walls.",
+    "snag": "Forty flats in an old cotton mill. The roof is original, says the seller, and so are the buckets.",
+    "wrong": "The top two floors are empty, apart from the buckets."
+  },
+  {
+    "kind": "property", "class": "garage", "title": "Thirty garages behind a square",
+    "price": 900000, "worth": 740000, "down": 200000, "cashflow": 44000,
+    "sound": "Nobody can park in the square, and the waiting list for a garage has been mentioned in two wills.",
+    "snag": "Nobody can park in the square. The garages were built for the cars of 1931, and the one you are shown has a bicycle in it.",
+    "wrong": "Most cars do not fit through the doors. The bicycles pay very little."
+  },
+  {
+    "kind": "property", "class": "holiday let", "title": "A lodge at the top of a ski lift",
+    "price": 2100000, "worth": 2300000, "down": 480000, "cashflow": 112000,
+    "sound": "Eleven rooms with snow at the door for thirty winters running. Walkers fill it in July, says the seller, and bring their own socks.",
+    "snag": "Eleven rooms with a fine view of the snow, says the seller, and points to it on the next mountain.",
+    "wrong": "The snow stays on the next mountain. So do the guests."
+  },
+  {
+    "kind": "property", "class": "student house", "title": "Student rooms over a bakery",
+    "price": 1100000, "down": 245000, "cashflow": 56000,
+    "sound": "Twenty-two rooms over a bakery. The rent comes by the term, and the smell of bread does the advertising.",
+    "snag": "Twenty-two rooms over a bakery. Students pay what they can, and the office where the rent is kept has four guitars in it.",
+    "wrong": "What they could pay was mostly guitars."
+  },
+  {
+    "kind": "property", "class": "guest house", "title": "Thirty rooms on the sea front",
+    "price": 1300000, "down": 290000, "cashflow": 66000,
+    "sound": "The seller introduces a knitting society, which takes every room for all of March and has booked the next three. Summer looks after itself.",
+    "snag": "The road outside will be lovely once it is finished. The seller has packed for somewhere quieter.",
+    "wrong": "The road will be shut for two years, and the sea view is of a digger."
+  },
+  {
+    "kind": "property", "class": "block of flats", "title": "Sixty flats by a canal",
+    "price": 3200000, "down": 720000, "cashflow": 165000,
+    "sound": "The lifts work, the rent arrives and the residents' meeting takes nine minutes. The seller has kept the minutes.",
+    "snag": "The lifts are being looked at and the rent is being looked into. A notice in the hall thanks the residents for three years of patience.",
+    "wrong": "The residents stopped paying when the lifts stopped working, and they have a point."
+  },
+  {
+    "kind": "property", "class": "flat", "title": "Six flats in a fire station",
+    "price": 1000000, "down": 225000, "cashflow": 52000,
+    "sound": "Every flat has a pole. The tenants renew each year, says the seller, and are never late for breakfast.",
+    "snag": "Every flat has a pole. The certificate for the stairs is in the post, says the seller, and so are the stairs.",
+    "wrong": "Nobody may move in upstairs until there are some stairs."
+  },
+  {
+    "kind": "property", "class": "holiday let", "title": "A small island with cottages",
+    "price": 3600000, "down": 820000, "cashflow": 190000,
+    "sound": "Twelve cottages and a ferry. The ferryman has a timetable, a spare boat and a sister with another.",
+    "snag": "Twelve cottages. The ferry runs by arrangement, says the seller, who has yet to arrange one.",
+    "wrong": "There is no ferry. Two guests have arrived by swimming."
+  },
+  {
     "kind": "business", "class": "laundrette", "title": "A hotel laundry",
     "price": 1100000, "down": 250000, "cashflow": 58000,
     "sound": "It washes the sheets of eleven hotels. The longest contract has outlasted two of the hotels.",
-    "snag": "It has eleven contracts with hotels, all of them ending on Friday, which the seller calls exciting.",
+    "snag": "It has washed the sheets of eleven hotels for nine years. All eleven contracts end on Friday, and nobody has rung about Monday.",
     "wrong": "Eight of the eleven hotels have bought a washing machine."
+  },
+  {
+    "kind": "business", "class": "cafe", "title": "Nine cafes on one railway line",
+    "price": 2200000, "down": 500000, "cashflow": 118000,
+    "sound": "A cafe at every station on the line. All the trains stop, all of them are late, and the queue knows both facts.",
+    "snag": "A cafe at every station on the line. The new trains are wonderfully fast, says the seller, now that they stop less often.",
+    "wrong": "The new trains stop at three of the nine."
+  },
+  {
+    "kind": "business", "class": "self storage", "title": "Six hundred storage units",
+    "price": 2600000, "worth": 2800000, "down": 580000, "cashflow": 135000,
+    "sound": "Nine years of accounts, and hardly an empty unit. Most customers have forgotten what is inside, says the seller, and pay by standing order.",
+    "snag": "Hardly a unit without a padlock. The padlocks are all the same, and all still have the price on.",
+    "wrong": "Behind most of the padlocks there was nothing, and no customer."
+  },
+  {
+    "kind": "business", "class": "car wash", "title": "Five car washes near the coast",
+    "price": 1400000, "down": 320000, "cashflow": 76000,
+    "sound": "They stand between a quarry and a beach, and the seller shows you both. The mud pays for the winter and the sand pays for the summer.",
+    "snag": "There is a queue at every one on the day you visit. You are almost sure that you have seen that green car before.",
+    "wrong": "There were eight cars in all, and the seller's cousins were driving them."
+  },
+  {
+    "kind": "business", "class": "online shop", "title": "Hats for large heads",
+    "price": 950000, "worth": 770000, "down": 215000, "cashflow": 52000,
+    "sound": "It sells to people who have tried everywhere else. Four in five order again, and they tell each other.",
+    "snag": "Orders doubled last month. The seller answers the door in a hat, and has to move some hats to let you in.",
+    "wrong": "The seller was the best customer. The hats are in the spare room."
+  },
+  {
+    "kind": "business", "class": "vending round", "title": "Forty snack machines at an airport",
+    "price": 1200000, "down": 270000, "cashflow": 64000,
+    "sound": "The contract has seven years to run, and the seller hands you a copy. The only cafe shuts at four, and the flights do not.",
+    "snag": "The contract is as good as renewed. The seller has rung the airport about it every day this week.",
+    "wrong": "The airport had chosen somebody else, and was looking for a kind way to say so."
+  },
+  {
+    "kind": "business", "class": "food truck", "title": "Twelve festival food trucks",
+    "price": 1300000, "down": 300000, "cashflow": 72000,
+    "sound": "They have had a place at the same twenty festivals for eight summers. Each has a cook, a spare cook and a service history.",
+    "snag": "They are parked in a very neat row. The grass has grown up round the wheels, and starting an engine is not part of the tour.",
+    "wrong": "Seven of the twelve do not have an engine."
+  },
+  {
+    "kind": "business", "class": "self storage", "title": "A cold store by the docks",
+    "price": 3800000, "worth": 3150000, "down": 880000, "cashflow": 205000,
+    "sound": "Ice cream in summer, turkeys in winter and prawns all year. Two customers have just signed for another five years.",
+    "snag": "Ice cream, turkeys and prawns. The seller shows you round quickly and suggests that you breathe through your mouth.",
+    "wrong": "It has not been cold since the spring, and the prawns have moved out."
+  },
+  {
+    "kind": "business", "class": "laundrette", "title": "Eleven laundrettes in one town",
+    "price": 900000, "down": 200000, "cashflow": 48000,
+    "sound": "The flats there are too small for a washing machine. An aunt counts the takings every Friday, and misses nothing.",
+    "snag": "The takings from all eleven are written in one notebook, and the notebook has just been through the wash.",
+    "wrong": "The bank had its own figures. They came to about a third of what was said."
+  },
+  {
+    "kind": "business", "class": "cafe", "title": "A garden cafe with peacocks",
+    "price": 1050000, "down": 235000, "cashflow": 55000,
+    "sound": "Two coaches stop here every day, says the seller, and one of the drivers nods. He would say more, but his mouth is full of cheese scone.",
+    "snag": "Two coaches are expected every day. It is ten to five, the scones are untouched, and you are the second person through the gate.",
+    "wrong": "The coaches have found a cafe with a car park. The peacocks have stayed."
   }
 ]

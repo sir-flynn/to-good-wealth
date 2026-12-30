@@ -19,7 +19,7 @@ var styles = []string{styleShowman, stylePerfectionist, styleRecluse, styleProvo
 // deeds counts what a player has done that other people would remember them for.
 type deeds struct {
 	outings, hotels, bells int // seen out
-	checks, passes         int // looked twice, or let a deal go
+	checks, passes         int // looked twice, or let a deal go. Big deals do not count: everybody looks twice at those, so it would say nothing
 	nightsIn               int
 	risks                  int
 	built, grown           int
@@ -165,7 +165,7 @@ func (p *Player) saidYes(card *Card) {
 
 // turnedDown notes what leaving the card on the table says about somebody.
 func (p *Player) turnedDown(card *Card) {
-	if card.Taken {
+	if card.Taken || card.Sayso {
 		return
 	}
 	switch card.Kind {

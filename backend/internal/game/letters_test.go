@@ -108,11 +108,11 @@ func TestWhoWritesFirst(t *testing.T) {
 		g.reply(p, answerRight)
 	}
 	g.landOuter(p, 0)
-	equal(t, "then none", g.state.Card.Title, "Quiet post")
-	equal(t, "which asks nothing", g.state.Card.unanswered(), false)
+	equal(t, "then none, and their affairs instead", g.state.Card.Sayso, true)
+	equal(t, "which is no letter", g.state.Card.unanswered(), false)
 	p.Pos = slices.IndexFunc(g.state.Outer, func(s Space) bool { return s.Kind == kindDream && s.DreamID != p.DreamID })
 	g.landOuter(p, 0)
-	equal(t, "and somebody else's dream is only that", g.state.Card.Body, content().moments["dreamOther"].Body)
+	equal(t, "and the same at somebody else's dream", g.state.Card.Sayso, true)
 }
 
 func TestLettersAlsoComeAtOtherPeoplesDreams(t *testing.T) {

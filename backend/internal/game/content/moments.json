@@ -1,7 +1,6 @@
 {
   "payday": {"title": "Payday", "body": "Money in, money out. See what stayed."},
   "shortPayday": {"title": "Payday, technically", "body": "More went out than came in. Something needs to change."},
-  "goodPayday": {"title": "Payday, the good kind", "body": "It arrived while you were having lunch."},
   "giving": {"title": "Give a little back", "body": "A tenth of a month's salary, to people who will notice it."},
   "founding": {"title": "Found a good cause", "body": "Half a payday, doing something useful with your name nowhere on the building."},
   "baby": {"title": "A new arrival", "body": "Tiny, loud and already the head of the household."},
@@ -12,6 +11,5 @@
   "home": {"title": "", "body": "Your own stake, so tonight is on the house."},
   "dreamReady": {"title": "", "body": "You have the money and you have the stories. All that is left is to say yes."},
   "dreamWaiting": {"title": "", "body": "Not yet. Stand at the gate for a minute, then go and finish the list."},
-  "dreamOther": {"title": "", "body": "Somebody else's dream. You wave, and they pretend not to see you looking."},
-  "quietPost": {"title": "Quiet post", "body": "You opened it with one eye shut. It was a leaflet about gutters."}
+  "dreamOther": {"title": "", "body": "Somebody else's dream. You wave, and they pretend not to see you looking."}
 }

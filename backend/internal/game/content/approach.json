@@ -63,6 +63,12 @@
     {"clean": false, "title": "Not on the official register", "body": "Firms that take investments should be listed. This name is not.", "wrong": "It was registered after all, and the list was a week behind."},
     {"clean": false, "title": "Something does not match", "body": "The address belongs to a different business, and nobody there knows the name.", "wrong": "They had moved, and had forgotten to tell anybody."}
   ],
+  "surveys": [
+    {"clean": true, "title": "Nothing to worry about", "body": "The surveyor looked at the roof, the books and the seller, and was content with all three."},
+    {"clean": true, "title": "All as described", "body": "What the seller said was there is there. The report runs to forty pages, and most of them are about gutters."},
+    {"clean": false, "title": "Something is not right", "body": "The figures say one thing and the place says another. The surveyor would believe the place."},
+    {"clean": false, "title": "There are questions to ask", "body": "The surveyor asked for one more document. The seller went to look for it, and has not come back."}
+  ],
   "endings": [
     {"kind": "scam", "title": "It was a scam", "body": "The website has gone and the number rings out. There was never any business behind it."},
     {"kind": "scam", "title": "It was a scam", "body": "The office turned out to be a photograph of an office. Other people have reported it too."},

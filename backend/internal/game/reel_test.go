@@ -142,7 +142,7 @@ func (r *reel) goToDinner(t *testing.T, m *moments) {
 func (r *reel) buyTheDream(t *testing.T, m *moments) {
 	t.Helper()
 	dream := r.dream(r.you.DreamID)
-	for _, pos := range []int{1, 7, 15, 19, 23} {
+	for _, pos := range []int{1, 3, 15, 19, 23} {
 		space := &r.state.Outer[pos]
 		r.holdStake(r.you, pos)
 		r.you.stamp(placeStamp(space.Place))
@@ -152,12 +152,12 @@ func (r *reel) buyTheDream(t *testing.T, m *moments) {
 	}
 	r.you.refresh()
 	sendOut(r.rival, 4_700_000)
-	for _, pos := range []int{3, 11, 17, 27, 31} {
+	for _, pos := range []int{11, 31} {
 		space := &r.state.Outer[pos]
 		r.holdStake(r.rival, pos)
 		r.rival.stamp(placeStamp(space.Place))
 	}
-	for _, pos := range []int{2, 5, 10, 13, 18, 21, 26, 29} {
+	for _, pos := range []int{2, 3, 5, 10, 13, 15, 18, 19, 21, 26, 29} {
 		r.rival.stamp(placeStamp(r.state.Outer[pos].Place))
 	}
 	r.rival.refresh()
@@ -172,7 +172,7 @@ func (r *reel) buyTheDream(t *testing.T, m *moments) {
 	do(t, r.Game, r.you, Action{Type: "buy"})
 	m.note(t, "dreamBought", r.Game)
 
-	r.rival.SkipTurns = 0
+	r.rival.SkipTurns, r.you.faced = 0, []string{"check-in"} // so that the problem is the one the reel tells
 	asked, shut := false, false
 	for r.inPlay() {
 		id := r.Pending()[0]

@@ -50,6 +50,14 @@ type companyEvent struct {
 
 func tens(n int) int { return n / 10 * 10 }
 
+// period is what a player is paid by.
+func (p *Player) period() string {
+	if p.Ring == ringOuter {
+		return "payday"
+	}
+	return "month"
+}
+
 // share is a percentage of what a business makes, or loses, each month.
 func share(cashflow, percent int) int { return tens(max(cashflow, -cashflow) * percent / 100) }
 
@@ -111,11 +119,7 @@ func (g *Game) happen(p *Player, h *Holding, event companyEvent, card *Card) {
 		card.Cashflow = -lost
 		h.Cashflow -= lost
 		p.refresh()
-		often := "a month"
-		if p.Ring == ringOuter {
-			often = "each payday"
-		}
-		g.log(p.ID, fmt.Sprintf("%s now earns %s less %s from %s.", p.Name, pounds(lost), often, name))
+		g.log(p.ID, fmt.Sprintf("%s now earns %s less a %s from %s.", p.Name, pounds(lost), p.period(), name))
 		g.freshStartIfSunk(p)
 	case effectClose:
 		card.Cashflow = -h.Cashflow

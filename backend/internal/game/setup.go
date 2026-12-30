@@ -113,6 +113,7 @@ func (g *Game) shuffleDecks() {
 		suites:      newDeck(c.residency.GoodLife, g.rng),
 		people:      newDeck(c.romance.People, g.rng),
 		situations:  newDeck(c.publicity.Situations, g.rng),
+		bigDeals:    newDeck(c.goodDeals, g.rng),
 	}
 	for stage := stageStartUp; stage <= stageListed; stage++ {
 		events := slices.DeleteFunc(slices.Clone(c.company), func(e companyEvent) bool { return e.Stage != stage })

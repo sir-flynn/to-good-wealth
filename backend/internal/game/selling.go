@@ -40,10 +40,13 @@ func (g *Game) quickSale(p *Player, holdingID string, qty int) error {
 // goodLifeMult softens what a buyer pays for a thing in The Good Life, where it is worth so many more paydays than it was.
 func goodLifeMult(mult int) int { return 100 + (mult-100)/2 }
 
-// buyerCalls brings a buyer for one thing a player owns in The Good Life. It reports false if there is nothing anybody would want.
+// buyerCalls brings a buyer for one thing a player owns in The Good Life. It reports false if there is nothing anybody would
+// want, or nothing that would leave its owner a pound after the mortgage.
 func (g *Game) buyerCalls(p *Player) bool {
 	wanted := func(h Holding) []marketOffer {
-		return slices.DeleteFunc(slices.Clone(content().market), func(o marketOffer) bool { return h.Kind == kindShares || o.Class != h.Class })
+		return slices.DeleteFunc(slices.Clone(content().market), func(o marketOffer) bool {
+			return h.Kind == kindShares || o.Class != h.Class || h.value()*goodLifeMult(o.Mult)/100 <= h.Mortgage
+		})
 	}
 	own := slices.DeleteFunc(slices.Clone(p.Holdings), func(h Holding) bool { return len(wanted(h)) == 0 })
 	if len(own) == 0 {

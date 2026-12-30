@@ -291,8 +291,9 @@ type Player struct {
 
 	mine Mine // for their eyes only
 
-	jobs     jobs     // what they have done up, and who it touched
-	kindness kindness // what they have sent and kept
+	jobs       jobs     // what they have done up, and who it touched
+	kindness   kindness // what they have sent and kept
+	casinoWait int      // turns until they may be asked to the casino again
 
 	Craze  *Craze  `json:"craze,omitempty"` // their fifteen minutes of fame, once the first card has come
 	Missed *Missed `json:"missed,omitempty"`

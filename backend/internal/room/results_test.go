@@ -137,3 +137,25 @@ func TestWhatCameOfALetterOrAProblemCanBeRead(t *testing.T) {
 		}
 	}
 }
+
+func TestEverySpinAtTheCasinoCanBeSeen(t *testing.T) {
+	c := &game.CasinoCard{Spins: game.CasinoSpins}
+	card := &game.Card{Kind: "casino", Casino: c}
+	if n := resultsOn(card); n != 0 {
+		t.Errorf("%d results before a bet", n)
+	}
+	for c.Spins > 0 {
+		c.Spins, c.Last = c.Spins-1, &game.CasinoSpin{}
+		if n := resultsOn(card); n != game.CasinoSpins-c.Spins {
+			t.Errorf("%d results with %d spins left", n, c.Spins)
+		}
+	}
+	c.Lesson = "The same bets lose £100 on average."
+	if n := resultsOn(card); n != game.CasinoSpins+1 {
+		t.Errorf("%d results on going home", n)
+	}
+	r := &Room{timings: DefaultTimings(), game: game.New("SPIN", rand.New(rand.NewPCG(1, 2)))}
+	if wait := r.nextTime(card); wait != r.timings.BotAnswer {
+		t.Errorf("a bot's spin is up for %v", wait)
+	}
+}

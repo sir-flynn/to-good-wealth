@@ -18,6 +18,8 @@ type Game struct {
 	seller    *seller // behind the deal on the table, if there is one
 	ventures  *deck[moment]
 	truth     approachTruth // about the stranger's offer on the table, if there is one
+	dealt     dealTruth     // about the big deal on the table, if there is one
+	evening   evening       // about the casino, while somebody is there
 	spotlight spotlight     // about the situation on the table, if there is one
 	letter    letterTruth   // about the letter on the table, if there is one
 	mending   mendingTruth  // about what needs mending on the table, if anything does
@@ -43,6 +45,7 @@ type decks struct {
 	suites      *deck[stayReason]
 	people      *deck[person]
 	situations  *deck[situation]
+	bigDeals    *deck[bigDeal]
 }
 
 // New opens a room in the lobby. The generator is injected so tests can replay a game.

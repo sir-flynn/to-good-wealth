@@ -228,7 +228,7 @@ On your own turn, before rolling, `gift` sends something to another player in Th
 
 ### Round the ring
 Kinds: 0,8,16,24 payday. 4,9,12,20,25,28 dream. 6,22 letter (`setback` in code). 14,30 giving. 2,10,18,26 and 5,13,21,29 visit.
-The other ten are ventures.
+7,17,27 big deal (`deal` in code). The other seven are ventures.
 Venture and visit spaces are filled in the lobby with random real places from the map (ventures = hotels, visits = everything else).
 A place that is also a dream on the board (same id) is never a venture, visit or splurge in that game.
 
@@ -249,9 +249,32 @@ A place that is also a dream on the board (same id) is never a venture, visit or
 - **Visit**: pay `cost`, gain the stamp. Optional.
 - **Giving**: give half of your best payday (`scale`), whatever you have saved, for 1 boost turn, goodwill and a "Founded a good cause" stamp the first time. The cause gets £500 for every £300.
   It costs far more than a stamp from a visit, so it is usually worth waiting until your dream is in sight.
-- **Letter**: something you did on the way up has written to you. See Counting on you. When nobody has anything left to say, it is a leaflet.
-- **Dream**: somebody else's may bring a letter too. If a move reaches or passes YOUR dream space and you can afford it with enough stamps, you stop there and may buy it.
-No loans out here.
+- **Letter**: something you did on the way up has written to you. See Counting on you. When nobody has anything left to say, it is your affairs.
+- **Big deal**: see below.
+- **Dream**: somebody else's may bring a letter too, and otherwise your affairs. If a move reaches or passes YOUR dream space and you can afford it with enough stamps, you stop there and may buy it.
+No loans out here. A cost that cannot be refused stops at the cash a player has.
+
+**Your affairs** fill every landing that would otherwise ask nothing: a payday with nobody to meet and no suite on offer, somebody else's dream and a letter space, when no letter comes.
+One in ten is an evening at the casino. Of the rest 40% are a big deal, 40% news of something you own (a company card, or something that needs mending) and 20% a buyer for one of those,
+who pays `100 + (mult - 100) / 2`% of its worth, less any mortgage, and never calls to offer less than is owed. Where there is nothing to bring, it is a big deal instead. Somebody who owns nothing but shares always gets a big deal.
+
+**Big deals** are properties and businesses at £900,000 to £4m, with 20-25% to pay and the rest a mortgage held inside them. After the mortgage they pay 20-25% of the deposit every payday. They are haggled over as in The Grind.
+- Every figure is the seller's word (`sayso`). One in three has a **snag**, and what the card says gives it away: each comes in two versions that differ only in their words. It is what they mean that tells, and no single word: the seller speaks up as often in either.
+- A business bought this way has been trading for years, so it joins what you own as growing, not as a start-up: it cannot close, and may be floated.
+- `check` has it **surveyed**, for 2% of the asking price. A survey is right 88% of the time.
+- A snag shows as soon as the deal is bought (`snag`): it pays 35% of what was said and is worth 65%, until doing it up or growing it puts it right. Somebody who leaves a deal is told in the log what it was.
+- Clients are not told that there is a snag until then.
+- Haggling over one, having it surveyed or leaving it says nothing about a player's style, as everybody looks twice at a big deal.
+- Bots read the words rightly two times in three, and pay for a survey where the words worry them. They buy what would pay for itself by their dream, or by the end of the game, unless it would put off a dream they could have by their next payday.
+
+**The casino** can help, and the house always wins. It never comes twice within 4 of a player's turns, nor to somebody who could not make the smallest bet. Walking away costs nothing.
+- It is a wheel with one zero, and the ball is drawn when the bet is placed. Half the numbers (18 in 37) pay 1 to 1, a dozen (12 in 37) pays 2 to 1 and one number (1 in 37) pays 35 to 1. So every bet loses 2.7% on average.
+- `bet` names the bet (`option`), what it is on (`qty`: the number, the dozen from 1 to 3, or 1 for 1 to 18 and 2 for 19 to 36) and the stake (`amount`): 5, 20 or 50% of the player's best payday, out of cash in hand, or all
+  that they have left on the table. A stake that matches what is on the table comes from there.
+- At most 4 spins an evening, and at most 5 paydays won. A win that would pass that pays only up to it, and the table says so before the bet.
+- What is won stays on the table until it is bet or goes home. `done` goes home. For somebody who bet, the card then says how the evening went and what the same bets lose on average, and a second `done` ends the turn.
+- `house` is what the casino has made from everybody together this game.
+- Bots: a provocateur has a small bet two evenings in three, and at times a second. The others do one evening in ten. None goes there to win a dream.
 
 **Real values**: each dream also has a `value`, roughly what it costs in the real world, shown in the lobby. It is for show and never
 affects play. `price` is presented as a deposit on something you own, or, where `yearly` is set, as money set aside for something

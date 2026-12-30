@@ -893,12 +893,13 @@ export type GameAction =
   | { type: 'insure' } // take the quote on offer, on your own turn, before rolling
   | { type: 'settle'; policyId: string } // pay every premium still to come at once
   | { type: 'haggle'; amount: number } // one of the card's offers
-  | { type: 'check' } // pay to have a stranger's offer looked into
+  | { type: 'check' } // pay to have a stranger's offer looked into, or a big deal surveyed
   | { type: 'fix' } // take the fixed rate on offer, on your own turn
   | { type: 'pension'; amount: number } // percent of salary to put away each payday, on your own turn
   | { type: 'checkout' } // leave the hotel you are living in, on your own turn, before rolling
   | { type: 'marry' | 'part' } // whoever you are seeing, on your own turn, before rolling
   | { type: 'answer'; option: number } // one of the card's answers, counting from 0
+  | { type: 'bet'; option: number; qty: number; amount: number } // at the casino: which of the card's bets, what it is on, and the stake
   // The rules for the rest have still to be written, and until then the server refuses them. All but the last few are for your own turn,
   // before rolling.
   | { type: 'improve'; holdingId: string; option: 0 | 1 } // properly, or for less
@@ -908,7 +909,6 @@ export type GameAction =
   | { type: 'gift'; toId: string; option: 0 | 1 | 2; ref?: string } // a weekend at a place, a builder, or an ornament for the garden
   | { type: 'receive'; ref: string; option: 0 | 1 } // keep a gift, or send it back
   | { type: 'buyDream' } // once it is reserved, from anywhere
-  | { type: 'bet'; option: number; qty: number; amount: number } // which of the card's bets, what it is on, and the stake
   | { type: 'callTime' } // ask the table to agree on a last few rounds
   | { type: 'vote'; option: 0 | 1 } // yes or no to that, whoever's turn it is
   | { type: 'goNow' } // leave The Grind by the open door

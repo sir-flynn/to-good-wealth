@@ -36,9 +36,13 @@ func (g *Game) addShares(p *Player, card *Card, qty int) string {
 
 func (g *Game) addAsset(p *Player, card *Card) string {
 	id := g.holdingID()
+	stage := stageStartUp
+	if card.Sayso && card.Kind == kindBusiness {
+		stage = stageGrowing // a big deal has been trading for years
+	}
 	p.Holdings = append(p.Holdings, Holding{
 		ID: id, Kind: card.Kind, Class: card.Class, Name: card.Title,
-		Price: card.Price, Worth: card.Worth, Mortgage: card.Mortgage, Cashflow: card.Cashflow, Qty: 1, Plot: p.freePlot(),
+		Price: card.Price, Worth: card.Worth, Mortgage: card.Mortgage, Cashflow: card.Cashflow, Qty: 1, Stage: stage, Plot: p.freePlot(),
 	})
 	return id
 }
