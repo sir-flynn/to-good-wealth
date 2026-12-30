@@ -23,6 +23,7 @@
   ],
   "collected": {"title": "The Ministry has done it for you", "body": "A year late is long enough. It fined you {fine} more, worked out the tax itself and collected {tax}. The fines came to {fines} in all. Sent on time, there would have been none."},
   "righted": "It is sent and paid. The fines came to {fines}, and the Ministry bears no grudge. It has nowhere to keep one.",
+  "rightedInTime": "It is sent, and you have time to pay. The fines came to {fines}, and you pay them off with the tax, at {monthly} a payday. The Ministry bears no grudge. It has nowhere to keep one.",
   "letters": [
     {"id": "code", "title": "Your tax code was wrong", "low": 80, "high": 240, "body": "Your code was wrong, so you have paid too little. The Ministry of Brown Envelopes apologises for the letter K, and asks for the difference.", "owed": "Your code was wrong, so you have paid too much. The Ministry of Brown Envelopes apologises for the letter K, and encloses the difference."},
     {"id": "refund", "title": "The Ministry owes you money", "low": 120, "high": 300, "owed": "The Ministry of Brown Envelopes has found {cash} that is yours. It would like you to know that this gives it no pleasure either way."},

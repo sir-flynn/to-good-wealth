@@ -9,7 +9,7 @@ import (
 
 func taxLines() []string {
 	c := content().tax
-	lines := slices.Concat(returnAnswers, c.Sent, c.Time, c.Late, []string{c.Righted}, c.Receipts.Answers, c.Receipts.Results)
+	lines := slices.Concat(returnAnswers, c.Sent, c.Time, c.Late, []string{c.Righted, c.InTime}, c.Receipts.Answers, c.Receipts.Results)
 	for _, m := range append([]moment{c.First, c.Soon, c.Nothing, c.Itself, c.Return, c.Collected, content().approach.False.Ending}, c.Chased...) {
 		lines = append(lines, m.Title, m.Body)
 	}
@@ -240,6 +240,19 @@ func TestALateReturnCanBePutRight(t *testing.T) {
 	equal(t, "cash", p.Cash, 9_000-1_100)
 	if p.Ministry.Late != nil || g.Apply(p.ID, send) == nil {
 		t.Fatal("it is still late")
+	}
+}
+
+func TestALateReturnPaidOverTimeIsNotCalledPaid(t *testing.T) {
+	g := table(t, 2)
+	p := letting(t, g, 100)
+	askedForReturn(t, g, p)
+	do(t, g, p, Action{Type: "answer", Option: returnLater})
+	g.state.Phase, g.state.Card, g.state.Waiting = phaseRoll, nil, []string{}
+	do(t, g, p, Action{Type: "sendReturn", Option: returnTime})
+	body := p.Ministry.News.Body
+	if strings.Contains(body, "sent and paid") || !strings.Contains(body, "£100") || !strings.Contains(body, pounds(p.loan(taxLoanID).Payment)+" a payday") {
+		t.Errorf("told %q", body)
 	}
 }
 

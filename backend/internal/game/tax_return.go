@@ -131,14 +131,16 @@ func (g *Game) sendLate(p *Player, how int) error {
 	case how == returnTime && can:
 		return refuse("you can pay it all today, and the Ministry has noticed")
 	}
-	righted := moment{Title: "The drawer is empty", Body: content().tax.Righted}
-	m.news(righted, "{fines}", pounds(m.Late.Fines))
+	righted, fines := moment{Title: "The drawer is empty", Body: content().tax.Righted}, pounds(m.Late.Fines)
 	m.Late = nil
 	p.post.last = g.state.TurnNo
 	if how == returnTime {
 		g.payOverTime(p, owed)
+		righted.Body = content().tax.InTime
+		m.news(righted, "{fines}", fines, "{monthly}", pounds(p.loan(taxLoanID).Payment))
 		return nil
 	}
+	m.news(righted, "{fines}", fines)
 	p.payTax(owed)
 	g.logTax(p, owed)
 	return nil

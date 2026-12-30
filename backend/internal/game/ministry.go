@@ -50,6 +50,7 @@ type taxContent struct {
 	Chased    []moment    `json:"chased"`
 	Collected moment      `json:"collected"`
 	Righted   string      `json:"righted"`
+	InTime    string      `json:"rightedInTime"`
 	Letters   []taxLetter `json:"letters"`
 	Receipts  struct {
 		Title   string   `json:"title"`
