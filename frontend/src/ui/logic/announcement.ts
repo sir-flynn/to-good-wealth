@@ -1,4 +1,4 @@
-import type { Card, GameState } from '../../net/protocol'
+import type { Card, GameState, Player } from '../../net/protocol'
 import { money } from '../../net/money'
 import { cashNeeded } from './cardMoney'
 import { cardMoves } from './cardMoves'
@@ -6,6 +6,7 @@ import { crazeAnnouncement } from './craze'
 import { rolled } from './dice'
 import { sellerHindsight, sellerNews } from './haggling'
 import { hardshipOf } from './hardship'
+import { dreamOf } from './progress'
 import { caseToAnswer } from './decisions'
 import { endingNews } from './investing'
 import { askedWords, isAskedToPause } from './pause'
@@ -28,6 +29,19 @@ function asked({ kind, title, publicity }: Card): string {
   return `were brought a ${kind}: ${title}. ${named(from)}. It came because ${from.why}.`
 }
 
+const dreamWon = (name: string, dream = '') => `${name} won their dream, ${dream}. The game goes on, and the most points at the end wins.`
+
+/** How a turn opens. A dream that was reserved is bought before the roll, with no card to say so. */
+function opening(state: GameState, player: Player | undefined, mine: boolean): string {
+  const name = player?.name ?? ''
+  if (player?.dreamTurn === state.turnNo) {
+    const dream = dreamOf(state, player)?.name
+    return mine ? `You won your dream, ${dream}.` : dreamWon(name, dream)
+  }
+  if (player?.escapedTurn === state.turnNo) return `${mine ? 'You have' : `${name} has`} escaped The Grind.`
+  return mine ? 'Your turn.' : `${name}'s turn.`
+}
+
 function cardNews(state: GameState, myId: string, name: string): string {
   const { card, lastRoll } = state
   if (!card) return ''
@@ -35,7 +49,7 @@ function cardNews(state: GameState, myId: string, name: string): string {
   const mine = state.turnId === myId
   const me = state.players.find((p) => p.id === myId)
   const taken = mine && me && takenCopy(card, me)
-  if (!mine && card.kind === 'dream' && card.taken) return `${name} won their dream, ${card.title}. The game goes on, and the most points at the end wins.`
+  if (!mine && card.kind === 'dream' && card.taken) return dreamWon(name, card.title)
   if (taken) return [taken, sellerHindsight(card), `You have ${money(me?.cash ?? 0)} left.`].filter(Boolean).join(' ')
   if (mine && card.haggle) return [sellerNews(card), reach(state, myId), 'Waiting for you.'].filter(Boolean).join(' ')
   const roll = lastRoll?.playerId === state.turnId ? `rolled ${rolled(lastRoll)} and ` : ''
@@ -59,9 +73,9 @@ export function announcement(state: GameState, myId: string): string {
   switch (state.phase) {
     case 'roll': {
       const passed = passedNews(state, myId)
-      const escaped = player?.escapedTurn === state.turnNo
-      if (!mine || !player) return [...passed, escaped ? `${name} has escaped The Grind.` : `${name}'s turn.`].join(' ')
-      return [...passed, escaped ? 'You have escaped The Grind.' : 'Your turn.', ...endingNews(state, player), caseToAnswer(state, player) ? 'You have a case to answer before you roll.' : 'Roll to move.'].join(' ')
+      const opens = opening(state, player, mine)
+      if (!mine || !player) return [...passed, opens].join(' ')
+      return [...passed, opens, ...endingNews(state, player), caseToAnswer(state, player) ? 'You have a case to answer before you roll.' : 'Roll to move.'].join(' ')
     }
     case 'choose':
       return mine ? 'Choose a small or big deal.' : `${name} is choosing a deal.`
