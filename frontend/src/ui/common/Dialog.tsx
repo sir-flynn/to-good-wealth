@@ -30,6 +30,7 @@ export function Dialog({ title, wide, onClose, children }: Props) {
       className={`${styles.dialog} ${wide ? styles.wide : ''}`}
       aria-labelledby={titleId}
       onCancel={(event) => {
+        if (event.target !== ref.current) return // from a sheet opened within this one, which closes alone
         event.preventDefault()
         close()
       }}

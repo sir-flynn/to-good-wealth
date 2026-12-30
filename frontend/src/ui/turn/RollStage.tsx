@@ -24,7 +24,6 @@ import { PartnerNews } from '../romance/PartnerNews'
 import { useLayout } from '../useLayout'
 import { useWorldNews } from '../world/useWorldNews'
 import { WorldNews } from '../world/WorldNews'
-import { ArrivalSummary } from '../works/ArrivalSummary'
 import { Decisions } from './Decisions'
 import { EscapeNote } from './EscapeNote'
 import { Stage } from './Stage'
@@ -71,8 +70,7 @@ export function RollStage({ me, state, act, busy }: Props) {
     >
       {borrowed && <p className={text.quiet}>{borrowed}</p>}
       <Decisions state={state} me={me} act={act} busy={busy} />
-      {justEscaped && <EscapeNote me={me} />}
-      {justEscaped && <ArrivalSummary me={me} />}
+      {justEscaped && <EscapeNote state={state} me={me} />}
       <CourtNews state={state} me={me} />
       <EndingNews state={state} me={me} />
       {boosted && <p className={text.note}>{EXTRA_DICE} Choose how many to roll.</p>}

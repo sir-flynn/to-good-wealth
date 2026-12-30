@@ -59,24 +59,24 @@
   padding: 6px calc(28px + var(--safe-right)) calc(28px + var(--safe-bottom)) 28px;
 }
 
-/* Hangs from the top, and is only as tall as it needs to be, so the board stays in view below. */
+/* Hangs from the top, and is only as tall as it needs to be, so the board stays in view below. A narrower sheet may open from within it, and keeps its own shape. */
 .wide {
   width: min(1180px, 100vw);
   height: auto;
   max-height: 100dvh;
 }
 
-.wide .sheet {
+.wide > .sheet {
   height: auto;
   min-height: min(420px, 100dvh);
   max-height: 100dvh;
 }
 
-.wide .header {
+.wide > .sheet > .header {
   padding-bottom: 4px;
 }
 
-.wide .body {
+.wide > .sheet > .body {
   padding-bottom: calc(16px + var(--safe-bottom));
 }
 
@@ -95,7 +95,7 @@
   }
 
   /* Keeps its height as its parts change, so that nothing jumps from under a thumb. */
-  .wide .sheet {
+  .wide > .sheet {
     height: var(--tallest);
     max-height: none;
   }
