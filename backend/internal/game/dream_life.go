@@ -42,7 +42,7 @@ type dreamEffect struct {
 	Soon    string     `json:"soon"`    // before it comes
 	Lines   []string   `json:"lines"`   // one for each time
 	Else    dreamTwist `json:"else"`
-	Last    dreamTwist `json:"lastRound"` // for somebody who has yet to see it as the last round comes
+	Last    dreamTwist `json:"lastRound"` // for somebody who has yet to see it when the game ends
 
 	dreamQuestion
 }
@@ -238,7 +238,7 @@ func (g *Game) somewhereNew(p *Player) (Place, bool) {
 	return pick(g, fresh), true
 }
 
-// sawPlaces lets a dream make something of any new stamps since it last looked, the first few times.
+// sawPlaces lets a dream make something of any new places since it last looked, the first few times. A stamp for something done is no place.
 func (g *Game) sawPlaces(p *Player) {
 	l := p.life()
 	if l == nil {
@@ -246,7 +246,7 @@ func (g *Game) sawPlaces(p *Player) {
 	}
 	for ; l.been < len(p.Stamps); l.been++ {
 		e, i := p.spare(dreamStamps)
-		if i < 0 {
+		if i < 0 || p.Stamps[l.been].PlaceID == "" {
 			continue
 		}
 		l.left[i]--
@@ -257,16 +257,17 @@ func (g *Game) sawPlaces(p *Player) {
 	}
 }
 
-// lastMorning is the start of a player's turn in the last round. Something that takes a long time gives what it can by then.
-func (g *Game) lastMorning(p *Player) {
-	l, c := p.life(), g.state.Closing
-	if l == nil || c == nil || c.Left != 1 || l.closed {
-		return
-	}
-	l.closed = true
-	for i, e := range l.effects {
-		if e.Last.Line != "" && l.told[i] == 0 {
-			g.dreamTurns(p, i, e.Last)
+// lastPost comes just before the points are counted, when every payday has been. Something that takes a long time gives what it can by then.
+func (g *Game) lastPost() {
+	for _, p := range g.state.Players {
+		l := p.life()
+		if l == nil {
+			continue
+		}
+		for i, e := range l.effects {
+			if e.Last.Line != "" && l.told[i] == 0 {
+				g.dreamTurns(p, i, e.Last)
+			}
 		}
 	}
 }

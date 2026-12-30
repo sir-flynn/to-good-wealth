@@ -221,6 +221,13 @@ func TestFriendsTakeYouSomewhereNew(t *testing.T) {
 	}
 }
 
+// seePlaces has somebody go to this many places they have never been.
+func seePlaces(p *Player, n int) {
+	for _, place := range content().places[:n] {
+		p.stamp(placeStamp(&place))
+	}
+}
+
 func TestNewPlacesGoOnCounting(t *testing.T) {
 	for _, tc := range []struct {
 		dream                  string
@@ -229,7 +236,7 @@ func TestNewPlacesGoOnCounting(t *testing.T) {
 		g, p := dreamOwner(t, 2, tc.dream)
 		g.takeStock(p.ID)
 		equal(t, "nothing for the places they had been", p.DreamLife.acts, 0)
-		fillPassport(p, 5) // of which the first three count
+		seePlaces(p, 5) // of which the first three count
 		g.takeStock(p.ID)
 		g.takeStock(p.ID)
 		equal(t, tc.dream+" points", p.DreamLife.Points, tc.points)
@@ -240,23 +247,48 @@ func TestNewPlacesGoOnCounting(t *testing.T) {
 	}
 }
 
-func TestALetterThatDoesNotArriveInTime(t *testing.T) {
-	g, p := dreamOwner(t, 2, "fund-the-cure")
-	g.startClosing(closingDream, p.ID, 1)
-	g.state.Closing.Left = 2
-	g.lastMorning(p)
-	equal(t, "there is still time", better(p), 0)
-	g.state.Closing.Left = 1
-	g.lastMorning(p)
-	g.lastMorning(p)
-	equal(t, "something, once", better(p), 1)
+func TestOnlyPlacesCountAsPlaces(t *testing.T) {
+	for _, dream := range []string{"seven-wonders", "photo-safari", "ancient-cities"} {
+		g, p := dreamOwner(t, 2, dream)
+		_, i := p.perk(dreamStamps)
+		g.give(p)
+		p.stamp(Stamp{Name: stampBell})
+		g.takeStock(p.ID)
+		equal(t, dream+" made nothing of a good cause", p.DreamLife.acts, 0)
+		equal(t, "and has them all to come", p.DreamLife.left[i], 3)
+		seePlaces(p, 1)
+		g.takeStock(p.ID)
+		equal(t, "but of a place it did", p.DreamLife.left[i], 2)
+	}
+}
 
-	g, p = dreamOwner(t, 2, "fund-the-cure")
-	daysGoBy(g, p, 6)
-	g.startClosing(closingDream, p.ID, 1)
-	g.state.Closing.Left = 1
-	g.lastMorning(p)
-	equal(t, "nothing more for somebody who had the letter", better(p), 3)
+func TestALetterThatDoesNotArriveInTime(t *testing.T) {
+	last := func(days int) (*Game, *Player) {
+		g, p := dreamOwner(t, 2, "fund-the-cure")
+		daysGoBy(g, p, days)
+		g.startClosing(closingDream, p.ID, 1)
+		g.state.Closing.Left = 2
+		g.beginTurn(0)
+		equal(t, "nothing while there is time", p.DreamLife.Points, 0)
+		return g, p
+	}
+	over := func(g *Game) {
+		g.beginTurn(0)
+		equal(t, "over", g.state.Phase, phaseOver)
+	}
+	g, p := last(5)
+	over(g)
+	equal(t, "something at the very end", p.DreamLife.Points, 1)
+
+	g, p = last(5)
+	daysGoBy(g, p, 1) // in the last turn of all
+	over(g)
+	equal(t, "the letter, and nothing besides", p.DreamLife.Points, 3)
+
+	g, p = last(0) // which is as good as buying it today
+	over(g)
+	equal(t, "for somebody who has only just bought it", p.DreamLife.Points, 1)
+	equal(t, "and it counts", better(p), 1)
 }
 
 func TestTheHotelIsPaidNothingWhileTheEventIsOn(t *testing.T) {

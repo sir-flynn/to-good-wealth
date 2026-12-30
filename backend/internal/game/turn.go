@@ -164,6 +164,9 @@ func (g *Game) handOver(index int, begun bool) {
 		newRound := index%len(s.Players) == 0 && s.TurnNo > 0 && !begun
 		begun = false
 		if newRound {
+			if c := s.Closing; c != nil && c.Left == 1 {
+				g.lastPost()
+			}
 			if g.closeRound() {
 				return
 			}
@@ -186,7 +189,6 @@ func (g *Game) handOver(index int, begun bool) {
 			g.firstLetter(p)
 			g.announceReturn(p)
 			g.overnight(p)
-			g.lastMorning(p)
 			g.attendCourt(p)
 			p.Style, _ = p.image()
 			if p.Fame != nil && !p.hasDream() {

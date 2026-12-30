@@ -367,7 +367,6 @@ type DreamLife struct {
 	been         int   // stamps it has seen
 	floor        int   // their reputation on the day
 	halved, shut bool  // what it earns
-	closed       bool  // it has had its last morning
 	acts         int   // so far, for the tests to count
 }
 

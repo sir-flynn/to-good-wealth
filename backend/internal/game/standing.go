@@ -82,13 +82,14 @@ func (p *Player) buyerPays(mult int) int {
 	return goodLifeMult(mult)
 }
 
-// sellerHasHeard has the seller on the table go by a player's name. Somebody doubted is told the price and no more.
+// sellerHasHeard has the seller on the table go by a player's name. Somebody doubted is told the price and no more,
+// unless their dream has sellers go lower for them, which they could not do without haggling.
 func (g *Game) sellerHasHeard(p *Player, card *Card) {
 	switch {
 	case g.seller == nil:
 	case p.dreamHas(dreamTrusted):
 		g.seller.floor = tens(g.seller.floor * trustedFloor / 100)
-	case p.called(nameDoubted):
+	case p.called(nameDoubted) && !p.dreamHas(dreamSellers):
 		g.seller.floor, card.Offers, card.Seller = card.Price, nil, content().standing[nameDoubted].Seller
 	case p.called(nameTrusted):
 		g.seller.floor = tens(g.seller.floor * trustedFloor / 100)
