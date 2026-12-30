@@ -93,6 +93,7 @@ func (g *Game) lookForTarget() {
 	if g.closing() || len(s.Players) == 0 {
 		return
 	}
+	g.seeComebacks() // the move that ended the turn may have completed one
 	if first := g.standings()[0]; first.Total >= s.Race.Flag {
 		g.startClosing(closingFlag, first.PlayerID)
 	}

@@ -60,3 +60,10 @@ func TestAStampIsNothingToABotWithItsDream(t *testing.T) {
 	winDream(g, p)
 	equal(t, "after", g.botPurchase(p, &card).Type, "done")
 }
+
+func TestABotThatDoesNotKnowThePointsStillInvests(t *testing.T) {
+	g, p := outThere(t, 2)
+	winDream(g, p)
+	p.unaware = true
+	equal(t, "ten paydays ahead", g.paydaysLeft(p), botLooksAhead)
+}

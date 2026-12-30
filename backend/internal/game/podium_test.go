@@ -71,3 +71,23 @@ func TestBuildersForEverythingOnTheLastTurn(t *testing.T) {
 		refused(t, g.Apply(p.ID, Action{Type: "improve", HoldingID: p.own(what).ID}))
 	}
 }
+
+// Leaving happens as a turn begins, and after the last one there is no other.
+func TestSomebodyFreeByTheirLastTurnLeavesTheGrind(t *testing.T) {
+	g := table(t, 3)
+	free, short := g.state.Players[0], g.state.Players[1]
+	for _, p := range []*Player{free, short} {
+		wellOff(p)
+		p.Holdings[1].Cashflow += p.Finances.Expenses - p.Finances.Passive
+		p.refresh()
+	}
+	free.Holdings[1].Cashflow++
+	free.refresh()
+	g.state.Closing = &Closing{Left: 1}
+	g.finish()
+	equal(t, "out", free.Ring, ringOuter)
+	equal(t, "ten for it", free.score(g).Freedom, freedomPoints)
+	equal(t, "and what they own counts", free.score(g).Empire > 0, true)
+	equal(t, "covering it exactly is not enough", short.Ring, ringInner)
+	equal(t, "who won", g.state.WinnerID, free.ID)
+}

@@ -48,8 +48,6 @@ func (g *Game) paydaysLeft(p *Player) int {
 		return c.Left - 1
 	case c != nil:
 		return min(c.Left-1, g.botHorizon(p))
-	case p.hasDream() && p.unaware:
-		return 0
 	case p.hasDream():
 		return botLooksAhead
 	}

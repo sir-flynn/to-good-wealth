@@ -75,21 +75,6 @@ type raced struct {
 	problems, news int
 }
 
-// things is what somebody owns, in as few figures as tell whether they have added to it.
-func things(p *Player) (count, works, pays, harmed int) {
-	for _, h := range p.Holdings {
-		count++
-		if h.Works != nil {
-			works++
-		}
-		if h.RunDown || h.Snag != "" {
-			harmed++
-		}
-		pays += h.Cashflow
-	}
-	return count, works, pays, harmed
-}
-
 func playRace(rt raceTable) (raced, error) {
 	g := New("RACE", freshDice(rt.seed))
 	for i := range rt.players {
@@ -128,10 +113,12 @@ func playRace(rt raceTable) (raced, error) {
 		if k.move != nil {
 			a = k.move(g, p, a)
 		}
+		w.choice(p, a)
+		round := g.state.Race.Round // the move may end it
 		if err := g.Apply(id, a); err != nil {
 			return raced{}, fmt.Errorf("seed %d: %s could not %+v: %w", rt.seed, id, a, err)
 		}
-		w.after(p)
+		w.after(p, round)
 	}
 	return w.finish(), nil
 }
@@ -167,13 +154,12 @@ type raceWatch struct {
 	by   map[string]*racer
 	turn int // whose notes these are
 
-	dreamed                    bool // whoever's turn it is had their dream when it began
-	did                        bool // and has done something with their money since
-	tempted                    bool // they had idle cash, and something they own could be worked on
-	rungs                      map[string]int
-	plan                       map[string]int // rungs that somebody could have reached on their last turn
-	atDream                    map[string]int
-	count, works, pays, harmed int
+	dreamed bool // whoever's turn it is had their dream when it began
+	did     bool // and has done something with their money since
+	tempted bool // they had idle cash, and something they own could be worked on
+	rungs   map[string]int
+	plan    map[string]int // rungs that somebody could have reached on their last turn
+	atDream map[string]int
 }
 
 func newRaceWatch(g *Game) *raceWatch {
@@ -212,17 +198,27 @@ func (w *raceWatch) before(p *Player) {
 		}
 		w.plan[p.ID] = rungsAt(pays)
 	}
-	w.count, w.works, w.pays, w.harmed = things(p)
 }
 
-// after looks at the table once a move has been made. The points on it are as they stand after the move.
-func (w *raceWatch) after(p *Player) {
-	g, s := w.g, &w.g.state
-	if p.ID == s.TurnID && w.dreamed && !w.did {
-		count, works, pays, harmed := things(p)
-		w.did = count > w.count || works > w.works || pays > w.pays || harmed < w.harmed
+// choice notes a decision to buy, grow or mend something. Work that was paid for on an earlier turn is not one.
+func (w *raceWatch) choice(p *Player, a Action) {
+	c := w.g.state.Card
+	if p.ID != w.g.state.TurnID || !w.dreamed {
+		return
 	}
-	round := s.Race.Round
+	switch a.Type {
+	case "improve":
+		w.did = true
+	case "buy":
+		w.did = w.did || c.Kind == kindVenture || c.Sayso || c.Kind == kindCompany && c.Effect != effectFloat
+	case "answer":
+		w.did = w.did || c != nil && c.Kind == kindRepair && a.Option != mendLeave
+	}
+}
+
+// after looks at the table once a move has been made. The points on it are as they stand after the move, and the round is the one it was made in.
+func (w *raceWatch) after(p *Player, round int) {
+	g, s := w.g, &w.g.state
 	if len(s.Scores) > 0 && g.inPlay() {
 		top := s.Scores[0].Total
 		for f := 50; f <= 150; f += flagStep {

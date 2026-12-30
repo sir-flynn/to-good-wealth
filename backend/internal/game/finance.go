@@ -67,6 +67,8 @@ func (g *Game) borrow(p *Player, amount, owed int) error {
 		return refuse("you can only borrow on your own turn, before rolling or with a card in front of you")
 	case p.Ring != ringInner:
 		return refuse("there are no loans in The Good Life")
+	case !g.lending():
+		return refuse("nobody lends anything once the last lap has been called")
 	case amount <= 0 || amount > maxLoan || amount%loanStep != 0:
 		return refuse("loans come in steps of %s", pounds(loanStep))
 	case dear > p.Dear.Room:

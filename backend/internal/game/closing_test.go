@@ -150,3 +150,22 @@ func checkEnding(t *testing.T, g *Game) {
 		}
 	}
 }
+
+func TestNobodyBorrowsOnceTheLastLapIsCalled(t *testing.T) {
+	g, p := owner(t, 700)
+	ready(g, p)
+	mortgage := remortgageMost(p, p.Remortgages[0])
+	g.startClosing(closingFlag, p.ID)
+	refused(t, g.Apply(p.ID, Action{Type: "borrow", Amount: loanStep}))
+	refused(t, g.Apply(p.ID, mortgage))
+	deal := Card{Kind: kindBusiness, Price: 40_000, Worth: 40_000, Cost: p.Cash + loanStep, Cashflow: 4_000}
+	equal(t, "nor does a bot ask", g.botAsset(p, &deal).Type, "done")
+	g.charge(p, p.Cash+1, "A bill")
+	equal(t, "but a bill is still lent for", p.loan(bankLoanID).Balance, loanStep)
+
+	g, p = owner(t, 700)
+	ready(g, p)
+	equal(t, "a bot would have before", g.botAsset(p, &deal).Type != "done", true)
+	g.state.Closing, g.state.Encore = &Closing{}, &Encore{}
+	do(t, g, p, mortgage)
+}

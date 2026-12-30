@@ -15,9 +15,14 @@ const (
 // escapeIfFree moves a player to The Good Life once their assets cover every outgoing.
 func (g *Game) escapeIfFree(p *Player) {
 	p.Carried, p.mine.Arrival = nil, "" // by now they have had a whole turn to read it
-	if p.Ring == ringInner && p.Finances.Passive > p.Finances.Expenses {
+	if p.isFree() {
 		g.crossOver(p)
 	}
+}
+
+// isFree is owning things that cover every outgoing, while still in The Grind.
+func (p *Player) isFree() bool {
+	return p.Ring == ringInner && p.Finances.Passive > p.Finances.Expenses
 }
 
 // crossOver takes a player and all they own out of The Grind. Nothing is sold or paid out: the first payday is an ordinary one, and what

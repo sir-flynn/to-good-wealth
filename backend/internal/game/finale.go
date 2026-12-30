@@ -15,6 +15,7 @@ const (
 // finish settles everything at once and says how it ended. Nothing after this needs anybody's browser: the finale is only ever shown.
 func (g *Game) finish() {
 	s := &g.state
+	g.letOutTheFree()
 	g.finishPaidWorks()
 	loose := g.hearSuits()
 	before := g.standings()
@@ -46,6 +47,16 @@ func (g *Game) finish() {
 		return
 	}
 	g.log(best.ID, fmt.Sprintf("%s wins with %d points.", best.Name, s.Scores[0].Total))
+}
+
+// letOutTheFree has anybody whose things cover what they spend leave The Grind. That happens as a turn begins, and nobody has another, so what
+// they bought on their last one would count for nothing.
+func (g *Game) letOutTheFree() {
+	for _, p := range g.state.Players {
+		if p.isFree() {
+			g.crossOver(p)
+		}
+	}
 }
 
 // finishPaidWorks counts work as done where it has been paid for. The builders only ever keep somebody waiting. Work that stopped for want

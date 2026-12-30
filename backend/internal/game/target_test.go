@@ -292,3 +292,18 @@ func checkRace(t *testing.T, g *Game) {
 		}
 	}
 }
+
+// A roll may both finish what somebody was coming back from and end their turn. In the last seat, points seen a turn late would be a round late.
+func TestAComebackCountsOnTheTurnThatCompletesIt(t *testing.T) {
+	g, p := outThere(t, 2)
+	turnTo(g, g.state.Players[1])
+	p = g.state.Players[1]
+	p.Comebacks = []Comeback{{Kind: lossBusiness, Mark: p.thingsPay(), Points: comebackPoints[lossBusiness]}}
+	round := g.state.Race.Round
+	g.state.Race.Flag = max(p.score(g).Total, g.state.Players[0].score(g).Total) + comebackPoints[lossBusiness]
+	g.endTurn()
+	equal(t, "called", g.state.Closing != nil, true)
+	equal(t, "for them", g.state.Closing.FirstID, p.ID)
+	equal(t, "and the last lap is next", g.state.Closing.Left, 1)
+	equal(t, "with no round in between", g.state.Race.Round, round+1)
+}

@@ -32,6 +32,10 @@ func (g *Game) startClosing(why, firstID string) {
 // lastLap reports whether everybody is having their last turn.
 func (g *Game) lastLap() bool { return g.state.Closing != nil && g.state.Closing.Left <= 1 }
 
+// lending reports whether anybody may still borrow by choice. Nobody may once the last lap has been called, or they would never have to pay it
+// back. A cost that somebody has to meet is still lent for.
+func (g *Game) lending() bool { return g.state.Closing == nil || g.state.Encore != nil }
+
 // countDown works out whether the only person left may go straight to the end.
 func (g *Game) countDown() {
 	c := g.state.Closing

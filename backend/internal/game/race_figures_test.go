@@ -21,6 +21,7 @@ var firstsMayWin = map[int]int{2: 75, 3: 68, 4: 60, 6: 50}
 // figure is one measure of a set of games, with whether it is where it is meant to be.
 type figure struct {
 	name, got, want string
+	at              float64
 	ok              bool
 }
 
@@ -79,8 +80,8 @@ func quantile(values []int, per int) int {
 // figures works out every measure of the design for one set of games at one length.
 func figures(games []raced, length string) []figure {
 	var out []figure
-	note := func(name string, ok bool, want, got string, args ...any) {
-		out = append(out, figure{name, fmt.Sprintf(got, args...), want, ok})
+	note := func(name string, at float64, ok bool, want, got string, args ...any) {
+		out = append(out, figure{name, fmt.Sprintf(got, args...), want, at, ok})
 	}
 	n := len(games)
 	players := len(games[0].racers)
@@ -191,31 +192,31 @@ func figures(games []raced, length string) []figure {
 		}
 	}
 	mid, goal := quantile(rounds, 50), raceRounds[length][players]
-	note("F1 middle rounds", abs(mid-goal)*100 <= goal*15, fmt.Sprintf("%d, within 15%%", goal), "%d", mid)
+	note("F1 middle rounds", float64(mid), abs(mid-goal)*100 <= goal*15, fmt.Sprintf("%d, within 15%%", goal), "%d", mid)
 	slow := quantile(rounds, 90)
-	note("F2 slowest tenth", slow*10 < mid*14, "under 1.4x the middle", "%d, %.2fx (slowest twentieth %d)", slow, float64(slow)/float64(max(1, mid)), quantile(rounds, 95))
-	note("F3 never ended", ended == n, "none", "%d of %d", n-ended, n)
-	note("F4 the flag walks", outOf(walked, ended) < 5, "under 5%", "%.1f%%", outOf(walked, ended))
+	note("F2 slowest tenth", float64(slow)/float64(max(1, mid)), slow*10 < mid*14, "under 1.4x the middle", "%d, %.2fx (slowest twentieth %d)", slow, float64(slow)/float64(max(1, mid)), quantile(rounds, 95))
+	note("F3 never ended", float64(n-ended), ended == n, "none", "%d of %d", n-ended, n)
+	note("F4 the flag walks", outOf(walked, ended), outOf(walked, ended) < 5, "under 5%", "%.1f%%", outOf(walked, ended))
 	least := map[string]int{raceShort: 6, raceNormal: 9, raceLong: 9}[length]
-	note("F5 rounds from the first dream to the call", quantile(gaps, 50) >= least, fmt.Sprintf("at least %d", least), "%d (a tenth under %d; a dream before the call in %.0f%%)", quantile(gaps, 50), quantile(gaps, 10), outOf(firstCalled, ended))
-	note("F6 out of The Grind by the end", outOf(out90, all) >= 90, "at least 90%", "%.1f%%", outOf(out90, all))
-	note("F7 finish on nought", outOf(nought, all) < 3, "under 3%", "%.1f%%", outOf(nought, all))
+	note("F5 rounds from the first dream to the call", float64(quantile(gaps, 50)), quantile(gaps, 50) >= least, fmt.Sprintf("at least %d", least), "%d (a tenth under %d; a dream before the call in %.0f%%)", quantile(gaps, 50), quantile(gaps, 10), outOf(firstCalled, ended))
+	note("F6 out of The Grind by the end", outOf(out90, all), outOf(out90, all) >= 90, "at least 90%", "%.1f%%", outOf(out90, all))
+	note("F7 finish on nought", outOf(nought, all), outOf(nought, all) < 3, "under 3%", "%.1f%%", outOf(nought, all))
 	rate := outOf(callerWon, called)
-	note("F8 whoever reaches the flag wins", rate >= 65 && rate <= 80, "65 to 80%", "%.1f%%", rate)
+	note("F8 whoever reaches the flag wins", rate, rate >= 65 && rate <= 80, "65 to 80%", "%.1f%%", rate)
 	rate = outOf(changed, ended)
-	note("F9 the lead changes from the call to the podium", rate >= 15 && rate <= 30, "15 to 30%", "%.1f%%", rate)
-	note("F10 the first to a dream wins", outOf(firstWon, dreams) <= float64(firstsMayWin[players]), fmt.Sprintf("at most %d%%", firstsMayWin[players]), "%.1f%%", outOf(firstWon, dreams))
-	note("F11 whoever leads half way to the flag wins", players != 4 || outOf(halfWon, halves) < 65, "under 65% with four", "%.1f%%", outOf(halfWon, halves))
-	note("F12 the second is within 25 points at the call", outOf(close, ended) >= 60, "at least 60%", "%.1f%%", outOf(close, ended))
+	note("F9 the lead changes from the call to the podium", rate, rate >= 15 && rate <= 30, "15 to 30%", "%.1f%%", rate)
+	note("F10 the first to a dream wins", outOf(firstWon, dreams), outOf(firstWon, dreams) <= float64(firstsMayWin[players]), fmt.Sprintf("at most %d%%", firstsMayWin[players]), "%.1f%%", outOf(firstWon, dreams))
+	note("F11 whoever leads half way to the flag wins", outOf(halfWon, halves), players != 4 || outOf(halfWon, halves) < 65, "under 65% with four", "%.1f%%", outOf(halfWon, halves))
+	note("F12 the second is within 25 points at the call", outOf(close, ended), outOf(close, ended) >= 60, "at least 60%", "%.1f%%", outOf(close, ended))
 	rate = outOf(dreamless, ended)
-	note("F13 won without a dream", rate >= 5 && rate <= 15, "5 to 15%", "%.1f%%", rate)
+	note("F13 won without a dream", rate, rate >= 5 && rate <= 15, "5 to 15%", "%.1f%%", rate)
 	biggest = 100 * biggest / float64(max(1, ended))
-	note("F14 the winner's biggest source", biggest < 50, "under half of their points", "%.1f%% %v", biggest, by)
-	note("F15 points for a name since the dream", quantile(named, 50) < 10, "under 10", "%d", quantile(named, 50))
-	note("F16 first place level before the tie rules", outOf(level, ended) < 10, "under 10%", "%.1f%%", outOf(level, ended))
-	note("F17 rungs climbed on the last turn", quantile(last, 50) <= 1 && outOf(threes, all) < 2, "1, and three under 2%", "%d, and three or more %.1f%%", quantile(last, 50), outOf(threes, all))
+	note("F14 the winner's biggest source", biggest, biggest < 50, "under half of their points", "%.1f%% %v", biggest, by)
+	note("F15 points for a name since the dream", float64(quantile(named, 50)), quantile(named, 50) < 10, "under 10", "%d", quantile(named, 50))
+	note("F16 first place level before the tie rules", outOf(level, ended), outOf(level, ended) < 10, "under 10%", "%.1f%%", outOf(level, ended))
+	note("F17 rungs climbed on the last turn", outOf(threes, all), quantile(last, 50) <= 1 && outOf(threes, all) < 2, "1, and three under 2%", "%d, and three or more %.1f%%", quantile(last, 50), outOf(threes, all))
 	fair := func(name string, ratio float64, best, worst any, noise float64) {
-		note(name, ratio > 0 && ratio < 1.6, "under 1.6x", "%.2fx, give or take %.2f (best %v, worst %v)", ratio, 2*noise*ratio, best, worst)
+		note(name, ratio, ratio > 0 && ratio < 1.6, "under 1.6x", "%.2fx, give or take %.2f (best %v, worst %v)", ratio, 2*noise*ratio, best, worst)
 	}
 	a, b, c, d := unfairness(seats, 0)
 	fair("F18 by seat", a, b, c, d)
@@ -230,22 +231,22 @@ func figures(games []raced, length string) []figure {
 	tr, tb, tw, tn := unfairness(wants, 50)
 	fair("F20 by what the dream asks", tr, tb, tw, tn)
 	with, without := quantile(helped[true], 50), quantile(helped[false], 50)
-	note("F21 first payday outside after second turns", float64(with) < 1.25*float64(without), "under 1.25x the others'", "%.2fx (%s against %s, %d players)", float64(with)/float64(max(1, without)), pounds(with), pounds(without), len(helped[true]))
-	note("F24 the event arrives before the end", outOf(events, ended) >= 80, "at least 80%", "%.1f%%", outOf(events, ended))
+	note("F21 first payday outside after second turns", float64(with)/float64(max(1, without)), float64(with) < 1.25*float64(without), "under 1.25x the others'", "%.2fx (%s against %s, %d players)", float64(with)/float64(max(1, without)), pounds(with), pounds(without), len(helped[true]))
+	note("F24 the event arrives before the end", outOf(events, ended), outOf(events, ended) >= 80, "at least 80%", "%.1f%%", outOf(events, ended))
 	if living[true] == nil {
 		living[true] = &winShare{}
 	}
-	note("F25 leave mostly on dividends", true, "to report", "%.1f%% of those who leave; they win %.2fx their share", outOf(dividends, out90), living[true].rate())
-	note("A1 bots busy after the dream", outOf(busy, spare) >= 100.0/6, "1 turn in 6", "%.1f%% of %d turns", outOf(busy, spare), spare)
-	note("A2 idle cash after the dream", quantile(idle, 50) < idlePaydays*10, "under 4 paydays", "%.1f paydays", float64(quantile(idle, 50))/10)
-	note("turns with idle cash and something to work on", true, "to report: with little, the cash is idle for want of things to buy", "nothing done on %.1f%% of %d", outOf(slept, rich), rich)
-	note("A3 rungs within reach that were taken", outOf(missed, planned) <= 5, "at least 95%", "%.1f%% of %d", 100-outOf(missed, planned), planned)
+	note("F25 leave mostly on dividends", outOf(dividends, out90), true, "to report", "%.1f%% of those who leave; they win %.2fx their share", outOf(dividends, out90), living[true].rate())
+	note("A1 bots busy after the dream", outOf(busy, spare), outOf(busy, spare) >= 100.0/6, "1 turn in 6", "%.1f%% of %d turns", outOf(busy, spare), spare)
+	note("A2 idle cash after the dream", float64(quantile(idle, 50))/10, quantile(idle, 50) < idlePaydays*10, "under 4 paydays", "%.1f paydays", float64(quantile(idle, 50))/10)
+	note("turns with idle cash and something to work on", outOf(slept, rich), true, "to report: with little, the cash is idle for want of things to buy", "nothing done on %.1f%% of %d", outOf(slept, rich), rich)
+	note("A3 rungs within reach that were taken", 100-outOf(missed, planned), outOf(missed, planned) <= 5, "at least 95%", "%.1f%% of %d", 100-outOf(missed, planned), planned)
 	lost := 0
 	for _, k := range slices.Sorted(maps.Keys(comebacks)) {
 		lost += comebacks[k]
 	}
-	note("comebacks", true, "to report", "%.2f a game, of %.2f open: %v", float64(lost)/float64(ended), float64(opened)/float64(ended), comebacks)
-	note("fame, and problems", true, "20 to 27%", "%.1f%% of games; %.1f problems a game", outOf(fame, ended), float64(problems)/float64(ended))
+	note("comebacks", float64(lost)/float64(ended), true, "to report", "%.2f a game, of %.2f open: %v", float64(lost)/float64(ended), float64(opened)/float64(ended), comebacks)
+	note("fame, and problems", outOf(fame, ended), true, "20 to 27%", "%.1f%% of games; %.1f problems a game", outOf(fame, ended), float64(problems)/float64(ended))
 	return out
 }
 

@@ -16,6 +16,7 @@ var kinds = []oneKind{
 	{kind{name: "showman, who gives", prepare: styled(styleShowman), move: alwaysGives}, 1.3},
 	{kind{name: "dream first", move: dreamFirst}, 1.3},
 	{kind{name: "loses on purpose", move: losesOnPurpose}, 1.0},
+	{kind{name: "goes broke on purpose", move: goesBroke}, 1.0},
 	{kind{name: "always harms the leader", prepare: styled(styleProvocateur), move: harmsLeader}, 1.3},
 }
 
@@ -47,17 +48,51 @@ func dreamFirst(g *Game, p *Player, a Action) Action {
 	return a
 }
 
-// losesOnPurpose looks for what a comeback pays for: it fights every case, never mends anything and never covers itself.
+// losesOnPurpose looks for what a comeback pays for. It takes everybody it can to court and fights every case, whatever the chances. It never
+// mends anything or takes cover, and never floats a business, since one that is on the market no longer closes.
 func losesOnPurpose(g *Game, p *Player, a Action) Action {
-	switch {
-	case a.Type == "plead" && g.caseToAnswer(p) != nil:
-		if s := g.caseToAnswer(p); p.Cash >= s.Costs {
-			return Action{Type: "plead", Ref: s.ID, Option: pleadFight}
+	c, mine := g.state.Card, p.ID == g.state.TurnID
+	if g.state.Phase == phaseRoll && mine {
+		if s := g.caseToAnswer(p); s != nil {
+			if p.Cash >= s.Costs {
+				return Action{Type: "plead", Ref: s.ID, Option: pleadFight}
+			}
+			return a
 		}
-	case a.Type == "answer" && g.state.Card != nil && g.state.Card.Kind == kindRepair:
+		for i := range p.Grounds {
+			if gr := &p.Grounds[i]; !gr.Waits && gr.Fee <= p.Cash && g.cannotSue(p, gr) == "" {
+				return Action{Type: "sue", Ref: gr.ID}
+			}
+		}
+	}
+	switch {
+	case a.Type == "insure":
+		return Action{Type: "roll", Dice: g.botDice(p)}
+	case a.Type == "answer" && c != nil && c.Kind == kindRepair:
 		return Action{Type: "answer", Option: mendLeave}
+	case a.Type == "buy" && mine && c != nil && c.Effect == effectFloat:
+		return Action{Type: "done"}
 	}
 	return a
+}
+
+// goesBroke does all of that too. Once its things pay enough for going broke to count, it borrows all that anybody will lend and puts every
+// pound into shares, until it cannot meet a payday.
+func goesBroke(g *Game, p *Player, a Action) Action {
+	done := slices.ContainsFunc(p.Comebacks, func(c Comeback) bool { return c.Kind == lossBroke })
+	if done || p.Ring != ringInner || p.Finances.Passive*100 < p.Finances.Expenses*brokeCovered {
+		return losesOnPurpose(g, p, a)
+	}
+	if g.state.Phase != phaseRoll || p.ID != g.state.TurnID {
+		return a
+	}
+	if room := p.bankLimit() + p.Dear.Room; g.lending() && room >= loanStep {
+		return p.borrowing(min(room, maxLoan) / loanStep * loanStep)
+	}
+	if shares := g.state.Companies[0]; p.Cash >= shares.Price {
+		return Action{Type: "invest", CompanyID: shares.ID, Qty: min(p.Cash/shares.Price, maxQty)}
+	}
+	return Action{Type: "roll", Dice: g.botDice(p)}
 }
 
 // harmsLeader does things up for less whenever that hurts whoever is ahead.
