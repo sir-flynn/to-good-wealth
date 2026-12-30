@@ -11,9 +11,9 @@ const (
 	leastRounds = 8
 	mostRounds  = 14
 
-	freedomPoints   = 20
-	stampPoints     = 3
-	dreamPointPound = 100_000 // of a dream's price for each point, so that dearer dreams, which need fewer stamps, come out level
+	freedomPoints = 20
+	stampPoints   = 3
+	dreamPoints   = 60 // for any dream. Points by price made the cheap ones, which need the most stamps, win half as often as the dear ones
 )
 
 // dreamCome gives a player their dream. The first one to be bought starts the clock on the end of the game.
@@ -74,7 +74,7 @@ func (g *Game) closeRound() bool {
 }
 
 func (p *Player) score(g *Game) Score {
-	s := Score{PlayerID: p.ID, Name: p.Name, Stamps: len(p.Stamps) * stampPoints, DreamWorth: g.dream(p.DreamID).Price / dreamPointPound, DreamTurn: p.DreamTurn}
+	s := Score{PlayerID: p.ID, Name: p.Name, Stamps: len(p.Stamps) * stampPoints, DreamWorth: dreamPoints, DreamTurn: p.DreamTurn}
 	if p.Ring == ringOuter {
 		s.Freedom = freedomPoints
 	}

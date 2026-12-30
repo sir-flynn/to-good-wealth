@@ -422,7 +422,7 @@ The first dream to be bought starts the last stretch, `closing`. The table plays
 the most points wins. `scores` holds them, best first, from the first dream onwards:
 - 20 for leaving The Grind;
 - 3 for each stamp;
-- 10 for each £1m of your dream's price, once you have it, so that dearer dreams, which need fewer stamps, are worth about the same;
+- 60 for your dream, once you have it, whichever it is;
 - your reputation, once you have your dream;
 - 10 for giving the Plain Bill to everybody (`lasting`).
 

@@ -151,7 +151,7 @@ func TestDreamsCostLessFromTheEventOn(t *testing.T) {
 	equal(t, "to the end", g.state.Card.Cost, less)
 	do(t, g, other, Action{Type: "buy"})
 	equal(t, "paid", other.Cash, 0)
-	equal(t, "points by the full price", other.score(g).Dream, d.Price/dreamPointPound)
+	equal(t, "points as for any dream", other.score(g).Dream, dreamPoints)
 	equal(t, "nobody is left to buy it", d.Now, 0)
 	equal(t, "so it is back at its price", g.state.Outer[g.plotOf(d.ID)].Price, d.Price)
 	for _, o := range g.state.Dreams {
