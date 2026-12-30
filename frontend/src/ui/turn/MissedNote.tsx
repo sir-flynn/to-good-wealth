@@ -1,4 +1,5 @@
 import { audio } from '../../audio'
+import { useGame } from '../../net/store'
 import type { GameState, Player } from '../../net/protocol'
 import text from '../common/text.module.css'
 import { missedNews } from '../logic/away'
@@ -8,6 +9,7 @@ import { missedKey, useSettled } from './settled'
 /** For a player who dropped out and is back, until they say they have read it or next roll. */
 export function MissedNote({ state, me: { missed } }: { state: GameState; me: Player }) {
   const read = useSettled((settled) => settled.missed)
+  const reasons = useGame((game) => game.mine?.reasons)
   if (!missed || (missed.turns === 0 && missed.offers.length === 0 && !missed.settled?.length && !missed.tax && !missed.vat) || read === missedKey(state, missed)) return null
   return (
     <div>
@@ -24,7 +26,7 @@ export function MissedNote({ state, me: { missed } }: { state: GameState; me: Pl
           Got it
         </button>
       </p>
-      <p className={text.body}>{missedNews(missed).join(' ')}</p>
+      <p className={text.body}>{missedNews(missed, reasons).join(' ')}</p>
     </div>
   )
 }

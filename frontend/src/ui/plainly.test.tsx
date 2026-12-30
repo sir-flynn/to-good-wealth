@@ -73,7 +73,7 @@ it('makes buying and offering look alike until somebody has made an offer', () =
 it('tells somebody who was away what moved their cash', () => {
   const away = { turns: 2, offers: [], before: 5000, after: 1700 }
   const reasons = [{ change: -4200, why: 'The boiler' }, { change: 900, why: 'Payday' }]
-  expect(missedNews({ ...away, reasons })).toContain('Your cash went from £5,000 to £1,700. Mostly that was The boiler (-£4,200) and Payday (+£900).')
-  expect(missedNews({ ...away, after: 5900, reasons: reasons.slice(1) })).toContain('Your cash went from £5,000 to £5,900. That was Payday (+£900).')
-  expect(missedNews({ ...away, after: 5000, reasons })).toContain('Your cash has not changed.')
+  expect(missedNews(away, reasons)).toContain('Your cash went from £5,000 to £1,700. Mostly that was The boiler (-£4,200) and Payday (+£900).')
+  expect(missedNews({ ...away, after: 5900 }, reasons.slice(1))).toContain('Your cash went from £5,000 to £5,900. That was Payday (+£900).')
+  expect(missedNews({ ...away, after: 5000 }, reasons)).toContain('Your cash has not changed.')
 })

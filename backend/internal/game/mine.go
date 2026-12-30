@@ -1,6 +1,9 @@
 package game
 
-import "maps"
+import (
+	"maps"
+	"slices"
+)
 
 // Mine is what only this player may see, or nil if there is nothing. It is a copy, so it may be kept once the lock has gone.
 func (g *Game) Mine(playerID string) *Mine {
@@ -9,7 +12,10 @@ func (g *Game) Mine(playerID string) *Mine {
 		return nil
 	}
 	mine := Mine{Evidence: maps.Clone(p.mine.Evidence), Hidden: g.hiddenOf(p), Arrival: p.mine.Arrival, Letters: p.letterbox.changes}
-	if len(mine.Evidence) == 0 && p.mine.Score == nil && mine.Hidden == nil && mine.Arrival == "" && mine.Letters == 0 {
+	if p.Missed != nil {
+		mine.Reasons = slices.Clone(p.Missed.reasons)
+	}
+	if len(mine.Evidence) == 0 && p.mine.Score == nil && mine.Hidden == nil && mine.Arrival == "" && mine.Letters == 0 && len(mine.Reasons) == 0 {
 		return nil
 	}
 	if p.mine.Score != nil {

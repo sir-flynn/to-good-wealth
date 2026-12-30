@@ -222,7 +222,6 @@ export interface Missed {
   settled?: string[] // who took them to court, in cases that were settled for them
   tax?: number // sent to the Ministry of Brown Envelopes for them
   vat?: boolean // registered for them
-  reasons?: { change: number; why: string }[] // why their cash changed, biggest first, once they are back. At most 3
 }
 
 export interface Player {
@@ -463,6 +462,8 @@ export interface TaxReturn {
 /** What becomes of what somebody built: it is kept running, handed on or given away. */
 export type LastChoice = 'running' | 'handed' | 'given'
 
+export interface CashReason { change: number; why: string }
+
 /** What only this player may see. It comes beside the state, never in it. */
 export interface Mine {
   evidence?: Record<string, string> // what they kept, by the id of the grounds or the case
@@ -470,6 +471,7 @@ export interface Mine {
   hidden?: Hidden // what they have not told the Ministry
   arrival?: string // on arriving in The Good Life, what they brought that nobody else knows about
   letters?: number // goes up whenever their letters from the Ministry change. The letters are sent when asked for
+  reasons?: CashReason[] // why their cash changed while they were away, biggest first, once they are back. At most 3
 }
 
 /** What a player has not declared, and what owning up would cost today. */
