@@ -416,7 +416,7 @@ One event a game touches everybody (`world`), drawn from three: the Narrow Sea i
 - **While it lasts**, in The Good Life each payday is 5% smaller for each hotel you own, up to 30%. In The Grind it is one bill of 5% of salary, and never more than the cash you have.
 - **Half as much** for anybody ready: somebody who once fixed their rate, who held at least two of property, businesses and shares on leaving The Grind (or, in The Grind, holds them now), or who once had any insurance.
 - **Dreams** that somebody could still buy cost 15% less (`now`) once it has arrived and somebody has theirs, until the end of the game. That is there to help the others catch up. A dream brings the same points at any price.
-- The first problem that a dream owner with a hotel meets while it lasts is its own, as big as their hotels make it. It takes the place of the next landing in public, press or problem. Without a hotel they meet whoever is next as usual.
+- The first problem that a dream owner with a hotel meets while it lasts is its own, as big as their hotels make it. It takes the place of the next landing in public, press or problem. Without a hotel they meet whoever is next as usual. With the running start it has nearly always gone before anybody has a dream, so this seldom happens.
 
 ## Fifteen minutes
 In about one game in four, one player suddenly becomes famous, for making a gas bill readable. In code it is a `craze`.
