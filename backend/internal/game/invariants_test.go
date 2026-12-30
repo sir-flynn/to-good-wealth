@@ -37,6 +37,7 @@ func checkInvariants(t *testing.T, g *Game) {
 	checkLegacy(t, g)
 	checkCounting(t, g)
 	checkCasino(t, g)
+	checkEnding(t, g)
 	if (s.Phase == phaseCard) != (len(s.Waiting) > 0) || (s.Phase == phaseCard && s.Card == nil) {
 		t.Fatalf("phase %s with card %v and waiting %v", s.Phase, s.Card, s.Waiting)
 	}
@@ -146,7 +147,7 @@ func randomAction(rng *rand.Rand, g *Game, id string) Action {
 	numbers := []int{0, 1, 2, 3, 5, 10, 1_000, 2_000, 10_000, -1, -1_000, 1<<63 - 1, -1 << 63}
 	number := func() int { return numbers[rng.IntN(len(numbers))] }
 	a := Action{
-		Type: pick("roll", "choose", "buy", "sell", "borrow", "repay", "invest", "divest", "insure", "settle", "haggle", "check", "fix", "remortgage", "pension", "checkout", "marry", "part", "answer", "done", "steal", "improve", "quickSale", "plead", "sue", "sue", "forgive", "gift", "quickSale", "vote", "carryOn", "bet"),
+		Type: pick("roll", "choose", "buy", "sell", "borrow", "repay", "invest", "divest", "insure", "settle", "haggle", "check", "fix", "remortgage", "pension", "checkout", "marry", "part", "answer", "done", "steal", "improve", "quickSale", "plead", "sue", "sue", "forgive", "gift", "quickSale", "vote", "carryOn", "bet", "goNow", "goNow", "lastChoice", "stopHere", "watched"),
 		Dice: rng.IntN(5), Size: pick(sizeSmall, sizeBig, ""), Qty: number(), Amount: number(), Owed: number(),
 		Option: rng.IntN(6) - 1, LoanID: pick(bankLoanID, dearLoanID, "car", "card", "yacht"),
 	}
@@ -162,6 +163,12 @@ func randomAction(rng *rand.Rand, g *Game, id string) Action {
 	}
 	if grounds := g.player(id).Grounds; len(grounds) > 0 && (a.Type == "sue" || a.Type == "forgive") {
 		a.Ref = grounds[rng.IntN(len(grounds))].ID
+	}
+	if rng.IntN(400) == 0 { // or most games would end early
+		a.Type = "callTime"
+	}
+	if a.Type == "stopHere" && rng.IntN(20) > 0 {
+		a.Type = "done"
 	}
 	if s := g.caseToAnswer(g.player(id)); s != nil && rng.IntN(2) == 0 {
 		a.Type, a.Ref = "plead", s.ID
@@ -216,7 +223,7 @@ func TestRandomPlayKeepsTheRules(t *testing.T) {
 		}
 	})
 	t.Cleanup(func() {
-		for _, what := range []string{"grounds", "suits"} {
+		for _, what := range []string{"grounds", "suits", "votes", "playing on"} {
 			if _, seen := endings.Load(what); !seen && !t.Failed() {
 				t.Errorf("no game had any %s", what)
 			}
@@ -228,10 +235,15 @@ func TestRandomPlayKeepsTheRules(t *testing.T) {
 			rng := rand.New(rand.NewPCG(seed, 99))
 			g := newBotGame(t, seed, 2+int(seed%5))
 			must(t, g.Start("p0"))
+			if seed%3 == 0 { // with people, who may call time and play on
+				for _, p := range g.state.Players {
+					p.Bot = false
+				}
+			}
 			if seed%2 == 0 { // or most games would end with hardly anybody in The Good Life long enough to meet there
 				for _, p := range g.state.Players {
 					wellOff(p)
-					g.crossOver(p)
+					g.crossOver(p, 0)
 					for i := range p.Holdings {
 						p.Holdings[i].ID += "-" + p.ID
 					}
@@ -240,8 +252,12 @@ func TestRandomPlayKeepsTheRules(t *testing.T) {
 			}
 			accepted, rejected := 0, 0
 			for range 2_500 {
-				if !g.inPlay() {
+				if !g.inPlay() && !playsOn(g) {
 					break
+				}
+				if seed%3 == 0 && rng.IntN(150) == 0 {
+					p := g.state.Players[rng.IntN(len(g.state.Players))]
+					g.SetConnected(p.ID, !p.Connected)
 				}
 				strikeAgain(rng, g, &endings)
 				id := g.state.Players[rng.IntN(len(g.state.Players))].ID
@@ -267,6 +283,12 @@ func TestRandomPlayKeepsTheRules(t *testing.T) {
 				}
 				if len(g.state.Suits) > 0 {
 					endings.Store("suits", true)
+				}
+				if g.state.Encore != nil {
+					endings.Store("playing on", true)
+				}
+				if g.state.Call != nil {
+					endings.Store("votes", true)
 				}
 				if len(g.state.Players) > 1 && rng.IntN(800) == 0 {
 					g.RemovePlayer(g.state.Players[rng.IntN(len(g.state.Players))].ID)

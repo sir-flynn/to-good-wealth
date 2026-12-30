@@ -7,13 +7,12 @@ import (
 )
 
 const (
-	// Once somebody has their dream, the table plays on for at least this many more rounds and at most this many.
-	leastRounds = 8
-	mostRounds  = 14
-
 	freedomPoints = 20
 	stampPoints   = 3
 	dreamPoints   = 60 // for any dream. Points by price made the cheap ones, which need the most stamps, win half as often as the dear ones
+
+	keptEach = 25_000 // of each payday, from things owned
+	keptMost = 30
 )
 
 // dreamCome gives a player their dream. The first one to be bought starts the clock on the end of the game.
@@ -24,59 +23,16 @@ func (g *Game) dreamCome(p *Player) {
 	g.becomeKnown(p)
 	g.log(p.ID, fmt.Sprintf("%s bought %s.", p.Name, s.Card.Title))
 	g.tell(Happening{Kind: saysDreamBought, PlayerID: p.ID, Space: at(g.plotOf(p.DreamID)), Amount: s.Card.Cost})
-	if s.Closing == nil {
-		s.Closing = &Closing{
-			Why: closingDream, Least: leastRounds, Most: mostRounds, FirstID: p.ID,
-			Worth: Worth{Freedom: freedomPoints, Stamp: stampPoints, Reputation: startReputation},
-		}
-		g.shortenClosing()
-	}
-}
-
-// Why the countdown began.
-const (
-	closingDream  = "dream"  // somebody bought theirs
-	closingCalled = "called" // everybody agreed to call time
-	closingLate   = "late"   // it had gone on for long enough
-)
-
-// countDown puts the rounds left into one figure. While somebody is in The Grind that is the most there can be, since only their leaving
-// makes it fewer.
-func (g *Game) countDown() {
-	c := g.state.Closing
-	if c == nil || !g.inPlay() {
-		return
-	}
-	c.Left = c.Most
-	if g.allFree() {
-		c.Left = max(1, c.Least)
-	}
-	c.Total = c.gone + c.Left
-}
-
-func (g *Game) allFree() bool {
-	return !slices.ContainsFunc(g.state.Players, func(p *Player) bool { return p.Ring == ringInner })
-}
-
-// closeRound counts a round of the table down, and ends the game when it is time.
-func (g *Game) closeRound() bool {
-	c := g.state.Closing
-	if c == nil {
-		return false
-	}
-	c.Least, c.Most = max(0, c.Least-1), c.Most-1
-	c.gone++
-	if c.Most > 0 && (c.Least > 0 || !g.allFree()) {
-		return false
-	}
-	g.finish()
-	return true
+	g.startClosing(closingDream, p.ID, g.fullRounds()+1)
 }
 
 func (p *Player) score(g *Game) Score {
-	s := Score{PlayerID: p.ID, Name: p.Name, Stamps: len(p.Stamps) * stampPoints, DreamWorth: dreamPoints, DreamTurn: p.DreamTurn}
+	s := Score{PlayerID: p.ID, Name: p.Name, Stamps: len(p.Stamps) * stampPoints, DreamWorth: dreamPoints, DreamTurn: p.DreamTurn, Kept: p.keeps()}
 	if p.Ring == ringOuter {
 		s.Freedom = freedomPoints
+		if p.walked {
+			s.Freedom = walkPoints
+		}
 	}
 	if p.hasDream() {
 		s.Dream = s.DreamWorth
@@ -87,33 +43,125 @@ func (p *Player) score(g *Game) Score {
 	if l := g.state.Legacy; l != nil && l.ByID == p.ID {
 		s.Lasting = legacyPoints
 	}
-	s.Total = s.Freedom + s.Stamps + s.Dream + s.Reputation + s.Lasting
+	s.Total = s.Freedom + s.Stamps + s.Dream + s.Reputation + s.Lasting + s.Kept
 	return s
 }
 
-// keepScore puts everybody in order, best first, from the moment the end is in sight. Level scores go to the better reputation, then to
-// whoever had their dream first, then to the most cash.
+// keeps is the points for what carries on without its owner. A pension is not something they own, and stops with them.
+func (p *Player) keeps() int {
+	switch {
+	case p.Ring != ringOuter:
+		return 0
+	case p.kept != nil:
+		return *p.kept
+	}
+	pays := 0
+	for _, h := range p.Holdings {
+		pays += h.Cashflow
+	}
+	return min(keptMost, max(0, pays)/keptEach)
+}
+
+// fixKept counts what carries on once and for all, so that nobody gains by buying on their last turn.
+func (p *Player) fixKept() {
+	p.kept = nil
+	points := p.keeps()
+	p.kept = &points
+}
+
+// placed is a player with their points, for putting everybody in order.
+type placed struct {
+	Score
+	p *Player
+}
+
+// scoreShared is what decided a game that nothing decided.
+const scoreShared = "shared"
+
+// decisions put two players in order, the first that tells them apart. All but the total settle a tie.
+var decisions = []struct {
+	name    string
+	compare func(a, b placed) int
+}{
+	{"total", func(a, b placed) int { return cmp.Compare(b.Total, a.Total) }},
+	{"reputation", func(a, b placed) int { return cmp.Compare(b.Reputation, a.Reputation) }},
+	{"dream", func(a, b placed) int { return cmp.Compare(a.p.dreamOrder(), b.p.dreamOrder()) }},
+	{"kept", func(a, b placed) int { return cmp.Compare(b.Kept, a.Kept) }},
+	{"cash", func(a, b placed) int { return cmp.Compare(b.p.Cash, a.p.Cash) }},
+}
+
+// toldApart is what puts one player ahead of the other, and how.
+func toldApart(a, b placed) (string, int) {
+	for _, d := range decisions {
+		if c := d.compare(a, b); c != 0 {
+			return d.name, c
+		}
+	}
+	return scoreShared, 0
+}
+
+// standings has everybody in order, best first.
+func (g *Game) standings() []placed {
+	order := make([]placed, 0, len(g.state.Players))
+	for _, p := range g.state.Players {
+		order = append(order, placed{p.score(g), p})
+	}
+	slices.SortStableFunc(order, func(a, b placed) int {
+		_, c := toldApart(a, b)
+		return c
+	})
+	return order
+}
+
+// parts are what a total is made of, in the order it is counted.
+var parts = []struct {
+	name   string
+	points func(s Score) int
+}{
+	{"freedom", func(s Score) int { return s.Freedom }},
+	{"stamps", func(s Score) int { return s.Stamps }},
+	{"dream", func(s Score) int { return s.Dream }},
+	{"kept", func(s Score) int { return s.Kept }},
+	{"lasting", func(s Score) int { return s.Lasting }},
+	{"reputation", func(s Score) int { return s.Reputation }},
+}
+
+// decided is what settled the game between the first two: the part that put the winner furthest ahead, or whatever broke a tie.
+func decided(order []placed) string {
+	if len(order) < 2 {
+		return ""
+	}
+	first, second := order[0], order[1]
+	by, _ := toldApart(first, second)
+	if by != "total" {
+		return by
+	}
+	most := 0
+	for _, part := range parts {
+		if lead := part.points(first.Score) - part.points(second.Score); lead > most {
+			by, most = part.name, lead
+		}
+	}
+	return by
+}
+
+// keepScore puts everybody's points on the table from the moment the end is in sight. While they are sealed, each player hears only of
+// their own, and nobody is told who is ahead.
 func (g *Game) keepScore() {
 	s := &g.state
 	if s.Closing == nil || !g.inPlay() {
 		return
 	}
-	order := slices.Clone(s.Players)
-	scores := map[string]Score{}
-	for _, p := range order {
-		scores[p.ID] = p.score(g)
+	s.Scores = []Score{}
+	if s.Closing.Sealed {
+		for _, p := range s.Players {
+			own := p.score(g)
+			p.mine.Score = &own
+		}
+		return
 	}
-	slices.SortStableFunc(order, func(a, b *Player) int {
-		return cmp.Or(
-			cmp.Compare(scores[b.ID].Total, scores[a.ID].Total),
-			cmp.Compare(scores[b.ID].Reputation, scores[a.ID].Reputation),
-			cmp.Compare(a.dreamOrder(), b.dreamOrder()),
-			cmp.Compare(b.Cash, a.Cash),
-		)
-	})
-	s.Scores = make([]Score, 0, len(order))
-	for _, p := range order {
-		s.Scores = append(s.Scores, scores[p.ID])
+	for _, at := range g.standings() {
+		s.Scores = append(s.Scores, at.Score)
 	}
 }
 
@@ -122,18 +170,4 @@ func (p *Player) dreamOrder() int {
 		return 1 << 30
 	}
 	return p.DreamTurn
-}
-
-func (g *Game) finish() {
-	s := &g.state
-	g.hearTheRest()
-	for _, p := range s.Players {
-		g.comeClean(p)
-	}
-	g.keepScore()
-	s.Closing.Left, s.Closing.Total = 0, s.Closing.gone
-	best := g.player(s.Scores[0].PlayerID)
-	s.Phase, s.WinnerID, s.Card, s.Waiting = phaseOver, best.ID, nil, []string{}
-	s.Winner = &Winner{Name: best.Name, DreamID: best.DreamID, Bought: best.hasDream(), Stamps: slices.Clone(best.Stamps), Points: s.Scores[0].Total}
-	g.log(best.ID, fmt.Sprintf("%s wins with %d points.", best.Name, s.Scores[0].Total))
 }

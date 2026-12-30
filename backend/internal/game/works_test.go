@@ -12,7 +12,7 @@ func outThere(t *testing.T, players int) (*Game, *Player) {
 	g := table(t, players)
 	for _, p := range g.state.Players {
 		wellOff(p)
-		g.crossOver(p)
+		g.crossOver(p, 0)
 		for i := range p.Holdings {
 			p.Holdings[i].ID += "-" + p.ID
 		}

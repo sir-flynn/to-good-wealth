@@ -230,7 +230,7 @@ func TestACardMovesThePriceOfSharesOutThere(t *testing.T) {
 	other := after(g, p)
 	wellOff(p)
 	wellOff(other)
-	g.crossOver(p)
+	g.crossOver(p, 0)
 	equal(t, "with no card yet, what they cost", p.holding("energy").Worth, 20)
 	g.state.TurnID = other.ID
 	g.show(other, Card{Kind: kindShares, Class: thruppenny, Title: "Thruppenny Energy", Price: 50, Cashflow: 1})
@@ -245,7 +245,7 @@ func TestTheGrindsBuyersNeverAskForGoodLifeThings(t *testing.T) {
 	in, out := after(g, p), after(g, after(g, p))
 	wellOff(in)
 	wellOff(out)
-	g.crossOver(out)
+	g.crossOver(out, 0)
 	g.show(p, Card{Kind: kindMarket, Class: "flat", Mult: 120})
 	equal(t, "waiting", slices.Equal(g.state.Waiting, []string{p.ID, in.ID}), true)
 	refused(t, g.Apply(out.ID, Action{Type: "sell", HoldingID: "flat"}))

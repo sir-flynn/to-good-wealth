@@ -70,8 +70,7 @@ func (g *Game) giftOffers(p *Player) []GiftOffer {
 	return offers
 }
 
-// settled reports whether it is too late for a gift to change anybody's points. It can come sooner than it seemed when something was sent,
-// since the end moves closer once nobody is left in The Grind.
+// settled reports whether it is too late for a gift to change anybody's points.
 func (g *Game) settled() bool { return g.state.Closing != nil && g.state.Closing.Left <= settledRounds }
 
 // nearlyOver reports whether something sent now would be opened when it is too late to change anybody's points.

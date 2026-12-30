@@ -1,22 +1,64 @@
 package game
 
-// callTime asks the table to agree on a last few rounds.
-func (g *Game) callTime(_ *Player) error { return notYet() }
+// afterwards is what the engine keeps to itself about how the game ends, and about playing on after that.
+type afterwards struct {
+	leavers []leaver // while the game was on, in the order they went
+	saved   *savedResult
+}
 
-// vote answers that, with 0 for yes and 1 for no. Nobody waits for their turn to do it.
-func (g *Game) vote(_ *Player, _ int) error { return notYet() }
+type leaver struct {
+	id, name string
+	bot      bool
+}
 
-// goNow walks out of The Grind while the door is open.
-func (g *Game) goNow(_ *Player) error { return notYet() }
+// savedResult is what the board said on the day, for when the table stops playing on. The scores themselves are in Result.
+type savedResult struct {
+	winnerID string
+	winner   *Winner
+	closing  *Closing
+}
 
-// lastChoice settles what becomes of what a player built: 0 keeps it running, 1 hands it on and 2 gives it away.
-func (g *Game) lastChoice(_ *Player, _ int) error { return notYet() }
+// endingContent is every word of the end. {name} is the player, {other} somebody else at the table and {thing} what they own.
+type endingContent struct {
+	Last struct {
+		Title   string   `json:"title"`
+		Body    string   `json:"body"`
+		Answers []string `json:"answers"` // for the log, in the order of lastChoices
+	} `json:"last"`
+	Epilogues map[string][]string `json:"epilogues"` // by the fact they come from
+	Leavers   []string            `json:"leavers"`
+	Postcards []string            `json:"postcards"` // with {years}
+	Empty     []string            `json:"empty"`     // the same, for somebody who owns nothing
+}
 
-// carryOn says whether to play on after the result, with 0 for yes and 1 for no.
-func (g *Game) carryOn(_ *Player, _ int) error { return notYet() }
+// closing reports whether the end is in sight, or has already been and the table is playing on.
+func (g *Game) closing() bool { return g.state.Closing != nil || g.state.Encore != nil }
 
-// stopHere goes back to the result. Only the host may.
-func (g *Game) stopHere(_ *Player) error { return notYet() }
+// people are the players who are not bots.
+func (g *Game) people() []*Player {
+	var people []*Player
+	for _, p := range g.state.Players {
+		if !p.Bot {
+			people = append(people, p)
+		}
+	}
+	return people
+}
 
-// botEnding is a bot's part in all of that.
-func (g *Game) botEnding(_ *Player) (Action, bool) { return Action{}, false }
+// present are the people who are connected, by id.
+func (g *Game) present() []string {
+	here := []string{}
+	for _, p := range g.people() {
+		if p.Connected {
+			here = append(here, p.ID)
+		}
+	}
+	return here
+}
+
+// noteLeaver remembers somebody for a kind word in the finale, and never forgets that a person once sat there.
+func (g *Game) noteLeaver(p *Player) {
+	if g.state.Encore == nil {
+		g.after.leavers = append(g.after.leavers, leaver{id: p.ID, name: p.Name, bot: p.Bot})
+	}
+}

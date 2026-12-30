@@ -352,7 +352,7 @@ func names(players []*Player) []string {
 func TestALieInTheLastRoundIsNotFree(t *testing.T) {
 	g := table(t, 2)
 	p := known(t, g, styleBuilder)
-	g.state.Closing = &Closing{Least: 1, Most: 1}
+	g.state.Closing = &Closing{Left: 1}
 	for len(p.Fame.due) == 0 {
 		at := troubleCalled(t, g, p, "check-in", 0, 3)
 		do(t, g, p, Action{Type: "answer", Option: at[2]})

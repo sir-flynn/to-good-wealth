@@ -292,6 +292,7 @@ export interface Player {
   /** What came with them, on the turn they arrive. */
   carried?: { paid: number; cleared: number; loans: string[] }
   lastChoice?: LastChoice
+  resting?: boolean // while the table plays on, somebody who did not say yes to that. They are played for
   /** In The Grind, once there is something to say about it. */
   car?: { ticking?: boolean; lesson?: string }
 }
@@ -731,25 +732,22 @@ export interface Winner {
   points?: number
 }
 
-/**
- * Rounds left, counting this one: at least so many, more while anybody is still in The Grind, and at most so many. `firstId` had the
- * first dream, even if they have since left. `left` says the same in one figure, which is what will remain once the length is fixed.
- */
+/** The rounds left. Its length is fixed on the day it starts, and nothing starts it again. */
 export interface Closing {
-  least: number
-  most: number
+  left: number // rounds, counting this one
+  total?: number // rounds from start to finish, counting the one it began in
   worth?: Worth
-  firstId?: string
-  left?: number // rounds, counting this one, if nobody else leaves The Grind
-  total?: number // rounds from start to finish, on the same terms
+  firstId?: string // who had the first dream, even if they have since left. Empty if no dream began it
   why?: 'dream' | 'called' | 'late'
   door?: boolean // anybody still in The Grind may walk out of it
   sealed?: boolean // everybody sees only their own points, in `Mine`
+  skip?: boolean // only one person is left, who may go straight to the end
 }
 
 /** What there is still to earn, in points. Reputation is what a player starts with on the day they get their dream. */
 export interface Worth {
   freedom: number
+  walk?: number // instead of that, for going while the door is open
   stamp: number
   reputation: number
   keptEach?: number // of payday from things owned, for each point
@@ -775,10 +773,11 @@ export interface Score {
 export interface Result {
   winnerIds: string[] // more than one if they share it
   scores: Score[]
-  decided: 'freedom' | 'stamps' | 'dream' | 'reputation' | 'lasting' | 'kept' // the part of the score that settled it
+  decided: 'freedom' | 'stamps' | 'dream' | 'reputation' | 'lasting' | 'kept' | 'cash' | 'shared' | '' // the part of the score that settled it, or shared if nothing did. Empty with nobody to beat
   loose: { kind: 'suit' | 'news'; playerId: string; ref?: string; text: string; change?: number }[]
   epilogues: Epilogue[] // in the order of the seats, then whoever had left
   carryOn?: Vote
+  watching?: string[] // whoever is still being shown the end, which nothing new starts without
 }
 
 /** Somebody's life ten years on. */
@@ -803,6 +802,7 @@ export type HappeningKind =
   | 'fresh-start' | 'dream-reserved' | 'dream-bought' | 'shares-ended'
   | 'casino-arrived' | 'casino-spin' | 'casino-left'
   | 'car-ticking' | 'car-died' | 'car-replaced'
+  | 'countdown' | 'door-open' | 'sealed' | 'last-round' | 'last-day'
 
 /**
  * One thing for the board to show. What each kind carries is listed in backend/internal/game/happenings.go. Everything lasting is in the
@@ -846,8 +846,8 @@ export interface GameState {
   companies?: Listing[] // the ones open to investors; empty in the lobby
   endings?: Ending[] // newest last, capped at 3
   rates?: Rates | null // null in the lobby
-  closing?: Closing | null // null until somebody has their dream
-  scores?: Score[] // best first; empty until then
+  closing?: Closing | null // null until something starts the countdown
+  scores?: Score[] // best first; empty until then, and only this player's own while the standings are sealed
   legacy?: Legacy | null // null until somebody has changed the rules
   world?: World | null // null until the first round after a dream has been bought
   happenings?: Happening[] // newest last, capped at 20. The store's `happened` has those that are new to this page
@@ -908,13 +908,13 @@ export type GameAction =
   | { type: 'plead'; ref: string; option: 0 | 1 | 2 } // a case: settle, say sorry or fight
   | { type: 'gift'; toId: string; option: 0 | 1 | 2; ref?: string } // a weekend at a place, a builder, or an ornament for the garden
   | { type: 'receive'; ref: string; option: 0 | 1 } // keep a gift, or send it back
-  // The rules for the rest have still to be written, and until then the server refuses them.
-  | { type: 'buyDream' } // once it is reserved, from anywhere
-  | { type: 'callTime' } // ask the table to agree on a last few rounds
+  | { type: 'buyDream' } // once it is reserved, from anywhere. The rules for it have still to be written, and until then the server refuses it
+  | { type: 'callTime' } // ask the table to agree on a last few rounds or, for the last person left, go straight to the end
   | { type: 'vote'; option: 0 | 1 } // yes or no to that, whoever's turn it is
   | { type: 'goNow' } // leave The Grind by the open door
   | { type: 'lastChoice'; option: 0 | 1 | 2 } // keep it running, hand it on or give it away
-  | { type: 'carryOn'; option: 0 | 1 } // yes or no, once the game is over
+  | { type: 'carryOn'; option: 0 | 1 } // yes or no, once the game is over. While the table plays on, a yes joins in
+  | { type: 'watched' } // the finale, or skipped it
   | { type: 'stopHere' } // host, playing on: back to the result
   | { type: 'done' }
 

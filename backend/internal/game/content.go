@@ -85,6 +85,7 @@ type library struct {
 	court       courtContent
 	gifts       giftContent
 	standing    map[string]standingWords
+	ending      endingContent
 }
 
 // content is shared by every game and must never be modified.
@@ -122,6 +123,7 @@ var content = sync.OnceValue(func() *library {
 		court:       mustRead[courtContent]("court"),
 		gifts:       mustRead[giftContent]("gifts"),
 		standing:    mustRead[map[string]standingWords]("standing"),
+		ending:      mustRead[endingContent]("ending"),
 	}
 })
 

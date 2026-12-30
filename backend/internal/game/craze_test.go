@@ -280,7 +280,7 @@ func TestTheFirstCardTakesThePlaceOfALanding(t *testing.T) {
 func TestFameLapsesOnceSomebodyHasTheirDream(t *testing.T) {
 	g := table(t, 2)
 	p := current(g)
-	g.craze.struck, g.state.Closing = p.ID, &Closing{Least: 8, Most: 14}
+	g.craze.struck, g.state.Closing = p.ID, &Closing{Left: 8}
 	do(t, g, p, Action{Type: "roll", Dice: 1})
 	if p.Craze != nil || g.craze.struck != "" {
 		t.Fatal("famous after all")

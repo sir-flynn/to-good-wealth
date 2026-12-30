@@ -17,4 +17,4 @@ func (g *Game) shorten() {
 }
 
 // shortenClosing leaves one more round after the first dream.
-func (g *Game) shortenClosing() { g.state.Closing.Least, g.state.Closing.Most = 2, 2 }
+func (g *Game) shortenClosing() { g.state.Closing.Left, g.state.Closing.Total = 2, 2 }

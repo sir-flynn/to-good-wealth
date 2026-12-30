@@ -1,14 +1,20 @@
 package game
 
+import "slices"
+
 // IdleAction is the neutral move for someone who is away: it keeps the game going and never spends by choice.
 func (g *Game) IdleAction(id string) Action {
 	switch g.state.Phase {
 	case phaseRoll:
-		if p := g.player(id); p != nil && p.Ring == ringOuter {
+		p := g.player(id)
+		if p != nil && p.Ring == ringOuter {
 			if s := g.caseToAnswer(p); s != nil {
 				return Action{Type: "plead", Ref: s.ID, Option: pleadSilent}
 			}
 			return Action{Type: "roll", Dice: 2}
+		}
+		if p != nil && p.away() && g.mayWalk(p) {
+			return Action{Type: "goNow"} // nobody is left behind for losing their connection
 		}
 		return Action{Type: "roll", Dice: 1}
 	case phaseChoose:
@@ -26,7 +32,7 @@ func (g *Game) BotAction(id string) Action {
 	}
 	switch g.state.Phase {
 	case phaseRoll:
-		for _, decide := range []func(*Player) (Action, bool){g.botCourt, g.botGifts, g.botEnding, g.botReserve, g.botWorks} {
+		for _, decide := range []func(*Player) (Action, bool){g.botCourt, g.botGifts, g.botLeaves, g.botReserve, g.botWorks} {
 			if a, ok := decide(p); ok {
 				return a
 			}
@@ -64,6 +70,9 @@ func (g *Game) BotAction(id string) Action {
 			return Action{Type: "choose", Size: sizeBig}
 		}
 		return Action{Type: "choose", Size: sizeSmall}
+	}
+	if g.state.Card.Kind == kindLast {
+		return Action{Type: "lastChoice", Option: slices.Index(lastChoices, botLasts[p.Style])}
 	}
 	if p.ID == g.state.TurnID {
 		if a, ok := g.botAffairs(p, g.state.Card); ok {

@@ -615,7 +615,7 @@ func TestLeavingTheTableEndsACase(t *testing.T) {
 func TestTheCourtAtTheEndOfTheGame(t *testing.T) {
 	g, p, other := courtTable(t, 2)
 	g.wrong(groundWorks, p, other, nil)
-	g.state.Closing = &Closing{Least: lastCases, Most: lastCases, Left: lastCases}
+	g.state.Closing = &Closing{Left: lastCases}
 	turnTo(g, other)
 	equal(t, "no new cases", other.Grounds[0].Waits, true)
 	refused(t, g.Apply(other.ID, Action{Type: "sue", Ref: other.Grounds[0].ID}))
@@ -624,7 +624,7 @@ func TestTheCourtAtTheEndOfTheGame(t *testing.T) {
 	winDream(g, p)
 	winDream(g, other)
 	s := sued(t, g, p, other)
-	g.state.Closing = &Closing{Least: 1, Most: 1}
+	g.state.Closing = &Closing{Left: 1}
 	settleFacts(g, s.ID, false)
 	decide(g, false)
 	g.finish()

@@ -332,9 +332,9 @@ func (g *Game) overnight(p *Player) {
 }
 
 // comeClean brings out whatever a known player has hidden for as long as the game lasted.
-func (g *Game) comeClean(p *Player) {
+func (g *Game) comeClean(p *Player) bool {
 	if p.Fame == nil || len(p.Fame.due) == 0 {
-		return
+		return false
 	}
 	points, abouts, texts := 0, []string{}, []string{}
 	for _, late := range p.Fame.due {
@@ -344,6 +344,7 @@ func (g *Game) comeClean(p *Player) {
 	p.Fame.due = nil
 	g.makeNews(p, points, strings.Join(texts, " "))
 	p.Fame.News.About, p.Fame.News.Last = strings.Join(abouts, ", "), true
+	return true
 }
 
 func (g *Game) makeNews(p *Player, change int, text string) {

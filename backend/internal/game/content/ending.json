@@ -1,0 +1,122 @@
+{
+  "last": {
+    "title": "What becomes of it all?",
+    "body": "That was your last turn. The points are as good as counted, and this changes none of them. It only settles what they will say about you in ten years' time. What should become of everything you have built?",
+    "answers": [
+      "{name} is keeping it all running.",
+      "{name} is handing it all on.",
+      "{name} is giving it all away."
+    ]
+  },
+  "epilogues": {
+    "won": [
+      "Ten years on, {name} and {other} still tell the story of the court case, and by now they tell it the same way.",
+      "{name} kept the letter from the court in a drawer. {other} asked to see it once, and they both laughed.",
+      "{other} sends {name} a card every December. It is addressed to The Honourable."
+    ],
+    "lost": [
+      "{name} never did win that argument with {other}. They have lunch on the first Friday of the month and do not mention it.",
+      "The judge has retired. {name} and {other} both went to the party, and shared a taxi home.",
+      "{name} reads the small print now, aloud if asked. {other} takes the credit."
+    ],
+    "settled": [
+      "{name} and {other} settled it between themselves, and have settled who pays for lunch the same way ever since.",
+      "What {name} and {other} nearly went to court over is now a very good story with two endings.",
+      "{name} and {other} still have each other's numbers, under first names."
+    ],
+    "weekend": [
+      "{name} still talks about the weekend away that {other} gave them. The little soaps have only just run out.",
+      "{name} went back to the place {other} sent them to, and asked for the same room.",
+      "There is a photograph on {name}'s fridge from the weekend that {other} paid for. It is raining in it, and nobody minds."
+    ],
+    "builder": [
+      "The builder that {other} sent to {name} still comes round, mostly for the tea.",
+      "{name} has given the number of {other}'s builder to eleven people. Nobody has complained.",
+      "Everything the builder from {other} put up for {name} is still up."
+    ],
+    "garden": [
+      "What {other} gave {name} for the garden is still there. It has become a landmark for delivery drivers.",
+      "{name} has moved house since, and {other}'s present for the garden went in the first van.",
+      "Birds have nested in what {other} gave {name} for the garden, so now it can never be moved."
+    ],
+    "home": [
+      "Ten years on, “{thing}” is still let. The tenant has outlasted three boilers.",
+      "{name} still owns “{thing}”, the first thing that ever paid them while they slept.",
+      "“{thing}” came all the way from The Grind with {name}. It has a new roof, and the same squeaky gate.",
+      "Whenever anybody asks {name} how it started, they are driven past “{thing}”."
+    ],
+    "business": [
+      "“{thing}” is still trading. {name} looks in on Tuesdays, and is told to stop tidying.",
+      "“{thing}” came with {name} from The Grind, and has since had its photograph in the local paper twice.",
+      "Two people who met working at “{thing}” have married. {name} made the speech.",
+      "“{thing}” still has its first sign over the door. {name} will not hear of a new one."
+    ],
+    "running": [
+      "{name} kept it all running, and is still the first to notice when a light needs changing.",
+      "It all still runs. {name} says they are winding down, and has said so every year.",
+      "{name} never did hand over the keys. They do lend them out."
+    ],
+    "handed": [
+      "{name} handed it all on, wrote a very good set of notes, and has only telephoned twice to ask.",
+      "Somebody younger runs it all now. They ring {name} on Sundays, and it is hardly ever about work.",
+      "{name} handed on the keys and kept the mug."
+    ],
+    "given": [
+      "{name} gave it all away. There is a small plaque, which they asked for, and a large one, which they did not.",
+      "What {name} gave away still pays for a school bus, two nurses and the swimming lessons.",
+      "{name} gave it away and says it is the best thing they ever bought."
+    ],
+    "dream": [
+      "{dream}: {name} got there, and still looks a little surprised about it.",
+      "There is a chair at {name}'s place that nobody else sits in. From it you can see everything {dream} was meant to be.",
+      "People ask {name} whether {dream} was worth it. The answer takes most of an evening, and it is yes."
+    ],
+    "wishing": [
+      "{name} still keeps a picture of {dream} above the desk. There is no hurry.",
+      "{name} went to have a look at {dream} in the end, on an ordinary Tuesday, and had a lovely day.",
+      "{dream} is still on the list. {name} has crossed off a good many other things."
+    ],
+    "married": [
+      "{name} and {partner} still argue about the thermostat, and about nothing else.",
+      "{partner} has kept every ticket, menu and map. {name} says there is no room for them, and builds another shelf.",
+      "{name} and {partner} take the same walk every evening. The dog has changed. The walk has not."
+    ],
+    "children": [
+      "The children have grown up, and one of them has started a game of this. {name} was told to stop giving advice.",
+      "{name} still gets the school run in their dreams, and is always on time for it.",
+      "Sunday lunch at {name}'s has outgrown the table twice."
+    ],
+    "pension": [
+      "The pension {name} hardly noticed paying into has turned out to notice them. It arrives every month.",
+      "{name} explains compound growth to anybody who sits still. The pension nods along.",
+      "{name} has forgotten which jobs the pension came from, but it has not forgotten {name}."
+    ],
+    "stamps": [
+      "{name}'s passport ran out of room, all {stamps} stamps of it, and the new one is filling up.",
+      "{name} can still say good morning in a dozen languages, and orders lunch in most of them.",
+      "There is a map in {name}'s hall with {stamps} pins in it. Visitors are asked to allow an hour."
+    ],
+    "table": [
+      "{name} still has a seat at this table, and it is still the one nearest the biscuits.",
+      "Everybody at the table still asks after {name}, and {name} always turns up.",
+      "{name} has the board at home now, and is always one player short."
+    ]
+  },
+  "leavers": [
+    "{name} had somewhere to be, and got there. Their seat is still kept.",
+    "{name} left early and did well. There is a postcard on the wall to prove it.",
+    "{name} slipped away before the end, and is remembered fondly for the snacks."
+  ],
+  "postcards": [
+    "A postcard, {years} years later: “{thing}” is under new wallpaper, and {name} is under a parasol.",
+    "A postcard, {years} years later: {name} has been back to see “{thing}”, and says it looks smaller and better.",
+    "A postcard, {years} years later: somebody has written a short history of “{thing}”. {name} is on every page.",
+    "A postcard, {years} years later: “{thing}” has won a prize for its window boxes. {name} says it was the rain."
+  ],
+  "empty": [
+    "A postcard, {years} years later: {name} owns very little, owes nobody, and has excellent weather.",
+    "A postcard, {years} years later: {name} has learned to sail, after a fashion.",
+    "A postcard, {years} years later: {name} sends love, and would like the good scissors back.",
+    "A postcard, {years} years later: {name} has taken up baking. Everybody is being very kind."
+  ]
+}

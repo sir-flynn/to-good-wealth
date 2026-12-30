@@ -10,6 +10,8 @@ func (g *Game) SetConnected(id string, on bool) {
 	}
 	p.Connected = on
 	switch {
+	case g.state.Phase == phaseOver:
+		g.lookedAway(id)
 	case !g.inPlay():
 	case !on && p.Missed == nil:
 		p.startMissing()
@@ -36,7 +38,7 @@ func (g *Game) PlayFor(id string) error {
 	if p == nil {
 		return g.Apply(id, action)
 	}
-	missed, rolled, offer, suer := p.Missed, p.Rolled, "", ""
+	missed, rolled, resting, offer, suer := p.Missed, p.Rolled, p.Resting, "", ""
 	if s := g.caseToAnswer(p); s != nil && action.Type == "plead" {
 		suer = g.player(s.FromID).Name
 	}
@@ -46,7 +48,7 @@ func (g *Game) PlayFor(id string) error {
 	if err := g.Apply(id, action); err != nil {
 		return err
 	}
-	p.Missed, p.Rolled = missed, rolled // which a roll of their own would have changed
+	p.Missed, p.Rolled, p.Resting = missed, rolled, resting // which a roll of their own would have changed
 	if missed == nil || p.Connected || !g.inPlay() {
 		return nil
 	}

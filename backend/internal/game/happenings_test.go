@@ -1,7 +1,6 @@
 package game
 
 import (
-	"math/rand/v2"
 	"slices"
 	"testing"
 )
@@ -101,6 +100,8 @@ func TestTheBoardIsToldOfHotelsAndDreams(t *testing.T) {
 	fillPassport(p, g.dream(p.DreamID).Stamps)
 	g.landDream(p, &g.state.Outer[plot])
 	do(t, g, p, Action{Type: "buy"})
+	told(t, g, Happening{Kind: saysCountdown, PlayerID: p.ID, Result: closingDream, Amount: roundsForTwo + 1, Shot: shotFree})
+	g.state.Happenings = g.state.Happenings[:len(g.state.Happenings)-1] // which follows from it
 	told(t, g, Happening{Kind: saysDreamBought, PlayerID: p.ID, Space: &plot, Amount: g.dream(p.DreamID).Price, Shot: shotAll})
 }
 
@@ -237,6 +238,7 @@ func TestHappeningsAreFewAndNumberedForGood(t *testing.T) {
 	if last < maxHappenings {
 		t.Fatalf("only %d happenings in a whole game", last)
 	}
+	g.StopWatching()
 	must(t, g.Rematch("p0"))
 	equal(t, "cleared", len(g.state.Happenings), 0)
 	must(t, g.Start("p0"))
@@ -265,7 +267,7 @@ func TestMovesStillToComeArePolitelyRefused(t *testing.T) {
 	before := snapshot(t, g)
 	p := current(g)
 	for _, move := range []string{
-		"buyDream", "callTime", "vote", "goNow", "lastChoice", "carryOn", "stopHere",
+		"buyDream",
 	} {
 		err := g.Apply(p.ID, Action{Type: move})
 		refused(t, err)
@@ -273,27 +275,4 @@ func TestMovesStillToComeArePolitelyRefused(t *testing.T) {
 	}
 	g.wrong(groundStay, p, after(g, p), nil)
 	equal(t, "nothing has changed", snapshot(t, g), before)
-}
-
-func TestTheCountdownInOneFigure(t *testing.T) {
-	g := table(t, 2)
-	g.rng = rand.New(rand.NewPCG(4, 4))
-	p := current(g)
-	g.state.Closing = &Closing{Why: closingDream, Least: leastRounds, Most: mostRounds}
-	g.countDown()
-	equal(t, "with somebody in The Grind", g.state.Closing.Left, mostRounds)
-	g.closeRound()
-	g.countDown()
-	equal(t, "a round later", g.state.Closing.Left, mostRounds-1)
-	equal(t, "of", g.state.Closing.Total, mostRounds)
-	sendOut(p, 0)
-	sendOut(after(g, p), 0)
-	g.countDown()
-	equal(t, "with nobody left there", g.state.Closing.Left, leastRounds-1)
-	equal(t, "of", g.state.Closing.Total, leastRounds)
-	for g.inPlay() {
-		g.closeRound()
-	}
-	equal(t, "at the end", g.state.Closing.Left, 0)
-	equal(t, "after", g.state.Closing.Total, leastRounds)
 }

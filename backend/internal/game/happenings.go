@@ -40,6 +40,11 @@ const (
 	saysCarTicking    = "car-ticking"    //
 	saysCarDied       = "car-died"       //
 	saysCarReplaced   = "car-replaced"   // Amount
+	saysCountdown     = "countdown"      // Result is why it began, Amount the rounds left; by nobody unless a dream began it
+	saysDoorOpen      = "door-open"      // of The Grind, for anybody still in it
+	saysSealed        = "sealed"         //
+	saysLastRound     = "last-round"     //
+	saysLastDay       = "last-day"       // the game is over
 )
 
 const (
@@ -54,8 +59,8 @@ const (
 var shots = map[string]int{
 	saysArrived: shotAll, saysDealBought: shotAll, saysDealSnag: shotAll, saysWorksDone: shotAll, saysGrown: shotAll, saysFloated: shotAll,
 	saysClosed: shotAll, saysFreshStart: shotAll, saysStakeBought: shotAll, saysHarmed: shotAll, saysSuitServed: shotAll, saysSuitHeard: shotAll,
-	saysDreamReserved: shotAll, saysDreamBought: shotAll, saysCasinoArrived: shotAll,
-	saysCarried: shotNone, saysStayed: shotNone, saysNameChanged: shotNone, saysSharesEnded: shotNone,
+	saysDreamReserved: shotAll, saysDreamBought: shotAll, saysCasinoArrived: shotAll, saysLastDay: shotAll,
+	saysCarried: shotNone, saysStayed: shotNone, saysNameChanged: shotNone, saysSharesEnded: shotNone, saysSealed: shotNone,
 }
 
 // telling numbers what the board is told, and rations the camera.

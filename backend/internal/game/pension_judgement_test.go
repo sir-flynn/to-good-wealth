@@ -4,7 +4,8 @@ import "testing"
 
 type saver func(p *Player) int
 
-// soloSaver counts the turns a bot takes to win with a pension policy of its own, across the table from someone who is asleep.
+// soloSaver counts the turns a bot takes to win with a pension policy of its own, across the table from someone who is asleep. A long
+// evening does not call time on it, which would hide how slow the slowest policy is.
 func soloSaver(t *testing.T, seed uint64, policy saver) (turns, escape int, pot Pension) {
 	t.Helper()
 	g := newBotGame(t, seed, 2)
@@ -20,6 +21,9 @@ func soloSaver(t *testing.T, seed uint64, policy saver) (turns, escape int, pot 
 			a = botWithPension(g, me, policy)
 		}
 		must(t, g.Apply(id, a))
+		if c := g.state.Closing; c != nil && c.Why == closingLate {
+			g.state.Closing, g.state.World = nil, nil
+		}
 		if escape == 0 && me.Ring == ringOuter {
 			escape = g.state.TurnNo / 2
 		}
