@@ -29,7 +29,7 @@ export function Statement({ state, me, onClose, at }: Props) {
     Cash: () => <CashChanges moves={me.cashMoves ?? []} />,
     Borrowing: () => <Borrowing state={state} me={me} canBank={canBank} act={act} busy={busy} />,
     'Pension and cover': () => <PensionAndCover state={state} me={me} canBank={canBank} act={act} busy={busy} />,
-    Reputation: () => me.fame && <ReputationStory fame={me.fame} goodwill={me.goodwill} />,
+    Reputation: () => me.fame && <ReputationStory fame={me.fame} goodwill={me.goodwill} standing={me.standing} />,
     'In court': () => <CourtRecord state={state} me={me} />,
     'Looking back': () => <LookingBack me={me} />,
     'Counting on you': () => <CountingOnYou state={state} me={me} />,

@@ -1,5 +1,6 @@
 import { hasDream } from '../../net/hasDream'
 import type { GameState, Player } from '../../net/protocol'
+import { CarNote } from '../affairs/CarNote'
 import { Button } from '../common/Button'
 import { ButtonRow } from '../common/ButtonRow'
 import text from '../common/text.module.css'
@@ -12,7 +13,7 @@ import { InvestorNews } from '../investor/InvestorNews'
 import { crazeHint } from '../logic/craze'
 import { creditNews } from '../logic/credit'
 import { dearNews } from '../logic/dearHindsight'
-import { openDecisions } from '../logic/decisions'
+import { caseToAnswer, openDecisions } from '../logic/decisions'
 import { diceChoices, EXTRA_DICE } from '../logic/dice'
 import { repayHint, rollHint } from '../logic/hints'
 import { marketHint } from '../logic/investing'
@@ -45,6 +46,7 @@ export function RollStage({ me, state, act, busy }: Props) {
   const pension = pensionHint(me)
   // Something to settle takes the place of advice that will still be there next turn.
   const deciding = openDecisions(state, me).length > 0
+  const sued = Boolean(caseToAnswer(state, me)) // the server waits for an answer before the dice
   const loans = loanHint(me, state)
   // Told once, in place of advice that comes round again.
   const introduce = useOncePerGame('tgw-loan-hint', !deciding && loans !== null, state)
@@ -60,9 +62,9 @@ export function RollStage({ me, state, act, busy }: Props) {
     <Stage
       title={justEscaped ? 'Welcome to The Good Life' : 'Your turn'}
       actions={
-        <ButtonRow>
+        <ButtonRow note={sued && 'Answer the case first. Then you can roll.'}>
           {choices.map((dice, i) => (
-            <Button key={dice} primary={i === 0} cue="dice-shake" disabled={busy} onClick={() => act({ type: 'roll', dice })}>
+            <Button key={dice} primary={i === 0 && !sued} cue="dice-shake" disabled={busy} aria-disabled={sued || undefined} onClick={() => act({ type: 'roll', dice })}>
               {boosted ? `Roll ${dice}` : dice === 1 ? 'Roll the die' : 'Roll the dice'}
             </Button>
           ))}
@@ -89,6 +91,7 @@ export function RollStage({ me, state, act, busy }: Props) {
       {!deciding && !introducing && repay && <p className={text.quiet}>{repay}</p>}
       {introducing && <p className={text.quiet}>{introduce ? loans : market}</p>}
       {!deciding && !introducing && pension && <p className={text.quiet}>{pension}</p>}
+      {!inPanel && <CarNote me={me} />}
       {!inPanel && <InvestorNews state={state} me={me} />}
       <CallTime state={state} me={me} act={act} busy={busy} />
     </Stage>

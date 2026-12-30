@@ -1,4 +1,17 @@
+import { nameOf, SUBJECT } from '../logic/court'
+import { caseToAnswer } from '../logic/decisions'
+import { Decision } from '../turn/Decision'
 import type { DecisionProps } from '../turn/Decisions'
+import { SuitChoice } from './SuitChoice'
 
-/** A case to answer before rolling. What this player kept is in the store's `mine`. Empty until it is built. */
-export const SuitDecision = (_: DecisionProps) => null
+/** A case against this player, to answer before rolling. */
+export function SuitDecision({ state, me, act, busy }: DecisionProps) {
+  const suit = caseToAnswer(state, me)
+  if (!suit) return null
+  const them = nameOf(state, suit.fromId)
+  return (
+    <Decision title={`${them} is taking you to court`} detail={`Over ${SUBJECT[suit.kind]}. Answer before you roll.`} sheet={`${them} against you`}>
+      <SuitChoice suit={suit} state={state} me={me} act={act} busy={busy} />
+    </Decision>
+  )
+}
