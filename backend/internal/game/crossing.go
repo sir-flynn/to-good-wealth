@@ -29,6 +29,8 @@ func (g *Game) crossOver(p *Player, atLeast int) {
 	g.endCover(p)
 	g.endStay(p, stayEscaped)
 	g.endPension(p)
+	p.indoors()
+	p.tight.help = 0
 	p.stopFollowing()
 	become := g.sharesBecome(p, 0)
 	g.carrySales(p)

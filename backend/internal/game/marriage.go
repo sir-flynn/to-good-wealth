@@ -151,6 +151,7 @@ func (g *Game) marry(p *Player) error {
 		return refuse("you do not have enough cash for the wedding")
 	}
 	p.pay(-x.Wedding, "Wedding")
+	p.indoors()
 	x.Status, x.Since, x.Truths = partnerMarried, g.state.TurnNo, []string{}
 	for _, trait := range traits {
 		words := content().romance.Truths[trait]

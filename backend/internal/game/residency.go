@@ -68,7 +68,7 @@ func (g *Game) offerResidency(p *Player, paid int) bool {
 	if p.Ring == ringOuter {
 		percent, reasons = suitePercent, g.decks.suites
 	}
-	if p.Residency != nil || p.Ring == ringOuter && g.stampsShort(p) == 0 || !g.chance(percent) {
+	if p.Residency != nil || p.tight.inCar || p.Ring == ringOuter && g.stampsShort(p) == 0 || !g.chance(percent) {
 		return false
 	}
 	place := pick(g, slices.DeleteFunc(g.placesOffBoard(), func(h Place) bool { return h.Category != categoryHotel }))

@@ -1,0 +1,29 @@
+{
+  "title": "The sums do not work",
+  "body": "You have been through it twice, on the back of an envelope, in case the envelope was wrong. Your home costs {home} a month. There is a car outside with seats that go back. People do this, and go to work the next morning, and tell nobody.",
+  "answers": ["Ask for help first", "Sleep in the car for a while", "Stay where you are"],
+  "notes": [
+    "A free adviser, before anything is lost. It takes until your next payday.",
+    "Saves {home} a month. Costs £180 for showers, washing, hot food and fuel. Some things will go wrong, and more as time goes on.",
+    "Nothing changes."
+  ],
+  "results": [
+    "You have an appointment. You will hear more at your next payday.",
+    "You have told people that you are staying with a friend. You can go home before any roll, or ask for help.",
+    "You put the envelope away."
+  ],
+  "tableTitle": "The month's sums",
+  "tableBody": "It is that time of the month. {name} is going through the figures.",
+  "help": "She has heard it all before, which helps. She rang them, and they agreed to take half for two months. You had thought it was only you.",
+  "mishaps": [
+    {"id": "work", "text": "You fell asleep at your desk. Your boss was kind about it, and sent you home without the day's pay.", "salary": 5},
+    {"id": "cold", "text": "It was minus four. You ran the heater until the battery went, and then you had a chest. A week of no shifts.", "salary": 20},
+    {"id": "post", "text": "The letter went to a door you no longer open. By the time you heard, there was a charge on it.", "cost": 60, "score": -20}
+  ],
+  "home": "A door that locks, and a kettle. You stand in the hall for a while with the light on.",
+  "autumn": "The nights are drawing in, and you have had enough. Your cousin has the boxes in the hall already.",
+  "room": "A room has come up, with a window. You say yes before you have seen it.",
+  "died": "It has gone, and the bedroom with it. A friend has a sofa, and gives you the number of somebody who can help. You wish you had asked in the spring.",
+  "asked": "You have rung them. You are back indoors tonight, and will hear more at your next payday.",
+  "afterwards": "The car saved {saved} and cost {cost}. It bought you {paydays}."
+}

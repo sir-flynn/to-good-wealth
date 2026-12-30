@@ -22,6 +22,8 @@ func (g *Game) botAsked(p *Player, card *Card) (Action, bool) {
 	}
 	answer := func(option int) (Action, bool) { return Action{Type: "answer", Option: option}, true }
 	switch {
+	case card.home != nil:
+		return answer(homeHelp)
 	case card.Hobby != nil:
 		return answer(botHobbyAnswer(p, card.Hobby))
 	case card.VAT != "":

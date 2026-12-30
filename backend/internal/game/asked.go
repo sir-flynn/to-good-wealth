@@ -11,6 +11,8 @@ func (c *Card) asks() bool { return c.unanswered() || c.asked().waits() }
 // asked is what any of these want to know.
 func (c *Card) asked() *Mending {
 	switch {
+	case c.home != nil:
+		return c.home
 	case c.Car != nil:
 		return c.Car
 	case c.Hobby != nil:
@@ -44,6 +46,8 @@ func (g *Game) leaveAsked(p *Player) {
 	switch {
 	case card.Car.waits():
 		g.settleAsked(p, -1, carPutOff)
+	case card.home.waits():
+		g.settleAsked(p, -1, homeStay)
 	case card.Hobby != nil && card.Hobby.waits():
 		g.settleAsked(p, -1, hobbyNo)
 	case card.Return != nil && card.Tax.waits():
@@ -67,6 +71,8 @@ func (g *Game) settleAsked(p *Player, chosen, does int) {
 	card := g.state.Card
 	defer p.markCard(card)
 	switch {
+	case card.home != nil:
+		g.settleHome(p, chosen, does)
 	case card.Car != nil:
 		g.settleCar(p, chosen, does)
 	case card.Hobby != nil:

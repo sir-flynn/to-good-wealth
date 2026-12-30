@@ -44,7 +44,7 @@ func lifeLines() []string {
 	for _, f := range c.approach.Surveys {
 		lines = append(lines, f.Title, f.Body)
 	}
-	return slices.Concat(lines, casinoLines(), endingLines(), carLines(), taxLines(), vatLines(), hobbyLines())
+	return slices.Concat(lines, casinoLines(), endingLines(), carLines(), taxLines(), vatLines(), hobbyLines(), sleepingLines())
 }
 
 func TestTheGoodLifeHasAllItsWords(t *testing.T) {

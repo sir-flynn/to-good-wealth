@@ -141,6 +141,7 @@ func (g *Game) driveOn(p *Player) bool {
 		return false
 	}
 	p.Car = &Car{Lesson: p.carLesson("died")}
+	p.leaveSleeping(content().sleeping.Died, 0)
 	died := content().car.Died
 	due, saved := g.billCost(died.Cost)
 	g.tell(Happening{Kind: saysCarDied, PlayerID: p.ID})

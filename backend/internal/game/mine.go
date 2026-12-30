@@ -8,8 +8,8 @@ func (g *Game) Mine(playerID string) *Mine {
 	if p == nil {
 		return nil
 	}
-	mine := Mine{Evidence: maps.Clone(p.mine.Evidence), Hidden: g.hiddenOf(p), Arrival: p.mine.Arrival, Letters: p.letterbox.changes}
-	if len(mine.Evidence) == 0 && p.mine.Score == nil && mine.Hidden == nil && mine.Arrival == "" && mine.Letters == 0 {
+	mine := Mine{Evidence: maps.Clone(p.mine.Evidence), Hidden: g.hiddenOf(p), Arrival: p.mine.Arrival, Letters: p.letterbox.changes, Sleeping: g.sleepingOf(p)}
+	if len(mine.Evidence) == 0 && p.mine.Score == nil && mine.Hidden == nil && mine.Arrival == "" && mine.Letters == 0 && mine.Sleeping == nil {
 		return nil
 	}
 	if p.mine.Score != nil {

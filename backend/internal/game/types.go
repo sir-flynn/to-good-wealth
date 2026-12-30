@@ -315,6 +315,7 @@ type Player struct {
 
 	walked     bool     // out of The Grind by the open door
 	kept       *int     // the points for what carries on, fixed as the last round begins
+	tight      tight    // a hard month, which is told to nobody else
 	hobbiesMet []string // that they have been asked along to
 
 	wheels wheels // what the engine keeps back about their car
@@ -351,7 +352,30 @@ type Mine struct {
 	Score    *Score            `json:"score,omitempty"`    // their own points, while the standings are sealed
 	Hidden   *Hidden           `json:"hidden,omitempty"`   // what they have not told the Ministry
 	Arrival  string            `json:"arrival,omitempty"`  // on arriving in The Good Life, what they brought that nobody else knows about
-	Letters  int               `json:"letters,omitempty"`  // goes up whenever their letters from the Ministry change. The letters are sent when asked for
+	Sleeping *Sleeping         `json:"sleeping,omitempty"`
+	Letters  int               `json:"letters,omitempty"` // goes up whenever their letters from the Ministry change. The letters are sent when asked for
+}
+
+// Sleeping is a month that somebody could not pay for, and what they did about it. The table sees none of this. Going home is the action
+// "goHome", with 0 to go and 1 to ask for help.
+type Sleeping struct {
+	Question *HomeQuestion `json:"question,omitempty"` // in place of the card on the table, and answered with "answer"
+	InCar    bool          `json:"inCar,omitempty"`
+	Home     int           `json:"home"`   // what it costs each month
+	Costs    int           `json:"costs"`  // what living in the car costs
+	GoHome   int           `json:"goHome"` // what going back would cost today
+	Paydays  int           `json:"paydays"`
+	Left     int           `json:"left"` // paydays until it is over
+	Saved    int           `json:"saved"`
+	Cost     int           `json:"cost"`           // of what went wrong
+	Help     int           `json:"help,omitempty"` // paydays to come at half
+	News     string        `json:"news,omitempty"` // until they next roll
+}
+
+type HomeQuestion struct {
+	Title string `json:"title"`
+	Body  string `json:"body"`
+	Mending
 }
 
 // Hidden is what a player has not declared, and what owning up with the action "tellMinistry" would cost today.
@@ -777,6 +801,8 @@ type Card struct {
 
 	VAT   string `json:"vat,omitempty"`   // what it asks about VAT: early, near, due or, in The Good Life, squeeze
 	Trade *Trade `json:"trade,omitempty"` // for a business to buy, or one that could grow, in The Grind
+
+	home *Mending // whose words are only in Mine
 
 	Reserve int `json:"reserve,omitempty"` // on a dream too dear today: what "buy" puts down on it. That does not make it Taken
 }

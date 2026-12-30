@@ -66,7 +66,7 @@ func (h hobby) suits(p *Player) bool {
 
 // offerHobby sometimes has somebody asked along to something, in place of a place to go.
 func (g *Game) offerHobby(p *Player) bool {
-	if p.Ring != ringInner || p.Hobby != nil || len(p.hobbiesMet) == mostHobbies || !g.chance(hobbyPercent) {
+	if p.Ring != ringInner || p.Hobby != nil || p.tight.inCar || len(p.hobbiesMet) == mostHobbies || !g.chance(hobbyPercent) {
 		return false
 	}
 	h := g.decks.hobbies.draw()
@@ -132,7 +132,11 @@ func (p *Player) hobbyDrain() int { return max(0, p.hobbyBill()-p.hobbyIncome())
 // monthOfHobby decides whether there is the money for it this payday. A month is missed sooner than anything is borrowed for it.
 func (g *Game) monthOfHobby(p *Player) {
 	h := p.Hobby
-	if h == nil || p.hobbyDrain() == 0 || p.Cash+p.Finances.Cashflow+p.vatInTill() >= 0 {
+	if h == nil {
+		return
+	}
+	short := p.hobbyDrain() > 0 && p.Cash+p.Finances.Cashflow+p.vatInTill() < 0
+	if !short && !p.tight.inCar {
 		return
 	}
 	h.waits = true
@@ -148,7 +152,7 @@ func (g *Game) afterHobby(p *Player) {
 	if h.waits {
 		h.waits = false
 		h.Missed++
-		p.HobbyNews = fmt.Sprintf("%s has to wait a month. There was nothing left to pay for it.", content().hobby(h.ID).Called)
+		p.HobbyNews = fmt.Sprintf("%s has to wait a month. There is not the money for it.", content().hobby(h.ID).Called)
 		p.refresh()
 		return
 	}

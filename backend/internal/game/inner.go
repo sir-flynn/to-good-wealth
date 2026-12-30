@@ -28,6 +28,7 @@ func (g *Game) innerPayday(p *Player) int {
 	g.monthInHotel(p) // first, so that anything it brings in helps to pay the bill
 	g.monthTogether(p)
 	g.log(p.ID, fmt.Sprintf("Payday for %s: %s.", p.Name, pounds(flow+till)))
+	g.saveOnHome(p)
 	p.pay(till, "VAT you have yet to pay") // first, or somebody would borrow for what it covers
 	if flow >= 0 {
 		p.pay(flow, "Payday")
@@ -37,6 +38,7 @@ func (g *Game) innerPayday(p *Player) int {
 	g.monthOfTax(p, flow)
 	g.monthOfVAT(p)
 	g.afterHobby(p)
+	g.nightsInCar(p)
 	return flow + till
 }
 
@@ -73,7 +75,7 @@ func (g *Game) landInner(p *Player, paid int) {
 		g.offerGiving(p, "giving")
 	case kindBill:
 		b := g.drawBill(p)
-		if !insurable(b) && (g.carTrouble(p) || g.letterAtBill(p)) { // in place of one that no quote was priced on
+		if !insurable(b) && (g.hardTimes(p) || g.carTrouble(p) || g.letterAtBill(p)) { // in place of one that no quote was priced on
 			return
 		}
 		due, saved := g.billCost(b.Cost)
@@ -117,6 +119,7 @@ func (g *Game) landBaby(p *Player) {
 		g.show(p, momentCard(kindBaby, "fullHouse"))
 		return
 	}
+	p.indoors()
 	p.Children++
 	p.refresh()
 	g.log(p.ID, fmt.Sprintf("%s welcomed a baby.", p.Name))
@@ -140,6 +143,7 @@ func (g *Game) landRedundancy(p *Player) {
 	if p.use(learntFriends) {
 		card, turns = momentCard(kindRedundancy, "redundancyWithFriends"), turnsMissed-1
 	}
+	p.tight.redundant = g.state.TurnNo
 	card.Cost = p.redundancyCost()
 	p.SkipTurns, p.SkipWhy = turns, missesRedundancy
 	g.log(p.ID, fmt.Sprintf("%s was made redundant.", p.Name))

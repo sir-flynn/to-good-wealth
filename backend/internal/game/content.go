@@ -95,6 +95,7 @@ type library struct {
 	vat         vatContent
 	advice      adviceContent
 	hobbies     []hobby
+	sleeping    sleepingContent
 }
 
 // content is shared by every game and must never be modified.
@@ -139,6 +140,7 @@ var content = sync.OnceValue(func() *library {
 		vat:         mustRead[vatContent]("vat"),
 		advice:      mustRead[adviceContent]("advice"),
 		hobbies:     mustRead[[]hobby]("hobbies"),
+		sleeping:    mustRead[sleepingContent]("sleeping"),
 	}
 })
 

@@ -98,6 +98,8 @@ func (g *Game) apply(playerID string, a Action) error {
 		return g.checkOut(p)
 	case "giveUp":
 		return g.giveUp(p)
+	case "goHome":
+		return g.goHome(p, a.Option)
 	case "fly":
 		return g.fly(p, a.Option)
 	case "marry":

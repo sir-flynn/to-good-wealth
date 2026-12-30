@@ -184,7 +184,7 @@ func (g *Game) mark(p *Player, why string, points int) {
 		top = max(thinScore, c.Score)
 	}
 	change := min(top, max(minScore, c.Score+points)) - c.Score
-	if change == 0 && points != 0 {
+	if change == 0 && points != 0 || change > 0 && p.tight.inCar {
 		return
 	}
 	c.Score += change
