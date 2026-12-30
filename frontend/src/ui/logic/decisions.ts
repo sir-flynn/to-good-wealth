@@ -1,11 +1,12 @@
 import { hasDream } from '../../net/hasDream'
 import type { GameState, Player } from '../../net/protocol'
+import { hobbyJustDone } from './hobby'
 import { coverOf } from './insurance'
 import { justKnown } from './fame'
 import { dreamGap, dreamOf } from './progress'
 import { canFix } from './rates'
 
-export type DecisionKind = 'suit' | 'gift' | 'grounds' | 'tax' | 'vat' | 'dream' | 'door' | 'cover' | 'rate' | 'stay' | 'partner'
+export type DecisionKind = 'suit' | 'gift' | 'grounds' | 'tax' | 'vat' | 'dream' | 'door' | 'cover' | 'rate' | 'stay' | 'hobby' | 'partner'
 
 /** News that takes some reading: a first turn in The Good Life or in the public eye, something in the papers, or a brown envelope. */
 const hasNews = (state: GameState, me: Player) => me.escapedTurn === state.turnNo || justKnown(state, me) || Boolean(me.fame?.news) || Boolean(me.ministry?.news) || Boolean(me.vat?.news) || Boolean(me.taxes?.news)
@@ -52,6 +53,7 @@ export function openDecisions(state: GameState, me: Player): DecisionKind[] {
     cover: Boolean(coverOf(me).quote),
     rate: Boolean(rates && canFix(rates, me)),
     stay: Boolean(me.residency?.months.length),
+    hobby: hobbyJustDone(me),
     partner: me.partner?.status === 'seeing',
   }
   return (Object.keys(open) as DecisionKind[]).filter((kind) => open[kind])

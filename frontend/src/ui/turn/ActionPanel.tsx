@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { GameState, Player } from '../../net/protocol'
-import { useMyMove } from '../../net/store'
+import { useGame, useMyMove } from '../../net/store'
 import { CardStage } from '../card/CardStage'
 import { CallVote } from '../closing/CallVote'
 import { ClockNews } from '../closing/ClockNews'
@@ -19,6 +19,7 @@ import { useOpening } from '../opening/useOpening'
 import { Paused } from '../pause/Paused'
 import { PauseQuestion } from '../pause/PauseQuestion'
 import styles from './ActionPanel.module.css'
+import { SleepingStage } from '../sleeping/SleepingStage'
 import { ChooseStage } from './ChooseStage'
 import { MissedNote } from './MissedNote'
 import { MOVE_PANEL } from './movePanel'
@@ -48,12 +49,13 @@ export function ActionPanel({ state, me, moving }: Props) {
   const stage = pause?.on ? 'paused' : buyer ? 'dream' : started ? 'clock' : legacy ? 'legacy' : opening ? 'opening' : moving ? 'moving' : state.phase
   const key = `${state.turnNo}-${stage}-${state.card?.id ?? ''}`
   const needed = useMyMove()
+  const asked = useGame((game) => game.mine?.sleeping?.question)
   const open = openDecisions(state, me).length
   const read = useSettled((settled) => settled.missed)
   const missed = <MissedNote state={state} me={me} /> // below a card, whose title and price must stay in view
   const casino = state.card?.casino
   const spun = casino?.last && `${casino.spins} ${casino.lesson ?? ''}`
-  const news = (state.card && mendingOf(state.card)?.outcome?.text) ?? spun ?? state.card?.approach?.reveal?.kind ?? state.card?.approach?.check?.title ?? state.card?.publicity?.outcome?.text ?? state.card?.craze?.outcome?.text
+  const news = asked?.outcome?.text ?? (state.card && mendingOf(state.card)?.outcome?.text) ?? spun ?? state.card?.approach?.reveal?.kind ?? state.card?.approach?.check?.title ?? state.card?.publicity?.outcome?.text ?? state.card?.craze?.outcome?.text
 
   useEffect(() => { content.current?.scrollTo(0, 0) }, [key, news])
 
@@ -80,7 +82,7 @@ export function ActionPanel({ state, me, moving }: Props) {
         {stage === 'roll' && mine && <RollStage key={key} me={me} state={state} act={act} busy={busy} />}
         {stage === 'choose' && mine && <ChooseStage state={state} myId={me.id} act={act} busy={busy} />}
         {(stage === 'roll' || stage === 'choose') && !mine && <WatchStage state={state} me={me} />}
-        {stage === 'card' && state.card && (state.card.from ? <LetterStage key={key} card={state.card} state={state} me={me} act={act} busy={busy} /> : <CardStage key={key} card={state.card} state={state} me={me} act={act} busy={busy} />)}
+        {stage === 'card' && state.card && (asked && mine ? <SleepingStage key={key} question={asked} card={state.card} waiting={needed} act={act} busy={busy} /> : state.card.from ? <LetterStage key={key} card={state.card} state={state} me={me} act={act} busy={busy} /> : <CardStage key={key} card={state.card} state={state} me={me} act={act} busy={busy} />)}
         {stage === 'card' && missed}
       </div>
       {!moving && !pause?.on && !((buyer || started || legacy) && !needed) && <Waiting state={state} myId={me.id} />}

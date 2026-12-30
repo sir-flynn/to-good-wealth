@@ -71,7 +71,7 @@ const jobName = (job: string) => (job === job.toUpperCase() ? job : job.toLowerC
 
 /** What each payday brings, by where it comes from. */
 export function incomeLines(me: Player): SheetLine[] {
-  if (me.ring === 'inner') return [line('salary', `Salary as ${withArticle(jobName(me.profession))}`, me.salary), line('passive', 'Passive income', me.finances.passive)]
+  if (me.ring === 'inner') return [line('salary', `Salary as ${withArticle(jobName(me.profession))}`, me.salary), line('passive', 'Passive income', me.finances.passive), ...(me.hobby?.brings ? [line('hobby', 'Honey', me.hobby.brings, 'Pocket money, which gets nobody out of The Grind')] : [])]
   const owned = ownedOutHere(me)
   const pays = (kind: Holding['kind'], label: (count: number) => string) => {
     const these = owned.filter((holding) => holding.kind === kind)
@@ -103,5 +103,6 @@ export function spendingLines(me: Player): SheetLine[] {
     ...(payments > 0 ? [line('loans', 'Loan payments', payments)] : []),
     ...(premiums > 0 ? [line('insurance', 'Insurance', premiums)] : []),
     ...hotel,
+    ...(me.hobby ? [line('hobby', me.hobby.name, me.hobby.monthly - (me.hobby.saves ?? 0), me.hobby.saves ? `After ${money(me.hobby.saves)} off your food` : 'Until you give it up')] : []),
   ]
 }

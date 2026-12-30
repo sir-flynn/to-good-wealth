@@ -100,7 +100,7 @@ func (g *Game) hardTimes(p *Player) bool {
 		q.Notes = append(q.Notes, fill(note))
 	}
 	t.question = q
-	g.show(p, Card{Kind: kindBill, Title: c.TableTitle, Body: strings.ReplaceAll(c.TableBody, "{name}", p.Name), home: &q.Mending})
+	g.show(p, Card{Kind: kindBill, Title: c.TableTitle, Body: c.TableBody, home: &q.Mending})
 	return true
 }
 

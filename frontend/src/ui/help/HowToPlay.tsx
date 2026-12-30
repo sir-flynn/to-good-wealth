@@ -1,5 +1,7 @@
 import { Dialog } from '../common/Dialog'
 import { Icon } from '../common/Icon'
+import { ForReal } from '../sleeping/ForReal'
+import { FOR_REAL } from '../sleeping/words'
 import { GOALS, REAL_PLACES, SPACES, TOPICS } from './content'
 import { Fold } from './Fold'
 import styles from './HowToPlay.module.css'
@@ -13,6 +15,7 @@ export function HowToPlay({ onClose }: { onClose: () => void }) {
       </ol>
       <div className={styles.folds}>
         {TOPICS.map(({ title, text }) => <Fold key={title} title={title}><p>{text}</p></Fold>)}
+        <Fold title={FOR_REAL}><ForReal /></Fold>
         <Fold title="Spaces on the board">
           <ul>
             {SPACES.map(({ icon, text }) => (

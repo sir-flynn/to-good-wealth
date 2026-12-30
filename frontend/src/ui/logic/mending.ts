@@ -1,7 +1,7 @@
 import { money } from '../../net/money'
 import type { Card, Mending } from '../../net/protocol'
 
-export const mendingOf = ({ repair, car, tax }: Card): Mending | undefined => repair ?? car ?? tax
+export const mendingOf = ({ repair, car, hobby, tax }: Card): Mending | undefined => repair ?? car ?? hobby ?? tax
 
 /** What was done about it: "You chose: mend the roof, for £40,000." */
 export function choseWords({ answers, outcome }: Mending, who = 'You'): string {

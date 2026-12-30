@@ -14,7 +14,7 @@ interface Props extends ActionSender { card: Card; approach: Approach; state: Ga
 /** Pays a little to find out more. It sits beside the price, so that the clues and both answers stay in view, or among the answers when a stranger asks for more than the player has. */
 export function CheckFirst({ approach: { fee, check, reveal }, survey, me, act, busy }: ActionSender & { approach: Approach; me: Player; /** Of something for sale, not of a stranger. */ survey?: boolean }) {
   if (check || reveal) return null
-  return <BuyButton lacking={fee > me.cash ? `${money(fee - me.cash)} short` : null} disabled={busy} onClick={() => act({ type: 'check' })}>{survey ? 'Have it surveyed' : 'Check first'}, {money(fee)}</BuyButton>
+  return <BuyButton lacking={fee > me.cash ? `${money(fee - me.cash)} short` : null} disabled={busy} onClick={() => act({ type: 'check' })}>{survey ? 'Have it surveyed' : 'Check first'}, {fee > 0 ? money(fee) : 'free'}</BuyButton>
 }
 
 /** Say yes or no to a stranger, with a word on finding out more first. */

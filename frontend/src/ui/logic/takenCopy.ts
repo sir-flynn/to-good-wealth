@@ -67,6 +67,7 @@ export function takenCopy(card: Card, me: Player, encore = false): string | null
     case 'repair':
     case 'casino':
     case 'car':
+    case 'hobby':
     case 'tax':
     case 'last':
       return null // it says what came of it itself

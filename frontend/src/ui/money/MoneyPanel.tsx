@@ -7,6 +7,7 @@ import text from '../common/text.module.css'
 import { FameProgress } from '../fame/FameProgress'
 import { stampCount } from '../logic/dreamRoute'
 import { LettersButton } from '../letter/LettersButton'
+import { HobbyNote } from '../hobby/HobbyNote'
 import { NewReport } from '../investor/NewReport'
 import { useUnread } from '../investor/useUnread'
 import type { OpenPanel } from '../panels'
@@ -31,6 +32,7 @@ export function MoneyPanel({ state, me, open }: Props) {
         <CashNote me={me} />
       </p>
       <CarNote state={state} me={me} />
+      <HobbyNote me={me} />
       <TaxToCome state={state} me={me} />
       <Turnover me={me} />
       <HiddenLine />

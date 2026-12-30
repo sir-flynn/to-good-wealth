@@ -10,6 +10,7 @@ export type CardKind =
   | 'property' | 'business' | 'shares' | 'market' | 'splurge' | 'bill' | 'giving' | 'baby' | 'redundancy'
   | 'company' | 'payday' | 'venture' | 'visit' | 'dream' | 'approach' | 'residency' | 'meeting' | 'publicity' | 'letter' | 'problem' | 'craze'
   | 'tax' // a letter from the Ministry of Brown Envelopes, or somebody with an idea about tax
+  | 'hobby' // somebody asks them along to something
   | 'repair' | 'casino' | 'car' | 'last' // the last is what becomes of what a player built
 
 export type PlaceCategory = 'restaurant' | 'hotel' | 'bar' | 'club' | 'harbour' | 'airfield' | 'store' | 'landmark'
@@ -305,12 +306,44 @@ export interface Player {
   resting?: boolean // while the table plays on, somebody who did not say yes to that. They are played for
   /** In The Grind, once there is something to say about it. */
   car?: { ticking?: boolean; lesson?: string }
+  hobby?: Hobby
+  hobbyNews?: string // the latest of its story, until they next roll
+  learnt?: Learnt[] // from hobbies, to be used once
   /** In The Grind, from the first income that nobody has taxed. */
   ministry?: Ministry
   /** In The Grind, while they own a business that trades. */
   vat?: VAT
   /** In The Good Life. */
   taxes?: Taxes
+}
+
+/** What a player does for its own sake. Given up with `giveUp`. */
+export interface Hobby {
+  id: string
+  name: string
+  monthly: number // part of their expenses, but nothing in The Good Life
+  saves?: number // taken off their expenses
+  brings?: number // each payday. It does not count towards leaving The Grind
+  sells?: number // what giving it up brings in, besides the kit
+  kit?: number // what they paid for it
+  spent: number
+  paydays: number
+  missed?: number // for want of money
+  done?: boolean
+  gives: string
+}
+
+/** Something a hobby left a player with. */
+export interface Learnt { kind: 'friends' | 'eye' | 'meeting' | 'pot' | 'wings'; text: string }
+
+/** Somebody asks them along. The answers are to join, to join and buy everything, or not to. */
+export interface HobbyCard extends Mending {
+  id: string
+  join: number
+  monthly: number
+  all: number // joining, and the five paydays it takes
+  kit: number
+  gives: string
 }
 
 /** Who buys from a business. The last buy what is taxed at a zero rate. */
@@ -467,8 +500,26 @@ export interface Mine {
   score?: Score // their own points, while the standings are sealed
   hidden?: Hidden // what they have not told the Ministry
   arrival?: string // on arriving in The Good Life, what they brought that nobody else knows about
+  sleeping?: Sleeping // a month they could not pay for, and what they did about it
   letters?: number // goes up whenever their letters from the Ministry change. The letters are sent when asked for
 }
+
+/** The table sees none of this. Going home is the action `goHome`. */
+export interface Sleeping {
+  question?: HomeQuestion // in place of the card on the table, and answered with `answer`
+  inCar?: boolean
+  home: number // what it costs each month
+  costs: number // what living in the car costs
+  goHome: number // what going back would cost today
+  paydays: number
+  left: number // paydays until it is over
+  saved: number
+  cost: number // of what went wrong
+  help?: number // paydays to come at half
+  news?: string // until they next roll
+}
+
+export interface HomeQuestion extends Mending { title: string; body: string }
 
 /** What a player has not declared, and what owning up would cost today. */
 export interface Hidden {
@@ -718,6 +769,7 @@ export interface Card {
   ways?: Way[]
   casino?: CasinoCard
   car?: Mending
+  hobby?: HobbyCard
   from?: 'ministry' // a letter with its seal. Whether it is a real one is for its reader to judge. An adviser has none
   stamp?: LetterStamp // on such a letter
   aside?: string // what somebody else has to say about it
@@ -734,7 +786,7 @@ export interface Mending {
   answers: string[]
   costs: number[]
   notes?: string[] // what each would mean, where a price does not say it
-  outcome?: { chosen: number /* -1 for not answering */; result: 'mended' | 'wasted' | 'worse' | 'sent' | 'time' | 'late' | 'kept' | 'advised' /* the last five are for tax */; text: string; paid?: number }
+  outcome?: { chosen: number /* -1 for not answering */; result: 'mended' | 'wasted' | 'worse' | 'sent' | 'time' | 'late' | 'kept' | 'advised' /* the last five are for tax */ | 'joined' | 'left' /* a hobby */ | ''; text: string; paid?: number }
 }
 
 export type BetKind = 'even' | 'dozen' | 'number'
@@ -1091,6 +1143,9 @@ export type GameAction =
   | { type: 'fix' } // take the fixed rate on offer, on your own turn
   | { type: 'pension'; amount: number } // percent of salary to put away each payday, on your own turn
   | { type: 'checkout' } // leave the hotel you are living in, on your own turn, before rolling
+  | { type: 'giveUp' } // a hobby, on your own turn, before rolling
+  | { type: 'goHome'; option: 0 | 1 } // from living in the car, before rolling: go, or ask for help
+  | { type: 'fly'; option: number } // once, for somebody with wings: the visit to go to, in place of a roll
   | { type: 'marry' | 'part' } // whoever you are seeing, on your own turn, before rolling
   | { type: 'setAside'; option: 0 | 1 } // put money aside for tax each payday, off or on, on your own turn
   | { type: 'sendReturn'; option: 0 | 1 } // a late one, before rolling: pay it, or ask for time

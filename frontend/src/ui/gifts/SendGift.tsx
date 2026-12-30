@@ -32,7 +32,7 @@ export function SendGift({ me, to }: Props) {
         <div ref={goTo} tabIndex={-1} className={styles.choices} role="group" aria-label={picked ? GIFTS[picked.kind].name : `A present for ${to.name}`}>
           {picked ? (
             <>
-              <p className={text.quiet}>{picked.kind === 'weekend' ? 'Which place?' : 'Which one?'} It costs {money(picked.cost)}.</p>
+              <p className={text.quiet}>{picked.kind === 'weekend' ? 'Which place?' : 'Which one?'} {picked.cost > 0 ? `It costs ${money(picked.cost)}.` : 'You made the pot, so it costs nothing.'}</p>
               {choicesOf(picked.kind, me, to).map(({ id, name }) => (
                 <Button key={id} className={styles.choice} disabled={busy} onClick={() => whenSettled(() => send(picked.kind, id))}>{name}</Button>
               ))}
@@ -47,7 +47,7 @@ export function SendGift({ me, to }: Props) {
                   <AnswerButton
                     key={kind}
                     label={GIFTS[kind].name}
-                    detail={`${money(cost)}. ${GIFTS[kind].does}`}
+                    detail={`${cost > 0 ? money(cost) : 'Free'}. ${GIFTS[kind].does}`}
                     short={cost - me.cash}
                     busy={busy}
                     onClick={() => whenSettled(() => (several ? toggle(kind) : send(kind)))}

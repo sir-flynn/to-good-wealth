@@ -4,6 +4,7 @@ import { Column } from '../common/Column'
 import text from '../common/text.module.css'
 import { balanceSheet, incomeLines, spendingLines } from '../logic/balanceSheet'
 import { DEAR_LENDER, dearOwed } from '../logic/borrowing'
+import { HobbyColumn } from '../hobby/HobbyColumn'
 import { LettersButton } from '../letter/LettersButton'
 import { bandOf } from '../logic/credit'
 import { bankShut } from '../logic/loans'
@@ -71,6 +72,7 @@ function GrindAccounts({ state, me, act, busy }: Props) {
         )}
         {me.credit && <p className={text.quiet}>Credit score {me.credit.score}, {bandOf(me.credit.score).name}</p>}
       </Column>
+      <HobbyColumn state={state} me={me} act={act} busy={busy} />
       <Column title="You own" explain={OWNED}>
         {assets.length > 0 ? <Lines lines={assets} /> : <p className={text.quiet}>Only your cash, so far.</p>}
         <Total label="Total with cash" value={owned} />
@@ -103,6 +105,7 @@ function GoodLifeAccounts({ state, me, act, busy }: Props) {
         {me.taxes?.abroad && <AbroadColumn abroad={me.taxes.abroad} state={state} me={me} act={act} busy={busy} />}
         {me.taxes && <GainsFacts taxes={me.taxes} />}
         <UpYourSleeve me={me} />
+        <HobbyColumn state={state} me={me} act={act} busy={busy} />
       </div>
     </div>
   )

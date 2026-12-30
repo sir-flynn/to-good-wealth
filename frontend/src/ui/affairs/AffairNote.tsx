@@ -1,5 +1,7 @@
 import type { Card, GameState, Player } from '../../net/protocol'
+import { FactList } from '../common/FactList'
 import text from '../common/text.module.css'
+import { hobbyFacts } from '../logic/hobby'
 import { isDeal } from '../logic/cardMoney'
 import { mendingOf } from '../logic/mending'
 import { CasinoNote } from './CasinoNote'
@@ -19,6 +21,7 @@ export function AffairNote({ card, state, me, watching }: Props) {
       {isDeal(card) && <SellerSays card={card} me={me} mine={!watching} />}
       {!watching && <DaysNote card={card} abroad={me.taxes?.abroad} />}
       {mending && <MendingNote card={card} mending={mending} owner={owner} watching={watching} />}
+      {card.hobby && !card.hobby.outcome && <FactList facts={hobbyFacts(card.hobby, watching ? undefined : me)} />}
       {card.casino && <CasinoNote casino={card.casino} house={state.house} watching={watching} />}
       {lesson && <p className={text.quiet}>{lesson}</p>}
     </>

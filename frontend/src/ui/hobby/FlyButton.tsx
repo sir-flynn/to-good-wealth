@@ -1,0 +1,30 @@
+import { useState } from 'react'
+import type { GameState, Player } from '../../net/protocol'
+import { AnswerButton } from '../common/AnswerButton'
+import { Button } from '../common/Button'
+import { ButtonRow } from '../common/ButtonRow'
+import { Dialog } from '../common/Dialog'
+import text from '../common/text.module.css'
+import { flights, knows } from '../logic/hobby'
+import type { ActionSender } from '../turn/useAction'
+
+/** For somebody who learnt to fly: once, any visit on the board in place of a roll. */
+export function FlyButton({ state, me, act, busy, closed }: ActionSender & { state: GameState; me: Player; /** While there is a case to answer. */ closed: boolean }) {
+  const [open, setOpen] = useState(false)
+  if (me.ring !== 'outer' || !knows(me, 'wings')) return null
+  return (
+    <>
+      <Button aria-haspopup="dialog" aria-disabled={closed || undefined} onClick={() => setOpen(true)}>Fly there yourself</Button>
+      {open && (
+        <Dialog title="Where to?" onClose={() => setOpen(false)}>
+          <p className={text.body}>You can do this once, in place of a roll. Paydays you fly over are not paid.</p>
+          <ButtonRow>
+            {flights(state, me).map(({ pos, label, detail }) => (
+              <AnswerButton key={pos} label={label} detail={detail} short={0} busy={busy} onClick={() => act({ type: 'fly', option: pos })} />
+            ))}
+          </ButtonRow>
+        </Dialog>
+      )}
+    </>
+  )
+}

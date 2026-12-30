@@ -7,6 +7,8 @@ import text from '../common/text.module.css'
 import { CallTime } from '../closing/CallTime'
 import { CourtNews } from '../court/CourtNews'
 import { FameNews } from '../fame/FameNews'
+import { FlyButton } from '../hobby/FlyButton'
+import { HobbyNote } from '../hobby/HobbyNote'
 import { InsuranceNews } from '../insurance/InsuranceNews'
 import { EndingNews } from '../investor/EndingNews'
 import { InvestorNews } from '../investor/InvestorNews'
@@ -22,6 +24,7 @@ import { pensionHint } from '../logic/pension'
 import { RateNews } from '../rates/RateNews'
 import { HotelNews } from '../residency/HotelNews'
 import { PartnerNews } from '../romance/PartnerNews'
+import { SleepingNews } from '../sleeping/SleepingNews'
 import { HiddenAsked } from '../tax/HiddenAsked'
 import { MinistryNews } from '../tax/MinistryNews'
 import { TaxLine } from '../tax/TaxLine'
@@ -72,13 +75,16 @@ export function RollStage({ me, state, act, busy }: Props) {
               {boosted ? `Roll ${dice}` : dice === 1 ? 'Roll the die' : 'Roll the dice'}
             </Button>
           ))}
+          <FlyButton state={state} me={me} act={act} busy={busy} closed={sued} />
         </ButtonRow>
       }
     >
       {borrowed && <p className={text.quiet}>{borrowed}</p>}
       <Decisions state={state} me={me} act={act} busy={busy} />
       <HiddenAsked act={act} busy={busy} />
+      <SleepingNews act={act} busy={busy} />
       {justEscaped && <EscapeNote me={me} />}
+      {me.hobbyNews && <p className={text.body}>{me.hobbyNews}</p>}
       <MinistryNews me={me} />
       <VATNews me={me} />
       <CourtNews state={state} me={me} />
@@ -98,6 +104,7 @@ export function RollStage({ me, state, act, busy }: Props) {
       {introducing && <p className={text.quiet}>{introduce ? loans : market}</p>}
       {!deciding && !introducing && pension && <p className={text.quiet}>{pension}</p>}
       {!inPanel && <CarNote state={state} me={me} />}
+      {!inPanel && <HobbyNote me={me} />}
       {!inPanel && <TaxLine me={me} />}
       {!inPanel && <TurnoverLine me={me} />}
       {!inPanel && <InvestorNews state={state} me={me} />}

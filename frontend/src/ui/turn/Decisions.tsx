@@ -5,6 +5,7 @@ import { DoorDecision } from '../closing/DoorDecision'
 import { GroundsDecision } from '../court/GroundsDecision'
 import { SuitDecision } from '../court/SuitDecision'
 import { GiftDecision } from '../gifts/GiftDecision'
+import { HobbyDecision } from '../hobby/HobbyDecision'
 import { CoverDecision } from '../insurance/CoverDecision'
 import { openDecisions, type DecisionKind } from '../logic/decisions'
 import { RateDecision } from '../rates/RateDecision'
@@ -19,7 +20,7 @@ export interface DecisionProps extends ActionSender { state: GameState; me: Play
 
 const LINES: Record<DecisionKind, FC<DecisionProps>> = {
   suit: SuitDecision, gift: GiftDecision, grounds: GroundsDecision, tax: LateDecision, vat: VATDecision, dream: DreamDecision, door: DoorDecision,
-  cover: CoverDecision, rate: RateDecision, stay: StayDecision, partner: PartnerDecision,
+  cover: CoverDecision, rate: RateDecision, stay: StayDecision, hobby: HobbyDecision, partner: PartnerDecision,
 }
 
 /** Everything a player may settle before rolling, short enough to stay in view together. */

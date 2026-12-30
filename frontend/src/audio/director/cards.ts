@@ -37,6 +37,7 @@ function announce(card: Card, state: GameState): string | null {
     case 'approach': return 'market-offer'
     case 'publicity':
     case 'letter':
+    case 'hobby':
     case 'meeting': return 'ui-notify'
     case 'baby': return 'baby'
     case 'company': return card.effect === 'cost' || card.effect === 'shrink' || card.effect === 'close' ? 'bill' : 'market-offer'

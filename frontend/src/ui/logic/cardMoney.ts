@@ -24,7 +24,7 @@ export function monthlyGain(card: Card, me: Player): number {
 }
 
 /** Cards of The Good Life with controls of their own: something to mend, and an evening at the casino. A car's trouble and a letter about tax are answered the same way. */
-export const isAffair = ({ repair, car, tax, casino }: Card) => Boolean(repair || car || tax || casino)
+export const isAffair = ({ repair, car, hobby, tax, casino }: Card) => Boolean(repair || car || hobby || tax || casino)
 
 const PERSONAL = new Set(['bill', 'company', 'baby', 'redundancy', 'residency', 'meeting'])
 
