@@ -32,6 +32,9 @@ const (
 	floatMultiple = 2
 	minFloat      = 60_000
 	maxFloat      = 300_000
+	// In The Good Life it raises what the business is worth, within limits of its own.
+	minOuterFloat = 150_000
+	maxOuterFloat = 1_000_000
 
 	stampBell = "Rang the bell"
 )
@@ -69,11 +72,19 @@ func (g *Game) landCompany(p *Player) {
 	case effectGrow:
 		card.Cost, card.Cashflow, card.Stage = tens(h.Price*growCostPercent/100), share(h.Cashflow, growIncomeExtra), stageGrowing
 	case effectFloat:
-		card.Gain, card.Stage = min(maxFloat, max(minFloat, h.value()*floatMultiple)), stageListed
+		card.Gain, card.Stage = floatRaises(p, h), stageListed
 	default:
 		g.happen(p, h, event, &card)
 	}
 	g.show(p, card)
+}
+
+// floatRaises is the cash a business brings in when it is floated.
+func floatRaises(p *Player, h *Holding) int {
+	if p.Ring == ringOuter {
+		return min(maxOuterFloat, max(minOuterFloat, h.value()))
+	}
+	return min(maxFloat, max(minFloat, h.value()*floatMultiple))
 }
 
 // happen carries out an event nobody gets to refuse, and notes what it did on the card.
@@ -88,6 +99,9 @@ func (g *Game) happen(p *Player, h *Holding, event companyEvent, card *Card) {
 		g.log(p.ID, fmt.Sprintf("%s made an extra %s from %s.", p.Name, pounds(card.Gain), name))
 	case effectCost:
 		card.Cost = tens(h.Price * event.Percent / 100)
+		if p.Ring == ringOuter {
+			card.Cost = min(card.Cost, p.Cash) // there are no loans out here, and nobody goes into debt
+		}
 		g.log(p.ID, fmt.Sprintf("%s paid %s to put things right at %s.", p.Name, pounds(card.Cost), name))
 		card.Covered = g.claim(p, event.Title, card.Cost)
 		p.brought(h, card.Covered-card.Cost)
@@ -97,12 +111,17 @@ func (g *Game) happen(p *Player, h *Holding, event companyEvent, card *Card) {
 		card.Cashflow = -lost
 		h.Cashflow -= lost
 		p.refresh()
-		g.log(p.ID, fmt.Sprintf("%s now earns %s less a month from %s.", p.Name, pounds(lost), name))
+		often := "a month"
+		if p.Ring == ringOuter {
+			often = "each payday"
+		}
+		g.log(p.ID, fmt.Sprintf("%s now earns %s less %s from %s.", p.Name, pounds(lost), often, name))
 		g.freshStartIfSunk(p)
 	case effectClose:
 		card.Cashflow = -h.Cashflow
 		p.parted(h, h.Qty, 0)
 		p.Holdings = slices.DeleteFunc(p.Holdings, func(o Holding) bool { return o.ID == card.HoldingID })
+		p.replant(was)
 		p.refresh()
 		g.log(p.ID, fmt.Sprintf("%s had to close %s.", p.Name, name))
 		g.tellOf(p, was, Happening{Kind: saysClosed})

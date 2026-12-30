@@ -23,7 +23,7 @@ export function aboutOwned(state: Pick<GameState, 'tickers'>, holding: Holding):
   const words = [
     kind === 'shares' && `${qty.toLocaleString('en-GB')} ${qty === 1 ? 'share' : 'shares'} at ${money(priceToday(state, holding))}`,
     kind === 'business' && stageName(stage),
-    level && (level === 1 ? 'done up' : 'extended'),
+    level && (kind === 'business' ? (level === 1 ? 'grown once' : 'grown twice') : level === 1 ? 'done up' : 'extended'),
     pays,
     mortgage > 0 && `${money(mortgage)} mortgage`,
   ].filter(Boolean).join(', ')
@@ -31,8 +31,8 @@ export function aboutOwned(state: Pick<GameState, 'tickers'>, holding: Holding):
 }
 
 /** What is going on with it that its owner should know. */
-export function conditionOf({ kind, works, runDown, snag }: Holding): string[] {
-  const doing = kind === 'business' ? 'Being built up' : works?.level === 2 ? 'Being extended' : 'Being done up'
+export function conditionOf({ kind, level, works, runDown, snag }: Holding): string[] {
+  const doing = kind === 'business' ? 'Being built up' : works?.level === level ? 'Being put right' : works?.level === 2 ? 'Being extended' : 'Being done up'
   return [
     works?.stopped ? `The work has stopped half finished, and needs ${money(works.cost ?? 0)} more.`
       : works && `${doing}. It should be finished ${works.left > 1 ? `in ${plural(works.left, 'payday')}` : 'on your next payday'}.`,
@@ -55,12 +55,17 @@ export function manageShut(state: GameState, me: Player): string | null {
 /** The job that keeps any other from being started, if there is one. */
 export const underWay = (holdings: Holding[]) => holdings.find(({ works }) => works && !works.stopped)
 
+/** As big as it can be, so that all there is to do is to put it back as it was. */
+const isFull = ({ level }: Holding) => level === 2
+
 const canImprove = ({ ways }: Holding) => Boolean(ways?.length)
 const canSell = ({ quick = 0 }: Holding) => quick > 0
 
 /** What would make it bigger or better, as a button says it. */
-export function improveName({ kind, level, works }: Holding): string {
+export function improveName(holding: Holding): string {
+  const { kind, level, works } = holding
   if (works?.stopped) return 'Finish the work'
+  if (isFull(holding)) return 'Put it right'
   return kind === 'business' ? 'Grow it' : level === 1 ? 'Extend it' : 'Do it up'
 }
 
@@ -75,8 +80,10 @@ export const saleShut = (holding: Holding): string | null =>
   holding.mortgage > 0 && !canSell(holding) && !holding.works ? 'A quick sale would not clear the mortgage.' : null
 
 /** One way of doing it, by the order the server lists them in. */
-export function wayName({ kind, works }: Holding, { harms }: Way, option: number, { players }: GameState): string {
+export function wayName(holding: Holding, { harms }: Way, option: number, { players }: GameState): string {
+  const { kind, works } = holding
   if (works?.stopped) return 'Finish the work'
+  if (isFull(holding)) return 'Put it right'
   if (kind !== 'business') return option === 0 ? 'Do it properly' : 'Do it for less'
   const rival = players.find(({ id }) => id === harms?.playerId)
   return option === 0 ? 'Take on people of your own' : `Hire ${rival ? `${rival.name}'s` : "a rival's"} people`

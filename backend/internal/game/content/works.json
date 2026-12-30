@@ -1,6 +1,37 @@
 {
-  "started": ["The scaffolding is up at {name}. So is a radio."],
-  "done": ["{name} is finished, and even the skip has gone."],
-  "overran": ["They found something behind the wall at {name}. They always do."],
-  "stopped": ["The builders have left {name}, and taken the kettle."]
+  "started": [
+    "{owner} has the scaffolding up at {name}. It came with a radio.",
+    "Work has begun at {name}. {owner} has been asked how many sugars.",
+    "{owner} has builders in at {name}. They looked at the walls and breathed in slowly.",
+    "A skip has arrived at {name}. {owner} is already watching what the neighbours put in it.",
+    "{owner} has plans for {name}, and now so does a man with a pencil behind his ear.",
+    "The drilling has started at {name}. {owner} has bought everybody biscuits, to be on the safe side.",
+    "{owner} has chosen a white for {name}. There were forty to choose from, and eleven arguments.",
+    "There is a sheet over {name} and a ladder against it. {owner} says it will be worth it."
+  ],
+  "done": [
+    "{name} is finished, and even the skip has gone. {owner} keeps finding reasons to walk past.",
+    "The scaffolding is down at {name}. {owner} says it was no trouble at all, which nobody believes.",
+    "{owner} has {name} just as they wanted it. The builders have left a kettle, and a gap in everybody's day.",
+    "The last coat is dry at {name}. {owner} has asked everybody to please use the mat.",
+    "{name} is done. {owner} has taken a photograph from the one angle that hides the drain.",
+    "The builders have packed up at {name}. {owner} waved them off for longer than was needed.",
+    "{name} has never looked better. {owner} has stopped people in the street to say so.",
+    "Work is over at {name}, and the street is quiet. {owner} almost misses the radio."
+  ],
+  "overran": [
+    "They found something behind the wall at {name}. {owner} is told that they always do.",
+    "The floor at {name} was holding up the wall, or the other way round. {owner} has had to find more.",
+    "{owner} asked for one more socket at {name}. It seems that is never one more socket.",
+    "The tiles for {name} came from the wrong Newcastle. {owner} has paid for both lots.",
+    "The builders at {name} have used the words 'while we are here'. {owner} has paid for them.",
+    "It rained into {name} on the one day the roof was off. {owner} has paid for a second ceiling."
+  ],
+  "stopped": [
+    "The builders have left {name}, and taken the kettle. {owner} will need more money to get them back.",
+    "The work at {name} has stopped half finished. {owner} is calling it a courtyard for now.",
+    "The money for {name} ran out before the wall did. {owner} has put a plant in front of it.",
+    "Nobody has come to {name} since Tuesday. {owner} knows why, and so does the bank balance.",
+    "The scaffolding is still up at {name}, and the builders are not. {owner} is saving for the other half."
+  ]
 }

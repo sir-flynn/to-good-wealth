@@ -1,17 +1,161 @@
 [
   {
-    "title": "A stain on the ceiling", "kind": "property",
+    "title": "A stain on the ceiling", "kind": "property", "for": ["flat", "terrace", "student house", "block of flats"],
     "answers": ["Mend the roof", "Paint the ceiling", "Leave it"],
     "versions": [
       {
         "deep": false,
-        "body": "There is a brown ring on the top ceiling. The tenant upstairs has admitted to a bath, a telephone call and a nap.",
-        "results": ["The roofer found nothing wrong, and charged you for finding it.", "Two coats, and a kitchen timer for the bathroom.", "The ring has been joined by a second ring."]
+        "body": "There is a brown ring on the ceiling. Somebody upstairs has admitted to a bath, a telephone call and a nap.",
+        "results": ["The roofer found nothing wrong, and charged you for finding it.", "Two coats, and a kitchen timer for the bathroom. It has not come back.", "The ring has been joined by a second ring. The tenants have named them both."]
       },
       {
         "deep": true,
-        "body": "There is a brown ring on the top ceiling. It grows when it rains, and it has rained since March.",
-        "results": ["Forty slates later, it is dry.", "The paint was lovely until the weekend.", "The tenant has moved the bed, and then the wardrobe."]
+        "body": "There is a brown ring on the ceiling. It grows when it rains, and it has rained since March.",
+        "results": ["Forty slates later, it is dry. The tenants have taken in their bucket.", "The paint was lovely until the weekend, when it rained.", "The tenants have moved the bed, and then the wardrobe, and then their letters to you."]
+      }
+    ]
+  },
+  {
+    "title": "The boiler has opinions", "kind": "property", "for": ["flat", "terrace", "student house", "block of flats"],
+    "answers": ["Fit a new boiler", "Have it serviced", "Leave it"],
+    "versions": [
+      {
+        "deep": false,
+        "body": "The boiler bangs twice every morning, then behaves. It is four years old, and nobody has looked at it since the day it went in.",
+        "results": ["The new one is very quiet. So, it turns out, was the old one, once somebody had let the air out.", "An hour, a small key and a hiss. It has not said a word since.", "It bangs three times now. The tenants set their alarm by it, and not happily."]
+      },
+      {
+        "deep": true,
+        "body": "The boiler bangs all day. It is older than the tenants, and the last engineer took a photograph of it for his friends.",
+        "results": ["The old one went to a museum, or said it would. Everybody is warm.", "The service went well. The boiler retired the same evening.", "It has stopped banging. It has stopped everything else as well."]
+      }
+    ]
+  },
+  {
+    "title": "The lights flicker", "kind": "property", "for": ["flat", "terrace", "student house", "block of flats"],
+    "answers": ["Rewire the place", "Change what is worn out", "Leave it"],
+    "versions": [
+      {
+        "deep": false,
+        "body": "One light in the hall flickers. The rest of the place is fine, and was rewired the year before you bought it.",
+        "results": ["The electrician rewired it all again, and then changed the bulb.", "One new fitting. It took longer to find the ladder.", "The hall is dark now, and somebody has met the umbrella stand."]
+      },
+      {
+        "deep": true,
+        "body": "The lights flicker in every room when the kettle goes on. One socket is warm, and the fuse box is made of wood.",
+        "results": ["New wires from top to bottom. The kettle and the lights are now on speaking terms.", "The new bulbs flicker too, only more brightly.", "The tenants now eat by candlelight. It was romantic on the first night."]
+      }
+    ]
+  },
+  {
+    "title": "The shower runs cold", "kind": "property", "for": ["holiday let", "guest house"],
+    "answers": ["Replace the hot water system", "Send somebody to adjust it", "Leave it"],
+    "versions": [
+      {
+        "deep": false,
+        "body": "Guests say the shower runs cold. It began on Saturday, when the last family let their youngest press all the buttons.",
+        "results": ["The new system is splendid. The old one had only been set to holiday mode.", "Somebody pressed one button and drove home. Everybody is warm.", "The visitors' book now has a drawing of a penguin in it."]
+      },
+      {
+        "deep": true,
+        "body": "Guests say the shower runs cold. The water is a little orange, and there is a puddle under the tank that comes back after mopping.",
+        "results": ["The old tank came out in two pieces, one of which was mostly rust. The new one hums.", "It was adjusted beautifully. The tank gave way the next morning.", "The guests now shower at the swimming pool, and say so in the visitors' book."]
+      }
+    ]
+  },
+  {
+    "title": "A smell in the bedroom", "kind": "property", "for": ["holiday let", "guest house"],
+    "answers": ["Treat the damp", "Give it a good airing", "Leave it"],
+    "versions": [
+      {
+        "deep": false,
+        "body": "There is a smell in the bedroom. It arrived with a wet tent, which somebody has kindly left folded up in the wardrobe.",
+        "results": ["They treated three dry walls, very thoroughly. The tent went to a charity shop.", "Two days with the window open, and the tent has gone home.", "The tent has been in there a month. The smell has unpacked."]
+      },
+      {
+        "deep": true,
+        "body": "There is a smell in the bedroom. The wallpaper has let go at the bottom, and the wall behind it is cold and dark up to your knee.",
+        "results": ["It took a week and a noisy machine. The wall is dry, and the wallpaper is staying where it is.", "It was fresh until teatime. The wall did not take part.", "The guests have started sleeping in the kitchen, near the toaster."]
+      }
+    ]
+  },
+  {
+    "title": "The door will not shut", "kind": "property",
+    "answers": ["Rebuild the doorway", "Oil it and plane the edge", "Leave it"],
+    "versions": [
+      {
+        "deep": false,
+        "body": "The front door will not shut. It is fine in the summer and sulks in the wet, like most doors, and some people.",
+        "results": ["You now have a very fine doorway. The door had only been damp.", "A little oil, a few shavings, and it closes with a click.", "It is held shut with a chair. The chair has started to complain too."]
+      },
+      {
+        "deep": true,
+        "body": "The front door will not shut. It fitted at Christmas. There is a crack over it now, and you can get a coin in, and then your hand.",
+        "results": ["There is a new beam over the door. It shuts, and so does the crack.", "The door fitted for a week. Then the doorway moved again.", "The door is open to everybody now, including the weather."]
+      }
+    ]
+  },
+  {
+    "title": "Water by the wall", "kind": "property",
+    "answers": ["Dig up the drain", "Clear the gutter", "Leave it"],
+    "versions": [
+      {
+        "deep": false,
+        "body": "There is a puddle along the wall. It comes after rain, from straight above, where a tennis ball is sitting in the gutter.",
+        "results": ["They dug a deep and handsome hole, and then one of them looked up.", "Out came the tennis ball, some moss and most of a kite. It is dry.", "The puddle has reached the step. The tennis ball has a good view of it."]
+      },
+      {
+        "deep": true,
+        "body": "There is a puddle along the wall. It is there in dry weather too, and one of the paving stones has begun to lean in for a look.",
+        "results": ["The old drain had been in pieces for years. The new one is not, and the paving lies flat.", "The gutter is spotless. The puddle has not noticed.", "The paving stone has gone in. Nobody has seen it since."]
+      }
+    ]
+  },
+  {
+    "title": "The lift stops to think", "kind": "hotel",
+    "answers": ["Replace the machinery", "Have the doors looked at", "Leave it"],
+    "versions": [
+      {
+        "deep": false,
+        "body": "The lift stops on the second floor and thinks. It began on the day somebody dropped a cufflink down the gap in the doors.",
+        "results": ["The new machinery is superb. The engineer found the cufflink, and has given it back.", "Out came a cufflink. Up went the lift.", "The guests take the stairs, and arrive at reception with a list."]
+      },
+      {
+        "deep": true,
+        "body": "The lift stops between floors and thinks. It groans first, and the engineer who heard it asked how attached you were to the cable.",
+        "results": ["There are new workings from top to bottom. It has nothing left to groan about.", "The doors now open beautifully, between the second floor and the third.", "There is a chair in the lift now, and a book. Neither is a good sign."]
+      }
+    ]
+  },
+  {
+    "title": "The hot water gives out", "kind": "hotel",
+    "answers": ["Replace the pipes", "Reset the timer", "Leave it"],
+    "versions": [
+      {
+        "deep": false,
+        "body": "The hot water gives out at seven each morning. It has done so since the clocks changed, and exactly one hour early.",
+        "results": ["You have splendid new pipes. The timer had never been told about the summer.", "Somebody put the timer forward an hour. Breakfast is cheerful again.", "The guests have learnt to wash at five. They have not learnt to like it."]
+      },
+      {
+        "deep": true,
+        "body": "The hot water gives out at any hour. The pipes knock, the pressure drops, and a damp patch in the corridor has reached room nine.",
+        "results": ["The old pipes had more holes than pipe. The corridor is dry, and so is room nine.", "The timer is perfect. It is now possible to know exactly when there is no hot water.", "The damp patch has reached room eleven. Room ten has asked to move."]
+      }
+    ]
+  },
+  {
+    "title": "The dining room is empty", "kind": "hotel",
+    "answers": ["Refit the kitchen", "Replace the bulbs and the menus", "Leave it"],
+    "versions": [
+      {
+        "deep": false,
+        "body": "Nobody stays for dinner. The food is praised by all who find it, but half the lamps are out and the menu still says Happy New Year.",
+        "results": ["The chef loves the new kitchen, and says there was nothing wrong with the old one.", "Now that they can see the food, they order it. There is a queue on Fridays.", "It is so dark in there that somebody dined with the wrong family."]
+      },
+      {
+        "deep": true,
+        "body": "Nobody stays for dinner. It comes slowly, one plate at a time, because two of the ovens are cold and the third is used as a cupboard.",
+        "results": ["Three warm ovens, and dinner arrives while people are still hungry.", "The new menus are read from cover to cover, twice, while people wait.", "The guests have found the chip shop. The staff are in the queue behind them."]
       }
     ]
   }

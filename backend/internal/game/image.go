@@ -23,6 +23,7 @@ type deeds struct {
 	nightsIn               int
 	risks                  int
 	built, grown           int
+	enlarged               int // businesses made to grow without a card, which everybody does, so it says nothing about who they are
 
 	// What somebody may one day be asked to answer for, and what they did to prepare. A fresh start wipes none of it.
 	homes, firms                         int // bought, even if sold since. A home is somewhere that people live

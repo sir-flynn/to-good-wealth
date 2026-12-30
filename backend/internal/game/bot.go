@@ -79,6 +79,8 @@ func (g *Game) BotAction(id string) Action {
 			return g.botCraze(p, g.state.Card)
 		case kindLetter:
 			return g.botLetter(p)
+		case kindRepair:
+			return g.botMend(p)
 		}
 		return g.botAnswer(p)
 	}

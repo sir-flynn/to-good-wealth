@@ -29,6 +29,7 @@ func (g *Game) roll(p *Player, count int) error {
 		p.BoostTurns--
 	}
 	g.passOnQuote(p)
+	g.returnUnopened(p)
 	dice, total := make([]int, count), 0
 	for i := range dice {
 		dice[i] = g.rng.IntN(6) + 1

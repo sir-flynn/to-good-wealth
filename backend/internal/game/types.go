@@ -79,6 +79,11 @@ type Holding struct {
 	Garden  []string `json:"garden,omitempty"` // ornaments given to its owner, by id
 	Quick   int      `json:"quick,omitempty"`  // what a quick sale would bring in now
 	Ways    []Way    `json:"ways,omitempty"`   // to do it up or make it grow, properly first, while its owner may
+
+	// Taken off what it pays and what it is worth, until it is put right. See spoil.
+	lost, lostWorth int
+	// What it has gained in worth by growing since its owner's last payday, which nobody pays for in a hurry.
+	fresh int
 }
 
 // Works are under way on something a player owns.
@@ -89,6 +94,8 @@ type Works struct {
 	Left    int  `json:"left"`           // paydays to go
 	Cost    int  `json:"cost,omitempty"` // still needed to finish, once they have stopped
 	Stopped bool `json:"stopped,omitempty"`
+
+	paid, adds, risk int // as they were when the work began
 }
 
 // Way is one way of doing something up or making a business grow, with what it would do.
@@ -283,6 +290,9 @@ type Player struct {
 	Giving []GiftOffer `json:"giving,omitempty"` // what they may send today, and to whom
 
 	mine Mine // for their eyes only
+
+	jobs     jobs     // what they have done up, and who it touched
+	kindness kindness // what they have sent and kept
 
 	Craze  *Craze  `json:"craze,omitempty"` // their fifteen minutes of fame, once the first card has come
 	Missed *Missed `json:"missed,omitempty"`

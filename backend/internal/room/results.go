@@ -28,7 +28,7 @@ func resultsOn(card *game.Card) int {
 
 // answered tells whether a card has asked its player something, and shown what came of the answer.
 func answered(card *game.Card) bool {
-	return card.Publicity != nil && card.Publicity.Outcome != nil || card.Craze != nil && card.Craze.Outcome != nil
+	return card.Publicity != nil && card.Publicity.Outcome != nil || card.Craze != nil && card.Craze.Outcome != nil || card.Repair != nil && card.Repair.Outcome != nil
 }
 
 // noteResults starts the time to read a result when it first appears.

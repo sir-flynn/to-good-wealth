@@ -3,7 +3,7 @@ import { AnswerButton } from '../common/AnswerButton'
 import { ButtonRow } from '../common/ButtonRow'
 import text from '../common/text.module.css'
 import { nameOf, SUBJECT } from '../logic/court'
-import { giftWords } from '../logic/gifts'
+import { giftWords, tooLateForStamps } from '../logic/gifts'
 import { listOf } from '../logic/words'
 import type { DecisionProps } from '../turn/Decisions'
 
@@ -13,7 +13,7 @@ const PEACE = 3 // rounds in which nobody may sue whoever they kept a gift from
 export function GiftChoice({ gift, state, me, act, busy }: DecisionProps & { gift: Gift }) {
   const { id, fromId, note } = gift
   const them = nameOf(state, fromId)
-  const { what, does } = giftWords(gift)
+  const { what, does } = giftWords(gift, tooLateForStamps(state))
   const held = (me.grounds ?? []).filter(({ byId }) => byId === fromId).map(({ kind }) => SUBJECT[kind])
   const receive = (option: 0 | 1) => () => act({ type: 'receive', ref: id, option })
   return (

@@ -155,3 +155,31 @@ func TestABotSellsTwoThingsIfItMust(t *testing.T) {
 	equal(t, "enough", g.canBuyDream(p), true)
 	equal(t, "and rolls", g.BotAction(p.ID).Type, "roll")
 }
+
+// Growing a business only to sell it before anything else happens never makes money, however it is grown and whatever was wrong with it.
+func TestGrowthCountsInAQuickSaleAfterAPayday(t *testing.T) {
+	for _, option := range []int{0, 1} {
+		g, p := outThere(t, 2)
+		cafe := p.own("cafe")
+		p.Cash = 5_000_000
+		equal(t, "before", cafe.Quick, 822_500)
+		do(t, g, p, Action{Type: "improve", HoldingID: cafe.ID, Option: option})
+		equal(t, "no more for having grown", cafe.Quick, 822_500)
+		do(t, g, p, Action{Type: "improve", HoldingID: cafe.ID})
+		equal(t, "nor for growing twice", cafe.Quick, 822_500)
+		g.outerPayday(p)
+		equal(t, "until a payday", cafe.Quick, cafe.Worth*quickPercent/100)
+	}
+
+	g, p := outThere(t, 2)
+	cafe := p.own("cafe")
+	cafe.Snag = "The regulars are all the seller's cousins."
+	cafe.spoil(152_750, 411_250)
+	p.refresh()
+	ready(g, p)
+	before, cash := cafe.Quick, p.Cash
+	cost := cafe.Ways[1].Cost
+	do(t, g, p, Action{Type: "improve", HoldingID: cafe.ID, Option: 1})
+	do(t, g, p, Action{Type: "quickSale", HoldingID: cafe.ID})
+	equal(t, "nor for having a snag mended", p.Cash, cash-cost+before)
+}

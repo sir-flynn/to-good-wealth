@@ -1,5 +1,6 @@
 import { ornaments } from '../../../../backend/internal/game/content/gifts.json'
-import type { Gift, GiftKind, Player } from '../../net/protocol'
+import type { GameState, Gift, GiftKind, Player } from '../../net/protocol'
+import { roundsToCome } from './closing'
 
 /** What the server calls each, and what it does for whoever keeps it. */
 export const GIFTS: Record<GiftKind, { option: 0 | 1 | 2; name: string; does: string }> = {
@@ -13,18 +14,22 @@ export interface Choice { id: string; name: string }
 /** "A very large swan" */
 const ornamentName = (id?: string) => ornaments.find((ornament) => ornament.id === id)?.name ?? 'Something for the garden'
 
-/** Which one to send, where there is a choice: anywhere they have been and the other has not, or an ornament. */
+/** Which one to send, where there is a choice: anywhere they have been that the other has neither been nor been sent to, or an ornament. */
 export function choicesOf(kind: GiftKind, me: Player, to: Player): Choice[] {
   if (kind === 'garden') return ornaments
   if (kind === 'builder') return []
   const been = new Set(to.stamps.map(({ name }) => name))
+  for (const { answered, place } of to.gifts ?? []) if (!answered && place) been.add(place.name)
   return me.stamps.flatMap(({ name, placeId }) => (placeId && !been.has(name) ? [{ id: placeId, name }] : []))
 }
 
+/** Whether the end is too near for a present to change anybody's points, which the server holds to as well. */
+export const tooLateForStamps = (state: GameState) => roundsToCome(state) < 2
+
 /** What has arrived, for whoever it was sent to. */
-export function giftWords({ kind, place, ornament }: Gift): { what: string; does: string } {
+export function giftWords({ kind, place, ornament }: Gift, late = false): { what: string; does: string } {
   switch (kind) {
-    case 'weekend': return { what: `A weekend at ${place?.name ?? 'a place they love'}`, does: 'It brings a stamp for your passport.' }
+    case 'weekend': return { what: `A weekend at ${place?.name ?? 'a place they love'}`, does: late ? 'It is too near the end for it to bring a stamp, but it was a kind thought.' : 'It brings a stamp for your passport.' }
     case 'builder': return { what: 'The loan of their best builder', does: 'Your next building work cannot overrun.' }
     default: return { what: ornamentName(ornament), does: 'It stands in your garden for everybody to see, and does nothing else.' }
   }

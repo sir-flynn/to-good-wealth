@@ -68,6 +68,11 @@ describe('the sheet for one thing', () => {
     expect(words(sheet({ ...flat, kind: 'business' }))).toContain(buyer)
     for (const kind of ['hotel', 'shares'] as const) expect(words(sheet({ ...flat, kind }))).not.toContain(buyer)
   })
+  it('says that growing a business does not raise a quick sale at once', () => {
+    const wait = 'a quick sale brings in no more for it until you have had a payday'
+    expect(words(sheet({ ...flat, kind: 'business' }))).toContain(wait)
+    expect(words(sheet(flat))).not.toContain(wait)
+  })
   it('shows only what the server has priced', () => {
     expect(words(sheet({ ...flat, ways: undefined }))).not.toMatch(/Do it|overrun/)
     expect(words(sheet({ ...flat, quick: undefined }))).not.toContain('Sell')

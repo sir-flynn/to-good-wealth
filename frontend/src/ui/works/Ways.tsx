@@ -14,6 +14,7 @@ export function Ways({ holding, ways, state, me, busy, onTake }: Props) {
   return (
     <>
       {builds && <p className={text.quiet}>The scaffolding goes up at once, and the work is finished on your second payday from now.</p>}
+      {holding.kind === 'business' && <p className={text.quiet}>It pays more at once, but a quick sale brings in no more for it until you have had a payday.</p>}
       <ul className={styles.ways}>
         {ways.map((way, i) => {
           const option = i === 0 ? 0 : 1

@@ -101,7 +101,7 @@ type owed struct {
 func (g *Game) becomeKnown(p *Player) {
 	style, why := p.image()
 	about := content().publicity.Styles[style]
-	p.Fame = &Fame{Reputation: startReputation - p.markAgainst(), Style: style, Name: about.Name, About: about.About, Why: why, Since: g.state.TurnNo, Past: []Appearance{}}
+	p.Fame = &Fame{Reputation: startReputation - p.markAgainst() + p.jobs.goodName, Style: style, Name: about.Name, About: about.About, Why: why, Since: g.state.TurnNo, Past: []Appearance{}}
 	g.log(p.ID, fmt.Sprintf("People know who %s is now. Reputation starts at %d.", p.Name, p.Fame.Reputation))
 }
 
@@ -149,7 +149,7 @@ func (g *Game) invite(p *Player, space *Space) {
 }
 
 func (c *Card) unanswered() bool {
-	return c.Publicity != nil && c.Publicity.Outcome == nil || c.Craze != nil && c.Craze.Outcome == nil
+	return c.Publicity != nil && c.Publicity.Outcome == nil || c.Craze != nil && c.Craze.Outcome == nil || c.Repair != nil && c.Repair.Outcome == nil
 }
 
 // markAgainst is what people have not forgotten about somebody by the time they get their dream.
@@ -169,6 +169,8 @@ func (g *Game) answer(p *Player, option int) error {
 		return refuse("they did not ask you")
 	case card.Craze != nil:
 		return g.answerCraze(p, option)
+	case card.Repair != nil:
+		return g.mend(p, option)
 	case option < 0 || option >= len(card.Publicity.Answers):
 		return refuse("choose one of the answers")
 	case !card.Publicity.affordable(option, p.Cash):
@@ -195,6 +197,8 @@ func (g *Game) leaveUnanswered(p *Player) {
 	switch g.state.Card.Kind {
 	case kindCraze:
 		g.stopCraze(p)
+	case kindRepair:
+		g.neglect(p)
 	case kindLetter:
 		g.reply(p, answerLeave)
 	case kindProblem:

@@ -29,6 +29,8 @@ func (g *Game) takeStock(playerID string) {
 		if moved || p.hasDream() {
 			p.Next = g.next(p, p.Relying)
 		}
+		g.offerWays(p)
+		p.Giving = g.giftOffers(p)
 	}
 	g.markDown()
 	g.countDown()

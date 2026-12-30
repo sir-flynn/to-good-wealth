@@ -122,7 +122,7 @@ func owesTenants(_ *Game, p *Player) (int, string) {
 }
 
 func owesStaff(_ *Game, p *Player) (int, string) {
-	n := p.deeds.firms + p.deeds.grown
+	n := p.deeds.firms + p.deeds.grown + p.deeds.enlarged
 	return sized(n, 2, 4), "you bought or grew " + several(n, "business", "businesses")
 }
 

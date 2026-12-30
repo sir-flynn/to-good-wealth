@@ -108,6 +108,7 @@ func (g *Game) RemovePlayer(id string) {
 	leaver := s.Players[i]
 	s.Players = slices.Delete(s.Players, i, i+1)
 	g.freeStakes(id)
+	g.forgetGiver(id)
 	if s.HostID == id {
 		g.passHost()
 	}
