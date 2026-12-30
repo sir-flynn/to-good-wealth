@@ -31,8 +31,8 @@ export function useTurnNews(state: GameState, me: Player): NewsItem[] {
   const { fame, residency, partner } = me
   const event = world ? [{ key: 'world', once: world.phase !== 'over', node: <WorldNews state={state} me={me} world={world} /> }] : []
   const over = world?.phase === 'over' // when what comes next matters more
-  const stage = say('stage', stageNews(state, me), text.note)
   const repeated = isSealed(state) && !lastTurn(state, me) // the same words on every turn from here on
+  const stage = say('stage', stageNews(state, me), text.note).map((item) => ({ ...item, once: !repeated }))
   const rate = say('rate', state.rates && rateNews(state.rates, me), text.body)
   const follows = owes(me) && !me.fixed // the bank's rate, so that a new one changes what they pay
   return [

@@ -229,8 +229,9 @@ type Missed struct {
 	More    int      `json:"more,omitempty"`    // offers passed on for them besides those
 	Settled []string `json:"settled,omitempty"` // who took them to court, in cases that were settled for them
 
-	Reasons []CashMove     `json:"reasons,omitempty"` // why their cash changed, biggest first, once they are back
+	reasons []CashMove     // why their cash changed, biggest first, once they are back. Only Mine sends it
 	changes map[string]int // the same in full, by what it was for
+	told    int            // how much there was to tell when they last came back
 }
 
 type Player struct {
@@ -353,6 +354,7 @@ type Mine struct {
 	Hidden   *Hidden           `json:"hidden,omitempty"`   // what they have not told the Ministry
 	Arrival  string            `json:"arrival,omitempty"`  // on arriving in The Good Life, what they brought that nobody else knows about
 	Letters  int               `json:"letters,omitempty"`  // goes up whenever their letters from the Ministry change. The letters are sent when asked for
+	Reasons  []CashMove        `json:"reasons,omitempty"`  // why their cash changed while they were away, biggest first, once they are back
 }
 
 // Hidden is what a player has not declared, and what owning up with the action "tellMinistry" would cost today.

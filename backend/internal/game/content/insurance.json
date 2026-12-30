@@ -1,10 +1,10 @@
 [
   {"id": "payslip-protector", "kind": "income", "name": "Payslip Protector", "for": "losing your job", "covers": ["redundancy"], "excessPercent": 10, "share": 100, "low": 55, "high": 180,
-    "about": "Pays most of a month's costs if you are made redundant.",
+    "about": "Pays most of what losing your job costs you.",
     "print": "It pays the bills, not your pride. You still miss your turns."},
   {"id": "rainy-day-pay", "kind": "income", "name": "Rainy Day Pay", "for": "losing your job", "covers": ["redundancy"], "share": 50, "low": 55, "high": 180,
-    "about": "Pays half a month's costs if you are made redundant.",
-    "print": "Half an umbrella. The other half of the month is yours to find, and you still miss your turns."},
+    "about": "Pays half of what losing your job costs you.",
+    "print": "Half an umbrella. The other half is yours to find, and you still miss your turns."},
   {"id": "open-all-hours", "kind": "business", "name": "Open All Hours", "for": "a sudden cost at your business", "covers": ["Paid late, again", "The cheque is in the post", "The systems go down", "The new system goes live", "See you in court", "A name very like yours", "An unhappy annual meeting", "Forty questions about the carpet"], "excessPercent": 10, "share": 100, "low": 55, "high": 180,
     "about": "Pays when a business of yours is hit by a sudden cost: late payers, broken systems, lawyers or cross shareholders.",
     "print": "Losing trade to a rival is not covered. Nor is closing down. No insurer is that brave."},

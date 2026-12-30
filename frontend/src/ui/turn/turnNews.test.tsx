@@ -103,4 +103,6 @@ it('never folds what is told only once, however much else there is', () => {
 
 it('still leads with a last turn', () => {
   expect(turn(player(), { closing: { left: 1, sealed: true }, endings: endings(3) }).shown).toContain('This is your last turn')
+  const me = player({ ministry, partner })
+  expect(turn(me, { suits: [suit], closing: { left: 1, sealed: true } }).shown).toContain('This is your last turn')
 })

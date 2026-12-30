@@ -43,7 +43,7 @@ func DefaultLimits() Limits {
 		DreamBurst:    6,
 		DreamsPerS:    1,
 		LettersBurst:  10,
-		LettersPerS:   1,
+		LettersPerS:   0.4, // the page asks again every 3 seconds while it waits
 		MaxStrikes:    50,
 		SendQueue:     32,
 		WriteTimeout:  10 * time.Second,

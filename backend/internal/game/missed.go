@@ -54,24 +54,35 @@ func (m *Missed) note(change int, why string) {
 	m.changes[why] += change
 }
 
+// much grows with everything there is to tell.
+func (m *Missed) much() int {
+	n := m.Turns + len(m.Offers) + m.More + len(m.Settled) + m.Tax
+	if m.VAT {
+		n++
+	}
+	return n
+}
+
 // back settles what somebody is told once they return: the cash they have now, and what moved it most.
 func (m *Missed) back(cash int) {
-	m.After, m.Reasons = cash, nil
+	if m.much() == m.told {
+		return // they only dropped for a moment, and what they have done since is their own
+	}
+	m.told = m.much()
+	m.After, m.reasons = cash, nil
 	for why, change := range m.changes {
 		if change != 0 {
-			m.Reasons = append(m.Reasons, CashMove{Change: change, Why: why})
+			m.reasons = append(m.reasons, CashMove{Change: change, Why: why})
 		}
 	}
 	size := func(c CashMove) int { return max(c.Change, -c.Change) }
-	slices.SortFunc(m.Reasons, func(a, b CashMove) int {
+	slices.SortFunc(m.reasons, func(a, b CashMove) int {
 		return cmp.Or(cmp.Compare(size(b), size(a)), cmp.Compare(a.Why, b.Why))
 	})
-	m.Reasons = m.Reasons[:min(len(m.Reasons), reasonsNamed)]
+	m.reasons = m.reasons[:min(len(m.reasons), reasonsNamed)]
 }
 
-func (m *Missed) any() bool {
-	return m.VAT || m.Tax > 0 || m.Turns > 0 || len(m.Offers) > 0 || len(m.Settled) > 0
-}
+func (m *Missed) any() bool { return m.much() > 0 }
 
 // PlayFor makes the neutral move for a person who is not making their own. If they are away, it is noted for when they are back.
 func (g *Game) PlayFor(id string) error {

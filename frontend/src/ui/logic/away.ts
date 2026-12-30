@@ -1,5 +1,5 @@
 import { money } from '../../net/money'
-import type { Missed, Player } from '../../net/protocol'
+import type { CashReason, Missed, Player } from '../../net/protocol'
 import { signedMoney } from './signedMoney'
 import { listOf, plural } from './words'
 
@@ -31,11 +31,11 @@ export function isPlayedFor({ missed }: Player, seconds: number | null): boolean
 }
 
 /** What moved their cash most while they were away: "Mostly that was The boiler (-£4,200) and Payday (+£900)." */
-const whyIt = (reasons: { change: number; why: string }[]) =>
+const whyIt = (reasons: CashReason[]) =>
   reasons.length === 0 ? '' : ` ${reasons.length === 1 ? 'That was' : 'Mostly that was'} ${listOf(reasons.map(({ change, why }) => `${why} (${signedMoney(change)})`))}.`
 
 /** What a player hears when they are back. */
-export function missedNews({ turns, offers, more = 0, settled = [], tax = 0, vat, before, after, reasons = [] }: Missed): string[] {
+export function missedNews({ turns, offers, more = 0, settled = [], tax = 0, vat, before, after }: Missed, reasons: CashReason[] = []): string[] {
   const named = more > 0 ? [...offers, `${more} more`] : offers
   return [
     turns > 0 ? `${plural(turns, 'turn was', 'turns were')} taken for you.` : '',
