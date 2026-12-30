@@ -2,6 +2,7 @@ import type { Player } from '../../net/protocol'
 import { money } from '../../net/money'
 import text from '../common/text.module.css'
 import { creditWorth } from '../logic/credit'
+import { STOPS_AT_DREAM } from '../logic/progress'
 import { PensionResult } from '../pension/PensionResult'
 import { ArrivalNote } from '../relying/ArrivalNote'
 import { ArrivalSummary } from '../works/ArrivalSummary'
@@ -19,6 +20,7 @@ export function EscapeNote({ me }: { me: Player }) {
         </p>
       )}
       <ArrivalSummary me={me} />
+      <p className={text.body}>{STOPS_AT_DREAM}</p>
       {worth && <p className={text.quiet}>{worth} There are no loans out here, so you can stop thinking about it.</p>}
       <ArrivalNote me={me} />
       <PensionResult me={me} />

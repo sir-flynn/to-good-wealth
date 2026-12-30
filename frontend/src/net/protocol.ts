@@ -222,6 +222,7 @@ export interface Missed {
   settled?: string[] // who took them to court, in cases that were settled for them
   tax?: number // sent to the Ministry of Brown Envelopes for them
   vat?: boolean // registered for them
+  reasons?: { change: number; why: string }[] // why their cash changed, biggest first, once they are back. At most 3
 }
 
 export interface Player {
@@ -255,6 +256,7 @@ export interface Player {
   skipTurns: number
   rolled?: number // the last turn on which they rolled for themselves, so had read what was new
   skipWhy?: MissedWhy // while there are turns to miss
+  haggled?: boolean // they have made a seller an offer in this game
   boostTurns: number
   /** Gifts people have yet to remember. Each halves one answer that loses 4 or more, once this player has their dream. */
   goodwill?: number

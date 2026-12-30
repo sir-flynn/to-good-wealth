@@ -7,6 +7,9 @@ import { HeadlineProgress } from './HeadlineProgress'
 import styles from './Headlines.module.css'
 import { Runway } from './Runway'
 
+/** Many people take it for the score, and it is not. */
+const NET_WORTH = 'What you own minus what you owe: what would be left if you sold everything and cleared every debt. It does not get you out of The Grind, and it earns no points. What your things pay you does both.'
+
 interface FigureProps { label: string; value: number; explain?: string }
 
 const Figure = ({ label, value, explain }: FigureProps) => (
@@ -18,19 +21,23 @@ const Figure = ({ label, value, explain }: FigureProps) => (
 
 interface Props { state: GameState; me: Player; onShowDream: () => void }
 
-/** The figures that matter most, and how far there is to go. */
+/** The figures that matter most, and how far there is to go. In The Good Life what each payday brings comes first, since that is what counts. */
 export function Headlines({ state, me, onShowDream }: Props) {
   const inGrind = me.ring === 'inner'
+  const worth = <Figure label="Net worth" value={balanceSheet(state, me).netWorth} explain={NET_WORTH} />
+  const payday = (
+    <Figure
+      label="Left each payday"
+      value={me.finances.cashflow}
+      explain={inGrind ? 'Income minus expenses, and minus anything that goes into your pension. You get it each time you land on or pass a payday.' : 'You get it each time you land on or pass a payday.'}
+    />
+  )
   return (
     <>
       <div className={styles.headlines}>
-        <Figure label="Net worth" value={balanceSheet(state, me).netWorth} explain="What you own minus what you owe: what would be left if you sold everything and cleared every debt." />
+        {inGrind ? worth : payday}
         <Figure label="Cash" value={me.cash} />
-        <Figure
-          label="Left each payday"
-          value={me.finances.cashflow}
-          explain={inGrind ? 'Income minus expenses, and minus anything that goes into your pension. You get it each time you land on or pass a payday.' : 'You get it each time you land on or pass a payday.'}
-        />
+        {inGrind ? payday : worth}
         <HeadlineProgress state={state} me={me} onShowDream={onShowDream} />
       </div>
       <Runway state={state} me={me} />

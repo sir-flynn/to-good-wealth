@@ -125,7 +125,7 @@ func (g *Game) haggle(p *Player, amount int) error {
 		return refuse("choose one of the offers on the card")
 	}
 	h := &Haggle{Asked: card.Price, Offered: amount, Answer: answerFirm}
-	card.Haggle, card.Offers = h, nil
+	card.Haggle, card.Offers, p.Haggled = h, nil, true
 	if !card.Sayso {
 		p.deeds.checks++
 	}
