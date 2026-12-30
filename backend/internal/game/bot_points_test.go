@@ -67,3 +67,13 @@ func TestABotThatDoesNotKnowThePointsStillInvests(t *testing.T) {
 	p.unaware = true
 	equal(t, "ten paydays ahead", g.paydaysLeft(p), botLooksAhead)
 }
+
+func TestABotLooksPastItsDream(t *testing.T) {
+	g, p := outThere(t, 2)
+	fillPassport(p, g.dream(p.DreamID).Stamps)
+	p.Cash = g.dreamToPay(p)
+	equal(t, "nothing left to save for", g.botHorizon(p), 0)
+	equal(t, "but the race goes on", g.paydaysLeft(p), botLooksAhead)
+	p.unaware = true
+	equal(t, "for whoever knows that", g.paydaysLeft(p), 0)
+}

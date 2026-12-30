@@ -14,6 +14,7 @@ const (
 	closeEnough    = 25      // points between the first two as the last lap is called
 	idlePaydays    = 4       // of cash, from which it counts as idle
 	raceRoundsMost = 200     // rounds after which a game counts as never ending
+	movesInATurn   = 200     // after which whoever is playing is going round in circles
 )
 
 // raceTable is one game to be played by bots and measured.
@@ -101,7 +102,7 @@ func playRace(rt raceTable) (raced, error) {
 	if rt.upTo > 0 {
 		g.state.Race.Flag, g.state.Race.Planted, g.state.Race.Walks = noFlag, noFlag, noFlag
 	}
-	w := newRaceWatch(g)
+	w, turn, moves := newRaceWatch(g), 0, 0
 	for g.inPlay() && g.state.Race.Round <= raceRoundsMost && (rt.upTo == 0 || g.state.Race.Round <= rt.upTo) {
 		id := g.Pending()[0]
 		p, k := g.player(id), rt.kinds[id]
@@ -112,6 +113,12 @@ func playRace(rt raceTable) (raced, error) {
 		a := g.BotAction(id)
 		if k.move != nil {
 			a = k.move(g, p, a)
+		}
+		if moves++; g.state.TurnNo != turn {
+			turn, moves = g.state.TurnNo, 0
+		}
+		if moves > movesInATurn {
+			return raced{}, fmt.Errorf("seed %d: %s never stops: %+v", rt.seed, id, a)
 		}
 		w.choice(p, a)
 		round := g.state.Race.Round // the move may end it

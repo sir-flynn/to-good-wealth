@@ -8,7 +8,7 @@ import (
 
 const (
 	freedomPoints  = 10
-	dreamPoints    = 30 // for any dream. Points by price made the cheap ones win half as often as the dear ones
+	dreamPoints    = 20 // for any dream. With 30 a short game was over on the day of the first one, and the second was too far behind to answer it
 	landmarkPoints = 5  // for each part of something built for everybody. The Plain Bill is one
 
 	nameStep      = 10 // of reputation above what everybody starts with, for each step of points

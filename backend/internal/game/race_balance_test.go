@@ -3,8 +3,11 @@
 package game
 
 import (
+	"cmp"
 	"fmt"
+	"maps"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -78,17 +81,46 @@ func TestWhenEveryFlagWouldBeReached(t *testing.T) {
 
 // TestTheRace plays every length at every size of table, and holds them to the figures of the design.
 func TestTheRace(t *testing.T) {
+	all := map[string][]raced{}
+	defer func() { showTogether(t, all) }()
 	eachRace(t, func(t *testing.T, rt raceTable) {
 		for _, length := range chosen("RACE_LENGTH", []string{raceShort, raceNormal, raceLong}) {
 			t.Run(length, func(t *testing.T) {
 				rt.length = length
 				games := playRaces(t, racesOf(rt, setting("RACE_GAMES", raceFirstSize*rt.players)))
+				start := fmt.Sprintf("%s, running start %v", length, rt.headStart)
+				all[start] = append(all[start], games...)
 				if missed := show(t, figures(games, length)); len(missed) > 0 {
 					t.Errorf("not where they are meant to be: %s", strings.Join(missed, "; "))
 				}
 			})
 		}
 	})
+}
+
+// showTogether gives how often each job and each kind of dream won over every size of table. One size alone has too few games to tell a job
+// that is unfair from one that was unlucky.
+func showTogether(t *testing.T, all map[string][]raced) {
+	t.Helper()
+	for _, start := range slices.Sorted(maps.Keys(all)) {
+		jobs, wants := map[string]*winShare{}, map[terms]*winShare{}
+		for _, g := range all[start] {
+			for _, r := range g.racers {
+				add(jobs, r.job, g, r.id)
+				add(wants, r.terms, g, r.id)
+			}
+		}
+		ratio, best, worst, noise := unfairness(jobs, 0)
+		t.Logf("%s: jobs, all sizes together: %.2fx, give or take %.2f (best %s, worst %s)", start, ratio, 2*noise*ratio, best, worst)
+		for _, job := range slices.SortedFunc(maps.Keys(jobs), func(a, b string) int { return cmp.Compare(jobs[b].rate(), jobs[a].rate()) }) {
+			t.Logf("  %-26s %.2fx its share of %d", job, jobs[job].rate(), jobs[job].of)
+		}
+		ratio, _, _, noise = unfairness(wants, 0)
+		t.Logf("%s: dreams, all sizes together: %.2fx, give or take %.2f", start, ratio, 2*noise*ratio)
+		for _, d := range slices.SortedFunc(maps.Keys(wants), func(a, b terms) int { return a.price - b.price }) {
+			t.Logf("  %s and %2d stamps %.2fx its share", pounds(d.price), d.stamps, wants[d].rate())
+		}
+	}
 }
 
 // TestNoWayOfPlayingWinsTooOften has one bot at a table play in a way of its own while the others play as they always do.

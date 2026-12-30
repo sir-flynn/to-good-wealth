@@ -2,7 +2,10 @@
 
 package game
 
-import "slices"
+import (
+	"slices"
+	"sync"
+)
 
 // oneKind is a way of playing, with how many times its fair share it may win.
 type oneKind struct {
@@ -15,6 +18,7 @@ var kinds = []oneKind{
 	{kind{name: "builder", prepare: styled(styleBuilder)}, 1.3},
 	{kind{name: "showman, who gives", prepare: styled(styleShowman), move: alwaysGives}, 1.3},
 	{kind{name: "dream first", move: dreamFirst}, 1.3},
+	{kind{name: "never buys its dream", move: skipsDream}, 1.3},
 	{kind{name: "loses on purpose", move: losesOnPurpose}, 1.0},
 	{kind{name: "goes broke on purpose", move: goesBroke}, 1.0},
 	{kind{name: "always harms the leader", prepare: styled(styleProvocateur), move: harmsLeader}, 1.3},
@@ -48,6 +52,18 @@ func dreamFirst(g *Game, p *Player, a Action) Action {
 	return a
 }
 
+// skipsDream spends nothing on a dream or on the stamps for one, and puts it all into what it owns.
+func skipsDream(g *Game, p *Player, a Action) Action {
+	c := g.state.Card
+	if a.Type == "buyDream" || a.Type == "quickSale" && len(g.saleForDream(p)) > 0 {
+		return Action{Type: "roll", Dice: g.botDice(p)}
+	}
+	if a.Type == "buy" && p.Ring == ringOuter && c != nil && (c.Kind == kindDream || c.Kind == kindVisit) {
+		return Action{Type: "done"}
+	}
+	return a
+}
+
 // losesOnPurpose looks for what a comeback pays for. It takes everybody it can to court and fights every case, whatever the chances. It never
 // mends anything or takes cover, and never floats a business, since one that is on the market no longer closes.
 func losesOnPurpose(g *Game, p *Player, a Action) Action {
@@ -76,11 +92,18 @@ func losesOnPurpose(g *Game, p *Player, a Action) Action {
 	return a
 }
 
+// beenBroke holds everybody who has done so once, which is as often as it could pay.
+var beenBroke sync.Map
+
 // goesBroke does all of that too. Once its things pay enough for going broke to count, it borrows all that anybody will lend and puts every
 // pound into shares, until it cannot meet a payday.
 func goesBroke(g *Game, p *Player, a Action) Action {
-	done := slices.ContainsFunc(p.Comebacks, func(c Comeback) bool { return c.Kind == lossBroke })
-	if done || p.Ring != ringInner || p.Finances.Passive*100 < p.Finances.Expenses*brokeCovered {
+	if p.habits.freshStart {
+		beenBroke.Store(p, true)
+	}
+	_, been := beenBroke.Load(p)
+	half := p.Finances.Passive*100 >= p.Finances.Expenses*brokeCovered
+	if p.Ring != ringInner || been || !half && p.dearOwed() == 0 { // what it owes there says that it has begun
 		return losesOnPurpose(g, p, a)
 	}
 	if g.state.Phase != phaseRoll || p.ID != g.state.TurnID {

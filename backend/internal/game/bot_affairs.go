@@ -12,7 +12,7 @@ const (
 	botBetsOther       = 10
 	botMostBets        = 2
 
-	botLooksAhead = 10 // paydays, once it has its dream
+	botLooksAhead = 10 // paydays at least, until the last lap
 )
 
 // botAffairs answers the cards that The Good Life deals: a big deal, a company with an offer to make, or an evening at the casino.
@@ -39,8 +39,9 @@ func (g *Game) paysBack(p *Player, cost, cashflow int) bool {
 	return cost <= g.botSpare(p) && cashflow*g.paydaysLeft(p) > cost && !g.putsOffDream(p, cost)
 }
 
-// paydaysLeft is how many more paydays a bot counts on: up to its dream, and then a good few, since nobody knows when the flag will be
-// reached. Once it has been, there is about one more, and on the last turn none.
+// paydaysLeft is how many more paydays a bot counts on. The race goes on after its dream, and nobody knows when the flag will be reached, so
+// that is a good few even when the dream is near. One that does not know what brings points thinks no further than its dream until it has
+// it. Once the flag has been reached there is about one more, and on the last turn none.
 func (g *Game) paydaysLeft(p *Player) int {
 	c := g.state.Closing
 	switch {
@@ -50,8 +51,10 @@ func (g *Game) paydaysLeft(p *Player) int {
 		return min(c.Left-1, g.botHorizon(p))
 	case p.hasDream():
 		return botLooksAhead
+	case p.unaware:
+		return g.botHorizon(p)
 	}
-	return g.botHorizon(p)
+	return max(botLooksAhead, g.botHorizon(p))
 }
 
 // botBigDeal reads the words, haggles by the clue, and has a survey done only where the words worry it and the answer would settle it.

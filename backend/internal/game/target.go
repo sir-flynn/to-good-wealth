@@ -20,15 +20,16 @@ type course struct{ flag, walks int }
 // courses are for 2, 3, 4, 5 and 6 players.
 //
 // The flags are for the points there are today. Quarters and landmarks will bring more, and then they have to be chosen again. They were
-// chosen from games that no flag ended, 1,200 for each size of table: the walk begins where the slowest twentieth of them were still going.
+// chosen from games that no flag ended, 1,200 for each size of table but five, which lies between its neighbours. The walk begins where the
+// slowest twentieth of them were still going.
 var courses = map[string][maxPlayers - MinPlayers + 1]course{
-	raceShort:  {{65, 61}, {65, 55}, {65, 51}, {65, 48}, {65, 45}},
-	raceNormal: {{80, 72}, {80, 65}, {80, 61}, {80, 58}, {80, 55}},
-	raceLong:   {{95, 94}, {95, 86}, {95, 83}, {95, 79}, {95, 75}},
+	raceShort:  {{65, 66}, {65, 58}, {65, 54}, {65, 52}, {65, 49}},
+	raceNormal: {{75, 78}, {75, 71}, {75, 66}, {75, 64}, {75, 61}},
+	raceLong:   {{85, 95}, {85, 85}, {85, 80}, {85, 77}, {85, 74}},
 }
 
 // slowerStart is how many rounds later the walk begins where nobody has the running start, since The Grind takes that much longer.
-var slowerStart = [maxPlayers - MinPlayers + 1]int{16, 14, 12, 11, 11}
+var slowerStart = [maxPlayers - MinPlayers + 1]int{17, 13, 12, 11, 10}
 
 // plant puts the flag where it belongs for the length the table has chosen and how many are playing. It is fixed once the game starts.
 func (g *Game) plant() {

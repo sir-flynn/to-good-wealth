@@ -108,9 +108,9 @@ export const SCENES: Scene[] = [
     { show: 'dreamBought', shot: 'castle', words: 'It is yours. Somebody has already lit the fires.', ms: 3800 },
   ],
   [
-    { show: 'dreamBought', shot: 'bay', words: 'First to 80 points calls the last lap.', ms: 1200 },
+    { show: 'dreamBought', shot: 'bay', words: 'First to 75 points calls the last lap.', ms: 1200 },
     { show: 'problem', shot: 'terrace', cut: 'later', table: true, words: 'Five hotels, and only you have the key.', ms: 1800 },
     { show: 'world', shot: 'bay', cut: 'later', words: 'Then nobody anywhere can pay for anything.', ms: 1600 },
-    { show: 'won', shot: 'bay', meanwhile: 'The last round.', words: '80 points to 60. You win.', ms: 2800 },
+    { show: 'won', shot: 'bay', meanwhile: 'The last round.', words: '75 points to 60. You win.', ms: 2800 },
   ],
 ]
