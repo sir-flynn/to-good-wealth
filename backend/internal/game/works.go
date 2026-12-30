@@ -143,9 +143,9 @@ func (g *Game) waysToGrow(p *Player, h *Holding) []Way {
 	if h.Level > 0 {
 		dearer = extendCost
 	}
-	ways := []Way{{Cost: tens(pays * growCost / 100 * dearer / 100), Adds: adds}}
+	ways := []Way{{Cost: tens(pays * growCost / 100 * dearer / 100), Adds: adds + h.lost}}
 	if harm := g.employer(p); harm != nil {
-		ways = append(ways, Way{Cost: tens(pays * hireCost / 100 * dearer / 100), Adds: adds, Harms: harm})
+		ways = append(ways, Way{Cost: tens(pays * hireCost / 100 * dearer / 100), Adds: adds + h.lost, Harms: harm})
 	}
 	return ways
 }

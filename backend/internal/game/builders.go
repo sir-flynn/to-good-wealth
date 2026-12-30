@@ -81,12 +81,21 @@ func (g *Game) finishWorks(p *Player, h *Holding) {
 	g.tellOf(p, *h, Happening{Kind: saysWorksDone, Space: h.Space, Level: h.Level})
 }
 
-// grow makes a business bigger at once, as a company card does.
+// grow makes a business bigger at once, as a company card does, and puts right whatever was wrong with it. One that is already as big as
+// it can be is only put right.
 func (g *Game) grow(p *Player, h *Holding, way Way) {
+	better := way.Adds - h.lost // the rest of what was promised is only what it had stopped paying
+	h.putRight()
+	h.Cashflow += better
+	h.Worth += better * paydaysOfWorth
+	if h.Level >= topLevel {
+		p.pay(-way.Cost, "Putting "+h.Name+" right")
+		g.log(p.ID, fmt.Sprintf("%s had %s put right, for %s.", p.Name, h.Name, pounds(way.Cost)))
+		g.tellOf(p, *h, Happening{Kind: saysMended})
+		return
+	}
 	p.pay(-way.Cost, "Growing "+h.Name)
-	h.Cashflow += way.Adds
-	h.Worth = h.value() + way.Adds*paydaysOfWorth
-	h.Price += way.Adds * paydaysOfWorth
+	h.Price += better * paydaysOfWorth
 	h.Level++
 	h.Stage = max(h.Stage, stageGrowing)
 	p.deeds.enlarged++

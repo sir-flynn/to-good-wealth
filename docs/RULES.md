@@ -193,7 +193,7 @@ what it `adds` to every payday, the `risk` of overrunning and who it `harms`. Co
 
 - **Property and hotels**: one job at a time. It is finished on the second payday after it began, and its worth goes up by five times what was added. Halfway, on the first of them, it may overrun, which costs half as much again.
   Somebody who cannot pay that has the work stopped half finished (`stopped`), until `improve` pays what is still needed (`cost`). It is then finished on the next payday, for certain, and meanwhile something else may be started.
-- **A business** grows at once. A start-up that grows is a growing company from then on, and no longer closes.
+- **A business** grows at once. A start-up that grows is a growing company from then on, and no longer closes. Growing also mends a snag (`snag`), and gives back everything the business had lost to it.
 - **Two levels** (`level`) for each thing. The second costs a quarter more, and overruns 10 points more often.
 - **For less** always lands on somebody, who is named before the choice: the owner of the nearest hotel round the ring, or else the next player round the table with a property. For a business it is the next with a business.
   Nobody can aim it, and the same rival cannot be harmed again for 3 rounds. With nobody to harm, there is no cheap way. Players in The Grind are never touched.

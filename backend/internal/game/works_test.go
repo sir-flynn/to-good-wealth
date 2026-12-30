@@ -434,3 +434,32 @@ func TestBotsLiveTheGoodLife(t *testing.T) {
 		}
 	}
 }
+
+// A business can have a snag too. Growing it takes that away once, and no number of presses makes it bigger than it can be.
+func TestGrowingMendsASnagOnce(t *testing.T) {
+	for _, level := range []int{0, topLevel} {
+		g, p := outThere(t, 2)
+		cafe := p.own("cafe")
+		cafe.Level, cafe.Snag = level, "The regulars are all the seller's cousins."
+		cafe.spoil(235_000*65/100, 1_175_000*35/100)
+		p.refresh()
+		p.Cash = 50_000_000
+		ready(g, p)
+		pays, worth, extra := 235_000, 1_175_000, 117_500
+		if level == topLevel {
+			extra = 0
+		}
+		equal(t, "adds what was lost, and what is new", cafe.Ways[0].Adds, 152_750+extra)
+		do(t, g, p, Action{Type: "improve", HoldingID: cafe.ID})
+		equal(t, "pays", cafe.Cashflow, pays+extra)
+		equal(t, "worth", cafe.Worth, worth+5*extra)
+		equal(t, "snag", cafe.Snag, "")
+		equal(t, "only growing counts as growing", p.deeds.enlarged, min(1, extra))
+		checkWorks(t, g, p)
+		for len(cafe.Ways) > 0 {
+			do(t, g, p, Action{Type: "improve", HoldingID: cafe.ID})
+			checkWorks(t, g, p)
+		}
+		refused(t, g.Apply(p.ID, Action{Type: "improve", HoldingID: cafe.ID}))
+	}
+}
