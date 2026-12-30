@@ -24,6 +24,7 @@ func (g *Game) escapeIfFree(p *Player) {
 // they borrowed comes out of it. Somebody who walks out by the open door gets at least so much that day, whatever their things pay.
 func (g *Game) crossOver(p *Player, atLeast int) {
 	p.deeds.kinds = p.kindsOwned()
+	vatOwed, aboutVAT := p.leaveVAT()
 	p.Cover = p.paidUpCover()
 	g.endCover(p)
 	g.endStay(p, stayEscaped)
@@ -40,7 +41,8 @@ func (g *Game) crossOver(p *Player, atLeast int) {
 	first := max(p.OuterIncome, atLeast)
 	p.pay(first, "First payday in The Good Life")
 	g.settleLoans(p, first)
-	g.settleTax(p)
+	g.settleTax(p, vatOwed)
+	p.Carried.VAT = aboutVAT
 	p.leaveCar()
 	p.refresh()
 	if p.kept != nil {
@@ -155,7 +157,7 @@ func (p *Player) refreshOuter() {
 	p.Scale = max(leastScale, p.Scale, p.OuterIncome)
 	bill := p.hotelBill()
 	p.Finances = Finances{Passive: p.OuterIncome, Income: p.OuterIncome, Expenses: bill, Cashflow: p.OuterIncome - bill}
-	p.Remortgages = nil
+	p.Remortgages, p.VAT = nil, nil
 	p.refreshDear()
 }
 

@@ -100,7 +100,7 @@
   {
     "kind": "business", "class": "laundrette", "title": "A hotel laundry",
     "price": 1100000, "down": 250000, "cashflow": 58000,
-    "sound": "It washes the sheets of eleven hotels. The longest contract has outlasted two of the hotels.",
+    "sound": "It washes the sheets of eleven hotels, at so much plus VAT, which they claim back. The longest contract has outlasted two of the hotels.",
     "snag": "It has washed the sheets of eleven hotels for nine years. All eleven contracts end on Friday, and nobody has rung about Monday.",
     "wrong": "Eight of the eleven hotels have bought a washing machine."
   },
@@ -157,8 +157,8 @@
     "kind": "business", "class": "laundrette", "title": "Eleven laundrettes in one town",
     "price": 900000, "down": 200000, "cashflow": 48000,
     "sound": "The flats there are too small for a washing machine. An aunt counts the takings every Friday, and misses nothing.",
-    "snag": "The takings from all eleven are written in one notebook, and the notebook has just been through the wash.",
-    "wrong": "The bank had its own figures. They came to about a third of what was said."
+    "snag": "The takings from all eleven are written in one notebook. The seller marks the page with a brown envelope, and has never run out of them.",
+    "wrong": "The VAT had not been paid for two years. Part of the money in every till was never the seller's."
   },
   {
     "kind": "business", "class": "cafe", "title": "A garden cafe with peacocks",

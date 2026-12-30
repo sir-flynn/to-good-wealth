@@ -25,6 +25,7 @@
   {"kind": "business", "class": "vending round", "title": "Vending round", "body": "Ten machines and a key ring that ruins your pockets.", "price": 14000, "down": 4500, "cashflow": 410},
   {"kind": "business", "class": "online shop", "title": "Dog bandana shop", "body": "Online only. The models work for biscuits.", "price": 5000, "down": 2500, "cashflow": 230},
   {"kind": "business", "class": "online shop", "title": "Spreadsheet templates", "body": "Someone has to enjoy this. They already made them, you just sell them.", "price": 3000, "down": 1200, "cashflow": 120},
+  {"kind": "business", "class": "online shop", "title": "Small pyjamas", "body": "Children's pyjamas, posted overnight. Every customer is asleep before they can complain.", "price": 4500, "down": 2000, "cashflow": 190},
   {"kind": "business", "class": "food truck", "title": "Toastie trailer", "body": "Cheese, bread, a queue. There is not much more to know.", "price": 12000, "down": 4000, "cashflow": 380},
   {"kind": "property", "class": "flat", "title": "Off-plan flat", "body": "Beautifully drawn. There is a tree in the picture that is not in the car park.", "price": 110000, "worth": 90000, "down": 6000, "cashflow": -90},
   {"kind": "property", "class": "flat", "title": "Flat with a service charge", "body": "The lift, the lobby and the lawyer are all extra. They are always extra.", "price": 74000, "worth": 58000, "down": 4000, "cashflow": -60},

@@ -36,6 +36,16 @@ type taxFacts struct {
 	SendBy           taxFact `json:"sendBy"`
 	RecordYears      taxFact `json:"recordYears"`
 	EstimateYears    taxFact `json:"estimateYears"`
+
+	VATLine     taxFact `json:"vatLine"`
+	VATLeave    taxFact `json:"vatLeave"`
+	VATRate     taxFact `json:"vatRate"`
+	VATTell     taxFact `json:"vatTell"`
+	VATTold     taxFact `json:"vatTold"`
+	VATKnew     taxFact `json:"vatKnew"`
+	VATHidden   taxFact `json:"vatHidden"`
+	VATGoods    taxFact `json:"vatGoods"`
+	VATServices taxFact `json:"vatServices"`
 }
 
 type taxContent struct {
@@ -122,6 +132,10 @@ func (m *Ministry) taxOn(untaxed int) int { return max(0, untaxed-m.Free) * m.Ra
 func (p *Player) readPost() {
 	if p.Ministry != nil {
 		p.Ministry.News = nil
+	}
+	if p.till.news != nil {
+		p.till.news = nil
+		p.refresh()
 	}
 	if p.Car != nil && !p.Car.Ticking {
 		p.Car = nil
@@ -229,6 +243,13 @@ func (p *Player) spread(more int) int {
 
 // payOverTime uses what was set aside, and turns the rest into a loan from the Ministry at a payment fixed today.
 func (g *Game) payOverTime(p *Player, tax int) {
+	owed := g.payOff(p, tax)
+	g.log(p.ID, fmt.Sprintf("%s sent a tax return, and asked for time to pay %s.", p.Name, pounds(owed)))
+	g.tell(Happening{Kind: saysTaxPaid, PlayerID: p.ID, Amount: tax})
+}
+
+// payOff uses the pot and puts the rest with whatever they are paying off already. It returns what that comes to.
+func (g *Game) payOff(p *Player, tax int) int {
 	m := p.Ministry
 	owed := p.spread(tax - m.Pot)
 	m.Pot = 0
@@ -236,8 +257,7 @@ func (g *Game) payOverTime(p *Player, tax int) {
 	p.dropLoan(taxLoanID)
 	p.Loans = append(p.Loans, Loan{ID: taxLoanID, Name: "Ministry of Brown Envelopes", Balance: owed, Payment: g.instalment(owed)})
 	p.refresh()
-	g.log(p.ID, fmt.Sprintf("%s sent a tax return, and asked for time to pay %s.", p.Name, pounds(owed)))
-	g.tell(Happening{Kind: saysTaxPaid, PlayerID: p.ID, Amount: tax})
+	return owed
 }
 
 // payInstalment takes a payday's share off what is owed. The payment itself is among their expenses.
@@ -254,12 +274,12 @@ func (p *Player) payInstalment() {
 
 // settleTax closes the file as a player leaves The Grind. All of it comes out of what they set aside and then their first payday, and
 // anything left in the pot is theirs. What neither can cover is let go, as it is with a loan.
-func (g *Game) settleTax(p *Player) {
+func (g *Game) settleTax(p *Player, vat int) {
 	m := p.Ministry
 	if m == nil {
 		return
 	}
-	if owed := min(m.owed(), m.Pot+max(0, p.Cash)); owed > 0 {
+	if owed := min(m.owed()+vat, m.Pot+max(0, p.Cash)); owed > 0 {
 		p.payTax(owed)
 		p.Carried.Tax = owed
 		g.logTax(p, owed)

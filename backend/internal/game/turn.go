@@ -107,6 +107,8 @@ func (g *Game) apply(playerID string, a Action) error {
 		return g.setAside(p, a.Option)
 	case "sendReturn":
 		return g.sendLate(p, a.Option)
+	case "registerVat":
+		return g.registerLate(p, a.Option)
 	case "improve":
 		return g.improve(p, a.HoldingID, a.Option)
 	case "quickSale":
@@ -225,7 +227,7 @@ func (g *Game) done(p *Player) error {
 func (g *Game) stopWaitingFor(id string) {
 	s := &g.state
 	s.Waiting = slices.DeleteFunc(s.Waiting, func(w string) bool { return w == id })
-	if len(s.Waiting) == 0 && !g.askForReturn(g.player(s.TurnID)) && !g.askLast() {
+	if len(s.Waiting) == 0 && !g.askForReturn(g.player(s.TurnID)) && !g.askAboutVAT(g.player(s.TurnID)) && !g.askLast() {
 		g.beginTurn(g.indexOf(s.TurnID) + 1)
 	}
 }
@@ -237,6 +239,7 @@ func (g *Game) show(p *Player, card Card) {
 	g.meetSeller(&card)
 	g.sellerHasHeard(p, &card)
 	card.Lifts = g.lifts(p, &card)
+	card.Trade = p.tradeOn(&card)
 	g.quote(&card)
 	s.Card, s.Phase, s.Waiting = &card, phaseCard, []string{p.ID}
 	p.seeBuyer(&card)

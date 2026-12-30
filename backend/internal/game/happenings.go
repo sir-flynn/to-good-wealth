@@ -48,6 +48,7 @@ const (
 	saysTaxLetter     = "tax-letter"     // Result is real, refund or, once it has been found out, false; Amount for the first two
 	saysTaxLate       = "tax-late"       //
 	saysTaxPaid       = "tax-paid"       // Amount
+	saysVATRegistered = "vat-registered" // Amount is what it cost to have left it late, if they did
 )
 
 const (

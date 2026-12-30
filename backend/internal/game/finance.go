@@ -14,9 +14,13 @@ func (p *Player) refresh() {
 		p.refreshOuter()
 		return
 	}
+	p.refreshVAT()
 	f := Finances{Expenses: p.Tax + p.Living + p.Children*p.PerChild + p.partnerCosts()}
 	for _, h := range p.Holdings {
 		f.Passive += h.Cashflow
+	}
+	if p.till.unpaid() {
+		f.Passive -= p.vatMissed() // it is in the till, but was never theirs, so it gets nobody out of The Grind. See monthOfVAT
 	}
 	for i, l := range p.Loans {
 		p.Loans[i].Payment, _ = p.repriced(l, p.Rate)
@@ -174,10 +178,11 @@ func (g *Game) freshStartIfSunk(p *Player) {
 	p.SkipTurns, p.SkipWhy = turnsMissed, missesFreshStart
 	p.habits = habits{freshStart: true}
 	if m := p.Ministry; m != nil {
-		fresh.Pot, fresh.Tax = m.Pot, p.spread(m.owed())
+		fresh.Pot, fresh.Tax = m.Pot, p.spread(m.owed()+p.till.late.owed())
 	}
 	p.dropLoan(taxLoanID)
 	p.Ministry.startAgain()
+	p.till.startAgain()
 	p.refresh()
 	if throw := g.throwBy(p); throw != nil {
 		throw.Borrowed, throw.FreshStart = 0, fresh

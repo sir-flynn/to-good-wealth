@@ -12,5 +12,14 @@
   "tellBy": {"value": 5, "what": "October, to say that a return is needed for the year before", "page": "https://www.gov.uk/register-for-self-assessment", "checked": "2026-12-30"},
   "sendBy": {"value": 31, "what": "January, to send a return online and to pay", "page": "https://www.gov.uk/self-assessment-tax-returns/deadlines", "checked": "2026-12-30"},
   "recordYears": {"value": 5, "what": "Years after the 31 January deadline to keep business records", "page": "https://www.gov.uk/self-employed-records/how-long-to-keep-your-records", "checked": "2026-12-30"},
-  "estimateYears": {"value": 3, "what": "Years in which the office may work out the tax itself where no return comes", "page": "https://www.gov.uk/hmrc-internal-manuals/self-assessment-legal-framework/salf209", "checked": "2026-12-30"}
+  "estimateYears": {"value": 3, "what": "Years in which the office may work out the tax itself where no return comes", "page": "https://www.gov.uk/hmrc-internal-manuals/self-assessment-legal-framework/salf209", "checked": "2026-12-30"},
+  "vatLine": {"value": 90000, "what": "Pounds of taxable turnover in any 12 months, past which a business has to register for VAT", "page": "https://www.gov.uk/register-for-vat", "checked": "2026-12-30"},
+  "vatLeave": {"value": 88000, "what": "Pounds of taxable turnover, below which a business may ask to leave. Nobody does in the game", "page": "https://www.gov.uk/register-for-vat/print", "checked": "2026-12-30"},
+  "vatRate": {"value": 20, "what": "Percent, on most goods and services. Most food and children's clothes are zero-rated", "page": "https://www.gov.uk/vat-rates", "checked": "2026-12-30"},
+  "vatTell": {"value": 30, "what": "Days from the end of the month in which the line was passed, to register", "page": "https://www.gov.uk/register-for-vat", "checked": "2026-12-30"},
+  "vatTold": {"value": 20, "what": "Percent of the VAT, the least penalty for knowing and not registering, where the office is told before it asks", "page": "https://www.gov.uk/hmrc-internal-manuals/compliance-handbook/ch73200", "checked": "2026-12-30"},
+  "vatKnew": {"value": 70, "what": "Percent of the VAT, the most for knowing and not registering", "page": "https://www.gov.uk/hmrc-internal-manuals/compliance-handbook/ch73200", "checked": "2026-12-30"},
+  "vatHidden": {"value": 100, "what": "Percent of the VAT, the most for knowing and hiding it", "page": "https://www.gov.uk/hmrc-internal-manuals/compliance-handbook/ch73200", "checked": "2026-12-30"},
+  "vatGoods": {"value": 4, "what": "Years before registering, for reclaiming the VAT on goods that are still there", "page": "https://www.gov.uk/charge-reclaim-record-vat/reclaim-vat-business-expenses", "checked": "2026-12-30"},
+  "vatServices": {"value": 6, "what": "Months before registering, for reclaiming the VAT on services", "page": "https://www.gov.uk/charge-reclaim-record-vat/reclaim-vat-business-expenses", "checked": "2026-12-30"}
 }

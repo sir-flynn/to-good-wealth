@@ -75,7 +75,7 @@ func (g *Game) landCompany(p *Player) {
 	}
 	h := &p.Holdings[owned[g.rng.IntN(len(owned))]]
 	event := g.decks.company[h.Stage].draw()
-	for event.Effect == effectFloat && h.Snag != "" { // nobody would buy in until it is mended
+	for event.Effect == effectFloat && h.Snag != "" || event.Effect == effectGrow && p.till.small > 0 { // nobody would buy in until it is mended, and somebody staying small has said no
 		event = g.decks.company[h.Stage].draw()
 	}
 	card := Card{Kind: kindCompany, Title: event.Title, Body: event.Body, About: h.Name, HoldingID: h.ID, Effect: event.Effect, Stage: h.Stage}

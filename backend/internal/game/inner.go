@@ -33,6 +33,7 @@ func (g *Game) innerPayday(p *Player) int {
 		g.charge(p, -flow, "Short payday")
 	}
 	g.monthOfTax(p, flow)
+	g.monthOfVAT(p)
 	return flow
 }
 
