@@ -86,10 +86,20 @@ func do(t *testing.T, g *Game, p *Player, a Action) {
 	must(t, g.Apply(p.ID, a))
 }
 
-// sendOut moves a player to The Good Life with the given cash and a 100,000 payday.
+// sendOut moves a player to The Good Life with the given cash and nothing but a pension, which pays 100,000 every payday.
 func sendOut(p *Player, cash int) {
-	p.Ring, p.Pos, p.Cash, p.OuterIncome = ringOuter, 0, cash, 100_000
+	p.Ring, p.Pos, p.Cash = ringOuter, 0, cash
+	p.Pension = Pension{Pot: 100_000 / pensionScale}
 	p.Holdings, p.Loans = []Holding{}, []Loan{}
+	p.refresh()
+}
+
+// ownHotels gives a player this many hotels, and no others. They bring in nothing, so that the sums stay easy.
+func ownHotels(p *Player, n int) {
+	p.Holdings = slices.DeleteFunc(p.Holdings, func(h Holding) bool { return h.Kind == kindHotel })
+	for i := range n {
+		p.Holdings = append(p.Holdings, Holding{ID: fmt.Sprintf("hotel-test-%d", i), Kind: kindHotel, Name: "A hotel", Qty: 1})
+	}
 	p.refresh()
 }
 

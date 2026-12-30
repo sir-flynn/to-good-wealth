@@ -11,10 +11,7 @@ func (p *Player) refresh() {
 		p.Partner.Wedding, p.Partner.Monthly = p.weddingCost(), p.partnerCosts()
 	}
 	if p.Ring == ringOuter {
-		bill := p.hotelBill()
-		p.Remortgages = nil
-		p.refreshDear()
-		p.Finances = Finances{Passive: p.OuterIncome, Income: p.OuterIncome, Expenses: bill, Cashflow: p.OuterIncome - bill}
+		p.refreshOuter()
 		return
 	}
 	f := Finances{Expenses: p.Tax + p.Living + p.Children*p.PerChild + p.partnerCosts()}

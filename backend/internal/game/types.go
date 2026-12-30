@@ -61,7 +61,7 @@ type Holding struct {
 	Class    string `json:"class"`
 	Name     string `json:"name"`
 	Price    int    `json:"price"`
-	Worth    int    `json:"worth,omitempty"` // what buyers base their offers on; for a listed company, today's share price
+	Worth    int    `json:"worth,omitempty"` // what buyers base their offers on; for a listed company, or any shares in The Good Life, today's share price
 	Mortgage int    `json:"mortgage"`
 	Cashflow int    `json:"cashflow"`
 	Qty      int    `json:"qty"`
@@ -174,7 +174,7 @@ type Finances struct {
 	Pension  int `json:"pension,omitempty"` // put away each payday, and already taken off Cashflow
 }
 
-// Pension is a pot locked away until its owner leaves The Grind.
+// Pension is a pot locked away until its owner leaves The Grind. From then on it pays them every payday.
 type Pension struct {
 	Rate     int    `json:"rate"` // percent of salary
 	Pot      int    `json:"pot"`
@@ -183,7 +183,7 @@ type Pension struct {
 	Years    int    `json:"years"`  // paydays so far; each counts as a year for the pot
 	Growth   int    `json:"growth"` // percent, in the latest year
 	News     string `json:"news,omitempty"`
-	// Once it has paid out: what it paid, and what the same years would have paid with an earlier or a later start.
+	// In The Good Life: what it pays each payday, and what the same years would have paid with an earlier or a later start.
 	Paid       int `json:"paid,omitempty"`
 	Waited     int `json:"waited,omitempty"` // paydays that went by before the first contribution
 	Sooner     int `json:"sooner,omitempty"`
@@ -235,7 +235,7 @@ type Player struct {
 	SkipWhy     string     `json:"skipWhy,omitempty"` // redundancy or freshStart, while there are turns to miss
 	BoostTurns  int        `json:"boostTurns"`
 	Goodwill    int        `json:"goodwill,omitempty"` // gifts people have yet to remember, one for each answer that loses 4 or more once they are known
-	OuterIncome int        `json:"outerIncome"`
+	OuterIncome int        `json:"outerIncome"`        // each payday in The Good Life: what everything they own pays, and their pension
 	EscapedTurn int        `json:"escapedTurn"`
 	Finances    Finances   `json:"finances"`
 	Insurance   Insurance  `json:"insurance"`
@@ -812,7 +812,7 @@ type Sign struct {
 	Note string `json:"note"`
 }
 
-// Listing is a company anyone in The Grind may invest in. Its reports are the only clue to how it will turn out.
+// Listing is a company anyone may invest in. Its reports are the only clue to how it will turn out.
 type Listing struct {
 	ID      string   `json:"id"`
 	Name    string   `json:"name"`

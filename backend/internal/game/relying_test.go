@@ -18,7 +18,7 @@ func TestHowBigEachGroupIs(t *testing.T) {
 		{groupStaff, func(n int) { p.deeds.firms, p.deeds.grown = n/2, n-n/2 }, []int{0, 1, 2, 2, 3, 3}},
 		{groupSavers, func(n int) { p.deeds.bells = n }, []int{0, 2, 3, 3}},
 		{groupMoney, func(n int) { p.deeds.trusted, p.deeds.backed = n/2, make([]string, n-n/2) }, []int{0, 1, 2, 2, 3, 3}},
-		{groupGuests, func(n int) { p.deeds.stakes = n }, []int{0, 1, 1, 2, 2, 3, 3}},
+		{groupGuests, func(n int) { ownHotels(p, n) }, []int{0, 1, 1, 2, 2, 3, 3}},
 	} {
 		for n, want := range tc.sizes {
 			p.deeds = deeds{}
@@ -187,7 +187,7 @@ func TestEveryPreparationIsRemembered(t *testing.T) {
 	})
 	t.Run("a rate fixed", func(t *testing.T) {
 		g, p := borrower(t)
-		p.deeds.stakes = 3
+		ownHotels(p, 3)
 		smaller(t, g, p, groupGuests, func() { do(t, g, p, Action{Type: "fix"}) })
 	})
 	t.Run("a business insured", func(t *testing.T) {
@@ -215,8 +215,8 @@ func TestEveryPreparationIsRemembered(t *testing.T) {
 			p.refresh()
 			g.escapeIfFree(p)
 			equal(t, "out", p.Ring, ringOuter)
-			p.OuterIncome, p.deeds.stakes = 100_000, 2
-			p.refresh()
+			p.Holdings, p.Pension.Pot = []Holding{}, 100_000/pensionScale
+			ownHotels(p, 2)
 			equal(t, "what the event takes", g.worldCut(p), tc.cost)
 		})
 	}

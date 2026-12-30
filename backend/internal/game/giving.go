@@ -12,10 +12,11 @@ const (
 )
 
 // giftOf is what giving would cost a player today, after tax relief, and what the cause would get. It follows what they earn, not
-// what they have saved, so nobody pays more for having waited.
+// what they have saved, so nobody pays more for having waited. In The Good Life that is the best payday they
+// have had, or somebody who sold everything could give for nothing.
 func giftOf(p *Player) (cost, reaches int) {
 	if p.Ring == ringOuter {
-		reaches = roundTo(p.OuterIncome/2*100/goodLifeNet, 5_000)
+		reaches = roundTo(p.Scale/2*100/goodLifeNet, 5_000)
 		return reaches * goodLifeNet / 100, reaches
 	}
 	reaches = roundTo(p.Salary/10*100/grindNet, 25)

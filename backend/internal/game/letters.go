@@ -61,7 +61,7 @@ func (g *Game) post(p *Player) bool {
 		g.letter.words = chosen.Real
 	}
 	c, cost := content().letters, 0
-	cost, g.letter.saved = g.halved(roundTo(inFull(from.Size, p.OuterIncome)/letterShare, costStep))
+	cost, g.letter.saved = g.halved(roundTo(inFull(from.Size, p.Scale)/letterShare, costStep))
 	g.show(p, Card{Kind: kindLetter, Title: chosen.Title, Body: g.letter.words.Body, Publicity: &Publicity{
 		Answers: []string{c.Right, c.Leave}, Costs: []int{cost, 0},
 		Problem: &Problem{Group: from.Group, Name: from.Name, Size: from.Size, Why: from.Why},
@@ -94,7 +94,7 @@ func (g *Game) reply(p *Player, option int) {
 	}
 	switch {
 	case truth.real && option == answerRight:
-		later := troubleAnswer{Cost: costFull}.price(truth.from.Size, p.OuterIncome)
+		later := troubleAnswer{Cost: costFull}.price(truth.from.Size, p.Scale)
 		out.Because = fmt.Sprintf("That is settled for good. After your dream it would have cost %s.", pounds(later))
 	case truth.real:
 		p.letters[truth.from.Group] = letterLeft

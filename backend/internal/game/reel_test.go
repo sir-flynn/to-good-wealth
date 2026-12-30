@@ -144,9 +144,7 @@ func (r *reel) buyTheDream(t *testing.T, m *moments) {
 	dream := r.dream(r.you.DreamID)
 	for _, pos := range []int{1, 7, 15, 19, 23} {
 		space := &r.state.Outer[pos]
-		space.OwnerID = r.you.ID
-		r.you.deeds.stakes++
-		r.you.OuterIncome += space.Income
+		r.holdStake(r.you, pos)
 		r.you.stamp(placeStamp(space.Place))
 	}
 	for _, pos := range []int{5, 10, 13} {
@@ -156,9 +154,7 @@ func (r *reel) buyTheDream(t *testing.T, m *moments) {
 	sendOut(r.rival, 4_700_000)
 	for _, pos := range []int{3, 11, 17, 27, 31} {
 		space := &r.state.Outer[pos]
-		space.OwnerID = r.rival.ID
-		r.rival.deeds.stakes++
-		r.rival.OuterIncome += space.Income
+		r.holdStake(r.rival, pos)
 		r.rival.stamp(placeStamp(space.Place))
 	}
 	for _, pos := range []int{2, 5, 10, 13, 18, 21, 26, 29} {

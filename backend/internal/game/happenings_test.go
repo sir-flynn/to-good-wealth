@@ -97,7 +97,10 @@ func TestTheBoardIsToldOfAnArrival(t *testing.T) {
 	p := current(g)
 	g.addAsset(p, &Card{Kind: kindBusiness, Title: "A gold mine", Cashflow: 9_000})
 	p.refresh()
+	g.state.Happenings = []Happening{}
 	g.escapeIfFree(p)
+	told(t, g, Happening{Kind: saysCarried, PlayerID: p.ID, HoldingID: p.Holdings[0].ID, Plot: at(0), Shot: shotNone})
+	g.state.Happenings = g.state.Happenings[:1]
 	told(t, g, Happening{Kind: saysArrived, PlayerID: p.ID, Amount: 900_000, Shot: shotAll})
 }
 
@@ -250,7 +253,7 @@ func TestMovesStillToComeArePolitelyRefused(t *testing.T) {
 	before := snapshot(t, g)
 	p := current(g)
 	for _, move := range []string{
-		"improve", "quickSale", "sue", "forgive", "plead", "gift", "receive", "buyDream", "bet", "callTime", "vote", "goNow", "lastChoice", "carryOn", "stopHere",
+		"improve", "sue", "forgive", "plead", "gift", "receive", "buyDream", "bet", "callTime", "vote", "goNow", "lastChoice", "carryOn", "stopHere",
 	} {
 		err := g.Apply(p.ID, Action{Type: move})
 		refused(t, err)

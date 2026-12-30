@@ -30,7 +30,7 @@ func (p *Player) refreshDear() {
 	}
 	if p.Ring == ringOuter {
 		p.Dear.Limit, p.Dear.Room = 0, 0
-		if len(p.Dear.Past) == 0 {
+		if len(p.Dear.Past) == 0 && p.Dear.Now == nil {
 			p.Dear = nil
 		}
 		return
@@ -132,6 +132,13 @@ func (p *Player) tallyDear() {
 	}
 	for i := range p.Holdings {
 		p.brought(&p.Holdings[i], p.Holdings[i].Cashflow)
+	}
+}
+
+// stopFollowing lets go of what the loans bought, on leaving The Grind. Sums out there are too big to set against a loan in here.
+func (p *Player) stopFollowing() {
+	for l := range p.dearLoans() {
+		l.purchases = nil
 	}
 }
 

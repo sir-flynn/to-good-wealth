@@ -128,18 +128,17 @@ func (g *Game) endCraze(p *Player, c lastChoice) {
 	}
 }
 
-// keepCraze makes a business of it, or a bigger payday for somebody who has left The Grind.
+// keepCraze makes a business of it, of a size to suit the ring its owner is in.
 func (g *Game) keepCraze(p *Player, monthly int) {
-	id := g.holdingID()
-	if p.Ring == ringOuter {
-		p.OuterIncome += monthly * outerIncomeMultiple
-	} else {
-		worth := monthly * crazeKeptPrice
-		p.Holdings = append(p.Holdings, Holding{
-			ID: id, Kind: kindBusiness, Class: crazeClass, Name: p.Craze.Name, Price: worth, Worth: worth, Cashflow: monthly, Qty: 1, Plot: p.freePlot(),
-		})
-		g.tellOf(p, *p.holding(id), Happening{Kind: saysDealBought, Amount: worth, Result: "fame"})
+	worth := monthly * crazeKeptPrice
+	h := Holding{
+		ID: g.holdingID(), Kind: kindBusiness, Class: crazeClass, Name: p.Craze.Name, Price: worth, Worth: worth, Cashflow: monthly, Qty: 1, Plot: p.freePlot(),
 	}
+	if p.Ring == ringOuter {
+		h.carry(0)
+	}
+	p.Holdings = append(p.Holdings, h)
+	g.tellOf(p, h, Happening{Kind: saysDealBought, Amount: h.Price, Result: "fame"})
 	p.refresh()
 }
 

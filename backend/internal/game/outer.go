@@ -1,43 +1,11 @@
 package game
 
-import (
-	"fmt"
-)
-
-// escapeIfFree moves a player to The Good Life once their assets cover every outgoing.
-func (g *Game) escapeIfFree(p *Player) {
-	if p.Ring != ringInner || p.Finances.Passive <= p.Finances.Expenses {
-		return
-	}
-	p.deeds.kinds = p.kindsOwned()
-	g.cashOut(p)
-	g.endCover(p)
-	g.endStay(p, stayEscaped)
-	g.payPension(p)
-	p.OuterIncome = p.Finances.Passive * outerIncomeMultiple
-	p.pay(p.OuterIncome, "First payday in The Good Life")
-	g.settleDear(p)
-	p.Ring, p.Pos, p.EscapedTurn = ringOuter, 0, g.state.TurnNo
-	p.Holdings, p.Loans = []Holding{}, []Loan{}
-	p.refresh()
-	g.log(p.ID, fmt.Sprintf("%s has escaped The Grind.", p.Name))
-	g.tell(Happening{Kind: saysArrived, PlayerID: p.ID, Amount: p.OuterIncome})
-}
-
 func (g *Game) moveOuter(p *Player, steps int) {
 	paid := 0
 	for range steps {
 		p.Pos = (p.Pos + 1) % outerSize
-		space := g.state.Outer[p.Pos]
-		if space.Kind == kindPayday {
-			cut := g.worldCut(p)
-			paid = p.Finances.Cashflow - cut
-			p.pay(p.Finances.Cashflow, "Payday")
-			_, why := owesGuests(g, p)
-			g.worldTakes(p, cut, why)
-			g.log(p.ID, fmt.Sprintf("Payday for %s: %s.", p.Name, pounds(paid)))
-			g.monthInHotel(p)
-			g.monthTogether(p)
+		if g.state.Outer[p.Pos].Kind == kindPayday {
+			paid = g.outerPayday(p)
 		}
 		if g.dreamInReach(p) {
 			break
@@ -72,6 +40,9 @@ func (g *Game) landOuter(p *Player, paid int) {
 			return
 		}
 		card := momentCard(kindPayday, "goodPayday")
+		if paid < 0 {
+			card = momentCard(kindPayday, "shortPayday")
+		}
 		card.Cashflow = paid
 		g.show(p, card)
 	case kindVisit:

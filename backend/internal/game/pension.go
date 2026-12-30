@@ -9,10 +9,10 @@ const (
 	pensionMatched = 2 // percent of salary, up to which the employer adds
 	employerAdds   = 3 // pounds for each of the player's
 	pensionMaxRate = 8
-	// pensionScale is what each pound in the pot pays on leaving The Grind, where money comes in bigger sizes: passive income
-	// is paid a hundred times over out there.
-	pensionScale = 50
-	pensionFull  = 25_000 // a pot this size takes no more money and stops growing, so a payout has a limit
+	// pensionScale is what each pound in the pot pays on every payday in The Good Life, where money comes in bigger sizes:
+	// passive income is paid a hundred times over out there.
+	pensionScale = 5
+	pensionFull  = 25_000 // a pot this size takes no more money and stops growing, so what it pays has a limit
 	pensionLater = 5      // paydays of delay that the hindsight imagines
 )
 
@@ -51,7 +51,7 @@ func (g *Game) setPension(p *Player, rate int) error {
 	case p.ID != g.state.TurnID || g.state.Phase == phaseChoose:
 		return refuse("you can only change your pension on your own turn, before rolling or with a card in front of you")
 	case p.Ring != ringInner:
-		return refuse("your pension has already paid out")
+		return refuse("your pension is paying you now")
 	case !slices.Contains(pensionRates, rate):
 		return refuse("choose a share of your salary, up to %d%%", pensionMaxRate)
 	case rate == p.Pension.Rate:
@@ -112,17 +112,14 @@ func replay(years []pensionYear) int {
 	return pot
 }
 
-// payPension hands over the pot as the player leaves The Grind, with what a different start would have made of the same years.
-func (g *Game) payPension(p *Player) {
-	pot := &p.Pension
-	pot.Paid = pot.Pot * pensionScale
-	pot.Rate = 0
+// endPension closes the pot as the player leaves The Grind, with what a different start would have made of the same years. From then on it
+// pays them every payday, for the rest of the game.
+func (g *Game) endPension(p *Player) {
+	p.Pension.Rate = 0
 	g.pensionHindsight(p)
-	if pot.Paid == 0 {
-		return
+	if pays := p.Pension.Pot * pensionScale; pays > 0 {
+		g.log(p.ID, fmt.Sprintf("%s's pension now pays %s every payday.", p.Name, pounds(pays)))
 	}
-	p.pay(pot.Paid, "Pension")
-	g.log(p.ID, fmt.Sprintf("%s's pension paid out %s.", p.Name, pounds(pot.Paid)))
 }
 
 func (g *Game) pensionHindsight(p *Player) {

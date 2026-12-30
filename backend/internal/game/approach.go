@@ -64,7 +64,7 @@ func pick[T any](g *Game, items []T) T { return items[g.rng.IntN(len(items))] }
 // approached sometimes puts a stranger's offer on the table in place of a buyer who wants nothing anybody owns.
 func (g *Game) approached(p *Player, buyer Card) bool {
 	for _, other := range g.state.Players {
-		if slices.ContainsFunc(other.Holdings, buyer.wants) {
+		if buyer.waitsFor(other) {
 			return false
 		}
 	}

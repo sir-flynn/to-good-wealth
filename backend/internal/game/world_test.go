@@ -101,7 +101,8 @@ func TestPaydaysDuringTheEvent(t *testing.T) {
 		{worldArrives, 6, 0, 70_000}, {worldArrives, 9, 0, 70_000}, {worldArrives, 1, 1, 97_500}, {worldArrives, 9, 1, 85_000}, {worldEnds, 4, 0, 100_000},
 	} {
 		g, p := eventAt(t, 2, worldSea, tc.round)
-		p.deeds.stakes, p.deeds.fixes = tc.stakes, tc.fixes
+		p.deeds.fixes = tc.fixes
+		ownHotels(p, tc.stakes)
 		p.Pos = 7
 		g.moveOuter(p, 1)
 		equal(t, "payday", p.Cash, tc.want)
@@ -116,7 +117,8 @@ func TestPaydaysDuringTheEvent(t *testing.T) {
 	g, p := eventAt(t, 2, worldSea, worldArrives)
 	other := after(g, p)
 	sendOut(other, 0)
-	other.deeds.stakes, other.Pos = 2, 7
+	ownHotels(other, 2)
+	other.Pos = 7
 	g.moveOuter(other, 1)
 	equal(t, "with or without a dream", other.Cash, 90_000)
 	equal(t, "and the card says what arrived", g.state.Card.Cashflow == 90_000 || g.state.Card.Kind != kindPayday, true)
@@ -194,7 +196,7 @@ func TestTheLowerPriceIsEnoughToStopFor(t *testing.T) {
 
 func TestTheEventBringsItsOwnProblem(t *testing.T) {
 	g, p := eventAt(t, 2, worldMachines, worldArrives)
-	p.deeds.stakes = 5
+	ownHotels(p, 5)
 	in, _ := firstInLine(p, g.relying(p))
 	before := in.Group
 	p.landings = 1
@@ -218,7 +220,8 @@ func TestHowBigTheEventIsForSomebody(t *testing.T) {
 		stakes, fixes, want int
 		eased               bool
 	}{{1, 0, 1, false}, {1, 1, 1, false}, {3, 0, 2, false}, {3, 1, 1, true}, {5, 1, 2, true}, {9, 0, 3, false}} {
-		p.deeds.stakes, p.deeds.fixes = tc.stakes, tc.fixes
+		p.deeds.fixes = tc.fixes
+		ownHotels(p, tc.stakes)
 		r := g.reached(p)
 		equal(t, "size", r.Size, tc.want)
 		equal(t, "eased", r.Eased != "", tc.eased)
@@ -252,7 +255,8 @@ func TestWhatIsComingKnowsWhenTheEventIs(t *testing.T) {
 		{worldEnds, 1, false, false},
 	} {
 		g, p := eventAt(t, 2, worldCards, tc.round)
-		p.landings, p.deeds.stakes = tc.landings, 1
+		p.landings = tc.landings
+		ownHotels(p, 1)
 		g.state.Phase = phaseRoll
 		if tc.rolled {
 			g.state.Phase, p.landings = phaseCard, tc.landings

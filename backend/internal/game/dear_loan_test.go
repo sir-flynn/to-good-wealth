@@ -203,12 +203,12 @@ func TestLeavingTheGrindRepaysIt(t *testing.T) {
 	p := current(g)
 	g.lendDear(p, 9_000)
 	p.addBankLoan(1_000)
-	p.Holdings = []Holding{{ID: "h", Kind: kindProperty, Name: "Flats", Qty: 1, Cashflow: p.Finances.Expenses + 1}}
+	p.Holdings = []Holding{{ID: "h", Kind: kindProperty, Name: "Flats", Qty: 1, Cashflow: p.Finances.Expenses + 1, Plot: at(0)}}
 	p.refresh()
 	cash := p.Cash
 	g.escapeIfFree(p)
 	equal(t, "ring", p.Ring, ringOuter)
-	equal(t, "cash", p.Cash, cash+p.OuterIncome-9_000)
+	equal(t, "cash", p.Cash, cash+p.OuterIncome-9_000-1_000)
 	equal(t, "how it ended", p.Dear.Past[0].Ended, dearLeft)
 	equal(t, "nothing more on offer", p.Dear.Limit+p.Dear.Room, 0)
 	checkPlayer(t, p)

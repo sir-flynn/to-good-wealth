@@ -21,7 +21,7 @@ func TestEscapeAtStartOfTurn(t *testing.T) {
 	equal(t, "position", p.Pos, 0)
 	equal(t, "income", p.OuterIncome, 200_100)
 	equal(t, "cash", p.Cash, 205_100)
-	equal(t, "holdings", len(p.Holdings), 0)
+	equal(t, "holdings come too", len(p.Holdings), 1)
 	equal(t, "stamps carry over", len(p.Stamps), 1)
 	equal(t, "escaped this turn", p.EscapedTurn, g.state.TurnNo)
 	refused(t, g.Apply(p.ID, Action{Type: "roll", Dice: 1}))

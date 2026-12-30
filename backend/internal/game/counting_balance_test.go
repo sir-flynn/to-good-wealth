@@ -101,7 +101,7 @@ func playCounted(t *testing.T, seed uint64, players int, h habit) countedGame {
 			out.discounted++
 		}
 		if !closing {
-			out.homes, out.firms, out.stakes, out.backed = p.deeds.homes, p.deeds.firms+p.deeds.grown, p.deeds.stakes, len(p.deeds.backed)
+			out.homes, out.firms, out.stakes, out.backed = p.deeds.homes, p.deeds.firms+p.deeds.grown, p.hotels(), len(p.deeds.backed)
 			out.paydays, out.cashNow = p.OuterIncome, p.Cash
 			out.lead = g.state.Scores[0].Total - g.state.Scores[1].Total
 			for _, o := range g.state.Players {
@@ -157,7 +157,7 @@ func shareOf(cost int, r *Problem, p *Player) string {
 	switch cost {
 	case 0:
 		return "free"
-	case troubleAnswer{Cost: costFull}.price(r.Size, p.OuterIncome):
+	case troubleAnswer{Cost: costFull}.price(r.Size, p.Scale):
 		return costFull
 	}
 	return costHalf

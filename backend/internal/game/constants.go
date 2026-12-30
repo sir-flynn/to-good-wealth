@@ -59,8 +59,6 @@ const (
 	maxLoan  = 1_000_000
 	maxQty   = 1_000_000
 
-	outerIncomeMultiple = 100
-
 	maxLogEntries = 60
 
 	missesRedundancy = "redundancy"

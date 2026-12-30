@@ -105,7 +105,7 @@ func TestAPensionDoesNotHoldAnyoneInTheGrind(t *testing.T) {
 	g.escapeIfFree(p)
 	equal(t, "ring", p.Ring, ringOuter)
 	equal(t, "cash", p.Cash, cash+2_001*outerIncomeMultiple+pot*pensionScale)
-	equal(t, "paid", p.Pension.Paid, pot*pensionScale)
+	equal(t, "nothing is paid out at once, but it pays", p.Pension.Paid, pot*pensionScale)
 	equal(t, "nothing more goes in", p.Finances.Pension, 0)
 }
 
@@ -124,7 +124,7 @@ func TestHindsightReplaysTheSameYears(t *testing.T) {
 	p.years = flatYears(0, 0, 500, 500)
 	p.Pension.Pot = replay(p.years)
 	equal(t, "pot", p.Pension.Pot, 1_000*110/100+1_000)
-	g.payPension(p)
+	g.endPension(p)
 	equal(t, "waited", p.Pension.Waited, 2)
 	equal(t, "cost of not waiting", p.Pension.SoonerCost, 1_000)
 	equal(t, "sooner", p.Pension.Sooner, 4_641*pensionScale)
@@ -132,7 +132,7 @@ func TestHindsightReplaysTheSameYears(t *testing.T) {
 
 	q := after(g, p)
 	q.years = flatYears(0, 0)
-	g.payPension(q)
+	g.endPension(q)
 	equal(t, "nothing saved, nothing paid", q.Cash, 5_000)
 	equal(t, "what 2% would have made", q.Pension.Sooner, 504*pensionScale)
 	equal(t, "for", q.Pension.SoonerCost, 120)

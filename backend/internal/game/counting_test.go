@@ -8,7 +8,8 @@ import (
 
 // answerable gives a player something to answer for in every group at once, and leaves them unprepared.
 func answerable(p *Player) {
-	p.deeds.homes, p.deeds.firms, p.deeds.bells, p.deeds.stakes, p.deeds.backed = 3, 2, 1, 3, []string{"a", "b"}
+	p.deeds.homes, p.deeds.firms, p.deeds.bells, p.deeds.backed = 3, 2, 1, []string{"a", "b"}
+	ownHotels(p, 3)
 	wed(p, true, false, true)
 }
 
@@ -83,7 +84,7 @@ func checkCounting(t *testing.T, g *Game) {
 				owned++
 			}
 		}
-		equal(t, "stakes", p.deeds.stakes, owned)
+		equal(t, "stakes", p.hotels(), owned)
 	}
 	if c := g.state.Card; c != nil && c.Publicity != nil && (c.Kind == kindLetter || c.Kind == kindProblem) {
 		if len(c.Publicity.Costs) != len(c.Publicity.Answers) || slices.Min(c.Publicity.Costs) != 0 || c.Publicity.Problem == nil {
