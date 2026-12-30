@@ -134,6 +134,50 @@ async function checkExplanation({ page, name }) {
   await page.setViewportSize(usual)
 }
 
+/** An explanation wider than its column stays within the sheet, at the widths of a phone, a tablet and a phone on its side. */
+async function checkSheetEdges({ page }) {
+  const usual = page.viewportSize()
+  for (const [width, height] of [[390, 844], [768, 1024], [844, 390]]) {
+    await page.setViewportSize({ width, height })
+    await page.getByRole('button', { name: /Money and loans/ }).click()
+    const sheet = page.getByRole('dialog')
+    for (const name of ['Comes in', 'Goes out', 'You owe', 'You own']) {
+      await sheet.getByRole('button', { name: `What is ${name}?` }).click()
+      const bubble = await sheet.getByRole('tooltip').boundingBox()
+      const edges = await sheet.boundingBox()
+      assert(bubble.x >= edges.x && bubble.x + bubble.width <= edges.x + edges.width, `What is ${name}? runs from ${bubble.x} for ${bubble.width}px on a screen of ${width}px`)
+    }
+    await sheet.getByRole('button', { name: 'Close' }).click()
+  }
+  await page.setViewportSize(usual)
+}
+
+/** A question about a pause shows on the smallest screens however far the move has been scrolled, and answering with the keyboard keeps the player's place. */
+async function checkPause(asker, asked) {
+  const { page } = asked
+  const usual = page.viewportSize()
+  const press = async (person, name) => {
+    await button(person, name).focus()
+    await person.page.keyboard.press('Enter')
+  }
+  const inPanel = ({ page: at }) => at.evaluate(() => Boolean(document.activeElement?.closest('section')))
+  await page.setViewportSize({ width: 667, height: 375 })
+  await button(asker, 'Settings').click()
+  await button(asker, 'Pause the game').click()
+  const question = page.getByRole('group', { name: 'A pause' })
+  await question.waitFor()
+  await page.getByRole('region', { name: /move$/ }).locator('> div').last().evaluate((box) => box.scrollTo(0, box.scrollHeight))
+  const { y, height } = await question.boundingBox()
+  assert(y >= 0 && y + height <= 375, 'A question about a pause is out of sight')
+  await press(asked, 'Pause')
+  await see(asked, 'The game is paused')
+  await until(() => inPanel(asked), 'the keyboard to stay with the pause')
+  await press(asked, 'Resume the game')
+  await until(() => !asked.state.pause, 'the game to go on')
+  await until(() => inPanel(asked), 'the keyboard to stay with the move')
+  await page.setViewportSize(usual)
+}
+
 /** Opens the reel from the welcome screen and presses its buttons to the end. It keeps still in these browsers, so Next moves it on. */
 async function watchReel(browser, url) {
   const eve = await sitDown(browser, 'Eve', { width: 1440, height: 900 })
@@ -197,6 +241,8 @@ async function play(browser, url) {
   }
   await see(first, 'Welcome to The Good Life')
   let reader = first === ada ? bea : ada
+  await checkSheetEdges(reader)
+  await checkPause(first, reader)
   await button(reader, 'How to play').click()
   let questioned = false
   let told = false
