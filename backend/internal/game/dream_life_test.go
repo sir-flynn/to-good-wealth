@@ -1,6 +1,7 @@
 package game
 
 import (
+	"encoding/json"
 	"slices"
 	"strings"
 	"testing"
@@ -267,4 +268,28 @@ func TestTheHotelIsPaidNothingWhileTheEventIsOn(t *testing.T) {
 	g.state.World.round = worldEnds
 	g.takeStock(p.ID)
 	equal(t, "open again", p.DreamLife.Pays, 23_000)
+}
+
+func TestARematchForgetsWhatDreamsDid(t *testing.T) {
+	g, p := dreamOwner(t, 2, "stadium-box")
+	daysGoBy(g, p, 2)
+	g.startClosing(closingDream, p.ID, 1)
+	g.finish()
+	g.StopWatching()
+	must(t, g.Rematch(g.state.HostID))
+	for _, p := range g.state.Players {
+		equal(t, "a dream to win again", p.DreamLife == nil && !p.hasDream(), true)
+	}
+}
+
+func TestAnOwnerIsNotToldWhatIsLeftToChance(t *testing.T) {
+	g, p := dreamOwner(t, 2, "film-festival")
+	daysGoBy(g, p, 2)
+	sent, err := json.Marshal(g.State())
+	must(t, err)
+	for _, line := range []string{content().dreamLife(p.DreamID).Effects[0].Lines[0], content().dreamLife(p.DreamID).Effects[0].Else.Line} {
+		if strings.Contains(string(sent), line[:20]) {
+			t.Errorf("sent before its day: %q", line)
+		}
+	}
 }

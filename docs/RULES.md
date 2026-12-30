@@ -316,13 +316,14 @@ what it `adds` to every payday, the `risk` of overrunning and who it `harms`. Co
 - Bots do up whatever will earn back the most before they need the money. Builders and perfectionists do it properly, provocateurs cut corners two times in three, and the rest do whichever they can pay for. They read a repair rightly two times in three.
 
 ### Presents
-On your own turn, before rolling, `gift` sends something to another player in The Good Life who is at the table. `giving` lists what may be sent today and to whom. It is never money, property or shares.
+On your own turn, before rolling, `gift` sends something to another player who is at the table, and in The Good Life unless it is a seat. `giving` lists what may be sent today and to whom. It is never money, property or shares.
 
 | Present | Costs the giver | What it does |
 |---|---|---|
 | A weekend away (`option` 0, `ref` the place) | a quarter of their best payday | A stamp from a place they have been and the other has not, nor has waiting to be opened from somebody else |
 | Your best builder (1) | a quarter of their best payday | The other's next building work cannot overrun |
 | Something for the garden (2, `ref` the ornament) | £5,000 | Nothing at all, where everybody can see it |
+| A seat in the box at the stadium (3), from whoever has that dream | nothing | An afternoon out. The first two add 1 each to the giver's name as they are sent, whatever becomes of them. It may go to somebody in The Grind |
 
 - `receive` keeps it (0) or sends it back (1), before rolling. A roll sends back anything unopened. The giver has paid either way.
 - **Keeping it is peace**: it closes any grounds for a lawsuit against whoever sent it, and they cannot be sued by that player for 3 rounds.
@@ -330,6 +331,55 @@ On your own turn, before rolling, `gift` sends something to another player in Th
 - **Limits**: one present every 3 rounds each. Nobody keeps more than 2 weekends a game, or 3 ornaments. Nothing that would be opened in the last 2 rounds changes anybody's points, so no weekends are sent then. A weekend that waited too long, because its owner was missing turns, can still be kept for the peace, but brings no stamp.
 - An ornament stands with the most valuable thing its owner has, and moves to the next when that goes.
 - A bot sends something to one in three of those it has harmed. It keeps whatever comes from somebody it has nothing against, and otherwise only a stamp it needs.
+
+### What a dream does
+A dream goes on after it is bought. `day` and `brings` on each dream say how, before anybody chooses it. From that day `dreamLife` on its owner holds what it has done (`did`), what is to come (`soon`) and what
+it pays (`pays`). A share below is of the owner's best payday, rounded down to £500, and a payday is counted from the day they buy it. The content is in `dream_life.json`, and `dream_life.go` names no dream.
+
+| Dream | What it does for its owner |
+|---|---|
+| 001 Vegas Modest | 5% every payday. |
+| 882 Starbonne | On the 3rd and 6th payday, a buyer who pays 20% over the odds. If you own nothing they could buy, 20% of a payday instead. |
+| Aqualot | Costs 4% every payday. Brings 45% on the 2nd and the 6th. |
+| Invisible House | Two press questions answered with “Nobody is in”, for nothing. |
+| The equestrian estate | Costs 1% every payday, with a 25% chance of 1 point for your name. |
+| Finca Cortesin | 7% every payday, except while the wide world has its trouble. On the 2nd a guest asks for you: help for 10%, or your share is halved from then on. |
+| Grandvenor House | You are trusted, whatever your name. One overrun or court award is halved. On the 3rd payday, 1 point for your name. |
+| Queensdown House | 3.5% every payday. On the 5th your horse runs: an even chance of 30%, or nothing. |
+| The young founders school | On the 3rd payday, a big deal of up to £1,500,000 with no snag, 10% under the usual price. |
+| The race crew | Work on a property or a hotel costs 10% less and never overruns. On the 3rd payday, an even chance of 1 point for your name. |
+| A fortnight at the festival | On the 3rd payday, an even chance of 3 points for your name. If not, 20% of a payday. |
+| The cabin on the lake | Your first problem costs 40% less. |
+| The park with your name on it | 1 point for your name on the 3rd payday, and another on the 6th. |
+| Mayor of somewhere | Every big deal comes surveyed. On the 2nd payday a letter about bins: 10% and 1 point up, or 1 point down. On the 5th, 1 point for your name. |
+| Raise the roof | Two repairs or snags mended for nothing. On the 3rd payday the roofers may come unasked, to mend the worst thing you own or do up the best. |
+| A winter in the Alps | After the 2nd and 5th payday, you choose how many dice to roll. |
+| Dinner at the top table | Two questions with a wrong answer crossed out. |
+| The research centre | 3 points for your name on the 6th payday. If the game ends first, 1 point. |
+| Seven wonders, one trip | 1 point for your name with each of your next three new stamps. After the 2nd and 5th payday, somewhere new to go. |
+| Ocean watch | 3.5% every payday, and you are always ready for trouble in the wide world. |
+| A year with your own jet | Costs 4% every payday. After the 2nd and 6th, you choose how many dice to roll. |
+| The great golf tour | The least that sellers will take is 8% lower. On the 3rd payday, a big deal of up to £4,000,000 with no snag. |
+| The children's library | A loss of 4 points or more is halved, once from the start and once from the 4th payday. On the 2nd, 1 point for your name. |
+| Two months on the island | The first loss to your name never happens, and old mistakes make nothing worse. On the 3rd payday, 1 point for your name. |
+| Business without borders | 25% on the 3rd payday, and again on the 6th. |
+| A summer on the Med | A new stamp and 1 point for your name on the 3rd payday, and again on the 6th. |
+| The city farm | 2.5% every payday. On the 4th, 1 point for your name. |
+| The photo safari | 20% for each of your next three new stamps. After the 2nd and 5th payday, somewhere new to go. |
+| The forest you saved | The press, family news and problems never take your name more than 5 points below where it stood that day. On the 3rd payday, 1 point. |
+| The box at the stadium | Seats to give as presents, for nothing. The first two add 1 point each to your name. |
+| Lost cities of Asia | Each of your next three new stamps lets you have a wrong answer crossed out. After the 2nd and 5th payday, somewhere new to go. |
+
+- **What it pays is not something they own.** It is part of `finances` at once, and never of `outerIncome`, `scale` or the points for what carries on.
+- **Everybody gets a postcard** on their second payday, which is worth nothing.
+- **Something with a card of its own** (a buyer, a deal, a trip, a `favour`) takes the place of an ordinary landing or of the press, and never of a problem. If a problem is next, it waits.
+- **A `favour`** is something the dream asks, answered with `answer`: do it (0) or leave it (1). Silence leaves it. Only two dreams ask anything, once each.
+- **Shelter for a name** covers the press, family news and problems. It never covers tax, the court or a lie that comes out, or cheating would be free. It comes before goodwill.
+- **A wrong answer crossed out** (`publicity.struck`) is the worst there is. It cannot be given, and is never the best answer or the only free one. `publicity.absent` is the extra answer that nobody is in, for the press only. `help` on
+  a card says what a dream has done about it.
+- **Cheaper problems do not add up**: of the cabin's 40% and the 15% for a trusted name, the better one counts. Neither does cover: what was paid for is used before the good address is.
+- What is left to chance is drawn on the day, so there is nothing to find out early.
+- **The last round**: the letter about the research centre comes at the start of its owner's last turn if it has not come before.
 
 ### Round the ring
 Kinds: 0,8,16,24 payday. 4,9,12,20,25,28 dream. 6,22 letter (`setback` in code). 14,30 giving. 2,10,18,26 and 5,13,21,29 visit.
@@ -524,7 +574,7 @@ their people (`staff`), letting a hotel run down that they then stay in (`stay`)
   The court takes at most 2 of a player's best paydays and 9 points of their name in a game. Once it could no longer have them pay for the harm, they pay for any further harm at once, and it is closed.
   Fees and costs count towards the 2 paydays until they come back. Somebody close to that limit pays only as much of a fee as is left, or none, and may still sue. Whoever wins always gets back what
   they paid the court: if the other side cannot be made to pay all of it, the court gives back the rest itself.
-- **Nobody goes into debt**: what cash does not cover comes out of the next payday (`owing`), and reaches the other side then. Paid-up cover halves one award.
+- **Nobody goes into debt**: what cash does not cover comes out of the next payday (`owing`), and reaches the other side then. Paid-up cover halves one award, and so does the address of Grandvenor House, once.
 - **Away**: nobody can be sued while they are away, which is once a turn has been played for them and not as soon as a connection drops, and nor does the clock run for somebody who has. A case that nobody answers is settled, and `missed` says so. If either side leaves, the
   case is dropped and the fee or the costs are returned.
 - **In The Grind** nobody can sue or be sued. Grounds for an unpaid bill wait until their owner arrives.
