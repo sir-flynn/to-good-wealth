@@ -10,6 +10,7 @@ const (
 	giftWeekend = "weekend"
 	giftBuilder = "builder"
 	giftGarden  = "garden"
+	giftSeat    = "seat" // in somebody's box at the stadium
 
 	giftKept     = "kept"
 	giftReturned = "returned"
@@ -25,7 +26,7 @@ const (
 )
 
 // giftKinds is in the order of the options a player sends.
-var giftKinds = []string{giftWeekend, giftBuilder, giftGarden}
+var giftKinds = []string{giftWeekend, giftBuilder, giftGarden, giftSeat}
 
 type giftContent struct {
 	Notes     map[string][]string `json:"notes"` // by kind: weekend, builder or garden
@@ -57,7 +58,13 @@ func (g *Game) giftOffers(p *Player) []GiftOffer {
 		garden = 0
 	}
 	for _, to := range g.state.Players {
-		if to == p || to.Ring != ringOuter || !to.Connected { // an absent player could only send it back
+		if to == p || !to.Connected { // an absent player could only send it back
+			continue
+		}
+		if p.dreamHas(dreamSeats) && to.unopened(giftSeat) == 0 {
+			offers = append(offers, GiftOffer{ToID: to.ID, Kind: giftSeat}) // anybody can come to a match, from either ring
+		}
+		if to.Ring != ringOuter {
 			continue
 		}
 		dear := roundTo(p.Scale*giftScalePercent/100, 1_000)
@@ -187,6 +194,9 @@ func (g *Game) sendGift(p *Player, toID string, option int, ref string) error {
 	if gift.Kind == giftGarden {
 		p.use(learntPot)
 	}
+	if gift.Kind == giftSeat {
+		g.seatFor(p, to)
+	}
 	p.kindness.again = g.round + giftEvery
 	if p.jobs.amends == to.ID {
 		p.jobs.amends = ""
@@ -215,6 +225,8 @@ func (gift Gift) what() string {
 		return "a weekend at " + gift.Place.Name
 	case giftBuilder:
 		return "the loan of their best builder"
+	case giftSeat:
+		return "a seat in their box at the stadium"
 	}
 	return strings.Replace(ornamentName(gift.Ornament), "A ", "a ", 1)
 }
@@ -274,7 +286,9 @@ func (g *Game) keep(p *Player, gift *Gift) {
 		g.tell(opened)
 	}
 	g.makePeace(from, p, truceRounds)
-	g.thank(p, from)
+	if gift.Kind != giftSeat { // for which they have been thanked
+		g.thank(p, from)
+	}
 }
 
 // thank has a giver thought better of, once for each person they have given to.

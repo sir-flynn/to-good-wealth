@@ -1,0 +1,116 @@
+[
+  {"id": "vegas-modest", "postcard": "A crew waited four hours for the right light. It came while they were at lunch.", "effects": [
+    {"kind": "earns", "percent": 5, "why": "Film crews"}
+  ]},
+  {"id": "starbonne", "postcard": "The gardener has been here for thirty years. He is thinking of keeping you on.", "effects": [
+    {"kind": "buyer", "on": [3,6], "percent": 20, "title": "A neighbour with a quiet car", "soon": "A buyer, offering a fifth more than something of yours is worth", "lines": ["They have heard what you own, and would like it. They will pay a fifth more than it is worth, and have not asked why it is not for sale.", "The last neighbour has been talking. This one would like something of yours too, for a fifth more than it is worth, before anybody else does."], "else": {"percent": 20, "line": "A neighbour wanted to buy something of yours, and there was nothing to sell. They hired your terrace for a birthday instead, for {money}."}}
+  ]},
+  {"id": "aqualot", "postcard": "The captain asked if you would mind waking up somewhere else tomorrow. It is to do with the wind.", "effects": [
+    {"kind": "earns", "percent": -4, "why": "Captain, crew and paint"},
+    {"kind": "brings", "on": [2,6], "percent": 45, "soon": "A charter", "lines": ["A family of nine took her for a week. They left {money} and one armband.", "A charter, for {money}. They asked whether the sea could be turned down at night."]}
+  ]},
+  {"id": "invisible-house", "postcard": "You came home late and walked into the kitchen, from the outside.", "effects": [
+    {"kind": "absent", "times": 2, "soon": "“Nobody is in”, as an answer to the press", "lines": ["They walked round the house twice, took a good photograph of themselves in it and went home."]}
+  ]},
+  {"id": "equestrian-estate", "postcard": "The horse has met the new gate and does not care for it. Talks go on.", "effects": [
+    {"kind": "brings", "chance": 25, "points": 1, "soon": "One chance in four of a rosette, every payday", "lines": ["A rosette, and it is a red one. The horse wore it better than you did.", "A rosette for the best turned out. That was the groom, but you were holding it.", "Another rosette. The horse has begun to expect them."]},
+    {"kind": "earns", "percent": -1, "why": "Hay and the vet"}
+  ]},
+  {"id": "finca-cortesin", "postcard": "Somebody asked you where the pool was. You told them, and then you took their bags.", "effects": [
+    {"kind": "earns", "percent": 7, "why": "Your share of the hotel", "shut": true},
+    {"kind": "asks", "on": [2], "percent": 10, "soon": "A guest who asks for you", "title": "A guest asks for you", "lines": ["A surprise party at eight, for ninety people and a parrot. The parrot has already told the person it is for. The family would like it to be a surprise again, and they have asked for you by name."], "answers": ["See to it yourself", "Send flowers"], "notes": ["{cost}. Your share stays as it is.", "Free. Your share is half as much from now on."], "results": ["You found a second parrot. Nobody has ever been so surprised. They have booked for the next ten years, and asked for you.", "The flowers were beautiful. They ask for one of the other owners now, and half of your share goes with them."], "left": {"halves": true}}
+  ]},
+  {"id": "grandvenor-house", "postcard": "A delivery driver bowed. You bowed back. It went on for some time.", "effects": [
+    {"kind": "trusted", "soon": "Sellers and problems treat you as trusted", "lines": ["They have seen the gates, and give you time."]},
+    {"kind": "covers", "times": 1, "soon": "An overrun or a court award, halved", "lines": ["One look at the address, and half of it was forgotten."]},
+    {"kind": "brings", "on": [3], "points": 1, "soon": "The village fete, on your lawn", "lines": ["The village held its fete on your lawn. You came second in marrows, to a vicar."]}
+  ]},
+  {"id": "queensdown-house", "postcard": "The string went past at seven. One of them looked in. You were not dressed.", "effects": [
+    {"kind": "earns", "percent": 3.5, "why": "Rent for the gallops"},
+    {"kind": "brings", "on": [5], "chance": 50, "percent": 30, "soon": "Your share in a horse has its day", "lines": ["Your horse won, by a nose that is partly yours. It brings you {money}."], "else": {"line": "Your horse came ninth of nine. It had a lovely day out, and you have lost nothing but your voice."}}
+  ]},
+  {"id": "young-founders", "postcard": "It is Friday, so you ran the stall. A child of twelve has asked to see you afterwards.", "effects": [
+    {"kind": "deal", "on": [3], "percent": 10, "most": 1500000, "soon": "A deal from a former pupil", "lines": ["A former pupil brings you this before anybody else hears of it. She has been through the books twice, and there is nothing wrong with it."]}
+  ]},
+  {"id": "race-crew", "postcard": "The cook has been told that he is also the anchor. He has taken it well.", "effects": [
+    {"kind": "crew", "percent": 10, "soon": "Work on a property or a hotel costs a tenth less, and never overruns", "lines": ["Twelve people came off the boat with their own hammers. It cost {money} less, and it will not overrun."]},
+    {"kind": "brings", "on": [3], "chance": 50, "points": 1, "soon": "The last race of the week", "lines": ["You won the last race by the length of a biscuit. There is a cup, and your name is on it."], "else": {"line": "You came fourth in the last race. The crew have agreed that it was the wind, and so has the wind."}}
+  ]},
+  {"id": "film-festival", "postcard": "You have practised your line on a waiter. He asked whether you wanted ice.", "effects": [
+    {"kind": "brings", "on": [3], "chance": 50, "points": 3, "soon": "The film opens", "lines": ["The film opened, and your line is in it. People say it to you in the street, some of them quite well."], "else": {"percent": 20, "line": "The film opened. Your line was cut, to save time. It was four words. They sent {money} and a kind note, which was longer."}}
+  ]},
+  {"id": "lake-cabin", "postcard": "You caught nothing again today. You have never been so good at it.", "effects": [
+    {"kind": "cheaper", "percent": 40, "times": 1, "soon": "Your first problem costs 40% less", "lines": ["It came across the lake by rowing boat, and most of the shouting had stopped by the time it landed. It costs 40% less."]}
+  ]},
+  {"id": "namesake-park", "postcard": "Somebody has sat on the bench nearest the gate, for the whole of lunch. You counted it as a review.", "effects": [
+    {"kind": "brings", "on": [3,6], "points": 1, "soon": "Somebody grows fond of the park", "lines": ["A brass band turned up at the bandstand without being asked. Half the town came to see what they wanted.", "Two people were married under your trees. You were asked to hold the dog."]}
+  ]},
+  {"id": "town-hall", "postcard": "The chain caught on the door of the bakery. Four people helped. Three of them had a question.", "effects": [
+    {"kind": "surveyed", "soon": "Every big deal reaches you already surveyed", "lines": ["The town's own surveyor looked at it on her way home."]},
+    {"kind": "asks", "on": [2], "percent": 10, "soon": "Somebody writes about their bins", "title": "Somebody's bins", "lines": ["Forty houses, one lorry with a flat tyre and a fortnight of fish. They have been very patient. They have written to you because they voted for you, and they say so twice."], "answers": ["Send another lorry", "Write a warm reply"], "notes": ["{cost}, and 1 more for your name.", "Free, and 1 off your name."], "results": ["The lorry came on Thursday. Somebody clapped.", "It was a very good letter. It has been pinned up, above the bins."], "done": {"points": 1}, "left": {"points": -1}},
+    {"kind": "brings", "on": [5], "points": 1, "soon": "The bench you promised", "lines": ["The bench is up. It faces the sea, and there has been a queue for it since nine."]}
+  ]},
+  {"id": "raise-the-roof", "postcard": "They have given you a hard hat with your name on it. It is spelt nearly right.", "effects": [
+    {"kind": "roofers", "on": [3], "times": 2, "soon": "A repair or a snag that costs you nothing", "lines": ["Something needed mending at {thing}. The roofers had done it before you heard, and would not take a penny.", "There was a snag. The roofers had put it right by lunch, and would not take a penny. “{snag}”", "The roofers were passing {thing} with a ladder. It now has better windows than it asked for, and pays {money} more each payday.", "The roofers came to return the favour, and you had nothing for them to mend. So they sang, and the whole street came out."]}
+  ]},
+  {"id": "alpine-winter", "postcard": "The man who lights the fires has asked you to stop helping.", "effects": [
+    {"kind": "boost", "on": [2,5], "soon": "A choice of one, two or three dice", "lines": ["The helicopter is warm, and the pilot asks how far. Choose your dice.", "Fresh snow, and a clear run all the way down. Choose your dice again."]}
+  ]},
+  {"id": "top-table", "postcard": "You passed the salt. It was photographed from eleven sides.", "effects": [
+    {"kind": "strikes", "times": 2, "soon": "A wrong answer, crossed out for you", "lines": ["Somebody you sat beside at dinner has crossed one out for you."]}
+  ]},
+  {"id": "fund-the-cure", "postcard": "The machine that cost the most is the one with the kettle on it.", "effects": [
+    {"kind": "brings", "on": [6], "points": 3, "soon": "A letter from somebody who is well", "lines": ["A letter, from somebody who is well. She has taken up running, and says that it is your fault."], "lastRound": {"points": 1, "line": "The research centre has its first good result. It is early, it is small, and everybody there has gone very quiet and then very loud."}}
+  ]},
+  {"id": "seven-wonders", "postcard": "The bicycle has had its second puncture. The camel has said nothing, but you could tell.", "effects": [
+    {"kind": "stamped", "points": 1, "times": 3, "soon": "A new place that does your name good", "lines": ["You told everybody about {place}, and told it well."]},
+    {"kind": "trip", "on": [2,5], "soon": "Somewhere new to see", "lines": ["The next of the seven is this way, and the camel is paid until Thursday.", "This one is not on the list. The guide says that the list was made by people who had never been here."]}
+  ]},
+  {"id": "ocean-watch", "postcard": "A whale came up to look at your mopping. It left without comment.", "effects": [
+    {"kind": "earns", "percent": 3.5, "why": "Grants, after the cost of the ship"},
+    {"kind": "ready", "soon": "You are ready for whatever the wide world brings", "lines": ["your ship had radioed ahead"]}
+  ]},
+  {"id": "year-of-jets", "postcard": "The pilot asked where to. You said “Oh, anywhere.” It was Doncaster. It was very nice.", "effects": [
+    {"kind": "boost", "on": [2,6], "soon": "A choice of one, two or three dice", "lines": ["The engines are warm. Choose your dice, and tell the pilot.", "Fuelled, waiting, and pointing the right way for once. Choose your dice."]},
+    {"kind": "earns", "percent": -4, "why": "Fuel and the hangar"}
+  ]},
+  {"id": "fairway-tour", "postcard": "You found your ball. You had been looking for it for so long that you shook its hand.", "effects": [
+    {"kind": "sellers", "percent": 8, "soon": "Sellers will go 8% lower, if you ask", "lines": ["The seller plays off the same tees as you do. They would go lower than they say, if you asked."]},
+    {"kind": "deal", "on": [3], "most": 4000000, "soon": "A friend who knows somebody", "lines": ["The friend with the terrible swing knows somebody who is selling. He has been all over it, and there is nothing wrong with it. His swing, he says, is another matter."]}
+  ]},
+  {"id": "childrens-library", "postcard": "You did the bear. A boy at the back said that the bear is from Yorkshire. He is now.", "effects": [
+    {"kind": "softens", "on": [0,4], "soon": "A bad knock to your name, halved", "lines": ["Forty letters came, mostly in crayon, to say that you do the voices. They halved the damage."]},
+    {"kind": "brings", "on": [2], "points": 1, "soon": "The bear is asked for again", "lines": ["A grandmother came to complain about the noise, and stayed for the bear. She has written to the paper about it."]}
+  ]},
+  {"id": "island-escape", "postcard": "You had a plan for today. The hammock had another.", "effects": [
+    {"kind": "unheard", "times": 1, "soon": "A story that never reaches you", "lines": ["The boat with the newspapers comes on Thursdays, and by then it was about somebody else. Your name felt nothing."]},
+    {"kind": "forgets", "soon": "Nobody holds your old mistakes against you"},
+    {"kind": "brings", "on": [3], "points": 1, "soon": "A postcard you forgot you had sent", "lines": ["A postcard you had forgotten sending has reached everybody you know. It says “Nothing to report.” They are all delighted for you."]}
+  ]},
+  {"id": "founders-abroad", "postcard": "Somebody asked you for the biggest mistake you ever made. You were still going at lunch.", "effects": [
+    {"kind": "brings", "on": [3,6], "percent": 25, "soon": "Money back from the people you helped", "lines": ["The baker, the tailor and the man with the bicycles have paid you back {money}. One of them has framed the invoice.", "Another {money} from the people you helped to start, and a photograph of a third oven."]}
+  ]},
+  {"id": "mediterranean-summer", "postcard": "Today is Wednesday, or it was when somebody last looked.", "effects": [
+    {"kind": "taken", "on": [3,6], "points": 1, "soon": "Your friends take you somewhere new", "lines": ["Twelve friends woke you at six and would not say where. It was {place}.", "Everybody voted, and nobody told you what about. You woke up at {place}."]}
+  ]},
+  {"id": "city-farm", "postcard": "The goat has eaten the sign that says not to feed the goat.", "effects": [
+    {"kind": "earns", "percent": 2.5, "why": "Eggs and tomatoes"},
+    {"kind": "brings", "on": [4], "points": 1, "soon": "The goats get out", "lines": ["The goats got out. Forty people helped to bring them home, one of them by bus. It was in the paper, and you come out of it well."]}
+  ]},
+  {"id": "photo-safari", "postcard": "You have four hundred pictures of where the leopard had just been.", "effects": [
+    {"kind": "stamped", "percent": 20, "times": 3, "soon": "A new place that sells as a photograph", "lines": ["Your picture of {place} has sold, for {money}. It is slightly crooked, and they paid extra for that."]},
+    {"kind": "trip", "on": [2,5], "soon": "Somewhere new to see", "lines": ["The guide has a cousin who drives. The light there is good until about four, he says, and so is the cousin.", "You have one card left in the camera, and one more place to point it at."]}
+  ]},
+  {"id": "ancient-forest", "postcard": "You asked the ranger how old it was. She said that it had stopped counting.", "effects": [
+    {"kind": "floor", "points": 5, "soon": "Your name never falls more than 5 below {floor}, whatever the press or a problem does", "lines": ["Somebody asked the people who walk in your forest what they thought of you. That was as far as it went."]},
+    {"kind": "brings", "on": [3], "points": 1, "soon": "A class comes to walk", "lines": ["Thirty children held hands round one tree, and needed eleven more. They have written to everybody."]}
+  ]},
+  {"id": "stadium-box", "postcard": "The pies came at half time. So did the chance to talk about something else. Nobody took it.", "effects": [
+    {"kind": "seats", "times": 2, "points": 1, "soon": "A seat for a friend that does your name good", "lines": ["{to} has the seat beside your dad, if they want it. People heard, and thought well of you."]}
+  ]},
+  {"id": "ancient-cities", "postcard": "You asked how many temples there were. The guide said “Today?”", "effects": [
+    {"kind": "stamped", "strikes": 1, "times": 3, "soon": "A new place that teaches you something", "lines": ["The guide at {place} told you something about people that you will remember when you need it."]},
+    {"kind": "strikes", "soon": "A wrong answer, crossed out for you", "lines": ["You have seen this one before, on a wall eight hundred years old. You know which answer not to give."]},
+    {"kind": "trip", "on": [2,5], "soon": "Somewhere new to see", "lines": ["The guide says that the best one is not on the map, which is why it is the best one.", "The small plane has a spare seat and a pilot with no other plans."]}
+  ]}
+]

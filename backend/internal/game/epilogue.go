@@ -16,6 +16,7 @@ const (
 	tellsWeekend = "weekend" // a gift that was kept
 	tellsBuilder = "builder"
 	tellsGarden  = "garden"
+	tellsSeat    = "seat"
 	tellsHome    = "home"     // the oldest thing they brought from The Grind and had at the end
 	tellsWork    = "business" // the same, for a business
 	tellsDream   = "dream"
@@ -66,7 +67,7 @@ func (g *Game) inWords(name string, t tale, words []string, used map[string]int)
 }
 
 // tales are the first three things there are to say about somebody: what passed between them and another player, the hobby or else the oldest
-// thing they kept, and what they did with it all. Their dream, their family and their pension fill any gaps.
+// thing they kept, and what they did with it all. A dream that came true is always among them. A wish, their family and their pension fill any gaps.
 func (g *Game) tales(p *Player) []tale {
 	var told []tale
 	add := func(t tale, is bool) {
@@ -85,6 +86,9 @@ func (g *Game) tales(p *Player) []tale {
 	about := tellsWishing
 	if p.hasDream() {
 		about = tellsDream
+		if len(told) == epilogueLines {
+			told = slices.Delete(told, 1, 2) // so the hobby or the old flat gives way to it
+		}
 	}
 	add(tale{about, []string{"{dream}", g.dream(p.DreamID).Name}}, true)
 	if x := p.spouse(); x != nil {
@@ -132,7 +136,7 @@ func (g *Game) betweenPlayers(p *Player) (tale, bool) {
 		}
 		return tale{about, []string{"{other}", other.Name}}, true
 	}
-	about := map[string]string{giftWeekend: tellsWeekend, giftBuilder: tellsBuilder, giftGarden: tellsGarden}
+	about := map[string]string{giftWeekend: tellsWeekend, giftBuilder: tellsBuilder, giftGarden: tellsGarden, giftSeat: tellsSeat}
 	for _, gift := range slices.Backward(p.Gifts) {
 		if from := g.player(gift.FromID); from != nil && gift.Answered == giftKept {
 			return tale{about[gift.Kind], []string{"{other}", from.Name}}, true

@@ -39,8 +39,9 @@ const (
 	kindCasino      = "casino"
 	kindCar         = "car"
 	kindHobby       = "hobby"
-	kindTax         = "tax"  // a letter from the Ministry of Brown Envelopes
-	kindLast        = "last" // what becomes of what a player built
+	kindFavour      = "favour" // something a dream asks of its owner
+	kindTax         = "tax"    // a letter from the Ministry of Brown Envelopes
+	kindLast        = "last"   // what becomes of what a player built
 
 	sizeSmall = "small"
 	sizeBig   = "big"

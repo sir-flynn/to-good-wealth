@@ -55,6 +55,9 @@ func (g *Game) repair(p *Player) bool {
 		return false
 	}
 	h := pick(g, own)
+	if g.roofersMend(p, p.holding(h.ID)) {
+		return false
+	}
 	could := slices.DeleteFunc(slices.Clone(all), func(r repair) bool { return !r.fits(h) })
 	fresh := slices.DeleteFunc(slices.Clone(could), func(r repair) bool { return slices.Contains(p.jobs.mended, r.Title) })
 	if len(fresh) == 0 { // they start again, so that the list never outgrows the cards

@@ -70,7 +70,7 @@ func TestTheGoodLifeHasAllItsWords(t *testing.T) {
 	for name, lines := range map[string][]string{
 		"started": w.Started, "done": w.Done, "overran": w.Overran, "stopped": w.Stopped,
 		"won": c.court.Won, "lost": c.court.Lost, "settled": c.court.Settled, "sorry": c.court.Sorry, "silent": c.court.Silent,
-		"weekend": c.gifts.Notes["weekend"], "builder": c.gifts.Notes["builder"], "garden": c.gifts.Notes["garden"],
+		"weekend": c.gifts.Notes["weekend"], "builder": c.gifts.Notes["builder"], "garden": c.gifts.Notes["garden"], "seat": c.gifts.Notes["seat"],
 		"opened": c.gifts.Opened, "returned": c.gifts.Returned,
 	} {
 		if len(lines) == 0 {

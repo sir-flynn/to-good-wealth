@@ -16,6 +16,9 @@ func (g *Game) botGifts(p *Player) (Action, bool) {
 			return Action{Type: "receive", Ref: gift.ID, Option: option}, true
 		}
 	}
+	if a, ok := g.botSeat(p); ok {
+		return a, true
+	}
 	return g.botAmendsTo(p)
 }
 

@@ -35,6 +35,8 @@ type Dream struct {
 	Stamps   int     `json:"stamps"`
 	Lat      float64 `json:"lat"`
 	Lng      float64 `json:"lng"`
+	Day      string  `json:"day"`           // of the life that goes with it
+	Brings   string  `json:"brings"`        // what it does for whoever has it
 	Now      int     `json:"now,omitempty"` // today's price, while that is lower and somebody could still buy it
 }
 
@@ -287,6 +289,8 @@ type Player struct {
 	Fame      *Fame    `json:"fame,omitempty"`      // what people make of them, from the day they arrive in The Good Life
 	DreamTurn int      `json:"dreamTurn,omitempty"` // when they bought their dream, or 0. Being known and having a dream are two things
 
+	DreamLife *DreamLife `json:"dreamLife,omitempty"` // what their dream does for them, from the day they buy it
+
 	Relying []Relying `json:"relying"`        // who is counting on them, and why
 	Next    *Next     `json:"next,omitempty"` // who would bring the next problem
 
@@ -344,6 +348,40 @@ type Player struct {
 	faced    []string          // problems they have had
 	turnsHad []string          // groups that have brought one, until all have
 	metWorld bool              // they have had the problem that comes with the event
+}
+
+// DreamLife is what a dream does for whoever has it. None of it counts as something they own.
+type DreamLife struct {
+	Paydays int         `json:"paydays"`           // since they bought it
+	Pays    int         `json:"pays,omitempty"`    // at each payday for now, or what it costs. Part of their finances, and never of OuterIncome
+	PaysFor string      `json:"paysFor,omitempty"` // what that is for
+	Money   int         `json:"money,omitempty"`   // so far: brought in, or not spent
+	Points  int         `json:"points,omitempty"`  // so far, on their reputation
+	News    string      `json:"news,omitempty"`    // until they next roll
+	Did     []DreamDeed `json:"did"`               // the last few things, newest last
+	Soon    []DreamSoon `json:"soon"`              // what is still to come: first whatever waits until it is needed, then the soonest
+
+	effects      []dreamEffect
+	left, told   []int // for each of those: how often it can still help, and how often it has been told
+	calls        []int // those waiting for a card
+	been         int   // stamps it has seen
+	floor        int   // their reputation on the day
+	halved, shut bool  // what it earns
+	closed       bool  // it has had its last morning
+	acts         int   // so far, for the tests to count
+}
+
+type DreamDeed struct {
+	Turn   int    `json:"turn"`
+	Text   string `json:"text"`
+	Money  int    `json:"money,omitempty"`
+	Points int    `json:"points,omitempty"`
+}
+
+type DreamSoon struct {
+	In   int    `json:"in,omitempty"`   // paydays away. Without it, it waits until it is needed
+	Left int    `json:"left,omitempty"` // how often, where that is counted
+	Text string `json:"text"`
 }
 
 // Mine is what one player may see and nobody else. The state goes to the whole table, so nothing in here may be put there.
@@ -468,7 +506,7 @@ type NameChange struct {
 type Gift struct {
 	ID       string `json:"id"`
 	FromID   string `json:"fromId"`
-	Kind     string `json:"kind"` // weekend, builder or garden
+	Kind     string `json:"kind"` // weekend, builder, garden or seat
 	Note     string `json:"note"`
 	Place    *Place `json:"place,omitempty"`    // for a weekend
 	Ornament string `json:"ornament,omitempty"` // for the garden, by id
@@ -788,6 +826,8 @@ type Card struct {
 	Casino *CasinoCard `json:"casino,omitempty"`
 	Car    *Mending    `json:"car,omitempty"`
 	Hobby  *HobbyCard  `json:"hobby,omitempty"`
+	Favour *Mending    `json:"favour,omitempty"` // something their dream asks
+	Help   string      `json:"help,omitempty"`   // what their dream has done about this card
 
 	From  string `json:"from,omitempty"`  // ministry, for a letter with its seal. Whether it is a real one is for its reader to judge. An adviser has none
 	Stamp string `json:"stamp,omitempty"` // on such a letter: paid or late
@@ -828,7 +868,7 @@ type HobbyCard struct {
 
 type MendingOutcome struct {
 	Chosen int    `json:"chosen"` // -1 for not answering
-	Result string `json:"result"` // mended, wasted or worse; for tax, sent, time, late or kept; for a hobby, joined or left
+	Result string `json:"result"` // mended, wasted or worse; for tax, sent, time, late or kept; for a hobby, joined or left; for a dream, done or left
 	Text   string `json:"text"`
 	Paid   int    `json:"paid,omitempty"`
 }
@@ -880,6 +920,8 @@ type Publicity struct {
 	Answers []string `json:"answers"`
 	Costs   []int    `json:"costs,omitempty"`   // of each answer, on a letter or a problem
 	Problem *Problem `json:"problem,omitempty"` // on the same
+	Struck  *int     `json:"struck,omitempty"`  // a wrong answer, crossed out by their dream. It cannot be given
+	Absent  *int     `json:"absent,omitempty"`  // the answer that nobody is in, from the same
 	Outcome *Outcome `json:"outcome,omitempty"`
 }
 

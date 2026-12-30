@@ -114,7 +114,7 @@ func (g *Game) waysToDoUp(p *Player, h *Holding) []Way {
 		dearer, riskier = extendCost, extendRisk
 	}
 	way := func(cost, risk int) Way {
-		return Way{Cost: tens(pays * cost / 100 * dearer / 100), Adds: adds + h.lost, Risk: p.riskOf(risk + riskier)}
+		return Way{Cost: p.crewPrice(tens(pays * cost / 100 * dearer / 100)), Adds: adds + h.lost, Risk: p.riskOf(risk + riskier)}
 	}
 	ways := []Way{way(properCost, properRisk)}
 	if harm := g.neighbour(p, h); harm != nil { // with nobody next door there is no corner to cut
@@ -127,7 +127,7 @@ func (g *Game) waysToDoUp(p *Player, h *Holding) []Way {
 
 // riskOf is the chance that this player's work overruns, once whoever helps them has been counted.
 func (p *Player) riskOf(risk int) int {
-	if p.Builder {
+	if p.Builder || p.dreamHas(dreamCrew) {
 		return 0
 	}
 	if x := p.spouse(); x != nil && x.is[traitMoney] {

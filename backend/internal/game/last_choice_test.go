@@ -132,7 +132,7 @@ func TestTheEndHasAllItsWords(t *testing.T) {
 	e := content().ending
 	equal(t, "a line for each choice", len(e.Last.Answers), len(lastChoices))
 	for _, about := range slices.Concat(lastChoices, []string{
-		tellsWon, tellsLost, tellsSettled, tellsWeekend, tellsBuilder, tellsGarden, tellsHome, tellsWork, tellsDream, tellsWishing,
+		tellsWon, tellsLost, tellsSettled, tellsWeekend, tellsBuilder, tellsGarden, tellsSeat, tellsHome, tellsWork, tellsDream, tellsWishing,
 		tellsMarried, tellsParents, tellsPension, tellsTravels, tellsTable,
 	}) {
 		if len(e.Epilogues[about]) < 3 {

@@ -44,6 +44,7 @@ func (g *Game) buy(p *Player, qty int) error {
 		g.buyStake(p, card)
 	case kindDream:
 		g.dreamCome(p, card.Cost)
+		g.beginDream(p)
 	case kindApproach:
 		g.unmask(p, true)
 	case kindResidency:

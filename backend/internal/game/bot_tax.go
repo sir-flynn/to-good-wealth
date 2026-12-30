@@ -26,6 +26,8 @@ func (g *Game) botAsked(p *Player, card *Card) (Action, bool) {
 		return answer(homeHelp)
 	case card.Hobby != nil:
 		return answer(botHobbyAnswer(p, card.Hobby))
+	case card.Favour != nil:
+		return answer(g.botFavour(p, card))
 	case card.VAT != "":
 		return answer(g.botVATAnswer(p, card))
 	case p.Ring == ringOuter:

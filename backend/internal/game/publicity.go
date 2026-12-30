@@ -162,6 +162,7 @@ func (g *Game) question(p *Player, s situation, v version, space *Space) {
 	if s.Venue && space != nil && space.Place != nil {
 		card.Place = space.Place
 	}
+	g.helpWith(p, &card)
 	g.show(p, card)
 }
 
@@ -190,6 +191,8 @@ func (g *Game) answer(p *Player, option int) error {
 		return g.mend(p, option)
 	case option < 0 || option >= len(card.Publicity.Answers):
 		return refuse("choose one of the answers")
+	case card.Publicity.struck(option):
+		return refuse("that one has been crossed out for you")
 	case !card.Publicity.affordable(option, p.Cash):
 		return refuse("you do not have enough cash")
 	}
@@ -208,6 +211,9 @@ func (g *Game) answer(p *Player, option int) error {
 func (a *Publicity) affordable(option, cash int) bool {
 	return a.Costs == nil || a.Costs[option] <= max(0, cash) // what is free stays free, whatever is owed
 }
+
+// struck reports whether an answer has been crossed out by somebody who knows better.
+func (a *Publicity) struck(option int) bool { return a.Struck != nil && *a.Struck == option }
 
 // leaveUnanswered is for somebody who ends the turn with a question still open. It never spends their money.
 func (g *Game) leaveUnanswered(p *Player) {
@@ -234,7 +240,13 @@ func (g *Game) stayQuiet(p *Player) {
 func (g *Game) respond(p *Player, option int, how string, r result, lesson string) {
 	card, f := g.state.Card, p.Fame
 	change, style, notes := p.weigh(how, r.Points)
-	if less, softened := p.remembered(change); softened {
+	if at := card.Publicity.Absent; at != nil && *at == option {
+		g.goneOut(p)
+	}
+	less, said := g.sheltered(p, change, false)
+	if said != "" {
+		change, notes = less, append(notes, said)
+	} else if less, softened := p.remembered(change); softened {
 		change = less
 		notes = append(notes, "You had given something away before anybody was watching. People remembered it, once, and it halved the damage.")
 	}
@@ -284,7 +296,7 @@ func (p *Player) weigh(how string, points int) (change int, style string, notes 
 	if change == 0 {
 		return change, style, notes
 	}
-	if f.mistakes > 0 {
+	if f.mistakes > 0 && !p.dreamHas(dreamForgets) {
 		change -= min(f.mistakes, mostGrudge)
 		notes = append(notes, "People remembered the last time, so it cost you more.")
 	}
@@ -332,14 +344,21 @@ func (g *Game) overnight(p *Player) {
 		if x.is[traitDiscretion] {
 			g.makeNews(p, 2, pick(g, c.PartnerSteady))
 		} else {
-			g.makeNews(p, -3, pick(g, c.PartnerLoose))
+			g.familyNews(p, -3, pick(g, c.PartnerLoose))
 		}
 	case p.Children > 0 && g.chance(childNews):
 		if g.chance(childDoesYouGood) {
 			g.makeNews(p, 2, pick(g, c.ChildGood))
 		} else {
-			g.makeNews(p, -3, pick(g, c.ChildBad))
+			g.familyNews(p, -3, pick(g, c.ChildBad))
 		}
+	}
+}
+
+// familyNews is what a family has done to a name, unless a dream keeps it out of the papers.
+func (g *Game) familyNews(p *Player, change int, text string) {
+	if change, _ = g.sheltered(p, change, true); change != 0 {
+		g.makeNews(p, change, text)
 	}
 }
 

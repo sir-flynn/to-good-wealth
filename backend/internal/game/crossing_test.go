@@ -314,7 +314,8 @@ func checkGoodLife(t *testing.T, g *Game, p *Player) {
 			t.Fatalf("%s lives abroad in an impossible way: %+v", p.ID, a)
 		}
 	}
-	equal(t, "less the hotel, and with what planning and living abroad bring", p.Finances.Cashflow, sum-p.hotelBill()+extra)
+	extra += checkDreamLife(t, g, p)
+	equal(t, "less the hotel, and with what planning, living abroad and a dream bring", p.Finances.Cashflow, sum-p.hotelBill()+extra)
 	if p.Scale < max(leastScale, sum) || len(p.Loans) > 0 || len(p.Insurance.Policies) > 0 {
 		t.Fatalf("%s has something The Good Life does not: %+v", p.ID, p)
 	}

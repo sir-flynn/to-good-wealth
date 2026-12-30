@@ -50,7 +50,7 @@ func (g *Game) priceSuit(s *Suit) {
 // award is what whoever was sued pays if they lose in court, the other side's fee included. Cover that is paid up halves it.
 func award(to *Player, harm, fee, room int) int {
 	sum := awardTimes*harm + fee
-	if to.Cover {
+	if to.covered() {
 		sum /= 2
 	}
 	return min(sum, max(0, room))

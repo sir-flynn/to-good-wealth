@@ -148,6 +148,9 @@ func (m *Ministry) taxOn(untaxed int) int { return max(0, untaxed-m.Free) * m.Ra
 // readPost clears away, as a player rolls, what they have had a whole turn to read.
 func (p *Player) readPost() {
 	p.HobbyNews, p.tight.news = "", ""
+	if p.DreamLife != nil {
+		p.DreamLife.News = ""
+	}
 	if p.Ministry != nil {
 		p.Ministry.News = nil
 	}

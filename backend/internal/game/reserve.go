@@ -48,6 +48,7 @@ func (g *Game) buyDream(p *Player) error {
 	rest := g.dreamToPay(p)
 	p.pay(-rest, g.dream(p.DreamID).Name)
 	g.dreamCome(p, rest)
+	g.beginDream(p)
 	return nil
 }
 

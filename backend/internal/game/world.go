@@ -115,6 +115,9 @@ func (g *Game) worldTakes(p *Player, cost int, why string) {
 
 // readyForWorld says what a player did that prepared them for this event, if anything.
 func (g *Game) readyForWorld(p *Player) string {
+	if e, i := p.perk(dreamReady); i >= 0 {
+		return e.Lines[0]
+	}
 	kinds := p.deeds.kinds
 	if p.Ring == ringInner {
 		kinds = p.kindsOwned()

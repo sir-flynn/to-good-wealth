@@ -27,7 +27,7 @@ func botRomance(p *Player) (Action, bool) {
 func (g *Game) botAnswer(p *Player) Action {
 	var open []int
 	for i := range g.spotlight.results {
-		if g.state.Card.Publicity.affordable(i, p.Cash) {
+		if a := g.state.Card.Publicity; a.affordable(i, p.Cash) && !a.struck(i) {
 			open = append(open, i)
 		}
 	}

@@ -68,7 +68,7 @@ func (g *Game) nameThem(p *Player) {
 
 // givenTime is what a problem or a letter costs this player.
 func (p *Player) givenTime(cost int) int {
-	if p.called(nameTrusted) {
+	if p.called(nameTrusted) || p.dreamHas(dreamTrusted) {
 		return roundTo(cost*trustedCost/100, costStep)
 	}
 	return cost
@@ -86,9 +86,12 @@ func (p *Player) buyerPays(mult int) int {
 func (g *Game) sellerHasHeard(p *Player, card *Card) {
 	switch {
 	case g.seller == nil:
+	case p.dreamHas(dreamTrusted):
+		g.seller.floor = tens(g.seller.floor * trustedFloor / 100)
 	case p.called(nameDoubted):
 		g.seller.floor, card.Offers, card.Seller = card.Price, nil, content().standing[nameDoubted].Seller
 	case p.called(nameTrusted):
 		g.seller.floor = tens(g.seller.floor * trustedFloor / 100)
 	}
+	g.friendlySeller(p, card)
 }

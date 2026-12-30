@@ -39,6 +39,11 @@
       "{name} has moved house since, and {other}'s present for the garden went in the first van.",
       "Birds have nested in what {other} gave {name} for the garden, so now it can never be moved."
     ],
+    "seat": [
+      "{name} still goes with {other} to the box at the stadium, and still explains the rules to anybody who will listen.",
+      "{other} gave {name} a seat at the stadium. They have seen forty games together, and enjoyed at least nine.",
+      "There is a seat on the halfway line that {other} always keeps for {name}. It has a cushion now."
+    ],
     "home": [
       "Ten years on, “{thing}” is still let. The tenant has outlasted three boilers.",
       "“{thing}” has been in the story since The Grind, and {name} still slows down whenever they go past it.",

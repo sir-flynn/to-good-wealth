@@ -53,13 +53,19 @@ func (g *Game) offerBigDeal(p *Player) {
 	} else {
 		body = pick(g, d.Sound)
 	}
-	card := deal{Kind: d.Kind, Class: d.Class, Title: d.Title, Body: body, Price: d.Price, Worth: d.Worth, Down: d.Down, Cashflow: d.Cashflow}.card()
-	card.Sayso = true
-	card.Approach = &Approach{Fee: tens(d.Price * surveyPercent / 100), Clues: []Clue{}}
+	card := d.card(body)
 	if p.knows(learntEye) {
 		card.Approach.Fee = 0
 	}
+	g.alreadySurveyed(p, &card)
 	g.show(p, card)
+}
+
+func (d bigDeal) card(body string) Card {
+	card := deal{Kind: d.Kind, Class: d.Class, Title: d.Title, Body: body, Price: d.Price, Worth: d.Worth, Down: d.Down, Cashflow: d.Cashflow}.card()
+	card.Sayso = true
+	card.Approach = &Approach{Fee: tens(d.Price * surveyPercent / 100), Clues: []Clue{}}
+	return card
 }
 
 // surveyable reports whether this is a big deal that could still be bought, and so is worth having looked at.
@@ -74,7 +80,7 @@ func (g *Game) survey() Finding {
 
 // turnOut tells the buyer of a big deal what they have really bought. A snag shows at once, and stays until it is mended.
 func (g *Game) turnOut(p *Player, h *Holding, card *Card) {
-	if g.dealt.snag == "" {
+	if g.dealt.snag == "" || g.roofersFix(p, card) {
 		return
 	}
 	card.Snag, h.Snag = g.dealt.snag, g.dealt.snag

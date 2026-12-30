@@ -172,6 +172,10 @@ func (p *Player) refreshOuter() {
 		a.Brings, a.Year, a.Suite = p.lighter(), taxYear-p.Taxes.paydays%taxYear, p.suiteDays()
 		income, bill = income+a.Brings, bill+a.Costs
 	}
+	if l := p.life(); l != nil {
+		l.Pays = p.dreamPays()
+		income, bill = income+max(0, l.Pays), bill+max(0, -l.Pays)
+	}
 	p.Finances = Finances{Passive: p.OuterIncome, Income: income, Expenses: bill, Cashflow: income - bill}
 	p.Remortgages, p.VAT = nil, nil
 	p.refreshDear()
@@ -197,5 +201,6 @@ func (g *Game) outerPayday(p *Player) int {
 	g.monthTogether(p)
 	g.monthOfWorks(p)
 	g.yearOfTax(p)
+	g.dayOfDream(p)
 	return flow - cut
 }

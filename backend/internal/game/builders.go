@@ -13,6 +13,9 @@ func (g *Game) startWorks(p *Player, h *Holding, way Way, cheap bool) {
 		h.spentOn(way.Cost)
 	}
 	h.Works = &Works{Level: level, Cheap: cheap, Started: g.state.TurnNo, Left: worksPaydays, paid: way.Cost, adds: way.Adds, risk: way.Risk}
+	if h.Works.Level > h.Level {
+		g.crewWorked(p, way.Cost)
+	}
 	g.sayOfWorks(p, h, content().works.Started)
 	g.tellOfWorks(p, h)
 }
@@ -58,9 +61,11 @@ func (g *Game) monthOfWorks(p *Player) {
 // overrun asks for more. Somebody who does not have it keeps the scaffolding until they do.
 func (g *Game) overrun(p *Player, h *Holding) {
 	w, more := h.Works, tens(h.Works.paid*overrunExtra/100)
-	if p.Cover {
-		p.Cover, more = false, tens(more/2)
-		g.log(p.ID, fmt.Sprintf("%s's paid-up cover halved what came next.", p.Name))
+	if paidUp := p.Cover; g.takeCover(p) {
+		more = tens(more / 2)
+		if paidUp {
+			g.log(p.ID, fmt.Sprintf("%s's paid-up cover halved what came next.", p.Name))
+		}
 	}
 	if more > p.Cash {
 		w.Stopped, w.Cost = true, more

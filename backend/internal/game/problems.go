@@ -131,7 +131,7 @@ func (g *Game) next(p *Player, relying []Relying) *Next {
 	if !ok {
 		return nil
 	}
-	return &Next{Group: r.Group, Name: r.Name, Size: r.Size, In: in, Cost: p.givenTime(troubleAnswer{Cost: costFull}.price(r.Size, p.Scale))}
+	return &Next{Group: r.Group, Name: r.Name, Size: r.Size, In: in, Cost: p.problemCosts(troubleAnswer{Cost: costFull}.price(r.Size, p.Scale))}
 }
 
 // roundsUntil is how many new rounds begin before a player has landed this many more times.
@@ -149,12 +149,15 @@ func (g *Game) meetPublic(p *Player, space *Space) bool {
 	p.landings++
 	switch p.landings % problemEvery {
 	case 1:
-		return false
+		return g.dreamCalls(p)
 	case 0:
 		if r, ok := g.inLine(p, g.relying(p), g.eventOnIn(0)); ok {
 			g.bringProblem(p, r)
 			return true
 		}
+	}
+	if g.dreamCalls(p) {
+		return true
 	}
 	g.invite(p, space)
 	return true
@@ -172,13 +175,15 @@ func (g *Game) bringProblem(p *Player, r Relying) {
 	for at, i := range g.rng.Perm(len(t.Answers)) {
 		a := t.Answers[i]
 		card.Publicity.Answers = append(card.Publicity.Answers, a.Label)
-		card.Publicity.Costs = append(card.Publicity.Costs, p.givenTime(a.price(r.Size, p.Scale)))
+		card.Publicity.Costs = append(card.Publicity.Costs, p.problemCosts(a.price(r.Size, p.Scale)))
 		g.spotlight.hows = append(g.spotlight.hows, conduct)
 		g.spotlight.results = append(g.spotlight.results, v.Results[i].atSize(r.Size))
 		if a.Helps && len(g.stillSaving(p)) > 0 {
 			from.Helps, from.Note = &at, t.Note
 		}
 	}
+	g.easeProblem(p, &card, troubleAnswer{Cost: costFull}.price(r.Size, p.Scale))
+	g.helpWith(p, &card)
 	g.show(p, card)
 }
 

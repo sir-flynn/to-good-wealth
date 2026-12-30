@@ -28,6 +28,7 @@ func (g *Game) takeStock(playerID string) {
 	for _, p := range g.state.Players {
 		moved := p.ID == playerID || p.ID == g.state.TurnID
 		if moved {
+			g.tendDream(p)
 			p.Relying = g.relying(p)
 		}
 		if moved || p.hasDream() {
@@ -185,6 +186,7 @@ func (g *Game) handOver(index int, begun bool) {
 			g.firstLetter(p)
 			g.announceReturn(p)
 			g.overnight(p)
+			g.lastMorning(p)
 			g.attendCourt(p)
 			p.Style, _ = p.image()
 			if p.Fame != nil && !p.hasDream() {

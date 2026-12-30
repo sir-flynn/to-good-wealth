@@ -9,7 +9,11 @@ import (
 // outThere is a table where everybody has left The Grind with a flat, a cafe and some shares, and a million in cash.
 func outThere(t *testing.T, players int) (*Game, *Player) {
 	t.Helper()
-	g := table(t, players)
+	return allOut(t, table(t, players))
+}
+
+func allOut(t *testing.T, g *Game) (*Game, *Player) {
+	t.Helper()
 	for _, p := range g.state.Players {
 		wellOff(p)
 		g.crossOver(p, 0)

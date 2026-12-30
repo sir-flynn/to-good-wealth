@@ -157,8 +157,8 @@ func (g *Game) hear(s *Suit) {
 	if g.chance(out.Chance) {
 		out.Result, out.Paid, out.Line = endWon, s.Lose, pick(g, words.Won)
 		if g.coverHelps(s) {
-			to.Cover = false
-			notes = fmt.Sprintf(" The cover that %s had paid up brought it down, and has now been used.", to.Name)
+			g.takeCover(to)
+			notes = fmt.Sprintf(" What %s had put by for a day like this brought it down, and has now been used.", to.Name)
 		}
 		g.court.taken[to.ID] += out.Paid
 		g.court.taken[from.ID] -= s.Fee
@@ -247,13 +247,13 @@ func (g *Game) hearTheRest() []Suit {
 // anyway, it is kept for another day.
 func (g *Game) coverHelps(s *Suit) bool {
 	to := g.player(s.ToID)
-	if !to.Cover {
+	if !to.covered() {
 		return false
 	}
 	bare := *s
-	to.Cover = false
+	uncover := to.hideCover()
 	g.priceSuit(&bare)
-	to.Cover = true
+	uncover()
 	return bare.Lose > s.Lose
 }
 

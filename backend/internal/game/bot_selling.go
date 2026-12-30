@@ -75,6 +75,9 @@ func (g *Game) saleForDream(p *Player) []Holding {
 // botTakesOffer decides on a buyer in The Good Life. Selling pays once money is all that a dream wants, and this is more than the thing
 // would bring in by then.
 func (g *Game) botTakesOffer(p *Player, card *Card, h Holding) bool {
+	if p.hasDream() {
+		return g.botSellsWell(p, card, h)
+	}
 	saving := g.dreamToPay(p) - p.Cash
-	return !p.hasDream() && g.stampsShort(p) == 0 && saving > 0 && card.Sale != nil && card.Sale.Net > h.Cashflow*(saving/max(1, p.OuterIncome)+1)
+	return g.stampsShort(p) == 0 && saving > 0 && card.Sale != nil && card.Sale.Net > h.Cashflow*(saving/max(1, p.OuterIncome)+1)
 }

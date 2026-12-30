@@ -17,6 +17,8 @@ func (c *Card) asked() *Mending {
 		return c.Car
 	case c.Hobby != nil:
 		return &c.Hobby.Mending
+	case c.Favour != nil:
+		return c.Favour
 	}
 	return c.Tax
 }
@@ -56,6 +58,8 @@ func (g *Game) leaveAsked(p *Player) {
 		g.settleAsked(p, -1, homeStay)
 	case card.Hobby != nil && card.Hobby.waits():
 		g.settleAsked(p, -1, hobbyNo)
+	case card.Favour.waits():
+		g.settleAsked(p, -1, favourLeave)
 	case card.Return != nil && card.Tax.waits():
 		does := returnPay
 		if !p.canPay(card.Return.Tax) {
@@ -83,6 +87,8 @@ func (g *Game) settleAsked(p *Player, chosen, does int) {
 		g.settleCar(p, chosen, does)
 	case card.Hobby != nil:
 		g.settleHobby(p, chosen, does)
+	case card.Favour != nil:
+		g.settleFavour(p, chosen, does)
 	case card.Return != nil:
 		g.settleReturn(p, chosen, does)
 	case card.VAT != "":

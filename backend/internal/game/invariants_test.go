@@ -171,6 +171,9 @@ func randomAction(rng *rand.Rand, g *Game, id string) Action {
 	if a.Type == "gift" || a.Type == "receive" {
 		a.ToID = g.state.Players[rng.IntN(len(g.state.Players))].ID
 		a.Ref = pick("swan", "a yacht", "")
+		if rng.IntN(3) == 0 {
+			a.Option = slices.Index(giftKinds, giftSeat)
+		}
 		if gifts := g.player(id).Gifts; len(gifts) > 0 && rng.IntN(2) == 0 {
 			a.Type, a.Ref = "receive", gifts[len(gifts)-1].ID
 		}
