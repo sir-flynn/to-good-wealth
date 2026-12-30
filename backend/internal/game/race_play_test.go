@@ -1,0 +1,317 @@
+package game
+
+import (
+	"fmt"
+	"runtime"
+	"slices"
+	"sync"
+	"testing"
+)
+
+const (
+	noFlag         = 1 << 20 // points that nobody ever has
+	halfShares     = 2       // of what somebody's things pay, one part in this many from shares makes them live mostly on dividends
+	closeEnough    = 25      // points between the first two as the last lap is called
+	raceRoundsMost = 200     // rounds after which a game counts as never ending
+)
+
+// raceTable is one game to be played by bots and measured.
+type raceTable struct {
+	seed      uint64
+	players   int
+	length    string
+	headStart bool
+	upTo      int             // stop after this many rounds with no flag at all, or 0 to race
+	kinds     map[string]kind // how some of them play, by id
+}
+
+// kind changes what a bot would do. It may look at the game but not change it, except for the bot's own notes.
+type kind struct {
+	name    string
+	prepare func(*Player)
+	move    func(*Game, *Player, Action) Action
+}
+
+// racer is what became of one player.
+type racer struct {
+	id, job, by       string
+	seat, afterCaller int
+	terms             terms
+	total             int
+	biggest           int // points from their biggest source
+	out, dreamed      bool
+	firstPayday       int
+	seconds           int // turns
+	dividends         bool
+	nameAfterDream    int
+	lastRungs         int // gained since their last turn began
+	missedRung        bool
+	comebacks         []string
+	lost              int // comebacks that were opened
+}
+
+// raced is what became of one game.
+type raced struct {
+	racers         []racer
+	rounds, turns  int
+	over           bool
+	why            string
+	walked         bool
+	reached        map[int]int // the round in which each flag would have been reached
+	dreamRound     int
+	callRound      int
+	caller         string
+	firstDream     string
+	halfway        string // who led when somebody was half way to the flag
+	atCall         []placed
+	winners        []string
+	shared         bool // the first two had as many points
+	event          bool
+	fame           bool
+	busy, spare    int   // turns after a dream with something bought, grown or mended, and all of them
+	idle           []int // cash at the start of those, in tenths of a payday
+	problems, news int
+}
+
+// things is what somebody owns, in as few figures as tell whether they have added to it.
+func things(p *Player) (count, works, pays, harmed int) {
+	for _, h := range p.Holdings {
+		count++
+		if h.Works != nil {
+			works++
+		}
+		if h.RunDown || h.Snag != "" {
+			harmed++
+		}
+		pays += h.Cashflow
+	}
+	return count, works, pays, harmed
+}
+
+func playRace(rt raceTable) (raced, error) {
+	g := New("RACE", freshDice(rt.seed))
+	for i := range rt.players {
+		if err := g.AddPlayer(fmt.Sprintf("p%d", i), fmt.Sprintf("Bot %d", i), i > 0); err != nil {
+			return raced{}, err
+		}
+	}
+	for _, p := range g.state.Players {
+		if err := g.SetDream(p.ID, pickByTerms(g).ID); err != nil {
+			return raced{}, err
+		}
+	}
+	g.state.Race.HeadStart = rt.headStart
+	if rt.length != "" {
+		if err := g.SetLength("p0", rt.length); err != nil {
+			return raced{}, err
+		}
+	}
+	if err := g.Start("p0"); err != nil {
+		return raced{}, err
+	}
+	if rt.upTo > 0 {
+		g.state.Race.Flag, g.state.Race.Planted, g.state.Race.Walks = noFlag, noFlag, noFlag
+	}
+	w := newRaceWatch(g)
+	for g.inPlay() && g.state.Race.Round <= raceRoundsMost && (rt.upTo == 0 || g.state.Race.Round <= rt.upTo) {
+		id := g.Pending()[0]
+		p, k := g.player(id), rt.kinds[id]
+		if k.prepare != nil {
+			k.prepare(p)
+		}
+		w.before(p)
+		a := g.BotAction(id)
+		if k.move != nil {
+			a = k.move(g, p, a)
+		}
+		if err := g.Apply(id, a); err != nil {
+			return raced{}, fmt.Errorf("seed %d: %s could not %+v: %w", rt.seed, id, a, err)
+		}
+		w.after(p)
+	}
+	return w.finish(), nil
+}
+
+// playRaces plays many games at once, on as many threads as Go has been given, and hands them back in order.
+func playRaces(t *testing.T, tables []raceTable) []raced {
+	t.Helper()
+	out, errs := make([]raced, len(tables)), make([]error, len(tables))
+	next := make(chan int)
+	var wg sync.WaitGroup
+	for range runtime.GOMAXPROCS(0) {
+		wg.Go(func() {
+			for i := range next {
+				out[i], errs[i] = playRace(tables[i])
+			}
+		})
+	}
+	for i := range tables {
+		next <- i
+	}
+	close(next)
+	wg.Wait()
+	for _, err := range errs {
+		must(t, err)
+	}
+	return out
+}
+
+// raceWatch notes what happens in a game as it is played.
+type raceWatch struct {
+	g    *Game
+	out  raced
+	by   map[string]*racer
+	turn int // whose notes these are
+
+	dreamed                    bool // whoever's turn it is had their dream when it began
+	did                        bool // and has done something with their money since
+	rungs                      map[string]int
+	plan                       map[string]int // rungs that somebody could have reached on their last turn
+	atDream                    map[string]int
+	count, works, pays, harmed int
+}
+
+func newRaceWatch(g *Game) *raceWatch {
+	w := &raceWatch{g: g, by: map[string]*racer{}, turn: -1, rungs: map[string]int{}, plan: map[string]int{}, atDream: map[string]int{}}
+	w.out.reached = map[int]int{}
+	for i, p := range g.state.Players {
+		w.by[p.ID] = &racer{id: p.ID, job: p.Profession, seat: i, terms: termsOf(*g.dream(p.DreamID))}
+	}
+	return w
+}
+
+func (w *raceWatch) before(p *Player) {
+	g := w.g
+	if g.state.TurnNo == w.turn || g.state.Phase != phaseRoll || p.ID != g.state.TurnID {
+		return
+	}
+	w.endTurn()
+	w.turn, w.dreamed, w.did = g.state.TurnNo, p.hasDream(), false
+	if g.second {
+		w.by[p.ID].seconds++
+	}
+	if w.dreamed && !g.closing() {
+		w.out.idle = append(w.out.idle, p.Cash*10/max(1, p.Scale))
+	}
+	if g.lastLap() {
+		w.rungs[p.ID] = rungsAt(p.empireToCome())
+		pays := p.empireToCome()
+		for _, j := range g.lastJobs(p) {
+			pays += j.adds
+		}
+		w.plan[p.ID] = rungsAt(pays)
+	}
+	w.count, w.works, w.pays, w.harmed = things(p)
+}
+
+// after looks at the table once a move has been made. The points on it are as they stand after the move.
+func (w *raceWatch) after(p *Player) {
+	g, s := w.g, &w.g.state
+	if p.ID == s.TurnID && w.dreamed && !w.did {
+		count, works, pays, harmed := things(p)
+		w.did = count > w.count || works > w.works || pays > w.pays || harmed < w.harmed
+	}
+	round := s.Race.Round
+	if len(s.Scores) > 0 && g.inPlay() {
+		top := s.Scores[0].Total
+		for f := 50; f <= 150; f += flagStep {
+			if top >= f && w.out.reached[f] == 0 {
+				w.out.reached[f] = round
+			}
+		}
+		if w.out.halfway == "" && top*2 >= s.Race.Planted {
+			w.out.halfway = s.Scores[0].PlayerID
+		}
+	}
+	for _, p := range s.Players {
+		r := w.by[p.ID]
+		if p.Ring == ringOuter && !r.out {
+			r.out, r.firstPayday = true, p.Carried.Paid
+			shares := 0
+			for _, h := range p.Holdings {
+				if h.Kind == kindShares {
+					shares += h.Cashflow
+				}
+			}
+			r.dividends = shares*halfShares > p.thingsPay()
+		}
+		if p.hasDream() && !r.dreamed {
+			r.dreamed = true
+			w.atDream[p.ID] = pointsForName(p.Fame.Reputation)
+			if w.out.dreamRound == 0 {
+				w.out.dreamRound, w.out.firstDream = round, p.ID
+			}
+		}
+		if p.Craze != nil {
+			w.out.fame = true
+		}
+	}
+	if c := s.Closing; c != nil && w.out.callRound == 0 {
+		w.out.callRound, w.out.caller, w.out.why = round, c.FirstID, c.Why
+		w.out.atCall = g.standings()
+	}
+	if s.World != nil && s.World.round >= worldArrives {
+		w.out.event = true
+	}
+	if s.Race.Flag < s.Race.Planted {
+		w.out.walked = true
+	}
+	if c := s.Card; c != nil && s.Phase == phaseCard && c.unanswered() && p.ID == s.TurnID && w.dreamed {
+		switch c.Kind {
+		case kindProblem:
+			w.out.problems++
+		case kindPublicity:
+			w.out.news++
+		}
+	}
+}
+
+func (w *raceWatch) endTurn() {
+	if w.turn < 0 || !w.dreamed || w.g.closing() && w.g.state.Closing.Left == 1 {
+		return
+	}
+	w.out.spare++
+	if w.did {
+		w.out.busy++
+	}
+}
+
+func (w *raceWatch) finish() raced {
+	g, out := w.g, w.out
+	s := g.state
+	out.rounds, out.turns, out.over = s.Race.Round, s.TurnNo, s.Phase == phaseOver
+	if s.Result != nil {
+		out.winners = s.Result.WinnerIDs
+		out.shared = len(s.Scores) > 1 && s.Scores[0].Total == s.Scores[1].Total
+	}
+	caller := g.indexOf(out.caller)
+	for i, p := range s.Players {
+		r, score := w.by[p.ID], p.score(g)
+		r.total = score.Total
+		for _, part := range parts {
+			if n := part.points(score); n > r.biggest {
+				r.biggest, r.by = n, part.name
+			}
+		}
+		if caller >= 0 {
+			r.afterCaller = (i - caller + len(s.Players)) % len(s.Players)
+		}
+		if r.dreamed {
+			r.nameAfterDream = score.Reputation - w.atDream[p.ID]
+		}
+		for _, c := range p.Comebacks {
+			r.lost++
+			if c.Back {
+				r.comebacks = append(r.comebacks, c.Kind)
+			}
+		}
+		if at, had := w.rungs[p.ID]; had {
+			r.lastRungs = rungsAt(p.empire()) - at
+			r.missedRung = w.plan[p.ID] > at && rungsAt(p.empire()) <= at
+		}
+		out.racers = append(out.racers, *r)
+	}
+	return out
+}
+
+func (r raced) won(id string) bool { return slices.Contains(r.winners, id) }

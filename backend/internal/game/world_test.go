@@ -250,9 +250,9 @@ func TestWhatIsComingKnowsWhenTheEventIs(t *testing.T) {
 		{worldArrives - 2, problemEvery - 1, false, false}, // this turn, two rounds early
 		{worldArrives - 1, problemEvery - 1, false, false}, // this turn, a round early
 		{worldArrives - 1, problemEvery - 1, true, true},   // the next turn, once it has arrived
-		{worldArrives - 1, publicEvery - 2, false, true},  // the turn after this one
-		{worldEnds - 1, publicEvery - 1, false, true},     // this turn, the last of it
-		{worldEnds - 1, publicEvery - 2, false, false},    // the turn after, too late
+		{worldArrives - 1, publicEvery - 2, false, true},   // the turn after this one
+		{worldEnds - 1, publicEvery - 1, false, true},      // this turn, the last of it
+		{worldEnds - 1, publicEvery - 2, false, false},     // the turn after, too late
 		{worldEnds, publicEvery - 1, false, false},
 	} {
 		g, p := eventAt(t, 2, worldCards, tc.round)
