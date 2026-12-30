@@ -4,12 +4,10 @@ import type { Card, Player } from '../../net/protocol'
 import { AnswerButton } from '../common/AnswerButton'
 import { Button } from '../common/Button'
 import { ButtonRow } from '../common/ButtonRow'
+import { priceOf } from '../logic/priceOf'
 import type { ActionSender } from '../turn/useAction'
 
 interface Props extends ActionSender { card: Card; costs: number[]; me: Player }
-
-/** What it costs and, where they can pay for it, what that leaves them. */
-const priceOf = (cost: number, cash: number) => (cost <= 0 ? 'Free' : cost > cash ? money(cost) : `${money(cost)}, leaves you ${money(cash - cost)}`)
 
 /** The answers to a letter or a problem with what each would cost and leave, none of them made to look like the wise one. */
 export function PricedAnswers({ card, costs, me, act, busy }: Props) {

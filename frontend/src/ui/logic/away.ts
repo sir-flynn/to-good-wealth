@@ -30,7 +30,7 @@ export function isPlayedFor({ missed }: Player, seconds: number | null): boolean
   return seconds === null || (begun && seconds <= MOVING_ON)
 }
 
-/** What moved their cash most while they were away: "Mostly: Payday +£900, The boiler -£4,200." */
+/** What moved their cash most while they were away: "Mostly that was The boiler (-£4,200) and Payday (+£900)." */
 const whyIt = (reasons: { change: number; why: string }[]) =>
   reasons.length === 0 ? '' : ` ${reasons.length === 1 ? 'That was' : 'Mostly that was'} ${listOf(reasons.map(({ change, why }) => `${why} (${signedMoney(change)})`))}.`
 
