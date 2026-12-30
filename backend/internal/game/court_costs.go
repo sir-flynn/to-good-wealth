@@ -164,7 +164,7 @@ func (g *Game) changeNames(a *Player, first int, b *Player, second int) []NameCh
 	return changes
 }
 
-// changeName moves what people make of a player, and says by how much. For somebody nobody knows yet, it is kept until they do.
+// changeName moves what people make of a player, and says by how much. Nobody is known in The Grind, so there it is kept until they arrive.
 func (g *Game) changeName(p *Player, change int) int {
 	if p.Fame == nil {
 		g.court.unknown[p.ID] += change
@@ -174,7 +174,7 @@ func (g *Game) changeName(p *Player, change int) int {
 		change = (change + 1) / 2
 	}
 	before := p.Fame.Reputation
-	p.Fame.adjust(change)
+	g.adjust(p, change)
 	return p.Fame.Reputation - before
 }
 

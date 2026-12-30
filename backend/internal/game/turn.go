@@ -159,6 +159,9 @@ func (g *Game) handOver(index int, begun bool) {
 			g.overnight(p)
 			g.attendCourt(p)
 			p.Style, _ = p.image()
+			if p.Fame != nil && !p.hasDream() {
+				p.beSeen()
+			}
 			return
 		}
 		g.passOver(p)
@@ -212,6 +215,7 @@ func (g *Game) show(p *Player, card Card) {
 	s := &g.state
 	card.ID = fmt.Sprintf("card-%d", g.nextID())
 	g.meetSeller(&card)
+	g.sellerHasHeard(p, &card)
 	card.Lifts = g.lifts(p, &card)
 	g.quote(&card)
 	s.Card, s.Phase, s.Waiting = &card, phaseCard, []string{p.ID}

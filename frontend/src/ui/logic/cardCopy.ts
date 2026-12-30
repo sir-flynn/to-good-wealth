@@ -18,6 +18,7 @@ const GO: Record<PlaceCategory, string> = {
 export interface OfferCopy { accept: string; decline: string; reward: string }
 
 const STAMP_POINTS = 3 // at the end of the game
+const GIVING_POINTS = 3 // in The Good Life. Half of it once a reputation is very good
 const JUNIOR = 100_000 // raised by a company too small for the main market
 
 const hasStamp = (player: Player, name: string) => player.stamps.some((stamp) => stamp.name === name)
@@ -25,7 +26,7 @@ const hasStamp = (player: Player, name: string) => player.stamps.some((stamp) =>
 const gaveBefore = (me: Player) => hasStamp(me, me.ring === 'outer' ? 'Founded a good cause' : 'Gave back')
 
 function givingReward(me: Player): string {
-  const now = `You can roll ${me.ring === 'outer' ? 'one to three' : 'one or two'} dice next turn${gaveBefore(me) ? '' : ', and you get a passport stamp'}.`
+  const now = `You can roll ${me.ring === 'outer' ? 'one to three' : 'one or two'} dice next turn${gaveBefore(me) ? '' : ', and you get a passport stamp'}.${me.ring === 'outer' ? ` It adds up to ${GIVING_POINTS} to your reputation.` : ''}`
   const later = ' Once you have your dream, people remember it, and it halves the harm of one answer that goes badly wrong.'
   const soFar = me.goodwill ? ` You have ${plural(me.goodwill, 'gift')} saved up for that already.` : ''
   const owing = me.loans.some(inSteps) ? ' Clearing what you have borrowed first is a perfectly good answer.' : ''

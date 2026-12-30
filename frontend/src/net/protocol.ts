@@ -270,7 +270,7 @@ export interface Player {
   partner?: Partner
   /** The public figure they would make, as they have played so far. */
   style?: StyleId
-  /** What people make of them, once they are known. It does not say whether they have their dream: see `hasDream`. */
+  /** What people make of them, from the day they arrive in The Good Life. It does not say whether they have their dream: see `hasDream`. */
   fame?: Fame
   dreamTurn?: number // when they bought their dream
   /** Who is counting on them, and why. Empty in the lobby, and until there is somebody. */
@@ -401,7 +401,7 @@ export interface Craze {
   left: number // turns still to use, 3 to 0
   spoiled?: boolean // they signed a bad offer, and a last card follows
   ended?: 'home' | 'faded' | 'kept' | 'sold' | 'given' | 'righted' | 'silent'
-  mark?: number // off their reputation on the day they get their dream, after saying nothing
+  mark?: number // off their reputation from the day they arrive in The Good Life, after saying nothing
   past: { title: string; chose: string; doubled: boolean }[] // one for each turn used, oldest first
 }
 
@@ -747,7 +747,7 @@ export interface Closing {
   sealed?: boolean // everybody sees only their own points, in `Mine`
 }
 
-/** What there is still to earn, in points. Reputation is what a player starts with on the day they get their dream. */
+/** What there is still to earn, in points. Reputation is what a player starts with on the day they leave The Grind. */
 export interface Worth {
   freedom: number
   stamp: number

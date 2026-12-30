@@ -35,8 +35,8 @@ function bought({ kind, title, cashflow = 0 }: Card, { loans, finances }: Player
   return `Bought. ${pays} Each payday now ${left < 0 ? 'takes' : 'leaves you'} ${money(Math.abs(left))}${payments > 0 ? `, after ${money(payments)} for your loans` : ''}.`
 }
 
-/** A letter never moves a reputation, and the press give no reason for asking. */
-const outcomeNews = ({ kind }: Card, outcome: Outcome) => [kind !== 'letter' && reputationNews(outcome), outcome.text, outcome.because].filter(Boolean).join(' ')
+/** A letter with nothing in it moves no reputation, and the press give no reason for asking. */
+const outcomeNews = ({ kind }: Card, outcome: Outcome) => [(kind !== 'letter' || outcome.change !== 0) && reputationNews(outcome), outcome.text, outcome.because].filter(Boolean).join(' ')
 
 /** Confirms what saying yes has just done, for the player who said it. */
 export function takenCopy(card: Card, me: Player): string | null {
@@ -50,7 +50,7 @@ export function takenCopy(card: Card, me: Player): string | null {
     case 'visit':
       return 'Stamped in your passport.'
     case 'giving':
-      return 'Given. You choose how many dice to roll next turn.'
+      return `Given. You choose how many dice to roll next turn.${me.ring === 'outer' ? ' People think better of you.' : ''}`
     case 'venture':
       return card.ownerId === me.id ? 'You own a stake here, and it is stamped in your passport.' : 'Stamped in your passport.'
     case 'company':

@@ -175,7 +175,7 @@
           "why": "Paying it back costs more than saying sorry, which is why it works better."
         },
         "silent": {
-          "label": "Say nothing", "detail": "Free. If you buy your dream, your reputation will start at 30 and not 40",
+          "label": "Say nothing", "detail": "Free. In The Good Life, your reputation will start at 30 and not 40", "goodLife": "Free. Your reputation goes down by 10",
           "text": "The telephone has stopped, as you hoped. So have the letters.",
           "why": "They have not forgotten. They are waiting to see what you do next."
         }

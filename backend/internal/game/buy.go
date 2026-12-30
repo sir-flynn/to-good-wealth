@@ -23,6 +23,10 @@ func (g *Game) buy(p *Player, qty int) error {
 	if err := g.mayAccept(p, card, qty); err != nil {
 		return err
 	}
+	if card.Reserve > 0 {
+		g.reserve(p, card)
+		return nil
+	}
 	p.pay(-card.Cost, card.Title)
 	card.Taken = true
 	p.saidYes(card)
@@ -38,7 +42,7 @@ func (g *Game) buy(p *Player, qty int) error {
 	case kindVenture:
 		g.buyStake(p, card)
 	case kindDream:
-		g.dreamCome(p)
+		g.dreamCome(p, card.Cost)
 	case kindApproach:
 		g.unmask(p, true)
 	case kindResidency:
@@ -65,7 +69,9 @@ func (g *Game) mayAccept(p *Player, card *Card, qty int) error {
 		return refuse("this is somebody else's dream")
 	case card.Kind == kindDream && p.hasDream():
 		return refuse("you already have your dream")
-	case card.Kind == kindDream && len(p.Stamps) < g.dream(p.DreamID).Stamps:
+	case card.Reserve > 0 && card.Reserve <= p.Cash:
+		return nil // the rest of the money and the stamps can come later
+	case card.Kind == kindDream && g.stampsShort(p) > 0 && card.Reserve == 0:
 		return refuse("you need more stamps in your passport first")
 	case card.Cost > p.Cash:
 		return refuse("you do not have enough cash")

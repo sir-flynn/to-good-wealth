@@ -143,7 +143,7 @@ func TestCrazeContentIsComplete(t *testing.T) {
 				t.Errorf("%s: some answer is never right", turn.Title)
 			}
 		}
-		if s.Quiet.Silent.Detail != "Free. If you buy your dream, your reputation will start at 30 and not 40" || startReputation-silenceMark != 30 {
+		if s.Quiet.Silent.Detail != "Free. In The Good Life, your reputation will start at 30 and not 40" || startReputation-silenceMark != 30 {
 			t.Error("the button does not say what saying nothing costs")
 		}
 		if !strings.Contains(s.Whose.Give.Detail, "10 points") || legacyPoints != 10 {

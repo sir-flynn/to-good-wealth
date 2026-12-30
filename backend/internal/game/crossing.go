@@ -41,6 +41,7 @@ func (g *Game) crossOver(p *Player) {
 	g.settleLoans(p)
 	p.refresh()
 	g.log(p.ID, fmt.Sprintf("%s has escaped The Grind.", p.Name))
+	g.becomeKnown(p)
 	g.tell(Happening{Kind: saysArrived, PlayerID: p.ID, Amount: p.OuterIncome})
 	for _, h := range p.Holdings {
 		g.tellOf(p, h, Happening{Kind: saysCarried})

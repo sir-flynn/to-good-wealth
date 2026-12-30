@@ -17,7 +17,7 @@ export function SellerNote({ card, mine, short }: { card: Card; mine: boolean; /
   const hindsight = mine && sellerHindsight(card)
   return (
     <div className={`${styles.seller} ${short && !card.haggle ? styles.later : ''}`}>
-      <p className={text.quiet}>{card.seller}<Explain about="the seller telling you">{READING}</Explain></p>
+      <p className={text.quiet}>{card.seller}{(card.offers || card.haggle || card.taken) && <Explain about="the seller telling you">{READING}</Explain>}</p>
       {card.haggle && <p ref={bringIntoView} className={text.body}>{card.haggle.reply}</p>}
       {result && <p className={text.note}>{result}{mine && stillOpen(card) && ` ${stillOpen(card)}`}</p>}
       {hindsight && <p className={text.quiet}>{hindsight}</p>}

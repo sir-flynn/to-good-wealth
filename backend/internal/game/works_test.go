@@ -91,7 +91,7 @@ func TestDoingUpProperly(t *testing.T) {
 	equal(t, "pays", flat.Cashflow, 33_800)
 	equal(t, "is worth", flat.Worth, 130_000+5*7_800)
 	equal(t, "and so does the payday after", p.OuterIncome, income+7_800)
-	equal(t, "well thought of", g.court.unknown[p.ID], 1)
+	equal(t, "well thought of", better(p), 1)
 	told(t, g, Happening{Kind: saysWorksDone, PlayerID: p.ID, HoldingID: flat.ID, Plot: at(0), Class: "flat", Level: 1, Shot: shotAll})
 
 	ready(g, p)
@@ -153,7 +153,7 @@ func TestDoingItForLessNamesWhoItHurts(t *testing.T) {
 	g.monthOfWorks(p)
 	g.monthOfWorks(p)
 	equal(t, "done", flat.Level, 1)
-	equal(t, "and nobody thinks better of them", g.court.unknown[p.ID], 0)
+	equal(t, "and nobody thinks better of them", better(p), 0)
 
 	ready(g, p)
 	equal(t, "never the same person twice running", flat.Ways[1].Harms.PlayerID, next.ID)
@@ -339,11 +339,11 @@ func TestPeopleRemarkOnFourJobsAtMost(t *testing.T) {
 		g.monthOfWorks(p)
 		g.monthOfWorks(p)
 	}
-	equal(t, "good name", g.court.unknown[p.ID], mostProper)
+	equal(t, "good name", better(p), mostProper)
 	winDream(g, p)
-	equal(t, "counted on the day they are known", p.Fame.Reputation, startReputation+mostProper)
+	equal(t, "and their dream changes nothing", p.Fame.Reputation, startReputation+mostProper)
 	g.changeName(p, 1)
-	equal(t, "and at once from then on", p.Fame.Reputation, startReputation+mostProper+1)
+	equal(t, "though other things still may", p.Fame.Reputation, startReputation+mostProper+1)
 }
 
 func TestABusinessInTheGoodLife(t *testing.T) {

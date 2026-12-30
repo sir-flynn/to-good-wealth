@@ -13,6 +13,7 @@ func dealt(t *testing.T, title string, snag bool, cash int) (*Game, *Player) {
 	g := table(t, 2)
 	p := current(g)
 	sendOut(p, cash)
+	g.becomeKnown(p)
 	for range 1_000 {
 		stack(t, g.decks.bigDeals, func(d bigDeal) bool { return d.Title == title })
 		g.offerBigDeal(p)

@@ -199,7 +199,7 @@ func TestTheEventBringsItsOwnProblem(t *testing.T) {
 	ownHotels(p, 5)
 	in, _ := firstInLine(p, g.relying(p))
 	before := in.Group
-	p.landings = 1
+	p.landings = 2
 	n := g.next(p, g.relying(p))
 	equal(t, "coming", n.Group, groupWorld)
 	equal(t, "called", n.Name, "The clever machines")
@@ -209,8 +209,9 @@ func TestTheEventBringsItsOwnProblem(t *testing.T) {
 	equal(t, "size", from.Size, 3)
 	equal(t, "why", from.Why, "the clever machines have disappointed everybody, and you own 5 hotels")
 	equal(t, "takes nobody's turn", g.next(p, g.relying(p)).Group, before)
-	g.landOuter(p, 0)
-	g.landOuter(p, 0)
+	for range problemEvery {
+		g.landOuter(p, 0)
+	}
 	equal(t, "once", g.state.Card.Publicity.Problem.Group, before)
 }
 
@@ -232,7 +233,7 @@ func TestHowBigTheEventIsForSomebody(t *testing.T) {
 func TestTheEventsProblemIsForHotelOwners(t *testing.T) {
 	g, p := eventAt(t, 2, worldSea, worldArrives)
 	p.deeds.homes = 5
-	for _, landings := range []int{0, 1} {
+	for _, landings := range []int{0, 1, 2} {
 		p.landings = landings
 		equal(t, "foretold", g.next(p, g.relying(p)).Group, groupTenants)
 	}
@@ -246,13 +247,13 @@ func TestWhatIsComingKnowsWhenTheEventIs(t *testing.T) {
 		round, landings int
 		rolled, event   bool
 	}{
-		{worldArrives - 2, 1, false, false}, // this turn, two rounds early
-		{worldArrives - 1, 1, false, false}, // this turn, a round early
-		{worldArrives - 1, 1, true, true},   // the next turn, once it has arrived
-		{worldArrives - 1, 0, false, true},  // the turn after this one
-		{worldEnds - 1, 1, false, true},     // this turn, the last of it
-		{worldEnds - 1, 0, false, false},    // the turn after, too late
-		{worldEnds, 1, false, false},
+		{worldArrives - 2, 2, false, false}, // this turn, two rounds early
+		{worldArrives - 1, 2, false, false}, // this turn, a round early
+		{worldArrives - 1, 2, true, true},   // the next turn, once it has arrived
+		{worldArrives - 1, 1, false, true},  // the turn after this one
+		{worldEnds - 1, 2, false, true},     // this turn, the last of it
+		{worldEnds - 1, 1, false, false},    // the turn after, too late
+		{worldEnds, 2, false, false},
 	} {
 		g, p := eventAt(t, 2, worldCards, tc.round)
 		p.landings = tc.landings

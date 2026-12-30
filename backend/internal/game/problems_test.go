@@ -90,7 +90,8 @@ func TestPricesAndLossesFollowTheSize(t *testing.T) {
 	}
 }
 
-func TestEverySecondLandingIsAProblem(t *testing.T) {
+// After the dream landings go in threes: an ordinary one, the press and a problem.
+func TestEveryThirdLandingIsAProblem(t *testing.T) {
 	g := table(t, 2)
 	p := known(t, g, styleBuilder)
 	answerable(p)
@@ -98,12 +99,13 @@ func TestEverySecondLandingIsAProblem(t *testing.T) {
 	want := []string{groupFamily, groupTenants, groupStaff, groupSavers, groupMoney, groupGuests, groupTown, groupFamily, groupTenants, groupStaff}
 	equal(t, "the partner and the eldest", find(g.relying(p), groupFamily).Size, 3)
 	var got []string
-	for i := range 2 * len(want) {
+	for i := range problemEvery * len(want) {
 		coming := g.next(p, g.relying(p))
-		equal(t, "landings away", coming.In, 2-i%2)
+		equal(t, "landings away", coming.In, problemEvery-i%problemEvery)
 		g.landOuter(p, 0)
 		card := g.state.Card
-		equal(t, "a problem", card.Kind == kindProblem, i%2 == 1)
+		equal(t, "the press", card.Kind == kindPublicity, i%problemEvery == 1)
+		equal(t, "a problem", card.Kind == kindProblem, i%problemEvery == 2)
 		if card.Kind == kindProblem {
 			got = append(got, card.Publicity.Problem.Group)
 			equal(t, "as foretold", coming.Group, card.Publicity.Problem.Group)
@@ -113,7 +115,7 @@ func TestEverySecondLandingIsAProblem(t *testing.T) {
 	if !slices.Equal(got, want) {
 		t.Fatalf("got %v\nwant %v", got, want)
 	}
-	for range 2 * len(content().problems.Problems) {
+	for range problemEvery * len(content().problems.Problems) {
 		g.landOuter(p, 0)
 	}
 	for _, id := range p.faced {
@@ -137,7 +139,7 @@ func TestALetterLeftComesFirst(t *testing.T) {
 	n := g.next(p, g.relying(p))
 	equal(t, "first", n.Group, groupTenants)
 	equal(t, "one size bigger", n.Size, 2)
-	p.landings = 1
+	p.landings = 2
 	g.landOuter(p, 0)
 	from := g.state.Card.Publicity.Problem
 	equal(t, "it came", from.Group, groupTenants)

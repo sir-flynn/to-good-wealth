@@ -35,6 +35,7 @@ import { PriceLine } from './PriceLine'
 import { ShareFacts } from './ShareFacts'
 import { StayFacts } from './StayFacts'
 import { useDreamInView } from './useDreamInView'
+import { WhoseDream } from './WhoseDream'
 
 interface Props extends ActionSender { card: Card; state: GameState; me: Player }
 
@@ -97,6 +98,7 @@ export function CardStage({ card, state, me, act, busy }: Props) {
       {isDeal(card) && <DealFacts card={card} me={me} mine={mine} period={periodOf(theirs ?? me)} />}
       {card.kind === 'shares' && <ShareFacts card={card} />}
       {card.kind === 'dream' && mine && !card.taken && <DreamNote card={card} state={state} me={me} />}
+      <WhoseDream card={card} state={state} me={me} />
       {unwanted && <p className={text.quiet}>You own nothing this buyer wants.</p>}
       {settled && !outcome && !(mine && (card.craze || affair)) && story}
     </Stage>

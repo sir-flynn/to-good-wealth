@@ -48,6 +48,7 @@ type answer struct {
 type result struct {
 	Points int    `json:"points"`
 	Text   string `json:"text"`
+	Unpaid bool   `json:"unpaid"` // of a problem: it leaves suppliers without their money
 	Later  *struct {
 		Percent int    `json:"percent"`
 		Points  int    `json:"points"`
@@ -97,13 +98,24 @@ type owed struct {
 	text   string
 }
 
-// becomeKnown gives a player a reputation. For now that is on the day they get their dream.
+// becomeKnown gives a player a reputation, as they arrive in The Good Life. On the day they get their dream it settles for good what kind
+// of public figure they are.
 func (g *Game) becomeKnown(p *Player) {
-	style, why := p.image()
-	about := content().publicity.Styles[style]
-	start := min(topReputation, max(0, startReputation-p.markAgainst()+g.alreadySaid(p)))
-	p.Fame = &Fame{Reputation: start, Style: style, Name: about.Name, About: about.About, Why: why, Since: g.state.TurnNo, Past: []Appearance{}}
-	g.log(p.ID, fmt.Sprintf("People know who %s is now. Reputation starts at %d.", p.Name, p.Fame.Reputation))
+	if p.Fame == nil {
+		p.Fame = &Fame{Reputation: startReputation, Past: []Appearance{}}
+		g.adjust(p, g.alreadySaid(p)-p.markAgainst())
+		g.log(p.ID, fmt.Sprintf("People in The Good Life have heard of %s. Reputation starts at %d.", p.Name, p.Fame.Reputation))
+	}
+	p.Fame.Since = g.state.TurnNo
+	p.beSeen()
+}
+
+// beSeen works out what kind of public figure a player looks like today, from how they have played.
+func (p *Player) beSeen() {
+	f := p.Fame
+	f.Style, f.Why = p.image()
+	about := content().publicity.Styles[f.Style]
+	f.Name, f.About = about.Name, about.About
 }
 
 // fits tells whether something that needs a partner or children can happen to this player.
@@ -153,7 +165,7 @@ func (c *Card) unanswered() bool {
 	return c.Publicity != nil && c.Publicity.Outcome == nil || c.Craze != nil && c.Craze.Outcome == nil || c.Repair != nil && c.Repair.Outcome == nil
 }
 
-// markAgainst is what people have not forgotten about somebody by the time they get their dream.
+// markAgainst is what people have not forgotten about somebody by the time they arrive in The Good Life.
 func (p *Player) markAgainst() int {
 	if p.Craze == nil {
 		return 0
@@ -223,7 +235,7 @@ func (g *Game) respond(p *Player, option int, how string, r result, lesson strin
 		notes = append(notes, "You had given something away before anybody was watching. People remembered it, once, and it halved the damage.")
 	}
 	before := f.Reputation
-	f.adjust(change)
+	g.adjust(p, change)
 	if change <= bigMistake {
 		f.mistakes++
 	}
@@ -292,10 +304,6 @@ func (g *Game) worthOf(p *Player, option int) int {
 	return change
 }
 
-func (f *Fame) adjust(change int) {
-	f.Reputation = min(topReputation, max(0, f.Reputation+change))
-}
-
 // overnight is what has reached the papers since a known player's last turn: something they hid, or something their family did.
 func (g *Game) overnight(p *Player) {
 	f := p.Fame
@@ -348,7 +356,7 @@ func (g *Game) comeClean(p *Player) {
 
 func (g *Game) makeNews(p *Player, change int, text string) {
 	before := p.Fame.Reputation
-	p.Fame.adjust(change)
+	g.adjust(p, change)
 	p.Fame.News = &FameNews{Text: p.named(text), Change: p.Fame.Reputation - before}
 	// The words are written to the player they happened to, and the log is read by everybody.
 	g.log(p.ID, fmt.Sprintf("%s is in the news, and was told: “%s” Reputation %+d, to %d.", p.Name, p.Fame.News.Text, p.Fame.News.Change, p.Fame.Reputation))

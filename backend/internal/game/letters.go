@@ -41,8 +41,11 @@ type letterTruth struct {
 	saved int // what the legacy would take off putting it right
 }
 
-// post brings a letter from whoever has most to say to a player and has not written yet.
+// post brings a letter from whoever has most to say to a player and has not written yet. They write only until the dream.
 func (g *Game) post(p *Player) bool {
+	if p.hasDream() {
+		return false // whoever has something to say by now brings a problem
+	}
 	var from Relying
 	var chosen letter
 	for _, r := range g.relying(p) {
@@ -61,7 +64,7 @@ func (g *Game) post(p *Player) bool {
 		g.letter.words = chosen.Real
 	}
 	c, cost := content().letters, 0
-	cost, g.letter.saved = g.halved(roundTo(inFull(from.Size, p.Scale)/letterShare, costStep))
+	cost, g.letter.saved = g.halved(p.givenTime(roundTo(inFull(from.Size, p.Scale)/letterShare, costStep)))
 	g.show(p, Card{Kind: kindLetter, Title: chosen.Title, Body: g.letter.words.Body, Publicity: &Publicity{
 		Answers: []string{c.Right, c.Leave}, Costs: []int{cost, 0},
 		Problem: &Problem{Group: from.Group, Name: from.Name, Size: from.Size, Why: from.Why},
@@ -94,10 +97,12 @@ func (g *Game) reply(p *Player, option int) {
 	}
 	switch {
 	case truth.real && option == answerRight:
-		later := troubleAnswer{Cost: costFull}.price(truth.from.Size, p.Scale)
+		later := p.givenTime(troubleAnswer{Cost: costFull}.price(truth.from.Size, p.Scale))
+		out.Change = nameLetter
 		out.Because = fmt.Sprintf("That is settled for good. After your dream it would have cost %s.", pounds(later))
 	case truth.real:
 		p.letters[truth.from.Group] = letterLeft
+		out.Change = nameLeftLetter
 		out.Because = "It will be first in line after your dream, and one size bigger."
 		if truth.from.Size == biggestSize {
 			out.Because = "It will be first in line after your dream."
@@ -106,6 +111,10 @@ func (g *Game) reply(p *Player, option int) {
 		out.Because = fmt.Sprintf("There was nothing in it. A second look would have saved you %s.", pounds(out.Paid))
 	default:
 		out.Because = "There was nothing in it, and it is closed."
+	}
+	out.Change = g.changeName(p, out.Change)
+	if p.Fame != nil {
+		out.Reputation = p.Fame.Reputation
 	}
 	card.Taken, card.Publicity.Outcome = true, out
 }

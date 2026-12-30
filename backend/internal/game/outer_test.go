@@ -123,7 +123,10 @@ func TestDreamStop(t *testing.T) {
 			equal(t, "card", g.state.Card.Kind, kindDream)
 			err := g.Apply(p.ID, Action{Type: "buy"})
 			if !tc.legal {
-				refused(t, err)
+				must(t, err)
+				equal(t, "only reserved", p.Reserved, d.Price/10)
+				equal(t, "and not theirs", p.hasDream(), false)
+				refused(t, g.Apply(p.ID, Action{Type: "buy"}))
 				return
 			}
 			must(t, err)

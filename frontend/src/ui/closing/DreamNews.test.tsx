@@ -36,10 +36,10 @@ it('tells the buyer they won it, then the new goal, what still counts and how lo
 
 it('tells everybody else the game goes on, and the best thing they can still do', () => {
   const page = panel(game(grinder), grinder)
-  for (const words of ['Bea won their dream', 'The game goes on.', '154 points for Bea. You have 15, 2nd of 2.', '8 to 14 rounds left.', '20 for leaving The Grind. You need another £1,001 a month.', '3 for each new stamp.']) expect(page).toContain(words)
+  for (const words of ['Bea won their dream', 'The game goes on.', '154 points for Bea. You have 15, 2nd of 2.', '8 to 14 rounds left.', '20 for leaving The Grind, and 40 for reputation. You need another £1,001 a month.', '3 for each new stamp.']) expect(page).toContain(words)
   expect(page).not.toContain('for your dream')
   const outside = panel(game(saver), saver)
-  for (const words of ['You need £2m more and 3 more stamps.', '70 for your dream, and 40 for reputation.', '3 for each new stamp.']) expect(outside).toContain(words)
+  for (const words of ['You need £2m more and 3 more stamps.', '70 for your dream.', '3 for each new stamp.']) expect(outside).toContain(words)
   expect(outside).not.toContain('leaving The Grind')
 })
 
@@ -68,6 +68,12 @@ it('waits for them after the card has gone, and even through the next roll', () 
   const later = game(saver, { phase: 'roll', turnId: 'me', turnNo: 2, card: null, waiting: [] })
   expect(panel(later, saver)).toContain('Bea won their dream')
   expect(panel({ ...later, turnNo: 9 }, saver)).toContain('Your turn')
+})
+
+it('tells somebody who bought a reserved dream before their roll, and then lets them roll', () => {
+  const now = game(saver, { phase: 'roll', turnNo: 1, card: null, waiting: [] })
+  expect(panel(now, buyer)).toContain('You won your dream')
+  expect(panel({ ...now, turnNo: 3 }, buyer)).toContain('Your turn')
 })
 
 it('keeps the goal, the points and the time left in view from then on', () => {

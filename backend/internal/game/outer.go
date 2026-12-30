@@ -23,16 +23,10 @@ func (g *Game) dreamInReach(p *Player) bool {
 	return !p.hasDream() && g.state.Outer[p.Pos].DreamID == p.DreamID && g.canBuyDream(p)
 }
 
-func (g *Game) canBuyDream(p *Player) bool {
-	d := g.dream(p.DreamID)
-	return p.Cash >= g.dreamPrice(d) && len(p.Stamps) >= d.Stamps
-}
-
 // landOuter acts on the space the player stopped at; paid is the latest payday, for a landing on one.
 func (g *Game) landOuter(p *Player, paid int) {
 	space := &g.state.Outer[p.Pos]
-	if p.hasDream() {
-		g.meetPublic(p, space)
+	if p.hasDream() && g.meetPublic(p, space) {
 		return
 	}
 	switch space.Kind {
@@ -56,7 +50,7 @@ func (g *Game) landOuter(p *Player, paid int) {
 			g.affairs(p)
 		}
 	case kindDream:
-		if space.DreamID == p.DreamID {
+		if space.DreamID == p.DreamID && !p.hasDream() {
 			g.landDream(p, space)
 		} else if !g.post(p) {
 			g.affairs(p)
@@ -64,15 +58,16 @@ func (g *Game) landOuter(p *Player, paid int) {
 	}
 }
 
+// landDream is reaching one's own dream. Whoever is too early may put some of the price down, and need not come back.
 func (g *Game) landDream(p *Player, space *Space) {
-	name := "dreamOther"
-	if space.DreamID == p.DreamID {
+	name, reserve := "dreamReady", g.toReserve(p)
+	switch {
+	case reserve > 0:
 		name = "dreamWaiting"
-		if g.canBuyDream(p) {
-			name = "dreamReady"
-		}
+	case !g.canBuyDream(p):
+		name = "dreamReserved"
 	}
 	card := momentCard(kindDream, name)
-	card.Title, card.Cost = space.Label, space.Price
+	card.Title, card.Cost, card.Reserve = space.Label, g.dreamToPay(p), reserve
 	g.show(p, card)
 }

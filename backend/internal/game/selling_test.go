@@ -37,6 +37,7 @@ func TestSellingAHotelFreesIt(t *testing.T) {
 	g := table(t, 2)
 	p := current(g)
 	sendOut(p, 1_000_000)
+	g.becomeKnown(p)
 	pos := spaceOf(g.state.Outer, kindVenture)
 	p.Pos = pos
 	space := &g.state.Outer[pos]

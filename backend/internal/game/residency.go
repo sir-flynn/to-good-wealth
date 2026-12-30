@@ -7,7 +7,7 @@ import (
 
 const (
 	residencyPercent = 35 // of splurges in The Grind that turn out to be an offer to stay for longer
-	suitePercent     = 60 // the same for landing on a payday in The Good Life
+	suitePercent     = 30 // the same for landing on a payday in The Good Life, for somebody who still needs stamps
 	residencyMonths  = 6  // the longest anyone may stay
 	suiteNights      = 30
 
@@ -68,7 +68,7 @@ func (g *Game) offerResidency(p *Player, paid int) bool {
 	if p.Ring == ringOuter {
 		percent, reasons = suitePercent, g.decks.suites
 	}
-	if p.Residency != nil || !g.chance(percent) {
+	if p.Residency != nil || p.Ring == ringOuter && g.stampsShort(p) == 0 || !g.chance(percent) {
 		return false
 	}
 	place := pick(g, slices.DeleteFunc(g.placesOffBoard(), func(h Place) bool { return h.Category != categoryHotel }))

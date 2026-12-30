@@ -304,7 +304,7 @@ type Player struct {
 	deeds  deeds  // this game's, for the public to judge once they have their dream
 
 	letters  map[string]string // what became of the letter from each group
-	landings int               // since they got their dream; every second one brings a problem
+	landings int               // since they got their dream. See meetPublic
 	faced    []string          // problems they have had
 	turnsHad []string          // groups that have brought one, until all have
 	metWorld bool              // they have had the problem that comes with the event
@@ -662,7 +662,7 @@ type Craze struct {
 	Left    int         `json:"left"`              // turns still to use
 	Spoiled bool        `json:"spoiled,omitempty"` // they signed a bad offer
 	Ended   string      `json:"ended,omitempty"`   // home, faded, kept, sold, given, righted or silent
-	Mark    int         `json:"mark,omitempty"`    // off their reputation on the day they get their dream
+	Mark    int         `json:"mark,omitempty"`    // off their reputation, from the day they arrive in The Good Life
 	Past    []CrazeTurn `json:"past"`
 
 	story crazeStory
@@ -932,7 +932,7 @@ type Closing struct {
 type Worth struct {
 	Freedom    int `json:"freedom"`
 	Stamp      int `json:"stamp"`
-	Reputation int `json:"reputation"`         // to begin with, on the day a player gets their dream
+	Reputation int `json:"reputation"`         // to begin with, on the day a player leaves The Grind
 	KeptEach   int `json:"keptEach,omitempty"` // of payday from things owned, for each point
 	KeptMost   int `json:"keptMost,omitempty"` // points
 }

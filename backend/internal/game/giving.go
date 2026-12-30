@@ -35,6 +35,7 @@ func (g *Game) give(p *Player) {
 	p.deeds.gifts++
 	if p.Ring == ringOuter {
 		p.stamp(Stamp{Name: stampFounded})
+		g.changeName(p, nameGave)
 		g.log(p.ID, fmt.Sprintf("%s founded a good cause.", p.Name))
 		return
 	}

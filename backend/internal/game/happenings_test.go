@@ -265,7 +265,7 @@ func TestMovesStillToComeArePolitelyRefused(t *testing.T) {
 	before := snapshot(t, g)
 	p := current(g)
 	for _, move := range []string{
-		"buyDream", "callTime", "vote", "goNow", "lastChoice", "carryOn", "stopHere",
+		"callTime", "vote", "goNow", "lastChoice", "carryOn", "stopHere",
 	} {
 		err := g.Apply(p.ID, Action{Type: move})
 		refused(t, err)

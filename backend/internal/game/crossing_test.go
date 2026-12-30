@@ -288,10 +288,13 @@ func checkGoodLife(t *testing.T, g *Game, p *Player) {
 	}
 	equal(t, "hotels on the board and in hand", hotels, 0)
 	if p.Ring == ringInner {
-		if p.OuterIncome != 0 || p.Scale != 0 || p.Cover || p.Carried != nil {
+		if p.OuterIncome != 0 || p.Scale != 0 || p.Cover || p.Carried != nil || p.Fame != nil || p.Standing != nil || p.Reserved != 0 {
 			t.Fatalf("%s is still in The Grind: %+v", p.ID, p)
 		}
 		return
+	}
+	if p.Fame == nil || p.Standing == nil || p.Standing.Name != nameFor(p.Fame.Reputation) || p.Reserved < 0 || p.Reserved > g.dream(p.DreamID).Price {
+		t.Fatalf("%s has no name in The Good Life, or an impossible one: %+v", p.ID, p)
 	}
 	sum := p.Pension.Pot * 5
 	for _, h := range p.Holdings {

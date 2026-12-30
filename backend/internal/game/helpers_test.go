@@ -120,3 +120,6 @@ func winDream(g *Game, p *Player) {
 	p.DreamTurn = g.state.TurnNo
 	g.becomeKnown(p)
 }
+
+// better is how much better people think of a player than on the day they arrived in The Good Life.
+func better(p *Player) int { return p.Fame.Reputation - startReputation }

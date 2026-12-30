@@ -1,5 +1,6 @@
 import { hasDream } from '../../net/hasDream'
 import { priceNow } from '../../net/priceNow'
+import { towardsDream } from '../../ui/logic/progress'
 import type { GameState, Player } from '../../net/protocol'
 import { find, type Change, type Cue } from './cue'
 
@@ -46,5 +47,5 @@ const endCues = (won: boolean, at: number): Cue[] =>
 function dreamInReach(state: GameState, id: string | null): boolean {
   const player = find(state, id)
   const dream = state.dreams.find((d) => d.id === player?.dreamId)
-  return !!player && !!dream && !hasDream(player) && player.ring === 'outer' && player.cash >= priceNow(dream) && player.stamps.length >= dream.stamps
+  return !!player && !!dream && !hasDream(player) && player.ring === 'outer' && towardsDream(player) >= priceNow(dream) && player.stamps.length >= dream.stamps
 }
