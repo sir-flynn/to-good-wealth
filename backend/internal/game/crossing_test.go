@@ -332,3 +332,41 @@ func TestSharesBoughtOnTheWayOutBringOnePaydayAtMost(t *testing.T) {
 		equal(t, c.name, p.stakeIn(l.ID).Qty, c.become)
 	}
 }
+
+// arriveWith takes a player to The Good Life with some shares and a payday of what else brings in, in pounds a month.
+func arriveWith(g *Game, p *Player, monthly int, shares ...Holding) {
+	p.Holdings = append(shares, Holding{ID: "mine", Kind: kindBusiness, Qty: 1, Cashflow: monthly})
+	p.refresh()
+	g.escapeIfFree(p)
+}
+
+func TestSharesThatPayComeInFullAndLeaveNothingBehind(t *testing.T) {
+	g := table(t, 2)
+	p := current(g)
+	arriveWith(g, p, 3_001, Holding{ID: "thrp", Kind: kindShares, Class: "THRP", Price: 25, Qty: 1_001, Cashflow: 1_001})
+	equal(t, "twenty for each, whatever they are worth", p.holding("thrp").Qty, 20_020)
+	do(t, g, p, Action{Type: "quickSale", HoldingID: "thrp", Qty: 20_019})
+	equal(t, "one share keeps one share's dividend", p.holding("thrp").Cashflow, 1_001*100/20_020)
+}
+
+// Drizzle & Daughters goes from £5 to £40, so a player who brings it at £5 has only to wait.
+func TestSharesFromCardsAreCountedAtTheirBest(t *testing.T) {
+	g := table(t, 2)
+	p := current(g)
+	arriveWith(g, p, 4_500, Holding{ID: "drzl", Kind: kindShares, Class: "DRZL", Price: 5, Qty: 4_500})
+	h := p.holding("drzl")
+	if best := h.Qty * 40; best > 450_000 || best < 449_000 {
+		t.Errorf("%d shares could be worth %d, want one payday of 450000", h.Qty, best)
+	}
+}
+
+func TestSharesSoldBeforeLeavingAreJudgedByTheSameLimit(t *testing.T) {
+	g := table(t, 2)
+	p := current(g)
+	l := story(g, 20, 1)
+	p.Cash = 30_000
+	do(t, g, p, Action{Type: "invest", CompanyID: l.ID, Qty: 1_500})
+	do(t, g, p, Action{Type: "divest", CompanyID: l.ID, Qty: 1_500})
+	arriveWith(g, p, 3_000)
+	equal(t, "what they would have become, less what they were", g.outlooks[0].sales[p.ID].Extra, 15_000-1_500)
+}

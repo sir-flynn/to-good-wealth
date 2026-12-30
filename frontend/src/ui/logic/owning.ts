@@ -7,15 +7,8 @@ import { plural } from './words'
 
 const ORDER: Holding['kind'][] = ['property', 'business', 'hotel', 'shares']
 
-/** What a player owns in The Good Life, like with like. A stake that only the board knows of counts too. */
-export function ownedOutHere({ outer }: GameState, me: Player): Holding[] {
-  const listed = me.holdings.filter(({ kind }) => kind === 'hotel').map(({ space }) => space)
-  const stakes = outer.flatMap(({ ownerId, label, income = 0, price = 0 }, space): Holding[] =>
-    ownerId === me.id && !listed.includes(space)
-      ? [{ id: `stake-${space}`, kind: 'hotel', class: 'hotel', name: label, price, mortgage: 0, cashflow: income, qty: 1, space }] : [])
-  const all = [...me.holdings, ...stakes]
-  return ORDER.flatMap((kind) => all.filter((holding) => holding.kind === kind))
-}
+/** What a player owns in The Good Life, like with like. */
+export const ownedOutHere = (me: Player): Holding[] => ORDER.flatMap((kind) => me.holdings.filter((holding) => holding.kind === kind))
 
 /** What one of these goes for today: for shares from a card, the price on the ticker. */
 const priceToday = ({ tickers = [] }: Pick<GameState, 'tickers'>, { kind, class: symbol, worth, price }: Holding) =>

@@ -11,13 +11,10 @@ const proper: Way = { cost: 31_200, adds: 7800, risk: 20 }
 const cheap: Way = { cost: 18_200, adds: 7800, risk: 50, harms: { playerId: 'bea', holdingId: 'x', what: "Bea's hotel next door loses bookings." } }
 const now = state([me, player({ id: 'bea', name: 'Bea' })], { phase: 'roll' })
 
-it('lists like with like, and a hotel once, whether or not it comes as a holding', () => {
+it('lists like with like', () => {
   const shares = holding({ id: 's', kind: 'shares' })
   const hotel = holding({ id: 'h2', kind: 'hotel', space: 2 })
-  const board = state([])
-  board.outer[2] = { kind: 'venture', label: 'Known', ownerId: 'me' }
-  board.outer[7] = { kind: 'venture', label: 'Only on the board', ownerId: 'me', price: 80_000, income: 4000 }
-  expect(ownedOutHere(board, player({ holdings: [shares, hotel, cafe, flat] })).map(({ id }) => id)).toEqual(['h', 'c', 'h2', 'stake-7', 's'])
+  expect(ownedOutHere(player({ holdings: [shares, hotel, cafe, flat] })).map(({ id }) => id)).toEqual(['h', 'c', 'h2', 's'])
 })
 
 it('says what a thing is and what it pays by the payday', () => {
@@ -122,4 +119,11 @@ it('sums up an arrival, with whatever was paid off', () => {
   expect(arrivalLines(player({ home: 1, cover: true }), { paid: 331_000, cleared: 0, loans: [] })).toEqual([
     'The first, £331,000, is already in your cash. Your salary and monthly expenses have stopped.', 'Your home is yours outright and your insurance will halve one overrun or court award.',
   ])
+})
+
+it('says on arrival why there are more shares than there were', () => {
+  const said = 'Your shares have multiplied, to keep up with everything else you own.'
+  const carried = { paid: 331_000, cleared: 0, loans: [] }
+  expect(arrivalLines(player({ holdings: [holding({ kind: 'shares' })] }), carried)).toContain(said)
+  expect(arrivalLines(player({ holdings: [flat] }), carried)).not.toContain(said)
 })

@@ -72,7 +72,7 @@ export function RollStage({ me, state, act, busy }: Props) {
     >
       {borrowed && <p className={text.quiet}>{borrowed}</p>}
       <Decisions state={state} me={me} act={act} busy={busy} />
-      {justEscaped && <EscapeNote state={state} me={me} />}
+      {justEscaped && <EscapeNote me={me} />}
       <CourtNews state={state} me={me} />
       <EndingNews state={state} me={me} />
       {boosted && <p className={text.note}>{EXTRA_DICE} Choose how many to roll.</p>}

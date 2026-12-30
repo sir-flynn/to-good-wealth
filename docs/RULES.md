@@ -159,7 +159,7 @@ five paydays of what it brings in.** `outerIncome` is never added to: it is alwa
 | From The Grind | In The Good Life |
 |---|---|
 | Property and businesses | The same, at the same stage. Each pays 100 times its monthly figure every payday, or loses it, and is worth 5 times that, or its old worth if that is more. Mortgages are paid off |
-| Shares, from cards and in the open companies | Every share becomes 20, at today's price, as long as all of them together are worth no more than one payday. Beyond that each becomes fewer, but never less than the one it was. Dividends pay 100 times what they did |
+| Shares, from cards and in the open companies | Every share becomes 20, at today's price, and dividends pay 100 times what they did. Shares that pay nothing may together be worth no more than one payday, counting those from cards at their best price: beyond that each becomes fewer, but never less than the one it was |
 | Pension | Pays £5 for each pound in the pot, every payday |
 | Bank loan, One Question Loans and other loans | Paid off, pound for pound, out of the first payday. `carried` says how much, until the player's next turn |
 | Home and its mortgage | Theirs outright. It pays nothing |

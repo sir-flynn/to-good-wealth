@@ -39,7 +39,7 @@ function GrindAccounts({ state, me, act, busy }: Props) {
     <div className={styles.grind}>
       <div className={styles.month}>
         <Column title="Comes in" explain={COMING_IN}>
-          <Lines lines={incomeLines(state, me)} />
+          <Lines lines={incomeLines(me)} />
           <Total label="Income" value={income} />
         </Column>
         <Column title="Goes out" explain={GOING_OUT}>
@@ -82,7 +82,7 @@ function GoodLifeAccounts({ state, me, act, busy }: Props) {
       </Column>
       <div className={styles.beside}>
         <Column title="Each payday" explain={EACH_PAYDAY}>
-          <Lines lines={incomeLines(state, me)} />
+          <Lines lines={incomeLines(me)} />
           <Total label="Income" value={me.outerIncome} />
           {spending.length > 0 && <Lines lines={spending.map((line) => ({ ...line, value: -line.value }))} />}
           {Boolean(me.owing) && <p className={text.note}>You still owe {money(me.owing ?? 0)}. It comes out of your next payday.</p>}

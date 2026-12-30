@@ -32,7 +32,7 @@ export const holdingLine = (holding: Holding): SheetLine => ({
 })
 
 function assetsOf(state: GameState, me: Player): SheetLine[] {
-  if (me.ring === 'outer') return [...ownedOutHere(state, me).map((holding) => ownedLine(state, holding)), ...restOutHere(me)]
+  if (me.ring === 'outer') return [...ownedOutHere(me).map((holding) => ownedLine(state, holding)), ...restOutHere(me)]
   return [
     ...(me.home ? [{ id: 'home', label: 'Your home', detail: 'Pays you nothing', value: me.home }] : []),
     ...me.holdings.map(holdingLine),
@@ -69,9 +69,9 @@ const line = (id: string, label: string, value: number, detail?: string): SheetL
 const jobName = (job: string) => (job === job.toUpperCase() ? job : job.toLowerCase())
 
 /** What each payday brings, by where it comes from. */
-export function incomeLines(state: GameState, me: Player): SheetLine[] {
+export function incomeLines(me: Player): SheetLine[] {
   if (me.ring === 'inner') return [line('salary', `Salary as ${withArticle(jobName(me.profession))}`, me.salary), line('passive', 'Passive income', me.finances.passive)]
-  const owned = ownedOutHere(state, me)
+  const owned = ownedOutHere(me)
   const pays = (kind: Holding['kind'], label: (count: number) => string) => {
     const these = owned.filter((holding) => holding.kind === kind)
     return these.length ? [line(kind, label(these.length), these.reduce((sum, { cashflow }) => sum + cashflow, 0))] : []

@@ -133,7 +133,7 @@ func (g *Game) partWith(p *Player, h *Holding, qty, paid int, how string) {
 	was, id, name := *h, h.ID, h.Name
 	p.pay(paid, "Sold "+name)
 	p.parted(h, qty, paid)
-	h.Cashflow -= h.Cashflow / h.Qty * qty
+	h.Cashflow = h.Cashflow * (h.Qty - qty) / h.Qty
 	h.letGo(qty)
 	if h.Qty == 0 {
 		p.Holdings = slices.DeleteFunc(p.Holdings, func(o Holding) bool { return o.ID == id })

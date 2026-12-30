@@ -16,7 +16,7 @@ interface Props extends ActionSender { state: GameState; me: Player }
 export function Owned({ state, me, act, busy }: Props) {
   const [asked, setAsked] = useState<Asked>()
   const said = useRef<HTMLParagraphElement>(null)
-  const things = ownedOutHere(state, me)
+  const things = ownedOutHere(me)
   const rest = restOutHere(me)
   const open = canManage(state, me)
   const shut = manageShut(state, me)

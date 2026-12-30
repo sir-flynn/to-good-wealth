@@ -1,4 +1,4 @@
-import type { GameState, Player } from '../../net/protocol'
+import type { Player } from '../../net/protocol'
 import { Button } from '../common/Button'
 import text from '../common/text.module.css'
 import { incomeLines } from '../logic/balanceSheet'
@@ -7,14 +7,14 @@ import { Lines, Total } from '../money/Lines'
 import { useOpenPanel } from '../panels'
 
 /** On the turn somebody arrives in The Good Life: what came with them, what it pays out here, and what was paid off. */
-export function ArrivalSummary({ state, me }: { state: GameState; me: Player }) {
+export function ArrivalSummary({ me }: { me: Player }) {
   const open = useOpenPanel()
   if (!me.carried) return null
   return (
     <>
       <section aria-label="What came with you">
         <p className={text.body}>A payday out here is worth a hundred of the old ones:</p>
-        <Lines lines={incomeLines(state, me)} />
+        <Lines lines={incomeLines(me)} />
         <Total label="Each payday" value={me.outerIncome} />
       </section>
       <Button aria-haspopup="dialog" onClick={() => open('statement')}>See what you own</Button>

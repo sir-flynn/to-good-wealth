@@ -24,7 +24,7 @@ export function InvestorReports({ state, me, onClose }: Props) {
       </p>
       {shut && <p className={`${text.note} ${styles.closed}`}>{shut}</p>}
       {companies.map((company) => <CompanyReport key={company.id} company={company} state={state} me={me} open={!shut} act={act} busy={busy} />)}
-      {others.length > 0 && <OtherShares holdings={others} ring={me.ring} />}
+      {others.length > 0 && <OtherShares state={state} holdings={others} ring={me.ring} />}
       {endings.length > 0 && (
         <Section title="How others turned out">
           <ul className={styles.endings}>

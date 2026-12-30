@@ -11,5 +11,6 @@ export function arrivalLines(me: Player, { paid, cleared, loans }: NonNullable<P
   return [
     `${settled} Your salary and monthly expenses have stopped.`,
     ...(kept.length ? [`${listOf(kept)}.`] : []),
+    ...(me.holdings.some(({ kind }) => kind === 'shares') ? ['Your shares have multiplied, to keep up with everything else you own.'] : []),
   ]
 }

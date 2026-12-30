@@ -1,4 +1,4 @@
-import type { GameState, Player } from '../../net/protocol'
+import type { Player } from '../../net/protocol'
 import { money } from '../../net/money'
 import text from '../common/text.module.css'
 import { creditWorth } from '../logic/credit'
@@ -7,7 +7,7 @@ import { ArrivalNote } from '../relying/ArrivalNote'
 import { ArrivalSummary } from '../works/ArrivalSummary'
 
 /** Marks the one turn on which a player leaves The Grind, and what has changed for them. */
-export function EscapeNote({ state, me }: { state: GameState; me: Player }) {
+export function EscapeNote({ me }: { me: Player }) {
   const worth = creditWorth(me)
   return (
     <>
@@ -18,7 +18,7 @@ export function EscapeNote({ state, me }: { state: GameState; me: Player }) {
           expenses are gone.
         </p>
       )}
-      <ArrivalSummary state={state} me={me} />
+      <ArrivalSummary me={me} />
       {worth && <p className={text.quiet}>{worth} There are no loans out here, so you can stop thinking about it.</p>}
       <ArrivalNote me={me} />
       <PensionResult me={me} />

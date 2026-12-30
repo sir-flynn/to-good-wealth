@@ -29,9 +29,9 @@ it('sets a home against its mortgage', () => {
 })
 
 it('goes on counting what was bought in The Grind once in The Good Life, with its mortgage, and hotel stakes too', () => {
-  const me = player({ ring: 'outer', cash: 500_000, holdings: [holding({ price: 100_000, worth: 130_000, mortgage: 40_000 })] })
+  const me = player({ ring: 'outer', cash: 500_000, holdings: [holding({ price: 100_000, worth: 130_000, mortgage: 40_000 }), holding({ id: 'stake', kind: 'hotel', space: 1, price: 80_000, worth: 80_000, mortgage: 0, cashflow: 4000 })] })
   const now = state([me])
-  now.outer[1] = { kind: 'venture', label: 'Hotel', ownerId: 'me', price: 80_000, income: 4000 }
+  now.outer[1] = { kind: 'venture', label: 'Hotel', ownerId: 'me', price: 80_000, income: 4000 } // the same one
   expect(balanceSheet(now, me)).toMatchObject({ owned: 710_000, owed: 40_000, netWorth: 670_000, mortgages: { count: 1, value: 40_000 } })
 })
 
@@ -48,7 +48,7 @@ it('brings all loans to one line among what goes out, and adds up', () => {
 })
 
 it('names the job a salary is for, leaving initials alone', () => {
-  const salary = (profession: string) => incomeLines(state([]), player({ profession }))[0].label
+  const salary = (profession: string) => incomeLines(player({ profession }))[0].label
   expect(salary('Primary school teacher')).toBe('Salary as a primary school teacher')
   expect(salary('Electrician')).toBe('Salary as an electrician')
   expect(salary('GP')).toBe('Salary as a GP')
@@ -56,10 +56,9 @@ it('names the job a salary is for, leaving initials alone', () => {
 
 it('tells hotel stakes from the rest of a payday in The Good Life', () => {
   const me = player({ ring: 'outer', outerIncome: 104_000 })
-  const now = state([me])
-  expect(incomeLines(now, me).map(({ value }) => value)).toEqual([104_000])
-  now.outer[1] = { kind: 'venture', label: 'Hotel', ownerId: 'me', price: 80_000, income: 4000 }
-  expect(incomeLines(now, me).map(({ label, value }) => [label, value])).toEqual([['1 hotel stake', 4000], ['The Good Life', 100_000]])
+  expect(incomeLines(me).map(({ value }) => value)).toEqual([104_000])
+  const staked = { ...me, holdings: [holding({ id: 'stake', kind: 'hotel', space: 1, price: 80_000, worth: 80_000, mortgage: 0, cashflow: 4000 })] }
+  expect(incomeLines(staked).map(({ label, value }) => [label, value])).toEqual([['1 hotel stake', 4000], ['The Good Life', 100_000]])
 })
 
 it('shares a payday in The Good Life between what brings it, so that it adds up', () => {
@@ -71,7 +70,7 @@ it('shares a payday in The Good Life between what brings it, so that it adds up'
       holding({ id: 'f', cashflow: 26_000 }),
     ],
   })
-  expect(incomeLines(state([me]), me).map(({ label, value }) => [label, value])).toEqual([['1 property', 26_000], ['1 business', 235_000], ['Shares', 10_000], ['Pension', 60_000]])
+  expect(incomeLines(me).map(({ label, value }) => [label, value])).toEqual([['1 property', 26_000], ['1 business', 235_000], ['Shares', 10_000], ['Pension', 60_000]])
 })
 
 it('counts a home, what was put down on a dream, and shares at today\'s price', () => {
