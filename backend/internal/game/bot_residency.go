@@ -17,6 +17,9 @@ func (g *Game) botResidency(p *Player, card *Card) bool {
 // botCheckOut leaves once another month is unlikely to pay for itself, or is all that keeps the bot in The Grind.
 func (g *Game) botCheckOut(p *Player) (Action, bool) {
 	r := p.Residency
+	if p.mustCheckOut() {
+		return Action{Type: "checkout"}, true
+	}
 	if r == nil || len(r.Months) == 0 {
 		return Action{}, false
 	}

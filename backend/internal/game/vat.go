@@ -74,6 +74,7 @@ type vatContent struct {
 	Righted   moment                 `json:"righted"`
 	InTime    string                 `json:"rightedInTime"`
 	Leaving   map[string]string      `json:"leaving"`
+	Hidden    string                 `json:"hidden"` // what a split is called among the things nobody has told the Ministry
 	Squeeze   repair                 `json:"squeeze"`
 }
 
@@ -89,7 +90,7 @@ type till struct {
 	late       *LateVAT
 	split      bool
 	foundIn    int // paydays, or 0 for never
-	owed       int // since the split, where it will be found
+	owed       int // since the split
 	news       *TaxNews
 	squeezed   bool // has had the one cash squeeze there is, in The Good Life
 }
@@ -385,11 +386,12 @@ func (g *Game) monthOfVAT(p *Player) {
 			break
 		}
 		g.collectVAT(p, t.late.Owed+p.vatMissed(), content().taxFacts.VATKnew.Value, words.Collected)
-	case t.split && t.foundIn > 0:
+	case t.split:
 		t.owed += p.vatMissed()
-		if t.foundIn--; t.foundIn == 0 {
+		if t.foundIn == 1 {
 			g.collectVAT(p, t.owed, content().taxFacts.VATHidden.Value, words.Found)
 		}
+		t.foundIn = max(0, t.foundIn-1)
 	}
 	p.refresh()
 }
@@ -458,29 +460,31 @@ func (l *LateVAT) owed() int {
 	return l.Owed + l.Penalty
 }
 
+// leaving is what becomes of a player's VAT as they leave The Grind.
+type leaving struct {
+	owed   int    // today
+	hidden int    // which goes with them until they own up or it is found
+	line   string // about it
+}
+
 // leaveVAT ends the story as a player leaves The Grind, before anything they own changes its scale. A business that should have been
-// registered now is, so nobody carries what they did not pay into The Good Life. It returns what is owed, and a line about it.
-func (p *Player) leaveVAT() (owed int, line string) {
+// registered now is. What was only late is paid at the gate, and what was hidden by splitting stays hidden, like anything else out there.
+func (p *Player) leaveVAT() (l leaving) {
 	t := &p.till
 	if t.unpaid() {
-		how := "late"
-		switch {
-		case t.split && t.foundIn > 0:
-			how = "found"
-			owed = max(t.owed, p.vatMissed()) // or they could leave before a single payday
-			owed += owed * content().taxFacts.VATHidden.Value / 100
-		case t.split:
-			how = "missed"
-		default:
-			owed = t.late.owed()
+		// It went on for all the years at the gate.
+		if t.split {
+			l.hidden = max(t.owed, p.vatMissed()) * outerIncomeMultiple // or they could leave before a single payday
+			l.line = strings.ReplaceAll(content().vat.Leaving["split"], "{owed}", pounds(l.hidden))
+		} else {
+			l.owed = t.late.owed() * outerIncomeMultiple
+			l.line = strings.ReplaceAll(content().vat.Leaving["late"], "{owed}", pounds(l.owed))
 		}
-		owed *= outerIncomeMultiple // it went on for all the years at the gate
-		line = strings.ReplaceAll(content().vat.Leaving[how], "{owed}", pounds(owed))
 		t.registered = true
 		p.refreshVAT()
 	}
 	p.till, p.VAT = till{}, nil
-	return owed, line
+	return l
 }
 
 // unpaid is whether there is VAT in what comes in that nobody has sent on.

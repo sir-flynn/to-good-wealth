@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { money } from '../../net/money'
-import type { GameState, Listing, Player } from '../../net/protocol'
+import type { Abroad, GameState, Listing, Player, SaleTax } from '../../net/protocol'
 import { BorrowLink } from '../afford/BorrowLink'
 import { CashCheck } from '../afford/CashCheck'
 import { Purchase } from '../afford/Purchase'
@@ -10,8 +10,10 @@ import { QuantityStepper } from '../common/QuantityStepper'
 import { Section } from '../common/Section'
 import text from '../common/text.module.css'
 import { figures, isFullStake, latest, mostShares, priceMove, stakeIn, stakeLine, tradeNews, type Trade as Asked } from '../logic/investing'
+import { quickSale } from '../logic/gains'
 import { bankOpen } from '../logic/loans'
 import { stepFor } from '../logic/shares'
+import { SaleNote } from '../tax/SaleNote'
 import type { ActionSender } from '../turn/useAction'
 import styles from './InvestorReports.module.css'
 
@@ -24,8 +26,10 @@ export function CompanyReport({ company, state, me, open, act, busy }: Props) {
   const stake = stakeIn(me, company.id)
   const held = stake?.qty ?? 0
   const done = asked && tradeNews(asked, company.name, held)
+  // In The Good Life the market pays what a quick sale does, and the Ministry has its part of it. In The Grind there is no tax on a sale.
+  const saleOf = (qty: number) => (stake && me.taxes ? quickSale(stake, qty, me.taxes) : undefined)
   const trade = (verb: Asked['verb'], qty: number) => {
-    setAsked({ verb, qty, price: company.price, held })
+    setAsked({ verb, qty, price: company.price, held, tax: verb === 'Sell' ? saleOf(qty)?.tax : 0 })
     act({ type: verb === 'Buy' ? 'invest' : 'divest', companyId: company.id, qty })
   }
   const earlier = company.reports.slice(0, -1).reverse()
@@ -53,7 +57,7 @@ export function CompanyReport({ company, state, me, open, act, busy }: Props) {
       )}
       {stake && <p className={text.note}>{stakeLine(stake, company.price)}</p>}
       <p role="status" className={done ? text.note : text.hidden}>{done}</p>
-      {open && stake && <Trade key="sell" verb="Sell" company={company} max={held} start={held} busy={busy} onTrade={trade} />}
+      {open && stake && <Trade key="sell" verb="Sell" company={company} max={held} start={held} busy={busy} onTrade={trade} saleOf={saleOf} abroad={me.taxes?.abroad} />}
       {open && <Buy company={company} state={state} me={me} act={act} busy={busy} onTrade={trade} />}
     </Section>
   )
@@ -79,16 +83,18 @@ function Buy({ company, state, me, act, busy, onTrade }: Omit<Props, 'open'> & {
   )
 }
 
-interface TradeProps { verb: Asked['verb']; company: Listing; max: number; start: number; busy: boolean; onTrade: OnTrade; children?: ReactNode }
+interface TradeProps { verb: Asked['verb']; company: Listing; max: number; start: number; busy: boolean; onTrade: OnTrade; saleOf?: (qty: number) => SaleTax | undefined; abroad?: Abroad; children?: ReactNode }
 
 /** The button names the company, because three of these stand in one sheet. */
-function Trade({ verb, company: { name, price }, max, start, busy, onTrade, children }: TradeProps) {
+function Trade({ verb, company: { name, price }, max, start, busy, onTrade, saleOf, abroad, children }: TradeProps) {
   const [wanted, setWanted] = useState(start)
   const qty = Math.min(wanted, max)
+  const sale = saleOf?.(qty)
   return (
     <div className={styles.trade}>
       <QuantityStepper label={`${name} shares to ${verb.toLowerCase()}`} value={qty} max={max} step={stepFor(max)} onChange={setWanted} />
-      <Button disabled={busy} onClick={() => onTrade(verb, qty)}>{verb} {qty.toLocaleString('en-GB')} {name} for {money(qty * price)}</Button>
+      {sale && <SaleNote sale={sale} abroad={abroad} />}
+      <Button disabled={busy} onClick={() => onTrade(verb, qty)}>{verb} {qty.toLocaleString('en-GB')} {name} for {money(sale?.net ?? qty * price)}</Button>
       {children}
     </div>
   )

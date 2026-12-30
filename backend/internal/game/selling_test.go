@@ -91,7 +91,8 @@ func TestABuyerInTheGoodLife(t *testing.T) {
 	}
 	h := *p.holding(card.HoldingID)
 	do(t, g, p, Action{Type: "sell", HoldingID: h.ID})
-	equal(t, "paid", p.Cash, h.Worth*card.Mult/100-h.Mortgage)
+	equal(t, "paid, after the tax that the card had shown", p.Cash, h.Worth*card.Mult/100-h.Mortgage-card.Sale.Tax)
+	equal(t, "which is what it had said", p.Cash, card.Sale.Net)
 }
 
 // clearRun is a dream with no payday in the two spaces before it, wherever the shuffle has put them all.

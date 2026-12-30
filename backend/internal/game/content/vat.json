@@ -52,9 +52,9 @@
   "rightedInTime": "You told the Ministry before it asked. It is {owed} in VAT and {penalty} for the wait, and you pay it off with any other tax, at {monthly} a payday.",
   "leaving": {
     "late": "You had yet to register for VAT, which came to {owed} for the months you missed. Every business out here is registered.",
-    "found": "The business that you split in two was one business. The VAT and the penalty came to {owed}. Pretending otherwise is tax evasion.",
-    "missed": "Nobody ever asked about your two signs. It was one business all along, and that was tax evasion. It is registered now."
+    "split": "The business that you split in two was one business all along, and that is tax evasion. It is registered now. The Ministry has yet to hear about the {owed} of VAT from before. You can tell it under your money, and that costs far less than being found out."
   },
+  "hidden": "Two signs, one till",
   "squeeze": {
     "title": "The VAT is due", "kind": "business",
     "answers": ["Pay it, and open a separate account", "Ask for a little time", "Leave the envelope shut"],

@@ -163,8 +163,8 @@ func (r *reel) buyTheDream(t *testing.T, m *moments) {
 		r.rival.stamp(placeStamp(r.state.Outer[pos].Place))
 	}
 	r.rival.refresh()
-	r.rival.Pos = 0
-	r.later(23, dream.Price-r.you.OuterIncome+1_400_000) // with enough kept back for a real choice when the first problem comes
+	r.rival.Pos = 1
+	r.later(23, dream.Price-r.you.OuterIncome+1_500_000) // with enough kept back for a real choice when the first problem comes
 	r.state.TurnNo += 80
 
 	m.note(t, "nearly", r.Game)

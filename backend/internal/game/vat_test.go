@@ -15,6 +15,7 @@ func vatLines() []string {
 	for _, q := range c.Questions {
 		lines = append(lines, slices.Concat([]string{q.Title, q.Body}, q.Answers, q.Notes, q.Results)...)
 	}
+	lines = append(lines, c.Hidden)
 	for _, how := range c.Leaving {
 		lines = append(lines, how)
 	}
@@ -390,14 +391,24 @@ func TestVATIsSettledAtTheCrossing(t *testing.T) {
 		return p.Carried.Tax
 	}
 	g, p := splitUp(t, 4)
-	g.monthOfVAT(p)
-	equal(t, "found at the gate", leave(p, g), 68_000)
-	if !strings.Contains(p.Carried.VAT, "£68,000") {
-		t.Errorf("told %q", p.Carried.VAT)
+	for _, foundIn := range []int{4, 0} { // whether it would have been found makes no difference to what a player may see
+		g, p = splitUp(t, foundIn)
+		g.monthOfVAT(p)
+		equal(t, "nothing is asked for at the gate", leave(p, g), 0)
+		if !strings.Contains(p.Carried.VAT, "£34,000") || !strings.Contains(p.Carried.VAT, "evasion") {
+			t.Errorf("told %q", p.Carried.VAT)
+		}
+		h := g.hiddenOf(p)
+		equal(t, "it is still hidden", h.Tax, 34_000)
+		equal(t, "and covered up", h.Penalty, 34_000*content().taxFacts.ConcealedTold.Value/100)
+		cash := p.Cash
+		must(t, g.tellMinistry(p))
+		equal(t, "owning up costs what it said", cash-p.Cash, h.Total)
+		equal(t, "and ends it", p.hides(), false)
 	}
 	g, p = splitUp(t, 0)
-	equal(t, "never found", leave(p, g), 0)
-	equal(t, "and told what it was", strings.Contains(p.Carried.VAT, "evasion"), true)
+	leave(p, g)
+	equal(t, "leaving before a payday hides a month of it", g.hiddenOf(p).Tax, 34_000)
 
 	g = table(t, 2)
 	p = trading(t, g, 20_000, 2_000)

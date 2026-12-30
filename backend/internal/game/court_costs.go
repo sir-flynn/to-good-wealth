@@ -110,7 +110,7 @@ func (g *Game) collect(p *Player) {
 			p.pay(-now, "Owed to "+to.Name)
 			to.pay(now, "Owed by "+p.Name)
 		} else {
-			p.pay(-now, "Owed to the court")
+			p.pay(-now, map[bool]string{true: "Owed to the Ministry", false: "Owed to the court"}[d.ref == refMinistry])
 		}
 	}
 	g.court.debts = slices.DeleteFunc(g.court.debts, func(d debt) bool { return d.amount == 0 })

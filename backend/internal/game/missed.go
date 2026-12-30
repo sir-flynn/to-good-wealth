@@ -60,6 +60,9 @@ func (g *Game) PlayFor(id string) error {
 	if action.Type == "sendReturn" {
 		tax = p.Ministry.Late.owed()
 	}
+	if action.Type == "tellMinistry" {
+		tax = g.reckon(p).Total
+	}
 	if err := g.Apply(id, action); err != nil {
 		return err
 	}

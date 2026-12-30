@@ -5,7 +5,7 @@ import { stayKey, useSettled } from '../turn/settled'
 import { StayChoice } from './StayChoice'
 
 /** Whether to stay on in a hotel, once there has been a month to judge it by. */
-export function StayDecision({ state, me: { residency: stay }, act, busy }: DecisionProps) {
+export function StayDecision({ state, me: { residency: stay, taxes }, act, busy }: DecisionProps) {
   const settled = useSettled((all) => all.stay)
   if (!stay) return null
   const key = stayKey(state, stay)
@@ -15,6 +15,7 @@ export function StayDecision({ state, me: { residency: stay }, act, busy }: Deci
       {(close) => (
         <StayChoice
           stay={stay}
+          abroad={taxes?.abroad}
           onStay={() => {
             useSettled.setState({ stay: key })
             close()

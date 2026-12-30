@@ -13,6 +13,9 @@ func (g *Game) IdleAction(id string) Action {
 					return a
 				}
 			}
+			if p.mustCheckOut() { // or they would come back to living in Britain, and all the tax that they had put off
+				return Action{Type: "checkout"}
+			}
 		}
 		if p != nil && p.Ring == ringOuter {
 			if s := g.caseToAnswer(p); s != nil {

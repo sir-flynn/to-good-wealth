@@ -8,6 +8,9 @@ import { bandOf } from '../logic/credit'
 import { bankShut } from '../logic/loans'
 import { plural } from '../logic/words'
 import type { ActionSender } from '../turn/useAction'
+import { AbroadColumn } from '../tax/AbroadColumn'
+import { GainsFacts } from '../tax/GainsFacts'
+import { HiddenColumn } from '../tax/HiddenColumn'
 import { TaxToCome } from '../tax/TaxToCome'
 import { Turnover } from '../vat/Turnover'
 import { Owned } from '../works/Owned'
@@ -26,7 +29,7 @@ const OWED = 'Your liabilities. What you borrowed yourself can be repaid in step
 const COMING_IN = 'Your salary stops the day you leave The Grind. Passive income is what your assets pay you, whether or not you go to work. When it is more than your expenses, you are free.'
 const GOING_OUT = 'The tax on your wages never changes, and is taken before you see them. Living costs are rent, food, heating and the rest. Clearing a loan brings expenses down, which gets you out of The Grind sooner. A pension is not an expense, because the money is still yours.'
 const OUT_HERE = 'Everything you built came with you. Property, businesses and hotels are at what similar ones sell for, and shares at today\'s price. Before you roll you can do things up, so that they pay more, or sell them in a hurry, often for less than they are worth. There are no loans out here.'
-const EACH_PAYDAY = 'You get it each time you land on or pass a payday. What a thing pays is what is left after its mortgage. Sell it, and its part goes.'
+const EACH_PAYDAY = 'The tax on it has been taken already. You get it each time you land on or pass a payday. What a thing pays is what is left after its mortgage. Sell it, and its part goes.'
 
 /** What comes in beside what goes out, and what a player owes beside what they own. The month comes first, because it is short and wanted most. */
 export function Accounts(props: Props) {
@@ -85,12 +88,17 @@ function GoodLifeAccounts({ state, me, act, busy }: Props) {
         {mortgages.count > 0 && <Lines lines={[{ id: 'mortgages', label: 'Of that, owed on mortgages', value: mortgages.value }]} />}
       </Column>
       <div className={styles.beside}>
-        <Column title="Each payday" explain={EACH_PAYDAY}>
+        <Column title="Each payday, after tax" explain={EACH_PAYDAY}>
           <Lines lines={incomeLines(me)} />
-          <Total label="Income" value={me.outerIncome} />
+          {Boolean(me.taxes?.saves) && <Lines lines={[{ id: 'saves', label: 'Saved by planning', value: me.taxes?.saves ?? 0 }]} />}
+          {Boolean(me.taxes?.abroad?.brings) && <Lines lines={[{ id: 'brings', label: 'Less tax, living abroad', value: me.taxes?.abroad?.brings ?? 0 }]} />}
+          <Total label="Income" value={me.finances.income} />
           {spending.length > 0 && <Lines lines={spending.map((line) => ({ ...line, value: -line.value }))} />}
           {Boolean(me.owing) && <p className={text.note}>You still owe {money(me.owing ?? 0)}. It comes out of your next payday.</p>}
         </Column>
+        <HiddenColumn state={state} me={me} act={act} busy={busy} />
+        {me.taxes?.abroad && <AbroadColumn abroad={me.taxes.abroad} state={state} me={me} act={act} busy={busy} />}
+        {me.taxes && <GainsFacts taxes={me.taxes} />}
         <UpYourSleeve me={me} />
       </div>
     </div>

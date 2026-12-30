@@ -2,6 +2,7 @@ import { hasDream } from '../../net/hasDream'
 import { money } from '../../net/money'
 import type { GameState, Holding, Player, Way } from '../../net/protocol'
 import { stageName } from './companyStage'
+import { quickSale } from './gains'
 import { dreamGap, dreamOf } from './progress'
 import { plural } from './words'
 
@@ -106,8 +107,8 @@ export function wayFacts(holding: Holding, { cost, adds, risk }: Way, me: Player
   ].filter((line): line is string => Boolean(line))
 }
 
-/** What a quick sale of this many brings in. */
-export const saleOf = ({ quick = 0, qty }: Holding, count = qty) => Math.floor((quick * count) / qty)
+/** What a quick sale of this many brings in, after tax. */
+export const saleOf = (holding: Holding, count = holding.qty, taxes?: Player['taxes']) => quickSale(holding, count, taxes).net
 
 /** Whether a buyer may turn up for it. Shares are sold at the day's price, and nobody ever calls about a hotel. */
 export const mayFindBuyer = ({ kind }: Holding) => kind === 'property' || kind === 'business'
@@ -116,10 +117,10 @@ export const mayFindBuyer = ({ kind }: Holding) => kind === 'property' || kind =
 export function saleFacts(state: GameState, me: Player, holding: Holding, count = holding.qty): string[] {
   const { kind, mortgage, qty, cashflow, works } = holding
   const several = kind === 'shares' && count > 1
-  const brings = saleOf(holding, count)
+  const { net: brings, tax } = quickSale(holding, count, me.taxes)
   const worth = Math.floor((worthToday(state, holding) * count) / qty)
   // Shares may go at today's price in full.
-  const terms = brings + mortgage < worth ? 'A quick sale pays less' : 'A quick sale pays all of that'
+  const terms = brings + tax + mortgage < worth ? 'A quick sale pays less' : 'A quick sale pays all of that'
   const pays = Math.floor((cashflow * count) / qty)
   const waits = pays > 0 ? Math.max(1, Math.round(brings / pays)) : 0
   const dream = hasDream(me) ? undefined : dreamOf(state, me)

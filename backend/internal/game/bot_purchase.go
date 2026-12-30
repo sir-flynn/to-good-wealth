@@ -37,6 +37,13 @@ func (g *Game) botPurchase(p *Player, card *Card) Action {
 	case kindMeeting:
 		worthIt = botMeeting(card)
 	}
+	if p.livesAbroad() && card.Days > 0 {
+		a := p.Taxes.Abroad
+		days := a.Days + card.Days
+		if days > a.Limit || card.Kind == kindResidency && a.overstays(days) {
+			worthIt = false // they would live here again, now or at the first payday of a stay
+		}
+	}
 	if worthIt {
 		return accept
 	}

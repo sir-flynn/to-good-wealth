@@ -127,6 +127,7 @@ func (g *Game) happen(p *Player, h *Holding, event companyEvent, card *Card) {
 	case effectClose:
 		card.Cashflow = -h.Cashflow
 		p.parted(h, h.Qty, 0)
+		g.takeGains(p, h, h.Mortgage, h.counted(), 0) // a loss, since its debts end with it
 		p.Holdings = slices.DeleteFunc(p.Holdings, func(o Holding) bool { return o.ID == card.HoldingID })
 		p.replant(was)
 		p.refresh()
@@ -143,10 +144,19 @@ func (g *Game) advance(p *Player, card *Card) {
 	p.brought(h, card.Gain-card.Cost)
 	if card.Effect == effectFloat {
 		p.pay(card.Gain, "Shares sold in "+h.Name)
+		tax := 0
+		if p.Ring == ringOuter {
+			sold := h.floatShare(card.Gain)
+			tax = g.takeGains(p, h, card.Gain, sold, card.Gain)
+			h.Base = max(1, h.counted()-sold)
+		}
 		p.stamp(Stamp{Name: stampBell})
-		g.log(p.ID, fmt.Sprintf("%s rang the bell: %s is on the stock market and raised %s.", p.Name, h.Name, pounds(card.Gain)))
+		g.log(p.ID, fmt.Sprintf("%s rang the bell: %s is on the stock market and raised %s%s.", p.Name, h.Name, pounds(card.Gain), lessTax(tax)))
 		g.tellOf(p, *h, Happening{Kind: saysFloated, Amount: card.Gain})
 		return
+	}
+	if p.Ring == ringOuter {
+		h.spentOn(card.Cost)
 	}
 	h.Worth = tens(h.value() * growPricePercent / 100)
 	h.Price = tens(h.Price * growPricePercent / 100)

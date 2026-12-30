@@ -19,6 +19,7 @@ type Game struct {
 	ventures  *deck[moment]
 	truth     approachTruth // about the stranger's offer on the table, if there is one
 	dealt     dealTruth     // about the big deal on the table, if there is one
+	advice    advice        // about tax, while somebody is suggesting something
 	evening   evening       // about the casino, while somebody is there
 	spotlight spotlight     // about the situation on the table, if there is one
 	letter    letterTruth   // about the letter on the table, if there is one

@@ -131,6 +131,12 @@ export interface Holding {
   quick?: number // what a quick sale would bring in now
   /** To do it up or make it grow, properly first, while its owner may. */
   ways?: Way[]
+  /** In The Good Life: what it counts as having cost, for the tax on a gain, and what of that tax a quick sale would bring. `quick` is after it. */
+  base?: number
+  quickTax?: number
+  /** For an owner who lives abroad: what they would owe on a quick sale by coming home too soon, or that it was bought since they left and so is never taxed. */
+  quickAway?: number
+  since?: boolean
 }
 
 /** Under way on something a player owns. */
@@ -303,6 +309,8 @@ export interface Player {
   ministry?: Ministry
   /** In The Grind, while they own a business that trades. */
   vat?: VAT
+  /** In The Good Life. */
+  taxes?: Taxes
 }
 
 /** Who buys from a business. The last buy what is taxed at a zero rate. */
@@ -337,6 +345,42 @@ export interface LateVAT {
   monthly: number // each payday, if it were all paid over time
   next: number // what the next payday would add
   left: number // paydays until the Ministry asks
+}
+
+/** What the Ministry of Brown Envelopes has on somebody in The Good Life. Their paydays come after tax, and this is the rest. */
+export interface Taxes {
+  free: number // of what they gain by selling this year, not taxed
+  losses?: number // from earlier sales, to set against later gains
+  rate: number // percent, on the rest
+  lower?: number // gains on long owned businesses still to be taxed at `lowerRate`, once they have claimed that
+  lowerRate: number
+  saves?: number // on each payday for now, by ordinary planning. It is part of their finances
+  news?: { title: string; body: string } // a letter that wants nothing today, until they next roll
+  abroad?: Abroad
+}
+
+/** Living somewhere else, for somebody who has moved there. */
+export interface Abroad {
+  place: string
+  costs: number // each payday. This and `brings` are part of their finances
+  brings: number // each payday, by less tax on businesses and shares
+  days: number // spent in Britain this year
+  limit: number // one more than this, and they count as living there
+  left: number // paydays until they may come home owing nothing
+  due: number // what they would owe if they came home today
+  year: number // paydays until the days start again from none
+  thisYear?: number // tax not paid on what they sold this year, which is owed after too many days, however long they have been away
+  suite?: number // days that each payday uses, while they live in a hotel in Britain
+}
+
+/** What selling something comes to, for its owner to see before they choose. */
+export interface SaleTax {
+  gain: number // over what it counts as having cost. Below zero, a loss
+  free: number // of that, not taxed: this year's allowance, and earlier losses
+  tax: number
+  net: number // what is left for them
+  away?: number // for somebody who lives abroad, what the tax would have been, and will be if they come home too soon
+  never?: boolean // they bought it since they moved abroad, so it is not taxed whatever they do
 }
 
 /** What a player and the Ministry of Brown Envelopes have between them. Tax on wages is `tax`, and never comes into this. */
@@ -381,6 +425,21 @@ export type LastChoice = 'running' | 'handed' | 'given'
 export interface Mine {
   evidence?: Record<string, string> // what they kept, by the id of the grounds or the case
   score?: Score // their own points, while the standings are sealed
+  hidden?: Hidden // what they have not told the Ministry
+}
+
+/** What a player has not declared, and what owning up would cost today. */
+export interface Hidden {
+  things: string[] // the cards it came from
+  tax: number
+  interest: number
+  penalty: number
+  total: number
+  later: number // what it would come to if the Ministry found it now
+  asking?: boolean // it has written, and finds it at their next payday
+  named?: boolean // it is so much that being found would be made public
+  points?: number // off their reputation for telling it today
+  laterPoints: number // and for being found
 }
 
 export type NameId = 'doubted' | 'known' | 'trusted'
@@ -621,6 +680,8 @@ export interface Card {
   return?: TaxReturn // the figures, where that is a return
   vat?: 'early' | 'near' | 'due' | 'squeeze' // what it asks about VAT, the last of them in The Good Life
   trade?: Trade // for a business to buy, or one that could grow, in The Grind
+  days?: number // for somebody who lives abroad, how many of their days in Britain saying yes would use
+  sale?: SaleTax // in The Good Life, what saying yes to a buyer or a float comes to after tax
 }
 
 /** Something that needs putting right. Its words are the only clue to how deep the trouble goes. */
@@ -628,7 +689,7 @@ export interface Mending {
   answers: string[]
   costs: number[]
   notes?: string[] // what each would mean, where a price does not say it
-  outcome?: { chosen: number /* -1 for not answering */; result: 'mended' | 'wasted' | 'worse' | 'sent' | 'time' | 'late' | 'kept' /* the last four are for tax */; text: string; paid?: number }
+  outcome?: { chosen: number /* -1 for not answering */; result: 'mended' | 'wasted' | 'worse' | 'sent' | 'time' | 'late' | 'kept' | 'advised' /* the last five are for tax */; text: string; paid?: number }
 }
 
 export type BetKind = 'even' | 'dozen' | 'number'
@@ -887,7 +948,8 @@ export type HappeningKind =
   | 'casino-arrived' | 'casino-spin' | 'casino-left'
   | 'car-ticking' | 'car-died' | 'car-replaced'
   | 'countdown' | 'door-open' | 'sealed' | 'last-round' | 'last-day'
-  | 'tax-letter' | 'tax-late' | 'tax-paid' | 'vat-registered'
+  | 'tax-letter' | 'tax-late' | 'tax-paid' | 'tax-named' | 'vat-registered'
+  | 'moved-abroad' | 'came-home'
 
 /**
  * One thing for the board to show. What each kind carries is listed in backend/internal/game/happenings.go. Everything lasting is in the
@@ -987,6 +1049,8 @@ export type GameAction =
   | { type: 'setAside'; option: 0 | 1 } // put money aside for tax each payday, off or on, on your own turn
   | { type: 'sendReturn'; option: 0 | 1 } // a late one, before rolling: pay it, or ask for time
   | { type: 'registerVat'; option: 0 | 1 } // late, before rolling: pay what is owed, or ask for time
+  | { type: 'tellMinistry' } // own up to whatever is in `Mine.hidden`, on your own turn
+  | { type: 'comeHome' } // from living abroad, on your own turn, before rolling
   | { type: 'answer'; option: number } // one of the card's answers, counting from 0
   | { type: 'bet'; option: number; qty: number; amount: number } // at the casino: which of the card's bets, what it is on, and the stake
   // From here to the presents, all are for your own turn, before rolling.

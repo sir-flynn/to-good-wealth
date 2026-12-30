@@ -37,15 +37,32 @@ type taxFacts struct {
 	RecordYears      taxFact `json:"recordYears"`
 	EstimateYears    taxFact `json:"estimateYears"`
 
-	VATLine     taxFact `json:"vatLine"`
-	VATLeave    taxFact `json:"vatLeave"`
-	VATRate     taxFact `json:"vatRate"`
-	VATTell     taxFact `json:"vatTell"`
-	VATTold     taxFact `json:"vatTold"`
-	VATKnew     taxFact `json:"vatKnew"`
-	VATHidden   taxFact `json:"vatHidden"`
-	VATGoods    taxFact `json:"vatGoods"`
-	VATServices taxFact `json:"vatServices"`
+	VATLine          taxFact `json:"vatLine"`
+	VATLeave         taxFact `json:"vatLeave"`
+	VATRate          taxFact `json:"vatRate"`
+	VATTell          taxFact `json:"vatTell"`
+	VATTold          taxFact `json:"vatTold"`
+	VATKnew          taxFact `json:"vatKnew"`
+	VATHidden        taxFact `json:"vatHidden"`
+	VATGoods         taxFact `json:"vatGoods"`
+	VATServices      taxFact `json:"vatServices"`
+	GainsFree        taxFact `json:"gainsFree"`
+	Gains            taxFact `json:"gains"`
+	LowerGains       taxFact `json:"lowerGains"`
+	LowerGainsMost   taxFact `json:"lowerGainsMost"`
+	SchemePenalty    taxFact `json:"schemePenalty"`
+	Careless         taxFact `json:"careless"`
+	Deliberate       taxFact `json:"deliberate"`
+	DeliberateAsked  taxFact `json:"deliberateAsked"`
+	DeliberateTold   taxFact `json:"deliberateTold"`
+	Concealed        taxFact `json:"concealed"`
+	ConcealedAsked   taxFact `json:"concealedAsked"`
+	ConcealedTold    taxFact `json:"concealedTold"`
+	NamedOver        taxFact `json:"namedOver"`
+	AbroadYears      taxFact `json:"abroadYears"`
+	AbroadDays       taxFact `json:"abroadDays"`
+	AbroadDaysFamily taxFact `json:"abroadDaysFamily"`
+	ResidentDays     taxFact `json:"residentDays"`
 }
 
 type taxContent struct {
@@ -136,6 +153,9 @@ func (p *Player) readPost() {
 	if p.till.news != nil {
 		p.till.news = nil
 		p.refresh()
+	}
+	if p.Taxes != nil {
+		p.Taxes.News = nil
 	}
 	if p.Car != nil && !p.Car.Ticking {
 		p.Car = nil

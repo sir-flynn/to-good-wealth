@@ -109,6 +109,10 @@ func (g *Game) apply(playerID string, a Action) error {
 		return g.sendLate(p, a.Option)
 	case "registerVat":
 		return g.registerLate(p, a.Option)
+	case "tellMinistry":
+		return g.tellMinistry(p)
+	case "comeHome":
+		return g.comeHome(p)
 	case "improve":
 		return g.improve(p, a.HoldingID, a.Option)
 	case "quickSale":
@@ -241,6 +245,7 @@ func (g *Game) show(p *Player, card Card) {
 	card.Lifts = g.lifts(p, &card)
 	card.Trade = p.tradeOn(&card)
 	g.quote(&card)
+	card.Sale, card.Days = g.saleOn(p, &card), p.daysFor(&card)
 	s.Card, s.Phase, s.Waiting = &card, phaseCard, []string{p.ID}
 	p.seeBuyer(&card)
 	if card.Kind == kindProperty || card.Kind == kindBusiness {

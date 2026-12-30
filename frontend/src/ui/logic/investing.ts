@@ -52,13 +52,13 @@ export function stakeLine(stake: Holding, price: number): string {
 const shares = (qty: number) => `${qty.toLocaleString('en-GB')} ${qty === 1 ? 'share' : 'shares'}`
 
 /** A trade that has been asked for, and what the player held when they asked. */
-export interface Trade { verb: 'Buy' | 'Sell'; qty: number; price: number; held: number }
+export interface Trade { verb: 'Buy' | 'Sell'; qty: number; price: number; held: number; /** What the Ministry has of a sale. */ tax?: number }
 
 /** Confirms a trade. It goes by what the player holds now, not by what was pressed, since a press can be ignored or refused. */
-export function tradeNews({ verb, qty, price, held }: Trade, name: string, holds: number): string | null {
+export function tradeNews({ verb, qty, price, held, tax = 0 }: Trade, name: string, holds: number): string | null {
   const buying = verb === 'Buy'
   if (holds !== held + (buying ? qty : -qty)) return null
-  return `You ${buying ? 'bought' : 'sold'} ${shares(qty)} in ${name} at ${money(price)}, for ${money(qty * price)}.`
+  return `You ${buying ? 'bought' : 'sold'} ${shares(qty)} in ${name} at ${money(price)}, for ${tax > 0 ? `${money(qty * price - tax)} after ${money(tax)} tax` : money(qty * price)}.`
 }
 
 /** Shares from a card, whose companies are not among those that publish reports. */

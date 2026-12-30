@@ -7,6 +7,7 @@ import { useUnfold } from '../common/useUnfold'
 import { bankOpen } from '../logic/loans'
 import { offerValue } from '../logic/offers'
 import type { ActionSender } from '../turn/useAction'
+import { SaleNote } from '../tax/SaleNote'
 import styles from './AssetSale.module.css'
 import { SaleItem } from './SaleItem'
 
@@ -34,6 +35,7 @@ export function AssetSale({ card, state, me, holdings, act, busy, children }: Pr
   )
   return (
     <>
+      {card.sale && <SaleNote sale={card.sale} abroad={me.taxes?.abroad} />}
       <ul className={`${styles.list} ${open === null ? '' : styles.opened}`} aria-label="What you could sell">
         {holdings.map((holding) => (
           <SaleItem

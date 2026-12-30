@@ -471,9 +471,11 @@ func TestTheFalseLetterGivesItselfAwayOnlyByItsClues(t *testing.T) {
 func TestEveryFigureFromTheRealRulesHasItsPage(t *testing.T) {
 	f := content().taxFacts
 	for i, fact := range []taxFact{f.Allowance, f.BasicRate, f.HigherRate, f.LateReturn, f.DailyMost, f.LaterLeast, f.LaterPercent, f.UnpaidPercent, f.InterestOverBank, f.TellBy, f.SendBy, f.RecordYears, f.EstimateYears,
-		f.VATLine, f.VATLeave, f.VATRate, f.VATTell, f.VATTold, f.VATKnew, f.VATHidden, f.VATGoods, f.VATServices} {
+		f.VATLine, f.VATLeave, f.VATRate, f.VATTell, f.VATTold, f.VATKnew, f.VATHidden, f.VATGoods, f.VATServices,
+		f.GainsFree, f.Gains, f.LowerGains, f.LowerGainsMost, f.SchemePenalty, f.Careless,
+		f.Deliberate, f.DeliberateAsked, f.DeliberateTold, f.Concealed, f.ConcealedAsked, f.ConcealedTold, f.NamedOver, f.AbroadYears, f.AbroadDays, f.AbroadDaysFamily, f.ResidentDays} {
 		_, err := time.Parse(time.DateOnly, fact.Checked)
-		if fact.Value <= 0 || fact.What == "" || !strings.HasPrefix(fact.Page, "https://www.gov.uk/") || err != nil {
+		if fact.Value <= 0 || fact.What == "" || !strings.HasPrefix(fact.Page, "https://www.gov.uk/") && !strings.HasPrefix(fact.Page, "https://www.legislation.gov.uk/") || err != nil {
 			t.Errorf("figure %d is not vouched for: %+v", i, fact)
 		}
 	}
@@ -482,7 +484,7 @@ func TestEveryFigureFromTheRealRulesHasItsPage(t *testing.T) {
 
 // No letter in the game may look like a real one, or say who really sends them.
 func TestTheMinistryIsNobodyReal(t *testing.T) {
-	for _, line := range slices.Concat(taxLines(), vatLines()) {
+	for _, line := range slices.Concat(taxLines(), vatLines(), adviceLines()) {
 		for _, name := range []string{"HMRC", "Revenue", "Customs", "GOV.UK", "http", "www"} {
 			if strings.Contains(line, name) {
 				t.Errorf("%q names %s", line, name)

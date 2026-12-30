@@ -61,6 +61,8 @@ func (g *Game) settleAsked(p *Player, chosen, does int) {
 		g.settleReturn(p, chosen, does)
 	case card.VAT != "":
 		g.settleVAT(p, chosen, does)
+	case p.Ring == ringOuter:
+		g.settleAdvice(p, chosen, does)
 	default:
 		g.settleReceipts(p, chosen, does)
 	}

@@ -146,7 +146,11 @@ func (g *Game) invite(p *Player, space *Space) {
 		s = g.decks.situations.draw()
 	}
 	p.Fame.met = append(p.Fame.met, s.ID)
-	v := pick(g, s.Versions)
+	g.question(p, s, pick(g, s.Versions), space)
+}
+
+// question puts one version of a situation to a player, with its answers in any order.
+func (g *Game) question(p *Player, s situation, v version, space *Space) {
 	order := g.rng.Perm(len(s.Answers))
 	card := Card{Kind: kindPublicity, Title: p.named(s.Title), Body: p.named(v.Body), Publicity: &Publicity{Answers: []string{}}}
 	g.spotlight = spotlight{lesson: s.Lesson}
@@ -155,7 +159,7 @@ func (g *Game) invite(p *Player, space *Space) {
 		g.spotlight.hows = append(g.spotlight.hows, s.Answers[i].How)
 		g.spotlight.results = append(g.spotlight.results, v.Results[i])
 	}
-	if s.Venue && space.Place != nil {
+	if s.Venue && space != nil && space.Place != nil {
 		card.Place = space.Place
 	}
 	g.show(p, card)

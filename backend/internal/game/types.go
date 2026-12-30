@@ -79,6 +79,13 @@ type Holding struct {
 	Garden  []string `json:"garden,omitempty"` // ornaments given to its owner, by id
 	Quick   int      `json:"quick,omitempty"`  // what a quick sale would bring in now
 	Ways    []Way    `json:"ways,omitempty"`   // to do it up or make it grow, properly first, while its owner may
+	// In The Good Life: what it counts as having cost, for the tax on a gain, and what of that tax a quick sale would bring. Quick is after it.
+	Base     int `json:"base,omitempty"`
+	QuickTax int `json:"quickTax,omitempty"`
+	// For an owner who lives abroad: what they would owe on a quick sale by coming home too soon, or that it was bought since they left and
+	// so is never taxed here.
+	QuickAway int  `json:"quickAway,omitempty"`
+	Since     bool `json:"since,omitempty"`
 
 	// Taken off what it pays and what it is worth, until it is put right. See spoil.
 	lost, lostWorth int
@@ -86,6 +93,8 @@ type Holding struct {
 	fresh   int
 	brought bool // from The Grind
 	vat     int  // percent of what it pays that VAT has taken already
+	left    bool // it was theirs when they moved abroad
+	held    int  // paydays in The Good Life since it was theirs
 }
 
 // Works are under way on something a player owns.
@@ -295,6 +304,7 @@ type Player struct {
 	Resting    bool      `json:"resting,omitempty"`    // while the table plays on, somebody who did not say yes to that. They are played for
 	Car        *Car      `json:"car,omitempty"`        // in The Grind, once there is something to say about it
 	Ministry   *Ministry `json:"ministry,omitempty"`   // in The Grind, from the first income that nobody has taxed
+	Taxes      *Taxes    `json:"taxes,omitempty"`      // in The Good Life
 
 	Giving []GiftOffer `json:"giving,omitempty"` // what they may send today, and to whom
 
@@ -311,6 +321,7 @@ type Player struct {
 	jobs       jobs     // what they have done up, and who it touched
 	kindness   kindness // what they have sent and kept
 	casinoWait int      // turns until they may be asked to the casino again
+	taxWait    int      // the same, for anything about tax
 
 	Craze  *Craze  `json:"craze,omitempty"` // their fifteen minutes of fame, once the first card has come
 	Missed *Missed `json:"missed,omitempty"`
@@ -329,6 +340,22 @@ type Player struct {
 type Mine struct {
 	Evidence map[string]string `json:"evidence,omitempty"` // what they kept, by the id of the grounds or the case
 	Score    *Score            `json:"score,omitempty"`    // their own points, while the standings are sealed
+	Hidden   *Hidden           `json:"hidden,omitempty"`   // what they have not told the Ministry
+}
+
+// Hidden is what a player has not declared, and what owning up with the action "tellMinistry" would cost today.
+type Hidden struct {
+	Things   []string `json:"things"` // the cards it came from
+	Tax      int      `json:"tax"`
+	Interest int      `json:"interest"`
+	Penalty  int      `json:"penalty"`
+	Total    int      `json:"total"`
+	Later    int      `json:"later"`            // what it would come to if the Ministry found it now
+	Asking   bool     `json:"asking,omitempty"` // it has written, and finds it at their next payday
+	Named    bool     `json:"named,omitempty"`  // it is so much that being found would be made public
+
+	Points      int `json:"points,omitempty"` // off their reputation for telling it today
+	LaterPoints int `json:"laterPoints"`      // and for being found
 }
 
 // Standing is what a player's name does for them, and against them.
@@ -501,6 +528,55 @@ type LateVAT struct {
 	Left    int `json:"left"`    // paydays until the Ministry asks
 }
 
+// Taxes is what the Ministry of Brown Envelopes has on somebody in The Good Life. Their paydays come after tax, and this is the rest.
+type Taxes struct {
+	Free      int      `json:"free"`             // of what they gain by selling this year, not taxed
+	Losses    int      `json:"losses,omitempty"` // from earlier sales, to set against later gains
+	Rate      int      `json:"rate"`             // percent, on the rest
+	Lower     int      `json:"lower,omitempty"`  // gains on long owned businesses still to be taxed at LowerRate, once they have claimed that
+	LowerRate int      `json:"lowerRate"`
+	Saves     int      `json:"saves,omitempty"` // on each payday for now, by ordinary planning. It is part of their finances
+	News      *TaxNews `json:"news,omitempty"`  // a letter that wants nothing today, until they next roll
+
+	Abroad *Abroad `json:"abroad,omitempty"`
+
+	paydays int      // since they arrived
+	met     []string // what they have been offered or sent, by id
+	plans   []savingPlan
+	schemes []taxScheme
+	joined  int // schemes, in all
+	secrets []secret
+	hid     int  // of those, in all
+	asking  bool // about them. It is a private letter
+	press   bool // has a question about their moving abroad
+}
+
+// Abroad is living somewhere else, for somebody who has moved there. Coming home is the action "comeHome".
+type Abroad struct {
+	Place  string `json:"place"`
+	Costs  int    `json:"costs"`  // each payday. This and Brings are part of their finances
+	Brings int    `json:"brings"` // each payday, by less tax on businesses and shares
+	Days   int    `json:"days"`   // spent in Britain this year
+	Limit  int    `json:"limit"`  // one more than this, and they count as living there
+	Left   int    `json:"left"`   // paydays until they may come home owing nothing
+	Due    int    `json:"due"`    // what they would owe if they came home today
+	Year   int    `json:"year"`   // paydays until the days start again from none
+
+	ThisYear int `json:"thisYear,omitempty"` // tax not paid on what they sold this year, which is owed after too many days, however long they have been away
+	Suite    int `json:"suite,omitempty"`    // days that each payday uses, while they live in a hotel in Britain
+}
+
+// SaleTax is what selling something comes to, for its owner to see before they choose.
+type SaleTax struct {
+	Gain int `json:"gain"` // over what it counts as having cost. Below zero, a loss
+	Free int `json:"free"` // of that, not taxed: this year's allowance, and earlier losses
+	Tax  int `json:"tax"`
+	Net  int `json:"net"`            // what is left for them
+	Away int `json:"away,omitempty"` // for somebody who lives abroad, what the tax would have been, and will be if they come home too soon
+
+	Never bool `json:"never,omitempty"` // they bought it since they moved abroad, so it is not taxed whatever they do
+}
+
 // Relying is a group of people who count on a player because of something they did.
 type Relying struct {
 	Group   string `json:"group"`
@@ -623,6 +699,9 @@ type Card struct {
 
 	Tax    *Mending `json:"tax,omitempty"`    // a letter from the Ministry that wants an answer
 	Return *Return  `json:"return,omitempty"` // the figures, where that is a return
+	Sale   *SaleTax `json:"sale,omitempty"`   // in The Good Life, what saying yes to a buyer or a float comes to after tax
+
+	Days int `json:"days,omitempty"` // for somebody who lives abroad, how many of their days in Britain saying yes would use
 
 	VAT   string `json:"vat,omitempty"`   // what it asks about VAT: early, near, due or, in The Good Life, squeeze
 	Trade *Trade `json:"trade,omitempty"` // for a business to buy, or one that could grow, in The Grind

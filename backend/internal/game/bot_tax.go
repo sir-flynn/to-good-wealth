@@ -1,9 +1,11 @@
 package game
 
-// botTax sends a return that is late. Bots never leave one, but somebody who has gone may have.
+// botTax sends a return that is late, and owns up once the Ministry has asked. Bots never leave a return, but somebody who has gone may have.
 func botTax(p *Player) (Action, bool) {
 	m := p.Ministry
 	switch {
+	case p.hides() && p.Taxes.asking:
+		return Action{Type: "tellMinistry"}, true
 	case m == nil || m.Late == nil:
 	case p.canPay(m.Late.owed()):
 		return Action{Type: "sendReturn", Option: returnPay}, true
@@ -22,6 +24,8 @@ func (g *Game) botAsked(p *Player, card *Card) (Action, bool) {
 	switch {
 	case card.VAT != "":
 		return answer(g.botVATAnswer(p, card))
+	case p.Ring == ringOuter:
+		return answer(g.botAdvised(p, card))
 	case card.Return != nil && p.canPay(card.Return.Tax):
 		return answer(returnPay)
 	case card.Return != nil:

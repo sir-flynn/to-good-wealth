@@ -6,9 +6,9 @@ import { reputationNews } from './fame'
 import { mendingNews, mendingOf } from './mending'
 import { periodOf } from './words'
 
-function companyNews({ effect, gain = 0, cashflow = 0, about = 'Your business' }: Card, period: string): string | null {
+function companyNews({ effect, gain = 0, cashflow = 0, about = 'Your business', sale }: Card, period: string): string | null {
   switch (effect) {
-    case 'float': return `The bell rings. ${about} is on the stock market, and you raised ${money(gain)}.`
+    case 'float': return `The bell rings. ${about} is on the stock market, and you raised ${money(gain)}${sale?.tax ? `, or ${money(sale.net)} after tax` : ''}.`
     case 'grow': return `${about} now earns you ${money(cashflow)} more each ${period}.`
     case 'windfall': return `${about} brought in ${money(gain)}.`
     case 'shrink': return `${about} now earns you ${money(-cashflow)} less each ${period}.`

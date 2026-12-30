@@ -3,6 +3,7 @@ import text from '../common/text.module.css'
 import { isDeal } from '../logic/cardMoney'
 import { mendingOf } from '../logic/mending'
 import { CasinoNote } from './CasinoNote'
+import { DaysNote } from '../tax/DaysNote'
 import { ReturnFacts } from '../tax/ReturnFacts'
 import { MendingNote } from './MendingNote'
 import { SellerSays } from './SellerSays'
@@ -18,6 +19,7 @@ export function AffairNote({ card, state, me, watching }: Props) {
     <>
       {isDeal(card) && <SellerSays card={card} me={me} mine={!watching} />}
       {card.return && !card.tax?.outcome && <ReturnFacts figures={card.return} />}
+      {!watching && <DaysNote card={card} abroad={me.taxes?.abroad} />}
       {mending && <MendingNote card={card} mending={mending} owner={owner} watching={watching} />}
       {card.casino && <CasinoNote casino={card.casino} house={state.house} watching={watching} />}
       {lesson && <p className={text.quiet}>{lesson}</p>}

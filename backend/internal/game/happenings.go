@@ -49,6 +49,9 @@ const (
 	saysTaxLate       = "tax-late"       //
 	saysTaxPaid       = "tax-paid"       // Amount
 	saysVATRegistered = "vat-registered" // Amount is what it cost to have left it late, if they did
+	saysTaxNamed      = "tax-named"      // a large sum was hidden, and everybody may read whose; Amount is the tax
+	saysMovedAbroad   = "moved-abroad"   //
+	saysCameHome      = "came-home"      // or is counted as living here after all; Amount is the tax they owe for it
 )
 
 const (

@@ -96,7 +96,7 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   below that is a real one is in backend/internal/game/content/tax_facts.json, with its page on GOV.UK and the day it was checked.
   - The first letter comes at the start of a turn once a property or business of yours pays you. It costs nothing, and opens the file (`ministry`).
   - Each payday adds what your properties and businesses paid to `untaxed`. The first £1,000 between two returns is free, and the rest is taxed at 20%, or 40% for a GP or an airline pilot. That is `toCome`. It never counts
-    against leaving The Grind. Dividends and what a sale makes are not taxed yet.
+    against leaving The Grind. Dividends, and what a sale makes there, are not taxed. What a sale makes in The Good Life is: see Tax out here.
   - `setAside` (option 1 on, 0 off; on your own turn, roll or card phase) moves what the tax still needs from each payday into `pot`, never more than the payday left. A pot can only pay tax.
   - A return is due every sixth payday, and announced on the payday before if the next one is expected to leave some tax to pay, or at the start of a turn if something bought since then changes that. If the pot covers it, it goes by itself. Otherwise it is asked for once the card you landed on is done, so it never costs anybody
     an opportunity. *Send it and pay* uses the pot first. *Send it, and ask for time* is only for somebody who cannot pay it all: the pot goes, and the rest is a loan with the id `tax`, over six paydays at the Bank of Middling's rate plus 4% a year,
@@ -128,7 +128,7 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   - **Splitting** is tax evasion, which is said once it is over and not before. Three times in four it is found, two to five paydays later, and costs the VAT for each and as much again. That is drawn when it is chosen, and no client is told. The rest is never found.
   - Either way the money for the VAT still arrives with each payday. It is not theirs, so it does not count as passive income, gets nobody out of The Grind sooner and has no income tax on it. It is real money all the same (`vat.inTill`),
     so it comes in before a short payday is paid for, and nobody takes a fresh start while it covers the gap. A card for a business says how much of what it would pay is VAT (`trade.takes`).
-  - **At the crossing** anybody in the drawer or split is registered before their things are carried over, and what they owe is paid at the scale of The Good Life, a hundred times over (`carried.vat`, and part of `carried.tax`), even if they left before the day it would have been found.
+  - **At the crossing** anybody in the drawer or split is registered before their things are carried over. From the drawer, what they owe is paid there and then at the scale of The Good Life, a hundred times over (part of `carried.tax`). From a split, the VAT since it began goes with them at the same scale, as something hidden and covered up: they can own up to it, be found out, or have it come out at the end, by the rules for evasion in The Good Life. That is so whether or not it would have been found in The Grind. `carried.vat` says which.
     Nothing changes for anybody else, and there are no more questions: every business out there has long been registered.
   - Somebody who is away, or does not answer, is registered when it is due (`missed.vat`) and otherwise carries on as they are. A fresh start wipes all of it.
   - In The Good Life it appears three times: in the words of a big deal, as the unpaid bill behind the snag in another, and once a game among your affairs, as a business that has spent its VAT. That last is answered like a repair (`repair`, with `vat` as `squeeze`).
@@ -222,7 +222,7 @@ For example, a flat that pays £260 a month, a cafe that pays £2,350, 100 share
 - **Hotel stakes** are things owned like any other, worth five paydays of what they pay.
 - **`scale`** is the best payday a player has ever had out here, and at least £100,000. Letters, problems and giving go by it, so that nobody can sell everything and
   then put every problem right for nothing.
-- **Quick sale**: on your own turn, before rolling, `quickSale` sells anything for 70% of what it is worth, less any mortgage. What a business has gained by growing counts from its owner's next payday. `quick` on each holding is what that comes to. Shares fetch
+- **Quick sale**: on your own turn, before rolling, `quickSale` sells anything for 70% of what it is worth, less any mortgage. What a business has gained by growing counts from its owner's next payday. `quick` on each holding is what that comes to after tax (`quickTax`). Shares fetch
   today's price in full, and any number can be sold at once. For shares from cards, today's price is that on the latest card for the company (`tickers`).
 - **Buying shares**: `invest` and `divest` work as before, up to one payday's worth in each company. Shares from cards can only be sold.
 - Cards drawn in The Grind never ask for anything out here, so nobody out here is kept waiting by them.
@@ -308,7 +308,7 @@ A place that is also a dream on the board (same id) is never a venture, visit or
 No loans out here. A cost that cannot be refused stops at the cash a player has.
 
 **Your affairs** fill every landing that would otherwise ask nothing: a payday with nobody to meet and no suite on offer, somebody else's dream and a letter space, when no letter comes.
-One in ten is an evening at the casino. Of the rest 40% are a big deal, 40% news of something you own (a company card, or something that needs mending) and 20% a buyer for one of those,
+One in ten is an evening at the casino. After that, half of them bring something about tax if six of the player's turns have gone by since the last, and there is something left to bring. Of the rest 40% are a big deal, 40% news of something you own (a company card, or something that needs mending) and 20% a buyer for one of those,
 who pays `100 + (mult - 100) / 2`% of its worth, less any mortgage, and never calls to offer less than is owed. Where there is nothing to bring, it is a big deal instead. Somebody who owns nothing but shares always gets a big deal.
 
 **Big deals** are properties and businesses at £900,000 to £4m, with 20-25% to pay and the rest a mortgage held inside them. After the mortgage they pay 20-25% of the deposit every payday. They are haggled over as in The Grind.
@@ -319,6 +319,34 @@ who pays `100 + (mult - 100) / 2`% of its worth, less any mortgage, and never ca
 - Clients are not told that there is a snag until then.
 - Haggling over one, having it surveyed or leaving it says nothing about a player's style, as everybody looks twice at a big deal.
 - Bots read the words rightly two times in three, and pay for a survey where the words worry them. They buy what would pay for itself by their dream, or by the end of the game, unless it would put off a dream they could have by their next payday.
+
+**Tax out here** (`taxes`). Paydays come after tax, and say so. The sums of what comes with you have not changed for it. The rest is one thread of your affairs, never a card on top of them.
+- **Selling** is taxed at 24% of the gain (`gains.go`, the one place that works it out): a buyer, a quick sale, shares, a company's story ending, and a float. The gain is counted from `base`: what the thing cost or, if it came from
+  The Grind, what it was worth that day, with what was spent on improving it but not on repairs. The first £3,000 in a year, which is four paydays, is free. A loss is kept, and comes off later gains. The tax is never more than the sale brings,
+  so nobody ends up owing it. `card.sale` and `quickTax` show it before the choice, and so does the stock market, which pays what a quick sale does. `base` is always sent, so that the browser can work out the tax on some of a player's shares.
+- **Selling in pieces** saves nothing, since there is one allowance a year. **Floating first** saves nothing either: the part of what it cost that goes with the shares sold is what they raise as a share of that and what is kept. A business
+  that closes, and a company that goes bust, count as losses.
+- **Ordinary planning**: somebody offers something dull that Parliament meant people to do. It costs 10% of the player's best payday, and brings 30% of it at each of the next four paydays (`saves`, part of `finances` but never of `outerIncome`).
+  Each of the four comes once, and one of them needs a partner. The adviser with a plain office also claims the lower rate, 18% on up to £1m of gains, for a business that came with you or has been yours for eight paydays.
+- **A clever arrangement** brings half a payday at once, for a fifth of that. Whether it fails is drawn there and then, six times in ten, and nobody is told. Three to six paydays later the Ministry has read it: it stands, or the player pays the
+  tax, the interest and 30% more, and loses 4 points of their name. One that would have failed after the game comes out in the finale. The words give it away, and nothing else does. At most two in a game.
+- **Hiding it** is evasion, and what it says afterwards calls it a crime in one plain sentence. Not declaring brings 45% of a best payday at once. That anybody said yes is as plain to the table as any other answer. What is hidden, what it would cost and
+  whether the Ministry has asked are only in `Mine` (`hidden`). At each payday it asks 15% of the time, or 25% once the player has their dream, by a private letter. At the payday after that it looks, and takes the tax, interest and the real penalty for conduct:
+  70% if it was deliberate, or 100% if it was covered up too. That costs 6 points of their name, or 12, in public (`tax-named`), where the tax is over £50,000. At most two in a game.
+- **Owning up**: `tellMinistry`, on your own turn with or without a card, costs the tax, interest and 20% (30% if covered up) with nothing off your name, or 35% (50%) and 4 points once the Ministry has asked. `hidden.points` and `hidden.laterPoints` say so beforehand, and every letter that takes points off a name says how many. It is on the balance sheet, beside your money and, once it has asked,
+  before your roll. Somebody who is away, or resting, owns up once they are asked.
+- What is still hidden as the game ends is found then, and comes out in the finale with the other lies. A rematch starts clean. Nobody goes to prison in the game. The help says that people do.
+- **An enquiry** asks about a year in The Grind. It costs nothing to somebody who kept their receipts or their records, and otherwise 8% of their best payday and 15% more for being careless. It also has the Ministry ask about anything hidden.
+- **Living somewhere else** (`abroad.go`, `taxes.abroad`) is offered once, after four paydays out here: the Isle of Considerable Discretion, which is invented. Moving costs 30% of a best payday, and living there 5% at each payday (`costs`), against 10% more from businesses
+  and shares (`brings`). Both are part of `finances` and never of `outerIncome`. It costs 4 points of a name at once, brings a stamp, and the press ask about it once.
+  - A business, shares or a hotel outside Britain sells free of tax there. Property and hotels in Britain are taxed as before. `due` is the tax on whatever was theirs before they left, and is owed if they come home (`comeHome`, on their own turn before rolling) within five paydays.
+    What they bought after leaving is never taxed here (`since`, `sale.never`), whatever they do. More shares in a company they already had count with the old ones. `quickAway` and `sale.away` are what coming home too soon would cost or, once five paydays are up, what too many days in Britain this year would.
+  - Each visit or suite in Britain that they accept uses 45 days (`card.days`), and so does each payday spent in a suite there (`suite`), so the card and the hotel both say by when to check out. `year` is how many paydays are left until the days start again from none. They have 90 in a year of four paydays, or 45 if a partner or a grown child stays behind, which happens half the time to somebody who has one. Over that,
+    they count as living in Britain again, and owe what is due or, once five paydays are up, the tax on what they sold that year (`thisYear`). The table checks somebody who is away, or resting, out of a suite before that happens.
+  - Whether a place is in Britain goes by a box round it. Bots go only when it would save twice what it costs and they have their stamps, and then keep count of the days: they turn down a suite that would be too many at its first payday, and leave one in time.
+- Nothing comes in the last two rounds. Saying nothing is saying no. What somebody cannot pay the Ministry comes out of their next payday, with what they owe the court (`owing`).
+- Bots take ordinary advice when two paydays are left to use it. Only a provocateur joins a clever arrangement or hides anything, one time in four, and all of them own up once they are asked.
+- Over 3,000 games of two bots, taking every ordinary plan wins 50.0% against taking none, since a player meets one only every other game, and joining every clever arrangement wins 49.5% against joining none. Hiding all there is and never answering a letter wins 49.2% against declaring everything, and hiding it but owning up when asked, or on getting their dream, 50.1%. Moving abroad whenever asked wins 50.2% against staying. With a big business to sell, going first wins 52.2% of 800 games, and with a big property 50.8%, which is within what chance alone would bring.
 
 **The casino** can help, and the house always wins. It never comes twice within 4 of a player's turns, nor to somebody who could not make the smallest bet. Walking away costs nothing.
 - It is a wheel with one zero, and the ball is drawn when the bet is placed. Half the numbers (18 in 37) pay 1 to 1, a dozen (12 in 37) pays 2 to 1 and one number (1 in 37) pays 35 to 1. So every bet loses 2.7% on average.

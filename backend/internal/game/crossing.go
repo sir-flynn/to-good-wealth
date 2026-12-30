@@ -24,7 +24,7 @@ func (g *Game) escapeIfFree(p *Player) {
 // they borrowed comes out of it. Somebody who walks out by the open door gets at least so much that day, whatever their things pay.
 func (g *Game) crossOver(p *Player, atLeast int) {
 	p.deeds.kinds = p.kindsOwned()
-	vatOwed, aboutVAT := p.leaveVAT()
+	vat := p.leaveVAT()
 	p.Cover = p.paidUpCover()
 	g.endCover(p)
 	g.endStay(p, stayEscaped)
@@ -41,8 +41,11 @@ func (g *Game) crossOver(p *Player, atLeast int) {
 	first := max(p.OuterIncome, atLeast)
 	p.pay(first, "First payday in The Good Life")
 	g.settleLoans(p, first)
-	g.settleTax(p, vatOwed)
-	p.Carried.VAT = aboutVAT
+	g.settleTax(p, vat.owed)
+	p.Carried.VAT = vat.line
+	if vat.hidden > 0 {
+		p.taxes().secrets = append(p.Taxes.secrets, secret{title: content().vat.Hidden, tax: vat.hidden, concealed: true})
+	}
 	p.leaveCar()
 	p.refresh()
 	if p.kept != nil {
@@ -103,11 +106,11 @@ func (h *Holding) carry(today int, become func(int) int) {
 		} else {
 			h.Qty = become(h.Qty)
 		}
-		h.Worth, h.Price = today, today
+		h.Worth, h.Price, h.Base = today, today, today*h.Qty
 		return
 	}
 	h.Worth = max(h.value(), h.Cashflow*paydaysOfWorth)
-	h.Price, h.Mortgage = h.Worth, 0
+	h.Price, h.Base, h.Mortgage = h.Worth, h.Worth, 0
 }
 
 // carrySales counts what shares a player sold in The Grind would have become by now, so that what waiting was worth is told truly.
@@ -152,11 +155,19 @@ func (p *Player) refreshOuter() {
 	for i := range p.Holdings {
 		h := &p.Holdings[i]
 		p.OuterIncome += h.Cashflow
-		h.Quick = h.quickSale(h.Qty)
+		h.Base = h.counted() // so that its owner sees what the tax is worked out from
+		b := p.quickTax(h, h.Qty)
+		h.Quick, h.QuickTax, h.QuickAway, h.Since = b.Net, b.Tax, b.Away, b.Never
 	}
 	p.Scale = max(leastScale, p.Scale, p.OuterIncome)
 	bill := p.hotelBill()
-	p.Finances = Finances{Passive: p.OuterIncome, Income: p.OuterIncome, Expenses: bill, Cashflow: p.OuterIncome - bill}
+	p.taxes().Saves = p.Taxes.planned()
+	income := p.OuterIncome + p.Taxes.Saves
+	if a := p.Taxes.Abroad; a != nil {
+		a.Brings, a.Year, a.Suite = p.lighter(), taxYear-p.Taxes.paydays%taxYear, p.suiteDays()
+		income, bill = income+a.Brings, bill+a.Costs
+	}
+	p.Finances = Finances{Passive: p.OuterIncome, Income: income, Expenses: bill, Cashflow: income - bill}
 	p.Remortgages, p.VAT = nil, nil
 	p.refreshDear()
 }
@@ -175,10 +186,11 @@ func (g *Game) outerPayday(p *Player) int {
 	p.pay(flow, why)
 	_, because := owesGuests(g, p)
 	g.worldTakes(p, cut, because)
-	g.log(p.ID, fmt.Sprintf("Payday for %s: %s.", p.Name, pounds(flow-cut)))
+	g.log(p.ID, fmt.Sprintf("Payday for %s: %s after tax.", p.Name, pounds(flow-cut)))
 	g.collect(p)
 	g.monthInHotel(p)
 	g.monthTogether(p)
 	g.monthOfWorks(p)
+	g.yearOfTax(p)
 	return flow - cut
 }
