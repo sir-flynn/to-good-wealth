@@ -10,7 +10,7 @@ import { InvestorReports } from './InvestorReports'
 export function InvestorNews({ state, me }: { state: GameState; me: Player }) {
   const [reading, setReading] = useState(false)
   const companies = state.companies ?? []
-  if (me.ring !== 'inner' || companies.length === 0) return null
+  if (companies.length === 0) return null
   const held = companies.filter(({ id }) => stakeIn(me, id)).map((company) => `${company.name} at ${money(company.price)}${priceMove(company)}`)
   return (
     <>

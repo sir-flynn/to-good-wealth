@@ -25,7 +25,7 @@ for (const [name, Layout] of Object.entries({ LaptopLayout, PortraitLayout, Land
     const offered = state([there], { card: card({ kind: 'dream', title: 'Starbonne' }) })
     expect(read(Layout, { state: offered, me: there })).not.toContain('to buy it')
   })
-  it(`${name}: lets somebody in The Grind read the stock market while another plays, and says when a company has gone`, () => {
+  it(`${name}: lets somebody read the stock market in either ring, on their turn or while another plays, and says when a company has gone`, () => {
     const me = player({ skipTurns: 1 })
     const bea = player({ id: 'bea', name: 'Bea' })
     const companies = [{ id: 'c', name: 'Pop', about: '', price: 9, reports: [] }]
@@ -36,7 +36,10 @@ for (const [name, Layout] of Object.entries({ LaptopLayout, PortraitLayout, Land
     expect(page({ turnId: 'me' })).toContain('Polite Parking went bust.')
     const theirs = card({ kind: 'publicity', title: 'A question', publicity: { answers: [] } })
     expect(page({ phase: 'card', card: theirs, waiting: ['bea'] })).toContain('Read the stock market')
-    expect(page({ phase: 'card', card: theirs, waiting: ['bea'] }, { ...me, ring: 'outer' })).not.toContain('stock market')
+    const out = { ...me, ring: 'outer' as const }
+    expect(page({}, out)).toMatch(/[Ss]tock market/)
+    expect(page({ turnId: 'me' }, out)).toMatch(/[Ss]tock market/)
+    expect(page({ phase: 'card', card: theirs, waiting: ['bea'] }, out)).toContain('Read the stock market')
   })
   it(`${name}: says why the cash last changed`, () => {
     const me = player({ cashMoves: [{ change: 900, why: 'Payday' }, { change: -4200, why: 'The boiler' }] })
