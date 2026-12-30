@@ -38,7 +38,7 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   A business with something wrong cannot be floated, and one that is staying small for VAT is not asked to grow. If none could move up, the card may be for any of them.
   The two offers and everything else take turns, so an offer is never more than two landings away. Only the very first card may be either.
   With this, the milder second redundancy and the outing after a long wait (both below), bots leave The Grind after 41.1 turns on average with two players (42.3 before, over 9,000 games) and 35.3 with four (35.8, over 3,000),
-  which is 2.9% sooner (2.1 to 3.7%, counting each table once) and 1.3% (0.3 to 2.3%). All but about 1 in 2,000 get out, before and after. A company is floated 0.36 and 0.22 times for each player (0.25 and 0.18). `go test -tags balance ./internal/game -run HowLongTheGrindLasts -v -timeout 60m` measures it.
+  which is 2.9% sooner (2.1 to 3.7%, counting each table once) and 1.3% (0.3 to 2.3%). Fewer than 1 in 2,000 never get out, before or after. A company is floated 0.36 and 0.22 times for each player (0.25 and 0.18). `go test -tags balance ./internal/game -run HowLongTheGrindLasts -v -timeout 60m` measures it.
   The rest just happen: windfalls, costs, lost income and, for a start-up, closing down, which ends its debts too.
 - **Investor reports** (Stock market on the screens): three companies are always open to investors. Each time round the table one of them, in turn, publishes a
   report. Its headline moves the share price (up 8-30% or down 5-25%) and says little else. Its figures (sales, months of cash left, what
