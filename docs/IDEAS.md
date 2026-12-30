@@ -9,7 +9,7 @@ When one is taken up, move it to an issue or a branch and delete it from this pa
 
 **The idea:** a profile that keeps a player's past games, so that they can see themselves getting better at the decisions the game teaches.
 
-**Why not now:** the game comes first. The game keeps no personal details today, so accounts would need changes to the privacy page and to the security of the hosting.
+**Why not now:** the game comes first. The game stores no personal details for good today, so accounts would need changes to the privacy page and to the security of the hosting.
 
 **A smaller first step:** keep past results in the player's own browser and show them on the welcome screen. It needs no account and nothing leaves the device.
 
