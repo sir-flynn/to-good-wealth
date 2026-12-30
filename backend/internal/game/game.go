@@ -20,6 +20,7 @@ type Game struct {
 	truth     approachTruth // about the stranger's offer on the table, if there is one
 	spotlight spotlight     // about the situation on the table, if there is one
 	letter    letterTruth   // about the letter on the table, if there is one
+	mending   mendingTruth  // about what needs mending on the table, if anything does
 	craze     crazeSecret
 	rates     ratesDecks
 	heating   bool // whether the central bank is likelier to raise its rate than cut it

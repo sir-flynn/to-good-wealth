@@ -141,6 +141,9 @@ func (g *Game) partWith(p *Player, h *Holding, qty, paid int, how string) {
 	if was.Space != nil {
 		g.state.Outer[*was.Space].OwnerID = ""
 	}
+	if p.holding(id) == nil {
+		p.replant(was)
+	}
 	p.refresh()
 	g.log(p.ID, fmt.Sprintf("%s sold %s for %s.", p.Name, name, pounds(paid)))
 	if was.Kind != kindShares {

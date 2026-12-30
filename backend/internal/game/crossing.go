@@ -140,5 +140,6 @@ func (g *Game) outerPayday(p *Player) int {
 	g.log(p.ID, fmt.Sprintf("Payday for %s: %s.", p.Name, pounds(flow-cut)))
 	g.monthInHotel(p)
 	g.monthTogether(p)
+	g.monthOfWorks(p)
 	return flow - cut
 }

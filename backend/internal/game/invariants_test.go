@@ -21,6 +21,8 @@ func checkInvariants(t *testing.T, g *Game) {
 	for _, p := range s.Players {
 		checkPlayer(t, p)
 		checkGoodLife(t, g, p)
+		checkWorks(t, g, p)
+		checkGifts(t, g, p)
 		if colours[p.Colour] {
 			t.Fatalf("two players share %s", p.Colour)
 		}
@@ -146,6 +148,16 @@ func randomAction(rng *rand.Rand, g *Game, id string) Action {
 		Type: pick("roll", "choose", "buy", "sell", "borrow", "repay", "invest", "divest", "insure", "settle", "haggle", "check", "fix", "remortgage", "pension", "checkout", "marry", "part", "answer", "done", "steal", "improve", "quickSale", "plead", "gift", "quickSale", "vote", "carryOn"),
 		Dice: rng.IntN(5), Size: pick(sizeSmall, sizeBig, ""), Qty: number(), Amount: number(), Owed: number(),
 		Option: rng.IntN(6) - 1, LoanID: pick(bankLoanID, dearLoanID, "car", "card", "yacht"),
+	}
+	if a.Type == "gift" || a.Type == "receive" {
+		a.ToID = g.state.Players[rng.IntN(len(g.state.Players))].ID
+		a.Ref = pick("swan", "a yacht", "")
+		if gifts := g.player(id).Gifts; len(gifts) > 0 && rng.IntN(2) == 0 {
+			a.Type, a.Ref = "receive", gifts[len(gifts)-1].ID
+		}
+		if to := g.player(a.ToID); a.Option == 0 && a.Type == "gift" && len(weekendsFor(g.player(id), to)) > 0 {
+			a.Ref = weekendsFor(g.player(id), to)[0].ID
+		}
 	}
 	if a.Type == "borrow" && rng.IntN(2) == 0 {
 		a = g.player(id).borrowing((1 + rng.IntN(12)) * loanStep)

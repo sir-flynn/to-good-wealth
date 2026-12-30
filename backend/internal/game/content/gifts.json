@@ -1,11 +1,41 @@
 {
   "notes": {
-    "weekend": ["We thought you could do with the rest."],
-    "builder": ["Lend him a mug and he will never leave."],
-    "garden": ["We saw this and thought of your garden."]
+    "weekend": [
+      "You looked as if you could do with the rest. Take the room with the better curtains.",
+      "We loved it, and thought of you when it stopped raining.",
+      "Go on a Friday, and order the second thing on the menu.",
+      "They have kept your name at the desk. We may have said you were somebody.",
+      "Two nights and no telephone. If anybody asks, you are inspecting it.",
+      "It did us good. We hope it does you good, and that you bring back the little soaps."
+    ],
+    "builder": [
+      "Lend them a mug and they will never leave. In this case that is a good thing.",
+      "On time, on budget and tidy. We know how that sounds.",
+      "They measure twice. We have never met another.",
+      "Please send them back. We mean the builder, but the ladder too.",
+      "They say 'no problem' and then there is not one. We thought you should see it."
+    ],
+    "garden": [
+      "We saw this and thought of your garden. We could not say why.",
+      "It was this or flowers, and flowers do not last.",
+      "There was only one left, which should tell you something.",
+      "It needs no watering and it will not grow. We asked.",
+      "You will want it somewhere people can see it. So will they.",
+      "We have one just like it. Now we can never be asked to move ours."
+    ]
   },
-  "opened": ["It has been unwrapped, admired and put where everybody can see it."],
-  "returned": ["It has come back, with the ribbon ironed."],
+  "opened": [
+    "There has been a thank-you letter, two sides long.",
+    "The paper has been folded up and kept for next time.",
+    "It was just what they wanted, or so the card says.",
+    "Everybody who visits is told where it came from."
+  ],
+  "returned": [
+    "It came back with the ribbon ironed.",
+    "There was a very polite note, and a receipt for the postage.",
+    "It is the thought that counts, and it has been counted.",
+    "No hard feelings, says the label. It is underlined."
+  ],
   "ornaments": [
     {"id": "gnome", "name": "A gnome with a briefcase"},
     {"id": "flamingo", "name": "A flamingo"},

@@ -136,6 +136,9 @@ func (g *Game) charge(p *Player, cost int, why string) {
 
 // freshStartIfSunk is the kinder alternative to elimination. It writes off the loans taken in play, not the ones that came with the job.
 func (g *Game) freshStartIfSunk(p *Player) {
+	if p.Ring == ringOuter { // where there are no loans to write off, and a bad payday takes no more than there is
+		return
+	}
 	sunk := func() bool { return p.Finances.Cashflow < 0 && p.Cash < -p.Finances.Cashflow }
 	if sunk() && p.Residency != nil {
 		g.endStay(p, stayBroke) // the hotel goes before everything else does
