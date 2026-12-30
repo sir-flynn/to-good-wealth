@@ -16,6 +16,7 @@ DEV=1 go run ./cmd/server     # with "npm run dev" in frontend/
 go test ./internal/game    # the simulations too, which -race skips
 go test -race ./...
 go test -tags balance ./internal/game -run 'Fame|LastChoice|Gift|FirstToADream|ReadingAndPreparing|TaxAndCars|SendingAReturn' -timeout 90m    # several minutes of bot games, after changing the sums of fame, problems, letters or tax
+go test -tags balance ./internal/game -run HowOftenCardsRepeat -v    # seconds: how much of a game, and of its rematch, a table has seen before; after adding or taking away cards
 STATIC_DIR=../frontend/dist go run ./cmd/server
 ```
 

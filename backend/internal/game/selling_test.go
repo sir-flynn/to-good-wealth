@@ -94,11 +94,25 @@ func TestABuyerInTheGoodLife(t *testing.T) {
 	equal(t, "paid", p.Cash, h.Worth*card.Mult/100-h.Mortgage)
 }
 
+// clearRun is a dream with no payday in the two spaces before it, wherever the shuffle has put them all.
+func clearRun(t *testing.T, g *Game) string {
+	t.Helper()
+	for i, space := range g.state.Outer {
+		before := func(n int) string { return g.state.Outer[(i-n+outerSize)%outerSize].Kind }
+		if space.DreamID != "" && before(1) != kindPayday && before(2) != kindPayday {
+			return space.DreamID
+		}
+	}
+	t.Fatal("every dream comes just after a payday")
+	return ""
+}
+
 // nearDream puts a bot this many steps from its dream, with all its stamps and this much too little money.
 func nearDream(t *testing.T, steps, short int) (*Game, *Player) {
 	t.Helper()
 	g := table(t, 2)
 	p := current(g)
+	p.DreamID = clearRun(t, g)
 	wellOff(p)
 	g.crossOver(p, 0)
 	d := g.dream(p.DreamID)
