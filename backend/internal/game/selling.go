@@ -45,7 +45,7 @@ func goodLifeMult(mult int) int { return 100 + (mult-100)/2 }
 func (g *Game) buyerCalls(p *Player) bool {
 	wanted := func(h Holding) []marketOffer {
 		return slices.DeleteFunc(slices.Clone(content().market), func(o marketOffer) bool {
-			return h.Kind == kindShares || o.Class != h.Class || h.value()*goodLifeMult(o.Mult)/100 <= h.Mortgage
+			return h.Kind == kindShares || o.Class != h.Class || h.value()*p.buyerPays(o.Mult)/100 <= h.Mortgage
 		})
 	}
 	own := slices.DeleteFunc(slices.Clone(p.Holdings), func(h Holding) bool { return len(wanted(h)) == 0 })
@@ -54,6 +54,10 @@ func (g *Game) buyerCalls(p *Player) bool {
 	}
 	h := pick(g, own)
 	offer := pick(g, wanted(h))
-	g.show(p, Card{Kind: kindMarket, Title: offer.Title, Body: offer.Body, Class: h.Class, HoldingID: h.ID, Mult: goodLifeMult(offer.Mult)})
+	card := Card{Kind: kindMarket, Title: offer.Title, Body: offer.Body, Class: h.Class, HoldingID: h.ID, Mult: p.buyerPays(offer.Mult)}
+	if p.called(nameDoubted) {
+		card.Body += " " + content().standing[nameDoubted].Buyer
+	}
+	g.show(p, card)
 	return true
 }

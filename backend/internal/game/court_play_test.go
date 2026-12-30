@@ -83,6 +83,7 @@ func TestRandomPlayKeepsTheCourtInOrder(t *testing.T) {
 			must(t, g.Start("p0"))
 			for _, p := range g.state.Players[1:] {
 				sendOut(p, 300_000)
+				g.becomeKnown(p)
 			}
 			seen := map[string]bool{}
 			for range 1_500 {

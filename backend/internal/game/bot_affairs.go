@@ -34,7 +34,7 @@ func (g *Game) botAffairs(p *Player, card *Card) (Action, bool) {
 // paysBack reports whether something bought today would bring in more than it costs while that still matters, and would not put off a
 // dream that is nearly there.
 func (g *Game) paysBack(p *Player, cost, cashflow int) bool {
-	return cost <= p.Cash && cashflow*g.paydaysLeft(p) > cost && !g.putsOffDream(p, cost)
+	return cost <= g.botSpare(p) && cashflow*g.paydaysLeft(p) > cost && !g.putsOffDream(p, cost)
 }
 
 // paydaysLeft is how many more paydays a bot counts on: up to its dream, or up to the end of the game where that is sooner or is all

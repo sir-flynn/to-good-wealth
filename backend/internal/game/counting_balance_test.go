@@ -130,7 +130,7 @@ func playCounted(t *testing.T, seed uint64, players int, h habit) countedGame {
 				}
 			}
 		}
-		if p.Fame == nil {
+		if !p.hasDream() {
 			continue
 		}
 		out.dreams++

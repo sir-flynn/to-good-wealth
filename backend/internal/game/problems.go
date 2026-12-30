@@ -7,7 +7,7 @@ import (
 )
 
 const (
-	problemEvery = 2 // landings, once somebody has their dream
+	problemEvery = 3 // landings, once somebody has their dream: an ordinary one, the press and then a problem
 	printedSize  = 2 // the size a problem's points are written for
 	mostLost     = 16
 	costStep     = 5_000
@@ -129,7 +129,7 @@ func (g *Game) next(p *Player, relying []Relying) *Next {
 	if !ok {
 		return nil
 	}
-	return &Next{Group: r.Group, Name: r.Name, Size: r.Size, In: in, Cost: troubleAnswer{Cost: costFull}.price(r.Size, p.Scale)}
+	return &Next{Group: r.Group, Name: r.Name, Size: r.Size, In: in, Cost: p.givenTime(troubleAnswer{Cost: costFull}.price(r.Size, p.Scale))}
 }
 
 // roundsUntil is how many new rounds begin before a player has landed this many more times.
@@ -141,16 +141,21 @@ func (g *Game) roundsUntil(p *Player, landings int) int {
 	return landings
 }
 
-// meetPublic is a landing by somebody who has their dream. Every second one brings a problem, while there are any left.
-func (g *Game) meetPublic(p *Player, space *Space) {
+// meetPublic is a landing by somebody who has their dream. They go in threes: one like anybody else's, for which it reports false, then
+// the press, then a problem, or the press again once there are none left.
+func (g *Game) meetPublic(p *Player, space *Space) bool {
 	p.landings++
-	if p.landings%problemEvery == 0 {
+	switch p.landings % problemEvery {
+	case 1:
+		return false
+	case 0:
 		if r, ok := g.inLine(p, g.relying(p), g.eventOnIn(0)); ok {
 			g.bringProblem(p, r)
-			return
+			return true
 		}
 	}
 	g.invite(p, space)
+	return true
 }
 
 func (g *Game) bringProblem(p *Player, r Relying) {
@@ -165,7 +170,7 @@ func (g *Game) bringProblem(p *Player, r Relying) {
 	for at, i := range g.rng.Perm(len(t.Answers)) {
 		a := t.Answers[i]
 		card.Publicity.Answers = append(card.Publicity.Answers, a.Label)
-		card.Publicity.Costs = append(card.Publicity.Costs, a.price(r.Size, p.Scale))
+		card.Publicity.Costs = append(card.Publicity.Costs, p.givenTime(a.price(r.Size, p.Scale)))
 		g.spotlight.hows = append(g.spotlight.hows, conduct)
 		g.spotlight.results = append(g.spotlight.results, v.Results[i].atSize(r.Size))
 		if a.Helps && len(g.stillSaving(p)) > 0 {
@@ -204,6 +209,7 @@ func (g *Game) solve(p *Player, option int) {
 			out.Notes = append(out.Notes, fmt.Sprintf("Others at the table were paid too: %s.", names))
 		}
 	}
+	g.leaveUnpaid(p, g.spotlight.results[option])
 }
 
 // ignore is what happens to somebody who does not answer a problem.
@@ -213,6 +219,23 @@ func (g *Game) ignore(p *Player) {
 	r.Text = c.Silence
 	g.respond(p, -1, conduct, r, c.SilenceLesson)
 	g.state.Card.Publicity.Outcome.Because = g.spotlight.because
+	g.leaveUnpaid(p, r)
+}
+
+// leaveUnpaid is for an answer that keeps suppliers waiting for their money. One of the other players was among them, and has grounds to
+// sue. The engine picks which, so nobody can aim, and one deed can only bring one case.
+func (g *Game) leaveUnpaid(p *Player, r result) {
+	if !r.Unpaid {
+		return
+	}
+	suppliers := slices.DeleteFunc(g.stillSaving(p), func(o *Player) bool { return !g.mayHarm(groundUnpaid, p, o) })
+	if len(suppliers) == 0 {
+		return
+	}
+	owed := pick(g, suppliers)
+	g.wrong(groundUnpaid, p, owed, nil)
+	out := g.state.Card.Publicity.Outcome
+	out.Notes = append(out.Notes, owed.Name+" was one of the suppliers left waiting.")
 }
 
 // worstFor is the answer that silence is taken for: the worst of the free ones or, where the only free one does some good, the worst of

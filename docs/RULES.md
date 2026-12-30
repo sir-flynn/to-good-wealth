@@ -242,7 +242,7 @@ A place that is also a dream on the board (same id) is never a venture, visit or
 
 - Roll 2 dice (boost: choose 1, 2 or 3).
 - **Payday**: pass or land, receive `outerIncome`, less any hotel bill.
-- **Residency**: 60% of landings on a payday, for anyone not already living in a hotel, bring the offer of a suite. It works as in The Grind, but it is
+- **Residency**: 30% of landings on a payday, for anyone still short of the stamps their dream needs and not already living in a hotel, bring the offer of a suite. It works as in The Grind, but it is
   every night of the month at £1,200 to £2,000 (£36,000 to £60,000 a payday), and a month that leads to something brings a stamp from a place not on the
   board, not money. It is good value for somebody short of stamps and poor value for somebody short of cash.
 - **Venture**: unowned: buy a stake for `price`, which pays `income` every payday, and gain the stamp. Owned by another player: compulsory stay, pay
@@ -252,7 +252,9 @@ A place that is also a dream on the board (same id) is never a venture, visit or
   It costs far more than a stamp from a visit, so it is usually worth waiting until your dream is in sight.
 - **Letter**: something you did on the way up has written to you. See Counting on you. When nobody has anything left to say, it is your affairs.
 - **Big deal**: see below.
-- **Dream**: somebody else's may bring a letter too, and otherwise your affairs. If a move reaches or passes YOUR dream space and you can afford it with enough stamps, you stop there and may buy it.
+- **Dream**: somebody else's may bring a letter too, and otherwise your affairs. If a move reaches or passes YOUR dream space and you can afford it with enough stamps, you stop there and may buy it. The page says whose dream a space is, or that nobody chose it.
+- **Reserving**: land on your own dream too early, short of the money or of stamps, and `buy` puts down a tenth of today's price, once (`reserve` on the card, `reserved` on the player). It counts towards the price. From then on
+  you can buy the dream at the start of any turn, wherever you are, once the rest and the stamps are there: send `buyDream` before you roll. You then roll as usual. Nothing else gives the money back.
 No loans out here. A cost that cannot be refused stops at the cash a player has.
 
 **Your affairs** fill every landing that would otherwise ask nothing: a payday with nobody to meet and no suite on offer, somebody else's dream and a letter space, when no letter comes.
@@ -281,7 +283,7 @@ who pays `100 + (mult - 100) / 2`% of its worth, less any mortgage, and never ca
 affects play. `price` is presented as a deposit on something you own, or, where `yearly` is set, as money set aside for something
 that costs `value` each year. Values are rounded estimates from sale prices, listings and similar projects, not valuations.
 
-**Your dream**: buy it with at least its `stamps` requirement. It does not end the game: see The end, below. Stamps are unique by name and carry over from The Grind.
+**Your dream**: buy it with at least its `stamps` requirement. It does not end the game: see The end, below. Everything on the ring stays open afterwards. Stamps are unique by name and carry over from The Grind.
 Pricier dreams need fewer stamps, so all are roughly equal in difficulty. There are six pairs: £5m and 13 stamps, £5.5m and 12,
 £6m and 11, £6.25m and 10, £6.5m and 9, £6.75m and 8. A test plays 600 bot games at each table size, and fails if the
 pair that wins most often does so more than 1.6 times as often as the pair that wins least. It holds the seats round the table to the same limit.
@@ -305,11 +307,11 @@ A card for a property, a business or a stake that would make one of these bigger
 
 **Letters** come before the dream, on a letter space or somebody else's dream. The first five groups write once a game each, the biggest first. A letter is true or has nothing in it, at even odds, and the
 words say which. Send `answer`: 0 puts it right, for a fifth of what it would cost after the dream, and 1 leaves it, for nothing. A `done` leaves it too.
-- True and put right: that group is settled for the rest of the game. True and left: it goes up a size and is first in line after the dream.
+- True and put right: that group is settled for the rest of the game, and your name goes up by 3. True and left: it goes up a size and is first in line after the dream, and your name goes down by 2.
 - Nothing in it: it is settled either way, and paying was wasted.
 
-**Problems** come after the dream, on every second landing, in place of a press card. The first in line is anybody whose letter was left, then the biggest, then the order above. Everybody has a turn
-before anybody has a second, and no card comes twice. With none left it is a press card. `next.in` counts the landings.
+**Problems** come after the dream. From then on landings go in threes: an ordinary one, like anybody else's, then the press, then a problem. The first in line is anybody whose letter was left, then the biggest, then the order above. Everybody has a turn
+before anybody has a second, and no card comes twice. With none left it is a press card. `next.in` counts the landings, from 3 to 1. No letters come after the dream, and nobody new is met.
 - There are two versions and three answers, in any order, with a price on each (`costs`): all of what it takes, half that, or nothing. All of it is 2 of the player's best paydays (`scale`) at size 1, 3½ at size 2
   and 5 at size 3. At least one is always free. An answer you cannot pay for is refused.
   Paying the most is right in about half the versions, so the words have to be read.
@@ -317,6 +319,7 @@ before anybody has a second, and no card comes twice. With none left it is a pre
   or the worst of them all where the free one is right, so it never pays to wait for the clock. Then your partner, your past mistakes and
   a gift count as they do with the press, but not your style or your manner. No problem costs more than 16 points on the day, or 16 more if something comes out later.
 - Two answers also pay the other players, if they do not have their dream: a quarter of their own best payday in The Good Life, or half a month's salary in The Grind.
+- An answer to one of those two that leaves suppliers without their money, or no answer, also gives one of the others without a dream grounds to sue (`unpaid`). It is drawn at random, and the card says who it was.
 - The result ends with why it came, and what made it bigger or smaller (`because`).
 - Hidden from clients until the answer is given: which version this is, what each answer is worth and what may come out.
 - Bots answer about as well as a careful reader and can pay for the best answer 85 to 88% of the time. Where that is to put a very large one right in full, they can 32 to 39% of the time, and where it is
@@ -353,7 +356,7 @@ In about one game in four, one player suddenly becomes famous, for making a gas 
   answer doubles the time. The money is always paid. On card 3 half the offers are bad ones, and signing one of those ends it.
 - **Card 4**, for anybody past 15 minutes: *keep it*, as a business with no mortgage, worth 40 times what it makes a month, that company cards can grow, float or close; *sell it*;
   or, if it has lasted for good, *give it to everybody*, for a £1,000 grant, a stamp and 10 points at the end.
-  After a bad offer: *put it right* for £2,000 and a stamp, or *say nothing*, and start on a reputation of 30, not 40, if they later buy their dream.
+  After a bad offer: *put it right* for £2,000 and a stamp, or *say nothing*, and start on a reputation of 30, not 40, in The Good Life. Somebody who is there already loses the 10 at once.
 - **The gift**: for the rest of the game every bill in The Grind is halved for everybody, and so is what it costs to put a letter right in The Good Life. Problems after the dream are not. `legacy` says who gave it, what they could have sold it for and what it has saved the table,
   the spaces are renamed, and each card's `saved` is what was taken off. Insurance quotes made afterwards use the halved bills. Redundancy and company costs do not change.
   It stays if its maker leaves, and goes at a rematch.
@@ -366,7 +369,7 @@ In about one game in four, one player suddenly becomes famous, for making a gas 
 
 ## Court
 Four things that a player does in The Good Life harm another, and give them grounds to sue (`grounds`): cheap building work beside something of theirs (`works`), hiring
-their people (`staff`), letting a hotel run down that they then stay in (`stay`), and not paying suppliers of whom they were one (`unpaid`, which nothing in the game does yet). Nobody can sue over anything else.
+their people (`staff`), letting a hotel run down that they then stay in (`stay`), and not paying suppliers of whom they were one (`unpaid`). Nobody can sue over anything else.
 - **The harm** is a quarter of the smaller of the two best paydays (`scale`), in whole thousands. It is taken there and then, never more than the victim has, except for `unpaid`, where it is what never came.
 - **At the start of a turn** the victim may `sue` for a fee of a quarter of the harm, `forgive` for +1 to their name, or wait. Grounds last three of their turns. At most one thing is
   asked in a turn: a case to answer, then a gift, then the oldest grounds. The rest wait (`waits`), and their clocks stop.
@@ -394,12 +397,25 @@ their people (`staff`), letting a hotel run down that they then stay in (`stay`)
   case is dropped and the fee or the costs are returned.
 - **In The Grind** nobody can sue or be sued. Grounds for an unpaid bill wait until their owner arrives.
 - **The end**: no case starts in the last 3 rounds. Any still open is heard before the points are counted.
-- What a case does to the name of somebody whom nobody knows yet counts from the day they are known.
+- What a case does to the name of somebody still in The Grind counts from the day they leave it.
+
+## Your name
+Everybody has a reputation from the day they reach The Good Life. It starts at 40 (30 after saying nothing about a bad offer), stays between 0 and 100, and is worth a point each at the end. `fame` holds it, so having `fame` does
+not mean having a dream: `dreamTurn` does. `standing` gives the name that goes with it and what that does, and the board is told when it changes (`name-changed`).
+
+| Name | Reputation | Sellers | Buyers | Problems and letters | A witness in court |
+|---|---|---|---|---|---|
+| Doubted | under 30 | will not haggle | pay 10% less | full price | for the other side |
+| Known | 30 to 59 | as usual | as usual | full price | none |
+| Trusted | 60 or more | their lowest price is 5% lower | as usual | cost 15% less | for you |
+
+- **What moves it before the dream**: giving +3, a true letter put right +3 or left -2, work done properly and repairs that mattered +1 each, presents and the court as described there. From 80 upwards gains are halved.
+- **After the dream** all of that still counts, and so do the press and problems.
+- Nobody has a name in The Grind. Sellers and buyers there treat everybody alike.
 
 ## In the public eye
-Whoever has their dream goes on rolling round the outer ring and being paid, but every landing brings a `publicity` card: an interview, a leak, an award, an inquiry. Every
-second one is a problem instead: see Counting on you.
-Reputation starts at 40 (30 after saying nothing about a bad offer) and stays between 0 and 100.
+Whoever has their dream goes on rolling round the outer ring and being paid. Of every three landings the first is an ordinary one, the second brings a `publicity` card (an interview, a leak, an award, an inquiry) and the third
+a problem: see Counting on you. The reputation they answer for is the one they came with: see Your name.
 - **Who you are**: how you have played makes you one of five public figures, fixed when you buy your dream. Going out, hotels and ringing the bell make a showman.
   Haggling, checking and walking away from deals make a perfectionist. Staying in makes a recluse. Borrowing, big deals, investing and unchecked strangers make a
   provocateur. Buying and growing things makes a builder. Your job and your dream each lean you a little one way.
@@ -443,7 +459,7 @@ own pays at least 90% of their expenses, and always in the last round. Somebody 
 - 20 for leaving The Grind, or 10 by the open door;
 - 3 for each stamp;
 - 60 for your dream, once you have it, whichever it is;
-- your reputation, once people know you;
+- your reputation, from the day you reach The Good Life;
 - **what carries on** (`kept`): in The Good Life, 1 for each £25,000 a payday from the things you own, up to 30. A pension and cash count for nothing. It is fixed as the last
   round begins, or on arriving for somebody who only comes out then;
 - 10 for giving the Plain Bill to everybody (`lasting`).
@@ -468,7 +484,8 @@ Over 400 bot games at each size, the first player to their dream also wins 79% o
 110 points ahead on the day they buy it, and the lead changes after that in 18, 25, 30 and 37% of games. Where somebody else buys one too, which happens in 40, 55, 69 and 77%
 of games, the first wins 70, 69, 68 and 65% of the time. Of those already in The Good Life that day, half to three quarters still get theirs. One in five leaves by the open door,
 or nearly one in three with six. The middle score for what carries on is 24 to 29. With two players 3% of games are won without a dream, and 10% are started by the long evening.
-These are first figures, to be balanced later. Nobody is offered points that the turns they have left cannot bring.
+These are first figures, to be balanced later. They, and those for bots under Counting on you, were measured before a name began in The Good Life and before dreams could be
+reserved. Nobody is offered points that the turns they have left cannot bring.
 
 `closing.worth` and each score's `dreamWorth` say what there is still to earn, so that the interface never works it out. `closing.firstId` and each score's `dreamTurn` keep
 who was first after players have left. When a dream is bought the buyer is told the new goal, and everybody else is told what they can still do, until they press on or a round

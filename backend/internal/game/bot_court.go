@@ -49,7 +49,7 @@ func (g *Game) pointWorth(p *Player) int {
 	if p.hasDream() {
 		return pointWorthMost
 	}
-	price := max(1, g.dreamPrice(g.dream(p.DreamID)))
+	price := max(1, g.dreamToPay(p))
 	return pointWorthLeast + (pointWorthMost-pointWorthLeast)*min(p.Cash, price)/price
 }
 

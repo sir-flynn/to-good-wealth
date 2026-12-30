@@ -126,6 +126,27 @@ func TestSuitePaysInStamps(t *testing.T) {
 	}
 }
 
+// A suite is worth nothing to somebody who has all the stamps they need, so it is not offered to them.
+func TestSuitesAreForThoseShortOfStamps(t *testing.T) {
+	g := table(t, 2)
+	p := current(g)
+	sendOut(p, 500_000)
+	offers := func() int {
+		n := 0
+		for range 1_000 {
+			if g.offerResidency(p, 0) {
+				n++
+			}
+		}
+		return n
+	}
+	if n := offers(); n < 250 || n > 350 {
+		t.Errorf("a suite was offered on %d paydays in 1,000", n)
+	}
+	fillPassport(p, g.dream(p.DreamID).Stamps)
+	equal(t, "with all their stamps", offers(), 0)
+}
+
 // The reasons must be tellable apart by reading, so the card may not say which is which.
 func TestOfferDoesNotGiveItselfAway(t *testing.T) {
 	for _, useful := range []bool{true, false} {

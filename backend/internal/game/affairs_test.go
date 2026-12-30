@@ -42,6 +42,7 @@ func TestEveryLandingInTheGoodLifeEndsTheTurn(t *testing.T) {
 			if g.chance(30) {
 				sendOut(p, 0)
 			}
+			g.becomeKnown(p)
 			g.landOuterAt(p, pos)
 			if g.state.Phase != phaseCard || g.state.Card == nil || !slices.Contains(g.state.Waiting, p.ID) {
 				t.Fatalf("space %d left no card", pos)

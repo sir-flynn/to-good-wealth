@@ -362,13 +362,13 @@ func TestTheEnd(t *testing.T) {
 			equal(t, "still scored", slices.ContainsFunc(g.state.Scores, func(s Score) bool { return s.PlayerID == p.ID && s.DreamTurn == p.DreamTurn }), over)
 		}
 	})
-	t.Run("a dream is bought once", func(t *testing.T) {
+	t.Run("a dream is bought once", func(t *testing.T) { // and is a place like any other from then on
 		g := table(t, 2)
 		p := current(g)
 		buyDream(t, g, p)
 		do(t, g, p, Action{Type: "done"})
 		p.Cash, p.Pos = 90_000_000, g.plotOf(p.DreamID)-1
 		g.moveOuter(p, 1)
-		equal(t, "an invitation, not a dream", g.state.Card.Kind, kindPublicity)
+		equal(t, "nobody sells it again", g.state.Card.Kind != kindDream, true)
 	})
 }

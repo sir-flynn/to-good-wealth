@@ -13,6 +13,6 @@ func (g *Game) botLetter(p *Player) Action {
 
 // putsOffDream tells whether paying this now would leave a bot short of a dream that its next payday brings within reach.
 func (g *Game) putsOffDream(p *Player, cost int) bool {
-	price, nextPayday := g.dreamPrice(g.dream(p.DreamID)), p.Cash+p.Finances.Cashflow
+	price, nextPayday := g.dreamToPay(p), p.Cash+p.Finances.Cashflow
 	return !p.hasDream() && g.stampsShort(p) == 0 && nextPayday >= price && nextPayday-cost < price
 }

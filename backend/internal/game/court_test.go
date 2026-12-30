@@ -16,6 +16,7 @@ func courtTable(t *testing.T, players int) (g *Game, p, other *Player) {
 		sendOut(x, 1_000_000)
 		x.Scale = 400_000
 		x.refresh()
+		g.becomeKnown(x)
 	}
 	p = current(g)
 	return g, p, after(g, p)

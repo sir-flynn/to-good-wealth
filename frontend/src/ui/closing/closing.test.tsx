@@ -65,7 +65,7 @@ describe('the open door', () => {
     const { go, stay } = doorWords(table({ closing }), me)
     expect(go).toContain('10 points')
     expect(go).toContain('£100,000')
-    expect(stay).toContain('20 points if you earn your way out. You need another £1,001 a month.')
+    expect(stay).toContain('20 points, and 40 for reputation, if you earn your way out. You need another £1,001 a month.')
     expect(doorWords(table({ closing: { ...closing, left: 1 } }), me).stay).toContain('your last turn')
     expect(doorWords(table({ closing: { ...closing, left: 2 } }), player({ skipTurns: 1 })).stay).toContain('your last turn')
     expect(doorWords(table({ closing }), player({ finances: { passive: 3000, income: 0, expenses: 4000, cashflow: 0 } })).go).toContain('£300,000')
@@ -77,7 +77,7 @@ describe('the open door, for somebody who has earned their way out', () => {
   const free = player({ finances: { passive: 1100, income: 3100, expenses: 1000, cashflow: 2100 } })
   it('says that they leave on their next turn, for all the points', () => {
     const { stay } = doorWords(table({ closing }, free), free)
-    expect(stay).toContain('20 points. You have already earned your way out')
+    expect(stay).toContain('20 points, and 40 for reputation. You have already earned your way out')
     expect(stay).not.toContain('You need')
     expect(doorWords(table({ closing: { ...closing, left: 1 } }, free), free).stay).toContain('No points')
   })

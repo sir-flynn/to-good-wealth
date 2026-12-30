@@ -64,6 +64,10 @@ export function placeOf({ scores = [], closing }: Pick<GameState, 'scores' | 'cl
 export const onMyNewDream = ({ phase, card, turnId, waiting }: GameState, me: Player) =>
   phase === 'card' && card?.kind === 'dream' && Boolean(card.taken) && turnId === me.id && waiting.includes(me.id)
 
+/** The same for a dream that was reserved, which is bought before a roll and without a card. */
+export const boughtFromAfar = ({ phase, turnId, turnNo }: GameState, me: Player, seen: string[]) =>
+  phase === 'roll' && turnId === me.id && me.dreamTurn === turnNo && !seen.includes(me.id)
+
 /** Somebody else who won their dream within the last round, if this player has yet to be told. */
 export const dreamJustWon = ({ players, turnNo }: GameState, me: Player, seen: string[]): Player | undefined =>
   players.find(({ id, dreamTurn }) => id !== me.id && dreamTurn && turnNo - dreamTurn <= players.length && !seen.includes(id))

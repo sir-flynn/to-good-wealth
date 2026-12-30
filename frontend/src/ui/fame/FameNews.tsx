@@ -1,3 +1,4 @@
+import { hasDream } from '../../net/hasDream'
 import type { GameState, Player } from '../../net/protocol'
 import text from '../common/text.module.css'
 import { stageNews } from '../logic/closing'
@@ -10,7 +11,7 @@ export function FameNews({ state, me }: { state: GameState; me: Player }) {
   return (
     <>
       {stage && <p className={text.note}>{stage}</p>}
-      {fame && justKnown(state, me) && <p className={text.quiet}>People know who you are now. {fame.name}: {fame.why.charAt(0).toLowerCase() + fame.why.slice(1)}</p>}
+      {fame && justKnown(state, me) && <p className={text.quiet}>{hasDream(me) ? 'The papers know who you are now.' : `People out here have heard of you. Your reputation starts at ${fame.reputation}.${me.craze?.mark ? ` Saying nothing about that bad offer cost you ${me.craze.mark}.` : ''}`} {fame.name}: {fame.why.charAt(0).toLowerCase() + fame.why.slice(1)}</p>}
       {fame?.news && <p className={text.body}>{fame.news.about && <strong className={text.note}>“{fame.news.about}” has come back. </strong>}{fame.news.text} <strong>Reputation {signed(fame.news.change)}.</strong>{!fame.news.about && " That was your family's doing, not yours."}</p>}
     </>
   )

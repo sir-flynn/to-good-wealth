@@ -17,7 +17,7 @@ func checkCraze(t *testing.T, p *Player) {
 	ends := []string{"", crazeHome, crazeFaded, crazeKept, crazeSold, crazeGiven, crazeRight, crazeSilent}
 	if x.Past == nil || len(x.Past) > crazeTurns || x.Left < 0 || x.Left > crazeTurns || x.Ended != "" && x.Left > 0 || !slices.Contains(ends, x.Ended) ||
 		x.Minutes != content().craze.Ladder[x.rung].Minutes || x.Caption != x.story.Captions[x.rung] || (x.Mark > 0) != (x.Ended == crazeSilent) ||
-		x.Ended == "" && p.Fame != nil || !p.hasStamp(stampFamous) {
+		x.Ended == "" && p.hasDream() || !p.hasStamp(stampFamous) {
 		t.Fatalf("%s has impossible fame: %+v", p.ID, x)
 	}
 }
@@ -33,7 +33,7 @@ func checkLegacy(t *testing.T, g *Game) {
 // strikeAgain makes somebody famous far more often than the rules do, so that random play reaches every part of it. It notes how the last time ended.
 func strikeAgain(rng *rand.Rand, g *Game, endings *sync.Map) {
 	p := g.state.Players[rng.IntN(len(g.state.Players))]
-	if g.craze.struck != "" || p.Craze != nil && p.Craze.Ended == "" || p.Fame != nil || rng.IntN(20) > 0 {
+	if g.craze.struck != "" || p.Craze != nil && p.Craze.Ended == "" || p.hasDream() || rng.IntN(20) > 0 {
 		return
 	}
 	if p.Craze != nil {

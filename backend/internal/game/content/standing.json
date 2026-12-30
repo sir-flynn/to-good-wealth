@@ -1,5 +1,10 @@
 {
-  "doubted": {"title": "Doubted", "lines": ["Sellers will not haggle with you, and buyers pay you 10% less.", "In court, a witness speaks for the other side."]},
-  "known": {"title": "Known", "lines": ["People take you as they find you."]},
+  "doubted": {
+    "title": "Doubted",
+    "lines": ["Sellers will not haggle with you, and buyers pay you 10% less.", "In court, a witness speaks for the other side.", "Reach a reputation of 30, and people will let it go."],
+    "seller": "The seller has heard about you. The price is the price, and they would like to see the money first.",
+    "buyer": "They have asked around about you, and take a tenth off for the worry."
+  },
+  "known": {"title": "Known", "lines": ["People take you as they find you.", "From a reputation of 60 you are trusted, and below 30 you are doubted."]},
   "trusted": {"title": "Trusted", "lines": ["Sellers come down further, and problems and letters cost you 15% less.", "In court, a witness speaks for you."]}
 }

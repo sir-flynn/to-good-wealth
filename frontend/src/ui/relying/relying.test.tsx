@@ -88,7 +88,11 @@ describe('a letter', () => {
     expect(words(answer(page, 'Put it right')![2])).toBe('Put it right, £320,000, £220,000 short')
     expect(answer(page, 'Leave it')![1]).not.toContain('aria-disabled')
   })
-  it('never speaks of a reputation once it is answered', () => {
+  it('says what a true one did to a reputation', () => {
+    const outcome = { chosen: 0, change: 3, reputation: 43, text: 'It is dry.', notes: [], lesson: '', paid: 1, because: 'That is settled for good.' }
+    expect(words(panel(state([player()], { card: asked('letter', [1, 0], outcome) }), player()))).toContain('You put it right, for £1. Reputation +3, to 43. It is dry.')
+  })
+  it('never speaks of a reputation that has not moved', () => {
     const outcome = { chosen: 1, change: 0, reputation: 0, text: 'You meant to reply.', notes: [], lesson: '', because: 'It will be first in line after your dream, and one size bigger.' }
     const bea = player({ id: 'bea', name: 'Bea', ring: 'outer' })
     const mine = words(panel(state([player()], { card: asked('letter', [1, 0], outcome) }), player()))
@@ -132,7 +136,7 @@ describe('near the end', () => {
   it('promises no problem that the game will not last long enough to bring', () => {
     const me = owner(2)
     expect(all(me, state([me], { phase: 'roll', closing: last }))).not.toMatch(/Next problem|brings a problem/)
-    expect(words(panel(state([me], { phase: 'roll', closing: last }), me))).toContain('Somebody will want something from you')
+    expect(words(panel(state([me], { phase: 'roll', turnNo: 20, closing: last }), me))).toContain('New stamps still count')
     const after = owner(1)
     expect(all(after, state([after], { closing: last }))).not.toMatch(/Next problem|brings a problem/) // their last card is on the table
     const waiting = state([after, player({ id: 'bea' })], { phase: 'roll', turnId: 'bea', closing: last })
@@ -157,7 +161,7 @@ describe('near the end', () => {
 
 it('warns of a problem before the roll that brings it, and of the people who will count on a buyer', () => {
   const me = { ...known(5_000_000), relying, next: { ...next, in: 1, cost: 2_400_000 } }
-  expect(words(panel(state([me], { phase: 'roll' }), me))).toContain('This turn brings a problem: Old tenants, very large, £2.4m to put it all right.')
+  expect(words(panel(state([me], { phase: 'roll', turnNo: 20 }), me))).toContain('This turn brings a problem: Old tenants, very large, £2.4m to put it all right.')
   const deal = card({ kind: 'property', class: 'flat', title: 'A flat', price: 50_000, lifts: { ...tenants, size: 1 } })
   expect(words(panel(state([player()], { card: deal }), player()))).toContain('Old tenants, small')
 })

@@ -49,10 +49,11 @@ export function nextInLine(state: GameState, player: Player): { when: string; wh
 
 const inFull = (cost?: number) => (cost ? `, ${shortMoney(cost)} to put it all right` : '')
 
-/** Before a roll by somebody who has their dream. */
+/** Before a roll by somebody who has their dream. Landings go in threes: an ordinary one, the press and then a problem. */
 export function problemAhead(state: GameState, me: Player): string | null {
   const { next } = me
   const when = whenNext(state, me)
   if (!next || !when) return null
-  return `${when === 'this turn' ? 'This turn' : 'The press are waiting, and next turn'} brings a problem: ${named(next)}${inFull(next.cost)}.`
+  const first = when === 'this turn' ? 'This turn brings' : when === 'next turn' ? 'The press are waiting, and next turn brings' : 'This turn is your own. The press come next, and then'
+  return `${first} a problem: ${named(next)}${inFull(next.cost)}.`
 }

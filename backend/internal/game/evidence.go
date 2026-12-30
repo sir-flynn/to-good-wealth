@@ -97,12 +97,11 @@ func (f caseFacts) told() []SuitFact {
 // witness is what names do to the chance of whoever sues. Somebody trusted brings a witness, and somebody doubted gives the other side
 // theirs. Two cancel out.
 func witness(from, to *Player) int {
-	is := func(p *Player, name string) bool { return p.Standing != nil && p.Standing.Name == name }
 	sum := 0
-	if is(from, nameTrusted) || is(to, nameDoubted) {
+	if from.called(nameTrusted) || to.called(nameDoubted) {
 		sum += witnessCounts
 	}
-	if is(to, nameTrusted) || is(from, nameDoubted) {
+	if to.called(nameTrusted) || from.called(nameDoubted) {
 		sum -= witnessCounts
 	}
 	return sum

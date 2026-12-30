@@ -245,7 +245,7 @@ type Player struct {
 	Rolled      int        `json:"rolled,omitempty"`  // the last turn on which they rolled for themselves, so had read what was new
 	SkipWhy     string     `json:"skipWhy,omitempty"` // redundancy or freshStart, while there are turns to miss
 	BoostTurns  int        `json:"boostTurns"`
-	Goodwill    int        `json:"goodwill,omitempty"` // gifts people have yet to remember, one for each answer that loses 4 or more once they are known
+	Goodwill    int        `json:"goodwill,omitempty"` // gifts people have yet to remember, one for each answer that loses 4 or more once they have their dream
 	OuterIncome int        `json:"outerIncome"`        // each payday in The Good Life: what everything they own pays, and their pension
 	EscapedTurn int        `json:"escapedTurn"`
 	Finances    Finances   `json:"finances"`
@@ -271,7 +271,7 @@ type Player struct {
 
 	Partner   *Partner `json:"partner,omitempty"`   // whoever they are seeing or have married
 	Style     string   `json:"style"`               // the public figure they would make, as they have played so far
-	Fame      *Fame    `json:"fame,omitempty"`      // what people make of them, once they are known
+	Fame      *Fame    `json:"fame,omitempty"`      // what people make of them, from the day they arrive in The Good Life
 	DreamTurn int      `json:"dreamTurn,omitempty"` // when they bought their dream, or 0. Being known and having a dream are two things
 
 	Relying []Relying `json:"relying"`        // who is counting on them, and why
@@ -309,7 +309,7 @@ type Player struct {
 	deeds  deeds  // this game's, for the public to judge once they have their dream
 
 	letters  map[string]string // what became of the letter from each group
-	landings int               // since they got their dream; every second one brings a problem
+	landings int               // since they got their dream. See meetPublic
 	faced    []string          // problems they have had
 	turnsHad []string          // groups that have brought one, until all have
 	metWorld bool              // they have had the problem that comes with the event
@@ -667,7 +667,7 @@ type Craze struct {
 	Left    int         `json:"left"`              // turns still to use
 	Spoiled bool        `json:"spoiled,omitempty"` // they signed a bad offer
 	Ended   string      `json:"ended,omitempty"`   // home, faded, kept, sold, given, righted or silent
-	Mark    int         `json:"mark,omitempty"`    // off their reputation on the day they get their dream
+	Mark    int         `json:"mark,omitempty"`    // off their reputation, from the day they arrive in The Good Life
 	Past    []CrazeTurn `json:"past"`
 
 	story crazeStory
@@ -936,7 +936,7 @@ type Worth struct {
 	Freedom    int `json:"freedom"`
 	Walk       int `json:"walk,omitempty"` // instead of that, for going while the door is open
 	Stamp      int `json:"stamp"`
-	Reputation int `json:"reputation"`         // to begin with, on the day a player gets their dream
+	Reputation int `json:"reputation"`         // to begin with, on the day a player leaves The Grind
 	KeptEach   int `json:"keptEach,omitempty"` // of payday from things owned, for each point
 	KeptMost   int `json:"keptMost,omitempty"` // points
 }

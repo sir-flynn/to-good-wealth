@@ -15,14 +15,14 @@ const (
 	keptMost = 30
 )
 
-// dreamCome gives a player their dream. The first one to be bought starts the clock on the end of the game.
-func (g *Game) dreamCome(p *Player) {
+// dreamCome gives a player their dream, for what they have just paid. The first one to be bought starts the clock on the end of the game.
+func (g *Game) dreamCome(p *Player, paid int) {
 	s := &g.state
 	p.DreamTurn = s.TurnNo
 	g.settleCraze(p)
 	g.becomeKnown(p)
-	g.log(p.ID, fmt.Sprintf("%s bought %s.", p.Name, s.Card.Title))
-	g.tell(Happening{Kind: saysDreamBought, PlayerID: p.ID, Space: at(g.plotOf(p.DreamID)), Amount: s.Card.Cost})
+	g.log(p.ID, fmt.Sprintf("%s bought %s.", p.Name, g.dream(p.DreamID).Name))
+	g.tell(Happening{Kind: saysDreamBought, PlayerID: p.ID, Space: at(g.plotOf(p.DreamID)), Amount: paid})
 	g.startClosing(closingDream, p.ID, g.fullRounds()+1)
 }
 

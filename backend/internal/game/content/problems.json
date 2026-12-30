@@ -64,7 +64,7 @@
       "id": "forty-firms",
       "group": "staff",
       "title": "Forty small firms",
-      "note": "If you pay them all, everybody at this table without a dream is paid too.",
+      "note": "If you pay them all, everybody at this table without a dream is paid too. If you leave them waiting, one of them may take you to court.",
       "answers": [
         {"label": "Pay all forty today", "cost": "full", "helps": true},
         {"label": "Pay the smallest now, and give the rest a date", "cost": "half"},
@@ -75,9 +75,10 @@
           "body": "Your business has a finance director now. She is proud to have moved every supplier from thirty days to a hundred and twenty. The account has never looked better. The laundry has rung twice, and has just let two people go.",
           "results": [
             {"points": 4, "text": "The laundry took both of them back, and returned your sheets folded into a swan."},
-            {"points": -4, "text": "Better. The rest have put the date on the wall, next to the other dates."},
+            {"points": -4, "unpaid": true, "text": "Better. The rest have put the date on the wall, next to the other dates."},
             {
               "points": -1,
+              "unpaid": true,
               "text": "Nobody could fault the contract.",
               "later": {"percent": 75, "points": -9, "text": "The laundry has closed. The owner kept your letters, and reads very well on the radio."}
             }
@@ -88,7 +89,7 @@
           "results": [
             {"points": -5, "text": "Forty firms were delighted until Friday, when your own people were not."},
             {"points": 3, "text": "Wages went out on Friday, the smallest firms were paid first, and everybody else got a date you kept."},
-            {"points": -7, "text": "A supplier has published your contract, with the word 'partnership' underlined."}
+            {"points": -7, "unpaid": true, "text": "A supplier has published your contract, with the word 'partnership' underlined."}
           ]
         }
       ],
@@ -218,7 +219,7 @@
       "id": "check-in",
       "group": "guests",
       "title": "Nobody can check in",
-      "note": "If you pay them all, everybody at this table without a dream is paid too.",
+      "note": "If you pay them all, everybody at this table without a dream is paid too. If you leave them waiting, one of them may take you to court.",
       "answers": [
         {"label": "Pay every supplier today, by hand", "cost": "full", "helps": true},
         {"label": "Pay the smallest firms first", "cost": "half"},
@@ -229,9 +230,10 @@
           "body": "Thieves have locked the computers at your hotels and would like paying. Two hundred small firms supply you, and none of them can send a bill. You were told about the backups last year, on a slide.",
           "results": [
             {"points": 4, "text": "You paid two hundred firms from a list on the back of a menu. None of them closed."},
-            {"points": -4, "text": "The small firms got through it. The middle-sized ones had not known they were middle-sized."},
+            {"points": -4, "unpaid": true, "text": "The small firms got through it. The middle-sized ones had not known they were middle-sized."},
             {
               "points": 0,
+              "unpaid": true,
               "text": "People were told it was routine, and waited politely.",
               "later": {"percent": 75, "points": -11, "text": "Somebody has found the slide."}
             }

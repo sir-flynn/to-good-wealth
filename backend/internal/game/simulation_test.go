@@ -106,7 +106,7 @@ func playBotsWith(t *testing.T, seed uint64, players int, look func(*Game)) simR
 			if p.spouse() != nil {
 				res.married++
 			}
-			if p.Fame == nil {
+			if !p.hasDream() {
 				continue
 			}
 			res.dreams++

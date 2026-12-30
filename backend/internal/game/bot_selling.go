@@ -27,7 +27,12 @@ func (g *Game) isListed(h Holding) bool {
 // saleForDream is what would have to go to afford the dream by the time this roll gets there, or nothing if it is not worth trying.
 func (g *Game) saleForDream(p *Player) []Holding {
 	steps := (g.plotOf(p.DreamID)-p.Pos+outerSize-1)%outerSize + 1
-	if p.hasDream() || g.stampsShort(p) > 0 || steps*2 > g.botDice(p)*7 { // about an even chance of getting that far
+	if p.hasDream() || g.stampsShort(p) > 0 {
+		return nil
+	}
+	if p.Reserved > 0 {
+		steps = 0 // they can buy it from here
+	} else if steps*2 > g.botDice(p)*7 { // about an even chance of getting that far
 		return nil
 	}
 	paydays := 0
@@ -36,7 +41,7 @@ func (g *Game) saleForDream(p *Player) []Holding {
 			paydays++
 		}
 	}
-	short := g.dreamPrice(g.dream(p.DreamID)) - p.Cash - paydays*(p.Finances.Cashflow-g.worldCut(p))
+	short := g.dreamToPay(p) - p.Cash - paydays*(p.Finances.Cashflow-g.worldCut(p))
 	raises := func(h Holding) int { return h.Quick - paydays*h.Cashflow } // it is gone before they get there
 	// One thing that is enough by itself, and pays the least, is better than several. Otherwise the biggest goes first.
 	better := func(a, b Holding) int {
@@ -70,6 +75,6 @@ func (g *Game) saleForDream(p *Player) []Holding {
 // botTakesOffer decides on a buyer in The Good Life. Selling pays once money is all that a dream wants, and this is more than the thing
 // would bring in by then.
 func (g *Game) botTakesOffer(p *Player, card *Card, h Holding) bool {
-	saving := g.dreamPrice(g.dream(p.DreamID)) - p.Cash
+	saving := g.dreamToPay(p) - p.Cash
 	return !p.hasDream() && g.stampsShort(p) == 0 && saving > 0 && card.proceeds(h, h.Qty) > h.Cashflow*(saving/max(1, p.OuterIncome)+1)
 }

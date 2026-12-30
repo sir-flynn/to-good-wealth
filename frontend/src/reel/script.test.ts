@@ -59,7 +59,7 @@ it('quotes only figures that are true of the board at that moment', () => {
   expect(said('Then the clever').state.world).toMatchObject({ id: 'machines', phase: 'on' })
   expect(said('Your rival').state.closing!.left).toBe(11) // this one and ten more
   const won = said('195')
-  expect(won.state.scores!.map(({ total }) => total)).toEqual([195, 185])
+  expect(won.state.scores!.map(({ total }) => total)).toEqual([167, 164])
   expect(won.state.winnerId).toBe(YOU)
 })
 

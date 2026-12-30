@@ -260,19 +260,3 @@ func checkPlots(t *testing.T, p *Player) {
 		seen[plot] = true
 	}
 }
-
-func TestMovesStillToComeArePolitelyRefused(t *testing.T) {
-	g := newBotGame(t, 1, 2)
-	must(t, g.Start("p0"))
-	before := snapshot(t, g)
-	p := current(g)
-	for _, move := range []string{
-		"buyDream",
-	} {
-		err := g.Apply(p.ID, Action{Type: move})
-		refused(t, err)
-		equal(t, move, err.Error(), notYet().Error())
-	}
-	g.wrong(groundStay, p, after(g, p), nil)
-	equal(t, "nothing has changed", snapshot(t, g), before)
-}

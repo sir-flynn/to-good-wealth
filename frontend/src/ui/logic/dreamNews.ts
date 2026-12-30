@@ -27,13 +27,10 @@ function carriesOn(state: GameState, me: Player): Fact[] {
   return [{ figure: `${kept}`, words: `for what carries on: 1 for each ${money(worth.keptEach)} a payday from things you own, up to ${worth.keptMost}. It is counted as the last round begins, and cash counts for nothing.` }]
 }
 
-/** Saying nothing after a bad offer is remembered on the day somebody gets their dream. */
+/** Saying nothing after a bad offer is remembered on the day somebody leaves The Grind. */
 const markOf = ({ craze }: Player) => craze?.mark ?? 0
 
-function reputation(points: number, me: Player): Fact {
-  const mark = me.fame?.past.length === 0 ? markOf(me) : 0
-  return { figure: `${points}`, words: `reputation. It counts point for point.${mark > 0 ? ` Saying nothing about that bad offer cost you ${mark}.` : ''}` }
-}
+const reputation = (points: number): Fact => ({ figure: `${points}`, words: 'reputation. It counts point for point.' })
 
 /** What their dream brings besides the press, and what to keep back for it. */
 function firstProblem(state: GameState, me: Player): Fact[] {
@@ -55,7 +52,7 @@ export function forTheBuyer(state: GameState, me: Player): Fact[] {
   const worth = state.closing?.worth
   return [
     { figure: `${mine.total}`, words: `points${inPlace(state, me)}${rival ? `. ${rival.name} has ${rival.total}` : ''}.` },
-    reputation(mine.reputation, me),
+    reputation(mine.reputation),
     ...(worth && mine.stamps > 0 ? [{ figure: `${mine.stamps}`, words: `for stamps, ${worth.stamp} each. These are safe.` }] : []),
     ...carriesOn(state, me),
     ...firstProblem(state, me),
@@ -73,7 +70,7 @@ function dreamToCome(state: GameState, me: Player, worth: Worth, turns: number):
   if (!dream || !points) return [newStamp(worth, turns)]
   const gap = dreamGap(me, dream)
   if (gap.stamps >= turns || (gap.cash > 0 && turns === 1)) return [newStamp(worth, turns)]
-  const dreamFact = (how: string): Fact => ({ figure: `${points}`, words: `for your dream, and ${worth.reputation - markOf(me)} for reputation. ${how}` })
+  const dreamFact = (how: string): Fact => ({ figure: `${points}`, words: `for your dream. ${how}` })
   if (gap.cash === 0 && gap.stamps === 0) return [dreamFact(me.reserved ? 'You can buy it at the start of your turn.' : 'You only have to reach it.')]
   const needs = [gap.cash > 0 ? `${shortMoney(gap.cash)} more` : '', gap.stamps > 0 ? plural(gap.stamps, 'more stamp') : ''].filter(Boolean)
   return [dreamFact(`You need ${listOf(needs)}.`), newStamp(worth, turns)]
@@ -85,7 +82,7 @@ function leaving(state: GameState, me: Player, worth: Worth, turns: number): Fac
   const gap = expenses - passive + 1
   const door: Fact[] = worth.walk ? [{ figure: `${worth.walk}`, words: `for walking out instead, ${state.closing?.door ? 'now that the door is open' : `once ${DOOR_ROUNDS} rounds are left`}.` }] : []
   if (turns < 2 && (gap > 0 || state.turnId === me.id)) return door
-  return [{ figure: `${worth.freedom}`, words: `for leaving The Grind. ${gap > 0 ? `You need another ${money(gap)} a month.` : 'You leave on your next turn.'}` }, ...(gap > 0 ? door : [])]
+  return [{ figure: `${worth.freedom}`, words: `for leaving The Grind, and ${worth.reputation - markOf(me)} for reputation. ${gap > 0 ? `You need another ${money(gap)} a month.` : 'You leave on your next turn.'}` }, ...(gap > 0 ? door : [])]
 }
 
 /**
@@ -95,14 +92,9 @@ function leaving(state: GameState, me: Player, worth: Worth, turns: number): Fac
 export function nextStep(state: GameState, me: Player, turns: number): Fact[] {
   const worth = state.closing?.worth
   if (turns === 0) return []
-  if (hasDream(me)) return me.fame ? [reputation(me.fame.reputation, me)] : []
+  if (hasDream(me)) return me.fame ? [reputation(me.fame.reputation)] : []
   if (!worth) return []
   return me.ring === 'inner' ? [...leaving(state, me, worth, turns), newStamp(worth, turns)] : dreamToCome(state, me, worth, turns)
-}
-
-/** Nobody has a reputation before their dream, so a number that appears from nowhere needs a word about it. */
-function newlyKnown({ name, fame }: Player): Fact[] {
-  return fame?.past.length === 0 ? [{ figure: `${fame.reputation}`, words: `of those are the reputation ${name} starts with.` }] : []
 }
 
 /** For everybody else: who is ahead, what they can still do about it, and how long there is. */
@@ -110,7 +102,7 @@ export function forTheRest(state: GameState, me: Player, buyer: Player): Fact[] 
   const [mine, theirs] = [scoreOf(state, me.id), scoreOf(state, buyer.id)]
   const turns = turnsLeft(state, me)
   return [
-    ...(mine && theirs ? [{ figure: `${theirs.total}`, words: `points for ${buyer.name}. You have ${mine.total}${inPlace(state, me)}.` }, ...newlyKnown(buyer)] : []),
+    ...(mine && theirs ? [{ figure: `${theirs.total}`, words: `points for ${buyer.name}. You have ${mine.total}${inPlace(state, me)}.` }] : []),
     ...nextStep(state, me, turns),
     ...(me.ring === 'outer' ? carriesOn(state, me) : []),
     ...timeLeft(state, me),

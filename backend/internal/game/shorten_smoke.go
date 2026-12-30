@@ -16,5 +16,5 @@ func (g *Game) shorten() {
 	}
 }
 
-// shortenClosing leaves one more round after the first dream.
-func (g *Game) shortenClosing() { g.state.Closing.Left, g.state.Closing.Total = 2, 2 }
+// shortenClosing leaves two more rounds after the first dream, since the press come on the second landing after it.
+func (g *Game) shortenClosing() { g.state.Closing.Left, g.state.Closing.Total = 3, 3 }
