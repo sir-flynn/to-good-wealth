@@ -293,6 +293,36 @@ In about one game in four, one player suddenly becomes famous, for making a gas 
   Made famous at round 14, that careful player wins 27% of bot games with four players and 57% with two, where 25% and 50% would be even.
   Giving it away wins about as often as selling it with two players, and 6 games in 100 more with four.
 
+## Court
+Four things that a player does in The Good Life harm another, and give them grounds to sue (`grounds`): cheap building work beside something of theirs (`works`), hiring
+their people (`staff`), letting a hotel run down that they then stay in (`stay`), and not paying suppliers of whom they were one (`unpaid`). Nobody can sue over anything else.
+- **The harm** is a quarter of the smaller of the two best paydays (`scale`), in whole thousands. It is taken there and then, never more than the victim has, except for `unpaid`, where it is what never came.
+- **At the start of a turn** the victim may `sue` for a fee of a quarter of the harm, `forgive` for +1 to their name, or wait. Grounds last three of their turns. At most one thing is
+  asked in a turn: a case to answer, then a gift, then the oldest grounds. The rest wait (`waits`), and their clocks stop.
+- **Whoever is sued** answers with `plead` before they can roll.
+
+| Answer or result | Whoever was sued | Whoever sued |
+|---|---|---|
+| Settle | pays 1½ times the harm | gets that and the fee back |
+| Say sorry | pays the harm, -1 | gets that and the fee back, +1 |
+| Fight | pays a quarter of the harm in costs | |
+| Then loses | pays 3 times the harm and the fee, -3 | gets that, +2 |
+| Then wins | gets the costs back, +3 | loses the fee and pays those costs, -3 |
+
+- **The hearing** is at the start of the next turn of whoever sued. Nobody presses anything. Three facts were drawn when the harm was done, and each helps the victim 60% of the time. Their
+  chance is 10%, and 20 more if what everybody saw helps them, 25 for what they kept and 35 for what the other side kept. That last one helps them only 40% of the time against somebody who
+  once had home cover (`works`, `stay`), business cover (`staff`) or paid into a pension on 4 paydays (`unpaid`). A witness, brought by a trusted name or against a doubted one, moves it by 10.
+  It is never below 10% or above 90%.
+- What a side kept is sent only to that side, in `mine`, until the hearing. Then everybody is shown all three facts, the chance and the result. A case that is settled never tells.
+- **Limits**: one open case against a player and one brought by them. After a case, nobody may sue the same player for two rounds. Nobody can be harmed twice by the same rival within three rounds.
+  The court takes at most 2 of a player's best paydays and 9 points of their name in a game. Once it could no longer have them pay for the harm, they pay for any further harm at once, and it is closed.
+- **Nobody goes into debt**: what cash does not cover comes out of the next payday (`owing`), and reaches the other side then. Paid-up cover halves one award.
+- **Away**: nobody who has lost their connection can be sued, and nor does the clock run for somebody who has. A case that nobody answers is settled, and `missed` says so. If either side leaves, the
+  case is dropped and the fee or the costs are returned.
+- **In The Grind** nobody can sue or be sued. Grounds for an unpaid bill wait until their owner arrives.
+- **The end**: no case starts in the last 3 rounds. Any still open is heard before the points are counted.
+- What a case does to the name of somebody whom nobody knows yet counts from the day they are known.
+
 ## In the public eye
 Whoever has their dream goes on rolling round the outer ring and being paid, but every landing brings a `publicity` card: an interview, a leak, an award, an inquiry. Every
 second one is a problem instead: see Counting on you.
