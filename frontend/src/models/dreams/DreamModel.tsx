@@ -2,6 +2,7 @@ import { useFrame } from '@react-three/fiber'
 import { useLayoutEffect, useRef } from 'react'
 import { type Group, MathUtils } from 'three'
 import { useQuality } from '../../settings/quality'
+import { useMoving } from '../../scene/pace/useMoving'
 import { useSettings } from '../../settings/store'
 import { Fire } from '../fire/Fire'
 import { Sculpted } from '../Sculpture'
@@ -13,6 +14,7 @@ import { useDreamGeometry } from './load/useDreamGeometry'
 const GRAIN = 3
 /** Deep enough that the tallest dream starts out of sight. */
 const DEPTH = 2.6
+const SETTLED = 0.005
 
 /** How brightly a highlighted dream is lit by day. */
 export const HIGHLIGHT = 0.75
@@ -34,12 +36,15 @@ export function DreamModel({ sculpture, near, highlighted, lamps }: DreamModelPr
   const detail = near ? quality.detail : quality.distant
   const { shown, model } = useDreamGeometry(sculpture, detail, near)
   const stand = useRef<Group>(null)
+  const tell = useMoving('dream')
   useWaterTime()
   useLayoutEffect(() => {
     if (stand.current && !useSettings.getState().reducedMotion) stand.current.position.y = -DEPTH
   }, [shown])
   useFrame((_, delta) => {
-    if (stand.current) stand.current.position.y = MathUtils.damp(stand.current.position.y, 0, 6, delta)
+    if (!stand.current) return
+    stand.current.position.y = MathUtils.damp(stand.current.position.y, 0, 6, delta)
+    tell(stand.current.position.y < -SETTLED)
   })
   if (!model) return null
   const lit = highlighted ? Math.max(lamps, HIGHLIGHT) : lamps

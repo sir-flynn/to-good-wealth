@@ -48,16 +48,10 @@ export function ShaderWarmth({ onHold }: { onHold: (holding: boolean) => void })
   const gl = useThree(s => s.gl)
   const scene = useThree(s => s.scene)
   const camera = useThree(s => s.camera)
-  const setFrameloop = useThree(s => s.setFrameloop)
-  const internal = useThree(s => s.internal)
 
   useLayoutEffect(() => {
     let wanted = true
-    // The canvas hears of it too, or it would start drawing again the next time it renders. The rest stops the very next frame,
-    // which the changes just made to the scene have already asked for.
     onHold(true)
-    setFrameloop('never')
-    internal.frames = 0
     const prepare = async () => {
       try {
         // Every material's shader depends on the sky's light map, and on the kind of shadow, which the canvas changes a little later.
@@ -71,7 +65,7 @@ export function ShaderWarmth({ onHold }: { onHold: (holding: boolean) => void })
     }
     void prepare()
     return () => { wanted = false }
-  }, [level, offScreen, quality, gl, scene, camera, setFrameloop, internal, onHold])
+  }, [level, offScreen, quality, gl, scene, camera, onHold])
 
   return null
 }
