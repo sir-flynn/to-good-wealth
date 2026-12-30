@@ -126,7 +126,9 @@ func (g *Game) haggle(p *Player, amount int) error {
 	}
 	h := &Haggle{Asked: card.Price, Offered: amount, Answer: answerFirm}
 	card.Haggle, card.Offers = h, nil
-	p.deeds.checks++
+	if !card.Sayso {
+		p.deeds.checks++
+	}
 	switch floor := g.seller.floor; {
 	case amount >= floor:
 		h.Answer = answerYes

@@ -209,13 +209,14 @@ No loans out here. A cost that cannot be refused stops at the cash a player has.
 
 **Your affairs** fill every landing that would otherwise ask nothing: a payday with nobody to meet and no suite on offer, somebody else's dream and a letter space, when no letter comes.
 One in ten is an evening at the casino. Of the rest 40% are a big deal, 40% news of something you own (a company card, or something that needs mending) and 20% a buyer for one of those,
-who pays `100 + (mult - 100) / 2`% of its worth, less any mortgage. Where there is nothing to bring, it is a big deal instead. Somebody who owns nothing but shares always gets a big deal.
+who pays `100 + (mult - 100) / 2`% of its worth, less any mortgage, and never calls to offer less than is owed. Where there is nothing to bring, it is a big deal instead. Somebody who owns nothing but shares always gets a big deal.
 
 **Big deals** are properties and businesses at £900,000 to £4m, with 20-25% to pay and the rest a mortgage held inside them. After the mortgage they pay 20-25% of the deposit every payday. They are haggled over as in The Grind.
 - Every figure is the seller's word (`sayso`). One in three has a **snag**, and what the card says gives it away: each comes in two versions that differ only in their words.
 - `check` has it **surveyed**, for 2% of the asking price. A survey is right 88% of the time.
 - A snag shows as soon as the deal is bought (`snag`): it pays 35% of what was said and is worth 65%. Somebody who leaves a deal is told in the log what it was.
 - Clients are not told that there is a snag until then.
+- Haggling over one, having it surveyed or leaving it says nothing about a player's style, as everybody looks twice at a big deal.
 - Bots read the words rightly two times in three, and pay for a survey where the words worry them. They buy what would pay for itself by their dream, or by the end of the game, unless it would put off a dream they could have by their next payday.
 
 **The casino** can help, and the house always wins. It never comes twice within 4 of a player's turns, nor to somebody who could not make the smallest bet. Walking away costs nothing.

@@ -142,7 +142,6 @@ func (g *Game) check(p *Player) error {
 		p.pay(-card.Approach.Fee, "Survey, "+card.Title)
 		f := g.survey()
 		card.Approach.Check = &f
-		p.deeds.checks++
 		g.log(p.ID, fmt.Sprintf("%s paid %s for a survey: %s.", p.Name, pounds(card.Approach.Fee), card.Title))
 		return nil
 	}

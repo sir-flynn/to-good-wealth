@@ -144,6 +144,17 @@ func TestLeavingABigDealSaysWhatItWas(t *testing.T) {
 	equal(t, "gone", said(g), p.Name+" missed "+offices+". It was as good as the seller said.")
 }
 
+// Everybody looks twice at a big deal. Counted, it made perfectionists of half the table.
+func TestCareOverABigDealIsNotAStyle(t *testing.T) {
+	g, p := dealt(t, offices, true, 1_000_000)
+	before := p.deeds
+	do(t, g, p, Action{Type: "check"})
+	do(t, g, p, Action{Type: "haggle", Amount: g.state.Card.Offers[0]})
+	do(t, g, p, Action{Type: "done"})
+	equal(t, "looked twice", p.deeds.checks, before.checks)
+	equal(t, "walked away", p.deeds.passes, before.passes)
+}
+
 func TestBotsReadABigDeal(t *testing.T) {
 	for _, tc := range []struct {
 		name           string

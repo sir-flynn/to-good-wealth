@@ -146,3 +146,21 @@ func TestBotsKeepTheMoneyForADreamThatIsNear(t *testing.T) {
 	p.Cash = price
 	equal(t, "already theirs", g.putsOffDream(p, 900_000), false)
 }
+
+// A big deal has most of its price in a mortgage, and one with a snag may owe more than anybody would pay.
+func TestNoBuyerCallsToOfferNothing(t *testing.T) {
+	g := table(t, 2)
+	p := current(g)
+	comfortable(p, 0)
+	p.Holdings = p.Holdings[:1]
+	flat := p.holding("flat")
+	flat.Mortgage = 1_000_000
+	equal(t, "a buyer", g.buyerCalls(p), false)
+	flat.Mortgage = 560_000 // more than the least that anybody pays for a flat, and less than the most
+	for range 50 {
+		equal(t, "a buyer", g.buyerCalls(p), true)
+		if g.state.Card.proceeds(*flat, 1) <= 0 {
+			t.Fatal("an offer that brings in nothing")
+		}
+	}
+}
