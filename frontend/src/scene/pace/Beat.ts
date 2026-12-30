@@ -5,7 +5,9 @@ const TIE = 0.05 // so that a rate halfway between two choices, such as 90 Hz, d
 
 /** Draws on every nth refresh of the screen, never by a timer, so that each picture is shown for equally long. */
 export class Beat {
-  private intervals: number[] = []
+  private readonly intervals: number[] = []
+  /** The same ones, shortest first. Kept in order rather than sorted afresh, since this runs on every refresh. */
+  private readonly sorted: number[] = []
   private tickedAt = 0
   private drawnAt = -Infinity
 
@@ -14,8 +16,8 @@ export class Beat {
    * are averaged, since some browsers round their clock to a whole millisecond.
    */
   private get refresh(): number {
-    if (!this.intervals.length) return USUAL_MS
-    const sorted = [...this.intervals].sort((a, b) => a - b)
+    const { sorted } = this
+    if (!sorted.length) return USUAL_MS
     const short = sorted.slice(Math.floor(sorted.length * 0.1), Math.ceil(sorted.length * 0.4))
     return short.reduce((sum, ms) => sum + ms, 0) / short.length
   }
@@ -24,13 +26,19 @@ export class Beat {
   tick(now: number, perSecond: number): number | null {
     const interval = now - this.tickedAt
     this.tickedAt = now
-    if (interval > 0 && interval < PAUSE_MS) this.intervals = [...this.intervals.slice(1 - SAMPLE), interval]
+    if (interval > 0 && interval < PAUSE_MS) this.note(interval)
     const { refresh } = this
     const every = Math.max(1, Math.round(1000 / refresh / perSecond + TIE))
     // refreshes that were missed count too, or a slow machine would wait twice
     if (Math.round((now - this.drawnAt) / refresh) < every) return null
     this.drawnAt = now
     return every > 1 ? every * refresh : 1000 / perSecond
+  }
+
+  private note(interval: number) {
+    if (this.intervals.push(interval) > SAMPLE) this.sorted.splice(this.sorted.indexOf(this.intervals.shift()!), 1)
+    const longer = this.sorted.findIndex(ms => ms > interval)
+    this.sorted.splice(longer < 0 ? this.sorted.length : longer, 0, interval)
   }
 
   /** Draw on the next refresh, whatever the pace. */
