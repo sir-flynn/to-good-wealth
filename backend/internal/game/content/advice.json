@@ -1,0 +1,69 @@
+{
+  "plans": [
+    {
+      "id": "adviser", "relief": true, "title": "An adviser with a plain office",
+      "body": "Her office is over a dry cleaner. She charges {fee}, whatever she finds. She reads what you sent her, and says that you have never claimed the allowances everybody gets, or the lower rate for a business you have owned for two years. That should save about {saves} at each of your next four paydays.",
+      "answers": ["Take her advice", "Carry on as you are"],
+      "yes": "She fills in two forms and corrects your spelling of your own street. It was all there to be claimed. Parliament put it there, and hoped that somebody would ask.",
+      "no": "She thanks you for coming in. Every one of those allowances was meant for people like you, and will wait very politely to be claimed by somebody else."
+    },
+    {
+      "id": "costs", "title": "A shoebox of real costs",
+      "body": "A bookkeeper has found the bills you paid to run what you own, and never set against the tax. They are all real, and all have receipts. She charges {fee} to sort them, and expects that to save {saves} at each of your next four paydays.",
+      "answers": ["Have them sorted", "Leave them in the box"],
+      "yes": "It takes her a week, and one phone call about a ladder. Tax is on what you make, not on what you take, and now the sums say so.",
+      "no": "The box goes back on the shelf. You will pay tax on money you had already spent, which is generous of you."
+    },
+    {
+      "id": "savings", "title": "The dull account at the bank",
+      "body": "A woman at the bank explains, with a leaflet, that there is a kind of savings account where nobody taxes what you make. There is a limit each year, and hardly anybody finds that exciting. Moving things over costs {fee}, and should save {saves} at each of your next four paydays.",
+      "answers": ["Move them over", "Take the leaflet home"],
+      "yes": "It takes twenty minutes and a signature. It is the least interesting thing you do all year, and one of the best.",
+      "no": "The leaflet joins the other leaflets. Dull things that work are the easiest to walk past."
+    },
+    {
+      "id": "sharing", "needs": "partner", "title": "Two names on the letterbox",
+      "body": "{partner} pays less tax than you do, and has pointed this out over breakfast. A solicitor can put part of what you own properly in both names for {fee}. It would really be {partner}'s. It should save {saves} at each of your next four paydays.",
+      "answers": ["Share it", "Keep it in your name"],
+      "yes": "You both sign, and the solicitor lends you her good pen. Half of it is truly {partner}'s now, which is why it works. {partner} has already moved the armchair.",
+      "no": "You keep it all in your name, and the tax with it. {partner} says nothing, at some length."
+    }
+  ],
+  "schemes": [
+    {
+      "id": "circle", "title": "A very clever arrangement",
+      "body": "A man in excellent shoes can make {saves} of tax disappear. Your money leaves on Monday, visits three companies and is home by Friday. His fee is {fee}, which is a fifth of the saving. It has, he says, been approved by the Ministry.",
+      "answers": ["Send it round", "Keep your money at home"],
+      "yes": "It is home by Friday, looking no different. {saves} of tax has gone. He says that you may never hear another word about it.",
+      "no": "His smile stays where it was a moment after he has left. The Ministry approves nothing, a fee cut from the saving is a sign, and money that goes round in a circle has usually not been anywhere."
+    },
+    {
+      "id": "loan", "title": "A loan that nobody will ask for",
+      "body": "Do not take income, says a man with two phones. Take a loan, from a trust with your initials. You would owe it for ever, and nobody would ask. That is {saves} less tax today, for a fee of {fee}. He would rather that you did not mention it to your accountant.",
+      "answers": ["Borrow it", "Mention it to your accountant"],
+      "yes": "You now owe {saves} more than you did to somebody who has promised never to raise it. It feels exactly like having been paid.",
+      "no": "Your accountant laughs until she has to sit down. A loan that nobody wants back is pay with a hat on, she says, and anybody who asks you not to ask has told you enough."
+    },
+    {
+      "id": "trees", "title": "A share in some reindeer",
+      "body": "For a fee of {fee} you may join a partnership that keeps reindeer, on paper. On paper they will do very badly, and the loss takes {saves} off your tax this year. The brochure has a page about the saving and no page about the reindeer.",
+      "answers": ["Join the partnership", "Ask to meet a reindeer"],
+      "yes": "The reindeer have had a dreadful year already, and {saves} of tax has gone. A certificate comes, with a photograph that you are fairly sure is of a cow.",
+      "no": "There is a silence on the line. If the only thing a business makes is a loss, it is not a business. It is a fee with antlers."
+    }
+  ],
+  "failed": {
+    "title": "The clever arrangement has failed",
+    "body": "The Ministry of Brown Envelopes has read about {scheme} with interest, twice. It had no purpose except not to pay tax, so it does not count. You owe the {tax}, {interest} in interest and {penalty} on top. The adviser has moved, and kept his fee. Clues: his fee was a share of the saving, and it was too good to explain."
+  },
+  "stood": {
+    "title": "The Ministry has looked, and moved on",
+    "body": "It has spent some time on {scheme}, and has decided not to take it further. This time it stands. About six in ten of these do not, and nobody who sells them mentions that."
+  },
+  "stillOpen": "The Ministry finished reading about {scheme} on the very last day. It does not count, so you owed {total} for it after all.",
+  "enquiry": {
+    "title": "A question about the old days",
+    "good": "The Ministry of Brown Envelopes asks about a year in The Grind. It says that this is quite usual, and that it chose you with a pin. You send the page from your records that same afternoon. It writes back: thank you, that is all, and what a nice folder.",
+    "bad": "The Ministry of Brown Envelopes asks about a year in The Grind. It chose you with a pin. You have no records, only a feeling that it was a good year. So it works the year out for itself: {tax} of tax, and {penalty} for being careless. Somebody with a box of receipts would have paid nothing."
+  }
+}

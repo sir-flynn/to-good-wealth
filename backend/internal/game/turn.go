@@ -238,6 +238,7 @@ func (g *Game) show(p *Player, card Card) {
 	g.sellerHasHeard(p, &card)
 	card.Lifts = g.lifts(p, &card)
 	g.quote(&card)
+	card.Sale = g.saleOn(p, &card)
 	s.Card, s.Phase, s.Waiting = &card, phaseCard, []string{p.ID}
 	p.seeBuyer(&card)
 	if card.Kind == kindProperty || card.Kind == kindBusiness {

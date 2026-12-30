@@ -1,7 +1,7 @@
 package game
 
 func (g *Game) moveOuter(p *Player, steps int) {
-	p.casinoWait = max(0, p.casinoWait-1)
+	p.casinoWait, p.taxWait = max(0, p.casinoWait-1), max(0, p.taxWait-1)
 	paid := 0
 	for range steps {
 		p.Pos = (p.Pos + 1) % outerSize

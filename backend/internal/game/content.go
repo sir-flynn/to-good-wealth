@@ -92,6 +92,7 @@ type library struct {
 	car         carContent
 	tax         taxContent
 	taxFacts    taxFacts
+	advice      adviceContent
 }
 
 // content is shared by every game and must never be modified.
@@ -133,6 +134,7 @@ var content = sync.OnceValue(func() *library {
 		car:         mustRead[carContent]("car"),
 		tax:         mustRead[taxContent]("tax"),
 		taxFacts:    mustRead[taxFacts]("tax_facts"),
+		advice:      mustRead[adviceContent]("advice"),
 	}
 })
 

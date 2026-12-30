@@ -101,11 +101,11 @@ func (h *Holding) carry(today int, become func(int) int) {
 		} else {
 			h.Qty = become(h.Qty)
 		}
-		h.Worth, h.Price = today, today
+		h.Worth, h.Price, h.Base = today, today, today*h.Qty
 		return
 	}
 	h.Worth = max(h.value(), h.Cashflow*paydaysOfWorth)
-	h.Price, h.Mortgage = h.Worth, 0
+	h.Price, h.Base, h.Mortgage = h.Worth, h.Worth, 0
 }
 
 // carrySales counts what shares a player sold in The Grind would have become by now, so that what waiting was worth is told truly.
@@ -150,11 +150,14 @@ func (p *Player) refreshOuter() {
 	for i := range p.Holdings {
 		h := &p.Holdings[i]
 		p.OuterIncome += h.Cashflow
-		h.Quick = h.quickSale(h.Qty)
+		b := p.quickTax(h, h.Qty)
+		h.Quick, h.QuickTax = b.Net, b.Tax
 	}
 	p.Scale = max(leastScale, p.Scale, p.OuterIncome)
 	bill := p.hotelBill()
-	p.Finances = Finances{Passive: p.OuterIncome, Income: p.OuterIncome, Expenses: bill, Cashflow: p.OuterIncome - bill}
+	p.taxes().Saves = p.Taxes.planned()
+	income := p.OuterIncome + p.Taxes.Saves
+	p.Finances = Finances{Passive: p.OuterIncome, Income: income, Expenses: bill, Cashflow: income - bill}
 	p.Remortgages = nil
 	p.refreshDear()
 }
@@ -173,10 +176,11 @@ func (g *Game) outerPayday(p *Player) int {
 	p.pay(flow, why)
 	_, because := owesGuests(g, p)
 	g.worldTakes(p, cut, because)
-	g.log(p.ID, fmt.Sprintf("Payday for %s: %s.", p.Name, pounds(flow-cut)))
+	g.log(p.ID, fmt.Sprintf("Payday for %s: %s after tax.", p.Name, pounds(flow-cut)))
 	g.collect(p)
 	g.monthInHotel(p)
 	g.monthTogether(p)
 	g.monthOfWorks(p)
+	g.yearOfTax(p)
 	return flow - cut
 }

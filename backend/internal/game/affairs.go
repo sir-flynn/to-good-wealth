@@ -2,8 +2,8 @@ package game
 
 import "slices"
 
-// How often each of a player's affairs comes up. The casino is drawn first, so whenever it is shut the others share its place as they
-// share everything else.
+// How often each of a player's affairs comes up. The casino is drawn first and then tax, so whenever neither can come the others share
+// their place as they share everything else.
 const (
 	casinoPercent = 10
 	dealPercent   = 40 // of the rest: a big deal
@@ -19,6 +19,9 @@ func (g *Game) affairs(p *Player) {
 	}
 	if g.casinoOpen(p) && g.chance(casinoPercent) {
 		g.openCasino(p)
+		return
+	}
+	if g.taxAffair(p) {
 		return
 	}
 	n := g.rng.IntN(100)

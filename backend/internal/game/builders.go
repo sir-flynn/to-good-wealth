@@ -10,6 +10,7 @@ func (g *Game) startWorks(p *Player, h *Holding, way Way, cheap bool) {
 		level = h.Level
 	} else {
 		p.Builder = false
+		h.spentOn(way.Cost)
 	}
 	h.Works = &Works{Level: level, Cheap: cheap, Started: g.state.TurnNo, Left: worksPaydays, paid: way.Cost, adds: way.Adds, risk: way.Risk}
 	g.sayOfWorks(p, h, content().works.Started)
@@ -27,6 +28,7 @@ func (g *Game) tellOfWorks(p *Player, h *Holding) {
 // carryOnWith brings the builders back to a job that had stopped. They cannot overrun again.
 func (g *Game) carryOnWith(p *Player, h *Holding) {
 	p.pay(-h.Works.Cost, "Finishing "+h.Name)
+	h.spentOn(h.Works.Cost)
 	h.Works.Stopped, h.Works.Cost, h.Works.Left = false, 0, 1
 	g.log(p.ID, fmt.Sprintf("%s has the builders back at %s.", p.Name, h.Name))
 	g.tellOfWorks(p, h)
@@ -67,6 +69,7 @@ func (g *Game) overrun(p *Player, h *Holding) {
 		return
 	}
 	p.pay(-more, "Work overran at "+h.Name)
+	h.spentOn(more)
 	g.sayOfWorks(p, h, content().works.Overran)
 	g.tellOf(p, *h, Happening{Kind: saysWorksOverran, Space: h.Space, Amount: more})
 }
@@ -102,6 +105,7 @@ func (g *Game) grow(p *Player, h *Holding, way Way) {
 		return
 	}
 	p.pay(-way.Cost, "Growing "+h.Name)
+	h.spentOn(way.Cost)
 	h.Price += better * paydaysOfWorth
 	h.Level++
 	h.Stage = max(h.Stage, stageGrowing)

@@ -1,6 +1,7 @@
 import type { Card, GameState, PlaceCategory, Player } from '../../net/protocol'
 import { money } from '../../net/money'
 import { inSteps } from './loans'
+import { saleLine } from './gains'
 import { dreamGap, dreamOf } from './progress'
 import { periodOf, plural } from './words'
 
@@ -58,7 +59,7 @@ function stayReward({ cost = 0, place, residency }: Card, me: Player): string {
 export function stageReward(card: Card, me: Player): string {
   if (card.effect !== 'float') return `Adds ${money(card.cashflow ?? 0)} a ${periodOf(me)}, and could later join the stock market. Start-ups sometimes close. Growing companies do not.`
   const gain = card.gain ?? 0
-  return `This is a flotation, or IPO${gain < JUNIOR ? ', on the junior market for small companies' : ''}. It raises ${money(gain)} in cash. You keep the income${hasStamp(me, 'Rang the bell') ? '' : ', and get a passport stamp'}.`
+  return `This is a flotation, or IPO${gain < JUNIOR ? ', on the junior market for small companies' : ''}. It raises ${money(gain)} in cash.${card.sale ? ` ${saleLine(card.sale)}` : ''} You keep the income${hasStamp(me, 'Rang the bell') ? '' : ', and get a passport stamp'}.`
 }
 
 /** Wording for the cards a player may simply say yes or no to. */

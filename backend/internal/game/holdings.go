@@ -22,6 +22,9 @@ func (g *Game) addShares(p *Player, card *Card, qty int) string {
 		if h.Paid > 0 {
 			h.Paid += card.Price * qty
 		}
+		if p.Ring == ringOuter {
+			h.spentOn(card.Price * qty)
+		}
 		h.Qty += qty
 		h.Cashflow += card.Cashflow * qty
 		return h.ID
@@ -59,6 +62,9 @@ func (h *Holding) cost() int {
 
 // letGo takes some away, with their share of what was paid. It rounds up, so that what is left never seems to have been free.
 func (h *Holding) letGo(qty int) {
+	if h.Base > 0 {
+		h.Base -= h.countedFor(qty)
+	}
 	h.Paid = (h.Paid*(h.Qty-qty) + h.Qty - 1) / h.Qty
 	h.Qty -= qty
 }
@@ -132,10 +138,19 @@ func (h *Holding) quantity(asked int) (int, error) {
 	return asked, nil
 }
 
+// lessTax says in the log what the Ministry had of a sale.
+func lessTax(tax int) string {
+	if tax == 0 {
+		return ""
+	}
+	return ", and paid " + pounds(tax) + " of it in tax"
+}
+
 // partWith lets go of some or all of a holding, for what it has fetched. How it went is for the board.
 func (g *Game) partWith(p *Player, h *Holding, qty, paid int, how string) {
 	was, id, name := *h, h.ID, h.Name
 	p.pay(paid, "Sold "+name)
+	tax := g.takeGains(p, h, paid+h.Mortgage, h.countedFor(qty), paid)
 	p.parted(h, qty, paid)
 	h.Cashflow = h.Cashflow * (h.Qty - qty) / h.Qty
 	h.letGo(qty)
@@ -149,7 +164,7 @@ func (g *Game) partWith(p *Player, h *Holding, qty, paid int, how string) {
 		p.replant(was)
 	}
 	p.refresh()
-	g.log(p.ID, fmt.Sprintf("%s sold %s for %s.", p.Name, name, pounds(paid)))
+	g.log(p.ID, fmt.Sprintf("%s sold %s for %s%s.", p.Name, name, pounds(paid), lessTax(tax)))
 	if was.Kind != kindShares {
 		g.tellOf(p, was, Happening{Kind: saysSold, Space: was.Space, Amount: paid, Result: how})
 	}

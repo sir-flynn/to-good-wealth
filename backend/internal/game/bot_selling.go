@@ -76,5 +76,5 @@ func (g *Game) saleForDream(p *Player) []Holding {
 // would bring in by then.
 func (g *Game) botTakesOffer(p *Player, card *Card, h Holding) bool {
 	saving := g.dreamToPay(p) - p.Cash
-	return !p.hasDream() && g.stampsShort(p) == 0 && saving > 0 && card.proceeds(h, h.Qty) > h.Cashflow*(saving/max(1, p.OuterIncome)+1)
+	return !p.hasDream() && g.stampsShort(p) == 0 && saving > 0 && card.Sale != nil && card.Sale.Net > h.Cashflow*(saving/max(1, p.OuterIncome)+1)
 }

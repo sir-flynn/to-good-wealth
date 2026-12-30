@@ -36,6 +36,12 @@ type taxFacts struct {
 	SendBy           taxFact `json:"sendBy"`
 	RecordYears      taxFact `json:"recordYears"`
 	EstimateYears    taxFact `json:"estimateYears"`
+	GainsFree        taxFact `json:"gainsFree"`
+	Gains            taxFact `json:"gains"`
+	LowerGains       taxFact `json:"lowerGains"`
+	LowerGainsMost   taxFact `json:"lowerGainsMost"`
+	SchemePenalty    taxFact `json:"schemePenalty"`
+	Careless         taxFact `json:"careless"`
 }
 
 type taxContent struct {
@@ -122,6 +128,9 @@ func (m *Ministry) taxOn(untaxed int) int { return max(0, untaxed-m.Free) * m.Ra
 func (p *Player) readPost() {
 	if p.Ministry != nil {
 		p.Ministry.News = nil
+	}
+	if p.Taxes != nil {
+		p.Taxes.News = nil
 	}
 	if p.Car != nil && !p.Car.Ticking {
 		p.Car = nil

@@ -10,8 +10,9 @@ export function sellable(card: Card, player: Player): Holding[] {
   return []
 }
 
-/** What the player receives, after the mortgage is cleared. */
+/** What the player receives, after the mortgage is cleared and, in The Good Life, after tax. */
 export function offerValue(card: Card, holding: Holding, qty = holding.qty): number {
+  if (card.sale) return card.sale.net
   if (card.kind === 'shares') return (card.price ?? 0) * qty
   const offer = Math.floor(((holding.worth || holding.price) * (card.mult ?? 100)) / 100)
   return Math.max(0, offer - holding.mortgage)

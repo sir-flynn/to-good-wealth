@@ -235,7 +235,7 @@ func TestACardMovesThePriceOfSharesOutThere(t *testing.T) {
 	g.state.TurnID = other.ID
 	g.show(other, Card{Kind: kindShares, Class: thruppenny, Title: "Thruppenny Energy", Price: 50, Cashflow: 1})
 	equal(t, "today's price", g.state.Tickers[0], Ticker{Class: thruppenny, Name: "Thruppenny Energy", Price: 50})
-	equal(t, "for them too", p.holding("energy").Quick, 100_000)
+	equal(t, "for them too, before tax", p.holding("energy").Quick+p.holding("energy").QuickTax, 100_000)
 	equal(t, "but nobody waits for them", slices.Contains(g.state.Waiting, p.ID), false)
 }
 
@@ -299,7 +299,7 @@ func checkGoodLife(t *testing.T, g *Game, p *Player) {
 	sum := p.Pension.Pot * 5
 	for _, h := range p.Holdings {
 		sum += h.Cashflow
-		if h.Quick != h.quickSale(h.Qty) || h.Quick < 0 {
+		if h.Quick+h.QuickTax != h.quickSale(h.Qty) || h.Quick < 0 || h.QuickTax < 0 {
 			t.Fatalf("%s has a stale price: %+v", p.ID, h)
 		}
 		if h.Kind == kindShares && h.Worth != g.priceToday(&h) {
@@ -307,7 +307,7 @@ func checkGoodLife(t *testing.T, g *Game, p *Player) {
 		}
 	}
 	equal(t, "a payday", p.OuterIncome, sum)
-	equal(t, "less the hotel", p.Finances.Cashflow, sum-p.hotelBill())
+	equal(t, "less the hotel, and with what planning saves", p.Finances.Cashflow, sum-p.hotelBill()+p.Taxes.planned())
 	if p.Scale < max(leastScale, sum) || len(p.Loans) > 0 || len(p.Insurance.Policies) > 0 {
 		t.Fatalf("%s has something The Good Life does not: %+v", p.ID, p)
 	}

@@ -131,6 +131,9 @@ export interface Holding {
   quick?: number // what a quick sale would bring in now
   /** To do it up or make it grow, properly first, while its owner may. */
   ways?: Way[]
+  /** In The Good Life: what it counts as having cost, for the tax on a gain, and what of that tax a quick sale would bring. `quick` is after it. */
+  base?: number
+  quickTax?: number
 }
 
 /** Under way on something a player owns. */
@@ -300,6 +303,27 @@ export interface Player {
   car?: { ticking?: boolean; lesson?: string }
   /** In The Grind, from the first income that nobody has taxed. */
   ministry?: Ministry
+  /** In The Good Life. */
+  taxes?: Taxes
+}
+
+/** What the Ministry of Brown Envelopes has on somebody in The Good Life. Their paydays come after tax, and this is the rest. */
+export interface Taxes {
+  free: number // of what they gain by selling this year, not taxed
+  losses?: number // from earlier sales, to set against later gains
+  rate: number // percent, on the rest
+  lower?: number // gains on long owned businesses still to be taxed at `lowerRate`, once they have claimed that
+  lowerRate: number
+  saves?: number // on each payday for now, by ordinary planning. It is part of their finances
+  news?: { title: string; body: string } // a letter that wants nothing today, until they next roll
+}
+
+/** What selling something comes to, for its owner to see before they choose. */
+export interface SaleTax {
+  gain: number // over what it counts as having cost. Below zero, a loss
+  free: number // of that, not taxed: this year's allowance, and earlier losses
+  tax: number
+  net: number // what is left for them
 }
 
 /** What a player and the Ministry of Brown Envelopes have between them. Tax on wages is `tax`, and never comes into this. */
@@ -582,13 +606,14 @@ export interface Card {
   car?: Mending
   tax?: Mending // a letter from the Ministry that wants an answer
   return?: TaxReturn // the figures, where that is a return
+  sale?: SaleTax // in The Good Life, what saying yes to a buyer or a float comes to after tax
 }
 
 /** Something that needs putting right. Its words are the only clue to how deep the trouble goes. */
 export interface Mending {
   answers: string[]
   costs: number[]
-  outcome?: { chosen: number /* -1 for not answering */; result: 'mended' | 'wasted' | 'worse' | 'sent' | 'time' | 'late' | 'kept' /* the last four are for tax */; text: string; paid?: number }
+  outcome?: { chosen: number /* -1 for not answering */; result: 'mended' | 'wasted' | 'worse' | 'sent' | 'time' | 'late' | 'kept' | 'advised' /* the last five are for tax */; text: string; paid?: number }
 }
 
 export type BetKind = 'even' | 'dozen' | 'number'
