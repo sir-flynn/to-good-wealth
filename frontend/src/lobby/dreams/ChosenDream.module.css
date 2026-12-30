@@ -49,6 +49,13 @@
   grid-area: surprise;
 }
 
+/* Where there is little room, the day and what it brings say enough, and leave the other dreams in view. */
+@media (max-height: 899px) {
+  .spare {
+    display: none;
+  }
+}
+
 /* Larger windows show the chosen dream itself, out on the water behind the panels. */
 .picture {
   display: none;

@@ -18,7 +18,7 @@ export function ChosenDream({ dream, others, onSurprise }: Props) {
       <div className={styles.about} aria-live="polite">
         <h3 className={styles.name}>{dream.name}</h3>
         <p className={styles.place}>{dream.location}{sharing.length > 0 && `. ${listOf(sharing)} chose this too.`}</p>
-        <p className={styles.blurb}>{dream.blurb}</p>
+        <p className={`${styles.blurb} ${dream.day ? styles.spare : ''}`}>{dream.blurb}</p>
         {dream.day && <p className={styles.blurb}>{dream.day}</p>}
         {dream.brings && <p className={styles.blurb}><strong>What it brings.</strong> {dream.brings}</p>}
       </div>

@@ -1,5 +1,5 @@
 .picker {
-  --detail-height: 208px;
+  --detail-height: 314px; /* the longest of them, so that the grid stays put from one to the next */
 
   display: grid;
   grid-template: 'chosen' auto 'grid' auto / minmax(0, 1fr);
@@ -7,9 +7,21 @@
   margin-top: -16px;
 }
 
+@media (min-height: 900px) {
+  .picker {
+    --detail-height: 384px;
+  }
+}
+
 @media (orientation: portrait) and (max-width: 767px) {
   .picker {
-    --detail-height: 268px;
+    --detail-height: 366px;
+  }
+}
+
+@media (orientation: portrait) and (max-width: 767px) and (min-height: 900px) {
+  .picker {
+    --detail-height: 436px;
   }
 }
 
