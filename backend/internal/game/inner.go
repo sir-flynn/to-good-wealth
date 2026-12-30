@@ -116,8 +116,14 @@ func (g *Game) landBaby(p *Player) {
 	g.show(p, card)
 }
 
-// redundancyCost is a month of expenses without the hotel, which is only ever paid on a payday.
-func (p *Player) redundancyCost() int { return p.Finances.Expenses - p.hotelBill() }
+// redundancyCost is a month of expenses without the hotel or tax in instalments, which are only ever paid on a payday.
+func (p *Player) redundancyCost() int {
+	cost := p.Finances.Expenses - p.hotelBill()
+	if l := p.loan(taxLoanID); l != nil {
+		cost -= l.Payment
+	}
+	return cost
+}
 
 func (g *Game) landRedundancy(p *Player) {
 	card := momentCard(kindRedundancy, "redundancy")

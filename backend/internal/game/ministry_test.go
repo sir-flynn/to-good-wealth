@@ -295,6 +295,20 @@ func TestALateReturnPaidOverTimeIsNotCalledPaid(t *testing.T) {
 	}
 }
 
+// Losing a job takes a month of expenses. It is no payday, so it takes nothing off a plan, and must not charge for one.
+func TestRedundancyLeavesATaxPlanAlone(t *testing.T) {
+	g := table(t, 2)
+	p := letting(t, g, 100)
+	before := p.redundancyCost()
+	g.payOverTime(p, 1_100)
+	owed := p.loan(taxLoanID).Balance
+	equal(t, "cost", p.redundancyCost(), before)
+	p.Cash = 9_000
+	g.landRedundancy(p)
+	equal(t, "cash", p.Cash, 9_000-before)
+	equal(t, "still owed", p.loan(taxLoanID).Balance, owed)
+}
+
 func TestAnAbsentPlayersReturnIsSentForThem(t *testing.T) {
 	for _, cash := range []int{5_000, 200} {
 		g := table(t, 2)
