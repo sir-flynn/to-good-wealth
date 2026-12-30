@@ -165,6 +165,25 @@ func TestLeavingWithATickingEngineCostsNothing(t *testing.T) {
 	equal(t, "cash", p.Cash, cash+p.Carried.Paid-p.Carried.Cleared)
 }
 
+// The turn number tells the seats apart, so nothing a bot decides may be counted off by it.
+func TestBotsInEverySeatSometimesPutAServiceOff(t *testing.T) {
+	g := table(t, 3)
+	for seat, p := range g.state.Players {
+		off := 0
+		for round := range 300 {
+			g.state.TurnID, g.state.TurnNo = p.ID, 40*3+3*round+seat
+			p.Profession, p.Cash = "Postie", 50_000
+			g.askAboutCar(p, content().car.Service)
+			if a, _ := g.botAsked(p, g.state.Card); a.Option == carPutOff {
+				off++
+			}
+		}
+		if off < 60 || off > 140 {
+			t.Errorf("seat %d put it off %d times in 300", seat, off)
+		}
+	}
+}
+
 func TestNobodyWhoWalksHearsFromAGarage(t *testing.T) {
 	g := table(t, 2)
 	p := driver(t, g, 5_000)

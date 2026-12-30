@@ -30,7 +30,7 @@ func (g *Game) botAsked(p *Player, card *Card) (Action, bool) {
 		return answer(receiptsLost)
 	case p.Car != nil && p.Cash-card.Car.Costs[carService] >= botReserve(p)/2:
 		return answer(carService)
-	case p.Car == nil && p.Cash >= card.Car.Costs[carService] && g.state.TurnNo%3 > 0: // so that some of them find out
+	case p.Car == nil && p.Cash >= card.Car.Costs[carService] && g.rng.IntN(3) > 0: // drawn, not counted off by turn, which would pick out the same seats
 		return answer(carService)
 	}
 	return answer(carPutOff)
