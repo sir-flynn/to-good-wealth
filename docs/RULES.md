@@ -55,7 +55,7 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
 | The last round | Open until your own last turn is over |
 
   Buying never moves a price and shares never run out, so two people buying at once both get theirs. A price changes only with a report, as a round begins. Each move names the `price` of a share and how many the player already `held`, and is refused if either has changed,
-  so a report can never sell anybody something they had not seen, and pressing twice buys once. Each player may trade six times in any one turn. It never touches the clock of whoever has the turn. Borrowing still waits for your own turn. Nobody trades for somebody who is away, and bots trade only on their own turn.
+  so a report can never sell anybody something they had not seen, and pressing twice buys once. Each player may trade six times in any one turn, and the log keeps their trades in one company to one line each turn. It never touches the clock of whoever has the turn. Borrowing still waits for your own turn. Nobody trades for somebody who is away, and bots trade only on their own turn.
   On the screens the stock market is always beside your own money, with a small light while there is a report you have not opened.
 - **Insurance**: on passing the payday on space 8, a player gets a quote for one plan (income, business, home, gadgets or pet) of a kind they
   are not already covered for. It stands until they roll; `insure` takes it. Cover starts at the next payday and lasts six, which is exactly two laps, so
@@ -100,7 +100,7 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
     and the story waits, so nobody ever borrows for a hobby. The first, third and fifth paydays each tell a line of its story (`hobbyNews`, until the next roll, and the log). None takes a turn.
   - The fifth payday brings a stamp and what it gives. It then goes on, and goes on costing, until `giveUp`, before a roll. Kit makes no difference to anything, and sells for a third. Players
     learn that at the third payday if they bought it.
-  - A finished one comes to The Good Life, costs nothing there, and takes the place of the oldest thing they kept among the three true lines at the end. An unfinished one ends, as any does with a fresh start.
+  - A finished one comes to The Good Life, costs nothing there, and takes the place of the oldest thing they kept among the three true lines at the end. It gives way to a dream, if there is also something between them and another player and a last choice to tell. An unfinished one ends, as any does with a fresh start.
 
   | Hobby | Joining | Each payday | Five paydays | Kit | What it gives |
   |---|---|---|---|---|---|
@@ -113,21 +113,22 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   | Beekeeping | £600 | £25 | £725 | £480 | £45 each payday, while they keep it. It is no passive income |
   | Pottery | £170 | £170 | £1,020 | £650 | One present for a garden costs nothing |
   | Old motorbike | £900 | £120 | £1,500 | £700 | Sells for £1,300, or halves every garage bill while they keep it, but not the price of another car |
-  | Flying lessons | £165 | £600 | £3,165 | £850 | Once in The Good Life, `fly` to any visit in place of a roll. Paydays on the way are not paid |
+  | Flying lessons | £165 | £600 | £3,165 | £850 | Once in The Good Life, `fly` to any visit in place of a roll. Paydays on the way are not paid. It is a landing like any other, so a turn of fame, the press or a problem may be waiting there |
 
   Bots join if five paydays cost no more than a month's spare money and leave their reserve, never buy kit, and afterwards keep only the allotment and the bees. In 400 games of four bots each
   player had 0.8 offers, joined 0.6 and finished 0.4. Over 3,000 games of each size before and after hobbies and the hard month came in, leaving The Grind took 42.2 and then 42.0 turns with two players, and 35.8 and then 35.9 with four.
-- **A hard month**: once a game at most, in place of a bill that no insurer covers. It comes to somebody in The Grind with a car, no child, no husband or wife, no hotel, and under half a month's expenses in cash,
+- **A hard month**: once a game at most, in place of a bill that no insurer covers. It comes to somebody in The Grind with a car, no child, no husband or wife, no hotel, and under half a month's expenses in cash and shares in the open companies,
   who also has under 10% of salary left each month, owes One Question Loans, or was made redundant in their last five turns. The table sees an ordinary card, *The month's sums*. The question,
-  its answers and everything that follows are only in `Mine` (`sleeping`). The table sees cash move as "Living costs", with no line in the log, no stamp and no points.
+  its answers and everything that follows are only in `Mine` (`sleeping`). Whatever it brings or costs by a payday is in that payday's one figure. Outside a payday, going home is "Odds and ends". There is no line in the log, no stamp and no points,
+  the card is never marked as answered, and a charge on the credit score says only that the bank has had another look. What nothing can hide is how much cash somebody has: a player who does the sums can tell that a payday was not the usual one.
   - *Home* is the mortgage payment, or 45% of living costs for somebody without one.
   - `answer` 0 **asks for help**: free, and pays back half of *home* at each of the next two paydays. 1 **sleeps in the car**. 2, or no answer, changes nothing. Bots always ask for help.
   - In the car each payday brings *home* less £180, for three paydays at most. By the first, second and third there is a 30, 50 and 70% chance of something going wrong, never the same thing twice: a day's
-    pay (5% of salary), a week's (20%), or £60 and 20 off the credit score. The score cannot rise meanwhile, hobbies wait, and no hotel or hobby is offered. None of what it saves is in the
+    pay (5% of salary), a week's (20%), or £60 and 20 off the credit score. The score cannot rise meanwhile, a hobby waits (which only its owner is told, and is not counted as a month missed), and no hotel or hobby is offered. None of what it saves is in the
     player's figures, so it does not count towards leaving The Grind.
   - It ends with `goHome` before a roll (0 to go home, 1 to ask for help), the third payday, a wedding, a baby, a fresh start, leaving The Grind or the car dying. Going home costs £250, or whatever cash there is if that is
     less, and nothing after asking for help or if the car dies.
-  - *If this is happening to you*, with real numbers to ring, is linked from the card and in the help. **The numbers for Scotland, Wales and Northern Ireland are still to be checked.**
+  - *If this is happening to you*, with real numbers to ring, is linked from the card and in the help. They were checked on 30 December 2026: England on Shelter's page, Scotland on mygov.scot and Northern Ireland on the Housing Executive's. **The page of Shelter Cymru could not be opened, only read in search results, so ring that one before release.**
 - **Meeting somebody**: 60% of landings on a payday that leaves money over, for anyone single, introduce one of twelve people (in The Good Life, whenever a landing
   on a payday brings no offer of a suite). Each is, at even odds, careful with money or not, discreet or not, and outgoing or quiet. The card gives a clue to each, right
   82% of the time. `buy` starts seeing them, which is free, and every payday then adds a clue, up to six. On your own turn, before rolling, `part` ends
@@ -188,7 +189,7 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   - In The Good Life it appears three times: in the words of a big deal, as the unpaid bill behind the snag in another, and once a game among your affairs, as a business that has spent its VAT. That last is answered like a repair (`repair`, with `vat` as `squeeze`).
   - Measured with bots: in 500 games of four, about one player in four (27%) meets a question about VAT in The Grind, and leaving The Grind takes 35.8 turns with VAT and 35.6 without. In 3,000 games of two, from both seats, those in which it was due were won 46% of the time by registering, 45% from the
     drawer and 41% by splitting. Preparing is worth about what it costs: it came out a point better in one run and nearly two worse in another, which is no more than luck.
-- **Giving**: optionally give about 10% of salary for 1 boost turn, a "Gave back" stamp and goodwill (see In the public eye). The card's `cost` is after tax relief and
+- **Giving**: optionally give about 10% of salary for 1 more boost turn, a "Gave back" stamp and goodwill (see In the public eye). The card's `cost` is after tax relief and
   `gift` is what the cause gets: £125 for every £100. Passing costs nothing. The card tells anybody who owes the bank or One Question Loans that clearing it first is a good answer too.
 - **Baby**: +1 child (max 3) adding `perChild` expense a month.
 - **Redundancy**: pay one month of total expenses, less any hotel bill, hobby or tax in instalments, and miss 2 turns.
@@ -352,23 +353,23 @@ it pays (`pays`). A share below is of the owner's best payday, rounded down to �
 | The cabin on the lake | Your first problem costs 40% less. |
 | The park with your name on it | 1 point for your name on the 3rd payday, and another on the 6th. |
 | Mayor of somewhere | Every big deal comes surveyed. On the 2nd payday a letter about bins: 10% and 1 point up, or 1 point down. On the 5th, 1 point for your name. |
-| Raise the roof | Two repairs or snags mended for nothing. On the 3rd payday the roofers may come unasked, to mend the worst thing you own or do up the best. |
+| Raise the roof | Two repairs or snags mended for nothing. On the 3rd payday the roofers may come unasked, to mend the worst thing you own or do up the best. If there is nothing, they sing, for 1 point. |
 | A winter in the Alps | After the 2nd and 5th payday, you choose how many dice to roll. |
 | Dinner at the top table | Two questions with a wrong answer crossed out. |
-| The research centre | 3 points for your name on the 6th payday. If the game ends first, 1 point. |
-| Seven wonders, one trip | 1 point for your name with each of your next three new stamps. After the 2nd and 5th payday, somewhere new to go. |
+| The research centre | 3 points for your name on the 6th payday. If the game ends first, 1 point instead. |
+| Seven wonders, one trip | 1 point for your name with each of the next three new places you see. After the 2nd and 5th payday, somewhere new to go. |
 | Ocean watch | 3.5% every payday, and you are always ready for trouble in the wide world. |
 | A year with your own jet | Costs 4% every payday. After the 2nd and 6th, you choose how many dice to roll. |
-| The great golf tour | The least that sellers will take is 8% lower. On the 3rd payday, a big deal of up to £4,000,000 with no snag. |
+| The great golf tour | Sellers haggle with you whatever your name, and the least they will take is 8% lower. On the 3rd payday, a big deal of up to £4,000,000 with no snag. |
 | The children's library | A loss of 4 points or more is halved, once from the start and once from the 4th payday. On the 2nd, 1 point for your name. |
 | Two months on the island | The first loss to your name never happens, and old mistakes make nothing worse. On the 3rd payday, 1 point for your name. |
 | Business without borders | 25% on the 3rd payday, and again on the 6th. |
 | A summer on the Med | A new stamp and 1 point for your name on the 3rd payday, and again on the 6th. |
 | The city farm | 2.5% every payday. On the 4th, 1 point for your name. |
-| The photo safari | 20% for each of your next three new stamps. After the 2nd and 5th payday, somewhere new to go. |
+| The photo safari | 20% for each of the next three new places you see. After the 2nd and 5th payday, somewhere new to go. |
 | The forest you saved | The press, family news and problems never take your name more than 5 points below where it stood that day. On the 3rd payday, 1 point. |
 | The box at the stadium | Seats to give as presents, for nothing. The first two add 1 point each to your name. |
-| Lost cities of Asia | Each of your next three new stamps lets you have a wrong answer crossed out. After the 2nd and 5th payday, somewhere new to go. |
+| Lost cities of Asia | Each of the next three new places you see lets you have a wrong answer crossed out. After the 2nd and 5th payday, somewhere new to go. |
 
 - **What it pays is not something they own.** It is part of `finances` at once, and never of `outerIncome`, `scale` or the points for what carries on.
 - **Everybody gets a postcard** on their second payday, which is worth nothing.
@@ -379,7 +380,8 @@ it pays (`pays`). A share below is of the owner's best payday, rounded down to �
   a card says what a dream has done about it.
 - **Cheaper problems do not add up**: of the cabin's 40% and the 15% for a trusted name, the better one counts. Neither does cover: what was paid for is used before the good address is.
 - What is left to chance is drawn on the day, so there is nothing to find out early.
-- **The last round**: the letter about the research centre comes at the start of its owner's last turn if it has not come before.
+- **New places** are stamps from somewhere on the map: a visit, a hotel, a trip or a weekend. A good cause, the bell, a hobby or a turn of fame is no place, and nor is moving to the Isle of Considerable Discretion.
+- **The last round**: if the letter about the research centre has not come by the time the points are counted, its first good result does, for 1 point. It is never both.
 
 ### Round the ring
 Kinds: 0,8,16,24 payday. 4,9,12,20,25,28 dream. 6,22 letter (`setback` in code). 14,30 giving. 2,10,18,26 and 5,13,21,29 visit.
@@ -402,7 +404,7 @@ A place that is also a dream on the board (same id) is never a venture, visit or
 - **Venture**: unowned: buy a stake for `price`, which pays `income` every payday, and gain the stamp. Owned by another player: compulsory stay, pay
   10% of price to the owner (capped at your cash) and gain the stamp. Your own: free stay, gain the stamp.
 - **Visit**: pay `cost`, gain the stamp. Optional.
-- **Giving**: give half of your best payday (`scale`), whatever you have saved, for 1 boost turn, goodwill and a "Founded a good cause" stamp the first time. The cause gets £500 for every £300.
+- **Giving**: give half of your best payday (`scale`), whatever you have saved, for 1 more boost turn, goodwill and a "Founded a good cause" stamp the first time. The cause gets £500 for every £300.
   It costs far more than a stamp from a visit, so it is usually worth waiting until your dream is in sight.
 - **Letter**: something you did on the way up has written to you. See Counting on you. When nobody has anything left to say, it is your affairs.
 - **Big deal**: see below.
@@ -512,7 +514,7 @@ before anybody has a second, and no card comes twice. With none left it is a pre
 ## The wide world
 One event a game touches everybody (`world`), drawn from three: the Narrow Sea is shut, the clever machines disappoint, or nobody can pay. Rounds are counted from the start of the countdown.
 - **Round 1** brings the headline. It arrives in **round 3** and ends as **round 6** begins, or with the game. If the table plays on after the end, it runs its course.
-- **While it lasts**, in The Good Life each payday is 5% smaller for each hotel you own, up to 30%. In The Grind it is one bill of 5% of salary, and never more than the cash you have.
+- **While it lasts**, in The Good Life each payday is 5% smaller for each hotel you own, up to 30%. In The Grind it is one bill of 5% of salary, and never more than the cash you have. Money in shares is out of its reach, so putting it there beforehand is allowed.
 - **Half as much** for anybody ready: somebody who once fixed their rate, who held at least two of property, businesses and shares on leaving The Grind (or, in The Grind, holds them now), or who once had any insurance.
 - **Dreams** that somebody could still buy cost 15% less from its arrival to the end of the game (`now`). Their points go by the full price.
 - The first problem that a dream owner with a hotel meets while it lasts is its own, as big as their hotels make it. It takes nobody's turn. Without a hotel they meet whoever is next as usual.

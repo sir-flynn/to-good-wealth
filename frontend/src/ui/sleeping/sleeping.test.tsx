@@ -42,5 +42,5 @@ it('says what help is still to come, with nothing to press', () => {
 
 it('is in the help for anybody, with a number for every part of the country', () => {
   const page = words(<HowToPlay onClose={() => {}} />)
-  for (const part of ['If this is happening to you', 'England: Shelter', '0808 800 4444', 'Shelter Scotland', 'Shelter Cymru', 'Housing Executive', 'gov.uk/debt-advice']) expect(page).toContain(part)
+  for (const part of ['If this is happening to you', 'England: Shelter', '0808 800 4444', 'Shelter Scotland, free, Monday to Friday, 9am to 5pm', 'Shelter Cymru, Monday to Friday, 9am to 4pm', '08000 495 495', 'at night and weekends', '03448 920 908', 'gov.uk/debt-advice']) expect(page).toContain(part)
 })

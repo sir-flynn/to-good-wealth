@@ -17,7 +17,7 @@ export function FlyButton({ state, me, act, busy, closed }: ActionSender & { sta
       <Button aria-haspopup="dialog" aria-disabled={closed || undefined} onClick={() => setOpen(true)}>Fly somewhere</Button>
       {open && (
         <Dialog title="Where to?" onClose={() => setOpen(false)}>
-          <p className={text.body}>You can do this once, in place of a roll. Paydays you fly over are not paid.</p>
+          <p className={text.body}>You can do this once, in place of a roll. Paydays you fly over are not paid. It is a landing like any other, so whatever was coming to you may be waiting there.</p>
           <div className={styles.choices}>
             {flights(state, me).map(({ pos, label, detail }) => (
               <AnswerButton key={pos} label={label} detail={detail} short={0} busy={busy} onClick={() => act({ type: 'fly', option: pos })} />
