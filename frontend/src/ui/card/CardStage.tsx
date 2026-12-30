@@ -14,7 +14,7 @@ import { stageReward } from '../logic/cardCopy'
 import { cashNeeded, isAffair, isBought, isDeal, monthlyGain } from '../logic/cardMoney'
 import { cardMoves } from '../logic/cardMoves'
 import { closingNews } from '../logic/fame'
-import { lost } from '../logic/haggling'
+import { inReach, lost } from '../logic/haggling'
 import { mendingOf } from '../logic/mending'
 import { takenCopy } from '../logic/takenCopy'
 import { periodOf } from '../logic/words'
@@ -78,7 +78,7 @@ export function CardStage({ card, state, me, act, busy }: Props) {
       {card.approach && mine ? (
         <div className={styles.price}>
           <PriceLine card={card}>{check}</PriceLine>
-          {(isDeal(card) || price <= me.cash) && !card.taken && !lost(card) && <CheckFirst approach={card.approach} survey={isDeal(card)} me={me} act={act} busy={busy} />}
+          {(isDeal(card) ? inReach(card, me.cash) : price <= me.cash) && !card.taken && !lost(card) && <CheckFirst approach={card.approach} survey={isDeal(card)} me={me} act={act} busy={busy} />}
         </div>
       ) : !(card.residency && !card.taken) && !(sunk && unwanted) && <PriceLine card={card}>{check}</PriceLine>}
       <SavedNote card={card} legacy={state.legacy} watching={watching} />

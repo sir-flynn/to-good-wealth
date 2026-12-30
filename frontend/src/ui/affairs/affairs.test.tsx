@@ -122,14 +122,12 @@ describe('a big deal', () => {
     for (const part of ["These figures are the seller's word for it.", 'Pays you each payday £90,000', 'Have it surveyed, £36,000']) expect(page).toContain(part)
     expect(page).not.toMatch(/The Grind|a month|each month/)
   })
-  it('never speaks of a survey as a check on a stranger, whether or not there is haggling, or cash for the deposit', () => {
-    const offers = [1_700_000]
-    for (const cash of [900_000, 100_000]) {
-      for (const patch of [{}, { offers }]) {
-        const page = words(panel(offices(patch), out({ cash })))
-        expect(page.match(/Have it surveyed, £36,000/g)).toHaveLength(1)
-        expect(page).not.toMatch(/Not sure\?|Check first|the firm|official register/)
-      }
+  it('never speaks of a survey as a check on a stranger, and offers one only while the deal could be bought', () => {
+    const offers = [1_700_000] // for a deposit of £300,000
+    for (const [cash, patch, surveys] of [[900_000, {}, 1], [900_000, { offers }, 1], [350_000, { offers }, 1], [350_000, {}, 0], [100_000, { offers }, 0]] as const) {
+      const page = words(panel(offices(patch as Partial<Card>), out({ cash })))
+      expect(page.split('Have it surveyed, £36,000')).toHaveLength(surveys + 1)
+      expect(page).not.toMatch(/Not sure\?|Check first|the firm|official register/)
     }
   })
   it('gives what the survey found, once', () => {
