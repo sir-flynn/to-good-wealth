@@ -10,12 +10,12 @@ const advice = (...others: typeof host[]) => startAdvice(state([host, ...others]
 describe('starting', () => {
   it('takes two', () => expect(advice()).toEqual({ may: false, words: 'Invite a friend or add a bot.' }))
   it('waits for everybody who is still choosing, by name', () => {
-    expect(advice(bea, { ...cal, ready: true })).toEqual({ may: false, words: 'Waiting for Bea to be ready.', without: 'Bea' })
+    expect(advice(bea, { ...cal, ready: true })).toEqual({ may: false, words: 'Waiting for Bea to be ready.', without: { name: 'Bea', ids: ['bea'] } })
     expect(advice(bea, cal)).toEqual({ may: false, words: 'Waiting for Bea and Cal to be ready.' })
   })
   it('lets the host go ahead without them, if that leaves a game', () => {
     expect(advice(bea).without).toBeUndefined()
-    expect(advice(bea, cal, player({ id: 'bot', bot: true, ready: true })).without).toBe('them')
+    expect(advice(bea, cal, player({ id: 'bot', bot: true, ready: true })).without).toEqual({ name: 'them', ids: ['bea', 'cal'] })
   })
   it('never waits for the host to say so, for a bot, or for somebody who has lost their connection', () => {
     expect(advice({ ...bea, bot: true, ready: true })).toEqual({ may: true, words: null })

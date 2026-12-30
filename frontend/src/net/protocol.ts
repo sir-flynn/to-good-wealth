@@ -926,7 +926,7 @@ export type ClientMessage =
   | { type: 'setReady'; ready: boolean } // in the lobby. The host is ready by starting
   | { type: 'addBot' }
   | { type: 'removePlayer'; playerId: string } // host, in the lobby: a bot or another person
-  | { type: 'start'; without?: boolean } // host. Without whoever is not ready, who are taken out as it starts
+  | { type: 'start'; without?: string[] } // host. By id, whoever is not ready and is to be taken out as it starts
   | { type: 'rematch' } // host, phase 'over': back to the lobby with the same players
   | { type: 'pause' } // asks for one, or agrees to one being asked for. With nobody else connected it begins at once
   | { type: 'agreePause' } // nothing, once the question has gone

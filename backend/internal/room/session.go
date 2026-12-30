@@ -1,6 +1,7 @@
 package room
 
 import (
+	"slices"
 	"strconv"
 
 	"github.com/sir-flynn/to-good-wealth/backend/internal/game"
@@ -136,12 +137,18 @@ func (s *Session) Start() error {
 	return s.change(func() error { return fromEngine(s.room.game.Start(s.playerID)) })
 }
 
-// StartWithout takes out everybody who is not ready and starts, all at once, so that nobody can hold up a table by coming back.
-func (s *Session) StartWithout() error {
+// StartWithout takes out everybody who is not ready and starts, all at once, so that nobody can hold up a table by coming back. The host
+// names them, so that somebody who has only just arrived is not taken out unseen.
+func (s *Session) StartWithout(ids []string) error {
 	return s.hostInLobby(func() error {
 		choosing := s.room.game.StillChoosing()
 		if len(s.room.game.State().Players)-len(choosing) < game.MinPlayers {
 			return errTooFew
+		}
+		for _, p := range choosing {
+			if !slices.Contains(ids, p.ID) {
+				return errSomebodyNew
+			}
 		}
 		for _, p := range choosing {
 			if err := s.room.evict(p.ID); err != nil {

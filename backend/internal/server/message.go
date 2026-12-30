@@ -13,16 +13,16 @@ const maxNumber = 1_000_000_000
 
 // inbound holds the fields of every ClientMessage in protocol.ts.
 type inbound struct {
-	Type     string `json:"type"`
-	Name     string `json:"name"`
-	Code     string `json:"code"`
-	Token    string `json:"token"`
-	DreamID  string `json:"dreamId"`
-	Piece    string `json:"piece"`
-	Colour   string `json:"colour"`
-	PlayerID string `json:"playerId"`
-	Ready    bool   `json:"ready"`
-	Without  bool   `json:"without"`
+	Type     string   `json:"type"`
+	Name     string   `json:"name"`
+	Code     string   `json:"code"`
+	Token    string   `json:"token"`
+	DreamID  string   `json:"dreamId"`
+	Piece    string   `json:"piece"`
+	Colour   string   `json:"colour"`
+	PlayerID string   `json:"playerId"`
+	Ready    bool     `json:"ready"`
+	Without  []string `json:"without"`
 	game.Action
 }
 

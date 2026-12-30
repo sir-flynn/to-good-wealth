@@ -43,7 +43,7 @@ STATIC_DIR=../frontend/dist go run ./cmd/server
 - What came of a bot's answer, in public or while famous, stays up for 4 s, or 2.5 s with three or more bots. Its other moves follow on sooner.
 - Anybody may ask for a pause (`room/pause.go`). It begins once every connected person has agreed, and until then the game goes on. Bots and
   anybody disconnected have no say. It stops every clock and every automatic move, and what was being waited for has as long left afterwards as it had
-  before. Anybody may end it, and it ends by itself after 30 minutes. An empty room is kept until then, and only then starts its 10 minutes. Nobody
+  before. Anybody may end it, and it ends by itself after 30 minutes. An empty room is kept until then, and only then starts its 10 minutes, unless its creator's address is at its limit and wants another game: then it may go after 5. Nobody
   answering within a minute counts as no, and somebody turned down has to wait two minutes to ask again.
 - A room with nobody connected stops and keeps its seats, then closes after 10 minutes, or after an hour in which no human does
   anything. When every room is taken, the lobby or finished game abandoned longest (at least a minute) makes way for a new one.

@@ -36,10 +36,10 @@ function HostBar({ state }: { state: GameState }) {
             onClick={() => {
               audio.play('ui-confirm')
               sendHeldChoices()
-              send({ type: 'start', without: true })
+              send({ type: 'start', without: without.ids })
             }}
           >
-            Start without {without}
+            Start without {without.name}
           </button>
         )}
         <button
