@@ -18,7 +18,7 @@ test('says how long the game has to run, and who is holding it up', () => {
 
 const fame = { reputation: 40, style: 'builder' as const, name: 'The builder', about: '', why: '', since: 5, past: [] }
 
-test('says that people know somebody once, and until their first card if it was their dream that did it', () => {
+test('says that people know somebody once, and once more on the turn after their dream', () => {
   const rolling = (turnNo: number) => state([], { phase: 'roll', turnNo })
   const known = player({ ring: 'outer', escapedTurn: 5, fame })
   expect([5, 7, 9].map((turn) => justKnown(rolling(turn), known))).toEqual([true, false, false])
@@ -28,6 +28,9 @@ test('says that people know somebody once, and until their first card if it was 
   const bought = player({ ring: 'outer', escapedTurn: 2, dreamTurn: 5, fame })
   expect(justKnown(rolling(7), bought)).toBe(true)
   expect(isCrowded(rolling(7), bought)).toBe(true)
+  expect(justKnown(rolling(7), { ...bought, rolled: 5 })).toBe(true) // bought on a card, after a roll
+  expect(justKnown(rolling(5), { ...bought, rolled: 3 })).toBe(false) // bought from afar, which is news enough for one turn
+  for (const now of [justKnown, isCrowded]) expect(now(rolling(9), { ...bought, rolled: 7 })).toBe(false) // an ordinary landing came between
   const past = [{ turn: 7, title: '', change: 1, lesson: '' }]
   expect(justKnown(rolling(9), { ...bought, fame: { ...fame, past } })).toBe(false)
   expect(justKnown(rolling(9), player())).toBe(false)
