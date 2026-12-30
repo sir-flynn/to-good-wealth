@@ -41,6 +41,12 @@ function firstProblem(state: GameState, me: Player): Fact[] {
   return next && whenNext(state, me) ? [{ figure: `${next.in}`, words: `turns to your first problem: ${named(next)}${next.cost ? `, ${shortMoney(next.cost)}` : ''}.` }] : []
 }
 
+/** Where a player stands, to follow their points. Nobody is told while the standings are sealed. */
+function inPlace(state: GameState, me: Player): string {
+  const place = placeOf(state, me.id)
+  return place && `, ${place}`
+}
+
 /** For whoever has just won their dream: where they stand, what they can still earn, what is safe and how long there is. */
 export function forTheBuyer(state: GameState, me: Player): Fact[] {
   const mine = scoreOf(state, me.id)
@@ -48,7 +54,7 @@ export function forTheBuyer(state: GameState, me: Player): Fact[] {
   const rival = state.scores?.find(({ playerId }) => playerId !== me.id)
   const worth = state.closing?.worth
   return [
-    { figure: `${mine.total}`, words: `points, ${placeOf(state, me.id)}${rival ? `. ${rival.name} has ${rival.total}` : ''}.` },
+    { figure: `${mine.total}`, words: `points${inPlace(state, me)}${rival ? `. ${rival.name} has ${rival.total}` : ''}.` },
     reputation(mine.reputation, me),
     ...(worth && mine.stamps > 0 ? [{ figure: `${mine.stamps}`, words: `for stamps, ${worth.stamp} each. These are safe.` }] : []),
     ...carriesOn(state, me),
@@ -104,7 +110,7 @@ export function forTheRest(state: GameState, me: Player, buyer: Player): Fact[] 
   const [mine, theirs] = [scoreOf(state, me.id), scoreOf(state, buyer.id)]
   const turns = turnsLeft(state, me)
   return [
-    ...(mine && theirs ? [{ figure: `${theirs.total}`, words: `points for ${buyer.name}. You have ${mine.total}, ${placeOf(state, me.id)}.` }, ...newlyKnown(buyer)] : []),
+    ...(mine && theirs ? [{ figure: `${theirs.total}`, words: `points for ${buyer.name}. You have ${mine.total}${inPlace(state, me)}.` }, ...newlyKnown(buyer)] : []),
     ...nextStep(state, me, turns),
     ...(me.ring === 'outer' ? carriesOn(state, me) : []),
     ...timeLeft(state, me),
@@ -116,7 +122,7 @@ export function forTheTable(state: GameState, me: Player): Fact[] {
   const mine = scoreOf(state, me.id)
   const dream = scoreOf(state, me.id)?.dreamWorth
   return [
-    ...(mine ? [{ figure: `${mine.total}`, words: `points so far, ${placeOf(state, me.id)}.` }] : []),
+    ...(mine ? [{ figure: `${mine.total}`, words: `points so far${inPlace(state, me)}.` }] : []),
     ...nextStep(state, me, turnsLeft(state, me)),
     ...(me.ring === 'inner' && dream ? [{ figure: `${dream}`, words: 'for a dream. They can all still be bought.' }] : []),
     ...carriesOn(state, me),

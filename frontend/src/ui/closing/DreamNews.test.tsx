@@ -34,6 +34,13 @@ it('tells the buyer they won it, then the new goal, what still counts and how lo
   expect(page).not.toContain('Continue')
 })
 
+it('leaves out the place of a buyer while the standings are sealed', () => {
+  const sealed = game(saver)
+  const page = panel({ ...sealed, closing: { ...sealed.closing!, left: 2, sealed: true }, scores: [sealed.scores![0]] }, buyer)
+  expect(page).toContain('154 points.')
+  expect(page).not.toContain('points,')
+})
+
 it('tells everybody else the game goes on, and the best thing they can still do', () => {
   const page = panel(game(grinder), grinder)
   for (const words of ['Bea won their dream', 'The game goes on.', '154 points for Bea. You have 15, 2nd of 2.', '11 rounds left', '20 for leaving The Grind. You need another £1,001 a month.', '10 for walking out instead, once 5 rounds are left.', '3 for each new stamp.']) expect(page).toContain(words)
