@@ -24,7 +24,7 @@ func (p *Player) startMissing() {
 	p.Missed = &Missed{Offers: []string{}, Before: p.Cash, After: p.Cash}
 }
 
-func (m *Missed) any() bool { return m.Turns > 0 || len(m.Offers) > 0 }
+func (m *Missed) any() bool { return m.Turns > 0 || len(m.Offers) > 0 || len(m.Settled) > 0 }
 
 // PlayFor makes the neutral move for a person who is not making their own. If they are away, it is noted for when they are back.
 func (g *Game) PlayFor(id string) error {
@@ -32,7 +32,10 @@ func (g *Game) PlayFor(id string) error {
 	if p == nil {
 		return g.Apply(id, action)
 	}
-	missed, rolled, offer := p.Missed, p.Rolled, ""
+	missed, rolled, offer, suer := p.Missed, p.Rolled, "", ""
+	if s := g.caseToAnswer(p); s != nil && action.Type == "plead" {
+		suer = g.player(s.FromID).Name
+	}
 	if action.Type == "done" {
 		offer = g.offered(p)
 	}
@@ -48,6 +51,9 @@ func (g *Game) PlayFor(id string) error {
 	}
 	if offer != "" {
 		missed.Offers = append(missed.Offers, offer)
+	}
+	if suer != "" {
+		missed.Settled = append(missed.Settled, suer)
 	}
 	return nil
 }

@@ -25,9 +25,13 @@ func (g *Game) roll(p *Player, count int) error {
 		}
 		return refuse("roll between %d and %d dice this turn", low, high)
 	}
+	if g.caseToAnswer(p) != nil {
+		return refuse("answer the case first, and then you can roll")
+	}
 	if p.BoostTurns > 0 {
 		p.BoostTurns--
 	}
+	g.passGrounds(p)
 	g.passOnQuote(p)
 	dice, total := make([]int, count), 0
 	for i := range dice {

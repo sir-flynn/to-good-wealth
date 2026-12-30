@@ -205,6 +205,8 @@ type Missed struct {
 	Offers []string `json:"offers"` // passed on for them, by title
 	Before int      `json:"before"` // their cash when they left
 	After  int      `json:"after"`  // and when they came back
+
+	Settled []string `json:"settled,omitempty"` // who took them to court, for each case that was settled for them
 }
 
 type Player struct {

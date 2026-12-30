@@ -138,6 +138,7 @@ func (g *Game) outerPayday(p *Player) int {
 	_, because := owesGuests(g, p)
 	g.worldTakes(p, cut, because)
 	g.log(p.ID, fmt.Sprintf("Payday for %s: %s.", p.Name, pounds(flow-cut)))
+	g.collect(p)
 	g.monthInHotel(p)
 	g.monthTogether(p)
 	return flow - cut

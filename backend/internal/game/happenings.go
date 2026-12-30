@@ -22,9 +22,9 @@ const (
 	saysStakeBought   = "stake-bought"   // Space, Amount
 	saysStayed        = "stayed"         // OtherID is the owner, or nobody in a hotel of one's own; Space, Amount
 	saysSold          = "sold"           // Amount; Result is buyer, quick or freshStart
-	saysHarmed        = "harmed"         // OtherID lost Amount; Result is the kind of grounds
+	saysHarmed        = "harmed"         // OtherID lost Amount; Result is the kind of grounds. The holding and its plot are theirs
 	saysSuitServed    = "suit-served"    // OtherID, Ref
-	saysSuitAnswered  = "suit-answered"  // OtherID, Ref; Result is settled, sorry or fight
+	saysSuitAnswered  = "suit-answered"  // by PlayerID, whom OtherID sued; Ref; Result is settled, sorry or fight
 	saysSuitHeard     = "suit-heard"     // OtherID, Ref, Amount; Result is won or lost
 	saysGiftSent      = "gift-sent"      // OtherID, Ref; Result is which gift
 	saysGiftOpened    = "gift-opened"    // the same, with whose garden in HoldingID

@@ -30,6 +30,7 @@ func (g *Game) takeStock(playerID string) {
 			p.Next = g.next(p, p.Relying)
 		}
 	}
+	g.priceCourt()
 	g.markDown()
 	g.countDown()
 	g.keepScore()
@@ -154,6 +155,7 @@ func (g *Game) handOver(index int, begun bool) {
 			g.reviewCredit(p)
 			g.escapeIfFree(p)
 			g.overnight(p)
+			g.attendCourt(p)
 			p.Style, _ = p.image()
 			return
 		}

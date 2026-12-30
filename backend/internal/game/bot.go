@@ -5,6 +5,9 @@ func (g *Game) IdleAction(id string) Action {
 	switch g.state.Phase {
 	case phaseRoll:
 		if p := g.player(id); p != nil && p.Ring == ringOuter {
+			if s := g.caseToAnswer(p); s != nil {
+				return Action{Type: "plead", Ref: s.ID, Option: pleadSilent}
+			}
 			return Action{Type: "roll", Dice: 2}
 		}
 		return Action{Type: "roll", Dice: 1}

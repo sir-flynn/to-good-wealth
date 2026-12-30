@@ -126,6 +126,7 @@ func (p *Player) dreamOrder() int {
 
 func (g *Game) finish() {
 	s := &g.state
+	g.hearTheRest()
 	for _, p := range s.Players {
 		g.comeClean(p)
 	}

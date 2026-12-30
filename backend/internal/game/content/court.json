@@ -1,35 +1,206 @@
 {
   "grounds": {
-    "works": ["{name} did the work next door on the cheap, and your guests got the dust."],
-    "staff": ["{name} hired your best people, in one lunch."],
-    "stay": ["{name} let the hotel run down, and you had the room with the bucket."],
-    "unpaid": ["{name} did not pay the suppliers in full, and you were one of them."]
+    "works": [
+      "{name} did the work next door on the cheap, and you got the dust.",
+      "{name} chose the cheaper builders next door. You got the noise at no extra charge."
+    ],
+    "staff": [
+      "{name} hired your best people, in one lunch.",
+      "{name} needed good people in a hurry, and found them all at yours."
+    ],
+    "stay": [
+      "{name} let the hotel run down, and you had the room with the bucket.",
+      "{name} put off the repairs, and you put down your suitcase in what turned out to be a puddle."
+    ],
+    "unpaid": [
+      "{name} did not pay the suppliers in full, and you were one of them.",
+      "{name} paid the suppliers part of what they were owed. You had been looking forward to the other part."
+    ]
   },
   "evidence": {
     "works": {
-      "everybody": {"victim": ["The scaffolding was up for a month, and across the sign."], "defendant": ["The scaffolding was down by Thursday."]},
-      "victim": {"victim": ["Eleven guests asked for their money back, in writing."], "defendant": ["The visitors' book for that week says 'very restful'."]},
-      "defendant": {"victim": ["The builder's quote says 'noisy' twice, and is signed."], "defendant": ["A letter gave warning in March. The reply says thank you."]}
+      "everybody": {
+        "victim": [
+          "The scaffolding was up for a month, and across the door of the place next to it.",
+          "The drilling began at seven every morning, including the Sunday.",
+          "The dust next door was thick enough for somebody to write 'sorry' in it."
+        ],
+        "defendant": [
+          "The scaffolding was down by Thursday.",
+          "The builders stopped for an hour every time anybody asked.",
+          "The noisy part was done in one afternoon, when nobody was in next door."
+        ]
+      },
+      "victim": {
+        "victim": [
+          "Eleven people asked for their money back, in writing.",
+          "There is a diary of the noise, with times, and a drawing of the drill.",
+          "A cancelled booking gives its reason in one word: 'Hammering.'"
+        ],
+        "defendant": [
+          "Bookings had been falling since long before the builders came.",
+          "The month of the works was the second best of the year.",
+          "One letter says that watching the builders was the best part of the stay."
+        ]
+      },
+      "defendant": {
+        "victim": [
+          "The builder's quote says 'noisy' twice, and is signed.",
+          "A quieter way was offered for a little more, and crossed out.",
+          "A note tells the builders to start early, before anybody next door can ring."
+        ],
+        "defendant": [
+          "A letter gave warning in March. The reply says thank you.",
+          "There is a receipt for dust sheets, all of them for the windows next door.",
+          "The builders were paid extra to finish by four each day."
+        ]
+      }
     },
     "staff": {
-      "everybody": {"victim": ["Six people left on one Friday, in one minibus."], "defendant": ["The jobs were in the paper for a month."]},
-      "victim": {"victim": ["The leaving cards all name the same new office."], "defendant": ["Two of them had already handed in their notice."]},
-      "defendant": {"victim": ["There is a list of names, with ticks."], "defendant": ["All six applied first, and one brought references."]}
+      "everybody": {
+        "victim": [
+          "Three people left on one Friday, in one minibus.",
+          "The new office opened with a banner that said 'Familiar faces'.",
+          "The advertisement for the jobs asked for each of them by nickname."
+        ],
+        "defendant": [
+          "The jobs were in the paper for a month, for anybody to answer.",
+          "Nobody in the old jobs had been given a pay rise for four years.",
+          "The people who left gave a party, and invited both firms."
+        ]
+      },
+      "victim": {
+        "victim": [
+          "The leaving cards all name the same new office.",
+          "One letter of resignation still has the new firm's instructions stapled to it.",
+          "The list of customers was printed the night before they left, twice."
+        ],
+        "defendant": [
+          "Two of them had already handed in their notice.",
+          "The last staff survey came back with one word on it: 'Goodbye.'",
+          "Their replacements started within a week, and are rather better."
+        ]
+      },
+      "defendant": {
+        "victim": [
+          "There is a list of names, with ticks.",
+          "The lunch receipt covers the whole team, with two puddings each.",
+          "A message calls it 'the great borrowing', and is marked urgent."
+        ],
+        "defendant": [
+          "They all applied first, and one brought references.",
+          "The offer letters ask them to give full notice, and underline it.",
+          "A note suggests that they ask for a pay rise where they are first."
+        ]
+      }
     },
     "stay": {
-      "everybody": {"victim": ["The lift has said 'back soon' since spring."], "defendant": ["Everybody else that night asked to stay longer."]},
-      "victim": {"victim": ["There are photographs of the suitcase, before and after."], "defendant": ["The receipt for the suitcase is for a different suitcase."]},
-      "defendant": {"victim": ["The plumber wrote three times. The letters are unopened."], "defendant": ["Another room was offered, and turned down for the view."]}
+      "everybody": {
+        "victim": [
+          "The lift has said 'back soon' since spring.",
+          "The bucket in the corridor has been given its own room number.",
+          "The sign outside has lost so many letters that the post has stopped coming."
+        ],
+        "defendant": [
+          "Everybody else that night asked to stay longer.",
+          "A notice at the door said which rooms were waiting to be mended.",
+          "The night porter offered everybody a dry room, and most of them took one."
+        ]
+      },
+      "victim": {
+        "victim": [
+          "There are photographs of the suitcase, before and after.",
+          "There is a recording of the drip. It keeps perfect time.",
+          "The dry cleaner wrote a letter about the suitcase. It is mostly questions."
+        ],
+        "defendant": [
+          "The receipt for the suitcase is for a different suitcase.",
+          "The postcard sent home says 'Lovely room, slept like a log'.",
+          "A photograph from the way in shows the suitcase already held together with string."
+        ]
+      },
+      "defendant": {
+        "victim": [
+          "The plumber wrote three times. The letters are unopened.",
+          "The repairs book has one entry: 'Buy another bucket.'",
+          "The room had been marked 'do not let', and then the note was moved."
+        ],
+        "defendant": [
+          "Another room was offered, and turned down for the view.",
+          "The roofer had been booked for the very next morning.",
+          "The guest book for that night says 'would come again', and is signed."
+        ]
+      }
     },
     "unpaid": {
-      "everybody": {"victim": ["Forty firms were owed, and forty say so."], "defendant": ["The terms were on the back of every order."]},
-      "victim": {"victim": ["The invoice was sent four times, once with a biscuit."], "defendant": ["The invoice was for a different month."]},
-      "defendant": {"victim": ["The money was there. It is in the minutes."], "defendant": ["Half was offered at once, with a plan for the rest."]}
+      "everybody": {
+        "victim": [
+          "The suppliers were all owed, and they all say so.",
+          "A new carpet was laid in the front office the same week.",
+          "The order was marked urgent. The payment, it turned out, was not."
+        ],
+        "defendant": [
+          "The terms were on the back of every order.",
+          "Every supplier was told the same thing, on the same day, in person.",
+          "Most of the other suppliers took what was offered, and still deliver."
+        ]
+      },
+      "victim": {
+        "victim": [
+          "The invoice was sent four times, once with a biscuit.",
+          "There is a signed delivery note, with 'perfect, thank you' on it.",
+          "A letter promises payment by Friday. It does not say which Friday."
+        ],
+        "defendant": [
+          "The invoice was for a different month.",
+          "Half of the delivery was still in the van.",
+          "The reminders all went to the wrong address, in very neat handwriting."
+        ]
+      },
+      "defendant": {
+        "victim": [
+          "The money was there. It is in the minutes.",
+          "The invoice was found in a drawer marked 'later'.",
+          "A note asks which of the suppliers are least likely to ring."
+        ],
+        "defendant": [
+          "A plan for paying the rest was sent the same day.",
+          "A letter asks for two more months, and offers interest.",
+          "The telephone log shows nine calls to sort it out, and nine messages left."
+        ]
+      }
     }
   },
-  "won": ["The judge finds for whoever brought the case, and asks for the radio to be turned off."],
-  "lost": ["The judge finds no harm that a cup of tea would not have mended."],
-  "settled": ["It was settled on the steps, which are very good steps."],
-  "sorry": ["Somebody said sorry, and paid for the harm. The court was a little disappointed."],
-  "silent": ["There was no answer, so it was settled."]
+  "won": [
+    "The judge finds for {from}, and asks for the radio to be turned off.",
+    "The judge reads everything twice, takes off her glasses and finds for {from}.",
+    "The judge finds for {from}. The gallery, which is one man with a sandwich, agrees.",
+    "It takes nine minutes. The judge finds for {from}, and is back in time for lunch.",
+    "The judge says that people should talk to each other more, and that {to} should pay.",
+    "The judge finds for {from}, and thanks both sides for their handwriting."
+  ],
+  "lost": [
+    "The judge finds no harm that a cup of tea would not have mended, and so finds for {to}.",
+    "The judge finds for {to}, and hands back the folder, which was very well organised.",
+    "The judge says that unlucky is not the same as wrong, and finds for {to}.",
+    "The judge finds for {to}. Everybody shakes hands, some of them twice.",
+    "The judge listens to all of it, including the appendix, and finds for {to}.",
+    "The judge finds for {to}, and asks whether anybody has seen her pen."
+  ],
+  "settled": [
+    "It was settled on the steps, which are very good steps.",
+    "It was settled before the judge had found a pen.",
+    "Two solicitors had a coffee, and it was over.",
+    "It was settled. The court was given the afternoon off, and took it."
+  ],
+  "sorry": [
+    "{to} said sorry, and paid for the harm. The court was a little disappointed.",
+    "{to} wrote a proper apology, by hand, and enclosed the money.",
+    "{to} said sorry without once using the word 'if', and paid for the harm."
+  ],
+  "silent": [
+    "There was no answer, so it was settled.",
+    "The court waited, looked at the clock, and settled it.",
+    "Nobody was in when the letter came, so the court settled it. No offence was taken."
+  ]
 }
