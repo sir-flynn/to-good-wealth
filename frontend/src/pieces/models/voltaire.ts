@@ -15,7 +15,7 @@ export function voltaire(s: Sculpture) {
   bothSides((side) => {
     s.ball('paint', [2.6, 4.2, 9.4], [side * 9.6, 6.4, FRONT_AXLE - 0.8], { around: 8 })
     s.profile('paint', [[-29, 9], [-3, 8], [2, 10.4], [-5, 14.2], [-14, 13.8], [-29, 12.2]], 2, { at: [side * 7.2, 0, 0], bevel: 0.6 })
-    s.box('plaster', [7.4, 0.7, 1], [side * 3.9, 5, 30.6], { radius: 0.25, turn: [0, side * 0.32, 0] })
+    s.box('plaster', [7.4, 0.7, 1], [side * 3.9, 4.9, 29.6], { radius: 0.25, turn: [0, side * 0.32, 0] })
     s.box('dusk', [1.6, 1.4, 20], [side * 10.4, 3, 0.6], { radius: 0.4 })
     s.plan('paint', [[0, 4], [side * 9, -2.8], [side * 9, -5.4], [0, -4]], 0.9, { at: [side * 7.6, 11, -25], turn: [0, 0, side * 0.7], bevel: 0.3 })
     s.wheel(side * 10.9, 5, REAR_AXLE, 5, 4.2)
