@@ -64,8 +64,14 @@ func (g *Game) wrongAnswer(p *Player, a *Publicity) (int, bool) {
 	}
 	byWorth := func(i, j int) int { return g.worthOf(p, i) - g.worthOf(p, j) }
 	best := slices.MaxFunc(all, byWorth)
+	free := 0
+	for _, cost := range a.Costs {
+		if cost == 0 {
+			free++
+		}
+	}
 	all = slices.DeleteFunc(all, func(i int) bool {
-		onlyFree := a.Costs != nil && a.Costs[i] == 0 && !slices.ContainsFunc(all, func(j int) bool { return j != i && a.Costs[j] == 0 })
+		onlyFree := a.Costs != nil && a.Costs[i] == 0 && free == 1
 		return onlyFree || g.worthOf(p, i) >= g.worthOf(p, best)
 	})
 	if len(all) == 0 {

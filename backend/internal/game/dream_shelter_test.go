@@ -73,6 +73,18 @@ func TestTheOnlyFreeAnswerIsNeverCrossedOut(t *testing.T) {
 	}
 }
 
+// Two free answers, the best of them first, used to be taken for one.
+func TestAFreeAnswerCanBeCrossedOutWhenAnotherIsFree(t *testing.T) {
+	g, p := dreamOwner(t, 2, "top-table")
+	g.bringProblem(p, g.relying(p)[0])
+	g.spotlight.hows = []string{conduct, conduct, conduct}
+	g.spotlight.results = []result{{Points: 4}, {Points: 0}, {Points: -8}}
+	at, ok := g.wrongAnswer(p, &Publicity{Answers: []string{"a", "b", "c"}, Costs: []int{0, 100_000, 0}})
+	equal(t, "the worst", ok && at == 2, true)
+	at, ok = g.wrongAnswer(p, &Publicity{Answers: []string{"a", "b", "c"}, Costs: []int{100_000, 100_000, 0}})
+	equal(t, "never the only free one", ok && at == 1, true)
+}
+
 func TestShelterForAName(t *testing.T) {
 	answered := func(g *Game, p *Player, points int) {
 		pressed(g, p)
