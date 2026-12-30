@@ -8,7 +8,7 @@ import { missedKey, useSettled } from './settled'
 /** For a player who dropped out and is back, until they say they have read it or next roll. */
 export function MissedNote({ state, me: { missed } }: { state: GameState; me: Player }) {
   const read = useSettled((settled) => settled.missed)
-  if (!missed || (missed.turns === 0 && missed.offers.length === 0) || read === missedKey(state, missed)) return null
+  if (!missed || (missed.turns === 0 && missed.offers.length === 0 && !missed.settled?.length) || read === missedKey(state, missed)) return null
   return (
     <div>
       <p className={styles.top}>

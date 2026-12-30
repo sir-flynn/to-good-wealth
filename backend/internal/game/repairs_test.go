@@ -63,7 +63,7 @@ func TestMending(t *testing.T) {
 			equal(t, "and says so", out.Paid, tc.cost)
 			equal(t, "pays", flat.Cashflow, tc.pays)
 			equal(t, "run down", flat.RunDown, tc.result == mendingWorse)
-			equal(t, "name", p.jobs.goodName, tc.thoughtWell)
+			equal(t, "name", g.court.unknown[p.ID], tc.thoughtWell)
 			if tc.says == "" {
 				equal(t, "nothing new to show", len(g.state.Happenings), 0)
 			} else {

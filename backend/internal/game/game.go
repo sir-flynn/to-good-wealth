@@ -29,6 +29,7 @@ type Game struct {
 	// lastID numbers cards, holdings, rolls and log entries. It survives a rematch so clients never see a repeat.
 	lastID int
 	told   telling
+	court  courtroom
 }
 
 type decks struct {

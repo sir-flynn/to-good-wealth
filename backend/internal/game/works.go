@@ -17,15 +17,14 @@ const (
 	hireCost = 80  // with a rival's
 	growAdd  = 50
 
-	properRisk    = 20 // percent chance of overrunning
-	cheapRisk     = 50
-	extendRisk    = 10 // more
-	carefulRisk   = 10 // less, for somebody married to a careful person
-	overrunExtra  = 50 // percent of what the work cost
-	worksPaydays  = 2
-	topLevel      = 2
-	mostProper    = 4 // jobs done properly that anybody will remark on
-	unharmedAfter = 3 // rounds before the same person may be harmed again
+	properRisk   = 20 // percent chance of overrunning
+	cheapRisk    = 50
+	extendRisk   = 10 // more
+	carefulRisk  = 10 // less, for somebody married to a careful person
+	overrunExtra = 50 // percent of what the work cost
+	worksPaydays = 2
+	topLevel     = 2
+	mostProper   = 4 // jobs done properly that anybody will remark on
 
 	waysProper = 0
 	waysCheap  = 1
@@ -41,11 +40,9 @@ type worksContent struct {
 
 // jobs is what a player has done up so far, and what it did to others.
 type jobs struct {
-	proper   int            // finished, with nothing cut
-	goodName int            // earned before anybody knew who they were
-	safe     map[string]int // the round from which each player may be harmed again
-	amends   string         // somebody a bot means to send something to
-	mended   []string       // what has needed repair, by title
+	proper int      // finished, with nothing cut
+	amends string   // somebody a bot means to send something to
+	mended []string // what has needed repair, by title
 }
 
 // atWork reports whether the player has builders in. A job that has stopped keeps nobody busy.

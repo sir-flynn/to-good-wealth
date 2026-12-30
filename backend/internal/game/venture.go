@@ -20,10 +20,24 @@ func (g *Game) landVenture(p *Player, space *Space) {
 		owner.pay(fee, fmt.Sprintf("%s's stay, %s", p.Name, space.Label))
 		p.stamp(placeStamp(space.Place))
 		card.Body, card.Cost, card.Taken = content().moments["stay"].Body, fee, true
+		if h := owner.holding(stakeID(p.Pos)); h != nil && h.RunDown {
+			card.Body = g.badNight(p, owner)
+		}
 		g.log(p.ID, fmt.Sprintf("%s stayed at %s and paid %s %s.", p.Name, space.Label, owner.Name, pounds(fee)))
 		g.tell(Happening{Kind: saysStayed, PlayerID: p.ID, OtherID: owner.ID, HoldingID: stakeID(p.Pos), Space: at(p.Pos), Amount: fee})
 	}
 	g.show(p, card)
+}
+
+// badNight is a stay in a hotel that its owner has let run down, and says what it cost besides the bill.
+func (g *Game) badNight(p, owner *Player) string {
+	before := p.Cash
+	g.wrong(groundStay, owner, p, nil)
+	body := "Somebody you know owns a piece of this, and has let it run down. You stay, you pay, and you sleep in your coat."
+	if lost := before - p.Cash; lost > 0 {
+		body += fmt.Sprintf(" The night, and your best suitcase, cost you another %s.", pounds(lost))
+	}
+	return body
 }
 
 func (g *Game) buyStake(p *Player, card *Card) {

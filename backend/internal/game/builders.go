@@ -77,7 +77,7 @@ func (g *Game) finishWorks(p *Player, h *Holding) {
 	h.Level, h.Works = w.Level, nil
 	if !w.Cheap && p.jobs.proper < mostProper {
 		p.jobs.proper++
-		g.regard(p, 1)
+		g.changeName(p, 1)
 	}
 	g.sayOfWorks(p, h, content().works.Done)
 	g.tellOf(p, *h, Happening{Kind: saysWorksDone, Space: h.Space, Level: h.Level})

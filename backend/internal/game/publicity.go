@@ -101,7 +101,8 @@ type owed struct {
 func (g *Game) becomeKnown(p *Player) {
 	style, why := p.image()
 	about := content().publicity.Styles[style]
-	p.Fame = &Fame{Reputation: startReputation - p.markAgainst() + p.jobs.goodName, Style: style, Name: about.Name, About: about.About, Why: why, Since: g.state.TurnNo, Past: []Appearance{}}
+	start := min(topReputation, max(0, startReputation-p.markAgainst()+g.alreadySaid(p)))
+	p.Fame = &Fame{Reputation: start, Style: style, Name: about.Name, About: about.About, Why: why, Since: g.state.TurnNo, Past: []Appearance{}}
 	g.log(p.ID, fmt.Sprintf("People know who %s is now. Reputation starts at %d.", p.Name, p.Fame.Reputation))
 }
 

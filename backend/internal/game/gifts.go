@@ -44,7 +44,6 @@ type kindness struct {
 	again    int             // the first round in which they may send something more
 	thanked  map[string]bool // who has thought better of them for it, which happens once each
 	weekends int             // kept
-	truces   map[string]int  // the round in which each giver may be sued again
 }
 
 // giftOffers is everything a player may send today. What it costs is for them to find: these are the rules.
@@ -268,7 +267,7 @@ func (g *Game) keep(p *Player, gift *Gift) {
 		opened.PlayerID = p.ID
 		g.tell(opened)
 	}
-	g.peace(from, p)
+	g.makePeace(from, p, truceRounds)
 	g.thank(p, from)
 }
 
@@ -281,7 +280,7 @@ func (g *Game) thank(p, from *Player) {
 		from.kindness.thanked = map[string]bool{}
 	}
 	from.kindness.thanked[p.ID] = true
-	g.regard(from, 1)
+	g.changeName(from, 1)
 }
 
 func (g *Game) sendBack(p *Player, gift *Gift) {
@@ -306,21 +305,3 @@ func (g *Game) forgetGiver(id string) {
 		p.Gifts = slices.DeleteFunc(p.Gifts, func(gift Gift) bool { return gift.FromID == id })
 	}
 }
-
-// peace closes whatever one player could hold against another, once they have kept a gift from them.
-func (g *Game) peace(from, to *Player) {
-	for _, ground := range to.Grounds {
-		if ground.ByID == from.ID {
-			g.Confide(from.ID, ground.ID, "")
-			g.Confide(to.ID, ground.ID, "")
-		}
-	}
-	to.Grounds = slices.DeleteFunc(to.Grounds, func(ground Ground) bool { return ground.ByID == from.ID })
-	if to.kindness.truces == nil {
-		to.kindness.truces = map[string]int{}
-	}
-	to.kindness.truces[from.ID] = g.round + truceRounds
-}
-
-// atPeace reports whether a player has kept a gift too lately to take whoever sent it to court.
-func (g *Game) atPeace(p, giver *Player) bool { return g.round < p.kindness.truces[giver.ID] }

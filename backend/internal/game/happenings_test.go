@@ -17,6 +17,18 @@ func latest(t *testing.T, g *Game) Happening {
 	return h
 }
 
+// lastOf finds the latest of one kind, for something that more was told after.
+func lastOf(t *testing.T, g *Game, kind string) Happening {
+	t.Helper()
+	for i := len(g.state.Happenings) - 1; i >= 0; i-- {
+		if h := g.state.Happenings[i]; h.Kind == kind {
+			return h
+		}
+	}
+	t.Fatalf("nobody was told of any %q", kind)
+	return Happening{}
+}
+
 func told(t *testing.T, g *Game, want Happening) {
 	t.Helper()
 	got := latest(t, g)
@@ -253,7 +265,7 @@ func TestMovesStillToComeArePolitelyRefused(t *testing.T) {
 	before := snapshot(t, g)
 	p := current(g)
 	for _, move := range []string{
-		"sue", "forgive", "plead", "buyDream", "callTime", "vote", "goNow", "lastChoice", "carryOn", "stopHere",
+		"buyDream", "callTime", "vote", "goNow", "lastChoice", "carryOn", "stopHere",
 	} {
 		err := g.Apply(p.ID, Action{Type: move})
 		refused(t, err)

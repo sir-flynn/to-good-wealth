@@ -74,6 +74,9 @@ func TestWhatAffairsBring(t *testing.T) {
 		p.casinoWait = 0
 		comfortable(p, 1_000_000) // or a business may have closed
 		g.affairs(p)
+		if kind := g.state.Card.Kind; kind == kindRepair {
+			equal(t, "something to mend", p.holding(g.state.Card.HoldingID) != nil, true)
+		}
 		card := g.state.Card
 		kind := card.Kind
 		if card.Sayso {
@@ -84,7 +87,7 @@ func TestWhatAffairsBring(t *testing.T) {
 			equal(t, "a buyer for something of theirs", p.holding(card.HoldingID) != nil, true)
 		}
 	}
-	for kind, want := range map[string]int{kindDeal: 36, kindCompany: 36, kindMarket: 18, kindCasino: 10} {
+	for kind, want := range map[string]int{kindDeal: 36, kindCompany: 18, kindRepair: 18, kindMarket: 18, kindCasino: 10} {
 		if got := count[kind] * 100 / calls; got < want-3 || got > want+3 {
 			t.Errorf("%s came %d%% of the time, want about %d", kind, got, want)
 		}
@@ -100,14 +103,20 @@ func TestSomebodyWhoOwnsNothingIsOfferedABigDeal(t *testing.T) {
 		g.affairs(p)
 		equal(t, "a big deal", g.state.Card.Sayso, true)
 	}
-	ownHotels(p, 2) // which nobody makes an offer for, and which have no news until they need mending
+	ownHotels(p, 2) // which nobody makes an offer for
+	for i := range p.Holdings {
+		if h := &p.Holdings[i]; h.Kind == kindHotel {
+			h.Cashflow = 20_000
+		}
+	}
 	seen := map[string]bool{}
 	for range 200 {
 		p.casinoWait = 1
 		g.affairs(p)
 		seen[g.state.Card.Kind] = true
 	}
-	equal(t, "nothing but deals", seen[kindMarket] || seen[kindCompany] || seen[kindCasino], false)
+	equal(t, "or repairs", seen[kindRepair], true)
+	equal(t, "and nothing else", seen[kindMarket] || seen[kindCompany] || seen[kindCasino], false)
 }
 
 // There are no loans and no fresh starts in The Good Life, so bad news about a business stops at what its owner has.

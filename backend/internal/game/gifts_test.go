@@ -58,7 +58,7 @@ func TestAWeekendAway(t *testing.T) {
 	equal(t, "a stamp", len(to.Stamps), stamps+1)
 	equal(t, "from there", to.hasStamp(places[0].Name), true)
 	equal(t, "kept", to.Gifts[0].Answered, giftKept)
-	equal(t, "thought of", p.jobs.goodName, 1)
+	equal(t, "thought of", g.court.unknown[p.ID], 1)
 	refused(t, g.Apply(to.ID, Action{Type: "receive", Ref: gift.ID}))
 }
 
@@ -122,7 +122,7 @@ func TestABuilderAndAGarden(t *testing.T) {
 	cafe := to.own("cafe")
 	equal(t, "outside the best of what they own", slices.Equal(cafe.Garden, []string{"swan"}), true)
 	told(t, g, Happening{Kind: saysGiftOpened, PlayerID: to.ID, OtherID: p.ID, HoldingID: cafe.ID, Plot: at(1), Class: "cafe", Ref: id, Result: giftGarden, Shot: shotFree})
-	equal(t, "thanked once for them all", p.jobs.goodName, 1)
+	equal(t, "thanked once for them all", g.court.unknown[p.ID], 1)
 
 	do(t, g, to, Action{Type: "quickSale", HoldingID: cafe.ID})
 	flat := to.own("flat")
@@ -181,7 +181,7 @@ func TestARollSendsBackWhatWasNotOpened(t *testing.T) {
 	must(t, g.PlayFor(to.ID))
 	equal(t, "returned", to.Gifts[0].Answered, giftReturned)
 	equal(t, "no builder", to.Builder, false)
-	equal(t, "and nobody is thanked", p.jobs.goodName, 0)
+	equal(t, "and nobody is thanked", g.court.unknown[p.ID], 0)
 }
 
 func TestKeepingAGiftIsPeace(t *testing.T) {
@@ -189,7 +189,6 @@ func TestKeepingAGiftIsPeace(t *testing.T) {
 	to, third := after(g, p), after(g, after(g, p))
 	to.Grounds = []Ground{{ID: "a", ByID: p.ID}, {ID: "b", ByID: third.ID}}
 	g.Confide(to.ID, "a", "Eleven letters.")
-	g.Confide(p.ID, "a", "One letter.")
 	do(t, g, p, Action{Type: "gift", ToID: to.ID, Option: 2, Ref: "swan"})
 	equal(t, "not until it is kept", len(to.Grounds), 2)
 	ready(g, to)
@@ -209,7 +208,7 @@ func TestKeepingAGiftIsPeace(t *testing.T) {
 	}
 	equal(t, "for three rounds", g.atPeace(to, p), true)
 	equal(t, "one way only", g.atPeace(p, to), false)
-	g.round += truceRounds
+	g.state.TurnNo += truceRounds * len(g.state.Players)
 	equal(t, "and then no longer", g.atPeace(to, p), false)
 }
 
@@ -232,7 +231,7 @@ func TestNoGiftChangesTheLastTwoRounds(t *testing.T) {
 	}
 	g.state.Closing = &Closing{Left: 2, Least: 2, Most: 2}
 	g.thank(p, other)
-	equal(t, "and nobody is better thought of", other.jobs.goodName, 0)
+	equal(t, "and nobody is better thought of", g.court.unknown[other.ID], 0)
 }
 
 // The end can come closer after a weekend has been sent, when the last player leaves The Grind.
@@ -254,7 +253,7 @@ func TestAWeekendOpenedTooLateBringsNoStamp(t *testing.T) {
 	do(t, g, to, Action{Type: "receive", Ref: to.Gifts[0].ID})
 	equal(t, "no stamp", len(to.Stamps), stamps)
 	equal(t, "nor one of their two", to.kindness.weekends, 0)
-	equal(t, "nobody better thought of", p.jobs.goodName, 0)
+	equal(t, "nobody better thought of", g.court.unknown[p.ID], 0)
 	equal(t, "but peace all the same", g.atPeace(to, p) && len(to.Grounds) == 0, true)
 }
 

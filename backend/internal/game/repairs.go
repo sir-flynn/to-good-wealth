@@ -102,7 +102,7 @@ func (g *Game) settleRepair(p *Player, chosen, does int) {
 		g.runDown(p, h)
 		return
 	case does == mendCause && g.mending.deep:
-		g.regard(p, 1)
+		g.changeName(p, 1)
 	case does == mendCause:
 		out.Result = mendingWasted
 	}

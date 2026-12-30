@@ -91,7 +91,7 @@ func TestDoingUpProperly(t *testing.T) {
 	equal(t, "pays", flat.Cashflow, 33_800)
 	equal(t, "is worth", flat.Worth, 130_000+5*7_800)
 	equal(t, "and so does the payday after", p.OuterIncome, income+7_800)
-	equal(t, "well thought of", p.jobs.goodName, 1)
+	equal(t, "well thought of", g.court.unknown[p.ID], 1)
 	told(t, g, Happening{Kind: saysWorksDone, PlayerID: p.ID, HoldingID: flat.ID, Plot: at(0), Class: "flat", Level: 1, Shot: shotAll})
 
 	ready(g, p)
@@ -146,19 +146,21 @@ func TestDoingItForLessNamesWhoItHurts(t *testing.T) {
 	}
 	do(t, g, p, Action{Type: "improve", HoldingID: flat.ID, Option: 1})
 	equal(t, "cheap", flat.Works.Cheap, true)
-	equal(t, "how", latest(t, g).Result, "cheap")
+	equal(t, "how", lastOf(t, g, saysWorksStarted).Result, "cheap")
+	equal(t, "and who it hurt", lastOf(t, g, saysHarmed).OtherID, last.ID)
+	equal(t, "who may sue", len(last.Grounds), 1)
 	flat.Works.risk = 0
 	g.monthOfWorks(p)
 	g.monthOfWorks(p)
 	equal(t, "done", flat.Level, 1)
-	equal(t, "and nobody thinks better of them", p.jobs.goodName, 0)
+	equal(t, "and nobody thinks better of them", g.court.unknown[p.ID], 0)
 
 	ready(g, p)
 	equal(t, "never the same person twice running", flat.Ways[1].Harms.PlayerID, next.ID)
-	p.jobs.safe[next.ID] = g.round + 1
+	g.court.harmed[pair{p.ID, next.ID}] = g.state.TurnNo
 	ready(g, p)
 	equal(t, "with nobody left to hurt, no corner to cut", len(flat.Ways), 1)
-	g.round += unharmedAfter
+	g.state.TurnNo += harmRounds * len(g.state.Players)
 	ready(g, p)
 	equal(t, "until it has been forgotten", flat.Ways[1].Harms.PlayerID, last.ID)
 	next.Ring, last.Ring = ringInner, ringInner
@@ -242,7 +244,10 @@ func TestGrowingABusiness(t *testing.T) {
 	equal(t, "with somebody else's", cafe.Ways[1].Cost, 188_000)
 	equal(t, "whose", cafe.Ways[1].Harms.PlayerID, other.ID)
 	do(t, g, p, Action{Type: "improve", HoldingID: cafe.ID, Option: 1})
-	told(t, g, Happening{Kind: saysGrown, PlayerID: p.ID, HoldingID: cafe.ID, Plot: at(1), Class: "cafe", Amount: 188_000, Shot: shotAll})
+	grown := lastOf(t, g, saysGrown)
+	equal(t, "told of the cafe", grown.HoldingID, cafe.ID)
+	equal(t, "and what it cost", grown.Amount, 188_000)
+	equal(t, "whoever lost their people may sue", len(other.Grounds) == 1 && other.Grounds[0].Kind == groundStaff, true)
 	equal(t, "pays at once", cafe.Cashflow, 352_500)
 	equal(t, "worth half as much again", cafe.Worth, 1_175_000*3/2)
 	equal(t, "no longer a start-up", cafe.Stage, stageGrowing)
@@ -253,7 +258,7 @@ func TestGrowingABusiness(t *testing.T) {
 	equal(t, "more people count on them", p.deeds.enlarged, 2)
 	equal(t, "but it is no reason to call them a builder", p.deeds.grown, 0)
 	other.Holdings = slices.DeleteFunc(other.Holdings, func(h Holding) bool { return h.Kind == kindBusiness })
-	g.round += unharmedAfter
+	g.state.TurnNo += harmRounds * len(g.state.Players)
 	cafe.Level = 0
 	ready(g, p)
 	equal(t, "nor from somebody with no business", len(cafe.Ways), 1)
@@ -329,10 +334,10 @@ func TestPeopleRemarkOnFourJobsAtMost(t *testing.T) {
 		g.monthOfWorks(p)
 		g.monthOfWorks(p)
 	}
-	equal(t, "good name", p.jobs.goodName, mostProper)
+	equal(t, "good name", g.court.unknown[p.ID], mostProper)
 	winDream(g, p)
 	equal(t, "counted on the day they are known", p.Fame.Reputation, startReputation+mostProper)
-	g.regard(p, 1)
+	g.changeName(p, 1)
 	equal(t, "and at once from then on", p.Fame.Reputation, startReputation+mostProper+1)
 }
 

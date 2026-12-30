@@ -211,6 +211,7 @@ export interface Missed {
   offers: string[] // passed on for them, by title
   before: number // their cash when they left
   after: number // and when they came back
+  settled?: string[] // who took them to court, for each case that was settled for them
 }
 
 export interface Player {
