@@ -112,6 +112,45 @@ func TestTaxAddsUpAndIsAnnounced(t *testing.T) {
 	equal(t, "cash", p.Cash, 1_000)
 }
 
+// Five paydays of 190 are under the 1,000 that is free, and a sixth is not.
+func TestAReturnIsAnnouncedOnWhatTheNextPaydayWillBring(t *testing.T) {
+	g := table(t, 2)
+	p := letting(t, g, 1_000)
+	p.Holdings[0].Cashflow = 190
+	p.readPost()
+	for range returnEvery - 1 {
+		equal(t, "announced early", p.Ministry.News == nil, true)
+		g.monthOfTax(p, 0)
+	}
+	equal(t, "to come", p.Ministry.ToCome, 0)
+	if n := p.Ministry.News; n == nil || n.Title != content().tax.Soon.Title {
+		t.Fatalf("announced with %+v", n)
+	}
+	g.monthOfTax(p, 0)
+	equal(t, "due", p.Ministry.Due, 28)
+}
+
+func TestAReturnIsAnnouncedToSomebodyWhoBuysJustBeforeIt(t *testing.T) {
+	g := table(t, 2)
+	p := letting(t, g, 1_000)
+	p.Holdings[0].Cashflow = 10
+	for range returnEvery - 1 {
+		g.monthOfTax(p, 0)
+	}
+	p.readPost()
+	seat := slices.Index(g.state.Players, p)
+	g.beginTurn(seat)
+	equal(t, "nothing expected, nothing said", p.Ministry.News == nil, true)
+	p.Holdings[0].Cashflow = 2_000
+	g.beginTurn(seat)
+	if n := p.Ministry.News; n == nil || n.Title != content().tax.Soon.Title {
+		t.Fatalf("announced with %+v", n)
+	}
+	p.readPost()
+	g.beginTurn(seat)
+	equal(t, "said once", p.Ministry.News == nil, true)
+}
+
 func TestTheReturnWaitsForTheCardOnTheTable(t *testing.T) {
 	g := table(t, 2)
 	p := letting(t, g, 5_000)

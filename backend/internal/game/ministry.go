@@ -133,19 +133,28 @@ func (g *Game) monthOfTax(p *Player, left int) {
 		m.Pot += aside
 		p.pay(-aside, "Set aside for tax")
 	}
-	switch m.DueIn--; {
-	case m.DueIn == 0:
+	if m.DueIn--; m.DueIn == 0 {
 		g.fallDue(p)
-	case m.DueIn == 1 && m.ToCome > 0:
-		m.news(content().tax.Soon)
 	}
+	p.announceReturn()
+}
+
+// announceReturn says that a return is due at the next payday, if that payday is expected to leave some tax to pay. It is asked again at
+// the start of a turn, for somebody who has bought something since the last one.
+func (p *Player) announceReturn() {
+	m := p.Ministry
+	if m == nil || m.DueIn != 1 || m.announced || m.taxOn(m.Untaxed+p.untaxedProfit()) == 0 {
+		return
+	}
+	m.announced = true
+	m.news(content().tax.Soon)
 }
 
 // fallDue closes the year. If enough has been set aside, the return needs no decision and goes by itself.
 func (g *Game) fallDue(p *Player) {
 	m, words := p.Ministry, content().tax
 	due, untaxed := m.ToCome, m.Untaxed
-	m.DueIn, m.ToCome, m.Untaxed = returnEvery, 0, 0
+	m.DueIn, m.ToCome, m.Untaxed, m.announced = returnEvery, 0, 0, false
 	p.post.last, p.post.untaxed = g.state.TurnNo, untaxed
 	switch {
 	case due == 0:

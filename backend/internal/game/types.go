@@ -429,7 +429,8 @@ type Ministry struct {
 	News    *TaxNews    `json:"news,omitempty"` // a letter that wants nothing today, until they next roll
 	Late    *LateReturn `json:"late,omitempty"`
 
-	share int // of what they are paying off in instalments, that goes each payday
+	share     int  // of what they are paying off in instalments, that goes each payday
+	announced bool // whether they have been told that the next return is due
 }
 
 type TaxNews struct {

@@ -98,7 +98,7 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   - Each payday adds what your properties and businesses paid to `untaxed`. The first £1,000 between two returns is free, and the rest is taxed at 20%, or 40% for a GP or an airline pilot. That is `toCome`. It never counts
     against leaving The Grind. Dividends and what a sale makes are not taxed yet.
   - `setAside` (option 1 on, 0 off; on your own turn, roll or card phase) moves what the tax still needs from each payday into `pot`, never more than the payday left. A pot can only pay tax.
-  - A return is due every sixth payday, and announced on the payday before. If the pot covers it, it goes by itself. Otherwise it is asked for once the card you landed on is done, so it never costs anybody
+  - A return is due every sixth payday, and announced on the payday before if the next one is expected to leave some tax to pay, or at the start of a turn if something bought since then changes that. If the pot covers it, it goes by itself. Otherwise it is asked for once the card you landed on is done, so it never costs anybody
     an opportunity. *Send it and pay* uses the pot first. *Send it, and ask for time* is only for somebody who cannot pay it all: the pot goes, and the rest is a loan with the id `tax`, over six paydays at the Bank of Middling's rate plus 4% a year,
     fixed that day. *Deal with it later* costs £100 at once.
   - A late return gets dearer at each payday: £900 of daily fines and 5% of the tax; then £300, or 5% if that is more, and another 5%; then the same again, when the Ministry works the tax out for itself and collects everything, borrowing if it has to.

@@ -161,6 +161,7 @@ func (g *Game) handOver(index int, begun bool) {
 			g.reviewCredit(p)
 			g.escapeIfFree(p)
 			g.firstLetter(p)
+			p.announceReturn()
 			g.overnight(p)
 			g.attendCourt(p)
 			p.Style, _ = p.image()
