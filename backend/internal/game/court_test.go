@@ -612,6 +612,17 @@ func TestLeavingTheTableEndsACase(t *testing.T) {
 	checkInvariants(t, g)
 }
 
+// The round that the table is told is the last for a lawsuit has to be one in which the court still takes it.
+func TestTheLastRoundToSueIsTheOneThatIsSaid(t *testing.T) {
+	g, p, other := courtTable(t, 2)
+	g.wrong(groundWorks, p, other, nil)
+	g.state.Closing = &Closing{Left: lastCases + 2, Total: 11}
+	g.closeRound()
+	equal(t, "said", strings.Contains(g.state.Log[len(g.state.Log)-1].Text, "last round in which anybody can start a lawsuit"), true)
+	turnTo(g, other)
+	do(t, g, other, Action{Type: "sue", Ref: other.Grounds[0].ID})
+}
+
 func TestTheCourtAtTheEndOfTheGame(t *testing.T) {
 	g, p, other := courtTable(t, 2)
 	g.wrong(groundWorks, p, other, nil)
