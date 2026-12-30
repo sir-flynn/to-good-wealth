@@ -643,3 +643,15 @@ test('what only this player may see comes beside the state, and goes when it is 
   tab.game().send({ type: 'leave' })
   expect(tab.game().mine).toBeNull()
 })
+
+test('letters arrive when they are asked for, stay through other news, and never follow anybody to another seat', async () => {
+  const tab = await seatedTab()
+  tab.game().send({ type: 'letters' })
+  expect(FakeWebSocket.latest.sent.at(-1)).toEqual({ type: 'letters' })
+  const letter = { no: 1, round: 2, title: 'A brown envelope', body: 'Tell us.' }
+  FakeWebSocket.latest.deliver({ type: 'letters', letters: [letter] })
+  FakeWebSocket.latest.deliver({ type: 'state', state: { players: [] } as unknown as GameState })
+  expect(tab.game().letters?.letters).toEqual([letter])
+  FakeWebSocket.latest.deliver({ ...joined, playerId: 'p2' })
+  expect(tab.game().letters).toBeNull()
+})

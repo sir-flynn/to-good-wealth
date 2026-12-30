@@ -56,6 +56,7 @@ const (
 type vatQuestion struct {
 	Title   string   `json:"title"`
 	Body    string   `json:"body"`
+	Aside   string   `json:"aside"` // what somebody else says about it, which is no part of the letter
 	Answers []string `json:"answers"`
 	Notes   []string `json:"notes"` // what each would mean, in a few words
 	Results []string `json:"results"`
@@ -248,7 +249,7 @@ func (g *Game) askAboutVAT(p *Player) bool {
 	case v.Turnover > v.Line && p.vatMissed() == 0: // nothing they sell has any VAT on it
 		p.post.last = g.state.TurnNo
 		back := g.registerVAT(p)
-		t.tellOf(content().vat.Zero, "{back}", pounds(back))
+		g.vatNews(p, content().vat.Zero, marks{}, "{back}", pounds(back))
 		p.refresh()
 		return false
 	case v.Turnover > v.Line:
@@ -263,10 +264,6 @@ func (g *Game) askAboutVAT(p *Player) bool {
 		return false
 	}
 	return true
-}
-
-func (t *till) tellOf(m moment, pairs ...string) {
-	t.news = m.letter(pairs...)
 }
 
 func (g *Game) showVAT(p *Player, ask string) {
@@ -295,7 +292,7 @@ func (g *Game) showVAT(p *Player, ask string) {
 	for _, n := range q.Notes {
 		notes = append(notes, fill.Replace(n))
 	}
-	g.show(p, Card{Kind: kindTax, Title: q.Title, Body: fill.Replace(q.Body), VAT: ask, Tax: &Mending{Answers: q.Answers, Costs: costs, Notes: notes}})
+	g.show(p, Card{Kind: kindTax, From: fromMinistry, Title: q.Title, Body: fill.Replace(q.Body), Aside: q.Aside, VAT: ask, Tax: &Mending{Answers: q.Answers, Costs: costs, Notes: notes}})
 }
 
 // settleVAT carries out an answer about VAT. Chosen is what the player pressed, or -1.
@@ -310,6 +307,7 @@ func (g *Game) settleVAT(p *Player, chosen, does int) {
 		t.early = card.VAT == askNear
 		text = strings.ReplaceAll(text, "{back}", pounds(g.registerVAT(p)))
 	case card.VAT == askDue && does == vatDrawer:
+		card.Stamp = stampLate
 		t.late = &LateVAT{Left: latePaydays}
 		g.missVAT(p)
 		g.tell(Happening{Kind: saysTaxLate, PlayerID: p.ID})
@@ -405,10 +403,14 @@ func (g *Game) collectVAT(p *Player, owed, percent int, words moment) {
 	penalty := owed * percent / 100
 	p.till.registered, p.till.late, p.till.split, p.till.owed = true, nil, false, 0
 	p.refresh()
-	p.till.tellOf(words, "{owed}", pounds(owed), "{penalty}", pounds(penalty))
+	g.vatNews(p, words, marks{"", vatFigures(owed, penalty)}, "{owed}", pounds(owed), "{penalty}", pounds(penalty))
 	g.payLateVAT(p, owed+penalty)
 	g.log(p.ID, fmt.Sprintf("The Ministry of Brown Envelopes registered %s for VAT, and asked for %s.", p.Name, pounds(owed+penalty)))
 	g.tell(Happening{Kind: saysVATRegistered, PlayerID: p.ID, Amount: owed + penalty})
+}
+
+func vatFigures(owed, penalty int) *Figures {
+	return &Figures{VAT: owed, Penalty: penalty, Total: owed + penalty}
 }
 
 // payLateVAT takes all of it today or, from somebody who cannot, over time with the rest of their tax. It never pushes anybody under.
@@ -438,8 +440,9 @@ func (g *Game) registerLate(p *Player, how int) error {
 	case how == returnTime && can:
 		return refuse("you can pay it all today, and the Ministry has noticed")
 	}
-	words := content().vat.Righted
+	words, stamp := content().vat.Righted, stampPaid
 	if how == returnTime {
+		stamp = ""
 		words.Body = content().vat.InTime
 	}
 	p.till.registered, p.till.late = true, nil
@@ -449,7 +452,7 @@ func (g *Game) registerLate(p *Player, how int) error {
 	if plan := p.loan(taxLoanID); plan != nil {
 		monthly = plan.Payment
 	}
-	p.till.tellOf(words, "{owed}", pounds(l.Owed), "{penalty}", pounds(l.Penalty), "{monthly}", pounds(monthly))
+	g.vatNews(p, words, marks{stamp, vatFigures(l.Owed, l.Penalty)}, "{owed}", pounds(l.Owed), "{penalty}", pounds(l.Penalty), "{monthly}", pounds(monthly))
 	p.refresh()
 	g.log(p.ID, fmt.Sprintf("%s registered for VAT, a little late.", p.Name))
 	g.tell(Happening{Kind: saysVATRegistered, PlayerID: p.ID, Amount: owed})

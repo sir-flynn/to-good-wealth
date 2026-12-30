@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math/rand/v2"
 	"slices"
+	"strings"
 	"sync"
 	"testing"
 )
@@ -128,6 +129,7 @@ func checkPlayer(t *testing.T, p *Player) {
 	checkCraze(t, p)
 	checkTax(t, p)
 	checkVAT(t, p)
+	checkLetters(t, p)
 	if f := p.Fame; f != nil && (f.Reputation < 0 || f.Reputation > topReputation || f.Past == nil || len(f.Past) > maxAppearances || p.Ring != ringOuter) {
 		t.Fatalf("impossible public life: %+v", f)
 	}
@@ -140,6 +142,19 @@ func checkPlayer(t *testing.T, p *Player) {
 			t.Fatalf("%s has two stamps for %s", p.ID, stamp.Name)
 		}
 		names[stamp.Name] = true
+	}
+}
+
+func checkLetters(t *testing.T, p *Player) {
+	t.Helper()
+	b := p.letterbox
+	if len(b.letters) > mostLetters || len(b.letters)+b.older != b.came {
+		t.Fatalf("%s has %d letters and %d older ones, of %d", p.ID, len(b.letters), b.older, b.came)
+	}
+	for i, l := range b.letters {
+		if l.No != b.older+i+1 || l.Round < 1 || l.Title == "" || l.Body == "" || strings.Contains(l.Body, "{") {
+			t.Fatalf("%s has a bad letter: %+v", p.ID, l)
+		}
 	}
 }
 

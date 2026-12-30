@@ -11,6 +11,7 @@ import { useDreamNews } from '../closing/useDreamNews'
 import { useMoreBelow } from '../common/useMoreBelow'
 import { LegacyNews } from '../craze/LegacyNews'
 import { useLegacyNews } from '../craze/useLegacyNews'
+import { LetterStage } from '../letter/LetterStage'
 import { openDecisions } from '../logic/decisions'
 import { mendingOf } from '../logic/mending'
 import { OpeningStage } from '../opening/OpeningStage'
@@ -79,7 +80,7 @@ export function ActionPanel({ state, me, moving, children }: Props) {
         {stage === 'roll' && mine && <RollStage key={key} me={me} state={state} act={act} busy={busy} />}
         {stage === 'choose' && mine && <ChooseStage state={state} myId={me.id} act={act} busy={busy} />}
         {(stage === 'roll' || stage === 'choose') && !mine && <WatchStage state={state} me={me} />}
-        {stage === 'card' && state.card && <CardStage key={key} card={state.card} state={state} me={me} act={act} busy={busy} />}
+        {stage === 'card' && state.card && (state.card.from ? <LetterStage key={key} card={state.card} state={state} me={me} act={act} busy={busy} /> : <CardStage key={key} card={state.card} state={state} me={me} act={act} busy={busy} />)}
         {stage === 'card' && missed}
       </div>
       {!moving && !pause?.on && !((buyer || started || legacy) && !needed) && <Waiting state={state} myId={me.id} />}

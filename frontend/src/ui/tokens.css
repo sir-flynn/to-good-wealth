@@ -10,6 +10,16 @@
   --quiet: #cdb9d0;
   --line: #5b4377;
 
+  /* A letter from the Ministry: brown ink on paper, and red for its rubber stamp. */
+  --paper: #fbf6ea;
+  --paper-ink: #2b211b;
+  --paper-soft: #6b5544;
+  --paper-line: #d9cbb3;
+  --seal: #3f2413;
+  --seal-pane: #f4e9ef;
+  --envelope: #c08a4e;
+  --stamp: #a3262a;
+
   --krona: 'Krona One', 'Albert Sans Variable', sans-serif;
   --albert: 'Albert Sans Variable', system-ui, sans-serif;
 

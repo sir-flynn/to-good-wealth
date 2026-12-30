@@ -1,0 +1,25 @@
+.news {
+  display: flex;
+  align-items: flex-start;
+}
+
+.news > svg {
+  margin-top: 3px;
+}
+
+.words {
+  flex: 1;
+  min-width: 0;
+}
+
+.words p + p {
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.open {
+  flex: none;
+  min-height: 44px;
+  margin-left: 12px;
+  padding: 6px 12px;
+}

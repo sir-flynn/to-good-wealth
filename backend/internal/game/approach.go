@@ -27,11 +27,12 @@ const (
 
 // approachTruth is what nobody at the table may see until the player has decided. The card carries only clues.
 type approachTruth struct {
-	kind  string
-	back  int // what saying yes brings back
-	signs []Sign
-	wrong string // why a check misled, if it did
-	false bool   // it calls itself the Ministry of Brown Envelopes
+	kind   string
+	back   int // what saying yes brings back
+	signs  []Sign
+	wrong  string // why a check misled, if it did
+	false  bool   // it calls itself the Ministry of Brown Envelopes
+	letter bool   // from the Ministry, or so it says. A real one is kept here too
 }
 
 type oddClue struct {
@@ -76,7 +77,8 @@ func (g *Game) approached(p *Player, buyer Card) bool {
 	}
 	card, truth := g.newApproach(p)
 	if g.falseLetterDue(p) {
-		card, truth = newFalseLetter()
+		g.showFalseLetter(p)
+		return true
 	}
 	g.truth = truth
 	g.show(p, card)
@@ -134,7 +136,7 @@ func (c *Card) undecided() bool {
 func (g *Game) check(p *Player) error {
 	card := g.state.Card
 	switch {
-	case g.state.Phase != phaseCard || !card.undecided() && !card.surveyable():
+	case g.state.Phase != phaseCard || !card.undecided() && !card.surveyable() && !card.doubtful():
 		return refuse("there is nothing to check")
 	case p.ID != g.state.TurnID:
 		return refuse("this one was not offered to you")
@@ -155,12 +157,16 @@ func (g *Game) check(p *Player) error {
 	card.Approach.Check, g.truth = &f, truth
 	p.deeds.checks++
 	p.deeds.vetted++
-	g.log(p.ID, fmt.Sprintf("%s paid %s to have an offer checked: %s.", p.Name, pounds(card.Approach.Fee), card.Title))
+	what := "an offer"
+	if card.doubtful() {
+		what = "a letter"
+	}
+	g.log(p.ID, fmt.Sprintf("%s paid %s to have %s checked: %s.", p.Name, pounds(card.Approach.Fee), what, card.Title))
 	return nil
 }
 
 func (g *Game) lookInto(truth approachTruth) (Finding, approachTruth) {
-	right := g.chance(checkRightPercent)
+	right := truth.letter && !truth.false || g.chance(checkRightPercent) // the Ministry always knows its own letters
 	clean := (truth.kind != approachScam) == right
 	c := pick(g, slices.DeleteFunc(slices.Clone(truth.checks()), func(c checkContent) bool { return c.Clean != clean }))
 	if !right {

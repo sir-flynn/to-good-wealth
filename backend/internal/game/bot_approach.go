@@ -11,10 +11,9 @@ const (
 func (a *Approach) warnings() int {
 	n, c := 0, content().approach
 	for _, clue := range a.Clues {
-		odd := slices.ContainsFunc(c.Clues, func(known clueContent) bool {
+		if slices.ContainsFunc(c.Clues, func(known clueContent) bool {
 			return known.Key == clue.Key && slices.ContainsFunc(known.Odd, func(o oddClue) bool { return o.Text == clue.Text })
-		})
-		if odd || slices.ContainsFunc(c.False.Clues, func(s Sign) bool { return s.Text == clue.Text && s.Note != "" }) {
+		}) {
 			n++
 		}
 	}

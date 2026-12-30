@@ -14,6 +14,7 @@ const (
 	letterReal   = "real"
 	letterRefund = "refund"
 	letterFalse  = "false"
+	letterAsks   = "asks"
 
 	leaflet  = "receipts" // these two come by other names in the content, because they are answered or depend on an answer
 	question = "question"
@@ -68,8 +69,8 @@ func (g *Game) taxLetter(p *Player) bool {
 	case leaflet:
 		p.post.leaflet = g.state.TurnNo
 		due, _ := g.billCost(c.Receipts.Cost)
-		g.show(p, Card{Kind: kindTax, Title: c.Receipts.Title, Body: c.Receipts.Body, Tax: &Mending{Answers: c.Receipts.Answers, Costs: []int{due, 0}}})
-		g.tell(Happening{Kind: saysTaxLetter, PlayerID: p.ID, Result: letterReal})
+		g.truth = approachTruth{letter: true}
+		g.showDoubtful(p, c.Receipts.Title, c.Receipts.Body, c.Receipts.Answers, due)
 	case question:
 		body, cost := c.Question.Bad, c.Question.Lost
 		if p.post.kept {
@@ -90,7 +91,7 @@ func (g *Game) openLetter(p *Player, l taxLetter) {
 	}
 	p.pay(amount, l.Title)
 	g.log(p.ID, fmt.Sprintf("The Ministry of Brown Envelopes sent %s %s.", p.Name, pounds(amount)))
-	g.show(p, Card{Kind: kindTax, Title: l.Title, Body: strings.ReplaceAll(l.Owed, "{cash}", pounds(amount)), Gain: amount})
+	g.show(p, Card{Kind: kindTax, From: fromMinistry, Title: l.Title, Body: strings.ReplaceAll(l.Owed, "{cash}", pounds(amount)), Gain: amount})
 	g.tell(Happening{Kind: saysTaxLetter, PlayerID: p.ID, Result: letterRefund, Amount: amount})
 }
 
@@ -100,7 +101,7 @@ func (g *Game) taxDemand(p *Player, title, body string, cost int) {
 	g.log(p.ID, fmt.Sprintf("%s paid the Ministry of Brown Envelopes %s.", p.Name, pounds(due)))
 	g.noteSaving(p, saved, "bill")
 	g.charge(p, due, title)
-	g.show(p, Card{Kind: kindTax, Title: title, Body: body, Cost: due, Saved: saved})
+	g.show(p, Card{Kind: kindTax, From: fromMinistry, Stamp: stampPaid, Title: title, Body: body, Cost: due, Saved: saved})
 	g.tell(Happening{Kind: saysTaxLetter, PlayerID: p.ID, Result: letterReal, Amount: due})
 }
 
@@ -116,16 +117,32 @@ func (g *Game) settleReceipts(p *Player, chosen, does int) {
 	}
 }
 
-// falseLetter is a stranger who borrows the name of the Ministry. Its clues are always the same, and the spelling is only one of them.
+// showDoubtful puts a letter on the table that could be false. A real leaflet and a false letter both come this way and look the same in
+// everything that is sent, so that only their words can give one away.
+func (g *Game) showDoubtful(p *Player, title, body string, answers []string, cost int) {
+	g.show(p, Card{
+		Kind: kindTax, From: fromMinistry, Title: title, Body: body, Tax: &Mending{Answers: answers, Costs: []int{cost, 0}},
+		Approach: &Approach{Fee: content().approach.False.Check, Clues: []Clue{}},
+	})
+	g.tell(Happening{Kind: saysTaxLetter, PlayerID: p.ID, Result: letterAsks})
+}
+
+// doubtful is whether the card is a letter that can still be checked.
+func (c *Card) doubtful() bool { return c.Kind == kindTax && c.Approach != nil && c.Tax.waits() }
+
+// misspelt is what anybody could notice about a letter by reading its name. Bots do.
+func (c *Card) misspelt() bool { return c.doubtful() && c.Title == content().approach.False.Title }
+
+// falseLetter is a stranger who borrows the name and the seal of the Ministry. Its signs are always the same, and all in its words.
 type falseLetter struct {
-	Title  string         `json:"title"`
-	Body   string         `json:"body"`
-	Pays   int            `json:"pays"`
-	Fee    int            `json:"fee"`
-	Check  int            `json:"check"`
-	Clues  []Sign         `json:"clues"` // the ones with a note are warning signs
-	Checks []checkContent `json:"checks"`
-	Ending moment         `json:"ending"`
+	Title   string         `json:"title"`
+	Body    string         `json:"body"`
+	Answers []string       `json:"answers"`
+	Fee     int            `json:"fee"`
+	Check   int            `json:"check"`
+	Signs   []Sign         `json:"signs"`
+	Checks  []checkContent `json:"checks"`
+	Ending  moment         `json:"ending"`
 }
 
 // falseLetterDue is whether the stranger at the market pretends to be the Ministry. It has to have written first, or there would be
@@ -138,21 +155,27 @@ func (g *Game) falseLetterDue(p *Player) bool {
 	return true
 }
 
-func newFalseLetter() (Card, approachTruth) {
+func (g *Game) showFalseLetter(p *Player) {
 	f := content().approach.False
-	a := &Approach{Pays: f.Pays, Fee: f.Check, Clues: []Clue{}}
-	truth := approachTruth{kind: approachScam, signs: []Sign{}, false: true}
-	for _, s := range f.Clues {
-		a.Clues = append(a.Clues, Clue{Key: s.Key, Text: s.Text})
-		if s.Note != "" {
-			truth.signs = append(truth.signs, s)
-		}
+	g.truth = approachTruth{kind: approachScam, signs: slices.Clone(f.Signs), false: true, letter: true}
+	g.showDoubtful(p, f.Title, f.Body, f.Answers, f.Fee)
+}
+
+// settleFalse is the answer to a false letter, which comes out for what it was.
+func (g *Game) settleFalse(p *Player, chosen, does int) {
+	card := g.state.Card
+	paid := card.Tax.Costs[does]
+	card.Cost, card.Taken = card.Tax.Costs[receiptsKept], does == receiptsKept
+	p.pay(-paid, card.Title)
+	if card.Taken {
+		p.deeds.trust(card)
 	}
-	return Card{Kind: kindApproach, Title: f.Title, Body: f.Body, Cost: f.Fee, Approach: a}, truth
+	g.unmask(p, card.Taken)
+	card.Tax.Outcome = &MendingOutcome{Chosen: chosen, Result: "kept", Text: card.Approach.Reveal.Body, Paid: paid}
 }
 
 func (t approachTruth) checks() []checkContent {
-	if t.false {
+	if t.letter {
 		return content().approach.False.Checks
 	}
 	return content().approach.Checks

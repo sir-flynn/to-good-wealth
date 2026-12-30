@@ -84,14 +84,27 @@ func (g *Game) monthHidden(p *Player) {
 			body = c.Named
 		}
 		change := g.changeName(p, -h.LaterPoints)
-		t.news(moment{Title: c.Found.Title, Body: body + offTheirName(change)}, h.pairs()...)
+		g.outerNews(p, moment{Title: c.Found.Title, Body: body + offTheirName(change)}, marks{"", h.figures()}, h.pairs()...)
 		if h.Named {
 			g.tell(Happening{Kind: saysTaxNamed, PlayerID: p.ID, Amount: h.Tax})
 		}
 		g.log(p.ID, fmt.Sprintf("The Ministry of Brown Envelopes found what %s had not told it. Reputation %+d.", p.Name, change))
 	case g.chance(percent):
-		t.asking = true
+		g.askHidden(p)
 	}
+}
+
+// askHidden sends a private letter to somebody with something hidden, once.
+func (g *Game) askHidden(p *Player) {
+	if t := p.taxes(); p.hides() && !t.asking {
+		t.asking = true
+		h := g.reckon(p)
+		g.fileNews(p, content().advice.Asked.letter("{tax}", pounds(h.Tax)).with(marks{"", &Figures{Tax: h.Tax}}))
+	}
+}
+
+func (h Hidden) figures() *Figures {
+	return &Figures{Tax: h.Tax, Interest: h.Interest, Penalty: h.Penalty, Total: h.Total}
 }
 
 // foundOut takes the whole of it, and leaves a player's name to whoever asked.
@@ -136,7 +149,7 @@ func (g *Game) tellMinistry(p *Player) error {
 	}
 	g.log(p.ID, fmt.Sprintf("%s wrote to the Ministry of Brown Envelopes, before it had to come and see.%s", p.Name, said))
 	g.payMinistry(p, h.Total)
-	p.Taxes.news(moment{Title: c.Told.Title, Body: body}, h.pairs()...)
+	g.outerNews(p, moment{Title: c.Told.Title, Body: body}, marks{"", h.figures()}, h.pairs()...)
 	return nil
 }
 

@@ -57,6 +57,7 @@ Every lesson is a decision with your own money on the table. Afterwards, the gam
 | **The stock market** | Hold, sell or buy more | A headline moves the price. The figures under it matter more |
 | **Haggling** | How low to offer | Everything has a lowest price, and pushing too hard can lose it |
 | **Scams** | Trust a stranger, or check first | One warning sign settles nothing. Several do |
+| **Letters about tax** | Pay, ask for time, or bin a false one | A seal can be copied. Read the words |
 | **Insurance** | Which risks to cover | What you could pay for yourself may not need a policy |
 | **Interest rates** | Fix, or stay variable | What a forecast is worth, and what certainty costs |
 | **Borrowing** | How much, and from whom | A loan you cannot carry each month is paid for out of your savings, while they last |

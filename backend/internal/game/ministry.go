@@ -95,9 +95,6 @@ type taxContent struct {
 	} `json:"question"`
 }
 
-// news writes a letter that wants nothing today. The pairs fill its gaps.
-func (m *Ministry) news(w moment, pairs ...string) { m.News = w.letter(pairs...) }
-
 // letter is one with its gaps filled by the pairs.
 func (w moment) letter(pairs ...string) *TaxNews {
 	return &TaxNews{Title: w.Title, Body: strings.NewReplacer(pairs...).Replace(w.Body)}
@@ -125,7 +122,7 @@ func (g *Game) firstLetter(p *Player) {
 		rate = facts.HigherRate.Value
 	}
 	p.Ministry = &Ministry{Free: facts.Allowance.Value, Rate: rate, DueIn: returnEvery}
-	p.Ministry.news(content().tax.First)
+	g.taxNews(p, content().tax.First, marks{})
 	p.post.last = g.state.TurnNo
 	g.tell(Happening{Kind: saysTaxLetter, PlayerID: p.ID, Result: letterReal})
 }
@@ -182,18 +179,18 @@ func (g *Game) monthOfTax(p *Player, left int) {
 	if m.DueIn--; m.DueIn == 0 {
 		g.fallDue(p)
 	}
-	p.announceReturn()
+	g.announceReturn(p)
 }
 
 // announceReturn says that a return is due at the next payday, if that payday is expected to leave some tax to pay. It is asked again at
 // the start of a turn, for somebody who has bought something since the last one.
-func (p *Player) announceReturn() {
+func (g *Game) announceReturn(p *Player) {
 	m := p.Ministry
 	if m == nil || m.DueIn != 1 || m.announced || m.taxOn(m.Untaxed+p.untaxedProfit()) == 0 {
 		return
 	}
 	m.announced = true
-	m.news(content().tax.Soon)
+	g.taxNews(p, content().tax.Soon, marks{})
 }
 
 // fallDue closes the year. If enough has been set aside, the return needs no decision and goes by itself.
@@ -205,11 +202,11 @@ func (g *Game) fallDue(p *Player) {
 	switch {
 	case due == 0:
 		if untaxed > 0 {
-			m.news(words.Nothing, "{profit}", pounds(untaxed), "{free}", pounds(m.Free))
+			g.taxNews(p, words.Nothing, marks{}, "{profit}", pounds(untaxed), "{free}", pounds(m.Free))
 		}
 	case m.Pot >= due:
 		m.Pot -= due
-		m.news(words.Itself, "{tax}", pounds(due))
+		g.taxNews(p, words.Itself, marks{stampPaid, &Figures{Tax: due}}, "{tax}", pounds(due))
 		g.logTax(p, due)
 	default:
 		m.Due = due

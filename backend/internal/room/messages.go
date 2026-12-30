@@ -20,6 +20,12 @@ type stateMessage struct {
 	Mine  *game.Mine  `json:"mine,omitempty"` // added by withMine
 }
 
+// lettersMessage answers "letters", which a player sends to read theirs again. It goes to nobody else.
+type lettersMessage struct {
+	Type string `json:"type"`
+	game.Letters
+}
+
 // withMine adds one seat's own part to a state encoded once for everybody. The shared bytes are left as they were.
 func withMine(shared []byte, mine *game.Mine) []byte {
 	if mine == nil {

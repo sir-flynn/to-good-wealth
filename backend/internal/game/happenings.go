@@ -45,7 +45,7 @@ const (
 	saysSealed        = "sealed"         //
 	saysLastRound     = "last-round"     //
 	saysLastDay       = "last-day"       // the game is over
-	saysTaxLetter     = "tax-letter"     // Result is real, refund or, once it has been found out, false; Amount for the first two
+	saysTaxLetter     = "tax-letter"     // Result is real, refund, asks for one that nobody has vouched for or, once it has been found out, false; Amount for the first two
 	saysTaxLate       = "tax-late"       //
 	saysTaxPaid       = "tax-paid"       // Amount
 	saysVATRegistered = "vat-registered" // Amount is what it cost to have left it late, if they did

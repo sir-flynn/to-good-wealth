@@ -131,6 +131,14 @@ func (d *deeds) covered(kind string) {
 	d.insuredFirm = d.insuredFirm || kind == planBusiness
 }
 
+// trust notes that somebody took a stranger at their word.
+func (d *deeds) trust(card *Card) {
+	if card.Approach.Check == nil {
+		d.risks += 2
+		d.trusted++
+	}
+}
+
 // saidYes notes what taking up the card on the table says about somebody.
 func (p *Player) saidYes(card *Card) {
 	d := &p.deeds
@@ -156,10 +164,7 @@ func (p *Player) saidYes(card *Card) {
 			d.grown++
 		}
 	case kindApproach:
-		if card.Approach.Check == nil {
-			d.risks += 2
-			d.trusted++
-		}
+		d.trust(card)
 	}
 }
 
