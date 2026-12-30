@@ -39,6 +39,9 @@ func (c *conn) handle(data []byte) error {
 	case "removePlayer":
 		return c.session.RemovePlayer(m.PlayerID)
 	case "start":
+		if m.Without {
+			return c.session.StartWithout()
+		}
 		return c.session.Start()
 	case "rematch":
 		return c.session.Rematch()

@@ -7,7 +7,7 @@ our own; never use another game's names or copy its text.
 All money is whole pounds (integers). Prices are game values, not real quotes. 2-6 players, bots allowed (1 human + 1 bot is fine).
 
 ## Setup
-The host can start once every other person has said they are ready. Bots always are, and nobody waits for somebody who has lost their connection. A rematch asks again.
+The host can start once every other person has said they are ready. Bots always are, and nobody waits for somebody who has lost their connection. The host may also start without whoever is not ready, which takes them out. A rematch asks again.
 Players pick a dream from a catalogue of 31 (shared dreams allowed), a playing piece (repeats allowed) and a colour (unique) in the lobby. On start, each gets a random profession (no duplicates
 until the deck runs out), its cash savings and its loans. A job that pays more than £4,000 a month
 starts with £1 extra in savings for each £1 above that, on the first day only: a vet has £300 more, a pilot £5,200. Turn order is random. Everyone starts at inner space 0.
@@ -41,7 +41,7 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   On your own turn, before rolling, `invest` and `divest` buy and sell any quantity at today's price.
   After 4-7 reports (fewer for two of the first three) the story ends and a new company takes its place. A sound one is bought for 2-3 times its price 55% of the time, for a
   fair price 30% and goes bust 15%; for a shaky one it is 15%, 25% and 60%. Holders are paid, or lose the lot, and `endings` shows
-  each player what holding or selling early was worth. A holder is told until they next roll for themselves, however many turns they miss first. Leaving The Grind sells any stake at today's price.
+  each player what holding or selling early was worth. A holder is told until they next roll for themselves, however many turns they miss first. The last three are kept. Leaving The Grind sells any stake at today's price.
 - **Insurance**: on passing the payday on space 8, a player gets a quote for one plan (income, business, home, gadgets or pet) of a kind they
   are not already covered for. It stands until they roll; `insure` takes it. Cover starts at the next payday and lasts six, which is exactly two laps, so
   where a player stands when they buy makes no difference. The premium is a monthly expense, so it can hold a player back from The Good Life;

@@ -41,11 +41,11 @@ func (g *Game) Start(by string) error {
 	if by == "" || by != g.state.HostID {
 		return refuse("only the host can start the game")
 	}
-	if len(g.state.Players) < minPlayers {
+	if len(g.state.Players) < MinPlayers {
 		return refuse("you need at least two players, and a bot counts")
 	}
-	if name := g.stillChoosing(); name != "" {
-		return refuse("%s is not ready yet, so wait for them or remove them from the list", name)
+	if choosing := g.StillChoosing(); len(choosing) > 0 {
+		return refuse("%s is not ready yet, so wait for them or start without them", choosing[0].Name)
 	}
 	g.state.Dreams = g.seatedDreams()
 	g.shuffleDecks()
@@ -73,15 +73,16 @@ func (g *Game) Start(by string) error {
 	return nil
 }
 
-// stillChoosing names somebody the start has to wait for. The host is ready once they press start, and nobody who has lost their
+// StillChoosing is everybody the start has to wait for. The host is ready once they press start, and nobody who has lost their
 // connection can hold up the rest.
-func (g *Game) stillChoosing() string {
+func (g *Game) StillChoosing() []*Player {
+	var choosing []*Player
 	for _, p := range g.state.Players {
 		if !p.Ready && p.Connected && p.ID != g.state.HostID {
-			return p.Name
+			choosing = append(choosing, p)
 		}
 	}
-	return ""
+	return choosing
 }
 
 // Rematch returns a finished game to the lobby with the same players, dreams and pieces.

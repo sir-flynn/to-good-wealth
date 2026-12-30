@@ -136,6 +136,22 @@ func (s *Session) Start() error {
 	return s.change(func() error { return fromEngine(s.room.game.Start(s.playerID)) })
 }
 
+// StartWithout takes out everybody who is not ready and starts, all at once, so that nobody can hold up a table by coming back.
+func (s *Session) StartWithout() error {
+	return s.hostInLobby(func() error {
+		choosing := s.room.game.StillChoosing()
+		if len(s.room.game.State().Players)-len(choosing) < game.MinPlayers {
+			return errTooFew
+		}
+		for _, p := range choosing {
+			if err := s.room.evict(p.ID); err != nil {
+				return err
+			}
+		}
+		return fromEngine(s.room.game.Start(s.playerID))
+	})
+}
+
 // Rematch is the host's call, but anyone still here may make it when the host has gone.
 func (s *Session) Rematch() error {
 	if s.moveOn() {

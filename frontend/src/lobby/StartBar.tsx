@@ -12,7 +12,7 @@ export const StartBar = ({ state, me }: Props) => (state.hostId === me.id ? <Hos
 
 function HostBar({ state }: { state: GameState }) {
   const send = useGame((game) => game.send)
-  const { may, words } = startAdvice(state)
+  const { may, words, without } = startAdvice(state)
   return (
     <div className={styles.bar}>
       <p id="start-hint" role="status" className={styles.hint}>{words}</p>
@@ -27,6 +27,19 @@ function HostBar({ state }: { state: GameState }) {
             }}
           >
             Add a bot
+          </button>
+        )}
+        {without && (
+          <button
+            type="button"
+            className="button"
+            onClick={() => {
+              audio.play('ui-confirm')
+              sendHeldChoices()
+              send({ type: 'start', without: true })
+            }}
+          >
+            Start without {without}
           </button>
         )}
         <button

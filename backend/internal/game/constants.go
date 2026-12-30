@@ -48,7 +48,7 @@ const (
 )
 
 const (
-	minPlayers = 2
+	MinPlayers = 2
 	maxPlayers = 6
 
 	maxChildren = 3

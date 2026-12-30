@@ -202,9 +202,9 @@ export interface CashMove {
   toward?: 'cover' | 'loan' // found only to meet the change after it
 }
 
-/** What happened while a player was away. It stays until they next roll. */
 export type MissedWhy = 'redundancy' | 'freshStart'
 
+/** What happened while a player was away. It stays until they next roll. */
 export interface Missed {
   turns: number // rolls made for them
   offers: string[] // passed on for them, by title
@@ -914,7 +914,7 @@ export type ClientMessage =
   | { type: 'setReady'; ready: boolean } // in the lobby. The host is ready by starting
   | { type: 'addBot' }
   | { type: 'removePlayer'; playerId: string } // host, in the lobby: a bot or another person
-  | { type: 'start' }
+  | { type: 'start'; without?: boolean } // host. Without whoever is not ready, who are taken out as it starts
   | { type: 'rematch' } // host, phase 'over': back to the lobby with the same players
   | { type: 'pause' } // asks for one, or agrees to one being asked for. With nobody else connected it begins at once
   | { type: 'agreePause' } // nothing, once the question has gone

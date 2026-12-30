@@ -48,7 +48,7 @@ STATIC_DIR=../frontend/dist go run ./cmd/server
 - A room with nobody connected stops and keeps its seats, then closes after 10 minutes, or after an hour in which no human does
   anything. When every room is taken, the lobby or finished game abandoned longest (at least a minute) makes way for a new one.
   While somebody is connected, a player missing from the lobby for a minute loses their seat.
-- The host cannot start while somebody connected has yet to say they are ready.
+- The host cannot start while somebody connected has yet to say they are ready, except by starting without them, which takes them out.
 - The host can take anybody out of the lobby. A name already at the table gets a number.
 - If the host is away when a game ends, any player still connected may call the rematch.
 - Close codes: `4001` the same player connected elsewhere, `4002` the room closed, `4003` removed by the host, `4004` left as

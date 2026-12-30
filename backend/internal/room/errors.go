@@ -23,6 +23,7 @@ var (
 	errReplaced   = &Error{"not_allowed", "You are playing this game somewhere else."}
 	errHostOnly   = &Error{"not_allowed", "Only the host can do that."}
 	errLobbyOnly  = &Error{"started", "The game has already started."}
+	errTooFew     = &Error{"not_allowed", "That would leave you by yourself. Wait for them, or add a bot."}
 	errNotHere    = &Error{"not_allowed", "That player has already gone."}
 	errOwnSeat    = &Error{"not_allowed", "To give up your own seat, leave the game."}
 	errPaused     = &Error{"not_allowed", "The game is paused. Resume it to carry on."}
