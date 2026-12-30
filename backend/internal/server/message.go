@@ -45,7 +45,7 @@ func parse(data []byte) (inbound, error) {
 	if err := json.Unmarshal(data, &m); err != nil {
 		return m, errBadRequest
 	}
-	for _, n := range []int{m.Dice, m.Qty, m.Amount, m.Option, m.Owed} {
+	for _, n := range []int{m.Dice, m.Qty, m.Amount, m.Option, m.Owed, m.Price, m.Held} {
 		if n < 0 || n > maxNumber {
 			return m, errBadRequest
 		}

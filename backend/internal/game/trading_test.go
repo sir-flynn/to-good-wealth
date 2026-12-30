@@ -98,6 +98,25 @@ func TestSixTradesInATurnAreEnough(t *testing.T) {
 	do(t, g, q, g.trading(q, "divest", l.ID, tradesEach))
 }
 
+func TestTradingToAndFroIsOneLineOfTheLog(t *testing.T) {
+	g := table(t, 2)
+	p, q := current(g), after(g, current(g))
+	l := story(g, 20, 9)
+	lines := len(g.state.Log)
+	do(t, g, q, g.trading(q, "invest", l.ID, 5))
+	equal(t, "one trade", g.state.Log[lines].Text, q.Name+" bought 5 shares in "+l.Name+".")
+	do(t, g, p, g.trading(p, "invest", l.ID, 1))
+	do(t, g, q, g.trading(q, "divest", l.ID, 2))
+	do(t, g, q, g.trading(q, "invest", l.ID, 1))
+	equal(t, "a line each", len(g.state.Log), lines+2)
+	equal(t, "what it came to", g.state.Log[lines+1].Text, q.Name+" has traded in "+l.Name+" this turn: 6 shares bought and 2 sold.")
+	somebodyElsesCard(g)
+	do(t, g, p, Action{Type: "done"})
+	lines = len(g.state.Log)
+	do(t, g, q, g.trading(q, "invest", l.ID, 1))
+	equal(t, "another turn has its own", len(g.state.Log), lines+1)
+}
+
 func TestTheMarketShutsAfterYourLastTurn(t *testing.T) {
 	g := table(t, 3)
 	g.state.Closing = &Closing{Left: 1, Total: 5}

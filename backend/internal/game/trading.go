@@ -1,9 +1,11 @@
 package game
 
-import "slices"
+import (
+	"fmt"
+	"slices"
+)
 
-// tradesEach is how many times anybody may trade in one turn of the table, whoever's it is. It is far more than anybody needs, and keeps
-// one busy pair of hands from filling the log.
+// tradesEach is how many times anybody may trade in one turn of the table, whoever's it is. It is far more than anybody needs.
 const tradesEach = 6
 
 // marketShut says why a player may not trade in the open companies now, or nothing while they may. It is open at every moment but these:
@@ -41,7 +43,7 @@ func (g *Game) trade(p *Player, a Action) error {
 	if p.trades.made >= tradesEach {
 		return refuse("that is enough trading for one turn. The market will still be there on the next")
 	}
-	move := g.invest
+	move, name := g.invest, g.state.Companies[i].Name
 	if a.Type == "divest" {
 		move = g.divest
 	}
@@ -49,11 +51,45 @@ func (g *Game) trade(p *Player, a Action) error {
 		return err
 	}
 	p.trades.made++
+	g.inOneLine(p, a, name)
 	return nil
 }
 
 // trades counts what a player has done on the market in the latest turn in which they did anything there.
-type trades struct{ turn, made int }
+type trades struct {
+	turn, made int
+	lines      []tradeLine
+}
+
+// tradeLine is what the log says about a player's trades in one company in one turn.
+type tradeLine struct {
+	company      string
+	seq          int
+	bought, sold int
+}
+
+// inOneLine keeps a player's trades in one company to one line of the log each turn, or somebody buying and selling for the fun of it would push
+// out everything else.
+func (g *Game) inOneLine(p *Player, a Action, name string) {
+	t, last := &p.trades, &g.state.Log[len(g.state.Log)-1]
+	i := slices.IndexFunc(t.lines, func(l tradeLine) bool { return l.company == a.CompanyID })
+	if i < 0 {
+		i, t.lines = len(t.lines), append(t.lines, tradeLine{company: a.CompanyID})
+	}
+	l := &t.lines[i]
+	if a.Type == "divest" {
+		l.sold += a.Qty
+	} else {
+		l.bought += a.Qty
+	}
+	before := l.seq
+	l.seq = last.Seq
+	if before == 0 {
+		return
+	}
+	last.Text = fmt.Sprintf("%s has traded in %s this turn: %d shares bought and %d sold.", p.Name, name, l.bought, l.sold)
+	g.state.Log = slices.DeleteFunc(g.state.Log, func(e LogEntry) bool { return e.Seq == before })
+}
 
 func (p *Player) sharesIn(companyID string) int {
 	if h := p.stakeIn(companyID); h != nil {
