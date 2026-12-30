@@ -11,13 +11,13 @@ import type { ActionSender } from '../turn/useAction'
 
 interface Props extends ActionSender { card: Card; approach: Approach; state: GameState; me: Player; children: ReactNode }
 
-/** Pays a little to find out more. It sits beside the price, so that the clues and both answers stay in view, or among the answers when the price is out of reach. */
+/** Pays a little to find out more. It sits beside the price, so that the clues and both answers stay in view, or among the answers when a stranger asks for more than the player has. */
 export function CheckFirst({ approach: { fee, check, reveal }, survey, me, act, busy }: ActionSender & { approach: Approach; me: Player; /** Of something for sale, not of a stranger. */ survey?: boolean }) {
   if (check || reveal) return null
   return <BuyButton lacking={fee > me.cash ? `${money(fee - me.cash)} short` : null} disabled={busy} onClick={() => act({ type: 'check' })}>{survey ? 'Have it surveyed' : 'Check first'}, {money(fee)}</BuyButton>
 }
 
-/** Say yes or no, with a word on finding out more first. */
+/** Say yes or no to a stranger, with a word on finding out more first. */
 export function ApproachChoice({ approach, children, ...offer }: Props) {
   const { fee, check } = approach
   const { me, act, busy, card } = offer

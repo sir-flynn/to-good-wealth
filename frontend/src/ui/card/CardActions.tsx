@@ -7,7 +7,7 @@ import { ButtonRow } from '../common/ButtonRow'
 import { CrazeAnswers } from '../craze/CrazeAnswers'
 import { Answers } from '../fame/Answers'
 import { HaggleOffer } from '../haggling/HaggleOffer'
-import { isAffair } from '../logic/cardMoney'
+import { isAffair, isDeal } from '../logic/cardMoney'
 import type { CardMoves } from '../logic/cardMoves'
 import { PricedAnswers } from '../relying/PricedAnswers'
 import type { ActionSender } from '../turn/useAction'
@@ -39,6 +39,6 @@ export function CardActions({ card, state, me, moves, act, busy }: Props) {
   if (card.publicity?.costs) return <PricedAnswers card={card} costs={card.publicity.costs} me={me} act={act} busy={busy} />
   if (accept === 'answer') return <Answers card={card} act={act} busy={busy} />
   if (card.offers?.length) return <HaggleOffer {...shared}>{done}</HaggleOffer>
-  if (card.approach) return <ApproachChoice {...shared} approach={card.approach}>{done}</ApproachChoice>
+  if (card.approach && !isDeal(card)) return <ApproachChoice {...shared} approach={card.approach}>{done}</ApproachChoice>
   return <Offer {...shared}>{done}</Offer>
 }

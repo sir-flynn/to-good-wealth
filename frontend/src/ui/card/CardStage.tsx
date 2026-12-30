@@ -78,7 +78,7 @@ export function CardStage({ card, state, me, act, busy }: Props) {
       {card.approach && mine ? (
         <div className={styles.price}>
           <PriceLine card={card}>{check}</PriceLine>
-          {price <= me.cash && !card.taken && !lost(card) && <CheckFirst approach={card.approach} survey={isDeal(card)} me={me} act={act} busy={busy} />}
+          {(isDeal(card) || price <= me.cash) && !card.taken && !lost(card) && <CheckFirst approach={card.approach} survey={isDeal(card)} me={me} act={act} busy={busy} />}
         </div>
       ) : !(card.residency && !card.taken) && !(sunk && unwanted) && <PriceLine card={card}>{check}</PriceLine>}
       <SavedNote card={card} legacy={state.legacy} watching={watching} />
