@@ -279,6 +279,8 @@ type Player struct {
 	LastChoice string    `json:"lastChoice,omitempty"` // running, handed or given: what becomes of what they built
 	Car        *Car      `json:"car,omitempty"`        // in The Grind, once there is something to say about it
 
+	Giving []GiftOffer `json:"giving,omitempty"` // what they may send today, and to whom
+
 	mine Mine // for their eyes only
 
 	Craze  *Craze  `json:"craze,omitempty"` // their fifteen minutes of fame, once the first card has come
@@ -323,6 +325,10 @@ type Ground struct {
 	Left int    `json:"left"` // turns of theirs to decide in
 	Seen string `json:"seen"` // the fact that everybody knows
 	Fee  int    `json:"fee"`
+	Win  int    `json:"win"`  // what winning would bring them, with the fee back
+	Lose int    `json:"lose"` // what losing would cost them besides the fee
+
+	Waits bool `json:"waits,omitempty"` // nothing can be done about it today, and its clock has stopped
 }
 
 // Suit is a case in court. What either side kept is in their own Mine until it is heard.
@@ -338,6 +344,7 @@ type Suit struct {
 	Settle  int          `json:"settle"` // what each answer costs
 	Sorry   int          `json:"sorry"`
 	Costs   int          `json:"costs"`
+	Lose    int          `json:"lose"`  // what losing would cost whoever was sued besides those costs, after any cover
 	Phase   string       `json:"phase"` // served, fighting or over
 	Outcome *SuitOutcome `json:"outcome,omitempty"`
 }
@@ -371,6 +378,13 @@ type Gift struct {
 	Place    *Place `json:"place,omitempty"`    // for a weekend
 	Ornament string `json:"ornament,omitempty"` // for the garden, by id
 	Answered string `json:"answered,omitempty"` // kept or returned
+}
+
+// GiftOffer is something a player may send to another today. A weekend may be at any place they have been to and the other has not.
+type GiftOffer struct {
+	ToID string `json:"toId"`
+	Kind string `json:"kind"`
+	Cost int    `json:"cost"`
 }
 
 // Car is the one a player drives to work.
@@ -498,6 +512,8 @@ type Card struct {
 	Ways   []Way       `json:"ways,omitempty"`   // for a business that could grow
 	Casino *CasinoCard `json:"casino,omitempty"`
 	Car    *Mending    `json:"car,omitempty"`
+
+	Reserve int `json:"reserve,omitempty"` // on a dream too dear today: what "buy" puts down on it. That does not make it Taken
 }
 
 // Mending is something that needs putting right. Its words are the only clue to how deep the trouble goes. It is answered with "answer".
@@ -519,10 +535,12 @@ type CasinoCard struct {
 	Bets   []CasinoBet `json:"bets"`
 	Stakes []int       `json:"stakes"`
 	Spins  int         `json:"spins"` // left this evening
-	Table  int         `json:"table"` // winnings left on it
+	Table  int         `json:"table"` // winnings left on it, which may be a stake too, and go home with the player
 	Net    int         `json:"net"`   // so far this evening; below zero, lost
 	Last   *CasinoSpin `json:"last,omitempty"`
 	Lesson string      `json:"lesson,omitempty"` // on leaving
+
+	Most int `json:"most,omitempty"` // the most that this evening may still win
 }
 
 type CasinoBet struct {
@@ -533,7 +551,7 @@ type CasinoBet struct {
 
 type CasinoSpin struct {
 	Kind  string `json:"kind"`
-	On    int    `json:"on"` // the number, or which dozen or half
+	On    int    `json:"on"` // the number, the dozen from 1 to 3, or the half: 1 for 1 to 18, 2 for 19 to 36
 	Stake int    `json:"stake"`
 	Ball  int    `json:"ball"`
 	Won   int    `json:"won"` // with the stake; 0 if it lost

@@ -65,7 +65,7 @@ function dreamToCome(state: GameState, me: Player, worth: Worth, turns: number):
   const gap = dreamGap(me, dream)
   if (gap.stamps >= turns || (gap.cash > 0 && turns === 1)) return [newStamp(worth, turns)]
   const dreamFact = (how: string): Fact => ({ figure: `${points}`, words: `for your dream, and ${worth.reputation - markOf(me)} for reputation. ${how}` })
-  if (gap.cash === 0 && gap.stamps === 0) return [dreamFact('You only have to reach it.')]
+  if (gap.cash === 0 && gap.stamps === 0) return [dreamFact(me.reserved ? 'You can buy it at the start of your turn.' : 'You only have to reach it.')]
   const needs = [gap.cash > 0 ? `${shortMoney(gap.cash)} more` : '', gap.stamps > 0 ? plural(gap.stamps, 'more stamp') : ''].filter(Boolean)
   return [dreamFact(`You need ${listOf(needs)}.`), newStamp(worth, turns)]
 }

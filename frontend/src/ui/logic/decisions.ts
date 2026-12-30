@@ -14,11 +14,19 @@ const hasNews = (state: GameState, me: Player) => me.escapedTurn === state.turnN
 export const isCrowded = (state: GameState, me: Player) =>
   state.phase === 'roll' && state.turnId === me.id && (openDecisions(state, me).length > 1 || hasNews(state, me))
 
+/** The oldest grounds that this player can do something about today. */
+export const dueGrounds = ({ grounds = [] }: Player) => grounds.find(({ waits }) => !waits)
+
+/** The case against this player that they have yet to answer, which comes before their roll. */
+export const caseToAnswer = ({ suits = [] }: Pick<GameState, 'suits'>, me: Player) => suits.find(({ phase, toId }) => phase === 'served' && toId === me.id)
+
+export const giftToAnswer = ({ gifts = [] }: Player) => gifts.find(({ answered }) => !answered)
+
 /** What other players have put to this one. Only one is asked at a time, and the rest wait for another turn. */
-function fromOthers({ suits = [] }: GameState, me: Player): DecisionKind | null {
-  if (suits.some(({ phase, toId }) => phase === 'served' && toId === me.id)) return 'suit'
-  if (me.gifts?.some(({ answered }) => !answered)) return 'gift'
-  return me.grounds?.length ? 'grounds' : null
+function fromOthers(state: GameState, me: Player): DecisionKind | null {
+  if (caseToAnswer(state, me)) return 'suit'
+  if (giftToAnswer(me)) return 'gift'
+  return dueGrounds(me) ? 'grounds' : null
 }
 
 /** Whether a dream that was reserved can be bought from wherever they are. */
@@ -26,7 +34,7 @@ function canCollect(state: GameState, me: Player): boolean {
   const dream = dreamOf(state, me)
   if (!dream || !me.reserved || hasDream(me)) return false
   const { cash, stamps } = dreamGap(me, dream)
-  return cash <= me.reserved && stamps === 0
+  return cash === 0 && stamps === 0
 }
 
 /** What a player may settle before they roll. Whatever rolling could take away comes first. */

@@ -11,10 +11,13 @@ import { OutcomeNote } from '../fame/OutcomeNote'
 import { CoverNote } from '../insurance/CoverNote'
 import { SellerNote } from '../haggling/SellerNote'
 import { stageReward } from '../logic/cardCopy'
-import { cashNeeded, isBought, isDeal, monthlyGain } from '../logic/cardMoney'
+import { cashNeeded, isAffair, isBought, isDeal, monthlyGain } from '../logic/cardMoney'
 import { cardMoves } from '../logic/cardMoves'
 import { closingNews } from '../logic/fame'
+import { lost } from '../logic/haggling'
+import { mendingOf } from '../logic/mending'
 import { takenCopy } from '../logic/takenCopy'
+import { periodOf } from '../logic/words'
 import { LetterOutcome } from '../relying/LetterOutcome'
 import { LiftNote } from '../relying/LiftNote'
 import { ProblemNote } from '../relying/ProblemNote'
@@ -49,13 +52,15 @@ export function CardStage({ card, state, me, act, busy }: Props) {
 
   // Once it is settled, what came of it is the news. The question need not be asked again of the player who answered it.
   const outcome = card.publicity?.outcome
-  const settled = outcome || card.craze?.outcome || (card.kind === 'dream' && card.taken)
+  const affair = isAffair(card)
+  const spun = Boolean(card.casino?.last)
+  const settled = outcome || card.craze?.outcome || mendingOf(card)?.outcome || spun || (card.kind === 'dream' && card.taken)
   // Where the story is the clue to what to do, it always comes first.
-  const place = card.craze ? `${styles.question} ${styles.long} ${card.craze.step === 1 ? styles.opening : ''}` : card.publicity || card.residency ? styles.question : card.partner ? styles.introduction : styles.story
+  const place = card.craze ? `${styles.question} ${styles.long} ${card.craze.step === 1 ? styles.opening : ''}` : card.publicity || card.residency || affair || card.sayso ? styles.question : card.partner ? styles.introduction : styles.story
   const sunk = !isBought(card) && Boolean(state.lastRoll?.freshStart) && state.lastRoll?.playerId === state.turnId // which matters more than the card
   const unwanted = card.kind === 'market' && moves.finish !== null && moves.sells.length === 0
   const answered = watching && outcome // the question stays for whoever may not have finished reading it
-  const story = <p className={`${text.body} ${place} ${answered ? styles.answered : ''}`}>{watching && (card.publicity || card.craze) ? `${watching} was told: “${card.body}”` : card.body}</p>
+  const story = <p className={`${text.body} ${place} ${answered ? styles.answered : ''}`}>{watching && (card.publicity || card.craze || affair) ? `${watching} was told: “${card.body}”` : card.body}</p>
 
   return (
     <Stage
@@ -73,7 +78,7 @@ export function CardStage({ card, state, me, act, busy }: Props) {
       {card.approach && mine ? (
         <div className={styles.price}>
           <PriceLine card={card}>{check}</PriceLine>
-          {price <= me.cash && <CheckFirst approach={card.approach} me={me} act={act} busy={busy} />}
+          {price <= me.cash && !card.taken && !lost(card) && <CheckFirst approach={card.approach} survey={isDeal(card)} me={me} act={act} busy={busy} />}
         </div>
       ) : !(card.residency && !card.taken) && !(sunk && unwanted) && <PriceLine card={card}>{check}</PriceLine>}
       <SavedNote card={card} legacy={state.legacy} watching={watching} />
@@ -81,19 +86,19 @@ export function CardStage({ card, state, me, act, busy }: Props) {
       <MonthlyLine card={card} watching={watching} />
       {card.kind === 'company' && moves.accept && <p className={text.quiet}>{stageReward(card, me)}</p>}
       {!isBought(card) && !sunk && <HardshipNote state={state} myId={me.id} />}
-      {taken && !card.publicity && <p className={text.note}>{taken}</p>}
+      {taken && !card.publicity && !affair && <p className={text.note}>{taken}</p>}
       {outcome && (card.kind === 'letter' ? <LetterOutcome outcome={outcome} watching={watching} /> : <OutcomeNote card={card} outcome={outcome} watching={watching} />)}
       {card.partner && !card.taken && <Noticed partner={card.partner} />}
       {card.kind === 'dream' && card.taken && <p className={text.body}>{closingNews(state)}</p>}
-      {card.approach && <ApproachFacts card={card} approach={card.approach} watching={watching} />}
+      {card.approach && !isDeal(card) && <ApproachFacts card={card} approach={card.approach} watching={watching} />}
       {card.residency && !card.taken && <StayFacts residency={card.residency}>{check}</StayFacts>}
-      <AffairNote card={card} me={me} mine={mine} />
+      <AffairNote card={card} state={state} me={me} watching={watching} />
       {mine && <LiftNote card={card} />}
-      {isDeal(card) && <DealFacts card={card} me={me} mine={mine} />}
+      {isDeal(card) && <DealFacts card={card} me={me} mine={mine} period={periodOf(theirs ?? me)} />}
       {card.kind === 'shares' && <ShareFacts card={card} />}
-      {card.kind === 'dream' && mine && !card.taken && <DreamNote state={state} me={me} />}
+      {card.kind === 'dream' && mine && !card.taken && <DreamNote card={card} state={state} me={me} />}
       {unwanted && <p className={text.quiet}>You own nothing this buyer wants.</p>}
-      {settled && !outcome && !(mine && card.craze) && story}
+      {settled && !outcome && !(mine && (card.craze || affair)) && story}
     </Stage>
   )
 }
