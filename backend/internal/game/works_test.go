@@ -250,6 +250,8 @@ func TestGrowingABusiness(t *testing.T) {
 	equal(t, "a quarter dearer", cafe.Ways[0].Cost, tens(352_500*150/100*125/100))
 	do(t, g, p, Action{Type: "improve", HoldingID: cafe.ID})
 	equal(t, "and that is as big as it gets", len(cafe.Ways), 0)
+	equal(t, "more people count on them", p.deeds.enlarged, 2)
+	equal(t, "but it is no reason to call them a builder", p.deeds.grown, 0)
 	other.Holdings = slices.DeleteFunc(other.Holdings, func(h Holding) bool { return h.Kind == kindBusiness })
 	g.round += unharmedAfter
 	cafe.Level = 0

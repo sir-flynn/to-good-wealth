@@ -73,7 +73,6 @@ func (g *Game) finishWorks(p *Player, h *Holding) {
 	h.Cashflow += better
 	h.Worth += better * paydaysOfWorth
 	h.Level, h.Works = w.Level, nil
-	p.deeds.built++
 	if !w.Cheap && p.jobs.proper < mostProper {
 		p.jobs.proper++
 		g.regard(p, 1)
@@ -90,7 +89,7 @@ func (g *Game) grow(p *Player, h *Holding, way Way) {
 	h.Price += way.Adds * paydaysOfWorth
 	h.Level++
 	h.Stage = max(h.Stage, stageGrowing)
-	p.deeds.grown++
+	p.deeds.enlarged++
 	if way.Harms != nil {
 		g.log(p.ID, fmt.Sprintf("%s grew %s, with people who used to work for %s.", p.Name, h.Name, g.player(way.Harms.PlayerID).Name))
 	} else {

@@ -88,6 +88,15 @@ func TestATurnOfFameIsGivenTheSameTime(t *testing.T) {
 	}
 }
 
+func TestARepairIsGivenTimeToo(t *testing.T) {
+	card := &game.Card{Repair: &game.Mending{}}
+	before := resultsOn(card)
+	card.Repair.Outcome = &game.MendingOutcome{}
+	if after := resultsOn(card); before != 0 || after != 1 {
+		t.Errorf("%d results before the answer and %d after it", before, after)
+	}
+}
+
 func TestABotsPublicAnswerCanBeRead(t *testing.T) {
 	for bots, least := range map[int]time.Duration{1: 3500 * time.Millisecond, 4: 2 * time.Second} {
 		synctest.Test(t, func(t *testing.T) {
