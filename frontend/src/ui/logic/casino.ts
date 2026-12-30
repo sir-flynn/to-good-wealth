@@ -24,7 +24,7 @@ export const placesFor = (kind: BetKind): number[] =>
 export const oddsOf = (bet: Bet) => `${bet.in} in ${NUMBERS}, pays ${bet.pays} to 1`
 
 /** What a win would really bring, since one evening may only win so much. */
-export const winOf = ({ pays }: Bet, stake: number, most = Infinity) => Math.min(stake * pays, most)
+export const winOf = ({ pays }: Bet, stake: number, most: number) => Math.min(stake * pays, most)
 
 /** What £100 brings back on average. The bets are all alike in this, which is the point. */
 export const bringsBack = (bet: Bet) => `£${((100 * bet.in * (bet.pays + 1)) / NUMBERS).toFixed(2)}`

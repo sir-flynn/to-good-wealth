@@ -17,6 +17,7 @@ export function CasinoTable({ casino: { bets, stakes, spins, table, most }, me, 
   const label = useId()
   const bet = bets[option]
   if (spins <= 0 || !bet) return <ButtonRow>{children}</ButtonRow>
+  if (most <= 0) return <ButtonRow note="You have won all that one evening can bring. Another bet could only lose.">{children}</ButtonRow>
   const places = placesFor(bet.kind)
   const spin = (amount: number) => act({ type: 'bet', option, qty: on, amount })
   const capped = [...stakes, table].some((stake) => winOf(bet, stake, most) < stake * bet.pays)
@@ -43,7 +44,7 @@ export function CasinoTable({ casino: { bets, stakes, spins, table, most }, me, 
           ))}
         </div>
       )}
-      <ButtonRow note={capped && `One evening can win ${money(most ?? 0)} more at most, so some of these pay less than ${bet.pays} to 1.`}>
+      <ButtonRow note={capped && `One evening can win ${money(most)} more at most, so some of these pay less than ${bet.pays} to 1.`}>
         <div className={styles.stakes}>
           {stakes.map((stake) => {
             const short = stake - me.cash

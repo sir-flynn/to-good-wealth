@@ -554,7 +554,7 @@ export interface CasinoCard {
   stakes: number[]
   spins: number // left this evening
   table: number // winnings left on it, which may be a stake too, and go home with the player
-  most?: number // the most that this evening may still win
+  most: number // the most that this evening may still win: at 0, a bet could only lose
   net: number // so far this evening; below zero, lost
   last?: { kind: BetKind; on: number /* the number, the dozen from 1 to 3, or the half: 1 for 1 to 18, 2 for 19 to 36 */; stake: number; ball: number; won: number /* with the stake; 0 if it lost */ }
   lesson?: string // on leaving

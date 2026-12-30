@@ -540,7 +540,7 @@ type CasinoCard struct {
 	Last   *CasinoSpin `json:"last,omitempty"`
 	Lesson string      `json:"lesson,omitempty"` // on leaving
 
-	Most int `json:"most,omitempty"` // the most that this evening may still win
+	Most int `json:"most"` // the most that this evening may still win. Nothing left is news, so it is always sent
 }
 
 type CasinoBet struct {

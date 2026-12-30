@@ -94,7 +94,15 @@ describe('the casino', () => {
   })
   it('never promises more than an evening can win', () => {
     expect(winOf({ in: 1, pays: 35 } as never, 80_000, 500_000)).toBe(500_000)
-    expect(winOf({ in: 1, pays: 35 } as never, 10_000)).toBe(350_000)
+    expect(winOf({ in: 1, pays: 35 } as never, 10_000, 500_000)).toBe(350_000)
+    expect(words(panel(evening({ most: 30_000 })))).toContain('Bet £40,000, to win £30,000')
+    expect(words(panel(evening({ most: 30_000 })))).toContain('One evening can win £30,000 more at most')
+  })
+  it('takes no more bets once an evening has won all it can', () => {
+    const page = words(panel(evening({ most: 0, spins: 2, table: 80_000, net: 1_000_000 })))
+    expect(page).toContain('You have won all that one evening can bring. Another bet could only lose.')
+    expect(page).toContain('Walk away')
+    expect(page).not.toMatch(/Bet (the )?£|to win/)
   })
   it('names what a bet covers', () => {
     expect(placesFor('even').map((on) => covers('even', on))).toEqual(['1 to 18', '19 to 36'])

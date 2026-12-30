@@ -26,7 +26,7 @@ export const gift = (patch: Partial<Gift> = {}): Gift => ({ id: 'p1', fromId: 'b
 
 export const casino = (patch: Partial<CasinoCard> = {}): CasinoCard => ({
   bets: [{ kind: 'even', in: 18, pays: 1 }, { kind: 'dozen', in: 12, pays: 2 }, { kind: 'number', in: 1, pays: 35 }],
-  stakes: [10_000, 40_000, 80_000], spins: 4, table: 0, net: 0, ...patch,
+  stakes: [10_000, 40_000, 80_000], spins: 4, table: 0, net: 0, most: 1_000_000, ...patch,
 })
 
 export const mending: Mending = { answers: ['Mend the roof', 'Paint the ceiling', 'Leave it'], costs: [80_000, 40_000, 0] }
