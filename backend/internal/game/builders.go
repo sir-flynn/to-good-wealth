@@ -29,10 +29,12 @@ func (g *Game) carryOnWith(p *Player, h *Holding) {
 	g.tellOfWorks(p, h)
 }
 
-// monthOfWorks brings a job a payday nearer. Halfway through is when builders find things.
+// monthOfWorks brings a job a payday nearer. Halfway through is when builders find things. A business that has grown has now shown what it
+// can do.
 func (g *Game) monthOfWorks(p *Player) {
 	for i := range p.Holdings {
 		h := &p.Holdings[i]
+		h.fresh = 0
 		w := h.Works
 		if w == nil || w.Stopped {
 			continue
@@ -84,10 +86,11 @@ func (g *Game) finishWorks(p *Player, h *Holding) {
 // grow makes a business bigger at once, as a company card does, and puts right whatever was wrong with it. One that is already as big as
 // it can be is only put right.
 func (g *Game) grow(p *Player, h *Holding, way Way) {
-	better := way.Adds - h.lost // the rest of what was promised is only what it had stopped paying
+	was, better := h.value(), way.Adds-h.lost // the rest of what was promised is only what it had stopped paying
 	h.putRight()
 	h.Cashflow += better
 	h.Worth += better * paydaysOfWorth
+	h.fresh += h.Worth - was
 	if h.Level >= topLevel {
 		p.pay(-way.Cost, "Putting "+h.Name+" right")
 		g.log(p.ID, fmt.Sprintf("%s had %s put right, for %s.", p.Name, h.Name, pounds(way.Cost)))

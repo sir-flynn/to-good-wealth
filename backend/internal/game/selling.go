@@ -6,11 +6,12 @@ import "slices"
 const quickPercent = 70
 
 // quickSale is what some or all of a holding would bring in now, after its mortgage. Shares have a price every day, and get it.
+// Growth has to last until a payday to count, or everybody would grow a business just to sell it.
 func (h *Holding) quickSale(qty int) int {
 	if h.Kind == kindShares {
 		return h.Worth * qty
 	}
-	return max(0, h.value()*quickPercent/100-h.Mortgage)
+	return max(0, (h.value()-h.fresh)*quickPercent/100-h.Mortgage)
 }
 
 // quickSale sells something at once, for less than a buyer would pay.

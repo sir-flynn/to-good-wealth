@@ -82,6 +82,8 @@ type Holding struct {
 
 	// Taken off what it pays and what it is worth, until it is put right. See spoil.
 	lost, lostWorth int
+	// What it has gained in worth by growing since its owner's last payday, which nobody pays for in a hurry.
+	fresh int
 }
 
 // Works are under way on something a player owns.

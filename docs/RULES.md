@@ -172,7 +172,7 @@ For example, a flat that pays £260 a month, a cafe that pays £2,350, 100 share
 - **Hotel stakes** are things owned like any other, worth five paydays of what they pay.
 - **`scale`** is the best payday a player has ever had out here, and at least £100,000. Letters, problems and giving go by it, so that nobody can sell everything and
   then put every problem right for nothing.
-- **Quick sale**: on your own turn, before rolling, `quickSale` sells anything for 70% of what it is worth, less any mortgage. `quick` on each holding is what that comes to. Shares fetch
+- **Quick sale**: on your own turn, before rolling, `quickSale` sells anything for 70% of what it is worth, less any mortgage. What a business has gained by growing counts from its owner's next payday. `quick` on each holding is what that comes to. Shares fetch
   today's price in full, and any number can be sold at once. For shares from cards, today's price is that on the latest card for the company (`tickers`).
 - **Buying shares**: `invest` and `divest` work as before, up to one payday's worth in each company. Shares from cards can only be sold.
 - Cards drawn in The Grind never ask for anything out here, so nobody out here is kept waiting by them.
