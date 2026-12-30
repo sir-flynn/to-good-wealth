@@ -10,7 +10,7 @@ export function SuitDecision({ state, me, act, busy }: DecisionProps) {
   if (!suit) return null
   const them = nameOf(state, suit.fromId)
   return (
-    <Decision title={`${them} is taking you to court`} detail={`Over ${SUBJECT[suit.kind]}. Answer before you roll.`} sheet={`${them} against you`}>
+    <Decision title={`${them} is taking you to court`} detail={`Over ${SUBJECT[suit.kind]}. See what the court will hear, and choose.`} sheet={`${them} against you`}>
       <SuitChoice suit={suit} state={state} me={me} act={act} busy={busy} />
     </Decision>
   )

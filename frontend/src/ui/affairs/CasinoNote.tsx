@@ -10,6 +10,7 @@ interface Props { casino: CasinoCard; /** What the casino has made tonight, from
 export function CasinoNote({ casino: { bets, spins, table, net, last, lesson }, house, watching }: Props) {
   const who = watching ?? 'You'
   const left = lesson !== undefined
+  const odds = bets[0] && `The odds are true. There are 37 numbers, 0 to 36, but a win pays as if there were 36. So £100 brings back ${bringsBack(bets[0])} on average, whichever bet is made.`
   return (
     <>
       {last && <p className={text.body}>{spinNews(last, who)}</p>}
@@ -19,9 +20,9 @@ export function CasinoNote({ casino: { bets, spins, table, net, last, lesson }, 
         ...(left ? [] : [{ label: 'Spins left', value: `${spins}` }]),
         ...(!left && last ? [{ label: `${who} this evening`, value: upOrDown(net) }] : []),
         ...(!left && table > 0 ? [{ label: 'On the table', value: money(table), explain: 'What you have won and left there. It goes home with you when you walk away, unless you bet it first.' }] : []),
-        ...(house === undefined ? [] : [{ label: 'The house tonight', value: upOrDown(house) }]),
+        ...(house === undefined ? [] : [{ label: 'The house tonight', value: upOrDown(house), explain: last && odds }]),
       ]} />
-      {!left && bets[0] && <p className={text.quiet}>The odds are true. There are 37 numbers, 0 to 36, but a win pays as if there were 36. So £100 brings back {bringsBack(bets[0])} on average, whichever bet you make.</p>}
+      {!last && !left && odds && <p className={text.quiet}>{odds}</p>}
     </>
   )
 }

@@ -44,20 +44,24 @@ export function CasinoTable({ casino: { bets, stakes, spins, table, most }, me, 
         </div>
       )}
       <ButtonRow note={capped && `One evening can win ${money(most ?? 0)} more at most, so some of these pay less than ${bet.pays} to 1.`}>
-        {stakes.map((stake) => {
-          const short = stake - me.cash
-          return (
-            <Button key={stake} disabled={short <= 0 && busy} aria-disabled={short > 0 || undefined} onClick={() => spin(stake)}>
-              <TwoLines detail={short > 0 ? `${money(short)} short` : `to win ${money(winOf(bet, stake, most))}`}>Bet {money(stake)}</TwoLines>
+        <div className={styles.stakes}>
+          {stakes.map((stake) => {
+            const short = stake - me.cash
+            return (
+              <Button key={stake} disabled={short <= 0 && busy} aria-disabled={short > 0 || undefined} onClick={() => spin(stake)}>
+                <TwoLines detail={short > 0 ? `${money(short)} short` : `to win ${money(winOf(bet, stake, most))}`}>Bet {money(stake)}</TwoLines>
+              </Button>
+            )
+          })}
+        </div>
+        <div className={styles.stakes}>
+          {table > 0 && (
+            <Button disabled={busy} onClick={() => spin(table)}>
+              <TwoLines detail={`to win ${money(winOf(bet, table, most))}`}>Bet the {money(table)} on the table</TwoLines>
             </Button>
-          )
-        })}
-        {table > 0 && (
-          <Button disabled={busy} onClick={() => spin(table)}>
-            <TwoLines detail={`to win ${money(winOf(bet, table, most))}`}>Bet the {money(table)} on the table</TwoLines>
-          </Button>
-        )}
-        {children}
+          )}
+          {children}
+        </div>
       </ButtonRow>
     </>
   )

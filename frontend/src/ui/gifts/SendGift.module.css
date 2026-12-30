@@ -16,7 +16,7 @@
   flex-direction: column;
   gap: 6px;
   width: 100%;
-  scroll-margin-top: 12px;
+  scroll-margin-top: 130px; /* or whoever it is for goes out of sight */
 }
 
 .choice.choice {

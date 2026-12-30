@@ -124,7 +124,8 @@ describe('a big deal', () => {
     const me = out({ holdings: [holding({ snag, cashflow: 31_500 })] })
     const page = words(panel(offices({ taken: true, snag }), me))
     expect(page).toContain('Bought. It pays you £31,500 each payday, which now comes to £200,000.')
-    expect(page).toContain("There was a snag. The tenant is the seller's brother. It pays you £31,500 each payday, not £90,000.")
+    expect(page).toContain("There was a snag. The tenant is the seller's brother. It pays you £58,500 less than the seller said.")
+    expect(page).toContain('Pays you each payday £31,500')
   })
 })
 

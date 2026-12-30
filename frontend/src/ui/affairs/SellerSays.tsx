@@ -15,7 +15,7 @@ export function SellerSays({ card, me, mine }: { card: Card; me: Player; mine: b
     return (
       <div>
         <p className={text.note}>There was a snag.</p>
-        <p className={text.body}>{card.snag}{pays !== undefined && pays !== card.cashflow && ` It pays you ${money(pays)} each payday, not ${money(card.cashflow ?? 0)}.`}</p>
+        <p className={text.body}>{card.snag}{pays !== undefined && pays !== card.cashflow && ` It pays you ${money((card.cashflow ?? 0) - pays)} less than the seller said.`}</p>
         {mine && <p className={text.quiet}>Doing it up puts that right. You could also sell it on.</p>}
       </div>
     )
