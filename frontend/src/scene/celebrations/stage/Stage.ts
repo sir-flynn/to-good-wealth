@@ -1,4 +1,5 @@
 import { Group, type IUniform, type PerspectiveCamera } from 'three'
+import { whileMoving } from '../../pace/leases'
 import type { Spot } from '../../spaces'
 import type { Budget } from '../budget'
 import { Outlook } from './Outlook'
@@ -24,6 +25,7 @@ export class Stage {
   private readonly ribbon: Ribbon
   private steps: Step[] = []
   private until = 0
+  private readonly tell = whileMoving('show')
 
   constructor(camera: PerspectiveCamera, { shell, room }: Budget, look: Omit<SparkLook, 'room'>, { lamps, stars }: Record<'lamps' | 'stars', IUniform<number>>) {
     this.shell = shell
@@ -61,6 +63,7 @@ export class Stage {
 
   advance(delta: number) {
     if (!this.group.visible) return
+    this.tell(true)
     this.now += delta
     const due = this.steps.filter(step => step.at <= this.now)
     if (due.length) this.steps = this.steps.filter(step => step.at > this.now)
@@ -73,6 +76,7 @@ export class Stage {
   /** The clock starts again from nothing, so that it stays exact however long the game. */
   clear() {
     this.group.visible = false
+    this.tell(false)
     this.now = this.until = this.clock.value = 0
     this.steps = []
     this.pace.clear()
@@ -82,6 +86,7 @@ export class Stage {
   }
 
   dispose() {
+    this.tell(false)
     this.sparks.dispose()
     this.patches.dispose()
     this.ribbon.dispose()
@@ -90,5 +95,6 @@ export class Stage {
   private lasts(seconds: number) {
     this.until = Math.max(this.until, this.now + seconds)
     this.group.visible = true
+    this.tell(true)
   }
 }

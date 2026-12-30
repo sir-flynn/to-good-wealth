@@ -61,6 +61,10 @@ a field.
 - A phone, or a machine with little memory, gets a smaller Ultra (`compact.ts`). A graphics card that gives up on Ultra comes back to High.
 - **Auto** steps on measured frame time (`governor.ts`). It tries Ultra only on graphics cards known to be strong, and keeps it only while it
   is about as smooth as High was.
+- **Pace** (`src/scene/pace`) draws about 60 pictures a second while something moves or a hand is on the picture, and about 30 while only the
+  water, sky and flames do, always on every nth refresh so that the steps stay even. Whatever moves says so with `useMoving`, or it is drawn
+  at 30. Auto is told only of pictures drawn at full pace, so it never takes resting for slowness.
+- The strongest graphics chip in a laptop is asked for only when the player has chosen Ultra (`chipFor` in `device.ts`).
 - New shaders must be found by `src/scene/ShaderWarmth.tsx`, or the page freezes while they are made. Several change parts of three.js by name:
   `finestShaders.test.ts` and `contactShadow.test.ts` notice if a new release renames them.
 

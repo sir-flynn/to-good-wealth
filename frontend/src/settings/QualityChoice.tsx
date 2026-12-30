@@ -1,5 +1,5 @@
 import { audio } from '../audio'
-import { LEVEL_NAMES, LEVEL_NOTES } from './copy'
+import { HEAT_NOTE, LEVEL_NAMES, LEVEL_NOTES } from './copy'
 import { LEVELS, type Quality } from './levels'
 import { useSettings } from './store'
 import styles from './Settings.module.css'
@@ -16,6 +16,7 @@ export function QualityChoice() {
   return (
     <fieldset className={styles.group}>
       <legend>Graphics</legend>
+      <p className={styles.advice}>{HEAT_NOTE}</p>
       {options.map(({ value, name, note }) => (
         <label key={value} className={styles.option}>
           <input

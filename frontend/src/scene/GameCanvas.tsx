@@ -1,8 +1,8 @@
 import { Canvas } from '@react-three/fiber'
-import { Fragment, Suspense, useEffect, useState } from 'react'
+import { Fragment, Suspense, useCallback, useRef } from 'react'
 import { AgXToneMapping } from 'three'
 import { Environment } from '../environment/Environment'
-import { drawsInSoftware } from '../settings/device'
+import { chipFor, drawsInSoftware } from '../settings/device'
 import { AutoQuality, LostContext, LowResolution, useQuality } from '../settings/quality'
 import { useSettings } from '../settings/store'
 import { useCanvasRatio } from '../settings/useRatio'
@@ -16,6 +16,7 @@ import { Effects } from './effects/Effects'
 import styles from './GameCanvas.module.css'
 import { LabelLayer } from './labels/LabelLayer'
 import { LevelGate } from './LevelGate'
+import { Pace } from './pace/Pace'
 import { Pieces } from './pieces/Pieces'
 import { ShaderWarmth } from './ShaderWarmth'
 import { shadowType } from './shadowType'
@@ -24,7 +25,7 @@ import { useBoard } from './store'
 const GL = {
   // Every level above Low smooths its own finishing passes, so only a device that starts there needs the screen's own.
   antialias: useSettings.getState().activeQuality === 'low' && !drawsInSoftware(),
-  powerPreference: 'high-performance',
+  powerPreference: chipFor(useSettings.getState().quality),
   toneMapping: AgXToneMapping,
   toneMappingExposure: 1.8,
 } as const
@@ -36,10 +37,13 @@ export function GameCanvas({ screen }: { screen: Screen }) {
   const quality = useQuality()
   const ratio = useCanvasRatio(quality)
   const renderScale = useSettings(s => s.renderScale)
-  const [holding, setHolding] = useState(true)
+  const held = useRef(true)
   const jumps = useBoard(s => s.jumps)
 
-  useEffect(() => { if (!holding) useBoard.setState({ picture: 'drawn' }) }, [holding])
+  const hold = useCallback((holding: boolean) => {
+    held.current = holding // read before every picture, so it stops the very next one
+    if (!holding) useBoard.setState({ picture: 'drawn' })
+  }, [])
 
   return (
     <div className={styles.scene}>
@@ -49,7 +53,7 @@ export function GameCanvas({ screen }: { screen: Screen }) {
         dpr={ratio * renderScale}
         shadows={shadowType(quality)}
         gl={GL}
-        frameloop={holding ? 'never' : 'always'}
+        frameloop="never" // Pace draws it
         camera={CAMERA}
       >
         <CameraRig screen={screen} />
@@ -59,8 +63,9 @@ export function GameCanvas({ screen }: { screen: Screen }) {
           {playing && <Fragment key={jumps}><Pieces /><Dice /></Fragment>}
           <Celebrations screen={screen} />
           <Effects />
-          <ShaderWarmth onHold={setHolding} />
+          <ShaderWarmth onHold={hold} />
         </Suspense>
+        <Pace held={held} />
         <LevelGate />
         <AutoQuality />
         <LostContext />

@@ -5,6 +5,7 @@ import type { Player, Roll } from '../../net/protocol'
 import { Piece, pieceInfo } from '../../pieces'
 import { useQuality } from '../../settings/quality'
 import { RINGS, type Slot, slot as slotFor } from '../layout'
+import { useMoving } from '../pace/useMoving'
 import type { Spot } from '../spaces'
 import { arrived, mark } from '../store'
 import { live } from './live'
@@ -12,6 +13,7 @@ import { legPose, type Leg, pathPose, type Pose } from './travel'
 import { type Journey, useJourney } from './useJourney'
 
 const ALONE = slotFor(0, 1)
+const SETTLED = 0.005
 
 const endOf = (leg: Leg): Spot => (leg.kind === 'cross' ? leg.to : { ring: leg.ring, pos: leg.from + leg.steps })
 
@@ -42,6 +44,7 @@ export function MovingPiece({ player, roll, slot }: Props) {
   const journey = useJourney(player, roll)
   const stance = useRef({ ...slot })
   const { motion } = pieceInfo[player.piece]
+  const tell = useMoving('piece')
 
   useFrame((_, delta) => {
     if (!group.current) return
@@ -52,6 +55,8 @@ export function MovingPiece({ player, roll, slot }: Props) {
     now.along = MathUtils.damp(now.along, goal.along, 6, delta)
     now.across = MathUtils.damp(now.across, goal.across, 6, delta)
     now.scale = MathUtils.damp(now.scale, goal.scale, 6, delta)
+    const shuffling = Math.max(Math.abs(now.along - goal.along), Math.abs(now.across - goal.across), Math.abs(now.scale - goal.scale)) > SETTLED
+    tell(shuffling || journey.current.stages.length > 0)
     const { pitch } = RINGS[journey.current.rest.ring]
     const sin = Math.sin(pose.yaw)
     const cos = Math.cos(pose.yaw)

@@ -1,12 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import { defaultChoices } from './defaults'
-import { guessLevel, highestLevel, isCramped, type Device } from './device'
+import { chipFor, guessLevel, highestLevel, isCramped, type Device } from './device'
 import { Governor } from './governor'
 import type { Level } from './levels'
 import { RenderScale } from './renderScale'
 import { leaveTopLevel, setAutoLevel, useSettings } from './store'
 
 const laptop: Device = { renderer: '', cores: 8, memory: 8, touch: false, pixels: 1920 * 1080 }
+
+it('asks for the strongest graphics chip only for somebody who chose the top level', () => {
+  expect(chipFor('ultra')).toBe('high-performance')
+  for (const chosen of ['auto', 'low', 'medium', 'high'] as const) expect(chipFor(chosen)).toBe('default')
+})
 
 describe('guessLevel', () => {
   it.each<[string, Partial<Device>, Level]>([

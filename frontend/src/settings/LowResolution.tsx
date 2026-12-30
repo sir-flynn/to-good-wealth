@@ -1,5 +1,6 @@
 import { useFrame } from '@react-three/fiber'
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
+import { measured } from '../scene/pace/FrameTimes'
 import { RenderScale } from './renderScale'
 import { useSettings } from './store'
 
@@ -13,18 +14,13 @@ export function LowResolution() {
 }
 
 function Watch() {
-  const last = useRef(0)
-
   useEffect(() => {
     useSettings.setState({ renderScale: scale.value })
     return () => { useSettings.setState({ renderScale: 1 }) }
   }, [])
 
   useFrame(() => {
-    const now = performance.now()
-    const delta = last.current ? now - last.current : 0
-    last.current = now
-    if (!document.hidden && scale.frame(delta)) useSettings.setState({ renderScale: scale.value })
+    if (measured.ms && scale.frame(measured.ms)) useSettings.setState({ renderScale: scale.value })
   })
 
   return null

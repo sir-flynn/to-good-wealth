@@ -53,5 +53,6 @@ a lamplight bar on that sheet says so, without moving anything they are doing. T
 
 ## Graphics quality
 Auto (default), Low, Medium, High, Ultra. Auto starts from the device and steps down or up on measured frame time. Low must run on a five-year-old laptop or phone. Ultra draws more pixels than the screen has, up to about seven million, and brings them down to size; Auto climbs to it only on graphics cards known to manage it.
+So that a laptop stays cool, the picture is drawn at most about 60 times a second, and about 30 while nothing on the board moves and no hand is on it. A line beside the choice says that a finer picture runs hotter.
 On Low and Medium, dreams across the water use their light versions; on Medium the one being looked at is drawn in full.
 A wide window shows four of the six dreams at rest. The camera goes over to a dream while its card is up, when its name is pressed beside your money, and when it is won, and every plot is looked at from a side with no other dream behind it.

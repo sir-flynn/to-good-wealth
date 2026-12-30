@@ -133,6 +133,12 @@
   color: #cdb9d0;
 }
 
+.advice {
+  margin: 0 0 8px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
 .option {
   display: flex;
   align-items: flex-start;
