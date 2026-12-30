@@ -8,6 +8,7 @@ import { bandOf } from '../logic/credit'
 import { bankShut } from '../logic/loans'
 import { plural } from '../logic/words'
 import type { ActionSender } from '../turn/useAction'
+import { AbroadColumn } from '../tax/AbroadColumn'
 import { GainsFacts } from '../tax/GainsFacts'
 import { HiddenColumn } from '../tax/HiddenColumn'
 import { TaxToCome } from '../tax/TaxToCome'
@@ -88,11 +89,13 @@ function GoodLifeAccounts({ state, me, act, busy }: Props) {
         <Column title="Each payday, after tax" explain={EACH_PAYDAY}>
           <Lines lines={incomeLines(me)} />
           {Boolean(me.taxes?.saves) && <Lines lines={[{ id: 'saves', label: 'Saved by planning', value: me.taxes?.saves ?? 0 }]} />}
+          {Boolean(me.taxes?.abroad?.brings) && <Lines lines={[{ id: 'brings', label: 'Less tax, living abroad', value: me.taxes?.abroad?.brings ?? 0 }]} />}
           <Total label="Income" value={me.finances.income} />
           {spending.length > 0 && <Lines lines={spending.map((line) => ({ ...line, value: -line.value }))} />}
           {Boolean(me.owing) && <p className={text.note}>You still owe {money(me.owing ?? 0)}. It comes out of your next payday.</p>}
         </Column>
         <HiddenColumn state={state} me={me} act={act} busy={busy} />
+        {me.taxes?.abroad && <AbroadColumn abroad={me.taxes.abroad} state={state} me={me} act={act} busy={busy} />}
         {me.taxes && <GainsFacts taxes={me.taxes} />}
         <UpYourSleeve me={me} />
       </div>

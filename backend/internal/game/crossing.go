@@ -157,6 +157,10 @@ func (p *Player) refreshOuter() {
 	bill := p.hotelBill()
 	p.taxes().Saves = p.Taxes.planned()
 	income := p.OuterIncome + p.Taxes.Saves
+	if a := p.Taxes.Abroad; a != nil {
+		a.Brings = p.lighter()
+		income, bill = income+a.Brings, bill+a.Costs
+	}
 	p.Finances = Finances{Passive: p.OuterIncome, Income: income, Expenses: bill, Cashflow: income - bill}
 	p.Remortgages = nil
 	p.refreshDear()

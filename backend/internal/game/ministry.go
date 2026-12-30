@@ -49,6 +49,10 @@ type taxFacts struct {
 	ConcealedAsked   taxFact `json:"concealedAsked"`
 	ConcealedTold    taxFact `json:"concealedTold"`
 	NamedOver        taxFact `json:"namedOver"`
+	AbroadYears      taxFact `json:"abroadYears"`
+	AbroadDays       taxFact `json:"abroadDays"`
+	AbroadDaysFamily taxFact `json:"abroadDaysFamily"`
+	ResidentDays     taxFact `json:"residentDays"`
 }
 
 type taxContent struct {

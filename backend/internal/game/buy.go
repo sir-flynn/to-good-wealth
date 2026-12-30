@@ -30,6 +30,7 @@ func (g *Game) buy(p *Player, qty int) error {
 	p.pay(-card.Cost, card.Title)
 	card.Taken = true
 	p.saidYes(card)
+	defer g.spendDays(p, card.Days)
 	switch card.Kind {
 	case kindProperty, kindBusiness:
 		g.buyAsset(p, card)

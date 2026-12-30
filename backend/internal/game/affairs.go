@@ -13,6 +13,9 @@ const (
 // affairs fills a landing that would otherwise ask nothing. It always puts a card on the table, or the game would stop: where nothing
 // else will do, there is a big deal.
 func (g *Game) affairs(p *Player) {
+	if g.askAboutMoving(p) {
+		return
+	}
 	if !p.hasAffairs() {
 		g.offerBigDeal(p)
 		return

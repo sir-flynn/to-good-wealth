@@ -18,6 +18,7 @@ func (g *Game) yearOfTax(p *Player) {
 	for i := range p.Holdings {
 		p.Holdings[i].held++
 	}
+	g.monthAbroad(p)
 	if t.paydays%taxYear == 0 {
 		t.Free = content().taxFacts.GainsFree.Value
 	}

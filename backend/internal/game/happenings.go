@@ -49,6 +49,8 @@ const (
 	saysTaxLate       = "tax-late"       //
 	saysTaxPaid       = "tax-paid"       // Amount
 	saysTaxNamed      = "tax-named"      // a large sum was hidden, and everybody may read whose; Amount is the tax
+	saysMovedAbroad   = "moved-abroad"   //
+	saysCameHome      = "came-home"      // or is counted as living here after all; Amount is the tax they owe for it
 )
 
 const (

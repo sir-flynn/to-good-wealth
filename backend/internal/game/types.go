@@ -493,6 +493,8 @@ type Taxes struct {
 	Saves     int      `json:"saves,omitempty"` // on each payday for now, by ordinary planning. It is part of their finances
 	News      *TaxNews `json:"news,omitempty"`  // a letter that wants nothing today, until they next roll
 
+	Abroad *Abroad `json:"abroad,omitempty"`
+
 	paydays int      // since they arrived
 	met     []string // what they have been offered or sent, by id
 	plans   []savingPlan
@@ -501,6 +503,21 @@ type Taxes struct {
 	secrets []secret
 	hid     int  // of those, in all
 	asking  bool // about them. It is a private letter
+	press   bool // has a question about their moving abroad
+}
+
+// Abroad is living somewhere else, for somebody who has moved there. Coming home is the action "comeHome".
+type Abroad struct {
+	Place  string `json:"place"`
+	Costs  int    `json:"costs"`  // each payday. This and Brings are part of their finances
+	Brings int    `json:"brings"` // each payday, by less tax on businesses and shares
+	Days   int    `json:"days"`   // spent in Britain this year
+	Limit  int    `json:"limit"`  // one more than this, and they count as living there
+	Left   int    `json:"left"`   // paydays until they may come home owing nothing
+	Due    int    `json:"due"`    // what they would owe if they came home today
+
+	paydays  int // since they moved
+	thisYear int // tax not paid on what they sold this year
 }
 
 // SaleTax is what selling something comes to, for its owner to see before they choose.
@@ -508,7 +525,8 @@ type SaleTax struct {
 	Gain int `json:"gain"` // over what it counts as having cost. Below zero, a loss
 	Free int `json:"free"` // of that, not taxed: this year's allowance, and earlier losses
 	Tax  int `json:"tax"`
-	Net  int `json:"net"` // what is left for them
+	Net  int `json:"net"`            // what is left for them
+	Away int `json:"away,omitempty"` // for somebody who lives abroad, what the tax would have been, and will be if they come home too soon
 }
 
 // Relying is a group of people who count on a player because of something they did.
@@ -634,6 +652,8 @@ type Card struct {
 	Tax    *Mending `json:"tax,omitempty"`    // a letter from the Ministry that wants an answer
 	Return *Return  `json:"return,omitempty"` // the figures, where that is a return
 	Sale   *SaleTax `json:"sale,omitempty"`   // in The Good Life, what saying yes to a buyer or a float comes to after tax
+
+	Days int `json:"days,omitempty"` // for somebody who lives abroad, how many of their days in Britain saying yes would use
 
 	Reserve int `json:"reserve,omitempty"` // on a dream too dear today: what "buy" puts down on it. That does not make it Taken
 }

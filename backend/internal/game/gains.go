@@ -50,6 +50,10 @@ func (p *Player) saleTax(h *Holding, gross, cost, paid int) gainsBill {
 		b.lower = min(left, t.Lower)
 	}
 	tax := min(paid, (b.lower*f.LowerGains.Value+(left-b.lower)*f.Gains.Value)/100)
+	if p.sellsAbroad(h) {
+		b.Away = tax
+		return b
+	}
 	b.Tax, b.Net = tax, paid-tax
 	return b
 }
@@ -60,13 +64,22 @@ func (g *Game) takeGains(p *Player, h *Holding, gross, cost, paid int) int {
 		return 0
 	}
 	t, b := p.taxes(), p.saleTax(h, gross, cost, paid)
+	abroad := p.sellsAbroad(h)
 	switch {
+	case abroad && h.held < t.Abroad.paydays: // what is bought while living there is never taxed here
+		return 0
 	case b.Gain < 0:
 		t.Losses -= b.Gain
 	default:
 		t.Free -= b.allowance
 		t.Losses -= b.losses
 		t.Lower -= b.lower
+	}
+	if abroad {
+		t.Abroad.thisYear += b.Away
+		if t.Abroad.Left > 0 {
+			t.Abroad.Due += b.Away
+		}
 	}
 	p.pay(-b.Tax, taxOnSale)
 	return b.Tax

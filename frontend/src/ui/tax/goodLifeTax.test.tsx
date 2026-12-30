@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
-import type { Card, GameState, Hidden, Player, Taxes } from '../../net/protocol'
+import type { Abroad, Card, GameState, Hidden, Player, Taxes } from '../../net/protocol'
 import { card, holding, player, state } from '../logic/testState'
 import { Accounts } from '../money/Accounts'
 import { ActionPanel } from '../turn/ActionPanel'
@@ -81,5 +81,23 @@ describe('something the Ministry does not know', () => {
   })
   it('is never quite forgotten', () => {
     expect(words(<HiddenReminder hidden={hidden()} />)).toContain('You can tell it, under Money.')
+  })
+})
+
+describe('living somewhere else', () => {
+  const abroad = (patch: Partial<Abroad> = {}): Abroad => ({ place: 'the Isle of Considerable Discretion', costs: 20_000, brings: 30_000, days: 45, limit: 90, left: 3, due: 96_000, ...patch })
+  const away = (patch: Partial<Abroad> = {}) => me({ taxes: taxes({ abroad: abroad(patch) }), finances: { passive: 400_000, income: 430_000, expenses: 20_000, cashflow: 410_000 } })
+  it('shows the days, the paydays, what each brings and the way home', () => {
+    const page = accounts(away())
+    for (const part of ['You live on the Isle of Considerable Discretion', 'Days in Britain this year 45 of 90', 'owing nothing 3 paydays', 'Come home, and pay £96,000', 'Less tax, living abroad £30,000', 'Living abroad -£20,000']) expect(page.replace(/[−–]/g, '-')).toContain(part)
+    expect(accounts(away({ left: 0, due: 0 }))).toMatch(/Come home(?!,)/)
+  })
+  it('says what a visit to Britain would use, before it is accepted', () => {
+    const visit = card({ kind: 'visit', title: 'A pier', cost: 1000, days: 45 })
+    expect(panel(visit, {}, away())).toContain('it uses 45 of the 45 days you have left')
+    expect(panel(visit, {}, away({ days: 90 }))).toContain('one visit too many. You would count as living there again, and owe £96,000 in tax.')
+  })
+  it('is no tax on a sale, unless they come home too soon', () => {
+    expect(panel(card({ kind: 'market', holdingId: 'mill', mult: 92, sale: { gain: 403_000, free: 3000, tax: 0, net: 736_000, away: 96_000 } }), {}, away())).toContain('You live abroad, so there is no tax. If you come home too soon, there is £96,000.')
   })
 })

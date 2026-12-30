@@ -86,6 +86,28 @@
   },
   "toldLate": "You wrote back when it asked. It took the {tax}, {interest} in interest and {penalty}. Before it asked, that last part would have been a good deal smaller. Still, it is over, and you may open your own post again.",
   "hiddenOpen": "On the last day the Ministry of Brown Envelopes opened the drawer. {things}: that is tax evasion, which is a crime, and with interest and the penalty it came to {total}.",
+  "abroad": {
+    "id": "abroad", "place": "the Isle of Considerable Discretion", "title": "Somewhere else to live",
+    "body": "The Isle of Considerable Discretion would be glad to have you. It has sun, eleven lawyers, and no tax on a business or shares you sell while you live there. Moving, advice and a house come to {fee}, and living there to {costs} at each payday. Property in Britain is taxed as before. Days spent in Britain are counted, and if you come home within five paydays you pay the tax after all. People do notice who has gone.",
+    "answers": ["Move there", "Stay where you are"],
+    "yes": "You have a view of the sea, and of a great many brass plates. What you sell from here is taxed by nobody, for as long as you stay long enough. Try to remember which days you were where.",
+    "no": "You stay. It rains, and somebody you know waves from a bus.",
+    "partnerStays": "{partner} is staying in Britain for now, and will ring on Sundays.",
+    "childStays": "Your eldest has a life of their own in Britain now, and is staying in it. There is a spare key under the usual pot.",
+    "counted": {"title": "The Ministry has counted your days", "body": "It has your boarding passes, and it can add. You were in Britain for too many days to live anywhere else, so you count as living here again. The tax you owe on what you sold comes to {tax}."},
+    "home": {"title": "You have come home", "body": "The kettle is where you left it. You stayed away for long enough, or sold nothing, so there is no tax to pay for having gone."},
+    "homeDue": "The kettle is where you left it. You were gone for less than five paydays, so what you sold while you were away is taxed as if you had never left. That is {tax}.",
+    "press": {
+      "id": "moved-away", "title": "Why did you move?", "lesson": "Moving is legal, and people still wonder who pays for the roads. Say why you went in one plain sentence, and do not tell anybody that it was for the weather if it was not.",
+      "answers": [{"label": "Say that tax was part of it", "how": "facts"}, {"label": "Talk about the weather", "how": "joke"}, {"label": "Say nothing about it", "how": "decline"}],
+      "versions": [
+        {"body": "A reporter has found your new house, which is hard to miss. She asks why you moved, and says that she has seen the brochure. It is mostly about tax.",
+         "results": [{"points": 2, "text": "You said that tax was part of it, and what you still pay in Britain. Nobody cheered, but nobody could add anything."}, {"points": -4, "text": "She printed what you said about the sunshine beside the rainfall for that week. The brochure was on the same page."}, {"points": -2, "text": "You had no comment, so she used a photograph of the gate. It is a very large gate."}]},
+        {"body": "Your old local paper is doing a page on people who have left, called Where Are They Now. It would like a cheerful line or two from you, and a picture of the garden.",
+         "results": [{"points": -2, "text": "They had asked for something cheerful. You sent a paragraph about allowances, and they printed all of it."}, {"points": 2, "text": "You told them about the goat that lives on the bus shelter. It was the most read thing they had all year."}, {"points": -1, "text": "They left a space where you would have been, with your name under it."}]}
+      ]
+    }
+  },
   "failed": {
     "title": "The clever arrangement has failed",
     "body": "The Ministry of Brown Envelopes has read about {scheme} with interest, twice. It had no purpose except not to pay tax, so it does not count. You owe the {tax}, {interest} in interest and {penalty} on top. The adviser has moved, and kept his fee. Clues: his fee was a share of the saving, and it was too good to explain."

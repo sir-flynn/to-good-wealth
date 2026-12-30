@@ -91,7 +91,7 @@ export function incomeLines(me: Player): SheetLine[] {
 /** What each payday takes. Loans come to one line here, because each is listed with what is owed on it. */
 export function spendingLines(me: Player): SheetLine[] {
   const hotel = me.residency?.months.length ? [line('hotel', me.residency.place.name, me.residency.cost, 'Until you check out')] : []
-  if (me.ring === 'outer') return hotel
+  if (me.ring === 'outer') return [...hotel, ...(me.taxes?.abroad ? [line('abroad', 'Living abroad', me.taxes.abroad.costs)] : [])]
   const { partner } = me
   const premiums = (me.insurance?.policies ?? []).filter(({ left }) => left > 0).reduce((sum, { premium }) => sum + premium, 0)
   const payments = me.loans.reduce((sum, { payment }) => sum + payment, 0)

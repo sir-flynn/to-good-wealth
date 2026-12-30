@@ -15,7 +15,7 @@ The multiplayer server for To Good Wealth, in Go. One process holds every game i
 DEV=1 go run ./cmd/server     # with "npm run dev" in frontend/
 go test ./internal/game    # the simulations too, which -race skips
 go test -race ./...
-go test -tags balance ./internal/game -run 'Fame|LastChoice|Gift|FirstToADream|ReadingAndPreparing|TaxAndCars|SendingAReturn|HonestPlanning|EvasionLoses' -timeout 90m    # several minutes of bot games, after changing the sums of fame, problems, letters or tax
+go test -tags balance ./internal/game -run 'Fame|LastChoice|Gift|FirstToADream|ReadingAndPreparing|TaxAndCars|SendingAReturn|HonestPlanning|EvasionLoses|LivingAbroad' -timeout 90m    # several minutes of bot games, after changing the sums of fame, problems, letters or tax
 STATIC_DIR=../frontend/dist go run ./cmd/server
 ```
 

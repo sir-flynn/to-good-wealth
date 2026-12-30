@@ -10,7 +10,18 @@ func adviceLines() []string {
 	c := content().advice
 	lines := []string{c.Failed.Title, c.Failed.Body, c.Stood.Title, c.Stood.Body, c.Open, c.Enquiry.Title, c.Enquiry.Good, c.Enquiry.Bad,
 		c.Found.Title, c.Found.Body, c.Named, c.Told.Title, c.Told.Body, c.ToldLate, c.HiddenOpen}
-	for _, o := range slices.Concat(c.Plans, c.Schemes, c.Hides) {
+	a := c.Abroad
+	lines = append(lines, a.Place, a.PartnerStays, a.ChildStays, a.Counted.Title, a.Counted.Body, a.Home.Title, a.Home.Body, a.HomeDue, a.Press.Title, a.Press.Lesson)
+	for _, x := range a.Press.Answers {
+		lines = append(lines, x.Label)
+	}
+	for _, v := range a.Press.Versions {
+		lines = append(lines, v.Body)
+		for _, r := range v.Results {
+			lines = append(lines, r.Text)
+		}
+	}
+	for _, o := range append(slices.Concat(c.Plans, c.Schemes, c.Hides), a.offer) {
 		lines = append(append(lines, o.Title, o.Body, o.Yes, o.No), o.Answers...)
 	}
 	return lines
@@ -56,6 +67,13 @@ func TestOrdinaryPlanningPays(t *testing.T) {
 	}
 	equal(t, "for four of them", p.Finances.Cashflow, 400_000)
 	equal(t, "in all", p.Cash, 960_000+4*520_000)
+}
+
+func TestTwoLettersOnOneDayAreBothRead(t *testing.T) {
+	x := &Taxes{}
+	x.news(moment{Title: "One", Body: "First."})
+	x.news(moment{Title: "Two", Body: "Second."})
+	equal(t, "both", *x.News, TaxNews{Title: "One", Body: "First. Two. Second."})
 }
 
 func TestSayingNothingIsSayingNo(t *testing.T) {

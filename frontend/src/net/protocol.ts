@@ -316,6 +316,18 @@ export interface Taxes {
   lowerRate: number
   saves?: number // on each payday for now, by ordinary planning. It is part of their finances
   news?: { title: string; body: string } // a letter that wants nothing today, until they next roll
+  abroad?: Abroad
+}
+
+/** Living somewhere else, for somebody who has moved there. */
+export interface Abroad {
+  place: string
+  costs: number // each payday. This and `brings` are part of their finances
+  brings: number // each payday, by less tax on businesses and shares
+  days: number // spent in Britain this year
+  limit: number // one more than this, and they count as living there
+  left: number // paydays until they may come home owing nothing
+  due: number // what they would owe if they came home today
 }
 
 /** What selling something comes to, for its owner to see before they choose. */
@@ -324,6 +336,7 @@ export interface SaleTax {
   free: number // of that, not taxed: this year's allowance, and earlier losses
   tax: number
   net: number // what is left for them
+  away?: number // for somebody who lives abroad, what the tax would have been, and will be if they come home too soon
 }
 
 /** What a player and the Ministry of Brown Envelopes have between them. Tax on wages is `tax`, and never comes into this. */
@@ -619,6 +632,7 @@ export interface Card {
   car?: Mending
   tax?: Mending // a letter from the Ministry that wants an answer
   return?: TaxReturn // the figures, where that is a return
+  days?: number // for somebody who lives abroad, how many of their days in Britain saying yes would use
   sale?: SaleTax // in The Good Life, what saying yes to a buyer or a float comes to after tax
 }
 
@@ -886,6 +900,7 @@ export type HappeningKind =
   | 'car-ticking' | 'car-died' | 'car-replaced'
   | 'countdown' | 'door-open' | 'sealed' | 'last-round' | 'last-day'
   | 'tax-letter' | 'tax-late' | 'tax-paid' | 'tax-named'
+  | 'moved-abroad' | 'came-home'
 
 /**
  * One thing for the board to show. What each kind carries is listed in backend/internal/game/happenings.go. Everything lasting is in the
@@ -985,6 +1000,7 @@ export type GameAction =
   | { type: 'setAside'; option: 0 | 1 } // put money aside for tax each payday, off or on, on your own turn
   | { type: 'sendReturn'; option: 0 | 1 } // a late one, before rolling: pay it, or ask for time
   | { type: 'tellMinistry' } // own up to whatever is in `Mine.hidden`, on your own turn
+  | { type: 'comeHome' } // from living abroad, on your own turn, before rolling
   | { type: 'answer'; option: number } // one of the card's answers, counting from 0
   | { type: 'bet'; option: number; qty: number; amount: number } // at the casino: which of the card's bets, what it is on, and the stake
   // From here to the presents, all are for your own turn, before rolling.

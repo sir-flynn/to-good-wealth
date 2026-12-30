@@ -37,6 +37,9 @@ func (g *Game) botPurchase(p *Player, card *Card) Action {
 	case kindMeeting:
 		worthIt = botMeeting(card)
 	}
+	if p.livesAbroad() && p.Taxes.Abroad.Days+card.Days > p.Taxes.Abroad.Limit {
+		worthIt = false // one more visit and they would live here again
+	}
 	if worthIt {
 		return accept
 	}

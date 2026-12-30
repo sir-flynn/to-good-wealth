@@ -69,3 +69,33 @@ func TestEvasionLoses(t *testing.T) {
 		t.Error("evasion pays for somebody who owns up later")
 	}
 }
+
+// Moving away is meant for somebody about to sell a large business, and not for a landlord.
+func TestLivingAbroadSuitsSomeAndNotOthers(t *testing.T) {
+	const games = 1_500
+	goes, stays := advisedTo(map[string]int{adviceAbroad: adviceYes}), advisedTo(map[string]int{adviceAbroad: adviceNo})
+	compared(t, games, "moving abroad whenever asked rather than staying", goes, stays)
+	for _, kind := range []string{kindBusiness, kindProperty} {
+		// Everybody has one big thing of this kind, which has gained a million, and sells it five paydays from the start of The Good Life.
+		alter := func(mind policy) policy {
+			return func(g *Game, me *Player) Action {
+				if tx := me.Taxes; me.Ring == ringOuter && tx != nil && me.holding("test") == nil && !tx.had("test") {
+					tx.met = append(tx.met, "test")
+					me.Holdings = append(me.Holdings, Holding{ID: "test", Kind: kind, Class: "cafe", Name: "A big thing", Price: 1_000_000, Worth: 6_000_000, Base: 1_000_000, Cashflow: 200_000, Qty: 1, Stage: stageListed, brought: true, Plot: me.freePlot()})
+					me.refresh()
+					tx.paydays = abroadAfter
+				}
+				idle := g.state.Phase == phaseRoll && g.state.TurnID == me.ID && me.Ring == ringOuter
+				if idle && me.Taxes.had("test") && !me.Taxes.had(adviceAbroad) {
+					g.advise(me, adviceAbroad, content().advice.Abroad.offer)
+					return mind(g, me)
+				}
+				if idle && me.holding("test") != nil && me.Taxes.had(adviceAbroad) {
+					return Action{Type: "quickSale", HoldingID: "test"}
+				}
+				return mind(g, me)
+			}
+		}
+		compared(t, 400, "moving abroad before selling a big "+kind, alter(goes), alter(stays))
+	}
+}

@@ -53,10 +53,11 @@ type offer struct {
 }
 
 type adviceContent struct {
-	Plans   []offer `json:"plans"`
-	Schemes []offer `json:"schemes"`
-	Hides   []offer `json:"hides"`
-	Failed  moment  `json:"failed"`
+	Plans   []offer       `json:"plans"`
+	Schemes []offer       `json:"schemes"`
+	Hides   []offer       `json:"hides"`
+	Abroad  abroadContent `json:"abroad"`
+	Failed  moment        `json:"failed"`
 	// Of what somebody hid: found, found and large, told in time, told once asked, and still hidden as the game ends.
 	Found      moment `json:"found"`
 	Named      string `json:"named"`
@@ -104,6 +105,7 @@ func (g *Game) adviceFor(p *Player) map[string][]offer {
 	if t.joined < mostSchemes {
 		could[adviceScheme] = fits(c.Schemes)
 	}
+	could[adviceAbroad] = g.abroadFor(p)
 	if t.hid < mostHidden {
 		could[adviceHide] = fits(c.Hides)
 	}
@@ -120,7 +122,7 @@ func (g *Game) taxAffair(p *Player) bool {
 	}
 	could := g.adviceFor(p)
 	kinds := []string{}
-	for _, kind := range []string{advicePlan, advicePlan, adviceScheme, adviceHide, adviceEnquiry} { // an honest one is twice as likely
+	for _, kind := range []string{advicePlan, advicePlan, adviceScheme, adviceHide, adviceEnquiry, adviceAbroad} { // an honest one is twice as likely
 		if len(could[kind]) > 0 {
 			kinds = append(kinds, kind)
 		}
@@ -143,6 +145,9 @@ func (g *Game) advise(p *Player, kind string, o offer) {
 		return
 	case advicePlan:
 		fee, saves = tens(p.Scale*planFee/100), tens(p.Scale*planSaves/100)
+	case adviceAbroad:
+		fee, _ = abroadPrice(p)
+		o.Body = abroadBody(p, o.Body)
 	case adviceHide:
 		saves = tens(p.Scale * hideSaves / 100)
 	case adviceScheme:
@@ -170,6 +175,8 @@ func (g *Game) settleAdvice(p *Player, chosen, does int) {
 			if a.offer.Relief {
 				t.Lower = content().taxFacts.LowerGainsMost.Value
 			}
+		case adviceAbroad:
+			text = strings.TrimSpace(text + " " + g.moveAbroad(p))
 		case adviceHide:
 			p.pay(a.saves, "Tax not declared")
 			t.hid++
@@ -211,7 +218,7 @@ func (g *Game) judgeScheme(p *Player, x taxScheme) {
 		return
 	}
 	text, _ := g.failScheme(p, x)
-	p.taxes().News = &TaxNews{Title: content().advice.Failed.Title, Body: text}
+	p.taxes().news(moment{Title: content().advice.Failed.Title, Body: text})
 	g.changeName(p, schemePoints)
 }
 
@@ -266,9 +273,14 @@ func (g *Game) enquire(p *Player) {
 	g.show(p, Card{Kind: kindTax, Title: c.Title, Body: strings.NewReplacer("{tax}", pounds(tax), "{penalty}", pounds(penalty)).Replace(c.Bad), Cost: tax + penalty})
 }
 
-// news writes a letter that wants nothing today. The pairs fill its gaps.
+// news writes a letter that wants nothing today. The pairs fill its gaps. Two that come on the same day go in one envelope.
 func (t *Taxes) news(w moment, pairs ...string) {
-	t.News = &TaxNews{Title: w.Title, Body: strings.NewReplacer(pairs...).Replace(w.Body)}
+	body := strings.NewReplacer(pairs...).Replace(w.Body)
+	if t.News != nil {
+		t.News.Body += " " + w.Title + ". " + body
+		return
+	}
+	t.News = &TaxNews{Title: w.Title, Body: body}
 }
 
 // planned is what ordinary planning adds to a payday, on top of what a player's things pay.
