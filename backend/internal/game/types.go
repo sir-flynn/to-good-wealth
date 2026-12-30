@@ -244,7 +244,7 @@ type Player struct {
 	Rolled      int        `json:"rolled,omitempty"`  // the last turn on which they rolled for themselves, so had read what was new
 	SkipWhy     string     `json:"skipWhy,omitempty"` // redundancy or freshStart, while there are turns to miss
 	BoostTurns  int        `json:"boostTurns"`
-	Goodwill    int        `json:"goodwill,omitempty"` // gifts people have yet to remember, one for each answer that loses 4 or more once they are known
+	Goodwill    int        `json:"goodwill,omitempty"` // gifts people have yet to remember, one for each answer that loses 4 or more once they have their dream
 	OuterIncome int        `json:"outerIncome"`        // each payday in The Good Life: what everything they own pays, and their pension
 	EscapedTurn int        `json:"escapedTurn"`
 	Finances    Finances   `json:"finances"`
@@ -270,7 +270,7 @@ type Player struct {
 
 	Partner   *Partner `json:"partner,omitempty"`   // whoever they are seeing or have married
 	Style     string   `json:"style"`               // the public figure they would make, as they have played so far
-	Fame      *Fame    `json:"fame,omitempty"`      // what people make of them, once they are known
+	Fame      *Fame    `json:"fame,omitempty"`      // what people make of them, from the day they arrive in The Good Life
 	DreamTurn int      `json:"dreamTurn,omitempty"` // when they bought their dream, or 0. Being known and having a dream are two things
 
 	Relying []Relying `json:"relying"`        // who is counting on them, and why
