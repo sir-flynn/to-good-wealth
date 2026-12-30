@@ -22,3 +22,10 @@ test('offers only what the card asks for', () => {
   expect(sellable(shares, me).map((h) => h.id)).toEqual(['s'])
   expect(sellable(card({ kind: 'bill' }), me)).toEqual([])
 })
+
+test('offers one particular thing in The Good Life, and nothing to a card from The Grind', () => {
+  const me = player({ ring: 'outer', holdings: [holding(), holding({ id: 'other' }), drizzle] })
+  expect(sellable({ ...market, holdingId: 'other' }, me).map((h) => h.id)).toEqual(['other'])
+  expect(sellable(market, me)).toEqual([])
+  expect(sellable(shares, me)).toEqual([])
+})

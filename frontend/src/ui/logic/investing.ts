@@ -1,6 +1,7 @@
 import { money } from '../../net/money'
 import type { Ending, GameState, Holding, Listing, Player, Report } from '../../net/protocol'
 import type { Fact } from '../common/FactList'
+import { maxShares } from './shares'
 import { plural } from './words'
 
 export const stakeIn = (me: Player, companyId: string): Holding | undefined =>
@@ -8,7 +9,17 @@ export const stakeIn = (me: Player, companyId: string): Holding | undefined =>
 
 /** Shares change hands on a player's own turn, before they roll. */
 export const marketOpen = (state: GameState, me: Player) =>
-  me.ring === 'inner' && state.phase === 'roll' && state.turnId === me.id
+  state.phase === 'roll' && state.turnId === me.id
+
+/** Most shares they may buy now. In The Good Life a stake may come to one payday's worth, as in backend/internal/game/investor.go. */
+export function mostShares(me: Player, { id, price }: Listing): number {
+  const most = maxShares(me.cash, price)
+  return me.ring === 'inner' ? most : Math.min(most, Math.max(0, maxShares(me.outerIncome, price) - (stakeIn(me, id)?.qty ?? 0)))
+}
+
+/** Whether a stake is as big as it may be, whatever the cash. */
+export const isFullStake = (me: Player, { id, price }: Listing) =>
+  me.ring === 'outer' && maxShares(me.outerIncome, price) <= (stakeIn(me, id)?.qty ?? 0)
 
 export const latest = (company: Listing): Report => company.reports[company.reports.length - 1]
 
@@ -63,7 +74,6 @@ export function marketHint(state: GameState, me: Player): string | null {
 /** Why nobody can trade now, or null while they can. */
 export function marketShut(state: GameState, me: Player): string | null {
   if (marketOpen(state, me)) return null
-  if (me.ring === 'outer') return 'You can only buy and sell in The Grind.'
   if (state.turnId === me.id) return 'You have rolled, so the market is shut until your next turn.'
   const name = state.players.find(({ id }) => id === state.turnId)?.name
   return `${name ? `It is ${name}'s turn. ` : ''}You can read now, and trade on your next turn.`

@@ -9,9 +9,9 @@ import { FactList } from '../common/FactList'
 import { QuantityStepper } from '../common/QuantityStepper'
 import { Section } from '../common/Section'
 import text from '../common/text.module.css'
-import { figures, latest, priceMove, stakeIn, stakeLine, tradeNews, type Trade as Asked } from '../logic/investing'
+import { figures, isFullStake, latest, mostShares, priceMove, stakeIn, stakeLine, tradeNews, type Trade as Asked } from '../logic/investing'
 import { bankOpen } from '../logic/loans'
-import { maxShares, stepFor } from '../logic/shares'
+import { stepFor } from '../logic/shares'
 import type { ActionSender } from '../turn/useAction'
 import styles from './InvestorReports.module.css'
 
@@ -62,7 +62,8 @@ export function CompanyReport({ company, state, me, open, act, busy }: Props) {
 type OnTrade = (verb: Asked['verb'], qty: number) => void
 
 function Buy({ company, state, me, act, busy, onTrade }: Omit<Props, 'open'> & { onTrade: OnTrade }) {
-  const max = maxShares(me.cash, company.price)
+  if (isFullStake(me, company)) return <p className={text.quiet}>You can hold up to one payday's worth of each company out here, and you do.</p>
+  const max = mostShares(me, company)
   if (max === 0) {
     return (
       <>

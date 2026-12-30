@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import type { Ending } from '../../net/protocol'
 import { announcement } from './announcement'
-import { endingNews, figures, hindsight, marketOpen, marketShut, otherShares, priceMove, stakeLine, tradeNews } from './investing'
+import { endingNews, figures, hindsight, isFullStake, marketOpen, marketShut, mostShares, otherShares, priceMove, stakeLine, tradeNews } from './investing'
 import { holding, player, state } from './testState'
 
 const ending = (patch: Partial<Ending>): Ending => ({
@@ -82,11 +82,24 @@ it('says why the market is shut', () => {
   expect(marketShut(state(table, { phase: 'roll', turnId: 'bea' }), me)).toBe("It is Bea's turn. You can read now, and trade on your next turn.")
 })
 
-it('opens the market only before your own roll, in The Grind', () => {
+it('opens the market only before your own roll, in either ring', () => {
   const me = player()
   expect(marketOpen(state([me], { phase: 'roll' }), me)).toBe(true)
   expect(marketOpen(state([me], { phase: 'card' }), me)).toBe(false)
   expect(marketOpen(state([me], { phase: 'roll', turnId: 'bea' }), me)).toBe(false)
   const out = player({ ring: 'outer' })
-  expect(marketOpen(state([out], { phase: 'roll' }), out)).toBe(false)
+  expect(marketOpen(state([out], { phase: 'roll' }), out)).toBe(true)
+  expect(marketShut(state([out], { phase: 'roll' }), out)).toBeNull()
+})
+
+it('stops a stake in The Good Life at one payday\'s worth', () => {
+  const toast = { id: 'toast', name: 'Tidal Toast', about: '', price: 20, reports: [] }
+  const holdings = [holding({ kind: 'shares', class: 'toast', qty: 4000 })]
+  const out = player({ ring: 'outer', cash: 1_000_000, outerIncome: 100_000, holdings })
+  expect(mostShares(out, toast)).toBe(1000)
+  expect(mostShares({ ...out, cash: 100 }, toast)).toBe(5)
+  expect(mostShares({ ...out, ring: 'inner' }, toast)).toBe(50_000)
+  expect(isFullStake(out, toast)).toBe(false)
+  expect(isFullStake({ ...out, outerIncome: 60_000 }, toast)).toBe(true)
+  expect(mostShares({ ...out, outerIncome: 60_000 }, toast)).toBe(0)
 })
