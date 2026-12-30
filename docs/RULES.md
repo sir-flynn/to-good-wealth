@@ -93,6 +93,41 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   and then 5%. So one or two months for a good reason usually pay, and staying on does not. Clients are not told which kind it was until the stay is over.
   `checkout`, before rolling, ends it with nothing more to pay. It also ends after six months, on leaving The Grind, and as soon as a cost leaves
   cash below one month's shortfall, before any fresh start. Redundancy does not charge for the hotel. `pastStay` then gives the sums and the lesson.
+- **Hobbies**: 40% of the splurges that offer no hotel ask the player along to one of ten things instead, if they have none, are not living in the car and can pay to join. Each player is asked
+  twice a game at most, and never to the same thing. Nobody who walks to work is offered the motorbike, nor the airline pilot flying lessons. `answer` 0 joins and borrows the kit, 1 joins and
+  buys it all, and 2 (or no answer) is no. The card gives what joining and five paydays come to, what is left each month, and what it gives.
+  - The monthly price is an expense, so it can hold a player back from The Good Life. Redundancy does not charge for it. If a payday would leave less than nothing in cash, that month is missed
+    and the story waits, so nobody ever borrows for a hobby. The first, third and fifth paydays each tell a line of its story (`hobbyNews`, until the next roll, and the log). None takes a turn.
+  - The fifth payday brings a stamp and what it gives. It then goes on, and goes on costing, until `giveUp`, before a roll. Kit makes no difference to anything, and sells for a third. Players
+    learn that at the third payday if they bought it.
+  - A finished one comes to The Good Life, costs nothing there, and takes the place of the oldest thing they kept among the three true lines at the end. An unfinished one ends, as any does with a fresh start.
+
+  | Hobby | Joining | Each payday | Five paydays | Kit | What it gives |
+  |---|---|---|---|---|---|
+  | Choir | £15 | £15 | £90 | £85 | One turn missed after a redundancy, not two. Once |
+  | Amateur dramatics | £30 | £15 | £105 | £140 | One more goodwill (see In the public eye) |
+  | Outdoor swimming | £60 | £10 | £110 | £360 | One boost turn |
+  | Allotment | £60 | £10 | £110 | £420 | £30 off expenses each payday, while they keep it |
+  | Metal detecting | £180 | £10 | £230 | £900 | £120, and the first survey of a big deal free |
+  | Salsa | £50 | £50 | £300 | £130 | If single, somebody at the next landing on a payday for certain, with two clues to each trait. Otherwise a boost turn |
+  | Beekeeping | £600 | £25 | £725 | £480 | £45 each payday, while they keep it. It is no passive income |
+  | Pottery | £170 | £170 | £1,020 | £650 | One present for a garden costs nothing |
+  | Old motorbike | £900 | £120 | £1,500 | £700 | Sells for £1,300, or halves every garage bill while they keep it, but not the price of another car |
+  | Flying lessons | £165 | £600 | £3,165 | £850 | Once in The Good Life, `fly` to any visit in place of a roll. Paydays on the way are not paid |
+
+  Bots join if five paydays cost no more than a month's spare money and leave their reserve, never buy kit, and afterwards keep only the allotment and the bees. In 400 games of four bots each
+  player had 0.8 offers, joined 0.6 and finished 0.4. Over 3,000 games of each size before and after hobbies and the hard month came in, leaving The Grind took 42.2 and then 42.0 turns with two players, and 35.8 and then 35.9 with four.
+- **A hard month**: once a game at most, in place of a bill that no insurer covers. It comes to somebody in The Grind with a car, no child, no husband or wife, no hotel, and under half a month's expenses in cash,
+  who also has under 10% of salary left each month, owes One Question Loans, or was made redundant in their last five turns. The table sees an ordinary card, *The month's sums*. The question,
+  its answers and everything that follows are only in `Mine` (`sleeping`). The table sees cash move as "Living costs", with no line in the log, no stamp and no points.
+  - *Home* is the mortgage payment, or 45% of living costs for somebody without one.
+  - `answer` 0 **asks for help**: free, and pays back half of *home* at each of the next two paydays. 1 **sleeps in the car**. 2, or no answer, changes nothing. Bots always ask for help.
+  - In the car each payday brings *home* less £180, for three paydays at most. By the first, second and third there is a 30, 50 and 70% chance of something going wrong, never the same thing twice: a day's
+    pay (5% of salary), a week's (20%), or £60 and 20 off the credit score. The score cannot rise meanwhile, hobbies wait, and no hotel or hobby is offered. None of what it saves is in the
+    player's figures, so it does not count towards leaving The Grind.
+  - It ends with `goHome` before a roll (0 to go home, 1 to ask for help), the third payday, a wedding, a baby, a fresh start, leaving The Grind or the car dying. Going home costs £250, or whatever cash there is if that is
+    less, and nothing after asking for help or if the car dies.
+  - *If this is happening to you*, with real numbers to ring, is linked from the card and in the help. **The numbers for Scotland, Wales and Northern Ireland are still to be checked.**
 - **Meeting somebody**: 60% of landings on a payday that leaves money over, for anyone single, introduce one of twelve people (in The Good Life, whenever a landing
   on a payday brings no offer of a suite). Each is, at even odds, careful with money or not, discreet or not, and outgoing or quiet. The card gives a clue to each, right
   82% of the time. `buy` starts seeing them, which is free, and every payday then adds a clue, up to six. On your own turn, before rolling, `part` ends
@@ -156,7 +191,7 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
 - **Giving**: optionally give about 10% of salary for 1 boost turn, a "Gave back" stamp and goodwill (see In the public eye). The card's `cost` is after tax relief and
   `gift` is what the cause gets: £125 for every £100. Passing costs nothing. The card tells anybody who owes the bank or One Question Loans that clearing it first is a good answer too.
 - **Baby**: +1 child (max 3) adding `perChild` expense a month.
-- **Redundancy**: pay one month of total expenses, less any hotel bill or tax in instalments, and miss 2 turns.
+- **Redundancy**: pay one month of total expenses, less any hotel bill, hobby or tax in instalments, and miss 2 turns.
 - **Loans**: on your own turn (roll or card phase) `borrow` in 1,000s. The bank lends first, at 10% a month (at the opening interest rate and credit score), only while monthly cashflow would stay >= 0 with rates at their highest and a credit score one band lower.
   Where the bank stops, One Question Loans begins (see below). Repay either in 1,000s; other loans in full only (which removes their monthly payment).
   A compulsory cost you cannot cover is borrowed from the bank automatically (rounded up to 1,000s).

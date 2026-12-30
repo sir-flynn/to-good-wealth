@@ -33,3 +33,32 @@ func TestHowLongTheGrindLasts(t *testing.T) {
 		})
 	}
 }
+
+// TestHowOftenHobbiesAndHardMonthsCome only measures, over 400 games of four bots.
+func TestHowOftenHobbiesAndHardMonthsCome(t *testing.T) {
+	const games, players = 400, 4
+	offers, joined, finished, hard := 0, 0, 0, 0
+	for seed := range uint64(games) {
+		met, took, done, asked := map[string]int{}, map[string]bool{}, map[string]bool{}, map[string]bool{}
+		playBotsWith(t, seed, players, func(g *Game) {
+			for _, p := range g.state.Players {
+				met[p.ID] = len(p.hobbiesMet)
+				if h := p.Hobby; h != nil {
+					took[p.ID+h.ID] = true
+					if h.Done {
+						done[p.ID+h.ID] = true
+					}
+				}
+				if p.tight.asked {
+					asked[p.ID] = true
+				}
+			}
+		})
+		for _, n := range met {
+			offers += n
+		}
+		joined, finished, hard = joined+len(took), finished+len(done), hard+len(asked)
+	}
+	each := func(n int) float64 { return float64(n) / games / players }
+	t.Logf("each player: %.2f offers of a hobby, %.2f joined, %.2f finished, and %.2f hard months", each(offers), each(joined), each(finished), each(hard))
+}
