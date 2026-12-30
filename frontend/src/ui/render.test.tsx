@@ -46,6 +46,10 @@ describe('the win screen', () => {
     expect(page).toContain('Won with')
     expect(page).toContain('Play again together')
   })
+  it('counts what somebody put down on their dream', () => {
+    const saver = player({ ring: 'outer', cash: 4_000_000, reserved: 500_000 })
+    expect(won([saver, bea])).toContain('£4.5m of £7m and 0 stamps')
+  })
   it('stays useful once the winner has left', () => {
     const page = won([me])
     expect(page).toContain('Bea wins')

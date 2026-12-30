@@ -2,7 +2,7 @@ import type { GameState, Player } from '../../net/protocol'
 import { shortMoney } from '../../net/money'
 import { priceNow } from '../../net/priceNow'
 import text from '../common/text.module.css'
-import { dreamOf, grindProgress } from '../logic/progress'
+import { dreamOf, grindProgress, towardsDream } from '../logic/progress'
 import { scoreLine } from '../logic/fame'
 import { scoreOf } from '../logic/standings'
 import { plural } from '../logic/words'
@@ -16,7 +16,7 @@ function result(player: Player, state: GameState): string {
   const dream = dreamOf(state, player)
   if (player.id === state.winnerId) return `Won with ${stamps}`
   if (player.ring === 'inner') return `Still in The Grind, ${Math.floor(grindProgress(player) * 100)}% of the way out`
-  return `${shortMoney(player.cash)}${dream ? ` of ${shortMoney(priceNow(dream))}` : ''} and ${stamps}`
+  return `${shortMoney(towardsDream(player))}${dream ? ` of ${shortMoney(priceNow(dream))}` : ''} and ${stamps}`
 }
 
 export function StandingRow({ player, state }: { player: Player; state: GameState }) {
