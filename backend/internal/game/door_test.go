@@ -38,6 +38,28 @@ func TestWhoeverWalksOutIsNeverLeftOwing(t *testing.T) {
 	equal(t, "paid", p.Carried.Cleared, walkPayday+500)
 }
 
+func TestSomebodyWhoDropsJustBeforeTheirLastTurnIsNotLeftBehind(t *testing.T) {
+	g, p := inTheGrind(t, 1)
+	equal(t, "somebody who is there may stay", g.IdleAction(p.ID).Type, "roll")
+	g.SetConnected(p.ID, false)
+	must(t, g.PlayFor(p.ID))
+	equal(t, "out", p.Ring, ringOuter)
+}
+
+func TestWhoeverWalksOutCanStillSueInTheLastRoundForIt(t *testing.T) {
+	g, p, other := courtTable(t, 2)
+	g.wrong(groundWorks, other, p, nil)
+	id := p.Grounds[0].ID
+	p.Ring = ringInner
+	g.state.Closing = &Closing{Left: lastCases + 1}
+	ready(g, p)
+	g.attendCourt(p)
+	equal(t, "not from The Grind", p.Grounds[0].Waits, true)
+	do(t, g, p, Action{Type: "goNow"})
+	do(t, g, p, Action{Type: "sue", Ref: id})
+	equal(t, "in court", len(g.state.Suits), 1)
+}
+
 func TestTaxThatNothingIsLeftForIsLetGoAtTheDoor(t *testing.T) {
 	g, p := inTheGrind(t, 3)
 	p.Cash = 500

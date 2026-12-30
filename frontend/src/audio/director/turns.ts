@@ -2,7 +2,7 @@ import { hasDream } from '../../net/hasDream'
 import { priceNow } from '../../net/priceNow'
 import { towardsDream } from '../../ui/logic/progress'
 import type { GameState, Player } from '../../net/protocol'
-import { find, hasWon, isWatching, type Change, type Cue } from './cue'
+import { find, hasWon, isOver, type Change, type Cue } from './cue'
 
 /** Whose move it is, missed turns, crossing to The Good Life, a dream coming within reach, and the end. */
 export function turnCues(change: Change, at: number): Cue[] {
@@ -34,9 +34,6 @@ function newlyWon(player: Player, before: GameState): boolean {
   const was = find(before, player.id)
   return hasDream(player) && !(was && hasDream(was))
 }
-
-/** Whether the game is over and this player has been shown how it ended. */
-const isOver = (state: GameState, myId: string | null) => state.phase === 'over' && !isWatching(state, myId)
 
 const endCues = (won: boolean, at: number): Cue[] =>
   won

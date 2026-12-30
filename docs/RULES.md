@@ -474,7 +474,7 @@ A countdown, `closing`, runs to a fixed length, and then the most points wins. T
 |---|---|
 | 5 | **The door of The Grind is propped open** (`door`), for anybody still inside. See below |
 | 4 | The last round in which a lawsuit can start, which is said a round before too |
-| 2 | **The standings are sealed** (`sealed`): `scores` is empty for everybody, and each player's own points come in `Mine` |
+| 2 | **The standings are sealed** (`sealed`): `scores` is empty for everybody, and each player's own points come in `Mine`. That hides the totals, not what they are made of: stamps, reputation and what everybody owns stay in view |
 | 1 | The last round. What carries on is counted as it begins |
 
 **The open door**: before a roll, `goNow` walks out of The Grind for 10 points of freedom instead of 20. Everything comes too, by the same rules as for anybody else, but the first
@@ -504,7 +504,7 @@ is kept as it was. `stopHere` goes back to it, for the host or for anybody while
 **Leaving**: the clock runs on, even without the first to their dream. Whoever leaves is not ranked, and their lawsuits lapse. Once only one person is left with bots, `callTime` takes
 them straight to the finale (`skip`).
 
-Level scores go to the better reputation, then the earlier dream, then more for what carries on, then the most cash. If they are still level, they share the win.
+Level scores go to the better reputation, then the earlier dream, then more for what carries on, then the most cash, with what is set aside for tax or put down on a dream. If they are still level, they share the win.
 
 Over 400 bot games at each size, the first player to their dream also wins 79% of the time with two players, 81% with three, 78% with four and 73% with six. They are about
 110 points ahead on the day they buy it, and the lead changes after that in 18, 25, 30 and 37% of games. Where somebody else buys one too, which happens in 40, 55, 69 and 77%

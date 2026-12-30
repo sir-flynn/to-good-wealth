@@ -68,9 +68,9 @@ export const onMyNewDream = ({ phase, card, turnId, waiting }: GameState, me: Pl
 export const boughtFromAfar = ({ phase, turnId, turnNo }: GameState, me: Player, seen: string[]) =>
   phase === 'roll' && turnId === me.id && me.dreamTurn === turnNo && !seen.includes(me.id)
 
-/** Somebody else who won their dream within the last round, if this player has yet to be told. */
-export const dreamJustWon = ({ players, turnNo }: GameState, me: Player, seen: string[]): Player | undefined =>
-  players.find(({ id, dreamTurn }) => id !== me.id && dreamTurn && turnNo - dreamTurn <= players.length && !seen.includes(id))
+/** Somebody else who won their dream within the last round, if this player has yet to be told. Those from before the result are old news. */
+export const dreamJustWon = ({ players, turnNo, encore, result }: GameState, me: Player, seen: string[]): Player | undefined =>
+  players.find(({ id, dreamTurn }) => id !== me.id && dreamTurn && !(encore && result?.scores.some((score) => score.playerId === id && score.dreamTurn)) && turnNo - dreamTurn <= players.length && !seen.includes(id))
 
 export const COUNTDOWN = 'countdown' // among what has been seen
 

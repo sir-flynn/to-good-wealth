@@ -122,6 +122,15 @@ describe('what is celebrated', () => {
     expect(kinds(over, game({ phase: 'lobby' }))).toEqual([])
   })
 
+  it('waits for the finale, counts a shared win, and does not end twice', () => {
+    const result = { winnerIds: ['bea', 'me'], scores: [], decided: 'shared' as const, loose: [], epilogues: [] }
+    const over = game({ phase: 'over', winnerId: 'bea', result })
+    const showing = { ...over, result: { ...result, watching: ['me', 'bea'] } }
+    expect(kinds(game(), showing)).toEqual([])
+    expect(occasionsIn(change(showing, over)).found).toEqual([{ celebration: { kind: 'win', mine: true }, at: 0 }])
+    expect(kinds(game({ encore: { rounds: 4 } }), over)).toEqual([])
+  })
+
   it('says nothing as a game starts', () => expect(kinds(game({ phase: 'lobby' }), table({ ring: 'outer', stamps: stamps(3) }))).toEqual([]))
 
   it('shows other players\' moments as theirs', () => {

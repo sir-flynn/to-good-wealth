@@ -27,5 +27,8 @@ export const nearness = (playerId: string, myId: string | null) => (playerId ===
 /** Whether somebody is still being shown how the game ended, and so must not hear it first. */
 export const isWatching = ({ result }: GameState, id: string | null) => id !== null && Boolean(result?.watching?.includes(id))
 
+/** Whether the game is over and this player has been shown how it ended. */
+export const isOver = (state: GameState, id: string | null) => state.phase === 'over' && !isWatching(state, id)
+
 /** Whoever shares a win has won. */
 export const hasWon = ({ winnerId, result }: GameState, id: string | null) => id !== null && (result?.winnerIds.includes(id) ?? winnerId === id)

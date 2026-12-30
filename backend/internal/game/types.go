@@ -210,12 +210,13 @@ type CashMove struct {
 // Missed is what happened while a player was away, for them to read when they are back. It stays until they next roll.
 type Missed struct {
 	Turns  int      `json:"turns"`  // rolls made for them
-	Offers []string `json:"offers"` // passed on for them, by title
+	Offers []string `json:"offers"` // passed on for them, by title: the first few
 	Before int      `json:"before"` // their cash when they left
 	After  int      `json:"after"`  // and when they came back
 
 	Tax     int      `json:"tax,omitempty"`     // sent to the Ministry of Brown Envelopes for them
-	Settled []string `json:"settled,omitempty"` // who took them to court, for each case that was settled for them
+	More    int      `json:"more,omitempty"`    // offers passed on for them besides those
+	Settled []string `json:"settled,omitempty"` // who took them to court, in cases that were settled for them
 }
 
 type Player struct {
@@ -450,8 +451,6 @@ type LateReturn struct {
 	Monthly  int `json:"monthly"` // each payday, if it were paid in instalments
 	Next     int `json:"next"`    // what the next payday would add
 	Left     int `json:"left"`    // paydays until the Ministry collects it
-
-	untaxed int
 }
 
 // Return is what a tax return comes to. The answers are in the Tax of the same card.
@@ -705,7 +704,6 @@ type FameNews struct {
 	Text   string `json:"text"`
 	Change int    `json:"change"`
 	About  string `json:"about,omitempty"` // the title of the card it was kept back on, if it was
-	Last   bool   `json:"last,omitempty"`  // it came out as the game ended
 }
 
 type Appearance struct {
@@ -1030,7 +1028,8 @@ type Result struct {
 type LooseEnd struct {
 	Kind     string `json:"kind"` // suit or news
 	PlayerID string `json:"playerId"`
-	Ref      string `json:"ref,omitempty"` // the case
+	Ref      string `json:"ref,omitempty"`   // the case
+	About    string `json:"about,omitempty"` // what they did, for news. The text is written to them
 	Text     string `json:"text"`
 	Change   int    `json:"change,omitempty"`
 }

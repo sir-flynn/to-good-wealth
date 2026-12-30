@@ -187,6 +187,8 @@ func TestBotsPlayAWholeGame(t *testing.T) {
 			time.Sleep(10 * time.Minute)
 			synctest.Wait()
 		}
+		time.Sleep(timings.Finale) // nobody skips it
+		synctest.Wait()
 		must(t, host.Rematch())
 		if view.state().Phase != "lobby" || len(view.state().Players) != 4 {
 			t.Fatalf("rematch: phase %s, %d players", view.state().Phase, len(view.state().Players))

@@ -2,7 +2,6 @@ import { money } from '../../net/money'
 import type { Missed, Player } from '../../net/protocol'
 import { listOf, plural } from './words'
 
-const NAMED = 3
 const MOVING_ON = 5 // seconds; the server takes less than this between the moves it makes for somebody
 
 export const isAway = ({ bot, connected }: Player) => !bot && !connected
@@ -31,13 +30,12 @@ export function isPlayedFor({ missed }: Player, seconds: number | null): boolean
 }
 
 /** What a player hears when they are back. */
-export function missedNews({ turns, offers, settled = [], tax = 0, before, after }: Missed): string[] {
-  const more = offers.length - NAMED
-  const named = more > 0 ? [...offers.slice(0, NAMED), `${more} more`] : offers
+export function missedNews({ turns, offers, more = 0, settled = [], tax = 0, before, after }: Missed): string[] {
+  const named = more > 0 ? [...offers, `${more} more`] : offers
   return [
     turns > 0 ? `${plural(turns, 'turn was', 'turns were')} taken for you.` : '',
-    offers.length > 0 ? `${plural(offers.length, 'offer was', 'offers were')} turned down for you: ${listOf(named)}.` : '',
-    settled.length > 0 ? `${listOf([...new Set(settled)])} took you to court, and it was settled for you.` : '',
+    offers.length > 0 ? `${plural(offers.length + more, 'offer was', 'offers were')} turned down for you: ${listOf(named)}.` : '',
+    settled.length > 0 ? `${listOf(settled)} took you to court, and it was settled for you.` : '',
     tax > 0 ? `Your tax return was sent for you, for ${money(tax)}.` : '',
     before === after ? 'Your cash has not changed.' : `Your cash went from ${money(before)} to ${money(after)}.`,
   ].filter(Boolean)

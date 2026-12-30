@@ -209,10 +209,11 @@ export type MissedWhy = 'redundancy' | 'freshStart'
 /** What happened while a player was away. It stays until they next roll. */
 export interface Missed {
   turns: number // rolls made for them
-  offers: string[] // passed on for them, by title
+  offers: string[] // passed on for them, by title: the first few
+  more?: number // offers passed on for them besides those
   before: number // their cash when they left
   after: number // and when they came back
-  settled?: string[] // who took them to court, for each case that was settled for them
+  settled?: string[] // who took them to court, in cases that were settled for them
   tax?: number // sent to the Ministry of Brown Envelopes for them
 }
 
@@ -468,7 +469,7 @@ export interface Fame {
   why: string
   since: number
   /** Since their last turn. `about` is the card something was kept back on, and `last` is set if it came out as the game ended. */
-  news?: { text: string; change: number; about?: string; last?: boolean }
+  news?: { text: string; change: number; about?: string }
   past: { turn: number; title: string; change: number; lesson: string }[] // newest last, capped at 6
 }
 
@@ -817,7 +818,7 @@ export interface Result {
   winnerIds: string[] // more than one if they share it
   scores: Score[]
   decided: 'freedom' | 'stamps' | 'dream' | 'reputation' | 'lasting' | 'kept' | 'cash' | 'shared' | '' // the part of the score that settled it, or shared if nothing did. Empty with nobody to beat
-  loose: { kind: 'suit' | 'news'; playerId: string; ref?: string; text: string; change?: number }[]
+  loose: { kind: 'suit' | 'news'; playerId: string; ref?: string; about?: string /* for news */; text: string; change?: number }[]
   epilogues: Epilogue[] // in the order of the seats, then whoever had left
   carryOn?: Vote
   watching?: string[] // whoever is still being shown the end, which nothing new starts without
@@ -954,7 +955,7 @@ export type GameAction =
   | { type: 'plead'; ref: string; option: 0 | 1 | 2 } // a case: settle, say sorry or fight
   | { type: 'gift'; toId: string; option: 0 | 1 | 2; ref?: string } // a weekend at a place, a builder, or an ornament for the garden
   | { type: 'receive'; ref: string; option: 0 | 1 } // keep a gift, or send it back
-  | { type: 'buyDream' } // once it is reserved, from anywhere. The rules for it have still to be written, and until then the server refuses it
+  | { type: 'buyDream' } // once it is reserved, from anywhere
   | { type: 'callTime' } // ask the table to agree on a last few rounds or, for the last person left, go straight to the end
   | { type: 'vote'; option: 0 | 1 } // yes or no to that, whoever's turn it is
   | { type: 'goNow' } // leave The Grind by the open door

@@ -74,7 +74,7 @@ func TestLooseEnds(t *testing.T) {
 	equal(t, "how many", len(loose), 2)
 	equal(t, "the case first", loose[0].Kind+loose[0].Ref+loose[0].PlayerID, looseSuit+id+other.ID)
 	equal(t, "with the judge's words", loose[0].Text, lastSuit(g).Outcome.Line)
-	equal(t, "then the news", loose[1], LooseEnd{Kind: looseNews, PlayerID: p.ID, Text: "Somebody has found it.", Change: -6})
+	equal(t, "then the news", loose[1], LooseEnd{Kind: looseNews, PlayerID: p.ID, About: "The slide", Text: "Somebody has found it.", Change: -6})
 }
 
 func TestTheEpilogues(t *testing.T) {
@@ -142,4 +142,26 @@ func TestTheEndHasAllItsWords(t *testing.T) {
 	if len(e.Leavers) < 3 || len(e.Postcards) < 3 || len(e.Empty) < 3 {
 		t.Error("too few kind words")
 	}
+}
+
+func TestATaxReturnComesBeforeTheLastChoice(t *testing.T) {
+	g, p := inTheGrind(t, 1)
+	p.Cash, p.Holdings = 50_000, []Holding{{ID: "h", Kind: kindBusiness, Name: "Corner laundrette", Cashflow: 100, Qty: 1, Plot: at(0)}}
+	p.Ministry = &Ministry{Due: 200, DueIn: 6}
+	g.show(p, Card{Kind: kindSetback, Title: "Rain"})
+	do(t, g, p, Action{Type: "done"})
+	equal(t, "first the return", g.state.Card.Return != nil, true)
+	do(t, g, p, Action{Type: "answer", Option: returnPay})
+	do(t, g, p, Action{Type: "done"})
+	equal(t, "then the choice", g.state.Card.Kind, kindLast)
+	do(t, g, p, Action{Type: "lastChoice"})
+	equal(t, "and on", g.state.TurnID, after(g, p).ID)
+}
+
+func TestLeavingWithTheLastChoiceOnTheTable(t *testing.T) {
+	g, p := lastTurn(t, 3)
+	next := after(g, p).ID
+	g.RemovePlayer(p.ID)
+	equal(t, "on to the next", g.state.TurnID, next)
+	equal(t, "still playing", g.inPlay(), true)
 }

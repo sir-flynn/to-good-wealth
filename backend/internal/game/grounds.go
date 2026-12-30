@@ -135,6 +135,11 @@ func (g *Game) attendCourt(p *Player) {
 		g.makeGood(by, p, gr.Harm)
 		return true
 	})
+	g.askGrounds(p)
+}
+
+// askGrounds picks the one thing that a player may decide about this turn. The rest wait.
+func (g *Game) askGrounds(p *Player) {
 	asked := g.caseToAnswer(p) != nil || slices.ContainsFunc(p.Gifts, func(gift Gift) bool { return gift.Answered == "" })
 	for i := range p.Grounds {
 		gr := &p.Grounds[i]

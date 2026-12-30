@@ -351,7 +351,7 @@ func (g *Game) comeClean(p *Player) bool {
 	}
 	p.Fame.due = nil
 	g.makeNews(p, points, strings.Join(texts, " "))
-	p.Fame.News.About, p.Fame.News.Last = strings.Join(abouts, ", "), true
+	p.Fame.News.About = strings.Join(abouts, ", ")
 	return true
 }
 

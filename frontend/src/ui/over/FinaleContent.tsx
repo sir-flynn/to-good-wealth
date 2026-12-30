@@ -26,7 +26,7 @@ export function FinaleContent({ page, state, myId, still }: Props) {
         <>
           <h1>Loose ends</h1>
           <p className={text.note}>{end.kind === 'suit' ? 'One last case in court.' : `Something ${end.playerId === myId ? 'you' : who?.name ?? 'somebody'} kept quiet has come out.`}</p>
-          <p className={text.body}>{end.text}</p>
+          <p className={text.body}>{end.kind === 'news' && end.playerId !== myId && who ? `${who.name} was told: “${end.text}”` : end.text}</p>
           {end.kind === 'news' && end.change !== undefined && <p><strong>Reputation {signed(end.change)}.</strong></p>}
         </>
       )

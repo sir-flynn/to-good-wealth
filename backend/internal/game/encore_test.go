@@ -162,11 +162,14 @@ func TestARematchStartsClean(t *testing.T) {
 	do(t, g, a, Action{Type: "carryOn"})
 	g.StopAsking()
 	do(t, g, g.player(g.state.HostID), Action{Type: "stopHere"})
+	a.Reserved, a.Ministry, a.Car, a.Missed = 5, &Ministry{}, &Car{}, &Missed{}
+	a.wheels, a.post = wheels{}, post{untaxed: 9}
 	must(t, g.Rematch(g.state.HostID))
 	s := g.state
 	equal(t, "nothing left of the last game", s.Closing == nil && s.Call == nil && s.CallIn == 0 && s.Result == nil && s.Encore == nil && g.after.saved == nil && len(g.after.leavers) == 0, true)
 	for _, p := range s.Players {
-		equal(t, "nor of what anybody did", p.LastChoice == "" && p.kept == nil && !p.walked && !p.Resting && p.mine.Score == nil, true)
+		equal(t, "nor of what anybody did", p.LastChoice == "" && p.kept == nil && !p.walked && !p.Resting && p.mine.Score == nil &&
+			p.Fame == nil && p.Standing == nil && p.Reserved == 0 && p.Ministry == nil && p.Car == nil && p.Missed == nil && p.post.untaxed == 0, true)
 	}
 }
 

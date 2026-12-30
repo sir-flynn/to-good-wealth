@@ -1,5 +1,5 @@
 import { hasDream } from '../../../net/hasDream'
-import { find, type Change } from '../../../audio/director/cue'
+import { find, hasWon, isOver, type Change } from '../../../audio/director/cue'
 import { ring, type Travel, travelOf } from '../../../audio/director/travel'
 import type { GameState, Player } from '../../../net/protocol'
 import type { Spot } from '../../spaces'
@@ -24,8 +24,10 @@ const spotOf = ({ ring, pos }: Player): Spot => ({ ring, pos })
 /** Everything worth celebrating in the step from one state of the game to the next. */
 export function occasionsIn(change: Change): Occasions {
   const { before, after, myId } = change
-  if (!playing(before) || after.phase === 'lobby') return { found: [], arriveAt: 0 }
-  if (after.phase === 'over') return { found: [{ celebration: { kind: 'win', mine: after.winnerId === myId }, at: 0 }], arriveAt: 0 }
+  const nothing = { found: [], arriveAt: 0 }
+  // Not over the finale, which it would give away, and not again when a table that played on goes back to its result.
+  if (after.phase === 'over') return before.phase !== 'lobby' && !before.encore && isOver(after, myId) && !isOver(before, myId) ? { found: [{ celebration: { kind: 'win', mine: hasWon(after, myId) }, at: 0 }], arriveAt: 0 } : nothing
+  if (!playing(before) || after.phase === 'lobby') return nothing
   const travel = travelOf(change)
   const arriveAt = travel?.arriveAt ?? 0
   const found = after.players.flatMap(now => {

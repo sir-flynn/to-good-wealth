@@ -40,6 +40,20 @@ func TestAPlayerWhoWasAwayHearsWhatTheyMissed(t *testing.T) {
 	}
 }
 
+// A table may play on after the end for as long as it likes, and what somebody missed goes to every browser each time.
+func TestWhatIsKeptForSomebodyWhoNeverComesBackStaysShort(t *testing.T) {
+	g := table(t, 2)
+	p := current(g)
+	g.SetConnected(p.ID, false)
+	for range offersNamed + 4 {
+		g.show(p, Card{Kind: kindSplurge, Title: "Somewhere nice", Cost: 100, Place: &Place{Name: "Somewhere nice"}})
+		g.state.TurnID = p.ID
+		must(t, g.PlayFor(p.ID))
+	}
+	equal(t, "named", len(p.Missed.Offers), offersNamed)
+	equal(t, "and counted", p.Missed.More, 4)
+}
+
 func TestABriefDropIsNotNews(t *testing.T) {
 	g := table(t, 2)
 	p := current(g)
@@ -48,4 +62,15 @@ func TestABriefDropIsNotNews(t *testing.T) {
 	if p.Missed != nil {
 		t.Fatalf("missed nothing, but told: %+v", p.Missed)
 	}
+}
+
+func TestSomebodyBackAfterTheEndIsToldTheirCashAsItIs(t *testing.T) {
+	g := table(t, 2)
+	p := current(g)
+	g.SetConnected(p.ID, false)
+	p.Missed.Turns = 1
+	p.pay(-200, "A bill")
+	g.state.Phase = phaseOver
+	g.SetConnected(p.ID, true)
+	equal(t, "after", p.Missed.After, p.Cash)
 }

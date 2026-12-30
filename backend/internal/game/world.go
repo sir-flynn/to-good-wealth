@@ -5,7 +5,7 @@ import (
 	"slices"
 )
 
-// One event a game touches everybody. Its rounds are counted from the first dream.
+// One event a game touches everybody. Its rounds are counted from the start of the countdown.
 const (
 	worldArrives = 3
 	worldEnds    = 6

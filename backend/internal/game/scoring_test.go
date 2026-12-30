@@ -46,9 +46,10 @@ func TestWhatCarriesOnIsCountedAsTheLastRoundBegins(t *testing.T) {
 }
 
 func TestReputationCountsAsSoonAsThereIsAny(t *testing.T) {
-	g, p := outThere(t, 2)
-	equal(t, "none", p.score(g).Reputation, 0)
-	g.becomeKnown(p) // whenever that comes, with or without a dream
+	g := table(t, 2)
+	p := current(g)
+	equal(t, "none in The Grind", p.score(g).Reputation, 0)
+	g.crossOver(p, 0)
 	equal(t, "all of it", p.score(g).Reputation, p.Fame.Reputation)
 	equal(t, "and no dream", p.score(g).Dream, 0)
 }
@@ -119,4 +120,13 @@ func TestTies(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestSavingsBreakATieWhereverTheyAreKept(t *testing.T) {
+	g := table(t, 2)
+	p := current(g)
+	p.Cash, p.Reserved, p.Ministry = 900, 300, &Ministry{Pot: 200}
+	equal(t, "all of it", p.savings(), 1_400)
+	p.DreamTurn = 1
+	equal(t, "what was put down has bought the dream", p.savings(), 1_100)
 }

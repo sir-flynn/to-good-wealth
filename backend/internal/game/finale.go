@@ -60,7 +60,7 @@ func (g *Game) tieUp() []LooseEnd {
 	}
 	for _, p := range g.state.Players {
 		if g.comeClean(p) {
-			loose = append(loose, LooseEnd{Kind: looseNews, PlayerID: p.ID, Text: p.Fame.News.Text, Change: p.Fame.News.Change})
+			loose = append(loose, LooseEnd{Kind: looseNews, PlayerID: p.ID, About: p.Fame.News.About, Text: p.Fame.News.Text, Change: p.Fame.News.Change})
 		}
 	}
 	return loose

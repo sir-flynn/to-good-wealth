@@ -39,7 +39,7 @@ function bought({ kind, title, cashflow = 0 }: Card, { loans, finances }: Player
 const outcomeNews = ({ kind }: Card, outcome: Outcome) => [(kind !== 'letter' || outcome.change !== 0) && reputationNews(outcome), outcome.text, outcome.because].filter(Boolean).join(' ')
 
 /** Confirms what saying yes has just done, for the player who said it. */
-export function takenCopy(card: Card, me: Player): string | null {
+export function takenCopy(card: Card, me: Player, encore = false): string | null {
   if (card.kind === 'approach') return verdict(card)
   const settled = mendingOf(card)?.outcome
   if (settled) return [mendingNews(card), settled.text].filter(Boolean).join(' ')
@@ -56,7 +56,7 @@ export function takenCopy(card: Card, me: Player): string | null {
     case 'company':
       return companyNews(card, periodOf(me))
     case 'dream':
-      return 'You won your dream. Now finish with the most points.'
+      return `You won your dream.${encore ? '' : ' Now finish with the most points.'}`
     case 'meeting':
       return 'You are seeing each other. You will find out more at each payday.'
     case 'publicity':

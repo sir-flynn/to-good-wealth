@@ -87,7 +87,7 @@ var decisions = []struct {
 	{"reputation", func(a, b placed) int { return cmp.Compare(b.Reputation, a.Reputation) }},
 	{"dream", func(a, b placed) int { return cmp.Compare(a.p.dreamOrder(), b.p.dreamOrder()) }},
 	{"kept", func(a, b placed) int { return cmp.Compare(b.Kept, a.Kept) }},
-	{"cash", func(a, b placed) int { return cmp.Compare(b.p.Cash, a.p.Cash) }},
+	{"cash", func(a, b placed) int { return cmp.Compare(b.p.savings(), a.p.savings()) }},
 }
 
 // toldApart is what puts one player ahead of the other, and how.
@@ -163,6 +163,18 @@ func (g *Game) keepScore() {
 	for _, at := range g.standings() {
 		s.Scores = append(s.Scores, at.Score)
 	}
+}
+
+// savings is all the cash a player has, with what they set aside for tax or put down on a dream they never bought.
+func (p *Player) savings() int {
+	all := p.Cash
+	if p.Ministry != nil {
+		all += p.Ministry.Pot
+	}
+	if !p.hasDream() {
+		all += p.Reserved
+	}
+	return all
 }
 
 func (p *Player) dreamOrder() int {

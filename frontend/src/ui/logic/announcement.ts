@@ -52,7 +52,7 @@ function cardNews(state: GameState, myId: string, name: string): string {
   const mine = state.turnId === myId
   if (card.kind === 'last') return mine ? `${card.title} That was your last turn. Waiting for you.` : `${name} is choosing what becomes of everything they built.`
   const me = state.players.find((p) => p.id === myId)
-  const taken = mine && me && takenCopy(card, me)
+  const taken = mine && me && takenCopy(card, me, Boolean(state.encore))
   if (!mine && card.kind === 'dream' && card.taken) return dreamWon(state, name, card.title)
   if (taken) return [taken, sellerHindsight(card), `You have ${money(me?.cash ?? 0)} left.`].filter(Boolean).join(' ')
   if (mine && card.haggle) return [sellerNews(card), reach(state, myId), 'Waiting for you.'].filter(Boolean).join(' ')

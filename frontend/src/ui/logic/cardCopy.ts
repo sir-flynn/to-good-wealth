@@ -38,7 +38,7 @@ function stampReward(card: Card, me: Player, state?: GameState): string {
   if (alreadyStamped(card, me)) return 'You already have this stamp, so going earns you nothing more.'
   const dream = state && dreamOf(state, me)
   if (!dream) return 'It is up to you. Going earns a passport stamp.'
-  if (dreamGap(me, dream).stamps === 0) return `It is up to you. You have the stamps your dream needs, and one more is worth ${state.closing?.worth?.stamp ?? STAMP_POINTS} points at the end.`
+  if (dreamGap(me, dream).stamps === 0) return `It is up to you. You have the stamps your dream needs${state.encore ? '.' : `, and one more is worth ${state.closing?.worth?.stamp ?? STAMP_POINTS} points at the end.`}`
   return `It is up to you. Going earns a passport stamp, and you have ${me.stamps.length} of the ${dream.stamps} your dream needs.`
 }
 

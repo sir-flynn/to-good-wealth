@@ -25,6 +25,7 @@ func (g *Game) goNow(p *Player) error {
 	p.walked = true
 	g.log(p.ID, fmt.Sprintf("%s walked out of The Grind by the open door.", p.Name))
 	g.crossOver(p, walkPayday)
+	g.askGrounds(p) // the court sits out here, and this may be the last turn on which it takes a case
 	return nil
 }
 

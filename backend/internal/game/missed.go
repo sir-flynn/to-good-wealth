@@ -2,6 +2,10 @@ package game
 
 import "slices"
 
+// offersNamed is how many of the offers somebody missed they are told by name. A table may play on without them for ever, so the rest are
+// only counted.
+const offersNamed = 3
+
 // SetConnected marks a player as present or away, and keeps what they miss in between. It never affects the rules.
 func (g *Game) SetConnected(id string, on bool) {
 	p := g.player(id)
@@ -11,6 +15,9 @@ func (g *Game) SetConnected(id string, on bool) {
 	p.Connected = on
 	switch {
 	case g.state.Phase == phaseOver:
+		if on && p.Missed != nil {
+			p.Missed.After = p.Cash
+		}
 		g.lookedAway(id)
 	case !g.inPlay():
 	case !on && p.Missed == nil:
@@ -63,10 +70,14 @@ func (g *Game) PlayFor(id string) error {
 		missed.Turns++
 	}
 	missed.Tax += tax
-	if offer != "" {
+	switch {
+	case offer == "":
+	case len(missed.Offers) < offersNamed:
 		missed.Offers = append(missed.Offers, offer)
+	default:
+		missed.More++
 	}
-	if suer != "" {
+	if suer != "" && !slices.Contains(missed.Settled, suer) {
 		missed.Settled = append(missed.Settled, suer)
 	}
 	return nil

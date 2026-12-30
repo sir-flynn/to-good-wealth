@@ -18,8 +18,8 @@ func (g *Game) IdleAction(id string) Action {
 			}
 			return Action{Type: "roll", Dice: 2}
 		}
-		if p != nil && p.away() && g.mayWalk(p) {
-			return Action{Type: "goNow"} // nobody is left behind for losing their connection
+		if p != nil && g.mayWalk(p) && (p.away() || !p.Connected && g.state.Closing.Left == 1) {
+			return Action{Type: "goNow"} // nobody is left behind for losing their connection, even on their last turn
 		}
 		return Action{Type: "roll", Dice: 1}
 	case phaseChoose:
