@@ -109,6 +109,7 @@ func (r *reel) ringTheBell(t *testing.T, m *moments) {
 	r.endTurn(t)
 
 	r.later(17, 6_000)
+	r.you.lastNews = newsOther // in those turns the trailer had news of another kind
 	stack(t, r.decks.company[stageGrowing], func(e companyEvent) bool { return e.Title == "Ring the bell" })
 	r.throw(t, 4)
 	m.note(t, "bell", r.Game)

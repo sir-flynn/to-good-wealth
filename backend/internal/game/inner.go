@@ -18,6 +18,7 @@ func (g *Game) moveInner(p *Player, steps int) {
 
 // innerPayday returns what came in or went out, because settling a negative payday can change the monthly figures.
 func (g *Game) innerPayday(p *Player) int {
+	p.shaken = max(0, p.shaken-1)
 	month := g.monthOfCover(p)
 	flow, till := month.Cashflow, p.vatInTill()
 	defer g.agePension(p, true, month.Pension)
@@ -44,7 +45,7 @@ func (g *Game) landInner(p *Player, paid int) {
 	case kindOpportunity:
 		g.state.Phase = phaseChoose
 	case kindPayday:
-		if paid >= 0 && g.meet(p, paid) {
+		if paid >= 0 && (g.meet(p, paid) || g.treat(p, paid)) {
 			return
 		}
 		card := momentCard(kind, "payday")
@@ -56,7 +57,7 @@ func (g *Game) landInner(p *Player, paid int) {
 	case kindMarket:
 		offer := g.decks.market.draw()
 		buyer := Card{Kind: kind, Title: offer.Title, Body: offer.Body, Class: offer.Class, Mult: offer.Mult}
-		if !g.approached(p, buyer) {
+		if !g.approached(p, buyer) && !(g.unwanted(buyer) && g.treat(p, 0)) {
 			g.show(p, buyer)
 		}
 	case kindCompany:
@@ -65,8 +66,7 @@ func (g *Game) landInner(p *Player, paid int) {
 		if g.offerResidency(p, 0) {
 			return
 		}
-		place := g.drawSplurge(p)
-		g.show(p, Card{Kind: kind, Title: place.Name, Body: outingBody(place), Place: &place, Cost: outingCost(place)})
+		g.offerOuting(p, 0)
 	case kindGiving:
 		g.offerGiving(p, "giving")
 	case kindBill:
@@ -131,6 +131,12 @@ func (g *Game) landRedundancy(p *Player) {
 	card := momentCard(kindRedundancy, "redundancy")
 	card.Cost = p.redundancyCost()
 	p.SkipTurns, p.SkipWhy = turnsMissed, missesRedundancy
+	if p.shaken > 0 {
+		card = momentCard(kindRedundancy, "redundancyAgain")
+		card.Cost = p.redundancyCost() / 2
+		p.SkipTurns = turnsMissedAgain
+	}
+	p.shaken = shakenPaydays
 	g.log(p.ID, fmt.Sprintf("%s was made redundant.", p.Name))
 	card.Covered = g.claim(p, kindRedundancy, card.Cost)
 	g.charge(p, card.Cost, "Redundancy")

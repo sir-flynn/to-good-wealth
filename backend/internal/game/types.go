@@ -324,11 +324,11 @@ type Player struct {
 	VAT  *VAT `json:"vat,omitempty"` // in The Grind, while they own a business that trades
 	till till // and what the engine keeps back about it
 
-	jobs         jobs     // what they have done up, and who it touched
-	kindness     kindness // what they have sent and kept
-	waitedToRise bool     // the last news of a business that could move up was of something else. See nextInBusiness
-	sinceTreat   int      // turns in The Grind since they were last offered an outing
-	shaken       int      // paydays until losing their job would cost them the whole of it again
+	jobs       jobs     // what they have done up, and who it touched
+	kindness   kindness // what they have sent and kept
+	lastNews   int      // what the last news of a business that could move up was. See newsFor
+	sinceTreat int      // turns in The Grind since they were last offered an outing
+	shaken     int      // paydays until losing their job would cost them the whole of it again
 
 	casinoWait int // turns until they may be asked to the casino again
 	taxWait    int // the same, for anything about tax

@@ -289,13 +289,26 @@ func TestQuotesAreHonest(t *testing.T) {
 }
 
 func lapsWith(p *Player, pl plan, q *Quote, seed uint64) (paid int) {
-	rng := rand.New(rand.NewPCG(seed, 5))
+	rng, papers := rand.New(rand.NewPCG(seed, 5)), rand.New(rand.NewPCG(seed, 6))
 	c := content()
+	offered, lost := false, -5*innerSize // whether the last news of the business was an offer, and where they last lost their job
 	events := slices.DeleteFunc(slices.Clone(c.company), func(e companyEvent) bool { return e.Stage != stageGrowing })
 	board := buildInner()
 	pos := 0
 	for pos < 5*innerSize { // let the start of the walk wear off, then count two laps
 		pos += rng.IntN(6) + 1
+		again := board[pos%innerSize].Kind == kindRedundancy && pos-lost <= 2*innerSize
+		if board[pos%innerSize].Kind == kindRedundancy && pos > 2*innerSize {
+			lost = pos // nobody had lost it when the quote came
+		}
+		news := companyEvent{}
+		if board[pos%innerSize].Kind == kindCompany { // from the start, since what came last decides what may come next
+			news = events[papers.IntN(len(events))]
+			for news.offers() == offered {
+				news = events[papers.IntN(len(events))]
+			}
+			offered = !offered
+		}
 		if pos <= 2*innerSize || pos > 4*innerSize {
 			continue
 		}
@@ -306,11 +319,14 @@ func lapsWith(p *Player, pl plan, q *Quote, seed uint64) (paid int) {
 			b := bills[rng.IntN(len(bills))]
 			cause, loss = b.Title, b.Cost
 		case kindCompany:
-			if e := events[rng.IntN(len(events))]; e.Effect == effectCost {
-				cause, loss = e.Title, tens(p.Holdings[0].Price*e.Percent/100)
+			if news.Effect == effectCost {
+				cause, loss = news.Title, tens(p.Holdings[0].Price*news.Percent/100)
 			}
 		case kindRedundancy:
 			cause, loss = kindRedundancy, p.Finances.Expenses
+			if again {
+				loss /= 2
+			}
 		}
 		if slices.Contains(pl.Covers, cause) {
 			paid += payout(loss, q.Excess, q.Limit)

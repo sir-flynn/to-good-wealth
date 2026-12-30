@@ -63,21 +63,13 @@ func share(cashflow, percent int) int { return tens(max(cashflow, -cashflow) * p
 
 // landCompany tells the next part of the story of one of the player's businesses, or offers a first one.
 func (g *Game) landCompany(p *Player) {
-	var owned []int
-	for i, h := range p.Holdings {
-		if h.Kind == kindBusiness {
-			owned = append(owned, i)
-		}
-	}
-	if len(owned) == 0 {
+	due, rising := p.nextInBusiness()
+	if len(due) == 0 {
 		g.show(p, g.decks.startUps.draw().card())
 		return
 	}
-	h := &p.Holdings[owned[g.rng.IntN(len(owned))]]
-	event := g.decks.company[h.Stage].draw()
-	for event.Effect == effectFloat && h.Snag != "" || event.Effect == effectGrow && p.till.small > 0 { // nobody would buy in until it is mended, and somebody staying small has said no
-		event = g.decks.company[h.Stage].draw()
-	}
+	h := due[g.rng.IntN(len(due))]
+	event := g.newsFor(p, h.Stage, rising)
 	card := Card{Kind: kindCompany, Title: event.Title, Body: event.Body, About: h.Name, HoldingID: h.ID, Effect: event.Effect, Stage: h.Stage}
 	switch event.Effect {
 	case effectGrow:

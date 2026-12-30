@@ -32,9 +32,13 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   and only the rest comes off the mortgage. The monthly figure stays the same. Against the same play without it, haggling by the clue wins about 57% of games for a sharp player and 65% for a bot. Their lowest price is sent only once the deal is bought or lost (`floor`), or in the log after a haggle that ends in no sale.
   `haggled` is set by a player's first offer in a game. Until then the page makes offering look as good as buying.
 - **Market**: a buyer pays `mult`% of the asset's `worth` for a class of asset. Any holder may sell; they get offer - mortgage (never below 0).
-- **Company**: with no business of your own, a small one is offered. Otherwise a card for one of yours, drawn for its stage:
+- **Company**: with no business of your own, a small one is offered. Otherwise a card for one of yours that could move up, the one nearest the stock market first, drawn for its stage:
   start-up, growing or listed. Two are offers. *Grow*: pay 25% of its price, and it earns 60% more and is worth half as much again.
   *Ring the bell*: float it for twice its price (60,000 to 300,000) in cash and a "Rang the bell" stamp, keeping its income.
+  A business with something wrong cannot be floated, and one that is staying small for VAT is not asked to grow. If none could move up, the card may be for any of them.
+  The two offers and everything else take turns, so an offer is never more than two landings away. Only the very first card may be either.
+  With this, the milder second redundancy and the outing after a long wait (both below), bots leave The Grind after 41.1 turns on average with two players (42.3 before, over 9,000 games) and 35.3 with four (35.8, over 3,000),
+  and a company is floated 0.36 and 0.22 times for each player (0.25 and 0.18). `go test -tags balance ./internal/game -run HowLongTheGrindLasts -v -timeout 60m` measures it.
   The rest just happen: windfalls, costs, lost income and, for a start-up, closing down, which ends its debts too.
 - **Investor reports** (Stock market on the screens): three companies are always open to investors. Each time round the table one of them, in turn, publishes a
   report. Its headline moves the share price (up 8-30% or down 5-25%) and says little else. Its figures (sales, months of cash left, what
@@ -72,6 +76,7 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   the game (`paid`). The state then splits the pot into own money, employer's money and growth, and gives what each payday would have been
   had the player started at the first payday, or five paydays later.
 - **Splurge**: a real place we love. Optional: go (pay, gain that place's stamp) or stay in (nothing).
+  After 12 turns in The Grind without one on offer, the next landing that would ask nothing brings one: a payday that paid, or a market whose buyer wants nothing anybody has.
 - **Residency**: 35% of splurges, for anyone not already living in a hotel, are an offer to stay in one that is not on the board. It is the cheapest room
   (£400 to £650 a night, set for each hotel) for 2 to 10 nights a month, about 40-70% of salary. Moving in pays the first month and gains the stamp.
   From the second payday the bill is a monthly expense, so it can hold a player back from The Good Life. Each payday, the month either leads to a
@@ -144,6 +149,7 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   `gift` is what the cause gets: £125 for every £100. Passing costs nothing. The card tells anybody who owes the bank or One Question Loans that clearing it first is a good answer too.
 - **Baby**: +1 child (max 3) adding `perChild` expense a month.
 - **Redundancy**: pay one month of total expenses, less any hotel bill or tax in instalments, and miss 2 turns.
+  Within two laps (six paydays) of the last time, it is half of that and 1 turn, and the card says so. Quotes for insurance allow for it.
 - **Loans**: on your own turn (roll or card phase) `borrow` in 1,000s. The bank lends first, at 10% a month (at the opening interest rate and credit score), only while monthly cashflow would stay >= 0 with rates at their highest and a credit score one band lower.
   Where the bank stops, One Question Loans begins (see below). Repay either in 1,000s; other loans in full only (which removes their monthly payment).
   A compulsory cost you cannot cover is borrowed from the bank automatically (rounded up to 1,000s).
