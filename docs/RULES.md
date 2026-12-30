@@ -38,11 +38,25 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
 - **Investor reports** (Stock market on the screens): three companies are always open to investors. Each time round the table one of them, in turn, publishes a
   report. Its headline moves the share price (up 8-30% or down 5-25%) and says little else. Its figures (sales, months of cash left, what
   the bosses do with their own shares) hint at whether it is sound, but each misleads about a third of the time. Nobody is told which it is.
-  On your own turn, before rolling, `invest` and `divest` buy and sell any quantity at today's price (in The Good Life, see What comes with you).
+  `invest` and `divest` buy and sell any quantity at today's price (in The Good Life, see What comes with you), on anybody's turn: see When the market is open, below.
   After 4-7 reports (fewer for two of the first three) the story ends and a new company takes its place. A sound one is bought for 2-3 times its price 55% of the time, for a
   fair price 30% and goes bust 15%; for a shaky one it is 15%, 25% and 60%. Holders are paid, or lose the lot, and `endings` shows
   each player what holding or selling early was worth, going by what they really paid (`paid`) and by what each share would have become (`extra`). A holder is told until they next roll for themselves, however many turns they miss first. The last three are kept.
   A stake goes with its owner to The Good Life, where the same companies go on.
+- **When the market is open** (`trading.go`), for the three companies and not for shares from cards:
+
+| The moment | Trading |
+|---|---|
+| Your turn, before you roll | Open |
+| Your turn, from your roll to the end of it | Shut, so that nobody can sell up to dodge or pay for their own card |
+| Somebody else's turn, or while you miss yours | Open, card or no card |
+| The table is waiting for your answer to somebody's card | Shut until you give it |
+| A pause | Shut. While one is only asked for, open |
+| The last round | Open until your own last turn is over |
+
+  Buying never moves a price and shares never run out, so two people buying at once both get theirs. A price changes only with a report, as a round begins. Each move names the `price` of a share and how many the player already `held`, and is refused if either has changed,
+  so a report can never sell anybody something they had not seen, and pressing twice buys once. Each player may trade six times in any one turn. It never touches the clock of whoever has the turn. Borrowing still waits for your own turn. Nobody trades for somebody who is away, and bots trade only on their own turn.
+  On the screens the stock market is always beside your own money, with a small light while there is a report you have not opened.
 - **Insurance**: on passing the payday on space 8, a player gets a quote for one plan (income, business, home, gadgets or pet) of a kind they
   are not already covered for. It stands until they roll; `insure` takes it. Cover starts at the next payday and lasts six, which is exactly two laps, so
   where a player stands when they buy makes no difference. The premium is a monthly expense, so it can hold a player back from The Good Life;

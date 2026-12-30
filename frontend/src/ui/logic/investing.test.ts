@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
-import type { Ending } from '../../net/protocol'
+import type { Closing, Ending } from '../../net/protocol'
 import { announcement } from './announcement'
-import { endingNews, figures, hindsight, isFullStake, marketOpen, marketShut, mostShares, otherShares, priceMove, stakeLine, tradeNews } from './investing'
+import { endingNews, figures, hindsight, isFullStake, marketOpen, marketShut, mostShares, otherShares, priceMove, reportsKey, stakeLine, tradeNews } from './investing'
 import { holding, player, state } from './testState'
 
 const ending = (patch: Partial<Ending>): Ending => ({
@@ -92,15 +92,30 @@ it('says why the market is shut', () => {
   const me = player()
   const table = [me, player({ id: 'bea', name: 'Bea' })]
   expect(marketShut(state(table, { phase: 'roll' }), me)).toBeNull()
-  expect(marketShut(state(table), me)).toBe('You have rolled, so the market is shut until your next turn.')
-  expect(marketShut(state(table, { phase: 'roll', turnId: 'bea' }), me)).toBe("It is Bea's turn. You can read now, and trade on your next turn.")
+  expect(marketShut(state(table), me)).toBe('You have rolled, so the market is shut until your turn is over.')
+  expect(marketShut(state(table, { turnId: 'bea', waiting: ['bea', 'me'] }), me)).toBe('The card on the table needs your answer first. Then the market is open to you.')
+  const last = { left: 1, total: 11, why: 'dream', worth: {}, firstId: 'bea' } as Closing
+  expect(marketShut(state(table, { phase: 'roll', turnId: 'bea', closing: last }), me)).toBe('You have had your last turn, so the market has shut for you.')
+  expect(marketShut(state([...table].reverse(), { phase: 'roll', turnId: 'bea', closing: last }), me)).toBeNull()
+  expect(marketShut(state(table, { phase: 'roll', pause: { byId: 'bea', agreed: ['bea', 'me'], on: true, until: 0 } }), me)).toContain('paused')
+  expect(marketShut(state(table, { phase: 'roll', pause: { byId: 'bea', agreed: ['bea'], on: false, until: 0 } }), me)).toBeNull()
 })
 
-it('opens the market only before your own roll, in either ring', () => {
+it('knows a new report from one that has been read', () => {
+  const report = { title: '', body: '', price: 1, sales: 0, runway: 9, bosses: 0 as const }
+  const company = { id: 'c', name: '', about: '', price: 1, reports: [report] }
+  const key = reportsKey({ code: 'A', companies: [company] })
+  expect(reportsKey({ code: 'A', companies: [{ ...company, price: 9 }] })).toBe(key)
+  expect(reportsKey({ code: 'A', companies: [{ ...company, reports: [report, report] }] })).not.toBe(key)
+  expect(reportsKey({ code: 'A', companies: [{ ...company, id: 'd' }] })).not.toBe(key)
+})
+
+it('opens the market before your own roll and all through the turns of others, in either ring', () => {
   const me = player()
   expect(marketOpen(state([me], { phase: 'roll' }), me)).toBe(true)
   expect(marketOpen(state([me], { phase: 'card' }), me)).toBe(false)
-  expect(marketOpen(state([me], { phase: 'roll', turnId: 'bea' }), me)).toBe(false)
+  expect(marketOpen(state([me], { phase: 'roll', turnId: 'bea' }), me)).toBe(true)
+  expect(marketOpen(state([me], { turnId: 'bea', waiting: ['bea'] }), me)).toBe(true)
   const out = player({ ring: 'outer' })
   expect(marketOpen(state([out], { phase: 'roll' }), out)).toBe(true)
   expect(marketShut(state([out], { phase: 'roll' }), out)).toBeNull()

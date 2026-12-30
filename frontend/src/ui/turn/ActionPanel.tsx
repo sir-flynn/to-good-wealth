@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef } from 'react'
 import type { GameState, Player } from '../../net/protocol'
 import { useMyMove } from '../../net/store'
 import { CardStage } from '../card/CardStage'
@@ -31,10 +31,10 @@ import { useKeepPlace } from './useKeepPlace'
 import { Waiting } from './Waiting'
 import { WatchStage } from './WatchStage'
 
-interface Props { state: GameState; me: Player; moving: boolean; /** Along the bottom, in every moment. */ children?: ReactNode }
+interface Props { state: GameState; me: Player; moving: boolean }
 
 /** Always answers "what do I do now?", whatever the moment. */
-export function ActionPanel({ state, me, moving, children }: Props) {
+export function ActionPanel({ state, me, moving }: Props) {
   const ref = useRef<HTMLElement>(null)
   const content = useRef<HTMLDivElement>(null)
   const more = useMoreBelow(content)
@@ -84,7 +84,6 @@ export function ActionPanel({ state, me, moving, children }: Props) {
         {stage === 'card' && missed}
       </div>
       {!moving && !pause?.on && !((buyer || started || legacy) && !needed) && <Waiting state={state} myId={me.id} />}
-      {children}
     </section>
   )
 }

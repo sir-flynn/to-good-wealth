@@ -1,8 +1,10 @@
+import { useEffect } from 'react'
 import type { GameState, Player } from '../../net/protocol'
 import { Dialog } from '../common/Dialog'
 import { Section } from '../common/Section'
 import text from '../common/text.module.css'
-import { endingHeadline, hindsight, marketShut, otherShares } from '../logic/investing'
+import { endingHeadline, hindsight, marketShut, otherShares, reportsKey } from '../logic/investing'
+import { useSettled } from '../turn/settled'
 import { useAction } from '../turn/useAction'
 import { CompanyReport } from './CompanyReport'
 import styles from './InvestorReports.module.css'
@@ -16,10 +18,12 @@ export function InvestorReports({ state, me, onClose }: Props) {
   const shut = marketShut(state, me)
   const others = otherShares(state, me)
   const { companies = [], endings = [] } = state
+  const reports = reportsKey(state)
+  useEffect(() => useSettled.setState({ market: reports }), [reports])
   return (
     <Dialog title="Stock market" onClose={onClose}>
       <p className={text.body}>
-        Buy and sell shares in three companies at the start of any turn of yours, before you roll. The headline of a report moves the price.
+        Buy and sell shares in three companies on your turn, before you roll, and at any time while others play. The headline of a report moves the price.
         The figures below it hint at how the company is really doing. In the end each one is bought or goes bust.
       </p>
       {shut && <p className={`${text.note} ${styles.closed}`}>{shut}</p>}

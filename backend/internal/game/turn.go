@@ -61,6 +61,9 @@ func (g *Game) apply(playerID string, a Action) error {
 	if !g.inPlay() {
 		return refuse("the game is not running")
 	}
+	if a.Type == "invest" || a.Type == "divest" { // nor do these, but they need a game
+		return g.trade(p, a)
+	}
 	if !slices.Contains(g.Pending(), playerID) {
 		return refuse("it is not your turn")
 	}
@@ -79,10 +82,6 @@ func (g *Game) apply(playerID string, a Action) error {
 		return g.repay(p, a.LoanID, a.Amount)
 	case "remortgage":
 		return g.remortgage(p, a.HoldingID, a.Owed)
-	case "invest":
-		return g.invest(p, a.CompanyID, a.Qty)
-	case "divest":
-		return g.divest(p, a.CompanyID, a.Qty)
 	case "insure":
 		return g.insure(p)
 	case "settle":

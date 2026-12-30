@@ -1,0 +1,37 @@
+package room
+
+import (
+	"testing"
+	"testing/synctest"
+	"time"
+
+	"github.com/sir-flynn/to-good-wealth/backend/internal/game"
+)
+
+// Shares may change hands while somebody else is thinking. That must neither give them more time nor take any away, and a pause stops it.
+func TestATradeInAnotherTurnLeavesTheClockAlone(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		host, guest, view, _ := table(t, NewManager(DefaultTimings(), 5))
+		must(t, host.Start())
+		_, other := inTurn(host, guest, view)
+		deadline := view.state().Deadline
+		time.Sleep(time.Minute)
+		company := view.state().Companies[0]
+		buy := game.Action{Type: "invest", CompanyID: company.ID, Qty: 1, Price: company.Price}
+		must(t, other.Act(buy))
+		if got := view.state().Deadline; got != deadline {
+			t.Fatalf("the deadline moved from %d to %d", deadline, got)
+		}
+		if n := len(view.player(other.playerID).Holdings); n != 1 {
+			t.Fatalf("they have %d things", n)
+		}
+		must(t, host.Pause())
+		buy.Held = 1
+		must(t, other.Act(buy)) // a pause that is only asked for stops nothing
+		must(t, guest.AgreePause())
+		buy.Held = 2
+		if other.Act(buy) == nil {
+			t.Fatal("somebody traded during a pause")
+		}
+	})
+}

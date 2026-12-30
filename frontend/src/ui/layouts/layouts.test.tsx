@@ -35,11 +35,11 @@ for (const [name, Layout] of Object.entries({ LaptopLayout, PortraitLayout, Land
     expect(page({})).toContain('Polite Parking went bust. You held on and lost the £300 you put in.')
     expect(page({ turnId: 'me' })).toContain('Polite Parking went bust.')
     const theirs = card({ kind: 'publicity', title: 'A question', publicity: { answers: [] } })
-    expect(page({ phase: 'card', card: theirs, waiting: ['bea'] })).toContain('Read the stock market')
+    expect(page({ phase: 'card', card: theirs, waiting: ['bea'] })).toContain('Stock market')
     const out = { ...me, ring: 'outer' as const }
     expect(page({}, out)).toMatch(/[Ss]tock market/)
     expect(page({ turnId: 'me' }, out)).toMatch(/[Ss]tock market/)
-    expect(page({ phase: 'card', card: theirs, waiting: ['bea'] }, out)).toContain('Read the stock market')
+    expect(page({ phase: 'card', card: theirs, waiting: ['bea'] }, out)).toContain('Stock market')
   })
   it(`${name}: says why the cash last changed`, () => {
     const me = player({ cashMoves: [{ change: 900, why: 'Payday' }, { change: -4200, why: 'The boiler' }] })

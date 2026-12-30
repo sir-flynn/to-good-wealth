@@ -1082,7 +1082,8 @@ export type GameAction =
   | { type: 'borrow'; amount: number; owed?: number }
   | { type: 'repay'; loanId: string; amount: number }
   | { type: 'remortgage'; holdingId: string; owed: number } // 'home' or a property, and the `owed` of one of its quotes, on your own turn
-  | { type: 'invest' | 'divest'; companyId: string; qty: number } // on your own turn, before rolling
+  /** On anybody's turn, but not between your own roll and the end of your turn. With the price of a share and how many you held, as you saw them. */
+  | { type: 'invest' | 'divest'; companyId: string; qty: number; price: number; held: number }
   | { type: 'insure' } // take the quote on offer, on your own turn, before rolling
   | { type: 'settle'; policyId: string } // pay every premium still to come at once
   | { type: 'haggle'; amount: number } // one of the card's offers

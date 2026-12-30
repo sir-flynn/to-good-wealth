@@ -211,23 +211,7 @@ func (p *Player) dropStake(companyID string) {
 	p.refresh()
 }
 
-// tradable finds a company the player may deal in now: on their own turn, before rolling.
-func (g *Game) tradable(p *Player, companyID string) (int, error) {
-	i := slices.IndexFunc(g.state.Companies, func(l Listing) bool { return l.ID == companyID })
-	switch {
-	case g.state.Phase != phaseRoll:
-		return 0, refuse("you can only trade on your own turn, before rolling")
-	case i < 0:
-		return 0, refuse("that company is no longer listed")
-	}
-	return i, nil
-}
-
-func (g *Game) invest(p *Player, companyID string, qty int) error {
-	i, err := g.tradable(p, companyID)
-	if err != nil {
-		return err
-	}
+func (g *Game) invest(p *Player, i, qty int) error {
 	l := g.state.Companies[i]
 	if p.Ring == ringOuter && qty > p.shareRoom(&l) {
 		return refuse("in The Good Life you can hold up to one payday's worth of each company: %s", pounds(p.OuterIncome))
@@ -247,19 +231,11 @@ func (g *Game) invest(p *Player, companyID string, qty int) error {
 // shareRoom is how many more shares in a company somebody in The Good Life may buy. Without a limit, a player with millions could do nothing
 // better than read reports.
 func (p *Player) shareRoom(l *Listing) int {
-	held := 0
-	if h := p.stakeIn(l.ID); h != nil {
-		held = h.Qty
-	}
-	return max(0, p.OuterIncome/l.Price-held)
+	return max(0, p.OuterIncome/l.Price-p.sharesIn(l.ID))
 }
 
-func (g *Game) divest(p *Player, companyID string, qty int) error {
-	i, err := g.tradable(p, companyID)
-	if err != nil {
-		return err
-	}
-	h := p.stakeIn(companyID)
+func (g *Game) divest(p *Player, i, qty int) error {
+	h := p.stakeIn(g.state.Companies[i].ID)
 	if h == nil {
 		return refuse("you do not own any of those shares")
 	}

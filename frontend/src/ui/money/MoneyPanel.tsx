@@ -7,6 +7,8 @@ import text from '../common/text.module.css'
 import { FameProgress } from '../fame/FameProgress'
 import { stampCount } from '../logic/dreamRoute'
 import { LettersButton } from '../letter/LettersButton'
+import { NewReport } from '../investor/NewReport'
+import { useUnread } from '../investor/useUnread'
 import type { OpenPanel } from '../panels'
 import { HiddenLine } from '../tax/HiddenLine'
 import { TaxToCome } from '../tax/TaxToCome'
@@ -20,6 +22,7 @@ import { Runway } from './Runway'
 interface Props { state: GameState; me: Player; open: OpenPanel }
 
 export function MoneyPanel({ state, me, open }: Props) {
+  const unread = useUnread(state)
   return (
     <section className={styles.panel} aria-label="Your money">
       <p className={styles.cash}>
@@ -36,7 +39,7 @@ export function MoneyPanel({ state, me, open }: Props) {
       <div className={styles.buttons}>
         <Button onClick={() => open('statement')}>{me.ring === 'inner' ? 'Money and loans' : 'Money'}</Button>
         <Button cue="passport-page" onClick={() => open('passport')}>Passport ({stampCount(state, me)})</Button>
-        <Button onClick={() => open('investor')}>Stock market</Button>
+        <Button onClick={() => open('investor')}>Stock market{unread && <NewReport />}</Button>
         {me.fame && <Button onClick={() => open('reputation')}>Reputation</Button>}
         <LettersButton />
       </div>

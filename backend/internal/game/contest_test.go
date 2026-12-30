@@ -118,7 +118,7 @@ func allIn(g *Game, me *Player) Action {
 		}
 		best := slices.MaxFunc(g.state.Companies, func(a, b Listing) int { return a.score() - b.score() })
 		if spare := me.Cash + 2*me.Finances.Cashflow; spare >= best.Price {
-			return Action{Type: "invest", CompanyID: best.ID, Qty: spare / best.Price}
+			return g.trading(me, "invest", best.ID, spare/best.Price)
 		}
 		return Action{Type: "roll", Dice: 1}
 	}
@@ -133,7 +133,7 @@ func flutter(g *Game, me *Player) Action {
 	for _, h := range me.Holdings {
 		if l := slices.IndexFunc(g.state.Companies, func(l Listing) bool { return l.ID == h.Class }); l >= 0 && me.dearOwed() > 0 {
 			if d := me.Dear.Now; d.Turn < g.state.TurnNo {
-				return Action{Type: "divest", CompanyID: h.Class, Qty: h.Qty}
+				return g.trading(me, "divest", h.Class, h.Qty)
 			}
 			return Action{Type: "roll", Dice: 1}
 		}
@@ -145,7 +145,7 @@ func flutter(g *Game, me *Player) Action {
 	case me.dearOwed() == 0 && me.Dear.Room > 0:
 		return me.borrowing(me.bankLimit() + me.Dear.Room)
 	case me.Dear.Now != nil && me.Dear.Now.Turn == g.state.TurnNo && me.Cash >= g.state.Companies[i].Price:
-		return Action{Type: "invest", CompanyID: g.state.Companies[i].ID, Qty: me.Cash / g.state.Companies[i].Price}
+		return g.trading(me, "invest", g.state.Companies[i].ID, me.Cash/g.state.Companies[i].Price)
 	}
 	return asBot(g, me)
 }
@@ -217,7 +217,7 @@ func goUnder(times int, wed bool) policy {
 		}
 		l := g.state.Companies[0]
 		if me.Finances.Cashflow < 0 && me.Cash >= l.Price {
-			return Action{Type: "invest", CompanyID: l.ID, Qty: me.Cash / l.Price}
+			return g.trading(me, "invest", l.ID, me.Cash/l.Price)
 		}
 		return Action{Type: "roll", Dice: 1}
 	}

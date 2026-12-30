@@ -328,6 +328,8 @@ type Player struct {
 	Craze  *Craze  `json:"craze,omitempty"` // their fifteen minutes of fame, once the first card has come
 	Missed *Missed `json:"missed,omitempty"`
 
+	trades trades
+
 	habits habits // this turn's, for the bank to judge at the start of the next
 	deeds  deeds  // this game's, for the public to judge once they have their dream
 
@@ -1332,6 +1334,8 @@ type Action struct {
 	Amount    int    `json:"amount"`
 	Owed      int    `json:"owed"` // the mortgage a remortgage would leave, or what a loan would leave owing to One Question Loans
 	PolicyID  string `json:"policyId"`
+	Price     int    `json:"price"` // of a share, as the player saw it when they traded
+	Held      int    `json:"held"`  // shares they had in that company then
 	Option    int    `json:"option"`
 	Ref       string `json:"ref"` // grounds, a case, a gift, a place or an ornament
 	ToID      string `json:"toId"`

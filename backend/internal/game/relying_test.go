@@ -121,9 +121,9 @@ func TestADeedIsNotedOnce(t *testing.T) {
 	p.Cash = 1_000_000
 	l := g.state.Companies[0]
 	for range 2 {
-		do(t, g, p, Action{Type: "invest", CompanyID: l.ID, Qty: 1})
+		do(t, g, p, g.trading(p, "invest", l.ID, 1))
 	}
-	do(t, g, p, Action{Type: "invest", CompanyID: g.state.Companies[1].ID, Qty: 1})
+	do(t, g, p, g.trading(p, "invest", g.state.Companies[1].ID, 1))
 	equal(t, "different companies", len(p.deeds.backed), 2)
 	equal(t, "on the wire at once", find(p.Relying, groupMoney).Why, "you backed 2 companies")
 

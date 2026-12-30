@@ -194,7 +194,11 @@ func randomAction(rng *rand.Rand, g *Game, id string) Action {
 		a = g.player(id).borrowing((1 + rng.IntN(12)) * loanStep)
 	}
 	if len(g.state.Companies) > 0 {
-		a.CompanyID = g.state.Companies[rng.IntN(len(g.state.Companies))].ID
+		l := g.state.Companies[rng.IntN(len(g.state.Companies))]
+		a.CompanyID, a.Price, a.Held = l.ID, number(), number()
+		if rng.IntN(4) > 0 { // as somebody would who had looked
+			a.Price, a.Held = l.Price, g.player(id).sharesIn(l.ID)
+		}
 	}
 	if c := g.state.Card; c != nil && c.asks() && rng.IntN(2) == 0 { // or most questions would never be answered
 		a.Type = "answer"

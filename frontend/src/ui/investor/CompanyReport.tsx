@@ -30,7 +30,7 @@ export function CompanyReport({ company, state, me, open, act, busy }: Props) {
   const saleOf = (qty: number) => (stake && me.taxes ? quickSale(stake, qty, me.taxes) : undefined)
   const trade = (verb: Asked['verb'], qty: number) => {
     setAsked({ verb, qty, price: company.price, held, tax: verb === 'Sell' ? saleOf(qty)?.tax : 0 })
-    act({ type: verb === 'Buy' ? 'invest' : 'divest', companyId: company.id, qty })
+    act({ type: verb === 'Buy' ? 'invest' : 'divest', companyId: company.id, qty, price: company.price, held })
   }
   const earlier = company.reports.slice(0, -1).reverse()
   return (

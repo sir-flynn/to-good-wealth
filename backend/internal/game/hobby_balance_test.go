@@ -1,0 +1,35 @@
+//go:build balance
+
+package game
+
+import (
+	"fmt"
+	"math"
+	"os"
+	"strconv"
+	"testing"
+)
+
+// TestHowLongTheGrindLasts only measures: how many turns it takes to leave The Grind, over enough games to see a change of one in a
+// hundred. GRIND_GAMES says how many at each size of table.
+func TestHowLongTheGrindLasts(t *testing.T) {
+	games := 3_000
+	if n, err := strconv.Atoi(os.Getenv("GRIND_GAMES")); err == nil {
+		games = n
+	}
+	for _, players := range []int{2, 4} {
+		t.Run(fmt.Sprintf("%d players", players), func(t *testing.T) {
+			t.Parallel()
+			out, sum, squares := 0, 0, 0
+			for seed := range uint64(games) {
+				r := playBotsWith(t, seed, players, func(*Game) {})
+				for _, turn := range r.escapeTurns {
+					out, sum, squares = out+1, sum+turn, squares+turn*turn
+				}
+			}
+			mean := float64(sum) / float64(out)
+			spread := math.Sqrt(float64(squares)/float64(out) - mean*mean)
+			t.Logf("%d of %d left The Grind, after %.2f turns, give or take %.2f", out, games*players, mean, 2*spread/math.Sqrt(float64(out)))
+		})
+	}
+}

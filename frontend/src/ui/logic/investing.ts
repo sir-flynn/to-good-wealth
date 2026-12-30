@@ -7,9 +7,8 @@ import { plural } from './words'
 export const stakeIn = (me: Player, companyId: string): Holding | undefined =>
   me.holdings.find((h) => h.kind === 'shares' && h.class === companyId)
 
-/** Shares change hands on a player's own turn, before they roll. */
-export const marketOpen = (state: GameState, me: Player) =>
-  state.phase === 'roll' && state.turnId === me.id
+/** Shares change hands on anybody's turn, at nearly any moment: see marketShut in backend/internal/game/trading.go. */
+export const marketOpen = (state: GameState, me: Player) => marketShut(state, me) === null
 
 /** Most shares they may buy now. In The Good Life a stake may come to one payday's worth, as in backend/internal/game/investor.go. */
 export function mostShares(me: Player, { id, price }: Listing): number {
@@ -69,16 +68,22 @@ export const otherShares = ({ companies = [] }: GameState, me: Player) =>
 export function marketHint(state: GameState, me: Player): string | null {
   const { companies = [], turnNo, players } = state
   if (turnNo <= players.length || !companies.some(({ price }) => price <= me.cash) || companies.some(({ id }) => stakeIn(me, id))) return null
-  return 'There is a stock market here too. You can buy and sell shares in three companies before you roll. See Stock market.'
+  return 'There is a stock market here too. You can buy and sell shares in three companies, on your turn before you roll or while others play. See Stock market.'
 }
 
-/** Why nobody can trade now, or null while they can. */
-export function marketShut(state: GameState, me: Player): string | null {
-  if (marketOpen(state, me)) return null
-  if (state.turnId === me.id) return 'You have rolled, so the market is shut until your next turn.'
-  const name = state.players.find(({ id }) => id === state.turnId)?.name
-  return `${name ? `It is ${name}'s turn. ` : ''}You can read now, and trade on your next turn.`
+/** Why this player cannot trade now, or null while they can. */
+export function marketShut({ phase, turnId, waiting, players, closing, pause }: GameState, me: Player): string | null {
+  if (pause?.on) return 'The game is paused, so the market is shut until it goes on.'
+  if (turnId === me.id) return phase === 'roll' ? null : 'You have rolled, so the market is shut until your turn is over.'
+  if (phase === 'card' && waiting.includes(me.id)) return 'The card on the table needs your answer first. Then the market is open to you.'
+  const seat = (id: string) => players.findIndex((player) => player.id === id)
+  if (closing?.left === 1 && seat(me.id) < seat(turnId)) return 'You have had your last turn, so the market has shut for you.'
+  return null
 }
+
+/** Changes whenever a company publishes a report, or another takes its place. */
+export const reportsKey = ({ code, companies = [] }: Pick<GameState, 'code' | 'companies'>) =>
+  [code, ...companies.map(({ id, reports }) => `${id}:${reports.length}`)].join()
 
 /** Companies whose story has just ended while this player held their shares: what came of each, until they next roll. Missing turns must not cost them the news. */
 export function endingNews({ endings = [] }: GameState, me: Player): string[] {

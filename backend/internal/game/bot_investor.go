@@ -35,14 +35,14 @@ func (g *Game) botTrade(p *Player) (Action, bool) {
 		l := &g.state.Companies[i]
 		h := p.stakeIn(l.ID)
 		if h != nil && l.score() <= botSellScore {
-			return Action{Type: "divest", CompanyID: l.ID, Qty: h.Qty}, true
+			return g.trading(p, "divest", l.ID, h.Qty), true
 		}
 		stake := (p.Cash - botReserve(p)) / 3
 		if p.Ring == ringOuter {
 			stake = min(stake, p.OuterIncome)
 		}
 		if h == nil && buying && l.score() >= botBuyScore && stake >= max(botMinStake, l.Price) {
-			return Action{Type: "invest", CompanyID: l.ID, Qty: min(stake/l.Price, maxQty)}, true
+			return g.trading(p, "invest", l.ID, min(stake/l.Price, maxQty)), true
 		}
 	}
 	return Action{}, false

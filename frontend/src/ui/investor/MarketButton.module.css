@@ -1,0 +1,25 @@
+.button {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 48px;
+  min-height: 52px;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: var(--plaster);
+  font-size: 14px;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.new {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  line-height: 0;
+}
