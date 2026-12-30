@@ -179,6 +179,53 @@ For example, a flat that pays £260 a month, a cafe that pays £2,350, 100 share
 - **A payday that takes money** ends any hotel stay first if cash cannot cover it, and then takes what there is. Nobody goes into debt.
 - Bots sell what brings in nothing. They sell more only when that buys their dream with about an even chance of reaching it on that roll, and never below half of their best payday.
 
+### Doing things up
+On your own turn, before rolling, `improve` works on one thing you own. `ways` on each holding is what the server offers for it, properly first and then for less. Each says what it costs,
+what it `adds` to every payday, the `risk` of overrunning and who it `harms`. Costs go by what the thing pays each payday or, where it loses money, by a fifth of its worth.
+
+| | Properly | For less |
+|---|---|---|
+| Property or hotel | 1.2 of its paydays | 0.7 |
+| Business | 1.5, with people of its own | 0.8, with a rival's |
+| Adds to what it pays | 30%, or 50% for a business | the same |
+| Overruns | 20% of the time; a business never | 50%; a business never |
+| Your name | +1 when a property or hotel is finished, four times a game at most | nothing |
+
+- **Property and hotels**: one job at a time. It is finished on the second payday after it began, and its worth goes up by five times what was added. Halfway, on the first of them, it may overrun, which costs half as much again.
+  Somebody who cannot pay that has the work stopped half finished (`stopped`), until `improve` pays what is still needed (`cost`). It is then finished on the next payday, for certain, and meanwhile something else may be started.
+- **A business** grows at once. A start-up that grows is a growing company from then on, and no longer closes.
+- **Two levels** (`level`) for each thing. The second costs a quarter more, and overruns 10 points more often.
+- **For less** always lands on somebody, who is named before the choice: the owner of the nearest hotel round the ring, or else the next player round the table with a property. For a business it is the next with a business.
+  Nobody can aim it, and the same rival cannot be harmed again for 3 rounds. With nobody to harm, there is no cheap way. Players in The Grind are never touched.
+- **What makes an overrun less likely**: a careful husband or wife takes 10 points off, and a builder sent as a present makes it impossible, once. Paid-up cover halves the first one.
+- **Something needs repair**: a `repair` card about a property or hotel. Its words say whether the trouble is small or deep, and `answer` says what to do:
+
+| Answer | Cost, in its paydays | If it was small | If it was deep |
+|---|---|---|---|
+| 0: mend the cause | 0.8 | mended, but the money was wasted | mended, and +1 to your name |
+| 1: mend what shows | 0.4 | mended | run down |
+| 2: leave it, or no answer | nothing | run down | run down |
+
+- **Run down** (`runDown`) means that it pays 25% less, and is worth less, until it is mended or done up. Something already at the second level can be put right for 0.8 of its paydays. How deep the trouble goes is hidden until the answer.
+- **Company cards** out here work as in The Grind, except that floating raises what the business is worth, between £150,000 and £1m, and a cost never takes more than the cash there is.
+- Bots do up whatever will earn back the most before they need the money. Builders and perfectionists do it properly, provocateurs cut corners two times in three, and the rest do whichever they can pay for. They read a repair rightly two times in three.
+
+### Presents
+On your own turn, before rolling, `gift` sends something to another player in The Good Life who is at the table. `giving` lists what may be sent today and to whom. It is never money, property or shares.
+
+| Present | Costs the giver | What it does |
+|---|---|---|
+| A weekend away (`option` 0, `ref` the place) | a quarter of their best payday | A stamp from a place they have been and the other has not |
+| Your best builder (1) | a quarter of their best payday | The other's next building work cannot overrun |
+| Something for the garden (2, `ref` the ornament) | £5,000 | Nothing at all, where everybody can see it |
+
+- `receive` keeps it (0) or sends it back (1), before rolling. A roll sends back anything unopened. The giver has paid either way.
+- **Keeping it is peace**: it closes any grounds for a lawsuit against whoever sent it, and they cannot be sued by that player for 3 rounds.
+- Whoever sent it is thought a little better of (+1), the first time for each person who keeps something from them.
+- **Limits**: one present every 3 rounds each. Nobody keeps more than 2 weekends a game, or 3 ornaments. Nothing that would be opened in the last 2 rounds changes anybody's points, so no weekends are sent then.
+- An ornament stands with the most valuable thing its owner has, and moves to the next when that goes.
+- A bot sends something to one in three of those it has harmed. It keeps whatever comes from somebody it has nothing against, and otherwise only a stamp it needs.
+
 ### Round the ring
 Kinds: 0,8,16,24 payday. 4,9,12,20,25,28 dream. 6,22 letter (`setback` in code). 14,30 giving. 2,10,18,26 and 5,13,21,29 visit.
 The other ten are ventures.

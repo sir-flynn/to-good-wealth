@@ -287,7 +287,9 @@ func TestDoingUpPutsRightWhatWasWrong(t *testing.T) {
 	ready(g, p)
 	equal(t, "something that cannot be made bigger", len(flat.Ways), 1)
 	equal(t, "can still be put right", flat.Ways[0].Adds, 33_800/4)
+	p.Builder = true
 	do(t, g, p, Action{Type: "improve", HoldingID: flat.ID})
+	equal(t, "which no builder is needed for", p.Builder, true)
 	g.monthOfWorks(p)
 	g.monthOfWorks(p)
 	equal(t, "as it was", flat.Cashflow, 33_800)

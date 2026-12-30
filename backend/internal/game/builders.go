@@ -6,7 +6,9 @@ import "fmt"
 func (g *Game) startWorks(p *Player, h *Holding, way Way, cheap bool) {
 	p.pay(-way.Cost, "Work on "+h.Name)
 	h.Works = &Works{Level: min(topLevel, h.Level+1), Cheap: cheap, Started: g.state.TurnNo, Left: worksPaydays, paid: way.Cost, adds: way.Adds, risk: way.Risk}
-	p.Builder = false
+	if h.Level < topLevel { // putting a thing right never overruns, so it needs no help
+		p.Builder = false
+	}
 	g.sayOfWorks(p, h, content().works.Started)
 	g.tellOfWorks(p, h)
 }

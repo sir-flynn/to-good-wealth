@@ -23,6 +23,7 @@ it('lists like with like, and a hotel once, whether or not it comes as a holding
 it('says what a thing is and what it pays by the payday', () => {
   expect(aboutOwned({}, { ...flat, level: 2, mortgage: 9000 })).toBe('Extended, pays £26,000 each payday, £9,000 mortgage')
   expect(aboutOwned({}, cafe)).toBe('Growing, pays £235,000 each payday')
+  expect(aboutOwned({}, { ...cafe, level: 1 })).toBe('Growing, grown once, pays £235,000 each payday')
   expect(aboutOwned({ tickers: [{ class: 'T', name: '', price: 25 }] }, holding({ kind: 'shares', class: 'T', price: 9, qty: 2000, mortgage: 0, cashflow: 0 }))).toBe('2,000 shares at £25, pays nothing')
 })
 
@@ -33,6 +34,7 @@ it('tells an owner what is going on with it', () => {
   expect(conditionOf({ ...flat, works: { ...works, stopped: true, cost: 15_600 }, runDown: true, snag: 'The lease has a year left.' })).toEqual([
     'The work has stopped half finished, and needs £15,600 more.', 'Run down, so it pays less until it is put right or done up.', 'The lease has a year left.',
   ])
+  expect(conditionOf({ ...flat, level: 2, works })).toEqual(['Being put right. It should be finished in 2 paydays.'])
   expect(conditionOf(flat)).toEqual([])
 })
 
@@ -41,6 +43,7 @@ describe('the way to do something about it', () => {
     const ways = [proper, cheap]
     expect(manageName({ ...flat, ways })).toBe('Do it up or sell')
     expect(manageName({ ...flat, ways, level: 1, quick: 0 })).toBe('Extend it')
+    expect(manageName({ ...flat, ways: [proper], level: 2, runDown: true })).toBe('Put it right or sell')
     expect(manageName({ ...cafe, ways })).toBe('Grow it')
     expect(manageName({ ...flat, ways: [proper], works: { level: 1, started: 1, left: 1, stopped: true } })).toBe('Finish the work or sell')
     expect(manageName(flat)).toBe('Sell it')
