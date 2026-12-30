@@ -34,10 +34,11 @@ async function until(check, what, patience = PATIENCE) {
 async function startServer() {
   const run = (command, args, cwd) => execFileSync(command, args, { cwd, stdio: 'inherit' })
   run('node', ['tools/licences.mjs', '--check'], join(root, 'frontend'))
-  run('npx', ['vite', 'build', '--logLevel', 'warn', '--outDir', join(work, 'dist')], join(root, 'frontend'))
-  run('go', ['build', '-tags', 'smoke', '-o', join(work, 'server'), './cmd/server'], join(root, 'backend'))
+  run('node', [join('node_modules', 'vite', 'bin', 'vite.js'), 'build', '--logLevel', 'warn', '--outDir', join(work, 'dist')], join(root, 'frontend'))
+  const program = join(work, process.platform === 'win32' ? 'server.exe' : 'server')
+  run('go', ['build', '-tags', 'smoke', '-o', program, './cmd/server'], join(root, 'backend'))
   const port = await freePort()
-  const server = spawn(join(work, 'server'), { env: { ...process.env, PORT: port, STATIC_DIR: join(work, 'dist') }, stdio: 'ignore' })
+  const server = spawn(program, { env: { ...process.env, PORT: port, STATIC_DIR: join(work, 'dist') }, stdio: 'ignore' })
   const url = `http://localhost:${port}/`
   await until(() => fetch(`${url}healthz`).then((r) => r.ok, () => false), 'the server')
   return { url, stop: () => server.kill() }
