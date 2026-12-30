@@ -38,7 +38,7 @@ export function aboutOwned(state: Pick<GameState, 'tickers'>, holding: Holding):
 }
 
 /** What is going on with it that its owner should know. */
-export function conditionOf({ kind, level = 0, works, runDown, snag }: Holding): string[] {
+export function conditionOf({ kind, level, works, runDown, snag }: Holding): string[] {
   const doing = kind === 'business' ? 'Being built up' : works?.level === level ? 'Being put right' : works?.level === 2 ? 'Being extended' : 'Being done up'
   return [
     works?.stopped ? `The work has stopped half finished, and needs ${money(works.cost ?? 0)} more.`
@@ -63,7 +63,7 @@ export function manageShut(state: GameState, me: Player): string | null {
 export const underWay = (holdings: Holding[]) => holdings.find(({ works }) => works && !works.stopped)
 
 /** As big as it can be, so that all there is to do is to put it back as it was. */
-const isFull = ({ level = 0 }: Holding) => level >= 2
+const isFull = ({ level }: Holding) => level === 2
 
 const canImprove = ({ ways }: Holding) => Boolean(ways?.length)
 const canSell = ({ quick = 0 }: Holding) => quick > 0
