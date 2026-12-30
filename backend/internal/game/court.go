@@ -156,9 +156,9 @@ func (g *Game) hear(s *Suit) {
 	words, notes := content().court, ""
 	if g.chance(out.Chance) {
 		out.Result, out.Paid, out.Line = endWon, s.Lose, pick(g, words.Won)
-		if to.Cover {
+		if g.coverHelps(s) {
 			to.Cover = false
-			notes = fmt.Sprintf(" The cover that %s had paid up halved it, and has now been used.", to.Name)
+			notes = fmt.Sprintf(" The cover that %s had paid up brought it down, and has now been used.", to.Name)
 		}
 		g.court.taken[to.ID] += out.Paid
 		g.court.taken[from.ID] -= s.Fee
@@ -179,19 +179,18 @@ func (g *Game) hear(s *Suit) {
 		out.Changes = g.changeNames(from, nameLostCase, to, nameCleared)
 		g.log(from.ID, fmt.Sprintf("%s lost in court to %s.", from.Name, to.Name))
 	}
-	out.Line += notes
-	g.endSuit(s, out)
+	g.endSuit(s, out, notes)
 	g.tell(Happening{Kind: saysSuitHeard, PlayerID: from.ID, OtherID: to.ID, Ref: s.ID, Amount: max(out.Paid, -out.Paid), Result: out.Result})
 }
 
-// endSuit closes a case, tells both sides how, and lets whoever was sued alone for a while. It goes to the end of the list, which is in
+// endSuit closes a case, tells both sides how, with any notes after the judge's line, and lets whoever was sued alone for a while. It goes to the end of the list, which is in
 // the order that cases ended.
-func (g *Game) endSuit(s *Suit, out SuitOutcome) {
+func (g *Game) endSuit(s *Suit, out SuitOutcome, notes ...string) {
 	from, to := g.player(s.FromID), g.player(s.ToID)
 	if out.Facts == nil {
 		out.Facts = []SuitFact{}
 	}
-	out.Line = strings.NewReplacer("{from}", from.Name, "{to}", to.Name).Replace(out.Line)
+	out.Line = strings.NewReplacer("{from}", from.Name, "{to}", to.Name).Replace(out.Line) + strings.Join(notes, "")
 	if late := g.lateOn(s.ID); late.amount > 0 && late.to != "" {
 		out.Line += fmt.Sprintf(" The last %s comes out of %s's next payday.", pounds(late.amount), g.player(late.from).Name)
 	}
@@ -239,6 +238,20 @@ func (g *Game) hearTheRest() {
 		}
 		g.hear(s)
 	}
+}
+
+// coverHelps reports whether paid-up cover makes what somebody has to pay any less. Where the court could take no more than that from them
+// anyway, it is kept for another day.
+func (g *Game) coverHelps(s *Suit) bool {
+	to := g.player(s.ToID)
+	if !to.Cover {
+		return false
+	}
+	bare := *s
+	to.Cover = false
+	g.priceSuit(&bare)
+	to.Cover = true
+	return bare.Lose > s.Lose
 }
 
 // leaveCourt drops everything that somebody who has left had to do with. Whoever they were up against gets their fee or their costs back.

@@ -1,11 +1,5 @@
 package game
 
-const (
-	// Paydays come about seven times in eight turns: seven steps on two dice, and one every eight spaces.
-	paydaysPerRound = 7
-	roundsForThose  = 8
-)
-
 // botWorks does something up or makes a business grow, if that will have paid for itself in time to matter. It takes whatever brings
 // in the most over what it costs.
 func (g *Game) botWorks(p *Player) (Action, bool) {
@@ -13,7 +7,7 @@ func (g *Game) botWorks(p *Player) (Action, bool) {
 		return Action{}, false
 	}
 	var best Action
-	most, left := 0, g.botPaydays(p)
+	most, left := 0, g.paydaysLeft(p)
 	for i := range p.Holdings {
 		h := &p.Holdings[i]
 		ways := g.waysFor(p, h)
@@ -37,14 +31,6 @@ func (g *Game) botWorks(p *Player) (Action, bool) {
 		}
 	}
 	return best, most > 0
-}
-
-// botPaydays is how many more a bot has a use for: until its dream or, once it has that, until the end.
-func (g *Game) botPaydays(p *Player) int {
-	if c := g.state.Closing; c != nil && p.hasDream() {
-		return c.Left * paydaysPerRound / roundsForThose
-	}
-	return g.botHorizon(p)
 }
 
 // botSpare is what a bot may spend. One that people know keeps back enough to put the next problem right.
@@ -82,7 +68,7 @@ func (g *Game) botMend(p *Player) Action {
 		loses = h.Cashflow * runDownPercent / 100
 	}
 	cost := card.Repair.Costs[option]
-	if cost > g.botSpare(p) || g.putsOffDream(p, cost) || loses*g.botPaydays(p) <= cost {
+	if cost > g.botSpare(p) || g.putsOffDream(p, cost) || loses*g.paydaysLeft(p) <= cost {
 		option = mendLeave
 	}
 	return Action{Type: "answer", Option: option}

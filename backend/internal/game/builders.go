@@ -5,10 +5,13 @@ import "fmt"
 // startWorks puts the scaffolding up. What it will add is settled now, so that nobody gets less than they were shown.
 func (g *Game) startWorks(p *Player, h *Holding, way Way, cheap bool) {
 	p.pay(-way.Cost, "Work on "+h.Name)
-	h.Works = &Works{Level: min(topLevel, h.Level+1), Cheap: cheap, Started: g.state.TurnNo, Left: worksPaydays, paid: way.Cost, adds: way.Adds, risk: way.Risk}
-	if h.Level < topLevel { // putting a thing right never overruns, so it needs no help
+	level := h.Level + 1
+	if h.onlyToPutRight() { // which never overruns, so it needs no help
+		level = h.Level
+	} else {
 		p.Builder = false
 	}
+	h.Works = &Works{Level: level, Cheap: cheap, Started: g.state.TurnNo, Left: worksPaydays, paid: way.Cost, adds: way.Adds, risk: way.Risk}
 	g.sayOfWorks(p, h, content().works.Started)
 	g.tellOfWorks(p, h)
 }
@@ -74,8 +77,9 @@ func (g *Game) finishWorks(p *Player, h *Holding) {
 	h.putRight()
 	h.Cashflow += better
 	h.Worth += better * paydaysOfWorth
+	was := h.Level
 	h.Level, h.Works = w.Level, nil
-	if !w.Cheap && p.jobs.proper < mostProper {
+	if better := w.Level > was; better && !w.Cheap && p.jobs.proper < mostProper {
 		p.jobs.proper++
 		g.changeName(p, 1)
 	}
@@ -83,15 +87,15 @@ func (g *Game) finishWorks(p *Player, h *Holding) {
 	g.tellOf(p, *h, Happening{Kind: saysWorksDone, Space: h.Space, Level: h.Level})
 }
 
-// grow makes a business bigger at once, as a company card does, and puts right whatever was wrong with it. One that is already as big as
-// it can be is only put right.
+// grow makes a business bigger at once, as a company card does, and puts right whatever was wrong with it. One with a snag, or
+// already as big as it can be, is only put right.
 func (g *Game) grow(p *Player, h *Holding, way Way) {
-	was, better := h.value(), way.Adds-h.lost // the rest of what was promised is only what it had stopped paying
+	was, better, mending := h.value(), way.Adds-h.lost, h.onlyToPutRight() // the rest of what was promised is only what it had stopped paying
 	h.putRight()
 	h.Cashflow += better
 	h.Worth += better * paydaysOfWorth
 	h.fresh += h.Worth - was
-	if h.Level >= topLevel {
+	if mending {
 		p.pay(-way.Cost, "Putting "+h.Name+" right")
 		g.log(p.ID, fmt.Sprintf("%s had %s put right, for %s.", p.Name, h.Name, pounds(way.Cost)))
 		g.tellOf(p, *h, Happening{Kind: saysMended})

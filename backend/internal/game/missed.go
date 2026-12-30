@@ -20,6 +20,10 @@ func (g *Game) SetConnected(id string, on bool) {
 	}
 }
 
+// away tells whether the table has had to play for somebody who is not there. Somebody who has only just dropped is not away yet, or a
+// moment's silence at the right time would keep anybody out of court.
+func (p *Player) away() bool { return !p.Connected && p.Missed != nil && p.Missed.Turns > 0 }
+
 func (p *Player) startMissing() {
 	p.Missed = &Missed{Offers: []string{}, Before: p.Cash, After: p.Cash}
 }

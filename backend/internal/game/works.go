@@ -85,7 +85,7 @@ func (g *Game) waysFor(p *Player, h *Holding) []Way {
 		return nil
 	case h.Works != nil:
 		return []Way{{Cost: h.Works.Cost, Adds: h.Works.adds}}
-	case h.Level >= topLevel:
+	case h.onlyToPutRight():
 		return h.waysToPutRight()
 	case h.Kind == kindBusiness:
 		return g.waysToGrow(p, h)
@@ -93,7 +93,11 @@ func (g *Game) waysFor(p *Player, h *Holding) []Way {
 	return g.waysToDoUp(p, h)
 }
 
-// waysToPutRight is for something that has been made as good as it can be, and then let go.
+// onlyToPutRight reports whether there is no making a thing better yet. One with a snag has to be mended first, for money, or whoever
+// missed the snag would be no worse off than somebody who read the words.
+func (h *Holding) onlyToPutRight() bool { return h.Level >= topLevel || h.Snag != "" }
+
+// waysToPutRight is for something with a snag, or that has been made as good as it can be and then let go.
 func (h *Holding) waysToPutRight() []Way {
 	if h.lost == 0 {
 		return nil

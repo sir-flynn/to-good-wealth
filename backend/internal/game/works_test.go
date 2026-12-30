@@ -313,13 +313,18 @@ func TestDoingUpMendsASnag(t *testing.T) {
 	equal(t, "pays", flat.Cashflow, 9_100)
 	equal(t, "worth", flat.Worth, 84_500)
 	ready(g, p)
+	equal(t, "nothing else until that is mended", len(flat.Ways), 1)
+	equal(t, "for", flat.Ways[0], Way{Cost: 20_800, Adds: 16_900})
 	do(t, g, p, Action{Type: "improve", HoldingID: flat.ID})
-	flat.Works.risk = 0
 	g.monthOfWorks(p)
 	g.monthOfWorks(p)
-	equal(t, "as was promised, and better", flat.Cashflow, 33_800)
-	equal(t, "and worth it", flat.Worth, 130_000+5*7_800)
+	equal(t, "as was promised", flat.Cashflow, 26_000)
+	equal(t, "and worth it", flat.Worth, 130_000)
 	equal(t, "and the snag has gone", flat.Snag, "")
+	equal(t, "but it is no better than it was", flat.Level, 0)
+	equal(t, "which nobody remarks on", p.jobs.proper, 0)
+	ready(g, p)
+	equal(t, "and may be from now on", flat.Ways[0].Adds, 7_800)
 }
 
 func TestPeopleRemarkOnFourJobsAtMost(t *testing.T) {
@@ -344,6 +349,9 @@ func TestPeopleRemarkOnFourJobsAtMost(t *testing.T) {
 func TestABusinessInTheGoodLife(t *testing.T) {
 	g, p := outThere(t, 2)
 	cafe := p.own("cafe")
+	cafe.Worth, cafe.Mortgage = 900_000, 700_000
+	equal(t, "what is owed is not theirs", floatRaises(p, cafe), 200_000)
+	cafe.Mortgage = 0
 	for worth, raises := range map[int]int{50_000: 150_000, 400_000: 400_000, 3_000_000: 1_000_000} {
 		cafe.Worth = worth
 		equal(t, "floating", floatRaises(p, cafe), raises)
@@ -440,7 +448,7 @@ func TestBotsLiveTheGoodLife(t *testing.T) {
 	}
 }
 
-// A business can have a snag too. Growing it takes that away once, and no number of presses makes it bigger than it can be.
+// A business can have a snag too. Mending it takes that away once, and no number of presses makes it bigger than it can be.
 func TestGrowingMendsASnagOnce(t *testing.T) {
 	for _, level := range []int{0, topLevel} {
 		g, p := outThere(t, 2)
@@ -450,16 +458,15 @@ func TestGrowingMendsASnagOnce(t *testing.T) {
 		p.refresh()
 		p.Cash = 50_000_000
 		ready(g, p)
-		pays, worth, extra := 235_000, 1_175_000, 117_500
-		if level == topLevel {
-			extra = 0
-		}
-		equal(t, "adds what was lost, and what is new", cafe.Ways[0].Adds, 152_750+extra)
+		pays, worth, cash := 235_000, 1_175_000, p.Cash
+		equal(t, "only what was lost", cafe.Ways[0].Adds, 152_750)
 		do(t, g, p, Action{Type: "improve", HoldingID: cafe.ID})
-		equal(t, "pays", cafe.Cashflow, pays+extra)
-		equal(t, "worth", cafe.Worth, worth+5*extra)
+		equal(t, "pays", cafe.Cashflow, pays)
+		equal(t, "worth", cafe.Worth, worth)
+		equal(t, "so missing one costs something", cash-p.Cash, 188_000)
 		equal(t, "snag", cafe.Snag, "")
-		equal(t, "only growing counts as growing", p.deeds.enlarged, min(1, extra))
+		equal(t, "which is not growing", p.deeds.enlarged, 0)
+		equal(t, "nor a level", cafe.Level, level)
 		checkWorks(t, g, p)
 		for len(cafe.Ways) > 0 {
 			do(t, g, p, Action{Type: "improve", HoldingID: cafe.ID})

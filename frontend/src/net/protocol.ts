@@ -901,14 +901,14 @@ export type GameAction =
   | { type: 'marry' | 'part' } // whoever you are seeing, on your own turn, before rolling
   | { type: 'answer'; option: number } // one of the card's answers, counting from 0
   | { type: 'bet'; option: number; qty: number; amount: number } // at the casino: which of the card's bets, what it is on, and the stake
-  // The rules for the rest have still to be written, and until then the server refuses them. All but the last few are for your own turn,
-  // before rolling.
+  // From here to the presents, all are for your own turn, before rolling.
   | { type: 'improve'; holdingId: string; option: 0 | 1 } // properly, or for less
   | { type: 'quickSale'; holdingId: string; qty?: number }
   | { type: 'sue' | 'forgive'; ref: string } // the grounds
   | { type: 'plead'; ref: string; option: 0 | 1 | 2 } // a case: settle, say sorry or fight
   | { type: 'gift'; toId: string; option: 0 | 1 | 2; ref?: string } // a weekend at a place, a builder, or an ornament for the garden
   | { type: 'receive'; ref: string; option: 0 | 1 } // keep a gift, or send it back
+  // The rules for the rest have still to be written, and until then the server refuses them.
   | { type: 'buyDream' } // once it is reserved, from anywhere
   | { type: 'callTime' } // ask the table to agree on a last few rounds
   | { type: 'vote'; option: 0 | 1 } // yes or no to that, whoever's turn it is

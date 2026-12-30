@@ -22,7 +22,7 @@ func (g *Game) botCourt(p *Player) (Action, bool) {
 	if g.cannotSue(p, gr) != "" || p.Cash < gr.Fee && gr.Left > 1 {
 		return Action{}, false // there may be another chance next turn
 	}
-	if p.Cash >= gr.Fee && !g.delaysDream(p, gr.Fee) && g.botChance(p, gr.ID, p, g.player(gr.ByID)) >= botSuesFrom {
+	if p.Cash >= gr.Fee && !g.putsOffDream(p, gr.Fee) && g.botChance(p, gr.ID, p, g.player(gr.ByID)) >= botSuesFrom {
 		return Action{Type: "sue", Ref: gr.ID}, true
 	}
 	return Action{Type: "forgive", Ref: gr.ID}, true
@@ -70,14 +70,4 @@ func (g *Game) botChance(p *Player, id string, from, to *Player) int {
 	}
 	read(f.defendant, defendantCounts)
 	return within(sum + victimCounts*factHelps/100)
-}
-
-// delaysDream reports whether spending this would have a player wait another payday for a dream that only wants money.
-func (g *Game) delaysDream(p *Player, cost int) bool {
-	if p.hasDream() || g.stampsShort(p) > 0 {
-		return false
-	}
-	saving := g.dreamPrice(g.dream(p.DreamID)) - p.Cash
-	paydays := func(short int) int { return max(0, short+p.OuterIncome-1) / max(1, p.OuterIncome) }
-	return paydays(saving+cost) > paydays(saving)
 }

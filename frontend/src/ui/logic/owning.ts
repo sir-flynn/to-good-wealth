@@ -55,8 +55,8 @@ export function manageShut(state: GameState, me: Player): string | null {
 /** The job that keeps any other from being started, if there is one. */
 export const underWay = (holdings: Holding[]) => holdings.find(({ works }) => works && !works.stopped)
 
-/** As big as it can be, so that all there is to do is to put it back as it was. */
-const isFull = ({ level }: Holding) => level === 2
+/** As big as it can be, or with a snag to mend first, so that all there is to do is to put it right. */
+const onlyToMend = ({ level, snag }: Holding) => level === 2 || Boolean(snag)
 
 const canImprove = ({ ways }: Holding) => Boolean(ways?.length)
 const canSell = ({ quick = 0 }: Holding) => quick > 0
@@ -65,7 +65,7 @@ const canSell = ({ quick = 0 }: Holding) => quick > 0
 export function improveName(holding: Holding): string {
   const { kind, level, works } = holding
   if (works?.stopped) return 'Finish the work'
-  if (isFull(holding)) return 'Put it right'
+  if (onlyToMend(holding)) return 'Put it right'
   return kind === 'business' ? 'Grow it' : level === 1 ? 'Extend it' : 'Do it up'
 }
 
@@ -83,7 +83,7 @@ export const saleShut = (holding: Holding): string | null =>
 export function wayName(holding: Holding, { harms }: Way, option: number, { players }: GameState): string {
   const { kind, works } = holding
   if (works?.stopped) return 'Finish the work'
-  if (isFull(holding)) return 'Put it right'
+  if (onlyToMend(holding)) return 'Put it right'
   if (kind !== 'business') return option === 0 ? 'Do it properly' : 'Do it for less'
   const rival = players.find(({ id }) => id === harms?.playerId)
   return option === 0 ? 'Take on people of your own' : `Hire ${rival ? `${rival.name}'s` : "a rival's"} people`

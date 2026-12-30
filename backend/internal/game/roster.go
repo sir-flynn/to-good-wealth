@@ -120,6 +120,9 @@ func (g *Game) RemovePlayer(id string) {
 	}
 	g.log("", fmt.Sprintf("%s has left the game.", leaver.Name))
 	g.leaveCourt(id)
+	for _, gr := range leaver.Grounds {
+		delete(g.court.facts, gr.ID)
+	}
 	switch {
 	case len(s.Players) == 0:
 		s.Phase, s.TurnID, s.Card, s.Waiting = phaseOver, "", nil, []string{}

@@ -178,8 +178,8 @@ func TestGrowthCountsInAQuickSaleAfterAPayday(t *testing.T) {
 	p.refresh()
 	ready(g, p)
 	before, cash := cafe.Quick, p.Cash
-	cost := cafe.Ways[1].Cost
-	do(t, g, p, Action{Type: "improve", HoldingID: cafe.ID, Option: 1})
+	cost := cafe.Ways[0].Cost
+	do(t, g, p, Action{Type: "improve", HoldingID: cafe.ID})
 	do(t, g, p, Action{Type: "quickSale", HoldingID: cafe.ID})
 	equal(t, "nor for having a snag mended", p.Cash, cash-cost+before)
 }

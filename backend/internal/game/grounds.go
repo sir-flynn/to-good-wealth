@@ -18,7 +18,7 @@ const (
 
 // harms is why a player's cash went down, for each kind that takes it. For unpaid bills nothing goes: it never came.
 var harms = map[string]string{
-	groundWorks: "Lost bookings, thanks to %s's building work",
+	groundWorks: "Noise, dust and lost income, thanks to %s's building work",
 	groundStaff: "A worse year, after %s hired your people",
 	groundStay:  "The night and a suitcase, at %s's hotel",
 }
@@ -72,7 +72,7 @@ func (g *Game) wrong(kind string, by, victim *Player, holding *Holding) {
 	}
 	g.tell(h)
 	// A sum from The Good Life would be a fortune in The Grind, so there it waits for them to arrive, as all grounds do.
-	if g.courtDone(by, harm) && by.Connected && victim.Ring == ringOuter {
+	if g.courtDone(by, harm) && !by.away() && victim.Ring == ringOuter {
 		g.makeGood(by, victim, harm)
 		return
 	}
@@ -104,7 +104,7 @@ func (g *Game) cannotSue(p *Player, gr *Ground) string {
 		return "they have left the game"
 	case p.Ring != ringOuter || by.Ring != ringOuter:
 		return "the court only sits in The Good Life"
-	case !by.Connected:
+	case by.away():
 		return by.Name + " has lost their connection, so this has to wait"
 	case c != nil && c.Left <= lastCases:
 		return "the court takes no new cases this close to the end"
@@ -128,7 +128,7 @@ func (g *Game) attendCourt(p *Player) {
 	g.tidySuits()
 	p.Grounds = slices.DeleteFunc(p.Grounds, func(gr Ground) bool {
 		by := g.player(gr.ByID)
-		if p.Ring != ringOuter || !by.Connected || !g.courtDone(by, gr.Harm) {
+		if p.Ring != ringOuter || by.away() || !g.courtDone(by, gr.Harm) {
 			return false
 		}
 		g.shutFile(gr.ID, p.ID)

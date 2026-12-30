@@ -11,7 +11,7 @@ export const SUBJECT: Record<GroundKind, string> = {
 
 /** What was done, for whoever did it. The server words it for whoever was harmed. */
 const DEED: Record<GroundKind, (victim: string) => string> = {
-  works: (victim) => `You had building work done on the cheap, and ${victim} lost bookings by it.`,
+  works: (victim) => `You had building work done on the cheap, and ${victim} next door lost money by it.`,
   staff: (victim) => `You hired people away from ${victim}, whose year was the worse for it.`,
   stay: (victim) => `You let your hotel run down, and ${victim} stayed there.`,
   unpaid: (victim) => `You did not pay your suppliers in full, and ${victim} was one of them.`,

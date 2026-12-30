@@ -138,7 +138,6 @@ func TestRandomPlayKeepsTheCourtInOrder(t *testing.T) {
 
 // Bot games with plenty of harm in them are still won, and none waits for ever on an answer.
 func TestBotGamesWithTheCourtAreWon(t *testing.T) {
-	without := 0
 	for seed := range uint64(12) {
 		rng := rand.New(rand.NewPCG(seed, 43))
 		cases := 0
@@ -150,11 +149,8 @@ func TestBotGamesWithTheCourtAreWon(t *testing.T) {
 		if !r.won {
 			t.Errorf("seed %d was not won, with %d cases", seed, cases)
 		}
-		if cases == 0 {
-			without++
+		if cases == 0 && seed%5 > 0 { // two people may hardly be in The Good Life together
+			t.Errorf("seed %d: nobody at a table of %d had a case to bring", seed, 2+seed%5)
 		}
-	}
-	if without > 2 { // two people may hardly be in The Good Life together
-		t.Errorf("%d games of 12 had nobody with a case to bring", without)
 	}
 }

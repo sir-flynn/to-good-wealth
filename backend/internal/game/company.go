@@ -32,7 +32,7 @@ const (
 	floatMultiple = 2
 	minFloat      = 60_000
 	maxFloat      = 300_000
-	// In The Good Life it raises what the business is worth, within limits of its own.
+	// In The Good Life it raises what the business is worth, less what is owed on it, within limits of its own.
 	minOuterFloat = 150_000
 	maxOuterFloat = 1_000_000
 
@@ -75,6 +75,9 @@ func (g *Game) landCompany(p *Player) {
 	}
 	h := &p.Holdings[owned[g.rng.IntN(len(owned))]]
 	event := g.decks.company[h.Stage].draw()
+	for event.Effect == effectFloat && h.Snag != "" { // nobody would buy in until it is mended
+		event = g.decks.company[h.Stage].draw()
+	}
 	card := Card{Kind: kindCompany, Title: event.Title, Body: event.Body, About: h.Name, HoldingID: h.ID, Effect: event.Effect, Stage: h.Stage}
 	switch event.Effect {
 	case effectGrow:
@@ -90,7 +93,7 @@ func (g *Game) landCompany(p *Player) {
 // floatRaises is the cash a business brings in when it is floated.
 func floatRaises(p *Player, h *Holding) int {
 	if p.Ring == ringOuter {
-		return min(maxOuterFloat, max(minOuterFloat, h.value()))
+		return min(maxOuterFloat, max(minOuterFloat, h.value()-h.Mortgage)) // what is owed on it is not the owner's to sell
 	}
 	return min(maxFloat, max(minFloat, h.value()*floatMultiple))
 }

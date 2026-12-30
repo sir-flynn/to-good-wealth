@@ -39,8 +39,7 @@ func TestRecklessBorrowingUsuallyLoses(t *testing.T) {
 func TestBorrowingBeyondTheBankIsAChoice(t *testing.T) {
 	manyGames(t)
 	t.Parallel()
-	r := contest(t, dearGames, asBot, bankOnly)
-	between(t, "bots that use it, against bots that do not", r[0].winRate(), 47, 56)
+	between(t, "bots that use it, against bots that do not", fromBothSeats(t, dearGames, asBot, bankOnly), 47, 56)
 }
 
 // Each of these looked like a way to make money out of the lender.

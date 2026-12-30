@@ -43,7 +43,7 @@ func TestEvidenceInACourtCaseReachesOnlyItsOwner(t *testing.T) {
 	}))
 
 	kept := map[string]map[string]string{} // by the id of the case, then by whose it is
-	knows := func(id, fact string) bool { // the same words may come up in two cases
+	knows := func(id, fact string) bool {  // the same words may come up in two cases
 		for _, facts := range kept {
 			if facts[id] == fact {
 				return true

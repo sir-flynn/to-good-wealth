@@ -111,15 +111,14 @@ func (r *Room) moveFor(id string) {
 	if isBot && r.step.botMoves[id] < maxBotMoves {
 		r.step.botMoves[id]++
 		action := r.game.BotAction(id)
-		err := r.game.Apply(id, action)
-		if err == nil {
+		if r.game.Apply(id, action) == nil {
 			r.commit()
 			return
 		}
-		slog.Error("bot move refused", "action", action.Type, "error", err)
+		slog.Error("bot move refused", "action", action.Type) // why could name a player, and no name goes into the logs
 	}
 	if err := r.game.PlayFor(id); err != nil {
-		slog.Error("idle move refused", "error", err)
+		slog.Error("idle move refused")
 	}
 	r.commit()
 }

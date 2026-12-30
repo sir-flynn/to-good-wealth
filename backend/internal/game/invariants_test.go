@@ -146,7 +146,7 @@ func randomAction(rng *rand.Rand, g *Game, id string) Action {
 	numbers := []int{0, 1, 2, 3, 5, 10, 1_000, 2_000, 10_000, -1, -1_000, 1<<63 - 1, -1 << 63}
 	number := func() int { return numbers[rng.IntN(len(numbers))] }
 	a := Action{
-		Type: pick("roll", "choose", "buy", "sell", "borrow", "repay", "invest", "divest", "insure", "settle", "haggle", "check", "fix", "remortgage", "pension", "checkout", "marry", "part", "answer", "done", "steal", "improve", "quickSale", "plead", "gift", "quickSale", "vote", "carryOn", "bet"),
+		Type: pick("roll", "choose", "buy", "sell", "borrow", "repay", "invest", "divest", "insure", "settle", "haggle", "check", "fix", "remortgage", "pension", "checkout", "marry", "part", "answer", "done", "steal", "improve", "quickSale", "plead", "sue", "sue", "forgive", "gift", "quickSale", "vote", "carryOn", "bet"),
 		Dice: rng.IntN(5), Size: pick(sizeSmall, sizeBig, ""), Qty: number(), Amount: number(), Owed: number(),
 		Option: rng.IntN(6) - 1, LoanID: pick(bankLoanID, dearLoanID, "car", "card", "yacht"),
 	}
@@ -159,6 +159,12 @@ func randomAction(rng *rand.Rand, g *Game, id string) Action {
 		if to := g.player(a.ToID); a.Option == 0 && a.Type == "gift" && len(weekendsFor(g.player(id), to)) > 0 {
 			a.Ref = weekendsFor(g.player(id), to)[0].ID
 		}
+	}
+	if grounds := g.player(id).Grounds; len(grounds) > 0 && (a.Type == "sue" || a.Type == "forgive") {
+		a.Ref = grounds[rng.IntN(len(grounds))].ID
+	}
+	if s := g.caseToAnswer(g.player(id)); s != nil && rng.IntN(2) == 0 {
+		a.Type, a.Ref = "plead", s.ID
 	}
 	if a.Type == "borrow" && rng.IntN(2) == 0 {
 		a = g.player(id).borrowing((1 + rng.IntN(12)) * loanStep)
@@ -209,12 +215,29 @@ func TestRandomPlayKeepsTheRules(t *testing.T) {
 			}
 		}
 	})
+	t.Cleanup(func() {
+		for _, what := range []string{"grounds", "suits"} {
+			if _, seen := endings.Load(what); !seen && !t.Failed() {
+				t.Errorf("no game had any %s", what)
+			}
+		}
+	})
 	for seed := range uint64(24) {
 		t.Run(fmt.Sprintf("seed %d", seed), func(t *testing.T) {
 			t.Parallel()
 			rng := rand.New(rand.NewPCG(seed, 99))
 			g := newBotGame(t, seed, 2+int(seed%5))
 			must(t, g.Start("p0"))
+			if seed%2 == 0 { // or most games would end with hardly anybody in The Good Life long enough to meet there
+				for _, p := range g.state.Players {
+					wellOff(p)
+					g.crossOver(p)
+					for i := range p.Holdings {
+						p.Holdings[i].ID += "-" + p.ID
+					}
+				}
+				g.takeStock(g.state.TurnID)
+			}
 			accepted, rejected := 0, 0
 			for range 2_500 {
 				if !g.inPlay() {
@@ -238,6 +261,13 @@ func TestRandomPlayKeepsTheRules(t *testing.T) {
 					t.Fatal("a refused move changed the game")
 				}
 				checkInvariants(t, g)
+				checkCourt(t, g)
+				if g.court.last > 0 {
+					endings.Store("grounds", true)
+				}
+				if len(g.state.Suits) > 0 {
+					endings.Store("suits", true)
+				}
 				if len(g.state.Players) > 1 && rng.IntN(800) == 0 {
 					g.RemovePlayer(g.state.Players[rng.IntN(len(g.state.Players))].ID)
 					checkInvariants(t, g)

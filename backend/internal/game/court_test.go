@@ -446,6 +446,8 @@ func TestOldGroundsArePaidOffOnceTheCourtHasTakenItsMost(t *testing.T) {
 	g.wrong(groundWorks, p, other, nil)
 	g.court.shamed[p.ID] = mostShamed
 	g.SetConnected(p.ID, false)
+	must(t, g.PlayFor(p.ID))
+	p.Cash = 1_000_000 // whatever they landed on
 	turnTo(g, other)
 	equal(t, "not while they are away", len(other.Grounds), 1)
 	g.SetConnected(p.ID, true)
@@ -522,19 +524,54 @@ func TestPaidUpCoverHalvesOneAward(t *testing.T) {
 func TestSomebodyAwayIsNotSued(t *testing.T) {
 	g, p, other := courtTable(t, 2)
 	g.wrong(groundWorks, p, other, nil)
-	g.SetConnected(p.ID, false)
+	missATurn := func() {
+		g.SetConnected(p.ID, false)
+		turnTo(g, p)
+		must(t, g.PlayFor(p.ID))
+	}
+	missATurn()
 	turnTo(g, other)
 	refused(t, g.Apply(other.ID, Action{Type: "sue", Ref: other.Grounds[0].ID}))
 	do(t, g, other, Action{Type: "roll", Dice: 2})
 	equal(t, "the clock stops", other.Grounds[0].Left, groundTurns)
 	g.SetConnected(p.ID, true)
 	turnTo(g, other)
-	g.SetConnected(p.ID, false) // in the middle of the turn
-	refused(t, g.Apply(other.ID, Action{Type: "sue", Ref: other.Grounds[0].ID}))
-	g.SetConnected(p.ID, true)
 	g.SetConnected(other.ID, false)
 	must(t, g.PlayFor(other.ID))
 	equal(t, "nor does it run for somebody who is away", other.Grounds[0].Left, groundTurns)
+}
+
+// Dropping out for a moment as somebody else's turn begins used to put a case off for ever.
+func TestAMomentsSilenceKeepsNobodyOutOfCourt(t *testing.T) {
+	g, p, other := courtTable(t, 2)
+	g.wrong(groundWorks, p, other, nil)
+	g.SetConnected(p.ID, false)
+	turnTo(g, other)
+	g.SetConnected(p.ID, true)
+	equal(t, "asked", other.Grounds[0].Waits, false)
+	g.SetConnected(p.ID, false)
+	do(t, g, other, Action{Type: "sue", Ref: other.Grounds[0].ID})
+	equal(t, "in court", len(g.state.Suits), 1)
+}
+
+func TestCoverIsKeptWhereItWouldNotHelp(t *testing.T) {
+	for room, used := range map[int]bool{50_000: false, 800_000: true} {
+		g, p, other := courtTable(t, 2)
+		sued(t, g, p, other)
+		s := &g.state.Suits[0]
+		p.Cover = true
+		g.court.taken[p.ID] = mostTaken*p.Scale - room
+		g.priceSuit(s)
+		equal(t, "helps", g.coverHelps(s), used)
+	}
+}
+
+func TestANameThatLooksLikeATemplate(t *testing.T) {
+	g, p, other := courtTable(t, 2)
+	sued(t, g, p, other)
+	p.Name = "{from}"
+	g.endSuit(&g.state.Suits[0], SuitOutcome{Result: endWon, Changes: []NameChange{}, Line: "{to} loses."}, " The cover that {from} had paid up has gone.")
+	equal(t, "told", lastSuit(g).Outcome.Line, "{from} loses. The cover that {from} had paid up has gone.")
 }
 
 func TestACaseIsSettledForSomebodyWhoIsAway(t *testing.T) {

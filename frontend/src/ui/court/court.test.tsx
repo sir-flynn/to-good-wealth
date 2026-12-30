@@ -32,7 +32,7 @@ describe('a case to answer', () => {
   it('says who, over what, and what each answer costs and risks', () => {
     const read = page(out())
     for (const part of [
-      'You had building work done on the cheap, and Bea lost bookings by it. It cost Bea £50,000',
+      'You had building work done on the cheap, and Bea next door lost money by it. It cost Bea £50,000',
       'Settle. Pay Bea £75,000. It ends today, and your name is untouched.',
       'Say sorry and pay for the harm. Pay Bea £50,000. It ends today, and your name slips a little.',
       'Fight it in court. Pay £12,500 now. Win: you get it back, and your name goes up. Lose: pay £162,500 more, and it goes down.',

@@ -193,10 +193,11 @@ what it `adds` to every payday, the `risk` of overrunning and who it `harms`. Co
 
 - **Property and hotels**: one job at a time. It is finished on the second payday after it began, and its worth goes up by five times what was added. Halfway, on the first of them, it may overrun, which costs half as much again.
   Somebody who cannot pay that has the work stopped half finished (`stopped`), until `improve` pays what is still needed (`cost`). It is then finished on the next payday, for certain, and meanwhile something else may be started.
-- **A business** grows at once. A start-up that grows is a growing company from then on, and no longer closes. Growing also mends a snag (`snag`), and gives back everything the business had lost to it.
+- **A business** grows at once. A start-up that grows is a growing company from then on, and no longer closes. It has no wait for being put right either.
+- **A snag** (`snag`) has to be mended before a thing can be made any better. It costs 0.8 of what the thing should pay each payday, never overruns, keeps the same level, and gives back everything that was lost.
 - **Two levels** (`level`) for each thing. The second costs a quarter more, and overruns 10 points more often.
 - **For less** always lands on somebody, who is named before the choice: the owner of the nearest hotel round the ring, or else the next player round the table with a property. For a business it is the next with a business.
-  Nobody can aim it, and the same rival cannot be harmed again for 3 rounds. With nobody to harm, there is no cheap way. Players in The Grind are never touched.
+  Nobody can aim it, and the same rival cannot be harmed again for 3 rounds. With nobody to harm, or only somebody with no cash to lose, there is no cheap way. Players in The Grind are never touched.
 - **What makes an overrun less likely**: a careful husband or wife takes 10 points off, and a builder sent as a present makes it impossible, once. Paid-up cover halves the first one.
 - **Something needs repair**: a `repair` card about a property or hotel. Its words say whether the trouble is small or deep, and `answer` says what to do:
 
@@ -207,7 +208,7 @@ what it `adds` to every payday, the `risk` of overrunning and who it `harms`. Co
 | 2: leave it, or no answer | nothing | run down | run down |
 
 - **Run down** (`runDown`) means that it pays 25% less, and is worth less, until it is mended or done up. Something already at the second level can be put right for 0.8 of its paydays. How deep the trouble goes is hidden until the answer.
-- **Company cards** out here work as in The Grind, except that floating raises what the business is worth, between £150,000 and £1m, and a cost never takes more than the cash there is.
+- **Company cards** out here work as in The Grind, except that floating raises what the business is worth, less what is owed on it, between £150,000 and £1m, never comes to one with a snag, and a cost never takes more than the cash there is.
 - Bots do up whatever will earn back the most before they need the money. Builders and perfectionists do it properly, provocateurs cut corners two times in three, and the rest do whichever they can pay for. They read a repair rightly two times in three.
 
 ### Presents
@@ -262,7 +263,7 @@ who pays `100 + (mult - 100) / 2`% of its worth, less any mortgage, and never ca
 - Every figure is the seller's word (`sayso`). One in three has a **snag**, and what the card says gives it away: each comes in two versions that differ only in their words. It is what they mean that tells, and no single word: the seller speaks up as often in either.
 - A business bought this way has been trading for years, so it joins what you own as growing, not as a start-up: it cannot close, and may be floated.
 - `check` has it **surveyed**, for 2% of the asking price. A survey is right 88% of the time.
-- A snag shows as soon as the deal is bought (`snag`): it pays 35% of what was said and is worth 65%, until doing it up or growing it puts it right. Somebody who leaves a deal is told in the log what it was.
+- A snag shows as soon as the deal is bought (`snag`): it pays 35% of what was said and is worth 65%, until it is mended. Somebody who leaves a deal is told in the log what it was.
 - Clients are not told that there is a snag until then.
 - Haggling over one, having it surveyed or leaving it says nothing about a player's style, as everybody looks twice at a big deal.
 - Bots read the words rightly two times in three, and pay for a survey where the words worry them. They buy what would pay for itself by their dream, or by the end of the game, unless it would put off a dream they could have by their next payday.
@@ -365,7 +366,7 @@ In about one game in four, one player suddenly becomes famous, for making a gas 
 
 ## Court
 Four things that a player does in The Good Life harm another, and give them grounds to sue (`grounds`): cheap building work beside something of theirs (`works`), hiring
-their people (`staff`), letting a hotel run down that they then stay in (`stay`), and not paying suppliers of whom they were one (`unpaid`). Nobody can sue over anything else.
+their people (`staff`), letting a hotel run down that they then stay in (`stay`), and not paying suppliers of whom they were one (`unpaid`, which nothing in the game does yet). Nobody can sue over anything else.
 - **The harm** is a quarter of the smaller of the two best paydays (`scale`), in whole thousands. It is taken there and then, never more than the victim has, except for `unpaid`, where it is what never came.
 - **At the start of a turn** the victim may `sue` for a fee of a quarter of the harm, `forgive` for +1 to their name, or wait. Grounds last three of their turns. At most one thing is
   asked in a turn: a case to answer, then a gift, then the oldest grounds. The rest wait (`waits`), and their clocks stop.
@@ -389,7 +390,7 @@ their people (`staff`), letting a hotel run down that they then stay in (`stay`)
   Fees and costs count towards the 2 paydays until they come back. Somebody close to that limit pays only as much of a fee as is left, or none, and may still sue. Whoever wins always gets back what
   they paid the court: if the other side cannot be made to pay all of it, the court gives back the rest itself.
 - **Nobody goes into debt**: what cash does not cover comes out of the next payday (`owing`), and reaches the other side then. Paid-up cover halves one award.
-- **Away**: nobody who has lost their connection can be sued, and nor does the clock run for somebody who has. A case that nobody answers is settled, and `missed` says so. If either side leaves, the
+- **Away**: nobody can be sued while they are away, which is once a turn has been played for them and not as soon as a connection drops, and nor does the clock run for somebody who has. A case that nobody answers is settled, and `missed` says so. If either side leaves, the
   case is dropped and the fee or the costs are returned.
 - **In The Grind** nobody can sue or be sued. Grounds for an unpaid bill wait until their owner arrives.
 - **The end**: no case starts in the last 3 rounds. Any still open is heard before the points are counted.

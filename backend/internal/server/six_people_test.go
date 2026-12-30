@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"slices"
 	"testing"
 	"time"
 
@@ -17,7 +18,7 @@ type seat struct {
 	id, token string
 }
 
-// table is a room of people with no bots, who must always all be shown the same game.
+// table is a room of people with no bots, who must always all be shown the same game, besides what each of them alone may know.
 type table struct {
 	t     *testing.T
 	code  string
@@ -38,7 +39,7 @@ func (tb *table) sit(client *testClient, name string) {
 	tb.everyoneSees(tb.seats)
 }
 
-// everyoneSees reads one message each and insists they are all the same state.
+// everyoneSees reads one message each and insists they are all the same state. What only one of them is told must be about a case of theirs.
 func (tb *table) everyoneSees(seats []*seat) *game.State {
 	tb.t.Helper()
 	var first []byte
@@ -47,6 +48,7 @@ func (tb *table) everyoneSees(seats []*seat) *game.State {
 		if err != nil {
 			tb.t.Fatal(err)
 		}
+		data = tb.withoutTheirOwn(s, data)
 		if first == nil {
 			first = data
 		} else if !bytes.Equal(first, data) {
@@ -83,6 +85,32 @@ func (tb *table) play(state *game.State) *game.State {
 	seats := tb.but(mover, true)
 	seats[0].send(personMove(state, mover))
 	return tb.everyoneSees(seats)
+}
+
+// withoutTheirOwn checks the part of a message that is for one player's eyes, and takes it off.
+func (tb *table) withoutTheirOwn(s *seat, data []byte) []byte {
+	tb.t.Helper()
+	at := bytes.LastIndex(data, []byte(`,"mine":`))
+	if at < 0 {
+		return data
+	}
+	var r struct {
+		State *game.State `json:"state"`
+		Mine  game.Mine   `json:"mine"`
+	}
+	if err := json.Unmarshal(data, &r); err != nil {
+		tb.t.Fatal(err)
+	}
+	for ref := range r.Mine.Evidence {
+		theirs := slices.ContainsFunc(r.State.Suits, func(c game.Suit) bool { return c.ID == ref && (c.FromID == s.id || c.ToID == s.id) })
+		for _, p := range r.State.Players {
+			theirs = theirs || p.ID == s.id && slices.ContainsFunc(p.Grounds, func(gr game.Ground) bool { return gr.ID == ref })
+		}
+		if !theirs {
+			tb.t.Fatalf("%s was told about %s, which is somebody else's", s.id, ref)
+		}
+	}
+	return append(slices.Clone(data[:at]), '}')
 }
 
 func (tb *table) dropAndReturn(s *seat, replacement *testClient) *game.State {

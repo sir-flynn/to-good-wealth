@@ -50,13 +50,6 @@ func playsTheWheel(option int) policy {
 	}
 }
 
-// fromBothSeats is how often the first policy beats the second, in percent, over this many games from each seat. The seats are not alike: two
-// bots that play the same way win 53% and 47%, perhaps because fame prefers the seat of a person.
-func fromBothSeats(t *testing.T, games int, a, b policy) float64 {
-	t.Helper()
-	return (contest(t, games, a, b)[0].winRate() + contest(t, games, b, a)[1].winRate()) / 2
-}
-
 // TestHowAffairsAreBestPlayed only measures. The figures to aim for are settled once all of The Good Life is in.
 func TestHowAffairsAreBestPlayed(t *testing.T) {
 	const games = 2_000
