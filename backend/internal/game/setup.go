@@ -18,6 +18,7 @@ func (g *Game) openLobby() {
 	s.Happenings, s.Suits, s.Tickers, s.House = []Happening{}, []Suit{}, nil, 0
 	s.Call, s.CallIn, s.Result, s.Encore = nil, 0, nil, nil
 	g.after = afterwards{}
+	g.lately.turnOver()
 	s.Companies, s.Endings, s.Rates = []Listing{}, []Ending{}, nil
 	s.Dreams = slices.Clone(content().dreams)
 	s.Inner = buildInner()
@@ -107,7 +108,7 @@ func (g *Game) shuffleDecks() {
 	g.decks = decks{
 		professions: newDeck(c.professions, g.rng),
 		small:       newDeck(c.small, g.rng),
-		big:         newDeck(c.big, g.rng),
+		big:         freshDeck(g, c.big, deal.name),
 		market:      newDeck(c.market, g.rng),
 		bills:       newDeck(c.bills, g.rng),
 		splurges:    newDeck(g.placesOffBoard(), g.rng),
@@ -118,7 +119,7 @@ func (g *Game) shuffleDecks() {
 		suites:      newDeck(c.residency.GoodLife, g.rng),
 		people:      newDeck(c.romance.People, g.rng),
 		situations:  newDeck(c.publicity.Situations, g.rng),
-		bigDeals:    newDeck(c.goodDeals, g.rng),
+		bigDeals:    freshDeck(g, c.goodDeals, bigDeal.name),
 	}
 	for stage := stageStartUp; stage <= stageListed; stage++ {
 		events := slices.DeleteFunc(slices.Clone(c.company), func(e companyEvent) bool { return e.Stage != stage })

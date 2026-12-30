@@ -31,6 +31,7 @@ type Game struct {
 	told   telling
 	court  courtroom
 	after  afterwards
+	lately memory
 }
 
 type decks struct {

@@ -177,7 +177,9 @@
     "The judge finds for {from}. The gallery, which is one man with a sandwich, agrees.",
     "It takes nine minutes. The judge finds for {from}, and is back in time for lunch.",
     "The judge says that people should talk to each other more, and that {to} should pay.",
-    "The judge finds for {from}, and thanks both sides for their handwriting."
+    "The judge finds for {from}, and thanks both sides for their handwriting.",
+    "The judge finds for {from}, and says that she would have done so sooner, but was enjoying the photographs.",
+    "The judge finds for {from}. She hopes never to see either of you again, and means it kindly."
   ],
   "lost": [
     "The judge finds no harm that a cup of tea would not have mended, and so finds for {to}.",
@@ -185,22 +187,31 @@
     "The judge says that unlucky is not the same as wrong, and finds for {to}.",
     "The judge finds for {to}. Everybody shakes hands, some of them twice.",
     "The judge listens to all of it, including the appendix, and finds for {to}.",
-    "The judge finds for {to}, and asks whether anybody has seen her pen."
+    "The judge finds for {to}, and asks whether anybody has seen her pen.",
+    "The judge looks at the evidence, then at the clock, and finds for {to}.",
+    "The judge finds for {to}, and says that not every bad week has somebody to blame."
   ],
   "settled": [
     "It was settled on the steps, which are very good steps.",
     "It was settled before the judge had found a pen.",
     "Two solicitors had a coffee, and it was over.",
-    "It was settled. The court was given the afternoon off, and took it."
+    "It was settled. The court was given the afternoon off, and took it.",
+    "It was settled in the corridor, next to the machine that takes coins and gives nothing.",
+    "It was settled over the telephone. Both sides then stayed on to talk about the weather.",
+    "It was settled so quietly that the court found out from the cleaner."
   ],
   "sorry": [
     "{to} said sorry, and paid for the harm. The court was a little disappointed.",
     "{to} wrote a proper apology, by hand, and enclosed the money.",
-    "{to} said sorry without once using the word 'if', and paid for the harm."
+    "{to} said sorry without once using the word 'if', and paid for the harm.",
+    "{to} said sorry in one short sentence, and paid for the harm. Nobody could find anything to add.",
+    "{to} came in person to say sorry, with the money and a plant."
   ],
   "silent": [
     "There was no answer, so it was settled.",
     "The court waited, looked at the clock, and settled it.",
-    "Nobody was in when the letter came, so the court settled it. No offence was taken."
+    "Nobody was in when the letter came, so the court settled it. No offence was taken.",
+    "The letter was read, folded and put behind a clock. The court settled it.",
+    "Nobody answered, and the court does not like to nag, so it was settled."
   ]
 }

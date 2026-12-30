@@ -85,7 +85,7 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   82% of the time. `buy` starts seeing them, which is free, and every payday then adds a clue, up to six. On your own turn, before rolling, `part` ends
   it and `marry` costs half a month's salary, or £50,000 in The Good Life. Clients are not told what somebody is really like until the wedding. Marrying somebody careful takes 8% off your
   living costs in The Grind, and somebody who is not adds 8%. The rest matters once you have your dream. There is no divorce, and nothing is lost by staying single.
-- **Bill**: compulsory cost, halved once somebody has given the Plain Bill away (see Fifteen minutes). Four of the twenty are about a car, two of them its windscreen wiper, and never come
+- **Bill**: compulsory cost, halved once somebody has given the Plain Bill away (see Fifteen minutes). Six of the thirty are about a car, two of them its windscreen wiper, and never come
   to somebody who walks to work (the barista). A bill that no insurer covers may give way to the garage or to a letter from the Ministry, below, so the odds behind a quote stay true.
 - **Car trouble**: once a game, a garage offers a service for £180: `answer` 0 has it done, 1 puts it off, and nothing on the card says that it matters. Only for somebody who put it off, at least
   three turns later, the engine may start ticking (about one player in twelve, never twice). Mending it costs £1,200. Turning the radio up is free, and then the engine draws at once, and tells
@@ -288,7 +288,7 @@ One in ten is an evening at the casino. Of the rest 40% are a big deal, 40% news
 who pays `100 + (mult - 100) / 2`% of its worth, less any mortgage, and never calls to offer less than is owed. Where there is nothing to bring, it is a big deal instead. Somebody who owns nothing but shares always gets a big deal.
 
 **Big deals** are properties and businesses at £900,000 to £4m, with 20-25% to pay and the rest a mortgage held inside them. After the mortgage they pay 20-25% of the deposit every payday. They are haggled over as in The Grind.
-- Every figure is the seller's word (`sayso`). One in three has a **snag**, and what the card says gives it away: each comes in two versions that differ only in their words. It is what they mean that tells, and no single word: the seller speaks up as often in either.
+- Every figure is the seller's word (`sayso`). One in three has a **snag**, and what the card says gives it away. Each can be said in two ways when it is sound and two when it is not, and often opens with the same words, so nobody can know it by its first line. It is what they mean that tells, and no single word: the seller speaks up as often in either.
 - A business bought this way has been trading for years, so it joins what you own as growing, not as a start-up: it cannot close, and may be floated.
 - `check` has it **surveyed**, for 2% of the asking price. A survey is right 88% of the time.
 - A snag shows as soon as the deal is bought (`snag`): it pays 35% of what was said and is worth 65%, until it is mended. Somebody who leaves a deal is told in the log what it was.
@@ -331,7 +331,7 @@ Forced loans, redundancy and fresh starts never count.
 
 A card for a property, a business or a stake that would make one of these bigger says so (`lifts`). Fixing a rate and marrying say what they do for guests and family, since by the time those are listed it is too late. A child is grown once their parent has reached The Good Life. One still at school is never mentioned.
 
-**Letters** come before the dream, on a letter space or somebody else's dream. The first five groups write once a game each, the biggest first. A letter is true or has nothing in it, at even odds, and the
+**Letters** come before the dream, on a letter space or somebody else's dream. The first five groups write once a game each, the biggest first. Each has two letters, and nobody is sent one that the table has seen while the other is still to come. A letter is true or has nothing in it, at even odds, and the
 words say which. Send `answer`: 0 puts it right, for a fifth of what it would cost after the dream, and 1 leaves it, for nothing. A `done` leaves it too.
 - True and put right: that group is settled for the rest of the game, and your name goes up by 3. True and left: it goes up a size and is first in line after the dream, and your name goes down by 2.
 - Nothing in it: it is settled either way, and paying was wasted.
@@ -516,6 +516,14 @@ reserved. Nobody is offered points that the turns they have left cannot bring.
 `closing.worth` and each score's `dreamWorth` say what there is still to earn, so that the interface never works it out. `closing.firstId` and each score's `dreamTurn` keep
 who was first after players have left. When a dream is bought the buyer is told the new goal, and everybody else is told what they can still do, until they press on or a round
 has passed. A countdown that no dream began is explained to everybody in the same way. From then on the goal, their points and place, and the rounds left stay in view.
+
+## A second game
+Rematches should not tell the same stories. The server remembers what the table met in its last game, and nothing from before that: problems, letters, companies open to investors and big deals in either ring.
+- Decks are shuffled as usual, and then whatever was met last time goes to the bottom. A problem or a letter is drawn from those the table has gone longest without, in this game and then in the last.
+- It only changes the order. When nothing else is left, a card comes back, and nothing about what it is worth is different.
+- It is never sent to a client, holds only names from the content files, and goes when the room closes.
+- Over 150 tables and a rematch at each, with two and four players: no company comes twice in a game (26 and 15% did), a rematch brings back none of the big deals in The Grind (25 and 44% did), 0 and 3% of those in
+  The Good Life (24 and 37%), 51 and 31% of the companies (all of them) and 9 and 12% of the problems (23 and 25%). `go test -tags balance ./internal/game -run HowOftenCardsRepeat -v` measures it.
 
 ## Away from the table
 - **Pausing**: anybody may ask, and the game pauses once everybody connected has agreed. Nothing moves and no clock runs until somebody resumes it, which anybody may do, or for 30 minutes at most.

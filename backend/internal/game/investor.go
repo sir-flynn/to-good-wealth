@@ -32,6 +32,8 @@ type listed struct {
 	About string `json:"about"`
 }
 
+func (c listed) name() string { return c.Name }
+
 type ending struct {
 	Kind  string `json:"kind"`
 	Title string `json:"title"`
@@ -55,7 +57,7 @@ type investorDecks struct {
 func (g *Game) openMarket() {
 	c := content().investor
 	g.investor = investorDecks{
-		companies: newDeck(c.Companies, g.rng), cheerful: newDeck(c.Cheerful, g.rng), gloomy: newDeck(c.Gloomy, g.rng),
+		companies: freshDeck(g, c.Companies, listed.name), cheerful: newDeck(c.Cheerful, g.rng), gloomy: newDeck(c.Gloomy, g.rng),
 		endings: map[string]*deck[ending]{},
 	}
 	for _, kind := range []string{endingBoom, endingBuyout, endingBust} {
@@ -75,6 +77,7 @@ func (g *Game) newListing() (Listing, outlook) {
 	for slices.ContainsFunc(g.state.Companies, func(l Listing) bool { return l.ID == c.ID }) {
 		c = g.investor.companies.draw()
 	}
+	g.lately.note(c.name())
 	l := Listing{ID: c.ID, Name: c.Name, About: c.About, Price: 12 + g.rng.IntN(29), Reports: []Report{}}
 	o := outlook{sound: g.chance(50), left: minReports + g.rng.IntN(extraReports), sales: map[string]*Stake{}}
 	g.report(&l, &o)

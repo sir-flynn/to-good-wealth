@@ -1,6 +1,9 @@
 package game
 
-import "fmt"
+import (
+	"fmt"
+	"slices"
+)
 
 // What became of a letter. A settled group never troubles the player again.
 const (
@@ -47,18 +50,18 @@ func (g *Game) post(p *Player) bool {
 		return false // whoever has something to say by now brings a problem
 	}
 	var from Relying
-	var chosen letter
 	for _, r := range g.relying(p) {
 		if _, written := p.letters[r.Group]; written || r.Size <= from.Size {
 			continue
 		}
-		if l, ok := letterFrom(r.Group); ok {
-			from, chosen = r, l
+		if len(lettersFrom(r.Group)) > 0 {
+			from = r
 		}
 	}
 	if from.Size == 0 {
 		return false
 	}
+	chosen := pickFresh(g, lettersFrom(from.Group), letter.name)
 	g.letter = letterTruth{real: g.chance(50), from: from, words: chosen.Empty}
 	if g.letter.real {
 		g.letter.words = chosen.Real
@@ -72,14 +75,12 @@ func (g *Game) post(p *Player) bool {
 	return true
 }
 
-func letterFrom(group string) (letter, bool) {
-	for _, l := range content().letters.Letters {
-		if l.Group == group {
-			return l, true
-		}
-	}
-	return letter{}, false
+// lettersFrom are those a group could write.
+func lettersFrom(group string) []letter {
+	return slices.DeleteFunc(slices.Clone(content().letters.Letters), func(l letter) bool { return l.Group != group })
 }
+
+func (l letter) name() string { return l.Title }
 
 // reply settles a letter one way or the other. That the player can pay for it has been checked.
 func (g *Game) reply(p *Player, option int) {

@@ -9,7 +9,17 @@
     {"id": "teatime-tv", "name": "Teatime TV", "about": "Streaming with a pause for tea every twenty minutes."},
     {"id": "hedge-robotics", "name": "Hedge Robotics", "about": "Robots that trim hedges. Not the financial sort."},
     {"id": "marmalade-air", "name": "Marmalade Air", "about": "A small airline with two planes and a very good breakfast."},
-    {"id": "polite-parking", "name": "Polite Parking", "about": "Parking tickets that apologise. Councils adore them."}
+    {"id": "polite-parking", "name": "Polite Parking", "about": "Parking tickets that apologise. Councils adore them."},
+    {"id": "ferret-broadband", "name": "Ferret Broadband", "about": "Cables laid down narrow pipes by ferrets. The engineers follow with biscuits."},
+    {"id": "slightly-electric", "name": "Slightly Electric", "about": "Bicycles that help, but only uphill, and only if you ask nicely."},
+    {"id": "haddock-satellites", "name": "Haddock Satellites", "about": "Small satellites that tell fishing boats where the fish were."},
+    {"id": "puddle-analytics", "name": "Puddle Analytics", "about": "Tells towns where the next puddle will be. It has been right all winter."},
+    {"id": "municipal-jam", "name": "Municipal Jam", "about": "Picks the fruit in public parks and turns it into jam. The town hall takes strawberry."},
+    {"id": "reluctant-mattress", "name": "The Reluctant Mattress", "about": "A mattress that tips you out at the time you chose. Refunds are slept on."},
+    {"id": "sensible-rockets", "name": "Sensible Rockets", "about": "Rockets that go up, come down and are parked. Nobody on the board has a cape."},
+    {"id": "turnip-semiconductors", "name": "Turnip Semiconductors", "about": "Computer chips made on a farm. The clean room is next to the other room."},
+    {"id": "borrowed-ladder", "name": "Borrowed Ladder", "about": "An app for borrowing what the neighbours have. Most of it is ladders."},
+    {"id": "late-lunch-robotics", "name": "Late Lunch Robotics", "about": "Robots that make sandwiches for people who are still in a meeting."}
   ],
   "cheerful": [
     {"title": "Everyone is talking about us", "body": "Three newspapers and a breakfast programme. The figures are on page nine."},
@@ -19,7 +29,13 @@
     {"title": "A new range is on its way", "body": "Early testers used the word nice without being asked."},
     {"title": "We have moved to a bigger office", "body": "There is a slide. The finance team take the stairs."},
     {"title": "Voted one to watch", "body": "By a magazine that also sells the trophies."},
-    {"title": "A record day on the website", "body": "Some of the visitors were even customers."}
+    {"title": "A record day on the website", "body": "Some of the visitors were even customers."},
+    {"title": "The shop has a queue", "body": "It goes round the corner. Two of the people in it think it is for the bus."},
+    {"title": "We have opened in the north", "body": "The north has been very welcoming, and has asked what it is for."},
+    {"title": "A prize for design", "body": "The judges could not work out how to open it, and admired that."},
+    {"title": "The advert is a hit", "body": "Everybody loves the goat. Some of them remember the company."},
+    {"title": "A very good Tuesday", "body": "Sales were the best for any Tuesday. They have not mentioned Wednesday."},
+    {"title": "The boss is on a magazine cover", "body": "Arms folded, in front of a machine. The machine belongs to somebody else."}
   ],
   "gloomy": [
     {"title": "A bumpy few months", "body": "The chairman blames the weather, the roads and a man called Clive."},
@@ -29,7 +45,13 @@
     {"title": "The finance chief moves on", "body": "To spend more time with a different company."},
     {"title": "A critic was unkind", "body": "One bad review, read aloud on the radio twice."},
     {"title": "Costs are creeping up", "body": "Mostly cardboard. Nobody warns you about cardboard."},
-    {"title": "A quiet meeting with shareholders", "body": "The biscuits were plain and so were the questions."}
+    {"title": "A quiet meeting with shareholders", "body": "The biscuits were plain and so were the questions."},
+    {"title": "The website had a lie down", "body": "It was off for a day. So was the person who knows how to turn it on."},
+    {"title": "The goat has been let go", "body": "The advert is over. There were differences about the hay."},
+    {"title": "A strike in the warehouse", "body": "It lasted one afternoon, and was about the kettle. The kettle has been replaced."},
+    {"title": "The boss said something on stage", "body": "It was meant as a joke. The share price does not have a sense of humour."},
+    {"title": "The wrong sort of weather", "body": "It was too warm, then too wet. Nobody can remember what the right sort was."},
+    {"title": "The rebrand has not landed", "body": "The new logo is a circle. The old one was also a circle, and people miss it."}
   ],
   "endings": [
     {"kind": "boom", "title": "A giant comes shopping", "body": "A household name wants the whole company and pays well over the odds."},
@@ -39,6 +61,12 @@
     {"kind": "buyout", "title": "The founders retire", "body": "They sell up at a fair price and buy matching garden chairs."},
     {"kind": "bust", "title": "The money runs out", "body": "The last investor changed their mind on a Thursday. By Friday the plants were for sale."},
     {"kind": "bust", "title": "The doors close", "body": "The website says back soon. The website is mistaken."},
-    {"kind": "bust", "title": "The accounts did not add up", "body": "Somebody finally checked them. It took about a minute."}
+    {"kind": "bust", "title": "The accounts did not add up", "body": "Somebody finally checked them. It took about a minute."},
+    {"kind": "boom", "title": "The queue goes round the world", "body": "Orders arrive faster than anybody can open them. A bigger firm buys the lot, post and all."},
+    {"kind": "boom", "title": "Two giants want it", "body": "Neither can bear the other to have it. The price goes up every time one of them coughs."},
+    {"kind": "buyout", "title": "The neighbours buy it", "body": "The firm next door had always liked it. They offer a fair price and knock through."},
+    {"kind": "buyout", "title": "A family firm takes it on", "body": "They read the accounts, asked four good questions and paid what it was worth."},
+    {"kind": "bust", "title": "The big customer never paid", "body": "It had one very large customer and no second plan. The desks are being sold by the dozen."},
+    {"kind": "bust", "title": "Nobody needed one", "body": "They made forty thousand and sold nine. The other thirty-nine thousand are in a field."}
   ]
 }

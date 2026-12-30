@@ -37,6 +37,8 @@ type trouble struct {
 	Versions []version       `json:"versions"`
 }
 
+func (t *trouble) name() string { return t.Title }
+
 type troubleAnswer struct {
 	Label string `json:"label"`
 	Cost  string `json:"cost"`
@@ -191,7 +193,7 @@ func (g *Game) takeTrouble(p *Player, group string) *trouble {
 		p.turnsHad = nil
 	}
 	p.turnsHad = append(p.turnsHad, group)
-	t := pick(g, p.troubles(group))
+	t := pickFresh(g, p.troubles(group), (*trouble).name)
 	p.faced = append(p.faced, t.ID)
 	return t
 }

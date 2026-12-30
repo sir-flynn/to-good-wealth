@@ -16,7 +16,7 @@
     ]
   },
   {
-    "title": "The boiler has opinions", "kind": "property", "for": ["flat", "terrace", "student house", "block of flats"],
+    "title": "The boiler bangs", "kind": "property", "for": ["flat", "terrace", "student house", "block of flats"],
     "answers": ["Fit a new boiler", "Have it serviced", "Leave it"],
     "versions": [
       {
@@ -156,6 +156,70 @@
         "deep": true,
         "body": "Nobody stays for dinner. It comes slowly, one plate at a time, because two of the ovens are cold and the third is used as a cupboard.",
         "results": ["Three warm ovens, and dinner arrives while people are still hungry.", "The new menus are read from cover to cover, twice, while people wait.", "The guests have found the chip shop. The staff are in the queue behind them."]
+      }
+    ]
+  },
+  {
+    "title": "A slate in the flower bed", "kind": "property",
+    "answers": ["Mend the roof", "Put the slate back", "Leave it"],
+    "versions": [
+      {
+        "deep": false,
+        "body": "There is a slate in the flower bed. It came down in Tuesday's storm, and from the road you can see one neat gap.",
+        "results": ["You have a whole new roof, and a pile of perfectly good slates.", "One slate, four nails, and a cup of tea on the scaffolding.", "The rain has found the gap, and told its friends."]
+      },
+      {
+        "deep": true,
+        "body": "There is a slate in the flower bed, next to the three from last month. The roof above has a dip in it, like an old sofa.",
+        "results": ["The beams had been tired for years. It is straight now, and the flowers are safe.", "It went back beautifully, and came down again with two others.", "You could start a second roof with what is in the flower bed."]
+      }
+    ]
+  },
+  {
+    "title": "Something behind the skirting", "kind": "property", "for": ["flat", "terrace", "student house", "block of flats"],
+    "answers": ["Take up the floors and block every hole", "Set one kind trap", "Leave it"],
+    "versions": [
+      {
+        "deep": false,
+        "body": "The tenants have heard scratching. There is one mouse, which has been seen once, coming in by the open back door with a crisp.",
+        "results": ["They took up every floor and found a marble. The mouse had left by then, because of the noise.", "It was caught by teatime, and now lives in a field with a view.", "It has told somebody about the crisps."]
+      },
+      {
+        "deep": true,
+        "body": "The tenants have heard scratching, in every room and at all hours. There is a gap round the pipes that you could post a sandwich through.",
+        "results": ["Eleven holes, all closed. It is very quiet, and the biscuits last longer.", "One moved out. The others held a party in the space.", "The tenants have stopped buying cheese. It has not helped."]
+      }
+    ]
+  },
+  {
+    "title": "The third stair", "kind": "hotel",
+    "answers": ["Rebuild the staircase", "Tack down the carpet", "Leave it"],
+    "versions": [
+      {
+        "deep": false,
+        "body": "Guests keep tripping on the third stair. A carpet tack has come out, and is lying next to the hole it came from.",
+        "results": ["It is a noble staircase. The old one is holding up a barn, without any trouble.", "One tack, one tap, and everybody arrives upstairs on their feet.", "The guests now jump over it. It makes breakfast rather lively."]
+      },
+      {
+        "deep": true,
+        "body": "Guests keep tripping on the third stair. The carpet is flat, and firmly tacked down. It is the stair that moves.",
+        "results": ["The old beam was mostly sawdust. The new one does not move, even for the brass band.", "The carpet is now very secure, on a stair that is not.", "The fourth stair has joined in."]
+      }
+    ]
+  },
+  {
+    "title": "The cold side of the hotel", "kind": "hotel",
+    "answers": ["Replace the boiler", "Let the air out of the radiators", "Leave it"],
+    "versions": [
+      {
+        "deep": false,
+        "body": "Three rooms on one side are cold. The radiators there gurgle, and have done so since the decorators took them off to paint behind.",
+        "results": ["The new boiler is a marvel. The three rooms were cold until somebody let the air out.", "Three small hisses, and the guests have taken their coats off.", "The guests on that side have started visiting the guests on the other."]
+      },
+      {
+        "deep": true,
+        "body": "Three rooms on one side are cold. Last winter it was one. The boiler shakes when it starts, and the man who services it now stands behind the door.",
+        "results": ["The old boiler left on a lorry, still shaking. Every room is warm.", "A little air came out. Then it was five rooms.", "The only warm room is the one with the boiler in it. A guest has moved in there."]
       }
     ]
   }

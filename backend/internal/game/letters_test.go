@@ -8,15 +8,23 @@ import (
 
 func TestLettersMakeSense(t *testing.T) {
 	var from []string
+	titles := map[string]bool{}
 	for _, l := range content().letters.Letters {
-		from = append(from, l.Group)
+		if from = append(from, l.Group); titles[l.Title] {
+			t.Errorf("%s comes twice", l.Title)
+		}
+		titles[l.Title] = true
 		for _, v := range []letterVersion{l.Real, l.Empty} {
 			if l.Title == "" || v.Body == "" || v.Right == "" || v.Leave == "" {
 				t.Errorf("the letter from %s is incomplete", l.Group)
 			}
+			if n := len(strings.Fields(v.Body)); n > 40 {
+				t.Errorf("%d words is too long: %s", n, v.Body)
+			}
 		}
 	}
-	if want := []string{groupTenants, groupStaff, groupSavers, groupMoney, groupFamily}; !slices.Equal(from, want) {
+	// Two from each, so that the second player to hear from a group is not told what the first was.
+	if want := []string{groupTenants, groupTenants, groupStaff, groupStaff, groupSavers, groupSavers, groupMoney, groupMoney, groupFamily, groupFamily}; !slices.Equal(from, want) {
 		t.Errorf("letters from %v", from)
 	}
 }
@@ -133,7 +141,9 @@ func TestALetterKeepsItsSecret(t *testing.T) {
 	p := current(g)
 	for _, l := range content().letters.Letters {
 		for real, words := range map[bool]letterVersion{true: l.Real, false: l.Empty} {
-			writeFrom(t, g, p, l.Group, real)
+			for writeFrom(t, g, p, l.Group, real); g.state.Card.Title != l.Title; {
+				writeFrom(t, g, p, l.Group, real)
+			}
 			raw := snapshot(t, g)
 			for _, hidden := range []string{words.Right, words.Leave, `"because"`, `"real"`} {
 				if strings.Contains(raw, hidden) {
