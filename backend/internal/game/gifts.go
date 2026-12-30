@@ -120,16 +120,21 @@ func (p *Player) replant(was Holding) {
 	}
 }
 
-// weekendsFor lists the places one player has been to and another has not.
+// weekendsFor lists the places one player has been to and another has not, nor has a weekend at waiting to be opened.
 func weekendsFor(from, to *Player) []Place {
 	var places []Place
 	for _, s := range from.Stamps {
 		i := slices.IndexFunc(content().places, func(pl Place) bool { return s.PlaceID != "" && pl.ID == s.PlaceID })
-		if i >= 0 && !to.hasStamp(s.Name) {
+		if i >= 0 && !to.hasStamp(s.Name) && !to.expects(s.Name) {
 			places = append(places, content().places[i])
 		}
 	}
 	return places
+}
+
+// expects reports whether somebody has already sent this player a weekend at a place, which they have yet to open.
+func (p *Player) expects(name string) bool {
+	return slices.ContainsFunc(p.Gifts, func(gift Gift) bool { return gift.Answered == "" && gift.Place != nil && gift.Place.Name == name })
 }
 
 // sendGift gives a weekend away with option 0, a builder with 1 or something for the garden with 2. Ref is the place or the ornament.
@@ -162,7 +167,7 @@ func (g *Game) sendGift(p *Player, toID string, option int, ref string) error {
 		places := weekendsFor(p, to)
 		at := slices.IndexFunc(places, func(pl Place) bool { return pl.ID == ref })
 		if at < 0 {
-			return refuse("choose somewhere you have been and they have not")
+			return refuse("choose somewhere you have been, and they have neither been nor been sent")
 		}
 		gift.Place = &places[at]
 	case giftGarden:

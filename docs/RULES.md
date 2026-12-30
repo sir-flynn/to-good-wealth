@@ -215,7 +215,7 @@ On your own turn, before rolling, `gift` sends something to another player in Th
 
 | Present | Costs the giver | What it does |
 |---|---|---|
-| A weekend away (`option` 0, `ref` the place) | a quarter of their best payday | A stamp from a place they have been and the other has not |
+| A weekend away (`option` 0, `ref` the place) | a quarter of their best payday | A stamp from a place they have been and the other has not, nor has waiting to be opened from somebody else |
 | Your best builder (1) | a quarter of their best payday | The other's next building work cannot overrun |
 | Something for the garden (2, `ref` the ornament) | £5,000 | Nothing at all, where everybody can see it |
 

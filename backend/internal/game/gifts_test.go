@@ -80,6 +80,26 @@ func TestNobodyKeepsMoreThanTwoWeekends(t *testing.T) {
 	equal(t, "a third", offers(p, to, giftWeekend), false)
 }
 
+func TestNobodyIsSentTheSameWeekendTwice(t *testing.T) {
+	g, p := outThere(t, 3)
+	other := after(g, p)
+	to := after(g, other)
+	places := content().places
+	beenTo(p, places[0])
+	beenTo(other, places[0], places[1])
+	ready(g, p)
+	do(t, g, p, Action{Type: "gift", ToID: to.ID, Ref: places[0].ID})
+	ready(g, other)
+	refused(t, g.Apply(other.ID, Action{Type: "gift", ToID: to.ID, Ref: places[0].ID}))
+	equal(t, "somewhere else is still open", offers(other, to, giftWeekend), true)
+	other.Stamps = other.Stamps[:len(other.Stamps)-1]
+	ready(g, other)
+	equal(t, "until there is nowhere else", offers(other, to, giftWeekend), false)
+	to.Gifts[0].Answered = giftReturned
+	ready(g, other)
+	equal(t, "one that went back leaves the place free", offers(other, to, giftWeekend), true)
+}
+
 func TestABuilderAndAGarden(t *testing.T) {
 	g, p := outThere(t, 2)
 	to := after(g, p)

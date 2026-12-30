@@ -13,11 +13,12 @@ export interface Choice { id: string; name: string }
 /** "A very large swan" */
 const ornamentName = (id?: string) => ornaments.find((ornament) => ornament.id === id)?.name ?? 'Something for the garden'
 
-/** Which one to send, where there is a choice: anywhere they have been and the other has not, or an ornament. */
+/** Which one to send, where there is a choice: anywhere they have been that the other has neither been nor been sent to, or an ornament. */
 export function choicesOf(kind: GiftKind, me: Player, to: Player): Choice[] {
   if (kind === 'garden') return ornaments
   if (kind === 'builder') return []
   const been = new Set(to.stamps.map(({ name }) => name))
+  for (const { answered, place } of to.gifts ?? []) if (!answered && place) been.add(place.name)
   return me.stamps.flatMap(({ name, placeId }) => (placeId && !been.has(name) ? [{ id: placeId, name }] : []))
 }
 
