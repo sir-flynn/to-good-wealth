@@ -123,7 +123,7 @@ export function saleFacts(state: GameState, me: Player, holding: Holding, count 
   const pays = Math.floor((cashflow * count) / qty)
   const waits = pays > 0 ? Math.max(1, Math.round(brings / pays)) : 0
   const dream = hasDream(me) ? undefined : dreamOf(state, me)
-  const short = dream ? Math.max(0, dreamGap(me, dream).cash - (me.reserved ?? 0)) : 0
+  const short = dream ? dreamGap(me, dream).cash : 0
   return [
     `${several ? 'They are' : 'It is'} worth ${money(worth)}. ${terms}${mortgage > 0 ? `, and the ${money(mortgage)} mortgage comes out of it` : ''}.`,
     pays > 0 && `Each payday would be ${money(pays)} smaller. Keep ${several ? 'them' : 'it'} and you have as much in about ${plural(waits, 'payday')}.`,
