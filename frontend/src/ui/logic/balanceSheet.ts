@@ -1,6 +1,8 @@
+import { hasDream } from '../../net/hasDream'
 import { money } from '../../net/money'
 import type { GameState, Holding, Player } from '../../net/protocol'
 import { stageName } from './companyStage'
+import { aboutOwned, ownedOutHere, worthToday } from './owning'
 import { plural, withArticle } from './words'
 
 export interface SheetLine { id: string; label: string; detail?: string; value: number }
@@ -30,11 +32,7 @@ export const holdingLine = (holding: Holding): SheetLine => ({
 })
 
 function assetsOf(state: GameState, me: Player): SheetLine[] {
-  // Everything from The Grind was left behind at the gate.
-  if (me.ring === 'outer') {
-    return state.outer.flatMap(({ ownerId, label, income = 0, price = 0 }, i) =>
-      ownerId === me.id ? [{ id: `stake-${i}`, label, detail: `${money(income)} each payday`, value: price }] : [])
-  }
+  if (me.ring === 'outer') return [...ownedOutHere(state, me).map((holding) => ownedLine(state, holding)), ...restOutHere(me)]
   return [
     ...(me.home ? [{ id: 'home', label: 'Your home', detail: 'Pays you nothing', value: me.home }] : []),
     ...me.holdings.map(holdingLine),
@@ -42,16 +40,26 @@ function assetsOf(state: GameState, me: Player): SheetLine[] {
   ]
 }
 
+/** The same for something in The Good Life, where shares are at today's price too. */
+export const ownedLine = (state: GameState, holding: Holding): SheetLine => ({
+  id: holding.id, label: holding.name, detail: aboutOwned(state, holding), value: worthToday(state, holding),
+})
+
+/** What a player has in The Good Life that neither pays them nor can be sold. */
+export const restOutHere = (me: Player): SheetLine[] => [
+  ...(me.home ? [{ id: 'home', label: 'Your home', detail: 'Yours outright. It pays nothing, and is not for sale', value: me.home }] : []),
+  ...(me.reserved && !hasDream(me) ? [{ id: 'reserved', label: 'Put down on your dream', detail: 'Part of its price', value: me.reserved }] : []),
+]
+
 const capital = (words: string) => `${words.charAt(0).toUpperCase()}${words.slice(1)}`
 
-/** What a player owns and owes, with shares at the price paid and the rest at what similar ones sell for. */
+/** What a player owns and owes, at what similar things sell for. In The Grind, shares from cards are at the price paid. */
 export function balanceSheet(state: GameState, me: Player): BalanceSheet {
-  const inGrind = me.ring === 'inner'
   const assets = assetsOf(state, me)
-  const mortgaged = inGrind ? me.holdings.filter(({ mortgage }) => mortgage > 0) : []
+  const mortgaged = me.holdings.filter(({ mortgage }) => mortgage > 0)
   const mortgages = { count: mortgaged.length, value: mortgaged.reduce((sum, { mortgage }) => sum + mortgage, 0) }
   const owned = me.cash + total(assets)
-  const owed = mortgages.value + (inGrind ? me.loans.reduce((sum, { balance }) => sum + balance, 0) : 0)
+  const owed = mortgages.value + (me.ring === 'inner' ? me.loans.reduce((sum, { balance }) => sum + balance, 0) : 0)
   return { assets, mortgages, owned, owed, netWorth: owned - owed }
 }
 
@@ -63,9 +71,20 @@ const jobName = (job: string) => (job === job.toUpperCase() ? job : job.toLowerC
 /** What each payday brings, by where it comes from. */
 export function incomeLines(state: GameState, me: Player): SheetLine[] {
   if (me.ring === 'inner') return [line('salary', `Salary as ${withArticle(jobName(me.profession))}`, me.salary), line('passive', 'Passive income', me.finances.passive)]
-  const stakes = state.outer.filter(({ ownerId }) => ownerId === me.id)
-  const theirs = stakes.reduce((sum, { income = 0 }) => sum + income, 0)
-  return [line('living', 'The Good Life', me.outerIncome - theirs), ...(stakes.length ? [line('stakes', plural(stakes.length, 'hotel stake'), theirs)] : [])]
+  const owned = ownedOutHere(state, me)
+  const pays = (kind: Holding['kind'], label: (count: number) => string) => {
+    const these = owned.filter((holding) => holding.kind === kind)
+    return these.length ? [line(kind, label(these.length), these.reduce((sum, { cashflow }) => sum + cashflow, 0))] : []
+  }
+  const things = [
+    ...pays('property', (count) => plural(count, 'property', 'properties')),
+    ...pays('business', (count) => plural(count, 'business', 'businesses')),
+    ...pays('hotel', (count) => plural(count, 'hotel stake')),
+    ...pays('shares', () => 'Shares'),
+  ]
+  // A pension is the only thing that pays without being owned.
+  const rest = me.outerIncome - total(things)
+  return [...things, ...(rest || !things.length ? [line('rest', me.pension?.own ? 'Pension' : 'The Good Life', rest)] : [])]
 }
 
 /** What each payday takes. Loans come to one line here, because each is listed with what is owed on it. */

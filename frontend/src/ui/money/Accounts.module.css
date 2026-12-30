@@ -5,6 +5,14 @@
   gap: 22px 32px;
 }
 
+/* What it all pays, and under it whatever is kept for a bad day. */
+.beside {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+}
+
 /* What comes in stands beside what goes out, even on a phone, unless its text is set too large for that. */
 .month {
   display: grid;
