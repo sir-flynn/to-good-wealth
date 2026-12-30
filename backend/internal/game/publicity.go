@@ -342,5 +342,6 @@ func (g *Game) makeNews(p *Player, change int, text string) {
 	before := p.Fame.Reputation
 	p.Fame.adjust(change)
 	p.Fame.News = &FameNews{Text: p.named(text), Change: p.Fame.Reputation - before}
-	g.log(p.ID, fmt.Sprintf("%s is in the news: “%s” Reputation %+d, to %d.", p.Name, p.Fame.News.Text, p.Fame.News.Change, p.Fame.Reputation))
+	// The words are written to the player they happened to, and the log is read by everybody.
+	g.log(p.ID, fmt.Sprintf("%s is in the news, and was told: “%s” Reputation %+d, to %d.", p.Name, p.Fame.News.Text, p.Fame.News.Change, p.Fame.Reputation))
 }
