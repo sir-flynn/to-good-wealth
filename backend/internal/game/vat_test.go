@@ -324,7 +324,7 @@ func TestSplittingOnPaper(t *testing.T) {
 		aPaydayOfVAT(g, p)
 	}
 	equal(t, "never found", p.Cash, 19_600+30*340)
-	equal(t, "and nothing piles up", p.till.owed, 0)
+	equal(t, "but it goes with them when they leave", p.till.owed, 30*340)
 }
 
 // What is in the till is real money, so it keeps somebody going who would sink without it. It is only not theirs.

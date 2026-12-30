@@ -191,7 +191,7 @@ func TestSharesGoOnInTheGoodLife(t *testing.T) {
 	g.publish()
 	equal(t, "reports come with nobody in The Grind", len(g.state.Companies[0].Reports), reports+1)
 	h := p.stakeIn(l.ID)
-	equal(t, "and move what they are worth", h.Quick, g.state.Companies[0].Price*h.Qty)
+	equal(t, "and move what they are worth", h.Quick+h.QuickTax, g.state.Companies[0].Price*h.Qty)
 	cash, held, name := p.Cash, h.Qty, h.Name
 	for p.stakeIn(h.Class) != nil {
 		g.publish()
