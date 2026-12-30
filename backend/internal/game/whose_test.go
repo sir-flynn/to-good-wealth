@@ -2,6 +2,7 @@ package game
 
 import (
 	"regexp"
+	"strings"
 	"testing"
 )
 
@@ -61,5 +62,19 @@ func TestTenantsFitHomesKeptAndSold(t *testing.T) {
 		if hit := claimsASale.FindString(line); hit != "" {
 			t.Errorf("%q is only true of a home that was sold: %s", hit, line)
 		}
+	}
+}
+
+// Where a player's own records are bad in one version and good in the other, one lesson is read after both, so it needs a half for each.
+func TestALessonFitsGoodRecordsToo(t *testing.T) {
+	want := map[string]bool{"damp": true, "the-alarm": true, "the-ladder": true}
+	for _, p := range content().problems.Problems {
+		if want[p.ID] && !strings.Contains(p.Lesson, "If you did") {
+			t.Errorf("%s has nothing to say to somebody who kept good records: %s", p.ID, p.Lesson)
+		}
+		delete(want, p.ID)
+	}
+	if len(want) > 0 {
+		t.Errorf("no such problems: %v", want)
 	}
 }
