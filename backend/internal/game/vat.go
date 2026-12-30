@@ -360,7 +360,11 @@ func (g *Game) missVAT(p *Player) {
 	l.Owed += month
 	l.Penalty = l.Owed * facts.VATTold.Value / 100
 	l.Monthly = g.instalment(p.spread(max(0, l.Owed+l.Penalty-p.Ministry.Pot)))
-	l.Next = month + (l.Owed+month)*facts.VATTold.Value/100 - l.Penalty
+	percent := facts.VATTold.Value
+	if l.Left == 1 { // the next payday is the one when the Ministry asks
+		percent = facts.VATKnew.Value
+	}
+	l.Next = month + (l.Owed+month)*percent/100 - l.Penalty
 }
 
 // monthOfVAT moves a player's VAT on by a payday, which has already brought in what is not theirs. See innerPayday.

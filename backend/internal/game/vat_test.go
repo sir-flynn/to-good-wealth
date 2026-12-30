@@ -246,7 +246,10 @@ func TestTheDrawerIsAlwaysDearer(t *testing.T) {
 		aPaydayOfVAT(g, p)
 		equal(t, "as they were told", p.till.late.owed(), told)
 	}
+	told, before := p.till.late.owed()+p.VAT.Late.Next, p.Cash+340
+	equal(t, "the last warning", p.VAT.Late.Next, 1_088)
 	aPaydayOfVAT(g, p)
+	equal(t, "as they were told, at the last", before-p.Cash, told)
 	equal(t, "registered for them", p.VAT.Registered, true)
 	equal(t, "four months, and seven tenths more", 20_000-p.Cash, 1_360+952-3*340) // three of those months came in with the paydays
 	equal(t, "and what counts is what is left", p.Finances.Passive, p.Holdings[0].Cashflow)
