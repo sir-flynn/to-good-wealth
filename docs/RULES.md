@@ -590,8 +590,9 @@ Rematches should not tell the same stories. The server remembers what the table 
   The Good Life (24 and 37%), 51 and 31% of the companies (all of them) and 9 and 12% of the problems (23 and 25%). `go test -tags balance ./internal/game -run HowOftenCardsRepeat -v` measures it.
 
 ## The start of a turn
-A turn opens with at most three pieces of news, the most urgent first: what changes this turn, then what brought or cost the player something, then how older choices turned out. The rest is behind
-one line ("4 more pieces of news"). A letter from the Ministry and anything to decide are never folded away, and each takes the place of one piece of news. Advice waits for a turn with less to read.
+A turn opens with at most three pieces of news, the most urgent first: what is told only once, then what changes this turn, then what brought or cost the player something, and last how older choices turned out. The rest is behind
+one line ("4 more pieces of news"). Letters from the Ministry and anything to decide are never folded away. Each letter takes the place of one piece of news, and everything to decide takes the place of one between them, but at least one piece of news
+always shows. A verdict, and an event in the papers that is coming or has just arrived, are told on one turn only, so they are always in view, however many there are. Advice waits for a turn with less to read.
 
 ## Away from the table
 - **Pausing**: anybody may ask, and the game pauses once everybody connected has agreed. Nothing moves and no clock runs until somebody resumes it, which anybody may do, or for 30 minutes at most.

@@ -40,7 +40,7 @@ export function RollStage({ me, state, act, busy }: Props) {
   const sued = Boolean(caseToAnswer(state, me)) // the server waits for an answer before the dice
   const news = useTurnNews(state, me)
   const letters = [me.ministry?.news ?? me.taxes?.news, me.vat?.news].filter(Boolean).length
-  const room = Math.max(1, NEWS_SHOWN - letters - (deciding ? 1 : 0))
+  const room = Math.max(1, news.filter(({ once }) => once).length, NEWS_SHOWN - letters - (deciding ? 1 : 0))
   const seen = new Set(news.slice(0, room).map(({ key }) => key))
   const advising = !deciding && news.length < room // advice can wait for a turn with less to read
   const loans = loanHint(me, state)

@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it, vi } from 'vitest'
-import type { GameState, Player } from '../../net/protocol'
+import type { GameState, Player, Suit } from '../../net/protocol'
 import { player, state } from '../logic/testState'
 import { RollStage } from './RollStage'
 
@@ -60,4 +60,47 @@ it('keeps advice for a turn with less to read', () => {
   const me = player({ cash: 3500, loans: [{ id: 'card', name: 'Credit card', balance: 1500, payment: 45 }] })
   expect(turn(me).shown).toContain('Repaying your credit card')
   expect(turn(me, { endings: endings(3) }).shown).not.toContain('Repaying')
+})
+
+const rates = { base: 50, fix: 55, offer: true, decisionIn: 2, dealsIn: 12, last: null, forecast: { title: '', body: '', prices: 2, jobs: 1, tone: 1 as const } }
+const lastDeal = { fixed: true, rate: 45, saved: 210, paydays: 6 }
+const home = { id: 'home', name: 'Mortgage', balance: 88_000, payment: 440 }
+
+it('says that a fixed deal has ended before anything that follows from an older choice', () => {
+  const { shown, folded } = turn(player({ loans: [home], lastDeal }), { rates, endings: endings(2) })
+  expect(shown).toContain('Your fixed deal has ended')
+  expect(folded).toContain('You fixed at 4.5% and saved £210')
+  expect(folded).not.toContain('has ended')
+})
+
+it('lets a rate that changes nothing wait behind news that does', () => {
+  const moved = { ...rates, offer: false, decisionIn: 4, last: { id: 'd', from: 40, to: 50, title: '', body: '' } }
+  expect(turn(player(), { rates: moved, endings: endings(3) }).folded).toContain('Nothing changes for you')
+  expect(turn(player({ loans: [home] }), { rates: moved, endings: endings(3) }).shown).toContain('Your payments go up')
+})
+
+const world = { id: 'sea' as const, title: 'The sea', body: 'The sea is rising. It has not said why.', phase: 'coming' as const, left: 1, dreamOff: 0, lines: [] }
+const suit: Suit = {
+  id: 's', kind: 'works', fromId: 'me', toId: 'bea', what: '', harm: 100, fee: 25, seen: '', settle: 150, sorry: 100, costs: 25, lose: 300, phase: 'over',
+  outcome: { result: 'won', paid: 325, facts: [], changes: [], line: '' },
+}
+const sealed = { left: 3, sealed: true }
+
+it('puts what is told only once ahead of what comes round again', () => {
+  const { shown, folded } = turn(player({ partner }), { world, closing: sealed, endings: endings(1) })
+  expect(shown).toContain('It arrives next round')
+  expect(shown).toContain('Company 1 went bust')
+  expect(folded).toContain('The standings are sealed')
+})
+
+it('never folds what is told only once, however much else there is', () => {
+  const me = player({ ministry, partner, vat: { news: letter } as unknown as Player['vat'] })
+  const { shown, folded } = turn(me, { world, suits: [suit], closing: sealed, endings: endings(2) })
+  expect(shown).toContain('It arrives next round')
+  expect(shown).toContain('in court')
+  expect(folded).toContain('3 more pieces of news')
+})
+
+it('still leads with a last turn', () => {
+  expect(turn(player(), { closing: { left: 1, sealed: true }, endings: endings(3) }).shown).toContain('This is your last turn')
 })

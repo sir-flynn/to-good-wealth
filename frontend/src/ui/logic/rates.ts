@@ -77,12 +77,15 @@ export function rateEffect(rates: Rates, { from, to }: NonNullable<Rates['last']
   return `Your payments go ${change > 0 ? 'up' : 'down'} ${money(Math.abs(change))} a month.`
 }
 
-/** What is worth hearing about at the start of a turn. Most turns, nothing is. */
-export function rateNews(rates: Rates, me: Player): string[] {
-  if (me.ring !== 'inner') return []
-  if (rates.offer) return me.lastDeal ? [dealHindsight(me.lastDeal), ...(me.lastDeal.fixed && !me.fixed && owes(me) ? [`Your fixed deal has ended, so you now follow the bank's rate, ${percent(rates.base)}.`] : [])] : []
+/** How the last deals turned out, at the start of a turn on which there are new ones. */
+export const dealNews = ({ offer }: Rates, { ring, lastDeal }: Player): string | null => (ring === 'inner' && offer && lastDeal ? dealHindsight(lastDeal) : null)
+
+/** What is new about the rate they pay, at the start of a turn. Most turns, nothing is. */
+export function rateNews(rates: Rates, me: Player): string | null {
+  if (me.ring !== 'inner') return null
+  if (rates.offer) return me.lastDeal?.fixed && !me.fixed && owes(me) ? `Your fixed deal has ended, so you now follow the bank's rate, ${percent(rates.base)}.` : null
   const { last } = rates
-  if (!last || !rateMoved(rates)) return []
+  if (!last || !rateMoved(rates)) return null
   const headline = `The bank's rate went ${last.to > last.from ? 'up' : 'down'} to ${percent(last.to)}.`
-  return [`${rateEffect(rates, last, me)} ${headline}`] // what it means for them first, in case the rest is out of view
+  return `${rateEffect(rates, last, me)} ${headline}` // what it means for them first, in case the rest is out of view
 }
