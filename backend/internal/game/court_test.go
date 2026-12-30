@@ -397,6 +397,21 @@ func TestOldGroundsArePaidOffOnceTheCourtHasTakenItsMost(t *testing.T) {
 	equal(t, "made good", fmt.Sprint(p.Cash, other.Cash), fmt.Sprint(900_000, 1_000_000))
 }
 
+func TestNobodyInTheGrindIsPaidGoodLifeMoney(t *testing.T) {
+	g, p, other := courtTable(t, 2)
+	other.Ring, other.Scale, other.Cash = ringInner, 0, 500
+	other.refresh()
+	g.court.shamed[p.ID] = mostShamed
+	g.wrong(groundUnpaid, p, other, nil)
+	turnTo(g, other)
+	equal(t, "nothing yet", other.Cash, 500)
+	equal(t, "but it is kept for them", len(other.Grounds), 1)
+	sendOut(other, 50_000)
+	turnTo(g, other)
+	equal(t, "made good once they are here", other.Cash, 50_000+leastScale/harmShare)
+	equal(t, "and closed", len(other.Grounds)+len(g.court.facts), 0)
+}
+
 func TestWhatCashDoesNotCoverComesOutOfTheNextPayday(t *testing.T) {
 	g, p, other := courtTable(t, 2)
 	s := sued(t, g, p, other)

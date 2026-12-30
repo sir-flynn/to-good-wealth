@@ -71,7 +71,8 @@ func (g *Game) wrong(kind string, by, victim *Player, holding *Holding) {
 		h.Space = at(victim.Pos)
 	}
 	g.tell(h)
-	if g.courtDone(by, harm) && by.Connected {
+	// A sum from The Good Life would be a fortune in The Grind, so there it waits for them to arrive, as all grounds do.
+	if g.courtDone(by, harm) && by.Connected && victim.Ring == ringOuter {
 		g.makeGood(by, victim, harm)
 		return
 	}
