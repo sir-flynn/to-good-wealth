@@ -53,7 +53,11 @@ type character struct {
 
 // meet sometimes introduces a single player to somebody. Paid is the payday they have just had, for the card.
 func (g *Game) meet(p *Player, paid int) bool {
-	if p.Partner != nil || p.hasDream() || !g.chance(meetingPercent) {
+	if p.Partner != nil || p.hasDream() {
+		return false
+	}
+	introduced := p.use(learntMeeting)
+	if !introduced && !g.chance(meetingPercent) {
 		return false
 	}
 	who := g.decks.people.draw()
@@ -61,6 +65,11 @@ func (g *Game) meet(p *Player, paid int) bool {
 	for _, trait := range traits {
 		x.is[trait] = g.chance(50)
 		g.notice(x, trait)
+	}
+	if introduced { // they have danced
+		for _, trait := range traits {
+			g.notice(x, trait)
+		}
 	}
 	x.Wedding = p.weddingCost()
 	g.show(p, Card{Kind: kindMeeting, Title: who.Name + ", " + withArticle(who.Job), Body: who.Body, Cashflow: paid, Partner: x})

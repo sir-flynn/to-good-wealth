@@ -50,6 +50,9 @@ func (g *Game) BotAction(id string) Action {
 		if a, ok := g.botCheckOut(p); ok {
 			return a
 		}
+		if a, ok := g.botHobby(p); ok {
+			return a
+		}
 		if a, ok := g.botSelling(p); ok {
 			return a
 		}

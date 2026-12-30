@@ -17,11 +17,13 @@ func botTax(p *Player) (Action, bool) {
 
 // botAsked answers the garage and the Ministry.
 func (g *Game) botAsked(p *Player, card *Card) (Action, bool) {
-	if p.ID != g.state.TurnID || !card.Car.waits() && !card.Tax.waits() {
+	if p.ID != g.state.TurnID || !card.asked().waits() {
 		return Action{}, false
 	}
 	answer := func(option int) (Action, bool) { return Action{Type: "answer", Option: option}, true }
 	switch {
+	case card.Hobby != nil:
+		return answer(botHobbyAnswer(p, card.Hobby))
 	case card.VAT != "":
 		return answer(g.botVATAnswer(p, card))
 	case p.Ring == ringOuter:

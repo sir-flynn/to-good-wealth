@@ -49,6 +49,7 @@ func (g *Game) crossOver(p *Player, atLeast int) {
 		p.taxes().secrets = append(p.Taxes.secrets, secret{title: content().vat.Hidden, tax: vat.hidden, concealed: true})
 	}
 	p.leaveCar()
+	p.leaveHobby()
 	p.refresh()
 	if p.kept != nil {
 		p.fixKept() // they came out in the last round, after everybody else had been counted

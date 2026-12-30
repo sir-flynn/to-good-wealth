@@ -24,8 +24,8 @@ func (p *Player) refresh() {
 		p.Loans[i].Payment, _ = p.repriced(l, p.Rate)
 		f.Expenses += p.Loans[i].Payment
 	}
-	f.Expenses += p.premiums() + p.hotelBill()
-	f.Income = p.Salary + f.Passive
+	f.Expenses += p.premiums() + p.hotelBill() + p.hobbyBill()
+	f.Income = p.Salary + f.Passive + p.hobbyIncome()
 	f.Cashflow = f.Income - f.Expenses
 	p.savePension(&f)
 	p.Finances = f
@@ -147,7 +147,7 @@ func (g *Game) freshStartIfSunk(p *Player) {
 		return
 	}
 	sunk := func() bool {
-		flow := p.Finances.Cashflow + p.vatInTill()
+		flow := p.Finances.Cashflow + p.vatInTill() + p.hobbyDrain() // which would only be missed
 		return flow < 0 && p.Cash < -flow
 	}
 	if sunk() && p.Residency != nil {
@@ -175,6 +175,9 @@ func (g *Game) freshStartIfSunk(p *Player) {
 	g.closeDear(p, dearFreshStart)
 	p.settleBank()
 	p.pay(fresh.Cash-p.Cash, "Fresh start")
+	if p.Hobby != nil {
+		p.HobbyNews = p.endHobby(false)
+	}
 	p.Pension.Rate = 0 // the pot itself is locked, so it is safe
 	p.SkipTurns, p.SkipWhy = turnsMissed, missesFreshStart
 	p.habits = habits{freshStart: true}

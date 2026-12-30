@@ -90,8 +90,8 @@ func (g *Game) carTrouble(p *Player) bool {
 }
 
 func (g *Game) askAboutCar(p *Player, t carTrouble) (due int) {
-	due, _ = g.billCost(t.Cost)
-	g.show(p, Card{Kind: kindCar, Title: t.Title, Body: t.Body, Car: &Mending{Answers: t.Answers, Costs: []int{due, 0}}})
+	due, _, mended := g.garageBill(p, t.Cost)
+	g.show(p, Card{Kind: kindCar, Title: t.Title, Body: t.Body + mended, Car: &Mending{Answers: t.Answers, Costs: []int{due, 0}}})
 	return due
 }
 
@@ -115,7 +115,8 @@ func (g *Game) settleCar(p *Player, chosen, does int) {
 		return
 	}
 	p.pay(-paid, card.Title)
-	g.noteSaving(p, t.Cost-paid, "garage bill")
+	_, saved, _ := g.garageBill(p, t.Cost)
+	g.noteSaving(p, saved, "garage bill")
 	g.log(p.ID, fmt.Sprintf("%s paid the garage %s.", p.Name, pounds(paid)))
 	if engine {
 		p.Car = &Car{Lesson: p.carLesson("mended")}

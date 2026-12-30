@@ -6,17 +6,25 @@ package game
 func (m *Mending) waits() bool { return m != nil && m.Outcome == nil }
 
 // asks tells whether a card waits for an answer from whoever's turn it is.
-func (c *Card) asks() bool { return c.unanswered() || c.Car.waits() || c.Tax.waits() }
+func (c *Card) asks() bool { return c.unanswered() || c.asked().waits() }
+
+// asked is what any of these want to know.
+func (c *Card) asked() *Mending {
+	switch {
+	case c.Car != nil:
+		return c.Car
+	case c.Hobby != nil:
+		return &c.Hobby.Mending
+	}
+	return c.Tax
+}
 
 func (g *Game) answerAsked(p *Player, option int) error {
 	card := g.state.Card
-	if g.state.Phase != phaseCard || p.ID != g.state.TurnID || !card.Car.waits() && !card.Tax.waits() {
+	if g.state.Phase != phaseCard || p.ID != g.state.TurnID || !card.asked().waits() {
 		return g.answer(p, option)
 	}
-	m := card.Car
-	if m == nil {
-		m = card.Tax
-	}
+	m := card.asked()
 	switch {
 	case option < 0 || option >= len(m.Answers):
 		return refuse("choose one of the answers")
@@ -36,6 +44,8 @@ func (g *Game) leaveAsked(p *Player) {
 	switch {
 	case card.Car.waits():
 		g.settleAsked(p, -1, carPutOff)
+	case card.Hobby != nil && card.Hobby.waits():
+		g.settleAsked(p, -1, hobbyNo)
 	case card.Return != nil && card.Tax.waits():
 		does := returnPay
 		if !p.canPay(card.Return.Tax) {
@@ -59,6 +69,8 @@ func (g *Game) settleAsked(p *Player, chosen, does int) {
 	switch {
 	case card.Car != nil:
 		g.settleCar(p, chosen, does)
+	case card.Hobby != nil:
+		g.settleHobby(p, chosen, does)
 	case card.Return != nil:
 		g.settleReturn(p, chosen, does)
 	case card.VAT != "":

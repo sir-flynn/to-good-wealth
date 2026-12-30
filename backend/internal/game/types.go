@@ -302,16 +302,21 @@ type Player struct {
 	Carried    *Carried  `json:"carried,omitempty"`    // what came with them, on the turn they arrive
 	LastChoice string    `json:"lastChoice,omitempty"` // running, handed or given: what becomes of what they built
 	Resting    bool      `json:"resting,omitempty"`    // while the table plays on, somebody who did not say yes to that. They are played for
-	Car        *Car      `json:"car,omitempty"`        // in The Grind, once there is something to say about it
-	Ministry   *Ministry `json:"ministry,omitempty"`   // in The Grind, from the first income that nobody has taxed
-	Taxes      *Taxes    `json:"taxes,omitempty"`      // in The Good Life
+	Hobby      *Hobby    `json:"hobby,omitempty"`
+	HobbyNews  string    `json:"hobbyNews,omitempty"` // the latest of its story, until they next roll
+	Learnt     []Learnt  `json:"learnt,omitempty"`    // from hobbies, to be used once
+	Car        *Car      `json:"car,omitempty"`       // in The Grind, once there is something to say about it
+	Ministry   *Ministry `json:"ministry,omitempty"`  // in The Grind, from the first income that nobody has taxed
+	Taxes      *Taxes    `json:"taxes,omitempty"`     // in The Good Life
 
 	Giving []GiftOffer `json:"giving,omitempty"` // what they may send today, and to whom
 
 	mine Mine // for their eyes only
 
-	walked bool   // out of The Grind by the open door
-	kept   *int   // the points for what carries on, fixed as the last round begins
+	walked     bool     // out of The Grind by the open door
+	kept       *int     // the points for what carries on, fixed as the last round begins
+	hobbiesMet []string // that they have been asked along to
+
 	wheels wheels // what the engine keeps back about their car
 	post   post   // and about their letters from the Ministry
 
@@ -457,6 +462,30 @@ type GiftOffer struct {
 type Car struct {
 	Ticking bool   `json:"ticking,omitempty"`
 	Lesson  string `json:"lesson,omitempty"` // once its story is over
+}
+
+// Hobby is what a player does for its own sake. Giving it up is the action "giveUp".
+type Hobby struct {
+	ID      string `json:"id"`
+	Name    string `json:"name"`
+	Monthly int    `json:"monthly"`          // part of their expenses, but nothing in The Good Life
+	Saves   int    `json:"saves,omitempty"`  // taken off their expenses
+	Brings  int    `json:"brings,omitempty"` // each payday. It does not count towards leaving The Grind
+	Sells   int    `json:"sells,omitempty"`  // what giving it up brings in, besides the kit
+	Kit     int    `json:"kit,omitempty"`    // what they paid for it
+	Spent   int    `json:"spent"`
+	Paydays int    `json:"paydays"`
+	Missed  int    `json:"missed,omitempty"` // for want of money
+	Done    bool   `json:"done,omitempty"`
+	Gives   string `json:"gives"`
+
+	waits bool // this payday
+}
+
+// Learnt is something a hobby left a player with.
+type Learnt struct {
+	Kind string `json:"kind"` // friends, eye, meeting, pot or wings
+	Text string `json:"text"`
 }
 
 // Ministry is what a player and the Ministry of Brown Envelopes have between them. Tax on their wages is taken before they see it, and is
@@ -734,6 +763,7 @@ type Card struct {
 	Ways   []Way       `json:"ways,omitempty"`   // for a business that could grow
 	Casino *CasinoCard `json:"casino,omitempty"`
 	Car    *Mending    `json:"car,omitempty"`
+	Hobby  *HobbyCard  `json:"hobby,omitempty"`
 
 	From  string `json:"from,omitempty"`  // ministry, for a letter with its seal. Whether it is a real one is for its reader to judge. An adviser has none
 	Stamp string `json:"stamp,omitempty"` // on such a letter: paid or late
@@ -759,9 +789,20 @@ type Mending struct {
 	Outcome *MendingOutcome `json:"outcome,omitempty"`
 }
 
+// HobbyCard asks somebody along. Its answers are to join, to join and buy everything, or not to.
+type HobbyCard struct {
+	Mending
+	ID      string `json:"id"`
+	Join    int    `json:"join"`
+	Monthly int    `json:"monthly"`
+	All     int    `json:"all"` // joining, and the five paydays it takes
+	Kit     int    `json:"kit"`
+	Gives   string `json:"gives"`
+}
+
 type MendingOutcome struct {
 	Chosen int    `json:"chosen"` // -1 for not answering
-	Result string `json:"result"` // mended, wasted or worse; for tax, sent, time, late or kept
+	Result string `json:"result"` // mended, wasted or worse; for tax, sent, time, late or kept; for a hobby, joined or left
 	Text   string `json:"text"`
 	Paid   int    `json:"paid,omitempty"`
 }

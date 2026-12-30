@@ -52,6 +52,10 @@ func (g *Game) giftOffers(p *Player) []GiftOffer {
 		return nil
 	}
 	var offers []GiftOffer
+	garden := gardenCost
+	if p.knows(learntPot) {
+		garden = 0
+	}
 	for _, to := range g.state.Players {
 		if to == p || to.Ring != ringOuter || !to.Connected { // an absent player could only send it back
 			continue
@@ -64,7 +68,7 @@ func (g *Game) giftOffers(p *Player) []GiftOffer {
 			offers = append(offers, GiftOffer{ToID: to.ID, Kind: giftBuilder, Cost: dear})
 		}
 		if to.bestThing() != nil && to.ornaments()+to.unopened(giftGarden) < mostOrnaments {
-			offers = append(offers, GiftOffer{ToID: to.ID, Kind: giftGarden, Cost: gardenCost})
+			offers = append(offers, GiftOffer{ToID: to.ID, Kind: giftGarden, Cost: garden})
 		}
 	}
 	return offers
@@ -180,6 +184,9 @@ func (g *Game) sendGift(p *Player, toID string, option int, ref string) error {
 	}
 	gift.Note = pick(g, content().gifts.Notes[gift.Kind])
 	p.pay(-offers[i].Cost, "A present for "+to.Name)
+	if gift.Kind == giftGarden {
+		p.use(learntPot)
+	}
 	p.kindness.again = g.round + giftEvery
 	if p.jobs.amends == to.ID {
 		p.jobs.amends = ""

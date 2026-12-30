@@ -50,6 +50,7 @@ type decks struct {
 	people      *deck[person]
 	situations  *deck[situation]
 	bigDeals    *deck[bigDeal]
+	hobbies     *deck[hobby]
 }
 
 // New opens a room in the lobby. The generator is injected so tests can replay a game.

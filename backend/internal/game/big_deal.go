@@ -56,6 +56,9 @@ func (g *Game) offerBigDeal(p *Player) {
 	card := deal{Kind: d.Kind, Class: d.Class, Title: d.Title, Body: body, Price: d.Price, Worth: d.Worth, Down: d.Down, Cashflow: d.Cashflow}.card()
 	card.Sayso = true
 	card.Approach = &Approach{Fee: tens(d.Price * surveyPercent / 100), Clues: []Clue{}}
+	if p.knows(learntEye) {
+		card.Approach.Fee = 0
+	}
 	g.show(p, card)
 }
 

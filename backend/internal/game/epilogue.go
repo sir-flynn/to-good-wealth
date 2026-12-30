@@ -24,6 +24,7 @@ const (
 	tellsParents = "children" //
 	tellsPension = "pension"
 	tellsTravels = "stamps"
+	tellsHobby   = "hobby"
 	tellsTable   = "table" // for somebody of whom nothing else can be said
 )
 
@@ -43,7 +44,7 @@ func (g *Game) epilogues() []Epilogue {
 			e.HoldingID = best.ID
 		}
 		for _, tale := range g.tales(p) {
-			e.Lines = append(e.Lines, g.inWords(p.Name, tale, content().ending.Epilogues[tale.about], used))
+			e.Lines = append(e.Lines, g.inWords(p.Name, tale, g.wordsFor(p, tale), used))
 		}
 		out = append(out, e)
 	}
@@ -64,8 +65,8 @@ func (g *Game) inWords(name string, t tale, words []string, used map[string]int)
 	return strings.NewReplacer(append([]string{"{name}", name}, t.fill...)...).Replace(line)
 }
 
-// tales are the first three things there are to say about somebody: what passed between them and another player, the oldest thing they
-// kept and what they did with it all. Their dream, their family and their pension fill any gaps.
+// tales are the first three things there are to say about somebody: what passed between them and another player, the hobby or else the oldest
+// thing they kept, and what they did with it all. Their dream, their family and their pension fill any gaps.
 func (g *Game) tales(p *Player) []tale {
 	var told []tale
 	add := func(t tale, is bool) {
@@ -74,7 +75,11 @@ func (g *Game) tales(p *Player) []tale {
 		}
 	}
 	add(g.betweenPlayers(p))
-	add(p.keptLongest())
+	hobby, has := p.keptUp()
+	if !has {
+		hobby, has = p.keptLongest()
+	}
+	add(hobby, has)
 	add(tale{about: p.LastChoice}, p.LastChoice != "")
 
 	about := tellsWishing
@@ -90,6 +95,19 @@ func (g *Game) tales(p *Player) []tale {
 	add(tale{tellsTravels, []string{"{stamps}", strconv.Itoa(len(p.Stamps))}}, len(p.Stamps) > 1)
 	add(tale{about: tellsTable}, true)
 	return told
+}
+
+// wordsFor is every way of telling something. A hobby has one of its own.
+func (g *Game) wordsFor(p *Player, t tale) []string {
+	if t.about == tellsHobby {
+		return []string{content().hobby(p.Hobby.ID).Later}
+	}
+	return content().ending.Epilogues[t.about]
+}
+
+// keptUp is a hobby that somebody finished and never gave up.
+func (p *Player) keptUp() (tale, bool) {
+	return tale{about: tellsHobby}, p.Hobby != nil && p.Hobby.Done
 }
 
 // betweenPlayers is the latest lawsuit somebody was in, or a gift they kept.

@@ -38,9 +38,7 @@ func (g *Game) landOuter(p *Player, paid int) {
 	case kindDeal:
 		g.offerBigDeal(p)
 	case kindVisit:
-		g.show(p, Card{
-			Kind: kindVisit, Title: space.Label, Body: outingBody(*space.Place), Place: space.Place, Cost: space.Price,
-		})
+		g.visit(p, space)
 	case kindVenture:
 		g.landVenture(p, space)
 	case kindGiving:
@@ -56,6 +54,12 @@ func (g *Game) landOuter(p *Player, paid int) {
 			g.affairs(p)
 		}
 	}
+}
+
+func (g *Game) visit(p *Player, space *Space) {
+	g.show(p, Card{
+		Kind: kindVisit, Title: space.Label, Body: outingBody(*space.Place), Place: space.Place, Cost: space.Price,
+	})
 }
 
 // landDream is reaching one's own dream. Whoever is too early may put some of the price down, and need not come back.

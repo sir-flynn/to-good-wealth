@@ -31,10 +31,7 @@ func (g *Game) roll(p *Player, count int) error {
 	if p.BoostTurns > 0 {
 		p.BoostTurns--
 	}
-	g.passGrounds(p)
-	p.readPost()
-	g.passOnQuote(p)
-	g.returnUnopened(p)
+	g.setOff(p)
 	dice, total := make([]int, count), 0
 	for i := range dice {
 		dice[i] = g.rng.IntN(6) + 1
@@ -50,4 +47,12 @@ func (g *Game) roll(p *Player, count int) error {
 	}
 	throw.To = p.Pos
 	return nil
+}
+
+// setOff puts away whatever a player could have settled or read before this move.
+func (g *Game) setOff(p *Player) {
+	g.passGrounds(p)
+	p.readPost()
+	g.passOnQuote(p)
+	g.returnUnopened(p)
 }

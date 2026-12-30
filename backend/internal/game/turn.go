@@ -11,7 +11,7 @@ func (g *Game) Apply(playerID string, a Action) error {
 	playingOn := g.state.Encore != nil
 	err := g.apply(playerID, a)
 	if err == nil {
-		if a.Type == "roll" {
+		if a.Type == "roll" || a.Type == "fly" {
 			g.player(playerID).Missed = nil // by now they have had the time to read it
 		}
 		if playingOn {
@@ -96,6 +96,10 @@ func (g *Game) apply(playerID string, a Action) error {
 		return g.setPension(p, a.Amount)
 	case "checkout":
 		return g.checkOut(p)
+	case "giveUp":
+		return g.giveUp(p)
+	case "fly":
+		return g.fly(p, a.Option)
 	case "marry":
 		return g.marry(p)
 	case "part":

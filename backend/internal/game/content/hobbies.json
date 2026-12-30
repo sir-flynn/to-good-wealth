@@ -1,0 +1,143 @@
+[
+  {
+    "id": "choir", "name": "Choir", "called": "The choir", "at": "at the choir", "join": 15, "monthly": 15, "kit": 85,
+    "body": "Nobody auditions. They meet on Tuesdays in a hall that smells of squash, and they are short of people who can count to four.",
+    "gives": "Friends. If you are ever made redundant, you miss one turn and not two, once.",
+    "stamp": "Sang in the choir",
+    "gain": {"kind": "friends", "text": "Friends from the choir. If you are made redundant, you miss one turn and not two."},
+    "story": [
+      "You stand next to Maureen, who is never wrong. You sing whatever Maureen sings.",
+      "Maureen is away. You knew it all along, apart from the middle.",
+      "The concert. Forty people sang, sixty came, and one of them cried in the right place. Half the altos now have your number."
+    ],
+    "kitLine": "The leather music folder is lovely. Everybody else uses a carrier bag.",
+    "later": "{name} still sings on Tuesdays. Somebody new stands alongside, and sings whatever {name} sings."
+  },
+  {
+    "id": "dramatics", "name": "Amateur dramatics", "called": "Amateur dramatics", "at": "in the village hall", "join": 30, "monthly": 15, "kit": 140,
+    "body": "The spring play needs a butler. He has four lines and a tray.",
+    "gives": "Nerve. Once you have your dream, one answer that goes badly wrong does half the harm.",
+    "stamp": "First night",
+    "goodwill": 1,
+    "story": [
+      "You have learnt your four lines, and everybody else's. This is not popular.",
+      "The inspector has flu. You have his lines too, and a moustache.",
+      "A door sticks on the first night. You make something up, and they laugh. You will never be frightened of a room again."
+    ],
+    "kitLine": "You own a stage make-up case with three trays. The butler wears none.",
+    "later": "{name} has now played eleven butlers, two bishops and the back of a horse."
+  },
+  {
+    "id": "swimming", "name": "Outdoor swimming", "called": "Outdoor swimming", "at": "at the lake", "join": 60, "monthly": 10, "kit": 360,
+    "body": "A lake, seven in the morning. The regulars never swim alone, and say it is lovely once you are in. They say it through their teeth.",
+    "gives": "Calm. You choose how many dice to roll on one turn.",
+    "stamp": "Ten minutes in the lake",
+    "boost": 1,
+    "story": [
+      "You were in for ninety seconds. You have told eleven people.",
+      "Four minutes, and you noticed a heron.",
+      "Ten minutes, with nothing in your head at all. You drive home and answer a difficult email in one line."
+    ],
+    "kitLine": "The big coat for changing in has now been to the supermarket nine times and to the lake twice.",
+    "later": "{name} is still in the lake at seven, telling people that it is lovely once you are in."
+  },
+  {
+    "id": "allotment", "name": "Allotment", "called": "The allotment", "at": "on the allotment", "join": 60, "monthly": 10, "kit": 420,
+    "body": "You joined the waiting list three years ago and forgot. A plot has come up. It is mostly bramble, with a bath in it.",
+    "gives": "Food. £30 off your living costs each payday, for as long as you keep it.",
+    "stamp": "Grew a whole dinner",
+    "saves": 30,
+    "story": [
+      "You have cleared a patch the size of a door. The bramble has noticed.",
+      "Everything is ready at once, and it is all courgettes.",
+      "A whole dinner from your own ground. Nobody is allowed to leave any."
+    ],
+    "kitLine": "The new shed is full of tools. You use the fork that was in the bath.",
+    "later": "Everybody who knows {name} has courgettes. Nobody has asked for them."
+  },
+  {
+    "id": "detecting", "name": "Metal detecting", "called": "Metal detecting", "at": "in the farmer's field", "join": 180, "monthly": 10, "kit": 900,
+    "body": "A farmer has said yes, in writing, and wants half of anything good. The club will lend you a machine while you learn.",
+    "gives": "A practised eye. Your first survey of a big deal in The Good Life is free. And whatever you find.",
+    "stamp": "A small silver brooch",
+    "cash": 120,
+    "gain": {"kind": "eye", "text": "A practised eye. Your first survey of a big deal in The Good Life is free."},
+    "story": [
+      "Eleven ring pulls, a hinge, and a feeling that the next one is it.",
+      "A button from 1810.",
+      "A small silver brooch. You reported it, as you must. The museum has it now. Your half came to £120."
+    ],
+    "kitLine": "The expensive machine finds ring pulls from much deeper.",
+    "later": "The brooch is in a glass case with {name}'s name beside it, in very small letters."
+  },
+  {
+    "id": "salsa", "name": "Salsa", "called": "Salsa", "at": "at salsa", "join": 50, "monthly": 50, "kit": 130,
+    "body": "Beginners at seven, no partner needed. The teacher says anybody can do it, and has not seen you yet.",
+    "gives": "A chance meeting. If you are single, you meet somebody the next time you land on a payday, and know twice as much about them. If not, you choose how many dice to roll on one turn.",
+    "stamp": "Eight whole beats",
+    "gain": {"kind": "meeting", "text": "Somebody from salsa. You meet them the next time you land on a payday, if you are still single."},
+    "story": [
+      "You have trodden on a dentist, a plumber and both of the teacher's feet.",
+      "For eight whole beats, it was dancing.",
+      "Somebody asked you, and nobody was injured. They would like to know if you are coming next week."
+    ],
+    "kitLine": "The proper shoes have suede soles. It was raining.",
+    "later": "{name} still goes on Thursdays. The dentist has forgiven everything."
+  },
+  {
+    "id": "bees", "name": "Beekeeping", "called": "The bees", "at": "with the bees", "join": 600, "monthly": 25, "kit": 480,
+    "body": "A neighbour is moving and cannot take the hive. The local club will teach you. Bring a calm voice.",
+    "gives": "Honey. It brings in £45 each payday, for as long as you keep the bees.",
+    "stamp": "Eleven jars of honey",
+    "brings": 45,
+    "story": [
+      "You lifted the lid. Forty thousand of them looked up.",
+      "The club found your queen in a minute. You had spent an hour on a different bee.",
+      "Eleven jars. By your sums they cost £66 each, and you would not take £70."
+    ],
+    "kitLine": "The steel honey spinner shines in the hall. The club had one to lend.",
+    "later": "{name} has four hives now, and talks to all of them."
+  },
+  {
+    "id": "pottery", "name": "Pottery", "called": "Pottery", "at": "at pottery", "join": 170, "monthly": 170, "kit": 650,
+    "body": "Wednesday evenings, clay included. Everybody starts with a bowl. Some of them stay bowls.",
+    "gives": "A pot. In The Good Life, one present for somebody's garden costs you nothing.",
+    "stamp": "One good pot",
+    "gain": {"kind": "pot", "text": "One good pot. In The Good Life, a present for somebody's garden costs you nothing, once."},
+    "story": [
+      "It was a bowl, then a plate, then a sort of weather event.",
+      "A mug, with a handle, that holds tea for nearly a minute.",
+      "One good pot. It leans, as if listening. Who deserves it?"
+    ],
+    "kitLine": "Your own wheel is in the spare room. The kiln is still at the class.",
+    "later": "One of {name}'s pots holds up a bookshelf, and all of them lean."
+  },
+  {
+    "id": "motorbike", "name": "Old motorbike", "called": "The motorbike", "at": "in the garage", "join": 900, "monthly": 120, "kit": 700, "drivers": true,
+    "body": "It has been in a barn since 1983. It is all there, the seller says, and about a third of it is in this bucket.",
+    "gives": "A skill. Sell the motorbike for £1,300, or keep it and halve what a garage charges you.",
+    "stamp": "It started",
+    "sells": 1300, "mends": true,
+    "story": [
+      "You have taken it to pieces, and photographed everything except the bit you now need.",
+      "The engine is done, so now the frame looks shabby.",
+      "It started. The whole street came out, some of them to complain. You have a buyer at £1,300, if you can bear it."
+    ],
+    "kitLine": "You bought a tool for every job. It has needed the same spanner forty times.",
+    "later": "The motorbike still starts for {name}, on the third kick, and for nobody else."
+  },
+  {
+    "id": "flying", "name": "Flying lessons", "called": "Flying lessons", "at": "at the airfield", "join": 165, "monthly": 600, "kit": 850, "never": "Airline pilot",
+    "body": "A trial flight, forty minutes, in something about the size of a wardrobe. The card is telling you the price now, because you will not hear it up there.",
+    "gives": "Wings. Once in The Good Life, you fly to any visit on the board and do not roll.",
+    "stamp": "First solo",
+    "gain": {"kind": "wings", "text": "Wings. Once in The Good Life, you may fly to any visit on the board and not roll. Paydays you fly over are not paid."},
+    "story": [
+      "You held it level. Your instructor says well done, and quietly takes it back.",
+      "Six landings. The aeroplane was in favour of four of them.",
+      "Your instructor climbs out and shuts the door. You go round once, on your own. A licence is a long way and a lot of money from here. You do not mind."
+    ],
+    "kitLine": "The headset, the jacket and the enormous watch are superb. The aeroplane had a headset.",
+    "later": "{name} still goes up on clear mornings, once round, and never says much about it."
+  }
+]

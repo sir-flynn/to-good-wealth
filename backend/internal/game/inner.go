@@ -18,6 +18,7 @@ func (g *Game) moveInner(p *Player, steps int) {
 
 // innerPayday returns what came in or went out, because settling a negative payday can change the monthly figures.
 func (g *Game) innerPayday(p *Player) int {
+	g.monthOfHobby(p)
 	month := g.monthOfCover(p)
 	flow, till := month.Cashflow, p.vatInTill()
 	defer g.agePension(p, true, month.Pension)
@@ -35,6 +36,7 @@ func (g *Game) innerPayday(p *Player) int {
 	}
 	g.monthOfTax(p, flow)
 	g.monthOfVAT(p)
+	g.afterHobby(p)
 	return flow + till
 }
 
@@ -62,7 +64,7 @@ func (g *Game) landInner(p *Player, paid int) {
 	case kindCompany:
 		g.landCompany(p)
 	case kindSplurge:
-		if g.offerResidency(p, 0) {
+		if g.offerResidency(p, 0) || g.offerHobby(p) {
 			return
 		}
 		place := g.drawSplurge(p)
@@ -75,11 +77,17 @@ func (g *Game) landInner(p *Player, paid int) {
 			return
 		}
 		due, saved := g.billCost(b.Cost)
+		body := b.Body
+		if b.Car {
+			mended := ""
+			due, saved, mended = g.garageBill(p, b.Cost)
+			body += mended
+		}
 		g.log(p.ID, fmt.Sprintf("%s paid a bill of %s.", p.Name, pounds(due)))
 		g.noteSaving(p, saved, "bill")
 		covered := g.claim(p, b.Title, due)
 		g.charge(p, due, b.Title)
-		g.show(p, Card{Kind: kind, Title: b.Title, Body: b.Body, Cost: due, Covered: covered, Saved: saved})
+		g.show(p, Card{Kind: kind, Title: b.Title, Body: body, Cost: due, Covered: covered, Saved: saved})
 	case kindBaby:
 		g.landBaby(p)
 	case kindRedundancy:
@@ -118,9 +126,9 @@ func (g *Game) landBaby(p *Player) {
 	g.show(p, card)
 }
 
-// redundancyCost is a month of expenses without the hotel or tax in instalments, which are only ever paid on a payday.
+// redundancyCost is a month of expenses without the hotel, a hobby or tax in instalments, which are only ever paid on a payday.
 func (p *Player) redundancyCost() int {
-	cost := p.Finances.Expenses - p.hotelBill()
+	cost := p.Finances.Expenses - p.hotelBill() - max(0, p.hobbyBill())
 	if l := p.loan(taxLoanID); l != nil {
 		cost -= l.Payment
 	}
@@ -128,9 +136,12 @@ func (p *Player) redundancyCost() int {
 }
 
 func (g *Game) landRedundancy(p *Player) {
-	card := momentCard(kindRedundancy, "redundancy")
+	card, turns := momentCard(kindRedundancy, "redundancy"), turnsMissed
+	if p.use(learntFriends) {
+		card, turns = momentCard(kindRedundancy, "redundancyWithFriends"), turnsMissed-1
+	}
 	card.Cost = p.redundancyCost()
-	p.SkipTurns, p.SkipWhy = turnsMissed, missesRedundancy
+	p.SkipTurns, p.SkipWhy = turns, missesRedundancy
 	g.log(p.ID, fmt.Sprintf("%s was made redundant.", p.Name))
 	card.Covered = g.claim(p, kindRedundancy, card.Cost)
 	g.charge(p, card.Cost, "Redundancy")

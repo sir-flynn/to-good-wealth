@@ -120,6 +120,7 @@ func (g *Game) shuffleDecks() {
 		people:      newDeck(c.romance.People, g.rng),
 		situations:  newDeck(c.publicity.Situations, g.rng),
 		bigDeals:    freshDeck(g, c.goodDeals, bigDeal.name),
+		hobbies:     newDeck(c.hobbies, g.rng),
 	}
 	for stage := stageStartUp; stage <= stageListed; stage++ {
 		events := slices.DeleteFunc(slices.Clone(c.company), func(e companyEvent) bool { return e.Stage != stage })
@@ -145,10 +146,12 @@ func (p *Player) takeJob(job profession) {
 	p.Style, _ = p.image()
 }
 
+func lowerFirst(s string) string { return strings.ToLower(s[:1]) + s[1:] }
+
 // withArticle fits a job title into a sentence: "a vet", "an electrician", "a GP".
 func withArticle(title string) string {
 	if strings.ToUpper(title) != title {
-		title = strings.ToLower(title[:1]) + title[1:]
+		title = lowerFirst(title)
 	}
 	if strings.ContainsAny(title[:1], "aeio") {
 		return "an " + title
