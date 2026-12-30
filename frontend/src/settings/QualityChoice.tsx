@@ -1,6 +1,8 @@
+import { Fragment } from 'react'
 import { audio } from '../audio'
 import { HEAT_NOTE, LEVEL_NAMES, LEVEL_NOTES } from './copy'
 import { LEVELS, type Quality } from './levels'
+import { ReloadNote } from './ReloadNote'
 import { useSettings } from './store'
 import styles from './Settings.module.css'
 
@@ -18,21 +20,24 @@ export function QualityChoice() {
       <legend>Graphics</legend>
       <p className={styles.advice}>{HEAT_NOTE}</p>
       {options.map(({ value, name, note }) => (
-        <label key={value} className={styles.option}>
-          <input
-            type="radio"
-            name="quality"
-            checked={quality === value}
-            onChange={() => {
-              audio.play('ui-click')
-              set({ quality: value })
-            }}
-          />
-          <span>
-            <span className={styles.name}>{name}</span>
-            <span className={styles.note}>{note}</span>
-          </span>
-        </label>
+        <Fragment key={value}>
+          <label className={styles.option}>
+            <input
+              type="radio"
+              name="quality"
+              checked={quality === value}
+              onChange={() => {
+                audio.play('ui-click')
+                set({ quality: value })
+              }}
+            />
+            <span>
+              <span className={styles.name}>{name}</span>
+              <span className={styles.note}>{note}</span>
+            </span>
+          </label>
+          <ReloadNote level={value} chosen={quality === value} />
+        </Fragment>
       ))}
     </fieldset>
   )

@@ -2,7 +2,8 @@ import { Canvas } from '@react-three/fiber'
 import { Fragment, Suspense, useCallback, useRef } from 'react'
 import { AgXToneMapping } from 'three'
 import { Environment } from '../environment/Environment'
-import { chipFor, drawsInSoftware } from '../settings/device'
+import { CHIP } from '../settings/chip'
+import { drawsInSoftware } from '../settings/device'
 import { AutoQuality, LostContext, LowResolution, useQuality } from '../settings/quality'
 import { useSettings } from '../settings/store'
 import { useCanvasRatio } from '../settings/useRatio'
@@ -25,7 +26,7 @@ import { useBoard } from './store'
 const GL = {
   // Every level above Low smooths its own finishing passes, so only a device that starts there needs the screen's own.
   antialias: useSettings.getState().activeQuality === 'low' && !drawsInSoftware(),
-  powerPreference: chipFor(useSettings.getState().quality),
+  powerPreference: CHIP,
   toneMapping: AgXToneMapping,
   toneMappingExposure: 1.8,
 } as const

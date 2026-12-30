@@ -139,6 +139,14 @@
   line-height: 1.4;
 }
 
+.reload {
+  margin: 0 0 8px 34px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.reload:empty { margin: 0; }
+
 .option {
   display: flex;
   align-items: flex-start;
