@@ -23,6 +23,12 @@ describe('a gift', () => {
     expect(page(out(), { kind: 'weekend', place })).toContain('A weekend at Lake Como. It brings a stamp')
     expect(page(out())).toContain('Send it back. Free.')
   })
+  it('never promises a stamp when the end is too near for one', () => {
+    const place = { id: 'x', name: 'Lake Como', category: 'hotel' as const, lat: 0, lng: 0 }
+    const late = (left: number) => words(<GiftChoice gift={gift({ kind: 'weekend', place })} state={state([out(), bea], { closing: { least: left, most: 14 } })} me={out()} act={() => {}} busy={false} />)
+    expect(late(3)).toContain('It brings a stamp')
+    expect(late(2)).toContain('too near the end for it to bring a stamp')
+  })
   it('says what keeping it gives up, before the choice', () => {
     const page1 = page(out({ grounds: [ground(), ground({ id: 'w2', byId: 'ada', kind: 'stay' })] }))
     expect(page1).toContain('You could take Bea to court over cheap building work next door. Keep this, and that is forgiven.')

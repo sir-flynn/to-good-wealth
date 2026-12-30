@@ -71,6 +71,10 @@ func (g *Game) giftOffers(p *Player) []GiftOffer {
 	return offers
 }
 
+// settled reports whether it is too late for a gift to change anybody's points. It can come sooner than it seemed when something was sent,
+// since the end moves closer once nobody is left in The Grind.
+func (g *Game) settled() bool { return g.state.Closing != nil && g.state.Closing.Left <= settledRounds }
+
 // nearlyOver reports whether something sent now would be opened when it is too late to change anybody's points.
 func (g *Game) nearlyOver(from, to *Player) bool {
 	c := g.state.Closing
@@ -246,8 +250,10 @@ func (g *Game) keep(p *Player, gift *Gift) {
 	opened := Happening{Kind: saysGiftOpened, OtherID: from.ID, Ref: gift.ID, Result: gift.Kind}
 	switch gift.Kind {
 	case giftWeekend:
-		p.kindness.weekends++
-		p.stamp(placeStamp(gift.Place))
+		if !g.settled() {
+			p.kindness.weekends++
+			p.stamp(placeStamp(gift.Place))
+		}
 	case giftBuilder:
 		p.Builder = true
 	case giftGarden:
@@ -268,7 +274,7 @@ func (g *Game) keep(p *Player, gift *Gift) {
 
 // thank has a giver thought better of, once for each person they have given to.
 func (g *Game) thank(p, from *Player) {
-	if c := g.state.Closing; from.kindness.thanked[p.ID] || c != nil && c.Left <= settledRounds {
+	if from.kindness.thanked[p.ID] || g.settled() {
 		return
 	}
 	if from.kindness.thanked == nil {

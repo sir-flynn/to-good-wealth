@@ -222,7 +222,7 @@ On your own turn, before rolling, `gift` sends something to another player in Th
 - `receive` keeps it (0) or sends it back (1), before rolling. A roll sends back anything unopened. The giver has paid either way.
 - **Keeping it is peace**: it closes any grounds for a lawsuit against whoever sent it, and they cannot be sued by that player for 3 rounds.
 - Whoever sent it is thought a little better of (+1), the first time for each person who keeps something from them.
-- **Limits**: one present every 3 rounds each. Nobody keeps more than 2 weekends a game, or 3 ornaments. Nothing that would be opened in the last 2 rounds changes anybody's points, so no weekends are sent then.
+- **Limits**: one present every 3 rounds each. Nobody keeps more than 2 weekends a game, or 3 ornaments. Nothing that would be opened in the last 2 rounds changes anybody's points, so no weekends are sent then. If the last player leaves The Grind and brings the end closer, a weekend already on its way can still be kept, for the peace, but brings no stamp.
 - An ornament stands with the most valuable thing its owner has, and moves to the next when that goes.
 - A bot sends something to one in three of those it has harmed. It keeps whatever comes from somebody it has nothing against, and otherwise only a stamp it needs.
 

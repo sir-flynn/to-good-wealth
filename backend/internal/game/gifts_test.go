@@ -235,6 +235,29 @@ func TestNoGiftChangesTheLastTwoRounds(t *testing.T) {
 	equal(t, "and nobody is better thought of", other.jobs.goodName, 0)
 }
 
+// The end can come closer after a weekend has been sent, when the last player leaves The Grind.
+func TestAWeekendOpenedTooLateBringsNoStamp(t *testing.T) {
+	g, p := outThere(t, 3)
+	to, last := after(g, p), after(g, after(g, p))
+	last.Ring = ringInner
+	beenTo(p, content().places[0])
+	g.state.Closing = &Closing{Least: 2, Most: 8}
+	ready(g, p)
+	equal(t, "with six rounds more, perhaps", g.state.Closing.Left, 8)
+	do(t, g, p, Action{Type: "gift", ToID: to.ID, Ref: content().places[0].ID})
+	last.Ring = ringOuter
+	ready(g, to)
+	equal(t, "but now two", g.state.Closing.Left, 2)
+	to.Grounds = []Ground{{ID: "a", ByID: p.ID}}
+	equal(t, "a bot sees nothing in it", g.botKeeps(to, to.Gifts[0]), false)
+	stamps := len(to.Stamps)
+	do(t, g, to, Action{Type: "receive", Ref: to.Gifts[0].ID})
+	equal(t, "no stamp", len(to.Stamps), stamps)
+	equal(t, "nor one of their two", to.kindness.weekends, 0)
+	equal(t, "nobody better thought of", p.jobs.goodName, 0)
+	equal(t, "but peace all the same", g.atPeace(to, p) && len(to.Grounds) == 0, true)
+}
+
 func TestAGiverWhoLeavesTakesWhatIsUnopened(t *testing.T) {
 	g, p := outThere(t, 3)
 	to := after(g, p)
