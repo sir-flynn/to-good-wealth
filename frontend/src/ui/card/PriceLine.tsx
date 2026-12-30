@@ -13,6 +13,7 @@ function priceOf(card: Card): { figure: string; note: string } | null {
   if (lost(card)) return null
   const cost = acceptCost(card)
   if (isDeal(card) && !card.taken) return { figure: money(cost), note: 'to pay now' }
+  if (card.kind === 'tax' && card.gain) return { figure: money(card.gain), note: 'paid back' }
   if (cost <= 0) return null
   if (card.gift && !card.taken) return { figure: money(cost), note: `and with tax relief the cause gets ${money(card.gift)}` }
   return { figure: money(cost), note: card.kind === 'dream' || (isOffer(card) && !card.taken) ? '' : 'already paid' }

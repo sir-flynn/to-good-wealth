@@ -82,6 +82,7 @@ export function offerCopy(card: Card, me: Player, state?: GameState): OfferCopy 
       return { accept: 'See them again', decline: 'Leave it there', reward: 'You find out a little more at each payday. You can part, or marry, at the start of any turn.' }
     case 'repair':
     case 'car':
+    case 'tax':
       return { accept: '', decline: 'Leave it', reward: '' }
     case 'casino':
       return { accept: '', decline: 'Walk away', reward: '' }

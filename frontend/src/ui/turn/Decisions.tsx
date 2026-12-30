@@ -8,6 +8,7 @@ import { GiftDecision } from '../gifts/GiftDecision'
 import { CoverDecision } from '../insurance/CoverDecision'
 import { openDecisions, type DecisionKind } from '../logic/decisions'
 import { RateDecision } from '../rates/RateDecision'
+import { LateDecision } from '../tax/LateDecision'
 import { StayDecision } from '../residency/StayDecision'
 import { PartnerDecision } from '../romance/PartnerDecision'
 import styles from './Decisions.module.css'
@@ -16,7 +17,7 @@ import type { ActionSender } from './useAction'
 export interface DecisionProps extends ActionSender { state: GameState; me: Player }
 
 const LINES: Record<DecisionKind, FC<DecisionProps>> = {
-  suit: SuitDecision, gift: GiftDecision, grounds: GroundsDecision, dream: DreamDecision, door: DoorDecision,
+  suit: SuitDecision, gift: GiftDecision, grounds: GroundsDecision, tax: LateDecision, dream: DreamDecision, door: DoorDecision,
   cover: CoverDecision, rate: RateDecision, stay: StayDecision, partner: PartnerDecision,
 }
 

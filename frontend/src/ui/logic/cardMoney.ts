@@ -19,5 +19,5 @@ export const cashNeeded = (card: Card) => (card.kind === 'shares' ? card.price ?
 /** What saying yes adds to every payday in The Grind. Elsewhere the card's monthly figure means something else. */
 export const monthlyGain = (card: Card) => (isDeal(card) || card.kind === 'company' ? card.cashflow ?? 0 : 0)
 
-/** Cards of The Good Life with controls of their own: something to mend, and an evening at the casino. A car's trouble is answered the same way. */
-export const isAffair = ({ repair, car, casino }: Card) => Boolean(repair || car || casino)
+/** Cards of The Good Life with controls of their own: something to mend, and an evening at the casino. A car's trouble and a letter about tax are answered the same way. */
+export const isAffair = ({ repair, car, tax, casino }: Card) => Boolean(repair || car || tax || casino)
