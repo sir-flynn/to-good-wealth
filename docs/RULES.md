@@ -91,7 +91,7 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   three turns later, the engine may start ticking (about one player in twelve, never twice). Mending it costs £1,200. Turning the radio up is free, and then the engine draws at once, and tells
   nobody, whether the car will die (70%) and on which of that player's next three to six turns. `car.ticking` says only that it ticks. When it dies, that card takes the place of
   wherever they landed, and another car costs £3,600, which is the largest bill in The Grind and is borrowed for like any other. If it never does, they are told that they got away with it. Either way `car.lesson` says what the
-  service would have cost. On leaving The Grind with a ticking engine, the years at the gate pay for the car (`carried.car`). Turns of fame do not wear it on. Not answering puts it off.
+  service would have cost. On leaving The Grind with a ticking engine, the years at the gate pay for the car (`carried.car`, which also ends the story of one that has just stopped ticking). Turns of fame do not wear it on. Not answering puts it off.
 - **The Ministry of Brown Envelopes**: tax comes off wages before anybody sees them (`tax`), and nobody takes it off the rest. The Ministry does that, by letter. It is dry, exact and never a villain. Every figure
   below that is a real one is in backend/internal/game/content/tax_facts.json, with its page on GOV.UK and the day it was checked.
   - The first letter comes at the start of a turn once a property or business of yours pays you. It costs nothing, and opens the file (`ministry`).

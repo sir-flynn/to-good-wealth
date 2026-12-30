@@ -334,7 +334,7 @@ type Carried struct {
 	Loans   []string `json:"loans"`   // by name
 
 	Tax int    `json:"tax,omitempty"` // settled on the way in, out of what was set aside and then the first payday
-	Car string `json:"car,omitempty"` // what became of one that was still ticking
+	Car string `json:"car,omitempty"` // how the story of one that ticked ended
 }
 
 // Ground is something another player did that this one could take to court.

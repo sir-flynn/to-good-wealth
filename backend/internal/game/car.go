@@ -151,10 +151,16 @@ func (g *Game) driveOn(p *Player) bool {
 	return true
 }
 
-// leaveCar settles an engine that was still ticking on the way into The Good Life. The years at the gate have paid for it.
+// leaveCar ends the story of a car on the way into The Good Life. The years at the gate have paid for an engine that was still ticking.
+// How any other ended is told on arrival, since this is the turn on which its owner would have read it.
 func (p *Player) leaveCar() {
-	if p.Car != nil && p.Car.Ticking {
+	switch {
+	case p.Car == nil:
+		return
+	case p.Car.Ticking:
 		p.Carried.Car = p.carLesson("left")
+	default:
+		p.Carried.Car = p.Car.Lesson
 	}
 	p.Car = nil
 }

@@ -165,6 +165,19 @@ func TestLeavingWithATickingEngineCostsNothing(t *testing.T) {
 	equal(t, "cash", p.Cash, cash+p.Carried.Paid-p.Carried.Cleared)
 }
 
+func TestSomebodyWhoGotAwayWithItIsToldOnTheWayOut(t *testing.T) {
+	g := table(t, 2)
+	p := driver(t, g, 5_000)
+	ticking(t, g, p)
+	p.wheels.dies, p.wheels.left = false, 1
+	g.driveOn(p)
+	wellOff(p)
+	g.escapeIfFree(p) // at the start of their next turn, before they could read it
+	if p.Car != nil || !strings.Contains(p.Carried.Car, "got away with it") || !strings.Contains(p.Carried.Car, "£180") {
+		t.Fatalf("car %+v, carried %+v", p.Car, p.Carried)
+	}
+}
+
 // The turn number tells the seats apart, so nothing a bot decides may be counted off by it.
 func TestBotsInEverySeatSometimesPutAServiceOff(t *testing.T) {
 	g := table(t, 3)

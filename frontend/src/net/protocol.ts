@@ -292,7 +292,7 @@ export interface Player {
   gifts?: Gift[] // sent to them, oldest first
   giving?: GiftOffer[] // what they may send today, and to whom
   /** What came with them, on the turn they arrive. */
-  carried?: { paid: number; cleared: number; loans: string[]; tax?: number /* settled on the way in */; car?: string /* what became of one that was still ticking */ }
+  carried?: { paid: number; cleared: number; loans: string[]; tax?: number /* settled on the way in */; car?: string /* how the story of one that ticked ended */ }
   lastChoice?: LastChoice
   /** In The Grind, once there is something to say about it. */
   car?: { ticking?: boolean; lesson?: string }
