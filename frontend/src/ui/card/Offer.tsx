@@ -18,7 +18,7 @@ export function Offer({ card, state, me, act, even, children, ...rest }: Props) 
   return (
     <>
       {reward && <p className={text.quiet}>{reward}</p>}
-      <Purchase {...rest} state={state} even={even || giving || alreadyStamped(card, me)} price={price} monthly={monthlyGain(card)} stay={card.kind === 'residency'} label={accept} onBuy={() => act({ type: 'buy' })} me={me} act={act}>
+      <Purchase {...rest} state={state} even={even || giving || alreadyStamped(card, me)} price={price} monthly={monthlyGain(card, me)} stay={card.kind === 'residency'} label={accept} onBuy={() => act({ type: 'buy' })} me={me} act={act}>
         {children}
       </Purchase>
     </>

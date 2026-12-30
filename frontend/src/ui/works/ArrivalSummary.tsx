@@ -1,4 +1,5 @@
 import type { Player } from '../../net/protocol'
+import { useGame } from '../../net/store'
 import { Button } from '../common/Button'
 import text from '../common/text.module.css'
 import { incomeLines } from '../logic/balanceSheet'
@@ -9,6 +10,7 @@ import { useOpenPanel } from '../panels'
 /** On the turn somebody arrives in The Good Life: what came with them, what it pays out here, and what was paid off. */
 export function ArrivalSummary({ me }: { me: Player }) {
   const open = useOpenPanel()
+  const secret = useGame((game) => game.mine?.arrival)
   if (!me.carried) return null
   return (
     <>
@@ -19,6 +21,7 @@ export function ArrivalSummary({ me }: { me: Player }) {
       </section>
       <Button aria-haspopup="dialog" onClick={() => open('statement')}>See what you own</Button>
       {arrivalLines(me, me.carried).map((line) => <p key={line} className={text.body}>{line}</p>)}
+      {secret && <p className={text.body}>{secret}</p>}
     </>
   )
 }

@@ -102,7 +102,7 @@ it('settles up on the way into The Good Life', () => {
 
 it('tells somebody who was away that their return was sent', () => {
   const missed = { turns: 0, offers: [], before: 3000, after: 2000, tax: 1000 }
-  expect(missedNews(missed)).toContain('The Ministry was answered for you, and paid £1,000.')
+  expect(missedNews(missed)).toContain('The Ministry was answered for you, for £1,000.')
   expect(isPlayedFor(player({ missed }), 3)).toBe(true)
 })
 

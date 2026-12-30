@@ -426,6 +426,7 @@ export interface Mine {
   evidence?: Record<string, string> // what they kept, by the id of the grounds or the case
   score?: Score // their own points, while the standings are sealed
   hidden?: Hidden // what they have not told the Ministry
+  arrival?: string // on arriving in The Good Life, what they brought that nobody else knows about
 }
 
 /** What a player has not declared, and what owning up would cost today. */

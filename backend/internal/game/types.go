@@ -341,6 +341,7 @@ type Mine struct {
 	Evidence map[string]string `json:"evidence,omitempty"` // what they kept, by the id of the grounds or the case
 	Score    *Score            `json:"score,omitempty"`    // their own points, while the standings are sealed
 	Hidden   *Hidden           `json:"hidden,omitempty"`   // what they have not told the Ministry
+	Arrival  string            `json:"arrival,omitempty"`  // on arriving in The Good Life, what they brought that nobody else knows about
 }
 
 // Hidden is what a player has not declared, and what owning up with the action "tellMinistry" would cost today.
@@ -372,7 +373,7 @@ type Carried struct {
 
 	Tax int    `json:"tax,omitempty"` // settled on the way in, out of what was set aside and then the first payday
 	Car string `json:"car,omitempty"` // how the story of one that ticked ended
-	VAT string `json:"vat,omitempty"` // how it ended for somebody who had not registered
+	VAT string `json:"vat,omitempty"` // how it ended for somebody who registered late. What a split hides is in Mine
 }
 
 // Ground is something another player did that this one could take to court.

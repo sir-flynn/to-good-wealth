@@ -139,6 +139,7 @@ func (g *Game) keepCraze(p *Player, monthly int) {
 	}
 	if p.Ring == ringOuter {
 		h.carry(0, nil) // not shares, so neither matters
+		h.brought = false // it began out here
 	}
 	p.Holdings = append(p.Holdings, h)
 	g.tellOf(p, h, Happening{Kind: saysDealBought, Amount: h.Price, Result: "fame"})

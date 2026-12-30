@@ -46,7 +46,7 @@ export function CardStage({ card, state, me, act, busy }: Props) {
   const moves = cardMoves(card, state, me)
   const price = cashNeeded(card)
   const unmoved = card.kind === 'giving' && price > me.cash // nobody is counting what they lack
-  const check = useCashCheck({ price: moves.accept && !unmoved ? price : 0, monthly: monthlyGain(card), stay: card.kind === 'residency', me, leftIsSaid: card.kind === 'shares' })
+  const check = useCashCheck({ price: moves.accept && !unmoved ? price : 0, monthly: monthlyGain(card, me), stay: card.kind === 'residency', me, leftIsSaid: card.kind === 'shares' })
   const theirs = mine ? undefined : state.players.find((p) => p.id === state.turnId)
   const watching = theirs?.name
   const taken = mine && takenCopy(card, me, Boolean(state.encore))

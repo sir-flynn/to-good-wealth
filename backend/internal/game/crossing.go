@@ -14,7 +14,7 @@ const (
 
 // escapeIfFree moves a player to The Good Life once their assets cover every outgoing.
 func (g *Game) escapeIfFree(p *Player) {
-	p.Carried = nil // by now they have had a whole turn to read it
+	p.Carried, p.mine.Arrival = nil, "" // by now they have had a whole turn to read it
 	if p.Ring == ringInner && p.Finances.Passive > p.Finances.Expenses {
 		g.crossOver(p, 0)
 	}
@@ -42,8 +42,10 @@ func (g *Game) crossOver(p *Player, atLeast int) {
 	p.pay(first, "First payday in The Good Life")
 	g.settleLoans(p, first)
 	g.settleTax(p, vat.owed)
-	p.Carried.VAT = vat.line
-	if vat.hidden > 0 {
+	if vat.hidden == 0 {
+		p.Carried.VAT = vat.line
+	} else {
+		p.mine.Arrival = vat.line
 		p.taxes().secrets = append(p.Taxes.secrets, secret{title: content().vat.Hidden, tax: vat.hidden, concealed: true})
 	}
 	p.leaveCar()

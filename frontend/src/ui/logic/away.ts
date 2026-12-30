@@ -37,7 +37,7 @@ export function missedNews({ turns, offers, more = 0, settled = [], tax = 0, vat
     offers.length > 0 ? `${plural(offers.length + more, 'offer was', 'offers were')} turned down for you: ${listOf(named)}.` : '',
     settled.length > 0 ? `${listOf(settled)} took you to court, and it was settled for you.` : '',
     vat ? 'Your businesses were registered for VAT for you, because it was due.' : '',
-    tax > 0 ? `The Ministry was answered for you, and paid ${money(tax)}.` : '',
+    tax > 0 ? `The Ministry was answered for you, for ${money(tax)}.` : '',
     before === after ? 'Your cash has not changed.' : `Your cash went from ${money(before)} to ${money(after)}.`,
   ].filter(Boolean)
 }

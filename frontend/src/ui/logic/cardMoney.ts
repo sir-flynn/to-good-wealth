@@ -1,4 +1,4 @@
-import type { Card } from '../../net/protocol'
+import type { Card, Player } from '../../net/protocol'
 
 const OPTIONAL = new Set(['property', 'business', 'splurge', 'visit', 'giving', 'venture', 'dream', 'company', 'approach', 'residency', 'meeting'])
 
@@ -17,7 +17,11 @@ export const acceptCost = (card: Card) => card.cost ?? 0
 export const cashNeeded = (card: Card) => (card.kind === 'shares' ? card.price ?? 0 : acceptCost(card))
 
 /** What saying yes adds to every payday in The Grind. Elsewhere the card's monthly figure means something else. */
-export const monthlyGain = (card: Card) => (isDeal(card) || card.kind === 'company' ? card.cashflow ?? 0 : 0)
+export function monthlyGain(card: Card, me: Player): number {
+  if (!isDeal(card) && card.kind !== 'company') return 0
+  const vat = me.vat?.registered ? card.trade?.takes ?? 0 : 0 // anybody who has yet to register does get it, for now
+  return (card.cashflow ?? 0) - vat
+}
 
 /** Cards of The Good Life with controls of their own: something to mend, and an evening at the casino. A car's trouble and a letter about tax are answered the same way. */
 export const isAffair = ({ repair, car, tax, casino }: Card) => Boolean(repair || car || tax || casino)

@@ -219,7 +219,11 @@ func (p *Player) tradeOn(card *Card) *Trade {
 	case card.Kind == kindCompany && card.Effect == effectGrow:
 		h := p.holding(card.HoldingID)
 		more := h.takings() * growIncomeExtra / 100
-		return &Trade{Turnover: h.takings() + more, Total: total + more, Customers: customersOf(h.Class, h.Name)}
+		t := &Trade{Turnover: h.takings() + more, Total: total + more, Customers: customersOf(h.Class, h.Name)}
+		if p.till.unpaid() { // for somebody registered, what the card adds is already after VAT
+			t.Takes = card.Cashflow * (&till{}).vatOn(t.Customers) / 100
+		}
+		return t
 	}
 	return nil
 }
@@ -262,7 +266,7 @@ func (g *Game) askAboutVAT(p *Player) bool {
 }
 
 func (t *till) tellOf(m moment, pairs ...string) {
-	t.news = &TaxNews{Title: m.Title, Body: strings.NewReplacer(pairs...).Replace(m.Body)}
+	t.news = m.letter(pairs...)
 }
 
 func (g *Game) showVAT(p *Player, ask string) {
@@ -475,7 +479,9 @@ func (p *Player) leaveVAT() (l leaving) {
 		// It went on for all the years at the gate.
 		if t.split {
 			l.hidden = max(t.owed, p.vatMissed()) * outerIncomeMultiple // or they could leave before a single payday
-			l.line = strings.ReplaceAll(content().vat.Leaving["split"], "{owed}", pounds(l.hidden))
+			if l.hidden > 0 {
+				l.line = strings.ReplaceAll(content().vat.Leaving["split"], "{owed}", pounds(l.hidden))
+			}
 		} else {
 			l.owed = t.late.owed() * outerIncomeMultiple
 			l.line = strings.ReplaceAll(content().vat.Leaving["late"], "{owed}", pounds(l.owed))

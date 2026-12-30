@@ -276,12 +276,12 @@ func (g *Game) enquire(p *Player) {
 
 // news writes a letter that wants nothing today. The pairs fill its gaps. Two that come on the same day go in one envelope.
 func (t *Taxes) news(w moment, pairs ...string) {
-	body := strings.NewReplacer(pairs...).Replace(w.Body)
+	l := w.letter(pairs...)
 	if t.News != nil {
-		t.News.Body += " " + w.Title + ". " + body
+		t.News.Body += " " + l.Title + ". " + l.Body
 		return
 	}
-	t.News = &TaxNews{Title: w.Title, Body: body}
+	t.News = l
 }
 
 // planned is what ordinary planning adds to a payday, on top of what a player's things pay.

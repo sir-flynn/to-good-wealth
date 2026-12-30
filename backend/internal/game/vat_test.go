@@ -361,6 +361,9 @@ func TestACardSaysWhatWouldNotCount(t *testing.T) {
 		equal(t, "said", takes, 93)
 		do(t, g, p, Action{Type: "buy"})
 		equal(t, "and so it is", p.Finances.Passive-before, 550-takes)
+
+		grown := p.tradeOn(&Card{Kind: kindCompany, Effect: effectGrow, HoldingID: p.Holdings[0].ID, Cashflow: 1_200})
+		equal(t, "growing says so too", grown.Takes, 204)
 	}
 }
 
@@ -390,14 +393,16 @@ func TestVATIsSettledAtTheCrossing(t *testing.T) {
 		equal(t, "the first payday", p.Carried.Paid, 166_000)
 		return p.Carried.Tax
 	}
-	g, p := splitUp(t, 4)
+	var g *Game
+	var p *Player
 	for _, foundIn := range []int{4, 0} { // whether it would have been found makes no difference to what a player may see
 		g, p = splitUp(t, foundIn)
 		g.monthOfVAT(p)
 		equal(t, "nothing is asked for at the gate", leave(p, g), 0)
-		if !strings.Contains(p.Carried.VAT, "£34,000") || !strings.Contains(p.Carried.VAT, "evasion") {
-			t.Errorf("told %q", p.Carried.VAT)
+		if told := g.Mine(p.ID).Arrival; !strings.Contains(told, "£34,000") || !strings.Contains(told, "evasion") {
+			t.Errorf("told %q", told)
 		}
+		equal(t, "and nobody else is", strings.Contains(snapshot(t, g), "34,000") || p.Carried.VAT != "", false)
 		h := g.hiddenOf(p)
 		equal(t, "it is still hidden", h.Tax, 34_000)
 		equal(t, "and covered up", h.Penalty, 34_000*content().taxFacts.ConcealedTold.Value/100)
@@ -409,6 +414,11 @@ func TestVATIsSettledAtTheCrossing(t *testing.T) {
 	g, p = splitUp(t, 0)
 	leave(p, g)
 	equal(t, "leaving before a payday hides a month of it", g.hiddenOf(p).Tax, 34_000)
+
+	g, p = splitUp(t, 0)
+	p.Holdings = []Holding{}
+	g.crossOver(p, 0)
+	equal(t, "with no business there is nothing to hide", p.hides() || p.mine.Arrival != "" || p.Carried.VAT != "", false)
 
 	g = table(t, 2)
 	p = trading(t, g, 20_000, 2_000)

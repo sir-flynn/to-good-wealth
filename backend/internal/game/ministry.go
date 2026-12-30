@@ -96,8 +96,11 @@ type taxContent struct {
 }
 
 // news writes a letter that wants nothing today. The pairs fill its gaps.
-func (m *Ministry) news(w moment, pairs ...string) {
-	m.News = &TaxNews{Title: w.Title, Body: strings.NewReplacer(pairs...).Replace(w.Body)}
+func (m *Ministry) news(w moment, pairs ...string) { m.News = w.letter(pairs...) }
+
+// letter is one with its gaps filled by the pairs.
+func (w moment) letter(pairs ...string) *TaxNews {
+	return &TaxNews{Title: w.Title, Body: strings.NewReplacer(pairs...).Replace(w.Body)}
 }
 
 // untaxedProfit is what a player's properties and businesses bring in each payday, losses and all. Any VAT in it is not profit.

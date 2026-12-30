@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { Way } from '../../net/protocol'
 import { arrivalLines } from './arrival'
-import { aboutOwned, askedNews, conditionOf, manageName, manageShut, ownedOutHere, saleFacts, saleOf, saleShut, wayFacts, wayName } from './owning'
+import { quickSale } from './gains'
+import { aboutOwned, askedNews, conditionOf, manageName, manageShut, ownedOutHere, saleFacts, saleShut, wayFacts, wayName } from './owning'
 import { holding, player, state } from './testState'
 
 const me = player({ ring: 'outer', cash: 40_000 })
@@ -75,7 +76,7 @@ describe('a quick sale', () => {
   })
   it('goes by the number of shares', () => {
     const shares = holding({ kind: 'shares', price: 25, qty: 2000, cashflow: 10_000, mortgage: 0, quick: 35_000 })
-    expect(saleOf(shares, 500)).toBe(8750)
+    expect(quickSale(shares, 500).net).toBe(8750)
     expect(saleFacts(now, me, shares, 500)[1]).toBe('Each payday would be £2,500 smaller. Keep them and you have as much in about 4 paydays.')
   })
   it('does not say it pays less when it pays in full', () => {

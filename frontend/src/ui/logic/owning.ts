@@ -107,9 +107,6 @@ export function wayFacts(holding: Holding, { cost, adds, risk }: Way, me: Player
   ].filter((line): line is string => Boolean(line))
 }
 
-/** What a quick sale of this many brings in, after tax. */
-export const saleOf = (holding: Holding, count = holding.qty, taxes?: Player['taxes']) => quickSale(holding, count, taxes).net
-
 /** Whether a buyer may turn up for it. Shares are sold at the day's price, and nobody ever calls about a hotel. */
 export const mayFindBuyer = ({ kind }: Holding) => kind === 'property' || kind === 'business'
 
