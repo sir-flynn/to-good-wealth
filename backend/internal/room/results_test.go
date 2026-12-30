@@ -75,13 +75,16 @@ func TestAnEarlyAnswerKeepsTheRestOfTheTime(t *testing.T) {
 	})
 }
 
-func TestTheGarageAndTheMinistryAreGivenTheSameTime(t *testing.T) {
-	for _, card := range []*game.Card{{Car: &game.Mending{}}, {Tax: &game.Mending{}}} {
+func TestTheGarageTheMinistryAndAHobbyAreGivenTheSameTime(t *testing.T) {
+	for _, card := range []*game.Card{{Car: &game.Mending{}}, {Tax: &game.Mending{}}, {Hobby: &game.HobbyCard{}}} {
 		before := resultsOn(card)
 		for _, m := range []*game.Mending{card.Car, card.Tax} {
 			if m != nil {
 				m.Outcome = &game.MendingOutcome{}
 			}
+		}
+		if card.Hobby != nil {
+			card.Hobby.Outcome = &game.MendingOutcome{}
 		}
 		if resultsOn(card) <= before {
 			t.Errorf("an answer to %+v is not a result", card)

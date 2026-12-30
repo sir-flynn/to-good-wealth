@@ -80,11 +80,11 @@ export function RollStage({ me, state, act, busy }: Props) {
       }
     >
       {borrowed && <p className={text.quiet}>{borrowed}</p>}
+      {me.hobbyNews && <p className={text.body}>{me.hobbyNews}</p>}
       <Decisions state={state} me={me} act={act} busy={busy} />
       <HiddenAsked act={act} busy={busy} />
       <SleepingNews act={act} busy={busy} />
       {justEscaped && <EscapeNote me={me} />}
-      {me.hobbyNews && <p className={text.body}>{me.hobbyNews}</p>}
       <MinistryNews me={me} />
       <VATNews me={me} />
       <CourtNews state={state} me={me} />

@@ -2,7 +2,6 @@ import { money } from '../../net/money'
 import type { Sleeping } from '../../net/protocol'
 import { useGame } from '../../net/store'
 import { AnswerButton } from '../common/AnswerButton'
-import { ButtonRow } from '../common/ButtonRow'
 import text from '../common/text.module.css'
 import { sleepingLine, sleepingSoFar } from '../logic/sleeping'
 import { Decision } from '../turn/Decision'
@@ -27,10 +26,8 @@ export function Away({ sleeping, act, busy }: ActionSender & { sleeping: Sleepin
           <Decision title="Where you are sleeping" detail={`${line} Go home, or ask for help?`} sheet="Where you are sleeping">
             <p className={text.body}>{line}</p>
             <p className={text.quiet}>{sleepingSoFar(sleeping)} Only you can see this.</p>
-            <ButtonRow>
-              <AnswerButton label="Ask for help" detail="Free. You are indoors tonight, and your home costs half for two paydays." short={0} busy={busy} onClick={() => act({ type: 'goHome', option: 1 })} />
-              <AnswerButton label="Go home" detail={goHome > 0 ? money(goHome) : 'Free'} short={0} busy={busy} onClick={() => act({ type: 'goHome', option: 0 })} />
-            </ButtonRow>
+            <AnswerButton label="Ask for help" detail="Free. You are indoors tonight, and your home costs half for two paydays." short={0} busy={busy} onClick={() => act({ type: 'goHome', option: 1 })} />
+            <AnswerButton label="Go home" detail={goHome > 0 ? money(goHome) : 'Free'} short={0} busy={busy} onClick={() => act({ type: 'goHome', option: 0 })} />
             <HelpLink />
           </Decision>
         </ul>

@@ -8,7 +8,7 @@ export const HOBBY_PAYDAYS = 5
 /** What a hobby comes to, beside what there is to pay for it with. */
 export function hobbyFacts({ join, monthly, all, gives }: HobbyCard, me: Player | undefined): Fact[] {
   return [
-    { label: 'Joining, then five paydays', value: money(all), strong: true, explain: `${money(join)} to join, and ${money(monthly)} each payday. That is part of what you spend, so it can hold you back from The Good Life. You can give it up before any roll.` },
+    { label: 'Five paydays in all', value: money(all), strong: true, explain: `${money(join)} to join, and ${money(monthly)} each payday. That is part of what you spend, so it can hold you back from The Good Life. You can give it up before any roll.` },
     ...(me ? [{ label: 'You have left each month', value: money(me.finances.cashflow) }] : []),
     { label: 'After five paydays', value: gives },
   ]
@@ -20,7 +20,7 @@ export function hobbyLine({ hobby, ring }: Player): string | null {
   const { name, monthly, saves = 0, brings = 0, done, paydays } = hobby
   const net = brings + saves - monthly
   const each = net > 0 ? `it leaves you ${money(net)} up each payday` : `${money(-net)} a payday`
-  return done ? `${name}: ${each}.` : `${name}: ${each}. ${paydays} of ${HOBBY_PAYDAYS} paydays so far.`
+  return done ? `${name}: ${each}.` : `${name}: ${each}. ${paydays} of ${HOBBY_PAYDAYS} so far.`
 }
 
 /** What giving it up would bring in today. */

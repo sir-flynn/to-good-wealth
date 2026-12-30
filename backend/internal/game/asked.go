@@ -21,6 +21,12 @@ func (c *Card) asked() *Mending {
 	return c.Tax
 }
 
+// Answered tells whether one of these has had its answer, and shown what came of it.
+func (c *Card) Answered() bool {
+	m := c.asked()
+	return m != nil && m.Outcome != nil
+}
+
 func (g *Game) answerAsked(p *Player, option int) error {
 	card := g.state.Card
 	if g.state.Phase != phaseCard || p.ID != g.state.TurnID || !card.asked().waits() {

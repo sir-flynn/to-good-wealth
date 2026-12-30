@@ -1,4 +1,16 @@
-.link {
-  display: inline-flex;
-  margin-block-start: 6px;
+/* Among the answers it takes a line of its own, above them, so that no phone is too small to show it. */
+.link.link {
+  flex: 1 0 100%;
+  align-self: start;
+  min-height: 40px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--plaster);
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }

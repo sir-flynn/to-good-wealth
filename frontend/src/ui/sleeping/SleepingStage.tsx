@@ -17,6 +17,7 @@ export function SleepingStage({ question, card, waiting, act, busy }: ActionSend
       icon={`kind:${card.kind}`}
       actions={waiting && (
         <ButtonRow>
+          <HelpLink />
           {outcome
             ? <Button primary cue="ui-confirm" disabled={busy} onClick={() => act({ type: 'done' })}>Continue</Button>
             : answers.map((label, option) => <AnswerButton key={label} label={label} detail={notes[option] ?? ''} short={0} busy={busy} onClick={() => act({ type: 'answer', option })} />)}
@@ -25,7 +26,6 @@ export function SleepingStage({ question, card, waiting, act, busy }: ActionSend
     >
       {outcome ? <><p className={text.quiet}>{choseWords(question)}</p><p className={text.body}>{outcome.text}</p></> : <p className={text.body}>{body}</p>}
       <p className={text.quiet}>Only you can see this.</p>
-      <HelpLink />
     </Stage>
   )
 }

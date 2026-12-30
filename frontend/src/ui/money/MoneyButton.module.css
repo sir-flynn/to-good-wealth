@@ -31,8 +31,9 @@
   white-space: nowrap;
 }
 
+/* Goes to a line of its own where it would be squeezed between the cash and the stock market. */
 .progress {
-  flex: 1;
+  flex: 1 0 104px;
   min-width: 0;
 }
 

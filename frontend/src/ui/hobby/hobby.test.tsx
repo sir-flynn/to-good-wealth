@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import type { Card, GameState, HobbyCard, Player } from '../../net/protocol'
 import { balanceSheet, incomeLines, spendingLines } from '../logic/balanceSheet'
-import { openDecisions } from '../logic/decisions'
+import { isCrowded, openDecisions } from '../logic/decisions'
 import { flights, giveUpValue, hobbyLine } from '../logic/hobby'
 import { card, player, state } from '../logic/testState'
 import { ActionPanel } from '../turn/ActionPanel'
@@ -45,7 +45,7 @@ describe('being asked along', () => {
 
 describe('having one', () => {
   it('says how far it has got, and what it costs or leaves', () => {
-    expect(hobbyLine(player({ hobby: flying }))).toBe('Flying lessons: £600 a payday. 1 of 5 paydays so far.')
+    expect(hobbyLine(player({ hobby: flying }))).toBe('Flying lessons: £600 a payday. 1 of 5 so far.')
     expect(hobbyLine(player({ hobby: { ...flying, name: 'Beekeeping', monthly: 25, brings: 45, done: true, paydays: 7 } }))).toBe('Beekeeping: it leaves you £20 up each payday.')
     expect(hobbyLine(player({ ring: 'outer', hobby: flying }))).toBeNull()
   })
@@ -59,6 +59,7 @@ describe('having one', () => {
   it('asks once whether to keep up one that has given all it can', () => {
     const done = { ...flying, done: true, paydays: 5 }
     expect(openDecisions(state([]), player({ hobby: done }))).toEqual(['hobby'])
+    expect(isCrowded(state([], { phase: 'roll' }), player({ hobby: done, hobbyNews: 'Eleven jars.' }))).toBe(true) // so that its story and the question both fit
     expect(openDecisions(state([]), player({ hobby: { ...done, paydays: 6 } }))).toEqual([])
     expect(openDecisions(state([]), player({ hobby: { ...done, monthly: 25, brings: 45 } }))).toEqual([])
     expect(openDecisions(state([]), player({ ring: 'outer', hobby: done }))).toEqual([])
@@ -80,8 +81,8 @@ describe('wings', () => {
   const outer = [{ kind: 'visit' as const, label: 'Como', price: 9000 }, { kind: 'payday' as const, label: 'Payday' }, { kind: 'visit' as const, label: 'Rome', price: 4000 }]
   it('are offered beside the dice, once out of The Grind', () => {
     const page = (me: Player) => words(<RollStage state={state([me], { phase: 'roll', outer })} me={me} {...idle} />)
-    expect(page(player({ ring: 'outer', learnt }))).toContain('Fly there yourself')
-    expect(page(player({ learnt }))).not.toContain('Fly there yourself')
+    expect(page(player({ ring: 'outer', learnt }))).toContain('Fly somewhere')
+    expect(page(player({ learnt }))).not.toContain('Fly somewhere')
   })
   it('go only to visits, with new stamps first', () => {
     const found = flights(state([], { outer }), player({ cash: 5000, stamps: [{ name: 'Como' }] }))

@@ -77,6 +77,7 @@ func TestNobodyElseIsTold(t *testing.T) {
 	equal(t, "the words", strings.Contains(g.Mine(p.ID).Sleeping.Question.Body, "costs £440 a month"), true)
 	lines := len(g.state.Log)
 	do(t, g, p, Action{Type: "answer", Option: homeCar})
+	equal(t, "time to read what came of it", g.state.Card.Answered(), true)
 	secret("once answered")
 	for range sleepPaydays {
 		g.innerPayday(p)
