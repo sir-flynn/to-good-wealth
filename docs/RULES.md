@@ -321,7 +321,7 @@ Forced loans, redundancy and fresh starts never count.
 
 | Who | Size 1, 2, 3 | One size smaller if you once |
 |---|---|---|
-| Old tenants | 1, 3, 5 homes bought that people live in: flats, terraces, student houses and blocks of flats | had home cover |
+| Tenants | 1, 3, 5 homes bought that people live in: flats, terraces, student houses and blocks of flats | had home cover |
 | Staff | 1, 2, 4 businesses bought or grown | had business cover |
 | Savers | rang the bell once is 2, twice is 3 | paid into a pension on 4 paydays |
 | People who followed your money | 1, 2, 4 strangers trusted without a check and different companies backed | had a stranger checked |

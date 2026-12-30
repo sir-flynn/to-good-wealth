@@ -4,7 +4,7 @@
   "letters": [
     {
       "group": "tenants",
-      "title": "The boilers in your old houses",
+      "title": "The boilers in the houses you let",
       "real": {
         "body": "An old tenant writes that no boiler in any house you let has been looked at for four years. You had promised a visit a year. She encloses your promise, and a photograph of nine people indoors, in hats.",
         "right": "Every boiler in every house was mended or replaced by the end of the month. They sent you the hats.",
@@ -18,7 +18,7 @@
     },
     {
       "group": "tenants",
-      "title": "The keys to your old houses",
+      "title": "The keys to the houses you let",
       "real": {
         "body": "The agent for every house you let never changed a lock between tenants. He tells you so, now that he has retired. By his count there are sixty keys out there, and forty doors that they fit.",
         "right": "Every house has a new lock, and everybody in it has the only keys. Two of them slept properly for the first time.",

@@ -20,7 +20,7 @@ const panel = (now: GameState, me: Player) => markup(<ActionPanel state={now} me
 const answer = (html: string, label: string) => [...html.matchAll(/<button([^>]*)>(.*?)<\/button>/g)].find(([, , inside]) => words(inside).startsWith(label))
 
 const fame: Fame = { reputation: 48, style: 'builder', name: 'The builder', about: '', why: '', since: 1, past: [{ turn: 1, title: '', change: 0, lesson: '' }] }
-const tenants = { group: 'tenants', name: 'Old tenants' } as const
+const tenants = { group: 'tenants', name: 'Tenants' } as const
 const asked = (kind: 'letter' | 'problem', costs: number[], outcome?: Outcome): Card => card({
   kind, title: 'The damp at number nine', body: 'There is a wall.', taken: Boolean(outcome),
   publicity: { answers: kind === 'letter' ? ['Put it right', 'Leave it'] : ['Mend them all', 'Mend one', 'Say nothing'], costs, problem: { ...tenants, size: 2, why: 'you let 3 homes' }, outcome },
@@ -30,7 +30,7 @@ const known = (cash: number) => player({ ring: 'outer', cash, fame, dreamTurn: 1
 describe('a problem', () => {
   it('says whose it is, how big and why it came, then every answer with its price', () => {
     const page = words(panel(state([known(5_000_000)], { card: asked('problem', [1_600_000, 800_000, 0]) }), known(5_000_000)))
-    const order = ['There is a wall.', 'Old tenants, large.', 'It came to you because you let 3 homes.', 'Mend them all. £1,600,000', 'Mend one. £800,000', 'Say nothing. Free'].map((part) => page.indexOf(part))
+    const order = ['There is a wall.', 'Tenants, large.', 'It came to you because you let 3 homes.', 'Mend them all. £1,600,000', 'Mend one. £800,000', 'Say nothing. Free'].map((part) => page.indexOf(part))
     expect(order).not.toContain(-1)
     expect(order).toEqual([...order].sort((a, b) => a - b))
     expect(page).not.toContain('short')
@@ -115,16 +115,16 @@ describe('the list', () => {
   it('says who, how big, why, and what changed it or still would', () => {
     const me = player({ relying, next })
     const page = words(markup(<CountingOnYou state={state([me])} me={me} />))
-    for (const part of ['First in line after the dream: Old tenants, very large.', 'Old tenants Very large You let 4 homes. You left their letter', 'Staff Small You bought one business. It would have been smaller if', 'Family Put right', 'a fifth as much']) expect(page).toContain(part)
+    for (const part of ['First in line after the dream: Tenants, very large.', 'Tenants Very large You let 4 homes. You left their letter', 'Staff Small You bought one business. It would have been smaller if', 'Family Put right', 'a fifth as much']) expect(page).toContain(part)
   })
   it('counts the turns to the next problem, and what it would take', () => {
     const me = { ...known(0), relying, next: { ...next, in: 2, cost: 2_400_000 } }
-    expect(words(markup(<CountingOnYou state={state([me], { turnId: 'bea' })} me={me} />))).toContain('Next problem, in 2 turns: Old tenants, very large. £2,400,000 to put it all right.')
+    expect(words(markup(<CountingOnYou state={state([me], { turnId: 'bea' })} me={me} />))).toContain('Next problem, in 2 turns: Tenants, very large. £2,400,000 to put it all right.')
   })
   it('tells the table in a line, without the town until there is a dream or anybody who is settled', () => {
     const line = (someone: Player) => words(markup(<WhoCounts state={state([someone], { turnId: 'bea' })} player={someone} />))
-    expect(line(player({ relying, next }))).toBe('Counted on by: Old tenants, very large; Staff, small.')
-    expect(line({ ...known(0), relying, next: { ...next, in: 1 } })).toBe('Counted on by: Old tenants, very large; Staff, small; The town, large. Next problem, next turn: Old tenants, very large.')
+    expect(line(player({ relying, next }))).toBe('Counted on by: Tenants, very large; Staff, small.')
+    expect(line({ ...known(0), relying, next: { ...next, in: 1 } })).toBe('Counted on by: Tenants, very large; Staff, small; The town, large. Next problem, next turn: Tenants, very large.')
     expect(line(player())).toBe('')
   })
 })
@@ -161,7 +161,7 @@ describe('near the end', () => {
 
 it('warns of a problem before the roll that brings it, and of the people who will count on a buyer', () => {
   const me = { ...known(5_000_000), relying, next: { ...next, in: 1, cost: 2_400_000 } }
-  expect(words(panel(state([me], { phase: 'roll', turnNo: 20 }), me))).toContain('This turn brings a problem: Old tenants, very large, £2.4m to put it all right.')
+  expect(words(panel(state([me], { phase: 'roll', turnNo: 20 }), me))).toContain('This turn brings a problem: Tenants, very large, £2.4m to put it all right.')
   const deal = card({ kind: 'property', class: 'flat', title: 'A flat', price: 50_000, lifts: { ...tenants, size: 1 } })
-  expect(words(panel(state([player()], { card: deal }), player()))).toContain('Old tenants, small')
+  expect(words(panel(state([player()], { card: deal }), player()))).toContain('Tenants, small')
 })

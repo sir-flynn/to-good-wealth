@@ -256,7 +256,7 @@ func TestACardSaysWhomItWouldLift(t *testing.T) {
 	g := table(t, 2)
 	p := current(g)
 	home := Card{Kind: kindProperty, Class: "terrace"}
-	equal(t, "the first home", *g.lifts(p, &home), Lift{Name: "Old tenants", Size: 1})
+	equal(t, "the first home", *g.lifts(p, &home), Lift{Name: "Tenants", Size: 1})
 	p.deeds.homes = 1
 	if g.lifts(p, &home) != nil {
 		t.Fatal("the second changes nothing")

@@ -33,7 +33,7 @@ type group struct {
 
 var groups = []group{
 	{
-		groupTenants, "Old tenants", owesTenants,
+		groupTenants, "Tenants", owesTenants,
 		func(p *Player) string {
 			return said(p.deeds.insuredHome, "you once insured your home, and have kept records ever since")
 		},

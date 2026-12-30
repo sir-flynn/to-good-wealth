@@ -13,7 +13,7 @@
       ],
       "versions": [
         {
-          "body": "A family at one of your old homes has a wall you could grow cress on. The new owner has found your survey from the time. It mentions damp, and it has your initials on it.",
+          "body": "A family at one of the homes you let has a wall you could grow cress on. In your file is the survey from before they moved in. It mentions damp, and it has your initials on it.",
           "results": [
             {"points": 4, "text": "Three of the others had it too. You mended those before anybody asked."},
             {
@@ -25,7 +25,7 @@
           ]
         },
         {
-          "body": "A family at one of your old homes has a wall you could grow cress on. Your file has the repair, the receipt and a photograph of a dry wall. The new owner has since bricked up the vents.",
+          "body": "A family at one of the homes you let has a wall you could grow cress on. Your file has the repair, the receipt and a photograph of a dry wall. A builder working next door has since bricked up the vents.",
           "results": [
             {"points": -3, "text": "Kind, and dear, and the vents are still bricked up."},
             {"points": -5, "text": "You paid to keep quiet about something you had not done. It looked exactly as you would expect."},
@@ -42,7 +42,7 @@
       "answers": [{"label": "Repay every tenant, with interest", "cost": "full"}, {"label": "Look after whoever cannot wait", "cost": "half"}, {"label": "Publish the bank records"}],
       "versions": [
         {
-          "body": "When you sold your houses, the tenants' deposits should have gone with them. Your accountant has found the money. It is in an account of yours called Sundries.",
+          "body": "The deposits of everybody who rented a home from you should be in an account of their own. Your accountant has found the money. It is in an account of yours called Sundries.",
           "results": [
             {"points": 4, "text": "Everybody had a cheque by Friday. One tenant had forgotten about hers, and has bought a bicycle."},
             {"points": -5, "text": "You helped three families. The others asked how long you had been choosing."},
@@ -50,7 +50,7 @@
           ]
         },
         {
-          "body": "When you sold your houses, the tenants' deposits went with them. You have the bank's receipt. The buyer says they never arrived, and has a new conservatory. Two families move house this week.",
+          "body": "You sent your tenants' deposits to the agent who was to look after them. You have the bank's receipt. The agent says they never arrived, and has a new conservatory. Two families move house this week.",
           "results": [
             {"points": -3, "text": "You paid everybody twice. The conservatory now has underfloor heating."},
             {"points": 3, "text": "Two families moved in on time. You took up the rest with the conservatory."},
@@ -71,15 +71,15 @@
       ],
       "versions": [
         {
-          "body": "Every rent at your old homes has gone up by half. When you sold them, you told the buyer in writing that the tenants would never complain. Eleven of them now have a copy of that letter.",
+          "body": "Every rent at the homes you let has gone up by half. You had told the agent in writing that the tenants would never complain. Eleven of them now have a copy of that letter.",
           "results": [
-            {"points": 4, "text": "You paid, and took the letter back in front of everybody. The buyer has gone rather quiet about the next rise."},
+            {"points": 4, "text": "You paid, and took the letter back in front of everybody. The agent has gone rather quiet about the next rise."},
             {"points": -5, "text": "You helped the four who asked. The other seven had not known that they had to."},
             {"points": -9, "text": "They complained. They began by reading your letter aloud."}
           ]
         },
         {
-          "body": "Every rent at your old homes has gone up, for the first time in six years, and by less than bread has. Ten of the eleven tenants say that it is fair. The eleventh lost her job on Monday.",
+          "body": "Every rent at the homes you let has gone up, for the first time in six years, and by less than bread has. Ten of the eleven tenants say that it is fair. The eleventh lost her job on Monday.",
           "results": [
             {"points": -3, "text": "Ten people sent the money back, with a polite note. One of them enclosed a loaf."},
             {"points": 3, "text": "You paid hers until she found work, which took nine weeks. She has started a savings account called Rent."},
@@ -100,7 +100,7 @@
       ],
       "versions": [
         {
-          "body": "There was a small fire at one of your old homes. Nobody was hurt, but the smoke alarm did not ring. In your file is a reminder to test the alarms in all of them. It is still in its envelope.",
+          "body": "There was a small fire at one of the homes you let. Nobody was hurt, but the smoke alarm did not ring. In your file is a reminder to test the alarms in all of them. It is still in its envelope.",
           "results": [
             {"points": 4, "text": "Nine of the others did not ring either. They do now, and the whole street knows when somebody makes toast."},
             {
@@ -112,11 +112,11 @@
           ]
         },
         {
-          "body": "There was a small fire at one of your old homes. Nobody was hurt, but the smoke alarm did not ring. The new owner had taken it down to paint. In your file are six years of tests, each signed by the tenants.",
+          "body": "There was a small fire at one of the homes you let. Nobody was hurt, but the smoke alarm did not ring. A decorator had taken it down to paint. In your file are six years of tests, each signed by the tenants.",
           "results": [
             {"points": -3, "text": "Every home now has two alarms. When somebody makes toast, nobody can hear themselves think."},
             {"points": -4, "text": "You paid, and asked people not to mention it. They wondered what there was to mention."},
-            {"points": 3, "text": "The records settled it by lunch. The new owner has put the alarm back, and painted round it."}
+            {"points": 3, "text": "The records settled it by lunch. The decorator has put the alarm back, and painted round it."}
           ]
         }
       ],
