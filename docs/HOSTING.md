@@ -145,7 +145,7 @@ A full release goes like this:
 4. Switch, check again through the front desk, and move the `current` pointer in the bucket.
 5. Retire the old release. A table there that asks to play again is moved to the new release, under a new code. The old code goes on working: the older server sends whoever uses it to the new table, and once that one has closed, the newer server does.
 
-Every minute the server looks whether the retired release can close. It closes with its last room, or after 6 hours, and its players are told 10 minutes before. Whoever comes back or joins after that is told too. An abandoned room closes itself after 10 minutes.
+Every minute the server looks whether the retired release can close. It closes with its last room, or after 6 hours, and its players are told 10 minutes before. Whoever comes back or joins after that is told too. An abandoned room closes itself after 10 minutes, or 10 minutes after the end of a pause, which lasts 30 at most.
 
 - **What still ends games:** force, the 6 hours, a reboot for an OS update after 14 nights put off, replacing the server, and a crash.
 - **Why only two:** memory. The micro has 1 GB, of which the system and its two agents need about 250 MB. Each game server may use 240 MB and the front desk 220 MB. Measured on a desktop, a player costs about 0.1 MB in the game server and 0.13 MB at the front desk, so the 1,200 players of two full releases need some 300 MB in all. The front desk lets in 1,500 sockets, about 200 MB, and answers 503 beyond that. A flood is therefore turned away, instead of using up the memory of the one program that every player depends on.

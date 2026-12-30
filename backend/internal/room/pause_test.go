@@ -5,6 +5,8 @@ import (
 	"testing"
 	"testing/synctest"
 	"time"
+
+	"github.com/sir-flynn/to-good-wealth/backend/internal/game"
 )
 
 // pausedTable is a game between two people, a minute into a turn, that both have agreed to pause.
@@ -116,9 +118,13 @@ func TestAPauseEndsByItselfAndTheRoomOutlivesIt(t *testing.T) {
 		host.Disconnect()
 		guest.Disconnect()
 		code := view.state().Code
-		time.Sleep(29 * time.Minute)
+		time.Sleep(4 * time.Minute)
 		if r, err := m.find(code); err != nil || r.abandoned() {
-			t.Fatal("the room was forgotten during a pause")
+			t.Fatal("a paused room would make way for another almost at once")
+		}
+		time.Sleep(25 * time.Minute)
+		if r, err := m.find(code); err != nil || !r.abandoned() {
+			t.Fatal("the room was forgotten during a pause, or could never make way for another")
 		}
 		back, err := m.Rejoin(code, view.token, view)
 		must(t, err)
@@ -242,4 +248,72 @@ func TestTheQuestionGoesWithWhoeverAskedIt(t *testing.T) {
 	if view.state().Pause != nil {
 		t.Fatal("still asking for somebody who has left")
 	}
+}
+
+func TestAPauseTakesNoTimeFromReadingWhatCameOfAnAnswer(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		timings := DefaultTimings()
+		host, guest, view, _ := table(t, NewManager(timings, 5))
+		must(t, host.Start())
+		r := host.room
+		var card *game.Card
+		must(t, r.locked(func() error {
+			card = asked(r)
+			r.commit()
+			return nil
+		}))
+		time.Sleep(timings.Turn - 5*time.Second)
+		must(t, r.locked(func() error {
+			card.Publicity.Outcome = &game.Outcome{}
+			r.commit()
+			return nil
+		}))
+		time.Sleep(10 * time.Second)
+		want := timings.ReadResult - 10*time.Second
+		if left := timeLeft(view); left != want {
+			t.Fatalf("%v left before the pause, want %v", left, want)
+		}
+		must(t, host.Pause())
+		must(t, guest.AgreePause())
+		time.Sleep(10 * time.Minute)
+		must(t, host.Resume())
+		if left := timeLeft(view); left != want {
+			t.Fatalf("%v left to read it, want %v", left, want)
+		}
+	})
+}
+
+func TestABotDoesNotHurryAfterAPause(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		host, err := NewManager(DefaultTimings(), 5).Create("Ada", &fakeClient{}, func() {})
+		must(t, err)
+		must(t, host.AddBot())
+		must(t, host.Start())
+		r := host.room
+		var bot string
+		var before time.Duration
+		must(t, r.locked(func() error {
+			for _, p := range r.game.State().Players {
+				if p.Bot {
+					bot = p.ID
+				}
+			}
+			r.game.State().TurnID = bot
+			card := asked(r)
+			r.commit()
+			card.Publicity.Outcome = &game.Outcome{}
+			r.step.movedAt[bot] = time.Now()
+			before = time.Until(r.autoDue(bot))
+			return nil
+		}))
+		must(t, host.Pause())
+		time.Sleep(10 * time.Minute)
+		must(t, host.Resume())
+		must(t, r.locked(func() error {
+			if left := time.Until(r.autoDue(bot)); left != before || left <= 0 {
+				t.Errorf("its answer is up for %v more, want %v", left, before)
+			}
+			return nil
+		}))
+	})
 }

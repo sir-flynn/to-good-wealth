@@ -8,6 +8,10 @@ import (
 // emptyLongEnough leaves a host time to step out and share the code, even when space is short.
 const emptyLongEnough = time.Minute
 
+// pausedLongEnough is for a table that said it would be back. It cannot be the whole pause, or somebody could pause one empty game after
+// another and shut out everybody who shares their address.
+const pausedLongEnough = 5 * time.Minute
+
 // LongestAbandoned finds the room to give up first, or nil if none has been empty long enough. It locks no room.
 func LongestAbandoned(rooms iter.Seq[*Room]) *Room {
 	var longest *Room
@@ -30,6 +34,9 @@ func (r *Room) CloseIfAbandoned() {
 }
 
 func (r *Room) abandoned() bool {
-	since := r.emptySince.Load()
-	return since != 0 && time.Since(time.UnixMilli(since)) >= emptyLongEnough
+	since, enough := r.emptySince.Load(), emptyLongEnough
+	if r.onPause.Load() {
+		enough = pausedLongEnough
+	}
+	return since != 0 && time.Since(time.UnixMilli(since)) >= enough
 }

@@ -47,8 +47,9 @@ type Room struct {
 	occupied bool
 
 	// Readable without the lock, so that rooms can be compared.
-	emptySince atomic.Int64 // when the last person disconnected, in unix milliseconds; 0 while anybody is here, or during a pause
-	playing    atomic.Bool  // between the lobby and the end of the game
+	emptySince atomic.Int64 // when the last person disconnected, in unix milliseconds; 0 while anybody is here
+	onPause    atomic.Bool
+	playing    atomic.Bool // between the lobby and the end of the game
 }
 
 func newRoom(m *Manager, code string, onClose func()) *Room {

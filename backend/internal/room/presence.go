@@ -40,7 +40,8 @@ func (r *Room) watchSeats(state *game.State) {
 	}
 	r.occupied = occupied
 	r.playing.Store(playing)
-	if occupied || r.paused() {
+	r.onPause.Store(r.paused())
+	if occupied {
 		r.emptySince.Store(0)
 	} else {
 		r.emptySince.CompareAndSwap(0, time.Now().UnixMilli())
