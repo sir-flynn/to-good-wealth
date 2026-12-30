@@ -352,6 +352,20 @@ func TestAFreshStartWipesTheFile(t *testing.T) {
 	}
 }
 
+func TestAFreshStartSaysWhatBecameOfTheTax(t *testing.T) {
+	g := table(t, 2)
+	p := letting(t, g, 100)
+	g.payOverTime(p, 1_100)
+	m := p.Ministry
+	m.Pot, m.Untaxed, m.ToCome = 2_000, 3_000, m.taxOn(3_000)
+	m.Late = &LateReturn{Tax: 500, Fines: 100, Left: latePaydays}
+	g.state.LastRoll = &Roll{PlayerID: p.ID}
+	g.charge(p, 60_000, "A very large bill")
+	fresh := g.state.LastRoll.FreshStart
+	equal(t, "set aside", fresh.Pot, 2_000)
+	equal(t, "written off", fresh.Tax, 1_100+400+600)
+}
+
 func TestTaxIsSettledAtTheCrossing(t *testing.T) {
 	g := table(t, 2)
 	p := letting(t, g, 9_000)

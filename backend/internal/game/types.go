@@ -958,6 +958,9 @@ type FreshStart struct {
 	Cleared int      `json:"cleared"`        // from the bank and One Question Loans together
 	Dear    int      `json:"dear,omitempty"` // the part of that owed to One Question Loans
 	Cash    int      `json:"cash"`
+
+	Pot int `json:"pot,omitempty"` // what they had set aside for tax, which went too
+	Tax int `json:"tax,omitempty"` // written off: what was to come, late or being paid off
 }
 
 // Winner is kept apart from the players, so the result survives the winner leaving.

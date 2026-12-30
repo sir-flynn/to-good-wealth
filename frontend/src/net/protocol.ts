@@ -761,6 +761,8 @@ export interface FreshStart {
   cleared: number // from the bank and One Question Loans together
   dear?: number // the part of that owed to One Question Loans
   cash: number
+  pot?: number // what they had set aside for tax, which went too
+  tax?: number // written off: what was to come, late or being paid off
 }
 
 /** Kept apart from the players, so the result survives the winner leaving. */

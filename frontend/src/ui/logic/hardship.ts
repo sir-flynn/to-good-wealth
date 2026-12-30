@@ -4,9 +4,19 @@ import { DEAR_LENDER } from './borrowing'
 import { freshStartMark } from './credit'
 import { dearHindsight, justOver } from './dearHindsight'
 import { monthlyPayment } from './loans'
+import { MINISTRY } from './tax'
 import { listOf } from './words'
 
 export interface Hardship { title: string; lines: string[] }
+
+/** What became of anything between them and the Ministry. */
+function taxLine({ pot = 0, tax = 0 }: FreshStart, mine: boolean): string {
+  const who = mine ? 'you' : 'they'
+  const gone = pot > 0 ? `The ${money(pot)} ${who} had set aside for tax has gone too` : ''
+  const off = tax > 0 ? `he ${money(tax)} ${who} owed the ${MINISTRY} is written off` : ''
+  if (gone && off) return `${gone}, but t${off}.`
+  return gone ? `${gone}.` : off && `T${off}.`
+}
 
 function startAgain(fresh: FreshStart, mine: boolean, who?: Player, loan?: DearLoan): Hardship {
   const others = mine && loan ? fresh.sold.filter((name) => !loan.bought.includes(name)) : fresh.sold // the loan's own story names what it bought
@@ -14,12 +24,14 @@ function startAgain(fresh: FreshStart, mine: boolean, who?: Player, loan?: DearL
     others.length > 0 ? `${listOf(others)} had to be sold` : '',
     fresh.cleared > 0 ? `the ${money(fresh.cleared)} borrowed ${fresh.dear === fresh.cleared ? `from ${DEAR_LENDER} ` : fresh.dear ? `from the bank and ${DEAR_LENDER} ` : 'from the bank '}is written off` : '',
   ].filter(Boolean).join(', and ')
+  const tax = taxLine(fresh, mine)
   const marked = mine && who ? freshStartMark(who) : ''
   return {
     title: mine ? 'Your money ran out, so you get a fresh start.' : 'Their money ran out, so they get a fresh start.',
     lines: [
       ...(mine && loan ? [dearHindsight(loan)] : []), // first, as the lesson of it all
       ...(lost ? [`${lost[0].toUpperCase()}${lost.slice(1)}.`] : []),
+      ...(tax ? [tax] : []),
       `${mine ? 'You have' : 'They have'} ${money(fresh.cash)} to begin again with, and ${mine ? 'miss' : 'will miss'} the next two turns.${marked && ` ${marked}`}`,
     ],
   }

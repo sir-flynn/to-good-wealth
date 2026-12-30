@@ -107,6 +107,15 @@ func (m *Ministry) startAgain() {
 	}
 }
 
+// owed is everything a player owes the Ministry, or will at the next return, besides what they are paying off in instalments.
+func (m *Ministry) owed() int {
+	owed := m.ToCome + m.Due
+	if m.Late != nil {
+		owed += m.Late.owed()
+	}
+	return owed
+}
+
 func (m *Ministry) taxOn(untaxed int) int { return max(0, untaxed-m.Free) * m.Rate / 100 }
 
 // readPost clears away, as a player rolls, what they have had a whole turn to read.
@@ -250,11 +259,7 @@ func (g *Game) settleTax(p *Player) {
 	if m == nil {
 		return
 	}
-	owed := m.ToCome + m.Due
-	if m.Late != nil {
-		owed += m.Late.owed()
-	}
-	if owed > 0 {
+	if owed := m.owed(); owed > 0 {
 		p.payTax(owed)
 		p.Carried.Tax = owed
 		g.logTax(p, owed)
