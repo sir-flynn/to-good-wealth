@@ -9,7 +9,7 @@ const encore = { rounds: 0 }
 
 it('promises no points once the result is known and the table plays on', () => {
   const me = player({ ring: 'outer', dreamTurn: 1, stamps: Array.from({ length: 30 }, (_, i) => ({ name: `${i}` })) })
-  const visit = card({ kind: 'visit', cost: 100, place: { name: 'Somewhere nice', category: 'restaurant' } })
+  const visit = card({ kind: 'visit', cost: 100, place: { id: 'nice', lat: 0, lng: 0, name: 'Somewhere nice', category: 'restaurant' } })
   const won = card({ kind: 'dream', taken: true })
   const said = (now = {}) => [rollHint(me, state([me], now)), offerCopy(visit, me, state([me], now)).reward, takenCopy(won, me, 'encore' in now)].join(' ')
   expect(said()).toContain('points')
