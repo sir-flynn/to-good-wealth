@@ -1,6 +1,7 @@
 import { audio } from '../../audio'
 import type { Dream, DreamId, Player } from '../../net/protocol'
 import { useDraft } from '../useDraft'
+import { rememberDream } from '../usualChoices'
 import { ChosenDream } from './ChosenDream'
 import { DreamGrid } from './DreamGrid'
 import styles from './DreamPicker.module.css'
@@ -16,6 +17,7 @@ export function DreamPicker({ dreams, chosen, others, onChoose }: Props) {
 
   function pick(dreamId: DreamId, cue = 'ui-click') {
     audio.play(cue)
+    rememberDream(dreamId)
     choose(dreamId)
   }
 

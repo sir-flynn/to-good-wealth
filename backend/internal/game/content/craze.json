@@ -17,7 +17,7 @@
       "turns": [
         {
           "title": "You are everywhere this morning",
-          "how": "You have 15 minutes of fame and three turns. Give people something worth staying for and your time doubles.",
+          "how": "You have 15 minutes of fame and three turns. Give people something worth staying for and your time doubles. Make it last for good and it is worth {sold}, or {kept} a month.",
           "answers": [
             {
               "label": "Set it up, so anybody can post you a bill", "chose": "Set it up", "cash": -1500, "why": "Setting up the Plain Bill",

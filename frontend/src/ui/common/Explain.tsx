@@ -1,10 +1,13 @@
-import { useId, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import styles from './Explain.module.css'
+import { useKeepInside } from './useKeepInside'
 
 /** A small question mark that explains the line it stands on: on hover with a mouse, or on a tap or key press. */
 export function Explain({ about, children }: { about: string; children: string }) {
   const id = useId()
   const [open, setOpen] = useState(false)
+  const bubble = useRef<HTMLSpanElement>(null)
+  useKeepInside(bubble, open)
   return (
     <span
       className={styles.explain}
@@ -28,7 +31,7 @@ export function Explain({ about, children }: { about: string; children: string }
       >
         ?
       </button>
-      {open && <span id={id} role="tooltip" className={styles.bubble}>{children}</span>}
+      {open && <span ref={bubble} id={id} role="tooltip" className={styles.bubble}>{children}</span>}
     </span>
   )
 }

@@ -21,7 +21,7 @@ export function ChosenDream({ dream, others, onSurprise }: Props) {
         <p className={styles.blurb}>{dream.blurb}</p>
       </div>
       <p className={styles.needs}><span className={styles.value}>{value}</span> {pay} and{NBSP}{dream.stamps}{NBSP}stamps</p>
-      <button type="button" className={`button ${styles.surprise}`} onClick={onSurprise}>Surprise me</button>
+      <button type="button" className={`button ${styles.surprise}`} onClick={onSurprise}>Pick one for me</button>
     </div>
   )
 }

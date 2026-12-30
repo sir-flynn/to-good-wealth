@@ -126,6 +126,7 @@ func TestLeavingFreesAPlotButKeepsTheBoard(t *testing.T) {
 	must(t, g.SetDream("new", wanted))
 	equal(t, "plot", g.plotOf(wanted), plot)
 
+	everybodyReady(t, g)
 	started(t, g)
 	before = plots(g)
 	g.RemovePlayer("new")
@@ -164,6 +165,7 @@ func TestRematchKeepsChosenDreamsAndRedrawsTheRest(t *testing.T) {
 		t.Error("the dreams nobody chose should be drawn again")
 	}
 	must(t, g.SetDream("p0", spareDreams(g)[0]))
+	everybodyReady(t, g)
 	must(t, g.Start("p0"))
 	checkBoard(t, g)
 }

@@ -76,6 +76,16 @@ func (g *Game) SetPiece(id, piece, colour string) error {
 	return nil
 }
 
+// SetReady notes that a person has finished choosing, or has not after all. Lobby only.
+func (g *Game) SetReady(id string, on bool) error {
+	p, err := g.lobbyPlayer(id)
+	if err != nil {
+		return err
+	}
+	p.Ready = on
+	return nil
+}
+
 func (g *Game) lobbyPlayer(id string) (*Player, error) {
 	p := g.player(id)
 	if p == nil {

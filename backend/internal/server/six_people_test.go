@@ -118,6 +118,10 @@ func TestSixPeoplePlayAWholeGame(t *testing.T) {
 	seventh.send(map[string]any{"type": "join", "code": tb.code, "name": "Person 7"})
 	seventh.refused("room_full")
 
+	for _, s := range tb.seats[1:] {
+		s.send(map[string]any{"type": "setReady", "ready": true})
+		tb.everyoneSees(tb.seats)
+	}
 	tb.seats[0].send(map[string]any{"type": "start"})
 	state := tb.everyoneSees(tb.seats)
 	dropped := 0

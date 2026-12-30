@@ -3,7 +3,7 @@ import type { GameState, Player } from '../net/protocol'
 import { useGame } from '../net/store'
 import styles from './PlayerList.module.css'
 import { PlayerRow } from './PlayerRow'
-import { MOST_PLAYERS } from './StartBar'
+import { MOST_PLAYERS, seatOf } from './starting'
 
 interface Props { state: GameState; me: Player; hosting: boolean; onChange: () => void }
 
@@ -23,6 +23,7 @@ export function PlayerList({ state, me, hosting, onChange }: Props) {
             dream={state.dreams.find((dream) => dream.id === player.dreamId)}
             isMe={player.id === me.id}
             isHost={player.id === state.hostId}
+            seat={seatOf(player, state.hostId)}
             onChange={player.id === me.id ? onChange : undefined}
             onRemove={hosting && player.id !== me.id ? () => {
               audio.play('ui-cancel')

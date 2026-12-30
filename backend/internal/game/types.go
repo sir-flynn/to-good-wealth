@@ -214,6 +214,7 @@ type Player struct {
 	Bot         bool       `json:"bot"`
 	Connected   bool       `json:"connected"`
 	Street      *int       `json:"street,omitempty"` // where what they own is built, 0 to 5. Dealt in turn order at the start, and kept when others leave
+	Ready       bool       `json:"ready,omitempty"`  // to start, in the lobby only; bots always are
 	DreamID     string     `json:"dreamId"`
 	Profession  string     `json:"profession"`
 	Ring        string     `json:"ring"`
@@ -230,7 +231,8 @@ type Player struct {
 	Holdings    []Holding  `json:"holdings"`
 	Stamps      []Stamp    `json:"stamps"`
 	SkipTurns   int        `json:"skipTurns"`
-	Rolled      int        `json:"rolled,omitempty"` // the last turn on which they rolled for themselves, so had read what was new
+	Rolled      int        `json:"rolled,omitempty"`  // the last turn on which they rolled for themselves, so had read what was new
+	SkipWhy     string     `json:"skipWhy,omitempty"` // redundancy or freshStart, while there are turns to miss
 	BoostTurns  int        `json:"boostTurns"`
 	Goodwill    int        `json:"goodwill,omitempty"` // gifts people have yet to remember, one for each answer that loses 4 or more once they are known
 	OuterIncome int        `json:"outerIncome"`
@@ -1022,6 +1024,23 @@ type State struct {
 	CallIn     int         `json:"callIn,omitempty"` // rounds until anybody may ask again
 	Result     *Result     `json:"result,omitempty"` // once the game is over
 	Encore     *Encore     `json:"encore,omitempty"` // while the table plays on after it
+	Pause      *Pause      `json:"pause,omitempty"`
+	Passed     []Passed    `json:"passed,omitempty"` // whoever missed a turn just before this one
+}
+
+// Passed is a turn that somebody missed, why, and how many more they will.
+type Passed struct {
+	PlayerID string `json:"playerId"`
+	Why      string `json:"why,omitempty"`
+	Left     int    `json:"left"`
+}
+
+// Pause is one that somebody has asked for or, once everybody who is here has agreed, one that is on. The room runs it, not the rules.
+type Pause struct {
+	ByID   string   `json:"byId"`
+	Agreed []string `json:"agreed"`
+	On     bool     `json:"on"`
+	Until  int64    `json:"until"` // when the question lapses or, once it is on, when the game carries on by itself
 }
 
 // World is the one event in a game that touches everybody.

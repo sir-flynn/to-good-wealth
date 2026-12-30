@@ -14,7 +14,7 @@ export interface ActionSender { act: (action: GameAction) => void; busy: boolean
 export function useAction(): ActionSender {
   const send = useGame((s) => s.send)
   const clearError = useGame((s) => s.clearError)
-  const offline = useGame((s) => s.status !== 'open')
+  const refusing = useGame((s) => s.status !== 'open' || Boolean(s.state?.pause?.on)) // or nothing would be accepted
   const [busy, setBusy] = useState(false)
   const readyAt = useRef(0)
 
@@ -43,5 +43,5 @@ export function useAction(): ActionSender {
     },
     [send, clearError],
   )
-  return { act, busy: busy || offline }
+  return { act, busy: busy || refusing }
 }

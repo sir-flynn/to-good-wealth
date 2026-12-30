@@ -1,3 +1,9 @@
+.next {
+  margin-bottom: 6px;
+  color: var(--soft);
+  line-height: 1.4;
+}
+
 .tabs {
   display: flex;
   gap: 24px;
@@ -37,6 +43,11 @@
 
 /* Phone, on its side: the tabs stay level with the settings and mute buttons while the choices scroll under them. */
 @media (orientation: landscape) and (max-width: 959px), (orientation: landscape) and (max-height: 559px) {
+  .next {
+    margin: -8px 92px 26px 0;
+    font-size: 15px;
+  }
+
   .tabs {
     position: sticky;
     z-index: 1;

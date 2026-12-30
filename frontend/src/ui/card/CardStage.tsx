@@ -42,7 +42,8 @@ export function CardStage({ card, state, me, act, busy }: Props) {
   const price = cashNeeded(card)
   const unmoved = card.kind === 'giving' && price > me.cash // nobody is counting what they lack
   const check = useCashCheck({ price: moves.accept && !unmoved ? price : 0, monthly: monthlyGain(card), stay: card.kind === 'residency', me, leftIsSaid: card.kind === 'shares' })
-  const watching = mine ? undefined : state.players.find((p) => p.id === state.turnId)?.name
+  const theirs = mine ? undefined : state.players.find((p) => p.id === state.turnId)
+  const watching = theirs?.name
   const taken = mine && takenCopy(card, me)
   const icon: IconName = card.place ? `place:${card.place.category}` : card.effect === 'float' ? 'kind:venture' : `kind:${card.kind}`
 
@@ -54,12 +55,13 @@ export function CardStage({ card, state, me, act, busy }: Props) {
   const sunk = !isBought(card) && Boolean(state.lastRoll?.freshStart) && state.lastRoll?.playerId === state.turnId // which matters more than the card
   const unwanted = card.kind === 'market' && moves.finish !== null && moves.sells.length === 0
   const answered = watching && outcome // the question stays for whoever may not have finished reading it
-  const story = <p className={`${text.body} ${place} ${answered ? styles.answered : ''}`}>{watching && card.publicity ? `${watching} was told: “${card.body}”` : card.body}</p>
+  const story = <p className={`${text.body} ${place} ${answered ? styles.answered : ''}`}>{watching && (card.publicity || card.craze) ? `${watching} was told: “${card.body}”` : card.body}</p>
 
   return (
     <Stage
       title={card.title}
       icon={icon}
+      whose={theirs}
       actions={moves.finish && <CardActions card={card} state={state} me={me} moves={moves} act={act} busy={busy} />}
     >
       {sunk && <HardshipNote state={state} myId={me.id} />}

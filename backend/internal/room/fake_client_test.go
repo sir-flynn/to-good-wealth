@@ -15,24 +15,29 @@ type fakeClient struct {
 	token string
 	last  *game.State
 	mine  *game.Mine
-	heard []string // every message, as it came
+	raw   []string // every message, as it came
 	drops []DropReason
+	notes []string // refusals and other notices
 }
 
 func (c *fakeClient) Send(message []byte) {
 	var m struct {
-		Token string
-		State *game.State
-		Mine  *game.Mine
+		Token   string
+		Message string
+		State   *game.State
+		Mine    *game.Mine
 	}
 	if err := json.Unmarshal(message, &m); err != nil {
 		panic(err)
 	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	c.heard = append(c.heard, string(message))
+	c.raw = append(c.raw, string(message))
 	if m.Token != "" {
 		c.token = m.Token
+	}
+	if m.Message != "" {
+		c.notes = append(c.notes, m.Message)
 	}
 	if m.State != nil {
 		c.last, c.mine = m.State, m.Mine
@@ -49,6 +54,12 @@ func (c *fakeClient) dropped() []DropReason {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	return slices.Clone(c.drops)
+}
+
+func (c *fakeClient) heard() []string {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return slices.Clone(c.notes)
 }
 
 func (c *fakeClient) state() *game.State {
@@ -73,7 +84,7 @@ func must(t *testing.T, err error) {
 	}
 }
 
-// table opens a room with two connected humans; the first is the host.
+// table opens a room with two connected humans who are ready to start; the first is the host.
 func table(t *testing.T, m *Manager) (host, guest *Session, hostView, guestView *fakeClient) {
 	t.Helper()
 	hostView, guestView = &fakeClient{}, &fakeClient{}
@@ -81,5 +92,6 @@ func table(t *testing.T, m *Manager) (host, guest *Session, hostView, guestView 
 	must(t, err)
 	guest, err = m.Join(hostView.state().Code, "Ben", guestView)
 	must(t, err)
+	must(t, guest.SetReady(true))
 	return host, guest, hostView, guestView
 }

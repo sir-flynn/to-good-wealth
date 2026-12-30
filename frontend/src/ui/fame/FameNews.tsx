@@ -11,7 +11,7 @@ export function FameNews({ state, me }: { state: GameState; me: Player }) {
     <>
       {last && <p className={text.note}>{last}</p>}
       {fame && justKnown(state, me) && <p className={text.quiet}>People know who you are now. {fame.name}: {fame.why.charAt(0).toLowerCase() + fame.why.slice(1)}</p>}
-      {fame?.news && <p className={text.body}>{fame.news.about && <strong className={text.note}>“{fame.news.about}” has come back. </strong>}{fame.news.text} <strong>Reputation {signed(fame.news.change)}.</strong></p>}
+      {fame?.news && <p className={text.body}>{fame.news.about && <strong className={text.note}>“{fame.news.about}” has come back. </strong>}{fame.news.text} <strong>Reputation {signed(fame.news.change)}.</strong>{!fame.news.about && " That was your family's doing, not yours."}</p>}
     </>
   )
 }

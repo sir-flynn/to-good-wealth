@@ -43,7 +43,7 @@ The lobby pictures are all drawn at dusk from one side by a script (see the fron
 
 ## Playing pieces
 Twenty-two small sculpted pieces (list in `protocol.ts`) in the owner's colour, from a muted set of eight. Real proportions first, and the colour must hold at night. The selector is quick: a visual grid in four groups with a large live
-preview, one tap to choose, a "Surprise me" button, and the last choice remembered.
+preview, one tap to choose, a "Pick one for me" button, and the last piece, colour and dream put back when a player joins a new game.
 
 ## Screens
 Two real layouts, not one squeezed. **Laptop:** board fills the window, players along the top, card and finances at the right. **Phone, portrait:** board on top,

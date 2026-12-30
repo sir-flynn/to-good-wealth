@@ -16,11 +16,12 @@ func (r *Room) hasCompany() bool {
 	return false
 }
 
-// watchSeats pauses an empty room, wakes it when somebody returns, and frees lobby seats left empty too long.
-// Seats are safe while the room is paused, so a host can leave the page to share the code.
+// watchSeats stops an empty room, wakes it when somebody returns, and frees lobby seats left empty too long. During a pause an empty room
+// is not forgotten: they said they would be back.
+// Seats are safe while the room is stopped, so a host can leave the page to share the code.
 func (r *Room) watchSeats(state *game.State) {
 	occupied := r.hasCompany()
-	playing := state.Phase != "lobby" && state.Phase != "over"
+	playing := underWay(state)
 	if playing && !occupied && r.occupied {
 		r.chargeMissing()
 	}
@@ -29,15 +30,17 @@ func (r *Room) watchSeats(state *game.State) {
 	}
 	if occupied && !r.occupied {
 		r.empty.disarm()
-		r.step = step{}
+		if !r.paused() {
+			r.step = step{}
+		}
 		r.restartGrace()
 	}
-	if !occupied && !r.empty.armed {
+	if !occupied && !r.paused() && !r.empty.armed {
 		r.arm(&r.empty, r.timings.Empty, r.close)
 	}
 	r.occupied = occupied
 	r.playing.Store(playing)
-	if occupied {
+	if occupied || r.paused() {
 		r.emptySince.Store(0)
 	} else {
 		r.emptySince.CompareAndSwap(0, time.Now().UnixMilli())
@@ -62,7 +65,7 @@ func (r *Room) watchSeats(state *game.State) {
 func (r *Room) chargeMissing() {
 	for _, s := range r.seats {
 		if s.client == nil {
-			s.away += time.Since(s.leftAt)
+			s.away += r.clock().Sub(s.leftAt)
 		}
 	}
 }
@@ -71,7 +74,7 @@ func (r *Room) chargeMissing() {
 func (r *Room) restartGrace() {
 	for _, s := range r.seats {
 		if s.client == nil {
-			s.leftAt = time.Now()
+			s.leftAt = r.clock()
 		}
 	}
 }
@@ -101,7 +104,7 @@ func (r *Room) attach(id string, s *seat, client Client) {
 	if s.client != nil {
 		s.client.Drop(DropReplaced)
 	} else if r.occupied && r.playing.Load() {
-		s.away += time.Since(s.leftAt)
+		s.away += r.clock().Sub(s.leftAt)
 	}
 	s.client = client
 	r.touch()
@@ -115,7 +118,7 @@ func (r *Room) attach(id string, s *seat, client Client) {
 
 func (r *Room) detach(id string, s *seat) {
 	s.client = nil
-	s.leftAt = time.Now()
+	s.leftAt = r.clock()
 	r.game.SetConnected(id, false)
 	r.commit()
 }

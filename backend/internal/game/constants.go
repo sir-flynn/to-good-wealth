@@ -63,6 +63,9 @@ const (
 
 	maxLogEntries = 60
 
+	missesRedundancy = "redundancy"
+	missesFreshStart = "freshStart"
+
 	stampGaveBack = "Gave back"
 	stampFounded  = "Founded a good cause"
 )

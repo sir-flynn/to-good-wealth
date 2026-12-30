@@ -7,6 +7,8 @@ import { rolled } from './dice'
 import { sellerHindsight, sellerNews } from './haggling'
 import { hardshipOf } from './hardship'
 import { endingNews } from './investing'
+import { askedWords, isAskedToPause } from './pause'
+import { passedNews } from './passed'
 import { named } from './relying'
 import { takenCopy } from './takenCopy'
 
@@ -47,14 +49,18 @@ function cardNews(state: GameState, myId: string, name: string): string {
 }
 
 export function announcement(state: GameState, myId: string): string {
+  const { pause } = state
+  if (pause?.on) return 'The game is paused.'
+  if (pause && isAskedToPause(state, myId)) return askedWords(state, pause)
   const mine = state.turnId === myId
   const player = state.players.find((p) => p.id === state.turnId)
   const name = player?.name ?? ''
   switch (state.phase) {
     case 'roll': {
+      const passed = passedNews(state, myId)
       const escaped = player?.escapedTurn === state.turnNo
-      if (!mine || !player) return escaped ? `${name} has escaped The Grind.` : `${name}'s turn.`
-      return [escaped ? 'You have escaped The Grind.' : 'Your turn.', ...endingNews(state, player), 'Roll to move.'].join(' ')
+      if (!mine || !player) return [...passed, escaped ? `${name} has escaped The Grind.` : `${name}'s turn.`].join(' ')
+      return [...passed, escaped ? 'You have escaped The Grind.' : 'Your turn.', ...endingNews(state, player), 'Roll to move.'].join(' ')
     }
     case 'choose':
       return mine ? 'Choose a small or big deal.' : `${name} is choosing a deal.`

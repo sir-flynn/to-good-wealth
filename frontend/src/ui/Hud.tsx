@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { GameState } from '../net/protocol'
 import { useGame, useMe } from '../net/store'
 import { view } from '../scene/store'
@@ -11,6 +11,7 @@ import { LaptopLayout } from './layouts/LaptopLayout'
 import { PortraitLayout } from './layouts/PortraitLayout'
 import { callFor } from './logic/call'
 import { OpenedPanel } from './OpenedPanel'
+import { Opening } from './opening/Opening'
 import { WinScreen } from './over/WinScreen'
 import { PanelContext, type PanelName } from './panels'
 import { CallContext } from './turn/CallContext'
@@ -39,6 +40,8 @@ function Playing({ state, myId }: { state: GameState; myId: string }) {
   const close = useCallback(() => setPanel(null), [])
   const { shown, moving } = useShown(state)
   const seen = useState<string[]>([])
+  const [read, setRead] = useState(false)
+  const opening = useMemo(() => ({ read, carryOn: () => setRead(true) }), [read])
   const call = callFor(shown, myId, moving)
   useCallTitle(call)
   // a dream looked at on request must not stay in view once the player has left the table
@@ -49,7 +52,9 @@ function Playing({ state, myId }: { state: GameState; myId: string }) {
     <PanelContext value={setPanel}>
       <CallContext value={call}>
         <SeenDreams value={seen}>
-          <Layout state={shown} me={me} moving={moving} open={setPanel} />
+          <Opening value={opening}>
+            <Layout state={shown} me={me} moving={moving} open={setPanel} />
+          </Opening>
         </SeenDreams>
         {panel && <OpenedPanel name={panel} state={shown} me={me} onClose={close} />}
         <Announcer state={shown} myId={me.id} moving={moving} />

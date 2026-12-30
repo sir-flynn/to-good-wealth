@@ -32,6 +32,8 @@ func (c *conn) handle(data []byte) error {
 		return c.session.SetDream(m.DreamID)
 	case "setPiece":
 		return c.session.SetPiece(m.Piece, m.Colour)
+	case "setReady":
+		return c.session.SetReady(m.Ready)
 	case "addBot":
 		return c.session.AddBot()
 	case "removePlayer":
@@ -40,6 +42,12 @@ func (c *conn) handle(data []byte) error {
 		return c.session.Start()
 	case "rematch":
 		return c.session.Rematch()
+	case "pause":
+		return c.session.Pause()
+	case "agreePause":
+		return c.session.AgreePause()
+	case "resume":
+		return c.session.Resume()
 	case "roll", "choose", "buy", "sell", "borrow", "repay", "invest", "divest", "insure", "settle", "haggle", "check", "fix", "remortgage", "pension", "checkout", "marry", "part", "answer", "done",
 		"improve", "quickSale", "sue", "forgive", "plead", "gift", "receive", "buyDream", "bet",
 		"callTime", "vote", "goNow", "lastChoice", "carryOn", "stopHere":

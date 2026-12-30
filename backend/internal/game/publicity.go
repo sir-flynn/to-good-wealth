@@ -102,6 +102,7 @@ func (g *Game) becomeKnown(p *Player) {
 	style, why := p.image()
 	about := content().publicity.Styles[style]
 	p.Fame = &Fame{Reputation: startReputation - p.markAgainst(), Style: style, Name: about.Name, About: about.About, Why: why, Since: g.state.TurnNo, Past: []Appearance{}}
+	g.log(p.ID, fmt.Sprintf("People know who %s is now. Reputation starts at %d.", p.Name, p.Fame.Reputation))
 }
 
 // fits tells whether something that needs a partner or children can happen to this player.
@@ -344,5 +345,6 @@ func (g *Game) makeNews(p *Player, change int, text string) {
 	before := p.Fame.Reputation
 	p.Fame.adjust(change)
 	p.Fame.News = &FameNews{Text: p.named(text), Change: p.Fame.Reputation - before}
-	g.log(p.ID, fmt.Sprintf("%s is in the news. Reputation %+d, to %d.", p.Name, p.Fame.News.Change, p.Fame.Reputation))
+	// The words are written to the player they happened to, and the log is read by everybody.
+	g.log(p.ID, fmt.Sprintf("%s is in the news, and was told: “%s” Reputation %+d, to %d.", p.Name, p.Fame.News.Text, p.Fame.News.Change, p.Fame.Reputation))
 }

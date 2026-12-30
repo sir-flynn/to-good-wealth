@@ -9,8 +9,9 @@
 
 .row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
+  gap: 8px 14px;
   min-height: 60px;
   padding: 8px 0;
   border-bottom: 1px solid var(--line);
@@ -57,8 +58,37 @@
   line-height: 1.35;
 }
 
+.ready {
+  color: var(--lamplight);
+}
+
 .change {
   display: none;
+}
+
+.remove {
+  flex: none;
+  min-height: 44px;
+  padding-inline: 12px;
+}
+
+/* On a line of its own below the name, so that the answer is not where the first press landed. */
+.question {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 6px;
+}
+
+.question p {
+  flex: 1 1 100%;
+  line-height: 1.35;
+}
+
+.question button {
+  flex: 1;
 }
 
 /* Upright phones keep the choices further down the page. */

@@ -118,7 +118,7 @@ func (p *Player) redundancyCost() int { return p.Finances.Expenses - p.hotelBill
 func (g *Game) landRedundancy(p *Player) {
 	card := momentCard(kindRedundancy, "redundancy")
 	card.Cost = p.redundancyCost()
-	p.SkipTurns = turnsMissed
+	p.SkipTurns, p.SkipWhy = turnsMissed, missesRedundancy
 	g.log(p.ID, fmt.Sprintf("%s was made redundant.", p.Name))
 	card.Covered = g.claim(p, kindRedundancy, card.Cost)
 	g.charge(p, card.Cost, "Redundancy")

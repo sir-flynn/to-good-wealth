@@ -1,6 +1,6 @@
 .tabs {
   position: sticky;
-  z-index: 3; /* over anything passing beneath, and its explanations */
+  z-index: 3; /* over anything passing beneath, but not an explanation being read */
   top: 0;
   display: flex;
   flex-wrap: wrap;

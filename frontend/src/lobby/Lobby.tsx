@@ -9,6 +9,7 @@ import { Panel } from './Panel'
 import { PlayerList } from './PlayerList'
 import { RoomHeader } from './RoomHeader'
 import { StartBar } from './StartBar'
+import { useUsualChoices } from './usualChoices'
 
 export function Lobby() {
   const state = useGame((game) => game.state)
@@ -19,6 +20,7 @@ export function Lobby() {
 function Table({ state, me }: { state: GameState; me: Player }) {
   const hosting = state.hostId === me.id
   const choices = useRef<HTMLElement>(null)
+  useUsualChoices(state, me)
   return (
     <main className={styles.lobby}>
       <Panel className={styles.room} aria-label="Room">
@@ -28,7 +30,7 @@ function Table({ state, me }: { state: GameState; me: Player }) {
       <Panel ref={choices} className={styles.choices} aria-label="Your choices">
         <ChoicePanel state={state} me={me} />
       </Panel>
-      <div className={styles.start}><StartBar state={state} hosting={hosting} /></div>
+      <div className={styles.start}><StartBar state={state} me={me} /></div>
       <div className={styles.settings}><CornerTools /></div>
       <div className={styles.notices}><Notices /></div>
     </main>

@@ -9,14 +9,20 @@ import { useMoreBelow } from '../common/useMoreBelow'
 import { LegacyNews } from '../craze/LegacyNews'
 import { useLegacyNews } from '../craze/useLegacyNews'
 import { openDecisions } from '../logic/decisions'
+import { OpeningStage } from '../opening/OpeningStage'
+import { useOpening } from '../opening/useOpening'
+import { Paused } from '../pause/Paused'
+import { PauseQuestion } from '../pause/PauseQuestion'
 import styles from './ActionPanel.module.css'
 import { ChooseStage } from './ChooseStage'
 import { MissedNote } from './MissedNote'
 import { MOVE_PANEL } from './movePanel'
 import { MovingStage } from './MovingStage'
+import { PassedNote } from './PassedNote'
 import { RollStage } from './RollStage'
 import { useSettled } from './settled'
 import { useAction } from './useAction'
+import { useKeepPlace } from './useKeepPlace'
 import { Waiting } from './Waiting'
 import { WatchStage } from './WatchStage'
 
@@ -31,7 +37,9 @@ export function ActionPanel({ state, me, moving, children }: Props) {
   const mine = state.turnId === me.id
   const { buyer, carryOn } = useDreamNews(state, me, act)
   const { legacy, readLegacy } = useLegacyNews(state, me)
-  const stage = buyer ? 'dream' : legacy ? 'legacy' : moving ? 'moving' : state.phase
+  const opening = useOpening(state, me)
+  const { pause } = state
+  const stage = pause?.on ? 'paused' : buyer ? 'dream' : legacy ? 'legacy' : opening ? 'opening' : moving ? 'moving' : state.phase
   const key = `${state.turnNo}-${stage}-${state.card?.id ?? ''}`
   const needed = useMyMove()
   const open = openDecisions(state, me).length
@@ -41,18 +49,23 @@ export function ActionPanel({ state, me, moving, children }: Props) {
 
   useEffect(() => { content.current?.scrollTo(0, 0) }, [key, news])
 
-  // The control just used has gone, so bring keyboard users to whatever replaced it.
+  // A move may come to somebody who is nowhere on the page, so bring keyboard users to it.
   useEffect(() => {
     if (needed && document.activeElement === document.body) ref.current?.focus({ preventScroll: true })
   }, [key, needed, state.card?.taken, news, open, read, me.cash])
+  const notePlace = useKeepPlace(ref)
 
   return (
-    <section ref={ref} id={MOVE_PANEL} className={styles.panel} tabIndex={-1} aria-label={needed ? 'Your move' : 'Current move'}>
+    <section ref={ref} id={MOVE_PANEL} className={styles.panel} tabIndex={-1} onFocus={notePlace} aria-label={pause?.on ? 'Paused' : needed ? 'Your move' : 'Current move'}>
+      {pause && !pause.on && <PauseQuestion state={state} pause={pause} myId={me.id} />}
       <div ref={content} className={styles.content} data-more={more || undefined}>
+        {stage === 'paused' && pause && <Paused state={state} pause={pause} myId={me.id} />}
         {stage !== 'card' && !buyer && !legacy && missed}
-        {buyer && <DreamNews state={state} me={me} buyer={buyer} busy={busy} onCarryOn={carryOn} />}
+        {stage === 'dream' && buyer && <DreamNews state={state} me={me} buyer={buyer} busy={busy} onCarryOn={carryOn} />}
         {stage === 'legacy' && legacy && <LegacyNews legacy={legacy} me={me} onCarryOn={readLegacy} />}
+        {stage === 'opening' && opening && <OpeningStage state={state} me={me} onCarryOn={opening.carryOn} />}
         {stage === 'moving' && state.lastRoll && <MovingStage key={state.lastRoll.seq} state={state} roll={state.lastRoll} myId={me.id} />}
+        {(stage === 'roll' || stage === 'choose') && <PassedNote state={state} myId={me.id} />}
         {stage === 'roll' && mine && <RollStage key={key} me={me} state={state} act={act} busy={busy} />}
         {stage === 'choose' && mine && <ChooseStage state={state} myId={me.id} act={act} busy={busy} />}
         {(stage === 'roll' || stage === 'choose') && !mine && <WatchStage state={state} me={me} />}
@@ -60,7 +73,7 @@ export function ActionPanel({ state, me, moving, children }: Props) {
         {stage === 'card' && missed}
         {state.call && <CallVote state={state} me={me} act={act} busy={busy} />}
       </div>
-      {!moving && !((buyer || legacy) && !needed) && <Waiting state={state} myId={me.id} />}
+      {!moving && !pause?.on && !((buyer || legacy) && !needed) && <Waiting state={state} myId={me.id} />}
       {children}
     </section>
   )

@@ -12,7 +12,7 @@ import (
 func (c *fakeClient) told(words string) bool {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	return strings.Contains(strings.Join(c.heard, "\n"), words)
+	return strings.Contains(strings.Join(c.raw, "\n"), words)
 }
 
 func (c *fakeClient) evidence(id string) string {
@@ -35,6 +35,7 @@ func TestPrivateFactsReachOnlyTheirOwner(t *testing.T) {
 	code := ada.state().Code
 	third, err := m.Join(code, "Cleo", cleo)
 	must(t, err)
+	must(t, third.SetReady(true))
 	must(t, host.Start())
 	must(t, host.room.locked(func() error {
 		host.room.game.Confide(host.playerID, "suit-1", adas)

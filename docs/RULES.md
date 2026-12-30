@@ -7,6 +7,7 @@ our own; never use another game's names or copy its text.
 All money is whole pounds (integers). Prices are game values, not real quotes. 2-6 players, bots allowed (1 human + 1 bot is fine).
 
 ## Setup
+The host can start once every other person has said they are ready. Bots always are, and nobody waits for somebody who has lost their connection. A rematch asks again.
 Players pick a dream from a catalogue of 31 (shared dreams allowed), a playing piece (repeats allowed) and a colour (unique) in the lobby. On start, each gets a random profession (no duplicates
 until the deck runs out), its cash savings and its loans. A job that pays more than £4,000 a month
 starts with £1 extra in savings for each £1 above that, on the first day only: a vet has £300 more, a pilot £5,200. Turn order is random. Everyone starts at inner space 0.
@@ -304,6 +305,7 @@ who was first after players have left. When a dream is bought the buyer is told 
 has passed. From then on the goal, their points and place, and the rounds left stay in view.
 
 ## Away from the table
+- **Pausing**: anybody may ask, and the game pauses once everybody connected has agreed. Nothing moves and no clock runs until somebody resumes it, which anybody may do, or for 30 minutes at most.
 - **Dropping out**: the table waits up to 2 minutes 30 seconds in all, while anybody is there to wait, for a player who loses their connection, then 20 seconds each time they drop again. Everybody sees
   the wait counting down. After that the server makes their moves, which never spend by choice, until they are back.
 - **Coming back**: `missed` holds the turns taken for them, the offers passed on for them by name, and their cash before and after. It stays until they next roll.

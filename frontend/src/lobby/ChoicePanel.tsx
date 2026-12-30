@@ -43,6 +43,7 @@ export function ChoicePanel({ state, me }: { state: GameState; me: Player }) {
 
   return (
     <>
+      {!me.ready && <p className={styles.next}>Choose a piece and a dream, then {state.hostId === me.id ? 'start the game' : 'say you are ready'}.</p>}
       <div ref={list} role="tablist" aria-label="Your choices" className={styles.tabs} onKeyDown={onKeyDown}>
         {TABS.map((tab) => (
           <button

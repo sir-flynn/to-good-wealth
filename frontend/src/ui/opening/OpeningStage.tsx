@@ -1,0 +1,28 @@
+import { money } from '../../net/money'
+import type { GameState, Player } from '../../net/protocol'
+import { Button } from '../common/Button'
+import { ButtonRow } from '../common/ButtonRow'
+import { FactList } from '../common/FactList'
+import { dreamOf } from '../logic/progress'
+import { aJob } from '../logic/words'
+import { Stage } from '../turn/Stage'
+
+interface Props { state: GameState; me: Player; onCarryOn: () => void }
+
+/** Who a player is, what they are after and who begins, before their first turn. */
+export function OpeningStage({ state, me, onCarryOn }: Props) {
+  const [first] = state.players
+  const dream = dreamOf(state, me)
+  return (
+    <Stage title={`You are ${aJob(me.profession)}`} actions={<ButtonRow><Button primary cue="ui-confirm" onClick={onCarryOn}>Carry on</Button></ButtonRow>}>
+      <FactList
+        facts={[
+          { label: 'Your pay', value: `${money(me.salary)} a month` },
+          { label: 'Left after bills', value: `${money(me.finances.cashflow)} a month` },
+          ...(dream ? [{ label: 'Your dream', value: dream.name }] : []),
+          { label: 'Goes first', value: `${first.id === me.id ? 'You' : first.name}, drawn at random` },
+        ]}
+      />
+    </Stage>
+  )
+}

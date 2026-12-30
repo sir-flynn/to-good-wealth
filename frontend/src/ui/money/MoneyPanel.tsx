@@ -23,7 +23,7 @@ export function MoneyPanel({ state, me, open }: Props) {
         <CashNote me={me} />
       </p>
       <Runway state={state} me={me} />
-      {me.ring === 'inner' ? <GrindProgress me={me} /> : hasDream(me) && me.fame ? <FameProgress state={state} me={me} fame={me.fame} /> : <GoodLifeProgress state={state} me={me} />}
+      {me.ring === 'inner' ? <GrindProgress state={state} me={me} /> : hasDream(me) && me.fame ? <FameProgress state={state} me={me} fame={me.fame} /> : <GoodLifeProgress state={state} me={me} />}
       <div className={styles.buttons}>
         <Button onClick={() => open('statement')}>{me.ring === 'inner' ? 'Money and loans' : 'Money'}</Button>
         <Button cue="passport-page" onClick={() => open('passport')}>Passport ({stampCount(state, me)})</Button>

@@ -28,6 +28,7 @@ func (m *moments) note(t *testing.T, name string, g *Game) {
 	must(t, err)
 	var now map[string]json.RawMessage
 	must(t, json.Unmarshal(encoded, &now))
+	delete(now, "passed") // the other player's turns are missed only for the telling
 	for _, key := range hidden {
 		now[key] = json.RawMessage("[]")
 	}

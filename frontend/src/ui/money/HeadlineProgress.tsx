@@ -17,11 +17,12 @@ interface Props { state: GameState; me: Player; onShowDream: () => void }
 /** How close a player is to leaving The Grind, to their dream, or to being well thought of. */
 export function HeadlineProgress(props: Props) {
   const { me } = props
-  return <div className={styles.progress}>{me.ring === 'inner' ? <ToFreedom me={me} /> : hasDream(me) && me.fame ? <Known {...props} fame={me.fame} /> : <ToDream {...props} />}</div>
+  return <div className={styles.progress}>{me.ring === 'inner' ? <ToFreedom {...props} /> : hasDream(me) && me.fame ? <Known {...props} fame={me.fame} /> : <ToDream {...props} />}</div>
 }
 
-function ToFreedom({ me }: { me: Player }) {
+function ToFreedom({ state, me, onShowDream }: Props) {
   const { passive, expenses } = me.finances
+  const dream = dreamOf(state, me)
   return (
     <>
       <p>Leaving The Grind<Explain about="leaving The Grind">You are out once your passive income is more than your expenses. The bar shows how much of them it covers.</Explain></p>
@@ -29,6 +30,7 @@ function ToFreedom({ me }: { me: Player }) {
       <p className={hasEscaped(me) ? text.note : styles.togo}>
         {hasEscaped(me) ? 'You leave at the start of your next turn.' : `${money(expenses - passive + 1)} a month to go`}
       </p>
+      {dream && <DreamButton dream={dream} onShow={onShowDream} />}
     </>
   )
 }

@@ -19,7 +19,7 @@ import type { LayoutProps } from './props'
 /** Board on top; the current move is a sheet within reach of a thumb, above a bar of money and passport. */
 export function PortraitLayout({ state, me, moving, open }: LayoutProps) {
   // Folding the sheet lasts only for the current moment, so the next thing to decide is never hidden.
-  const moment = `${state.turnNo}-${state.phase}`
+  const moment = `${state.turnNo}-${state.phase}-${state.pause?.on ?? ''}`
   const [folded, setFolded] = useState('')
   const hidden = folded === moment
   const sheet = useRef<HTMLDivElement>(null)

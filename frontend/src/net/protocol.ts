@@ -203,6 +203,8 @@ export interface CashMove {
 }
 
 /** What happened while a player was away. It stays until they next roll. */
+export type MissedWhy = 'redundancy' | 'freshStart'
+
 export interface Missed {
   turns: number // rolls made for them
   offers: string[] // passed on for them, by title
@@ -219,6 +221,8 @@ export interface Player {
   connected: boolean
   /** Where what they own is built, 0 to 5. Dealt in turn order as the game starts, and kept when others leave. Missing in the lobby. */
   street?: number
+  /** To start, in the lobby. Missing for somebody still choosing, and in a game. Bots always are. */
+  ready?: boolean
   dreamId: DreamId
   profession: string
   ring: Ring
@@ -238,6 +242,7 @@ export interface Player {
   stamps: Stamp[]
   skipTurns: number
   rolled?: number // the last turn on which they rolled for themselves, so had read what was new
+  skipWhy?: MissedWhy // while there are turns to miss
   boostTurns: number
   /** Gifts people have yet to remember. Each halves one answer that loses 4 or more, once this player has their dream. */
   goodwill?: number
@@ -840,6 +845,16 @@ export interface GameState {
   callIn?: number // rounds until anybody may ask again
   result?: Result // once the game is over
   encore?: { rounds: number; postcard?: string } // while the table plays on after it
+  passed?: { playerId: string; why?: MissedWhy; left: number }[] // whoever missed a turn just before this one, and how many more they will
+  pause?: Pause // missing while nobody has asked for one
+}
+
+/** A pause that somebody has asked for or, once everybody who is here has agreed, one that is on. No clock runs and no move is taken during it. */
+export interface Pause {
+  byId: string
+  agreed: string[]
+  on: boolean
+  until: number // unix ms when the question lapses or, once it is on, when the game carries on by itself
 }
 
 /** The one event in a game that touches everybody. */
@@ -896,10 +911,14 @@ export type ClientMessage =
   | { type: 'rejoin'; code: string; token: string }
   | { type: 'setDream'; dreamId: DreamId }
   | { type: 'setPiece'; piece: PieceId; colour: string }
+  | { type: 'setReady'; ready: boolean } // in the lobby. The host is ready by starting
   | { type: 'addBot' }
   | { type: 'removePlayer'; playerId: string } // host, in the lobby: a bot or another person
   | { type: 'start' }
   | { type: 'rematch' } // host, phase 'over': back to the lobby with the same players
+  | { type: 'pause' } // asks for one, or agrees to one being asked for. With nobody else connected it begins at once
+  | { type: 'agreePause' } // nothing, once the question has gone
+  | { type: 'resume' } // ends a pause, or says no to one being asked for
   | { type: 'leave' }
   | GameAction
 

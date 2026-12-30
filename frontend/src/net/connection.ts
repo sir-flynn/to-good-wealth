@@ -19,6 +19,7 @@ export interface ConnectionState {
   mine: Mine | null // what only this player may see
   happened: Happening[] // what came with this state that the page has not shown. Nothing on arriving or coming back
   myId: string | null
+  newSeat: boolean // just taken, not come back to, until the lobby has seen to it
   error: string | null
   warning: string | null // from a server about to stop. Unlike an error it stays through moves and reconnections
 }
@@ -50,7 +51,7 @@ export function createConnection(set: (patch: Partial<ConnectionState>) => void)
     socket?.close()
     socket = session = greeting = null
     awaiting = seated = played = moving = false
-    set({ status: 'idle', state: null, mine: null, happened: [], myId: null, error, warning: null })
+    set({ status: 'idle', state: null, mine: null, happened: [], myId: null, newSeat: false, error, warning: null })
   }
 
   function stepAside() {
@@ -122,6 +123,7 @@ export function createConnection(set: (patch: Partial<ConnectionState>) => void)
     switch (message.type) {
       case 'joined': {
         session = { code: message.code, token: message.token, was: session?.was }
+        const newSeat = greeting !== null
         greeting = null
         awaiting = false
         shown = null
@@ -131,7 +133,7 @@ export function createConnection(set: (patch: Partial<ConnectionState>) => void)
         socket?.settle(session.code)
         showRoom(session.code)
         arriving = moving ? message.playerId : null // the last game knew them by another id
-        set({ status: 'open', error: null, ...(!moving && { myId: message.playerId }) })
+        set({ status: 'open', error: null, newSeat, ...(!moving && { myId: message.playerId }) })
         catchUp()
         break
       }

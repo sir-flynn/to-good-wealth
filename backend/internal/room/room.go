@@ -19,6 +19,8 @@ type seat struct {
 	leftAt time.Time
 	away   time.Duration // this game, while others were waiting at the table
 	gone   alarm
+	// When a pause they asked for was last turned down.
+	refused time.Time
 }
 
 // Room guards one game. Every field below mu is only touched through locked.
@@ -38,12 +40,14 @@ type Room struct {
 	turn     alarm
 	empty    alarm
 	idle     alarm
+	pausing  alarm // ends a pause, or the asking for one
+	pausedAt time.Time
 	shown    pacer
 	later    alarm // shows what was held back
 	occupied bool
 
 	// Readable without the lock, so that rooms can be compared.
-	emptySince atomic.Int64 // when the last person disconnected, in unix milliseconds; 0 while anybody is here
+	emptySince atomic.Int64 // when the last person disconnected, in unix milliseconds; 0 while anybody is here, or during a pause
 	playing    atomic.Bool  // between the lobby and the end of the game
 }
 
@@ -78,17 +82,21 @@ func (r *Room) locked(fn func() error) (err error) {
 // commit follows every change: it resets the clocks and shows everyone the new state.
 func (r *Room) commit() {
 	state := r.game.State()
+	r.watchPause(state)
 	r.watchSeats(state)
 	r.scheduleTurn(state)
 	r.show()
 }
 
-type choices struct{ dream, piece, colour string }
+type choices struct {
+	dream, piece, colour string
+	ready                bool
+}
 
 func (r *Room) choicesOf(playerID string) choices {
 	players := r.game.State().Players
 	if i := slices.IndexFunc(players, func(p *game.Player) bool { return p.ID == playerID }); i >= 0 {
-		return choices{players[i].DreamID, players[i].Piece, players[i].Colour}
+		return choices{players[i].DreamID, players[i].Piece, players[i].Colour, players[i].Ready}
 	}
 	return choices{}
 }
@@ -109,6 +117,7 @@ func (r *Room) close() {
 	r.turn.disarm()
 	r.empty.disarm()
 	r.idle.disarm()
+	r.pausing.disarm()
 	r.later.disarm()
 	for _, s := range r.seats {
 		s.gone.disarm()

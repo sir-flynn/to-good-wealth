@@ -10,6 +10,8 @@
 
 .button {
   position: relative;
+  display: inline-grid;
+  place-items: center;
   width: 20px;
   height: 20px;
   padding: 0;
@@ -17,8 +19,7 @@
   border-radius: 50%;
   background: none;
   color: var(--soft);
-  font: 600 12px/1 inherit;
-  font-size: 12px;
+  font: 600 12px/1 var(--albert);
   cursor: help;
 }
 
@@ -37,10 +38,12 @@
 
 .bubble {
   position: absolute;
-  z-index: 2;
+  z-index: 4; /* over the tabs of a sheet, which stay in view above what passes beneath them */
   top: 100%;
   left: 0;
-  right: 0;
+  right: 0; /* for a column at the right-hand edge, which lets go of the left */
+  width: 100%;
+  min-width: 240px; /* where the column is too narrow to read in */
   padding: 10px 14px;
   background: var(--plaster);
   color: var(--dusk);

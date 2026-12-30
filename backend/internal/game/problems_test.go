@@ -362,6 +362,11 @@ func TestALieInTheLastRoundIsNotFree(t *testing.T) {
 	g.finish()
 	equal(t, "it came out", p.Fame.Reputation, before-16)
 	equal(t, "in the news", p.Fame.News.Text, "Somebody has found the slide.")
+	if !slices.ContainsFunc(g.state.Log, func(e LogEntry) bool {
+		return strings.Contains(e.Text, p.Name+" is in the news, and was told: “Somebody has found the slide.” Reputation -16")
+	}) {
+		t.Error("the others were not told what the news was")
+	}
 	equal(t, "and where from", p.Fame.News.About, "Nobody can check in")
 	equal(t, "as the game ended", p.Fame.News.Last, true)
 	i := slices.IndexFunc(g.state.Scores, func(s Score) bool { return s.PlayerID == p.ID })

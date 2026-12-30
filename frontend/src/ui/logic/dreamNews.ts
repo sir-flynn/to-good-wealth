@@ -90,12 +90,17 @@ function nextStep(state: GameState, me: Player, turns: number): Fact[] {
   return me.ring === 'inner' ? [...leaving(state, me, worth, turns), newStamp(worth, turns)] : dreamToCome(state, me, worth, turns)
 }
 
+/** Nobody has a reputation before their dream, so a number that appears from nowhere needs a word about it. */
+function newlyKnown({ name, fame }: Player): Fact[] {
+  return fame?.past.length === 0 ? [{ figure: `${fame.reputation}`, words: `of those are the reputation ${name} starts with.` }] : []
+}
+
 /** For everybody else: who is ahead, what they can still do about it, and how long there is. */
 export function forTheRest(state: GameState, me: Player, buyer: Player): Fact[] {
   const [mine, theirs] = [scoreOf(state, me.id), scoreOf(state, buyer.id)]
   const turns = turnsLeft(state, me)
   return [
-    ...(mine && theirs ? [{ figure: `${theirs.total}`, words: `points for ${buyer.name}. You have ${mine.total}, ${placeOf(state, me.id)}.` }] : []),
+    ...(mine && theirs ? [{ figure: `${theirs.total}`, words: `points for ${buyer.name}. You have ${mine.total}, ${placeOf(state, me.id)}.` }, ...newlyKnown(buyer)] : []),
     ...nextStep(state, me, turns),
     ...timeLeft(state, me),
   ]

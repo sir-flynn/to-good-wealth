@@ -9,7 +9,7 @@ export function Tools({ open }: { open: OpenPanel }) {
     <div className={styles.tools}>
       <IconButton icon="help" label="How to play" onClick={() => open('help')} />
       <MuteButton />
-      <SettingsButton />
+      <SettingsButton inGame />
     </div>
   )
 }

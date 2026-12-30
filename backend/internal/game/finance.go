@@ -166,7 +166,7 @@ func (g *Game) freshStartIfSunk(p *Player) {
 	p.settleBank()
 	p.pay(fresh.Cash-p.Cash, "Fresh start")
 	p.Pension.Rate = 0 // the pot itself is locked, so it is safe
-	p.SkipTurns = turnsMissed
+	p.SkipTurns, p.SkipWhy = turnsMissed, missesFreshStart
 	p.habits = habits{freshStart: true}
 	p.refresh()
 	if throw := g.throwBy(p); throw != nil {

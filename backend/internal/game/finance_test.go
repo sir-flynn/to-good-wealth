@@ -120,16 +120,25 @@ func TestBabyAndRedundancy(t *testing.T) {
 	g.moveInner(p, 1)
 	equal(t, "cash", p.Cash, 2_700)
 	other := after(g, p)
+	equal(t, "why", p.SkipWhy, missesRedundancy)
 	do(t, g, p, Action{Type: "done"})
-	for range 2 {
+	equal(t, "nobody passed over yet", len(g.state.Passed), 0)
+	for left := range 2 {
 		equal(t, "other player goes again", g.state.TurnID, other.ID)
+		if left > 0 {
+			equal(t, "passed over", g.state.Passed[0], Passed{p.ID, missesRedundancy, 2 - left})
+		}
 		g.show(other, Card{Kind: kindBill})
 		do(t, g, other, Action{Type: "done"})
 	}
 	equal(t, "then back", g.state.TurnID, other.ID)
+	equal(t, "the last one missed", g.state.Passed[0], Passed{p.ID, missesRedundancy, 0})
+	equal(t, "nothing left to explain", p.SkipWhy, "")
+	equal(t, "the log says why", g.state.Log[len(g.state.Log)-1].Text, p.Name+" misses a turn after being made redundant.")
 	g.show(other, Card{Kind: kindBill})
 	do(t, g, other, Action{Type: "done"})
 	equal(t, "back after two", g.state.TurnID, p.ID)
+	equal(t, "nobody passed over any more", len(g.state.Passed), 0)
 }
 
 // landOn throws for the current player, trying seeds until the die shows a one and carries them to a space of this kind.

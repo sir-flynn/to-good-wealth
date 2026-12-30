@@ -1,4 +1,4 @@
-import type { FC } from 'react'
+import { useId, type FC } from 'react'
 import type { GameState, Player } from '../../net/protocol'
 import { DreamDecision } from '../affairs/DreamDecision'
 import { DoorDecision } from '../closing/DoorDecision'
@@ -23,13 +23,17 @@ const LINES: Record<DecisionKind, FC<DecisionProps>> = {
 /** Everything a player may settle before rolling, short enough to stay in view together. */
 export function Decisions(props: DecisionProps) {
   const kinds = openDecisions(props.state, props.me)
+  const title = useId()
   if (kinds.length === 0) return null
   return (
-    <ul className={styles.list} aria-label="Before you roll">
-      {kinds.map((kind) => {
-        const Line = LINES[kind]
-        return <Line key={kind} {...props} />
-      })}
-    </ul>
+    <div>
+      <h3 id={title} className={styles.title}>Before you roll, you can settle:</h3>
+      <ul className={styles.list} aria-labelledby={title}>
+        {kinds.map((kind) => {
+          const Line = LINES[kind]
+          return <Line key={kind} {...props} />
+        })}
+      </ul>
+    </div>
   )
 }

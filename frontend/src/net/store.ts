@@ -14,6 +14,7 @@ export const useGame = create<GameStore>((set) => ({
   mine: null,
   happened: [],
   myId: null,
+  newSeat: false,
   error: null,
   warning: null,
   send: (message) => connection.send(message),

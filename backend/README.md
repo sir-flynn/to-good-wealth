@@ -41,9 +41,14 @@ STATIC_DIR=../frontend/dist go run ./cmd/server
   `deadline` covers humans only. A result that comes late (a haggle, a check, a reveal, or an answer in public or while famous) extends it, once
   each, so that there are at least 30 s to read it.
 - What came of a bot's answer, in public or while famous, stays up for 4 s, or 2.5 s with three or more bots. Its other moves follow on sooner.
-- A room with nobody connected pauses and keeps its seats, then closes after 10 minutes, or after an hour in which no human does
+- Anybody may ask for a pause (`room/pause.go`). It begins once every connected person has agreed, and until then the game goes on. Bots and
+  anybody disconnected have no say. It stops every clock and every automatic move, and what was being waited for has as long left afterwards as it had
+  before. Anybody may end it, and it ends by itself after 30 minutes. An empty room is kept until then, and only then starts its 10 minutes. Nobody
+  answering within a minute counts as no, and somebody turned down has to wait two minutes to ask again.
+- A room with nobody connected stops and keeps its seats, then closes after 10 minutes, or after an hour in which no human does
   anything. When every room is taken, the lobby or finished game abandoned longest (at least a minute) makes way for a new one.
   While somebody is connected, a player missing from the lobby for a minute loses their seat.
+- The host cannot start while somebody connected has yet to say they are ready.
 - The host can take anybody out of the lobby. A name already at the table gets a number.
 - If the host is away when a game ends, any player still connected may call the rematch.
 - Close codes: `4001` the same player connected elsewhere, `4002` the room closed, `4003` removed by the host, `4004` left as

@@ -1,5 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import { audio } from '../audio'
+import { useGame } from '../net/store'
+import { TableChoices } from '../ui/players/TableChoices'
 import { TurnBar } from '../ui/turn/TurnBar'
 import { NowPlaying } from './NowPlaying'
 import { QualityChoice } from './QualityChoice'
@@ -8,9 +10,10 @@ import { Switch } from './Switch'
 import { Volume } from './Volume'
 import styles from './Settings.module.css'
 
-export function SettingsDialog({ onClose }: { onClose(): void }) {
+export function SettingsDialog({ inGame, onClose }: { inGame?: boolean; onClose(): void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const { sky, weather, reducedMotion, master, music, musicOn, ambience, effects, muted, set } = useSettings()
+  const { state, myId } = useGame()
 
   // A layout effect, so it closes while still in the page and focus returns to the button.
   useLayoutEffect(() => {
@@ -72,6 +75,12 @@ export function SettingsDialog({ onClose }: { onClose(): void }) {
               onChange={(on) => set({ reducedMotion: on })}
             />
           </fieldset>
+          {inGame && state && myId && (
+            <fieldset className={styles.group}>
+              <legend>This game</legend>
+              <TableChoices state={state} myId={myId} onClose={onClose} />
+            </fieldset>
+          )}
         </div>
         <TurnBar onClose={onClose} />
       </div>

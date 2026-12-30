@@ -9,7 +9,7 @@ export function PartnerDecision({ state, me, act, busy }: DecisionProps) {
   if (!partner) return null
   const { name, job, clues } = partner
   return (
-    <Decision title={`Seeing ${name}, ${withArticle(job)}`} detail={`${plural(clues.length, 'thing')} noticed. Marry, part or wait.`} sheet={`You and ${name}`}>
+    <Decision title={`You are seeing ${name}, ${withArticle(job)}`} detail={`${plural(clues.length, 'thing')} noticed. Marry, part or wait.`} sheet={`You and ${name}`}>
       <PartnerChoice state={state} me={me} partner={partner} act={act} busy={busy} />
     </Decision>
   )

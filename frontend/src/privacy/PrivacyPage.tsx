@@ -31,7 +31,8 @@ export function PrivacyPage() {
       <p>
         The nickname you type, your choices and your moves are held in our server’s memory and shown to everyone in the same
         game. They are never saved to a database. The game is deleted when every person has left it, within ten minutes of the
-        last one disconnecting, or after an hour in which nobody does anything.
+        last one disconnecting (or of the end of a pause, which lasts half an hour at most), or after an hour in which nobody does
+        anything.
       </p>
 
       <h2>Your IP address</h2>
@@ -50,7 +51,7 @@ export function PrivacyPage() {
       <h2>In your browser</h2>
       <p>These stay on your device until you clear this site’s data:</p>
       <ul className={styles.list}>
-        <li>your last nickname, playing piece and colour</li>
+        <li>your last nickname, playing piece, colour and dream</li>
         <li>your sound and display settings</li>
         <li>the codes and keys to your last few seats, so you can return to a game</li>
         <li>any seat you are giving up, until the server has heard</li>
