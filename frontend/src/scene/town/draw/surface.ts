@@ -47,7 +47,7 @@ else if(${is('slate')}||${is('tile')}||${is('thatch')}){
 else if(${is('boards')}){
   float w=!rows&&vD.x>0.?vD.x:.24;float q=(!rows&&vD.y>.5?vQ.x:vQ.y)/w;float a=px/w;float near=clamp(1.3-a*1.3,0.,1.);float c=fract(q);col*=mix(.9,.8+.3*h1(floor(q)+3.),near)*(1.-.5*near*line(min(c,1.-c),.07,a+.02));col*=.88+.2*n2(vec2(vQ.x*.6,vQ.y*3.));tRough=.85;}
 else if(${is('paving')}){vec2 z=vQ/vec2(1.1,.8);z.x+=.5*mod(floor(z.y),2.);float j=line(edge(fract(z),vec2(1.1,.8)),.03,px+.02)*clamp(1.25-px*2.2,0.,1.);col*=(.84+.28*h2(floor(z)))*(1.-.35*j);tRough=.85;}
-else if(${is('water')}){float w=n2(vL.xz*2.+uClock*.35)+n2(vL.xz*3.7-uClock*.27);col=mix(vec3(.05,.07,.13),vec3(.62,.5,.62),smoothstep(.7,1.5,w)*.5);tRough=.08;}
+else if(${is('water')}){float w=n2(vL.xz*2.+uClock*.35)+n2(vL.xz*3.7-uClock*.27);col=mix(vec3(.05,.07,.13),vec3(.62,.5,.62),smoothstep(.4,1.7,w)*.3);tRough=.08;}
 else if(${is('ground')}){ // meadow, lawn, bare earth, flagstones and setts, from the picture of the plan
   vec4 g=textureGrad(uPaint,plan(vL.xz),gx,gy);float near=clamp(1.25-px*2.2,0.,1.);float m=n2(vL.xz*.22),q=n2(vL.xz*1.7),w=n2(vL.xz*7.);
   // sand by the water, with tufts at its edge, and wet where the sea reaches it
@@ -125,7 +125,7 @@ export const SHADE = `
 { vec3 n=normalize(vNL)*(gl_FrontFacing?1.:-1.);vec3 p=vL+n*.45;float s=1.;int kind=int(vInk.w*255.+.5);
 #if STEPS > 0
   float t=.45;bool far=tFar>.2;float wall=1.-smoothstep(.3,.7,abs(n.y));
-  for(int i=0;i<STEPS;i++){if(far&&i>4)break;vec3 q=p+uSun*t;float over=textureLod(uMap,plan(q.xz),clamp(log2(t*.4*GRAIN),.7*wall,2.8)).r*${TALL.toFixed(1)}-q.y;float edge=(.55+t*.17)*(1.+wall*.8);s=min(s,1.-smoothstep(-.35*edge,edge,over));t*=far?2.3:STRIDE;}
+  for(int i=0;i<STEPS;i++){if(far&&i>4)break;vec3 q=p+uSun*t;float over=textureLod(uMap,plan(q.xz),clamp(log2(t*.4*GRAIN),.7*wall,4.2)).r*${TALL.toFixed(1)}-q.y;float edge=(.55+t*.17)*(1.+wall*.8);s=min(s,1.-smoothstep(-.35*edge,edge,over));t*=far?2.3:STRIDE;}
 #endif
   tShade=s;
   vec2 z=plan(vL.xz+n.xz*1.6);vec4 lo=textureLod(uMap,z,3.6+LEVEL),hi=textureLod(uMap,z,5.2+LEVEL);float land=textureLod(uMap,plan(vL.xz),0.).b*${TALL.toFixed(1)};

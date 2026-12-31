@@ -21,10 +21,10 @@ export const plotAt = (i: number): Spot => [((i % ACROSS) - (ACROSS - 1) / 2) * 
 export function cardBags(names: string[], character: Character, look: number, colour: string, { least, step }: Pick<Detail, 'least' | 'step'>) {
   const shore: Spot[] = [[-38, -40], [38, -40], [38, 33], [-38, 33]]
   const plan: Plan = {
-    character, name: 'cards', shores: [{ line: shore, stone: shore.map(() => true) }], ground: () => 1, streets: [], squares: [], lawns: [], blocks: [], folk: [], old: [], works: {}, lamps: [], trees: [], boats: [], piers: [], bridges: [],
+    character, name: 'cards', shores: [{ line: shore, stone: shore.map(() => true) }], ground: () => 1.9, streets: [], squares: [], lawns: [], blocks: [], folk: [], old: [], works: {}, lamps: [], trees: [], boats: [], piers: [], bridges: [],
     home: null!, office: null!, landmark: null!, flag: [0, 0], stalls: [],
   }
-  for (let row = 0; row < 3; row++) plan.squares.push({ edge: [[-36, row * DEEP - DEEP + 0.4], [36, row * DEEP - DEEP + 0.4], [36, row * DEEP - DEEP + 5.4], [-36, row * DEEP - DEEP + 5.4]], from: 'hamlet' })
+  for (let row = 0; row < 3; row++) plan.squares.push({ edge: [[-36, row * DEEP - DEEP + 0.4], [36, row * DEEP - DEEP + 0.4], [36, row * DEEP - DEEP + (row < 2 ? 5.4 : 9)], [-36, row * DEEP - DEEP + (row < 2 ? 5.4 : 9)]], from: 'hamlet' })
   const style = styleOf(character, look)
   const land = new Bag(least)
   layLand(land, plan, { step, colour: grass(look, ...style.greens, style.sand), stone: style.stone, rocks: 0 }, dice(look))
@@ -32,7 +32,7 @@ export function cardBags(names: string[], character: Character, look: number, co
     const bag = new Bag(least)
     const [x, z] = plotAt(i)
     const building = buildingFor({ name, class: '', kind: 'property' })
-    bag.at(x, 1.02, z, 0, () => {
+    bag.at(x, 1.92, z, 0, () => {
       const [wide, deep] = [building.deal === 'small' ? 11.4 : 14.4, 11.6]
       level(bag, { wide, deep, foot: 0, bow: 0 }, style)
       drawBuilding(bag, { r: dice(chance(look, name)), style, colour, wide, deep, foot: 0.4, taller: 0, party: [false, false], building: { stage: 0, level: 0, runDown: false, works: null, garden: [] } }, { ...building, name })

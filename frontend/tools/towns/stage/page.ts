@@ -50,7 +50,7 @@ async function put({ mesh, heights, paints }: DrawnTown, [x, z]: [number, number
 
 window.stand = async ({ towns = [], cards, grey = false, board = false }) => {
   scene.remove(standing)
-  standing.traverse((part) => { if (part instanceof Mesh) { part.geometry.dispose(); (part.material as MeshStandardMaterial).dispose() } })
+  standing.traverse((part) => { if (part instanceof Mesh) { part.geometry.dispose(); for (const each of [part.material].flat()) each.dispose() } })
   standing = new Group()
   scene.add(standing)
   if (board) standing.add(await raiseBoard())
