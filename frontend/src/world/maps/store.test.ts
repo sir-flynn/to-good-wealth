@@ -180,3 +180,17 @@ it('leaves nothing behind when it is put away, even in the middle of fetching', 
   expect(gone.sort()).toEqual(['isle-1-fine.bin', 'world-fine.bin'])
   expect(store.bytes).toBe(0)
 })
+
+it('fetches the whole world alone for the globe, and once for everybody', async () => {
+  const { store, names } = setUp()
+  const [first, second] = await Promise.all([store.whole(forEver()), store.whole(forEver())])
+  expect(names()).toEqual(['world-fine.bin'])
+  expect(first.entry).toMatchObject({ id: 'world', level: 0, detail: 'fine' })
+  expect(second.map).toBe(first.map)
+  await store.prepare('isle', forEver())
+  expect(names().filter((name) => name === 'world-fine.bin')).toHaveLength(1)
+})
+
+it('says so when there is no map of the whole world', async () => {
+  await expect(setUp(emptyCatalogue).store.whole(forEver())).rejects.toThrow('no map of the whole world')
+})

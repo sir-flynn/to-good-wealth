@@ -17,6 +17,8 @@ export interface MapStore {
   ready(id: string): 'no' | 'part' | 'yes'
   /** Fetches what a place still lacks. Rejects if a file of it cannot be had, or is not in this build. */
   prepare(id: string, signal: AbortSignal): Promise<void>
+  /** The map of the whole world alone, fetched if it is not here yet. Rejects as `prepare` does. */
+  whole(signal: AbortSignal): Promise<{ entry: MapEntry; map: LoadedMap }>
   /** Null for a place that is not in this build. */
   place(id: string): PlaceMaps | null
   /** Bytes on the graphics card. */
@@ -143,6 +145,12 @@ export function createMapStore({ detail, unpacker, uploader, files = catalogue }
         throw error
       }
       use(found)
+    },
+    async whole(signal) {
+      const entry = files.maps.find((map) => map.level === 0 && map.detail === detail)
+      if (!entry) throw new Error('There is no map of the whole world')
+      await load(entry, signal)
+      return { entry, map: maps.get(entry.file)!.thing }
     },
     place(id) {
       const found = filesFor(id, detail, files)

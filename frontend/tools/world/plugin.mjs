@@ -5,6 +5,7 @@ import { checkFile, readLock } from './check.mjs'
 import { HERE } from './fetch.mjs'
 
 const NAME = 'virtual:world-files'
+const THERE = 'virtual:world-there'
 const FOLDER = 'assets/world'
 
 /** Everything the page may know of a file before it asks for it. */
@@ -37,10 +38,12 @@ export function world({ folder = resolve(process.env.WORLD_DIR || HERE) } = {}) 
     configResolved(config) {
       out = resolve(config.root, config.build.outDir)
     },
-    resolveId: (id) => (id === NAME ? `\0${NAME}` : undefined),
+    resolveId: (id) => ([NAME, THERE].includes(id) ? `\0${id}` : undefined),
     load(id) {
-      if (id !== `\0${NAME}`) return
-      return `export default ${JSON.stringify(listWorld(folder, readLock()))}`
+      if (id !== `\0${NAME}` && id !== `\0${THERE}`) return
+      const list = listWorld(folder, readLock())
+      const whole = (detail) => list.maps.some((map) => map.level === 0 && map.detail === detail)
+      return `export default ${JSON.stringify(id.endsWith(NAME) ? list : { fine: whole('fine'), light: whole('light') })}`
     },
     configureServer(server) {
       server.middlewares.use(`/${FOLDER}/`, (request, response) => {

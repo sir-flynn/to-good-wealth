@@ -51,6 +51,16 @@ it('has an empty list and serves nothing when there are no maps', async () => {
   }
 })
 
+it('tells the board only whether there is a map of the whole world', async () => {
+  const there = async (folder) => (await world({ folder }).load('\0virtual:world-there')).replace('export default ', '')
+  expect(JSON.parse(await there(maps))).toEqual({ fine: false, light: false })
+  put(place())
+  const { maps: listed } = listWorld(maps, readLock())
+  const whole = (detail) => listed.some((map) => map.level === 0 && map.detail === detail)
+  expect(whole('fine') || whole('light')).toBe(true)
+  expect(JSON.parse(await there(maps))).toEqual({ fine: whole('fine'), light: whole('light') })
+})
+
 it('will not build with a map that has been changed', async () => {
   const [{ name, bytes }] = place()
   bytes[bytes.length - 1] ^= 1
