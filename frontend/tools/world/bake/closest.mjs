@@ -1,4 +1,5 @@
 // The nearest map: the streets, roofs, greens and trees of a place laid over the picture from space, and its lamps lit.
+import { fromEarth } from '../../../src/world/maps/where.ts'
 import { drawn, penFor } from './drawing.mjs'
 import { LIGHT, clamp, hills, soft } from './fields.mjs'
 
@@ -13,6 +14,9 @@ const ROAD = { made: '#5f5a56', edge: '#7d7a70', track: '#a3937f' }
 const ROOF = '#6b6664'
 const ROOFED = 0.5 // the picture from space keeps half of each roof's own colour
 const TREE = [0x3a, 0x46, 0x26].map((value) => LIGHT[value])
+
+/** Whether a spot on the earth is far enough from every private home to be told of. */
+export const clearOf = (homes) => (lat, lng) => homes.every((home) => Math.hypot(...fromEarth({ ...home, turn: 0 }, lat, lng)) >= HUSH)
 
 const hushed = (homes, x, z) => homes.some(([hx, hz]) => Math.hypot(hx - x, hz - z) < HUSH)
 

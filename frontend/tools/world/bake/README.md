@@ -35,6 +35,16 @@ Each map takes its light from the finished one round it, so make them from the w
 | `on` | The nearest of its maps, chosen by `plan` |
 | `home` | Somebody's private home. See below |
 
+A map may carry a few words too. `picture` names another picture for it, such as `marble` where the usual one shows seams from high up. `mend` paints over cloud with the green beside it. `cloudy` is the share of cloud to let pass. `kept` marks a map that was made elsewhere.
+
+## What stops it
+
+A blank tile, cloud, a picture of the wrong size, a source or a survey of heights that nobody has approved, a pin with no such name near it in OpenStreetMap, and a place on the private list.
+
+## OpenStreetMap's share
+
+`archive` also writes `<name>-openstreetmap.json.gz`: everything that the nearest maps were drawn from. Its licence asks that it be offered wherever the archive is published.
+
 ## Private homes
 
 A place marked `home` has its position to three decimal places and nothing about what it was found by. It gets the ground and the picture from space, as the maps have them, and nothing finer. No outline, tree or neighbour is drawn within 500 metres of it, on its own maps or on anybody else's. Never write its real name or address here, in a commit or in a credit.

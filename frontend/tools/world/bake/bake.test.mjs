@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { fromEarth, toEarth } from '../../../src/world/maps/where.ts'
-import { withoutHomes } from './closest.mjs'
+import { clearOf, withoutHomes } from './closest.mjs'
 import { KIND, coverAddress } from './cover.mjs'
 import { mendClouds } from './clouds.mjs'
 import { dayIn } from './extracts.mjs'
@@ -81,6 +81,11 @@ it('draws nothing near a private home, its neighbours included', () => {
   const left = withoutHomes(found, [[0, 0]])
   expect(left.buildings.map(({ ring: [x] }) => x)).toEqual([900])
   expect([left.water.length, left.areas.pool.length, left.lines.length, left.hedges.length, left.trees.length]).toEqual([0, 1, 0, 0, 0])
+})
+
+it('tells what is far from a private home from what is beside it, as homes stand in the list', () => {
+  const clear = clearOf([{ lat: 1.235, lng: 2.346, home: true }])
+  expect([clear(1.236, 2.346), clear(1.245, 2.346), clear(56, -3)]).toEqual([false, true, true])
 })
 
 it('asks only listed servers, over HTTPS, and gives up on what is too large or never comes', async () => {

@@ -14,8 +14,7 @@ import { open } from '../../../src/world/maps/pack.ts'
 import { APPROVED } from '../sources.mjs'
 import { named, writeArchive } from '../pack.mjs'
 import { gzipSync } from 'node:zlib'
-import { fromEarth } from '../../../src/world/maps/where.ts'
-import { HUSH } from './closest.mjs'
+import { clearOf } from './closest.mjs'
 import { offered } from './osm.mjs'
 import { pinFaults } from './faults.mjs'
 import { gather } from './gather.mjs'
@@ -175,7 +174,7 @@ async function archive() {
   const { name, bytes, sha256 } = writeArchive({ name: values.name ?? stop('Say which with --name'), files, folder: shelf.root, read: { all: today } })
   const homes = list.sites.filter(({ home }) => home)
   const drawnFrom = {}
-  for (const map of mapsOf(chosen).filter(({ level, plain }) => level === 6 && !plain)) drawnFrom[map.id] = offered(await shelf.words(map.id, 'osm', missing), (lat, lng) => homes.every((home) => Math.hypot(...fromEarth(home, lat, lng)) >= HUSH))
+  for (const map of mapsOf(chosen).filter(({ level, plain }) => level === 6 && !plain)) drawnFrom[map.id] = offered(await shelf.words(map.id, 'osm', missing), clearOf(homes))
   writeFileSync(join(shelf.root, name.replace(/\.tar$/, '-openstreetmap.json.gz')), gzipSync(JSON.stringify(drawnFrom)))
   console.log(`${name}: ${files.length} files, ${bytes} bytes, ${sha256}`)
 }
