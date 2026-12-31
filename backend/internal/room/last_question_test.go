@@ -1,6 +1,7 @@
 package room
 
 import (
+	"slices"
 	"testing"
 	"testing/synctest"
 	"time"
@@ -71,8 +72,8 @@ func TestTheLastQuestionWaitsForEverybodyAndForNobodyTooLong(t *testing.T) {
 			if !game.IsLastQuestion(s) || len(s.Waiting) != len(want) {
 				t.Fatalf("after %v: %s, waiting for %v", after, s.Phase, s.Waiting)
 			}
-			for i, w := range want {
-				if s.Waiting[i] != w.playerID {
+			for _, w := range want { // in whatever order they were seated
+				if !slices.Contains(s.Waiting, w.playerID) {
 					t.Fatalf("after %v the table waits for %v", after, s.Waiting)
 				}
 			}
