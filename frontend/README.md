@@ -12,6 +12,7 @@ npm run smoke      # plays a shortened game in Chromium against the Go server; n
 npm run build -- --manifest && npm run budget    # fails when the code that comes with the board has grown too much; see tools/budget.mjs
 npm run measure    # how quickly the board appears on this machine, and what it costs to draw; tools/measure.mjs says how to compare two builds
 npm run textures   # repaints src/scene/textures after a change to tools/textures (tools/textures/finest is for Ultra)
+npm run world -- --from <folder>    # unpacks the maps of real places into .world; see The world
 npm run build      # into dist/, which the Go server serves when STATIC_DIR points at it
 ```
 
@@ -23,8 +24,10 @@ npm run build      # into dist/, which the Go server serves when STATIC_DIR poin
 | `src/privacy` | The page at `/privacy`. Change its words whenever what the game keeps, in the browser or on the server, changes. |
 | `src/ui` | Design tokens, the logo and everything drawn over the board in a game. |
 | `src/scene`, `src/environment`, `src/models`, `src/pieces` | The board, sky and weather, buildings and playing pieces. |
+| `src/world` | What it takes to fly from the globe to a real place. Fetched by itself, and never before the board is drawn. |
+| `world` | The list of map archives, with their sources and hashes, and an invented land for the tests. |
 | `src/audio`, `src/settings` | Sound, and what a player can adjust. |
-| `tools` | The smoke test, the limits on download size, the measuring of speed, and the painters behind the board's textures and the lobby's dream pictures. |
+| `tools` | The smoke test, the limits on download size, the world's maps, the measuring of speed, and the painters behind the board's textures and the lobby's dream pictures. |
 
 ## Dreams
 
@@ -51,6 +54,28 @@ Shared parts are in `src/models/kit`, in folders named after what they make. Sev
 finished dream uses would change the dream. A new model starts with these: `people/person` for people (`silhouette` far off, `jointed` for a pose in
 metres, `crew` aboard a boat), `plants/sprays` for trees and bushes, `placing/placed` with `stand` to set a part down, and `turned/creased` for
 anything round. The basic tools under them (boxes, limbs, noise, the palette) are in `src/models/sculpt`.
+
+## The world
+
+Maps of real places are other people's work, so they are not in git and nothing here depends on them: with none, the game is as it was. They
+come in archives listed in `world/world.lock.json`, each on terms of its own ([LICENSE-MAPS.md](../LICENSE-MAPS.md)). None has been published
+yet. Somebody who has the archives unpacks them once in each checkout, and then `npm run dev` and `npm run build` find them:
+
+```sh
+npm run world -- --from <folder of archives>
+npm run world:trial    # unpacks the invented land in Chromium, from the real server; -- --maps .world for the real maps
+npm run world:guard    # fails if map or survey data has got into git
+```
+
+- **A release holds only what has been published.** `.github/scripts/bundle.sh` fetches it afresh and never looks in `.world`.
+- **`src/world/maps`**: `catalogue` knows which files are there, `store` fetches, shares, keeps and lets go of them, `mapWorker` unpacks away from
+  the page, and `upload` and `squeeze` hand them to the graphics card a little at a time. `WORLD_DIR` stands in for `.world`.
+- **A new source** is added to `tools/world/sources.mjs` once its terms have been read, and to LICENSE-MAPS.md.
+
+## Towns
+
+`src/scene/town/describe.ts` works out a player's whole town from the game's seed and what everybody can see that they own. Every browser does so
+for itself, so it uses whole numbers alone (`chance.ts`), and `npm run towns:engines` checks that all of them agree. Nothing draws it yet.
 
 ## Graphics levels
 

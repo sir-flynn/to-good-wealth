@@ -11,6 +11,10 @@
     "smoke": "node tools/smoke.mjs",
     "budget": "node tools/budget.mjs",
     "measure": "node tools/measure.mjs",
+    "towns:engines": "node tools/towns/engines.mjs",
+    "world": "node tools/world/fetch.mjs",
+    "world:guard": "node tools/world/guard.mjs",
+    "world:trial": "node tools/world/trial.mjs",
     "textures": "node tools/textures/paint.mjs"
   },
   "dependencies": {

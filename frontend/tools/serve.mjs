@@ -34,10 +34,10 @@ const freePort = () => new Promise((resolve) => {
   })
 })
 
-/** Builds the page into a folder in `work` and returns where. */
-export function buildPage(work) {
+/** Builds the page into a folder in `work` and returns where. `maps` is the folder of the world's maps, in place of the usual one. */
+export function buildPage(work, maps) {
   const page = join(work, 'dist')
-  execFileSync('node', [join('node_modules', 'vite', 'bin', 'vite.js'), 'build', '--logLevel', 'warn', '--outDir', page], { cwd: frontend, stdio: 'inherit' })
+  execFileSync('node', [join('node_modules', 'vite', 'bin', 'vite.js'), 'build', '--logLevel', 'warn', '--outDir', page], { cwd: frontend, stdio: 'inherit', env: { ...process.env, ...(maps && { WORLD_DIR: maps }) } })
   return page
 }
 

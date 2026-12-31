@@ -3,12 +3,15 @@
 // Two people join by link, one is called back from the rules when their turn comes, and both buy their dreams and answer the press. Both see how it ended. One wins and leaves, the other reloads, and is still able to start again.
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
 import { chromium } from 'playwright'
 import { buildPage, frontend, startServer, until, workFolder } from './serve.mjs'
 
 const PATIENCE = 30_000
 const PRESS_PATIENCE = 5_000 // a button must be seen to stay still for two pictures, and without a graphics card each can take a second
 const GAME_PATIENCE = 120_000 // a whole game or the whole reel, drawn without a graphics card, on a machine that may be busy
+const WORLD = /\/assets\/(world\/|Towns-)/ // the maps, and the code of the towns
 const work = workFolder('tgw-smoke-')
 
 /** Somebody at the table: a browser of their own, and the latest state the server sent them. */
@@ -17,7 +20,8 @@ async function sitDown(browser, name, viewport) {
   await context.addInitScript(() => localStorage.setItem('tgw-settings', JSON.stringify({ state: { quality: 'low', muted: true }, version: 0 })))
   const page = await context.newPage()
   page.setDefaultTimeout(PATIENCE)
-  const person = { name, page, state: null, id: null, problems: [] }
+  const person = { name, page, state: null, id: null, problems: [], world: [] }
+  page.on('request', (request) => { if (WORLD.test(request.url())) person.world.push(request.url()) })
   page.on('pageerror', (error) => person.problems.push(error.message))
   page.on('console', (message) => { if (message.type() === 'error') person.problems.push(message.text().slice(0, 300)) })
   page.on('websocket', (socket) => socket.on('framereceived', ({ payload }) => {
@@ -181,6 +185,7 @@ async function watchReel(browser, url) {
   await button(eve, 'Create a game').click()
   await until(() => eve.state?.phase === 'lobby', 'a lobby after the reel')
   assert.deepEqual(problems, [], "Eve's console")
+  assert.deepEqual(eve.world, [], 'The reel fetched a map')
   await page.context().close()
 }
 
@@ -267,14 +272,20 @@ async function play(browser, url) {
   await until(() => other.state.players.length === 2, 'a bot')
   await button(other, 'Start the game').click()
   await other.page.getByRole('region', { name: /move$/ }).waitFor()
-  for (const { name, problems } of [ada, bea]) assert.deepEqual(problems, [], `${name}'s console`)
+  for (const { name, problems, world } of [ada, bea]) {
+    assert.deepEqual(problems, [], `${name}'s console`)
+    assert.deepEqual(world, [], `${name} fetched a map that nothing asked for`) // once something may, none before the board is drawn
+  }
 }
 
 let server
 let browser
 try {
   execFileSync('node', ['tools/licences.mjs', '--check'], { cwd: frontend, stdio: 'inherit' })
-  server = await startServer({ page: buildPage(work.path), work: work.path, tags: 'smoke' })
+  // with the invented maps, so that there is something to be fetched too early
+  const page = buildPage(work.path, join(frontend, 'world/test'))
+  assert(existsSync(join(page, 'assets/world')), 'The page was built without its maps')
+  server = await startServer({ page, work: work.path, tags: 'smoke' })
   // Drawn without a graphics card, as in CI, unless told which one to use: SMOKE_ANGLE=d3d11 on Windows, or metal on a Mac.
   const { SMOKE_ANGLE: angle = 'swiftshader' } = process.env
   browser = await chromium.launch({ args: [`--use-angle=${angle}`, '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
