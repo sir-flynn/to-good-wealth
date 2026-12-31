@@ -1,0 +1,78 @@
+import { randomBytes } from 'node:crypto'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { afterEach, beforeEach, expect, it } from 'vitest'
+import { PARTS, weigh } from './budget.mjs'
+
+const KB = 1024
+const [board, world, towns] = PARTS
+let folder
+let manifest
+
+beforeEach(() => {
+  folder = mkdtempSync(join(tmpdir(), 'tgw-budget-'))
+  manifest = { 'index.html': { file: 'assets/page.js', isEntry: true } }
+  write('assets/page.js', 5)
+  part(board, { size: 400, css: ['assets/board.css'], assets: ['assets/worker.js', 'assets/stone.webp'] })
+  write('assets/board.css', 10)
+  write('assets/worker.js', 20)
+  write('assets/stone.webp', 900) // pictures have limits of their own
+})
+afterEach(() => rmSync(folder, { recursive: true, force: true }))
+
+function put(name, content) {
+  const at = join(folder, name)
+  mkdirSync(dirname(at), { recursive: true })
+  writeFileSync(at, content)
+}
+/** Random, so that it does not get smaller when squeezed. */
+const write = (name, size) => put(name, randomBytes(size * KB))
+
+function part({ from }, { size, ...rest }) {
+  const file = `assets/${from.replaceAll(/\W/g, '-')}.js`
+  put(from, '')
+  write(file, size)
+  manifest[from] = { file, isDynamicEntry: true, imports: ['index.html'], ...rest }
+}
+const look = () => {
+  put('.vite/manifest.json', JSON.stringify(manifest))
+  return weigh(folder, PARTS, folder)
+}
+const problems = () => look().filter(({ problem }) => problem).map(({ name, problem }) => `${name}: ${problem}`)
+
+it('counts the code, styles and workers that come with the board, and not what the page already had', () => {
+  const [{ bytes, problem }] = look()
+  expect(Math.round(bytes / KB)).toBe(430)
+  expect(problem).toBeNull()
+})
+
+it('fails when a file is made too large', () => {
+  write('assets/worker.js', 100)
+  expect(problems()).toEqual([expect.stringMatching(/^The board: \d+\.\d KB over the limit$/)])
+})
+
+it('counts code that the board shares with other parts', () => {
+  write('assets/shared.js', 80)
+  manifest['_shared.js'] = { file: 'assets/shared.js' }
+  manifest[board.from].imports.push('_shared.js')
+  expect(problems()).toHaveLength(1)
+})
+
+it('holds the world and the towns to limits of their own', () => {
+  part(world, { size: 119, imports: [board.from] })
+  part(towns, { size: 89 })
+  expect(problems()).toEqual([])
+  part(world, { size: 125 })
+  part(towns, { size: 95 })
+  expect(problems()).toEqual([expect.stringMatching(/^The world: .* over/), expect.stringMatching(/^The towns: .* over/)])
+})
+
+it('fails when the world is no longer a download of its own', () => {
+  put(world.from, '')
+  expect(problems()).toEqual([`The world: ${world.from} is not a download of its own, so it comes with something else`])
+})
+
+it('says nothing about a part that has not been made', () => {
+  expect(look().map(({ name }) => name)).toEqual(['The board'])
+})

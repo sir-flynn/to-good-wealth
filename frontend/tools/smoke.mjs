@@ -2,47 +2,13 @@
 // First, somebody new watches the reel at /about, presses what it offers and is left with a working way into a game.
 // Two people join by link, one is called back from the rules when their turn comes, and both buy their dreams and answer the press. Both see how it ended. One wins and leaves, the other reloads, and is still able to start again.
 import assert from 'node:assert/strict'
-import { execFileSync, spawn } from 'node:child_process'
-import { mkdtempSync, rmSync } from 'node:fs'
-import { createServer } from 'node:net'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { execFileSync } from 'node:child_process'
 import { chromium } from 'playwright'
+import { buildPage, frontend, startServer, until, workFolder } from './serve.mjs'
 
 const PATIENCE = 30_000
 const GAME_PATIENCE = 120_000 // a whole game, drawn without a graphics card, on a machine that may be busy
-const root = fileURLToPath(new URL('../..', import.meta.url))
-const work = mkdtempSync(join(tmpdir(), 'tgw-smoke-'))
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
-
-const freePort = () => new Promise((resolve) => {
-  const probe = createServer().listen(0, () => {
-    const { port } = probe.address()
-    probe.close(() => resolve(port))
-  })
-})
-
-async function until(check, what, patience = PATIENCE) {
-  for (const end = Date.now() + patience; Date.now() < end; await sleep(50)) {
-    const found = await check()
-    if (found) return found
-  }
-  throw new Error(`Gave up waiting for ${what}`)
-}
-
-async function startServer() {
-  const run = (command, args, cwd) => execFileSync(command, args, { cwd, stdio: 'inherit' })
-  run('node', ['tools/licences.mjs', '--check'], join(root, 'frontend'))
-  run('node', [join('node_modules', 'vite', 'bin', 'vite.js'), 'build', '--logLevel', 'warn', '--outDir', join(work, 'dist')], join(root, 'frontend'))
-  const program = join(work, process.platform === 'win32' ? 'server.exe' : 'server')
-  run('go', ['build', '-tags', 'smoke', '-o', program, './cmd/server'], join(root, 'backend'))
-  const port = await freePort()
-  const server = spawn(program, { env: { ...process.env, PORT: port, STATIC_DIR: join(work, 'dist') }, stdio: 'ignore' })
-  const url = `http://localhost:${port}/`
-  await until(() => fetch(`${url}healthz`).then((r) => r.ok, () => false), 'the server')
-  return { url, stop: () => server.kill() }
-}
+const work = workFolder('tgw-smoke-')
 
 /** Somebody at the table: a browser of their own, and the latest state the server sent them. */
 async function sitDown(browser, name, viewport) {
@@ -306,7 +272,8 @@ async function play(browser, url) {
 let server
 let browser
 try {
-  server = await startServer()
+  execFileSync('node', ['tools/licences.mjs', '--check'], { cwd: frontend, stdio: 'inherit' })
+  server = await startServer({ page: buildPage(work.path), work: work.path, tags: 'smoke' })
   // Drawn without a graphics card, as in CI, unless told which one to use: SMOKE_ANGLE=d3d11 on Windows, or metal on a Mac.
   const { SMOKE_ANGLE: angle = 'swiftshader' } = process.env
   browser = await chromium.launch({ args: [`--use-angle=${angle}`, '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
@@ -316,5 +283,5 @@ try {
 } finally {
   await browser?.close()
   server?.stop()
-  rmSync(work, { recursive: true, force: true })
+  work.remove()
 }

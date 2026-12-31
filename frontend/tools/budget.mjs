@@ -1,0 +1,58 @@
+// Fails when the code that comes with the board, the world or the towns has grown past its limit: npm run budget [folder of a build]
+// The build needs its list of files, which npm run build -- --manifest writes. A release is built without it.
+import { existsSync, readFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { gzipSync } from 'node:zlib'
+
+const KB = 1024
+const BOARD_WAS = 446.7 * KB // 31 December 2026
+const PAGE = 'index.html'
+const BOARD = 'src/scene/GameCanvas.tsx'
+
+/**
+ * What each part may weigh, gzipped. The board may grow by 15 KB from what it was before the world was begun. When other work
+ * makes it larger with good reason, move BOARD_WAS in a commit that says so, and leave the 15 KB to the world.
+ */
+export const PARTS = [
+  { name: 'The board', from: BOARD, most: BOARD_WAS + 15 * KB },
+  { name: 'The world', from: 'src/world/index.ts', most: 120 * KB },
+  { name: 'The towns', from: 'src/scene/town/Towns.tsx', most: 90 * KB },
+]
+
+/** Everything that comes with a part before any of it can run: what it imports, its styles and its workers. */
+function filesOf(manifest, from) {
+  const files = new Set()
+  const seen = new Set()
+  const walk = (key) => {
+    if (seen.has(key)) return
+    seen.add(key)
+    const { file, css = [], assets = [], imports = [] } = manifest[key]
+    for (const name of [file, ...css, ...assets]) if (/\.(js|css)$/.test(name)) files.add(name)
+    imports.forEach(walk)
+  }
+  walk(from)
+  return files
+}
+
+/** What each part of a build adds to what is already there when it is fetched, and what is wrong with it, if anything. */
+export function weigh(build, parts = PARTS, source = fileURLToPath(new URL('..', import.meta.url))) {
+  const manifest = JSON.parse(readFileSync(join(build, '.vite/manifest.json'), 'utf8'))
+  const already = filesOf(manifest, PAGE)
+  return parts.flatMap(({ name, from, most }) => {
+    if (!existsSync(join(source, from))) return [] // not made yet
+    if (!manifest[from]?.isDynamicEntry) return [{ name, bytes: 0, most, problem: `${from} is not a download of its own, so it comes with something else` }]
+    const own = [...filesOf(manifest, from)].filter((file) => !already.has(file))
+    for (const file of own) already.add(file) // the board is there before the world and the towns are asked for
+    const bytes = own.reduce((sum, file) => sum + gzipSync(readFileSync(join(build, file)), { level: 9 }).length, 0)
+    return [{ name, bytes, most, problem: bytes > most ? `${inKB(bytes - most)} over the limit` : null }]
+  })
+}
+
+const inKB = (bytes) => `${(bytes / KB).toFixed(1)} KB`
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  const found = weigh(resolve(process.argv[2] ?? 'dist'))
+  for (const { name, bytes, most, problem } of found) console.log(`${name}: ${inKB(bytes)} gzipped, of ${inKB(most)}${problem ? `: ${problem}` : ''}`)
+  if (found.some(({ problem }) => problem)) process.exitCode = 1
+}

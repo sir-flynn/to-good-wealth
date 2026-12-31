@@ -9,6 +9,8 @@
     "test": "vitest run",
     "preview": "vite preview",
     "smoke": "node tools/smoke.mjs",
+    "budget": "node tools/budget.mjs",
+    "measure": "node tools/measure.mjs",
     "textures": "node tools/textures/paint.mjs"
   },
   "dependencies": {
