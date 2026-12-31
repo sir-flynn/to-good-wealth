@@ -61,6 +61,11 @@
   max-width: calc(100% - var(--roomy) - 20px - var(--safe-left));
 }
 
+/* What is left beside it is too narrow and too low for anything but the race. The rest comes back once it has been read. */
+.layout:has(.roomy) .abroad {
+  display: none;
+}
+
 .roomy {
   width: var(--roomy);
 }

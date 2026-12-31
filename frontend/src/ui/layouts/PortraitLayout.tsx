@@ -37,8 +37,7 @@ export function PortraitLayout({ state, me, moving, open }: LayoutProps) {
           <Tools open={open} />
         </header>
         <RaceLine state={state} me={me} open={open} />
-        <WorldLine state={state} open={open} />
-        <RowLine state={state} open={open} />
+        <div className={styles.abroad}><WorldLine state={state} open={open} /><RowLine state={state} open={open} /></div>
       </div>
       <div ref={sheet} className={`${styles.sheet} ${long ? styles.roomy : ''}`}>
         <button

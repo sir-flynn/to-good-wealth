@@ -549,7 +549,7 @@ Quorrow, are invented, and which is which is drawn each time. There are three st
 - **The news** comes three rounds after the first notices, and is one draw for the whole table: it happens 90% of the time after a strong sign and 10% after a weak one. Then the contract is over for everybody.
 - **Neither card costs a turn**: once it is dealt with, what the player landed on comes as usual.
 - **Paying**: everything is a share of the best payday on the day of signing. It comes off the next four paydays (`rowBill`), never takes more than a payday brings, and what it cannot take waits for the next one.
-- **The last lap** settles all of it at once. Whoever has answered hears at the same odds, and pays from the cash they have, with any rest from their next payday. Whoever has not answered pays nothing. Nothing of it is left after the end, or in a rematch.
+- **The last lap** settles all of it at once. Whoever has answered hears at the same odds, and pays from the cash they have, with any rest from their next payday. Whoever has not answered pays nothing, and a contract that the papers never spoke of ends, with what it paid kept. How it ended stays up to be read until the final count. Nothing of it is left after the end, or in a rematch.
 - Hidden from clients until the news: whether the sign is strong, and what the draw will be. `most` says the most that any of the answers could cost, which leaves out saying nothing.
 - **The microphone**: whoever has signed may be asked by the press what they make of the country's new rule. See In the public eye.
 
@@ -749,6 +749,7 @@ work they have paid for will add (`coming`). `race.second` is set while somebody
 
 **On the page**, from the first turn to the last, everybody's points, the flag and what a player's next points need are always in view. That line opens the whole race: where all the points came from, which of them can still be lost, and everything that
 would bring this player more. On a last turn it lists what their cash can still pay for and what each thing brings, alone or together.
+The wide world and a contract abroad each have a line beneath it while they last. On a phone on its side, or a short one, those two give way to a long card and come back after it.
 
 ## A second game
 Rematches should not tell the same stories. The server remembers what the table met in its last game, and nothing from before that: problems, letters, companies open to investors and big deals in either ring.

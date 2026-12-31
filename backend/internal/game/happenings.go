@@ -40,7 +40,7 @@ const (
 	saysCarTicking    = "car-ticking"    //
 	saysCarDied       = "car-died"       //
 	saysCarReplaced   = "car-replaced"   // Amount
-	saysCountdown     = "countdown"      // Result is why it began, Amount the rounds left; by nobody unless a dream began it
+	saysCountdown     = "countdown"      // Result is why it began, Amount the rounds left; by nobody unless somebody reached the flag
 	saysLastRound     = "last-round"     //
 	saysLastDay       = "last-day"       // the game is over
 	saysTaxLetter     = "tax-letter"     // Result is real, refund, asks for one that nobody has vouched for or, once it has been found out, false; Amount for the first two

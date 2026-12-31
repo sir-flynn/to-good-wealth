@@ -115,7 +115,7 @@ func TestWhoWritesFirst(t *testing.T) {
 		equal(t, "from", g.state.Card.Publicity.Problem.Group, group)
 		g.reply(p, answerRight)
 	}
-	p.casinoWait, p.taxWait = 1, 1 // so that neither the casino nor tax is among them
+	p.taxWait, p.casinoWait = 1, 1 // so that neither tax nor an evening out is among them
 	g.landOuter(p, 0)
 	equal(t, "then none, and their affairs instead", g.state.Card.Sayso, true)
 	equal(t, "which is no letter", g.state.Card.unanswered(), false)
