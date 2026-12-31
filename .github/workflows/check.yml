@@ -162,8 +162,6 @@ jobs:
         if: ${{ !cancelled() }}
       - run: npm run world:trial # maps are fetched and unpacked by the real server, under its security policy
         if: ${{ !cancelled() }} # a fault in the step above must not hide one here
-      - run: npm run games # five in a row leave nothing behind on the page
-        if: ${{ !cancelled() }}
       - run: npm run world:places -- --draw --maps world/test --levels low,high # every finish of a drawn place, off the middle of its map
         if: ${{ !cancelled() }}
       - run: npm run towns:engines # every browser works out the same towns
@@ -171,7 +169,8 @@ jobs:
       - run: npm run towns:table # both towns of a table of two are there, which the game itself would go on without
         if: ${{ !cancelled() }}
 
-  # A journey begins by itself, comes home whole, and gives way to the table. By itself, since every picture of a flight is drawn on the processor.
+  # A journey begins by itself, comes home whole, and gives way to the table. Apart from the rest, since every picture of a flight is drawn on the
+  # processor.
   journeys:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-24.04
@@ -197,6 +196,8 @@ jobs:
       - run: npm run world:journeys
         env:
           TELL: 1 # says where the time went, as it differs much from one of GitHub's machines to another
+      - run: npm run games # here because the job above is full: five in a row leave nothing behind on the page
+        if: ${{ !cancelled() }}
 
   # The whole journey in a real browser, a game against a bot on a laptop and a phone held both ways, and one between two people on phones, by touch alone.
   browsers:

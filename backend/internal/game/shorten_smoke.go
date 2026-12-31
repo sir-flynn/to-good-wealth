@@ -16,7 +16,7 @@ func (g *Game) shorten() {
 		p.refresh()
 	}
 	// The first dream falls a step short of the flag, which walks that step by the time somebody has met the press. With two players, whoever
-	// reached it has no turn after that.
+	// reached it has no turn after that. That is after about as many turns at any table, so with more players it is fewer rounds.
 	g.state.Race.Flag = freedomPoints + len(rungs)*rungPoints + dreamPoints + flagStep
-	g.state.Race.Walks = 7
+	g.state.Race.Walks = 1 + 12/len(g.state.Players)
 }
