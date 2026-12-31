@@ -52,6 +52,14 @@ func asked(t *testing.T, set func(*Game, []*Player), cash ...int) (*Game, []*Pla
 	return g, slices.Clone(players) // which stays as it is when somebody leaves
 }
 
+// nobodySays has everybody keep quiet about their last money, if they have been asked.
+func nobodySays(t *testing.T, g *Game) {
+	t.Helper()
+	for g.lastQuestion() {
+		must(t, g.Apply(g.state.Waiting[0], Action{Type: "done"}))
+	}
+}
+
 // everyMove is each type of move there is, read from the rules themselves so that a new one cannot be forgotten.
 func everyMove(t *testing.T) []string {
 	t.Helper()

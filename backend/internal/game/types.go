@@ -78,7 +78,7 @@ type Holding struct {
 	Level   int      `json:"level,omitempty"`   // 0 as found, 1 done up, 2 extended
 	RunDown bool     `json:"runDown,omitempty"`
 	Arrived int      `json:"arrived,omitempty"` // what it paid as it came out of The Grind, which does not count in its quarter
-	Snag    string   `json:"snag,omitempty"` // what turned out to be wrong with it, until it is mended
+	Snag    string   `json:"snag,omitempty"`    // what turned out to be wrong with it, until it is mended
 	Works   *Works   `json:"works,omitempty"`
 	Garden  []string `json:"garden,omitempty"` // ornaments given to its owner, by id
 	Tied    bool     `json:"tied,omitempty"`   // they began with it, and may not sell it yet

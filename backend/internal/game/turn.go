@@ -26,7 +26,7 @@ func (g *Game) Apply(playerID string, a Action) error {
 // on them, or on whoever has the turn now, except that the final count may let anybody out of The Grind. What is coming to somebody known also depends on the round.
 func (g *Game) takeStock(playerID string) {
 	for _, p := range g.state.Players {
-		moved := p.ID == playerID || p.ID == g.state.TurnID || g.state.Phase == phaseOver
+		moved := p.ID == playerID || p.ID == g.state.TurnID || g.state.Phase == phaseOver || g.lastQuestion() // the final count may have let somebody else out of The Grind
 		if moved {
 			g.tendDream(p)
 			p.Relying = g.relying(p)

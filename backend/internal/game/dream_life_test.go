@@ -274,6 +274,7 @@ func TestALetterThatDoesNotArriveInTime(t *testing.T) {
 	}
 	over := func(g *Game) {
 		g.beginTurn(0)
+		nobodySays(t, g)
 		equal(t, "over", g.state.Phase, phaseOver)
 	}
 	g, p := last(5)
@@ -341,6 +342,7 @@ func TestTheLetterComesBeforeTheEndWhicheverWayThatComes(t *testing.T) {
 	g.takeStock("p0")
 	before := p.DreamLife.Points
 	do(t, g, p, Action{Type: "callTime"}) // whoever is left goes straight to the end
+	nobodySays(t, g)
 	equal(t, "over", g.state.Phase, phaseOver)
 	equal(t, "the letter", p.DreamLife.Points-before, 1)
 }

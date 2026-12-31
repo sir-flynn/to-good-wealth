@@ -28,7 +28,7 @@ func endsTurn(t *testing.T, g *Game) {
 func lapsOut(t *testing.T, g *Game) map[string]int {
 	t.Helper()
 	turns := map[string]int{}
-	for n := 0; g.inPlay(); n++ {
+	for n := 0; g.inPlay() && !g.lastQuestion(); n++ {
 		if n > 40 {
 			t.Fatal("it never ended")
 		}
