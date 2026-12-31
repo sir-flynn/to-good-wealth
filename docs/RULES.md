@@ -591,8 +591,10 @@ things there pay each payday (`strengths`, strongest first, without those whose 
 - It is worked out again after every move and whenever somebody leaves, and the board is told (`quarter-taken`). There are no judging days. Missing turns or moving abroad changes nothing. Selling something, or a business closing, counts at once, and whatever somebody owned leaves with them.
 - **Running one brings no points until the final count.** Until then `inHand` on each score says what those somebody runs would bring that day, 10 for each. It is never in a total, brings nobody nearer the flag and settles no tie.
 - While a table plays on after the end there are no quarters. A rematch starts again.
-- **Bots** have a big deal stand in the next quarter if it would win that one and not the one they are in. Before the last lap, winning a quarter is worth up to two of their best paydays to them, as two rungs would be. On their last turn they weigh up rungs and quarters together, for
+- **Bots** have a big deal stand in the next quarter if it would win that one and not the one they are in. Before the last lap, winning a quarter is worth two of their best paydays to them, as two rungs would be. On their last turn they weigh up rungs and quarters together, for
   the most points and then the least money.
+- In 1,200 games between bots for each length and size, with the running start, each quarter finds somebody to run it, and one is then taken from somebody else 5, 7, 8 and 10 times in a normal game with 2, 3, 4 and 6 players. A bot that pays quarters no heed wins about 0.92 of its share.
+  `go test -tags balance ./internal/game -run 'TestWhatBecomesOfQuarters|TestBotsPlayForQuarters' -v` measures it, with the same settings as the race.
 
 ## Fifteen minutes
 In about one game in four, one player suddenly becomes famous, for making a gas bill readable. In code it is a `craze`.
