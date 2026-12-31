@@ -101,7 +101,7 @@ async function wantTheWorld(person) {
   await page.keyboard.press('Enter')
   await pictures(person, 'slowly')
   await button(person, 'Fetch them all the same').click()
-  await until(() => maps.length > 0, 'the map of the world')
+  await until(() => maps.length > 0, 'the map of the world', AWAY_PATIENCE)
 }
 
 /** By the keyboard, as somebody would who cannot press the globe. */
@@ -114,7 +114,7 @@ async function flyThere(person) {
 }
 const flying = ({ page }) => page.getByRole('status').filter({ hasText: /^Flying to/ }).waitFor({ timeout: AWAY_PATIENCE })
 const home = (person) => away(person).waitFor({ state: 'detached', timeout: AWAY_PATIENCE })
-const somewhereToGo = (person) => until(() => person.page.evaluate(() => document.querySelector('button[data-way-in=door]') !== null), 'somewhere to go', PATIENCE)
+const somewhereToGo = (person) => until(() => person.page.evaluate(() => document.querySelector('button[data-way-in=door]') !== null), 'somewhere to go', AWAY_PATIENCE)
 
 /** How long the page takes to do something by its own clock, which stands still while a slow picture is drawn. */
 async function timed({ page }, act, isDone) {
@@ -405,7 +405,7 @@ try {
   const wanted = (name) => !only || name === only
   const parts = Object.entries(PARTS).filter(([name]) => wanted(name)).map(([name, part]) => ({ name, part, page }))
   if (wanted('without')) parts.push({ name: 'without', part: without, page: buildPage(bareWork, join(bareWork, 'none')) })
-  // each in a browser of its own, since each keeps one processor busy with drawing, and no more at once than there are processors
+  // each in a browser of its own, since each keeps a processor or two busy with drawing, and half as many at once as there are processors
   const playNext = async () => {
     const next = parts.shift()
     if (!next) return
@@ -418,7 +418,7 @@ try {
     console.log(`${name}: as it should be`)
     return playNext()
   }
-  await Promise.all(parts.slice(0, availableParallelism()).map(playNext))
+  await Promise.all(parts.slice(0, Math.max(1, availableParallelism() / 2)).map(playNext))
 } catch (error) {
   for (const context of browsers.flatMap((browser) => browser.contexts())) for (const tab of context.pages()) {
     console.error(await tab.locator('body').innerText().catch(() => ''))
