@@ -1,5 +1,5 @@
 /** What we make up where a map has nothing to stand for the place. */
-export type OursKind = 'villa' | 'estate' | 'cabin' | 'yacht' | 'motorboat' | 'sailing' | 'ship' | 'pavilions' | 'camp' | 'jet' | 'barn'
+export type OursKind = 'villa' | 'manor' | 'estate' | 'cabin' | 'yacht' | 'motorboat' | 'sailing' | 'ship' | 'pavilions' | 'camp' | 'jet' | 'barn'
 /** These lie on the water. */
 export const AFLOAT: readonly OursKind[] = ['yacht', 'motorboat', 'sailing', 'ship']
 
@@ -42,6 +42,8 @@ export const TOLD: Readonly<Record<string, Told>> = {
   'vegas-modest': home('001 Vegas Modest', 'Las Vegas area, Nevada', 'villa'),
   starbonne: home('882 Starbonne', 'Bel Air, California', 'villa'),
   'invisible-house': home('Invisible House', 'Joshua Tree, California', 'villa'),
+  'grandvenor-house': home('Grandvenor House', 'St Gorgeous Hill, Surrey', 'manor'),
+  'queensdown-house': home('Queensdown House', 'The Berkshire Downs, England', 'manor'),
   'equestrian-estate': plot('The equestrian estate', 'The Cotswolds, England', { ours: 'estate' }),
   'finca-cortesin': setting('Finca Cortesin', 'Casares, Andalusia', { town: { ...SUNNY, walls: ['#efe6d4', '#eadcc4', '#e4d2b4'] } }),
   'lake-cabin': plot('The cabin on the lake', 'Flathead Lake, Montana', { ours: 'cabin', firs: 0.92 }),

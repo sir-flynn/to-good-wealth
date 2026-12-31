@@ -44,8 +44,9 @@ async function needed(browser, url, how) {
   return [ada, ben]
 }
 
+/** By the keyboard, since the button for the list may lie over it in so small a window while the keyboard is on that. */
 const settings = async (person, change) => {
-  await button(person, 'Settings').click()
+  await button(person, 'Settings').press('Enter')
   await change(person.tab.getByRole('dialog', { name: 'Settings' }))
   await button(person, 'Close').click()
 }

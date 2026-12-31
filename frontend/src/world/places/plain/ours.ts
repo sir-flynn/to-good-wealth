@@ -6,7 +6,7 @@ import type { Ground } from '../kit/land/survey'
 import type { Random } from '../kit/random'
 import type { OursKind } from './told'
 
-const [HONEY, PALE, TIMBER, DARK, SLATE, THATCH] = ['#cbb08a', '#e2d3b6', '#94694a', '#4d3a2c', '#5d5a59', '#8d7350']
+const [HONEY, PALE, TIMBER, DARK, SLATE, THATCH, BRICK] = ['#cbb08a', '#e2d3b6', '#94694a', '#4d3a2c', '#5d5a59', '#8d7350', '#a5644c']
 const rect = (u0: number, v0: number, u1: number, v1: number): Spot[] => [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]
 const lamp = (u: number, y: number, v: number, round = true): Lamp => ({ u, y, v, round })
 
@@ -75,18 +75,24 @@ function villa(k: Kit, random: Random): Lamp[] {
   return [...rect(t0 + 0.8, 4, t1 - 0.8, 16.2).map(([u, v]) => lamp(u, 1.7, v)), lamp(side * (long - 9), 2.6, 3.4), lamp(side * (long - 3.5), 2.4, 13.7)]
 }
 
-function estate(k: Kit, ground: Ground): Lamp[] {
+/** A country house with two wings, columns at its door and tall chimneys. It is no real one. */
+function manor(k: Kit, walls: string): Lamp[] {
   const house = [-13, -6, 13, 6]
-  block(k, house, 0, 7.4, HONEY, { bay: 3.2, storeys: 2, wide: 0.42 })
+  block(k, house, 0, 7.4, walls, { bay: 3.2, storeys: 2, wide: 0.42 })
   k.cornice(rect(-13, -6, 13, 6), 7.4)
-  gable(k, house, 7.6, 12.4, SLATE, HONEY)
+  gable(k, house, 7.6, 12.4, SLATE, walls)
   for (const u of [-13, 7]) {
-    block(k, [u, 5, u + 6, 9.5], 0, 7.4, HONEY, { bay: 3, storeys: 2 })
-    crossGable(k, [u, 0, u + 6, 9.5], 7.5, 11.6, SLATE, HONEY)
+    block(k, [u, 5, u + 6, 9.5], 0, 7.4, walls, { bay: 3, storeys: 2 })
+    crossGable(k, [u, 0, u + 6, 9.5], 7.5, 11.6, SLATE, walls)
   }
   for (const u of [-11, 0, 11]) chimney(k, u, 0, 9, 14.6)
   k.block('stone', wall([2, 6], [-2, 6]), 0, 4, 3.3, 3.7, 0, 2.2, '#cbb892')
   for (const u of [-1.7, 1.7]) k.lathe('stone', u, 7.9, [[0.3, -1], [0.22, 0.3], [0.2, 3.3]], '#cbb892', 8)
+  return [lamp(-2.6, 2.6, 6.5), lamp(2.6, 2.6, 6.5)]
+}
+
+function estate(k: Kit, ground: Ground): Lamp[] {
+  const lamps = manor(k, HONEY)
   // stables on either side of a yard, and paddocks with white rails
   for (const side of [-1, 1]) {
     const at = side < 0 ? [-40, -4, -20, 3] : [20, -4, 40, 3]
@@ -111,7 +117,7 @@ function estate(k: Kit, ground: Ground): Lamp[] {
     const pts = rect(u, v, u + 38, v + 30)
     pts.forEach((a, i) => rail(a, pts[(i + 1) % 4]))
   }
-  return [lamp(-2.6, 2.6, 6.5), lamp(2.6, 2.6, 6.5), lamp(-22, 2.6, 3.4), lamp(-32, 2.6, 3.4), lamp(22, 2.6, 3.4), lamp(32, 2.6, 3.4)]
+  return [...lamps, lamp(-22, 2.6, 3.4), lamp(-32, 2.6, 3.4), lamp(22, 2.6, 3.4), lamp(32, 2.6, 3.4)]
 }
 
 function cabin(k: Kit): Lamp[] {
@@ -329,6 +335,7 @@ export function buildOurs(kind: OursKind, k: Kit, ground: Ground, sea: number, r
   k.group = 'own'
   switch (kind) {
     case 'villa': return villa(k, random)
+    case 'manor': return manor(k, BRICK)
     case 'estate': return estate(k, ground)
     case 'cabin': return cabin(k)
     case 'barn': return barn(k)
