@@ -144,8 +144,15 @@
   }
 }
 
+/* On its side there is no height for a second line of buttons, and still room for the dream beside a wider panel. */
+@media (orientation: landscape) and (max-height: 559px) {
+  .screen:not(.wide) {
+    width: min(500px + var(--safe-left), 100%);
+  }
+}
+
 /* All three ways on stand in one line. */
-@media (max-width: 400px) {
+@media (max-width: 400px), (orientation: landscape) and (max-height: 559px) {
   .buttons {
     gap: 6px;
   }

@@ -175,8 +175,8 @@
   .podium {
     --podium: 208px;
     --first: 0.34;
-    --second: 0.23;
-    --third: 0.13; /* low steps, so that all of them are in view beside the names */
+    --second: 0.26;
+    --third: 0.19; /* low steps, so that all of them are in view beside the names */
   }
 
   .name {

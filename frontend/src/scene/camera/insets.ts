@@ -19,6 +19,7 @@ function beforeTheGame(layout: Layout, screen: Screen, width: number, closeUp: b
 
 function overTheWin(layout: Layout, width: number, height: number): Insets {
   if (layout === 'portrait') return { ...NO_INSETS, bottom: height * (width < TABLET ? WIN_PANEL : 0.6) }
+  if (layout === 'landscape') return { ...NO_INSETS, left: Math.min(520, width * 0.75) }
   return { ...NO_INSETS, left: Math.min(480, width * 0.57) }
 }
 
