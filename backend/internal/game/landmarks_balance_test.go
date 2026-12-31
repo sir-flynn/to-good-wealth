@@ -56,12 +56,8 @@ func helpedBy(g *Game, p *Player, a Action) string {
 
 // built sets a table up as one of the settings below, and has b watch it.
 func (b *building) built(rt raceTable, how string, flag int) raceTable {
-	first, begun := 0, false
-	watch := kind{prepare: func(p *Player) {
-		if how == "dreamers" || how == "none" {
-			p.deeds.without = false
-		}
-	}, move: func(g *Game, p *Player, a Action) Action {
+	first, begun, weighed := 0, false, map[string]bool{}
+	watch := kind{move: func(g *Game, p *Player, a Action) Action {
 		b.Lock()
 		defer b.Unlock()
 		if a.Type == "buildPart" {
@@ -92,7 +88,7 @@ func (b *building) built(rt raceTable, how string, flag int) raceTable {
 			begun = true
 			s.Race.Flag, s.Race.Planted = flag, flag
 			switch how {
-			case "all", "dreamers":
+			case "all", "giving-up":
 			case "none":
 				s.Landmarks = nil
 			default: // only one of them does anything, or none of them, and the rest only bring points
@@ -103,6 +99,12 @@ func (b *building) built(rt raceTable, how string, flag int) raceTable {
 				}
 			}
 			g.priceParts()
+		}
+		for _, p := range s.Players {
+			if how == "giving-up" && p.EscapedTurn > 0 && !weighed[p.ID] { // as it would be if botsGiveUp were on
+				weighed[p.ID] = true
+				p.deeds.without = g.farFromDream(p)
+			}
 		}
 		if s.Phase != phaseOver || s.Result == nil {
 			return
@@ -149,7 +151,7 @@ func (b *building) tell(t *testing.T) {
 }
 
 // TestWhatLandmarksDo plays the same seeds with landmarks and without, and with only one of them doing anything. EMPIRE_LANDMARKS chooses
-// from all, none, points, ferry, tram, lookout, workshop and dreamers. Nobody gives up a dream in the last of those, nor in none. EMPIRE_FLAG
+// from all, none, points, ferry, tram, lookout, workshop and giving-up, where bots far from their dream do without it. EMPIRE_FLAG
 // moves the flag, and the RACE_ settings choose the rest.
 // It only reports: the figures are held to their aims where everything has come together.
 func TestWhatLandmarksDo(t *testing.T) {

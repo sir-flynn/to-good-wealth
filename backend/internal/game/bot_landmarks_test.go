@@ -80,7 +80,7 @@ func TestAPartForTheLastTurn(t *testing.T) {
 	equal(t, "only one", ok, false)
 }
 
-func TestABotFarFromItsDreamPlaysOnWithoutIt(t *testing.T) {
+func TestWhenABotIsFarFromItsDream(t *testing.T) {
 	for _, tc := range []struct {
 		name    string
 		prepare func(*Game, *Player)
@@ -100,8 +100,8 @@ func TestABotFarFromItsDreamPlaysOnWithoutIt(t *testing.T) {
 			tc.prepare(g, p)
 			wellOff(p)
 			g.crossOver(p)
-			equal(t, "without", p.deeds.without, tc.without)
-			if tc.without {
+			equal(t, "far", g.farFromDream(p), tc.without)
+			if p.deeds.without = tc.without; tc.without {
 				equal(t, "stamps it is after", g.stampsWanted(p), 0)
 				equal(t, "it still counts on a few paydays", g.botHorizon(p), botLooksAhead)
 			}
@@ -113,6 +113,7 @@ func TestABotWithoutADreamPutsNothingDownOnIt(t *testing.T) {
 	g, p := builders(t, 2)
 	p.deeds.without, p.Stamps = true, []Stamp{}
 	pos := g.plotOf(p.DreamID)
+	p.Pos = pos
 	g.landDream(p, &g.state.Outer[pos])
 	equal(t, "something could be put down", g.state.Card.Reserve > 0, true)
 	equal(t, "answer", g.botPurchase(p, g.state.Card).Type, "done")
@@ -132,4 +133,18 @@ func TestBotsAlwaysTakeALookThatIsFree(t *testing.T) {
 	g.offerBigDeal(p)
 	g.state.Card.Offers = nil
 	equal(t, "looks", g.botBigDeal(p, g.state.Card).Type, "check")
+}
+
+// With the stamps after all it would sell shares to pay for its dream, and with the money left over buy them back, over and over.
+func TestABotWithoutADreamBuysNoShares(t *testing.T) {
+	g, p := builders(t, 2)
+	p.DreamTurn = 0
+	for i := range g.state.Companies {
+		g.state.Companies[i].Reports = []Report{{Bosses: 1, Sales: 20, Runway: 20}, {Bosses: 1, Sales: 20, Runway: 20}}
+	}
+	a, _ := g.botTrade(p)
+	equal(t, "one that is saving", a.Type, "invest")
+	p.deeds.without = true
+	_, ok := g.botTrade(p)
+	equal(t, "one that is not", ok, false)
 }

@@ -1404,6 +1404,8 @@ type Landmark struct {
 	Of    int    `json:"of"`
 	Open  bool   `json:"open,omitempty"` // parts of it are for sale
 	Done  int    `json:"done,omitempty"` // the turn on which it was finished
+
+	words landmarkContent
 }
 
 type Part struct {

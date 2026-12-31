@@ -39,7 +39,7 @@ func (g *Game) drawLandmarks() {
 	g.rng.Shuffle(len(order), func(i, j int) { order[i], order[j] = order[j], order[i] })
 	g.state.Landmarks = make([]Landmark, 0, len(order))
 	for _, l := range order {
-		g.state.Landmarks = append(g.state.Landmarks, Landmark{ID: l.ID, Name: l.Name, Does: l.Does, Parts: []Part{}, Of: landmarkParts})
+		g.state.Landmarks = append(g.state.Landmarks, Landmark{ID: l.ID, Name: l.Name, Does: l.Does, Parts: []Part{}, Of: landmarkParts, words: l})
 	}
 	g.openLandmarks()
 }
@@ -138,8 +138,8 @@ func (g *Game) buildPart(p *Player, id string) error {
 	if err := g.mayBuild(p, id); err != nil {
 		return err
 	}
-	l, words, cost := g.landmark(id), landmarkWords(id), g.partCost(p)
-	name, what := lowerFirst(l.Name), words.Parts[len(l.Parts)]
+	l, cost := g.landmark(id), g.partCost(p)
+	name, what := lowerFirst(l.Name), l.words.Parts[len(l.Parts)]
 	p.pay(-cost, "A part of "+name)
 	l.Parts = append(l.Parts, Part{PlayerID: p.ID, Name: p.Name, Colour: p.Colour})
 	p.Building = &Building{From: g.state.Race.Round + partWait} // the rest is worked out after the move
@@ -148,15 +148,10 @@ func (g *Game) buildPart(p *Player, id string) error {
 	if len(l.Parts) == l.Of {
 		l.Done = g.state.TurnNo
 		g.openLandmarks()
-		g.log("", words.Opened)
+		g.log("", l.words.Opened)
 		g.tell(Happening{Kind: saysLandmarkDone, PlayerID: p.ID, Ref: id})
 	}
 	return nil
-}
-
-func landmarkWords(id string) landmarkContent {
-	all := content().landmarks
-	return all[slices.IndexFunc(all, func(l landmarkContent) bool { return l.ID == id })]
 }
 
 // partsOf is how many parts a player has paid for.

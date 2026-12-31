@@ -2,15 +2,22 @@ package game
 
 import "slices"
 
+// botsGiveUp is off until quarters count at the end. With landmarks alone a bot without a dream wins 1 to 4% of the time, and whoever has the
+// dream with the most stamps would hardly ever win.
+const botsGiveUp = false
+
 const (
 	botGivesUpFrom   = 10 // stamps short on leaving The Grind, from which a bot plays on without its dream
 	botPaydaysAStamp = 3  // that a bot expects each to take
 )
 
-// weighDream has a bot decide, as it leaves The Grind, whether its dream is too far off to be worth going after. There is no time for that in
-// a short game, where a dream decides nearly everything. It tells nobody.
-func (g *Game) weighDream(p *Player) {
-	p.deeds.without = p.Bot && !p.unaware && g.state.Race.Length != raceShort && p.Reserved == 0 && g.stampsShort(p) >= botGivesUpFrom
+// weighDream has a bot decide, as it leaves The Grind, whether its dream is worth going after. It tells nobody.
+func (g *Game) weighDream(p *Player) { p.deeds.without = botsGiveUp && g.farFromDream(p) }
+
+// farFromDream reports whether a bot has so many stamps still to find that it might do better without its dream. There is no time for that in
+// a short game, where a dream decides nearly everything.
+func (g *Game) farFromDream(p *Player) bool {
+	return p.Bot && !p.unaware && g.state.Race.Length != raceShort && p.Reserved == 0 && g.stampsShort(p) >= botGivesUpFrom
 }
 
 // stampsWanted is how many more stamps a bot is after. One that has given up its dream wants none.

@@ -618,8 +618,8 @@ Four things that the whole table can build in The Good Life, for everybody. Two 
 - **Away**: nothing is ever bought for somebody else. The wait runs on, whether or not you are there or missing turns.
 - In The Grind anybody can read about them, but not buy, and what is finished helps only once you are out.
 - When a table plays on after the end nothing more is for sale, and whatever was finished goes on working. A rematch starts with four new ones.
-- **Bots** buy a part with what is left once there is nothing better to do up, the next problem is provided for and their dream is not put off. They choose whichever landmark is nearest to being finished. In a normal or a long game, a bot that leaves The Grind
-  10 stamps short of its dream or more gives it up, and tells nobody. One that is offered a free look at a big deal always takes it.
+- **Bots** buy a part with what is left once there is nothing better to do up, the next problem is provided for and their dream is not put off. They choose whichever landmark is nearest to being finished.
+  One that is offered a free look at a big deal always takes it.
 
 ## Court
 Four things that a player does in The Good Life harm another, and give them grounds to sue (`grounds`): cheap building work beside something of theirs (`works`), hiring
