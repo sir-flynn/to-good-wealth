@@ -27,7 +27,6 @@ export function speech(stage: Stage, spot: Spot, colour: string, phrases: number
   const upFor = stage.raise(ground, ends)
   const { mouth } = stage.rostrum
   const foot = mouth.clone().setY(at.y)
-  light(stage, ends)
   /** Nobody goes on speaking over how the game ended. */
   const listening = () => {
     if (useGame.getState().state?.phase === 'over') stage.rostrum.leave(stage.now)
@@ -38,6 +37,7 @@ export function speech(stage: Stage, spot: Spot, colour: string, phrases: number
     const { id, gain } = phraseCue(i, phrases, mine)
     audio.play(id, { gain })
     stage.rostrum.speak(stage.now, SPOKEN)
+    light(stage, SPOKEN * 1.7)
     stage.patch({ kind: 'ripple', at: foot, half: half * 1.3 * grand, life: 1.1, colour: LAMPLIGHT, strength: 0.5 })
     times(3 + phrases, () => {
       const velocity = new Vector3(between(-0.35, 0.35), between(0.5, 1), between(-0.35, 0.35))
@@ -48,17 +48,18 @@ export function speech(stage: Stage, spot: Spot, colour: string, phrases: number
     if (!listening()) return
     audio.play('win-applause', { gain: applauseGain(phrases, mine) })
     stage.rostrum.speak(stage.now, ends - applause)
+    light(stage, ends - applause)
     clap(stage, at, half * (0.9 + phrases * 0.12), theirs, stage.shell * phrases * 0.24 * grand)
   })
 }
 
-/** The microphone is lit, and enough of the air round it to be seen on the smallest screen. It takes its turn with whatever else opens suddenly. */
+/** Lights enough of the air round the microphone for it to be seen on the smallest screen, slowly. It takes its turn with whatever else opens suddenly. */
 function light(stage: Stage, seconds: number) {
   const from = stage.rostrum.mouth
-  const opens = stage.pace.book(stage.now + 0.3)
+  const opens = stage.pace.book(stage.now)
   if (opens === null) return
   const wait = opens - stage.now
-  stage.spark({ from, velocity: new Vector3(), wait, life: seconds - wait, size: Math.max(0.7, stage.outlook.sized(0.09, from)), tail: 0.15, shape: 'glow', colour: LAMPLIGHT.clone().multiplyScalar(0.2) })
+  stage.spark({ from, velocity: new Vector3(), wait, life: seconds, size: Math.max(0.7, stage.outlook.sized(0.09, from)), tail: 0.25, shape: 'glow', colour: LAMPLIGHT.clone().multiplyScalar(0.2) })
 }
 
 /** Hands going up all round the space, more of them than in time with each other. */

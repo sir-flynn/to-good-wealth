@@ -143,8 +143,10 @@ describe('the stage', () => {
   it('stops a speech for something greater, and goes on with it through anything less', () => {
     for (const [kind, words] of [['win', 0], ['payday', 6]] as const) {
       const stage = setUp()
+      const lit = vi.spyOn(stage, 'spark')
       vi.mocked(audio.play).mockClear()
       perform(stage, gift(6))
+      expect(lit).not.toHaveBeenCalled() // or its light would hang in the air without it
       perform(stage, EVERY.find(one => one.kind === kind)!)
       finish(stage)
       expect(heard().filter(id => id.startsWith('speech'))).toHaveLength(words)
