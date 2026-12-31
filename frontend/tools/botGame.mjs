@@ -3,7 +3,9 @@
 // plays every round of a short game, in place of one that starts at the way out of The Grind. SMOKE_STARTS=200 plays no game, and only sees the
 // sound start that many times on each screen, SMOKE_ABREAST of them side by side.
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawn } from 'node:child_process'
+import { createServer } from 'node:net'
+import * as playwright from 'playwright'
 import { chosenBrowser, launch } from './browsers.mjs'
 import { lifeline } from './lifeline.mjs'
 import { button, isTheirMove, PATIENCE, PRESS_PATIENCE, see, sitDown, takePicture, takeTurn, tellWhatWasSeen } from './player.mjs'
@@ -322,34 +324,69 @@ async function remedies(page) {
   return `${said.join('\n')}\n${(await page.evaluate(() => window.soundStory())).join('\n')}`
 }
 
+const JOB = process.env.JOB ?? (process.env.SMOKE_BROWSER || 'chromium')
+/** Also notes what became of the music's two players. */
+function watchPlayers() {
+  window.players = []
+  const { play } = HTMLMediaElement.prototype
+  HTMLMediaElement.prototype.play = function () {
+    const answer = play.call(this)
+    const at = Math.round(performance.now())
+    answer.then(() => window.players.push(`play ${at} done ${Math.round(performance.now())}`), (error) => window.players.push(`play ${at} refused ${error.name}`))
+    return answer
+  }
+}
 async function trial(openServer) {
-  const end = Date.now() + Number(process.env.TRIAL_MINUTES ?? 21) * 60_000
+  const end = Date.now() + Number(process.env.TRIAL_MINUTES ?? 20) * 60_000
   const count = {}
-  const round = async (which) => {
-    const server = await openServer()
-    const own = await launch(engine)
+  const one = async (key, own, url, screen, which) => {
+    count[key] ??= { good: 0, bad: 0 }
+    const ada = await sitAt(own, screen)
+    await ada.page.addInitScript(watchPlayers)
     try {
-      await play(own, server.url, 'laptop').catch((error) => console.error(`GAME ${which} ${error.message.slice(0, 200)}`))
-      for (const screen of ['upright', 'sideways']) {
-        count[screen] ??= { good: 0, bad: 0 }
-        const ada = await sitAt(own, screen)
-        await begin(ada, server.url, screen, (what) => takePicture(ada, `${engine} ${screen} ${what}`)).then(async () => {
-          count[screen].good++
-          console.log(`${screen} ${which} GOOD ${(await ada.page.evaluate(() => window.soundStory())).join(' / ')}`)
-        }, async (error) => {
-          count[screen].bad++
-          console.error(`${engine}, ${screen}, round ${which}, BAD: ${error.message}\nREMEDIES\n${await remedies(ada.page).catch((e) => e.message)}`)
-        })
-        await ada.page.context().close()
-      }
+      await begin(ada, url, screen, (what) => takePicture(ada, `${engine} ${screen} ${what}`))
+      if (++count[key].good <= 2) console.log(`${key} GOOD ${(await ada.page.evaluate(() => [...window.soundStory(), ...window.players])).join(' / ')}`)
+    } catch (error) {
+      count[key].bad++
+      const told = await remedies(ada.page).catch((e) => e.message)
+      console.error(`${key} ${which} BAD ${`${error.message} REMEDIES ${told} PLAYERS ${await ada.page.evaluate(() => window.players.join(' / ')).catch(() => '')}`.replaceAll('\n', ' / ')}`)
+    }
+    await ada.page.context().close()
+  }
+  const round = async (key, env, screens, { game = false, name = engine } = {}, which = 0) => {
+    const server = await openServer()
+    const own = await playwright[name].launch({ env: { ...process.env, ...env }, args: name === 'chromium' ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : [] })
+    try {
+      if (game) await play(own, server.url, 'laptop').catch((error) => console.error(`GAME ${error.message.slice(0, 200)}`))
+      for (const screen of screens) await one(`${key} ${screen}`, own, server.url, screen, which)
     } finally {
       await own.close()
       await server.stop()
     }
   }
-  let which = 0
-  await Promise.all([1].map(async () => { while (Date.now() < end) await round(++which).catch((error) => console.error(`ROUND ${error.message}`)) }))
-  console.log(`${engine} TRIAL ${JSON.stringify(count)}`)
+  const often = (lanes, task) => Promise.all(Array.from({ length: lanes }, async (_, lane) => { for (let i = 0; Date.now() < end; i++) await task(`${lane}.${i}`).catch((error) => console.error(`ROUND ${error.message.slice(0, 300)}`)) }))
+  const hogs = (many) => Array.from({ length: many }, () => spawn('node', ['-e', 'for (;;) {}']))
+  if (JOB === 'firefox') await often(1, (which) => round('real order', {}, ['upright', 'sideways'], { game: true }, which))
+  if (JOB === 'webkit') {
+    const busy = hogs(16)
+    await often(3, (which) => round('busy', {}, ['laptop', 'upright', 'upright', 'upright'], {}, which))
+    for (const each of busy) each.kill()
+  }
+  if (JOB === 'chromium') {
+    const mute = `${work.path}/pulse`
+    const open = []
+    const silent = createServer((socket) => open.push(socket)).listen(mute)
+    await round('no sinks', { GST_PLUGIN_FEATURE_RANK: 'pulsesink:NONE,alsasink:NONE,pipewiresink:NONE,fakesink:NONE,autoaudiosink:NONE' }, ['upright']).catch((e) => console.error(`ROUND ${e.message}`))
+    await round('no answer', { PULSE_SERVER: `unix:${mute}` }, ['upright']).catch((e) => console.error(`ROUND ${e.message}`))
+    const letGo = setInterval(() => { for (const socket of open.splice(0)) setTimeout(() => socket.destroy(), 12_000) }, 500)
+    await round('late no', { PULSE_SERVER: `unix:${mute}` }, ['upright', 'laptop']).catch((e) => console.error(`ROUND ${e.message}`))
+    clearInterval(letGo)
+    silent.close()
+    const busy = hogs(24)
+    await often(3, (which) => round('chromium busy', {}, ['laptop'], { name: 'chromium' }, which))
+    for (const each of busy) each.kill()
+  }
+  console.log(`${JOB} TRIAL ${JSON.stringify(count)}`)
 }
 
 const work = workFolder('tgw-bots-')
