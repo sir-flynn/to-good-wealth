@@ -5,11 +5,12 @@ import { priceNow } from '../../net/priceNow'
 import { Explain } from '../common/Explain'
 import { ProgressBar } from '../common/ProgressBar'
 import text from '../common/text.module.css'
-import { dreamAhead, dreamReady, stampWords } from '../logic/dreamRoute'
+import { stampWords } from '../logic/dreamRoute'
 import { cashProgress, dreamOf, grindProgress, hasEscaped, stampProgress, towardsDream } from '../logic/progress'
 import { scoreOf } from '../logic/standings'
 import { plural } from '../logic/words'
 import { DreamButton } from './DreamButton'
+import { DreamWay } from './DreamWay'
 import styles from './Headlines.module.css'
 
 interface Props { state: GameState; me: Player; onShowDream: () => void }
@@ -53,7 +54,7 @@ function ToDream({ state, me, onShowDream }: Props) {
           <p className={styles.togo}>{stampWords(state, me)}</p>
         </div>
       </div>
-      {dreamReady(state, me) && <p className={text.note}>{me.reserved ? 'Yours at the start of your turn' : `Yours when you reach it, ${dreamAhead(state, me)}`}</p>}
+      <DreamWay state={state} me={me} />
     </>
   )
 }

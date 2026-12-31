@@ -7,6 +7,7 @@ import { dreamReady, stampWords } from '../logic/dreamRoute'
 import { cashProgress, dreamOf, stampProgress, towardsDream } from '../logic/progress'
 import { NextInLine } from '../relying/NextInLine'
 import { DreamButton } from './DreamButton'
+import { DreamWay } from './DreamWay'
 import styles from './Progress.module.css'
 
 /** What the dream still needs, until there is nothing more to say than how far it is, and what each payday brings. */
@@ -17,6 +18,7 @@ export function GoodLifeProgress({ state, me }: { state: GameState; me: Player }
       {dream && !dreamReady(state, me) && (
         <>
           <DreamButton dream={dream} />
+          <DreamWay state={state} me={me} />
           <p className={text.quiet}>{shortMoney(towardsDream(me))} of {shortMoney(priceNow(dream))}{me.reserved ? `, with ${shortMoney(me.reserved)} put down` : ''}</p>
           <ProgressBar value={cashProgress(me, dream)} label="Dream price in cash" />
           <p className={text.quiet}>{stampWords(state, me)}</p>

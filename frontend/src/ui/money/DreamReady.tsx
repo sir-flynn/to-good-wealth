@@ -16,7 +16,7 @@ export function DreamReady({ state, me }: { state: GameState; me: Player }) {
       {dream && !buying && (
         <p className={styles.ready}>
           <strong>{me.reserved ? `You can buy ${dream.name}` : `Reach ${dream.name} to buy it`}</strong>
-          <span>{me.reserved ? 'At the start of your turn, wherever you are.' : `${dreamAhead(state, me)}. You cannot roll past it.`}</span>
+          <span>{me.reserved ? `At the start of your turn, wherever you are. It is ${dreamAhead(state, me)}.` : `${dreamAhead(state, me)}. You cannot roll past it.`}</span>
         </p>
       )}
     </>
