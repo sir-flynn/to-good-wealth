@@ -2,6 +2,7 @@ import { ShaderChunk } from 'three'
 import { patchShader } from '../../scene/patchShader'
 import { EARTH, ENAMEL } from '../globe/enamel'
 import { READ_LAND } from '../maps/upload'
+import { LIE } from '../maps/where'
 
 const R = EARTH.toFixed(1)
 /** three's own curves for light, as the board and a place use them, but with the exposure given at each call. */
@@ -17,39 +18,48 @@ const FINISH = `
     float light=dot(c,vec3(.25,.62,.13)),most=max(c.r,max(c.g,c.b)),dull=1.-(most-min(c.r,min(c.g,c.b)));c=mix(vec3(light),c,1.+.1*dull);
     c+=vec3(.001,-.006,.02)*(1.-smoothstep(.0,.38,light))*smoothstep(.0,.10,light);return c*mix(vec3(1.),vec3(1.02,1.,.985),smoothstep(.45,.95,light));}`
 
+/** Where a point about the place lies on each of the maps, which may have been made about somewhere else: metres right and down of its middle. */
+const ON_MAP = `uniform vec4 uStride0,uStride1,uStride2,uStride3,uAtX,uAtZ,uBends;uniform mat3 uBall0,uBall1,uBall2;${LIE}
+  vec2 onMap(int i,vec2 about,vec3 up){
+    if(i==0)return uBends.x>.5?onBall(up,uBall0):onFlat(about,vec2(uAtX.x,uAtZ.x),uStride0);if(i==1)return uBends.y>.5?onBall(up,uBall1):onFlat(about,vec2(uAtX.y,uAtZ.y),uStride1);
+    if(i==2)return uBends.z>.5?onBall(up,uBall2):onFlat(about,vec2(uAtX.z,uAtZ.z),uStride2);return onFlat(about,vec2(uAtX.w,uAtZ.w),uStride3);}`
+
 /**
  * The approved planet, and nothing in it is to be changed without looking at it beside the approved pictures. Everything is measured from the
  * place itself and drawn in units of the distance left to go, so that numbers stay small and nothing trembles.
  */
 export const VERTEX = /* glsl */ `precision highp float;precision highp sampler2D;
   uniform float uScale,uRise,uDatum;uniform vec3 uAim;uniform vec4 uHalf,uShow;uniform float uWorld,uInner;uniform sampler2D uL0,uL1,uL2,uL3;uniform mat3 uBack;
-  varying vec2 vG;varying vec3 vN,vP;varying float vH;${READ_LAND}
-  float lay(sampler2D t,float half_,float show,vec2 g,float was){if(show<.001)return was;float e=max(abs(g.x),abs(g.y))/half_,w=show*(1.-smoothstep(.8,.97,e));if(w<=0.)return was;return mix(was,landAt(t,vec2(g.x,-g.y)/half_*.5+.5),w);}
+  varying vec2 vG;varying vec3 vN,vP;varying float vH;${READ_LAND}${ON_MAP}
+  float lay(sampler2D t,float half_,float show,vec2 m,float was){if(show<.001)return was;float e=max(abs(m.x),abs(m.y))/half_,w=show*(1.-smoothstep(.8,.97,e));if(w<=0.)return was;return mix(was,landAt(t,m/half_*.5+.5),w);}
   void main(){
-    float r=position.z<uInner?0.:position.z,a=r/${R},s=sin(a),k=sin(a*.5);vec2 g=position.xy*r;
+    float r=position.z<uInner?0.:position.z,a=r/${R},s=sin(a),k=sin(a*.5);vec2 g=position.xy*r,q=vec2(g.x,-g.y);
     vec3 up=vec3(s*position.x,cos(a),-s*position.y);float h=0.;
-    if(uWorld>.5){vec3 e=uBack*up;h=max(0.,landAt(uL0,vec2(atan(-e.z,e.x)/6.2831853+.5,.5-asin(clamp(e.y,-1.,1.))/3.14159265)));}else h=lay(uL0,uHalf.x,1.,g,0.);
-    h=lay(uL1,uHalf.y,uShow.y,g,h);h=lay(uL2,uHalf.z,uShow.z,g,h);h=lay(uL3,uHalf.w,uShow.w,g,h);
+    if(uWorld>.5){vec3 e=uBack*up;h=max(0.,landAt(uL0,vec2(atan(-e.z,e.x)/6.2831853+.5,.5-asin(clamp(e.y,-1.,1.))/3.14159265)));}else h=lay(uL0,uHalf.x,1.,onMap(0,q,up),0.);
+    h=lay(uL1,uHalf.y,uShow.y,onMap(1,q,up),h);h=lay(uL2,uHalf.z,uShow.z,onMap(2,q,up),h);h=lay(uL3,uHalf.w,uShow.w,onMap(3,q,up),h);
     vec3 p=vec3(${R}*s*position.x,-2.*${R}*k*k,-${R}*s*position.y)+up*(h-uDatum)*uRise;
     vG=g;vN=up;vP=(p-uAim)*uScale;vH=h;gl_Position=projectionMatrix*modelViewMatrix*vec4(vP,1.);
   }`
 
 export const FRAGMENT = /* glsl */ `precision highp float;precision highp sampler2D;
   uniform sampler2D uA0,uA1,uA2,uA3,uB0,uB1,uB2,uB3,uCloud;uniform vec4 uHalf,uShow,uSteep;uniform float uWorld,uScale;uniform mat3 uBack;
-  uniform vec3 uEye,uSun,uSunCol,uSkyCol,uSoil,uKey,uFog,uAir;uniform float uReal,uSeaReal,uLandReal,uWire,uHome,uBump,uNight,uClouds,uExposure,uRim,uGrain,uViolet,uMade;uniform vec3 uFront;uniform vec3 uFogAt;
+  uniform vec3 uEye,uSun,uSunCol,uSkyCol,uSoil,uKey,uFog,uAir;uniform float uReal,uSeaReal,uLandReal,uWire,uHome,uBump,uNight,uClouds,uExposure,uRim,uGrain,uViolet,uMade;uniform vec3 uFront;uniform vec2 uAcross;uniform vec3 uFogAt;
   varying vec2 vG;varying vec3 vN,vP;varying float vH;
   #include <common>
-  ${TONE}${NOISE}${ENAMEL}${FINISH}
+  ${TONE}${NOISE}${ENAMEL}${FINISH}${ON_MAP}
   // a web of streets: where two hills of noise are level with one another
   float web(vec2 p){float a=abs(n2(p*.9+vec2(13.,7.))-n2(p*.9+vec2(41.,3.))),b=abs(n2(p*1.7+5.)-n2(p*1.7+vec2(2.,29.)));return max(1.-smoothstep(.0,.085,a),.6*(1.-smoothstep(.0,.07,b)))*(.45+.75*n2(p*2.9));}
   // the building's own windows, along its front, seen from far above: never smaller than a dot of the screen, and growing all the way down
-  vec3 home(float foot){float s=max(9.,foot*1.1),a=0.;for(int i=0;i<6;i++){float t=float(i)/5.*2.-1.;vec2 q=vG-vec2(t*uFront.x,t*t*uFront.y-uFront.z);a+=exp(-dot(q,q)/(s*s));}float w=max(150.,foot*7.);return vec3(1.,.5,.17)*(min(a,1.6)*1.7+.20*exp(-dot(vG,vG)/(w*w)));}
-  // colour and slopes of one level, over what is still uncovered
+  vec3 home(float foot){float s=max(9.,foot*1.1),a=0.;for(int i=0;i<6;i++){float t=float(i)/5.*2.-1.;vec2 q=vec2(dot(vG,uAcross),dot(vG,vec2(-uAcross.y,uAcross.x)))-vec2(t*uFront.x,t*t*uFront.y-uFront.z);a+=exp(-dot(q,q)/(s*s));}float w=max(150.,foot*7.);return vec3(1.,.5,.17)*(min(a,1.6)*1.7+.20*exp(-dot(vG,vG)/(w*w)));}
+  // colour and slopes of one level, over what is still uncovered. It comes into view as a circle round the place, wherever the middle of the map is
+  vec2 onPlace(vec2 s,vec4 stride){return vec2(s.x*stride.x-s.y*stride.y,s.y*stride.w-s.x*stride.z);}
+  // the pictures have north at the top, and so do their slopes
+  vec2 onPicture(int i,vec3 up){vec2 m=onMap(i,vec2(vG.x,-vG.y),up);return vec2(m.x,-m.y);}
   vec4 sumA;vec3 sumG;float left,texel,town;
-  void level(sampler2D A,sampler2D B,float half_,float show,float steep,vec2 dx,vec2 dy,vec3 e1,vec3 e2){
-    float e=max(abs(vG.x),abs(vG.y))/half_,w=left*show*(1.-smoothstep(mix(.3,.84,show*show),.985,mix(length(vG)/half_,e,show*show)));if(w<.002)return;
-    vec2 uv=vG/half_*.5+.5,ux=dx/half_*.5,uy=dy/half_*.5;vec4 a=textureGrad(A,uv,ux,uy);vec2 s=textureGrad(B,uv,ux,uy).rg*2.-1.00392;s*=inversesqrt(max(.06,1.-dot(s,s)))/steep;
-    if(uNight>.01){vec2 wide=vec2(7./2048.,0.);town+=max(0.,1.-2.*textureGrad(A,uv,max(abs(ux),abs(uy)).x>wide.x?ux:wide,max(abs(ux),abs(uy)).y>wide.x?uy:wide.yx).a)*w;}sumA+=a*w;sumG+=(e1*s.x+e2*s.y)*w;texel+=half_/1024.*w;left-=w;}
+  void level(sampler2D A,sampler2D B,float half_,float show,float steep,vec2 m,vec4 stride,vec3 e1,vec3 e2){
+    vec2 dx=dFdx(m),dy=dFdy(m);if(show<.001)return;float e=max(abs(m.x),abs(m.y))/half_,w=left*show*(1.-smoothstep(mix(.3,.84,show*show),.985,max(e,mix(length(vG)/half_,e,show*show))));if(w<.002)return;
+    vec2 uv=m/half_*.5+.5,ux=dx/half_*.5,uy=dy/half_*.5;vec4 a=textureGrad(A,uv,ux,uy);vec2 s=textureGrad(B,uv,ux,uy).rg*2.-1.00392;s*=inversesqrt(max(.06,1.-dot(s,s)))/steep;
+    if(uNight>.01){vec2 wide=vec2(7./2048.,0.);town+=max(0.,1.-2.*textureGrad(A,uv,max(abs(ux),abs(uy)).x>wide.x?ux:wide,max(abs(ux),abs(uy)).y>wide.x?uy:wide.yx).a)*w;}s=onPlace(s,stride);sumA+=a*w;sumG+=(e1*s.x+e2*s.y)*w;texel+=half_/1024.*w;left-=w;}
   vec3 srgbOf(vec3 c){return mix(c*12.92,1.055*pow(max(c,vec3(0.)),vec3(1./2.4))-.055,step(vec3(.0031308),c));}
   void main(){
     vec3 n=normalize(vN),V=normalize(uEye-vP);vec2 dx=dFdx(vG),dy=dFdy(vG);
@@ -57,11 +67,11 @@ export const FRAGMENT = /* glsl */ `precision highp float;precision highp sample
     float r=max(length(vG),1e-3),a=r/${R},ca=cos(a),stretch=a<1e-3?1.:a/max(.05,sin(a));vec2 t=vG/r;vec3 er=vec3(t.x*ca,-sin(a),-t.y*ca),et=vec3(t.y,0.,t.x)*stretch;
     vec3 e1=er*t.x+et*t.y,e2=er*t.y-et*t.x;
     sumA=vec4(0.);sumG=vec3(0.);left=1.;texel=0.;town=0.;
-    level(uA3,uB3,uHalf.w,uShow.w,uSteep.w,dx,dy,e1,e2);level(uA2,uB2,uHalf.z,uShow.z,uSteep.z,dx,dy,e1,e2);level(uA1,uB1,uHalf.y,uShow.y,uSteep.y,dx,dy,e1,e2);
-    vec3 E=uBack*n;vec2 wuv=vec2(atan(-E.z,E.x)/6.2831853+.5,asin(clamp(E.y,-1.,1.))/3.14159265+.5),wx=dFdx(wuv),wy=dFdy(wuv);wx.x-=floor(wx.x+.5);wy.x-=floor(wy.x+.5);
+    level(uA3,uB3,uHalf.w,uShow.w,uSteep.w,onPicture(3,n),uStride3,e1,e2);level(uA2,uB2,uHalf.z,uShow.z,uSteep.z,onPicture(2,n),uStride2,e1,e2);level(uA1,uB1,uHalf.y,uShow.y,uSteep.y,onPicture(1,n),uStride1,e1,e2);
+    vec2 m0=onPicture(0,n),mx=dFdx(m0)/uHalf.x*.5,my=dFdy(m0)/uHalf.x*.5;vec3 E=uBack*n;vec2 wuv=vec2(atan(-E.z,E.x)/6.2831853+.5,asin(clamp(E.y,-1.,1.))/3.14159265+.5),wx=dFdx(wuv),wy=dFdy(wuv);wx.x-=floor(wx.x+.5);wy.x-=floor(wy.x+.5);
     if(left>.002){if(uWorld>.5){vec4 c=textureGrad(uA0,wuv,wx,wy);vec2 s=textureGrad(uB0,wuv,wx,wy).rg*2.-1.00392;s*=inversesqrt(max(.06,1.-dot(s,s)))/uSteep.x;
         vec3 east=normalize(cross(vec3(0.,1.,0.),E)+vec3(1e-5,0.,0.)),north=cross(E,east);sumA+=c*left;sumG+=(east*uBack*s.x+north*uBack*s.y)*left;texel+=9800.*left;}
-      else{float w=left;vec2 uv=vG/uHalf.x*.5+.5;vec4 c=textureGrad(uA0,uv,dx/uHalf.x*.5,dy/uHalf.x*.5);vec2 s=textureGrad(uB0,uv,dx/uHalf.x*.5,dy/uHalf.x*.5).rg*2.-1.00392;s*=inversesqrt(max(.06,1.-dot(s,s)))/uSteep.x;sumA+=c*w;sumG+=(e1*s.x+e2*s.y)*w;texel+=uHalf.x/1024.*w;}}
+      else{float w=left;vec2 uv=m0/uHalf.x*.5+.5;vec4 c=textureGrad(uA0,uv,mx,my);vec2 s=textureGrad(uB0,uv,mx,my).rg*2.-1.00392;s*=inversesqrt(max(.06,1.-dot(s,s)))/uSteep.x;s=onPlace(s,uStride0);sumA+=c*w;sumG+=(e1*s.x+e2*s.y)*w;texel+=uHalf.x/1024.*w;}}
     vec3 alb=lin3(sumA.rgb);float mark=sumA.a,water=wetness(mark),lamp=max(0.,1.-2.*mark);town+=lamp*left;
     // where the picture is stretched, grain at its own scale keeps it crisp
     float foot=max(length(dx),length(dy)),big=clamp(texel/max(foot,1e-3)-.8,0.,2.5)*.4;vec2 q=vG/max(texel,1e-3);
