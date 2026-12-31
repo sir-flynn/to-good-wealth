@@ -8,6 +8,7 @@ import { DETAILS, type DetailName } from '../../src/world/places/detail'
 import type { Mood } from '../../src/world/places/light/moods'
 import { builtPlaces, createPlace, METRES, type Place } from '../../src/world/places/place'
 import { madeUp } from '../../src/world/places/plain/fixtures'
+import { TOLD } from '../../src/world/places/plain/told'
 import { JOURNEY, poseAt, type Pose, stand, START } from './journey'
 
 /** Shows a place by itself, along the last part of the journey to it, for somebody to look at and for places.mjs to try. */
@@ -170,7 +171,7 @@ function fly(back = false): Promise<number[]> {
 }
 
 Object.assign(window, {
-  places: { open, view, finishes, variety, built: builtPlaces, invented: () => catalogue.sites.some(({ sources }) => sources.includes('invented')), ids: () => placesReady('fine').filter((id) => builtPlaces.includes(id)), size, draw, settled, brightness, fly, poseAt, JOURNEY, broken, levels, error: () => gl.getContext().getError(), hold: (at: number | null) => { clock = at }, info: () => ({ ...gl.info.memory }), close() {
+  places: { open, view, finishes, variety, fromPack: (id: string) => Object.hasOwn(TOLD, id), invented: () => catalogue.sites.some(({ sources }) => sources.includes('invented')), ids: () => placesReady('fine').filter((id) => builtPlaces.includes(id)), size, draw, settled, brightness, fly, poseAt, JOURNEY, broken, levels, error: () => gl.getContext().getError(), hold: (at: number | null) => { clock = at }, info: () => ({ ...gl.info.memory }), close() {
     place?.dispose()
     store?.dispose()
     place = store = null

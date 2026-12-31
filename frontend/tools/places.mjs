@@ -29,7 +29,7 @@ const ALIKE = 0.1
 /** A town, a sea, a front cut from the rock, a private home and a wood: between them they are made of everything a place can be. */
 const SAMPLE = ['young-founders', 'island-escape', 'seven-wonders', 'vegas-modest', 'alpine-winter']
 const OF = ['earth', 'facade', 'lagoon', 'lampGlow', 'leaves', 'pool', 'rock', 'slate', 'stone', 'water', 'window']
-/** Triangles in one picture at each level. plain.test.ts holds the whole of a model to the same. */
+/** Triangles in one picture at each level, for places drawn from their packs. The hotel built by hand is held to what was approved in detail.test.ts. plain.test.ts holds the whole of a model to the same. */
 const MOST = { low: 120_000, phone: 200_000, medium: 500_000, high: 824_000, ultra: 824_000 }
 /** A picture of one colour strays 0 from its middle, and the plainest place more than this. */
 const PLAIN = 4
@@ -153,9 +153,10 @@ async function drawAll(tab) {
         return views.map((view) => ({ mood, view, triangles: places.view(view).triangles, variety: places.variety() }))
       })
     }, [from.split(','), CLOCK])
+    const most = await tab.evaluate((id) => window.places.fromPack(id), id) ? MOST[level] : Infinity
     for (const { mood, view, triangles, variety } of drawn) {
       assert(variety > PLAIN, `Nothing to speak of is to be seen of "${id}" from the ${view} at ${level}, ${mood}: ${variety.toFixed(1)}`)
-      assert(triangles <= MOST[level], `"${id}" takes ${triangles} triangles from the ${view} at ${level}`)
+      assert(triangles <= most, `"${id}" takes ${triangles} triangles from the ${view} at ${level}`)
     }
     for (const finish of await tab.evaluate(() => window.places.finishes())) seen.add(finish)
     assert.equal(await tab.evaluate(() => window.places.error()), 0, `The graphics card complained of "${id}" at ${level}`)
