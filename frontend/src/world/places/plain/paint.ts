@@ -26,11 +26,11 @@ const YARD: Partial<Record<OursKind, { colour: string; reach: number }>> = {
 function tufts(pen: Pen) {
   const random = chance(23)
   const TINTS = ['86,92,44', '122,116,66', '64,72,38', '178,160,116', '150,132,92']
-  for (let i = 0; i < 5200; i++) {
+  for (let i = 0; i < 9000; i++) {
     const [far, turn] = [Math.sqrt(random()) * 150, random() * Math.PI * 2]
     pen.fillStyle = `rgba(${TINTS[Math.floor(random() * TINTS.length)]},${((0.16 + random() * 0.3) * Math.min(1, (152 - far) / 60)).toFixed(3)})`
     pen.beginPath()
-    pen.ellipse(Math.cos(turn) * far, Math.sin(turn) * far, 0.25 + random() ** 3 * 2.6, 0.2 + random() ** 3 * 1.5, random() * 3, 0, Math.PI * 2)
+    pen.ellipse(Math.cos(turn) * far, Math.sin(turn) * far, 0.15 + random() ** 3 * 1.1, 0.12 + random() ** 3 * 0.7, random() * 3, 0, Math.PI * 2)
     pen.fill()
   }
 }
@@ -122,7 +122,7 @@ export function paintPlain(pen: Pen, size: number, square: Square, site: Site, t
   // the ground beside walls is trodden, and dark where they meet it
   if (near) for (const { outline } of own ? [own, ...others] : others) {
     const ring = outline.flat()
-    if (!reaches(ring)) continue
+    if (!reaches(ring) || (told.style && outline === own?.outline)) continue
     pen.beginPath()
     add(ring)
     pen.strokeStyle = outline === own?.outline ? '#b5a486' : 'rgba(120,108,92,.8)'

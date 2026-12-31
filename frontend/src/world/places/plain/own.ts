@@ -1,3 +1,4 @@
+import { Color } from 'three'
 import type { Point, Spot } from '../kit/building/Faces'
 import { type Kit, offset } from '../kit/building/Kit'
 import { GLAZING, type Opening, type Wall, wall } from '../kit/building/Walls'
@@ -16,6 +17,9 @@ const LINING = 0.7
 const TRIM = '#cbb892'
 const sides = (pts: readonly Spot[]) => pts.map((a, i) => wall(a, pts[(i + 1) % pts.length])).filter(({ length }) => length > 0.3)
 const roundIt = (pts: readonly Spot[]) => sides(pts).reduce((sum, { length }) => sum + length, 0)
+
+/** Its own stone is cleaner than its neighbours', so that it is found among them by day as well. */
+const paler = (colour: string) => `#${new Color(colour).lerp(new Color('#fff0d2'), 0.5).getHexString()}`
 
 /** The wall that whoever arrives sees first, and the spot on it for the door. */
 function entrance(walls: readonly Wall[], way: Spot) {
@@ -40,7 +44,7 @@ function doorway(k: Kit, W: Wall, base: number): Lamp[] {
 }
 
 /** The place's own building on its real outline: walls with true windows, a cornice and a roof, in warmer stone than its neighbours. */
-function plainOwn(k: Kit, { outline, yards, low, base, ridge, eaves, roof, area, kind }: Building, look: TownLook, way: Spot, finish = 'stone', body = look.walls[0]): Lamp[] {
+function plainOwn(k: Kit, { outline, yards, low, base, ridge, eaves, roof, area, kind }: Building, look: TownLook, way: Spot, finish = 'stone', body = paler(look.walls[0])): Lamp[] {
   const box = boxOf(outline)
   const church = kind === 'holy'
   const pitched = !yards.length && area / Math.max(1, box.long * box.deep) > (church ? 0.5 : 0.72) && Math.min(box.long, box.deep) < 22 && roof !== 'flat' && ridge < 24

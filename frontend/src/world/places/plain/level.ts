@@ -9,6 +9,20 @@ const RISE = 1 / 1500
 /** Fields in the list of trees: x, z, base, height, radius, and how rough. */
 const TREE = 6
 
+/** Within this far of the place the edge of the sea is drawn where it is, with a beach that falls so much for each metre. */
+const [NEAR_SHORE, BEACH] = [420, 0.09]
+
+/** Metres from a spot to the nearest part of a line. */
+function apart(line: readonly number[], x: number, z: number): number {
+  let least = Infinity
+  for (let i = 0; i + 3 < line.length; i += 2) {
+    const [dx, dz] = [line[i + 2] - line[i], line[i + 3] - line[i + 1]]
+    const t = Math.min(1, Math.max(0, ((x - line[i]) * dx + (z - line[i + 1]) * dz) / (dx * dx + dz * dz || 1)))
+    least = Math.min(least, Math.hypot(x - line[i] - t * dx, z - line[i + 1] - t * dz))
+  }
+  return least
+}
+
 export const inside = (ring: readonly number[], x: number, z: number): boolean => {
   let within = false
   for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) {
@@ -69,7 +83,7 @@ export function levelled(site: Site, relief?: Relief): Site {
   const lines = relief && old.length === survey.cz.length ? closerLines(old, relief.reach) : [...old]
   const known = new Map(old.map((at, i) => [at, i]))
   const isles = (site.coast ?? []).filter((line) => line.length > 6 && line[0] === line[line.length - 2] && line[1] === line[line.length - 1])
-  const per = survey.per ?? 20
+  const shores = (site.coast ?? []).filter((line) => apart(line, 0, 0) < NEAR_SHORE * 1.5)
   const onIsle = new Uint8Array(lines.length ** 2)
   for (const ring of isles) fill([ring], lines, (at) => { onIsle[at] = 1 })
   /** The height of the lake or river at a spot, for its bed to be let down, or the two would flicker. */
@@ -81,9 +95,15 @@ export function levelled(site: Site, relief?: Relief): Site {
     const mapped = a !== undefined && b !== undefined ? null : relief!.height(x, z)
     let y = mapped === null ? heightAt(survey, a!, b!) : mapped - datum
     if (sea !== undefined) {
-      const wet = mapped === null ? Math.abs(y - (sea - DEEP)) < 1.5 / per : mapped < 0.3
+      const wet = mapped === null ? Math.abs(y - (sea - DEEP)) < 1.5 / (survey.per ?? 20) : mapped < 0.3
       if (wet && !onIsle[j * lines.length + i]) y = sea - DEEP - Math.hypot(x, z) * DEEPER
       else y = Math.max(y, sea + SHORE + Math.hypot(x, z) * RISE)
+    }
+    if (sea !== undefined && Math.hypot(x, z) < NEAR_SHORE) {
+      const shore = Math.min(...shores.map((line) => apart(line, x, z)))
+      // the beach runs down through the water's edge just where the map has it, and not in steps from point to point of the grid
+      if (y > sea && y <= sea + SHORE * 1.5) y = Math.min(y, sea + shore * BEACH)
+      else if (y < sea) y = Math.max(y, sea - shore * BEACH)
     }
     y = Math.min(y, pooled[j * lines.length + i] - 1.5 - Math.hypot(x, z) * DEEPER)
     metres[j * lines.length + i] = y
