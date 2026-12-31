@@ -5,6 +5,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { runnerImport } from 'vite'
 import { frontend } from '../serve.mjs'
+import { png } from './png.mjs'
 
 const [flag, folder] = process.argv.slice(2)
 const look = flag === '--look' ? folder : null
@@ -14,7 +15,7 @@ let wrong = 0
 for (const id of wanted.length ? wanted : Object.keys(SKETCHES)) {
   const { json, problems, covered, picture } = make(id)
   writeFileSync(join(frontend, 'src/scene/town/plans', `${id}.json`), `${json}\n`)
-  if (look) { mkdirSync(look, { recursive: true }); writeFileSync(join(look, `${id}.png`), picture()) }
+  if (look) { mkdirSync(look, { recursive: true }); writeFileSync(join(look, `${id}.png`), png(picture())) }
   console.log(`${id}: ${(json.length / 1024).toFixed(1)} KB, plots on ${Math.round(covered * 100)}% of the land${problems.length ? `\n  ${problems.join('\n  ')}` : ''}`)
   wrong += problems.length
 }

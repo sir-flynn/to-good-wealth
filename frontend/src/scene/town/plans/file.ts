@@ -20,6 +20,7 @@ export interface PlanFile {
   blocks: number[][]
   folk: number[][]
   home: number[]
+  office: number[]
   old: number[][]
   landmark: number[]
   works: Record<string, { line: number[]; is: number[] }>
@@ -73,6 +74,7 @@ export function readPlan(file: PlanFile): Plan {
     blocks: file.blocks.map(lot),
     folk: file.folk.map((each) => ({ lot: lot(each), from: rank(each[8]) })),
     home: lot(file.home),
+    office: lot(file.office),
     old: file.old.map(lot),
     landmark: lot(file.landmark),
     works: Object.fromEntries(Object.entries(file.works).map(([name, { line, is: [turn, wide, deep, high, foot] }]): [string, Work] => [

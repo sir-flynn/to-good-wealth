@@ -47,6 +47,8 @@ export interface Plan {
   /** Where neighbours of nobody's build as the town grows. */
   folk: { lot: Lot; from: Rank }[]
   home: Lot
+  /** For the travel office, near the water. */
+  office: Lot
   old: Lot[]
   landmark: Lot
   works: Record<string, Work>

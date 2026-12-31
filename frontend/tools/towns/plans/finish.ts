@@ -1,6 +1,6 @@
 // Turns a sketch into the file the game reads: levels its plots, finds its shore, plants its trees, and says what is wrong with it.
 import { dice } from '../../../src/scene/town/kit/dice'
-import { fromLine, inside, mix, smooth, type Spot } from '../../../src/scene/town/kit/sums'
+import { fromLine, mix, smooth, type Spot } from '../../../src/scene/town/kit/sums'
 import { BOATS, GRID, LETTERS, STEP, type PlanFile } from '../../../src/scene/town/plans/file'
 import { BLOCKS, RANKS, type Rank } from '../../../src/scene/town/weights'
 import { measured } from './land'
@@ -40,7 +40,10 @@ export function finish(sketch: Sketch): { file: PlanFile; problems: string[]; co
     return found ?? plot
   }
   const standing = Object.entries(sketch.works).flatMap(([name, work]) => ('plot' in work ? [level(settled(work.plot, name, false), name)] : []))
+  // the stalls of a square are kept clear of whatever else comes to stand on it
+  sketch.stalls?.forEach(([x, z]) => survey.take({ x, z: z + 1.4, turn: 0, wide: 3.6, deep: 2.8, bow: 0 }))
   const landmark = level(settled(sketch.landmark, 'landmark', false), 'landmark')
+  const office = level(settled({ x: sketch.flag[0] - 5, z: sketch.flag[1] - 1, turn: 0, wide: 6.4, deep: 5.4, bow: 0 }, 'travel office', false), 'travel office')
   const home = level(settled(sketch.home, 'home'), 'home')
   const old = sketch.old.map((each, i) => level(settled(each, `old ${i}`), `old ${i}`))
   const [hx, hz] = [sketch.blocks.reduce((sum, { x }) => sum + x, 0) / sketch.blocks.length, sketch.blocks.reduce((sum, { z }) => sum + z, 0) / sketch.blocks.length]
@@ -53,7 +56,7 @@ export function finish(sketch: Sketch): { file: PlanFile; problems: string[]; co
     if (!found) problems.push(`a ${each.kind} boat has nowhere to float at ${each.at.map(Math.round).join()}`)
     return found ? [...afloat, found] : afloat
   }, [])
-  const plots = [...blocks, ...folk.map(({ plot }) => plot), home, ...old, landmark, ...standing]
+  const plots = [...blocks, ...folk.map(({ plot }) => plot), home, office, ...old, landmark, ...standing]
   const edges = plots.map((each) => corners(each))
 
   // the land meets every plot at its own height
@@ -156,7 +159,7 @@ export function finish(sketch: Sketch): { file: PlanFile; problems: string[]; co
       squares: squares.map(({ edge, from }) => ({ edge: cms(edge), from: RANKS.indexOf(from) })),
       lawns: lawns.map(cms),
       blocks: blocks.map(lot), folk: folk.map(({ plot, from }) => [...lot(plot), RANKS.indexOf(from)]),
-      home: lot(home), old: old.map(lot), landmark: lot(landmark),
+      home: lot(home), office: lot(office), old: old.map(lot), landmark: lot(landmark),
       works: Object.fromEntries(Object.entries(sketch.works).map(([name, work]) => {
         if ('plot' in work) {
           const [x, z, turn, wide, deep, high, foot] = lot(standing.find((each) => each.name === name)!)

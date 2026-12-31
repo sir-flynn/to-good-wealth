@@ -1,12 +1,12 @@
 // A small picture of a plan from above, to check it by eye without a browser.
-import { deflateSync } from 'node:zlib'
 import { fromLine, inside, type Spot } from '../../../src/scene/town/kit/sums'
 import type { Lot, Plan } from '../../../src/scene/town/plans/plan'
 
-const DIGITS = ['757', '262', '717', '717', '551', '747', '747', '711', '757', '757'].map((_, i) => ['111101101101111', '010110010010111', '111001111100111', '111001111001111', '101101111001001', '111100111001111', '111100111101111', '111001001001001', '111101111101111', '111101111001111'][i])
+/** Each digit as three dots across and five down. */
+const DIGITS = ['111101101101111', '010110010010111', '111001111100111', '111001111001111', '101101111001001', '111100111001111', '111100111101111', '111001001001001', '111101111101111', '111101111001111']
 type Colour = [number, number, number]
 
-export function picture(plan: Plan, scale = 7): Buffer {
+export function picture(plan: Plan, scale = 7) {
   const [wide, tall] = [132 * scale, 100 * scale]
   const dots = new Uint8Array(wide * tall * 3)
   const corner = (lot: Lot): Spot[] => {
@@ -64,25 +64,5 @@ export function picture(plan: Plan, scale = 7): Buffer {
     const [fx, fz] = [Math.sin(lot.turn), Math.cos(lot.turn)] // which way it faces
     for (let t = -1; t < 1; t += 0.1) mark(lot.at[0] + fx * t, lot.at[1] + fz * t)
   })
-  return png(wide, tall, dots)
-}
-
-export function png(wide: number, tall: number, dots: Uint8Array): Buffer {
-  const lines = Buffer.alloc((wide * 3 + 1) * tall)
-  for (let j = 0; j < tall; j++) lines.set(dots.subarray(j * wide * 3, (j + 1) * wide * 3), j * (wide * 3 + 1) + 1)
-  const table = Uint32Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0 })
-  const chunk = (name: string, data: Buffer) => {
-    const body = Buffer.concat([Buffer.from(name), data])
-    let sum = 0xffffffff
-    for (const byte of body) sum = table[(sum ^ byte) & 255] ^ (sum >>> 8)
-    const [size, check] = [Buffer.alloc(4), Buffer.alloc(4)]
-    size.writeUInt32BE(data.length)
-    check.writeUInt32BE((sum ^ 0xffffffff) >>> 0)
-    return Buffer.concat([size, body, check])
-  }
-  const head = Buffer.alloc(13)
-  head.writeUInt32BE(wide, 0)
-  head.writeUInt32BE(tall, 4)
-  head.set([8, 2, 0, 0, 0], 8)
-  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('IDAT', deflateSync(lines)), chunk('IEND', Buffer.alloc(0))])
+  return { wide, tall, dots }
 }
