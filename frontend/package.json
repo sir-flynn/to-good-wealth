@@ -12,6 +12,7 @@
     "smoke:bots": "node tools/botGame.mjs",
     "smoke:phones": "node tools/phoneGame.mjs",
     "stage": "node tools/stage.mjs",
+    "resize": "node tools/resize.mjs",
     "budget": "node tools/budget.mjs",
     "measure": "node tools/measure.mjs",
     "towns:engines": "node tools/towns/engines.mjs",

@@ -37,15 +37,13 @@ const IN_PICTURE = 0.8
 const CENTRE = new Vector3(GLOBE.position[0], GLOBE.centre, GLOBE.position[2])
 const seen = new Vector3()
 
-interface Trip { journey: Journey | null; ended: Ending | null; /** On the quick way home already. */ hurried: boolean; finding: number; /** A place that was made earlier is had at hand again first, which can hold up a picture. */ asleep: boolean; /** The globe they set off from. */ parts: GlobeParts; undo: (() => void)[] }
+interface Trip { journey: Journey | null; ended: Ending | null; /** On the quick way home already. */ hurried: boolean; finding: number; /** A place that was made earlier is had at hand again first, which can hold up a picture. */ asleep: boolean; /** Of the canvas, as the journey knows it. */ width: number; height: number; /** The globe they set off from. */ parts: GlobeParts; undo: (() => void)[] }
 
 /** Lets this player press the globe, and go through it to a place in the real world and back. The game goes on meanwhile. */
 export function World({ screen }: { screen: Screen }) {
   const gl = useThree(s => s.gl)
   const camera = useThree(s => s.camera) as PerspectiveCamera
   const setEvents = useThree(s => s.setEvents)
-  const size = useThree(s => s.size)
-  const dpr = useThree(s => s.viewport.dpr)
   const quality = useQuality()
   const tell = useMoving('journey')
   const trip = useRef<Trip | null>(null)
@@ -89,7 +87,7 @@ export function World({ screen }: { screen: Screen }) {
       if (!trip.current) useAway.setState(AT_HOME)
       return director.leave('place')
     }
-    const mine: Trip = { journey: null, ended: null, hurried: false, finding: 0, asleep: has(placeId), parts: boardGlobe.parts, undo: [holdJudgement(), backlog.watch(gl.getContext() as WebGL2RenderingContext)] }
+    const mine: Trip = { journey: null, ended: null, hurried: false, finding: 0, asleep: has(placeId), width: 0, height: 0, parts: boardGlobe.parts, undo: [holdJudgement(), backlog.watch(gl.getContext() as WebGL2RenderingContext)] }
     trip.current = mine
     setEvents({ enabled: false })
     mine.undo.push(() => setEvents({ enabled: true }), () => {
@@ -161,7 +159,6 @@ export function World({ screen }: { screen: Screen }) {
     useAway.setState({ choosing: false, coming: null })
     if (trip.current) trip.current.ended = 'overruled'
   }, [screen])
-  useEffect(() => { trip.current?.journey?.resize() }, [size, dpr])
 
   useEffect(() => {
     const canvas = gl.domElement
@@ -228,6 +225,12 @@ export function World({ screen }: { screen: Screen }) {
       if (now.ended) finish()
       else if (!loan.lent && !now.asleep) takeHold(now, delta)
       return
+    }
+    // the canvas gets its new size just before a picture, so this is the first that can be known of it
+    const { width, height } = gl.domElement
+    if (now.width !== width || now.height !== height) {
+      Object.assign(now, { width, height })
+      now.journey.resize()
     }
     if (now.ended) goHome(now, now.journey, now.ended === 'overruled' || useAway.getState().quick)
     now.journey.step(delta)

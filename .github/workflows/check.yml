@@ -132,6 +132,8 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npx playwright install --with-deps chromium-headless-shell firefox webkit
       - run: npm run stage # our own target shows exactly what the screen would, even after an update of three.js
+      - run: npm run resize # the board is never empty, however its size or its level changes
+        if: ${{ !cancelled() }}
       - run: npm run world:trial # maps are fetched and unpacked by the real server, under its security policy
         if: ${{ !cancelled() }} # a fault in the step above must not hide one here
       - run: npm run world:journeys # a journey begins by itself, comes home whole, and gives way to the table
