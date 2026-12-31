@@ -46,7 +46,7 @@ export async function startServer({ page, work, tags = '' }) {
   const port = await freePort()
   const program = join(work, `server-${port}${process.platform === 'win32' ? '.exe' : ''}`) // two may run side by side
   execFileSync('go', ['build', '-tags', tags, '-o', program, './cmd/server'], { cwd: backend, stdio: 'inherit' })
-  const server = spawn(program, { env: { ...process.env, PORT: port, STATIC_DIR: page }, stdio: 'ignore' })
+  const server = spawn(program, { env: { ...process.env, LISTEN_HOST: '127.0.0.1', PORT: port, STATIC_DIR: page }, stdio: 'ignore' })
   const url = `http://localhost:${port}/`
   await until(() => fetch(`${url}healthz`).then((r) => r.ok, () => false), 'the server')
   /** Windows keeps hold of a program until it has really ended. */
