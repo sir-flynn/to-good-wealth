@@ -89,5 +89,5 @@ it('keeps the points of everybody, the flag and the time left in view all game',
 it('says who won, and that it is safe, while the table plays on', () => {
   const { scores } = game(saver)
   const now = game(saver, { encore: { rounds: 3 }, scores: undefined, closing: null, result: { winnerIds: ['bea'], scores: scores!, decided: 'dream', loose: [], epilogues: [] } })
-  expect(read(<RaceLine state={now} me={saver} open={() => {}} />)).toContain('Bea wins The result is safe.')
+  expect(read(<RaceLine state={now} me={saver} open={() => {}} />)).toContain('Bea wins The result is safe. See the podium.')
 })

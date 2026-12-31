@@ -15,7 +15,7 @@ export function LastBuys({ state, me }: { state: GameState; me: Player }) {
   const found = lastBuys(state, me)
   if (!found) return null
   const { buys, best } = found
-  if (buys.length === 0) return <p className={text.quiet}>Cash brings no points, and nothing you own can be made bigger with what you have.</p>
+  if (buys.length === 0) return <p className={text.quiet}>{me.holdings.some(({ ways = [] }) => ways.length > 0) ? 'Cash brings no points, and nothing you own can be made bigger with as much as you have.' : 'Cash brings no points, and there is nothing left to do to what you own.'} What you land on may still bring some.</p>
   const more = buys.length - LISTED
   return (
     <section className={styles.buys} aria-label="What your cash can still do">

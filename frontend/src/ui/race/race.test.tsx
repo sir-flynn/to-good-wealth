@@ -28,7 +28,7 @@ it('shows the podium in that sheet while the table plays on', () => {
   const scores = [score('bea', 'Bea', { total: 80 }), score('me', 'Marlowe', { total: 40 })]
   const result = { winnerIds: ['bea'], scores, decided: 'kept' as const, loose: [], epilogues: [], places: [{ playerId: 'bea', place: 1, by: 'kept' as const }, { playerId: 'me', place: 2, by: 'freedom' as const }] }
   expect(words(<RaceDialog state={table(me, { encore: { rounds: 2 }, result })} me={me} onClose={() => {}} />)).toContain('How it ended')
-  expect(words(<RaceDialog state={table(me, { encore: { rounds: 2 }, result })} me={me} onClose={() => {}} />)).toMatch(/Bea 80 points.*You 40 points/)
+  expect(words(<RaceDialog state={table(me, { encore: { rounds: 2 }, result })} me={me} onClose={() => {}} />)).toMatch(/Bea 80 points.*You 40 points.*What they run did most for them.*Marlowe \(you\)/)
 })
 
 it('explains a second turn to whoever has it, and to whoever is watching', () => {
@@ -44,6 +44,7 @@ it('lists on a last turn what cash can still bring', () => {
   const last = { closing: { left: 1, total: 2 }, scores: [score('me', 'Marlowe', { pays: 170_000 }), score('bea', 'Bea')] }
   expect(panel(me, last)).toContain('£90k can still bring you 5 points.')
   expect(panel(me, last)).toContain('The bakery, £90k +5')
-  expect(panel({ ...me, holdings: [] }, last)).toContain('Cash brings no points, and nothing you own can be made bigger')
+  expect(panel({ ...me, holdings: [] }, last)).toContain('Cash brings no points, and there is nothing left to do to what you own.')
+  expect(panel({ ...me, cash: 10 }, last)).toContain('Cash brings no points, and nothing you own can be made bigger with as much as you have.')
   expect(panel(me, { ...last, closing: { left: 2, total: 2 } })).not.toContain('can still bring')
 })

@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import { useCover } from '../../scene/useCover'
+import { useClockNews } from '../closing/useClockNews'
 import { useNewDream } from '../closing/useDreamNews'
 import { Tools } from '../common/Tools'
 import { useLegacyNews } from '../craze/useLegacyNews'
@@ -26,7 +27,8 @@ export function LandscapeLayout({ state, me, moving, open }: LayoutProps) {
   const crowds = useCrowded(state, me)
   const crowded = !moving && !dream && !legacy && crowds
   const long = useLongRead(state, me, moving) || crowded
-  const news = Boolean(dream) || legacy !== null || isBeingGiven(state)
+  const { started } = useClockNews(state)
+  const news = Boolean(dream) || started || legacy !== null || isBeingGiven(state)
   return (
     <div className={styles.layout}>
       <header className={styles.top}>

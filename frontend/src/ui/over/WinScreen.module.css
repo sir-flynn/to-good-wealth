@@ -41,23 +41,6 @@
   outline: none;
 }
 
-.standings {
-  padding-top: 6px;
-  border-top: 1px solid var(--line);
-}
-
-.standing {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  padding: 7px 0;
-}
-
-.standing > span:last-child {
-  display: flex;
-  flex-direction: column;
-}
-
 .buttons {
   display: flex;
   flex: none;
@@ -68,6 +51,10 @@
 
 .buttons > :first-child {
   flex: 1;
+}
+
+.buttons > p:first-child {
+  flex-basis: 100%;
 }
 
 /* For the podium with whoever's story it is beside it. */
@@ -88,47 +75,6 @@
   align-self: start;
   gap: 12px;
   min-width: 0;
-}
-
-.finisher > summary {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  cursor: pointer;
-  list-style: none;
-}
-
-.finisher > summary::-webkit-details-marker {
-  display: none;
-}
-
-.finisher > summary:hover {
-  color: var(--lamplight);
-}
-
-.finisher > summary > strong {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.finisher[open] > summary svg {
-  rotate: 180deg;
-}
-
-.finisher + .finisher {
-  border-top: 1px solid var(--line);
-}
-
-.place {
-  flex: none;
-  width: 14px;
-  color: var(--quiet);
-}
-
-.finisher > div {
-  padding: 2px 0 16px;
 }
 
 @media (orientation: portrait) and (max-width: 767px), (max-height: 760px) {

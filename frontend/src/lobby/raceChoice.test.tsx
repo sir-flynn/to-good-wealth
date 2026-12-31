@@ -16,18 +16,18 @@ const page = (hosting: boolean, headStart = true) => renderToStaticMarkup(<RaceC
 const words = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
 
 it('says a time as roughly as it is known', () => {
-  expect([10, 30, 60, 75, 118, 150].map(hoursOf)).toEqual(['about ½ hour', 'about ½ hour', 'about 1 hour', 'about 1½ hours', 'about 2 hours', 'about 2½ hours'])
+  expect([4, 54, 66, 80, 100, 118, 136, 210].map(hoursOf)).toEqual(['10 minutes', '50 minutes', '70 minutes', '80 minutes', '1½ hours', '2 hours', '2½ hours', '3½ hours'])
 })
 
 it('lets the host choose between three lengths, each with its points and its time', () => {
-  for (const part of ['Short 65 points about 1½ hours', 'Normal 75 points about 2 hours', 'Long 85 points about 2½ hours', 'First to 75 points calls the last lap.', 'about 16 rounds', 'A running start']) expect(words(page(true))).toContain(part)
+  for (const part of ['The race times are a guess', 'Short 65 points 80 minutes', 'Normal 75 points 2 hours', 'Long 85 points 2½ hours', 'First to 75 points calls the last lap, after about 16 rounds.', 'A running start']) expect(words(page(true))).toContain(part)
   expect(page(true)).toMatch(/type="radio"[^>]*checked=""[^>]*\/><span[^>]*>Normal/)
   expect(page(true)).toMatch(/role="switch"[^>]*checked=""/)
   expect(page(true, false)).not.toMatch(/role="switch"[^>]*checked=""/)
 })
 
 it('tells a guest what the host has chosen, without a way to change it', () => {
-  for (const part of ['A normal game, about 2 hours.', 'two small things that pay a little']) expect(words(page(false))).toContain(part)
+  for (const part of ['A normal game, about 2 hours.', 'two small things that already pay']) expect(words(page(false))).toContain(part)
   expect(words(page(false, false))).toContain('a job and nothing else')
   expect(page(false)).not.toContain('<input')
 })

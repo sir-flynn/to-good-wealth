@@ -15,7 +15,7 @@ export function CallVote({ state, me, act, busy }: ActionSender & { state: GameS
     <div className={styles.question} role="group" aria-label="Calling time">
       <p className={text.note}>{callWords(state)} {answersSoFar(state)}</p>
       <div className={styles.answers}>
-        <Button cue="ui-confirm" disabled={busy} onClick={() => act({ type: 'vote', option: 0 })}>Finish early</Button>
+        <Button cue="ui-confirm" disabled={busy} onClick={() => act({ type: 'vote', option: 0 })}>Agree</Button>
         <Button cue="ui-cancel" disabled={busy} onClick={() => act({ type: 'vote', option: 1 })}>Play on</Button>
       </div>
     </div>

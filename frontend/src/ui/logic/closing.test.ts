@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import type { GameState, Player, Result, Score } from '../../net/protocol'
-import { sinceTheirRoll, turnsInRound, dreamJustWon, lastTurn, placeOf, rollsLeft, turnsLeft, stageNews, clockJustStarted } from './closing'
+import { sinceTheirRoll, turnsInRound, dreamJustWon, lastTurn, placeOf, standingNow, rollsLeft, turnsLeft, stageNews, clockJustStarted } from './closing'
 import { headline, whyWon } from './verdict'
 import { player, state } from './testState'
 
@@ -106,6 +106,11 @@ it('says why the winner won', () => {
   expect(over([score(bea, 150), score(me, 150)], 'me', 'shared')).toBe('Nothing at all could tell them apart, so the win is shared.')
   expect(over([], 'me')).toBeNull()
   expect(placeOf(state([me], { scores: [score(bea, 2), score(me, 1)] }), 'me')).toBe('2nd of 2')
+})
+
+it('gives everybody with as many points the same place while the race is on', () => {
+  const now = state([me], { scores: [score(bea, 30), score(me, 10), score(grinding, 10), score(player({ id: 'dot' }), 0)] })
+  expect(['bea', 'me', 'ada', 'dot'].map((id) => standingNow(now, id))).toEqual(['1st of 4', 'level 2nd of 4', 'level 2nd of 4', '4th of 4'])
 })
 
 it('names everybody who shares a win, the reader first', () => {

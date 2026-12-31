@@ -76,7 +76,8 @@ describe('the pages of the end', () => {
     for (const [i, part] of ['The last day', 'Bea 45', 'It came out. Reputation -4. It costs no points.', 'Second, with 25 points You', 'First, with 45 points Bea wins A dream come true made the biggest difference.'].entries()) expect(pages[i]).toContain(part)
     expect(pages[1].indexOf('Marlowe')).toBeLessThan(pages[1].indexOf('Bea'))
     for (const part of ['A good name did most for you.', 'Round 7 Came back from going broke', 'Ten years on One. Two. Three.']) expect(pages[3]).toContain(part)
-    for (const part of ['Their dream did most for them.', 'Round 9 Bought Starbonne']) expect(pages[4]).toContain(part)
+    expect(pages[4]).not.toContain('did most for them') // it has just been said
+    for (const part of ['Round 9 Bought Starbonne']) expect(pages[4]).toContain(part)
   })
 })
 

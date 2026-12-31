@@ -1,6 +1,6 @@
 import type { GameState, Player } from '../../net/protocol'
 import { shortMoney } from '../../net/money'
-import { lastTurn, placeOf, turnsLeft } from './closing'
+import { lastTurn, standingNow, turnsLeft } from './closing'
 import { nextPoints } from './race'
 import { named, whenNext } from './relying'
 import { scoreOf } from './standings'
@@ -35,7 +35,7 @@ export function forTheBuyer(state: GameState, me: Player): Fact[] {
   if (!mine) return timeLeft(state, me)
   const rival = state.scores?.find(({ playerId }) => playerId !== me.id)
   return [
-    { figure: `${mine.total}`, words: `points, ${placeOf(state, me.id)}${rival ? `. ${rival.name} has ${rival.total}` : ''}.` },
+    { figure: `${mine.total}`, words: `points, ${standingNow(state, me.id)}${rival ? `. ${rival.name} has ${rival.total}` : ''}.` },
     ...stillToEarn(state, me),
     ...firstProblem(state, me),
     ...timeLeft(state, me),
@@ -46,7 +46,7 @@ export function forTheBuyer(state: GameState, me: Player): Fact[] {
 export function forTheRest(state: GameState, me: Player, buyer: Player): Fact[] {
   const [mine, theirs] = [scoreOf(state, me.id), scoreOf(state, buyer.id)]
   return [
-    ...(mine && theirs ? [{ figure: `${theirs.total}`, words: `points for ${buyer.name}. You have ${mine.total}, ${placeOf(state, me.id)}.` }] : []),
+    ...(mine && theirs ? [{ figure: `${theirs.total}`, words: `points for ${buyer.name}. You have ${mine.total}, ${standingNow(state, me.id)}.` }] : []),
     ...stillToEarn(state, me),
     ...timeLeft(state, me),
   ]
@@ -56,7 +56,7 @@ export function forTheRest(state: GameState, me: Player, buyer: Player): Fact[] 
 export function forTheTable(state: GameState, me: Player): Fact[] {
   const mine = scoreOf(state, me.id)
   return [
-    ...(mine ? [{ figure: `${mine.total}`, words: `points so far, ${placeOf(state, me.id)}.` }] : []),
+    ...(mine ? [{ figure: `${mine.total}`, words: `points so far, ${standingNow(state, me.id)}.` }] : []),
     ...stillToEarn(state, me),
     ...timeLeft(state, me),
   ]

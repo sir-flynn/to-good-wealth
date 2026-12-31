@@ -5,14 +5,13 @@ import { view } from '../../scene/store'
 import { Button } from '../common/Button'
 import text from '../common/text.module.css'
 import { fameStory } from '../logic/legacy'
-import { standings } from '../logic/standings'
 import { headline, whyWon } from '../logic/verdict'
 import { stillWatching } from '../logic/finale'
 import { CarryOn } from './CarryOn'
 import { Finale } from './Finale'
+import { FinalStandings } from './FinalStandings'
 import { LastDayNews } from './LastDayNews'
 import { Podium } from './Podium'
-import { StandingRow } from './StandingRow'
 import { useFinale } from './useFinale'
 import styles from './WinScreen.module.css'
 
@@ -48,9 +47,7 @@ function Results({ state, myId }: Props) {
         </h1>
         <Podium state={state} myId={myId} />
         {why && <p className={text.body}>{why}</p>}
-        <ol className={styles.standings} aria-label="Final standings">
-          {standings(state).map((player) => <StandingRow key={player.id} player={player} state={state} myId={myId} />)}
-        </ol>
+        <FinalStandings state={state} myId={myId} />
         <LastDayNews state={state} myId={myId} />
         {fame && <p className={state.legacy ? text.note : text.quiet}>{fame}</p>}
         {gone && <p className={text.note}>The winner has left the table.</p>}

@@ -16,7 +16,7 @@ export function RaceChoice({ state, hosting }: { state: GameState; hosting: bool
   const headStart = Boolean(race.headStart)
   return (
     <section className={styles.race} aria-labelledby="race-title">
-      <h2 id="race-title" className={styles.title}>The race</h2>
+      <div className={styles.heading}><h2 id="race-title" className={styles.title}>The race</h2>{hosting && <span className={styles.guess}>times are a guess</span>}</div>
       {hosting ? (
         <div role="radiogroup" aria-labelledby="race-title" className={styles.lengths}>
           {race.choices.map(({ length, flag, minutes }) => (
@@ -36,16 +36,16 @@ export function RaceChoice({ state, hosting }: { state: GameState; hosting: bool
             </label>
           ))}
         </div>
-      ) : <p className={styles.chosen}>A {NAMES[race.length].toLowerCase()} game, {hoursOf(chosen.minutes)}.</p>}
-      <p className={styles.note}>First to {chosen.flag} points calls the last lap. That usually takes about {chosen.rounds} rounds{hosting ? `, and less time when everybody is quick.` : '.'}</p>
+      ) : <p className={styles.chosen}>A {NAMES[race.length].toLowerCase()} game, about {hoursOf(chosen.minutes)}.</p>}
+      <p className={styles.note}>First to {chosen.flag} points calls the last lap, after about {chosen.rounds} rounds.</p>
       {hosting ? (
         <Switch
           label="A running start"
-          note="Everybody begins with two small things that pay a little."
+          note="Two things that pay already."
           checked={headStart}
           onChange={(on) => send({ type: 'setHeadStart', on })}
         />
-      ) : <p className={styles.note}>{headStart ? 'Everybody begins with two small things that pay a little.' : 'Everybody begins with a job and nothing else.'}</p>}
+      ) : <p className={styles.note}>{headStart ? 'Everybody begins with two small things that already pay.' : 'Everybody begins with a job and nothing else.'}</p>}
     </section>
   )
 }

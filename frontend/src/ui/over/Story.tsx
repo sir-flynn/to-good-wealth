@@ -6,11 +6,11 @@ import { PointsLine } from '../race/PointsLine'
 import styles from './Story.module.css'
 
 /** One player's game: where their points came from, the best of it, and how they are ten years on. */
-export function Story({ finisher: { placing, score, epilogue }, mine, colour }: { finisher: Finisher; mine: boolean; colour?: string }) {
+export function Story({ finisher: { placing, score, epilogue }, mine, colour, told }: { finisher: Finisher; mine: boolean; colour?: string; /** What made the difference stands above it already. */ told?: boolean }) {
   const { by, moments = [] } = placing
   return (
     <div className={styles.story} style={colour ? { '--own': colour } as CSSProperties : undefined}>
-      {score.total > 0 && <p className={styles.made}>{madeWords(by, mine)}</p>}
+      {score.total > 0 && !told && <p className={styles.made}>{madeWords(by, mine)}</p>}
       <PointsLine score={score} settled />
       {moments.length > 0 && (
         <ul className={styles.moments} aria-label="Best moments">

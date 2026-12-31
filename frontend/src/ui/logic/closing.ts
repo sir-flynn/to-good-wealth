@@ -39,9 +39,24 @@ export function stageNews(state: GameState, me: Player): string | null {
 
 const ORDINALS = ['1st', '2nd', '3rd', '4th', '5th', '6th']
 
-/** "1st of 3" */
+/** "1st of 3" at the end, where something always settles a tie if anything can. */
 export function placeOf({ scores = [] }: Pick<GameState, 'scores'>, id: string): string {
   return `${ORDINALS[scores.findIndex(({ playerId }) => playerId === id)] ?? 'last'} of ${scores.length}`
+}
+
+/** The place somebody has while the race is on, which they share with everybody who has as many points. */
+export function placeNow({ scores = [] }: Pick<GameState, 'scores'>, id: string): { place: string; shared: boolean } {
+  const mine = scores.find(({ playerId }) => playerId === id)?.total ?? -Infinity
+  return {
+    place: ORDINALS[scores.filter(({ total }) => total > mine).length] ?? 'last',
+    shared: scores.filter(({ total }) => total === mine).length > 1,
+  }
+}
+
+/** "2nd of 6", or "level 2nd of 6" with somebody else on as many points. */
+export function standingNow(state: Pick<GameState, 'scores'>, id: string): string {
+  const { place, shared } = placeNow(state, id)
+  return `${shared ? 'level ' : ''}${place} of ${state.scores?.length ?? 0}`
 }
 
 /** The buyer who has just had their card taken and is still looking at it. */

@@ -31,7 +31,7 @@ describe('calling time', () => {
   })
   it('puts the question to everybody, whoever has the turn', () => {
     const asked = table({ turnId: 'bea', call: { byId: 'bea', yes: ['bea'], waiting: ['me'] } })
-    for (const part of ['Bea asks whether to finish early: this round, and then one last turn each. The most points wins.', 'Finish early', 'Play on']) expect(panel(asked)).toContain(part)
+    for (const part of ['Bea asks whether to finish early: this round, and then one last turn each. The most points wins.', 'Agree', 'Play on']) expect(panel(asked)).toContain(part)
     expect(callFor(asked, 'me', false)?.title).toBe('Finish early?')
     expect(callFor(asked, 'bea', false)?.title).toBe('Your turn')
     expect(announcement(asked, 'me')).toContain('finish early')
@@ -42,7 +42,7 @@ describe('calling time', () => {
     expect(announcement(table({ call: mine, pause: { byId: 'bea', on: true, yes: [], waiting: [], until: 0 } as unknown as GameState['pause'] }), 'me')).toBe('The game is paused.')
     const waiting = table({ call: { byId: 'me', yes: ['me'], waiting: ['bea'] } })
     expect(panel(waiting)).toContain('Shall we finish early? Waiting for Bea.')
-    expect(panel(waiting)).not.toContain('Play on Agree')
+    expect(panel(waiting)).not.toContain('Agree')
     expect(renderToStaticMarkup(<ActionPanel state={waiting} me={me} moving={false} />).split('Calling time')[1].split('</div>')[0]).not.toContain('<button')
   })
   it('says how many have agreed so far', () => {

@@ -32,7 +32,7 @@ export function PlayerRow({ player, state, myId }: Props) {
         <span>{player.ring === 'inner' && `${player.profession}. `}{playerStatus(player, state, myId)}, {stampWords(state, player)}{player.standing && `, ${NAMES[player.standing.name].toLowerCase()}`}</span>
         {dream && <span>{dream.name}, {shortMoney(priceNow(dream))}</span>}
       </p>
-      <CourseBar state={state} player={player} />
+      {score && <CourseBar state={state} player={player} />}
       <WhoCounts state={state} player={player} />
       {me && me !== player && <SendGift state={state} me={me} to={player} />}
     </li>

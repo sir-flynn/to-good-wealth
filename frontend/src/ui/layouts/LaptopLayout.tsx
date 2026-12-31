@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { useCover } from '../../scene/useCover'
 import { NowPlaying } from '../../settings/NowPlaying'
+import { useClockNews } from '../closing/useClockNews'
 import { useNewDream } from '../closing/useDreamNews'
 import { Tools } from '../common/Tools'
 import { Logo } from '../Logo'
@@ -29,7 +30,8 @@ export function LaptopLayout({ state, me, moving, open }: LayoutProps) {
   const reading = state.phase === 'card' && (state.waiting.includes(me.id) || Boolean(state.card?.publicity))
   const dream = useNewDream(state, me)
   const { legacy } = useLegacyNews(state, me)
-  const news = Boolean(dream || legacy)
+  const { started } = useClockNews(state)
+  const news = Boolean(dream || legacy || started)
   const crowds = useCrowded(state, me)
   const crowded = !moving && !news && crowds
   const long = useLongRead(state, me, moving) || crowded

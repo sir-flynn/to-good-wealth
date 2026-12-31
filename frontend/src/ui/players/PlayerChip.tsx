@@ -18,7 +18,7 @@ function Tag({ player, myId }: Omit<Props, 'state'>) {
 
 export function PlayerChip({ player, state, myId }: Props) {
   const active = player.id === state.turnId
-  const total = scoreOf(state, player.id)?.total ?? 0
+  const score = scoreOf(state, player.id) // there is none once the table plays on after the end
   return (
     <li className={`${styles.chip} ${active ? styles.active : ''}`} aria-current={active || undefined}>
       <span className={styles.line}>
@@ -34,10 +34,12 @@ export function PlayerChip({ player, state, myId }: Props) {
           <span className={text.hidden}>{stampWords(state, player)}</span>
         </span>
       </span>
-      <span className={styles.race} title={state.race && `${total} points. The flag is at ${state.race.flag}`}>
-        <CourseBar state={state} player={player} />
-        <span className={styles.points}>{total}<span className={text.hidden}> points</span></span>
-      </span>
+      {score && (
+        <span className={styles.race} title={state.race && `${score.total} points. The flag is at ${state.race.flag}`}>
+          <CourseBar state={state} player={player} />
+          <span className={styles.points}>{score.total}<span className={text.hidden}> points</span></span>
+        </span>
+      )}
     </li>
   )
 }

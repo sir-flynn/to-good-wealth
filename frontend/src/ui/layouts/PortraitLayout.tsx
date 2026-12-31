@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { audio } from '../../audio'
 import { recentre } from '../../scene/store'
 import { useCover } from '../../scene/useCover'
+import { useClockNews } from '../closing/useClockNews'
 import { Icon } from '../common/Icon'
 import { Tools } from '../common/Tools'
 import { useLongRead } from '../craze/useLongRead'
@@ -24,7 +25,8 @@ export function PortraitLayout({ state, me, moving, open }: LayoutProps) {
   const hidden = folded === moment
   const sheet = useRef<HTMLDivElement>(null)
   useCover(sheet)
-  const long = useLongRead(state, me, moving)
+  const { started } = useClockNews(state)
+  const long = useLongRead(state, me, moving) || started
 
   return (
     <div className={styles.layout}>

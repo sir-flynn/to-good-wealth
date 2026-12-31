@@ -2,7 +2,7 @@ import { audio } from '../../audio'
 import type { GameState, Player } from '../../net/protocol'
 import { Icon } from '../common/Icon'
 import text from '../common/text.module.css'
-import { isLastRound, lastTurn, placeOf } from '../logic/closing'
+import { isLastRound, lastTurn, standingNow } from '../logic/closing'
 import { nextPoints } from '../logic/race'
 import { scoreOf } from '../logic/standings'
 import { headline } from '../logic/verdict'
@@ -14,7 +14,7 @@ interface Props { state: GameState; me: Player; open: OpenPanel; /** Everybody's
 
 /** What this player does about it: the nearest points there are, or how long there is once the last lap has been called. */
 function secondLine(state: GameState, me: Player): string {
-  if (state.encore) return 'The result is safe. Nothing is counted now.'
+  if (state.encore) return 'The result is safe. See the podium.'
   const [next] = nextPoints(state, me)
   if (state.closing) return [lastTurn(state, me)?.replace('Last round. ', '') ?? 'One more turn each after this round.', next && `Next ${next.points}: ${next.short}`].filter(Boolean).join(' ')
   return next ? `Next ${next.points}: ${next.short}` : 'You have every point there is.'
@@ -38,10 +38,10 @@ export function RaceLine({ state, me, open, mineOnly }: Props) {
     >
       <span className={styles.top}>
         {encore ? <strong>{headline({ ...state, scores: state.result?.scores, winnerId: state.result?.winnerIds[0] ?? '' }, me.id)}</strong> : mineOnly || !mine ? (
-          <strong>{plural(mine?.total ?? 0, 'point')}, {placeOf(state, me.id)}</strong>
+          <strong>{plural(mine?.total ?? 0, 'point')}, {standingNow(state, me.id)}</strong>
         ) : (
           <>
-            <span className={text.hidden}>You have {plural(mine.total, 'point')}, {placeOf(state, me.id)}. </span>
+            <span className={text.hidden}>You have {plural(mine.total, 'point')}, {standingNow(state, me.id)}. </span>
             <ul className={styles.scores} aria-label="Everybody's points">
               {scores.map(({ playerId, name, total }) => (
                 <li key={playerId} className={playerId === me.id ? styles.mine : undefined}>

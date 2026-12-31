@@ -30,7 +30,7 @@ export function PlacePage({ finisher, known, state, myId }: Props) {
         <p className={text.note}>{capital(ordinal(place))}{shared ? ', and not alone' : ''}, with {plural(score.total, 'point')}</p>
         <h1 className={styles.name}>{player && <Swatch colour={player.colour} />}<span>{first ? headline(state, myId) : mine ? 'You' : score.name}</span></h1>
         {decided && <p className={text.body}>{decided}</p>}
-        <Story finisher={finisher} mine={mine} colour={player?.colour} />
+        <Story finisher={finisher} mine={mine} colour={player?.colour} told={Boolean(decided)} />
       </div>
       {first && (
         <div className={styles.confetti} aria-hidden="true">

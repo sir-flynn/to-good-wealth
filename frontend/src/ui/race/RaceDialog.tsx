@@ -2,8 +2,9 @@ import type { GameState, Player } from '../../net/protocol'
 import { Dialog } from '../common/Dialog'
 import { Section } from '../common/Section'
 import text from '../common/text.module.css'
-import { placeOf, stageNews } from '../logic/closing'
+import { placeNow, stageNews } from '../logic/closing'
 import { flagWords, nextPoints } from '../logic/race'
+import { FinalStandings } from '../over/FinalStandings'
 import { Podium } from '../over/Podium'
 import { Swatch } from '../players/Swatch'
 import { CourseBar } from './CourseBar'
@@ -17,7 +18,7 @@ interface Props { state: GameState; me: Player; onClose: () => void }
 export function RaceDialog({ state, me, onClose }: Props) {
   return (
     <Dialog title={state.encore ? 'How it ended' : 'The race'} onClose={onClose}>
-      {state.encore ? <Podium state={state} myId={me.id} /> : <Race state={state} me={me} />}
+      {state.encore ? <><Podium state={state} myId={me.id} /><FinalStandings state={state} myId={me.id} /></> : <Race state={state} me={me} />}
     </Dialog>
   )
 }
@@ -35,7 +36,7 @@ function Race({ state, me }: Omit<Props, 'onClose'>) {
             return (
               <li key={score.playerId}>
                 <p className={styles.who}>
-                  <span className={styles.place}>{placeOf(state, score.playerId).split(' ')[0]}</span>
+                  <span className={styles.place}>{placeNow(state, score.playerId).place}</span>
                   {player && <Swatch colour={player.colour} />}
                   <strong>{score.name}{score.playerId === me.id && ' (you)'}</strong>
                   <span className={`${text.figure} ${styles.total}`}>{score.total}</span>

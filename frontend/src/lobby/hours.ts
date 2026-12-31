@@ -1,9 +1,8 @@
-const HALF = 30
+const [TEN, HALF, LONG] = [10, 30, 100]
 
-/** How long a game takes, to the nearest half hour, since nobody can say it better than that: "about 2½ hours". */
+/** How long a game takes, no better than anybody could say it: to ten minutes for a short one, "80 minutes", and then to half an hour, "2½ hours". */
 export function hoursOf(minutes: number): string {
-  const halves = Math.max(1, Math.round(minutes / HALF))
-  if (halves === 1) return 'about ½ hour'
-  const whole = Math.floor(halves / 2)
-  return `about ${whole}${halves % 2 ? '½' : ''} ${halves === 2 ? 'hour' : 'hours'}`
+  if (minutes < LONG) return `${Math.max(1, Math.round(minutes / TEN)) * TEN} minutes`
+  const halves = Math.round(minutes / HALF)
+  return `${Math.floor(halves / 2)}${halves % 2 ? '½' : ''} hours`
 }
