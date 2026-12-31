@@ -34,13 +34,14 @@ export function composeFinish(gl: WebGLRenderer, scene: Scene, camera: Perspecti
   const occlusion = ao ? new OcclusionPass(camera, ao) : null
   // light and distance are kept finer than a screen's own colours, which a few graphics cards cannot do
   const light = ao && lighting === 'cinematic' && gl.extensions.has('EXT_color_buffer_float') && new LightPass(camera, picture.target)
+  const smoother = antialias === 'smaa' ? new SMAAPass() : null
   const grade = new ShaderPass(gradeFor(lighting))
   const steps = [
     occlusion,
     light,
     bloom && glow(bloom),
     new OutputPass(),
-    antialias === 'smaa' && new SMAAPass(),
+    smoother,
     crisp,
     crisp ? feed(grade, crisp.target) : grade,
   ].filter(pass => pass !== false && pass !== null)
@@ -56,6 +57,8 @@ export function composeFinish(gl: WebGLRenderer, scene: Scene, camera: Perspecti
       composer.setPixelRatio(ratio * over)
       composer.setSize(width, height)
     },
+    /** Whether edges are smoothed once more at the end. The picture has been smoothed as it was drawn already. */
+    smooth(on: boolean) { if (smoother) smoother.enabled = on },
     dispose() {
       composer.passes.forEach(pass => pass.dispose())
       composer.dispose()

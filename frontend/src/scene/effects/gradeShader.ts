@@ -27,5 +27,8 @@ export const GRADE = {
     }`,
 }
 
+/** What the grade adds, for a picture that is laid over a finished one without going through it. Nothing without finishing passes. */
+export const gradeIn = (finished: boolean, lighting: Preset['lighting']) => ({ contrast: !finished ? 0 : lighting === 'cinematic' ? 0.76 : 0.55, cinema: finished && lighting === 'cinematic' })
+
 /** The finest level has colour to spare, so its grade goes further. */
 export const gradeFor = (lighting: Preset['lighting']) => (lighting === 'cinematic' ? { ...GRADE, defines: { CINEMATIC: 1 } } : GRADE)

@@ -1,0 +1,10 @@
+{
+  "name": "to-good-wealth-baker",
+  "private": true,
+  "type": "module",
+  "description": "What the baker of maps needs, apart from the page's own packages",
+  "dependencies": {
+    "geotiff": "3.0.5",
+    "sharp": "0.35.6"
+  }
+}

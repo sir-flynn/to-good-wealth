@@ -73,6 +73,8 @@ const TOOLS = {
   players: { stroke: `${circle(36, 34, 14)} M12 82 C12 56 60 56 60 82 M62 22 C78 22 78 48 64 48 M70 58 C82 60 88 70 88 82` },
   down: { stroke: 'M20 36 L50 66 L80 36' },
   up: { stroke: 'M20 64 L50 34 L80 64' },
+  wide: { stroke: 'M14 36 V14 H36 M64 14 H86 V36 M86 64 V86 H64 M36 86 H14 V64' },
+  near: { stroke: 'M36 14 V36 H14 M86 36 H64 V14 M64 86 V64 H86 M14 64 H36 V86' },
   flag: { stroke: 'M24 90 V12', fill: 'M28 14 C44 4 56 26 82 14 V54 C56 66 44 44 28 54 Z' },
   pause: { fill: 'M28 20 H42 V80 H28 Z M58 20 H72 V80 H58 Z' },
   play: { fill: 'M30 18 L80 50 L30 82 Z' },

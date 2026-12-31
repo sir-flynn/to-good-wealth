@@ -1,13 +1,16 @@
 import { Box3, Matrix4, Mesh, PerspectiveCamera, Ray, Raycaster, Sphere, Vector3 } from 'three'
 import { expect, it } from 'vitest'
+import { entryOf } from '../../models/dreams/entries'
+import { DREAM_IDS, type DreamId } from '../../net/protocol'
 import type { Layout } from '../../ui/useLayout'
 import { buildLitIcon, RING_NAMES } from '../board/geometry'
 import { buildHouse } from '../../models/house/build'
 import { buildModel } from '../../models/sculpt/model'
-import { DREAM_PLOTS, GLOBE, HOUSE_POSITION, HOUSE_SCALE, type Plot, PLOT_SCALE, tileOf } from '../layout'
+import { AQUALOT, DREAM_PLOTS, GLOBE, HOUSE_POSITION, HOUSE_SCALE, type Plot, PLOT_SCALE, standingOn, tileOf } from '../layout'
+import { AT_SEA } from '../seats'
 import { ringCount } from '../spaces'
-import { aqualotView, closeView, cramped, defaultView, dreamView, FOV, frame, type Insets, NO_INSETS, type View, viewDirection } from './framing'
-import { insetsFor, type Screen, tooThinForLabels } from './insets'
+import { aqualotView, closeView, cramped, defaultView, dreamView, FOV, frame, type Insets, NO_INSETS, type View, viewDirection, wideView } from './framing'
+import { insetsFor, insetsForBay, type Screen, tooThinForLabels } from './insets'
 
 const CASES: [string, number, number, Insets][] = [
   ['laptop', 1440, 900, { ...NO_INSETS, right: 340, top: 64 }],
@@ -44,8 +47,17 @@ it.each(CASES)('keeps the whole terrace in the clear part of a %s', (_, width, h
   expect(framed(defaultView(width, height, insets), width, height, insets)).toBeGreaterThan(0.9)
 })
 
-it.each(CASES)('keeps the dream on every plot in the clear part of a %s', (_, width, height, insets) => {
-  for (const plot of DREAM_PLOTS) framed(dreamView(plot), width, height, insets)
+it.each(CASES)('keeps the whole bay in the clear part of a %s', (_, width, height, insets) => {
+  expect(framed(wideView(width, height, insets), width, height, insets)).toBeGreaterThan(0.9)
+})
+
+/** Aqualot is looked at where she lies, never on a plot. */
+const ON_PLOTS = DREAM_IDS.filter(id => id !== AT_SEA)
+/** One dream for each way in there is, as where a dream stands depends on nothing else. */
+const WAYS_IN = [...new Map(ON_PLOTS.map(id => [JSON.stringify([entryOf(id).side, entryOf(id).slide]), id])).values()]
+
+it.each(CASES)('keeps every dream on every plot in the clear part of a %s', (_, width, height, insets) => {
+  for (const plot of DREAM_PLOTS) for (const id of ON_PLOTS) framed(dreamView(plot, id), width, height, insets)
 })
 
 it.each(CASES)('keeps Aqualot at sea in the clear part of a %s', (_, width, height, insets) => {
@@ -93,11 +105,23 @@ it('folding the sheet away gives the board the room', () => {
   expect(distance(120)).toBeLessThan(distance(520))
 })
 
+it.each([[390, 844], [390, 664]])('shows the whole bay as large as a phone of %d by %d allows, however tall the sheet was that folded for it', (width, height) => {
+  const distance = (covered: number) => {
+    const insets = insetsForBay(insetsFor('game', 'portrait', width, height, false, covered), 'game', 'portrait')
+    expect(height - insets.top - insets.bottom).toBeGreaterThan(300)
+    const view = wideView(width, height, insets)
+    expect(framed(view, width, height, insets)).toBeGreaterThan(0.9)
+    return frame(view, width, height, insets).distance
+  }
+  expect(distance(500)).toBeCloseTo(distance(160), -1)
+  expect(distance(500)).toBeLessThan(110) // any further off and the haze takes the colour out of it
+})
+
 const WINDOWS: [Layout, number, number][] = [['laptop', 1440, 900], ['laptop', 1280, 720], ['laptop', 2560, 1080], ['landscape', 844, 390], ['portrait', 390, 844]]
 
-it.each(WINDOWS)('hides no part of any icon behind the globe on a %s of %d by %d', (layout, width, height) => {
+it.each(WINDOWS.flatMap(window => ([['near', defaultView], ['wide', wideView]] as const).map(([name, viewFor]) => [name, ...window, viewFor] as const)))('hides no part of any icon behind the globe in the %s view on a %s of %d by %d', (_, layout, width, height, viewFor) => {
   const insets = insetsFor('game', layout, width, height, false)
-  const view = defaultView(width, height, insets)
+  const view = viewFor(width, height, insets)
   const eye = viewDirection(view).multiplyScalar(frame(view, width, height, insets).distance)
   const globe = new Sphere(new Vector3(GLOBE.position[0], GLOBE.centre, GLOBE.position[2]), GLOBE.radius)
   const hidden = RING_NAMES.flatMap(ring => Array.from({ length: ringCount(ring) }, (_, i) => `${ring} ${i}`).filter((_, i) => {
@@ -123,31 +147,77 @@ function resting(view: View, width: number, height: number, insets: Insets) {
   return { eye: camera.position, pixels }
 }
 
-/** The plinth of a plot, and room above it for a dream of ordinary height. */
-const standing = ({ position: [x, , z], rotation }: Plot) => [0, 1.5].flatMap(y => [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => new Vector3(a, 0, b)
-  .multiplyScalar(1.5 * PLOT_SCALE).applyAxisAngle(new Vector3(0, 1, 0), rotation).add(new Vector3(x, y, z))))
+/** The plinth of a dream on a plot, and room above it for one of ordinary height. */
+const standing = (plot: Plot, dreamId: DreamId | null = null) => {
+  const { position: [x, , z], rotation } = standingOn(plot, dreamId)
+  return [0, 1.5].flatMap(y => [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => new Vector3(a, 0, b)
+    .multiplyScalar(1.5 * PLOT_SCALE).applyAxisAngle(new Vector3(0, 1, 0), rotation).add(new Vector3(x, y, z))))
+}
 
-const LAPTOPS = [[1280, 720], [1280, 800], [1440, 900], [1920, 1080], [2560, 1080]] as const
+const LAPTOPS = [[1280, 720], [1280, 800], [1366, 768], [1440, 900], [1920, 1080], [2560, 1080]] as const
+const SIZES: [Layout, number, number][] = [
+  ...LAPTOPS.map(([width, height]): [Layout, number, number] => ['laptop', width, height]), ['landscape', 844, 390], ['portrait', 390, 844],
+]
 
-it.each(LAPTOPS)('shows at least four of the dreams at rest during a game on a laptop of %d by %d', (width, height) => {
-  const insets = insetsFor('game', 'laptop', width, height, false)
-  const { pixels } = resting(defaultView(width, height, insets), width, height, insets)
-  const seen = DREAM_PLOTS.filter(plot => standing(plot).map(pixels).every(({ x, y }) =>
-    x >= insets.left && x <= width - insets.right && y >= insets.top && y <= height - insets.bottom))
-  expect(seen.length).toBeGreaterThanOrEqual(4)
+it.each(SIZES)('shows all six of the dreams in the wide view during a game on a %s of %d by %d, whichever they are', (layout, width, height) => {
+  const insets = insetsForBay(insetsFor('game', layout, width, height, false), 'game', layout)
+  const { pixels } = resting(wideView(width, height, insets), width, height, insets)
+  for (const plot of DREAM_PLOTS) for (const id of WAYS_IN) for (const { x, y } of standing(plot, id).map(pixels)) {
+    expect(x).toBeGreaterThanOrEqual(insets.left)
+    expect(x).toBeLessThanOrEqual(width - insets.right)
+    expect(y).toBeGreaterThanOrEqual(insets.top)
+    expect(y).toBeLessThanOrEqual(height - insets.bottom)
+  }
 })
 
 it.each(['lobby', 'game', 'over'] as Screen[])('has no other dream behind the one looked at closely, on the %s screen', (screen) => {
   const [width, height] = [1280, 800]
   const insets = insetsFor(screen, 'laptop', width, height, true)
-  for (const plot of DREAM_PLOTS) {
-    const { eye, pixels } = resting(dreamView(plot), width, height, insets)
-    const ahead = new Vector3(...plot.position).sub(eye).normalize()
+  for (const plot of DREAM_PLOTS) for (const id of WAYS_IN) {
+    const view = dreamView(plot, id)
+    const { eye, pixels } = resting(view, width, height, insets)
+    const ahead = new Vector3(...view.centre).sub(eye).normalize()
     const behind = DREAM_PLOTS.filter(other => other !== plot && standing(other).every(corner => corner.clone().sub(eye).dot(ahead) > 1)).filter(other => {
       const across = standing(other).map(corner => pixels(corner).x)
       return Math.max(...across) > insets.left && Math.min(...across) < width - insets.right
     })
-    expect(behind, `plot ${DREAM_PLOTS.indexOf(plot)}`).toEqual([])
+    expect(behind, `${id} on plot ${DREAM_PLOTS.indexOf(plot)}`).toEqual([])
+  }
+})
+
+it.each(['lobby', 'game', 'over'] as Screen[])('has no dream in front of another that is looked at, whichever they are, on the %s screen', (screen) => {
+  for (const [layout, width, height] of WINDOWS) {
+    const insets = insetsFor(screen, layout, width, height, true)
+    for (const plot of DREAM_PLOTS) for (const id of WAYS_IN) {
+      const view = dreamView(plot, id)
+      const { eye, pixels } = resting(view, width, height, insets)
+      const ahead = new Vector3(...view.centre).sub(eye).normalize()
+      const far = new Vector3(...view.centre).distanceTo(eye)
+      const own = standing(plot, id).map(corner => pixels(corner).x)
+      const before = DREAM_PLOTS.filter(other => other !== plot).filter(other => WAYS_IN.some(theirs => {
+        const near = standing(other, theirs).filter(corner => {
+          const depth = corner.clone().sub(eye).dot(ahead)
+          return depth > 0.5 && depth < far
+        }).map(corner => pixels(corner).x)
+        return near.length > 0 && Math.max(...near) > Math.min(...own) && Math.min(...near) < Math.max(...own)
+      }))
+      expect(before, `${id} on plot ${DREAM_PLOTS.indexOf(plot)}, ${layout} ${width} by ${height}`).toEqual([])
+    }
+  }
+})
+
+it('leaves Aqualot out from behind the dream that is looked at', () => {
+  const [width, height] = [1440, 900]
+  const insets = insetsFor('game', 'laptop', width, height, true)
+  const { view: hull, at } = { view: aqualotView(), at: new Vector3(...AQUALOT.position) }
+  for (const plot of DREAM_PLOTS) for (const id of WAYS_IN) {
+    const view = dreamView(plot, id)
+    const { eye, pixels } = resting(view, width, height, insets)
+    const ahead = new Vector3(...view.centre).sub(eye).normalize()
+    if (at.clone().sub(eye).dot(ahead) < 1) continue
+    const hers = hull.points.map(point => pixels(new Vector3(...point).add(at)).x)
+    const own = standing(plot, id).map(corner => pixels(corner).x)
+    expect(Math.max(...hers) < Math.min(...own) || Math.min(...hers) > Math.max(...own), `${id} on plot ${DREAM_PLOTS.indexOf(plot)}`).toBe(true)
   }
 })
 
@@ -159,7 +229,7 @@ it.each(['lobby', 'game', 'over'] as Screen[])('has no dream in front of Aqualot
     const ahead = new Vector3(...view.centre).sub(eye).normalize()
     const hull = view.points.map(([x, y, z]) => pixels(new Vector3(x, y, z).add(new Vector3(...view.centre))).x)
     const across = DREAM_PLOTS.filter(plot => {
-      const corners = standing(plot).filter(corner => corner.clone().sub(eye).dot(ahead) > 0.5).map(corner => pixels(corner).x)
+      const corners = WAYS_IN.flatMap(id => standing(plot, id)).filter(corner => corner.clone().sub(eye).dot(ahead) > 0.5).map(corner => pixels(corner).x)
       return corners.length > 0 && Math.max(...corners) > Math.min(...hull) && Math.min(...corners) < Math.max(...hull)
     })
     expect(across, `${layout} ${width} by ${height}`).toEqual([])
@@ -171,11 +241,11 @@ it.each([['laptop', 1280, 800], ['laptop', 1920, 1080], ['landscape', 844, 390],
   const footprint = new Box3().setFromObject(house)
   for (const screen of ['lobby', 'game', 'over'] as Screen[]) {
     const insets = insetsFor(screen, layout, width, height, true)
-    for (const plot of DREAM_PLOTS) {
-      const { eye } = resting(dreamView(plot), width, height, insets)
-      const name = `${screen}, plot ${DREAM_PLOTS.indexOf(plot)}`
+    for (const plot of DREAM_PLOTS) for (const id of WAYS_IN) {
+      const { eye } = resting(dreamView(plot, id), width, height, insets)
+      const name = `${screen}, ${id} on plot ${DREAM_PLOTS.indexOf(plot)}`
       expect(footprint.containsPoint(eye), name).toBe(false)
-      const hidden = standing(plot).filter(corner => new Raycaster(eye, corner.clone().sub(eye).normalize(), 0, corner.distanceTo(eye)).intersectObject(house).length > 0)
+      const hidden = standing(plot, id).filter(corner => new Raycaster(eye, corner.clone().sub(eye).normalize(), 0, corner.distanceTo(eye)).intersectObject(house).length > 0)
       expect(hidden, name).toEqual([])
     }
   }
@@ -187,4 +257,17 @@ it('makes room on a laptop for a card wider than most', () => {
   const insets = insetsFor('game', 'laptop', 1366, 650, false, 520)
   expect(insets.right).toBeGreaterThan(520)
   framed(defaultView(1366, 650, insets), 1366, 650, insets)
+})
+
+it.each(LAPTOPS)('keeps every icon out from under the race and the news at the bottom left of a laptop of %d by %d', (width, height) => {
+  const [LINES_WIDE, LINES_HIGH] = [332, 240]
+  const insets = insetsFor('game', 'laptop', width, height, false)
+  const { pixels } = resting(defaultView(width, height, insets), width, height, insets)
+  for (const ring of RING_NAMES) for (let i = 0; i < ringCount(ring); i++) {
+    const corners = buildLitIcon(ring, i).attributes.position
+    for (let k = 0; k < corners.count; k++) {
+      const { x, y } = pixels(new Vector3().fromBufferAttribute(corners, k))
+      expect(x > LINES_WIDE || height - y > LINES_HIGH, `${ring} ${i}`).toBe(true)
+    }
+  }
 })

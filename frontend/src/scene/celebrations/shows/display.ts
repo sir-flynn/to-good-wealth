@@ -2,7 +2,7 @@ import { Vector3 } from 'three'
 import { audio } from '../../../audio'
 import type { DreamId } from '../../../net/protocol'
 import { useGame } from '../../../net/store'
-import { AQUALOT, DREAM_PLOTS } from '../../layout'
+import { AQUALOT, DREAM_PLOTS, standingOn } from '../../layout'
 import { AT_SEA, seatsIn } from '../../seats'
 import type { Stage } from '../stage/Stage'
 import { type Firework, firework } from './fireworks'
@@ -74,5 +74,5 @@ export function overADream(stage: Stage, dreamId: DreamId, mine: boolean) {
 export function placeOf(dreamId: DreamId): Vector3 {
   if (dreamId === AT_SEA) return new Vector3(...AQUALOT.position)
   const seat = seatsIn(useGame.getState().state).indexOf(dreamId)
-  return new Vector3(...DREAM_PLOTS[Math.max(0, seat)].position)
+  return new Vector3(...standingOn(DREAM_PLOTS[Math.max(0, seat)], dreamId).position)
 }

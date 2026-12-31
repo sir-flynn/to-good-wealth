@@ -26,6 +26,16 @@ function overTheWin(layout: Layout, width: number, height: number): Insets {
 export const tooThinForLabels = (width: number, height: number, covered: number | null) =>
   width < TABLET && height > width && covered !== null && height - covered < THIN
 
+/** The race and the way back from the wide view, below the bar at the top of a phone held upright. The board may run on under them, but the whole bay may not. */
+const LINES = 100
+
+/** The most that is left of the sheet on a phone held upright while the whole bay is in view: how to unfold it, the way to a dream, and the bar. */
+const FOLDED = 200
+
+/** What is clear for the whole bay, no part of which may be out of sight. The sheet folds for it, which the camera need not wait for. */
+export const insetsForBay = (insets: Insets, screen: Screen, layout: Layout): Insets =>
+  screen === 'game' && layout === 'portrait' ? { ...insets, top: insets.top + LINES, bottom: Math.min(insets.bottom, FOLDED) } : insets
+
 /** What the interface covers on each screen. */
 export function insetsFor(screen: Screen, layout: Layout, width: number, height: number, closeUp: boolean, covered: number | null = null): Insets {
   if (screen === 'over') return overTheWin(layout, width, height)
@@ -34,5 +44,5 @@ export function insetsFor(screen: Screen, layout: Layout, width: number, height:
     ? { ...NO_INSETS, top: 60, bottom: covered ?? Math.min(420, height * 0.48) }
     : { ...NO_INSETS, top: 60, bottom: 260 }
   if (layout === 'landscape') return { ...NO_INSETS, right: Math.max(covered ?? 0, Math.min(340, width * 0.45)) }
-  return { ...NO_INSETS, top: 64, right: Math.max(covered ?? 0, 320) + 32, bottom: 128 }
+  return { ...NO_INSETS, top: 64, right: Math.max(covered ?? 0, 320) + 32, bottom: 180 } // the race and the news at the bottom left hide no icon
 }

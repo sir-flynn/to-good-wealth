@@ -3,6 +3,8 @@
 // Two people join by link, one is called back from the rules when their turn comes, and both buy their dreams and answer the press. Both see how it ended. One wins and leaves, the other reloads, and is still able to start again.
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
 import { chosenBrowser, launch } from './browsers.mjs'
 import { button, isTheirMove, PRESS_PATIENCE, see, sitDown, takeTurn, tellWhatWasSeen } from './player.mjs'
 import { buildPage, frontend, startServer, until, workFolder } from './serve.mjs'
@@ -156,6 +158,7 @@ async function watchReel(browser, url) {
   await button(eve, 'Create a game').click()
   await until(() => eve.state?.phase === 'lobby', 'a lobby after the reel')
   assert.deepEqual(problems, [], "Eve's console")
+  assert.deepEqual(eve.world, [], 'The reel fetched a map')
   await page.context().close()
 }
 
@@ -255,14 +258,20 @@ async function play(browser, url) {
   await until(() => other.state.players.length === 2, 'a bot')
   await button(other, 'Start the game').click()
   await other.page.getByRole('region', { name: /move$/ }).waitFor()
-  for (const { name, problems } of [ada, bea]) assert.deepEqual(problems, [], `${name}'s console`)
+  for (const { name, problems, world } of [ada, bea]) {
+    assert.deepEqual(problems, [], `${name}'s console`)
+    assert.deepEqual(world, [], `${name} fetched a map that nothing asked for`) // once something may, none before the board is drawn
+  }
 }
 
 let server
 let browser
 try {
   execFileSync('node', ['tools/licences.mjs', '--check'], { cwd: frontend, stdio: 'inherit' })
-  server = await startServer({ page: buildPage(work.path), work: work.path, tags: 'smoke' })
+  // with the invented maps, so that there is something to be fetched too early
+  const page = buildPage(work.path, join(frontend, 'world/test'))
+  assert(existsSync(join(page, 'assets/world')), 'The page was built without its maps')
+  server = await startServer({ page, work: work.path, tags: 'smoke' })
   browser = await launch(engine)
   console.log(`In ${engine} ${browser.version()}`)
   await watchReel(browser, server.url)

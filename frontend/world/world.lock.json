@@ -1,0 +1,4526 @@
+{
+  "sources": {
+    "blue-marble": {
+      "title": "Blue Marble: Next Generation, with shaded relief and sea depths",
+      "licence": "NASA, free to use with credit",
+      "terms": "https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/data-use-guidance",
+      "address": "https://gibs.earthdata.nasa.gov",
+      "wording": "Blue Marble: NASA Earth Observatory. We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS).",
+      "read": "2026-12-31"
+    },
+    "black-marble": {
+      "title": "VIIRS Black Marble, 2016",
+      "licence": "NASA, free to use with credit",
+      "terms": "https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/data-use-guidance",
+      "address": "https://gibs.earthdata.nasa.gov",
+      "wording": "City lights: NASA Black Marble",
+      "read": "2026-12-31"
+    },
+    "terrain-tiles": {
+      "title": "Terrain Tiles",
+      "licence": "Open, each source by its own terms",
+      "terms": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "address": "https://registry.opendata.aws/terrain-tiles/",
+      "wording": "Heights: Terrain Tiles by Mapzen, changed for the game. Global ETOPO1 terrain data: U.S. National Oceanic and Atmospheric Administration. GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. Produced using Copernicus data and information funded by the European Union - EU-DEM layers.",
+      "read": "2026-12-31"
+    },
+    "viirs-clouds": {
+      "title": "VIIRS true colour picture of 10 June 2023, for the clouds and the ice",
+      "licence": "NASA, free to use with credit",
+      "terms": "https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/data-use-guidance",
+      "address": "https://gibs.earthdata.nasa.gov",
+      "wording": "Clouds: NASA Worldview, VIIRS",
+      "read": "2026-12-31"
+    },
+    "natural-earth": {
+      "title": "Natural Earth coastlines, 1:10m",
+      "licence": "Public domain",
+      "terms": "https://www.naturalearthdata.com/about/terms-of-use/",
+      "address": "https://www.naturalearthdata.com",
+      "wording": "Coasts: Made with Natural Earth",
+      "read": "2026-12-31"
+    },
+    "sentinel-2-2017": {
+      "title": "Sentinel-2 cloudless 2017",
+      "licence": "Creative Commons Attribution 4.0",
+      "terms": "https://creativecommons.org/licenses/by/4.0/",
+      "address": "https://cloudless.eox.at",
+      "wording": "EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2017), CC BY 4.0, colours changed",
+      "read": "2026-12-31"
+    },
+    "openstreetmap": {
+      "title": "OpenStreetMap",
+      "licence": "Open Database Licence 1.0",
+      "terms": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "address": "https://www.openstreetmap.org/copyright",
+      "wording": "Map data © OpenStreetMap contributors, available under the Open Database License (ODbL)",
+      "read": "2026-12-31"
+    },
+    "scotland-lidar": {
+      "title": "Scottish Public Sector LiDAR, phase 2, height grids (DSM and DTM)",
+      "licence": "Open Government Licence 3.0",
+      "terms": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+      "address": "https://remotesensingdata.gov.scot",
+      "wording": "Copyright Scottish Government and SEPA (2014). Licensed under the Open Government Licence v3.0. Heights changed.",
+      "read": "2026-12-31"
+    },
+    "invented": {
+      "title": "An invented land",
+      "licence": "Made for the game",
+      "terms": "https://github.com/sir-flynn/to-good-wealth/blob/main/LICENSE-MAPS.md",
+      "address": "https://togoodwealth.com",
+      "wording": "An invented map, made for testing",
+      "read": "2026-12-31"
+    },
+    "heights-etopo1": {
+      "title": "Terrain Tiles, from ETOPO1",
+      "licence": "US government work, no copyright in the United States",
+      "terms": "https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.ngdc.mgg.dem:316",
+      "address": "https://registry.opendata.aws/terrain-tiles/",
+      "wording": "Heights: Terrain Tiles by Mapzen, changed. Global ETOPO1 terrain data: U.S. National Oceanic and Atmospheric Administration",
+      "read": "2026-12-31"
+    },
+    "heights-usgs": {
+      "title": "Terrain Tiles, from 3DEP, GMTED2010 and SRTM",
+      "licence": "Public domain",
+      "terms": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+      "address": "https://registry.opendata.aws/terrain-tiles/",
+      "wording": "Heights: Terrain Tiles by Mapzen, changed. United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey",
+      "read": "2026-12-31"
+    },
+    "sentinel-2-2016": {
+      "title": "Sentinel-2 cloudless 2016",
+      "licence": "Creative Commons Attribution 4.0",
+      "terms": "https://creativecommons.org/licenses/by/4.0/",
+      "address": "https://cloudless.eox.at",
+      "wording": "EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017), CC BY 4.0, colours changed",
+      "read": "2026-12-31"
+    },
+    "worldcover": {
+      "title": "ESA WorldCover 2021, 10 m",
+      "licence": "Creative Commons Attribution 4.0",
+      "terms": "https://creativecommons.org/licenses/by/4.0/",
+      "address": "https://esa-worldcover.org",
+      "wording": "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, CC BY 4.0, changed",
+      "read": "2026-12-31"
+    },
+    "heights-eudem": {
+      "title": "Terrain Tiles, from EU-DEM",
+      "licence": "Copernicus, free, full and open with credit",
+      "terms": "https://land.copernicus.eu/en/data-policy",
+      "address": "https://registry.opendata.aws/terrain-tiles/",
+      "wording": "Heights: Terrain Tiles by Mapzen, changed. Produced using Copernicus data and information funded by the European Union - EU-DEM layers",
+      "read": "2026-12-31"
+    },
+    "heights-canada": {
+      "title": "Terrain Tiles, from Natural Resources Canada",
+      "licence": "Open Government Licence - Canada",
+      "terms": "https://open.canada.ca/en/open-government-licence-canada",
+      "address": "https://registry.opendata.aws/terrain-tiles/",
+      "wording": "Heights: Terrain Tiles by Mapzen, changed. Contains information licensed under the Open Government Licence - Canada",
+      "read": "2026-12-31"
+    },
+    "heights-england": {
+      "title": "Terrain Tiles, from the Environment Agency",
+      "licence": "Open Government Licence 3.0",
+      "terms": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+      "address": "https://registry.opendata.aws/terrain-tiles/",
+      "wording": "Heights: Terrain Tiles by Mapzen, changed. © Environment Agency copyright and/or database right 2015. All rights reserved",
+      "read": "2026-12-31"
+    },
+    "canopy-height": {
+      "title": "High Resolution Canopy Height Maps, 1 m",
+      "licence": "Creative Commons Attribution 4.0",
+      "terms": "https://creativecommons.org/licenses/by/4.0/",
+      "address": "https://registry.opendata.aws/dataforgood-fb-forests/",
+      "wording": "Meta and World Resources Institute (WRI) - 2024. High Resolution Canopy Height Maps (CHM). Source imagery for CHM © 2016 Maxar. CC BY 4.0, changed",
+      "read": "2026-12-31"
+    }
+  },
+  "archives": [
+    {
+      "name": "world-scotland-2.tar",
+      "bytes": 9757184,
+      "sha256": "24ded5baa52cfad8aa40d7d1869e3817ebab84578bb27737b515be7d3c8d37ec",
+      "address": null,
+      "files": [
+        {
+          "name": "world-fine-8744a2768686f222.bin",
+          "bytes": 1210217,
+          "sha256": "8744a2768686f2227739d5190250735ee3bc903a1de2ccd25f1b3cb766a78330",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "terrain-tiles",
+            "viirs-clouds",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "gleneagles-1-fine-f5c4fec8d3e98077.bin",
+          "bytes": 999743,
+          "sha256": "f5c4fec8d3e9807748b45e3ad52684fffe41c32706d8598850b661185652735e",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "terrain-tiles",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "gleneagles-2-fine-cb916cbc3d91122a.bin",
+          "bytes": 416583,
+          "sha256": "cb916cbc3d91122a1c6f689a04147fb9db4bee52e458b49a29f0062df56905d1",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "terrain-tiles",
+            "natural-earth",
+            "sentinel-2-2017"
+          ]
+        },
+        {
+          "name": "gleneagles-3-fine-0419c9ab6b8ea77f.bin",
+          "bytes": 648186,
+          "sha256": "0419c9ab6b8ea77fcbbb7a3cb3517dccd97c35dbd247d0433a61b1a7bda682f1",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "terrain-tiles",
+            "natural-earth",
+            "sentinel-2-2017"
+          ]
+        },
+        {
+          "name": "gleneagles-4-fine-edda837c533aba1c.bin",
+          "bytes": 951369,
+          "sha256": "edda837c533aba1c3e4ac45ac5768aa0043a021f88eac005cfe10163f4b06ff6",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "terrain-tiles",
+            "natural-earth",
+            "sentinel-2-2017"
+          ]
+        },
+        {
+          "name": "gleneagles-5-fine-e989cecf6f548143.bin",
+          "bytes": 935885,
+          "sha256": "e989cecf6f548143fa3d958ecf9a5d4c4846af3310170444c966e7411a614561",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "terrain-tiles",
+            "sentinel-2-2017"
+          ]
+        },
+        {
+          "name": "gleneagles-6-fine-68aca3a11590b223.bin",
+          "bytes": 538899,
+          "sha256": "68aca3a11590b2235ba35e63ee5c7f5bd48d3b6c198ca10d4a3c1533b9e29576",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "terrain-tiles",
+            "sentinel-2-2017",
+            "openstreetmap",
+            "scotland-lidar"
+          ]
+        },
+        {
+          "name": "world-light-0e5cd3a7a3ed4523.bin",
+          "bytes": 437115,
+          "sha256": "0e5cd3a7a3ed4523d71b4bea74378da71f1db0052ddef1005d9c25e4d8b7f45f",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "terrain-tiles",
+            "viirs-clouds",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "gleneagles-1-light-a5bb1ce094446596.bin",
+          "bytes": 471988,
+          "sha256": "a5bb1ce094446596f9ac1a076c9bb2844568d363cd2d750a3dc384d8d966227c",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "terrain-tiles",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "gleneagles-2-light-77f22b80677abf62.bin",
+          "bytes": 183704,
+          "sha256": "77f22b80677abf62bc654e92a918825db1bc99a51814b77e6c9b0b0e69c1c6f9",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "terrain-tiles",
+            "natural-earth",
+            "sentinel-2-2017"
+          ]
+        },
+        {
+          "name": "gleneagles-3-light-765e9962e477772f.bin",
+          "bytes": 340404,
+          "sha256": "765e9962e477772f189548141d433e24aa46f3597287a16479c267dd431ab5ae",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "terrain-tiles",
+            "natural-earth",
+            "sentinel-2-2017"
+          ]
+        },
+        {
+          "name": "gleneagles-4-light-fbf34eae6dc5410e.bin",
+          "bytes": 490509,
+          "sha256": "fbf34eae6dc5410ea305c14114e2d29614de5b5078ef701128cc20bdd652931b",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "terrain-tiles",
+            "natural-earth",
+            "sentinel-2-2017"
+          ]
+        },
+        {
+          "name": "gleneagles-5-light-125a738553361cff.bin",
+          "bytes": 440890,
+          "sha256": "125a738553361cff143faefa316eccf4d2f5e293d1f2dd6b8e06734fd36af90f",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "terrain-tiles",
+            "sentinel-2-2017"
+          ]
+        },
+        {
+          "name": "gleneagles-6-light-1c6bffb861925af3.bin",
+          "bytes": 265181,
+          "sha256": "1c6bffb861925af32df5cdef2d0dddf06ad9cd9defec3dc4f5c9f9182b747ac4",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "terrain-tiles",
+            "sentinel-2-2017",
+            "openstreetmap",
+            "scotland-lidar"
+          ]
+        },
+        {
+          "name": "the-gleneagles-hotel-site-2297f216289746e8.bin",
+          "bytes": 143710,
+          "sha256": "2297f216289746e853d7a2d12e8f0a9c11b2b6e3d9a4e7b8a50c1a7dd763a93a",
+          "sources": [
+            "openstreetmap",
+            "scotland-lidar",
+            "terrain-tiles"
+          ]
+        },
+        {
+          "name": "gleneagles-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "gleneagles-6",
+            "the-gleneagles-hotel"
+          ],
+          "bytes": 1266524,
+          "sha256": "fa3d080b027f7aa2a5de7a86adad17d1ae091c0bcfc824ec5bf1a2e2168a4201",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "LICENCES.txt",
+          "kind": "notice",
+          "bytes": 3111,
+          "sha256": "f069cd3f4ef768b312c57910fc4f6310b402002f7e27a7f46027d97a1e0ff42b",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "terrain-tiles",
+            "viirs-clouds",
+            "natural-earth",
+            "sentinel-2-2017",
+            "openstreetmap",
+            "scotland-lidar"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "world-places-1.tar",
+      "bytes": 179127296,
+      "sha256": "ce521ec9242e987025048de985e90d82f344cf444532d2179b6293a853608763",
+      "address": null,
+      "files": [
+        {
+          "name": "seven-wonders-1-fine-2186a9786e36ecbc.bin",
+          "bytes": 920360,
+          "sha256": "2186a9786e36ecbc4b7ee28f4e8e56f3a2cbd4f3ca19f3244e67714637692dfc",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "seven-wonders-1-light-b2213c8c90021ef8.bin",
+          "bytes": 423451,
+          "sha256": "b2213c8c90021ef8abc50511e5b0d100b7d7ce77ee3f3367539314122ef34f7f",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "island-escape-1-fine-42c07f5a1b6c01c0.bin",
+          "bytes": 666144,
+          "sha256": "42c07f5a1b6c01c032f3d44552ef5e4226547298c29f7c23dcc6943594ec3f67",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "island-escape-1-light-e4c8bd15dd47cafe.bin",
+          "bytes": 434176,
+          "sha256": "e4c8bd15dd47cafe9a2731e84e2743490dfca9f94f2065bbc0781217fa66b57c",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "film-festival-1-fine-b4331f1a345a3c70.bin",
+          "bytes": 868064,
+          "sha256": "b4331f1a345a3c706300438f16f94951b1c29abaa2eedab2b56fa3659ca3e8d6",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "film-festival-1-light-97dc631600d38aba.bin",
+          "bytes": 416336,
+          "sha256": "97dc631600d38aba99be247b7631b6b376ecf3d498070b7d2ae01885e1ba2a51",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "raise-the-roof-1-fine-436d9f4c3c56bd0b.bin",
+          "bytes": 863020,
+          "sha256": "436d9f4c3c56bd0be908870c1776d90e43a3c6513e45aa705545fde214dfce38",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "raise-the-roof-1-light-c11fac30afaf2fb0.bin",
+          "bytes": 432873,
+          "sha256": "c11fac30afaf2fb03afa6fbd4ae7f24f8f41c28842e434e27799ab3cec35b0ab",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "top-table-1-fine-10c08a925834d06c.bin",
+          "bytes": 894127,
+          "sha256": "10c08a925834d06cd9f7d9790f365da66ae34076eac8b8b5f0dd7abdf7dfdbff",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "top-table-1-light-a8ba7885028d9be8.bin",
+          "bytes": 445579,
+          "sha256": "a8ba7885028d9be893789e7b1f284629d7c039f09cde4a7aeae708b4de8773a4",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "ancient-cities-1-fine-1875e654743c80f3.bin",
+          "bytes": 1071482,
+          "sha256": "1875e654743c80f3a6eb95089424bad7faa858d93403c2c85f1f1124b62144fe",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "ancient-cities-1-light-c86da8a3ad79a0bb.bin",
+          "bytes": 487640,
+          "sha256": "c86da8a3ad79a0bbbaa5ac3a0cd52d8883843f590ec644b7247f8257831bd88f",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "founders-abroad-1-fine-5baa6d4e1f8269c2.bin",
+          "bytes": 751927,
+          "sha256": "5baa6d4e1f8269c296af2816239d4bd42dabcdad80ca79c2dc27791c13a79982",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "founders-abroad-1-light-9dcc58a90daecaf7.bin",
+          "bytes": 400076,
+          "sha256": "9dcc58a90daecaf7a841240986bd96438e0b82fe6354b2f492bd43f1c2cb20ef",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "ancient-forest-1-fine-f82cf2703470be3e.bin",
+          "bytes": 914792,
+          "sha256": "f82cf2703470be3e958f3c86261f1b18bbd29691b0b85227856b54e0bd2f43b2",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "ancient-forest-1-light-d96cafaafdb8d39b.bin",
+          "bytes": 455263,
+          "sha256": "d96cafaafdb8d39b5cf11671ea9678c466919e616c1949f8a4464d84a547a136",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "race-crew-1-fine-a43a1f3b34523eab.bin",
+          "bytes": 752023,
+          "sha256": "a43a1f3b34523eab75e00e8fb803ba6d0928726e891a6cd43c0ca362a8cea71a",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "race-crew-1-light-a7844b6be1e78acb.bin",
+          "bytes": 442827,
+          "sha256": "a7844b6be1e78acb84eeb144fddc1b2160155d5505ac0d6541235f5730545892",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "ocean-watch-1-fine-aff00779b6148da7.bin",
+          "bytes": 824646,
+          "sha256": "aff00779b6148da7edeed49fa93aeec710f8dad15d76514f59ee080f8bdff0b6",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "ocean-watch-1-light-2c5711c206728848.bin",
+          "bytes": 444591,
+          "sha256": "2c5711c20672884856966c6ef27524085164d930d9bd667a061500e902149167",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "seven-wonders-2-fine-28cc9505b7da8ba7.bin",
+          "bytes": 569589,
+          "sha256": "28cc9505b7da8ba75e7b93ce8c7cf9a20503465a2bc97e11e015088e1e969927",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "seven-wonders-2-light-f239b190a80655bb.bin",
+          "bytes": 294265,
+          "sha256": "f239b190a80655bb73d3c6c8db53a6739092339c69788c15ca0ccd233bd64759",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "island-escape-2-fine-68c0b0df7bf1589e.bin",
+          "bytes": 44342,
+          "sha256": "68c0b0df7bf1589e3d6deab1d37d78cfaa3071928b24a289b5e8e6cf40dfc77c",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "island-escape-2-light-002fc7dd87fdb093.bin",
+          "bytes": 17639,
+          "sha256": "002fc7dd87fdb093c7b61e0f330b3702dd8dd6f96acdee29bd5150a557da7b4e",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "claridge-s-2-fine-d55e94ffe4c545af.bin",
+          "bytes": 636441,
+          "sha256": "d55e94ffe4c545afa866a9d7be67c2fd01ab771de4c7a1fd8b9f632a68acbd6a",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "claridge-s-2-light-9670da7d2e1a3e03.bin",
+          "bytes": 278908,
+          "sha256": "9670da7d2e1a3e0321409c09f1a22818ac0b8c05d0cf4e17efd8ede33a6d2c71",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "mediterranean-summer-2-fine-c81947634c4d5f73.bin",
+          "bytes": 902254,
+          "sha256": "c81947634c4d5f734b9ac29d8a7e7e217ffc6d4e8056856cd8575ee39ce7548d",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "mediterranean-summer-2-light-58e5129e2f4bffef.bin",
+          "bytes": 393600,
+          "sha256": "58e5129e2f4bffefe7c9a36ff2366467b9159be5c7c017b2fb47a49ee73b202b",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "raise-the-roof-2-fine-a4cf9b125ab54393.bin",
+          "bytes": 723145,
+          "sha256": "a4cf9b125ab5439351070acc598c54a19177694acb883c11db0df90ae9018e53",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "raise-the-roof-2-light-87a5aa86d8d44dba.bin",
+          "bytes": 374265,
+          "sha256": "87a5aa86d8d44dba12e8a858ddbe49e947d3bc1ff161462361ff6ed47ae99860",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "top-table-2-fine-469b98bc77d76ba2.bin",
+          "bytes": 738059,
+          "sha256": "469b98bc77d76ba22c129860e335d627768165d905a77e39683b2500ba2eacf4",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "blue-marble",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "top-table-2-light-d554aaf80b1f1bc3.bin",
+          "bytes": 302083,
+          "sha256": "d554aaf80b1f1bc38c9b4cdd1db7435447bb16a66fcc0eee5c6d2af940dd11a4",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "blue-marble",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "childrens-library-2-fine-0c876b6c2715be29.bin",
+          "bytes": 717145,
+          "sha256": "0c876b6c2715be297d8778cff0b93a369d11b3be9257e0f18cec96a6915d91aa",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "childrens-library-2-light-6a9b04caa579bdcf.bin",
+          "bytes": 310562,
+          "sha256": "6a9b04caa579bdcf3b71b2da22a7e8bdcae54934e7a67470f1301a9559f42885",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "ancient-cities-2-fine-4b2daaf019afbfdd.bin",
+          "bytes": 1050843,
+          "sha256": "4b2daaf019afbfdd8f85a77788424dbbd1945f386d4a2059da55e0dc9e3f7637",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "blue-marble",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "ancient-cities-2-light-74a87844b55de053.bin",
+          "bytes": 426194,
+          "sha256": "74a87844b55de053664299336751671a28fac9914c223141eb8d71f76279e50f",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "blue-marble",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "finca-cortesin-2-fine-11b7dae4e04787e8.bin",
+          "bytes": 687048,
+          "sha256": "11b7dae4e04787e8b65b02e2b13f8c4b29a8210f0ffc5e2951bfcefa00e0db55",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "finca-cortesin-2-light-656d5b7d196809fc.bin",
+          "bytes": 318731,
+          "sha256": "656d5b7d196809fc3dc74b16d64881ed442b2318caaa2e292c6f2f9c8b2737f7",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "founders-abroad-2-fine-56f2f66788dcc55c.bin",
+          "bytes": 721636,
+          "sha256": "56f2f66788dcc55cb9cd077895ea12460e0292b9c896e93e027c0f1a3834d9b1",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "founders-abroad-2-light-d9437fc215b6563d.bin",
+          "bytes": 374968,
+          "sha256": "d9437fc215b6563da3e410f66f59b525b36cf65f730dd986c0249b38fc572ac2",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "photo-safari-2-fine-070fbc210fc70ed4.bin",
+          "bytes": 702886,
+          "sha256": "070fbc210fc70ed49eb29b1c482b2b7ab9ce50b0e5ac6469e88b9fbac862e224",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "photo-safari-2-light-c7a0263924698b9e.bin",
+          "bytes": 367337,
+          "sha256": "c7a0263924698b9e48892e04592247f45c23ce81c1c7d049b6e4a31d2479aaf2",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "ancient-forest-2-fine-2ac5657b7ff848ab.bin",
+          "bytes": 949165,
+          "sha256": "2ac5657b7ff848ab3d2cd92bbd2373a983951599cf244252103010094ebb99e0",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "blue-marble",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "ancient-forest-2-light-7a17396554748975.bin",
+          "bytes": 396546,
+          "sha256": "7a17396554748975a911738bcd9ffe2b1b3faf024c90a55bf983d966c7be4b1a",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "blue-marble",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "race-crew-2-fine-ec44076c5f48af98.bin",
+          "bytes": 430464,
+          "sha256": "ec44076c5f48af98bf6266594a38621c7a6c5c6cc4b9e07b6e17f001455182d5",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "race-crew-2-light-5e8073733b520a43.bin",
+          "bytes": 194069,
+          "sha256": "5e8073733b520a436df3d7da0e2e128d214360847b1726afd894ec36476fc9a9",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "invisible-house-2-fine-004bd4e3a109e647.bin",
+          "bytes": 820505,
+          "sha256": "004bd4e3a109e647fe51244ee7808ef882012a21b0483b11fe1703af5da37582",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "invisible-house-2-light-303d1ef9c10d5499.bin",
+          "bytes": 386294,
+          "sha256": "303d1ef9c10d549933196be4ee16722e7680ab7bdc9411ec23bc3e92277705c4",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "ocean-watch-2-fine-47cc4d4818668966.bin",
+          "bytes": 49781,
+          "sha256": "47cc4d4818668966c35f7c57606467f61881df9c33b93feea104d3b79d894e43",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "ocean-watch-2-light-61055314dccbaefb.bin",
+          "bytes": 19973,
+          "sha256": "61055314dccbaefbe1293e38f8c1737854a691daae9c31deb89d7dfded11cd91",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "lake-cabin-2-fine-704909a5403eafed.bin",
+          "bytes": 1268563,
+          "sha256": "704909a5403eafedcdbfd2447ba352fbee1791d58b6c9c12db0cd043a9072040",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "blue-marble",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "lake-cabin-2-light-4541ed1084aa980a.bin",
+          "bytes": 530253,
+          "sha256": "4541ed1084aa980ade1369fd5eec24b01362d03331654d4a418af62112570d57",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "blue-marble",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "seven-wonders-3-fine-da27222c2acb121f.bin",
+          "bytes": 670816,
+          "sha256": "da27222c2acb121ffb77b27934eba318e1317f00e04ce55f4394e5061032c85b",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "seven-wonders-3-light-5098b159d2e3700f.bin",
+          "bytes": 360314,
+          "sha256": "5098b159d2e3700f249bf2afec6f77188e233781f360ca2692ce0ee7c70cd882",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "island-escape-3-fine-15fe623bfda57213.bin",
+          "bytes": 44023,
+          "sha256": "15fe623bfda572133ced55924b1853abdfb07e638a9a49187e4ffe2a81978db5",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "island-escape-3-light-d0d0ec7c66df6087.bin",
+          "bytes": 16443,
+          "sha256": "d0d0ec7c66df608729d4ab5e5d3fc74472e060afdec1d52eefb77146a400e282",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "claridge-s-3-fine-ba78791606020d99.bin",
+          "bytes": 725112,
+          "sha256": "ba78791606020d992b969a0a264fd95d0c55a9b44e85a0df3349510e9a830595",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "claridge-s-3-light-0ce96172be20f744.bin",
+          "bytes": 347985,
+          "sha256": "0ce96172be20f74428c3e7e60476bb58821997271c02c074fc6d5c5ba6d850bd",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "film-festival-3-fine-73e2a84175f19b31.bin",
+          "bytes": 728648,
+          "sha256": "73e2a84175f19b31042623ab6b4a70de6d8be7489b15ae39c94d912cb98da84a",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "film-festival-3-light-a0bf0dd8f42e19d2.bin",
+          "bytes": 376434,
+          "sha256": "a0bf0dd8f42e19d2810df18b008cce829015a42076df6f67a8b2a9f12493251e",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "town-hall-3-fine-39409a026ea9c0b4.bin",
+          "bytes": 488750,
+          "sha256": "39409a026ea9c0b4bac80fbae570a9ea2163eccf77a23f50e18652ebabaef127",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "town-hall-3-light-fd825082170bdde9.bin",
+          "bytes": 242630,
+          "sha256": "fd825082170bdde9fadb89ff98198e8e6b4f2caa9f96814fcf46afebc63a8b25",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "raise-the-roof-3-fine-088555720978bfd2.bin",
+          "bytes": 1144475,
+          "sha256": "088555720978bfd2e07d77955870e7f4be4911e28d80ef3edfcdc4ede993effb",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "raise-the-roof-3-light-0e3e3e0e0dfd52ae.bin",
+          "bytes": 590350,
+          "sha256": "0e3e3e0e0dfd52ae068be8ffd4b54acfb2d069a2c623d699a0378ba3ef4197be",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "alpine-winter-3-fine-cd5a868566ab325e.bin",
+          "bytes": 1343216,
+          "sha256": "cd5a868566ab325e97e3196d3c7fd26a6f5cca5d50c5b6936e1aef6742d84cf2",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "alpine-winter-3-light-a3b03f41f7d1b8d0.bin",
+          "bytes": 698574,
+          "sha256": "a3b03f41f7d1b8d07c255fc148c65cfee8c5e0f1d2541e030f32fcd709c6f880",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "top-table-3-fine-522a271b248c1bd0.bin",
+          "bytes": 1065266,
+          "sha256": "522a271b248c1bd0a8cf5869e0530dfeaa037c1fd35f3fedb1708734a54fc766",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "top-table-3-light-8872d8415bd7d993.bin",
+          "bytes": 493501,
+          "sha256": "8872d8415bd7d99312c0f6efe1504ef736a19bc6e2d198eb77c0935a86c7edd6",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "childrens-library-3-fine-677b9608d0df47ac.bin",
+          "bytes": 561224,
+          "sha256": "677b9608d0df47acb4456a49090852d201518464ece1ae7705580595d514d4ad",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "childrens-library-3-light-cf81709600d420da.bin",
+          "bytes": 267394,
+          "sha256": "cf81709600d420da4f85cf6c4487811e0e85d9f56d4aa8df1af527bb72962353",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "mediterranean-summer-3-fine-e6389a876aa11d47.bin",
+          "bytes": 922679,
+          "sha256": "e6389a876aa11d476292be140b47575bf1bf5aeb4dd7de8510bce296b5879614",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "mediterranean-summer-3-light-39e1c2ff84be7d2c.bin",
+          "bytes": 466891,
+          "sha256": "39e1c2ff84be7d2c907b1c7bd7587c9c88a77e9ba854328de0f69e0f2bb053ee",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "ancient-cities-3-fine-4266212d1764bddd.bin",
+          "bytes": 1027557,
+          "sha256": "4266212d1764bddd905947f51475262b985af227cba1d63800d7f52f94edbe6d",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "ancient-cities-3-light-98c77946a6df6cbf.bin",
+          "bytes": 520163,
+          "sha256": "98c77946a6df6cbf2911e0634e4393f169cb6d4596846756688f829b2f16cb75",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "finca-cortesin-3-fine-ff778b88bb77aa63.bin",
+          "bytes": 752531,
+          "sha256": "ff778b88bb77aa63a44c12741c25de628a87469d85af4a78deb7c0c70b058e3c",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "finca-cortesin-3-light-c59d60dd6703d29f.bin",
+          "bytes": 381985,
+          "sha256": "c59d60dd6703d29f4ed65e67d74c95eb2e33b389703f19285a1ce66de7a282f4",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "young-founders-3-fine-975ca08d5e0c2239.bin",
+          "bytes": 727511,
+          "sha256": "975ca08d5e0c2239eecd175d66464d6f50b526e3d9082f10554a350ea686597f",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "young-founders-3-light-cc35c04e5641fac5.bin",
+          "bytes": 362414,
+          "sha256": "cc35c04e5641fac50bf51c3ac363afe1beba0c207fe153ffbb13c411b03a6f8b",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "founders-abroad-3-fine-e1787b2c4e9e1f29.bin",
+          "bytes": 1054357,
+          "sha256": "e1787b2c4e9e1f295b1be2174ddeb120f209b52565ffd17c37a8238a9e1170d5",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "founders-abroad-3-light-ff8d95f707bbe569.bin",
+          "bytes": 548658,
+          "sha256": "ff8d95f707bbe5695be7f6561302033a92ff71ddab2bb6dcd1ec0fbf63e0335b",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "photo-safari-3-fine-1f12dca81ef43c2d.bin",
+          "bytes": 750739,
+          "sha256": "1f12dca81ef43c2dcca5bb4392d4aacf93f5890a1cae72c19a2aceef705f874f",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "photo-safari-3-light-0bbc2691711a265f.bin",
+          "bytes": 400021,
+          "sha256": "0bbc2691711a265f7f9a3f8e51500683546ebc7f91b2560aecd49a28b809132f",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "ancient-forest-3-fine-1bfb99d1ccc36e0e.bin",
+          "bytes": 863831,
+          "sha256": "1bfb99d1ccc36e0e97df7b31b9ac3e54adea9d5b56a7d422f02e4aaf688117b6",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-canada",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "ancient-forest-3-light-df93a3650f069b8f.bin",
+          "bytes": 423189,
+          "sha256": "df93a3650f069b8f38eadc34239e688d1630e262aef7c77d0edaf2dec8c1480d",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-canada",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "equestrian-estate-3-fine-25b4d67a55db9a06.bin",
+          "bytes": 832223,
+          "sha256": "25b4d67a55db9a0649b0d883661a379eedf60ac2c695d151fed00c06e4d6181b",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "equestrian-estate-3-light-3c8e85393ae614e8.bin",
+          "bytes": 405109,
+          "sha256": "3c8e85393ae614e8b50a7c8286d98e55a29d1144030f23310a87d5a873c24356",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "race-crew-3-fine-358ba8fe5dc90162.bin",
+          "bytes": 679998,
+          "sha256": "358ba8fe5dc90162e08bd73b52d7f0c779613624ca0db1dbb7f8805b5675480f",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "race-crew-3-light-5c5f1bd8a037ee0a.bin",
+          "bytes": 318606,
+          "sha256": "5c5f1bd8a037ee0a61d20c18053d1efefe7dd590bec8f27c82acf19543b527e2",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "vegas-modest-3-fine-b496e1053c515b08.bin",
+          "bytes": 952404,
+          "sha256": "b496e1053c515b08f5231326a7ded61297ed239354c7b8729db8e4e7e217fb88",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "vegas-modest-3-light-d1fcbde8b069253b.bin",
+          "bytes": 495357,
+          "sha256": "d1fcbde8b069253ba6f78d94e56cb90628f64b8d679b1fe44fcaea2898653907",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "starbonne-3-fine-d72c2aac8f0db898.bin",
+          "bytes": 776516,
+          "sha256": "d72c2aac8f0db89830384ca529a608b0dd170fa84ba491b8baf46320793a1b44",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "starbonne-3-light-415b0a251b3df24b.bin",
+          "bytes": 375452,
+          "sha256": "415b0a251b3df24b91b19ca03f0d9be2f10644a9602fdd7441754763bef9ce9d",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "invisible-house-3-fine-7f1944cad7dc619b.bin",
+          "bytes": 858476,
+          "sha256": "7f1944cad7dc619b50f7fb9dbaf2d9a46158e16100529cd2abe3a31986c88fcf",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "invisible-house-3-light-66f1698cf644df55.bin",
+          "bytes": 440365,
+          "sha256": "66f1698cf644df5535797480f69a0acca2a5546ea478a67ddef4a4d7f08cd0b1",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "ocean-watch-3-fine-6758a172025d8b4c.bin",
+          "bytes": 57178,
+          "sha256": "6758a172025d8b4c02f817489909ea31f21a01eacf0a9faf1d7d58395a2ab012",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "ocean-watch-3-light-420e170fcb6b5e7e.bin",
+          "bytes": 24188,
+          "sha256": "420e170fcb6b5e7e35fba5f2ebb5ab750852c393ac27a4c15f6e35ecb4039be3",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "lake-cabin-3-fine-2654bc7d6de299b3.bin",
+          "bytes": 1328962,
+          "sha256": "2654bc7d6de299b34dbde77d0191ea00634bf0acfbccf039b7f9e07c2dfdfea1",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-canada",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "lake-cabin-3-light-4502f70e832d0a1d.bin",
+          "bytes": 656940,
+          "sha256": "4502f70e832d0a1d6ceba6509d16cb96a3872a91aa204829b2f51bb9a8140587",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-canada",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "fairway-tour-4-fine-984c89e48c1da7c0.bin",
+          "bytes": 585817,
+          "sha256": "984c89e48c1da7c0a8664706a274c7caa140ca453a0f908a62df63632da0a4c5",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "fairway-tour-4-light-64bcde42fb2d8c49.bin",
+          "bytes": 288186,
+          "sha256": "64bcde42fb2d8c49962b26fa93931edbc9886a5b4d877f8b07f9f0ed61a1e167",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "the-balmoral-4-fine-81c10ac849095d5c.bin",
+          "bytes": 852941,
+          "sha256": "81c10ac849095d5ca33e237de65581a9304dfac136c07c849e8fe529c191e9ae",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "the-balmoral-4-light-8b3824a8d3a1612f.bin",
+          "bytes": 430680,
+          "sha256": "8b3824a8d3a1612f84c7690632f625e5b6b496a8b051c3c8a0d3f81e0a259f77",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "seven-wonders-4-fine-658e6766b3345182.bin",
+          "bytes": 663341,
+          "sha256": "658e6766b33451826e8078e314cef1528993294fe2c157458df54521e0af98d6",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "seven-wonders-4-light-7e567ce60cf2af45.bin",
+          "bytes": 393584,
+          "sha256": "7e567ce60cf2af4582c2bfdba1a6165a34ed7da7686b3c24c78121548ff9fe48",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "island-escape-4-fine-c94415e12deaf1f7.bin",
+          "bytes": 122079,
+          "sha256": "c94415e12deaf1f7db1093310fe6f64a7a986670454385d9d1d9a858b0f63287",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "island-escape-4-light-b4da73f7430aac2b.bin",
+          "bytes": 55015,
+          "sha256": "b4da73f7430aac2bb6a3b3051b2497cafa51f692778db5afe40ef55ec0aef8d3",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "claridge-s-4-fine-a6d8fb7cdbdc6d1c.bin",
+          "bytes": 1190514,
+          "sha256": "a6d8fb7cdbdc6d1c162c3817c5954eb6c0d10c1dc279c32140705a974943db36",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "claridge-s-4-light-b95a65e243f3b4ce.bin",
+          "bytes": 556913,
+          "sha256": "b95a65e243f3b4ce5eaa87c415f99f9d880d7b93b5f70f5c8c3444855fe6d9c0",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "film-festival-4-fine-14bfcfc693a1981f.bin",
+          "bytes": 748661,
+          "sha256": "14bfcfc693a1981f7b29b1fc0aa618a26414ed7f1eadd402e4e7319a2848bc69",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "film-festival-4-light-40e5005b8775aa08.bin",
+          "bytes": 375037,
+          "sha256": "40e5005b8775aa08c064c9ac557aeec55f6583b115dfbfcdd9a85773da7d4870",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "town-hall-4-fine-b61da55ee748453f.bin",
+          "bytes": 415889,
+          "sha256": "b61da55ee748453fc133704cd56cecfc88c44354954cf1478609fef82629bf8d",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "town-hall-4-light-676d8e6c92bd208f.bin",
+          "bytes": 203121,
+          "sha256": "676d8e6c92bd208facb1081da63874edddbf8d546feb0e42ca1a5095b3094b50",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "raise-the-roof-4-fine-c2da88bda39ed435.bin",
+          "bytes": 1155959,
+          "sha256": "c2da88bda39ed4357e4c8e368f5c49d041eb494dd87e3e5b99e8682559c71cc5",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "raise-the-roof-4-light-66d822add317161b.bin",
+          "bytes": 654414,
+          "sha256": "66d822add317161b07c106fa0af3fc00dfeeb9e29343cfc9fafefd42f8edb2b6",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "alpine-winter-4-fine-3b4e226950ea0f41.bin",
+          "bytes": 1292733,
+          "sha256": "3b4e226950ea0f41e0e9d0a1cf0cbe762b1642cdccb6591228b6b1b58a7762d1",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "alpine-winter-4-light-305e2954ce638515.bin",
+          "bytes": 694287,
+          "sha256": "305e2954ce638515f4dc115890286ac63a9a4fe63ea226c767488fd75358b041",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "top-table-4-fine-224c5bd7628a4076.bin",
+          "bytes": 1444831,
+          "sha256": "224c5bd7628a4076244a1dec51fe4eb7f8c821f53fd613d6f54a2d3223ea35d9",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "top-table-4-light-3a0c4b3a40425e2b.bin",
+          "bytes": 645471,
+          "sha256": "3a0c4b3a40425e2bf8551dd25583078a3867c948991a2382dddc19d0225ba89e",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "fund-the-cure-4-fine-86a19b55fa447982.bin",
+          "bytes": 1140257,
+          "sha256": "86a19b55fa4479827aa5c190205183ae28b25390127c35cb10b79449f9bfaf82",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "fund-the-cure-4-light-0a92e8057ebac0e5.bin",
+          "bytes": 548629,
+          "sha256": "0a92e8057ebac0e5710d6c1cf042fbe772416f2078f883748e0b8b5692d7884a",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "year-of-jets-4-fine-b2f60b474c7cc247.bin",
+          "bytes": 1177773,
+          "sha256": "b2f60b474c7cc247041136e9820342684ddb946b9a2234008175354aa4c82f2f",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "year-of-jets-4-light-97f7c2987a5489d0.bin",
+          "bytes": 561852,
+          "sha256": "97f7c2987a5489d0eb61dd5142a589c1508d56151c71ffe6b354d8bf0b95cf62",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "childrens-library-4-fine-5d99616536b575bb.bin",
+          "bytes": 755210,
+          "sha256": "5d99616536b575bb9f3c6d42205722ec5f2b60f8ce3b872358d28be45332c105",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "childrens-library-4-light-884b312b7b40c3f1.bin",
+          "bytes": 361231,
+          "sha256": "884b312b7b40c3f111533660bd048db6ff2d0db7b76702c3d67fe55212dfe3c3",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "mediterranean-summer-4-fine-d56c3534b9d2f623.bin",
+          "bytes": 629132,
+          "sha256": "d56c3534b9d2f6236c0faa5d00f7ecadb3b5cd9420e8496a9a8bd65f3bd46990",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "mediterranean-summer-4-light-6cc8a24b0c23fc4f.bin",
+          "bytes": 336313,
+          "sha256": "6cc8a24b0c23fc4f701630c937a994832d4b8ad37810cbba9680453d36c55164",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "ancient-cities-4-fine-00973dd279ddaa82.bin",
+          "bytes": 1011678,
+          "sha256": "00973dd279ddaa82f34c5e711c055e2d0b9f4a097219b8bec7aa8ea625c1704c",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "ancient-cities-4-light-2fb6efe29fe4a0f1.bin",
+          "bytes": 505074,
+          "sha256": "2fb6efe29fe4a0f11d3d6abe64cc6e180d586d8e922164973059936c49cfb57a",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "finca-cortesin-4-fine-39d5fefd16890395.bin",
+          "bytes": 766122,
+          "sha256": "39d5fefd16890395c3e45a1aae6f484d1d811f6341b098c445f6ab88f5aed685",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "finca-cortesin-4-light-19da3997e80bf7c2.bin",
+          "bytes": 400985,
+          "sha256": "19da3997e80bf7c2903bd521c7d92da15c6e0be974b512195447242c9d7dc311",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "young-founders-4-fine-c177f3d1211fc0be.bin",
+          "bytes": 1085826,
+          "sha256": "c177f3d1211fc0be543b245b7d1aaae923df1c9d03d5700d3fdf5f820e7d811c",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "young-founders-4-light-3ba733e97f73f457.bin",
+          "bytes": 521699,
+          "sha256": "3ba733e97f73f457933380f450851653602864c8ff9a6606755cf16e752b5ba3",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "namesake-park-4-fine-2f2571ac25796d65.bin",
+          "bytes": 897080,
+          "sha256": "2f2571ac25796d65e254993498a1a59164f42935cf1cac4b7724e6b59b656078",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "namesake-park-4-light-ac78643756febb46.bin",
+          "bytes": 450813,
+          "sha256": "ac78643756febb4640bbfa1ae82b8fc3a179ea7418951664ff5a870f0e23502f",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "founders-abroad-4-fine-99b3ff2ad17f292e.bin",
+          "bytes": 955534,
+          "sha256": "99b3ff2ad17f292ee26e82a2a284be6af814c9e53eea240866a6bd32da58db51",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "founders-abroad-4-light-3dc4eb742c06506d.bin",
+          "bytes": 547078,
+          "sha256": "3dc4eb742c06506db2059207cca80772a3522255bdb0927b6702ec92fb3ada01",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "photo-safari-4-fine-c5ba79174c264960.bin",
+          "bytes": 564980,
+          "sha256": "c5ba79174c26496098bb3a3c4f54f515e351776654b6b7f9a0952a58ff37bd2a",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "photo-safari-4-light-7322c100920cea37.bin",
+          "bytes": 318271,
+          "sha256": "7322c100920cea37e8892ed06fe9ed7396d855d731baeff7990f71541792f57c",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "ancient-forest-4-fine-493b5d763ef542c3.bin",
+          "bytes": 904695,
+          "sha256": "493b5d763ef542c3006df8d760feae16c4ae2f4b368e40e947a4fef505b23096",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-canada",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "ancient-forest-4-light-35d8bdfac253a7a7.bin",
+          "bytes": 484750,
+          "sha256": "35d8bdfac253a7a7537ecac3c6cb8aa18623d15de3995075367695060e784d95",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-canada",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "equestrian-estate-4-fine-a5b95cfd94289174.bin",
+          "bytes": 989034,
+          "sha256": "a5b95cfd94289174f8a160b1c15a6cd8cdfc5caad0194c4965ae9477cdf6af08",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "equestrian-estate-4-light-d64c7a03f4784a88.bin",
+          "bytes": 494003,
+          "sha256": "d64c7a03f4784a8894ec3f70149ef32d8ab8e38873b73c91c2d42dddd96742e1",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "race-crew-4-fine-ae8c50c66cd060cd.bin",
+          "bytes": 631207,
+          "sha256": "ae8c50c66cd060cdbfa263ef072e477bb78ae3a5b9962545798e1f1e0ceea877",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "race-crew-4-light-bdff8b7ad678db31.bin",
+          "bytes": 305011,
+          "sha256": "bdff8b7ad678db31a4f0d0306ea6a094a635da3a6a6e5d91f6ba67fbcacdf88a",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "vegas-modest-4-fine-7f763b5d0b581b74.bin",
+          "bytes": 853293,
+          "sha256": "7f763b5d0b581b745332beb2d3ed6b33b8499e1e06d1b3931e61781958538da0",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "vegas-modest-4-light-64107ad50ae6413e.bin",
+          "bytes": 450914,
+          "sha256": "64107ad50ae6413eda2baefeffaff3856e23e8fbcbacb1d922a3619329cef788",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "starbonne-4-fine-2bba9f777974b374.bin",
+          "bytes": 1003290,
+          "sha256": "2bba9f777974b3746ccfc4294c83a0c518e09cdbdc5a958e2be0f6d89a7fa020",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "starbonne-4-light-2af0d31339ac6580.bin",
+          "bytes": 460812,
+          "sha256": "2af0d31339ac658054de594b618d8b598b0f1fd2388ff557c1eafe6af420fe6d",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "invisible-house-4-fine-2b529fe74577b50e.bin",
+          "bytes": 862127,
+          "sha256": "2b529fe74577b50ed195fd2c88adf94441fa95ff888e1587eca42f9bd573f055",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "invisible-house-4-light-552c0cc790b90cdb.bin",
+          "bytes": 466529,
+          "sha256": "552c0cc790b90cdb248ac948bc1ae264e3c9f5be51a75a7f313ca57c4b989933",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "aqualot-4-fine-cb81a27e75444d16.bin",
+          "bytes": 730304,
+          "sha256": "cb81a27e75444d163a12394e7bd10fd3f61eeb6c8ccccd47912fc7e89041bdbd",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "aqualot-4-light-fa65edb8992d52a0.bin",
+          "bytes": 379396,
+          "sha256": "fa65edb8992d52a06a3c835142ae141c9674fe17b5933a0152eb1a006804ffd0",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "ocean-watch-4-fine-8255ec3da138e03c.bin",
+          "bytes": 130341,
+          "sha256": "8255ec3da138e03c38ca05543aff872cc54d6e61216c05441f0e328a9452e710",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "ocean-watch-4-light-18ade63e2f7d1eb1.bin",
+          "bytes": 65655,
+          "sha256": "18ade63e2f7d1eb1dad7b25c2fc2bb4acca2921a2ca10f3534a5891e9c369427",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "lake-cabin-4-fine-8ad8952af3724136.bin",
+          "bytes": 1017187,
+          "sha256": "8ad8952af372413607728b8d877e9e008c10eed3ae8734f7d547165fdee3b5b3",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "lake-cabin-4-light-40d6718ebca9d36b.bin",
+          "bytes": 549165,
+          "sha256": "40d6718ebca9d36b9ad0d4164e171db31155e20d9e28ffbeb2a2ade352528c87",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "fairway-tour-5-fine-89618becc1c44569.bin",
+          "bytes": 613798,
+          "sha256": "89618becc1c44569ddb3efb1b16f789ac7dc6c070a2439a9a2c2fe1324ca1556",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "fairway-tour-5-light-ded4333c6fc41029.bin",
+          "bytes": 283115,
+          "sha256": "ded4333c6fc4102973df35606b140cd7eabf87ab92d550a368a7d254ecb0761a",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "the-balmoral-5-fine-32f6caa46a25e080.bin",
+          "bytes": 987970,
+          "sha256": "32f6caa46a25e080ec37c32dfd0db7a08a2778f71b5c13eafbce3d5660c6cb14",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "the-balmoral-5-light-495edaff6106cfc4.bin",
+          "bytes": 394753,
+          "sha256": "495edaff6106cfc460c45a702ddbeaa902ed0789bd5b069d7b25f6bd7f762b19",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "seven-wonders-5-fine-acb3e4f39be37da5.bin",
+          "bytes": 760077,
+          "sha256": "acb3e4f39be37da5e65d87ffd36314c454281102501da21110e10c6918f3852f",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "seven-wonders-5-light-eb7420118f42f975.bin",
+          "bytes": 430912,
+          "sha256": "eb7420118f42f975ac94676ddc44857601b5c49ca28afafb72a036a71074eeb4",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "island-escape-5-fine-bdaadf97cfca2c1b.bin",
+          "bytes": 153932,
+          "sha256": "bdaadf97cfca2c1ba8dbdbb52d2b7dd58b0e7c32191e1de412e0a4fff8b5e707",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "island-escape-5-light-e5a81f47a1d24e42.bin",
+          "bytes": 65168,
+          "sha256": "e5a81f47a1d24e42952d66791d754aea2d02c71ebb2ae9776079e784ffedb3a5",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "claridge-s-5-fine-c53284c1d8a16c23.bin",
+          "bytes": 1427689,
+          "sha256": "c53284c1d8a16c2323c784b7a3c2973e8dee1163c920a635d1142f802f73548e",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "claridge-s-5-light-9c21f014c94e22a7.bin",
+          "bytes": 688568,
+          "sha256": "9c21f014c94e22a72baf2468d3cf32625c97feb2822e2a6626c7d53b98a1c364",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "film-festival-5-fine-0be00cdd57884cbc.bin",
+          "bytes": 1213097,
+          "sha256": "0be00cdd57884cbc1da9e0a9ec74bd1bb6f53e45de028dd708579f0760d0df0c",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "film-festival-5-light-24ee4e5d271ff2c1.bin",
+          "bytes": 437812,
+          "sha256": "24ee4e5d271ff2c1939cb021b434ba9be4516cd619cd685b4f9069c24ec8eeef",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "town-hall-5-fine-2efbd95afa86682e.bin",
+          "bytes": 467339,
+          "sha256": "2efbd95afa86682e2b8c3fd81dbe45778136d4d9520e0f7d0bc7fc6a4f45b261",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "town-hall-5-light-41ce23df468d1271.bin",
+          "bytes": 210756,
+          "sha256": "41ce23df468d1271278c7ed705ab2adff9a191b2ec30334e27586a878b885055",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "raise-the-roof-5-fine-fb31bc1f2a9ded47.bin",
+          "bytes": 951025,
+          "sha256": "fb31bc1f2a9ded47d7c121dd3295dfb5d89887e1e9526aee1d58e692e2a82c99",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "raise-the-roof-5-light-c9acea633afa2aaa.bin",
+          "bytes": 510398,
+          "sha256": "c9acea633afa2aaaefbc417d8e2b8cba9e8c10ce0ec6f08b3173b3d8edcf3c0e",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "alpine-winter-5-fine-dbbb290c56182579.bin",
+          "bytes": 923934,
+          "sha256": "dbbb290c561825792638cbc8b11ea824fcb7d4e7f859e8ffd537812c24c91664",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "alpine-winter-5-light-2f9cea30e78ae574.bin",
+          "bytes": 465951,
+          "sha256": "2f9cea30e78ae5747ec66bbf7cec27896f52238e739fbb88a92d1e2f13b62736",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "top-table-5-fine-653132d580d8dd2d.bin",
+          "bytes": 1438142,
+          "sha256": "653132d580d8dd2dd92317c22dd84d5c58d78e078bebce716a1e2db4f9ce0cd8",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "top-table-5-light-2eef9ebf486269f9.bin",
+          "bytes": 688105,
+          "sha256": "2eef9ebf486269f9b72a20ec014aff0a5e3825e20e1c0e513cd59e5678c2162b",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "fund-the-cure-5-fine-49698132d51dbee6.bin",
+          "bytes": 1062968,
+          "sha256": "49698132d51dbee674e7d0e73405dfaefb5885d3d4b87470e516dd267318a242",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "fund-the-cure-5-light-e6fadf7462a6c84e.bin",
+          "bytes": 461150,
+          "sha256": "e6fadf7462a6c84e37d16d9f9e5e56ce77b807322b68363d59d3e90377c2fd2c",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "year-of-jets-5-fine-4cff7895b4e2baae.bin",
+          "bytes": 1471863,
+          "sha256": "4cff7895b4e2baae65583387d9960e77911b842671f01d4284ebcf71c4a04340",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "year-of-jets-5-light-b5ea41d5905afc60.bin",
+          "bytes": 688012,
+          "sha256": "b5ea41d5905afc6097e25ac21c6606a597c62b506f54f660982d9ec1f09dbedb",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "childrens-library-5-fine-2f5b9e5799478b42.bin",
+          "bytes": 957468,
+          "sha256": "2f5b9e5799478b42640e08f1db6e7b81d64fc636835b2d3db7c8fbcc5a831ded",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "childrens-library-5-light-8f911759cde6327e.bin",
+          "bytes": 387306,
+          "sha256": "8f911759cde6327e2cbecb260069dfffdec3081d54cdd4381394943aac06d9d1",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "mediterranean-summer-5-fine-5d4c7ea5a5740632.bin",
+          "bytes": 623161,
+          "sha256": "5d4c7ea5a57406326ba3ca3f59bbe33de18015d04b69d4d58ffdc7c015a159ef",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "mediterranean-summer-5-light-ced40211160b1237.bin",
+          "bytes": 241865,
+          "sha256": "ced40211160b12379c0f8e0ff7ebfcfe0276601670a11191acd3ff070818edcc",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "ancient-cities-5-fine-aa9c9cc8dfeb51cf.bin",
+          "bytes": 1172951,
+          "sha256": "aa9c9cc8dfeb51cf0e81f864378599e08698a326d6175e7c3c40b6da3c1c23ae",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "ancient-cities-5-light-ab1ceaff9495531d.bin",
+          "bytes": 547298,
+          "sha256": "ab1ceaff9495531de268f3b0dc80572353dfee971a0436ba0473446f12e4d10b",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "stadium-box-5-fine-ab836a06df15923e.bin",
+          "bytes": 1479393,
+          "sha256": "ab836a06df15923e3fae38a65ff3b88e58f1d686fc64f00f1412d7dfdc8d0329",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "stadium-box-5-light-8dd2f3090a9ec44b.bin",
+          "bytes": 676571,
+          "sha256": "8dd2f3090a9ec44b1135929432c307076c08cca48b7c1f85249bdcf7a02f8734",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "finca-cortesin-5-fine-06601d6a8b3f9b8e.bin",
+          "bytes": 1136088,
+          "sha256": "06601d6a8b3f9b8e4635012c21e0606461472d494fd694960488e3e34c2c036c",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "finca-cortesin-5-light-2b55ee85439db0c8.bin",
+          "bytes": 454746,
+          "sha256": "2b55ee85439db0c8fe609fe46ac0273bb80d1670588cc5fef254edb54e2fbcaf",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "city-farm-5-fine-720c02190ea42809.bin",
+          "bytes": 1397913,
+          "sha256": "720c02190ea42809cc8abe046967bf908327484e3912437dbb6ac6085e7de3d7",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "city-farm-5-light-cb2fe09a21a15949.bin",
+          "bytes": 675172,
+          "sha256": "cb2fe09a21a1594909835206dc963dc61f9290f7f94b160951405c0a20b9a967",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "young-founders-5-fine-da18cd42f1338d4a.bin",
+          "bytes": 1480207,
+          "sha256": "da18cd42f1338d4a68e1838f6c31ff5df4ca0131fe9bede898447da91d80fbff",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "young-founders-5-light-edffa1c3edf16145.bin",
+          "bytes": 694153,
+          "sha256": "edffa1c3edf16145bd83169e2a612d9bd12b92cba3903048b57165ecfc19dff3",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "namesake-park-5-fine-e30a6495f8f2090a.bin",
+          "bytes": 1442830,
+          "sha256": "e30a6495f8f2090a917b31b3bce5ae88b8506354903cf3f97b960d4ac26dc558",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "namesake-park-5-light-db7e33c0b13760d9.bin",
+          "bytes": 669267,
+          "sha256": "db7e33c0b13760d92b06e3d328e0588cf05d5e3795a4bfe78f340167c8a3a1a7",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "founders-abroad-5-fine-e7484255dd57ca60.bin",
+          "bytes": 1321724,
+          "sha256": "e7484255dd57ca6080e39bdeffdd2747bb72e67bfcdd97210f381eb7091f4f60",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "founders-abroad-5-light-cdba60ce5da7f4ed.bin",
+          "bytes": 599061,
+          "sha256": "cdba60ce5da7f4ed69105e19f5018812777834be4485ddcd5a838a8c618fe71a",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "photo-safari-5-fine-ed02721b65d4a506.bin",
+          "bytes": 753999,
+          "sha256": "ed02721b65d4a506e6e0413110e1333f8521743c13bec151e87acaa01796984c",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "photo-safari-5-light-25d3d942271b1b60.bin",
+          "bytes": 403311,
+          "sha256": "25d3d942271b1b6099c3b6fcdbfa8ec52e57b21fade7a6108a0d58ca5f570658",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "ancient-forest-5-fine-6c9b67b53234394c.bin",
+          "bytes": 1184633,
+          "sha256": "6c9b67b53234394c3b3b46b6e83b7cfdc5be55d7b17b660978d0d9d4ecfc4d12",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "ancient-forest-5-light-4c833721c6c815d0.bin",
+          "bytes": 539126,
+          "sha256": "4c833721c6c815d0cd314b370b8fe8227366a4dac1bb1c57939765b1a1207bab",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "equestrian-estate-5-fine-470528559563d073.bin",
+          "bytes": 1071631,
+          "sha256": "470528559563d0739745f7921b91760a221a85fec2050cdc3185287de996e5ec",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "equestrian-estate-5-light-c73345ea06107e04.bin",
+          "bytes": 485436,
+          "sha256": "c73345ea06107e040b32529a1dfafe29a22c88057487d23fb54a4bf4450c5d90",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "race-crew-5-fine-0ebc193f398a755b.bin",
+          "bytes": 641966,
+          "sha256": "0ebc193f398a755ba50b297de69e7bfa49fd5f5c606cd592e8e9386b28780ad5",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "race-crew-5-light-fa34d2ead101eb04.bin",
+          "bytes": 259896,
+          "sha256": "fa34d2ead101eb0400e7b898ca91af080c01daa3886344fe9b34a42743e8b79f",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "vegas-modest-5-fine-ac15ee96967d37ac.bin",
+          "bytes": 961499,
+          "sha256": "ac15ee96967d37acafc0ca57c44914be75fc74c19019f6a6f51d82d035591515",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "vegas-modest-5-light-f85b65018375186b.bin",
+          "bytes": 433616,
+          "sha256": "f85b65018375186b475c95c00db152c278b9ca5c27d82a0316cbdf6a1484fa92",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "starbonne-5-fine-fefd0c093156d342.bin",
+          "bytes": 1498041,
+          "sha256": "fefd0c093156d342f188d2dd9d19676daa89da8d09843daaf935ecadc12e635d",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "starbonne-5-light-a41055d8c54c3091.bin",
+          "bytes": 637283,
+          "sha256": "a41055d8c54c3091f05293447678345440cfc2b62091ebeba40990887d2badb4",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "invisible-house-5-fine-f66e04d34a5a60cf.bin",
+          "bytes": 652896,
+          "sha256": "f66e04d34a5a60cf352042118828e025f23da348756f3e17cbb5f7203a4896e7",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "invisible-house-5-light-dcf58a13b337243f.bin",
+          "bytes": 364637,
+          "sha256": "dcf58a13b337243fd29af497dceb80f3ddd93c79a9dd2c236aa03fb580325597",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "aqualot-5-fine-ea1e712cfba63f18.bin",
+          "bytes": 913204,
+          "sha256": "ea1e712cfba63f188f494723e4f6e3925eb98c0a4afb0c66efe9d86586da30ab",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "aqualot-5-light-d3cb7dd529a00d69.bin",
+          "bytes": 346502,
+          "sha256": "d3cb7dd529a00d692c157f9b8f8eb258e9c1952845bd9c69a7a2fb750cf820bb",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "ocean-watch-5-fine-6daec5c63714833b.bin",
+          "bytes": 362308,
+          "sha256": "6daec5c63714833b3d70747c2a6018474e61bfbed0925bf20980f90f750bf40b",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "ocean-watch-5-light-2ec9579c6ab0d6d0.bin",
+          "bytes": 155575,
+          "sha256": "2ec9579c6ab0d6d091faa567c5e57593a8d23853dcefdbb44b5bc93fbc802990",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "lake-cabin-5-fine-26edb1d3a24b2c8a.bin",
+          "bytes": 724790,
+          "sha256": "26edb1d3a24b2c8a85802139992c786cdc91149ed651d9dd71b99a832fed8ffb",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "lake-cabin-5-light-9830d84631de5a51.bin",
+          "bytes": 300840,
+          "sha256": "9830d84631de5a51ce3d27db3d4ec08346ca1b2be3112f622f55d495a7113101",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "fairway-tour-6-fine-f719d1c77af4f640.bin",
+          "bytes": 453710,
+          "sha256": "f719d1c77af4f640cd7997e43d99388c0de83650cc3dfc0c7077ce8f65cc7351",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "fairway-tour-6-light-f5306593d0b5d629.bin",
+          "bytes": 213986,
+          "sha256": "f5306593d0b5d6296e9756c2f5e1a54fea5480f0ffa5542ddf97cb1abcf8e601",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "the-balmoral-6-fine-9d3716226202c889.bin",
+          "bytes": 1242560,
+          "sha256": "9d3716226202c889c781cf42715df80c28c8a7b7c12059d097bab750bc197a38",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "the-balmoral-6-light-65a9c0cd9c12ffc9.bin",
+          "bytes": 556683,
+          "sha256": "65a9c0cd9c12ffc962370e6b04a7a6efb74f2627937ec03ef0182d0a6cf5afba",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "seven-wonders-6-fine-aaad18684fcc627b.bin",
+          "bytes": 694876,
+          "sha256": "aaad18684fcc627bad2cb3b8fabd63b5c75bcf588098927b03de36ea39e6870a",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "seven-wonders-6-light-b4c9969200537a4c.bin",
+          "bytes": 348861,
+          "sha256": "b4c9969200537a4c626e9546b341a34bd4710f3fe0d864e1120080f10cca7226",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "island-escape-6-fine-5dea32a198b412a0.bin",
+          "bytes": 192965,
+          "sha256": "5dea32a198b412a0beec01eaec0adf4e96b22876c2b45e42dcae19c7627c6f24",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "island-escape-6-light-89ac5a1321f70c89.bin",
+          "bytes": 90433,
+          "sha256": "89ac5a1321f70c89b11390c73a5b8d40763819ebf22b84676644e3065d981634",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "claridge-s-6-fine-3860367a66113c51.bin",
+          "bytes": 1268193,
+          "sha256": "3860367a66113c51c0f0522fb5775913239b23e210090ab5a197f3ed38d7026f",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "sentinel-2-2017",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "claridge-s-6-light-0812508e6d79ff65.bin",
+          "bytes": 563190,
+          "sha256": "0812508e6d79ff65d7cc4a13820a2e1fe3cc27ff455b58d9e045668c67e92f6d",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "sentinel-2-2017",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "film-festival-6-fine-23556b60bca7b7cd.bin",
+          "bytes": 855560,
+          "sha256": "23556b60bca7b7cdad9054bc0f62117bde3f03ace1ab21632dae7ab0637fc5ba",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "film-festival-6-light-ec6015e45546fa35.bin",
+          "bytes": 376565,
+          "sha256": "ec6015e45546fa3573d38d6048c5680456f5cbc7cf1d405518da56d22407ea55",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "town-hall-6-fine-371e5670d71fffdd.bin",
+          "bytes": 403774,
+          "sha256": "371e5670d71fffdd0f724cdd58cb81838551f6cdd019590c03607aca9c8fb320",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "town-hall-6-light-cab823c8935f3238.bin",
+          "bytes": 195340,
+          "sha256": "cab823c8935f32382d187fdddbaf8b7a2dae2384ed70ea41fe77a15cc3c1eaf2",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "raise-the-roof-6-fine-ae510a1ceddd48ad.bin",
+          "bytes": 527761,
+          "sha256": "ae510a1ceddd48ad52783457d830a4169f15d101cbddccc77ae2a958e3d8f2de",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "raise-the-roof-6-light-ca2204df88577926.bin",
+          "bytes": 286169,
+          "sha256": "ca2204df885779269197c53ee7311b072cdd39d30ff8c97e4377a53e4d54be7f",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "alpine-winter-6-fine-442250f1e6de627f.bin",
+          "bytes": 787411,
+          "sha256": "442250f1e6de627fd389e9a2e0d0ea72b31e377d29ee5837720e21bf12b4c323",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "alpine-winter-6-light-12abfcb7ef1735a1.bin",
+          "bytes": 384253,
+          "sha256": "12abfcb7ef1735a141656012c5f80b441d2b9403220c9475ba635d0e4c235b23",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "top-table-6-fine-d3877de91a3fc8d5.bin",
+          "bytes": 1206892,
+          "sha256": "d3877de91a3fc8d572f37fda090d474796dcf2de6ce6ddb50c3dacd373ce12a0",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "top-table-6-light-c0d92a6f30e26a37.bin",
+          "bytes": 549977,
+          "sha256": "c0d92a6f30e26a3750f79e7d30b4661cf1a15f9f9c173d00a4d95049818f122b",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "fund-the-cure-6-fine-eb2c5a793bdb5b12.bin",
+          "bytes": 934939,
+          "sha256": "eb2c5a793bdb5b1276b4cf6e45ff008f6b68e491ff89eea1d63942a2278cd8a7",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "fund-the-cure-6-light-e01b0eeba502ad8e.bin",
+          "bytes": 434243,
+          "sha256": "e01b0eeba502ad8ee9cce25cc155f29ac3444b5f333e64bb0a0795da95acb86b",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "year-of-jets-6-fine-8c4a1c1215467d66.bin",
+          "bytes": 1198425,
+          "sha256": "8c4a1c1215467d663f6f3d5bd82e71915720fca4f0104ba1e6916a99b3021a7d",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "year-of-jets-6-light-527746298c6fdda5.bin",
+          "bytes": 563831,
+          "sha256": "527746298c6fdda5348ec64bec0f65ffad90da053b7a29e55025be41877b7b7a",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "childrens-library-6-fine-bb75155843059f1c.bin",
+          "bytes": 852675,
+          "sha256": "bb75155843059f1cc7f33b9019c4a4dbd383233ec4274957d714e9bc2ee463fe",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "childrens-library-6-light-ac9726bfce79ca13.bin",
+          "bytes": 373787,
+          "sha256": "ac9726bfce79ca135de809426ecb99e69ab1d04db65426491e1f2b7ccf2abc36",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "mediterranean-summer-6-fine-e972aec6bba6a33c.bin",
+          "bytes": 341655,
+          "sha256": "e972aec6bba6a33c0844c620a41af37fda28e6060056312e0a7b07559ecafc6b",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "mediterranean-summer-6-light-f383de2bc9832ca5.bin",
+          "bytes": 153501,
+          "sha256": "f383de2bc9832ca53df179edcd07f9b2ee4c308c8d6f91bf356e82452496ed05",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "ancient-cities-6-fine-c2c9fe1ea7bbcf87.bin",
+          "bytes": 1127133,
+          "sha256": "c2c9fe1ea7bbcf87c411cad9b5587f4e1ec70fb3a22288cafd6ba8073b910088",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "ancient-cities-6-light-7c9d8df0de9f0783.bin",
+          "bytes": 515445,
+          "sha256": "7c9d8df0de9f0783d1f06ef742501324dae793d040ed90ddba3fb16f08b3fa5e",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "stadium-box-6-fine-011ebc2b04b81580.bin",
+          "bytes": 1183506,
+          "sha256": "011ebc2b04b815800fb410b00e862bd4f46c7a3d21ef84d34b069940d7aedd9e",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "sentinel-2-2017",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "stadium-box-6-light-abe58c03d6809c98.bin",
+          "bytes": 551585,
+          "sha256": "abe58c03d6809c9863e8f6b383583f2fbdf3c931fbbd1eea45c0c110c09b2c44",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "sentinel-2-2017",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "finca-cortesin-6-fine-92377c50d15500f4.bin",
+          "bytes": 658348,
+          "sha256": "92377c50d15500f48b767108695352d8cc3c16086a52d7295f7f49b8947b42de",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "finca-cortesin-6-light-a9dbe00091a2b1be.bin",
+          "bytes": 311104,
+          "sha256": "a9dbe00091a2b1be9f235b72a4f0c5468f95a3d64146728554c7a63ca75465f8",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "city-farm-6-fine-2c6ca7c24e955025.bin",
+          "bytes": 1256904,
+          "sha256": "2c6ca7c24e95502546bda18724ab18b8109578b1eda08b4cfe08475719fe2791",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "sentinel-2-2017",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "city-farm-6-light-8ce0fbb8c5b2ea71.bin",
+          "bytes": 556020,
+          "sha256": "8ce0fbb8c5b2ea7186d30ef2c30e273c88410cff0c5a8a50c68f65cafc0d3ab6",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "sentinel-2-2017",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "young-founders-6-fine-313c957520a00351.bin",
+          "bytes": 1276344,
+          "sha256": "313c957520a00351fcc05763d071a855136c3f2f42374ce1dae4ff7d9d1d8e4e",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "sentinel-2-2017",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "young-founders-6-light-7f973bb1aae4359c.bin",
+          "bytes": 556279,
+          "sha256": "7f973bb1aae4359cd94d686c1943e59a8cb97f391ceaa197674b6ce63b8055aa",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "sentinel-2-2017",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "namesake-park-6-fine-216e2e9a81712832.bin",
+          "bytes": 1157223,
+          "sha256": "216e2e9a817128320938a83037a2bea87d8b2cf5c47505ef53782fe884703e81",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "namesake-park-6-light-030d2eaabdc96791.bin",
+          "bytes": 512494,
+          "sha256": "030d2eaabdc967910e8b704db21d20eaa878ea7f7d00c3a7bbddcb30c02cdb80",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "founders-abroad-6-fine-520d867d2b8cc32e.bin",
+          "bytes": 1294803,
+          "sha256": "520d867d2b8cc32e19f9aa639150df6c3b9ea78ac4e332367bb3674c88dc20d4",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "founders-abroad-6-light-48897112916ea529.bin",
+          "bytes": 569894,
+          "sha256": "48897112916ea529935f7c75482196a083038bf317d1d7e39ffe124895970d2d",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "photo-safari-6-fine-f3819a9ef043b3bb.bin",
+          "bytes": 600586,
+          "sha256": "f3819a9ef043b3bbe8017784fd95391a25ce7f5928f8a7df04e590456e4f7e5e",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "photo-safari-6-light-5616fbbceecc4528.bin",
+          "bytes": 294001,
+          "sha256": "5616fbbceecc4528698128ebe0a70f8cdf6eee8e9e9bde2b93ff6b65b97ea792",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "ancient-forest-6-fine-ba0f4815852286ac.bin",
+          "bytes": 1068005,
+          "sha256": "ba0f4815852286acd1e2c85ed59a423e362d0fbc3e41c882bf8c3216598c7ca0",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "ancient-forest-6-light-121679cd2d344e02.bin",
+          "bytes": 576050,
+          "sha256": "121679cd2d344e0266ffd68b39c10a7f1b99fa3bc85a42b64dd82ca44821393c",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "equestrian-estate-6-fine-f6bf35d94a07f377.bin",
+          "bytes": 589176,
+          "sha256": "f6bf35d94a07f37740e09b4e76beae41623acc9d145d000b01d130744f99bcf2",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "equestrian-estate-6-light-5d0ae7400e8f79ae.bin",
+          "bytes": 310232,
+          "sha256": "5d0ae7400e8f79aec463c016432e913c13eae549d1c8b21e443448ca6199cd5c",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "race-crew-6-fine-34134d276f2a8c25.bin",
+          "bytes": 132355,
+          "sha256": "34134d276f2a8c255b9ab192b50db145e85c1ff4ee2fbe2c4856ab463eb837dd",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "race-crew-6-light-c14ea2ca64e76796.bin",
+          "bytes": 58227,
+          "sha256": "c14ea2ca64e76796d0944f0868a5176513df0f00ce0c22069abfce9e2044abf4",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "vegas-modest-6-fine-38495129f2ddc8be.bin",
+          "bytes": 670837,
+          "sha256": "38495129f2ddc8beda2d09e2ba89d571b4454ab4e1e39f001013c33b2cb63ddd",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "vegas-modest-6-light-7b5783fd1d2cc7b1.bin",
+          "bytes": 337181,
+          "sha256": "7b5783fd1d2cc7b135173af3cf277f1693b34f64013f732c840d6cda5b27c09d",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "starbonne-6-fine-80fbd705c614abed.bin",
+          "bytes": 785089,
+          "sha256": "80fbd705c614abed2168dd1b7d6ef23755ba053b8319a44fd94f9d85e53756cb",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "starbonne-6-light-553e53bd9d2b5bcd.bin",
+          "bytes": 411000,
+          "sha256": "553e53bd9d2b5bcd02820fb4d5a46918d75361f55e3638184d970100d82de12a",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "invisible-house-6-fine-fcb6b7c7d2b1d572.bin",
+          "bytes": 574100,
+          "sha256": "fcb6b7c7d2b1d572de2836a48ad3252262cc88932b15ec05ea1bb8e78218e5b9",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "invisible-house-6-light-3d793fc5d1eb58ef.bin",
+          "bytes": 292466,
+          "sha256": "3d793fc5d1eb58effb269eb80003f82d439d9e6c9ba6812e19c85043447182f2",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "aqualot-6-fine-89d14b15e3bce8d7.bin",
+          "bytes": 728147,
+          "sha256": "89d14b15e3bce8d7502e858198af0ee66fe795e0d362a19c070b22b1780cda90",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "aqualot-6-light-624bc23711b49c2a.bin",
+          "bytes": 321584,
+          "sha256": "624bc23711b49c2a9db4cefc0dc194ebfca0d614bd7f2e804a8299192a9f323d",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "ocean-watch-6-fine-b075e3134b06d88a.bin",
+          "bytes": 24519,
+          "sha256": "b075e3134b06d88a6d3a49d28976c7726ab9ecf237975cc0eeb1fa586ba58b90",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "sentinel-2-2016",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "ocean-watch-6-light-6d67ece21400f3a9.bin",
+          "bytes": 7779,
+          "sha256": "6d67ece21400f3a9f6cf29f1e3229c088e2cca27a6b427313ab466f2cd1aee7a",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "sentinel-2-2016",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "lake-cabin-6-fine-5b61eafb09dea7e6.bin",
+          "bytes": 526688,
+          "sha256": "5b61eafb09dea7e6dc244a61d7c7c2daf0a3e73566fb86bbd9a9059afd30bbc5",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "lake-cabin-6-light-635015926a8f7bef.bin",
+          "bytes": 258210,
+          "sha256": "635015926a8f7befc2a58d1551041e783df58fbc39c5b649c4054d9836d3228c",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "fairway-tour-site-f35f80447d2130c9.bin",
+          "bytes": 144014,
+          "sha256": "f35f80447d2130c9cf2132c2c0331c64517d89a8792fc911f3a22e31690af6ed",
+          "sources": [
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "the-balmoral-site-d6103224930d7553.bin",
+          "bytes": 408153,
+          "sha256": "d6103224930d75536682d32e7d1f13163dd3ce1a86c7f6f0d2071686ccab9221",
+          "sources": [
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "seven-wonders-site-923ea57c0d679b11.bin",
+          "bytes": 48599,
+          "sha256": "923ea57c0d679b11aeb537aed1bed503b5893e8d09b61b9cc06ddde4c97869e1",
+          "sources": [
+            "heights-eudem",
+            "heights-usgs",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "island-escape-site-714907363cb67347.bin",
+          "bytes": 12670,
+          "sha256": "714907363cb67347fc5d51e932c5d862e671e79525643cdf1b62c50f2f5574b1",
+          "sources": [
+            "heights-etopo1",
+            "heights-usgs",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "claridge-s-site-4c30675fb062cd83.bin",
+          "bytes": 303600,
+          "sha256": "4c30675fb062cd83d05ca4ecd85c2d83abb17884269fe23e5ba2e51d1bec964c",
+          "sources": [
+            "heights-england",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "film-festival-site-713a242594311723.bin",
+          "bytes": 199118,
+          "sha256": "713a24259431172360e8fd07defe540d94449eef969748c1a58d3145f327a055",
+          "sources": [
+            "heights-eudem",
+            "heights-usgs",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "town-hall-site-78fd64b75f334cf2.bin",
+          "bytes": 113250,
+          "sha256": "78fd64b75f334cf28a37887fdb23e7f942364b4345ee7a63d0d9a4a196f1f399",
+          "sources": [
+            "heights-england",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "raise-the-roof-site-a62b5985b98f82f2.bin",
+          "bytes": 75335,
+          "sha256": "a62b5985b98f82f28756f812225d61c05795414538151e779cc59c36feba6dd0",
+          "sources": [
+            "heights-usgs",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "alpine-winter-site-0ff6b1f1aaaa7fe5.bin",
+          "bytes": 134102,
+          "sha256": "0ff6b1f1aaaa7fe505159a2f128fb7d6e6a58be66b6feb019d6e22e33f52d22c",
+          "sources": [
+            "heights-eudem",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "top-table-site-fb73b2914978fc7b.bin",
+          "bytes": 218559,
+          "sha256": "fb73b2914978fc7bff2153b615775a003addc5f4ec0b59cec416ce788e1091d6",
+          "sources": [
+            "heights-usgs",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "fund-the-cure-site-a88debe86c53529b.bin",
+          "bytes": 105185,
+          "sha256": "a88debe86c53529b28d467afbe33536ce76febb8bf851f8fdb2e060d1d629aa7",
+          "sources": [
+            "heights-england",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "year-of-jets-site-05e637b9e09cd782.bin",
+          "bytes": 72496,
+          "sha256": "05e637b9e09cd782420570f30051dd66c139e00e134dd84c15e9be718d81be2e",
+          "sources": [
+            "heights-england",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "childrens-library-site-ac6fe5eea23c858f.bin",
+          "bytes": 165847,
+          "sha256": "ac6fe5eea23c858fd46fb530a9d1b74ef7e22a6150af1956f81c5a4050dbe5cc",
+          "sources": [
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "mediterranean-summer-site-723ca4b2807d56af.bin",
+          "bytes": 62999,
+          "sha256": "723ca4b2807d56af1dfa52c4a1fe520103333f715a6e361e7f61baf2dc3a8ab2",
+          "sources": [
+            "heights-eudem",
+            "heights-usgs",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "ancient-cities-site-158e1b8cf399e3a8.bin",
+          "bytes": 54518,
+          "sha256": "158e1b8cf399e3a87ac33289f6a6aa2d01d43fa0933d21b97492edf59a39794d",
+          "sources": [
+            "heights-usgs",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "stadium-box-site-3a2b214a4b3da995.bin",
+          "bytes": 101510,
+          "sha256": "3a2b214a4b3da995001f55dc1f106894b9c098be56c6531ae3dc753897fe8a9d",
+          "sources": [
+            "heights-england",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "finca-cortesin-site-ae18aa0399185525.bin",
+          "bytes": 111424,
+          "sha256": "ae18aa039918552508c9f83eca25eaf9174e914c533341fd55ab440ebed0e4fd",
+          "sources": [
+            "heights-eudem",
+            "heights-usgs",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "city-farm-site-6cd96f32a1f99309.bin",
+          "bytes": 343610,
+          "sha256": "6cd96f32a1f993094df8b7e114cb472a73e4382c6e10820cde4938fdc7113c85",
+          "sources": [
+            "heights-england",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "young-founders-site-ac6cab6154f9ba1a.bin",
+          "bytes": 312418,
+          "sha256": "ac6cab6154f9ba1aec46b672eb30f606a31455903d953a5f4443b17eb2604c09",
+          "sources": [
+            "heights-england",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "namesake-park-site-617661ab8bc21c61.bin",
+          "bytes": 202934,
+          "sha256": "617661ab8bc21c6128278389fae2772d146d4c303b4cd0f846587797673cc3c3",
+          "sources": [
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "founders-abroad-site-afc164bf8c5970d8.bin",
+          "bytes": 148820,
+          "sha256": "afc164bf8c5970d8c58613ae7cbb85b50b518c929dfd501f22f960d8515bba80",
+          "sources": [
+            "heights-etopo1",
+            "heights-usgs",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "photo-safari-site-bcc8f4486f284b0d.bin",
+          "bytes": 39197,
+          "sha256": "bcc8f4486f284b0d17725b3e2835b5740d77e253c7cad0ecfccd6782e0ea64c4",
+          "sources": [
+            "heights-usgs",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "ancient-forest-site-6c026fc3427a5b9a.bin",
+          "bytes": 70020,
+          "sha256": "6c026fc3427a5b9ab632fd331a5f0dd12dc6878131ff55c4a25fbb612ac943ac",
+          "sources": [
+            "heights-canada",
+            "heights-usgs",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "equestrian-estate-site-caf918b6b6a56a9e.bin",
+          "bytes": 43156,
+          "sha256": "caf918b6b6a56a9ef28d997ab52852de9ec698a9e231c4b90708a4fbc29c3135",
+          "sources": [
+            "heights-england",
+            "heights-eudem",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "race-crew-site-d8ffff6a5234cbfe.bin",
+          "bytes": 4079,
+          "sha256": "d8ffff6a5234cbfe62dd30bc7a47ccbbfdc540769e5eb1a83804c642a50234a8",
+          "sources": [
+            "heights-usgs",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "vegas-modest-site-976376662fca689d.bin",
+          "bytes": 31096,
+          "sha256": "976376662fca689d1b4b0e8c25890cfad04cc182a51fdbcfa26140a7579f7fae",
+          "sources": [
+            "heights-usgs",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "starbonne-site-55c89f10f71d1afb.bin",
+          "bytes": 30796,
+          "sha256": "55c89f10f71d1afbc85224afab92a61bbb38f6b2073ad7f133f58806f9747ed2",
+          "sources": [
+            "heights-etopo1",
+            "heights-usgs",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "invisible-house-site-ce203894651afbd5.bin",
+          "bytes": 30611,
+          "sha256": "ce203894651afbd515d1bea20f35859bc61502ecc2fc03c81264e75a2096abfe",
+          "sources": [
+            "heights-usgs",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "aqualot-site-d0b8079b10dcfbee.bin",
+          "bytes": 57321,
+          "sha256": "d0b8079b10dcfbeefca1d6628df6a62e05326b0d098d217e7face9ba99a82829",
+          "sources": [
+            "heights-eudem",
+            "heights-usgs",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "ocean-watch-site-8f3b4535ac605071.bin",
+          "bytes": 2672,
+          "sha256": "8f3b4535ac605071b32bd776bfed8157fcd536c5ce0c98aec4e8e1b346dbbfec",
+          "sources": [
+            "heights-eudem",
+            "heights-usgs",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "lake-cabin-site-68bc90616e6dd670.bin",
+          "bytes": 91147,
+          "sha256": "68bc90616e6dd670691a364940f8b8f252e4e7709dcc8ea8dab719ed483a344b",
+          "sources": [
+            "heights-usgs",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        }
+      ],
+      "extracts": [
+        {
+          "address": "https://download.geofabrik.de/africa/ethiopia/ethiopia-261230.osm.pbf",
+          "sha256": "fde7de5370875b8ed07ecf8ff0be6a91fa89d86b2a6975d0bd6b8114cb8fc12c"
+        },
+        {
+          "address": "https://download.geofabrik.de/africa/rwanda/rwanda-261230.osm.pbf",
+          "sha256": "49e3ef346a82266aed96aa1d7d0bb5dd0789e363a81c90a538111fe4ab4e226b"
+        },
+        {
+          "address": "https://download.geofabrik.de/africa/tanzania/tanzania-261230.osm.pbf",
+          "sha256": "0e10b936da197377532f76a63c23c2edc8a1371e5898489952ad288da23cea10"
+        },
+        {
+          "address": "https://download.geofabrik.de/asia/jordan/jordan-261230.osm.pbf",
+          "sha256": "67982a51a02fc8cb49fcb33b1bb253ebfea109819e9d8d0ecbe891424622d440"
+        },
+        {
+          "address": "https://download.geofabrik.de/asia/myanmar/myanmar-261230.osm.pbf",
+          "sha256": "dd802526c67410fa2f492f1652d0e309fa53da963364dce0179c7f6b6fd28756"
+        },
+        {
+          "address": "https://download.geofabrik.de/australia-oceania/australia/western-australia/western-australia-261230.osm.pbf",
+          "sha256": "37cbefc9b5844a60cd8b0b6eef4045390c421f197f2bfb1ff0ccd39829f7600d"
+        },
+        {
+          "address": "https://download.geofabrik.de/australia-oceania/polynesie-francaise/polynesie-francaise-261230.osm.pbf",
+          "sha256": "70a6a7b37faa65e3042232cb06b6adba40873eb31923b5f49f04971b3926bacf"
+        },
+        {
+          "address": "https://download.geofabrik.de/europe/azores/azores-261230.osm.pbf",
+          "sha256": "f8cda27b717b5f16803d575b533fdb0f1a8080a10cd4fe08a50c961a328e0c87"
+        },
+        {
+          "address": "https://download.geofabrik.de/europe/denmark/denmark-261230.osm.pbf",
+          "sha256": "065b30abca6972e5325931bbf8c62c06a355abb1f60de95d95a932cfbb63d0bb"
+        },
+        {
+          "address": "https://download.geofabrik.de/europe/france/provence-alpes-cote-d-azur/provence-alpes-cote-d-azur-261230.osm.pbf",
+          "sha256": "cc167f2752a511736621b942ae088d50bcc79c1708595ae46d37e3fb31fd2ba4"
+        },
+        {
+          "address": "https://download.geofabrik.de/europe/italy/nord-ovest/nord-ovest-261230.osm.pbf",
+          "sha256": "6029deec471804d5ad1432c65c3804c2c55bf388f8c3cb1d7f93c22569a6c834"
+        },
+        {
+          "address": "https://download.geofabrik.de/europe/monaco/monaco-261230.osm.pbf",
+          "sha256": "9f15a769c9d95ca453044715339aa6b60498ac6715c2df13e8f0036840b47249"
+        },
+        {
+          "address": "https://download.geofabrik.de/europe/spain/andalucia/andalucia-261230.osm.pbf",
+          "sha256": "2d9dae9a0ee26cbffd6d0ebcb18f465367bb77edf7d55eb31e952b15f4aaa6c4"
+        },
+        {
+          "address": "https://download.geofabrik.de/europe/switzerland/switzerland-261230.osm.pbf",
+          "sha256": "27ece8732b033fc7c984885ebb39348361228765f9744cfc40862a63f837255e"
+        },
+        {
+          "address": "https://download.geofabrik.de/europe/united-kingdom/england/cambridgeshire/cambridgeshire-261230.osm.pbf",
+          "sha256": "568b640767ea37dec864d0ec3aec71ec959bf8ac1257a89e62407823dc1ba268"
+        },
+        {
+          "address": "https://download.geofabrik.de/europe/united-kingdom/england/gloucestershire/gloucestershire-261230.osm.pbf",
+          "sha256": "e01cbf66070ef459657bd231cd5980ce5452a75dd5029d2593aece4e5841971b"
+        },
+        {
+          "address": "https://download.geofabrik.de/europe/united-kingdom/england/greater-london/greater-london-261230.osm.pbf",
+          "sha256": "db451eb3ab4b97d467d74218e9201402d6e919dfd49d42bcc2feb984299b510d"
+        },
+        {
+          "address": "https://download.geofabrik.de/europe/united-kingdom/england/greater-manchester/greater-manchester-261230.osm.pbf",
+          "sha256": "72c04bf4056952abedd595af41ee8a8077c27f59d3535cd1637ec4b3edb0585b"
+        },
+        {
+          "address": "https://download.geofabrik.de/europe/united-kingdom/england/hampshire/hampshire-261230.osm.pbf",
+          "sha256": "cd9334f7b69bd4f19edc5824cbd05cec90ca8953fe1854eb68ec6b6e14bfc136"
+        },
+        {
+          "address": "https://download.geofabrik.de/europe/united-kingdom/england/north-yorkshire/north-yorkshire-261230.osm.pbf",
+          "sha256": "9685cb531b1165940cf0a81b302e544aacb79222854c7ca4a03890d87aa98094"
+        },
+        {
+          "address": "https://download.geofabrik.de/europe/united-kingdom/scotland/scotland-261230.osm.pbf",
+          "sha256": "804c309fb8fdb3500cae24d18bd9b9317c832c1565ed6bab43ec1882c60c5f76"
+        },
+        {
+          "address": "https://download.geofabrik.de/north-america/us/district-of-columbia/district-of-columbia-261230.osm.pbf",
+          "sha256": "f24d32efaf1309903894edccedaa6a19c854ded094b89efd1538f4124ce2d1ad"
+        },
+        {
+          "address": "https://download.geofabrik.de/north-america/us/montana/montana-261230.osm.pbf",
+          "sha256": "84a55d1273ff352fd223afe4879028ca203a95b4397552d1d61cea6ea5caa879"
+        },
+        {
+          "address": "https://download.geofabrik.de/north-america/us/washington/washington-261230.osm.pbf",
+          "sha256": "9d41f85eb1471a19d0d915fdad5309cc0ecfa614533f7f9da6f428d374b104f1"
+        }
+      ]
+    }
+  ]
+}

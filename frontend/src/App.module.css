@@ -9,7 +9,7 @@
 /* Where a panel fills one side of a phone, the scene takes the rest, so the terrace is framed in what can be seen. */
 @media (orientation: portrait) and (max-width: 767px) {
   .backdrop[data-screen='welcome'] {
-    bottom: 440px;
+    bottom: 625px;
     min-height: 200px;
   }
 
@@ -41,6 +41,19 @@
   left: calc(32px + var(--safe-left));
   padding: 12px 20px;
   background: var(--dusk);
+}
+
+.table {
+  display: contents;
+}
+
+.table > * {
+  transition: opacity 0.35s, visibility 0.35s;
+}
+
+.table[data-away] > * {
+  visibility: hidden;
+  opacity: 0;
 }
 
 /* Late, so that a quick download does not flash it. */

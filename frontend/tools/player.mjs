@@ -4,6 +4,7 @@ import { join } from 'node:path'
 
 export const PATIENCE = 60_000 // without a graphics card, a scene that is new to the page can hold up everything else on it for half a minute
 export const PRESS_PATIENCE = 5_000 // a button must be seen to stay still for two pictures, and without a graphics card each can take a second
+const WORLD = /\/assets\/(world\/|Towns-)/ // the maps, and the code of the towns
 const pictures = process.env.SMOKE_PICTURES // a folder for pictures of what was seen, or nothing for none
 const people = [] // everybody who has sat down, to say what each of them saw if it goes wrong
 
@@ -14,7 +15,8 @@ export async function sitDown(browser, name, viewport, { settings, ...more } = {
   await context.addInitScript((chosen) => localStorage.setItem('tgw-settings', chosen), choices)
   const page = await context.newPage()
   page.setDefaultTimeout(PATIENCE)
-  const person = { name, page, state: null, id: null, problems: [] }
+  const person = { name, page, state: null, id: null, problems: [], world: [] }
+  page.on('request', (request) => { if (WORLD.test(request.url())) person.world.push(request.url()) })
   page.on('pageerror', (error) => person.problems.push(error.message))
   page.on('console', (message) => { if (message.type() === 'error') person.problems.push(message.text().slice(0, 300)) })
   page.on('websocket', (socket) => socket.on('framereceived', ({ payload }) => {

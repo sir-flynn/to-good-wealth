@@ -1,8 +1,10 @@
 import type { FC } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { GameState, Row, World } from '../../net/protocol'
+import { useBoard } from '../../scene/store'
 import { card, player, race, score, stamps, state } from '../logic/testState'
+import { BayButton } from '../common/BayButton'
 import { LandscapeLayout } from './LandscapeLayout'
 import { LaptopLayout } from './LaptopLayout'
 import { PortraitLayout } from './PortraitLayout'
@@ -57,3 +59,64 @@ for (const [name, Layout] of Object.entries({ LaptopLayout, PortraitLayout, Land
     expect(page).not.toContain('£900')
   })
 }
+
+it('makes room beside the board on a phone held sideways for a question from the press, until it is answered', () => {
+  const me = player({ ring: 'outer' })
+  const roomy = (patch: Partial<GameState>) => /class="[^"]*roomy/.test(renderToStaticMarkup(<LandscapeLayout state={state([me, player({ id: 'bea' })], { phase: 'card', ...patch })} me={me} moving={false} open={() => {}} />))
+  const answers = ['Say nothing', 'Say sorry', 'Say more']
+  const asked = card({ kind: 'publicity', title: 'A question', publicity: { answers } })
+  expect(roomy({ card: asked, waiting: ['me'] })).toBe(true)
+  expect(roomy({ card: asked, waiting: ['bea'], turnId: 'bea' })).toBe(false)
+  expect(roomy({ card: card({ title: 'A setback' }), waiting: ['me'] })).toBe(false)
+  const outcome = { chosen: 0, change: 0, reputation: 40, notes: [], lesson: '', text: 'They wrote it down.' }
+  expect(roomy({ card: { ...asked, publicity: { answers, outcome } }, waiting: ['me'] })).toBe(false)
+})
+
+describe('while the whole bay is in view', () => {
+  const look = (wide: boolean) => Object.assign(useBoard.getInitialState(), { wide }) // which is what a page drawn without a browser shows
+  const me = player()
+  const deal = state([me], { phase: 'card', card: card({ title: 'A setback' }), waiting: ['me'] })
+  afterEach(() => { look(false) })
+
+  it('folds the sheet on a phone away, and says how to have it back', () => {
+    look(false)
+    expect(read(PortraitLayout, { state: deal, me })).toMatch(/See the whole bay.*See the board.*A setback/)
+    look(true)
+    const page = read(PortraitLayout, { state: deal, me })
+    expect(page).toMatch(/Back to the board.*Show the move/)
+    expect(page).not.toContain('A setback')
+    const paused = { ...deal, pause: { byId: 'me', agreed: ['me'], on: true, until: 60_000 } }
+    expect(read(PortraitLayout, { state: paused, me })).toContain('Show the pause')
+  })
+
+  it('leaves the bay in view of a short phone whatever there was to read', () => {
+    const asked = { ...deal, card: card({ kind: 'problem', title: 'A leak' }) }
+    const roomy = () => /class="[^"]*roomy/.test(renderToStaticMarkup(<PortraitLayout state={asked} me={me} moving={false} open={() => {}} />))
+    look(false)
+    expect(roomy()).toBe(true)
+    look(true)
+    expect(roomy()).toBe(false)
+  })
+
+  it('keeps the move beside the board where there is room for both', () => {
+    look(true)
+    for (const Layout of [LaptopLayout, LandscapeLayout]) expect(read(Layout, { state: deal, me })).toContain('A setback')
+  })
+
+  it('keeps the way back on a phone held sideways, whatever there is to read beside it', () => {
+    const page = () => renderToStaticMarkup(<LandscapeLayout state={state([me], { phase: 'card', card: card({ kind: 'problem', title: 'A leak' }) })} me={me} moving={false} open={() => {}} />)
+    look(false)
+    expect(page()).not.toMatch(/class="[^"]*looking/)
+    look(true)
+    expect(page()).toMatch(/class="[^"]*looking[^"]*">.*Back to the board.*class="[^"]*roomy/)
+  })
+
+  it('says in words alone what the button does', () => {
+    for (const [wide, words] of [[false, 'See the whole bay'], [true, 'Back to the board']] as const) {
+      look(wide)
+      const button = renderToStaticMarkup(<BayButton />)
+      expect(button).toContain(words)
+      expect(button).not.toContain('aria-pressed')
+    }
+  })
+})

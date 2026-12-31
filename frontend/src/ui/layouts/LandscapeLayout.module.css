@@ -61,8 +61,10 @@
   max-width: calc(100% - var(--roomy) - 20px - var(--safe-left));
 }
 
-/* What is left beside it is too narrow and too low for anything but the race. The rest comes back once it has been read. */
-.layout:has(.roomy) .abroad {
+/* What is left beside it is too narrow and too low for anything but the race. The rest comes back once it has been read,
+   but whoever is looking at the whole bay keeps the way back, which is last. */
+.layout:has(.roomy) .abroad:not(.looking),
+.layout:has(.roomy) .looking > :not(:last-child) {
   display: none;
 }
 

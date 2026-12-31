@@ -1,0 +1,15 @@
+export type Random = () => number
+
+/**
+ * The same run of numbers, 0 to 1, for the same seed. Everything at a place that looks chance is drawn from these, one after another, so
+ * the order in which they are asked for is part of its design: change it and other windows are lit and other trees stand.
+ */
+export function chance(seed: number): Random {
+  let state = seed >>> 0
+  return () => {
+    state = (state + 0x6d2b79f5) | 0
+    let t = Math.imul(state ^ (state >>> 15), 1 | state)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}

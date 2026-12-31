@@ -36,8 +36,9 @@ Each of the 31 dreams is a small sculpted model of the real thing, checked again
 - muted finishes from `sculpt/palette.ts` or the dream's own `finishes.ts`, lamplight in the windows from dusk, no brands, no likenesses;
 - water glitters but never flares white.
 
-Six stand on plots around the board. Aqualot is the exception to the plinth: she always lies at anchor beyond the board, in play or not, and when she is in play
-her plot has a berth with a jetty and a tender instead of a second yacht. The house is always there too, with a low shore of hills and lit houses across the lake.
+Six stand on the water around the board, each on an island of its own at the end of a curved stone causeway with lamps, which comes ashore where that dream really has its way in. The shore hides the plinth:
+chalk and grass for downland, snow and dark rock for the Alps, a ring of low rocks for a dream that is itself at sea. Aqualot is the exception: she always lies at anchor far beyond the board, in play or not, and when she is in play
+her plot has a berth with a jetty and a tender instead of a second yacht. The house is always there too, across open water with steps down to a causeway, with a low shore of hills and lit houses across the lake.
 When somebody gives the Plain Bill to the whole table, a stone pillar box (`models/landmarks/`, at most 2,500 triangles) rises in the court across from the dice, no taller than the globe, and the
 five spaces that now cost half get a small bronze sheet.
 The lobby pictures are all drawn at dusk from one side by a script (see the frontend README), so they compare fairly.
@@ -57,4 +58,5 @@ Somebody new gets a tip where they need it, each once on a device (`ui/guide`). 
 Auto (default), Low, Medium, High, Ultra. Auto starts from the device and steps down or up on measured frame time. Low must run on a five-year-old laptop or phone. Ultra draws more pixels than the screen has, up to about seven million, and brings them down to size; Auto climbs to it only on graphics cards known to manage it.
 So that a laptop stays cool, the picture is drawn at most about 60 times a second, and about 30 while nothing on the board moves and no hand is on it. A line beside the choice says that a finer picture runs hotter.
 On Low and Medium, dreams across the water use their light versions; on Medium the one being looked at is drawn in full.
-A wide window shows four of the six dreams at rest. The camera goes over to a dream while its card is up, when its name is pressed beside your money, and when it is won, and every plot is looked at from a side with no other dream behind it.
+There are two views. The near one is for play and shows the board as large as the window allows, with the house beyond it. The wide one shows the whole bay with all six dreams: before a game, as one begins, while it is paused and whenever "See the whole bay" is pressed. No icon is hidden in either. The camera goes over to a dream while its card is up, when its name is pressed beside your money, and when it is won, and every plot is looked at from beside its gate, with no other dream behind the one in view or before it.
+The shadow map holds the board and the house. The dreams stand beyond it and find their own shade, from Medium up.

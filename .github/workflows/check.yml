@@ -101,8 +101,41 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm ci --ignore-scripts --no-audit --no-fund # so that the tests bake a whole invented place too
+        working-directory: frontend/tools/world/bake
       - run: npm test
-      - run: npm run build # checks the types first
+      - run: npm run world:guard # maps of real places have licences of their own, and never go into git
+      - run: npm run build -- --manifest # checks the types first
+      - run: npm run budget # the board stays as quick to fetch as it was, and the world comes by itself
+
+  # What the world and the towns need of a browser and of the real server, drawn without a graphics card. It says nothing about speed.
+  world:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: backend/go.mod
+          cache: false # the backend job owns the cache
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium-headless-shell firefox webkit
+      - run: npm run stage # our own target shows exactly what the screen would, even after an update of three.js
+      - run: npm run world:trial # maps are fetched and unpacked by the real server, under its security policy
+        if: ${{ !cancelled() }} # a fault in the step above must not hide one here
+      - run: npm run towns:engines # every browser works out the same towns
+        if: ${{ !cancelled() }}
 
   # The whole journey in a real browser, and a game against a bot on a laptop and a phone held both ways.
   browsers:

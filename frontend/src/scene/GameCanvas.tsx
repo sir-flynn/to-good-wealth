@@ -13,7 +13,6 @@ import { FOV } from './camera/framing'
 import type { Screen } from './camera/insets'
 import { Celebrations } from './celebrations/Celebrations'
 import { Dice } from './dice/Dice'
-import { Effects } from './effects/Effects'
 import styles from './GameCanvas.module.css'
 import { LabelLayer } from './labels/LabelLayer'
 import { LevelGate } from './LevelGate'
@@ -21,7 +20,10 @@ import { Pace } from './pace/Pace'
 import { Pieces } from './pieces/Pieces'
 import { ShaderWarmth } from './ShaderWarmth'
 import { shadowType } from './shadowType'
+import { Painter } from './stage/Painter'
 import { useBoard } from './store'
+import { useAway } from './world/away'
+import { World } from './world/World'
 
 const GL = {
   // Every level above Low smooths its own finishing passes, so only a device that starts there needs the screen's own.
@@ -39,6 +41,7 @@ export function GameCanvas({ screen }: { screen: Screen }) {
   const ratio = useCanvasRatio(quality)
   const renderScale = useSettings(s => s.renderScale)
   const held = useRef(true)
+  const away = useAway(s => s.place !== null)
   const jumps = useBoard(s => s.jumps)
 
   const hold = useCallback((holding: boolean) => {
@@ -58,12 +61,13 @@ export function GameCanvas({ screen }: { screen: Screen }) {
         camera={CAMERA}
       >
         <CameraRig screen={screen} />
+        <World screen={screen} />
+        <Painter />
         <Suspense fallback={null}>
           <Environment />
           <Board playing={playing} />
           {playing && <Fragment key={jumps}><Pieces /><Dice /></Fragment>}
           <Celebrations screen={screen} />
-          <Effects />
           <ShaderWarmth onHold={hold} />
         </Suspense>
         <Pace held={held} />
@@ -72,7 +76,7 @@ export function GameCanvas({ screen }: { screen: Screen }) {
         <LostContext />
         <LowResolution />
       </Canvas>
-      <LabelLayer />
+      {!away && <LabelLayer />}
     </div>
   )
 }

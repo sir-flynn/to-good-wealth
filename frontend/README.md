@@ -11,7 +11,11 @@ npm test
 npm run smoke      # plays a shortened game in Chromium against the Go server; needs Go, and "npx playwright install chromium-headless-shell" once
 npm run smoke:bots # plays one person against a bot to the podium, on a laptop and a phone held both ways; tools/botGame.mjs lists its settings
 SMOKE_BROWSER=webkit npm run smoke    # either of them in WebKit, the engine of Safari, or in firefox; "npx playwright install firefox webkit" once
+npm run stage      # draws a small scene in Chromium, on the screen and in the target the world is drawn into, and fails if they differ by a dot
+npm run build -- --manifest && npm run budget    # fails when the code that comes with the board has grown too much; see tools/budget.mjs
+npm run measure    # how quickly the board appears on this machine, and what it costs to draw; tools/measure.mjs says how to compare two builds
 npm run textures   # repaints src/scene/textures after a change to tools/textures (tools/textures/finest is for Ultra)
+npm run world -- --from <folder>    # unpacks the maps of real places into .world; see The world
 npm run build      # into dist/, which the Go server serves when STATIC_DIR points at it
 ```
 
@@ -24,8 +28,10 @@ npm run build      # into dist/, which the Go server serves when STATIC_DIR poin
 | `src/privacy` | The page at `/privacy`. Change its words whenever what the game keeps, in the browser or on the server, changes. |
 | `src/ui` | Design tokens, the logo and everything drawn over the board in a game. |
 | `src/scene`, `src/environment`, `src/models`, `src/pieces` | The board, sky and weather, buildings and playing pieces. |
+| `src/world` | What it takes to fly from the globe to a real place. Fetched by itself, and never before the board is drawn. |
+| `world` | The list of map archives, with their sources and hashes, and an invented land for the tests. |
 | `src/audio`, `src/settings` | Sound, and what a player can adjust. |
-| `tools` | The smoke tests, and the painters behind the board's textures and the lobby's dream pictures. |
+| `tools` | The smoke tests, the check of the target the world is drawn into, the limits on download size, the world's maps, the measuring of speed, and the painters behind the board's textures and the lobby's dream pictures. |
 
 ## Dreams
 
@@ -45,13 +51,92 @@ An open fire is drawn live beside its sculpture (`src/models/fire`). Name its li
 flames are held to be the brightest thing near them, so after a change to exposure or glow look at them again and redraw the lobby picture.
 
 Dreams are sculpted in a worker, so the page never drops a frame for one (`src/models/dreams/load`). The last few are kept, a failed
-download is tried again until it works, with a bare plinth standing in, and a plot waits a second for a change of mind to settle. Nothing
+download is tried again until it works, with a bare plinth standing in, and a plot waits a second for a change of mind to settle. What nobody
+waits for any more is not made. Nothing
 a dream uses may touch the page: no `document`, no `window`.
 
 Shared parts are in `src/models/kit`, in folders named after what they make. Several hold variants, because changing which one a
 finished dream uses would change the dream. A new model starts with these: `people/person` for people (`silhouette` far off, `jointed` for a pose in
 metres, `crew` aboard a boat), `plants/sprays` for trees and bushes, `placing/placed` with `stand` to set a part down, and `turned/creased` for
 anything round. The basic tools under them (boxes, limbs, noise, the palette) are in `src/models/sculpt`.
+
+On its plot a dream stands on an island. `shore/withShore.ts` lays it in the worker, round the finished sculpture, and paves the way in; the lobby pictures are
+drawn without it. **A new dream needs a line in `entries.ts`**, unless it is entered at the middle of its front, and may have one in `shore/kinds.ts`, which says
+what its shore is made of. `shore.test.ts` walks up the paving of every dream, and `framing.test.ts` looks at each on every plot.
+
+## Where everything stands
+
+`src/scene/layout.ts` holds it all: the board, the six plots with the curves that lead to them, the house, and `TOWN_PLACES`, where the players' towns will be.
+`src/scene/board/buildCauseways.ts` builds the causeways along those curves, in the worker that sculpts the dreams; ask `causewaysFor(level)` for them. A dream is entered at a side of its own, so ask `standingOn(plot, dream)` where it stands.
+
+## Who draws, and who has the camera
+
+- **`src/scene/stage`** draws every picture, at every level. `Painter.tsx` holds the only `useFrame` above 0. It draws the board, unless something has
+  taken the stage with `stage.take(act)`: then that act draws, and may ask for the board as well. An act that fails is taken off and the board drawn.
+- An act draws into a `LikeScreen`, which holds dot for dot what the screen would show, and puts it on the canvas with `Showing`. The canvas never
+  changes size for it: a smaller picture uses part of the target.
+- **`src/scene/camera/director.ts`** decides what the camera looks at. Ask for a visit with `director.ask(subject, why)`; `view()` in `store.ts` does so
+  for dreams, and `lookWide()` for the whole bay. The order of command is the reel, a hand on the picture, a question the table waits on, what the player asked for, what happened to
+  them, what happened to others. One visit can wait.
+- **`holdJudgement()`** in `src/scene/pace/FrameTimes.ts` keeps Auto and the resolution on Low from judging the machine by something heavy but short.
+- `evening.share` in `src/environment/useEnvironment.ts` takes this player's own sky towards clear dusk. Nothing uses it yet.
+
+## The world
+
+Maps of real places are other people's work, so they are not in git and nothing here depends on them: with none, the game is as it was. They
+come in archives listed in `world/world.lock.json`, each on terms of its own ([LICENSE-MAPS.md](../LICENSE-MAPS.md)). None has been published
+yet. Somebody who has the archives unpacks them once in each checkout, and then `npm run dev` and `npm run build` find them:
+
+```sh
+npm run world -- --from <folder of archives>
+npm run world:trial    # unpacks the invented land in Chromium, from the real server; -- --maps .world for the real maps
+npm run world:guard    # fails if map or survey data has got into git
+npm run world:places   # shows a place that has been built, close to; -- --check tries it at every level, -- --pictures <dir> saves pictures of it
+```
+
+- **A release holds only what has been published.** `.github/scripts/bundle.sh` fetches it afresh and never looks in `.world`.
+- **`src/world/maps`**: `catalogue` knows which files are there, `store` fetches, shares, keeps and lets go of them, `mapWorker` unpacks away from
+  the page, and `upload` and `squeeze` hand them to the graphics card a little at a time. `WORLD_DIR` stands in for `.world`.
+- **The globe** (`src/world/globe`) is enamel and brass, in a cup with a lit band. It is made a little after the board has been drawn, from the map of the
+  whole world alone, and takes the place of the usual globe between two pictures while nothing on the board moves (`src/scene/globe/useFineGlobe.ts`).
+  The usual one stays for good without maps, with reduced motion, when the browser is to save data, when there is no graphics card, and once the card has given up.
+- **`boardGlobe.hold()`** (`src/scene/globe/boardGlobe.ts`) gives the globe to a journey, which then turns it, and returns how to give it back.
+  `ENAMEL` in `src/world/globe/enamel.ts` is how the ball looks. A planet that is to follow on from it unseen has to use the same.
+- **`src/world/places`** holds the places that have been built by hand. `place` makes one ready away from the page and draws it with a light and a tone
+  of its own, leaving the renderer as it was. `detail` says what each level draws, `kit` is what any place is made from, and `light/halo` is the light
+  that catches the camera, which no level may change. Which windows are lit and where each tree stands follow from the order in which chance is asked,
+  so a change of order changes the place.
+- **A new source** is added to `tools/world/sources.mjs` once its terms have been read, and to LICENSE-MAPS.md. Ask `refused.mjs` about every
+  address before fetching from it: it turns away what lies beside files we may use and may not be used itself.
+- **An archive carries its licences**: `LICENCES.txt`, which `writeArchive` adds, and the OpenStreetMap extract each place was drawn from,
+  which `covers` in the list ties to its maps. They are listed as notices and stay out of the page. Unpacking an archive writes `LICENCES.txt`
+  again and refuses one that differs, so a credit that changes in `sources.mjs` needs a new archive. `relicence.mjs` makes one with the
+  words of today, and proves that no map in it changed. `extractFile` wants to know which spots are `clear` of private homes, and leaves out the rest.
+- **`src/world/credits`** shows players every credit, with its links. Give it `creditsFor(place)` and `extractsFor(place)`.
+
+## Towns
+
+`src/scene/town/describe.ts` works out a player's whole town from the game's seed and what everybody can see that they own. Every browser does so
+for itself, so it uses whole numbers alone (`chance.ts`), and `npm run towns:engines` checks that all of them agree.
+
+`src/scene/town/draw/town.ts` draws one: `drawTown(town, plan, colour, detail)` gives a mesh and two pictures of the town from above. It touches
+neither the page nor three.js, so it can run in a worker; `draw/handOver.ts` makes three.js things of what comes back, and it all goes through the
+one material in `draw/material.ts`. `node tools/towns/weigh.mjs` weighs both parts. **Nothing in the game shows it yet.** Under it:
+
+- A town comes in 26 bags: the land, what is shared, what is owned on each of the twelve blocks, and the neighbours of each. What is owned goes by
+  its own block alone, in ground `draw/shares.ts` keeps for it from the start, so nothing a player owns moves when they buy or sell elsewhere. When
+  the town changes rank, draw the shared bag and the neighbours again: neighbours keep their place and only gain storeys as it grows.
+
+- `kit` holds the shapes. Everything is put into a `Bag`, which leaves out what is smaller than its `least`. That number alone tells a town seen
+  from the board from one seen close to, so nothing may throw the shared dice only when it is drawn: use `r.apart()`.
+- `recipes` has a building for every card: a base in `homes`, `trade` or `grand`, and the card's own joke in `tells.ts`. A new card needs a line there
+  and one in `cards.ts`.
+- `plans` holds the ground plans, which `node tools/towns/make.mjs` works out from the sketches in `tools/towns/plans`. Look at each from above
+  (`--look <folder>`) before keeping it.
+- `draw/detail.ts` says how finely each level of quality draws. `draw/town.test.ts` holds them to their triangles and memory.
+
+`node tools/towns/shoot.mjs <list.json> <folder>` takes pictures of towns by dusk, to be judged by eye; its first lines say how. A look
+with `time` also measures the graphics card with the towns and without. It serves only the folders a picture needs; name any other in `TOWNS_ALLOW`.
 
 ## Graphics levels
 
@@ -69,8 +154,11 @@ a field.
   at 30. Auto is told only of pictures drawn at full pace, so it never takes resting for slowness.
 - The strongest graphics chip in a laptop is asked for only when the player has chosen Ultra (`chip.ts`). A canvas
   keeps the chip it was made with, so the settings ask for a reload when the choice goes into or out of Ultra.
-- New shaders must be found by `src/scene/ShaderWarmth.tsx`, or the page freezes while they are made. Several change parts of three.js by name:
-  `finestShaders.test.ts` and `contactShadow.test.ts` notice if a new release renames them.
+- Shadows reach the board and the house. What stands further out is drawn `beyond` and follows the light over the picture of itself from above
+  (`src/models/materials/shade.ts`), in as many steps as the level's `shade`.
+- New shaders must be found by `src/scene/ShaderWarmth.tsx`, or the page freezes while they are made. `dreamStandIn` stands in there for
+  the dreams, which come later. Several change parts of three.js by name:
+  `finestShaders.test.ts` and `contactShadow.test.ts` notice if a new release renames them, and `patchShader` fails by itself in a test.
 
 ## Seats and tabs
 

@@ -1,47 +1,18 @@
-import { BufferAttribute, BufferGeometry, ExtrudeGeometry, MeshStandardMaterial, Path, Shape } from 'three'
+import { BufferAttribute, BufferGeometry, MeshStandardMaterial } from 'three'
+import { useEffect, useMemo } from 'react'
+import type { SculptureId } from './load/loadDream'
+import { edgeAt, reachAt, seedOf } from './shore/shoreline'
 import { halfBeam, HULL, LENGTH } from './yachtHull'
 
-/** The line stands just clear of the plinth and has a height of its own, so it is as even seen from the water as from above. */
-const HALF = 1.503
-const LINE = 0.02
-const HEIGHT = 0.009
-const LIFT = 0.01
-const CORNER = 0.035
+type Spot = [x: number, z: number]
 
-function rounded<T extends Path>(outline: T, half: number, corner: number): T {
-  const straight = half - corner
-  outline.moveTo(half, -straight)
-  for (const [x, y, turn] of [[1, 1, 0], [-1, 1, 1], [-1, -1, 2], [1, -1, 3]]) outline.absarc(x * straight, y * straight, corner, (turn * Math.PI) / 2, ((turn + 1) * Math.PI) / 2, false)
-  outline.closePath()
-  return outline
-}
-
-function buildRing(): BufferGeometry {
-  const shape = rounded(new Shape(), HALF, CORNER)
-  shape.holes.push(rounded(new Path(), HALF - LINE, CORNER - LINE))
-  return new ExtrudeGeometry(shape, { depth: HEIGHT, bevelEnabled: false, curveSegments: 4 }).rotateX(-Math.PI / 2).translate(0, LIFT, 0)
-}
-
-const geometry = buildRing()
 const material = new MeshStandardMaterial({ color: '#ffb469', emissive: '#ffb469', emissiveIntensity: 2.4 })
 
-/** A line of lamplight round the plinth, matching the active space on the board. */
-export function HighlightRing() {
-  return <mesh geometry={geometry} material={material} dispose={null} />
-}
-
-/** How far the line round Aqualot stands off from her hull and how wide it is, in metres of the real yacht. */
-const CLEAR = 2.4
-const WIDTH = 0.6
 /** Clear of the water however she rides it. */
 const AFLOAT = 0.05
 
-function buildHullRing(): BufferGeometry {
-  const steps = 40
-  const k = HULL / LENGTH
-  // out along one side from the middle of the stern to the bow, and back along the other
-  const half = Array.from({ length: steps + 1 }, (_, i): [number, number] => [(LENGTH * i) / steps, halfBeam((LENGTH * i) / steps)])
-  const outline = [[0, 0] as [number, number], ...half, ...half.slice(0, -1).reverse().map(([x, z]): [number, number] => [x, -z])]
+/** A flat line on the water round a closed outline, so far outside it and so wide. */
+function lineRound(outline: Spot[], clear: number, width: number, height: number): BufferGeometry {
   const count = outline.length
   const positions: number[] = []
   const indices: number[] = []
@@ -50,15 +21,49 @@ function buildHullRing(): BufferGeometry {
     const [bx, bz] = outline[(i + 1) % count]
     const length = Math.hypot(bx - ax, bz - az)
     const [nx, nz] = [-(bz - az) / length, (bx - ax) / length]
-    for (const reach of [CLEAR, CLEAR + WIDTH]) positions.push((x + nx * reach - LENGTH / 2) * k, AFLOAT, (z + nz * reach) * k)
+    for (const reach of [clear, clear + width]) positions.push(x + nx * reach, height, z + nz * reach)
     const [a, b] = [i * 2, ((i + 1) % count) * 2]
     indices.push(a, a + 1, b, b, a + 1, b + 1)
   })
-  const ring = new BufferGeometry()
-  ring.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3))
-  ring.setIndex(indices)
-  ring.computeVertexNormals()
-  return ring
+  const line = new BufferGeometry()
+  line.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3))
+  line.setIndex(indices)
+  line.computeVertexNormals()
+  return line
+}
+
+const TURNS = 120
+/** Turns to each side over which the line is evened out, so that it follows the island without its every bay. */
+const EVEN = 7
+
+/** A line of lamplight on the water round a dream's island, matching the active space on the board. */
+export function HighlightRing({ sculpture }: { sculpture: SculptureId }) {
+  const geometry = useMemo(() => {
+    const seed = seedOf(sculpture)
+    const turns = Array.from({ length: TURNS }, (_, i) => (i / TURNS) * Math.PI * 2)
+    const far = turns.map(turn => edgeAt(turn).from + reachAt(turn, seed))
+    return lineRound(turns.map((turn, i): Spot => {
+      let out = 0
+      for (let k = -EVEN; k <= EVEN; k++) out += far[(i + k + TURNS) % TURNS] / (2 * EVEN + 1)
+      return [Math.sin(turn) * out, Math.cos(turn) * out]
+    }), 0.12, 0.025, 0.02)
+  }, [sculpture])
+  useEffect(() => () => geometry.dispose(), [geometry])
+  return <mesh geometry={geometry} material={material} />
+}
+
+/** How far the line round Aqualot stands off from her hull and how wide it is, in metres of the real yacht. */
+const CLEAR = 2.4
+const WIDTH = 0.6
+
+function buildHullRing(): BufferGeometry {
+  const steps = 40
+  const k = HULL / LENGTH
+  const at = (along: number, side: number): Spot => [(along - LENGTH / 2) * k, side * halfBeam(along) * k]
+  // out along one side from the middle of the stern to the bow, and back along the other
+  const along = Array.from({ length: steps + 1 }, (_, i) => (LENGTH * i) / steps)
+  const outline: Spot[] = [[(-LENGTH / 2) * k, 0], ...along.map(x => at(x, 1)), ...along.slice(0, -1).reverse().map(x => at(x, -1))]
+  return lineRound(outline, CLEAR * k, WIDTH * k, AFLOAT)
 }
 
 const hullRing = buildHullRing()

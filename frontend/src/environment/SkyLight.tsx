@@ -4,6 +4,8 @@ import type { Color } from 'three'
 import { useQuality } from '../settings/quality'
 import { look } from './atmosphere'
 import { conduct } from './conduct'
+import { evening } from './useEnvironment'
+import { stage } from '../scene/stage/stage'
 import { createSkyLightMap, SKY_SIZE } from './skyLightMap'
 
 const SECONDS_BETWEEN = { simple: 4, soft: 2, full: 1, cinematic: 0.6 }
@@ -52,13 +54,13 @@ export function SkyLight() {
 
   useFrame(({ clock }) => {
     const last = drawn.current
-    if (!map.current) return
+    if (!map.current || !stage.boardShown) return
     if (last.busy) {
       last.busy = !map.current.step()
       return
     }
     const changed = apart(last.horizon, look.horizon) + apart(last.zenith, look.zenith) > NOTICEABLE
-    if (!changed || clock.elapsedTime - last.at < SECONDS_BETWEEN[lighting]) return
+    if (!changed || clock.elapsedTime - last.at < (evening.share ? 0 : SECONDS_BETWEEN[lighting])) return // evening falls in a second
     last.busy = true
     last.at = clock.elapsedTime
     last.horizon.copy(look.horizon)

@@ -10,6 +10,15 @@
     "preview": "vite preview",
     "smoke": "node tools/smoke.mjs",
     "smoke:bots": "node tools/botGame.mjs",
+    "stage": "node tools/stage.mjs",
+    "budget": "node tools/budget.mjs",
+    "measure": "node tools/measure.mjs",
+    "towns:engines": "node tools/towns/engines.mjs",
+    "world": "node tools/world/fetch.mjs",
+    "world:guard": "node tools/world/guard.mjs",
+    "world:trial": "node tools/world/trial.mjs",
+    "world:places": "node tools/places.mjs",
+    "world:flight": "node tools/flight.mjs",
     "textures": "node tools/textures/paint.mjs"
   },
   "dependencies": {

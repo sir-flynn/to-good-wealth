@@ -1,10 +1,13 @@
 import { useShallow } from 'zustand/shallow'
 import { MooredAqualot, DreamModel, House } from '../../models'
+import type { SculptureId } from '../../models/dreams/load/loadDream'
 import { useGame, useMe } from '../../net/store'
-import { AQUALOT, DREAM_PLOTS, HOUSE_POSITION, HOUSE_SCALE, PLOT_SCALE } from '../layout'
+import { AQUALOT, DREAM_PLOTS, HOUSE_POSITION, HOUSE_SCALE, standingOn } from '../layout'
 import { AT_SEA, seatsIn, withViewed } from '../seats'
 import { useBoard } from '../store'
 import { useLamps } from '../useLamps'
+
+const STANDING = DREAM_PLOTS.map(plot => (sculpture: SculptureId | null) => standingOn(plot, sculpture))
 
 /** The house beside the board, Aqualot at anchor beyond it, and the six dreams in play out on the water. */
 export function DreamPlots() {
@@ -21,15 +24,15 @@ export function DreamPlots() {
       <group position={AQUALOT.position} rotation-y={AQUALOT.rotation} scale={AQUALOT.scale}>
         <MooredAqualot near={atSea} highlighted={wanted === AT_SEA} lamps={lamps} />
       </group>
-      {DREAM_PLOTS.map(({ position, rotation }, i) => (
-        <group key={i} position={position} rotation-y={rotation} scale={PLOT_SCALE}>
-          <DreamModel
-            sculpture={shown[i] === AT_SEA ? 'aqualot-berth' : shown[i]}
-            near={viewing?.plot === i && !atSea}
-            highlighted={shown[i] !== null && shown[i] === wanted}
-            lamps={lamps}
-          />
-        </group>
+      {DREAM_PLOTS.map((_, i) => (
+        <DreamModel
+          key={i}
+          sculpture={shown[i] === AT_SEA ? 'aqualot-berth' : shown[i]}
+          standing={STANDING[i]}
+          near={viewing?.plot === i && !atSea}
+          highlighted={shown[i] !== null && shown[i] === wanted}
+          lamps={lamps}
+        />
       ))}
     </>
   )

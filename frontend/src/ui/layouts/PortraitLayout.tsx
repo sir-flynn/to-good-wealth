@@ -1,8 +1,9 @@
-import { useRef, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import { audio } from '../../audio'
-import { recentre } from '../../scene/store'
+import { lookWide, recentre, useBoard } from '../../scene/store'
 import { useCover } from '../../scene/useCover'
 import { useClockNews } from '../closing/useClockNews'
+import { BayButton } from '../common/BayButton'
 import { Icon } from '../common/Icon'
 import { Tools } from '../common/Tools'
 import { useLongRead } from '../craze/useLongRead'
@@ -14,6 +15,7 @@ import { PassportButton } from '../passport/PassportButton'
 import { TurnButton } from '../players/TurnButton'
 import { RaceLine } from '../race/RaceLine'
 import { ActionPanel } from '../turn/ActionPanel'
+import { CallContext } from '../turn/CallContext'
 import { RowLine } from '../rows/RowLine'
 import { WorldLine } from '../world/WorldLine'
 import styles from './PortraitLayout.module.css'
@@ -24,11 +26,28 @@ export function PortraitLayout({ state, me, moving, open }: LayoutProps) {
   // Folding the sheet lasts only for the current moment, so the next thing to decide is never hidden.
   const moment = `${state.turnNo}-${state.phase}-${state.pause?.on ?? ''}`
   const [folded, setFolded] = useState('')
-  const hidden = folded === moment
+  const wide = useBoard((board) => board.wide)
+  const hidden = wide || folded === moment // the whole bay needs the room that the sheet takes
   const sheet = useRef<HTMLDivElement>(null)
+  const fold = useRef<HTMLButtonElement>(null)
+  const focused = useRef<Element>(null)
   useCover(sheet)
   const { started } = useClockNews(state)
-  const long = useLongRead(state, me, moving) || started
+  const reading = useLongRead(state, me, moving) || started
+  const long = reading && !hidden
+
+  // whatever has come to wait for this player since they looked round brings them back to the board, and to the sheet
+  const call = useContext(CallContext)?.key
+  const known = useRef(call)
+  useEffect(() => {
+    if (call && call !== known.current) lookWide(false)
+    known.current = call
+  }, [call])
+
+  // a pause folds the sheet from under whoever has just agreed to it with the keyboard
+  useEffect(() => {
+    if (hidden && focused.current?.isConnected === false && document.activeElement === document.body) fold.current?.focus({ preventScroll: true })
+  }, [hidden])
 
   return (
     <div className={styles.layout}>
@@ -38,21 +57,23 @@ export function PortraitLayout({ state, me, moving, open }: LayoutProps) {
           <Tools open={open} />
         </header>
         <RaceLine state={state} me={me} open={open} />
-        <div className={styles.abroad}><BoardHint state={state} /><WorldLine state={state} open={open} /><RowLine state={state} open={open} /></div>
+        <div className={styles.abroad}><BoardHint state={state} /><WorldLine state={state} open={open} /><RowLine state={state} open={open} /><BayButton /></div>
       </div>
-      <div ref={sheet} className={`${styles.sheet} ${long ? styles.roomy : ''}`}>
+      <div ref={sheet} className={`${styles.sheet} ${long ? styles.roomy : ''}`} onFocus={({ target }) => { focused.current = target }}>
         <button
+          ref={fold}
           type="button"
           className={styles.fold}
           aria-expanded={!hidden}
           onClick={() => {
             audio.play(hidden ? 'ui-panel-open' : 'ui-panel-close')
+            if (wide) lookWide(false)
             if (!hidden) recentre()
             setFolded(hidden ? '' : moment)
           }}
         >
           <Icon name={hidden ? 'up' : 'down'} size={16} weight={10} />
-          {hidden ? 'Show the move' : 'See the board'}
+          {!hidden ? 'See the board' : state.pause?.on ? 'Show the pause' : 'Show the move'}
         </button>
         {!hidden && <ActionPanel state={state} me={me} moving={moving} />}
         <DreamReady state={state} me={me} />

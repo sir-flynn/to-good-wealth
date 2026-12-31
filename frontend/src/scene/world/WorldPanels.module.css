@@ -1,0 +1,107 @@
+/* For a keyboard, which cannot press the globe. It is seen only while it is chosen. */
+.door {
+  position: fixed;
+  top: calc(12px + var(--safe-top));
+  left: 50%;
+  padding: 12px 20px;
+  border: 0;
+  background: var(--lamplight);
+  color: var(--dusk);
+  font-weight: 600;
+  translate: -50% 0;
+}
+
+.door:not(:focus-visible) {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.places {
+  display: grid;
+  gap: 16px;
+  margin: 20px 0 24px;
+}
+
+.place {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  padding: 20px 0 0;
+  border-top: 1px solid var(--line);
+}
+
+.away {
+  position: fixed;
+  right: calc(24px + var(--safe-right));
+  bottom: calc(24px + var(--safe-bottom));
+  left: calc(24px + var(--safe-left));
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  pointer-events: none;
+}
+
+.bar,
+.credits,
+.problem {
+  background: var(--dusk);
+  pointer-events: auto;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  max-width: 100%;
+  padding: 12px 12px 12px 20px;
+}
+
+.words {
+  display: grid;
+  gap: 2px;
+}
+
+.words span:not(:last-child) {
+  color: var(--soft);
+}
+
+.credits {
+  max-width: 640px;
+  max-height: 40dvh;
+  padding: 6px 12px;
+  overflow: auto;
+  color: var(--quiet);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.credits p {
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+
+.credits summary {
+  cursor: pointer;
+}
+
+.problem {
+  position: fixed;
+  bottom: calc(24px + var(--safe-bottom));
+  left: calc(24px + var(--safe-left));
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 12px 12px 20px;
+}
+
+@media (max-width: 600px) {
+  .away {
+    right: calc(12px + var(--safe-right));
+    bottom: calc(12px + var(--safe-bottom));
+    left: calc(12px + var(--safe-left));
+  }
+}

@@ -3,6 +3,7 @@ import { useCover } from '../../scene/useCover'
 import { NowPlaying } from '../../settings/NowPlaying'
 import { useClockNews } from '../closing/useClockNews'
 import { useNewDream } from '../closing/useDreamNews'
+import { BayButton } from '../common/BayButton'
 import { Tools } from '../common/Tools'
 import { Logo } from '../Logo'
 import { useLegacyNews } from '../craze/useLegacyNews'
@@ -48,6 +49,7 @@ export function LaptopLayout({ state, me, moving, open }: LayoutProps) {
             <Tools open={open} />
           </div>
           <NowPlaying />
+          <BayButton />
         </div>
         <PlayersStrip state={state} myId={me.id} />
       </header>
