@@ -1,0 +1,262 @@
+{
+  "sources": {
+    "blue-marble": {
+      "title": "Blue Marble: Next Generation, with shaded relief and sea depths",
+      "licence": "NASA, free to use with credit",
+      "terms": "https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/data-use-guidance",
+      "address": "https://gibs.earthdata.nasa.gov",
+      "wording": "Blue Marble: NASA Earth Observatory",
+      "read": "2026-12-30"
+    },
+    "black-marble": {
+      "title": "VIIRS Black Marble, 2016",
+      "licence": "NASA, free to use with credit",
+      "terms": "https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/data-use-guidance",
+      "address": "https://gibs.earthdata.nasa.gov",
+      "wording": "City lights: NASA Black Marble",
+      "read": "2026-12-30"
+    },
+    "terrain-tiles": {
+      "title": "Terrain Tiles",
+      "licence": "Open, each source by its own terms",
+      "terms": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "address": "https://registry.opendata.aws/terrain-tiles/",
+      "wording": "Heights: Terrain Tiles by Mapzen, made from ETOPO1, GMTED2010 and SRTM (US Geological Survey and NOAA), and from data produced using Copernicus data and information funded by the European Union (EU-DEM layers) and Environment Agency copyright and/or database right 2015",
+      "read": "2026-12-30"
+    },
+    "viirs-clouds": {
+      "title": "VIIRS true colour picture of 10 June 2023, for the clouds and the ice",
+      "licence": "NASA, free to use with credit",
+      "terms": "https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/data-use-guidance",
+      "address": "https://gibs.earthdata.nasa.gov",
+      "wording": "Clouds: NASA Worldview, VIIRS",
+      "read": "2026-12-30"
+    },
+    "natural-earth": {
+      "title": "Natural Earth coastlines, 1:10m",
+      "licence": "Public domain",
+      "terms": "https://www.naturalearthdata.com/about/terms-of-use/",
+      "address": "https://www.naturalearthdata.com",
+      "wording": "Coasts: Natural Earth",
+      "read": "2026-12-30"
+    },
+    "sentinel-2-2017": {
+      "title": "Sentinel-2 cloudless 2017",
+      "licence": "Creative Commons Attribution 4.0",
+      "terms": "https://creativecommons.org/licenses/by/4.0/",
+      "address": "https://cloudless.eox.at",
+      "wording": "Sentinel-2 cloudless (https://s2maps.eu) by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2017), CC BY 4.0, colours changed",
+      "read": "2026-12-30"
+    },
+    "openstreetmap": {
+      "title": "OpenStreetMap",
+      "licence": "Open Database Licence 1.0",
+      "terms": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "address": "https://www.openstreetmap.org/copyright",
+      "wording": "Map data © OpenStreetMap contributors, ODbL",
+      "read": "2026-12-29"
+    },
+    "scotland-lidar": {
+      "title": "Scottish Public Sector LiDAR, phase 2",
+      "licence": "Open Government Licence 3.0",
+      "terms": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+      "address": "https://remotesensingdata.gov.scot",
+      "wording": "Contains Scottish Public Sector LiDAR data, Crown copyright, licensed under the Open Government Licence v3.0",
+      "read": "2026-12-30"
+    },
+    "invented": {
+      "title": "An invented land",
+      "licence": "Made for the game",
+      "terms": "https://github.com/sir-flynn/to-good-wealth/blob/main/LICENSE-MAPS.md",
+      "address": "https://togoodwealth.com",
+      "wording": "An invented map, made for testing",
+      "read": "2026-12-31"
+    }
+  },
+  "archives": [
+    {
+      "name": "world-scotland-1.tar",
+      "bytes": 8485888,
+      "sha256": "3a93b467bdea3cb451884f88ea68c2fd27c42801dfda5e906509e0a66eeeca76",
+      "address": null,
+      "files": [
+        {
+          "name": "world-fine-8744a2768686f222.bin",
+          "bytes": 1210217,
+          "sha256": "8744a2768686f2227739d5190250735ee3bc903a1de2ccd25f1b3cb766a78330",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "terrain-tiles",
+            "viirs-clouds",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "gleneagles-1-fine-f5c4fec8d3e98077.bin",
+          "bytes": 999743,
+          "sha256": "f5c4fec8d3e9807748b45e3ad52684fffe41c32706d8598850b661185652735e",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "terrain-tiles",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "gleneagles-2-fine-cb916cbc3d91122a.bin",
+          "bytes": 416583,
+          "sha256": "cb916cbc3d91122a1c6f689a04147fb9db4bee52e458b49a29f0062df56905d1",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "terrain-tiles",
+            "natural-earth",
+            "sentinel-2-2017"
+          ]
+        },
+        {
+          "name": "gleneagles-3-fine-0419c9ab6b8ea77f.bin",
+          "bytes": 648186,
+          "sha256": "0419c9ab6b8ea77fcbbb7a3cb3517dccd97c35dbd247d0433a61b1a7bda682f1",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "terrain-tiles",
+            "natural-earth",
+            "sentinel-2-2017"
+          ]
+        },
+        {
+          "name": "gleneagles-4-fine-edda837c533aba1c.bin",
+          "bytes": 951369,
+          "sha256": "edda837c533aba1c3e4ac45ac5768aa0043a021f88eac005cfe10163f4b06ff6",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "terrain-tiles",
+            "natural-earth",
+            "sentinel-2-2017"
+          ]
+        },
+        {
+          "name": "gleneagles-5-fine-e989cecf6f548143.bin",
+          "bytes": 935885,
+          "sha256": "e989cecf6f548143fa3d958ecf9a5d4c4846af3310170444c966e7411a614561",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "terrain-tiles",
+            "sentinel-2-2017"
+          ]
+        },
+        {
+          "name": "gleneagles-6-fine-68aca3a11590b223.bin",
+          "bytes": 538899,
+          "sha256": "68aca3a11590b2235ba35e63ee5c7f5bd48d3b6c198ca10d4a3c1533b9e29576",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "terrain-tiles",
+            "sentinel-2-2017",
+            "openstreetmap",
+            "scotland-lidar"
+          ]
+        },
+        {
+          "name": "world-light-0e5cd3a7a3ed4523.bin",
+          "bytes": 437115,
+          "sha256": "0e5cd3a7a3ed4523d71b4bea74378da71f1db0052ddef1005d9c25e4d8b7f45f",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "terrain-tiles",
+            "viirs-clouds",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "gleneagles-1-light-a5bb1ce094446596.bin",
+          "bytes": 471988,
+          "sha256": "a5bb1ce094446596f9ac1a076c9bb2844568d363cd2d750a3dc384d8d966227c",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "terrain-tiles",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "gleneagles-2-light-77f22b80677abf62.bin",
+          "bytes": 183704,
+          "sha256": "77f22b80677abf62bc654e92a918825db1bc99a51814b77e6c9b0b0e69c1c6f9",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "terrain-tiles",
+            "natural-earth",
+            "sentinel-2-2017"
+          ]
+        },
+        {
+          "name": "gleneagles-3-light-765e9962e477772f.bin",
+          "bytes": 340404,
+          "sha256": "765e9962e477772f189548141d433e24aa46f3597287a16479c267dd431ab5ae",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "terrain-tiles",
+            "natural-earth",
+            "sentinel-2-2017"
+          ]
+        },
+        {
+          "name": "gleneagles-4-light-fbf34eae6dc5410e.bin",
+          "bytes": 490509,
+          "sha256": "fbf34eae6dc5410ea305c14114e2d29614de5b5078ef701128cc20bdd652931b",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "terrain-tiles",
+            "natural-earth",
+            "sentinel-2-2017"
+          ]
+        },
+        {
+          "name": "gleneagles-5-light-125a738553361cff.bin",
+          "bytes": 440890,
+          "sha256": "125a738553361cff143faefa316eccf4d2f5e293d1f2dd6b8e06734fd36af90f",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "terrain-tiles",
+            "sentinel-2-2017"
+          ]
+        },
+        {
+          "name": "gleneagles-6-light-1c6bffb861925af3.bin",
+          "bytes": 265181,
+          "sha256": "1c6bffb861925af32df5cdef2d0dddf06ad9cd9defec3dc4f5c9f9182b747ac4",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "terrain-tiles",
+            "sentinel-2-2017",
+            "openstreetmap",
+            "scotland-lidar"
+          ]
+        },
+        {
+          "name": "the-gleneagles-hotel-site-6057efc344c14e4d.bin",
+          "bytes": 143479,
+          "sha256": "6057efc344c14e4d3557ae238b93138b3e481705208929d7fe859acde59af35f",
+          "sources": [
+            "openstreetmap",
+            "scotland-lidar",
+            "terrain-tiles"
+          ]
+        }
+      ]
+    }
+  ]
+}

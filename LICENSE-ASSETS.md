@@ -19,6 +19,8 @@ The music and sounds were generated with [ElevenLabs](https://elevenlabs.io), on
 
 For anything else, including your own public version of the game, replace the things listed above with your own or ask first at hello@togoodwealth.com.
 
+The maps and outlines of real places come from others, on [terms of their own](LICENSE-MAPS.md).
+
 The real places named in the game have no connection with it and do not endorse it. Their names belong to their owners.
 
 The fonts, and the libraries installed by npm and Go, belong to their authors and come with their own licences.

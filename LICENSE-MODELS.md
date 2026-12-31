@@ -7,7 +7,7 @@ This covers the sculptures and the tools that build them:
 - `frontend/src/models/`: the dreams, the house, the map markers, and the shapes, plants, people and materials they are made of
 - `frontend/src/pieces/models/`, `frontend/src/pieces/kit/` and `frontend/src/pieces/sculpt.ts`: the playing pieces
 
-It does not cover the rest of the game's [code](LICENSE.md), or its [name, artwork, words and sound](LICENSE-ASSETS.md). Some models are inspired by real buildings, cars and boats. This licence can only give you our work, not any rights that belong to the people behind those.
+It does not cover the rest of the game's [code](LICENSE.md), its [name, artwork, words and sound](LICENSE-ASSETS.md), or the [maps of real places](LICENSE-MAPS.md). Some models are inspired by real buildings, cars and boats. This licence can only give you our work, not any rights that belong to the people behind those.
 
 Better versions are very welcome: see [CONTRIBUTING.md](CONTRIBUTING.md#improving-a-model).
 

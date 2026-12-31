@@ -4,6 +4,8 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build } from 'vite'
+import { readLock } from './world/check.mjs'
+import { mapNotices } from './world/notices.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const file = join(root, 'public/licences.txt')
@@ -47,7 +49,7 @@ function notice(name) {
   return [RULE, `${name} (${license})`, ...(homepage ? [homepage] : []), RULE, '', text].join('\n')
 }
 
-const text = `${[INTRO, ...(await shipped()).map(notice)].join('\n\n')}\n`
+const text = `${[INTRO, ...mapNotices(readLock()), ...(await shipped()).map(notice)].join('\n\n')}\n`
 if (!process.argv.includes('--check')) writeFileSync(file, text)
 else if (!existsSync(file) || readFileSync(file, 'utf8') !== text) {
   console.error('public/licences.txt is out of date. Run node tools/licences.mjs.')

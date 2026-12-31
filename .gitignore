@@ -11,6 +11,9 @@ backend/bin/
 *.test
 *.out
 
+# The world's maps: only the invented ones in frontend/world/test are kept here
+frontend/.world*/
+
 # Environment and secrets
 .env
 .env.*
