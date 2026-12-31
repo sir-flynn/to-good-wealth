@@ -1,0 +1,57 @@
+# Plays long simulations away from anybody's laptop. Push a branch called simulate/<anything>, with the parts to play listed in
+# .github/simulations.json: each has a job of its own. A newer push to the same branch stops the older run.
+name: Simulate
+
+on:
+  push:
+    branches: ['simulate/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: simulate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      names: ${{ steps.plan.outputs.names }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github
+      - id: plan
+        run: node .github/scripts/simulate.mjs plan
+
+  play:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        name: ${{ fromJSON(needs.plan.outputs.names) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: backend/go.mod
+          cache: false # the check on the main branch owns the cache
+      - run: node .github/scripts/simulate.mjs play "$PART"
+        env:
+          PART: ${{ matrix.name }}
+          SIMULATION_OUTPUT: ${{ runner.temp }}/simulation.log
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.name }}
+          path: ${{ runner.temp }}/simulation.log
+          if-no-files-found: ignore
+          retention-days: 5

@@ -20,6 +20,9 @@ go test -tags balance ./internal/game -run 'Fame|LastChoice|Gift|FirstToADream|R
 STATIC_DIR=../frontend/dist go run ./cmd/server
 ```
 
+Anything longer than a minute or two is better played on GitHub: put a name, a test, its tags and its settings for each part in `.github/simulations.json`, and push a branch called `simulate/<anything>`. Each part has a job of its own, up to 20 at once, and
+`gh run view` or the summary of the run has the figures. `node .github/scripts/simulate.mjs plan` checks the list first.
+
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `PORT` | `8080` | Port to listen on |

@@ -1,0 +1,5 @@
+[
+  { "name": "race-normal-2", "run": "TestTheRace", "tags": "balance", "env": { "RACE_PLAYERS": "2", "RACE_START": "with", "RACE_LENGTH": "normal", "RACE_GAMES": 100 } },
+  { "name": "race-normal-4", "run": "TestTheRace", "tags": "balance", "env": { "RACE_PLAYERS": "4", "RACE_START": "with", "RACE_LENGTH": "normal", "RACE_GAMES": 100 } },
+  { "name": "bots-are-balanced", "run": "TestBotGamesAreBalanced" }
+]
