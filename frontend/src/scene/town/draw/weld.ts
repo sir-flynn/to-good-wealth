@@ -1,4 +1,3 @@
-import { BufferAttribute, BufferGeometry, Sphere, Vector3 } from 'three'
 import { PARTS, type Bag, type Part } from '../kit/bag'
 
 /** Numbers to a metre in the stored corners. A town's mesh is made smaller by as much. */
@@ -53,15 +52,3 @@ export function weld(bags: readonly Bag[]): Welded {
 }
 
 export const bytesOf = ({ position, normal, ink, uv, info, index }: Welded) => [position, normal, ink, uv, info, index].reduce((sum, { byteLength }) => sum + byteLength, 0)
-
-export function geometryOf({ position, normal, ink, uv, info, index }: Welded) {
-  const geometry = new BufferGeometry()
-  geometry.setAttribute('position', new BufferAttribute(position, 4))
-  geometry.setAttribute('normal', new BufferAttribute(normal, 4, true))
-  geometry.setAttribute('ink', new BufferAttribute(ink, 4, true))
-  geometry.setAttribute('uv', new BufferAttribute(uv, 2))
-  geometry.setAttribute('info', new BufferAttribute(info, 4))
-  geometry.setIndex(new BufferAttribute(index, 1))
-  geometry.boundingSphere = new Sphere(new Vector3(0, 8 * FINE, 0), 78 * FINE)
-  return geometry
-}

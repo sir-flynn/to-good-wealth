@@ -10,7 +10,7 @@ import { awning, sign } from '../kit/shop'
 import { bench, car, crates, flagpole, lampPost, person, table } from '../kit/things'
 import { hedge, tree } from '../kit/trees'
 import { garden } from './yard'
-import { home, wallOf, type Draw, type Stand } from './stand'
+import { endOf, home, wallOf, type Draw, type Stand } from './stand'
 
 const patchOf = ({ r, style }: Stand, x0: number, x1: number, z0: number, z1: number) => ({ x0, x1, z0, z1, r, style })
 const SLATE = ink(K.slate, '#5a5168')
@@ -282,7 +282,6 @@ export const fireStation: Draw = (bag, stand) => {
     person(bag, half - 1.1, 0.35, '#c98a6a', 0, 5.4)
   })
   tower(bag, wide / 2 - 1.7, -2, 1.45, high + 5, wall, { cap: COPPER, capKind: 'pyramid', foot, clocks: true })
-  bag.box([wide / 2 - 1.9, wide / 2 - 1.5], [3, high + 1], [-0.5, -0.42], plain('#d9c48a'), '')
   flagpole(bag, x - half + 0.6, top - 1.4, -back / 2, 4.6, colour, 1.8)
   if (deep - back > 1.6) garden(bag, patchOf(stand, -wide / 2 + 0.2, wide / 2 - 0.2, -deep + 0.1, -back - 0.3), { open: true })
   return { x, front: 0, wide: half * 2, deep: back, eaves: high, top }
@@ -440,9 +439,9 @@ export const dockWarehouse: Draw = (bag, stand) => {
 
 /** The Plain Bill: presses behind the glass, a giant envelope over the door and a pillar box. */
 export const printWorks: Draw = (bag, stand, says) => {
-  const { wide, deep, colour, r, party } = stand
+  const { wide, deep, colour, r } = stand
   const own = Math.min(wide, 8.6)
-  const side = party[0] ? -1 : party[1] ? 1 : -1
+  const side = endOf(stand)
   const x = (side * (wide - own)) / 2
   const body = home(bag, stand, { floors: 3, wall: ink(K.brick, '#b98a72'), ...says, wide: own, word: 'THE PLAIN BILL', shop: { inside: OPENING.workshop, awning: false } }, { x, windows: OPENING.arched, form: 'mansard', deep: Math.min(deep, 8), bays: false, balcony: false })
   bag.at(x, 0, 0, 0, () => {

@@ -1,4 +1,4 @@
-import { cardTitles } from './cards'
+import { buildingFor, cardTitles } from './cards'
 import { chance, pick } from './chance'
 import { CHARACTERS, describeTown, type Character } from './describe'
 import type { PublicHolding, PublicTown } from './publicTown'
@@ -24,3 +24,15 @@ export const manyTowns = (count: number) =>
     const { character, before } = randomTown(seed)
     return JSON.stringify(describeTown(chance(seed, 'game'), character, before))
   }))
+
+/** The most there could be to draw: every block full of the larger deals, all done up, with gifts in every garden and builders on three. */
+export function fullTown(seed: number): PublicTown {
+  const large = cardTitles.filter((name) => buildingFor({ name, class: '', kind: 'property' }).deal !== 'small')
+  return {
+    goodLife: true, children: 3, stakes: ['ritz', 'chapel', 'bay', 'moor'],
+    holdings: Array.from({ length: 12 }, (_, plot): PublicHolding => ({
+      plot, name: pick(large, seed, 'large', plot), kind: 'property', class: 'flat', level: 2, stage: (plot % 3) as 0 | 1 | 2, runDown: plot % 5 === 4,
+      works: plot % 4 === 1 ? { cheap: false, stopped: false } : null, garden: ['gnome', 'arch', 'fountain'],
+    })),
+  }
+}

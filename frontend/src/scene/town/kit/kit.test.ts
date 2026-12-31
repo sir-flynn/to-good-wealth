@@ -1,8 +1,9 @@
+import { Color } from 'three'
 import { describe, expect, it } from 'vitest'
 import { CHARACTERS } from '../describe'
-import { FINE, bytesOf, geometryOf, weld } from '../draw/weld'
-import { drawHeights, drawPaints } from '../draw/fromAbove'
-import { SPAN } from '../draw/surface'
+import { SPAN, drawHeights, drawPaints } from '../draw/fromAbove'
+import { geometryOf } from '../draw/handOver'
+import { FINE, bytesOf, weld } from '../draw/weld'
 import { LANDMARKS, landmark } from '../landmarks'
 import type { Plan } from '../plans/plan'
 import { styleOf } from '../styles'
@@ -10,8 +11,8 @@ import { ON_PLOT } from '../works'
 import { Bag } from './bag'
 import { dice } from './dice'
 import { FORMS, house } from './house'
-import { K, OPENING, bulb, ink, plain } from './inks'
-import { fromLine, inside, noise } from './sums'
+import { BLOOMS, COATS, K, OPENING, bulb, colour, ink, plain } from './inks'
+import { cutUp, fromLine, inside, noise } from './sums'
 import { tree, type Tree } from './trees'
 
 describe('dice', () => {
@@ -170,4 +171,30 @@ it('draws every landmark, one for a name it does not know, and every work that s
     expect(bag.positions.every(Number.isFinite), name).toBe(true)
   }
   expect(OPENING.sash).toBe(0)
+})
+
+it('knows a colour as three.js does, without needing three.js', () => {
+  for (const hex of [...BLOOMS, ...COATS, '#000000', '#FFFFFF', '#0a0b0c']) {
+    const { r, g, b } = new Color(hex)
+    colour(hex).forEach((v, i) => expect(v, hex).toBeCloseTo([r, g, b][i], 6))
+  }
+})
+
+describe('cutting a shape into triangles', () => {
+  const area = (shape: readonly (readonly [number, number])[]) => shape.reduce((sum, [x, z], i) => { const [u, v] = shape[(i + 1) % shape.length]; return sum + x * v - u * z }, 0) / 2
+  const shapes: Record<string, [number, number][]> = {
+    square: [[0, 0], [4, 0], [4, 4], [0, 4]],
+    'square with a corner on a side, and one twice': [[0, 0], [2, 0], [4, 0], [4, 4], [4, 4], [0, 4]],
+    'bay cut out of it': [[0, 0], [4, 0], [4, 4], [3, 4], [2, 1], [1, 4], [0, 4]],
+    stairs: [[0, 0], [4, 0], [4, 1], [3, 1], [3, 2], [2, 2], [2, 3], [1, 3], [1, 4], [0, 4]],
+    'two pieces that a line joins': [[0, 0], [1, 0], [1, 4], [0, 4], [0, 3], [0.5, 3], [0.5, 1], [0, 1]],
+  }
+  it.each(Object.entries(shapes))('covers a %s once, whichever way round it is given', (_, shape) => {
+    for (const each of [shape, [...shape].reverse()]) {
+      const parts = cutUp(each).map((corners) => area(corners.map((i) => each[i])))
+      expect(parts.every((part) => part * area(each) > 0)).toBe(true)
+      expect(parts.reduce((sum, part) => sum + part, 0)).toBeCloseTo(area(each), 6)
+    }
+  })
+  it('makes nothing of a line', () => { expect(cutUp([[0, 0], [1, 0], [2, 0]])).toEqual([]) })
 })

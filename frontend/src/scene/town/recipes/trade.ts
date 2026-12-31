@@ -9,11 +9,9 @@ import { bench, bucket, car, crates, parasol, person, strung, table, washing } f
 import { hedge, tree } from '../kit/trees'
 import type { Word } from '../kit/words'
 import { court, garden } from './yard'
-import { home, wallOf, type Body, type Draw, type Stand } from './stand'
+import { endOf, home, wallOf, type Body, type Draw, type Stand } from './stand'
 
 const patchOf = ({ r, style }: Stand, x0: number, x1: number, z0: number, z1: number) => ({ x0, x1, z0, z1, r, style })
-/** Which end of its ground a building stands at: against a neighbour if it has one, and otherwise either. */
-const endOf = ({ party, r }: Stand) => (party[0] ? -1 : party[1] ? 1 : r.chance(0.5) ? -1 : 1)
 
 /** Fills whatever is left beside a building `own` metres wide that stands at one end. */
 function beside(stand: Stand, own: number, side: number, draw: (x0: number, x1: number) => void) {

@@ -140,17 +140,16 @@ export const TELLS: Record<string, Says> = {
   'Eight-bed student house': { floors: 4, tell: (bag, { r }, b) => { bag.lathe(b.x + 1.3, 0.7, [[0.3, 0.8], [0.34, 1.12], [0.3, 1.12], [0, 0.9]], plain('#b8b0c0'), 10); bag.rod([b.x + 1.6, 1.05, 0.7], [b.x + 2.2, 1.1, 0.7], 0.05, 0.05, IRON, 4); bag.box([b.x + 0.7, b.x + 1.9], [0.7, 0.8], [0.3, 1.1], WOOD); for (const u of [0.8, 1.8]) bag.rod([b.x + u, 0, 0.7], [b.x + u, 0.7, 0.7], 0.05, 0.05, TIMBER, 4); steam(bag, b.x + 1.3, 1.3, 0.7, r, 0.5) } },
   'House miles from campus': { tell: (bag, { wide }, b) => { const x = b.x > 0 ? -wide / 2 + 1.9 : wide / 2 - 1.9; busStop(bag, x, 0.5); bag.rod([x - 0.7, 0.62, 0.35], [x + 0.35, 0.62, 0.35], 0.2, 0.22, plain('#5f7a9a'), 7); bag.blob([x + 0.62, 0.68, 0.35], [0.15, 0.15, 0.15], plain('#c99a80'), undefined, 0, 1) } },
   'Halls by the university': { tell: (bag, _, b) => { for (const x of [-1.2, 1.2]) person(bag, x * 2, 1.2, x > 0 ? '#c0503f' : '#46617f', -x) ; bicycle(bag, b.x + 3.4, 1, 0.1, '#e7a04f') } },
-  'Student rooms over a bakery': { wall: ink(K.brick, '#c0937a'), tell: (bag, { wide, colour, r }) => {
+  'Student rooms over a bakery': { wall: ink(K.brick, '#d9b48a'), word: 'BAKER', shop: {}, tell: (bag, { wide, deep, taller, r }) => {
     for (const s of [-1, 1]) {
-      const x = s * (wide / 2 - 1.6)
-      pane(bag, (u, v) => [x + u, 0.35 + v, 0.13], 2.4, 2.1, s < 0 ? OPENING.cafe : OPENING.workshop, '#4a3a55', x)
-      bag.box([x - 1.35, x + 1.35], [2.55, 3.1], [0, 0.22], plain(colour), '')
-      sign(bag, { long: 2.6, at: (u, y, out = 0) => [x - 1.3 + u, y, 0.22 + out] }, 1.3, 2.57, 2.3, 0.5, 'BAKER', colour, 0.02)
-      bag.glow(x, 1.4, 5, 1.1)
+      const x = s * (wide / 2 - 5)
       for (let k = 0; k < 3; k++) { bag.box([x - 0.9, x + 0.9], [0.35 + k * 0.45, 0.4 + k * 0.45], [0.7, 1.2], WOOD, ''); for (let i = 0; i < 4; i++) bag.blob([x - 0.65 + i * 0.44, 0.52 + k * 0.45, 0.95], [0.19, 0.12, 0.17], plain('#c98a4a'), r, 0.1, 0) }
+      bag.glow(x, 1.4, 5, 1.1)
     }
+    // the ovens start at three in the morning
+    steam(bag, wide / 2 - 4.2, 5.8 + Math.min(2, taller) * 2.7 + 5.4, -4.6, r, 1.2)
+    for (let i = 0; i < 2; i++) bag.lathe(-wide / 2 + 3.9 + i * 0.7, -deep + 4, [[0.3, 0], [0.34, 0.8], [0, 0.85]], plain('#e9dfd0'), 8)
   } },
-  // by the sea and in the country
   'Harbour cottage': { house: { storey: 2.75 }, tell: (bag, _, b) => { barrel(bag, right(b) - 0.4, b.front + 0.5); for (let i = 0; i < 3; i++) bag.lathe(left(b) + 0.5 + i * 0.1, b.front + 0.6, [[0.36 - i * 0.04, i * 0.14], [0.4 - i * 0.04, 0.07 + i * 0.14], [0.36 - i * 0.04, 0.14 + i * 0.14]], plain('#d9c4a0'), 10); bag.box([left(b) + 0.4, left(b) + 1], [2.05, 2.1], [b.front + 0.02, b.front + 0.4], WOOD, '') } },
   'Clifftop cottage': { wall: ink(K.plaster, '#f4ece8'), tell: (bag, { wide }, b) => { fence(bag, [-wide / 2, 0.9], [wide * 0.08, 0.9], PALE, 'pickets', 0.9); fence(bag, [wide * 0.08 + 2, 0.9], [wide / 2, 0.9], PALE, 'pickets', 0.9); bird(bag, b.x, b.top, b.front - 3, 0.6, '#efe9ee') } },
   'Converted barn': { tell: (bag, { wide }, b) => { const x = free(b, wide); fence(bag, [x - 1, 0.5], [x + 1, 0.5], WOOD, 'rails', 1.1); cow(bag, x - 0.2, -1, 0.4) } },

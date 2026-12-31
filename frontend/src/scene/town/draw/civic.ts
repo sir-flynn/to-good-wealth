@@ -7,7 +7,7 @@ import { dice, type Dice } from '../kit/dice'
 import { house } from '../kit/house'
 import { BLOOMS, COATS, GILT, IRON, K, OPENING, PALE, STONE, TIMBER, bulb, ink, plain } from '../kit/inks'
 import { hall, steps } from '../kit/masonry'
-import { opening, pot, sidesOf, slab } from '../kit/openings'
+import { opening, pot, slab } from '../kit/openings'
 import { awning, sign } from '../kit/shop'
 import { barrel, bench, bicycle, crates, flagpole, lampPost, person, strung, washing } from '../kit/things'
 import { SPREAD, tree } from '../kit/trees'
@@ -62,14 +62,16 @@ export function drawOffice(bag: Bag, lot: Lot, stakes: number, style: Style, col
     opening(bag, sides.front, half * 0.86, 0.5, half * 1.3, 2, OPENING.shop, '#4a3a55', 0.12)
     opening(bag, sides.front, half * 1.72, 0.02, 0.95, 2.4, OPENING.door, colour, 0.12)
     slab(bag, sides.front, 0.1, half * 2 - 0.1, 2.62, 3.24, 0, 0.26, plain(colour))
-    sign(bag, sides.front, half, 2.66, Math.min(3.9, half * 1.8), 0.54, 'TRAVEL', colour, 0.28)
+    // a glass porch comes with the fourth hotel. It stands over the door alone, clear of the name and of the keys
+    const porch = stakes > 3 ? half * 1.42 : half * 2
+    sign(bag, sides.front, porch / 2, 2.66, Math.min(3.9, porch * 0.9), 0.54, 'TRAVEL', colour, 0.28)
     for (let i = 0; i < Math.min(4, stakes); i++) {
       const s = half * 0.86 + (i - (Math.min(4, stakes) - 1) / 2) * 0.72
       bag.blob(sides.front.at(s, 2.02, 0.2), [0.15, 0.15, 0.05], GILT, undefined, 0, 1)
       bag.rod(sides.front.at(s, 1.95, 0.2), sides.front.at(s, 1.2, 0.2), 0.05, 0.05, GILT)
       bag.quad(sides.front.at(s, 1.2, 0.2), sides.front.at(s + 0.2, 1.2, 0.2), sides.front.at(s + 0.2, 1.34, 0.2), sides.front.at(s, 1.34, 0.2), GILT)
     }
-    awning(bag, sides.front, 0.2, half * 1.5, 2.6, colour, 1.2)
+    awning(bag, sides.front, 0.2, Math.min(porch, half * 1.5) - 0.1, 2.6, colour, 0.8)
     bag.glow(0, 1, 5, 1)
     if (stakes > 2) {
       bag.lathe(0, -back / 2, [[0.5, top - 0.5], [0.2, top + 0.2]], PALE, 8)
@@ -77,10 +79,11 @@ export function drawOffice(bag: Bag, lot: Lot, stakes: number, style: Style, col
       bag.lathe(0, -back / 2, [[1.22, top + 1.18], [1.22, top + 1.32]], GILT, 16)
     }
     if (stakes > 3) {
-      // a glass hall at the side, with luggage going in
-      const side = sidesOf(-half, half, 0, 1.6).front
-      bag.quad([-half, 3.3, -0.3], [half, 3.3, -0.3], [half, 2.9, 1.7], [-half, 2.9, 1.7], ink(K.glasshouse, '#efe4e2'))
-      for (const s of [0.1, half * 2 - 0.1]) slab(bag, side, s - 0.08, s + 0.08, 0, 2.95, -0.1, 0.05, PALE)
+      const [a, b] = [-half + porch + 0.05, half + 0.15]
+      const glass = ink(K.glasshouse, '#efe4e2')
+      bag.quad([a, 2.9, 1.7], [b, 2.9, 1.7], [b, 3.6, -0.3], [a, 3.6, -0.3], glass)
+      bag.quad([b, 0, 1.6], [b, 0, -0.3], [b, 3.5, -0.3], [b, 2.9, 1.6], glass)
+      for (const x of [a + 0.08, b - 0.08]) bag.box([x - 0.08, x + 0.08], [0, 2.95], [1.5, 1.66], PALE, 'tb')
       for (let i = 0; i < 4; i++) bag.box([-half + 0.4 + i * 0.62, -half + 0.9 + i * 0.62], [0, 0.45 + (i % 2) * 0.25], [1.1, 1.4], plain(['#8a5a48', '#5f7a9a', '#d9a058', '#4f7a63'][i]))
     }
     pot(bag, half + 0.1, 0.3, '#d3435a')
@@ -137,7 +140,8 @@ export function streetEnds(plan: Plan, here: (from: Rank) => boolean): { at: Spo
 
 /** Streets with steps in them, lamps, trees, stalls, people and boats: whatever the town has grown to. */
 export function drawStreets(bag: Bag, plan: Plan, town: Town, colour: string, style: Style) {
-  const r = dice(chance(town.look, 'streets'))
+  // each thing has dice of its own, so that a street the town has grown changes nothing that was there
+  const own = (what: string, i = 0) => dice(chance(town.look, what, i))
   const reached = RANKS.indexOf(town.rank)
   const here = (from: Rank) => RANKS.indexOf(from) <= reached
   const ground = (x: number, z: number) => plan.ground(x, z)
@@ -156,6 +160,7 @@ export function drawStreets(bag: Bag, plan: Plan, town: Town, colour: string, st
   }
   const ends = streetEnds(plan, here)
   for (const { at: [x, z], turn } of ends) bag.at(x, ground(x, z), z, turn, () => {
+    const r = own('end', Math.round(x * 100 + z))
     bag.lathe(0, 0, [[1.35, -0.4], [1.35, 0.42], [1.1, 0.42], [1.05, 0.3]], STONE, 12)
     bag.lathe(0, 0, [[1.08, 0.3], [0, 0.4]], ink(K.flowers, r.pick(BLOOMS), 2), 12)
     tree(bag, 0, 0.3, 0, style.trees.includes('blossom') ? 'blossom' : 'round', 4.2, r)
@@ -173,14 +178,16 @@ export function drawStreets(bag: Bag, plan: Plan, town: Town, colour: string, st
       if (long > 3 && long < 13) strung(bag, [a[0], ground(...a) + 3.5, a[1]], [b[0], ground(...b) + 3.5, b[1]], 'lamps')
     })
   }
-  for (const { at: [x, z], room } of plan.trees) {
+  for (const [i, { at: [x, z], room }] of plan.trees.entries()) {
+    const r = own('tree', i)
     const kind = r.chance(0.2) ? 'bush' : r.pick(style.trees)
     const size = Math.min({ bush: 1.7, round: 5.4, blossom: 4.8, poplar: 9, cypress: 8, pine: 8.4, umbrella: 6.4, fruit: 3.8 }[kind], (room * 1.15) / SPREAD[kind]) * r.between(0.82, 1.12)
     tree(bag, x, ground(x, z) - 0.06, z, kind, size, r)
   }
-  if (reached > 0) for (const [i, [x, z]] of plan.stalls.entries()) if (i < 2 + reached * 2) bag.at(x, ground(x, z), z, r.between(-0.3, 0.3), () => stall(bag, r))
+  if (reached > 0) for (const [i, [x, z]] of plan.stalls.entries()) if (i < 2 + reached * 2) bag.at(x, ground(x, z), z, own('stall turn', i).between(-0.3, 0.3), () => stall(bag, own('stall', i)))
 
   // people, on whatever is walked upon
+  const r = own('people')
   const walks = plan.streets.filter(({ from, kind }) => here(from) && kind !== 'steps').map(({ line, wide }) => ({ way: along(line), wide }))
   const count = [6, 16, 28, 40][reached]
   for (let i = 0; i < count && walks.length; i++) {
@@ -205,7 +212,7 @@ export function drawStreets(bag: Bag, plan: Plan, town: Town, colour: string, st
     })
     bag.glow(0.8, 0.8, 5, 0.8)
     bench(bag, -2.4, 0.4, 0.2)
-    if (reached > 1) crates(bag, -3.8, 0, r, 3)
+    if (reached > 1) crates(bag, -3.8, 0, own('crates'), 3)
   })
 }
 /** The style a town is built in. */

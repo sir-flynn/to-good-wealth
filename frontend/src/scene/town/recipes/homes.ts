@@ -3,12 +3,12 @@ import { BLOOMS, IRON, K, OPENING, PALE, STONE, TIMBER, WOOD, bulb, ink, plain, 
 import { hall, steps, tower } from '../kit/masonry'
 import { balcony, opening, pot, sidesOf, slab } from '../kit/openings'
 import { chimney } from '../kit/roofs'
-import { sign } from '../kit/shop'
+import { awning, sign } from '../kit/shop'
 import { bench, fence, flagpole, lampPost, person } from '../kit/things'
 import { hedge, tree } from '../kit/trees'
 import { house } from '../kit/house'
 import { court, garden } from './yard'
-import { MOST_FLOORS, home, wallOf, type Body, type Draw, type Stand } from './stand'
+import { MOST_FLOORS, endOf, home, wallOf, type Body, type Draw, type Stand } from './stand'
 
 const patchOf = ({ r, style }: Stand, x0: number, x1: number, z0: number, z1: number) => ({ x0, x1, z0, z1, r, style })
 
@@ -65,7 +65,7 @@ export const garageMews: Draw = (bag, stand, says) => {
 export const flat: Draw = (bag, stand, says) => {
   const { wide, deep } = stand
   const own = says.wide ?? Math.min(wide, 6.4)
-  const side = stand.party[0] ? -1 : stand.party[1] ? 1 : stand.r.chance(0.5) ? -1 : 1
+  const side = endOf(stand)
   const x = (side * (wide - own)) / 2
   const body = home(bag, stand, { ...says, floors: says.floors ?? 3, wide: own }, { x, porch: true })
   if (wide - own > 1.2) garden(bag, patchOf(stand, side < 0 ? x + own / 2 + 0.2 : -wide / 2 + 0.1, side < 0 ? wide / 2 - 0.1 : x - own / 2 - 0.2, -Math.min(deep, 7.6), -0.4))
@@ -80,9 +80,9 @@ export const flatOverShop: Draw = (bag, stand, says) => {
 
 /** One of a terrace, with its own bit of wall and a gate. */
 export const terraceHouse: Draw = (bag, stand, says) => {
-  const { wide, deep, r } = stand
+  const { wide, deep } = stand
   const own = says.wide ?? Math.min(wide, 5.4)
-  const side = stand.party[0] ? -1 : stand.party[1] ? 1 : r.chance(0.5) ? -1 : 1
+  const side = endOf(stand)
   const x = (side * (wide - own)) / 2
   const body = home(bag, stand, { ...says, floors: says.floors ?? 2, wide: own }, { x })
   if (wide - own > 1.2) garden(bag, patchOf(stand, side < 0 ? x + own / 2 + 0.2 : -wide / 2 + 0.1, side < 0 ? wide / 2 - 0.1 : x - own / 2 - 0.2, -Math.min(deep, 7), -0.4))
@@ -94,7 +94,7 @@ export const terraceHouse: Draw = (bag, stand, says) => {
 export const terraceRow: Draw = (bag, stand, says) => {
   const { wide, deep, r, style, colour, foot, taller, party, building } = stand
   const round = (says.count ?? 3) > 6
-  const n = round ? 5 : Math.max(2, Math.min(says.count ?? 3, Math.floor(wide / 3.4)))
+  const n = round ? 6 : Math.max(2, Math.min(says.count ?? 3, Math.floor(wide / 3.4)))
   const each = wide / n
   const doors = r.shuffle([colour, ...['#3f6b80', '#8a4f48', '#d9a058', '#4f7a63', '#7a5f86', '#c98a6a']])
   let body: Body | null = null
@@ -105,12 +105,12 @@ export const terraceRow: Draw = (bag, stand, says) => {
     let size = { eaves: 0, top: 0 }
     const x = -wide / 2 + each * (i + 0.5)
     bag.at(x, 0, 0, 0, () => {
-      size = house(bag, { ...own, wide: each + 0.04, deep: Math.min(deep, like.deep), storey: like.storey, floors, wall: wallOf(stand, says), door: round ? doors[i % doors.length] : colour, party: [i > 0 || party[0], i < n - 1 || party[1]], foot, dim: building.runDown, every: 1.9, ...says.house }, r)
+      size = house(bag, { ...own, wide: each + 0.04, deep: Math.min(deep, like.deep), storey: like.storey, floors, wall: wallOf(stand, says), door: round ? doors[i % doors.length] : colour, party: [i > 0 || party[0], i < n - 1 || party[1]], foot, dim: building.runDown, every: round ? 1.2 : 1.9, ...says.house }, r)
     })
     if (!body || size.top > body.top) body = { x, front: 0, wide: each, deep: like.deep, ...size }
   }
-  // the rest of a street of twelve goes round behind, looking the other way
-  if (round) for (let i = 0; i < 4; i++) bag.at(-wide / 2 + (wide / 4) * (i + 0.5), 0, -deep, Math.PI, () => { house(bag, { ...style.house(r), wide: wide / 4 + 0.04, deep: Math.max(3, deep - like.deep - 1.4), floors: 2 + Math.min(2, taller), wall: wallOf(stand, says), door: doors[(i + 5) % doors.length], party: [i > 0, i < 3], foot }, r) })
+  // the other half of a street of twelve stands behind, looking the other way
+  if (round) for (let i = 0; i < n; i++) bag.at(-wide / 2 + each * (i + 0.5), 0, -deep, Math.PI, () => { house(bag, { ...style.house(r), wide: each + 0.04, every: 1.2, deep: Math.max(3, deep - like.deep - 1.4), floors: 2 + Math.min(2, taller), wall: wallOf(stand, says), door: doors[(i + 3) % doors.length], party: [i > 0, i < n - 1], foot }, r) })
   else if (deep - like.deep > 1.6) for (let i = 0; i < n; i++) garden(bag, patchOf(stand, -wide / 2 + each * i + 0.2, -wide / 2 + each * (i + 1) - 0.2, -deep + 0.1, -like.deep - 0.3), { open: true })
   return { ...body!, x: 0, wide }
 }
@@ -206,9 +206,9 @@ export const chalet: Draw = (bag, stand) => {
 }
 
 export const cottage: Draw = (bag, stand, says) => {
-  const { wide, deep, r } = stand
+  const { wide, deep } = stand
   const own = Math.min(says.wide ?? 7.4, wide * 0.66)
-  const side = stand.party[0] ? -1 : stand.party[1] ? 1 : r.chance(0.5) ? -1 : 1
+  const side = endOf(stand)
   const x = (side * (wide - own)) / 2
   const body = home(bag, stand, { floors: 1, form: 'eaves', ...says, wide: own }, { x, z: -0.8, deep: 6, dormers: own > 5.6 ? 2 : 1, porch: true, boxes: 0.8, knee: 0.6, ...says.house })
   garden(bag, patchOf(stand, side < 0 ? x + own / 2 + 0.2 : -wide / 2 + 0.1, side < 0 ? wide / 2 - 0.1 : x - own / 2 - 0.2, -Math.min(deep, 8.4), -0.3))
@@ -237,7 +237,7 @@ export const barn: Draw = (bag, stand, says) => {
   const { wide, deep, colour, foot, taller, building } = stand
   const [half, back] = [Math.min(4.6, wide / 2 - 0.3), Math.min(deep, 7.4)]
   const wall = wallOf(stand, { wall: says.wall ?? ink(K.boards, '#a6584a', 0.26, 1) })
-  const x = -(wide / 2 - half) * (stand.party[1] ? -1 : 1)
+  const x = endOf(stand) * (wide / 2 - half)
   let top = 0
   bag.at(x, 0, 0, 0, () => {
     const made = hall(bag, { x0: -half, x1: half, z0: -back, z1: 0, high: 4.4 + taller * 1.6, wall, roof: ink(K.tile, '#a95a42'), foot, gable: 'side', pitch: 0.95 })
@@ -260,14 +260,14 @@ export const barn: Draw = (bag, stand, says) => {
 export const studentHouse: Draw = (bag, stand, says) => {
   const { wide, deep } = stand
   const own = Math.min(wide, says.wide ?? 7.4)
-  const x = ((stand.party[1] ? 1 : -1) * (wide - own)) / 2
+  const x = (endOf(stand) * (wide - own)) / 2
   const body = home(bag, stand, { floors: 3, ...says, wide: own }, { x, bays: true, boxes: 0, porch: true, dormers: 2 })
   fence(bag, [x - own / 2, 0.5], [x - 1.1, 0.5], stand.style.stone, 'wall', 0.6)
   if (wide - own > 1.4) court(bag, patchOf(stand, x < 0 ? x + own / 2 + 0.2 : -wide / 2 + 0.1, x < 0 ? wide / 2 - 0.1 : x - own / 2 - 0.2, -Math.min(deep, 7), 0))
   return body
 }
 
-/** Ranges of rooms round a lawn, with a tower over the gate. */
+/** Ranges of rooms round a lawn. In front is a tower over the gate or, when there is a shop to it, a long low shop with an oven behind. */
 export const quad: Draw = (bag, stand, says) => {
   const { wide, deep, colour, foot, r, taller, building } = stand
   const wall = wallOf(stand, { wall: says.wall ?? ink(K.brick, r.pick(['#b57f6c', '#c0937a'])) })
@@ -278,22 +278,34 @@ export const quad: Draw = (bag, stand, says) => {
   const range = 3.2
   const back = hall(bag, { x0: -half, x1: half, z0: -deep, z1: -deep + range, high, wall, roof, foot, gable: 'side', pitch: 0.95, info: info(wide, 3) })
   for (const s of [-1, 1]) hall(bag, { x0: s < 0 ? -half : half - range, x1: s < 0 ? -half + range : half, z0: -deep + range - 0.2, z1: 0, high, wall, roof, foot, gable: 'front', pitch: 0.95, info: info(deep - range, s + 9) })
-  fence(bag, [-half + range, -0.4], [-1.9, -0.4], wall, 'wall', 1.5)
-  fence(bag, [1.9, -0.4], [half - range, -0.4], wall, 'wall', 1.5)
-  tower(bag, 0, -1.5, 1.75, high + 2.6, wall, { cap: roof, capKind: 'dome', foot })
-  opening(bag, { long: 4, at: (s, y, out = 0) => [-2 + s, y, 0.25 + out] }, 2, 0, 2.2, 3.1, OPENING.arched, colour, 0.1)
+  if (says.shop) {
+    const across = half - range
+    const { sides } = hall(bag, { x0: -across, x1: across, z0: -4.4, z1: -0.3, high: 3.5, wall: ink(K.plaster, '#f0dcc0'), roof: ink(K.tile, '#a95a42'), foot, gable: 'side', pitch: 0.6 })
+    for (const s of [0.22, 0.78]) opening(bag, sides.front, across * 2 * s, 0.5, across * 0.72, 2, OPENING.cafe, '#efe4e2', 0.08)
+    opening(bag, sides.front, across, 0.02, 1.2, 2.4, OPENING.door, colour, 0.08)
+    awning(bag, sides.front, 0.2, across * 2 - 0.2, 2.75, colour, 1.3)
+    sign(bag, sides.front, across, 2.86, 3.6, 0.6, says.word ?? 'BAKER', colour, 0.3)
+    bag.lathe(across - 1, -4.6, [[0.75, 0], [0.55, high + 4.4], [0.72, high + 4.5], [0.7, high + 4.9], [0, high + 4.8]], ink(K.brick, '#96564c'), 10)
+    bag.shadeRound(across - 1, -4.6, 0.7, high + 4.8)
+  } else {
+    fence(bag, [-half + range, -0.4], [-1.9, -0.4], wall, 'wall', 1.5)
+    fence(bag, [1.9, -0.4], [half - range, -0.4], wall, 'wall', 1.5)
+    tower(bag, 0, -1.5, 1.75, high + 2.6, wall, { cap: roof, capKind: 'dome', foot })
+    opening(bag, { long: 4, at: (s, y, out = 0) => [-2 + s, y, 0.25 + out] }, 2, 0, 2.2, 3.1, OPENING.arched, colour, 0.1)
+  }
   bag.paint('lawn', [[-half + range + 0.4, -deep + range + 0.4], [half - range - 0.4, -deep + range + 0.4], [half - range - 0.4, -3.6], [-half + range + 0.4, -3.6]])
   tree(bag, -half + range + 1.6, 0, -deep + range + 1.9, 'round', 4, r)
   tree(bag, half - range - 1.6, 0, -deep + range + 1.9, 'round', 4.4, r)
   bag.glow(0, 1, 7, 0.9)
   bag.glow(0, -4, 6, 0.6)
+  if (says.shop) return { x: 0, front: -0.3, wide: (half - range) * 2, deep: 4.1, eaves: 3.5, top: 4.8 }
   return { x: 0, front: 0, wide: 3.5, deep: 3.5, eaves: high + 2.6, top: Math.max(back.top, high + 7) }
 }
 
 export const guestHouse: Draw = (bag, stand, says) => {
   const { wide, deep, colour } = stand
   const own = Math.min(wide, says.wide ?? 8.4)
-  const x = ((stand.party[1] ? 1 : -1) * (wide - own)) / 2
+  const x = (endOf(stand) * (wide - own)) / 2
   const body = home(bag, stand, { floors: 3, ...says, wide: own }, { x, bays: !says.wall, boxes: 0.6, porch: true, bands: true, dormers: 3, ...says.house })
   bag.at(x + own / 2 - 0.5, 0, 1, 0, () => {
     bag.rod([0, 0, 0], [0, 3, 0], 0.07, 0.06, IRON)
@@ -326,7 +338,7 @@ export const grandGuestHouse: Draw = (bag, stand, says) => {
 export const mansionBlock: Draw = (bag, stand, says) => {
   const { wide, deep, r } = stand
   const own = Math.min(wide, says.wide ?? 9.2)
-  const x = ((stand.party[1] ? 1 : -1) * (wide - own)) / 2
+  const x = (endOf(stand) * (wide - own)) / 2
   const wall = wallOf(stand, { wall: says.wall ?? (r.chance(0.6) ? ink(K.brick, r.pick(['#b57f6c', '#a87567', '#c0937a'])) : stand.style.wall(r)) })
   const body = home(bag, stand, { floors: 4, ...says, wide: own, wall }, { x, deep: Math.min(deep, 8.6), form: says.form ?? r.pick(['mansard', 'hip', 'mansard']), heads: true, bands: true, bays: false, balcony: true, dormers: 3, porch: true, ...says.house })
   for (const s of [-0.9, 0.9]) lampPost(bag, x + s * (own / 2 - 0.4), 0, 0.9, 2.6)

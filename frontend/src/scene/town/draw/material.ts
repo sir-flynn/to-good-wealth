@@ -1,5 +1,7 @@
 import { DoubleSide, MeshStandardMaterial, Vector3, type DataTexture } from 'three'
-import { COLOUR, HELP, SHADE, SPAN } from './surface'
+import { SPAN } from './fromAbove'
+import { patched } from './patched'
+import { COLOUR, HELP, SHADE } from './surface'
 import { wordSheet } from './words'
 
 export interface TownLight {
@@ -28,25 +30,27 @@ export function townMaterial({ map, paint, steps }: { map: DataTexture; paint: D
   }
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, light)
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', `#include <common>
-attribute vec4 info;attribute vec4 ink;uniform float uClock;${HEAD}`)
-      .replace('#include <begin_vertex>', `vec3 transformed=position;
+    shader.vertexShader = patched(shader.vertexShader, [
+      ['#include <common>', `#include <common>
+attribute vec4 info;attribute vec4 ink;uniform float uClock;${HEAD}`],
+      ['#include <begin_vertex>', `vec3 transformed=position;
 vL=position/256.;vNL=normal;vQ=uv/128.;vD=vec4(info.xyz/256.,info.w/64.);vInk=vec4(ink.rgb*ink.rgb,ink.w);
 float made=floor(ink.w*255.+.5);
 if(made<.5&&vD.w>.5)vL.y+=sin(uClock*1.1+vD.z)*.09;
 if(abs(made-12.)<.5&&vD.w>.5){float k=min(1.,vQ.x*.5);vL+=normal*sin(uClock*2.6-vQ.x*1.5+vD.z)*k*.3*vD.w;}
-transformed=vL*256.;`)
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>
+transformed=vL*256.;`],
+    ])
+    shader.fragmentShader = patched(shader.fragmentShader, [
+      ['#include <common>', `#include <common>
 uniform sampler2D uMap,uPaint,uWords;uniform vec3 uSun;uniform float uClock,uLamps;${HEAD}
-vec3 tGlow;float tRough;float tShade;float tAo;float tFar;float tPane=0.;${HELP}`)
-      .replace('#include <color_fragment>', COLOUR)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=tRough;')
-      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+vec3 tGlow;float tRough;float tShade;float tAo;float tFar;float tPane=0.;${HELP}`],
+      ['#include <color_fragment>', COLOUR],
+      ['#include <roughnessmap_fragment>', 'float roughnessFactor=tRough;'],
+      ['#include <lights_fragment_end>', `#include <lights_fragment_end>
 ${SHADE}
-reflectedLight.directDiffuse*=mix(.16,1.,tShade);reflectedLight.directSpecular*=tShade;reflectedLight.indirectDiffuse*=tAo;reflectedLight.indirectSpecular*=tAo*tAo;`)
-      .replace('vec3 totalSpecular', 'totalEmissiveRadiance+=tGlow;\nvec3 totalSpecular')
+reflectedLight.directDiffuse*=mix(.16,1.,tShade);reflectedLight.directSpecular*=tShade;reflectedLight.indirectDiffuse*=tAo;reflectedLight.indirectSpecular*=tAo*tAo;`],
+      ['vec3 totalSpecular', 'totalEmissiveRadiance+=tGlow;\nvec3 totalSpecular'],
+    ])
   }
   material.customProgramCacheKey = () => 'town'
   return { material, light }

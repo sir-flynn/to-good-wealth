@@ -1,9 +1,6 @@
 import { K, OPENING } from '../kit/inks'
+import { SPAN, TALL } from './fromAbove'
 import { SIGN_ROWS } from './words'
-
-/** The side in metres of the square that the pictures from above cover, and the height that full brightness stands for. */
-export const SPAN = 136
-export const TALL = 56
 
 export const HELP = `
 float h1(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}

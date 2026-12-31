@@ -10,6 +10,7 @@ import { ON_LINE, ON_PLOT } from '../works'
 import { RANKS, type Rank } from '../weights'
 import { garden } from '../recipes/yard'
 import { drawBlock } from './block'
+import { drawNeighbours } from './neighbours'
 import { drawFolk, drawHome, drawOffice, drawStreets, onLot, townStyle } from './civic'
 import { drawHeights, drawPaints, type Sheet } from './fromAbove'
 import { weld, type Welded } from './weld'
@@ -28,7 +29,11 @@ export interface Detail {
 }
 export interface DrawnTown { mesh: Welded; heights: Sheet; paints: Sheet; triangles: number }
 
-/** The bags a town is made of: its land, what everybody shares, and then its twelve blocks in order. */
+/**
+ * The bags a town is made of: its land, what everybody shares, its twelve blocks in order, and then the neighbours on each of those twelve.
+ * Buying something changes its own block's two bags. When that gives the town a new rank, the shared bag and the neighbours change too, but
+ * no other block: nothing that anybody owns ever moves because of something else.
+ */
 export function bagsOf(town: Town, plan: Plan, colour: string, { least, step }: Pick<Detail, 'least' | 'step'>) {
   const style = townStyle(town)
   const reached = RANKS.indexOf(town.rank)
@@ -53,12 +58,12 @@ export function bagsOf(town: Town, plan: Plan, colour: string, { least, step }: 
     if (here(from)) drawFolk(shared, lot, { style, colour, floors: (style.low ? 1 : 2) + Math.min(2, reached - 1), look: chance(town.look, 'folk', i) })
   })
   drawStreets(shared, plan, town, colour, style)
-  const blocks = town.blocks.map((block) => {
+  const each = (draw: typeof drawNeighbours) => town.blocks.map((block) => {
     const bag = new Bag(least)
-    drawBlock(bag, block, { lot: plan.blocks[block.at], style, colour, rank: town.rank })
+    draw(bag, block, { lot: plan.blocks[block.at], style, colour, rank: town.rank })
     return bag
   })
-  return [land, shared, ...blocks]
+  return [land, shared, ...each(drawBlock), ...each(drawNeighbours)]
 }
 
 export function drawTown(town: Town, plan: Plan, colour: string, detail: Detail): DrawnTown {

@@ -1,9 +1,8 @@
-import { ShapeUtils, Vector2 } from 'three'
 import type { Plan } from '../plans/plan'
 import type { Bag } from './bag'
 import type { Dice } from './dice'
 import { K, ink, plain, tint, type Ink } from './inks'
-import { clamp, inside, mix, noise, type Spot } from './sums'
+import { clamp, cutUp, inside, mix, noise, type Spot } from './sums'
 
 type Rgb = readonly [number, number, number]
 const between = (a: Rgb, b: Rgb, t: number): Rgb => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)]
@@ -79,10 +78,8 @@ export function layLand(bag: Bag, plan: Plan, { step, colour, stone, rocks }: { 
         }
         const piece = within(line, x, z, step)
         if (piece.length < 3) continue
-        const flat = piece.map(([u, v]) => new Vector2(u, -v))
-        const turned = ShapeUtils.isClockWise(flat)
-        if (turned) { flat.reverse(); piece.reverse() }
-        for (const [a, b, c] of ShapeUtils.triangulateShape(flat, [])) bag.face(corner(...piece[a]), corner(...piece[b]), corner(...piece[c]))
+        if (round > 0) piece.reverse() // to be seen from above
+        for (const [a, b, c] of cutUp(piece)) bag.face(corner(...piece[a]), corner(...piece[b]), corner(...piece[c]))
       }
     }
 

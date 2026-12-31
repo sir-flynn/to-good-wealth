@@ -32,6 +32,36 @@ export function inside(polygon: readonly Spot[], x: number, z: number) {
   return within
 }
 
+/** Whether a point lies in the triangle a, b, c, or on its edge. These run anticlockwise when z is taken as up. */
+const within = ([ax, az]: Spot, [bx, bz]: Spot, [cx, cz]: Spot, [x, z]: Spot) =>
+  (bx - ax) * (z - az) - (bz - az) * (x - ax) >= 0 && (cx - bx) * (z - bz) - (cz - bz) * (x - bx) >= 0 && (ax - cx) * (z - cz) - (az - cz) * (x - cx) >= 0
+
+/** Cuts a shape into triangles, a corner at a time. Each is three places in the shape's own list, in its own order. */
+export function cutUp(shape: readonly Spot[]): [number, number, number][] {
+  const turn = (a: number, b: number, c: number) => (shape[b][0] - shape[a][0]) * (shape[c][1] - shape[a][1]) - (shape[b][1] - shape[a][1]) * (shape[c][0] - shape[a][0])
+  let area = 0
+  shape.forEach(([x, z], i) => { const [u, v] = shape[(i + 1) % shape.length]; area += x * v - u * z })
+  const way = Math.sign(area)
+  const left = shape.map((_, i) => i)
+  const made: [number, number, number][] = []
+  while (left.length > 2) {
+    const n = left.length
+    const around = (i: number) => [left[(i + n - 1) % n], left[i], left[(i + 1) % n]] as [number, number, number]
+    const flat = left.findIndex((_, i) => Math.abs(turn(...around(i))) < 1e-9)
+    if (flat >= 0) { left.splice(flat, 1); continue }
+    const ear = left.findIndex((_, i) => {
+      const [a, b, c] = around(i)
+      if (turn(a, b, c) * way <= 0) return false
+      const [p, q] = way > 0 ? [shape[a], shape[c]] : [shape[c], shape[a]]
+      return !left.some((k) => k !== a && k !== b && k !== c && within(p, shape[b], q, shape[k]))
+    })
+    if (ear < 0) break
+    made.push(around(ear))
+    left.splice(ear, 1)
+  }
+  return made
+}
+
 /** How far a point is from a line of points. */
 export function fromLine(line: readonly Spot[], x: number, z: number) {
   let least = Infinity

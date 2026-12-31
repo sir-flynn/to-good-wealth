@@ -1,10 +1,10 @@
 import { AgXToneMapping, Group, MathUtils, Mesh, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three'
 import { composeFinish } from '../../../src/scene/effects/composeFinish'
 import type { Character } from '../../../src/scene/town/describe'
-import { textureOf } from '../../../src/scene/town/draw/fromAbove'
+import { geometryOf, textureOf } from '../../../src/scene/town/draw/handOver'
 import { townMaterial } from '../../../src/scene/town/draw/material'
 import { drawTown, type Detail, type DrawnTown } from '../../../src/scene/town/draw/town'
-import { FINE, bytesOf, geometryOf } from '../../../src/scene/town/draw/weld'
+import { FINE, bytesOf } from '../../../src/scene/town/draw/weld'
 import { planNamed } from '../../../src/scene/town/plans'
 import { raiseBoard } from 'virtual:board'
 import { drawCards, plotAt } from './cards'
@@ -23,7 +23,7 @@ export interface Job {
   /** The playing board beside them, if the tool was given one. */
   board?: boolean
 }
-declare global { interface Window { stand: (job: Job) => Promise<unknown>; look: (view: View, width: number, height: number) => unknown; ready: boolean } }
+declare global { interface Window { stand: (job: Job) => Promise<unknown>; look: (view: View, width: number, height: number) => unknown; time: (frames: number) => Promise<unknown>; ready: boolean } }
 
 const gl = new WebGLRenderer({ antialias: false, preserveDrawingBuffer: true })
 Object.assign(gl, { toneMapping: AgXToneMapping, toneMappingExposure: 1.8 })
@@ -88,5 +88,28 @@ window.look = async ({ at, azimuth, elevation, distance, fov = 40 }, width, heig
     finish.composer.render()
   }
   return gl.getContext().getError()
+}
+/** How long the graphics card takes over what was last looked at, with the towns and without: the middle of many frames, in thousandths of a second. */
+window.time = async (frames) => {
+  const card = gl.getContext() as WebGL2RenderingContext
+  const timer = card.getExtension('EXT_disjoint_timer_query_webgl2')
+  if (!timer) return 'this card cannot say'
+  const middle = async (shown: boolean) => {
+    standing.visible = shown
+    const took: number[] = []
+    for (let i = 0; i < frames; i++) {
+      const query = card.createQuery()
+      card.beginQuery(timer.TIME_ELAPSED_EXT, query)
+      finish.composer.render()
+      card.endQuery(timer.TIME_ELAPSED_EXT)
+      while (!card.getQueryParameter(query, card.QUERY_RESULT_AVAILABLE)) await new Promise((done) => setTimeout(done, 2))
+      if (!card.getParameter(timer.GPU_DISJOINT_EXT)) took.push(card.getQueryParameter(query, card.QUERY_RESULT) / 1e6)
+      card.deleteQuery(query)
+    }
+    standing.visible = true
+    return +took.sort((a, b) => a - b)[took.length >> 1]?.toFixed(2)
+  }
+  await middle(true) // the first frames are never typical
+  return { with: await middle(true), without: await middle(false), calls: gl.info.render.calls }
 }
 void sky.then(() => { window.ready = true })

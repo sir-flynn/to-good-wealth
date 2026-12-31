@@ -7,6 +7,9 @@ const unit = ([x, y, z]: Point): Point => {
   return [x / long, y / long, z / long]
 }
 
+/** For a small lamp, which is only ever a point of light: eight faces do. */
+export const SPARK: Ball = { points: [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], faces: [[0, 2, 4], [4, 2, 1], [1, 2, 5], [5, 2, 0], [4, 3, 0], [1, 3, 4], [5, 3, 1], [0, 3, 5]] }
+
 /** A ball of twenty faces, or of four times as many for each step finer. */
 export function ball(fine: number): Ball {
   if (balls[fine]) return balls[fine]

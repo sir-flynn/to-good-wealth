@@ -255,7 +255,10 @@ const tramway: OnLine = (bag, { plan, work, r }) => {
   const off = front.z > stop.z ? 2.9 : -2.9
   const spot = way.point(way.long * 0.62, off)
   bag.at(spot.x, plan.ground(spot.x, spot.z), spot.z, Math.atan2(stop.x - spot.x, stop.z - spot.z), () => {
-    for (const x of [-1.5, 1.5]) bag.rod([x, 0, -0.5], [x, 2.6, -0.5], 0.07, 0.06, IRON)
+    // glass at the back and at both ends, so that its roof is seen to stand on something from any distance
+    const glass = ink(K.glasshouse, '#5f8a7c')
+    bag.quad([-1.7, 0, -0.62], [1.7, 0, -0.62], [1.7, 2.6, -0.62], [-1.7, 2.6, -0.62], glass)
+    for (const x of [-1.7, 1.7]) { bag.quad([x, 0, 0.3], [x, 0, -0.62], [x, 2.6, -0.62], [x, 2.6, 0.3], glass); bag.rod([x, 0, 0.3], [x, 2.6, 0.3], 0.12, 0.12, IRON) }
     bag.box([-1.9, 1.9], [2.6, 2.74], [-0.9, 0.7], plain('#5f8a7c'), '')
     bag.box([-1.6, 1.6], [2.3, 2.62], [-0.5, -0.4], bulb(1.2, '#ffcf94'), '')
     bench(bag, 0, -0.35, 0, 2.4)

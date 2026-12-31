@@ -84,7 +84,7 @@ export const GROUNDS: Record<Ground, (bag: Bag, patch: Patch) => void> = {
     tree(bag, x1 - 4, 0, z0 + 1.2, 'round', 4.4, r)
   },
   allotment(bag, { x0, x1, z0, z1, r }) {
-    const n = Math.max(3, Math.floor((x1 - x0 - 3.4) / 2.2))
+    const n = Math.max(2, Math.floor((x1 - x0 - 3.4) / 2.2))
     for (let i = 0; i < n; i++) {
       const x = x0 + 0.7 + i * 2.2
       bag.paint('earth', [[x, z0 + 1], [x + 1.6, z0 + 1], [x + 1.6, z1 - 1], [x, z1 - 1]])
@@ -111,7 +111,7 @@ export const GROUNDS: Record<Ground, (bag: Bag, patch: Patch) => void> = {
     const hulls = ['#3f6b80', '#a6483e', '#d9a058', '#4f7a63']
     bag.at(x0 + 3, 0.75, (z0 + z1) / 2 + 0.4, 0.15, () => { boat(bag, 'fishing', r.pick(hulls), 1, 0); for (const z of [-2.2, 1.6]) bag.box([-1.5, 1.5], [-0.75, -0.35], [z - 0.15, z + 0.15], WOOD) })
     bag.shade(x0 + 1.6, x0 + 4.4, z0 + 1.6, z1 - 0.8, 1.9)
-    for (let i = 0; i < 2; i++) bag.at(cx + 2 + i * 2.6, 0.35, z1 - 3 + (i % 2), -0.3 + i * 0.5, () => boat(bag, 'row', r.pick(hulls), 1, 0))
+    for (let i = 0; i < (x1 - x0 > 10 ? 2 : 1); i++) bag.at(cx + 2 + i * 2.6, 0.35, z1 - 3 + (i % 2), -0.3 + i * 0.5, () => boat(bag, 'row', r.pick(hulls), 1, 0))
     // an open shed with ribs of a new boat in it
     const [a, b] = [cx + 0.6, x1 - 0.3]
     for (const x of [a, (a + b) / 2, b]) bag.rod([x, 0, z0 + 3.4], [x, 2.7, z0 + 3.4], 0.09, 0.09, TIMBER)

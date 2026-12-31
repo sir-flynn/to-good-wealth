@@ -1,5 +1,3 @@
-import { Color } from 'three'
-
 /** What a surface is made of, as the towns' shader knows it. */
 export const K = {
   plain: 0, plaster: 1, brick: 2, stone: 3, slate: 4, tile: 5, boards: 6, window: 7, ground: 8, leaf: 9, bulb: 10, sign: 11, cloth: 12,
@@ -13,12 +11,12 @@ export const OPENING = { sash: 0, casement: 1, shop: 2, door: 3, arched: 4, cafe
 export interface Ink { kind: number; rgb: readonly [number, number, number]; info: readonly [number, number, number, number] }
 
 const known = new Map<string, readonly [number, number, number]>()
-const pen = new Color()
+/** A colour of six letters as amounts of light, which is what three.js makes of it too. */
 export function colour(hex: string) {
   let rgb = known.get(hex)
   if (!rgb) {
-    pen.set(hex)
-    known.set(hex, (rgb = [pen.r, pen.g, pen.b]))
+    const light = (at: number) => { const v = parseInt(hex.slice(at, at + 2), 16) / 255; return v < 0.04045 ? v * 0.0773993808 : (v * 0.9478672986 + 0.0521327014) ** 2.4 }
+    known.set(hex, (rgb = [light(1), light(3), light(5)]))
   }
   return rgb
 }

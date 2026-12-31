@@ -1,8 +1,10 @@
-import { DataTexture, LinearFilter, LinearMipmapLinearFilter, RGBAFormat } from 'three'
 import type { Bag } from '../kit/bag'
 import { clamp, inside, mix, type Spot } from '../kit/sums'
 import type { Plan } from '../plans/plan'
-import { SPAN, TALL } from './surface'
+
+/** The side in metres of the square that these pictures cover, and the height that full brightness stands for. */
+export const SPAN = 136
+export const TALL = 56
 
 /** A picture of the town from above, in four channels. */
 export interface Sheet { size: number; data: Uint8Array }
@@ -99,10 +101,4 @@ export function drawPaints(size: number, plan: Plan, bags: readonly Bag[], built
   })
   for (const bag of bags) for (const { kind, edge } of bag.paints) area(edge, CHANNEL[kind])
   return made
-}
-
-export function textureOf({ size, data }: Sheet) {
-  const texture = new DataTexture(data, size, size, RGBAFormat)
-  Object.assign(texture, { generateMipmaps: true, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter, anisotropy: 8, needsUpdate: true })
-  return texture
 }

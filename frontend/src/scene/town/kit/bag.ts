@@ -1,5 +1,5 @@
 import { K, type Ink } from './inks'
-import { ball } from './ball'
+import { SPARK, ball } from './ball'
 import { dice, type Dice } from './dice'
 import type { Spot } from './sums'
 
@@ -171,7 +171,7 @@ export class Bag {
   blob([x, y, z]: Point, [rx, ry, rz]: Point, by: Ink, given?: Dice, rough = 0, fine = 1) {
     const big = Math.max(rx, ry, rz)
     if (!this.shows(big * (by.kind === K.bulb ? 8 : 2))) return
-    const { points, faces } = ball(this.least > 0.3 || big < this.least * 4 ? 0 : fine)
+    const { points, faces } = by.kind === K.bulb && big < 0.2 ? SPARK : ball(this.least > 0.3 || big < this.least * 4 ? 0 : fine)
     const first = this.kinds.length
     const [px, py, pz] = this.place([x, y, z])
     const luck = given ? dice(Math.round(px * 991 + py * 577 + pz * 313)) : () => 0.5

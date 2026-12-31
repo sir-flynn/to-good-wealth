@@ -47,7 +47,11 @@ describe.each(plans)('%s', (name, plan) => {
     expect(plan.trees.length).toBeGreaterThan(40)
   })
   it('keeps to its island, ten units by seven and a bit', () => {
-    for (const { line } of plan.shores) for (const [x, z] of line) expect(Math.hypot(x / 62, z / 47)).toBeLessThan(1.25)
+    for (const { line } of plan.shores) for (const [x, z] of line) {
+      expect(Math.abs(x)).toBeLessThan(62)
+      expect(Math.abs(z)).toBeLessThan(47)
+      expect(Math.hypot(x / 62, z / 47)).toBeLessThan(1.16)
+    }
   })
   it('stands every plot on dry land', () => {
     for (const lot of lots(plan)) for (const [x, z] of corners(lot)) expect(plan.shores.some(({ line }) => [[0, 0], [0.6, 0], [-0.6, 0], [0, 0.6], [0, -0.6]].some(([u, v]) => inside(line, x + u, z + v))), `${x.toFixed(1)}, ${z.toFixed(1)}`).toBe(true)

@@ -24,7 +24,11 @@ export interface Stand {
   most?: number
   /** Which sides it shares with the house next door: left, right. */
   party: readonly [boolean, boolean]
+  /** Which end of its ground it stands at, if that is settled: -1 left, 1 right. Neighbours come beside it there. */
+  lean?: -1 | 1
 }
+/** The end of its ground that a building stands at. */
+export const endOf = ({ lean, r }: Stand) => lean ?? (r.chance(0.5) ? -1 : 1)
 
 /** The main part of what was built: its middle and its size, for whatever is put on it or against it afterwards. */
 export interface Body { x: number; front: number; wide: number; deep: number; eaves: number; top: number; flat?: boolean }
