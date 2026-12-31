@@ -30,21 +30,22 @@ export function Fire({ sculpture, geometry, lamps }: FireProps) {
   return line ? <Flames line={line} geometry={geometry} lamps={lamps} /> : null
 }
 
-function createFire(fire: Preset['fire'], line: FireLine) {
+function createFire(fire: Preset['fire'], line: FireLine, lights: boolean) {
   const burn: IUniform<number> = { value: 0 }
   const { lamps, sparks } = EXTRAS[fire]
   return {
     burn,
     flames: createFlameMaterial(fire, line, burn),
-    light: lamps > 0 ? createFirelightMaterial(lamps, line, burn) : null,
+    light: lights && lamps > 0 ? createFirelightMaterial(lamps, line, burn) : null,
     sparks: sparks > 0 ? { geometry: createSparkGeometry(sparks, line), material: createSparkMaterial(line, burn) } : null,
   }
 }
 
-function Flames({ line, geometry, lamps }: { line: FireLine; geometry: ModelGeometry; lamps: number }) {
+/** One fire. Without a sculpture to light it is only its flames and sparks, for a place that knows its firelight already. */
+export function Flames({ line, geometry, lamps }: { line: FireLine; geometry?: ModelGeometry; lamps: number }) {
   const { fire } = useQuality()
   const group = useRef<Group>(null)
-  const made = useMemo(() => createFire(fire, line), [fire, line])
+  const made = useMemo(() => createFire(fire, line, Boolean(geometry)), [fire, line, geometry])
   const ready = usePrepared(group, made)
   useEffect(() => () => {
     made.flames.dispose()
@@ -59,7 +60,7 @@ function Flames({ line, geometry, lamps }: { line: FireLine; geometry: ModelGeom
   const { at: [x, y, z], length, height, depth } = line
   return (
     <group ref={group} visible={false}>
-      {made.light && <mesh geometry={geometry.solid} material={made.light} renderOrder={-1} dispose={null} />}
+      {made.light && geometry && <mesh geometry={geometry.solid} material={made.light} renderOrder={-1} dispose={null} />}
       {/* after the glass of the house, which is behind them from every side they are seen from */}
       <mesh material={made.flames} position={[x, y + height / 2, z]} renderOrder={1}>
         <boxGeometry args={[length, height, depth]} />

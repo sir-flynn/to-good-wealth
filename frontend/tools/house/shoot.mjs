@@ -37,10 +37,10 @@ try {
   failed.catch(() => {})
   page.on('console', (message) => { if (['error', 'warning'].includes(message.type()) && !/GPU stall|THREE.Clock|parallel_shader|404/.test(message.text())) console.error(message.text().slice(0, 1500)) })
   await page.goto(new URL('tools/house/index.html', server.resolvedUrls.local[0]).href)
-  await page.waitForFunction(() => window.picture)
+  await page.waitForFunction(() => window.house)
   for (const level of values.levels.split(',')) for (const hour of values.hours.split(',')) for (const view of views) {
     const began = Date.now()
-    const { picture, triangles, calls } = await Promise.race([failed, page.evaluate((wanted) => window.picture(wanted), { view, level, hour, width, height, quality: Number(values.quality) })])
+    const { picture, triangles, calls } = await Promise.race([failed, page.evaluate((wanted) => window.house(wanted), { view, level, hour, width, height, quality: Number(values.quality) })])
     const file = Buffer.from(picture.split(',')[1], 'base64')
     writeFileSync(join(out, `${view}-${hour}-${level}${width === 1366 ? '' : `-${values.size}`}.jpg`), file)
     console.log(`${view} ${hour} ${level}: ${triangles.toLocaleString('en-GB')} triangles in ${calls} calls, ${Math.round(file.length / 1024)} KB, ${((Date.now() - began) / 1000).toFixed(1)} s`)

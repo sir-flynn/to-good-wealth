@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { DAY_MS, timeOfDay } from '../../src/environment/clock'
 import { environmentSeed } from '../../src/environment/useEnvironment'
 import { Environment } from '../../src/environment/Environment'
+import { makingOf, roomsFor } from '../../src/models/house/rooms/roomsFor'
 import { Board } from '../../src/scene/board/Board'
 import { FOV } from '../../src/scene/camera/framing'
 import { nextTask } from '../../src/scene/compile'
@@ -24,7 +25,7 @@ export const HOURS = { day: 0.26, dusk: 0.64, late: 0.9 }
 
 export interface Wanted { view: string; level: Level; hour: keyof typeof HOURS; width: number; height: number; quality?: number }
 export interface Drawn { picture: string; triangles: number; calls: number }
-declare global { interface Window { picture: (wanted: Wanted) => Promise<Drawn>; houseReady?: (near: boolean) => Promise<void> } }
+declare global { interface Window { house: (wanted: Wanted) => Promise<Drawn> } }
 
 extend(THREE as never)
 // the hour is chosen by moving this page's clock, and nothing else in it changes
@@ -59,7 +60,7 @@ function Drawn({ drawn }: { drawn: () => void }) {
   return null
 }
 
-window.picture = async ({ view, level, hour: when, width, height, quality = 0.9 }) => {
+window.house = async ({ view, level, hour: when, width, height, quality = 0.9 }) => {
   hour = HOURS[when]
   await fetchFinish(PRESETS[level])
   useSettings.setState({ sky: 'cycle', weather: false, reducedMotion: false, drawnQuality: level })
@@ -77,7 +78,9 @@ window.picture = async ({ view, level, hour: when, width, height, quality = 0.9 
   await new Promise<void>((drawn) => { store = root.render(<Stage drawn={drawn} />) })
   const { camera, scene, gl } = store.getState()
   while (!scene.environment) await nextTask() // the sky's light map takes a few tasks to make
-  await window.houseReady?.(near)
+  const making = makingOf(PRESETS[level])
+  await Promise.all([roomsFor(making, 'rooms'), near && roomsFor(making, 'close')])
+  for (let i = 0; i < 3; i++) await nextTask() // until they have been given to the scene
   const { eye, at, shiftX, shiftY, fov = FOV } = standFor(view, width, height)
   const eyes = camera as THREE.PerspectiveCamera
   Object.assign(eyes, { fov, near: 0.1, far: 3000, aspect: width / height })

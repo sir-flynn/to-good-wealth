@@ -14,21 +14,37 @@ interface Room {
   back: number
   front: number
   bays: number
+  /** Which of them, from the left, has its door open. */
+  open: number
 }
 
 const ROOMS: Room[] = [
-  { x: [-2.6, 2.3], floor: 0.34, height: 1.04, back: BACK, front: -2.35, bays: 6 },
-  { x: [3.0, 5.7], floor: 0.34, height: 1.04, back: BACK, front: -2.1, bays: 3 },
-  { x: [-5.3, 1.9], floor: 1.62, height: 0.92, back: -4.4, front: -1.55, bays: 9 },
+  { x: [-2.6, 2.3], floor: 0.34, height: 1.04, back: BACK, front: -2.35, bays: 6, open: 3 },
+  { x: [3.0, 5.7], floor: 0.34, height: 1.04, back: BACK, front: -2.1, bays: 3, open: 1 },
+  { x: [-5.3, 1.9], floor: 1.62, height: 0.92, back: -4.4, front: -1.55, bays: 9, open: 3 },
 ]
 
-function room(solid: Sculptor, glass: Sculptor, { x, floor, height, back, front, bays }: Room): void {
+/** Where the stairs go up through the first floor, and the edges of that floor. */
+const WELL = { x: [-0.35, 0.86], z: [-4.36, -3.6] } as const
+
+/** A floor left open over the stairs, as four pieces round them. */
+function round([x0, x1]: Span, back: number, front: number): { x: Span; z: Span }[] {
+  const [[left, right], [deep, edge]] = [WELL.x, WELL.z]
+  const pieces: { x: Span; z: Span }[] = [{ x: [x0, x1], z: [edge, front] }, { x: [x0, left], z: [deep, edge] }, { x: [right, x1], z: [deep, edge] }]
+  return back < deep ? [...pieces, { x: [x0, x1], z: [back, deep] }] : pieces
+}
+
+function room(solid: Sculptor, glass: Sculptor, { x, floor, height, back, front, bays, open }: Room): void {
   const top = floor + height
   const [x0, x1] = x
   box(solid, x, [floor, top], [back, back + 0.06], P.warmWall, { glow: P.WALL_WASH })
-  box(solid, x, [top - 0.03, top], [back, front], P.warmCeiling)
-  box(solid, x, [floor, floor + 0.02], [back, front], P.warmFloor)
-  box(glass, x, [floor, top], [front - 0.006, front + 0.006], P.plaster)
+  // rooms/ lines all of this a moment later
+  const whole = [{ x, z: [back, front] as Span }]
+  for (const part of floor < 1 && x0 < 0 ? round(x, back, front) : whole) box(solid, part.x, [top - 0.03, top], part.z, P.warmCeiling)
+  for (const part of floor > 1 ? round(x, back, front) : whole) box(solid, part.x, [floor, floor + 0.02], part.z, P.warmFloor)
+  // the door that stands open leaves half its bay clear
+  const wide = (x1 - x0) / bays
+  for (const pane of [[x0, x0 + open * wide], [x0 + (open + 0.55) * wide, x1]] as const) box(glass, pane, [floor, top], [front - 0.006, front + 0.006], P.plaster)
   for (const side of x) box(glass, [side - 0.006, side + 0.006], [floor, top], [back, front], P.plaster)
   for (let i = 0; i <= bays; i++) {
     const at = x0 + ((x1 - x0) * i) / bays
@@ -45,8 +61,9 @@ export function houseShell(solid: Sculptor, glass: Sculptor, detail: Detail): vo
   for (const each of ROOMS) room(solid, glass, each)
 
   // first floor slab, main roof, wing roof: thin pale planes over timber soffits
-  put([-5.7, 2.35], [1.4, 1.62], [-4.7, -1.15], P.plaster)
-  put([-5.64, 2.3], [1.385, 1.402], [-4.66, -1.21], P.timberDeck)
+  for (const part of round([-5.7, 2.35], -4.7, -1.15)) put(part.x, [1.4, 1.62], part.z, P.plaster, { bevel: 0 })
+  put([-5.64, 2.3], [1.385, 1.402], [-2.36, -1.21], P.timberDeck)
+  put([-5.64, -2.62], [1.385, 1.402], [-4.66, -2.36], P.timberDeck)
   put([-6.15, 2.35], [2.54, 2.68], [-4.9, -0.72], P.plaster)
   put([-6.09, 2.3], [2.525, 2.542], [-4.86, -0.78], P.timberDeck)
   put([2.2, 6.5], [1.4, 1.54], [-4.9, -1.25], P.plaster)
