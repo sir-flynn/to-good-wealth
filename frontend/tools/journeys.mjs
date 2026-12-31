@@ -373,6 +373,7 @@ const PARTS = {
 
     const calm = await sitDown(browser, url, { settings: { journeys: false }, reducedMotion: 'reduce', viewport: SIZES.laptop })
     const { page } = calm
+    calm.wait() // or the real game would play on over the one that is shown here
     await button(calm, 'Look round the world').focus()
     await page.keyboard.press('Enter')
     await pictures(calm, 'list')
