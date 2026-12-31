@@ -487,7 +487,9 @@ func TestTheListsArePaddedWithNothing(t *testing.T) {
 	}
 	equal(t, "one of each, and the unlucky one", titles(c.best()), "ace")
 	equal(t, "one of a kind", titles(c.worst()), "h")
-	equal(t, "too few", c.sumUp().Score == nil && c.sumUp().Luck == "", true)
+	few := (&choices{judged: c.judged[:enoughChoices-1]}).sumUp()
+	equal(t, "too few", few.Score == nil && few.Luck == "", true)
+	equal(t, "just enough", (&choices{judged: c.judged[:enoughChoices]}).sumUp().Score != nil, true)
 	c.judged = append(c.judged, judged{kind: choiceHaggle, stake: 0.2, lost: 1}, judged{kind: choiceHaggle, stake: 0.2})
 	r := c.sumUp()
 	want := 100 - 100*(0.12+0.18+0.5+0.2)/5.0

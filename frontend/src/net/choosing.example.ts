@@ -5,7 +5,7 @@ export const choosingExample: Choosing = {
   id: '3f9c1a7be2045d68',
   score: 74,
   judged: 17,
-  enough: 10,
+  enough: 8,
   kinds: [
     { kind: 'deal', judged: 8, stake: 610, lost: 120 },
     { kind: 'haggle', judged: 5, stake: 140, lost: 48 },
@@ -31,7 +31,7 @@ export const choosingExample: Choosing = {
 export const tooFewExample: Choosing = {
   id: '81d0c4f6a92e7b35',
   judged: 3,
-  enough: 10,
+  enough: 8,
   kinds: [{ kind: 'deal', judged: 3, stake: 170, lost: 0 }],
   best: [{ kind: 'deal', round: 2, title: 'Hot drinks round', chose: 'You bought it.', mark: 'good', paid: true, words: 'Good decision, and it paid.' }],
   worst: [],
