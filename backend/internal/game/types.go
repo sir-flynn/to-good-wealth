@@ -1609,6 +1609,7 @@ type State struct {
 	// What everybody's towns are drawn from, so that every page draws the same ones. It is new for each game, comes from the room and never
 	// from the dice, and nothing in the rules looks at it. Missing in the lobby.
 	TownSeed uint32 `json:"townSeed,omitempty"`
+	Streets  int    `json:"streets,omitempty"` // how many were dealt at the start, whoever has left since. Missing in the lobby
 
 	Happenings []Happening `json:"happenings"` // the last few, newest last
 	Suits      []Suit      `json:"suits"`      // those open, and the last few that were

@@ -3,6 +3,7 @@ import { CHARACTERS, describeTown, type Block, type Town } from '../describe'
 import { fullTown, randomTown } from '../fixtures'
 import type { PublicHolding } from '../publicTown'
 import type { Plan } from '../plans/plan'
+import { fetchAll } from '../fetched'
 import { planNamed } from '../plans'
 import { styleOf } from '../styles'
 import { TALLEST, type Rank } from '../weights'
@@ -21,7 +22,10 @@ const holding = (plot: number, name: string, more: Partial<PublicHolding> = {}):
 const metropolis = (character: Town['character'], seed: number) => describeTown(seed, character, fullTown(seed))
 const names = CHARACTERS.flatMap((character) => [1, 2].map((plan) => [character, `${character}-${plan}`] as const))
 const plans = new Map<string, Plan>()
-beforeAll(async () => { for (const [, name] of names) plans.set(name, await planNamed(name)) })
+beforeAll(async () => {
+  await fetchAll()
+  for (const [, name] of names) plans.set(name, await planNamed(name))
+})
 const colours = (bag: Bag) => new Set(Array.from({ length: bag.kinds.length }, (_, i) => bag.colours.slice(i * 3, i * 3 + 3).map((v) => v.toFixed(4)).join()))
 
 describe('what a town costs to draw', () => {

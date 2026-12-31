@@ -147,6 +147,7 @@ func (p *Player) freePlot() *int {
 
 // dealStreets gives everybody their side of the board, in the order they play.
 func (g *Game) dealStreets() {
+	g.state.Streets = len(g.state.Players)
 	for i, p := range g.state.Players {
 		p.Street = &i
 	}

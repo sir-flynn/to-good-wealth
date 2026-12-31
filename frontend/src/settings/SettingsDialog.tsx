@@ -7,6 +7,7 @@ import { TurnBar } from '../ui/turn/TurnBar'
 import { NowPlaying } from './NowPlaying'
 import { QualityChoice } from './QualityChoice'
 import { useSettings } from './store'
+import { TownVisits } from './TownVisits'
 import { Switch } from './Switch'
 import { Volume } from './Volume'
 import styles from './Settings.module.css'
@@ -77,6 +78,7 @@ export function SettingsDialog({ inGame, onClose }: { inGame?: boolean; onClose(
               onChange={(on) => set({ reducedMotion: on })}
             />
           </fieldset>
+          <TownVisits />
           <fieldset className={styles.group}>
             <legend>Help</legend>
             <Switch label="Tips for a first game" note={tips ? 'Each comes once, when you need it.' : 'Turn them on to have them all again.'} checked={tips} onChange={setTips} />

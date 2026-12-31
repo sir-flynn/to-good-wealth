@@ -42,6 +42,12 @@ describe('what is celebrated', () => {
 
   it.each(['property', 'business', 'shares'] as const)('lights the space for %s bought', (kind) => expect(saidYes({ kind })).toEqual(['deal']))
 
+  it('leaves what has a building to the town it stands in, and nothing else', () => {
+    const inTown = (patch: Parameters<typeof card>[0]) => occasionsIn(change(table({}, { card: card(patch) }), table({}, { card: card({ ...patch, taken: true }) })), (id) => id === 'me').found.map(({ celebration }) => celebration.kind)
+    expect([inTown({ kind: 'property' }), inTown({ kind: 'business' }), inTown({ kind: 'company', effect: 'grow' })]).toEqual([[], [], []])
+    expect([inTown({ kind: 'shares' }), inTown({ kind: 'venture' }), inTown({ kind: 'company', effect: 'float' })]).toEqual([['deal'], ['deal'], ['bell']])
+  })
+
   it('lights the mark on a venture, and then its stamp', () => {
     const before = table({ ring: 'outer', pos: 1 }, { card: card({ kind: 'venture' }) })
     const after = table({ ring: 'outer', pos: 1, stamps: stamps(1) }, { card: card({ kind: 'venture', taken: true }), outer: outer('me') })

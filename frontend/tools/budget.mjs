@@ -17,11 +17,11 @@ const BOARD = 'src/scene/GameCanvas.tsx'
 export const PARTS = [
   { name: 'The board', from: BOARD, most: BOARD_WAS + 15 * KB },
   { name: 'The world', from: 'src/world/index.ts', most: 120 * KB },
-  { name: 'The towns', from: 'src/scene/town/Towns.tsx', most: 90 * KB },
+  { name: 'The towns', from: ['src/scene/town/Towns.tsx', 'src/scene/town/TownLife.tsx'], most: 90 * KB },
 ]
 
-/** Everything that comes with a part before any of it can run: what it imports, its styles and its workers. */
-function filesOf(manifest, from) {
+/** Everything that comes with a part before any of it can run: what it imports, its styles and its workers. What a worker fetches later is not in it. */
+function filesOf(manifest, ...from) {
   const files = new Set()
   const seen = new Set()
   const walk = (key) => {
@@ -31,7 +31,7 @@ function filesOf(manifest, from) {
     for (const name of [file, ...css, ...assets]) if (/\.(js|css)$/.test(name)) files.add(name)
     imports.forEach(walk)
   }
-  walk(from)
+  from.forEach(walk)
   return files
 }
 
@@ -40,9 +40,11 @@ export function weigh(build, parts = PARTS, source = fileURLToPath(new URL('..',
   const manifest = JSON.parse(readFileSync(join(build, '.vite/manifest.json'), 'utf8'))
   const already = filesOf(manifest, PAGE)
   return parts.flatMap(({ name, from, most }) => {
-    if (!existsSync(join(source, from))) return [] // not made yet
-    if (!manifest[from]?.isDynamicEntry) return [{ name, bytes: 0, most, problem: `${from} is not a download of its own, so it comes with something else` }]
-    const own = [...filesOf(manifest, from)].filter((file) => !already.has(file))
+    const made = [from].flat().filter((file) => existsSync(join(source, file)))
+    if (!made.length) return []
+    const within = made.find((file) => !manifest[file]?.isDynamicEntry)
+    if (within) return [{ name, bytes: 0, most, problem: `${within} is not a download of its own, so it comes with something else` }]
+    const own = [...filesOf(manifest, ...made)].filter((file) => !already.has(file))
     for (const file of own) already.add(file) // the board is there before the world and the towns are asked for
     const bytes = own.reduce((sum, file) => sum + gzipSync(readFileSync(join(build, file)), { level: 9 }).length, 0)
     return [{ name, bytes, most, problem: bytes > most ? `${inKB(bytes - most)} over the limit` : null }]

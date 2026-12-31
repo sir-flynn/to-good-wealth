@@ -1,14 +1,19 @@
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import gifts from '../../../../../backend/internal/game/content/gifts.json'
-import { buildingFor, cardTitles } from '../cards'
+import { type Base, buildingFor, cardTitles } from '../cards'
+import type { Town } from '../describe'
 import { Bag } from '../kit/bag'
 import { dice } from '../kit/dice'
 import { K, OPENING } from '../kit/inks'
 import { styleOf } from '../styles'
+import { fetchAll, GRAND, ON_A_PLOT } from '../fetched'
+import { ON_LINE, ON_PLOT } from '../works'
 import { BASES, drawBuilding, saysOf } from './all'
 import type { Stand } from './stand'
 import { GIFTS, dress } from './state'
 import { TELLS } from './tells'
+
+beforeAll(fetchAll)
 
 const standFor = (deal: string, more: Partial<Stand> = {}): Stand => ({
   r: dice(5), style: styleOf('harbour', 3), colour: '#C0503F', wide: deal === 'small' ? 7.2 : deal === 'big' ? 9.6 : 14.4, deep: 11, foot: 0.4, taller: 0, party: [false, false],
@@ -109,4 +114,22 @@ describe('how a building is getting on', () => {
     expect(ids.filter((id) => !Object.hasOwn(GIFTS, id))).toEqual([])
     for (const id of [...ids, 'something new']) expect(dressed({ ...fine, garden: [id] }), id).toBeGreaterThan(10)
   })
+})
+
+it('knows what is to be fetched for a town, and fetches no more than that', async () => {
+  expect([...ON_A_PLOT].sort()).toEqual(Object.keys(ON_PLOT).sort())
+  expect(Object.keys(ON_LINE).filter((name) => ON_A_PLOT.has(name))).toEqual([])
+  expect(Object.values(GRAND).sort()).toEqual(Object.keys(await import('./grand')).sort())
+
+  vi.resetModules()
+  const afresh = await import('../fetched')
+  const town = (works: string[], ...bases: Base[]) => ({ works, blocks: [{ buildings: bases.map((base) => ({ base })) }] }) as unknown as Town
+  await afresh.fetchFor(town([], 'flat', 'cafe'))
+  expect(afresh.works).toThrow('works')
+  expect(afresh.grand).toThrow('grand')
+  await afresh.fetchFor(town([], 'flat', 'cinema'))
+  expect(afresh.grand()).toHaveProperty('cinema')
+  expect(afresh.works).toThrow('works')
+  await afresh.fetchFor(town(['fish-market']))
+  expect(afresh.works()).toHaveProperty('ON_PLOT')
 })

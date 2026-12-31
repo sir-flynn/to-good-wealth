@@ -162,16 +162,32 @@ func TestAStreetIsDealtInTurnOrderAndKept(t *testing.T) {
 		}
 		return out
 	}
-	if got := streets(); !slices.Equal(got, []int{-1, -1, -1, -1}) {
-		t.Fatalf("in the lobby %v", got)
+	if got := streets(); !slices.Equal(got, []int{-1, -1, -1, -1}) || g.State().Streets != 0 {
+		t.Fatalf("in the lobby %v, of %d", got, g.State().Streets)
 	}
 	must(t, g.Start("p0"))
 	if got := streets(); !slices.Equal(got, []int{0, 1, 2, 3}) {
 		t.Fatalf("at the start %v", got)
 	}
 	g.RemovePlayer(g.state.Players[1].ID)
-	if got := streets(); !slices.Equal(got, []int{0, 2, 3}) {
-		t.Fatalf("somebody moved: %v", got)
+	if got := streets(); !slices.Equal(got, []int{0, 2, 3}) || g.State().Streets != 4 {
+		t.Fatalf("somebody moved: %v, of %d", got, g.State().Streets)
+	}
+	// the last street of all may go too, and a page that is opened now still has to know that there were four
+	g.RemovePlayer(g.state.Players[2].ID)
+	if g.State().Streets != 4 {
+		t.Fatalf("%d streets once the last of them has left", g.State().Streets)
+	}
+	g.openLobby()
+	if got := streets(); !slices.Equal(got, []int{-1, -1}) || g.State().Streets != 0 {
+		t.Fatalf("before a rematch %v, of %d", got, g.State().Streets)
+	}
+	for _, p := range g.state.Players {
+		p.Ready = true
+	}
+	must(t, g.Start(g.state.HostID))
+	if got := streets(); !slices.Equal(got, []int{0, 1}) || g.State().Streets != 2 {
+		t.Fatalf("in a rematch %v, of %d", got, g.State().Streets)
 	}
 }
 

@@ -29,7 +29,8 @@ function put(name, content) {
 /** Random, so that it does not get smaller when squeezed. */
 const write = (name, size) => put(name, randomBytes(size * KB))
 
-function part({ from }, { size, ...rest }) {
+function part(of, { size, ...rest }) {
+  const [from] = [of.from].flat()
   const file = `assets/${from.replaceAll(/\W/g, '-')}.js`
   put(from, '')
   write(file, size)
@@ -66,6 +67,15 @@ it('holds the world and the towns to limits of their own', () => {
   part(world, { size: 125 })
   part(towns, { size: 95 })
   expect(problems()).toEqual([expect.stringMatching(/^The world: .* over/), expect.stringMatching(/^The towns: .* over/)])
+})
+
+it('counts what happens in the towns with the towns', () => {
+  const [first, second] = towns.from
+  part({ from: first }, { size: 60, assets: ['assets/worker.js'] }) // which the board has already
+  part({ from: second }, { size: 25 })
+  expect(problems()).toEqual([])
+  part({ from: second }, { size: 35 })
+  expect(problems()).toEqual([expect.stringMatching(/^The towns: .* over/)])
 })
 
 it('fails when the world is no longer a download of its own', () => {

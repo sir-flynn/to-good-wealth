@@ -1299,6 +1299,7 @@ export interface GameState {
   row?: Row | null // the contract that is open to everybody in The Good Life, or the trouble that came of it. Gone a round after it is over
   world?: World | null // null until the first round after a dream has been bought
   townSeed?: number // a whole number of 32 bits that everybody's towns are drawn from, new for each game. Missing in the lobby
+  streets?: number // how many were dealt at the start, whoever has left since. Missing in the lobby
   happenings?: Happening[] // newest last, capped at 30. The store's `happened` has those that are new to this page
   suits?: Suit[] // those open, and the last few that were
   tickers?: { class: string; name: string; price: number }[] // today's prices of the companies whose shares come on cards

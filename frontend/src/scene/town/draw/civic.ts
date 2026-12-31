@@ -18,6 +18,7 @@ import { garden } from '../recipes/yard'
 import { styleOf, type Style } from '../styles'
 import { RANKS, type Rank } from '../weights'
 import { level } from './block'
+import { carve, type Shape } from './statue'
 
 export const onLot = (bag: Bag, lot: Lot, style: Style, draw: () => void) => bag.at(lot.at[0], lot.high, lot.at[1], lot.turn, () => { level(bag, { ...lot, bow: 0 }, style); draw() })
 const patch = ({ wide, deep }: Lot, style: Style, r: Dice) => ({ x0: -wide / 2 + 0.1, x1: wide / 2 - 0.1, z0: -deep + 0.1, z1: -0.2, style, r })
@@ -139,7 +140,7 @@ export function streetEnds(plan: Plan, here: (from: Rank) => boolean): { at: Spo
 }
 
 /** Streets with steps in them, lamps, trees, stalls, people and boats: whatever the town has grown to. */
-export function drawStreets(bag: Bag, plan: Plan, town: Town, colour: string, style: Style) {
+export function drawStreets(bag: Bag, plan: Plan, town: Town, colour: string, style: Style, statue?: Shape) {
   // each thing has dice of its own, so that a street the town has grown changes nothing that was there
   const own = (what: string, i = 0) => dice(chance(town.look, what, i))
   const reached = RANKS.indexOf(town.rank)
@@ -204,7 +205,8 @@ export function drawStreets(bag: Bag, plan: Plan, town: Town, colour: string, st
   bag.at(x, ground(x, z), z, 0, () => {
     bag.lathe(0, 0, [[1.5, 0], [1.5, 0.3], [1.1, 0.3], [1.1, 0.62], [0, 0.62]], STONE, 14)
     flagpole(bag, 0, 0.6, 0, 10 + reached, colour, 3.4)
-    bag.at(2.5, 0, 0.3, 0, () => {
+    if (statue) bag.at(4.4, 0, 0, 0, () => carve(bag, statue))
+    else bag.at(2.5, 0, 0.3, 0, () => {
       bag.box([-0.62, 0.62], [0, 0.95], [-0.62, 0.62], STONE)
       steps(bag, -0.8, 0.8, 0.62, 0.3, STONE, 2)
       bag.lathe(0, 0, [[0.55, 0.95], [0.5, 1.15], [0.26, 1.4], [0.2, 1.95], [0.36, 2.05], [0.2, 2.15]], PALE, 14)

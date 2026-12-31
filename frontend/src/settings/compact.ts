@@ -9,6 +9,7 @@ export const compact = (preset: Preset): Preset => ({
   dpr: [preset.dpr[0], Math.min(preset.dpr[1], DENSITY)],
   samples: 4,
   shadows: preset.shadows && (preset.shadows > SHADOWS ? SHADOWS : preset.shadows),
+  towns: preset.towns === 'ultra' ? 'high' : preset.towns,
 })
 
 /** The maps of the real world take four times less memory like this, at any level, and places far off are drawn as a phone can. */
