@@ -14,7 +14,7 @@
   background: var(--lamplight);
 }
 
-@media (max-height: 720px) {
+@media (max-height: 760px) {
   .range {
     display: none;
   }

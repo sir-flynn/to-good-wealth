@@ -9,6 +9,7 @@ import { Tools } from '../common/Tools'
 import { useLongRead } from '../craze/useLongRead'
 import { BoardHint } from '../guide/BoardHint'
 import { MarketButton } from '../investor/MarketButton'
+import { isWeighing } from '../logic/decisions'
 import { DreamReady } from '../money/DreamReady'
 import { MoneyButton } from '../money/MoneyButton'
 import { PassportButton } from '../passport/PassportButton'
@@ -16,6 +17,7 @@ import { TurnButton } from '../players/TurnButton'
 import { RaceLine } from '../race/RaceLine'
 import { ActionPanel } from '../turn/ActionPanel'
 import { CallContext } from '../turn/CallContext'
+import { useCrowded } from '../turn/useCrowded'
 import { RowLine } from '../rows/RowLine'
 import { WorldLine } from '../world/WorldLine'
 import styles from './PortraitLayout.module.css'
@@ -35,8 +37,10 @@ export function PortraitLayout({ state, me, moving, open }: LayoutProps) {
   const lines = useRef<HTMLDivElement>(null)
   useLines(lines)
   const { started } = useClockNews(state)
+  const crowds = useCrowded(state, me)
   const reading = useLongRead(state, me, moving) || started
   const long = reading && !hidden
+  const figures = !hidden && !moving && (crowds || isWeighing(state, me))
 
   // whatever has come to wait for this player since they looked round brings them back to the board, and to the sheet
   const call = useContext(CallContext)?.key
@@ -61,7 +65,7 @@ export function PortraitLayout({ state, me, moving, open }: LayoutProps) {
         <RaceLine state={state} me={me} open={open} />
         <div className={styles.abroad}><BoardHint state={state} /><WorldLine state={state} open={open} /><RowLine state={state} open={open} /><BayButton /></div>
       </div>
-      <div ref={sheet} className={`${styles.sheet} ${long ? styles.roomy : ''}`} onFocus={({ target }) => { focused.current = target }}>
+      <div ref={sheet} className={`${styles.sheet} ${long ? styles.roomy : figures ? styles.figures : ''}`} onFocus={({ target }) => { focused.current = target }}>
         <button
           ref={fold}
           type="button"

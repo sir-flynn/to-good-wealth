@@ -19,6 +19,7 @@ import { LastBuys } from '../race/LastBuys'
 import { SecondTurn } from '../race/SecondTurn'
 import { SleepingNews } from '../sleeping/SleepingNews'
 import { HiddenAsked } from '../tax/HiddenAsked'
+import { HiddenLine } from '../tax/HiddenLine'
 import { MinistryNews } from '../tax/MinistryNews'
 import { TaxLine } from '../tax/TaxLine'
 import { TurnoverLine } from '../vat/TurnoverLine'
@@ -90,6 +91,7 @@ export function RollStage({ me, state, act, busy }: Props) {
       {!inPanel && <HobbyNote me={me} />}
       {!inPanel && <TaxLine me={me} />}
       {!inPanel && <TurnoverLine me={me} />}
+      {!inPanel && <HiddenLine />}
       {!inPanel && <InvestorNews state={state} me={me} />}
       <CallTime state={state} me={me} act={act} busy={busy} />
     </Stage>

@@ -137,7 +137,7 @@ jobs:
       - run: npm run towns:engines # every browser works out the same towns
         if: ${{ !cancelled() }}
 
-  # The whole journey in a real browser, and a game against a bot on a laptop and a phone held both ways.
+  # The whole journey in a real browser, a game against a bot on a laptop and a phone held both ways, and one between two people on phones, by touch alone.
   browsers:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-24.04
@@ -177,6 +177,8 @@ jobs:
       - run: xvfb-run -a npm run smoke
       - run: xvfb-run -a npm run smoke:bots
         if: ${{ !cancelled() && steps.installed.outcome == 'success' }} # a fault in the journey above must not hide one here
+      - run: xvfb-run -a npm run smoke:phones
+        if: ${{ !cancelled() && steps.installed.outcome == 'success' }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:

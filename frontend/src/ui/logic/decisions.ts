@@ -1,6 +1,7 @@
 import { hasDream } from '../../net/hasDream'
 import type { GameState, Player } from '../../net/protocol'
 import { hobbyJustDone } from './hobby'
+import { isBought } from './cardMoney'
 import { coverOf } from './insurance'
 import { justKnown } from './fame'
 import { dreamGap, dreamOf } from './progress'
@@ -14,6 +15,10 @@ const hasNews = (state: GameState, me: Player) => me.escapedTurn === state.turnN
 /** More than one thing to settle, a case to answer, or news about this player. See useCrowded for how a case ended, and for news about everybody. */
 export const isCrowded = (state: GameState, me: Player) =>
   state.phase === 'roll' && state.turnId === me.id && (openDecisions(state, me).length > 1 || caseToAnswer(state, me) !== undefined || hasNews(state, me))
+
+/** A deal, shares, a business that may grow or a stranger's offer, before this player has answered: its figures are what decides it. */
+export const isWeighing = ({ phase, turnId, waiting, card }: GameState, me: Player) =>
+  phase === 'card' && turnId === me.id && waiting.includes(me.id) && Boolean(card && !card.taken && (isBought(card) || card.kind === 'company' || card.approach))
 
 /** The oldest grounds that this player can do something about today. */
 export const dueGrounds = ({ grounds = [] }: Player) => grounds.find(({ waits }) => !waits)

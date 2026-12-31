@@ -10,6 +10,7 @@ import { useLongRead } from '../craze/useLongRead'
 import { BoardHint } from '../guide/BoardHint'
 import { MarketButton } from '../investor/MarketButton'
 import { isBeingGiven } from '../logic/craze'
+import { isWeighing } from '../logic/decisions'
 import { DreamReady } from '../money/DreamReady'
 import { MoneyButton } from '../money/MoneyButton'
 import { PassportButton } from '../passport/PassportButton'
@@ -35,7 +36,8 @@ export function LandscapeLayout({ state, me, moving, open }: LayoutProps) {
   const asked = !moving && Boolean(publicity && !publicity.outcome) && state.waiting.includes(me.id) // the whole story and every answer show at once
   const long = useLongRead(state, me, moving) || crowded || asked
   const { started } = useClockNews(state)
-  const news = Boolean(dream) || started || legacy !== null || isBeingGiven(state)
+  const called = Boolean(state.call?.waiting.includes(me.id)) || Boolean(state.pause && !state.pause.on) // a question to the table stands above the move, which must still be read
+  const wider = called || Boolean(dream) || started || legacy !== null || isBeingGiven(state) || (!moving && isWeighing(state, me))
   return (
     <div className={styles.layout}>
       <header className={styles.top}>
@@ -43,7 +45,7 @@ export function LandscapeLayout({ state, me, moving, open }: LayoutProps) {
         <Tools open={open} />
       </header>
       <div className={styles.goal}><RaceLine state={state} me={me} open={open} /><div className={`${styles.abroad} ${wide ? styles.looking : ''}`}><BoardHint state={state} /><WorldLine state={state} open={open} /><RowLine state={state} open={open} /><BayButton /></div></div>
-      <div ref={column} className={`${styles.column} ${long ? styles.roomy : news ? styles.news : ''}`}>
+      <div ref={column} className={`${styles.column} ${long ? styles.roomy : wider ? styles.wider : ''}`}>
         <div className={styles.bar}>
           <MoneyButton state={state} me={me} open={open} />
           <MarketButton state={state} open={open} />
