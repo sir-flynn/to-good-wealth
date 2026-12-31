@@ -26,6 +26,8 @@ function paving(put: Put, high: boolean): void {
   for (let i = 0; i < 4; i++) put([1.14 + i * 1.12, 2.2 + i * 1.12], [TERRACE, PAVING], [-1.02, -0.36], stone)
   for (let i = 0; i < 4; i++) put([1.14 + i * 1.12, 2.2 + i * 1.12], [TERRACE, PAVING], [-1.72, -1.06], stone)
   for (let i = 0; i < 5; i++) put([-2.55 + i * 0.72, -1.87 + i * 0.72], [TERRACE, PAVING], [-2.3, -1.92], stone)
+  // the wall that shelters the table outside
+  put([-5.6, -3.0], [TERRACE, 1.39], [-4.68, -4.6], P.darkStone)
   put([-5.5, -3.1], [TERRACE, PAVING], [-4.2, -2.0], high ? P.timberDeck : spillDeck, { bevel: 0 })
 }
 

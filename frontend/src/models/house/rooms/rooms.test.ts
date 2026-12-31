@@ -5,7 +5,7 @@ import { buildHouse } from '../build'
 import { buildModel } from '../../sculpt/model'
 import { buildRooms, type RoomsGeometry } from './build'
 import { allLamps, lampsOf } from './lampTimes'
-import { ROOMS } from './rooms'
+import { ROOMS } from './names'
 import type { Making } from './setting'
 
 /** Triangles for all the rooms together, and for what only those who come close are shown. The house itself keeps to its own limit. */

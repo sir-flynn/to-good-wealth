@@ -3,7 +3,7 @@ import type { Preset } from '../../../settings/quality'
 import { WITHOUT_LAMPS } from '../../materials/glass'
 import { createSolidMaterial, waterTime } from '../../materials/solid'
 import { MOST_LIGHT, ZONE_STEPS } from './bake'
-import { ROOMS } from './rooms'
+import { ROOMS } from './names'
 
 /** Lamps, drops and fire as a polished floor throws them back: where they hang, and how strongly. */
 const GLINTS: [x: number, y: number, z: number, strength: number, room: number][] = [

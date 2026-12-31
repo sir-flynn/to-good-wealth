@@ -158,7 +158,7 @@ function sitting(r: Setting): void {
     r.drum([0, 0.48, 0], 0.21, 0.21, 0.022, F.smokedPlain, 20, true)
     r.close(() => { mug(r, [0.05, 0.502, 0.04], F.clay); pile(r, [-0.06, 0.502, -0.05], 1, seeded(4), 0.17) })
   })
-  r.put(-2.44, FLOOR, -2.56, () => potted(r, 1.7, F.clay, 12, 18))
+  r.put(0.02, FLOOR, -4.16, () => potted(r, 1.3, F.clay, 12, 18)) // under the stairs, where nothing else would do
   hangings(r, LOW.front - 0.045, HIGH, [[-2.58, -2.28], [-0.5, -0.24]])
 }
 

@@ -77,7 +77,7 @@ export function bath(r: Setting): void {
         r.turned([0, 0, 0], [[0.31, 0.01], [0, 0.01]], F.mirror, 30)
         r.turned([0, -0.01, 0], [[0.31, 0.02], [0.335, 0.02], [0.335, 0]], F.strip, 30)
       })
-      r.lamp([x, 1.62, 0.22], times(WARM.room, 0.1), { size: 0.16 })
+      r.lamp([x, 1.62, 0.5], times(WARM.room, 0.085), { size: 0.2 })
     }
     r.close(() => {
       for (let i = 0; i < 3; i++) r.box([-0.1, 0.13], [0.88 + i * 0.045, 0.92 + i * 0.045], [0.1, 0.36], i === 1 ? F.clay : F.ivory, { shade: false, bevel: 0.014 })

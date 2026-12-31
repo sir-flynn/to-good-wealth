@@ -1,5 +1,5 @@
 import { smoothstep } from '../../../environment/math'
-import { ROOMS, type RoomName } from './rooms'
+import { ROOMS, type RoomName } from './names'
 
 interface Hours {
   /** How far the evening has come, 0 to 1, when somebody puts these on. */

@@ -2,7 +2,7 @@ import { BufferAttribute, type BufferGeometry } from 'three'
 import { bake, type Room } from './bake'
 import { groundFloor, kitchen, LOW, WELL } from './ground'
 import { outdoors } from './outdoors'
-import { ROOMS, type RoomName } from './rooms'
+import { ROOMS, type RoomName } from './names'
 import { type Making, type Part, Setting } from './setting'
 import { bath, bedroom, landing, SPANS, study, UP, younger } from './upstairs'
 
