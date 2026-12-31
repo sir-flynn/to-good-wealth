@@ -28,7 +28,7 @@ func (g *Game) botPurchase(p *Player, card *Card) Action {
 	case kindCompany:
 		worthIt = p.Cash-card.Cost >= botReserve(p)
 	case kindVenture:
-		worthIt = g.paysBack(p, card.Cost, card.Cashflow) || g.worthPoints(p, card.Cost, card.Cashflow)
+		worthIt = g.paysBack(p, card.Cost, card.Cashflow) || g.worthPoints(p, card.Cost, card.Cashflow, quarterOf(p.Pos))
 	case kindResidency:
 		worthIt = g.botResidency(p, card)
 	case kindDream:

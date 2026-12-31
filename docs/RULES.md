@@ -566,6 +566,34 @@ Quorrow, are invented, and which is which is drawn each time. There are three st
 - The microphone comes in 6 to 8% of normal games, in under 1% of short ones and in 14 to 30% of long ones.
 - `go test -tags balance ./internal/game -run 'TestHowOftenOther|TestWaysOfAnswering' -v` measures it, with the same settings as the race.
 
+## The four quarters
+The Good Life has four quarters, one after each payday, and whoever's things in one pay the most runs it (`quarters.go`). `quarters` in the state is all four in order, each with its `name`, who runs it (`runnerId`, missing for nobody) and what everybody's
+things there pay each payday (`strengths`, strongest first, without those whose things there pay nothing). Everybody sees all of it from the first turn.
+
+| | Quarter | Spaces |
+|---|---|---|
+| 1 | The Harbour | 0 to 7 |
+| 2 | The Market | 8 to 15 |
+| 3 | The Gardens | 16 to 23 |
+| 4 | The Old Town | 24 to 31 |
+
+- **Every property, business and hotel out here stands in one quarter, for good** (`quarter` on what you own). Shares, a pension, cash, a dream, a contract abroad and fame stand nowhere, and nor does anything in The Grind.
+
+| What | Where it stands |
+|---|---|
+| A hotel | The quarter of its space |
+| A big deal | Where its buyer is standing, or the next quarter round, as they choose. `card.quarters` names both, and `buy` says which with `option`, 0 or 1. Saying nothing means where they stand. After the Old Town comes the Harbour |
+| What you bring out of The Grind | What pays most goes to the quarter of your own dream, the next to the quarter after it, and so on round. Things that pay the same go in the order you bought them |
+| A business made from fifteen minutes of fame | Where its owner is standing or, if it began in The Grind, like everything else from there |
+
+- **What counts** is what your things there pay each payday, with any work that has been paid for and has not stopped. A snag, a repair or damage counts for less until it is put right, and something that loses money takes away. Below nought is nought.
+- **Level** things leave the quarter with whoever ran it. If neither of them did, nobody runs it, and nobody runs one where nothing pays.
+- It is worked out again after every move and whenever somebody leaves, and the board is told (`quarter-taken`). There are no judging days. Missing turns or moving abroad changes nothing. Selling something, or a business closing, counts at once, and whatever somebody owned leaves with them.
+- **Running one brings no points until the final count.** Until then `inHand` on each score says what those somebody runs would bring that day, 10 for each. It is never in a total, brings nobody nearer the flag and settles no tie.
+- While a table plays on after the end there are no quarters. A rematch starts again.
+- **Bots** have a big deal stand in the next quarter if it would win that one and not the one they are in. Before the last lap, winning a quarter is worth up to two of their best paydays to them, as two rungs would be. On their last turn they weigh up rungs and quarters together, for
+  the most points and then the least money.
+
 ## Fifteen minutes
 In about one game in four, one player suddenly becomes famous, for making a gas bill readable. In code it is a `craze`.
 - **Who and when**: at the start of each round from 8 to 20 there is 1 chance in 45, once a game at most, and never after somebody has their dream. It goes to a random
