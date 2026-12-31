@@ -34,8 +34,8 @@
 
 .column {
   --overhang: 20px;
-  --panel-padding: 18px calc(16px + var(--safe-right)) calc(8px + var(--safe-bottom)) 20px;
-  --panel-gap: 9px;
+  --panel-padding: 16px calc(16px + var(--safe-right)) calc(8px + var(--safe-bottom)) 20px;
+  --panel-gap: 7px;
 
   position: absolute;
   inset: 0 0 0 auto;
