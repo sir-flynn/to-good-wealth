@@ -8,25 +8,30 @@ const work = workFolder('tgw-fit-')
 const server = await startServer({ page: buildPage(work.path), work: work.path, tags: 'smoke' })
 const browser = await launch(chosenBrowser())
 const { situations } = JSON.parse(readFileSync('../backend/internal/game/content/publicity.json', 'utf8'))
-const ada = await sitDown(browser, 'Ada', { width: 667, height: 375 })
-const { page } = ada
-await page.goto(server.url)
-await page.getByLabel('Your name').fill('Ada')
-await button(ada, 'Create a game').click()
-await until(() => ada.state?.phase === 'lobby', 'lobby')
-await button(ada, 'Add a bot').click()
-await until(() => ada.state.players.length === 2, 'bot')
-await button(ada, 'Start the game').click()
-await until(() => ada.state.phase !== 'lobby', 'start')
-await until(async () => {
-  const { state } = ada
-  if (state.phase === 'over') {
-    await button(ada, 'Skip to the results').click({ timeout: 2000 }).catch(() => {})
-    await button(ada, 'Play again together').click({ timeout: 2000 }).catch(() => {})
-  } else if (state.phase === 'lobby') await button(ada, 'Start the game').click({ timeout: 2000 }).catch(() => {})
-  else if (state.card?.publicity && !state.card.publicity.outcome && !state.card.publicity.costs && isTheirMove(ada)) return true
-  else await takeTurn(ada, state)
-}, 'a question', 900_000)
+let ada, page
+for (let game = 1; ; game++) {
+  if (game > 9) throw new Error('no question in nine games')
+  ada = await sitDown(browser, 'Ada', { width: 667, height: 375 })
+  page = ada.page
+  await page.goto(server.url)
+  await page.getByLabel('Your name').fill('Ada')
+  await button(ada, 'Create a game').click()
+  await until(() => ada.state?.phase === 'lobby', 'lobby')
+  await button(ada, 'Add a bot').click()
+  await until(() => ada.state.players.length === 2, 'bot')
+  await button(ada, 'Start the game').click()
+  await until(() => ada.state.phase !== 'lobby', 'start')
+  const found = await until(async () => {
+    const { state } = ada
+    if (state.phase === 'over') return 'over'
+    if (state.card?.publicity && !state.card.publicity.outcome && !state.card.publicity.costs && isTheirMove(ada)) return 'question'
+    await takeTurn(ada, state)
+  }, 'a question', 200_000).catch(async (error) => { console.log(error.message, ada.state.phase, ada.state.card, await page.locator('body').innerText()); return 'stuck' })
+  console.log('GAME', game, found)
+  if (found === 'question') break
+  if (found === 'over') { await button(ada, 'Skip to the results').click(); await button(ada, 'Leave').click() }
+  await page.context().close()
+}
 await page.getByRole('region', { name: 'Your move' }).getByText(ada.state.card.body).waitFor()
 await takePicture(ada, `${chosenBrowser()} as it came`)
 const told = await page.evaluate(({ card, situations }) => {

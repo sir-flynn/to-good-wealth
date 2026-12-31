@@ -1,7 +1,15 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { Engine } from './engine'
 
-const LEAVING = 'Navigated away from page' // what Firefox says to a sound desk that is still starting or stopping as its page goes
+/** Every answer the sound desk gave, and what was made of each. */
+const answers: { then: ReturnType<typeof vi.spyOn> }[] = []
+
+/** What Firefox says to a desk that is still starting or stopping as its page goes. */
+function refuse() {
+  const answer = Promise.reject(new Error('Navigated away from page'))
+  answers.push({ then: vi.spyOn(answer, 'then') })
+  return answer
+}
 
 const part = () => ({ gain: { value: 0, setTargetAtTime: () => {} }, connect: (next: unknown) => next })
 
@@ -11,29 +19,23 @@ class LeavingContext {
   createGain = part
   createMediaElementSource = part
   createDynamicsCompressor = () => ({ ...part(), threshold: {}, ratio: {}, attack: {}, release: {} })
-  resume = () => Promise.reject(new Error(LEAVING))
-  suspend = () => Promise.reject(new Error(LEAVING))
+  resume = refuse
+  suspend = refuse
 }
-
-const unhandled = vi.fn()
 
 beforeEach(() => {
   vi.stubGlobal('AudioContext', LeavingContext)
   vi.stubGlobal('Audio', class { src = ''; addEventListener() {} play() { return Promise.resolve() } pause() {} })
   vi.stubGlobal('document', { hidden: false })
   vi.stubGlobal('fetch', () => Promise.resolve({ ok: false }))
-  process.on('unhandledRejection', unhandled)
 })
-afterEach(() => {
-  process.off('unhandledRejection', unhandled)
-  vi.unstubAllGlobals()
-})
+afterEach(() => vi.unstubAllGlobals())
 
-it('takes no harm when the page goes while the sound is starting or stopping', async () => {
+it('takes no harm when the page goes while the sound is starting or stopping', () => {
   const engine = new Engine()
   engine.unlock()
   engine.sleep()
   engine.wake()
-  await new Promise((resolve) => setTimeout(resolve, 10))
-  expect(unhandled).not.toHaveBeenCalled()
+  expect(answers).toHaveLength(3)
+  for (const { then } of answers) expect(then).toHaveBeenCalledWith(undefined, expect.any(Function)) // nothing is left for the console
 })
