@@ -109,6 +109,33 @@ it('tries again after 5, 30 and 120 seconds, each time afresh, and then never ag
   expect(tries()).toBe(4)
 })
 
+it('tells somebody who waits after the second failure, and tries afresh when they ask again', async () => {
+  const { store, asked, broken } = setUp()
+  broken.add('isle-1-fine.bin')
+  const failed = store.prepare('isle', forEver(), true).catch((error: Error) => error.message)
+  await vi.advanceTimersByTimeAsync(5_000)
+  expect(await failed).toBe('isle-1-fine.bin is broken')
+  const before = asked.length
+  await vi.advanceTimersByTimeAsync(1_000_000)
+  expect(asked).toHaveLength(before) // nobody is waiting, so nothing goes on
+
+  broken.clear()
+  await store.prepare('isle', forEver(), true)
+  expect(store.ready('isle')).toBe('yes')
+})
+
+it('goes on trying for somebody patient when another has been told', async () => {
+  const { store, broken } = setUp()
+  broken.add('world-fine.bin')
+  const patient = store.whole(forEver())
+  const told = store.prepare('isle', forEver(), true).catch((error: Error) => error.message)
+  await vi.advanceTimersByTimeAsync(5_000)
+  expect(await told).toBe('world-fine.bin is broken')
+  broken.clear()
+  await vi.advanceTimersByTimeAsync(30_000)
+  expect((await patient).entry.id).toBe('world')
+})
+
 it('gets there in the end when a try works', async () => {
   const { store, broken } = setUp()
   broken.add('isle-1-fine.bin')

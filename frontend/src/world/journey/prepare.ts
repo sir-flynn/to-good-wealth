@@ -23,7 +23,7 @@ export interface Wanted {
 
 /** Fetches the maps of a place, builds it, and draws a few pictures of the way unseen, so that nothing has to be waited for in the middle of a journey. */
 export async function prepareOuting(gl: WebGLRenderer, maps: MapStore, id: string, { board, detail, signal, breathe = nextPicture }: Wanted): Promise<Outing> {
-  await maps.prepare(id, signal)
+  await maps.prepare(id, signal, true)
   const found = maps.place(id)
   if (!found?.site) throw new Error(`There is no site "${id}"`)
   const { entries, maps: loaded, site: survey } = found

@@ -346,10 +346,12 @@ const PARTS = {
     await button(person, 'Look round the world').focus()
     await page.keyboard.press('Enter')
     await button(person, 'Fly there').click()
+    await page.getByText(/^Getting .* ready/).waitFor()
+    await pictures(person, 'getting')
     await page.getByText(/could not be reached just now/).waitFor()
     await pictures(person, 'failed')
     const tries = person.maps.slice(before).filter((address, _, all) => address === all[0]).length
-    assert.equal(tries, 4, 'It did not try again')
+    assert.equal(tries, 2, 'It has to try again once, and then tell whoever waits')
     assert.equal(await away(person).count(), 0)
     await page.getByRole('region', { name: /move$/ }).waitFor()
     assert.deepEqual(problems.filter((problem) => !/could not be made|Failed to load resource/.test(problem)), [], 'The console')

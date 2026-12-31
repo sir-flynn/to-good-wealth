@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'react'
 import { renderToStaticMarkup, renderToString } from 'react-dom/server'
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import { useGame } from '../../net/store'
 import { player, state } from '../../ui/logic/testState'
 import type { Stage } from '../../world'
@@ -9,7 +9,7 @@ import { useGuide } from '../town/guide'
 import { useAway } from './away'
 import { STILLS } from './stills'
 import { NOT_CONNECTED } from './words'
-import { Panels, WorldPanels } from './WorldPanels'
+import { AllCredits, Panels, WorldPanels } from './WorldPanels'
 
 const hotel = { id: 'the-gleneagles-hotel', name: 'Gleneagles', where: 'Scotland', told: 'Modelled from maps.', credits: [], extracts: [] }
 const guide = useGuide.getInitialState()
@@ -37,9 +37,11 @@ it('says that the game is not connected with a place for as long as it is in vie
   expect(show('open', 'turning')).not.toContain(NOT_CONNECTED)
 })
 
-const GLENEAGLES = { id: 'the-gleneagles-hotel', name: 'Gleneagles', where: 'Perthshire, Scotland', told: 'Modelled from maps. Not approved by the hotel.', credits: [{ title: 'Land', licence: 'OGL v3', terms: '', address: '', wording: 'Contains public land data' }], extracts: [] }
+const GLENEAGLES = { id: 'the-gleneagles-hotel', name: 'Gleneagles', where: 'Perthshire, Scotland', told: 'Modelled from maps. Not approved by the hotel.', credits: [{ title: 'Land', licence: 'OGL v3', terms: 'https://licence.example', address: 'https://source.example', wording: 'Contains public land data' }], extracts: [] }
+const turn = vi.hoisted(() => ({ mine: false }))
+vi.mock('../../net/store', async (original) => ({ ...await original<object>(), useMyMove: () => turn.mine }))
 const render = (state: Partial<ComponentProps<typeof Panels>>) =>
-  renderToString(<Panels destinations={[]} choosing={false} place={null} stage={null} waiting={false} problem={null} still={null} globe={[]} playing way="fly" door={(state.destinations ?? []).length > 0} needed={null} offer={null} {...state} />)
+  renderToString(<Panels destinations={[]} choosing={false} getting={null} ready={null} place={null} stage={null} problem={null} still={null} globe={[]} playing way="fly" door={(state.destinations ?? []).length > 0} needed={null} offer={null} {...state} />)
 
 it('says nothing at all where there is nowhere to go', () => {
   expect(render({})).toBe('')
@@ -61,14 +63,44 @@ it('lets nobody leave while the table waits for them', () => {
   expect(page).toContain('answer that first')
 })
 
+const at = (stage: 'turning' | 'out' | 'there' | 'home') => render({ destinations: [GLENEAGLES], place: GLENEAGLES, stage })
+
+it('says that a place is being made ready, and lets them stay after all', () => {
+  const page = render({ destinations: [GLENEAGLES], getting: GLENEAGLES })
+  expect(page).toContain('Getting Gleneagles ready')
+  expect(page).toContain('Stay here')
+  expect(render({ destinations: [GLENEAGLES], getting: GLENEAGLES, ready: GLENEAGLES.id })).toContain('Gleneagles is ready')
+})
+
 it('says what is happening on the way, and offers the way home until it has been taken', () => {
-  const at = (stage: 'turning' | 'out' | 'there' | 'home', waiting = false) => render({ destinations: [GLENEAGLES], place: GLENEAGLES, stage, waiting })
-  expect(at('turning', true)).toContain('Finding Gleneagles on the map')
+  expect(at('turning')).toContain('Setting off for Gleneagles')
   expect(at('out')).toContain('Flying to Gleneagles')
   expect(at('out')).toContain('Back to the board')
+  expect(at('out')).toContain('Press the picture to be there at once')
   expect(at('there')).toContain('Contains public land data')
   expect(at('home')).toContain('Flying home to your game')
   expect(at('home')).not.toContain('Back to the board')
+})
+
+it('has a button that hurries, for those without a keyboard', () => {
+  expect(at('home')).toContain('Skip to the board')
+  expect(at('there')).not.toContain('Take your turn')
+  turn.mine = true
+  expect(at('there')).toContain('Take your turn')
+  expect(at('there')).toContain('Back to the board') // for those who would rather see the way
+  turn.mine = false
+})
+
+it('credits every source with a way to it and to its licence, in the list as well as on the way', () => {
+  for (const page of [at('out'), at('there')]) {
+    expect(page).toContain('Contains public land data') // in full, for as long as its maps are in the picture
+    expect(page).toContain('All credits and licences')
+  }
+  for (const page of [render({ destinations: [GLENEAGLES], choosing: true }), renderToString(<AllCredits place={GLENEAGLES} />)]) {
+    expect(page).toContain('Contains public land data')
+    expect(page).toMatch(/<a href="https:\/\/source\.example"[^>]*>Land<\/a>/)
+    expect(page).toMatch(/<a href="https:\/\/licence\.example"[^>]*>OGL v3<\/a>/)
+  }
 })
 
 it('tells a player when a place could not be reached', () => {
@@ -87,6 +119,7 @@ it('shows one button at a time in the one spot, which names no dream', () => {
     expect(buttons({ offer })).toEqual(['See where it is'])
     expect(buttons({ offer: { ...offer, again: true }, playing: false })).toEqual(['See your dream once more'])
     expect(buttons({ offer, problem: 'It could not be reached.' })).toBeNull()
+    expect(buttons({ offer, getting: GLENEAGLES })).toBeNull()
     guide.at = 'me'
     expect(buttons({ offer })).toBeNull() // at a town there is only the way back
     guide.at = null

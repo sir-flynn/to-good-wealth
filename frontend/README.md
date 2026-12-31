@@ -91,10 +91,10 @@ yet. Somebody who has the archives unpacks them once in each checkout, and then 
 ```sh
 npm run world -- --from <folder of archives>
 npm run world:trial    # unpacks the invented land in Chromium, from the real server; -- --maps .world for the real maps
-npm run world:guard    # fails if map or survey data has got into git
-npm run world:places   # shows a place that has been built, close to; -- --check tries it at every level, -- --pictures <dir> saves pictures of it, -- --views <dir> of every place
+npm run world:guard    # fails if map or survey data has got into git; "git config core.hooksPath .githooks" has it run before every push
+npm run world:places   # shows a place that has been built, close to; -- --check tries it at every level, -- --pictures <dir> saves pictures of it, -- --views <dir> of every place, -- --draw only draws every one, or a few on the invented land with --maps world/test
 npm run world:journeys # has a journey begin by itself in a real game on the invented land, and brings people home; -- --keep <dir> saves pictures of the panels
-npm run world:flight   # flies from a real game to a place and home, ten times, on this machine's graphics card; -- --loss, -- --times
+npm run world:flight   # flies from a real game to a place and home, ten times, on this machine's graphics card; -- --loss, -- --times, -- --scenes, -- --place
 ```
 
 - **A release holds only what has been published.** `.github/scripts/bundle.sh` fetches it afresh and never looks in `.world`.
@@ -120,6 +120,8 @@ npm run world:flight   # flies from a real game to a place and home, ten times, 
 - **`src/scene/world`** is the board's side of it. `World.tsx` lends the camera, the globe and the stage, and has them all back however a journey
   ends. `WorldPanels` is what the page says. Only the player who flies sees it, nothing is sent to the server, and `needed.ts` says when the table
   calls them back. A place is listed, and a dream says "See where it is", as soon as its maps are in the build.
+  The panels and the camera go only once a place is ready to be flown to (`useOuting.ts`). With nothing but the maps in `world/test` in a build there
+  is an invented island to fly to, also without a graphics card, which is how `check.yml` tries the whole way.
 - **When a journey happens** is in `src/scene/world/when.ts`, which knows nothing of the page: the moments worth one, the five that may begin by
   themselves in a game, and what brings somebody home. It looks at the player's own things alone, so that nothing about anybody else can be
   learnt from it. `useJourneys.ts` waits for a quiet moment with the place at hand, and `useWay.ts` says whether this player flies, is asked
@@ -139,7 +141,7 @@ npm run world:flight   # flies from a real game to a place and home, ten times, 
 
 ## Towns
 
-`src/scene/town/describe.ts` works out a player's whole town from the game's seed and what everybody can see that they own. Every browser does so
+`src/scene/town/describe.ts` works out a player's whole town from one number for the towns and what everybody can see that they own. Every browser does so
 for itself, so it uses whole numbers alone (`chance.ts`), and `npm run towns:engines` checks that all of them agree.
 
 `src/scene/town/draw/town.ts` draws one: `drawTown(town, plan, colour, detail)` gives a mesh and two pictures of the town from above. It touches

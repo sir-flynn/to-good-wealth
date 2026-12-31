@@ -8,7 +8,7 @@ import { director } from '../camera/director'
 import { loan } from '../camera/loan'
 import { useBoard } from '../store'
 import type { Way } from './allowed'
-import { AT_HOME, useAway } from './away'
+import { askFor, AT_HOME, stayHere, useAway } from './away'
 import { keepJournal, readJournal } from './journal'
 import { STILLS } from './stills'
 import { useJourneys, useShortStay } from './useJourneys'
@@ -164,6 +164,16 @@ describe('a journey that begins by itself', () => {
 })
 
 describe('when something else has the camera', () => {
+  it('waits for as long as another place is being made ready for somebody who asked for it', async () => {
+    askFor(barn)
+    moveIn()
+    await pass(30_000)
+    expect([away(), useAway.getState().coming]).toEqual([undefined, null])
+    stayHere()
+    await pass(2000)
+    expect(away()).toBe('inn')
+  })
+
   it.each<[string, () => () => void]>([
     ['the wide view', () => director.ask({ kind: 'board', view: 'wide' }, 'asked').end],
     ['a visit to a town', () => director.ask({ kind: 'town', playerId: 'bot' }, 'mine').end],
@@ -227,7 +237,7 @@ describe('a lost connection', () => {
     useAway.setState({ folded: true })
     expect([director.visit, useAway.getState().needed]).toEqual([journey, null])
     useGame.setState({ status: 'reconnecting' })
-    expect([director.visit, useAway.getState().needed, useAway.getState().quick]).toEqual([null, 'cut off', false]) // home already, so there is nothing to hurry
+    expect([director.visit, useAway.getState().needed, useAway.getState().wish]).toEqual([null, 'cut off', null]) // home already, so there is nothing to hurry
     const early = director.ask({ kind: 'place', placeId: 'inn' }, 'asked')
     expect(director.visit).toBeNull()
     early.end()

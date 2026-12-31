@@ -14,22 +14,23 @@ export interface Away {
   globe: Credit[]
   /** The list of them is open. */
   choosing: boolean
+  /** The place this player has asked for, while it is made ready and until they set off. The game is theirs as usual meanwhile. */
+  getting: Destination | null
+  /** A place to have ready for a journey that will begin by itself. */
+  coming: string | null
+  /** The one that has been made. Whoever asked for it sets off as soon as nothing at the table is in the way. */
+  ready: string | null
   /** Where this player is on the way to, at, or on the way home from. Null at the board. */
   place: Destination | null
   stage: Stage | null
-  /** The maps or the place itself are still being made ready. */
-  waiting: boolean
+  /** Pressed on the way: to be home in a moment, or to be wherever they are going at once. */
+  wish: 'hurry' | 'arrive' | null
   /** Said once, when a journey could not be made. */
   problem: string | null
-  /** A place to have ready for a journey that will begin by itself, and the one that is. */
-  coming: string | null
-  ready: string | null
   /** The sheet on a phone is folded, because somebody is setting off. */
   folded: boolean
   /** Nobody asked for this journey: it began by itself. */
   itself: boolean
-  /** They are to come home the quick way. */
-  quick: boolean
   /** The picture shown to somebody for whom nothing is to move. */
   still: Still | null
   /** They have no graphics card, were told that this may be slow, and want it all the same. */
@@ -42,12 +43,12 @@ export interface Away {
 
 /** Whether this player's picture is away from the board. The game goes on without it, and nobody else is told. */
 export const useAway = create<Away>()(() => ({
-  destinations: [], globe: [], choosing: false, place: null, stage: null, waiting: false, problem: null,
-  coming: null, ready: null, folded: false, itself: false, quick: false, still: null, slowly: false, lost: false, needed: null,
+  destinations: [], globe: [], choosing: false, getting: null, coming: null, ready: null, place: null, stage: null, wish: null, problem: null,
+  folded: false, itself: false, still: null, slowly: false, lost: false, needed: null,
 }))
 
 /** How it is at the board, for whenever a journey ends or could not begin. */
-export const AT_HOME = { place: null, stage: null, waiting: false, folded: false, itself: false, quick: false } as const
+export const AT_HOME = { place: null, stage: null, wish: null, folded: false, itself: false } as const
 
 /** Whether this player is needed, for the camera and the page alike. */
 export function heed(needed: Needed) {
@@ -56,3 +57,13 @@ export function heed(needed: Needed) {
 }
 
 export const choose = (choosing: boolean) => useAway.setState({ choosing, problem: null })
+/** Has a place made ready, and goes there once it is. */
+export const askFor = (getting: Destination) => useAway.setState({ getting, ready: null, coming: null, choosing: false, problem: null })
+/** Asks for a place by its id, if it is there. Nothing is kept waiting for somebody who is needed, or it would take the board from them later, unasked. */
+export function visit(placeId: string) {
+  const { destinations, needed, folded } = useAway.getState()
+  const place = destinations.find(({ id }) => id === placeId)
+  if (place && !needed && !folded) askFor(place)
+}
+export const stayHere = () => useAway.setState({ getting: null, ready: null })
+export const wishFor = (wish: 'hurry' | 'arrive') => useAway.setState({ wish })

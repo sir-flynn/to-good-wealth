@@ -5,7 +5,7 @@ import { director } from '../camera/director'
 import { loan } from '../camera/loan'
 import { useBoard } from '../store'
 import type { Way } from './allowed'
-import { useAway } from './away'
+import { useAway, visit } from './away'
 import { keepJournal, readJournal, useJournal } from './journal'
 import { goHome, setOff } from './setOff'
 import { STILLS } from './stills'
@@ -26,9 +26,9 @@ const isTyping = () => document.activeElement?.matches('input, textarea, select,
 
 function around(): Around {
   const { moving, viewing } = useBoard.getState()
-  const { folded, choosing, still } = useAway.getState()
+  const { folded, choosing, getting, still } = useAway.getState()
   return {
-    busy: moving.length > 0 || viewing !== null || folded || still !== null || director.busy || loan.lent, // a visit to a town has the camera until it is home
+    busy: moving.length > 0 || viewing !== null || folded || getting !== null || still !== null || director.busy || loan.lent, // a visit to a town has the camera until it is home
     reading: choosing || document.querySelector('dialog[open]') !== null || isTyping(),
     absent: document.hidden || useGame.getState().status !== 'open',
   }
@@ -36,7 +36,7 @@ function around(): Around {
 
 /** Sends somebody off, or shows them the still. */
 export function show(way: Way, id: string, itself = false) {
-  if (way !== 'still') return void setOff(id, itself)
+  if (way !== 'still') return itself ? void setOff(id, true) : visit(id)
   useAway.setState({ still: STILLS.find(still => still.id === id) ?? null, itself, choosing: false })
 }
 

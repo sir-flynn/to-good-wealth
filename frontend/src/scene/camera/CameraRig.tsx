@@ -97,25 +97,23 @@ export function CameraRig({ screen }: { screen: Screen }) {
   // close to, the space in play has to be found again whenever it changes, even where nothing is seen to travel there
   useEffect(() => { if (close && !hand.current.taken) hand.current.homing = true }, [close, active, giving])
 
-  // a turned phone, another size of window, a sheet that opens or folds: whatever changes the usual distance keeps the player's own angle and zoom
-  useEffect(() => {
-    const orbit = controls.current
-    const last = fitted.current
-    fitted.current = { width, height, distance: framing.distance }
-    if (!orbit || !hand.current.taken) return
-    const zoom = framing.distance / last.distance
-    if (last.width === width && last.height === height) hand.current.zoom *= zoom // the picture itself stays as it is, so nothing in it may jump
-    else {
-      camera.position.sub(orbit.target).multiplyScalar(zoom).add(orbit.target)
-      if (hand.current.holding) hold(orbit, framing.distance)
-    }
-  }, [camera, framing, width, height])
-
   useFrame(({ clock }, delta) => {
     const orbit = controls.current
     if (!orbit) return
     orbit.enabled = !loan.lent
     if (loan.lent) return
+    // a turned phone, another size of window, a sheet that opens or folds: whatever changes the usual distance keeps the player's own angle
+    // and zoom, also when they were away meanwhile
+    const last = fitted.current
+    if (last.width !== width || last.height !== height || last.distance !== framing.distance) {
+      fitted.current = { width, height, distance: framing.distance }
+      const zoom = framing.distance / last.distance
+      if (hand.current.taken && last.width === width && last.height === height) hand.current.zoom *= zoom // the picture itself stays as it is, so nothing in it may jump
+      else if (hand.current.taken) {
+        camera.position.sub(orbit.target).multiplyScalar(zoom).add(orbit.target)
+        if (hand.current.holding) hold(orbit, framing.distance)
+      }
+    }
     const { reducedMotion } = useSettings.getState()
     if (shot) {
       if (!dolly.current) (dolly.current = new Dolly()).begin(camera, orbit.target, shift.current)
@@ -176,6 +174,7 @@ export function CameraRig({ screen }: { screen: Screen }) {
       touches={{ ONE: TOUCH.ROTATE, TWO: TOUCH.DOLLY_PAN }}
       onStart={() => {
         grasped.copy(camera.position)
+        if (!hand.current.taken) fitted.current = { width, height, distance: framing.distance } // what changed before a hand took hold is not its own
         Object.assign(hand.current, { holding: true, taken: true, homing: false })
         if (controls.current && !shot) hold(controls.current, framing.distance)
         director.setHand(true)

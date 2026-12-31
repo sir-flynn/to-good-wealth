@@ -29,6 +29,17 @@ const TAR = { at: 257, says: 'ustar' }
 const PLACES = new Set(['backend/internal/game/content/dreams.json', 'backend/internal/game/content/places.json', 'frontend/src/reel/moments.json', 'frontend/tools/places/journey.json', 'frontend/world/sites.json'])
 /** The hotel we modelled by hand, in metres from its own middle, and invented figures for tests. Nothing in degrees and no line of many points is let by, even in these. */
 const DRAWN = new Set(['fixtures.ts', 'gleneagles/garden/furniture.ts', 'gleneagles/grounds.ts', 'gleneagles/house/measures.ts', 'light/halo.test.ts'].map((name) => `frontend/src/world/places/${name}`))
+/** Heights without a description, or a map that no longer begins as one. Nothing else of ours ends like this. */
+const RAW = /\.bin$/i
+/** The maps are painted in this format. These are the folders of our own pictures in it. */
+const PAINTED = /\.webp$/i
+const OUR_PICTURES = ['frontend/public/dreams/', 'frontend/src/scene/textures/', 'docs/images/']
+/** Sketches of towns that we made up, from which those plans are worked out. */
+const SKETCHES = new Set(['canal', 'garden', 'harbour'].map((kind) => `frontend/tools/towns/plans/${kind}.ts`))
+const PAIR = String.raw`\[\s*-?\d+(?:\.\d+)?\s*,\s*-?\d+(?:\.\d+)?\s*\]`
+const RINGS = new RegExp(String.raw`[:=]\s*\[\s*\[\s*(?:${PAIR}\s*,?\s*){4,}`, 'g')
+/** A list of rings of pairs, however short. The curves our models are turned from look the same, but stay within a few units, as metres and degrees do not. */
+const hasRings = (text) => [...text.matchAll(RINGS)].some(([ring]) => ring.match(/\d+(\.\d+)?/g).some((number) => number >= 10))
 
 function beginning(path) {
   const start = Buffer.alloc(8192)
@@ -75,9 +86,11 @@ export function strays(root, names = tracked(root)) {
     const start = beginning(path)
     if (start.startsWith(MAGIC)) return [`${name}: a packed map`]
     if (isPacked(start)) return [`${name}: an archive`]
+    if (RAW.test(name)) return [`${name}: raw numbers, such as heights`]
+    if (PAINTED.test(name) && !OUR_PICTURES.some((folder) => name.startsWith(folder))) return [`${name}: a picture as maps are painted, outside the folders of our own`]
     if (PLANS.has(name)) return []
     const words = wordsOf(path, start)
-    const found = words && outlineIn(words, { places: PLACES.has(name), drawn: DRAWN.has(name) })
+    const found = words && (outlineIn(words, { places: PLACES.has(name), drawn: DRAWN.has(name) }) || (!SKETCHES.has(name) && hasRings(words) && 'rings of pairs'))
     return found ? [`${name}: the outlines of a place (${found})`] : []
   })
 }

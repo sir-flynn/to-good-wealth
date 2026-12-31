@@ -6,13 +6,13 @@ const FOLDS_MS = 400
 
 const upright = () => matchMedia('(orientation: portrait)').matches
 
-/** Sends this player on a journey. `itself`: nobody asked for it, so it gives way to nearly everything. */
+/** Sends this player to a place that is ready. `itself`: nobody asked for it, so it gives way to nearly everything. */
 export async function setOff(placeId: string, itself = false) {
   const { folded, needed } = useAway.getState()
   if (folded || needed) return
-  useAway.setState({ folded: true, itself, quick: false, choosing: false, coming: null, problem: null })
+  useAway.setState({ folded: true, itself, wish: null, choosing: false, coming: null, problem: null })
   if (upright()) await new Promise(resolve => setTimeout(resolve, FOLDS_MS))
-  if (!itself || !director.busy) {
+  if (itself ? !director.busy : useAway.getState().getting?.id === placeId) { // whoever asked may have thought better of it
     const visit = director.ask({ kind: 'place', placeId }, itself ? 'mine' : 'asked')
     if (director.visit === visit) return
     visit.end() // something came up meanwhile, and a journey that waited would begin at a bad time
@@ -22,6 +22,6 @@ export async function setOff(placeId: string, itself = false) {
 
 /** Brings this player home, `quick` when they do not want to see the way. */
 export function goHome(quick = false) {
-  useAway.setState({ quick })
+  useAway.setState({ wish: quick ? 'hurry' : null })
   director.leave('place')
 }

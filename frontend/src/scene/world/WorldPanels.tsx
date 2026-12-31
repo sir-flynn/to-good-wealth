@@ -1,4 +1,4 @@
-import { type CSSProperties, useEffect, useState } from 'react'
+import { type CSSProperties, useEffect, useRef, useState } from 'react'
 import { useMe, useMyMove } from '../../net/store'
 import { Button } from '../../ui/common/Button'
 import { Dialog } from '../../ui/common/Dialog'
@@ -10,7 +10,8 @@ import type { Credit } from '../../world/maps/catalogue'
 import { useBoard } from '../store'
 import { useGuide } from '../town/guide'
 import type { Way } from './allowed'
-import { type Away, choose, useAway } from './away'
+import { type Away, choose, stayHere, useAway, wishFor } from './away'
+import { Credits as PlaceCredits } from './Credits'
 import { useFocusBack, WAY_IN } from './focus'
 import { inOrder } from './order'
 import { SeeWhere } from './SeeWhere'
@@ -23,8 +24,8 @@ import { wordsAt } from './words'
 import styles from './WorldPanels.module.css'
 
 const HAND = 'Drag to look round, and scroll or pinch to come closer.'
-const said = (name: string, stage: Stage | null, waiting: boolean) => {
-  if (stage === 'turning') return waiting ? `Finding ${name} on the map` : `Setting off for ${name}`
+const said = (name: string, stage: Stage | null) => {
+  if (stage === 'turning') return `Setting off for ${name}`
   if (stage === 'out') return `Flying to ${name}`
   if (stage === 'home' || stage === 'over') return 'Flying home to your game'
   return name
@@ -45,7 +46,7 @@ export function WorldPanels({ playing }: { playing: boolean }) {
   return <Panels {...away} playing={playing} way={way} door={door} offer={offer} />
 }
 
-interface PanelsProps extends Pick<Away, 'destinations' | 'globe' | 'choosing' | 'place' | 'stage' | 'waiting' | 'problem' | 'still' | 'needed'> {
+interface PanelsProps extends Pick<Away, 'destinations' | 'globe' | 'choosing' | 'getting' | 'ready' | 'place' | 'stage' | 'problem' | 'still' | 'needed'> {
   playing: boolean
   way: Way
   /** There is something behind the globe for whoever presses it. */
@@ -53,15 +54,21 @@ interface PanelsProps extends Pick<Away, 'destinations' | 'globe' | 'choosing' |
   offer: Offer | null
 }
 
-export function Panels({ destinations, globe, choosing, place, stage, waiting, problem, still, playing, way, door, needed, offer }: PanelsProps) {
+export function Panels({ destinations, globe, choosing, getting, ready, place, stage, problem, still, playing, way, door, needed, offer }: PanelsProps) {
   const viewed = useBoard(({ viewing }) => viewing?.dreamId)
   const atTown = useGuide(({ at, hint }) => at !== null || hint)
-  if (place) return <AwayBar place={place} stage={stage} waiting={waiting} />
+  if (place) return <AwayBar place={place} stage={stage} />
   return (
     <>
       {door && playing && <button type="button" className={styles.door} {...{ [WAY_IN]: 'door' }} onClick={() => choose(true)}>Look round the world</button>}
-      {problem && !choosing && <p role="status" className={styles.problem}>{problem} <Button onClick={() => choose(false)}>Close</Button></p>}
-      {!choosing && !still && !needed && !problem && !atTown && (viewed && !offer?.again && destinations.some(({ id }) => id === viewed) ? (
+      {getting && (
+        <p role="status" className={styles.notice}>
+          {ready === getting.id ? `${getting.name} is ready. You set off when nothing here needs you.` : `Getting ${getting.name} ready. Play on meanwhile.`}
+          <Button onClick={stayHere}>Stay here</Button>
+        </p>
+      )}
+      {problem && !choosing && <p role="status" className={styles.notice}>{problem} <Button onClick={() => choose(false)}>Close</Button></p>}
+      {!choosing && !still && !needed && !problem && !getting && !atTown && (viewed && !offer?.again && destinations.some(({ id }) => id === viewed) ? (
         <SeeWhere placeId={viewed} className={styles.offer} over={!playing} />
       ) : offer && (
         <Button className={styles.offer} data-over={!playing || undefined} {...{ [WAY_IN]: 'offer' }} onClick={() => show(way, offer.id)}>{invited(offer)}</Button>
@@ -87,6 +94,7 @@ function LookRound({ destinations, globe, way, needed }: Pick<PanelsProps, 'dest
               <h3>{place.name}</h3>
               <p className={text.body}>{place.where}{place.id === mine && '. Your dream'}</p>
               {wordsAt(place).map(words => <p key={words} className={text.quiet}>{words}</p>)}
+              {'told' in place && 'credits' in place && <PlaceCredits {...place} />}
             </div>
             <Button primary={place.id === mine || places.length === 1} cue="ui-confirm" aria-disabled={needed !== null} aria-label={way === 'still' ? `See the picture of ${place.name}` : `Fly there, to ${place.name}`} onClick={() => show(way, place.id)}>{way === 'still' ? 'See the picture' : 'Fly there'}</Button>
           </li>
@@ -138,9 +146,18 @@ function StillPicture({ still }: { still: Still }) {
   )
 }
 
-function AwayBar({ place, stage, waiting }: { place: Destination; stage: Stage | null; waiting: boolean }) {
+/** Puts the keyboard on the way home, as the panels it was on have gone. Not on a journey that began by itself, which would stay for it. */
+function useKeyboardHere() {
+  const button = useRef<HTMLButtonElement>(null)
+  useEffect(() => { if (!useAway.getState().itself) button.current?.focus({ preventScroll: true }) }, [])
+  return button
+}
+
+function AwayBar({ place, stage }: { place: Destination; stage: Stage | null }) {
   const { name, where } = place
   const mine = useMyMove()
+  const itself = useAway(s => s.itself)
+  const button = useKeyboardHere()
   const [reading, setReading] = useState(false)
   const there = stage === 'there'
   const leaving = stage === 'home' || stage === 'over'
@@ -150,21 +167,34 @@ function AwayBar({ place, stage, waiting }: { place: Destination; stage: Stage |
       <div className={styles.notices}><Notices /></div>
       <div className={styles.bar}>
         <p role="status" className={styles.words}>
-          <strong>{said(name, stage, waiting)}</strong>
+          <strong>{said(name, stage)}</strong>
           {there && <span>{where}. {HAND}</span>}
+          {stage === 'out' && <span>{itself ? 'Press the picture to go back to the board.' : 'Press the picture to be there at once.'}</span>}
           {mine && <span className={text.note}>It is your turn at the table.</span>}
         </p>
-        {!leaving && <Button primary={there} onClick={() => goHome()}>Back to the board</Button>}
+        <Button
+          ref={button}
+          primary={there}
+          // the second half of a double click on the way home is not a wish to miss it
+          onClick={({ detail }) => { if (!leaving) goHome(); else if (detail < 2) wishFor('arrive') }}
+        >
+          {leaving ? 'Skip to the board' : 'Back to the board'}
+        </Button>
         {mine && !leaving && <Button onClick={() => goHome(true)}>Take your turn</Button>}
       </div>
       <WhoseMaps credits={place.credits} words={stage === null || stage === 'turning' ? [] : wordsAt(place)} onRead={() => setReading(true)} />
-      {reading && (
-        <Dialog title="Whose maps these are" onClose={() => setReading(false)}>
-          {wordsAt(place).map(words => <p key={words} className={text.body}>{words}</p>)}
-          <div className={styles.whose}><Credits credits={place.credits} extracts={place.extracts} /></div>
-        </Dialog>
-      )}
+      {reading && <Dialog title="Whose maps these are" onClose={() => setReading(false)}><AllCredits place={place} /></Dialog>}
     </aside>
+  )
+}
+
+/** The same with a way to each source and to its licence. */
+export function AllCredits({ place }: { place: Destination }) {
+  return (
+    <>
+      {wordsAt(place).map(words => <p key={words} className={text.body}>{words}</p>)}
+      <div className={styles.whose}><Credits credits={place.credits} extracts={place.extracts} /></div>
+    </>
   )
 }
 

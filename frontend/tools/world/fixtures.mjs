@@ -20,10 +20,10 @@ export const mapFile = ({ size = 64, level = 1, id = level ? `isle-${level}` : '
   land: packHeights(new Float32Array(16).fill(100), [4, 4], 0.5),
 })
 
-export const siteFile = ({ id = 'isle', maps = ['world', 'isle-1'] } = {}) => packSite({
+export const siteFile = ({ id = 'isle', maps = ['world', 'isle-1'], outlines = 'invented' } = {}) => packSite({
   id, maps, lat: 1, lng: 2, turn: 0,
   layers: {
-    osm: { sources: ['invented'], data: { buildings: [[0, 0, 5, 0, 5, 5]], water: [], areas: {}, lines: [], hedges: [] } },
+    osm: { sources: [outlines], data: { buildings: [[0, 0, 5, 0, 5, 5]], water: [], areas: {}, lines: [], hedges: [] } },
     survey: { sources: ['invented'], data: { datum: 0, cx: [0], cz: [0], h: '', trees: '', buildings: [[0, 0, 6, 4, 0]], water: [] } },
   },
 })

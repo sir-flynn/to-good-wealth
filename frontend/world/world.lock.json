@@ -352,15 +352,15 @@
       ]
     },
     {
-      "name": "world-places-1.tar",
-      "bytes": 179127296,
-      "sha256": "ce521ec9242e987025048de985e90d82f344cf444532d2179b6293a853608763",
+      "name": "world-places-2.tar",
+      "bytes": 424110080,
+      "sha256": "7b73092265b6c27b2dbb3e76f13688dff9f3bfbd6f89549b9cd4781a20730bd5",
       "address": null,
       "files": [
         {
-          "name": "seven-wonders-1-fine-2186a9786e36ecbc.bin",
-          "bytes": 920360,
-          "sha256": "2186a9786e36ecbc4b7ee28f4e8e56f3a2cbd4f3ca19f3244e67714637692dfc",
+          "name": "seven-wonders-1-fine-a598d27cd019621b.bin",
+          "bytes": 653207,
+          "sha256": "a598d27cd019621b0577357135447074ca724d05408d2becc1f05609ead91389",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -370,9 +370,9 @@
           ]
         },
         {
-          "name": "seven-wonders-1-light-b2213c8c90021ef8.bin",
-          "bytes": 423451,
-          "sha256": "b2213c8c90021ef8abc50511e5b0d100b7d7ce77ee3f3367539314122ef34f7f",
+          "name": "seven-wonders-1-light-144df36a3d194faa.bin",
+          "bytes": 268591,
+          "sha256": "144df36a3d194faad056142ba3f1f1f4fdf80dc6f3e62f9c63fe6f95eb6857aa",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -382,9 +382,9 @@
           ]
         },
         {
-          "name": "island-escape-1-fine-42c07f5a1b6c01c0.bin",
-          "bytes": 666144,
-          "sha256": "42c07f5a1b6c01c032f3d44552ef5e4226547298c29f7c23dcc6943594ec3f67",
+          "name": "island-escape-1-fine-7f66181a0d657958.bin",
+          "bytes": 453057,
+          "sha256": "7f66181a0d657958afff02d346357f347f79b062df564ff2c89254dda72d0904",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -394,9 +394,9 @@
           ]
         },
         {
-          "name": "island-escape-1-light-e4c8bd15dd47cafe.bin",
-          "bytes": 434176,
-          "sha256": "e4c8bd15dd47cafe9a2731e84e2743490dfca9f94f2065bbc0781217fa66b57c",
+          "name": "island-escape-1-light-e0ad9ca7c48b64cf.bin",
+          "bytes": 270250,
+          "sha256": "e0ad9ca7c48b64cf19d9ba1ac7862cb53a0868efd1ca4d12771ba44c4706bd2d",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -406,9 +406,9 @@
           ]
         },
         {
-          "name": "film-festival-1-fine-b4331f1a345a3c70.bin",
-          "bytes": 868064,
-          "sha256": "b4331f1a345a3c706300438f16f94951b1c29abaa2eedab2b56fa3659ca3e8d6",
+          "name": "film-festival-1-fine-35e0c43152280a02.bin",
+          "bytes": 608937,
+          "sha256": "35e0c43152280a02ff8fd713117fa556e867b942609f080a4eae6bf94d3346b0",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -418,9 +418,9 @@
           ]
         },
         {
-          "name": "film-festival-1-light-97dc631600d38aba.bin",
-          "bytes": 416336,
-          "sha256": "97dc631600d38aba99be247b7631b6b376ecf3d498070b7d2ae01885e1ba2a51",
+          "name": "film-festival-1-light-ba0a0c954eaebd45.bin",
+          "bytes": 261589,
+          "sha256": "ba0a0c954eaebd45dcbdb5357d72b694780aad1546605b39a0495c0ce88eed7a",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -430,9 +430,9 @@
           ]
         },
         {
-          "name": "raise-the-roof-1-fine-436d9f4c3c56bd0b.bin",
-          "bytes": 863020,
-          "sha256": "436d9f4c3c56bd0be908870c1776d90e43a3c6513e45aa705545fde214dfce38",
+          "name": "raise-the-roof-1-fine-13a5dcc254df4e30.bin",
+          "bytes": 610495,
+          "sha256": "13a5dcc254df4e30c3ddd5d6695f582ca613680db72b905fd77c38c4005da3aa",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -442,9 +442,9 @@
           ]
         },
         {
-          "name": "raise-the-roof-1-light-c11fac30afaf2fb0.bin",
-          "bytes": 432873,
-          "sha256": "c11fac30afaf2fb03afa6fbd4ae7f24f8f41c28842e434e27799ab3cec35b0ab",
+          "name": "raise-the-roof-1-light-61872803cfc5ad74.bin",
+          "bytes": 274877,
+          "sha256": "61872803cfc5ad749de11df4493faad4ab634cf6f31a9dc223470d018cf0462c",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -454,9 +454,9 @@
           ]
         },
         {
-          "name": "top-table-1-fine-10c08a925834d06c.bin",
-          "bytes": 894127,
-          "sha256": "10c08a925834d06cd9f7d9790f365da66ae34076eac8b8b5f0dd7abdf7dfdbff",
+          "name": "top-table-1-fine-be07d9cfcdb04aa1.bin",
+          "bytes": 620454,
+          "sha256": "be07d9cfcdb04aa174947abdf27637b420e280de367823487812b52cf46e6fbb",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -466,9 +466,9 @@
           ]
         },
         {
-          "name": "top-table-1-light-a8ba7885028d9be8.bin",
-          "bytes": 445579,
-          "sha256": "a8ba7885028d9be893789e7b1f284629d7c039f09cde4a7aeae708b4de8773a4",
+          "name": "top-table-1-light-d4dcb1753ccd8faf.bin",
+          "bytes": 282450,
+          "sha256": "d4dcb1753ccd8faff6dc66de1743e5ddeee99a5097a141e88e9bf080d6ff5a1f",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -478,9 +478,9 @@
           ]
         },
         {
-          "name": "ancient-cities-1-fine-1875e654743c80f3.bin",
-          "bytes": 1071482,
-          "sha256": "1875e654743c80f3a6eb95089424bad7faa858d93403c2c85f1f1124b62144fe",
+          "name": "ancient-cities-1-fine-09f4e0a4b06ab734.bin",
+          "bytes": 775057,
+          "sha256": "09f4e0a4b06ab734ac0afbfa970ffae5c870141e61e777e4745c9ed177d04846",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -490,9 +490,9 @@
           ]
         },
         {
-          "name": "ancient-cities-1-light-c86da8a3ad79a0bb.bin",
-          "bytes": 487640,
-          "sha256": "c86da8a3ad79a0bbbaa5ac3a0cd52d8883843f590ec644b7247f8257831bd88f",
+          "name": "ancient-cities-1-light-2273b0e267efe125.bin",
+          "bytes": 318825,
+          "sha256": "2273b0e267efe125c4b315f4be797afe661bab9567470681ec703343d2cb30b7",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -502,9 +502,9 @@
           ]
         },
         {
-          "name": "founders-abroad-1-fine-5baa6d4e1f8269c2.bin",
-          "bytes": 751927,
-          "sha256": "5baa6d4e1f8269c296af2816239d4bd42dabcdad80ca79c2dc27791c13a79982",
+          "name": "founders-abroad-1-fine-a4925eb17e5c37ed.bin",
+          "bytes": 517495,
+          "sha256": "a4925eb17e5c37ed551e589841a7b9035720ce25fb168fb8be565101d0494286",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -514,9 +514,9 @@
           ]
         },
         {
-          "name": "founders-abroad-1-light-9dcc58a90daecaf7.bin",
-          "bytes": 400076,
-          "sha256": "9dcc58a90daecaf7a841240986bd96438e0b82fe6354b2f492bd43f1c2cb20ef",
+          "name": "founders-abroad-1-light-629fc5fa247581eb.bin",
+          "bytes": 244332,
+          "sha256": "629fc5fa247581eb1105a3bc24f758edb1b0041bffe36b195589fa10f1e132eb",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -526,9 +526,9 @@
           ]
         },
         {
-          "name": "ancient-forest-1-fine-f82cf2703470be3e.bin",
-          "bytes": 914792,
-          "sha256": "f82cf2703470be3e958f3c86261f1b18bbd29691b0b85227856b54e0bd2f43b2",
+          "name": "ancient-forest-1-fine-bbb4d9a365ddfc63.bin",
+          "bytes": 642493,
+          "sha256": "bbb4d9a365ddfc63e2e43f38158bc8e7145974ef98228005555ab222b0dd7f21",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -538,9 +538,9 @@
           ]
         },
         {
-          "name": "ancient-forest-1-light-d96cafaafdb8d39b.bin",
-          "bytes": 455263,
-          "sha256": "d96cafaafdb8d39b5cf11671ea9678c466919e616c1949f8a4464d84a547a136",
+          "name": "ancient-forest-1-light-862ea98415825e2e.bin",
+          "bytes": 286875,
+          "sha256": "862ea98415825e2e0159e3e8d4b1e44f7e6a0e582ec0e0fdcbd6324ec692152d",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -550,9 +550,9 @@
           ]
         },
         {
-          "name": "race-crew-1-fine-a43a1f3b34523eab.bin",
-          "bytes": 752023,
-          "sha256": "a43a1f3b34523eab75e00e8fb803ba6d0928726e891a6cd43c0ca362a8cea71a",
+          "name": "race-crew-1-fine-b60fa7257ce7cfdd.bin",
+          "bytes": 523006,
+          "sha256": "b60fa7257ce7cfdda864d252ae913b539d50e944c4b86daa8bfed2ac1ab14f02",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -562,9 +562,9 @@
           ]
         },
         {
-          "name": "race-crew-1-light-a7844b6be1e78acb.bin",
-          "bytes": 442827,
-          "sha256": "a7844b6be1e78acb84eeb144fddc1b2160155d5505ac0d6541235f5730545892",
+          "name": "race-crew-1-light-99e16c910fdeb810.bin",
+          "bytes": 280585,
+          "sha256": "99e16c910fdeb8108f9313a0d9d742229744dfa9124cc7f9c65a0cd596439c26",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -574,9 +574,9 @@
           ]
         },
         {
-          "name": "ocean-watch-1-fine-aff00779b6148da7.bin",
-          "bytes": 824646,
-          "sha256": "aff00779b6148da7edeed49fa93aeec710f8dad15d76514f59ee080f8bdff0b6",
+          "name": "ocean-watch-1-fine-f4f7d7404f460420.bin",
+          "bytes": 577101,
+          "sha256": "f4f7d7404f46042022c77c9b5a5d81f16d5c584d4b5a0cf067846b8b9338fbee",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -586,9 +586,9 @@
           ]
         },
         {
-          "name": "ocean-watch-1-light-2c5711c206728848.bin",
-          "bytes": 444591,
-          "sha256": "2c5711c20672884856966c6ef27524085164d930d9bd667a061500e902149167",
+          "name": "ocean-watch-1-light-437eb34cce44747f.bin",
+          "bytes": 282873,
+          "sha256": "437eb34cce44747ffd99693287688a8b3c06f7c41f99f1df2d33a67afa9a9fde",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -598,22 +598,9 @@
           ]
         },
         {
-          "name": "seven-wonders-2-fine-28cc9505b7da8ba7.bin",
-          "bytes": 569589,
-          "sha256": "28cc9505b7da8ba75e7b93ce8c7cf9a20503465a2bc97e11e015088e1e969927",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-etopo1",
-            "heights-usgs",
-            "sentinel-2-2016",
-            "natural-earth"
-          ]
-        },
-        {
-          "name": "seven-wonders-2-light-f239b190a80655bb.bin",
-          "bytes": 294265,
-          "sha256": "f239b190a80655bb73d3c6c8db53a6739092339c69788c15ca0ccd233bd64759",
+          "name": "seven-wonders-2-fine-a054f3c8095cc6a3.bin",
+          "bytes": 387777,
+          "sha256": "a054f3c8095cc6a348bf99fa2bca517b06f2f7644954da9ccb7ce7f3497428f1",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -624,9 +611,9 @@
           ]
         },
         {
-          "name": "island-escape-2-fine-68c0b0df7bf1589e.bin",
-          "bytes": 44342,
-          "sha256": "68c0b0df7bf1589e3d6deab1d37d78cfaa3071928b24a289b5e8e6cf40dfc77c",
+          "name": "seven-wonders-2-light-59a4fd426650072a.bin",
+          "bytes": 176247,
+          "sha256": "59a4fd426650072a6c85b896ace521e8db3cab3b7506de4750ae9a4dac77ffad",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -637,9 +624,9 @@
           ]
         },
         {
-          "name": "island-escape-2-light-002fc7dd87fdb093.bin",
-          "bytes": 17639,
-          "sha256": "002fc7dd87fdb093c7b61e0f330b3702dd8dd6f96acdee29bd5150a557da7b4e",
+          "name": "island-escape-2-fine-91777363688cc64a.bin",
+          "bytes": 36835,
+          "sha256": "91777363688cc64a41d2582592450ba75f37bc66dd18333ef050c4cc97b18cdd",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -650,9 +637,22 @@
           ]
         },
         {
-          "name": "claridge-s-2-fine-d55e94ffe4c545af.bin",
-          "bytes": 636441,
-          "sha256": "d55e94ffe4c545afa866a9d7be67c2fd01ab771de4c7a1fd8b9f632a68acbd6a",
+          "name": "island-escape-2-light-aa9dba61e71c77d3.bin",
+          "bytes": 13814,
+          "sha256": "aa9dba61e71c77d3b9e21033a962a61314e44c09cfc5b4a664516f40b8d98656",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "claridge-s-2-fine-ec39c391a39e268e.bin",
+          "bytes": 454661,
+          "sha256": "ec39c391a39e268efec290fdc28745114ac46e9872131e042414e9f3b4f1147f",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -663,9 +663,9 @@
           ]
         },
         {
-          "name": "claridge-s-2-light-9670da7d2e1a3e03.bin",
-          "bytes": 278908,
-          "sha256": "9670da7d2e1a3e0321409c09f1a22818ac0b8c05d0cf4e17efd8ede33a6d2c71",
+          "name": "claridge-s-2-light-c3ebe42260d3c447.bin",
+          "bytes": 178522,
+          "sha256": "c3ebe42260d3c447d8b9189d20b3f97142790eff91f0cffcfa884dc8e80ec119",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -676,9 +676,9 @@
           ]
         },
         {
-          "name": "mediterranean-summer-2-fine-c81947634c4d5f73.bin",
-          "bytes": 902254,
-          "sha256": "c81947634c4d5f734b9ac29d8a7e7e217ffc6d4e8056856cd8575ee39ce7548d",
+          "name": "mediterranean-summer-2-fine-26132a1d50a06df9.bin",
+          "bytes": 644279,
+          "sha256": "26132a1d50a06df9483c745d3bab5eb068f736deeb2878e3c777acf82c2ecc77",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -689,9 +689,9 @@
           ]
         },
         {
-          "name": "mediterranean-summer-2-light-58e5129e2f4bffef.bin",
-          "bytes": 393600,
-          "sha256": "58e5129e2f4bffefe7c9a36ff2366467b9159be5c7c017b2fb47a49ee73b202b",
+          "name": "mediterranean-summer-2-light-105be0943df4ea39.bin",
+          "bytes": 259677,
+          "sha256": "105be0943df4ea39ae76cad299b6e58cb1c99c7118c1bb026d6b209ffb090263",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -702,9 +702,9 @@
           ]
         },
         {
-          "name": "raise-the-roof-2-fine-a4cf9b125ab54393.bin",
-          "bytes": 723145,
-          "sha256": "a4cf9b125ab5439351070acc598c54a19177694acb883c11db0df90ae9018e53",
+          "name": "raise-the-roof-2-fine-7874e1103c53dec5.bin",
+          "bytes": 503925,
+          "sha256": "7874e1103c53dec55edba3d432be981398797f238f9c7522077580af429a2ee4",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -715,9 +715,9 @@
           ]
         },
         {
-          "name": "raise-the-roof-2-light-87a5aa86d8d44dba.bin",
-          "bytes": 374265,
-          "sha256": "87a5aa86d8d44dba12e8a858ddbe49e947d3bc1ff161462361ff6ed47ae99860",
+          "name": "raise-the-roof-2-light-acdd5ab7bc67c62a.bin",
+          "bytes": 233056,
+          "sha256": "acdd5ab7bc67c62ad673cd48cfa4e897251e7da65d2865f26b7d417b916b0fe6",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -728,9 +728,9 @@
           ]
         },
         {
-          "name": "top-table-2-fine-469b98bc77d76ba2.bin",
-          "bytes": 738059,
-          "sha256": "469b98bc77d76ba22c129860e335d627768165d905a77e39683b2500ba2eacf4",
+          "name": "top-table-2-fine-f3866efc909964bb.bin",
+          "bytes": 502429,
+          "sha256": "f3866efc909964bb396784d858d6c98a0f6f7aeaa92b2af9062f092f26efdaa6",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -741,9 +741,9 @@
           ]
         },
         {
-          "name": "top-table-2-light-d554aaf80b1f1bc3.bin",
-          "bytes": 302083,
-          "sha256": "d554aaf80b1f1bc38c9b4cdd1db7435447bb16a66fcc0eee5c6d2af940dd11a4",
+          "name": "top-table-2-light-32d47ca47ec5d766.bin",
+          "bytes": 181313,
+          "sha256": "32d47ca47ec5d766091d7d93fcd21212a35d9e8c8cd5db61bf2da7b8a01bfb71",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -754,9 +754,9 @@
           ]
         },
         {
-          "name": "childrens-library-2-fine-0c876b6c2715be29.bin",
-          "bytes": 717145,
-          "sha256": "0c876b6c2715be297d8778cff0b93a369d11b3be9257e0f18cec96a6915d91aa",
+          "name": "childrens-library-2-fine-4482eb5731bc2325.bin",
+          "bytes": 509896,
+          "sha256": "4482eb5731bc23259eac30a54b235bfd89a9ae8d1bf6317e937772cdf92ddef2",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -767,9 +767,9 @@
           ]
         },
         {
-          "name": "childrens-library-2-light-6a9b04caa579bdcf.bin",
-          "bytes": 310562,
-          "sha256": "6a9b04caa579bdcf3b71b2da22a7e8bdcae54934e7a67470f1301a9559f42885",
+          "name": "childrens-library-2-light-1d36aac5ed842caf.bin",
+          "bytes": 195389,
+          "sha256": "1d36aac5ed842caf2e4e3ddc54cba3c9e3e69bbc655c3262ba44eb6cb29bb3f2",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -780,9 +780,9 @@
           ]
         },
         {
-          "name": "ancient-cities-2-fine-4b2daaf019afbfdd.bin",
-          "bytes": 1050843,
-          "sha256": "4b2daaf019afbfdd8f85a77788424dbbd1945f386d4a2059da55e0dc9e3f7637",
+          "name": "ancient-cities-2-fine-e573f3bbba5213ed.bin",
+          "bytes": 758352,
+          "sha256": "e573f3bbba5213edd1e4d636e62405e051f9d431cf2b6d302e518cfd6f9a742c",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -793,9 +793,9 @@
           ]
         },
         {
-          "name": "ancient-cities-2-light-74a87844b55de053.bin",
-          "bytes": 426194,
-          "sha256": "74a87844b55de053664299336751671a28fac9914c223141eb8d71f76279e50f",
+          "name": "ancient-cities-2-light-d15b71c0d6967fbe.bin",
+          "bytes": 281111,
+          "sha256": "d15b71c0d6967fbe07bc24324119a94fac1de563de1fa3c2467b3934cf4e14ae",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -806,22 +806,9 @@
           ]
         },
         {
-          "name": "finca-cortesin-2-fine-11b7dae4e04787e8.bin",
-          "bytes": 687048,
-          "sha256": "11b7dae4e04787e8b65b02e2b13f8c4b29a8210f0ffc5e2951bfcefa00e0db55",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-etopo1",
-            "heights-usgs",
-            "sentinel-2-2016",
-            "natural-earth"
-          ]
-        },
-        {
-          "name": "finca-cortesin-2-light-656d5b7d196809fc.bin",
-          "bytes": 318731,
-          "sha256": "656d5b7d196809fc3dc74b16d64881ed442b2318caaa2e292c6f2f9c8b2737f7",
+          "name": "finca-cortesin-2-fine-efac1c4147ed77ae.bin",
+          "bytes": 486440,
+          "sha256": "efac1c4147ed77aee17f659e411e6e3813cf183cffc30fe61fc665941f84d37b",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -832,9 +819,9 @@
           ]
         },
         {
-          "name": "founders-abroad-2-fine-56f2f66788dcc55c.bin",
-          "bytes": 721636,
-          "sha256": "56f2f66788dcc55cb9cd077895ea12460e0292b9c896e93e027c0f1a3834d9b1",
+          "name": "finca-cortesin-2-light-281d758a2d6ac0f8.bin",
+          "bytes": 206047,
+          "sha256": "281d758a2d6ac0f8664eed17d5284f0645b8c2c68022c32b99739a72e9460f76",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -845,9 +832,9 @@
           ]
         },
         {
-          "name": "founders-abroad-2-light-d9437fc215b6563d.bin",
-          "bytes": 374968,
-          "sha256": "d9437fc215b6563da3e410f66f59b525b36cf65f730dd986c0249b38fc572ac2",
+          "name": "founders-abroad-2-fine-f1a60d0b09b4e5ac.bin",
+          "bytes": 473428,
+          "sha256": "f1a60d0b09b4e5ac98b58d93210cb00651cfe32342e5e9d0ac4cf4d36775e0d0",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -858,9 +845,9 @@
           ]
         },
         {
-          "name": "photo-safari-2-fine-070fbc210fc70ed4.bin",
-          "bytes": 702886,
-          "sha256": "070fbc210fc70ed49eb29b1c482b2b7ab9ce50b0e5ac6469e88b9fbac862e224",
+          "name": "founders-abroad-2-light-9b89ab0a2ae97ff6.bin",
+          "bytes": 215941,
+          "sha256": "9b89ab0a2ae97ff6c4d3dbc6ac20f5b3526db178e3cce818c781611ee2cf91a3",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -871,9 +858,9 @@
           ]
         },
         {
-          "name": "photo-safari-2-light-c7a0263924698b9e.bin",
-          "bytes": 367337,
-          "sha256": "c7a0263924698b9e48892e04592247f45c23ce81c1c7d049b6e4a31d2479aaf2",
+          "name": "photo-safari-2-fine-aa5c1acdebe79c87.bin",
+          "bytes": 479754,
+          "sha256": "aa5c1acdebe79c875e5f79df60d3d2a4e6455230e06e03bd2a82dafafe10edfd",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -884,35 +871,9 @@
           ]
         },
         {
-          "name": "ancient-forest-2-fine-2ac5657b7ff848ab.bin",
-          "bytes": 949165,
-          "sha256": "2ac5657b7ff848ab3d2cd92bbd2373a983951599cf244252103010094ebb99e0",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-etopo1",
-            "heights-usgs",
-            "blue-marble",
-            "natural-earth"
-          ]
-        },
-        {
-          "name": "ancient-forest-2-light-7a17396554748975.bin",
-          "bytes": 396546,
-          "sha256": "7a17396554748975a911738bcd9ffe2b1b3faf024c90a55bf983d966c7be4b1a",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-etopo1",
-            "heights-usgs",
-            "blue-marble",
-            "natural-earth"
-          ]
-        },
-        {
-          "name": "race-crew-2-fine-ec44076c5f48af98.bin",
-          "bytes": 430464,
-          "sha256": "ec44076c5f48af98bf6266594a38621c7a6c5c6cc4b9e07b6e17f001455182d5",
+          "name": "photo-safari-2-light-52dfbbf6ce3c8a66.bin",
+          "bytes": 220063,
+          "sha256": "52dfbbf6ce3c8a6634019cbf947e2f7169164e8eec573886f3c3077ccc40d48f",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -923,9 +884,35 @@
           ]
         },
         {
-          "name": "race-crew-2-light-5e8073733b520a43.bin",
-          "bytes": 194069,
-          "sha256": "5e8073733b520a436df3d7da0e2e128d214360847b1726afd894ec36476fc9a9",
+          "name": "ancient-forest-2-fine-0d2990530ae8035c.bin",
+          "bytes": 685882,
+          "sha256": "0d2990530ae8035c2c62f68f395dd26004629237b09c9acf23cb69a9dfe85d09",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "blue-marble",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "ancient-forest-2-light-cf095a64beebe1fe.bin",
+          "bytes": 269822,
+          "sha256": "cf095a64beebe1fe2f1fa87c2909c0d8ea976507729d6891d470f31266872974",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "blue-marble",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "race-crew-2-fine-c8331ea518ae789f.bin",
+          "bytes": 307840,
+          "sha256": "c8331ea518ae789f4414d289a4e2ae6dffab22a93d20acbbc4efa95ad6f19ac6",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -936,9 +923,9 @@
           ]
         },
         {
-          "name": "invisible-house-2-fine-004bd4e3a109e647.bin",
-          "bytes": 820505,
-          "sha256": "004bd4e3a109e647fe51244ee7808ef882012a21b0483b11fe1703af5da37582",
+          "name": "race-crew-2-light-ff1e5993825e20be.bin",
+          "bytes": 121738,
+          "sha256": "ff1e5993825e20be70fa7f59d7eb32f965901ad0b74c2de83ad1ac2577a7b093",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -949,9 +936,9 @@
           ]
         },
         {
-          "name": "invisible-house-2-light-303d1ef9c10d5499.bin",
-          "bytes": 386294,
-          "sha256": "303d1ef9c10d549933196be4ee16722e7680ab7bdc9411ec23bc3e92277705c4",
+          "name": "invisible-house-2-fine-22cee294f4d8b9fc.bin",
+          "bytes": 587215,
+          "sha256": "22cee294f4d8b9fc59353487a4801cd032a3e9a19f0e7d5bba23c77ab5d0bfe4",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -962,9 +949,9 @@
           ]
         },
         {
-          "name": "ocean-watch-2-fine-47cc4d4818668966.bin",
-          "bytes": 49781,
-          "sha256": "47cc4d4818668966c35f7c57606467f61881df9c33b93feea104d3b79d894e43",
+          "name": "invisible-house-2-light-9350c7f55e2844c9.bin",
+          "bytes": 255526,
+          "sha256": "9350c7f55e2844c9cf504de86286a248a8b358c7418c3b77680af4e564bb343a",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -975,9 +962,9 @@
           ]
         },
         {
-          "name": "ocean-watch-2-light-61055314dccbaefb.bin",
-          "bytes": 19973,
-          "sha256": "61055314dccbaefbe1293e38f8c1737854a691daae9c31deb89d7dfded11cd91",
+          "name": "ocean-watch-2-fine-3cafe78b8ebd3315.bin",
+          "bytes": 41644,
+          "sha256": "3cafe78b8ebd3315fa15411b7b9f716b3f539c10cb15f6b2245b5aafda24005b",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -988,9 +975,22 @@
           ]
         },
         {
-          "name": "lake-cabin-2-fine-704909a5403eafed.bin",
-          "bytes": 1268563,
-          "sha256": "704909a5403eafedcdbfd2447ba352fbee1791d58b6c9c12db0cd043a9072040",
+          "name": "ocean-watch-2-light-622b4cfce8120903.bin",
+          "bytes": 16604,
+          "sha256": "622b4cfce8120903f343645a6f79bce0c749f91457c1a35ff77c3a28c6d69edd",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "natural-earth"
+          ]
+        },
+        {
+          "name": "lake-cabin-2-fine-9fadcd974ce6bf49.bin",
+          "bytes": 904662,
+          "sha256": "9fadcd974ce6bf49d8b7ae20d76b799feba30416effea796dd3ffaa0a2ad9f01",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1001,9 +1001,9 @@
           ]
         },
         {
-          "name": "lake-cabin-2-light-4541ed1084aa980a.bin",
-          "bytes": 530253,
-          "sha256": "4541ed1084aa980ade1369fd5eec24b01362d03331654d4a418af62112570d57",
+          "name": "lake-cabin-2-light-928eec8493475dc5.bin",
+          "bytes": 345735,
+          "sha256": "928eec8493475dc5745102cae862eec19a4ad36fd2b0fb2e98cea5d10c29061a",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1014,9 +1014,9 @@
           ]
         },
         {
-          "name": "seven-wonders-3-fine-da27222c2acb121f.bin",
-          "bytes": 670816,
-          "sha256": "da27222c2acb121ffb77b27934eba318e1317f00e04ce55f4394e5061032c85b",
+          "name": "seven-wonders-3-fine-955b489f6fb75351.bin",
+          "bytes": 437576,
+          "sha256": "955b489f6fb75351dec00dafbb677e1f8a1a9f9568c76e219fcdd088e54801ad",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1027,9 +1027,9 @@
           ]
         },
         {
-          "name": "seven-wonders-3-light-5098b159d2e3700f.bin",
-          "bytes": 360314,
-          "sha256": "5098b159d2e3700f249bf2afec6f77188e233781f360ca2692ce0ee7c70cd882",
+          "name": "seven-wonders-3-light-ab172b6a4a05c5b2.bin",
+          "bytes": 210780,
+          "sha256": "ab172b6a4a05c5b2d980aeee006533e3cc3dc51564167a45907d0d820f42ccd3",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1040,9 +1040,9 @@
           ]
         },
         {
-          "name": "island-escape-3-fine-15fe623bfda57213.bin",
-          "bytes": 44023,
-          "sha256": "15fe623bfda572133ced55924b1853abdfb07e638a9a49187e4ffe2a81978db5",
+          "name": "island-escape-3-fine-cb3bc8926612bffd.bin",
+          "bytes": 36837,
+          "sha256": "cb3bc8926612bffd88001d6c59a9f5e1971ad847f00387e24c2158c90a71ca81",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1053,9 +1053,9 @@
           ]
         },
         {
-          "name": "island-escape-3-light-d0d0ec7c66df6087.bin",
-          "bytes": 16443,
-          "sha256": "d0d0ec7c66df608729d4ab5e5d3fc74472e060afdec1d52eefb77146a400e282",
+          "name": "island-escape-3-light-f71ade499a9ad809.bin",
+          "bytes": 13371,
+          "sha256": "f71ade499a9ad809a9c74bd1cda5600d34df45e90bb681beb6f99d58645db5cd",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1066,9 +1066,9 @@
           ]
         },
         {
-          "name": "claridge-s-3-fine-ba78791606020d99.bin",
-          "bytes": 725112,
-          "sha256": "ba78791606020d992b969a0a264fd95d0c55a9b44e85a0df3349510e9a830595",
+          "name": "claridge-s-3-fine-8c3fea500c6f1ac1.bin",
+          "bytes": 527152,
+          "sha256": "8c3fea500c6f1ac12a30a5a739429482a3330e83063355c5a71b46cef38363e9",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1080,9 +1080,9 @@
           ]
         },
         {
-          "name": "claridge-s-3-light-0ce96172be20f744.bin",
-          "bytes": 347985,
-          "sha256": "0ce96172be20f74428c3e7e60476bb58821997271c02c074fc6d5c5ba6d850bd",
+          "name": "claridge-s-3-light-43cf6b74ad50e0f3.bin",
+          "bytes": 223480,
+          "sha256": "43cf6b74ad50e0f3948d5f345ac549b66853004e241e964d67a3b380eae5620b",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1094,9 +1094,9 @@
           ]
         },
         {
-          "name": "film-festival-3-fine-73e2a84175f19b31.bin",
-          "bytes": 728648,
-          "sha256": "73e2a84175f19b31042623ab6b4a70de6d8be7489b15ae39c94d912cb98da84a",
+          "name": "film-festival-3-fine-171a8e1803ece5fc.bin",
+          "bytes": 536353,
+          "sha256": "171a8e1803ece5fc818286e94e2f53ee447977b5bc324682cc4adba1af87eb8f",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1108,9 +1108,9 @@
           ]
         },
         {
-          "name": "film-festival-3-light-a0bf0dd8f42e19d2.bin",
-          "bytes": 376434,
-          "sha256": "a0bf0dd8f42e19d2810df18b008cce829015a42076df6f67a8b2a9f12493251e",
+          "name": "film-festival-3-light-0b1a2bd8777e344e.bin",
+          "bytes": 258437,
+          "sha256": "0b1a2bd8777e344e525fbba3f06242f6e0f029fa88fc8c3e08be2d32d4c18f18",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1122,9 +1122,9 @@
           ]
         },
         {
-          "name": "town-hall-3-fine-39409a026ea9c0b4.bin",
-          "bytes": 488750,
-          "sha256": "39409a026ea9c0b4bac80fbae570a9ea2163eccf77a23f50e18652ebabaef127",
+          "name": "town-hall-3-fine-534e435ab9a2ca5c.bin",
+          "bytes": 351424,
+          "sha256": "534e435ab9a2ca5c57a2ea770d06f4c1798f383ded826b708b6ff413e4bc1e1c",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1136,9 +1136,9 @@
           ]
         },
         {
-          "name": "town-hall-3-light-fd825082170bdde9.bin",
-          "bytes": 242630,
-          "sha256": "fd825082170bdde9fadb89ff98198e8e6b4f2caa9f96814fcf46afebc63a8b25",
+          "name": "town-hall-3-light-72bc80800577e2f3.bin",
+          "bytes": 153561,
+          "sha256": "72bc80800577e2f3a5c65895bf2b03ab0c354a9fce1ff5699aaee382de162079",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1150,9 +1150,9 @@
           ]
         },
         {
-          "name": "raise-the-roof-3-fine-088555720978bfd2.bin",
-          "bytes": 1144475,
-          "sha256": "088555720978bfd2e07d77955870e7f4be4911e28d80ef3edfcdc4ede993effb",
+          "name": "raise-the-roof-3-fine-85ba1f6b4f1940f2.bin",
+          "bytes": 797928,
+          "sha256": "85ba1f6b4f1940f253ed23f09d8d1098a35e3eaf7572546f82ddd96ebdece32d",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1163,9 +1163,9 @@
           ]
         },
         {
-          "name": "raise-the-roof-3-light-0e3e3e0e0dfd52ae.bin",
-          "bytes": 590350,
-          "sha256": "0e3e3e0e0dfd52ae068be8ffd4b54acfb2d069a2c623d699a0378ba3ef4197be",
+          "name": "raise-the-roof-3-light-a9e6cf87fcad0407.bin",
+          "bytes": 388101,
+          "sha256": "a9e6cf87fcad0407000c692e3eb4590c2eedc7ec5e65370c21f5e567e69b0e48",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1176,9 +1176,9 @@
           ]
         },
         {
-          "name": "alpine-winter-3-fine-cd5a868566ab325e.bin",
-          "bytes": 1343216,
-          "sha256": "cd5a868566ab325e97e3196d3c7fd26a6f5cca5d50c5b6936e1aef6742d84cf2",
+          "name": "alpine-winter-3-fine-e1b9605f2ab67b26.bin",
+          "bytes": 991720,
+          "sha256": "e1b9605f2ab67b26035675860069df1c471300e2b3d48dd1d13a0eb0c1cad67a",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1190,9 +1190,9 @@
           ]
         },
         {
-          "name": "alpine-winter-3-light-a3b03f41f7d1b8d0.bin",
-          "bytes": 698574,
-          "sha256": "a3b03f41f7d1b8d07c255fc148c65cfee8c5e0f1d2541e030f32fcd709c6f880",
+          "name": "alpine-winter-3-light-2e65e2b093308fb1.bin",
+          "bytes": 487302,
+          "sha256": "2e65e2b093308fb1ef4ea38db472ee326f029cae96bd9f59a7c9827e98291c4f",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1204,9 +1204,9 @@
           ]
         },
         {
-          "name": "top-table-3-fine-522a271b248c1bd0.bin",
-          "bytes": 1065266,
-          "sha256": "522a271b248c1bd0a8cf5869e0530dfeaa037c1fd35f3fedb1708734a54fc766",
+          "name": "top-table-3-fine-9b6d9fb18443ed1f.bin",
+          "bytes": 738397,
+          "sha256": "9b6d9fb18443ed1fa7e56e28fd8b7743b330b7ce8f9bc57fa32bd16f4eabc5e5",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1217,9 +1217,9 @@
           ]
         },
         {
-          "name": "top-table-3-light-8872d8415bd7d993.bin",
-          "bytes": 493501,
-          "sha256": "8872d8415bd7d99312c0f6efe1504ef736a19bc6e2d198eb77c0935a86c7edd6",
+          "name": "top-table-3-light-730e0f529fe8a9c0.bin",
+          "bytes": 308247,
+          "sha256": "730e0f529fe8a9c0c9061d4d596cc54ace879403466a57622d1030a016828d0f",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1230,9 +1230,9 @@
           ]
         },
         {
-          "name": "childrens-library-3-fine-677b9608d0df47ac.bin",
-          "bytes": 561224,
-          "sha256": "677b9608d0df47acb4456a49090852d201518464ece1ae7705580595d514d4ad",
+          "name": "childrens-library-3-fine-39d41b4518f5a377.bin",
+          "bytes": 411824,
+          "sha256": "39d41b4518f5a3775dc720db766fa617b2c65a4bcc7c5376a2fe6791dfdf792c",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1244,9 +1244,9 @@
           ]
         },
         {
-          "name": "childrens-library-3-light-cf81709600d420da.bin",
-          "bytes": 267394,
-          "sha256": "cf81709600d420da4f85cf6c4487811e0e85d9f56d4aa8df1af527bb72962353",
+          "name": "childrens-library-3-light-b5604f2cda0a6a83.bin",
+          "bytes": 175404,
+          "sha256": "b5604f2cda0a6a83616691a9b1cda0350fe67d9022af0643a44e0d11d28c71b8",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1258,9 +1258,9 @@
           ]
         },
         {
-          "name": "mediterranean-summer-3-fine-e6389a876aa11d47.bin",
-          "bytes": 922679,
-          "sha256": "e6389a876aa11d476292be140b47575bf1bf5aeb4dd7de8510bce296b5879614",
+          "name": "mediterranean-summer-3-fine-7722ac002294d040.bin",
+          "bytes": 677374,
+          "sha256": "7722ac002294d0407c2ee1632ce3687dd441e83fcba2669d81ed52226cc81887",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1272,9 +1272,9 @@
           ]
         },
         {
-          "name": "mediterranean-summer-3-light-39e1c2ff84be7d2c.bin",
-          "bytes": 466891,
-          "sha256": "39e1c2ff84be7d2c907b1c7bd7587c9c88a77e9ba854328de0f69e0f2bb053ee",
+          "name": "mediterranean-summer-3-light-bb5fea1f33bfded5.bin",
+          "bytes": 317803,
+          "sha256": "bb5fea1f33bfded513c3efd0af7ab8743015756d75ebeeee0cec0a3caa563cc3",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1286,9 +1286,9 @@
           ]
         },
         {
-          "name": "ancient-cities-3-fine-4266212d1764bddd.bin",
-          "bytes": 1027557,
-          "sha256": "4266212d1764bddd905947f51475262b985af227cba1d63800d7f52f94edbe6d",
+          "name": "ancient-cities-3-fine-9a891a8ed467ce5a.bin",
+          "bytes": 713866,
+          "sha256": "9a891a8ed467ce5add1d79e8a546f3d40fbcf0a356de1b58bbe1ee1e527de97a",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1299,9 +1299,9 @@
           ]
         },
         {
-          "name": "ancient-cities-3-light-98c77946a6df6cbf.bin",
-          "bytes": 520163,
-          "sha256": "98c77946a6df6cbf2911e0634e4393f169cb6d4596846756688f829b2f16cb75",
+          "name": "ancient-cities-3-light-1d2e41e6a614cc26.bin",
+          "bytes": 335669,
+          "sha256": "1d2e41e6a614cc26f102215299dc518e2c502d17976cc18f79eb46b1c7bee67c",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1312,23 +1312,9 @@
           ]
         },
         {
-          "name": "finca-cortesin-3-fine-ff778b88bb77aa63.bin",
-          "bytes": 752531,
-          "sha256": "ff778b88bb77aa63a44c12741c25de628a87469d85af4a78deb7c0c70b058e3c",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-etopo1",
-            "heights-eudem",
-            "heights-usgs",
-            "sentinel-2-2017",
-            "worldcover"
-          ]
-        },
-        {
-          "name": "finca-cortesin-3-light-c59d60dd6703d29f.bin",
-          "bytes": 381985,
-          "sha256": "c59d60dd6703d29f4ed65e67d74c95eb2e33b389703f19285a1ce66de7a282f4",
+          "name": "finca-cortesin-3-fine-ab2b84a00a621ecc.bin",
+          "bytes": 540874,
+          "sha256": "ab2b84a00a621eccb86b17a62e9a4d236205d1e4527e5aed15bdf978ee44747f",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1340,9 +1326,9 @@
           ]
         },
         {
-          "name": "young-founders-3-fine-975ca08d5e0c2239.bin",
-          "bytes": 727511,
-          "sha256": "975ca08d5e0c2239eecd175d66464d6f50b526e3d9082f10554a350ea686597f",
+          "name": "finca-cortesin-3-light-af1e30dbb9ee3782.bin",
+          "bytes": 251653,
+          "sha256": "af1e30dbb9ee3782776729e2d1a6e0184334a54555c08ed96cd340b9919b2704",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1354,9 +1340,9 @@
           ]
         },
         {
-          "name": "young-founders-3-light-cc35c04e5641fac5.bin",
-          "bytes": 362414,
-          "sha256": "cc35c04e5641fac50bf51c3ac363afe1beba0c207fe153ffbb13c411b03a6f8b",
+          "name": "young-founders-3-fine-b4427b17b709a577.bin",
+          "bytes": 527701,
+          "sha256": "b4427b17b709a57737f44883a988f94b9be4d817cffc40ad24bf5b04512fab1f",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1368,9 +1354,23 @@
           ]
         },
         {
-          "name": "founders-abroad-3-fine-e1787b2c4e9e1f29.bin",
-          "bytes": 1054357,
-          "sha256": "e1787b2c4e9e1f295b1be2174ddeb120f209b52565ffd17c37a8238a9e1170d5",
+          "name": "young-founders-3-light-32fbbac8ccb18be4.bin",
+          "bytes": 231263,
+          "sha256": "32fbbac8ccb18be48dd9837c92c4b5e3641d573615734eec3bbcf936257063f5",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "founders-abroad-3-fine-9d026f40f5698a9f.bin",
+          "bytes": 722191,
+          "sha256": "9d026f40f5698a9fd48e50c26fb1f7405ccbbada5e63fc448c664ff8dd7bf1c2",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1380,9 +1380,9 @@
           ]
         },
         {
-          "name": "founders-abroad-3-light-ff8d95f707bbe569.bin",
-          "bytes": 548658,
-          "sha256": "ff8d95f707bbe5695be7f6561302033a92ff71ddab2bb6dcd1ec0fbf63e0335b",
+          "name": "founders-abroad-3-light-440035b3dbd0be64.bin",
+          "bytes": 350910,
+          "sha256": "440035b3dbd0be64e583451c749da4d46866288e7eeb1f8216030b60f8712786",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1392,9 +1392,9 @@
           ]
         },
         {
-          "name": "photo-safari-3-fine-1f12dca81ef43c2d.bin",
-          "bytes": 750739,
-          "sha256": "1f12dca81ef43c2dcca5bb4392d4aacf93f5890a1cae72c19a2aceef705f874f",
+          "name": "photo-safari-3-fine-78b3deee31b75557.bin",
+          "bytes": 514337,
+          "sha256": "78b3deee31b755573cee0b29cac0b13201dbb03cd7fcbf1f0d86c7ba31f6ef8b",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1404,9 +1404,9 @@
           ]
         },
         {
-          "name": "photo-safari-3-light-0bbc2691711a265f.bin",
-          "bytes": 400021,
-          "sha256": "0bbc2691711a265f7f9a3f8e51500683546ebc7f91b2560aecd49a28b809132f",
+          "name": "photo-safari-3-light-b68a5a7a7a1ba9fa.bin",
+          "bytes": 245021,
+          "sha256": "b68a5a7a7a1ba9fa89d0b627d977f8d5f6033a3b4f970fdbed9d9ec5bb810b3d",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1416,9 +1416,9 @@
           ]
         },
         {
-          "name": "ancient-forest-3-fine-1bfb99d1ccc36e0e.bin",
-          "bytes": 863831,
-          "sha256": "1bfb99d1ccc36e0e97df7b31b9ac3e54adea9d5b56a7d422f02e4aaf688117b6",
+          "name": "ancient-forest-3-fine-2e22cc13db25d69f.bin",
+          "bytes": 632718,
+          "sha256": "2e22cc13db25d69f8d3e6a0c31e079582cd5e3fdb438c328d902d6cecb3a948b",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1430,9 +1430,9 @@
           ]
         },
         {
-          "name": "ancient-forest-3-light-df93a3650f069b8f.bin",
-          "bytes": 423189,
-          "sha256": "df93a3650f069b8f38eadc34239e688d1630e262aef7c77d0edaf2dec8c1480d",
+          "name": "ancient-forest-3-light-849c5a56d7aa3ada.bin",
+          "bytes": 291116,
+          "sha256": "849c5a56d7aa3ada40b5430f5ae51a817e41c5f928dc073d5c4c1878405a7b39",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1444,9 +1444,9 @@
           ]
         },
         {
-          "name": "equestrian-estate-3-fine-25b4d67a55db9a06.bin",
-          "bytes": 832223,
-          "sha256": "25b4d67a55db9a0649b0d883661a379eedf60ac2c695d151fed00c06e4d6181b",
+          "name": "equestrian-estate-3-fine-8cde04481bca29d5.bin",
+          "bytes": 606897,
+          "sha256": "8cde04481bca29d59da266643017e718d070cc973e27bdb845d55960c1ff0ae8",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1458,9 +1458,9 @@
           ]
         },
         {
-          "name": "equestrian-estate-3-light-3c8e85393ae614e8.bin",
-          "bytes": 405109,
-          "sha256": "3c8e85393ae614e8b50a7c8286d98e55a29d1144030f23310a87d5a873c24356",
+          "name": "equestrian-estate-3-light-b025f1eeda4d0e1b.bin",
+          "bytes": 262681,
+          "sha256": "b025f1eeda4d0e1bae1d7b7901dbf0fa920790e2072fdcb79b36670c8574ad2f",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1472,9 +1472,9 @@
           ]
         },
         {
-          "name": "race-crew-3-fine-358ba8fe5dc90162.bin",
-          "bytes": 679998,
-          "sha256": "358ba8fe5dc90162e08bd73b52d7f0c779613624ca0db1dbb7f8805b5675480f",
+          "name": "race-crew-3-fine-5bc8047745bb9c63.bin",
+          "bytes": 475298,
+          "sha256": "5bc8047745bb9c63a698c72aece61b68955d1b66b012490f676b837e1ae7dc9f",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1485,9 +1485,9 @@
           ]
         },
         {
-          "name": "race-crew-3-light-5c5f1bd8a037ee0a.bin",
-          "bytes": 318606,
-          "sha256": "5c5f1bd8a037ee0a61d20c18053d1efefe7dd590bec8f27c82acf19543b527e2",
+          "name": "race-crew-3-light-3fad7f07c03579ac.bin",
+          "bytes": 197283,
+          "sha256": "3fad7f07c03579ac6fc4979623b2f6bdd2de71da6d70d9fabf1fc7b8f4f62b39",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1498,9 +1498,9 @@
           ]
         },
         {
-          "name": "vegas-modest-3-fine-b496e1053c515b08.bin",
-          "bytes": 952404,
-          "sha256": "b496e1053c515b08f5231326a7ded61297ed239354c7b8729db8e4e7e217fb88",
+          "name": "vegas-modest-3-fine-9c33243596e52412.bin",
+          "bytes": 659280,
+          "sha256": "9c33243596e52412f60d82765d05beda87957fafa259858d4e186fcce41248c4",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1511,9 +1511,9 @@
           ]
         },
         {
-          "name": "vegas-modest-3-light-d1fcbde8b069253b.bin",
-          "bytes": 495357,
-          "sha256": "d1fcbde8b069253ba6f78d94e56cb90628f64b8d679b1fe44fcaea2898653907",
+          "name": "vegas-modest-3-light-1ee9117d5f0a065b.bin",
+          "bytes": 314939,
+          "sha256": "1ee9117d5f0a065b0ee9570ab25519f27ea9d2627cdac446654a4f29959ff84d",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1524,9 +1524,9 @@
           ]
         },
         {
-          "name": "starbonne-3-fine-d72c2aac8f0db898.bin",
-          "bytes": 776516,
-          "sha256": "d72c2aac8f0db89830384ca529a608b0dd170fa84ba491b8baf46320793a1b44",
+          "name": "starbonne-3-fine-64d4ccbe9e79e2b4.bin",
+          "bytes": 546206,
+          "sha256": "64d4ccbe9e79e2b466052e8fbff4689bc3d0740af0c70139672c101276eb01e9",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1537,9 +1537,9 @@
           ]
         },
         {
-          "name": "starbonne-3-light-415b0a251b3df24b.bin",
-          "bytes": 375452,
-          "sha256": "415b0a251b3df24b91b19ca03f0d9be2f10644a9602fdd7441754763bef9ce9d",
+          "name": "starbonne-3-light-3b3788bff3d1eeed.bin",
+          "bytes": 246590,
+          "sha256": "3b3788bff3d1eeed4a1ca48a77081404bf433b84ba52fc22146084930473d229",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1550,9 +1550,9 @@
           ]
         },
         {
-          "name": "invisible-house-3-fine-7f1944cad7dc619b.bin",
-          "bytes": 858476,
-          "sha256": "7f1944cad7dc619b50f7fb9dbaf2d9a46158e16100529cd2abe3a31986c88fcf",
+          "name": "invisible-house-3-fine-23de17490155c130.bin",
+          "bytes": 599597,
+          "sha256": "23de17490155c130cacbc4778a5ff7ca86d5165510c95a65e3f89039a5265802",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1563,9 +1563,9 @@
           ]
         },
         {
-          "name": "invisible-house-3-light-66f1698cf644df55.bin",
-          "bytes": 440365,
-          "sha256": "66f1698cf644df5535797480f69a0acca2a5546ea478a67ddef4a4d7f08cd0b1",
+          "name": "invisible-house-3-light-c1a195ef2ff6e6cc.bin",
+          "bytes": 280717,
+          "sha256": "c1a195ef2ff6e6cc0b71e41fae12e449d5e91c2101d27750dc3f6e83c8e84d16",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1576,23 +1576,9 @@
           ]
         },
         {
-          "name": "ocean-watch-3-fine-6758a172025d8b4c.bin",
-          "bytes": 57178,
-          "sha256": "6758a172025d8b4c02f817489909ea31f21a01eacf0a9faf1d7d58395a2ab012",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-etopo1",
-            "heights-eudem",
-            "heights-usgs",
-            "sentinel-2-2016",
-            "worldcover"
-          ]
-        },
-        {
-          "name": "ocean-watch-3-light-420e170fcb6b5e7e.bin",
-          "bytes": 24188,
-          "sha256": "420e170fcb6b5e7e35fba5f2ebb5ab750852c393ac27a4c15f6e35ecb4039be3",
+          "name": "ocean-watch-3-fine-2f563eeb6af85f71.bin",
+          "bytes": 45851,
+          "sha256": "2f563eeb6af85f711e62e5f9b9c08d8a823b7897ed4fcdd141220e693a1af6e2",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1604,22 +1590,23 @@
           ]
         },
         {
-          "name": "lake-cabin-3-fine-2654bc7d6de299b3.bin",
-          "bytes": 1328962,
-          "sha256": "2654bc7d6de299b34dbde77d0191ea00634bf0acfbccf039b7f9e07c2dfdfea1",
+          "name": "ocean-watch-3-light-533f01e636d117db.bin",
+          "bytes": 18581,
+          "sha256": "533f01e636d117db53cc313cdb3cd4b7c6fba244b3604e78669452c3ff0d3524",
           "sources": [
             "blue-marble",
             "black-marble",
-            "heights-canada",
+            "heights-etopo1",
+            "heights-eudem",
             "heights-usgs",
             "sentinel-2-2016",
             "worldcover"
           ]
         },
         {
-          "name": "lake-cabin-3-light-4502f70e832d0a1d.bin",
-          "bytes": 656940,
-          "sha256": "4502f70e832d0a1d6ceba6509d16cb96a3872a91aa204829b2f51bb9a8140587",
+          "name": "lake-cabin-3-fine-f285fbaff1fd2956.bin",
+          "bytes": 955700,
+          "sha256": "f285fbaff1fd2956c165e307c2651e51d9fe264fc3f397383caffe8b5e34716d",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1630,537 +1617,9 @@
           ]
         },
         {
-          "name": "fairway-tour-4-fine-984c89e48c1da7c0.bin",
-          "bytes": 585817,
-          "sha256": "984c89e48c1da7c0a8664706a274c7caa140ca453a0f908a62df63632da0a4c5",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-etopo1",
-            "heights-eudem",
-            "heights-usgs",
-            "sentinel-2-2017",
-            "worldcover"
-          ]
-        },
-        {
-          "name": "fairway-tour-4-light-64bcde42fb2d8c49.bin",
-          "bytes": 288186,
-          "sha256": "64bcde42fb2d8c49962b26fa93931edbc9886a5b4d877f8b07f9f0ed61a1e167",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-etopo1",
-            "heights-eudem",
-            "heights-usgs",
-            "sentinel-2-2017",
-            "worldcover"
-          ]
-        },
-        {
-          "name": "the-balmoral-4-fine-81c10ac849095d5c.bin",
-          "bytes": 852941,
-          "sha256": "81c10ac849095d5ca33e237de65581a9304dfac136c07c849e8fe529c191e9ae",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-etopo1",
-            "heights-eudem",
-            "heights-usgs",
-            "sentinel-2-2017",
-            "worldcover"
-          ]
-        },
-        {
-          "name": "the-balmoral-4-light-8b3824a8d3a1612f.bin",
-          "bytes": 430680,
-          "sha256": "8b3824a8d3a1612f84c7690632f625e5b6b496a8b051c3c8a0d3f81e0a259f77",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-etopo1",
-            "heights-eudem",
-            "heights-usgs",
-            "sentinel-2-2017",
-            "worldcover"
-          ]
-        },
-        {
-          "name": "seven-wonders-4-fine-658e6766b3345182.bin",
-          "bytes": 663341,
-          "sha256": "658e6766b33451826e8078e314cef1528993294fe2c157458df54521e0af98d6",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-eudem",
-            "heights-usgs",
-            "sentinel-2-2016",
-            "worldcover"
-          ]
-        },
-        {
-          "name": "seven-wonders-4-light-7e567ce60cf2af45.bin",
-          "bytes": 393584,
-          "sha256": "7e567ce60cf2af4582c2bfdba1a6165a34ed7da7686b3c24c78121548ff9fe48",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-eudem",
-            "heights-usgs",
-            "sentinel-2-2016",
-            "worldcover"
-          ]
-        },
-        {
-          "name": "island-escape-4-fine-c94415e12deaf1f7.bin",
-          "bytes": 122079,
-          "sha256": "c94415e12deaf1f7db1093310fe6f64a7a986670454385d9d1d9a858b0f63287",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-etopo1",
-            "heights-usgs",
-            "sentinel-2-2016",
-            "worldcover"
-          ]
-        },
-        {
-          "name": "island-escape-4-light-b4da73f7430aac2b.bin",
-          "bytes": 55015,
-          "sha256": "b4da73f7430aac2bb6a3b3051b2497cafa51f692778db5afe40ef55ec0aef8d3",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-etopo1",
-            "heights-usgs",
-            "sentinel-2-2016",
-            "worldcover"
-          ]
-        },
-        {
-          "name": "claridge-s-4-fine-a6d8fb7cdbdc6d1c.bin",
-          "bytes": 1190514,
-          "sha256": "a6d8fb7cdbdc6d1c162c3817c5954eb6c0d10c1dc279c32140705a974943db36",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-etopo1",
-            "heights-eudem",
-            "heights-usgs",
-            "sentinel-2-2017",
-            "worldcover"
-          ]
-        },
-        {
-          "name": "claridge-s-4-light-b95a65e243f3b4ce.bin",
-          "bytes": 556913,
-          "sha256": "b95a65e243f3b4ce5eaa87c415f99f9d880d7b93b5f70f5c8c3444855fe6d9c0",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-etopo1",
-            "heights-eudem",
-            "heights-usgs",
-            "sentinel-2-2017",
-            "worldcover"
-          ]
-        },
-        {
-          "name": "film-festival-4-fine-14bfcfc693a1981f.bin",
-          "bytes": 748661,
-          "sha256": "14bfcfc693a1981f7b29b1fc0aa618a26414ed7f1eadd402e4e7319a2848bc69",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-eudem",
-            "heights-usgs",
-            "sentinel-2-2017",
-            "worldcover"
-          ]
-        },
-        {
-          "name": "film-festival-4-light-40e5005b8775aa08.bin",
-          "bytes": 375037,
-          "sha256": "40e5005b8775aa08c064c9ac557aeec55f6583b115dfbfcdd9a85773da7d4870",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-eudem",
-            "heights-usgs",
-            "sentinel-2-2017",
-            "worldcover"
-          ]
-        },
-        {
-          "name": "town-hall-4-fine-b61da55ee748453f.bin",
-          "bytes": 415889,
-          "sha256": "b61da55ee748453fc133704cd56cecfc88c44354954cf1478609fef82629bf8d",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-etopo1",
-            "heights-eudem",
-            "heights-usgs",
-            "sentinel-2-2017",
-            "worldcover"
-          ]
-        },
-        {
-          "name": "town-hall-4-light-676d8e6c92bd208f.bin",
-          "bytes": 203121,
-          "sha256": "676d8e6c92bd208facb1081da63874edddbf8d546feb0e42ca1a5095b3094b50",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-etopo1",
-            "heights-eudem",
-            "heights-usgs",
-            "sentinel-2-2017",
-            "worldcover"
-          ]
-        },
-        {
-          "name": "raise-the-roof-4-fine-c2da88bda39ed435.bin",
-          "bytes": 1155959,
-          "sha256": "c2da88bda39ed4357e4c8e368f5c49d041eb494dd87e3e5b99e8682559c71cc5",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-usgs",
-            "sentinel-2-2016",
-            "worldcover"
-          ]
-        },
-        {
-          "name": "raise-the-roof-4-light-66d822add317161b.bin",
-          "bytes": 654414,
-          "sha256": "66d822add317161b07c106fa0af3fc00dfeeb9e29343cfc9fafefd42f8edb2b6",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-usgs",
-            "sentinel-2-2016",
-            "worldcover"
-          ]
-        },
-        {
-          "name": "alpine-winter-4-fine-3b4e226950ea0f41.bin",
-          "bytes": 1292733,
-          "sha256": "3b4e226950ea0f41e0e9d0a1cf0cbe762b1642cdccb6591228b6b1b58a7762d1",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-eudem",
-            "sentinel-2-2017",
-            "worldcover"
-          ]
-        },
-        {
-          "name": "alpine-winter-4-light-305e2954ce638515.bin",
-          "bytes": 694287,
-          "sha256": "305e2954ce638515f4dc115890286ac63a9a4fe63ea226c767488fd75358b041",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-eudem",
-            "sentinel-2-2017",
-            "worldcover"
-          ]
-        },
-        {
-          "name": "top-table-4-fine-224c5bd7628a4076.bin",
-          "bytes": 1444831,
-          "sha256": "224c5bd7628a4076244a1dec51fe4eb7f8c821f53fd613d6f54a2d3223ea35d9",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-usgs",
-            "sentinel-2-2016",
-            "worldcover"
-          ]
-        },
-        {
-          "name": "top-table-4-light-3a0c4b3a40425e2b.bin",
-          "bytes": 645471,
-          "sha256": "3a0c4b3a40425e2bf8551dd25583078a3867c948991a2382dddc19d0225ba89e",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-usgs",
-            "sentinel-2-2016",
-            "worldcover"
-          ]
-        },
-        {
-          "name": "fund-the-cure-4-fine-86a19b55fa447982.bin",
-          "bytes": 1140257,
-          "sha256": "86a19b55fa4479827aa5c190205183ae28b25390127c35cb10b79449f9bfaf82",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-etopo1",
-            "heights-eudem",
-            "heights-usgs",
-            "sentinel-2-2017",
-            "worldcover"
-          ]
-        },
-        {
-          "name": "fund-the-cure-4-light-0a92e8057ebac0e5.bin",
-          "bytes": 548629,
-          "sha256": "0a92e8057ebac0e5710d6c1cf042fbe772416f2078f883748e0b8b5692d7884a",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-etopo1",
-            "heights-eudem",
-            "heights-usgs",
-            "sentinel-2-2017",
-            "worldcover"
-          ]
-        },
-        {
-          "name": "year-of-jets-4-fine-b2f60b474c7cc247.bin",
-          "bytes": 1177773,
-          "sha256": "b2f60b474c7cc247041136e9820342684ddb946b9a2234008175354aa4c82f2f",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-etopo1",
-            "heights-eudem",
-            "heights-usgs",
-            "sentinel-2-2017",
-            "worldcover"
-          ]
-        },
-        {
-          "name": "year-of-jets-4-light-97f7c2987a5489d0.bin",
-          "bytes": 561852,
-          "sha256": "97f7c2987a5489d0eb61dd5142a589c1508d56151c71ffe6b354d8bf0b95cf62",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-etopo1",
-            "heights-eudem",
-            "heights-usgs",
-            "sentinel-2-2017",
-            "worldcover"
-          ]
-        },
-        {
-          "name": "childrens-library-4-fine-5d99616536b575bb.bin",
-          "bytes": 755210,
-          "sha256": "5d99616536b575bb9f3c6d42205722ec5f2b60f8ce3b872358d28be45332c105",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-etopo1",
-            "heights-eudem",
-            "heights-usgs",
-            "sentinel-2-2017",
-            "worldcover"
-          ]
-        },
-        {
-          "name": "childrens-library-4-light-884b312b7b40c3f1.bin",
-          "bytes": 361231,
-          "sha256": "884b312b7b40c3f111533660bd048db6ff2d0db7b76702c3d67fe55212dfe3c3",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-etopo1",
-            "heights-eudem",
-            "heights-usgs",
-            "sentinel-2-2017",
-            "worldcover"
-          ]
-        },
-        {
-          "name": "mediterranean-summer-4-fine-d56c3534b9d2f623.bin",
-          "bytes": 629132,
-          "sha256": "d56c3534b9d2f6236c0faa5d00f7ecadb3b5cd9420e8496a9a8bd65f3bd46990",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-eudem",
-            "heights-usgs",
-            "sentinel-2-2017",
-            "worldcover"
-          ]
-        },
-        {
-          "name": "mediterranean-summer-4-light-6cc8a24b0c23fc4f.bin",
-          "bytes": 336313,
-          "sha256": "6cc8a24b0c23fc4f701630c937a994832d4b8ad37810cbba9680453d36c55164",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-eudem",
-            "heights-usgs",
-            "sentinel-2-2017",
-            "worldcover"
-          ]
-        },
-        {
-          "name": "ancient-cities-4-fine-00973dd279ddaa82.bin",
-          "bytes": 1011678,
-          "sha256": "00973dd279ddaa82f34c5e711c055e2d0b9f4a097219b8bec7aa8ea625c1704c",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-usgs",
-            "sentinel-2-2016",
-            "worldcover"
-          ]
-        },
-        {
-          "name": "ancient-cities-4-light-2fb6efe29fe4a0f1.bin",
-          "bytes": 505074,
-          "sha256": "2fb6efe29fe4a0f11d3d6abe64cc6e180d586d8e922164973059936c49cfb57a",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-usgs",
-            "sentinel-2-2016",
-            "worldcover"
-          ]
-        },
-        {
-          "name": "finca-cortesin-4-fine-39d5fefd16890395.bin",
-          "bytes": 766122,
-          "sha256": "39d5fefd16890395c3e45a1aae6f484d1d811f6341b098c445f6ab88f5aed685",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-eudem",
-            "heights-usgs",
-            "sentinel-2-2017",
-            "worldcover"
-          ]
-        },
-        {
-          "name": "finca-cortesin-4-light-19da3997e80bf7c2.bin",
-          "bytes": 400985,
-          "sha256": "19da3997e80bf7c2903bd521c7d92da15c6e0be974b512195447242c9d7dc311",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-eudem",
-            "heights-usgs",
-            "sentinel-2-2017",
-            "worldcover"
-          ]
-        },
-        {
-          "name": "young-founders-4-fine-c177f3d1211fc0be.bin",
-          "bytes": 1085826,
-          "sha256": "c177f3d1211fc0be543b245b7d1aaae923df1c9d03d5700d3fdf5f820e7d811c",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-etopo1",
-            "heights-eudem",
-            "heights-usgs",
-            "sentinel-2-2017",
-            "worldcover"
-          ]
-        },
-        {
-          "name": "young-founders-4-light-3ba733e97f73f457.bin",
-          "bytes": 521699,
-          "sha256": "3ba733e97f73f457933380f450851653602864c8ff9a6606755cf16e752b5ba3",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-etopo1",
-            "heights-eudem",
-            "heights-usgs",
-            "sentinel-2-2017",
-            "worldcover"
-          ]
-        },
-        {
-          "name": "namesake-park-4-fine-2f2571ac25796d65.bin",
-          "bytes": 897080,
-          "sha256": "2f2571ac25796d65e254993498a1a59164f42935cf1cac4b7724e6b59b656078",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-etopo1",
-            "heights-eudem",
-            "heights-usgs",
-            "sentinel-2-2017",
-            "worldcover"
-          ]
-        },
-        {
-          "name": "namesake-park-4-light-ac78643756febb46.bin",
-          "bytes": 450813,
-          "sha256": "ac78643756febb4640bbfa1ae82b8fc3a179ea7418951664ff5a870f0e23502f",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-etopo1",
-            "heights-eudem",
-            "heights-usgs",
-            "sentinel-2-2017",
-            "worldcover"
-          ]
-        },
-        {
-          "name": "founders-abroad-4-fine-99b3ff2ad17f292e.bin",
-          "bytes": 955534,
-          "sha256": "99b3ff2ad17f292ee26e82a2a284be6af814c9e53eea240866a6bd32da58db51",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-etopo1",
-            "heights-usgs",
-            "sentinel-2-2016",
-            "worldcover"
-          ]
-        },
-        {
-          "name": "founders-abroad-4-light-3dc4eb742c06506d.bin",
-          "bytes": 547078,
-          "sha256": "3dc4eb742c06506db2059207cca80772a3522255bdb0927b6702ec92fb3ada01",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-etopo1",
-            "heights-usgs",
-            "sentinel-2-2016",
-            "worldcover"
-          ]
-        },
-        {
-          "name": "photo-safari-4-fine-c5ba79174c264960.bin",
-          "bytes": 564980,
-          "sha256": "c5ba79174c26496098bb3a3c4f54f515e351776654b6b7f9a0952a58ff37bd2a",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-usgs",
-            "sentinel-2-2016",
-            "worldcover"
-          ]
-        },
-        {
-          "name": "photo-safari-4-light-7322c100920cea37.bin",
-          "bytes": 318271,
-          "sha256": "7322c100920cea37e8892ed06fe9ed7396d855d731baeff7990f71541792f57c",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-usgs",
-            "sentinel-2-2016",
-            "worldcover"
-          ]
-        },
-        {
-          "name": "ancient-forest-4-fine-493b5d763ef542c3.bin",
-          "bytes": 904695,
-          "sha256": "493b5d763ef542c3006df8d760feae16c4ae2f4b368e40e947a4fef505b23096",
+          "name": "lake-cabin-3-light-df6109e3a2eabb0a.bin",
+          "bytes": 446184,
+          "sha256": "df6109e3a2eabb0a9566fcbfbb1042099d06945723d30501aec44fb5219b138b",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2171,9 +1630,537 @@
           ]
         },
         {
-          "name": "ancient-forest-4-light-35d8bdfac253a7a7.bin",
-          "bytes": 484750,
-          "sha256": "35d8bdfac253a7a7537ecac3c6cb8aa18623d15de3995075367695060e784d95",
+          "name": "fairway-tour-4-fine-1666c34590fb849e.bin",
+          "bytes": 429865,
+          "sha256": "1666c34590fb849eb3238d6c1e9a9fce43ae7589aba90023b545227e36e2c3a3",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "fairway-tour-4-light-e321dca096f7e11b.bin",
+          "bytes": 186176,
+          "sha256": "e321dca096f7e11b93fbbd70937c7d9124144a728f0e074114cd3bb5ff4d7685",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "the-balmoral-4-fine-2943fb5c0dead272.bin",
+          "bytes": 617450,
+          "sha256": "2943fb5c0dead27233d6ff9d193ddf8ffb1ab79cc8e0d546022e0ac37f5e5abb",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "the-balmoral-4-light-0ee67239776ad3eb.bin",
+          "bytes": 278370,
+          "sha256": "0ee67239776ad3eb0b1e34cc5122fcc575472920160863fb1fd83b6722ac9740",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "seven-wonders-4-fine-3c799bcf3f55464c.bin",
+          "bytes": 436864,
+          "sha256": "3c799bcf3f55464c5694a2afae7384a213a226dd9ef2e3162e554bd6352471e4",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "seven-wonders-4-light-2bb682a1b4dfa267.bin",
+          "bytes": 230612,
+          "sha256": "2bb682a1b4dfa267aa5fa529b33279da87d2ea4583dd4870e644ee8c44529a3e",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "island-escape-4-fine-b18762ae3b809c13.bin",
+          "bytes": 93204,
+          "sha256": "b18762ae3b809c134970b991f7ba6cfa0e3586e8a568989fb0b6cc62c07e0fb1",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "island-escape-4-light-519b96abeac9da96.bin",
+          "bytes": 39520,
+          "sha256": "519b96abeac9da96e6bd7633ca640861cb5ed4de9b1865980c1a0c6065a04b3e",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "claridge-s-4-fine-eaba803c82d9bb9f.bin",
+          "bytes": 900732,
+          "sha256": "eaba803c82d9bb9f901648057f78e39326ec78f3c93aeecfd271df41fac457aa",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "claridge-s-4-light-45d71300dafb8244.bin",
+          "bytes": 377732,
+          "sha256": "45d71300dafb8244351d3947dea75df87cad73d7fe25136e875be2ab41a135d6",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "film-festival-4-fine-1a940915aae41da9.bin",
+          "bytes": 553369,
+          "sha256": "1a940915aae41da98265b36256cc4dc515effd47b11259e261649c8ed1099b0c",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "film-festival-4-light-bbc7ef2e488484c3.bin",
+          "bytes": 256303,
+          "sha256": "bbc7ef2e488484c319fd0009f0552f0c80d36bf2a27030e2ca9f96c56d8d4f73",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "town-hall-4-fine-c75070cc467073f1.bin",
+          "bytes": 303502,
+          "sha256": "c75070cc467073f16535587647492aacb9d452e49a1c6c23a3bb4366c94b9c45",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "town-hall-4-light-0d2fe28f47b49632.bin",
+          "bytes": 129374,
+          "sha256": "0d2fe28f47b4963270bf131910a7f8f683b81e9ebb532abe365ba16b2370570b",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "raise-the-roof-4-fine-50bc0a88fc930ae6.bin",
+          "bytes": 847246,
+          "sha256": "50bc0a88fc930ae6c1e85f3c0e103071359acc8a6aad2bca6445533b67997b1b",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "raise-the-roof-4-light-a2510158fed5dc4a.bin",
+          "bytes": 447899,
+          "sha256": "a2510158fed5dc4a367059c58b47e510f47010d20d0e2a430d9bca69f35a4751",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "alpine-winter-4-fine-3e83cb773dd4501d.bin",
+          "bytes": 976940,
+          "sha256": "3e83cb773dd4501da7373065c2e10e46930d5f02e8ce404c8e9ffa96ff5dda59",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "alpine-winter-4-light-3c0316e4cc888229.bin",
+          "bytes": 494092,
+          "sha256": "3c0316e4cc88822955bf2dc927b8f0c9f3d3cec3109d86103c3f5509220bf4b1",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "top-table-4-fine-ddc4e23df991a7e3.bin",
+          "bytes": 1027112,
+          "sha256": "ddc4e23df991a7e3b9b74d9638bbaf77b4b6e6a564ae5f48cf899fbb52356652",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "top-table-4-light-f0083e6e437b5dad.bin",
+          "bytes": 422629,
+          "sha256": "f0083e6e437b5dad8bf88c37f75be0417937a20cf7c2223d6083f2d41c576016",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "fund-the-cure-4-fine-80e3928ef09e2b5d.bin",
+          "bytes": 907787,
+          "sha256": "80e3928ef09e2b5d9dfca16ce3421f4988e2050271ff279dac9121d9d79f0a8a",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "fund-the-cure-4-light-dfd6c32943cc6c46.bin",
+          "bytes": 386211,
+          "sha256": "dfd6c32943cc6c46d194c0bee69484697459ed05e8b80d8a010814f0147bd762",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "year-of-jets-4-fine-06a4352e284a534e.bin",
+          "bytes": 891598,
+          "sha256": "06a4352e284a534e295fc174d25e88a41e926fbc3dda2be0c668f54100700958",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "year-of-jets-4-light-960b258f30bcb0ee.bin",
+          "bytes": 379750,
+          "sha256": "960b258f30bcb0ee69beb0cc7ad6fb3cf23e80b3310d8226f8f40e33b2d11998",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "childrens-library-4-fine-2654d75575ab879b.bin",
+          "bytes": 574909,
+          "sha256": "2654d75575ab879b20688c06fb97d0bd90b7b31d77de1da27b5cff49f0a8272e",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "childrens-library-4-light-dc0a655f142add9c.bin",
+          "bytes": 237664,
+          "sha256": "dc0a655f142add9c3d071fd26e23fc53959828d13372e13d3370ea87a74c1cc7",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "mediterranean-summer-4-fine-e468e20d845d2bf6.bin",
+          "bytes": 456987,
+          "sha256": "e468e20d845d2bf6907f92f8603b339e16140a039215970a1f4d05e7977d88b7",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "mediterranean-summer-4-light-e5e6223e9c13c6c0.bin",
+          "bytes": 226375,
+          "sha256": "e5e6223e9c13c6c03b291821a969847aedd5cb8fce85014c8d3ae639ff08f174",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "ancient-cities-4-fine-6b5d45ad80effdf7.bin",
+          "bytes": 735740,
+          "sha256": "6b5d45ad80effdf74244cc130c4b258c8a838b2aa44078b3b34b9f8d342acd38",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "ancient-cities-4-light-dcf45b50b5e3fde9.bin",
+          "bytes": 328273,
+          "sha256": "dcf45b50b5e3fde969f26af58999d15892a92500b463c525f20fb1f770c9617d",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "finca-cortesin-4-fine-f4831c71488fe987.bin",
+          "bytes": 559556,
+          "sha256": "f4831c71488fe9877bec1aaf18b0b1bfb59c75e2521824423a3a1aaf3b816734",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "finca-cortesin-4-light-2e20f952e367a7d5.bin",
+          "bytes": 268875,
+          "sha256": "2e20f952e367a7d5dea889bb50b3bd9184150972c47e29ab12dc49ac3a055297",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "young-founders-4-fine-b152a120e16cb751.bin",
+          "bytes": 809266,
+          "sha256": "b152a120e16cb751ba506c93f6dadae0adb471c10cc88b431463fd133f4475a3",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "young-founders-4-light-5c0ff60abdd80d42.bin",
+          "bytes": 351622,
+          "sha256": "5c0ff60abdd80d420e5551c8120040720a4e09657f7a7c002e28031dc7a23e9d",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "namesake-park-4-fine-03d1b6f20f9715d4.bin",
+          "bytes": 649624,
+          "sha256": "03d1b6f20f9715d4fa5bd659f2644f7c6b196d08074ef954285c5c9db0a2af93",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "namesake-park-4-light-f5dfc1737d25f06b.bin",
+          "bytes": 294014,
+          "sha256": "f5dfc1737d25f06bd2fb6edc3af6e56b3237045dd27ccf74eb7c215bf09d2263",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "founders-abroad-4-fine-ec65e3ddbf67f5eb.bin",
+          "bytes": 684148,
+          "sha256": "ec65e3ddbf67f5ebfb8314eb8f25af0f6d7fbdf17a869afa752fb077c3defe95",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "founders-abroad-4-light-795f40b49ed2223b.bin",
+          "bytes": 357391,
+          "sha256": "795f40b49ed2223b2662cb4d0ed7c7dc3e8dcd6154421f8d0c8a5e4a64629ceb",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "photo-safari-4-fine-0435f7964e8fb93c.bin",
+          "bytes": 375856,
+          "sha256": "0435f7964e8fb93c5ea05241d418f015fff9f578e7d8adb50e6e6a1640077eec",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "photo-safari-4-light-50e711bae4159c10.bin",
+          "bytes": 182617,
+          "sha256": "50e711bae4159c105a2c5527a1af75a7504f9bccd553d19ab67518db1c992254",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "ancient-forest-4-fine-b007a2eb02bd6fdc.bin",
+          "bytes": 651760,
+          "sha256": "b007a2eb02bd6fdccc2beb2d61bdc38bc83135e477ccac1c536b9cd86477b2c1",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2184,9 +2171,22 @@
           ]
         },
         {
-          "name": "equestrian-estate-4-fine-a5b95cfd94289174.bin",
-          "bytes": 989034,
-          "sha256": "a5b95cfd94289174f8a160b1c15a6cd8cdfc5caad0194c4965ae9477cdf6af08",
+          "name": "ancient-forest-4-light-7dd6b49b4400e9fe.bin",
+          "bytes": 321485,
+          "sha256": "7dd6b49b4400e9fe7123d3db161ccb95c050994560b981112072fff3cdfa3d40",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-canada",
+            "heights-usgs",
+            "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "equestrian-estate-4-fine-16b6c6d20918ec26.bin",
+          "bytes": 755460,
+          "sha256": "16b6c6d20918ec26bcb5c044312f971cc39c200f9d3a03fab6be9feb4797b739",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2196,9 +2196,9 @@
           ]
         },
         {
-          "name": "equestrian-estate-4-light-d64c7a03f4784a88.bin",
-          "bytes": 494003,
-          "sha256": "d64c7a03f4784a8894ec3f70149ef32d8ab8e38873b73c91c2d42dddd96742e1",
+          "name": "equestrian-estate-4-light-c921406d6f4e5cb0.bin",
+          "bytes": 334020,
+          "sha256": "c921406d6f4e5cb0cadb5fa3a65715373d2136616b38c7e1ade2067ea511f12d",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2208,9 +2208,9 @@
           ]
         },
         {
-          "name": "race-crew-4-fine-ae8c50c66cd060cd.bin",
-          "bytes": 631207,
-          "sha256": "ae8c50c66cd060cdbfa263ef072e477bb78ae3a5b9962545798e1f1e0ceea877",
+          "name": "race-crew-4-fine-2287c2a071faad8d.bin",
+          "bytes": 446953,
+          "sha256": "2287c2a071faad8dafe9af3b2352ccedd956447546baf2937cac394804d1411c",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2220,9 +2220,9 @@
           ]
         },
         {
-          "name": "race-crew-4-light-bdff8b7ad678db31.bin",
-          "bytes": 305011,
-          "sha256": "bdff8b7ad678db31a4f0d0306ea6a094a635da3a6a6e5d91f6ba67fbcacdf88a",
+          "name": "race-crew-4-light-873b572758c1048d.bin",
+          "bytes": 190407,
+          "sha256": "873b572758c1048ddfa796d4037c217935729ae7a92c04d78c092c2d33a5e2b7",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2232,9 +2232,9 @@
           ]
         },
         {
-          "name": "vegas-modest-4-fine-7f763b5d0b581b74.bin",
-          "bytes": 853293,
-          "sha256": "7f763b5d0b581b745332beb2d3ed6b33b8499e1e06d1b3931e61781958538da0",
+          "name": "vegas-modest-4-fine-152455e893736cd0.bin",
+          "bytes": 597218,
+          "sha256": "152455e893736cd0ca1e5041d2aabca155d531cd06f8c2932c10f5b699cd55a0",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2244,9 +2244,9 @@
           ]
         },
         {
-          "name": "vegas-modest-4-light-64107ad50ae6413e.bin",
-          "bytes": 450914,
-          "sha256": "64107ad50ae6413eda2baefeffaff3856e23e8fbcbacb1d922a3619329cef788",
+          "name": "vegas-modest-4-light-6ec9e021a503a355.bin",
+          "bytes": 282306,
+          "sha256": "6ec9e021a503a355740e5789b80d8e17277e3d940504d3cd10d1f985c6eeef0b",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2256,9 +2256,9 @@
           ]
         },
         {
-          "name": "starbonne-4-fine-2bba9f777974b374.bin",
-          "bytes": 1003290,
-          "sha256": "2bba9f777974b3746ccfc4294c83a0c518e09cdbdc5a958e2be0f6d89a7fa020",
+          "name": "starbonne-4-fine-e1f8acde054045c3.bin",
+          "bytes": 718512,
+          "sha256": "e1f8acde054045c3fc08cf6031b10b7866c8735bd8fc1c00bc3484c578d0ac90",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2269,9 +2269,9 @@
           ]
         },
         {
-          "name": "starbonne-4-light-2af0d31339ac6580.bin",
-          "bytes": 460812,
-          "sha256": "2af0d31339ac658054de594b618d8b598b0f1fd2388ff557c1eafe6af420fe6d",
+          "name": "starbonne-4-light-57b23f4dff621006.bin",
+          "bytes": 304652,
+          "sha256": "57b23f4dff6210065701d2e2ed1bebfd244cb924ddb4b86e3790442259716c76",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2282,9 +2282,9 @@
           ]
         },
         {
-          "name": "invisible-house-4-fine-2b529fe74577b50e.bin",
-          "bytes": 862127,
-          "sha256": "2b529fe74577b50ed195fd2c88adf94441fa95ff888e1587eca42f9bd573f055",
+          "name": "invisible-house-4-fine-c19c579177120d1d.bin",
+          "bytes": 597584,
+          "sha256": "c19c579177120d1d3a9f9b0f93da3941f1388884b1629561ca0dacfab3b8b6fe",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2294,9 +2294,9 @@
           ]
         },
         {
-          "name": "invisible-house-4-light-552c0cc790b90cdb.bin",
-          "bytes": 466529,
-          "sha256": "552c0cc790b90cdb248ac948bc1ae264e3c9f5be51a75a7f313ca57c4b989933",
+          "name": "invisible-house-4-light-5ae7a911f3b73d93.bin",
+          "bytes": 292720,
+          "sha256": "5ae7a911f3b73d93fba173f119feef31185d7c2d2ff3b1a40a651f3e55f28713",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2306,9 +2306,9 @@
           ]
         },
         {
-          "name": "aqualot-4-fine-cb81a27e75444d16.bin",
-          "bytes": 730304,
-          "sha256": "cb81a27e75444d163a12394e7bd10fd3f61eeb6c8ccccd47912fc7e89041bdbd",
+          "name": "aqualot-4-fine-dfe979054846277f.bin",
+          "bytes": 539708,
+          "sha256": "dfe979054846277fcacab56a8edfa35548310f6bd59f099795f05c8f68ac31e6",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2319,9 +2319,9 @@
           ]
         },
         {
-          "name": "aqualot-4-light-fa65edb8992d52a0.bin",
-          "bytes": 379396,
-          "sha256": "fa65edb8992d52a06a3c835142ae141c9674fe17b5933a0152eb1a006804ffd0",
+          "name": "aqualot-4-light-6e0eec7016eac1c9.bin",
+          "bytes": 259284,
+          "sha256": "6e0eec7016eac1c98552602c847f3b5bbb7b02f7b6cfd62361d1311cc793ab2c",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2332,9 +2332,9 @@
           ]
         },
         {
-          "name": "ocean-watch-4-fine-8255ec3da138e03c.bin",
-          "bytes": 130341,
-          "sha256": "8255ec3da138e03c38ca05543aff872cc54d6e61216c05441f0e328a9452e710",
+          "name": "ocean-watch-4-fine-45a3577431e03023.bin",
+          "bytes": 93879,
+          "sha256": "45a3577431e03023190b07d29f6c6ee5a8029d0752fe4277ea0c8bb690e61c44",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2345,9 +2345,9 @@
           ]
         },
         {
-          "name": "ocean-watch-4-light-18ade63e2f7d1eb1.bin",
-          "bytes": 65655,
-          "sha256": "18ade63e2f7d1eb1dad7b25c2fc2bb4acca2921a2ca10f3534a5891e9c369427",
+          "name": "ocean-watch-4-light-bdaf4d9d7ec7f345.bin",
+          "bytes": 43277,
+          "sha256": "bdaf4d9d7ec7f345ae89d0a0d526bc2d1b8de45f9ba591fc50c9aa068a972a9d",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2358,9 +2358,9 @@
           ]
         },
         {
-          "name": "lake-cabin-4-fine-8ad8952af3724136.bin",
-          "bytes": 1017187,
-          "sha256": "8ad8952af372413607728b8d877e9e008c10eed3ae8734f7d547165fdee3b5b3",
+          "name": "lake-cabin-4-fine-4c0fdbfb9d678e63.bin",
+          "bytes": 739343,
+          "sha256": "4c0fdbfb9d678e639409a2c0dbb18cfd67172047f2acbb0a11b667aee580ec99",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2370,9 +2370,9 @@
           ]
         },
         {
-          "name": "lake-cabin-4-light-40d6718ebca9d36b.bin",
-          "bytes": 549165,
-          "sha256": "40d6718ebca9d36b9ad0d4164e171db31155e20d9e28ffbeb2a2ade352528c87",
+          "name": "lake-cabin-4-light-ec82d2112c4ae884.bin",
+          "bytes": 367313,
+          "sha256": "ec82d2112c4ae884901855f5dc27d04a42ebdcddcb6063878285578667a2432a",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2382,37 +2382,9 @@
           ]
         },
         {
-          "name": "fairway-tour-5-fine-89618becc1c44569.bin",
-          "bytes": 613798,
-          "sha256": "89618becc1c44569ddb3efb1b16f789ac7dc6c070a2439a9a2c2fe1324ca1556",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-etopo1",
-            "heights-eudem",
-            "heights-usgs",
-            "sentinel-2-2017",
-            "worldcover"
-          ]
-        },
-        {
-          "name": "fairway-tour-5-light-ded4333c6fc41029.bin",
-          "bytes": 283115,
-          "sha256": "ded4333c6fc4102973df35606b140cd7eabf87ab92d550a368a7d254ecb0761a",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-etopo1",
-            "heights-eudem",
-            "heights-usgs",
-            "sentinel-2-2017",
-            "worldcover"
-          ]
-        },
-        {
-          "name": "the-balmoral-5-fine-32f6caa46a25e080.bin",
-          "bytes": 987970,
-          "sha256": "32f6caa46a25e080ec37c32dfd0db7a08a2778f71b5c13eafbce3d5660c6cb14",
+          "name": "fairway-tour-5-fine-669704454c040723.bin",
+          "bytes": 443353,
+          "sha256": "669704454c0407230215f65f5e68486fb4a0ee457ab27227172ef2d41b8db8d3",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2424,9 +2396,9 @@
           ]
         },
         {
-          "name": "the-balmoral-5-light-495edaff6106cfc4.bin",
-          "bytes": 394753,
-          "sha256": "495edaff6106cfc460c45a702ddbeaa902ed0789bd5b069d7b25f6bd7f762b19",
+          "name": "fairway-tour-5-light-ab56169471fa1b5a.bin",
+          "bytes": 188452,
+          "sha256": "ab56169471fa1b5a39b8849b7edf68cfc7602f16058d1ca5b5d66e5a75541bf0",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2438,9 +2410,37 @@
           ]
         },
         {
-          "name": "seven-wonders-5-fine-acb3e4f39be37da5.bin",
-          "bytes": 760077,
-          "sha256": "acb3e4f39be37da5e65d87ffd36314c454281102501da21110e10c6918f3852f",
+          "name": "the-balmoral-5-fine-9d4de7d2aa264d96.bin",
+          "bytes": 724984,
+          "sha256": "9d4de7d2aa264d96793143b34832f96fa480ac2e63a6cb3556595ba30a2b588d",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "the-balmoral-5-light-465fe51990f59a95.bin",
+          "bytes": 273675,
+          "sha256": "465fe51990f59a95879105d928cf0af316d2cdd3a41aadf0e03179a00b106a6e",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "seven-wonders-5-fine-017ee42f9c47f7f9.bin",
+          "bytes": 541402,
+          "sha256": "017ee42f9c47f7f9f5506a38ab209a23a46cf24454d161fb6b52d1d8ab8a1bda",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2450,9 +2450,9 @@
           ]
         },
         {
-          "name": "seven-wonders-5-light-eb7420118f42f975.bin",
-          "bytes": 430912,
-          "sha256": "eb7420118f42f975ac94676ddc44857601b5c49ca28afafb72a036a71074eeb4",
+          "name": "seven-wonders-5-light-a1b5cf8f40ce29bf.bin",
+          "bytes": 288986,
+          "sha256": "a1b5cf8f40ce29bf6939611ec410ac942d662ec0e3ac02d0dbb906a413b26ced",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2462,9 +2462,9 @@
           ]
         },
         {
-          "name": "island-escape-5-fine-bdaadf97cfca2c1b.bin",
-          "bytes": 153932,
-          "sha256": "bdaadf97cfca2c1ba8dbdbb52d2b7dd58b0e7c32191e1de412e0a4fff8b5e707",
+          "name": "island-escape-5-fine-067918451e831b74.bin",
+          "bytes": 112857,
+          "sha256": "067918451e831b747426798f5f1df9f70c0f8952cc56d86d1587caf253e25291",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2475,9 +2475,9 @@
           ]
         },
         {
-          "name": "island-escape-5-light-e5a81f47a1d24e42.bin",
-          "bytes": 65168,
-          "sha256": "e5a81f47a1d24e42952d66791d754aea2d02c71ebb2ae9776079e784ffedb3a5",
+          "name": "island-escape-5-light-701da8ad642f968c.bin",
+          "bytes": 46713,
+          "sha256": "701da8ad642f968cde633fd7264351347f330faa6cb339d0f0c429c6f78af635",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2488,9 +2488,9 @@
           ]
         },
         {
-          "name": "claridge-s-5-fine-c53284c1d8a16c23.bin",
-          "bytes": 1427689,
-          "sha256": "c53284c1d8a16c2323c784b7a3c2973e8dee1163c920a635d1142f802f73548e",
+          "name": "claridge-s-5-fine-dd78d142d994c1a9.bin",
+          "bytes": 1466045,
+          "sha256": "dd78d142d994c1a99d959f280670839850399424868772dbc9fa535a941c36fc",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2501,9 +2501,9 @@
           ]
         },
         {
-          "name": "claridge-s-5-light-9c21f014c94e22a7.bin",
-          "bytes": 688568,
-          "sha256": "9c21f014c94e22a72baf2468d3cf32625c97feb2822e2a6626c7d53b98a1c364",
+          "name": "claridge-s-5-light-98b6f699b1886f68.bin",
+          "bytes": 577586,
+          "sha256": "98b6f699b1886f680caa59d0cff23f96f1163167eea29e1e2a5ae417e33b792c",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2514,9 +2514,9 @@
           ]
         },
         {
-          "name": "film-festival-5-fine-0be00cdd57884cbc.bin",
-          "bytes": 1213097,
-          "sha256": "0be00cdd57884cbc1da9e0a9ec74bd1bb6f53e45de028dd708579f0760d0df0c",
+          "name": "film-festival-5-fine-551b282f89fab00f.bin",
+          "bytes": 868896,
+          "sha256": "551b282f89fab00f6144f6d3556a102ca429a34d719dd2e460adafa97109160b",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2526,9 +2526,9 @@
           ]
         },
         {
-          "name": "film-festival-5-light-24ee4e5d271ff2c1.bin",
-          "bytes": 437812,
-          "sha256": "24ee4e5d271ff2c1939cb021b434ba9be4516cd619cd685b4f9069c24ec8eeef",
+          "name": "film-festival-5-light-2360a9fd9706539b.bin",
+          "bytes": 303456,
+          "sha256": "2360a9fd9706539b545bcdc9a98000effc3aa2599d6e607b492fa65609c681e3",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2538,24 +2538,9 @@
           ]
         },
         {
-          "name": "town-hall-5-fine-2efbd95afa86682e.bin",
-          "bytes": 467339,
-          "sha256": "2efbd95afa86682e2b8c3fd81dbe45778136d4d9520e0f7d0bc7fc6a4f45b261",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-england",
-            "heights-etopo1",
-            "heights-eudem",
-            "heights-usgs",
-            "sentinel-2-2017",
-            "worldcover"
-          ]
-        },
-        {
-          "name": "town-hall-5-light-41ce23df468d1271.bin",
-          "bytes": 210756,
-          "sha256": "41ce23df468d1271278c7ed705ab2adff9a191b2ec30334e27586a878b885055",
+          "name": "town-hall-5-fine-9459f40e6243ecc3.bin",
+          "bytes": 329768,
+          "sha256": "9459f40e6243ecc3c4b8817beb94304f30048eb80d016aea0be7f02009dc8604",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2568,9 +2553,24 @@
           ]
         },
         {
-          "name": "raise-the-roof-5-fine-fb31bc1f2a9ded47.bin",
-          "bytes": 951025,
-          "sha256": "fb31bc1f2a9ded47d7c121dd3295dfb5d89887e1e9526aee1d58e692e2a82c99",
+          "name": "town-hall-5-light-0e19f96d039697ec.bin",
+          "bytes": 138607,
+          "sha256": "0e19f96d039697ec58c4cf60bb9dd2eeaa909adc4bea7ae562e54c4b4ccb18fd",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "raise-the-roof-5-fine-9390c9d20efeaf64.bin",
+          "bytes": 699762,
+          "sha256": "9390c9d20efeaf649d6a310f1567af1e734f3ebcedb16063e5d7d9f30027d120",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2580,9 +2580,9 @@
           ]
         },
         {
-          "name": "raise-the-roof-5-light-c9acea633afa2aaa.bin",
-          "bytes": 510398,
-          "sha256": "c9acea633afa2aaaefbc417d8e2b8cba9e8c10ce0ec6f08b3173b3d8edcf3c0e",
+          "name": "raise-the-roof-5-light-40836945b87d72bb.bin",
+          "bytes": 362520,
+          "sha256": "40836945b87d72bbf048e17ec11d46be7e7fb0194cc3864b22aee23512f6268e",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2592,9 +2592,9 @@
           ]
         },
         {
-          "name": "alpine-winter-5-fine-dbbb290c56182579.bin",
-          "bytes": 923934,
-          "sha256": "dbbb290c561825792638cbc8b11ea824fcb7d4e7f859e8ffd537812c24c91664",
+          "name": "alpine-winter-5-fine-1afa5b8c16fbad9d.bin",
+          "bytes": 682751,
+          "sha256": "1afa5b8c16fbad9dfab2fff05139b5a6af5d8ed23c72477134c70d90da2e12a5",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2604,9 +2604,9 @@
           ]
         },
         {
-          "name": "alpine-winter-5-light-2f9cea30e78ae574.bin",
-          "bytes": 465951,
-          "sha256": "2f9cea30e78ae5747ec66bbf7cec27896f52238e739fbb88a92d1e2f13b62736",
+          "name": "alpine-winter-5-light-9c18c03a0cff6c8f.bin",
+          "bytes": 344662,
+          "sha256": "9c18c03a0cff6c8ffa7be4fdc79343019963e8cdd6ecb856df67e7c83188ca4f",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2616,9 +2616,9 @@
           ]
         },
         {
-          "name": "top-table-5-fine-653132d580d8dd2d.bin",
-          "bytes": 1438142,
-          "sha256": "653132d580d8dd2dd92317c22dd84d5c58d78e078bebce716a1e2db4f9ce0cd8",
+          "name": "top-table-5-fine-ad10fc68c24c6b7a.bin",
+          "bytes": 1465782,
+          "sha256": "ad10fc68c24c6b7aa5c9601bbf5e4262c8a38bb422986ef990ab82318bf45fc8",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2628,9 +2628,9 @@
           ]
         },
         {
-          "name": "top-table-5-light-2eef9ebf486269f9.bin",
-          "bytes": 688105,
-          "sha256": "2eef9ebf486269f9b72a20ec014aff0a5e3825e20e1c0e513cd59e5678c2162b",
+          "name": "top-table-5-light-bbdccf7568869434.bin",
+          "bytes": 557143,
+          "sha256": "bbdccf75688694348e69eb74509ec0f8453a3d7bce9a70a3080ada4e0f4b1397",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2640,9 +2640,9 @@
           ]
         },
         {
-          "name": "fund-the-cure-5-fine-49698132d51dbee6.bin",
-          "bytes": 1062968,
-          "sha256": "49698132d51dbee674e7d0e73405dfaefb5885d3d4b87470e516dd267318a242",
+          "name": "fund-the-cure-5-fine-fd6a0885d5783373.bin",
+          "bytes": 791717,
+          "sha256": "fd6a0885d578337389fd7ddee1d2cb9aae7832471b4916bc2eb4c92e1b30ab74",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2653,9 +2653,9 @@
           ]
         },
         {
-          "name": "fund-the-cure-5-light-e6fadf7462a6c84e.bin",
-          "bytes": 461150,
-          "sha256": "e6fadf7462a6c84e37d16d9f9e5e56ce77b807322b68363d59d3e90377c2fd2c",
+          "name": "fund-the-cure-5-light-ac0be7d694955d86.bin",
+          "bytes": 325616,
+          "sha256": "ac0be7d694955d865daa54180718badaab05806d56ddb0189df598295a6b99db",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2666,9 +2666,9 @@
           ]
         },
         {
-          "name": "year-of-jets-5-fine-4cff7895b4e2baae.bin",
-          "bytes": 1471863,
-          "sha256": "4cff7895b4e2baae65583387d9960e77911b842671f01d4284ebcf71c4a04340",
+          "name": "year-of-jets-5-fine-f10cac602e9da750.bin",
+          "bytes": 1247802,
+          "sha256": "f10cac602e9da750bc3cec2bbf765fd096c94099b3a2bfa102f3162f7d5bed49",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2679,9 +2679,9 @@
           ]
         },
         {
-          "name": "year-of-jets-5-light-b5ea41d5905afc60.bin",
-          "bytes": 688012,
-          "sha256": "b5ea41d5905afc6097e25ac21c6606a597c62b506f54f660982d9ec1f09dbedb",
+          "name": "year-of-jets-5-light-27a5293ad61a532d.bin",
+          "bytes": 476657,
+          "sha256": "27a5293ad61a532d1509c4cf6536e7fa90669ac87d92a9dd0ed6388c8d6cdcb3",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2692,9 +2692,9 @@
           ]
         },
         {
-          "name": "childrens-library-5-fine-2f5b9e5799478b42.bin",
-          "bytes": 957468,
-          "sha256": "2f5b9e5799478b42640e08f1db6e7b81d64fc636835b2d3db7c8fbcc5a831ded",
+          "name": "childrens-library-5-fine-42ee47b56f7ca86b.bin",
+          "bytes": 700169,
+          "sha256": "42ee47b56f7ca86b921a8e31428f5843baf7477c7c9b90f2ac264d6e5bb9215a",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2706,9 +2706,9 @@
           ]
         },
         {
-          "name": "childrens-library-5-light-8f911759cde6327e.bin",
-          "bytes": 387306,
-          "sha256": "8f911759cde6327e2cbecb260069dfffdec3081d54cdd4381394943aac06d9d1",
+          "name": "childrens-library-5-light-757877fb32663e8b.bin",
+          "bytes": 266000,
+          "sha256": "757877fb32663e8b30e8667bfee29ee878b6226e41af50df0d38780ff7672d44",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2720,9 +2720,9 @@
           ]
         },
         {
-          "name": "mediterranean-summer-5-fine-5d4c7ea5a5740632.bin",
-          "bytes": 623161,
-          "sha256": "5d4c7ea5a57406326ba3ca3f59bbe33de18015d04b69d4d58ffdc7c015a159ef",
+          "name": "mediterranean-summer-5-fine-7196f5539ebc2b4d.bin",
+          "bytes": 420583,
+          "sha256": "7196f5539ebc2b4d11a70da9643077d24f70d3a180d07ab96dffd26188b5c021",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2732,9 +2732,9 @@
           ]
         },
         {
-          "name": "mediterranean-summer-5-light-ced40211160b1237.bin",
-          "bytes": 241865,
-          "sha256": "ced40211160b12379c0f8e0ff7ebfcfe0276601670a11191acd3ff070818edcc",
+          "name": "mediterranean-summer-5-light-66bd8f84ea5ad00b.bin",
+          "bytes": 163911,
+          "sha256": "66bd8f84ea5ad00b330c323167b360e5006ec65ac39d25f03bc74c68d31dbf69",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2744,9 +2744,9 @@
           ]
         },
         {
-          "name": "ancient-cities-5-fine-aa9c9cc8dfeb51cf.bin",
-          "bytes": 1172951,
-          "sha256": "aa9c9cc8dfeb51cf0e81f864378599e08698a326d6175e7c3c40b6da3c1c23ae",
+          "name": "ancient-cities-5-fine-4383602ad560e584.bin",
+          "bytes": 867702,
+          "sha256": "4383602ad560e584587fae3edd1c63b55a6febe7cda92b076d160a2a69817197",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2756,9 +2756,9 @@
           ]
         },
         {
-          "name": "ancient-cities-5-light-ab1ceaff9495531d.bin",
-          "bytes": 547298,
-          "sha256": "ab1ceaff9495531de268f3b0dc80572353dfee971a0436ba0473446f12e4d10b",
+          "name": "ancient-cities-5-light-09c1d936edb4551d.bin",
+          "bytes": 377205,
+          "sha256": "09c1d936edb4551d655a280f8446067b80af267763cd3d70328a6d82fc26dccd",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2768,9 +2768,9 @@
           ]
         },
         {
-          "name": "stadium-box-5-fine-ab836a06df15923e.bin",
-          "bytes": 1479393,
-          "sha256": "ab836a06df15923e3fae38a65ff3b88e58f1d686fc64f00f1412d7dfdc8d0329",
+          "name": "stadium-box-5-fine-bd841bdc341a5c0b.bin",
+          "bytes": 1459338,
+          "sha256": "bd841bdc341a5c0b0bd6c67d6f12cf45d5f00edb4083196c167718f61fe31ec7",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2781,9 +2781,9 @@
           ]
         },
         {
-          "name": "stadium-box-5-light-8dd2f3090a9ec44b.bin",
-          "bytes": 676571,
-          "sha256": "8dd2f3090a9ec44b1135929432c307076c08cca48b7c1f85249bdcf7a02f8734",
+          "name": "stadium-box-5-light-3b36c4f33ebb05dd.bin",
+          "bytes": 562850,
+          "sha256": "3b36c4f33ebb05dd1067693ed9b888cf79cb6a9b6b26d6a0435c5e6a5d23f677",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2794,9 +2794,9 @@
           ]
         },
         {
-          "name": "finca-cortesin-5-fine-06601d6a8b3f9b8e.bin",
-          "bytes": 1136088,
-          "sha256": "06601d6a8b3f9b8e4635012c21e0606461472d494fd694960488e3e34c2c036c",
+          "name": "finca-cortesin-5-fine-7452eda4d30bb586.bin",
+          "bytes": 809638,
+          "sha256": "7452eda4d30bb5865257c47264af195b7c64ac1175a34642c1d506af382e99eb",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2806,9 +2806,9 @@
           ]
         },
         {
-          "name": "finca-cortesin-5-light-2b55ee85439db0c8.bin",
-          "bytes": 454746,
-          "sha256": "2b55ee85439db0c8fe609fe46ac0273bb80d1670588cc5fef254edb54e2fbcaf",
+          "name": "finca-cortesin-5-light-d89eb1a22dd10de2.bin",
+          "bytes": 315803,
+          "sha256": "d89eb1a22dd10de2fa174d118fc93bcc94e8e269c93302334eb4092e483a1470",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2818,9 +2818,9 @@
           ]
         },
         {
-          "name": "city-farm-5-fine-720c02190ea42809.bin",
-          "bytes": 1397913,
-          "sha256": "720c02190ea42809cc8abe046967bf908327484e3912437dbb6ac6085e7de3d7",
+          "name": "city-farm-5-fine-d8f15b5b6b7fa08f.bin",
+          "bytes": 1495017,
+          "sha256": "d8f15b5b6b7fa08f10c32123a99caac8c3e57b7123a37682401f50c6fcc08dae",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2831,9 +2831,9 @@
           ]
         },
         {
-          "name": "city-farm-5-light-cb2fe09a21a15949.bin",
-          "bytes": 675172,
-          "sha256": "cb2fe09a21a1594909835206dc963dc61f9290f7f94b160951405c0a20b9a967",
+          "name": "city-farm-5-light-298e39c2c77b0219.bin",
+          "bytes": 568542,
+          "sha256": "298e39c2c77b0219f3d7c3e03801511c57ce483c9afc72578088a3c37294bb30",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2844,9 +2844,9 @@
           ]
         },
         {
-          "name": "young-founders-5-fine-da18cd42f1338d4a.bin",
-          "bytes": 1480207,
-          "sha256": "da18cd42f1338d4a68e1838f6c31ff5df4ca0131fe9bede898447da91d80fbff",
+          "name": "young-founders-5-fine-e0fc67fcecd91fe3.bin",
+          "bytes": 1453198,
+          "sha256": "e0fc67fcecd91fe3dca13eef9ac65190133343d93a4ccfd7e26cd33f3c33cc7e",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2857,9 +2857,9 @@
           ]
         },
         {
-          "name": "young-founders-5-light-edffa1c3edf16145.bin",
-          "bytes": 694153,
-          "sha256": "edffa1c3edf16145bd83169e2a612d9bd12b92cba3903048b57165ecfc19dff3",
+          "name": "young-founders-5-light-acd42329b0cd2c1d.bin",
+          "bytes": 529018,
+          "sha256": "acd42329b0cd2c1d185e79ec69b58d15d9491c8858c86baded705b677285ab3d",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2870,9 +2870,9 @@
           ]
         },
         {
-          "name": "namesake-park-5-fine-e30a6495f8f2090a.bin",
-          "bytes": 1442830,
-          "sha256": "e30a6495f8f2090a917b31b3bce5ae88b8506354903cf3f97b960d4ac26dc558",
+          "name": "namesake-park-5-fine-a8f03c1480e256eb.bin",
+          "bytes": 1271766,
+          "sha256": "a8f03c1480e256eb530e791c63ef0ad25295158f8075ad3f2bd50f1d8c0ebc93",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2883,9 +2883,9 @@
           ]
         },
         {
-          "name": "namesake-park-5-light-db7e33c0b13760d9.bin",
-          "bytes": 669267,
-          "sha256": "db7e33c0b13760d92b06e3d328e0588cf05d5e3795a4bfe78f340167c8a3a1a7",
+          "name": "namesake-park-5-light-6dc34c3b37bacb99.bin",
+          "bytes": 472405,
+          "sha256": "6dc34c3b37bacb99977d00a69c6034424572d557ff25e81dd007d2e8ed8e30f4",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2896,9 +2896,9 @@
           ]
         },
         {
-          "name": "founders-abroad-5-fine-e7484255dd57ca60.bin",
-          "bytes": 1321724,
-          "sha256": "e7484255dd57ca6080e39bdeffdd2747bb72e67bfcdd97210f381eb7091f4f60",
+          "name": "founders-abroad-5-fine-360b1e4ce831a588.bin",
+          "bytes": 944060,
+          "sha256": "360b1e4ce831a5883cb0df5f42847f4f979967a0c79e4b5a1f8a10e640e70180",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2908,9 +2908,9 @@
           ]
         },
         {
-          "name": "founders-abroad-5-light-cdba60ce5da7f4ed.bin",
-          "bytes": 599061,
-          "sha256": "cdba60ce5da7f4ed69105e19f5018812777834be4485ddcd5a838a8c618fe71a",
+          "name": "founders-abroad-5-light-e9eada425bd7d043.bin",
+          "bytes": 410678,
+          "sha256": "e9eada425bd7d043119aa5623d3f212a97f5b100fdf28b7374e6fe7da06ca00a",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2920,9 +2920,9 @@
           ]
         },
         {
-          "name": "photo-safari-5-fine-ed02721b65d4a506.bin",
-          "bytes": 753999,
-          "sha256": "ed02721b65d4a506e6e0413110e1333f8521743c13bec151e87acaa01796984c",
+          "name": "photo-safari-5-fine-fec59d701e9be076.bin",
+          "bytes": 514903,
+          "sha256": "fec59d701e9be076f91819c0fd1ba33ab98b7d00036d29768c887a4c2a864a78",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2932,9 +2932,9 @@
           ]
         },
         {
-          "name": "photo-safari-5-light-25d3d942271b1b60.bin",
-          "bytes": 403311,
-          "sha256": "25d3d942271b1b6099c3b6fcdbfa8ec52e57b21fade7a6108a0d58ca5f570658",
+          "name": "photo-safari-5-light-fae6b72250192459.bin",
+          "bytes": 251893,
+          "sha256": "fae6b72250192459a9f6469a75fcf3697f71cc06ec28a995024920c0ca910045",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2944,9 +2944,9 @@
           ]
         },
         {
-          "name": "ancient-forest-5-fine-6c9b67b53234394c.bin",
-          "bytes": 1184633,
-          "sha256": "6c9b67b53234394c3b3b46b6e83b7cfdc5be55d7b17b660978d0d9d4ecfc4d12",
+          "name": "ancient-forest-5-fine-d81372a94f3e557c.bin",
+          "bytes": 733970,
+          "sha256": "d81372a94f3e557c4dfac6288db14ad023565c884863ba6e55a5428fc12b3181",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2956,9 +2956,9 @@
           ]
         },
         {
-          "name": "ancient-forest-5-light-4c833721c6c815d0.bin",
-          "bytes": 539126,
-          "sha256": "4c833721c6c815d0cd314b370b8fe8227366a4dac1bb1c57939765b1a1207bab",
+          "name": "ancient-forest-5-light-16b50bfd0cde9678.bin",
+          "bytes": 372351,
+          "sha256": "16b50bfd0cde9678d306f1b4361dc74d4cfe6bc5df35d6a1dbbe839f14ade2a8",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2968,9 +2968,9 @@
           ]
         },
         {
-          "name": "equestrian-estate-5-fine-470528559563d073.bin",
-          "bytes": 1071631,
-          "sha256": "470528559563d0739745f7921b91760a221a85fec2050cdc3185287de996e5ec",
+          "name": "equestrian-estate-5-fine-198864d365e584c2.bin",
+          "bytes": 784751,
+          "sha256": "198864d365e584c21cce09cb2a0094e3900bf5ab2cb48f5a329634b34eee1934",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2981,9 +2981,9 @@
           ]
         },
         {
-          "name": "equestrian-estate-5-light-c73345ea06107e04.bin",
-          "bytes": 485436,
-          "sha256": "c73345ea06107e040b32529a1dfafe29a22c88057487d23fb54a4bf4450c5d90",
+          "name": "equestrian-estate-5-light-bcc1b0d716e34fa6.bin",
+          "bytes": 338256,
+          "sha256": "bcc1b0d716e34fa6955f5a002df52dbe6d3c68b9f1b144d9f2d399436cca585b",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2994,9 +2994,9 @@
           ]
         },
         {
-          "name": "race-crew-5-fine-0ebc193f398a755b.bin",
-          "bytes": 641966,
-          "sha256": "0ebc193f398a755ba50b297de69e7bfa49fd5f5c606cd592e8e9386b28780ad5",
+          "name": "race-crew-5-fine-576228a448e579f8.bin",
+          "bytes": 468072,
+          "sha256": "576228a448e579f87c47a5fdbca94ddffb066073c1adae0f15041c35041df065",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3006,9 +3006,9 @@
           ]
         },
         {
-          "name": "race-crew-5-light-fa34d2ead101eb04.bin",
-          "bytes": 259896,
-          "sha256": "fa34d2ead101eb0400e7b898ca91af080c01daa3886344fe9b34a42743e8b79f",
+          "name": "race-crew-5-light-da42b405a6fff12c.bin",
+          "bytes": 177794,
+          "sha256": "da42b405a6fff12c1bf366848aa98c8fbabc31755fa12d5474ba3c4cd025e2ba",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3018,9 +3018,9 @@
           ]
         },
         {
-          "name": "vegas-modest-5-fine-ac15ee96967d37ac.bin",
-          "bytes": 961499,
-          "sha256": "ac15ee96967d37acafc0ca57c44914be75fc74c19019f6a6f51d82d035591515",
+          "name": "vegas-modest-5-fine-b8ebfe2e85f96a77.bin",
+          "bytes": 705675,
+          "sha256": "b8ebfe2e85f96a775015aabd2e23ca4f77ccedf03a1cad43698f994c72c5b003",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3030,9 +3030,9 @@
           ]
         },
         {
-          "name": "vegas-modest-5-light-f85b65018375186b.bin",
-          "bytes": 433616,
-          "sha256": "f85b65018375186b475c95c00db152c278b9ca5c27d82a0316cbdf6a1484fa92",
+          "name": "vegas-modest-5-light-0e58c533fa2e8f5f.bin",
+          "bytes": 299901,
+          "sha256": "0e58c533fa2e8f5f4f9ddb854787dc625e95ddde0b252bf7dbed86b856171cc6",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3042,9 +3042,9 @@
           ]
         },
         {
-          "name": "starbonne-5-fine-fefd0c093156d342.bin",
-          "bytes": 1498041,
-          "sha256": "fefd0c093156d342f188d2dd9d19676daa89da8d09843daaf935ecadc12e635d",
+          "name": "starbonne-5-fine-e9c1176eabdf4914.bin",
+          "bytes": 1191887,
+          "sha256": "e9c1176eabdf491447fea87ad302a087b02226e0d50ccc2791bd8c628d659bef",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3054,9 +3054,9 @@
           ]
         },
         {
-          "name": "starbonne-5-light-a41055d8c54c3091.bin",
-          "bytes": 637283,
-          "sha256": "a41055d8c54c3091f05293447678345440cfc2b62091ebeba40990887d2badb4",
+          "name": "starbonne-5-light-b7efac66517e5ae1.bin",
+          "bytes": 453079,
+          "sha256": "b7efac66517e5ae16240f6e75d866c619583f988d16d5ec711380ac108974072",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3066,9 +3066,9 @@
           ]
         },
         {
-          "name": "invisible-house-5-fine-f66e04d34a5a60cf.bin",
-          "bytes": 652896,
-          "sha256": "f66e04d34a5a60cf352042118828e025f23da348756f3e17cbb5f7203a4896e7",
+          "name": "invisible-house-5-fine-97e17889c82d640d.bin",
+          "bytes": 459741,
+          "sha256": "97e17889c82d640dca73073844f19bc7ac079e9490336def7f075e109775091e",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3078,9 +3078,9 @@
           ]
         },
         {
-          "name": "invisible-house-5-light-dcf58a13b337243f.bin",
-          "bytes": 364637,
-          "sha256": "dcf58a13b337243fd29af497dceb80f3ddd93c79a9dd2c236aa03fb580325597",
+          "name": "invisible-house-5-light-0531d0ba50721f03.bin",
+          "bytes": 238743,
+          "sha256": "0531d0ba50721f03316f14196f2f1b8713ad99112dee2eb34a8ea661be1d9a27",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3090,9 +3090,9 @@
           ]
         },
         {
-          "name": "aqualot-5-fine-ea1e712cfba63f18.bin",
-          "bytes": 913204,
-          "sha256": "ea1e712cfba63f188f494723e4f6e3925eb98c0a4afb0c66efe9d86586da30ab",
+          "name": "aqualot-5-fine-34dde3cdd2022004.bin",
+          "bytes": 644408,
+          "sha256": "34dde3cdd2022004519e5f47055f03f8694810f6890ffbe1b1572cf517bf3d79",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3103,9 +3103,9 @@
           ]
         },
         {
-          "name": "aqualot-5-light-d3cb7dd529a00d69.bin",
-          "bytes": 346502,
-          "sha256": "d3cb7dd529a00d692c157f9b8f8eb258e9c1952845bd9c69a7a2fb750cf820bb",
+          "name": "aqualot-5-light-db3d0e544da677f8.bin",
+          "bytes": 242660,
+          "sha256": "db3d0e544da677f87c6f045c3890f75f95c5f5097c57872858f766ffda667fef",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3116,9 +3116,9 @@
           ]
         },
         {
-          "name": "ocean-watch-5-fine-6daec5c63714833b.bin",
-          "bytes": 362308,
-          "sha256": "6daec5c63714833b3d70747c2a6018474e61bfbed0925bf20980f90f750bf40b",
+          "name": "ocean-watch-5-fine-1de285f8be65d882.bin",
+          "bytes": 247792,
+          "sha256": "1de285f8be65d882dcb654edf3285abcae7338a506196fc984528c70eba75d53",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3129,9 +3129,9 @@
           ]
         },
         {
-          "name": "ocean-watch-5-light-2ec9579c6ab0d6d0.bin",
-          "bytes": 155575,
-          "sha256": "2ec9579c6ab0d6d091faa567c5e57593a8d23853dcefdbb44b5bc93fbc802990",
+          "name": "ocean-watch-5-light-494a6df07a9e262f.bin",
+          "bytes": 104805,
+          "sha256": "494a6df07a9e262f14daff2f53355876a725b65cacb16a9c6bff5a0a37a60965",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3142,9 +3142,9 @@
           ]
         },
         {
-          "name": "lake-cabin-5-fine-26edb1d3a24b2c8a.bin",
-          "bytes": 724790,
-          "sha256": "26edb1d3a24b2c8a85802139992c786cdc91149ed651d9dd71b99a832fed8ffb",
+          "name": "lake-cabin-5-fine-35be3d3df3531c49.bin",
+          "bytes": 456445,
+          "sha256": "35be3d3df3531c49c12c1025f82ecdee3a402346c4d2a0ebbaf60cc8df6811b9",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3154,9 +3154,9 @@
           ]
         },
         {
-          "name": "lake-cabin-5-light-9830d84631de5a51.bin",
-          "bytes": 300840,
-          "sha256": "9830d84631de5a51ce3d27db3d4ec08346ca1b2be3112f622f55d495a7113101",
+          "name": "lake-cabin-5-light-a4bef89b6c9fa2f3.bin",
+          "bytes": 193225,
+          "sha256": "a4bef89b6c9fa2f36bd3bef674e1a73c78f7a93a74c4a2e2582e43667851bf96",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3166,25 +3166,9 @@
           ]
         },
         {
-          "name": "fairway-tour-6-fine-f719d1c77af4f640.bin",
-          "bytes": 453710,
-          "sha256": "f719d1c77af4f640cd7997e43d99388c0de83650cc3dfc0c7077ce8f65cc7351",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-etopo1",
-            "heights-eudem",
-            "heights-usgs",
-            "sentinel-2-2017",
-            "worldcover",
-            "openstreetmap",
-            "canopy-height"
-          ]
-        },
-        {
-          "name": "fairway-tour-6-light-f5306593d0b5d629.bin",
-          "bytes": 213986,
-          "sha256": "f5306593d0b5d6296e9756c2f5e1a54fea5480f0ffa5542ddf97cb1abcf8e601",
+          "name": "fairway-tour-6-fine-1a2ed0c23b6b9c44.bin",
+          "bytes": 341620,
+          "sha256": "1a2ed0c23b6b9c44820a80808c6adfe18c3956673968a6c893f73c3dfd749926",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3198,9 +3182,9 @@
           ]
         },
         {
-          "name": "the-balmoral-6-fine-9d3716226202c889.bin",
-          "bytes": 1242560,
-          "sha256": "9d3716226202c889c781cf42715df80c28c8a7b7c12059d097bab750bc197a38",
+          "name": "fairway-tour-6-light-7d86d61c61d92a47.bin",
+          "bytes": 150596,
+          "sha256": "7d86d61c61d92a471f1c6958f1c8b2de5cf9590643f6e7aadb822961394b24e8",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3214,9 +3198,9 @@
           ]
         },
         {
-          "name": "the-balmoral-6-light-65a9c0cd9c12ffc9.bin",
-          "bytes": 556683,
-          "sha256": "65a9c0cd9c12ffc962370e6b04a7a6efb74f2627937ec03ef0182d0a6cf5afba",
+          "name": "the-balmoral-6-fine-9fa3b09c6018eef5.bin",
+          "bytes": 934197,
+          "sha256": "9fa3b09c6018eef5fda1fba1bc30c9cb2b3d83ea0ac2cb144b3aab0efce87222",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3230,9 +3214,25 @@
           ]
         },
         {
-          "name": "seven-wonders-6-fine-aaad18684fcc627b.bin",
-          "bytes": 694876,
-          "sha256": "aaad18684fcc627bad2cb3b8fabd63b5c75bcf588098927b03de36ea39e6870a",
+          "name": "the-balmoral-6-light-f126df99ca8a4b87.bin",
+          "bytes": 403127,
+          "sha256": "f126df99ca8a4b875d1b00cba37e2f2378622342d03aff7dd753e3439302a26e",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "seven-wonders-6-fine-d95960b9432d0f0b.bin",
+          "bytes": 504054,
+          "sha256": "d95960b9432d0f0b9997747491c382307c8c9c58538bdcba628348e56600ef6e",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3244,9 +3244,9 @@
           ]
         },
         {
-          "name": "seven-wonders-6-light-b4c9969200537a4c.bin",
-          "bytes": 348861,
-          "sha256": "b4c9969200537a4c626e9546b341a34bd4710f3fe0d864e1120080f10cca7226",
+          "name": "seven-wonders-6-light-f749db60c376a3d1.bin",
+          "bytes": 246039,
+          "sha256": "f749db60c376a3d11e8d767f202d223df310ec3ba07e47d6baa3ae025942ee2a",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3258,9 +3258,9 @@
           ]
         },
         {
-          "name": "island-escape-6-fine-5dea32a198b412a0.bin",
-          "bytes": 192965,
-          "sha256": "5dea32a198b412a0beec01eaec0adf4e96b22876c2b45e42dcae19c7627c6f24",
+          "name": "island-escape-6-fine-94428154b948d4be.bin",
+          "bytes": 142196,
+          "sha256": "94428154b948d4be1cc30fc7e9818d783b3dd5eea19546e2806cd6aaf0f37cf6",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3273,9 +3273,9 @@
           ]
         },
         {
-          "name": "island-escape-6-light-89ac5a1321f70c89.bin",
-          "bytes": 90433,
-          "sha256": "89ac5a1321f70c89b11390c73a5b8d40763819ebf22b84676644e3065d981634",
+          "name": "island-escape-6-light-1d7cf051e75dc3fb.bin",
+          "bytes": 64168,
+          "sha256": "1d7cf051e75dc3fbda8ede016e6bac62fdc799516544852882102f257f9263dd",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3288,9 +3288,9 @@
           ]
         },
         {
-          "name": "claridge-s-6-fine-3860367a66113c51.bin",
-          "bytes": 1268193,
-          "sha256": "3860367a66113c51c0f0522fb5775913239b23e210090ab5a197f3ed38d7026f",
+          "name": "claridge-s-6-fine-357817a0958ce2c3.bin",
+          "bytes": 964677,
+          "sha256": "357817a0958ce2c36a93944c45501cd0f8e0dc480b26e21fe1120421398c7d31",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3302,9 +3302,9 @@
           ]
         },
         {
-          "name": "claridge-s-6-light-0812508e6d79ff65.bin",
-          "bytes": 563190,
-          "sha256": "0812508e6d79ff65d7cc4a13820a2e1fe3cc27ff455b58d9e045668c67e92f6d",
+          "name": "claridge-s-6-light-892b892b2b2683d7.bin",
+          "bytes": 406853,
+          "sha256": "892b892b2b2683d7395abcf64fef67dd27cc1232fd13efdf3f889e804d5d7543",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3316,9 +3316,9 @@
           ]
         },
         {
-          "name": "film-festival-6-fine-23556b60bca7b7cd.bin",
-          "bytes": 855560,
-          "sha256": "23556b60bca7b7cdad9054bc0f62117bde3f03ace1ab21632dae7ab0637fc5ba",
+          "name": "film-festival-6-fine-cf2d69252a7b4721.bin",
+          "bytes": 640608,
+          "sha256": "cf2d69252a7b4721e6cd38cc2852e64c0f34d96f674dd2df25c883d1813ca48c",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3330,9 +3330,9 @@
           ]
         },
         {
-          "name": "film-festival-6-light-ec6015e45546fa35.bin",
-          "bytes": 376565,
-          "sha256": "ec6015e45546fa3573d38d6048c5680456f5cbc7cf1d405518da56d22407ea55",
+          "name": "film-festival-6-light-9d5cbc110b5cff22.bin",
+          "bytes": 268145,
+          "sha256": "9d5cbc110b5cff22ffa0339963644377ec173ba0881968a744f146e7ec951549",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3344,26 +3344,9 @@
           ]
         },
         {
-          "name": "town-hall-6-fine-371e5670d71fffdd.bin",
-          "bytes": 403774,
-          "sha256": "371e5670d71fffdd0f724cdd58cb81838551f6cdd019590c03607aca9c8fb320",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-england",
-            "heights-etopo1",
-            "heights-eudem",
-            "heights-usgs",
-            "sentinel-2-2017",
-            "worldcover",
-            "openstreetmap",
-            "canopy-height"
-          ]
-        },
-        {
-          "name": "town-hall-6-light-cab823c8935f3238.bin",
-          "bytes": 195340,
-          "sha256": "cab823c8935f32382d187fdddbaf8b7a2dae2384ed70ea41fe77a15cc3c1eaf2",
+          "name": "town-hall-6-fine-4ff7633f859a39f5.bin",
+          "bytes": 303579,
+          "sha256": "4ff7633f859a39f599af9ffcc539b7e720b0a0e32b75dcb984ec53b188ad9574",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3378,9 +3361,26 @@
           ]
         },
         {
-          "name": "raise-the-roof-6-fine-ae510a1ceddd48ad.bin",
-          "bytes": 527761,
-          "sha256": "ae510a1ceddd48ad52783457d830a4169f15d101cbddccc77ae2a958e3d8f2de",
+          "name": "town-hall-6-light-e672b6b3ed50c3fc.bin",
+          "bytes": 137433,
+          "sha256": "e672b6b3ed50c3fc62f82d23b535213363856be29eeeb191e35b7741427c809d",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "sentinel-2-2017",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "raise-the-roof-6-fine-779955dc40dd92d4.bin",
+          "bytes": 382770,
+          "sha256": "779955dc40dd92d430e2c0c0648d131254d9e155ee3548f981cecad7df77b924",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3392,9 +3392,9 @@
           ]
         },
         {
-          "name": "raise-the-roof-6-light-ca2204df88577926.bin",
-          "bytes": 286169,
-          "sha256": "ca2204df885779269197c53ee7311b072cdd39d30ff8c97e4377a53e4d54be7f",
+          "name": "raise-the-roof-6-light-74306646feacaca3.bin",
+          "bytes": 199711,
+          "sha256": "74306646feacaca3c2576c14962e7780427bc3ec4c3a1d8aebf0128fa61153d5",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3406,9 +3406,9 @@
           ]
         },
         {
-          "name": "alpine-winter-6-fine-442250f1e6de627f.bin",
-          "bytes": 787411,
-          "sha256": "442250f1e6de627fd389e9a2e0d0ea72b31e377d29ee5837720e21bf12b4c323",
+          "name": "alpine-winter-6-fine-4bd4ca24905f068b.bin",
+          "bytes": 588428,
+          "sha256": "4bd4ca24905f068bb87debde910a55abdd72cdae5aeec74de83be11445dcf809",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3420,9 +3420,9 @@
           ]
         },
         {
-          "name": "alpine-winter-6-light-12abfcb7ef1735a1.bin",
-          "bytes": 384253,
-          "sha256": "12abfcb7ef1735a141656012c5f80b441d2b9403220c9475ba635d0e4c235b23",
+          "name": "alpine-winter-6-light-a0ded5ac35aed606.bin",
+          "bytes": 283165,
+          "sha256": "a0ded5ac35aed60645e63b6f285fe3ad358c605748aae7d7fde9bc6b408283f1",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3434,9 +3434,9 @@
           ]
         },
         {
-          "name": "top-table-6-fine-d3877de91a3fc8d5.bin",
-          "bytes": 1206892,
-          "sha256": "d3877de91a3fc8d572f37fda090d474796dcf2de6ce6ddb50c3dacd373ce12a0",
+          "name": "top-table-6-fine-284ceb4b5f641ebf.bin",
+          "bytes": 910934,
+          "sha256": "284ceb4b5f641ebf889278b03269ca6e08e3066acffd917480d7e0eab2b25a9c",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3448,9 +3448,9 @@
           ]
         },
         {
-          "name": "top-table-6-light-c0d92a6f30e26a37.bin",
-          "bytes": 549977,
-          "sha256": "c0d92a6f30e26a3750f79e7d30b4661cf1a15f9f9c173d00a4d95049818f122b",
+          "name": "top-table-6-light-829580764b06376e.bin",
+          "bytes": 391284,
+          "sha256": "829580764b06376e8bcce55405ae93f6cfe6ac6a8b5d826c8bd6552930fc437e",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3462,9 +3462,9 @@
           ]
         },
         {
-          "name": "fund-the-cure-6-fine-eb2c5a793bdb5b12.bin",
-          "bytes": 934939,
-          "sha256": "eb2c5a793bdb5b1276b4cf6e45ff008f6b68e491ff89eea1d63942a2278cd8a7",
+          "name": "fund-the-cure-6-fine-8b8b9a5936a77376.bin",
+          "bytes": 694013,
+          "sha256": "8b8b9a5936a77376b0936139bc6a1e1e58771264a1901babc5f9721a6bd62e7e",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3477,9 +3477,9 @@
           ]
         },
         {
-          "name": "fund-the-cure-6-light-e01b0eeba502ad8e.bin",
-          "bytes": 434243,
-          "sha256": "e01b0eeba502ad8ee9cce25cc155f29ac3444b5f333e64bb0a0795da95acb86b",
+          "name": "fund-the-cure-6-light-56740a80cba43f14.bin",
+          "bytes": 307186,
+          "sha256": "56740a80cba43f14f7c0d25683514749b1d8e9d0c392b3e09f0e66378124015d",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3492,9 +3492,9 @@
           ]
         },
         {
-          "name": "year-of-jets-6-fine-8c4a1c1215467d66.bin",
-          "bytes": 1198425,
-          "sha256": "8c4a1c1215467d663f6f3d5bd82e71915720fca4f0104ba1e6916a99b3021a7d",
+          "name": "year-of-jets-6-fine-e6cb4cfe849ab6c0.bin",
+          "bytes": 893070,
+          "sha256": "e6cb4cfe849ab6c081bf2543b9d892fb311ce924bb06149278f2f7d35b305e04",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3507,9 +3507,9 @@
           ]
         },
         {
-          "name": "year-of-jets-6-light-527746298c6fdda5.bin",
-          "bytes": 563831,
-          "sha256": "527746298c6fdda5348ec64bec0f65ffad90da053b7a29e55025be41877b7b7a",
+          "name": "year-of-jets-6-light-434b8851b0f70651.bin",
+          "bytes": 404336,
+          "sha256": "434b8851b0f7065197e9864ed32db363fdf24f7d82a29c30f4c3bc84be6ed1b1",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3522,9 +3522,9 @@
           ]
         },
         {
-          "name": "childrens-library-6-fine-bb75155843059f1c.bin",
-          "bytes": 852675,
-          "sha256": "bb75155843059f1cc7f33b9019c4a4dbd383233ec4274957d714e9bc2ee463fe",
+          "name": "childrens-library-6-fine-50928b837af4e63d.bin",
+          "bytes": 638851,
+          "sha256": "50928b837af4e63dbe4e105e7a940a4a6fafd3b250d9b9ed4ea9bfcd1e33615c",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3538,9 +3538,9 @@
           ]
         },
         {
-          "name": "childrens-library-6-light-ac9726bfce79ca13.bin",
-          "bytes": 373787,
-          "sha256": "ac9726bfce79ca135de809426ecb99e69ab1d04db65426491e1f2b7ccf2abc36",
+          "name": "childrens-library-6-light-37e8c364d7b3965b.bin",
+          "bytes": 266627,
+          "sha256": "37e8c364d7b3965bd72d076464e523264e6cc02e629adf886d861740534280ae",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3554,9 +3554,9 @@
           ]
         },
         {
-          "name": "mediterranean-summer-6-fine-e972aec6bba6a33c.bin",
-          "bytes": 341655,
-          "sha256": "e972aec6bba6a33c0844c620a41af37fda28e6060056312e0a7b07559ecafc6b",
+          "name": "mediterranean-summer-6-fine-093f945789e0655b.bin",
+          "bytes": 246638,
+          "sha256": "093f945789e0655bd2d31cad2b2a51bf576e7a7d1b23ed8dc0a448f02b37f019",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3568,9 +3568,9 @@
           ]
         },
         {
-          "name": "mediterranean-summer-6-light-f383de2bc9832ca5.bin",
-          "bytes": 153501,
-          "sha256": "f383de2bc9832ca53df179edcd07f9b2ee4c308c8d6f91bf356e82452496ed05",
+          "name": "mediterranean-summer-6-light-95e5fea864e0a6d5.bin",
+          "bytes": 106266,
+          "sha256": "95e5fea864e0a6d5e4f7424c10edf87a1024af21ab271bf08aa1732081f30a03",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3582,9 +3582,9 @@
           ]
         },
         {
-          "name": "ancient-cities-6-fine-c2c9fe1ea7bbcf87.bin",
-          "bytes": 1127133,
-          "sha256": "c2c9fe1ea7bbcf87c411cad9b5587f4e1ec70fb3a22288cafd6ba8073b910088",
+          "name": "ancient-cities-6-fine-5fd9617e3d53a65d.bin",
+          "bytes": 818299,
+          "sha256": "5fd9617e3d53a65d47cc30e93c8e8aa6953c706ffcf01bc9a19c5cc11478d426",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3596,9 +3596,9 @@
           ]
         },
         {
-          "name": "ancient-cities-6-light-7c9d8df0de9f0783.bin",
-          "bytes": 515445,
-          "sha256": "7c9d8df0de9f0783d1f06ef742501324dae793d040ed90ddba3fb16f08b3fa5e",
+          "name": "ancient-cities-6-light-2f8c90e672002fb9.bin",
+          "bytes": 361930,
+          "sha256": "2f8c90e672002fb9788877f46ea8114c7ba01896f05d571070cfb2abdcb1467b",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3610,9 +3610,9 @@
           ]
         },
         {
-          "name": "stadium-box-6-fine-011ebc2b04b81580.bin",
-          "bytes": 1183506,
-          "sha256": "011ebc2b04b815800fb410b00e862bd4f46c7a3d21ef84d34b069940d7aedd9e",
+          "name": "stadium-box-6-fine-12d65fd33b14b213.bin",
+          "bytes": 888256,
+          "sha256": "12d65fd33b14b2130d81f563eb06004d92b15cd60014ef046640c6f129143b03",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3624,9 +3624,9 @@
           ]
         },
         {
-          "name": "stadium-box-6-light-abe58c03d6809c98.bin",
-          "bytes": 551585,
-          "sha256": "abe58c03d6809c9863e8f6b383583f2fbdf3c931fbbd1eea45c0c110c09b2c44",
+          "name": "stadium-box-6-light-c12a51741129db43.bin",
+          "bytes": 392248,
+          "sha256": "c12a51741129db43bc24539ec7d48e3178e22d7f2151fff0031bbd59dfeb0e94",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3638,9 +3638,9 @@
           ]
         },
         {
-          "name": "finca-cortesin-6-fine-92377c50d15500f4.bin",
-          "bytes": 658348,
-          "sha256": "92377c50d15500f48b767108695352d8cc3c16086a52d7295f7f49b8947b42de",
+          "name": "finca-cortesin-6-fine-34e213eb70c0cb6f.bin",
+          "bytes": 504998,
+          "sha256": "34e213eb70c0cb6fe8f37abe58f5b5f885693a8a5c977404c2be542503cac97d",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3652,9 +3652,9 @@
           ]
         },
         {
-          "name": "finca-cortesin-6-light-a9dbe00091a2b1be.bin",
-          "bytes": 311104,
-          "sha256": "a9dbe00091a2b1be9f235b72a4f0c5468f95a3d64146728554c7a63ca75465f8",
+          "name": "finca-cortesin-6-light-1cad59583fd711b4.bin",
+          "bytes": 225760,
+          "sha256": "1cad59583fd711b45c4dae3e7fb87d671c8f687ed008445c42fe7edaad689026",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3666,9 +3666,9 @@
           ]
         },
         {
-          "name": "city-farm-6-fine-2c6ca7c24e955025.bin",
-          "bytes": 1256904,
-          "sha256": "2c6ca7c24e95502546bda18724ab18b8109578b1eda08b4cfe08475719fe2791",
+          "name": "city-farm-6-fine-16a71b44d409cfab.bin",
+          "bytes": 968573,
+          "sha256": "16a71b44d409cfabf6e99c7ea95b415a3bd8af2388df848ec4dedc934c07d9a0",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3680,9 +3680,9 @@
           ]
         },
         {
-          "name": "city-farm-6-light-8ce0fbb8c5b2ea71.bin",
-          "bytes": 556020,
-          "sha256": "8ce0fbb8c5b2ea7186d30ef2c30e273c88410cff0c5a8a50c68f65cafc0d3ab6",
+          "name": "city-farm-6-light-800f9d64ed41a34e.bin",
+          "bytes": 404184,
+          "sha256": "800f9d64ed41a34e3bdc6ac7ac8fc6606a91ad0e10abcb5fbae3476b084ebbff",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3694,9 +3694,9 @@
           ]
         },
         {
-          "name": "young-founders-6-fine-313c957520a00351.bin",
-          "bytes": 1276344,
-          "sha256": "313c957520a00351fcc05763d071a855136c3f2f42374ce1dae4ff7d9d1d8e4e",
+          "name": "young-founders-6-fine-008e0b2b8244efe3.bin",
+          "bytes": 969131,
+          "sha256": "008e0b2b8244efe320b41aa2abc0f3128c83d947b580f2745a343bc66f20c45d",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3708,9 +3708,9 @@
           ]
         },
         {
-          "name": "young-founders-6-light-7f973bb1aae4359c.bin",
-          "bytes": 556279,
-          "sha256": "7f973bb1aae4359cd94d686c1943e59a8cb97f391ceaa197674b6ce63b8055aa",
+          "name": "young-founders-6-light-d642b9a483fd9a0b.bin",
+          "bytes": 403981,
+          "sha256": "d642b9a483fd9a0b3e2800c0f911240ace4748515de41d0562265e652a642153",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3722,9 +3722,9 @@
           ]
         },
         {
-          "name": "namesake-park-6-fine-216e2e9a81712832.bin",
-          "bytes": 1157223,
-          "sha256": "216e2e9a817128320938a83037a2bea87d8b2cf5c47505ef53782fe884703e81",
+          "name": "namesake-park-6-fine-79768946f96101c9.bin",
+          "bytes": 890953,
+          "sha256": "79768946f96101c922789415c7e06d9bb80536327a5c9b5d9b230af3d3e12f52",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3736,9 +3736,9 @@
           ]
         },
         {
-          "name": "namesake-park-6-light-030d2eaabdc96791.bin",
-          "bytes": 512494,
-          "sha256": "030d2eaabdc967910e8b704db21d20eaa878ea7f7d00c3a7bbddcb30c02cdb80",
+          "name": "namesake-park-6-light-c757d1f8f1d6d876.bin",
+          "bytes": 376449,
+          "sha256": "c757d1f8f1d6d876f52471a01820a409bbb181d4847df6b0e2c49c9b65d0cb53",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3750,9 +3750,9 @@
           ]
         },
         {
-          "name": "founders-abroad-6-fine-520d867d2b8cc32e.bin",
-          "bytes": 1294803,
-          "sha256": "520d867d2b8cc32e19f9aa639150df6c3b9ea78ac4e332367bb3674c88dc20d4",
+          "name": "founders-abroad-6-fine-28733841dc69896f.bin",
+          "bytes": 945574,
+          "sha256": "28733841dc69896f789ac60ea25172115b28b1439113226d518764678cd24543",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3764,9 +3764,9 @@
           ]
         },
         {
-          "name": "founders-abroad-6-light-48897112916ea529.bin",
-          "bytes": 569894,
-          "sha256": "48897112916ea529935f7c75482196a083038bf317d1d7e39ffe124895970d2d",
+          "name": "founders-abroad-6-light-62b1ff52805875c5.bin",
+          "bytes": 398373,
+          "sha256": "62b1ff52805875c5d24f4a99e395e65c94e817f5e4be511a123e0b46954b4ad9",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3778,9 +3778,9 @@
           ]
         },
         {
-          "name": "photo-safari-6-fine-f3819a9ef043b3bb.bin",
-          "bytes": 600586,
-          "sha256": "f3819a9ef043b3bbe8017784fd95391a25ce7f5928f8a7df04e590456e4f7e5e",
+          "name": "photo-safari-6-fine-51c6b36724dd890b.bin",
+          "bytes": 411869,
+          "sha256": "51c6b36724dd890b28168e53767a405b32a85a3bd5bcb54a49030b0a33abda46",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3792,9 +3792,9 @@
           ]
         },
         {
-          "name": "photo-safari-6-light-5616fbbceecc4528.bin",
-          "bytes": 294001,
-          "sha256": "5616fbbceecc4528698128ebe0a70f8cdf6eee8e9e9bde2b93ff6b65b97ea792",
+          "name": "photo-safari-6-light-0ae678e88f008f44.bin",
+          "bytes": 179958,
+          "sha256": "0ae678e88f008f44deafbb18ea92720d6be747adce74220ac89608ced48ba40b",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3806,9 +3806,9 @@
           ]
         },
         {
-          "name": "ancient-forest-6-fine-ba0f4815852286ac.bin",
-          "bytes": 1068005,
-          "sha256": "ba0f4815852286acd1e2c85ed59a423e362d0fbc3e41c882bf8c3216598c7ca0",
+          "name": "ancient-forest-6-fine-9fc27ff71074b6af.bin",
+          "bytes": 790391,
+          "sha256": "9fc27ff71074b6af11b61650ec7e62755d3660aabf70125a8a9af1d065a68c38",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3820,9 +3820,9 @@
           ]
         },
         {
-          "name": "ancient-forest-6-light-121679cd2d344e02.bin",
-          "bytes": 576050,
-          "sha256": "121679cd2d344e0266ffd68b39c10a7f1b99fa3bc85a42b64dd82ca44821393c",
+          "name": "ancient-forest-6-light-1ebdaa4530bdffb4.bin",
+          "bytes": 421070,
+          "sha256": "1ebdaa4530bdffb4d79e7e7a74a38d80d4652e52b336ade0cf5d7b26e7c6e998",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3834,24 +3834,9 @@
           ]
         },
         {
-          "name": "equestrian-estate-6-fine-f6bf35d94a07f377.bin",
-          "bytes": 589176,
-          "sha256": "f6bf35d94a07f37740e09b4e76beae41623acc9d145d000b01d130744f99bcf2",
-          "sources": [
-            "blue-marble",
-            "black-marble",
-            "heights-england",
-            "heights-eudem",
-            "sentinel-2-2017",
-            "worldcover",
-            "openstreetmap",
-            "canopy-height"
-          ]
-        },
-        {
-          "name": "equestrian-estate-6-light-5d0ae7400e8f79ae.bin",
-          "bytes": 310232,
-          "sha256": "5d0ae7400e8f79aec463c016432e913c13eae549d1c8b21e443448ca6199cd5c",
+          "name": "equestrian-estate-6-fine-3f5048924f22cac1.bin",
+          "bytes": 440852,
+          "sha256": "3f5048924f22cac17843df80dfae759eda32ed33a6ab358131d25ebf7ae751fd",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3864,9 +3849,24 @@
           ]
         },
         {
-          "name": "race-crew-6-fine-34134d276f2a8c25.bin",
-          "bytes": 132355,
-          "sha256": "34134d276f2a8c255b9ab192b50db145e85c1ff4ee2fbe2c4856ab463eb837dd",
+          "name": "equestrian-estate-6-light-4324d3158402099a.bin",
+          "bytes": 219128,
+          "sha256": "4324d3158402099aba0e07ba7315d4684e225f5c26039ec6c8a740a98417116b",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "race-crew-6-fine-8a76f93bafb399f0.bin",
+          "bytes": 103124,
+          "sha256": "8a76f93bafb399f08da48004038b580d084f0393417bcde6f0f94c95905ca5fa",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3878,9 +3878,9 @@
           ]
         },
         {
-          "name": "race-crew-6-light-c14ea2ca64e76796.bin",
-          "bytes": 58227,
-          "sha256": "c14ea2ca64e76796d0944f0868a5176513df0f00ce0c22069abfce9e2044abf4",
+          "name": "race-crew-6-light-f7abf61ef6181808.bin",
+          "bytes": 42002,
+          "sha256": "f7abf61ef61818082adc6bbe2fdfae430abbfa468de28077e8f0ec7a7496c636",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3892,9 +3892,9 @@
           ]
         },
         {
-          "name": "vegas-modest-6-fine-38495129f2ddc8be.bin",
-          "bytes": 670837,
-          "sha256": "38495129f2ddc8beda2d09e2ba89d571b4454ab4e1e39f001013c33b2cb63ddd",
+          "name": "vegas-modest-6-fine-f7bb628197373478.bin",
+          "bytes": 509041,
+          "sha256": "f7bb628197373478f20a5dd1c52f96b4dbd11c0f45e9e1ce89bdba0f2786ef36",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3904,9 +3904,9 @@
           ]
         },
         {
-          "name": "vegas-modest-6-light-7b5783fd1d2cc7b1.bin",
-          "bytes": 337181,
-          "sha256": "7b5783fd1d2cc7b135173af3cf277f1693b34f64013f732c840d6cda5b27c09d",
+          "name": "vegas-modest-6-light-53fc27ad41628794.bin",
+          "bytes": 247515,
+          "sha256": "53fc27ad416287944fc28e56fd2c9c640b68fd129d39f3b2ff141b587fd3f112",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3916,9 +3916,9 @@
           ]
         },
         {
-          "name": "starbonne-6-fine-80fbd705c614abed.bin",
-          "bytes": 785089,
-          "sha256": "80fbd705c614abed2168dd1b7d6ef23755ba053b8319a44fd94f9d85e53756cb",
+          "name": "starbonne-6-fine-f34897a0f1bd389d.bin",
+          "bytes": 596279,
+          "sha256": "f34897a0f1bd389dec6369833a15598f90de1983785d156291e56d2793b6c4f7",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3928,9 +3928,9 @@
           ]
         },
         {
-          "name": "starbonne-6-light-553e53bd9d2b5bcd.bin",
-          "bytes": 411000,
-          "sha256": "553e53bd9d2b5bcd02820fb4d5a46918d75361f55e3638184d970100d82de12a",
+          "name": "starbonne-6-light-636a90092367d5ed.bin",
+          "bytes": 302312,
+          "sha256": "636a90092367d5ed95d187846ba651dba31d700892b9d08f7a522e72a757653e",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3940,9 +3940,9 @@
           ]
         },
         {
-          "name": "invisible-house-6-fine-fcb6b7c7d2b1d572.bin",
-          "bytes": 574100,
-          "sha256": "fcb6b7c7d2b1d572de2836a48ad3252262cc88932b15ec05ea1bb8e78218e5b9",
+          "name": "invisible-house-6-fine-d7b7ebcdb93c66cd.bin",
+          "bytes": 417443,
+          "sha256": "d7b7ebcdb93c66cdd977da0303de9ffac53987f7188c89b8b45d83565431bfb0",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3952,9 +3952,9 @@
           ]
         },
         {
-          "name": "invisible-house-6-light-3d793fc5d1eb58ef.bin",
-          "bytes": 292466,
-          "sha256": "3d793fc5d1eb58effb269eb80003f82d439d9e6c9ba6812e19c85043447182f2",
+          "name": "invisible-house-6-light-3ab81a6979c9227a.bin",
+          "bytes": 206180,
+          "sha256": "3ab81a6979c9227acb43a78f5b1126521318e9d998a9699e5419a9d971823273",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3964,9 +3964,9 @@
           ]
         },
         {
-          "name": "aqualot-6-fine-89d14b15e3bce8d7.bin",
-          "bytes": 728147,
-          "sha256": "89d14b15e3bce8d7502e858198af0ee66fe795e0d362a19c070b22b1780cda90",
+          "name": "aqualot-6-fine-f1e8f5bf0cef8ea8.bin",
+          "bytes": 532033,
+          "sha256": "f1e8f5bf0cef8ea84f865f1eed9a8ff67ae3879680494bbce26b33b0c7ab3620",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3978,9 +3978,9 @@
           ]
         },
         {
-          "name": "aqualot-6-light-624bc23711b49c2a.bin",
-          "bytes": 321584,
-          "sha256": "624bc23711b49c2a9db4cefc0dc194ebfca0d614bd7f2e804a8299192a9f323d",
+          "name": "aqualot-6-light-c4ba7c30b65a143b.bin",
+          "bytes": 229146,
+          "sha256": "c4ba7c30b65a143b7b9e1454519ef9f0a379dfe8aeee0175592cdf5050d4fbea",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3992,9 +3992,9 @@
           ]
         },
         {
-          "name": "ocean-watch-6-fine-b075e3134b06d88a.bin",
-          "bytes": 24519,
-          "sha256": "b075e3134b06d88a6d3a49d28976c7726ab9ecf237975cc0eeb1fa586ba58b90",
+          "name": "ocean-watch-6-fine-590f78f098023d24.bin",
+          "bytes": 23098,
+          "sha256": "590f78f098023d24577a14c1611fc23a40d2ae65402df121237708df230fd254",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -4006,9 +4006,9 @@
           ]
         },
         {
-          "name": "ocean-watch-6-light-6d67ece21400f3a9.bin",
-          "bytes": 7779,
-          "sha256": "6d67ece21400f3a9f6cf29f1e3229c088e2cca27a6b427313ab466f2cd1aee7a",
+          "name": "ocean-watch-6-light-9779e7253d2ad116.bin",
+          "bytes": 7500,
+          "sha256": "9779e7253d2ad116370adfea47400c59101d56b1712d1fbb0db7d5975083b888",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -4020,9 +4020,9 @@
           ]
         },
         {
-          "name": "lake-cabin-6-fine-5b61eafb09dea7e6.bin",
-          "bytes": 526688,
-          "sha256": "5b61eafb09dea7e6dc244a61d7c7c2daf0a3e73566fb86bbd9a9059afd30bbc5",
+          "name": "lake-cabin-6-fine-cae2e79431c5b950.bin",
+          "bytes": 359686,
+          "sha256": "cae2e79431c5b9507ae2de53da5ff8fcaa7e5c8d22b987b2dda9d8ddfaa181a8",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -4034,9 +4034,9 @@
           ]
         },
         {
-          "name": "lake-cabin-6-light-635015926a8f7bef.bin",
-          "bytes": 258210,
-          "sha256": "635015926a8f7befc2a58d1551041e783df58fbc39c5b649c4054d9836d3228c",
+          "name": "lake-cabin-6-light-5cba701070345f73.bin",
+          "bytes": 171869,
+          "sha256": "5cba701070345f730b2e4d5dddedd03175e87f8f1adaf72bc4854577be812765",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -4048,9 +4048,9 @@
           ]
         },
         {
-          "name": "fairway-tour-site-f35f80447d2130c9.bin",
-          "bytes": 144014,
-          "sha256": "f35f80447d2130c9cf2132c2c0331c64517d89a8792fc911f3a22e31690af6ed",
+          "name": "fairway-tour-site-1aac074733f4021d.bin",
+          "bytes": 148775,
+          "sha256": "1aac074733f4021da7e14694e54bdd2168be4c62c37d0db68a19f7d649361a9f",
           "sources": [
             "heights-etopo1",
             "heights-eudem",
@@ -4061,9 +4061,9 @@
           ]
         },
         {
-          "name": "the-balmoral-site-d6103224930d7553.bin",
-          "bytes": 408153,
-          "sha256": "d6103224930d75536682d32e7d1f13163dd3ce1a86c7f6f0d2071686ccab9221",
+          "name": "the-balmoral-site-0b43f176717615cc.bin",
+          "bytes": 413129,
+          "sha256": "0b43f176717615cc0004061d45f4475cd06726557a72d6a21a9df4f8405d17a1",
           "sources": [
             "heights-etopo1",
             "heights-eudem",
@@ -4074,9 +4074,9 @@
           ]
         },
         {
-          "name": "seven-wonders-site-923ea57c0d679b11.bin",
-          "bytes": 48599,
-          "sha256": "923ea57c0d679b11aeb537aed1bed503b5893e8d09b61b9cc06ddde4c97869e1",
+          "name": "seven-wonders-site-39b4b12be8e43a74.bin",
+          "bytes": 48839,
+          "sha256": "39b4b12be8e43a7405703729cc96b3c6d584ba918c1e96d4aa27b127c754cf45",
           "sources": [
             "heights-eudem",
             "heights-usgs",
@@ -4086,9 +4086,9 @@
           ]
         },
         {
-          "name": "island-escape-site-714907363cb67347.bin",
-          "bytes": 12670,
-          "sha256": "714907363cb67347fc5d51e932c5d862e671e79525643cdf1b62c50f2f5574b1",
+          "name": "island-escape-site-c54f75f3023236da.bin",
+          "bytes": 48103,
+          "sha256": "c54f75f3023236dad264df609393a6e216a5b4cd4b321afe37193b6f9e719326",
           "sources": [
             "heights-etopo1",
             "heights-usgs",
@@ -4098,9 +4098,9 @@
           ]
         },
         {
-          "name": "claridge-s-site-4c30675fb062cd83.bin",
-          "bytes": 303600,
-          "sha256": "4c30675fb062cd83d05ca4ecd85c2d83abb17884269fe23e5ba2e51d1bec964c",
+          "name": "claridge-s-site-c9d70895b4950ea5.bin",
+          "bytes": 304054,
+          "sha256": "c9d70895b4950ea5e286b563286cba828d9700a050b03711c3f51bb4d841670b",
           "sources": [
             "heights-england",
             "heights-etopo1",
@@ -4112,9 +4112,9 @@
           ]
         },
         {
-          "name": "film-festival-site-713a242594311723.bin",
-          "bytes": 199118,
-          "sha256": "713a24259431172360e8fd07defe540d94449eef969748c1a58d3145f327a055",
+          "name": "film-festival-site-412762502e35886e.bin",
+          "bytes": 199702,
+          "sha256": "412762502e35886ee7421edd7d2bc9444f523ce828af8c9007320e2089ad054e",
           "sources": [
             "heights-eudem",
             "heights-usgs",
@@ -4124,9 +4124,9 @@
           ]
         },
         {
-          "name": "town-hall-site-78fd64b75f334cf2.bin",
-          "bytes": 113250,
-          "sha256": "78fd64b75f334cf28a37887fdb23e7f942364b4345ee7a63d0d9a4a196f1f399",
+          "name": "town-hall-site-bfe129df361b8bdd.bin",
+          "bytes": 113586,
+          "sha256": "bfe129df361b8bdd62a70fd1e2f661b59b60a5ecc67563b2a117a19fd67975a3",
           "sources": [
             "heights-england",
             "heights-etopo1",
@@ -4138,9 +4138,9 @@
           ]
         },
         {
-          "name": "raise-the-roof-site-a62b5985b98f82f2.bin",
-          "bytes": 75335,
-          "sha256": "a62b5985b98f82f28756f812225d61c05795414538151e779cc59c36feba6dd0",
+          "name": "raise-the-roof-site-c4c8d332c7e2e492.bin",
+          "bytes": 75575,
+          "sha256": "c4c8d332c7e2e4925eac8e3a62d7dcfd3f3d0df177ab4aab8980264420ae95f6",
           "sources": [
             "heights-usgs",
             "worldcover",
@@ -4149,9 +4149,9 @@
           ]
         },
         {
-          "name": "alpine-winter-site-0ff6b1f1aaaa7fe5.bin",
-          "bytes": 134102,
-          "sha256": "0ff6b1f1aaaa7fe505159a2f128fb7d6e6a58be66b6feb019d6e22e33f52d22c",
+          "name": "alpine-winter-site-2bdf2820d5c312b6.bin",
+          "bytes": 135904,
+          "sha256": "2bdf2820d5c312b64712815994b100f22637fb918df3f9cb80db8afd3691b558",
           "sources": [
             "heights-eudem",
             "worldcover",
@@ -4160,9 +4160,9 @@
           ]
         },
         {
-          "name": "top-table-site-fb73b2914978fc7b.bin",
-          "bytes": 218559,
-          "sha256": "fb73b2914978fc7bff2153b615775a003addc5f4ec0b59cec416ce788e1091d6",
+          "name": "top-table-site-2cd5f6239bea9a22.bin",
+          "bytes": 244815,
+          "sha256": "2cd5f6239bea9a228a7ed794c8e9ea69c87a7d3dc5fb9ff61901b6a271697e94",
           "sources": [
             "heights-usgs",
             "worldcover",
@@ -4171,9 +4171,9 @@
           ]
         },
         {
-          "name": "fund-the-cure-site-a88debe86c53529b.bin",
-          "bytes": 105185,
-          "sha256": "a88debe86c53529b28d467afbe33536ce76febb8bf851f8fdb2e060d1d629aa7",
+          "name": "fund-the-cure-site-e1d514b75c8301e2.bin",
+          "bytes": 105425,
+          "sha256": "e1d514b75c8301e276a0d3f2b06e6e7881046e3451d8f2fc941866b55e145172",
           "sources": [
             "heights-england",
             "heights-etopo1",
@@ -4185,9 +4185,9 @@
           ]
         },
         {
-          "name": "year-of-jets-site-05e637b9e09cd782.bin",
-          "bytes": 72496,
-          "sha256": "05e637b9e09cd782420570f30051dd66c139e00e134dd84c15e9be718d81be2e",
+          "name": "year-of-jets-site-5f634d7544563917.bin",
+          "bytes": 72736,
+          "sha256": "5f634d75445639176c9ab877b3af01ac6fcacba629acab7184d58252074a4dc1",
           "sources": [
             "heights-england",
             "heights-etopo1",
@@ -4199,9 +4199,9 @@
           ]
         },
         {
-          "name": "childrens-library-site-ac6fe5eea23c858f.bin",
-          "bytes": 165847,
-          "sha256": "ac6fe5eea23c858fd46fb530a9d1b74ef7e22a6150af1956f81c5a4050dbe5cc",
+          "name": "childrens-library-site-a47e33a5f601b4a1.bin",
+          "bytes": 168176,
+          "sha256": "a47e33a5f601b4a1eab58ac62964bff08ac093599d56531c2b6fbcfe214d92f4",
           "sources": [
             "heights-etopo1",
             "heights-eudem",
@@ -4212,9 +4212,9 @@
           ]
         },
         {
-          "name": "mediterranean-summer-site-723ca4b2807d56af.bin",
-          "bytes": 62999,
-          "sha256": "723ca4b2807d56af1dfa52c4a1fe520103333f715a6e361e7f61baf2dc3a8ab2",
+          "name": "mediterranean-summer-site-a5b2e9f6182281e1.bin",
+          "bytes": 63239,
+          "sha256": "a5b2e9f6182281e19ebeb4c73e9e495db2a18ba857eeaab557b1df08d2228aff",
           "sources": [
             "heights-eudem",
             "heights-usgs",
@@ -4224,9 +4224,9 @@
           ]
         },
         {
-          "name": "ancient-cities-site-158e1b8cf399e3a8.bin",
-          "bytes": 54518,
-          "sha256": "158e1b8cf399e3a87ac33289f6a6aa2d01d43fa0933d21b97492edf59a39794d",
+          "name": "ancient-cities-site-fed34bb97d3710f8.bin",
+          "bytes": 54758,
+          "sha256": "fed34bb97d3710f8fd3ba662b9a831855221b40c1ee67ef7defca296393007c4",
           "sources": [
             "heights-usgs",
             "worldcover",
@@ -4235,9 +4235,9 @@
           ]
         },
         {
-          "name": "stadium-box-site-3a2b214a4b3da995.bin",
-          "bytes": 101510,
-          "sha256": "3a2b214a4b3da995001f55dc1f106894b9c098be56c6531ae3dc753897fe8a9d",
+          "name": "stadium-box-site-47b64b4b57405e9d.bin",
+          "bytes": 102246,
+          "sha256": "47b64b4b57405e9dc2558c66337241c65bd2f33d809941c733790eaec66dd623",
           "sources": [
             "heights-england",
             "heights-etopo1",
@@ -4249,9 +4249,9 @@
           ]
         },
         {
-          "name": "finca-cortesin-site-ae18aa0399185525.bin",
-          "bytes": 111424,
-          "sha256": "ae18aa039918552508c9f83eca25eaf9174e914c533341fd55ab440ebed0e4fd",
+          "name": "finca-cortesin-site-4b6cfc4fb15be2ad.bin",
+          "bytes": 111664,
+          "sha256": "4b6cfc4fb15be2ad572398e3fc672afe089d7c7c437d7e49a15cc0fddb187849",
           "sources": [
             "heights-eudem",
             "heights-usgs",
@@ -4261,9 +4261,9 @@
           ]
         },
         {
-          "name": "city-farm-site-6cd96f32a1f99309.bin",
-          "bytes": 343610,
-          "sha256": "6cd96f32a1f993094df8b7e114cb472a73e4382c6e10820cde4938fdc7113c85",
+          "name": "city-farm-site-b52393a072766706.bin",
+          "bytes": 344598,
+          "sha256": "b52393a072766706ff8cc896df472d62d111abbbc0d1c0642d8039430e7cff53",
           "sources": [
             "heights-england",
             "heights-etopo1",
@@ -4275,9 +4275,9 @@
           ]
         },
         {
-          "name": "young-founders-site-ac6cab6154f9ba1a.bin",
-          "bytes": 312418,
-          "sha256": "ac6cab6154f9ba1aec46b672eb30f606a31455903d953a5f4443b17eb2604c09",
+          "name": "young-founders-site-052742d4fbb668e1.bin",
+          "bytes": 316639,
+          "sha256": "052742d4fbb668e199b6b5d1fcb09e8be36b1a5580a0d1205d9728893c4c45be",
           "sources": [
             "heights-england",
             "heights-etopo1",
@@ -4289,9 +4289,9 @@
           ]
         },
         {
-          "name": "namesake-park-site-617661ab8bc21c61.bin",
-          "bytes": 202934,
-          "sha256": "617661ab8bc21c6128278389fae2772d146d4c303b4cd0f846587797673cc3c3",
+          "name": "namesake-park-site-db23260b07215921.bin",
+          "bytes": 205375,
+          "sha256": "db23260b07215921611722a480d4cbf9de81db1dc72666e268b731ee02a785b3",
           "sources": [
             "heights-etopo1",
             "heights-eudem",
@@ -4302,9 +4302,9 @@
           ]
         },
         {
-          "name": "founders-abroad-site-afc164bf8c5970d8.bin",
-          "bytes": 148820,
-          "sha256": "afc164bf8c5970d8c58613ae7cbb85b50b518c929dfd501f22f960d8515bba80",
+          "name": "founders-abroad-site-ea77d7f7bec7af02.bin",
+          "bytes": 149060,
+          "sha256": "ea77d7f7bec7af02df6063e37b78099f160d2bbd9c0e580099c73d4d699c20aa",
           "sources": [
             "heights-etopo1",
             "heights-usgs",
@@ -4314,9 +4314,9 @@
           ]
         },
         {
-          "name": "photo-safari-site-bcc8f4486f284b0d.bin",
-          "bytes": 39197,
-          "sha256": "bcc8f4486f284b0d17725b3e2835b5740d77e253c7cad0ecfccd6782e0ea64c4",
+          "name": "photo-safari-site-22baa1abf5fba8e2.bin",
+          "bytes": 39437,
+          "sha256": "22baa1abf5fba8e20103ac17820a39057122427128b288838d63dcd6e276c5d3",
           "sources": [
             "heights-usgs",
             "worldcover",
@@ -4325,9 +4325,9 @@
           ]
         },
         {
-          "name": "ancient-forest-site-6c026fc3427a5b9a.bin",
-          "bytes": 70020,
-          "sha256": "6c026fc3427a5b9ab632fd331a5f0dd12dc6878131ff55c4a25fbb612ac943ac",
+          "name": "ancient-forest-site-c2974e8e81b3105d.bin",
+          "bytes": 70583,
+          "sha256": "c2974e8e81b3105d82d825977260e79fd7a0084d196511a6a5785f4d5ca03302",
           "sources": [
             "heights-canada",
             "heights-usgs",
@@ -4337,9 +4337,9 @@
           ]
         },
         {
-          "name": "equestrian-estate-site-caf918b6b6a56a9e.bin",
-          "bytes": 43156,
-          "sha256": "caf918b6b6a56a9ef28d997ab52852de9ec698a9e231c4b90708a4fbc29c3135",
+          "name": "equestrian-estate-site-e1e28bfcb81830ea.bin",
+          "bytes": 43414,
+          "sha256": "e1e28bfcb81830ea98d0e36374e2431d432f6b0ee2f03ae73729cf60c1276f56",
           "sources": [
             "heights-england",
             "heights-eudem",
@@ -4349,9 +4349,9 @@
           ]
         },
         {
-          "name": "race-crew-site-d8ffff6a5234cbfe.bin",
-          "bytes": 4079,
-          "sha256": "d8ffff6a5234cbfe62dd30bc7a47ccbbfdc540769e5eb1a83804c642a50234a8",
+          "name": "race-crew-site-e56ff9ed90d60f85.bin",
+          "bytes": 4319,
+          "sha256": "e56ff9ed90d60f852391a282379e2f2bfab2e48f1eb8a718fc2a3caa2122d111",
           "sources": [
             "heights-usgs",
             "worldcover",
@@ -4388,9 +4388,9 @@
           ]
         },
         {
-          "name": "aqualot-site-d0b8079b10dcfbee.bin",
-          "bytes": 57321,
-          "sha256": "d0b8079b10dcfbeefca1d6628df6a62e05326b0d098d217e7face9ba99a82829",
+          "name": "aqualot-site-8ff5dbc62101dac6.bin",
+          "bytes": 57792,
+          "sha256": "8ff5dbc62101dac64ac86b11b95c8150f69c205f35abd8efbd615651801b73ff",
           "sources": [
             "heights-eudem",
             "heights-usgs",
@@ -4400,9 +4400,9 @@
           ]
         },
         {
-          "name": "ocean-watch-site-8f3b4535ac605071.bin",
-          "bytes": 2672,
-          "sha256": "8f3b4535ac605071b32bd776bfed8157fcd536c5ce0c98aec4e8e1b346dbbfec",
+          "name": "ocean-watch-site-1b81368dd8aebd14.bin",
+          "bytes": 2912,
+          "sha256": "1b81368dd8aebd14c5266cd4bf17ef1301d4ddd9ce193439184e165c03cbf701",
           "sources": [
             "heights-eudem",
             "heights-usgs",
@@ -4412,12 +4412,397 @@
           ]
         },
         {
-          "name": "lake-cabin-site-68bc90616e6dd670.bin",
-          "bytes": 91147,
-          "sha256": "68bc90616e6dd670691a364940f8b8f252e4e7709dcc8ea8dab719ed483a344b",
+          "name": "lake-cabin-site-7cf9aef27ca8a1fe.bin",
+          "bytes": 91387,
+          "sha256": "7cf9aef27ca8a1fe6ed2131aa1b37ea38d91ca1adcecc172b668b691fe333cf0",
           "sources": [
             "heights-usgs",
             "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "fairway-tour-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "fairway-tour-6",
+            "fairway-tour"
+          ],
+          "bytes": 5367812,
+          "sha256": "ec28fcf76de56b64bdc4c26ff026e22c4d737e88db1f368d8d04c0b54f37d8a3",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "the-balmoral-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "the-balmoral-6",
+            "the-balmoral"
+          ],
+          "bytes": 46294814,
+          "sha256": "494d89da42e488595156c51711cd6730a12f862a892c14accf929dca7c2d4bd5",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "seven-wonders-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "seven-wonders-6",
+            "seven-wonders"
+          ],
+          "bytes": 1082611,
+          "sha256": "fe329ca3839e5210e0181389d0e2ae0b4bc6cd5c437fbb0468f303159eb2b9ad",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "island-escape-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "island-escape-6",
+            "island-escape"
+          ],
+          "bytes": 1105884,
+          "sha256": "dc689424c3a12e556a633aaf20f6b63739593f490b2f4e086651f1527893f543",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "claridge-s-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "claridge-s-6",
+            "claridge-s"
+          ],
+          "bytes": 36151471,
+          "sha256": "d95ce4d6da88173d09e29d82334872eb254f8a20f19925974a0a601c35dcd048",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "film-festival-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "film-festival-6",
+            "film-festival"
+          ],
+          "bytes": 14739417,
+          "sha256": "38a7758842cff9637b52aeec9a0d4e6a36ca277067cdb1f24db0cb2017f0fa5d",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "town-hall-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "town-hall-6",
+            "town-hall"
+          ],
+          "bytes": 3092020,
+          "sha256": "ebf5630fee1035ea12463103838ea930f7d27a471e7c495fdea28971084da526",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "raise-the-roof-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "raise-the-roof-6",
+            "raise-the-roof"
+          ],
+          "bytes": 619925,
+          "sha256": "f7980d3b2c4c10ff33eddf2818bd8247d8ff7b47b564714af67be9a7e5d90709",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "alpine-winter-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "alpine-winter-6",
+            "alpine-winter"
+          ],
+          "bytes": 2027232,
+          "sha256": "04924df9b32fdf77d35bd12b165497a721370608eda5adb776b049b4990b289d",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "top-table-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "top-table-6",
+            "top-table"
+          ],
+          "bytes": 27710847,
+          "sha256": "0cde4be9291d0dd04a6e7eabe62e8c5e4ca0c3f6629602a51b6ee3652c8a9e95",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "fund-the-cure-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "fund-the-cure-6",
+            "fund-the-cure"
+          ],
+          "bytes": 10695360,
+          "sha256": "eb9e71b715983d130a741996873c47262ebace43a3ae9f9e1cf96f39b274e4a1",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "year-of-jets-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "year-of-jets-6",
+            "year-of-jets"
+          ],
+          "bytes": 8056098,
+          "sha256": "7c42673f01e202e607ced14ba93beeece5a98c11bf7d36fc8b5b0841ebfaa224",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "childrens-library-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "childrens-library-6",
+            "childrens-library"
+          ],
+          "bytes": 13569278,
+          "sha256": "419f37ee3b5cabdbcc3ed8c636feb1deae4ebcb25c8f275e75a83219dba03de0",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "mediterranean-summer-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "mediterranean-summer-6",
+            "mediterranean-summer"
+          ],
+          "bytes": 1544851,
+          "sha256": "8ce12b5bf59dd36174d2a2a7a2752e8294bfbbd7267c0a21e3183a1689bf7239",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "ancient-cities-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "ancient-cities-6",
+            "ancient-cities"
+          ],
+          "bytes": 1430765,
+          "sha256": "3dcde0416fa8a14ff01855e28aebea25790233ab720d44fcfbfa71d3831eddfe",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "stadium-box-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "stadium-box-6",
+            "stadium-box"
+          ],
+          "bytes": 8796956,
+          "sha256": "1d906bb37b8d105ba43e0df7f4ff2801f46db02e516c60b164709b95981b25f9",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "finca-cortesin-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "finca-cortesin-6",
+            "finca-cortesin"
+          ],
+          "bytes": 2179674,
+          "sha256": "ee6b9ff83481c93f0a44eefb42bef78ff9c8c6d2f544ec17686e4d52cc04377f",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "city-farm-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "city-farm-6",
+            "city-farm"
+          ],
+          "bytes": 29777794,
+          "sha256": "9c7321cafcc133e1d27f977bea73bcb22c91b838ae290ecec9df9e552155391d",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "young-founders-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "young-founders-6",
+            "young-founders"
+          ],
+          "bytes": 33387150,
+          "sha256": "e86cf30f0a8647af4c9891348444c244b8bb5d90c19a86977fbcdeed6aea2eba",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "namesake-park-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "namesake-park-6",
+            "namesake-park"
+          ],
+          "bytes": 17050952,
+          "sha256": "cc0c464be3d64eb1f00aae2698fd65023f6a7ac96024848c8e689b1fd6666c1f",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "founders-abroad-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "founders-abroad-6",
+            "founders-abroad"
+          ],
+          "bytes": 17777843,
+          "sha256": "1f98ab4f353e29c9f4541f51a59cd76c901137f7bd3a5fc8875a425948774419",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "photo-safari-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "photo-safari-6",
+            "photo-safari"
+          ],
+          "bytes": 301489,
+          "sha256": "6d351e16640d8c8667c446e0461ba7926e22dc13f0f0df834d0044a9c5576135",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "ancient-forest-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "ancient-forest-6",
+            "ancient-forest"
+          ],
+          "bytes": 228050,
+          "sha256": "cf0b39c8e23999ae975b3ffa97b68136c23b1146f263b934a5d954258fbd4ec0",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "equestrian-estate-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "equestrian-estate-6",
+            "equestrian-estate"
+          ],
+          "bytes": 1286049,
+          "sha256": "d2ea6a53f5b5b14c32914269bc319708db2898dc2e9b3aff0b9763df9d9a4028",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "race-crew-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "race-crew-6",
+            "race-crew"
+          ],
+          "bytes": 878726,
+          "sha256": "60cdf52370f5dcaa225341ddcfca5f860f89e6015d8a479734413b8f0a5dd59c",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "aqualot-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "aqualot-6",
+            "aqualot"
+          ],
+          "bytes": 7708908,
+          "sha256": "eb9b182654a24ea9f5579ebd1eba4a0755409b42f84a71f109c607286a2780a5",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "ocean-watch-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "ocean-watch-6",
+            "ocean-watch"
+          ],
+          "bytes": 7137,
+          "sha256": "a5adc9d31972d600ccb279351f8b7805ee1a18c1770a0366031e57f7a2403fba",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "lake-cabin-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "lake-cabin-6",
+            "lake-cabin"
+          ],
+          "bytes": 343213,
+          "sha256": "8fab6c45d44b5795a4c20e8831b3a6f0a395935eca99f15f226c3391a2536218",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "LICENCES.txt",
+          "kind": "notice",
+          "bytes": 11425,
+          "sha256": "482fa9457ed7f0fe6586e096fd86b951561e36011ea5c4eaf8ac3bf242b03f0a",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "natural-earth",
+            "sentinel-2-2016",
+            "sentinel-2-2017",
+            "worldcover",
+            "heights-eudem",
+            "heights-canada",
+            "heights-england",
             "openstreetmap",
             "canopy-height"
           ]

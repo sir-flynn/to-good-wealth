@@ -30,6 +30,8 @@ export class Schedule {
   evening = 0
   pins = 1
   private gone = 0
+  /** How much faster than usual its time goes by, once somebody on the way home has been called. */
+  private haste = 1
   private seconds: number
   private from = 0
   private duskWas = 0
@@ -46,7 +48,7 @@ export class Schedule {
 
   /** The camera does not leave the board until the place is `ready`. */
   step(delta: number, ready: boolean) {
-    this.gone += delta
+    this.gone += delta * this.haste
     const t = Math.min(1, this.gone / this.seconds)
     if (this.stage === 'turning') {
       this.turned = smooth(t)
@@ -65,9 +67,13 @@ export class Schedule {
     }
   }
 
-  /** Sets off home from wherever it is. `seconds` is for the whole way. */
+  /** Sets off home from wherever it is. `seconds` is for the whole way. Already on the way, it takes no longer than that for the rest. */
   goHome(seconds = WAY_S) {
-    if (this.stage === 'home' || this.stage === 'over') return
+    if (this.stage === 'over') return
+    if (this.stage === 'home') {
+      this.haste = Math.max(this.haste, (this.seconds - this.gone) / seconds)
+      return
+    }
     this.duskWas = this.evening
     this.pinsWere = this.pins
     this.leave('home', this.share > 0 ? Math.max(Math.min(LEAST_S, seconds), seconds * this.share) : CHANGED_MIND_S)

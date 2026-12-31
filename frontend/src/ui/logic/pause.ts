@@ -4,7 +4,7 @@ import { listOf } from './words'
 const nameOf = ({ players }: GameState, id: string) => players.find((player) => player.id === id)?.name
 
 /** Whether this player has yet to say yes or no to a pause. */
-export const isAskedToPause = ({ pause }: GameState, myId: string) => Boolean(pause && !pause.on && !pause.agreed.includes(myId))
+export const isAskedToPause = ({ pause }: Pick<GameState, 'pause'>, myId: string) => Boolean(pause && !pause.on && !pause.agreed.includes(myId))
 
 export const askedWords = (state: GameState, { byId }: Pause) => `${nameOf(state, byId) ?? 'Somebody'} asks to pause the game.`
 

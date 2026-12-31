@@ -300,6 +300,22 @@ it('keeps the angle and the zoom of a hand when the window changes', async () =>
   expect(after.turn).toBeCloseTo(before.turn)
 })
 
+it('keeps the angle and the zoom of a hand when the window changes while they are away', async () => {
+  await open(1440, 900)
+  const usual = stand().distance
+  await wheel(-300)
+  const before = frame()
+  await tell(travel)
+  await resize(1000, 900)
+  abroad()
+  loan.lent = false
+  await tell(() => director.leave('place'))
+  const after = frame()
+  await tell(recentre)
+  settle()
+  expect(after.distance / stand().distance).toBeCloseTo(before.distance / usual, 2)
+})
+
 it('goes at once where less movement was asked for', async () => {
   await open(1440, 900)
   useSettings.setState({ reducedMotion: true })

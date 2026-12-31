@@ -14,8 +14,7 @@ export function useNeeded() {
       const away = useAway.getState().folded
       if (!away) left = state && myId ? turnLeft(state, myId) : null
       const now = state && status !== 'open' ? 'cut off' : callHome(state, myId, Date.now(), left) && 'table'
-      if (now && away) useAway.setState({ quick: true }) // on the way home already, perhaps, but not fast enough
-      heed(now)
+      heed(now) // which brings them home at once, also when they are on the way already
     }
     look()
     const timer = setInterval(look, LOOK_MS)

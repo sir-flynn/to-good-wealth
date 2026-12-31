@@ -67,7 +67,7 @@
 
 .bar,
 .credits,
-.problem {
+.notice {
   background: var(--dusk);
   pointer-events: auto;
 }
@@ -233,7 +233,17 @@
   from { opacity: 0; }
 }
 
-.problem {
+.credits a {
+  color: inherit;
+}
+
+/* In the list, folded under each place. */
+.place .credits {
+  padding: 0;
+  background: none;
+}
+
+.notice {
   position: fixed;
   bottom: calc(24px + var(--safe-bottom));
   left: calc(24px + var(--safe-left));
@@ -245,8 +255,8 @@
 
 /* On a phone it stands where an offer would, clear of the move. */
 @media (orientation: landscape) and (max-height: 559px) {
-  .problem {
-    bottom: calc(12px + var(--safe-bottom));
+  .notice {
+    bottom: calc(12px + var(--town-bar, 0px) + var(--safe-bottom));
     left: calc(12px + var(--safe-left));
     flex-wrap: wrap;
     gap: 8px 16px;
@@ -254,9 +264,18 @@
   }
 }
 
+/* In a narrow window the turn and the money take the bottom. */
+@media (orientation: landscape) and (max-width: 1279px) and (min-height: 560px) {
+  .notice {
+    top: calc(164px + var(--safe-top));
+    bottom: auto;
+    left: calc(12px + var(--safe-left));
+  }
+}
+
 @media (orientation: portrait) {
-  .problem {
-    top: calc(12px + var(--lines, 100px + var(--safe-top)));
+  .notice {
+    top: calc(12px + var(--lines, 100px + var(--safe-top)) + var(--town-bar, 0px));
     right: 12px;
     bottom: auto;
     left: 12px;

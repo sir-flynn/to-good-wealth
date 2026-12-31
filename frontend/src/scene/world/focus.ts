@@ -18,10 +18,12 @@ export function wayBack<Found>(last: Place & Found, find: (selector: string) => 
 /** Gives the keyboard back its place at the table, which it loses to whatever takes the table out of reach. `gone`: something does. */
 export function useFocusBack(gone: boolean) {
   const last = useRef<HTMLElement | null>(null)
+  const away = useRef(gone)
+  away.current = gone
   useEffect(() => {
     // a sheet gives its place back by itself, and a hand needs none
     const come = ({ target }: FocusEvent) => { if (target instanceof HTMLElement && !target.closest('dialog, aside')) last.current = target }
-    const press = () => { last.current = null }
+    const press = () => { if (!away.current) last.current = null } // a press on the picture of a flight says nothing of the table
     document.addEventListener('focusin', come)
     document.addEventListener('pointerdown', press)
     return () => {

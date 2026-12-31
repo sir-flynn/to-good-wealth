@@ -47,6 +47,10 @@ export class Director {
 
   /** What the camera is looking at. Null is the board, as it is played. */
   get visit(): Visit | null { return this.current }
+  /** The table waits on this player just now. */
+  get needed() { return this.holds.has('needed') }
+  /** Whoever asks to be taken away from the board would be off at once: nothing keeps the camera there, and it is not away already. */
+  get free() { return !(this.current && isAway(this.current.subject)) && this.holds.size === 0 }
 
   /** Something has the camera, waits for it or holds it back, so nothing that begins by itself should ask for it now. */
   get busy() { return this.current !== null || this.waiting !== null || this.holds.size > 0 }

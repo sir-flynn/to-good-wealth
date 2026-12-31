@@ -67,6 +67,32 @@ it('is home in a second and a half when the table needs somebody', () => {
   expect(schedule.stage).toBe('over')
 })
 
+it('hurries when the table needs somebody who is on the way home already, without a jump', () => {
+  const schedule = arrived()
+  schedule.goHome()
+  run(schedule, 2)
+  const { share } = schedule
+  schedule.goHome(1.5)
+  schedule.step(STEP, true)
+  expect(share - schedule.share).toBeGreaterThan(0)
+  expect(share - schedule.share).toBeLessThan(0.03)
+  schedule.goHome(1.5) // however often it is told
+  run(schedule, 1)
+  expect(schedule.stage).toBe('home')
+  schedule.goHome(1.5)
+  run(schedule, 0.55)
+  expect([schedule.stage, schedule.evening, schedule.pins]).toEqual(['over', 0, 1])
+})
+
+it('is never slowed down by being called when it is nearly there', () => {
+  const schedule = arrived()
+  schedule.goHome()
+  run(schedule, WAY_S - 0.5)
+  schedule.goHome(1.5)
+  run(schedule, 0.55)
+  expect(schedule.stage).toBe('over')
+})
+
 it('turns round in the middle without a jump', () => {
   const schedule = new Schedule(0)
   run(schedule, TURN_S + WAY_S / 2)
