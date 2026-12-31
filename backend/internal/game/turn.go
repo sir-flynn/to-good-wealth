@@ -9,7 +9,11 @@ import (
 func (g *Game) Apply(playerID string, a Action) error {
 	g.told.newMove()
 	playingOn := g.state.Encore != nil
+	judge := g.weigh(playerID, a)
 	err := g.apply(playerID, a)
+	if err == nil && judge != nil {
+		judge()
+	}
 	if err == nil {
 		if a.Type == "roll" || a.Type == "fly" {
 			g.player(playerID).Missed = nil // by now they have had the time to read it
@@ -61,6 +65,8 @@ func (g *Game) apply(playerID string, a Action) error {
 		return g.stopHere(p)
 	case "watched":
 		return g.watched(p)
+	case "showChoosing":
+		return g.showChoosing(p)
 	}
 	if !g.inPlay() {
 		return refuse("the game is not running")

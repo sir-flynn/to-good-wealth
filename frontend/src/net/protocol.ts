@@ -578,7 +578,7 @@ export interface Choice {
   round: number
   title: string // of the card
   chose: string // what they did, in words
-  mark: 'good' | 'slip' | 'poor'
+  mark: 'good' | 'poor'
   paid: boolean // whether it went well
   words: string // what to say about it
 }

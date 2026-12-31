@@ -129,6 +129,7 @@ func (g *Game) happen(p *Player, h *Holding, event companyEvent, card *Card) {
 		g.tellOf(p, was, Happening{Kind: saysClosed})
 		g.freshStartIfSunk(p)
 	}
+	p.chose.befell(was, card)
 }
 
 // advance takes a business to its next stage once its owner has said yes. The cost is already paid.

@@ -97,16 +97,19 @@ func (p *Player) eachPurchase(holdingID string, visit func(*DearLoan, *purchase)
 
 // brought counts money that something owned has made or, below zero, cost.
 func (p *Player) brought(h *Holding, amount int) {
+	p.chose.brought(h.ID, amount)
 	p.eachPurchase(h.ID, func(l *DearLoan, b *purchase) { l.Brought += amount * b.qty / h.Qty })
 }
 
 // tookOut counts cash released from a property as part of what it cost coming back, since the bigger mortgage is paid when it is sold.
 func (p *Player) tookOut(h *Holding, cash int) {
+	p.chose.brought(h.ID, cash)
 	p.eachPurchase(h.ID, func(_ *DearLoan, b *purchase) { b.paid -= cash })
 }
 
 // parted counts what some or all of a holding was sold for, less what it had cost. Call it before the holding shrinks.
 func (p *Player) parted(h *Holding, qty, proceeds int) {
+	p.chose.settled(h.ID, proceeds)
 	left := qty
 	p.eachPurchase(h.ID, func(l *DearLoan, b *purchase) {
 		sold := min(left, b.qty)
@@ -137,6 +140,7 @@ func (p *Player) tallyDear() {
 
 // stopFollowing lets go of what the loans bought, on leaving The Grind. Sums out there are too big to set against a loan in here.
 func (p *Player) stopFollowing() {
+	p.chose.settleAll(p)
 	for l := range p.dearLoans() {
 		l.purchases = nil
 	}
