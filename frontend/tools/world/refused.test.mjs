@@ -28,3 +28,31 @@ it('refuses the point clouds of the Scottish survey, by address or by name, and 
   }
   for (const grid of [`${store}/dsm/NN91_1M_DSM_PHASE2.tif`, 'NN91_1M_DTM_PHASE2.tif', 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/9/250/160.png']) expect(allowed(grid)).toBe(grid)
 })
+
+it('knows EOX by its other addresses too', () => {
+  for (const host of ['a.s2maps-tiles.eu', 's2maps.eu', 'tiles.maps.eox.at.']) {
+    expect(() => allowed(tile('s2cloudless-2020_3857').replace('tiles.maps.eox.at', host)), host).toThrow('not one of EOX')
+  }
+  expect(allowed('https://nots2maps.eu/a.jpg')).toBe('https://nots2maps.eu/a.jpg')
+})
+
+it('refuses an address of EOX in any form but the two we know, whatever picture it names', () => {
+  const wrong = tile('s2cloudless-2021_3857')
+  for (const address of [
+    `${wrong.replace('/wmts', '//wmts')}?layer=s2cloudless_3857`, `${wrong.replace('/wmts', '/WMTS')}?layer=s2cloudless_3857`,
+    tile('s2cloudless_3857/..%2Fs2cloudless-2021_3857'), 'https://tiles.maps.eox.at/wms?layers=s2cloudless_3857',
+  ]) expect(() => allowed(address), address).toThrow('does not say which')
+  expect(() => allowed(asked('layer='))).toThrow('not one of EOX')
+})
+
+it('does not take a town in the name of a host or a folder for a point cloud, but finds one further up a path', () => {
+  for (const fine of ['https://www.las-vegas.example/a.tif', 'https://a.example/get?from=https://www.las-vegas.example/a.tif', 'C:\\www.las-vegas.example\\a.tif', 'https://a.example/100%.tif']) expect(allowed(fine)).toBe(fine)
+  for (const cloud of ['https://a.example/NN91.laz/content', 'https://a.example/get?NN91.laz', 'https://a.example/100%/NN91%2elaz']) expect(() => allowed(cloud), cloud).toThrow('point cloud')
+})
+
+it('can stand in the one gate of a downloader, for what it asks for and for where it is sent on to', () => {
+  const gate = (address, from) => allowed(new URL(address, from))
+  expect(gate(tile('s2cloudless_3857')).href).toBe(tile('s2cloudless_3857'))
+  expect(() => gate('/wmts/1.0.0/s2cloudless-2020_3857/default/g/3/2/4.jpg', tile('s2cloudless_3857'))).toThrow('not one of EOX')
+  expect(() => gate('NN91.laz', 'https://a.example/NN91.tif')).toThrow('point cloud')
+})
