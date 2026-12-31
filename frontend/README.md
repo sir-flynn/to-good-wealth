@@ -109,7 +109,8 @@ one material in `draw/material.ts`. `node tools/towns/weigh.mjs` weighs both par
 - `recipes` has a building for every card: a base in `homes`, `trade` or `grand`, and the card's own joke in `tells.ts`. A new card needs a line there
   and one in `cards.ts`.
 - `plans` holds the ground plans, which `node tools/towns/make.mjs` works out from the sketches in `tools/towns/plans`. Look at each from above
-  (`--look <folder>`) before keeping it.
+  (`--look <folder>`) before keeping it. Give a new one the next number, and raise `DEALT` in `plans/index.ts` when every kind of town has it. A game
+  must keep the `DEALT` it began with beside its seed and give it to `planFor`, or its towns could move to other ground halfway through.
 - `draw/detail.ts` says how finely each level of quality draws. `draw/town.test.ts` holds them to their triangles and memory.
 
 `node tools/towns/shoot.mjs <list.json> <folder>` takes pictures of towns by dusk, to be judged by eye; its first lines say how. A look

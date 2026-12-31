@@ -6,7 +6,7 @@ import { BLOCKS, RANKS, blockWeight, rankOf, townWeight, weightOf, type Rank } f
 export const CHARACTERS = ['harbour', 'hill', 'canal', 'garden', 'fishing', 'market'] as const
 export type Character = (typeof CHARACTERS)[number]
 
-/** Ground plans there are, or will be, of each character. A plan that is not drawn yet falls back to one that is. */
+/** What a town's plan is chosen by goes from 0 up to this. `planName` in plans/index.ts makes a plan of it, from those there were when the game began. */
 export const PLANS = 16
 
 export interface Building extends Omit<PublicHolding, 'class' | 'kind'> {
