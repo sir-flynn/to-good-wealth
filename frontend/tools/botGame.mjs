@@ -3,6 +3,7 @@
 // plays every round of a short game, in place of one that starts at the way out of The Grind. SMOKE_STARTS=200 plays no game, and only sees the
 // sound start that many times on each screen, SMOKE_ABREAST of them side by side.
 import assert from 'node:assert/strict'
+import { spawn } from 'node:child_process'
 import { chosenBrowser, launch } from './browsers.mjs'
 import { lifeline } from './lifeline.mjs'
 import { button, isTheirMove, PATIENCE, PRESS_PATIENCE, see, sitDown, takePicture, takeTurn, tellWhatWasSeen } from './player.mjs'
@@ -229,41 +230,6 @@ async function beginOften(browser, openServer, screen) {
   assert.equal(started, begun, 'starts with sound')
 }
 
-/** For one trial: a browser of its own for each round of the three screens. */
-async function trial(openServer) {
-  const until20 = Date.now() + Number(process.env.TRIAL_MINUTES ?? 17) * 60_000
-  const count = {}
-  const round = async (which, abreast) => {
-    const server = await openServer()
-    const own = await launch(engine)
-    for (const screen of Object.keys(SCREENS)) {
-      const key = `${screen} ${abreast} abreast`
-      count[key] ??= { good: 0, bad: 0, slowest: 0 }
-      const ada = await sitAt(own, screen)
-      try {
-        await begin(ada, server.url, screen, (what) => takePicture(ada, `${engine} ${screen} ${what}`))
-        count[key].good++
-        const story = await ada.page.evaluate(() => window.soundStory())
-        const at = (words) => parseInt(story.find((line) => line.includes(words)) ?? 'NaN')
-        const took = at('became running') - at('built')
-        count[key].slowest = Math.max(count[key].slowest, took || 0)
-        if (took > 2000) console.log(`${engine}, ${screen}, round ${which}, SLOW:\n${story.join('\n')}`)
-      } catch (error) {
-        count[key].bad++
-        console.error(`${engine}, ${screen}, round ${which}, ${abreast} abreast, BAD: ${error.message}`)
-      }
-      await ada.page.context().close().catch(() => {})
-    }
-    await own.close()
-    await server.stop()
-  }
-  let which = 0
-  const half = Date.now() + (until20 - Date.now()) / 2
-  while (Date.now() < half) await round(++which, 1)
-  await Promise.all([1, 2, 3].map(async () => { while (Date.now() < until20) await round(++which, 3).catch((error) => console.error(`ROUND ${error.message}`)) }))
-  console.log(`${engine} TRIAL ${JSON.stringify(count)}`)
-}
-
 async function play(browser, server, screen) {
   const { width, height } = SCREENS[screen]
   const line = await lifeline(server)
@@ -332,6 +298,57 @@ async function play(browser, server, screen) {
     line.close()
     await page.context().close().catch((error) => console.error(error.message)) // must not hide what went wrong
   }
+}
+
+/** For one trial: what would have brought the sound back, on the page where it did not start. */
+async function remedies(page) {
+  const wait = (ms) => page.waitForTimeout(ms)
+  const said = []
+  const look = async (what) => said.push(`${what}: ${await page.evaluate(() => window.desks.map(({ state, currentTime }) => `${state} at ${currentTime}`).join(' | '))}`)
+  await look('as it was')
+  await page.evaluate(() => { window.desks[0].resume().catch(() => {}) })
+  await wait(4000)
+  await look('resumed without a press')
+  await page.evaluate(() => { window.other = new AudioContext(); window.other.createGain().connect(window.other.destination); window.other.resume().catch(() => {}) })
+  await wait(4000)
+  await look('a second desk without a press')
+  await page.keyboard.press('Shift')
+  await page.getByText('Players').first().click().catch(() => {})
+  await wait(4000)
+  await look('another press')
+  await page.evaluate(() => window.desks[0].suspend().then(() => window.desks[0].resume()).catch(() => {}))
+  await wait(4000)
+  await look('suspended and resumed')
+  return `${said.join('\n')}\n${(await page.evaluate(() => window.soundStory())).join('\n')}`
+}
+
+async function trial(openServer) {
+  const end = Date.now() + Number(process.env.TRIAL_MINUTES ?? 21) * 60_000
+  const count = {}
+  const busy = engine === 'chromium' ? Array.from({ length: 10 }, () => spawn('node', ['-e', 'for (;;) {}'])) : []
+  const round = async (which) => {
+    const server = await openServer()
+    const own = await launch(engine)
+    try {
+      if (engine !== 'chromium') await play(own, server.url, 'laptop').catch((error) => console.error(`GAME ${which} ${error.message.slice(0, 200)}`))
+      for (const screen of engine === 'chromium' ? ['laptop'] : ['upright', 'sideways']) {
+        count[screen] ??= { good: 0, bad: 0 }
+        const ada = await sitAt(own, screen)
+        await begin(ada, server.url, screen, (what) => takePicture(ada, `${engine} ${screen} ${what}`)).then(() => count[screen].good++, async (error) => {
+          count[screen].bad++
+          console.error(`${engine}, ${screen}, round ${which}, BAD: ${error.message}\nREMEDIES\n${await remedies(ada.page).catch((e) => e.message)}`)
+        })
+        await ada.page.context().close()
+      }
+    } finally {
+      await own.close()
+      await server.stop()
+    }
+  }
+  let which = 0
+  await Promise.all([1, 2, 3].map(async () => { while (Date.now() < end) await round(++which).catch((error) => console.error(`ROUND ${error.message}`)) }))
+  for (const each of busy) each.kill()
+  console.log(`${engine} TRIAL ${JSON.stringify(count)}`)
 }
 
 const work = workFolder('tgw-bots-')
