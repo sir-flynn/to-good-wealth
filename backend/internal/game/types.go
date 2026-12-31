@@ -338,6 +338,7 @@ type Player struct {
 	post   post   // and about their letters from the Ministry
 
 	letterbox letterbox // those letters, for their eyes only
+	chose     choices   // what the judge has seen
 
 	VAT  *VAT `json:"vat,omitempty"` // in The Grind, while they own a business that trades
 	till till // and what the engine keeps back about it
@@ -454,7 +455,7 @@ type Choice struct {
 	Round int    `json:"round"`
 	Title string `json:"title"` // of the card
 	Chose string `json:"chose"` // what they did, in words
-	Mark  string `json:"mark"`  // good, slip or poor
+	Mark  string `json:"mark"`  // good or poor
 	Paid  bool   `json:"paid"`  // whether it went well
 	Words string `json:"words"` // what to say about it
 }

@@ -37,6 +37,8 @@ type Game struct {
 	court  courtroom
 	after  afterwards
 	lately memory
+
+	standingIn bool // the move under way is made for somebody who is not making their own
 }
 
 type decks struct {

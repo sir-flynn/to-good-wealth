@@ -36,6 +36,7 @@ func (g *Game) finish() {
 		}
 	}
 	r.Scores = slices.Clone(s.Scores)
+	g.writeChoosing()
 	s.Result, s.Call, s.CallIn = r, nil, 0
 	s.Closing.Left, s.Closing.Skip = 0, false
 	best := order[0].p
