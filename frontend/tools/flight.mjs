@@ -3,9 +3,10 @@
 //   --level high      how finely to draw: low, medium, high or ultra
 //   --place "Aqualot"  which place, by the name the list gives it, and with semicolons several, one after another
 //   --stills <folder> saves what is seen on the way out, there and on the way home
-//   --trips 10        how often to go there and back; what the page keeps on the graphics card may not grow
+//   --trips 10        how often to go there and back; what the page keeps on the graphics card may not grow. With several places, each is
+//                     held to its own, which takes two rounds of them and a trip more
 //   --times           says how long the pictures took. The numbers mean something only when nothing else is running
-//   --loss            takes the graphics card away in each part of the way, which has to end at a board that can be played
+//   --loss            takes the graphics card away in each part of the way to every place named, which has to end at a board that can be played
 // It fails on anything in the console, anything the security policy stops, and anything asked of another host. MEASURE_ANGLE is as for measure.mjs.
 import assert from 'node:assert/strict'
 import { platform } from 'node:os'
@@ -13,6 +14,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { chromium } from 'playwright'
+import { watchKept } from './measure/kept.mjs'
 import { summary } from './measure/spread.mjs'
 import { buildPage, sleep, startServer, until, workFolder } from './serve.mjs'
 
@@ -26,6 +28,8 @@ const { values: { page: built, level, place, stills, trips, times, loss } } = pa
 })
 
 const places = place.split(';')
+const left = watchKept(places)
+if (!loss && !stills && !times) assert(Number(trips) >= left.least, `With fewer than ${left.least} trips nothing is compared`)
 
 /** Counts what is on the graphics card, and how long each picture takes. */
 function watch(quality) {
@@ -119,16 +123,16 @@ async function thereAndBack(tab, to) {
 }
 
 /** Somebody whose graphics card fails is at the board again, with everything that can be pressed where it was. */
-async function loseAt(browser, url, share) {
+async function loseAt(browser, url, to, share) {
   const { context, tab, problems } = await sitDown(browser, url)
-  await setOff(tab)
+  await setOff(tab, to)
   await sleep(share === 1 ? WAY_MS + 1000 : WAY_MS * (0.065 + 0.85 * share))
   await tab.evaluate(() => document.querySelector('[role=img] canvas, canvas[role=img]').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext())
   await until(() => tab.evaluate(() => !document.querySelector('[inert]') && !document.querySelector('aside[aria-label="Away from the board"]')), `the board after a loss at ${share}`)
   await tab.getByRole('region', { name: /move$/ }).waitFor()
   assert.deepEqual(problems, [], `The console, when the card was lost at ${share}`)
   await context.close()
-  console.log(`  lost at ${share}: back at the board`)
+  console.log(`  ${to}, lost at ${share}: back at the board`)
 }
 
 if (stills) mkdirSync(resolve(stills), { recursive: true })
@@ -138,10 +142,9 @@ let browser
 try {
   server = await startServer({ page: built ? resolve(built) : buildPage(work.path), work: work.path })
   browser = await chromium.launch({ args: [`--use-angle=${angle}`, '--ignore-gpu-blocklist', '--enable-gpu'] })
-  if (loss) for (const share of LOST_AT) await loseAt(browser, server.url, share)
+  if (loss) for (const to of places) for (const share of LOST_AT) await loseAt(browser, server.url, to, share)
   else {
     const { tab, problems, asked } = await sitDown(browser, server.url)
-    let first = null
     for (let trip = 1; trip <= Number(trips); trip++) {
       const { out, home } = await thereAndBack(tab, places[(trip - 1) % places.length])
       const kept = await tab.evaluate(() => ({ ...window.kept }))
@@ -150,9 +153,7 @@ try {
         tell('out', out)
         tell('home', home)
       }
-      if (places.length > 1) continue // each place leaves something of its own until the next has come
-      if (trip === 2) first = kept // by then everything has been drawn once in each direction
-      else if (first) assert.deepEqual(kept, first, 'Something is left on the graphics card after each trip')
+      assert.equal(left.after(kept), '', 'Something is left on the graphics card after each trip')
     }
     assert.deepEqual(await tab.evaluate(() => window.broken), [], 'The security policy was broken')
     assert.deepEqual(problems, [], 'The console')
