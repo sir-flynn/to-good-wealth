@@ -2,6 +2,7 @@
 // towns are lit. The numbers are the approved mock-up's, except where a kind of country it never showed needed its own.
 import { KIND } from './cover.mjs'
 import { LIGHT, blur, clamp, reader, smaller, soft } from './fields.mjs'
+import { hushed } from './homes.mjs'
 
 const ICE = [LIGHT[226], LIGHT[233], LIGHT[240]]
 const LAKE = [0.011, 0.022, 0.042]
@@ -108,8 +109,9 @@ export function ground(r, g, b) {
  * Levels 2 to 6. `up` reads the level round this one at a dot of this one: up.colour(x, y, k), up.water(x, y), up.lamp(x, y).
  * `cloudy` says that pale water may be cloud, and not a lagoon.
  * `cover` is what the ground is covered with, where it is known, and `charted` the drawn coast for the wider levels.
+ * `homes` are private homes, in metres from the middle: no lamp tells of a building near one.
  */
-export function gradeNear({ level, half, colour, height, cover, charted, lights, up, size, cloudy = false }) {
+export function gradeNear({ level, half, colour, height, cover, charted, lights, up, size, cloudy = false, homes = [] }) {
   const n = size * size
   const step = (2 * half) / size
   const out = new Float32Array(n * 3)
@@ -135,7 +137,7 @@ export function gradeNear({ level, half, colour, height, cover, charted, lights,
     out.set(o, i * 3)
     const most = Math.max(r, g, b)
     const grey = soft(66, 120, most) * (1 - soft(0.16, 0.34, (most - Math.min(r, g, b)) / (most + 1)))
-    const town = (cover ? (cover[i] === KIND.built ? 0.35 + 0.65 * grey : 0) : grey) * (1 - water[i])
+    const town = hushed(homes, (x + 0.5) * step - half, (y + 0.5) * step - half) ? 0 : (cover ? (cover[i] === KIND.built ? 0.35 + 0.65 * grey : 0) : grey) * (1 - water[i])
     const far = lights ? glow(lights, i) : up.lamp(x, y)
     lamp[i] = far * (level < 3 ? 1 : level === 3 ? 0.42 + 1.1 * town : 0.3 + 1.6 * town)
   }

@@ -11,6 +11,8 @@ export const LEVELS = {
   6: { half: 3125, steep: 1.1, picture: 14, height: 14, step: 0.2, quality: { colour: 66, relief: 60 } },
 }
 export const DEEPEST = 6
+/** The most bytes in one map, as the plan has it for the fine ones. */
+export const MOST = { fine: 1_500_000, light: 700_000 }
 
 /** EOX's picture of 2017 holds only Europe and the Mediterranean, and is the lighter one. It answers with blank tiles beyond them. */
 export const pictureYear = ({ lat, lng }, half) => {

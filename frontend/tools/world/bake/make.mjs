@@ -1,5 +1,4 @@
 // Makes one map, fine and light, from what was gathered for it and from the finished map round it.
-import { fromEarth } from '../../../src/world/maps/where.ts'
 import { open } from '../../../src/world/maps/pack.ts'
 import { packMap } from '../pack.mjs'
 import { drawClosest } from './closest.mjs'
@@ -9,23 +8,28 @@ import { pictureFaults } from './faults.mjs'
 import { LIGHT, crisp, greys, picture, reader, smaller } from './fields.mjs'
 import { dotsOn, whereOn } from './gather.mjs'
 import { gradeNear, gradeWide, raiseWoods, spareLamps } from './grade.mjs'
-import { LEVELS, SIZE } from './levels.mjs'
+import { homesAbout } from './homes.mjs'
+import { LEVELS, MOST, SIZE } from './levels.mjs'
 import { sortOut } from './osm.mjs'
 import { reliefOf } from './relief.mjs'
 import { sharp } from './sharp.mjs'
 import { TILES } from './tiles.mjs'
 
 const GREY = { water: 60, lights: 60 }
+/** How much quality each picture gives up at a time. The slopes first, as a survey of a city is mostly its roofs. */
+const TIGHTER = { colour: 3, water: 0, lights: 5, relief: 6 }
+const TIGHTEST = 7
 
 /** Reads a finished map at the dots of the one within it. */
-async function around(file, map) {
+async function around(file, map, size) {
   const { told, part } = open(file)
+  const dots = told.parts.find(({ name }) => name === 'colour').width
   const bytes = async (name) => sharp(part.get(name)).removeAlpha().raw().toBuffer({ resolveWithObject: true })
   const [colour, water, lights] = await Promise.all(['colour', 'water', 'lights'].map(bytes))
-  const read = ({ data, info }) => ({ at: reader(data, info.width, info.height, info.channels), k: info.width / SIZE })
+  const read = ({ data, info }) => ({ at: reader(data, info.width, info.height, info.channels), k: info.width / dots })
   const linear = { data: Float32Array.from(colour.data, (value) => LIGHT[value]), info: colour.info }
   const [c, w, l] = [linear, water, lights].map(read)
-  const where = dotsOn(map, told)
+  const where = dotsOn(map, told, size, dots)
   const spot = [0, 0]
   const from = ({ at, k }, x, y, part_) => {
     where(x, y, spot)
@@ -35,38 +39,35 @@ async function around(file, map) {
 }
 
 /** `homes` are the private homes that stand on this map. Gives back the two files, and what is wrong with what they were made from. */
-export async function make(map, { from, up, homes = [], cloudy, mend }) {
+export async function make(map, { from, up, homes = [], cloudy, mend, size = SIZE }) {
   const { id, level, half } = map
   const { steep, step, quality } = LEVELS[level]
-  const size = SIZE
   const { colour, height, cover, lights, osm, canopy } = from
   if (mend) mendClouds({ colour, cover, size })
+  const near = homesAbout(map, homes)
   const faults = level > 1 ? pictureFaults({ id, colour, height, cover, size, cloudy }) : []
   const credits = ['blue-marble', 'black-marble', ...from.surveys]
   let graded
   if (level === 1) {
     credits.push('natural-earth')
-    const where = whereOn(map)
+    const where = whereOn(map, size)
     graded = gradeWide({ colour, lights, charted: await chartedSea(map, size), size, latitude: (x, y) => where(x, y)[0] })
   } else {
     credits.push(TILES[from.source].credit)
     if (level > 4) crisp(colour, size, level === 6 ? 1.5 : 0.8, level === 6 ? 2 : 1)
     if (cover) credits.push('worldcover')
     else credits.push('natural-earth')
-    graded = gradeNear({ level, half, colour, height, cover, charted: cover ? null : await chartedSea(map, size), lights, up: await around(up, map), size, cloudy: mend })
+    graded = gradeNear({ level, half, colour, height, cover, charted: cover ? null : await chartedSea(map, size), lights, up: await around(up, map, size), size, cloudy: mend, homes: level > 4 ? near : [] })
   }
   if (level === 5) raiseWoods({ ...graded, height, cover, metres: 9 })
   if (level === 6) {
     const found = osm ? sortOut(osm, map) : null
     if (found) credits.push('openstreetmap')
     if (canopy) credits.push('canopy-height')
-    await drawClosest({ size, half, ...graded, height, found, canopy, homes: homes.map(({ lat, lng }) => {
-      const [x, y] = fromEarth(map, lat, lng)
-      return [x, -y]
-    }) })
+    await drawClosest({ size, half, ...graded, height, found, canopy, homes: near })
   }
   spareLamps(graded.lamp, size, level)
-  const { land, span, picture: relief } = reliefOf(height, size, step)
+  const { land, span, picture: relief } = reliefOf(height, size, step, size / 4)
   const wide = level === 1 ? size : size / 2
   const pictures = {
     colour: [picture(graded.out), size, 3, quality.colour],
@@ -76,9 +77,14 @@ export async function make(map, { from, up, homes = [], cloudy, mend }) {
   }
   const files = {}
   for (const detail of ['fine', 'light']) {
-    const packed = {}
-    for (const [name, [dots, across, channels, best]] of Object.entries(pictures)) packed[name] = await squeeze(dots, across, channels, best, detail === 'light')
-    files[detail] = packMap({ id, detail, level, half, lat: map.lat, lng: map.lng, turn: map.turn ?? 0, steep, span, sources: credits, pictures: packed, land })
+    // a great city has so much in it that it is packed a little tighter, step by step, until it is no larger than a file may be
+    for (let tighter = 0; tighter <= TIGHTEST; tighter++) {
+      const packed = {}
+      for (const [name, [dots, across, channels, best]] of Object.entries(pictures)) packed[name] = await squeeze(dots, across, channels, best - tighter * TIGHTER[name], detail === 'light')
+      files[detail] = packMap({ id, detail, level, half, lat: map.lat, lng: map.lng, turn: map.turn ?? 0, steep, span, sources: credits, pictures: packed, land })
+      if (files[detail].length <= MOST[detail]) break
+    }
+    if (files[detail].length > MOST[detail]) faults.push(`${id} is too large, ${files[detail].length} bytes for the ${detail} one`)
   }
   return { files, faults }
 }

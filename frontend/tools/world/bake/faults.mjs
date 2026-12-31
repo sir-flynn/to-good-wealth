@@ -1,6 +1,7 @@
 // What must be right about a picture or a place before anything is made of it. Each gives back what is wrong, in words.
 import { KIND } from './cover.mjs'
 import { fromEarth } from '../../../src/world/maps/where.ts'
+import { HUSH } from './homes.mjs'
 
 /** The share of a picture's squares, 32 by 32 dots, for which something is true. */
 function shareOfSquares(size, test) {
@@ -52,19 +53,31 @@ export function pictureFaults({ id, colour, height, cover, size, cloudy = 0.01 }
 }
 
 const metresApart = (a, b) => Math.hypot(...fromEarth({ ...a, turn: 0 }, b.lat, b.lng))
-const places = (value) => String(value).split('.')[1]?.length ?? 0
+const decimals = (value) => String(value).split('.')[1]?.length ?? 0
+
+/** All that may be told of a private home, and one width for every one of them, so that it says nothing. */
+const TOLD_OF_A_HOME = ['id', 'grade', 'lat', 'lng', 'look', 'width', 'home', 'on']
+export const HOME_WIDTH = 60
+/** Placed more closely than a hundred metres. */
+const closer = ({ lat, lng }) => decimals(lat) > 3 || decimals(lng) > 3
+
+/** A map round a private home may not give away more closely where it is than the home's own entry does. */
+export const mapFaults = (map, homes) => (closer(map) && homes.some((home) => metresApart(home, map) < HUSH) ? [`${map.id} has its middle too closely on a private home`] : [])
 
 /** `hidden` is the private list, { name, lat, lng }, which is never in git. */
 export function siteFaults(site, { hidden = [] } = {}) {
   const found = []
-  const { id, name, lat, lng, home, near, look, width } = site
+  const { id, name, lat, lng, home, near, look, width, tall } = site
   if (!(Math.abs(lat) <= 85 && Math.abs(lng) <= 180)) found.push(`${id} is nowhere on earth`)
   if (!(look >= 0 && look < 360) || !(width >= 5 && width <= 500)) found.push(`${id} does not say which way it is looked at, or how wide it is`)
   if (home) {
     // the owner's decision: these stand where they stand, and nothing more is told of them
-    if (places(lat) > 3 || places(lng) > 3) found.push(`${id} is a private home, and is placed more closely than a hundred metres`)
-    if (near) found.push(`${id} is a private home, and says what it was found by`)
+    if (closer(site)) found.push(`${id} is a private home, and is placed more closely than a hundred metres`)
+    const more = Object.keys(site).filter((key) => !TOLD_OF_A_HOME.includes(key))
+    if (more.length) found.push(`${id} is a private home, and tells its ${more.join(' and its ')}`)
+    if (width !== HOME_WIDTH) found.push(`${id} is a private home, and its width is not the ${HOME_WIDTH} metres that every one is given`)
   } else if (!near?.id || !near.name || !near.read) found.push(`${id} does not say what it was found by, and when`)
+  if (tall && !((tall.metres > 2 && tall.metres < 900) !== (tall.storeys > 0 && tall.storeys < 200) && tall.from)) found.push(`${id} does not say properly how tall it is, and who says so`)
   for (const each of hidden) {
     if (!home && each.name && [id, name].filter(Boolean).some((mine) => mine.toLowerCase() === each.name.toLowerCase())) found.push(`${id} is on the private list`)
     if (!home && Number.isFinite(each.lat) && metresApart(site, each) < 300) found.push(`${id} is beside a place on the private list`)
@@ -81,4 +94,13 @@ export function pinFaults({ id, lat, lng, home, near }, thing) {
   if (!names.some((each) => each.includes(plain(near.name)))) return [`${id}: ${near.id} is not called "${near.name}"`]
   const away = metresApart({ lat, lng }, thing)
   return away > (near.within ?? 150) ? [`${id}: ${near.id} is ${Math.round(away)} metres off, not within ${near.within ?? 150}`] : []
+}
+
+const FROM_SPACE = ['blue-marble', 'sentinel-2-2016', 'sentinel-2-2017']
+/** The credits that a finished file cannot do without, going by what it is. `plain` is the nearest map of a private home, with nothing drawn on it. */
+export function creditFaults({ kind, id, level, sources, parts }, { plain = false } = {}) {
+  const lacks = (what, ...any) => (any.some((source) => sources.includes(source)) ? [] : [`${id} does not credit ${what}`])
+  const heights = sources.some((source) => source.startsWith('heights-')) ? [] : [`${id} does not credit its heights`]
+  if (kind === 'site') return [...heights, ...lacks('its ground', 'worldcover'), ...(parts.some(({ name }) => name === 'osm') ? lacks('its outlines', 'openstreetmap') : [])]
+  return [...heights, ...lacks('its picture', ...FROM_SPACE), ...lacks('its lights', 'black-marble'), ...lacks('its coast or its ground', 'natural-earth', 'worldcover'), ...(level === 6 && !plain ? lacks('its outlines', 'openstreetmap') : [])]
 }

@@ -51,6 +51,7 @@ export async function get(address, { ask = fetch, missing = false, heads = false
     try {
       const answer = await ask(url, { redirect: 'manual', signal: AbortSignal.timeout(180_000), ...options, headers: { 'User-Agent': AGENT, ...options.headers } })
       if (answer.ok) {
+        if (options.headers?.Range && answer.status !== 206) throw Object.assign(new Error('gave something else than the part asked for'), { final: true })
         if (heads) {
           await answer.body?.cancel()
           return answer.headers
@@ -80,14 +81,31 @@ export async function get(address, { ask = fetch, missing = false, heads = false
 
 /**
  * A large file, written to disk as it comes and kept only if it matches the sum its publisher gives for it. It may be sent on,
- * to the same host. Gives back the address it really came from, which says of which day it is.
+ * to the same host. Gives back the address it really came from, which says of which
+ * day it is, and a sum of our own: theirs comes from the same server, so it shows damage but not deceit.
+ * Nothing may stand still for longer than `stall` milliseconds.
  */
-export async function bringLarge(address, path, { ask = fetch, most }) {
+export async function bringLarge(address, path, { ask = fetch, most, stall = 60_000 }) {
   let url = allowed(address)
   const done = await turnAt(url.hostname)
   const half = `${path}.half`
+  let file
   try {
-    const go = (to) => ask(to, { redirect: 'manual', headers: { 'User-Agent': AGENT } })
+    const stop = new AbortController()
+    /** Waits for the next thing to come, but not for ever. */
+    const soon = async (promise) => {
+      let timer
+      const never = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(`${url.href} has stopped coming`)), stall) })
+      try {
+        return await Promise.race([promise, never])
+      } catch (error) {
+        stop.abort()
+        throw error
+      } finally {
+        clearTimeout(timer)
+      }
+    }
+    const go = (to) => soon(ask(to, { redirect: 'manual', signal: stop.signal, headers: { 'User-Agent': AGENT } }))
     let answer = await go(url)
     for (let hops = 0; hops < 3 && answer.status >= 300 && answer.status < 400; hops++) {
       await answer.body?.cancel()
@@ -96,22 +114,26 @@ export async function bringLarge(address, path, { ask = fetch, most }) {
     }
     if (!answer.ok) throw new Error(`${url.href} could not be fetched: ${answer.status}`)
     mkdirSync(dirname(path), { recursive: true })
-    const file = createWriteStream(half)
-    const sum = createHash('md5')
+    file = createWriteStream(half)
+    const [sum, own] = ['md5', 'sha256'].map((kind) => createHash(kind))
     let size = 0
-    for await (const piece of answer.body) {
+    const pieces = answer.body[Symbol.asyncIterator]()
+    for (let next = await soon(pieces.next()); !next.done; next = await soon(pieces.next())) {
+      const piece = next.value
       size += piece.length
       if (size > most) throw new Error(`${url.href} is larger than it should be`)
       sum.update(piece)
+      own.update(piece)
       if (!file.write(piece)) await once(file, 'drain')
     }
     file.end()
-    await once(file, 'finish')
-    const told = await (await go(new URL(`${url.href}.md5`))).text()
+    await once(file, 'close')
+    const told = await soon((await go(new URL(`${url.href}.md5`))).text())
     if (told.trim().split(/\s+/)[0] !== sum.digest('hex')) throw new Error(`${url.href} does not match its sum`)
     renameSync(half, path)
-    return url.href
+    return { from: url.href, sha256: own.digest('hex') }
   } finally {
+    if (file && !file.closed) await once(file.destroy(), 'close')
     rmSync(half, { force: true })
     done()
   }

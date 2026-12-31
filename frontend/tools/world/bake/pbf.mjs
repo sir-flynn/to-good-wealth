@@ -3,6 +3,7 @@ import { closeSync, openSync, readSync } from 'node:fs'
 import { inflateSync } from 'node:zlib'
 
 const LARGEST = 64 * 1024 * 1024
+const SHORT = 'An extract of OpenStreetMap is cut short'
 const text = new TextDecoder()
 
 /** Walks the fields of a message: next() moves on, and then `field` and one of the readers tell what is there. */
@@ -23,6 +24,7 @@ class Message {
     let value = 0
     let scale = 1
     for (;;) {
+      if (this.at >= this.end || scale > 2 ** 63) throw new Error(SHORT)
       const byte = this.bytes[this.at++]
       value += (byte & 127) * scale
       if (byte < 128) return value
@@ -39,7 +41,7 @@ class Message {
     const length = this.whole()
     const from = this.at
     this.at += length
-    if (this.at > this.end) throw new Error('An extract of OpenStreetMap is cut short')
+    if (this.at > this.end) throw new Error(SHORT)
     return new Message(this.bytes, from, this.at)
   }
 
@@ -68,16 +70,17 @@ class Message {
 function* blobs(path) {
   const file = openSync(path)
   let at = 0
-  const read = (length) => {
+  const read = (length, last = false) => {
     if (length > LARGEST) throw new Error('An extract of OpenStreetMap has a part that is too large')
     const bytes = Buffer.alloc(length)
     const got = readSync(file, bytes, 0, length, at)
     at += got
-    return got === length ? bytes : null
+    if (got !== length && !(got === 0 && last)) throw new Error(SHORT)
+    return got ? bytes : null
   }
   try {
     for (;;) {
-      const start = read(4)
+      const start = read(4, true)
       if (!start) return
       const head = new Message(read(start.readUInt32BE()))
       let type = ''

@@ -32,7 +32,7 @@ export interface MapDescription {
   half: number
   lat: number
   lng: number
-  /** Degrees its top is turned from true north, clockwise. */
+  /** Degrees its top is turned from true north, anticlockwise: 1.5 has a bearing of 358.5 at the top. */
   turn: number
   /** How steep a slope its picture of slopes can hold. */
   steep: number

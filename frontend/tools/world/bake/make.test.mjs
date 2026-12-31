@@ -1,0 +1,109 @@
+// Bakes a whole place from an invented world, with nothing asked of the internet. It needs the baker's own packages, which the checks on GitHub install.
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterAll, beforeAll, expect, it } from 'vitest'
+import { open } from '../../../src/world/maps/pack.ts'
+import { toEarth } from '../../../src/world/maps/where.ts'
+import { KIND } from './cover.mjs'
+import { creditFaults } from './faults.mjs'
+import { gather, outlinedFor } from './gather.mjs'
+import { LEVELS } from './levels.mjs'
+import { make } from './make.mjs'
+import { sharp } from './sharp.mjs'
+import { shelfIn, spotOf } from './shelf.mjs'
+import { makeSite } from './site.mjs'
+import { tileShelf } from './tiles.mjs'
+
+const INSTALLED = existsSync(new URL('node_modules/sharp', import.meta.url))
+const test = it.skipIf(!INSTALLED && !process.env.CI)
+const SIZE = 256
+const PLACE = { lat: 11.5, lng: 40.5, turn: 0 }
+const SITE = { id: 'isle', ...PLACE, look: 90, width: 40, near: { id: 'way/1', name: 'Isle Inn', read: '2026-12-31' } }
+const six = [1, 2, 3, 4, 5, 6].map((level) => ({ id: `isle-${level}`, level, half: LEVELS[level].half, ...PLACE, within: level > 1 ? `isle-${level - 1}` : null }))
+
+const work = mkdtempSync(join(tmpdir(), 'tgw-made-'))
+afterAll(() => rmSync(work, { recursive: true, force: true }))
+
+/** An invented world: brown, lit, 300 metres high and built on, as the real servers would send it. `sky` may turn its pictures white. */
+async function serverOf({ sky = false } = {}) {
+  const noisy = (rgb, size, noise) => Buffer.from(Uint8Array.from({ length: size * size * 3 }, (_, i) => rgb[i % 3] + (Math.floor(i / 3) * 7919 % 97) / 97 * noise))
+  const picture = (rgb, size, kind, noise = 12) => sharp(noisy(rgb, size, noise), { raw: { width: size, height: size, channels: 3 } }).toFormat(kind).toBuffer()
+  const [marble, lights, near, height] = await Promise.all([picture([90, 80, 50], 512, 'jpeg'), picture([90, 60, 10], 512, 'png'), sky ? picture([255, 255, 255], 256, 'jpeg', 0) : picture([80, 85, 55], 256, 'jpeg'), picture([129, 44, 0], 256, 'png', 0)])
+  const { writeArrayBuffer } = await import('geotiff')
+  const cover = Buffer.from(writeArrayBuffer(new Uint8Array(300 * 300).fill(KIND.built), { width: 300, height: 300 }))
+  const asked = []
+  const ask = async (url, { method, headers }) => {
+    asked.push(url.href)
+    if (method === 'HEAD') return new Response(null, { headers: { 'x-amz-meta-x-imagery-sources': 'srtm/N11E040.tif' } })
+    if (url.hostname.startsWith('esa-worldcover')) {
+      const [, from, to] = /bytes=(\d+)-(\d+)/.exec(headers.Range)
+      return new Response(cover.subarray(Number(from), Number(to) + 1), { status: 206 })
+    }
+    if (url.hostname.startsWith('dataforgood')) return new Response('', { status: 404 })
+    return new Response(url.pathname.includes('BlueMarble') ? marble : url.pathname.includes('VIIRS') ? lights : url.hostname.startsWith('tiles.maps') ? near : height)
+  }
+  return { ask, asked }
+}
+
+const outline = (id, half, x = 0) => ({ id, tags: { building: 'yes', height: '9' }, line: [[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]].map(([a, b]) => toEarth(PLACE, x + a * half, b * half)) })
+const shelf = shelfIn(join(work, 'places'))
+const nearest = six[5]
+let server
+beforeAll(async () => {
+  if (!INSTALLED && !process.env.CI) return
+  server = await serverOf()
+  await shelf.of(nearest.id, outlinedFor(nearest, [SITE])).words('osm', () => ({ read: '2026-12-31', things: [outline('way/1', 20), outline('way/2', 8, 60)] }))
+}, 60_000)
+
+test('bakes the six maps of a place and its own pack, each as the page can read it and with every credit', async () => {
+  const tiles = tileShelf({ folder: shelf.tiles, ask: server.ask })
+  let up = null
+  for (const map of six) {
+    const about = { shelf, sites: map.level === 6 ? [SITE] : [], size: SIZE }
+    await gather(map, { ...about, tiles, ask: server.ask })
+    const { files, faults } = await make(map, { from: await gather(map, { ...about, still: true }), up, size: SIZE })
+    expect(faults).toEqual([])
+    const [fine, light] = [files.fine, files.light].map((file) => open(file).told)
+    expect(fine).toMatchObject({ id: map.id, level: map.level, half: map.half, lat: PLACE.lat, detail: 'fine' })
+    expect(fine.parts.find(({ name }) => name === 'colour').width).toBe(SIZE)
+    expect(light.parts.find(({ name }) => name === 'colour').width).toBe(SIZE / 2)
+    expect(creditFaults(fine)).toEqual([])
+    up = files.fine
+    shelf.finish(files.fine)
+  }
+  expect(readFileSync(shelf.find('isle-6-fine')).equals(up)).toBe(true)
+  // the roof is grey on the brown ground, and the lamps are lit
+  const { part } = open(up)
+  const lights = await sharp(part.get('lights')).removeAlpha().extractChannel(0).raw().toBuffer()
+  expect(Math.max(...lights)).toBeGreaterThan(60)
+
+  const layers = []
+  for (const map of six.slice(3).reverse()) {
+    const kept = shelf.of(map.id, spotOf(map), { still: true })
+    layers.push({ map, height: await kept.numbers('height', Float32Array), cover: await kept.numbers('cover', Uint8Array) })
+  }
+  const site = open(makeSite(SITE, { maps: six.map(({ id }) => id), layers, surveys: ['heights-usgs'], osm: await shelf.of(nearest.id, outlinedFor(nearest, [SITE]), { still: true }).words('osm'), crowns: null })).told
+  expect(creditFaults(site)).toEqual([])
+}, 120_000)
+
+test('gathers the trees of a place that is added to a map made long before', async () => {
+  const [lat, lng] = toEarth(PLACE, 700, 0)
+  const second = { ...SITE, id: 'isle-inn-2', lat, lng }
+  const about = { shelf, tiles: tileShelf({ folder: shelf.tiles, ask: server.ask }), ask: server.ask, size: SIZE }
+  await expect(gather(nearest, { ...about, sites: [SITE, second] })).rejects.toThrow('run "outlines" first')
+  await shelf.of(nearest.id, outlinedFor(nearest, [SITE, second])).words('osm', () => ({ things: [] }))
+  await expect(gather(nearest, { ...about, sites: [SITE, second], still: true })).rejects.toThrow('crowns')
+  await gather(nearest, { ...about, sites: [SITE, second] })
+  await gather(nearest, { ...about, sites: [SITE, second], still: true })
+  expect(shelf.of(second.id, spotOf(second)).has('crowns')).toBe(true)
+}, 60_000)
+
+test('refuses a map whose pictures came blank', async () => {
+  const blank = await serverOf({ sky: true })
+  const elsewhere = shelfIn(join(work, 'blank'))
+  const map = six[3]
+  const from = await gather(map, { shelf: elsewhere, tiles: tileShelf({ folder: elsewhere.tiles, ask: blank.ask }), ask: blank.ask, size: SIZE })
+  const { faults } = await make(map, { from, up: readFileSync(shelf.find('isle-3-fine')), size: SIZE })
+  expect(faults.join()).toContain('blank')
+}, 60_000)

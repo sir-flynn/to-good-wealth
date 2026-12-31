@@ -66,14 +66,18 @@ export function addSources(ids, read, path = LOCK) {
   save(path, lock)
 }
 
-/** Writes the archive and puts it in the list. A new one has no address: it is published only on purpose, later. */
-export function writeArchive({ name, files, folder, read, lockPath = LOCK }) {
+/**
+ * Writes the archive and puts it in the list. A new one has no address: it is published only on purpose, later. `extracts` are the
+ * downloads of OpenStreetMap that it was made from, { address, sha256 }.
+ */
+export function writeArchive({ name, files, folder, read, extracts, lockPath = LOCK }) {
   const tar = writeTar(files)
   const lock = load(lockPath)
   describe(lock, files.flatMap(({ sources }) => sources), read)
   const entry = {
     name, bytes: tar.length, sha256: hashOf(tar), address: null,
     files: files.map(({ name: file, bytes, sources }) => ({ name: file, bytes: bytes.length, sha256: hashOf(bytes), sources })),
+    ...(extracts?.length ? { extracts } : {}),
   }
   lock.archives = [...lock.archives.filter((other) => other.name !== name), entry]
   save(lockPath, lock)

@@ -1,10 +1,7 @@
 // The nearest map: the streets, roofs, greens and trees of a place laid over the picture from space, and its lamps lit.
-import { fromEarth } from '../../../src/world/maps/where.ts'
 import { drawn, penFor } from './drawing.mjs'
 import { LIGHT, clamp, hills, soft } from './fields.mjs'
-
-/** Nothing is drawn within this many metres of a private home, neither its own outline nor its neighbours'. */
-export const HUSH = 500
+import { hushed, withoutHomes } from './homes.mjs'
 
 const COLOUR = {
   village: ['#5d7a3b', 0.12], field: ['#7c8a45', 0.12], course: ['#6e7a39', 0.3], park: ['#5f7a37', 0.4], heath: ['#6d5b4a', 0.2], rough: ['#6e7139', 0.6], vines: ['#5f6f35', 0.35], scrub: ['#5d6232', 0.35], wood: ['#3a4526', 0.5],
@@ -14,30 +11,6 @@ const ROAD = { made: '#5f5a56', edge: '#7d7a70', track: '#a3937f' }
 const ROOF = '#6b6664'
 const ROOFED = 0.5 // the picture from space keeps half of each roof's own colour
 const TREE = [0x3a, 0x46, 0x26].map((value) => LIGHT[value])
-
-/** Whether a spot on the earth is far enough from every private home to be told of. */
-export const clearOf = (homes) => (lat, lng) => homes.every((home) => Math.hypot(...fromEarth({ ...home, turn: 0 }, lat, lng)) >= HUSH)
-
-const hushed = (homes, x, z) => homes.some(([hx, hz]) => Math.hypot(hx - x, hz - z) < HUSH)
-
-/** Leaves out whatever comes near a private home. */
-export function withoutHomes(found, homes) {
-  if (!homes.length) return found
-  const clear = (line, from = 0) => {
-    for (let i = from; i < line.length; i += 2) if (hushed(homes, line[i], line[i + 1])) return false
-    return true
-  }
-  return {
-    ...found,
-    buildings: found.buildings.filter(({ ring }) => clear(ring)),
-    water: found.water.filter(([outer]) => clear(outer)),
-    areas: Object.fromEntries(Object.entries(found.areas).map(([kind, rings]) => [kind, rings.filter((ring) => clear(ring))])),
-    lines: found.lines.filter((line) => clear(line, 2)),
-    streams: found.streams.filter((line) => clear(line, 1)),
-    hedges: found.hedges.filter((line) => clear(line)),
-    trees: found.trees.filter((spot) => clear(spot)),
-  }
-}
 
 /**
  * Changes `out`, `water`, `lamp` and `height` in place. `found` is what sortOut gives, about the map's own middle, or null where
@@ -81,12 +54,14 @@ export async function drawClosest({ size, half, out, water, lamp, height, found,
 async function drawPlan({ found, size, k, points }) {
   const { buildings, water, areas, lines, streams } = found
   const shape = (line, extra) => `<polygon points="${points(line)}" ${extra}/>`
+  /** An outline with what is cut out of it: a courtyard, or an island. */
+  const whole = (rings) => `<path fill-rule="evenodd" d="${rings.map((ring) => `M${points(ring)}Z`).join('')}"/>`
   const stroke = (line, width, colour) => `<polyline points="${points(line)}" stroke="${colour}" stroke-width="${Math.max(0.6, width * k).toFixed(2)}"/>`
   const greens = Object.entries(COLOUR).map(([kind, [colour, share]]) => (areas[kind] ?? []).map((ring) => shape(ring, `fill="${colour}" fill-opacity="${share}"`)).join('')).join('')
   const made = lines.filter(([width]) => width > 2.5)
   const roads = made.map(([width, , ...line]) => stroke(line, width + 2, ROAD.edge)).join('') + lines.map(([width, , ...line]) => stroke(line, width, width > 3 ? ROAD.made : ROAD.track)).join('')
-  const roofs = (share) => `<g fill="${ROOF}" fill-opacity="${share}">${buildings.map(({ ring }) => shape(ring, '')).join('')}</g>`
-  const lakes = water.map((rings) => `<path fill-rule="evenodd" d="${rings.map((ring) => `M${points(ring)}Z`).join('')}"/>`).join('')
+  const roofs = (share) => `<g fill="${ROOF}" fill-opacity="${share}">${buildings.map(({ ring, yards }) => whole([ring, ...yards])).join('')}</g>`
+  const lakes = water.map(whole).join('')
   const brooks = streams.map(([width, ...line]) => stroke(line, width, '#fff')).join('')
   const pen = 'fill="none" stroke-linecap="round" stroke-linejoin="round"'
   return {

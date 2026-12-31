@@ -1,6 +1,6 @@
+import { inflateRawSync } from 'node:zlib'
 import { expect, it } from 'vitest'
 import { fromEarth, toEarth } from '../../../src/world/maps/where.ts'
-import { clearOf, withoutHomes } from './closest.mjs'
 import { KIND, coverAddress } from './cover.mjs'
 import { mendClouds } from './clouds.mjs'
 import { dayIn } from './extracts.mjs'
@@ -10,8 +10,9 @@ import { calm, gradeNear, ground, saltIn, spareLamps } from './grade.mjs'
 import { listFaults, mapsFor, readSites } from './list.mjs'
 import { pictureYear } from './levels.mjs'
 import { HOSTS, bringLarge, get } from './net.mjs'
-import { heightOf, offered, sortOut, trimmed } from './osm.mjs'
-import { crownsIn, gridLines, groundAbout, inside, makeSite } from './site.mjs'
+import { aboutMap, heightOf, heightTold, sortOut, trimmed } from './osm.mjs'
+import { inside } from './homes.mjs'
+import { crownsIn, gridLines, groundAbout, makeSite } from './site.mjs'
 import { surveysIn } from './tiles.mjs'
 import { APPROVED } from '../sources.mjs'
 import { open } from '../../../src/world/maps/pack.ts'
@@ -68,26 +69,6 @@ it('refuses a place on the private list, by its name or by where it is', () => {
   expect(siteFaults(SITE, { hidden: [{ name: 'Elsewhere', lat: 1.2355, lng: 2.3457 }] }).join()).toContain('beside a place')
 })
 
-it('says no more of a private home than about where it is', () => {
-  const home = { ...SITE, lat: 1.235, lng: 2.346, home: true, near: undefined }
-  expect(siteFaults(home)).toEqual([])
-  expect(siteFaults({ ...home, lat: 1.23456 }).join()).toContain('more closely')
-  expect(siteFaults({ ...home, near: SITE.near }).join()).toContain('what it was found by')
-})
-
-it('draws nothing near a private home, its neighbours included', () => {
-  const ring = (x) => [x, 0, x + 10, 0, x + 10, 10]
-  const found = { buildings: [{ ring: ring(5) }, { ring: ring(400) }, { ring: ring(900) }], water: [[ring(20)]], areas: { pool: [ring(30), ring(700)] }, lines: [[6, 0, 0, 0, 900, 0]], streams: [], hedges: [ring(1)], trees: [[2, 2]] }
-  const left = withoutHomes(found, [[0, 0]])
-  expect(left.buildings.map(({ ring: [x] }) => x)).toEqual([900])
-  expect([left.water.length, left.areas.pool.length, left.lines.length, left.hedges.length, left.trees.length]).toEqual([0, 1, 0, 0, 0])
-})
-
-it('tells what is far from a private home from what is beside it, as homes stand in the list', () => {
-  const clear = clearOf([{ lat: 1.235, lng: 2.346, home: true }])
-  expect([clear(1.236, 2.346), clear(1.245, 2.346), clear(56, -3)]).toEqual([false, true, true])
-})
-
 it('asks only listed servers, over HTTPS, and gives up on what is too large or never comes', async () => {
   await expect(get('https://example.com/x')).rejects.toThrow('may ask')
   await expect(get('http://s3.amazonaws.com/x')).rejects.toThrow('may ask')
@@ -130,11 +111,43 @@ it('keeps no names, addresses or notes from OpenStreetMap', () => {
   expect(heightOf({ building: 'church' })).toMatchObject({ ridge: 14, guess: 1 })
 })
 
-it('offers what a map was drawn from, less what stands by a private home', () => {
-  const thing = (id, lat) => ({ id, tags: { building: 'yes' }, line: [[lat, 1], [lat, 1.1]] })
-  const { features, attribution } = offered({ read: '2026-12-30', things: [thing('way/1', 0), thing('way/2', 5)] }, (lat) => lat > 1)
-  expect(features).toEqual([{ type: 'Feature', id: 'way/2', properties: { building: 'yes' }, geometry: { type: 'LineString', coordinates: [[1, 5], [1.1, 5]] } }])
-  expect(attribution).toContain('OpenStreetMap')
+it('tells a tower or an arch from the building it belongs to', () => {
+  // the Balmoral: nine storeys, and the height of its clock
+  expect(heightOf({ building: 'hotel', height: '75.0', 'building:levels': '9' })).toMatchObject({ ridge: 40.5, guess: 1 })
+  // Wembley: its roof is as high as it says, and its arch is no building
+  expect(heightOf({ building: 'stadium', height: '52' }, 7, 258)).toMatchObject({ ridge: 52, guess: 0 })
+  const square = [[0, 0], [0, 0.001], [0.001, 0.001], [0, 0]]
+  const block = (tags) => sortOut({ things: [{ id: 'way/1', tags, line: square }] }, { lat: 0, lng: 0, turn: 0 }).buildings.length
+  expect([block({ building: 'stadium', height: '134', 'building:levels': '0' }), block({ building: 'stadium', height: '52' }), block({ building: 'shed', 'building:levels': '0' })]).toEqual([0, 1, 1])
+  // one great room, and a height in feet
+  expect(heightOf({ building: 'church', height: '15', 'building:levels': '1' })).toMatchObject({ ridge: 15, guess: 0 })
+  expect(heightOf({ building: 'office', height: "100'" }, 7, 40).ridge).toBeCloseTo(30.48)
+  expect(heightTold({ metres: 39 })).toMatchObject({ ridge: 39, guess: 0 })
+  expect(heightTold({ storeys: 6 }).ridge).toBeCloseTo(19.2)
+})
+
+const ringOf = (half, [x, up] = [0, 0]) => [[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]].map(([a, b]) => toEarth({ ...SITE, turn: 0 }, x + a * half, up + b * half))
+it('keeps courtyards open, and both parts of a lake that is in two', () => {
+  const about = { ...SITE, turn: 0 }
+  const [here, there] = [[0, 0], [300, 0]]
+  const rings = [['outer', ringOf(50, here)], ['outer', ringOf(50, there)], ['inner', ringOf(20, there)]].map(([role, ring]) => ({ role, ring }))
+  const { buildings, water } = sortOut({ things: [{ id: 'relation/1', tags: { building: 'hotel' }, rings }, { id: 'relation/2', tags: { natural: 'water' }, rings }] }, about)
+  expect(buildings.map(({ yards }) => yards.length)).toEqual([0, 1])
+  expect(water.map(({ length }) => length)).toEqual([1, 2])
+})
+
+it('leaves a river that runs only after rain as the dry bed that the picture shows', () => {
+  const line = [[0, 0], [0, 0.01]]
+  const river = (tags) => sortOut({ things: [{ id: 'way/1', tags: { waterway: 'river', ...tags }, line }] }, { lat: 0, lng: 0, turn: 0 }).streams.length
+  expect([river({}), river({ intermittent: 'yes' }), river({ intermittent: 'no' })]).toEqual([1, 0, 1])
+})
+
+it('keeps hedges and single trees about each place, wherever on the map it stands', () => {
+  const map = { lat: 1, lng: 2, turn: 0 }
+  const [lat, lng] = toEarth(map, 1200, 0)
+  const tree = (x) => { const [a, b] = toEarth(map, x, 0); return { type: 'node', id: x, lat: a, lon: b, tags: { natural: 'tree' } } }
+  const { things } = aboutMap(map, { elements: [tree(0), tree(1300), tree(2000)] }, [{ lat, lng }])
+  expect(things.map(({ id }) => id)).toEqual(['node/1300'])
 })
 
 it('joins the ways of a lake into one ring with its island', () => {
@@ -224,6 +237,16 @@ it('packs a place that the page can read, with nothing but the ground for a priv
   const home = makeSite({ ...SITE, home: true }, { ...options, osm: null, homes: [SITE] })
   expect([read(home, 'osm'), read(home, 'canopy')]).toEqual([false, false])
   expect(open(home).told.sources).toEqual(['heights-usgs', 'worldcover'])
+})
+
+it('gives a place\'s own building the height that its list says, and tells of courtyards by themselves', async () => {
+  const map = { ...SITE, turn: 0, half: 12_500 }
+  const things = [{ id: 'way/2', tags: { building: 'yes' }, line: ringOf(10, [80, 0]) }, { id: 'way/1', tags: { building: 'yes' }, rings: [{ role: 'outer', ring: ringOf(30) }, { role: 'inner', ring: ringOf(10) }] }]
+  const file = makeSite({ ...SITE, tall: { metres: 39, from: 'a book' } }, { maps: ['isle-1'], layers: [ground30(map)], surveys: ['heights-usgs'], osm: { things } })
+  const osm = JSON.parse(inflateRawSync(open(file).part.get('osm')))
+  expect(osm.heights).toEqual([[39, 39, 0], [7, 4.8, 1]])
+  expect(osm.yards.map(([of, ...yard]) => [of, yard.length])).toEqual([[0, 8]])
+  expect(siteFaults({ ...SITE, tall: { metres: 39 } }).join()).toContain('how tall')
 })
 
 it('reads the ground through maps whose middles are elsewhere', () => {

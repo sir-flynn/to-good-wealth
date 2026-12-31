@@ -44,6 +44,10 @@ try {
   await tab.waitForFunction(() => window.trial)
   assert.equal(asked.filter((url) => url.includes('/assets/world/')).length, 0, 'A map was asked for before anybody wanted one')
 
+  const lies = await tab.evaluate(() => window.trial.lies())
+  console.log(`The shader and the page find the same spot on a shared map to ${Math.max(...lies.map(({ off }) => off)).toFixed(3)} of a dot`)
+  assert(lies.length === 6 && lies.every(({ off }) => off < 0.5), `The shader finds other spots on a shared map than the page does: ${JSON.stringify(lies)}`)
+
   for (const [detail, squeezed] of [['fine', true], ['light', true], ['light', false]]) {
     const told = await Promise.race([failed, tab.evaluate(([detail, squeezed]) => window.trial.run(detail, squeezed), [detail, squeezed])])
     assert(told, `There is no whole place at the "${detail}" detail`)

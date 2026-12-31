@@ -44,6 +44,23 @@ it('gives a private home a nearest map of its own, with nothing drawn on it, and
   expect(uses.get('home').slice(0, 5)).toEqual(uses.get('town').slice(0, 5))
 })
 
+it('never puts a middle on the pin of a place that is not a site, and calls the map after one that is', () => {
+  const others = [{ id: 'inn', lat: 56.3012, lng: -2.8123 }, { id: 'mill', lat: 56.2811, lng: -2.7321 }, { id: 'bar', lat: 56.2622, lng: -2.8411 }]
+  const { maps } = planMaps({ sites: [TOWN], others })
+  for (const { lat, lng, id } of maps) {
+    expect(id).toMatch(/^town-/)
+    expect(others.some((pin) => Math.hypot(...fromEarth({ ...pin, turn: 0 }, lat, lng)) < 20)).toBe(false)
+  }
+  expect(maps.some(({ lat }) => lat !== TOWN.lat)).toBe(true)
+})
+
+it('leaves a site in the maps that it has, though another would hold it too', () => {
+  const { maps, uses } = planMaps({ sites: [TOWN] })
+  const rival = { ...maps[0], id: 'rival-1', lat: 55 }
+  const again = planMaps({ sites: [TOWN], standing: [rival, ...maps], settled: uses })
+  expect(again.uses).toEqual(uses)
+})
+
 it('plans the same whichever other places are thought of, for those it has settled', () => {
   const first = planMaps({ sites: [TOWN] })
   const later = planMaps({ sites: [TOWN, CITY], standing: first.maps })

@@ -53,17 +53,24 @@ export function tilesUnder({ at, size, width, rows }, z, points) {
   return [...need].map((id) => [id % across, Math.floor(id / across)])
 }
 
+const KINDS = { jpg: [0xff, 0xd8, 0xff], png: [0x89, 0x50, 0x4e, 0x47] }
+/** Gives a tile back if it is the sort of picture it should be, going by its first bytes before anything tries to read it, and of the right size. */
+export async function checked(bytes, { ext, size }, what) {
+  if (!KINDS[ext].every((byte, i) => bytes[i] === byte)) throw new Error(`${what} is not a ${ext}`)
+  const { width, height } = await sharp(bytes).metadata() // read without unpacking it
+  if (width !== size || height !== size) throw new Error(`${what} is ${width} by ${height}, not ${size} across`)
+  return bytes
+}
+
 /** `folder` is where tiles are kept, `also` one to read from first and never write to. */
 export function tileShelf({ folder, also, ask }) {
   async function raw(name, z, x, y) {
     const source = TILES[name]
     const path = join(source.folder, String(z), `${x}_${y}.${source.ext}`)
-    if (also && existsSync(join(also, path))) return readFileSync(join(also, path))
+    if (also && existsSync(join(also, path))) return checked(readFileSync(join(also, path)), source, `${name} ${z}/${x}/${y}`)
     return kept(join(folder, path), async () => {
       const bytes = await get(source.url(z, x, y), { ask, most: 4 * 1024 * 1024 })
-      const { width, height } = await sharp(bytes).metadata() // read without unpacking it
-      if (width !== source.size || height !== source.size) throw new Error(`${name} ${z}/${x}/${y} is ${width} by ${height}, not ${source.size} across`)
-      return bytes
+      return checked(bytes, source, `${name} ${z}/${x}/${y}`)
     })
   }
   /** Asked for apart from the tile, as many were fetched before anybody thought to. */

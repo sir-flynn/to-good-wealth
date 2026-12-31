@@ -9,6 +9,8 @@ export interface OsmLayer {
   hedges: number[][]
   /** For each building, metres to its ridge and to its eaves, and 1 where that is a guess. Without these the survey has them. */
   heights?: number[][]
+  /** Courtyards and the pitches of stadiums, which are open to the sky: which of the buildings each is in, counted from 0, and then its outline. */
+  yards?: number[][]
   /** For each building, what sort it is and the shape of its roof, empty where nobody has said. */
   kinds?: string[]
   roofs?: string[]
@@ -39,7 +41,7 @@ export interface SurveyLayer {
   water: number[]
 }
 
-export interface Site extends Omit<SurveyLayer, 'buildings' | 'water'>, Pick<OsmLayer, 'areas' | 'lines' | 'hedges' | 'kinds' | 'roofs' | 'coast'> {
+export interface Site extends Omit<SurveyLayer, 'buildings' | 'water'>, Pick<OsmLayer, 'areas' | 'lines' | 'hedges' | 'yards' | 'kinds' | 'roofs' | 'coast'> {
   /** Lowest and middle ground, ridge, eaves, 1 for a guess, then the outline. */
   buildings: number[][]
   water: { y: number; rings: number[][] }[]

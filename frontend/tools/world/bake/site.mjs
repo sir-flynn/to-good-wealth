@@ -1,12 +1,12 @@
 // Makes a place's own pack: the shape of the ground, what stands and grows on it, and its streets, in metres about the place.
-import { fromEarth, lieOf, onMap } from '../../../src/world/maps/where.ts'
+import { lieOf, onMap } from '../../../src/world/maps/where.ts'
 import { packSite } from '../pack.mjs'
-import { withoutHomes } from './closest.mjs'
 import { KIND } from './cover.mjs'
 import { reader } from './fields.mjs'
 import { saltIn, shoreOn } from './grade.mjs'
 import { CROWNS } from './gather.mjs'
-import { heightOf, sortOut } from './osm.mjs'
+import { homesAbout, hushed, inside, withoutHomes } from './homes.mjs'
+import { heightOf, heightTold, sortOut } from './osm.mjs'
 
 const REACH = { buildings: 800, lines: 1050, trees: 950, hedges: 500 }
 const MOST = { trees: 9000, buildings: 3500 }
@@ -33,13 +33,8 @@ const areaOf = (ring) => {
   return Math.abs(sum) / 2
 }
 
-export function inside(ring, x, z) {
-  let odd = false
-  for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) {
-    if (ring[i + 1] > z !== ring[j + 1] > z && x < ((ring[j] - ring[i]) * (z - ring[i + 1])) / (ring[j + 1] - ring[i + 1]) + ring[i]) odd = !odd
-  }
-  return odd
-}
+/** The building that a place is named for: the very thing it was found by, or the one that stands on the spot. */
+const mainOf = (built, { near }) => built.find(({ id }) => id === near?.id) ?? built.find(({ ring }) => inside(ring, 0, 0))
 
 /** Reads the ground about a place from the nearest of its maps that reaches there. `layers` are { map, height, cover }, nearest first. */
 export function groundAbout(site, layers) {
@@ -119,10 +114,7 @@ export function makeSite(site, { maps, layers, surveys, osm, crowns, homes = [] 
   const about = { lat, lng, turn: 0 }
   const ground = groundAbout(site, layers)
   const datum = round(ground.height(0, 0))
-  const near = homes.map((home) => {
-    const [x, up] = fromEarth(about, home.lat, home.lng)
-    return [x, -up]
-  })
+  const near = homesAbout(about, homes)
   const found = osm && withoutHomes(sortOut(osm, about), near)
   const within = (line, reach, from = 0) => {
     for (let i = from; i < line.length; i += 2) if (Math.hypot(line[i], line[i + 1]) < reach) return true
@@ -172,12 +164,15 @@ export function makeSite(site, { maps, layers, surveys, osm, crowns, homes = [] 
     },
   }
   if (found) {
-    const heights = built.map(({ tags, ring }) => heightOf(tags, site.usual, Math.sqrt(areaOf(ring))))
+    const main = site.tall && mainOf(built, site)
+    const heights = built.map((each) => (each === main ? heightTold(site.tall) : heightOf(each.tags, site.usual, Math.sqrt(areaOf(each.ring)))))
+    const yards = built.flatMap((each, i) => each.yards.filter((ring) => ring.length >= 6).map((ring) => [i, ...tenth(ring)]))
     layersOut.osm = {
       sources: ['openstreetmap'],
       data: {
         buildings: built.map(({ ring }) => tenth(ring)),
         heights: heights.map(({ ridge, eaves, guess }) => [round(ridge), round(eaves), guess]),
+        ...(yards.length ? { yards } : {}),
         kinds: built.map(({ tags }) => kindOf(tags.building)),
         roofs: built.map(({ tags }) => (ROOFS.includes(tags['roof:shape']) ? tags['roof:shape'] : '')),
         water: pools.map((rings) => rings.map(tenth)),
@@ -189,13 +184,13 @@ export function makeSite(site, { maps, layers, surveys, osm, crowns, homes = [] 
     }
   }
   if (crowns && found) {
-    const boxes = built.map(({ ring }) => {
+    const boxes = built.map(({ ring, yards }) => {
       const xs = ring.filter((_, i) => i % 2 === 0)
       const zs = ring.filter((_, i) => i % 2)
-      return [Math.min(...xs) - 2, Math.max(...xs) + 2, Math.min(...zs) - 2, Math.max(...zs) + 2, ring]
+      return [Math.min(...xs) - 2, Math.max(...xs) + 2, Math.min(...zs) - 2, Math.max(...zs) + 2, ring, yards]
     })
-    const clear = (x, z) => !boxes.some(([west, east, north, south, ring]) => x > west && x < east && z > north && z < south && [[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2]].some(([a, b]) => inside(ring, x + a, z + b)))
-      && !near.some(([hx, hz]) => Math.hypot(hx - x, hz - z) < 500)
+    const clear = (x, z) => !boxes.some(([west, east, north, south, ring, yards]) => x > west && x < east && z > north && z < south && [[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2]].some(([a, b]) => inside(ring, x + a, z + b)) && !yards.some((yard) => inside(yard, x, z)))
+      && !hushed(near, x, z)
     const trees = crownsIn(crowns, { clear })
     layersOut.canopy = {
       sources: ['canopy-height', 'openstreetmap', ...surveys],

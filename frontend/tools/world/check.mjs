@@ -30,9 +30,10 @@ export function checkLock(lock) {
     if (!DAY.test(source.read ?? '')) throw new Error(`"${id}" does not say on which day it was read`)
   }
   const seen = new Set()
-  for (const { name, bytes, sha256, address, files } of lock.archives) {
+  for (const { name, bytes, sha256, address, files, extracts = [] } of lock.archives) {
     if (!(bytes > 0 && bytes <= MOST_IN_AN_ARCHIVE) || !SHA.test(sha256)) throw new Error(`"${name}" has no proper size or hash`)
     if (address !== null && !address?.startsWith('https://')) throw new Error(`"${name}" has no proper address`)
+    for (const from of extracts) if (!from.address?.startsWith('https://') || !SHA.test(from.sha256)) throw new Error(`"${name}" does not say properly which extracts it was made from`)
     if (!files.length) throw new Error(`"${name}" lists no files`)
     for (const file of files) {
       if (seen.has(file.name)) throw new Error(`"${file.name}" is listed twice`)

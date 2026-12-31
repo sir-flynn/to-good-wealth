@@ -1,6 +1,7 @@
 # Bakes the maps of chosen places on GitHub's machine, to see that anybody can make them again from the open sources. Started by hand.
 # It holds no secrets and may write nowhere. Its files are thrown away: this repository is public, so keeping them as artifacts
-# would publish them, which is for the owner to decide.
+# would publish them, which is for the owner to decide. GitHub offers it only once this file is on the main branch. The places round
+# Gleneagles, which are all of Britain and Denmark, cannot be made here until the maps of Gleneagles are published: it says so at once.
 name: Bake
 
 on:
@@ -39,12 +40,16 @@ jobs:
       - run: npm ci --ignore-scripts
         working-directory: frontend/tools/world/bake
       - name: Take only names that could be places
-        run: '[[ "$SITES" =~ ^[a-z0-9-]+(\ [a-z0-9-]+)*$ ]]'
+        run: '[[ "$SITES" =~ ^[a-z0-9][a-z0-9-]*(\ [a-z0-9][a-z0-9-]*)*$ ]]'
+      - name: See that they need no map made elsewhere
+        run: |
+          read -ra sites <<< "$SITES"
+          node tools/world/bake/bake.mjs ready -- "${sites[@]}"
       - name: Download, gather and make
         run: |
           read -ra sites <<< "$SITES"
           for job in outlines pins gather make; do
-            node tools/world/bake/bake.mjs "$job" --to "$RUNNER_TEMP/places" "${sites[@]}"
+            node tools/world/bake/bake.mjs "$job" --to "$RUNNER_TEMP/places" -- "${sites[@]}"
           done
       - name: Say what was made
         run: ls -l "$RUNNER_TEMP/places/made"

@@ -1,8 +1,9 @@
 // What OpenStreetMap knows of a place, taken from a downloaded extract and kept without names, addresses or notes.
 import { fromEarth } from '../../../src/world/maps/where.ts'
+import { inside, thingsClear } from './homes.mjs'
 
 const WIDE = 3200 // metres each way: the whole of the nearest map
-const CLOSE = 500 // and for hedges and single trees
+const CLOSE = 500 // about each place, for hedges and single trees
 
 const WANTED = [
   [WIDE, { natural: /^(water|wood|scrub|heath|sand|beach|coastline|grassland|bare_rock|glacier|reef|wetland)$/, landuse: /^(forest|grass|farmland|meadow|residential|orchard|vineyard|cemetery|recreation_ground|quarry)$/, leisure: /^(park|garden|pitch|golf_course|swimming_pool|marina)$/, waterway: /^(river|stream|canal|riverbank|dock)$/, aeroway: /^(runway|taxiway|apron)$/, man_made: /^(pier|breakwater|quay)$/, amenity: /^parking$/, place: /^square$/, highway: /./, golf: /./, building: /./ }],
@@ -17,14 +18,15 @@ export function reachOf({ type, tags }) {
 
 const pointsOf = ({ geometry, members, lat, lon }) => (geometry ?? members?.flatMap((each) => each.geometry) ?? [{ lat, lon }]).filter(Boolean)
 
-/** Of everything in an extract, what is drawn on a map with its middle here. */
-export function aboutMap(map, { osm3s, elements }) {
+/** Of everything in an extract, what is drawn on a map with its middle here. The finest things are only wanted about the `sites` on it. */
+export function aboutMap(map, { osm3s, elements }, sites) {
   return trimmed({ osm3s, elements: elements.filter((each) => {
     const reach = reachOf(each)
-    return reach && pointsOf(each).some(({ lat, lon }) => {
-      const [x, up] = fromEarth(map, lat, lon)
+    const spots = reach === CLOSE ? sites.map(({ lat, lng }) => ({ lat, lng, turn: 0 })) : [map]
+    return reach && pointsOf(each).some(({ lat, lon }) => spots.some((spot) => {
+      const [x, up] = fromEarth(spot, lat, lon)
       return Math.max(Math.abs(x), Math.abs(up)) < reach
-    })
+    }))
   }) })
 }
 
@@ -85,6 +87,13 @@ const AREAS = [
 const WIDTHS = { motorway: 22, trunk: 14, primary: 10, secondary: 9, tertiary: 7, unclassified: 6, residential: 6, living_street: 5, pedestrian: 5, service: 4.5, track: 3, cycleway: 2.2, bridleway: 2, footway: 2.2, path: 1.5, steps: 2 }
 const RUNWAY = { runway: 45, taxiway: 18 }
 
+const closed = (ring) => ring.length >= 8 && Math.hypot(ring[0] - ring.at(-2), ring[1] - ring.at(-1)) < 0.5
+/** Each outer ring with the inner ones that lie in it: a lake may be in two parts, and a hotel have three courtyards. */
+const parts = (outlines) => {
+  const [outer, inner] = ['outer', 'inner'].map((wanted) => outlines.filter(({ role, ring }) => role === wanted && closed(ring)).map(({ ring }) => ring))
+  return outer.map((ring) => [ring, ...inner.filter((each) => inside(ring, each[0], each[1]))])
+}
+
 /** Everything in metres about a spot, x to the right and z down, sorted into what the pictures and the site pack draw. */
 export function sortOut({ things }, spot) {
   const flat = (line) => line.flatMap(([lat, lng]) => {
@@ -96,22 +105,26 @@ export function sortOut({ things }, spot) {
     const outlines = (rings ?? [{ role: 'outer', ring: line }]).map(({ role, ring }) => ({ role, ring: flat(ring) })).filter(({ ring }) => ring.length)
     if (!outlines.length) continue
     const whole = outlines[0].ring
-    const closed = whole.length >= 8 && Math.hypot(whole[0] - whole.at(-2), whole[1] - whole.at(-1)) < 0.5
+    const area = parts(outlines)
     if (tags.building) {
-      if (closed && tags.location !== 'underground') for (const { role, ring } of outlines) if (role === 'outer') out.buildings.push({ id, tags, ring: ring.slice(0, -2) })
+      if (tags.location !== 'underground' && !isArch(tags)) for (const rings of area) {
+        const [ring, ...yards] = rings.map((each) => each.slice(0, -2))
+        out.buildings.push({ id, tags, ring, yards })
+      }
     } else if (tags.natural === 'coastline') out.coast.push(whole)
     else if (tags.natural === 'tree') out.trees.push(whole)
     else if (tags.barrier === 'hedge') out.hedges.push(whole)
-    else if ((tags.natural === 'water' || tags.waterway === 'riverbank' || tags.waterway === 'dock') && closed) {
-      if (tags.intermittent !== 'yes') out.water.push(outlines.map(({ ring }) => ring))
+    else if ((tags.natural === 'water' || tags.waterway === 'riverbank' || tags.waterway === 'dock') && area.length) {
+      if (tags.intermittent !== 'yes') out.water.push(...area)
     } else if (/^(river|stream|canal)$/.test(tags.waterway)) {
-      if (!tags.tunnel) out.streams.push([parseFloat(tags.width) || { river: 12, canal: 9, stream: 2 }[tags.waterway], ...whole])
-    } else if (tags.highway && !(closed && /^(pedestrian|footway)$/.test(tags.highway))) {
+      // one that runs only after rain is a dry bed in the picture from space, and best left as it is there
+      if (!tags.tunnel && tags.intermittent !== 'yes') out.streams.push([parseFloat(tags.width) || { river: 12, canal: 9, stream: 2 }[tags.waterway], ...whole])
+    } else if (tags.highway && !(area.length && /^(pedestrian|footway)$/.test(tags.highway))) {
       if (tags.tunnel !== 'yes' && tags.location !== 'underground' && !(Number(tags.layer) < 0)) out.lines.push([WIDTHS[tags.highway.replace('_link', '')] ?? 4, tags.service === 'parking_aisle' ? 1 : 0, ...whole])
-    } else if (RUNWAY[tags.aeroway] && !closed) out.lines.push([parseFloat(tags.width) || RUNWAY[tags.aeroway], 0, ...whole])
-    else if (closed) {
+    } else if (RUNWAY[tags.aeroway] && !area.length) out.lines.push([parseFloat(tags.width) || RUNWAY[tags.aeroway], 0, ...whole])
+    else if (area.length) {
       const kind = AREAS.find(([, fits]) => fits(tags))?.[0]
-      if (kind) for (const { role, ring } of outlines) if (role === 'outer') (out.areas[kind] ??= []).push(ring)
+      if (kind) for (const [ring] of area) (out.areas[kind] ??= []).push(ring)
     }
   }
   return out
@@ -121,24 +134,42 @@ export function sortOut({ things }, spot) {
 const USUAL = { church: 14, cathedral: 28, mosque: 12, temple: 14, hotel: 13, apartments: 14, office: 18, commercial: 14, retail: 8, industrial: 9, warehouse: 9, hangar: 14, stadium: 32, grandstand: 12, garage: 2.8, garages: 2.8, shed: 2.6, hut: 2.8, roof: 4, greenhouse: 3, barn: 7, farm_auxiliary: 5, house: 7, detached: 7.5, terrace: 8.5, bungalow: 4.2, cabin: 4.5 }
 const FLAT = /^(flat|)$/
 const SLENDER = /tower|minaret|chimney|apartments|residential|office|commercial|hotel|church|cathedral|mosque|chapel/
-/** `side` is how wide the building is. A height that would make a pillar of a plain building was meant for something else near it. */
+/** One great room, or a roof over nothing, is as high as it says however few its floors. */
+const HALL = /^(church|cathedral|mosque|temple|stadium|hangar|roof|warehouse|industrial|train_station|sports_hall)$/
+const metresIn = (text) => parseFloat(text) * (/^\s*[\d.]+\s*('|ft|feet)/.test(text) ? 0.3048 : 1)
+/** Something tall without a floor, such as the arch over Wembley. As a block it would be a wall. */
+const isArch = (tags) => parseFloat(tags['building:levels']) === 0 && metresIn(tags.height) > 20
+const storeyed = (storeys) => storeys * 3.1 + 0.6
+
+/** What a list of places says of its main building: `{ metres }` or `{ storeys }`, from somewhere better than the map. */
+export function heightTold({ metres, storeys }) {
+  const ridge = metres ?? storeyed(storeys)
+  return { ridge, eaves: ridge, guess: 0 }
+}
+
+/**
+ * `side` is how wide the building is. A height that would make a pillar of a plain building was meant for something else near it. One
+ * far beyond its storeys is that of its tower or its dome, so the rest is reckoned from the storeys, which are high ones in such houses.
+ */
 export function heightOf(tags, usual = 7, side = Infinity) {
-  const told = parseFloat(tags.height)
+  const told = metresIn(tags.height)
   const storeys = parseFloat(tags['building:levels'])
   const likely = told <= 20 || told < side * 3 || SLENDER.test(tags.building)
-  const known = told > 1.5 && told < 900 && likely ? told : storeys > 0 && storeys < 200 ? storeys * 3.1 + 0.6 : 0
+  if (storeys > 0 && told > storeys * 7.5 + 6 && told < 900 && !HALL.test(tags.building) && !/^(conference_centre|theatre)$/.test(tags.amenity)) {
+    return { ridge: storeys * 4.5, eaves: storeys * 4.5, guess: 1 }
+  }
+  const known = told > 1.5 && told < 900 && likely ? told : storeys > 0 && storeys < 200 ? storeyed(storeys) : 0
   const ridge = known || USUAL[tags.building] || usual
   const pitched = tags['roof:shape'] ? !FLAT.test(tags['roof:shape']) : ridge < 12
   return { ridge, eaves: pitched ? ridge * 0.68 : ridge, guess: known ? 0 : 1 }
 }
 
 /** What a nearest map was drawn from, for anybody who asks, as OpenStreetMap's licence says. The things near a private home are left out, as they are on the map. */
-export function offered({ read, things }, clear = () => true) {
+export function offered({ read, things }, homes = []) {
   const at = ([lat, lng]) => [Number(lng.toFixed(6)), Number(lat.toFixed(6))]
   const shape = ({ line, rings }) => {
     if (rings) return { type: 'MultiLineString', coordinates: rings.map(({ ring }) => ring.map(at)) }
     return line.length > 1 ? { type: 'LineString', coordinates: line.map(at) } : { type: 'Point', coordinates: at(line[0]) }
   }
-  const kept = things.filter(({ line, rings }) => (line ?? rings.flatMap(({ ring }) => ring)).every(([lat, lng]) => clear(lat, lng)))
-  return { type: 'FeatureCollection', attribution: 'Map data © OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright', read, features: kept.filter(({ line, rings }) => line?.length || rings?.length).map((thing) => ({ type: 'Feature', id: thing.id, properties: thing.tags, geometry: shape(thing) })) }
+  return { type: 'FeatureCollection', attribution: 'Map data © OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright', read, features: thingsClear(things, homes).filter(({ line, rings }) => line?.length || rings?.length).map((thing) => ({ type: 'Feature', id: thing.id, properties: thing.tags, geometry: shape(thing) })) }
 }
