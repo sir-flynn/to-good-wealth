@@ -15,6 +15,9 @@ import { GROUNDS, court, garden } from '../recipes/yard'
 import type { Style } from '../styles'
 import { TALLEST, type Rank } from '../weights'
 
+/** The most storeys a house has, so that a tower never stands alone in a hamlet. */
+const STOREYS: Record<Rank, number> = { hamlet: 3, town: 4, city: 5, metropolis: 6 }
+
 export interface Place { lot: Lot; style: Style; colour: string; rank: Rank }
 
 /** Storeys that neighbours gain, and how much more closely they stand, as the whole town grows. */
@@ -88,6 +91,8 @@ function crown(bag: Bag, body: Body, r: Dice, high: boolean) {
 export function drawBlock(bag: Bag, block: Block, { lot, style, colour, rank }: Place) {
   const r = dice(block.look)
   const { wide, foot } = lot
+  // boats are laid up by the water: further up the hill the same ground is an allotment or a meadow
+  const ground = block.ground === 'boatyard' && lot.high > 3 ? (block.look % 2 < 1 ? 'allotment' : 'meadow') : block.ground
   bag.at(lot.at[0], lot.high, lot.at[1], lot.turn, () => {
     const { buildings } = block
     const rise = RISE[rank]
@@ -100,7 +105,7 @@ export function drawBlock(bag: Bag, block: Block, { lot, style, colour, rank }: 
       const row = rise ? Math.min(wide * 0.58, style.front * (1 + rise)) : 0
       if (row) neighbours(bag, r, lot, { style, x0: end < 0 ? -wide / 2 : wide / 2 - row, x1: end < 0 ? -wide / 2 + row : wide / 2, floors: (style.low ? 1 : 2) + rise, deep: 6.6, foot, party: [false, false], shops: 0.3, colour })
       const own = row ? row + 0.3 : 0
-      return bag.at(0, 0, -lot.bow, 0, () => GROUNDS[block.ground](bag, { x0: -wide / 2 + 0.2 + (end < 0 ? own : 0), x1: wide / 2 - 0.2 - (end > 0 ? own : 0), z0: -deep + 0.2, z1: -0.2, r, style }))
+      return bag.at(0, 0, -lot.bow, 0, () => GROUNDS[ground](bag, { x0: -wide / 2 + 0.2 + (end < 0 ? own : 0), x1: wide / 2 - 0.2 - (end > 0 ? own : 0), z0: -deep + 0.2, z1: -0.2, r, style }))
     }
     const weight = Math.min(6, block.weight + rise)
 
@@ -123,7 +128,7 @@ export function drawBlock(bag: Bag, block: Block, { lot, style, colour, rank }: 
       const size = Math.min(1, own / least)
       const party = [filled && weight >= 3 && end > 0 && i === 0, filled && weight >= 3 && end < 0 && i === buildings.length - 1] as const
       const stand: Stand = {
-        r: dice(building.look), style, colour, wide: own / size, deep: (deep - back) / size, foot, building, party,
+        r: dice(building.look), style, colour, wide: own / size, deep: (deep - back) / size, foot, building, party, most: STOREYS[rank],
         taller: Math.min(3, building.level + (weight >= 4 && !good ? 1 : 0) + (block.weight >= 6 ? 1 : 0)),
       }
       onFront(bag, middle, lot, () => {

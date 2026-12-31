@@ -101,7 +101,7 @@ export const terraceRow: Draw = (bag, stand, says) => {
   const like = style.house(r)
   for (let i = 0; i < n; i++) {
     const own = style.house(r)
-    const floors = Math.min(MOST_FLOORS, Math.max(2, like.floors) + taller + (r.chance(0.35) ? 1 : 0))
+    const floors = Math.min(stand.most ?? MOST_FLOORS, Math.max(2, like.floors) + taller + (r.chance(0.35) ? 1 : 0))
     let size = { eaves: 0, top: 0 }
     const x = -wide / 2 + each * (i + 0.5)
     bag.at(x, 0, 0, 0, () => {

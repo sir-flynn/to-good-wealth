@@ -20,6 +20,8 @@ export interface Stand {
   building: Pick<Building, 'stage' | 'level' | 'runDown' | 'works' | 'garden'>
   /** Storeys it has gained, by being done up and by the town growing round it. */
   taller: number
+  /** The most storeys it may have where it stands: any number up to the usual limit if left out. */
+  most?: number
   /** Which sides it shares with the house next door: left, right. */
   party: readonly [boolean, boolean]
 }
@@ -64,7 +66,7 @@ export function home(bag: Bag, stand: Stand, says: Says, { x = 0, z = 0, ...more
     ...(says.form ? { form: says.form } : {}), ...says.house, ...more,
     deep: Math.min(deep, more.deep ?? says.house?.deep ?? usual.deep),
   }
-  made.floors = Math.min(MOST_FLOORS, (more.floors ?? says.floors ?? says.house?.floors ?? usual.floors) + taller)
+  made.floors = Math.min(stand.most ?? MOST_FLOORS, (more.floors ?? says.floors ?? says.house?.floors ?? usual.floors) + taller)
   if (building.runDown) made.boxes = 0
   let size = { eaves: 0, top: 0 }
   bag.at(x, 0, z, 0, () => { size = house(bag, made, r) })

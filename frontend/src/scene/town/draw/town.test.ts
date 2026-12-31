@@ -94,6 +94,22 @@ describe('one block', () => {
   it('is somewhere looked after when nothing stands on it', () => {
     for (const ground of ['orchard', 'meadow', 'allotment', 'boatyard'] as const) expect(drawn(block(0, null, ground)).triangles, ground).toBeGreaterThan(150)
   })
+  it('keeps a tall house low while the place is small', () => {
+    const tall = describeTown(3, 'market', { goodLife: false, children: 0, stakes: [], holdings: [holding(0, 'Top-floor flat')] }).blocks[0].buildings
+    const top = (rank: 'hamlet' | 'metropolis') => {
+      const bag = new Bag(0.5)
+      drawBlock(bag, { ...block(1, {}), buildings: tall }, { ...place, rank })
+      return Math.max(...bag.positions.filter((_, i) => i % 3 === 1))
+    }
+    expect(top('hamlet')).toBeLessThan(TALLEST.hamlet + 2)
+    expect(top('metropolis')).toBeGreaterThan(top('hamlet') + 5)
+  })
+  it('lays boats up by the water and not on the hill', () => {
+    const at = (high: number) => { const bag = new Bag(0.5); drawBlock(bag, block(0, null, 'boatyard'), { ...place, rank: 'hamlet', lot: { ...lot, high } }); return bag.triangles }
+    const other = (ground: Block['ground']) => { const bag = new Bag(0.5); drawBlock(bag, block(0, null, ground), { ...place, rank: 'hamlet', lot: { ...lot, high: 6 } }); return bag.triangles }
+    expect([other('allotment'), other('meadow')]).toContain(at(6))
+    expect(at(1)).not.toBe(at(6))
+  })
   it('fills with neighbours as it grows, never emptying', () => {
     const steps = [1, 2, 3, 4, 5].map((weight) => walls(drawn(block(weight, {}))))
     expect(steps[1]).toBeGreaterThan(steps[0])
