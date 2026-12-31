@@ -1,0 +1,10 @@
+.night {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  line-height: 1.45;
+}
+
+.night h2 {
+  font-size: 24px;
+}

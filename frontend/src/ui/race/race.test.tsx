@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it, vi } from 'vitest'
-import type { GameState, Player } from '../../net/protocol'
+import type { GameState, Mine, Player } from '../../net/protocol'
+import { useGame } from '../../net/store'
 import { holding, player, race, score, state } from '../logic/testState'
 import { WatchStage } from '../turn/WatchStage'
 import { ActionPanel } from '../turn/ActionPanel'
@@ -21,6 +22,15 @@ it('has a sheet with where all the points came from, and what the next ones need
   const me = player()
   const sheet = words(<RaceDialog state={table(me)} me={me} onClose={() => {}} />)
   for (const part of ['The race', 'The first to 75 calls the last lap', '1st Bea 15 Freedom 10 Business and property 5', '2nd Marlowe (you) 0 No points yet.', 'Striped points can still be lost.', 'Where your next points are 10 Leave The Grind.']) expect(sheet).toContain(part)
+})
+
+it('lists only for its owner what may come out, without a figure', () => {
+  const me = player()
+  const sheet = () => words(<RaceDialog state={table(me)} me={me} onClose={() => {}} />)
+  expect(sheet()).not.toContain('What may come out')
+  Object.assign(useGame.getInitialState(), { mine: { secrets: [{ kind: 'scheme', title: 'A quiet island' }] } as Mine })
+  expect(sheet()).toContain('Only you can see this. Each of these may cost you points at the end. You joined: A quiet island')
+  Object.assign(useGame.getInitialState(), { mine: null })
 })
 
 it('shows the podium in that sheet while the table plays on', () => {

@@ -156,7 +156,7 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   service would have cost. On leaving The Grind with a ticking engine, the years at the gate pay for the car (`carried.car`, which also ends the story of one that has just stopped ticking). Turns of fame do not wear it on. Not answering puts it off.
 - **The Ministry of Brown Envelopes**: tax comes off wages before anybody sees them (`tax`), and nobody takes it off the rest. The Ministry does that, by letter. It is dry, exact and never a villain. Every figure
   below that is a real one is in backend/internal/game/content/tax_facts.json, with its page on GOV.UK and the day it was checked.
-  - The first letter comes at the start of a turn once a property or business of yours pays you. It costs nothing, and opens the file (`ministry`).
+  - The first letter comes at the start of a turn once a property or business of yours pays you, but never in the first round: with the running start, whoever went first would otherwise open with one. It costs nothing, and opens the file (`ministry`).
   - Each payday adds what your properties and businesses paid to `untaxed`. The first £1,000 between two returns is free, and the rest is taxed at 20%, or 40% for a GP or an airline pilot. That is `toCome`. It never counts
     against leaving The Grind. Dividends, and what a sale makes there, are not taxed. What a sale makes in The Good Life is: see Tax out here.
   - `setAside` (option 1 on, 0 off; on your own turn, roll or card phase) moves what the tax still needs from each payday into `pot`, never more than the payday left. A pot can only pay tax.
@@ -747,6 +747,15 @@ them straight to the final count (`skip`).
 `race.worth` (what leaving The Grind, each rung and each step of a name bring) and each score's `dreamWorth` say what there is to earn, so that the interface never keeps a copy of it. Each score has what somebody's things pay each payday (`pays`) and what
 work they have paid for will add (`coming`). `race.second` is set while somebody is on their second turn of a round. `closing.firstId` and each score's `dreamTurn` keep who was first after players have left.
 
+**The pace of the table** (`race.minutes`): once five whole rounds have been played, the server knows how long a round takes at this table, and says how many minutes are left if the race takes as many rounds as the middle one of many (`race.rounds`). It
+counts neither pauses nor time with nobody there, and is missing once the last lap is called, or when a game has gone on for longer than that. In the logs the server also adds up how long people's own turns take, without a name or a game, so that the guess in the lobby can be put right.
+
+**What may come out** (`mine.secrets`): everybody has a list, which only they can see, of whatever may cost them points at the end: what they have not declared, every arrangement they joined and every public answer that could come back. It never says how
+likely that is or how much it would cost, and it has everything of the kind on it, so nothing can be told from what is there. It is gone once the game is over.
+
+**Two questions** after a game, for whoever makes it: "When did you know who would win?" and "What were you about to do next?" (`tellUs`). Each person may answer each once, by choosing from a few answers. Nobody else is told, and the server counts only how
+many chose which.
+
 **On the page**, from the first turn to the last, everybody's points, the flag and what a player's next points need are always in view. That line opens the whole race: where all the points came from, which of them can still be lost, and everything that
 would bring this player more. On a last turn it lists what their cash can still pay for and what each thing brings, alone or together.
 The wide world and a contract abroad each have a line beneath it while they last. On a phone on its side, or a short one, those two give way to a long card and come back after it.
@@ -768,6 +777,9 @@ always shows. A verdict, an event in the papers that is coming or has just arriv
 - **Pausing**: anybody may ask, and the game pauses once everybody connected has agreed. Nothing moves and no clock runs until somebody resumes it, which anybody may do, or for 30 minutes at most.
 - **Dropping out**: the table waits up to 2 minutes 30 seconds in all, while anybody is there to wait, for a player who loses their connection, then 20 seconds each time they drop again. Everybody sees
   the wait counting down. After that the server makes their moves, which never spend by choice, until they are back.
+- **Going to bed** (`goToBed`): somebody who has to go while others play on. It is dropping out on purpose, so nobody waits for them (`asleep`), and the table is told. Their place is kept, they are not asked to vote, and coming back is the same. The page
+  offers it only while somebody else is there, because a table with nobody at it stops, and closes after ten minutes. Pausing is for when everybody goes.
+- **The clock for a turn** is 3 minutes, or 90 seconds with four or more people at the table. Bots do not count.
 - **Coming back**: `missed` holds the turns taken for them, the offers passed on for them by name, the tax sent for them, their cash before and after, and the three biggest reasons it changed (`reasons`, added up by what each was for). It stays until they next roll.
 - **Cash**: `cashMoves` holds the last eight changes to each player's cash, each with its reason. `toward` marks an insurance claim or a forced loan
   that went straight to the cost after it, so the two can be shown as one change.

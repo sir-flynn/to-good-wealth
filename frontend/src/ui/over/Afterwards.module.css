@@ -1,0 +1,19 @@
+.asked {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 14px;
+  background: var(--plum);
+}
+
+.answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.answer {
+  min-height: 44px;
+  padding-inline: 14px;
+  font-size: 15px;
+}

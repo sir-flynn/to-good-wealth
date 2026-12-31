@@ -33,6 +33,18 @@
   flex: none;
 }
 
+/* Words fade out where there are more of them to scroll to. The podium can fill a small phone, and nothing else would say that there is a list below it. */
+.detail[data-more]::after {
+  content: '';
+  position: sticky;
+  bottom: -3px;
+  flex: none;
+  height: 44px;
+  margin-top: -58px;
+  background: linear-gradient(transparent, var(--dusk));
+  pointer-events: none;
+}
+
 .detail h1 {
   font-size: 30px;
 }

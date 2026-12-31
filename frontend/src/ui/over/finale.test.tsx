@@ -9,6 +9,7 @@ import { player, state } from '../logic/testState'
 import { CarryOn } from './CarryOn'
 import { Finale } from './Finale'
 import { FinaleContent } from './FinaleContent'
+import { FinalStandings } from './FinalStandings'
 import { Podium } from './Podium'
 import { usePages } from './usePages'
 import { WinScreen } from './WinScreen'
@@ -107,6 +108,12 @@ describe('the podium', () => {
     expect(page).toContain('You')
     expect(page).not.toMatch(/Bea|Cal/)
     expect(page).toContain('first, not known yet')
+  })
+  it('says who is a bot, there and in the standings', () => {
+    const now = { ...over(), players: [me, { ...bea, bot: true }] }
+    expect(words(<Podium state={now} myId="me" />)).toContain('Bea (bot)')
+    expect(words(<FinalStandings state={now} myId="me" />)).toMatch(/Marlowe \(you\) 25/)
+    expect(words(<FinalStandings state={now} myId="me" />)).toContain('Bea (bot)')
   })
   it('lets two share the highest step', () => {
     expect(on([['bea', 1], ['me', 1], ['cal', 3]])).not.toContain('second')

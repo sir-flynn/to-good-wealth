@@ -75,8 +75,9 @@ export function PrivacyPage() {
 
       <h2>Our logs</h2>
       <p>
-        The server’s logs record how many games and connections are open, how many were refused, and any faults. They hold no
-        nicknames or IP addresses, and are kept for 30 days.
+        The server’s logs record how many games and connections are open, how many were refused, how many turns people took and how
+        long those took in all, how many people chose each answer to the two questions after a game, and any faults. They are only
+        numbers: nothing says who or which game. They hold no nicknames or IP addresses, and are kept for 30 days.
       </p>
 
       <h2>Questions and requests</h2>
@@ -88,7 +89,7 @@ export function PrivacyPage() {
       </p>
 
       <a className={`button button-primary ${styles.back}`} href={gameLink()}>Back to the game</a>
-      <p className={styles.updated}>Last changed on 29 December 2026.</p>
+      <p className={styles.updated}>Last changed on 31 December 2026.</p>
     </main>
   )
 }

@@ -659,3 +659,21 @@ test('letters arrive when they are asked for, stay through other news, and never
   FakeWebSocket.latest.deliver({ ...joined, playerId: 'p2' })
   expect(tab.game().letters).toBeNull()
 })
+
+test('going to bed keeps the seat, and getting up takes it again', async () => {
+  const tab = await seatedTab()
+  tab.game().send({ type: 'goToBed' })
+  expect(FakeWebSocket.latest.sent.at(-1)).toEqual({ type: 'goToBed' })
+  FakeWebSocket.latest.drop(4005)
+  await settle()
+  expect(tab.game()).toMatchObject({ status: 'idle', bed: 'ABCDE', state: null, error: null })
+  await vi.advanceTimersByTimeAsync(60_000)
+  expect(FakeWebSocket.all).toHaveLength(1) // nobody is woken
+
+  tab.game().send({ type: 'rejoin', code: 'ABCDE', token: '' })
+  await settle()
+  FakeWebSocket.latest.accept()
+  expect(FakeWebSocket.latest.sent).toEqual([rejoin])
+  FakeWebSocket.latest.deliver(joined)
+  expect(tab.game()).toMatchObject({ status: 'open', bed: null })
+})
