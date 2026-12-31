@@ -40,7 +40,7 @@ export const leather = finish('#8a5438', 0.6)
 export const duck = finish('#e8c02e', 0.45)
 export const fruit = [finish('#c98a33', 0.5), finish('#a9573f', 0.5), finish('#8f9a4a', 0.5)]
 export const spines = [clay, ochre, bottle, ink, ivory, aubergine, leather, linen, plasterDeep, dark].map((cloth) => ({ ...cloth, roughness: 0.8 }))
-export const leafDeep = finish('#4f6350', 0.7, { pattern: PATTERN.leaf })
+export const leafDeep = finish('#64805f', 0.7, { pattern: PATTERN.leaf })
 export const soil = finish('#3b2c2c', 0.98)
 export const petal = finish('#d9a9a0', 0.8)
 
@@ -60,3 +60,6 @@ export function shifted(from: Finish, by: number): Finish {
 }
 /** The slabs outside, as they are in palette.ts, for light that is worked out rather than cast. */
 export const terrace = finish('#c0aabd', 0.6, { pattern: PATTERN.paving })
+export const joint = finish('#6d5870', 0.9)
+/** What a looking-glass shows of a lit room, as nothing here is really mirrored. */
+export const mirror = finish('#cdb8ac', 0.12)

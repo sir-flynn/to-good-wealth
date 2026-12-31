@@ -1,5 +1,6 @@
-import { type IUniform, Matrix4, type MeshStandardMaterial, ShaderChunk, Vector3, Vector4 } from 'three'
+import { type IUniform, Matrix4, type MeshStandardMaterial, Vector3, Vector4 } from 'three'
 import type { Preset } from '../../../settings/quality'
+import { WITHOUT_LAMPS } from '../../materials/glass'
 import { createSolidMaterial, waterTime } from '../../materials/solid'
 import { MOST_LIGHT, ZONE_STEPS } from './bake'
 import { ROOMS } from './rooms'
@@ -17,7 +18,7 @@ attribute vec4 light;
 attribute vec4 place;
 uniform float uRooms[${ROOMS.length}];
 varying vec4 vLamplight;
-varying vec2 vRoom;
+varying vec3 vRoom;
 `
 const VERTEX_BODY = /* glsl */ `
 vSurface = vec4(surface.xy / 255., surface.z / 50., surface.w);
@@ -27,14 +28,15 @@ vSurface = vec4(surface.xy / 255., surface.z / 50., surface.w);
   float power = mix(uRooms[from], uRooms[min(from + 1, ${ROOMS.length - 1})], fract(room));
   float fire = place.y / 255.;
   vLamplight = vec4(light.rgb * light.rgb * ${MOST_LIGHT.toFixed(1)} * power, light.a);
-  vRoom = vec2(power, fire * fire * ${MOST_LIGHT.toFixed(1)});
+  vRoom = vec3(power, fire * fire * ${MOST_LIGHT.toFixed(1)}, place.w / 255.);
   vPolish = place.z / 255.;
 }
 `
 
 const FRAGMENT_HEAD = /* glsl */ `
+const float GAIN = 2.1;
 varying vec4 vLamplight;
-varying vec2 vRoom;
+varying vec3 vRoom;
 varying float vPolish;
 uniform float uFire;
 #ifdef POLISHED
@@ -62,21 +64,22 @@ float glinting() {
 const LAMPLIGHT = /* glsl */ `
 {
   float flicker = 1. + .1 * sin(uTime * 7.3 + vLocal.x * 3.) * sin(uTime * 3.1) + .06 * sin(uTime * 12.7 + vLocal.z * 5.);
-  totalEmissiveRadiance += diffuseColor.rgb * (vLamplight.rgb + vec3(1., .34, .08) * vRoom.y * uFire * flicker);
+  if (pattern != 3) totalEmissiveRadiance += diffuseColor.rgb * (vLamplight.rgb * GAIN + vec3(1., .34, .08) * vRoom.y * uFire * flicker);
   #ifdef POLISHED
     if (vPolish > 0.) totalEmissiveRadiance += vec3(1., .6, .3) * glinting() * vPolish * .55;
   #endif
 }
 `
 
-/** The sky and the sun reach a room only through its glass. */
+/** The sky and the sun reach a room only through its glass. An eye that has got used to the lamps sees less of the dusk behind them. */
 const DAYLIGHT = /* glsl */ `
-{
+if (pattern != 3) {
   float day = vLamplight.a;
   float reached = smoothstep(.02, .42, day);
-  reflectedLight.directDiffuse *= mix(.1, 1., reached);
+  float used = mix(1., .42, uFire * vRoom.z);
+  reflectedLight.directDiffuse *= mix(.1, 1., reached) * used;
   reflectedLight.directSpecular *= reached;
-  reflectedLight.indirectDiffuse *= min(1., .1 + day * 1.25);
+  reflectedLight.indirectDiffuse *= min(1., .1 + day * 1.25) * used;
   reflectedLight.indirectSpecular *= min(1., day * 1.3);
 }
 `
@@ -90,9 +93,6 @@ export interface RoomsMaterial {
   /** Where the camera is, as the house sees it. */
   eye: IUniform<Vector3>
 }
-
-/** The live lights by the glass spread the glow of the rooms to the terrace round them. The rooms themselves have light of their own already. */
-const UNLIT = ShaderChunk.lights_fragment_begin.replace('( NUM_POINT_LIGHTS > 0 ) && defined( RE_Direct )', '0')
 
 /** The material of every model, for a sculpture that knows the light that falls on it. */
 export function createRoomsMaterial({ detail, surface }: Pick<Preset, 'detail' | 'surface'>, polished: boolean): RoomsMaterial {
@@ -114,7 +114,7 @@ export function createRoomsMaterial({ detail, surface }: Pick<Preset, 'detail' |
     shader.fragmentShader = shader.fragmentShader
       .replace('void main() {', `${FRAGMENT_HEAD}\nvoid main() {`)
       .replace('* vSurface.z * uLamps;', `* vSurface.z * vRoom.x;\n${LAMPLIGHT}`)
-      .replace('#include <lights_fragment_begin>', UNLIT)
+      .replace('#include <lights_fragment_begin>', WITHOUT_LAMPS) // the rooms have light of their own already
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n${DAYLIGHT}`)
   }
   const update = material.onBeforeRender

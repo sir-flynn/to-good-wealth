@@ -3,7 +3,7 @@ import type { Finish } from '../../sculpt/finish'
 import * as P from '../../sculpt/palette'
 import { seeded } from '../../sculpt/random'
 import { grassTuft, olive, rosette } from '../../kit/plants/garden'
-import { cushion as pillowCloth, gravel, pool } from '../finishes'
+import { cushion as pillowCloth, gravel } from '../finishes'
 import * as F from './finishes'
 import { slats } from './ground'
 import { times, WARM } from './pieces/lamps'
@@ -12,7 +12,6 @@ import { bowl, mug, pile, vase } from './pieces/things'
 import type { Setting } from './setting'
 
 const PAVING = 0.363
-const WATER = 0.3015
 
 /** The masses of the house, which keep light from the terrace. */
 function masses(r: Setting): void {
@@ -63,7 +62,7 @@ function sunDeck(r: Setting): void {
     }, F.ivory, true)
     for (let side = 0; side < 4; side++) r.inside(0, 0, 0, () => r.cloth(12, 1, (u, v) => new Vector3((u - 0.5) * 2 * half, 1.98 - 0.03 * Math.min(1, Math.abs(1 - Math.abs(u * 2 - 1)) * 2) - 0.1 * (1 - v), half), F.ivory), side * Math.PI / 2)
     if (r.fine) for (const [x, z] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) r.rod([0, 2.1, 0], [x * half * 0.98, 1.955, z * half * 0.98], 0.01, F.honeyPlain)
-    r.shade([-half, half], [2, 2.1], [-half, half])
+    r.shade([-half, half], [1.8, 1.84], [-half, half])
   })
   for (const [x, z] of [[2.3, -0.62], [2.63, -0.7]]) r.put(x, PAVING, z, () => {
     r.drum([0, 0, 0], 0.17, 0.2, 0.36, F.hearthStone, 18, true)
@@ -149,31 +148,10 @@ function outdoorDining(r: Setting): void {
   })
 }
 
-/** What lies under the water: broad steps at the shallow end, and lights in the walls. The water above it is one surface, so it is drawn upon that, moving as it does. */
-function underWater(r: Setting): void {
-  const pale: Finish = { ...pool, colour: F.shifted(pool, 0.55).colour, glow: 0.5 }
-  const paler: Finish = { ...pool, colour: F.shifted(pool, 0.85).colour, glow: 0.62 }
-  const step = (x0: number, x1: number, tone: Finish, lift: number) => r.panel([x0, WATER + lift, -0.12], [x1 - x0, 0, 0], [0, 0, -1.56], tone, 0.4)
-  step(-0.86, -0.62, pale, 0)
-  step(-0.62, -0.36, paler, 0.0006)
-  // each light is a soft fan across the water from the wall it is in
-  const rings = r.soft ? 6 : 3
-  const around = r.soft ? 14 : 7
-  for (const x of [-5.2, -4.1, -3.0, -1.9]) r.add((s) => {
-    const up = new Vector3(0, 1, 0)
-    const grid = Array.from({ length: rings + 1 }, (_, i) => Array.from({ length: around + 1 }, (_, k) => {
-      const [far, angle] = [i / rings, (k / around) * Math.PI]
-      const fade = (1 - far) ** 2 * (0.25 + 0.75 * Math.sin(angle))
-      const tone = { ...pool, colour: pool.colour.clone().lerp(LIT, fade * 0.8) }
-      return s.vertex(new Vector3(x + Math.cos(angle) * far * 0.5, WATER + 0.0012, -1.735 + Math.sin(angle) * far * 1.25), up, tone, pool.glow + fade * 1.5)
-    }))
-    for (let i = 0; i < rings; i++) for (let k = 0; k < around; k++) s.quad(grid[i][k], grid[i][k + 1], grid[i + 1][k + 1], grid[i + 1][k])
-  })
-  if (!r.soft) return
-  // a rail to hold on to
-  for (const z of [-1.5, -1.36]) r.tube([[-0.18, 0.36, z, 0.007], [-0.19, 0.56, z, 0.007], [-0.28, 0.61, z, 0.007], [-0.42, 0.5, z, 0.007], [-0.5, 0.3, z, 0.007]], 12, 5, F.steel)
+/** A rail to hold on to at the steps of the pool. */
+function poolRail(r: Setting): void {
+  if (r.soft) for (const z of [-1.5, -1.36]) r.tube([[-0.18, 0.36, z, 0.007], [-0.19, 0.56, z, 0.007], [-0.28, 0.61, z, 0.007], [-0.42, 0.5, z, 0.007], [-0.5, 0.3, z, 0.007]], 12, 5, F.steel)
 }
-const LIT = F.shifted(F.poolLight, -0.25).colour
 
 function pots(r: Setting): void {
   const planted = (x: number, z: number, tall: number, pot: Finish, grow: (s: Parameters<Parameters<Setting['add']>[0]>[0], top: number) => void) => r.put(x, PAVING, z, () => {
@@ -182,10 +160,10 @@ function pots(r: Setting): void {
     r.add((s) => grow(s, tall * 0.92))
   })
   const random = seeded(23)
-  planted(1.28, -1.55, 0.55, F.clay, (s, top) => olive(s, new Vector3(0, top, 0), 1.7, r.fine ? 190 : r.soft ? 100 : 24, random))
+  planted(5.42, -1.62, 0.6, F.clay, (s, top) => olive(s, new Vector3(0, top, 0), 1.7, r.fine ? 260 : r.soft ? 140 : 30, random))
   planted(3.95, -1.62, 0.42, F.bronze, (s, top) => grassTuft(s, new Vector3(0, top, 0), 0.7, r.soft ? 26 : 8, random))
   planted(-5.75, -2.3, 0.5, F.clay, (s, top) => rosette(s, new Vector3(0, top, 0), 0.6, r.soft ? 26 : 12))
-  planted(5.42, -1.62, 0.6, F.clay, (s, top) => grassTuft(s, new Vector3(0, top, 0), 0.8, r.soft ? 28 : 8, random))
+  planted(1.24, -1.66, 0.42, F.clay, (s, top) => rosette(s, new Vector3(0, top, 0), 0.52, r.soft ? 26 : 12))
   if (r.soft) planted(4.13, -1.72, 0.28, F.clay, (s, top) => rosette(s, new Vector3(0, top, 0), 0.32, 18))
 }
 
@@ -195,14 +173,18 @@ function spill(r: Setting): void {
   for (const x of [3.4, 4.3, 5.2]) r.lamp([x, 1.05, -2.4], times(WARM.work, 0.09), { size: 0.3 })
   // paving in the shade of the house, over the plainer slabs, in pieces fine enough for the light to fall away across them
   const cell = r.soft ? 0.12 : 0.24
-  for (const [x0, x1, z0, z1] of [[-2.58, 1.02, -2.33, -1.9], [1.06, 5.6, -1.72, -0.36], [2.76, 5.72, -2.1, -1.74]]) r.panel([x0, PAVING + 0.001, z1], [x1 - x0, 0, 0], [0, 0, z0 - z1], F.terrace, cell)
+  for (const [x0, x1, z0, z1] of [[-2.58, 5.74, -2.33, -1.9], [1.06, 5.52, -1.9, -0.36]]) r.panel([x0, PAVING + 0.001, z1], [x1 - x0, 0, 0], [0, 0, z0 - z1], F.terrace, cell)
+  if (r.soft) {
+    for (let x = -1.86; x < 5.7; x += 0.72) r.panel([x, PAVING + 0.0016, x > 1.06 ? -0.36 : -1.9], [0.008, 0, 0], [0, 0, x > 1.06 ? -1.97 : -0.43], F.joint, 0.3)
+    for (const z of [-1.05, -1.72]) r.panel([1.06, PAVING + 0.0017, z], [4.46, 0, 0], [0, 0, -0.008], F.joint, 0.3)
+  }
 }
 
 /** Frames with a real depth, two doors slid half open, gutters, drips, joints and corners. */
 function building(r: Setting): void {
   const frame = (x0: number, x1: number, bays: number, y0: number, y1: number, z: number, open: number | null) => {
     const wide = (x1 - x0) / bays
-    for (const y of [y0, y1 - 0.022]) r.box([x0, x1], [y, y + 0.022], [z - 0.045, z + 0.045], F.bronze, { bevel: r.fine ? 0.004 : 0, shade: false })
+    for (const y of [y0, y1 - 0.046]) r.box([x0, x1], [y, y + (y === y0 ? 0.022 : 0.046)], [z - 0.045, z + 0.045], F.bronze, { bevel: r.fine ? 0.004 : 0, shade: false })
     if (!r.soft) return
     for (let i = 0; i <= bays; i++) r.box([x0 + i * wide - 0.012, x0 + i * wide + 0.012], [y0, y1], [z - 0.045, z + 0.032], F.bronze, { bevel: r.fine ? 0.004 : 0, shade: false })
     // each pane has a slim frame of its own
@@ -224,20 +206,12 @@ function building(r: Setting): void {
 
   // gutters along the eaves, and a drip under each edge
   if (r.soft) {
-    r.box([-6.15, 2.35], [2.655, 2.688], [-0.735, -0.715], F.bronze, { bevel: 0, shade: false })
-    r.box([-6.165, -6.145], [2.655, 2.688], [-4.9, -0.715], F.bronze, { bevel: 0, shade: false })
-    r.box([2.72, 6.5], [1.517, 1.548], [-1.262, -1.242], F.bronze, { bevel: 0, shade: false })
-    r.box([6.495, 6.515], [1.517, 1.548], [-4.9, -1.242], F.bronze, { bevel: 0, shade: false })
+    for (const [x, y, z] of [[[-6.158, 2.35], [2.672, 2.686], [-0.724, -0.712]], [[-6.158, -6.146], [2.672, 2.686], [-4.9, -0.712]], [[2.72, 6.508], [1.532, 1.546], [-1.254, -1.242]], [[6.496, 6.508], [1.532, 1.546], [-4.9, -1.242]]] as const) r.box(x, y, z, P.bladeStone, { bevel: 0, shade: false })
     r.box([-6.1, 2.33], [2.528, 2.54], [-0.752, -0.742], F.bronze, { bevel: 0, shade: false })
     r.box([-5.66, 2.33], [1.388, 1.4], [-1.182, -1.172], F.bronze, { bevel: 0, shade: false })
     r.box([2.74, 6.46], [1.388, 1.4], [-1.282, -1.272], F.bronze, { bevel: 0, shade: false })
-    // posts of the balcony rail, and rain chains at two corners
+    // posts of the balcony rail
     for (let x = -5.58; x < 2.25; x += 0.8) r.box([x, x + 0.01], [1.62, 1.9], [-1.206, -1.194], F.bronze, { bevel: 0, shade: false })
-    for (const x of [-6.1, 6.44]) {
-      const [top, z] = x < 0 ? [2.53, -0.78] : [1.39, -1.31]
-      r.rod([x, 0.36, z], [x, top, z], 0.004, F.bronze)
-      if (r.fine) for (let y = 0.4; y < top; y += 0.075) r.turned([x, y, z], [[0.005, 0], [0.014, 0.022], [0.012, 0.022]], F.bronze, 8)
-    }
   }
   // the stone of the great wall is laid in courses
   if (r.fine) for (let i = 1; i < 9; i++) {
@@ -261,7 +235,7 @@ export function outdoors(r: Setting): void {
   sunDeck(r)
   fireside(r)
   outdoorDining(r)
-  underWater(r)
+  poolRail(r)
   pots(r)
   building(r)
 }

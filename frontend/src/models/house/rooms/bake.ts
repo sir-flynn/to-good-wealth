@@ -13,7 +13,7 @@ export interface Room {
   bounce: readonly [number, number, number]
 }
 
-/** Four numbers to a point, each from 0 to 255. `light` is the lamplight that reaches it and the daylight; `place` its lamps, the firelight and its polish. */
+/** Four numbers to a point, each from 0 to 255. `light` is the lamplight that reaches it and the daylight; `place` its lamps, the firelight, its polish and whether it is indoors. */
 export interface Baked { light: Uint8Array<ArrayBuffer>; place: Uint8Array<ArrayBuffer> }
 
 export const MOST_LIGHT = 4
@@ -105,6 +105,7 @@ export function bake(geometry: BufferGeometry, { shades, lamps }: Setting, { bou
     const across = Math.max(0, zone(positions[at]))
     place[i * 4] = Math.round(across * ZONE_STEPS)
     place[i * 4 + 1] = squeeze(fire)
+    if (bounds) place[i * 4 + 3] = 255
     place[i * 4 + 2] = Math.round(255 * polish(positions[at + 1], n.y, positions[at + 2]))
   }
   for (let i = 0; i < count; i++) for (let k = 0; k < 3; k++) {

@@ -87,6 +87,6 @@ export function houseShell(solid: Sculptor, glass: Sculptor, detail: Detail): vo
 
   if (!high) return
   // lamps let into the soffits
-  for (const x of [-5, -4.2, -3.4, 0, 1.2]) put([x - 0.03, x + 0.03], [1.38, 1.386], [-1.5, -1.44], P.bulb, { bevel: 0 })
-  for (const x of [3.3, 4.3, 5.3]) put([x - 0.03, x + 0.03], [1.38, 1.386], [-1.6, -1.54], P.bulb, { bevel: 0 })
+  for (const x of [-5, -4.2, -3.4, 0, 1.2]) put([x - 0.012, x + 0.012], [1.38, 1.3855], [-1.482, -1.458], P.bulb, { bevel: 0 })
+  for (const x of [3.3, 4.3, 5.3]) put([x - 0.012, x + 0.012], [1.38, 1.3855], [-1.582, -1.558], P.bulb, { bevel: 0 })
 }

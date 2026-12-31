@@ -1,4 +1,4 @@
-import { MeshStandardMaterial } from 'three'
+import { MeshStandardMaterial, ShaderChunk } from 'three'
 import { wetGlass } from '../../environment/rainwater/wetProp'
 import { wetten } from '../../environment/rainwater/wetten'
 import type { Preset } from '../../settings/quality'
@@ -33,13 +33,16 @@ outgoingLight = (seen * mirrored + diffuseColor.rgb * .05 * tinted + glint * .6)
 #include <opaque_fragment>
 `
 
+/** The live lamps of the house stand close before its glass, where each would be seen as a spark that hangs in the air. */
+export const WITHOUT_LAMPS = ShaderChunk.lights_fragment_begin.replace('( NUM_POINT_LIGHTS > 0 ) && defined( RE_Direct )', '0')
+
 const pane = () => new MeshStandardMaterial({ color: '#cbb6d6', roughness: 0.04, transparent: true, opacity: 0.09, depthWrite: false })
 
 function createClear(): MeshStandardMaterial {
   const glass = pane()
   glass.customProgramCacheKey = () => 'model-glass'
   glass.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', CLEAR)
+    shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_begin>', WITHOUT_LAMPS).replace('#include <opaque_fragment>', CLEAR)
   }
   return glass
 }
@@ -53,6 +56,7 @@ function createMirroring(): MeshStandardMaterial {
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPane = position;')
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vPane;')
+      .replace('#include <lights_fragment_begin>', WITHOUT_LAMPS)
       .replace('#include <normal_fragment_maps>', BENT)
       .replace('#include <opaque_fragment>', MIRRORING)
   }

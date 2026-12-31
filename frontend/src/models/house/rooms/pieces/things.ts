@@ -2,6 +2,7 @@ import { Vector3 } from 'three'
 import type { Finish } from '../../../sculpt/finish'
 import { leaf, limb } from '../../../sculpt/organic'
 import { type Random, seeded } from '../../../sculpt/random'
+import type { Sculptor } from '../../../sculpt/Sculptor'
 import * as F from '../finishes'
 import type { Setting } from '../setting'
 
@@ -97,24 +98,37 @@ export function sprig(r: Setting, [x, y, z]: readonly [number, number, number], 
   })
 }
 
-/** A tall plant with large leaves that fall outwards, in a pot. */
+/** One long leaf that rises, bends and falls: creased along its middle, widest a third of the way. */
+function frond(s: Sculptor, root: Vector3, turn: number, { long, wide, rise }: { long: number; wide: number; rise: number }, steps: number, green: Finish): void {
+  const out = new Vector3(Math.cos(turn), 0, Math.sin(turn))
+  const side = new Vector3(-out.z, 0, out.x)
+  const spine = (t: number) => root.clone().addScaledVector(out, long * (0.12 * t + 0.62 * t * t)).add(new Vector3(0, rise * (1.75 * t - 1.05 * t * t), 0))
+  const rows = Array.from({ length: steps + 1 }, (_, i) => {
+    const t = i / steps
+    const half = wide * 0.5 * Math.sin(Math.PI * Math.min(1, 0.04 + t ** 1.25 * 0.96)) ** 1.15
+    const ahead = spine(Math.min(1, t + 0.05)).sub(spine(Math.max(0, t - 0.05))).normalize()
+    const up = side.clone().cross(ahead).normalize()
+    if (up.y < 0) up.negate()
+    const middle = spine(t)
+    return [-1, 0, 1].map((k) => s.vertex(middle.clone().addScaledVector(side, k * half).addScaledVector(up, Math.abs(k) * half * 0.35), up.clone().addScaledVector(side, -k * 0.35).normalize(), green))
+  })
+  for (let i = 0; i < steps; i++) for (const k of [0, 1]) s.quad(rows[i][k], rows[i][k + 1], rows[i + 1][k + 1], rows[i + 1][k])
+}
+
+/** A tall plant with long leaves that arch outwards, in a pot. */
 export function potted(r: Setting, height: number, pot: Finish, seed: number, leaves = 16): void {
   const random = seeded(seed)
-  const wide = 0.12 + height * 0.06
-  r.turned([0, 0, 0], [[wide * 0.72, 0], [wide, height * 0.2], [wide * 1.04, height * 0.24], [wide * 0.92, height * 0.24], [wide * 0.9, height * 0.21], [0, height * 0.21]], pot, 20)
-  r.shade([-wide * 0.8, wide * 0.8], [0, height * 0.24], [-wide * 0.8, wide * 0.8])
+  const wide = 0.12 + height * 0.05
+  const rim = height * 0.24
+  r.turned([0, 0, 0], [[wide * 0.72, 0], [wide, rim * 0.8], [wide * 1.04, rim], [wide * 0.92, rim], [wide * 0.9, rim * 0.9], [0, rim * 0.9]], pot, 20)
+  r.shade([-wide * 0.8, wide * 0.8], [0, rim], [-wide * 0.8, wide * 0.8])
   r.add((s) => {
     const count = r.soft ? leaves : Math.ceil(leaves / 2)
     for (let i = 0; i < count; i++) {
-      const turn = i * 2.4
-      const out = new Vector3(Math.cos(turn), 0, Math.sin(turn))
-      const high = height * (0.45 + 0.5 * (1 - i / count) + random() * 0.08)
-      const far = height * (0.12 + 0.24 * (i / count) + random() * 0.05)
-      const root = new Vector3(0, height * 0.21, 0)
-      const bend = root.clone().addScaledVector(out, far * 0.45).setY(high)
-      limb(s, root, bend, 0.007, 0.004, 3, F.leafDeep)
-      const tip = bend.clone().addScaledVector(out, height * 0.26).add(new Vector3(0, -height * 0.1, 0))
-      leaf(s, bend, tip, height * 0.15, F.shifted(F.leafDeep, random() * 0.4 - 0.1))
+      const inner = 1 - i / count // the youngest stand up in the middle
+      const turn = i * 2.4 + random() * 0.4
+      const root = new Vector3(Math.cos(turn) * wide * 0.3 * (1 - inner), rim * 0.9, Math.sin(turn) * wide * 0.3 * (1 - inner))
+      frond(s, root, turn, { long: height * (0.28 + 0.34 * (1 - inner)), wide: height * 0.1, rise: height * (0.48 + 0.5 * inner) }, r.fine ? 7 : r.soft ? 5 : 3, F.shifted(F.leafDeep, random() * 0.5 - 0.05))
     }
   })
 }

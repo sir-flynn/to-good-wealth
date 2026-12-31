@@ -299,7 +299,7 @@ function hall(r: Setting): void {
     if (!r.soft) return
     r.within(roundMirror(1.5), () => {
       r.turned([0, 0, 0], [[0, 0.012], [0.38, 0.012], [0.4, 0.022], [0.42, 0.012], [0.42, 0]], F.brass, 32)
-      r.turned([0, 0.0135, 0], [[0, 0], [0.375, 0]], F.steel, 32)
+      r.turned([0, 0.0135, 0], [[0.375, 0], [0, 0]], F.mirror, 32)
     })
     r.close(() => {
       // a tidy pile of post nobody has opened, and one letter that somebody has
@@ -341,6 +341,14 @@ export function kitchen(r: Setting): void {
   r.panel([x0, FLOOR, front], [x1 - x0, 0, 0], [0, 0, back - front], F.paleStone, cell)
   boarded(r, [x0, x1], [back, front], LOW.ceiling)
   r.panel([x0, LOW.floor, back], [x1 - x0, 0, 0], [0, HIGH, 0], F.plaster, cell)
+
+  // a wall between it and the rest of the house, with a clock that has lost its hands
+  r.panel([x0 + 0.008, LOW.floor, front], [0, 0, back - front], [0, HIGH, 0], F.plaster, cell)
+  r.put(x0 + 0.01, LOW.floor + 0.66, -3.1, () => r.within(new Matrix4().makeRotationX(Math.PI / 2), () => {
+    r.turned([0, 0, 0], [[0.36, 0], [0.36, 0.03], [0.33, 0.035], [0.32, 0.02], [0, 0.02]], F.bronze, 30)
+    r.turned([0, 0.021, 0], [[0.32, 0], [0, 0]], F.ivory, 30)
+    if (r.soft) for (let i = 0; i < 12; i++) r.inside(0, 0.022, 0, () => r.box([0.25, i % 3 ? 0.28 : 0.3], [0, 0.003], [-0.008, 0.008], F.bronze, { shade: false, bevel: 0 }), (i * Math.PI) / 6)
+  }), Math.PI / 2)
 
   const work = LOW.floor + 0.335
   // tall cupboards at the left, with a pair of ovens

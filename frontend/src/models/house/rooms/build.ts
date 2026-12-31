@@ -23,7 +23,7 @@ const INSIDE: { furnish: (r: Setting) => void; room: Room }[] = [
   { furnish: bedroom, room: { ...upstairs(SPANS.bedroom, [FRONT]), zone: only('bedroom'), bounce: [0.42, 0.32, 0.25] } },
   { furnish: study, room: { ...upstairs(SPANS.study, [FRONT]), zone: only('study'), bounce: [0.32, 0.33, 0.24] } },
   { furnish: landing, room: { ...upstairs(SPANS.landing, [FRONT], WELL.z[0]), zone: only('landing'), bounce: [0.42, 0.34, 0.27] } },
-  { furnish: younger, room: { ...upstairs(SPANS.younger, [FRONT, RIGHT], -3.56), zone: only('younger'), bounce: [0.36, 0.34, 0.33] } },
+  { furnish: younger, room: { ...upstairs(SPANS.younger, [FRONT], -3.56), zone: only('younger'), bounce: [0.36, 0.34, 0.33] } },
 ]
 const OUTSIDE: Room = { bounds: null, glazed: [], zone: only('terrace'), bounce: [0.15, 0.12, 0.1] }
 

@@ -65,7 +65,7 @@ export function bath(r: Setting): void {
       r.ball([0.62, 0.665, 0.32], [0.006, 0.014, 0.006], F.bulb, 1)
     })
   })
-  r.lamp([x1 - 0.32, UP.floor + 0.27, -2.0], times(WARM.candle, 0.018), { size: 0.08 })
+  r.lamp([x1 - 0.32, UP.floor + 0.27, -2.0], times(WARM.candle, 0.04), { size: 0.08 })
   // a shelf of oak with a bowl on it, and a mirror that carries its own light
   r.put((x0 + x1) / 2 - 0.08, FLOOR, UP.back + 0.004, () => {
     r.box([-0.85, 0.85], [0.62, 0.84], [0, 0.48], F.smokedOak, { cell: r.soft ? 0.2 : 0.5 })
@@ -74,10 +74,10 @@ export function bath(r: Setting): void {
       bowl(r, [x, 0.88, 0.25], 0.19, F.ivory)
       if (r.soft) { r.rod([x, 0.88, 0.06], [x, 1.12, 0.06], 0.011, F.brass); r.rod([x, 1.12, 0.06], [x, 1.12, 0.2], 0.01, F.brass) }
       r.within(new Matrix4().makeRotationX(Math.PI / 2).setPosition(x, 1.62, 0.02), () => {
-        r.turned([0, 0, 0], [[0, 0.01], [0.31, 0.01]], F.steel, 30)
+        r.turned([0, 0, 0], [[0.31, 0.01], [0, 0.01]], F.mirror, 30)
         r.turned([0, -0.01, 0], [[0.31, 0.02], [0.335, 0.02], [0.335, 0]], F.strip, 30)
       })
-      r.lamp([x, 1.62, 0.22], times(WARM.room, 0.06), { size: 0.16 })
+      r.lamp([x, 1.62, 0.22], times(WARM.room, 0.1), { size: 0.16 })
     }
     r.close(() => {
       for (let i = 0; i < 3; i++) r.box([-0.1, 0.13], [0.88 + i * 0.045, 0.92 + i * 0.045], [0.1, 0.36], i === 1 ? F.clay : F.ivory, { shade: false, bevel: 0.014 })
@@ -206,7 +206,7 @@ export function study(r: Setting): void {
     r.turned([-0.33, 1.03, 0], [[0.11, 0], [0.1, 0.06], [0.03, 0.11], [0, 0.115]], F.bottle, 18)
     r.turned([-0.33, 1.035, 0], [[0, 0.02], [0.1, 0]], F.bulb, 12)
     r.lamp([-0.33, 1.0, 0], times(WARM.desk, 0.1), { down: 0.7, size: 0.07 })
-    r.lamp([-0.33, 1.25, 0.05], times(WARM.desk, 0.05), { size: 0.2 })
+    r.lamp([-0.33, 1.25, 0.05], times(WARM.desk, 0.075), { size: 0.2 })
     if (!r.soft) return
     r.close(() => {
       r.panel([-0.42, 0.752, 0.18], [0.24, 0, 0.02], [0.02, 0, -0.32], F.paper)
@@ -284,7 +284,16 @@ export function landing(r: Setting): void {
 export function younger(r: Setting): void {
   const [x0, x1] = SPANS.younger
   const deep = -3.56
-  linings(r, SPANS.younger, { left: F.plaster, back: YOUNG, deep })
+  linings(r, SPANS.younger, { left: F.plaster, right: F.plaster, back: YOUNG, deep })
+  // drawings, straight on to the wall with tape
+  if (r.soft) r.put(x1 - 0.004, UP.floor + 0.46, -2.35, () => {
+    for (const [x, y, wide, sky, sun, turn] of [[-0.5, 0.1, 0.42, F.ink, F.duck, 0.06], [0.05, 0.02, 0.32, F.petal, F.clay, -0.05], [0.5, 0.12, 0.4, F.bottle, F.ochre, 0.03]] as const) r.within(new Matrix4().makeRotationZ(turn).setPosition(x, y, 0), () => {
+      r.panel([-wide / 2, -0.16, 0], [wide, 0, 0], [0, 0.32, 0], F.paper, 0.3)
+      r.panel([-wide / 2 + 0.02, -0.12, 0.001], [wide - 0.04, 0, 0], [0, 0.2, 0], sky, 0.3)
+      r.ball([wide * 0.2, 0.03, 0], [0.045, 0.045, 0.003], sun, 1)
+      r.box([-wide * 0.3, -wide * 0.02], [-0.12, -0.02], [0, 0.002], F.paper, { shade: false, bevel: 0, faces: 'f' })
+    })
+  }, -Math.PI / 2, 1.7)
   door(r, x0 + 0.24, F.honeyOak, deep)
   r.put((x0 + x1) / 2 + 0.05, FLOOR, -2.45, () => {
     r.drum([0, 0, 0], 0.72, 0.72, 0.016, F.ochre, 34)
