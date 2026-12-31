@@ -81,7 +81,21 @@ export const DREAM_PLOTS: Plot[] = [
 export const HOUSE_POSITION: Vec3 = [-0.5, 0, -5.8]
 export const HOUSE_SCALE = 0.8
 /** Aqualot at anchor, and the best angle to look at her from: over the stern, with nothing but the far shore behind. */
-export const AQUALOT = { position: [19, 0, -17] as Vec3, rotation: 2.75, scale: 0.8, azimuth: 0.45 }
+export const AQUALOT = { position: [38, 0, -30] as Vec3, rotation: 2.75, scale: 0.8, azimuth: 0.45 }
+
+export interface TownPlace { position: Vec3; /** Yaw that turns the front of the town, its +z, to the board. */ rotation: number }
+
+const facingBoard = (x: number, z: number): TownPlace => ({ position: [x, 0, z], rotation: Math.atan2(-x, -z) })
+
+/** Board units to a metre of a town's plan, which makes an island about 10 by 7.4. */
+export const TOWN_SCALE = 1 / 12
+/** No town reaches further than this from the middle of its island, with its piers and moorings. */
+export const TOWN_REACH = 5.5
+/** Where the players' towns stand, in a wide arc beyond the dreams from left to right. The first is the nearest to where a player looks from. */
+export const TOWN_PLACES: TownPlace[] = [
+  facingBoard(-26, -11.5), facingBoard(-22.5, -26), facingBoard(-9, -33.5), facingBoard(6.5, -35), facingBoard(20.5, -28), facingBoard(25, -13.5),
+]
+
 const GLOBE_RADIUS = 0.65
 /** Towards the front of the court, and as large as it can be there without hiding any of the paving behind it. */
 export const GLOBE = { position: [0, 0, 1.12] as Vec3, radius: GLOBE_RADIUS, centre: 1.24 * GLOBE_RADIUS }

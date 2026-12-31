@@ -61,8 +61,8 @@ export function GameCanvas({ screen }: { screen: Screen }) {
         camera={CAMERA}
       >
         <CameraRig screen={screen} />
-        <Painter />
         <World screen={screen} />
+        <Painter />
         <Suspense fallback={null}>
           <Environment />
           <Board playing={playing} />
