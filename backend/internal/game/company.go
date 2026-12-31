@@ -65,7 +65,7 @@ func share(cashflow, percent int) int { return tens(max(cashflow, -cashflow) * p
 func (g *Game) landCompany(p *Player) {
 	due, rising := p.nextInBusiness()
 	if len(due) == 0 {
-		g.show(p, g.decks.startUps.draw().card())
+		g.show(p, g.cardFor(g.decks.startUps.draw()))
 		return
 	}
 	h := due[g.rng.IntN(len(due))]

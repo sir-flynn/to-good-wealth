@@ -37,6 +37,7 @@ type Game struct {
 	court  courtroom
 	after  afterwards
 	lately memory
+	words  wordings
 }
 
 type decks struct {

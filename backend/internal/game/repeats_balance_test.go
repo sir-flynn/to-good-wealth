@@ -5,6 +5,7 @@ package game
 import (
 	"fmt"
 	"maps"
+	"math/rand/v2"
 	"slices"
 	"testing"
 )
@@ -32,7 +33,9 @@ func (c *Card) kindShown() string {
 	case c.Sayso:
 		return "good deals"
 	case c.Kind == kindProperty || c.Kind == kindBusiness:
-		if slices.ContainsFunc(content().big, func(d deal) bool { return d.Title == c.Title }) {
+		if slices.ContainsFunc(content().big, func(d deal) bool {
+			return slices.ContainsFunc(d.ways(), func(w moment) bool { return w.Title == c.Title })
+		}) {
 			return "big deals"
 		}
 		return "small deals"
@@ -83,6 +86,7 @@ func TestHowOftenCardsRepeat(t *testing.T) {
 			sums := map[string]*tally{}
 			for seed := range uint64(repeatTables) {
 				g := newBotGame(t, seed, players)
+				g.VaryWords(rand.New(rand.NewPCG(seed, 11))) // as every room does
 				var before showing
 				for range 2 {
 					now, last := showing{}, map[string]string{}

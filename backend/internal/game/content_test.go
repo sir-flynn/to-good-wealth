@@ -13,7 +13,9 @@ func TestCopyStaysOnBrand(t *testing.T) {
 	c := content()
 	var lines []string
 	for _, d := range slices.Concat(c.small, c.big) {
-		lines = append(lines, d.Title, d.Body)
+		for _, w := range d.ways() {
+			lines = append(lines, w.Title, w.Body)
+		}
 	}
 	for _, m := range c.market {
 		lines = append(lines, m.Title, m.Body)
@@ -123,10 +125,15 @@ func TestNothingIsInADeckTwice(t *testing.T) {
 	c := content()
 	titles := map[string][]string{}
 	for _, d := range slices.Concat(c.small, c.big) {
-		if d.Kind != kindShares {
-			titles["deals"] = append(titles["deals"], d.Title)
+		for _, w := range d.ways() {
+			if d.Kind != kindShares {
+				titles["deals"] = append(titles["deals"], w.Title)
+			}
+			titles["words of deals"] = append(titles["words of deals"], w.Body)
 		}
-		titles["words of deals"] = append(titles["words of deals"], d.Body)
+	}
+	for _, d := range c.goodDeals {
+		titles["deals"] = append(titles["deals"], d.Title)
 	}
 	for _, b := range c.bills {
 		titles["bills"] = append(titles["bills"], b.Title)

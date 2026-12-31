@@ -842,10 +842,12 @@ The wide world and a contract abroad each have a line beneath it while they last
 ## A second game
 Rematches should not tell the same stories. The server remembers what the table met in its last game, and nothing from before that: problems, letters, companies open to investors and big deals in either ring.
 - Decks are shuffled as usual, and then whatever was met last time goes to the bottom. A problem or a letter is drawn from those the table has gone longest without, in this game and then in the last.
+- **Other words**: every property and business among the small and big deals of The Grind has three titles and stories, over the same figures, class and clues. Which one it has is drawn as a game starts, apart from the game's dice, and
+  lasts for that game. A rematch moves each on to its next, so a table hears all three before one comes back (`wordings.go`). The six share companies keep their words.
 - It only changes the order. When nothing else is left, a card comes back, and nothing about what it is worth is different.
 - It is never sent to a client, holds only names from the content files, and goes when the room closes.
 - Over 150 tables and a rematch at each, with two and four players: no company comes twice in a game (26 and 15% did), a rematch brings back none of the big deals in The Grind (25 and 44% did), 0 and 3% of those in
-  The Good Life (24 and 37%), 51 and 31% of the companies (all of them) and 9 and 12% of the problems (23 and 25%). `go test -tags balance ./internal/game -run HowOftenCardsRepeat -v` measures it.
+  The Good Life (24 and 37%), none of the small deals in the same words (19 and 32%), 51 and 31% of the companies (all of them) and 9 and 12% of the problems (23 and 25%). `go test -tags balance ./internal/game -run HowOftenCardsRepeat -v` measures it.
 
 ## The start of a turn
 A turn opens with at most three pieces of news, the most urgent first: what is told only once, then what changes this turn, then what brought or cost the player something, and last how older choices turned out. The rest is behind

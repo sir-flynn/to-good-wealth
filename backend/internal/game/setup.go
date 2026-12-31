@@ -56,6 +56,7 @@ func (g *Game) Start(by string) error {
 	}
 	g.state.Dreams = g.seatedDreams()
 	g.shuffleDecks()
+	g.words.turnOver()
 	g.openMarket()
 	g.declined = map[string][]Policy{}
 	g.shuffleSellers()

@@ -23,10 +23,20 @@
     {"mood": "firm", "body": "The advert says no offers. It says it twice."},
     {"mood": "firm", "body": "The seller would happily keep it for another ten years."},
     {"mood": "eager", "deal": "One-bed flat", "body": "The van is booked and the kettle is already packed."},
+    {"mood": "eager", "deal": "Flat by the station", "body": "There is a suitcase in the hall, with a label on it already."},
+    {"mood": "eager", "deal": "Flat with a balcony", "body": "The curtains have gone, and so has the bed. The seller is sleeping on the sofa cushions."},
     {"mood": "eager", "deal": "Three terraces in a row", "body": "The seller has reserved a bungalow and talks of nothing else."},
+    {"mood": "eager", "deal": "Three houses, one gutter", "body": "The boat is in the water, and the seller keeps looking at the tide tables."},
+    {"mood": "eager", "deal": "Trio of terraces", "body": "The sister has cleared a shelf, and rings every day to say so."},
     {"mood": "eager", "deal": "Half-finished flats", "body": "The bank rings the builder twice a day. He has stopped picking up."},
+    {"mood": "eager", "deal": "Flats without a top coat", "body": "The paint shop would like paying. The builder has started to cross the road."},
+    {"mood": "eager", "deal": "Nearly finished flats", "body": "The builder has a loan to repay by the end of the month, and it is the twenty-sixth."},
     {"mood": "eager", "deal": "Concept cafe", "body": "The owner's flights are booked. The passport is on the counter."},
-    {"mood": "firm", "deal": "Tired guest house", "body": "The price was cut last month. The seller says it will not be cut again."}
+    {"mood": "eager", "deal": "Cafe with no menu", "body": "The owner has a one-way ticket, and is using it as a bookmark."},
+    {"mood": "eager", "deal": "Cafe where nobody talks", "body": "There is a packed bag behind the counter, and a taxi has rung to confirm."},
+    {"mood": "firm", "deal": "Tired guest house", "body": "The price was cut last month. The seller says it will not be cut again."},
+    {"mood": "firm", "deal": "Faded guest house", "body": "The price came down in the spring. The seller says that spring is over."},
+    {"mood": "firm", "deal": "Sleepy guest house", "body": "The seller has come down once already, and says that once was plenty."}
   ],
   "replies": {
     "yes": [
