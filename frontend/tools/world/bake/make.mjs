@@ -63,7 +63,7 @@ export async function make(map, { from, up, homes = [], cloudy }) {
       return [x, -y]
     }) })
   }
-  if (level > 2) spareLamps(graded.lamp, size)
+  spareLamps(graded.lamp, size, level)
   const { land, span, picture: relief } = reliefOf(height, size, step)
   const wide = level === 1 ? size : size / 2
   const pictures = {

@@ -209,15 +209,17 @@ function sameLight({ level, out, water, up, size }) {
   }
 }
 
-/** A great city by night keeps dark between its lamps, instead of being one bright field. A village keeps all its light. Changes `lamp`. */
-export function spareLamps(lamp, size) {
+/** A great city by night keeps dark between its lamps, instead of being one bright field. A village keeps all its light. The nearer, the more: from afar it should glow. Changes `lamp`. */
+const SPARE = { 4: 0.2, 5: 0.4, 6: 0.55 }
+export function spareLamps(lamp, size, level) {
+  if (!SPARE[level]) return
   const few = Math.min(64, size)
   const k = size / few
   const crowd = reader(blur(smaller(lamp, size, few), few, 1, 2), few, few)
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
     const lit = crowd((x + 0.5) / k - 0.5, (y + 0.5) / k - 0.5)
     const i = y * size + x
-    if (lit > 0.2) lamp[i] *= (0.2 / lit) ** 0.6
+    if (lit > 0.2) lamp[i] *= (0.2 / lit) ** SPARE[level]
   }
 }
 

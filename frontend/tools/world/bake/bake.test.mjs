@@ -157,12 +157,13 @@ it('holds bright sand back from white, in order, and leaves snow and woods alone
 })
 
 it('keeps dark between the lamps of a city, and leaves a village its light', () => {
-  const lit = (share) => {
+  const lit = (share, level = 6) => {
     const lamp = Float32Array.from({ length: SIZE * SIZE }, (_, i) => ((i * 7919) % 100 < share ? 0.9 : 0))
-    spareLamps(lamp, SIZE)
+    spareLamps(lamp, SIZE, level)
     return Math.max(...lamp.subarray(100 * SIZE, 101 * SIZE))
   }
   expect(lit(10)).toBeCloseTo(0.9, 5)
+  expect(lit(90, 3)).toBeCloseTo(0.9, 5)
   expect(lit(90)).toBeLessThan(0.5)
   expect(lit(90)).toBeGreaterThan(0.2)
 })
