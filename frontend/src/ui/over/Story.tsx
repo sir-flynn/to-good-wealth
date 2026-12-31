@@ -6,7 +6,7 @@ import { PointsLine } from '../race/PointsLine'
 import styles from './Story.module.css'
 
 /** One player's game: where their points came from, the best of it, and how they are ten years on. */
-export function Story({ finisher: { placing, score, epilogue }, mine, colour, told, empire = [] }: { finisher: Finisher; mine: boolean; /** Their part in the landmarks and the quarters. */ empire?: string[]; colour?: string; /** What made the difference stands above it already. */ told?: boolean }) {
+export function Story({ finisher: { placing, score, epilogue }, mine, colour, told, empire = [], figure }: { finisher: Finisher; mine: boolean; /** Their part in the landmarks and the quarters. */ empire?: string[]; colour?: string; /** What sort of public figure they became, and why. */ figure?: string | null; /** What made the difference stands above it already. */ told?: boolean }) {
   const { by, moments = [] } = placing
   return (
     <div className={styles.story} style={colour ? { '--own': colour } as CSSProperties : undefined}>
@@ -17,6 +17,7 @@ export function Story({ finisher: { placing, score, epilogue }, mine, colour, to
           {moments.map((moment) => <li key={`${moment.kind}-${moment.what}-${moment.round}`}><span>Round {moment.round}</span><span>{momentWords(moment)}</span></li>)}
         </ul>
       )}
+      {figure && <p className={styles.empire}>{figure}</p>}
       {empire.map((line) => <p key={line} className={styles.empire}>{line}.</p>)}
       {epilogue && epilogue.lines.length > 0 && (
         <div className={styles.later}>
