@@ -56,6 +56,15 @@ finished dream uses would change the dream. A new model starts with these: `peop
 metres, `crew` aboard a boat), `plants/sprays` for trees and bushes, `placing/placed` with `stand` to set a part down, and `turned/creased` for
 anything round. The basic tools under them (boxes, limbs, noise, the palette) are in `src/models/sculpt`.
 
+On its plot a dream stands on an island. `shore/withShore.ts` lays it in the worker, round the finished sculpture, and paves the way in; the lobby pictures are
+drawn without it. **A new dream needs a line in `entries.ts`**, unless it is entered at the middle of its front, and may have one in `shore/kinds.ts`, which says
+what its shore is made of. `shore.test.ts` walks up the paving of every dream, and `framing.test.ts` looks at each on every plot.
+
+## Where everything stands
+
+`src/scene/layout.ts` holds it all: the board, the six plots with the curves that lead to them, the house, and `TOWN_PLACES`, where the players' towns will be.
+`src/scene/board/causeways.ts` builds the causeways along those curves. A dream is entered at a side of its own, so ask `standingOn(plot, dream)` where it stands.
+
 ## Who draws, and who has the camera
 
 - **`src/scene/stage`** draws every picture, at every level. `Painter.tsx` holds the only `useFrame` above 0. It draws the board, unless something has
@@ -63,7 +72,7 @@ anything round. The basic tools under them (boxes, limbs, noise, the palette) ar
 - An act draws into a `LikeScreen`, which holds dot for dot what the screen would show, and puts it on the canvas with `Showing`. The canvas never
   changes size for it: a smaller picture uses part of the target.
 - **`src/scene/camera/director.ts`** decides what the camera looks at. Ask for a visit with `director.ask(subject, why)`; `view()` in `store.ts` does so
-  for dreams. The order of command is the reel, a hand on the picture, a question the table waits on, what the player asked for, what happened to
+  for dreams, and `lookWide()` for the whole bay. The order of command is the reel, a hand on the picture, a question the table waits on, what the player asked for, what happened to
   them, what happened to others. One visit can wait.
 - **`holdJudgement()`** in `src/scene/pace/FrameTimes.ts` keeps Auto and the resolution on Low from judging the machine by something heavy but short.
 - `evening.share` in `src/environment/useEnvironment.ts` takes this player's own sky towards clear dusk. Nothing uses it yet.
@@ -172,6 +181,8 @@ a field.
   at 30. Auto is told only of pictures drawn at full pace, so it never takes resting for slowness.
 - The strongest graphics chip in a laptop is asked for only when the player has chosen Ultra (`chip.ts`). A canvas
   keeps the chip it was made with, so the settings ask for a reload when the choice goes into or out of Ultra.
+- Shadows reach the board and the house. What stands further out is drawn `beyond` and follows the light over the picture of itself from above
+  (`src/models/materials/shade.ts`), in as many steps as the level's `shade`.
 - New shaders must be found by `src/scene/ShaderWarmth.tsx`, or the page freezes while they are made. Several change parts of three.js by name:
   `finestShaders.test.ts` and `contactShadow.test.ts` notice if a new release renames them, and `patchShader` fails by itself in a test.
 

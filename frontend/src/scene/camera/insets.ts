@@ -26,6 +26,13 @@ function overTheWin(layout: Layout, width: number, height: number): Insets {
 export const tooThinForLabels = (width: number, height: number, covered: number | null) =>
   width < TABLET && height > width && covered !== null && height - covered < THIN
 
+/** The race and the way back from the wide view, below the bar at the top of a phone held upright. The board may run on under them, but the whole bay may not. */
+const LINES = 100
+
+/** What is clear for the whole bay, no part of which may be out of sight. */
+export const insetsForBay = (insets: Insets, screen: Screen, layout: Layout): Insets =>
+  screen === 'game' && layout === 'portrait' ? { ...insets, top: insets.top + LINES } : insets
+
 /** What the interface covers on each screen. */
 export function insetsFor(screen: Screen, layout: Layout, width: number, height: number, closeUp: boolean, covered: number | null = null): Insets {
   if (screen === 'over') return overTheWin(layout, width, height)

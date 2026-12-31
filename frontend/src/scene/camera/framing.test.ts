@@ -10,7 +10,7 @@ import { AQUALOT, DREAM_PLOTS, GLOBE, HOUSE_POSITION, HOUSE_SCALE, type Plot, PL
 import { AT_SEA } from '../seats'
 import { ringCount } from '../spaces'
 import { aqualotView, closeView, cramped, defaultView, dreamView, FOV, frame, type Insets, NO_INSETS, type View, viewDirection, wideView } from './framing'
-import { insetsFor, type Screen, tooThinForLabels } from './insets'
+import { insetsFor, insetsForBay, type Screen, tooThinForLabels } from './insets'
 
 const CASES: [string, number, number, Insets][] = [
   ['laptop', 1440, 900, { ...NO_INSETS, right: 340, top: 64 }],
@@ -148,7 +148,7 @@ const SIZES: [Layout, number, number][] = [
 ]
 
 it.each(SIZES)('shows all six of the dreams in the wide view during a game on a %s of %d by %d, whichever they are', (layout, width, height) => {
-  const insets = insetsFor('game', layout, width, height, false)
+  const insets = insetsForBay(insetsFor('game', layout, width, height, false), 'game', layout)
   const { pixels } = resting(wideView(width, height, insets), width, height, insets)
   for (const plot of DREAM_PLOTS) for (const id of WAYS_IN) for (const { x, y } of standing(plot, id).map(pixels)) {
     expect(x).toBeGreaterThanOrEqual(insets.left)
