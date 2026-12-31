@@ -77,7 +77,7 @@ export function licencesFile(files) {
 }
 
 /** Where the OpenStreetMap data behind a file of the page can be had: the address of its archive, once that is published. */
-export const extractOf = (name, { archives }) => archives.find(({ address, files }) => address && files.some((file) => file.name === name && file.sources.includes('openstreetmap')))?.address
+export const extractOf = (name, { archives = [] }) => archives.find(({ address, files }) => address && files.some((file) => file.name === name && file.sources.includes('openstreetmap')))?.address
 
 // What public/licences.txt says of the maps on the site: nothing while no archive is published, and then every source they were made from.
 export function mapNotices({ archives, sources }) {
