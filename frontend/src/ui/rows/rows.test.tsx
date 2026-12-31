@@ -121,6 +121,13 @@ it('tells a player what came of it for them, and nobody else', () => {
   expect(words(markup(<RowNews state={state([me], { row: row() })} me={me} row={row()} />))).toContain('You signed, so expect a notice.')
 })
 
+it('tells whoever signed that the last lap has ended it, though nothing was in the papers', () => {
+  const over = row({ phase: 'over', body: 'The last lap came before Quorrow had anything to say.', lines: [{ playerId: 'me', cost: 0 }] })
+  const roll = (who: Player) => words(markup(<ActionPanel state={state([me, bea], { phase: 'roll', turnId: who.id, row: over, closing: { left: 1, total: 2 } })} me={who} moving={false} />))
+  expect(roll(me)).toContain('The last lap came before Quorrow had anything to say. Marmalade for Quorrow is over, and you keep what it paid.')
+  expect(roll(bea)).not.toContain('Quorrow')
+})
+
 it('opens to who signed, what they answered and what came of it', () => {
   const lines = [{ playerId: 'bea', answer: 'Carry on as you are', text: 'It blew over.', cost: 0 }]
   const page = (patch: Partial<Row>) => words(markup(<RowDialog state={state([me, bea], { row: row(patch) })} onClose={() => {}} />))

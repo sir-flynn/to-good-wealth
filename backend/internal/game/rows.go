@@ -46,6 +46,7 @@ type rowSecret struct {
 	story   rowStory // with the countries filled in
 	strong  bool
 	wording int
+	settled bool            // by the last lap, so that it stays up to be read until the end
 	idle    int             // rounds in which nobody has held it, once everybody has been asked
 	asked   map[string]bool // offered this contract
 	paid    int             // by the payday under whoever has a card about it, for the landing that comes after
@@ -55,7 +56,7 @@ type rowSecret struct {
 // turnRows moves this on at the start of a round.
 func (g *Game) turnRows() {
 	r := g.state.Row
-	if r != nil && r.Phase == rowOver {
+	if r != nil && r.Phase == rowOver && !g.rows.settled {
 		g.state.Row, r = nil, nil // everybody has had a round to read it
 	}
 	switch {
@@ -186,8 +187,9 @@ func (g *Game) settleRows() {
 	if card := g.state.Card; card != nil && card.Row.waits() {
 		card.Taken, card.Row.Outcome = true, &RowOutcome{Chosen: rowSilent, Text: c.Lapsed}
 	}
+	g.rows.settled = r != nil && r.Phase != rowOver
 	switch {
-	case r == nil || r.Phase == rowOver:
+	case !g.rows.settled:
 	case r.Phase == rowPapers && len(g.rows.told) > 0:
 		g.newsOfRow()
 		for i := range r.Lines {
@@ -197,6 +199,9 @@ func (g *Game) settleRows() {
 		}
 	default:
 		g.endRow(strings.ReplaceAll(c.Untested, "{here}", r.Here))
+		if len(r.Lines) > 0 {
+			g.log("", r.Body)
+		}
 	}
 	g.payRowsToday()
 }

@@ -293,6 +293,7 @@ func TestTheLastLapSettlesARow(t *testing.T) {
 		g.startClosing(closingCalled, "")
 		equal(t, "over", g.state.Row.Phase == rowOver && g.state.Row.Came == nil && a.Contract == nil, true)
 		equal(t, "what it paid is kept", a.Cash, 1_000_000)
+		equal(t, "and the table is told", g.state.Log[len(g.state.Log)-1].Text, g.state.Row.Body)
 	})
 	t.Run("with nobody told", func(t *testing.T) {
 		g, a, b := ready(t)
@@ -340,6 +341,21 @@ func TestTheLastLapSettlesARow(t *testing.T) {
 		do(t, g, a, Action{Type: "done"})
 		equal(t, "it cost nothing", a.Cash, 1_000_000)
 		equal(t, "and what they landed on comes next", g.state.Card.Kind != kindRow && g.state.TurnID == a.ID, true)
+	})
+	t.Run("just before a round begins", func(t *testing.T) {
+		g, a, b := ready(t)
+		headline(g, true)
+		respondTo(t, g, a, 0)
+		respondTo(t, g, b, 0)
+		g.handTurn(b) // who has the last seat, and reaches the flag
+		g.state.Race.Flag = 0
+		g.endTurn()
+		equal(t, "the last round", g.lastLap(), true)
+		equal(t, "what came of it can still be read", g.state.Row != nil && g.state.Row.Came != nil, true)
+		g.turnRows()
+		equal(t, "until the end", g.state.Row != nil, true)
+		g.finish()
+		equal(t, "and no longer", g.state.Row == nil, true)
 	})
 	t.Run("bills from before", func(t *testing.T) {
 		g, a, b := ready(t)
@@ -618,7 +634,7 @@ func checkRows(t *testing.T, g *Game) {
 		if p.Contract != nil && (r == nil || r.Phase == rowOver || p.Contract.RowID != r.ID || p.Ring != ringOuter) {
 			t.Fatalf("%s has a contract with nobody: %+v", p.ID, p.Contract)
 		}
-		if b := p.RowBill; b != nil && (len(b.Dues) == 0 || len(b.Dues) > rowDues || slices.Min(b.Dues) < 0) {
+		if b := p.RowBill; b != nil && (p.Ring != ringOuter || len(b.Dues) == 0 || len(b.Dues) > rowDues || slices.Min(b.Dues) < 0) {
 			t.Fatalf("%s has a bad bill: %+v", p.ID, b)
 		}
 	}
