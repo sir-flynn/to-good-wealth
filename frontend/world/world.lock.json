@@ -352,9 +352,9 @@
       ]
     },
     {
-      "name": "world-places-1.tar",
-      "bytes": 179127296,
-      "sha256": "ce521ec9242e987025048de985e90d82f344cf444532d2179b6293a853608763",
+      "name": "world-dreams-31-1.tar",
+      "bytes": 485920768,
+      "sha256": "20d6ade0faceffedf591d1cb9f3cefa1ada2bbb4a1a3a0a7fdb41aac102bbbeb",
       "address": null,
       "files": [
         {
@@ -2382,6 +2382,30 @@
           ]
         },
         {
+          "name": "queensdown-house-4-fine-b7b766ca74ab9830.bin",
+          "bytes": 789133,
+          "sha256": "b7b766ca74ab98309c1b5b62b6bc4c306c5766561b3f0e654dabf085643cf311",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "queensdown-house-4-light-500e84dbb9e28745.bin",
+          "bytes": 349069,
+          "sha256": "500e84dbb9e2874548123c2bd992d1ddbff198cdc1e24096462b0f2098ac86fb",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
           "name": "fairway-tour-5-fine-89618becc1c44569.bin",
           "bytes": 613798,
           "sha256": "89618becc1c44569ddb3efb1b16f789ac7dc6c070a2439a9a2c2fe1324ca1556",
@@ -3162,6 +3186,58 @@
             "black-marble",
             "heights-usgs",
             "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "queensdown-house-5-fine-4e87bc5679587855.bin",
+          "bytes": 756329,
+          "sha256": "4e87bc567958785548153add31bdbf29d449679b075a44a54331b7d8add434e5",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "queensdown-house-5-light-d68941c0ace9cade.bin",
+          "bytes": 326567,
+          "sha256": "d68941c0ace9cadef5effa2be916eaa75f0156afa2c735f1203e619cfdce3f0b",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "grandvenor-house-5-fine-923b679f44321836.bin",
+          "bytes": 1353906,
+          "sha256": "923b679f4432183669d16458a358ae633b498ce3a0bbe2abdabf9357133d3d85",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "grandvenor-house-5-light-20c5e02506a80ed2.bin",
+          "bytes": 506718,
+          "sha256": "20c5e02506a80ed23f6647276bbf06662af1dfd1d4369ebf1222e3dbf09dfb70",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "heights-eudem",
+            "sentinel-2-2017",
             "worldcover"
           ]
         },
@@ -4048,6 +4124,62 @@
           ]
         },
         {
+          "name": "queensdown-house-6-fine-8e11bbdd104fd532.bin",
+          "bytes": 434666,
+          "sha256": "8e11bbdd104fd5325bd4cd0d28dba2a5a47b2a1c0778fb87cc3f85d6a3df0b3a",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "queensdown-house-6-light-f8abed3497bb542b.bin",
+          "bytes": 193279,
+          "sha256": "f8abed3497bb542b02802871f40dd4ea2a42e41cd913a26f8f4b596ad02d3312",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "grandvenor-house-6-fine-544169002e399dc8.bin",
+          "bytes": 969946,
+          "sha256": "544169002e399dc87d265cba34114d223b49f9536c807caf401fb96277b7219c",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "grandvenor-house-6-light-ca4782076d682ddc.bin",
+          "bytes": 402529,
+          "sha256": "ca4782076d682ddcabf003edd25d4bce12325b7557a7c51d6fa1a4321e5acb43",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
           "name": "fairway-tour-site-f35f80447d2130c9.bin",
           "bytes": 144014,
           "sha256": "f35f80447d2130c9cf2132c2c0331c64517d89a8792fc911f3a22e31690af6ed",
@@ -4421,6 +4553,428 @@
             "openstreetmap",
             "canopy-height"
           ]
+        },
+        {
+          "name": "queensdown-house-site-f8f8b41c61275405.bin",
+          "bytes": 28074,
+          "sha256": "f8f8b41c61275405f339a18423bd1258c2416ec8c2f0646ae42e50ec86bed750",
+          "sources": [
+            "heights-england",
+            "heights-eudem",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "grandvenor-house-site-bf339e6f75a7b4bd.bin",
+          "bytes": 151326,
+          "sha256": "bf339e6f75a7b4bd44f455ebf037ac5635e17f8605c984254fae7eb8c041b77c",
+          "sources": [
+            "heights-england",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "fairway-tour-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "fairway-tour-6",
+            "fairway-tour"
+          ],
+          "bytes": 5367812,
+          "sha256": "ec28fcf76de56b64bdc4c26ff026e22c4d737e88db1f368d8d04c0b54f37d8a3",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "the-balmoral-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "the-balmoral-6",
+            "the-balmoral"
+          ],
+          "bytes": 46294814,
+          "sha256": "494d89da42e488595156c51711cd6730a12f862a892c14accf929dca7c2d4bd5",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "seven-wonders-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "seven-wonders-6",
+            "seven-wonders"
+          ],
+          "bytes": 1082611,
+          "sha256": "fe329ca3839e5210e0181389d0e2ae0b4bc6cd5c437fbb0468f303159eb2b9ad",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "island-escape-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "island-escape-6",
+            "island-escape"
+          ],
+          "bytes": 1105884,
+          "sha256": "dc689424c3a12e556a633aaf20f6b63739593f490b2f4e086651f1527893f543",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "claridge-s-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "claridge-s-6",
+            "claridge-s"
+          ],
+          "bytes": 36151471,
+          "sha256": "d95ce4d6da88173d09e29d82334872eb254f8a20f19925974a0a601c35dcd048",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "film-festival-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "film-festival-6",
+            "film-festival"
+          ],
+          "bytes": 14739417,
+          "sha256": "38a7758842cff9637b52aeec9a0d4e6a36ca277067cdb1f24db0cb2017f0fa5d",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "town-hall-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "town-hall-6",
+            "town-hall"
+          ],
+          "bytes": 3092020,
+          "sha256": "ebf5630fee1035ea12463103838ea930f7d27a471e7c495fdea28971084da526",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "raise-the-roof-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "raise-the-roof-6",
+            "raise-the-roof"
+          ],
+          "bytes": 619925,
+          "sha256": "f7980d3b2c4c10ff33eddf2818bd8247d8ff7b47b564714af67be9a7e5d90709",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "alpine-winter-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "alpine-winter-6",
+            "alpine-winter"
+          ],
+          "bytes": 2027232,
+          "sha256": "04924df9b32fdf77d35bd12b165497a721370608eda5adb776b049b4990b289d",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "top-table-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "top-table-6",
+            "top-table"
+          ],
+          "bytes": 27710847,
+          "sha256": "0cde4be9291d0dd04a6e7eabe62e8c5e4ca0c3f6629602a51b6ee3652c8a9e95",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "fund-the-cure-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "fund-the-cure-6",
+            "fund-the-cure"
+          ],
+          "bytes": 10695360,
+          "sha256": "eb9e71b715983d130a741996873c47262ebace43a3ae9f9e1cf96f39b274e4a1",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "year-of-jets-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "year-of-jets-6",
+            "year-of-jets"
+          ],
+          "bytes": 8056098,
+          "sha256": "7c42673f01e202e607ced14ba93beeece5a98c11bf7d36fc8b5b0841ebfaa224",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "childrens-library-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "childrens-library-6",
+            "childrens-library"
+          ],
+          "bytes": 13569278,
+          "sha256": "419f37ee3b5cabdbcc3ed8c636feb1deae4ebcb25c8f275e75a83219dba03de0",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "mediterranean-summer-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "mediterranean-summer-6",
+            "mediterranean-summer"
+          ],
+          "bytes": 1544851,
+          "sha256": "8ce12b5bf59dd36174d2a2a7a2752e8294bfbbd7267c0a21e3183a1689bf7239",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "ancient-cities-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "ancient-cities-6",
+            "ancient-cities"
+          ],
+          "bytes": 1430765,
+          "sha256": "3dcde0416fa8a14ff01855e28aebea25790233ab720d44fcfbfa71d3831eddfe",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "stadium-box-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "stadium-box-6",
+            "stadium-box"
+          ],
+          "bytes": 8796956,
+          "sha256": "1d906bb37b8d105ba43e0df7f4ff2801f46db02e516c60b164709b95981b25f9",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "finca-cortesin-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "finca-cortesin-6",
+            "finca-cortesin"
+          ],
+          "bytes": 2179674,
+          "sha256": "ee6b9ff83481c93f0a44eefb42bef78ff9c8c6d2f544ec17686e4d52cc04377f",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "city-farm-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "city-farm-6",
+            "city-farm"
+          ],
+          "bytes": 29777794,
+          "sha256": "9c7321cafcc133e1d27f977bea73bcb22c91b838ae290ecec9df9e552155391d",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "young-founders-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "young-founders-6",
+            "young-founders"
+          ],
+          "bytes": 33387150,
+          "sha256": "e86cf30f0a8647af4c9891348444c244b8bb5d90c19a86977fbcdeed6aea2eba",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "namesake-park-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "namesake-park-6",
+            "namesake-park"
+          ],
+          "bytes": 17050952,
+          "sha256": "cc0c464be3d64eb1f00aae2698fd65023f6a7ac96024848c8e689b1fd6666c1f",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "founders-abroad-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "founders-abroad-6",
+            "founders-abroad"
+          ],
+          "bytes": 17777843,
+          "sha256": "1f98ab4f353e29c9f4541f51a59cd76c901137f7bd3a5fc8875a425948774419",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "photo-safari-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "photo-safari-6",
+            "photo-safari"
+          ],
+          "bytes": 301489,
+          "sha256": "6d351e16640d8c8667c446e0461ba7926e22dc13f0f0df834d0044a9c5576135",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "ancient-forest-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "ancient-forest-6",
+            "ancient-forest"
+          ],
+          "bytes": 228050,
+          "sha256": "cf0b39c8e23999ae975b3ffa97b68136c23b1146f263b934a5d954258fbd4ec0",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "equestrian-estate-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "equestrian-estate-6",
+            "equestrian-estate"
+          ],
+          "bytes": 1286049,
+          "sha256": "d2ea6a53f5b5b14c32914269bc319708db2898dc2e9b3aff0b9763df9d9a4028",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "race-crew-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "race-crew-6",
+            "race-crew"
+          ],
+          "bytes": 878726,
+          "sha256": "60cdf52370f5dcaa225341ddcfca5f860f89e6015d8a479734413b8f0a5dd59c",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "aqualot-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "aqualot-6",
+            "aqualot"
+          ],
+          "bytes": 7708908,
+          "sha256": "eb9b182654a24ea9f5579ebd1eba4a0755409b42f84a71f109c607286a2780a5",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "ocean-watch-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "ocean-watch-6",
+            "ocean-watch"
+          ],
+          "bytes": 7137,
+          "sha256": "a5adc9d31972d600ccb279351f8b7805ee1a18c1770a0366031e57f7a2403fba",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "lake-cabin-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "lake-cabin-6",
+            "lake-cabin"
+          ],
+          "bytes": 343213,
+          "sha256": "8fab6c45d44b5795a4c20e8831b3a6f0a395935eca99f15f226c3391a2536218",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "grandvenor-house-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "grandvenor-house-6",
+            "grandvenor-house"
+          ],
+          "bytes": 7280066,
+          "sha256": "2cafdae187014fe342035b0646c4293926a4fa3cf3e8f2b3428bce9ff9e98cb5",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "LICENCES.txt",
+          "kind": "notice",
+          "bytes": 8136,
+          "sha256": "edc2e0db231e83ac9d2d65cda953cce9a73dce46144ab9606c90ef6142b14df0",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-etopo1",
+            "heights-usgs",
+            "natural-earth",
+            "sentinel-2-2016",
+            "sentinel-2-2017",
+            "worldcover",
+            "heights-eudem",
+            "heights-canada",
+            "heights-england",
+            "openstreetmap",
+            "canopy-height"
+          ]
         }
       ],
       "extracts": [
@@ -4503,6 +5057,10 @@
         {
           "address": "https://download.geofabrik.de/europe/united-kingdom/england/north-yorkshire/north-yorkshire-261230.osm.pbf",
           "sha256": "9685cb531b1165940cf0a81b302e544aacb79222854c7ca4a03890d87aa98094"
+        },
+        {
+          "address": "https://download.geofabrik.de/europe/united-kingdom/england/surrey/surrey-261230.osm.pbf",
+          "sha256": "e2c3743f28fad92ebf4211abed9d50bff5e29c0f30239f2560713c1dc3f0bf18"
         },
         {
           "address": "https://download.geofabrik.de/europe/united-kingdom/scotland/scotland-261230.osm.pbf",
