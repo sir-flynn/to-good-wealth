@@ -254,14 +254,14 @@ const PARTS = {
 
   /** One can still fly after a change of graphics level, and a second time, and is at the table again when the graphics card goes. */
   async again(browser, url) {
-    const person = await sitDown(browser, url)
+    const person = await sitDown(browser, url, { settings: { quality: 'medium' } }) // from here down to Low the maps change as well
     const { page, problems } = person
     await wantTheWorld(person)
     await somewhereToGo(person)
     person.wait()
     await button(person, 'Settings').focus()
     await page.keyboard.press('Enter')
-    await page.getByRole('radio', { name: /^Medium/ }).check({ force: true })
+    await page.getByRole('radio', { name: /^Low/ }).check({ force: true })
     await page.keyboard.press('Escape')
     await sleep(1000)
     await somewhereToGo(person)

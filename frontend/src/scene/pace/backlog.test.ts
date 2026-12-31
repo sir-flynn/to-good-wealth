@@ -19,16 +19,18 @@ it('says nothing until it is asked to watch', () => {
   expect(backlog.full(1)).toBe(false)
 })
 
-it('has the page wait while the card still draws two pictures, and go on once it has caught up', () => {
+it('has the page wait while the card still draws three pictures, and go on once it has caught up', () => {
   const backlog = new Backlog()
   const { gl, kept, finish } = card()
   backlog.watch(gl)
   backlog.drew(0)
   expect(backlog.full(16)).toBe(false)
   backlog.drew(16)
-  expect(backlog.full(33)).toBe(true)
+  expect(backlog.full(33)).toBe(false)
+  backlog.drew(33)
+  expect(backlog.full(50)).toBe(true)
   finish()
-  expect(backlog.full(50)).toBe(false)
+  expect(backlog.full(66)).toBe(false)
   expect(kept.size).toBe(0)
 })
 
@@ -38,6 +40,7 @@ it('never waits for long, and leaves nothing on the card', () => {
   const stop = backlog.watch(gl)
   backlog.drew(0)
   backlog.drew(1)
+  backlog.drew(2)
   expect(backlog.full(300)).toBe(true)
   expect(backlog.full(500)).toBe(false)
   backlog.drew(500)

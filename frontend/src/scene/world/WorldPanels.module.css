@@ -179,6 +179,16 @@
   }
 }
 
+/* In a narrow window the turn and the money take the bottom, so it stands in the corner of the picture that they leave. */
+@media (orientation: landscape) and (max-width: 1279px) and (min-height: 560px) {
+  .offer:not([data-over]) {
+    top: calc(116px + var(--safe-top));
+    bottom: auto;
+    left: calc(12px + var(--safe-left));
+    translate: none;
+  }
+}
+
 @media (orientation: portrait) {
   .offer,
   .offer[data-over] {
