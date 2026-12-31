@@ -29,10 +29,10 @@ function pause(ms: number, signal: AbortSignal) {
   })
 }
 
-/** Nothing is rolling or walking, no journey has the globe, and the tab is in view. */
-async function calm(signal: AbortSignal) {
+/** Nothing is rolling or walking, nobody is away or setting off, which a change of globe would end, and the tab is in view. */
+export async function calm(signal: AbortSignal) {
   signal.throwIfAborted()
-  while (document.hidden || boardGlobe.held || useBoard.getState().moving.length) await pause(LOOK_AGAIN_MS, signal)
+  while (document.hidden || boardGlobe.held || useAway.getState().folded || useBoard.getState().moving.length) await pause(LOOK_AGAIN_MS, signal)
 }
 
 interface Made { piece: GlobePiece; sides: number }
