@@ -1,6 +1,7 @@
 package room
 
 import (
+	"slices"
 	"testing"
 	"testing/synctest"
 	"time"
@@ -8,7 +9,8 @@ import (
 	"github.com/sir-flynn/to-good-wealth/backend/internal/game"
 )
 
-// atTheLastQuestion is a table of so many people, all of them asked where their last money stands. The first is the host.
+// atTheLastQuestion is a table of so many people, all of them asked where their last money stands, in the order they sit in. The
+// last turn was the last one's.
 func atTheLastQuestion(t *testing.T, people int) ([]*Session, []*fakeClient) {
 	t.Helper()
 	timings := DefaultTimings()
@@ -33,19 +35,23 @@ func atTheLastQuestion(t *testing.T, people int) ([]*Session, []*fakeClient) {
 		host.room.commit()
 		return nil
 	}))
-	last := sessions[people-1]
 	for range 40 { // the last turn of all, whatever it brings
 		if s := hostView.state(); game.IsLastQuestion(s) {
-			if len(s.Waiting) != people {
-				t.Fatalf("only %v were asked", s.Waiting)
+			if len(s.Waiting) != people || s.TurnID != s.Players[people-1].ID {
+				t.Fatalf("%v were asked, and it is %s's turn", s.Waiting, s.TurnID)
 			}
-			return sessions, views
+			seated, sees := make([]*Session, people), make([]*fakeClient, people)
+			for i, p := range s.Players { // the start draws who sits where
+				at := slices.IndexFunc(sessions, func(s *Session) bool { return s.playerID == p.ID })
+				seated[i], sees[i] = sessions[at], views[at]
+			}
+			return seated, sees
 		}
 		must(t, host.room.locked(func() error {
 			for _, id := range host.room.game.Pending() {
 				must(t, host.room.game.PlayFor(id))
 			}
-			last.room.commit()
+			host.room.commit()
 			return nil
 		}))
 	}
