@@ -1,0 +1,45 @@
+.bar {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px 20px;
+  background: var(--dusk);
+}
+
+.words {
+  display: grid;
+  gap: 2px;
+  padding: 10px 20px;
+}
+
+.words span {
+  color: var(--soft);
+  font-size: 14px;
+}
+
+/* Between the log and the column at the right. */
+.laptop {
+  right: 368px;
+  bottom: calc(32px + var(--safe-bottom));
+  left: 348px;
+  flex-wrap: wrap;
+  width: fit-content;
+  margin-inline: auto;
+}
+
+/* Clear of the column, which takes as much as scene/camera/insets.ts says. */
+.landscape {
+  right: calc(min(340px, 45vw) + 12px);
+  bottom: calc(12px + var(--safe-bottom));
+  left: calc(12px + var(--safe-left));
+  flex-wrap: wrap;
+  width: fit-content;
+}
+
+.portrait {
+  top: calc(112px + var(--safe-top)); /* under the line of the race */
+  right: 12px;
+  left: auto;
+  max-width: calc(100% - 24px);
+}

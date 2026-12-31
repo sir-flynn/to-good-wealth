@@ -6,6 +6,7 @@ import { TurnBar } from '../ui/turn/TurnBar'
 import { NowPlaying } from './NowPlaying'
 import { QualityChoice } from './QualityChoice'
 import { useSettings } from './store'
+import { TownVisits } from './TownVisits'
 import { Switch } from './Switch'
 import { Volume } from './Volume'
 import styles from './Settings.module.css'
@@ -75,6 +76,7 @@ export function SettingsDialog({ inGame, onClose }: { inGame?: boolean; onClose(
               onChange={(on) => set({ reducedMotion: on })}
             />
           </fieldset>
+          <TownVisits />
           {inGame && state && myId && (
             <fieldset className={styles.group}>
               <legend>This game</legend>

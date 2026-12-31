@@ -165,6 +165,18 @@ For something that goes, `hold(id)` before the new state is drawn, sink it, rele
 graphics card after a game. Its first lines list the rest. `botGame.json` is a whole game with every secret in it, for the test that no town gives one
 away; `go test ./internal/game -run TownsGame -update` writes another.
 
+### What happens in a town
+
+- `changes.ts` says what there is to see of a step in the game: what goes up, grows or goes, block by block. The towns themselves are always drawn from
+  the state, so a page that is told of nothing has the same ones.
+- `beacon` shows it. `Shows.ts` keeps time, `Beacon.ts` is the light and `rise.ts` how far a building has got. They meet the towns through
+  `grounds.ts` alone; `onBoard.ts` fits that to the handle, which raises a block in one piece. `Rising.ts` lays one course by course, as the preset's
+  `arrival` says, from a town's shapes and their ranges. The handle does not offer those, so only the stand below uses it.
+- `visits.ts` decides when the camera goes, and makes way for the table. `flight.ts` has the angles and `Coach.ts` borrows the camera (`camera/loan.ts`).
+  `visits.test.ts` holds it to a whole game, which `go test ./internal/game -run TownGame -update` in `backend` writes again.
+
+`node tools/towns/arrive.mjs <list.json> <folder>` takes pictures of a building on its way up or down; its first lines say how.
+
 ## Graphics levels
 
 `src/settings/quality.ts` says what each level draws. The scene reads those fields and never asks which level it is, so a new effect belongs to

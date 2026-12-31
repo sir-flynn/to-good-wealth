@@ -11,12 +11,13 @@ import { NAMES } from '../logic/standing'
 import { playerStatus } from '../logic/status'
 import { plural } from '../logic/words'
 import { WhoCounts } from '../relying/WhoCounts'
+import { VisitTown } from '../towns/VisitTown'
 import styles from './PlayerRow.module.css'
 import { Swatch } from './Swatch'
 
-interface Props { player: Player; state: GameState; myId: string }
+interface Props { player: Player; state: GameState; myId: string; /** The camera has gone to their town, so whatever is in front of it should go. */ onVisit?: () => void }
 
-export function PlayerRow({ player, state, myId }: Props) {
+export function PlayerRow({ player, state, myId, onVisit }: Props) {
   const dream = dreamOf(state, player)
   const score = scoreOf(state, player.id)
   const me = state.players.find(({ id }) => id === myId)
@@ -34,6 +35,7 @@ export function PlayerRow({ player, state, myId }: Props) {
       </p>
       {score && <CourseBar state={state} player={player} />}
       <WhoCounts state={state} player={player} />
+      <VisitTown player={player} mine={player.id === myId} onVisit={onVisit} />
       {me && me !== player && <SendGift state={state} me={me} to={player} />}
     </li>
   )
