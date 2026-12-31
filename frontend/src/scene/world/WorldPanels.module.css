@@ -104,9 +104,6 @@
   display: grid;
   gap: 12px;
   margin-top: 20px;
-}
-
-.globe {
   padding-top: 20px;
   border-top: 1px solid var(--line);
 }
@@ -192,9 +189,10 @@
   from { opacity: 0; }
 }
 
+/* Beneath the menu and the way to the whole bay: along the bottom it would hide the log or, in a narrow window, the turn and the money. */
 .notice {
   position: fixed;
-  bottom: calc(24px + var(--safe-bottom));
+  top: calc(164px + var(--safe-top));
   left: calc(24px + var(--safe-left));
   display: flex;
   align-items: center;
@@ -205,20 +203,12 @@
 /* On a phone it stands where an offer would, clear of the move. */
 @media (orientation: landscape) and (max-height: 559px) {
   .notice {
+    top: auto;
     bottom: calc(12px + var(--town-bar, 0px) + var(--safe-bottom));
     left: calc(12px + var(--safe-left));
     flex-wrap: wrap;
     gap: 8px 16px;
     max-width: 236px;
-  }
-}
-
-/* In a narrow window the turn and the money take the bottom. */
-@media (orientation: landscape) and (max-width: 1279px) and (min-height: 560px) {
-  .notice {
-    top: calc(164px + var(--safe-top));
-    bottom: auto;
-    left: calc(12px + var(--safe-left));
   }
 }
 
@@ -273,6 +263,22 @@
     padding: 8px 12px;
     font-size: 14px;
     line-height: 1.35;
+  }
+}
+
+/* A phone on its side: one line, so that the place is seen above it. */
+@media (orientation: landscape) and (max-height: 559px) {
+  .bar {
+    flex-wrap: nowrap;
+    padding-block: 8px;
+  }
+
+  .bar button {
+    flex-shrink: 0;
+  }
+
+  .away {
+    bottom: calc(12px + var(--safe-bottom));
   }
 }
 

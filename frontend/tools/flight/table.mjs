@@ -110,5 +110,26 @@ export async function setOff(person, to) {
   await says(person, /^Flying to/)
 }
 
-export const arrived = (person) => away(person).getByText('Drag to look round').waitFor({ timeout: PATIENCE })
+const there = (person) => away(person).getByText('Drag to look round')
+export const arrived = (person) => there(person).waitFor({ timeout: PATIENCE })
+
+/**
+ * Goes to a place and is there. The clock of a turn that nobody takes runs on meanwhile, and without a graphics card the way takes so long
+ * that it can call them home before they arrive, as it should. Then they set off again, which the next turn leaves time enough for.
+ */
+export async function goThere(person, to) {
+  for (let trip = 1; trip <= 3; trip++) {
+    await askToGo(person, to)
+    let left = false
+    const end = await until(async () => {
+      if (await there(person).isVisible()) return 'there'
+      const board = await atTheBoard(person)
+      left ||= !board
+      return board && left && 'called home'
+    }, 'the place, or the board again', PATIENCE)
+    if (end === 'there') return
+    console.log(`  ${person.name} was called home on the way, on trip ${trip}`)
+  }
+  throw new Error(`${person.name} was called home three times and never arrived`)
+}
 export const home = (person) => until(() => atTheBoard(person), 'the board', PATIENCE)
