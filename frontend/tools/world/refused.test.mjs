@@ -56,3 +56,20 @@ it('can stand in the one gate of a downloader, for what it asks for and for wher
   expect(() => gate('/wmts/1.0.0/s2cloudless-2020_3857/default/g/3/2/4.jpg', tile('s2cloudless_3857'))).toThrow('not one of EOX')
   expect(() => gate('NN91.laz', 'https://a.example/NN91.tif')).toThrow('point cloud')
 })
+
+it('is not put off by spaces, by an address with its beginning left off, or by another way of asking', () => {
+  const wrong = tile('s2cloudless-2020_3857')
+  for (const address of [` ${wrong}`, `\n${wrong}`, wrong.replace('https', 'ht\ntps')]) expect(() => allowed(address), address).toThrow('not one of EOX')
+  for (const address of [wrong.slice('https:'.length), ` ${wrong.slice('https:'.length)}`, '\\\\tiles.maps.eox.at\\a']) expect(() => allowed(address), address).toThrow('how to ask')
+  for (const scheme of ['ftp', 'ws']) expect(() => allowed(tile('s2cloudless_3857').replace('https', scheme)), scheme).toThrow('does not say which')
+})
+
+it('refuses a question to EOX with anything in it that we do not know', () => {
+  for (const more of ['layer[]=s2cloudless-2020_3857', 'layer%20=s2cloudless-2020_3857', 'map=x']) expect(() => allowed(asked(`layer=s2cloudless-2017_3857&${more}`)), more).toThrow('does not say which')
+  const whole = asked('version=1.0.0&layer=s2cloudless-2017_3857&style=default&format=image/jpeg&tilematrixset=g&tilematrix=3&tilerow=2&tilecol=4')
+  expect(allowed(whole)).toBe(whole)
+})
+
+it('knows a point cloud by its other endings, by its folder, and however often its dot is written in code', () => {
+  for (const cloud of ['https://a.example/a%252elaz', 'a.lazx', 'a.zlas', 'a.copc', 'a.e57', 'https://a.example/lidar/laz/a.zip', 'https://a.example/LAS/a.zip']) expect(() => allowed(cloud), cloud).toThrow('point cloud')
+})

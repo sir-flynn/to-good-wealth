@@ -17,11 +17,18 @@ const EOX_LAYERS = { 's2cloudless_3857': 'sentinel-2-2016', 's2cloudless-2017_38
 const TILE = /^\/wmts\/1\.0\.0\/([\w-]+)\/[\w-]+\/[\w-]+\/\d+\/\d+\/\d+\.(jpe?g|png)$/
 const ASKED = /^\/wmts\/?$/
 /** The Scottish survey is the only one on our list, so no point cloud may come in at all. Another country's needs a rule of its own. */
-const POINTS = /\.(las|laz)(?![a-z0-9])/i
-const POINTS_FOLDER = /\.(las|laz)$/i
+const POINTS = /\.(las|laz|lazx|zlas|copc|e57)(?![a-z0-9])/i
+const POINTS_FOLDER = /(^|\.)(las|laz|lazx|zlas|copc|e57)$/i
+/** What a question to EOX may be made of. It might read layer[] as another layer, so anything else is refused. */
+const QUESTIONS = /^(service|request|version|layers?|styles?|format|tilematrixset|tilematrix|tilerow|tilecol)$/i
 
-/** Reads %2E as a dot, and never fails on a stray %. */
-const plain = (text) => text.replace(/%([0-7][0-9a-f])/gi, (_, code) => String.fromCharCode(Number.parseInt(code, 16)))
+/** Reads %2E as a dot, and %252E too, and never fails on a stray %. */
+function plain(text) {
+  const read = text.replace(/%([0-7][0-9a-f])/gi, (_, code) => String.fromCharCode(Number.parseInt(code, 16)))
+  return read === text ? text : plain(read)
+}
+/** Without what fetch would leave out of an address: spaces and the like at its ends, and tabs and new lines anywhere. */
+const tidy = (text) => text.replace(/[\t\n\r]/g, '').replace(/^[\0- ]+|[\0- ]+$/g, '')
 
 /** Whether a path leads to a point cloud. The name of a host is no path: www.las-vegas.example is a town. */
 function isPoints(path) {
@@ -33,17 +40,19 @@ function isPoints(path) {
 function layersIn({ pathname, searchParams }) {
   const within = TILE.exec(pathname)?.[1]
   if (!within && !ASKED.test(pathname)) return []
+  if ([...searchParams.keys()].some((name) => !QUESTIONS.test(name))) return []
   const asked = [...searchParams].filter(([name]) => /^layers?$/i.test(name)).flatMap(([, value]) => value.split(','))
   return [...(within ? [within] : []), ...asked]
 }
 
 export function allowed(address) {
-  const text = String(address)
-  const url = /^https?:/i.test(text) && URL.canParse(text) ? new URL(text) : null
+  const text = tidy(String(address))
+  if (/^[\\/]{2}/.test(text)) throw new Error(`"${text}" does not say how to ask for it`)
+  const url = /^[a-z][a-z0-9+.-]+:/i.test(text) && URL.canParse(text) ? new URL(text) : null // a single letter is a disk: C:\survey
   const paths = url ? [url.pathname, ...[...url.searchParams].flat()] : [text]
   if (paths.some(isPoints)) throw new Error(`"${text}" is a point cloud. Those of the Scottish survey may not be used commercially: use its height grids`)
   if (!url || !EOX.test(url.hostname)) return address
-  const layers = layersIn(url)
+  const layers = /^https?:$/.test(url.protocol) ? layersIn(url) : []
   if (!layers.length) throw new Error(`"${text}" does not say which of EOX's pictures it is`)
   const wrong = layers.find((layer) => !Object.hasOwn(EOX_LAYERS, layer))
   if (wrong !== undefined) throw new Error(`"${wrong}" is not one of EOX's pictures we may use, which are ${Object.keys(EOX_LAYERS).join(' and ')}`)
