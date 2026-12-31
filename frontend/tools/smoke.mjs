@@ -8,9 +8,9 @@ import { join } from 'node:path'
 import { chromium } from 'playwright'
 import { buildPage, frontend, startServer, until, workFolder } from './serve.mjs'
 
-const PATIENCE = 30_000
+const PATIENCE = 60_000 // without a graphics card, a scene that is new to the page can hold up everything else on it for half a minute
 const PRESS_PATIENCE = 5_000 // a button must be seen to stay still for two pictures, and without a graphics card each can take a second
-const GAME_PATIENCE = 120_000 // a whole game or the whole reel, drawn without a graphics card, on a machine that may be busy
+const GAME_PATIENCE = 240_000 // a whole game or the whole reel, drawn without a graphics card, on a machine that may be busy
 const WORLD = /\/assets\/(world\/|Towns-)/ // the maps, and the code of the towns
 const work = workFolder('tgw-smoke-')
 const people = [] // everybody who has sat down, to say what each of them saw if it goes wrong
@@ -281,6 +281,7 @@ async function play(browser, url) {
   await see(winner, /^You win with \d+ points/)
   await button(winner, 'Leave').click()
   await see(winner, 'Free to play')
+  await winner.page.context().close() // its scene would go on being drawn, and the other page needs the machine
   await see(other, 'The winner has left the table.')
   await other.page.reload()
   await see(other, new RegExp(`^${winner.name} wins`)) // and is not shown the ending again
