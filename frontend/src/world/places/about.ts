@@ -5,6 +5,7 @@ import type { Ground } from './kit/land/survey'
 import type { Model } from './kit/parts'
 import type { View } from './kit/view'
 import type { Lit } from './light/light'
+import type { Stood } from './plain/skyline'
 import type { Front } from '../planet/planet'
 
 /** How far a camera may be moved by hand about what it looks at. Degrees round from the south, degrees up, and metres. */
@@ -49,5 +50,9 @@ export interface Making {
   near: Square
   far: Square
   /** Paints what is laid out by hand over the near painting. */
-  paint(pen: Pen): void
+  paint?(pen: Pen): void
+  /** What the page has to be told of it, where only the pack says. */
+  stood?: Stood
+  /** Paints either square itself, in place of the usual painter, and may leave parts clear for the maps to show through. */
+  plan?(pen: Pen, size: number, square: Square): void
 }

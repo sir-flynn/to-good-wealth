@@ -1,9 +1,10 @@
-import { DoubleSide, MeshStandardMaterial, Vector3, Vector4, type DataTexture } from 'three'
+import { DoubleSide, MeshBasicMaterial, MeshStandardMaterial, Vector3, Vector4, type DataTexture } from 'three'
+import { K, OPENING } from '../kit/inks'
 import type { Lot } from '../plans/plan'
 import { BLOCKS } from '../weights'
 import { SPAN } from './fromAbove'
 import { patched } from './patched'
-import { COLOUR, HELP, SHADE } from './surface'
+import { COLOUR, HELP, HOLED, SHADE } from './surface'
 import { wordSheet } from './words'
 
 export interface TownLight {
@@ -28,8 +29,39 @@ export interface TownLight {
 
 const HEAD = `
 varying vec4 vInk;varying vec3 vL;varying vec3 vNL;varying vec2 vQ;varying vec4 vD;`
+const CORNERS = `
+attribute vec4 info;attribute vec4 ink;uniform float uClock;uniform float uSunk[${BLOCKS}];uniform int uEnds[${1 + 2 * BLOCKS}];invariant gl_Position;`
+/** Where a corner is, with boats, flags and washing moving, and lowered blocks out of sight. Both materials must work it out in the same words, or they would not agree on what is in front. */
+const PLACE = `vec3 transformed=position;
+vL=position/256.;vQ=uv/128.;vD=vec4(info.xyz/256.,info.w/64.);
+float made=floor(ink.w*255.+.5);
+if(made<.5&&vD.w>.5)vL.y+=sin(uClock*1.1+vD.z)*.09;
+if(abs(made-12.)<.5&&vD.w>.5){float k=min(1.,vQ.x*.5);vL+=normal*sin(uClock*2.6-vQ.x*1.5+vD.z)*k*.3*vD.w;}
+transformed=vL*256.;
+if(gl_VertexID>=uEnds[0])for(int i=0;i<${2 * BLOCKS};i++)if(gl_VertexID<uEnds[i+1]){transformed.y-=uSunk[i%${BLOCKS}]*256.;break;}`
 
-/** The one material everything in a town is drawn with. `steps` is how far the light is followed for shade; none leaves only the soft shade. */
+/**
+ * Lays down how far away a town is, before it is painted. Paint is dear and a town stands three or four deep, so painting only what is in front
+ * saves time and gives the same picture. What has holes in it is left out. How much it saves depends on the view and the card: see README.md.
+ */
+function firstMaterial({ uClock, uSunk, uEnds }: TownLight) {
+  const material = new MeshBasicMaterial({ side: DoubleSide, colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, { uClock, uSunk, uEnds })
+    shader.vertexShader = patched(shader.vertexShader, [
+      ['#include <common>', `#include <common>${CORNERS}`],
+      ['#include <begin_vertex>', `vec3 vL;vec2 vQ;vec4 vD;${PLACE}`],
+      ['#include <fog_vertex>', `#include <fog_vertex>
+float opening=mod(floor(vD.w+.5),128.);
+if(${HOLED.kinds.map((name) => `made==${K[name]}.`).join('||')}||made==${K.window}.&&(${HOLED.openings.map((name) => `opening==${OPENING[name]}.`).join('||')}))gl_Position=vec4(2.,2.,2.,1.);`],
+    ])
+    shader.fragmentShader = 'void main(){gl_FragColor=vec4(0.);}'
+  }
+  material.customProgramCacheKey = () => 'town first'
+  return material
+}
+
+/** The one material everything in a town is painted with, and the one that goes `first`: see inTwoCalls in handOver.ts. `steps` is how far the light is followed for shade; none leaves only the soft shade. */
 export function townMaterial({ map, paint, steps }: { map: DataTexture; paint: DataTexture; steps: number }) {
   const light: TownLight = { uMap: { value: map }, uPaint: { value: paint }, uWords: { value: wordSheet() }, uSun: { value: new Vector3(0.5, 0.6, 0.3).normalize() }, uClock: { value: 0 }, uLamps: { value: 1 }, uSunk: { value: Array<number>(BLOCKS).fill(0) }, uPits: { value: 0 }, uPit: { value: Array.from({ length: BLOCKS }, () => new Vector4()) }, uPitOf: { value: Array.from({ length: BLOCKS }, () => new Vector3()) }, uEnds: { value: Array<number>(1 + 2 * BLOCKS).fill(0) } }
   const material = new MeshStandardMaterial({ roughness: 0.9, side: DoubleSide })
@@ -41,15 +73,9 @@ export function townMaterial({ map, paint, steps }: { map: DataTexture; paint: D
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, light)
     shader.vertexShader = patched(shader.vertexShader, [
-      ['#include <common>', `#include <common>
-attribute vec4 info;attribute vec4 ink;uniform float uClock;uniform float uSunk[${BLOCKS}];uniform int uEnds[${1 + 2 * BLOCKS}];${HEAD}`],
-      ['#include <begin_vertex>', `vec3 transformed=position;
-vL=position/256.;vNL=normal;vQ=uv/128.;vD=vec4(info.xyz/256.,info.w/64.);vInk=vec4(ink.rgb*ink.rgb,ink.w);
-float made=floor(ink.w*255.+.5);
-if(made<.5&&vD.w>.5)vL.y+=sin(uClock*1.1+vD.z)*.09;
-if(abs(made-12.)<.5&&vD.w>.5){float k=min(1.,vQ.x*.5);vL+=normal*sin(uClock*2.6-vQ.x*1.5+vD.z)*k*.3*vD.w;}
-transformed=vL*256.;
-if(gl_VertexID>=uEnds[0])for(int i=0;i<${2 * BLOCKS};i++)if(gl_VertexID<uEnds[i+1]){transformed.y-=uSunk[i%${BLOCKS}]*256.;break;}`],
+      ['#include <common>', `#include <common>${CORNERS}${HEAD}`],
+      ['#include <begin_vertex>', `${PLACE}
+vNL=normal;vInk=vec4(ink.rgb*ink.rgb,ink.w);`],
     ])
     shader.fragmentShader = patched(shader.fragmentShader, [
       ['#include <common>', `#include <common>
@@ -64,7 +90,7 @@ reflectedLight.directDiffuse*=mix(.16,1.,tShade);reflectedLight.directSpecular*=
     ])
   }
   material.customProgramCacheKey = () => 'town'
-  return { material, light }
+  return { material, first: firstMaterial(light), light }
 }
 
 /**

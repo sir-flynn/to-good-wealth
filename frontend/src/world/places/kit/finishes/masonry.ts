@@ -35,6 +35,12 @@ export const slate = () => drawn('slate', { roughness: 0.74 }, {
     diffuseColor.rgb*=mix(1.,.84+.32*t,near)*mix(.84,1.-.4*j,near)*(.93+.12*vn(vec2(vM.x*1.1,vM.y*.16)));}`,
 })
 
+/** Bare rock and old brick: bands of colour laid down one on another, worn and pitted. */
+export const rock = () => drawn('rock', { roughness: 0.96, side: DoubleSide }, {
+  pixels: `{float w=vn(vM*vec2(.05,.11));float b=vn(vec2(w*5.,vM.y*.42+w*3.))*.55+vn(vec2(vM.x*.13,vM.y*1.9+w*7.))*.45;float g=vn(vM*vec2(1.1,2.3))*.6+vn(vM*5.)*.4*clamp(1.2-fwidth(vM.x)*5.,0.,1.);
+    diffuseColor.rgb*=mix(vec3(.72,.62,.6),vec3(1.18,1.1,1.),b)*(.78+.42*g);}`,
+})
+
 export const white = () => drawn('white', { roughness: 0.5 }, { pixels: 'diffuseColor.rgb*=.94+.08*vn(vM*2.);' })
 export const lead = () => drawn('lead', { roughness: 0.9 }, { pixels: 'diffuseColor.rgb*=.93+.1*vn(vM*.6);' })
 export const iron = () => drawn('iron', { roughness: 0.42, metalness: 0.25, side: DoubleSide })

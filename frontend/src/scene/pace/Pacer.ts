@@ -1,8 +1,11 @@
 import { Beat } from './Beat'
 import { FrameTimes } from './FrameTimes'
 
-/** Pictures a second while something moves or a hand is on the picture, and while only water, sky and flames do. */
-export const PACES = { full: 60, rest: 30 } as const
+/**
+ * Pictures a second while something moves or a hand is on the picture, while only water, sky and flames do, and while the graphics card is
+ * also making a far-off place ready, which then takes a third of the time.
+ */
+export const PACES = { full: 60, rest: 30, busy: 15 } as const
 export type PaceName = keyof typeof PACES
 
 const FIRST_STEP_MS = 1000 / 60
@@ -20,8 +23,8 @@ export class Pacer {
   private readonly times = new FrameTimes()
   private drawnAt: number | null = null
 
-  tick(now: number, moving: boolean): Drawing | null {
-    const pace: PaceName = moving ? 'full' : 'rest'
+  tick(now: number, moving: boolean, busy = false): Drawing | null {
+    const pace: PaceName = moving ? 'full' : busy ? 'busy' : 'rest'
     const due = this.beat.tick(now, PACES[pace])
     if (due === null) return null
     const step = this.drawnAt === null ? FIRST_STEP_MS : now - this.drawnAt

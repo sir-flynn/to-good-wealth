@@ -1,7 +1,7 @@
 import type { GameState } from '../../net/protocol'
 
 /** Once the server is about to move for somebody, they have no time to come home from a place at leisure. */
-const LITTLE_TIME_MS = 25_000
+const LITTLE_TIME_MS = 30_000
 
 /** Whether the rest of the table is held up by this player, or soon will be moved on without them. On their own turn, with time in hand, they may look round. */
 export function isNeeded(state: Pick<GameState, 'phase' | 'turnId' | 'waiting' | 'deadline'> | null, myId: string | null, now: number): boolean {

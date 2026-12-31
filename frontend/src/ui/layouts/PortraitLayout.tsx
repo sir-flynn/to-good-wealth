@@ -2,6 +2,7 @@ import { useContext, useEffect, useRef, useState } from 'react'
 import { audio } from '../../audio'
 import { lookWide, recentre, useBoard } from '../../scene/store'
 import { useCover, useLines } from '../../scene/useCover'
+import { useAway } from '../../scene/world/away'
 import { useClockNews } from '../closing/useClockNews'
 import { BayButton } from '../common/BayButton'
 import { Icon } from '../common/Icon'
@@ -29,7 +30,8 @@ export function PortraitLayout({ state, me, moving, open }: LayoutProps) {
   const moment = `${state.turnNo}-${state.phase}-${state.pause?.on ?? ''}`
   const [folded, setFolded] = useState('')
   const wide = useBoard((board) => board.wide)
-  const hidden = wide || folded === moment // the whole bay needs the room that the sheet takes
+  const away = useAway((s) => s.folded)
+  const hidden = away || wide || folded === moment // the whole bay needs the room that the sheet takes, and nothing is in front of the globe when somebody sets off through it
   const sheet = useRef<HTMLDivElement>(null)
   const fold = useRef<HTMLButtonElement>(null)
   const focused = useRef<Element>(null)

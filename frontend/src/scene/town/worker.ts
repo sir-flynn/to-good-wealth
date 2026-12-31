@@ -29,7 +29,7 @@ self.addEventListener('message', async ({ data }: MessageEvent<Order | Farewell>
   if ('forget' in data) return void kept.delete(data.forget)
   const { id, of, town, colour, statue, detail } = data
   try {
-    const [plan] = await Promise.all([planFor(town), fetchFor(town)])
+    const [plan] = await Promise.all([planFor(town, undefined), fetchFor(town)]) // the server keeps no number of plans, and until DEALT is raised it need not
     const { drawn, pieces, fresh } = redraw(kept.get(of), town, plan, colour, detail, statue)
     kept.set(of, pieces)
     const { mesh: { position, normal, ink, uv, info, index }, heights, paints } = drawn

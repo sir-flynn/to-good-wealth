@@ -7,7 +7,7 @@ import type { Outing } from './journey/outing'
 import { prepareOuting, rehearse, type Wanted } from './journey/prepare'
 import type { Stage } from './journey/schedule'
 import { breathe } from './maps/breathe'
-import { type Credit, creditsFor, filesFor, placesReady } from './maps/catalogue'
+import { catalogue, type Credit, creditsFor, creditsOf, extractsFor, filesFor, placesReady } from './maps/catalogue'
 import type { Detail } from './maps/pack'
 import { createMapStore, type MapStore } from './maps/store'
 import { createUnpacker } from './maps/unpacker'
@@ -21,12 +21,14 @@ export type { Outing } from './journey/outing'
 export type { Stage } from './journey/schedule'
 
 /** A place that can be visited, as a player is told of it. */
-export interface Destination { id: string; name: string; where: string; /** How true it is. */ told: string; credits: Credit[] }
+export interface Destination { id: string; name: string; where: string; /** How true it is. */ told: string; credits: Credit[]; /** Where the OpenStreetMap data behind its maps can be had. */ extracts: string[] }
 
 export interface World {
   readonly maps: MapStore
   /** The places that have been built and whose maps are all in this build. */
   readonly destinations: Destination[]
+  /** Who made the map that the globe on the board is painted from. */
+  readonly globeCredits: Credit[]
   /** The globe on the board, from the map of the whole world, which it fetches first. The globe is let go of before the world is. */
   buildGlobe(options: Omit<GlobeOptions, 'breathe'>): Promise<GlobePiece>
   /** Makes a place and the way to it ready to be drawn. Whoever asked lets go of it, before the world. */
@@ -43,7 +45,8 @@ export interface World {
 function destinationsAt(detail: Detail): Destination[] {
   return placesReady(detail).flatMap(id => {
     const about = aboutPlace(id)
-    return about ? [{ id, name: about.name, where: about.where, told: about.told, credits: creditsFor(filesFor(id, detail)!) }] : []
+    const files = filesFor(id, detail)!
+    return about ? [{ id, name: about.name, where: about.where, told: about.told, credits: creditsFor(files), extracts: extractsFor(files) }] : []
   })
 }
 
@@ -52,6 +55,7 @@ export function createWorld(gl: WebGLRenderer, detail: Detail): World {
   return {
     maps,
     destinations: destinationsAt(detail),
+    globeCredits: creditsOf(catalogue.maps.filter(map => map.level === 0 && map.detail === detail)),
     async buildGlobe(options) {
       const { entry, map } = await maps.whole(options.signal)
       return buildGlobe(map, entry.steep, { ...options, breathe })
@@ -59,7 +63,7 @@ export function createWorld(gl: WebGLRenderer, detail: Detail): World {
     prepare: (id, wanted) => prepareOuting(gl, maps, id, wanted),
     wake: (outing, wanted) => rehearse(gl, outing, wanted),
     depart(id, board, onStage) {
-      const spot = filesFor(id, detail)!.maps.at(-1)!
+      const spot = filesFor(id, detail)!.site
       return new Journey(gl, { board, spot, canvas: gl.domElement, onStage })
     },
     dotsMoving: detail => FINENESS[detail].moving,

@@ -134,6 +134,8 @@ jobs:
       - run: npm run stage # our own target shows exactly what the screen would, even after an update of three.js
       - run: npm run world:trial # maps are fetched and unpacked by the real server, under its security policy
         if: ${{ !cancelled() }} # a fault in the step above must not hide one here
+      - run: npm run world:journeys # a journey begins by itself, comes home whole, and gives way to the table
+        if: ${{ !cancelled() }}
       - run: npm run towns:engines # every browser works out the same towns
         if: ${{ !cancelled() }}
 

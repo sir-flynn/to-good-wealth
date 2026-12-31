@@ -5,13 +5,13 @@ import { createFinishes } from '.'
 import type { NearMap, Nearest } from './earth'
 import { patch } from './patch'
 
-const map = (half: number): NearMap => ({ look: new Texture(), lie: new Texture(), half, steep: 1 })
+const map = (half: number): NearMap => ({ look: new Texture(), lie: new Texture(), half, steep: 1, about: { x: 0, z: 0, step: [1, 0, 0, 1] } })
 const maps: Nearest = [map(50_000), map(12_500), map(3_125)]
 const square = { x: 0, z: 0, span: 1 }
 const make = () => createFinishes(new Texture(), maps, { near: new Texture(), far: new Texture(), nearSquare: square, farSquare: square, middle: [0, 0] })
 
-const PATCHED = ['harl', 'stone', 'rubble', 'slate', 'white', 'lead', 'iron', 'lace', 'glassroof', 'pierced', 'baluster', 'window', 'neighbourWindow', 'leaves', 'hedge', 'water', 'flag', 'earth']
-const AS_THEY_COME = ['trunk', 'cloth', 'skin', 'paint', 'lampGlass']
+const PATCHED = ['harl', 'stone', 'rubble', 'slate', 'rock', 'white', 'lead', 'iron', 'lace', 'glassroof', 'pierced', 'baluster', 'window', 'neighbourWindow', 'facade', 'leaves', 'hedge', 'water', 'lagoon', 'flag', 'earth']
+const AS_THEY_COME = ['trunk', 'cloth', 'skin', 'paint', 'lampGlass', 'pool']
 const OWN = ['lampGlow', 'lampLight']
 
 function changed(material: Material) {

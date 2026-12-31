@@ -1,4 +1,4 @@
-// Puts the maps and outlines the owner approved at Gleneagles into world-scotland-2.tar, exactly as they are:
+// Puts the maps and outlines approved for Gleneagles into world-scotland-2.tar, exactly as they are:
 //   node tools/world/gleneagles.mjs --from <mock-up-2> --light <folder made by smaller.mjs> --to <folder for archives>
 //     --extract <answer from OpenStreetMap> --extract <another>
 // These maps are never baked again without the owner seeing old and new side by side.

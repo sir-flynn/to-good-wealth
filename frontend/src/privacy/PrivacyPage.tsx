@@ -57,7 +57,7 @@ export function PrivacyPage() {
       <p>These stay on your device until you clear this site’s data:</p>
       <ul className={styles.list}>
         <li>your last nickname, playing piece, colour and dream</li>
-        <li>your sound and display settings</li>
+        <li>your sound and display settings, with whether the game may fly to real places by itself and fetch maps of them</li>
         <li>which tips for a first game you have been shown, in which game, and whether you turned them off</li>
         <li>
           your last 50 finished games: the date, the length, your place, and how well you chose, as a score, a count and sums for each kind of
@@ -67,7 +67,8 @@ export function PrivacyPage() {
         <li>any seat you are giving up, until the server has heard</li>
       </ul>
       <p>
-        Each tab also remembers its own seat, which hints and news it has shown you, when it last reloaded for a new version, and any message to show you or game to
+        Each tab also remembers its own seat, which hints and news it has shown you, the real places you have been
+        flown to or shown a picture of, with that game’s code and the rounds it happened in, when it last reloaded for a new version, and any message to show you or game to
         enter afterwards. That goes when the tab is closed. Your browser keeps copies of our pictures, sounds and other files, as it does for any
         website.
       </p>

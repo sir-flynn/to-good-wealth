@@ -32,10 +32,14 @@
   --town-bar: 60px;
 }
 
-/* Held upright, the reason stands under the button. */
+/* Held upright, the button stands beside the last of the lines at the top, and only the reason under it takes any room below them. */
 @media (orientation: portrait) {
+  :root:has(:global(#town-bar)) {
+    --town-bar: 0px;
+  }
+
   :root:has(:global(#town-bar) p) {
-    --town-bar: 116px;
+    --town-bar: 72px;
   }
 }
 

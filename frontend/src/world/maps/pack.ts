@@ -7,6 +7,8 @@
  */
 export const MAGIC = 'TGWP'
 export const VERSION = 1
+/** Of a file whose heights are folded, so that a page from before those turns it away instead of drawing nonsense. */
+export const FOLDED = 2
 /** What no honest file goes past, so that a bad one is turned away before anything is unpacked. */
 export const LIMITS = { description: 64 * 1024, file: 4_000_000, width: 4096, height: 4096, grid: 1024, layer: 16_000_000 }
 
@@ -18,7 +20,7 @@ export type LayerName = 'osm' | 'survey' | 'canopy' | 'footprints'
 /** `.webp`, squeezed heights, or squeezed JSON. */
 export type Part =
   | { name: PictureName; type: 'picture'; bytes: number; width: number; height: number }
-  | { name: 'land'; type: 'heights'; bytes: number; width: number; height: number; /** Metres in one unit. */ step: number }
+  | { name: 'land'; type: 'heights'; bytes: number; width: number; height: number; /** Metres in one unit. */ step: number; /** See readHeights. */ folded?: true }
   | { name: LayerName; type: 'layer'; bytes: number; sources: string[] }
 
 export interface MapDescription {
@@ -78,12 +80,13 @@ function checkPart(part: Part) {
 }
 
 function check(told: Description) {
-  if (told?.version !== VERSION) fail('it is of another version')
+  if (told?.version !== VERSION && told?.version !== FOLDED) fail('it is of another version')
   if (!NAME.test(told.id)) fail('its name is not plain')
   if (![told.lat, told.lng, told.turn].every(finite)) fail('it does not say where it is')
   if (!words(told.sources) || !told.sources.length) fail('it does not say where it came from')
   if (!Array.isArray(told.parts) || !told.parts.length || told.parts.length > 16) fail('it has no parts')
   told.parts.forEach(checkPart)
+  if (told.version !== (told.parts.some((part) => part.type === 'heights' && part.folded) ? FOLDED : VERSION)) fail('it is of another version')
   if (new Set(told.parts.map(({ name }) => name)).size !== told.parts.length) fail('two parts share a name')
   if (told.kind === 'map') {
     if (!(told.half > 0 && told.steep > 0 && told.span > 0) || ![told.half, told.steep, told.span].every(finite)) fail('its measures are missing')
@@ -145,18 +148,29 @@ export function pictureSize(b: Uint8Array): { width: number; height: number } {
   return fail('a picture is of an unknown kind')
 }
 
-/** Undoes the heights: each was kept as what its neighbours do not foretell, low bytes first and then high ones. */
-export function readHeights(b: Uint8Array, { width, height, step }: { width: number; height: number; step: number }): Float32Array<ArrayBuffer> {
+/**
+ * What a height should be, going by those to its left, above it and above to the left. Between the plane through all three and the
+ * middle of two, where rough country comes closest.
+ */
+export const foretold = (left: number, above: number, corner: number) => (3 * (left + above) - 2 * corner) >> 2
+
+/**
+ * Undoes the heights: each was kept as what its neighbours do not foretell, low bytes first and then high ones. The `folded` ones were
+ * foretold as above, and then written 0, -1, 1, -2, 2 as 0, 1, 2, 3, 4, so that the high bytes of small ones are all alike.
+ */
+export function readHeights(b: Uint8Array, { width, height, step, folded }: { width: number; height: number; step: number; folded?: true }): Float32Array<ArrayBuffer> {
   const count = width * height
   if (b.length !== count * 2) fail('its heights are cut short')
   const units = new Int16Array(count)
   const metres = new Float32Array(count)
   for (let y = 0, i = 0; y < height; y++) {
     for (let x = 0; x < width; x++, i++) {
-      const extra = ((b[i] | (b[i + count] << 8)) << 16) >> 16
+      const kept = b[i] | (b[i + count] << 8)
+      const extra = folded ? (kept >> 1) ^ -(kept & 1) : (kept << 16) >> 16
       const left = x ? units[i - 1] : 0
       const above = y ? units[i - width] : 0
-      units[i] = extra + (x && y ? left + above - units[i - width - 1] : left || above)
+      const corner = x && y ? units[i - width - 1] : 0
+      units[i] = extra + (!x || !y ? left || above : folded ? foretold(left, above, corner) : left + above - corner)
       metres[i] = units[i] * step
     }
   }

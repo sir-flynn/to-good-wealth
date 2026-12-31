@@ -1,36 +1,54 @@
 // Fails when map or survey data has got into git: npm run world:guard. Everything of that sort travels in an archive, with its licence beside it.
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { closeSync, existsSync, openSync, readFileSync, readSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { MAGIC, open } from '../../src/world/maps/pack.ts'
 import { EXTRACT, onlyInvented } from './notices.mjs'
+import { outlineIn } from './outlines.mjs'
 
 const INVENTED = 'frontend/world/test/'
 const UNPACKED = 'frontend/.world'
 /** Ground plans for the towns, drawn by us. tools/towns/make.test.mjs holds each to the sketch it is made from, so no other file is let by, not even in their folder. */
 const PLANS = new Set(['harbour', 'hill', 'canal', 'garden', 'fishing', 'market'].flatMap((kind) => [1, 2].map((n) => `frontend/src/scene/town/plans/${kind}-${n}.json`)))
-const SURVEY = /\.(tiff?|jp2|las|laz|zlas|copc|e57|osm|pbf|geojson|gpkg|shp|hgt|asc|mbtiles|pmtiles)$/i
+/**
+ * Pictures of places that players see without any map. A real map would look no different to this guard, so each is let by for its SHA-256
+ * alone, once somebody has seen it drawn from the invented land.
+ */
+const STILLS = 'frontend/src/scene/world/stills/'
+const APPROVED = new Map([
+  ['the-gleneagles-hotel.webp', 'e5b26a437daf2c678f92791002367fbb55ef46baf27a80ce06c4fbdcc3cb3aa6'],
+])
+const SURVEY = /\.(tiff?|jp2|las|laz|zlas|copc|e57|osm|pbf|mvt|geojsonl?|geojsons|topojson|gpkg|shp|shx|dbf|kmz|kml|gpx|gml|wkt|wkb|fgb|hgt|asc|dem|mbtiles|pmtiles)$/i
 const ARCHIVE = /\.((tar|tgz)(\.[a-z0-9]+)?|zip|7z|rar|gz|bz2|xz|zst|bak)$/i
 /** How an archive begins, whatever it is called: zip, gzip and 7z. A tar says so further in. */
 const PACKED = ['PK\x03\x04', '\x1f\x8b', '7z\xbc\xaf']
 const TAR = { at: 257, says: 'ustar' }
-const WRITTEN = /\.([cm]?[jt]sx?|json|txt|csv)$/i
-/** Outlines as lists of numbers, or as OpenStreetMap and others hand them out. */
-const OUTLINES = /"?\w+"?:\s*\[\s*\[\s*(-?\d+(\.\d+)?,\s*){7}|Overpass\sAPI|"type":\s*"FeatureCollection"|"elements":\s*\[\s*\{\s*"type":\s*"(node|way|relation)"/
+/** Our own lists of where the places in the game are, one point for each. The shape of a place is not let by, even in these. */
+const PLACES = new Set(['backend/internal/game/content/dreams.json', 'backend/internal/game/content/places.json', 'frontend/src/reel/moments.json', 'frontend/tools/places/journey.json', 'frontend/world/sites.json'])
+/** The hotel we modelled by hand, in metres from its own middle, and invented figures for tests. Nothing in degrees and no line of many points is let by, even in these. */
+const DRAWN = new Set(['fixtures.ts', 'gleneagles/garden/furniture.ts', 'gleneagles/grounds.ts', 'gleneagles/house/measures.ts', 'light/halo.test.ts'].map((name) => `frontend/src/world/places/${name}`))
 
 function beginning(path) {
-  const start = Buffer.alloc(TAR.at + TAR.says.length)
+  const start = Buffer.alloc(8192)
   const file = openSync(path)
   try {
-    readSync(file, start)
-    return start.toString('latin1')
+    return start.subarray(0, readSync(file, start)).toString('latin1')
   } finally {
     closeSync(file)
   }
 }
 
+/** The words of a file whatever it is called, or null for pictures, sounds and other such. Git tells them apart in the same way. */
+function wordsOf(path, start) {
+  if (start.startsWith('\xff\xfe')) return readFileSync(path, 'utf16le')
+  return start.includes('\0') ? null : readFileSync(path, 'utf8')
+}
+
 const isPacked = (start) => PACKED.some((says) => start.startsWith(says)) || start.startsWith(TAR.says, TAR.at)
+
+const isApproved = (name, path) => APPROVED.get(name.slice(STILLS.length)) === createHash('sha256').update(readFileSync(path)).digest('hex')
 
 /** Whether a file is a map or place of the invented land, and of nothing else. */
 function isInvented(path) {
@@ -51,14 +69,16 @@ export function strays(root, names = tracked(root)) {
     if (name.toLowerCase().includes(EXTRACT)) return [`${name}: data from OpenStreetMap`]
     if (!existsSync(path)) return []
     if (name.startsWith(INVENTED)) return isInvented(path) ? [] : [`${name}: not the invented land`]
+    if (name.startsWith(STILLS)) return isApproved(name, path) ? [] : [`${name}: not one of the approved stills`]
     if (SURVEY.test(name)) return [`${name}: survey or map data`]
     if (name.startsWith(UNPACKED)) return [`${name}: from the folder of unpacked maps`]
     const start = beginning(path)
     if (start.startsWith(MAGIC)) return [`${name}: a packed map`]
     if (isPacked(start)) return [`${name}: an archive`]
     if (PLANS.has(name)) return []
-    if (WRITTEN.test(name) && OUTLINES.test(readFileSync(path, 'utf8'))) return [`${name}: the outlines of a place`]
-    return []
+    const words = wordsOf(path, start)
+    const found = words && outlineIn(words, { places: PLACES.has(name), drawn: DRAWN.has(name) })
+    return found ? [`${name}: the outlines of a place (${found})`] : []
   })
 }
 

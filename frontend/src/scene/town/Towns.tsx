@@ -1,6 +1,5 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Mesh } from 'three'
 import { look, uniforms } from '../../environment/atmosphere'
 import { useGame } from '../../net/store'
 import { shapeOf } from '../../pieces/shape'
@@ -17,6 +16,7 @@ import { stage } from '../stage/stage'
 import { useBoard } from '../store'
 import { clearIn } from './clearest'
 import { FAR, NEAR } from './draw/detail'
+import { inTwoCalls } from './draw/handOver'
 import { townMaterial } from './draw/material'
 import { handOver } from './draw/upload'
 import { FINE } from './draw/weld'
@@ -65,15 +65,15 @@ export function Towns() {
     if (card === null) return
     const makeForm: MakeForm = (drawn, detail): Form => {
       const { town, step } = handOver(gl, drawn)
-      const { material, light } = townMaterial({ map: town.heights, paint: town.paints, steps: detail.steps })
+      const { material, first, light } = townMaterial({ map: town.heights, paint: town.paints, steps: detail.steps })
       light.uEnds.value = drawn.mesh.ends.slice(1)
-      const mesh = new Mesh(town.geometry, material)
+      const mesh = inTwoCalls(town.geometry, { material, first })
       mesh.scale.setScalar(TOWN_SCALE / FINE)
       mesh.raycast = () => {} // its corners are on the graphics card alone
       let compiled = false
       const judgeAgain = holdJudgement()
       void compileFor(finishes(latest.current) ? elsewhere : null, gl, mesh, camera, scene).catch(() => {}).then(() => { compiled = true; judgeAgain() })
-      return { mesh, light, ranges: drawn.mesh.ranges, steps: detail.steps, step: () => step() && compiled, dispose() { judgeAgain(); town.dispose(); material.dispose() } }
+      return { mesh, light, ranges: drawn.mesh.ranges, steps: detail.steps, step: () => step() && compiled, dispose() { judgeAgain(); town.dispose(); material.dispose(); first.dispose() } }
     }
     const made = new Keeper(openStudio(), makeForm, (piece) => shapeOf(piece, statueDetail(latest.current)), boardTowns)
     setKeeper(made)

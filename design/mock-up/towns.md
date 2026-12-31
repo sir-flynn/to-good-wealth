@@ -87,7 +87,7 @@ The six are the mock-up's (`world2\src\town\plans.js`). A city keeps its walls, 
 - **Repossession does not exist in the rules** (searched: nothing in the engine or content). Things are lost by sale, closure or a fresh start. If borrowing comes in the race (its step 8), use "sold" with the bank's van.
 - **Nothing is ever boarded up:** no planks, no black windows in every opening, no demolition site. Trouble dims a building; it never kills it.
 - Loss is quiet: no beacon, no sound of breaking, no shake.
-- **The glint** the owner liked is kept: one passing highlight on glass or gilding as the camera's angle crosses it. It is worked out from the angle, so it costs nothing at rest and does not keep the drawing pace at 60.
+- **The glint** is kept: one passing highlight on glass or gilding as the camera's angle crosses it. It is worked out from the angle, so it costs nothing at rest and does not keep the drawing pace at 60.
 
 ## 6. Where the towns stand, and what is seen
 

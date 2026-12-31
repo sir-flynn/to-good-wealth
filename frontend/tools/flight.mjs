@@ -1,13 +1,16 @@
-// Flies from a real game to the first place there is and home again, in a real browser with this machine's own graphics card: npm run world:flight
+// Flies from a real game to Gleneagles, or another place, and home again, in a real browser with this machine's own graphics card: npm run world:flight
 //   --page <folder>   a built page. Without it the page is built first, with the maps in .world
 //   --level high      how finely to draw: low, medium, high or ultra
+//   --place "Aqualot"  which place, by the name the list gives it, and with semicolons several, one after another
+//   --stills <folder> saves what is seen on the way out, there and on the way home
 //   --trips 10        how often to go there and back; what the page keeps on the graphics card may not grow
 //   --times           says how long the pictures took. The numbers mean something only when nothing else is running
 //   --loss            takes the graphics card away in each part of the way, which has to end at a board that can be played
 // It fails on anything in the console, anything the security policy stops, and anything asked of another host. MEASURE_ANGLE is as for measure.mjs.
 import assert from 'node:assert/strict'
 import { platform } from 'node:os'
-import { resolve } from 'node:path'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { chromium } from 'playwright'
 import { summary } from './measure/spread.mjs'
@@ -18,9 +21,11 @@ const PATIENCE = 180_000
 const LOST_AT = [0.1, 0.3, 0.38, 0.6, 0.74, 1]
 const WAY_MS = 8000
 const { MEASURE_ANGLE: angle = platform() === 'win32' ? 'd3d11' : platform() === 'darwin' ? 'metal' : 'gl-egl' } = process.env
-const { values: { page: built, level, trips, times, loss } } = parseArgs({
-  options: { page: { type: 'string' }, level: { type: 'string', default: 'high' }, trips: { type: 'string', default: '10' }, times: { type: 'boolean' }, loss: { type: 'boolean' } },
+const { values: { page: built, level, place, stills, trips, times, loss } } = parseArgs({
+  options: { page: { type: 'string' }, level: { type: 'string', default: 'high' }, place: { type: 'string', default: 'Gleneagles' }, stills: { type: 'string' }, trips: { type: 'string', default: '10' }, times: { type: 'boolean' }, loss: { type: 'boolean' } },
 })
+
+const places = place.split(';')
 
 /** Counts what is on the graphics card, and how long each picture takes. */
 function watch(quality) {
@@ -36,12 +41,13 @@ function watch(quality) {
   document.addEventListener('securitypolicyviolation', ({ violatedDirective, blockedURI }) => window.broken.push(`${violatedDirective}: ${blockedURI}`))
   window.pictures = []
   let last = 0
-  const next = (now) => {
+  const fence = card.fenceSync // made once for each picture of a journey, so that they do not pile up: see src/scene/pace/backlog.ts
+  card.fenceSync = function (...how) {
+    const now = performance.now()
     if (last) window.pictures.push(now - last)
     last = now
-    requestAnimationFrame(next)
+    return fence.apply(this, how)
   }
-  requestAnimationFrame(next)
 }
 
 const button = (tab, name) => tab.getByRole('button', { name })
@@ -66,12 +72,12 @@ async function sitDown(browser, url) {
 }
 
 /** By the keyboard, as somebody would who cannot press the globe. */
-async function setOff(tab) {
+async function setOff(tab, to = places[0]) {
   const door = button(tab, 'Look round the world')
   await door.waitFor({ state: 'attached' })
   await door.focus()
   await tab.keyboard.press('Enter')
-  await button(tab, 'Fly there').first().click()
+  await tab.getByRole('button', { name: `Fly there, to ${to}`, exact: true }).click()
   await says(tab, /^Flying to/)
 }
 
@@ -81,12 +87,31 @@ function tell(what, gaps) {
   console.log(`  ${what}: ${gaps.length} pictures, ${summary(gaps).middle.toFixed(1)} ms in the middle, ${inOrder[Math.floor(gaps.length * 0.95)].toFixed(1)} ms at the slowest twentieth, ${Math.round(inOrder.at(-1))} ms at worst`)
 }
 
-async function thereAndBack(tab) {
-  await setOff(tab)
+/** Takes pictures until it is told to stop, some of the way out and home. */
+function film(tab, name) {
+  if (!stills) return async () => {}
+  let on = true
+  const done = (async () => {
+    for (let i = 0; on; i++) {
+      writeFileSync(join(resolve(stills), `${name}-${String(i).padStart(2, '0')}.jpg`), await tab.screenshot({ type: 'jpeg', quality: 85 }))
+      await sleep(450)
+    }
+  })()
+  return async () => { on = false; await done }
+}
+
+async function thereAndBack(tab, to) {
+  const from = Date.now()
+  await setOff(tab, to)
+  console.log(`  ${to}: under way ${Date.now() - from} ms after it was chosen`)
   await pictures(tab)
+  const name = to.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+  const enough = film(tab, `${level}-${name}-out`)
   await button(tab, 'Back to the board').and(tab.locator('.button-primary')).waitFor({ timeout: PATIENCE })
+  await enough()
   const out = await pictures(tab)
   await sleep(1500)
+  if (stills) writeFileSync(join(resolve(stills), `${level}-${name}-there.jpg`), await tab.screenshot({ type: 'jpeg', quality: 90 }))
   await button(tab, 'Back to the board').click()
   await pictures(tab)
   await button(tab, 'Look round the world').waitFor({ state: 'attached' })
@@ -106,6 +131,7 @@ async function loseAt(browser, url, share) {
   console.log(`  lost at ${share}: back at the board`)
 }
 
+if (stills) mkdirSync(resolve(stills), { recursive: true })
 const work = workFolder('tgw-flight-')
 let server
 let browser
@@ -117,13 +143,14 @@ try {
     const { tab, problems, asked } = await sitDown(browser, server.url)
     let first = null
     for (let trip = 1; trip <= Number(trips); trip++) {
-      const { out, home } = await thereAndBack(tab)
+      const { out, home } = await thereAndBack(tab, places[(trip - 1) % places.length])
       const kept = await tab.evaluate(() => ({ ...window.kept }))
       console.log(`${level}, trip ${trip}: on the card ${Object.entries(kept).map(([what, many]) => `${many} ${what}`).join(', ')}`)
       if (times) {
         tell('out', out)
         tell('home', home)
       }
+      if (places.length > 1) continue // each place leaves something of its own until the next has come
       if (trip === 2) first = kept // by then everything has been drawn once in each direction
       else if (first) assert.deepEqual(kept, first, 'Something is left on the graphics card after each trip')
     }

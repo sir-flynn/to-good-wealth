@@ -2,6 +2,7 @@ import type { WebGLRenderer } from 'three'
 import { EARTH } from '../globe/enamel'
 import { breathe as nextPicture } from '../maps/breathe'
 import type { MapStore } from '../maps/store'
+import { filesFor } from '../maps/catalogue'
 import { type DetailName, DETAILS } from '../places/detail'
 import { createPlace } from '../places/place'
 import { FINENESS } from './fineness'
@@ -26,9 +27,9 @@ export async function prepareOuting(gl: WebGLRenderer, maps: MapStore, id: strin
   const found = maps.place(id)
   if (!found?.site) throw new Error(`There is no site "${id}"`)
   const { entries, maps: loaded, site: survey } = found
-  const { lat, lng, turn } = entries[entries.length - 1]
+  const { lat, lng, turn, look, width: wide } = filesFor(id, maps.detail)!.site
   const spot = { lat, lng, turn, height: survey.datum }
-  const place = await createPlace(gl, { id, site: survey, entries, maps: loaded, detail: DETAILS[detail], signal, breathe })
+  const place = await createPlace(gl, { id, site: survey, entries, maps: loaded, spot: { lat, lng, turn }, look: { look, width: wide }, detail: DETAILS[detail], signal, breathe })
   let outing: Outing | null = null
   try {
     outing = createOuting(gl, { spot, entries, maps: loaded, place, covers: board.globe.covers, metresInUnit: EARTH / board.radius, fineness: FINENESS[detail] })

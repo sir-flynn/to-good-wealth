@@ -1,8 +1,10 @@
 import { useStore, useThree } from '@react-three/fiber'
 import { type RefObject, useEffect, useMemo } from 'react'
+import { backlog } from './backlog'
 import { tellJudges } from './FrameTimes'
 import { isMoving, keepMoving } from './leases'
 import { Pacer } from './Pacer'
+import { thrift } from '../stage/thrift'
 import { useCameraMoving } from './useCameraMoving'
 
 const PASSIVE = { capture: true, passive: true }
@@ -60,11 +62,13 @@ export function Pace({ held }: { held: RefObject<boolean> }) {
       request = requestAnimationFrame(refresh)
       if (document.hidden) return
       if (held.current) return pacer.held()
-      const drawing = pacer.tick(now, isMoving())
+      if (backlog.full(now)) return
+      const drawing = pacer.tick(now, isMoving(), thrift.busy)
       if (!drawing) return
       const { advance, clock } = store.getState()
       tellJudges(drawing.measured)
       advance(clock.elapsedTime + drawing.step / 1000) // in seconds, as the canvas expects when it is driven from outside
+      backlog.drew(now)
     }
     request = requestAnimationFrame(refresh)
     return () => cancelAnimationFrame(request)

@@ -10,6 +10,7 @@ import { useSettings } from './store'
 import { TownVisits } from './TownVisits'
 import { Switch } from './Switch'
 import { Volume } from './Volume'
+import { WorldChoice } from './WorldChoice'
 import styles from './Settings.module.css'
 
 export function SettingsDialog({ inGame, onClose }: { inGame?: boolean; onClose(): void }) {
@@ -31,6 +32,7 @@ export function SettingsDialog({ inGame, onClose }: { inGame?: boolean; onClose(
       className={styles.dialog}
       aria-labelledby="settings-title"
       onCancel={(event) => {
+        if (event.target !== dialog.current) return // from a sheet opened within this one, which closes alone
         event.preventDefault()
         onClose()
       }}
@@ -79,6 +81,7 @@ export function SettingsDialog({ inGame, onClose }: { inGame?: boolean; onClose(
             />
           </fieldset>
           <TownVisits />
+          <WorldChoice />
           <fieldset className={styles.group}>
             <legend>Help</legend>
             <Switch label="Tips for a first game" note={tips ? 'Each comes once, when you need it.' : 'Turn them on to have them all again.'} checked={tips} onChange={setTips} />

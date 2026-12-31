@@ -1,6 +1,6 @@
 import { PerspectiveCamera, Vector3, WebGLRenderer } from 'three'
 import { breathe } from '../../src/world/maps/breathe'
-import { placesReady } from '../../src/world/maps/catalogue'
+import { filesFor, placesReady } from '../../src/world/maps/catalogue'
 import { createMapStore, type MapStore } from '../../src/world/maps/store'
 import { createUnpacker } from '../../src/world/maps/unpacker'
 import { createUploader } from '../../src/world/maps/upload'
@@ -30,16 +30,16 @@ let clock: number | null = null
 
 const levels = Object.keys(DETAILS) as DetailName[]
 const isLight = (level: DetailName) => level === 'low' || level === 'phone'
-const visitable = () => placesReady('fine').find((id) => builtPlaces.includes(id))
+const visitable = () => builtPlaces.find((id) => placesReady('fine').includes(id))
 
 /** Makes a place ready afresh, and tells how long it took and whether it ever held the page up. */
-async function open(level: DetailName, mood: Mood = 'dusk') {
-  const id = visitable()
-  if (!id) return null
+async function open(level: DetailName, mood: Mood = 'dusk', id = visitable()) {
+  if (!id || !placesReady('fine').includes(id)) return null
   place?.dispose()
   store?.dispose()
   store = createMapStore({ detail: isLight(level) ? 'light' : 'fine', unpacker: createUnpacker(), uploader: createUploader(gl, breathe) })
   const { signal } = new AbortController()
+  const { lat, lng, turn, look, width } = filesFor(id, store.detail)!.site
   await store.prepare(id, signal)
   await new Promise((resolve) => setTimeout(resolve, 200))
   tasks.length = 0
@@ -53,7 +53,7 @@ async function open(level: DetailName, mood: Mood = 'dusk') {
     began = performance.now()
   }
   const { entries, maps, site } = store.place(id)!
-  place = await createPlace(gl, { id, site: site!, entries, maps, detail: DETAILS[level], mood, signal, breathe: timed })
+  place = await createPlace(gl, { id, site: site!, entries, maps, spot: { lat, lng, turn }, look: { look, width }, detail: DETAILS[level], mood, signal, breathe: timed })
   const ms = Math.round(performance.now() - from)
   await new Promise((resolve) => setTimeout(resolve, 100)) // long tasks are told of late
   return { id, level, ms, longTasks: [...tasks], pieces, triangles: place.triangles, bytes: place.bytes, programs: gl.info.programs?.length }
@@ -79,6 +79,15 @@ function settled(pose: Pose, look: Look = {}) {
   draw(pose, look)
   place?.show({ left: pose.left, height: 3, seconds: (clock ?? seconds) + 2, moving: look.moving ?? false })
   return draw(pose, look)
+}
+
+/** The place from one of its own views, for places that the approved journey does not lead to. */
+function view(name: string, look: Look = {}) {
+  const { eye, at, fov } = place!.views[name]
+  const turned = new PerspectiveCamera()
+  turned.position.copy(eye)
+  turned.lookAt(at)
+  return settled({ share: 1, left: eye.distanceTo(at), eye: eye.toArray(), turn: turned.quaternion.toArray(), fov, shift: [0, 0] }, look)
 }
 
 /** Mean light in the picture round the building, as it was measured in the mock-up. */
@@ -129,7 +138,7 @@ function fly(back = false): Promise<number[]> {
 }
 
 Object.assign(window, {
-  places: { open, size, draw, settled, brightness, fly, poseAt, JOURNEY, broken, levels, error: () => gl.getContext().getError(), hold: (at: number | null) => { clock = at }, info: () => ({ ...gl.info.memory }), close() {
+  places: { open, view, ids: () => placesReady('fine').filter((id) => builtPlaces.includes(id)), size, draw, settled, brightness, fly, poseAt, JOURNEY, broken, levels, error: () => gl.getContext().getError(), hold: (at: number | null) => { clock = at }, info: () => ({ ...gl.info.memory }), close() {
     place?.dispose()
     store?.dispose()
     place = store = null

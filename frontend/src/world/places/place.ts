@@ -3,6 +3,7 @@ import { LikeScreen } from '../../scene/stage/likeScreen'
 import { breathe as nextPicture } from '../maps/breathe'
 import type { MapEntry } from '../maps/catalogue'
 import { pictureBytes } from '../maps/memory'
+import { isOwn, type Lie, lieOf, type Spot } from '../maps/where'
 import type { Site } from '../maps/site'
 import type { LoadedMap } from '../maps/upload'
 import type { Front } from '../planet/planet'
@@ -18,6 +19,10 @@ import type { View } from './kit/view'
 import { createHalo } from './light/halo'
 import { lightPlace } from './light/light'
 import type { Mood } from './light/moods'
+import { aboutOf, introduce } from './plain/about'
+import type { Heights } from './plain/relief'
+import { TOLD } from './plain/told'
+import type { Look } from './plain/view'
 import { createHanger, leafTexture, type Painting } from './load/pictures'
 import { piecesOf } from './load/maker'
 
@@ -28,11 +33,11 @@ const WOODS_S = 0.7
 /** Pieces of geometry are handed to the card until this much has gone, and then the page draws a picture. */
 const BYTES_AT_ONCE = 1_000_000
 
-/** The places that have been built, by the id of their site. */
+/** The places that have been built by hand, by the id of their site. All others are drawn from their packs alone. */
 const places: Record<string, About> = { 'the-gleneagles-hotel': gleneagles }
-export const builtPlaces = Object.keys(places)
+export const builtPlaces = [...Object.keys(places), ...Object.keys(TOLD)]
 /** What a player is told of a place before going there. */
-export const aboutPlace = (id: string) => places[id] as Pick<About, 'name' | 'where' | 'told'> | undefined
+export const aboutPlace = (id: string): Pick<About, 'name' | 'where' | 'told'> | undefined => (Object.hasOwn(places, id) ? places[id] : introduce(id))
 
 export interface Wanted {
   id: string
@@ -40,6 +45,10 @@ export interface Wanted {
   /** The maps the place lies in, the widest first, as the store gives them. The last three are used. */
   entries: MapEntry[]
   maps: LoadedMap[]
+  /** Where the place is, unless it is in the middle of its nearest map. */
+  spot?: Spot
+  /** Which way somebody arriving looks, and how much they see. */
+  look?: Look
   detail: PlaceDetail
   mood?: Mood
   signal: AbortSignal
@@ -89,8 +98,11 @@ export interface Place {
   dispose(): void
 }
 
-const nearest = (entries: MapEntry[], maps: LoadedMap[]): Nearest => {
-  const three = entries.slice(-3).map(({ half, steep }, i): NearMap => ({ look: maps.slice(-3)[i].look, lie: maps.slice(-3)[i].lie, half, steep }))
+/** Nothing moved and nothing turned. */
+const STRAIGHT: Lie = { x: 0, z: 0, step: [1, 0, 0, 1], ball: null }
+
+const nearest = (entries: MapEntry[], maps: LoadedMap[], lies: Lie[]): Nearest => {
+  const three = entries.slice(-3).map(({ half, steep }, i): NearMap => ({ look: maps.slice(-3)[i].look, lie: maps.slice(-3)[i].lie, half, steep, about: lies.slice(-3)[i] }))
   if (three.length < 3 || maps.length !== entries.length) throw new Error('The place lies in too few maps')
   return [three[0], three[1], three[2]]
 }
@@ -99,9 +111,8 @@ const nearest = (entries: MapEntry[], maps: LoadedMap[]): Nearest => {
  * Makes a place ready to be drawn without holding the page up: built and painted in a worker, handed over a little at a time, its shaders
  * prepared and its shadows drawn. Rejects if anything fails or it is no longer wanted, and then leaves nothing behind.
  */
-export async function createPlace(gl: WebGLRenderer, { id, site, entries, maps, detail, mood = 'dusk', signal, breathe = nextPicture }: Wanted): Promise<Place> {
-  const about = places[id]
-  if (!about) throw new Error(`Nobody has built "${id}"`)
+export async function createPlace(gl: WebGLRenderer, { id, site, entries, maps, spot = entries[entries.length - 1], look, detail, mood = 'dusk', signal, breathe = nextPicture }: Wanted): Promise<Place> {
+  if (!aboutPlace(id)) throw new Error(`Nobody has built "${id}"`)
   const undo: (() => void)[] = []
   const keep = <T extends { dispose(): void }>(thing: T): T => {
     undo.push(() => thing.dispose())
@@ -114,15 +125,25 @@ export async function createPlace(gl: WebGLRenderer, { id, site, entries, maps, 
   }
 
   try {
-    const near = nearest(entries, maps)
+    const lies = entries.map((map) => (isOwn(map, spot) ? STRAIGHT : lieOf(map, spot)))
+    const near = nearest(entries, maps, lies)
+    const byHand = Object.hasOwn(places, id)
+    let about = byHand ? places[id] : null
+    /** The nearest two maps know the hills better than a survey does. */
+    const relief = byHand ? undefined : [1, 2].map((back): Heights => {
+      const i = entries.length - back
+      const { data, width, height } = maps[i].land.image as { data: Float32Array; width: number; height: number }
+      return { data, width, height, half: entries[i].half, lie: lies[i] }
+    })
     const hanger = createHanger(gl, breathe)
     let model, leaves: ReturnType<typeof leafTexture> | undefined
     const paintings: Partial<Record<'near' | 'far', Painting>> = {}
     try {
       await hanger.prepare()
-      for await (const piece of piecesOf(id, site, detail, signal)) {
+      for await (const piece of piecesOf({ id, site, look, relief, detail }, signal)) {
         await rest()
-        if (piece.kind === 'model') model = piece.model
+        if (piece.kind === 'stood') about = aboutOf(id, piece.stood)
+        else if (piece.kind === 'model') model = piece.model
         else if (piece.kind === 'leaves') leaves = keep(leafTexture(piece.sheet))
         else {
           const painting = await hanger.hang(piece)
@@ -132,7 +153,7 @@ export async function createPlace(gl: WebGLRenderer, { id, site, entries, maps, 
     } finally {
       hanger.dispose()
     }
-    if (!model || !leaves || !paintings.near || !paintings.far) throw new Error('The place is not whole')
+    if (!about || !model || !leaves || !paintings.near || !paintings.far) throw new Error('The place is not whole')
     await rest()
 
     const finishes = keep(createFinishes(leaves, near, { near: paintings.near.picture, far: paintings.far.picture, nearSquare: about.near, farSquare: about.far, middle: about.paintingMiddle }))
@@ -189,11 +210,12 @@ export async function createPlace(gl: WebGLRenderer, { id, site, entries, maps, 
     let calm = 1
     let before: number | null = null
     let ground: Ground | null = null
+    const { front, door, views, hand, groundOf } = about
     return {
-      scene, sky: lights.sky, front: about.front, door: about.door, views: about.views, hand: about.hand, halo: halo.halo, triangles: assembled.triangles,
+      scene, sky: lights.sky, front, door, views, hand, halo: halo.halo, triangles: assembled.triangles,
       bytes: { shapes: assembled.bytes, pictures, shadows: detail.shadows ? pictureBytes(detail.shadows, detail.shadows, 'rgba', false) * 2 : 0 },
       get exposure() { return light.exposure },
-      groundAt: (x, z) => (ground ??= about.groundOf(site))(x, z),
+      groundAt: (x, z) => (ground ??= groundOf(site))(x, z),
       clip: (left) => [Math.max(0.1, Math.min(12, left * 0.002)), 2600],
       show({ left, height, seconds, moving }) {
         const since = before === null ? 0 : Math.max(0, seconds - before)
@@ -209,6 +231,7 @@ export async function createPlace(gl: WebGLRenderer, { id, site, entries, maps, 
       light(next) {
         light = lights.light(next)
         finishes.light(light)
+        scene.updateMatrixWorld() // the sun has moved
         if (!detail.shadows) return
         assembled.thin(0, 1, detail)
         drawShadows()

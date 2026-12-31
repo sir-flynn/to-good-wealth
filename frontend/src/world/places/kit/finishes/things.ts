@@ -15,6 +15,21 @@ export const water = (uTime: Shared[string]) => finish('water', new MeshStandard
   },
 })
 
+/** Shallow water over sand, clear to the deep in patches and gone by the edge of its sheet, which lies just above the sea. */
+export const lagoon = (uTime: Shared[string]) => finish('lagoon', new MeshStandardMaterial({
+  color: '#2ba79f', roughness: 0.16, metalness: 0.25, envMapIntensity: 0.7, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4,
+}), {
+  uniforms: { uTime }, vertex: POINTS,
+  fragment: {
+    '#include <common>': `#include <common>\nvarying vec3 vG;uniform float uTime;${NOISE}`,
+    '#include <color_fragment>': `float n=vn(vG.xz*.009+7.)*.65+vn(vG.xz*.031)*.35;
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.62,.52),smoothstep(.5,.85,n)*.6);
+      diffuseColor.a=(.62+.3*n)*(1.-smoothstep(.35,1.,length(vG.xz)/1400.+(n-.5)*.3));`,
+    '#include <normal_fragment_maps>': `vec2 w=vec2(vG.x,-vG.z)*.8;float t=uTime*.35;
+      normal=normalize(normal+.022*vec3(vn(w+t)-.5,0.,vn(w.yx*1.3-t)-.5)*clamp(60./length(vViewPosition),0.,1.));`,
+  },
+})
+
 /** The Saltire, moving in the wind. */
 export const flag = (uTime: Shared[string]) => finish('flag', new MeshStandardMaterial({ side: DoubleSide, roughness: 0.8 }), {
   uniforms: { uTime },
@@ -29,6 +44,9 @@ export const flag = (uTime: Shared[string]) => finish('flag', new MeshStandardMa
 })
 
 export const lampGlass = () => new MeshStandardMaterial({ color: '#efe9da', roughness: 0.25, emissive: '#ffb869', emissiveIntensity: 0 })
+
+/** A swimming pool, lit from below when the lamps are on. */
+export const pool = () => new MeshStandardMaterial({ vertexColors: true, roughness: 0.12, metalness: 0.2, emissive: '#2fb6c2', emissiveIntensity: 0 })
 
 const glowing = { transparent: true, depthWrite: false, blending: AdditiveBlending }
 

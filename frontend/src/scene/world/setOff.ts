@@ -1,0 +1,27 @@
+import { director } from '../camera/director'
+import { AT_HOME, useAway } from './away'
+
+/** The sheet on an upright phone folds, and the camera is told of the room that leaves, before the globe is looked for. */
+const FOLDS_MS = 400
+
+const upright = () => matchMedia('(orientation: portrait)').matches
+
+/** Sends this player on a journey. `itself`: nobody asked for it, so it gives way to nearly everything. */
+export async function setOff(placeId: string, itself = false) {
+  const { folded, needed } = useAway.getState()
+  if (folded || needed) return
+  useAway.setState({ folded: true, itself, quick: false, choosing: false, coming: null, problem: null })
+  if (upright()) await new Promise(resolve => setTimeout(resolve, FOLDS_MS))
+  if (!itself || !director.busy) {
+    const visit = director.ask({ kind: 'place', placeId }, itself ? 'mine' : 'asked')
+    if (director.visit === visit) return
+    visit.end() // something came up meanwhile, and a journey that waited would begin at a bad time
+  }
+  if (!useAway.getState().place) useAway.setState(AT_HOME)
+}
+
+/** Brings this player home, `quick` when they do not want to see the way. */
+export function goHome(quick = false) {
+  useAway.setState({ quick })
+  director.leave('place')
+}

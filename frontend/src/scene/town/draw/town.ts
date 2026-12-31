@@ -36,7 +36,7 @@ export interface Piece { key: string; draw(): Bag }
 /**
  * The pieces of a town: its land, what everybody shares, its twelve blocks in order, and then the neighbours on each of those twelve.
  * Buying something changes its own block's two pieces. When that gives the town a new rank, the shared piece and the neighbours change too, but
- * no other block: nothing that anybody owns ever moves because of something else.
+ * no other block. On a block with two things each has a place of its own, and only a good deal makes room for the other: see shares.ts.
  */
 export function piecesOf(town: Town, plan: Plan, colour: string, { least, step }: Pick<Detail, 'least' | 'step'>, statue?: Shape): Piece[] {
   const { blocks, ...rest } = town

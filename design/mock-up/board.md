@@ -87,5 +87,5 @@ The mock-up's seat is at 42 with a panel in the corner only; the game has a 352 
 | `reel/*.test.ts`, `backend/internal/game/reel_test.go` | The reel shows what the rules do |
 | `npm run smoke` | A whole game on Low, still, in software, **failing on any console error** (`frontend/tools/smoke.mjs:49-55`). A world file that fails must fail quietly |
 
-**No guard exists** for download size, time to the first picture, frame time, draw calls or graphics memory. The owner's two demands, "as fast as today" and "smooth", rest on these. Add first: a size budget for the board's files and for each place, triangle budgets for towns, and a measured start and trip on this laptop, before and after. **Today's start time was not measured here**, as simulations were running.
+**No guard exists** for download size, time to the first picture, frame time, draw calls or graphics memory. Two aims, no slower to start and always smooth, rest on these. Add first: a size budget for the board's files and for each place, triangle budgets for towns, and a measured start and trip on this laptop, before and after. **Today's start time was not measured here**, as simulations were running.
 

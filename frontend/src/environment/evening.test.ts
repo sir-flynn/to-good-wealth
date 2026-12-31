@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useSettings } from '../settings/store'
 import { CLEAR_WIND, DAY_MS, dayAt, DUSK_T, environmentAt, type EnvironmentMoment, towardsDusk } from './clock'
 import { createLook, sampleLook } from './look'
-import { evening, getEnvironment } from './useEnvironment'
+import { groundWaterAt } from './rainwater/groundWater'
+import { evening, getEnvironment, getGroundWater } from './useEnvironment'
 
 const lookOf = (moment: EnvironmentMoment) => {
   const look = createLook()
@@ -60,5 +61,17 @@ describe('the evening', () => {
     expect(getEnvironment().t).toBeCloseTo(DUSK_T, 9)
     evening.share = 0
     expect(getEnvironment()).toEqual(before)
+  })
+
+  it('dries the table along with the sky, and gives the puddles back', () => {
+    while (groundWaterAt(Date.now(), 'terrace').depth < 0.3) vi.advanceTimersByTime(1000)
+    const wet = groundWaterAt(Date.now(), 'terrace')
+    expect(getGroundWater()).toEqual(wet)
+    evening.share = 0.5
+    expect(getGroundWater()).toEqual({ film: wet.film / 2, depth: wet.depth / 2 })
+    evening.share = 1
+    expect(getGroundWater()).toEqual({ film: 0, depth: 0 })
+    evening.share = 0
+    expect(getGroundWater()).toEqual(wet)
   })
 })

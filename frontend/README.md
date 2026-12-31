@@ -80,7 +80,7 @@ what its shore is made of. `shore.test.ts` walks up the paving of every dream, a
   for dreams, and `lookWide()` for the whole bay. The order of command is the reel, a hand on the picture, a question the table waits on, what the player asked for, what happened to
   them, what happened to others. One visit can wait.
 - **`holdJudgement()`** in `src/scene/pace/FrameTimes.ts` keeps Auto and the resolution on Low from judging the machine by something heavy but short.
-- `evening.share` in `src/environment/useEnvironment.ts` takes this player's own sky towards clear dusk. Nothing uses it yet.
+- `evening.share` in `src/environment/useEnvironment.ts` takes this player's own sky towards clear dusk.
 
 ## The world
 
@@ -92,7 +92,9 @@ yet. Somebody who has the archives unpacks them once in each checkout, and then 
 npm run world -- --from <folder of archives>
 npm run world:trial    # unpacks the invented land in Chromium, from the real server; -- --maps .world for the real maps
 npm run world:guard    # fails if map or survey data has got into git
-npm run world:places   # shows a place that has been built, close to; -- --check tries it at every level, -- --pictures <dir> saves pictures of it
+npm run world:places   # shows a place that has been built, close to; -- --check tries it at every level, -- --pictures <dir> saves pictures of it, -- --views <dir> of every place
+npm run world:journeys # has a journey begin by itself in a real game on the invented land, and brings people home; -- --keep <dir> saves pictures of the panels
+npm run world:flight   # flies from a real game to a place and home, ten times, on this machine's graphics card; -- --loss, -- --times
 ```
 
 - **A release holds only what has been published.** `.github/scripts/bundle.sh` fetches it afresh and never looks in `.world`.
@@ -103,10 +105,30 @@ npm run world:places   # shows a place that has been built, close to; -- --check
   The usual one stays for good without maps, with reduced motion, when the browser is to save data, when there is no graphics card, and once the card has given up.
 - **`boardGlobe.hold()`** (`src/scene/globe/boardGlobe.ts`) gives the globe to a journey, which then turns it, and returns how to give it back.
   `ENAMEL` in `src/world/globe/enamel.ts` is how the ball looks. A planet that is to follow on from it unseen has to use the same.
-- **`src/world/places`** holds the places that have been built by hand. `place` makes one ready away from the page and draws it with a light and a tone
+- **`src/world/places`** holds the places. `gleneagles` is built by hand, and all others are drawn by `plain` from their packs alone. `place` makes one ready away from the page and draws it with a light and a tone
   of its own, leaving the renderer as it was. `detail` says what each level draws, `kit` is what any place is made from, and `light/halo` is the light
   that catches the camera, which no level may change. Which windows are lit and where each tree stands follow from the order in which chance is asked,
   so a change of order changes the place.
+- **`src/world/places/plain`** needs a line for each place in `told.ts`: what it is called, how its houses look, and what we make up where the map has
+  nothing to stand for it (`ours.ts`). Its worker levels the ground, finds where an arriving camera sees the place, and builds streets and houses whose
+  windows are painted (`kit/finishes/facade`). Only the place's own building has windows that are built. Where the paintings of the ground are clear
+  the maps show through. For a private home `home` leaves out everything but the ground and one house of ours, whatever the pack holds.
+- **`src/world/planet`** is everything between the globe and a place: one sheet of rings about the place, drawn in units of the distance left, so
+  that nothing is ever swapped for something finer. Its shaders are the approved ones. Look at any change beside the approved pictures.
+- **`src/world/journey`** is the way there and back. `path` is the camera, `schedule` the time, `outing` what is drawn where, and `journey` puts them
+  together as an act on the stage. The place stays on one line across the picture and the distance shrinks by the same factor each second.
+- **`src/scene/world`** is the board's side of it. `World.tsx` lends the camera, the globe and the stage, and has them all back however a journey
+  ends. `WorldPanels` is what the page says. Only the player who flies sees it, nothing is sent to the server, and `needed.ts` says when the table
+  calls them back. A place is listed, and a dream says "See where it is", as soon as its maps are in the build.
+- **When a journey happens** is in `src/scene/world/when.ts`, which knows nothing of the page: the moments worth one, the five that may begin by
+  themselves in a game, and what brings somebody home. It looks at the player's own things alone, so that nothing about anybody else can be
+  learnt from it. `useJourneys.ts` waits for a quiet moment with the place at hand, and `useWay.ts` says whether this player flies, is asked
+  first, sees a still or has nothing at all. `game.json` is a whole recorded game for its test; the first lines of
+  `backend/internal/game/journeys_test.go` say how it was written.
+- **Stills** for whoever wants no movement are in `src/scene/world/stills`, drawn by the game from the invented land. Never put in one that shows a real map:
+  the guard knows the approved ones by their SHA-256, so a new one needs a line in `tools/world/guard.mjs`.
+- **Whose maps are in the picture** is said for as long as they are, in full and with the nearest first. `words.ts` adds that a public place has
+  nothing to do with the game. Anywhere else has only its own words.
 - **A new source** is added to `tools/world/sources.mjs` once its terms have been read, and to LICENSE-MAPS.md. Ask `refused.mjs` about every
   address before fetching from it: it turns away what lies beside files we may use and may not be used itself.
 - **An archive carries its licences**: `LICENCES.txt`, which `writeArchive` adds, and the OpenStreetMap extract each place was drawn from,
@@ -121,23 +143,43 @@ npm run world:places   # shows a place that has been built, close to; -- --check
 for itself, so it uses whole numbers alone (`chance.ts`), and `npm run towns:engines` checks that all of them agree.
 
 `src/scene/town/draw/town.ts` draws one: `drawTown(town, plan, colour, detail)` gives a mesh and two pictures of the town from above. It touches
-neither the page nor three.js, so it can run in a worker; `draw/handOver.ts` makes three.js things of what comes back, and it all goes through the
-one material in `draw/material.ts`. `node tools/towns/weigh.mjs` weighs both parts. Under it:
+neither the page nor three.js, so it can run in a worker. What comes back goes to the graphics card through `draw/upload.ts` in the game, and through
+`raiseTown` in `draw/handOver.ts` for whoever is in no hurry, and is painted with the one material in `draw/material.ts`. `inTwoCalls` makes the mesh of
+either: first how far away everything is, before the rest of the scene, and then the paint, which is dear, on nothing but what is in front.
+`node tools/towns/weigh.mjs` weighs both parts. Under it:
 
 - A town comes in 26 bags: the land, what is shared, what is owned on each of the twelve blocks, and the neighbours of each. What is owned goes by
-  its own block alone, in ground `draw/shares.ts` keeps for it from the start, so nothing a player owns moves when they buy or sell elsewhere. When
-  the town changes rank, draw the shared bag and the neighbours again: neighbours keep their place and only gain storeys as it grows.
+  its own block alone, in ground `draw/shares.ts` keeps for it from the start, so nothing a player owns moves when they buy or sell elsewhere. A
+  second thing on a block has the far end of it, and neither moves for the other, except that a good deal has the whole front until it has company.
+  When the town changes rank, draw the shared bag and the neighbours again: neighbours keep their place and only gain storeys as it grows.
 
 - `kit` holds the shapes. Everything is put into a `Bag`, which leaves out what is smaller than its `least`. That number alone tells a town seen
   from the board from one seen close to, so nothing may throw the shared dice only when it is drawn: use `r.apart()`.
 - `recipes` has a building for every card: a base in `homes`, `trade` or `grand`, and the card's own joke in `tells.ts`. A new card needs a line there
   and one in `cards.ts`.
 - `plans` holds the ground plans, which `node tools/towns/make.mjs` works out from the sketches in `tools/towns/plans`. Look at each from above
-  (`--look <folder>`) before keeping it.
+  (`--look <folder>`) before keeping it. Give a new one the next number, and raise `DEALT` in `plans/index.ts` when every kind of town has it. A game
+  must keep the `DEALT` it began with beside its seed and give it to `planFor`, or its towns could move to other ground halfway through. A game that
+  kept nothing, or 0, counts as having two; one that deals from more than the page has gets an error, not another town.
 - `draw/detail.ts` says how finely each level of quality draws. `draw/town.test.ts` holds them to their triangles and memory.
 
 `node tools/towns/shoot.mjs <list.json> <folder>` takes pictures of towns by dusk, to be judged by eye; its first lines say how. A look
-with `time` also measures the graphics card with the towns and without. It serves only the folders a picture needs; name any other in `TOWNS_ALLOW`.
+with `time` also says how long the graphics card takes without the towns, and what the towns add: the quickest quarter of that many pictures of
+each, and their middle. Give a `level` to finish the pictures as the game does on it, and `once` to leave out the first call. It serves only the folders a picture needs; name any other in `TOWNS_ALLOW`.
+
+What towns added on one laptop, at 1440 by 900 and with each level's own finish, in thousandths of a second (the middle of 24 pictures; six views of
+one town close to, one of six towns from a player's seat). No phone and no other graphics card has been measured, and a card that skips what is
+hidden by itself may gain less.
+
+| | Low | Medium | High | Ultra |
+|---|---|---|---|---|
+| One close to, in one call | 10.2 to 22.1 | 13.4 to 24.1 | 12.1 to 21.3 | 56 to 140 |
+| One close to, in two | 3.8 to 7.8 | 5.8 to 8.2 | 6.3 to 8.1 | 29 to 96 |
+| Six from the seat, in one call | 4.3 | 6.6 | 6.4 | 8.7 |
+| Six from the seat, in two | 2.0 | 3.3 | 3.3 | 6.4 |
+
+Some of that is sea and sky that a town hides, which then need no painting. Without either, an earlier measurement had one close to at 6.9 to 11.5 on
+Low, which is more than the 8 we wanted.
 
 ### On the board
 

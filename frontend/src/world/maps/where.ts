@@ -58,6 +58,9 @@ export interface Lie {
   ball: number[] | null
 }
 
+/** Whether a map was made about this very place, and turned with it. */
+export const isOwn = (map: Spot, place: Spot) => map.lat === place.lat && map.lng === place.lng && map.turn === place.turn
+
 /** How a map lies about a place. For a map of the place's own it is nothing moved and nothing turned. */
 export function lieOf(map: Spot & { half: number }, place: Spot): Lie {
   const [x, up] = fromEarth(map, place.lat, place.lng)

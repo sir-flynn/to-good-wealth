@@ -18,6 +18,11 @@ export function theWorld(gl: WebGLRenderer, detail: Detail): Promise<World> {
   return world
 }
 
+/** Frees every map but that of the whole world, which the globe is painted from. Fetches nothing if there is no world yet. */
+export function freeMaps() {
+  void open?.world.then(world => world.maps.trim(0), () => {})
+}
+
 /** Lets go of every map. Whatever draws from them has to have gone first. */
 export function closeWorld() {
   void open?.world.then(world => world.dispose(), () => {})
