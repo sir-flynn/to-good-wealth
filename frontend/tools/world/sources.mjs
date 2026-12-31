@@ -30,18 +30,29 @@ export const APPROVED = {
   },
   'sentinel-2-2016': {
     title: 'Sentinel-2 cloudless 2016', ...CC_BY, address: EOX,
-    wording: 'Sentinel-2 cloudless (https://s2maps.eu) by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0, colours changed',
+    wording: 'EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017), CC BY 4.0, colours changed',
   },
   'terrain-tiles': {
     title: 'Terrain Tiles', licence: 'Open, each source by its own terms', terms: 'https://github.com/tilezen/joerd/blob/master/docs/attribution.md',
     address: 'https://registry.opendata.aws/terrain-tiles/',
     wording: 'Heights: Terrain Tiles by Mapzen, made from ETOPO1, GMTED2010 and SRTM (US Geological Survey and NOAA), and from data produced using Copernicus data and information funded by the European Union (EU-DEM layers) and Environment Agency copyright and/or database right 2015',
   },
-  // the whole of the list its makers ask for, as maps far from Europe are made from other surveys
-  'terrain-tiles-world': {
-    title: 'Terrain Tiles, worldwide', licence: 'Open, each source by its own terms', terms: 'https://github.com/tilezen/joerd/blob/master/docs/attribution.md',
-    address: 'https://registry.opendata.aws/terrain-tiles/',
-    wording: 'Heights: Terrain Tiles by Mapzen. ArcticDEM terrain data: DEMs were created from DigitalGlobe, Inc., imagery and funded under National Science Foundation awards 1043681, 1559691 and 1542736; Australia terrain data © Commonwealth of Australia (Geoscience Australia) 2017; Austria terrain data © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich; Canada terrain data contains information licensed under the Open Government Licence – Canada; Europe terrain data produced using Copernicus data and information funded by the European Union – EU-DEM layers; Global ETOPO1 terrain data: US National Oceanic and Atmospheric Administration; Mexico terrain data source: INEGI, Continental relief, 2016; New Zealand terrain data © 2011 Crown copyright Land Information New Zealand and the New Zealand Government (All rights reserved); Norway terrain data © Kartverket; United Kingdom terrain data © Environment Agency copyright and/or database right 2015, all rights reserved; United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the US Geological Survey',
+  // each tile of heights says whose survey it was made from, and each survey asks for words of its own
+  'heights-etopo1': {
+    title: 'Terrain Tiles, from ETOPO1', licence: 'US government work, no copyright in the United States', terms: 'https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.ngdc.mgg.dem:316',
+    address: 'https://registry.opendata.aws/terrain-tiles/', wording: 'Heights: Terrain Tiles by Mapzen, changed. Global ETOPO1 terrain data: U.S. National Oceanic and Atmospheric Administration',
+  },
+  'heights-usgs': {
+    title: 'Terrain Tiles, from 3DEP, GMTED2010 and SRTM', licence: 'Public domain', terms: 'https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits',
+    address: 'https://registry.opendata.aws/terrain-tiles/', wording: 'Heights: Terrain Tiles by Mapzen, changed. United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey',
+  },
+  'heights-eudem': {
+    title: 'Terrain Tiles, from EU-DEM', licence: 'Copernicus, free, full and open with credit', terms: 'https://land.copernicus.eu/en/data-policy',
+    address: 'https://registry.opendata.aws/terrain-tiles/', wording: 'Heights: Terrain Tiles by Mapzen, changed. Produced using Copernicus data and information funded by the European Union - EU-DEM layers',
+  },
+  'heights-england': {
+    title: 'Terrain Tiles, from the Environment Agency', licence: 'Open Government Licence 3.0', terms: 'https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/',
+    address: 'https://registry.opendata.aws/terrain-tiles/', wording: 'Heights: Terrain Tiles by Mapzen, changed. © Environment Agency copyright and/or database right 2015. All rights reserved',
   },
   worldcover: {
     title: 'ESA WorldCover 2021, 10 m', ...CC_BY, address: 'https://esa-worldcover.org',
@@ -49,7 +60,7 @@ export const APPROVED = {
   },
   'canopy-height': {
     title: 'High Resolution Canopy Height Maps, 1 m', ...CC_BY, address: 'https://registry.opendata.aws/dataforgood-fb-forests/',
-    wording: 'Tree heights: High Resolution Canopy Height Maps by WRI and Meta (Tolan et al., 2023), CC BY 4.0, changed',
+    wording: 'Meta and World Resources Institute (WRI) - 2024. High Resolution Canopy Height Maps (CHM). Source imagery for CHM © 2016 Maxar. CC BY 4.0, changed',
   },
   openstreetmap: {
     title: 'OpenStreetMap', licence: 'Open Database Licence 1.0', terms: 'https://opendatacommons.org/licenses/odbl/1-0/',

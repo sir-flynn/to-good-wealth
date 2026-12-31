@@ -7,7 +7,6 @@ import { reader } from './fields.mjs'
 import { CROWNS } from './gather.mjs'
 import { SIZE } from './levels.mjs'
 import { heightOf, sortOut } from './osm.mjs'
-import { TILES } from './tiles.mjs'
 
 const REACH = { buildings: 800, lines: 1050, trees: 950, hedges: 500 }
 const MOST = { trees: 9000, buildings: 3500 }
@@ -106,7 +105,7 @@ const kindOf = (building) => KINDS.find(([, fits]) => fits.test(building))?.[0] 
 const ROOFS = ['flat', 'gabled', 'hipped', 'pyramidal', 'dome', 'onion', 'skillion', 'mansard', 'round']
 
 /** `homes` are private homes about here: nothing is told of them or of their neighbours. */
-export function makeSite(site, { maps, layers, osm, crowns, homes = [] }) {
+export function makeSite(site, { maps, layers, surveys, osm, crowns, homes = [] }) {
   const { id, lat, lng, look, width } = site
   const about = { lat, lng, turn: 0 }
   const ground = groundAbout(site, layers)
@@ -149,7 +148,7 @@ export function makeSite(site, { maps, layers, osm, crowns, homes = [] }) {
 
   const layersOut = {
     survey: {
-      sources: [...new Set([TILES.height.credit, 'worldcover', ...(found ? ['openstreetmap'] : [])])],
+      sources: [...surveys, 'worldcover', ...(found ? ['openstreetmap'] : [])],
       data: {
         datum, cx: axis, cz: axis, per, h: base64(metres.map((value) => Math.round(value * per)), Int16Array), trees: '',
         ...(sea ? { sea: round(-datum, 2) } : {}),
@@ -190,7 +189,7 @@ export function makeSite(site, { maps, layers, osm, crowns, homes = [] }) {
       && !near.some(([hx, hz]) => Math.hypot(hx - x, hz - z) < 500)
     const trees = crownsIn(crowns, { clear })
     layersOut.canopy = {
-      sources: ['canopy-height', TILES.height.credit],
+      sources: ['canopy-height', 'openstreetmap', ...surveys],
       data: { trees: base64(trees.flatMap(([x, z, tall, wide]) => [x * 10, z * 10, (ground.height(x, z) - datum) * 20, tall * 20, wide * 50, 50].map(Math.round)), Int16Array) },
     }
   }

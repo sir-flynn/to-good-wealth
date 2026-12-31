@@ -1,7 +1,9 @@
 // The only way the baker reaches the internet: listed hosts, over HTTPS, no more than one request at a time each so often, and
 // everything kept on disk so that nothing is asked for twice.
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { createWriteStream, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
+import { once } from 'node:events'
 
 /** At most `at` requests under way at once to each host, begun at least `apart` milliseconds after one another. */
 export const HOSTS = {
@@ -10,7 +12,7 @@ export const HOSTS = {
   'tiles.maps.eox.at': { at: 2, apart: 220 }, // it asks to be spared, and limits those who do not
   'esa-worldcover.s3.eu-central-1.amazonaws.com': { at: 4, apart: 20 },
   'dataforgood-fb-data.s3.amazonaws.com': { at: 4, apart: 20 },
-  'overpass-api.de': { at: 1, apart: 8000 },
+  'download.geofabrik.de': { at: 1, apart: 3000 },
 }
 const AGENT = 'map-baker/1.0' // says what it is, and nothing of whose it is
 const MOST = 64 * 1024 * 1024
@@ -34,16 +36,25 @@ async function turnAt(host) {
   }
 }
 
-/** Null when the file is not there and `missing` says that is an answer. */
-export async function get(address, { ask = fetch, missing = false, wait = 1500, most = MOST, ...options } = {}) {
-  const url = new URL(address)
-  if (url.protocol !== 'https:' || !HOSTS[url.hostname]) throw new Error(`${url.origin} is not a place the baker may ask`)
+function allowed(address, from) {
+  const url = new URL(address, from)
+  if (url.protocol !== 'https:' || !HOSTS[url.hostname] || (from && url.hostname !== new URL(from).hostname)) throw new Error(`${url.origin} is not a place the baker may ask`)
+  return url
+}
+
+/** The bytes of a file, or with `heads` only what its server says of it. Null when the file is not there and `missing` says that is an answer. */
+export async function get(address, { ask = fetch, missing = false, heads = false, wait = 1500, most = MOST, ...options } = {}) {
+  const url = allowed(address)
   for (let tries = 1; ; tries++) {
     const done = await turnAt(url.hostname)
     let why
     try {
       const answer = await ask(url, { redirect: 'manual', signal: AbortSignal.timeout(180_000), ...options, headers: { 'User-Agent': AGENT, ...options.headers } })
       if (answer.ok) {
+        if (heads) {
+          await answer.body?.cancel()
+          return answer.headers
+        }
         const pieces = []
         let size = 0
         for await (const piece of answer.body) {
@@ -64,6 +75,45 @@ export async function get(address, { ask = fetch, missing = false, wait = 1500, 
     }
     if (tries >= TRIES) throw new Error(`${url.href} could not be fetched: ${why}`)
     await pause(wait * 2 ** tries)
+  }
+}
+
+/**
+ * A large file, written to disk as it comes and kept only if it matches the sum its publisher gives for it. It may be sent on,
+ * to the same host. Gives back the address it really came from, which says of which day it is.
+ */
+export async function bringLarge(address, path, { ask = fetch, most }) {
+  let url = allowed(address)
+  const done = await turnAt(url.hostname)
+  const half = `${path}.half`
+  try {
+    const go = (to) => ask(to, { redirect: 'manual', headers: { 'User-Agent': AGENT } })
+    let answer = await go(url)
+    for (let hops = 0; hops < 3 && answer.status >= 300 && answer.status < 400; hops++) {
+      await answer.body?.cancel()
+      url = allowed(answer.headers.get('location'), url)
+      answer = await go(url)
+    }
+    if (!answer.ok) throw new Error(`${url.href} could not be fetched: ${answer.status}`)
+    mkdirSync(dirname(path), { recursive: true })
+    const file = createWriteStream(half)
+    const sum = createHash('md5')
+    let size = 0
+    for await (const piece of answer.body) {
+      size += piece.length
+      if (size > most) throw new Error(`${url.href} is larger than it should be`)
+      sum.update(piece)
+      if (!file.write(piece)) await once(file, 'drain')
+    }
+    file.end()
+    await once(file, 'finish')
+    const told = await (await go(new URL(`${url.href}.md5`))).text()
+    if (told.trim().split(/\s+/)[0] !== sum.digest('hex')) throw new Error(`${url.href} does not match its sum`)
+    renameSync(half, path)
+    return url.href
+  } finally {
+    rmSync(half, { force: true })
+    done()
   }
 }
 

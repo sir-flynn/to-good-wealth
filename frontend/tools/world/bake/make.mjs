@@ -40,7 +40,7 @@ export async function make(map, { from, up, homes = [], cloudy }) {
   const size = SIZE
   const { colour, height, cover, lights, osm, canopy } = from
   const faults = level > 1 ? pictureFaults({ id, colour, height, cover, size, cloudy }) : []
-  const credits = ['blue-marble', 'black-marble', TILES.height.credit]
+  const credits = ['blue-marble', 'black-marble', ...from.surveys]
   let graded
   if (level === 1) {
     credits.push('natural-earth')

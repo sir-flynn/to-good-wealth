@@ -1,10 +1,10 @@
 {
   "sites": [
-    {"id": "fairway-tour", "grade": "setting", "lat": 56.34357, "lng": -2.80238, "look": 225, "width": 60, "near": {"id": "way/1147638655", "name": "Royal and Ancient", "read": "2026-12-31"}},
-    {"id": "the-balmoral", "grade": "setting", "lat": 55.95284, "lng": -3.18951, "look": 20, "width": 60, "near": {"id": "relation/14213049", "name": "Balmoral", "read": "2026-12-31"}},
-    {"id": "seven-wonders", "grade": "setting", "lat": 30.32208, "lng": 35.45153, "look": 250, "width": 28, "near": {"id": "way/488848937", "name": "Khazneh", "read": "2026-12-31"}},
-    {"id": "island-escape", "grade": "setting", "lat": -16.50433, "lng": -151.77684, "look": 90, "width": 60, "near": {"id": "way/725239752", "name": "Motu Tapu", "read": "2026-12-31"}},
-    {"id": "claridge-s", "grade": "setting", "lat": 51.51253, "lng": -0.14753, "look": 270, "width": 60, "near": {"id": "way/26707112", "name": "Claridge", "read": "2026-12-31"}}
+    {"id": "fairway-tour", "extract": "europe/united-kingdom/scotland", "grade": "setting", "lat": 56.34357, "lng": -2.80238, "look": 225, "width": 60, "near": {"id": "way/1147638655", "name": "Royal and Ancient", "read": "2026-12-31"}},
+    {"id": "the-balmoral", "extract": "europe/united-kingdom/scotland", "grade": "setting", "lat": 55.95284, "lng": -3.18951, "look": 20, "width": 60, "near": {"id": "relation/14213049", "name": "Balmoral", "read": "2026-12-31"}},
+    {"id": "seven-wonders", "extract": "asia/jordan", "grade": "setting", "lat": 30.32208, "lng": 35.45153, "look": 250, "width": 28, "near": {"id": "way/488848937", "name": "Khazneh", "read": "2026-12-31"}},
+    {"id": "island-escape", "extract": "australia-oceania/polynesie-francaise", "margin": 12000, "grade": "setting", "lat": -16.50433, "lng": -151.77684, "look": 90, "width": 60, "near": {"id": "way/725239752", "name": "Motu Tapu", "read": "2026-12-31"}},
+    {"id": "claridge-s", "extract": "europe/united-kingdom/england/greater-london", "grade": "setting", "lat": 51.51253, "lng": -0.14753, "look": 270, "width": 60, "near": {"id": "way/26707112", "name": "Claridge", "read": "2026-12-31"}}
   ],
   "maps": [
     {"id": "gleneagles-1", "level": 1, "lat": 56.283400238677444, "lng": -3.7524101114158688, "kept": true, "turn": 1.4580854752647199},

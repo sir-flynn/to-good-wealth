@@ -1,33 +1,42 @@
-// What OpenStreetMap knows of a place: asked for once with the day it was read, and kept without names, addresses or notes.
+// What OpenStreetMap knows of a place, taken from a downloaded extract and kept without names, addresses or notes.
 import { fromEarth } from '../../../src/world/maps/where.ts'
-import { get } from './net.mjs'
 
-const RAD = Math.PI / 180
-const WIDE = 3125 // metres each way for roads, water and green
+const WIDE = 3200 // metres each way for roads, water and green
 const NEAR = 1500 // and for buildings, of which a city has very many
 const CLOSE = 500 // and for hedges and single trees
 
-const box = ({ lat, lng }, metres) => {
-  const up = metres / 111_320
-  const across = up / Math.cos(lat * RAD)
-  return [lat - up, lng - across, lat + up, lng + across].map((value) => value.toFixed(5)).join()
+const WANTED = [
+  [WIDE, { natural: /^(water|wood|scrub|heath|sand|beach|coastline|grassland|bare_rock|glacier|reef|wetland)$/, landuse: /^(forest|grass|farmland|meadow|residential|orchard|vineyard|cemetery|recreation_ground|quarry)$/, leisure: /^(park|garden|pitch|golf_course|swimming_pool|marina)$/, waterway: /^(river|stream|canal|riverbank|dock)$/, aeroway: /^(runway|taxiway|apron)$/, man_made: /^(pier|breakwater|quay)$/, amenity: /^parking$/, place: /^square$/, highway: /./, golf: /./ }],
+  [NEAR, { building: /./ }],
+  [CLOSE, { barrier: /^hedge$/ }],
+]
+
+/** Metres from a spot within which a thing is wanted, or 0. */
+export function reachOf({ type, tags }) {
+  if (type === 'node') return tags.natural === 'tree' ? CLOSE : 0
+  return Math.max(...WANTED.map(([reach, wanted]) => (Object.entries(wanted).some(([key, fits]) => tags[key] && fits.test(tags[key])) ? reach : 0)))
 }
 
-export function question(place) {
-  const [wide, near, close] = [WIDE, NEAR, CLOSE].map((metres) => box(place, metres))
-  return `[out:json][timeout:170][maxsize:268435456];(way[highway](${wide});way[natural~"^(water|wood|scrub|heath|sand|beach|coastline|grassland|bare_rock|glacier|reef|wetland)$"](${wide});`
-    + `relation[natural~"^(water|wood)$"](${wide});way[landuse~"^(forest|grass|farmland|meadow|residential|orchard|vineyard|cemetery|recreation_ground|quarry)$"](${wide});`
-    + `way[leisure~"^(park|garden|pitch|golf_course|swimming_pool|marina)$"](${wide});way[golf](${wide});way[waterway~"^(river|stream|canal|riverbank|dock)$"](${wide});`
-    + `way[aeroway~"^(runway|taxiway|apron)$"](${wide});way[man_made~"^(pier|breakwater|quay)$"](${wide});way[amenity=parking](${wide});way[place=square](${wide});`
-    + `way[building](${near});relation[building](${near});way[barrier=hedge](${close});node[natural=tree](${close}););out geom qt;`
+const pointsOf = ({ geometry, members, lat, lon }) => (geometry ?? members?.flatMap((each) => each.geometry) ?? [{ lat, lon }]).filter(Boolean)
+
+/** Of everything in an extract, what is drawn on a map with its middle here. */
+export function aboutMap(map, { osm3s, elements }) {
+  return trimmed({ osm3s, elements: elements.filter((each) => {
+    const reach = reachOf(each)
+    return reach && pointsOf(each).some(({ lat, lon }) => {
+      const [x, up] = fromEarth(map, lat, lon)
+      return Math.max(Math.abs(x), Math.abs(up)) < reach
+    })
+  }) })
 }
 
-export const askOsm = async (place, ask) => {
-  const answer = JSON.parse(await get('https://overpass-api.de/api/interpreter', {
-    ask, method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: `data=${encodeURIComponent(question(place))}`,
-  }))
-  if (answer.remark) throw new Error(`OpenStreetMap gave only part of an answer: ${answer.remark}`)
-  return Buffer.from(JSON.stringify(trimmed(answer)))
+/** The thing a site was found by: where the middle of it is, and what it is called. Its names are looked at once, and not packed. */
+export function thingBy(id, { elements }) {
+  const found = elements.find((each) => `${each.type}/${each.id}` === id)
+  if (!found) return null
+  const points = pointsOf(found)
+  const middle = (key) => (Math.min(...points.map((point) => point[key])) + Math.max(...points.map((point) => point[key]))) / 2
+  return { lat: middle('lat'), lng: middle('lon'), tags: Object.fromEntries(Object.entries(found.tags).filter(([key]) => /^((alt|official|old)_)?name(:|$)/.test(key))) }
 }
 
 /** The only tags that are kept, and none of them is a name, an address or a note. */

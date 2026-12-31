@@ -1,6 +1,7 @@
 // Bakes the maps of any place on Earth. See README.md beside this file.
 //   node tools/world/bake/bake.mjs plan                      chooses the middles of the maps for sites.json, sharing where it can
-//   node tools/world/bake/bake.mjs pins                      looks every site up in OpenStreetMap again, and says what does not match
+//   node tools/world/bake/bake.mjs outlines --to <folder> [site ...] downloads regions of OpenStreetMap and takes from them what the maps need
+//   node tools/world/bake/bake.mjs pins --to <folder>         says which sites are not where OpenStreetMap has what they are named for
 //   node tools/world/bake/bake.mjs gather --to <folder> [site ...]   fetches: mostly waiting, so it may run beside other work
 //   node tools/world/bake/bake.mjs make --to <folder> [site ...]     makes maps and site packs from what was gathered
 //   node tools/world/bake/bake.mjs archive --to <folder> --name world-<region>-<n>.tar [site ...]
@@ -30,14 +31,6 @@ function stop(why) {
   process.exit(1)
 }
 
-const jobs = { plan, pins: checkPins, gather: gatherAll, make: makeAll, archive }
-if (!jobs[what]) stop(`Say what to do: ${Object.keys(jobs).join(', ')}`)
-if (what !== 'plan') {
-  const faults = listFaults(list, { hidden })
-  if (faults.length) stop(faults.join('\n'))
-}
-await jobs[what]()
-
 /** Settled maps stay where they are, so that a new place never moves an old one's maps. */
 function plan() {
   const others = pins().filter(({ id }) => !list.sites.some((site) => site.id === id))
@@ -51,18 +44,33 @@ function plan() {
   if (!values.dry) writeSites({ sites: list.sites, maps: all })
 }
 
-async function checkPins() {
-  const { get } = await import('./net.mjs')
-  const wanted = chosen.filter(({ home }) => !home)
-  const by = { node: [], way: [], relation: [] }
-  for (const { near } of wanted) {
-    const [type, id] = near.id.split('/')
-    by[type].push(id)
+/** Takes streets, roofs and water from downloaded extracts, each read once for all the maps in it. */
+async function outlines() {
+  const { outlinesFrom } = await import('./extracts.mjs')
+  const shelf = shelfOf()
+  const regions = new Map()
+  for (const map of mapsOf(chosen).filter(({ level, plain }) => level === 6 && !plain)) {
+    const sites = nearest(map)
+    const region = sites.find(({ extract }) => extract)?.extract ?? stop(`${map.id} does not say which extract it is in`)
+    regions.set(region, [...(regions.get(region) ?? []), { map, sites }])
   }
-  const query = `[out:json][timeout:60];(${Object.entries(by).filter(([, all]) => all.length).map(([type, all]) => `${type}(id:${all.join()});`).join('')});out center tags;`
-  const { elements } = JSON.parse(await get('https://overpass-api.de/api/interpreter', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: `data=${encodeURIComponent(query)}` }))
-  const things = new Map(elements.map(({ type, id, tags, lat, lon, center }) => [`${type}/${id}`, { tags, lat: center?.lat ?? lat, lng: center?.lon ?? lon }]))
-  const faults = wanted.flatMap((site) => pinFaults(site, things.get(site.near.id)))
+  for (const [region, wanted] of regions) try {
+    const start = Date.now()
+    const done = await outlinesFrom(region, wanted, { shelf })
+    if (done.length) console.log(`${region}: ${done.join(', ')}, in ${Math.round((Date.now() - start) / 1000)} s`)
+  } catch (error) {
+    console.error(`${region}: ${error.message}`)
+    process.exitCode = 1
+  }
+}
+
+function checkPins() {
+  const shelf = shelfOf()
+  const wanted = chosen.filter(({ home }) => !home)
+  const faults = wanted.flatMap((site) => {
+    if (!shelf.has(site.id, 'pin')) return [`${site.id}: its extract has not been read yet`]
+    return pinFaults(site, JSON.parse(readFileSync(join(shelf.root, 'work', site.id, 'pin'), 'utf8')))
+  })
   console.log(faults.length ? faults.join('\n') : `All ${wanted.length} are where they should be. ${chosen.length - wanted.length} private homes are not looked up.`)
   if (faults.length) process.exitCode = 1
 }
@@ -123,9 +131,10 @@ async function makeAll() {
       const six = mapsFor(site, list.maps)
       const layers = []
       for (const map of six.slice(3).reverse()) layers.push({ map, height: await shelf.numbers(map.id, 'height', Float32Array, missing), cover: await shelf.numbers(map.id, 'cover', Uint8Array, missing) })
+      const surveys = [...new Set((await Promise.all(six.slice(3).map(({ id }) => shelf.words(id, 'surveys', missing)))).flat())].sort()
       const osm = site.home ? null : await shelf.words(six[5].id, 'osm', missing)
       const crowns = site.home ? null : await shelf.numbers(site.id, 'crowns', Uint8Array, missing)
-      const { bytes } = shelf.finish(makeSite(site, { maps: six.map(({ id }) => id), layers, osm, crowns, homes }))
+      const { bytes } = shelf.finish(makeSite(site, { maps: six.map(({ id }) => id), layers, surveys, osm, crowns, homes }))
       console.log(`${site.id}: a pack of ${Math.round(bytes / 1000)} KB`)
     } catch (error) {
       console.error(`${site.id}: ${error.message}`)
@@ -148,3 +157,11 @@ function archive() {
   const { name, bytes, sha256 } = writeArchive({ name: values.name ?? stop('Say which with --name'), files, folder: shelf.root, read: { all: today } })
   console.log(`${name}: ${files.length} files, ${bytes} bytes, ${sha256}`)
 }
+
+const jobs = { plan, outlines, pins: checkPins, gather: gatherAll, make: makeAll, archive }
+if (!jobs[what]) stop(`Say what to do: ${Object.keys(jobs).join(', ')}`)
+if (what !== 'plan') {
+  const faults = listFaults(list, { hidden })
+  if (faults.length) stop(faults.join('\n'))
+}
+await jobs[what]()

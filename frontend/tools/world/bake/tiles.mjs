@@ -26,7 +26,16 @@ export const TILES = {
   lights: { ...plate, folder: 'lights', ext: 'png', credit: 'black-marble', url: gibs('VIIRS_Black_Marble', '2016-01-01/', '500m', 'png') },
   sentinel2016: { ...web, folder: 'sentinel', ext: 'jpg', credit: 'sentinel-2-2016', url: eox('s2cloudless') },
   sentinel2017: { ...web, folder: 'sentinel17', ext: 'jpg', credit: 'sentinel-2-2017', url: eox('s2cloudless-2017') },
-  height: { ...web, folder: 'height', ext: 'png', credit: 'terrain-tiles-world', url: (z, x, y) => `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png` },
+  height: { ...web, folder: 'height', ext: 'png', url: (z, x, y) => `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png` },
+}
+
+/** Whose survey each height came from, by what the makers of the tiles call it. A new one stops the baker until its terms are read. */
+const SURVEYS = [[/^etopo1\//, 'heights-etopo1'], [/^gmted\//, 'heights-usgs'], [/^srtm\//, 'heights-usgs'], [/^(ned|3dep)/, 'heights-usgs'], [/^eudem\//, 'heights-eudem'], [/^uk_lidar\//, 'heights-england']]
+export function surveysIn(told) {
+  return [...new Set(told.split(',').map((name) => name.trim()).filter(Boolean).map((name) => SURVEYS.find(([fits]) => fits.test(name))?.[1] ?? fail(name)))]
+}
+function fail(name) {
+  throw new Error(`its heights are from "${name}", whose terms nobody has read`)
 }
 
 /** The numbers of the tiles that a scatter of points falls on, with a dot's margin. */
@@ -56,6 +65,20 @@ export function tileShelf({ folder, also, ask }) {
       if (width !== source.size || height !== source.size) throw new Error(`${name} ${z}/${x}/${y} is ${width} by ${height}, not ${source.size} across`)
       return bytes
     })
+  }
+  /** Asked for apart from the tile, as many were fetched before anybody thought to. */
+  const toldOf = async (z, x, y) => (await kept(join(folder, 'height', String(z), `${x}_${y}.from`), async () => {
+    const heads = await get(TILES.height.url(z, x, y), { ask, method: 'HEAD', heads: true })
+    return Buffer.from(heads.get('x-amz-meta-x-imagery-sources') || 'unknown')
+  })).toString()
+  /** The credits that the heights of a map call for. */
+  async function surveys(z, points) {
+    const list = tilesUnder(TILES.height, z, points)
+    const all = new Set()
+    await Promise.all(Array.from({ length: 6 }, async () => {
+      while (list.length) for (const credit of surveysIn(await toldOf(z, ...list.pop()))) all.add(credit)
+    }))
+    return [...all].sort()
   }
   async function bring(name, z, points) {
     const list = tilesUnder(TILES[name], z, points)
@@ -100,7 +123,7 @@ export function tileShelf({ folder, also, ask }) {
       return out
     }
   }
-  return { bring, sampler }
+  return { bring, sampler, surveys }
 }
 
 function metresOf(dots) {

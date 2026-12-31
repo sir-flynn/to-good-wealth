@@ -2,7 +2,6 @@
 import { fromEarth, toEarth } from '../../../src/world/maps/where.ts'
 import { canopyNear, coverOn } from './cover.mjs'
 import { LEVELS, SIZE, pictureYear } from './levels.mjs'
-import { askOsm } from './osm.mjs'
 
 /** Metres each way that a place's own trees are looked for, a metre to a dot. */
 export const CROWNS = 1024
@@ -30,11 +29,12 @@ export async function gather(map, { shelf, tiles, ask, sites = [], picture }) {
   })
   const source = zoom ? (picture ?? `sentinel${pictureYear(map, half)}`) : 'marble'
   const from = { source, colour: await lay(`colour-${source}`, source, zoom ?? 5), height: await lay('height', 'height', height) }
+  from.surveys = await shelf.words(id, 'surveys', async () => Buffer.from(JSON.stringify(await tiles.surveys(height, scatter()))))
   from.lights = lights ? await lay('lights', 'lights', lights) : null
   // the widest two are drawn from the coast and the picture; reading a survey for them would mean most of a continent
   from.cover = level >= 3 ? await shelf.numbers(id, 'cover', Uint8Array, () => coverOn({ size: SIZE, metres: (2 * half) / SIZE, where, ask })) : null
   if (level === 6 && !map.plain) {
-    from.osm = await shelf.words(id, 'osm', () => askOsm(map, ask))
+    from.osm = await shelf.words(id, 'osm', () => { throw new Error('has no outlines yet: run "outlines" first') })
     from.canopy = await shelf.numbers(id, 'canopy', Uint8Array, async () => {
       const read = await canopyNear({ corners: [[0, 0], [SIZE - 1, 0], [0, SIZE - 1], [SIZE - 1, SIZE - 1]].map(([x, y]) => where(x, y)), ask })
       for (const site of sites) await shelf.numbers(site.id, 'crowns', Uint8Array, async () => read && grid(2 * CROWNS, (x, y) => read(...toEarth({ ...site, turn: 0 }, x + 0.5 - CROWNS, CROWNS - y - 0.5))))
