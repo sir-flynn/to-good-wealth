@@ -1,9 +1,10 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useMyMove } from '../../net/store'
 import { Button } from '../../ui/common/Button'
 import { Dialog } from '../../ui/common/Dialog'
 import text from '../../ui/common/text.module.css'
 import type { Destination, Stage } from '../../world'
+import { MOVE_PANEL } from '../../ui/turn/movePanel'
 import { director } from '../camera/director'
 import { askFor, type Away, choose, stayHere, useAway, wishFor } from './away'
 import { Credits } from './Credits'
@@ -68,10 +69,13 @@ function LookRound({ destinations, needed }: { destinations: Destination[]; need
 /** Puts the keyboard on the way home, as the panels it was on have gone, and back where it was once they return. */
 function useKeyboardHere(leaving: boolean) {
   const button = useRef<HTMLButtonElement>(null)
-  useLayoutEffect(() => {
-    const before = document.activeElement as HTMLElement | null
-    return () => { setTimeout(() => { if (before?.isConnected) before.focus({ preventScroll: true }) }) } // once the panels can be reached again
-  }, [])
+  const [before] = useState(() => (typeof document === 'undefined' ? null : document.activeElement as HTMLElement | null)) // before the panels go
+  useLayoutEffect(() => () => {
+    setTimeout(() => { // once the panels can be reached again
+      const place = before?.isConnected && before !== document.body ? before : document.getElementById(MOVE_PANEL)
+      place?.focus({ preventScroll: true })
+    })
+  }, [before])
   useEffect(() => button.current?.focus({ preventScroll: true }), [leaving])
   return button
 }
