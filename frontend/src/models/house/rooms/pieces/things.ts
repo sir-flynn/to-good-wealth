@@ -137,7 +137,7 @@ export function potted(r: Setting, height: number, pot: Finish, seed: number, le
 export function curtain(r: Setting, x0: number, x1: number, top: number, finish: Finish = F.curtain): void {
   const wide = Math.abs(x1 - x0)
   const folds = Math.max(2, Math.round(wide / 0.13))
-  const steps = r.fine ? folds * 6 : r.soft ? folds * 4 : folds * 4
+  const steps = folds * (r.fine ? 5 : 4)
   r.cloth(steps, r.soft ? 5 : 2, (u, v) => {
     const wave = Math.sin(u * folds * Math.PI * 2)
     const gather = 0.65 + 0.35 * (1 - v)

@@ -222,7 +222,7 @@ export function study(r: Setting): void {
   r.put(x1 - 0.19, FLOOR, -3.06, () => {
     r.drum([0, 0, 0], 0.17, 0.15, 0.03, F.smokedPlain, 18)
     r.rod([0, 0.03, 0], [0, 0.62, 0], 0.02, F.brass)
-    r.ball([0, 0.88, 0], 0.22, F.ink, r.fine ? 3 : 2)
+    r.ball([0, 0.88, 0], 0.22, F.ink, 2)
     if (r.soft) {
       const random = seeded(3)
       for (let i = 0; i < 9; i++) { // land, in our own places
@@ -372,7 +372,7 @@ export function younger(r: Setting): void {
   // the paper moon, and the bunting
   const [mx, my, mz] = [(x0 + x1) / 2 + 0.02, UP.ceiling - 0.25, -2.5]
   r.rod([mx, my, mz], [mx, UP.ceiling, mz], 0.0018, F.bronze, 3)
-  r.ball([mx, my, mz], 0.115, F.moon, r.fine ? 3 : 2)
+  r.ball([mx, my, mz], 0.115, F.moon, 2)
   r.lamp([mx, my, mz], times(WARM.moon, 0.17), { size: 0.17 })
   const flags = r.soft ? 13 : 7
   for (let i = 0; i < flags; i++) {

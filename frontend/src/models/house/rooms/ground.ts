@@ -20,12 +20,12 @@ export const WELL = { x: [-0.35, 0.86], z: [-4.34, -3.6] } as const
 export function slats(r: Setting, x0: number, x1: number, y0: number, y1: number, z: number, wood: Finish = F.smokedOak, pitch = 0.055): void {
   r.panel([x0, y0, z], [x1 - x0, 0, 0], [0, y1 - y0, 0], r.soft ? F.smokedPlain : wood, 0.16)
   if (!r.soft) return
-  const wide = r.fine ? pitch : pitch * 1.6
+  const wide = r.fine ? pitch * 1.25 : pitch * 2.1
   const count = Math.round((x1 - x0) / wide)
   for (let i = 0; i < count; i++) {
     const x = x0 + ((x1 - x0) * (i + 0.18)) / count
-    const at = (y1 - y0) / 4
-    // as a wash of light falls down them, each is in four pieces
+    const at = (y1 - y0) / (r.fine ? 4 : 3)
+    // as a wash of light falls down them, each is in a few pieces
     r.box([x, x + wide * 0.62], [y0, y1], [z, z + 0.014], F.shifted(wood, ((i * 37) % 11) / 40 - 0.12), { faces: 'flr', cell: at, shade: false, bevel: 0 })
   }
 }
@@ -34,7 +34,7 @@ export function slats(r: Setting, x0: number, x1: number, y0: number, y1: number
 export function boarded(r: Setting, x: readonly [number, number], z: readonly [number, number], y: number): void {
   r.panel([x[0], y, z[0]], [x[1] - x[0], 0, 0], [0, 0, z[1] - z[0]], F.honeyOak, r.soft ? 0.12 : 0.24)
   if (!r.fine) return
-  for (let at = z[0] + 0.07; at < z[1]; at += 0.075) r.box([x[0], x[1]], [y - 0.004, y], [at, at + 0.052], F.honeyOak, { faces: 'bfk', cell: 0.2, shade: false, bevel: 0 })
+  for (let at = z[0] + 0.07; at < z[1]; at += 0.1) r.box([x[0], x[1]], [y - 0.004, y], [at, at + 0.074], F.honeyOak, { faces: 'bf', cell: 0.26, shade: false, bevel: 0 })
 }
 
 function linings(r: Setting): void {
@@ -57,6 +57,7 @@ function boardedLow(r: Setting, x0: number, x1: number): void {
   boarded(r, [right, x1], [LOW.back, edge], LOW.ceiling)
   // the thickness of the floor above, seen from below
   const [y0, y1] = [LOW.ceiling - 0.012, 1.645]
+  r.panel([left, y0, WELL.z[0] + 0.003], [right - left, 0, 0], [0, y1 - y0, 0], F.smokedOak, 0.12)
   r.box([left, right], [y0, y1], [edge, edge + 0.02], F.plaster, { faces: 'kb', cell: 0.12, shade: false })
   r.box([left - 0.02, left], [y0, y1], [WELL.z[0], edge], F.plaster, { faces: 'rb', cell: 0.12, shade: false })
   r.box([right, right + 0.02], [y0, y1], [WELL.z[0], edge], F.plaster, { faces: 'lb', cell: 0.12, shade: false })
@@ -83,7 +84,7 @@ function hearth(r: Setting): void {
   r.panel([a + 0.02, low + 0.0125, FIRE.z + 0.04], [b - a - 0.04, 0, 0], [0, 0, -0.08], F.embers, 0.1)
   if (r.soft) {
     const random = seeded(5)
-    for (let i = 0; i < (r.fine ? 34 : 14); i++) r.ball([a + 0.03 + random() * (b - a - 0.06), low + 0.015, FIRE.z + (random() - 0.5) * 0.07], [0.011, 0.008, 0.01], random() < 0.4 ? F.embers : F.dark, 0)
+    for (let i = 0; i < (r.fine ? 24 : 14); i++) r.ball([a + 0.03 + random() * (b - a - 0.06), low + 0.015, FIRE.z + (random() - 0.5) * 0.07], [0.011, 0.008, 0.01], random() < 0.4 ? F.embers : F.dark, 0)
     r.box([a - 0.012, b + 0.012], [high, high + 0.01], [front, front + 0.006], F.bronze, { shade: false })
     r.box([a - 0.012, b + 0.012], [low - 0.01, low], [front, front + 0.006], F.bronze, { shade: false })
   }
@@ -245,7 +246,7 @@ function stairs(r: Setting): void {
   for (let i = 0; i < steps; i++) {
     const x = from + run * (i + 1)
     const y = LOW.floor + up * (i + 1)
-    r.box([x - 0.012, x - run], [y - 0.022, y], [back, front], F.honeyOak, { bevel: 0.004, faces: r.soft ? 'tblrfk' : 'tfbr' })
+    r.box([x - 0.012, x - run], [y - 0.022, y], [back, front], F.honeyOak, { bevel: r.fine ? 0.004 : 0, faces: r.soft ? 'tblrfk' : 'tfb' })
   }
   // one beam of steel carries them all from the side of the wall
   const slope = (t: number, z: number, lift: number): Point => [from + (to - from) * t, LOW.floor + rise * t + lift, z]
@@ -257,7 +258,8 @@ function stairs(r: Setting): void {
   const rail = 0.34
   r.rod(slope(0, front + 0.012, rail), slope(1, front + 0.012, rail), 0.008, F.bronze)
   r.rod(slope(0, front + 0.012, -0.01), slope(0, front + 0.012, rail), 0.007, F.bronze)
-  glassSlope(r, slope, front + 0.012, rail)
+  const edge = front + 0.012
+  r.sheet([slope(1, edge, 0.02), slope(0, edge, 0.02), slope(0, edge, rail - 0.01), slope(1, edge, rail - 0.01)], [0, 0, 1], F.clearGlass)
   // the drops
   const random = seeded(33)
   const drops = r.fine ? 15 : r.soft ? 11 : 6
@@ -273,13 +275,6 @@ function stairs(r: Setting): void {
   for (const y of [1.2, 1.55, 1.95, 2.3]) r.lamp([0.1, y, -3.74], times(WARM.table, 0.06), { size: 0.18 })
   // a wash down the slats behind the treads
   for (const x of [-0.2, 0.25, 0.7, 1.1]) r.lamp([x, LOW.ceiling - 0.02, LOW.back + 0.14], times(WARM.room, 0.045), { down: 0.7, size: 0.06 })
-}
-
-function glassSlope(r: Setting, slope: (t: number, z: number, lift: number) => Point, z: number, rail: number): void {
-  const [a, b, c, d] = [slope(0, z, 0.02), slope(1, z, 0.02), slope(1, z, rail - 0.01), slope(0, z, rail - 0.01)].map((p) => new Vector3(...p))
-  const normal = new Vector3(0, 0, 1)
-  const [ia, ib, ic, id] = [a, b, c, d].map((p) => r.glass.vertex(p, normal, F.clearGlass))
-  r.glass.quad(ib, ia, id, ic)
 }
 
 /** The door, a bench, a bowl for the keys and the post. */
@@ -384,10 +379,10 @@ export function kitchen(r: Setting): void {
     for (const t of [0.2, 0.5, 0.8]) r.lamp([from + (x1 - from) * t, work + y - 0.02, back + 0.06], times(WARM.work, 0.012), { size: 0.05, down: 0.4 })
     r.put(from, work + y + 0.014, back + 0.07, () => {
       const wide = (x1 - 0.06 - from) / METRE
-      for (let x = 0.08; x < wide - 0.05; x += 0.13 + random() * 0.05) {
+      for (let x = 0.08; x < wide - 0.05; x += r.soft ? 0.13 + random() * 0.05 : 0.3) {
         const what = random()
         if (what < 0.4) r.turned([x, 0, 0], [[0.034, 0], [0.038, 0.01], [0.038, 0.17], [0.014, 0.23], [0.014, 0.29], [0, 0.292]], [F.bottle, F.leather, F.ochre, F.ink][Math.floor(random() * 4)], 10)
-        else if (what < 0.75) { for (let i = 0; i < 3; i++) if (r.soft) r.turned([x + 0.01, i * 0.035, 0], [[0.03, 0], [0.065, 0.045], [0.06, 0.045], [0, 0.01]], F.ivory, 14) }
+        else if (what < 0.75) { for (let i = 0; i < (r.fine ? 3 : 2); i++) if (r.soft) r.turned([x + 0.01, i * 0.035, 0], [[0.03, 0], [0.065, 0.045], [0.06, 0.045], [0, 0.01]], F.ivory, 14) }
         else r.drum([x, 0, 0], 0.05, 0.05, 0.14, [F.clay, F.ivory, F.linen][Math.floor(random() * 3)], 12)
       }
     })

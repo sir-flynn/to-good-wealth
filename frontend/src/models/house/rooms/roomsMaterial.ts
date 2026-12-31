@@ -66,7 +66,7 @@ const LAMPLIGHT = /* glsl */ `
   float flicker = 1. + .1 * sin(uTime * 7.3 + vLocal.x * 3.) * sin(uTime * 3.1) + .06 * sin(uTime * 12.7 + vLocal.z * 5.);
   if (pattern != 3) totalEmissiveRadiance += diffuseColor.rgb * (vLamplight.rgb * GAIN + vec3(1., .34, .08) * vRoom.y * uFire * flicker);
   #ifdef POLISHED
-    if (vPolish > 0.) totalEmissiveRadiance += vec3(1., .6, .3) * glinting() * vPolish * .55;
+    if (vPolish > 0.) totalEmissiveRadiance += vec3(1., .6, .3) * glinting() * vPolish * 1.2;
   #endif
 }
 `

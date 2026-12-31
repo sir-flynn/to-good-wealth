@@ -1,5 +1,6 @@
 import { type Material, MeshPhysicalMaterial, MeshStandardMaterial, ShaderLib, Texture, type WebGLProgramParametersWithUniforms, type WebGLRenderer } from 'three'
 import { expect, it } from 'vitest'
+import { createRoomsMaterial } from '../../models/house/rooms/roomsMaterial'
 import { glassFor } from '../../models/materials/glass'
 import { createSolidMaterial } from '../../models/materials/solid'
 import { makeFinest } from '../../pieces/kit/finest'
@@ -22,6 +23,7 @@ it.each<[string, Material, string[], string[]]>([
   ['inlay', inlaid(new MeshStandardMaterial(), new Texture()), [], ['texture2D(veins', 'float proud', 'inlayRise.x', 'sunShine']],
   ['bronze', bronzeFor('finest'), ['vTurned = position'], ['varying vec3 vTurned', 'scratch']],
   ['model', createSolidMaterial('high', 'finest', 1).material, ['vLocal = position'], ['vec4 rising', 'vec3 lift', 'worn * .25', 'lift - out3', 'behind * thin']],
+  ['rooms', createRoomsMaterial({ detail: 'high', surface: 'finest' }, true).material, ['vLocal = position', 'surface.z / 50.', 'uRooms[from]'], ['* vRoom.x', 'vLamplight.rgb * GAIN', 'glinting()', 'float used', '#if 0']],
   ['glass', glassFor('finest'), ['vPane = position'], ['varying vec3 vPane', 'bend.x', 'seen * mirrored']],
   ['paint', makeFinest('#c2554f').paint, ['vPiece = position'], ['float speck', 'lean *', 'clearcoatSpecularDirect /=']],
 ])('still finds every place in the shader for the finest %s', (_, material, vertex, fragment) => {

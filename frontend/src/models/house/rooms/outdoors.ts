@@ -54,7 +54,7 @@ function sunDeck(r: Setting): void {
     r.drum([0, 0, 0], 0.26, 0.24, 0.07, F.slabStone, 20)
     r.rod([0, 0.05, 0], [0, 2.18, 0], 0.024, F.honeyPlain, 8)
     const half = 1.3
-    r.cloth(12, 12, (u, v) => {
+    r.cloth(10, 10, (u, v) => {
       const [x, z] = [(u - 0.5) * 2, (v - 0.5) * 2]
       const out = Math.max(Math.abs(x), Math.abs(z))
       const seam = Math.abs(Math.abs(x) - Math.abs(z))
@@ -98,7 +98,7 @@ function fireside(r: Setting): void {
   r.panel([x - 0.28, 0.494, z + 0.05], [0.56, 0, 0], [0, 0, -0.1], F.embers, 0.1)
   if (r.soft) {
     const random = seeded(15)
-    for (let i = 0; i < (r.fine ? 30 : 12); i++) r.ball([x + (random() - 0.5) * 0.52, 0.495, z + (random() - 0.5) * 0.08], [0.011, 0.007, 0.01], random() < 0.4 ? F.embers : F.dark, 0)
+    for (let i = 0; i < (r.fine ? 20 : 12); i++) r.ball([x + (random() - 0.5) * 0.52, 0.495, z + (random() - 0.5) * 0.08], [0.011, 0.007, 0.01], random() < 0.4 ? F.embers : F.dark, 0)
   }
   for (const along of [-0.19, 0, 0.19]) r.lamp([x + along, 0.56, z], [0.045, 0, 0], { fire: true, size: 0.07 })
   r.put(x, PAVING, z - 0.52, () => deepSofa(r, 2.7, [F.clay, F.ochre, F.aubergine]))

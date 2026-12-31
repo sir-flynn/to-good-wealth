@@ -14,7 +14,7 @@ import { director } from './director'
 import { loan } from './loan'
 import { Dolly } from './Dolly'
 import { BACK, CLOSER, Follower, pieceView, turnWithPiece } from './follow'
-import { closeView, cramped, defaultView, frame, HOUSE_VIEW, NO_INSETS, viewOf, wideView } from './framing'
+import { closeView, cramped, defaultView, frame, HOUSE_VIEW, houseReach, NO_INSETS, viewOf, wideView } from './framing'
 import { insetsFor, insetsForAlone, insetsForBay, insetsForClose, type Screen } from './insets'
 import { cameraInsets, type Shot } from './shot'
 
@@ -42,10 +42,10 @@ const showsBay = (screen: Screen, width: number, height: number) => screen !== '
 
 type Orbit = ComponentRef<typeof OrbitControls>
 
-/** The controls hold the camera to these in every frame, so they are set only for a hand, and never so tight that taking hold would move it. */
-function hold(orbit: Orbit, usual: number) {
+/** The controls hold the camera to these in every frame, so they are set only for a hand, and never so tight that taking hold would move it. Round the house, where one may come much closer, its walls are what holds. */
+function hold(orbit: Orbit, usual: number, house: boolean) {
   const { radius, phi } = spherical.setFromVector3(offset.subVectors(orbit.object.position, orbit.target))
-  orbit.minDistance = Math.min(usual * NEAREST, radius)
+  orbit.minDistance = house ? houseReach(offset) : Math.min(usual * NEAREST, radius)
   orbit.maxDistance = Math.max(usual * FURTHEST, radius)
   orbit.minPolarAngle = Math.min(HIGHEST, phi)
   orbit.maxPolarAngle = Math.max(LOWEST, phi)
@@ -125,7 +125,7 @@ export function CameraRig({ screen }: { screen: Screen }) {
       if (hand.current.taken && last.width === width && last.height === height) hand.current.zoom *= zoom // the picture itself stays as it is, so nothing in it may jump
       else if (hand.current.taken) {
         camera.position.sub(orbit.target).multiplyScalar(zoom).add(orbit.target)
-        if (hand.current.holding) hold(orbit, framing.distance)
+        if (hand.current.holding) hold(orbit, framing.distance, beside === HOUSE_VIEW)
       }
     }
     const { reducedMotion } = useSettings.getState()
@@ -158,7 +158,10 @@ export function CameraRig({ screen }: { screen: Screen }) {
     shift.current.y = settle(shift.current.y, framing.shiftY, 3)
     shift.current.placed = true
     camera.setViewOffset(width, height, (-shift.current.x * width) / 2, (shift.current.y * height) / 2, width, height)
-    if (holding) return
+    if (holding) {
+      if (beside === HOUSE_VIEW) hold(orbit, framing.distance, true) // how near it may be differs from side to side
+      return
+    }
 
     offset.subVectors(camera.position, orbit.target)
     if (!taken) {
@@ -206,7 +209,7 @@ export function CameraRig({ screen }: { screen: Screen }) {
         const resting = !taken && !homing && Math.abs(usual - 1) < RESTS
         // from beside a piece it goes back to the usual distance, at the angle that the hand leaves it at
         Object.assign(hand.current, { holding: true, taken: true, homing: along, along, resting, ...(along && { zoom: usual }) })
-        if (controls.current && !shot) hold(controls.current, framing.distance)
+        if (controls.current && !shot) hold(controls.current, framing.distance, beside === HOUSE_VIEW)
         director.setHand(true)
         if (director.visit?.why !== 'mine' || director.visit.subject.kind !== 'board') return
         // the camera may still have been on its way out, and is to come in to the usual distance from wherever it was

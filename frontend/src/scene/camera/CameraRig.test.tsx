@@ -10,7 +10,7 @@ import { departed, lookAlone, lookAt, lookWide, recentre, useBoard, view } from 
 import { CameraRig } from './CameraRig'
 import { TurnKeys } from './TurnKeys'
 import { director } from './director'
-import { FOV } from './framing'
+import { FOV, houseReach } from './framing'
 import type { Screen } from './insets'
 import { loan } from './loan'
 
@@ -557,4 +557,27 @@ describe.each(WINDOWS)('a dream looked at by itself in the lobby, in a window of
     await key('keyup', '+')
     expect(stand().distance).toBeCloseTo(before.distance * 0.38, 1)
   })
+})
+
+it('comes close enough to look into the house, and is kept out of its walls as it is turned to the side', async () => {
+  await open(1440, 900)
+  await go('house')
+  settle()
+  const usual = stand().distance
+  await down()
+  for (let i = 1; i <= 30; i++) await drag(500 - i * 3, 400) // to the front
+  await up()
+  for (let i = 0; i < 60; i++) await wheel(-200)
+  const near = stand()
+  expect(near.distance).toBeLessThan(usual * 0.38)
+  await down()
+  for (let i = 1; i <= 60; i++) {
+    await drag(500 - i * 8, 400)
+    frame()
+    const eye = camera.position.clone().sub(controls.target)
+    expect(eye.length()).toBeGreaterThanOrEqual(houseReach(eye) - 0.05)
+  }
+  expect(stand().distance).toBeGreaterThan(near.distance)
+  await up()
+  expect(frame().distance).toBeCloseTo(stand().distance)
 })

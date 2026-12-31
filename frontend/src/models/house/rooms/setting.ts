@@ -48,6 +48,8 @@ export class Setting {
   readonly lamps: Lamp[] = []
   readonly soft: boolean
   readonly fine: boolean
+  /** The smallest square of a panel, in units of the house, however fine it is asked for. */
+  private readonly least: number
   private matrix = new Matrix4()
   private closeUp = false
 
@@ -55,14 +57,15 @@ export class Setting {
   constructor(making: Making, private readonly part: Part) {
     this.soft = making !== 'plain'
     this.fine = making === 'fine'
+    this.least = this.fine ? 0.085 : this.soft ? 0.125 : 0.26
   }
 
   private get to(): Sculptor { return this.closeUp === (this.part === 'close') ? this.solid : new Sculptor() }
   private get pane(): Sculptor { return this.closeUp === (this.part === 'close') ? this.glass : new Sculptor() }
 
-  /** Something so small that it is made only for whoever comes close. */
+  /** Something so small that it is made only for whoever comes close, and never at the plainest. */
   close(make: () => void): void {
-    if (this.part !== 'close') return
+    if (this.part !== 'close' || !this.soft) return
     this.closeUp = true
     make()
     this.closeUp = false
@@ -116,8 +119,9 @@ export class Setting {
   /** A flat piece from a corner along `u` and `v`, facing u cross v, in squares of at most `cell`. */
   panel(from: Point, u: Point, v: Point, finish: Finish, cell = Infinity): void {
     const [start, across, up] = [from, u, v].map((p) => new Vector3(...p))
-    const columns = Math.max(1, Math.ceil(across.length() / cell - 1e-6))
-    const rows = Math.max(1, Math.ceil(up.length() / cell - 1e-6))
+    const size = Math.max(cell, this.least / this.matrix.getMaxScaleOnAxis())
+    const columns = Math.max(1, Math.ceil(across.length() / size - 1e-6))
+    const rows = Math.max(1, Math.ceil(up.length() / size - 1e-6))
     const normal = across.clone().cross(up).transformDirection(this.matrix)
     const s = this.to
     const at = (i: number, j: number) => start.clone().addScaledVector(across, i / columns).addScaledVector(up, j / rows)
@@ -135,7 +139,7 @@ export class Setting {
     const matrix = new Matrix4().makeRotationY(turn.yaw ?? 0).multiply(new Matrix4().makeRotationX(turn.pitch ?? 0)).multiply(new Matrix4().makeRotationZ(turn.roll ?? 0)).setPosition(x, y, z)
     this.within(matrix, () => {
       if (!this.soft) return this.box([-w / 2, w / 2], [-h / 2, h / 2], [-d / 2, d / 2], finish, { shade: false })
-      const steps = this.fine ? 7 : 4
+      const steps = this.fine ? 6 : 4
       for (const side of [1, -1]) {
         this.cloth(steps, steps, (u, v) => {
           const [a, b] = [u * 2 - 1, (v * 2 - 1) * side]
@@ -185,7 +189,14 @@ export class Setting {
     this.to.append(part, this.matrix)
   }
 
-  /** A sheet of clear glass. */
+  /** A sheet of clear glass, given by its corners all the way round. */
+  sheet(corners: readonly Point[], normal: Point, finish: Finish): void {
+    const s = this.pane
+    const [a, b, c, d] = corners.map((p) => s.vertex(new Vector3(...p).applyMatrix4(this.matrix), new Vector3(...normal).transformDirection(this.matrix), finish))
+    s.quad(a, b, c, d)
+  }
+
+  /** A pane of it with a thickness. */
   clear(x: Span, y: Span, z: Span, finish: Finish): void { box(this.pane, x, y, z, finish, { matrix: this.matrix }) }
 
   lamp([x, y, z]: Point, light: readonly [number, number, number], { size = 0.12, down = 0, fire = false }: Partial<Omit<Lamp, 'at' | 'light'>> = {}): void {

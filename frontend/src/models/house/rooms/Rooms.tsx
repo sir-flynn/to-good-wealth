@@ -72,6 +72,8 @@ export function Rooms({ house, near }: { house: ModelGeometry; near: boolean }) 
 
   return (
     <>
+      {/* stands in for the rooms while shaders are prepared, as they come later */}
+      <mesh geometry={house.solid} material={own.material} visible={false} dispose={null} />
       {[always, near ? close : null].map((rooms, i) => rooms && <Furnished key={i} rooms={rooms} own={own} surface={surface} inside={(mesh) => { insides.current[i] = mesh }} small={i > 0} />)}
       {always && FIRES.map((line) => <Flames key={line.at[0]} line={line} lamps={evening} />)}
     </>
