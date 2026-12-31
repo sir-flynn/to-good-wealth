@@ -10,20 +10,21 @@ const settle = (looker: Looker) => { for (let i = 0; i < 200; i++) if (!looker.s
 
 afterEach(() => { vi.unstubAllGlobals() })
 
-it('turns with the arrow keys, but leaves them to the credits while those are being read', () => {
+it('turns with the arrow keys, and only when it is free to', () => {
   const page = new EventTarget()
   vi.stubGlobal('addEventListener', page.addEventListener.bind(page))
   const looker = make()
   const turn = vi.spyOn(looker, 'turn')
-  turnedBy(new EventTarget() as HTMLElement, looker, () => true)
-  const press = (inside: boolean) => {
+  let free = false
+  turnedBy(new EventTarget() as HTMLElement, looker, () => free)
+  const press = () => {
     const event = Object.assign(new Event('keydown', { cancelable: true }), { key: 'ArrowDown' })
-    Object.defineProperty(event, 'target', { value: { closest: () => (inside ? {} : null) } })
     page.dispatchEvent(event)
     return event.defaultPrevented
   }
-  expect([press(true), turn.mock.calls.length]).toEqual([false, 0])
-  expect([press(false), turn.mock.calls.length]).toEqual([true, 1])
+  expect([press(), turn.mock.calls.length]).toEqual([false, 0])
+  free = true
+  expect([press(), turn.mock.calls.length]).toEqual([true, 1])
 })
 
 it('begins at the door', () => {

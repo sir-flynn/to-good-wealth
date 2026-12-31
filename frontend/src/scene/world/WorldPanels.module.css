@@ -43,6 +43,17 @@
   gap: 4px;
 }
 
+/* In the list, folded under each place. */
+.credits {
+  color: var(--soft);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.credits a {
+  color: inherit;
+}
+
 .away {
   position: fixed;
   right: calc(24px + var(--safe-right));
@@ -66,7 +77,6 @@
 }
 
 .bar,
-.credits,
 .notice {
   background: var(--dusk);
   pointer-events: auto;
@@ -90,57 +100,6 @@
   color: var(--soft);
 }
 
-.credits {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px 20px;
-  max-width: 100%;
-  padding: 8px 12px;
-  color: var(--soft);
-  font-size: 13px;
-  line-height: 1.4;
-}
-
-.credits p {
-  flex-basis: 100%;
-  overflow-wrap: anywhere;
-}
-
-/* The nearest map comes first. Where there is little room the rest are moved through by a finger or the arrow keys. */
-.credits p[tabindex] {
-  flex: 1 1 260px;
-  max-height: 6lh;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--mauve) transparent;
-}
-
-.credits button {
-  min-height: 44px;
-  margin: -4px 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--lamplight);
-  font-weight: 600;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-@media (max-width: 767px), (max-height: 559px) {
-  .credits p[tabindex] {
-    max-height: 3lh;
-  }
-}
-
-@media (orientation: portrait) {
-  .credits p[tabindex] {
-    max-height: 4lh;
-  }
-}
-
-.whose,
 .globe {
   display: grid;
   gap: 12px;
@@ -231,16 +190,6 @@
 
 @keyframes appear {
   from { opacity: 0; }
-}
-
-.credits a {
-  color: inherit;
-}
-
-/* In the list, folded under each place. */
-.place .credits {
-  padding: 0;
-  background: none;
 }
 
 .notice {

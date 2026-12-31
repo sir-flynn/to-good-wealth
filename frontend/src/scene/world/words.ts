@@ -2,6 +2,8 @@ import { PLACES } from '../places'
 
 /** What a real place asks to have said beside it. */
 export const NOT_CONNECTED = 'This game is not connected with or approved by this place.'
+/** The same of all of them, beside the credits for the maps. */
+export const NONE_CONNECTED = 'This game is not connected with or approved by any of the real places in it.'
 
 const known = new Set(PLACES.map(({ id }) => id))
 const says = /\bnot connected with\b/i

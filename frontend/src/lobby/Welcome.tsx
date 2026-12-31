@@ -5,6 +5,7 @@ import { useGame } from '../net/store'
 import { privacyLink } from '../privacy/address'
 import { entered, useReelOpen } from '../reel/door'
 import { Invitation } from '../reel/Invitation'
+import { MapCreditsButton } from '../scene/world/MapCreditsButton'
 import { CornerTools } from '../settings/CornerTools'
 import { Logo } from '../ui/Logo'
 import { HelpButton } from '../ui/help/HelpButton'
@@ -92,6 +93,7 @@ export function Welcome() {
           <PastGamesButton className={styles.link} />
           <a className={styles.link} href={privacyLink()}>Privacy</a>
           <a className={styles.link} href="/licences.txt" target="_blank">Licences</a>
+          <MapCreditsButton className={styles.link} />
         </p>
       </Panel>
     </>

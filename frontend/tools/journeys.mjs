@@ -19,7 +19,7 @@ const AWAY_PATIENCE = 300_000 // a flight takes 23 seconds of its own time, and 
 const SIZES = { laptop: { width: 1366, height: 768 }, upright: { width: 390, height: 844 }, sideways: { width: 844, height: 390 } }
 /** Coming home takes 1.5 seconds from the place, a little less from on the way there, and one from the board itself, give or take a picture or two. */
 const [LEAST_MS, MOST_MS] = [900, 1700]
-const NOT_CONNECTED = /not connected with or approved by/i
+const NO_CREDITS = /not connected with|©|licen[cs]e|credits/i
 /** Small, since every dot of a flight is drawn on the processor. */
 const SMALL = { width: 360, height: 240 }
 const { SMOKE_ANGLE: angle = 'swiftshader' } = process.env
@@ -200,13 +200,8 @@ const PARTS = {
     await pictures(person, 'out')
     await page.getByText(/Drag to look round/).waitFor({ timeout: AWAY_PATIENCE })
     tell('there')
-    assert(await page.getByText(NOT_CONNECTED).isVisible(), 'Nothing is said of the place having nothing to do with the game')
+    assert.equal(await away(person).getByText(NO_CREDITS).count(), 0, 'Credits stand over the picture')
     await pictures(person, 'there')
-    if (keep) {
-      await button(person, 'All credits and licences').click()
-      await pictures(person, 'credits')
-      await button(person, 'Close').click()
-    }
     await page.getByRole('status').filter({ hasText: /^Flying home/ }).waitFor({ timeout: AWAY_PATIENCE })
     tell('going home')
     assert(await page.getByText('It is your turn at the table.').isVisible(), 'The game stood still')

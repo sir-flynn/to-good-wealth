@@ -82,7 +82,9 @@
 
 .links {
   display: flex;
-  justify-content: space-between; /* four of them just fit, once there are past games */
+  flex-wrap: wrap; /* four of them just fit, once there are past games, and in a build with maps there are five */
+  justify-content: space-between;
+  gap: 22px 12px;
   max-width: 350px;
   margin-top: 6px;
 }

@@ -1,17 +1,12 @@
-import { lazy, Suspense, useState } from 'react'
+import { MapCreditsButton } from '../scene/world/MapCreditsButton'
 import { HAS_WORLD } from '../scene/world/useWay'
-import { Button } from '../ui/common/Button'
 import { useSettings } from './store'
 import { Switch } from './Switch'
 import styles from './Settings.module.css'
 
-// the list of maps is long, and nobody waits for it
-const MapCredits = lazy(() => import('../scene/world/MapCredits').then((module) => ({ default: module.MapCredits })))
-
 /** Whether the real world may be flown to and fetched, and who made its maps. Nothing at all in a build without maps. */
 export function WorldChoice({ there = HAS_WORLD }: { there?: boolean }) {
   const { journeys, world, reducedMotion, set } = useSettings()
-  const [reading, setReading] = useState(false)
   if (!there) return null
   return (
     <fieldset className={styles.group}>
@@ -29,8 +24,7 @@ export function WorldChoice({ there = HAS_WORLD }: { there?: boolean }) {
         checked={world}
         onChange={(on) => set({ world: on })}
       />
-      <Button className={styles.whose} onClick={() => setReading(true)}>Who made the maps</Button>
-      {reading && <Suspense><MapCredits onClose={() => setReading(false)} /></Suspense>}
+      <MapCreditsButton className={`button ${styles.whose}`} there />
     </fieldset>
   )
 }

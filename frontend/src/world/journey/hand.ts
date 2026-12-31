@@ -130,7 +130,6 @@ export function turnedBy(element: HTMLElement, looker: Looker, free: () => boole
   }, { signal, passive: false })
   addEventListener('keydown', event => {
     if (!free() || event.ctrlKey || event.metaKey || event.altKey) return
-    if ((event.target as Element | null)?.closest?.('details, [role=region]')) return // there the arrows scroll the credits
     const arrow = ARROWS[event.key]
     const factor = KEYS[event.key]
     if (arrow) {

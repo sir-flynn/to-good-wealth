@@ -30,7 +30,7 @@ export function useKeys(trip: RefObject<Trip | null>) {
       }
       if (!PLAIN.test(event.key) || event.ctrlKey || event.metaKey || event.altKey) return
       const on = event.target as Element | null
-      if (on?.closest?.('[role=region]') || (PRESSES.includes(event.key) && on?.closest?.('button, a, summary'))) return // the credits are read by the arrow keys
+      if (PRESSES.includes(event.key) && on?.closest?.('button, a, summary')) return
       skip()
     }
     addEventListener('keydown', key)

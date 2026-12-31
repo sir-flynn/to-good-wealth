@@ -1,4 +1,4 @@
-import { type CSSProperties, useEffect, useRef, useState } from 'react'
+import { type CSSProperties, useEffect, useRef } from 'react'
 import { useMe, useMyMove } from '../../net/store'
 import { Button } from '../../ui/common/Button'
 import { Dialog } from '../../ui/common/Dialog'
@@ -6,7 +6,6 @@ import { Notices } from '../../ui/common/Notices'
 import text from '../../ui/common/text.module.css'
 import { Credits } from '../../world/credits/Credits'
 import type { Destination, Stage } from '../../world'
-import type { Credit } from '../../world/maps/catalogue'
 import { useBoard } from '../store'
 import { useGuide } from '../town/guide'
 import type { Way } from './allowed'
@@ -33,7 +32,7 @@ const said = (name: string, stage: Stage | null) => {
 
 const invited = ({ name, dream, again }: Offer) => (dream ? `See your dream${again ? ' once more' : ''}` : `See where ${name} is`)
 
-/** What the page says about the world beyond the board: where one can go, how to come home, and whose maps are seen. */
+/** What the page says about the world beyond the board: where one can go, how to come home, and whose maps they are. */
 export function WorldPanels({ playing }: { playing: boolean }) {
   const away = useAway()
   const way = useWay()
@@ -153,12 +152,12 @@ function useKeyboardHere() {
   return button
 }
 
+/** All that stands over the picture. Whose maps are in it is said in the list of places and in the settings. */
 function AwayBar({ place, stage }: { place: Destination; stage: Stage | null }) {
   const { name, where } = place
   const mine = useMyMove()
   const itself = useAway(s => s.itself)
   const button = useKeyboardHere()
-  const [reading, setReading] = useState(false)
   const there = stage === 'there'
   const leaving = stage === 'home' || stage === 'over'
   useShortStay(there, leaving)
@@ -182,29 +181,6 @@ function AwayBar({ place, stage }: { place: Destination; stage: Stage | null }) 
         </Button>
         {mine && !leaving && <Button onClick={() => goHome(true)}>Take your turn</Button>}
       </div>
-      <WhoseMaps credits={place.credits} words={stage === null || stage === 'turning' ? [] : wordsAt(place)} onRead={() => setReading(true)} />
-      {reading && <Dialog title="Whose maps these are" onClose={() => setReading(false)}><AllCredits place={place} /></Dialog>}
     </aside>
-  )
-}
-
-/** The same with a way to each source and to its licence. */
-export function AllCredits({ place }: { place: Destination }) {
-  return (
-    <>
-      {wordsAt(place).map(words => <p key={words} className={text.body}>{words}</p>)}
-      <div className={styles.whose}><Credits credits={place.credits} extracts={place.extracts} /></div>
-    </>
-  )
-}
-
-/** Everybody whose maps are in the picture, in their own words, for as long as they are. The links are in the full list. */
-function WhoseMaps({ credits, words, onRead }: { credits: Credit[]; words: string[]; onRead(): void }) {
-  return (
-    <div className={styles.credits}>
-      {words.map(each => <p key={each}>{each}</p>)}
-      <p tabIndex={0} role="region" aria-label="Whose maps these are">{credits.toReversed().map(({ wording }) => wording.replace(/[^.]$/, '$&.')).join(' ')}</p>
-      <button type="button" onClick={onRead}>All credits and licences</button>
-    </div>
   )
 }

@@ -4,6 +4,8 @@ The game can fly from its globe down to real places. The pictures, heights and o
 
 No archive has been published yet. This page has to be read by somebody qualified before one is.
 
+Players find the words below under "Map credits" in the settings and on the first page, with a link to every source and its licence, and under "Credits" at each place in "Look round the world". They do not stand over the picture of a place.
+
 ## What each source asks for
 
 None of these organisations has approved or sponsors this game.
