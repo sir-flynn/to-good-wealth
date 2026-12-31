@@ -46,7 +46,7 @@
 
 .bar,
 .credits,
-.problem {
+.notice {
   background: var(--dusk);
   pointer-events: auto;
 }
@@ -88,7 +88,16 @@
   cursor: pointer;
 }
 
-.problem {
+.credits a {
+  color: inherit;
+}
+
+.place .credits {
+  max-height: none;
+  padding: 0;
+}
+
+.notice {
   position: fixed;
   bottom: calc(24px + var(--safe-bottom));
   left: calc(24px + var(--safe-left));

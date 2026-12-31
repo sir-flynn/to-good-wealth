@@ -6,6 +6,8 @@ import type { LoadedMap, Uploader } from './upload'
 
 /** After a failure it waits this long before each new try, and then leaves the file alone until the page is opened again. */
 const WAITS_MS = [5_000, 30_000, 120_000]
+/** Somebody who is waiting to set off is told after this many failures, rather than after minutes of them. */
+const TELL_AFTER = 2
 /** One is fetched while another is handed to the graphics card. More would hold too many open pictures at once. */
 const AT_ONCE = 2
 
@@ -15,8 +17,11 @@ export interface PlaceMaps { entries: MapEntry[]; maps: LoadedMap[]; site: Site 
 export interface MapStore {
   /** Whether every file of a place is here, or enough of them to go part of the way. */
   ready(id: string): 'no' | 'part' | 'yes'
-  /** Fetches what a place still lacks. Rejects if a file of it cannot be had, or is not in this build. */
-  prepare(id: string, signal: AbortSignal): Promise<void>
+  /**
+   * Fetches what a place still lacks. Rejects if a file of it cannot be had, or is not in this build. `soon` is for somebody who waits for
+   * it: they are told after the second failure, and the file may then be asked for again.
+   */
+  prepare(id: string, signal: AbortSignal, soon?: boolean): Promise<void>
   /** The map of the whole world alone, fetched if it is not here yet. Rejects as `prepare` does. */
   whole(signal: AbortSignal): Promise<{ entry: MapEntry; map: LoadedMap }>
   /** Null for a place that is not in this build. */
@@ -29,7 +34,7 @@ export interface MapStore {
 }
 
 interface Held<T> { thing: T; used: number }
-interface Job { stop: AbortController; waiting: number; done: Promise<void> }
+interface Job { stop: AbortController; waiting: number; done: Promise<void>; /** Aborted, with what went wrong, once it has failed so often that whoever waits should know. */ trouble: AbortController }
 
 const pause = (ms: number, signal: AbortSignal) => new Promise<void>((resolve, reject) => {
   const give = () => {
@@ -74,7 +79,7 @@ export function createMapStore({ detail, unpacker, uploader, files = catalogue }
     } else sites.set(entry.file, { thing: unpacked.place.site, used: ++clock })
   }
 
-  async function persist(entry: MapEntry | SiteEntry, signal: AbortSignal) {
+  async function persist(entry: MapEntry | SiteEntry, signal: AbortSignal, trouble: AbortController) {
     for (let failures = 0; ; failures++) {
       try {
         return await fetchOnce(entry, signal, failures > 0)
@@ -85,20 +90,22 @@ export function createMapStore({ detail, unpacker, uploader, files = catalogue }
           lost.add(entry.file)
           throw error
         }
+        if (failures + 1 === TELL_AFTER) trouble.abort(error)
       }
       await pause(WAITS_MS[failures], signal)
     }
   }
 
   /** Several may want one file. It is fetched once, and given up only when none of them wants it any more. */
-  async function load(entry: MapEntry | SiteEntry, signal: AbortSignal) {
+  async function load(entry: MapEntry | SiteEntry, signal: AbortSignal, soon = false) {
     signal.throwIfAborted()
     if (has(entry)) return
     if (lost.has(entry.file)) throw new Error('This map could not be had, and is not asked for again until the page is opened afresh')
     let job = jobs.get(entry.file)
     if (!job) {
       const stop = new AbortController()
-      job = { stop, waiting: 0, done: persist(entry, AbortSignal.any([stop.signal, whole.signal])) }
+      const trouble = new AbortController()
+      job = { stop, waiting: 0, trouble, done: persist(entry, AbortSignal.any([stop.signal, whole.signal]), trouble) }
       jobs.set(entry.file, job)
       const begun = job
       const end = () => { if (jobs.get(entry.file) === begun) jobs.delete(entry.file) }
@@ -106,7 +113,7 @@ export function createMapStore({ detail, unpacker, uploader, files = catalogue }
     }
     job.waiting++
     try {
-      await orAborted(job.done, signal)
+      await orAborted(job.done, soon ? AbortSignal.any([signal, job.trouble.signal]) : signal)
     } finally {
       if (--job.waiting === 0 && !has(entry)) {
         jobs.delete(entry.file) // somebody who asks from now on starts again
@@ -129,14 +136,14 @@ export function createMapStore({ detail, unpacker, uploader, files = catalogue }
       if (!found || !has(found.maps[0])) return 'no'
       return [...found.maps, found.site].every(has) ? 'yes' : 'part'
     },
-    async prepare(id, signal) {
+    async prepare(id, signal, soon) {
       const found = filesFor(id, detail, files)
       if (!found) throw new Error(`There are no maps of "${id}"`)
       const queue = [...found.maps, found.site]
       const failed = new AbortController() // one that cannot be had stops the rest
       const either = AbortSignal.any([signal, failed.signal])
       const work = async () => {
-        for (let next = queue.shift(); next; next = queue.shift()) await load(next, either)
+        for (let next = queue.shift(); next; next = queue.shift()) await load(next, either, soon)
       }
       try {
         await Promise.all(Array.from({ length: AT_ONCE }, work))

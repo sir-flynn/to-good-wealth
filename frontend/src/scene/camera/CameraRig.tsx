@@ -65,20 +65,17 @@ export function CameraRig({ screen }: { screen: Screen }) {
   // close to, the space in play has to be found again whenever it changes, even where nothing is seen to travel there
   useEffect(() => { if (close && !hand.current.taken) hand.current.homing = true }, [close, active, giving])
 
-  // turning a phone or resizing the window keeps the player's own angle and zoom
-  useEffect(() => {
-    const orbit = controls.current
-    if (hand.current.taken && orbit) {
-      camera.position.sub(orbit.target).multiplyScalar(framing.distance / fitted.current).add(orbit.target)
-    }
-    fitted.current = framing.distance
-  }, [camera, framing])
 
   useFrame(({ clock }, delta) => {
     const orbit = controls.current
     if (!orbit) return
     orbit.enabled = !loan.lent
     if (loan.lent) return
+    // turning a phone or resizing the window keeps the player's own angle and zoom, also when they were away meanwhile
+    if (hand.current.taken && fitted.current !== framing.distance) {
+      camera.position.sub(orbit.target).multiplyScalar(framing.distance / fitted.current).add(orbit.target)
+    }
+    fitted.current = framing.distance
     const { reducedMotion } = useSettings.getState()
     if (shot) {
       if (!dolly.current) (dolly.current = new Dolly()).begin(camera, orbit.target, shift.current)

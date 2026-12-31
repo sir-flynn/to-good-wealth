@@ -64,6 +64,7 @@ export function useFineGlobe(): GlobePiece | null {
       await pause(FIRST_MS, signal)
       await calm(signal)
       const world = await theWorld(gl, maps)
+      await world.maps.whole(signal) // which may take as long as the connection does, and the machine is judged as usual meanwhile
       const judgeAgain = holdJudgement() // a slow picture now says nothing of how the machine copes with the board
       let piece: GlobePiece | null = null
       try {
@@ -83,6 +84,13 @@ export function useFineGlobe(): GlobePiece | null {
     make().catch(error => { if (!signal.aborted) console.warn('The board keeps its usual globe.', error) })
     return () => stop.abort(new Error('The globe is not wanted any more'))
   }, [wanted, sides, maps, quality, gl, scene, camera])
+
+  // nobody who wants less movement is flown anywhere, so the usual globe comes back, and with it goes the way through
+  useEffect(() => {
+    if (!reducedMotion) return
+    standing.current = null
+    setMade(null)
+  }, [reducedMotion])
 
   // the one before is let go of only once this one stands in its place
   useEffect(() => () => made?.piece.dispose(), [made])

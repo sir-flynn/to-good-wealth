@@ -1,0 +1,259 @@
+import { PerspectiveCamera, type WebGLRenderer } from 'three'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { useSettings } from '../../settings/store'
+import { mount } from '../../ui/logic/testMount'
+import type { BoardSide } from '../../world'
+import { emptyGlobe, emptyOuting, seatedCamera } from '../../world/journey/fixtures'
+import { Journey } from '../../world/journey/journey'
+import type { Outing } from '../../world/journey/outing'
+import type { Stage } from '../../world/journey/schedule'
+import { director } from '../camera/director'
+import { loan } from '../camera/loan'
+import { boardGlobe } from '../globe/boardGlobe'
+import { stage } from '../stage/stage'
+import { askFor, choose, stayHere, useAway, wishFor } from './away'
+import { World } from './World'
+
+/** Runs the real thing with nothing to draw on: the test says when each picture is, and when a place has been made. */
+const canvas = vi.hoisted(() => ({ three: {} as Record<string, unknown>, frame: (_: unknown, __: number) => {} }))
+const world = vi.hoisted(() => ({ prepare: undefined as unknown, depart: undefined as unknown }))
+vi.mock('@react-three/fiber', () => ({ useThree: (pick: (state: unknown) => unknown) => pick(canvas.three), useFrame: (each: typeof canvas.frame) => { canvas.frame = each } }))
+vi.mock('./theWorld', () => ({ theWorld: async () => ({ destinations: [GLENEAGLES], maps: { trim() {} }, dotsMoving: () => 6e5, wake: async () => {}, ...world }) }))
+vi.mock('./GlobeDoor', () => ({ GlobeDoor: () => null }))
+vi.mock('../../environment/atmosphere', () => ({ look: { keyFrom: undefined } }))
+vi.mock('../../environment/useEnvironment', () => ({ evening: { share: 0 } }))
+vi.mock('../pace/useMoving', () => { const tell = () => {}; return { useMoving: () => tell } })
+vi.mock('../../world/journey/still', () => ({ keepStill: () => ({ dispose() {} }) }))
+vi.mock('../stage/Showing', () => ({ Showing: class { lay() {} dispose() {} } }))
+
+const GLENEAGLES = vi.hoisted(() => ({ id: 'gleneagles', name: 'Gleneagles', where: '', told: '', credits: [] }))
+const STEP = 1 / 30
+let element: EventTarget & { width: number; height: number; clientHeight: number }
+let open: boolean
+let made: { done(): void; fail(): void; signal: AbortSignal; detail: string; outing: Outing }[]
+let screen: ReturnType<typeof mount>
+const away = () => useAway.getState()
+
+/** Gives everything that waits for something else its turn. */
+const settle = () => vi.advanceTimersByTimeAsync(0)
+async function pictures(seconds: number, until = () => false) {
+  for (let t = 0; t < seconds; t += STEP) {
+    canvas.frame(null, STEP)
+    stage.paint(canvas.three.gl as WebGLRenderer, STEP, () => {})
+    await vi.advanceTimersByTimeAsync(STEP * 1000)
+    if (until()) return t
+  }
+  if (until !== never) throw new Error('It never happened')
+  return seconds
+}
+const never = () => false
+const wait = (seconds: number) => pictures(seconds, never)
+const until = (check: () => boolean, most = 15) => pictures(most, check)
+const press = (key: string, target: unknown = null) => dispatchEvent(Object.assign(new Event('keydown', { cancelable: true }), { key }, target ? { target } : {}))
+
+async function flyTo(where: Stage | 'home') {
+  askFor(GLENEAGLES)
+  await settle()
+  made.at(-1)?.done()
+  await until(() => away().stage === (where === 'home' ? 'there' : where))
+  if (where !== 'home') return
+  director.leave('place')
+  await until(() => away().stage === 'home')
+}
+
+beforeEach(async () => {
+  vi.useFakeTimers()
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
+  open = false
+  made = []
+  element = Object.assign(new EventTarget(), { width: 1440, height: 900, clientHeight: 900 })
+  const page = new EventTarget()
+  vi.stubGlobal('addEventListener', page.addEventListener.bind(page))
+  vi.stubGlobal('removeEventListener', page.removeEventListener.bind(page))
+  vi.stubGlobal('dispatchEvent', page.dispatchEvent.bind(page))
+  const camera: PerspectiveCamera = seatedCamera()
+  const gl = { domElement: element, toneMappingExposure: 1.8, shadowMap: { autoUpdate: true, needsUpdate: false }, setRenderTarget() {}, getContext: () => ({ deleteSync() {} }) }
+  canvas.three = { gl, camera, setEvents: vi.fn(), size: {}, viewport: { dpr: 1 } }
+  world.prepare = (_: string, { signal, detail }: { signal: AbortSignal; detail: string }) => new Promise<Outing>((resolve, reject) => {
+    const outing = emptyOuting([], { dispose: vi.fn() })
+    signal.addEventListener('abort', () => reject(signal.reason))
+    made.push({ done: () => resolve(outing), fail: () => reject(new Error('no line')), signal, detail, outing })
+  })
+  world.depart = (_: string, board: BoardSide, onStage: (stage: Stage) => void) =>
+    new Journey(gl as unknown as WebGLRenderer, { board, spot: { lat: 56, lng: -4, turn: 0 }, canvas: element as unknown as HTMLCanvasElement, onStage })
+  boardGlobe.parts = emptyGlobe()
+  useSettings.setState({ drawnQuality: 'medium' })
+  screen = mount(World as (props: object) => unknown)
+  screen.render({ screen: 'game' })
+  Object.assign(document, { querySelector: () => (open ? {} : null) })
+  await wait(0.1)
+})
+
+afterEach(async () => {
+  screen.unmount()
+  boardGlobe.withdraw()
+  director.setNeeded(false)
+  director.leave('place', 'dream')
+  await settle()
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+})
+
+it('leaves the game and its camera alone until the place is ready, and then sets off', async () => {
+  expect(away().destinations).toEqual([GLENEAGLES])
+  askFor(GLENEAGLES)
+  await wait(20)
+  expect(away()).toMatchObject({ getting: GLENEAGLES, ready: false, place: null })
+  expect([loan.lent, director.visit]).toEqual([false, null])
+  made[0].done()
+  await until(() => away().place !== null, 0.5)
+  await until(() => away().stage === 'there')
+  expect(away().getting).toBeNull()
+  expect(loan.lent).toBe(true)
+})
+
+it('waits with setting off until nothing is open and the table does not need them', async () => {
+  open = true
+  director.setNeeded(true)
+  askFor(GLENEAGLES)
+  await settle()
+  made[0].done()
+  await wait(3)
+  expect(away()).toMatchObject({ ready: true, place: null })
+  open = false
+  await wait(1)
+  expect(away().place).toBeNull()
+  director.setNeeded(false)
+  await until(() => away().place !== null, 0.5)
+})
+
+it('stops the work when somebody would rather stay', async () => {
+  askFor(GLENEAGLES)
+  await settle()
+  stayHere()
+  screen.render({ screen: 'game' })
+  await settle()
+  expect(made[0].signal.aborted).toBe(true)
+  await wait(2)
+  expect(away()).toMatchObject({ place: null, problem: null })
+})
+
+it('gives the machine back to the board as soon as the list is closed again', async () => {
+  choose(true)
+  screen.render({ screen: 'game' })
+  await settle()
+  expect(made).toHaveLength(1)
+  choose(false)
+  screen.render({ screen: 'game' })
+  expect(made[0].signal.aborted).toBe(true)
+})
+
+it('goes on with what the list began when somebody asks to go', async () => {
+  choose(true)
+  screen.render({ screen: 'game' })
+  await settle()
+  askFor(GLENEAGLES)
+  screen.render({ screen: 'game' })
+  await settle()
+  expect(made).toHaveLength(1)
+  expect(made[0].signal.aborted).toBe(false)
+})
+
+it('says so when a place cannot be made, with the game as it was, and lets them try again', async () => {
+  askFor(GLENEAGLES)
+  await settle()
+  made[0].fail()
+  await settle()
+  expect(away()).toMatchObject({ getting: null, place: null, problem: 'Gleneagles could not be reached just now.' })
+  await flyTo('there')
+  expect(made).toHaveLength(2)
+})
+
+it('brings somebody home in a second and a half when the table needs them', async () => {
+  await flyTo('there')
+  director.setNeeded(true)
+  expect(await until(() => away().place === null, 3)).toBeLessThan(1.7)
+})
+
+it('hurries somebody who is flying home already when the table needs them', async () => {
+  await flyTo('home')
+  await wait(1)
+  director.setNeeded(true)
+  expect(await until(() => away().place === null, 3)).toBeLessThan(1.7)
+})
+
+it('takes its time on the way home for somebody nobody waits for', async () => {
+  await flyTo('home')
+  expect(await until(() => away().place === null)).toBeGreaterThan(7)
+})
+
+it('is home soon for somebody who asks for their turn', async () => {
+  await flyTo('there')
+  wishFor('hurry')
+  director.leave('place')
+  expect(await until(() => away().place === null, 3)).toBeLessThan(1.7)
+})
+
+it.each([
+  ['a press on the picture', () => element.dispatchEvent(new Event('pointerdown'))], ['a key', () => press('a')], ['what the bar offers', () => wishFor('arrive')],
+])('is there at once by %s, and home at once in the same way', async (_, skip) => {
+  await flyTo('out')
+  skip()
+  await until(() => away().stage === 'there', 0.2)
+  await wait(1)
+  director.leave('place')
+  await until(() => away().stage === 'home', 1)
+  skip()
+  await until(() => away().place === null, 0.7)
+})
+
+it('goes home with Escape, and leaves a flight alone for keys that mean something else', async () => {
+  await flyTo('out')
+  for (const key of ['Shift', 'Tab', 'F5', 'AudioVolumeUp']) press(key)
+  await wait(0.5)
+  expect(away().stage).toBe('out')
+  press('Escape')
+  await until(() => away().stage === 'home', 0.2)
+  press('Escape')
+  await until(() => away().place === null, 0.7)
+})
+
+it('ends a journey, and offers none, once the finer globe has gone', async () => {
+  await flyTo('there')
+  boardGlobe.withdraw()
+  await wait(STEP)
+  expect(away()).toMatchObject({ place: null, destinations: [] })
+  expect(loan.lent).toBe(false)
+  expect(made[0].outing.dispose).toHaveBeenCalled()
+})
+
+it('still knows the way after the level has been changed there and back', async () => {
+  for (const level of ['low', 'medium'] as const) {
+    useSettings.setState({ drawnQuality: level })
+    screen.render({ screen: 'game' })
+    await wait(0.2)
+  }
+  expect(away().destinations).toEqual([GLENEAGLES])
+  await flyTo('there')
+})
+
+it('makes the place again when the level was changed while it was being made', async () => {
+  askFor(GLENEAGLES)
+  await settle()
+  useSettings.setState({ drawnQuality: 'high' })
+  screen.render({ screen: 'game' })
+  made[0].done()
+  await wait(0.2)
+  expect(made.map(({ detail }) => detail)).toEqual(['medium', 'high'])
+  expect(away().place).toBeNull()
+  made[1].done()
+  await until(() => away().place !== null, 0.5)
+})
+
+it('is at the board, with nowhere to go, once the graphics card has given up', async () => {
+  await flyTo('there')
+  element.dispatchEvent(new Event('webglcontextlost'))
+  expect(away()).toMatchObject({ place: null, stage: null, destinations: [], getting: null })
+  expect([loan.lent, director.visit]).toEqual([false, null])
+})
