@@ -124,8 +124,8 @@ diffuseColor.rgb=col;`
 export const SHADE = `
 { vec3 n=normalize(vNL)*(gl_FrontFacing?1.:-1.);vec3 p=vL+n*.45;float s=1.;int kind=int(vInk.w*255.+.5);
 #if STEPS > 0
-  float t=.45;bool far=tFar>.2;float wall=1.-smoothstep(.3,.7,abs(n.y)),grain=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));if(!far)t*=.92+.17*grain;
-  for(int i=0;i<STEPS;i++){if(far&&i>4)break;vec3 q=p+uSun*t;float over=textureLod(uMap,plan(q.xz),clamp(log2(t*.4*GRAIN),.7*wall,2.8)).r*${TALL.toFixed(1)}-q.y;float edge=(.35+t*.13)*(1.+wall*.9);s=min(s,1.-smoothstep(-.35*edge,edge,over));t*=far?2.3:STRIDE;}
+  float t=.45;bool far=tFar>.2;float wall=1.-smoothstep(.3,.7,abs(n.y)),grain=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));if(!far)t*=.97+.06*grain;
+  for(int i=0;i<STEPS;i++){if(far&&i>4)break;vec3 q=p+uSun*t;float over=textureLod(uMap,plan(q.xz),clamp(log2(t*.4*GRAIN),.7*wall,2.8)).r*${TALL.toFixed(1)}-q.y;float edge=(.5+t*.16)*(1.+wall*.8);s=min(s,1.-smoothstep(-.35*edge,edge,over));t*=far?2.3:STRIDE;}
 #endif
   tShade=s;
   vec2 z=plan(vL.xz+n.xz*1.6);vec4 lo=textureLod(uMap,z,3.6+LEVEL),hi=textureLod(uMap,z,5.2+LEVEL);float land=textureLod(uMap,plan(vL.xz),0.).b*${TALL.toFixed(1)};

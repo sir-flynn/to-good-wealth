@@ -11,6 +11,7 @@ import { opening, pot, sidesOf, slab } from '../kit/openings'
 import { awning, sign } from '../kit/shop'
 import { barrel, bench, bicycle, crates, flagpole, lampPost, person, strung, washing } from '../kit/things'
 import { SPREAD, tree } from '../kit/trees'
+import { fromLine, inside, type Spot } from '../kit/sums'
 import { along } from '../kit/way'
 import type { Lot, Plan } from '../plans/plan'
 import { garden } from '../recipes/yard'
@@ -119,6 +120,21 @@ function stall(bag: Bag, r: Dice) {
 
 const SAILS = ['#3f6b80', '#a6483e', '#d9a058', '#4f7a63', '#efe4e2', '#7a5f86']
 
+/** Where a street stops short of anything: a ring of stone with a tree in it, and somewhere to sit, so that it ends on purpose. */
+export function streetEnds(plan: Plan, here: (from: Rank) => boolean): { at: Spot; turn: number }[] {
+  const built = plan.streets.filter(({ from }) => here(from))
+  const lots = [...plan.blocks, plan.home, plan.office, plan.landmark, ...plan.old, ...plan.folk.map(({ lot }) => lot)]
+  const corners = lots.map(({ at: [x, z], turn, wide, deep }): Spot[] => [[-wide / 2, 0], [wide / 2, 0], [wide / 2, -deep], [-wide / 2, -deep]].map(([u, v]) => [x + u * Math.cos(turn) + v * Math.sin(turn), z - u * Math.sin(turn) + v * Math.cos(turn)]))
+  const lines = [...Object.values(plan.works).filter(({ line }) => line.length > 1).map(({ line }) => line), ...plan.piers.map(({ a, b }) => [a, b]), ...plan.bridges.map(({ a, b }) => [a, b])]
+  return built.filter(({ kind }) => kind === 'street').flatMap((street) => [street.line, [...street.line].reverse()].flatMap((line) => {
+    const [[x, z], [u, v]] = [line[0], line[1]]
+    if (built.some((other) => other !== street && fromLine(other.line, x, z) < other.wide / 2 + 2.4)) return []
+    if (corners.some((edge) => inside(edge, x, z) || fromLine([...edge, edge[0]], x, z) < 1.7) || lines.some((each) => fromLine(each, x, z) < 3)) return []
+    if (plan.shores.some(({ line: shore }) => fromLine([...shore, shore[0]], x, z) < 1.7) || plan.stalls.some(([a, b]) => Math.hypot(a - x, b - z) < 3.4) || Math.hypot(plan.flag[0] - x, plan.flag[1] - z) < 4) return []
+    return [{ at: [x, z] as const, turn: Math.atan2(u - x, v - z) }]
+  }))
+}
+
 /** Streets with steps in them, lamps, trees, stalls, people and boats: whatever the town has grown to. */
 export function drawStreets(bag: Bag, plan: Plan, town: Town, colour: string, style: Style) {
   const r = dice(chance(town.look, 'streets'))
@@ -138,6 +154,13 @@ export function drawStreets(bag: Bag, plan: Plan, town: Town, colour: string, st
       bag.at(x, y, z, turn, () => bag.box([-wide / 2, wide / 2], [-1.1, 0], [-way.long / n / 2, way.long / n / 2 + 0.02], STONE, 'b', ink(K.paving, '#b3a0a6')))
     }
   }
+  const ends = streetEnds(plan, here)
+  for (const { at: [x, z], turn } of ends) bag.at(x, ground(x, z), z, turn, () => {
+    bag.lathe(0, 0, [[1.35, -0.4], [1.35, 0.42], [1.1, 0.42], [1.05, 0.3]], STONE, 12)
+    bag.lathe(0, 0, [[1.08, 0.3], [0, 0.4]], ink(K.flowers, r.pick(BLOOMS), 2), 12)
+    tree(bag, 0, 0.3, 0, style.trees.includes('blossom') ? 'blossom' : 'round', 4.2, r)
+    bench(bag, 0, 1.9, 0)
+  })
   for (const { a, b, from } of plan.bridges) if (here(from)) bridge(bag, a, b, { wide: 4, high: Math.max(0.6, (ground(...a) + ground(...b)) / 2), rise: 1.5, stone: style.stone })
   for (const { a, b, from } of plan.piers) if (here(from)) { jetty(bag, a, b, 1); bag.at(b[0], 1, b[1], 0, () => { lampPost(bag, 0.5, 0, -0.6, 2.6); barrel(bag, -0.5, -0.5) }) }
   for (const { at: [x, z], from } of plan.lamps) if (here(from)) bag.at(x, ground(x, z), z, 0, () => { lampPost(bag, 0, 0, 0); bag.glow(0, 0, 5, 1) })
@@ -163,6 +186,7 @@ export function drawStreets(bag: Bag, plan: Plan, town: Town, colour: string, st
   for (let i = 0; i < count && walks.length; i++) {
     const { way, wide } = r.pick(walks)
     const { x, z, turn } = way.point(r() * way.long, (r.chance(0.5) ? 1 : -1) * r.between(wide * 0.2, wide * 0.45))
+    if (ends.some(({ at }) => Math.hypot(at[0] - x, at[1] - z) < 2.4)) continue
     bag.at(x, ground(x, z) + 0.03, z, turn + (r.chance(0.5) ? 0 : Math.PI), () => { person(bag, 0, 0, r.pick(COATS)); if (r.chance(0.3)) person(bag, 0.62, 0.1, r.pick(COATS)) })
   }
 

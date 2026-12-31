@@ -9,6 +9,8 @@ import { TALLEST } from '../weights'
 import { Bag } from '../kit/bag'
 import { drawBlock } from './block'
 import { FAR, NEAR, type Level } from './detail'
+import { inside } from '../kit/sums'
+import { streetEnds } from './civic'
 import { bagsOf, drawTown } from './town'
 import { bytesOf } from './weld'
 
@@ -70,6 +72,19 @@ it('changes one block and nothing else when somebody buys something', () => {
   const [was, is] = [draw(before), draw([...before, holding(4, 'Studio flat')])]
   is.bags.forEach((bag, i) => { if (i !== 6) expect(bag.positions, String(i)).toEqual(was.bags[i].positions) })
   expect(is.bags[6].positions).not.toEqual(was.bags[6].positions)
+})
+
+it('ends a street on purpose, clear of every house and of the water', () => {
+  for (const [name, plan] of plans) {
+    for (const { at: [x, z] } of streetEnds(plan, () => true)) {
+      expect(plan.shores.some(({ line }) => inside(line, x, z)), name).toBe(true)
+      for (const lot of [...plan.blocks, plan.home, plan.landmark]) {
+        const [u, v] = [x - lot.at[0], z - lot.at[1]]
+        const [across, back] = [u * Math.cos(lot.turn) - v * Math.sin(lot.turn), -(u * Math.sin(lot.turn) + v * Math.cos(lot.turn))]
+        expect(Math.abs(across) < lot.wide / 2 && back > 0 && back < lot.deep, name).toBe(false)
+      }
+    }
+  }
 })
 
 describe('one block', () => {
