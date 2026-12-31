@@ -3,25 +3,39 @@ import { execFileSync } from 'node:child_process'
 import { closeSync, existsSync, openSync, readFileSync, readSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { MAGIC } from '../../src/world/maps/pack.ts'
-import { EXTRACT } from './notices.mjs'
+import { MAGIC, open } from '../../src/world/maps/pack.ts'
+import { EXTRACT, onlyInvented } from './notices.mjs'
 
 const INVENTED = 'frontend/world/test/'
 const UNPACKED = 'frontend/.world'
-const SURVEY = /\.(tiff?|las|laz|copc|osm|pbf|geojson|gpkg|shp|hgt|asc|mbtiles|pmtiles)$/i
-const ARCHIVE = /\.(tar|tgz)(\.[a-z0-9]+)?$/i
-const WRITTEN = /\.(js|mjs|ts|json)$/
+const SURVEY = /\.(tiff?|jp2|las|laz|zlas|copc|e57|osm|pbf|geojson|gpkg|shp|hgt|asc|mbtiles|pmtiles)$/i
+const ARCHIVE = /\.((tar|tgz)(\.[a-z0-9]+)?|zip|7z|rar|gz|bz2|xz|zst|bak)$/i
+/** How an archive begins, whatever it is called: zip, gzip and 7z. A tar says so further in. */
+const PACKED = ['PK\x03\x04', '\x1f\x8b', '7z\xbc\xaf']
+const TAR = { at: 257, says: 'ustar' }
+const WRITTEN = /\.([cm]?[jt]sx?|json|txt|csv)$/i
 /** Outlines as lists of numbers, or as OpenStreetMap and others hand them out. */
 const OUTLINES = /"?\w+"?:\s*\[\s*\[\s*(-?\d+(\.\d+)?,\s*){7}|Overpass\sAPI|"type":\s*"FeatureCollection"|"elements":\s*\[\s*\{\s*"type":\s*"(node|way|relation)"/
 
 function beginning(path) {
-  const start = Buffer.alloc(MAGIC.length)
+  const start = Buffer.alloc(TAR.at + TAR.says.length)
   const file = openSync(path)
   try {
     readSync(file, start)
     return start.toString('latin1')
   } finally {
     closeSync(file)
+  }
+}
+
+const isPacked = (start) => PACKED.some((says) => start.startsWith(says)) || start.startsWith(TAR.says, TAR.at)
+
+/** Whether a file is a map or place of the invented land, and of nothing else. */
+function isInvented(path) {
+  try {
+    return onlyInvented([open(readFileSync(path)).told])
+  } catch {
+    return false
   }
 }
 
@@ -33,10 +47,13 @@ export function strays(root, names = tracked(root)) {
     const path = join(root, name)
     if (ARCHIVE.test(name)) return [`${name}: an archive`]
     if (name.toLowerCase().includes(EXTRACT)) return [`${name}: data from OpenStreetMap`]
-    if (name.startsWith(INVENTED) || !existsSync(path)) return []
+    if (!existsSync(path)) return []
+    if (name.startsWith(INVENTED)) return isInvented(path) ? [] : [`${name}: not the invented land`]
     if (SURVEY.test(name)) return [`${name}: survey or map data`]
     if (name.startsWith(UNPACKED)) return [`${name}: from the folder of unpacked maps`]
-    if (beginning(path) === MAGIC) return [`${name}: a packed map`]
+    const start = beginning(path)
+    if (start.startsWith(MAGIC)) return [`${name}: a packed map`]
+    if (isPacked(start)) return [`${name}: an archive`]
     if (WRITTEN.test(name) && OUTLINES.test(readFileSync(path, 'utf8'))) return [`${name}: the outlines of a place`]
     return []
   })

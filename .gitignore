@@ -17,6 +17,26 @@ frontend/.world*/
 *.tar.*
 *.tgz
 *-openstreetmap.json*
+*.zip
+*.7z
+*.bak
+*.tif
+*.tiff
+*.jp2
+*.las
+*.laz
+*.zlas
+*.copc
+*.e57
+*.osm
+*.pbf
+*.geojson*
+*.gpkg
+*.shp
+*.hgt
+*.asc
+*.mbtiles
+*.pmtiles
 
 # Environment and secrets
 .env

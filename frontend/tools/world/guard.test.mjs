@@ -8,6 +8,7 @@ import { MOST, tooLarge } from './bundleSize.mjs'
 import { readLock } from './check.mjs'
 import { NO_BACKING } from '../../src/world/credits/words.ts'
 import { mapFile } from './fixtures.mjs'
+import { writeTar } from './tar.mjs'
 import { strays } from './guard.mjs'
 
 const REPOSITORY = fileURLToPath(new URL('../../..', import.meta.url))
@@ -47,9 +48,24 @@ it('finds an archive of maps, and data from OpenStreetMap by its name or by what
   expect(strays(root, names)).toHaveLength(names.length)
 })
 
+it('lets nothing but the invented land into its folder, whatever it is called', () => {
+  const at = 'frontend/world/test/'
+  const names = [put(`${at}real.bin`, mapFile({ sources: ['invented', 'openstreetmap'] })), put(`${at}notes.json`, '{}'), put(`${at}broken.bin`, 'TGWP')]
+  expect(strays(root, names)).toEqual(names.map((name) => `${name}: not the invented land`))
+})
+
+it('finds an archive by how it begins and data by what is in it, under any other name', () => {
+  const data = JSON.stringify({ elements: [{ type: 'way', id: 1 }] })
+  const names = [
+    put('docs/a.json.gz', 'x'), put('docs/a.zip', 'x'), put('docs/isle.bak', 'x'), put('docs/a.txt', data), put('docs/raw.JSON', data),
+    put('docs/a.dat', writeTar([{ name: 'a.bin', bytes: Buffer.from('x') }])), put('docs/b.dat', 'PK\x03\x04'), put('docs/c.dat', Buffer.from([0x1f, 0x8b, 8])),
+  ]
+  expect(strays(root, names)).toHaveLength(names.length)
+})
+
 it('keeps archives and extracts from being added to git by accident', () => {
   const ignored = (name) => spawnSync('git', ['check-ignore', '--quiet', '--no-index', name], { cwd: REPOSITORY }).status === 0
-  for (const name of ['world-isle-2.tar', 'frontend/world/isle.tar.gz', 'docs/isle.tgz', 'frontend/isle-openstreetmap.json', 'isle-openstreetmap.json.gz']) expect(ignored(name), name).toBe(true)
+  for (const name of ['world-isle-2.tar', 'frontend/world/isle.tar.gz', 'docs/isle.tgz', 'frontend/isle-openstreetmap.json', 'isle-openstreetmap.json.gz', 'a.laz', 'survey/a.tif', 'scotland.osm.pbf', 'a.geojson', 'docs/a.zip', 'isle.bak']) expect(ignored(name), name).toBe(true)
   expect(ignored('frontend/world/world.lock.json')).toBe(false)
 })
 
