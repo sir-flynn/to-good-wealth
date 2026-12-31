@@ -156,7 +156,7 @@ func TestPuttingRightWhatCameFromTheGrindCountsOnlyAboveWhatItPaid(t *testing.T)
 }
 
 func TestQuartersAreWorthLessAtACrowdedTable(t *testing.T) {
-	for players, want := range map[int]int{2: 15, 3: 14, 4: 12, 5: 10, 6: 9} {
+	for players, want := range map[int]int{2: 15, 3: 14, 4: 12, 5: 9, 6: 9} {
 		g := lobby(t, players)
 		equal(t, "a quarter", g.state.Race.Worth.Quarter, want)
 		must(t, g.Start(g.state.HostID))

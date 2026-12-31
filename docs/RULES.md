@@ -593,7 +593,7 @@ things there pay each payday (`strengths`, strongest first, without those whose 
 - **Level** things leave the quarter with whoever ran it. If neither of them did, nobody runs it, and nobody runs one where nothing pays.
 - **The page says so where it matters**: on what you own, how much of what it pays counts there. Before work on it, how much of what that adds would count, and whether it would win the quarter. Before a sale, whether it would lose you one.
 - It is worked out again after every move and whenever somebody leaves, and the board is told (`quarter-taken`). There are no judging days. Missing turns or moving abroad changes nothing. Selling something, or a business closing, counts at once, and whatever somebody owned leaves with them.
-- **Each is worth 15, 14, 12, 10 or 9 points** with 2, 3, 4, 5 or 6 players, since the end would otherwise be more of a lottery the more of you there are (`race.worth.quarter`). It is fixed as the game starts, whoever leaves.
+- **Each is worth 15 points** with two players, 14 with three, 12 with four and 9 with five or six, since the end would otherwise be more of a lottery the more of you there are (`race.worth.quarter`). It is fixed as the game starts, whoever leaves.
 - **Running one brings no points until the final count.** Until then `inHand` on each score says what those somebody runs would bring that day. It is never in a total, brings nobody nearer the flag and settles no tie.
 - While a table plays on after the end there are no quarters. A rematch starts again.
 - **Bots** have a big deal stand in the next quarter if it would win that one and not the one they are in. Before the last lap, winning a quarter is worth to them what rungs with as many points would be: three of their best paydays for 15. On their last turn they weigh up rungs and quarters together, for
@@ -752,7 +752,7 @@ Everybody plays for points, which everybody sees from the first turn to the last
 | Your name (`reputation`) | 1 for every 2 above 40, up to 30. Under 30 costs 5 | Can fall |
 | Giving the Plain Bill to everybody (`lasting`) | 5 | Kept |
 | Each part of a landmark, also in `lasting` (see Landmarks) | 5, up to 40 | Kept |
-| Each quarter you run (see The four quarters) | 15, 14, 12, 10 or 9 with 2, 3, 4, 5 or 6 players | Only at the final count |
+| Each quarter you run (see The four quarters) | 15 with two players, 14 with three, 12 with four, 9 with five or six | Only at the final count |
 | Coming back from a real loss (`comebacks`) | 5, or 10 after going broke | Kept |
 
 The rungs are £180k, £250k, £350k, £500k, £700k, £1m, £1.4m, £2m and £2.8m, so every second one is about twice as much. Shares, a pension and cash count for nothing, and nor do stamps, which are only for the dream.
