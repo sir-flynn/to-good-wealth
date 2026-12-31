@@ -51,6 +51,10 @@ export interface SiteDescription {
   lat: number
   lng: number
   turn: number
+  /** Degrees from true north that somebody arriving looks towards. */
+  look?: number
+  /** Metres across the front that they see, which sets the size of its light from afar. */
+  width?: number
   sources: string[]
   parts: Part[]
 }
@@ -86,6 +90,7 @@ function check(told: Description) {
     for (const name of ['colour', 'water', 'lights', 'relief', 'land'] as const) if (!has.includes(name)) fail(`it has no "${name}"`)
   } else if (told.kind === 'site') {
     if (!words(told.maps)) fail('it does not say which maps it lies in')
+    if (![told.look, told.width].every((value) => value === undefined || finite(value))) fail('its front is not described properly')
     if (told.parts.some(({ type }) => type !== 'layer')) fail('a place holds only layers')
   } else fail('it is neither a map nor a place')
 }

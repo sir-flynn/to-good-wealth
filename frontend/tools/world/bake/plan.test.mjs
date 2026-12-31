@@ -1,0 +1,51 @@
+import { expect, it } from 'vitest'
+import { fromEarth } from '../../../src/world/maps/where.ts'
+import { planMaps } from './plan.mjs'
+
+const TOWN = { id: 'town', lat: 56.34, lng: -2.8 }
+const CITY = { id: 'city', lat: 55.95, lng: -3.19 }
+const ISLE = { id: 'isle', lat: -16.5, lng: -151.75 }
+const HOME = { id: 'home', lat: 56.341, lng: -2.801, home: true }
+
+it('shares the wide maps between neighbours and gives each its own near ones', () => {
+  const { maps, uses } = planMaps({ sites: [TOWN, CITY, ISLE] })
+  expect(uses.get('town').slice(0, 3)).toEqual(uses.get('city').slice(0, 3))
+  expect(uses.get('town')[3]).not.toBe(uses.get('city')[3])
+  expect(uses.get('isle')[0]).not.toBe(uses.get('town')[0])
+  expect([...uses.values()].every((six) => six.length === 6)).toBe(true)
+  expect(maps).toHaveLength(3 + 3 + 3 + 6)
+})
+
+it('keeps every map within the one it is made from, and every place within a fifth of its width', () => {
+  const { maps, uses } = planMaps({ sites: [TOWN, CITY, ISLE] })
+  const byId = new Map(maps.map((map) => [map.id, map]))
+  for (const map of maps.filter(({ within }) => within)) {
+    const out = byId.get(map.within)
+    expect(Math.hypot(...fromEarth(out, map.lat, map.lng)) + map.half).toBeLessThan(out.half * 0.8)
+  }
+  for (const site of [TOWN, CITY, ISLE]) for (const id of uses.get(site.id)) {
+    const map = byId.get(id)
+    expect(Math.hypot(...fromEarth(map, site.lat, site.lng))).toBeLessThanOrEqual(map.half * 0.4 + 1)
+  }
+})
+
+it('uses maps that are settled already before it makes any', () => {
+  const standing = [{ id: 'old-1', level: 1, half: 3_200_000, lat: 56.28, lng: -3.75, turn: 1.458, within: null }]
+  const { maps, uses } = planMaps({ sites: [TOWN], standing })
+  expect(uses.get('town')[0]).toBe('old-1')
+  expect(maps.find(({ id }) => id === 'old-1').turn).toBe(1.458)
+})
+
+it('gives a private home a nearest map of its own, with nothing drawn on it, and nobody else uses that', () => {
+  const { maps, uses } = planMaps({ sites: [TOWN, HOME] })
+  expect(maps.find(({ id }) => id === 'home-6').plain).toBe(true)
+  expect(uses.get('home')).toContain('home-6')
+  expect(uses.get('town')).not.toContain('home-6')
+  expect(uses.get('home').slice(0, 5)).toEqual(uses.get('town').slice(0, 5))
+})
+
+it('plans the same whichever other places are thought of, for those it has settled', () => {
+  const first = planMaps({ sites: [TOWN] })
+  const later = planMaps({ sites: [TOWN, CITY], standing: first.maps })
+  expect(later.uses.get('town')).toEqual(first.uses.get('town'))
+})

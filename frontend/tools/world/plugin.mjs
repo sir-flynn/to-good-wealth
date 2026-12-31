@@ -14,10 +14,10 @@ export function listWorld(folder, lock) {
   const names = existsSync(folder) ? readdirSync(folder).filter((name) => name.endsWith('.bin')).sort() : []
   for (const name of names) {
     const bytes = readFileSync(join(folder, name))
-    const { kind, id, detail, level, half, lat, lng, turn, steep, maps: within, sources } = checkFile({ name, bytes })
+    const { kind, id, detail, level, half, lat, lng, turn, steep, maps: within, look, width, sources } = checkFile({ name, bytes })
     const about = { id, file: name, bytes: bytes.length, lat, lng, turn, sources }
     if (kind === 'map') maps.push({ ...about, detail, level, half, steep })
-    else sites.push({ ...about, maps: within })
+    else sites.push({ ...about, maps: within, look, width })
   }
   const used = new Set([...maps, ...sites].flatMap(({ sources }) => sources))
   const credits = Object.fromEntries([...used].sort().map((id) => {

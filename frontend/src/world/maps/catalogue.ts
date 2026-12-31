@@ -27,6 +27,9 @@ export interface MapEntry extends WorldFile {
 export interface SiteEntry extends WorldFile {
   /** The maps the place lies in, the whole world first and then nearer. */
   maps: string[]
+  /** Degrees from true north that somebody arriving looks towards, and metres across what they see. */
+  look?: number
+  width?: number
 }
 
 export interface Credit { title: string; licence: string; terms: string; address: string; wording: string }

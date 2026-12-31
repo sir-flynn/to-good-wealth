@@ -1,0 +1,150 @@
+// Bakes the maps of any place on Earth. See README.md beside this file.
+//   node tools/world/bake/bake.mjs plan                      chooses the middles of the maps for sites.json, sharing where it can
+//   node tools/world/bake/bake.mjs pins                      looks every site up in OpenStreetMap again, and says what does not match
+//   node tools/world/bake/bake.mjs gather --to <folder> [site ...]   fetches: mostly waiting, so it may run beside other work
+//   node tools/world/bake/bake.mjs make --to <folder> [site ...]     makes maps and site packs from what was gathered
+//   node tools/world/bake/bake.mjs archive --to <folder> --name world-<region>-<n>.tar [site ...]
+// `--also` is a folder of tiles to read from first, `--hidden` the private list, `--standing` a folder of finished maps to build on.
+import { readFileSync, readdirSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { parseArgs } from 'node:util'
+import { open } from '../../../src/world/maps/pack.ts'
+import { APPROVED } from '../sources.mjs'
+import { named, writeArchive } from '../pack.mjs'
+import { pinFaults } from './faults.mjs'
+import { gather } from './gather.mjs'
+import { listFaults, mapsFor, pins, readHidden, readSites, writeSites } from './list.mjs'
+import { planMaps } from './plan.mjs'
+import { shelfIn } from './shelf.mjs'
+
+const { positionals: [what, ...ids], values } = parseArgs({
+  allowPositionals: true,
+  options: { to: { type: 'string' }, also: { type: 'string' }, hidden: { type: 'string' }, standing: { type: 'string' }, name: { type: 'string' }, again: { type: 'boolean' }, dry: { type: 'boolean' } },
+})
+const list = readSites()
+const hidden = readHidden(values.hidden)
+const chosen = ids.length ? ids.map((id) => list.sites.find((site) => site.id === id) ?? stop(`There is no "${id}" in sites.json`)) : list.sites
+
+function stop(why) {
+  console.error(why)
+  process.exit(1)
+}
+
+const jobs = { plan, pins: checkPins, gather: gatherAll, make: makeAll, archive }
+if (!jobs[what]) stop(`Say what to do: ${Object.keys(jobs).join(', ')}`)
+if (what !== 'plan') {
+  const faults = listFaults(list, { hidden })
+  if (faults.length) stop(faults.join('\n'))
+}
+await jobs[what]()
+
+/** Settled maps stay where they are, so that a new place never moves an old one's maps. */
+function plan() {
+  const others = pins().filter(({ id }) => !list.sites.some((site) => site.id === id))
+  const kept = list.maps.filter(({ kept }) => kept)
+  const { maps } = planMaps({ sites: list.sites, others, standing: values.again ? kept : list.maps })
+  const all = [...maps, ...kept.filter(({ id }) => !maps.some((map) => map.id === id))]
+  console.log(`${list.sites.length} sites use ${maps.length} maps`)
+  for (const level of [1, 2, 3, 4, 5, 6]) console.log(`  level ${level}: ${maps.filter((map) => map.level === level).length}`)
+  const everything = planMaps({ sites: [...list.sites, ...others], standing: values.again ? kept : list.maps })
+  console.log(`All ${list.sites.length + others.length} places would use ${everything.maps.length}`)
+  if (!values.dry) writeSites({ sites: list.sites, maps: all })
+}
+
+async function checkPins() {
+  const { get } = await import('./net.mjs')
+  const wanted = chosen.filter(({ home }) => !home)
+  const by = { node: [], way: [], relation: [] }
+  for (const { near } of wanted) {
+    const [type, id] = near.id.split('/')
+    by[type].push(id)
+  }
+  const query = `[out:json][timeout:60];(${Object.entries(by).filter(([, all]) => all.length).map(([type, all]) => `${type}(id:${all.join()});`).join('')});out center tags;`
+  const { elements } = JSON.parse(await get('https://overpass-api.de/api/interpreter', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: `data=${encodeURIComponent(query)}` }))
+  const things = new Map(elements.map(({ type, id, tags, lat, lon, center }) => [`${type}/${id}`, { tags, lat: center?.lat ?? lat, lng: center?.lon ?? lon }]))
+  const faults = wanted.flatMap((site) => pinFaults(site, things.get(site.near.id)))
+  console.log(faults.length ? faults.join('\n') : `All ${wanted.length} are where they should be. ${chosen.length - wanted.length} private homes are not looked up.`)
+  if (faults.length) process.exitCode = 1
+}
+
+const shelfOf = () => shelfIn(resolve(values.to ?? stop('Say where with --to')))
+/** The maps of the chosen sites, widest first, each once and with the sites that it is the nearest for. */
+function mapsOf(sites) {
+  const all = new Map()
+  for (const site of sites) for (const map of mapsFor(site, list.maps)) all.set(map.id, map)
+  return [...all.values()].filter(({ kept }) => !kept).sort((a, b) => a.level - b.level)
+}
+const nearest = (map) => (map.level === 6 ? list.sites.filter((site) => mapsFor(site, list.maps)[5].id === map.id) : [])
+const pictureOf = (map) => map.picture ?? undefined
+
+async function gatherAll() {
+  const { tileShelf } = await import('./tiles.mjs')
+  const shelf = shelfOf()
+  const tiles = tileShelf({ folder: shelf.tiles, also: values.also && resolve(values.also) })
+  for (const map of mapsOf(chosen)) {
+    const start = Date.now()
+    try {
+      await gather(map, { shelf, tiles, sites: nearest(map), picture: pictureOf(map) })
+      console.log(`${map.id}: gathered in ${Math.round((Date.now() - start) / 1000)} s`)
+    } catch (error) {
+      console.error(`${map.id}: ${error.message}`)
+      process.exitCode = 1
+    }
+  }
+}
+
+async function makeAll() {
+  const { make } = await import('./make.mjs')
+  const { makeSite } = await import('./site.mjs')
+  const shelf = shelfOf()
+  const nowhere = { sampler() { throw new Error('is not gathered yet') } }
+  const homes = list.sites.filter(({ home }) => home)
+  const upFor = ({ within }) => {
+    const path = shelf.find(`${within}-fine`) ?? (values.standing && join(resolve(values.standing), readdirSync(resolve(values.standing)).find((name) => name.startsWith(`${within}-fine-`)) ?? stop(`${within} is not made yet`)))
+    return readFileSync(path ?? stop(`${within} is not made yet`))
+  }
+  for (const map of mapsOf(chosen)) {
+    if (shelf.find(`${map.id}-fine`) && !values.again) continue
+    const start = Date.now()
+    try {
+      const from = await gather(map, { shelf, tiles: nowhere, ask: () => { throw new Error('is not gathered yet') }, sites: nearest(map), picture: pictureOf(map) })
+      const { files, faults } = await make(map, { from, up: map.within ? upFor(map) : null, homes, cloudy: map.cloudy })
+      if (faults.length) throw new Error(faults.join('; '))
+      const sizes = Object.values(files).map((file) => `${Math.round(shelf.finish(file).bytes / 1000)} KB`)
+      console.log(`${map.id}: ${sizes.join(' and ')}, in ${Math.round((Date.now() - start) / 1000)} s`)
+    } catch (error) {
+      console.error(`${map.id}: ${error.message}`)
+      process.exitCode = 1
+    }
+  }
+  for (const site of chosen) {
+    if (shelf.find(`${site.id}-site`) && !values.again) continue
+    try {
+      const six = mapsFor(site, list.maps)
+      const layers = []
+      for (const map of six.slice(3).reverse()) layers.push({ map, height: await shelf.numbers(map.id, 'height', Float32Array, missing), cover: await shelf.numbers(map.id, 'cover', Uint8Array, missing) })
+      const osm = site.home ? null : await shelf.words(six[5].id, 'osm', missing)
+      const crowns = site.home ? null : await shelf.numbers(site.id, 'crowns', Uint8Array, missing)
+      const { bytes } = shelf.finish(makeSite(site, { maps: six.map(({ id }) => id), layers, osm, crowns, homes }))
+      console.log(`${site.id}: a pack of ${Math.round(bytes / 1000)} KB`)
+    } catch (error) {
+      console.error(`${site.id}: ${error.message}`)
+      process.exitCode = 1
+    }
+  }
+}
+function missing() {
+  throw new Error('is not gathered yet')
+}
+
+function archive() {
+  const shelf = shelfOf()
+  const today = new Date().toISOString().slice(0, 10)
+  const files = [...mapsOf(chosen).flatMap(({ id }) => [`${id}-fine`, `${id}-light`]), ...chosen.map(({ id }) => `${id}-site`)].map((what_) => {
+    const file = readFileSync(shelf.find(what_) ?? stop(`${what_} is not made yet`))
+    for (const source of open(file).told.sources) if (!APPROVED[source]) stop(`${what_} was made from "${source}", which is not approved`)
+    return named(file)
+  })
+  const { name, bytes, sha256 } = writeArchive({ name: values.name ?? stop('Say which with --name'), files, folder: shelf.root, read: { all: today } })
+  console.log(`${name}: ${files.length} files, ${bytes} bytes, ${sha256}`)
+}
