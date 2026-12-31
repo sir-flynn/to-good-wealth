@@ -6,6 +6,8 @@ export interface Dice {
   pick<T>(list: readonly T[]): T
   chance(share: number): boolean
   shuffle<T>(list: readonly T[]): T[]
+  /** Dice of its own for one thing, so that how many it throws changes nothing for the next. */
+  apart(): Dice
 }
 
 export function dice(seed: number): Dice {
@@ -28,5 +30,6 @@ export function dice(seed: number): Dice {
       }
       return mixed
     },
+    apart: () => dice(Math.floor(next() * 4294967296)),
   })
 }

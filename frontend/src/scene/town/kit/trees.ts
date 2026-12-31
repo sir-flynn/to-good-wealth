@@ -9,7 +9,8 @@ export const SPREAD: Record<Tree, number> = { round: 0.42, blossom: 0.42, poplar
 const LEAVES = ['#8fa556', '#7c9a55', '#a3a558', '#6f8f58']
 
 /** A tree `size` metres tall. From far off it is one lump; close to it is a crown of several. */
-export function tree(bag: Bag, x: number, y: number, z: number, kind: Tree, size: number, r: Dice) {
+export function tree(bag: Bag, x: number, y: number, z: number, kind: Tree, size: number, luck: Dice) {
+  const r = luck.apart()
   const bark = plain('#5b4450')
   const spread = size * SPREAD[kind]
   bag.shadeRound(x, z, spread * 0.86, y + size * 0.86)

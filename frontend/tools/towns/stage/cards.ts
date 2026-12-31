@@ -1,0 +1,44 @@
+// A flat piece of land with one card's building on each of its plots, for looking at them side by side.
+import { buildingFor } from '../../../src/scene/town/cards'
+import { chance } from '../../../src/scene/town/chance'
+import type { Character } from '../../../src/scene/town/describe'
+import { drawHeights, drawPaints } from '../../../src/scene/town/draw/fromAbove'
+import { level } from '../../../src/scene/town/draw/block'
+import type { Detail, DrawnTown } from '../../../src/scene/town/draw/town'
+import { weld } from '../../../src/scene/town/draw/weld'
+import { Bag } from '../../../src/scene/town/kit/bag'
+import { dice } from '../../../src/scene/town/kit/dice'
+import { grass, layLand } from '../../../src/scene/town/kit/ground'
+import type { Spot } from '../../../src/scene/town/kit/sums'
+import type { Plan } from '../../../src/scene/town/plans/plan'
+import { drawBuilding } from '../../../src/scene/town/recipes/all'
+import { styleOf } from '../../../src/scene/town/styles'
+
+const [ACROSS, WIDE, DEEP] = [4, 17, 21]
+/** Where the middle of plot `i` is, in metres. */
+export const plotAt = (i: number): Spot => [((i % ACROSS) - (ACROSS - 1) / 2) * WIDE, (Math.floor(i / ACROSS) - 1) * DEEP]
+
+export function drawCards(names: string[], character: Character, look: number, colour: string, { least, step, heights, paints }: Detail): DrawnTown {
+  const shore: Spot[] = [[-48, -42], [48, -42], [48, 40], [-48, 40]]
+  const plan: Plan = {
+    character, name: 'cards', shores: [{ line: shore, stone: shore.map(() => true) }], ground: () => 1, streets: [], squares: [], lawns: [], blocks: [], folk: [], old: [], works: {}, lamps: [], trees: [], boats: [], piers: [], bridges: [],
+    home: null!, office: null!, landmark: null!, flag: [0, 0], stalls: [],
+  }
+  for (let row = 0; row < 3; row++) plan.squares.push({ edge: [[-40, row * DEEP - DEEP + 0.4], [40, row * DEEP - DEEP + 0.4], [40, row * DEEP - DEEP + 5.4], [-40, row * DEEP - DEEP + 5.4]], from: 'hamlet' })
+  const style = styleOf(character, look)
+  const land = new Bag(least)
+  layLand(land, plan, { step, colour: grass(look, ...style.greens, style.sand), stone: style.stone, rocks: 0 }, dice(look))
+  const bags = names.map((name, i) => {
+    const bag = new Bag(least)
+    const [x, z] = plotAt(i)
+    const building = buildingFor({ name, class: '', kind: 'property' })
+    bag.at(x, 1.02, z, 0, () => {
+      const [wide, deep] = [building.deal === 'small' ? 11.4 : 14.4, 11.6]
+      level(bag, { wide, deep, foot: 0, bow: 0 }, style)
+      drawBuilding(bag, { r: dice(chance(look, name)), style, colour, wide, deep, foot: 0.4, taller: 0, party: [false, false], building: { stage: 0, level: 0, runDown: false, works: null, garden: [] } }, { ...building, name })
+    })
+    return bag
+  })
+  const all = [land, ...bags]
+  return { mesh: weld(all), heights: drawHeights(heights, plan, all), paints: drawPaints(paints, plan, all, () => true), triangles: all.reduce((sum, bag) => sum + bag.triangles, 0) }
+}

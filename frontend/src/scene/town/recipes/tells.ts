@@ -43,7 +43,7 @@ export const TELLS: Record<string, Says> = {
   // flats
   'Studio flat': { wide: 4, floors: 3, tell: (bag, _, b) => { show(bag, b, 0.5, 6.7, 2.9, 1.8, OPENING.shop, '#efe4e2', 0.1); pot(bag, b.x, 0.5, '#e7a04f', 1, 8.6) } },
   'Flat above a chippy': { word: 'FISH & CHIPS', shop: { inside: OPENING.cafe }, tell: (bag, { r }, b) => { queue(bag, right(b) - 0.9, 1.5, 5, r, [0.72, 0.1]); cat(bag, b.x + 0.7, 4.2, 0.25, 1.2); steam(bag, left(b) + 0.6, 3.5, 0.6, r, 0.7) } },
-  'One-bed flat': { word: 'FRIDAY', tell: (bag, { colour }, b) => { car(bag, right(b) + 1.6, 1.4, Math.PI / 2, colour, true); bag.box([right(b) - 0.9, right(b)], [0, 0.55], [1.3, 1.9], ink(K.boards, '#b8977a', 0.2)); person(bag, right(b) - 1.5, 1.7, '#efe4e2', 1.4) } },
+  'One-bed flat': { word: 'FRIDAY', tell: (bag, { colour }, b) => { car(bag, b.x + 0.9, 2.3, Math.PI / 2, colour, true); bag.box([left(b) + 0.2, left(b) + 1], [0, 0.55], [1.5, 2.1], ink(K.boards, '#b8977a', 0.2)); person(bag, left(b) + 1.5, 1.6, '#efe4e2', -1.4) } },
   'Flat with potential': { tell: (bag, _, b) => { show(bag, b, 0.5, 3.8, 2.4, 1.8, OPENING.shop, '#efe4e2', 0.1); bag.box([b.x - 0.8, b.x + 0.8], [3.8, 4.35], [0.1, 0.5], plain('#f6f0f4'), ''); for (const u of [-0.5, 0, 0.45]) bag.blob([b.x + u, 4.42, 0.3], [0.25, 0.16, 0.18], plain('#ffffff'), undefined, 0, 0) } },
   'Off-plan flat': { floors: 4, wall: ink(K.plaster, '#f0e8e4'), tell: (bag, { wide, colour }, b) => easel(bag, free(b, wide), 0.3, 0, 2.2, 2.4, () => {
     bag.quad([-0.9, 0.95, 0.03], [0.9, 0.95, 0.03], [0.9, 1.05, 0.03], [-0.9, 1.05, 0.03], plain('#7a9a58')); bag.quad([-0.08, 1, 0.04], [0.08, 1, 0.04], [0.08, 1.9, 0.04], [-0.08, 1.9, 0.04], TIMBER)

@@ -1,5 +1,6 @@
 import { K, type Ink } from './inks'
 import { ball } from './ball'
+import { dice, type Dice } from './dice'
 import type { Spot } from './sums'
 
 export type Point = readonly [x: number, y: number, z: number]
@@ -163,12 +164,17 @@ export class Bag {
       this.face(p, r, u, p, u, q)
     }
   }
-  /** A rounded lump: leaves, a rock, a cushion. `rough` makes it uneven; `luck` gives numbers from 0 to 1. */
-  blob([x, y, z]: Point, [rx, ry, rz]: Point, by: Ink, luck: () => number = () => 0.5, rough = 0, fine = 1) {
+  /**
+   * A rounded lump: leaves, a rock, a cushion. `rough` makes it uneven if it is given any `luck`. It takes its own from where it stands,
+   * so that leaving it out of a town seen from far away changes nothing else there.
+   */
+  blob([x, y, z]: Point, [rx, ry, rz]: Point, by: Ink, given?: Dice, rough = 0, fine = 1) {
     const big = Math.max(rx, ry, rz)
     if (!this.shows(big * (by.kind === K.bulb ? 8 : 2))) return
     const { points, faces } = ball(this.least > 0.3 || big < this.least * 4 ? 0 : fine)
     const first = this.kinds.length
+    const [px, py, pz] = this.place([x, y, z])
+    const luck = given ? dice(Math.round(px * 991 + py * 577 + pz * 313)) : () => 0.5
     const own = by.kind === K.leaf ? { ...by, info: [luck() * 50, by.info[1], by.info[2], by.info[3]] as const } : by
     for (const q of points) {
       const k = 1 + (luck() - 0.5) * 2 * rough

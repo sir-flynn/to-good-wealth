@@ -23,7 +23,8 @@ export function person(bag: Bag, x: number, z: number, coat: string, turn = 0, y
     for (const k of [-1, 1]) bag.rod([0.25 * k, 1.34, 0], [0.3 * k, 0.86, 0.14], 0.065, 0.05, cloth, 4)
   }, tall)
 }
-export function people(bag: Bag, r: Dice, count: number, spot: (i: number) => readonly [number, number, number?]) {
+export function people(bag: Bag, luck: Dice, count: number, spot: (i: number) => readonly [number, number, number?]) {
+  const r = luck.apart()
   for (let i = 0; i < count; i++) {
     const [x, z, turn = r() * 6.28] = spot(i)
     person(bag, x, z, r.pick(COATS), turn)
@@ -57,7 +58,8 @@ export function parasol(bag: Bag, x: number, z: number, hex: string, wide = 1.5)
   }
 }
 
-export function washing(bag: Bag, x0: number, x1: number, z: number, r: Dice, cloths = ['#f3ebef', '#f3ebef', '#cfdbe6', '#e9c3bd', '#d8d3e6'], high = 2.5) {
+export function washing(bag: Bag, x0: number, x1: number, z: number, luck: Dice, cloths = ['#f3ebef', '#f3ebef', '#cfdbe6', '#e9c3bd', '#d8d3e6'], high = 2.5) {
+  const r = luck.apart()
   if (!bag.shows(1)) return
   for (const x of [x0, x1]) {
     bag.rod([x, 0, z], [x, high, z], 0.06, 0.05, TIMBER, 5)
@@ -117,7 +119,8 @@ export function bench(bag: Bag, x: number, z: number, turn = 0, long = 1.8) {
 export function barrel(bag: Bag, x: number, z: number, hex = '#8a5a48', y = 0) {
   bag.lathe(x, z, [[0.28, 0], [0.36, 0.42], [0.28, 0.85], [0, 0.85]], plain(hex), 8, 0, y)
 }
-export function crates(bag: Bag, x: number, z: number, r: Dice, count = 4) {
+export function crates(bag: Bag, x: number, z: number, luck: Dice, count = 4) {
+  const r = luck.apart()
   for (let i = 0; i < count; i++) {
     const [u, v, big] = [r.between(-0.8, 0.8), r.between(-0.5, 0.5), r.between(0.45, 0.75)]
     bag.box([x + u - big / 2, x + u + big / 2], [i === count - 1 ? 0.6 : 0, (i === count - 1 ? 0.6 : 0) + big], [z + v - big / 2, z + v + big / 2], ink(K.boards, r.pick(['#a5846c', '#8d6f5e', '#b8977a']), 0.2))

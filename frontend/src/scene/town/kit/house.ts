@@ -58,7 +58,8 @@ export const windowed = (every: number, storey: number, id: number, type: number
   [every, storey, id, type + floors * 16 + (dim ? 128 : 0)] as const
 
 /** Draws a house. Returns the heights of its eaves and of its top. */
-export function house(bag: Bag, o: House, r: Dice): { eaves: number; top: number } {
+export function house(bag: Bag, o: House, luck: Dice): { eaves: number; top: number } {
+  const r = luck.apart()
   const { wide, deep, floors, storey, wall, trim, door, party, shop, foot = 1, windows = OPENING.sash, hue = '#d3435a', dim = false } = o
   const ground = shop ? SHOP_HIGH : storey
   const eaves = ground + (floors - 1) * storey + (o.knee ?? 0.35)

@@ -147,7 +147,7 @@ export const works: Draw = (bag, stand) => {
   const cx = wide / 2 - 1.3
   bag.lathe(cx, -back + 1.4, [[1, -foot], [0.95, 1.4], [0.72, 1.6], [0.52, 14], [0.68, 14.1], [0.66, 14.8], [0, 14.7]], ink(K.brick, '#a87567'), 12)
   bag.shadeRound(cx, -back + 1.4, 0.8, 13)
-  for (let i = 0; i < 3; i++) bag.blob([cx + 0.6 + i * 1.1, 15.6 + i * 1.1, -back + 1.2 - i * 0.4], [0.7 + i * 0.35, 0.6 + i * 0.3, 0.7 + i * 0.35], plain('#d9c4cc'), r, 0.16, 1)
+  for (let i = 0; i < 3; i++) bag.blob([cx - 0.6 - i * 1.1, 15.6 + i * 1.1, -back + 1.2 + i * 0.4], [0.7 + i * 0.35, 0.6 + i * 0.3, 0.7 + i * 0.35], plain('#d9c4cc'), r, 0.16, 1)
   for (const z of [-1.6, -4.4]) washing(bag, wide / 2 - 4.4, wide / 2 - 0.4, z, r, ['#f6eef2', '#f6eef2'], 3.2)
   crates(bag, wide / 2 - 3.6, 0.6, r, 5)
   bag.glow(0, 1.6, 9, 1)
