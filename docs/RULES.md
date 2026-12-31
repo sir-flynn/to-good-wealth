@@ -815,7 +815,7 @@ them straight to the final count (`skip`).
 - Somebody wins without a dream in 6 to 14% of normal games, 10 to 14% of short ones and 3 to 9% of long ones. It is a way for somebody whose dream has got too far away. A bot that never buys one wins less than its share: 0.9 of it in a normal game with two players, and 0.3 with six.
 - In a normal game 97 to 100% of players leave The Grind, and 0 to 2% finish on nought. In a short one 91 to 99% leave it, and 1, 5, 8 and 9% finish on nought.
 - **What a dream asks**: with up to five players no kind wins more than 1.5 times as often as another. With six the dearest win about 1.6 times as often as the cheapest, which ask for the most stamps.
-- **The job** counts for more: the luckiest wins about 1.7 to 2 times as often as the unluckiest. The best paid do best with the running start, and worst without it. **The seat** hardly matters: 1.0 to 1.3 times.
+- **The job** counts for more: over all sizes the luckiest wins 1.5 times as often as the unluckiest in a short game, and 1.7 to 1.9 times in the others. The best paid do best with the running start, and worst without it. **The seat** hardly matters: 1.0 to 1.3 times.
 - A bot that plays for points wins only 1.1 times its share against three that play for money until the last turn. Building up what you own is good for both.
 - What is bought on the last turn seldom settles it: a bot that spends nothing then wins about as often as the rest. Nor does it cost much to say nothing about your last money, since the rules choose as well as a bot does. Choosing a quarter blindly costs about a tenth of your share.
 - A bot that goes to court and to ruin for the sake of a comeback wins less than its share.
