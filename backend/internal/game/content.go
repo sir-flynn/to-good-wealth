@@ -34,6 +34,7 @@ type deal struct {
 	Cashflow int    `json:"cashflow"`
 	Low      int    `json:"low"`
 	High     int    `json:"high"`
+	Worry    bool   `json:"worry"` // its words may put a careful reader off, though its figures are sound. Only the judge minds
 	// Others are more titles and stories for the very same thing. See wordings.go.
 	Others []moment `json:"others"`
 }

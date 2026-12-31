@@ -23,7 +23,7 @@ func (g *Game) SetConnected(id string, on bool) {
 	switch {
 	case g.state.Phase == phaseOver:
 		if on && p.Missed != nil {
-			p.Missed.back(p.Cash)
+			p.Missed.back(p.Cash, g.state.TurnNo)
 		}
 		g.lookedAway(id)
 	case !g.inPlay():
@@ -32,7 +32,7 @@ func (g *Game) SetConnected(id string, on bool) {
 	case on && p.Missed != nil && !p.Missed.any():
 		p.Missed = nil
 	case on && p.Missed != nil:
-		p.Missed.back(p.Cash)
+		p.Missed.back(p.Cash, g.state.TurnNo)
 	}
 }
 
@@ -68,7 +68,7 @@ func (g *Game) SetStill(id string, on bool) {
 		p.startMissing()
 	case on, !p.Connected, p.Missed == nil: // whoever has lost their connection since is told once that is back
 	case p.Missed.any():
-		p.Missed.back(p.Cash)
+		p.Missed.back(p.Cash, g.state.TurnNo)
 	default:
 		p.Missed = nil
 	}
@@ -112,11 +112,11 @@ func (m *Missed) much() int {
 }
 
 // back settles what somebody is told once they return: the cash they have now, and what moved it most.
-func (m *Missed) back(cash int) {
+func (m *Missed) back(cash, turn int) {
 	if m.much() == m.told {
 		return // they only dropped for a moment, and what they have done since is their own
 	}
-	m.told = m.much()
+	m.told, m.backOn = m.much(), turn
 	m.After, m.reasons = cash, nil
 	for why, change := range m.changes {
 		if change != 0 {
@@ -128,6 +128,14 @@ func (m *Missed) back(cash int) {
 		return cmp.Or(cmp.Compare(size(b), size(a)), cmp.Compare(a.Why, b.Why))
 	})
 	m.reasons = m.reasons[:min(len(m.reasons), reasonsNamed)]
+}
+
+// haveRead takes the news away once somebody rolls, by when they have had the time to read it. Whoever only came back in this turn has not:
+// that very roll may be the press that brought them back.
+func (p *Player) haveRead(turn int) {
+	if p.Missed != nil && p.Missed.backOn != turn {
+		p.Missed = nil
+	}
 }
 
 func (m *Missed) any() bool { return m.much() > 0 }
@@ -160,6 +168,9 @@ func (g *Game) PlayFor(id string) error {
 		return err
 	}
 	p.Missed, p.Rolled, p.Resting = missed, rolled, resting // which a roll of their own would have changed
+	if missed != nil && action.Type == "roll" {
+		missed.backOn = 0 // the turn they came back in has been taken for them, so their next roll is another
+	}
 	if missed == nil || !p.absent() || !g.inPlay() {
 		return nil
 	}

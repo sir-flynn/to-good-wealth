@@ -12,7 +12,7 @@ const (
 func (g *Game) weighStranger(p *Player, card *Card, yes bool) func() {
 	a := card.Approach
 	kept := p.Cash - card.Cost
-	if !yes && kept < p.Finances.Expenses { // nobody has to put their last money into anything
+	if !yes && !g.canSpare(p, card.Cost) { // nobody has to put their last money into anything
 		return nil
 	}
 	odds := strangerOdds(a)
@@ -56,11 +56,18 @@ func (g *Game) weighStranger(p *Player, card *Card, yes bool) func() {
 	if !ok {
 		return nil
 	}
+	if a.Check == nil {
+		wary := !yes && a.warnings() > 0 && lost > goodShare // walking away from a warning sign is always reasonable
+		fair := yes && asIs > 0 && lost > slipShare          // the odds were with them, even if a check would have bettered them
+		if wary || fair {
+			return nil
+		}
+	}
 	word := map[bool]string{true: "yes", false: "no"}[yes]
 	if a.Check != nil {
 		word = map[bool]string{true: "checkedYes", false: "checkedNo"}[yes]
 	}
-	j := judged{kind: choiceStranger, title: card.Title, chose: chose(word), stake: stake, lost: lost, inWords: yes}
+	j := judged{kind: choiceStranger, title: card.Title, chose: chose(word), stake: stake, lost: lost, inWords: yes, refused: !yes}
 	payday := p.payday()
 	return func() {
 		back := a.Reveal.Back - card.Cost
@@ -71,6 +78,34 @@ func (g *Game) weighStranger(p *Player, card *Card, yes bool) func() {
 		}
 		p.chose.add(g, j)
 	}
+}
+
+// canSpare is whether somebody could pay for something and still have what they need: a month's costs and any tax that will not wait, or
+// the price of the dream that they could buy today.
+func (g *Game) canSpare(p *Player, cost int) bool {
+	left := p.Cash - cost
+	if p.Ring == ringOuter && !p.hasDream() && g.stampsShort(p) == 0 {
+		if price := g.dreamToPay(p); p.Cash >= price && left < price {
+			return false
+		}
+	}
+	return left >= p.Finances.Expenses+p.taxWaiting()
+}
+
+// taxWaiting is the tax in The Grind that a player has to find by their next payday or so, besides what they have set aside.
+func (p *Player) taxWaiting() int {
+	m := p.Ministry
+	if m == nil || p.Ring != ringInner {
+		return 0
+	}
+	owed := m.Due + p.till.late.owed()
+	if m.DueIn <= 1 {
+		owed += m.ToCome
+	}
+	if m.Late != nil {
+		owed += m.Late.owed()
+	}
+	return max(0, owed-m.Pot)
 }
 
 // strangerOdds is how likely the clues on a card make a scam.
@@ -127,6 +162,7 @@ func (g *Game) weighRepair(p *Player, card *Card, option int) func() {
 		right = mendCause
 	}
 	stake, lost, ok := measure(p.payday(), mostStake, option, ends...)
+	ok = ok && (lost <= goodShare || g.canSpare(p, costs[right]))
 	words := chose("answer", "{answer}", card.Repair.Answers[option])
 	return func() {
 		if option != mendLeave { // which says nothing about how it was read
@@ -164,6 +200,7 @@ func (g *Game) weighLetter(p *Player, card *Card, option int) func() {
 		}
 	}
 	stake, lost, ok := measure(p.payday(), mostStake, option, ends...)
+	ok = ok && (lost <= goodShare || !real || g.canSpare(p, cost))
 	words := chose("answer", "{answer}", card.Publicity.Answers[option])
 	return func() {
 		p.chose.read(real == (option == answerRight))

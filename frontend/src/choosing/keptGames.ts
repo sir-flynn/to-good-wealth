@@ -14,6 +14,7 @@ export interface PastGame {
 }
 
 const KEY = 'tgw-past-games'
+const TAB_KEY = 'tgw-kept-game'
 const KEPT = 50
 const COMPARED = 10 // games, with as many before them. With fewer, chance alone would often show a change
 const BETTER = 10 // points
@@ -37,14 +38,32 @@ export function pastGames(): PastGame[] {
   }
 }
 
-/** Keeps a game once, however often its end is looked at. */
-export function keepGame(game: PastGame) {
+/** Keeps a game once, however often its end is looked at. Reports whether it is kept. */
+export function keepGame(game: PastGame): boolean {
   const others = pastGames()
-  if (others.some(({ id }) => id === game.id)) return
+  if (others.some(({ id }) => id === game.id)) return true
   try {
     localStorage.setItem(KEY, JSON.stringify([game, ...others].slice(0, KEPT)))
+    return true
   } catch {
-    // Storage can be full or blocked; the end page still tells them.
+    return false // storage can be full or blocked; the end page still tells them
+  }
+}
+
+/** The report that this tab kept last. A tab may stay at the end of a game, and must not keep it again on a reload once it has been deleted. */
+function keptHere(): string | null {
+  try {
+    return sessionStorage.getItem(TAB_KEY)
+  } catch {
+    return null
+  }
+}
+
+function noteKept(id: string) {
+  try {
+    sessionStorage.setItem(TAB_KEY, id)
+  } catch {
+    // Nothing to do: a browser that keeps nothing for a tab keeps no games either.
   }
 }
 
@@ -52,7 +71,7 @@ export function keepGame(game: PastGame) {
 export function deletePastGames(): boolean {
   try {
     localStorage.removeItem(KEY)
-    return true
+    return localStorage.getItem(KEY) === null
   } catch {
     return false
   }
@@ -69,10 +88,10 @@ export const gameToKeep = ({ id, score, judged, kinds }: Choosing, { race, resul
 /** Keeps this player's game as soon as its result is fixed, so that leaving in the middle of the finale loses nothing. */
 export function useKeepGame(state: GameState | null, myId: string | null) {
   const chose = useGame((game) => game.mine?.chose)
-  const [kept, setKept] = useState<string>()
+  const [kept, setKept] = useState(keptHere)
   useEffect(() => {
     if (!chose || !myId || !state?.result || chose.id === kept) return
-    keepGame(gameToKeep(chose, state, myId))
+    if (keepGame(gameToKeep(chose, state, myId))) noteKept(chose.id)
     setKept(chose.id) // so that deleting it in another tab is not undone by the next message
   }, [chose, state, myId, kept])
 }

@@ -22,7 +22,7 @@ Branch `claude/more-stories`, from `life/empire`.
 Chromium, drawn in software, with reduced motion, a long name and the deals chosen with the keyboard, at 1366x768, 390x844 and 844x390. The longest title and the longest story were put on real cards. Titles take two lines at most, nothing sticks out sideways and the console was clean. Nothing needed mending.
 
 ## Names
-The titles describe a thing ("Garage behind the chemist") and do not name a business. The ones that sounded most like a name were searched for, not all 156. One was changed, as there is a real Platform Two Café.
+The titles describe a thing ("Garage behind the chemist") and do not name a business. The ones that sounded most like a name were searched for, not all 156. One was changed, as a real café has that name.
 
 ## Left, or worth knowing
 - The deals of The Good Life were left alone: each already has two sound stories and two with a snag. They still have one title each.
