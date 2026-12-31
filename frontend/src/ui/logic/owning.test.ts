@@ -55,6 +55,8 @@ describe('the way to do something about it', () => {
   it('explains a thing that cannot be sold in a hurry', () => {
     expect(saleShut({ ...flat, quick: undefined, mortgage: 100_000 })).toBe('A quick sale would not clear the mortgage.')
     expect(saleShut({ ...flat, mortgage: 10_000 })).toBeNull()
+    expect(saleShut({ ...flat, tied: true })).toContain('in the first five rounds')
+    expect(manageName({ ...flat, tied: true })).toBeNull()
   })
 })
 

@@ -3,7 +3,7 @@ import { useGame } from '../../net/store'
 import { Dialog } from '../common/Dialog'
 import { Section } from '../common/Section'
 import text from '../common/text.module.css'
-import { aboutOwned, conditionOf, improveName } from '../logic/owning'
+import { aboutOwned, canSell, conditionOf, improveName } from '../logic/owning'
 import { QuickSale } from './QuickSale'
 import { Ways } from './Ways'
 
@@ -19,7 +19,7 @@ interface Props {
 
 /** What can be done with one thing a player owns. Only what the server has put a price on is here. */
 export function HoldingSheet({ holding, state, me, busy, onClose, onImprove, onSell }: Props) {
-  const { name, ways = [], quick = 0 } = holding
+  const { name, ways = [] } = holding
   const refused = useGame((game) => game.error) // which is otherwise said on the board, behind this
   return (
     <Dialog title={name} onClose={onClose}>
@@ -27,7 +27,7 @@ export function HoldingSheet({ holding, state, me, busy, onClose, onImprove, onS
       <p className={text.body}>{aboutOwned(state, holding)}.</p>
       {conditionOf(holding).map((condition) => <p key={condition} className={text.note}>{condition}</p>)}
       {ways.length > 0 && <Section title={improveName(holding)}><Ways holding={holding} ways={ways} state={state} me={me} busy={busy} onTake={onImprove} /></Section>}
-      {quick > 0 && <Section title="Sell it now"><QuickSale holding={holding} state={state} me={me} busy={busy} onSell={onSell} /></Section>}
+      {canSell(holding) && <Section title="Sell it now"><QuickSale holding={holding} state={state} me={me} busy={busy} onSell={onSell} /></Section>}
     </Dialog>
   )
 }

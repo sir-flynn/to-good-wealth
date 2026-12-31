@@ -153,6 +153,7 @@ export interface Holding {
   snag?: string // what turned out to be wrong with it, until it is mended
   works?: Works
   garden?: string[] // ornaments given to its owner, by id
+  tied?: boolean // they began with it, and may not sell it yet
   quick?: number // what a quick sale would bring in now
   /** To do it up or make it grow, properly first, while its owner may. */
   ways?: Way[]

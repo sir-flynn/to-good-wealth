@@ -319,6 +319,11 @@ describe('cards', () => {
     const owner = player({ holdings: [holding(), holding({ id: 'h2' })] })
     expect(show(card({ kind: 'market', class: 'flat', mult: 135 }), owner)).toContain('Keep them')
   })
+  it('a buyer after what somebody began with is told to wait, not offered a sale that would be refused', () => {
+    const page = show(card({ kind: 'market', class: 'flat', mult: 135 }), player({ holdings: [holding({ tied: true })] }))
+    expect(page).toContain('What you began with cannot be sold in the first five rounds.')
+    expect(page).not.toMatch(/Keep it|nothing this buyer wants/)
+  })
   it('giving is never something to borrow for', () => {
     const page = show(card({ kind: 'giving', cost: 3400, gift: 4250 }))
     expect(page).toContain('You do not have it to spare today, and nobody is counting. Not now')

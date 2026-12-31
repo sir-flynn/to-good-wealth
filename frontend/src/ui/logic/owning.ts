@@ -60,7 +60,7 @@ export const underWay = (holdings: Holding[]) => holdings.find(({ works }) => wo
 const onlyToMend = ({ level, snag }: Holding) => level === 2 || Boolean(snag)
 
 const canImprove = ({ ways }: Holding) => Boolean(ways?.length)
-const canSell = ({ quick = 0 }: Holding) => quick > 0
+export const canSell = ({ quick = 0, tied }: Holding) => quick > 0 && !tied
 
 /** What would make it bigger or better, as a button says it. */
 export function improveName(holding: Holding): string {
@@ -76,9 +76,12 @@ export function manageName(holding: Holding): string | null {
   return `${improveName(holding)}${canSell(holding) ? ' or sell' : ''}`
 }
 
+/** The rule for what the running start brought, which the server holds everybody to. */
+export const TIED = 'What you began with cannot be sold in the first five rounds.'
+
 /** Why it has no quick sale, where a player might look for one. */
 export const saleShut = (holding: Holding): string | null =>
-  holding.mortgage > 0 && !canSell(holding) && !holding.works ? 'A quick sale would not clear the mortgage.' : null
+  holding.tied ? TIED : holding.mortgage > 0 && !canSell(holding) && !holding.works ? 'A quick sale would not clear the mortgage.' : null
 
 /** One way of doing it, by the order the server lists them in. */
 export function wayName(holding: Holding, { harms }: Way, option: number, { players }: GameState): string {

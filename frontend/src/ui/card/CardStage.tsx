@@ -16,6 +16,8 @@ import { cardMoves } from '../logic/cardMoves'
 import { stageNews } from '../logic/closing'
 import { inReach, lost } from '../logic/haggling'
 import { mendingOf } from '../logic/mending'
+import { wantsTied } from '../logic/offers'
+import { TIED } from '../logic/owning'
 import { takenCopy } from '../logic/takenCopy'
 import { periodOf } from '../logic/words'
 import { LetterOutcome } from '../relying/LetterOutcome'
@@ -104,7 +106,7 @@ export function CardStage({ card, state, me, act, busy }: Props) {
       {card.kind === 'shares' && <ShareFacts card={card} />}
       {card.kind === 'dream' && mine && !card.taken && <DreamNote card={card} state={state} me={me} />}
       {!card.row && <WhoseDream card={card} state={state} me={me} />} {/* a contract comes before the landing, which will say */}
-      {unwanted && <p className={text.quiet}>You own nothing this buyer wants.</p>}
+      {unwanted && <p className={text.quiet}>{wantsTied(card, me) ? TIED : 'You own nothing this buyer wants.'}</p>}
       {settled && !outcome && !(mine && (card.craze || affair)) && story}
     </Stage>
   )

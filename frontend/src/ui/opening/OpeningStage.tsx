@@ -24,7 +24,7 @@ export function OpeningStage({ state, me, onCarryOn }: Props) {
           { label: 'Goes first', value: `${first.id === me.id ? 'You' : first.name}, drawn at random` },
         ]}
       />
-      {state.race && <p className={text.body}>It is a race to {state.race.flag} points. {me.holdings.length > 0 && `You begin with ${listOf(me.holdings.map(({ name }) => name))}. `}Your first 10 are for leaving The Grind.</p>}
+      {state.race && <p className={text.body}>It is a race to {state.race.flag} points. {me.holdings.length > 0 && `You begin with ${listOf(me.holdings.map(({ name }) => name))}${me.holdings.some(({ tied }) => tied) ? ', which you cannot sell in the first five rounds' : ''}. `}Your first 10 are for leaving The Grind.</p>}
     </Stage>
   )
 }
