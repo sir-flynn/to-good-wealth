@@ -508,7 +508,9 @@ func TestTheWordsAboutVAT(t *testing.T) {
 	}
 	names := map[string]bool{}
 	for _, d := range slices.Concat(content().small, content().big) {
-		names[d.Title] = true
+		for _, w := range d.ways() {
+			names[w.Title] = true
+		}
 		if d.Kind == kindBusiness && c.Trades[d.Class].Keeps == 0 {
 			t.Errorf("nobody knows what a %s keeps", d.Class)
 		}

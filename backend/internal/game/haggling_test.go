@@ -152,7 +152,9 @@ func TestSellersMakeSense(t *testing.T) {
 		if !slices.Contains(moods, clue.Mood) || clue.Body == "" {
 			t.Errorf("bad clue: %+v", clue)
 		}
-		if clue.Deal != "" && !slices.ContainsFunc(all, func(d deal) bool { return d.Title == clue.Deal }) {
+		if clue.Deal != "" && !slices.ContainsFunc(all, func(d deal) bool {
+			return slices.ContainsFunc(d.ways(), func(w moment) bool { return w.Title == clue.Deal })
+		}) {
 			t.Errorf("no deal is called %q", clue.Deal)
 		}
 	}

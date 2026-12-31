@@ -1,42 +1,162 @@
 [
-  {"kind": "property", "class": "terrace", "title": "Three terraces in a row", "body": "The seller is retiring to somewhere with fewer boilers.", "price": 290000, "down": 16000, "cashflow": 1150},
-  {"kind": "property", "class": "terrace", "title": "Refurbished terrace", "body": "Everything is grey. Tenants adore grey.", "price": 160000, "down": 9000, "cashflow": 640},
-  {"kind": "property", "class": "student house", "title": "Five-bed student house", "body": "Good rent, brave plumbing.", "price": 240000, "down": 14000, "cashflow": 1100},
-  {"kind": "property", "class": "student house", "title": "Eight-bed student house", "body": "Eight tenants, one saucepan. The rent arrives by standing order.", "price": 360000, "down": 22000, "cashflow": 1800},
-  {"kind": "property", "class": "student house", "title": "House by the campus", "body": "Let until the summer after next. The traffic cone comes with it.", "price": 210000, "down": 11000, "cashflow": 800},
-  {"kind": "property", "class": "holiday let", "title": "Harbour cottage", "body": "Low beams. The guest book is mostly about foreheads.", "price": 260000, "down": 15000, "cashflow": 1200},
-  {"kind": "property", "class": "holiday let", "title": "Converted barn", "body": "The cows moved out in good time and left excellent reviews.", "price": 340000, "down": 20000, "cashflow": 1650},
-  {"kind": "property", "class": "guest house", "title": "Seaside guest house", "body": "Nine rooms, nine kettles, one very loyal gull.", "price": 420000, "down": 25000, "cashflow": 2100},
-  {"kind": "property", "class": "guest house", "title": "Tired guest house", "body": "It needs paint and a kinder breakfast. The price has noticed.", "price": 300000, "down": 12000, "cashflow": 750},
-  {"kind": "property", "class": "block of flats", "title": "Block of six flats", "body": "Six front doors and one shared opinion about the bins.", "price": 520000, "down": 28000, "cashflow": 2300},
-  {"kind": "property", "class": "block of flats", "title": "Block of twelve flats", "body": "The lift works. Get that in writing.", "price": 940000, "down": 50000, "cashflow": 4300},
-  {"kind": "property", "class": "block of flats", "title": "Half-finished flats", "body": "The builder ran out of money at the fun part.", "price": 450000, "down": 18000, "cashflow": 1050},
-  {"kind": "business", "class": "laundrette", "title": "Corner laundrette", "body": "Warm, steady and full of single socks.", "price": 60000, "down": 12000, "cashflow": 1050},
-  {"kind": "business", "class": "laundrette", "title": "Two laundrettes", "body": "Twice the spin, the same amount of ironing: none.", "price": 130000, "down": 24000, "cashflow": 2150},
-  {"kind": "business", "class": "car wash", "title": "Hand car wash", "body": "It rains, they come. It stops raining, they come.", "price": 75000, "down": 15000, "cashflow": 1350},
-  {"kind": "business", "class": "self storage", "title": "Self-storage yard", "body": "People pay monthly not to decide about a sofa.", "price": 220000, "down": 30000, "cashflow": 2700},
-  {"kind": "business", "class": "self storage", "title": "Container storage", "body": "Forty steel boxes, no moving parts and very few complaints.", "price": 110000, "down": 18000, "cashflow": 1600},
-  {"kind": "business", "class": "cafe", "title": "Station cafe", "body": "The trains are late, which is the entire business model.", "price": 90000, "down": 17000, "cashflow": 1500},
-  {"kind": "business", "class": "cafe", "title": "Garden centre cafe", "body": "They come for a plant and stay for a scone. Then another scone.", "price": 150000, "down": 26000, "cashflow": 2350},
-  {"kind": "property", "class": "student house", "title": "House miles from campus", "body": "Twenty minutes away, says the agent. By helicopter, perhaps.", "price": 230000, "worth": 175000, "down": 16000, "cashflow": -350},
-  {"kind": "property", "class": "block of flats", "title": "Flats with a cladding letter", "body": "The letter runs to forty pages. The rent does not run to the repairs.", "price": 480000, "worth": 340000, "down": 26000, "cashflow": -600},
-  {"kind": "property", "class": "guest house", "title": "Historic guest house", "body": "Listed, leaning and full of character. The character is mostly damp.", "price": 390000, "worth": 290000, "down": 24000, "cashflow": 150},
-  {"kind": "property", "class": "holiday let", "title": "Clifftop cottage", "body": "Uninterrupted sea views, and closer every winter.", "price": 280000, "worth": 140000, "down": 15000, "cashflow": 300},
-  {"kind": "business", "class": "cafe", "title": "Concept cafe", "body": "It serves only toast, and only on slates. The owner is moving abroad quite quickly.", "price": 120000, "worth": 65000, "down": 22000, "cashflow": -250},
-  {"kind": "business", "class": "car wash", "title": "Robot car wash", "body": "The robot is Danish and so is the only man who can mend it.", "price": 140000, "worth": 85000, "down": 26000, "cashflow": 250},
-  {"kind": "business", "class": "laundrette", "title": "Laundrette by the river", "body": "Every machine is new. Ask why every machine is new.", "price": 85000, "worth": 50000, "down": 16000, "cashflow": 120},
-  {"kind": "property", "class": "terrace", "title": "Pair of terraces", "body": "The same tenants on both sides for years. They have a gate in the fence and share a lawnmower.", "price": 205000, "down": 11500, "cashflow": 830},
-  {"kind": "property", "class": "student house", "title": "Six-bed student house", "body": "Six bicycles in the hall, and a rota that nobody admits to writing.", "price": 275000, "down": 16500, "cashflow": 1320},
-  {"kind": "property", "class": "holiday let", "title": "Old railway station", "body": "No train has stopped since 1964. The guests arrive on time all the same.", "price": 300000, "down": 17500, "cashflow": 1420},
-  {"kind": "property", "class": "guest house", "title": "Moorland guest house", "body": "Seven rooms and somewhere to dry your boots. Walkers book the boots in first.", "price": 360000, "down": 21500, "cashflow": 1780},
-  {"kind": "property", "class": "block of flats", "title": "Block of eight flats", "body": "Eight doorbells, all working. Somebody has labelled them beautifully.", "price": 640000, "down": 35000, "cashflow": 2950},
-  {"kind": "property", "class": "block of flats", "title": "Flats over a row of shops", "body": "Five flats, above a florist, a cobbler and a man who only sells lamps.", "price": 480000, "down": 24000, "cashflow": 1800},
-  {"kind": "business", "class": "laundrette", "title": "Laundrette by the bus stop", "body": "People come in to keep warm, and leave with clean curtains.", "price": 72000, "down": 14000, "cashflow": 1240},
-  {"kind": "business", "class": "car wash", "title": "Jet wash on the ring road", "body": "Coins in, mud off. The queue is mostly people who had said they were popping out for milk.", "price": 95000, "down": 18500, "cashflow": 1650},
-  {"kind": "business", "class": "self storage", "title": "Storage in an old cinema", "body": "The seats have gone. Row F is now mostly skis, and paid for until spring.", "price": 165000, "down": 24000, "cashflow": 2150},
-  {"kind": "business", "class": "cafe", "title": "Cafe by the swimming baths", "body": "Everybody is starving after forty minutes of splashing about.", "price": 115000, "down": 21000, "cashflow": 1850},
-  {"kind": "property", "class": "block of flats", "title": "Flats with a roof garden", "body": "Nobody planned the garden. It began as a gutter.", "price": 460000, "worth": 330000, "down": 25000, "cashflow": -500},
-  {"kind": "property", "class": "guest house", "title": "Guest house by the old road", "body": "Everybody used to stop here on the way to the coast. The new road is very good, and goes round.", "price": 370000, "worth": 270000, "down": 22500, "cashflow": 180},
-  {"kind": "business", "class": "self storage", "title": "Riverside storage", "body": "Handy for the river, which has been in twice to look round.", "price": 150000, "worth": 90000, "down": 26000, "cashflow": -120},
-  {"kind": "business", "class": "cafe", "title": "Cafe with a famous cake", "body": "People cross the county for the cake. The baker has just opened a place of her own, over the road.", "price": 110000, "worth": 62000, "down": 20000, "cashflow": 110}
+  {"kind": "property", "class": "terrace", "title": "Three terraces in a row", "body": "The seller is retiring to somewhere with fewer boilers.", "price": 290000, "down": 16000, "cashflow": 1150, "others": [
+    {"title": "Three houses, one gutter", "body": "After thirty years of three boilers, the seller has bought a small boat."},
+    {"title": "Trio of terraces", "body": "The seller is moving in with a sister, who has one boiler and somebody to see to it."}
+  ]},
+  {"kind": "property", "class": "terrace", "title": "Refurbished terrace", "body": "Everything is grey. Tenants adore grey.", "price": 160000, "down": 9000, "cashflow": 640, "others": [
+    {"title": "Newly painted terrace", "body": "Every wall is magnolia. Nobody has ever objected to magnolia."},
+    {"title": "Terrace with a new kitchen", "body": "The drawers close by themselves. The tenant shows visitors, whether or not they ask."}
+  ]},
+  {"kind": "property", "class": "student house", "title": "Five-bed student house", "body": "Good rent, brave plumbing.", "price": 240000, "down": 14000, "cashflow": 1100, "others": [
+    {"title": "Student house for five", "body": "Good rent, one shower, and a timetable that has been to arbitration."},
+    {"title": "Shared house near the shops", "body": "Five bedrooms, steady rent and a fridge divided up with string."}
+  ]},
+  {"kind": "property", "class": "student house", "title": "Eight-bed student house", "body": "Eight tenants, one saucepan. The rent arrives by standing order.", "price": 360000, "down": 22000, "cashflow": 1800, "others": [
+    {"title": "Student house for eight", "body": "Eight rents, all on the first of the month. The washing-up is less punctual."},
+    {"title": "Big student house", "body": "Eight bedrooms and eleven mugs, none of them clean. The rent comes by standing order."}
+  ]},
+  {"kind": "property", "class": "student house", "title": "House by the campus", "body": "Let until the summer after next. The traffic cone comes with it.", "price": 210000, "down": 11000, "cashflow": 800, "others": [
+    {"title": "House opposite the lecture hall", "body": "The tenants can be in bed at nine and in a lecture at nine. Let until the summer after next."},
+    {"title": "House beside the library", "body": "Let until the summer after next, to four people who have yet to find the library."}
+  ]},
+  {"kind": "property", "class": "holiday let", "title": "Harbour cottage", "body": "Low beams. The guest book is mostly about foreheads.", "price": 260000, "down": 15000, "cashflow": 1200, "others": [
+    {"title": "Fisherman's cottage", "body": "Low doors. The guest book mentions the view, the quiet and the doors, and underlines the doors."},
+    {"title": "Cottage on the quay", "body": "Guests are woken by the gulls. They book again, and are woken by the same gulls."}
+  ]},
+  {"kind": "property", "class": "holiday let", "title": "Converted barn", "body": "The cows moved out in good time and left excellent reviews.", "price": 340000, "down": 20000, "cashflow": 1650, "others": [
+    {"title": "Barn with big windows", "body": "It was full of hay, and now it is full of families. The hay asked fewer questions about the wifi."},
+    {"title": "Old dairy", "body": "It slept forty cows, and now it sleeps ten people. The cows still look in."}
+  ]},
+  {"kind": "property", "class": "guest house", "title": "Seaside guest house", "body": "Nine rooms, nine kettles, one very loyal gull.", "price": 420000, "down": 25000, "cashflow": 2100, "others": [
+    {"title": "Guest house on the promenade", "body": "Nine rooms, each with a view of the sea and two biscuits. People come back for one or the other."},
+    {"title": "Guest house by the pier", "body": "Nine rooms, and a way of doing kippers that is included in the sale."}
+  ]},
+  {"kind": "property", "class": "guest house", "title": "Tired guest house", "body": "It needs paint and a kinder breakfast. The price has noticed.", "price": 300000, "down": 12000, "cashflow": 750, "others": [
+    {"title": "Faded guest house", "body": "The curtains were cheerful once, and so was the cook. The price allows for both."},
+    {"title": "Sleepy guest house", "body": "It wants new beds, a brighter hall and a better sausage. The price has owned up."}
+  ]},
+  {"kind": "property", "class": "block of flats", "title": "Block of six flats", "body": "Six front doors and one shared opinion about the bins.", "price": 520000, "down": 28000, "cashflow": 2300, "others": [
+    {"title": "Six flats round a stairwell", "body": "Six tenants, and a pram that everybody walks round politely."},
+    {"title": "Six flats and a hedge", "body": "Six tenants, and one of them trims the hedge. It is either a swan or a kettle."}
+  ]},
+  {"kind": "property", "class": "block of flats", "title": "Block of twelve flats", "body": "The lift works. Get that in writing.", "price": 940000, "down": 50000, "cashflow": 4300, "others": [
+    {"title": "Twelve flats and a lift", "body": "The lift was serviced on Tuesday. Ask to see the sticker."},
+    {"title": "Four floors of flats", "body": "Twelve flats and a new boiler. Ask for the receipt, and admire it."}
+  ]},
+  {"kind": "property", "class": "block of flats", "title": "Half-finished flats", "body": "The builder ran out of money at the fun part.", "price": 450000, "down": 18000, "cashflow": 1050, "others": [
+    {"title": "Flats without a top coat", "body": "The builder ran out of money with the paint still in the tins."},
+    {"title": "Nearly finished flats", "body": "Everything is in but the doors. The builder's money ran out at the hinges."}
+  ]},
+  {"kind": "business", "class": "laundrette", "title": "Corner laundrette", "body": "Warm, steady and full of single socks.", "price": 60000, "down": 12000, "cashflow": 1050, "others": [
+    {"title": "Laundrette on the high street", "body": "Nine machines, a bench and a radio with one station. Everybody knows the words."},
+    {"title": "Neighbourhood laundrette", "body": "People come for the washing and stay for the news. Some bring clean washing."}
+  ]},
+  {"kind": "business", "class": "laundrette", "title": "Two laundrettes", "body": "Twice the spin, the same amount of ironing: none.", "price": 130000, "down": 24000, "cashflow": 2150, "others": [
+    {"title": "Pair of laundrettes", "body": "One at each end of town. Socks lost in one are sometimes found in the other."},
+    {"title": "Two laundrettes, one key", "body": "Both open at seven and shut at nine, and neither has ever run short of fluff."}
+  ]},
+  {"kind": "business", "class": "car wash", "title": "Hand car wash", "body": "It rains, they come. It stops raining, they come.", "price": 75000, "down": 15000, "cashflow": 1350, "others": [
+    {"title": "Car wash by the roundabout", "body": "Six people, six sponges and a steady queue. Some drivers go round twice to think about it."},
+    {"title": "Bucket and sponge car wash", "body": "Nobody has improved on the bucket. The takings suggest that nobody needs to."}
+  ]},
+  {"kind": "business", "class": "self storage", "title": "Self-storage yard", "body": "People pay monthly not to decide about a sofa.", "price": 220000, "down": 30000, "cashflow": 2700, "others": [
+    {"title": "Storage by the bypass", "body": "It is full of things that people will sort out in the new year. They pay by the month."},
+    {"title": "Storage behind the station", "body": "Everybody has a key, and hardly anybody uses it. The payments arrive all the same."}
+  ]},
+  {"kind": "business", "class": "self storage", "title": "Container storage", "body": "Forty steel boxes, no moving parts and very few complaints.", "price": 110000, "down": 18000, "cashflow": 1600, "others": [
+    {"title": "Forty steel containers", "body": "Let to builders, caterers and a firm that hires out bunting. Nobody ever rings."},
+    {"title": "Storage for small firms", "body": "Forty steel boxes, rented by local businesses. The doors squeak, and the customers do not."}
+  ]},
+  {"kind": "business", "class": "cafe", "title": "Station cafe", "body": "The trains are late, which is the entire business model.", "price": 90000, "down": 17000, "cashflow": 1500, "others": [
+    {"title": "Cafe between two platforms", "body": "Nobody can make out the announcements, so they order another tea and wait."},
+    {"title": "Cafe at the bus station", "body": "The next bus is always in twelve minutes, which is exactly one tea and a bun."}
+  ]},
+  {"kind": "business", "class": "cafe", "title": "Garden centre cafe", "body": "They come for a plant and stay for a scone. Then another scone.", "price": 150000, "down": 26000, "cashflow": 2350, "others": [
+    {"title": "Cafe in a plant nursery", "body": "They come in for a bag of compost and sit down for an hour. The compost waits in the car."},
+    {"title": "Farm shop cafe", "body": "They come for six eggs and stay for lunch. Then they go back for the eggs."}
+  ]},
+  {"kind": "property", "class": "student house", "title": "House miles from campus", "body": "Twenty minutes away, says the agent. By helicopter, perhaps.", "price": 230000, "worth": 175000, "down": 16000, "cashflow": -350, "others": [
+    {"title": "Peaceful student house", "body": "It is a pleasant walk to lectures, says the agent, who has packed you a lunch."},
+    {"title": "Student house in the country", "body": "There is a bus to the university. The agent is nearly sure which day."}
+  ]},
+  {"kind": "property", "class": "block of flats", "title": "Flats with a cladding letter", "body": "The letter runs to forty pages. The rent does not run to the repairs.", "price": 480000, "worth": 340000, "down": 26000, "cashflow": -600, "others": [
+    {"title": "Flats behind scaffolding", "body": "It went up three years ago. The rent does not cover it, or whatever is behind it."},
+    {"title": "Flats with a fire report", "body": "The report has nine chapters of things to put right. The rent would pay for the first."}
+  ]},
+  {"kind": "property", "class": "guest house", "title": "Historic guest house", "body": "Listed, leaning and full of character. The character is mostly damp.", "price": 390000, "worth": 290000, "down": 24000, "cashflow": 150, "others": [
+    {"title": "Guest house of great age", "body": "The beams are from 1620, and so is the smell. Guests get two towels, and one is for the wall."},
+    {"title": "Guest house with character", "body": "Nothing is level, and all of it is charming. Room four has mushrooms, which nobody ordered."}
+  ]},
+  {"kind": "property", "class": "holiday let", "title": "Clifftop cottage", "body": "Uninterrupted sea views, and closer every winter.", "price": 280000, "worth": 140000, "down": 15000, "cashflow": 300, "others": [
+    {"title": "Cottage at the cliff edge", "body": "A bracing view from every window. The garden was longer last year."},
+    {"title": "Cottage above the beach", "body": "There is a lawn, then a shed, then the sea. The shed went in March."}
+  ]},
+  {"kind": "business", "class": "cafe", "title": "Concept cafe", "body": "It serves only toast, and only on slates. The owner is moving abroad quite quickly.", "price": 120000, "worth": 65000, "down": 22000, "cashflow": -250, "others": [
+    {"title": "Cafe with no menu", "body": "You are served whatever the owner feels. Lately the owner has mostly felt like leaving the country."},
+    {"title": "Cafe where nobody talks", "body": "Nobody may speak, and few people come to try. The owner whispers that she is off abroad on Sunday."}
+  ]},
+  {"kind": "business", "class": "car wash", "title": "Robot car wash", "body": "The robot is Danish and so is the only man who can mend it.", "price": 140000, "worth": 85000, "down": 26000, "cashflow": 250, "others": [
+    {"title": "Fully automatic car wash", "body": "The instructions are in Finnish. So is the helpline, which is one man, and he is on holiday."},
+    {"title": "Car wash of the future", "body": "Only two were ever made. The other one is kept for spare parts, and there are not many left."}
+  ]},
+  {"kind": "business", "class": "laundrette", "title": "Laundrette by the river", "body": "Every machine is new. Ask why every machine is new.", "price": 85000, "worth": 50000, "down": 16000, "cashflow": 120, "others": [
+    {"title": "Laundrette by the weir", "body": "All the sockets are at shoulder height. Ask why all the sockets are at shoulder height."},
+    {"title": "Laundrette at the water's edge", "body": "New floor, new machines, and new paint up to the window sills. Ask what became of the old ones."}
+  ]},
+  {"kind": "property", "class": "terrace", "title": "Pair of terraces", "body": "The same tenants on both sides for years. They have a gate in the fence and share a lawnmower.", "price": 205000, "down": 11500, "cashflow": 830, "others": [
+    {"title": "Two terraces, one hedge", "body": "The tenants have cut half the hedge each for eleven years. The halves match."},
+    {"title": "Two houses side by side", "body": "The same tenants for years. They lend each other sugar, and keep accounts."}
+  ]},
+  {"kind": "property", "class": "student house", "title": "Six-bed student house", "body": "Six bicycles in the hall, and a rota that nobody admits to writing.", "price": 275000, "down": 16500, "cashflow": 1320, "others": [
+    {"title": "Student house for six", "body": "Six toasters in one kitchen, and a rent that has never been late."},
+    {"title": "Tall student house", "body": "Six bedrooms on four floors. Whoever loses at cards gets the top one."}
+  ]},
+  {"kind": "property", "class": "holiday let", "title": "Old railway station", "body": "No train has stopped since 1964. The guests arrive on time all the same.", "price": 300000, "down": 17500, "cashflow": 1420, "others": [
+    {"title": "Old village school", "body": "The bell still works. Guests are asked not to ring it, and do."},
+    {"title": "Old water mill", "body": "The wheel stopped in 1951. The guests come to do much the same for a week."}
+  ]},
+  {"kind": "property", "class": "guest house", "title": "Moorland guest house", "body": "Seven rooms and somewhere to dry your boots. Walkers book the boots in first.", "price": 360000, "down": 21500, "cashflow": 1780, "others": [
+    {"title": "Walkers' guest house", "body": "Seven rooms, and a drying room that is always full. Breakfast is measured in miles."},
+    {"title": "Guest house on the long path", "body": "Seven rooms, a day's walk from the last ones. Everybody arrives hungry and very pleased to see you."}
+  ]},
+  {"kind": "property", "class": "block of flats", "title": "Block of eight flats", "body": "Eight doorbells, all working. Somebody has labelled them beautifully.", "price": 640000, "down": 35000, "cashflow": 2950, "others": [
+    {"title": "Eight flats round a courtyard", "body": "Eight tenants and one fig tree. There is a rota for the figs."},
+    {"title": "Block with a blue door", "body": "Eight tenants voted on the colour. Three of them still call it green."}
+  ]},
+  {"kind": "property", "class": "block of flats", "title": "Flats over a row of shops", "body": "Five flats, above a florist, a cobbler and a man who only sells lamps.", "price": 480000, "down": 24000, "cashflow": 1800, "others": [
+    {"title": "Flats above a parade", "body": "Five flats, over a baker, a barber and somebody who mends umbrellas. All three take in parcels."},
+    {"title": "Five flats on the high street", "body": "They are over a bookshop, a butcher and a shop for buttons. The tenants hardly ever cross the road."}
+  ]},
+  {"kind": "business", "class": "laundrette", "title": "Laundrette by the bus stop", "body": "People come in to keep warm, and leave with clean curtains.", "price": 72000, "down": 14000, "cashflow": 1240, "others": [
+    {"title": "Laundrette by the school", "body": "Parents come in before the bell. It is the only half hour of the day when they sit down."},
+    {"title": "Laundrette near the market", "body": "People leave a wash on and come back with cabbages. The timing is an art."}
+  ]},
+  {"kind": "business", "class": "car wash", "title": "Jet wash on the ring road", "body": "Coins in, mud off. The queue is mostly people who had said they were popping out for milk.", "price": 95000, "down": 18500, "cashflow": 1650, "others": [
+    {"title": "Jet wash at the crossroads", "body": "Four minutes of water for a handful of coins. Grown adults ask to have another go."},
+    {"title": "Self-service car wash", "body": "The customers do the work and pay for the pleasure. The foam is pink, which seems to help."}
+  ]},
+  {"kind": "business", "class": "self storage", "title": "Storage in an old cinema", "body": "The seats have gone. Row F is now mostly skis, and paid for until spring.", "price": 165000, "down": 24000, "cashflow": 2150, "others": [
+    {"title": "Storage in an old chapel", "body": "The organ has gone. The choir stalls are full of camping gear, and paid for until spring."},
+    {"title": "Storage in an old bus garage", "body": "No buses, but three drum kits and a carousel horse, all paid for until spring."}
+  ]},
+  {"kind": "business", "class": "cafe", "title": "Cafe by the swimming baths", "body": "Everybody is starving after forty minutes of splashing about.", "price": 115000, "down": 21000, "cashflow": 1850, "others": [
+    {"title": "Cafe at the ice rink", "body": "People fall over for an hour, and then they want chips."},
+    {"title": "Cafe by the boating lake", "body": "Rowing in circles makes people hungry. The boats come in at one, and so does everybody."}
+  ]},
+  {"kind": "property", "class": "block of flats", "title": "Flats with a roof garden", "body": "Nobody planned the garden. It began as a gutter.", "price": 460000, "worth": 330000, "down": 25000, "cashflow": -500, "others": [
+    {"title": "Flats with a water feature", "body": "Nobody ordered the water feature. It runs down the stairs, and mostly in winter."},
+    {"title": "Flats with a green wall", "body": "The wall is green on the inside as well. Nobody planted it."}
+  ]},
+  {"kind": "property", "class": "guest house", "title": "Guest house by the old road", "body": "Everybody used to stop here on the way to the coast. The new road is very good, and goes round.", "price": 370000, "worth": 270000, "down": 22500, "cashflow": 180, "others": [
+    {"title": "Guest house by the old ferry", "body": "Everybody used to stay here and catch the boat. The new bridge is very good, and takes four minutes."},
+    {"title": "Guest house by the old junction", "body": "Everybody used to change trains here and stay over. The new line is very good, and goes straight past."}
+  ]},
+  {"kind": "business", "class": "self storage", "title": "Riverside storage", "body": "Handy for the river, which has been in twice to look round.", "price": 150000, "worth": 90000, "down": 26000, "cashflow": -120, "others": [
+    {"title": "Storage on the water meadow", "body": "The meadow earns its name every winter. Customers are advised to choose a high shelf."},
+    {"title": "Waterside storage", "body": "Handy for the canal. Last winter the canoes in unit nine got out by themselves."}
+  ]},
+  {"kind": "business", "class": "cafe", "title": "Cafe with a famous cake", "body": "People cross the county for the cake. The baker has just opened a place of her own, over the road.", "price": 110000, "worth": 62000, "down": 20000, "cashflow": 110, "others": [
+    {"title": "Cafe with a famous pie", "body": "People drive for miles for the pie. The cook is not part of the sale, and has rented the shop next door."},
+    {"title": "Cafe with a famous scone", "body": "The queue goes round the corner. From Monday it goes over the road, with the man who bakes them."}
+  ]}
 ]

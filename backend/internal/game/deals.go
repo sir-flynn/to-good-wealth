@@ -8,12 +8,12 @@ func (g *Game) choose(p *Player, size string) error {
 	}
 	switch size {
 	case sizeSmall:
-		g.show(p, g.decks.small.draw().card())
+		g.show(p, g.cardFor(g.decks.small.draw()))
 	case sizeBig:
 		p.deeds.risks++
 		d := g.decks.big.draw()
 		g.lately.note(d.name())
-		g.show(p, d.card())
+		g.show(p, g.cardFor(d))
 	default:
 		return refuse("choose a small deal or a big one")
 	}

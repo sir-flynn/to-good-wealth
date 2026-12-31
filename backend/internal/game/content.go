@@ -34,6 +34,8 @@ type deal struct {
 	Cashflow int    `json:"cashflow"`
 	Low      int    `json:"low"`
 	High     int    `json:"high"`
+	// Others are more titles and stories for the very same thing. See wordings.go.
+	Others []moment `json:"others"`
 }
 
 type marketOffer struct {

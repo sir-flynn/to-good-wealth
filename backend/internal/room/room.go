@@ -61,12 +61,14 @@ type Room struct {
 }
 
 func newRoom(m *Manager, code string, onClose func()) *Room {
+	g := game.New(code, newGameRand())
+	g.VaryWords(newGameRand())
 	return &Room{
 		manager: m,
 		code:    code,
 		timings: m.timings,
 		onClose: onClose,
-		game:    game.New(code, newGameRand()),
+		game:    g,
 		seats:   map[string]*seat{},
 	}
 }

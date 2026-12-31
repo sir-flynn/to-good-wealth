@@ -14,7 +14,7 @@ func (g *Game) headStart(p *Player) {
 	goal := p.Finances.Expenses * headStartPercent / 100
 	pairs := headStartPairs(goal)
 	for _, d := range pick(g, pairs) {
-		card := d.card()
+		card := g.cardFor(d)
 		p.holding(g.addAsset(p, &card)).Tied = true
 	}
 	p.refresh()

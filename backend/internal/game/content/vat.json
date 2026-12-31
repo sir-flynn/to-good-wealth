@@ -9,7 +9,11 @@
     "online shop": {"keeps": 50, "customers": "public"},
     "own idea": {"keeps": 50, "customers": "public"}
   },
-  "named": {"Container storage": "business", "Spreadsheet templates": "business", "Small pyjamas": "zero"},
+  "named": {
+    "Container storage": "business", "Forty steel containers": "business", "Storage for small firms": "business",
+    "Spreadsheet templates": "business", "Invoice templates": "business", "Office planner templates": "business",
+    "Small pyjamas": "zero", "Children's dungarees": "zero", "Children's jumpers": "zero"
+  },
   "questions": {
     "early": {
       "title": "Business is good",
