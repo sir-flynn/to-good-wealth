@@ -1,6 +1,5 @@
 import type { Bag, Point } from './bag'
-import type { Dice } from './dice'
-import { BLOOMS, IRON, K, PALE, POT, ink, plain, type Ink } from './inks'
+import { IRON, K, PALE, POT, ink, plain, type Ink } from './inks'
 
 /** One face of a building: `s` runs from left to right as seen from outside, and `out` away from the wall. */
 export interface Side { long: number; at(s: number, y: number, out?: number): Point }
@@ -71,5 +70,3 @@ export function balcony(bag: Bag, side: Side, s0: number, s1: number, y: number,
   const out: Side = { long: side.long, at: (s, v, o = 0) => side.at(s, v, o + 0.9) }
   for (const share of [0.27, 0.73]) windowBox(bag, out, s0 + (s1 - s0) * share, y + 0.55, Math.min(1.1, (s1 - s0) * 0.36), hue)
 }
-
-export const someBloom = (r: Dice) => r.pick(BLOOMS)

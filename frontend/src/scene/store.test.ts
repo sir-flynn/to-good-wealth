@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { useGame } from '../net/store'
 import { director } from './camera/director'
 import type { Shot } from './camera/shot'
-import { arrived, departed, isWide, lookWide, recentre, thrownInstantly, useBoard, view } from './store'
+import { arrived, departed, isWide, lookWide, recentre, showDream, thrownInstantly, useBoard, view } from './store'
 
 const viewing = () => useBoard.getState().viewing
 const setOut = () => director.ask({ kind: 'place', placeId: 'gleneagles' }, 'asked')
@@ -111,5 +111,44 @@ describe('the whole bay', () => {
     const journey = setOut()
     lookWide(true)
     expect([director.visit, isWide()]).toEqual([journey, false])
+  })
+})
+
+describe('a dream that a card shows by itself', () => {
+  const town = () => director.ask({ kind: 'town', playerId: 'ada' }, 'asked')
+  const bay = () => { lookWide(true); return director.visit! }
+
+  it.each([['a town', town], ['the whole bay', bay]])('does not take a player from %s that they asked for, and is seen afterwards if it is still up', (_, ask) => {
+    const theirs = ask()
+    const end = showDream('starbonne')
+    expect([director.visit, viewing()]).toEqual([theirs, null])
+    end()
+    expect(director.visit).toBe(theirs)
+    showDream('lake-cabin')
+    theirs.end()
+    expect(viewing()?.dreamId).toBe('lake-cabin')
+  })
+
+  it.each([['a town', town], ['the whole bay', bay]])('gives way to a dream that the player presses in %s', (_, ask) => {
+    ask()
+    const end = showDream('starbonne')
+    view('lake-cabin')
+    end()
+    expect(viewing()?.dreamId).toBe('lake-cabin') // it does not go with the card either
+  })
+
+  it('has the camera when nobody asked for anything, until the card goes', () => {
+    const end = showDream('starbonne')
+    expect(viewing()?.dreamId).toBe('starbonne')
+    end()
+    expect([viewing(), director.visit]).toEqual([null, null])
+  })
+
+  it('leaves a traveller where they are, and does not wait for them', () => {
+    const journey = setOut()
+    showDream('starbonne')
+    expect(director.visit).toBe(journey)
+    journey.end()
+    expect(viewing()).toBeNull()
   })
 })

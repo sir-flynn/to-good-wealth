@@ -1,4 +1,4 @@
-import { spawnSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, truncateSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -9,7 +9,7 @@ import { readLock } from './check.mjs'
 import { NO_BACKING } from '../../src/world/credits/words.ts'
 import { mapFile } from './fixtures.mjs'
 import { writeTar } from './tar.mjs'
-import { strays } from './guard.mjs'
+import { strays, straysSince } from './guard.mjs'
 import { outlineIn } from './outlines.mjs'
 
 const REPOSITORY = fileURLToPath(new URL('../../..', import.meta.url))
@@ -181,6 +181,40 @@ it('finds an archive by how it begins and data by what is in it, under any other
     put('docs/a.dat', writeTar([{ name: 'a.bin', bytes: Buffer.from('x') }])), put('docs/b.dat', 'PK\x03\x04'), put('docs/c.dat', Buffer.from([0x1f, 0x8b, 8])),
   ]
   expect(strays(root, names)).toHaveLength(names.length)
+})
+
+it('finds what was added and taken out again, in any commit since another, and says no more than where', () => {
+  const git = (...args) => execFileSync('git', ['-c', 'user.name=Ada', '-c', 'user.email=ada@example.com', '-c', 'commit.gpgsign=false', ...args], { cwd: root, encoding: 'utf8' }).trim()
+  const commit = (words) => { git('add', '--all', '--force'); git('commit', '--quiet', '--allow-empty', '-m', words); return git('rev-parse', 'HEAD') }
+  const take = (name) => rmSync(join(root, name))
+  git('init', '--quiet', '--initial-branch=main')
+  put('docs/before.tif', 'II*')
+  commit('Before')
+  take('docs/before.tif')
+  const start = commit('The start')
+  put('docs/ours.md', 'Nothing much.')
+  commit('Ours')
+  const [map, line] = [put('docs/a map.bin', mapFile()), put('frontend/src/isle.ts', `const LINE = ${JSON.stringify(degrees)}`)]
+  const first = commit('A map')
+  take(map)
+  put(line, 'const LINE = []')
+  commit('No map')
+  git('checkout', '--quiet', '-b', 'side', start)
+  put('docs/theirs.md', 'Nothing either.')
+  commit('Theirs')
+  git('checkout', '--quiet', 'main')
+  git('merge', '--quiet', '--no-commit', 'side')
+  const zip = put('docs/isle.zip', 'x') // which neither side had
+  const merge = commit('Both')
+  take(zip)
+  commit('Neither')
+  expect(strays(root, ['docs/ours.md', 'docs/theirs.md', line])).toEqual([])
+  const found = straysSince(root, start)
+  const inOrder = (all) => all.map(({ commit: at, name }) => `${name} ${at}`).sort()
+  expect(inOrder(found)).toEqual(inOrder([{ commit: first, name: map }, { commit: first, name: line }, { commit: merge, name: zip }]))
+  expect(Object.keys(found[0]).sort()).toEqual(['commit', 'name'])
+  expect(straysSince(root, 'HEAD')).toEqual([])
+  expect(() => straysSince(root, 'nowhere')).toThrow()
 })
 
 it('keeps archives and extracts from being added to git by accident', () => {

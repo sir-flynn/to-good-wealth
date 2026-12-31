@@ -2,12 +2,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { GameState } from '../../net/protocol'
 import { useGame } from '../../net/store'
 import { useBoard } from '../store'
-import { coach, useGuide, visitTown } from './guide'
+import { coach, giveUp, useGuide, visitTown } from './guide'
 import { boardTowns, type Shown } from './handle'
 import { takeWishes, whenWanted } from './onDemand'
 
 const [start, flat] = [{ id: 'a', kind: 'property', plot: 0 }, { id: 'h', kind: 'property', plot: 14 }]
-const table = (mine: object[], theirs: object[] = []) => useGame.setState({ myId: 'me', state: { players: [{ id: 'me', holdings: mine }, { id: 'bea', holdings: theirs }] } as unknown as GameState })
+const table = (mine: object[], theirs: object[] = []) => useGame.setState({ status: 'open', myId: 'me', state: { players: [{ id: 'me', holdings: mine }, { id: 'bea', holdings: theirs }] } as unknown as GameState })
 let stops: (() => void)[]
 beforeEach(() => {
   vi.useFakeTimers({ now: 0 })
@@ -19,7 +19,7 @@ beforeEach(() => {
     coach.current = null
     useGuide.setState(useGuide.getInitialState(), true)
     useBoard.setState({ wide: false })
-    useGame.setState({ state: null, myId: null })
+    useGame.setState({ status: 'idle', state: null, myId: null })
     vi.useRealTimers()
   }
 })
@@ -62,6 +62,29 @@ describe('somebody who asks before there are towns', () => {
     vi.advanceTimersByTime(1000)
     expect(go.mock.calls).toEqual([['me', 4]])
     expect(useGuide.getState()).toMatchObject({ wish: null, toCome: false })
+  })
+  it('is told that it did not come, and is taken to the same place if they try again', () => {
+    stops = [takeWishes()]
+    visitTown('bea', 2)
+    vi.advanceTimersByTime(31_000)
+    const { failed, asks } = useGuide.getState()
+    expect(failed).toEqual({ playerId: 'bea', block: 2 })
+    expect(visitTown(failed!.playerId, failed!.block)).toBe(true)
+    expect(useGuide.getState()).toMatchObject({ wish: failed, failed: null, asks: asks + 1 })
+    giveUp() // at once, when it could not be fetched
+    expect(useGuide.getState()).toMatchObject({ wish: null, failed })
+    useGuide.setState({ open: true })
+    expect(useGuide.getState().failed).toBeNull()
+  })
+  it('is not told of a failure that they did not wait for', () => {
+    stops = [takeWishes()]
+    giveUp()
+    expect(useGuide.getState().failed).toBeNull()
+  })
+  it('cannot ask while the connection is lost', () => {
+    stops = [takeWishes()]
+    useGame.setState({ status: 'reconnecting' })
+    expect([visitTown('me'), useGuide.getState().wish]).toEqual([false, null])
   })
   it('may ask again if it never comes, and nothing is left when the game is left', () => {
     const stop = takeWishes()

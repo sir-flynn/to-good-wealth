@@ -43,7 +43,7 @@ describe('which change is worth going to see', () => {
 
 describe('what comes before it', () => {
   const NOW = 1_000_000
-  const at = (state: Partial<GameState>, more: Partial<Circumstances> = {}): Circumstances => ({ state: game({ turnId: 'bea', ...state }), myId: 'me', moving: false, busy: false, answered: false, camera: 'free', now: NOW, ...more })
+  const at = (state: Partial<GameState>, more: Partial<Circumstances> = {}): Circumstances => ({ state: game({ turnId: 'bea', ...state }), myId: 'me', moving: false, cutOff: false, busy: false, answered: false, camera: 'free', now: NOW, ...more })
   const unasked = { asked: false, since: null }
   const asked = { asked: true, since: 1 }
 
@@ -58,6 +58,7 @@ describe('what comes before it', () => {
     ['a pause', at({ pause: { byId: 'bea', agreed: [], on: false, until: NOW } })],
     ['their clock', at({ turnId: 'me', turnNo: 1, deadline: NOW + 5000 })],
     ['the end of the game', at({ phase: 'over' })],
+    ['a lost connection', at({}, { cutOff: true })],
   ])('is %s, whether they asked to look or not', (_, circumstances) => {
     expect(isCalled(circumstances, { ...unasked, since: 1 })).toBe(true)
     expect(isCalled(circumstances, asked)).toBe(true)
@@ -114,7 +115,7 @@ describe('the lease', () => {
   const begin = (players = ['me', 'bea', 'cy']) => {
     const director = new Director()
     const visits = new Visits(director)
-    let circumstances: Circumstances = { state: game({ turnId: 'bea', players: players.map((id) => player(id)), race: { round: 1 } as never }), myId: 'me', moving: false, busy: false, answered: false, camera: 'free', now: 0 }
+    let circumstances: Circumstances = { state: game({ turnId: 'bea', players: players.map((id) => player(id)), race: { round: 1 } as never }), myId: 'me', moving: false, cutOff: false, busy: false, answered: false, camera: 'free', now: 0 }
     const now = (more: Partial<Circumstances> = {}, state: Partial<GameState> = {}) => {
       circumstances = { ...circumstances, now: Date.now(), ...more, state: { ...circumstances.state!, ...state } }
       visits.look(circumstances)

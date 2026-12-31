@@ -292,7 +292,7 @@ export function World({ screen }: { screen: Screen }) {
     goWhenReady()
     const now = trip.current
     if (!now) return
-    if (boardGlobe.parts !== now.parts) return finish() // the globe they went through has gone
+    if (boardGlobe.parts !== now.parts) return finish() // the globe itself has gone, as when the graphics card gives up
     tell(!now.journey || now.journey.moving)
     if (!now.journey) {
       if (now.ended) finish()

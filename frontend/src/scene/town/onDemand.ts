@@ -3,12 +3,12 @@
 import { useEffect, useState } from 'react'
 import { useGame } from '../../net/store'
 import { useBoard } from '../store'
-import { coach, useGuide } from './guide'
+import { coach, giveUp, useGuide } from './guide'
 import { boardTowns } from './handle'
 import { BLOCKS } from './weights'
 
 const LOOK_MS = 150
-/** A town that has not come by then is not waited for. The button is still there. */
+/** A town that has not come by then is not waited for. They are told, and may try again. */
 const PATIENCE_MS = 30_000
 
 /**
@@ -48,19 +48,20 @@ export function takeWishes(): () => void {
       if (wish && !stands && performance.now() - since < PATIENCE_MS) return
       clearInterval(timer)
       timer = undefined
+      if (!stands) return giveUp()
       useGuide.setState({ wish: null })
-      if (stands) coach.current!.go(wish.playerId, wish.block)
+      coach.current!.go(wish.playerId, wish.block)
     }, LOOK_MS)
   }
   useGuide.setState({ toCome: !useGuide.getState().open })
   const unsubscribe = useGuide.subscribe(({ open, toCome, wish }) => {
-    if (open && toCome) useGuide.setState({ toCome: false })
+    if (open && toCome) useGuide.setState({ toCome: false, failed: null })
     if (wish && !timer) wait()
   })
   return () => {
     unsubscribe()
     clearInterval(timer)
-    useGuide.setState({ toCome: false, wish: null })
+    useGuide.setState({ toCome: false, wish: null, failed: null })
   }
 }
 

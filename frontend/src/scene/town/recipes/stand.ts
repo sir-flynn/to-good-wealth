@@ -2,7 +2,7 @@ import type { Building } from '../describe'
 import type { Bag } from '../kit/bag'
 import type { Dice } from '../kit/dice'
 import { house, type House } from '../kit/house'
-import { K, OPENING, tint, type Ink } from '../kit/inks'
+import { OPENING, tint, type Ink } from '../kit/inks'
 import type { Shop } from '../kit/shop'
 import type { Word } from '../kit/words'
 import type { Style } from '../styles'
@@ -77,4 +77,3 @@ export function home(bag: Bag, stand: Stand, says: Says, { x = 0, z = 0, ...more
   return { x, front: z, wide: made.wide, deep: made.deep, ...size, flat: made.form === 'flat' }
 }
 export const brighter = (by: Ink) => tint(by, 1.12)
-export const isWall = (kind: number) => kind === K.plaster || kind === K.brick || kind === K.stone || kind === K.boards

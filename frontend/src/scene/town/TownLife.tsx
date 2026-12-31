@@ -7,7 +7,7 @@ import { useQuality } from '../../settings/quality'
 import { useSettings } from '../../settings/store'
 import { useLayout } from '../../ui/useLayout'
 import { director } from '../camera/director'
-import { insetsFor, insetsForBay } from '../camera/insets'
+import { insetsFor, insetsForTown } from '../camera/insets'
 import { loan } from '../camera/loan'
 import { elsewhere } from '../compile'
 import { finishes } from '../effects/finishing'
@@ -52,6 +52,7 @@ export function TownLife() {
   const { width, height } = useThree((s) => s.size)
   const layout = useLayout()
   const covered = useBoard((s) => s.covered)
+  const asked = useGuide((s) => s.asked)
   const quality = useQuality()
   const { bloom, arrival } = quality
   const offScreen = finishes(quality)
@@ -67,14 +68,14 @@ export function TownLife() {
   const near = useRef<{ playerId: string; end(): void } | null>(null)
 
   const around = (): Circumstances => {
-    const { state, myId } = useGame.getState()
+    const { state, myId, status } = useGame.getState()
     const moving = useBoard.getState().moving.length > 0 || performance.now() < latest.current.movingUntil()
     const looksAt = director.visit?.subject.kind ?? 'town'
     const away = looksAt === 'place' || (loan.lent && !flight.isOut)
-    return { state, myId, moving, busy: isBusy(), answered: cards.isAnswered(state), camera: away ? 'away' : looksAt === 'town' ? 'free' : 'taken', now: Date.now() }
+    return { state, myId, moving, cutOff: status !== 'open', busy: isBusy(), answered: cards.isAnswered(state), camera: away ? 'away' : looksAt === 'town' ? 'free' : 'taken', now: Date.now() }
   }
 
-  useEffect(() => { Object.assign(flight.room, { width, height, insets: insetsForBay(insetsFor('game', layout, width, height, false, covered), 'game', layout) }) }, [flight, width, height, layout, covered])
+  useEffect(() => { Object.assign(flight.room, { width, height, insets: insetsForTown(insetsFor('game', layout, width, height, false, covered), layout, asked) }) }, [flight, width, height, layout, covered, asked])
   useEffect(() => () => shows.dispose(), [shows])
 
   // The page would stand still while the shaders of the first light were made, so they are made now. Those of a building came with the towns' own.

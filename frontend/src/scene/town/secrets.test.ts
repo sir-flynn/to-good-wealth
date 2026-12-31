@@ -21,7 +21,7 @@ function* everyRound() {
   }
 }
 
-/** All that a town may be drawn from. A holding's snag counts only as being there or not: what it is stays between the owner and the builder. */
+/** All that a town may be drawn from. A holding's snag counts only as being there or not. The whole table is told what it is, but no town shows it. */
 const OF_A_PLAYER = ['id', 'street', 'colour', 'piece', 'ring', 'children']
 const OF_A_HOLDING = ['kind', 'plot', 'name', 'class', 'stage', 'level', 'runDown', 'garden', 'placeId']
 const only = (from: object, keys: string[]) => Object.fromEntries(Object.entries(from).filter(([key]) => keys.includes(key)))

@@ -2,6 +2,7 @@ import type { GameState } from '../../net/protocol'
 import type { Director, Visit } from '../camera/director'
 import { isNeeded } from '../world/needed'
 import type { TownNews } from './changes'
+import { CUT_OFF } from './guide'
 import { RANKS } from './weights'
 
 /** Whose changes a player wants to be taken to see. */
@@ -51,6 +52,8 @@ export interface Circumstances {
   myId: string | null
   /** Dice or a piece are on their way. */
   moving: boolean
+  /** The connection is lost, so their turn could come without their knowing. */
+  cutOff: boolean
   /** They are typing, or have a panel open. */
   busy: boolean
   /** The card that is up has been answered, and this page saw it before it was. */
@@ -77,11 +80,11 @@ const named = ({ code, turnNo, card }: GameState) => `${code} ${turnNo} ${card?.
 const isOpen = ({ phase, waiting, turnId }: GameState, answered: boolean) => phase === 'choose' || (phase === 'card' && !(answered && waiting.every((id) => id === turnId)))
 
 /** What comes before looking at a town, in the order in which it is said. */
-export type Call = 'over' | 'vote' | 'paused' | 'pause' | 'away' | 'turn' | 'needed' | 'moving' | 'choice' | 'card' | 'busy'
+export type Call = 'over' | 'cut off' | 'vote' | 'paused' | 'pause' | 'away' | 'turn' | 'needed' | 'moving' | 'choice' | 'card' | 'busy'
 
 /** What somebody hears who would like to go, and cannot just now. */
 export const WHY_NOT: Record<Call, string> = {
-  over: 'The game is over.', vote: 'The table has a vote to settle first.', paused: 'The game is paused.', pause: 'Somebody has asked for a pause.',
+  over: 'The game is over.', 'cut off': CUT_OFF, vote: 'The table has a vote to settle first.', paused: 'The game is paused.', pause: 'Somebody has asked for a pause.',
   away: 'Come back to the board first.', turn: 'It is your turn.', needed: 'The table is waiting for you.', moving: 'Your piece is still on its way.',
   choice: 'Make your choice first.', card: 'Answer your card first.', busy: 'Something else is open.',
 }
@@ -93,10 +96,11 @@ export interface Terms { asked: boolean; since: number | null }
  * Whatever at the table comes before looking at a town. Somebody who has asked to look goes on doing so while others throw and read;
  * what they did not ask for makes way for those too. The turn on which they set off does not call them, but the next of their own does.
  */
-export function callOf({ state, myId, moving, busy, answered, camera, now }: Circumstances, { asked, since }: Terms): Call | null {
+export function callOf({ state, myId, moving, cutOff, busy, answered, camera, now }: Circumstances, { asked, since }: Terms): Call | null {
   if (!state) return 'over'
   const { phase, turnId, turnNo, call, pause } = state
   if (phase === 'lobby' || phase === 'over') return 'over'
+  if (cutOff) return 'cut off'
   if (call) return 'vote'
   if (pause) return pause.on ? 'paused' : 'pause'
   if (camera === 'away') return 'away'

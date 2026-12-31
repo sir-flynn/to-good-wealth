@@ -39,7 +39,7 @@ function sitDown(myId: string, first: GameState) {
   const escort = new Escort(visits, coach)
   let state = first
   let movingUntil = 0
-  const around = () => ({ state, myId, moving: Date.now() < movingUntil, busy: false, answered: cards.isAnswered(state), camera: 'free' as const, now: Date.now() })
+  const around = () => ({ state, myId, moving: Date.now() < movingUntil, cutOff: false, busy: false, answered: cards.isAnswered(state), camera: 'free' as const, now: Date.now() })
   const page = {
     visits, coach, escort, director,
     get state() { return state },

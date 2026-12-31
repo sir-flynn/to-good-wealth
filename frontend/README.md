@@ -97,7 +97,7 @@ yet. Somebody who has the archives unpacks them once in each checkout, and then 
 ```sh
 npm run world -- --from <folder of archives>
 npm run world:trial    # unpacks the invented land in Chromium, from the real server; -- --maps .world for the real maps
-npm run world:guard    # fails if map or survey data has got into git; "git config core.hooksPath .githooks" has it run before every push
+npm run world:guard    # fails if map or survey data has got into git; -- --since origin/main looks into every commit since then too; "git config core.hooksPath .githooks" has it run before every push
 npm run world:places   # shows a place that has been built, close to; -- --check tries it at every level, -- --pictures <dir> saves pictures of it, -- --views <dir> of every place, -- --draw only draws every one, or a few on the invented land with --maps world/test
 npm run world:journeys # has a journey begin by itself in a real game on the invented land, and brings people home; -- --keep <dir> saves pictures of the panels
 npm run world:flight   # flies from a real game to a place and home, ten times, on this machine's graphics card; -- --loss, -- --times, -- --scenes, -- --place
@@ -149,7 +149,8 @@ npm run world:flight   # flies from a real game to a place and home, ten times, 
 ## Towns
 
 `src/scene/town/describe.ts` works out a player's whole town from one number for the towns and what everybody can see that they own. Every browser does so
-for itself, so it uses whole numbers alone (`chance.ts`), and `npm run towns:engines` checks that all of them agree.
+for itself, so it uses whole numbers alone (`chance.ts`), and `npm run towns:engines` checks that all of them agree. `npm run towns:table` plays the
+start of a real game and fails if its two towns are not to be seen, or cannot be gone to on a phone.
 
 `src/scene/town/draw/town.ts` draws one: `drawTown(town, plan, colour, detail)` gives a mesh and two pictures of the town from above. It touches
 neither the page nor three.js, so it can run in a worker. What comes back goes to the graphics card through `draw/upload.ts` in the game, and through
@@ -204,6 +205,7 @@ that is asked for, `askNear`, or the first building the player comes to own. Aft
   that it is drawn from, so only what has changed is drawn again, and only that part of the two pictures. `draw/upload.ts` hands the result over, half a megabyte to a picture at most.
 - **When a drawing fails**, or the worker says nothing for 30 seconds, that town is set aside and tried again after longer and longer waits. What stands stays, and the others go on. The
   game goes without towns only if none was ever drawn, and even then tries again when the network is back. Nothing is begun or handed over while something else has the stage.
+- **When the code cannot be fetched**, whoever waits for a town is told so and may try again (`useFetched.ts`, `giveUp` in `guide.ts`). The page also reloads for a missing part, at most twice for one release.
 - `fetched.ts` has the worker fetch `works.ts` and `recipes/grand.ts` only for a town that has a public work or one of those buildings. Whoever else draws towns, as the
   tests do, calls `fetchAll()` first. `npm run budget` counts `TownLife` with the towns, but not what a worker fetches later.
 - `towns` in the preset names the level in `draw/detail.ts`. One town at a time is drawn finely: whichever the camera is close to or has been sent to.
