@@ -5,15 +5,36 @@
   justify-content: center;
   min-width: 0;
   height: 64px;
-  padding: 2px 12px 0;
-  border-bottom: 4px solid transparent;
+  padding: 0 12px;
 }
 
+/* Whose turn it is fills the whole chip. Everything on it goes dark, and the other colours get an edge, so that each can be told on any fill. */
 .active {
   --course-empty: var(--dusk);
 
-  border-color: var(--lamplight);
-  background: var(--plum);
+  background: var(--quiet);
+  color: var(--dusk);
+}
+
+/* The player's own turn is brighter still, and hangs below the rest. */
+.mine {
+  height: 72px;
+  margin-bottom: -8px;
+  background: var(--lamplight);
+}
+
+.passing {
+  animation: pass 0.35s ease-out;
+}
+
+@keyframes pass {
+  from { translate: 0 -16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .passing {
+    animation: none;
+  }
 }
 
 .line {
@@ -55,9 +76,6 @@
   text-align: right;
 }
 
-.active .status {
-  color: var(--lamplight);
-}
 
 .cash,
 .stamps {
@@ -70,4 +88,16 @@
   display: flex;
   align-items: center;
   gap: 4px;
+}
+
+.active .status,
+.active .points,
+.active .cash,
+.active .stamps {
+  color: var(--dusk);
+}
+
+.active .status,
+.active .name {
+  font-weight: 700;
 }

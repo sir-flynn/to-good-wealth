@@ -3,3 +3,7 @@
   width: 12px;
   height: 12px;
 }
+
+.edged {
+  outline: 1.5px solid var(--dusk);
+}

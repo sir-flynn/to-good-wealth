@@ -1,5 +1,6 @@
 import type { GameState, Player } from '../../net/protocol'
 import { shortMoney } from '../../net/money'
+import { useSettings } from '../../settings/store'
 import { Icon } from '../common/Icon'
 import text from '../common/text.module.css'
 import { stampCount, stampWords } from '../logic/dreamRoute'
@@ -18,15 +19,18 @@ function Tag({ player, myId }: Omit<Props, 'state'>) {
 
 export function PlayerChip({ player, state, myId }: Props) {
   const active = player.id === state.turnId
+  const still = useSettings((s) => s.reducedMotion)
+  const look = [styles.chip, active && styles.active, active && player.id === myId && styles.mine, active && !still && styles.passing]
   const score = scoreOf(state, player.id) // there is none once the table plays on after the end
   return (
-    <li className={`${styles.chip} ${active ? styles.active : ''}`} aria-current={active || undefined}>
+    <li className={look.filter(Boolean).join(' ')} aria-current={active || undefined}>
       <span className={styles.line}>
-        <Swatch colour={player.colour} />
+        <Swatch colour={player.colour} edged={active} />
         <span className={styles.name}>{player.name}<Tag player={player} myId={myId} /></span>
         <span className={styles.cash}>{shortMoney(player.cash)}</span>
       </span>
       <span className={styles.line}>
+        {active && <Icon name="play" size={13} weight={14} />}
         <span className={styles.status}>{playerStatus(player, state, myId)}</span>
         <span className={styles.stamps} title={`${stampWords(state, player)} in the passport`}>
           <span aria-hidden="true">{stampCount(state, player)}</span>
