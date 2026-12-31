@@ -40,8 +40,9 @@ async function around(file, map, size) {
 }
 
 /**
- * Everything a map shows, before any of it is squeezed: light, water, lamps and metres for each dot. `homes` are the private homes that stand on it, and `estates` the
- * places on an estate that is drawn with care. */
+ * Everything a map shows, before any of it is squeezed: light, water, lamps and metres for each dot. `homes` are the private homes that
+ * stand on it, and `estates` the places on an estate that is drawn with care.
+ */
 export async function draw(map, { from, up, homes = [], estates = [], cloudy, mend, size = SIZE }) {
   const { id, level, half } = map
   const { colour, height, cover, lights, osm, canopy } = from
