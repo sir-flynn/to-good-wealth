@@ -37,10 +37,10 @@ func (g *Game) botWorks(p *Player) (Action, bool) {
 		}
 		cost := way.Cost + way.Cost*overrunExtra/100*way.Risk/100
 		gain := way.Adds*(left-wait) - cost
-		if !p.unaware && g.wouldWin(p, h.Quarter, way.Adds) {
+		if !p.unaware && g.winsWith(p, h, way.Adds) {
 			gain += g.state.Race.Worth.Quarter / rungPoints * p.Scale * botRungPaydays // or it would do whatever earns a little more first
 		}
-		if gain <= 0 && g.worthPoints(p, way.Cost, way.Adds, h.Quarter) {
+		if gain <= 0 && g.worthPointsWith(p, h, way.Cost, way.Adds) {
 			gain = 1
 		}
 		if gain > most {
@@ -93,7 +93,7 @@ func (g *Game) botMend(p *Player) Action {
 	}
 	cost := card.Repair.Costs[option]
 	has := p.empireToCome()
-	savesPoints := g.lastLap() && (rungsAt(has-loses) < rungsAt(has) || g.wouldLose(p, h.Quarter, loses))
+	savesPoints := g.lastLap() && (rungsAt(has-loses) < rungsAt(has) || g.wouldLose(p, h.Quarter, -h.countsMore(-loses)))
 	if cost > g.botSpare(p) || g.putsOffDream(p, cost) || loses*g.paydaysLeft(p) <= cost && !savesPoints {
 		option = mendLeave
 	}

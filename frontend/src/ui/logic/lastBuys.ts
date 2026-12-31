@@ -6,12 +6,12 @@ import { nextPart } from './landmarks'
 import { LOAN_STEP, monthlyPayment } from './loans'
 import { improveName } from './owning'
 import { dreamGap, dreamOf, hasEscaped } from './progress'
-import { quarterName, wouldTake } from './quarters'
+import { countsMore, quarterName, wouldTake } from './quarters'
 import { pointsForPay } from './race'
 import { scoreOf } from './standings'
 
 /** Something that cash can still pay for on a last turn. */
-export interface LastBuy { id: string; name: string; how: string; cost: number; /** To each payday or, in The Grind, off what goes out each month. */ adds: number; /** That it brings by itself, which is often nothing. */ points: number; /** Of those, what is theirs whatever else they buy. */ flat?: number; /** Where it stands. */ quarter?: QuarterId; /** The quarter it would win by itself. */ wins?: string }
+export interface LastBuy { id: string; name: string; how: string; cost: number; /** To each payday or, in The Grind, off what goes out each month. */ adds: number; /** That it brings by itself, which is often nothing. */ points: number; /** Of those, what is theirs whatever else they buy. */ flat?: number; /** Where it stands. */ quarter?: QuarterId; /** What it adds there, where that is less. */ there?: number; /** The quarter it would win by itself. */ wins?: string }
 
 export interface LastBuys {
   buys: LastBuy[]
@@ -36,7 +36,7 @@ export function lastBuys(state: GameState, me: Player): LastBuys | null {
   const has = pointsForPay(race, pays)
   const quartersWon = (chosen: Chosen[]) => {
     const adds = new Map<QuarterId, number>()
-    for (const { quarter, adds: more } of chosen) if (quarter) adds.set(quarter, (adds.get(quarter) ?? 0) + more)
+    for (const { quarter, adds: more, there = more } of chosen) if (quarter) adds.set(quarter, (adds.get(quarter) ?? 0) + there)
     return [...adds].filter(([quarter, more]) => wouldTake(state, me, quarter, more)).length
   }
   const brings = (chosen: Chosen[]): Brought => {
@@ -49,9 +49,10 @@ export function lastBuys(state: GameState, me: Player): LastBuys | null {
   const ways = me.holdings
     .flatMap((holding): LastBuy[] => {
       const way = cheapest(holding)
+      const there = countsMore(holding, way?.adds ?? 0)
       return way && way.adds > 0 && way.cost <= me.cash ? [{
-        id: holding.id, name: holding.name, how: improveName(holding), cost: way.cost, adds: way.adds, points: brings([{ ...way, quarter: holding.quarter }]).points,
-        quarter: holding.quarter, wins: wouldTake(state, me, holding.quarter, way.adds) ? quarterName(state, holding.quarter) : undefined,
+        id: holding.id, name: holding.name, how: improveName(holding), cost: way.cost, adds: way.adds, points: brings([{ ...way, quarter: holding.quarter, there }]).points,
+        quarter: holding.quarter, there, wins: wouldTake(state, me, holding.quarter, there) ? quarterName(state, holding.quarter) : undefined,
       }] : []
     })
   const buys = [...reserved(state, me, score.dreamWorth), ...parts, ...ways].sort((a, b) => b.points - a.points || b.adds / b.cost - a.adds / a.cost)
@@ -101,7 +102,7 @@ function enough(me: Player, { balance, payment }: { balance: number; payment: nu
   return null
 }
 
-type Chosen = Pick<LastBuy, 'adds' | 'flat' | 'quarter'>
+type Chosen = Pick<LastBuy, 'adds' | 'flat' | 'quarter' | 'there'>
 interface Brought { points: number; inQuarters: number }
 
 function bestOf(buys: LastBuy[], cash: number, brings: (chosen: LastBuy[]) => Brought): LastBuys['best'] {

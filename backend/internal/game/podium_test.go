@@ -44,8 +44,8 @@ func TestWorkThatIsPaidForCountsAsDone(t *testing.T) {
 	g, p := outThere(t, 2)
 	flat, cafe := p.own("flat"), p.own("cafe")
 	was, still := flat.Cashflow, cafe.Cashflow
-	flat.Works = &Works{Level: 1, Left: 2, adds: 7_800, paid: 31_200}
-	cafe.Works = &Works{Level: 1, Left: 1, adds: 9_000, paid: 40_000, Stopped: true, Cost: 10_000}
+	flat.Works = &Works{Level: 1, Left: 2, Adds: 7_800, paid: 31_200}
+	cafe.Works = &Works{Level: 1, Left: 1, Adds: 9_000, paid: 40_000, Stopped: true, Cost: 10_000}
 	g.state.Closing = &Closing{Left: 1}
 	g.finish()
 	equal(t, "done", p.own("flat").Cashflow, was+7_800)

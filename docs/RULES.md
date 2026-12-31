@@ -588,9 +588,10 @@ things there pay each payday (`strengths`, strongest first, without those whose 
 | A business made from fifteen minutes of fame | Where its owner is standing or, if it began in The Grind, like everything else from there |
 
 - **What counts** is what your things there pay each payday, with any work that has been paid for and has not stopped. A snag, a repair or damage counts for less until it is put right, and something that loses money takes away. Below nought is nought.
-- **What you brought from The Grind counts for what has become of it since.** What it already paid as it arrived (`arrived` on what you own) is left out of its quarter, so it starts at nothing and grows as you build it up. With all of it counted, the best paid jobs won twice as often as the worst: whoever
+- **What you brought from The Grind counts for what has become of it since.** What it already paid as it arrived (`arrived` on what you own) is left out of its quarter, so it starts at nothing and grows as you build it up. If it comes to pay less than it did, it counts for nothing, but it takes nothing away from what stands beside it as long as it still pays something. Otherwise a healthy hotel that had run down would hurt its owner, who would do better to sell it. With all of it counted, the best paid jobs won twice as often as the worst: whoever
   arrived with the most ran the most quarters without lifting a finger.
 - **Level** things leave the quarter with whoever ran it. If neither of them did, nobody runs it, and nobody runs one where nothing pays.
+- **The page says so where it matters**: on what you own, how much of what it pays counts there. Before work on it, how much of what that adds would count, and whether it would win the quarter. Before a sale, whether it would lose you one.
 - It is worked out again after every move and whenever somebody leaves, and the board is told (`quarter-taken`). There are no judging days. Missing turns or moving abroad changes nothing. Selling something, or a business closing, counts at once, and whatever somebody owned leaves with them.
 - **Each is worth 15 points**, or 10 at a table of five or six, where the end would otherwise be too much of a lottery (`race.worth.quarter`). It is fixed as the game starts, whoever leaves.
 - **Running one brings no points until the final count.** Until then `inHand` on each score says what those somebody runs would bring that day. It is never in a total, brings nobody nearer the flag and settles no tie.
@@ -610,6 +611,7 @@ Once everybody has had their last turn there is one more question for everybody 
 - **Saying nothing** (`done`, or running out of time) lets the rules choose by what everybody can see: the quarter it would win them by most or, if there is none, the one where their things pay most.
 - **Then the quarters are opened** one by one from the Harbour round, before anything else comes out. The strongest runs it and has its points. If the strongest are level, whichever of them ran it before the money came keeps it. If neither did, nobody has it.
   `result.quarters` has who ran each (`wasId`), who does now (`runnerId`), what everybody had there with how much of that was money, and the order after it.
+- Everybody has the time of one turn to answer, from the moment it is put, and nobody's begins again when somebody leaves. The page counts down to the first of those who are still at the table.
 - Whoever leaves before answering takes their money with them. Whoever is away is played for like a silent player.
 - **Bots** go only by what everybody can see. They draw one from the quarters they could lose and those they could win, and lean towards those of whoever is in front.
 - If everybody in a normal game puts their money against whoever is in front, that player seldom loses more than two quarters to it, and still wins 96, 84, 77 and 74% of the time with 2, 3, 4 and 6 players.
@@ -791,13 +793,13 @@ Selling, settling and walking away never count. Leaving The Grind multiplies the
 **The last choice**: after the final card, anybody who owns something says what becomes of it with `lastChoice`: keep it running (0), hand it on (1) or give it away (2). It changes no
 points, and settles what is said about them afterwards. Saying nothing keeps it running. Bots go by the public figure they are.
 
-**The final count**: the server settles everything at once, so nothing waits for a browser. Anybody whose things cover what they spend leaves The Grind, since they have no other turn to do it on. Work that has been paid for counts as finished, unless it had stopped for want of money. Open lawsuits are heard. Then whatever was kept back comes out, one
+**The final count**: the server settles everything at once, so nothing waits for a browser. Anybody whose things cover what they spend leaves The Grind, since they have no other turn to do it on. Work that has been paid for counts as finished, unless it had stopped for want of money. Then comes the one question that is left (see The last money), and once everybody has answered it, open lawsuits are heard and the quarters are opened. Last of all, whatever was kept back comes out, one
 thing at a time. `result` holds the winners, the scores, everybody's place with the source of points that did most for them (`places`: where they were furthest above the table's average, or else their biggest), the order before any secret came out
 (`before`), what settled it (`decided`), each loose end with what it cost (`points`) and any new order after it (`order`), and three true lines about each player ten years on, with one kind line for whoever
 had left.
 - **Best moments** (`places[].moments`): up to four things from each player's game that everybody saw at the time, in the order they came. Coming back from a loss, reaching the flag first, climbing back from far behind, the dream, leaving The Grind, winning in court,
   the dearest thing bought, floating a business and the best payday. Nothing private is among them. Climbing back means finishing first after being 15 points or more behind, or two places higher than their lowest.
-- **How it is shown**: the last day, the cases that were still open, the count as it stood before any secret, each secret with what it cost and who that puts in front, whoever had left, and then the podium from the last place to the first, with
+- **How it is shown**: the last day, the cases that were still open, the quarters one by one with everybody's last money, the count as it stood before any secret, each secret with what it cost and who that puts in front, whoever had left, and then the podium from the last place to the first, with
   each player's story. It takes 45 to 90 seconds, and anybody may skip it (`watched`). A rematch or playing on waits until everybody connected has seen it, or for 90 seconds. The podium can be seen again at any time while the table plays on.
 
 Level totals go to whoever has their dream, then the earlier dream, then whoever's things pay more, then the most cash, with what is set aside for tax or put down on a dream. If they are still level, they share the place.

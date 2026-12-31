@@ -25,7 +25,7 @@ func (g *Game) botAffairs(p *Player, card *Card) (Action, bool) {
 	case card.Sayso:
 		return g.botBigDeal(p, card), true
 	case card.Kind == kindCompany:
-		if g.mayAccept(p, card, 0) == nil && (card.Effect == effectFloat || g.paysBack(p, card.Cost, card.Cashflow) || g.worthPoints(p, card.Cost, card.Cashflow, p.quarterWith(card.HoldingID))) {
+		if g.mayAccept(p, card, 0) == nil && (card.Effect == effectFloat || g.paysBack(p, card.Cost, card.Cashflow) || g.worthPointsWith(p, p.holding(card.HoldingID), card.Cost, card.Cashflow)) {
 			return Action{Type: "buy"}, true
 		}
 		return Action{Type: "done"}, true

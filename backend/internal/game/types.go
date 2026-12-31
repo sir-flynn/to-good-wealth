@@ -77,7 +77,7 @@ type Holding struct {
 	Space   *int     `json:"space,omitempty"`   // of a hotel, on the outer ring
 	Level   int      `json:"level,omitempty"`   // 0 as found, 1 done up, 2 extended
 	RunDown bool     `json:"runDown,omitempty"`
-	Arrived int      `json:"arrived,omitempty"` // what it paid as it came out of The Grind, which does not count in its quarter
+	Arrived int      `json:"arrived,omitempty"` // what it paid as it came out of The Grind, which does not count in its quarter. See countsAt
 	Snag    string   `json:"snag,omitempty"`    // what turned out to be wrong with it, until it is mended
 	Works   *Works   `json:"works,omitempty"`
 	Garden  []string `json:"garden,omitempty"` // ornaments given to its owner, by id
@@ -112,9 +112,10 @@ type Works struct {
 	Left    int  `json:"left"`           // paydays to go
 	Cost    int  `json:"cost,omitempty"` // still needed to finish, once they have stopped
 	Stopped bool `json:"stopped,omitempty"`
+	Adds    int  `json:"adds,omitempty"` // to each payday, once it is done
 
-	paid, adds, risk int  // as they were when the work began
-	looked           bool // the builders have found whatever there was to find
+	paid, risk int  // as they were when the work began
+	looked     bool // the builders have found whatever there was to find
 }
 
 // Way is one way of doing something up or making a business grow, with what it would do.

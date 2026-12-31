@@ -95,7 +95,7 @@ func (g *Game) waysFor(p *Player, h *Holding) []Way {
 	case h.raised && !h.onlyToPutRight():
 		return nil
 	case h.Works != nil:
-		return []Way{{Cost: h.Works.Cost, Adds: h.Works.adds}}
+		return []Way{{Cost: h.Works.Cost, Adds: h.Works.Adds}}
 	case h.onlyToPutRight():
 		return g.waysToPutRight(h)
 	case h.Kind == kindBusiness:

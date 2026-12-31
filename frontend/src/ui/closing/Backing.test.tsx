@@ -8,7 +8,7 @@ import { callFor } from '../logic/call'
 import { cardMoves } from '../logic/cardMoves'
 import { lastTurn, turnsLeft } from '../logic/closing'
 import { quarters } from '../logic/testEmpire'
-import { card, player, race, score, state } from '../logic/testState'
+import { card, holding, player, race, score, state } from '../logic/testState'
 import { RaceLine } from '../race/RaceLine'
 import { LastMoney } from './Backing'
 
@@ -34,6 +34,17 @@ it('shows what the money counts as, and what it would come to in each of the fou
     'The Old Town. Nobody runs it. You: £200,000 with your money.',
     'What becomes of all you built changes nothing here.',
   ]) expect(said).toContain(part)
+})
+
+it('takes off what their things there lose, as the count will', () => {
+  const losing = (cashflow: number, arrived?: number) => ({ ...me, holdings: [holding({ quarter: 4, cashflow, arrived })] })
+  const said = (who: Player, backing = has) => words(page(backing, {}, who))
+  expect(said(losing(-40_000), { amount: 1_000_000, strength: 100_000 })).toContain('The Old Town. Nobody runs it. You: £60,000 with your money, as your things there lose £40,000.')
+  expect(said(losing(-240_000))).toContain('You: £0 with your money, as your things there lose £240,000.')
+  const fallen = said(losing(300_000, 400_000))
+  expect(fallen).toContain('The Old Town. Nobody runs it. You: £200,000 with your money.')
+  expect(fallen).toContain('counts only for what you have added to it since')
+  expect(said(me)).not.toContain('out of The Grind')
 })
 
 it('gives everybody the four answers whoever has the turn, and never one that would be taken for silence', () => {

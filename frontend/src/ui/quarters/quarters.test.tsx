@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it, vi } from 'vitest'
 import type { Card, GameState, Happening, Player } from '../../net/protocol'
 import { CardStage } from '../card/CardStage'
-import { aboutOwned } from '../logic/owning'
+import { aboutOwned, saleFacts } from '../logic/owning'
 import { paysThere, quarterAt, standsWords, takenFrom, takenWords, wouldTake } from '../logic/quarters'
 import { quarter, quarters } from '../logic/testEmpire'
 import { card, holding, player, race, score, state } from '../logic/testState'
@@ -44,7 +44,9 @@ it('leaves out what something already paid as it came out of The Grind', () => {
   expect(paysThere(table(), grown, 4)).toBe(0)
   expect(wouldTake(table(), grown, 4, 1)).toBe(true)
   const spoiled = { ...me, holdings: [holding({ quarter: 4, cashflow: 60_000, arrived: 90_000 })] }
-  expect(paysThere(table(), spoiled, 4)).toBe(-30_000)
+  expect(paysThere(table(), spoiled, 4)).toBe(0) // it still pays, so it takes nothing away
+  const losing = { ...me, holdings: [holding({ quarter: 4, cashflow: -10_000, arrived: 90_000 })] }
+  expect(paysThere(table(), losing, 4)).toBe(-10_000)
 })
 
 it('says before a big deal is bought what each of its two quarters would come to', () => {
@@ -79,6 +81,36 @@ it('says of what somebody owns where it stands, and what doing it up would win',
   const sheet = (thing: typeof shop) => words(<HoldingSheet holding={thing} state={table({ phase: 'roll' })} me={me} busy={false} onClose={() => {}} onImprove={() => {}} onSell={() => {}} />)
   expect(sheet(shop)).toContain('This would give you the Harbour.')
   expect(sheet({ ...shop, quarter: 2 })).not.toContain('This would give you')
+})
+
+it('says what of it counts, for something that came out of The Grind', () => {
+  const hotel = holding({ kind: 'hotel', name: 'The Grand', quarter: 4, cashflow: 300_000, arrived: 400_000, runDown: true, ways: [{ cost: 90_000, adds: 100_000, risk: 0 }] })
+  const owner = { ...me, holdings: [hotel] }
+  const now = table({ phase: 'roll' }, owner)
+  const sheet = (thing: typeof hotel) => words(<HoldingSheet holding={thing} state={now} me={{ ...me, holdings: [thing] }} busy={false} onClose={() => {}} onImprove={() => {}} onSell={() => {}} />)
+  expect(sheet(hotel)).toContain('in the Old Town, where none of it counts yet.')
+  expect(sheet(hotel)).toContain('It already paid £400,000 as you brought it out of The Grind. For the quarter only what it pays above that counts.')
+  expect(sheet(hotel)).toContain('None of that counts for its quarter.')
+  expect(sheet(hotel)).not.toContain('This would give you')
+  const better = sheet({ ...hotel, cashflow: 420_000 })
+  expect(better).toContain('where £20,000 of it counts.')
+  expect(better).toContain('This would give you the Old Town.')
+  expect(sheet({ ...hotel, cashflow: 320_000 })).toContain('Only £20,000 of that counts for its quarter.')
+  expect(sheet({ ...hotel, arrived: undefined })).not.toMatch(/The Grind|counts/)
+  expect(words(<RaceDialog state={now} me={owner} onClose={() => {}} />)).toContain('The Old Town Nobody runs it. What you have there does not count for anything yet.')
+})
+
+it('warns that a sale would lose a quarter, and only then', () => {
+  const shop = (cashflow: number, patch: Partial<ReturnType<typeof holding>> = {}) => holding({ kind: 'business', quarter: 2, cashflow, quick: 1000, ...patch })
+  const said = (thing: ReturnType<typeof holding>, patch: Partial<GameState> = {}) => saleFacts(table(patch), me, thing).join(' ')
+  expect(said(shop(80_000))).toContain('You would no longer run the Market.')
+  expect(said(shop(30_000))).not.toContain('no longer run')
+  const pressed = { quarters: [quarter(2, { me: 80_000, bea: 60_000 })] }
+  expect(said(shop(20_000), pressed)).not.toContain('no longer run') // level is enough to keep it
+  expect(said(shop(20_001), pressed)).toContain('no longer run')
+  expect(said(shop(20_000, { works: { level: 1, started: 1, left: 1, adds: 5000 } }), pressed)).toContain('no longer run')
+  expect(said(shop(400_000, { arrived: 400_000 }))).not.toContain('no longer run')
+  expect(said(shop(90_000, { quarter: 1 }))).not.toContain('no longer run') // it is Bea's
 })
 
 it('shows in the race who runs what, and what is in hand apart from every total', () => {

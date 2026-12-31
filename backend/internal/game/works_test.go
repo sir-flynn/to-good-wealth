@@ -47,7 +47,7 @@ func checkWorks(t *testing.T, g *Game, p *Player) {
 			t.Fatalf("%s has something in an impossible state: %+v", p.ID, h)
 		}
 		if w := h.Works; w != nil {
-			if w.Level < h.Level || w.Left < 1 || w.Left > worksPaydays || w.Stopped != (w.Cost > 0) || w.adds <= 0 {
+			if w.Level < h.Level || w.Left < 1 || w.Left > worksPaydays || w.Stopped != (w.Cost > 0) || w.Adds <= 0 {
 				t.Fatalf("%s has impossible builders: %+v", p.ID, w)
 			}
 			if !w.Stopped {

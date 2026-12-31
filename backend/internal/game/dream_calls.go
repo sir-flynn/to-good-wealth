@@ -78,6 +78,7 @@ func (g *Game) dreamDeal(p *Player, i int) bool {
 	card := d.card(p.DreamLife.line(i))
 	card.reprice(tens(card.Price * (100 - int(e.Percent)) / 100))
 	card.Approach.Check = &Finding{Clean: true, Title: "It has been looked over", Body: "Somebody you trust has been through it from top to bottom. There is no snag."}
+	card.Quarters = g.quartersFrom(p)
 	g.show(p, card)
 	return true
 }

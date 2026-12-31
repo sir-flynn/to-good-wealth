@@ -124,7 +124,35 @@ func TestOnlyWhatBecomesOfThingsOutHereCounts(t *testing.T) {
 	cafe.Cashflow += 40_000
 	equal(t, "what it has gained since", g.strengthIn(p, cafe.Quarter), 40_000)
 	cafe.Cashflow -= 70_000
-	equal(t, "what it has lost since takes away", p.paysIn(cafe.Quarter), -30_000)
+	equal(t, "one that pays less than it did still takes nothing away", p.paysIn(cafe.Quarter), 0)
+	thingIn(p, cafe.Quarter, 25_000)
+	cafe = p.holding("cafe")
+	equal(t, "nor from what stands beside it", p.paysIn(cafe.Quarter), 25_000)
+	before := g.strengthIn(p, cafe.Quarter)
+	kept := p.Holdings
+	p.Holdings = slices.DeleteFunc(slices.Clone(kept), func(h Holding) bool { return h.ID == "cafe" })
+	equal(t, "so selling it wins nothing", g.strengthIn(p, cafe.Quarter), before)
+	p.Holdings = kept
+	cafe.Cashflow = -10_000
+	equal(t, "but one that loses money does", p.paysIn(cafe.Quarter), 15_000)
+}
+
+func TestPuttingRightWhatCameFromTheGrindCountsOnlyAboveWhatItPaid(t *testing.T) {
+	g, ps := quartered(t, 2)
+	bot, rival := ps[0], ps[1]
+	thingIn(rival, 1, 50_000)
+	h := thingIn(bot, 1, 400_000)
+	h.Arrived = 400_000
+	h.spoil(100_000, 0)
+	g.takeStock(bot.ID)
+	equal(t, "as it is", h.counts(), 0)
+	equal(t, "put right", h.countsMore(100_000), 0)
+	equal(t, "and done up", h.countsMore(140_000), 40_000)
+	equal(t, "which wins nothing", g.winsWith(bot, h, 140_000), false)
+	equal(t, "until it is enough", g.winsWith(bot, h, 160_000), true)
+	equal(t, "for something nobody owns", g.winsWith(bot, nil, 160_000), false)
+	needs := quarterNeeds{g.needsToWin(bot, 1)}
+	equal(t, "nor on a last turn", needs.won([quarterCount]int{h.countsMore(140_000)}), 0)
 }
 
 func TestQuartersAreWorthLessAtACrowdedTable(t *testing.T) {
@@ -232,7 +260,7 @@ func TestStrengthIsWhatThingsPay(t *testing.T) {
 	thingIn(p, 3, 400_000)
 	h := thingIn(p, 2, 50_000)
 	equal(t, "both of them", g.strengthIn(p, 2), 120_000)
-	h.Works = &Works{Level: 1, Left: 2, adds: 15_000}
+	h.Works = &Works{Level: 1, Left: 2, Adds: 15_000}
 	equal(t, "with work that has been paid for", g.strengthIn(p, 2), 135_000)
 	h.Works.Stopped = true
 	equal(t, "but not once it has stopped", g.strengthIn(p, 2), 120_000)

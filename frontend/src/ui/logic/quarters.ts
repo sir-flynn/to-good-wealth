@@ -1,4 +1,4 @@
-import type { GameState, Happening, Player, Quarter, QuarterId } from '../../net/protocol'
+import type { GameState, Happening, Holding, Player, Quarter, QuarterId } from '../../net/protocol'
 import { money } from '../../net/money'
 import { inSentence } from './craze'
 import { listOf } from './words'
@@ -17,11 +17,24 @@ export function quarterAt({ quarters = [], outer }: Pick<GameState, 'quarters' |
   return quarters[Math.floor((space * quarters.length) / Math.max(1, outer.length))]?.id
 }
 
-/** What somebody's things there pay each payday, without what they already paid in The Grind. The server lists only what is above nought, so things that lose more than they bring are added up here. */
+type Counted = Pick<Holding, 'cashflow' | 'arrived' | 'works'>
+
+/** What something would count for in its quarter if it paid this much. What it already paid in The Grind is left out, but only something that loses money takes away. The server counts the same way. */
+const countsAt = ({ arrived = 0 }: Counted, pays: number) => pays - Math.min(arrived, Math.max(0, pays))
+
+const toCome = ({ cashflow, works }: Counted) => cashflow + (works && !works.stopped ? works.adds ?? 0 : 0)
+
+/** What something counts for in its quarter as it is, with work that has been paid for. */
+export const countsThere = (holding: Counted): number => countsAt(holding, toCome(holding))
+
+/** What paying so much more would add to that. */
+export const countsMore = (holding: Counted, adds: number): number => countsAt(holding, toCome(holding) + adds) - countsThere(holding)
+
+/** What somebody's things there count for each payday. The server lists only what is above nought, so things that lose more than they bring are added up here. */
 export function paysThere(state: Ring, { id, holdings }: Pick<Player, 'id' | 'holdings'>, quarter: QuarterId): number {
   const counted = quarterCalled(state, quarter)?.strengths.find(({ playerId }) => playerId === id)
   if (counted) return counted.pays
-  return Math.min(0, holdings.filter((holding) => holding.quarter === quarter).reduce((sum, { cashflow, arrived = 0 }) => sum + cashflow - arrived, 0))
+  return Math.min(0, holdings.filter((holding) => holding.quarter === quarter).reduce((sum, holding) => sum + countsThere(holding), 0))
 }
 
 const mostOfOthers = ({ strengths }: Quarter, id: string) => strengths.filter(({ playerId }) => playerId !== id).reduce((most, { pays }) => Math.max(most, pays), 0)
@@ -31,6 +44,14 @@ export function wouldTake(state: Ring, player: Player, id: QuarterId | undefined
   const quarter = quarterCalled(state, id)
   if (!quarter || quarter.runnerId === player.id || adds <= 0) return false
   return paysThere(state, player, quarter.id) + adds > mostOfOthers(quarter, player.id)
+}
+
+/** The quarter that somebody who runs it would lose by parting with one of their things, or nothing. Being level is enough to keep it, as long as anything there pays. */
+export function losesWords(state: Ring, player: Player, holding: Holding): string | null {
+  const quarter = quarterCalled(state, holding.quarter)
+  if (!quarter || quarter.runnerId !== player.id) return null
+  const left = paysThere(state, player, quarter.id) - countsThere(holding)
+  return left <= 0 || left < mostOfOthers(quarter, player.id) ? `You would no longer run ${quarterName(state, quarter.id)}.` : null
 }
 
 /** The quarter that something would win for them, in words of its own, or nothing. */
@@ -49,13 +70,13 @@ export function runnerWords(state: Table, { runnerId, strengths }: Quarter, myId
 }
 
 /** How somebody else at the table stands beside whoever runs it: this player or, where that is them, whoever comes next. */
-export function besideWords(state: Table, { runnerId, strengths }: Quarter, me: Pick<Player, 'id'>): string {
+export function besideWords(state: Table, { id, runnerId, strengths }: Quarter, me: Pick<Player, 'id' | 'holdings'>): string {
   if (runnerId === me.id) {
     const next = strengths.find(({ playerId }) => playerId !== me.id)
     return next ? `Next is ${nameOf(state, next.playerId)}, ${money(next.pays)}.` : 'Nobody else has anything there that pays.'
   }
   const mine = strengths.find(({ playerId }) => playerId === me.id)
-  if (!mine) return 'You have nothing there that pays.'
+  if (!mine) return me.holdings.some(({ quarter, cashflow }) => quarter === id && cashflow > 0) ? 'What you have there does not count for anything yet.' : 'You have nothing there that pays.'
   return runnerId ? `You: ${money(mine.pays)}.` : ''
 }
 
