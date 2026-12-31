@@ -33,9 +33,9 @@ export function Doors() {
 
 function HouseDoor() {
   const looking = useBoard(s => s.house)
-  const [x, y, z] = HOUSE_POSITION
+  const [x, y, z] = HOUSE_POSITION // its name goes to the right, clear of the corner of the page
   return (
-    <Door at={HOUSE_POSITION} scale={HOUSE_SCALE} title="The house" labelAt={[x, y + 2.9 * HOUSE_SCALE, z + HOUSE.middle[2] * HOUSE_SCALE]} looking={looking} onPress={() => lookAt('house')}>
+    <Door at={HOUSE_POSITION} scale={HOUSE_SCALE} title="The house" labelAt={[x + 3.6, y + 2.3, z - 2]} looking={looking} onPress={() => lookAt('house')}>
       <Box {...HOUSE} />
     </Door>
   )

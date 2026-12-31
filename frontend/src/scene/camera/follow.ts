@@ -4,7 +4,7 @@ import { director, type Visit } from './director'
 import type { View } from './framing'
 
 /** How much of the board stays in view to each side of a piece on its way, and how high up it is seen from. */
-const REACH = 3
+const REACH = 3.6
 const UP = (27 * Math.PI) / 180
 /** Radians that the camera goes round towards the side the piece is on, and how far off that side is. */
 const ROUND = 0.3

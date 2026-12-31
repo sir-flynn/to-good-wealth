@@ -1,6 +1,7 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useId } from 'react'
 import { Vector3 } from 'three'
+import { director } from '../camera/director'
 import type { Vec3 } from '../layout'
 import { dropLabel, labelElements, useLabels } from './anchors'
 
@@ -30,7 +31,9 @@ export function Label({ at: [x, y, z], title, more = null, lit = false }: Props)
     const left = Math.min(width - half, Math.max(half, ((point.x + 1) / 2) * width))
     const top = Math.max(element.offsetHeight + above, ((1 - point.y) / 2) * height)
     element.style.transform = `translate(${left.toFixed(1)}px, ${top.toFixed(1)}px) translate(-50%, -100%)`
-    element.style.visibility = point.z < 1 ? 'visible' : 'hidden'
+    // the camera goes along with a piece for a moment only, so what it leaves behind is not told of at the edge
+    const behind = director.visit?.subject.kind === 'piece' && Math.max(Math.abs(point.x), Math.abs(point.y)) > 1
+    element.style.visibility = point.z < 1 && !behind ? 'visible' : 'hidden'
   }, AFTER_CAMERA)
 
   return null
