@@ -3,7 +3,7 @@
 // plays every round of a short game, in place of one that starts at the way out of The Grind. SMOKE_STARTS=200 plays no game, and only sees the
 // sound start that many times on each screen, SMOKE_ABREAST of them side by side.
 import assert from 'node:assert/strict'
-import { spawn } from 'node:child_process'
+import { execFileSync } from 'node:child_process'
 import { chosenBrowser, launch } from './browsers.mjs'
 import { lifeline } from './lifeline.mjs'
 import { button, isTheirMove, PATIENCE, PRESS_PATIENCE, see, sitDown, takePicture, takeTurn, tellWhatWasSeen } from './player.mjs'
@@ -22,7 +22,7 @@ const SHEETS = [['Money', /Money and loans|^£/], ['Shares', /Stock market/], ['
 const GAMES_A_SERVER = 5 // that one address may have open
 const FEWEST_COLOURS = 60 // of the 32,768 that are told apart
 const OFFLINE = /WebSocket|wss?:\/\/|^Failed to load resource/ // what browsers say of a line that has gone
-const engine = chosenBrowser()
+const engine = process.env.CI ? 'webkit' : chosenBrowser()
 
 /** Notes every sound desk that the page makes, and in `soundStory` whatever was asked of it, on which event, and what came of it. */
 function watchSound() {
@@ -325,16 +325,18 @@ async function remedies(page) {
 async function trial(openServer) {
   const end = Date.now() + Number(process.env.TRIAL_MINUTES ?? 21) * 60_000
   const count = {}
-  const busy = engine === 'chromium' ? Array.from({ length: 10 }, () => spawn('node', ['-e', 'for (;;) {}'])) : []
   const round = async (which) => {
     const server = await openServer()
     const own = await launch(engine)
     try {
-      if (engine !== 'chromium') await play(own, server.url, 'laptop').catch((error) => console.error(`GAME ${which} ${error.message.slice(0, 200)}`))
-      for (const screen of engine === 'chromium' ? ['laptop'] : ['upright', 'sideways']) {
+      await play(own, server.url, 'laptop').catch((error) => console.error(`GAME ${which} ${error.message.slice(0, 200)}`))
+      for (const screen of ['upright', 'sideways']) {
         count[screen] ??= { good: 0, bad: 0 }
         const ada = await sitAt(own, screen)
-        await begin(ada, server.url, screen, (what) => takePicture(ada, `${engine} ${screen} ${what}`)).then(() => count[screen].good++, async (error) => {
+        await begin(ada, server.url, screen, (what) => takePicture(ada, `${engine} ${screen} ${what}`)).then(async () => {
+          count[screen].good++
+          console.log(`${screen} ${which} GOOD ${(await ada.page.evaluate(() => window.soundStory())).join(' / ')}`)
+        }, async (error) => {
           count[screen].bad++
           console.error(`${engine}, ${screen}, round ${which}, BAD: ${error.message}\nREMEDIES\n${await remedies(ada.page).catch((e) => e.message)}`)
         })
@@ -346,8 +348,7 @@ async function trial(openServer) {
     }
   }
   let which = 0
-  await Promise.all([1, 2, 3].map(async () => { while (Date.now() < end) await round(++which).catch((error) => console.error(`ROUND ${error.message}`)) }))
-  for (const each of busy) each.kill()
+  await Promise.all([1].map(async () => { while (Date.now() < end) await round(++which).catch((error) => console.error(`ROUND ${error.message}`)) }))
   console.log(`${engine} TRIAL ${JSON.stringify(count)}`)
 }
 
@@ -360,6 +361,7 @@ try {
   const built = buildPage(work.path)
   const openServer = () => startServer({ page: built, work: work.path, tags: FULL ? '' : 'smoke' })
   if (!STARTS) server = await openServer()
+  if (process.env.CI) execFileSync('npx', ['playwright', 'install', '--with-deps', 'webkit'], { stdio: 'inherit' })
   if (process.env.CI || process.env.TRIAL_MINUTES) { await trial(openServer); process.exit(0) }
   browser = await launch(engine)
   console.log(`In ${engine} ${browser.version()}`)
