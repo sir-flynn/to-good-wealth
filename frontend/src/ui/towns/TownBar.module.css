@@ -28,9 +28,13 @@
   margin-inline: auto;
 }
 
+/* Clear of the column, which takes as much as scene/camera/insets.ts says. */
 .landscape {
+  right: calc(min(340px, 45vw) + 12px);
   bottom: calc(12px + var(--safe-bottom));
   left: calc(12px + var(--safe-left));
+  flex-wrap: wrap;
+  width: fit-content;
 }
 
 .portrait {
