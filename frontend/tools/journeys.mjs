@@ -119,7 +119,7 @@ const somewhereToGo = (person) => until(() => person.page.evaluate(() => documen
 /** How long the page takes to do something by its own clock, which stands still while a slow picture is drawn. */
 async function timed({ page }, act, isDone) {
   const { clock } = page
-  await clock.pauseAt(await page.evaluate(() => Date.now() + 50))
+  await clock.pauseAt(await page.evaluate(() => Date.now() + 3000)) // well ahead, since a busy machine may be slow to stop it
   const from = await page.evaluate(() => performance.now())
   await act()
   for (let step = 0; !(await isDone()); step++) {
