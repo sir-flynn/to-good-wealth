@@ -9,7 +9,7 @@ import { calm, gradeNear, ground, saltIn, spareLamps } from './grade.mjs'
 import { listFaults, mapsFor, readSites } from './list.mjs'
 import { pictureYear } from './levels.mjs'
 import { HOSTS, bringLarge, get } from './net.mjs'
-import { heightOf, sortOut, trimmed } from './osm.mjs'
+import { heightOf, offered, sortOut, trimmed } from './osm.mjs'
 import { crownsIn, gridLines, groundAbout, inside, makeSite } from './site.mjs'
 import { APPROVED } from '../sources.mjs'
 import { open } from '../../../src/world/maps/pack.ts'
@@ -100,6 +100,13 @@ it('keeps no names, addresses or notes from OpenStreetMap', () => {
   expect(heightOf(buildings[0].tags)).toMatchObject({ ridge: 9, guess: 0 })
   expect(heightOf({ building: 'yes', 'building:levels': '4' }).ridge).toBeCloseTo(13)
   expect(heightOf({ building: 'church' })).toMatchObject({ ridge: 14, guess: 1 })
+})
+
+it('offers what a map was drawn from, less what stands by a private home', () => {
+  const thing = (id, lat) => ({ id, tags: { building: 'yes' }, line: [[lat, 1], [lat, 1.1]] })
+  const { features, attribution } = offered({ read: '2026-12-30', things: [thing('way/1', 0), thing('way/2', 5)] }, (lat) => lat > 1)
+  expect(features).toEqual([{ type: 'Feature', id: 'way/2', properties: { building: 'yes' }, geometry: { type: 'LineString', coordinates: [[1, 5], [1.1, 5]] } }])
+  expect(attribution).toContain('OpenStreetMap')
 })
 
 it('joins the ways of a lake into one ring with its island', () => {

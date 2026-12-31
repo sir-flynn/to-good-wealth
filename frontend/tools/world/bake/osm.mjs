@@ -128,3 +128,14 @@ export function heightOf(tags, usual = 7) {
   const pitched = tags['roof:shape'] ? !FLAT.test(tags['roof:shape']) : ridge < 12
   return { ridge, eaves: pitched ? ridge * 0.68 : ridge, guess: known ? 0 : 1 }
 }
+
+/** What a nearest map was drawn from, for anybody who asks, as OpenStreetMap's licence says. The things near a private home are left out, as they are on the map. */
+export function offered({ read, things }, clear = () => true) {
+  const at = ([lat, lng]) => [Number(lng.toFixed(6)), Number(lat.toFixed(6))]
+  const shape = ({ line, rings }) => {
+    if (rings) return { type: 'MultiLineString', coordinates: rings.map(({ ring }) => ring.map(at)) }
+    return line.length > 1 ? { type: 'LineString', coordinates: line.map(at) } : { type: 'Point', coordinates: at(line[0]) }
+  }
+  const kept = things.filter(({ line, rings }) => (line ?? rings.flatMap(({ ring }) => ring)).every(([lat, lng]) => clear(lat, lng)))
+  return { type: 'FeatureCollection', attribution: 'Map data © OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright', read, features: kept.filter(({ line, rings }) => line?.length || rings?.length).map((thing) => ({ type: 'Feature', id: thing.id, properties: thing.tags, geometry: shape(thing) })) }
+}

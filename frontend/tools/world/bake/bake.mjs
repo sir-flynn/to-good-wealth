@@ -7,12 +7,16 @@
 //   node tools/world/bake/bake.mjs make --to <folder> [site ...]     makes maps and site packs from what was gathered
 //   node tools/world/bake/bake.mjs archive --to <folder> --name world-<region>-<n>.tar [site ...]
 // `--also` is a folder of tiles to read from first, `--hidden` the private list, `--standing` a folder of finished maps to build on.
-import { readFileSync, readdirSync } from 'node:fs'
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { open } from '../../../src/world/maps/pack.ts'
 import { APPROVED } from '../sources.mjs'
 import { named, writeArchive } from '../pack.mjs'
+import { gzipSync } from 'node:zlib'
+import { fromEarth } from '../../../src/world/maps/where.ts'
+import { HUSH } from './closest.mjs'
+import { offered } from './osm.mjs'
 import { pinFaults } from './faults.mjs'
 import { gather } from './gather.mjs'
 import { listFaults, mapsFor, pins, readHidden, readSites, writeSites } from './list.mjs'
@@ -160,7 +164,7 @@ function missing() {
   throw new Error('is not gathered yet')
 }
 
-function archive() {
+async function archive() {
   const shelf = shelfOf()
   const today = new Date().toISOString().slice(0, 10)
   const files = [...mapsOf(chosen).flatMap(({ id }) => [`${id}-fine`, `${id}-light`]), ...chosen.map(({ id }) => `${id}-site`)].map((what_) => {
@@ -169,6 +173,10 @@ function archive() {
     return named(file)
   })
   const { name, bytes, sha256 } = writeArchive({ name: values.name ?? stop('Say which with --name'), files, folder: shelf.root, read: { all: today } })
+  const homes = list.sites.filter(({ home }) => home)
+  const drawnFrom = {}
+  for (const map of mapsOf(chosen).filter(({ level, plain }) => level === 6 && !plain)) drawnFrom[map.id] = offered(await shelf.words(map.id, 'osm', missing), (lat, lng) => homes.every((home) => Math.hypot(...fromEarth(home, lat, lng)) >= HUSH))
+  writeFileSync(join(shelf.root, name.replace(/\.tar$/, '-openstreetmap.json.gz')), gzipSync(JSON.stringify(drawnFrom)))
   console.log(`${name}: ${files.length} files, ${bytes} bytes, ${sha256}`)
 }
 
