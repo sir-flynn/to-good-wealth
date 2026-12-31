@@ -95,6 +95,7 @@ func figures(games []raced, length string) []figure {
 	seats, after, rest, jobs, wants := map[int]*winShare{}, map[int]*winShare{}, map[int]*winShare{}, map[string]*winShare{}, map[terms]*winShare{}
 	frontLost, revealed, asked, taken, reopened, built, finished := 0, 0, 0, 0, 0, 0, map[string]int{}
 	helped, living := map[bool][]int{}, map[bool]*winShare{}
+	alike := map[string]map[bool][]int{} // the same by job
 	for _, g := range games {
 		if g.over {
 			ended++
@@ -173,6 +174,10 @@ func figures(games []raced, length string) []figure {
 					dividends++
 				}
 				helped[r.seconds > 0] = append(helped[r.seconds > 0], r.firstPayday)
+				if alike[r.job] == nil {
+					alike[r.job] = map[bool][]int{}
+				}
+				alike[r.job][r.seconds > 0] = append(alike[r.job][r.seconds > 0], r.firstPayday)
 			}
 			if r.total == 0 {
 				nought++
@@ -263,6 +268,14 @@ func figures(games []raced, length string) []figure {
 	fair("F20 by what the dream asks", tr, tb, tw, tn)
 	with, without := quantile(helped[true], 50), quantile(helped[false], 50)
 	note("F21 first payday outside after second turns", float64(with)/float64(max(1, without)), float64(with) < 1.25*float64(without), "under 1.25x the others'", "%.2fx (%s against %s, %d players)", float64(with)/float64(max(1, without)), pounds(with), pounds(without), len(helped[true]))
+	ratio, of := 0.0, 0
+	for _, a := range alike {
+		if n := len(a[true]); n > 0 && len(a[false]) > 0 {
+			ratio, of = ratio+float64(n*quantile(a[true], 50))/float64(max(1, quantile(a[false], 50))), of+n
+		}
+	}
+	ratio /= float64(max(1, of))
+	note("F21 the same, against others with the same job", ratio, true, "to report", "%.2fx", ratio)
 	note("F24 the event arrives before the end", outOf(events, ended), outOf(events, ended) >= 80, "at least 80%", "%.1f%%", outOf(events, ended))
 	if living[true] == nil {
 		living[true] = &winShare{}

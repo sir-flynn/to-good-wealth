@@ -32,8 +32,8 @@ func TestSecretsComeOutOneAtATime(t *testing.T) {
 	equal(t, "before any of it", slices.Equal(r.Before, []string{a.ID, b.ID}), true)
 	equal(t, "one line each", len(r.Loose), 2)
 	small, big := r.Loose[0], r.Loose[1]
-	equal(t, "what the first cost", small.Points, -5)
-	equal(t, "and the second", big.Points, -5)
+	equal(t, "what the first cost", small.Points, -1)
+	equal(t, "and the second", big.Points, -9)
 	equal(t, "the first changed places", slices.Equal(small.Order, []string{b.ID, a.ID}), true)
 	equal(t, "the second did not", len(big.Order), 0)
 	equal(t, "who won", g.state.WinnerID, b.ID)

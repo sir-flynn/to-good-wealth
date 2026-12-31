@@ -373,7 +373,7 @@ func TestTheQuartersAddUp(t *testing.T) {
 	for _, o := range g.state.Result.Quarters {
 		equal(t, "everybody in order after each", len(o.Order), 3)
 		if o.RunnerID != "" {
-			before[o.RunnerID] += 15
+			before[o.RunnerID] += worth(3, raceNormal).Quarter
 		}
 	}
 	for _, s := range g.state.Result.Scores {

@@ -1,8 +1,12 @@
 package game
 
-import "slices"
+import (
+	"fmt"
+	"slices"
+)
 
-// lapRounds is the last lap: the round in which it is called, and one more turn each.
+// lapRounds is the last lap: the round in which it is called, and one more turn each. At a table of two that somebody has raced to the flag,
+// the other one has the second round alone.
 const lapRounds = 2
 
 // Why the last lap was called.
@@ -21,10 +25,17 @@ func (g *Game) startClosing(why, firstID string) {
 	s.Call, s.Race.Minutes = nil, 0
 	g.settleRows()
 	s.Closing = &Closing{Left: lapRounds, Total: lapRounds, Why: why, FirstID: firstID}
+	if why == closingFlag && len(s.Players) == 2 {
+		s.Closing.AloneID = s.Players[1-g.indexOf(firstID)].ID
+	}
 	g.tell(Happening{Kind: saysLastLap, PlayerID: firstID, Result: why, Amount: lapRounds})
 	switch why {
 	case closingFlag:
-		g.log(firstID, g.player(firstID).Name+" has reached the flag. This round is finished, and then everybody has one more turn.")
+		then := "everybody has one more turn"
+		if other := g.player(s.Closing.AloneID); other != nil {
+			then = other.Name + " has the last round alone, with two turns"
+		}
+		g.log(firstID, fmt.Sprintf("%s has reached the flag. This round is finished, and then %s.", g.player(firstID).Name, then))
 	case closingLate:
 		g.log("", "The flag has walked all the way. This round is finished, and then everybody has one more turn.")
 	}
@@ -32,6 +43,23 @@ func (g *Game) startClosing(why, firstID string) {
 
 // lastLap reports whether everybody is having their last turn.
 func (g *Game) lastLap() bool { return g.state.Closing != nil && g.state.Closing.Left <= 1 }
+
+// hasRoundAlone reports whether it is the last round of a table of two and this player is the one who did not reach the flag. They have it to
+// themselves, with two turns in it, or whoever got there first would nearly always win.
+func (g *Game) hasRoundAlone(p *Player) bool {
+	c := g.state.Closing
+	return c != nil && c.Left == 1 && c.AloneID == p.ID
+}
+
+// leavesTheRest reports whether the other one of two has the last round alone, so that this player has no turn after the round in which they
+// reached the flag.
+func (g *Game) leavesTheRest(p *Player) bool {
+	c := g.state.Closing
+	return c != nil && c.Left > 0 && c.AloneID != p.ID && g.player(c.AloneID) != nil
+}
+
+// sitsOut reports whether that last round has come.
+func (g *Game) sitsOut(p *Player) bool { return g.leavesTheRest(p) && g.state.Closing.Left == 1 }
 
 // lending reports whether anybody may still borrow by choice. Nobody may once the last lap has been called, or they would never have to pay it
 // back. A cost that somebody has to meet is still lent for.
@@ -59,7 +87,11 @@ func (g *Game) closeRound() bool {
 	}
 	if g.lastLap() {
 		g.tell(Happening{Kind: saysLastRound})
-		g.log("", "This is the last round. Everybody has one more turn.")
+		if alone := g.player(c.AloneID); alone != nil {
+			g.log(alone.ID, fmt.Sprintf("This is the last round, and %s has it alone, with two turns.", alone.Name))
+		} else {
+			g.log("", "This is the last round. Everybody has one more turn.")
+		}
 	}
 	return false
 }

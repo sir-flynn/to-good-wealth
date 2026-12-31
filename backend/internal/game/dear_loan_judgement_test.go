@@ -2,10 +2,10 @@ package game
 
 import "testing"
 
-// Tables are played at once, and each has room for chance: with these many games a share of the wins is known to within four or five points.
+// Tables are played at once, and each has room for chance: with these many games a share of the wins is known to within two to four points.
 const (
 	dearGames    = 800
-	exploitGames = 400
+	exploitGames = 1_600
 )
 
 func between(t *testing.T, what string, got, low, high float64) {

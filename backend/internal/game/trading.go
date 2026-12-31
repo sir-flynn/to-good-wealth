@@ -18,7 +18,7 @@ func (g *Game) marketShut(p *Player) string {
 		return "you have rolled, so the market is shut until your turn is over"
 	case p.ID != s.TurnID && s.Phase == phaseCard && slices.Contains(s.Waiting, p.ID):
 		return "the card on the table needs your answer first"
-	case s.Closing != nil && s.Closing.Left == 1 && g.indexOf(p.ID) < g.indexOf(s.TurnID):
+	case p.ID != s.TurnID && g.leavesTheRest(p), s.Closing != nil && s.Closing.Left == 1 && g.indexOf(p.ID) < g.indexOf(s.TurnID):
 		return "you have had your last turn, so the market has shut for you"
 	}
 	return ""

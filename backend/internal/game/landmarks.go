@@ -92,8 +92,8 @@ func (g *Game) priceParts() {
 	}
 }
 
-// waitsForPart reports whether a player has bought a part too recently to buy another. On the last turn only one bought on that very turn
-// is too recent.
+// waitsForPart reports whether a player has bought a part too recently to buy another. In the last round only one bought in that very round
+// is too recent, even for whoever has two turns in it.
 func (g *Game) waitsForPart(p *Player) bool {
 	round := g.state.Race.Round
 	if p.Building == nil || p.Building.From <= round {

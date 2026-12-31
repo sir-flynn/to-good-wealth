@@ -56,10 +56,13 @@ describe('calling time', () => {
     const page = panel(table({ race: race(), closing, scores }))
     for (const part of ['Time has been called', '0 points so far, 2nd of 2.', '10 Leave The Grind.', 'Whatever you pay for on your last turn still counts. Cash in hand does not.', '2 rounds left']) expect(page).toContain(part)
     expect(page).not.toContain('stamp')
-    const flag = { ...closing, why: 'flag' as const, firstId: 'bea' }
+    const flag = { ...closing, why: 'flag' as const, firstId: 'bea', aloneId: 'me' }
     const reached = panel(table({ race: race(), closing: flag, scores }))
-    for (const part of ['Bea reached the flag', 'The last lap begins. They have 15 points.', 'everybody has one last turn']) expect(reached).toContain(part)
-    expect(panel(table({ race: race(), closing: { ...flag, firstId: 'me' }, scores }))).toContain('You reached the flag')
+    for (const part of ['Bea reached the flag', 'The last lap begins. They have 15 points.', 'then you have the last one alone, with two turns']) expect(reached).toContain(part)
+    expect(panel(table({ race: race(), closing: { ...flag, firstId: 'me', aloneId: 'bea' }, scores }))).toContain('then Bea has the last one alone, with two turns')
+    const satOut = panel(table({ race: race(), closing: { ...flag, left: 1, firstId: 'me', aloneId: 'bea' }, scores }))
+    for (const part of ['Now Bea has the last one alone, with two turns.', 'You have had your last turn. Whatever you paid for on it still counts.']) expect(satOut).toContain(part)
+    expect(panel(table({ race: race(), closing: { ...flag, aloneId: undefined }, scores }))).toContain('then everybody has one more turn')
     expect(panel(table({ race: race(), closing: { ...flag, why: 'late', firstId: undefined }, scores }))).toContain('It has been a long evening.')
   })
 })

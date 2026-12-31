@@ -53,9 +53,11 @@ jobs:
           - part: remortgages
             tests: -run '^(TestRemortgagingIsNotAnAutomaticMove)$'
           - part: credit, cover and pensions
-            tests: -run '^(TestUsingTheBankWellPays|TestJudgingCoverPays|TestJudgementPaysInAPension)$'
+            tests: -run '^(TestUsingTheBankWellPays|TestJudgingCoverPays|TestTheEmployersMatchPays)$'
+          - part: every other race
+            tests: -run '^(TestEveryOtherRace)$'
           - part: the rest
-            tests: -skip '^(TestANormalRace|TestBotGamesAreBalanced|TestRemortgagingIsNotAnAutomaticMove|TestUsingTheBankWellPays|TestJudgingCoverPays|TestJudgementPaysInAPension)$'
+            tests: -skip '^(TestANormalRace|TestEveryOtherRace|TestBotGamesAreBalanced|TestRemortgagingIsNotAnAutomaticMove|TestUsingTheBankWellPays|TestJudgingCoverPays|TestTheEmployersMatchPays)$'
     defaults:
       run:
         working-directory: backend

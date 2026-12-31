@@ -123,6 +123,45 @@ func showTogether(t *testing.T, all map[string][]raced) {
 	}
 }
 
+// TestWhatEachJobComesTo says where every job's points come from, and when it gets out, to see why one does better than another.
+func TestWhatEachJobComesTo(t *testing.T) {
+	eachRace(t, func(t *testing.T, rt raceTable) {
+		for _, rt.length = range chosen("RACE_LENGTH", []string{raceNormal}) {
+			won, all := map[string]*winShare{}, map[string][]racer{}
+			for _, g := range playRaces(t, racesOf(rt, setting("RACE_GAMES", raceFirstSize*rt.players))) {
+				for _, r := range g.racers {
+					add(won, r.job, g, r.id)
+					all[r.job] = append(all[r.job], r)
+				}
+			}
+			t.Logf("%s: %-24s share   out  round second  payday     pays  total  %v", rt.length, "", partNames)
+			for _, job := range content().professions {
+				of := all[job.Name]
+				var paydays, pays, rounds []int
+				out, second, total, sources := 0, 0, 0, [len(partNames)]int{}
+				for _, r := range of {
+					if r.out {
+						out++
+						paydays, rounds = append(paydays, r.firstPayday), append(rounds, r.outRound)
+					}
+					if r.seconds > 0 {
+						second++
+					}
+					pays, total = append(pays, r.pays), total+r.total
+					for i, n := range r.sources {
+						sources[i] += n
+					}
+				}
+				each := ""
+				for _, n := range sources {
+					each += fmt.Sprintf(" %5.1f", float64(n)/float64(len(of)))
+				}
+				t.Logf("%s: %-24s %.2fx %4.0f%% %5d %5.0f%% %8d %8d %6.1f %s", rt.length, job.Name, won[job.Name].rate(), outOf(out, len(of)), quantile(rounds, 50), outOf(second, len(of)), quantile(paydays, 50), quantile(pays, 50), float64(total)/float64(len(of)), each)
+			}
+		}
+	})
+}
+
 // TestNoWayOfPlayingWinsTooOften has one bot at a table play in a way of its own while the others play as they always do.
 func TestNoWayOfPlayingWinsTooOften(t *testing.T) {
 	for _, players := range []int{2, 4} {

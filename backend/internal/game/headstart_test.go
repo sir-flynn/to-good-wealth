@@ -19,12 +19,18 @@ func TestEverybodyBeginsWithTwoThings(t *testing.T) {
 			}
 			equal(t, "different", p.Holdings[0].Name != p.Holdings[1].Name, true)
 			equal(t, "nothing to thank them for", p.deeds.homes+p.deeds.firms, 0)
-			goal := p.Finances.Expenses * headStartPercent / 100
+			goal := headStartGoal(p.Finances.Expenses)
 			if pays := p.thingsPay(); pays*100 < goal*85 || pays*100 > goal*115 {
 				t.Errorf("a %s with outgoings of %d begins with things that pay %d, want about %d", p.Profession, p.Finances.Expenses, pays, goal)
 			}
 		}
 		checkInvariants(t, g)
+	}
+}
+
+func TestARunningStartHelpsTheWorstPaidMost(t *testing.T) {
+	for _, tc := range []struct{ spends, goal int }{{1_000, 700}, {2_050, 805}, {7_490, 1_349}} {
+		equal(t, "a month", headStartGoal(tc.spends), tc.goal)
 	}
 }
 

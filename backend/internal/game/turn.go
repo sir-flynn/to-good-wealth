@@ -211,6 +211,14 @@ func (g *Game) handOver(index int, begun, second bool) {
 		p := s.Players[index%len(s.Players)]
 		s.TurnID = p.ID
 		s.TurnNo++
+		if g.sitsOut(p) { // all that is left for them is the question at the end of a last turn
+			s.Race.Second, second = false, false
+			if g.askLast() {
+				return
+			}
+			index++
+			continue
+		}
 		if s.Race.Second = second; second {
 			g.seconds++
 		} else {

@@ -57,12 +57,12 @@ func (g *Game) worthPointsIf(p *Player, cost, adds int, winsQuarter bool) bool {
 	}
 	has, wins := p.empireToCome(), 0
 	if winsQuarter {
-		wins = g.state.Race.Worth.Quarter / rungPoints
+		wins = g.state.Race.Worth.Quarter * 100 / rungPoints
 	}
 	if g.lastLap() {
 		return wins > 0 || rungsAt(has+adds) > rungsAt(has)
 	}
-	return cost*100 <= (climbed(has+adds)-climbed(has)+wins*100)*p.Scale*botRungPaydays
+	return cost*100 <= (climbed(has+adds)-climbed(has)+wins)*p.Scale*botRungPaydays
 }
 
 // job is one thing that could go up a level today, or a part of a landmark.

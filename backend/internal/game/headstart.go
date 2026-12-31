@@ -3,16 +3,20 @@ package game
 import "slices"
 
 const (
-	headStartPercent = 30 // of what a job spends, that the two things pay between them
-	headStartClose   = 5  // percent either side of that, among which the pair is drawn
-	headStartRounds  = 5  // in which nobody may sell them
+	headStartPays    = 600 // a month that the two things pay between them, whatever the job
+	headStartPercent = 10  // and this much of what it spends
+	headStartClose   = 5   // percent either side of that, among which the pair is drawn
+	headStartRounds  = 5   // in which nobody may sell them
 )
 
-// headStart gives somebody two businesses or properties from the ordinary packs, with the deposits already paid. They pay the same share of
-// what each job spends, so a pilot begins with bigger things than a barista.
+// headStartGoal is what the two things pay between them. Everything is multiplied by 100 on the way out while the rungs stay where they are,
+// so with a plain share of what each job spends, the best paid won nearly twice as often as the rest.
+func headStartGoal(spends int) int { return headStartPays + spends*headStartPercent/100 }
+
+// headStart gives somebody two businesses or properties from the ordinary packs, with the deposits already paid. A pilot
+// begins with bigger things than a barista, though not by as much as a pilot earns more.
 func (g *Game) headStart(p *Player) {
-	goal := p.Finances.Expenses * headStartPercent / 100
-	pairs := headStartPairs(goal)
+	pairs := headStartPairs(headStartGoal(p.Finances.Expenses))
 	for _, d := range pick(g, pairs) {
 		card := g.cardFor(d)
 		p.holding(g.addAsset(p, &card)).Tied = true

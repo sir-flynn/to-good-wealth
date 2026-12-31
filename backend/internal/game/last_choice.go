@@ -23,7 +23,7 @@ var botLasts = map[string]string{
 func (g *Game) askLast() bool {
 	s := &g.state
 	p := g.player(s.TurnID)
-	if p == nil || s.Closing == nil || s.Closing.Left != 1 || p.LastChoice != "" || len(p.Holdings) == 0 {
+	if p == nil || s.Closing == nil || s.Closing.Left != 1 || p.LastChoice != "" || len(p.Holdings) == 0 || !s.Race.Second && g.goesAgain(p) {
 		return false
 	}
 	words := content().ending.Last

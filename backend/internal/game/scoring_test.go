@@ -42,7 +42,7 @@ func TestTheEmpireIsLive(t *testing.T) {
 }
 
 func TestPointsForAName(t *testing.T) {
-	for _, tc := range []struct{ reputation, points int }{{0, -5}, {29, -5}, {30, 0}, {40, 0}, {49, 0}, {50, 5}, {69, 10}, {100, 30}} {
+	for _, tc := range []struct{ reputation, points int }{{0, -5}, {29, -5}, {30, 0}, {40, 0}, {41, 0}, {42, 1}, {49, 4}, {50, 5}, {69, 14}, {100, 30}} {
 		equal(t, "points", pointsForName(tc.reputation), tc.points)
 	}
 	g := table(t, 2)

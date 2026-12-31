@@ -11,7 +11,7 @@ const (
 	flagStep = 5 // points that the flag comes closer by, once it walks
 
 	secondTurnsUntil = 90 // percent of what somebody in The Grind spends that their things may pay before one turn a round is enough
-	manyPlayers      = 5  // from here on, the last two in The Grind have second turns and not only the last one, and quarters are worth less
+	manyPlayers      = 5  // from here on, the last two in The Grind have second turns and not only the last one
 )
 
 // course is where the flag stands for a table, the round from which it walks towards everybody, and how many rounds the middle game takes.
@@ -22,9 +22,9 @@ type course struct{ flag, walks, rounds int }
 // The flags were chosen from games that no flag ended, 1,200 for each size of table, so that each length takes about as long as it should
 // with the points there are. More points mean choosing them again. The walk begins a few rounds after the slowest twentieth would be done.
 var courses = map[string][maxPlayers - MinPlayers + 1]course{
-	raceShort:  {{65, 66, 46}, {65, 58, 43}, {65, 54, 41}, {65, 52, 39}, {65, 49, 38}},
-	raceNormal: {{80, 78, 55}, {80, 71, 52}, {80, 66, 50}, {80, 64, 48}, {80, 61, 47}},
-	raceLong:   {{95, 95, 65}, {95, 90, 62}, {95, 90, 60}, {95, 89, 59}, {95, 88, 59}},
+	raceShort:  {{65, 66, 45}, {65, 58, 42}, {65, 54, 40}, {65, 52, 38}, {65, 49, 37}},
+	raceNormal: {{80, 78, 54}, {80, 71, 51}, {80, 66, 50}, {80, 64, 48}, {80, 61, 47}},
+	raceLong:   {{95, 95, 64}, {95, 90, 61}, {95, 90, 60}, {95, 89, 59}, {95, 88, 59}},
 }
 
 var lengths = []string{raceShort, raceNormal, raceLong}
@@ -33,7 +33,7 @@ var lengths = []string{raceShort, raceNormal, raceLong}
 var slowerStart = [maxPlayers - MinPlayers + 1]int{17, 13, 12, 11, 10}
 
 // longerGame is how many rounds the middle game takes besides, for the same reason.
-var longerGame = [maxPlayers - MinPlayers + 1]int{10, 9, 8, 8, 7}
+var longerGame = [maxPlayers - MinPlayers + 1]int{11, 10, 8, 7, 7}
 
 const (
 	secondsATurn = 35 // for a person. Nobody has timed it yet
@@ -160,10 +160,17 @@ func (g *Game) walkFlag() {
 // turnsTaken counts turns with a second one left out, so that a round is one for each player, whoever has two.
 func (g *Game) turnsTaken() int { return g.state.TurnNo - g.seconds }
 
-// goesAgain tells whether somebody who has just had their first turn of a round has another. It is for whoever is last in The Grind, until
-// they are nearly out: with no end to it they could sit there buying cheap things that will pay a hundred times as much outside.
+// goesAgain tells whether somebody who has just had their first turn of a round has another. It is for whoever has the last round alone, and
+// for whoever is last in The Grind until they are nearly out: with no end to it they could sit there buying cheap things that will pay a
+// hundred times as much outside.
 func (g *Game) goesAgain(p *Player) bool {
-	if p == nil || p.Ring != ringInner || g.state.Encore != nil || g.lastLap() {
+	if p == nil || g.state.Encore != nil {
+		return false
+	}
+	if g.hasRoundAlone(p) {
+		return true
+	}
+	if p.Ring != ringInner || g.lastLap() {
 		return false
 	}
 	inside, most := 0, 1

@@ -63,11 +63,12 @@ func TestTheLastTurnWeighsUpQuartersRungsAndAPart(t *testing.T) {
 		{cost: 500, adds: 12_000, quarter: 3}, // a dearer one
 		{cost: 400, points: partPoints},       // a part of a landmark
 	}
+	const aQuarter = 10
 	needs := quarterNeeds{0, 12_000, 12_000, 1}
 	for _, tc := range []struct{ cash, points, cost int }{
 		{99, 0, 0}, {100, 5, 100}, {500, 10, 500}, {700, 15, 600}, {1_100, 20, 1_000}, {1_200, 25, 1_200}, {5_000, 30, 1_600},
 	} {
-		plan := cheapestClimb(open, 140_000, tc.cash, needs, crowdedPoints)
+		plan := cheapestClimb(open, 140_000, tc.cash, needs, aQuarter)
 		cost, pays, points, adds := 0, 140_000, 0, [quarterCount]int{}
 		for _, j := range plan {
 			cost, pays, points = cost+j.cost, pays+j.adds, points+j.points
@@ -75,11 +76,11 @@ func TestTheLastTurnWeighsUpQuartersRungsAndAPart(t *testing.T) {
 				adds[j.quarter-1] += j.adds
 			}
 		}
-		points += rungsAt(pays)*rungPoints + needs.won(adds)*crowdedPoints
+		points += rungsAt(pays)*rungPoints + needs.won(adds)*aQuarter
 		equal(t, "points", points, tc.points)
 		equal(t, "for", cost, tc.cost)
 	}
-	plan := cheapestClimb([]job{{cost: 50, adds: 1_000, quarter: 1}}, 140_000, 50, needs, crowdedPoints)
+	plan := cheapestClimb([]job{{cost: 50, adds: 1_000, quarter: 1}}, 140_000, 50, needs, aQuarter)
 	equal(t, "nothing for one that they run already", len(plan), 0)
 }
 

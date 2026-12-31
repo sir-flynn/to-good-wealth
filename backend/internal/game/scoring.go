@@ -11,11 +11,9 @@ const (
 	dreamPoints   = 20 // for any dream. With 30 a short game was over on the day of the first one, and the second was too far behind to answer it
 	legacyPoints  = 5  // for the Plain Bill
 	partPoints    = 5  // for each part of a landmark
-	quarterPoints = 15 // for each quarter somebody runs, at the final count
-	crowdedPoints = 10 // the same with as many as manyPlayers, where the end would otherwise be too much of a lottery
 
-	nameStep      = 10 // of reputation above what everybody starts with, for each step of points
-	namePoints    = 5
+	nameStep      = 2 // of reputation above what everybody starts with, for each point. In fives, like the rest, one crowded game in seven was level at the top
+	namePoints    = 1
 	doubtedPoints = -5
 )
 
@@ -24,6 +22,10 @@ const (
 var rungs = []int{180_000, 250_000, 350_000, 500_000, 700_000, 1_000_000, 1_400_000, 2_000_000, 2_800_000}
 
 const rungPoints = 5
+
+// quarterPoints is what each quarter somebody runs brings them at the final count, with 2, 3, 4, 5 and 6 players. The more there are, the more
+// of a lottery the end would otherwise be.
+var quarterPoints = [maxPlayers - MinPlayers + 1]int{15, 14, 12, 9, 9}
 
 // dreamCome gives a player their dream, for what they have just paid.
 func (g *Game) dreamCome(p *Player, paid int) {
@@ -77,10 +79,7 @@ func (p *Player) empire() int {
 
 // worth is what brings points at a table of this size, for the pages to tell.
 func worth(players int, length string) Worth {
-	quarter := quarterPoints
-	if players >= manyPlayers {
-		quarter = crowdedPoints
-	}
+	quarter := quarterPoints[min(maxPlayers, max(MinPlayers, players))-MinPlayers]
 	return Worth{Freedom: freedomPoints, Rungs: rungs, Rung: rungPoints, NameFrom: startReputation, NameStep: nameStep, Name: namePoints, Quarter: quarter, Part: partPoints, HonourFrom: honourFrom[length], MoneyPer: moneyPer}
 }
 

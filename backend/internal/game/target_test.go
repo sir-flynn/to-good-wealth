@@ -1,6 +1,7 @@
 package game
 
 import (
+	"fmt"
 	"slices"
 	"testing"
 )
@@ -58,6 +59,73 @@ func TestTheRoundIsFinishedAndThenEverybodyHasOneMoreTurn(t *testing.T) {
 		}
 		equal(t, "the round it was called in and one more", g.state.Race.Round, round+1)
 	}
+}
+
+// atTheFlag is a table of two in which the player in this seat has just reached the flag, with both of them out in The Good Life.
+func atTheFlag(t *testing.T, seat int) (g *Game, first, other *Player) {
+	t.Helper()
+	g, _ = outThere(t, 2)
+	first, other = g.state.Players[seat], g.state.Players[1-seat]
+	for _, p := range g.state.Players {
+		sendOut(p, 1_000_000)
+		ownsOne(p, 200_000)
+	}
+	if g.state.TurnID != first.ID {
+		turnTo(g, first)
+	}
+	reachFlag(g, first)
+	ready(g, first)
+	g.show(first, Card{Kind: kindSetback, Title: "Rain"})
+	do(t, g, first, Action{Type: "done"})
+	equal(t, "whose", g.state.Closing.FirstID, first.ID)
+	return g, first, other
+}
+
+func TestWithTwoPlayersWhoeverDidNotReachTheFlagHasTheLastRoundAlone(t *testing.T) {
+	for seat, want := range []int{3, 2} { // after the first seat the other one still has the rest of the round, and after the second the last one has begun
+		g, first, other := atTheFlag(t, seat)
+		equal(t, "alone", g.state.Closing.AloneID, other.ID)
+		round, taken, asked := g.state.Race.Round, 0, []string{}
+		for n := 0; g.inPlay() && !g.lastQuestion(); n++ {
+			if n > 20 {
+				t.Fatal("it never ended")
+			}
+			switch {
+			case g.state.Phase == phaseCard && g.state.Card.Kind == kindLast:
+				asked = append(asked, g.state.TurnID)
+				do(t, g, g.player(g.state.TurnID), Action{Type: "lastChoice", Option: 1})
+			case g.state.TurnID == first.ID:
+				t.Fatal("whoever reached the flag had another turn")
+			default:
+				taken++
+				ready(g, other)
+				g.show(other, Card{Kind: kindSetback, Title: "Rain"})
+				do(t, g, other, Action{Type: "done"})
+			}
+		}
+		equal(t, "turns of the other one", taken, want)
+		equal(t, "both are asked what becomes of it, once", len(asked) == 2 && slices.Contains(asked, first.ID) && slices.Contains(asked, other.ID), true)
+		equal(t, "rounds", g.state.Race.Round, round+1-seat)
+	}
+}
+
+func TestNobodyIsAloneWhereNobodyRacedForIt(t *testing.T) {
+	g := table(t, 2)
+	g.startClosing(closingLate, "")
+	equal(t, "the flag walked", g.state.Closing.AloneID, "")
+	g = table(t, 3)
+	g.startClosing(closingFlag, current(g).ID)
+	equal(t, "three of them", g.state.Closing.AloneID, "")
+}
+
+func TestTheMarketIsShutForWhoeverSitsOut(t *testing.T) {
+	g, first, other := atTheFlag(t, 1)
+	for g.state.Closing.Left > 1 {
+		endsTurn(t, g)
+	}
+	equal(t, "the other one plays", g.state.TurnID, other.ID)
+	equal(t, "open to them", g.marketShut(other), "")
+	equal(t, "and shut", g.marketShut(first) != "", true)
 }
 
 func TestOnePointShortCallsNothing(t *testing.T) {
@@ -295,11 +363,15 @@ func checkRace(t *testing.T, g *Game) {
 	if (s.Encore != nil) == (len(s.Scores) > 0) {
 		t.Fatalf("%d scores on the table", len(s.Scores))
 	}
-	if at := g.player(s.TurnID); g.state.Race.Second && at.Ring == ringOuter && at.EscapedTurn != s.TurnNo {
+	if at := g.player(s.TurnID); g.state.Race.Second && at.Ring == ringOuter && at.EscapedTurn != s.TurnNo && !g.hasRoundAlone(at) && !g.lastQuestion() {
 		t.Fatalf("%s has a second turn in The Good Life", s.TurnID)
 	}
 	for _, score := range s.Scores {
-		if score.Total < 0 || score.Total%flagStep != 0 {
+		sum := 0
+		for _, part := range parts {
+			sum += part.points(score)
+		}
+		if score.Total != max(0, sum) {
 			t.Fatalf("impossible points: %+v", score)
 		}
 	}
@@ -353,7 +425,7 @@ func TestTheLobbyKnowsWhatEachLengthMeans(t *testing.T) {
 	minutes := func(length int) int { return g.state.Race.Choices[length].Minutes }
 	equal(t, "three of them", len(g.state.Race.Choices), 3)
 	equal(t, "short, normal and long", g.state.Race.Choices[0].Flag < g.state.Race.Choices[1].Flag && minutes(1) < minutes(2), true)
-	equal(t, "two people at 35 seconds a turn", minutes(1), 55*2*35/60)
+	equal(t, "two people at 35 seconds a turn", minutes(1), 54*2*35/60)
 	two := minutes(1)
 	must(t, g.AddPlayer("c", "Cat", false))
 	equal(t, "longer with three", minutes(1) > two, true)
@@ -368,4 +440,62 @@ func TestTheLobbyKnowsWhatEachLengthMeans(t *testing.T) {
 	must(t, g.SetReady("b", true))
 	must(t, g.Start("a"))
 	equal(t, "nothing to choose any more", len(g.state.Race.Choices), 0)
+}
+
+func TestTheMarketShutsForWhoeverReachedTheFlagInEitherSeat(t *testing.T) {
+	for seat := range 2 {
+		g, first, other := atTheFlag(t, seat)
+		l := story(g, 20, 3)
+		equal(t, "the other one plays on", g.state.TurnID, other.ID)
+		refused(t, g.Apply(first.ID, g.trading(first, "invest", l.ID, 1)))
+		do(t, g, other, g.trading(other, "invest", l.ID, 1))
+		g.RemovePlayer(other.ID)
+		equal(t, "open once nobody has it alone", g.marketShut(first), "")
+	}
+}
+
+func TestOnePartInTheLastRoundOverBothTurns(t *testing.T) {
+	g, _, other := atTheFlag(t, 1)
+	other.Cash = 100_000_000
+	g.takeStock(other.ID)
+	do(t, g, other, build(openOnes(g)[0]))
+	endsTurn(t, g)
+	equal(t, "their second turn", g.state.TurnID == other.ID && g.state.Race.Second, true)
+	other.Cash = 100_000_000
+	g.takeStock(other.ID)
+	refused(t, g.Apply(other.ID, build(openOnes(g)[0])))
+	equal(t, "one", g.partsOf(other.ID), 1)
+}
+
+func TestSomebodyLeavesWhileOneOfTwoHasTheEndAlone(t *testing.T) {
+	for seat := range 2 {
+		for left := 2 - seat; left > 0; left-- { // a call from the last seat begins the last round at once
+			for _, whose := range []string{"first", "other"} {
+				t.Run(fmt.Sprintf("seat %d, %d rounds left, the %s one", seat, left, whose), func(t *testing.T) {
+					g, first, other := atTheFlag(t, seat)
+					for g.state.Closing.Left > left {
+						endsTurn(t, g)
+					}
+					leaver, stays := first, other
+					if whose == "other" {
+						leaver, stays = other, first
+					}
+					g.RemovePlayer(leaver.ID)
+					for n := 0; g.state.Phase != phaseOver; n++ {
+						if n > 20 {
+							t.Fatal("it never ended")
+						}
+						if g.lastQuestion() || g.state.Phase == phaseCard && g.state.Card.Kind == kindLast {
+							equal(t, "whose", g.state.Waiting[0], stays.ID)
+							must(t, g.Apply(stays.ID, Action{Type: "done"}))
+							continue
+						}
+						equal(t, "whose turn", g.state.TurnID, stays.ID)
+						endsTurn(t, g)
+					}
+					equal(t, "the winner", g.state.WinnerID, stays.ID)
+				})
+			}
+		}
+	}
 }

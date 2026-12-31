@@ -1080,11 +1080,12 @@ export interface Winner {
   points?: number
 }
 
-/** The last lap: this round is finished, and then everybody has one more turn. Nothing calls it off. */
+/** The last lap: this round is finished, and then everybody has one more turn, or aloneId has two. Nothing calls it off. */
 export interface Closing {
   left: number // rounds, counting this one
   total?: number // rounds from start to finish, counting the one it began in
   firstId?: string // who reached the flag, even if they have since left. Empty if nobody did
+  aloneId?: string // with two players, the other one, who has the last round alone
   why?: 'flag' | 'called' | 'late'
   skip?: boolean // only one person is left, who may go straight to the end
 }

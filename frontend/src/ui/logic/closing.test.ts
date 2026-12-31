@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 import type { GameState, Player, Result, Score } from '../../net/protocol'
 import { sinceTheirRoll, turnsInRound, dreamJustWon, lastTurn, placeOf, standingNow, rollsLeft, turnsLeft, stageNews, clockJustStarted } from './closing'
 import { headline, whyWon } from './verdict'
-import { player, state } from './testState'
+import { player, race, state } from './testState'
 
 const me = player({ ring: 'outer' })
 const bea = player({ id: 'bea', name: 'Bea', ring: 'outer' })
@@ -34,6 +34,20 @@ it('says who still has a turn in the last round', () => {
   expect(turn('bea', { ...me, skipTurns: 1 })).toContain('had your last turn')
   expect(lastTurn(state([me, bea], { turnId: 'bea', closing }), me)).toContain('had your last turn')
   expect(lastTurn(state([me, bea], { closing: { left: 2 } }), me)).toBeNull()
+})
+
+it('says who has the last round alone with two players, and counts the two turns in it', () => {
+  const alone = (left: number, turnId: string, aloneId: string, patch: Partial<GameState> = {}) => state([bea, me], { turnId, closing: { left, total: 2, why: 'flag', firstId: aloneId === 'me' ? 'bea' : 'me', aloneId }, ...patch })
+  expect(stageNews(alone(2, 'bea', 'me'), me)).toBe('The last lap. After this round you have the last one alone, with two turns. It is too late to start a lawsuit.')
+  expect(stageNews(alone(2, 'me', 'bea'), me)).toContain('After this round Bea has the last one alone, with two turns.')
+  expect(lastTurn(alone(1, 'me', 'me'), me)).toBe('Last round. You have it alone, with two turns.')
+  expect(lastTurn(alone(1, 'me', 'me', { race: race({ second: true }) }), me)).toBe('Last round. This is your last turn.')
+  expect(lastTurn(alone(1, 'bea', 'bea'), me)).toBe('Last round. Bea has it alone, as you reached the flag.')
+  expect(lastTurn(alone(1, 'me', 'bea'), me)).toContain('Bea has it alone') // the question that is left for whoever sits out
+  const left = (rounds: number, turnId: string, aloneId: string, patch: Partial<GameState> = {}) => turnsLeft(alone(rounds, turnId, aloneId, patch), me)
+  expect([left(2, 'bea', 'me'), left(2, 'me', 'me'), left(1, 'me', 'me'), left(1, 'me', 'me', { race: race({ second: true }) })]).toEqual([3, 3, 2, 1])
+  expect([left(2, 'bea', 'bea'), left(2, 'me', 'bea'), left(1, 'bea', 'bea'), left(1, 'me', 'bea')]).toEqual([1, 1, 0, 0])
+  expect(turnsLeft({ ...alone(1, 'me', 'bea'), players: [me] }, me)).toBe(1) // they have left, so nobody is alone
 })
 
 it('tells a player once about somebody else\'s dream, while it is news', () => {

@@ -29,5 +29,5 @@ export const score = (playerId: string, name: string, patch: Partial<Score> = {}
 /** A normal race, in its early rounds. */
 export const race = (patch: Partial<Race> = {}): Race => ({
   length: 'normal', headStart: true, flag: 75, planted: 75, walks: 16, round: 5,
-  worth: { freedom: 10, rungs: [180_000, 250_000, 350_000, 500_000, 700_000, 1_000_000, 1_400_000, 2_000_000, 2_800_000], rung: 5, nameFrom: 40, nameStep: 10, name: 5, quarter: 10, part: 5, moneyPer: 10 }, ...patch,
+  worth: { freedom: 10, rungs: [180_000, 250_000, 350_000, 500_000, 700_000, 1_000_000, 1_400_000, 2_000_000, 2_800_000], rung: 5, nameFrom: 40, nameStep: 2, name: 1, quarter: 10, part: 5, moneyPer: 10 }, ...patch,
 })

@@ -3,7 +3,7 @@ import type { GameState, Player } from '../../net/protocol'
 import { Icon } from '../common/Icon'
 import text from '../common/text.module.css'
 import { isLastQuestion } from '../logic/backing'
-import { isLastRound, lastTurn, standingNow } from '../logic/closing'
+import { aloneAtLast, isLastRound, lastRoundWords, lastTurn, standingNow } from '../logic/closing'
 import { nextPoints } from '../logic/race'
 import { scoreOf } from '../logic/standings'
 import { headline } from '../logic/verdict'
@@ -18,7 +18,7 @@ function secondLine(state: GameState, me: Player): string {
   if (state.encore) return 'The result is safe. See the podium.'
   if (isLastQuestion(state)) return 'One last question for everybody, and then the count.'
   const [next] = nextPoints(state, me)
-  if (state.closing) return [lastTurn(state, me)?.replace('Last round. ', '') ?? 'One more turn each after this round.', next && `Next ${next.points}: ${next.short}`].filter(Boolean).join(' ')
+  if (state.closing) return [lastTurn(state, me)?.replace('Last round. ', '') ?? (aloneAtLast(state) ? `After this round ${lastRoundWords(state, me)}.` : 'One more turn each after this round.'), next && `Next ${next.points}: ${next.short}`].filter(Boolean).join(' ')
   return next ? `Next ${next.points}: ${next.short}` : 'You have every point there is.'
 }
 

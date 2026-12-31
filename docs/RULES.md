@@ -10,14 +10,14 @@ All money is whole pounds (integers). Prices are game values, not real quotes. 2
 The host can start once every other person has said they are ready. Bots always are, and nobody waits for somebody who has lost their connection. The host may also start without whoever is not ready, which takes them out. A rematch asks again.
 Players pick a dream from a catalogue of 31 (shared dreams allowed), a playing piece (repeats allowed) and a colour (unique) in the lobby. On start, each gets a random profession (no duplicates
 until the deck runs out), its cash savings and its loans. A job that pays more than £4,000 a month
-starts with £1 extra in savings for each £1 above that, on the first day only: a vet has £300 more, a pilot £5,200. Turn order is random. Everyone starts at inner space 0.
+starts with £1.50 extra in savings for each £1 above that, and as much again for each £1 above £6,000, on the first day only: a vet has £450 more, a pilot £12,600. Turn order is random. Everyone starts at inner space 0.
 Everybody plays for points, in a race to a flag: see The race.
 
 - **Length**: the host chooses `short`, `normal` or `long`, which plants the flag, with `setLength`. Everybody sees what each would mean for as many as are sitting there (`race.choices`, in the lobby only): the points, the round in which
   the flag starts to walk, the rounds that the middle one of many games between bots takes, and the minutes that so many rounds come to. The minutes rest on two guesses, 35 seconds for a person's turn and 8 for a bot's, so the page says that they are one.
   Changing the length, or the running start with `setHeadStart`, asks everybody again whether they are ready.
 - **The running start** (`headStart`, on unless the host turns it off): everybody begins with two different things from the small and big decks, businesses or properties, with the deposit already paid. They are drawn so that
-  together they pay about 30% of what that job spends in a month, so a pilot has bigger things than a barista. They cannot be sold in the first 5 rounds (`tied`), which the opening page and a buyer's card say, and nobody counts on you for them.
+  together they pay about £600 a month and a tenth of what that job spends, so a pilot has bigger things than a barista, though not by as much as a pilot earns more. They cannot be sold in the first 5 rounds (`tied`), which the opening page and a buyer's card say, and nobody counts on you for them.
 - **Rounds** (`race.round`) count from 1. Somebody's second turn is part of the same round.
 
 ## The Grind (inner ring, 24 spaces, clockwise from 0)
@@ -44,8 +44,8 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   *Ring the bell*: float it for twice its price (60,000 to 300,000) in cash and a "Rang the bell" stamp, keeping its income.
   A business with something wrong cannot be floated, and one that is staying small for VAT is not asked to grow. If none could move up, the card may be for any of them.
   The two offers and everything else take turns, so an offer is never more than two landings away. Only the very first card may be either.
-  With this, the milder second redundancy and the outing after a long wait (both below), bots leave The Grind after 41.1 turns on average with two players (42.3 before, over 9,000 games) and 35.3 with four (35.8, over 3,000),
-  which is 2.9% sooner (2.1 to 3.7%, counting each table once) and 1.3% (0.3 to 2.3%). Fewer than 1 in 2,000 never get out, before or after. A company is floated 0.36 and 0.22 times for each player (0.25 and 0.18). `go test -tags balance ./internal/game -run HowLongTheGrindLasts -v -timeout 60m` measures it.
+  Over 9,000 normal games with the running start, bots leave The Grind after 26.3 turns on average with two players and 24.0 with four, and 0.2 and 2.4% are still in it at the end. A company is floated 0.26 and 0.20 times for each player.
+  When this came in, with the milder second redundancy and the outing after a long wait (both below), it got them out 2.9 and 1.3% sooner. The rules then had no running start and no flag, so it took them longer. `go test -tags balance ./internal/game -run HowLongTheGrindLasts -v -timeout 60m` measures it.
   The rest just happen: windfalls, costs, lost income and, for a start-up, closing down, which ends its debts too.
 - **Investor reports** (Stock market on the screens): three companies are always open to investors. Each time round the table one of them, in turn, publishes a
   report. Its headline moves the share price (up 8-30% or down 5-25%) and says little else. Its figures (sales, months of cash left, what
@@ -64,7 +64,7 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
 | Somebody else's turn, or while you miss yours | Open, card or no card |
 | The table is waiting for your answer to somebody's card | Shut until you give it |
 | A pause | Shut. While one is only asked for, open |
-| The last round | Open until your own last turn is over |
+| The last lap | Open until your own last turn is over. With two players, whoever reached the flag has had theirs |
 
   Buying never moves a price and shares never run out, so two people buying at once both get theirs. A price changes only with a report, as a round begins. Each move names the `price` of a share and how many the player already `held`, and is refused if either has changed,
   so a report can never sell anybody something they had not seen, and pressing twice buys once. Each player may trade six times in any one turn, and the log keeps their trades in one company to one line each turn. It never touches the clock of whoever has the turn. Borrowing still waits for your own turn. Nobody trades for somebody who is away, and bots trade only on their own turn.
@@ -92,7 +92,7 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   leaving The Grind, but it comes off what is left over each month, which also lowers what the bank will lend.
   Each payday, whether or not you are saving, counts as a year: the pot grows 6-22% three years in four, falls 4-20% otherwise, and
   then takes the contributions. A month that cannot carry the contribution skips it, so a pension never causes a loan or a fresh
-  start. Redundancy gives the pot a year with nothing paid in. A fresh start leaves the pot alone and sets the share to 0. A pot
+  start. Paying in what the employer matches from the first payday that can carry it is nearly always right: without the running start a bot wins 0.7 of a turn in 94 sooner than with nothing, and 2.1 sooner than with the most, and waiting for a better moment gains nothing. Redundancy gives the pot a year with nothing paid in. A fresh start leaves the pot alone and sets the share to 0. A pot
   holds at most £25,000. On leaving The Grind nothing is paid out. Instead each pound pays £5 on every payday in The Good Life, for the rest of
   the game (`paid`). The state then splits the pot into own money, employer's money and growth, and gives what each payday would have been
   had the player started at the first payday, or five paydays later.
@@ -399,7 +399,7 @@ it pays (`pays`). A share below is of the owner's best payday, rounded down to �
 - What is left to chance is drawn on the day, so there is nothing to find out early.
 - **New places** are stamps from somewhere on the map: a visit, a hotel, a trip or a weekend. A good cause, the bell, a hobby or a turn of fame is no place, and nor is moving to the Isle of Considerable Discretion.
 - **As the game ends**, however it does: if the letter about the research centre has not come by then, its first good result does, for +1 to your name. It is never both.
-- **In the race** a name brings points by the full ten, so what a dream adds to a name counts once it carries it over the next one. A stamp brings no points, and is only something for a dream that makes something of new places. In the last lap the roofers never take up a level something that has already gone up one.
+- **In the race** every 2 of reputation bring a point, so what a dream adds to a name counts at once. A stamp brings no points, and is only something for a dream that makes something of new places. In the last lap the roofers never take up a level something that has already gone up one.
 
 ### Round the ring
 Kinds: 0,8,16,24 payday. 4,9,12,20,25,28 dream. 6,22 letter (`setback` in code). 14,30 giving. 2,10,18,26 and 5,13,21,29 visit.
@@ -486,8 +486,8 @@ affects play. `price` is presented as a deposit on something you own, or, where 
 that costs `value` each year. Values are rounded estimates from sale prices, listings and similar projects, not valuations.
 
 **Your dream**: buy it with at least its `stamps` requirement. It does not end the game: see The race, below. Everything on the ring stays open afterwards. Stamps are unique by name and carry over from The Grind.
-Pricier dreams need fewer stamps, so all are roughly equal in difficulty. There are five pairs: £5m and 12 stamps, £6m and 11, £6.25m
-and 10, £6.5m and 9, £6.75m and 8. A test plays 600 bot games or more at each table size, and fails if the
+Pricier dreams need fewer stamps, so all are roughly equal in difficulty. There are five pairs: £4.5m and 12 stamps, £6m and 11, £6.5m
+and 10, £7m and 9, £7.5m and 8. A test plays 600 bot games or more at each table size, and fails if the
 pair that wins most often does so more than 1.6 times as often as the pair that wins least. It holds the seats round the table to the same limit.
 
 ## Counting on you
@@ -557,14 +557,16 @@ Quorrow, are invented, and which is which is drawn each time. There are three st
 
 | | A row in | Rows met by each player | What signing comes to, in best paydays | Length of the game |
 |---|---|---|---|---|
-| Short, with 2, 4 and 6 players | 82, 93, 95% of games | 0.57, 0.39, 0.33 | +15, 0, -5% | -0.7, 0, +0.1% |
-| Normal, with 2, 3, 4 and 6 | 91, 96, 96, 98% | 0.91, 0.75, 0.69, 0.62 | +15, +14, +14, +13% | -0.7, +0.3, 0, +0.2% |
-| Long, with 2, 4 and 6 | 98, 99, 100% | 1.38, 1.12, 1.03 | +16, +15, +18% | +0.6, +0.9, +0.4% |
+| Short, with 2, 4 and 6 players | 83, 91, 95% of games | 0.56, 0.38, 0.31 | +18, +8, +1% | -0.3, +0.5, -1.1% |
+| Normal, with 2, 3, 4 and 6 | 96, 98, 99, 99% | 1.07, 0.90, 0.84, 0.75 | -3, -7, -12, -15% | 0, +0.5, +0.6, -0.1% |
+| Long, with 2, 4 and 6 | 99, 100, 100% | 1.63, 1.35, 1.26 | -12, -16, -14% | -0.2, +0.5, -0.3% |
 
-- The last lap cuts short at most 3 rows in 100. Every game ended.
-- A third of the contracts in a normal game are never tested, because the last lap comes first, and then what they paid is kept.
-- In 2,400 normal games with two players, always signing wins as often as never signing, to within 1 game in 100. Reading the words right three times in four saves 11% of a best payday a row against always taking the sure answer, and always saying nothing costs the most of all.
-- The microphone comes in 6 to 9% of normal games, in under 1% of short ones and in 14 to 30% of long ones.
+- So in a normal or a long game signing costs a bot a little in the end. Somebody who reads the words right three times in four comes out about even with two players, and 7 to 9% of a best payday down with more.
+
+- The last lap cuts short at most 4 rows in 100. Every game ended.
+- About a fifth of the contracts in a normal game are never tested, because the last lap comes first, and then what they paid is kept.
+- In 2,400 normal games with two players, always signing wins as often as never signing, to within 1 game in 100. Reading the words right three times in four saves 13% of a best payday a row against always taking the sure answer, and always saying nothing costs the most of all.
+- The microphone comes in 3 to 5% of normal games, in under 1% of short ones and in 10 to 15% of long ones.
 - `go test -tags balance ./internal/game -run 'TestHowOftenOther|TestWaysOfAnswering' -v` measures it, with the same settings as the race.
 
 ## The four quarters
@@ -593,12 +595,12 @@ things there pay each payday (`strengths`, strongest first, without those whose 
 - **Level** things leave the quarter with whoever ran it. If neither of them did, nobody runs it, and nobody runs one where nothing pays.
 - **The page says so where it matters**: on what you own, how much of what it pays counts there. Before work on it, how much of what that adds would count, and whether it would win the quarter. Before a sale, whether it would lose you one.
 - It is worked out again after every move and whenever somebody leaves, and the board is told (`quarter-taken`). There are no judging days. Missing turns or moving abroad changes nothing. Selling something, or a business closing, counts at once, and whatever somebody owned leaves with them.
-- **Each is worth 15 points**, or 10 at a table of five or six, where the end would otherwise be too much of a lottery (`race.worth.quarter`). It is fixed as the game starts, whoever leaves.
+- **Each is worth 15 points** with two players, 14 with three, 12 with four and 9 with five or six, since the end would otherwise be more of a lottery the more of you there are (`race.worth.quarter`). It is fixed as the game starts, whoever leaves.
 - **Running one brings no points until the final count.** Until then `inHand` on each score says what those somebody runs would bring that day. It is never in a total, brings nobody nearer the flag and settles no tie.
 - While a table plays on after the end there are no quarters. A rematch starts again.
-- **Bots** have a big deal stand in the next quarter if it would win that one and not the one they are in. Before the last lap, winning a quarter is worth three of their best paydays to them, or two where it brings 10, as so many rungs would be. On their last turn they weigh up rungs and quarters together, for
+- **Bots** have a big deal stand in the next quarter if it would win that one and not the one they are in. Before the last lap, winning a quarter is worth to them what rungs with as many points would be: three of their best paydays for 15. On their last turn they weigh up rungs and quarters together, for
   the most points and then the least money.
-- In 1,200 games between bots for each length and size, with the running start, a quarter is taken from somebody 5, 7, 8 and 11 times in a normal game with 2, 3, 4 and 6 players, 4 to 9 times in a short one and 6 to 13 in a long one. A bot that pays quarters no heed wins as often as the rest, 0.9 to 1.04 of its share: building up what you own
+- In 1,200 games between bots for each length and size, with the running start, a quarter is taken from somebody 6, 7, 9 and 11 times in a normal game with 2, 3, 4 and 6 players, 5 to 9 times in a short one and 6 to 13 in a long one. A bot that pays quarters no heed wins as often as the rest, 0.9 to 1.04 of its share: building up what you own
   wins them anyway. `go test -tags balance ./internal/game -run 'TestBotsPlayForQuarters|TestTheEmpireIsWorthPlayingFor' -v` measures it, with the same settings as the race.
 
 ### The last money
@@ -663,7 +665,7 @@ Four things that the whole table can build in The Good Life, for everybody. Two 
 - **Five points a part**, which count towards the flag at once and are kept for good. They are in `lasting`, with the 5 for the Plain Bill, which is not a part.
 - **The price** is 4 of your best payday (`scale`), counted as at least £450,000, to the nearest £10,000. It is the same for every part, and selling up makes it no cheaper. `building` on each player has what the next would cost them today (`cost`), how many they have (`bought`) and
   how many anybody may (`most`).
-- **Limits**: 8 parts each. After buying one you wait two rounds: from round 10 to round 12, say. `building.from` is the round in which the wait is over. On your last turn there is no wait, but only one part can be bought then.
+- **Limits**: 8 parts each. After buying one you wait two rounds: from round 10 to round 12, say. `building.from` is the round in which the wait is over. In the last round there is no wait, but only one part can be bought in it, even by whoever has it alone with two turns.
 - There are 12 parts in all, so nobody can build everything alone and six may run out.
 - Each part keeps the name and colour of whoever paid, so the parts of somebody who leaves stay built. Nobody else gets points for them.
 - **Away**: nothing is ever bought for somebody else. The wait runs on, whether or not you are there or missing turns.
@@ -705,7 +707,7 @@ their people (`staff`), letting a hotel run down that they then stay in (`stay`)
 - What a case does to the name of somebody still in The Grind counts from the day they leave it.
 
 ## Your name
-Everybody has a reputation from the day they reach The Good Life. It starts at 40 (30 after saying nothing about a bad offer), stays between 0 and 100, and brings 5 points for each full 10 above 40. Under 30 it costs 5. `fame` holds it, so having `fame` does
+Everybody has a reputation from the day they reach The Good Life. It starts at 40 (30 after saying nothing about a bad offer), stays between 0 and 100, and brings 1 point for every 2 above 40. Under 30 it costs 5. `fame` holds it, so having `fame` does
 not mean having a dream: `dreamTurn` does. `standing` gives the name that goes with it and what that does, and the board is told when it changes (`name-changed`).
 
 | Name | Reputation | Sellers | Buyers | Problems and letters | A witness in court |
@@ -759,17 +761,17 @@ a problem, and so on: see Counting on you. The rest are like anybody else's. The
 ## The race
 Everybody plays for points, which everybody sees from the first turn to the last (`scores`, best first). The first to reach the flag calls the last lap, and then the most points wins.
 
-**Points**, all in fives:
+**Points**, all in fives but for a name and the quarters:
 
 | | Points | |
 |---|---|---|
 | Leaving The Grind | 10 | Kept |
 | Your dream, whichever it is | 20 | Kept |
 | What you run (`kept`): what your businesses, properties and hotels pay each payday in The Good Life | 5 for each rung below | Can fall |
-| Your name (`reputation`) | 5 for each full 10 above 40, up to 30. Under 30 costs 5 | Can fall |
+| Your name (`reputation`) | 1 for every 2 above 40, up to 30. Under 30 costs 5 | Can fall |
 | Giving the Plain Bill to everybody (`lasting`) | 5 | Kept |
 | Each part of a landmark, also in `lasting` (see Landmarks) | 5, up to 40 | Kept |
-| Each quarter you run (see The four quarters) | 15, or 10 with five or six players | Only at the final count |
+| Each quarter you run (see The four quarters) | 15 with two players, 14 with three, 12 with four, 9 with five or six | Only at the final count |
 | Coming back from a real loss (`comebacks`) | 5, or 10 after going broke | Kept |
 
 The rungs are £180k, £250k, £350k, £500k, £700k, £1m, £1.4m, £2m and £2.8m, so every second one is about twice as much. Shares, a pension and cash count for nothing, and nor do stamps, which are only for the dream.
@@ -779,23 +781,23 @@ A total is never below nought.
 
 | | Flag | Middle game in rounds, with 2, 3, 4, 5 and 6 players | It walks from round, with 2, 3, 4, 5 and 6 |
 |---|---|---|---|
-| Short | 65 | 46, 43, 41, 39, 38 | 66, 58, 54, 52, 49 |
-| Normal | 80 | 55, 52, 50, 48, 47 | 78, 71, 66, 64, 61 |
-| Long | 95 | 65, 62, 60, 59, 59 | 95, 90, 90, 89, 88 |
+| Short | 65 | 45, 42, 40, 38, 37 | 66, 58, 54, 52, 49 |
+| Normal | 80 | 54, 51, 50, 48, 47 | 78, 71, 66, 64, 61 |
+| Long | 95 | 64, 61, 60, 59, 59 | 95, 90, 90, 89, 88 |
 
-- Without the running start a game takes 7 to 10 rounds more, and the flag walks 17, 13, 12, 11 and 10 rounds later.
+- Without the running start a game takes 5 to 11 rounds more, and the flag walks 17, 13, 12, 11 and 10 rounds later.
 - **It walks** in a game that has gone on for very long: 5 points closer at the start of every round, whatever anybody does. If it gets to nought, the last lap is called. So every game ends. No more than 2 games in 100 come to that.
 - Totals are compared with the flag once, as each turn ends. A comeback completed on that turn counts.
 
 **The last lap** (`closing`) is called when somebody reaches the flag (`why` is `flag`), when everybody agrees to it (`called`) or when the flag has walked all the way (`late`). The round is finished, and then everybody
-has one more turn. Nothing calls it off, even if the points of whoever reached the flag then fall. `left` counts the rounds, with this one: 2 and then 1.
+has one more turn. **With two players**, where somebody reached the flag, the other one has that last round alone, with two turns in it, one after the other. Whoever got there first sits it out (`closing.aloneId` is who does not), and is only asked what becomes of what they own. Nothing calls it off, even if the points of whoever reached the flag then fall. `left` counts the rounds, with this one: 2 and then 1.
 - From then on no lawsuit starts, no weekend is sent, nobody offers advice about tax and nobody lends: `borrow` and `remortgage` are refused. A cost that has to be met is still lent for.
-- **The last turn**: whatever is bought counts. Each thing can go up one level at most, and builders can be found for several things at once, so that property is no worse to have than businesses.
+- **The last round**: whatever is bought counts. Each thing can go up one level at most, over both turns for whoever has two, and builders can be found for several things at once, so that property is no worse to have than businesses.
 - **Calling time**: `callTime` asks the table, before a roll on your own turn and once every 5 rounds at most (`callIn`). Every person who is not away answers with `vote`, 0 for yes and 1 for no, whoever has the turn
   (`call`). One no ends it. Bots are not asked. The question lapses when a new turn of whoever asked it begins, but not at their second turn of the same round.
 
 **Two turns a round**: once somebody has left The Grind, whoever is last in it has two turns a round, one after the other. With five or six players it is the last two. It stops once their things pay 90% of what they spend, or they could stay to buy
-cheap things that pay a hundred times as much outside. A missed turn uses up one of the two, and there are none in the last round.
+cheap things that pay a hundred times as much outside. A missed turn uses up one of the two, and there are none in the last round, but for whoever has it alone.
 
 **Comebacks** (`comebacks` on each player, from the day of the loss). Each kind pays once:
 
@@ -828,16 +830,17 @@ is kept as it was. `stopHere` goes back to it, for the host or for anybody while
 **Leaving**: whoever leaves is not ranked, and their lawsuits lapse. The last lap goes on without whoever called it. Once only one person is left with bots, `callTime` in the last lap takes
 them straight to the final count (`skip`).
 
-**How it plays**, in 1,200 games between bots for each length and size, with the running start:
-- Whoever reaches the flag wins 70 to 78% of the time with three players or more, and 83 to 87% with two, where only one rival can overtake. The lead changes between that and the podium in 22 to 30% of games, and in 13 to 17% with two.
-- Whoever is really in front as the last lap is called, with quarters in hand counted, loses 17 to 28% of the time with three players or more, but only about 10% with two. Whoever leads half way to the flag goes on to win 46 to 70% of the time with three or more, and 71 to 77% with two.
-- In a normal game the first dream comes about 12 rounds before the flag is reached. Whoever has it goes on to win 63, 53, 46 and 44% of the time with 2, 3, 4 and 6 players. In a short game it comes about 3 rounds before, and they win 70, 61, 58 and 53%.
-- Somebody wins without a dream in 6 to 14% of normal games, 10 to 14% of short ones and 3 to 9% of long ones. It is a way for somebody whose dream has got too far away. A bot that never buys one wins less than its share: 0.9 of it in a normal game with two players, and 0.3 with six.
-- In a normal game 97 to 100% of players leave The Grind, and 0 to 2% finish on nought. In a short one 91 to 99% leave it, and 1, 5, 8 and 9% finish on nought.
-- **What a dream asks**: with up to five players no kind wins more than 1.5 times as often as another. With six the dearest win about 1.6 times as often as the cheapest, which ask for the most stamps.
-- **The job** counts for more: over all sizes the luckiest wins 1.5 times as often as the unluckiest in a short game, and 1.7 to 1.9 times in the others. The best paid do best with the running start, and worst without it. **The seat** hardly matters: 1.0 to 1.3 times.
-- A bot that plays for points wins only 1.1 times its share against three that play for money until the last turn. Building up what you own is good for both.
-- What is bought on the last turn seldom settles it: a bot that spends nothing then wins about as often as the rest. Nor does it cost much to say nothing about your last money, since the rules choose as well as a bot does. Choosing a quarter blindly costs about a tenth of your share. Selling what counts for nothing, to have more last money, gains nothing (0.93 to 1.04 of a share).
+**How it plays**, in 20,000 games between bots for each length and size, with the running start:
+- Whoever reaches the flag wins 71 to 78% of the time. With two players only one rival can overtake, and they won 82 to 85% before that rival had the last round alone. The lead changes between the flag and the podium in 22 to 29% of games.
+- Two are level on points at the top in 1 to 4% of games. When a name brought its points in fives, like nearly everything else, 12 to 15% of games with six players ended so.
+- Whoever is really in front as the last lap is called, with quarters in hand counted, loses 19 to 30% of the time with three players or more, and 14 to 17% with two. Whoever leads half way to the flag goes on to win 40 to 69% of the time with three or more, and 67 to 72% with two.
+- In a normal game the first dream comes about 12 rounds before the flag is reached. Whoever has it goes on to win 56, 48, 44 and 38% of the time with 2, 3, 4 and 6 players. In a short game it comes about 3 rounds before, and they win 59, 59, 55 and 49%.
+- Somebody wins without a dream in 8 to 14% of normal games, 11 to 15% of short ones and 3 to 9% of long ones. It is a way for somebody whose dream has got too far away. A bot that never buys one wins less than its share: 0.97 of it in a normal game with two players, and 0.4 with six.
+- In a normal game 97 to 100% of players leave The Grind, and 0 to 2% finish on nought. In a short one 91 to 99% leave it, and 1, 5, 8 and 8% finish on nought.
+- **What a dream asks**: with up to four players no kind wins more than 1.2 times as often as another, and with six never more than 1.5 times.
+- **The job** counts for more: the luckiest wins 1.1 to 1.7 times as often as the unluckiest, whatever the length and the size, with the running start or without it. The best paid do best with it. **The seat** hardly matters: 1.0 to 1.3 times.
+- A bot that plays for points wins 1.3 times its share against three that play for money until the last turn. Building up what you own is good for both.
+- What is bought on the last turn seldom settles it: a bot that spends nothing then wins about as often as the rest. Nor does it cost much to say nothing about your last money, since the rules choose as well as a bot does. Choosing a quarter blindly costs about a tenth of your share. Selling what counts for nothing, to have more last money, gains nothing (0.94 to 1.02 of a share).
 - A bot that goes to court and to ruin for the sake of a comeback wins less than its share.
 - `go test -tags balance ./internal/game -run 'TestTheRace|TestWhenEveryFlag|TestNoWayOfPlaying|TestPointsAreWorth|TestTheEmpireIsWorthPlayingFor' -v` measures all of it. `RACE_GAMES`, `RACE_PLAYERS`, `RACE_START`, `RACE_LENGTH` and `RACE_SEED` choose how much and which.
 
