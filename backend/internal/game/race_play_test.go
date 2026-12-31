@@ -37,6 +37,8 @@ type kind struct {
 }
 
 // racer is what became of one player.
+var partNames = [...]string{"freedom", "dream", "kept", "lasting", "comebacks", "reputation", "quarters"}
+
 type racer struct {
 	id, job, by       string
 	seat, afterCaller int
@@ -45,7 +47,10 @@ type racer struct {
 	biggest           int // points from their biggest source
 	out, dreamed      bool
 	firstPayday       int
-	seconds           int // turns
+	outRound          int
+	sources           [len(partNames)]int // points at the end, in the order of parts
+	pays              int                 // what their things pay at the end
+	seconds           int                 // turns
 	dividends         bool
 	nameAfterDream    int
 	lastRungs         int // gained since their last turn began
@@ -255,7 +260,7 @@ func (w *raceWatch) after(p *Player, round int) {
 	for _, p := range s.Players {
 		r := w.by[p.ID]
 		if p.Ring == ringOuter && !r.out {
-			r.out, r.firstPayday = true, p.Carried.Paid
+			r.out, r.firstPayday, r.outRound = true, p.Carried.Paid, round
 			shares := 0
 			for _, h := range p.Holdings {
 				if h.Kind == kindShares {
@@ -355,8 +360,9 @@ func (w *raceWatch) finish() raced {
 	caller := g.indexOf(out.caller)
 	for i, p := range s.Players {
 		r, score := w.by[p.ID], p.score(g)
-		r.total = score.Total
-		for _, part := range parts {
+		r.total, r.pays = score.Total, p.empire()
+		for i, part := range parts {
+			r.sources[i] = part.points(score)
 			if n := part.points(score); n > r.biggest {
 				r.biggest, r.by = n, part.name
 			}
