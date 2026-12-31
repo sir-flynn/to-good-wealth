@@ -7,8 +7,8 @@
 //   node tools/world/bake/bake.mjs gather --to <folder> [site ...]   fetches: mostly waiting, so it may run beside other work
 //   node tools/world/bake/bake.mjs make --to <folder> [site ...]     makes maps and site packs from what was gathered
 //   node tools/world/bake/bake.mjs archive --to <folder> --name world-<region>-<n>.tar [--instead <the one before>] [site ...]
-// `--also` is a folder of tiles to read from first, `--standing` a folder of finished maps to build on, `--hidden` the private list. An
-// archive needs the list, or `--no-hidden-list` from somebody who knows that there is none.
+// `--also` is a folder of tiles to read from first, `--standing` a folder of finished maps to build on, `--hidden` the private list, `--instead` an
+// archive that the new one takes the place of. An archive needs the list, or `--no-hidden-list` from somebody who knows that there is none.
 import { readFileSync, readdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'

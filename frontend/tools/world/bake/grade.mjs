@@ -1,7 +1,7 @@
 // Makes the pictures from space match one another: each level takes its light from the one round it, water is told from land, and
 // towns are lit. The numbers are the approved mock-up's, except where a kind of country it never showed needed its own.
 import { KIND } from './cover.mjs'
-import { LIGHT, blur, clamp, reader, smaller, soft } from './fields.mjs'
+import { LIGHT, blur, clamp, hills, reader, smaller, soft } from './fields.mjs'
 import { hushed } from './homes.mjs'
 
 const ICE = [LIGHT[226], LIGHT[233], LIGHT[240]]
@@ -228,13 +228,15 @@ export function spareLamps(lamp, size, level) {
 
 /**
  * Woods stand up a little, where the map is too wide for a survey of its trees. The trees of a street do not: one by one they are
- * only specks at this distance, and a city of them takes as much room in its file as mountains.
+ * only specks at this distance, and a city of them takes as much room in its file as mountains. The tops of a wood roll
+ * from tree to tree: a sum on the number of each dot once drew slanting lines across every wood.
  */
 export function raiseWoods({ out, water, height, cover, metres }) {
   const trees = Float32Array.from(height, (_, i) => (cover ? (cover[i] === KIND.trees ? 1 : 0) : 1 - soft(0.05, 0.1, out[i * 3 + 1])))
-  const round = blur(trees, Math.sqrt(height.length), 1, 1)
+  const size = Math.sqrt(height.length)
+  const round = blur(trees, size, 1, 1)
   for (let i = 0; i < height.length; i++) {
     const wood = trees[i] * soft(0.35, 0.75, round[i])
-    height[i] += wood * (1 - water[i]) * metres * (0.6 + 0.8 * (((i * 7919) % 997) / 997))
+    height[i] += wood * (1 - water[i]) * metres * (0.6 + 0.8 * hills((i % size) / 2.3, Math.floor(i / size) / 2.3))
   }
 }
