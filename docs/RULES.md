@@ -847,7 +847,7 @@ Once the result is fixed, each player is told how well they chose, apart from ho
 - **Only what anybody could know** counts: what the card says, and clues at their usual reliability. Changing every hidden fact leaves every mark as it was, and a test sees to that.
 - **Both ends**: whatever nobody can know is taken at both ends of a range, and the kinder answer counts. Something in The Grind is kept for 6 to 24 months and in The Good Life for 3 to 10 paydays, and a point of name is worth 20% to 60% of a payday. What is good at one end and poor at the other is too close to judge.
 - **The stake** is the best answer less the worst, in paydays: the salary in The Grind, the best payday so far in The Good Life. Under 5% is too close to judge. A choice weighs its stake, up to one payday, or a third of one for haggling.
-- **The score** is 100 less the percentage of all the stakes that was given up. A choice that gives up 10% of its own is good, up to half is a slip, and more is poor. With fewer than ten choices there is no score.
+- **The score** is 100 less the percentage of all the stakes that was given up. A choice that gives up 10% of its own is good, up to half is a slip, and more is poor. With fewer than eight choices there is no score.
 - **Judged**: small deals (and the loans taken out with one on the table), haggling, strangers, repairs, letters and tax returns. Shares on cards, big deals and everything else are not.
   - A **small deal** is what it pays over the time, less what its loan costs, plus what similar ones sell for, less what is owed on it and the cash put in. One that has its buyer out of The Grind on their next turn is never poor. Leaving a sound one counts only for somebody who could pay the deposit and keep a month's costs and any tax that is due, and who had no good reason to leave it: words on the card that would put a careful reader off (`worry` in `small_deals.json`), more people counting on them, or a loan that costs more than the deal pays.
   - **VAT** comes off what a business pays, where the card says that it takes any. Nobody is judged on a business that would take them past the line.
@@ -863,8 +863,8 @@ Once the result is fixed, each player is told how well they chose, apart from ho
 - **A fault in the judge** never stops a table. The game goes on, the log says so once, and nobody has a report from that game.
 - **Showing it**: `showChoosing` puts a player's own score, and nothing else, in `result.shown`. It cannot be taken back, and nobody is told who did not.
 
-Over 2,400 games between five kinds of bot at a table of four, the score averages 100 for careful ones, 91 for ordinary ones, which misread a letter one time in three, 86 for those that are careless half the time, 71 for careless ones and 47 for those that say yes to everything.
-Luck and the score have nothing to do with each other (a correlation between -0.10 and 0.01). About four games in ten have ten choices. `go test -tags balance ./internal/game -run TheJudgeKnows -v` measures it.
+Over 1,000 games between five kinds of bot at a table of four, the score averages 100 for careful ones, 90 for ordinary ones, which misread a letter one time in three, 85 for those that are careless half the time, 72 for careless ones and 49 for those that say yes to everything.
+Luck and the score have nothing to do with each other (a correlation between -0.10 and 0.01). About seven games in ten have eight choices. `go test -tags balance ./internal/game -run TheJudgeKnows -v` measures it.
 
 ## A second game
 Rematches should not tell the same stories. The server remembers what the table met in its last game, and nothing from before that: problems, letters, companies open to investors and big deals in either ring.

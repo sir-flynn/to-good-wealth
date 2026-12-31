@@ -29,7 +29,7 @@ const (
 	goodShare = 0.10 // of the stake given up, at most
 	slipShare = 0.50
 
-	enoughChoices = 10
+	enoughChoices = 8
 	inEachList    = 3 // of the best and of the worst
 
 	nameLeast, nameMost = 0.2, 0.6 // of a payday, for a point of name
