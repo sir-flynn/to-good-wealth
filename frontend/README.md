@@ -77,7 +77,7 @@ what its shore is made of. `shore.test.ts` walks up the paving of every dream, a
 - An act draws into a `LikeScreen`, which holds dot for dot what the screen would show, and puts it on the canvas with `Showing`. The canvas never
   changes size for it: a smaller picture uses part of the target.
 - **`src/scene/camera/director.ts`** decides what the camera looks at. Ask for a visit with `director.ask(subject, why)`; `view()` in `store.ts` does so
-  for dreams, and `lookWide()` for the whole bay. The order of command is the reel, a hand on the picture, a question the table waits on, what the player asked for, what happened to
+  for dreams, `lookAt()` for what the player has pressed, which stays while others play, and `lookWide()` for the whole bay. `follow.ts` asks, at the lowest rank, to go along with a piece. The order of command is the reel, a hand on the picture, a question the table waits on, what the player asked for, what happened to
   them, what happened to others. One visit can wait.
 - **`holdJudgement()`** in `src/scene/pace/FrameTimes.ts` keeps Auto and the resolution on Low from judging the machine by something heavy but short.
 - `evening.share` in `src/environment/useEnvironment.ts` takes this player's own sky towards clear dusk.
