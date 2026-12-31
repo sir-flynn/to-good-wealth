@@ -39,6 +39,7 @@ func checkInvariants(t *testing.T, g *Game) {
 	checkCounting(t, g)
 	checkCasino(t, g)
 	checkEnding(t, g)
+	checkRows(t, g)
 	if (s.Phase == phaseCard) != (len(s.Waiting) > 0) || (s.Phase == phaseCard && s.Card == nil) {
 		t.Fatalf("phase %s with card %v and waiting %v", s.Phase, s.Card, s.Waiting)
 	}
@@ -164,7 +165,7 @@ func randomAction(rng *rand.Rand, g *Game, id string) Action {
 	numbers := []int{0, 1, 2, 3, 5, 10, 1_000, 2_000, 10_000, -1, -1_000, 1<<63 - 1, -1 << 63}
 	number := func() int { return numbers[rng.IntN(len(numbers))] }
 	a := Action{
-		Type: pick("roll", "choose", "buy", "sell", "borrow", "repay", "invest", "divest", "insure", "settle", "haggle", "check", "fix", "remortgage", "pension", "checkout", "giveUp", "goHome", "fly", "fly", "marry", "part", "answer", "done", "steal", "improve", "quickSale", "plead", "sue", "sue", "forgive", "gift", "quickSale", "vote", "carryOn", "bet", "goNow", "goNow", "lastChoice", "stopHere", "watched", "buyDream", "setAside", "sendReturn", "registerVat", "tellMinistry", "comeHome"),
+		Type: pick("roll", "choose", "buy", "sell", "borrow", "repay", "invest", "divest", "insure", "settle", "haggle", "check", "fix", "remortgage", "pension", "checkout", "giveUp", "goHome", "fly", "fly", "marry", "part", "answer", "done", "steal", "improve", "quickSale", "plead", "sue", "sue", "forgive", "gift", "quickSale", "vote", "carryOn", "bet", "lastChoice", "stopHere", "watched", "buyDream", "setAside", "sendReturn", "registerVat", "tellMinistry", "comeHome"),
 		Dice: rng.IntN(5), Size: pick(sizeSmall, sizeBig, ""), Qty: number(), Amount: number(), Owed: number(),
 		Option: rng.IntN(6) - 1, LoanID: pick(bankLoanID, dearLoanID, taxLoanID, "car", "card", "yacht"),
 	}
@@ -209,6 +210,9 @@ func randomAction(rng *rand.Rand, g *Game, id string) Action {
 	if c := g.state.Card; c != nil && c.asks() && rng.IntN(2) == 0 { // or most questions would never be answered
 		a.Type = "answer"
 	}
+	if r := g.state.Row; r != nil && rng.IntN(4) > 0 {
+		a.Ref = cmp.Or(a.Ref, r.ID)
+	}
 	if c := g.state.Card; c != nil && len(c.Offers) > 0 && rng.IntN(3) > 0 {
 		a.Amount = c.Offers[rng.IntN(len(c.Offers))]
 	}
@@ -250,7 +254,7 @@ func TestRandomPlayKeepsTheRules(t *testing.T) {
 		}
 	})
 	t.Cleanup(func() {
-		for _, what := range []string{"grounds", "suits", "votes", "playing on"} {
+		for _, what := range []string{"grounds", "suits", "votes", "playing on", "row that came to anything"} {
 			if _, seen := endings.Load(what); !seen && !t.Failed() {
 				t.Errorf("no game had any %s", what)
 			}
@@ -270,7 +274,7 @@ func TestRandomPlayKeepsTheRules(t *testing.T) {
 			if seed%2 == 0 { // or most games would end with hardly anybody in The Good Life long enough to meet there
 				for _, p := range g.state.Players {
 					wellOff(p)
-					g.crossOver(p, 0)
+					g.crossOver(p)
 					for i := range p.Holdings {
 						p.Holdings[i].ID += "-" + p.ID
 					}
@@ -311,6 +315,9 @@ func TestRandomPlayKeepsTheRules(t *testing.T) {
 				if len(g.state.Suits) > 0 {
 					endings.Store("suits", true)
 				}
+				if r := g.state.Row; r != nil && r.Came != nil {
+					endings.Store("row that came to anything", true)
+				}
 				if g.state.Encore != nil {
 					endings.Store("playing on", true)
 				}
@@ -333,6 +340,10 @@ func TestIdlePlayersNeverBlockOrSpend(t *testing.T) {
 	g := newBotGame(t, 5, 3)
 	must(t, g.Start("p0"))
 	g.craze.struck = "p0"
+	began := map[string]bool{}
+	for _, h := range g.player("p0").Holdings {
+		began[h.ID] = true
+	}
 	for range 3_000 {
 		if !g.inPlay() {
 			return
@@ -344,7 +355,7 @@ func TestIdlePlayersNeverBlockOrSpend(t *testing.T) {
 			continue
 		}
 		must(t, g.Apply(id, g.IdleAction(id)))
-		if len(p.Holdings) > 0 || slices.ContainsFunc(p.Stamps, func(s Stamp) bool { return s.PlaceID == "" && s.Name != stampFamous }) {
+		if slices.ContainsFunc(p.Holdings, func(h Holding) bool { return !began[h.ID] }) || slices.ContainsFunc(p.Stamps, func(s Stamp) bool { return s.PlaceID == "" && s.Name != stampFamous }) {
 			t.Fatal("an absent player spent by choice")
 		}
 	}

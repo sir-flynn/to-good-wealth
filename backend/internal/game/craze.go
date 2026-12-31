@@ -124,7 +124,7 @@ func filled(text string, cash int) string {
 // stirCraze sometimes picks somebody to be famous, once the round's news is out. Nobody is told until that player next rolls.
 func (g *Game) stirCraze() {
 	round := g.round + 1
-	if g.craze.used || g.closing() || round < crazeFrom || round > crazeUntil || g.rng.IntN(crazeOdds) != 0 {
+	if g.craze.used || g.closing() || g.dreamt || round < crazeFrom || round > crazeUntil || g.rng.IntN(crazeOdds) != 0 {
 		return
 	}
 	ready := slices.DeleteFunc(slices.Clone(g.state.Players), func(p *Player) bool { return !p.mayBeFamous() })
@@ -148,7 +148,7 @@ func (g *Game) crazeTurn(p *Player) bool {
 	}
 	if g.craze.struck == p.ID {
 		g.craze.struck = ""
-		if !g.closing() {
+		if !g.closing() && !g.dreamt {
 			g.becomeFamous(p)
 		}
 	}

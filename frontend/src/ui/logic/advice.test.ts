@@ -76,6 +76,14 @@ test('explains a loan or a fresh start that nobody chose', () => {
   expect(told[1]).toBe('The £9,000 borrowed from the bank and One Question Loans is written off.') // which leaves out the flat it has just named
   expect(told[2]).toMatch(/Your credit score drops by 150, so the bank charges you more\.$/)
   expect(hardshipOf(now({ freshStart: { sold: [], cleared: 0, cash: 3500 } }), 'me')?.lines).toHaveLength(1)
+  const again = { freshStart: { sold: [], cleared: 0, cash: 2100, job: 'Florist' } }
+  const second = hardshipOf({ ...now(again), players: [player({ comebacks: [{ kind: 'broke', points: 10 }] })] }, 'me')!
+  expect(second.title).toBe('It has happened again, and it is not the end. You start afresh.')
+  expect(second.lines[0]).toBe('Somebody at the job centre was kind, and you are a florist now, with £2,100 to begin with. You go back to the first space, and miss no turns.')
+  expect(second.lines.join(' ')).toContain('your stamps and your pension come too')
+  expect(second.lines.join(' ')).toContain('coming back brings you 10 points on top')
+  expect(hardshipOf(now(again), 'me')!.lines.join(' ')).not.toContain('points')
+  expect(hardshipOf(now(again), 'bea')!.title).toContain('happened to them again')
 })
 
 test('announces the roll, then what came of saying yes', () => {

@@ -12,6 +12,7 @@ export type CardKind =
   | 'tax' // a letter from the Ministry of Brown Envelopes, or somebody with an idea about tax
   | 'hobby' // somebody asks them along to something
   | 'favour' // something their dream asks
+  | 'row' // a contract with another country, or the trouble that came of it
   | 'repair' | 'casino' | 'car' | 'last' // the last is what becomes of what a player built
 
 export type PlaceCategory = 'restaurant' | 'hotel' | 'bar' | 'club' | 'harbour' | 'airfield' | 'store' | 'landmark'
@@ -308,10 +309,15 @@ export interface Player {
   /** What people make of them, from the day they arrive in The Good Life. It does not say whether they have their dream: see `hasDream`. */
   fame?: Fame
   dreamTurn?: number // when they bought their dream
+  comebacks?: Comeback[] // from their real losses, open or made
   /** Who is counting on them, and why. Empty in the lobby, and until there is somebody. */
   relying?: Relying[]
   next?: Next
   /** Their fifteen minutes of fame, from the first card on. At most one player in a game has this. */
+  /** With another country, until what came of it is known. Part of nothing else they own or earn. */
+  contract?: Contract
+  /** What the trouble that came of one still costs them. */
+  rowBill?: RowBill
   craze?: Craze
   missed?: Missed
   // In The Good Life
@@ -524,7 +530,6 @@ export interface CashReason { change: number; why: string }
 /** What only this player may see. It comes beside the state, never in it. */
 export interface Mine {
   evidence?: Record<string, string> // what they kept, by the id of the grounds or the case
-  score?: Score // their own points, while the standings are sealed
   hidden?: Hidden // what they have not told the Ministry
   arrival?: string // on arriving in The Good Life, what they brought that nobody else knows about
   sleeping?: Sleeping // a month they could not pay for, and what they did about it
@@ -800,6 +805,8 @@ export interface Card {
   hobby?: HobbyCard
   /** Something their dream asks, answered with `answer`. */
   favour?: Mending
+  /** A contract abroad, or a notice about one. Answered with `answer`, with its `rowId` as `ref`. */
+  row?: RowCard
   /** What their dream has done about this card. */
   help?: string
   from?: 'ministry' // a letter with its seal. Whether it is a real one is for its reader to judge. An adviser has none
@@ -993,6 +1000,7 @@ export interface FreshStart {
   cleared: number // from the bank and One Question Loans together
   dear?: number // the part of that owed to One Question Loans
   cash: number
+  job?: string // the second time and later, what they begin again as
   pot?: number // what they had set aside for tax, which went too
   tax?: number // written off: what was to come, late or being paid off
 }
@@ -1006,26 +1014,55 @@ export interface Winner {
   points?: number
 }
 
-/** The rounds left. Its length is fixed on the day it starts, and nothing starts it again. */
+/** The last lap: this round is finished, and then everybody has one more turn. Nothing calls it off. */
 export interface Closing {
   left: number // rounds, counting this one
   total?: number // rounds from start to finish, counting the one it began in
-  worth?: Worth
-  firstId?: string // who had the first dream, even if they have since left. Empty if no dream began it
-  why?: 'dream' | 'called' | 'late'
-  door?: boolean // anybody still in The Grind may walk out of it
-  sealed?: boolean // everybody sees only their own points, in `Mine`
+  firstId?: string // who reached the flag, even if they have since left. Empty if nobody did
+  why?: 'flag' | 'called' | 'late'
   skip?: boolean // only one person is left, who may go straight to the end
 }
 
-/** What there is still to earn, in points. Reputation is what a player starts with on the day they leave The Grind. */
+/** What there is to earn, in points. What a dream brings is in each player's score. */
 export interface Worth {
   freedom: number
-  walk?: number // instead of that, for going while the door is open
-  stamp: number
-  reputation: number
-  keptEach?: number // of payday from things owned, for each point
-  keptMost?: number // points
+  rungs: number[] // what somebody's businesses, properties and hotels have to pay each payday
+  rung: number // for each of those
+  nameFrom: number // the reputation from which a name brings anything
+  nameStep: number
+  name: number // for each full step above that
+}
+
+/** One length that a table may choose, and what it comes to for as many as are sitting at it. */
+export interface Course {
+  length: RaceLength
+  flag: number
+  walks: number
+  rounds: number // in the middle one of many games between bots
+  minutes: number // that so many rounds take, at a guess
+}
+
+export type RaceLength = 'short' | 'normal' | 'long'
+
+/** How long the table has chosen to play, and where the flag stands. */
+export interface Race {
+  length: RaceLength
+  headStart: boolean // everybody begins with two things that already pay them
+  flag: number // points that call the last lap, today
+  planted: number // and to begin with
+  walks: number // the first round in which it comes closer
+  round: number // from 1, or 0 in the lobby
+  second?: boolean // whoever has the turn is having their second of the round
+  worth: Worth
+  choices?: Course[] // in the lobby, what each length would mean for this table
+}
+
+/** A real loss, and whether they have come back from it. Its points are theirs once `back` is true. */
+export interface Comeback {
+  kind: 'business' | 'case' | 'broke'
+  mark?: number // what their things have to pay again, or where their reputation was
+  points: number
+  back?: boolean
 }
 
 export interface Score {
@@ -1035,20 +1072,44 @@ export interface Score {
   dream: number
   dreamWorth?: number // what their dream brings, whether or not they have it yet
   dreamTurn?: number // when they bought it, which outlives them leaving
-  stamps: number
-  reputation: number
-  lasting?: number // for a legacy, and part of the total
-  kept?: number // for what carries on, and part of the total
+  reputation: number // points for a name, which a bad one takes away
+  lasting?: number // for something built for everybody
+  kept?: number // for what their businesses, properties and hotels pay
+  comebacks?: number // from their real losses
   total: number
   style?: string
+  pays?: number // what those pay each payday
+  coming?: number // and what work that has been paid for will add, which the final count takes as done
 }
+
+/** Something that happened to a player in front of everybody, worth telling once the game is over. */
+export interface Moment {
+  kind: 'out' | 'dream' | 'back' | 'flag' | 'climbed' | 'court' | 'deal' | 'floated' | 'payday'
+  round: number
+  amount?: number // of money or, for back and climbed, of points
+  what?: string // the thing, the kind of loss or whoever lost the case
+  from?: number // for climbed, the place they were in
+}
+
+/** Where somebody finished. */
+export interface Placing {
+  playerId: string
+  place: number // shared by those that nothing tells apart
+  by: Source // which did most for them
+  moments?: Moment[] // the best of their game, in the order they came
+}
+
+/** Where points come from, by its name in Score. */
+export type Source = 'freedom' | 'dream' | 'kept' | 'lasting' | 'comebacks' | 'reputation'
 
 /** How the game ended. It is kept apart, so that playing on cannot change it. */
 export interface Result {
   winnerIds: string[] // more than one if they share it
   scores: Score[]
-  decided: 'freedom' | 'stamps' | 'dream' | 'reputation' | 'lasting' | 'kept' | 'cash' | 'shared' | '' // the part of the score that settled it, or shared if nothing did. Empty with nobody to beat
-  loose: { kind: 'suit' | 'news'; playerId: string; ref?: string; about?: string /* for news */; text: string; change?: number }[]
+  decided: Source | 'cash' | 'shared' | '' // the part of the score that settled it, or shared if nothing did. Empty with nobody to beat
+  loose: { kind: 'suit' | 'news'; playerId: string; ref?: string; about?: string /* for news */; text: string; change?: number; points?: number /* that a secret cost */; order?: string[] /* after it, if it changed places */ }[]
+  places?: Placing[] // in the order of scores
+  before?: string[] // the order before any secret came out
   epilogues: Epilogue[] // in the order of the seats, then whoever had left
   carryOn?: Vote
   watching?: string[] // whoever is still being shown the end, which nothing new starts without
@@ -1076,9 +1137,10 @@ export type HappeningKind =
   | 'fresh-start' | 'dream-reserved' | 'dream-bought' | 'shares-ended'
   | 'casino-arrived' | 'casino-spin' | 'casino-left'
   | 'car-ticking' | 'car-died' | 'car-replaced'
-  | 'countdown' | 'door-open' | 'sealed' | 'last-round' | 'last-day'
+  | 'countdown' | 'last-round' | 'last-day'
   | 'tax-letter' | 'tax-late' | 'tax-paid' | 'tax-named' | 'vat-registered'
   | 'moved-abroad' | 'came-home'
+  | 'row-opened' | 'row-signed' | 'row-papers' | 'row-came' | 'row-passed'
 
 /**
  * One thing for the board to show. What each kind carries is listed in backend/internal/game/happenings.go. Everything lasting is in the
@@ -1096,7 +1158,7 @@ export interface Happening {
   amount?: number
   level?: number
   result?: string
-  ref?: string // the case or the gift
+  ref?: string // the case, the gift or the row
   shot: 1 | 2 | 3 // everybody goes to look, only if the camera is free, no camera
 }
 
@@ -1122,9 +1184,11 @@ export interface GameState {
   companies?: Listing[] // the ones open to investors; empty in the lobby
   endings?: Ending[] // newest last, capped at 3
   rates?: Rates | null // null in the lobby
-  closing?: Closing | null // null until something starts the countdown
-  scores?: Score[] // best first; empty until then, and only this player's own while the standings are sealed
+  race?: Race
+  closing?: Closing | null // null until the last lap is called
+  scores?: Score[] // best first, from the first turn on
   legacy?: Legacy | null // null until somebody has changed the rules
+  row?: Row | null // the contract that is open to everybody in The Good Life, or the trouble that came of it. Gone a round after it is over
   world?: World | null // null until the first round after a dream has been bought
   happenings?: Happening[] // newest last, capped at 20. The store's `happened` has those that are new to this page
   suits?: Suit[] // those open, and the last few that were
@@ -1157,6 +1221,43 @@ export interface World {
   lines: { playerId: string; cost: number; why: string; ready?: string }[] // so far, for each player it has cost anything
 }
 
+/** A contract that another country has offered everybody in The Good Life, or the trouble that came of it. */
+export interface Row {
+  id: string // new for each contract
+  story: 'breakfast' | 'hinges' | 'permits'
+  here: string // the two countries
+  other: string
+  phase: 'open' | 'papers' | 'over'
+  title: string
+  body: string // what is on offer, then the headline and, once it is over, what came of it
+  left: number // rounds until the news, once the papers have spoken
+  came?: boolean // whether it happened, only once that is known
+  lines: { playerId: string; answer?: string; text?: string; cost: number }[] // one for everybody who signed: what they answered, what came of it for them, and what it has cost so far
+}
+
+export interface Contract {
+  rowId: string
+  title: string
+  each: number // at each payday, until the papers speak
+  base: number // their best payday on the day they signed
+  had: number // paid so far
+}
+
+export interface RowBill { title: string; dues: number[] /* at the next paydays, first first */ }
+
+/** Nothing here says how likely anything is. Only the words of the card do. */
+export interface RowCard {
+  rowId: string
+  step: 'contract' | 'notice'
+  answers: RowAnswer[]
+  most?: number // that any of them could cost
+  more?: string[] // why the countries ask
+  outcome?: { chosen: number /* -1 for not answering */; text: string; lesson?: string }
+}
+
+/** Below nought, `now` pays them. `each` comes with every payday, and `if` is what it costs besides, if it happens. */
+export interface RowAnswer { label: string; now: number; each?: number; if: number }
+
 export type GameAction =
   | { type: 'roll'; dice: number }
   | { type: 'choose'; size: 'small' | 'big' }
@@ -1184,7 +1285,7 @@ export type GameAction =
   | { type: 'registerVat'; option: 0 | 1 } // late, before rolling: pay what is owed, or ask for time
   | { type: 'tellMinistry' } // own up to whatever is in `Mine.hidden`, on your own turn
   | { type: 'comeHome' } // from living abroad, on your own turn, before rolling
-  | { type: 'answer'; option: number } // one of the card's answers, counting from 0
+  | { type: 'answer'; option: number; ref?: string } // one of the card's answers, counting from 0. With the id of the row, where the card has one
   | { type: 'bet'; option: number; qty: number; amount: number } // at the casino: which of the card's bets, what it is on, and the stake
   // From here to the presents, all are for your own turn, before rolling.
   | { type: 'improve'; holdingId: string; option: 0 | 1 } // properly, or for less
@@ -1196,7 +1297,6 @@ export type GameAction =
   | { type: 'buyDream' } // once it is reserved, from anywhere
   | { type: 'callTime' } // ask the table to agree on a last few rounds or, for the last person left, go straight to the end
   | { type: 'vote'; option: 0 | 1 } // yes or no to that, whoever's turn it is
-  | { type: 'goNow' } // leave The Grind by the open door
   | { type: 'lastChoice'; option: 0 | 1 | 2 } // keep it running, hand it on or give it away
   | { type: 'carryOn'; option: 0 | 1 } // yes or no, once the game is over. While the table plays on, a yes joins in
   | { type: 'watched' } // the finale, or skipped it
@@ -1210,6 +1310,8 @@ export type ClientMessage =
   | { type: 'setDream'; dreamId: DreamId }
   | { type: 'setPiece'; piece: PieceId; colour: string }
   | { type: 'setReady'; ready: boolean } // in the lobby. The host is ready by starting
+  | { type: 'setLength'; length: RaceLength } // host, in the lobby. Both of these ask everybody again whether they are ready
+  | { type: 'setHeadStart'; on: boolean }
   | { type: 'addBot' }
   | { type: 'removePlayer'; playerId: string } // host, in the lobby: a bot or another person
   | { type: 'start'; without?: string[] } // host. By id, whoever is not ready and is to be taken out as it starts

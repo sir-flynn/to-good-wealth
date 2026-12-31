@@ -11,7 +11,7 @@ func TestAQuickSale(t *testing.T) {
 	p := current(g)
 	wellOff(p)
 	refused(t, g.Apply(p.ID, Action{Type: "quickSale", HoldingID: "flat"}))
-	g.crossOver(p, 0)
+	g.crossOver(p)
 	cash := p.Cash
 	for _, a := range []Action{{HoldingID: "yacht"}, {HoldingID: "flat", Qty: 2}, {HoldingID: "flat", Qty: -1}, {HoldingID: "energy"}, {HoldingID: "energy", Qty: 2_001}} {
 		a.Type = "quickSale"
@@ -115,7 +115,7 @@ func nearDream(t *testing.T, steps, short int) (*Game, *Player) {
 	p := current(g)
 	p.DreamID = clearRun(t, g)
 	wellOff(p)
-	g.crossOver(p, 0)
+	g.crossOver(p)
 	d := g.dream(p.DreamID)
 	fillPassport(p, d.Stamps)
 	p.Pos = (g.plotOf(p.DreamID) - steps + outerSize) % outerSize
@@ -198,4 +198,17 @@ func TestGrowthCountsInAQuickSaleAfterAPayday(t *testing.T) {
 	do(t, g, p, Action{Type: "improve", HoldingID: cafe.ID})
 	do(t, g, p, Action{Type: "quickSale", HoldingID: cafe.ID})
 	equal(t, "nor for having a snag mended", p.Cash, cash-cost+before)
+}
+
+// A bot with the price of its dream in hand, and a fair chance of getting there on this roll, spends none of it on anything else first.
+func TestABotKeepsThePriceOfADreamWithinReach(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		steps int
+		off   bool
+	}{{"near", 3, true}, {"too far for this roll", 12, false}} {
+		g, p := nearDream(t, tc.steps, 0)
+		p.Finances.Cashflow = 50_000
+		equal(t, tc.name, g.putsOffDream(p, 40_000), tc.off)
+	}
 }

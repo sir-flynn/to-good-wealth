@@ -56,7 +56,7 @@ export function ActionPanel({ state, me, moving }: Props) {
   const missed = <MissedNote state={state} me={me} /> // below a card, whose title and price must stay in view
   const casino = state.card?.casino
   const spun = casino?.last && `${casino.spins} ${casino.lesson ?? ''}`
-  const news = asked?.outcome?.text ?? (state.card && mendingOf(state.card)?.outcome?.text) ?? spun ?? state.card?.approach?.reveal?.kind ?? state.card?.approach?.check?.title ?? state.card?.publicity?.outcome?.text ?? state.card?.craze?.outcome?.text
+  const news = asked?.outcome?.text ?? (state.card && mendingOf(state.card)?.outcome?.text) ?? state.card?.row?.outcome?.text ?? spun ?? state.card?.approach?.reveal?.kind ?? state.card?.approach?.check?.title ?? state.card?.publicity?.outcome?.text ?? state.card?.craze?.outcome?.text
 
   useEffect(() => { content.current?.scrollTo(0, 0) }, [key, news])
 

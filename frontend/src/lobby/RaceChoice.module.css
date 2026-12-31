@@ -1,0 +1,84 @@
+.race {
+  margin-top: 22px;
+}
+
+.heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.title {
+  font-size: 16px;
+}
+
+.guess {
+  color: var(--quiet);
+  font-size: 14px;
+}
+
+.lengths {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.length {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 6px 2px 7px 8px;
+  background: var(--plum);
+  color: var(--soft);
+  font-size: 13px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.length input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.name {
+  color: var(--plaster);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.length:hover .name {
+  color: var(--lamplight);
+}
+
+.length:has(:checked) {
+  background: var(--lamplight);
+  color: var(--dusk);
+}
+
+.length:has(:checked) .name {
+  color: var(--dusk);
+}
+
+.length:has(:focus-visible) {
+  outline: 2px solid var(--plaster);
+  outline-offset: 2px;
+}
+
+.chosen {
+  font-weight: 600;
+}
+
+.note {
+  margin-top: 6px;
+  color: var(--soft);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.race > label {
+  margin-top: 2px;
+}

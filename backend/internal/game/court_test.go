@@ -613,15 +613,12 @@ func TestLeavingTheTableEndsACase(t *testing.T) {
 	checkInvariants(t, g)
 }
 
-// The round that the table is told is the last for a lawsuit has to be one in which the court still takes it.
-func TestTheLastRoundToSueIsTheOneThatIsSaid(t *testing.T) {
+func TestNobodySuesOnceTheLastLapIsCalled(t *testing.T) {
 	g, p, other := courtTable(t, 2)
 	g.wrong(groundWorks, p, other, nil)
-	g.state.Closing = &Closing{Left: lastCases + 2, Total: 11}
-	g.closeRound()
-	equal(t, "said", strings.Contains(g.state.Log[len(g.state.Log)-1].Text, "last round in which anybody can start a lawsuit"), true)
+	g.startClosing(closingFlag, p.ID)
 	turnTo(g, other)
-	do(t, g, other, Action{Type: "sue", Ref: other.Grounds[0].ID})
+	refused(t, g.Apply(other.ID, Action{Type: "sue", Ref: other.Grounds[0].ID}))
 }
 
 func TestTheCourtAtTheEndOfTheGame(t *testing.T) {
@@ -643,7 +640,7 @@ func TestTheCourtAtTheEndOfTheGame(t *testing.T) {
 	out := lastSuit(g).Outcome
 	equal(t, "heard, though never answered", out.Result, endLost)
 	equal(t, "with no costs", out.Paid, 0)
-	equal(t, "and counted", g.state.Scores[0].Reputation, startReputation+3)
+	equal(t, "and counted", g.player(g.state.WinnerID).Fame.Reputation, startReputation+3)
 }
 
 func TestANameIsRememberedUntilSomebodyIsKnown(t *testing.T) {

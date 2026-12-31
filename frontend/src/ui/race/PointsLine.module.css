@@ -1,0 +1,19 @@
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  color: var(--soft);
+  font-size: 15px;
+}
+
+.sources b {
+  color: var(--plaster);
+}
+
+.stripes {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 5px;
+  background: repeating-linear-gradient(115deg, var(--soft) 0 2px, transparent 2px 4px);
+}

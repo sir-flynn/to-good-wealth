@@ -6,12 +6,6 @@
   width: 56px;
 }
 
-.track {
-  height: 4px;
-  background: var(--line);
-}
-
-.fill {
-  display: block;
-  height: 100%;
+.bars > span {
+  --course: 4px;
 }

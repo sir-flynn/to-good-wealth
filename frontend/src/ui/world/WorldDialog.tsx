@@ -12,8 +12,8 @@ const RULES = [
   'It lasts three rounds, and touches everybody.',
   'In The Grind it is one bill, of 5% of your salary. In The Good Life each payday is 5% smaller for each hotel you own, up to 30%.',
   'It costs half as much for anybody who was ready.',
-  'From the day it arrives, a dream that somebody could still buy costs 15% less, until the end of the game. Its points do not change.',
-  'If you have your dream and own a hotel, one of your problems will be about it.',
+  'Once it has arrived and somebody has their dream, one that somebody could still buy costs 15% less, until the end of the game. Its points do not change.',
+  'If you have your dream and own a hotel, one of your problems may be about it.',
 ]
 
 /** What is happening to everybody, what it does and what it has cost each of them. */

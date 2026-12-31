@@ -257,7 +257,7 @@ func (g *Game) sawPlaces(p *Player) {
 	}
 }
 
-// lastPost comes just before the points are counted, when every payday has been. Something that takes a long time gives what it can by then.
+// lastPost comes as the game ends, however it does, when every payday has been. Something that takes a long time gives what it can by then.
 func (g *Game) lastPost() {
 	for _, p := range g.state.Players {
 		l := p.life()

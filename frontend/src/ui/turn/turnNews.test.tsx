@@ -84,25 +84,26 @@ const suit: Suit = {
   id: 's', kind: 'works', fromId: 'me', toId: 'bea', what: '', harm: 100, fee: 25, seen: '', settle: 150, sorry: 100, costs: 25, lose: 300, phase: 'over',
   outcome: { result: 'won', paid: 325, facts: [], changes: [], line: '' },
 }
-const sealed = { left: 3, sealed: true }
+const lap = { left: 2 }
 
 it('puts what is told only once ahead of what comes round again', () => {
-  const { shown, folded } = turn(player({ partner }), { world, closing: sealed, endings: endings(1) })
+  const { shown, folded } = turn(player({ partner }), { world, endings: endings(2) })
   expect(shown).toContain('It arrives next round')
   expect(shown).toContain('Company 1 went bust')
-  expect(folded).toContain('The standings are sealed')
+  expect(folded).toContain('Company 2 went bust')
 })
 
 it('never folds what is told only once, however much else there is', () => {
   const me = player({ ministry, partner, vat: { news: letter } as unknown as Player['vat'] })
-  const { shown, folded } = turn(me, { world, suits: [suit], closing: sealed, endings: endings(2) })
+  const { shown, folded } = turn(me, { world, suits: [suit], closing: lap, endings: endings(2) })
   expect(shown).toContain('It arrives next round')
   expect(shown).toContain('in court')
-  expect(folded).toContain('3 more pieces of news')
+  expect(shown).toContain('The last lap.')
+  expect(folded).toContain('2 more pieces of news')
 })
 
 it('still leads with a last turn', () => {
-  expect(turn(player(), { closing: { left: 1, sealed: true }, endings: endings(3) }).shown).toContain('This is your last turn')
+  expect(turn(player(), { closing: { left: 1 }, endings: endings(3) }).shown).toContain('This is your last turn')
   const me = player({ ministry, partner })
-  expect(turn(me, { suits: [suit], closing: { left: 1, sealed: true } }).shown).toContain('This is your last turn')
+  expect(turn(me, { suits: [suit], closing: { left: 1 } }).shown).toContain('This is your last turn')
 })

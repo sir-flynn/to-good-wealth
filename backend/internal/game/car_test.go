@@ -158,7 +158,7 @@ func TestLeavingWithATickingEngineCostsNothing(t *testing.T) {
 	ticking(t, g, p)
 	wellOff(p)
 	cash := p.Cash
-	g.crossOver(p, 0)
+	g.crossOver(p)
 	if p.Car != nil || !strings.Contains(p.Carried.Car, "£180") {
 		t.Fatalf("car %+v, carried %+v", p.Car, p.Carried)
 	}

@@ -14,7 +14,5 @@ func (g *Game) shorten() {
 		}
 		p.refresh()
 	}
+	g.state.Race.Flag = freedomPoints + len(rungs)*rungPoints + dreamPoints // which the first dream reaches
 }
-
-// shortenClosing leaves two more rounds after the first dream, since the press come on the second landing after it.
-func (g *Game) shortenClosing() { g.state.Closing.Left, g.state.Closing.Total = 3, 3 }

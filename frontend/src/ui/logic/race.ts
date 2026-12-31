@@ -1,0 +1,143 @@
+import { hasDream } from '../../net/hasDream'
+import type { GameState, Player, Race } from '../../net/protocol'
+import { money, shortMoney } from '../../net/money'
+import { MANY_PLAYERS, turnsLeft } from './closing'
+import { dreamGap, dreamOf, grindProgress, hasEscaped } from './progress'
+import { scoreOf } from './standings'
+import { listOf, plural } from './words'
+
+/** One thing that would bring somebody more points. */
+export interface Step {
+  id: 'freedom' | 'broke' | 'dream' | 'kept' | 'reputation' | 'business' | 'case'
+  points: number
+  /** What it takes, as a sentence of its own. */
+  words: string
+  /** The same in a few words, for a line that is always in view. */
+  short: string
+  /** How far along they are, 0 to 1. */
+  done: number
+}
+
+const LONGEST_NAME = 100 // the highest that a reputation goes
+
+/** The next rung of what somebody runs, or nothing at the top. */
+function nextRung({ worth }: Race, pays: number): { from: number; to: number } | null {
+  const at = worth.rungs.findIndex((rung) => rung > pays)
+  return at < 0 ? null : { from: at === 0 ? 0 : worth.rungs[at - 1], to: worth.rungs[at] }
+}
+
+/** How many points what somebody runs brings, once it pays so much. */
+export const pointsForPay = ({ worth }: Race, pays: number): number => worth.rungs.filter((rung) => pays >= rung).length * worth.rung
+
+function toFreedom({ worth }: Race, me: Player): Step[] {
+  const { passive, expenses } = me.finances
+  const broke = me.comebacks?.find(({ kind, back }) => kind === 'broke' && !back)
+  const out = hasEscaped(me)
+  const gap = `${money(expenses - passive + 1)} a month`
+  return [
+    {
+      id: 'freedom', points: worth.freedom, done: grindProgress(me),
+      words: out ? 'Leave The Grind. You do at the start of your next turn.' : `Leave The Grind. You need another ${gap} coming in.`,
+      short: out ? 'you leave next turn' : `another ${gap} and you are out`,
+    },
+    ...(broke ? [{ id: 'broke' as const, points: broke.points, done: grindProgress(me), words: 'Leave The Grind after going broke, which takes some doing.', short: 'leave after going broke' }] : []),
+  ]
+}
+
+function toDream(state: GameState, me: Player): Step[] {
+  const dream = dreamOf(state, me)
+  const points = scoreOf(state, me.id)?.dreamWorth
+  if (!dream || !points || hasDream(me)) return []
+  const { cash, stamps } = dreamGap(me, dream)
+  const needs = listOf([cash > 0 ? shortMoney(cash) : '', stamps > 0 ? plural(stamps, 'more stamp') : ''].filter(Boolean))
+  const ready = me.reserved ? 'You can buy it at the start of your turn.' : 'You only have to reach it.'
+  const share = Math.min(dream.stamps > 0 ? me.stamps.length / dream.stamps : 1, (me.cash + (me.reserved ?? 0)) / Math.max(1, me.cash + (me.reserved ?? 0) + cash))
+  return [{ id: 'dream', points, done: Math.min(1, share), words: `Buy ${dream.name}. ${needs ? `You need ${needs}.` : ready}`, short: needs ? `your dream needs ${needs}` : me.reserved ? 'your dream is ready to buy' : 'reach your dream to buy it' }]
+}
+
+function toRung(race: Race, pays: number, coming: number): Step[] {
+  const next = nextRung(race, pays + coming)
+  if (!next) return []
+  const gap = shortMoney(next.to - pays - coming)
+  return [{
+    id: 'kept', points: race.worth.rung, done: (pays + coming - next.from) / (next.to - next.from),
+    words: `Have what you run pay ${gap} more each payday, so that it pays ${shortMoney(next.to)}.${coming > 0 ? ' That counts the work you have paid for.' : ''}`,
+    short: `${gap} more a payday from what you run`,
+  }]
+}
+
+function toName({ worth }: Race, reputation: number): Step[] {
+  const { nameFrom, nameStep, name } = worth
+  const to = nameFrom + (Math.floor(Math.max(0, reputation - nameFrom) / nameStep) + 1) * nameStep
+  if (to > LONGEST_NAME) return []
+  return [{ id: 'reputation', points: name, done: Math.max(0, 1 - (to - reputation) / nameStep), words: `Have a reputation of ${to}. Yours is ${reputation}.`, short: `reputation ${reputation} of ${to}` }]
+}
+
+function toComeBack(me: Player): Step[] {
+  const things = me.holdings.reduce((sum, { cashflow }) => sum + cashflow, 0)
+  return (me.comebacks ?? []).flatMap(({ kind, back, points, mark = 0 }): Step[] => {
+    if (back || kind === 'broke') return []
+    return kind === 'business'
+      ? [{ id: 'business', points, done: mark > 0 ? Math.min(1, things / mark) : 0, words: `Come back from the business you lost: have your things pay ${money(mark)} in all. They pay ${money(things)}.`, short: `${money(Math.max(0, mark - things))} more and you are back from losing a business` }]
+      : [{ id: 'case', points, done: mark > 0 ? Math.min(1, (me.fame?.reputation ?? 0) / mark) : 0, words: `Come back from the case you lost: pay it off, and have your reputation back at ${mark}.`, short: `reputation ${mark} again and you are back from losing in court` }]
+  })
+}
+
+/**
+ * Whether there are turns enough for it, once they are numbered. Leaving The Grind happens as a turn starts, so whoever is short, or is
+ * already on their turn, needs another one after it. Every missing stamp takes a turn, and so does getting to a dream.
+ */
+function inTime(state: GameState, me: Player, { id }: Step): boolean {
+  const turns = turnsLeft(state, me)
+  if (turns === 0) return false
+  if (id === 'freedom' || id === 'broke') return turns >= 2 || (hasEscaped(me) && state.turnId !== me.id)
+  const dream = id === 'dream' && dreamOf(state, me)
+  if (!dream) return true
+  const gap = dreamGap(me, dream)
+  return gap.stamps < turns && !(gap.cash > 0 && turns === 1)
+}
+
+/** Everything that would bring this player more points in the turns they have, whatever is nearest first. */
+export function nextPoints(state: GameState, me: Player): Step[] {
+  const { race } = state
+  const score = scoreOf(state, me.id)
+  if (!race || !score || state.encore) return []
+  const steps = me.ring === 'inner'
+    ? [...toFreedom(race, me), ...toComeBack(me)]
+    : [...toDream(state, me), ...toRung(race, score.pays ?? 0, score.coming ?? 0), ...toName(race, me.fame?.reputation ?? 0), ...toComeBack(me)]
+  return steps.filter((step) => inTime(state, me, step)).sort((a, b) => b.done - a.done)
+}
+
+/** How many points the whole course is: up to where the flag was planted, or to whoever has gone past it. */
+const courseLength = ({ race, scores = [] }: GameState): number => Math.max(1, race?.planted ?? 0, ...scores.map(({ total }) => total))
+
+/** How far up the course somebody is, 0 to 1: what is theirs for good, and what they could lose again. */
+export function alongTheCourse(state: GameState, id: string): { sure: number; loose: number } {
+  const score = scoreOf(state, id)
+  if (!score) return { sure: 0, loose: 0 }
+  const loose = Math.min(score.total, (score.kept ?? 0) + Math.max(0, score.reputation))
+  return { sure: (score.total - loose) / courseLength(state), loose: loose / courseLength(state) }
+}
+
+/** Where the flag is on that course. It moves only once it walks, or once somebody has gone past it. */
+export const flagAt = (state: GameState): number => (state.race?.flag ?? 0) / courseLength(state)
+
+/** What there is to know about the flag today. */
+export function flagWords({ race }: GameState): string {
+  if (!race) return ''
+  const { flag, planted, walks, round } = race
+  if (flag < planted) return `The flag began at ${planted}, and has come to ${flag}. It comes 5 closer every round now, whatever anybody does.`
+  return `The first to ${flag} calls the last lap: that round is finished, and then everybody has one more turn. This is round ${round}. Should the game still be going in round ${walks}, the flag starts to walk towards you.`
+}
+
+/** Why whoever has the turn has another so soon. */
+export function secondTurn({ race, players, turnId, phase }: GameState, myId: string): { short: string; why: string } | null {
+  if (!race?.second || phase === 'over') return null
+  const mine = turnId === myId
+  const name = players.find(({ id }) => id === turnId)?.name ?? 'Somebody'
+  const who = players.length >= MANY_PLAYERS ? 'the last two' : 'whoever is last'
+  return {
+    short: mine ? 'You go again: this is your second turn of the round.' : `${name} goes again, to catch up.`,
+    why: `Once somebody has left The Grind, ${who} in it ${who === 'the last two' ? 'have' : 'has'} two turns a round. It stops when ${mine ? 'your' : 'their'} things pay nearly all of what ${mine ? 'you' : 'they'} spend.`,
+  }
+}

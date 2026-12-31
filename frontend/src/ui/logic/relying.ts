@@ -47,13 +47,14 @@ export function nextInLine(state: GameState, player: Player): { when: string; wh
   return when ? { when: `Next problem, ${when}`, who: named(next) } : null
 }
 
+const TO_THE_PRESS = 5 // landings to the next problem, when this one is for the press
 const inFull = (cost?: number) => (cost ? `, ${shortMoney(cost)} to put it all right` : '')
 
-/** Before a roll by somebody who has their dream. Landings go in threes: an ordinary one, the press and then a problem. */
+/** Before a roll by somebody who has their dream. Every eighth landing is a problem, and halfway to it come the press. */
 export function problemAhead(state: GameState, me: Player): string | null {
   const { next } = me
   const when = whenNext(state, me)
   if (!next || !when) return null
-  const first = when === 'this turn' ? 'This turn brings' : when === 'next turn' ? 'The press are waiting, and next turn brings' : 'This turn is your own. The press come next, and then'
-  return `${first} a problem: ${named(next)}${inFull(next.cost)}.`
+  const press = next.in === TO_THE_PRESS ? 'The press are waiting. ' : ''
+  return `${press}${when === 'this turn' ? 'This turn brings a problem' : `A problem comes ${when}`}: ${named(next)}${inFull(next.cost)}.`
 }

@@ -45,7 +45,7 @@ func checkDreamLife(t *testing.T, g *Game, p *Player) int {
 			t.Fatalf("%s is told of something that has been: %+v", p.ID, s)
 		}
 	}
-	if strings.ContainsAny(said, "{}%") && !strings.Contains(said, "40%") && !strings.Contains(said, "8%") {
+	if strings.ContainsAny(said, "{}%") && !strings.Contains(said, "60%") && !strings.Contains(said, "8%") {
 		t.Fatalf("words were left out: %s", said)
 	}
 	return l.Pays
@@ -89,7 +89,7 @@ func TestADreamPaysWithoutBeingPartOfAnEmpire(t *testing.T) {
 	for _, tc := range []struct {
 		dream string
 		pays  int
-	}{{"vegas-modest", 16_500}, {"aqualot", -13_000}, {"queensdown-house", 11_500}, {"equestrian-estate", -3_000}, {"finca-cortesin", 23_000}, {"lake-cabin", 0}} {
+	}{{"vegas-modest", 16_500}, {"aqualot", -13_000}, {"queensdown-house", 13_000}, {"equestrian-estate", -3_000}, {"finca-cortesin", 23_000}, {"lake-cabin", 0}} {
 		t.Run(tc.dream, func(t *testing.T) {
 			g, p := dreamOwner(t, 2, tc.dream)
 			equal(t, "pays", p.DreamLife.Pays, tc.pays)
@@ -134,7 +134,7 @@ func TestWhatADreamBringsOnItsDay(t *testing.T) {
 	}{
 		{"aqualot", 1, -13_000, 0}, {"aqualot", 2, 148_500 - 26_000, 0}, {"aqualot", 6, 297_000 - 78_000, 0},
 		{"namesake-park", 2, 0, 0}, {"namesake-park", 3, 0, 1}, {"namesake-park", 6, 0, 2},
-		{"founders-abroad", 6, 165_000, 0}, {"fund-the-cure", 5, 0, 0}, {"fund-the-cure", 6, 0, 3}, {"city-farm", 4, 32_000, 1},
+		{"founders-abroad", 6, 165_000, 0}, {"fund-the-cure", 5, 0, 0}, {"fund-the-cure", 6, 0, 2}, {"city-farm", 3, 28_500, 2}, {"island-escape", 2, 0, -1},
 	} {
 		g, p := dreamOwner(t, 2, tc.dream)
 		daysGoBy(g, p, tc.days)
@@ -152,8 +152,8 @@ func TestWhatIsLeftToChanceComesOutBothWays(t *testing.T) {
 		points, money  int
 		otherwiseMoney int
 	}{
-		{"film-festival", 0, 160, 240, 3, 0, 66_000}, {"queensdown-house", 1, 160, 240, 0, 99_000, 0},
-		{"race-crew", 1, 160, 240, 1, 0, 0}, {"equestrian-estate", 0, 70, 130, 1, 0, 0},
+		{"film-festival", 0, 160, 240, 3, 0, 66_000}, {"queensdown-house", 1, 160, 240, 2, 99_000, 0},
+		{"race-crew", 1, 160, 240, 1, 0, 0}, {"equestrian-estate", 0, 50, 110, 1, 0, 0},
 	} {
 		g, p := dreamOwner(t, 2, tc.dream)
 		won := 0
@@ -194,9 +194,9 @@ func TestADreamSaysWhatIsStillToCome(t *testing.T) {
 		}
 		return days
 	}
-	equal(t, "at first", slices.Equal(in(), []int{0, 2, 5}), true)
+	equal(t, "at first", slices.Equal(in(), []int{0, 2, 3}), true)
 	daysGoBy(g, p, 2)
-	equal(t, "later", slices.Equal(in(), []int{0, 3}), true)
+	equal(t, "later", slices.Equal(in(), []int{0, 1}), true)
 	daysGoBy(g, p, 3)
 	equal(t, "at the end", slices.Equal(in(), []int{0}), true)
 }
@@ -266,7 +266,7 @@ func TestALetterThatDoesNotArriveInTime(t *testing.T) {
 	last := func(days int) (*Game, *Player) {
 		g, p := dreamOwner(t, 2, "fund-the-cure")
 		daysGoBy(g, p, days)
-		g.startClosing(closingDream, p.ID, 1)
+		g.startClosing(closingFlag, p.ID)
 		g.state.Closing.Left = 2
 		g.beginTurn(0)
 		equal(t, "nothing while there is time", p.DreamLife.Points, 0)
@@ -283,7 +283,7 @@ func TestALetterThatDoesNotArriveInTime(t *testing.T) {
 	g, p = last(5)
 	daysGoBy(g, p, 1) // in the last turn of all
 	over(g)
-	equal(t, "the letter, and nothing besides", p.DreamLife.Points, 3)
+	equal(t, "the letter, and nothing besides", p.DreamLife.Points, 2)
 
 	g, p = last(0) // which is as good as buying it today
 	over(g)
@@ -305,7 +305,7 @@ func TestTheHotelIsPaidNothingWhileTheEventIsOn(t *testing.T) {
 func TestARematchForgetsWhatDreamsDid(t *testing.T) {
 	g, p := dreamOwner(t, 2, "stadium-box")
 	daysGoBy(g, p, 2)
-	g.startClosing(closingDream, p.ID, 1)
+	g.startClosing(closingFlag, p.ID)
 	g.finish()
 	g.StopWatching()
 	must(t, g.Rematch(g.state.HostID))
@@ -324,4 +324,23 @@ func TestAnOwnerIsNotToldWhatIsLeftToChance(t *testing.T) {
 			t.Errorf("sent before its day: %q", line)
 		}
 	}
+}
+
+func TestTheLetterComesBeforeTheEndWhicheverWayThatComes(t *testing.T) {
+	g := newBotGame(t, 3, 3)
+	must(t, g.SetDream("p0", "fund-the-cure"))
+	must(t, g.Start("p0"))
+	p := g.player("p0")
+	sendOut(p, 1_000_000)
+	g.becomeKnown(p)
+	winDream(g, p)
+	g.beginDream(p)
+	ready(g, p)
+	g.startClosing(closingLate, "")
+	g.after.leavers = []leaver{{id: "x", name: "Ann"}}
+	g.takeStock("p0")
+	before := p.DreamLife.Points
+	do(t, g, p, Action{Type: "callTime"}) // whoever is left goes straight to the end
+	equal(t, "over", g.state.Phase, phaseOver)
+	equal(t, "the letter", p.DreamLife.Points-before, 1)
 }

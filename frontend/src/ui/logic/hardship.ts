@@ -5,7 +5,7 @@ import { freshStartMark } from './credit'
 import { dearHindsight, justOver } from './dearHindsight'
 import { monthlyPayment } from './loans'
 import { MINISTRY } from './tax'
-import { listOf } from './words'
+import { aJob, listOf, plural } from './words'
 
 export interface Hardship { title: string; lines: string[] }
 
@@ -18,6 +18,18 @@ function taxLine({ pot = 0, tax = 0 }: FreshStart, mine: boolean): string {
   return gone ? `${gone}.` : off && `T${off}.`
 }
 
+/** It has happened to somebody before when they come away with a new job. */
+function titleOf({ job }: FreshStart, mine: boolean): string {
+  if (job) return mine ? 'It has happened again, and it is not the end. You start afresh.' : 'It has happened to them again, and it is not the end. They start afresh.'
+  return mine ? 'Your money ran out, so you get a fresh start.' : 'Their money ran out, so they get a fresh start.'
+}
+
+/** What a second fresh start is, which is more of a new life than a punishment. */
+const newLife = ({ job = '', cash }: FreshStart, mine: boolean): string[] => [
+  `Somebody at the job centre was kind, and ${mine ? 'you are' : 'they are'} ${aJob(job)} now, with ${money(cash)} to begin with. ${mine ? 'You go' : 'They go'} back to the first space, and ${mine ? 'miss' : 'will miss'} no turns.`,
+  `${mine ? 'Your' : 'Their'} family, ${mine ? 'your' : 'their'} stamps and ${mine ? 'your' : 'their'} pension come too.`,
+]
+
 function startAgain(fresh: FreshStart, mine: boolean, who?: Player, loan?: DearLoan): Hardship {
   const others = mine && loan ? fresh.sold.filter((name) => !loan.bought.includes(name)) : fresh.sold // the loan's own story names what it bought
   const lost = [
@@ -26,13 +38,17 @@ function startAgain(fresh: FreshStart, mine: boolean, who?: Player, loan?: DearL
   ].filter(Boolean).join(', and ')
   const tax = taxLine(fresh, mine)
   const marked = mine && who ? freshStartMark(who) : ''
+  const [begin, ...keeps] = fresh.job ? newLife(fresh, mine) : [`${mine ? 'You have' : 'They have'} ${money(fresh.cash)} to begin again with, and ${mine ? 'miss' : 'will miss'} the next two turns.`]
+  const open = who?.comebacks?.find(({ kind, back }) => kind === 'broke' && !back)
   return {
-    title: mine ? 'Your money ran out, so you get a fresh start.' : 'Their money ran out, so they get a fresh start.',
+    title: titleOf(fresh, mine),
     lines: [
       ...(mine && loan ? [dearHindsight(loan)] : []), // first, as the lesson of it all
       ...(lost ? [`${lost[0].toUpperCase()}${lost.slice(1)}.`] : []),
       ...(tax ? [tax] : []),
-      `${mine ? 'You have' : 'They have'} ${money(fresh.cash)} to begin again with, and ${mine ? 'miss' : 'will miss'} the next two turns.${marked && ` ${marked}`}`,
+      `${begin}${marked && ` ${marked}`}`,
+      ...keeps,
+      ...(mine && open ? [`Leave The Grind after this, and coming back brings you ${plural(open.points, 'point')} on top of the 10.`] : []),
     ],
   }
 }

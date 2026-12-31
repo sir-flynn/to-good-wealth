@@ -101,7 +101,7 @@ describe('the gift', () => {
 
   it('is told to the whole table, over whatever else is going on', () => {
     const page = words(panel(player(), { phase: 'roll', legacy }))
-    for (const part of ['Bea has changed the rules', 'The Plain Bill belongs to everybody now.', 'On one side of paper. Bea could have sold it for £7,000.', 'Half is all anybody pays', '10 points go to Bea', 'Carry on']) expect(page).toContain(part)
+    for (const part of ['Bea has changed the rules', 'The Plain Bill belongs to everybody now.', 'On one side of paper. Bea could have sold it for £7,000.', 'Half is all anybody pays', '5 points go to Bea, for good', 'Carry on']) expect(page).toContain(part)
     expect(page).not.toContain('Your turn')
     expect(words(panel(player(), { phase: 'roll', legacy, turnNo: 9 }))).toContain('Your turn')
   })

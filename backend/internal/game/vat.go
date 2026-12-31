@@ -247,7 +247,7 @@ func (g *Game) askAboutVAT(p *Player) bool {
 	}
 	switch near := slices.Contains(t.asked, askNear); {
 	case v.Turnover > v.Line && p.vatMissed() == 0: // nothing they sell has any VAT on it
-		p.post.last = g.state.TurnNo
+		p.post.last = g.turnsTaken()
 		back := g.registerVAT(p)
 		g.vatNews(p, content().vat.Zero, marks{}, "{back}", pounds(back))
 		p.refresh()
@@ -269,7 +269,7 @@ func (g *Game) askAboutVAT(p *Player) bool {
 func (g *Game) showVAT(p *Player, ask string) {
 	q, t := content().vat.Questions[ask], &p.till
 	t.asked = append(slices.DeleteFunc(t.asked, func(a string) bool { return a == ask }), ask)
-	p.post.last = g.state.TurnNo
+	p.post.last = g.turnsTaken()
 	prices, won, early := *t, *t, *t
 	prices.prices, won.won, early.early = true, true, true
 	costs := []int{0, 0, 0}
@@ -446,7 +446,7 @@ func (g *Game) registerLate(p *Player, how int) error {
 		words.Body = content().vat.InTime
 	}
 	p.till.registered, p.till.late = true, nil
-	p.post.last = g.state.TurnNo
+	p.post.last = g.turnsTaken()
 	g.payLateVAT(p, owed)
 	monthly := 0
 	if plan := p.loan(taxLoanID); plan != nil {

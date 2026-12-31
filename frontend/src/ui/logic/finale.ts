@@ -1,56 +1,85 @@
-import type { Epilogue, GameState, Player, Result, Score } from '../../net/protocol'
+import type { Epilogue, GameState, Placing, Player, Result, Score } from '../../net/protocol'
+
+type Loose = Result['loose'][number]
 
 export type FinalePage =
   | { kind: 'day'; ms: number }
-  | { kind: 'loose'; ms: number; end: Result['loose'][number] }
-  | { kind: 'years'; ms: number; epilogue: Epilogue }
+  | { kind: 'suit'; ms: number; end: Loose }
   | { kind: 'count'; ms: number }
-  | { kind: 'winner'; ms: number }
+  | { kind: 'secret'; ms: number; end: Loose; after: Standing[] }
+  | { kind: 'left'; ms: number; epilogue: Epilogue }
+  | { kind: 'place'; ms: number; finisher: Finisher; /** Everybody whose place is known by now. */ known: string[] }
 
-const DAY = 5000
-const LOOSE = 4000
+/** One player's place, with everything there is to tell about their game. */
+export interface Finisher { placing: Placing; score: Score; epilogue?: Epilogue }
+
+/** Where somebody stands while secrets come out. */
+export interface Standing { playerId: string; name: string; total: number }
+
+const DAY = 4000
+const SUIT = 5000
+const COUNT = 10_000
+const SECRET = 6000
 const LEFT = 4000 // one line for somebody who had gone
-const COUNT = 15_000
-const WINNER = 6000
-const YEARS = [6000, 10_000] as const // for each player, as the time allows
+const ON_STEPS = [8000, 14_000] as const // for each place on the podium, as the time allows
+const BESIDE = 7000 // for each of the others
 const FOR_TWO = 45_000
 const FOR_SIX = 90_000 // which is also when the server stops waiting
 
+/** The places that have a step to stand on. */
+export const STEPS = 3
+
 const sum = (all: number[]) => all.reduce((total, one) => total + one, 0)
 
-/** The end of the game a page at a time, in about 45 seconds for two and never more than 90. */
+/** Everybody who finished, best first. */
+export function finishersOf({ result }: Pick<GameState, 'result'>): Finisher[] {
+  return (result?.places ?? []).flatMap((placing) => {
+    const score = result?.scores.find(({ playerId }) => playerId === placing.playerId)
+    return score ? [{ placing, score, epilogue: result?.epilogues.find(({ playerId }) => playerId === placing.playerId) }] : []
+  })
+}
+
+/** Everybody's points as they stood before any secret came out. What a secret cost goes back on. */
+export const beforeSecrets = ({ scores, loose }: Pick<Result, 'scores' | 'loose'>): Score[] =>
+  scores.map((score) => {
+    const cost = sum(loose.filter(({ kind, playerId }) => kind === 'news' && playerId === score.playerId).map(({ points = 0 }) => points))
+    return { ...score, reputation: score.reputation - cost, total: score.total - cost }
+  })
+
+/** The table after each secret, one after another. */
+function comingOut(result: Result): { end: Loose; after: Standing[] }[] {
+  const totals = new Map(beforeSecrets(result).map(({ playerId, name, total }) => [playerId, { playerId, name, total }]))
+  let order = result.before ?? result.scores.map(({ playerId }) => playerId)
+  return result.loose.filter(({ kind }) => kind === 'news').map((end) => {
+    const theirs = totals.get(end.playerId)
+    if (theirs) totals.set(end.playerId, { ...theirs, total: theirs.total + (end.points ?? 0) })
+    order = end.order ?? order
+    return { end, after: order.flatMap((id) => totals.get(id) ?? []) }
+  })
+}
+
+/** The end of the game a page at a time, in about 45 seconds for two and never more than 90: what was still open, the count, what had been kept quiet, and then the places from the last to the first. */
 export function finalePages({ result }: Pick<GameState, 'result'>): FinalePage[] {
   if (!result) return []
-  const { loose, epilogues } = result
-  const stayed = epilogues.filter(({ left }) => !left).length
-  const most = Math.min(FOR_SIX, FOR_TWO + ((FOR_SIX - FOR_TWO) / 4) * Math.max(0, epilogues.length - 2))
-  const rest = DAY + COUNT + WINNER + loose.length * LOOSE + (epilogues.length - stayed) * LEFT
-  const each = Math.min(YEARS[1], Math.max(YEARS[0], (most - rest) / Math.max(1, stayed)))
-  const pages: FinalePage[] = [
+  const finishers = finishersOf({ result })
+  const onSteps = finishers.filter(({ placing }) => placing.place <= STEPS).length
+  const before: FinalePage[] = [
     { kind: 'day', ms: DAY },
-    ...loose.map((end) => ({ kind: 'loose' as const, ms: LOOSE, end })),
-    ...epilogues.map((epilogue) => ({ kind: 'years' as const, ms: epilogue.left ? LEFT : each, epilogue })),
+    ...result.loose.filter(({ kind }) => kind === 'suit').map((end) => ({ kind: 'suit' as const, ms: SUIT, end })),
     { kind: 'count', ms: COUNT },
-    { kind: 'winner', ms: WINNER },
+    ...comingOut(result).map((news) => ({ kind: 'secret' as const, ms: SECRET, ...news })),
+    ...result.epilogues.filter(({ left }) => left).map((epilogue) => ({ kind: 'left' as const, ms: LEFT, epilogue })),
   ]
+  const most = Math.min(FOR_SIX, FOR_TWO + ((FOR_SIX - FOR_TWO) / 4) * Math.max(0, finishers.length - 2))
+  const rest = sum(before.map(({ ms }) => ms)) + (finishers.length - onSteps) * BESIDE
+  const each = Math.min(ON_STEPS[1], Math.max(ON_STEPS[0], (most - rest) / Math.max(1, onSteps)))
+  const places = finishers.map((finisher, i): FinalePage => ({
+    kind: 'place', ms: finisher.placing.place <= STEPS ? each : BESIDE, finisher, known: finishers.slice(i).map(({ score }) => score.playerId),
+  })).reverse()
+  const pages = [...before, ...places]
   const squeeze = Math.min(1, FOR_SIX / sum(pages.map(({ ms }) => ms)))
   return pages.map((page) => ({ ...page, ms: Math.floor(page.ms * squeeze) }))
 }
-
-export interface Part { name: string; of: (score: Score) => number }
-
-/** What a total is made of, in the order it is counted. Reputation comes last, since it is the one that nobody can be sure of. */
-export const PARTS: Part[] = [
-  { name: 'Freedom', of: ({ freedom }) => freedom },
-  { name: 'Stamps', of: ({ stamps }) => stamps },
-  { name: 'Dreams', of: ({ dream }) => dream },
-  { name: 'What carries on', of: ({ kept = 0 }) => kept },
-  { name: 'What you left behind', of: ({ lasting = 0 }) => lasting },
-  { name: 'Reputation', of: ({ reputation }) => reputation },
-]
-
-/** The parts that anybody has any of. */
-export const partsOf = (scores: Score[]) => PARTS.filter(({ of }) => scores.some((score) => of(score) > 0))
 
 /** Everybody's points in the order of the seats, which gives nothing away about who is ahead. */
 export function bySeat(scores: Score[], players: Player[]): Score[] {

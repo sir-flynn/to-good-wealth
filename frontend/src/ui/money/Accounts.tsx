@@ -10,6 +10,7 @@ import { bandOf } from '../logic/credit'
 import { bankShut } from '../logic/loans'
 import { plural } from '../logic/words'
 import type { ActionSender } from '../turn/useAction'
+import { RowMoney } from '../rows/RowMoney'
 import { AbroadColumn } from '../tax/AbroadColumn'
 import { GainsFacts } from '../tax/GainsFacts'
 import { HiddenColumn } from '../tax/HiddenColumn'
@@ -98,6 +99,7 @@ function GoodLifeAccounts({ state, me, act, busy }: Props) {
           {Boolean(me.taxes?.abroad?.brings) && <Lines lines={[{ id: 'brings', label: 'Less tax, living abroad', value: me.taxes?.abroad?.brings ?? 0 }]} />}
           <Total label="Income" value={me.finances.income} />
           {spending.length > 0 && <Lines lines={spending.map((line) => ({ ...line, value: -line.value }))} />}
+          <RowMoney state={state} me={me} />
           {Boolean(me.owing) && <p className={text.note}>You still owe {money(me.owing ?? 0)}. It comes out of your next payday.</p>}
         </Column>
         <LettersButton />

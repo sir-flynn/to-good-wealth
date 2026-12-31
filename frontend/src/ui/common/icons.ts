@@ -47,6 +47,7 @@ const KINDS: Record<CardKind, IconPaths> = {
   craze: { stroke: `${circle(50, 50, 36)} M50 26 V50 L68 60` },
   repair: { stroke: 'M20 80 L56 44 M50 24 L76 50 M44 30 L62 12 L88 38 L70 56 Z' },
   casino: { stroke: `${circle(50, 50, 36)} ${circle(50, 50, 14)} M50 14 V36 M50 64 V86 M14 50 H36 M64 50 H86` },
+  row: { stroke: 'M22 12 V90 M22 16 H88 L74 40 L88 64 H22' },
   car: { stroke: `M10 66 V50 L24 46 L34 28 H66 L78 46 L90 50 V66 Z ${circle(30, 68, 9)} ${circle(70, 68, 9)}` },
   tax: { stroke: 'M12 24 H88 V78 H12 Z M22 48 H56 V66 H22 Z M70 34 H78 V42 H70 Z' },
   last: house,
@@ -71,6 +72,7 @@ const TOOLS = {
   players: { stroke: `${circle(36, 34, 14)} M12 82 C12 56 60 56 60 82 M62 22 C78 22 78 48 64 48 M70 58 C82 60 88 70 88 82` },
   down: { stroke: 'M20 36 L50 66 L80 36' },
   up: { stroke: 'M20 64 L50 34 L80 64' },
+  flag: { stroke: 'M24 90 V12', fill: 'M28 14 C44 4 56 26 82 14 V54 C56 66 44 44 28 54 Z' },
   pause: { fill: 'M28 20 H42 V80 H28 Z M58 20 H72 V80 H58 Z' },
   play: { fill: 'M30 18 L80 50 L30 82 Z' },
 } satisfies Record<string, IconPaths>

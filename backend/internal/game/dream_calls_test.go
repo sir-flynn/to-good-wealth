@@ -18,7 +18,7 @@ func called(t *testing.T, g *Game, p *Player, days int) *Card {
 func TestADreamCallsInPlaceOfALandingButNeverOfAProblem(t *testing.T) {
 	g, p := dreamOwner(t, 2, "town-hall")
 	daysGoBy(g, p, 2)
-	p.landings = 2 // so a problem is next
+	p.landings = problemEvery - 1 // so a problem is next
 	g.landOuter(p, 0)
 	equal(t, "a problem comes first", g.state.Card.Kind, kindProblem)
 	g.landOuter(p, 0)
@@ -36,7 +36,7 @@ func TestWhatADreamAsks(t *testing.T) {
 	}{
 		{"finca-cortesin", favourDo, 33_000, 0, 23_000, favourDo}, {"finca-cortesin", favourLeave, 0, 0, 11_500, favourLeave},
 		{"finca-cortesin", -1, 0, 0, 11_500, favourLeave}, // saying nothing
-		{"town-hall", favourDo, 33_000, 1, 0, favourDo}, {"town-hall", favourLeave, 0, -1, 0, favourLeave}, {"town-hall", -1, 0, -1, 0, favourLeave},
+		{"town-hall", favourDo, 16_500, 1, 0, favourDo}, {"town-hall", favourLeave, 0, -1, 0, favourLeave}, {"town-hall", -1, 0, -1, 0, favourLeave},
 	} {
 		g, p := dreamOwner(t, 2, tc.dream)
 		card := called(t, g, p, 2)
@@ -83,11 +83,11 @@ func TestABuyerWhoPaysAFifthMore(t *testing.T) {
 
 func TestADealFromAFriendHasNoSnag(t *testing.T) {
 	for _, tc := range []struct {
-		dream string
-		under int
-	}{{"young-founders", 10}, {"fairway-tour", 0}} {
+		dream      string
+		under, day int
+	}{{"young-founders", 15, 2}, {"fairway-tour", 0, 3}} {
 		g, p := dreamOwner(t, 2, tc.dream)
-		card := called(t, g, p, 3)
+		card := called(t, g, p, tc.day)
 		i := slices.IndexFunc(content().goodDeals, func(d bigDeal) bool { return d.Title == card.Title })
 		usual := content().goodDeals[i]
 		equal(t, "price", card.Price, tens(usual.Price*(100-tc.under)/100))
@@ -119,4 +119,28 @@ func TestATripGoesSomewhereNewAndMayBeTurnedDown(t *testing.T) {
 	called(t, g, p, 2)
 	do(t, g, p, Action{Type: "done"})
 	equal(t, "or neither", better(p), 0)
+}
+
+func TestADreamCallsOnAnyLandingButAProblem(t *testing.T) {
+	for landings := range problemEvery - 1 {
+		g, p := dreamOwner(t, 2, "town-hall")
+		daysGoBy(g, p, 2)
+		p.landings = landings
+		g.landOuter(p, 0)
+		equal(t, "the dream, at an ordinary landing or in place of the press", g.state.Card.Kind, kindFavour)
+	}
+}
+
+func TestABotGoesSomewhereNewOnlyForWhatItsDreamMakesOfIt(t *testing.T) {
+	goes := func(dream string, cost int) bool {
+		g, p := dreamOwner(t, 2, dream)
+		p.Next = nil // with nothing to keep money back for
+		place := content().places[0]
+		return g.botSeesPlace(p, &Card{Kind: kindVisit, Title: place.Name, Place: &place, Cost: cost})
+	}
+	equal(t, "a picture that sells for more than the fare", goes("photo-safari", 30_000), true)
+	equal(t, "or for less", goes("photo-safari", 90_000), false)
+	equal(t, "something good for its name", goes("seven-wonders", 30_000), true)
+	equal(t, "which it has to be able to pay for", goes("seven-wonders", 1<<40), false)
+	equal(t, "a dream that makes nothing of places", goes("lake-cabin", 1_000), false)
 }

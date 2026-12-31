@@ -10,9 +10,9 @@ import (
 	"testing"
 )
 
-// TestHowLongTheGrindLasts only measures: how many turns it takes to leave The Grind, over enough games to see a change of one in a
+// TestHowManyTurnsTheGrindTakes only measures: how many turns it takes to leave The Grind, over enough games to see a change of one in a
 // hundred. GRIND_GAMES says how many at each size of table.
-func TestHowLongTheGrindLasts(t *testing.T) {
+func TestHowManyTurnsTheGrindTakes(t *testing.T) {
 	games := 3_000
 	if n, err := strconv.Atoi(os.Getenv("GRIND_GAMES")); err == nil {
 		games = n

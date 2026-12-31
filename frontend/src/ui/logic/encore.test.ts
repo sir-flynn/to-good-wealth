@@ -18,7 +18,7 @@ it('promises no points once the result is known and the table plays on', () => {
 
 it('does not tell anybody again of a dream from before the result', () => {
   const [me, bea] = [player(), player({ id: 'bea', name: 'Bea', dreamTurn: 20 })]
-  const score = { playerId: 'bea', name: 'Bea', freedom: 20, dream: 60, dreamTurn: 20, stamps: 0, reputation: 0, total: 80 }
+  const score = { playerId: 'bea', name: 'Bea', freedom: 20, dream: 60, dreamTurn: 20, reputation: 0, total: 80 }
   const result = { winnerIds: ['bea'], scores: [score], decided: 'dream' as const, loose: [], epilogues: [] }
   expect(dreamJustWon(state([me, bea], { turnNo: 21, encore, result }), me, [])).toBeUndefined()
   expect(dreamJustWon(state([me, bea], { turnNo: 21, encore, result: { ...result, scores: [{ ...score, dreamTurn: 0 }] } }), me, [])).toBe(bea)

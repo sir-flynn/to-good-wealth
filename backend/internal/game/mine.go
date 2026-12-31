@@ -15,12 +15,8 @@ func (g *Game) Mine(playerID string) *Mine {
 	if p.Missed != nil {
 		mine.Reasons = slices.Clone(p.Missed.reasons)
 	}
-	if len(mine.Evidence) == 0 && p.mine.Score == nil && mine.Hidden == nil && mine.Arrival == "" && mine.Letters == 0 && len(mine.Reasons) == 0 && mine.Sleeping == nil {
+	if len(mine.Evidence) == 0 && mine.Hidden == nil && mine.Arrival == "" && mine.Letters == 0 && len(mine.Reasons) == 0 && mine.Sleeping == nil {
 		return nil
-	}
-	if p.mine.Score != nil {
-		score := *p.mine.Score
-		mine.Score = &score
 	}
 	return &mine
 }

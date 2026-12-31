@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import type { Card, GameState, Player } from '../net/protocol'
 import { CardStage } from './card/CardStage'
-import { card, holding, player, stamps, state } from './logic/testState'
+import { card, holding, player, score, stamps, state } from './logic/testState'
 import { REAL_PLACES } from './help/content'
 import { ReputationStory } from './fame/ReputationStory'
 import { HowToPlay } from './help/HowToPlay'
@@ -40,33 +40,29 @@ describe('the win screen', () => {
   const winner = { name: 'Bea', dreamId: 'starbonne', stamps: stamps(8) }
   const won = (players: Player[], patch: Partial<GameState> = {}) =>
     read(<WinScreen state={state(players, { phase: 'over', winnerId: 'bea', winner, ...patch })} myId="me" />)
+  const scores = [score('bea', 'Bea', { freedom: 10, dream: 20, kept: 35, reputation: 15, comebacks: 5, total: 85 }), score('me', 'Marlowe', { freedom: 10, reputation: -5, total: 5 })]
+  const result = { winnerIds: ['bea'], scores, decided: 'kept' as const, loose: [], epilogues: [], places: [{ playerId: 'bea', place: 1, by: 'kept' as const }, { playerId: 'me', place: 2, by: 'freedom' as const }] }
 
   it('names the winner and lists everyone', () => {
-    const page = won([me, bea])
+    const page = won([me, bea], { scores, result })
     expect(page).toContain('Bea wins')
-    expect(page).toContain('Won with')
+    expect(page).toContain('Marlowe (you)')
     expect(page).toContain('Play again together')
   })
-  it('counts what somebody put down on their dream', () => {
-    const saver = player({ ring: 'outer', cash: 4_000_000, reserved: 500_000 })
-    expect(won([saver, bea])).toContain('£4.5m of £7m and 0 stamps')
-  })
   it('stays useful once the winner has left', () => {
-    const page = won([me])
+    const page = won([me], { scores, result })
     expect(page).toContain('Bea wins')
+    expect(page).toContain('Bea 85 points')
     expect(page).toContain('The winner has left the table.')
     expect(page).toContain('Marlowe')
     expect(page).toContain('Play again together')
     expect(page).toContain('Leave')
   })
   it('says where everybody\'s points came from', () => {
-    const scores = [
-      { playerId: 'bea', name: 'Bea', freedom: 20, dream: 60, stamps: 33, reputation: 71, total: 184 },
-      { playerId: 'me', name: 'Marlowe', freedom: 0, dream: 0, stamps: 9, reputation: 0, total: 9 },
-    ]
-    const page = won([me, bea], { scores, winner: { ...winner, points: 184 } })
-    for (const words of ['Bea wins with 184 points', '60 for the dream, 71 for reputation, 33 for stamps and 20 for leaving The Grind', 'Marlowe, 9 points']) expect(page).toContain(words)
-    expect(page.indexOf('Bea, 184')).toBeLessThan(page.indexOf('Marlowe, 9'))
+    const page = won([me, bea], { scores, result, winner: { ...winner, points: 85 } })
+    const [bea85, mine] = ['Freedom 10 Dream 20 Comebacks 5 Business and property 35 Name 15', 'Freedom 10 Name -5']
+    for (const words of ['Bea wins with 85 points', bea85, mine, 'Marlowe (you) 5']) expect(page).toContain(words)
+    expect(page.indexOf(bea85)).toBeLessThan(page.indexOf(mine))
   })
   it('survives knowing nothing about the winner, or the host', () => {
     const page = won([me], { winner: null, hostId: 'gone' })
@@ -314,10 +310,10 @@ describe('cards', () => {
   it('a dream says how the game now ends before anything else', () => {
     const fame = { reputation: 40, style: 'builder' as const, name: 'The builder', about: '', why: 'You bought one thing.', since: 1, past: [] }
     const bought = card({ kind: 'dream', title: 'Starbonne', body: 'A long way up.', cost: 7_000_000, taken: true })
-    const closing = { closing: { left: 11 } }
+    const closing = { closing: { left: 2 } }
     const watched = read(<CardStage card={bought} state={state([me, { ...bea, fame, dreamTurn: 1 }], { turnId: 'bea', waiting: ['bea'], ...closing })} me={me} {...idle} />)
-    expect(watched).toContain('The game ends in 11 rounds.')
-    expect(watched.indexOf('The game ends in')).toBeLessThan(watched.indexOf('A long way up.'))
+    expect(watched).toContain('The last lap.')
+    expect(watched.indexOf('The last lap.')).toBeLessThan(watched.indexOf('A long way up.'))
   })
   it('several things to sell still leave a way to decline', () => {
     const owner = player({ holdings: [holding(), holding({ id: 'h2' })] })

@@ -68,7 +68,7 @@ func (g *Game) taxLetter(p *Player) bool {
 		g.showLeaflet(p)
 		return true
 	}
-	p.post.had, p.post.last = append(p.post.had, id), g.state.TurnNo
+	p.post.had, p.post.last = append(p.post.had, id), g.turnsTaken()
 	switch id {
 	case question:
 		body, cost := c.Question.Bad, c.Question.Lost
@@ -91,7 +91,7 @@ func (g *Game) mayWrite(p *Player) bool {
 
 func (g *Game) showLeaflet(p *Player) {
 	r := content().tax.Receipts
-	p.post.had, p.post.last, p.post.leaflet = append(p.post.had, leaflet), g.state.TurnNo, g.state.TurnNo
+	p.post.had, p.post.last, p.post.leaflet = append(p.post.had, leaflet), g.turnsTaken(), g.turnsTaken()
 	due, _ := g.billCost(r.Cost)
 	g.truth = approachTruth{letter: true}
 	g.showDoubtful(p, r.Title, r.Body, r.Answers, due)

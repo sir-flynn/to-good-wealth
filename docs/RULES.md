@@ -11,7 +11,14 @@ The host can start once every other person has said they are ready. Bots always 
 Players pick a dream from a catalogue of 31 (shared dreams allowed), a playing piece (repeats allowed) and a colour (unique) in the lobby. On start, each gets a random profession (no duplicates
 until the deck runs out), its cash savings and its loans. A job that pays more than £4,000 a month
 starts with £1 extra in savings for each £1 above that, on the first day only: a vet has £300 more, a pilot £5,200. Turn order is random. Everyone starts at inner space 0.
-Everybody plays for points: see The end.
+Everybody plays for points, in a race to a flag: see The race.
+
+- **Length**: the host chooses `short`, `normal` or `long`, which plants the flag, with `setLength`. Everybody sees what each would mean for as many as are sitting there (`race.choices`, in the lobby only): the points, the round in which
+  the flag starts to walk, the rounds that the middle one of many games between bots takes, and the minutes that so many rounds come to. The minutes rest on two guesses, 35 seconds for a person's turn and 8 for a bot's, so the page says that they are one.
+  Changing the length, or the running start with `setHeadStart`, asks everybody again whether they are ready.
+- **The running start** (`headStart`, on unless the host turns it off): everybody begins with two different things from the small and big decks, businesses or properties, with the deposit already paid. They are drawn so that
+  together they pay about 30% of what that job spends in a month, so a pilot has bigger things than a barista. They cannot be sold in the first 5 rounds (`tied`), and nobody counts on you for them.
+- **Rounds** (`race.round`) count from 1. Somebody's second turn is part of the same round.
 
 ## The Grind (inner ring, 24 spaces, clockwise from 0)
 Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 company. 4 giving. 12 baby. 20 redundancy. All others opportunity.
@@ -247,6 +254,9 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   - A mortgage can still only be repaid in full, and a property's only by selling it.
 - **Fresh start** (instead of elimination): if after a compulsory cost monthly cashflow is negative and cash is 0 or less than one
   month's shortfall, sell all assets, clear the bank loan and One Question Loans, cash = the profession's ordinary savings, miss 2 turns.
+  - **The second time, and any after that**, somebody starts again from the bottom: they get another job (`freshStart.job`), with its ordinary savings and loans, and go back to the first space as that turn ends. They miss no turns, since nobody is
+    further behind. Their children, stamps and pension pot stay with them. However often it happens, there is one comeback to make from going broke, not one each time.
+  - Nobody can go broke in The Good Life, so nobody has a dream, points for a name or points for leaving The Grind to lose when it happens. Were that ever to change, they would keep all three and lose what their things brought.
 - **Credit score**: everyone starts at 500, between 240 and 999. It sets the price of the whole bank loan, old and new:
   Poor (below 300) 140 a month for each 1,000, Shaky (300) 120, Fair (420) 100, Good (600) 80, Excellent (760) 60.
   The bank looks once a turn, at the start of your turn, at what you did on your last one. Turns missed do not count. Nothing you do changes the price
@@ -336,7 +346,7 @@ On your own turn, before rolling, `gift` sends something to another player who i
 - `receive` keeps it (0) or sends it back (1), before rolling. A roll sends back anything unopened. The giver has paid either way.
 - **Keeping it is peace**: it closes any grounds for a lawsuit against whoever sent it, and they cannot be sued by that player for 3 rounds.
 - Whoever sent it is thought a little better of (+1), the first time for each person who keeps something from them.
-- **Limits**: one present every 3 rounds each. Nobody keeps more than 2 weekends a game, or 3 ornaments. Nothing that would be opened in the last 2 rounds changes anybody's points, so no weekends are sent then. A weekend that waited too long, because its owner was missing turns, can still be kept for the peace, but brings no stamp.
+- **Limits**: one present every 3 rounds each. Nobody keeps more than 2 weekends a game, or 3 ornaments. Nothing that would be opened once the last lap has been called changes anybody's points, so no weekends are sent then, and a seat in the box adds nothing to anybody's name. A weekend that waited too long, because its owner was missing turns, can still be kept for the peace, but brings no stamp.
 - An ornament stands with the most valuable thing its owner has, and moves to the next when that goes.
 - A bot sends something to one in three of those it has harmed. It keeps whatever comes from somebody it has nothing against, and otherwise only a stamp it needs.
 
@@ -349,46 +359,47 @@ it pays (`pays`). A share below is of the owner's best payday, rounded down to �
 | 001 Vegas Modest | 5% every payday. |
 | 882 Starbonne | On the 3rd and 6th payday, a buyer who pays 20% over the odds. If you own nothing they could buy, 20% of a payday instead. |
 | Aqualot | Costs 4% every payday. Brings 45% on the 2nd and the 6th. |
-| Invisible House | Two press questions answered with “Nobody is in”, for nothing. |
-| The equestrian estate | Costs 1% every payday, with a 25% chance of 1 point for your name. |
+| Invisible House | Two press questions answered with “Nobody is in”, for nothing. On the 2nd payday, +2 to your name. |
+| The equestrian estate | Costs 1% every payday, with a 20% chance of +1 to your name. |
 | Finca Cortesin | 7% every payday, except while the wide world has its trouble. On the 2nd a guest asks for you: help for 10%, or your share is halved from then on. |
-| Grandvenor House | You are trusted, whatever your name. One overrun or court award is halved. On the 3rd payday, 1 point for your name. |
-| Queensdown House | 3.5% every payday. On the 5th your horse runs: an even chance of 30%, or nothing. |
-| The young founders school | On the 3rd payday, a big deal of up to £1,500,000 with no snag, 10% under the usual price. |
-| The race crew | Work on a property or a hotel costs 10% less and never overruns. On the 3rd payday, an even chance of 1 point for your name. |
-| A fortnight at the festival | On the 3rd payday, an even chance of 3 points for your name. If not, 20% of a payday. |
-| The cabin on the lake | Your first problem costs 40% less. |
-| The park with your name on it | 1 point for your name on the 3rd payday, and another on the 6th. |
-| Mayor of somewhere | Every big deal comes surveyed. On the 2nd payday a letter about bins: 10% and 1 point up, or 1 point down. On the 5th, 1 point for your name. |
-| Raise the roof | Two repairs or snags mended for nothing. On the 3rd payday the roofers may come unasked, to mend the worst thing you own or do up the best. If there is nothing, they sing, for 1 point. |
+| Grandvenor House | You are trusted, whatever your name. One overrun or court award is halved. On the 6th payday, +1 to your name. |
+| Queensdown House | 4% every payday. On the 3rd your horse runs: an even chance of 30% and +2 to your name, or nothing. |
+| The young founders school | On the 2nd payday, a big deal of up to £1,500,000 with no snag, 15% under the usual price. |
+| The race crew | Work on a property or a hotel costs 10% less and never overruns. On the 3rd payday, an even chance of +1 to your name. |
+| A fortnight at the festival | On the 3rd payday, an even chance of +3 to your name. If not, 20% of a payday. |
+| The cabin on the lake | Your first problem costs 60% less. |
+| The park with your name on it | +1 to your name on the 3rd payday, and another on the 6th. |
+| Mayor of somewhere | Every big deal comes surveyed. On the 2nd payday a letter about bins: 5% and +1 to your name, or -1. On the 3rd, +1 to your name. |
+| Raise the roof | Two repairs or snags mended for nothing. On the 3rd payday the roofers may come unasked, to mend the worst thing you own or do up the best. If there is nothing, they sing, for +1 to your name. |
 | A winter in the Alps | After the 2nd and 5th payday, you choose how many dice to roll. |
-| Dinner at the top table | Two questions with a wrong answer crossed out. |
-| The research centre | 3 points for your name on the 6th payday. If the game ends first, 1 point instead. |
-| Seven wonders, one trip | 1 point for your name with each of the next three new places you see. After the 2nd and 5th payday, somewhere new to go. |
+| Dinner at the top table | Two questions with a wrong answer crossed out. On the 2nd payday, +2 to your name. |
+| The research centre | +2 to your name on the 6th payday. If the game ends first, +1 instead. |
+| Seven wonders, one trip | +1 to your name with each of the next three new places you see. After the 2nd and 5th payday, somewhere new to go. |
 | Ocean watch | 3.5% every payday, and you are always ready for trouble in the wide world. |
 | A year with your own jet | Costs 4% every payday. After the 2nd and 6th, you choose how many dice to roll. |
 | The great golf tour | Sellers haggle with you whatever your name, and the least they will take is 8% lower. On the 3rd payday, a big deal of up to £4,000,000 with no snag. |
-| The children's library | A loss of 4 points or more is halved, once from the start and once from the 4th payday. On the 2nd, 1 point for your name. |
-| Two months on the island | The first loss to your name never happens, and old mistakes make nothing worse. On the 3rd payday, 1 point for your name. |
+| The children's library | A loss of 4 or more is halved, once from the start and once from the 4th payday. On the 2nd, +2 to your name. |
+| Two months on the island | The first loss to your name never happens, and old mistakes make nothing worse. On the 2nd payday a postcard costs you 1 from your name. |
 | Business without borders | 25% on the 3rd payday, and again on the 6th. |
-| A summer on the Med | A new stamp and 1 point for your name on the 3rd payday, and again on the 6th. |
-| The city farm | 2.5% every payday. On the 4th, 1 point for your name. |
+| A summer on the Med | A new stamp and +1 to your name on the 3rd payday, and again on the 6th. |
+| The city farm | 3% every payday. On the 3rd, +2 to your name. |
 | The photo safari | 20% for each of the next three new places you see. After the 2nd and 5th payday, somewhere new to go. |
-| The forest you saved | The press, family news and problems never take your name more than 5 points below where it stood that day. On the 3rd payday, 1 point. |
-| The box at the stadium | Seats to give as presents, for nothing. The first two add 1 point each to your name. |
+| The forest you saved | The press, family news and problems never take your name more than 5 below where it stood that day. On the 3rd payday, +1. |
+| The box at the stadium | Seats to give as presents, for nothing. The first two add 1 each to your name. |
 | Lost cities of Asia | Each of the next three new places you see lets you have a wrong answer crossed out. After the 2nd and 5th payday, somewhere new to go. |
 
-- **What it pays is not something they own.** It is part of `finances` at once, and never of `outerIncome`, `scale` or the points for what carries on.
+- **What it pays is not something they own.** It is part of `finances` at once, and never of `outerIncome`, `scale` or the points for what you run.
 - **Everybody gets a postcard** on their second payday, which is worth nothing.
 - **Something with a card of its own** (a buyer, a deal, a trip, a `favour`) takes the place of an ordinary landing or of the press, and never of a problem. If a problem is next, it waits.
 - **A `favour`** is something the dream asks, answered with `answer`: do it (0) or leave it (1). Silence leaves it. Only two dreams ask anything, once each.
 - **Shelter for a name** covers the press, family news and problems. It never covers tax, the court or a lie that comes out, or cheating would be free. It comes before goodwill.
 - **A wrong answer crossed out** (`publicity.struck`) is the worst there is. It cannot be given, and is never the best answer or the only free one. `publicity.absent` is the extra answer that nobody is in, for the press only. `help` on
   a card says what a dream has done about it.
-- **Cheaper problems do not add up**: of the cabin's 40% and the 15% for a trusted name, the better one counts. Neither does cover: what was paid for is used before the good address is.
+- **Cheaper problems do not add up**: of the cabin's 60% and the 15% for a trusted name, the better one counts. Neither does cover: what was paid for is used before the good address is.
 - What is left to chance is drawn on the day, so there is nothing to find out early.
 - **New places** are stamps from somewhere on the map: a visit, a hotel, a trip or a weekend. A good cause, the bell, a hobby or a turn of fame is no place, and nor is moving to the Isle of Considerable Discretion.
-- **The last round**: if the letter about the research centre has not come by the time the points are counted, its first good result does, for 1 point. It is never both.
+- **As the game ends**, however it does: if the letter about the research centre has not come by then, its first good result does, for +1 to your name. It is never both.
+- **In the race** a name brings points by the full ten, so what a dream adds to a name counts once it carries it over the next one. A stamp brings no points, and is only something for a dream that makes something of new places. In the last lap the roofers never take up a level something that has already gone up one.
 
 ### Round the ring
 Kinds: 0,8,16,24 payday. 4,9,12,20,25,28 dream. 6,22 letter (`setback` in code). 14,30 giving. 2,10,18,26 and 5,13,21,29 visit.
@@ -474,7 +485,7 @@ who pays `100 + (mult - 100) / 2`% of its worth, less any mortgage, and never ca
 affects play. `price` is presented as a deposit on something you own, or, where `yearly` is set, as money set aside for something
 that costs `value` each year. Values are rounded estimates from sale prices, listings and similar projects, not valuations.
 
-**Your dream**: buy it with at least its `stamps` requirement. It does not end the game: see The end, below. Everything on the ring stays open afterwards. Stamps are unique by name and carry over from The Grind.
+**Your dream**: buy it with at least its `stamps` requirement. It does not end the game: see The race, below. Everything on the ring stays open afterwards. Stamps are unique by name and carry over from The Grind.
 Pricier dreams need fewer stamps, so all are roughly equal in difficulty. There are six pairs: £5m and 13 stamps, £5.5m and 12,
 £6m and 11, £6.25m and 10, £6.5m and 9, £6.75m and 8. A test plays 600 bot games at each table size, and fails if the
 pair that wins most often does so more than 1.6 times as often as the pair that wins least. It holds the seats round the table to the same limit.
@@ -501,8 +512,8 @@ words say which. Send `answer`: 0 puts it right, for a fifth of what it would co
 - True and put right: that group is settled for the rest of the game, and your name goes up by 3. True and left: it goes up a size and is first in line after the dream, and your name goes down by 2.
 - Nothing in it: it is settled either way, and paying was wasted.
 
-**Problems** come after the dream. From then on landings go in threes: an ordinary one, like anybody else's, then the press, then a problem. The first in line is anybody whose letter was left, then the biggest, then the order above. Everybody has a turn
-before anybody has a second, and no card comes twice. With none left it is a press card. `next.in` counts the landings, from 3 to 1. No letters come after the dream, and nobody new is met.
+**Problems** come after the dream. From then on one landing in four is public: three like anybody else's, then the press, three more, then a problem. With more than that, what somebody owns would hardly grow after their dream, just when the race asks for it. The first in line is anybody whose letter was left, then the biggest, then the order above. Everybody has a turn
+before anybody has a second, and no card comes twice. With none left it is a press card. `next.in` counts the landings, from 8 to 1. No letters come after the dream, and nobody new is met.
 - There are two versions and three answers, in any order, with a price on each (`costs`): all of what it takes, half that, or nothing. All of it is 2 of the player's best paydays (`scale`) at size 1, 3½ at size 2
   and 5 at size 3. At least one is always free. An answer you cannot pay for is refused.
   Paying the most is right in about half the versions, so the words have to be read.
@@ -519,12 +530,41 @@ before anybody has a second, and no card comes twice. With none left it is a pre
   Reading letters wins about 1 game in 100 more than always paying, or always leaving them.
 
 ## The wide world
-One event a game touches everybody (`world`), drawn from three: the Narrow Sea is shut, the clever machines disappoint, or nobody can pay. Rounds are counted from the start of the countdown.
+One event a game touches everybody (`world`), drawn from three: the Narrow Sea is shut, the clever machines disappoint, or nobody can pay. It begins with the first dream, or 8 rounds after somebody first left The Grind if that is sooner, and its rounds are counted from there.
 - **Round 1** brings the headline. It arrives in **round 3** and ends as **round 6** begins, or with the game. If the table plays on after the end, it runs its course.
 - **While it lasts**, in The Good Life each payday is 5% smaller for each hotel you own, up to 30%. In The Grind it is one bill of 5% of salary, and never more than the cash you have. Money in shares is out of its reach, so putting it there beforehand is allowed.
 - **Half as much** for anybody ready: somebody who once fixed their rate, who held at least two of property, businesses and shares on leaving The Grind (or, in The Grind, holds them now), or who once had any insurance.
-- **Dreams** that somebody could still buy cost 15% less from its arrival to the end of the game (`now`). Their points go by the full price.
-- The first problem that a dream owner with a hotel meets while it lasts is its own, as big as their hotels make it. It takes nobody's turn. Without a hotel they meet whoever is next as usual.
+- **Dreams** that somebody could still buy cost 15% less (`now`) once it has arrived and somebody has theirs, until the end of the game. That is there to help the others catch up. A dream brings the same points at any price.
+- The first problem that a dream owner with a hotel meets while it lasts is its own, as big as their hotels make it. It takes the place of the next landing in public, press or problem. Without a hotel they meet whoever is next as usual. With the running start it has nearly always gone before anybody has a dream, so this seldom happens.
+
+## Other people's governments
+Now and then another country offers everybody in The Good Life a contract (`row`). It pays well because it leans on that one country. Then the papers bring trouble, and whoever signed is asked what they will do. It moves money and never points. The two countries, Perrimund and
+Quorrow, are invented, and which is which is drawn each time. There are three stories, each told once a game at most: marmalade, hinges and quiet locks.
+- **The contract**: it opens at the start of a round once somebody has had two paydays in The Good Life. Everybody there is asked once, when they have had two of their own, on a landing that is not an outing, a giving space, a dream, the press or a problem. Signing pays 10% of your best payday
+  (35% in a short game) and then 7% each payday until the papers speak. Saying no, or nothing, costs nothing. Nobody can leave early. If everybody has been asked and nobody has signed, it goes away after 4 rounds and does not count as one of those below.
+- **The papers** speak once somebody has held it for 3 paydays and everybody has been asked, or for 6 whoever has not: a 50% chance at the start of each round. They never speak in a round when the wide world is in the headlines, when somebody is within 15 points of the flag, or in the last lap.
+  From then on the contract pays nothing more. They speak at most once in a short game, twice in a normal one and three times in a long one.
+- **The notice** comes on the first landing from the next round on. Only your own dream, or a turn of fame, comes before it. Its words say either what has been done (strong) or what has been said (weak), an even chance of each, and nothing else in it differs. There are three answers, sent as `answer` with the `option` and the
+  `rowId` as `ref`: a sure cost, a middle way, and one that costs nothing unless it happens. Each is the best one for somebody, depending on what the words say and how much they can bear to lose. Saying nothing costs more than hoping for the best. For somebody away the table gives the story's fairest answer.
+- **The news** comes three rounds after the first notices, and is one draw for the whole table: it happens 90% of the time after a strong sign and 10% after a weak one. Then the contract is over for everybody.
+- **Neither card costs a turn**: once it is dealt with, what the player landed on comes as usual.
+- **Paying**: everything is a share of the best payday on the day of signing. It comes off the next four paydays (`rowBill`), never takes more than a payday brings, and what it cannot take waits for the next one.
+- **The last lap** settles all of it at once. Whoever has answered hears at the same odds, and pays from the cash they have, with any rest from their next payday. Whoever has not answered pays nothing, and a contract that the papers never spoke of ends, with what it paid kept. How it ended stays up to be read until the final count. Nothing of it is left after the end, or in a rematch.
+- Hidden from clients until the news: whether the sign is strong, and what the draw will be. `most` says the most that any of the answers could cost, which leaves out saying nothing.
+- **The microphone**: whoever has signed may be asked by the press what they make of the country's new rule. See In the public eye.
+
+**How it plays**, between bots with the running start: 1,200 normal games for each size, 800 short and 400 long.
+
+| | A row in | Rows met by each player | What signing comes to, in best paydays | Length of the game |
+|---|---|---|---|---|
+| Short, with 2, 4 and 6 players | 82, 93, 95% of games | 0.57, 0.39, 0.33 | +3, -1, -8% | -0.5, +0.7, +0.1% |
+| Normal, with 2, 3, 4 and 6 | 93, 96, 98, 98% | 0.96, 0.79, 0.73, 0.65 | -8, +1, +1, +4% | -0.4, +0.6, +0.4, +0.2% |
+| Long, with 2, 4 and 6 | 99, 100, 100% | 1.42, 1.19, 1.07 | -6, +3, +10% | +0.1, +1.2, +0.3% |
+
+- The last lap cuts short at most 3 rows in 100. Every game ended.
+- In 2,400 normal games with two players, always signing wins as often as never signing, to within 1 game in 100. Reading the words right three times in four saves 12% of a best payday a row against always taking the sure answer, and always saying nothing costs the most of all.
+- The microphone comes in 6 to 8% of normal games, in under 1% of short ones and in 14 to 30% of long ones.
+- `go test -tags balance ./internal/game -run 'TestHowOftenOther|TestWaysOfAnswering' -v` measures it, with the same settings as the race.
 
 ## Fifteen minutes
 In about one game in four, one player suddenly becomes famous, for making a gas bill readable. In code it is a `craze`.
@@ -546,7 +586,7 @@ In about one game in four, one player suddenly becomes famous, for making a gas 
 - **Card 2** pays £1,000, £250 or £750, and **card 3** £2,000, £250 or nothing. Each comes in versions that look and pay the same, and only the words say which
   answer doubles the time. The money is always paid. On card 3 half the offers are bad ones, and signing one of those ends it.
 - **Card 4**, for anybody past 15 minutes: *keep it*, as a business with no mortgage, worth 40 times what it makes a month, that company cards can grow, float or close; *sell it*;
-  or, if it has lasted for good, *give it to everybody*, for a £1,000 grant, a stamp and 10 points at the end.
+  or, if it has lasted for good, *give it to everybody*, for a £1,000 grant, a stamp and 5 points.
   After a bad offer: *put it right* for £2,000 and a stamp, or *say nothing*, and start on a reputation of 30, not 40, in The Good Life. Somebody who is there already loses the 10 at once.
 - **The gift**: for the rest of the game every bill in The Grind is halved for everybody, and so is what it costs to put a letter right in The Good Life. Problems after the dream are not. `legacy` says who gave it, what they could have sold it for and what it has saved the table,
   the spaces are renamed, and each card's `saved` is what was taken off. Insurance quotes made afterwards use the halved bills. Redundancy and company costs do not change.
@@ -587,11 +627,11 @@ their people (`staff`), letting a hotel run down that they then stay in (`stay`)
 - **Away**: nobody can be sued while they are away, which is once a turn has been played for them and not as soon as a connection drops, and nor does the clock run for somebody who has. A case that nobody answers is settled, and `missed` says so. If either side leaves, the
   case is dropped and the fee or the costs are returned.
 - **In The Grind** nobody can sue or be sued. Grounds for an unpaid bill wait until their owner arrives.
-- **The end**: no case starts in the last 3 rounds. Any still open is heard before the points are counted.
+- **The end**: no case starts once the last lap has been called. Any still open is heard before the points are counted.
 - What a case does to the name of somebody still in The Grind counts from the day they leave it.
 
 ## Your name
-Everybody has a reputation from the day they reach The Good Life. It starts at 40 (30 after saying nothing about a bad offer), stays between 0 and 100, and is worth a point each at the end. `fame` holds it, so having `fame` does
+Everybody has a reputation from the day they reach The Good Life. It starts at 40 (30 after saying nothing about a bad offer), stays between 0 and 100, and brings 5 points for each full 10 above 40. Under 30 it costs 5. `fame` holds it, so having `fame` does
 not mean having a dream: `dreamTurn` does. `standing` gives the name that goes with it and what that does, and the board is told when it changes (`name-changed`).
 
 | Name | Reputation | Sellers | Buyers | Problems and letters | A witness in court |
@@ -605,8 +645,8 @@ not mean having a dream: `dreamTurn` does. `standing` gives the name that goes w
 - Nobody has a name in The Grind. Sellers and buyers there treat everybody alike.
 
 ## In the public eye
-Whoever has their dream goes on rolling round the outer ring and being paid. Of every three landings the first is an ordinary one, the second brings a `publicity` card (an interview, a leak, an award, an inquiry) and the third
-a problem: see Counting on you. The reputation they answer for is the one they came with: see Your name.
+Whoever has their dream goes on rolling round the outer ring and being paid. The fourth landing brings a `publicity` card (an interview, a leak, an award, an inquiry), the eighth
+a problem, and so on: see Counting on you. The rest are like anybody else's. The reputation they answer for is the one they came with: see Your name.
 - **Who you are**: how you have played makes you one of five public figures, fixed when you buy your dream. Going out, hotels and ringing the bell make a showman.
   Haggling, checking and walking away from deals make a perfectionist. Staying in makes a recluse. Borrowing, big deals, investing and unchecked strangers make a
   provocateur. Buying and growing things makes a builder. Your job and your dream each lean you a little one way.
@@ -620,67 +660,96 @@ a problem: see Counting on you. The reputation they answer for is the one they c
 - **Goodwill**: every gift made on the way, in either ring, halves one answer that loses 4 or more, and is then used up. `goodwill` on each player counts those left.
   It does nothing for small losses, or for lies and family news that come out later.
 - **Hiding things**: two of the lies on offer work on the day and come out later 75-80% of the time, for 9 or 10 points. Anything still hidden when the game
-  ends comes out before the final scores. `news.about` names the card it was kept back on, and `news.last` marks what came out at the end.
+  ends comes out before the final scores, one thing at a time, with what it cost. `news.about` names the card it was kept back on, and `news.last` marks what came out at the end.
 - **Family**: each turn there is a 30% chance that the person you married is noticed (+2 if discreet, -3 if not), and otherwise 15% that a grown child is (+2 or -3). Some situations
   come only to people with a partner or children. A child still at school never does anything: the only question is whether you protect their privacy, and it is always right to.
+- **The microphone** ("What do you make of Perrimund?") comes only to somebody with a contract abroad. Whether to speak up depends on whether the rule is still open and you have read it. The third answer sends a present to the official who decides. That is bribery, a crime at any size, and it is found out 75% of the time for 14 points. Of the bots, only a provocateur ever tries it.
 - Hidden from clients until the answer is given: what each answer is worth, and which version this is.
 
-## The end
-A countdown, `closing`, runs to a fixed length, and then the most points wins. The first of these starts it, and nothing starts it again:
-- **The first dream** (`why` is `dream`): the table finishes this round, then plays 10 more with two players, 9 with three or four and 8 with five or six.
-- **Calling time** (`called`): `callTime` asks the table, before a roll on your own turn and once every 5 rounds at most (`callIn`). Every person who is not away
-  answers with `vote`, 0 for yes and 1 for no, whoever has the turn (`call`). One no ends it. If everybody agrees, the table finishes this round and plays 6 more. Bots
-  are not asked. The question lapses when the turn comes back to whoever asked it.
-- **A long evening** (`late`): nobody has a dream when round 65 ends.
+## The race
+Everybody plays for points, which everybody sees from the first turn to the last (`scores`, best first). The first to reach the flag calls the last lap, and then the most points wins.
 
-`left` counts the rounds still to play with this one, out of `total`. Dreams can be bought until the end. As the rounds run down:
+**Points**, all in fives:
 
-| Rounds left | |
-|---|---|
-| 5 | **The door of The Grind is propped open** (`door`), for anybody still inside. See below |
-| 4 | The last round in which a lawsuit can start, which is said a round before too |
-| 2 | **The standings are sealed** (`sealed`): `scores` is empty for everybody, and each player's own points come in `Mine`. That hides the totals, not what they are made of: stamps, reputation and what everybody owns stay in view |
-| 1 | The last round. What carries on is counted as it begins |
+| | Points | |
+|---|---|---|
+| Leaving The Grind | 10 | Kept |
+| Your dream, whichever it is | 20 | Kept |
+| What you run (`kept`): what your businesses, properties and hotels pay each payday in The Good Life | 5 for each rung below | Can fall |
+| Your name (`reputation`) | 5 for each full 10 above 40, up to 30. Under 30 costs 5 | Can fall |
+| Giving the Plain Bill to everybody (`lasting`) | 5 | Kept |
+| Coming back from a real loss (`comebacks`) | 5, or 10 after going broke | Kept |
 
-**The open door**: before a roll, `goNow` walks out of The Grind for 10 points of freedom instead of 20. Everything comes too, by the same rules as for anybody else, but the first
-payday is at least £100,000. What they owe comes out of it, and anything it does not cover is let go. The offer comes round each turn until the end. Bots take it unless what they
-own pays at least 90% of their expenses, and always in the last round. Somebody who is away takes it. Whoever stays is counted where they stand.
+The rungs are £180k, £250k, £350k, £500k, £700k, £1m, £1.4m, £2m and £2.8m, so every second one is about twice as much. Shares, a pension and cash count for nothing, and nor do stamps, which are only for the dream.
+A total is never below nought.
 
-**Points**. `scores` holds them, best first, from the start of the countdown:
-- 20 for leaving The Grind, or 10 by the open door;
-- 3 for each stamp;
-- 60 for your dream, once you have it, whichever it is;
-- your reputation, from the day you reach The Good Life;
-- **what carries on** (`kept`): in The Good Life, 1 for each £25,000 a payday from the things you own, up to 30. A pension and cash count for nothing. It is fixed as the last
-  round begins, or on arriving for somebody who only comes out then;
-- 10 for giving the Plain Bill to everybody (`lasting`).
+**The flag** (`race`). These are for the points there are today, and will be chosen again when there are more ways to win them:
+
+| | Flag | Middle game in rounds, with 2, 3, 4 and 6 players | It walks from round, with 2, 3, 4, 5 and 6 |
+|---|---|---|---|
+| Short | 65 | 47, 44, 42, 39 | 66, 58, 54, 52, 49 |
+| Normal | 75 | 57, 54, 52, 48 | 78, 71, 66, 64, 61 |
+| Long | 85 | 69, 66, 64, 60 | 95, 85, 80, 77, 74 |
+
+- Without the running start a game takes 7 to 12 rounds more, and the flag walks 17, 13, 12, 11 and 10 rounds later.
+- **It walks** in a game that has gone on for very long: 5 points closer at the start of every round, whatever anybody does. If it gets to nought, the last lap is called. So every game ends. Between 2 and 5 games in 100 come to that.
+- Totals are compared with the flag once, as each turn ends. A comeback completed on that turn counts.
+
+**The last lap** (`closing`) is called when somebody reaches the flag (`why` is `flag`), when everybody agrees to it (`called`) or when the flag has walked all the way (`late`). The round is finished, and then everybody
+has one more turn. Nothing calls it off, even if the points of whoever reached the flag then fall. `left` counts the rounds, with this one: 2 and then 1.
+- From then on no lawsuit starts, no weekend is sent, nobody offers advice about tax and nobody lends: `borrow` and `remortgage` are refused. A cost that has to be met is still lent for.
+- **The last turn**: whatever is bought counts. Each thing can go up one level at most, and builders can be found for several things at once, so that property is no worse to have than businesses.
+- **Calling time**: `callTime` asks the table, before a roll on your own turn and once every 5 rounds at most (`callIn`). Every person who is not away answers with `vote`, 0 for yes and 1 for no, whoever has the turn
+  (`call`). One no ends it. Bots are not asked. The question lapses when a new turn of whoever asked it begins, but not at their second turn of the same round.
+
+**Two turns a round**: once somebody has left The Grind, whoever is last in it has two turns a round, one after the other. With five or six players it is the last two. It stops once their things pay 90% of what they spend, or they could stay to buy
+cheap things that pay a hundred times as much outside. A missed turn uses up one of the two, and there are none in the last round.
+
+**Comebacks** (`comebacks` on each player, from the day of the loss). Each kind pays once:
+
+| Loss | It counts if | You are back when |
+|---|---|---|
+| A business (`business`) | a card closed it, you had it for 4 paydays, and it brought in at least a tenth of what your things paid | your things pay 10% more than before it closed |
+| A case in court (`case`), on either side | the court gave you at least an even chance, it cost you at least a tenth of your best payday, and your name suffered | it is all paid, and your reputation is back where it was |
+| Going broke (`broke`) | your things paid at least half of what you spent | you leave The Grind |
+
+Selling, settling and walking away never count. Leaving The Grind multiplies the mark to beat by 100 along with everything you own, so it is not a recovery by itself.
 
 **The last choice**: after the final card, anybody who owns something says what becomes of it with `lastChoice`: keep it running (0), hand it on (1) or give it away (2). It changes no
 points, and settles what is said about them afterwards. Saying nothing keeps it running. Bots go by the public figure they are.
 
-**The finale**: the server settles everything at once, so nothing waits for a browser. Open lawsuits are heard, then whatever was kept back comes out, and then the points are
-counted. `result` holds the winners, the scores, what settled it (`decided`), those loose ends, and three true lines about each player ten years on, with one kind line for whoever
-had left. Each page plays it in 45 to 90 seconds, and anybody may skip it (`watched`). A rematch or playing on waits until everybody connected has seen it, or for 90 seconds.
+**The final count**: the server settles everything at once, so nothing waits for a browser. Anybody whose things cover what they spend leaves The Grind, since they have no other turn to do it on. Work that has been paid for counts as finished, unless it had stopped for want of money. Open lawsuits are heard. Then whatever was kept back comes out, one
+thing at a time. `result` holds the winners, the scores, everybody's place with the source of points that did most for them (`places`: where they were furthest above the table's average, or else their biggest), the order before any secret came out
+(`before`), what settled it (`decided`), each loose end with what it cost (`points`) and any new order after it (`order`), and three true lines about each player ten years on, with one kind line for whoever
+had left.
+- **Best moments** (`places[].moments`): up to four things from each player's game that everybody saw at the time, in the order they came. Coming back from a loss, reaching the flag first, climbing back from far behind, the dream, leaving The Grind, winning in court,
+  the dearest thing bought, floating a business and the best payday. Nothing private is among them. Climbing back means finishing first after being 15 points or more behind, or two places higher than their lowest.
+- **How it is shown**: the last day, the cases that were still open, the count as it stood before any secret, each secret with what it cost and who that puts in front, whoever had left, and then the podium from the last place to the first, with
+  each player's story. It takes 45 to 90 seconds, and anybody may skip it (`watched`). A rematch or playing on waits until everybody connected has seen it, or for 90 seconds. The podium can be seen again at any time while the table plays on.
+
+Level totals go to whoever has their dream, then the earlier dream, then whoever's things pay more, then the most cash, with what is set aside for tax or put down on a dream. If they are still level, they share the place.
 
 **Carrying on**: after the result, `carryOn` asks everybody connected whether to play on, for a minute at most. Whoever says no, or nothing, is played for as if they were away
-(`resting`), and can join in later. The same board goes on from the first seat with `encore` set: no countdown, no points, and a postcard every 10 rounds. The result
+(`resting`), and can join in later. The same board goes on from the first seat with `encore` set: no flag, no points, and a postcard every 10 rounds. The result
 is kept as it was. `stopHere` goes back to it, for the host or for anybody while the host is not connected.
 
-**Leaving**: the clock runs on, even without the first to their dream. Whoever leaves is not ranked, and their lawsuits lapse. Once only one person is left with bots, `callTime` takes
-them straight to the finale (`skip`).
+**Leaving**: whoever leaves is not ranked, and their lawsuits lapse. The last lap goes on without whoever called it. Once only one person is left with bots, `callTime` in the last lap takes
+them straight to the final count (`skip`).
 
-Level scores go to the better reputation, then the earlier dream, then more for what carries on, then the most cash, with what is set aside for tax or put down on a dream. If they are still level, they share the win.
+**How it plays**, in 1,200 games between bots for each length and size, with the running start:
+- Whoever reaches the flag wins 90 to 97% of the time. The lead changes after that in 3 to 10% of games, which is less than was meant.
+- In a normal game the first dream comes about 14 rounds before the flag is reached. Whoever has it goes on to win 67, 60, 54 and 50% of the time with 2, 3, 4 and 6 players. In a short game it comes about 4 rounds before, and they win 78, 71, 66 and 63%.
+- Hardly anybody wins without a dream, and a bot that never buys one hardly ever wins. In a normal game 97 to 99% of players leave The Grind, and 0 to 2% finish on nought.
+- A bot that plays for points wins only 1.1 times its share against three that play for money until the last turn. Building up what you own is good for both.
+- A bot that goes to court and to ruin for the sake of a comeback wins less than its share.
+- `go test -tags balance ./internal/game -run 'TestTheRace|TestWhenEveryFlag|TestNoWayOfPlaying|TestPointsAreWorth' -v` measures all of it. `RACE_GAMES`, `RACE_PLAYERS`, `RACE_START`, `RACE_LENGTH` and `RACE_SEED` choose how much and which.
 
-Over 400 bot games at each size, the first player to their dream also wins 79% of the time with two players, 81% with three, 78% with four and 73% with six. They are about
-110 points ahead on the day they buy it, and the lead changes after that in 18, 25, 30 and 37% of games. Where somebody else buys one too, which happens in 40, 55, 69 and 77%
-of games, the first wins 70, 69, 68 and 65% of the time. Of those already in The Good Life that day, half to three quarters still get theirs. One in five leaves by the open door,
-or nearly one in three with six. The middle score for what carries on is 24 to 29. With two players 3% of games are won without a dream, and 10% are started by the long evening.
-These are first figures, to be balanced later. They, and those for bots under Counting on you, were measured before a name began in The Good Life and before dreams could be
-reserved. Nobody is offered points that the turns they have left cannot bring.
+`race.worth` (what leaving The Grind, each rung and each step of a name bring) and each score's `dreamWorth` say what there is to earn, so that the interface never keeps a copy of it. Each score has what somebody's things pay each payday (`pays`) and what
+work they have paid for will add (`coming`). `race.second` is set while somebody is on their second turn of a round. `closing.firstId` and each score's `dreamTurn` keep who was first after players have left.
 
-`closing.worth` and each score's `dreamWorth` say what there is still to earn, so that the interface never works it out. `closing.firstId` and each score's `dreamTurn` keep
-who was first after players have left. When a dream is bought the buyer is told the new goal, and everybody else is told what they can still do, until they press on or a round
-has passed. A countdown that no dream began is explained to everybody in the same way. From then on the goal, their points and place, and the rounds left stay in view.
+**On the page**, from the first turn to the last, everybody's points, the flag and what a player's next points need are always in view. That line opens the whole race: where all the points came from, which of them can still be lost, and everything that
+would bring this player more. On a last turn it lists what their cash can still pay for and what each thing brings, alone or together.
+The wide world and a contract abroad each have a line beneath it while they last. On a phone on its side, or a short one, those two give way to a long card and come back after it.
 
 ## A second game
 Rematches should not tell the same stories. The server remembers what the table met in its last game, and nothing from before that: problems, letters, companies open to investors and big deals in either ring.
@@ -693,7 +762,7 @@ Rematches should not tell the same stories. The server remembers what the table 
 ## The start of a turn
 A turn opens with at most three pieces of news, the most urgent first: what is told only once, then what changes this turn, then what brought or cost the player something, and last how older choices turned out. The rest is behind
 one line ("4 more pieces of news"). Letters from the Ministry and anything to decide are never folded away. Each letter takes the place of one piece of news, and everything to decide takes the place of one between them, but at least one piece of news
-always shows. A verdict, and an event in the papers that is coming or has just arrived, are told on one turn only, so they are always in view, however many there are. Advice waits for a turn with less to read.
+always shows. A verdict, an event in the papers that is coming or has just arrived, and a row with another country as it breaks and as it ends, are told on one turn only, so they are always in view, however many there are. Advice waits for a turn with less to read.
 
 ## Away from the table
 - **Pausing**: anybody may ask, and the game pauses once everybody connected has agreed. Nothing moves and no clock runs until somebody resumes it, which anybody may do, or for 30 minutes at most.
@@ -707,5 +776,4 @@ always shows. A verdict, and an event in the papers that is coming or has just a
 `roll` -> (inner opportunity: `choose`) -> `card` -> next player's `roll`. Every landing produces a card, including payday.
 In `card`, `waiting` lists players who still have to respond: the current player, plus holders who could sell. Each may act, then
 sends `done`. When `waiting` is empty the turn passes, except that the last turn of the game ends with one more card (`last`). A skipped turn is logged and passed automatically.
-Target length: every game is won, none stalls, and nine games in ten take under 80 turns each. Bots take a median of 62 turns each with two
-players, 52 with four and 47 with six, over 400 games of each.
+Target length: see The race. Every game is won, and none stalls.
