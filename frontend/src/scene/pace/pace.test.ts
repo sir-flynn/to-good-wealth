@@ -48,6 +48,15 @@ describe('the pace', () => {
       expect(rate(drawn, 12, 40)).toBeCloseTo(rest, 0)
     })
 
+  it('draws half as often at rest while a far-off place is made ready, and as often as ever when something moves', () => {
+    const count = (moving: boolean) => {
+      const pacer = new Pacer()
+      return Array.from({ length: 240 }, (_, n) => pacer.tick((n * 1000) / 60, moving, true)).filter(Boolean).length
+    }
+    expect(count(false)).toBeCloseTo(60, -1)
+    expect(count(true)).toBe(240)
+  })
+
   it.each(SCREENS)('shows every picture for equally long on a %i Hz screen, moving or at rest', hz => {
     for (const moving of [true, false]) {
       const steps = run({ hz, seconds: 20, moving: () => moving }).filter(({ at }) => at > 2000).map(({ step }) => step)

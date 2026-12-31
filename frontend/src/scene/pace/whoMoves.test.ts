@@ -39,5 +39,5 @@ it.each([
 
 it('has the picture listen to all of them, and to the camera', () => {
   expect(SOURCES['./Pace.tsx']).toMatch(/^ +useCameraMoving\(\)$/m)
-  expect(SOURCES['./Pace.tsx']).toContain('pacer.tick(now, isMoving())')
+  expect(SOURCES['./Pace.tsx']).toContain('pacer.tick(now, isMoving(), thrift.busy)')
 })
