@@ -47,6 +47,17 @@ it('lets by the twelve ground plans we drew for the towns, and nothing else in t
   expect(strays(root, others)).toHaveLength(others.length)
 })
 
+it('lets by the approved stills alone, and only as they were approved', () => {
+  const at = 'frontend/src/scene/world/stills/'
+  const real = 'the-gleneagles-hotel.webp'
+  const bytes = readFileSync(join(REPOSITORY, at, real))
+  expect(strays(root, [put(at + real, bytes)])).toEqual([])
+  const names = [put(`${at}another.webp`, bytes), put(`${at}more/${real}`, bytes)]
+  expect(strays(root, names)).toEqual(names.map((name) => `${name}: not one of the approved stills`))
+  bytes[bytes.length - 1] ^= 1
+  expect(strays(root, [put(at + real, bytes)])).toEqual([`${at}${real}: not one of the approved stills`])
+})
+
 it('finds an archive of maps, and data from OpenStreetMap by its name or by what is in it, even beside the invented land', () => {
   const data = JSON.stringify({ licence: 'any', elements: [{ type: 'way', id: 1 }] })
   const names = [
