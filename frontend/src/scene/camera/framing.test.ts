@@ -105,6 +105,18 @@ it('folding the sheet away gives the board the room', () => {
   expect(distance(120)).toBeLessThan(distance(520))
 })
 
+it.each([[390, 844], [390, 664]])('shows the whole bay as large as a phone of %d by %d allows, however tall the sheet was that folded for it', (width, height) => {
+  const distance = (covered: number) => {
+    const insets = insetsForBay(insetsFor('game', 'portrait', width, height, false, covered), 'game', 'portrait')
+    expect(height - insets.top - insets.bottom).toBeGreaterThan(300)
+    const view = wideView(width, height, insets)
+    expect(framed(view, width, height, insets)).toBeGreaterThan(0.9)
+    return frame(view, width, height, insets).distance
+  }
+  expect(distance(500)).toBeCloseTo(distance(160), -1)
+  expect(distance(500)).toBeLessThan(110) // any further off and the haze takes the colour out of it
+})
+
 const WINDOWS: [Layout, number, number][] = [['laptop', 1440, 900], ['laptop', 1280, 720], ['laptop', 2560, 1080], ['landscape', 844, 390], ['portrait', 390, 844]]
 
 it.each(WINDOWS.flatMap(window => ([['near', defaultView], ['wide', wideView]] as const).map(([name, viewFor]) => [name, ...window, viewFor] as const)))('hides no part of any icon behind the globe in the %s view on a %s of %d by %d', (_, layout, width, height, viewFor) => {
