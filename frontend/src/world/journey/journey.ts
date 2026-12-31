@@ -19,6 +19,12 @@ const SETTLES_S = 0.2
 /** The sea can be seen from further off than this, in the board's units, and has to go on taking its reflection. */
 const SEA_IN_SIGHT = 1.6
 const EVERY = 3
+/**
+ * Windows takes back the memory of a graphics card from whatever has not been drawn for some seconds, and half a second goes by when it is
+ * drawn again. So the board is drawn this often behind a picture that covers it, while nobody moves the camera.
+ */
+const KEEP_WARM_S = 1.5
+const WARM_AT_LEAST_S = 5
 
 /** What a journey may do with the board. The page gives it, and takes it back at the end. */
 export interface BoardSide {
@@ -66,6 +72,7 @@ export class Journey implements Act {
   private seconds = 0
   private restless = 0
   private lost = false
+  private sinceBoard = 0
 
   constructor(private readonly gl: WebGLRenderer, private readonly needs: Needs) {
     const { board, spot } = needs
@@ -81,7 +88,7 @@ export class Journey implements Act {
   /** The board has the picture to itself again. */
   get done() { return this.lost || (this.schedule.stage === 'over' && !this.blend) }
   /** Something other than water and flags is moving. */
-  get moving() { return this.schedule.stage !== 'there' || this.restless > 0 || this.blend !== null }
+  get moving() { return this.schedule.stage === 'there' ? this.restless > 0 || this.blend !== null : !this.schedule.waiting }
   get share() { return this.schedule.share }
   private get aspect() { return this.gl.domElement.width / this.gl.domElement.height }
 
@@ -117,7 +124,7 @@ export class Journey implements Act {
     if (!this.hurried) schedule.step(step, this.outing !== null && this.path !== null)
     if (this.blend && (this.blend.left -= step) <= 0) this.endBlend()
     board.evening(schedule.evening)
-    board.pins(schedule.pins)
+    board.pins(this.stage === 'there' ? 1 : schedule.pins) // nobody sees them there, and they are kept warm with the rest
     if (this.stage === 'there') this.lookRound(step)
     if (before === 'turning' || !this.path) board.globe.turning.quaternion.slerpQuaternions(this.turnFrom, this.turnTo, schedule.turned)
     this.look = this.path && schedule.share > 0 && this.stage !== 'there' ? this.path.at(schedule.share) : null
@@ -173,6 +180,7 @@ export class Journey implements Act {
 
   draw(gl: WebGLRenderer, delta: number, drawBoard: (delta: number) => void) {
     const { look, outing, needs: { board: { globe, look: boardLook } } } = this
+    if (this.stage === 'there') this.keepWarm(delta, drawBoard)
     if (look && outing) {
       outing.draw({
         look, seconds: this.seconds, moving: this.moving, board: boardLook(),
@@ -191,6 +199,17 @@ export class Journey implements Act {
       this.blend = { still: keepStill(gl), left: BLEND_S }
       this.schedule.arrive()
     } else if (this.blend) this.showing.lay(gl, this.blend.still, Math.min(1, this.blend.left / BLEND_S))
+  }
+
+  private keepWarm(delta: number, drawBoard: (delta: number) => void) {
+    this.sinceBoard += delta
+    if (this.sinceBoard < (this.moving ? WARM_AT_LEAST_S : KEEP_WARM_S)) return
+    this.sinceBoard = 0
+    const { camera, centre, globe } = this.needs.board
+    this.seatAgain()
+    globe.fit(camera.position.distanceTo(centre))
+    globe.ball.visible = true
+    drawBoard(0)
   }
 
   /** Is where it is going at once, by a short change of picture. */

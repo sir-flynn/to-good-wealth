@@ -38,6 +38,9 @@ export class Schedule {
   /** `round` is how far the globe has to turn, as a share of half the way round. */
   constructor(round: number) { this.seconds = TURN_S + FAR_ROUND_S * round }
 
+  /** The globe has turned, and there is nothing to do but wait for the place. */
+  get waiting() { return this.stage === 'turning' && this.gone > this.seconds }
+
   /** Whether the camera is on its way. */
   get flying() { return this.stage === 'out' || this.stage === 'home' }
 

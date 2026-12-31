@@ -5,6 +5,7 @@ import type { MapStore } from '../maps/store'
 import { type DetailName, DETAILS } from '../places/detail'
 import { createPlace } from '../places/place'
 import { FINENESS } from './fineness'
+import { Looker } from './hand'
 import type { BoardSide } from './journey'
 import { createOuting, type Outing } from './outing'
 import { plotPath, shown, sightOf } from './path'
@@ -24,33 +25,39 @@ export async function prepareOuting(gl: WebGLRenderer, maps: MapStore, id: strin
   await maps.prepare(id, signal)
   const found = maps.place(id)
   if (!found?.site) throw new Error(`There is no site "${id}"`)
-  const { entries, maps: loaded, site } = found
+  const { entries, maps: loaded, site: survey } = found
   const { lat, lng, turn } = entries[entries.length - 1]
-  const spot = { lat, lng, turn, height: site.datum }
-  const place = await createPlace(gl, { id, site, entries, maps: loaded, detail: DETAILS[detail], signal, breathe })
+  const spot = { lat, lng, turn, height: survey.datum }
+  const place = await createPlace(gl, { id, site: survey, entries, maps: loaded, detail: DETAILS[detail], signal, breathe })
   let outing: Outing | null = null
   try {
     outing = createOuting(gl, { spot, entries, maps: loaded, place, covers: board.globe.covers, metresInUnit: EARTH / board.radius, fineness: FINENESS[detail] })
     const { width, height } = gl.domElement
     outing.setSize(width, height)
     await outing.prepare()
-    const seat = sightOf(board.camera)
-    const { eye: position, at, fov } = place.door
-    const door = sightOf(Object.assign(board.camera.clone(), { fov, position }))
-    door.quaternion.setFromRotationMatrix(board.camera.matrix.clone().lookAt(position, at, board.camera.up))
-    const site_ = shown(board.camera.position, board.centre)
-    const path = plotPath({ centre: board.centre, radius: board.radius, site: site_ }, seat, { ...door, at }, width / height)
-    for (const share of REHEARSED) {
-      await breathe()
-      signal.throwIfAborted()
-      const before = gl.getRenderTarget()
-      outing.draw({ look: path.at(share), seconds: 0, moving: true, board: board.look(), drawBoard() {} }, true)
-      gl.setRenderTarget(before)
-    }
+    await rehearse(gl, outing, { board, signal, breathe })
     return outing
   } catch (error) {
     if (outing) outing.dispose()
     else place.dispose()
     throw error
+  }
+}
+
+/** Draws a few pictures of the way where nobody sees them, so that the card has everything at hand. A place that has been left for a while needs it again. */
+export async function rehearse(gl: WebGLRenderer, outing: Outing, { board, signal, breathe = nextPicture }: Omit<Wanted, 'detail'>) {
+  const { place } = outing
+  const { width, height } = gl.domElement
+  const seat = sightOf(board.camera)
+  const looker = new Looker(place.door, place.hand, place.groundAt)
+  looker.aspect = width / height
+  const site = shown(board.camera.position, board.centre)
+  const path = plotPath({ centre: board.centre, radius: board.radius, site }, seat, looker.sight(), looker.aspect)
+  for (const share of REHEARSED) {
+    await breathe()
+    signal.throwIfAborted()
+    const before = gl.getRenderTarget()
+    outing.draw({ look: path.at(share), seconds: 0, moving: true, board: board.look(), drawBoard() {} }, true)
+    gl.setRenderTarget(before)
   }
 }

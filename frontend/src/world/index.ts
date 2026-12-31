@@ -4,7 +4,7 @@ import { buildGlobe, type GlobeOptions, type GlobePiece } from './globe/globe'
 import { FINENESS } from './journey/fineness'
 import { Journey, type BoardSide } from './journey/journey'
 import type { Outing } from './journey/outing'
-import { prepareOuting, type Wanted } from './journey/prepare'
+import { prepareOuting, rehearse, type Wanted } from './journey/prepare'
 import type { Stage } from './journey/schedule'
 import { breathe } from './maps/breathe'
 import { type Credit, creditsFor, filesFor, placesReady } from './maps/catalogue'
@@ -31,6 +31,8 @@ export interface World {
   buildGlobe(options: Omit<GlobeOptions, 'breathe'>): Promise<GlobePiece>
   /** Makes a place and the way to it ready to be drawn. Whoever asked lets go of it, before the world. */
   prepare(id: string, wanted: Omit<Wanted, 'breathe'>): Promise<Outing>
+  /** Has everything of a place that was made ready some time ago at hand again. */
+  wake(outing: Outing, wanted: Omit<Wanted, 'breathe' | 'detail'>): Promise<void>
   /** Takes the globe and the camera for a trip to a place, which may not be ready yet. */
   depart(id: string, board: BoardSide, onStage: (stage: Stage) => void): Journey
   /** Dots in a picture while the camera travels. */
@@ -55,6 +57,7 @@ export function createWorld(gl: WebGLRenderer, detail: Detail): World {
       return buildGlobe(map, entry.steep, { ...options, breathe })
     },
     prepare: (id, wanted) => prepareOuting(gl, maps, id, wanted),
+    wake: (outing, wanted) => rehearse(gl, outing, wanted),
     depart(id, board, onStage) {
       const spot = filesFor(id, detail)!.maps.at(-1)!
       return new Journey(gl, { board, spot, canvas: gl.domElement, onStage })

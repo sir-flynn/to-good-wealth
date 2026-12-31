@@ -66,3 +66,10 @@ it('has the reel take the camera from anything but the dream it shows', () => {
   useBoard.setState({ shot: null })
   expect(director.visit).toBe(journey)
 })
+
+it('leaves a traveller where they are when a piece lands by a dream', () => {
+  const journey = setOut()
+  view('lake-cabin')
+  expect(director.visit).toBe(journey)
+  expect(viewing()).toBeNull()
+})

@@ -17,6 +17,7 @@
     "world:guard": "node tools/world/guard.mjs",
     "world:trial": "node tools/world/trial.mjs",
     "world:places": "node tools/places.mjs",
+    "world:flight": "node tools/flight.mjs",
     "textures": "node tools/textures/paint.mjs"
   },
   "dependencies": {

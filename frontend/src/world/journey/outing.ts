@@ -17,8 +17,13 @@ import type { Looking } from './path'
  * and the same way round, and the place lies under the planet before that thins out.
  */
 export const JOIN = { planet: [1.75 * EARTH, 0.95 * EARTH], boardEnds: 0.36 * EARTH, place: [5200, 2300] } as const
+/** Beyond the edge of the planet. The board fades into it before it goes, or a corner of it would turn dark between two pictures. */
+const SPACE = new Color('#2a1a48')
+const SPACE_FROM = 0.62 * EARTH
 /** The sky of the place is wanted once the camera leans as low as this. */
 const SKY_BELOW = 45
+
+const AWAKE_MS = 1500
 
 /** How finely the world is drawn. */
 export interface Fineness {
@@ -64,6 +69,7 @@ export function createOuting(gl: WebGLRenderer, { spot, entries, maps, place, co
   const key = new Vector3()
   const clear = new Color()
   let ratio = 1
+  let drawnAt = 0
 
   /** How many times smaller each side is than the canvas while the camera travels. */
   const within = (width: number, height: number, dots: number) => Math.min(1, Math.sqrt(dots / (width * height)))
@@ -79,12 +85,12 @@ export function createOuting(gl: WebGLRenderer, { spot, entries, maps, place, co
     else cuts.hide()
   }
 
-  /** The planet by itself, clear all round. */
-  function drawAbove() {
+  /** The planet by itself, clear all round, or as far into the colour of space as is said. */
+  function drawAbove(space = 0) {
     const alpha = gl.getClearAlpha()
     gl.getClearColor(clear)
     gl.setRenderTarget(above.target)
-    gl.setClearColor(0, 0)
+    gl.setClearColor(SPACE, space)
     gl.clear()
     planet.draw(gl)
     gl.setClearColor(clear, alpha)
@@ -105,8 +111,12 @@ export function createOuting(gl: WebGLRenderer, { spot, entries, maps, place, co
   }
 
   function drawPlanetAlone({ look }: Showings) {
+    const alpha = gl.getClearAlpha()
+    gl.getClearColor(clear)
     gl.setRenderTarget(picture.target)
+    gl.setClearColor(SPACE, 1)
     gl.clear()
+    gl.setClearColor(clear, alpha)
     if (look.elevation < SKY_BELOW) {
       camera.position.set(0, 0, 0)
       camera.quaternion.copy(look.turn)
@@ -123,6 +133,7 @@ export function createOuting(gl: WebGLRenderer, { spot, entries, maps, place, co
   /** Draws one picture onto the canvas, or where nobody sees it. */
   function draw(now: Showings, unseen = false) {
     const { left } = now.look
+    drawnAt = performance.now()
     const { shown, ball } = boardAt(left)
     const flying = now.moving
     picture.use(picture.target.width * (flying ? ratio : 1), picture.target.height * (flying ? ratio : 1))
@@ -134,7 +145,7 @@ export function createOuting(gl: WebGLRenderer, { spot, entries, maps, place, co
       if (!unseen) now.drawBoard(ball)
       if (left < JOIN.planet[0]) {
         aimPlanet(now, true)
-        drawAbove()
+        drawAbove(near(left, SPACE_FROM, JOIN.boardEnds))
         if (!unseen) showing.lay(gl, above, laid)
       }
     } else if (left < JOIN.place[0]) {
@@ -155,6 +166,8 @@ export function createOuting(gl: WebGLRenderer, { spot, entries, maps, place, co
 
   return {
     place, planet, draw, showing,
+    /** Whether it was drawn so lately that the card still has it at hand. */
+    awake: () => performance.now() - drawnAt < AWAKE_MS,
     /** The dots of the canvas. The world is drawn with fewer where there are more than it may have. */
     setSize(width: number, height: number) {
       const still = within(width, height, fineness.resting)

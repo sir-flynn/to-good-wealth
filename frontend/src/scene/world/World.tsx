@@ -33,7 +33,7 @@ const IN_PICTURE = 0.8
 const CENTRE = new Vector3(GLOBE.position[0], GLOBE.centre, GLOBE.position[2])
 const seen = new Vector3()
 
-interface Trip { journey: Journey | null; ended: Ending | null; finding: number; /** The globe they set off from. */ parts: GlobeParts; undo: (() => void)[] }
+interface Trip { journey: Journey | null; ended: Ending | null; finding: number; /** A place that was made earlier is had at hand again first, which can hold up a picture. */ asleep: boolean; /** The globe they set off from. */ parts: GlobeParts; undo: (() => void)[] }
 
 /** Lets this player press the globe, and go through it to a place in the real world and back. The game goes on meanwhile. */
 export function World({ screen }: { screen: Screen }) {
@@ -62,7 +62,7 @@ export function World({ screen }: { screen: Screen }) {
       if (shadows) gl.shadowMap.needsUpdate = true
     },
   }, [gl, camera])
-  const { get, leave, drop } = useOuting(boardSide)
+  const { get, has, leave, drop } = useOuting(boardSide)
 
   /** The board is as it was, whether or not they arrived. */
   const finish = useCallback((problem: string | null = null) => {
@@ -80,7 +80,7 @@ export function World({ screen }: { screen: Screen }) {
   const begin = useCallback((placeId: string, ended: Promise<Ending>) => {
     const place = useAway.getState().destinations.find(({ id }) => id === placeId)
     if (!place || !boardGlobe.parts || trip.current) return director.leave('place')
-    const mine: Trip = { journey: null, ended: null, finding: 0, parts: boardGlobe.parts, undo: [holdJudgement()] }
+    const mine: Trip = { journey: null, ended: null, finding: 0, asleep: has(placeId), parts: boardGlobe.parts, undo: [holdJudgement()] }
     trip.current = mine
     setEvents({ enabled: false })
     mine.undo.push(() => setEvents({ enabled: true }), () => {
@@ -96,6 +96,7 @@ export function World({ screen }: { screen: Screen }) {
       finish(`${place.name} could not be reached just now.`)
     }
     get(placeId).then(async outing => {
+      mine.asleep = false
       const world = await theWorld(gl, latest.current.maps)
       if (trip.current !== mine) return
       while (!mine.journey && trip.current === mine) await new Promise(resolve => setTimeout(resolve, 30)) // the globe is still being found
@@ -107,7 +108,7 @@ export function World({ screen }: { screen: Screen }) {
       mine.journey?.welcome(outing)
       useAway.setState({ waiting: false })
     }).catch(lost)
-  }, [gl, get, finish, setEvents])
+  }, [gl, get, has, finish, setEvents])
 
   // the maps are fetched as soon as somebody looks at the list, so that there is little left to wait for
   useEffect(() => {
@@ -182,7 +183,7 @@ export function World({ screen }: { screen: Screen }) {
     tell(!now.journey || now.journey.moving)
     if (!now.journey) {
       if (now.ended) finish()
-      else if (!loan.lent) takeHold(now, delta)
+      else if (!loan.lent && !now.asleep) takeHold(now, delta)
       return
     }
     if (now.ended && now.journey.stage !== 'home') now.journey.goHome(now.ended === 'overruled' ? HURRY_S : undefined)

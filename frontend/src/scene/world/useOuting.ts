@@ -34,7 +34,10 @@ export function useOuting(boardSide: () => BoardSide | null) {
     const board = boardSide()
     if (!parts || !board) return Promise.reject(new Error('There is no globe to go through'))
     const now = kept.current
-    if (now?.id === id && now.level === level && now.parts === parts) return now.made
+    if (now?.id === id && now.level === level && now.parts === parts) return now.made.then(async outing => {
+      if (!outing.awake()) await (await theWorld(gl, maps)).wake(outing, { board, signal: now.stop.signal })
+      return outing
+    })
     drop()
     const stop = new AbortController()
     const { signal } = stop
@@ -63,5 +66,7 @@ export function useOuting(boardSide: () => BoardSide | null) {
   }, [drop, gl, maps])
 
   useEffect(() => drop, [drop])
-  return { get, leave, drop }
+  /** Whether it has been made already, so that there is hardly anything to wait for. */
+  const has = useCallback((id: string) => Boolean(kept.current?.outing) && kept.current?.id === id, [])
+  return { get, has, leave, drop }
 }
