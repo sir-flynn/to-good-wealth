@@ -224,7 +224,10 @@ async function play(browser, url) {
         console.log(`${person.name} was asked something with ${person.state.card.publicity.answers.length} answers`)
       }
       if (!chose && person.state.card?.kind === 'last' && isTheirMove(person)) {
-        await see(person, 'Keep it running')
+        await until(async () => {
+          if (await person.page.getByText('Keep it running').first().isVisible()) return true
+          await button(person, /^Carry on$/).click({ timeout: PRESS_PATIENCE }).catch(() => {}) // that the last lap has been called comes first
+        }, `${person.name} to be asked what becomes of it all`)
         chose = true
       }
       await takeTurn(person, state)

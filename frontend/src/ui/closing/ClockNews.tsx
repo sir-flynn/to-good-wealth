@@ -1,5 +1,5 @@
 import type { GameState, Player } from '../../net/protocol'
-import { lastRoundWords } from '../logic/closing'
+import { lastRoundWords, turnsLeft } from '../logic/closing'
 import { forTheTable } from '../logic/dreamNews'
 import { scoreOf } from '../logic/standings'
 import { TableNews } from './TableNews'
@@ -18,11 +18,13 @@ function calledBy(state: GameState, me: Player): { title: string; subtitle: stri
 
 /** The last lap has begun, which nobody should miss: who began it, what still counts and how long there is. */
 export function ClockNews({ state, me, onCarryOn }: { state: GameState; me: Player; onCarryOn: () => void }) {
+  const after = lastRoundWords(state, me)
+  const done = turnsLeft(state, me) === 0
   return (
     <TableNews
       {...calledBy(state, me)} icon="flag" grand
-      goal={`Finish this round, then ${lastRoundWords(state, me)}. The most points wins, whoever got there first.`}
-      about={`Whatever you pay for on your last turn still counts. ${state.quarters?.length ? 'What cash is left can still win you a quarter at the very end.' : 'Cash in hand does not.'}`} facts={forTheTable(state, me)} onCarryOn={onCarryOn}
+      goal={`${(state.closing?.left ?? 0) > 1 ? `Finish this round, then ${after}` : `Now ${after}`}. The most points wins, whoever got there first.`}
+      about={`${done ? 'You have had your last turn. Whatever you paid for on it still counts.' : 'Whatever you pay for on your last turn still counts.'} ${state.quarters?.length ? 'What cash is left can still win you a quarter at the very end.' : 'Cash in hand does not.'}`} facts={forTheTable(state, me)} onCarryOn={onCarryOn}
     />
   )
 }

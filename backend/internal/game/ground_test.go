@@ -20,7 +20,7 @@ func TestPointsInHandAreInNoTotal(t *testing.T) {
 }
 
 func TestWorthNamesEverythingThereIsToEarn(t *testing.T) {
-	for players, points := range map[int]int{2: 15, 3: 12, 4: 12, 5: 8, 6: 8} {
+	for players, points := range map[int]int{2: 15, 3: 14, 4: 12, 5: 10, 6: 9} {
 		equal(t, "a quarter", worth(players).Quarter, points)
 	}
 	w := worth(MinPlayers)

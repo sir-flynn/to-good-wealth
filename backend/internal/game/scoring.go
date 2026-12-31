@@ -25,7 +25,7 @@ const rungPoints = 5
 
 // quarterPoints is what each quarter somebody runs brings them at the final count, with 2, 3, 4, 5 and 6 players. The more there are, the more
 // of a lottery the end would otherwise be.
-var quarterPoints = [maxPlayers - MinPlayers + 1]int{15, 12, 12, 8, 8}
+var quarterPoints = [maxPlayers - MinPlayers + 1]int{15, 14, 12, 10, 9}
 
 // dreamCome gives a player their dream, for what they have just paid.
 func (g *Game) dreamCome(p *Player, paid int) {
