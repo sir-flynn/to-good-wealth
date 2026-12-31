@@ -6,7 +6,7 @@ import { measured, type Field } from './land'
 import { corners, type Plot } from './rows'
 import type { Sketch } from './sketch'
 
-export const HULLS = { row: [4.2, 1.5], fishing: [9, 3.1], sail: [7.6, 2.3], barge: [13, 2.3] }
+export const HULLS = { row: [4.2, 1.5], fishing: [9, 3.1], sail: [7.6, 2.3], barge: [13, 2.3], ferry: [14, 4.4] }
 
 /** How far a point is from a shape: nothing inside it. */
 export const away = (edge: readonly Spot[], x: number, z: number) => (inside(edge, x, z) ? 0 : fromLine([...edge, edge[0]], x, z))

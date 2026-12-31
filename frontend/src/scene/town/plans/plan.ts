@@ -19,7 +19,7 @@ export interface Lot {
   bow: number
 }
 export interface Street { line: Spot[]; wide: number; kind: 'street' | 'steps' | 'path'; from: Rank }
-export interface Boat { kind: 'row' | 'fishing' | 'sail' | 'barge'; at: Spot; turn: number; from: Rank }
+export interface Boat { kind: 'row' | 'fishing' | 'sail' | 'barge' | 'ferry'; at: Spot; turn: number; from: Rank }
 export interface Work {
   /** Where it stands, or the points it is drawn along. */
   line: Spot[]

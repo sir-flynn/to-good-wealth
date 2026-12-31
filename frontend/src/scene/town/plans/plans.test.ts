@@ -67,6 +67,13 @@ describe.each(plans)('%s', (name, plan) => {
     for (const { at: [x, z] } of [...plan.lamps, ...plan.trees]) expect(plan.ground(x, z)).toBeGreaterThan(0.3)
     expect(Number.isFinite(plan.ground(500, -500))).toBe(true)
   })
+  it('has a ferry at a landing stage of its own, once it is a metropolis', () => {
+    const [ferry] = plan.boats.filter(({ kind }) => kind === 'ferry')
+    expect(ferry.from).toBe('metropolis')
+    const stage = plan.piers.find(({ from }) => from === 'metropolis')!
+    expect(Math.hypot(ferry.at[0] - stage.b[0], ferry.at[1] - stage.b[1])).toBeLessThan(3)
+    expect(plan.shores.some(({ line }) => inside(line, ...stage.a)), 'the stage starts ashore').toBe(true)
+  })
   it('keeps its boats afloat', () => {
     for (const { at: [x, z] } of plan.boats) expect(plan.shores.some(({ line }) => inside(line, x, z))).toBe(false)
   })

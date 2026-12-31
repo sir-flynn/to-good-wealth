@@ -5,6 +5,7 @@ import { BOATS, GRID, LETTERS, STEP, type PlanFile } from '../../../src/scene/to
 import { BLOCKS, RANKS, type Rank } from '../../../src/scene/town/weights'
 import { measured } from './land'
 import { outline, simpler } from './outline'
+import { ferryStage } from './ferry'
 import { apart, away, mooring, surveyor } from './room'
 import { corners, type Plot } from './rows'
 import type { Sketch } from './sketch'
@@ -58,6 +59,10 @@ export function finish(sketch: Sketch): { file: PlanFile; problems: string[]; co
   }, [])
   const plots = [...blocks, ...folk.map(({ plot }) => plot), home, office, ...old, landmark, ...standing]
   const edges = plots.map((each) => corners(each))
+  const ferry = ferryStage({ field, boats, piers: sketch.piers ?? [], plots: edges, lines: Object.values(sketch.works).flatMap((work) => ('line' in work ? [work.line] : [])), flag: sketch.flag })
+  if (ferry) boats.push(ferry.boat)
+  else problems.push('a ferry has nowhere to land')
+  const piers = [...(sketch.piers ?? []), ...(ferry ? [ferry.pier] : [])]
 
   // the land meets every plot at its own height
   const levelled = (x: number, z: number) => {
@@ -170,7 +175,7 @@ export function finish(sketch: Sketch): { file: PlanFile; problems: string[]; co
       })),
       lamps, trees: trees.flatMap(({ x, z, room }) => [cm(x), cm(z), cm(room)]),
       boats: boats.map(({ kind, at, turn, from }) => [BOATS.indexOf(kind), cm(at[0]), cm(at[1]), tenths(turn), RANKS.indexOf(from)]),
-      piers: (sketch.piers ?? []).map(({ a, b, from }) => [...cms([a, b]), RANKS.indexOf(from)]),
+      piers: piers.map(({ a, b, from }) => [...cms([a, b]), RANKS.indexOf(from)]),
       bridges: (sketch.bridges ?? []).map(({ a, b, from }) => [...cms([a, b]), RANKS.indexOf(from)]),
       flag: cms([sketch.flag]), stalls: cms(sketch.stalls ?? []),
     },

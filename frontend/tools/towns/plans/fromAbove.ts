@@ -48,7 +48,7 @@ export function picture(plan: Plan, scale = 7) {
   for (const at of plan.stalls) line([at, at], 1.2, [220, 60, 60])
   for (const { a, b } of [...plan.piers, ...plan.bridges]) line([a, b], 1.4, [120, 80, 50])
   for (const { at, turn, kind } of plan.boats) {
-    const [long, half] = { row: [2.1, 0.75], fishing: [4.5, 1.5], sail: [3.8, 1.1], barge: [6.5, 1.1] }[kind]
+    const [long, half] = { row: [2.1, 0.75], fishing: [4.5, 1.5], sail: [3.8, 1.1], barge: [6.5, 1.1], ferry: [7, 2.2] }[kind]
     round([at], long, (x, z) => {
       const [dx, dz] = [x - at[0], z - at[1]]
       return Math.abs(dx * Math.cos(turn) - dz * Math.sin(turn)) < half && Math.abs(dx * Math.sin(turn) + dz * Math.cos(turn)) < long ? [255, 255, 255] : null

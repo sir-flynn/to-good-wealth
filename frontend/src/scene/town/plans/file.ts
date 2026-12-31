@@ -36,7 +36,7 @@ export interface PlanFile {
 /** Metres between two heights, and the metres one step of a height is worth. */
 export const GRID = 2
 export const STEP = 0.05
-export const BOATS: readonly Boat['kind'][] = ['row', 'fishing', 'sail', 'barge']
+export const BOATS: readonly Boat['kind'][] = ['row', 'fishing', 'sail', 'barge', 'ferry']
 
 const pairs = (list: readonly number[]): Spot[] => Array.from({ length: list.length / 2 }, (_, i) => [list[i * 2] / 100, list[i * 2 + 1] / 100])
 const triples = (list: readonly number[]) => Array.from({ length: list.length / 3 }, (_, i) => list.slice(i * 3, i * 3 + 3))
