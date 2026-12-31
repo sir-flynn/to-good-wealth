@@ -193,12 +193,16 @@ func TestSharesGoOnInTheGoodLife(t *testing.T) {
 	h := p.stakeIn(l.ID)
 	equal(t, "and move what they are worth, before tax", h.Quick+h.QuickTax, g.state.Companies[0].Price*h.Qty)
 	cash, held, name := p.Cash, h.Qty, h.Name
+	was, seller, taxes := *h, *p, *p.Taxes
 	for p.stakeIn(h.Class) != nil {
+		was, seller, taxes = *p.stakeIn(h.Class), *p, *p.Taxes
 		g.publish()
 	}
 	end := g.state.Endings[len(g.state.Endings)-1]
 	equal(t, "the story ends", end.Name, name)
-	equal(t, "and pays", p.Cash, cash+end.Price*held)
+	seller.Taxes = &taxes
+	paid := end.Price * held
+	equal(t, "and pays, less the tax on what they gained", p.Cash, cash+paid-seller.saleTax(&was, paid, was.counted(), paid).Tax)
 }
 
 func TestSharesRememberWhatTheyReallyCost(t *testing.T) {

@@ -1,6 +1,7 @@
 package game
 
 import (
+	"encoding/json"
 	"strings"
 	"testing"
 )
@@ -11,6 +12,12 @@ func TestWhatIsConfidedStaysOutOfTheState(t *testing.T) {
 	if g.Mine("p0") != nil || g.Mine("nobody") != nil {
 		t.Fatal("there is nothing to keep quiet about yet")
 	}
+	sent := func() string {
+		raw, err := json.Marshal(g.Mine("p1"))
+		must(t, err)
+		return string(raw)
+	}
+	before := sent() // their job may have brought them a letter on the first day
 	g.Confide("p1", "suit-1", "She kept the receipt.")
 	g.Confide("nobody", "suit-1", "Lost.")
 	equal(t, "told to one", g.Mine("p1").Evidence["suit-1"], "She kept the receipt.")
@@ -24,7 +31,7 @@ func TestWhatIsConfidedStaysOutOfTheState(t *testing.T) {
 	equal(t, "a copy", g.Mine("p1").Evidence["suit-1"], "She kept the receipt.")
 
 	g.Confide("p1", "suit-1", "")
-	equal(t, "taken back", g.Mine("p1") == nil, true)
+	equal(t, "taken back", sent(), before)
 
 	g.Confide("p1", "suit-2", "Another.")
 	g.openLobby()
