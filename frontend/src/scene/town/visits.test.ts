@@ -3,7 +3,7 @@ import type { GameState, Happening, Holding } from '../../net/protocol'
 import { card, game, player } from '../../audio/director/fixtures'
 import { Director } from '../camera/director'
 import { rollMs } from '../timing'
-import steps from './botGame.json'
+import steps from './visitsGame.json'
 import { changesIn, type TownNews } from './changes'
 import { type Circumstances, isCalled, tripFor, Visits, type Wanted } from './visits'
 

@@ -8,7 +8,7 @@ import (
 )
 
 const (
-	townGameFile   = "../../../frontend/src/scene/town/botGame.json"
+	townGameFile   = "../../../frontend/src/scene/town/visitsGame.json"
 	townGameRounds = 53
 )
 
