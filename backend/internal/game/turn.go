@@ -23,10 +23,10 @@ func (g *Game) Apply(playerID string, a Action) error {
 }
 
 // takeStock brings everything that is worked out from the state up to date after a player's move. That can only have changed who counts
-// on them, or on whoever has the turn now. What is coming to somebody known also depends on the round.
+// on them, or on whoever has the turn now, except that the final count may let anybody out of The Grind. What is coming to somebody known also depends on the round.
 func (g *Game) takeStock(playerID string) {
 	for _, p := range g.state.Players {
-		moved := p.ID == playerID || p.ID == g.state.TurnID
+		moved := p.ID == playerID || p.ID == g.state.TurnID || g.state.Phase == phaseOver
 		if moved {
 			p.Relying = g.relying(p)
 		}

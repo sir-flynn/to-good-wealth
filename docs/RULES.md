@@ -525,7 +525,7 @@ Everybody plays for points, which everybody sees from the first turn to the last
 | | Points | |
 |---|---|---|
 | Leaving The Grind | 10 | Kept |
-| Your dream, whichever it is | 30 | Kept |
+| Your dream, whichever it is | 20 | Kept |
 | What you run (`kept`): what your businesses, properties and hotels pay each payday in The Good Life | 5 for each rung below | Can fall |
 | Your name (`reputation`) | 5 for each full 10 above 40, up to 30. Under 30 costs 5 | Can fall |
 | Giving the Plain Bill to everybody (`lasting`) | 5 | Kept |
@@ -538,17 +538,17 @@ A total is never below nought.
 
 | | Flag | Middle game in rounds, with 2, 3, 4 and 6 players | It walks from round, with 2, 3, 4, 5 and 6 |
 |---|---|---|---|
-| Short | 65 | 44, 41, 38, 35 | 61, 55, 51, 48, 45 |
-| Normal | 80 | 53, 50, 48, 44 | 72, 65, 61, 58, 55 |
-| Long | 95 | 71, 67, 65, 61 | 94, 86, 83, 79, 75 |
+| Short | 65 | 47, 44, 42, 39 | 66, 58, 54, 52, 49 |
+| Normal | 75 | 57, 54, 52, 48 | 78, 71, 66, 64, 61 |
+| Long | 85 | 69, 66, 64, 60 | 95, 85, 80, 77, 74 |
 
-- Without the running start a game takes 7 to 12 rounds more, and the flag walks 16, 14, 12, 11 and 11 rounds later.
+- Without the running start a game takes 7 to 12 rounds more, and the flag walks 17, 13, 12, 11 and 10 rounds later.
 - **It walks** in a game that has gone on for very long: 5 points closer at the start of every round, whatever anybody does. If it gets to nought, the last lap is called. So every game ends. Between 2 and 5 games in 100 come to that.
-- Totals are compared with the flag once, as each turn ends.
+- Totals are compared with the flag once, as each turn ends. A comeback completed on that turn counts.
 
 **The last lap** (`closing`) is called when somebody reaches the flag (`why` is `flag`), when everybody agrees to it (`called`) or when the flag has walked all the way (`late`). The round is finished, and then everybody
 has one more turn. Nothing calls it off, even if the points of whoever reached the flag then fall. `left` counts the rounds, with this one: 2 and then 1.
-- From then on no lawsuit starts, no weekend is sent and nobody offers advice about tax.
+- From then on no lawsuit starts, no weekend is sent, nobody offers advice about tax and nobody lends: `borrow` and `remortgage` are refused. A cost that has to be met is still lent for.
 - **The last turn**: whatever is bought counts. Each thing can go up one level at most, and builders can be found for several things at once, so that property is no worse to have than businesses.
 - **Calling time**: `callTime` asks the table, before a roll on your own turn and once every 5 rounds at most (`callIn`). Every person who is not away answers with `vote`, 0 for yes and 1 for no, whoever has the turn
   (`call`). One no ends it. Bots are not asked. The question lapses when a new turn of whoever asked it begins, but not at their second turn of the same round.
@@ -569,7 +569,7 @@ Selling, settling and walking away never count. Leaving The Grind multiplies the
 **The last choice**: after the final card, anybody who owns something says what becomes of it with `lastChoice`: keep it running (0), hand it on (1) or give it away (2). It changes no
 points, and settles what is said about them afterwards. Saying nothing keeps it running. Bots go by the public figure they are.
 
-**The final count**: the server settles everything at once, so nothing waits for a browser. Work that has been paid for counts as finished, unless it had stopped for want of money. Open lawsuits are heard. Then whatever was kept back comes out, one
+**The final count**: the server settles everything at once, so nothing waits for a browser. Anybody whose things cover what they spend leaves The Grind, since they have no other turn to do it on. Work that has been paid for counts as finished, unless it had stopped for want of money. Open lawsuits are heard. Then whatever was kept back comes out, one
 thing at a time. `result` holds the winners, the scores, everybody's place with the source of points that did most for them (`places`: where they were furthest above the table's average, or else their biggest), the order before any secret came out
 (`before`), what settled it (`decided`), each loose end with what it cost (`points`) and any new order after it (`order`), and three true lines about each player ten years on, with one kind line for whoever
 had left. Each page plays it in 45 to 90 seconds, and anybody may skip it (`watched`). A rematch or playing on waits until everybody connected has seen it, or for 90 seconds.
@@ -585,9 +585,10 @@ them straight to the final count (`skip`).
 
 **How it plays**, in 1,200 games between bots for each length and size, with the running start:
 - Whoever reaches the flag wins 90 to 97% of the time. The lead changes after that in 3 to 10% of games, which is less than was meant.
-- In a normal game the first dream comes about 10 rounds before the flag is reached. Whoever has it goes on to win 71, 67, 60 and 52% of the time with 2, 3, 4 and 6 players. In a short game it is 79 to 87%, since the dream itself nearly reaches the flag.
-- Hardly anybody wins without a dream. In a normal game 95 to 99% of players leave The Grind, and 0 to 5% finish on nought.
-- A bot that plays for points wins 1.5 times as often as one of four should when the other three do not.
+- In a normal game the first dream comes about 14 rounds before the flag is reached. Whoever has it goes on to win 67, 60, 53 and 49% of the time with 2, 3, 4 and 6 players. In a short game it comes about 4 rounds before, and they win 78, 72, 66 and 62%.
+- Hardly anybody wins without a dream, and a bot that never buys one hardly ever wins. In a normal game 97 to 99% of players leave The Grind, and 0 to 2% finish on nought.
+- A bot that plays for points wins only 1.1 times its share against three that play for money until the last turn. Building up what you own is good for both.
+- A bot that goes to court and to ruin for the sake of a comeback wins less than its share.
 - `go test -tags balance ./internal/game -run 'TestTheRace|TestWhenEveryFlag|TestNoWayOfPlaying|TestPointsAreWorth' -v` measures all of it. `RACE_GAMES`, `RACE_PLAYERS`, `RACE_START`, `RACE_LENGTH` and `RACE_SEED` choose how much and which.
 
 `closing.worth` and each score's `dreamWorth` say what there is still to earn, so that the interface never works it out. `closing.firstId` and each score's `dreamTurn` keep

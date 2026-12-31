@@ -85,7 +85,7 @@ func figures(games []raced, length string) []figure {
 	}
 	n := len(games)
 	players := len(games[0].racers)
-	var rounds, gaps, named, last, idle []int
+	var rounds, turns, again, gaps, named, last, idle []int
 	ended, walked, called, callerWon, changed, dreams, firstWon, firstCalled := 0, 0, 0, 0, 0, 0, 0, 0
 	rich, slept := 0, 0
 	halves, halfWon, close, dreamless, level, events, busy, spare, fame := 0, 0, 0, 0, 0, 0, 0, 0, 0
@@ -100,7 +100,12 @@ func figures(games []raced, length string) []figure {
 		} else {
 			continue
 		}
-		rounds = append(rounds, g.rounds)
+		rounds, turns = append(rounds, g.rounds), append(turns, g.turns)
+		second := 0
+		for _, r := range g.racers {
+			second += r.seconds
+		}
+		again = append(again, second)
 		if g.walked {
 			walked++
 		}
@@ -193,6 +198,7 @@ func figures(games []raced, length string) []figure {
 	}
 	mid, goal := quantile(rounds, 50), raceRounds[length][players]
 	note("F1 middle rounds", float64(mid), abs(mid-goal)*100 <= goal*15, fmt.Sprintf("%d, within 15%%", goal), "%d", mid)
+	note("turns in all", float64(quantile(turns, 50)), true, "to report", "%d, %d of them second turns; %d minutes at 35 seconds each", quantile(turns, 50), quantile(again, 50), quantile(turns, 50)*35/60)
 	slow := quantile(rounds, 90)
 	note("F2 slowest tenth", float64(slow)/float64(max(1, mid)), slow*10 < mid*14, "under 1.4x the middle", "%d, %.2fx (slowest twentieth %d)", slow, float64(slow)/float64(max(1, mid)), quantile(rounds, 95))
 	note("F3 never ended", float64(n-ended), ended == n, "none", "%d of %d", n-ended, n)

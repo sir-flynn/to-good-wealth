@@ -90,4 +90,7 @@ func TestSomebodyFreeByTheirLastTurnLeavesTheGrind(t *testing.T) {
 	equal(t, "and what they own counts", free.score(g).Empire > 0, true)
 	equal(t, "covering it exactly is not enough", short.Ring, ringInner)
 	equal(t, "who won", g.state.WinnerID, free.ID)
+	free.deeds.homes, free.Relying = 2, []Relying{}
+	g.takeStock(short.ID)
+	equal(t, "somebody counts on them out there", len(free.Relying) > 0 && slices.Equal(free.Relying, g.relying(free)), true)
 }

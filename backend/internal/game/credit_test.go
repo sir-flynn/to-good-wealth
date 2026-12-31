@@ -220,7 +220,7 @@ func live(t *testing.T, seed uint64, use bankUser) borrowing {
 		id := g.Pending()[0]
 		a := g.BotAction(id)
 		if id == p.ID {
-			a = use.move(g, p)
+			a = ifLent(g, p, use.move(g, p))
 		}
 		forced, fresh := p.habits.forced, p.habits.freshStart
 		if err := g.Apply(id, a); err != nil {

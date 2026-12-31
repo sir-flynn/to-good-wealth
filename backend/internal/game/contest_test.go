@@ -25,6 +25,17 @@ func (r record) escapeTurns() float64 { return float64(r.outAfter) / float64(max
 
 func (r record) sunkRate() float64 { return float64(r.sunk) * 100 / float64(max(1, r.losing)) }
 
+// ifLent has somebody who would borrow go on without it, once the last lap has been called and nobody lends.
+func ifLent(g *Game, p *Player, a Action) Action {
+	switch {
+	case g.lending() || a.Type != "borrow" && a.Type != "remortgage":
+		return a
+	case g.state.Phase == phaseRoll:
+		return Action{Type: "roll", Dice: g.botDice(p)}
+	}
+	return Action{Type: "done"}
+}
+
 // contest plays many games between policies and returns the record of each, in the order given. Turn order is drawn by the engine.
 func contest(t *testing.T, games int, policies ...policy) []record {
 	t.Helper()
@@ -40,7 +51,7 @@ func contest(t *testing.T, games int, policies ...policy) []record {
 		throw, losing, past := 0, map[string]bool{}, map[string]string{}
 		for g.inPlay() && g.state.TurnNo <= len(policies)*simTurnsPerPlayer {
 			p := g.player(g.Pending()[0])
-			a := policies[seat[p.ID]](g, p)
+			a := ifLent(g, p, policies[seat[p.ID]](g, p))
 			if err := g.Apply(p.ID, a); err != nil {
 				t.Fatalf("seed %d: %+v refused: %v", seed, a, err)
 			}
