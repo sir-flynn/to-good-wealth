@@ -1,7 +1,7 @@
 // Flies from a real game to Gleneagles, or another place, and home again, in a real browser with this machine's own graphics card: npm run world:flight
 //   --page <folder>   a built page. Without it the page is built first, with the maps in .world
 //   --level high      how finely to draw: low, medium, high or ultra
-//   --place "Aqualot"  which place, by the name the list gives it, and with commas several, one after another
+//   --place "Aqualot"  which place, by the name the list gives it, and with semicolons several, one after another
 //   --stills <folder> saves what is seen on the way out, there and on the way home
 //   --trips 10        how often to go there and back; what the page keeps on the graphics card may not grow
 //   --times           says how long the pictures took. The numbers mean something only when nothing else is running
@@ -25,7 +25,7 @@ const { values: { page: built, level, place, stills, trips, times, loss } } = pa
   options: { page: { type: 'string' }, level: { type: 'string', default: 'high' }, place: { type: 'string', default: 'Gleneagles' }, stills: { type: 'string' }, trips: { type: 'string', default: '10' }, times: { type: 'boolean' }, loss: { type: 'boolean' } },
 })
 
-const places = place.split(',')
+const places = place.split(';')
 
 /** Counts what is on the graphics card, and how long each picture takes. */
 function watch(quality) {

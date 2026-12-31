@@ -211,7 +211,7 @@ function sail(k: Kit, foot: Point, back: Point, head: Point, belly: number, colo
 function sailing(k: Kit, random: Random): Lamp[] {
   const lamps: Lamp[] = []
   const boat = (u: number, v: number, colour: string, stripe: string) => {
-    k.group = `boat ${u}`
+    k.group = `own boat ${u}`
     const sub = { v }
     hull(k, 21, 5, 1.5, colour, { ...sub, sheer: 0.15, waist: '#e8ddc8' })
     k.box('white', [-3.4, 1.5, v - 1.3], [2.6, 2.3, v + 1.3], '#e8ddc8')
