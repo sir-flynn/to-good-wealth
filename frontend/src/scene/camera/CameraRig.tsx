@@ -176,7 +176,8 @@ export function CameraRig({ screen }: { screen: Screen }) {
         if (controls.current && !shot) hold(controls.current, framing.distance)
         director.setHand(true)
         if (director.visit?.why !== 'mine' || director.visit.subject.kind !== 'board') return
-        hand.current.leftBay = true
+        // the camera may still have been on its way out, and is to come in to the usual distance from wherever it was
+        Object.assign(hand.current, { leftBay: true, zoom: controls.current ? framing.distance / controls.current.getDistance() : 1 })
         director.leave('board') // a hand ends a look round that nobody asked for
       }}
       onEnd={() => {

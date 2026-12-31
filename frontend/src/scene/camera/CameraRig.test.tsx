@@ -214,6 +214,19 @@ describe.each(WINDOWS)('a hand that ends a look round nobody asked for, in a win
     expect(last.distance).toBeCloseTo(stand().distance, 1) // as far off as the board is played from
   })
 
+  it('brings the camera to the usual distance even when it was still on its way out', async () => {
+    await tell(recentre)
+    settle()
+    const { distance } = stand()
+    await lookRound()
+    settle(0.3)
+    await down()
+    frame()
+    await up()
+    glides()
+    expect(stand().distance).toBeCloseTo(distance)
+  })
+
   it('may do no more than press or roll the wheel', async () => {
     const before = stand()
     await wheel(-100)
