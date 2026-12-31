@@ -1,12 +1,20 @@
+import { TOUCHES } from '../../scene/honours/plan'
 import type { Change, Cue } from './cue'
 import { find, nearness } from './cue'
 
-/** Somebody is honoured by the Palace: a short flourish as the sword comes down, and then the table. */
-export function honourCues({ before, after, myId }: Change, at: number): Cue[] {
+const [first, second] = TOUCHES.map((seconds) => seconds * 1000)
+
+/**
+ * The ceremony for somebody honoured: its music, the sword in time with the one on the board, and the hall. With reduced motion the
+ * sword only stands there, and is not heard. A title that is taken back is heard too, though not before the results have told of it.
+ */
+export function honourCues({ before, after, myId, calm }: Change, at: number): Cue[] {
   return after.players.flatMap((player): Cue[] => {
     const was = find(before, player.id)
-    if (!was || was.honour || !player.honour) return []
+    if (!was || Boolean(was.honour) === Boolean(player.honour)) return []
     const near = nearness(player.id, myId)
-    return [{ id: 'sting-dream-ready', at: at + 300, gain: near }, { id: 'win-applause', at: at + 2600, gain: 0.5 * near }]
+    if (!player.honour) return after.phase === 'over' ? [] : [{ id: 'sting-honour-lost', at: at + 300, gain: near }]
+    const sword: Cue[] = [{ id: 'honour-draw', at: at + 200, gain: 0.6 * near }, ...[first, second].map((touch) => ({ id: 'honour-touch', at: at + touch, gain: 0.8 * near }))]
+    return [{ id: 'sting-honour', at, gain: near }, ...(calm ? [] : sword), { id: 'honour-applause', at: at + second + 500, gain: 0.5 * near }]
   })
 }

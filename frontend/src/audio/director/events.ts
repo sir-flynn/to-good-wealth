@@ -16,7 +16,7 @@ import { worldCues } from './world'
 /** Two musical phrases at once is a muddle, so only the most important is kept. */
 const STINGS = [
   'sting-win', 'sting-other-wins', 'sting-escape', 'sting-fresh-start', 'sting-dream-ready', 'sting-redundancy', 'sting-baby',
-  'sting-setback', 'sting-giving', 'sting-deal', 'sting-stamp', 'sting-turn',
+  'sting-honour', 'sting-honour-lost', 'sting-setback', 'sting-giving', 'sting-deal', 'sting-stamp', 'sting-turn',
 ]
 
 export interface Moment { cues: Cue[]; arriveAt: number; rolled: boolean }
