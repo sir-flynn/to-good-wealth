@@ -55,6 +55,20 @@ it('tells nothing to a page that arrives late, comes back, or was not looked at'
   expect(news).toHaveBeenCalledOnce()
 })
 
+it('remembers what was bought while nobody was looking', () => {
+  show(before())
+  page.hidden = true
+  page.dispatchEvent(new Event('visibilitychange'))
+  show(bought(), NEWS)
+  show(before(), [told('sold', 'me', flat('a', 0))])
+  page.hidden = false
+  page.dispatchEvent(new Event('visibilitychange'))
+  vi.advanceTimersByTime(1001)
+  show(before())
+  show(bought(), NEWS)
+  expect(news.mock.calls.at(-1)![0]).toMatchObject([{ playerId: 'me', first: false }])
+})
+
 it('stops whatever is going on for another game, or when it ends', () => {
   show(before())
   clear.mockClear()
