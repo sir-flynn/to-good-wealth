@@ -206,6 +206,15 @@ async function watchReel(browser, url) {
   await page.context().close()
 }
 
+/** The last lap is told to everybody, after the news of a dream if that came in the same turn. */
+async function hearOfLastLap(person) {
+  const { page, name } = person
+  await until(async () => {
+    if (await page.getByText(/reached the flag$|^The last lap$/).first().isVisible()) return true
+    await button(person, /^Carry on$/).click({ timeout: PRESS_PATIENCE }).catch(() => {}) // the dream comes first
+  }, `${name} to be told of the last lap`)
+}
+
 async function play(browser, url) {
   const ada = await sitDown(browser, 'Ada', { width: 1440, height: 900 })
   await ada.page.goto(url)
@@ -236,7 +245,7 @@ async function play(browser, url) {
   await button(reader, 'How to play').click()
   let questioned = false
   let told = false
-  let lapped = false
+  const lapped = new Set()
   let chose = false
   await until(async () => {
     for (const person of [ada, bea]) {
@@ -245,14 +254,14 @@ async function play(browser, url) {
         await Promise.all([ada, bea].map((each) => see(each, /^(You won your|(Ada|Bea) won their) dream$/)))
         told = true
       }
-      if (!lapped && state.closing) {
-        await Promise.all([ada, bea].map((each) => see(each, /reached the flag$|^The last lap$/)))
-        lapped = true
-      }
       if (person === reader) {
         if (!isTheirMove(person)) continue
         await answerCall(person)
         reader = null
+      }
+      if (!lapped.has(person) && state.closing && isTheirMove(person)) {
+        await hearOfLastLap(person)
+        lapped.add(person)
       }
       if (!questioned && facingThePress(person)) {
         await checkQuestion(person)
@@ -269,7 +278,7 @@ async function play(browser, url) {
   }, 'somebody to win', GAME_PATIENCE)
   assert(!reader, 'Nobody was called back from a sheet')
   assert(told, 'Nobody was told what winning takes after the first dream')
-  assert(lapped, 'Nobody was told of the last lap')
+  assert.equal(lapped.size, 2, 'Somebody was not told of the last lap')
   assert(questioned, 'Nobody was asked anything by the press')
   assert(chose, 'Nobody was asked what becomes of it all')
 
