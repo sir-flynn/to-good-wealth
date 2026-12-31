@@ -2,6 +2,7 @@
   "words": {
     "goodPaid": "Good decision, and it paid.",
     "goodUnlucky": "Good decision, bad luck.",
+    "goodLoan": "Good decision, but the loan cost more than it brought in.",
     "poorPaid": "You got away with that one.",
     "poorClue": "The clue was in the card.",
     "poorSums": "The sums were against it.",

@@ -34,16 +34,22 @@ export function PastGamesButton({ className }: { className: string }) {
 
 function PastGames({ onClose }: { onClose: () => void }) {
   const [games, setGames] = useState(pastGames)
+  const [refused, setRefused] = useState(false)
+  const onDelete = () => {
+    const gone = deletePastGames()
+    setRefused(!gone)
+    if (gone) setGames([])
+  }
   return (
     <Dialog title="Past games" onClose={onClose}>
-      <PastGamesList games={games} onDelete={() => { if (deletePastGames()) setGames([]) }} />
+      <PastGamesList games={games} refused={refused} onDelete={onDelete} />
     </Dialog>
   )
 }
 
 const dateOf = (date: string) => new Date(`${date}T12:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 
-export function PastGamesList({ games, onDelete }: { games: PastGame[]; onDelete: () => void }) {
+export function PastGamesList({ games, refused = false, onDelete }: { games: PastGame[]; /** The browser would not delete them. */ refused?: boolean; onDelete: () => void }) {
   if (games.length === 0) return <Gone />
   return (
     <div className={styles.past}>
@@ -64,6 +70,7 @@ export function PastGamesList({ games, onDelete }: { games: PastGame[]; onDelete
         </tbody>
       </table>
       <Deleting count={games.length} onDelete={onDelete} />
+      <div role="status">{refused && <p className={text.body}>Your browser would not delete {games.length === 1 ? 'it' : 'them'}. Clearing this site’s data in its settings will.</p>}</div>
       <p className={text.quiet}>They are kept on this device only, with no names. After 50, the oldest goes.</p>
     </div>
   )
@@ -92,7 +99,7 @@ function Deleting({ count, onDelete }: { count: number; onDelete: () => void }) 
   return (
     <div className={styles.asked} role="group" aria-label="Delete past games">
       <p><strong>Delete {plural(count, 'game')} from this device?</strong> Nothing can bring {count === 1 ? 'it' : 'them'} back.</p>
-      <Button cue="ui-confirm" onClick={onDelete}>Delete</Button>
+      <Button cue="ui-confirm" onClick={() => { setAsking(false); onDelete() }}>Delete</Button>
       <Button ref={no} cue="ui-cancel" onClick={() => setAsking(false)}>Keep {count === 1 ? 'it' : 'them'}</Button>
     </div>
   )

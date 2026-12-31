@@ -54,7 +54,7 @@ func TestADealIsNotSaidToHavePaidWhenItsLoanAteIt(t *testing.T) {
 func TestAFeeAndABiggerMortgageCountToo(t *testing.T) {
 	c := choices{judged: make([]judged, 2)}
 	c.things = []thing{
-		{holdingID: "a", judged: 0, paid: 1_000 + 80, loan: cardLoan{mortgaged: 30}},
+		{holdingID: "a", judged: 0, paid: 1_000 + 80, lending: 80, loan: cardLoan{mortgaged: 30}},
 		{holdingID: "b", judged: 1, paid: 1_000, loan: cardLoan{monthly: 100}},
 	}
 	p := &Player{Loans: []Loan{{ID: bankLoanID, Balance: 600, Payment: 60}}, Holdings: []Holding{}}
@@ -67,6 +67,7 @@ func TestAFeeAndABiggerMortgageCountToo(t *testing.T) {
 	c.settled("b", 1_120)
 	equal(t, "a pound short", c.judged[0].paid, false)
 	equal(t, "just enough", c.judged[1].paid, true)
+	equal(t, "and only the borrowing did it", c.judged[0].words(), "Good decision, but the loan cost more than it brought in.")
 	c.monthOf(p)
 	equal(t, "nothing once it has gone", c.things[0].brought, -60)
 }
@@ -283,6 +284,16 @@ func TestTheClueToASellerIsNotAlwaysTheWholeStory(t *testing.T) {
 	p.Standing = &Standing{Name: nameTrusted}
 	do(t, g, p, Action{Type: "buy"})
 	equal(t, "sellers who come down further", lastJudged(p, choiceHaggle) == nil, true)
+
+	for _, mood := range []string{moodFirm, moodOrdinary} {
+		for _, title := range []string{"Flat over a dance school", "Vending round"} { // the first barely pays, so little is lost with it
+			g, p, _ = small(t, title, mood, 20_000)
+			do(t, g, p, Action{Type: "buy"})
+			if j := lastJudged(p, choiceHaggle); j != nil && j.mark() != markGood {
+				t.Errorf("the price of %s, from a seller who is %s: %+v", title, mood, j)
+			}
+		}
+	}
 
 	g, p, _ = small(t, "Vending round", moodEager, 20_000)
 	do(t, g, p, Action{Type: "buy"})

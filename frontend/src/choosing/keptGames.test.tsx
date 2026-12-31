@@ -14,8 +14,11 @@ vi.hoisted(() => {
 
 const KEY = 'tgw-past-games'
 let items: Map<string, string>
+let tab: Map<string, string>
 beforeEach(() => {
   items = new Map()
+  tab = new Map()
+  vi.stubGlobal('sessionStorage', { getItem: (key: string) => tab.get(key) ?? null, setItem: (key: string, value: string) => void tab.set(key, value) })
   vi.stubGlobal('localStorage', {
     getItem: (key: string) => items.get(key) ?? null,
     setItem: (key: string, value: string) => void items.set(key, value),
@@ -109,6 +112,28 @@ describe('keeping it', () => {
     expect(pastGames()).toEqual([])
     page.unmount()
   })
+  it('does not bring back what was deleted when a tab at the end of the game is loaded again', () => {
+    tell(choosingExample)
+    watch(over()).unmount()
+    deletePastGames()
+    const page = watch(over())
+    expect(pastGames()).toEqual([])
+    tell({ ...choosingExample, id: 'next' })
+    page.render({ state: over() })
+    expect(pastGames().map(({ id }) => id)).toEqual(['next'])
+    page.unmount()
+  })
+  it('tries again after a reload if the browser had no room, and does without a memory of the tab', () => {
+    tell(choosingExample)
+    const storage = localStorage
+    vi.stubGlobal('localStorage', { ...storage, setItem() { throw new Error('full') } })
+    watch(over()).unmount()
+    vi.stubGlobal('localStorage', storage)
+    const refuse = () => { throw new Error('No storage') }
+    vi.stubGlobal('sessionStorage', { getItem: refuse, setItem: refuse })
+    watch(over()).unmount()
+    expect(pastGames()).toHaveLength(1)
+  })
   it('keeps nothing where the server sent no report', () => {
     watch(over()).unmount()
     expect(items.size).toBe(0)
@@ -154,6 +179,15 @@ describe('on the first page', () => {
     expect(page).toContain('31 Dec 2026 Short Second 12 74')
     expect(page).toContain('31 Dec 2026 3 Too few')
     expect(page).toContain('Delete them all')
+  })
+  it('says so if the browser will not delete them', () => {
+    const refused = words(<PastGamesList games={many(2, 0, 'g')} refused onDelete={() => {}} />)
+    expect(refused).toContain('Your browser would not delete them.')
+    expect(refused).toContain('31 Dec 2026')
+    expect(words(<PastGamesList games={many(2, 0, 'g')} onDelete={() => {}} />)).not.toContain('would not delete')
+    keepGame(game('a'))
+    vi.stubGlobal('localStorage', { ...localStorage, removeItem() {} }) // one that says nothing about it
+    expect(deletePastGames()).toBe(false)
   })
   it('says so once they have gone', () => {
     expect(words(<PastGamesList games={[]} onDelete={() => {}} />)).toContain('No past games are kept on this device.')

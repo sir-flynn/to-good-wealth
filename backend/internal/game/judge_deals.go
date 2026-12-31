@@ -41,6 +41,7 @@ type thing struct {
 	judged        int
 	paid, brought int
 	loan          cardLoan // for it
+	lending       int      // what that has cost so far
 	payday        float64
 	frees         bool // it was to have them out of The Grind on their next turn
 	gone          bool
@@ -189,7 +190,7 @@ func (g *Game) weighDeal(p *Player, card *Card, yes bool) func() {
 			j.lost = 0 // it has them out on their next turn
 		}
 		p.chose.add(g, j)
-		p.chose.things = append(p.chose.things, thing{holdingID: p.Holdings[len(p.Holdings)-1].ID, judged: len(p.chose.judged) - 1, paid: paid, loan: loan, payday: payday, frees: frees})
+		p.chose.things = append(p.chose.things, thing{holdingID: p.Holdings[len(p.Holdings)-1].ID, judged: len(p.chose.judged) - 1, paid: paid, loan: loan, lending: loan.fee, payday: payday, frees: frees})
 	}
 }
 
@@ -219,6 +220,7 @@ func (c *choices) monthOf(p *Player) {
 		lent := min(t.loan.monthly, paying)
 		paying -= lent
 		t.brought -= lent + t.loan.mortgaged
+		t.lending += lent + t.loan.mortgaged
 		if h := p.holding(t.holdingID); h != nil && h.trades() && p.till.unpaid() {
 			t.brought -= max(0, h.beforeVAT()) * (&till{}).vatOn(customersOf(h.Class, h.Name)) / 100
 		}
@@ -257,7 +259,9 @@ func (c *choices) settled(holdingID string, fetched int) {
 	c.try(func() {
 		for i := range c.things {
 			if t := &c.things[i]; t.holdingID == holdingID && !t.gone {
-				t.gone, c.judged[t.judged].paid = true, t.brought+fetched >= t.paid
+				j, came := &c.judged[t.judged], t.brought+fetched-t.paid
+				t.gone, j.paid = true, came >= 0
+				j.byLoan = came < 0 && came+t.lending >= 0
 			}
 		}
 	})
@@ -340,7 +344,7 @@ func (g *Game) weighAsking(p *Player, card *Card, offer int, paid func() bool) f
 		chosen, words = offer, chose("offered", "{percent}", strconv.Itoa(int(math.Round(less))))
 	}
 	stake, lost, ok := measure(p.payday(), mostHaggling, chosen, ends...)
-	if !ok {
+	if !ok || offer < 0 && lost > goodShare && moodOf(card.Seller) != moodEager { // nobody is blamed for believing a seller who will not move
 		return nil
 	}
 	j := judged{card: card.ID, kind: choiceHaggle, title: card.Title, chose: words, stake: stake, lost: lost, inWords: true} // those about the seller

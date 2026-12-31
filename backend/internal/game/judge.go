@@ -76,6 +76,7 @@ type judged struct {
 	paid               bool // it went well
 	inWords            bool // the words of the card gave it away
 	refused            bool // they turned something down
+	byLoan             bool // it would have gone well without what they borrowed for it
 	unlisted           bool
 }
 
@@ -364,6 +365,8 @@ func (j judged) words() string {
 	switch good := j.mark() == markGood; {
 	case good && j.paid:
 		which = "goodPaid"
+	case good && j.byLoan: // which was no bad luck
+		which = "goodLoan"
 	case good:
 		which = "goodUnlucky"
 	case j.refused:
