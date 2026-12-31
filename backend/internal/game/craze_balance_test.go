@@ -5,6 +5,7 @@ package game
 import (
 	"fmt"
 	"math/rand/v2"
+	"slices"
 	"testing"
 )
 
@@ -121,23 +122,34 @@ func TestFameIsWorthHavingButDoesNotDecideTheGame(t *testing.T) {
 	}
 }
 
+// lastRungs are how long fame may have lasted when somebody is asked what becomes of it. The first is not one: it has faded by then.
+var lastRungs = []struct {
+	name string
+	rung int
+}{{"half an hour", 1}, {"an hour", 2}, {"for good", 3}}
+
 func TestNoLastChoiceIsAlwaysRight(t *testing.T) {
-	names := []string{crazeKept, crazeSold, crazeGiven}
-	forGood := func(g *Game, p *Player) {
-		g.becomeFamous(p)
-		p.Craze.reach(3)
-		p.Craze.Left = 0
-	}
-	for _, players := range []int{2, 4} {
-		t.Run(fmt.Sprintf("%d players", players), func(t *testing.T) {
-			got := eachPercent(t, names, func(t *testing.T, i int, seed uint64) bool {
-				return forced(t, seed, players, famousRound+crazeTurns, forGood, func(*Game, *Player) (Action, bool) {
-					return Action{Type: "answer", Option: i}, true
+	for _, lasted := range lastRungs {
+		names := []string{crazeKept, crazeSold, crazeGiven}
+		if lasted.rung < len(content().craze.Ladder)-1 {
+			names = names[:2] // it can only be given away once it has lasted for good
+		}
+		reached := func(g *Game, p *Player) {
+			g.becomeFamous(p)
+			p.Craze.reach(lasted.rung)
+			p.Craze.Left = 0
+		}
+		for _, players := range []int{2, 4} {
+			t.Run(fmt.Sprintf("%s, %d players", lasted.name, players), func(t *testing.T) {
+				got := eachPercent(t, names, func(t *testing.T, i int, seed uint64) bool {
+					return forced(t, seed, players, famousRound+crazeTurns, reached, func(*Game, *Player) (Action, bool) {
+						return Action{Type: "answer", Option: i}, true
+					})
 				})
+				if gap := slices.Max(got) - slices.Min(got); gap > 8 {
+					t.Errorf("the endings win %.1f points apart, want at most 8", gap)
+				}
 			})
-			if gap := max(got[0], got[1], got[2]) - min(got[0], got[1], got[2]); gap > 8 {
-				t.Errorf("the endings win %.1f points apart, want at most 8", gap)
-			}
-		})
+		}
 	}
 }
