@@ -432,18 +432,18 @@ type Mine struct {
 	Letters  int               `json:"letters,omitempty"` // goes up whenever their letters from the Ministry change. The letters are sent when asked for
 	Backing  *Backing          `json:"backing,omitempty"` // their last money, from the moment they are asked about it until the quarters open
 	Chose    *Choosing         `json:"chose,omitempty"`   // how well they chose, once the result is fixed. Nothing hints at it before
-	Palace   *Palace           `json:"palace,omitempty"`
+	Honours  *HonourNews       `json:"honours,omitempty"`
 }
 
-// Palace is what has passed between a player and the Palace, which the table hears of only if they accept.
-type Palace struct {
-	Letter *PalaceLetter `json:"letter,omitempty"` // until it is answered with "answerPalace". No turn is needed for that
-	Near   string        `json:"near,omitempty"`   // a hint that one may come
-	Reply  string        `json:"reply,omitempty"`  // what came of their answer, until their next turn
+// HonourNews is what has passed between a player and the Cabinet Office, which the table hears of only if they accept.
+type HonourNews struct {
+	Letter *OfferLetter `json:"letter,omitempty"` // until it is answered with "answerHonour". No turn is needed for that
+	Near   string       `json:"near,omitempty"`   // a hint that one may come
+	Reply  string       `json:"reply,omitempty"`  // what came of their answer, until their next turn
 }
 
-// PalaceLetter offers a knighthood. The answers are to accept as Sir, as Dame or without a title, or to decline.
-type PalaceLetter struct {
+// OfferLetter offers a knighthood. The answers are to accept as Sir, as Dame or without a title, or to decline.
+type OfferLetter struct {
 	Title   string   `json:"title"`
 	Body    string   `json:"body"`
 	Answers []string `json:"answers"`

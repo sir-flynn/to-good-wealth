@@ -8,8 +8,8 @@ import (
 	"testing"
 )
 
-func palaceLines() []string {
-	c := content().palace
+func honourLines() []string {
+	c := content().honours
 	lines := append([]string{c.Near, c.Accepted.Titled, c.Accepted.Plain, c.Declined, c.Caller.Yes, c.Caller.No, c.Caller.Silence, c.Caller.Lesson, c.Caller.Barred, c.Caller.Later}, c.Answers...)
 	for _, l := range c.Letters {
 		lines = append(lines, l.Title, l.Body)
@@ -20,7 +20,7 @@ func palaceLines() []string {
 	return lines
 }
 
-// willing are dice on which the Palace always says yes, and unwilling ones on which it never does.
+// willing are dice on which an honour always comes, and unwilling ones on which it never does.
 type willing uint64
 
 func (w willing) Uint64() uint64 { return uint64(w) }
@@ -30,7 +30,7 @@ var (
 	alwaysNo  = rand.New(willing(1<<64 - 1))
 )
 
-// reputed is a table in The Good Life, with whoever has the turn having this reputation. The Palace says yes whenever it may.
+// reputed is a table in The Good Life, with whoever has the turn having this reputation. A letter comes whenever it may.
 func reputed(t *testing.T, players, reputation int) (*Game, *Player) {
 	t.Helper()
 	g := table(t, players)
@@ -51,13 +51,13 @@ func turnOf(g *Game, p *Player) {
 	g.takeStock(p.ID)
 }
 
-// written has a letter from the Palace waiting for whoever has the turn.
+// written has a letter from the Cabinet Office waiting for whoever has the turn.
 func written(t *testing.T, players int) (*Game, *Player) {
 	t.Helper()
 	g, p := reputed(t, players, 70)
 	turnOf(g, p)
 	turnOf(g, p)
-	if g.Mine(p.ID).Palace.Letter == nil {
+	if g.Mine(p.ID).Honours.Letter == nil {
 		t.Fatal("there should be a letter")
 	}
 	return g, p
@@ -111,7 +111,7 @@ func TestNobodyIsWrittenToWhoIsNotThereToReadIt(t *testing.T) {
 		g, p := reputed(t, 3, 90)
 		set(g, p)
 		for range 3 {
-			g.hearFromPalace(p)
+			g.hearOfHonours(p)
 		}
 		if p.honours.letter != nil {
 			t.Errorf("a letter came to somebody %s", name)
@@ -132,7 +132,7 @@ func TestAccepting(t *testing.T) {
 		p.Name = "Player 1"
 		g.state.Landmarks[0].Parts = []Part{{PlayerID: p.ID, Name: p.Name}}
 		points, reputation := p.score(g).Total, p.repute()
-		must(t, g.Apply(p.ID, Action{Type: "answerPalace", Option: option}))
+		must(t, g.Apply(p.ID, Action{Type: "answerHonour", Option: option}))
 		equal(t, "name", p.Name, want.name)
 		equal(t, "title", p.Honour.Title, want.title)
 		equal(t, "in the scores", p.score(g).Name, want.name)
@@ -143,18 +143,41 @@ func TestAccepting(t *testing.T) {
 		if log := g.state.Log[len(g.state.Log)-1].Text; !strings.Contains(log, want.name) || !strings.Contains(log, "Palace") {
 			t.Errorf("the log says %q", log)
 		}
-		mine := g.Mine(p.ID).Palace
+		mine := g.Mine(p.ID).Honours
 		equal(t, "the letter is answered", mine.Letter == nil && mine.Reply != "", true)
-		refused(t, g.Apply(p.ID, Action{Type: "answerPalace", Option: option}))
+		refused(t, g.Apply(p.ID, Action{Type: "answerHonour", Option: option}))
 		turnOf(g, p)
-		equal(t, "the reply goes", g.palaceOf(p) == nil, true)
+		equal(t, "the reply goes", g.honoursOf(p) == nil, true)
+	}
+}
+
+// The Cabinet Office asks whether they would be content, in confidence, and they answer in writing. The Palace comes after the list.
+func TestTheCabinetOfficeWritesAndNotThePalace(t *testing.T) {
+	c := content().honours
+	for _, l := range c.Letters {
+		for _, word := range []string{"Cabinet Office", "content", "the King", "knighthood"} {
+			if !strings.Contains(l.Body, word) {
+				t.Errorf("%q does not mention %q", l.Title, word)
+			}
+		}
+		if palace, list := strings.Index(l.Body, "Palace"), strings.Index(l.Body, "list is published"); palace >= 0 && (list < 0 || palace < list) {
+			t.Errorf("in %q the Palace comes before the list", l.Title)
+		}
+	}
+	for _, reply := range []string{c.Accepted.Titled, c.Accepted.Plain} {
+		if list, palace := strings.Index(reply, "list was published"), strings.Index(reply, "Palace"); list < 0 || palace < list {
+			t.Errorf("the list and then the Palace: %q", reply)
+		}
+	}
+	if strings.Contains(c.Declined, "Palace") {
+		t.Errorf("the Palace has never heard of it: %q", c.Declined)
 	}
 }
 
 func TestSomebodyWhoSatDownWithATitleHasOnlyOne(t *testing.T) {
 	g, p := written(t, 2)
 	p.Name = "Sir Toby"
-	do(t, g, p, Action{Type: "answerPalace", Option: acceptDame})
+	do(t, g, p, Action{Type: "answerHonour", Option: acceptDame})
 	equal(t, "name", p.Name, "Dame Toby")
 	g.adjust(p, -topReputation)
 	equal(t, "and has their own back", p.Name, "Sir Toby")
@@ -163,7 +186,7 @@ func TestSomebodyWhoSatDownWithATitleHasOnlyOne(t *testing.T) {
 func TestTheLetterAndDecliningAreNobodyElsesBusiness(t *testing.T) {
 	g, p := reputed(t, 3, 70)
 	turnOf(g, p)
-	g.palace.rng = nil
+	g.office.rng = nil
 	turnOf(g, p)
 	without := snapshot(t, g)
 
@@ -171,21 +194,23 @@ func TestTheLetterAndDecliningAreNobodyElsesBusiness(t *testing.T) {
 	turnOf(g, p)
 	turnOf(g, p)
 	equal(t, "the state is what it would have been", snapshot(t, g), without)
-	letter := g.Mine(p.ID).Palace.Letter
+	letter := g.Mine(p.ID).Honours.Letter
 	equal(t, "with four answers", len(letter.Answers), declineIt+1)
 	for _, other := range g.state.Players {
-		if mine := g.Mine(other.ID); other != p && mine != nil && mine.Palace != nil {
-			t.Fatalf("%s knows something: %+v", other.ID, mine.Palace)
+		if mine := g.Mine(other.ID); other != p && mine != nil && mine.Honours != nil {
+			t.Fatalf("%s knows something: %+v", other.ID, mine.Honours)
 		}
 	}
-	log, happened := len(g.state.Log), len(g.state.Happenings)
-	must(t, g.Apply(p.ID, Action{Type: "answerPalace", Option: declineIt}))
-	equal(t, "their name", p.repute(), 70+honourRefused)
+	log, happened, before := len(g.state.Log), len(g.state.Happenings), snapshot(t, g)
+	must(t, g.Apply(p.ID, Action{Type: "answerHonour", Option: declineIt}))
+	equal(t, "nothing at all has changed", snapshot(t, g), before)
+	equal(t, "and they know that it was heard", g.Mine(p.ID).Honours.Reply, content().honours.Declined)
+	equal(t, "their name is what it was", p.repute(), 70)
 	equal(t, "nothing in the log", len(g.state.Log), log)
 	equal(t, "nothing on the board", len(g.state.Happenings), happened)
 	equal(t, "no honour", p.Honour == nil, true)
 	raw := snapshot(t, g)
-	for _, word := range []string{"Palace", "palace", "knighthood", "declin"} {
+	for _, word := range []string{"Palace", "Cabinet", "knighthood", "honours", "declin"} {
 		if strings.Contains(raw, word) {
 			t.Fatalf("the table can read %q", word)
 		}
@@ -199,13 +224,13 @@ func TestTheLetterAndDecliningAreNobodyElsesBusiness(t *testing.T) {
 func TestALetterWaitsThroughEverything(t *testing.T) {
 	g, p := written(t, 3)
 	other := after(g, p)
-	refused(t, g.Apply(other.ID, Action{Type: "answerPalace"}))
+	refused(t, g.Apply(other.ID, Action{Type: "answerHonour"}))
 	for _, option := range []int{-1, 4} {
-		refused(t, g.Apply(p.ID, Action{Type: "answerPalace", Option: option}))
+		refused(t, g.Apply(p.ID, Action{Type: "answerHonour", Option: option}))
 	}
 	still := func(when string) {
 		t.Helper()
-		if mine := g.Mine(p.ID); mine == nil || mine.Palace == nil || mine.Palace.Letter == nil || p.Honour != nil {
+		if mine := g.Mine(p.ID); mine == nil || mine.Honours == nil || mine.Honours.Letter == nil || p.Honour != nil {
 			t.Fatalf("the letter should still be there %s", when)
 		}
 	}
@@ -229,24 +254,24 @@ func TestALetterWaitsThroughEverything(t *testing.T) {
 	g.startClosing(closingCalled, "")
 	still("once the last lap is called")
 	g.beginTurn(g.indexOf(other.ID))
-	must(t, g.Apply(p.ID, Action{Type: "answerPalace", Option: acceptPlain})) // it takes no turn
+	must(t, g.Apply(p.ID, Action{Type: "answerHonour", Option: acceptPlain})) // it takes no turn
 	equal(t, "honoured", p.Honour != nil, true)
 }
 
 func TestTheLastQuestionIsTooLate(t *testing.T) {
 	g, players := asked(t, func(g *Game, players []*Player) {
-		players[0].honours.letter = &PalaceLetter{Title: "A letter"}
+		players[0].honours.letter = &OfferLetter{Title: "A letter"}
 	}, 1_000_000, 1_000_000)
 	equal(t, "taken back", players[0].honours.letter == nil, true)
-	refused(t, g.Apply(players[0].ID, Action{Type: "answerPalace"}))
+	refused(t, g.Apply(players[0].ID, Action{Type: "answerHonour"}))
 	nobodySays(t, g)
-	refused(t, g.Apply(players[0].ID, Action{Type: "answerPalace"}))
+	refused(t, g.Apply(players[0].ID, Action{Type: "answerHonour"}))
 }
 
 func TestABadNameForfeitsIt(t *testing.T) {
 	g, p := written(t, 3)
 	name := p.Name
-	do(t, g, p, Action{Type: "answerPalace", Option: acceptDame})
+	do(t, g, p, Action{Type: "answerHonour", Option: acceptDame})
 	g.adjust(p, doubtedBelow-p.repute())
 	equal(t, "at 30 they keep it", p.Honour != nil, true)
 	g.adjust(p, -1)
@@ -286,31 +311,31 @@ func TestAForfeitAtTheFinalCount(t *testing.T) {
 func TestARematchBeginsWithoutTitles(t *testing.T) {
 	g, p := written(t, 2)
 	name := p.Name
-	do(t, g, p, Action{Type: "answerPalace"})
+	do(t, g, p, Action{Type: "answerHonour"})
 	equal(t, "the name they sat down with", p.GivenName(), name)
-	told := g.palace.letters
+	told := g.office.letters
 	g.openLobby()
 	p = g.player(p.ID)
 	equal(t, "their own name", p.Name, name)
 	equal(t, "nothing left over", p.Honour == nil && !p.honours.offered && g.Mine(p.ID) == nil, true)
-	equal(t, "and the next letter is another", g.palace.letters, told)
-	equal(t, "in other words", content().palace.Letters[told%len(content().palace.Letters)] != content().palace.Letters[(told-1)%len(content().palace.Letters)], true)
+	equal(t, "and the next letter is another", g.office.letters, told)
+	equal(t, "in other words", content().honours.Letters[told%len(content().honours.Letters)] != content().honours.Letters[(told-1)%len(content().honours.Letters)], true)
 }
 
 func TestLeavingWithATitle(t *testing.T) {
 	g, p := written(t, 3)
-	do(t, g, p, Action{Type: "answerPalace"})
+	do(t, g, p, Action{Type: "answerHonour"})
 	g.RemovePlayer(p.ID)
 	checkInvariants(t, g)
 	g, p = written(t, 3)
 	g.RemovePlayer(p.ID)
 	checkInvariants(t, g)
-	equal(t, "nobody knows that there was a letter", strings.Contains(snapshot(t, g), "Palace"), false)
+	equal(t, "nobody knows that there was a letter", strings.Contains(snapshot(t, g), "Cabinet"), false)
 }
 
 func TestAKnighthoodIsToldAfterwards(t *testing.T) {
 	g, p := written(t, 2)
-	do(t, g, p, Action{Type: "answerPalace"})
+	do(t, g, p, Action{Type: "answerHonour"})
 	told := slices.IndexFunc(p.bestMoments(1), func(m Moment) bool { return m.Kind == momentHonour && m.What == "sir" })
 	equal(t, "a moment to remember", told >= 0, true)
 	for _, dreamt := range []bool{false, true} {
@@ -328,7 +353,7 @@ func TestAKnighthoodIsToldAfterwards(t *testing.T) {
 
 func TestPeopleSayGoodThings(t *testing.T) {
 	g, p := reputed(t, 2, 49)
-	near := func() bool { m := g.Mine(p.ID); return m != nil && m.Palace != nil && m.Palace.Near != "" }
+	near := func() bool { m := g.Mine(p.ID); return m != nil && m.Honours != nil && m.Honours.Near != "" }
 	equal(t, "not yet", near(), false)
 	p.Fame.Reputation = 50
 	equal(t, "now", near(), true)
@@ -389,23 +414,22 @@ func TestAManWhoSellsHonours(t *testing.T) {
 }
 
 // Without its letters, its visits and its titles a whole game is the same, card by card and roll by roll.
-func TestThePalaceChangesNoOtherCardOrRoll(t *testing.T) {
+func TestHonoursChangeNoOtherCardOrRoll(t *testing.T) {
 	visits, letters := 0, 0
 	for seed := range uint64(40) {
 		play := func(with bool) (cards []string) {
 			g := newBotGame(t, seed, 4)
 			if !with {
-				g.palace = palace{}
+				g.office = office{}
 			}
 			must(t, g.Start("p0"))
 			for g.inPlay() && g.state.TurnNo < 4*simTurnsPerPlayer {
 				id := g.Pending()[0]
 				a := g.BotAction(id)
-				if a.Type == "answerPalace" {
-					a.Option = acceptPlain // declining is good for a name, which prices go by
+				if a.Type == "answerHonour" {
 					letters++
 				}
-				own := a.Type == "answerPalace" || g.state.Card != nil && g.state.Card.Kind == kindCaller
+				own := a.Type == "answerHonour" || g.state.Card != nil && g.state.Card.Kind == kindCaller
 				must(t, g.Apply(id, a))
 				if c := g.state.Card; c != nil && c.Kind == kindCaller {
 					if !own {
@@ -455,11 +479,11 @@ func firstApart(a, b []string) int {
 
 func TestBotsNearlyAlwaysAccept(t *testing.T) {
 	g, p := written(t, 2)
-	g.GiveHonours(palaceDice(1))
+	g.GiveHonours(honourDice(1))
 	said := map[int]int{}
 	for range 2_000 {
-		a, ok := g.botPalace(p)
-		equal(t, "an answer", ok && a.Type == "answerPalace", true)
+		a, ok := g.botHonour(p)
+		equal(t, "an answer", ok && a.Type == "answerHonour", true)
 		said[a.Option]++
 	}
 	if said[declineIt] > 200 || said[acceptSir] < 700 || said[acceptDame] < 700 || said[acceptPlain] == 0 {

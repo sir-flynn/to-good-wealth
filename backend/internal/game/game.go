@@ -38,7 +38,7 @@ type Game struct {
 	after  afterwards
 	lately memory
 	words  wordings
-	palace palace
+	office office
 
 	standingIn bool // the move under way is made for somebody who is not making their own
 	unjudged   bool // the judge of how well everybody chose broke down, so nobody has a report from this game

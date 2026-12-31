@@ -73,7 +73,7 @@ func (c *conn) handle(data []byte) error {
 		return c.session.Here()
 	case "roll", "choose", "buy", "sell", "borrow", "repay", "invest", "divest", "insure", "settle", "haggle", "check", "fix", "remortgage", "pension", "checkout", "giveUp", "fly", "goHome", "marry", "part", "answer", "done", "setAside", "sendReturn", "registerVat", "tellMinistry", "comeHome",
 		"improve", "quickSale", "sue", "forgive", "plead", "gift", "receive", "buyDream", "bet",
-		"callTime", "vote", "lastChoice", "buildPart", "backQuarter", "answerPalace", "carryOn", "stopHere", "watched", "showChoosing":
+		"callTime", "vote", "lastChoice", "buildPart", "backQuarter", "answerHonour", "carryOn", "stopHere", "watched", "showChoosing":
 		return c.session.Act(m.Action)
 	}
 	return errBadRequest

@@ -8,6 +8,6 @@ import { useWorldNews } from '../world/useWorldNews'
 export function useCrowded(state: GameState, me: Player): boolean {
   const news = useWorldNews(state, me)
   const verdict = useVerdictNews(state, me).length > 0
-  const asking = useGame(({ mine }) => Boolean(mine?.hidden?.asking || mine?.palace?.letter))
+  const asking = useGame(({ mine }) => Boolean(mine?.hidden?.asking || mine?.honours?.letter))
   return asking || isCrowded(state, me) || verdict || Boolean(news)
 }

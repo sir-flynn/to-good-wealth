@@ -69,7 +69,7 @@ func (g *Game) closeRound() bool {
 func (g *Game) endGame() {
 	s := &g.state
 	s.Closing.Left, s.Closing.Skip = 0, false
-	g.closePalace()
+	g.closeHonours()
 	if g.player(s.TurnID) == nil { // whoever had the last turn has left, and every page looks for them
 		s.TurnID = s.Players[0].ID
 	}

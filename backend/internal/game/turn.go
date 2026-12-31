@@ -68,8 +68,8 @@ func (g *Game) apply(playerID string, a Action) error {
 		return g.watched(p)
 	case "showChoosing":
 		return g.showChoosing(p)
-	case "answerPalace":
-		return g.answerPalace(p, a.Option)
+	case "answerHonour":
+		return g.answerHonour(p, a.Option)
 	}
 	if !g.inPlay() {
 		return refuse("the game is not running")
@@ -230,7 +230,7 @@ func (g *Game) handOver(index int, begun, second bool) {
 			if p.Fame != nil && !p.hasDream() {
 				p.beSeen()
 			}
-			g.hearFromPalace(p)
+			g.hearOfHonours(p)
 			return
 		}
 		g.passOver(p)

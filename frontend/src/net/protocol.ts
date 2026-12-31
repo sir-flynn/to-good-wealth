@@ -551,12 +551,12 @@ export interface Mine {
   backing?: { amount: number; strength: number; quarter?: QuarterId }
   reasons?: CashReason[] // why their cash changed while they were away, biggest first, once they are back. At most 3
   chose?: Choosing // how well they chose, once the result is fixed. Nothing hints at it before. An example is in choosing.example.ts
-  palace?: Palace
+  honours?: HonourNews
 }
 
-/** What has passed between a player and the Palace, which the table hears of only if they accept. */
-export interface Palace {
-  letter?: { title: string; body: string; answers: string[] } // until it is answered with `answerPalace`: as Sir, as Dame, without a title, or no
+/** What has passed between a player and the Cabinet Office, which the table hears of only if they accept. */
+export interface HonourNews {
+  letter?: { title: string; body: string; answers: string[] } // until it is answered with `answerHonour`: as Sir, as Dame, without a title, or no
   near?: string // a hint that one may come
   reply?: string // what came of their answer, until their next turn
 }
@@ -1423,7 +1423,7 @@ export type GameAction =
   | { type: 'vote'; option: 0 | 1 } // yes or no to that, whoever's turn it is
   | { type: 'buildPart'; ref: LandmarkId } // pay for the next part of a landmark, in The Good Life, on your own turn, before rolling
   | { type: 'backQuarter'; option: QuarterId } // where your last money stands, while the card asks everybody. `done` is saying nothing
-  | { type: 'answerPalace'; option: number } // one of the answers to the letter in `Mine.palace`, at any time until the last question
+  | { type: 'answerHonour'; option: number } // one of the answers to the letter in `Mine.honours`, at any time until the last question
   | { type: 'lastChoice'; option: 0 | 1 | 2 } // keep it running, hand it on or give it away
   | { type: 'carryOn'; option: 0 | 1 } // yes or no, once the game is over. While the table plays on, a yes joins in
   | { type: 'watched' } // the finale, or skipped it

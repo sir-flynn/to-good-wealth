@@ -16,7 +16,7 @@ const (
 	momentDeal    = "deal"    // the most they paid for anything
 	momentFloated = "floated" // took a business to the stock market
 	momentPayday  = "payday"  // their best payday in The Good Life
-	momentHonour  = "honour"  // was honoured by the Palace
+	momentHonour  = "honour"  // was given a knighthood
 )
 
 const (

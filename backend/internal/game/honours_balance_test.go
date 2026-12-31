@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-// honoured is what came of the Palace in one game.
+// honoured is what came of the honours in one game.
 type honoured struct {
 	letters, taken, lost, callers int
 	near                          int // players who reached the name it takes
@@ -61,9 +61,8 @@ func playForHonours(t *testing.T, rt raceTable) honoured {
 	return out
 }
 
-// TestHowOftenThePalaceWrites only measures: how often somebody is honoured, and how often the winner is another than in the same game without
-// any Palace.
-func TestHowOftenThePalaceWrites(t *testing.T) {
+// TestHowOftenSomebodyIsHonoured measures that, and that the winner is never another than in the same game without any honours.
+func TestHowOftenSomebodyIsHonoured(t *testing.T) {
 	for _, length := range chosen("RACE_LENGTH", []string{raceShort, raceNormal, raceLong}) {
 		for _, size := range chosen("RACE_PLAYERS", []string{"2", "3", "4", "5", "6"}) {
 			t.Run(fmt.Sprintf("%s, %s players", length, size), func(t *testing.T) {
@@ -72,7 +71,7 @@ func TestHowOftenThePalaceWrites(t *testing.T) {
 				all, none := make([]honoured, games), make([]honoured, games)
 				for i, rt := range racesOf(raceTable{players: int(size[0] - '0'), length: length, headStart: true}, games) {
 					all[i] = playForHonours(t, rt)
-					rt.noPalace = true
+					rt.noHonours = true
 					none[i] = playForHonours(t, rt)
 				}
 				count := func(is func(int) bool) float64 {
@@ -92,7 +91,10 @@ func TestHowOftenThePalaceWrites(t *testing.T) {
 					count(func(i int) bool { return all[i].taken > 0 }), count(func(i int) bool { return all[i].taken > 1 }),
 					count(func(i int) bool { return all[i].letters > 0 }), count(func(i int) bool { return all[i].lost > 0 }),
 					count(func(i int) bool { return all[i].callers > 0 }), float64(near)/float64(games), honourFrom[length])
-				t.Logf("another winner %4.1f%%; middle game %d rounds, %d without", count(func(i int) bool { return all[i].winner != none[i].winner }), middleOf(all), middleOf(none))
+				t.Logf("middle game %d rounds, %d without", middleOf(all), middleOf(none))
+				if other := count(func(i int) bool { return all[i].winner != none[i].winner }); other > 0 {
+					t.Errorf("another winner in %.1f%% of games, though nothing here is worth a point", other)
+				}
 			})
 		}
 	}

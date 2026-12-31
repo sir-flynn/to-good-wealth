@@ -26,7 +26,7 @@ const (
 	tellsPension = "pension"
 	tellsTravels = "stamps"
 	tellsHobby   = "hobby"
-	tellsHonour  = "honour" // from the Palace
+	tellsHonour  = "honour" // a knighthood
 	tellsTable   = "table"  // for somebody of whom nothing else can be said
 )
 
@@ -39,8 +39,8 @@ type tale struct {
 // epilogues say what became of everybody, ten years on: three lines each, all of them true.
 func (g *Game) epilogues() []Epilogue {
 	used := map[string]int{}
-	if g.palace.rng != nil {
-		used[tellsHonour] = 1 + g.palace.rng.IntN(len(content().ending.Epilogues[tellsHonour])) // which leaves the game's own dice alone
+	if g.office.rng != nil {
+		used[tellsHonour] = 1 + g.office.rng.IntN(len(content().ending.Epilogues[tellsHonour])) // which leaves the game's own dice alone
 	}
 	out := []Epilogue{}
 	for _, p := range g.state.Players {

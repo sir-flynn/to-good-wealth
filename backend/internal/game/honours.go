@@ -8,12 +8,13 @@ import (
 )
 
 // A good enough name may bring a knighthood. Nothing else counts towards it, and no money can buy it, though somebody may call who says
-// that it can. It brings no points, as five of them changed who won far too often. The letter is private, and so is turning it down.
+// that it can. The Cabinet Office writes in confidence to ask whether they would be content for their name to go forward, and only once they
+// are does the table hear of it, and the Palace hold its ceremony. It brings no points, as five of them changed who won far too often, and
+// declining brings nothing at all.
 const (
 	honourAfter   = 2  // turns begun with that, one after the other
 	honourPercent = 20 // the chance on each turn from then on, for a name that is only just good enough
 	honourMost    = 35 // and for the best there is
-	honourRefused = 2  // for their name, on declining
 	honourNear    = 10 // below what it takes, people begin to say good things, and somebody may call
 
 	callerPercent = 3  // the chance at the end of each turn
@@ -37,7 +38,7 @@ const (
 // be honoured in a normal game, or half the table in a long one.
 var honourFrom = map[string]int{raceShort: trustedFrom, raceNormal: trustedFrom, raceLong: 80}
 
-type palaceContent struct {
+type honoursContent struct {
 	Answers  []string `json:"answers"`
 	Near     string   `json:"near"`
 	Letters  []moment `json:"letters"`
@@ -61,28 +62,28 @@ type palaceContent struct {
 	} `json:"caller"`
 }
 
-// palace is what decides about honours. It has dice of its own, so that every other card and roll is what it would have been. It outlives
+// office is what decides about honours. It has dice of its own, so that every other card and roll is what it would have been. It outlives
 // a rematch, so that the next letter is not in the same words.
-type palace struct {
+type office struct {
 	rng             *rand.Rand // without one nobody is ever offered anything
 	letters, visits int        // how many have come. Each is told in the next words
 	caller          int        // which of them is on the table
 }
 
-// honours is what the engine keeps back about a player and the Palace.
+// honours is what the engine keeps back about a player and their honours.
 type honours struct {
 	turns   int // begun with a good enough name, one after the other
 	offered bool
-	letter  *PalaceLetter // until it is answered
-	reply   string        // what came of their answer, until their next turn
-	visited bool          // by somebody selling one
-	barred  bool          // they paid him
-	given   string        // the name they sat down with, while they have a title
+	letter  *OfferLetter // until it is answered
+	reply   string       // what came of their answer, until their next turn
+	visited bool         // by somebody selling one
+	barred  bool         // they paid him
+	given   string       // the name they sat down with, while they have a title
 }
 
-// GiveHonours has the Palace write to people. The generator must not be the one the game was made with.
+// GiveHonours has the Cabinet Office write to people. The generator must not be the one the game was made with.
 func (g *Game) GiveHonours(rng *rand.Rand) {
-	g.palace = palace{rng: rng, letters: rng.IntN(len(content().palace.Letters)), visits: rng.IntN(len(content().palace.Caller.Callers))}
+	g.office = office{rng: rng, letters: rng.IntN(len(content().honours.Letters)), visits: rng.IntN(len(content().honours.Caller.Callers))}
 }
 
 // GivenName is what a player sat down as, without any title.
@@ -93,9 +94,9 @@ func (p *Player) GivenName() string {
 	return p.Name
 }
 
-// mayHear tells whether the Palace, or somebody who says he knows it, may come to a player now. They have to be there themselves.
+// mayHear tells whether a letter, or somebody who says that he can have one sent, may come to a player now. They have to be there themselves.
 func (g *Game) mayHear(p *Player) bool {
-	return g.palace.rng != nil && !g.closing() && p.Fame != nil && !p.honours.offered && !p.honours.barred &&
+	return g.office.rng != nil && !g.closing() && p.Fame != nil && !p.honours.offered && !p.honours.barred &&
 		p.Connected && !p.Asleep && !p.Still && !p.Resting
 }
 
@@ -104,8 +105,8 @@ func honourChance(reputation, from int) int {
 	return honourPercent + (reputation-from)*(honourMost-honourPercent)/(topReputation-from)
 }
 
-// hearFromPalace begins a turn: a letter comes to somebody whose name has been good enough for long enough, once, and by chance.
-func (g *Game) hearFromPalace(p *Player) {
+// hearOfHonours begins a turn: a letter comes to somebody whose name has been good enough for long enough, once, and by chance.
+func (g *Game) hearOfHonours(p *Player) {
 	h, from := &p.honours, g.state.Race.Worth.HonourFrom
 	h.reply = ""
 	if p.repute() < from {
@@ -113,34 +114,29 @@ func (g *Game) hearFromPalace(p *Player) {
 		return
 	}
 	h.turns++
-	if h.turns < honourAfter || !g.mayHear(p) || g.palace.rng.IntN(100) >= honourChance(p.repute(), from) {
+	if h.turns < honourAfter || !g.mayHear(p) || g.office.rng.IntN(100) >= honourChance(p.repute(), from) {
 		return
 	}
-	words := content().palace.Letters
+	words := content().honours.Letters
 	h.offered = true
-	h.letter = &PalaceLetter{Title: words[g.palace.letters%len(words)].Title, Body: words[g.palace.letters%len(words)].Body, Answers: content().palace.Answers}
-	g.palace.letters++
+	h.letter = &OfferLetter{Title: words[g.office.letters%len(words)].Title, Body: words[g.office.letters%len(words)].Body, Answers: content().honours.Answers}
+	g.office.letters++
 }
 
-// answerPalace needs no turn, since nobody else knows that there is anything to answer.
-func (g *Game) answerPalace(p *Player, option int) error {
+// answerHonour needs no turn, since nobody else knows that there is anything to answer.
+func (g *Game) answerHonour(p *Player, option int) error {
 	h := &p.honours
 	switch {
 	case !g.inPlay() || g.state.Encore != nil || g.lastQuestion():
 		return refuse("it is too late to answer that")
 	case h.letter == nil:
-		return refuse("you have no letter from the Palace")
+		return refuse("you have no letter from the Cabinet Office")
 	case option < 0 || option > declineIt:
 		return refuse("choose one of the answers")
 	}
 	h.letter = nil
 	if option == declineIt {
-		before := p.repute()
-		g.adjust(p, honourRefused) // the table sees no more than that their name is a little better
-		h.reply = content().palace.Declined
-		if gained := p.repute() - before; gained > 0 {
-			h.reply += fmt.Sprintf(" Your reputation goes up by %d.", gained)
-		}
+		h.reply = content().honours.Declined
 		return nil
 	}
 	g.honour(p, []string{titleSir, titleDame, ""}[option])
@@ -148,17 +144,17 @@ func (g *Game) answerPalace(p *Player, option int) error {
 }
 
 func (g *Game) honour(p *Player, title string) {
-	words := content().palace.Accepted
+	words := content().honours.Accepted
 	p.Honour = &Honour{Title: title, Turn: g.state.TurnNo}
 	if title == "" {
 		p.honours.reply = words.Plain
-		g.log(p.ID, p.Name+" has been honoured by the Palace, and will go on being called "+p.Name+".")
+		g.log(p.ID, fmt.Sprintf("The honours list is out, and %s is on it. They have been to the Palace, and will go on being called %s.", p.Name, p.Name))
 	} else {
 		was := p.Name
 		p.honours.given = was
 		g.rename(p, title+" "+strings.TrimPrefix(strings.TrimPrefix(was, titleSir+" "), titleDame+" ")) // for somebody who had given themselves one
 		p.honours.reply = strings.ReplaceAll(words.Titled, "{name}", p.Name)
-		g.log(p.ID, fmt.Sprintf("The Palace has honoured %s, who is now %s.", was, p.Name))
+		g.log(p.ID, fmt.Sprintf("The honours list is out, and %s is on it. They have been to the Palace, and are now %s.", was, p.Name))
 	}
 	g.tell(Happening{Kind: saysHonoured, PlayerID: p.ID, Result: strings.ToLower(title)})
 }
@@ -189,33 +185,33 @@ func (g *Game) forfeit(p *Player) {
 	g.rename(p, p.GivenName())
 	p.honours.given = ""
 	p.past.moments = slices.DeleteFunc(p.past.moments, func(m Moment) bool { return m.Kind == momentHonour })
-	said := "The Palace has taken back the honour it gave " + was + "."
+	said := "An honour has been taken back, for the sake of its good name. It was given to " + was + "."
 	if title != "" {
-		said = fmt.Sprintf("The Palace has taken back a title. %s is %s again.", was, p.Name)
+		said = fmt.Sprintf("A title has been taken back, for the sake of its good name. %s is %s again.", was, p.Name)
 	}
 	g.log(p.ID, said)
 	g.tell(Happening{Kind: saysHonourLost, PlayerID: p.ID, Result: strings.ToLower(title)})
 }
 
-// closePalace takes back every letter that nobody has answered, once there are no more turns.
-func (g *Game) closePalace() {
+// closeHonours takes back every letter that nobody has answered, once there are no more turns.
+func (g *Game) closeHonours() {
 	for _, p := range g.state.Players {
 		p.honours.letter = nil
 	}
 }
 
-// palaceOf is for the player's own eyes.
-func (g *Game) palaceOf(p *Player) *Palace {
+// honoursOf is for the player's own eyes.
+func (g *Game) honoursOf(p *Player) *HonourNews {
 	h := &p.honours
-	mine := Palace{Reply: h.reply}
+	mine := HonourNews{Reply: h.reply}
 	if h.letter != nil {
 		l := *h.letter
 		mine.Letter = &l
 	}
 	if g.inPlay() && g.mayHear(p) && p.repute() >= g.state.Race.Worth.HonourFrom-honourNear {
-		mine.Near = content().palace.Near
+		mine.Near = content().honours.Near
 	}
-	if mine == (Palace{}) {
+	if mine == (HonourNews{}) {
 		return nil
 	}
 	return &mine
@@ -234,14 +230,14 @@ func (g *Game) callOn(p *Player) bool {
 		return false
 	}
 	cost := roundTo(p.Scale*callerAsks/100, costStep)
-	if cost == 0 || cost > p.Cash || g.palace.rng.IntN(100) >= callerPercent {
+	if cost == 0 || cost > p.Cash || g.office.rng.IntN(100) >= callerPercent {
 		return false
 	}
-	c := content().palace.Caller
+	c := content().honours.Caller
 	p.honours.visited = true
-	g.palace.caller = g.palace.visits % len(c.Callers)
-	g.palace.visits++
-	caller := c.Callers[g.palace.caller]
+	g.office.caller = g.office.visits % len(c.Callers)
+	g.office.visits++
+	caller := c.Callers[g.office.caller]
 	// Its id says whose turn it is instead of taking a number of its own.
 	s.Card = &Card{ID: fmt.Sprintf("caller-%d-%d", g.lastID, s.TurnNo), Kind: kindCaller, Title: caller.Title, Body: caller.Body, Publicity: &Publicity{
 		Answers: []string{c.Yes, c.No}, Costs: []int{cost, 0},
@@ -253,8 +249,8 @@ func (g *Game) callOn(p *Player) bool {
 
 // answerCaller settles that visit. That the player can pay has been checked. Saying nothing turns him away.
 func (g *Game) answerCaller(p *Player, option int) {
-	card, c := g.state.Card, content().palace.Caller
-	caller := c.Callers[g.palace.caller]
+	card, c := g.state.Card, content().honours.Caller
+	caller := c.Callers[g.office.caller]
 	out := &Outcome{Chosen: option, Reputation: p.repute(), Text: caller.Turned, Notes: []string{}, Lesson: c.Lesson}
 	card.Taken, card.Publicity.Outcome = true, out
 	if option != callerYes {
@@ -268,19 +264,19 @@ func (g *Game) answerCaller(p *Player, option int) {
 	p.pay(-out.Paid, card.Title)
 	p.honours.barred = true
 	p.quiet = append(p.quiet, card.Title)
-	if g.palace.rng.IntN(100) < callerTells {
+	if g.office.rng.IntN(100) < callerTells {
 		p.Fame.due = append(p.Fame.due, owed{callerCosts, card.Title, c.Later})
 	}
 	g.log(p.ID, fmt.Sprintf("%s had a visitor, and gave him %s for a small committee.", p.Name, pounds(out.Paid)))
 }
 
-// botPalace has a bot accept, nearly always. Nobody guesses from a name which title suits it, so that is drawn.
-func (g *Game) botPalace(p *Player) (Action, bool) {
+// botHonour has a bot accept, nearly always. Nobody guesses from a name which title suits it, so that is drawn.
+func (g *Game) botHonour(p *Player) (Action, bool) {
 	if p.honours.letter == nil {
 		return Action{}, false
 	}
 	option := acceptSir
-	switch n := g.palace.rng.IntN(20); {
+	switch n := g.office.rng.IntN(20); {
 	case n == 0:
 		option = declineIt
 	case n == 1:
@@ -288,5 +284,5 @@ func (g *Game) botPalace(p *Player) (Action, bool) {
 	case n%2 == 0:
 		option = acceptDame
 	}
-	return Action{Type: "answerPalace", Option: option}, true
+	return Action{Type: "answerHonour", Option: option}, true
 }

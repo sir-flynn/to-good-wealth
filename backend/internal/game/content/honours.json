@@ -3,27 +3,27 @@
   "near": "People are saying good things about you, and some of them are the sort who write letters.",
   "letters": [
     {
-      "title": "A letter with a crest on it",
-      "body": "The postman has polished his shoes. The Palace writes that your good name has been noticed, by several people who do not usually agree about anything, and wonders whether you would accept a knighthood. It is the same honour whichever word goes before your name. Nobody else has been told, and nobody will be told unless you say yes."
+      "title": "A letter marked In confidence",
+      "body": "The Cabinet Office writes in strict confidence. Several people who do not usually agree about anything agree about you, and it asks whether you would be content for your name to go forward to the King, for a knighthood. It is the same honour whichever word goes before your name. Please answer in writing. Nothing may be said until the list is published."
     },
     {
-      "title": "From the Palace, in ink",
-      "body": "Somebody at the Palace still writes by hand, and has only blotted it once. People have been putting your name forward for some time. One of them used both sides of the paper. Would you accept a knighthood? There is no hurry, and there are no wrong answers. This is between you, them and the envelope."
+      "title": "A very plain envelope",
+      "body": "The Cabinet Office is sorry to trouble you. People have been putting your name forward for some time, and one of them used both sides of the paper. Would you be content for it to go on to the King, for a knighthood? There are no wrong answers, as long as they are in writing. Until the list is published, this is between you, the Cabinet Office and the envelope."
     },
     {
-      "title": "The thickest envelope yet",
-      "body": "It would not go through the letterbox, so it is leaning against the door. Inside, the Palace asks whether you would accept a knighthood, for being the person people mention when they are asked who behaved well. There will be a cushion, a sword and a biscuit. Please keep it to yourself until you have made up your mind."
+      "title": "Between a menu and a gas bill",
+      "body": "You nearly threw it away. The Cabinet Office would like to put your name forward to the King for a knighthood, for being the person people mention when they are asked who behaved well. First it has to know whether you would be content. If so, the list is published, and then the Palace writes about a cushion, a sword and a biscuit. Please tell nobody before that."
     },
     {
       "title": "Not a bill, for once",
-      "body": "You read it standing up, and then again sitting down. The Palace would like to give you a knighthood. Nobody asked them to, it says, except the forty-one people who did. You may say yes or no, and either is perfectly good manners. Only you have seen this letter."
+      "body": "You read it standing up, and then again sitting down. The Cabinet Office asks, in confidence, whether you would be content for your name to go forward to the King, for a knighthood. Nobody told it to, it says, except the forty-one people who did. You may write back yes or no, and either is perfectly good manners. Only you have seen this letter."
     }
   ],
   "accepted": {
-    "titled": "The Palace is delighted, {name}. The sword was very light, and you kept both ears.",
-    "plain": "The Palace is delighted, and quite understands. The honour is yours, and your name stays as your friends know it."
+    "titled": "You wrote back that you would be content. The list was published, the Palace sent an invitation, and you are {name}. The sword was very light, and you kept both ears.",
+    "plain": "You wrote back that you would be content, and that your name will do as it is. The list was published, and the Palace sent an invitation. The honour is yours, and your friends still know what to call you."
   },
-  "declined": "You wrote back, kindly, on ordinary paper. The Palace never says who turned it down. You feel oddly tall, for reasons you may keep to yourself.",
+  "declined": "You wrote back, kindly, on ordinary paper. The Cabinet Office never says who would rather not. You feel oddly tall, for reasons you may keep to yourself.",
   "caller": {
     "yes": "Make the donation",
     "no": "Show him to the door",
