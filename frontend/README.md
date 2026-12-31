@@ -83,6 +83,11 @@ npm run world:guard    # fails if map or survey data has got into git
 - **A release holds only what has been published.** `.github/scripts/bundle.sh` fetches it afresh and never looks in `.world`.
 - **`src/world/maps`**: `catalogue` knows which files are there, `store` fetches, shares, keeps and lets go of them, `mapWorker` unpacks away from
   the page, and `upload` and `squeeze` hand them to the graphics card a little at a time. `WORLD_DIR` stands in for `.world`.
+- **The globe** (`src/world/globe`) is enamel and brass, in a cup with a lit band. It is made a little after the board has been drawn, from the map of the
+  whole world alone, and takes the place of the usual globe between two pictures while nothing on the board moves (`src/scene/globe/useFineGlobe.ts`).
+  The usual one stays for good without maps, with reduced motion, when the browser is to save data, when there is no graphics card, and once the card has given up.
+- **`boardGlobe.hold()`** (`src/scene/globe/boardGlobe.ts`) gives the globe to a journey, which then turns it, and returns how to give it back.
+  `ENAMEL` in `src/world/globe/enamel.ts` is how the ball looks. A planet that is to follow on from it unseen has to use the same.
 - **A new source** is added to `tools/world/sources.mjs` once its terms have been read, and to LICENSE-MAPS.md.
 
 ## Towns
@@ -107,7 +112,7 @@ a field.
 - The strongest graphics chip in a laptop is asked for only when the player has chosen Ultra (`chip.ts`). A canvas
   keeps the chip it was made with, so the settings ask for a reload when the choice goes into or out of Ultra.
 - New shaders must be found by `src/scene/ShaderWarmth.tsx`, or the page freezes while they are made. Several change parts of three.js by name:
-  `finestShaders.test.ts` and `contactShadow.test.ts` notice if a new release renames them.
+  `finestShaders.test.ts` and `contactShadow.test.ts` notice if a new release renames them, and `patchShader` fails by itself in a test.
 
 ## Seats and tabs
 

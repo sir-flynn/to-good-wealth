@@ -1,0 +1,106 @@
+import { useThree } from '@react-three/fiber'
+import { useEffect, useRef, useState } from 'react'
+import { Group } from 'three'
+import there from 'virtual:world-there'
+import { drawsInSoftware } from '../../settings/device'
+import { useQuality } from '../../settings/quality'
+import { useSettings } from '../../settings/store'
+import type { GlobePiece } from '../../world'
+import { compileFor, elsewhere } from '../compile'
+import { finishes } from '../effects/composeFinish'
+import { holdJudgement } from '../pace/FrameTimes'
+import { useBoard } from '../store'
+import { mayFetchWorld, savesData } from '../world/allowed'
+import { closeWorld, theWorld } from '../world/theWorld'
+import { boardGlobe } from './boardGlobe'
+
+/** The board has just appeared, and the dreams are still being fetched and sculpted. */
+const FIRST_MS = 2500
+const LOOK_AGAIN_MS = 400
+
+let noCard: boolean | null = null
+const drawnByProcessor = () => (noCard ??= drawsInSoftware())
+
+function pause(ms: number, signal: AbortSignal) {
+  return new Promise<void>((resolve, reject) => {
+    const timer = setTimeout(resolve, ms)
+    signal.addEventListener('abort', () => {
+      clearTimeout(timer)
+      reject(signal.reason)
+    }, { once: true })
+  })
+}
+
+/** Nothing is rolling or walking, no journey has the globe, and the tab is in view. */
+async function calm(signal: AbortSignal) {
+  signal.throwIfAborted()
+  while (document.hidden || boardGlobe.held || useBoard.getState().moving.length) await pause(LOOK_AGAIN_MS, signal)
+}
+
+interface Made { piece: GlobePiece; sides: number }
+
+/**
+ * The finer globe, once the board has been drawn and the map of the whole world has come. Null until then, and for good where there are no
+ * maps, where they are not wanted, and once the graphics card has given up.
+ */
+export function useFineGlobe(): GlobePiece | null {
+  const gl = useThree(s => s.gl)
+  const scene = useThree(s => s.scene)
+  const camera = useThree(s => s.camera)
+  const quality = useQuality()
+  const { maps, globe: sides } = quality
+  const drawn = useBoard(s => s.picture === 'drawn')
+  const reducedMotion = useSettings(s => s.reducedMotion)
+  const [lost, setLost] = useState(false)
+  const [made, setMade] = useState<Made | null>(null)
+  const standing = useRef<Made | null>(null)
+  const wanted = drawn && !lost && mayFetchWorld({ there: there[maps], reducedMotion, savesData: savesData(), noCard: drawnByProcessor() })
+
+  useEffect(() => {
+    if (!wanted || standing.current?.sides === sides) return
+    const stop = new AbortController()
+    const { signal } = stop
+    async function make() {
+      await pause(FIRST_MS, signal)
+      await calm(signal)
+      const world = await theWorld(gl, maps)
+      const judgeAgain = holdJudgement() // a slow picture now says nothing of how the machine copes with the board
+      let piece: GlobePiece | null = null
+      try {
+        piece = await world.buildGlobe({ sides, signal })
+        await compileFor(finishes(quality) ? elsewhere : null, gl, new Group().add(piece.ball, piece.band, piece.metal), camera, scene)
+        judgeAgain()
+        await calm(signal) // it changes between two pictures, and never under a journey
+      } catch (error) {
+        piece?.dispose()
+        throw error
+      } finally {
+        judgeAgain()
+      }
+      standing.current = { piece, sides }
+      setMade(standing.current)
+    }
+    make().catch(error => { if (!signal.aborted) console.warn('The board keeps its usual globe.', error) })
+    return () => stop.abort(new Error('The globe is not wanted any more'))
+  }, [wanted, sides, maps, quality, gl, scene, camera])
+
+  // the one before is let go of only once this one stands in its place
+  useEffect(() => () => made?.piece.dispose(), [made])
+
+  useEffect(() => {
+    const canvas = gl.domElement
+    const give = () => {
+      standing.current = null
+      boardGlobe.withdraw()
+      setLost(true)
+      setMade(null)
+    }
+    canvas.addEventListener('webglcontextlost', give)
+    return () => canvas.removeEventListener('webglcontextlost', give)
+  }, [gl])
+
+  useEffect(() => { if (lost) closeWorld() }, [lost])
+  useEffect(() => closeWorld, [gl])
+
+  return made?.piece ?? null
+}
