@@ -198,9 +198,10 @@ it('lets nothing hide among the invented land', () => {
   expect(strays(root, names)).toHaveLength(names.length)
 })
 
-it('is satisfied with the repository as it is', () => {
+// It opens every file in git, which takes over half a minute on a busy laptop.
+it('is satisfied with the repository as it is', { timeout: 120_000 }, () => {
   expect(strays(REPOSITORY)).toEqual([])
-}, 60_000)
+})
 
 it('fails a bundle of more than 300 MB, well before the server would refuse it', () => {
   put('page/index.html', 'x')

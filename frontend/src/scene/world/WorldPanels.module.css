@@ -134,14 +134,40 @@
   padding: 0;
 }
 
+/* Beneath the menu, over the board: along the bottom it would hide the log, or the cash on a phone. */
 .notice {
   position: fixed;
-  bottom: calc(24px + var(--safe-bottom));
-  left: calc(24px + var(--safe-left));
+  top: calc(120px + var(--safe-top));
+  left: calc(32px + var(--safe-left));
   display: flex;
   align-items: center;
   gap: 16px;
   padding: 12px 12px 12px 20px;
+}
+
+@media (max-width: 1000px), (max-height: 500px) {
+  .notice {
+    top: calc(60px + var(--safe-top));
+    right: calc(12px + var(--safe-right));
+    left: calc(12px + var(--safe-left));
+    width: fit-content;
+  }
+}
+
+/* A phone on its side: the words fold up, so that the place is seen above them. */
+@media (max-height: 500px) {
+  .bar {
+    flex-wrap: nowrap;
+    padding-block: 8px;
+  }
+
+  .bar button {
+    flex-shrink: 0;
+  }
+
+  .away {
+    bottom: calc(12px + var(--safe-bottom));
+  }
 }
 
 @media (max-width: 600px) {

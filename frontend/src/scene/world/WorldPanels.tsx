@@ -48,7 +48,7 @@ export function Panels({ destinations, choosing, getting, ready, place, stage, p
         </p>
       )}
       {!place && problem && !choosing && <p role="status" className={styles.notice}>{problem} <Button onClick={() => choose(false)}>Close</Button></p>}
-      {!place && viewed && !choosing && <SeeWhere placeId={viewed} className={styles.where} />}
+      {!place && viewed && !choosing && !getting && !problem && <SeeWhere placeId={viewed} className={styles.where} />}
       {!place && choosing && <LookRound destinations={destinations} needed={needed} />}
     </>
   )
@@ -67,7 +67,7 @@ function LookRound({ destinations, needed }: { destinations: Destination[]; need
               <h3>{place.name}</h3>
               <p className={text.body}>{place.where}{place.id === mine && '. Your dream'}</p>
               <p className={text.quiet}>{place.told}</p>
-              <Credits {...place} />
+              <Credits credits={place.credits} extracts={place.extracts} />
             </div>
             <Button primary={place.id === mine || destinations.length === 1} cue="ui-confirm" aria-disabled={needed} aria-label={`Fly there, to ${place.name}`} onClick={() => visit(place.id)}>Fly there</Button>
           </li>
