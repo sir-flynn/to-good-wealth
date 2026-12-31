@@ -1,6 +1,7 @@
 import { PerspectiveCamera } from 'three'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { budgetFor } from '../celebrations/budget'
+import { perform } from '../celebrations/shows/perform'
 import { Stage } from '../celebrations/stage/Stage'
 import { isMoving } from './leases'
 
@@ -19,6 +20,24 @@ it('draws a show at full speed from its first moment to its last, and then rests
   }
   stage.advance(0.1)
   expect(stage.group.visible).toBe(false)
+  vi.advanceTimersByTime(600)
+  expect(isMoving()).toBe(false)
+  stage.dispose()
+})
+
+it('keeps full speed while a stage comes up, is spoken on and goes down', () => {
+  const stage = new Stage(new PerspectiveCamera(), budgetFor('high'), { bloom: true, reflection: false }, { lamps: { value: 1 }, stars: { value: 0 } })
+  perform(stage, { kind: 'speech', spot: { ring: 'outer', pos: 14 }, colour: '#9DB8AE', phrases: 6, mine: true })
+  let moved = 0
+  for (let ms = 0; stage.group.visible && ms < 20_000; ms += 100) {
+    vi.advanceTimersByTime(100)
+    if (stage.rostrum.group.visible) {
+      expect(isMoving()).toBe(true)
+      moved++
+    }
+    stage.advance(0.1)
+  }
+  expect(moved).toBeGreaterThan(70)
   vi.advanceTimersByTime(600)
   expect(isMoving()).toBe(false)
   stage.dispose()

@@ -64,7 +64,9 @@ export class Stage {
   /** Brings the stage for a speech up beside a space. Returns whether it is still there for that speech. */
   raise(ground: Ground, seconds: number): () => boolean {
     this.lasts(seconds)
-    return this.rostrum.raise(this.now, ground, seconds, this.calm.value > 0)
+    // seen from high above, the far side of the board is close under the panel at the top
+    const low = this.outlook.steep && ground.out[1] < 0
+    return this.rostrum.raise(this.now, ground, seconds, { still: this.calm.value > 0, low })
   }
 
   /** Runs something later, by the clock of the picture, so that it keeps step on a slow device. */

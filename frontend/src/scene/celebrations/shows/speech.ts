@@ -48,7 +48,7 @@ export function speech(stage: Stage, spot: Spot, colour: string, phrases: number
     if (!listening()) return
     audio.play('win-applause', { gain: applauseGain(phrases, mine) })
     stage.rostrum.speak(stage.now, ends - applause)
-    clap(stage, at, half * (0.9 + phrases * 0.12), theirs, stage.shell * phrases * 0.17 * grand)
+    clap(stage, at, half * (0.9 + phrases * 0.12), theirs, stage.shell * phrases * 0.24 * grand)
   })
 }
 
@@ -68,8 +68,8 @@ function clap(stage: Stage, at: Vector3, reach: number, theirs: Color, count: nu
     const far = reach * between(0.75, 1.25)
     const from = new Vector3(at.x + Math.cos(angle) * far, at.y, at.z + Math.sin(angle) * far)
     stage.spark({
-      from, velocity: new Vector3(between(-0.15, 0.15), between(1.3, 2.1), between(-0.15, 0.15)), wait: between(0, 1.4), life: between(0.6, 0.95), drag: 1.2, fall: 3.6,
-      size: 0.036, tail: 0.06, colour: oneOf([PLASTER, LAMPLIGHT, theirs]),
+      from, velocity: new Vector3(between(-0.15, 0.15), between(1.7, 2.8), between(-0.15, 0.15)), wait: between(0, 1.4), life: between(0.6, 0.95), drag: 1.2, fall: 4.6,
+      size: 0.06, tail: 0.09, colour: oneOf([PLASTER, LAMPLIGHT, theirs]),
     })
   })
 }
@@ -80,5 +80,5 @@ export function stillSpeech(stage: Stage, spot: Spot, phrases: number) {
   const { ends } = courseOf(phrases)
   stage.raise(ground, ends)
   light(stage, ends)
-  stage.patch({ kind: 'pool', at: ground.at, half: ground.half * 1.1, life: ends, colour: LAMPLIGHT, strength: 0.5 })
+  stage.patch({ kind: 'pool', at: ground.at, half: ground.half * 1.1, life: ends, colour: LAMPLIGHT, strength: 0.2 })
 }

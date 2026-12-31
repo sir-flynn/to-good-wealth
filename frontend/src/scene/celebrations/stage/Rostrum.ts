@@ -9,11 +9,11 @@ const GRAIN = 5
 /** Deep enough that it starts out of sight. */
 const DEPTH = 1
 const RISES = 0.6
-const SIZE = 1.2
-/** From the edge of the space to the middle of the stage, which stands outside the ring, where no piece ever goes. */
-const BESIDE = 0.4
-/** How high the microphone is. */
-const MOUTH = 0.84 * SIZE
+/** From the edge of the space to the middle of the stage, which stands outside the ring, where no piece goes. A low one fits under a panel. */
+const USUAL = { beside: 0.4, size: 1.2 }
+const LOW = { beside: 0.27, size: 0.82 }
+/** How high the microphone is on a stage of size 1. */
+const MOUTH = 0.84
 /** How brightly it is lit between phrases, as a share of how it is during one. */
 const LISTENING = 0.6
 
@@ -33,23 +33,25 @@ export class Rostrum {
     const mesh = new Mesh(geometry, this.solid.material)
     mesh.castShadow = mesh.receiveShadow = true
     this.group.add(mesh)
-    this.group.scale.setScalar(SIZE)
     this.group.visible = false
   }
 
   /** Brings it up for some seconds. Returns whether it is still there for the same speech. */
-  raise(now: number, { at, half, out: [x, z] }: Ground, seconds: number, still: boolean): () => boolean {
+  raise(now: number, { at, half, out: [x, z] }: Ground, seconds: number, { still, low }: { still: boolean; low: boolean }): () => boolean {
     const ends = now + seconds
     const turn: Turn = { from: now, ends, still, voice: { from: now, ends: now } }
     this.turn = turn
-    this.group.position.set(at.x + x * (half + BESIDE), 0, at.z + z * (half + BESIDE))
+    const { beside, size } = low ? LOW : USUAL
+    const away = half + beside
+    this.group.position.set(at.x + x * away, 0, at.z + z * away)
     this.group.rotation.y = Math.atan2(-x, -z)
+    this.group.scale.setScalar(size)
     this.advance(now)
     return () => this.turn === turn && turn.ends === ends
   }
 
   /** Where the microphone is once the stage is up. */
-  get mouth() { return this.group.position.clone().setY(MOUTH) }
+  get mouth() { return this.group.position.clone().setY(MOUTH * this.group.scale.y) }
 
   /** Lights the microphone for as long as something is said into it. */
   speak(now: number, seconds: number) {

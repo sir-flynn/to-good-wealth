@@ -164,6 +164,7 @@ List any place that should stay private in `private-places.txt`, one name to a l
 The finished sounds are in `frontend/public/audio/`, and `audio/spec.json` lists every cue. The raw recordings are too large for git. To replace a sound, put the new recording in `audio/raw/<cue>.mp3` and run:
 
 ```sh
+python3 audio/speech.py     # only for the speech at a gift, which is not a recording; needs ffmpeg and numpy
 python3 audio/master.py     # needs ffmpeg; writes audio/final/
 scripts/sync_audio.sh       # copies them to frontend/public/audio/ and lists them; then rebuild the frontend
 ```

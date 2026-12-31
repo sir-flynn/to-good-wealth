@@ -15,7 +15,7 @@ The 3D models are different: you may [use them for anything](LICENSE-MODELS.md).
 You may keep the things listed above in a copy or a fork of this repository, and use or change them there to run the game for yourself or to work on a contribution.
 You may show screenshots and videos of the game when you write or talk about it.
 
-The music and sounds were generated with [ElevenLabs](https://elevenlabs.io), on a paid plan, from the prompts in [`audio/spec.json`](audio/spec.json).
+The music and sounds were generated with [ElevenLabs](https://elevenlabs.io), on a paid plan, from the prompts in [`audio/spec.json`](audio/spec.json), except the speech, which [`audio/speech.py`](audio/speech.py) makes.
 
 For anything else, including your own public version of the game, replace the things listed above with your own or ask first at hello@togoodwealth.com.
 
