@@ -1,6 +1,7 @@
 // Plays one person against a bot, from the first page to the podium, on a laptop and on a phone held both ways: npm run smoke:bots
 // SMOKE_BROWSER picks the browser, SMOKE_SCREENS some of the screens, SMOKE_PICTURES a folder for pictures of what was seen, and SMOKE_FULL=1
-// plays every round of a short game, in place of one that starts at the way out of The Grind.
+// plays every round of a short game, in place of one that starts at the way out of The Grind. SMOKE_STARTS=200 plays no game, and only sees the
+// sound start that many times on each screen, SMOKE_ABREAST of them side by side.
 import assert from 'node:assert/strict'
 import { chosenBrowser, launch } from './browsers.mjs'
 import { lifeline } from './lifeline.mjs'
@@ -8,6 +9,8 @@ import { button, isTheirMove, PATIENCE, PRESS_PATIENCE, see, sitDown, takePictur
 import { buildPage, startServer, until, workFolder } from './serve.mjs'
 
 const FULL = process.env.SMOKE_FULL === '1'
+const STARTS = Number(process.env.SMOKE_STARTS ?? 0)
+const ABREAST = Number(process.env.SMOKE_ABREAST ?? 4)
 const GAME_PATIENCE = (FULL ? 45 : 5) * 60_000
 const SCREENS = {
   laptop: { width: 1366, height: 768, keyboard: true },
@@ -15,22 +18,56 @@ const SCREENS = {
   sideways: { width: 844, height: 390 },
 }
 const SHEETS = [['Money', /Money and loans|^£/], ['Shares', /Stock market/], ['Passport', /^Passport/], ['Settings', 'Settings'], ['Help', 'How to play']]
+const GAMES_A_SERVER = 5 // that one address may have open
 const FEWEST_COLOURS = 60 // of the 32,768 that are told apart
 const OFFLINE = /WebSocket|wss?:\/\/|^Failed to load resource/ // what browsers say of a line that has gone
 const engine = chosenBrowser()
 
-/** Notes every sound desk that the page makes. */
+/** Notes every sound desk that the page makes, and in `soundStory` whatever was asked of it, on which event, and what came of it. */
 function watchSound() {
+  const story = []
+  const tell = (words) => story.push(`${Math.round(performance.now())}ms ${words}`)
+  const now = () => {
+    const { isActive, hasBeenActive } = navigator.userActivation ?? {}
+    return `on ${window.event?.type ?? 'no event'}, page ${document.visibilityState}, ${isActive ? 'just pressed' : hasBeenActive ? 'pressed before' : 'never pressed'}`
+  }
   window.desks = []
+  window.soundStory = () => [...story, `${Math.round(performance.now())}ms looked at: ${window.desks.map(({ state, currentTime }) => `${state} at ${currentTime}s`).join() || 'no desk'}, ${now()}`]
   window.AudioContext = class extends window.AudioContext {
     constructor(...options) {
       super(...options)
       window.desks.push(this)
+      tell(`built, ${this.state}, ${now()}`)
+      this.addEventListener('statechange', () => tell(`became ${this.state}`))
+      this.addEventListener('error', () => tell('had an error'))
+    }
+
+    resume() {
+      return this.follow('resume', super.resume())
+    }
+
+    suspend() {
+      return this.follow('suspend', super.suspend())
+    }
+
+    follow(what, answer) {
+      const name = `${what} ${story.length}`
+      tell(`${name} asked while ${this.state}, ${now()}`)
+      answer.then(() => tell(`${name} done`), (error) => tell(`${name} refused: ${error}`))
+      return answer
     }
   }
+  document.addEventListener('visibilitychange', () => tell(`page ${document.visibilityState}`))
 }
 
 const hearing = (page) => page.evaluate(() => window.desks.map(({ state }) => state))
+
+/** Waits for the sound, and if it does not come, says what became of it. */
+async function hearItStart(page) {
+  await until(async () => (await hearing(page))[0] === 'running', 'the sound to start').catch(async (error) => {
+    throw new Error(`${error.message}:\n${(await page.evaluate(() => window.soundStory())).join('\n')}`)
+  })
+}
 
 /** Nothing may stick out sideways, and the board may not have been given up. */
 async function checkPage({ page }, where) {
@@ -131,35 +168,80 @@ async function answerCase({ page }) {
   await page.getByRole('dialog').getByRole('button').and(page.locator(':not([aria-disabled])')).last().click({ timeout: PRESS_PATIENCE }).catch(() => {})
 }
 
-async function play(browser, server, screen) {
+/** Somebody at one of the screens, whose sound is noted. */
+async function sitAt(browser, screen) {
   const { width, height, keyboard, moves } = SCREENS[screen]
   const phone = !keyboard
-  const line = await lifeline(server)
   const ada = await sitDown(browser, 'Ada', { width, height }, {
     settings: { muted: false },
     hasTouch: phone,
     reducedMotion: moves ? 'no-preference' : 'reduce',
     ...(phone && engine !== 'firefox' && { isMobile: true, deviceScaleFactor: 2 }), // Playwright has no phones in Firefox
   })
+  await ada.page.addInitScript(watchSound)
+  return ada
+}
+
+const pressOn = (screen, person, name) => (SCREENS[screen].keyboard ? pressByKeyboard(person, name) : button(person, name).first().tap())
+
+/** From the first page to the lobby with one press, which must be enough for the sound. */
+async function begin(ada, url, screen, picture) {
+  const { page } = ada
+  await page.goto(url)
+  await page.getByLabel('Your name').waitFor()
+  await page.locator('canvas').waitFor()
+  await picture('welcome')
+  await checkPage(ada, 'The first page')
+  assert.deepEqual(await hearing(page), [], 'Sound was begun before anybody pressed anything')
+  await page.getByLabel('Your name').fill('Ada')
+  await pressOn(screen, ada, 'Create a game')
+  await until(() => ada.state?.phase === 'lobby', 'the lobby')
+  await hearItStart(page)
+}
+
+/** Begins again and again, several side by side, as what goes wrong once in twenty is not seen in one game. */
+async function beginOften(browser, openServer, screen) {
+  let begun = 0
+  let started = 0
+  const beginOnce = async (which, server) => {
+    const ada = await sitAt(browser, screen)
+    try {
+      await begin(ada, server.url, screen, (what) => takePicture(ada, `${engine} ${screen} ${what}`))
+      started++
+    } catch (error) {
+      console.error(`${engine}, ${screen}, start ${which}: ${error.message}`)
+    } finally {
+      await ada.page.context().close()
+    }
+  }
+  const keepBeginning = async () => {
+    while (begun < STARTS) {
+      const server = await openServer()
+      try {
+        for (let i = 0; i < GAMES_A_SERVER && begun < STARTS; i++) await beginOnce(++begun, server)
+      } finally {
+        await server.stop()
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: ABREAST }, keepBeginning))
+  console.log(`${engine}, ${screen}: the sound started ${started} times in ${begun}, ${ABREAST} abreast`)
+  assert.equal(started, begun, 'starts with sound')
+}
+
+async function play(browser, server, screen) {
+  const { width, height } = SCREENS[screen]
+  const line = await lifeline(server)
+  const ada = await sitAt(browser, screen)
   const { page, problems } = ada
-  await page.addInitScript(watchSound)
   page.on('requestfailed', (request) => { if (!breaking) problems.push(`${request.url()} ${request.failure()?.errorText}`) })
   page.on('response', (response) => { if (response.status() >= 400) problems.push(`${response.url()} ${response.status()}`) })
   let breaking = false // the line or the page is being broken on purpose, which every browser grumbles about
   let taken = 0
   const picture = (what) => takePicture(ada, `${engine} ${screen} ${String(++taken).padStart(2, '0')} ${what}`)
-  const press = (name) => (keyboard ? pressByKeyboard(ada, name) : button(ada, name).first().tap())
+  const press = (name) => pressOn(screen, ada, name)
   try {
-    await page.goto(line.url)
-    await page.getByLabel('Your name').waitFor()
-    await page.locator('canvas').waitFor()
-    await picture('welcome')
-    await checkPage(ada, 'The first page')
-    assert.deepEqual(await hearing(page), [], 'Sound was begun before anybody pressed anything')
-    await page.getByLabel('Your name').fill('Ada')
-    await press('Create a game')
-    await until(() => ada.state?.phase === 'lobby', 'the lobby')
-    await until(async () => (await hearing(page))[0] === 'running', 'the sound to start')
+    await begin(ada, line.url, screen, picture)
     await page.getByText('Unpacking the pieces').waitFor({ state: 'detached' })
     await picture('lobby')
     await checkPage(ada, 'The lobby')
@@ -223,17 +305,19 @@ let browser
 try {
   const screens = process.env.SMOKE_SCREENS?.split(',') ?? Object.keys(SCREENS)
   for (const screen of screens) assert(Object.hasOwn(SCREENS, screen), `SMOKE_SCREENS has ${screen}, and may have ${Object.keys(SCREENS).join(', ')}`)
-  server = await startServer({ page: buildPage(work.path), work: work.path, tags: FULL ? '' : 'smoke' })
+  const built = buildPage(work.path)
+  const openServer = () => startServer({ page: built, work: work.path, tags: FULL ? '' : 'smoke' })
+  if (!STARTS) server = await openServer()
   browser = await launch(engine)
   console.log(`In ${engine} ${browser.version()}`)
   let failed = 0
   for (const screen of screens) {
-    await play(browser, server.url, screen).catch((error) => {
+    await (STARTS ? beginOften(browser, openServer, screen) : play(browser, server.url, screen)).catch((error) => {
       failed++
       console.error(error)
     })
   }
-  assert.equal(failed, 0, `${failed} of ${screens.length} games went wrong`)
+  assert.equal(failed, 0, `${failed} of ${screens.length} ${STARTS ? 'screens' : 'games'} went wrong`)
 } finally {
   await browser?.close()
   await server?.stop()
