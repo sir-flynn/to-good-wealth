@@ -45,6 +45,7 @@ async function time(tab) {
 async function tryOut(tab) {
   const told = []
   for (const level of levels.split(',')) {
+    await visit(tab) // afresh, so that no level is slowed by what the last one left to be cleared away
     const opened = await tab.evaluate((level) => window.places.open(level), level)
     assert(opened, 'There are no maps of a place that has been built: npm run world fetches them')
     const { most, light } = await tab.evaluate(({ approved, clock }) => {
@@ -62,12 +63,22 @@ async function tryOut(tab) {
     console.log(`  light: ${light.map(({ share, approved, now }) => `${share} ${now.join('/')} (approved ${approved.join('/')})`).join(', ')}`)
     told.push({ level, ...opened, most, light })
     assert.equal(await tab.evaluate(() => window.places.error()), 0, 'The graphics card complained')
+    assert.deepEqual(await tab.evaluate(() => window.places.broken), [], 'The security policy was broken')
   }
   const left = await tab.evaluate(() => window.places.close())
+  const again = await tab.evaluate(async (level) => { await window.places.open(level); return window.places.close() }, told.at(-1).level)
+  assert.deepEqual(again, left, 'A second visit left more on the card than the first') // three.js keeps a few small things of its own
   for (const { level, light } of told) for (const { share, approved, now } of light) {
     now.forEach((value, i) => assert(Math.abs(value / approved[i] - 1) < ALIKE, `At ${level} the light round the building at ${share} is ${value}, and not ${approved[i]}`))
   }
   console.log(`Left on the card: ${JSON.stringify(left)}`)
+}
+
+/** Set once the server has an address. */
+let address = ''
+async function visit(tab) {
+  await tab.goto(`${address}?quiet`)
+  await tab.waitForFunction(() => window.places)
 }
 
 async function photograph(tab, folder) {
@@ -106,8 +117,8 @@ try {
     tab.on('pageerror', (error) => problems.push(error.message))
     tab.on('console', (message) => { if (message.type() === 'error') problems.push(message.text().slice(0, 500)) })
     tab.on('request', (request) => { if (!request.url().startsWith(server.url) && !request.url().startsWith('data:')) others.push(request.url()) })
-    await tab.goto(`${server.url}?quiet`)
-    await tab.waitForFunction(() => window.places)
+    address = server.url
+    await visit(tab)
     if (pictures) await photograph(tab, resolve(pictures))
     if (speed) await time(tab)
     if (check) await tryOut(tab)

@@ -162,6 +162,7 @@ export async function createPlace(gl: WebGLRenderer, { id, site, entries, maps, 
       }
     }
     const drawShadows = () => {
+      lights.sun.shadow.needsUpdate = true // three.js forgets it after each time
       const board = gl.shadowMap.type
       const away = new PerspectiveCamera(1, 1, 0.1, 0.2) // the shadows are all that is wanted, so it looks at nothing
       away.position.y = 1e6

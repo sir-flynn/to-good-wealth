@@ -72,7 +72,6 @@ export function lightPlace(gl: WebGLRenderer, scene: Scene, metres: number, plac
       sun.color.set(light.sun)
       sun.intensity = light.power * share.sun
       sun.position.set(...light.from).normalize().multiplyScalar(AWAY).add(middle).multiplyScalar(unit)
-      sun.shadow.needsUpdate = true
       above.color.set(light.mid).lerp(new Color('#d9d4c8'), light.pale)
       above.groundColor.set(light.ground)
       above.intensity = light.sky * share.sky * 1.1
