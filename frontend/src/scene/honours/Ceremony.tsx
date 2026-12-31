@@ -58,7 +58,7 @@ export default function Ceremony({ playerId, onEnd }: { playerId: string; onEnd:
   const cushion = useRef<Group>(null)
   const sword = useRef<Group>(null)
   const glow = useRef<Mesh>(null)
-  const elapsed = useRef(0)
+  const begun = useRef(0)
   const still = useSettings((s) => s.reducedMotion)
   const place = useMemo(() => {
     const { players = [] } = useGame.getState().state ?? {}
@@ -79,14 +79,15 @@ export default function Ceremony({ playerId, onEnd }: { playerId: string; onEnd:
     }
   }, [place, playerId])
 
-  useFrame((_, delta) => {
+  useFrame(() => {
     if (!all.current || !cushion.current || !sword.current || !glow.current) return
-    elapsed.current += Math.min(delta, 0.1)
-    if (useBoard.getState().moving.includes(playerId) || elapsed.current >= (still ? STILL_S : LASTS_S)) {
+    begun.current ||= performance.now()
+    const elapsed = (performance.now() - begun.current) / 1000 // by the clock, so that a slow device is done as soon as any other
+    if (useBoard.getState().moving.includes(playerId) || elapsed >= (still ? STILL_S : LASTS_S)) {
       live.raised = { id: '', by: 0 }
       return onEnd()
     }
-    const { here, side, above, lean, light } = still ? STILL : poseAt(elapsed.current)
+    const { here, side, above, lean, light } = still ? STILL : poseAt(elapsed)
     all.current.visible = here > 0.01
     cushion.current.scale.set(here, here, here)
     live.raised = { id: playerId, by: CUSHION * 0.92 * here * (place?.size ?? 1) }
