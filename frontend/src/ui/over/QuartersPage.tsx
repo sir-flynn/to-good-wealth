@@ -34,7 +34,7 @@ export function QuartersPage({ page: { ms, opened, tables }, state, myId, still 
                 <strong>{quarterCalled(state, quarter.id)?.name ?? `Quarter ${quarter.id}`}</strong>
                 {shown && <span className={styles.runner}>{quarter.runnerId && <Swatch colour={colourOf(quarter.runnerId)} />}{quarter.runnerId ? nameOf(quarter.runnerId) : 'Nobody'}</span>}
               </p>
-              <p className={styles.figures}>{shown ? told(quarter, nameOf) : 'Still shut.'}</p>
+              <p className={styles.figures}>{shown ? told(quarter, nameOf) : 'Still shut.'}{shown && <span className={styles.next}> {nextTo(quarter, nameOf)}</span>}</p>
             </li>
           )
         })}
@@ -50,14 +50,16 @@ export function QuartersPage({ page: { ms, opened, tables }, state, myId, still 
   )
 }
 
-/** What opening it changed, what won it and how much of that was last money, beside whoever came next. Whose it is stands above. */
+/** What opening it changed, what won it and how much of that was last money. Whose it is stands above. */
 function told({ wasId, runnerId, strengths }: Opened, nameOf: (id: string | undefined) => string): string {
   const won = strengths.find(({ playerId }) => playerId === runnerId)
   const { pays = 0, money: last = 0 } = won ?? {}
-  const others = strengths.filter((strength) => strength !== won).slice(0, won ? 1 : 2)
   return [
     wasId && (wasId === runnerId ? 'Kept.' : runnerId ? `Taken from ${nameOf(wasId).replace(/^You$/, 'you')}.` : `${nameOf(wasId)} had it.`),
     won && `${money(pays)} a payday${last > 0 ? `, ${last >= pays ? 'all' : money(last)} of it last money` : ''}.`,
-    ...others.map((other) => `${nameOf(other.playerId)}: ${money(other.pays)}.`),
   ].filter(Boolean).join(' ')
 }
+
+/** Whoever came next or, where nobody won it, the two who were level. */
+const nextTo = ({ runnerId, strengths }: Opened, nameOf: (id: string | undefined) => string): string =>
+  strengths.filter(({ playerId }) => playerId !== runnerId).slice(0, runnerId ? 1 : 2).map(({ playerId, pays }) => `${nameOf(playerId)}: ${money(pays)}.`).join(' ')

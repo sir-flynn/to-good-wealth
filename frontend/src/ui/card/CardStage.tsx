@@ -113,7 +113,7 @@ function TurnCard({ card, state, me, act, busy }: Props) {
       {!card.row && <WhoseDream card={card} state={state} me={me} />} {/* a contract comes before the landing, which will say */}
       {unwanted && <p className={text.quiet}>You own nothing this buyer wants.</p>}
       {settled && !outcome && !(mine && (card.craze || affair)) && story}
-      {mine && <WhereItStands card={card} state={state} me={me} />}
+      {mine && <WhereItStands card={card} state={state} me={me} className={styles.where} />}
     </Stage>
   )
 }

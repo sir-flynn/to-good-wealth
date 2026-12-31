@@ -38,25 +38,20 @@ export function LastMoney({ card, state, me, act, busy, backing }: Props & { /**
     )
   }
   return (
-    <Stage
-      title={card.title} icon="kind:backing"
-      actions={(
-        <ButtonRow>
-          {quarters.map((quarter) => {
-            const runner = state.players.find(({ id }) => id === quarter.runnerId)
-            return (
-              <Button key={quarter.id} className={styles.quarter} cue="ui-confirm" disabled={busy} onClick={() => act({ type: 'backQuarter', option: quarter.id })}>
-                <span className={styles.name}>{runner && <Swatch colour={runner.colour} />}{quarter.name}<span className={text.hidden}>. </span></span>
-                <span className={styles.detail}>{rowWords(state, quarter, me, backing)}</span>
-              </Button>
-            )
-          })}
-          <p className={styles.after}>What becomes of all you built changes nothing here.</p>
-        </ButtonRow>
-      )}
-    >
-      <p className={text.note}>{lastMoneyWords(backing)}{state.race && ` Each quarter is worth ${state.race.worth.quarter} points.`}</p> {/* first, since a phone may cut off what follows */}
-      <p className={text.body}>{card.body}</p>
+    <Stage title={card.title} icon="kind:backing"> {/* the answers scroll with the rest, or on a small phone they would hide what they are about */}
+      <p className={text.note}>{lastMoneyWords(backing, state.race?.worth.quarter)}</p>
+      <div className={styles.answers}>
+        {quarters.map((quarter) => {
+          const runner = state.players.find(({ id }) => id === quarter.runnerId)
+          return (
+            <Button key={quarter.id} className={styles.quarter} cue="ui-confirm" disabled={busy} onClick={() => act({ type: 'backQuarter', option: quarter.id })}>
+              <span className={styles.name}>{runner && <Swatch colour={runner.colour} />}{quarter.name}<span className={text.hidden}>. </span></span>
+              <span className={styles.detail}>{rowWords(state, quarter, me, backing)}</span>
+            </Button>
+          )
+        })}
+      </div>
+      <p className={text.quiet}>{card.body} What becomes of all you built changes nothing here.</p>
     </Stage>
   )
 }

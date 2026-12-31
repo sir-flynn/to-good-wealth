@@ -16,7 +16,8 @@
 /* When height is short the figures come first and the story is what scrolls. */
 @media (max-height: 900px) {
   .story,
-  .introduction {
+  .introduction,
+  .where {
     order: 1;
   }
 }

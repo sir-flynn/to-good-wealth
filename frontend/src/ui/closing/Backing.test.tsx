@@ -27,7 +27,7 @@ const page = (backing?: Mine['backing'], patch: Partial<GameState> = {}, who = m
 it('shows what the money counts as, and what it would come to in each of the four', () => {
   const said = words(page(has))
   for (const part of [
-    'You have £2,000,000 left. It counts as £200,000 a payday, in one quarter. Each quarter is worth 10 points.',
+    'You have £2,000,000 left. It counts as £200,000 a payday in one quarter, and each is worth 10 points. Which one?',
     'The Harbour. Bea runs it, £120,000 a payday. You: £90,000, or £290,000 with your money.',
     'The Market. You run it, £80,000 a payday, or £280,000 with your money.',
     'The Gardens. Nobody runs it: Bea and you are level on £50,000. You: £250,000 with your money.',

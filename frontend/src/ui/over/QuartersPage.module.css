@@ -82,6 +82,10 @@
     font-size: 14px;
   }
 
+  .next { /* so that everybody's points stay in view, which matter more here */
+    display: none;
+  }
+
   .table {
     gap: 0 14px;
     font-size: 14px;

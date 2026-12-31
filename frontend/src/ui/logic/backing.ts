@@ -10,8 +10,9 @@ export const stillToSay = (state: GameState, myId: string, mine?: Pick<Mine, 'ba
 
 type Backing = NonNullable<Mine['backing']>
 
-/** What somebody has to put somewhere, and what it counts as. */
-export const lastMoneyWords = ({ amount, strength }: Backing): string => `You have ${money(amount)} left. It counts as ${money(strength)} a payday, in one quarter.`
+/** What somebody has to put somewhere, what it counts as and what there is to win. */
+export const lastMoneyWords = ({ amount, strength }: Backing, worth = 0): string =>
+  `You have ${money(amount)} left. It counts as ${money(strength)} a payday in one quarter, and each is worth ${worth} points. Which one?`
 
 /** Who runs a quarter by what everybody can see, and what this player would have there. It says no more, since what the others do is for each to guess. */
 export function rowWords(state: GameState, quarter: Quarter, me: Pick<Player, 'id'>, { strength }: Backing): string {
