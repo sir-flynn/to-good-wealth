@@ -2,12 +2,11 @@ import type { Destination } from '../../world'
 import { Credits as Sources } from '../../world/credits/Credits'
 import styles from './WorldPanels.module.css'
 
-/** Whose maps and surveys a place is made from, folded away under how true it is. */
-export function Credits({ told, credits, extracts }: Pick<Destination, 'told' | 'credits' | 'extracts'>) {
+/** Whose maps and surveys a place in the list is made from, folded away under what is said of it. */
+export function Credits({ name, credits, extracts }: Pick<Destination, 'name' | 'credits' | 'extracts'>) {
   return (
     <details className={styles.credits}>
-      <summary>{told.split('. ')[0]}. Credits</summary>
-      <p>{told}</p>
+      <summary aria-label={`Credits for ${name}`}>Credits</summary>
       <Sources credits={credits} extracts={extracts} />
     </details>
   )

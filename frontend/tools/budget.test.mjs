@@ -79,8 +79,11 @@ it('counts what happens in the towns with the towns', () => {
 })
 
 it('fails when the world is no longer a download of its own', () => {
-  put(world.from, '')
-  expect(problems()).toEqual([`The world: ${world.from} is not a download of its own, so it comes with something else`])
+  put(world.from[0], '')
+  expect(problems()).toEqual([`The world: ${world.from[0]} is not a download of its own, so it comes with something else`])
+  part(world, { size: 80 })
+  put(world.from[1], '') // nor the way through the globe
+  expect(problems()).toEqual([`The world: ${world.from[1]} is not a download of its own, so it comes with something else`])
 })
 
 it('says nothing about a part that has not been made', () => {

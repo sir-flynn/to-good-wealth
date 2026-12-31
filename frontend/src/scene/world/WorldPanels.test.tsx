@@ -11,6 +11,8 @@ import { STILLS } from './stills'
 import { NOT_CONNECTED } from './words'
 import { AllCredits, Panels, WorldPanels } from './WorldPanels'
 
+vi.mock('virtual:world-there', () => ({ default: { fine: false, light: false, trial: false } })) // the same with and without maps on this machine
+
 const hotel = { id: 'the-gleneagles-hotel', name: 'Gleneagles', where: 'Scotland', told: 'Modelled from maps.', credits: [], extracts: [] }
 const guide = useGuide.getInitialState()
 const [away, game] = [useAway.getInitialState(), useGame.getInitialState()]
@@ -54,6 +56,7 @@ it('has a button for those who cannot press the globe', () => {
 it('lists each place with where it is, how true it is, and a way there', () => {
   const page = render({ destinations: [GLENEAGLES], choosing: true })
   for (const words of ['Gleneagles', 'Perthshire, Scotland', 'Not approved by the hotel.', 'Fly there']) expect(page).toContain(words)
+  expect(page.split('Modelled from maps').length - 1).toBe(1) // said once, and not over again above the credits
   expect(page).not.toMatch(/aria-disabled="true"[^>]*>Fly there/)
 })
 

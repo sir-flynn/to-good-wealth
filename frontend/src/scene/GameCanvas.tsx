@@ -1,5 +1,5 @@
 import { Canvas } from '@react-three/fiber'
-import { Fragment, Suspense, useCallback, useRef } from 'react'
+import { Fragment, lazy, Suspense, useCallback, useRef } from 'react'
 import { AgXToneMapping } from 'three'
 import { Environment } from '../environment/Environment'
 import { CHIP } from '../settings/chip'
@@ -25,7 +25,10 @@ import { useBoard } from './store'
 import { LifeInTowns } from './town/LifeInTowns'
 import { TownsOnBoard } from './town/TownsOnBoard'
 import { useAway } from './world/away'
-import { World } from './world/World'
+import { HAS_WORLD } from './world/useWay'
+
+/** The way through the globe comes by itself, and only in a build with maps. If it cannot be had, the board is as it is without them. */
+const World = lazy(() => import('./world/World').then(module => ({ default: module.World }), () => ({ default: () => null })))
 
 const GL = {
   // Every level above Low smooths its own finishing passes, so only a device that starts there needs the screen's own.
@@ -63,7 +66,7 @@ export function GameCanvas({ screen }: { screen: Screen }) {
         camera={CAMERA}
       >
         <CameraRig screen={screen} />
-        <World screen={screen} />
+        {HAS_WORLD && <Suspense fallback={null}><World screen={screen} /></Suspense>}
         <Painter />
         <Suspense fallback={null}>
           <Environment />
