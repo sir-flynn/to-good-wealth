@@ -103,5 +103,5 @@ function layShore(s: Sculptor, id: SculptureId, edge: (turn: number) => number, 
 /** The same sculpture on an island of its own, as it stands on its plot. Aqualot at sea needs none. */
 export const withShore = (id: SculptureId, build: ModelBuilder): ModelBuilder => (id === 'aqualot-at-sea' ? build : (solid, glass, detail) => {
   build(solid, glass, detail)
-  layShore(solid, id, groundEdge(solid.build(), highestOf(id)), detail)
+  layShore(solid, id, groundEdge(solid, highestOf(id)), detail)
 })
