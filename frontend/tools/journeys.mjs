@@ -65,9 +65,10 @@ function keepOwnClock() {
   window.ownClock = {
     start() { [stoodAt, from, back] = [now() + ahead, now() + ahead, null] },
     stop() {
+      const took = (back ?? stoodAt) - from // it may be stopped before the next refresh has seen that they are back
       ahead = stoodAt - now()
       stoodAt = null
-      return back - from
+      return took
     },
   }
 }
