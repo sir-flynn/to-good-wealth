@@ -3,6 +3,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync } from '
 import { join, resolve } from 'node:path'
 import { checkFile, readLock } from './check.mjs'
 import { HERE } from './fetch.mjs'
+import { extractOf } from './notices.mjs'
 
 const NAME = 'virtual:world-files'
 const FOLDER = 'assets/world'
@@ -15,7 +16,7 @@ export function listWorld(folder, lock) {
   for (const name of names) {
     const bytes = readFileSync(join(folder, name))
     const { kind, id, detail, level, half, lat, lng, turn, steep, maps: within, look, width, sources } = checkFile({ name, bytes })
-    const about = { id, file: name, bytes: bytes.length, lat, lng, turn, sources }
+    const about = { id, file: name, bytes: bytes.length, lat, lng, turn, sources, extract: extractOf(name, lock) }
     if (kind === 'map') maps.push({ ...about, detail, level, half, steep })
     else sites.push({ ...about, maps: within, look, width })
   }

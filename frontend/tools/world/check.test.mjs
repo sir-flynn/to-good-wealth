@@ -116,6 +116,29 @@ it('refuses a list with a licence, a wording, a day or a source missing', () => 
   expect(spoil(({ archives }) => { archives[0].address = 'http://github.com/x' })).toThrow('no proper address')
 })
 
+it('lets an archive be published nowhere but in a release of this repository, under its own name', () => {
+  archive()
+  const at = (address) => {
+    const lock = lockNow()
+    lock.archives[0].address = address
+    return () => checkLock(lock)
+  }
+  const release = 'https://github.com/sir-flynn/to-good-wealth/releases/download'
+  expect(at(`${release}/world-1/isle.tar`)).not.toThrow()
+  for (const wrong of ['https://evil.example/isle.tar', 'https://github.com/x/y', `${release}/world-1/other.tar`, `${release}/../isle.tar`, `${release}/../../../../x/isle.tar`, `${release}/world-1/isle.tar?a`, `${release}.evil/world-1/isle.tar`, 7]) {
+    expect(at(wrong), wrong).toThrow('no proper address')
+  }
+})
+
+it('refuses an archive with something after its end, or in the gaps between its files', () => {
+  const tar = writeTar(place())
+  expect(() => readTar(Buffer.concat([tar, Buffer.from('more')]))).toThrow('beside its files')
+  const gap = Buffer.from(tar)
+  gap[511] = 1
+  resum(gap)
+  expect(() => readTar(gap)).toThrow('beside its files')
+})
+
 it('brings only what is there, and leaves the folder as it was when anything is wrong', async () => {
   archive()
   const lock = lockNow()
@@ -166,13 +189,13 @@ it('names the sources of published maps among the licences on the site, and says
   archive()
   const lock = lockNow()
   expect(mapNotices(lock)).toEqual([])
-  lock.archives[0].address = 'https://github.com/x/y'
+  lock.archives[0].address = 'https://github.com/sir-flynn/to-good-wealth/releases/download/world-1/isle.tar'
   expect(mapNotices(lock).join()).toContain(APPROVED.invented.wording)
 })
 
 it('has a list in the repository that is in order, with nothing published yet', () => {
   const lock = readLock()
-  expect(lock.archives.map(({ name }) => name)).toContain('world-scotland-1.tar')
+  expect(lock.archives.map(({ name }) => name)).toContain('world-scotland-2.tar')
   // Publishing is the owner's to decide, once somebody qualified has read the credits. Change this with that.
   expect(lock.archives.filter(({ address }) => address)).toEqual([])
 })

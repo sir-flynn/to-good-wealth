@@ -56,6 +56,8 @@ export interface SiteDescription {
   /** Metres across the front that they see, which sets the size of its light from afar. */
   width?: number
   sources: string[]
+  /** That of the layers OpenStreetMap had a part in. */
+  licence?: { name: string; terms: string; wording: string; layers: string[] }
   parts: Part[]
 }
 
