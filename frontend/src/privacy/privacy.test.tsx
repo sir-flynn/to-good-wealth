@@ -21,6 +21,14 @@ it('keeps an invitation on the way there and back', () => {
   expect(renderToStaticMarkup(<PrivacyPage />)).toContain('href="/play/K7QMR"')
 })
 
+it('owns up to what the server counts', () => {
+  visit('/privacy')
+  const page = renderToStaticMarkup(<PrivacyPage />).replace(/\s+/g, ' ')
+  expect(page).not.toContain('no analytics')
+  expect(page).toContain('We count a few things about how games go')
+  expect(page).toContain('The counts are only numbers')
+})
+
 it('leads home without an invitation', () => {
   visit('/')
   expect(privacyLink()).toBe('/privacy')

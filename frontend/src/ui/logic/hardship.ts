@@ -30,7 +30,7 @@ const newLife = ({ job = '', cash }: FreshStart, mine: boolean): string[] => [
   `${mine ? 'Your' : 'Their'} family, ${mine ? 'your' : 'their'} stamps and ${mine ? 'your' : 'their'} pension come too.`,
 ]
 
-function startAgain(fresh: FreshStart, mine: boolean, who?: Player, loan?: DearLoan): Hardship {
+function startAgain(fresh: FreshStart, mine: boolean, counted: boolean, who?: Player, loan?: DearLoan): Hardship {
   const others = mine && loan ? fresh.sold.filter((name) => !loan.bought.includes(name)) : fresh.sold // the loan's own story names what it bought
   const lost = [
     others.length > 0 ? `${listOf(others)} had to be sold` : '',
@@ -39,7 +39,7 @@ function startAgain(fresh: FreshStart, mine: boolean, who?: Player, loan?: DearL
   const tax = taxLine(fresh, mine)
   const marked = mine && who ? freshStartMark(who) : ''
   const [begin, ...keeps] = fresh.job ? newLife(fresh, mine) : [`${mine ? 'You have' : 'They have'} ${money(fresh.cash)} to begin again with, and ${mine ? 'miss' : 'will miss'} the next two turns.`]
-  const open = who?.comebacks?.find(({ kind, back }) => kind === 'broke' && !back)
+  const open = counted && who?.comebacks?.find(({ kind, back }) => kind === 'broke' && !back)
   return {
     title: titleOf(fresh, mine),
     lines: [
@@ -59,7 +59,7 @@ export function hardshipOf(state: GameState, myId: string): Hardship | null {
   if (!roll || roll.playerId !== state.turnId) return null
   const mine = roll.playerId === myId
   const borrower = state.players.find(({ id }) => id === roll.playerId)
-  if (roll.freshStart) return startAgain(roll.freshStart, mine, borrower, borrower && justOver(state, borrower, 'freshStart'))
+  if (roll.freshStart) return startAgain(roll.freshStart, mine, !state.encore, borrower, borrower && justOver(state, borrower, 'freshStart'))
   if (!roll.borrowed || !borrower) return null
   return {
     title: `${mine ? 'You' : 'They'} had to borrow ${money(roll.borrowed)}, which adds ${money(monthlyPayment(borrower, roll.borrowed))} a month.`,

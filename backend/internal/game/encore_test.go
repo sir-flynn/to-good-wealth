@@ -134,6 +134,39 @@ func TestSomebodyRestingJoinsInWhenTheyLike(t *testing.T) {
 	equal(t, "back at the table", b.Resting, false)
 }
 
+func TestWhatWentUpInTheLastLapMayGoUpAgainWhenPlayingOn(t *testing.T) {
+	g, p := outThere(t, 2)
+	p.Cash = 90_000_000
+	p.Holdings = append(p.Holdings, business("van", stageStartUp))
+	g.startClosing(closingFlag, p.ID)
+	g.state.Closing.Left = 1
+	ready(g, p)
+	for _, id := range []string{p.own("flat").ID, "van"} {
+		do(t, g, p, Action{Type: "improve", HoldingID: id})
+		refused(t, g.Apply(p.ID, Action{Type: "improve", HoldingID: id}))
+	}
+	g.finish()
+	g.StopWatching()
+	do(t, g, p, Action{Type: "carryOn"})
+	g.StopAsking()
+	ready(g, p)
+	equal(t, "the flat was done up", p.own("flat").Level, 1)
+	do(t, g, p, Action{Type: "improve", HoldingID: p.own("flat").ID})
+	equal(t, "and is being extended", p.own("flat").Works.Level, topLevel)
+
+	p.holding("van").Stage = stageStartUp
+	equal(t, "news of a business may offer more", p.mayRise(p.holding("van")), true)
+}
+
+func TestNoComebackOpensOnceNothingIsCounted(t *testing.T) {
+	g := ended(t, 2)
+	p := g.state.Players[0]
+	do(t, g, p, Action{Type: "carryOn"})
+	g.StopAsking()
+	g.noteLoss(p, lossBroke, 0, "")
+	equal(t, "open", len(p.Comebacks), 0)
+}
+
 // Somebody who left on the final screen used to leave their lawsuits behind, which would have stopped the room for everybody as soon as
 // the table played on.
 func TestPlayingOnWithoutSomebodyWhoHadGroundsAgainstThem(t *testing.T) {

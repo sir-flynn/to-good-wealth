@@ -198,7 +198,11 @@ func (g *Game) settleRows() {
 			}
 		}
 	default:
-		g.endRow(strings.ReplaceAll(c.Untested, "{here}", r.Here))
+		news := c.Untested
+		if r.Phase == rowPapers {
+			news = c.Undecided
+		}
+		g.endRow(strings.ReplaceAll(news, "{here}", r.Here))
 		if len(r.Lines) > 0 {
 			g.log("", r.Body)
 		}

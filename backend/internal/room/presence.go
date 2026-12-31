@@ -65,10 +65,10 @@ func (r *Room) watchSeats(state *game.State) {
 }
 
 // chargeMissing counts how long the table has waited for the players still missing, as the last one at it leaves. Without it, the whole
-// wait would begin again each time that one came back.
+// wait would begin again each time that one came back. Nobody waited for whoever is asleep.
 func (r *Room) chargeMissing() {
 	for _, s := range r.seats {
-		if s.client == nil {
+		if s.client == nil && !s.asleep {
 			s.away += r.clock().Sub(s.leftAt)
 		}
 	}
@@ -110,7 +110,7 @@ func (r *Room) patience(s *seat) time.Duration {
 func (r *Room) attach(id string, s *seat, client Client) {
 	if s.client != nil {
 		s.client.Drop(DropReplaced)
-	} else if r.occupied && r.playing.Load() {
+	} else if r.occupied && r.playing.Load() && !s.asleep {
 		s.away += r.clock().Sub(s.leftAt)
 	}
 	s.client, s.asleep = client, false

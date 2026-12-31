@@ -54,6 +54,23 @@ func TestWhatIsKeptForSomebodyWhoNeverComesBackStaysShort(t *testing.T) {
 	equal(t, "and counted", p.Missed.More, 4)
 }
 
+func TestGoingToBedAndGettingUpDoesNotFillTheLog(t *testing.T) {
+	g := table(t, 2)
+	p := after(g, current(g))
+	upAndDown := func() int {
+		before := g.state.Log[len(g.state.Log)-1].Seq
+		for range 10 {
+			must(t, g.GoToBed(p.ID))
+			equal(t, "asleep", p.Asleep, true)
+			g.SetConnected(p.ID, true)
+		}
+		return g.state.Log[len(g.state.Log)-1].Seq - before
+	}
+	equal(t, "one line", upAndDown(), 1)
+	g.state.TurnNo++
+	equal(t, "and one on another turn", upAndDown(), 1)
+}
+
 func TestABriefDropIsNotNews(t *testing.T) {
 	g := table(t, 2)
 	p := current(g)

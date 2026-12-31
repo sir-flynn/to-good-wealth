@@ -44,7 +44,10 @@ func (g *Game) GoToBed(id string) error {
 	}
 	g.SetConnected(id, false)
 	p.Asleep = true
-	g.log(id, p.Name+" has gone to bed. The game plays for them, and keeps their place.")
+	if p.bedtime != g.state.TurnNo { // once a turn, or getting up and going back would push everything else out of the log
+		p.bedtime = g.state.TurnNo
+		g.log(id, p.Name+" has gone to bed. The game plays for them, and keeps their place.")
+	}
 	g.countCall()
 	return nil
 }
