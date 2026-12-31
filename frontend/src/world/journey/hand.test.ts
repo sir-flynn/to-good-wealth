@@ -1,12 +1,30 @@
 import { Vector3 } from 'three'
-import { expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import type { Hand } from '../places/about'
-import { Looker } from './hand'
+import { Looker, turnedBy } from './hand'
 
 const HAND: Hand = { round: [-100, 100], up: [2, 50], away: [40, 300], within: [[-50, 0, -50], [50, 30, 50]], above: 2 } as unknown as Hand
 const VIEW = { eye: new Vector3(20, 10, 120), at: new Vector3(0, 10, 0), fov: 48 }
 const make = (ground = () => 0) => new Looker(VIEW, HAND, ground)
 const settle = (looker: Looker) => { for (let i = 0; i < 200; i++) if (!looker.step(1 / 60)) return i; throw new Error('It never came to rest') }
+
+afterEach(() => { vi.unstubAllGlobals() })
+
+it('turns with the arrow keys, but leaves them to the credits while those are being read', () => {
+  const page = new EventTarget()
+  vi.stubGlobal('addEventListener', page.addEventListener.bind(page))
+  const looker = make()
+  const turn = vi.spyOn(looker, 'turn')
+  turnedBy(new EventTarget() as HTMLElement, looker, () => true)
+  const press = (inside: boolean) => {
+    const event = Object.assign(new Event('keydown', { cancelable: true }), { key: 'ArrowDown' })
+    Object.defineProperty(event, 'target', { value: { closest: () => (inside ? {} : null) } })
+    page.dispatchEvent(event)
+    return event.defaultPrevented
+  }
+  expect([press(true), turn.mock.calls.length]).toEqual([false, 0])
+  expect([press(false), turn.mock.calls.length]).toEqual([true, 1])
+})
 
 it('begins at the door', () => {
   const looker = make()

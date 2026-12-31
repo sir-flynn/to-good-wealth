@@ -1,8 +1,14 @@
-import { Group, Mesh, PerspectiveCamera, Quaternion, Vector3, type WebGLRenderer } from 'three'
+import { Quaternion, Vector3, type WebGLRenderer } from 'three'
 import { beforeEach, expect, it, vi } from 'vitest'
+import { emptyGlobe, emptyOuting, seatedCamera } from './fixtures'
 import { type BoardSide, Journey } from './journey'
 import { boardAt, JOIN, type Outing, type Showings } from './outing'
 import type { Stage } from './schedule'
+
+/** What the blend lays over each picture, and how strongly: the graphics card itself is tried in tools/flight.mjs. */
+const laid = vi.hoisted(() => [] as number[])
+vi.mock('./still', () => ({ keepStill: () => ({ dispose() {} }) }))
+vi.mock('../../scene/stage/Showing', () => ({ Showing: class { lay(_: unknown, __: unknown, share: number) { laid.push(share) } dispose() {} } }))
 
 const STEP = 1 / 60
 const CENTRE = new Vector3(0, 0.806, 1.12)
@@ -15,21 +21,15 @@ let journey: Journey
 let boardPictures: number
 
 beforeEach(() => {
-  const camera = new PerspectiveCamera(35, 1.6, 0.5, 3000)
-  camera.position.set(-8, 8, 20)
-  camera.lookAt(0, 0, -1.5)
-  camera.setViewOffset(1440, 900, -72, -27, 1440, 900)
   board = {
-    camera, centre: CENTRE, radius: 0.65, globe: { turning: new Group(), ball: new Mesh(), stand: new Group(), covers: [], fit: vi.fn() },
+    camera: seatedCamera(), centre: CENTRE, radius: 0.65, globe: { ...emptyGlobe(), fit: vi.fn() },
     look: () => ({ exposure: 1.8, finish: { contrast: 0.55, cinema: false }, keyFrom: new Vector3(0, 1, 0) }), evening: vi.fn(), pins: vi.fn(), refresh: vi.fn(),
   } as unknown as typeof board
   shown = []
   stages = []
   boardPictures = 0
-  outing = {
-    place: { door: { eye: new Vector3(24, 3.4, 131), at: new Vector3(-6, 14, 55), fov: 48 }, hand: { round: [-180, 180], up: [1, 60], away: [20, 400], within: [[-90, 0, -90], [90, 30, 90]], above: 2 }, groundAt: () => 0 },
-    setSize: vi.fn(), draw: (now: Showings) => { shown.push(now); if (boardAt(now.look.left).shown) now.drawBoard(boardAt(now.look.left).ball) },
-  } as unknown as Outing
+  laid.length = 0
+  outing = emptyOuting(shown)
   const canvas = Object.assign(new EventTarget(), { clientHeight: 900 }) as unknown as HTMLCanvasElement
   vi.stubGlobal('addEventListener', vi.fn())
   journey = new Journey(gl, { board, spot: { lat: 56.28, lng: -3.75, turn: 1.4 }, canvas, onStage: stage => stages.push(stage) })
@@ -117,6 +117,54 @@ it('goes home from wherever it is when it is called, without a jump', () => {
   journey.draw(gl, STEP, () => {})
   expect(Math.abs(Math.log(shown.at(-1)!.look.left / left))).toBeLessThan(0.2)
   expect(run(() => journey.done)).toBeLessThan(1.6)
+})
+
+it('is there at once when somebody skips the way, and the picture fades across in 0.4 s', () => {
+  journey.welcome(outing)
+  run(() => journey.share > 0.3)
+  journey.arrive()
+  run(() => journey.stage === 'there', 0.05)
+  expect(journey.share).toBe(1)
+  run(() => !journey.moving, 1)
+  expect(laid.length * STEP).toBeCloseTo(0.4, 1)
+  expect(laid[0]).toBeGreaterThan(0.9)
+  expect(laid.at(-1)).toBeLessThan(0.1)
+  expect(laid).toEqual(laid.toSorted((a, b) => b - a))
+})
+
+it('is home at once in the same way, and over once the picture has faded', () => {
+  const before = pose()
+  journey.welcome(outing)
+  run(() => journey.stage === 'there')
+  journey.goHome()
+  run(() => journey.share < 0.8)
+  journey.arrive()
+  expect(run(() => journey.done, 1)).toBeCloseTo(0.4, 1)
+  journey.end()
+  expect(pose()).toEqual(before)
+})
+
+it('cannot be skipped while it stands at the board or at the place', () => {
+  journey.arrive()
+  expect(() => run(() => journey.stage !== 'turning', 1)).toThrow()
+  journey.welcome(outing)
+  run(() => journey.stage === 'there')
+  journey.arrive()
+  expect(() => run(() => journey.stage !== 'there', 1)).toThrow()
+  expect(laid).toEqual([])
+})
+
+it('is home soon when it is called again on the way, without a jump', () => {
+  journey.welcome(outing)
+  run(() => journey.stage === 'there')
+  journey.goHome()
+  run(() => journey.share < 0.9)
+  const left = shown.at(-1)!.look.left
+  journey.goHome(1.5)
+  journey.step(STEP)
+  journey.draw(gl, STEP, () => {})
+  expect(Math.abs(Math.log(shown.at(-1)!.look.left / left))).toBeLessThan(0.5)
+  expect(run(() => journey.done, 2)).toBeLessThan(1.6)
 })
 
 it('is over at once when it cannot be drawn', () => {

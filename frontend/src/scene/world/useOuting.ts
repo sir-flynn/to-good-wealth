@@ -1,7 +1,10 @@
 import { useThree } from '@react-three/fiber'
-import { useCallback, useEffect, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
+import type { WebGLRenderer } from 'three'
 import { useQuality } from '../../settings/quality'
 import type { BoardSide, Outing } from '../../world'
+import type { DetailName } from '../../world/places/detail'
+import type { Detail } from '../../world/maps/pack'
 import { boardGlobe, type GlobeParts } from '../globe/boardGlobe'
 import { holdJudgement } from '../pace/FrameTimes'
 import { thrift } from '../stage/thrift'
@@ -10,41 +13,46 @@ import { theWorld } from './theWorld'
 /** A place is kept this long after it was last wanted, so that going again is quick, and then the graphics card has its room back. */
 const KEPT_MS = 120_000
 
-interface Kept { id: string; level: string; parts: GlobeParts; stop: AbortController; made: Promise<Outing>; outing: Outing | null }
+interface Level { maps: Detail; place: DetailName }
+interface Kept { id: string; level: DetailName; parts: GlobeParts; stop: AbortController; made: Promise<Outing>; outing: Outing | null }
 
 /** Makes places ready, one at a time, and keeps the last for a while. */
-export function useOuting(boardSide: () => BoardSide | null) {
-  const gl = useThree(s => s.gl)
-  const { maps, place: level } = useQuality()
-  const kept = useRef<Kept | null>(null)
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+class Outings {
+  private kept: Kept | null = null
+  private timer: ReturnType<typeof setTimeout> | undefined
 
-  const drop = useCallback(() => {
-    clearTimeout(timer.current)
-    const old = kept.current
-    kept.current = null
-    if (!old) return
-    old.stop.abort(new Error('Nobody is going there any more'))
-    old.outing?.dispose()
-  }, [])
+  constructor(private readonly gl: WebGLRenderer, private readonly boardSide: () => BoardSide | null, private readonly now: () => Level) {}
+
+  private world() { return theWorld(this.gl, this.now().maps) }
+
+  private fits({ id, level, parts }: Kept, wanted: string) {
+    return id === wanted && level === this.now().place && parts === boardGlobe.parts
+  }
+
+  /** The place, if it can be set off for in the very next picture: made for this level and this globe, and at hand. */
+  atHand(id: string): Outing | null {
+    const { kept } = this
+    return kept?.outing?.awake() && this.fits(kept, id) ? kept.outing : null
+  }
 
   /** The place, as soon as it can be drawn. It is not made twice for the same level and the same globe. */
-  const get = useCallback((id: string): Promise<Outing> => {
-    clearTimeout(timer.current)
+  get(id: string): Promise<Outing> {
+    clearTimeout(this.timer)
     const { parts } = boardGlobe
-    const board = boardSide()
+    const board = this.boardSide()
     if (!parts || !board) return Promise.reject(new Error('There is no globe to go through'))
-    const now = kept.current
-    if (now?.id === id && now.level === level && now.parts === parts) return now.made.then(async outing => {
-      if (!outing.awake()) await (await theWorld(gl, maps)).wake(outing, { board, signal: now.stop.signal })
+    const now = this.kept
+    if (now && this.fits(now, id)) return now.made.then(async outing => {
+      if (!outing.awake()) await (await this.world()).wake(outing, { board, signal: now.stop.signal })
       return outing
     })
-    drop()
+    this.drop()
     const stop = new AbortController()
     const { signal } = stop
+    const level = this.now().place
     thrift.busy = true
     const judgeAgain = holdJudgement() // heavy for a while, which says nothing of how the machine copes with the board
-    const made = theWorld(gl, maps).then(world => {
+    const made = this.world().then(world => {
       world.maps.trim(0, [id]) // the last place has gone, and its maps with it, but for those the two share
       return world.prepare(id, { board, detail: level, signal })
     }).then(outing => {
@@ -56,25 +64,41 @@ export function useOuting(boardSide: () => BoardSide | null) {
       return outing
     }).finally(() => {
       judgeAgain()
-      if (kept.current === mine || !kept.current) thrift.busy = false
+      if (this.kept === mine || !this.kept) thrift.busy = false
     })
     const mine: Kept = { id, level, parts, stop, made, outing: null }
-    kept.current = mine
-    made.catch(() => { if (kept.current === mine) kept.current = null }) // whoever asks next tries again
+    this.kept = mine
+    made.catch(() => { if (this.kept === mine) this.kept = null }) // whoever asks next tries again
     return made
-  }, [gl, maps, level, boardSide, drop])
+  }
 
-  /** Nobody is there or on the way. */
-  const leave = useCallback(() => {
-    clearTimeout(timer.current)
-    timer.current = setTimeout(() => {
-      drop()
-      void theWorld(gl, maps).then(world => world.maps.trim(0), () => {})
+  /** Nobody is there, on the way or waiting. What is only half made is given up at once, so that the board has the machine to itself. */
+  readonly leave = () => {
+    if (this.kept && !this.kept.outing) this.drop()
+    clearTimeout(this.timer)
+    this.timer = setTimeout(() => {
+      this.drop()
+      void this.world().then(world => world.maps.trim(0), () => {})
     }, KEPT_MS)
-  }, [drop, gl, maps])
+  }
 
-  useEffect(() => drop, [drop])
-  /** Whether it has been made already, so that there is hardly anything to wait for. */
-  const has = useCallback((id: string) => Boolean(kept.current?.outing) && kept.current?.id === id, [])
-  return { get, has, leave, drop }
+  readonly drop = () => {
+    clearTimeout(this.timer)
+    const old = this.kept
+    this.kept = null
+    if (!old) return
+    old.stop.abort(new Error('Nobody is going there any more'))
+    old.outing?.dispose()
+  }
+}
+
+/** The same for as long as the canvas is, whatever level is chosen meanwhile: a place made for another is made again when it is next wanted. */
+export function useOuting(boardSide: () => BoardSide | null): Outings {
+  const gl = useThree(s => s.gl)
+  const quality = useQuality()
+  const latest = useRef<Level>(quality)
+  latest.current = quality
+  const outings = useMemo(() => new Outings(gl, boardSide, () => latest.current), [gl, boardSide])
+  useEffect(() => outings.drop, [outings])
+  return outings
 }

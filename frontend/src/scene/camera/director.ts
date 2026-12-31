@@ -47,6 +47,10 @@ export class Director {
 
   /** What the camera is looking at. Null is the board, as it is played. */
   get visit(): Visit | null { return this.current }
+  /** The table waits on this player just now. */
+  get needed() { return this.holds.has('needed') }
+  /** Nothing is being looked at, and nothing keeps the camera at the board. */
+  get free() { return !this.current && this.holds.size === 0 }
 
   /** Called whenever the visit changes, with the new one. Returns how to stop. */
   watch(watcher: (visit: Visit | null) => void): () => void {

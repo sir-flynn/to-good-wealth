@@ -1,11 +1,13 @@
 import { renderToString } from 'react-dom/server'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import type { Away } from './away'
 import { Panels } from './WorldPanels'
 
-const GLENEAGLES = { id: 'the-gleneagles-hotel', name: 'Gleneagles', where: 'Perthshire, Scotland', told: 'Modelled from maps. Not approved by the hotel.', credits: [{ title: 'Land', licence: 'OGL v3', terms: '', address: '', wording: 'Contains public land data' }], extracts: [] }
+const GLENEAGLES = { id: 'the-gleneagles-hotel', name: 'Gleneagles', where: 'Perthshire, Scotland', told: 'Modelled from maps. Not approved by the hotel.', credits: [{ title: 'Land', licence: 'OGL v3', terms: 'https://licence.example', address: 'https://source.example', wording: 'Contains public land data' }], extracts: [] }
+const turn = vi.hoisted(() => ({ mine: false }))
+vi.mock('../../net/store', async (original) => ({ ...await original<object>(), useMyMove: () => turn.mine }))
 const render = (state: Partial<Away>) =>
-  renderToString(<Panels destinations={[]} choosing={false} place={null} stage={null} waiting={false} slow={false} problem={null} needed={false} {...state} />)
+  renderToString(<Panels destinations={[]} choosing={false} getting={null} ready={false} wish={null} place={null} stage={null} problem={null} needed={false} {...state} />)
 
 it('says nothing at all where there is nowhere to go', () => {
   expect(render({})).toBe('')
@@ -27,9 +29,17 @@ it('lets nobody leave while the table waits for them', () => {
   expect(page).toContain('answer that first')
 })
 
+const at = (stage: 'turning' | 'out' | 'there' | 'home') => render({ destinations: [GLENEAGLES], place: GLENEAGLES, stage })
+
+it('says that a place is being made ready, and lets them stay after all', () => {
+  const page = render({ destinations: [GLENEAGLES], getting: GLENEAGLES })
+  expect(page).toContain('Getting Gleneagles ready')
+  expect(page).toContain('Stay here')
+  expect(render({ destinations: [GLENEAGLES], getting: GLENEAGLES, ready: true })).toContain('Gleneagles is ready')
+})
+
 it('says what is happening on the way, and offers the way home until it has been taken', () => {
-  const at = (stage: 'turning' | 'out' | 'there' | 'home', waiting = false) => render({ destinations: [GLENEAGLES], place: GLENEAGLES, stage, waiting })
-  expect(at('turning', true)).toContain('Finding Gleneagles on the map')
+  expect(at('turning')).toContain('Setting off for Gleneagles')
   expect(at('out')).toContain('Flying to Gleneagles')
   expect(at('out')).toContain('Back to the board')
   expect(at('there')).toContain('Contains public land data')
@@ -37,11 +47,21 @@ it('says what is happening on the way, and offers the way home until it has been
   expect(at('home')).not.toContain('Back to the board')
 })
 
-it('says so when a place takes too long to find, and that they can go back', () => {
-  const waiting = (slow: boolean) => render({ destinations: [GLENEAGLES], place: GLENEAGLES, stage: 'turning', waiting: true, slow })
-  expect(waiting(false)).not.toContain('longer than it should')
-  expect(waiting(true)).toContain('This is taking longer than it should. You can go back')
-  expect(waiting(true)).toContain('Back to the board')
+it('has a button that hurries, for those without a keyboard', () => {
+  expect(at('home')).toContain('Skip to the board')
+  expect(at('there')).not.toContain('Take your turn')
+  turn.mine = true
+  expect(at('there')).toContain('Take your turn')
+  expect(at('there')).toContain('Back to the board') // for those who would rather see the way
+  turn.mine = false
+})
+
+it('credits every source with a way to it and to its licence, in the list as well as on the way', () => {
+  for (const page of [render({ destinations: [GLENEAGLES], choosing: true }), at('out'), at('there')]) {
+    expect(page).toContain('Contains public land data')
+    expect(page).toMatch(/<a href="https:\/\/source\.example"[^>]*>Land<\/a>/)
+    expect(page).toMatch(/<a href="https:\/\/licence\.example"[^>]*>OGL v3<\/a>/)
+  }
 })
 
 it('tells a player when a place could not be reached', () => {

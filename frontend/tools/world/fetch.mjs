@@ -1,7 +1,7 @@
 // Brings the world's maps to where a build looks for them: npm run world -- --from <folder of archives>
 // Without --from it fetches the archives that have been published, which is what a release does. Until then there are none, and
 // the game is built without its world. --to says where they go, in place of .world.
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
@@ -38,10 +38,11 @@ export async function download({ name, address, bytes }, ask = fetch) {
 }
 
 /**
- * Puts every map and place of the archives in `to`, which is replaced only once all of them are right. The notices stay behind: they are
+ * Puts every map and place of the archives in `to`, which is replaced only once all of them are right, and never by nothing. The notices stay behind: they are
  * for whoever opens an archive. Returns what was left out.
  */
 export async function bring({ lock, from, to, ask }) {
+  if (existsSync(to) && readdirSync(to).some((name) => !name.endsWith('.bin'))) throw new Error(`${to} holds more than maps, so it is left alone`)
   mkdirSync(dirname(to), { recursive: true })
   const fresh = mkdtempSync(`${to}-new-`)
   const leftOut = []
@@ -59,6 +60,7 @@ export async function bring({ lock, from, to, ask }) {
       const notices = new Set(archive.files.filter(isNotice).map(({ name }) => name))
       for (const { name, bytes } of checkArchive(tar, archive)) if (!notices.has(name)) writeFileSync(join(fresh, name), bytes, { flag: 'wx' })
     }
+    if (leftOut.length === lock.archives.length && existsSync(to)) return leftOut
     rmSync(to, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })
     renameSync(fresh, to)
   } finally {
@@ -72,5 +74,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const lock = readLock()
   const leftOut = await bring({ lock, from: from && resolve(from), to: resolve(to) })
   for (const name of leftOut) console.log(from ? `${name} is not in ${from}, so it is left out.` : `${name} is not published yet, so it is left out.`)
-  console.log(`${lock.archives.length - leftOut.length} of ${lock.archives.length} archives are in ${resolve(to)}.`)
+  const brought = lock.archives.length - leftOut.length
+  console.log(brought ? `${brought} of ${lock.archives.length} archives are in ${resolve(to)}.` : `Nothing was brought, so ${resolve(to)} is as it was.`)
 }

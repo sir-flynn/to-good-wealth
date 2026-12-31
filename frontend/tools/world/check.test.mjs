@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -152,6 +152,25 @@ it('brings only what is there, and leaves the folder as it was when anything is 
   tar[700] ^= 1
   writeFileSync(join(folder, 'isle.tar'), tar)
   await expect(bring({ lock, from: folder, to })).rejects.toThrow('does not match its hash')
+  expect(readdirSync(to)).toHaveLength(3)
+  expect(readdirSync(folder).filter((name) => name.startsWith('maps-new-'))).toEqual([])
+})
+
+it('leaves a folder alone that holds more than maps, before it fetches anything', async () => {
+  archive()
+  const to = join(folder, 'mine')
+  mkdirSync(to)
+  writeFileSync(join(to, 'work.txt'), 'x')
+  const ask = vi.fn()
+  await expect(bring({ lock: lockNow(), from: folder, to, ask })).rejects.toThrow('left alone')
+  expect(readdirSync(to)).toEqual(['work.txt'])
+})
+
+it('never puts nothing in the place of good maps', async () => {
+  archive()
+  const to = join(folder, 'maps')
+  await bring({ lock: lockNow(), from: folder, to })
+  expect(await bring({ lock: lockNow(), to, ask: vi.fn() })).toEqual(['isle.tar']) // nothing is published yet
   expect(readdirSync(to)).toHaveLength(3)
   expect(readdirSync(folder).filter((name) => name.startsWith('maps-new-'))).toEqual([])
 })

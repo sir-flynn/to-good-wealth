@@ -222,6 +222,7 @@ export class Journey implements Act {
     this.blend = null
   }
 
+  /** Home from wherever it is, in so many seconds for the whole way or, once on the way home, for the rest of it. */
   goHome(seconds = WAY_S) {
     if (this.stage === 'there') this.plot() // from wherever the hand has taken it
     this.schedule.goHome(seconds)

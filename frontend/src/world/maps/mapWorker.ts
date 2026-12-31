@@ -1,8 +1,9 @@
+import { fetchFile, type Wanted } from './fetchFile'
 import { LIMITS, inflate, open, readHeights, type MapDescription, type Part, type PictureName, type SiteDescription } from './pack'
 import { joinLayers, type CanopyLayer, type OsmLayer, type Site, type SurveyLayer } from './site'
 
 /** Fetches and unpacks one file, or gives up one that is under way. */
-export type Request = { id: number; url: string; bytes: number; /** Whatever the browser kept of it was no good. */ afresh: boolean } | { id: number; stop: true }
+export type Request = ({ id: number } & Wanted) | { id: number; stop: true }
 
 /** A picture in strips from the top, because handing over a large one in a single piece holds the page up. */
 export interface Strips { width: number; height: number; strips: ImageBitmap[] }
@@ -18,27 +19,6 @@ export type Unpacked = { map: UnpackedMap } | { place: UnpackedSite }
 export type Reply = { id: number; unpacked: Unpacked } | { id: number; problem: string }
 
 const busy = new Map<number, AbortController>()
-
-/** Never keeps more than was promised, whatever is sent. */
-async function fetchFile({ url, bytes, afresh }: Extract<Request, { url: string }>, signal: AbortSignal): Promise<Uint8Array<ArrayBuffer>> {
-  const answer = await fetch(url, { signal, cache: afresh ? 'reload' : 'default' })
-  if (!answer.ok || !answer.body) throw new Error(`The map could not be fetched: ${answer.status}`)
-  const file = new Uint8Array(bytes)
-  const reader = answer.body.getReader()
-  let at = 0
-  for (;;) {
-    const { done, value } = await reader.read()
-    if (done) break
-    if (at + value.length > bytes) {
-      await reader.cancel().catch(() => {})
-      throw new Error('The map is larger than it should be')
-    }
-    file.set(value, at)
-    at += value.length
-  }
-  if (at !== bytes) throw new Error('The map is cut short')
-  return file
-}
 
 /** The colours must reach the graphics card exactly as they were painted, so the browser may not correct them. */
 const AS_PAINTED: ImageBitmapOptions = { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }
