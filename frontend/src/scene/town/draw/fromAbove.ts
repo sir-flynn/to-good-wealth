@@ -18,6 +18,25 @@ function over({ size }: Sheet, points: readonly Spot[], reach: number, each: (x:
   for (const [x, z] of points) [x0, x1, z0, z1] = [Math.min(x0, x), Math.max(x1, x), Math.min(z0, z), Math.max(z1, z)]
   for (let j = first(z0 - reach); j <= last(z1 + reach); j++) for (let i = first(x0 - reach); i <= last(x1 + reach); i++) each((i + 0.5) * cell - SPAN / 2, (j + 0.5) * cell - SPAN / 2, (j * size + i) * 4)
 }
+/** Calls back for each dot inside a shape, a row at a time. */
+function fill({ size }: Sheet, edge: readonly Spot[], each: (x: number, z: number, at: number) => void) {
+  const cell = SPAN / size
+  const middle = (i: number) => (i + 0.5) * cell - SPAN / 2
+  const firstAfter = (v: number) => Math.min(size, Math.max(0, Math.ceil((v + SPAN / 2) / cell - 0.5)))
+  let [z0, z1] = [Infinity, -Infinity]
+  for (const [, z] of edge) [z0, z1] = [Math.min(z0, z), Math.max(z1, z)]
+  const last = firstAfter(z1)
+  for (let j = firstAfter(z0); j < last; j++) {
+    const z = middle(j)
+    const cuts: number[] = []
+    for (let i = 0, k = edge.length - 1; i < edge.length; k = i++) {
+      const [[ax, az], [bx, bz]] = [edge[i], edge[k]]
+      if (az > z !== bz > z) cuts.push(((bx - ax) * (z - az)) / (bz - az) + ax)
+    }
+    cuts.sort((a, b) => a - b)
+    for (let c = 0; c + 1 < cuts.length; c += 2) for (let i = firstAfter(cuts[c]), end = firstAfter(cuts[c + 1]); i < end; i++) each(middle(i), z, (j * size + i) * 4)
+  }
+}
 const toSegment = ([ax, az]: Spot, [bx, bz]: Spot, x: number, z: number) => {
   const [dx, dz] = [bx - ax, bz - az]
   const t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))
@@ -29,11 +48,11 @@ export function drawHeights(size: number, plan: Plan, bags: readonly Bag[]): She
   const made = sheet(size)
   const { data } = made
   const level = (high: number) => Math.round(clamp(high / TALL) * 255)
-  for (const { line } of plan.shores) over(made, line, 0, (x, z, at) => { if (inside(line, x, z)) data[at] = data[at + 2] = level(plan.ground(x, z)) })
+  for (const { line } of plan.shores) fill(made, line, (x, z, at) => { data[at] = data[at + 2] = level(plan.ground(x, z)) })
   const cell = SPAN / size
   for (const bag of bags) {
     for (const shade of bag.shades) {
-      if ('edge' in shade) over(made, shade.edge, 0, (x, z, at) => { if (inside(shade.edge, x, z)) data[at] = Math.max(data[at], level(shade.high)) })
+      if ('edge' in shade) fill(made, shade.edge, (_x, _z, at) => { data[at] = Math.max(data[at], level(shade.high)) })
       else over(made, [shade.at], shade.reach, (x, z, at) => {
         const far = Math.hypot(x - shade.at[0], z - shade.at[1]) / Math.max(shade.reach, cell)
         if (far < 1) data[at] = Math.max(data[at], level(shade.high * (1 - 0.35 * far * far)))

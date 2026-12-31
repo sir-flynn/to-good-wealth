@@ -1,0 +1,76 @@
+import { describe, expect, it } from 'vitest'
+import { CHARACTERS } from '../describe'
+import { inside, type Spot } from '../kit/sums'
+import { ON_LINE, ON_PLOT } from '../works'
+import { RANKS } from '../weights'
+import { readPlan, type PlanFile } from './file'
+import { planFor, planNamed, plansOf } from './index'
+import type { Lot, Plan } from './plan'
+
+const files = import.meta.glob<PlanFile>('./*-*.json', { eager: true, import: 'default' })
+const plans = Object.entries(files).map(([path, file]) => [path.slice(2, -5), readPlan(file)] as const)
+
+/** The corners of a lot in the town's metres, front left first. */
+const corners = ({ at: [x, z], turn, wide, deep }: Pick<Lot, 'at' | 'turn' | 'wide' | 'deep'>): Spot[] => {
+  const [c, s] = [Math.cos(turn), Math.sin(turn)]
+  return [[-wide / 2, 0], [wide / 2, 0], [wide / 2, -deep], [-wide / 2, -deep]].map(([u, v]) => [x + u * c + v * s, z + v * c - u * s])
+}
+const area = (shape: readonly Spot[]) => Math.abs(shape.reduce((sum, [x, z], i) => { const [u, v] = shape[(i + 1) % shape.length]; return sum + x * v - u * z }, 0)) / 2
+/** Whether two oblongs cross, by the lines that part them. `slack` metres may be shared. */
+const crossing = (a: readonly Spot[], b: readonly Spot[], slack: number) => [a, b].every((shape) => [0, 1].every((i) => {
+  const [[ax, az], [bx, bz]] = [shape[i], shape[i + 1]]
+  const long = Math.hypot(bx - ax, bz - az)
+  const reach = (other: readonly Spot[]) => other.map(([x, z]) => (x * (bx - ax) + z * (bz - az)) / long)
+  const [p, q] = [reach(a), reach(b)]
+  return Math.min(Math.max(...p), Math.max(...q)) - Math.max(Math.min(...p), Math.min(...q)) > slack
+}))
+const works = (plan: Plan) => Object.entries(plan.works).filter(([name]) => Object.hasOwn(ON_PLOT, name)).map(([, work]) => ({ ...work, at: work.line[0] }))
+const lots = (plan: Plan) => [...plan.blocks, ...plan.folk.map(({ lot }) => lot), plan.home, plan.office, plan.landmark, ...plan.old, ...works(plan)]
+
+it('has two plans for each of the six kinds of town', () => {
+  for (const character of CHARACTERS) expect(plansOf(character)).toEqual([`${character}-1`, `${character}-2`])
+})
+
+it('finds a plan for each number a town may have, and the same one every time', async () => {
+  for (const character of CHARACTERS) for (let plan = 0; plan < 16; plan++) expect((await planFor({ character, plan })).character).toBe(character)
+  expect(await planFor({ character: 'hill', plan: 3 })).toBe(await planNamed('hill-2'))
+})
+
+describe.each(plans)('%s', (name, plan) => {
+  it('has twelve blocks, a home, a landmark, two or three old houses, a quay and a flag', () => {
+    expect(name).toBe(`${plan.character}-${name.split('-')[1]}`)
+    expect(plan.blocks).toHaveLength(12)
+    expect(plan.old.length).toBeGreaterThanOrEqual(2)
+    // a fishing town has a beach, and every other a built quay
+    expect(plan.shores.some(({ stone }) => stone.includes(true))).toBe(plan.character !== 'fishing')
+    expect(plan.lamps.length).toBeGreaterThan(12)
+    expect(plan.trees.length).toBeGreaterThan(40)
+  })
+  it('keeps to its island, ten units by seven and a bit', () => {
+    for (const { line } of plan.shores) for (const [x, z] of line) expect(Math.hypot(x / 62, z / 47)).toBeLessThan(1.25)
+  })
+  it('stands every plot on dry land', () => {
+    for (const lot of lots(plan)) for (const [x, z] of corners(lot)) expect(plan.shores.some(({ line }) => [[0, 0], [0.6, 0], [-0.6, 0], [0, 0.6], [0, -0.6]].some(([u, v]) => inside(line, x + u, z + v))), `${x.toFixed(1)}, ${z.toFixed(1)}`).toBe(true)
+  })
+  it('puts no plot over another', () => {
+    const all = lots(plan).map(corners)
+    all.forEach((a, i) => all.slice(i + 1).forEach((b, j) => expect(crossing(a, b, 0.6), `${i} and ${i + 1 + j}`).toBe(false)))
+  })
+  it('leaves nearly half of the island open', () => {
+    const land = plan.shores.reduce((sum, { line }) => sum + area(line), 0)
+    expect(lots(plan).reduce((sum, { wide, deep }) => sum + wide * deep, 0) / land).toBeLessThan(0.55)
+  })
+  it('has room for every public work its kind of town may build, and a drawing of each', () => {
+    for (const work of Object.keys(plan.works)) expect(Object.hasOwn(ON_PLOT, work) || Object.hasOwn(ON_LINE, work), work).toBe(true)
+  })
+  it('gives the ground a height everywhere, over the water ashore', () => {
+    for (const { at: [x, z] } of [...plan.lamps, ...plan.trees]) expect(plan.ground(x, z)).toBeGreaterThan(0.3)
+    expect(Number.isFinite(plan.ground(500, -500))).toBe(true)
+  })
+  it('keeps its boats afloat', () => {
+    for (const { at: [x, z] } of plan.boats) expect(plan.shores.some(({ line }) => inside(line, x, z))).toBe(false)
+  })
+  it('adds to itself as the town grows, and says when', () => {
+    for (const { from } of [...plan.streets, ...plan.lamps, ...plan.boats, ...plan.folk]) expect(RANKS).toContain(from)
+  })
+})

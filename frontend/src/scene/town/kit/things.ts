@@ -15,6 +15,10 @@ export function person(bag: Bag, x: number, z: number, coat: string, turn = 0, y
   if (!bag.shows(0.75 * tall)) return
   const skin = plain(['#c99a80', '#8a5a48', '#e0b59c'][Math.floor(Math.abs(x * 7 + z * 3)) % 3])
   const cloth = plain(coat)
+  if (bag.least > 0.45) return bag.at(x, y, z, turn, () => { // from far off, a coat and a head
+    bag.lathe(0, 0, [[0.16, 0], [0.25, 1.25], [0.05, 1.5]], cloth, 5)
+    bag.blob([0, 1.63, 0], [0.16, 0.18, 0.16], skin, undefined, 0, 0)
+  }, tall)
   bag.at(x, y, z, turn, () => {
     bag.lathe(0, 0, [[0.1, 0], [0.19, 0.08], [0.17, 0.82]], plain('#3d3048'), 6)
     bag.lathe(0, 0, [[0.2, 0.75], [0.24, 0.95], [0.25, 1.3], [0.1, 1.46], [0.07, 1.52]], cloth, 7)
@@ -160,11 +164,12 @@ export function flagpole(bag: Bag, x: number, y: number, z: number, tall: number
 /** A line of small flags or lamps, hanging a little between two points. */
 export function strung(bag: Bag, a: Point, b: Point, what: 'lamps' | 'bunting', hex = '#d3435a') {
   const long = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2])
-  const n = Math.max(3, Math.round(long / 0.8))
+  const far = bag.least > 0.45 // fewer and larger lamps, so that a lit street still reads as one
+  const n = Math.max(3, Math.round(long / (what === 'lamps' && far ? 4 : 0.8)))
   const at = (t: number): Point => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - Math.sin(t * Math.PI) * long * 0.07, a[2] + (b[2] - a[2]) * t]
   for (let i = 0; i <= n; i++) {
     const [x, y, z] = at(i / n)
-    if (what === 'lamps') bag.blob([x, y, z], [0.09, 0.11, 0.09], bulb(3.2, '#ffcf94'), undefined, 0, 0)
+    if (what === 'lamps') bag.blob([x, y, z], far ? [0.14, 0.14, 0.14] : [0.09, 0.11, 0.09], bulb(3.2, '#ffcf94'), undefined, 0, 0)
     else if (i < n && bag.shows(0.5)) {
       const [u, , w] = at((i + 0.7) / n)
       bag.triangle([x, y, z], [(x + u) / 2, y - 0.42, (z + w) / 2], [u, y, w], ink(K.cloth, [hex, '#efe4e2', '#d9a058'][i % 3], 0, 0.1))
