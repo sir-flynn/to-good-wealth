@@ -1,6 +1,7 @@
 // Makes a place's own pack: the shape of the ground, what stands and grows on it, and its streets, in metres about the place.
 import { lieOf, onMap } from '../../../src/world/maps/where.ts'
 import { packSite } from '../pack.mjs'
+import { treesOf, withoutHouses } from './estates.mjs'
 import { KIND } from './cover.mjs'
 import { reader } from './fields.mjs'
 import { saltIn, shoreOn } from './grade.mjs'
@@ -108,14 +109,15 @@ const KINDS = [['holy', /church|cathedral|chapel|mosque|temple|monastery|shrine/
 const kindOf = (building) => KINDS.find(([, fits]) => fits.test(building))?.[0] ?? 'other'
 const ROOFS = ['flat', 'gabled', 'hipped', 'pyramidal', 'dome', 'onion', 'skillion', 'mansard', 'round']
 
-/** `homes` are private homes about here: nothing is told of them or of their neighbours. */
-export function makeSite(site, { maps, layers, surveys, osm, crowns, homes = [] }) {
+/** `homes` are private homes about here: nothing is told of them or of their neighbours. Of the `estates` only what withoutHouses lets through is. */
+export function makeSite(site, { maps, layers, surveys, osm, crowns, homes = [], estates = [] }) {
   const { id, lat, lng, look, width } = site
   const about = { lat, lng, turn: 0 }
   const ground = groundAbout(site, layers)
   const datum = round(ground.height(0, 0))
   const near = homesAbout(about, homes)
-  const found = osm && withoutHomes(sortOut(osm, about), near)
+  const kept = osm && withoutHouses(osm, estates)
+  const found = kept && withoutHomes(sortOut(kept, about), near)
   const within = (line, reach, from = 0) => {
     for (let i = from; i < line.length; i += 2) if (Math.hypot(line[i], line[i + 1]) < reach) return true
     return false
@@ -194,7 +196,7 @@ export function makeSite(site, { maps, layers, surveys, osm, crowns, homes = [] 
     })
     const clear = (x, z) => !boxes.some(([west, east, north, south, ring, yards]) => x > west && x < east && z > north && z < south && [[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2]].some(([a, b]) => inside(ring, x + a, z + b)) && !yards.some((yard) => inside(yard, x, z)))
       && !hushed(near, x, z)
-    const trees = crownsIn(crowns, { clear })
+    const trees = crownsIn(treesOf(crowns, about, { size: 2 * CROWNS, step: 1, sites: estates, osm: kept, lines: found.lines }), { clear })
     layersOut.canopy = {
       sources: ['canopy-height', 'openstreetmap', ...surveys],
       data: { trees: base64(trees.flatMap(([x, z, tall, wide]) => [x * 10, z * 10, (ground.height(x, z) - datum) * 20, tall * 20, wide * 50, 50].map(Math.round)), Int16Array) },

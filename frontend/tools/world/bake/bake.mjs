@@ -18,9 +18,10 @@ import { extractFile } from '../extract.mjs'
 import { APPROVED } from '../sources.mjs'
 import { named, writeArchive } from '../pack.mjs'
 import { offered } from './osm.mjs'
+import { plotFaults, withoutHouses } from './estates.mjs'
 import { creditFaults, pinFaults } from './faults.mjs'
 import { gather, outlinedFor } from './gather.mjs'
-import { clearOf } from './homes.mjs'
+import { clearOf, isBare } from './homes.mjs'
 import { listFaults, mapsFor, pins, readHidden, readSites, writeSites } from './list.mjs'
 import { planMaps } from './plan.mjs'
 import { shelfIn, spotOf } from './shelf.mjs'
@@ -32,7 +33,8 @@ const { positionals: [what, ...ids], values } = parseArgs({
   options: { to: { type: 'string' }, also: { type: 'string' }, hidden: { type: 'string' }, standing: { type: 'string' }, name: { type: 'string' }, instead: { type: 'string' }, 'no-hidden-list': { type: 'boolean' }, again: { type: 'boolean' }, dry: { type: 'boolean' } },
 })
 const list = readSites()
-const homes = list.sites.filter(({ home }) => home)
+const homes = list.sites.filter(isBare)
+const estates = list.sites.filter(({ estate }) => estate)
 const hidden = orStop(() => readHidden(values.hidden))
 const chosen = ids.length ? ids.map((id) => list.sites.find((site) => site.id === id) ?? stop(`There is no "${id}" in sites.json`)) : list.sites
 
@@ -174,7 +176,7 @@ async function makeAll() {
     if (!values.again && ['fine', 'light'].every((detail) => isStill(shelf.find(`${id}-${detail}`), { half, lat, lng, turn }))) continue
     await each(id, async () => {
       const from = await gather(map, { shelf, sites: nearest(map), picture: map.picture, still: true })
-      const { files, faults } = await make(map, { from, up: map.within ? upFor(map) : null, homes, cloudy: map.cloudy, mend: map.mend })
+      const { files, faults } = await make(map, { from, up: map.within ? upFor(map) : null, homes, estates, cloudy: map.cloudy, mend: map.mend })
       if (faults.length) throw new Error(faults.join('; '))
       return Object.values(files).map((file) => `${Math.round(shelf.finish(file).bytes / 1000)} KB`).join(' and ')
     })
@@ -193,9 +195,11 @@ async function makeAll() {
         layers.push({ map, height: await work.numbers('height', Float32Array), cover: await work.numbers('cover', Uint8Array) })
         for (const survey of await work.words('surveys')) surveys.add(survey)
       }
-      const osm = site.home ? null : await shelf.of(six[5].id, outlinedFor(six[5], nearest(six[5])), still).words('osm')
-      const crowns = site.home ? null : await shelf.of(site.id, spotOf(site), still).numbers('crowns', Uint8Array)
-      const { bytes } = shelf.finish(makeSite(site, { maps, layers, surveys: [...surveys].sort(), osm, crowns, homes }))
+      const osm = isBare(site) ? null : await shelf.of(six[5].id, outlinedFor(six[5], nearest(six[5])), still).words('osm')
+      const crowns = isBare(site) ? null : await shelf.of(site.id, spotOf(site), still).numbers('crowns', Uint8Array)
+      const misplaced = osm ? plotFaults(site, osm) : []
+      if (misplaced.length) throw new Error(misplaced.join('; '))
+      const { bytes } = shelf.finish(makeSite(site, { maps, layers, surveys: [...surveys].sort(), osm, crowns, homes, estates }))
       return `a pack of ${Math.round(bytes / 1000)} KB`
     })
   }
@@ -225,7 +229,7 @@ async function archive() {
   // beside the maps, as its licence asks, all that was taken from OpenStreetMap for each nearest one and the places on it, less what they leave out near a private home
   for (const map of own.filter(({ level, plain: bare }) => level === 6 && !bare)) {
     const from = await shelf.of(map.id, outlinedFor(map, nearest(map)), { still: true }).words('osm')
-    files.push(extractFile(map.id.replace(/-6$/, ''), offered(from), [map.id, ...chosen.filter(({ on }) => on === map.id).map(({ id }) => id)], clearOf(homes)))
+    files.push(extractFile(map.id.replace(/-6$/, ''), offered(withoutHouses(from, estates)), [map.id, ...chosen.filter(({ on }) => on === map.id).map(({ id }) => id)], clearOf(homes)))
   }
   const extracts = [...new Set(chosen.flatMap(({ extract }) => extract ?? []))].sort().map((region) => cameFrom(region, shelf))
   const known = readLock().sources // those keep the day on which they were read

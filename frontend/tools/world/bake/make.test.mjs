@@ -106,6 +106,28 @@ test('bakes the six maps of a place and its own pack, each as the page can read 
   expect(creditFaults(site)).toEqual([])
 }, 120_000)
 
+test('makes the very same map and place of an estate whether or not it knows of the houses on it', async () => {
+  const manor = { id: 'manor', ...PLACE, look: 0, width: 60, home: true, estate: [{ lat: PLACE.lat, lng: PLACE.lng, metres: 1000 }] }
+  const about = { shelf, tiles: tileShelf({ folder: shelf.tiles, ask: server.ask }), ask: server.ask, size: SIZE }
+  const from = await gather(nearest, { ...about, sites: [SITE], still: true })
+  const street = { id: 'way/70', tags: { highway: 'residential' }, line: [[-900, 200], [900, 200]].map(([x, up]) => toEarth(PLACE, x, up)) }
+  const beyond = outline('way/71', 20, 1300)
+  const houses = [outline('way/72', 12, 300), { ...outline('way/73', 40, 340), tags: { leisure: 'garden' } }, { ...outline('way/74', 6, 380), tags: { leisure: 'swimming_pool' } }]
+  const layers = [{ map: nearest, height: from.height, cover: from.cover }, ...await Promise.all(six.slice(0, 5).reverse().slice(0, 2).map(async (map) => {
+    const kept = shelf.of(map.id, spotOf(map), { still: true })
+    return { map, height: await kept.numbers('height', Float32Array), cover: await kept.numbers('cover', Uint8Array) }
+  }))]
+  const made = async (things, estates) => {
+    const osm = { things }
+    const { files } = await make(nearest, { from: { ...from, colour: from.colour.slice(), height: from.height.slice(), osm }, up: readFileSync(shelf.find('isle-5-fine')), size: SIZE, estates })
+    return [files.fine, files.light, makeSite(manor, { maps: six.map(({ id }) => id), layers, surveys: ['heights-usgs'], osm, crowns: null, estates })].map((file) => Buffer.from(file).toString('base64'))
+  }
+  const known = await made([street, beyond, ...houses], [manor])
+  expect(known).toEqual(await made([street, beyond], [manor]))
+  const told = await made([street, beyond, ...houses], [])
+  for (const [i, file] of told.entries()) expect(file).not.toBe(known[i])
+}, 60_000)
+
 test('gathers the trees of a place that is added to a map made long before', async () => {
   const [lat, lng] = toEarth(PLACE, 700, 0)
   const second = { ...SITE, id: 'isle-inn-2', lat, lng }
