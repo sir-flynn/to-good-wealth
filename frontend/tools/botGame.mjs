@@ -185,10 +185,10 @@ async function sitAt(browser, screen) {
 const pressOn = (screen, person, name) => (SCREENS[screen].keyboard ? pressByKeyboard(person, name) : button(person, name).first().tap())
 
 /**
- * From the first page to the lobby with one press, which must be enough for the sound. What decides what to play comes in a file of its own,
- * and is held back until after the press, as it is on a slow line: the press must be heard without it.
+ * One press must be enough for the sound, however early it comes. What decides what to play is in a file of its own, and is held back here
+ * until after the press, as it is on a slow line. There are no pictures of this, as WebKit may not take one while a file is held back.
  */
-async function begin(ada, url, screen, picture) {
+async function pressEarly(ada, url, screen) {
   const { page } = ada
   let letThrough
   let held = 0
@@ -198,29 +198,23 @@ async function begin(ada, url, screen, picture) {
     await pressed
     await route.continue()
   })
-  await page.goto(url, { waitUntil: 'commit' }) // WebKit does not call a page loaded while a file of it is held back
-  await page.getByLabel('Your name').waitFor()
-  await page.locator('canvas').waitFor()
-  await picture('welcome')
-  await checkPage(ada, 'The first page')
-  assert.equal(await page.evaluate(() => window.desks.length), 0, 'Sound was begun before anybody pressed anything')
+  await page.goto(url, { waitUntil: 'commit' }) // the page has not finished loading while a file is held back
   await page.getByLabel('Your name').fill('Ada')
   await pressOn(screen, ada, 'Create a game')
   await until(() => ada.state?.phase === 'lobby', 'the lobby')
   assert(held, 'The file that the sound waits for has another name now')
   letThrough()
   await hearItStart(page)
-  await page.unroute(SOUND_FILE)
 }
 
-/** Begins again and again, several side by side, as what goes wrong once in twenty is not seen in one game. */
-async function beginOften(browser, openServer, screen) {
+/** Presses early again and again, several side by side, as what goes wrong once in twenty is not seen in one game. */
+async function pressOften(browser, openServer, screen) {
   let begun = 0
   let started = 0
-  const beginOnce = async (which, server) => {
+  const pressOnce = async (which, server) => {
     const ada = await sitAt(browser, screen)
     try {
-      await begin(ada, server.url, screen, (what) => takePicture(ada, `${engine} ${screen} ${what}`))
+      await pressEarly(ada, server.url, screen)
       started++
     } catch (error) {
       console.error(`${engine}, ${screen}, start ${which}: ${error.message}`)
@@ -228,17 +222,17 @@ async function beginOften(browser, openServer, screen) {
       await ada.page.context().close()
     }
   }
-  const keepBeginning = async () => {
+  const keepPressing = async () => {
     while (begun < STARTS) {
       const server = await openServer()
       try {
-        for (let i = 0; i < GAMES_A_SERVER && begun < STARTS; i++) await beginOnce(++begun, server)
+        for (let i = 0; i < GAMES_A_SERVER && begun < STARTS; i++) await pressOnce(++begun, server)
       } finally {
         await server.stop()
       }
     }
   }
-  await Promise.all(Array.from({ length: ABREAST }, keepBeginning))
+  await Promise.all(Array.from({ length: ABREAST }, keepPressing))
   console.log(`${engine}, ${screen}: the sound started ${started} times in ${begun}, ${ABREAST} abreast`)
   assert.equal(started, begun, 'starts with sound')
 }
@@ -246,6 +240,7 @@ async function beginOften(browser, openServer, screen) {
 async function play(browser, server, screen) {
   const { width, height } = SCREENS[screen]
   const line = await lifeline(server)
+  const early = await sitAt(browser, screen)
   const ada = await sitAt(browser, screen)
   const { page, problems } = ada
   page.on('requestfailed', (request) => { if (!breaking) problems.push(`${request.url()} ${request.failure()?.errorText}`) })
@@ -255,7 +250,21 @@ async function play(browser, server, screen) {
   const picture = (what) => takePicture(ada, `${engine} ${screen} ${String(++taken).padStart(2, '0')} ${what}`)
   const press = (name) => pressOn(screen, ada, name)
   try {
-    await begin(ada, line.url, screen, picture)
+    await pressEarly(early, line.url, screen)
+    await button(early, 'Leave').click() // which gives back one of the few games that an address may have open
+    await button(early, 'Create a game').waitFor()
+    await early.page.context().close()
+
+    await page.goto(line.url)
+    await page.getByLabel('Your name').waitFor()
+    await page.locator('canvas').waitFor()
+    await picture('welcome')
+    await checkPage(ada, 'The first page')
+    assert.equal(await page.evaluate(() => window.desks.length), 0, 'Sound was begun before anybody pressed anything')
+    await page.getByLabel('Your name').fill('Ada')
+    await press('Create a game')
+    await until(() => ada.state?.phase === 'lobby', 'the lobby')
+    await hearItStart(page)
     await page.getByText('Unpacking the pieces').waitFor({ state: 'detached' })
     await picture('lobby')
     await checkPage(ada, 'The lobby')
@@ -309,6 +318,7 @@ async function play(browser, server, screen) {
     throw new Error(`${engine}, ${screen}: ${error.message}`, { cause: error })
   } finally {
     line.close()
+    await early.page.context().close().catch((error) => console.error(error.message))
     await page.context().close().catch((error) => console.error(error.message)) // must not hide what went wrong
   }
 }
@@ -326,7 +336,7 @@ try {
   console.log(`In ${engine} ${browser.version()}`)
   let failed = 0
   for (const screen of screens) {
-    await (STARTS ? beginOften(browser, openServer, screen) : play(browser, server.url, screen)).catch((error) => {
+    await (STARTS ? pressOften(browser, openServer, screen) : play(browser, server.url, screen)).catch((error) => {
       failed++
       console.error(error)
     })
