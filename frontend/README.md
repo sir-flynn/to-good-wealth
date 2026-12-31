@@ -66,7 +66,7 @@ anything round. The basic tools under them (boxes, limbs, noise, the palette) ar
   for dreams. The order of command is the reel, a hand on the picture, a question the table waits on, what the player asked for, what happened to
   them, what happened to others. One visit can wait.
 - **`holdJudgement()`** in `src/scene/pace/FrameTimes.ts` keeps Auto and the resolution on Low from judging the machine by something heavy but short.
-- `evening.share` in `src/environment/useEnvironment.ts` takes this player's own sky towards clear dusk. Nothing uses it yet.
+- `evening.share` in `src/environment/useEnvironment.ts` takes this player's own sky towards clear dusk.
 
 ## The world
 
@@ -79,6 +79,7 @@ npm run world -- --from <folder of archives>
 npm run world:trial    # unpacks the invented land in Chromium, from the real server; -- --maps .world for the real maps
 npm run world:guard    # fails if map or survey data has got into git
 npm run world:places   # shows a place that has been built, close to; -- --check tries it at every level, -- --pictures <dir> saves pictures of it
+npm run world:flight   # flies from a real game to a place and home, ten times, on this machine's graphics card; -- --loss, -- --times
 ```
 
 - **A release holds only what has been published.** `.github/scripts/bundle.sh` fetches it afresh and never looks in `.world`.
@@ -93,6 +94,13 @@ npm run world:places   # shows a place that has been built, close to; -- --check
   of its own, leaving the renderer as it was. `detail` says what each level draws, `kit` is what any place is made from, and `light/halo` is the light
   that catches the camera, which no level may change. Which windows are lit and where each tree stands follow from the order in which chance is asked,
   so a change of order changes the place.
+- **`src/world/planet`** is everything between the globe and a place: one sheet of rings about the place, drawn in units of the distance left, so
+  that nothing is ever swapped for something finer. Its shaders are the approved ones. Look at any change beside the approved pictures.
+- **`src/world/journey`** is the way there and back. `path` is the camera, `schedule` the time, `outing` what is drawn where, and `journey` puts them
+  together as an act on the stage. The place stays on one line across the picture and the distance shrinks by the same factor each second.
+- **`src/scene/world`** is the board's side of it. `World.tsx` lends the camera, the globe and the stage, and has them all back however a journey
+  ends. `WorldPanels` is what the page says. Only the player who flies sees it, nothing is sent to the server, and `needed.ts` says when the table
+  calls them back. To add a place, build it in `src/world/places`: it is listed as soon as its maps are in the build.
 - **A new source** is added to `tools/world/sources.mjs` once its terms have been read, and to LICENSE-MAPS.md.
 
 ## Towns
