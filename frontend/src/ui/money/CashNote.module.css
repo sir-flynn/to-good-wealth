@@ -11,9 +11,9 @@
   line-clamp: 2;
 }
 
-/* A phone held sideways needs the line for the card below. */
+/* A phone held sideways needs the line for the card below, unless the amount alone would fill it. */
 @media (max-height: 500px) {
-  .note {
+  .note:not(:nth-child(2)) {
     -webkit-line-clamp: 1;
     line-clamp: 1;
   }

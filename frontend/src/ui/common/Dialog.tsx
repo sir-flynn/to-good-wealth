@@ -1,7 +1,9 @@
 import { useId, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { audio } from '../../audio'
+import { useGame } from '../../net/store'
 import { TurnBar } from '../turn/TurnBar'
 import { IconButton } from './IconButton'
+import { LOST } from './Notices'
 import styles from './Dialog.module.css'
 
 interface Props { title: string; /** With room for columns side by side. */ wide?: boolean; onClose: () => void; children: ReactNode }
@@ -10,6 +12,7 @@ interface Props { title: string; /** With room for columns side by side. */ wide
 export function Dialog({ title, wide, onClose, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
+  const lost = useGame(({ status }) => status === 'reconnecting') // said on the board too, which this covers
 
   // A layout effect closes it while it is still in the page, which is what lets the browser hand focus back.
   useLayoutEffect(() => {
@@ -43,6 +46,7 @@ export function Dialog({ title, wide, onClose, children }: Props) {
           <h2 id={titleId}>{title}</h2>
           <IconButton icon="close" label="Close" onClick={close} />
         </header>
+        {lost && <p role="alert" className={styles.lost}>{LOST}</p>}
         <div className={styles.body}>{children}</div>
         <TurnBar onClose={close} />
       </div>

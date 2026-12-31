@@ -51,9 +51,9 @@ export const isTheirMove = ({ state, id }) => state.phase !== 'over' && (state.p
 
 /**
  * Presses the last button that can be pressed, which always moves the game on, or buys the dream when that is possible. It answers only
- * the `state` that has been looked at: a slow press must not land on what came next, and put it away before anybody has read it.
+ * the `state` that has been looked at: a slow press must not land on what came next, and put it away before anybody has read it. `touch` is for a phone.
  */
-export async function takeTurn(person, state) {
+export async function takeTurn(person, state, { touch } = {}) {
   if (person.state !== state || !isTheirMove(person)) return
   const { page } = person
   const buttons = page.getByRole('region', { name: 'Your move' }).getByRole('button')
@@ -63,5 +63,5 @@ export async function takeTurn(person, state) {
   const target = (await win.count()) ? win : (await news.count()) ? news : state.phase === 'roll' ? buttons.filter({ hasText: /^Roll/ }).first() : buttons.and(page.locator(':not([aria-disabled])')).last()
   const found = await target.elementHandle({ timeout: PRESS_PATIENCE }).catch(() => null)
   if (person.state !== state) return
-  await found?.click({ timeout: PRESS_PATIENCE }).catch(() => {}) // the card may have moved on, and its button with it; look again
+  await found?.[touch ? 'tap' : 'click']({ timeout: PRESS_PATIENCE }).catch(() => {}) // the card may have moved on, and its button with it; look again
 }
