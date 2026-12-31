@@ -5,7 +5,7 @@ import type { Ground } from './kit/land/survey'
 import type { Model } from './kit/parts'
 import type { View } from './kit/view'
 import type { Lit } from './light/light'
-import type { Stood } from './plain/view'
+import type { Stood } from './plain/skyline'
 import type { Front } from '../planet/planet'
 
 /** How far a camera may be moved by hand about what it looks at. Degrees round from the south, degrees up, and metres. */

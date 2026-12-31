@@ -1,9 +1,10 @@
 import { Vector3 } from 'three'
 import type { Site } from '../../maps/site'
 import type { Spot } from '../kit/building/Faces'
-import { type Ground, groundOf, readSurvey, type Survey } from '../kit/land/survey'
+import { groundOf, readSurvey } from '../kit/land/survey'
 import { inside } from './level'
 import { type Building, sortBuildings } from './read'
+import { across, CELL, REACH, skylineOf, type Stood } from './skyline'
 import type { Told } from './told'
 
 /** Degrees from true north that somebody arriving looks towards, and metres across what they see. */
@@ -13,8 +14,8 @@ const RAD = Math.PI / 180
 const LENS = 48
 /** How wide what is seen is for each metre away, in a picture of the usual shape. */
 const WIDE = 2 * Math.tan(LENS * RAD / 2) * 1.5
-/** A camera is carried over whatever stands within this far, on a grid this fine, and keeps this far from walls. */
-const [REACH, CELL, CLEAR] = [330, 5, 5]
+/** A camera keeps this far from walls. */
+const CLEAR = 5
 /** Degrees up, from the lowest that is tried. */
 const [LOWEST, HIGHEST] = [9, 46]
 
@@ -28,9 +29,6 @@ export function apart([x, z]: Spot, outline: readonly Spot[]) {
   })
   return least
 }
-
-/** Points along a side of the grid of roofs. */
-const across = 2 * REACH / CELL + 1
 
 /** How high the roofs stand on that grid, and nothing where there are none. */
 function roofsOf(buildings: readonly Building[]): Float32Array {
@@ -50,22 +48,6 @@ function roofsOf(buildings: readonly Building[]): Float32Array {
   }
   return roofs
 }
-
-/** The height of the ground or of the roof over it, smooth enough to carry a camera across a town. */
-export function skylineOf(ground: Ground, roofs: Float32Array): Ground {
-  const at = (i: number, j: number) => Math.max(roofs[j * across + i], ground(i * CELL - REACH, j * CELL - REACH))
-  return (x, z) => {
-    const [a, b] = [(x + REACH) / CELL, (z + REACH) / CELL]
-    if (!(a >= 0 && b >= 0 && a < across - 1 && b < across - 1)) return ground(x, z)
-    const [i, j] = [Math.floor(a), Math.floor(b)]
-    const [p, q] = [a - i, b - j]
-    return (at(i, j) * (1 - p) + at(i + 1, j) * p) * (1 - q) + (at(i, j + 1) * (1 - p) + at(i + 1, j + 1) * p) * q
-  }
-}
-
-type Three = readonly [x: number, y: number, z: number]
-/** What the page needs to know of it, small and plain enough to be sent from the worker. */
-export interface Stood { eye: Three; at: Three; fov: number; way: Spot; turn: number; front: number; tall: number; width: number; survey: Survey; roofs: Float32Array }
 
 /** Where somebody arrives and what stands there. */
 export function standing(site: Site, told: Told, { look = 0, width = 60 }: Look = {}) {

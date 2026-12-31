@@ -11,10 +11,10 @@ import { Collector, type Frame, type Model } from '../kit/parts'
 import { crown, type Finesse, type Tree } from '../kit/plants/crowns'
 import { chance } from '../kit/random'
 import { shapeOf, values } from '../kit/shape'
-import { AFLOAT, buildOurs } from './ours'
+import { buildOurs } from './ours'
 import { ownBuilding } from './own'
 import { buildTown } from './town'
-import type { Told } from './told'
+import { AFLOAT, type Told } from './told'
 import type { Standing } from './view'
 
 const SEE_THROUGH = ['glassroof', 'window', 'pool']

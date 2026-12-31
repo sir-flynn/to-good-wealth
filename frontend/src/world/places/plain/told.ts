@@ -1,4 +1,7 @@
-import type { OursKind } from './ours'
+/** What we make up where a map has nothing to stand for the place. */
+export type OursKind = 'villa' | 'estate' | 'cabin' | 'yacht' | 'motorboat' | 'sailing' | 'ship' | 'pavilions' | 'camp' | 'jet' | 'barn'
+/** These lie on the water. */
+export const AFLOAT: readonly OursKind[] = ['yacht', 'motorboat', 'sailing', 'ship']
 
 /** What our own drawing of a place needs that no map tells. */
 export interface Told {

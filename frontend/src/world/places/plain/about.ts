@@ -2,10 +2,8 @@ import { Vector3 } from 'three'
 import type { About } from '../about'
 import { groundOf } from '../kit/land/survey'
 import type { View } from '../kit/view'
-import { AFLOAT } from './ours'
-import { FAR, NEAR } from './paint'
-import { TOLD, toldOf } from './told'
-import { skylineOf, type Stood } from './view'
+import { FAR, NEAR, skylineOf, type Stood } from './skyline'
+import { AFLOAT, TOLD, toldOf } from './told'
 
 /** What a player is told of it before going there. */
 export function introduce(id: string): Pick<About, 'name' | 'where' | 'told'> | undefined {

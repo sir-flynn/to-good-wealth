@@ -1,9 +1,8 @@
 import type { Site } from '../../maps/site'
 import { readSurvey } from '../kit/land/survey'
 import { base64, levelled, type Relief } from './level'
-import { AFLOAT, type OursKind } from './ours'
 import { sortBuildings } from './read'
-import { TOLD } from './told'
+import { AFLOAT, type OursKind, TOLD } from './told'
 import { apart, type Look } from './view'
 
 /** Buildings of ours that need level ground, and how far round the spot, for each metre of what is seen. */

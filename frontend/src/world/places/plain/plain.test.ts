@@ -8,8 +8,7 @@ import { aboutOf, introduce } from './about'
 import { madeUp } from './fixtures'
 import { inside, levelled } from './level'
 import { Mass } from './Mass'
-import { AFLOAT, type OursKind } from './ours'
-import { TOLD } from './told'
+import { AFLOAT, type OursKind, TOLD } from './told'
 
 /** As much as the largest packs have: 27,000 corners of houses in Mayfair, and the trees of the rainforest. And as little as the smallest. */
 const LARGEST = madeUp({ houses: 3500, corners: 8, trees: 480, streets: 6740 })

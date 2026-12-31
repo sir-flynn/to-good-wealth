@@ -1,13 +1,9 @@
 import type { Site } from '../../maps/site'
 import { PAINTS, type Pen, type Square } from '../kit/land/plan'
 import { chance } from '../kit/random'
-import type { OursKind } from './ours'
-import type { Told } from './told'
+import { NEAR } from './skyline'
+import type { OursKind, Told } from './told'
 import type { Standing } from './view'
-
-/** The painting nearest the place, and the wider one. The camera ends in the first and looks out over the second. */
-export const NEAR: Square = { x: -160, z: -160, span: 320 }
-export const FAR: Square = { x: -1050, z: -1050, span: 2100 }
 
 /** What each kind of ground is painted with, and how much of the picture from the air it leaves to be seen. */
 const LAND: readonly (readonly [kind: string, colour: string, cover: number])[] = [

@@ -4,11 +4,7 @@ import { GLAZING, type Opening, wall } from '../kit/building/Walls'
 import type { Lamp } from '../kit/lamps'
 import type { Ground } from '../kit/land/survey'
 import type { Random } from '../kit/random'
-
-/** What we make up where a map has nothing to stand for the place. */
-export type OursKind = 'villa' | 'estate' | 'cabin' | 'yacht' | 'motorboat' | 'sailing' | 'ship' | 'pavilions' | 'camp' | 'jet' | 'barn'
-/** These lie on the water. */
-export const AFLOAT: readonly OursKind[] = ['yacht', 'motorboat', 'sailing', 'ship']
+import type { OursKind } from './told'
 
 const [HONEY, PALE, TIMBER, DARK, SLATE, THATCH] = ['#cbb08a', '#e2d3b6', '#94694a', '#4d3a2c', '#5d5a59', '#8d7350']
 const rect = (u0: number, v0: number, u1: number, v1: number): Spot[] => [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]

@@ -4,7 +4,7 @@ import type { PlaceDetail } from '../detail'
 import { paintPlan, type Pen, type Square } from '../kit/land/plan'
 import { buffersOf, type Model } from '../kit/parts'
 import { drawLeaves, SHEET } from '../kit/plants/leafSheet'
-import type { Stood } from '../plain/view'
+import type { Stood } from '../plain/skyline'
 import { arrange } from './arrange'
 
 export interface Dots { width: number; height: number; dots: Uint8Array<ArrayBuffer> }
