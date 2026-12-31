@@ -140,6 +140,9 @@ it('keeps courtyards open, and both parts of a lake that is in two', () => {
   const { buildings, water } = sortOut({ things: [{ id: 'relation/1', tags: { building: 'hotel' }, rings }, { id: 'relation/2', tags: { natural: 'water' }, rings }] }, about)
   expect(buildings.map(({ yards }) => yards.length)).toEqual([0, 1])
   expect(water.map(({ length }) => length)).toEqual([1, 2])
+  const touching = ringOf(20, [80, 0]) // of its corners, two are on the edge of the wood that it is in
+  const { areas } = sortOut({ things: [{ id: 'relation/3', tags: { natural: 'wood' }, rings: [{ role: 'outer', ring: ringOf(100) }, { role: 'inner', ring: [touching[1], touching[2], touching[3], touching[0], touching[1]] }] }] }, about)
+  expect(areas.wood.map(({ length }) => length)).toEqual([2])
 })
 
 it('tells of the clearings of a wood by themselves, each with the wood that it is in', () => {
@@ -236,6 +239,14 @@ it('raises a wood, and not the trees of a street', () => {
   const [wood, street] = [height[80 * SIZE + 50], height[80 * SIZE + 200]]
   expect(cover[80 * SIZE + 200]).toBe(KIND.trees)
   expect([wood > 25, street]).toEqual([true, 20])
+  // no two dots a few apart are more alike than others, or a wood would be ruled with lines
+  const likeness = []
+  for (let down = 0; down < 6; down++) for (let across = -6; across <= 6; across++) if (Math.hypot(down, across) > 3) {
+    let sum = 0
+    for (let y = 40; y < 200; y++) for (let x = 20; x < 80; x++) sum += Math.abs(height[y * SIZE + x] - height[(y + down) * SIZE + x + across])
+    likeness.push(sum)
+  }
+  expect(Math.min(...likeness)).toBeGreaterThan(Math.max(...likeness) * 0.8)
 })
 
 it('keeps a desert the colour of sand and a wood green', () => {

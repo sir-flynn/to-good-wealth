@@ -16,9 +16,9 @@ import { reliefOf } from './relief.mjs'
 import { sharp } from './sharp.mjs'
 import { TILES } from './tiles.mjs'
 
-const GREY = { water: 60, lights: 60 }
-/** How much quality each picture gives up at a time. The slopes first, as a survey of a city is mostly its roofs. */
-const TIGHTER = { colour: 3, water: 0, lights: 5, relief: 5 }
+const GREY = { water: 60, lights: 35 }
+/** How much quality each picture gives up at a time, if a file is too large even so. */
+const TIGHTER = { colour: 3, water: 0, lights: 3, relief: 2 }
 const TIGHTEST = 8
 
 /** Reads a finished map at the dots of the one within it. */
@@ -39,10 +39,11 @@ async function around(file, map, size) {
   return { colour: (x, y, k) => from(c, x, y, k), water: (x, y) => from(w, x, y, 0) / 255, lamp: (x, y) => from(l, x, y, 0) / 255 }
 }
 
-/** `homes` are the private homes that stand on this map, and `estates` the places on an estate that is drawn with care. Gives back the two files, and what is wrong with what they were made from. */
-export async function make(map, { from, up, homes = [], estates = [], cloudy, mend, size = SIZE }) {
+/**
+ * Everything a map shows, before any of it is squeezed: light, water, lamps and metres for each dot. `homes` are the private homes that stand on it, and `estates` the
+ * places on an estate that is drawn with care. */
+export async function draw(map, { from, up, homes = [], estates = [], cloudy, mend, size = SIZE }) {
   const { id, level, half } = map
-  const { steep, step, quality } = LEVELS[level]
   const { colour, height, cover, lights, osm, canopy } = from
   if (mend) mendClouds({ colour, cover, size })
   const near = homesAbout(map, homes)
@@ -71,12 +72,20 @@ export async function make(map, { from, up, homes = [], estates = [], cloudy, me
     await drawClosest({ size, half, ...graded, height, found, canopy: trees, homes: near, estates: quiet })
   }
   spareLamps(graded.lamp, size, level)
+  return { ...graded, height, credits, faults }
+}
+
+/** Gives back the two files of a map, and what is wrong with what they were made from. */
+export async function make(map, { size = SIZE, ...options }) {
+  const { id, level, half } = map
+  const { steep, step, quality } = LEVELS[level]
+  const { out, water, lamp, height, credits, faults } = await draw(map, { size, ...options })
   const { land, span, picture: relief } = reliefOf(height, size, step, size / 4)
   const wide = level === 1 ? size : size / 2
   const pictures = {
-    colour: [picture(graded.out), size, 3, quality.colour],
-    water: [greys(smaller(graded.water, size, wide)), wide, 1, GREY.water],
-    lights: [greys(smaller(graded.lamp, size, size / 2)), size / 2, 1, GREY.lights],
+    colour: [picture(out), size, 3, quality.colour],
+    water: [greys(smaller(water, size, wide)), wide, 1, GREY.water],
+    lights: [greys(smaller(lamp, size, size / 2)), size / 2, 1, GREY.lights],
     relief: [relief, size, 1, quality.relief],
   }
   const files = {}
@@ -96,7 +105,7 @@ export async function make(map, { from, up, homes = [], estates = [], cloudy, me
 async function squeeze(dots, across, channels, quality, half) {
   const whole = sharp(Buffer.from(dots.buffer, dots.byteOffset, dots.byteLength), { raw: { width: across, height: across, channels } })
   const sized = half ? whole.resize(across / 2, null, { kernel: 'lanczos3' }) : whole
-  const made = await (channels === 1 ? sized.toColourspace('b-w') : sized).webp({ quality, effort: 5, smartSubsample: channels === 3 }).toBuffer()
+  const made = await (channels === 1 ? sized.toColourspace('b-w') : sized).webp({ quality, effort: 6, smartSubsample: channels === 3 }).toBuffer()
   return made
 }
 

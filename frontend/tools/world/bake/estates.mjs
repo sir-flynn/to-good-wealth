@@ -10,7 +10,7 @@ const POND = 1500
 /** Square metres of the smallest heath or meadow that is drawn, and of the smallest thing that is cut out of one: a smaller may be somebody's plot. */
 const OPEN = 20_000
 /** This many courts, each within so many metres of the next, are a club's. Fewer may be a garden's. */
-const CLUB = { courts: 5, apart: 60 }
+const CLUB = { courts: 5, apart: 80 }
 
 const STREET = /^((motorway|trunk|primary|secondary|tertiary)(_link)?|unclassified|residential|living_street)$/
 

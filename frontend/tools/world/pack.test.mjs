@@ -3,7 +3,7 @@ import { describe as describeFile, inflate, open, pictureSize, readHeights } fro
 import { joinLayers } from '../../src/world/maps/site.ts'
 import { mapFile, picture, siteFile } from './fixtures.mjs'
 import { layersOf } from './gleneagles.mjs'
-import { packHeights, packSite } from './pack.mjs'
+import { packHeights, packMap, packSite } from './pack.mjs'
 
 /** Lowest and middle ground, ridge, eaves, and 0 for a height that is not a guess. */
 const MEASURED = [-1, 0, 8.25, 4.5, 0]
@@ -21,6 +21,25 @@ it('gives back the heights that were packed, below the sea as well as above it',
   const metres = Float32Array.from({ length: 12 }, (_, i) => [-400, 0, 3.5, 8848][i % 4] + i * 0.5)
   const { grid: [width, height], step, content } = packHeights(metres, [4, 3], 0.5)
   expect([...readHeights(await inflate(content, 24), { width, height, step })]).toEqual([...metres])
+})
+
+it('gives back folded heights too, the least and the greatest there can be among them, and packs rough country smaller', async () => {
+  const [width, height] = [64, 48]
+  const rough = Float32Array.from({ length: width * height }, (_, i) => 100 + ((i * 7919) % 23) - 11)
+  const wild = Float32Array.from(rough, (value, i) => (i % 50 === 0 ? [-32768, 32767][(i / 50) % 2] : -value))
+  for (const metres of [rough, wild]) {
+    const { step, folded, content } = packHeights(metres, [width, height], 1, { folded: true })
+    expect([...readHeights(await inflate(content, metres.length * 2), { width, height, step, folded })]).toEqual([...metres])
+  }
+  const [plain, less] = [false, true].map((folded) => packHeights(rough, [width, height], 1, { folded }).content.length)
+  expect(less).toBeLessThan(plain * 0.9)
+})
+
+it('tells a page that cannot read folded heights that the file is of another version', () => {
+  const land = packHeights(new Float32Array(16).fill(100), [4, 4], 0.5, { folded: true })
+  const file = packMap({ id: 'isle-1', detail: 'fine', level: 1, half: 1000, lat: 1, lng: 2, turn: 0, steep: 5, span: 4, sources: ['invented'], pictures: Object.fromEntries(['colour', 'water', 'lights', 'relief'].map((name) => [name, picture(64, 64)])), land })
+  expect(open(file).told).toMatchObject({ version: 2, parts: [{}, {}, {}, {}, { name: 'land', folded: true }] })
+  expect(() => open(retold(file, (told) => ({ ...told, version: 1 })))).toThrow('another version')
 })
 
 it('opens a map and finds every part of it', () => {
