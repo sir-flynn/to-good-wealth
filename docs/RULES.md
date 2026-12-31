@@ -548,7 +548,18 @@ Quorrow, are invented, and which is which is drawn each time. There are three st
 - Hidden from clients until the news: whether the sign is strong, and what the draw will be. `most` says the most that any of the answers could cost, which leaves out saying nothing.
 - **The microphone**: whoever has signed may be asked by the press what they make of the country's new rule. See In the public eye.
 
-FIGURES
+**How it plays**, between bots with the running start: 1,200 normal games for each size, 800 short and 400 long.
+
+| | A row in | Rows met by each player | What signing comes to, in best paydays | Length of the game |
+|---|---|---|---|---|
+| Short, with 2, 4 and 6 players | 82, 93, 95% of games | 0.57, 0.39, 0.33 | +3, -1, -8% | -0.5, +0.7, +0.1% |
+| Normal, with 2, 3, 4 and 6 | 93, 96, 98, 98% | 0.96, 0.79, 0.73, 0.65 | -8, +1, +1, +4% | -0.4, +0.6, +0.4, +0.2% |
+| Long, with 2, 4 and 6 | 99, 100, 100% | 1.42, 1.19, 1.07 | -6, +3, +10% | +0.1, +1.2, +0.3% |
+
+- The last lap cuts short at most 3 rows in 100. Every game ended.
+- In 2,400 normal games with two players, always signing wins as often as never signing, to within 1 game in 100. Reading the words right three times in four saves 12% of a best payday a row against always taking the sure answer, and always saying nothing costs the most of all.
+- The microphone comes in 6 to 8% of normal games, in under 1% of short ones and in 14 to 30% of long ones.
+- `go test -tags balance ./internal/game -run 'TestHowOftenOther|TestWaysOfAnswering' -v` measures it, with the same settings as the race.
 
 ## Fifteen minutes
 In about one game in four, one player suddenly becomes famous, for making a gas bill readable. In code it is a `craze`.
