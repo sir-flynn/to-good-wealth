@@ -2,11 +2,9 @@
 // SMOKE_BROWSER picks the browser, SMOKE_SCREENS some of the screens, SMOKE_PICTURES a folder for pictures of what was seen, and SMOKE_FULL=1
 // plays every round of a short game, in place of one that starts at the way out of The Grind.
 import assert from 'node:assert/strict'
-import { mkdirSync } from 'node:fs'
-import { join } from 'node:path'
 import { chosenBrowser, launch } from './browsers.mjs'
 import { lifeline } from './lifeline.mjs'
-import { button, isTheirMove, see, sitDown, takeTurn } from './player.mjs'
+import { button, isTheirMove, PRESS_PATIENCE, see, sitDown, takePicture, takeTurn, tellWhatWasSeen } from './player.mjs'
 import { buildPage, startServer, until, workFolder } from './serve.mjs'
 
 const FULL = process.env.SMOKE_FULL === '1'
@@ -17,7 +15,6 @@ const SCREENS = {
   sideways: { width: 844, height: 390 },
 }
 const SHEETS = [['Money', /Money and loans|^£/], ['Shares', /Stock market/], ['Passport', /^Passport/], ['Settings', 'Settings'], ['Help', 'How to play']]
-const pictures = process.env.SMOKE_PICTURES
 const engine = chosenBrowser()
 
 /** Notes when the page first makes a sound desk, and whether anybody had pressed anything by then. */
@@ -100,6 +97,13 @@ async function pressByKeyboard({ page }, name) {
   throw new Error(`Tab never reached “${name}”`)
 }
 
+/** The dice wait for an answer to a case, which is on a sheet of its own. */
+async function answerCase({ page }) {
+  if (!(await page.getByText('Before you roll, you have a case to answer:').count())) return
+  await page.getByRole('region', { name: 'Your move' }).getByRole('listitem').getByRole('button').first().click({ timeout: PRESS_PATIENCE }).catch(() => {})
+  await page.getByRole('dialog').getByRole('button').and(page.locator(':not([aria-disabled])')).last().click({ timeout: PRESS_PATIENCE }).catch(() => {})
+}
+
 async function play(browser, server, screen) {
   const { width, height, keyboard, moves } = SCREENS[screen]
   const phone = !keyboard
@@ -116,9 +120,7 @@ async function play(browser, server, screen) {
   page.on('response', (response) => { if (response.status() >= 400) problems.push(`${response.url()} ${response.status()}`) })
   let cutOff = false
   let taken = 0
-  const picture = async (what) => {
-    if (pictures) await page.screenshot({ path: join(pictures, `${engine}-${screen}-${String(++taken).padStart(2, '0')}-${what.replace(/\W+/g, '-')}.png`), timeout: 60_000 })
-  }
+  const picture = (what) => takePicture(ada, `${engine} ${screen} ${String(++taken).padStart(2, '0')} ${what}`)
   const press = (name) => (keyboard ? pressByKeyboard(ada, name) : button(ada, name).first().tap())
   try {
     await page.goto(line.url)
@@ -164,6 +166,7 @@ async function play(browser, server, screen) {
         await picture(`card ${kind}`)
         await checkPage(ada, `The card ${kind}`)
       }
+      await answerCase(ada)
       await takeTurn(ada, state)
     }, 'the end of the game', GAME_PATIENCE)
     await see(ada, 'The last day')
@@ -175,9 +178,8 @@ async function play(browser, server, screen) {
     assert.deepEqual(problems, [], 'the console')
     console.log(`${engine}, ${screen}, ${width} by ${height}: played to the podium in ${ada.state.race.round} rounds, with ${[...kinds].join(', ')}`)
   } catch (error) {
-    await picture('failed').catch(() => {})
-    const words = await page.locator('body').innerText({ timeout: 5000 }).catch(() => 'nothing')
-    throw new Error(`${engine}, ${screen}: ${error.message}\nIt showed: ${words}\nThe console: ${problems.join('\n')}`, { cause: error })
+    await tellWhatWasSeen(`${engine} ${screen}`)
+    throw new Error(`${engine}, ${screen}: ${error.message}`, { cause: error })
   } finally {
     await page.context().close()
     line.close()
@@ -188,7 +190,6 @@ const work = workFolder('tgw-bots-')
 let server
 let browser
 try {
-  if (pictures) mkdirSync(pictures, { recursive: true })
   const screens = process.env.SMOKE_SCREENS?.split(',') ?? Object.keys(SCREENS)
   for (const screen of screens) assert(Object.hasOwn(SCREENS, screen), `SMOKE_SCREENS has ${screen}, and may have ${Object.keys(SCREENS).join(', ')}`)
   server = await startServer({ page: buildPage(work.path), work: work.path, tags: FULL ? '' : 'smoke' })

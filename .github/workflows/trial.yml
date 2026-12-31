@@ -1,0 +1,62 @@
+name: Try browsers
+
+on:
+  push:
+    branches: [life/other-browsers]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: trial-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  play:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+        part: [people, laptop, upright, sideways]
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      SMOKE_BROWSER: ${{ matrix.browser }}
+      SMOKE_PICTURES: ${{ github.workspace }}/pictures
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: backend/go.mod
+          cache: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps "$SMOKE_BROWSER"
+      - run: npm run smoke
+        if: matrix.part == 'people'
+      - run: npm run smoke:bots
+        if: matrix.part != 'people'
+        env:
+          SMOKE_SCREENS: ${{ matrix.part }}
+      - run: npm run smoke:bots
+        if: ${{ !cancelled() && matrix.part != 'people' }}
+        env:
+          SMOKE_SCREENS: ${{ matrix.part }}
+          SMOKE_FULL: '1'
+          SMOKE_PICTURES: ${{ github.workspace }}/pictures/full
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: pictures-${{ matrix.browser }}-${{ matrix.part }}
+          path: pictures
+          retention-days: 3
+          if-no-files-found: ignore

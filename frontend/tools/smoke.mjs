@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { chosenBrowser, launch } from './browsers.mjs'
-import { button, isTheirMove, PRESS_PATIENCE, see, sitDown, takeTurn } from './player.mjs'
+import { button, isTheirMove, PRESS_PATIENCE, see, sitDown, takeTurn, tellWhatWasSeen } from './player.mjs'
 import { buildPage, frontend, startServer, until, workFolder } from './serve.mjs'
 
 const GAME_PATIENCE = 240_000 // a whole game or the whole reel, drawn without a graphics card, on a machine that may be busy
@@ -40,14 +40,15 @@ async function checkQuestion({ page, state: { card } }) {
   }
   for (const [width, height, where] of [[1366, 650, 'a small laptop'], [667, 375, 'a small phone on its side']]) {
     await page.setViewportSize({ width, height })
+    let parts
     await until(async () => {
-      const parts = await Promise.all([
+      parts = await Promise.all([
         move, move.getByText(card.body), answer(card.publicity.answers[0]), answer(card.publicity.answers.at(-1)),
       ].map(ends))
       if (!parts.every(Boolean)) return false
       const [panel, story, first, last] = parts
       return panel.top <= story.top && story.bottom <= first.top && last.bottom <= panel.bottom
-    }, `the whole of “${card.title}” to show on ${where}`)
+    }, `the whole of “${card.title}” to show on ${where}`).catch((error) => { throw new Error(`${error.message}: ${JSON.stringify(parts)}`) })
   }
   await page.setViewportSize(usual)
 }
@@ -246,17 +247,20 @@ async function play(browser, url) {
   for (const { name, problems } of [ada, bea]) assert.deepEqual(problems, [], `${name}'s console`)
 }
 
+const name = chosenBrowser()
 let server
 let browser
 try {
   execFileSync('node', ['tools/licences.mjs', '--check'], { cwd: frontend, stdio: 'inherit' })
   server = await startServer({ page: buildPage(work.path), work: work.path, tags: 'smoke' })
-  const name = chosenBrowser()
   browser = await launch(name)
   console.log(`In ${name} ${browser.version()}`)
   await watchReel(browser, server.url)
   await play(browser, server.url)
   console.log('The whole journey works.')
+} catch (error) {
+  await tellWhatWasSeen(name)
+  throw error
 } finally {
   await browser?.close()
   await server?.stop()
