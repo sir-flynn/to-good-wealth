@@ -51,7 +51,7 @@ export interface Dream {
   name: string
   location: string
   blurb: string
-  /** Roughly what it costs in the real world, to own or, if `yearly`, for each year. For show: `price` is what wins. */
+  /** An invented worth, to own or, if `yearly`, for each year. For show: `price` is what wins. */
   value: number
   yearly?: boolean
   price: number

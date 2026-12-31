@@ -29,7 +29,7 @@ type Dream struct {
 	Name     string  `json:"name"`
 	Location string  `json:"location"`
 	Blurb    string  `json:"blurb"`
-	Value    int     `json:"value"`            // what it costs in the real world, for show; Price is what wins
+	Value    int     `json:"value"`            // an invented worth, for show; Price is what wins
 	Yearly   bool    `json:"yearly,omitempty"` // Value is for each year, not to own it
 	Price    int     `json:"price"`
 	Stamps   int     `json:"stamps"`
