@@ -354,30 +354,30 @@ it pays (`pays`). A share below is of the owner's best payday, rounded down to �
 | 001 Vegas Modest | 5% every payday. |
 | 882 Starbonne | On the 3rd and 6th payday, a buyer who pays 20% over the odds. If you own nothing they could buy, 20% of a payday instead. |
 | Aqualot | Costs 4% every payday. Brings 45% on the 2nd and the 6th. |
-| Invisible House | Two press questions answered with “Nobody is in”, for nothing. |
-| The equestrian estate | Costs 1% every payday, with a 25% chance of +1 to your name. |
+| Invisible House | Two press questions answered with “Nobody is in”, for nothing. On the 2nd payday, +2 to your name. |
+| The equestrian estate | Costs 1% every payday, with a 20% chance of +1 to your name. |
 | Finca Cortesin | 7% every payday, except while the wide world has its trouble. On the 2nd a guest asks for you: help for 10%, or your share is halved from then on. |
-| Grandvenor House | You are trusted, whatever your name. One overrun or court award is halved. On the 3rd payday, +1 to your name. |
-| Queensdown House | 3.5% every payday. On the 5th your horse runs: an even chance of 30%, or nothing. |
-| The young founders school | On the 3rd payday, a big deal of up to £1,500,000 with no snag, 10% under the usual price. |
+| Grandvenor House | You are trusted, whatever your name. One overrun or court award is halved. On the 6th payday, +1 to your name. |
+| Queensdown House | 4% every payday. On the 3rd your horse runs: an even chance of 30% and +2 to your name, or nothing. |
+| The young founders school | On the 2nd payday, a big deal of up to £1,500,000 with no snag, 15% under the usual price. |
 | The race crew | Work on a property or a hotel costs 10% less and never overruns. On the 3rd payday, an even chance of +1 to your name. |
 | A fortnight at the festival | On the 3rd payday, an even chance of +3 to your name. If not, 20% of a payday. |
-| The cabin on the lake | Your first problem costs 40% less. |
+| The cabin on the lake | Your first problem costs 60% less. |
 | The park with your name on it | +1 to your name on the 3rd payday, and another on the 6th. |
-| Mayor of somewhere | Every big deal comes surveyed. On the 2nd payday a letter about bins: 10% and +1 to your name, or -1. On the 5th, +1 to your name. |
+| Mayor of somewhere | Every big deal comes surveyed. On the 2nd payday a letter about bins: 5% and +1 to your name, or -1. On the 3rd, +1 to your name. |
 | Raise the roof | Two repairs or snags mended for nothing. On the 3rd payday the roofers may come unasked, to mend the worst thing you own or do up the best. If there is nothing, they sing, for +1 to your name. |
 | A winter in the Alps | After the 2nd and 5th payday, you choose how many dice to roll. |
-| Dinner at the top table | Two questions with a wrong answer crossed out. |
-| The research centre | +3 to your name on the 6th payday. If the game ends first, +1 instead. |
+| Dinner at the top table | Two questions with a wrong answer crossed out. On the 2nd payday, +2 to your name. |
+| The research centre | +2 to your name on the 6th payday. If the game ends first, +1 instead. |
 | Seven wonders, one trip | +1 to your name with each of the next three new places you see. After the 2nd and 5th payday, somewhere new to go. |
 | Ocean watch | 3.5% every payday, and you are always ready for trouble in the wide world. |
 | A year with your own jet | Costs 4% every payday. After the 2nd and 6th, you choose how many dice to roll. |
 | The great golf tour | Sellers haggle with you whatever your name, and the least they will take is 8% lower. On the 3rd payday, a big deal of up to £4,000,000 with no snag. |
-| The children's library | A loss of 4 or more is halved, once from the start and once from the 4th payday. On the 2nd, +1 to your name. |
-| Two months on the island | The first loss to your name never happens, and old mistakes make nothing worse. On the 3rd payday, +1 to your name. |
+| The children's library | A loss of 4 or more is halved, once from the start and once from the 4th payday. On the 2nd, +2 to your name. |
+| Two months on the island | The first loss to your name never happens, and old mistakes make nothing worse. On the 2nd payday a postcard costs you 1 from your name. |
 | Business without borders | 25% on the 3rd payday, and again on the 6th. |
 | A summer on the Med | A new stamp and +1 to your name on the 3rd payday, and again on the 6th. |
-| The city farm | 2.5% every payday. On the 4th, +1 to your name. |
+| The city farm | 3% every payday. On the 3rd, +2 to your name. |
 | The photo safari | 20% for each of the next three new places you see. After the 2nd and 5th payday, somewhere new to go. |
 | The forest you saved | The press, family news and problems never take your name more than 5 below where it stood that day. On the 3rd payday, +1. |
 | The box at the stadium | Seats to give as presents, for nothing. The first two add 1 each to your name. |

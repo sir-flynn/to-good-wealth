@@ -36,7 +36,7 @@ func TestWhatADreamAsks(t *testing.T) {
 	}{
 		{"finca-cortesin", favourDo, 33_000, 0, 23_000, favourDo}, {"finca-cortesin", favourLeave, 0, 0, 11_500, favourLeave},
 		{"finca-cortesin", -1, 0, 0, 11_500, favourLeave}, // saying nothing
-		{"town-hall", favourDo, 33_000, 1, 0, favourDo}, {"town-hall", favourLeave, 0, -1, 0, favourLeave}, {"town-hall", -1, 0, -1, 0, favourLeave},
+		{"town-hall", favourDo, 16_500, 1, 0, favourDo}, {"town-hall", favourLeave, 0, -1, 0, favourLeave}, {"town-hall", -1, 0, -1, 0, favourLeave},
 	} {
 		g, p := dreamOwner(t, 2, tc.dream)
 		card := called(t, g, p, 2)
@@ -83,11 +83,11 @@ func TestABuyerWhoPaysAFifthMore(t *testing.T) {
 
 func TestADealFromAFriendHasNoSnag(t *testing.T) {
 	for _, tc := range []struct {
-		dream string
-		under int
-	}{{"young-founders", 10}, {"fairway-tour", 0}} {
+		dream      string
+		under, day int
+	}{{"young-founders", 15, 2}, {"fairway-tour", 0, 3}} {
 		g, p := dreamOwner(t, 2, tc.dream)
-		card := called(t, g, p, 3)
+		card := called(t, g, p, tc.day)
 		i := slices.IndexFunc(content().goodDeals, func(d bigDeal) bool { return d.Title == card.Title })
 		usual := content().goodDeals[i]
 		equal(t, "price", card.Price, tens(usual.Price*(100-tc.under)/100))

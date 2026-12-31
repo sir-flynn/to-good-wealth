@@ -152,7 +152,7 @@ func TestADreamHelpsWithProblems(t *testing.T) {
 		first, then int // percent of the usual price
 		says        bool
 	}{
-		{"lake-cabin", 40, 60, 100, true}, {"lake-cabin", 70, 60, 85, true},
+		{"lake-cabin", 40, 40, 100, true}, {"lake-cabin", 70, 40, 85, true},
 		{"grandvenor-house", 20, 85, 85, true}, {"grandvenor-house", 70, 85, 85, false}, {"namesake-park", 40, 100, 100, false},
 	} {
 		g, p := dreamOwner(t, 2, tc.dream)
