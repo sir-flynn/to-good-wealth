@@ -1,8 +1,8 @@
 import { Group, Mesh } from 'three'
-import type { Preset } from '../../settings/quality'
-import { createSolidMaterial } from '../materials/solid'
-import { modelGeometry } from '../sculpt/model'
-import { buildPlinth } from './load/plinth'
+import type { Preset } from '../../../settings/quality'
+import { createSolidMaterial } from '../../materials/solid'
+import { modelGeometry } from '../../sculpt/model'
+import { buildPlinth } from './plinth'
 
 /**
  * Stands in for the dreams while shaders are prepared: they are fetched later, and one is drawn in more detail once it is looked at, for

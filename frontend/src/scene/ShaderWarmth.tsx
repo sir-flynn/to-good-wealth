@@ -1,7 +1,7 @@
 import { useThree } from '@react-three/fiber'
 import { useLayoutEffect } from 'react'
 import { Mesh, type Object3D, Texture, type WebGLRenderer } from 'three'
-import { dreamStandIn } from '../models/dreams/standIn'
+import { dreamStandIn } from '../models/dreams/load/standIn'
 import { useQuality } from '../settings/quality'
 import { useSettings } from '../settings/store'
 import { compileFor, elsewhere, nextTask } from './compile'
