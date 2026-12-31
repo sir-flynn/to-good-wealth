@@ -350,15 +350,17 @@ async function trial(openServer) {
   const count = {}
   const one = async (key, own, url, screen, which) => {
     count[key] ??= { good: 0, bad: 0 }
+    const line = await lifeline(url)
     const ada = await sitAt(own, screen)
     try {
-      await begin(ada, url, screen, (what) => takePicture(ada, `${engine} ${screen} ${what}`))
+      await begin(ada, line.url, screen, (what) => takePicture(ada, `${engine} ${screen} ${what}`))
       if (++count[key].good <= 2) console.log(`${key} GOOD ${(await ada.page.evaluate(() => [...(window.soundStory?.() ?? []), ...(window.players ?? [])])).join(' / ')}`)
     } catch (error) {
       count[key].bad++
       const told = await remedies(ada.page).catch((e) => e.message)
       console.error(`${key} ${which} BAD ${`${error.message} REMEDIES ${told} PLAYERS ${await ada.page.evaluate(() => (window.players ?? []).join(' / ')).catch(() => '')}`.replaceAll('\n', ' / ')}`)
     }
+    line.close()
     await ada.page.context().close()
   }
   const round = async (key, env, screens, { game = false, name = engine } = {}, which = 0) => {
@@ -374,9 +376,9 @@ async function trial(openServer) {
   }
   const often = (lanes, task) => Promise.all(Array.from({ length: lanes }, async (_, lane) => { for (let i = 0; Date.now() < end; i++) await task(`${lane}.${i}`).catch((error) => console.error(`ROUND ${error.message.slice(0, 300)}`)) }))
   const hogs = (many) => Array.from({ length: many }, () => spawn('node', ['-e', 'for (;;) {}']))
-  if (JOB === 'firefox') await often(1, (which) => round('real order', {}, ['upright', 'sideways'], { game: true }, which))
-  if (JOB === 'webkit') await often(2, (which) => round('bare', {}, ['laptop', 'upright', 'upright', 'sideways'], {}, which))
-  if (JOB === 'chromium') await often(1, (which) => round('real order', {}, ['upright', 'sideways'], { game: true }, which))
+  if (JOB === 'firefox') await often(1, (which) => round('real order, by proxy', {}, ['upright', 'sideways'], { game: true }, which))
+  if (JOB === 'webkit') await often(1, (which) => round('bare, by proxy', {}, ['laptop', 'upright', 'upright', 'sideways'], {}, which))
+  if (JOB === 'chromium') await often(1, (which) => round('real order, by proxy', {}, ['upright', 'sideways'], { game: true }, which))
   console.log(`${JOB} TRIAL ${JSON.stringify(count)}`)
 }
 
