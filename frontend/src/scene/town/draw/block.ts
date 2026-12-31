@@ -17,6 +17,7 @@ import { TALLEST, type Rank } from '../weights'
 
 export interface Place { lot: Lot; style: Style; colour: string; rank: Rank }
 
+/** Storeys that neighbours gain, and how much more closely they stand, as the whole town grows. */
 const RISE: Record<Rank, number> = { hamlet: 0, town: 0, city: 1, metropolis: 2 }
 /** Metres of street that a small and a big deal take. A good one takes the whole front. */
 const SHARE = { small: 7.2, big: 9.6, good: 99 }
@@ -88,14 +89,22 @@ export function drawBlock(bag: Bag, block: Block, { lot, style, colour, rank }: 
   const r = dice(block.look)
   const { wide, foot } = lot
   bag.at(lot.at[0], lot.high, lot.at[1], lot.turn, () => {
-    const { weight, buildings } = block
+    const { buildings } = block
+    const rise = RISE[rank]
     level(bag, lot, style)
     // the deepest part of a bent front comes off everything behind it
     const deep = lot.deep - lot.bow
-    if (!weight || !buildings.length) return bag.at(0, 0, -lot.bow, 0, () => GROUNDS[block.ground](bag, { x0: -wide / 2 + 0.2, x1: wide / 2 - 0.2, z0: -deep + 0.2, z1: -0.2, r, style }))
+    if (!block.weight || !buildings.length) {
+      // still open ground, with a few of a city's houses looking over it
+      const end = r.chance(0.5) ? -1 : 1
+      const row = rise ? Math.min(wide * 0.58, style.front * (1 + rise)) : 0
+      if (row) neighbours(bag, r, lot, { style, x0: end < 0 ? -wide / 2 : wide / 2 - row, x1: end < 0 ? -wide / 2 + row : wide / 2, floors: (style.low ? 1 : 2) + rise, deep: 6.6, foot, party: [false, false], shops: 0.3, colour })
+      const own = row ? row + 0.3 : 0
+      return bag.at(0, 0, -lot.bow, 0, () => GROUNDS[block.ground](bag, { x0: -wide / 2 + 0.2 + (end < 0 ? own : 0), x1: wide / 2 - 0.2 - (end > 0 ? own : 0), z0: -deep + 0.2, z1: -0.2, r, style }))
+    }
+    const weight = Math.min(6, block.weight + rise)
 
     const good = buildings[0].deal === 'good'
-    const rise = RISE[rank]
     const back = weight >= 5 && !good && deep > 9.4 ? 3.7 : 0
     const side = weight >= 4 && !good ? 3.4 : 0
     const end = r.chance(0.5) ? -1 : 1
@@ -115,11 +124,11 @@ export function drawBlock(bag: Bag, block: Block, { lot, style, colour, rank }: 
       const party = [filled && weight >= 3 && end > 0 && i === 0, filled && weight >= 3 && end < 0 && i === buildings.length - 1] as const
       const stand: Stand = {
         r: dice(building.look), style, colour, wide: own / size, deep: (deep - back) / size, foot, building, party,
-        taller: Math.min(3, building.level + (weight >= 4 && !good ? 1 : 0) + (weight >= 6 ? 1 : 0) + (rise > 1 && weight >= 5 ? 1 : 0)),
+        taller: Math.min(3, building.level + (weight >= 4 && !good ? 1 : 0) + (block.weight >= 6 ? 1 : 0)),
       }
       onFront(bag, middle, lot, () => {
         const body = drawBuilding(bag, stand, building)
-        if (weight >= 5 && i === 0 && !NO_CROWN.has(building.base) && building.stage < 2) crown(bag, body, dice(building.look + 1), weight >= 6 && body.top + 6 < TALLEST[rank])
+        if (block.weight >= 5 && i === 0 && !NO_CROWN.has(building.base) && building.stage < 2) crown(bag, body, dice(building.look + 1), block.weight >= 6 && body.top + 6 < TALLEST[rank])
         dress(bag, stand, body, building)
       })
       x += own

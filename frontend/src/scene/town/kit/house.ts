@@ -70,14 +70,15 @@ export function house(bag: Bag, o: House, luck: Dice): { eaves: number; top: num
 
   bag.as('walls', () => {
     const face = (side: Side, count: number, skip: number, n: number) => {
-      const up = skip ? ground : 0
+      const up = skip ? ground + (skip - 1) * storey : 0
       const by = { ...wall, info: count && floors > skip ? windowed(side.long / count, storey, id + n * 0.25, windows, floors - skip, dim) : ([0, 0, id, 0] as const) }
       bag.quad(side.at(0, -foot), side.at(side.long, -foot), side.at(side.long, eaves), side.at(0, eaves), by, [[0, -foot - up], [side.long, -foot - up], [side.long, eaves - up], [0, eaves - up]])
     }
     face(sides.front, across, shop ? 1 : 0, 0)
     face(sides.back, Math.max(1, across - (across > 2 ? 1 : 0)), shop ? 1 : 0, 1)
-    face(sides.left, party[0] ? 0 : Math.max(1, Math.round(deep / 3.6)), shop ? 1 : 0, 2)
-    face(sides.right, party[1] ? 0 : Math.max(1, Math.round(deep / 3.6)), shop ? 1 : 0, 3)
+    // a shared wall has windows from the third floor up, where it may stand clear of the house next door
+    face(sides.left, Math.max(1, Math.round(deep / 3.6)), party[0] ? 2 : shop ? 1 : 0, 2)
+    face(sides.right, Math.max(1, Math.round(deep / 3.6)), party[1] ? 2 : shop ? 1 : 0, 3)
     if (o.base) for (const [name, side] of Object.entries(sides)) if (!(name === 'left' && party[0]) && !(name === 'right' && party[1])) slab(bag, side, 0, side.long, -foot, 0.55, 0, 0.1, o.base)
   })
   let top = 0

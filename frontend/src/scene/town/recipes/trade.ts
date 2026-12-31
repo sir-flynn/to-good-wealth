@@ -235,6 +235,10 @@ export const storageHall: Draw = (bag, stand, says) => {
     bag.quad([a - 0.02, high, -back], [a - 0.02, high, 0], [a - 0.02, high + 1.9, 0], [a - 0.02, high + 1.9, -back], ink(K.window, '#cfc4cc', back, 1.9, i * 5, OPENING.workshop + (building.runDown ? 128 : 0)), [[0, 0], [1, 0], [1, 1], [0, 1]])
     for (let y = 0.05; y < high - 2; y += 2.9) for (const u of [0.28, 0.72]) for (const side of [front, rear]) opening(bag, side, (own * (i + u)) / teeth, y, (own / teeth) * 0.36, 2.2, OPENING.shutter, (i + Math.round(u)) % 4 === 0 ? colour : doors[(i * 2 + Math.round(u) + Math.round(y)) % 4], 0.07)
   }
+  for (const x of [-half, half]) {
+    const end = { long: back, at: (s: number, y: number, out = 0) => [x + Math.sign(x) * out, y, x > 0 ? -s : -back + s] as const }
+    for (const s of [0.2, 0.5, 0.8]) opening(bag, end, back * s, high - 2.3, 1.2, 1.3, OPENING.workshop, '#efe4e2', 0.07)
+  }
   slab(bag, front, 0, own, 2.6, 2.85, 0, 0.6, PALE)
   for (let i = 0; i < teeth; i++) { const x = -half + (own * (i + 0.5)) / teeth; bag.box([x - 0.12, x + 0.12], [2.42, 2.58], [0.1, 0.4], bulb(3.2), ''); bag.glow(x, 1, 4, 0.85) }
   sign(bag, front, own / 2, high - 0.72, 3.4, 0.68, says.word ?? 'STORAGE', colour, 0.12)

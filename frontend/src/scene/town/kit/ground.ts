@@ -2,16 +2,16 @@ import { ShapeUtils, Vector2 } from 'three'
 import type { Plan } from '../plans/plan'
 import type { Bag } from './bag'
 import type { Dice } from './dice'
-import { K, ink, plain, type Ink } from './inks'
-import { clamp, inside, mix, noise, smooth, type Spot } from './sums'
+import { K, ink, plain, tint, type Ink } from './inks'
+import { clamp, inside, mix, noise, type Spot } from './sums'
 
 type Rgb = readonly [number, number, number]
 const between = (a: Rgb, b: Rgb, t: number): Rgb => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)]
 
-/** The colour of open ground: greens that wander, and sand by a natural shore. */
+/** The colour of open ground: greens that wander. The sand is kept beside them, and the drawing itself finds where one meets the other, so that a beach has a soft edge however large the squares of land are. */
 export function grass(seed: number, low: Ink, high: Ink, sand: Ink) {
   const n = noise(seed)
-  return (x: number, z: number, y: number): Rgb => between(sand.rgb, between(low.rgb, high.rgb, clamp(0.5 + 0.5 * n(x * 0.045, z * 0.045))), smooth(0.8, 1.7, y + 0.3 * n(x * 0.3, z * 0.3)))
+  return { sand: sand.rgb, green: (x: number, z: number): Rgb => between(low.rgb, high.rgb, clamp(0.5 + 0.5 * n(x * 0.045, z * 0.045))) }
 }
 
 /** The part of a shape that lies in one square. */
@@ -41,7 +41,10 @@ export function layLand(bag: Bag, plan: Plan, { step, colour, stone, rocks }: { 
     const long = Math.hypot(a, 2, b)
     return [-a / long, 2 / long, -b / long]
   }
-  const rgb = (x: number, z: number, y: number, by = 1): Ink => ({ kind: K.ground, rgb: colour(x, z, y).map((v) => v * by) as unknown as Rgb, info: [0, 0, 0, 0] })
+  const rgb = (x: number, z: number, by = 1): Ink => {
+    const [r, g, b] = colour.sand
+    return { kind: K.ground, rgb: colour.green(x, z).map((v) => v * by) as unknown as Rgb, info: [r * by, g * by, b * by, 0] }
+  }
   for (const { line, stone: built } of plan.shores) {
     const known = new Map<string, number>()
     const corner = (x: number, z: number) => {
@@ -49,7 +52,7 @@ export function layLand(bag: Bag, plan: Plan, { step, colour, stone, rocks }: { 
       let at = known.get(key)
       if (at === undefined) {
         const y = plan.ground(x, z)
-        known.set(key, (at = bag.vertex([x, y, z], slope(x, z), [x, z], rgb(x, z, y))))
+        known.set(key, (at = bag.vertex([x, y, z], slope(x, z), [x, z], rgb(x, z))))
       }
       return at
     }
@@ -111,11 +114,15 @@ export function layLand(bag: Bag, plan: Plan, { step, colour, stone, rocks }: { 
         }
       } else {
         const reach = (n: number) => (built[n] ? 0.25 : 1)
-        const bank = [[0, 9], [1.3, 0.22], [3, -0.35], [5.5, -1.4]]
-        for (let m = 0; m < 3; m++) {
-          const spot = (n: number, [out, high]: number[]) => at(n, out * reach(n), Math.min(heights[n], high))
+        // low ground runs down to a beach; high ground breaks off in ledges of rock
+        const steep = Math.max(heights[i], heights[k]) > 1.25
+        const uneven = (n: number, m: number) => (m && steep ? Math.sin(n * 2.3 + m * 4.1) * 0.55 : 0)
+        const bank = steep ? [[0, 9], [0.7, 0.62], [1.5, 0.3], [2.9, 0.04], [5.2, -1.4]] : [[0, 9], [1.8, 0.5], [3.8, 0.06], [6.5, -1.4]]
+        const cliff = ink(K.rock, '#9a8790')
+        for (let m = 0; m < bank.length - 1; m++) {
+          const spot = (n: number, [out, high]: number[]) => at(n, Math.max(0, out + uneven(n, bank.findIndex(([v]) => v === out))) * reach(n), Math.min(heights[n], steep && high < 1 && high > 0 ? Math.max(0.1, heights[n] * high * (1 + uneven(n, out) * 0.2)) : high))
           const [p, q, s, t] = [spot(i, bank[m + 1]), spot(k, bank[m + 1]), spot(k, bank[m]), spot(i, bank[m])]
-          const by = rgb(a[0], a[1], 0.2, [1, 0.8, 0.5][m])
+          const by = steep ? tint(cliff, [1.05, 0.95, 0.85, 0.55][m]) : rgb(a[0], a[1], [1, 0.8, 0.5][m])
           if (round < 0) bag.quad(p, q, s, t, by)
           else bag.quad(q, p, t, s, by)
         }

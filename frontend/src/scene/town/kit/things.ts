@@ -156,7 +156,8 @@ export function flag(bag: Bag, x: number, y: number, z: number, hex: string, wid
   }
 }
 export function flagpole(bag: Bag, x: number, y: number, z: number, tall: number, hex: string, wide = 2.2) {
-  bag.lathe(x, z, [[0.09, 0], [0.05, tall]], plain('#efe4e2'), 5, 0, y)
+  const thick = Math.min(0.24, Math.max(0.09, bag.least * 0.51)) // however far off, a flag has a pole
+  bag.lathe(x, z, [[thick, 0], [thick * 0.6, tall]], plain('#efe4e2'), 5, 0, y)
   bag.blob([x, y + tall + 0.1, z], [0.14, 0.14, 0.14], plain('#d9a058'), undefined, 0, 0)
   flag(bag, x, y + tall - 0.05, z, hex, wide, wide * 0.6)
 }

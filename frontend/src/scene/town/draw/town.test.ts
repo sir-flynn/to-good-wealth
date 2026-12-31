@@ -80,7 +80,16 @@ describe('one block', () => {
     return { ...blocks[0], weight, ground }
   }
   const drawn = (each: Block, least = 0.5) => { const bag = new Bag(least); drawBlock(bag, each, place); return bag }
-  const walls = (bag: Bag) => bag.indices.walls.length
+  /** How much wall there is. A taller house has no more triangles, as its windows are painted. */
+  const walls = ({ indices, positions: p }: Bag) => {
+    let sum = 0
+    for (let i = 0; i < indices.walls.length; i += 3) {
+      const [a, b, c] = [0, 1, 2].map((k) => indices.walls[i + k] * 3)
+      const [u, v] = [b, c].map((n) => [0, 1, 2].map((k) => p[n + k] - p[a + k]))
+      sum += Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) / 2
+    }
+    return sum
+  }
 
   it('is somewhere looked after when nothing stands on it', () => {
     for (const ground of ['orchard', 'meadow', 'allotment', 'boatyard'] as const) expect(drawn(block(0, null, ground)).triangles, ground).toBeGreaterThan(150)

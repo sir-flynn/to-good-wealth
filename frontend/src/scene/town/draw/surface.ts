@@ -50,6 +50,8 @@ else if(${is('paving')}){vec2 z=vQ/vec2(1.1,.8);z.x+=.5*mod(floor(z.y),2.);float
 else if(${is('water')}){float w=n2(vL.xz*2.+uClock*.35)+n2(vL.xz*3.7-uClock*.27);col=mix(vec3(.05,.07,.13),vec3(.62,.5,.62),smoothstep(.7,1.5,w)*.5);tRough=.08;}
 else if(${is('ground')}){ // meadow, lawn, bare earth, flagstones and setts, from the picture of the plan
   vec4 g=textureGrad(uPaint,plan(vL.xz),gx,gy);float near=clamp(1.25-px*2.2,0.,1.);float m=n2(vL.xz*.22),q=n2(vL.xz*1.7),w=n2(vL.xz*7.);
+  // sand by the water, with tufts at its edge, and wet where the sea reaches it
+  if(vD.x>0.){float y=vL.y+1.1*(m-.5)+.5*(q-.5)+.22*(w-.5)*near;float beach=smoothstep(1.55,1.3,y);col=mix(col,vD.xyz*mix(.62,1.,smoothstep(.05,.45,vL.y+.3*(q-.5))),beach);}
   float steep=smoothstep(.8,.55,vNL.y);col*=.72+.36*m+.24*(q-.4)+.2*(w-.5)*near;
   float bloom=step(.93,h2(floor(vL.xz*2.2)))*step(.52,m)*near;col=mix(col,mix(vec3(.75,.7,.62),vec3(.72,.36,.5),step(.5,h1(floor(vL.x*.31)))),bloom*line(length(fract(vL.xz*2.2)-.5),.16,.1));
   vec3 rock=vec3(.4,.33,.36)*(.6+.55*n2(vec2(vL.x+vL.z,vL.y*2.2)*.9)+.2*(w-.5));col=mix(col,rock,steep);

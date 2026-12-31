@@ -423,6 +423,8 @@ export const dockWarehouse: Draw = (bag, stand) => {
     bag.rod([(a + b) / 2, top - 0.5, 1.5], [(a + b) / 2, i === 1 ? 5.4 : 3.8, 1.5], 0.035, 0.035, IRON, 3)
     bag.box([(a + b) / 2 - 0.45, (a + b) / 2 + 0.45], [i === 1 ? 4.6 : 3, i === 1 ? 5.4 : 3.8], [1.05, 1.95], ink(K.boards, i === 1 ? colour : '#b8977a', 0.2), '')
     bag.box([a + 0.6, b - 0.6], [2.75, 2.88], [0, 1.3], PALE, '')
+    const outer = i === 0 ? made.sides.left : i === n - 1 ? made.sides.right : null
+    if (outer) for (let k = 0; k < floors; k++) for (const s of [0.2, 0.5, 0.8]) opening(bag, outer, outer.long * s, k * 3 + 0.8, 0.95, 1.5, OPENING.arched, '#efe4e2', 0.07, i * 9 + k * 3 + s * 7, stand.building.runDown)
     bag.glow((a + b) / 2, 1.4, 5.4, 0.95)
   }
   const front = { long: wide, at: (s: number, y: number, out = 0) => [-wide / 2 + s, y, out] as const }

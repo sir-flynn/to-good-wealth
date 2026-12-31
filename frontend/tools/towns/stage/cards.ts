@@ -18,7 +18,7 @@ const [ACROSS, WIDE, DEEP] = [4, 17, 21]
 /** Where the middle of plot `i` is, in metres. */
 export const plotAt = (i: number): Spot => [((i % ACROSS) - (ACROSS - 1) / 2) * WIDE, (Math.floor(i / ACROSS) - 1) * DEEP]
 
-export function drawCards(names: string[], character: Character, look: number, colour: string, { least, step, heights, paints }: Detail): DrawnTown {
+export function cardBags(names: string[], character: Character, look: number, colour: string, { least, step }: Pick<Detail, 'least' | 'step'>) {
   const shore: Spot[] = [[-48, -42], [48, -42], [48, 40], [-48, 40]]
   const plan: Plan = {
     character, name: 'cards', shores: [{ line: shore, stone: shore.map(() => true) }], ground: () => 1, streets: [], squares: [], lawns: [], blocks: [], folk: [], old: [], works: {}, lamps: [], trees: [], boats: [], piers: [], bridges: [],
@@ -39,6 +39,10 @@ export function drawCards(names: string[], character: Character, look: number, c
     })
     return bag
   })
-  const all = [land, ...bags]
-  return { mesh: weld(all), heights: drawHeights(heights, plan, all), paints: drawPaints(paints, plan, all, () => true), triangles: all.reduce((sum, bag) => sum + bag.triangles, 0) }
+  return { plan, bags: [land, ...bags] }
+}
+
+export function drawCards(names: string[], character: Character, look: number, colour: string, detail: Detail): DrawnTown {
+  const { plan, bags } = cardBags(names, character, look, colour, detail)
+  return { mesh: weld(bags), heights: drawHeights(detail.heights, plan, bags), paints: drawPaints(detail.paints, plan, bags, () => true), triangles: bags.reduce((sum, bag) => sum + bag.triangles, 0) }
 }

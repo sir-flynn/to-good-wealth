@@ -25,6 +25,7 @@ export const garage: Draw = (bag, stand, says) => {
   bag.at(x, 0, 0, 0, () => {
     const { sides, top } = hall(bag, { x0: -half, x1: half, z0: -back, z1: 0, high, wall, roof: ink(K.slate, '#5a5168'), foot, gable: doors < 3 ? 'front' : 'side', pitch: doors < 3 ? 0.7 : 0.45, info: taller ? [half * 2 / Math.max(1, doors), 2.7, r() * 50, OPENING.casement + 16 * Math.min(2, taller)] : undefined })
     if (taller) slab(bag, sides.front, 0, half * 2, 2.62, 2.8, 0, 0.12, PALE)
+    if (!taller) for (const side of [sides.left, sides.right]) for (let s = 1.6; s < back - 1; s += 2.6) opening(bag, side, s, 1.1, 0.9, 0.8, OPENING.casement, '#e6dcd8')
     for (let i = 0; i < doors; i++) {
       const s = 0.2 + each * (i + 0.5)
       opening(bag, sides.front, s, 0.02, each * 0.84, 2.15, OPENING.shutter, colour, 0.07)

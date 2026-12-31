@@ -125,10 +125,11 @@ describe('a house', () => {
       expect(bag.indices.roof.length, form).toBeGreaterThan(0)
     }
   })
-  it('has windows on every wall but the ones it shares, so that no blank wall is ever seen', () => {
-    const windows = (party: readonly [boolean, boolean]) => { const bag = new Bag(0.3); house(bag, plainly({ party, shop: null }), dice(4)); return new Set(bag.kinds.flatMap((_, i) => (bag.infos[i * 4 + 3] >= 16 ? [`${bag.normals[i * 3].toFixed(1)},${bag.normals[i * 3 + 2].toFixed(1)}`] : []))).size }
+  it('has windows on every wall but the low ones it shares, so that no blank wall is ever seen', () => {
+    const windows = (party: readonly [boolean, boolean], floors = 2) => { const bag = new Bag(0.3); house(bag, plainly({ party, floors, shop: null }), dice(4)); return new Set(bag.kinds.flatMap((_, i) => (bag.infos[i * 4 + 3] >= 16 ? [`${bag.normals[i * 3].toFixed(1)},${bag.normals[i * 3 + 2].toFixed(1)}`] : []))).size }
     expect(windows([false, false])).toBe(4)
     expect(windows([true, true])).toBe(2)
+    expect(windows([true, true], 4), 'and high up on a shared one, which may stand clear').toBe(4)
   })
   it('gives a level roof something to look at', () => {
     const bag = new Bag(0.3)

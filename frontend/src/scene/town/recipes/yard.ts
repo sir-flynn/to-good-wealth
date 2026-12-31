@@ -9,6 +9,8 @@ import { hedge, tree } from '../kit/trees'
 import type { Style } from '../styles'
 
 export interface Patch { x0: number; x1: number; z0: number; z1: number; r: Dice; style: Style }
+/** Something with a trunk, whatever grows wild here. */
+const treeOf = (style: Style, r: Dice) => { const kind = r.pick(style.trees); return kind === 'bush' ? 'fruit' : kind }
 const edges = ({ x0, x1, z0, z1 }: Patch) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]] as const
 
 /** A garden with a path, beds, a tree and somewhere to sit. */
@@ -32,7 +34,7 @@ export function garden(bag: Bag, patch: Patch, { open = false }: { open?: boolea
     hedge(bag, a, b, z1 - Math.min(1.7, deep * 0.35), z1 - 0.7, 0.42, r.pick(BLOOMS))
   }
   if (Math.min(wide, deep) > 2) {
-    const kind = r.pick(style.trees)
+    const kind = treeOf(style, r)
     tree(bag, cx + (r() - 0.5) * wide * 0.3, 0, z0 + deep * 0.3, kind, Math.min(r.between(4, 5.6), Math.min(wide, deep) * 1.5), r)
   }
   if (wide > 3.4 && deep > 4) {
@@ -50,7 +52,7 @@ export function court(bag: Bag, patch: Patch) {
   for (const x of [x0 + 0.5, x1 - 0.5]) pot(bag, x, z1 - 0.4, r.pick(BLOOMS), 1.1)
   const [cx, cz] = [(x0 + x1) / 2, (z0 + z1) / 2]
   bag.lathe(cx, cz, [[1, 0], [1, 0.45], [0.86, 0.45], [0, 0.38]], STONE, 10)
-  tree(bag, cx, 0.3, cz, r.pick(style.trees), Math.min(4.6, (x1 - x0) * 1.1), r)
+  tree(bag, cx, 0.3, cz, treeOf(style, r), Math.min(4.6, (x1 - x0) * 1.1), r)
   barrel(bag, x0 + 0.5, z0 + 0.7)
   if (x1 - x0 > 3.6) bench(bag, cx + 1.7, cz, -0.4, 1.4)
 }
@@ -77,7 +79,7 @@ export const GROUNDS: Record<Ground, (bag: Bag, patch: Patch) => void> = {
       if (bag.shows(0.25)) for (const [u, v] of [[-0.18, -0.3], [0.18, -0.3], [-0.18, 0.3], [0.18, 0.3]]) bag.box([x + u - 0.05, x + u + 0.05], [0, 0.4], [z + v - 0.05, z + v + 0.05], plain('#4a3a48'), 'tb')
     }
     for (let i = 0; i < 3; i++) hedge(bag, ...(() => { const [x, z] = [r.between(x0 + 1, x1 - 2.6), r.between(z0 + 1, z1 - 2)]; return [x, x + 1.8, z, z + 0.8] as const })(), 0.22, r.pick(BLOOMS))
-    tree(bag, x0 + 2, 0, z0 + 2, r.pick(style.trees), 5.4, r)
+    tree(bag, x0 + 2, 0, z0 + 2, treeOf(style, r), 5.4, r)
     tree(bag, x1 - 1.8, 0, z0 + 1.7, 'bush', 1.8, r)
     tree(bag, x1 - 4, 0, z0 + 1.2, 'round', 4.4, r)
   },
