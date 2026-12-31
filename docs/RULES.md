@@ -390,7 +390,7 @@ it pays (`pays`). A share below is of the owner's best payday, rounded down to Â
 - **Shelter for a name** covers the press, family news and problems. It never covers tax, the court or a lie that comes out, or cheating would be free. It comes before goodwill.
 - **A wrong answer crossed out** (`publicity.struck`) is the worst there is. It cannot be given, and is never the best answer or the only free one. `publicity.absent` is the extra answer that nobody is in, for the press only. `help` on
   a card says what a dream has done about it.
-- **Cheaper problems do not add up**: of the cabin's 40% and the 15% for a trusted name, the better one counts. Neither does cover: what was paid for is used before the good address is.
+- **Cheaper problems do not add up**: of the cabin's 60% and the 15% for a trusted name, the better one counts. Neither does cover: what was paid for is used before the good address is.
 - What is left to chance is drawn on the day, so there is nothing to find out early.
 - **New places** are stamps from somewhere on the map: a visit, a hotel, a trip or a weekend. A good cause, the bell, a hobby or a turn of fame is no place, and nor is moving to the Isle of Considerable Discretion.
 - **As the game ends**, however it does: if the letter about the research centre has not come by then, its first good result does, for +1 to your name. It is never both.
