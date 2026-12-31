@@ -197,10 +197,12 @@ func TestTheTownSeedGoesWithItsGame(t *testing.T) {
 	equal(t, "in the lobby", g.state.TownSeed, 0)
 }
 
-// Two tables do the same things. At one of them somebody has every secret there is, and nobody else could tell which.
+// Two tables do the same things with the same dice. At one of them somebody has something in every top-level field of Mine, and nobody else
+// could tell which table it is. It covers those fields and no more: not every field inside them, nor what a player has that Mine leaves out.
 func TestNothingSentGivesASecretAway(t *testing.T) {
 	play := func(secrets bool) string {
-		g, p := outThere(t, 3)
+		g, p := allOut(t, dreamTable(t, 3, "mediterranean-summer"))
+		g.beginDream(p)
 		p.Missed = &Missed{Offers: []string{}}
 		if secrets {
 			g.Confide(p.ID, "suit-1", "The builder wrote twice.")
@@ -225,6 +227,23 @@ func TestNothingSentGivesASecretAway(t *testing.T) {
 		g.goOut(p, &Card{Place: &place})
 		g.moveIn(p, &Card{Place: &place, Residency: &Residency{Place: place, Months: []StayMonth{}}})
 		g.endStay(p, stayLeft)
+
+		p.Gifts = []Gift{{ID: "gift-1", FromID: after(g, p).ID, Kind: giftWeekend, Place: &place}}
+		g.keep(p, &p.Gifts[0])
+		g.dreamTakes(p, slices.IndexFunc(p.DreamLife.effects, func(e dreamEffect) bool { return e.Kind == dreamTakes }))
+		p.Residency = &Residency{Place: place, Months: []StayMonth{}, useful: true}
+		for had := len(p.Stamps); p.Residency != nil && len(p.Stamps) == had; {
+			g.monthInHotel(p)
+		}
+		g.endStay(p, stayLeft)
+		outings := 0
+		for _, h := range g.state.Happenings {
+			if h.Kind == saysWentOut {
+				outings++
+			}
+		}
+		equal(t, "out, a weekend, friends and another guest", outings, 4)
+
 		g.addAsset(p, &flat)
 		g.runDown(p, p.holding(g.addAsset(p, &cafe)))
 		p.Pos = spaceOf(g.state.Outer, kindVenture)
