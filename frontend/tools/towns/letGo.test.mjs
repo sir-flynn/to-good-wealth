@@ -26,8 +26,10 @@ it('keeps none of a town on the page once it is on the graphics card, though it 
     while (!handed.step());
     return handed
   })()
-  await new Promise((resolve) => setTimeout(resolve))
-  collect()
+  for (let i = 0; i < 20 && numbers.some((each) => each.deref()); i++) { // what the engine itself still held in one turn it may let go in the next
+    await new Promise((resolve) => setTimeout(resolve))
+    collect()
+  }
   expect(numbers.map((each) => each.deref() === undefined)).toEqual([true, true, true, true])
   expect(standing.step()).toBe(true)
 }, 20_000)

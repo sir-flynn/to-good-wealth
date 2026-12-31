@@ -158,7 +158,7 @@ async function watchReel(browser, url) {
   await button(eve, 'Create a game').click()
   await until(() => eve.state?.phase === 'lobby', 'a lobby after the reel')
   assert.deepEqual(problems, [], "Eve's console")
-  assert.deepEqual(eve.world, [], 'The reel fetched a map')
+  assert.deepEqual([...eve.maps, ...eve.towns], [], 'The reel fetched a map or the towns')
   await page.context().close()
 }
 
@@ -258,9 +258,11 @@ async function play(browser, url) {
   await until(() => other.state.players.length === 2, 'a bot')
   await button(other, 'Start the game').click()
   await other.page.getByRole('region', { name: /move$/ }).waitFor()
-  for (const { name, problems, world } of [ada, bea]) {
+  for (const { name, problems, maps, towns } of [ada, bea]) {
     assert.deepEqual(problems, [], `${name}'s console`)
-    assert.deepEqual(world, [], `${name} fetched a map that nothing asked for`) // once something may, none before the board is drawn
+    assert.deepEqual(maps, [], `${name} fetched a map that nothing asked for`) // once something may, none before the board is drawn
+    // nothing draws towns without a graphics card, but WebKit never says that it has none
+    if (engine !== 'webkit') assert.deepEqual(towns, [], `${name} fetched the towns to draw them without a graphics card`)
   }
 }
 
