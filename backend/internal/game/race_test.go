@@ -14,8 +14,9 @@ type limit struct{ low, high float64 }
 // and everything else is held to its target here, on games that are the same every time.
 //
 // F18 cannot be met while whoever called wins 65% or more: with two players that alone makes 1.9, and with six 9.3. F19 by job is met by
-// little: 1.57 in these games with two players and 1.59 with six, against 1.6, where 20,000 games gave 1.53 and 1.38. A small change of rules
-// may turn it red by luck. Then play more games, and leave the limit where it is.
+// little: 1.57 in these games with two players, against 1.6, where 20,000 games gave 1.53. With six, 3,600 games gave 1.59 and then 1.62, where
+// 20,000 gave 1.38 and 1.41, so twice as many are played now. A small change of
+// rules may turn it red by luck. Then play more games, and leave the limit where it is.
 var neverMet = map[string]map[int]limit{
 	"F18 by seat after whoever called":            {2: {high: 3.8}, 3: {high: 6.2}, 4: {high: 9}, 6: {high: 17}},
 	"F21 first payday outside after second turns": {2: {high: 1.66}, 3: {high: 1.75}, 4: {high: 1.8}, 6: {high: 1.85}},
@@ -23,7 +24,7 @@ var neverMet = map[string]map[int]limit{
 
 // normalRaces is how many games for each size of table. With a third as many, luck alone made fair jobs look unfair now and then: the fewer
 // play in a game, the more games it takes.
-var normalRaces = map[int]int{2: 16_000, 3: 4_800, 4: 4_800, 6: 3_600}
+var normalRaces = map[int]int{2: 16_000, 3: 4_800, 4: 4_800, 6: 7_200}
 
 // TestANormalRace is a short version of TestTheRace, which plays every length, with and without the running start. TestEveryOtherRace has the rest.
 func TestANormalRace(t *testing.T) {
