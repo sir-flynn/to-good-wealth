@@ -39,7 +39,7 @@ test('the last screen tells how it went, whoever won and whoever has left', () =
 
 test('the points for it are named', () => {
   const named = sourcesOf(score('bea', 'Bea', { freedom: 10, lasting: 5, total: 15 })).map(({ name, points }) => `${name} ${points}`)
-  expect(named).toEqual(['Freedom 10', 'Left to everybody 5'])
+  expect(named).toEqual(['Freedom 10', 'Built for everybody 5'])
 })
 
 test('somebody who said nothing is promised no points for a name on the day they leave The Grind', () => {

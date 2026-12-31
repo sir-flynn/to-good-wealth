@@ -15,8 +15,9 @@ export const SOURCES: PointSource[] = [
   { id: 'freedom', name: 'Freedom', words: 'leaving The Grind', of: ({ freedom }) => freedom },
   { id: 'dream', name: 'Dream', words: 'the dream', of: ({ dream }) => dream },
   { id: 'comebacks', name: 'Comebacks', words: 'coming back', of: ({ comebacks = 0 }) => comebacks },
-  { id: 'lasting', name: 'Left to everybody', words: 'something left to everybody', of: ({ lasting = 0 }) => lasting },
+  { id: 'lasting', name: 'Built for everybody', words: 'something built for everybody', of: ({ lasting = 0 }) => lasting },
   { id: 'kept', name: 'Business and property', words: 'what they run', of: ({ kept = 0 }) => kept, canFall: true },
+  { id: 'quarters', name: 'Quarters', words: 'the quarters they ran', of: ({ quarters = 0 }) => quarters },
   { id: 'reputation', name: 'Name', words: 'a good name', of: ({ reputation }) => reputation, canFall: true },
 ]
 

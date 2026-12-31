@@ -4,7 +4,7 @@ import { listOf } from './words'
 
 /** What settled it, where one part of the points did. */
 const LEAD: Record<Exclude<Result['decided'], 'shared' | ''>, string> = {
-  freedom: 'Leaving The Grind', dream: 'A dream come true', kept: 'What they run', comebacks: 'Coming back from a loss', lasting: 'What they left behind', reputation: 'A good name', cash: 'A little more cash',
+  freedom: 'Leaving The Grind', dream: 'A dream come true', kept: 'What they run', comebacks: 'Coming back from a loss', lasting: 'What they built for everybody', reputation: 'A good name', quarters: 'The quarters they ran', cash: 'A little more cash',
 }
 
 /** What broke a tie, in the order the server looks at them. */

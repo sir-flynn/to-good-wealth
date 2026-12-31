@@ -14,6 +14,7 @@ export type CardKind =
   | 'favour' // something their dream asks
   | 'row' // a contract with another country, or the trouble that came of it
   | 'repair' | 'casino' | 'car' | 'last' // the last is what becomes of what a player built
+  | 'backing' // which quarter everybody's last money stands behind. It waits for everybody at once
 
 export type PlaceCategory = 'restaurant' | 'hotel' | 'bar' | 'club' | 'harbour' | 'airfield' | 'store' | 'landmark'
 
@@ -132,6 +133,7 @@ export interface Holding {
   class: string // market cards match on this; for shares, the symbol
   name: string
   price: number // purchase price (per share for shares)
+  quarter?: QuarterId // where it stands, in The Good Life. Shares stand nowhere
   paid?: number // for shares brought from The Grind: what they cost in all, since their price is now that of the day they came
   mortgage: number
   cashflow: number // monthly, total for the holding
@@ -332,6 +334,8 @@ export interface Player {
   giving?: GiftOffer[] // what they may send today, and to whom
   /** What came with them, on the turn they arrive. */
   carried?: { paid: number; cleared: number; loans: string[]; tax?: number /* settled on the way in */; car?: string /* how the story of one that ticked ended */; vat?: string /* how it ended for somebody who had not registered */ }
+  /** What their next part of a landmark would take today. `from` is the first round in which they may buy again, while they have to wait. */
+  building?: { cost: number; bought: number; most: number; from?: number }
   lastChoice?: LastChoice
   resting?: boolean // while the table plays on, somebody who did not say yes to that. They are played for
   /** In The Grind, once there is something to say about it. */
@@ -534,6 +538,8 @@ export interface Mine {
   arrival?: string // on arriving in The Good Life, what they brought that nobody else knows about
   sleeping?: Sleeping // a month they could not pay for, and what they did about it
   letters?: number // goes up whenever their letters from the Ministry change. The letters are sent when asked for
+  /** Their last money: what it comes to, what it counts as beside what their things pay and, once they have chosen, the quarter it stands behind. */
+  backing?: { amount: number; strength: number; quarter?: QuarterId }
   reasons?: CashReason[] // why their cash changed while they were away, biggest first, once they are back. At most 3
 }
 
@@ -792,6 +798,8 @@ export interface Card {
   saved?: number
   /** The figures are only the seller's word. */
   sayso?: boolean
+  /** On a big deal: the quarter it would stand in, and the next one round. `buy` says which with its option. */
+  quarters?: QuarterId[]
   /** What was wrong with it. Sent only once it is bought. */
   snag?: string
   /** On a dream too dear today: what `buy` puts down on it. That sets the player's `reserved`, and does not make it `taken`. */
@@ -1031,6 +1039,48 @@ export interface Worth {
   nameFrom: number // the reputation from which a name brings anything
   nameStep: number
   name: number // for each full step above that
+  quarter: number // for each one somebody runs at the final count
+  part: number // of a landmark
+  moneyPer: number // how much of somebody's last money counts as one pound of what their things pay each payday
+}
+
+export type QuarterId = 1 | 2 | 3 | 4
+
+/** What somebody's things in one quarter pay each payday. */
+export interface Strength {
+  playerId: string
+  pays: number // with their money, once the quarter has been opened
+  money?: number // the part of that which their last money added
+}
+
+/** A fourth of the outer ring. Whoever's things there pay the most runs it. */
+export interface Quarter {
+  id: QuarterId
+  name: string
+  runnerId?: string // missing where the first two are level, or nothing there pays
+  strengths: Strength[] // strongest first, and only those above nought
+}
+
+/** A quarter as the final count opened it. */
+export interface Opened {
+  id: QuarterId
+  wasId?: string // who ran it until then
+  runnerId?: string
+  strengths: Strength[]
+  order: string[] // everybody after this one, best first
+}
+
+export type LandmarkId = 'ferry' | 'tram' | 'lookout' | 'workshop'
+
+/** Something the whole table can build. It keeps the names of those who paid, since players leave. */
+export interface Landmark {
+  id: LandmarkId
+  name: string
+  does: string // for everybody, once it is finished
+  parts: { playerId: string; name: string; colour: string }[]
+  of: number
+  open?: boolean // parts of it are for sale
+  done?: number // the turn on which it was finished
 }
 
 /** One length that a table may choose, and what it comes to for as many as are sitting at it. */
@@ -1080,6 +1130,8 @@ export interface Score {
   style?: string
   pays?: number // what those pay each payday
   coming?: number // and what work that has been paid for will add, which the final count takes as done
+  quarters?: number // for those they run, at the final count only
+  inHand?: number // what those would bring today. It is never in the total
 }
 
 /** Something that happened to a player in front of everybody, worth telling once the game is over. */
@@ -1100,7 +1152,7 @@ export interface Placing {
 }
 
 /** Where points come from, by its name in Score. */
-export type Source = 'freedom' | 'dream' | 'kept' | 'lasting' | 'comebacks' | 'reputation'
+export type Source = 'freedom' | 'dream' | 'kept' | 'lasting' | 'comebacks' | 'reputation' | 'quarters'
 
 /** How the game ended. It is kept apart, so that playing on cannot change it. */
 export interface Result {
@@ -1110,6 +1162,7 @@ export interface Result {
   loose: { kind: 'suit' | 'news'; playerId: string; ref?: string; about?: string /* for news */; text: string; change?: number; points?: number /* that a secret cost */; order?: string[] /* after it, if it changed places */ }[]
   places?: Placing[] // in the order of scores
   before?: string[] // the order before any secret came out
+  quarters?: Opened[] // in the order they opened, before any secret came out
   epilogues: Epilogue[] // in the order of the seats, then whoever had left
   carryOn?: Vote
   watching?: string[] // whoever is still being shown the end, which nothing new starts without
@@ -1140,6 +1193,7 @@ export type HappeningKind =
   | 'countdown' | 'last-round' | 'last-day'
   | 'tax-letter' | 'tax-late' | 'tax-paid' | 'tax-named' | 'vat-registered'
   | 'moved-abroad' | 'came-home'
+  | 'quarter-taken' | 'part-bought' | 'landmark-done'
   | 'row-opened' | 'row-signed' | 'row-papers' | 'row-came' | 'row-passed'
 
 /**
@@ -1158,7 +1212,7 @@ export interface Happening {
   amount?: number
   level?: number
   result?: string
-  ref?: string // the case, the gift or the row
+  ref?: string // the case, the gift, the row, the quarter or the landmark
   shot: 1 | 2 | 3 // everybody goes to look, only if the camera is free, no camera
 }
 
@@ -1188,6 +1242,8 @@ export interface GameState {
   closing?: Closing | null // null until the last lap is called
   scores?: Score[] // best first, from the first turn on
   legacy?: Legacy | null // null until somebody has changed the rules
+  quarters?: Quarter[] // all four, while the game is on
+  landmarks?: Landmark[] // all four, in the order they come up for sale
   row?: Row | null // the contract that is open to everybody in The Good Life, or the trouble that came of it. Gone a round after it is over
   world?: World | null // null until the first round after a dream has been bought
   happenings?: Happening[] // newest last, capped at 20. The store's `happened` has those that are new to this page
@@ -1261,7 +1317,8 @@ export interface RowAnswer { label: string; now: number; each?: number; if: numb
 export type GameAction =
   | { type: 'roll'; dice: number }
   | { type: 'choose'; size: 'small' | 'big' }
-  | { type: 'buy'; qty?: number } // accept the card: deal, splurge, visit, giving, venture, dream
+  /** Accept the card: deal, splurge, visit, giving, venture, dream. On a big deal, `option` is which of its `quarters` it is to stand in. */
+  | { type: 'buy'; qty?: number; option?: 0 | 1 }
   | { type: 'sell'; holdingId: string; qty?: number }
   /** The bank lends up to its limit and One Question Loans the rest. If there is a rest, `owed` is what would then be owed to it. */
   | { type: 'borrow'; amount: number; owed?: number }
@@ -1297,6 +1354,8 @@ export type GameAction =
   | { type: 'buyDream' } // once it is reserved, from anywhere
   | { type: 'callTime' } // ask the table to agree on a last few rounds or, for the last person left, go straight to the end
   | { type: 'vote'; option: 0 | 1 } // yes or no to that, whoever's turn it is
+  | { type: 'buildPart'; ref: LandmarkId } // pay for the next part of a landmark, in The Good Life, on your own turn, before rolling
+  | { type: 'backQuarter'; option: QuarterId } // where your last money stands, while the card asks everybody. `done` is saying nothing
   | { type: 'lastChoice'; option: 0 | 1 | 2 } // keep it running, hand it on or give it away
   | { type: 'carryOn'; option: 0 | 1 } // yes or no, once the game is over. While the table plays on, a yes joins in
   | { type: 'watched' } // the finale, or skipped it

@@ -27,8 +27,9 @@ export const MADE: Record<Source, string> = {
   dream: 'Their dream did most for them.',
   kept: 'What they run did most for them.',
   comebacks: 'Getting up again did most for them.',
-  lasting: 'What they gave away did most for them.',
+  lasting: 'What they built for everybody did most for them.',
   reputation: 'A good name did most for them.',
+  quarters: 'The quarters they ran did most for them.',
 }
 
 export const madeWords = (by: Source, mine: boolean) => (mine ? MADE[by].replace('for them', 'for you').replace('Their dream', 'Your dream').replace('they ', 'you ') : MADE[by])

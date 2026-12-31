@@ -3,6 +3,7 @@ import { useGame } from '../net/store'
 import { Reputation } from './fame/Reputation'
 import { HowToPlay } from './help/HowToPlay'
 import { InvestorReports } from './investor/InvestorReports'
+import { LandmarksDialog } from './landmarks/LandmarksDialog'
 import { LettersPanel } from './letter/LettersPanel'
 import { Statement } from './money/Statement'
 import type { PanelName } from './panels'
@@ -34,6 +35,7 @@ export function OpenedPanel({ name, state, me, onClose }: Props) {
     case 'table': return <TableDialog state={state} myId={me.id} onClose={onClose} />
     case 'reputation': return <Reputation state={state} me={me} onClose={onClose} />
     case 'letters': return <LettersPanel me={me} onClose={onClose} />
+    case 'landmarks': return <LandmarksDialog state={state} me={me} onClose={onClose} />
     case 'help': return <HowToPlay onClose={onClose} />
   }
 }
