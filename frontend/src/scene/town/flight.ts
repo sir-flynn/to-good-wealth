@@ -49,11 +49,11 @@ const boxOf = ({ wide, deep, high }: Block, turn: number, base: number): Vec3[] 
   })))
 
 function viewOfBlock(block: Block, angle: Angle, round: number): View {
-  return { azimuth: block.turn + angle.turn + round, elevation: angle.up, centre: block.at.toArray(), nearest: 2.6, points: boxOf(block, block.turn, block.at.y), sink: 0.3 }
+  return { azimuth: block.turn + angle.turn + round, elevation: angle.up, centre: block.at.toArray(), nearest: 2.6, points: boxOf(block, block.turn, block.at.y), sink: 0.15 }
 }
 function viewOfTown({ at, turn, reach, high }: Island, angle: Angle, round: number): View {
   const points = [0, 1, 2, 3].flatMap((i): Vec3[] => { const a = (i * Math.PI) / 2; return [[Math.cos(a) * reach, 0, Math.sin(a) * reach], [Math.cos(a) * reach * 0.5, high, Math.sin(a) * reach * 0.5]] })
-  return { azimuth: turn + angle.turn + round, elevation: angle.up, centre: at.toArray(), nearest: 5, points, sink: 0.4 }
+  return { azimuth: turn + angle.turn + round, elevation: angle.up, centre: at.toArray(), nearest: 5, points, sink: 0.15 }
 }
 
 /** Whether anything in the town stands between the camera and what it looks at, or round the camera itself. */
@@ -99,13 +99,13 @@ export function sightOf(island: Island, block: Block | null, last: number | null
 
 /** `round` and `closer` are what a hand has done to it since, and `above` too. */
 export function poseOf({ view, far }: Sight, { width, height, insets }: Room, { round = 0, above = 0, closer = 1 } = {}): Pose {
-  const seen = view(round)
-  const elevation = MathUtils.clamp(seen.elevation + above, 0.1, 1.4)
+  const { azimuth, elevation, centre: [x, y, z], points, ...rest } = view(round)
+  // what is looked at is the middle of it, and not its feet
+  const lift = Math.max(...points.map(([, high]) => high)) * 0.4
+  const seen: View = { ...rest, azimuth, elevation: MathUtils.clamp(elevation + above, 0.1, 1.4), centre: [x, y + lift, z], points: points.map(([px, py, pz]) => [px, py - lift, pz]) }
   const { distance, shiftX, shiftY } = frame(seen, width, height, insets)
   const target = new Vector3(...seen.centre)
-  // what is looked at is the middle of it, and not its feet
-  target.y += Math.max(...seen.points.map(([, y]) => y)) * 0.4
-  return { position: viewDirection({ azimuth: seen.azimuth, elevation }).multiplyScalar(distance * far * closer).add(target), target, shiftX, shiftY: shiftY * 0.35 }
+  return { position: viewDirection(seen).multiplyScalar(distance * far * closer).add(target), target, shiftX, shiftY }
 }
 
 /** Towards somebody else's town: part of the way round the board, until it and their town are in one picture. A narrow window needs them in line. */

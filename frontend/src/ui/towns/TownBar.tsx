@@ -23,7 +23,7 @@ export function TownBar({ players, myId }: { players: Player[]; myId: string }) 
       )}
       {hint && <p role="status" className={styles.words}>Pinch or scroll to look closer. This is your town.</p>}
       {asked && <Button primary onClick={leaveTown}>Back to the board</Button>}
-      {!whose && (missed
+      {!whose && !hint && (missed
         ? <Button primary onClick={() => visitTown(missed.playerId, missed.block)}>See what has changed</Button>
         : <Button onClick={() => visitTown(myId)}>Your town</Button>)}
     </aside>

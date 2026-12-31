@@ -23,8 +23,8 @@ interface Away {
   closer: number
 }
 
-/** The first visit stops this far on the way home, for this long, to say that one can come back. */
-const [HALF_WAY, PAUSE] = [0.42, 2.6]
+/** The first visit stops early on the way home, with the town still before it, for this long, to say that one can come back. */
+const [HALF_WAY, PAUSE] = [0.3, 2.6]
 const [NEAREST, FURTHEST] = [0.45, 2.2]
 const [LOWEST, HIGHEST] = [-0.35, 0.8]
 
