@@ -17,7 +17,7 @@ export type Piece =
 
 export type Strip = Extract<Piece, { strip: Dots }>
 
-const DOTS_AT_ONCE = 1024 * 1024
+const DOTS_AT_ONCE = 512 * 1024
 
 const read = (pen: Pen, y: number, width: number, height: number): Dots => {
   const { data } = pen.getImageData(0, y, width, height)

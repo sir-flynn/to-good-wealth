@@ -35,7 +35,7 @@ const LIGHT: PlaceDetail = {
 
 /** What each level of quality draws. High and Ultra are as approved, but that High keeps its shadows in a smaller picture. */
 export const DETAILS = {
-  low: { ...LIGHT, crowns: { close: 0, near: 'sketch', far: 'sketch' }, trees: 0.3, movingTrees: 1, ground: 3, shadows: false },
+  low: { ...LIGHT, crowns: { close: 0, near: 'sketch', far: 'sketch' }, trees: 0.21, movingTrees: 1, ground: 3, shadows: false },
   phone: LIGHT,
   medium: { ...WHOLE, movingTrees: 0.5, detailWithin: 650, shadows: 2048 },
   high: { ...WHOLE, shadows: 2048 },

@@ -1,4 +1,4 @@
-import { type Mesh, type Object3D, type Camera, PerspectiveCamera, Scene, type WebGLRenderer } from 'three'
+import { type Mesh, type Object3D, type Camera, InstancedMesh, type Material, PerspectiveCamera, Scene, type WebGLRenderer } from 'three'
 import { LikeScreen } from '../../scene/stage/likeScreen'
 import { breathe as nextPicture } from '../maps/breathe'
 import type { MapEntry } from '../maps/catalogue'
@@ -131,7 +131,9 @@ export async function createPlace(gl: WebGLRenderer, { id, site, entries, maps, 
     await rest()
 
     const finishes = keep(createFinishes(leaves, near, { near: paintings.near.picture, far: paintings.far.picture, nearSquare: about.near, farSquare: about.far, middle: about.paintingMiddle }))
+    await rest()
     const assembled = keep(assemble(model, finishes, about.turn))
+    await rest()
     const halo = keep(createHalo())
     const scene = new Scene()
     scene.name = id
@@ -140,6 +142,8 @@ export async function createPlace(gl: WebGLRenderer, { id, site, entries, maps, 
     scene.add(assembled.group)
     await rest()
     const lights = keep(lightPlace(gl, scene, METRES, about, detail.shadows))
+    await lights.prepare(mood)
+    await rest()
     let light = lights.light(mood)
     finishes.light(light)
     scene.updateMatrixWorld()
@@ -158,16 +162,13 @@ export async function createPlace(gl: WebGLRenderer, { id, site, entries, maps, 
       }
     }
     const drawShadows = () => {
-      if (!detail.shadows) return
       const board = gl.shadowMap.type
       const away = new PerspectiveCamera(1, 1, 0.1, 0.2) // the shadows are all that is wanted, so it looks at nothing
       away.position.y = 1e6
       away.updateMatrixWorld()
-      assembled.thin(0, 1, detail)
       drawn(() => withShadows(gl, board, () => drawAside(away)))
     }
-    await warm({ gl, scene, sky: lights.sky, meshes: assembled.meshes, halo: halo.halo, drawn, drawAside, rest })
-    drawShadows()
+    await warm({ gl, scene, sky: lights.sky, meshes: assembled.meshes, halo: halo.halo, drawn, drawAside, drawShadows: detail.shadows ? drawShadows : null, rest })
     await rest()
     // from the air once, for the plainer shapes
     const above = new PerspectiveCamera(50, 1, 1, 2600)
@@ -202,6 +203,8 @@ export async function createPlace(gl: WebGLRenderer, { id, site, entries, maps, 
       light(next) {
         light = lights.light(next)
         finishes.light(light)
+        if (!detail.shadows) return
+        assembled.thin(0, 1, detail)
         drawShadows()
       },
       dispose,
@@ -220,23 +223,34 @@ interface Warming {
   halo: Object3D
   drawn<T>(work: () => T): T
   drawAside(camera: Camera, what?: Scene): void
+  /** Null where there are none. */
+  drawShadows: (() => void) | null
   rest(): Promise<void>
 }
 
 const bytesOf = ({ geometry }: Mesh) => Object.values(geometry.attributes).reduce((sum, { array }) => sum + array.byteLength, 0)
 
 /** Prepares every shader, and then hands every shape to the card, a few at a time. */
-async function warm({ gl, scene, sky, meshes, halo, drawn, drawAside, rest }: Warming) {
+async function warm({ gl, scene, sky, meshes, halo, drawn, drawAside, drawShadows, rest }: Warming) {
   const camera = new PerspectiveCamera(50, 1, 0.1, 2600)
   const waits: Promise<unknown>[] = []
-  const known = new Set<unknown>()
+  const known = new Set<string>()
+  const others = new Set(gl.info.programs)
   for (const thing of [...meshes, halo as Mesh, ...sky.children as Mesh[]]) {
-    if (known.has(thing.material)) continue
-    known.add(thing.material)
+    // a crowd needs a shader of its own, and another if each of it has its own colour
+    const kind = `${(thing.material as Material).uuid} ${thing instanceof InstancedMesh ? (thing.instanceColor ? 2 : 1) : 0}`
+    if (known.has(kind)) continue
+    known.add(kind)
     waits.push(drawn(() => gl.compileAsync(thing, camera, scene)))
     await rest()
   }
   await Promise.all(waits)
+  // three looks up what each shader takes when it first draws with it, and waits for the card to tell
+  for (const program of [...gl.info.programs ?? []]) {
+    if (others.has(program)) continue
+    await rest()
+    program.getUniforms()
+  }
   await rest()
 
   const all = [...meshes, halo as Mesh]
@@ -256,8 +270,23 @@ async function warm({ gl, scene, sky, meshes, halo, drawn, drawAside, rest }: Wa
     await rest()
   }
   drawn(() => drawAside(camera, sky))
+  await rest()
   all.forEach((thing, i) => {
     thing.visible = were[i]
     thing.frustumCulled = true
   })
+  if (!drawShadows) return
+  // shadows have shaders of their own, which are made as they are drawn: so the first few times with one kind of thing alone
+  const kinds = new Map(meshes.filter(({ castShadow }) => castShadow).map((mesh) => {
+    const { side, uuid, alphaTest } = mesh.material as Material
+    return [`${mesh instanceof InstancedMesh} ${side} ${alphaTest > 0 && uuid}`, mesh]
+  }))
+  const shown = meshes.filter(({ visible }) => visible)
+  for (const mesh of kinds.values()) {
+    for (const other of shown) other.visible = other === mesh
+    drawShadows()
+    await rest()
+  }
+  for (const mesh of shown) mesh.visible = true
+  drawShadows()
 }

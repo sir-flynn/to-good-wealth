@@ -3,7 +3,7 @@ import type { PlaceDetail } from '../detail'
 import { createDome } from './dome'
 import { hazeAt } from './haze'
 import { type Light, type Mood, MOODS } from './moods'
-import { reflectionsOf } from './reflections'
+import { createReflector } from './reflections'
 
 /** A lamp strong enough to light the walls round it: where it hangs, its power, and its reach in metres. */
 export interface Pool { at: readonly [x: number, y: number, z: number]; power: number; reach: number }
@@ -17,6 +17,8 @@ export interface Lit {
 }
 
 const DOME = 20_000
+/** Where no shadows are drawn, sun and sky reach into every corner. They are let down until the whole is as bright as it should be. */
+const WITHOUT_SHADOWS = { sun: 0.7, sky: 0.88 }
 /** The sun stands this far off, for the sake of its shadows. */
 const AWAY = 420
 
@@ -26,6 +28,7 @@ const AWAY = 420
  */
 export function lightPlace(gl: WebGLRenderer, scene: Scene, metres: number, place: Lit, shadows: PlaceDetail['shadows']) {
   const unit = 1 / metres
+  const share = shadows ? { sun: 1, sky: 1 } : WITHOUT_SHADOWS
   const dome = createDome(DOME * unit)
   const sky = new Scene()
   sky.add(dome.hang())
@@ -51,25 +54,28 @@ export function lightPlace(gl: WebGLRenderer, scene: Scene, metres: number, plac
   const fog = new Fog(0)
   scene.fog = fog
   scene.add(dome.hang(), sun, sun.target, above, ...pools.map(({ lamp }) => lamp))
+  const reflector = createReflector(gl)
   const kept = new Map<Mood, WebGLRenderTarget>()
 
   return {
     sky, sun,
+    /** To be waited for before the first light. */
+    prepare: (mood: Mood) => reflector.prepare(MOODS[mood]),
     /** Never in the middle of a journey: it makes the reflections, and the shadows have to be drawn again. */
     light(mood: Mood): Light {
       const light = MOODS[mood]
       dome.light(light)
-      const reflections = kept.get(mood) ?? reflectionsOf(gl, light)
+      const reflections = kept.get(mood) ?? reflector.of(light)
       kept.set(mood, reflections)
       scene.environment = reflections.texture
-      scene.environmentIntensity = light.sky
+      scene.environmentIntensity = light.sky * share.sky
       sun.color.set(light.sun)
-      sun.intensity = light.power
+      sun.intensity = light.power * share.sun
       sun.position.set(...light.from).normalize().multiplyScalar(AWAY).add(middle).multiplyScalar(unit)
       sun.shadow.needsUpdate = true
       above.color.set(light.mid).lerp(new Color('#d9d4c8'), light.pale)
       above.groundColor.set(light.ground)
-      above.intensity = light.sky * 1.1
+      above.intensity = light.sky * share.sky * 1.1
       // there by day too, unlit, so that no material has to be made again when the light changes
       for (const { lamp, full } of pools) lamp.intensity = light.lit * full
       fog.color.set(light.fog)
@@ -82,6 +88,7 @@ export function lightPlace(gl: WebGLRenderer, scene: Scene, metres: number, plac
     },
     dispose() {
       dome.dispose()
+      reflector.dispose()
       sun.dispose()
       for (const { lamp } of pools) lamp.dispose()
       for (const target of kept.values()) target.dispose()

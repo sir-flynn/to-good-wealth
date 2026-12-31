@@ -44,11 +44,19 @@ async function open(level: DetailName, mood: Mood = 'dusk') {
   await new Promise((resolve) => setTimeout(resolve, 200))
   tasks.length = 0
   const from = performance.now()
+  // how long each piece of work took between two pictures, in the order they came
+  const pieces: number[] = []
+  let began = from
+  const timed = async () => {
+    pieces.push(Math.round(performance.now() - began))
+    await breathe()
+    began = performance.now()
+  }
   const { entries, maps, site } = store.place(id)!
-  place = await createPlace(gl, { id, site: site!, entries, maps, detail: DETAILS[level], mood, signal })
+  place = await createPlace(gl, { id, site: site!, entries, maps, detail: DETAILS[level], mood, signal, breathe: timed })
   const ms = Math.round(performance.now() - from)
   await new Promise((resolve) => setTimeout(resolve, 100)) // long tasks are told of late
-  return { id, level, ms, longTasks: [...tasks], triangles: place.triangles, bytes: place.bytes, programs: gl.info.programs?.length }
+  return { id, level, ms, longTasks: [...tasks], pieces, triangles: place.triangles, bytes: place.bytes, programs: gl.info.programs?.length }
 }
 
 function size(width: number, height: number, ratio = 1) {

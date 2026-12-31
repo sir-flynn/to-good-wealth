@@ -30,7 +30,7 @@ function setUp(detail = WHOLE, more: Partial<Making> = {}) {
 it('gives the model, the leaves and then the paintings from the top down', () => {
   const { pieces, sheets } = setUp()
   const kinds = [...pieces].map((piece) => (piece.kind === 'near' || piece.kind === 'far' ? `${piece.kind} ${piece.y}` : piece.kind))
-  expect(kinds).toEqual(['model', 'leaves', ...['near', 'far'].flatMap((which) => Array.from({ length: 10 }, (_, i) => `${which} ${i * 341}`))])
+  expect(kinds).toEqual(['model', 'leaves', ...['near', 'far'].flatMap((which) => Array.from({ length: 19 }, (_, i) => `${which} ${i * 170}`))])
   expect(sheets).toEqual([[SHEET.width, SHEET.height], [3072, 3072], [3072, 3072]])
 })
 

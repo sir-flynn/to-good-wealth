@@ -35,7 +35,9 @@ function picture(): DataTexture {
   const dots = new Uint8Array(DOTS * DOTS * 4)
   for (let y = 0; y < DOTS; y++) for (let x = 0; x < DOTS; x++) {
     const share = Math.hypot(x + 0.5 - DOTS / 2, y + 0.5 - DOTS / 2) / (DOTS / 2)
-    dots.set([...HALO.colour, Math.round(haloFall(share) * 255)], (y * DOTS + x) * 4)
+    const at = (y * DOTS + x) * 4
+    dots.set(HALO.colour, at)
+    dots[at + 3] = Math.round(haloFall(share) * 255)
   }
   const texture = new DataTexture(dots, DOTS, DOTS)
   texture.minFilter = LinearMipmapLinearFilter

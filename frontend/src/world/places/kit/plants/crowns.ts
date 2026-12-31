@@ -1,4 +1,4 @@
-import { Color, ConeGeometry, IcosahedronGeometry, Vector3 } from 'three'
+import { Color, ConeGeometry, IcosahedronGeometry, OctahedronGeometry, Vector3 } from 'three'
 import { chance, type Random } from '../random'
 import type { Shape } from '../shape'
 import { BARK, DENSE, FIR, LAUREL, LOOSE, SPRAY } from './leafSheet'
@@ -15,7 +15,8 @@ export interface Leaves {
   inner?: number
   /** How far sprays turn from the way out. */
   loose?: number
-  core?: number
+  /** How finely the core is cut: 0 and up for a ball, or a simple block for the barest sketch. */
+  core?: number | 'block'
   /** The colour of the top. */
   tip?: string
 }
@@ -37,7 +38,7 @@ export function leaves(plant: Plant, random: Random, lobes: readonly Lobe[], cou
     /** Light falls on it as on the crown it belongs to. */
     const falls = (p: Vector3) => N.set((p.x - x) / r, (p.y - y) / h + 0.35, (p.z - z) / r).add(SPARE.set(p.x, (p.y - (top + base) / 2) / tall, p.z).multiplyScalar(0.5)).normalize()
     const within = (p: Vector3) => lobes.some(([X, Y, Z, R, H], j) => j !== o && ((p.x - X) / R) ** 2 + ((p.y - Y) / H) ** 2 + ((p.z - Z) / R) ** 2 < 0.62)
-    const body = new IcosahedronGeometry(1, core).scale(r * inner, h * inner, r * inner).translate(x, y, z)
+    const body = (core === 'block' ? new OctahedronGeometry(1) : new IcosahedronGeometry(1, core)).scale(r * inner, h * inner, r * inner).translate(x, y, z)
     plant.solid(body, DENSE, (p) => TONE.copy(d).lerp(l, 0.32 * Math.max(0, (p.y - base) / (top - base))), falls)
     const many = Math.round(count * areas[o] / all)
     for (let i = 0; i < many; i++) {
@@ -75,7 +76,7 @@ export function crown(kind: Tree, finesse: Finesse): Shape {
   const random = runFor(kind.length, finesse)
   if (kind === 'fir') return fir(plant, random, finesse)
   if (kind === 'bush') {
-    if (finesse === 'sketch') leaves(plant, random, [[0, 0.42, 0, 0.8, 0.46]], 5, 1, [SPRAY], '#263514', '#6d7f3a', 1, { inner: 0.8, core: 0 })
+    if (finesse === 'sketch') leaves(plant, random, [[0, 0.42, 0, 0.8, 0.46]], 6, 1.1, [SPRAY], '#263514', '#6d7f3a', 1, { inner: 0.85, core: 'block' })
     else leaves(plant, random, BUSH, finesse > 1 ? 130 : 26, finesse > 1 ? 0.4 : 0.8, [SPRAY, LOOSE], '#263514', '#6d7f3a', 1, { inner: 0.8, core: finesse > 1 ? 1 : 0 })
     return plant.build(1)
   }
@@ -86,7 +87,8 @@ export function crown(kind: Tree, finesse: Finesse): Shape {
   } else if (finesse === 1) {
     leaves(plant, random, BROAD.slice(0, 5), 64, 0.72, [SPRAY], '#2a3a14', '#7b8b42', tall, { inner: 0.84, core: 0 })
     plant.trunk(0.09, 0.06, 0.8, colour(TRUNK), BARK, 5)
-  } else leaves(plant, random, [WHOLE], finesse === 0 ? 13 : 0, 1.25, [SPRAY], '#26350f', '#6d7e3a', tall, { inner: finesse === 0 ? 0.82 : 0.98, core: 0 })
+  } else if (finesse === 0) leaves(plant, random, [WHOLE], 13, 1.25, [SPRAY], '#26350f', '#6d7e3a', tall, { inner: 0.82, core: 0 })
+  else leaves(plant, random, [WHOLE], 8, 1.55, [SPRAY], '#26350f', '#6d7e3a', tall, { inner: 0.85, core: 'block' })
   return plant.build(tall)
 }
 
@@ -96,8 +98,7 @@ function fir(plant: Plant, random: Random, finesse: Finesse): Shape {
   const [d, l] = [colour('#1b2c1a'), colour('#58743f')]
   const near = finesse === 1 || finesse === 2
   plant.solid(new ConeGeometry(near ? 0.5 : 0.8, 4.5, near ? 7 : 6, 1, true).translate(0, 2.65, 0), DENSE, (p) => TONE.copy(d).multiplyScalar(0.8 + 0.1 * p.y))
-  if (finesse === 'sketch') return plant.build(5)
-  const [rows, round] = [[6, 5], [9, 7], [15, 10]][finesse]
+  const [rows, round] = finesse === 'sketch' ? [3, 3] : [[6, 5], [9, 7], [15, 10]][finesse]
   for (let j = 0; j < rows; j++) for (let i = 0; i < round; i++) {
     const t = j / (rows - 1)
     const y = 0.6 + t * 4.0 + wild(0.12)
@@ -116,7 +117,7 @@ function fir(plant: Plant, random: Random, finesse: Finesse): Shape {
       plant.corner(V, N, TONE, (FIR + (p > 0 ? 0.99 : 0.01)) / 4, q ? 0.995 : 0.505)
     }
   }
-  plant.trunk(0.09, 0.07, 0.8, colour('#6d5140'), BARK, finesse > 1 ? 7 : 5)
+  if (finesse !== 'sketch') plant.trunk(0.09, 0.07, 0.8, colour('#6d5140'), BARK, finesse === 2 ? 7 : 5)
   return plant.build(5)
 }
 

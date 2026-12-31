@@ -1,4 +1,4 @@
-import { Color, DataTexture, EquirectangularReflectionMapping, FloatType, LinearFilter, PMREMGenerator, RGBAFormat, type WebGLRenderer } from 'three'
+import { type Camera, Color, DataTexture, EquirectangularReflectionMapping, FloatType, LinearFilter, type Object3D, PMREMGenerator, RGBAFormat, type WebGLRenderer } from 'three'
 import type { Light } from './moods'
 
 const [WIDTH, HEIGHT] = [64, 32]
@@ -18,17 +18,45 @@ export function skyDots({ top, mid, low, ground, grey }: Light): Float32Array<Ar
   return dots
 }
 
-/** Made ready for rough and smooth things alike, so that three.js need not do it in the middle of a picture. */
-export function reflectionsOf(gl: WebGLRenderer, light: Light) {
+function mirrored(light: Light): DataTexture {
   const sky = new DataTexture(skyDots(light), WIDTH, HEIGHT, RGBAFormat, FloatType)
   sky.mapping = EquirectangularReflectionMapping
   sky.minFilter = sky.magFilter = LinearFilter
   sky.needsUpdate = true
-  const generator = new PMREMGenerator(gl)
-  try {
-    return generator.fromEquirectangular(sky)
-  } finally {
-    generator.dispose()
-    sky.dispose()
+  return sky
+}
+
+/** Makes the sky ready for rough and smooth things alike to mirror, so that three.js need not do it in the middle of a picture. */
+export function createReflector(gl: WebGLRenderer) {
+  let rehearsing: Promise<unknown>[] | null = null
+  // three has no way to prepare the shaders of its generator, and the page would stand still for over half a second while the card makes them.
+  // So it goes through the motions once, and whatever it would have drawn is only prepared
+  const rehearsed = new Proxy(gl, {
+    get: (_, name) => (name === 'render' && rehearsing
+      ? (scene: Object3D, camera: Camera) => { rehearsing?.push(gl.compileAsync(scene, camera)) }
+      : Reflect.get(gl, name, gl) as unknown),
+    set: (_, name, value) => Reflect.set(gl, name, value, gl),
+  })
+  const generator = new PMREMGenerator(rehearsed)
+  const of = (light: Light) => {
+    const sky = mirrored(light)
+    try {
+      return generator.fromEquirectangular(sky)
+    } finally {
+      sky.dispose()
+    }
+  }
+  return {
+    of,
+    async prepare(light: Light) {
+      const waits = rehearsing = []
+      try {
+        of(light).dispose()
+      } finally {
+        rehearsing = null
+      }
+      await Promise.all(waits)
+    },
+    dispose() { generator.dispose() },
   }
 }

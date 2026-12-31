@@ -1,6 +1,7 @@
 // Shows a place that has been built, by itself, and tries it in a real browser, from the game's own server and under its security policy.
 //   npm run world:places                       opens a page to look at, until it is stopped with Ctrl+C
 //   npm run world:places -- --check            measures it at every level, and compares its light with what was approved
+//   npm run world:places -- --speed            times the pictures of three arrivals at every level
 //   npm run world:places -- --pictures <dir>   saves what it looks like along the last of the journey
 // It needs the real maps, in .world unless told otherwise with --maps. A machine with a graphics card says which to use, as for smoke.mjs:
 // SMOKE_ANGLE=d3d11 on Windows. Only then do its times mean anything.
@@ -13,8 +14,8 @@ import { build } from 'vite'
 import { frontend, startServer, workFolder } from './serve.mjs'
 import { world } from './world/plugin.mjs'
 
-const { values: { maps, check, pictures, levels } } = parseArgs({
-  options: { maps: { type: 'string', default: join(frontend, '.world') }, check: { type: 'boolean' }, pictures: { type: 'string' }, levels: { type: 'string', default: 'low,phone,medium,high,ultra' } },
+const { values: { maps, check, speed, pictures, levels } } = parseArgs({
+  options: { maps: { type: 'string', default: join(frontend, '.world') }, check: { type: 'boolean' }, speed: { type: 'boolean' }, pictures: { type: 'string' }, levels: { type: 'string', default: 'low,phone,medium,high,ultra' } },
 })
 const { SMOKE_ANGLE: angle = 'swiftshader' } = process.env
 const PATIENCE = 300_000
@@ -26,6 +27,20 @@ const ALIKE = 0.1
 /** The moment the approved pictures were taken at, for the flag and the water. */
 const CLOCK = 9.5654
 const MB = 1e6
+
+/** The longest few, each with its place in the order they were done in. */
+const longest = (pieces) => pieces.map((ms, i) => ({ ms, i })).sort((a, b) => b.ms - a.ms).slice(0, 8).map(({ ms, i }) => `${ms} ms (${i} of ${pieces.length})`).join(', ')
+
+async function time(tab) {
+  for (const level of levels.split(',')) {
+    await tab.evaluate((level) => { window.places.size(979, 612); return window.places.open(level) }, level)
+    for (let flight = 0; flight < 3; flight++) {
+      const gaps = (await tab.evaluate(() => { window.places.hold(null); return window.places.fly() })).sort((a, b) => a - b)
+      const at = (share) => Math.round(gaps[Math.floor((gaps.length - 1) * share)])
+      console.log(`${level}, arrival ${flight + 1}: ${gaps.length} pictures, ${at(0.5)} ms in the middle, ${at(0.95)} ms at the slowest twentieth, ${at(1)} ms at worst`)
+    }
+  }
+}
 
 async function tryOut(tab) {
   const told = []
@@ -42,7 +57,7 @@ async function tryOut(tab) {
       return { most, light }
     }, { approved: APPROVED, clock: CLOCK })
     const { shapes, pictures: painted, shadows } = opened.bytes
-    console.log(`${level}: ready in ${opened.ms} ms, tasks over 50 ms [${opened.longTasks}], ${opened.triangles.whole} triangles in all, at most ${most.moving} moving and ${most.resting} resting, ` +
+    console.log(`${level}: ready in ${opened.ms} ms, tasks over 50 ms [${opened.longTasks}], longest pieces of work ${longest(opened.pieces)}, ${opened.triangles.whole} triangles in all, at most ${most.moving} moving and ${most.resting} resting, ` +
       `${(shapes / MB).toFixed(1)} MB of shapes, ${(painted / MB).toFixed(1)} MB of pictures, ${(shadows / MB).toFixed(1)} MB of shadows`)
     console.log(`  light: ${light.map(({ share, approved, now }) => `${share} ${now.join('/')} (approved ${approved.join('/')})`).join(', ')}`)
     told.push({ level, ...opened, most, light })
@@ -82,7 +97,7 @@ try {
     worker: { format: 'es' }, build: { outDir: page, emptyOutDir: true, chunkSizeWarningLimit: 2000, assetsInlineLimit: 0 },
   })
   server = await startServer({ page, work: work.path })
-  if (check || pictures) {
+  if (check || pictures || speed) {
     browser = await chromium.launch({ args: [`--use-angle=${angle}`, '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
     const tab = await browser.newPage()
     tab.setDefaultTimeout(PATIENCE)
@@ -94,6 +109,7 @@ try {
     await tab.goto(`${server.url}?quiet`)
     await tab.waitForFunction(() => window.places)
     if (pictures) await photograph(tab, resolve(pictures))
+    if (speed) await time(tab)
     if (check) await tryOut(tab)
     assert.deepEqual(await tab.evaluate(() => window.places.broken), [], 'The security policy was broken')
     assert.deepEqual(problems, [], 'The console')
