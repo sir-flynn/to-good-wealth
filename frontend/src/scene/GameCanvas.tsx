@@ -27,8 +27,11 @@ import { TownsOnBoard } from './town/TownsOnBoard'
 import { useAway } from './world/away'
 import { HAS_WORLD } from './world/useWay'
 
-/** The way through the globe comes by itself, and only in a build with maps. If it cannot be had, the board is as it is without them. */
-const World = lazy(() => import('./world/World').then(module => ({ default: module.World }), () => ({ default: () => null })))
+/** The way through the globe comes by itself, and only in a build with maps. If it cannot be had there are no journeys, as when the graphics card has given up. */
+const World = lazy(() => import('./world/World').then(module => ({ default: module.World }), () => {
+  useAway.setState({ lost: true })
+  return { default: () => null }
+}))
 
 const GL = {
   // Every level above Low smooths its own finishing passes, so only a device that starts there needs the screen's own.

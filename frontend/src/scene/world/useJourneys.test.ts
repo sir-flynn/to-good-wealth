@@ -229,6 +229,28 @@ describe('when something else has the camera', () => {
   })
 })
 
+describe('a place that is made ready while the game goes on', () => {
+  it('keeps somebody at the table whose turn comes meanwhile, but not on the turn they asked on', async () => {
+    const turn = (turnNo: number, turnId: string) => useGame.setState({ state: { ...useGame.getState().state!, phase: 'roll', turnNo, turnId, deadline: 0, players: useGame.getState().state!.players.map(player => ({ ...player, bot: false, connected: true })) } })
+    const [me, other] = [useGame.getState().myId!, useGame.getState().state!.players.find(({ id }) => id !== useGame.getState().myId)!.id]
+    const needed = mount(() => useNeeded())
+    turn(20, other)
+    needed.render({})
+    useAway.setState({ getting: { id: 'inn' } as never })
+    turn(21, me)
+    expect(useAway.getState().needed).toBe('table')
+    turn(22, other)
+    expect(useAway.getState().needed).toBeNull()
+    useAway.setState({ getting: null })
+    turn(23, me)
+    useAway.setState({ getting: { id: 'inn' } as never })
+    turn(23, me)
+    expect(useAway.getState().needed).toBeNull()
+    useAway.setState({ getting: null })
+    needed.unmount()
+  })
+})
+
 describe('a lost connection', () => {
   it('calls them home, and keeps them there until it is back', async () => {
     const needed = mount(() => useNeeded())

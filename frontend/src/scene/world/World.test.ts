@@ -31,6 +31,7 @@ const GLENEAGLES = vi.hoisted(() => ({ id: 'gleneagles', name: 'Gleneagles', whe
 const STEP = 1 / 30
 let element: EventTarget & { width: number; height: number; clientHeight: number }
 let open: boolean
+let cardLost: boolean
 /** What the page is told, as its tab is. */
 let heard: EventTarget
 let made: { done(): void; fail(): void; signal: AbortSignal; detail: string; outing: Outing }[]
@@ -67,7 +68,7 @@ async function flyTo(where: Stage | 'home') {
 beforeEach(async () => {
   vi.useFakeTimers()
   vi.spyOn(console, 'warn').mockImplementation(() => {})
-  open = false
+  open = cardLost = false
   made = []
   element = Object.assign(new EventTarget(), { width: 1440, height: 900, clientHeight: 900 })
   vi.stubGlobal('matchMedia', () => ({ matches: false }))
@@ -76,7 +77,7 @@ beforeEach(async () => {
   vi.stubGlobal('removeEventListener', page.removeEventListener.bind(page))
   vi.stubGlobal('dispatchEvent', page.dispatchEvent.bind(page))
   const camera: PerspectiveCamera = seatedCamera()
-  const gl = { domElement: element, toneMappingExposure: 1.8, shadowMap: { autoUpdate: true, needsUpdate: false }, setRenderTarget() {}, getContext: () => ({ deleteSync() {} }) }
+  const gl = { domElement: element, toneMappingExposure: 1.8, shadowMap: { autoUpdate: true, needsUpdate: false }, setRenderTarget() {}, getContext: () => ({ deleteSync() {}, isContextLost: () => cardLost }) }
   canvas.three = { gl, camera, setEvents: vi.fn(), size: {}, viewport: { dpr: 1 } }
   world.prepare = (_: string, { signal, detail }: { signal: AbortSignal; detail: string }) => new Promise<Outing>((resolve, reject) => {
     const outing = emptyOuting([], { dispose: vi.fn() })
@@ -239,6 +240,55 @@ it('tries again by itself for a journey that nobody asked for, and says nothing 
   made[1].done()
   await settle()
   expect(away()).toMatchObject({ ready: 'gleneagles', problem: null })
+})
+
+it('leaves a place alone that could not be made three times, until somebody asks for it', async () => {
+  useAway.setState({ coming: 'gleneagles' })
+  screen.render({ screen: 'game' })
+  await settle()
+  for (const seconds of [31, 121, 600]) {
+    made.at(-1)!.fail()
+    await wait(seconds)
+  }
+  expect(made).toHaveLength(3)
+  await flyTo('there')
+  expect(made).toHaveLength(4)
+})
+
+it('makes nothing out of sight for somebody who only has the list open, and goes on when the page is seen again', async () => {
+  const hide = (hidden: boolean) => {
+    Object.assign(document, { hidden })
+    heard.dispatchEvent(new Event('visibilitychange'))
+  }
+  choose(true)
+  screen.render({ screen: 'game' })
+  await settle()
+  hide(true)
+  await wait(200)
+  expect(made).toHaveLength(1)
+  expect(made[0].signal.aborted).toBe(true)
+  hide(false)
+  await settle()
+  expect(made).toHaveLength(2)
+})
+
+it('leaves the list open that was opened before this part had come', async () => {
+  screen.unmount()
+  choose(true)
+  screen = mount(World as (props: object) => unknown)
+  screen.render({ screen: 'game' })
+  expect(away().choosing).toBe(true)
+  screen.render({ screen: 'over' })
+  expect(away().choosing).toBe(false)
+})
+
+it('knows of a graphics card that gave up before this part had come', async () => {
+  screen.unmount()
+  cardLost = true
+  screen = mount(World as (props: object) => unknown)
+  screen.render({ screen: 'game' })
+  expect(away().lost).toBe(true)
+  useAway.setState({ lost: false })
 })
 
 it('waits until a visit to a town is over, and leaves the wide view at once', async () => {

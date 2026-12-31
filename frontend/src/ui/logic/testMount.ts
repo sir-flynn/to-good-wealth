@@ -9,7 +9,7 @@ const ignore = { addEventListener() {}, removeEventListener() {} }
  * is no page here, only as much of one as React asks for, so what it returns is all there is to look at.
  */
 export function mount<Props extends object, Out>(use: (props: Props) => Out) {
-  const page = { ...ignore, nodeType: 9, activeElement: null, body: null }
+  const page = { ...ignore, nodeType: 9, activeElement: null, body: null, querySelector: () => null }
   Object.assign(globalThis, { window: globalThis, document: page, HTMLIFrameElement: class {} })
   const root = createRoot({ ...ignore, nodeType: 1, tagName: 'DIV', namespaceURI: 'http://www.w3.org/1999/xhtml', ownerDocument: page } as unknown as HTMLElement)
   let out: Out

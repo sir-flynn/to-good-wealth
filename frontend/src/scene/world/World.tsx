@@ -23,13 +23,11 @@ import { recentre } from '../store'
 import { AT_HOME, type Away, useAway } from './away'
 import { GlobeDoor } from './GlobeDoor'
 import { likely } from './order'
-import { setOff } from './setOff'
+import { isBusy, setOff } from './setOff'
 import { theWorld } from './theWorld'
 import { useKeys } from './useKeys'
 import { useOuting } from './useOuting'
 
-/** Nobody is taken away from what they are reading or writing. */
-const BUSY = 'dialog[open], input:focus, textarea:focus'
 /** After the board's own camera has been moved, and before whatever looks through it. */
 const AFTER_CAMERA = -1.5
 /** What a player gets who is needed at the table, or asks to be back for their turn. */
@@ -38,8 +36,8 @@ const HURRY_S = 1.5
 const FINDS_S = 2.5
 /** The board's pictures are made anew at their smaller size before anything sets off. */
 const SMALLER_MS = 60
-/** A place that could not be made for a journey that nobody asked for is tried again after this long. */
-const AGAIN_MS = 30_000
+/** A place that could not be made for a journey that nobody asked for is tried again after these, and then left alone until somebody asks for it. */
+const AGAIN_MS = [30_000, 120_000]
 const IN_PICTURE = 0.8
 const CENTRE = new Vector3(GLOBE.position[0], GLOBE.centre, GLOBE.position[2])
 const seen = new Vector3()
@@ -76,6 +74,8 @@ export function World({ screen }: { screen: Screen }) {
   const getting = useAway(s => s.getting)
   const tries = useRef(0)
   const again = useRef<ReturnType<typeof setTimeout>>(undefined)
+  /** How often each place could not be made since it last could. */
+  const failures = useRef(new Map<string, number>())
 
   const boardSide = useCallback((): BoardSide | null => boardGlobe.parts && {
     camera, globe: boardGlobe.parts, centre: CENTRE, radius: GLOBE.radius,
@@ -128,11 +128,17 @@ export function World({ screen }: { screen: Screen }) {
     const mine = ++tries.current
     clearTimeout(again.current)
     useAway.setState({ ready: null })
-    outings.get(id).then(() => { if (tries.current === mine) useAway.setState({ ready: id }) }, error => {
+    const failed = failures.current.get(id) ?? 0
+    if (failed > AGAIN_MS.length && useAway.getState().getting?.id !== id) return
+    outings.get(id).then(() => {
+      failures.current.delete(id)
+      if (tries.current === mine) useAway.setState({ ready: id })
+    }, error => {
       if (tries.current !== mine) return
       const { getting: asked } = useAway.getState()
+      failures.current.set(id, failed + 1)
       if (asked?.id !== id) {
-        again.current = setTimeout(() => make(id), AGAIN_MS)
+        if (failed < AGAIN_MS.length) again.current = setTimeout(() => make(id), AGAIN_MS[failed])
         return
       }
       console.warn(`The way to ${asked.name} could not be made.`, error)
@@ -157,7 +163,10 @@ export function World({ screen }: { screen: Screen }) {
 
   const playing = screen === 'game'
   // the end of a game is for everybody to see, and after it a journey may be asked for again
+  const shown = useRef(screen)
   useEffect(() => {
+    if (shown.current === screen) return // this part may come after the page, when somebody has the list open already
+    shown.current = screen
     useAway.setState({ choosing: false, getting: null, coming: null })
     if (trip.current) trip.current.ended = 'overruled'
   }, [screen])
@@ -180,14 +189,25 @@ export function World({ screen }: { screen: Screen }) {
 
   // nobody sets off by themselves from a page that is out of sight, and what is held for them is large. Whoever asked to go still means to
   useEffect(() => {
+    let dropped = false
     const look = () => {
-      if (!document.hidden || trip.current || useAway.getState().getting) return
+      if (trip.current) return
+      if (!document.hidden) {
+        const id = wantedOf(useAway.getState(), mine)
+        if (dropped && id && !refused) make(id)
+        dropped = false
+        return
+      }
+      if (useAway.getState().getting) return
+      tries.current++ // or what is stopped here would count as failed, and be made again out of sight
+      clearTimeout(again.current)
+      dropped = true
       useAway.setState({ coming: null, ready: null })
       outings.drop()
     }
     document.addEventListener('visibilitychange', look)
     return () => document.removeEventListener('visibilitychange', look)
-  }, [outings])
+  }, [outings, make, mine, refused])
 
   useEffect(() => {
     const canvas = gl.domElement
@@ -197,6 +217,7 @@ export function World({ screen }: { screen: Screen }) {
       useAway.setState({ lost: true })
     }
     canvas.addEventListener('webglcontextlost', lost)
+    if (gl.getContext().isContextLost()) lost() // before this part was here to be told
     return () => {
       canvas.removeEventListener('webglcontextlost', lost)
       give()
@@ -217,7 +238,7 @@ export function World({ screen }: { screen: Screen }) {
   /** Sets off for the place that was asked for, once it is ready and the player is doing nothing else at the table. */
   const goWhenReady = () => {
     const { getting: wanted, ready, folded } = useAway.getState()
-    if (!wanted || ready !== wanted.id || folded || trip.current || loan.lent || !director.free || document.querySelector(BUSY)) return
+    if (!wanted || ready !== wanted.id || folded || trip.current || loan.lent || !director.free || isBusy()) return
     if (outings.atHand(wanted.id)) void setOff(wanted.id)
     else make(wanted.id) // left for a while, or made for another globe
   }
