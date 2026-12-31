@@ -61,6 +61,10 @@
   max-width: calc(100% - var(--roomy) - var(--safe-left));
 }
 
+.layout:has(.roomy) .top > button {
+  padding-inline: 9px; /* so that "Your turn" is whole */
+}
+
 .layout:has(.roomy) .goal {
   max-width: calc(100% - var(--roomy) - 20px - var(--safe-left));
 }

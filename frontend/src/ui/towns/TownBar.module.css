@@ -39,9 +39,9 @@
   }
 }
 
-/* Between the log and the column at the right. */
+/* Between the log and the column at the right, which is wider for a long read. */
 .laptop {
-  right: 368px;
+  right: calc(var(--column, 320px) + 48px);
   bottom: calc(32px + var(--safe-bottom));
   left: 348px;
   flex-wrap: wrap;
@@ -49,11 +49,12 @@
   margin-inline: auto;
 }
 
-/* Clear of the column, which takes as much as scene/camera/insets.ts says. */
+/* Clear of the column, however wide it is just now. */
 .landscape {
-  right: calc(min(340px, 45vw) + 12px);
+  right: calc(var(--column, min(340px, 45vw)) + 12px);
   bottom: calc(12px + var(--safe-bottom));
   left: calc(12px + var(--safe-left));
+  flex-wrap: wrap;
   width: fit-content;
 }
 
