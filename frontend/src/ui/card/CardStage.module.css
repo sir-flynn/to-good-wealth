@@ -29,8 +29,8 @@
   }
 }
 
-/* On a phone the number of shares to buy comes before what is said about them. */
-@media (max-height: 500px), (orientation: portrait) and (max-width: 767px) {
+/* On a phone, or a low window, the number of shares to buy comes before what is said about them. */
+@media (max-height: 800px), (orientation: portrait) and (max-width: 767px) {
   .aside:not(:only-child) {
     display: none;
   }
