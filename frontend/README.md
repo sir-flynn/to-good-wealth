@@ -119,23 +119,42 @@ npm run world:flight   # flies from a real game to a place and home, ten times, 
 for itself, so it uses whole numbers alone (`chance.ts`), and `npm run towns:engines` checks that all of them agree.
 
 `src/scene/town/draw/town.ts` draws one: `drawTown(town, plan, colour, detail)` gives a mesh and two pictures of the town from above. It touches
-neither the page nor three.js, so it can run in a worker; `draw/handOver.ts` makes three.js things of what comes back, and it all goes through the
-one material in `draw/material.ts`. `node tools/towns/weigh.mjs` weighs both parts. **Nothing in the game shows it yet.** Under it:
+neither the page nor three.js, so it can run in a worker; `raiseTown` in `draw/handOver.ts` makes a mesh for the scene of what comes back, painted with
+the one material in `draw/material.ts`. Each town is drawn in two calls: how far away everything is, before the rest of the scene, and then the paint,
+which is dear, on nothing but what is in front. `node tools/towns/weigh.mjs` weighs both parts. **Nothing in the game shows it yet.** Under it:
 
 - A town comes in 26 bags: the land, what is shared, what is owned on each of the twelve blocks, and the neighbours of each. What is owned goes by
-  its own block alone, in ground `draw/shares.ts` keeps for it from the start, so nothing a player owns moves when they buy or sell elsewhere. When
-  the town changes rank, draw the shared bag and the neighbours again: neighbours keep their place and only gain storeys as it grows.
+  its own block alone, in ground `draw/shares.ts` keeps for it from the start, so nothing a player owns moves when they buy or sell elsewhere. A
+  second thing on a block has the far end of it, and neither moves for the other, except that a good deal has the whole front until it has company.
+  When the town changes rank, draw the shared bag and the neighbours again: neighbours keep their place and only gain storeys as it grows.
 
 - `kit` holds the shapes. Everything is put into a `Bag`, which leaves out what is smaller than its `least`. That number alone tells a town seen
   from the board from one seen close to, so nothing may throw the shared dice only when it is drawn: use `r.apart()`.
 - `recipes` has a building for every card: a base in `homes`, `trade` or `grand`, and the card's own joke in `tells.ts`. A new card needs a line there
   and one in `cards.ts`.
 - `plans` holds the ground plans, which `node tools/towns/make.mjs` works out from the sketches in `tools/towns/plans`. Look at each from above
-  (`--look <folder>`) before keeping it.
+  (`--look <folder>`) before keeping it. Give a new one the next number, and raise `DEALT` in `plans/index.ts` when every kind of town has it. A game
+  must keep the `DEALT` it began with beside its seed and give it to `planFor`, or its towns could move to other ground halfway through. A game that
+  kept nothing, or 0, counts as having two; one that deals from more than the page has gets an error, not another town.
 - `draw/detail.ts` says how finely each level of quality draws. `draw/town.test.ts` holds them to their triangles and memory.
 
 `node tools/towns/shoot.mjs <list.json> <folder>` takes pictures of towns by dusk, to be judged by eye; its first lines say how. A look
-with `time` also measures the graphics card with the towns and without. It serves only the folders a picture needs; name any other in `TOWNS_ALLOW`.
+with `time` also says how long the graphics card takes without the towns, and what the towns add: the quickest quarter of that many pictures of
+each, and their middle. Give a `level` to finish the pictures as the game does on it, and `once` to leave out the first call. It serves only the folders a picture needs; name any other in `TOWNS_ALLOW`.
+
+What towns added on one laptop, at 1440 by 900 and with each level's own finish, in thousandths of a second (the middle of 24 pictures; six views of
+one town close to, one of six towns from a player's seat). No phone and no other graphics card has been measured, and a card that skips what is
+hidden by itself may gain less.
+
+| | Low | Medium | High | Ultra |
+|---|---|---|---|---|
+| One close to, in one call | 10.2 to 22.1 | 13.4 to 24.1 | 12.1 to 21.3 | 56 to 140 |
+| One close to, in two | 3.8 to 7.8 | 5.8 to 8.2 | 6.3 to 8.1 | 29 to 96 |
+| Six from the seat, in one call | 4.3 | 6.6 | 6.4 | 8.7 |
+| Six from the seat, in two | 2.0 | 3.3 | 3.3 | 6.4 |
+
+Some of that is sea and sky that a town hides, which then need no painting. Without either, an earlier measurement had one close to at 6.9 to 11.5 on
+Low, which is more than the 8 we wanted.
 
 ## Graphics levels
 

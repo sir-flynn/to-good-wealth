@@ -15,6 +15,12 @@ const is = (name: keyof typeof K) => `kind==${K[name]}`
 const opens = (...names: (keyof typeof OPENING)[]) => `(${names.map((name) => `t==${OPENING[name]}`).join('||')})`
 
 /**
+ * What `COLOUR` may leave out with `discard`, so that something behind it shows through. How far away these are must not be laid down first:
+ * see firstMaterial in material.ts. An opening counts only where it is a surface of its own, as one of the rows in a wall has no hole.
+ */
+export const HOLED = { kinds: ['leaf', 'clock'], openings: ['arched', 'round'] } as const satisfies { kinds: (keyof typeof K)[]; openings: (keyof typeof OPENING)[] }
+
+/**
  * What each kind of surface looks like: \`col\`, \`tGlow\` for its own light, and \`tRough\`. vQ is metres across and up the surface, vD
  * the four numbers of its finish. Everything is drawn from a formula, so a town needs no pictures of its own.
  */

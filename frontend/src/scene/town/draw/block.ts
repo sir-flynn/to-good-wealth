@@ -11,6 +11,7 @@ import type { Body, Stand } from '../recipes/stand'
 import { dress } from '../recipes/state'
 import { GROUNDS } from '../recipes/yard'
 import type { Style } from '../styles'
+import { BLOCKS } from '../weights'
 import { curve, onFront, sharesOf } from './shares'
 
 /**
@@ -67,21 +68,21 @@ export const groundOf = ({ ground, look }: Block, high: number) => (ground === '
 /** Draws a block and what is owned there, from that alone: nothing here may ask how large the town is. Its lot's front is z = 0. */
 export function drawBlock(bag: Bag, block: Block, { lot, style, colour }: Place) {
   const { buildings, weight } = block
-  const { owned, open, side, deep, back } = sharesOf(block, lot)
+  const { owned, open, deep } = sharesOf(block, lot)
   bag.at(lot.at[0], lot.high, lot.at[1], lot.turn, () => {
     level(bag, lot, style)
     if (open) return bag.at(0, 0, -lot.bow, 0, () => GROUNDS[groundOf(block, lot.high)](bag, { x0: open.x0 + 0.2, x1: open.x1 - 0.2, z0: -deep + 0.2, z1: -0.2, r: dice(block.look), style }))
     buildings.forEach((building, i) => {
-      const { x0, x1 } = owned[i]
+      const { x0, x1, deep: ground, lean } = owned[i]
       const size = Math.min(1, (x1 - x0) / LEAST[building.deal])
       const stand: Stand = {
-        r: dice(building.look), style, colour, wide: (x1 - x0) / size, deep: (deep - back) / size, foot: lot.foot, building, party: [false, false], most: STOREYS[Math.min(6, weight)],
-        lean: side,
+        r: dice(building.look), style, colour, wide: (x1 - x0) / size, deep: ground / size, foot: lot.foot, building, party: [false, false], most: STOREYS[Math.min(6, weight)],
+        lean,
         taller: Math.min(3, building.level + (weight >= 4 && building.deal !== 'good' ? 1 : 0) + (weight >= 6 ? 1 : 0)),
       }
       onFront(bag, (x0 + x1) / 2, lot, () => {
         const body = drawBuilding(bag, stand, building)
-        if (weight >= 5 && i === 0 && !NO_CROWN.has(building.base) && building.stage < 2) crown(bag, body, dice(building.look + 1), weight >= 6 && body.top + 6 < HIGHEST_CLOCK)
+        if (weight >= 5 && building.plot < BLOCKS && !NO_CROWN.has(building.base) && building.stage < 2) crown(bag, body, dice(building.look + 1), weight >= 6 && body.top + 6 < HIGHEST_CLOCK)
         dress(bag, stand, body, building)
       })
     })

@@ -6,7 +6,7 @@ import { BLOCKS, RANKS, blockWeight, rankOf, townWeight, weightOf, type Rank } f
 export const CHARACTERS = ['harbour', 'hill', 'canal', 'garden', 'fishing', 'market'] as const
 export type Character = (typeof CHARACTERS)[number]
 
-/** Ground plans there are, or will be, of each character. A plan that is not drawn yet falls back to one that is. */
+/** What a town's plan is chosen by goes from 0 up to this. `planName` in plans/index.ts makes a plan of it, from those there were when the game began. */
 export const PLANS = 16
 
 export interface Building extends Omit<PublicHolding, 'class' | 'kind'> {
@@ -19,13 +19,13 @@ export interface Building extends Omit<PublicHolding, 'class' | 'kind'> {
 }
 
 export interface Block {
-  /** From 0 to 11. It is always in the same place, and nothing on it depends on any other. */
+  /** From 0 to 11. It is always in the same place, and nothing on it depends on any other block. */
   at: number
   /** From 0, a garden, to 6, full of neighbours. */
   weight: number
   /** What grows here when nothing stands here. Never an empty lot. */
   ground: 'orchard' | 'meadow' | 'allotment' | 'boatyard'
-  /** What the player owns here: one, or a second in the yard once they have more than twelve. The lowest plot is at the front. */
+  /** What the player owns here, by plot: one, or a second beside it once they have more than twelve. */
   buildings: Building[]
   /** For the neighbours who move in, which are nobody's. */
   look: number
