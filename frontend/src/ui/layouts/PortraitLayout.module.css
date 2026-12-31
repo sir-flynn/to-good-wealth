@@ -96,6 +96,13 @@
   cursor: pointer;
 }
 
+/* On a short phone the sheet reaches up to where a town says why it cannot be visited just now, at the right. */
+@media (max-height: 720px) {
+  :root:has(:global(#town-bar)) .fold {
+    align-self: flex-start;
+  }
+}
+
 .bar {
   display: flex;
   flex: none;
