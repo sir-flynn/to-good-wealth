@@ -1,8 +1,10 @@
 import type { DreamId } from '../../net/protocol'
 
-/** What there is to look at. A town and a place are away from the board; a dream stands beside it. */
+/** What there is to look at. A town and a place are away from the board; a dream and the house stand beside it, and a piece is on it. */
 export type Subject =
   | { kind: 'board'; view: 'near' | 'wide' }
+  | { kind: 'piece' }
+  | { kind: 'house' }
   | { kind: 'dream'; dreamId: DreamId; plot: number }
   | { kind: 'town'; playerId: string; plot?: number }
   | { kind: 'place'; placeId: string }

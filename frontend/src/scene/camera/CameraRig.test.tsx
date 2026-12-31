@@ -3,7 +3,9 @@ import { PerspectiveCamera, Vector3, type WebGLRenderer } from 'three'
 import type { OrbitControls } from 'three-stdlib'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useSettings } from '../../settings/store'
-import { lookWide, recentre, useBoard, view } from '../store'
+import { live } from '../pieces/live'
+import { pathPose } from '../pieces/travel'
+import { departed, lookWide, recentre, useBoard, view } from '../store'
 import { CameraRig } from './CameraRig'
 import { director } from './director'
 import { FOV } from './framing'
@@ -11,9 +13,9 @@ import type { Screen } from './insets'
 import { loan } from './loan'
 
 const upright = vi.hoisted(() => {
-  const upright = { matches: false }
+  const upright = { matches: false, roomy: true }
   const never = { addEventListener() {}, removeEventListener() {} }
-  globalThis.matchMedia = ((query: string) => ({ ...never, get matches() { return query.includes('portrait') ? upright.matches : query.includes('min') && !upright.matches } })) as unknown as typeof matchMedia
+  globalThis.matchMedia = ((query: string) => ({ ...never, get matches() { return query.includes('portrait') ? upright.matches : query.includes('height') ? upright.roomy && !upright.matches : query.includes('min') && !upright.matches } })) as unknown as typeof matchMedia
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
   return upright
 })
@@ -48,7 +50,7 @@ const wheel = (deltaY: number) => press('wheel', { deltaY })
 const tell = (what: () => void) => act(async () => what())
 
 async function open(width: number, height: number, screen: Screen = 'game') {
-  upright.matches = height > width
+  Object.assign(upright, { matches: height > width, roomy: height >= 560 })
   page = new Page()
   camera = new PerspectiveCamera(FOV, width / height, 0.5, 3000)
   camera.position.set(-8, 10, 18)
@@ -137,7 +139,7 @@ beforeEach(() => {
   vi.spyOn(performance, 'now').mockImplementation(() => time * 1000)
 })
 afterEach(async () => {
-  loan.lent = false
+  loan.lent = live.travelling = false
   await tell(() => {
     director.leave('board', 'dream', 'town', 'place')
     useBoard.setState({ viewing: null, covered: null, moving: [] })
@@ -307,4 +309,168 @@ it('goes at once where less movement was asked for', async () => {
   const { distance } = frame()
   settle(3)
   expect(stand().distance).toBeCloseTo(distance)
+})
+
+describe('a piece on its way, in a laptop window', () => {
+  const STEPS_A_SECOND = 5
+  let at = 0
+  /** A picture with the piece a little further on. */
+  const walk = () => {
+    const { x, y, z } = pathPose('outer', at += STEPS_A_SECOND * FRAME)
+    live.travelling = true
+    live.position.set(x, y, z)
+    return frame()
+  }
+  const walkFor = (seconds: number) => Array.from({ length: seconds / FRAME }, walk)
+  const stop = () => { live.travelling = false }
+  const wait = (seconds: number) => Array.from({ length: seconds / FRAME }, frame)
+  const seen = () => director.visit?.subject.kind ?? null
+
+  beforeEach(async () => {
+    at = 0
+    await open(1440, 900)
+  })
+
+  it('is gone along with from nearer, all the way round the board, and then the camera eases back to where it was', async () => {
+    const usual = stand()
+    const spot = camera.position.clone()
+    const places = [spot]
+    const watched = (draw: () => Stand, seconds: number) => {
+      for (let i = 0; i < seconds / FRAME; i++) {
+        draw()
+        places.push(camera.position.clone())
+      }
+    }
+    watched(walk, 1.5)
+    expect(seen()).toBe('piece')
+    expect(stand().distance).toBeLessThan(usual.distance * 0.75)
+    watched(walk, 5)
+    expect(stand().aim.distanceTo(live.position)).toBeLessThan(2.5)
+    stop()
+    watched(frame, 0.5)
+    expect(stand().distance).toBeLessThan(usual.distance * 0.75)
+    expect(stand().aim.distanceTo(live.position)).toBeLessThan(0.5)
+    watched(frame, 1.7)
+    expect(seen()).toBeNull()
+    expect(stand().distance).toBeCloseTo(usual.distance, 0)
+    watched(frame, 6)
+    expect(camera.position.distanceTo(spot)).toBeLessThan(0.1)
+    const steps = places.slice(1).map((place, i) => place.clone().sub(places[i]))
+    expect(Math.max(...steps.map(step => step.length()))).toBeLessThan(0.4)
+    expect(Math.max(...steps.slice(1).map((step, i) => step.distanceTo(steps[i])))).toBeLessThan(0.1) // it sets off and stops gently, too: easing alone would begin with three times that
+  })
+
+  it('goes round towards the side that the piece is on', () => {
+    live.travelling = true
+    const from = (x: number) => { live.position.set(x, 0.2, 0); settle(4); return stand().turn }
+    expect(from(5.4) - from(-5.4)).toBeCloseTo(0.6, 1)
+  })
+
+  it('is left alone where little movement was asked for, in the wide view and beside a dream', async () => {
+    useSettings.setState({ reducedMotion: true })
+    const { distance } = stand()
+    walkFor(1)
+    expect([seen(), stand().distance]).toEqual([null, distance])
+    useSettings.setState({ reducedMotion: false })
+    for (const look of [() => lookWide(true), () => view('lake-cabin')]) {
+      stop()
+      await tell(look)
+      settle()
+      const before = stand()
+      walkFor(1)
+      expect(seen()).not.toBe('piece')
+      expect(stand().distance).toBeCloseTo(before.distance, 1)
+    }
+  })
+
+  it.each([['a town', 'town'], ['a dream', 'dream'], ['the whole bay', 'wide']] as const)('makes way for %s at once, and does not take the camera back', async (_, where) => {
+    walkFor(1)
+    await tell(GO[where])
+    const before = stand()
+    walk()
+    expect(seen()).not.toBe('piece')
+    expect(Math.abs(stand().distance - before.distance)).toBeLessThan(before.distance * 0.15)
+    walkFor(1)
+    expect(seen()).not.toBe('piece')
+  })
+
+  it('makes way for a journey, and is not gone along with until the camera is back', async () => {
+    walkFor(1)
+    await go('journey')
+    walkFor(1)
+    expect(seen()).toBe('place')
+    loan.lent = false
+    await tell(() => director.leave('place'))
+    walk()
+    expect(seen()).toBe('piece')
+  })
+
+  it('lets go for a hand, which keeps its angle while the camera goes back to the usual distance', async () => {
+    const usual = stand().distance
+    walkFor(1.2)
+    const before = stand()
+    await down()
+    expect(seen()).toBeNull()
+    expect(frame().distance).toBeCloseTo(before.distance)
+    for (let i = 1; i <= 20; i++) {
+      await drag(500 + i * 8, 400)
+      walk()
+    }
+    const { turn } = stand()
+    await up()
+    stop()
+    settle()
+    expect(stand().distance).toBeCloseTo(usual, 1)
+    expect(stand().turn).toBeCloseTo(turn)
+    expect(stand().aim.length()).toBeLessThan(0.1)
+    walkFor(1)
+    expect([seen(), stand().distance < usual * 0.9]).toEqual([null, false]) // the view is theirs now
+    stop()
+    await tell(recentre)
+    walkFor(1)
+    expect(seen()).toBe('piece')
+  })
+
+  it('is let go by a press for the rest of its way, but the next one is gone along with again', async () => {
+    walkFor(1)
+    await down()
+    await up()
+    walkFor(1)
+    expect(seen()).toBeNull()
+    stop()
+    settle()
+    await down() // on a space, to read its name
+    await up()
+    walkFor(1)
+    expect(seen()).toBe('piece')
+  })
+
+  it('has the camera go back as soon as the next dice are thrown, and come closer again for the next piece', async () => {
+    walkFor(1.5)
+    stop()
+    const { distance } = frame()
+    await tell(() => departed('bea'))
+    wait(0.5)
+    expect(stand().distance).toBeGreaterThan(distance + 0.5)
+    walkFor(1.5)
+    expect(seen()).toBe('piece')
+    expect(stand().distance).toBeCloseTo(distance, 0)
+  })
+
+  it('leaves nothing behind when the window becomes a phone or the game ends', async () => {
+    walkFor(1)
+    await resize(390, 844)
+    upright.matches = true
+    await tell(() => { scene = root.render(<CameraRig screen="over" />) })
+    walk()
+    expect(seen()).toBeNull()
+  })
+})
+
+it.each([[390, 844], [844, 390]])('goes on following a piece as before in a window of %d by %d', async (width, height) => {
+  await open(width, height)
+  live.travelling = true
+  live.position.set(4, 0.2, 4)
+  settle(1)
+  expect(director.visit).toBeNull()
 })
