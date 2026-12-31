@@ -16,6 +16,7 @@ const (
 	momentDeal    = "deal"    // the most they paid for anything
 	momentFloated = "floated" // took a business to the stock market
 	momentPayday  = "payday"  // their best payday in The Good Life
+	momentHonour  = "honour"  // was honoured by the Palace
 )
 
 const (
@@ -25,7 +26,7 @@ const (
 )
 
 // tellFirst is which of them are left out last.
-var tellFirst = []string{momentClimbed, momentBack, momentDream, momentOut, momentFlag, momentFloated, momentCourt, momentPayday, momentDeal}
+var tellFirst = []string{momentClimbed, momentBack, momentDream, momentHonour, momentOut, momentFlag, momentFloated, momentCourt, momentPayday, momentDeal}
 
 // past is what the engine keeps of somebody's game, to be told once it is over.
 type past struct {
@@ -65,6 +66,8 @@ func (g *Game) noteMoment(h Happening) {
 		m.Kind, m.What = momentDream, g.dream(p.DreamID).Name
 	case h.Kind == saysLastLap && h.Result == closingFlag:
 		m.Kind, m.Amount = momentFlag, 0
+	case h.Kind == saysHonoured:
+		m.Kind, m.Amount, m.What = momentHonour, 0, h.Result
 	case h.Kind == saysDealBought || h.Kind == saysFloated:
 		m.Kind = momentDeal
 		if h.Kind == saysFloated {

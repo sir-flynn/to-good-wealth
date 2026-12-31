@@ -62,6 +62,8 @@ const (
 	saysWentOut       = "went-out"       // PlaceID, for this and the next two, and never why
 	saysMovedIn       = "moved-in"       //
 	saysMovedOut      = "moved-out"      //
+	saysHonoured      = "honoured"       // Result is sir, dame or nothing for somebody who uses no title. The same for the next
+	saysHonourLost    = "honour-lost"    //
 	saysCameHome      = "came-home"      // or is counted as living here after all; Amount is the tax they owe for it
 )
 
@@ -80,7 +82,7 @@ var shots = map[string]int{
 	saysDreamReserved: shotAll, saysDreamBought: shotAll, saysCasinoArrived: shotAll, saysLastDay: shotAll,
 	saysFlagWalks: shotNone, saysCarried: shotNone, saysStayed: shotNone, saysNameChanged: shotNone, saysSharesEnded: shotNone,
 	saysQuarterTaken: shotNone, saysPartBought: shotNone, saysLandmarkDone: shotNone,
-	saysWentOut: shotNone, saysMovedIn: shotNone, saysMovedOut: shotNone,
+	saysWentOut: shotNone, saysMovedIn: shotNone, saysMovedOut: shotNone, saysHonoured: shotNone, saysHonourLost: shotNone,
 	saysRowOpened: shotNone, saysRowSigned: shotNone, saysRowPassed: shotNone,
 }
 

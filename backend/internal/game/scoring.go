@@ -76,12 +76,12 @@ func (p *Player) empire() int {
 }
 
 // worth is what brings points at a table of this size, for the pages to tell.
-func worth(players int) Worth {
+func worth(players int, length string) Worth {
 	quarter := quarterPoints
 	if players >= manyPlayers {
 		quarter = crowdedPoints
 	}
-	return Worth{Freedom: freedomPoints, Rungs: rungs, Rung: rungPoints, NameFrom: startReputation, NameStep: nameStep, Name: namePoints, Quarter: quarter, Part: partPoints, MoneyPer: moneyPer}
+	return Worth{Freedom: freedomPoints, Rungs: rungs, Rung: rungPoints, NameFrom: startReputation, NameStep: nameStep, Name: namePoints, Quarter: quarter, Part: partPoints, HonourFrom: honourFrom[length], MoneyPer: moneyPer}
 }
 
 // rungsAt is how many rungs somebody whose empire pays this much stands on.

@@ -39,7 +39,7 @@ func (g *Game) BotAction(id string) Action {
 	}
 	switch g.state.Phase {
 	case phaseRoll:
-		for _, decide := range []func(*Player) (Action, bool){g.botCourt, g.botGifts, g.botReserve, g.botPart, g.botWorks, botTax, botVAT} {
+		for _, decide := range []func(*Player) (Action, bool){g.botPalace, g.botCourt, g.botGifts, g.botReserve, g.botPart, g.botWorks, botTax, botVAT} {
 			if a, ok := decide(p); ok {
 				return a
 			}
@@ -112,6 +112,8 @@ func (g *Game) BotAction(id string) Action {
 			return g.botLetter(p)
 		case kindRepair:
 			return g.botMend(p)
+		case kindCaller:
+			return Action{Type: "answer", Option: callerNo}
 		}
 		return g.botAnswer(p)
 	}

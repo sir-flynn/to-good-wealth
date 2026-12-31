@@ -64,7 +64,7 @@ func (g *Game) courseFor(length string) Course {
 func (g *Game) plant() {
 	r := &g.state.Race
 	at := g.courseFor(r.Length)
-	r.Worth = worth(len(g.state.Players))
+	r.Worth = worth(len(g.state.Players), r.Length)
 	r.Flag, r.Planted, r.Walks, r.Rounds = at.Flag, at.Flag, at.Walks, at.Rounds
 	r.Choices = make([]Course, 0, len(lengths))
 	for _, length := range lengths {

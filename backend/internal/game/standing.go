@@ -59,6 +59,9 @@ func (p *Player) repute() int {
 func (g *Game) adjust(p *Player, change int) {
 	p.Fame.Reputation = min(topReputation, max(0, p.Fame.Reputation+change))
 	g.nameThem(p)
+	if p.Fame.Reputation < doubtedBelow {
+		g.forfeit(p)
+	}
 }
 
 // nameThem keeps a player's name true to their reputation, and tells the board when it has changed.

@@ -1,0 +1,55 @@
+{
+  "answers": ["Accept, as Sir", "Accept, as Dame", "Accept, and use no title", "Decline"],
+  "near": "People are saying good things about you, and some of them are the sort who write letters.",
+  "letters": [
+    {
+      "title": "A letter with a crest on it",
+      "body": "The postman has polished his shoes. The Palace writes that your good name has been noticed, by several people who do not usually agree about anything, and wonders whether you would accept a knighthood. It is the same honour whichever word goes before your name. Nobody else has been told, and nobody will be told unless you say yes."
+    },
+    {
+      "title": "From the Palace, in ink",
+      "body": "Somebody at the Palace still writes by hand, and has only blotted it once. People have been putting your name forward for some time. One of them used both sides of the paper. Would you accept a knighthood? There is no hurry, and there are no wrong answers. This is between you, them and the envelope."
+    },
+    {
+      "title": "The thickest envelope yet",
+      "body": "It would not go through the letterbox, so it is leaning against the door. Inside, the Palace asks whether you would accept a knighthood, for being the person people mention when they are asked who behaved well. There will be a cushion, a sword and a biscuit. Please keep it to yourself until you have made up your mind."
+    },
+    {
+      "title": "Not a bill, for once",
+      "body": "You read it standing up, and then again sitting down. The Palace would like to give you a knighthood. Nobody asked them to, it says, except the forty-one people who did. You may say yes or no, and either is perfectly good manners. Only you have seen this letter."
+    }
+  ],
+  "accepted": {
+    "titled": "The Palace is delighted, {name}. The sword was very light, and you kept both ears.",
+    "plain": "The Palace is delighted, and quite understands. The honour is yours, and your name stays as your friends know it."
+  },
+  "declined": "You wrote back, kindly, on ordinary paper. The Palace never says who turned it down. You feel oddly tall, for reasons you may keep to yourself.",
+  "caller": {
+    "yes": "Make the donation",
+    "no": "Show him to the door",
+    "silence": "You said nothing at all, for quite some time. He finished his tea and saw himself out.",
+    "lesson": "Honours cannot be bought. Selling them has been a crime in Britain since 1925, and a real one never comes with a price.",
+    "barred": "Nobody who has paid for an honour is offered a real one.",
+    "later": "The pleasant man kept a list after all, with prices. Your name is on it, and so is what you paid to have a word put in.",
+    "callers": [
+      {
+        "title": "A pleasant man to see you",
+        "body": "He admires your carpet, your garden and your good name, in that order. A person like you ought to be a Sir or a Dame, he says, and he could have a word with somebody. All it takes is a donation to a small committee. He would rather not write its name down.",
+        "bought": "He shook your hand twice and left by the side gate. The committee has no telephone.",
+        "turned": "He was not at all offended. He asked whether your neighbours were in."
+      },
+      {
+        "title": "Lunch with a man who knows people",
+        "body": "He knows everybody, though nobody at the next table seems to know him. A title could be arranged by the spring, he says, and it only needs a donation. Cash is kindest. You will not need a receipt, he adds, before you have asked for one.",
+        "bought": "He put the envelope in his hat, and the hat on his head. You also paid for lunch.",
+        "turned": "You split the bill. He had the lobster, and seemed to think that this was the insult."
+      },
+      {
+        "title": "A word in the right ear",
+        "body": "A man with a beautiful umbrella says that these things are decided over dinner, and that he is often at dinner. For a donation he would mention your name. How the last person he helped became a Dame is a delightful story, he says, and you must never repeat it.",
+        "bought": "He tapped the side of his nose with the umbrella, which takes practice.",
+        "turned": "He wished you a very good afternoon. It is still going well."
+      }
+    ]
+  }
+}

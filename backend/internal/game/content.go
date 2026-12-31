@@ -105,6 +105,7 @@ type library struct {
 	landmarks   []landmarkContent
 	backing     moment
 	judge       judgeContent
+	palace      palaceContent
 }
 
 // content is shared by every game and must never be modified.
@@ -156,6 +157,7 @@ var content = sync.OnceValue(func() *library {
 		landmarks:   mustRead[[]landmarkContent]("landmarks"),
 		backing:     mustRead[moment]("backing"),
 		judge:       mustRead[judgeContent]("judge"),
+		palace:      mustRead[palaceContent]("palace"),
 	}
 })
 

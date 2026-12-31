@@ -212,6 +212,8 @@ func (g *Game) answer(p *Player, option int) error {
 		g.reply(p, option)
 	case kindProblem:
 		g.solve(p, option)
+	case kindCaller:
+		g.answerCaller(p, option)
 	default:
 		g.respond(p, option, g.spotlight.hows[option], g.spotlight.results[option], g.spotlight.lesson)
 	}
@@ -237,6 +239,8 @@ func (g *Game) leaveUnanswered(p *Player) {
 		g.reply(p, answerLeave)
 	case kindProblem:
 		g.ignore(p)
+	case kindCaller:
+		g.answerCaller(p, -1)
 	default:
 		g.stayQuiet(p)
 	}

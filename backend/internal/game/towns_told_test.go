@@ -236,6 +236,7 @@ func TestNothingSentGivesASecretAway(t *testing.T) {
 			p.tight = tight{asked: true, home: 440, inCar: true, news: "The window will not shut."}
 			p.Missed.reasons = []CashMove{{Change: -4_200, Why: "The boiler"}}
 			p.letterbox.changes = 3
+			p.honours.letter = &PalaceLetter{Title: "A thick envelope"}
 			p.backing = backing{asked: true, amount: 900_000, quarter: 2}
 			p.chose.report = &Choosing{ID: "a1b2", Judged: 14, Enough: 12, Luck: "The dice were kind."}
 			g.state.Result = &Result{} // without which nobody is told how well they chose

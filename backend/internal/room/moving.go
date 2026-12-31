@@ -231,7 +231,7 @@ func (r *Room) moveOn() bool {
 	}
 	table := Table{From: r.code}
 	for _, p := range players {
-		guest := Guest{Name: p.Name, Bot: p.Bot, Dream: p.DreamID, Piece: p.Piece, Colour: p.Colour}
+		guest := Guest{Name: p.GivenName(), Bot: p.Bot, Dream: p.DreamID, Piece: p.Piece, Colour: p.Colour}
 		if s := r.seats[p.ID]; s != nil {
 			guest.Token = s.token
 		}

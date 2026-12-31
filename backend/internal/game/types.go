@@ -369,6 +369,9 @@ type Player struct {
 	Contract *Contract `json:"contract,omitempty"` // with another country
 	RowBill  *RowBill  `json:"rowBill,omitempty"`  // still to pay for the trouble that came of one
 
+	Honour  *Honour `json:"honour,omitempty"`
+	honours honours
+
 	Craze  *Craze  `json:"craze,omitempty"` // their fifteen minutes of fame, once the first card has come
 	Missed *Missed `json:"missed,omitempty"`
 
@@ -429,6 +432,27 @@ type Mine struct {
 	Letters  int               `json:"letters,omitempty"` // goes up whenever their letters from the Ministry change. The letters are sent when asked for
 	Backing  *Backing          `json:"backing,omitempty"` // their last money, from the moment they are asked about it until the quarters open
 	Chose    *Choosing         `json:"chose,omitempty"`   // how well they chose, once the result is fixed. Nothing hints at it before
+	Palace   *Palace           `json:"palace,omitempty"`
+}
+
+// Palace is what has passed between a player and the Palace, which the table hears of only if they accept.
+type Palace struct {
+	Letter *PalaceLetter `json:"letter,omitempty"` // until it is answered with "answerPalace". No turn is needed for that
+	Near   string        `json:"near,omitempty"`   // a hint that one may come
+	Reply  string        `json:"reply,omitempty"`  // what came of their answer, until their next turn
+}
+
+// PalaceLetter offers a knighthood. The answers are to accept as Sir, as Dame or without a title, or to decline.
+type PalaceLetter struct {
+	Title   string   `json:"title"`
+	Body    string   `json:"body"`
+	Answers []string `json:"answers"`
+}
+
+// Honour is a knighthood that somebody has accepted. Their name has the title in it already.
+type Honour struct {
+	Title string `json:"title,omitempty"` // Sir or Dame, or nothing for somebody who would rather not use one
+	Turn  int    `json:"turn"`
 }
 
 // Choosing is how well somebody chose in one game, apart from how lucky they were. It never touches the points.
@@ -1380,9 +1404,10 @@ type Worth struct {
 	NameStep int   `json:"nameStep"`
 	Name     int   `json:"name"` // for each full step above that
 
-	Quarter  int `json:"quarter"`  // for each one somebody runs at the final count
-	Part     int `json:"part"`     // of a landmark
-	MoneyPer int `json:"moneyPer"` // how much of somebody's last money counts as one pound of what their things pay each payday
+	Quarter    int `json:"quarter"`    // for each one somebody runs at the final count
+	Part       int `json:"part"`       // of a landmark
+	HonourFrom int `json:"honourFrom"` // the reputation that may bring a knighthood in a game of this length. That brings no points
+	MoneyPer   int `json:"moneyPer"`   // how much of somebody's last money counts as one pound of what their things pay each payday
 }
 
 // Closing is the last lap: the round in which it was called is finished, and then everybody has one more turn. Reaching the flag begins it,
@@ -1482,7 +1507,7 @@ type Placing struct {
 
 // Moment is something that happened to a player in front of everybody, worth telling once the game is over.
 type Moment struct {
-	Kind   string `json:"kind"` // out, dream, back, flag, climbed, court, deal, floated or payday
+	Kind   string `json:"kind"` // out, dream, back, flag, climbed, court, deal, floated, payday or honour
 	Round  int    `json:"round"`
 	Amount int    `json:"amount,omitempty"` // of money or, for back and climbed, of points
 	What   string `json:"what,omitempty"`   // the thing, the kind of loss or whoever lost the case

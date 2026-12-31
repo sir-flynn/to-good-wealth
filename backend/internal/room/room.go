@@ -63,6 +63,7 @@ type Room struct {
 func newRoom(m *Manager, code string, onClose func()) *Room {
 	g := game.New(code, newGameRand())
 	g.VaryWords(newGameRand())
+	g.GiveHonours(newGameRand())
 	return &Room{
 		manager: m,
 		code:    code,
