@@ -100,8 +100,6 @@ func TestTheBoardIsToldOfHotelsAndDreams(t *testing.T) {
 	fillPassport(p, g.dream(p.DreamID).Stamps)
 	g.landDream(p, &g.state.Outer[plot])
 	do(t, g, p, Action{Type: "buy"})
-	told(t, g, Happening{Kind: saysCountdown, PlayerID: p.ID, Result: closingDream, Amount: roundsForTwo + 1, Shot: shotFree})
-	g.state.Happenings = g.state.Happenings[:len(g.state.Happenings)-1] // which follows from it
 	told(t, g, Happening{Kind: saysDreamBought, PlayerID: p.ID, Space: &plot, Amount: g.dream(p.DreamID).Price, Shot: shotAll})
 }
 
@@ -230,7 +228,7 @@ func TestHappeningsAreFewAndNumberedForGood(t *testing.T) {
 			last = list[n-1].Seq
 		}
 	}
-	for g.inPlay() {
+	for g.inPlay() && g.state.TurnNo <= 6*simTurnsPerPlayer {
 		id := g.Pending()[0]
 		must(t, g.Apply(id, g.BotAction(id)))
 		check()
@@ -241,6 +239,7 @@ func TestHappeningsAreFewAndNumberedForGood(t *testing.T) {
 	g.StopWatching()
 	must(t, g.Rematch("p0"))
 	equal(t, "cleared", len(g.state.Happenings), 0)
+	must(t, g.SetHeadStart("p0", false)) // or the first turn begins with a letter about tax
 	must(t, g.Start("p0"))
 	g.tell(Happening{Kind: saysGrown})
 	equal(t, "and counting on", latestSeq(g), last+1)

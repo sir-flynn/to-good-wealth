@@ -7,6 +7,7 @@ import { ChoicePanel } from './ChoicePanel'
 import styles from './Lobby.module.css'
 import { Panel } from './Panel'
 import { PlayerList } from './PlayerList'
+import { RaceChoice } from './RaceChoice'
 import { RoomHeader } from './RoomHeader'
 import { StartBar } from './StartBar'
 import { useUsualChoices } from './usualChoices'
@@ -25,6 +26,7 @@ function Table({ state, me }: { state: GameState; me: Player }) {
     <main className={styles.lobby}>
       <Panel className={styles.room} aria-label="Room">
         <RoomHeader code={state.code} />
+        <RaceChoice state={state} hosting={hosting} />
         <PlayerList state={state} me={me} hosting={hosting} onChange={() => choices.current?.scrollIntoView()} />
       </Panel>
       <Panel ref={choices} className={styles.choices} aria-label="Your choices">

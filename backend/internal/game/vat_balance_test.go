@@ -61,10 +61,10 @@ func TestVATLeavesAWayOut(t *testing.T) {
 				p := g.player(g.state.TurnID)
 				if p.Ring == ringInner && c.Tax != nil {
 					all.tax++
-					if at, ok := last[p]; ok && (g.state.TurnNo-at)/players < letterRests {
+					if at, ok := last[p]; ok && (g.turnsTaken()-at)/players < letterRests {
 						all.soon++
 					}
-					last[p] = g.state.TurnNo
+					last[p] = g.turnsTaken()
 				}
 				if c.VAT != "" {
 					asks[c.VAT]++

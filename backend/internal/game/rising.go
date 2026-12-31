@@ -11,11 +11,11 @@ const (
 func (e companyEvent) offers() bool { return e.Effect == effectGrow || e.Effect == effectFloat }
 
 // mayRise is whether a business could be offered its next stage: nobody would buy into one with something wrong until it is mended, and
-// somebody staying small has said no to growing.
+// somebody staying small has said no to growing. In the last lap each thing goes up one level at most.
 func (p *Player) mayRise(h *Holding) bool {
 	switch h.Stage {
 	case stageStartUp:
-		return p.till.small == 0
+		return p.till.small == 0 && !h.raised
 	case stageGrowing:
 		return h.Snag == ""
 	}

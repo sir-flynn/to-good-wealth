@@ -101,3 +101,21 @@ func TestQuotesKnowHowOftenBadNewsComes(t *testing.T) {
 		t.Errorf("covered costs came in %.3f of landings, and quotes say %.3f", rate, want)
 	}
 }
+
+func TestABusinessThatHasGoneUpInTheLastLapIsNotAskedToAgain(t *testing.T) {
+	g := table(t, 2)
+	p := current(g)
+	p.Holdings = []Holding{business("cafe", stageStartUp)}
+	p.Holdings[0].raised = true
+	_, rising := dueNames(p)
+	equal(t, "rising", rising, false)
+	for range 50 {
+		g.landCompany(p)
+		if e := g.state.Card.Effect; e == effectGrow {
+			t.Fatal("it may go up one level at most")
+		} else if e == effectClose {
+			p.Holdings = []Holding{business("cafe", stageStartUp)}
+			p.Holdings[0].raised = true
+		}
+	}
+}

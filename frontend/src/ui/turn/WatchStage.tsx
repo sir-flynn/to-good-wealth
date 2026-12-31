@@ -6,6 +6,7 @@ import { stageNews } from '../logic/closing'
 import { timeInHand } from '../logic/craze'
 import { EXTRA_DICE } from '../logic/dice'
 import { plural } from '../logic/words'
+import { SecondTurn } from '../race/SecondTurn'
 import { Stage } from './Stage'
 
 interface Props { state: GameState; me: Player }
@@ -19,6 +20,7 @@ export function WatchStage({ state, me }: Props) {
     <Stage title={`${player?.name}'s turn`}>
       {player?.escapedTurn === state.turnNo && <p className={text.note}>{player.name} has escaped The Grind.</p>}
       {player && !isAway(player) && <p className={text.body}>{player.name} is {doing}.</p>}
+      <SecondTurn state={state} myId={me.id} />
       <EndingNews state={state} me={me} />
       {famous && <p className={text.quiet}>{famous}</p>}
       {player && player.boostTurns > 0 && state.phase === 'roll' && <p className={text.quiet}>{EXTRA_DICE}</p>}

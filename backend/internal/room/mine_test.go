@@ -31,6 +31,7 @@ func TestPrivateFactsReachOnlyTheirOwner(t *testing.T) {
 	timings.ShowEvery = 0 // nothing is held back, so every change is told at once
 	m := NewManager(timings, 5)
 	host, guest, ada, ben := table(t, m)
+	fromNothing(t, host, guest) // or whoever goes first has a letter about tax of their own
 	cleo := &fakeClient{}
 	code := ada.state().Code
 	third, err := m.Join(code, "Cleo", cleo)

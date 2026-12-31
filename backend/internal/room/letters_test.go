@@ -24,7 +24,8 @@ func (c *fakeClient) lastLetters(t *testing.T) *game.Letters {
 
 func TestLettersGoOnlyToWhoeverAsksForTheirOwn(t *testing.T) {
 	m := NewManager(DefaultTimings(), 5)
-	host, _, ada, ben := table(t, m)
+	host, guest, ada, ben := table(t, m)
+	fromNothing(t, host, guest) // what they begin with would bring the first letter about tax
 	must(t, host.Start())
 	must(t, host.SendLetters())
 	if got := ada.lastLetters(t); got == nil || got.Letters == nil || len(got.Letters) != 0 {

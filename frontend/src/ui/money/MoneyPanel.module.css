@@ -1,10 +1,18 @@
 .panel {
   display: flex;
   flex-direction: column;
-  flex: none;
+  flex: 0 100 auto; /* where both do not fit, the move above keeps its room and this scrolls */
   gap: 14px;
+  min-height: 150px;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--mauve) transparent;
   padding: 18px 24px 20px;
   background: var(--dusk);
+}
+
+.panel > * {
+  flex: none;
 }
 
 .cash {

@@ -191,14 +191,18 @@ func TestSharesGoOnInTheGoodLife(t *testing.T) {
 	g.publish()
 	equal(t, "reports come with nobody in The Grind", len(g.state.Companies[0].Reports), reports+1)
 	h := p.stakeIn(l.ID)
-	equal(t, "and move what they are worth", h.Quick+h.QuickTax, g.state.Companies[0].Price*h.Qty)
+	equal(t, "and move what they are worth, before tax", h.Quick+h.QuickTax, g.state.Companies[0].Price*h.Qty)
 	cash, held, name := p.Cash, h.Qty, h.Name
+	was, seller, taxes := *h, *p, *p.Taxes
 	for p.stakeIn(h.Class) != nil {
+		was, seller, taxes = *p.stakeIn(h.Class), *p, *p.Taxes
 		g.publish()
 	}
 	end := g.state.Endings[len(g.state.Endings)-1]
 	equal(t, "the story ends", end.Name, name)
-	equal(t, "and pays", p.Cash, cash+end.Price*held)
+	seller.Taxes = &taxes
+	paid := end.Price * held
+	equal(t, "and pays, less the tax on what they gained", p.Cash, cash+paid-seller.saleTax(&was, paid, was.counted(), paid).Tax)
 }
 
 func TestSharesRememberWhatTheyReallyCost(t *testing.T) {
@@ -230,7 +234,7 @@ func TestACardMovesThePriceOfSharesOutThere(t *testing.T) {
 	other := after(g, p)
 	wellOff(p)
 	wellOff(other)
-	g.crossOver(p, 0)
+	g.crossOver(p)
 	equal(t, "with no card yet, what they cost", p.holding("energy").Worth, 20)
 	g.state.TurnID = other.ID
 	g.show(other, Card{Kind: kindShares, Class: thruppenny, Title: "Thruppenny Energy", Price: 50, Cashflow: 1})
@@ -245,7 +249,7 @@ func TestTheGrindsBuyersNeverAskForGoodLifeThings(t *testing.T) {
 	in, out := after(g, p), after(g, after(g, p))
 	wellOff(in)
 	wellOff(out)
-	g.crossOver(out, 0)
+	g.crossOver(out)
 	g.show(p, Card{Kind: kindMarket, Class: "flat", Mult: 120})
 	equal(t, "waiting", slices.Equal(g.state.Waiting, []string{p.ID, in.ID}), true)
 	refused(t, g.Apply(out.ID, Action{Type: "sell", HoldingID: "flat"}))

@@ -10,7 +10,7 @@
 }
 
 .active {
-  --line: var(--dusk); /* the empty part of the bar */
+  --course-empty: var(--dusk);
 
   border-color: var(--lamplight);
   background: var(--plum);
@@ -21,7 +21,7 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
-  line-height: 22px;
+  line-height: 20px;
 }
 
 .name {
@@ -42,7 +42,17 @@
 }
 
 .race {
-  padding: 3px 0 4px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.points {
+  flex: none;
+  min-width: 18px;
+  color: var(--lamplight);
+  font: 400 13px/17px var(--krona);
+  text-align: right;
 }
 
 .active .status {

@@ -20,7 +20,7 @@ export function Passport({ state, me, onClose }: Props) {
         <p className={missing > 0 ? text.body : text.note}>
           {missing > 0
             ? `You have ${me.stamps.length} of the ${plural(dream.stamps, 'stamp')} ${dream.name} needs. Say yes to dinners, stays and trips to collect more.`
-            : `You have the ${plural(dream.stamps, 'stamp')} ${dream.name} needs.${state.encore ? '' : ' Each one more is worth 3 points at the end.'}${saving}`}
+            : `You have the ${plural(dream.stamps, 'stamp')} ${dream.name} needs.${saving}`}
         </p>
       )}
       <ul className={styles.page} aria-label="Stamps">

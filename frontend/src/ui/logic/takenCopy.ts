@@ -43,6 +43,7 @@ export function takenCopy(card: Card, me: Player, encore = false): string | null
   if (card.kind === 'approach') return verdict(card)
   const settled = mendingOf(card)?.outcome
   if (settled) return [mendingNews(card), settled.text].filter(Boolean).join(' ')
+  if (card.row) return card.row.outcome?.text ?? null
   if (card.casino) return card.casino.last ? spinNews(card.casino.last) : null
   if (!card.taken) return null
   switch (card.kind) {

@@ -236,18 +236,18 @@ async function play(browser, url) {
   await button(reader, 'How to play').click()
   let questioned = false
   let told = false
-  let sealed = false
+  let lapped = false
   let chose = false
   await until(async () => {
     for (const person of [ada, bea]) {
       const { state } = person
-      if (!told && state.closing) {
+      if (!told && state.players.some(({ dreamTurn }) => dreamTurn)) {
         await Promise.all([ada, bea].map((each) => see(each, /^(You won your|(Ada|Bea) won their) dream$/)))
         told = true
       }
-      if (!sealed && state.closing?.sealed) {
-        await Promise.all([ada, bea].map((each) => see(each, 'Standings sealed')))
-        sealed = true
+      if (!lapped && state.closing) {
+        await Promise.all([ada, bea].map((each) => see(each, /reached the flag$|^The last lap$/)))
+        lapped = true
       }
       if (person === reader) {
         if (!isTheirMove(person)) continue
@@ -269,7 +269,7 @@ async function play(browser, url) {
   }, 'somebody to win', GAME_PATIENCE)
   assert(!reader, 'Nobody was called back from a sheet')
   assert(told, 'Nobody was told what winning takes after the first dream')
-  assert(sealed, 'The standings were never sealed')
+  assert(lapped, 'Nobody was told of the last lap')
   assert(questioned, 'Nobody was asked anything by the press')
   assert(chose, 'Nobody was asked what becomes of it all')
 

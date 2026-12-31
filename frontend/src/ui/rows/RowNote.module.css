@@ -1,0 +1,30 @@
+.answers {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--soft);
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.answers span {
+  display: block;
+}
+
+.answers span:last-child {
+  color: var(--plaster);
+  font-weight: 600;
+}
+
+.terms {
+  color: var(--quiet);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+/* The words of the card and its three answers come first, and there is only just room for those. */
+@media (max-height: 500px), (orientation: portrait) and (max-height: 700px) {
+  .more {
+    display: none;
+  }
+}

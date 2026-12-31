@@ -6,7 +6,7 @@ package game
 func (m *Mending) waits() bool { return m != nil && m.Outcome == nil }
 
 // asks tells whether a card waits for an answer from whoever's turn it is.
-func (c *Card) asks() bool { return c.unanswered() || c.asked().waits() }
+func (c *Card) asks() bool { return c.unanswered() || c.Row.waits() || c.asked().waits() }
 
 // asked is what any of these want to know.
 func (c *Card) asked() *Mending {
@@ -25,12 +25,18 @@ func (c *Card) asked() *Mending {
 
 // Answered tells whether one of these has had its answer, and shown what came of it.
 func (c *Card) Answered() bool {
+	if c.Row != nil {
+		return !c.Row.waits()
+	}
 	m := c.asked()
 	return m != nil && m.Outcome != nil
 }
 
-func (g *Game) answerAsked(p *Player, option int) error {
+func (g *Game) answerAsked(p *Player, option int, ref string) error {
 	card := g.state.Card
+	if g.state.Phase == phaseCard && card.Row != nil {
+		return g.answerRow(p, option, ref)
+	}
 	if g.state.Phase != phaseCard || p.ID != g.state.TurnID || !card.asked().waits() {
 		return g.answer(p, option)
 	}
@@ -52,6 +58,8 @@ func (g *Game) answerAsked(p *Player, option int) error {
 func (g *Game) leaveAsked(p *Player) {
 	card := g.state.Card
 	switch {
+	case card.Row.waits():
+		g.leaveRow(p)
 	case card.Car.waits():
 		g.settleAsked(p, -1, carPutOff)
 	case card.home.waits():

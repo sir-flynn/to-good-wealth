@@ -30,6 +30,7 @@ const (
 	needsPartner = "partner"
 	needsChild   = "child"
 	needsYoung   = "young"
+	needsSigned  = "signed"
 
 	maxAppearances = 6
 )
@@ -42,6 +43,7 @@ type manner struct {
 type answer struct {
 	Label string `json:"label"`
 	How   string `json:"how"`
+	Crime bool   `json:"crime"` // which only a provocateur among the bots would think of
 }
 
 // result is what an answer does in one version of a situation, for anybody. Later is what may come out afterwards.
@@ -90,6 +92,7 @@ type spotlight struct {
 	results []result
 	lesson  string
 	because string // of a problem: why it came
+	crime   int    // the answer that is one, counted from 1, or 0
 }
 
 type owed struct {
@@ -118,7 +121,7 @@ func (p *Player) beSeen() {
 	f.Name, f.About = about.Name, about.About
 }
 
-// fits tells whether something that needs a partner or children can happen to this player.
+// fits tells whether something that needs a partner, children or a contract abroad can happen to this player.
 func (p *Player) fits(needs string) bool {
 	switch needs {
 	case needsPartner:
@@ -127,12 +130,17 @@ func (p *Player) fits(needs string) bool {
 		return p.Children > 0
 	case needsYoung:
 		return p.Children > 1
+	case needsSigned:
+		return p.Contract != nil
 	}
 	return true
 }
 
-// named fills in the partner's name, where there is one to fill in.
+// named fills in the partner's name, where there is one to fill in, and what a contract abroad is for.
 func (p *Player) named(text string) string {
+	if c := p.Contract; c != nil {
+		text = strings.NewReplacer("{here}", c.here, "{things}", c.things).Replace(text)
+	}
 	if x := p.spouse(); x != nil {
 		return strings.ReplaceAll(text, "{partner}", x.Name)
 	}
@@ -154,8 +162,11 @@ func (g *Game) question(p *Player, s situation, v version, space *Space) {
 	order := g.rng.Perm(len(s.Answers))
 	card := Card{Kind: kindPublicity, Title: p.named(s.Title), Body: p.named(v.Body), Publicity: &Publicity{Answers: []string{}}}
 	g.spotlight = spotlight{lesson: s.Lesson}
-	for _, i := range order {
-		card.Publicity.Answers = append(card.Publicity.Answers, s.Answers[i].Label)
+	for at, i := range order {
+		if s.Answers[i].Crime {
+			g.spotlight.crime = at + 1
+		}
+		card.Publicity.Answers = append(card.Publicity.Answers, p.named(s.Answers[i].Label))
 		g.spotlight.hows = append(g.spotlight.hows, s.Answers[i].How)
 		g.spotlight.results = append(g.spotlight.results, v.Results[i])
 	}
@@ -362,19 +373,15 @@ func (g *Game) familyNews(p *Player, change int, text string) {
 	}
 }
 
-// comeClean brings out whatever a known player has hidden for as long as the game lasted.
+// comeClean brings out the first thing that a known player has hidden for as long as the game lasted.
 func (g *Game) comeClean(p *Player) bool {
 	if p.Fame == nil || len(p.Fame.due) == 0 {
 		return false
 	}
-	points, abouts, texts := 0, []string{}, []string{}
-	for _, late := range p.Fame.due {
-		points += late.points
-		abouts, texts = append(abouts, late.about), append(texts, late.text)
-	}
-	p.Fame.due = nil
-	g.makeNews(p, points, strings.Join(texts, " "))
-	p.Fame.News.About = strings.Join(abouts, ", ")
+	late := p.Fame.due[0]
+	p.Fame.due = p.Fame.due[1:]
+	g.makeNews(p, late.points, late.text)
+	p.Fame.News.About = late.about
 	return true
 }
 

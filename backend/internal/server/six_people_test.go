@@ -131,8 +131,6 @@ func (tb *table) dropAndReturn(s *seat, replacement *testClient) *game.State {
 // Six people play from the lobby to a win. Each of them loses the connection once and comes back to the same seat.
 func TestSixPeoplePlayAWholeGame(t *testing.T) {
 	const people, turnsBetweenDrops = 6, 5
-	// People may play as badly as they like: after 65 rounds without a dream the countdown starts by itself, and six people then have 8 more.
-	const lastTurn = people * (65 + 8)
 	t.Parallel()
 	limits := DefaultLimits()
 	limits.MessageBurst, limits.AddressBurst = math.MaxInt32, math.MaxInt32
@@ -154,9 +152,11 @@ func TestSixPeoplePlayAWholeGame(t *testing.T) {
 	tb.seats[0].send(map[string]any{"type": "start"})
 	state := tb.everyoneSees(tb.seats)
 	dropped := 0
-	for ; state.Phase != "over"; state = tb.play(state) { // however slow the machine is
-		if state.TurnNo > lastTurn {
-			t.Fatalf("no winner by turn %d", state.TurnNo)
+	// People may play as badly as they like. The flag walks to them in the end, five points a round, and the last lap takes two rounds more.
+	lastRound := state.Race.Walks + state.Race.Flag/5 + 2
+	for ; state.Phase != "over"; state = tb.play(state) {
+		if state.Race.Round > lastRound {
+			t.Fatalf("no winner by round %d, on turn %d", state.Race.Round, state.TurnNo)
 		}
 		if dropped < people && state.TurnNo > (dropped+1)*turnsBetweenDrops {
 			state = tb.dropAndReturn(tb.seats[dropped], dial(t, web))

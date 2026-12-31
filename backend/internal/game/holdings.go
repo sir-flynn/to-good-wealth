@@ -52,6 +52,13 @@ func (g *Game) addAsset(p *Player, card *Card) string {
 
 func (g *Game) holdingID() string { return fmt.Sprintf("holding-%d", g.nextID()) }
 
+// haveHeldOn counts another payday, in either ring, for which a player has had what they own.
+func (p *Player) haveHeldOn() {
+	for i := range p.Holdings {
+		p.Holdings[i].paydays++
+	}
+}
+
 // cost is what an owner paid for all of it.
 func (h *Holding) cost() int {
 	if h.Paid > 0 {
@@ -85,6 +92,9 @@ func (c *Card) waitsFor(p *Player) bool {
 
 // wants reports whether this card lets the owner of h sell it.
 func (c *Card) wants(h Holding) bool {
+	if h.Tied {
+		return false
+	}
 	switch c.Kind {
 	case kindShares:
 		return h.Kind == kindShares && h.Class == c.Class

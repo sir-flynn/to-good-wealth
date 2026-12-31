@@ -112,7 +112,7 @@ func TestTheTownWaitsForTheDream(t *testing.T) {
 	sendOut(p, 0)
 	winDream(g, p)
 	equal(t, "alone, with a dream", len(g.relying(p)), 1)
-	equal(t, "three landings away", g.next(p, g.relying(p)).In, problemEvery)
+	equal(t, "eight landings away", g.next(p, g.relying(p)).In, problemEvery)
 }
 
 func TestADeedIsNotedOnce(t *testing.T) {

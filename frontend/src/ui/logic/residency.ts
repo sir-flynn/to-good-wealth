@@ -1,6 +1,7 @@
 import { money } from '../../net/money'
 import type { GameState, Player, Residency } from '../../net/protocol'
 import type { Fact } from '../common/FactList'
+import { sinceTheirRoll } from './closing'
 import { listOf, plural } from './words'
 
 /** What a stay would cost and might bring, for somebody deciding whether to move in. */
@@ -47,5 +48,5 @@ export function stayHindsight(stay: Residency): string {
 }
 
 /** A stay that ended since this player last rolled. */
-export const justLeft = (state: GameState, { pastStay }: Player): Residency | null =>
-  pastStay && state.turnNo - (pastStay.turn ?? 0) <= state.players.length ? pastStay : null
+export const justLeft = (state: GameState, me: Player): Residency | null =>
+  me.pastStay && sinceTheirRoll(state, me, me.pastStay.turn ?? 0) ? me.pastStay : null

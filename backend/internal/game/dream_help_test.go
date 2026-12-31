@@ -163,3 +163,23 @@ func TestADreamIsAlwaysAmongTheLastWords(t *testing.T) {
 		}
 	}
 }
+
+func TestTheRoofersLeaveAloneWhatHasGoneUpInTheLastLap(t *testing.T) {
+	g, p := dreamOwner(t, 2, "raise-the-roof")
+	g.startClosing(closingFlag, p.ID)
+	g.state.Closing.Left = 1
+	for i := range p.Holdings {
+		p.Holdings[i].raised = true
+	}
+	pays := p.empire()
+	daysGoBy(g, p, 3)
+	equal(t, "nothing pays more", p.empire(), pays)
+
+	g, p = dreamOwner(t, 2, "raise-the-roof")
+	g.startClosing(closingFlag, p.ID)
+	g.state.Closing.Left = 1
+	pays = p.empire()
+	daysGoBy(g, p, 3)
+	equal(t, "something does", p.empire() > pays, true)
+	equal(t, "and that is its one level", slices.ContainsFunc(p.Holdings, func(h Holding) bool { return h.raised && h.Level == 1 }), true)
+}

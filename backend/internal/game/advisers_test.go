@@ -120,7 +120,7 @@ func TestASchemeThatWouldFailComesOutAtTheEnd(t *testing.T) {
 	g, p := advised(t, adviceScheme, content().advice.Schemes)
 	p.Taxes.schemes = []taxScheme{{title: "A thing", tax: 100_000, left: 2, fails: true}, {title: "Another", tax: 100_000, left: 2}}
 	name, cash := p.Fame.Reputation, p.Cash
-	loose := g.tieUp()
+	loose := g.tellSecrets(g.standings())
 	equal(t, "one of them", len(loose), 1)
 	equal(t, "said which", loose[0].About, "A thing")
 	equal(t, "their name", p.Fame.Reputation, name+schemePoints)

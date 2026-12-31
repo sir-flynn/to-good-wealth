@@ -10,7 +10,6 @@ func eventAt(t *testing.T, players int, id string, round int) (*Game, *Player) {
 	t.Helper()
 	g := table(t, players)
 	p := known(t, g, styleBuilder)
-	g.state.Closing = &Closing{Left: 11, FirstID: p.ID}
 	e := content().world[slices.IndexFunc(content().world, func(e worldEvent) bool { return e.ID == id })]
 	g.state.World = &World{ID: id, Title: e.Title, Phase: worldComing, Left: worldArrives, Lines: []WorldLine{}, event: e}
 	for range round {
@@ -25,8 +24,7 @@ func TestTheEventComesAndGoes(t *testing.T) {
 	if g.state.World != nil {
 		t.Fatal("nothing happens before the first dream")
 	}
-	p := known(t, g, styleBuilder)
-	g.state.Closing = &Closing{Left: 11, FirstID: p.ID}
+	known(t, g, styleBuilder)
 	var id string
 	for i, want := range []struct {
 		phase     string
@@ -50,7 +48,7 @@ func TestEveryEventIsDrawn(t *testing.T) {
 	seen := map[string]bool{}
 	for range 100 {
 		g := table(t, 2)
-		g.state.Closing = &Closing{}
+		g.dreamt = true
 		g.rng = freshDice(uint64(len(seen)*100 + len(seen)))
 		for range 20 {
 			g.state.World = nil
@@ -158,6 +156,7 @@ func TestDreamsCostLessFromTheEventOn(t *testing.T) {
 		equal(t, "the rest are still down", o.Now > 0, o.ID != d.ID)
 	}
 	g.state.HostID = p.ID
+	g.startClosing(closingCalled, "")
 	g.finish()
 	g.StopWatching()
 	must(t, g.Rematch(p.ID))
@@ -200,7 +199,7 @@ func TestTheEventBringsItsOwnProblem(t *testing.T) {
 	ownHotels(p, 5)
 	in, _ := firstInLine(p, g.relying(p))
 	before := in.Group
-	p.landings = 2
+	p.landings = publicEvery - 1
 	n := g.next(p, g.relying(p))
 	equal(t, "coming", n.Group, groupWorld)
 	equal(t, "called", n.Name, "The clever machines")
@@ -210,7 +209,7 @@ func TestTheEventBringsItsOwnProblem(t *testing.T) {
 	equal(t, "size", from.Size, 3)
 	equal(t, "why", from.Why, "the clever machines have disappointed everybody, and you own 5 hotels")
 	equal(t, "takes nobody's turn", g.next(p, g.relying(p)).Group, before)
-	for range problemEvery {
+	for range problemEvery - publicEvery {
 		g.landOuter(p, 0)
 	}
 	equal(t, "once", g.state.Card.Publicity.Problem.Group, before)
@@ -234,7 +233,7 @@ func TestHowBigTheEventIsForSomebody(t *testing.T) {
 func TestTheEventsProblemIsForHotelOwners(t *testing.T) {
 	g, p := eventAt(t, 2, worldSea, worldArrives)
 	p.deeds.homes = 5
-	for _, landings := range []int{0, 1, 2} {
+	for _, landings := range []int{0, publicEvery - 1, problemEvery - 1} {
 		p.landings = landings
 		equal(t, "foretold", g.next(p, g.relying(p)).Group, groupTenants)
 	}
@@ -248,13 +247,13 @@ func TestWhatIsComingKnowsWhenTheEventIs(t *testing.T) {
 		round, landings int
 		rolled, event   bool
 	}{
-		{worldArrives - 2, 2, false, false}, // this turn, two rounds early
-		{worldArrives - 1, 2, false, false}, // this turn, a round early
-		{worldArrives - 1, 2, true, true},   // the next turn, once it has arrived
-		{worldArrives - 1, 1, false, true},  // the turn after this one
-		{worldEnds - 1, 2, false, true},     // this turn, the last of it
-		{worldEnds - 1, 1, false, false},    // the turn after, too late
-		{worldEnds, 2, false, false},
+		{worldArrives - 2, problemEvery - 1, false, false}, // this turn, two rounds early
+		{worldArrives - 1, problemEvery - 1, false, false}, // this turn, a round early
+		{worldArrives - 1, problemEvery - 1, true, true},   // the next turn, once it has arrived
+		{worldArrives - 1, publicEvery - 2, false, true},   // the turn after this one
+		{worldEnds - 1, publicEvery - 1, false, true},      // this turn, the last of it
+		{worldEnds - 1, publicEvery - 2, false, false},     // the turn after, too late
+		{worldEnds, publicEvery - 1, false, false},
 	} {
 		g, p := eventAt(t, 2, worldCards, tc.round)
 		p.landings = tc.landings

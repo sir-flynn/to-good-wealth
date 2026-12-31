@@ -30,7 +30,7 @@ it('warns that a start-up may close, and gives a flotation its real name', () =>
   expect(float(300_000)).toMatch(/^This is a flotation, or IPO\. It raises £300,000/)
 })
 
-it('says that going out is a choice, and what one more stamp is worth', () => {
+it('says that going out is a choice, and when no more stamps are needed', () => {
   const visit = card({ kind: 'visit', cost: 60_000, place: { id: 'x', name: 'Place 1', category: 'bar', lat: 0, lng: 0 } })
   const reward = (count: number) => {
     const me = player({ ring: 'outer', stamps: stamps(count) })
@@ -39,7 +39,7 @@ it('says that going out is a choice, and what one more stamp is worth', () => {
   expect(reward(1)).toBe('It is up to you. Going earns a passport stamp, and you have 1 of the 8 your dream needs.')
   expect(reward(2)).toMatch(/^You already have this stamp/)
   const done = player({ ring: 'outer', stamps: stamps(9).slice(2).concat({ name: 'Elsewhere' }) })
-  expect(offerCopy(visit, done, state([done])).reward).toContain('one more is worth 3 points at the end')
+  expect(offerCopy(visit, done, state([done])).reward).toBe('It is up to you. You already have the stamps your dream needs.')
 })
 
 it('gives a hotel bill in plain sight, and what it would leave', () => {

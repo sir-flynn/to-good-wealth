@@ -3,7 +3,7 @@ import { Column, Columns } from '../common/Column'
 import text from '../common/text.module.css'
 import { DEAR_LENDER } from '../logic/borrowing'
 import { dearLoans } from '../logic/dearHindsight'
-import { bankShut } from '../logic/loans'
+import { lendersShut } from '../logic/loans'
 import { canFix } from '../logic/rates'
 import { BankRate } from '../rates/BankRate'
 import { FixedDeal } from '../rates/FixedDeal'
@@ -24,14 +24,15 @@ const SCORE = 'How far the bank trusts you to pay it back. It looks at your habi
 /** A new loan or a bigger mortgage, and the two things that set the price of borrowing. */
 export function Borrowing({ state, me, canBank, act, busy }: Props) {
   const { rates } = state
-  const shut = bankShut(state, me, 'borrow')
+  const shut = lendersShut(state, me)
+  const lends = canBank && !state.closing
   return (
     <>
       {shut && <p className={`${text.note} ${styles.shut}`}>{shut}</p>}
       <Columns>
-        <Column title="Borrow" explain={LIMIT}><BorrowForm me={me} canBank={canBank} act={act} busy={busy} /><RepayLink me={me} /></Column>
+        <Column title="Borrow" explain={LIMIT}><BorrowForm me={me} canBank={lends} act={act} busy={busy} /><RepayLink me={me} /></Column>
         {dearLoans(me).length > 0 && <Column title={DEAR_LENDER}><DearLoans me={me} /></Column>}
-        {me.remortgages && <Column title="Remortgage" explain={REMORTGAGE}><Remortgaging remortgages={me.remortgages} me={me} canBank={canBank} act={act} busy={busy} /></Column>}
+        {me.remortgages && <Column title="Remortgage" explain={REMORTGAGE}><Remortgaging remortgages={me.remortgages} me={me} canBank={lends} act={act} busy={busy} /></Column>}
         {rates && <Column title="Interest rates"><BankRate rates={rates} me={me} /></Column>}
         {rates && canFix(rates, me) && <Column title="Fix your rate?"><FixedDeal rates={rates} me={me} canBank={canBank} act={act} busy={busy} /></Column>}
         {me.credit && <Column title="Credit score" explain={SCORE}><CreditScore me={me} credit={me.credit} /></Column>}

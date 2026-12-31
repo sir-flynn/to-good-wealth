@@ -10,12 +10,44 @@
   font-weight: 600;
 }
 
+.grand {
+  position: relative;
+  overflow: hidden;
+  padding-block: 20px;
+  animation: unroll 500ms ease-out;
+}
+
+.grand .icon {
+  scale: 1.35;
+  transform-origin: right center;
+  animation: wave 1800ms ease-in-out infinite;
+}
+
+@keyframes unroll {
+  from { clip-path: inset(0 100% 0 0); }
+}
+
+@keyframes wave {
+  50% { rotate: 7deg; }
+}
+
 .won > div {
   min-width: 0;
 }
 
 .icon {
   flex: none;
+}
+
+.won h2 {
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grand,
+  .grand .icon {
+    animation: none;
+  }
 }
 
 .goal {

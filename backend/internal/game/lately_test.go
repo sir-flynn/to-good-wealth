@@ -11,7 +11,7 @@ import (
 func again(t *testing.T, g *Game) *Player {
 	t.Helper()
 	if g.state.Closing == nil {
-		g.startClosing(closingLate, "", 1)
+		g.startClosing(closingLate, "")
 	}
 	g.finish()
 	g.StopWatching()

@@ -1,0 +1,34 @@
+.course {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: var(--course, 6px);
+  background: var(--course-empty, var(--line));
+}
+
+.course > i {
+  height: 100%;
+  background: var(--own);
+  transition: width 0.6s ease-out;
+}
+
+/* What can be lost again is striped, so that it is told apart without a second colour. */
+.course > .loose {
+  background: repeating-linear-gradient(115deg, var(--own) 0 3px, color-mix(in srgb, var(--own) 45%, var(--dusk)) 3px 5px);
+}
+
+.course > .flag {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  translate: -2px;
+  background: var(--lamplight);
+  transition: left 0.6s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .course > i {
+    transition: none;
+  }
+}

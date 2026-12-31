@@ -38,7 +38,7 @@ func (g *Game) mayHarm(kind string, by, victim *Player) bool {
 		return false
 	}
 	last, before := g.court.harmed[pair{by.ID, victim.ID}]
-	return !before || g.state.TurnNo >= last+harmRounds*len(g.state.Players)
+	return !before || g.turnsTaken() >= last+harmRounds*len(g.state.Players)
 }
 
 // harmTo is what a wrong would cost somebody: a quarter of the smaller of the two paydays, and never more than they have.
@@ -59,7 +59,7 @@ func (g *Game) wrong(kind string, by, victim *Player, holding *Holding) {
 	if harm <= 0 {
 		return // nothing was lost, so there is nothing to sue over
 	}
-	g.court.harmed[pair{by.ID, victim.ID}] = g.state.TurnNo
+	g.court.harmed[pair{by.ID, victim.ID}] = g.turnsTaken()
 	if why := harms[kind]; why != "" {
 		victim.pay(-harm, fmt.Sprintf(why, by.Name))
 	}
@@ -112,7 +112,7 @@ func (g *Game) cannotSue(p *Player, gr *Ground) string {
 		return "you already have a case in court"
 	case g.openSuit(func(s Suit) bool { return s.ToID == by.ID }) != nil:
 		return by.Name + " already has a case to answer"
-	case g.state.TurnNo < g.court.rested[by.ID]:
+	case g.turnsTaken() < g.court.rested[by.ID]:
 		return by.Name + " has only just been in court, so this has to wait"
 	case g.atPeace(p, by):
 		return "you have made your peace with " + by.Name + " for now"
@@ -219,7 +219,7 @@ func (g *Game) forgive(p *Player, ref string) error {
 
 // atPeace reports whether a player has kept a gift too lately to take whoever sent it to court.
 func (g *Game) atPeace(p, giver *Player) bool {
-	return g.state.TurnNo < g.court.truce[pair{giver.ID, p.ID}]
+	return g.turnsTaken() < g.court.truce[pair{giver.ID, p.ID}]
 }
 
 // makePeace closes whatever a player holds against another, and keeps the two of them out of court for some rounds. It is for whoever has

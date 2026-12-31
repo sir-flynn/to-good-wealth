@@ -2,8 +2,8 @@ import { useRef, useState } from 'react'
 import { audio } from '../../audio'
 import { recentre } from '../../scene/store'
 import { useCover } from '../../scene/useCover'
+import { useClockNews } from '../closing/useClockNews'
 import { Icon } from '../common/Icon'
-import { GoalLine } from '../closing/GoalLine'
 import { Tools } from '../common/Tools'
 import { useLongRead } from '../craze/useLongRead'
 import { MarketButton } from '../investor/MarketButton'
@@ -11,7 +11,9 @@ import { DreamReady } from '../money/DreamReady'
 import { MoneyButton } from '../money/MoneyButton'
 import { PassportButton } from '../passport/PassportButton'
 import { TurnButton } from '../players/TurnButton'
+import { RaceLine } from '../race/RaceLine'
 import { ActionPanel } from '../turn/ActionPanel'
+import { RowLine } from '../rows/RowLine'
 import { WorldLine } from '../world/WorldLine'
 import styles from './PortraitLayout.module.css'
 import type { LayoutProps } from './props'
@@ -24,7 +26,8 @@ export function PortraitLayout({ state, me, moving, open }: LayoutProps) {
   const hidden = folded === moment
   const sheet = useRef<HTMLDivElement>(null)
   useCover(sheet)
-  const long = useLongRead(state, me, moving)
+  const { started } = useClockNews(state)
+  const long = useLongRead(state, me, moving) || started
 
   return (
     <div className={styles.layout}>
@@ -33,8 +36,8 @@ export function PortraitLayout({ state, me, moving, open }: LayoutProps) {
           <TurnButton state={state} myId={me.id} open={open} />
           <Tools open={open} />
         </header>
-        <GoalLine state={state} me={me} open={open} />
-        <WorldLine state={state} open={open} />
+        <RaceLine state={state} me={me} open={open} />
+        <div className={styles.abroad}><WorldLine state={state} open={open} /><RowLine state={state} open={open} /></div>
       </div>
       <div ref={sheet} className={`${styles.sheet} ${long ? styles.roomy : ''}`}>
         <button

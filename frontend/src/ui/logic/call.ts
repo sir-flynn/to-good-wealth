@@ -33,6 +33,6 @@ export function callFor(state: GameState, myId: string, moving: boolean): Call |
   }
   if (phase === 'roll' && mine) return call('Your turn', 'Your turn', 'Go and roll')
   if (phase === 'choose' && mine) return call('Your turn', 'You have a deal to choose', 'Go and choose')
-  if (isAskedForTime(state, myId)) return { key: `call-${state.call?.byId}`, title: 'Call time?', words: callWords(state).replace(/\.$/, ''), action: 'Go and answer', deadline: 0 }
+  if (isAskedForTime(state, myId)) return { key: `call-${state.call?.byId}`, title: 'Finish early?', words: callWords(state).replace(/\.$/, ''), action: 'Go and answer', deadline: 0 }
   return null
 }

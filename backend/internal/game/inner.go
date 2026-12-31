@@ -29,6 +29,7 @@ func (g *Game) innerPayday(p *Player) int {
 	month := g.monthOfCover(p)
 	flow, till := month.Cashflow, p.vatInTill()
 	defer g.agePension(p, true, month.Pension)
+	p.haveHeldOn()
 	g.tallyDeal(p)
 	p.notePayday()
 	p.tallyDear()
@@ -155,7 +156,7 @@ func (g *Game) landRedundancy(p *Player) {
 		card, turns = momentCard(kindRedundancy, "redundancyWithFriends"), turnsMissed-1
 	}
 	p.shaken = shakenPaydays
-	p.tight.redundant = g.state.TurnNo
+	p.tight.redundant = g.turnsTaken()
 	card.Cost = cost
 	p.SkipTurns, p.SkipWhy = turns, missesRedundancy
 	g.log(p.ID, fmt.Sprintf("%s was made redundant.", p.Name))
