@@ -27,7 +27,7 @@ const spruce = (snow?: Finish): Plant => (s, at, high, random) => conifer(s, at,
 const DOWNS: ShoreKind = { top: Downs.downland, bank: Downs.chalk, rock: Downs.chalk, rocks: 20, size: 0.09, plant: grass(0.07), plants: 26 }
 const LINKS: ShoreKind = { top: Links.rough, bank: Links.sand, rock: P.granite, rocks: 14, size: 0.08, plant: grass(0.1), plants: 34 }
 const DESERT: ShoreKind = { top: P.desertSand, bank: P.granite, rock: P.granite, rocks: 32, size: 0.15, plant: agave, plants: 10 }
-const SNOW: ShoreKind = { top: Alpine.snow, bank: Alpine.rock, rock: Alpine.rockDark, rocks: 28, size: 0.13, plant: spruce(Alpine.snow), plants: 9 }
+const SNOW: ShoreKind = { top: Alpine.snow, bank: Alpine.rock, rock: Alpine.rockDark, rocks: 28, size: 0.13, plant: spruce(Alpine.snow), plants: 7 }
 const SOUTH: ShoreKind = {
   top: Finca.lawn, bank: P.sandstone, rock: P.sandstone, rocks: 24, size: 0.12, plants: 7,
   plant: (s, at, high, random) => cypress(s, at, 0.3 + random() * 0.2, high, Finca.cypressLeaf, random),

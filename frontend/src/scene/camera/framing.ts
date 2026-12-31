@@ -28,6 +28,8 @@ const CLOSE_REACH = 2.2
 
 const TERRACE: Vec3[] = [[-6.3, 0, 5.1], [6.3, 0, 5.1], [-6.3, 0, -5.1], [6.3, 0, -5.1]]
 
+const HOUSE_ROOF: Vec3[] = [[-5.8, 2.3, -12.9], [5, 1.3, -12.9]]
+
 const PLINTH = 1.5 * PLOT_SCALE
 /** The tallest any dream reaches. */
 const DREAM_HEIGHT = 2.17 * PLOT_SCALE
@@ -37,8 +39,12 @@ const plinth = (turn: number) => [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([x, z
   PLINTH * (x * Math.cos(turn) + z * Math.sin(turn)), 0, PLINTH * (z * Math.cos(turn) - x * Math.sin(turn)),
 ])
 
-/** All six dreams, at the height of an ordinary one. */
-const DREAMS = DREAM_PLOTS.flatMap(({ position, rotation }) => plinth(rotation).map(([x, , z]): Vec3 => [position[0] + x, 1.5, position[2] + z]))
+/** Room to each side of a gate for a dream that is entered near one of its corners. */
+const TO_ONE_SIDE = 1.1
+/** All six plots, up to the height of an ordinary dream. */
+const DREAMS = DREAM_PLOTS.flatMap(({ position: [x, , z], rotation }) => [-1, 1].flatMap(side => plinth(rotation).flatMap(([px, , pz]) => [0, 1.5].map((y): Vec3 => [
+  x + px + side * TO_ONE_SIDE * Math.cos(rotation), y, z + pz - side * TO_ONE_SIDE * Math.sin(rotation),
+]))))
 
 const around = (reach: number): Vec3[] => [[-reach, 0, reach], [reach, 0, reach], [-reach, 0, -reach], [reach, 0, -reach]]
 
@@ -56,7 +62,7 @@ export function defaultView(width: number, height: number, insets: Insets): View
     elevation: (20.5 + 33 * tall) * RAD,
     centre: [0, 0, 0],
     nearest: 12,
-    points: TERRACE,
+    points: tall > 0.5 ? TERRACE : [...TERRACE, ...HOUSE_ROOF],
     sink: 0.8 * (1 - tall),
   }
 }

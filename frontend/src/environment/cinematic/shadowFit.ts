@@ -1,9 +1,9 @@
 import { type DirectionalLight, type OrthographicCamera, Vector3 } from 'three'
 
-/** The tallest roof on the water. */
-const ROOF = 2.7
+/** The top of the palms beside the house. */
+const ROOF = 3.4
 /** The board with the house behind it. The dreams, further out, find their own shade: see models/materials/shade.ts. */
-const PAVED = [[-6.6, 5.6], [6.6, 5.6], [-6.6, -13.6], [5.2, -13.6]] as const
+const PAVED = [[-6.6, 5.6], [6.6, 5.6], [-6.6, -13.9], [5.2, -13.9]] as const
 
 const OUTLINE = PAVED.flatMap(([x, z]) => [new Vector3(x, -0.1, z), new Vector3(x, ROOF, z)])
 

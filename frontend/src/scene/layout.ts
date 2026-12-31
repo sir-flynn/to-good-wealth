@@ -93,7 +93,7 @@ function plotAt([x, z]: Spot, { start, out, gate, reach, lean }: { start: Spot; 
 export const DREAM_PLOTS: Plot[] = [
   plotAt([-16, 0.8], { start: [-6.26, -0.6], out: [-1, 0], gate: 90, reach: [3.2, 3], lean: -18 }),
   plotAt([-14, -10.8], { start: [-3, -5.06], out: [0, -1], gate: 65, reach: [2.8, 5], lean: -38 }),
-  plotAt([14.4, -12], { start: [0.6, -5.06], out: [0, -1], gate: -60, reach: [2.8, 7.5], lean: 38 }),
+  plotAt([14.4, -12], { start: [0.6, -5.06], out: [0, -1], gate: -60, reach: [2.8, 7.5], lean: 50 }),
   plotAt([17, -0.8], { start: [6.26, 0.6], out: [1, 0], gate: -90, reach: [3.4, 3.2], lean: -32 }),
   plotAt([13.6, 11.2], { start: [3, 5.06], out: [0, 1], gate: -75, reach: [3.2, 5], lean: -38 }),
   plotAt([-12.6, 12.2], { start: [-0.6, 5.06], out: [0, 1], gate: 75, reach: [3.2, 6], lean: 28 }),

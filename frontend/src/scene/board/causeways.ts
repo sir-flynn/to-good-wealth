@@ -68,6 +68,7 @@ function arcade(from: number, to: number, half: number, top: number, step: numbe
     const [ya, yb] = [under(a), under(b)]
     quad([[half, ya, a], [half, top, a], [half, top, b], [half, yb, b]], [1, 0, 0])
     quad([[-half, yb, b], [-half, top, b], [-half, top, a], [-half, ya, a]], [-1, 0, 0])
+    quad([[-half, top, a], [-half, top, b], [half, top, b], [half, top, a]], [0, 1, 0]) // seen only down the joints of the paving
     const steep = Math.hypot(b - a, yb - ya)
     quad([[-half, ya, a], [half, ya, a], [half, yb, b], [-half, yb, b]], [0, -(b - a) / steep, (yb - ya) / steep])
   }
@@ -127,7 +128,7 @@ function layCauseway({ mason, fittings, seams, lights, high }: Works, line: Line
       const count = Math.max(1, Math.round((to - from) / (2 * step)))
       const long = (to - from) / count
       for (let i = 0; i < count; i++) {
-        mason.block('light', [KERB.width, THICK + KERB.rise, long - 0.008], [side * (HALF - KERB.width / 2), TOP + KERB.rise, from + (i + 0.5) * long], { cuts: high ? 5 : 2 })
+        mason.block('light', [KERB.width, THICK + KERB.rise, long - 0.008], [side * (HALF - KERB.width / 2), TOP + KERB.rise, from + (i + 0.5) * long], { cuts: high ? 4 : 2 })
       }
     }
   }
@@ -136,7 +137,7 @@ function layCauseway({ mason, fittings, seams, lights, high }: Works, line: Line
   const [first, last] = [0.75, length - 0.35]
   const arches = Math.max(1, Math.round((last - first) / ARCH))
   const pitch = (last - first) / arches
-  mason.lay('honed', arcade(FROM, length, HALF - 0.035, TOP - THICK + 0.004, high ? 0.08 : 0.2, (along) => {
+  mason.lay('honed', arcade(FROM, length, HALF - 0.035, TOP - THICK + 0.004, high ? 0.12 : 0.2, (along) => {
     if (along <= first || along >= last) return FOOT
     const within = (((along - first) % pitch) - PIER / 2) / (pitch - PIER)
     return within <= 0 || within >= 1 ? FOOT : -0.035 + Math.sqrt(1 - (2 * within - 1) ** 2) * 0.125
