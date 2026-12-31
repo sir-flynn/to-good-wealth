@@ -21,6 +21,8 @@ interface Away {
   round: number
   above: number
   closer: number
+  /** On the quick way home already. */
+  hurried: boolean
 }
 
 /** The first visit stops part of the way home, for this long, to say that one can come back. */
@@ -41,6 +43,8 @@ export class CameraCoach {
   get stage(): Stage | null { return this.away?.stage ?? null }
   /** Whether the camera is not where the board's own would be. */
   get isOut() { return this.away !== null }
+  /** Staying does not count: it would have a picture that hardly changes drawn at full pace for as long as somebody cares to look. */
+  get isMoving() { return this.away !== null && this.away.stage !== 'staying' }
 
   /** How long it has been on its way to this player's town, or there. */
   hasBeenWith(playerId: string) {
@@ -61,21 +65,22 @@ export class CameraCoach {
       shiftX: view ? (-view.offsetX * 2) / view.fullWidth : 0, shiftY: view ? (view.offsetY * 2) / view.fullHeight : 0,
     }
     const block = trip.block === null ? null : this.grounds.block(trip.playerId, trip.block)
-    const sight = trip.manner === 'glide' ? null : sightOf(island, block, this.last, this.room, (x, z) => this.grounds.over?.(x, z) ?? 0)
+    const sight = trip.manner === 'glide' ? null : sightOf(island, block, this.last, this.room, this.grounds.over?.(trip.playerId))
     if (sight?.angle != null) this.last = sight.angle
-    this.away = { trip, stage: 'there', at: 0, lasts: jump ? 0 : WAY.there, home: this.away?.home ?? now, from: now, sight, round: 0, above: 0, closer: 1 }
+    this.away = { trip, stage: 'there', at: 0, lasts: jump ? 0 : WAY.there, home: this.away?.home ?? now, from: now, sight, round: 0, above: 0, closer: 1, hurried: false }
     loan.lent = true
     return true
   }
 
-  /** `called` is when something at the table wants them. Otherwise the first time stops on the way, to say that they may come back. */
-  goHome({ called, jump, pauses }: { called: boolean; jump: boolean; pauses: boolean }) {
+  /** `hurry` is when something waits for them, whatever stage they are at. Otherwise the first time stops on the way, to say that they may come back. */
+  goHome({ hurry, jump, pauses }: { hurry: boolean; jump: boolean; pauses: boolean }) {
     const { away } = this
-    if (!away || (away.stage === 'home' && !called)) return
-    const from = this.pose()
-    const pause = pauses && !called && !jump && !this.paused && away.stage !== 'pausing'
+    if (!away || away.hurried || (!hurry && (away.stage === 'home' || away.stage === 'pausing'))) return
+    away.hurried = hurry
+    if (away.stage === 'home' && away.lasts - away.at <= WAY.called) return // there as soon as it could be
+    const pause = pauses && !hurry && !jump && !this.paused
     if (pause) this.paused = true
-    Object.assign(away, { stage: pause ? 'pausing' : 'home', from, at: 0, lasts: jump ? 0 : called ? WAY.called : WAY.home })
+    Object.assign(away, { stage: pause ? 'pausing' : 'home', from: this.pose(), at: 0, lasts: jump ? 0 : hurry ? WAY.called : WAY.home })
   }
 
   /** A hand on the picture: radians round and up, and how much nearer. */

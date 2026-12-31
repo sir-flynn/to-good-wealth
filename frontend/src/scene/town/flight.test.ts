@@ -89,7 +89,7 @@ describe('the camera on its way', () => {
     expect(coach.stage).toBe('staying')
     expect(camera.position.distanceTo(BLOCK.at)).toBeLessThan(9)
     expect(coach.hasBeenWith('me')).toBeCloseTo(WAY.there + 1)
-    coach.goHome({ called: false, jump: false, pauses: false })
+    coach.goHome({ hurry: false, jump: false, pauses: false })
     expect(coach.hasBeenWith('me')).toBe(0)
     run(WAY.home + 0.1)
     expect(isHome()).toBe(true)
@@ -100,7 +100,7 @@ describe('the camera on its way', () => {
     for (const stage of ['pausing', 'home']) {
       coach.go(trip(), false)
       run(2)
-      coach.goHome({ called: false, jump: false, pauses: true })
+      coach.goHome({ hurry: false, jump: false, pauses: true })
       expect(coach.stage).toBe(stage)
       if (stage === 'pausing') {
         run(2)
@@ -115,9 +115,33 @@ describe('the camera on its way', () => {
     const { coach, run, isHome } = setUp()
     coach.go(trip(), false)
     run(0.7)
-    coach.goHome({ called: true, jump: false, pauses: true })
+    coach.goHome({ hurry: true, jump: false, pauses: true })
     run(WAY.called + 0.1)
     expect(isHome()).toBe(true)
+  })
+
+  it('is no later for being hurried twice, or when it is nearly home', () => {
+    for (const late of [0.4, 1]) {
+      const { coach, run, isHome } = setUp()
+      coach.go(trip(), false)
+      run(3)
+      coach.goHome({ hurry: false, jump: false, pauses: false })
+      run(late)
+      for (let i = 0; i < 6; i++) { coach.goHome({ hurry: true, jump: false, pauses: false }); run(0.05) }
+      run(WAY.called - 0.25)
+      expect(isHome()).toBe(true)
+    }
+  })
+
+  it('counts as moving on the way, and not while somebody stays', () => {
+    const { coach, run } = setUp()
+    expect(coach.isMoving).toBe(false)
+    coach.go(trip({ why: 'asked' }), false)
+    expect(coach.isMoving).toBe(true)
+    run(WAY.there + 0.1)
+    expect([coach.isOut, coach.isMoving]).toEqual([true, false])
+    coach.goHome({ hurry: false, jump: false, pauses: false })
+    expect(coach.isMoving).toBe(true)
   })
 
   it('jumps there and back with reduced motion', () => {
@@ -125,7 +149,7 @@ describe('the camera on its way', () => {
     coach.go(trip({ why: 'asked' }), true)
     run(0.05)
     expect(coach.stage).toBe('staying')
-    coach.goHome({ called: false, jump: true, pauses: false })
+    coach.goHome({ hurry: false, jump: true, pauses: false })
     run(0.05)
     expect(isHome()).toBe(true)
   })
