@@ -9,7 +9,7 @@ import { button, isTheirMove, PATIENCE, PRESS_PATIENCE, see, sitDown, takePictur
 import { buildPage, startServer, until, workFolder } from './serve.mjs'
 
 const FULL = process.env.SMOKE_FULL === '1'
-const STARTS = Number(process.env.SMOKE_STARTS ?? 0)
+const STARTS = Number(process.env.SMOKE_STARTS ?? (process.env.CI ? 70 : 0)) // for one count
 const ABREAST = Number(process.env.SMOKE_ABREAST ?? 4)
 const GAME_PATIENCE = (FULL ? 45 : 5) * 60_000
 const SCREENS = {
