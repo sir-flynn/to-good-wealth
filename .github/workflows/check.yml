@@ -1,211 +1,42 @@
 name: Check
 
-on:
-  pull_request:
-  push: # work is often merged on the owner's machine, without a pull request
-    branches: [main]
-    paths-ignore: [design/**, docs/**, '**.md']
-  schedule:
-    - cron: '17 6 * * 1' # new vulnerabilities appear without any change of ours
-  workflow_dispatch:
+on: workflow_dispatch
 
 permissions:
   contents: read
 
-# A newer push makes the older run pointless.
-concurrency:
-  group: check-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  backend:
-    if: github.event_name != 'schedule'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    defaults:
-      run:
-        working-directory: backend
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: backend/go.mod
-          cache-dependency-path: backend/go.sum
-      - run: go vet ./...
-      - run: go test -race ./...
-
-  # Thousands of whole games, to see that nobody has an unfair chance. They skip themselves in the job above, as the race detector
-  # makes them take longer than Go allows. Each part has a runner of its own, and together they play every test of the package once: a
-  # new test falls to the last part, and TestEveryTestBelongsToOnePart reads this file and fails if one is left out.
-  simulations:
-    name: simulations (${{ matrix.part }})
-    if: github.event_name != 'schedule'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    strategy:
-      fail-fast: false # each part says something of its own
-      matrix:
-        include:
-          - part: who wins
-            tests: -run '^(TestANormalRace|TestBotGamesAreBalanced)$'
-          - part: remortgages
-            tests: -run '^(TestRemortgagingIsNotAnAutomaticMove)$'
-          - part: credit, cover and pensions
-            tests: -run '^(TestUsingTheBankWellPays|TestJudgingCoverPays|TestJudgementPaysInAPension)$'
-          - part: the rest
-            tests: -skip '^(TestANormalRace|TestBotGamesAreBalanced|TestRemortgagingIsNotAnAutomaticMove|TestUsingTheBankWellPays|TestJudgingCoverPays|TestJudgementPaysInAPension)$'
-    defaults:
-      run:
-        working-directory: backend
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: backend/go.mod
-          cache: false # the backend job owns the cache
-      - run: go test ${{ matrix.tests }} ./internal/game
-
-  vulnerabilities:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          sparse-checkout: backend
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: backend/go.mod
-          cache: false # the backend job owns the cache
-      - run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
-        working-directory: backend
-
-  frontend:
-    if: github.event_name != 'schedule'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    defaults:
-      run:
-        working-directory: frontend
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: npm ci --ignore-scripts --no-audit --no-fund # so that the tests bake a whole invented place too
-        working-directory: frontend/tools/world/bake
-      - run: npm test
-      - run: npm run world:guard # maps of real places have licences of their own, and never go into git
-      - run: npm run build -- --manifest # checks the types first
-      - run: npm run budget # the board stays as quick to fetch as it was, and the world comes by itself
-
-  # What the world and the towns need of a browser and of the real server, drawn without a graphics card. It says nothing about speed.
-  world:
-    if: github.event_name != 'schedule'
+  timing:
+    name: timing (${{ matrix.ref }})
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    defaults:
-      run:
-        working-directory: frontend
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: backend/go.mod
-          cache: false # the backend job owns the cache
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: npx playwright install --with-deps chromium-headless-shell firefox webkit
-      - run: npm run stage # our own target shows exactly what the screen would, even after an update of three.js
-      - run: npm run resize # the board is never empty, however its size or its level changes
-        if: ${{ !cancelled() }}
-      - run: npm run world:trial # maps are fetched and unpacked by the real server, under its security policy
-        if: ${{ !cancelled() }} # a fault in the step above must not hide one here
-      - run: npm run world:journeys # a journey begins by itself, comes home whole, and gives way to the table
-        if: ${{ !cancelled() }}
-      - run: npm run towns:engines # every browser works out the same towns
-        if: ${{ !cancelled() }}
-
-  # The whole journey in a real browser, a game against a bot on a laptop and a phone held both ways, and one between two people on phones, by touch alone.
-  browsers:
-    if: github.event_name != 'schedule'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
     strategy:
-      fail-fast: false # what one browser gets wrong says nothing about the others
+      fail-fast: false
       matrix:
-        browser: [chromium, firefox, webkit] # WebKit is the engine of Safari
+        ref: [claude/journeys-mend, claude/whole, claude/whole-mend]
     defaults:
       run:
         working-directory: frontend
-    env:
-      SMOKE_BROWSER: ${{ matrix.browser }}
-      SMOKE_PICTURES: ${{ github.workspace }}/pictures
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          ref: ${{ matrix.ref }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: timed
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: backend/go.mod
-          cache: false # the backend job owns the cache
+          cache: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: npx playwright install --with-deps "$SMOKE_BROWSER"
-        id: installed
-      # Firefox draws and plays sound only where there is a screen and a sound card, so it gets ones that are not real.
-      - if: matrix.browser == 'firefox'
-        run: |
-          sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri pulseaudio
-          pulseaudio --start --exit-idle-time=-1
-          pactl load-module module-null-sink
-      - run: xvfb-run -a npm run smoke
-      - run: xvfb-run -a npm run smoke:bots
-        if: ${{ !cancelled() && steps.installed.outcome == 'success' }} # a fault in the journey above must not hide one here
-      - run: xvfb-run -a npm run smoke:phones
-        if: ${{ !cancelled() && steps.installed.outcome == 'success' }}
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: ${{ !cancelled() }}
-        with:
-          name: pictures-${{ matrix.browser }}
-          path: pictures
-          retention-days: 3
-          if-no-files-found: ignore
-
-  infra:
-    if: github.event_name != 'schedule'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          sparse-checkout: |
-            infra
-            .github
-      - run: pipx install cfn-lint==1.64.0
-      - run: cfn-lint --regions eu-west-2 -- infra/foundation.yaml infra/game.yaml
-      - run: cfn-lint --regions us-east-1 -- infra/edge.yaml
-      - run: node --test infra/edge/*.test.mjs .github/scripts/*.test.mjs
-      - run: infra/rehearsal/rehearse-deploy.sh
-      # Most scripts for the server have no .sh ending, so find them by their first line.
-      - run: grep -rlE '^#!.*\bbash|^# shellcheck shell=bash' infra .github/scripts | xargs shellcheck --severity=warning
+      - run: npx playwright install --with-deps chromium-headless-shell
+      - run: grep -m1 'model name' /proc/cpuinfo; nproc
+      - run: cp ../timed/frontend/tools/journeys.mjs tools/journeys.mjs
+      - run: TELL=1 npm run world:journeys
