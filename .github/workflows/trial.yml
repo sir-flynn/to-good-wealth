@@ -37,13 +37,20 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npx playwright install --with-deps "$SMOKE_BROWSER"
-      - run: npm run smoke
+      - name: A screen and a sound card that are not there
+        if: matrix.browser == 'firefox'
+        run: |
+          sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri pulseaudio
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink
+          echo 'SMOKE_WINDOW=1' >> "$GITHUB_ENV"
+      - run: xvfb-run -a npm run smoke
         if: matrix.part == 'people'
-      - run: npm run smoke:bots
+      - run: xvfb-run -a npm run smoke:bots
         if: matrix.part != 'people'
         env:
           SMOKE_SCREENS: ${{ matrix.part }}
-      - run: npm run smoke:bots
+      - run: xvfb-run -a npm run smoke:bots
         if: ${{ !cancelled() && matrix.part != 'people' }}
         env:
           SMOKE_SCREENS: ${{ matrix.part }}
