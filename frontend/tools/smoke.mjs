@@ -115,21 +115,21 @@ async function checkQuestion({ page, state: { card } }) {
       if (!parts.every(Boolean)) return false
       const [panel, story, first, last] = parts
       return panel.top <= story.top && story.bottom <= first.top && last.bottom <= panel.bottom
-    }, `the whole question to show on ${where}`)
+    }, `the whole of “${card.title}” to show on ${where}`)
   }
   await page.setViewportSize(usual)
 }
 
 /** The explanation of a figure is as wide as the line the figure is on, not squeezed beneath its label. */
-async function checkExplanation({ page, name }) {
+async function checkExplanation({ page }) {
   const usual = page.viewportSize()
   await page.setViewportSize({ width: 667, height: 375 })
-  await page.getByRole('button', { name: /\d players$/ }).click()
-  const sheet = page.getByRole('dialog', { name: 'Around the table' })
-  const mark = page.getByRole('button', { name: `What is ${name}?` })
-  await sheet.locator(mark).click()
+  await page.getByRole('button', { name: /Stock market/ }).click()
+  const sheet = page.getByRole('dialog')
+  const mark = page.getByRole('button', { name: 'What is Cash left?' })
+  await sheet.locator(mark).first().click()
   const bubble = await sheet.getByRole('tooltip').boundingBox()
-  const line = await sheet.locator('dl > div').filter({ has: mark }).boundingBox()
+  const line = await sheet.locator('dl > div').filter({ has: mark }).first().boundingBox()
   assert(Math.abs(bubble.width - line.width) < 1, `An explanation is ${bubble.width}px wide on a line of ${line.width}px`)
   await sheet.getByRole('button', { name: 'Close' }).click()
   await page.setViewportSize(usual)
@@ -217,6 +217,15 @@ async function watchReel(browser, url) {
   await page.context().close()
 }
 
+/** Whoever's move it is reads that the last lap has been called, once they have read about the dream that brought it. */
+async function hearOfLastLap(person) {
+  const { page, name } = person
+  await until(async () => {
+    if (await page.getByText(/reached the flag$|^The last lap$/).first().isVisible()) return true
+    await button(person, /^Carry on$/).click({ timeout: 1000 }).catch(() => {}) // the dream comes first
+  }, `${name} to be told of the last lap`)
+}
+
 async function play(browser, url) {
   const ada = await sitDown(browser, 'Ada', { width: 1440, height: 900 })
   await ada.page.goto(url)
@@ -247,7 +256,7 @@ async function play(browser, url) {
   await button(reader, 'How to play').click()
   let questioned = false
   let told = false
-  let lapped = false
+  const lapped = new Set()
   let chose = false
   await until(async () => {
     for (const person of [ada, bea]) {
@@ -255,14 +264,14 @@ async function play(browser, url) {
         await Promise.all([ada, bea].map((each) => see(each, /^(You won your|(Ada|Bea) won their) dream$/)))
         told = true
       }
-      if (!lapped && person.state.closing) {
-        await Promise.all([ada, bea].map((each) => see(each, /reached the flag$|^The last lap$/)))
-        lapped = true
-      }
       if (person === reader) {
         if (!isTheirMove(person)) continue
         await answerCall(person)
         reader = null
+      }
+      if (!lapped.has(person) && person.state.closing && isTheirMove(person)) {
+        await hearOfLastLap(person)
+        lapped.add(person)
       }
       if (!questioned && facingThePress(person)) {
         await checkQuestion(person)
@@ -279,7 +288,7 @@ async function play(browser, url) {
   }, 'somebody to win', GAME_PATIENCE)
   assert(!reader, 'Nobody was called back from a sheet')
   assert(told, 'Nobody was told what winning takes after the first dream')
-  assert(lapped, 'Nobody was told of the last lap')
+  assert.equal(lapped.size, 2, 'Somebody was not told of the last lap')
   assert(questioned, 'Nobody was asked anything by the press')
   assert(chose, 'Nobody was asked what becomes of it all')
 

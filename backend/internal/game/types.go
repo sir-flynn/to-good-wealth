@@ -247,6 +247,7 @@ type Player struct {
 	Piece       string     `json:"piece"`
 	Bot         bool       `json:"bot"`
 	Connected   bool       `json:"connected"`
+	Asleep      bool       `json:"asleep,omitempty"` // they have gone to bed: they are played for, and keep their place
 	Street      *int       `json:"street,omitempty"` // where what they own is built, 0 to 5. Dealt in turn order at the start, and kept when others leave
 	Ready       bool       `json:"ready,omitempty"`  // to start, in the lobby only; bots always are
 	DreamID     string     `json:"dreamId"`
@@ -324,7 +325,8 @@ type Player struct {
 
 	Giving []GiftOffer `json:"giving,omitempty"` // what they may send today, and to whom
 
-	mine Mine // for their eyes only
+	mine  Mine     // for their eyes only
+	quiet []string // the cards they got away with in public, for now or for good
 
 	tight      tight    // a hard month, which is told to nobody else
 	hobbiesMet []string // that they have been asked along to
@@ -412,6 +414,7 @@ type DreamSoon struct {
 type Mine struct {
 	Evidence map[string]string `json:"evidence,omitempty"` // what they kept, by the id of the grounds or the case
 	Hidden   *Hidden           `json:"hidden,omitempty"`   // what they have not told the Ministry
+	Secrets  []Secret          `json:"secrets,omitempty"`  // everything of theirs that may come out as the game ends
 	Arrival  string            `json:"arrival,omitempty"`  // on arriving in The Good Life, what they brought that nobody else knows about
 	Sleeping *Sleeping         `json:"sleeping,omitempty"`
 	Reasons  []CashMove        `json:"reasons,omitempty"` // why their cash changed while they were away, biggest first, once they are back
@@ -432,6 +435,12 @@ type Building struct {
 	Bought int `json:"bought"`
 	Most   int `json:"most"`           // that anybody may have
 	From   int `json:"from,omitempty"` // the first round in which they may buy again, while they have to wait
+}
+
+// Secret is something that may cost its owner points once the game is over. Whether it will is never said, since the engine may know already.
+type Secret struct {
+	Kind  string `json:"kind"`  // tax, scheme or answer
+	Title string `json:"title"` // of the card it came from
 }
 
 // Sleeping is a month that somebody could not pay for, and what they did about it. The table sees none of this. Going home is the action
@@ -1297,8 +1306,10 @@ type Race struct {
 	Flag      int    `json:"flag"`      // points that call the last lap, today
 	Planted   int    `json:"planted"`   // and to begin with
 	Walks     int    `json:"walks"`     // the first round in which it comes closer
+	Rounds    int    `json:"rounds"`    // that the middle one of many games takes
 	Round     int    `json:"round"`     // under way, from 1. In the lobby it is 0
 
+	Minutes int      `json:"minutes,omitempty"` // to go, at the pace of this table, once it has played enough rounds to tell
 	Second  bool     `json:"second,omitempty"`  // whoever has the turn is having their second of the round
 	Worth   Worth    `json:"worth"`             // what brings points, so that no page has to know it
 	Choices []Course `json:"choices,omitempty"` // in the lobby, what each length would mean for this table

@@ -86,6 +86,7 @@ func (g *Game) seeComebacks() {
 			c.Back = true
 			p.remember(Moment{Kind: momentBack, Round: g.state.Race.Round, Amount: c.Points, What: c.Kind})
 			g.log(p.ID, fmt.Sprintf("%s has come back from %s: %d points.", p.Name, lossWords[c.Kind], c.Points))
+			g.tell(Happening{Kind: saysCameBack, PlayerID: p.ID, Result: c.Kind, Amount: c.Points})
 		}
 	}
 }

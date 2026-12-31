@@ -30,6 +30,15 @@ func (c *conn) handle(data []byte) error {
 		c.session = nil
 		c.stop(statusLeft, "left") // tells the client that the seat really is given up
 		return err
+	case "goToBed":
+		if err := c.session.GoToBed(); err != nil {
+			return err
+		}
+		c.session = nil
+		c.stop(statusAsleep, "asleep")
+		return nil
+	case "tellUs":
+		return c.session.TellUs(m.Question, m.Option)
 	case "setDream":
 		if !c.dreams.take(time.Now(), c.server.limits.DreamBurst, c.server.limits.DreamsPerS) {
 			return errRateLimited

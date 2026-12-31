@@ -85,6 +85,11 @@ func TestNobodyHoldsAVoteOpen(t *testing.T) {
 		g.takeStock(p.ID)
 		equal(t, "agreed without them", g.state.Closing.Why, closingCalled)
 	})
+	t.Run("by being in bed", func(t *testing.T) {
+		g, p := calls(t, 2)
+		must(t, g.GoToBed(after(g, p).ID))
+		equal(t, "agreed without them at once", g.state.Closing.Why, closingCalled)
+	})
 	t.Run("and bots have none", func(t *testing.T) {
 		g := newBotGame(t, 3, 4)
 		must(t, g.Start("p0"))

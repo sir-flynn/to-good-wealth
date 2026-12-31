@@ -55,7 +55,7 @@ func (g *Game) vote(p *Player, option int) error {
 	return nil
 }
 
-// countCall works out who still has to answer, since anybody may have left or lost their connection. Whoever is away is not asked.
+// countCall works out who still has to answer, since anybody may have left or lost their connection. Whoever is away or in bed is not asked.
 func (g *Game) countCall() {
 	s := &g.state
 	c := s.Call
@@ -69,7 +69,7 @@ func (g *Game) countCall() {
 	c.Yes = slices.DeleteFunc(c.Yes, func(id string) bool { return g.player(id) == nil })
 	c.Waiting = []string{}
 	for _, p := range g.people() {
-		if !p.away() && !slices.Contains(c.Yes, p.ID) {
+		if !p.away() && !p.Asleep && !slices.Contains(c.Yes, p.ID) {
 			c.Waiting = append(c.Waiting, p.ID)
 		}
 	}

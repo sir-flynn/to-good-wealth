@@ -4,7 +4,7 @@ import { money, shortMoney } from '../../net/money'
 const ORDINALS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth']
 export const ordinal = (place: number) => ORDINALS[place - 1] ?? 'last'
 
-const LOSSES: Record<Comeback['kind'], string> = { business: 'losing a business', case: 'losing in court', broke: 'going broke' }
+export const LOSSES: Record<Comeback['kind'], string> = { business: 'losing a business', case: 'losing in court', broke: 'going broke' }
 
 /** One of the best moments of a game, as the board would tell it. The round stands beside it. */
 export function momentWords({ kind, amount = 0, what = '', from = 0 }: Moment): string {

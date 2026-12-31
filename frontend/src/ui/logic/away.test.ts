@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { decidingNews, missedNews } from './away'
-import { player } from './testState'
+import { awayNews, decidingNews, missedNews } from './away'
+import { playerStatus } from './status'
+import { player, state } from './testState'
 
 it('says how long somebody has been deciding', () => {
   const bea = player({ name: 'Bea' })
@@ -23,4 +24,10 @@ describe('what somebody missed in court', () => {
 it('names a few of the offers somebody missed and counts the rest', () => {
   const news = missedNews({ turns: 9, offers: ['A flat', 'A shop', 'A van'], more: 40, before: 5, after: 5 })
   expect(news).toContain('43 offers were turned down for you: A flat, A shop, A van and 40 more.')
+})
+
+it('says that somebody has gone to bed, and does not wait for them', () => {
+  const bea = player({ name: 'Bea', connected: false, asleep: true })
+  expect(awayNews(bea, false)).toBe('Bea has gone to bed. Playing for them until they are back')
+  expect(playerStatus(bea, state([bea]), 'me')).toBe('Gone to bed')
 })

@@ -18,10 +18,10 @@ func (g *Game) startClosing(why, firstID string) {
 	if g.closing() {
 		return
 	}
-	s.Call = nil
+	s.Call, s.Race.Minutes = nil, 0
 	g.settleRows()
 	s.Closing = &Closing{Left: lapRounds, Total: lapRounds, Why: why, FirstID: firstID}
-	g.tell(Happening{Kind: saysCountdown, PlayerID: firstID, Result: why, Amount: lapRounds})
+	g.tell(Happening{Kind: saysLastLap, PlayerID: firstID, Result: why, Amount: lapRounds})
 	switch why {
 	case closingFlag:
 		g.log(firstID, g.player(firstID).Name+" has reached the flag. This round is finished, and then everybody has one more turn.")
@@ -37,8 +37,8 @@ func (g *Game) lastLap() bool { return g.state.Closing != nil && g.state.Closing
 // back. A cost that somebody has to meet is still lent for.
 func (g *Game) lending() bool { return g.state.Closing == nil || g.state.Encore != nil }
 
-// countDown works out whether the only person left may go straight to the end.
-func (g *Game) countDown() {
+// offerTheEnd works out whether the only person left may go straight to it.
+func (g *Game) offerTheEnd() {
 	c := g.state.Closing
 	if c == nil || !g.inPlay() || c.Left <= 0 {
 		return
@@ -46,7 +46,7 @@ func (g *Game) countDown() {
 	c.Skip = len(g.people()) == 1 && slices.ContainsFunc(g.after.leavers, func(l leaver) bool { return !l.bot })
 }
 
-// closeRound counts a round of the table down, and ends the game when it is time.
+// closeRound counts a round of the last lap, and ends the game when it is time.
 func (g *Game) closeRound() bool {
 	c := g.state.Closing
 	if c == nil {

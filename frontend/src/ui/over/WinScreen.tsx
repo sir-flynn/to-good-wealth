@@ -7,6 +7,8 @@ import text from '../common/text.module.css'
 import { fameStory } from '../logic/legacy'
 import { headline, whyWon } from '../logic/verdict'
 import { stillWatching } from '../logic/finale'
+import { useMoreBelow } from '../common/useMoreBelow'
+import { Afterwards } from './Afterwards'
 import { CarryOn } from './CarryOn'
 import { Finale } from './Finale'
 import { FinalStandings } from './FinalStandings'
@@ -26,6 +28,8 @@ export function WinScreen({ state, myId }: Props) {
 /** Sits to one side, so the dream itself stays in view. */
 function Results({ state, myId }: Props) {
   const ref = useRef<HTMLHeadingElement>(null)
+  const detail = useRef<HTMLDivElement>(null)
+  const more = useMoreBelow(detail)
   const send = useGame((s) => s.send)
   const { winner } = state
   const dream = state.dreams.find((d) => d.id === winner?.dreamId)
@@ -41,13 +45,14 @@ function Results({ state, myId }: Props) {
   const fame = fameStory(state, myId)
   return (
     <section className={styles.screen} aria-labelledby="win-title">
-      <div className={styles.detail}>
+      <div ref={detail} className={styles.detail} data-more={more || undefined}>
         <h1 id="win-title" ref={ref} tabIndex={-1}>
           {headline(state, myId)}{winner?.points ? ` with ${winner.points} points${(state.result?.winnerIds.length ?? 1) > 1 ? ' each' : ''}` : ''}
         </h1>
         <Podium state={state} myId={myId} />
         {why && <p className={text.body}>{why}</p>}
         <FinalStandings state={state} myId={myId} />
+        <Afterwards />
         <LastDayNews state={state} myId={myId} />
         {fame && <p className={state.legacy ? text.note : text.quiet}>{fame}</p>}
         {gone && <p className={text.note}>The winner has left the table.</p>}

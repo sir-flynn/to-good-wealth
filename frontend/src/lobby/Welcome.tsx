@@ -10,6 +10,7 @@ import { HelpButton } from '../ui/help/HelpButton'
 import { useLayout } from '../ui/useLayout'
 import { Connecting } from './Connecting'
 import { Field } from './Field'
+import { GoodNight } from './GoodNight'
 import { Panel } from './Panel'
 import { NAME_LENGTH } from './playerName'
 import { useEntry } from './useEntry'
@@ -24,6 +25,7 @@ export function Welcome() {
   const layout = useLayout()
   const connecting = useGame((game) => game.status !== 'idle')
   const error = useGame((game) => game.error)
+  const bed = useGame((game) => game.bed)
   const entry = useEntry()
   const [invited] = useState(invitedRoom)
   const [entering] = useState(() => useReelOpen.getState().entering)
@@ -41,10 +43,10 @@ export function Welcome() {
           <p className={styles.pitch}>
             Escape The Grind, see the world and buy your dream. A board game for two to six, bots included.
           </p>
-          {!connecting && <Invitation className={styles.reel} />}
+          {!connecting && !bed && <Invitation className={styles.reel} />}
         </header>
 
-        {connecting ? <Connecting /> : (
+        {connecting ? <Connecting /> : bed ? <GoodNight code={bed} /> : (
           <>
             {error && <p role="alert" className={styles.error}>{error}</p>}
             <form className={styles.primary} onSubmit={submitting(() => (joining ? entry.join(code) : entry.create()))}>

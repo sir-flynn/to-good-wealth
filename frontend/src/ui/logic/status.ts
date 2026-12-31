@@ -5,7 +5,7 @@ import { missing } from './passed'
 
 /** One short line on what a player is up to. */
 export function playerStatus(player: Player, state: GameState, myId: string): string {
-  if (!player.bot && !player.connected) return 'Disconnected'
+  if (!player.bot && !player.connected) return player.asleep ? 'Gone to bed' : 'Disconnected'
   if (player.id === state.turnId) return player.id === myId ? 'Your turn' : 'Their turn'
   if (player.skipTurns > 0) return missing(player.skipTurns, player.skipWhy)
   const famous = fameStatus(player)

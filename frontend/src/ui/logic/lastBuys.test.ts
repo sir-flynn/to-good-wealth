@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 import type { GameState } from '../../net/protocol'
 import { lastBuys } from './lastBuys'
 import { landmarks, quarters } from './testEmpire'
-import { holding, player, race, score, state } from './testState'
+import { holding, player, race, score, stamps, state } from './testState'
 
 const shop = (id: string, cost: number, adds: number) => holding({ id, name: id, kind: 'business', ways: [{ cost, adds, risk: 0 }] })
 const table = (holdings: ReturnType<typeof holding>[], cash: number, patch: Partial<GameState> = {}) => {
@@ -25,6 +25,32 @@ it('finds things that make a step only together, for the least money', () => {
 it('promises nothing where nothing can be done', () => {
   expect(table([shop('A', 40_000, 6000)], 50_000)?.best).toBeNull()
   expect(table([], 9_000_000)).toEqual({ buys: [], best: null })
+})
+
+it('counts a dream that has been reserved, alone and with everything else', () => {
+  const mine = { ring: 'outer' as const, cash: 6_100_000, reserved: 1_000_000, stamps: stamps(8), holdings: [shop('Bakery', 90_000, 20_000)] }
+  const at = (patch: Partial<typeof mine>) => {
+    const me = player({ ...mine, ...patch })
+    return lastBuys(state([me], { phase: 'roll', race: race(), closing: { left: 1 }, scores: [score('me', '', { pays: 170_000 })] }), me)
+  }
+  expect(at({})?.best).toEqual({ names: ['Starbonne', 'Bakery'], cost: 6_090_000, points: 25 })
+  expect(at({ stamps: stamps(7) })?.best?.names).toEqual(['Bakery'])
+  expect(at({ reserved: 0, cash: 9_000_000 })?.best?.names).toEqual(['Bakery'])
+})
+
+it('finds the cheapest loans to pay off for whoever would leave The Grind by it', () => {
+  const loans = [{ id: 'car', name: 'Car loan', balance: 4000, payment: 100 }, { id: 'card', name: 'Credit card', balance: 1000, payment: 40 }, { id: 'bank', name: 'Bank loan', balance: 5000, payment: 500 }]
+  const at = (passive: number, cash = 5000, more = loans) => {
+    const me = player({ cash, loans: more, finances: { passive, income: 0, expenses: 1000, cashflow: 0 } })
+    return lastBuys(state([me], { phase: 'roll', race: race(), closing: { left: 1 }, scores: [score('me', '')] }), me)
+  }
+  expect(at(961, 5000, loans.slice(0, 2))).toEqual({ buys: [expect.objectContaining({ id: 'card', how: 'Pay it off', points: 10 })], best: { names: ['Credit card'], cost: 1000, points: 10 } })
+  expect(at(870)).toMatchObject({ buys: [{ id: 'bank', how: 'Pay off some of it' }], best: { cost: 2000 } })
+  expect(at(100)).toEqual({ buys: [], best: null })
+  expect(at(1001)).toBeNull()
+  const dear = [...loans.slice(0, 2), { id: 'dear', name: 'One Question Loans', balance: 3000, payment: 10 }]
+  expect(at(961, 5000, dear)?.best).toMatchObject({ names: ['Credit card', 'One Question Loans'], cost: 4000 })
+  expect(at(961, 2000, dear)?.best).toBeNull()
 })
 
 it('is only for a last turn, before the dice', () => {

@@ -15,6 +15,7 @@ export const useGame = create<GameStore>((set) => ({
   letters: null,
   happened: [],
   myId: null,
+  bed: null,
   newSeat: false,
   error: null,
   warning: null,

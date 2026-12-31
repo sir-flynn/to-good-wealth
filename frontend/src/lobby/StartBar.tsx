@@ -15,7 +15,7 @@ function HostBar({ state }: { state: GameState }) {
   const { may, words, without } = startAdvice(state)
   return (
     <div className={styles.bar}>
-      <p id="start-hint" role="status" className={styles.hint}>{words}</p>
+      <p id="start-hint" role="status" className={`${styles.hint} ${without ? styles.said : ''}`}>{words}</p>
       <div className={styles.buttons}>
         {state.players.length < MOST_PLAYERS && (
           <button
@@ -32,7 +32,7 @@ function HostBar({ state }: { state: GameState }) {
         {without && (
           <button
             type="button"
-            className="button"
+            className={`button ${styles.without}`}
             onClick={() => {
               audio.play('ui-confirm')
               sendHeldChoices()

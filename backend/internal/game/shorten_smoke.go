@@ -12,6 +12,7 @@ func (g *Game) shorten() {
 		for i := range g.dream(p.DreamID).Stamps {
 			p.stamp(Stamp{Name: fmt.Sprintf("Place %d", i+1)})
 		}
+		p.landings = publicEvery - 1 // the game ends a turn after the dream, so the press come at once
 		p.refresh()
 	}
 	g.state.Race.Flag = freedomPoints + len(rungs)*rungPoints + dreamPoints // which the first dream reaches

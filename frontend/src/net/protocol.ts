@@ -258,6 +258,7 @@ export interface Player {
   piece: PieceId
   bot: boolean
   connected: boolean
+  asleep?: boolean // they have gone to bed: they are played for, and keep their place
   /** Where what they own is built, 0 to 5. Dealt in turn order as the game starts, and kept when others leave. Missing in the lobby. */
   street?: number
   /** To start, in the lobby. Missing for somebody still choosing, and in a game. Bots always are. */
@@ -535,12 +536,19 @@ export interface CashReason { change: number; why: string }
 export interface Mine {
   evidence?: Record<string, string> // what they kept, by the id of the grounds or the case
   hidden?: Hidden // what they have not told the Ministry
+  secrets?: Secret[] // everything of theirs that may come out as the game ends
   arrival?: string // on arriving in The Good Life, what they brought that nobody else knows about
   sleeping?: Sleeping // a month they could not pay for, and what they did about it
   letters?: number // goes up whenever their letters from the Ministry change. The letters are sent when asked for
   /** Their last money: what it comes to, what it counts as beside what their things pay and, once they have chosen, the quarter it stands behind. */
   backing?: { amount: number; strength: number; quarter?: QuarterId }
   reasons?: CashReason[] // why their cash changed while they were away, biggest first, once they are back. At most 3
+}
+
+/** Something that may cost its owner points once the game is over. Whether it will is never said. */
+export interface Secret {
+  kind: 'tax' | 'scheme' | 'answer' // not declared, an arrangement they joined, or something they said in public
+  title: string // of the card it came from
 }
 
 /** The table sees none of this. Going home is the action `goHome`. */
@@ -1101,7 +1109,9 @@ export interface Race {
   flag: number // points that call the last lap, today
   planted: number // and to begin with
   walks: number // the first round in which it comes closer
+  rounds?: number // that the middle one of many games takes
   round: number // from 1, or 0 in the lobby
+  minutes?: number // to go, at the pace of this table, once it has played five rounds. Missing when there is nothing sensible to say
   second?: boolean // whoever has the turn is having their second of the round
   worth: Worth
   choices?: Course[] // in the lobby, what each length would mean for this table
@@ -1190,7 +1200,7 @@ export type HappeningKind =
   | 'fresh-start' | 'dream-reserved' | 'dream-bought' | 'shares-ended'
   | 'casino-arrived' | 'casino-spin' | 'casino-left'
   | 'car-ticking' | 'car-died' | 'car-replaced'
-  | 'countdown' | 'last-round' | 'last-day'
+  | 'came-back' | 'flag-walks' | 'last-lap' | 'last-round' | 'last-day'
   | 'tax-letter' | 'tax-late' | 'tax-paid' | 'tax-named' | 'vat-registered'
   | 'moved-abroad' | 'came-home'
   | 'quarter-taken' | 'part-bought' | 'landmark-done'
@@ -1379,6 +1389,8 @@ export type ClientMessage =
   | { type: 'agreePause' } // nothing, once the question has gone
   | { type: 'resume' } // ends a pause, or says no to one being asked for
   | { type: 'letters' } // asks for one's own letters from the Ministry, at any time
+  | { type: 'goToBed' } // goes, and is played for until they come back. The server closes the socket
+  | { type: 'tellUs'; question: 'knew' | 'next'; option: number } // an answer to a question after the game, counted without a name
   | { type: 'leave' }
   | GameAction
 

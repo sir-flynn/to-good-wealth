@@ -30,7 +30,7 @@ export function PlacePage({ finisher, known, state, myId }: Props) {
       <Podium state={state} myId={myId} known={known} rising={playerId} />
       <div className={screen.told}>
         <p className={text.note}>{capital(ordinal(place))}{shared ? ', and not alone' : ''}, with {plural(score.total, 'point')}</p>
-        <h1 className={styles.name}>{player && <Swatch colour={player.colour} />}<span>{settled ? headline(state, myId) : mine ? 'You' : score.name}</span></h1>
+        <h1 className={styles.name}>{player && <Swatch colour={player.colour} />}<span>{settled ? headline(state, myId) : mine ? 'You' : score.name}</span>{player?.bot && <small className={text.quiet}>bot</small>}</h1>
         {decided && <p className={text.body}>{decided}</p>}
         <Story finisher={finisher} mine={mine} empire={empireStory(state, score, mine)} colour={player?.colour} told={Boolean(decided)} />
       </div>

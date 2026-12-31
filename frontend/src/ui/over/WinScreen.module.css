@@ -22,15 +22,22 @@
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--mauve) transparent;
-
-  /* A line along the bottom edge that shows only while there is more to scroll to. */
-  background:
-    linear-gradient(var(--dusk), var(--dusk)) bottom / 100% 8px no-repeat local,
-    linear-gradient(var(--mauve), var(--mauve)) 0 calc(100% - 2px) / 100% 1px no-repeat scroll;
 }
 
 .detail > * {
   flex: none;
+}
+
+/* Words fade out where there are more of them to scroll to. The podium can fill a small phone, and nothing else would say that there is a list below it. */
+.detail[data-more]::after {
+  content: '';
+  position: sticky;
+  bottom: -3px;
+  flex: none;
+  height: 44px;
+  margin-top: -58px;
+  background: linear-gradient(transparent, var(--dusk));
+  pointer-events: none;
 }
 
 .detail h1 {
@@ -53,7 +60,7 @@
   flex: 1;
 }
 
-.buttons > p:first-child {
+.buttons > :is(p, div):first-child {
   flex-basis: 100%;
 }
 
@@ -115,6 +122,13 @@
 
   .detail h1 {
     font-size: 24px;
+  }
+}
+
+/* A small one, where the list below the podium matters more than the view above it. */
+@media (orientation: portrait) and (max-width: 767px) and (max-height: 740px) {
+  .screen {
+    max-height: 88%;
   }
 }
 

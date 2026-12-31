@@ -13,14 +13,14 @@ export function FinalStandings({ state, myId }: { state: GameState; myId: string
     <ol className={styles.standings} aria-label="Final standings">
       {finishersOf(state).map((finisher) => {
         const { placing: { place, playerId }, score } = finisher
-        const colour = state.players.find(({ id }) => id === playerId)?.colour // nothing for somebody who has left since
+        const { colour, bot = false } = state.players.find(({ id }) => id === playerId) ?? {} // nothing for somebody who has left since
         return (
           <li key={playerId}>
             <details className={styles.finisher}>
               <summary>
                 <span className={styles.place}>{place}</span>
                 <Swatch colour={colour ?? 'var(--mauve)'} />
-                <strong>{score.name}{playerId === myId && ' (you)'}</strong>
+                <strong>{score.name}{playerId === myId && ' (you)'}{bot && ' (bot)'}</strong>
                 <span className={text.figure}>{score.total}</span>
                 <Icon name="down" size={16} weight={10} />
               </summary>

@@ -18,6 +18,7 @@ const (
 	statusRoomClosed websocket.StatusCode = 4002
 	statusRemoved    websocket.StatusCode = 4003
 	statusLeft       websocket.StatusCode = 4004
+	statusAsleep     websocket.StatusCode = 4005
 )
 
 type closing struct {

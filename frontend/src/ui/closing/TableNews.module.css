@@ -115,3 +115,8 @@
     gap: 5px;
   }
 }
+
+/* The line below the headline of the news. */
+.won h2 + p {
+  margin-top: 6px;
+}
