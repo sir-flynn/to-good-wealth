@@ -68,3 +68,26 @@
   height: 10px;
   background: repeating-linear-gradient(115deg, var(--soft) 0 3px, transparent 3px 5px);
 }
+
+.open {
+  margin-top: 3px;
+  color: var(--quiet);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.secrets {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+  color: var(--soft);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.ended {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}

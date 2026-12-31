@@ -43,6 +43,8 @@ func TestComingBackFromALostBusiness(t *testing.T) {
 	p.holding("rest").Cashflow = 1_100
 	g.takeStock(p.ID)
 	equal(t, "back", p.score(g).Comebacks, comebackPoints[lossBusiness])
+	told := latest(t, g)
+	equal(t, "and the board is told", told.Kind == saysCameBack && told.PlayerID == p.ID && told.Result == lossBusiness && told.Amount == 5, true)
 	p.Holdings = []Holding{}
 	g.takeStock(p.ID)
 	equal(t, "and theirs for good", p.score(g).Comebacks, comebackPoints[lossBusiness])

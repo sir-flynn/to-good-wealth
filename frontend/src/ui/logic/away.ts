@@ -8,12 +8,12 @@ const MOVING_ON = 5 // seconds; the server takes less than this between the move
 export const isAway = ({ bot, connected }: Player) => !bot && !connected
 
 /** What the others are told while the game waits for somebody who has dropped, and then plays for them. */
-export const awayNews = ({ name }: Player, playedFor: boolean) =>
-  playedFor ? `Playing for ${name} until they are back` : `${name} has lost their connection. Playing on without them in`
+export const awayNews = ({ name, asleep }: Player, playedFor: boolean) =>
+  asleep ? `${name} has gone to bed. Playing for them until they are back` : playedFor ? `Playing for ${name} until they are back` : `${name} has lost their connection. Playing on without them in`
 
 /** The same when they are not the only one being waited for. */
 export function waitingNews(others: Player[]): string {
-  const gone = others.filter(isAway).map(({ name }) => name)
+  const gone = others.filter((player) => isAway(player) && !player.asleep).map(({ name }) => name)
   const lost = gone.length === 0 ? '' : ` ${listOf(gone)} ${gone.length === 1 ? 'has lost their connection' : 'have lost their connections'}.`
   return `Waiting for ${listOf(others.map(({ name }) => name))}${lost && `.${lost}`}`
 }

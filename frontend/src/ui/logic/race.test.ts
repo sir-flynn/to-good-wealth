@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import type { GameState, Player, Score } from '../../net/protocol'
-import { alongTheCourse, flagAt, flagWords, nextPoints, pointsForPay, secondTurn } from './race'
+import { alongTheCourse, flagAt, flagWords, nextPoints, onTheWayOut, pointsForPay, secondTurn, stillOpen } from './race'
 import { player, race, score, stamps, state } from './testState'
 
 const fame = (reputation: number) => ({ reputation, style: 'builder' as const, name: '', about: '', why: '', since: 1, past: [] })
@@ -60,6 +60,25 @@ it('measures everybody against the flag, or against whoever has gone past it', (
 it('says when the flag starts to walk, and that it has', () => {
   expect(flagWords(table(player()))).toContain('in round 16, the flag starts to walk')
   expect(flagWords(table(player(), {}, { race: race({ flag: 65 }) }))).toContain('began at 75, and has come to 65')
+})
+
+it('says how long is left at the pace of the table, once that is known', () => {
+  expect(flagWords(table(player()))).not.toContain('pace')
+  expect(flagWords(table(player(), {}, { race: race({ minutes: 42 }) }))).toContain('At the pace of this table there are about 40 minutes to go.')
+})
+
+it('shows how near somebody is to leaving The Grind, as no more than the points it would bring', () => {
+  const half = (ring: Player['ring']) => table(player({ ring, finances: { passive: 500, income: 0, expenses: 1000, cashflow: 0 } }))
+  expect(onTheWayOut(half('inner'), 'me')).toBeCloseTo(5 / 75)
+  expect(onTheWayOut(half('outer'), 'me')).toBe(0)
+  expect(onTheWayOut(half('inner'), 'nobody')).toBe(0)
+})
+
+it('lets everybody see a comeback that is still open', () => {
+  const lost = (back: boolean) => stillOpen(player({ ring: 'outer', comebacks: [{ kind: 'case', points: 5, back }] }))
+  expect(lost(false)).toEqual(['5 more points for coming back from losing in court.'])
+  expect(lost(true)).toEqual([])
+  expect(stillOpen(player())).toEqual(['What they own covers 0% of what they spend.'])
 })
 
 it('explains a second turn to whoever has it and to everybody else', () => {

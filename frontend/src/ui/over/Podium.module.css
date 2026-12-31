@@ -8,6 +8,12 @@
   padding-top: 8px;
 }
 
+/* With everybody on it, it is only as high as the names on it. While they come one by one it keeps its height, so that nothing jumps. */
+.settled,
+.settled .column {
+  height: auto;
+}
+
 .column {
   position: relative;
   display: flex;
@@ -64,15 +70,15 @@
 }
 
 .first .step {
-  height: var(--first, 56%);
+  height: calc(var(--podium, 290px) * var(--first, 0.56));
 }
 
 .second .step {
-  height: var(--second, 38%);
+  height: calc(var(--podium, 290px) * var(--second, 0.38));
 }
 
 .third .step {
-  height: var(--third, 25%);
+  height: calc(var(--podium, 290px) * var(--third, 0.25));
 }
 
 /* The roof of the highest step reaches over its neighbours. */
@@ -97,6 +103,7 @@
 }
 
 .flag {
+  margin-bottom: 2px;
   color: var(--lamplight);
   transform-origin: 24% 100%;
 }
@@ -141,18 +148,18 @@
 @media (max-height: 760px) {
   .podium {
     --podium: 240px;
-    --first: 46%;
-    --second: 32%;
-    --third: 20%;
+    --first: 0.46;
+    --second: 0.32;
+    --third: 0.2;
   }
 }
 
 @media (orientation: portrait) and (max-width: 767px) {
   .podium {
     --podium: 228px;
-    --first: 46%;
-    --second: 32%;
-    --third: 20%;
+    --first: 0.46;
+    --second: 0.32;
+    --third: 0.2;
   }
 
   .name {
@@ -183,7 +190,7 @@
     font-size: 13px;
   }
 
-  .flag {
+  .flag svg {
     width: 22px;
     height: 22px;
   }

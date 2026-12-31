@@ -28,6 +28,8 @@ var (
 	errNotHere     = &Error{"not_allowed", "That player has already gone."}
 	errOwnSeat     = &Error{"not_allowed", "To give up your own seat, leave the game."}
 	errPaused      = &Error{"not_allowed", "The game is paused. Resume it to carry on."}
+	errNothingOn   = &Error{"not_allowed", "There is no game going on to play for you."}
+	errNotAsked    = &Error{"not_allowed", "Nobody has asked that yet."}
 	errNoGame      = &Error{"not_allowed", "There is no game going on to pause."}
 	errAskedNow    = &Error{"not_allowed", "You asked for a pause a moment ago. Try again in a couple of minutes."}
 	errBadName     = &Error{"bad_request", "Choose a name between 1 and 20 characters."}

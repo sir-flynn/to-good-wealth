@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Craze, GameState, Roll } from '../../net/protocol'
+import { race } from '../../ui/logic/testState'
 import type { Change } from './cue'
 import { momentOf } from './events'
 import { card, change, game, player } from './fixtures'
@@ -27,6 +28,17 @@ describe('momentOf', () => {
     expect(heard(change(at('coming'), at('coming')))).toEqual([])
     expect(heard(change(at('coming'), at('on')))).toEqual(['setback-storm'])
     expect(heard(change(at('on'), at('over')))).toEqual(['ui-notify'])
+  })
+
+  it('hears the last lap called, the last round, the flag walking and a comeback, once each', () => {
+    const lap = (left?: number) => game({ closing: left ? { left, total: 2 } : null })
+    expect(heard(change(lap(), lap(2)))).toEqual(['board-ring-change', 'win-cheers'])
+    expect(heard(change(lap(2), lap(1)))).toEqual(['board-ring-change'])
+    expect(heard(change(lap(1), lap(1)))).toEqual([])
+    const flag = (at: number) => game({ race: race({ flag: at }) })
+    expect(heard(change(flag(75), flag(70)))).toEqual(['ui-notify'])
+    const loss = (back: boolean) => game({ players: [player('me'), player('bea', { comebacks: [{ kind: 'business', points: 5, back }] })] })
+    expect(heard(change(loss(false), loss(true)))).toEqual(['win-applause'])
   })
 
   it('opens the game with one phrase', () => expect(heard(change(game({ phase: 'lobby' }), game()))).toEqual(['sting-start']))

@@ -90,15 +90,15 @@ jobs:
       - run: npm test
       - run: npm run build # checks the types first
 
-  # The whole journey again, and a game against a bot on a laptop and a phone held both ways, in the browsers that most differ from Chrome.
+  # The whole journey in a real browser, and a game against a bot on a laptop and a phone held both ways.
   browsers:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
-      fail-fast: false # what one browser gets wrong says nothing about the other
+      fail-fast: false # what one browser gets wrong says nothing about the others
       matrix:
-        browser: [firefox, webkit] # WebKit is the engine of Safari
+        browser: [chromium, firefox, webkit] # WebKit is the engine of Safari
     defaults:
       run:
         working-directory: frontend
@@ -120,6 +120,7 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npx playwright install --with-deps "$SMOKE_BROWSER"
+        id: installed
       # Firefox draws and plays sound only where there is a screen and a sound card, so it gets ones that are not real.
       - if: matrix.browser == 'firefox'
         run: |
@@ -128,7 +129,7 @@ jobs:
           pactl load-module module-null-sink
       - run: xvfb-run -a npm run smoke
       - run: xvfb-run -a npm run smoke:bots
-        if: ${{ !cancelled() }} # a fault in the journey above must not hide one here
+        if: ${{ !cancelled() && steps.installed.outcome == 'success' }} # a fault in the journey above must not hide one here
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:

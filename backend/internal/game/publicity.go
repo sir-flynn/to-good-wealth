@@ -269,6 +269,9 @@ func (g *Game) respond(p *Player, option int, how string, r result, lesson strin
 	if how != conduct {
 		f.manners = append(f.manners, how)
 	}
+	if r.Later != nil {
+		p.quiet = append(p.quiet, card.Title)
+	}
 	if r.Later != nil && g.chance(r.Later.Percent) {
 		f.due = append(f.due, owed{r.Later.Points, card.Title, p.named(r.Later.Text)})
 	}

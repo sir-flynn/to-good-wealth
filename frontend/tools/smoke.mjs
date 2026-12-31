@@ -8,6 +8,7 @@ import { button, isTheirMove, PRESS_PATIENCE, see, sitDown, takeTurn, tellWhatWa
 import { buildPage, frontend, startServer, until, workFolder } from './serve.mjs'
 
 const GAME_PATIENCE = 240_000 // a whole game or the whole reel, drawn without a graphics card, on a machine that may be busy
+const engine = chosenBrowser()
 const work = workFolder('tgw-smoke-')
 
 /** Somebody reading a sheet when their move comes is told so inside it, and one press takes them there. */
@@ -28,6 +29,14 @@ async function checkSmallLobby({ page }) {
 }
 
 const facingThePress = ({ state, id }) => state.card?.publicity && !state.card.publicity.outcome && state.waiting.includes(id)
+
+/** This dream adds a fourth answer to the questions from the press, which leaves the least room for the question. */
+async function chooseInvisibleHouse(person) {
+  const { page } = person
+  await page.getByRole('tab', { name: 'Your dream' }).click()
+  await page.getByRole('radio', { name: /^Invisible House/ }).click({ force: true }) // the server's answer is what marks it
+  await until(() => person.state.players.find(({ id }) => id === person.id).dreamId === 'invisible-house', 'the dream')
+}
 
 /** The words of the question decide which answer is wise, so all of it shows, with every answer below it, wherever height is short. */
 async function checkQuestion({ page, state: { card } }) {
@@ -155,7 +164,7 @@ async function hearOfLastLap(person) {
   const { page, name } = person
   await until(async () => {
     if (await page.getByText(/reached the flag$|^The last lap$/).first().isVisible()) return true
-    await button(person, /^Carry on$/).click({ timeout: 1000 }).catch(() => {}) // the dream comes first
+    await button(person, /^Carry on$/).click({ timeout: PRESS_PATIENCE }).catch(() => {}) // the dream comes first
   }, `${name} to be told of the last lap`)
 }
 
@@ -173,6 +182,7 @@ async function play(browser, url) {
   await until(() => ada.state.players.length === 2, 'Bea to join')
   await checkSmallLobby(ada)
   assert(await button(ada, 'Start the game').isDisabled(), 'Ada could start while Bea was still choosing')
+  await chooseInvisibleHouse(bea)
   await button(bea, "I'm ready").click()
   await button(ada, 'Start the game').click()
   await until(() => ada.state.phase !== 'lobby', 'the game to start')
@@ -187,7 +197,7 @@ async function play(browser, url) {
   await checkSheetEdges(reader)
   await checkPause(first, reader)
   await button(reader, 'How to play').click()
-  let questioned = false
+  const questioned = new Set()
   let told = false
   const lapped = new Set()
   let chose = false
@@ -207,10 +217,11 @@ async function play(browser, url) {
         await hearOfLastLap(person)
         lapped.add(person)
       }
-      if (!questioned && facingThePress(person)) {
+      if (!questioned.has(person) && facingThePress(person)) {
         await checkQuestion(person)
-        await checkExplanation(person)
-        questioned = true
+        if (!questioned.size) await checkExplanation(person)
+        questioned.add(person)
+        console.log(`${person.name} was asked something with ${person.state.card.publicity.answers.length} answers`)
       }
       if (!chose && person.state.card?.kind === 'last' && isTheirMove(person)) {
         await see(person, 'Keep it running')
@@ -223,7 +234,7 @@ async function play(browser, url) {
   assert(!reader, 'Nobody was called back from a sheet')
   assert(told, 'Nobody was told what winning takes after the first dream')
   assert.equal(lapped.size, 2, 'Somebody was not told of the last lap')
-  assert(questioned, 'Nobody was asked anything by the press')
+  assert(questioned.size, 'Nobody was asked anything by the press')
   assert(chose, 'Nobody was asked what becomes of it all')
 
   const [winner, other] = ada.state.winnerId === ada.id ? [ada, bea] : [bea, ada]
@@ -247,19 +258,18 @@ async function play(browser, url) {
   for (const { name, problems } of [ada, bea]) assert.deepEqual(problems, [], `${name}'s console`)
 }
 
-const name = chosenBrowser()
 let server
 let browser
 try {
   execFileSync('node', ['tools/licences.mjs', '--check'], { cwd: frontend, stdio: 'inherit' })
   server = await startServer({ page: buildPage(work.path), work: work.path, tags: 'smoke' })
-  browser = await launch(name)
-  console.log(`In ${name} ${browser.version()}`)
+  browser = await launch(engine)
+  console.log(`In ${engine} ${browser.version()}`)
   await watchReel(browser, server.url)
   await play(browser, server.url)
   console.log('The whole journey works.')
 } catch (error) {
-  await tellWhatWasSeen(name)
+  await tellWhatWasSeen(engine)
   throw error
 } finally {
   await browser?.close()

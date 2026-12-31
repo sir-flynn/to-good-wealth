@@ -81,8 +81,8 @@ export const sinceTheirRoll = (state: Pick<GameState, 'players' | 'turnNo'>, { r
 export const dreamJustWon = ({ players, turnNo, encore, result }: GameState, me: Player, seen: string[]): Player | undefined =>
   players.find(({ id, dreamTurn }) => id !== me.id && dreamTurn && !(encore && result?.scores.some((score) => score.playerId === id && score.dreamTurn)) && turnNo - dreamTurn <= turnsInRound({ players }) && !seen.includes(id))
 
-export const COUNTDOWN = 'countdown' // among what has been seen
+export const LAST_LAP = 'last-lap' // among what has been seen
 
 /** The last lap, if this player has yet to be told. */
 export const clockJustStarted = ({ closing }: GameState, seen: string[]): boolean =>
-  Boolean(closing?.why && closing.left >= (closing.total ?? 0) - 1) && !seen.includes(COUNTDOWN)
+  Boolean(closing?.why && closing.left >= (closing.total ?? 0) - 1) && !seen.includes(LAST_LAP)

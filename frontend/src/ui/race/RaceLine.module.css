@@ -95,3 +95,19 @@
     gap: 0 9px;
   }
 }
+
+/* Five or six of them stay on one line where there is little room for it. */
+@media (max-width: 420px), (max-height: 559px) {
+  .scores:has(> :nth-child(5)) {
+    gap: 0 7px;
+  }
+
+  .scores:has(> :nth-child(5)) > li {
+    gap: 4px;
+  }
+
+  .scores:has(> :nth-child(5)) i {
+    width: 8px;
+    height: 8px;
+  }
+}

@@ -20,7 +20,7 @@ it('says what is different about a round as it begins', () => {
 it('tells the table once that the last lap has been called, whatever called it', () => {
   const news = (closing: GameState['closing'], seen: string[] = []) => clockJustStarted(state([me], { closing }), seen)
   expect(news({ left: 2, total: 2, why: 'called' })).toBe(true)
-  expect(news({ left: 2, total: 2, why: 'called' }, ['countdown'])).toBe(false)
+  expect(news({ left: 2, total: 2, why: 'called' }, ['last-lap'])).toBe(false)
   expect(news({ left: 1, total: 2, why: 'flag' })).toBe(true)
   expect(news({ left: 0, total: 2, why: 'flag' })).toBe(false)
   expect(news(null)).toBe(false)

@@ -19,6 +19,7 @@ func (g *Game) SetConnected(id string, on bool) {
 		return
 	}
 	p.Connected = on
+	p.Asleep = p.Asleep && !on
 	switch {
 	case g.state.Phase == phaseOver:
 		if on && p.Missed != nil {
@@ -33,6 +34,19 @@ func (g *Game) SetConnected(id string, on bool) {
 	case on && p.Missed != nil:
 		p.Missed.back(p.Cash)
 	}
+}
+
+// GoToBed is somebody going for the night. They are played for from now on, and have their place back whenever they return.
+func (g *Game) GoToBed(id string) error {
+	p := g.player(id)
+	if p == nil || !g.inPlay() {
+		return refuse("there is no game going on")
+	}
+	g.SetConnected(id, false)
+	p.Asleep = true
+	g.log(id, p.Name+" has gone to bed. The game plays for them, and keeps their place.")
+	g.countCall()
+	return nil
 }
 
 // away tells whether the table has had to play for somebody who is not there. Somebody who has only just dropped is not away yet, or a

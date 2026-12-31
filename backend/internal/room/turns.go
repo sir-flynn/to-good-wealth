@@ -96,10 +96,16 @@ func (r *Room) dueAt(id string) time.Time {
 	return due
 }
 
+// manyPeople is how many it takes for each to have less time. Bots do not count, as they wait for nobody and are quick themselves.
+const manyPeople = 4
+
 // turnTime is how long a connected human has. Seats are never added during a game, so it cannot shrink while somebody is thinking.
 func (r *Room) turnTime() time.Duration {
-	if len(r.seats) == 1 {
+	switch {
+	case len(r.seats) == 1:
 		return r.timings.TurnAlone
+	case len(r.seats) >= manyPeople:
+		return r.timings.TurnMany
 	}
 	return r.timings.Turn
 }
@@ -107,6 +113,9 @@ func (r *Room) turnTime() time.Duration {
 // moveFor plays for a bot, or for a human who has run out of time.
 func (r *Room) moveFor(id string) {
 	r.step.movedAt[id] = time.Now()
+	if id == r.step.key.turnID {
+		r.watch.theirs = false
+	}
 	isBot := r.seats[id] == nil
 	if isBot && r.step.botMoves[id] < maxBotMoves {
 		r.step.botMoves[id]++

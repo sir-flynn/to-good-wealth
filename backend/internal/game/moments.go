@@ -63,7 +63,7 @@ func (g *Game) noteMoment(h Happening) {
 		m.Kind = momentOut
 	case h.Kind == saysDreamBought:
 		m.Kind, m.What = momentDream, g.dream(p.DreamID).Name
-	case h.Kind == saysCountdown && h.Result == closingFlag:
+	case h.Kind == saysLastLap && h.Result == closingFlag:
 		m.Kind, m.Amount = momentFlag, 0
 	case h.Kind == saysDealBought || h.Kind == saysFloated:
 		m.Kind = momentDeal

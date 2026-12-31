@@ -11,7 +11,8 @@ export const PLAYING_ELSEWHERE = 4001
 export const ROOM_CLOSED = 4002
 export const REMOVED = 4003
 export const LEFT = 4004
-const FINAL = new Set([PLAYING_ELSEWHERE, ROOM_CLOSED, REMOVED, LEFT])
+export const ASLEEP = 4005
+const FINAL = new Set([PLAYING_ELSEWHERE, ROOM_CLOSED, REMOVED, LEFT, ASLEEP])
 
 export interface Handlers {
   onOpen: () => void

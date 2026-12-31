@@ -31,3 +31,23 @@
   color: var(--lamplight);
   font-weight: 600;
 }
+
+/* On its side a phone has room for little but these, and "Start without Bea" already says who is being waited for. */
+@media (orientation: landscape) and (max-height: 559px) {
+  .said {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .buttons > .without {
+    flex: 1 1 0;
+    font-size: 14px;
+  }
+
+  .buttons:has(> .without) > :last-child {
+    flex: 1 1 0;
+  }
+}

@@ -26,10 +26,10 @@ export function Podium({ state, myId, known, rising }: Props) {
   const steps = finishersOf(state).filter(({ placing }) => placing.place <= STEPS).slice(0, COLUMNS)
   if (steps.length === 0) return null
   return (
-    <ol className={`${styles.podium} ${steps.length === COLUMNS ? styles.crowded : ''}`} aria-label="The podium">
+    <ol className={`${styles.podium} ${steps.length === COLUMNS ? styles.crowded : ''} ${known ? '' : styles.settled}`} aria-label="The podium">
       {inOrder(steps).map(({ placing: { place, playerId }, score }) => {
         const shown = !known || known.includes(playerId)
-        const colour = state.players.find(({ id }) => id === playerId)?.colour ?? 'var(--mauve)' // for somebody who has left since
+        const { colour = 'var(--mauve)', bot = false } = state.players.find(({ id }) => id === playerId) ?? {} // for somebody who has left since
         return (
           <li
             key={playerId}
@@ -39,7 +39,7 @@ export function Podium({ state, myId, known, rising }: Props) {
             {shown && (
               <>
                 {place === 1 && <span className={styles.flag}><Icon name="flag" size={30} weight={7} /></span>}
-                <span className={styles.name}>{playerId === myId ? 'You' : score.name}</span>
+                <span className={styles.name}>{playerId === myId ? 'You' : score.name}{bot && ' (bot)'}</span>
                 <span className={styles.points}><b>{score.total}</b> {plural(score.total, 'point').replace(/^\S+ /, '')}</span>
               </>
             )}

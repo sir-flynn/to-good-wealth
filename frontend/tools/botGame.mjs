@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict'
 import { chosenBrowser, launch } from './browsers.mjs'
 import { lifeline } from './lifeline.mjs'
-import { button, isTheirMove, PRESS_PATIENCE, see, sitDown, takePicture, takeTurn, tellWhatWasSeen } from './player.mjs'
+import { button, isTheirMove, PATIENCE, PRESS_PATIENCE, see, sitDown, takePicture, takeTurn, tellWhatWasSeen } from './player.mjs'
 import { buildPage, startServer, until, workFolder } from './serve.mjs'
 
 const FULL = process.env.SMOKE_FULL === '1'
@@ -15,25 +15,24 @@ const SCREENS = {
   sideways: { width: 844, height: 390 },
 }
 const SHEETS = [['Money', /Money and loans|^£/], ['Shares', /Stock market/], ['Passport', /^Passport/], ['Settings', 'Settings'], ['Help', 'How to play']]
+const FEWEST_COLOURS = 60 // of the 32,768 that are told apart
+const OFFLINE = /WebSocket|wss?:\/\/|^Failed to load resource/ // what browsers say of a line that has gone
 const engine = chosenBrowser()
 
-/** Notes when the page first makes a sound desk, and whether anybody had pressed anything by then. */
+/** Notes every sound desk that the page makes. */
 function watchSound() {
-  const Real = window.AudioContext
-  window.sound = { supported: Boolean(Real), desks: [], pressed: false }
-  for (const kind of ['pointerdown', 'keydown']) window.addEventListener(kind, () => { window.sound.pressed = true }, { capture: true })
-  if (!Real) return
-  window.AudioContext = class extends Real {
+  window.desks = []
+  window.AudioContext = class extends window.AudioContext {
     constructor(...options) {
       super(...options)
-      window.sound.desks.push({ desk: this, early: !window.sound.pressed })
+      window.desks.push(this)
     }
   }
 }
 
-const hearing = (page) => page.evaluate(() => ({ supported: window.sound.supported, desks: window.sound.desks.map(({ desk, early }) => ({ state: desk.state, early })) }))
+const hearing = (page) => page.evaluate(() => window.desks.map(({ state }) => state))
 
-/** Nothing may stick out sideways, and the picture has to have been drawn. */
+/** Nothing may stick out sideways, and the board may not have been given up. */
 async function checkPage({ page }, where) {
   const { across, width, canvas, told } = await page.evaluate(() => ({
     across: document.documentElement.scrollWidth,
@@ -45,14 +44,39 @@ async function checkPage({ page }, where) {
   assert(canvas && !told, `${where} has no board`)
 }
 
+/** How many colours the canvas shows with everything else hidden. A blank one has hardly any. */
+async function coloursDrawn({ page }) {
+  const showOnlyCanvas = (only) => page.evaluate((hide) => {
+    document.documentElement.style.visibility = hide ? 'hidden' : ''
+    document.querySelector('canvas').style.visibility = hide ? 'visible' : ''
+  }, only)
+  await showOnlyCanvas(true)
+  const picture = await page.screenshot().finally(() => showOnlyCanvas(false))
+  return page.evaluate(async (bytes) => {
+    const image = await createImageBitmap(new Blob([new Uint8Array(bytes)], { type: 'image/png' }))
+    const paper = new OffscreenCanvas(image.width, image.height).getContext('2d')
+    paper.drawImage(image, 0, 0)
+    const { data } = paper.getImageData(0, 0, image.width, image.height)
+    const colours = new Set()
+    for (let i = 0; i < data.length; i += 4) colours.add((data[i] >> 3 << 10) | (data[i + 1] >> 3 << 5) | (data[i + 2] >> 3))
+    return colours.size
+  }, [...picture])
+}
+
+async function checkDrawn(person, where) {
+  let colours
+  await until(async () => (colours = await coloursDrawn(person)) >= FEWEST_COLOURS, `${where} to be drawn`, PATIENCE)
+    .catch((error) => { throw new Error(`${error.message}: ${colours} colours`) })
+  console.log(`${where} is drawn in ${colours} colours`)
+}
+
 /** Every sheet fits the screen, holds the focus, and gives it back when Escape closes it. */
 async function checkSheets(person, picture) {
   const { page } = person
   const { width, height } = page.viewportSize()
   for (const [what, name] of SHEETS) {
     const opener = button(person, name).first()
-    if (!(await opener.count())) continue
-    await opener.focus()
+    await opener.focus() // which waits for it, and fails without it
     await page.keyboard.press('Enter')
     const sheet = page.getByRole('dialog')
     await sheet.waitFor()
@@ -70,10 +94,13 @@ async function checkSheets(person, picture) {
 
 /** A line that drops for a while is told of, and the game goes on from where it was. */
 async function checkDrop(person, line) {
+  const { problems } = person
+  assert.deepEqual(problems, [], 'the console before the line was cut')
   line.cut()
   await see(person, /^Connection lost/)
   line.mend()
   await person.page.getByText(/^Connection lost/).waitFor({ state: 'detached' })
+  assert.deepEqual(problems.splice(0).filter((words) => !OFFLINE.test(words)), [], 'the console while the line was cut')
 }
 
 /** A page that is loaded again finds its seat in what the browser has kept. */
@@ -128,16 +155,15 @@ async function play(browser, server, screen) {
     await page.locator('canvas').waitFor()
     await picture('welcome')
     await checkPage(ada, 'The first page')
-    assert.deepEqual((await hearing(page)).desks, [], 'Sound was begun before anybody pressed anything')
+    assert.deepEqual(await hearing(page), [], 'Sound was begun before anybody pressed anything')
     await page.getByLabel('Your name').fill('Ada')
     await press('Create a game')
     await until(() => ada.state?.phase === 'lobby', 'the lobby')
-    const { supported } = await hearing(page)
-    if (supported) await until(async () => (await hearing(page)).desks[0]?.state === 'running', 'the sound to start')
-    else console.log(`${engine} has no sound here`)
+    await until(async () => (await hearing(page))[0] === 'running', 'the sound to start')
     await page.getByText('Unpacking the pieces').waitFor({ state: 'detached' })
     await picture('lobby')
     await checkPage(ada, 'The lobby')
+    await checkDrawn(ada, 'The lobby')
 
     await page.getByRole('radio', { name: /^Short/ }).click({ force: true }) // the server's answer is what marks it
     await until(() => ada.state.race.length === 'short', 'a short race')
@@ -148,13 +174,13 @@ async function play(browser, server, screen) {
     await page.getByRole('region', { name: /move$/ }).waitFor()
     await picture('opening')
     await checkPage(ada, 'The game')
+    await checkDrawn(ada, 'The game')
     await checkSheets(ada, picture)
-    assert.deepEqual(problems, [], 'the console before the line was cut')
     breaking = true
     await checkDrop(ada, line)
-    problems.length = 0
     await checkReload(ada) // which gives up whatever the page was fetching
     breaking = false
+    await checkDrawn(ada, 'The game after a reload')
     await button(ada, 'Carry on').first().click()
 
     const kinds = new Set()
@@ -183,8 +209,8 @@ async function play(browser, server, screen) {
     await tellWhatWasSeen(`${engine} ${screen}`)
     throw new Error(`${engine}, ${screen}: ${error.message}`, { cause: error })
   } finally {
-    await page.context().close()
     line.close()
+    await page.context().close().catch((error) => console.error(error.message)) // must not hide what went wrong
   }
 }
 

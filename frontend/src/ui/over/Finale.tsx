@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import type { GameState } from '../../net/protocol'
 import { Button } from '../common/Button'
+import { useMoreBelow } from '../common/useMoreBelow'
 import { finalePages } from '../logic/finale'
 import styles from './Finale.module.css'
 import { FinaleContent } from './FinaleContent'
@@ -16,6 +17,8 @@ export function Finale({ state, myId, onDone }: Props) {
   const [times] = useState(() => pages.map(({ ms }) => ms))
   const { at, last, waits, still, next, back } = usePages(times, onDone)
   const ref = useRef<HTMLElement>(null)
+  const content = useRef<HTMLDivElement>(null)
+  const more = useMoreBelow(content)
   useEffect(() => ref.current?.focus({ preventScroll: true }), [])
 
   const turn = (event: KeyboardEvent) => {
@@ -28,7 +31,7 @@ export function Finale({ state, myId, onDone }: Props) {
   if (!page) return null
   return (
     <section ref={ref} className={`${screen.screen} ${page.kind === 'place' ? screen.wide : ''} ${styles.finale}`} tabIndex={-1} aria-label="How it ended" onKeyDown={turn}>
-      <div key={at} className={`${screen.detail} ${styles.page} ${still ? '' : styles.moving}`} aria-live="polite">
+      <div key={at} ref={content} data-more={more || undefined} className={`${screen.detail} ${styles.page} ${still ? '' : styles.moving}`} aria-live="polite">
         <FinaleContent page={page} state={state} myId={myId} still={still} />
       </div>
       <div className={styles.progress} aria-hidden="true">

@@ -28,6 +28,18 @@ func TestEverybodyBeginsWithTwoThings(t *testing.T) {
 	}
 }
 
+func TestNobodysFirstTurnBringsALetter(t *testing.T) {
+	g := newBotGame(t, 3, 4)
+	must(t, g.Start("p0"))
+	for g.state.Race.Round == 1 {
+		p := current(g)
+		equal(t, p.Name+" has heard nothing", p.Ministry == nil && len(g.Letters(p.ID).Letters) == 0, true)
+		p.SkipTurns = 0
+		g.endTurn()
+	}
+	equal(t, "it comes with the second", current(g).Ministry != nil, true)
+}
+
 func TestNobodyNeedBeginWithAnything(t *testing.T) {
 	g := newBotGame(t, 1, 3)
 	must(t, g.SetHeadStart("p0", false))
