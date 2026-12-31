@@ -14,7 +14,7 @@ export function tree(bag: Bag, x: number, y: number, z: number, kind: Tree, size
   const bark = plain('#5b4450')
   const spread = size * SPREAD[kind]
   bag.shadeRound(x, z, spread * 0.86, y + size * 0.86)
-  if (!bag.shows(spread * 1.1)) return
+  if (!bag.shows(Math.max(spread * 1.1, size * 0.2))) return
   const simple = bag.least > 0.35
   const crown = (hex: string, lumps: number, reach: number, high: number, flat: number) => {
     const by = ink(K.leaf, hex)
