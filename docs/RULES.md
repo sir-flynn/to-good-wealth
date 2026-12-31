@@ -44,8 +44,8 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   *Ring the bell*: float it for twice its price (60,000 to 300,000) in cash and a "Rang the bell" stamp, keeping its income.
   A business with something wrong cannot be floated, and one that is staying small for VAT is not asked to grow. If none could move up, the card may be for any of them.
   The two offers and everything else take turns, so an offer is never more than two landings away. Only the very first card may be either.
-  With this, the milder second redundancy and the outing after a long wait (both below), bots leave The Grind after 41.1 turns on average with two players (42.3 before, over 9,000 games) and 35.3 with four (35.8, over 3,000),
-  which is 2.9% sooner (2.1 to 3.7%, counting each table once) and 1.3% (0.3 to 2.3%). Fewer than 1 in 2,000 never get out, before or after. A company is floated 0.36 and 0.22 times for each player (0.25 and 0.18). `go test -tags balance ./internal/game -run HowLongTheGrindLasts -v -timeout 60m` measures it.
+  Over 9,000 normal games with the running start, bots leave The Grind after 26.3 turns on average with two players and 24.0 with four, and 0.2 and 2.4% are still in it at the end. A company is floated 0.26 and 0.20 times for each player.
+  When this came in, with the milder second redundancy and the outing after a long wait (both below), it got them out 2.9 and 1.3% sooner. The rules then had no running start and no flag, so it took them longer. `go test -tags balance ./internal/game -run HowLongTheGrindLasts -v -timeout 60m` measures it.
   The rest just happen: windfalls, costs, lost income and, for a start-up, closing down, which ends its debts too.
 - **Investor reports** (Stock market on the screens): three companies are always open to investors. Each time round the table one of them, in turn, publishes a
   report. Its headline moves the share price (up 8-30% or down 5-25%) and says little else. Its figures (sales, months of cash left, what
@@ -92,7 +92,7 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   leaving The Grind, but it comes off what is left over each month, which also lowers what the bank will lend.
   Each payday, whether or not you are saving, counts as a year: the pot grows 6-22% three years in four, falls 4-20% otherwise, and
   then takes the contributions. A month that cannot carry the contribution skips it, so a pension never causes a loan or a fresh
-  start. Redundancy gives the pot a year with nothing paid in. A fresh start leaves the pot alone and sets the share to 0. A pot
+  start. Paying in what the employer matches from the first payday that can carry it is nearly always right: without the running start a bot wins 0.7 of a turn in 94 sooner than with nothing, and 2.1 sooner than with the most, and waiting for a better moment gains nothing. Redundancy gives the pot a year with nothing paid in. A fresh start leaves the pot alone and sets the share to 0. A pot
   holds at most £25,000. On leaving The Grind nothing is paid out. Instead each pound pays £5 on every payday in The Good Life, for the rest of
   the game (`paid`). The state then splits the pot into own money, employer's money and growth, and gives what each payday would have been
   had the player started at the first payday, or five paydays later.
@@ -557,14 +557,16 @@ Quorrow, are invented, and which is which is drawn each time. There are three st
 
 | | A row in | Rows met by each player | What signing comes to, in best paydays | Length of the game |
 |---|---|---|---|---|
-| Short, with 2, 4 and 6 players | 82, 93, 95% of games | 0.57, 0.39, 0.33 | +15, 0, -5% | -0.7, 0, +0.1% |
-| Normal, with 2, 3, 4 and 6 | 91, 96, 96, 98% | 0.91, 0.75, 0.69, 0.62 | +15, +14, +14, +13% | -0.7, +0.3, 0, +0.2% |
-| Long, with 2, 4 and 6 | 98, 99, 100% | 1.38, 1.12, 1.03 | +16, +15, +18% | +0.6, +0.9, +0.4% |
+| Short, with 2, 4 and 6 players | 83, 91, 95% of games | 0.56, 0.38, 0.31 | +18, +8, +1% | -0.3, +0.5, -1.1% |
+| Normal, with 2, 3, 4 and 6 | 96, 98, 99, 99% | 1.07, 0.90, 0.84, 0.75 | -3, -7, -12, -15% | 0, +0.5, +0.6, -0.1% |
+| Long, with 2, 4 and 6 | 99, 100, 100% | 1.63, 1.35, 1.26 | -12, -16, -14% | -0.2, +0.5, -0.3% |
 
-- The last lap cuts short at most 3 rows in 100. Every game ended.
-- A third of the contracts in a normal game are never tested, because the last lap comes first, and then what they paid is kept.
-- In 2,400 normal games with two players, always signing wins as often as never signing, to within 1 game in 100. Reading the words right three times in four saves 11% of a best payday a row against always taking the sure answer, and always saying nothing costs the most of all.
-- The microphone comes in 6 to 9% of normal games, in under 1% of short ones and in 14 to 30% of long ones.
+- So in a normal or a long game signing costs a bot a little in the end. Somebody who reads the words right three times in four comes out about even with two players, and 7 to 9% of a best payday down with more.
+
+- The last lap cuts short at most 4 rows in 100. Every game ended.
+- About a fifth of the contracts in a normal game are never tested, because the last lap comes first, and then what they paid is kept.
+- In 2,400 normal games with two players, always signing wins as often as never signing, to within 1 game in 100. Reading the words right three times in four saves 13% of a best payday a row against always taking the sure answer, and always saying nothing costs the most of all.
+- The microphone comes in 3 to 5% of normal games, in under 1% of short ones and in 10 to 15% of long ones.
 - `go test -tags balance ./internal/game -run 'TestHowOftenOther|TestWaysOfAnswering' -v` measures it, with the same settings as the race.
 
 ## The four quarters
@@ -819,7 +821,7 @@ them straight to the final count (`skip`).
 - Somebody wins without a dream in 8 to 14% of normal games, 11 to 15% of short ones and 3 to 9% of long ones. It is a way for somebody whose dream has got too far away. A bot that never buys one wins less than its share: 0.97 of it in a normal game with two players, and 0.4 with six.
 - In a normal game 97 to 100% of players leave The Grind, and 0 to 2% finish on nought. In a short one 91 to 99% leave it, and 1, 5, 8 and 8% finish on nought.
 - **What a dream asks**: with up to four players no kind wins more than 1.2 times as often as another, and with six never more than 1.5 times.
-- **The job** counts for more: the luckiest wins 1.1 to 1.6 times as often as the unluckiest, whatever the length and the size, with the running start or without it. The best paid do best with it. **The seat** hardly matters: 1.0 to 1.3 times.
+- **The job** counts for more: the luckiest wins 1.1 to 1.7 times as often as the unluckiest, whatever the length and the size, with the running start or without it. The best paid do best with it. **The seat** hardly matters: 1.0 to 1.3 times.
 - A bot that plays for points wins 1.3 times its share against three that play for money until the last turn. Building up what you own is good for both.
 - What is bought on the last turn seldom settles it: a bot that spends nothing then wins about as often as the rest. Nor does it cost much to say nothing about your last money, since the rules choose as well as a bot does. Choosing a quarter blindly costs about a tenth of your share. Selling what counts for nothing, to have more last money, gains nothing (0.94 to 1.02 of a share).
 - A bot that goes to court and to ruin for the sake of a comeback wins less than its share.
