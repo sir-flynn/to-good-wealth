@@ -10,6 +10,7 @@ import { live } from '../pieces/live'
 import { slotOf, standingAt } from '../pieces/standing'
 import { pathPose } from '../pieces/travel'
 import { useBoard } from '../store'
+import { endRoom, useCeremony } from './room'
 import { LASTS_S, poseAt, STILL, TOUCHES } from './plan'
 
 const STILL_S = 4
@@ -71,9 +72,11 @@ export default function Ceremony({ playerId, onEnd }: { playerId: string; onEnd:
   useEffect(() => {
     if (!place) return onEnd()
     const rest = keepMoving('honours')
+    useCeremony.setState({ playerId })
     const light = setTimeout(() => celebrate({ kind: 'bell', spot: place, mine: playerId === useGame.getState().myId }), still ? 0 : TOUCHES[0] * 1000)
     return () => {
       rest()
+      endRoom()
       clearTimeout(light)
       live.raised = { id: '', by: 0 }
     }
