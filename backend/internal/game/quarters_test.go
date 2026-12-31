@@ -128,7 +128,7 @@ func TestOnlyWhatBecomesOfThingsOutHereCounts(t *testing.T) {
 }
 
 func TestQuartersAreWorthLessAtACrowdedTable(t *testing.T) {
-	for players, want := range map[int]int{2: 15, 3: 15, 4: 15, 5: 10, 6: 10} {
+	for players, want := range map[int]int{2: 15, 3: 12, 4: 12, 5: 8, 6: 8} {
 		g := lobby(t, players)
 		equal(t, "a quarter", g.state.Race.Worth.Quarter, want)
 		must(t, g.Start(g.state.HostID))

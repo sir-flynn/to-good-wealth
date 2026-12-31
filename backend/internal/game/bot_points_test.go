@@ -16,7 +16,7 @@ func TestTheCheapestWayToTheMostRungs(t *testing.T) {
 		{100_000, 100, 0, 0},     // and one alone does not
 		{170_000, 100, 1, 50},
 	} {
-		plan := cheapestClimb(jobs, tc.has, tc.cash, quarterNeeds{}, quarterPoints)
+		plan := cheapestClimb(jobs, tc.has, tc.cash, quarterNeeds{}, quarterPoints[0])
 		cost := 0
 		for _, j := range plan {
 			cost += j.cost
