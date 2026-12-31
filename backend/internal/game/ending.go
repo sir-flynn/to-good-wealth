@@ -4,7 +4,8 @@ package game
 type afterwards struct {
 	leavers []leaver // while the game was on, in the order they went
 	saved   *savedResult
-	backed  bool // everybody has been asked about their last money
+	backed  bool     // everybody has been asked about their last money
+	opened  []Opened // the quarters, once the final count has opened them
 }
 
 type leaver struct {

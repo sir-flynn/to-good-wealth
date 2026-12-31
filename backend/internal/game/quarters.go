@@ -210,7 +210,7 @@ func (g *Game) wouldLose(p *Player, quarter, less int) bool {
 // inHand is what the quarters somebody runs would bring them today. It is nothing once they have been counted.
 func (g *Game) inHand(p *Player) int {
 	points := 0
-	if !g.inPlay() || g.state.Encore != nil {
+	if !g.inPlay() || g.state.Encore != nil || g.after.opened != nil {
 		return 0
 	}
 	for _, q := range g.state.Quarters {

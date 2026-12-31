@@ -15,10 +15,7 @@ const (
 // finish settles everything at once and says how it ended. Nothing after this needs anybody's browser: the finale is only ever shown.
 func (g *Game) finish() {
 	s := &g.state
-	g.lastPost()
-	g.clearRows()
-	g.letOutTheFree()
-	g.finishPaidWorks()
+	g.settleTheRest()
 	loose := g.hearSuits()
 	opened := g.openTheQuarters()
 	before := g.standings()
