@@ -3,6 +3,7 @@ import { useCover } from '../../scene/useCover'
 import { NowPlaying } from '../../settings/NowPlaying'
 import { useClockNews } from '../closing/useClockNews'
 import { useNewDream } from '../closing/useDreamNews'
+import { BayButton } from '../common/BayButton'
 import { Tools } from '../common/Tools'
 import { Logo } from '../Logo'
 import { useLegacyNews } from '../craze/useLegacyNews'
@@ -50,7 +51,7 @@ export function LaptopLayout({ state, me, moving, open }: LayoutProps) {
         </div>
         <PlayersStrip state={state} myId={me.id} />
       </header>
-      <div className={styles.log}><RaceLine state={state} me={me} open={open} mineOnly /><WorldLine state={state} open={open} /><RowLine state={state} open={open} /><LogPanel state={state} open={open} /></div>
+      <div className={styles.log}><BayButton /><RaceLine state={state} me={me} open={open} mineOnly /><WorldLine state={state} open={open} /><RowLine state={state} open={open} /><LogPanel state={state} open={open} /></div>
       <div ref={side} className={`${styles.side} ${long ? styles.roomy : ''}`}>
         <ActionPanel state={state} me={me} moving={moving} />
         <DreamReady state={state} me={me} />

@@ -1,17 +1,11 @@
 import { type DirectionalLight, type OrthographicCamera, Vector3 } from 'three'
-import { DREAM_PLOTS } from '../../scene/layout'
 
-/** Half the width of a dream's plinth from corner to corner, and the tallest roof on the water. */
-const PLINTH = 2.3
+/** The tallest roof on the water. */
 const ROOF = 2.7
-/** The board with the house behind it, and the ends of the walkways. */
-const PAVED = [[-6.6, 5.6], [10.1, 5.6], [-6.6, -10.2], [5.2, -10.2]] as const
+/** The board with the house behind it. The dreams, further out, find their own shade: see models/materials/shade.ts. */
+const PAVED = [[-6.6, 5.6], [6.6, 5.6], [-6.6, -13.6], [5.2, -13.6]] as const
 
-/** The outline of everything that stands on the water near the terrace. Aqualot, far beyond, does without. */
-const OUTLINE = [
-  ...PAVED,
-  ...DREAM_PLOTS.flatMap(({ position: [x, , z] }) => [[-1, 0], [1, 0], [0, -1], [0, 1]].map(([a, b]) => [x + a * PLINTH, z + b * PLINTH] as const)),
-].flatMap(([x, z]) => [new Vector3(x, -0.1, z), new Vector3(x, ROOF, z)])
+const OUTLINE = PAVED.flatMap(([x, z]) => [new Vector3(x, -0.1, z), new Vector3(x, ROOF, z)])
 
 /** Sizes and places go in steps, so the shadow's texels keep still while the sun moves a little. */
 const STEP = 0.5
