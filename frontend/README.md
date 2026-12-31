@@ -152,11 +152,11 @@ safe to call where there are no towns:
 | | |
 | --- | --- |
 | `whereIs(playerId)` | Where a town stands, from the start of the game, or null |
-| `block(playerId, plot)` | The middle of a block's ground on the board, which way its front looks and its size, once the town has been drawn |
+| `block(playerId, plot)` | The middle of a block's ground on the board, which way its front looks, its size and how high the highest thing on it is, once the town has been drawn |
 | `raise(playerId, plot, share)` | 0 sinks what stands on a block out of sight, and 1 puts it where it belongs. Kept through every drawing |
 | `hold(playerId)` | The town stays as it looks now, as while something that was sold is still going. Returns how to let it catch up |
 | `askNear(playerId)` | Has it drawn finely before a visit. Returns how to end that |
-| `shown(playerId)`, `watch(…)` | What can be seen now, and a call whenever another drawing has taken its place |
+| `shown(playerId)`, `watch(…)` | What can be seen now, with the shapes and the light it is drawn with, and a call whenever another drawing has taken its place |
 
 For something that arrives, `raise(id, plot, 0)` as soon as the news comes, wait for `watch` to say that the new drawing is there, and then raise it to 1.
 For something that goes, `hold(id)` before the new state is drawn, sink it, release the hold, wait for `watch` and raise what grows there.
@@ -170,12 +170,13 @@ away; `go test ./internal/game -run TownsGame -update` writes another.
 - `changes.ts` says what there is to see of a step in the game: what goes up, grows or goes, block by block. The towns themselves are always drawn from
   the state, so a page that is told of nothing has the same ones.
 - `beacon` shows it. `Shows.ts` keeps time, `Beacon.ts` is the light and `rise.ts` how far a building has got. They meet the towns through
-  `grounds.ts` alone; `onBoard.ts` fits that to the handle, which raises a block in one piece. `Rising.ts` lays one course by course, as the preset's
-  `arrival` says, from a town's shapes and their ranges. The handle does not offer those, so only the stand below uses it.
+  `grounds.ts` alone; `onBoard.ts` fits that to the handle. `Rising.ts` lays a block course by course, as the preset's `arrival` says, from the shapes of the town
+  that is on show, while the town's own copy of it is kept down. What goes is seen to go before anything comes, since it holds back the drawing.
 - `visits.ts` decides when the camera goes, and makes way for the table. `flight.ts` has the angles and `Coach.ts` borrows the camera (`camera/loan.ts`).
-  `visits.test.ts` holds it to a whole game, which `go test ./internal/game -run TownGame -update` in `backend` writes again.
+  `Escort.ts` sends it off and home, and `hands.ts` listens to fingers and keys. `escort.test.ts` holds it all to a whole game, which `go test ./internal/game -run TownGame -update` in `backend` writes again.
 
-`node tools/towns/arrive.mjs <list.json> <folder>` takes pictures of a building on its way up or down; its first lines say how.
+`node tools/towns/arrive.mjs <list.json> <folder>` takes pictures of a building on its way up or down on a stand of its own, and `node tools/towns/live.mjs <folder>`
+in the real page, with the camera and the panels. Their first lines say how.
 
 ## Graphics levels
 

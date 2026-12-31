@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import type { Holding } from '../../net/protocol'
-import { changesIn, type Change } from './changes'
+import { Buyers, changesIn, type Change } from './changes'
 import { flat, table, terrace, told } from './stories'
 
 const seen = (changes: Change[]) => changes.map(({ what, how, block }) => [what, how, block])
@@ -19,6 +19,38 @@ it('does not count what everybody is dealt as the first thing bought', () => {
   const race = { headStart: true } as never
   const [dealt, more] = [[flat('a', 0), flat('b', 1)], [flat('a', 0), flat('b', 1), flat('c', 2)]]
   expect(changesIn(table({ me: dealt }, { race }), table({ me: more }, { race }), [told('deal-bought', 'me', flat('c', 2))])[0].first).toBe(true)
+})
+
+it('has only one first thing to a player and a game, whatever they sell', () => {
+  const buyers = new Buyers()
+  let now = table({ me: [], bea: [] })
+  const isFirst = (owned: Record<string, Holding[]>, happened: Parameters<typeof changesIn>[2], more: Parameters<typeof table>[1] = {}) => {
+    const [before, after] = [now, (now = table(owned, more))]
+    buyers.meet(after)
+    const news = changesIn(before, after, happened, buyers)
+    buyers.note(after, happened)
+    return news.map(({ playerId, first }) => [playerId, first])
+  }
+  const [a, b] = [flat('a', 0), flat('b', 1)]
+  expect(isFirst({ me: [a], bea: [] }, [told('deal-bought', 'me', a)])).toEqual([['me', true]])
+  expect(isFirst({ me: [], bea: [] }, [told('sold', 'me', a)])).toEqual([['me', false]])
+  expect(isFirst({ me: [b], bea: [] }, [told('deal-bought', 'me', b)])).toEqual([['me', false]])
+  expect(isFirst({ me: [b], bea: [a] }, [told('deal-bought', 'bea', a)])).toEqual([['bea', true]])
+  // a rematch in the same room, whether or not the lobby was seen
+  isFirst({ me: [], bea: [] }, [], { turnNo: 9 })
+  isFirst({ me: [], bea: [] }, [], { turnNo: 1 })
+  expect(isFirst({ me: [a], bea: [] }, [told('deal-bought', 'me', a)])).toEqual([['me', true]])
+  isFirst({ me: [], bea: [] }, [], { code: 'WXYZ' })
+  expect(isFirst({ me: [a], bea: [] }, [told('deal-bought', 'me', a)], { code: 'WXYZ' })).toEqual([['me', true]])
+})
+
+it('takes somebody who already has something when a page arrives to have bought it', () => {
+  const buyers = new Buyers()
+  const [had, sold] = [table({ me: [flat('a', 0)] }), table({ me: [] })]
+  buyers.note(had, [])
+  expect(buyers.has('me')).toBe(true)
+  buyers.note(sold, [])
+  expect(buyers.has('me')).toBe(true)
 })
 
 it('shows a snag only once the building stands', () => {

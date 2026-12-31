@@ -23,12 +23,13 @@ Branch `claude/town-changes`. It has `claude/towns-on-board` (77ec986, and with 
 ## One rule read differently from towns.md, on purpose
 
 Section 7 says that a visit starts only when no card is open. I count a card as open **until it has been answered**. A card that has been bought from stays
-up to be read, and bots throw 0.6 seconds after it closes. Over the recorded game of 53 rounds:
+up to be read, and bots throw 0.6 seconds after it closes. Over the recorded game of 53 rounds (corrected by `town-changes-mend`: the seconds away now have the way home
+in them, and news that comes already taken counts as open):
 
 | | Card open until it goes | Until it is answered |
 |---|---|---|
-| Visits that last 2.5 s or more | 0, 0, 0 and 1, of 19 to 22 | 21 to 27, of 28 to 35 |
-| Seconds away from the board, in a game of 29 minutes | 22 to 27 | 82 to 99 |
+| Visits that last 2.5 s or more | 0, 0, 0 and 1, of 18 to 22 | 19 to 25, of 27 to 34 |
+| Seconds away from the board, in a game of 29 minutes | 31 to 39 | 101 to 126 |
 
 It is the same reason for which journey.md changed its rule after review C5. To go back, change `isOpen` in `visits.ts`. Also, somebody who has **asked** to
 look round is not called home by another player's dice or card, only by their own turn, a question, a vote, a pause or their clock.

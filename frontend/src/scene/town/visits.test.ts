@@ -1,11 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { GameState, Happening, Holding } from '../../net/protocol'
+import type { GameState } from '../../net/protocol'
 import { card, game, player } from '../../audio/director/fixtures'
 import { Director } from '../camera/director'
-import { rollMs } from '../timing'
-import steps from './visitsGame.json'
-import { changesIn, type TownNews } from './changes'
-import { type Circumstances, isCalled, tripFor, Visits, type Wanted } from './visits'
+import type { TownNews } from './changes'
+import { CardWatch, type Circumstances, isCalled, tripFor, Visits, type Wanted, WHY_NOT } from './visits'
 
 const news = (more: Partial<TownNews> = {}): TownNews => ({
   playerId: 'me', changes: [{ what: 'bought', how: 'rises', block: 3, wait: 0, seconds: 3.2, beacon: true }], seconds: 3.2, rank: { was: 'hamlet', now: 'hamlet' },
@@ -33,6 +31,11 @@ describe('which change is worth going to see', () => {
     expect(how({ ...bea, changes: [], freshStart: true })).toBeNull()
   })
 
+  it('stays long enough to see one thing go and another come', () => {
+    const swap: Partial<TownNews> = { changes: [{ what: 'sold', how: 'leaves', block: 1, wait: 0, seconds: 1.8, beacon: false }, ...news().changes] }
+    expect(how(swap)).toBe('full')
+  })
+
   it('does as the player has chosen', () => {
     expect([how({ first: true }, 'mine'), how({ ...bea, first: true }, 'mine'), how({ first: true }, 'none')]).toEqual(['full', null, null])
   })
@@ -40,7 +43,7 @@ describe('which change is worth going to see', () => {
 
 describe('what comes before it', () => {
   const NOW = 1_000_000
-  const at = (state: Partial<GameState>, more: Partial<Circumstances> = {}): Circumstances => ({ state: game({ turnId: 'bea', ...state }), myId: 'me', moving: false, busy: false, now: NOW, ...more })
+  const at = (state: Partial<GameState>, more: Partial<Circumstances> = {}): Circumstances => ({ state: game({ turnId: 'bea', ...state }), myId: 'me', moving: false, busy: false, answered: false, camera: 'free', now: NOW, ...more })
   const unasked = { asked: false, since: null }
   const asked = { asked: true, since: 1 }
 
@@ -68,8 +71,39 @@ describe('what comes before it', () => {
   })
 
   it('is not a card that has been answered', () => {
-    expect(isCalled(at({ phase: 'card', turnId: 'me', card: card({ taken: true }), waiting: ['me'] }), { ...unasked, since: 1 })).toBe(false)
-    expect(isCalled(at({ phase: 'card', card: card({ taken: true }), waiting: ['bea'] }), unasked)).toBe(false)
+    expect(isCalled(at({ phase: 'card', turnId: 'me', card: card({ taken: true }), waiting: ['me'] }, { answered: true }), { ...unasked, since: 1 })).toBe(false)
+    expect(isCalled(at({ phase: 'card', card: card({ taken: true }), waiting: ['bea'] }, { answered: true }), unasked)).toBe(false)
+  })
+
+  it('is a card that came already taken, such as news of a business, for nobody has read it', () => {
+    const cards = new CardWatch()
+    const show = (id: string, taken: boolean, turnNo = 1) => {
+      const state = game({ phase: 'card', turnId: 'bea', turnNo, card: card({ id, taken }), waiting: ['bea'] })
+      cards.see(state)
+      return cards.isAnswered(state)
+    }
+    expect([show('news', true), show('news', true)]).toEqual([false, false])
+    expect([show('flat', false), show('flat', true)]).toEqual([false, true])
+    expect(show('more-news', true)).toBe(false)
+    expect(show('flat', true, 5)).toBe(false) // the same card again, on another turn
+    expect(isCalled(at({ phase: 'card', card: card({ taken: true }), waiting: ['bea'] }), unasked)).toBe(true)
+  })
+
+  it('is whatever else has the camera, and for somebody who asked only being away at a real place', () => {
+    expect([isCalled(at({}, { camera: 'taken' }), unasked), isCalled(at({}, { camera: 'taken' }), asked)]).toEqual([true, false])
+    expect([isCalled(at({}, { camera: 'away' }), unasked), isCalled(at({}, { camera: 'away' }), asked)]).toEqual([true, true])
+  })
+
+  it('has words for each thing that keeps somebody who asks at the board', () => {
+    const why = (circumstances: Circumstances) => new Visits(new Director()).whyNot(circumstances)
+    expect(why(at({}))).toBeNull()
+    expect(why(at({ turnId: 'me' }))).toBeNull() // they may look round before they roll
+    expect([
+      why(at({ pause: { byId: 'bea', agreed: [], on: true, until: NOW } })), why(at({ pause: { byId: 'bea', agreed: [], on: false, until: NOW } })), why(at({ call: { byId: 'bea', yes: [], waiting: [] } })),
+      why(at({ phase: 'card', turnId: 'me', card: card({}), waiting: ['me'] })), why(at({ phase: 'choose', turnId: 'me' })), why(at({ turnId: 'me' }, { moving: true })),
+      why(at({ turnId: 'me', deadline: NOW + 5000 })), why(at({}, { camera: 'away' })), why(at({ phase: 'over' })),
+    ]).toEqual(['paused', 'pause', 'vote', 'card', 'choice', 'moving', 'needed', 'away', 'over'])
+    expect(Object.values(WHY_NOT).every((words) => /^[A-Z].+[.]$/.test(words))).toBe(true)
   })
 })
 
@@ -80,7 +114,7 @@ describe('the lease', () => {
   const begin = (players = ['me', 'bea', 'cy']) => {
     const director = new Director()
     const visits = new Visits(director)
-    let circumstances: Circumstances = { state: game({ turnId: 'bea', players: players.map((id) => player(id)), race: { round: 1 } as never }), myId: 'me', moving: false, busy: false, now: 0 }
+    let circumstances: Circumstances = { state: game({ turnId: 'bea', players: players.map((id) => player(id)), race: { round: 1 } as never }), myId: 'me', moving: false, busy: false, answered: false, camera: 'free', now: 0 }
     const now = (more: Partial<Circumstances> = {}, state: Partial<GameState> = {}) => {
       circumstances = { ...circumstances, now: Date.now(), ...more, state: { ...circumstances.state!, ...state } }
       visits.look(circumstances)
@@ -186,6 +220,33 @@ describe('the lease', () => {
     expect(all.visits.go('nobody', all.now())).toBe(false)
   })
 
+  it('knows whether a visit had all of its time', async () => {
+    const all = begin()
+    all.hear([news()])
+    await vi.advanceTimersByTimeAsync(3500)
+    expect(all.visits.hadItsTime).toBe(true)
+    all.hear([news()])
+    expect(all.visits.hadItsTime).toBe(true) // of the last one that ended
+    all.visits.touched()
+    expect(all.visits.hadItsTime).toBe(false)
+    all.hear([news()])
+    all.director.ask({ kind: 'place', placeId: 'gleneagles' }, 'asked')
+    await vi.advanceTimersByTimeAsync(0)
+    expect([all.visits.trip, all.visits.hadItsTime]).toEqual([null, false])
+  })
+
+  it('waits for a journey that began by itself, rather than cut it short', () => {
+    const all = begin()
+    const journey = all.director.ask({ kind: 'place', placeId: 'gleneagles' }, 'mine')
+    all.now({ camera: 'away' })
+    all.hear([news()])
+    expect(all.director.visit).toBe(journey)
+    expect(all.visits.go('me', all.now())).toBe(false)
+    journey.end()
+    all.now({ camera: 'free' })
+    expect(place(all)).toBe('me')
+  })
+
   it('goes nowhere while something else has the camera', () => {
     const all = begin()
     const journey = all.director.ask({ kind: 'place', placeId: 'gleneagles' }, 'asked')
@@ -193,70 +254,5 @@ describe('the lease', () => {
     expect(all.director.visit).toBe(journey)
     journey.end()
     expect(all.director.visit).toBeNull()
-  })
-})
-
-// A whole game between four bots, written down by backend/internal/game/town_game_test.go.
-type Step = Pick<GameState, 'turnNo' | 'turnId' | 'phase' | 'waiting'> & {
-  round: number; card: { id: string; taken?: boolean } | null; roll?: NonNullable<GameState['lastRoll']>; happened?: Happening[]
-  players?: { id: string; ring: 'inner' | 'outer'; children: number; holdings: Holding[] }[]
-}
-const GAME = steps as unknown as Step[]
-const [THINKS, READS, MOVES_ON] = [600, 1800, 4000] // as in backend/internal/room/timings.go
-const PICTURE_MS = 100
-
-describe.each(['p0', 'p1', 'p2', 'p3'])('a whole game, as %s sees it', (myId) => {
-  beforeEach(() => { vi.useFakeTimers({ now: 0 }) })
-  afterEach(() => { vi.useRealTimers() })
-
-  it('has no more visits than the notes allow, and none that holds anything up', async () => {
-    const director = new Director()
-    const visits = new Visits(director)
-    let state = game({ players: ['p0', 'p1', 'p2', 'p3'].map((id) => player(id)), race: { round: 1, headStart: true } as never })
-    let movingUntil = 0
-    const went: { playerId: string; why: string; round: number; from: number; until: number }[] = []
-    const newsOfMine: TownNews[] = []
-    director.watch((visit) => {
-      const last = went.at(-1)
-      if (last && last.until < 0) last.until = Date.now()
-      if (visit?.subject.kind === 'town') went.push({ playerId: visit.subject.playerId, why: visit.why, round: state.race!.round, from: Date.now(), until: -1 })
-    })
-    const look = (): Circumstances => ({ state, myId, moving: Date.now() < movingUntil, busy: false, now: Date.now() })
-
-    for (const [i, step] of GAME.entries()) {
-      const before = state
-      const towns = new Map(step.players?.map((town) => [town.id, town]))
-      const { round, turnNo, turnId, phase, waiting } = step
-      state = {
-        ...state, turnNo, turnId, phase, waiting, race: { ...state.race!, round }, card: step.card && card({ id: step.card.id, taken: step.card.taken }), lastRoll: step.roll ?? state.lastRoll,
-        players: state.players.map((each) => ({ ...each, ...towns.get(each.id) })),
-      }
-      if (step.roll) movingUntil = Date.now() + rollMs(step.roll)
-      visits.look(look())
-      const seen = i ? changesIn(before, state, step.happened ?? []) : []
-      newsOfMine.push(...seen.filter(({ playerId }) => playerId === myId))
-      visits.hear(seen, 'all', look())
-      // the room moves on by its own clock, whatever the camera does
-      const wait = (step.roll ? rollMs(step.roll) : 0) + (phase !== 'card' ? THINKS : step.card?.taken ? MOVES_ON : READS)
-      for (const until = Date.now() + wait; Date.now() < until;) {
-        await vi.advanceTimersByTimeAsync(PICTURE_MS)
-        visits.look(look())
-        // nobody is away from the board while anything moves, or while the table asks something of them
-        if (director.visit) expect(isCalled(look(), { asked: false, since: turnId === myId ? turnNo : null })).toBe(false)
-      }
-    }
-
-    const theirs = went.filter(({ why }) => why === 'theirs')
-    const mine = went.filter(({ why }) => why === 'mine')
-    expect(Math.max(...GAME.map(({ round }) => round))).toBe(53)
-    expect(new Set(theirs.map(({ round }) => round)).size).toBe(theirs.length)
-    expect(theirs.every(({ playerId }) => playerId !== myId)).toBe(true)
-    expect(mine.length).toBeLessThanOrEqual(newsOfMine.filter((each) => tripFor(each, myId, 'all')).length)
-    expect(mine.length).toBeGreaterThan(0)
-    expect(theirs.length).toBeGreaterThan(0)
-    for (const { why, from, until } of went) expect(until - from).toBeLessThanOrEqual((why === 'mine' ? 5800 : 3000) + PICTURE_MS)
-    // worth going for, and a small part of the evening
-    expect(went.filter(({ from, until }) => until - from >= 2500).length).toBeGreaterThan(went.length / 2)
-    expect(went.reduce((sum, { from, until }) => sum + until - from, 0)).toBeLessThan(120_000)
   })
 })

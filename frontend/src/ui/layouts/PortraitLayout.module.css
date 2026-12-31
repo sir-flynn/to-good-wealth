@@ -56,6 +56,11 @@
   }
 }
 
+/* What is said at a town takes this place while the camera is there. */
+.layout:global(:has(~ #town-bar[data-there])) .abroad {
+  visibility: hidden;
+}
+
 /* On a tablet the sheet is a card at the right hand, not a band across the whole width. */
 @media (min-width: 768px) {
   .sheet {

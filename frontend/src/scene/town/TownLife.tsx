@@ -7,62 +7,100 @@ import { useQuality } from '../../settings/quality'
 import { useSettings } from '../../settings/store'
 import { useLayout } from '../../ui/useLayout'
 import { director } from '../camera/director'
-import { insetsFor } from '../camera/insets'
+import { insetsFor, insetsForBay } from '../camera/insets'
+import { loan } from '../camera/loan'
+import { compileFor, elsewhere } from '../compile'
+import { finishes } from '../effects/composeFinish'
 import { Label } from '../labels/Label'
+import { holdJudgement } from '../pace/FrameTimes'
 import { useMoving } from '../pace/useMoving'
 import { useBoard } from '../store'
 import { grounds, type Island } from './beacon/grounds'
 import { GroundsOnBoard } from './beacon/onBoard'
+import { spareRising } from './beacon/Rising'
 import { Shows } from './beacon/Shows'
 import type { TownNews } from './changes'
 import { CameraCoach } from './Coach'
+import { FAR, NEAR } from './draw/detail'
+import { Escort } from './Escort'
 import { follow } from './Follow'
 import { coach, useGuide, visitTown } from './guide'
 import { boardTowns } from './handle'
-import { type Circumstances, isCalled, ON_THE_WAY, Visits } from './visits'
+import { takeHands } from './hands'
+import { CardWatch, type Circumstances, ON_THE_WAY, Visits, WHY_NOT } from './visits'
 
 /** After the board's own camera has been moved, and before whatever looks through it. */
 const AFTER_CAMERA = -1.5
 const LONGEST_STEP = 0.1
 const DRAG_PX = 8
-const [TURNS, TILTS, SCROLLS] = [0.005, 0.004, 0.0012]
-/** How long somebody who was not taken there is asked whether they would like to see it. */
-const MISSED_MS = 8000
+const CLOSED = { open: false, at: null, asked: false, hint: false, missed: null, out: false, refused: null }
 
 const isBusy = () => Boolean(document.activeElement?.matches('input, textarea, select, [contenteditable]') || document.querySelector('dialog[open]'))
 const people = () => useGame.getState().state?.players.map(({ id }) => id) ?? []
+const isStill = () => useSettings.getState().reducedMotion
 
 /** Shows what happens in the towns, and takes this player there and back. Nothing at the table waits for it. */
 export function TownLife() {
   const gl = useThree((s) => s.gl)
   const get = useThree((s) => s.get)
+  const scene = useThree((s) => s.scene)
   const camera = useThree((s) => s.camera) as PerspectiveCamera
   const { width, height } = useThree((s) => s.size)
   const layout = useLayout()
   const covered = useBoard((s) => s.covered)
-  const { bloom } = useQuality()
+  const quality = useQuality()
+  const { bloom, arrival, towns } = quality
+  const offScreen = finishes(quality)
   const tell = useMoving('town life')
-  const ground = useMemo(() => new GroundsOnBoard(people), [])
+  const ground = useMemo(() => new GroundsOnBoard(), [])
   const shows = useMemo(() => new Shows(Boolean(bloom)), [bloom])
   const visits = useMemo(() => new Visits(director), [])
+  const cards = useMemo(() => new CardWatch(), [])
   const flight = useMemo(() => new CameraCoach(camera, () => get().controls as never, ground), [camera, get, ground])
-  const latest = useRef({ shows, movingUntil: (): number => 0 })
+  const escort = useMemo(() => new Escort(visits, flight), [visits, flight])
+  const latest = useRef({ shows, movingUntil: (): number => 0, turnedByKey: (_: number): boolean => false })
   latest.current.shows = shows
   const near = useRef<{ playerId: string; end(): void } | null>(null)
-  const trip = useRef(visits.trip)
 
   const around = (): Circumstances => {
     const { state, myId } = useGame.getState()
     const moving = useBoard.getState().moving.length > 0 || performance.now() < latest.current.movingUntil()
-    return { state, myId, moving, busy: isBusy(), now: Date.now() }
+    const looksAt = director.visit?.subject.kind ?? 'town'
+    const away = looksAt === 'place' || (loan.lent && !flight.isOut)
+    return { state, myId, moving, busy: isBusy(), answered: cards.isAnswered(state), camera: away ? 'away' : looksAt === 'town' ? 'free' : 'taken', now: Date.now() }
   }
 
-  useEffect(() => { Object.assign(flight.room, { width, height, insets: insetsFor('game', layout, width, height, false, covered) }) }, [flight, width, height, layout, covered])
+  useEffect(() => { Object.assign(flight.room, { width, height, insets: insetsForBay(insetsFor('game', layout, width, height, false, covered), 'game', layout) }) }, [flight, width, height, layout, covered])
   useEffect(() => () => shows.dispose(), [shows])
+
+  // The page would stand still while the shaders of the first light and the first building were made, so they are made now.
+  useEffect(() => {
+    ground.arrival = arrival
+    ground.prepared = false
+    const target = offScreen ? elsewhere : null
+    const spare = spareRising(arrival, [FAR[towns], NEAR[towns]])
+    let wanted = true
+    const judgeAgain = holdJudgement()
+    void Promise.all([shows.group, spare.group].map((what) => compileFor(target, gl, what, camera, scene))).catch(() => {}).then(() => {
+      judgeAgain()
+      if (wanted) ground.prepared = true
+    })
+    return () => {
+      wanted = false
+      judgeAgain()
+      spare.dispose()
+    }
+  }, [ground, shows, arrival, towns, offScreen, gl, camera, scene])
 
   useEffect(() => {
     grounds.current = ground
-    let forget: ReturnType<typeof setTimeout> | undefined
+    const see = () => {
+      const { state } = useGame.getState()
+      cards.see(state)
+      if ((!state || state.phase === 'lobby' || state.phase === 'over') && useGuide.getState().missed) useGuide.setState({ missed: null })
+    }
+    see()
+    const stopSeeing = useGame.subscribe(see)
     const clear = () => {
       visits.clear()
       latest.current.shows.clear()
@@ -76,109 +114,64 @@ export function TownLife() {
         const circumstances = around()
         visits.hear(news, reducedMotion ? 'none' : townVisits, circumstances)
         const mine = news.find(({ playerId, changes }) => playerId === circumstances.myId && changes.some(({ beacon }) => beacon))
-        if (!mine || (!reducedMotion && townVisits !== 'none')) return
-        clearTimeout(forget)
-        useGuide.setState({ missed: { playerId: mine.playerId, block: mine.changes.find(({ beacon }) => beacon)!.block } })
-        forget = setTimeout(() => useGuide.setState({ missed: null }), MISSED_MS)
+        if (mine && (reducedMotion || townVisits === 'none')) useGuide.setState({ missed: { playerId: mine.playerId, block: mine.changes.find(({ beacon }) => beacon)!.block } })
       },
-    }, () => !useSettings.getState().reducedMotion)
+    }, () => !isStill())
     latest.current.movingUntil = following.movingUntil
     coach.current = {
       go(playerId, block) {
-        useGuide.setState({ missed: null, hint: false })
-        return Boolean(ground.island(playerId)) && visits.go(playerId, around(), block)
+        const goes = Boolean(ground.island(playerId)) && visits.go(playerId, around(), block)
+        if (goes) useGuide.setState((guide) => ({ missed: guide.missed?.playerId === playerId ? null : guide.missed }))
+        return goes
       },
-      home: () => visits.end(),
+      home: () => escort.end(isStill()),
     }
     return () => {
       following.stop()
-      clearTimeout(forget)
+      stopSeeing()
       clear()
       flight.giveBack()
       near.current?.end()
       near.current = null
       grounds.current = null
       coach.current = null
-      useGuide.setState({ open: false, at: null, asked: false, hint: false, missed: null })
+      useGuide.setState(CLOSED)
     }
-  }, [ground, visits, flight])
+  }, [ground, visits, cards, escort, flight])
 
-  // A hand on the picture, or a key: it makes way, or looks round for somebody who asked to be there.
   useEffect(() => {
-    const canvas = gl.domElement
-    const fingers = new Map<number, { x: number; y: number }>()
-    const apart = () => { const [a, b] = [...fingers.values()]; return b ? Math.hypot(a.x - b.x, a.y - b.y) : 0 }
-    const touch = () => {
-      if (flight.stage === 'pausing') return void visitTown(useGame.getState().myId ?? '')
-      visits.touched()
-    }
-    const down = ({ pointerId, clientX: x, clientY: y }: PointerEvent) => { fingers.set(pointerId, { x, y }); touch() }
-    const move = ({ pointerId, clientX: x, clientY: y }: PointerEvent) => {
-      const was = fingers.get(pointerId)
-      if (!was) return
-      const before = apart()
-      fingers.set(pointerId, { x, y })
-      if (visits.trip?.why !== 'asked') return
-      if (fingers.size > 1) flight.turn(0, 0, before / Math.max(1, apart()))
-      else flight.turn((was.x - x) * TURNS, (y - was.y) * TILTS)
-    }
-    const up = ({ pointerId }: PointerEvent) => { fingers.delete(pointerId) }
-    const wheel = ({ deltaY }: WheelEvent) => {
-      touch()
-      if (visits.trip?.why === 'asked') flight.turn(0, 0, Math.exp(deltaY * SCROLLS))
-    }
-    const press = ({ key, repeat }: KeyboardEvent) => {
-      if (repeat) return
-      if (key === 'Escape') visits.end()
-      visits.touched()
-    }
-    canvas.addEventListener('pointerdown', down)
-    addEventListener('pointermove', move)
-    addEventListener('pointerup', up)
-    addEventListener('pointercancel', up)
-    canvas.addEventListener('wheel', wheel, { passive: true })
-    addEventListener('keydown', press)
-    return () => {
-      canvas.removeEventListener('pointerdown', down)
-      removeEventListener('pointermove', move)
-      removeEventListener('pointerup', up)
-      removeEventListener('pointercancel', up)
-      canvas.removeEventListener('wheel', wheel)
-      removeEventListener('keydown', press)
-    }
-  }, [gl, flight, visits])
+    const hands = takeHands(gl.domElement, { visits, flight, escort, visitMine: () => { visitTown(useGame.getState().myId ?? '') }, still: isStill })
+    latest.current.turnedByKey = hands.step
+    return hands.stop
+  }, [gl, flight, visits, escort])
 
-  /** Sets the camera off, or home, when the visit has changed. */
-  const follows = (circumstances: Circumstances, jump: boolean) => {
-    const now = visits.trip
-    if (now !== trip.current) {
-      trip.current = now
-      if (now && !flight.go(now, jump)) visits.end()
-      else if (!now) flight.goHome({ called: isCalled(circumstances, { asked: false, since: circumstances.state?.turnNo ?? null }), jump, pauses: useGuide.getState().at === circumstances.myId && !useGuide.getState().asked })
-    }
-    // on the way home there is no lease, so whatever comes next has it hurry
-    if (!now && flight.stage === 'pausing' && (director.visit || isCalled(circumstances, { asked: false, since: circumstances.state?.turnNo ?? null }))) flight.goHome({ called: true, jump, pauses: false })
-    const about = visits.about
+  /** Tells the towns whose is to be drawn finely, and the page where the camera is. */
+  const report = (circumstances: Circumstances) => {
+    const { about, trip } = visits
     if (about !== (near.current?.playerId ?? null)) {
       near.current?.end()
       near.current = about ? { playerId: about, end: boardTowns.askNear(about) } : null
     }
     const guide = useGuide.getState()
-    const next = { open: people().some((id) => ground.island(id)), at: now?.playerId ?? null, asked: now?.why === 'asked', hint: flight.stage === 'pausing' }
-    if (next.open !== guide.open || next.at !== guide.at || next.asked !== guide.asked || next.hint !== guide.hint) useGuide.setState(next)
+    const why = visits.whyNot(circumstances)
+    const next = {
+      open: people().some((id) => ground.island(id)), at: trip?.playerId ?? null, asked: trip?.why === 'asked', hint: flight.stage === 'pausing', out: flight.isOut, refused: why && WHY_NOT[why],
+    }
+    if (Object.entries(next).some(([what, is]) => guide[what as keyof typeof next] !== is)) useGuide.setState(next)
   }
 
   useFrame((_, elapsed) => {
     const delta = Math.min(elapsed, LONGEST_STEP)
-    const { reducedMotion } = useSettings.getState()
+    const still = isStill()
     const circumstances = around()
-    visits.look(circumstances)
-    follows(circumstances, reducedMotion)
-    flight.step(delta, reducedMotion)
+    escort.follow(circumstances, still)
+    report(circumstances)
+    const turning = latest.current.turnedByKey(delta)
+    flight.step(delta, still)
     shows.keep(people())
     shows.advance(delta, (playerId) => !circumstances.moving && !visits.awaits(playerId) && (visits.trip?.playerId !== playerId || flight.hasBeenWith(playerId) >= ON_THE_WAY))
     const clearing = ground.tick(delta)
-    tell(shows.playing || clearing || flight.isOut)
+    tell(shows.playing || clearing || turning || flight.isMoving)
   }, AFTER_CAMERA)
 
   return (
@@ -194,11 +187,12 @@ function Doors() {
   const players = useGame((s) => s.state?.players)
   const myId = useGame((s) => s.myId)
   const open = useGuide((s) => s.open)
-  const at = useGuide((s) => s.at)
+  const away = useGuide((s) => s.at !== null || s.out)
+  const refused = useGuide((s) => s.refused)
   const [hovered, setHovered] = useState<string | null>(null)
   const [, drawnAgain] = useState(0)
   useEffect(() => boardTowns.watch(() => drawnAgain((times) => times + 1)), [])
-  const ready = open && at === null
+  const ready = open && !away
   useEffect(() => {
     if (!ready || !hovered) return
     document.body.style.cursor = 'pointer'
@@ -226,7 +220,7 @@ function Doors() {
         <mesh visible={false} position={[x, high / 2, z]} onClick={press} onPointerMove={point} onPointerOut={() => setHovered((was) => (was === id ? null : was))}>
           <cylinderGeometry args={[reach * 0.9, reach * 0.9, high, 20]} />
         </mesh>
-        {hovered === id && <Label at={[x, high + 0.6, z]} title={id === myId ? 'Your town' : `${name}'s town`} more="Press to go and look." />}
+        {hovered === id && <Label at={[x, high + 0.6, z]} title={id === myId ? 'Your town' : `${name}'s town`} more={refused ?? 'Press to go and look.'} />}
       </group>
     )
   })

@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { defaultChoices, type Choices } from './defaults'
+import { defaultChoices, knownVisits, type Choices } from './defaults'
 import { guessLevel, highestLevel, isCramped, readDevice } from './device'
 import { LEVELS, stepLevel, type Level } from './levels'
 
@@ -36,7 +36,7 @@ export const useSettings = create<Settings>()(
       merge: (saved, current) => {
         const merged = { ...current, ...(saved as Partial<Choices> | undefined) }
         const level = activeFor(merged.quality)
-        return { ...merged, activeQuality: level, drawnQuality: level }
+        return { ...merged, townVisits: knownVisits(merged.townVisits), activeQuality: level, drawnQuality: level }
       },
     },
   ),

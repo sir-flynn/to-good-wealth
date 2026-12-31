@@ -40,14 +40,15 @@ function setUp({ steps = 1, fails = () => false }: { steps?: number; fails?: () 
     draw: async (order: Omit<Order, 'id'>) => {
       orders.push(order.of)
       if (fails()) throw new Error('offline')
-      return { id: 1, blocks: Array(12).fill(LOT), fresh: 1, drawn: {} } as unknown as Drawn
+      return { id: 1, blocks: Array(12).fill(LOT), tops: Array(12).fill(14), fresh: 1, drawn: {} } as unknown as Drawn
     },
     forget: (of) => { forgotten.push(of) }, dispose: vi.fn(),
   }
   const makeForm = (): Form => {
     let left = steps
     const form: Form = {
-      mesh: new Mesh(), light: { uClock: { value: 0 }, uLamps: { value: 0 }, uSun: { value: new Vector3() }, uSunk: { value: Array(12).fill(0) }, uPits: { value: 0 }, uPit: { value: Array.from({ length: 12 }, () => new Vector4()) }, uPitOf: { value: Array.from({ length: 12 }, () => new Vector3()) } } as unknown as TownLight,
+      mesh: new Mesh(), ranges: [], steps: 0,
+      light: { uClock: { value: 0 }, uLamps: { value: 0 }, uSun: { value: new Vector3() }, uSunk: { value: Array(12).fill(0) }, uPits: { value: 0 }, uPit: { value: Array.from({ length: 12 }, () => new Vector4()) }, uPitOf: { value: Array.from({ length: 12 }, () => new Vector3()) } } as unknown as TownLight,
       step: () => --left <= 0, dispose: () => { onCard.delete(form) },
     }
     onCard.add(form)
@@ -416,7 +417,7 @@ it('leaves nothing on the graphics card, in the scene or in the handle when the 
 
 it('says where a block stands on the board, by the middle of its ground', () => {
   const place = { position: [10, 0, -20] as [number, number, number], rotation: Math.PI / 2 }
-  const { position, rotation, wide } = onBoard({ ...LOT, at: [24, 6] }, place) // twelve metres to a unit, so its middle is 2 to the side and level with the middle of the town
+  const { position, rotation, wide, high } = onBoard({ ...LOT, at: [24, 6] }, place, 14) // twelve metres to a unit, so its middle is 2 to the side and level with the middle of the town
   expect(position.map((v) => +v.toFixed(3))).toEqual([10, 0.167, -22])
-  expect([rotation, wide]).toEqual([Math.PI / 2, 1])
+  expect([rotation, wide, high]).toEqual([Math.PI / 2, 1, 1])
 })

@@ -1,9 +1,23 @@
 import type { Player } from '../../net/protocol'
 import { useGuide, visitTown } from '../../scene/town/guide'
 import { Button } from '../common/Button'
+import text from '../common/text.module.css'
 
-/** Goes to look at a player's town. It is not there while there are no towns, and stays put if the table wants this player first. */
+const WHY = 'visits-refused'
+
+/** Goes to look at a player's town. It is not there while there are no towns. When the table wants this player first, `WhyNoVisits` says so. */
 export function VisitTown({ player: { id, name }, mine, onVisit }: { player: Player; mine: boolean; onVisit?: () => void }) {
-  const open = useGuide((guide) => guide.open || guide.toCome)
-  return open && <Button onClick={() => { if (visitTown(id)) onVisit?.() }}>{mine ? 'Visit your town' : `Visit ${name}'s town`}</Button>
+  const { open, toCome, refused } = useGuide()
+  if (!open && !toCome) return null
+  return (
+    <Button aria-disabled={refused !== null || undefined} aria-describedby={refused === null ? undefined : WHY} onClick={() => { if (visitTown(id)) onVisit?.() }}>
+      {mine ? 'Visit your town' : `Visit ${name}'s town`}
+    </Button>
+  )
+}
+
+/** Said once for all the buttons in a list of players. */
+export function WhyNoVisits() {
+  const { open, refused } = useGuide()
+  return open && refused !== null && <p id={WHY} role="status" className={text.note}>No town can be visited just now. {refused}</p>
 }

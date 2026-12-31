@@ -2,6 +2,7 @@ import type { Town } from './describe'
 import { redraw, type Pieces } from './draw/redraw'
 import type { Shape } from './draw/statue'
 import type { Detail, DrawnTown } from './draw/town'
+import { piecesOn, topsOf } from './draw/weld'
 import { fetchFor } from './fetched'
 import type { Lot } from './plans/plan'
 import { planFor } from './plans'
@@ -17,7 +18,7 @@ export interface Order {
 }
 /** Nothing more is wanted of these. */
 export interface Farewell { forget: string }
-export interface Drawn { id: number; drawn: DrawnTown; blocks: Lot[]; /** How many pieces had to be drawn. */ fresh: number }
+export interface Drawn { id: number; drawn: DrawnTown; blocks: Lot[]; /** Metres from the water to the top of the highest thing on each. */ tops: number[]; /** How many pieces had to be drawn. */ fresh: number }
 /** The ground plan or a rare building could not be fetched, or something is wrong with it. */
 export interface Failed { id: number; problem: string }
 
@@ -32,7 +33,8 @@ self.addEventListener('message', async ({ data }: MessageEvent<Order | Farewell>
     const { drawn, pieces, fresh } = redraw(kept.get(of), town, plan, colour, detail, statue)
     kept.set(of, pieces)
     const { mesh: { position, normal, ink, uv, info, index }, heights, paints } = drawn
-    self.postMessage({ id, drawn, blocks: plan.blocks, fresh: fresh.length } satisfies Drawn, { transfer: [position, normal, ink, uv, info, index, heights.data, paints.data].map(({ buffer }) => buffer) })
+    const tops = topsOf(drawn.mesh, plan.blocks.map((_, block) => piecesOn(block)), plan.blocks.map(({ high }) => high))
+    self.postMessage({ id, drawn, blocks: plan.blocks, tops, fresh: fresh.length } satisfies Drawn, { transfer: [position, normal, ink, uv, info, index, heights.data, paints.data].map(({ buffer }) => buffer) })
   } catch (error) {
     self.postMessage({ id, problem: String(error) } satisfies Failed)
   }

@@ -1,12 +1,12 @@
 // Keeps the towns on the board as the game says they are: has each drawn, hands it over a little at a time and puts it in place of the last.
-import { Group, type Mesh, type PerspectiveCamera, Vector3 } from 'three'
+import { Group, type PerspectiveCamera, Vector3 } from 'three'
 import { TOWN_SCALE, type TownPlace, type Vec3 } from '../layout'
 import { characterOn } from './seed'
 import { describeTown, type Town } from './describe'
-import { dig, type TownLight } from './draw/material'
+import { dig } from './draw/material'
 import type { Shape } from './draw/statue'
 import type { Detail, DrawnTown } from './draw/town'
-import type { BlockPlace, BoardTowns } from './handle'
+import type { BlockPlace, BoardTowns, Drawing } from './handle'
 import type { Lot } from './plans/plan'
 import type { Resident } from './residents'
 import { BLOCKS } from './weights'
@@ -31,9 +31,7 @@ const UPRIGHT = new Vector3(0, 1, 0)
 const [ahead, away] = [new Vector3(), new Vector3()]
 
 /** A drawing on its way to the graphics card, or there already. */
-export interface Form {
-  mesh: Mesh
-  light: TownLight
+export interface Form extends Drawing {
   /** Hands over one picture's worth, and says whether it is ready to be seen. */
   step(): boolean
   dispose(): void
@@ -251,11 +249,11 @@ export class Keeper {
     const { id, way, look, detail } = job
     const { town, colour, piece } = look
     const { place } = this.plots.get(id)!
-    this.studio.draw({ of: named(id, way), town, colour, detail, statue: this.shapeOf(piece) }).then(({ drawn, blocks }) => {
+    this.studio.draw({ of: named(id, way), town, colour, detail, statue: this.shapeOf(piece) }).then(({ drawn, blocks, tops }) => {
       if (this.job !== job) return
       this.everDrawn = true
       this.troubles.delete(named(id, way))
-      job.make = () => ({ form: this.makeForm(drawn, detail), look, detail, lots: blocks, blocks: blocks.map((lot) => onBoard(lot, place)) })
+      job.make = () => ({ form: this.makeForm(drawn, detail), look, detail, lots: blocks, blocks: blocks.map((lot, i) => onBoard(lot, place, tops[i])) })
     }).catch((error: unknown) => {
       if (this.job !== job) return
       this.job = null
@@ -284,7 +282,7 @@ export class Keeper {
     plot.shown = best
     if (!best) return
     group.add(best.form.mesh)
-    this.handle.show(id, { town: best.look.town, near: best === near, blocks: best.blocks })
+    this.handle.show(id, { town: best.look.town, near: best === near, blocks: best.blocks, drawing: best.form })
   }
 
   private drop({ form }: Standing) {
@@ -304,12 +302,12 @@ export class Keeper {
 
 const lookOf = (town: Town, colour: string, piece: Look['piece']): Look => ({ key: JSON.stringify([town, colour, piece]), town, colour, piece })
 
-/** Where a block of a plan stands on the board, by the middle of its ground. */
-export function onBoard({ at: [x, z], turn, high, wide, deep }: Lot, { position, rotation }: TownPlace): BlockPlace {
+/** Where a block of a plan stands on the board, by the middle of its ground. `top` is that of the highest thing on it, in metres above the water. */
+export function onBoard({ at: [x, z], turn, high, wide, deep }: Lot, { position, rotation }: TownPlace, top: number): BlockPlace {
   const [mx, mz] = [x - (Math.sin(turn) * deep) / 2, z - (Math.cos(turn) * deep) / 2]
   const [cos, sin] = [Math.cos(rotation), Math.sin(rotation)]
   const middle: Vec3 = [
     position[0] + (mx * cos + mz * sin) * TOWN_SCALE, position[1] + high * TOWN_SCALE, position[2] + (mz * cos - mx * sin) * TOWN_SCALE,
   ]
-  return { position: middle, rotation: rotation + turn, wide: wide * TOWN_SCALE, deep: deep * TOWN_SCALE }
+  return { position: middle, rotation: rotation + turn, wide: wide * TOWN_SCALE, deep: deep * TOWN_SCALE, high: (top - high) * TOWN_SCALE }
 }

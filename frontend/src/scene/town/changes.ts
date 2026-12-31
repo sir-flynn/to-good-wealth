@@ -1,6 +1,7 @@
 import type { GameState, Happening, HappeningKind, Player } from '../../net/protocol'
 import { buildingFor } from './cards'
 import { describeTown, type Town } from './describe'
+import { townSeed } from './seed'
 import { publicTown, type PublicHolding } from './publicTown'
 import { BLOCKS, RANKS, type Rank } from './weights'
 
@@ -73,7 +74,30 @@ const FRESH_START_SECONDS = 2.6
 /** What everybody is dealt before their first turn, when the race begins with a running start. */
 const DEALT = 2
 
+/** Who has bought something in this game, since they may have sold it again. It has to be told of every state, and begins again with a new game. */
+export class Buyers {
+  private readonly ids = new Set<string>()
+  private game = ''
+  private turnNo = 0
+
+  has(playerId: string) { return this.ids.has(playerId) }
+
+  /** Before the changes of this state are asked for. */
+  meet(state: GameState) {
+    const game = `${state.code} ${townSeed(state)}`
+    if (game !== this.game || state.phase === 'lobby' || state.turnNo < this.turnNo) this.ids.clear()
+    this.game = game
+    this.turnNo = state.turnNo
+  }
+  /** And after them. A page that came late can only go by what they have. */
+  note({ players, race }: GameState, happened: readonly Happening[]) {
+    for (const { kind, playerId } of happened) if (kind === 'deal-bought') this.ids.add(playerId)
+    for (const player of players) if (standing(player).length > dealtIn(race)) this.ids.add(player.id)
+  }
+}
+
 export const blockOf = (plot: number) => plot % BLOCKS
+const dealtIn = (race: GameState['race']) => (race?.headStart ? DEALT : 0)
 const standing = ({ holdings }: Player) => holdings.filter(({ kind, plot }) => (kind === 'property' || kind === 'business') && plot !== undefined)
 
 /** Blocks, weights and rank go by what somebody owns alone, so any seed and any kind of town will do to compare two of them. */
@@ -86,23 +110,22 @@ const ownerOf = ({ kind, playerId, otherId }: Happening) => (kind === 'harmed' ?
  * What there is to see in each town of what has just happened, in the order of the players. A town is always drawn from the state alone, and
  * this only says how it gets there: a page that has seen none of it, and so is told of nothing, has the same towns in front of it.
  */
-export function changesIn(before: GameState, after: GameState, happened: readonly Happening[]): TownNews[] {
+export function changesIn(before: GameState, after: GameState, happened: readonly Happening[], bought?: Pick<Buyers, 'has'>): TownNews[] {
   if (before.code !== after.code || !happened.length) return []
   return after.players.flatMap((now) => {
     const was = before.players.find(({ id }) => id === now.id)
     const told = happened.filter((happening) => ownerOf(happening) === now.id)
-    const news = was && told.length ? newsOf(was, now, told, after) : null
+    const news = was && told.length ? newsOf(was, now, told, after, bought?.has(now.id) ?? false) : null
     return news ? [news] : []
   })
 }
 
-function newsOf(was: Player, now: Player, told: Happening[], { race }: GameState): TownNews | null {
+function newsOf(was: Player, now: Player, told: Happening[], { race }: GameState, hasBought: boolean): TownNews | null {
   const [old, town] = [townOf(was), townOf(now)]
   const freshStart = told.some(({ kind }) => kind === 'fresh-start')
-  const dealt = race?.headStart ? DEALT : 0
   const mine = new Map(standing(now).map((holding) => [holding.id, holding]))
   const bought = told.filter(({ kind, holdingId }) => kind === 'deal-bought' && mine.has(holdingId ?? ''))
-  const first = bought.length > 0 && standing(was).length <= dealt
+  const first = !hasBought && bought.length > 0 && standing(was).length <= dealtIn(race)
 
   const changes: Change[] = []
   /** When each block is free again. */

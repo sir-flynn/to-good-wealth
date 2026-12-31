@@ -19,14 +19,24 @@ const LATE = 0.3
 interface Show {
   news: TownNews
   still: boolean
+  /** What is going on now, and what is to follow. What leaves holds back the drawing that everything else waits for, so it goes first. */
+  changes: readonly Change[]
+  next: readonly Change[]
+  /** Seconds from the start of the news to the start of these. */
+  from: number
+  /** Some of it has been seen, so the rest waits for the drawing alone. */
+  begun: boolean
   pieces: Map<Change, Piece>
-  /** Seconds since it began, or null while it waits. */
+  /** Seconds since these began, or null while they wait. */
   at: number | null
   waited: number
   /** Of that, how long only the drawing was missing. */
   late: number
   lit: Map<Change, Beacon>
 }
+
+const leaves = ({ how }: Change) => how === 'leaves'
+const startOf = (changes: readonly Change[]) => Math.min(...changes.map(({ wait }) => wait))
 
 const middle = new Vector3()
 
@@ -46,18 +56,12 @@ export class Shows {
   /** `still` is for somebody who has asked for less motion: everything is simply there, with a light that comes and goes where it stands. */
   add(news: TownNews, still: boolean) {
     this.finish(({ news: { playerId } }) => playerId === news.playerId) // what was going on there is done with
-    const pieces = new Map<Change, Piece>()
-    if (!still) {
-      for (const change of news.changes) {
-        if (change.block === null || change.how === 'changes' || change.how === 'stays') continue
-        const piece = grounds.current?.piece(news.playerId, change.block, change.how, news.owned.filter(({ plot }) => blockOf(plot) === change.block))
-        if (piece) {
-          piece.show(riseAt(change.how, 0))
-          pieces.set(change, piece)
-        }
-      }
-    }
-    if (pieces.size || news.changes.some(({ beacon }) => beacon)) this.shows.push({ news, still, pieces, at: null, waited: 0, late: 0, lit: new Map() })
+    const { changes } = news
+    const parts = !still && changes.some(leaves) ? [changes.filter(leaves), changes.filter((change) => !leaves(change))] : [changes, []]
+    const [first, next] = parts
+    const pieces = still ? new Map<Change, Piece>() : this.piecesOf(news, first)
+    if (!pieces.size && !changes.some(({ beacon }) => beacon)) return
+    this.shows.push({ news, still, changes: first, next, from: next.length ? startOf(first) : 0, begun: false, pieces, at: null, waited: 0, late: 0, lit: new Map() })
   }
 
   /** `mayBegin` says of a town whether anything still comes first, such as dice or a camera on its way there. */
@@ -80,9 +84,22 @@ export class Shows {
     for (const beacon of this.beacons) beacon.dispose()
   }
 
+  private piecesOf({ playerId, owned }: TownNews, changes: readonly Change[]) {
+    const pieces = new Map<Change, Piece>()
+    for (const change of changes) {
+      const { block, how } = change
+      if (block === null || how === 'changes' || how === 'stays') continue
+      const piece = grounds.current?.piece(playerId, block, how, owned.filter(({ plot }) => blockOf(plot) === block))
+      if (!piece) continue
+      piece.show(riseAt(how, 0))
+      pieces.set(change, piece)
+    }
+    return pieces
+  }
+
   private wait(show: Show, delta: number, mayBegin: (playerId: string) => boolean) {
     show.waited += delta
-    if (!mayBegin(show.news.playerId) && show.waited < LONGEST_WAIT) return
+    if (!show.begun && !mayBegin(show.news.playerId) && show.waited < LONGEST_WAIT) return
     if ([...show.pieces.values()].every((piece) => piece.ready())) {
       show.at = 0
       return
@@ -92,22 +109,31 @@ export class Shows {
   }
 
   private draw(show: Show, at: number) {
-    const { news, still, pieces, lit } = show
+    const { changes, from, still, pieces, lit } = show
     let going = false
-    for (const change of news.changes) {
-      const since = still ? at : at - change.wait
+    for (const change of changes) {
+      const since = still ? at : at - (change.wait - from)
       if (change.beacon && since >= 0 && since < LATE && !lit.has(change)) this.light(show, change)
       const beacon = lit.get(change)
       beacon?.show(since, still)
       const share = since / change.seconds
       const piece = pieces.get(change)
-      if (piece && share >= 1) {
+      if (piece && share >= 1 && !show.next.length) {
         piece.release()
         pieces.delete(change)
       } else piece?.show(riseAt(change.how, share), beacon?.light)
       going ||= share < 1 || Boolean(beacon?.group.visible)
     }
-    if (!going) this.finish((each) => each === show)
+    if (going) return
+    if (show.next.length) this.goOn(show)
+    else this.finish((each) => each === show)
+  }
+
+  /** What has left has gone, so the town may be drawn as it is now. What comes is asked for first, or it would be seen there before its time. */
+  private goOn(show: Show) {
+    const { news, next, pieces } = show
+    Object.assign(show, { changes: next, next: [], from: startOf(next), begun: true, pieces: this.piecesOf(news, next), at: null, waited: 0, late: 0 })
+    for (const piece of pieces.values()) piece.release()
   }
 
   private light({ news: { playerId }, lit }: Show, change: Change) {

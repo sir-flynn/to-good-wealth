@@ -1,7 +1,7 @@
 import { Follower } from '../../audio/director/follow'
 import { useGame } from '../../net/store'
 import type { GameState } from '../../net/protocol'
-import { changesIn, type TownNews } from './changes'
+import { Buyers, changesIn, type TownNews } from './changes'
 import { rollMs } from '../timing'
 
 /** Messages held back while the tab was hidden arrive in a burst. */
@@ -12,9 +12,16 @@ interface Told { news(news: TownNews[], state: GameState): void; /** Another gam
 /** Follows the game as the celebrations do, and tells what has happened in the towns. Returns a function that stops it. */
 export function follow({ news, clear }: Told, travels: () => boolean): { stop(): void; /** Until when the last throw is on its way. */ movingUntil(): number } {
   const follower = new Follower()
+  const buyers = new Buyers()
   let [quietUntil, movingUntil, roll] = [0, 0, useGame.getState().state?.lastRoll?.seq ?? null]
 
   const look = () => {
+    const { state, happened } = useGame.getState()
+    if (state) buyers.meet(state)
+    compare()
+    if (state) buyers.note(state, happened) // whether or not anybody was looking
+  }
+  const compare = () => {
     const { status, state, happened } = useGame.getState()
     const live = status === 'open'
     if (live && (document.hidden || performance.now() < quietUntil)) return follower.adopt(state)
@@ -23,7 +30,7 @@ export function follow({ news, clear }: Told, travels: () => boolean): { stop():
     if (before && thrown && thrown.seq !== roll && travels()) movingUntil = performance.now() + rollMs(thrown)
     roll = thrown?.seq ?? null
     if (!before || !state) return
-    const seen = changesIn(before, state, happened)
+    const seen = changesIn(before, state, happened, buyers)
     if (seen.length) news(seen, state)
   }
   const onVisibility = () => {

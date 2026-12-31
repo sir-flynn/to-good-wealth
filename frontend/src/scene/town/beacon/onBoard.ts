@@ -1,33 +1,54 @@
 // The ground for the beacon and the camera, from the handle of the towns on the board.
 import { Vector3 } from 'three'
+import type { Preset } from '../../../settings/quality'
 import { TOWN_REACH, TOWN_SCALE } from '../../layout'
 import type { How } from '../changes'
-import { type BoardTowns, boardTowns } from '../handle'
+import { piecesOn } from '../draw/weld'
+import { type BoardTowns, boardTowns, type Shown } from '../handle'
 import type { PublicHolding } from '../publicTown'
 import { TALLEST } from '../weights'
 import type { Block, Grounds, Island, Piece } from './grounds'
-import type { Rise } from './rise'
+import { BEFORE, riseAt, type Rise } from './rise'
+import { Rising } from './Rising'
 
-/** Metres to about the top of what stands on a block of each weight. The handle does not say, so these are a little more than most are. */
-const TOPS = [5, 14, 17, 18, 21, 24, 26]
-/** Metres that the handle lowers a block by when it is asked for none of it. */
-const SINKS = 42
-/** What was there already of something that grows is all but a storey of it. */
-const GROWS = 3.4
 /** What grows on a cleared plot comes up in this long, and a drawing that has not come by then is not waited for. */
 const [CLEARED_SECONDS, PATIENCE] = [0.7, 5]
+/** Something that grows starts from as high as it was, but always so far below what it will be that it is seen to grow. */
+const [LEAST_BEFORE, MOST_BEFORE] = [0.6, 0.95]
+
+const GONE = riseAt('leaves', 1)
 
 const told = ({ plot, name, level, stage, runDown }: Pick<PublicHolding, 'plot' | 'name' | 'level' | 'stage' | 'runDown'>) => JSON.stringify([plot, name, level, stage, runDown])
-const same = (a: readonly PublicHolding[] | readonly Parameters<typeof told>[0][], b: readonly PublicHolding[]) => a.length === b.length && a.every((each) => b.some((other) => told(each) === told(other)))
+const same = (a: readonly Parameters<typeof told>[0][], b: readonly PublicHolding[]) => a.length === b.length && a.every((each) => b.some((other) => told(each) === told(other)))
 
-interface Clearing { playerId: string; block: number; after: readonly PublicHolding[]; waited: number; share: number }
+/** A block that something is happening to. It is drawn by itself, and the town's own is kept down out of sight. */
+interface Stage {
+  playerId: string
+  block: number
+  how: How
+  after: readonly PublicHolding[]
+  rising: Rising | null
+  /** The drawing that `rising` has its shapes from. */
+  from: Shown | null
+  /** Whether that is the drawing this is about: the town as it was for what leaves, and as it is now for the rest. */
+  right: boolean
+  /** How high it all was before. */
+  was: number
+  rise: Rise
+  warm: number
+  /** It has gone, and what grows there now is on its way: how long since, and how far that has come up. */
+  clearing: { waited: number; share: number } | null
+}
 
-/** Blocks go up in one piece here, whatever the level of quality: the handle has no more to offer than how far one has risen. */
+/** Blocks go up and come down as the level of quality says, from the shapes of the town that stands there. */
 export class GroundsOnBoard implements Grounds {
-  private clearings: Clearing[] = []
+  arrival: Preset['arrival'] = 'whole'
+  /** Whether the graphics card has all that it needs to draw a block by itself. Until then nothing begins. */
+  prepared = true
+  private readonly stages = new Map<string, Stage>()
+  private unwatch: (() => void) | null = null
 
-  /** `people` says who is at the table. */
-  constructor(private readonly people: () => readonly string[], private readonly towns: BoardTowns = boardTowns) {}
+  constructor(private readonly towns: BoardTowns = boardTowns, private readonly make = (...of: ConstructorParameters<typeof Rising>) => new Rising(...of)) {}
 
   island(playerId: string): Island | null {
     const [place, shown] = [this.towns.whereIs(playerId), this.towns.shown(playerId)]
@@ -37,64 +58,125 @@ export class GroundsOnBoard implements Grounds {
   block(playerId: string, block: number): Block | null {
     const place = this.towns.block(playerId, block)
     if (!place) return null
-    const { position: [x, y, z], rotation: turn, wide, deep } = place
+    const { position: [x, y, z], rotation: turn, wide, deep, high } = place
     // from the middle of its ground to the middle of its front
-    return { at: new Vector3(x + (Math.sin(turn) * deep) / 2, y, z + (Math.cos(turn) * deep) / 2), turn, wide, deep, high: y + this.top(playerId, block) * TOWN_SCALE }
+    return { at: new Vector3(x + (Math.sin(turn) * deep) / 2, y, z + (Math.cos(turn) * deep) / 2), turn, wide, deep, high: y + high }
   }
 
   piece(playerId: string, block: number, how: How, after: readonly PublicHolding[]): Piece | null {
-    if (!this.towns.shown(playerId)) return null
-    this.clearings = this.clearings.filter((each) => each.playerId !== playerId || each.block !== block)
+    const place = this.towns.block(playerId, block)
+    if (!place) return null
+    this.unwatch ??= this.towns.watch((id) => { for (const stage of [...this.stages.values()]) if (stage.playerId === id) this.stand(stage) })
+    const key = `${playerId} ${block}`
+    const last = this.stages.get(key) // something else has just gone from there, and its ground stays bare meanwhile
+    const stage: Stage = {
+      playerId, block, how, after, rising: last?.rising ?? null, from: last?.from ?? null, right: false, was: last?.was ?? place.high, rise: riseAt(how, 0), warm: 0, clearing: null,
+    }
+    this.stages.set(key, stage)
+    this.stand(stage)
     const letGo = how === 'leaves' ? this.towns.hold(playerId) : null
     let over = false
     return {
-      ready: () => how === 'leaves' || this.isDrawn(playerId, block, after),
-      show: ({ walls, tall }: Rise) => {
-        const [top, all] = [this.top(playerId, block), how === 'stretches' ? GROWS : 0]
-        const under = how === 'stretches' ? ((1 - tall) / 0.28) * all : (1 - walls) * top
-        this.towns.raise(playerId, block, how !== 'stretches' && walls <= 0 ? 0 : 1 - under / SINKS)
+      ready: () => this.prepared && stage.right,
+      show: (rise, warm = 0) => {
+        if (over) return
+        Object.assign(stage, { rise, warm })
+        if (stage.right) this.draw(stage)
       },
       release: () => {
         if (over) return
         over = true
         letGo?.()
-        if (how === 'leaves' && !this.isDrawn(playerId, block, after)) this.clearings.push({ playerId, block, after, waited: 0, share: 0 })
-        else this.towns.raise(playerId, block, 1)
+        if (this.stages.get(key) !== stage) return
+        if (how !== 'leaves' || this.isDrawn(stage)) return this.end(stage)
+        Object.assign(stage, { clearing: { waited: 0, share: 0 }, right: false, rise: { ...GONE } })
+        this.draw(stage)
       },
     }
   }
 
   /** Brings up what grows where something has gone, once it has been drawn. Says whether anything is coming up. */
   tick(delta: number): boolean {
-    for (const each of this.clearings) {
-      each.waited += delta
-      if (each.waited < PATIENCE && !this.isDrawn(each.playerId, each.block, each.after)) continue
-      each.share = Math.min(1, each.share + delta / CLEARED_SECONDS)
-      this.towns.raise(each.playerId, each.block, 1 - ((1 - each.share) * TOPS[0]) / SINKS)
+    let going = false
+    for (const stage of [...this.stages.values()]) {
+      const { clearing, playerId } = stage
+      if (!this.towns.shown(playerId)) this.end(stage)
+      if (!clearing) continue
+      going = true
+      clearing.waited += delta
+      if (stage.right) {
+        clearing.share += delta / CLEARED_SECONDS
+        stage.rise = { ...riseAt('rises', clearing.share), edge: 0 }
+        this.draw(stage)
+      }
+      if (clearing.share >= 1 || (!stage.right && clearing.waited >= PATIENCE)) this.end(stage)
     }
-    this.clearings = this.clearings.filter(({ share }) => share < 1)
-    return this.clearings.length > 0
+    return going
   }
 
   /** Everything stands where it belongs. */
   clear() {
-    for (const { playerId, block } of this.clearings) this.towns.raise(playerId, block, 1)
-    this.clearings = []
+    for (const stage of [...this.stages.values()]) this.end(stage)
+    this.unwatch?.()
+    this.unwatch = null
   }
 
   /** Blocks are boxes to a camera, which is near enough to keep it out of them. */
-  over(x: number, z: number) {
-    let high = 0
-    for (const playerId of this.people()) {
-      this.towns.shown(playerId)?.blocks.forEach(({ position: [bx, by, bz], rotation, wide, deep }, block) => {
-        const [dx, dz] = [x - bx, z - bz]
-        const [across, back] = [dx * Math.cos(rotation) - dz * Math.sin(rotation), dx * Math.sin(rotation) + dz * Math.cos(rotation)]
-        if (Math.abs(across) < wide / 2 && Math.abs(back) < deep / 2) high = Math.max(high, by + this.top(playerId, block) * TOWN_SCALE)
-      })
+  over(playerId: string) {
+    const boxes = (this.towns.shown(playerId)?.blocks ?? []).map(({ position: [x, y, z], rotation, wide, deep, high }) =>
+      ({ x, z, cos: Math.cos(rotation), sin: Math.sin(rotation), across: wide / 2, back: deep / 2, top: y + high }))
+    return (px: number, pz: number) => {
+      let highest = 0
+      for (const { x, z, cos, sin, across, back, top } of boxes) {
+        const [dx, dz] = [px - x, pz - z]
+        if (top > highest && Math.abs(dx * cos - dz * sin) < across && Math.abs(dx * sin + dz * cos) < back) highest = top
+      }
+      return highest
     }
-    return high
   }
 
-  private top(playerId: string, block: number) { return TOPS[this.towns.shown(playerId)?.town.blocks[block].weight ?? 0] }
-  private isDrawn(playerId: string, block: number, after: readonly PublicHolding[]) { return same(this.towns.shown(playerId)?.town.blocks[block].buildings ?? [], after) }
+  /** Has a block drawn from the town that is on show now. What arrives leaves the old town alone until the new one is there. */
+  private stand(stage: Stage) {
+    const { playerId, block, how, clearing } = stage
+    const shown = this.towns.shown(playerId)
+    if (!shown) return this.end(stage)
+    const right = (how === 'leaves' && !clearing) || this.isDrawn(stage)
+    if (!right && !stage.rising) return
+    if (stage.from !== shown) {
+      this.drop(stage)
+      const { drawing: { mesh, ranges, light, steps }, blocks } = shown
+      const foot = (blocks[block].position[1] - this.towns.whereIs(playerId)!.position[1]) / TOWN_SCALE
+      stage.rising = this.make(mesh.geometry, piecesOn(block).map((bag) => ranges[bag]), foot, foot + blocks[block].high / TOWN_SCALE, {
+        map: light.uMap.value, paint: light.uPaint.value, steps, light, arrival: this.arrival,
+      })
+      stage.from = shown
+      stage.rising.group.scale.copy(mesh.scale)
+      mesh.parent?.add(stage.rising.group)
+      this.towns.raise(playerId, block, 0)
+    }
+    stage.right = right
+    this.draw(stage)
+  }
+
+  private draw({ rising, right, rise, warm, how, was, from, block }: Stage) {
+    if (!right) return rising?.show(GONE)
+    if (how !== 'stretches') return rising?.show(rise, warm)
+    // from as high as it stood until now
+    const before = Math.min(MOST_BEFORE, Math.max(LEAST_BEFORE, was / from!.blocks[block].high))
+    rising?.show({ ...rise, tall: before + ((rise.tall - BEFORE) / (1 - BEFORE)) * (1 - before) }, warm)
+  }
+
+  private drop(stage: Stage) {
+    stage.rising?.group.removeFromParent()
+    stage.rising?.dispose()
+    stage.rising = null
+  }
+  private end(stage: Stage) {
+    this.drop(stage)
+    const key = `${stage.playerId} ${stage.block}`
+    if (this.stages.get(key) !== stage) return
+    this.stages.delete(key)
+    this.towns.raise(stage.playerId, stage.block, 1)
+  }
+  private isDrawn({ playerId, block, after }: Stage) { return same(this.towns.shown(playerId)?.town.blocks[block].buildings ?? [], after) }
 }

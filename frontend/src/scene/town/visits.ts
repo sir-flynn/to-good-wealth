@@ -36,11 +36,13 @@ export function tripFor(news: TownNews, myId: string | null, wanted: Wanted): Tr
   const has = (...what: string[]) => news.changes.some((change) => what.includes(change.what))
   const rose = RANKS.indexOf(news.rank.now) > RANKS.indexOf(news.rank.was)
   const great = news.first || rose || has('floated')
+  /** What has gone is seen to go before anything comes, which takes as long as a great thing. */
+  const both = news.changes.some(({ how }) => how === 'leaves') && news.changes.some(({ how }) => how === 'rises' || how === 'stretches')
   const trip = (manner: Manner, block = heartOf(news)): Trip => ({ playerId: news.playerId, block, manner, why: mine ? 'mine' : 'theirs', seconds: SECONDS[manner] })
   if (news.freshStart) return mine ? trip('back', null) : null
   if (!mine) return great || news.good ? trip('glide') : null
   if (great) return trip('full')
-  return has('bought', 'grown', 'done') ? trip('short') : null
+  return has('bought', 'grown', 'done') ? trip(both ? 'full' : 'short') : null
 }
 
 /** What the page knows that has a say in where the camera may go. */
@@ -51,27 +53,64 @@ export interface Circumstances {
   moving: boolean
   /** They are typing, or have a panel open. */
   busy: boolean
+  /** The card that is up has been answered, and this page saw it before it was. */
+  answered: boolean
+  /** Who has the camera, besides these visits: somebody is away at a real place, or it is looking at anything else that is not a town. */
+  camera: 'free' | 'taken' | 'away'
   /** Unix ms. */
   now: number
 }
 
-/** Whether a card is up that nobody has answered yet. One that has been is only there to be read, and what it bought may be looked at meanwhile. */
-const isOpen = ({ phase, card, waiting, turnId }: GameState) => phase === 'choose' || (phase === 'card' && !(card?.taken && waiting.every((id) => id === turnId)))
-
 /**
- * Whether anything at the table comes before looking at a town. Somebody who has asked to look goes on doing so while others throw and read;
- * what they did not ask for makes way for those too. `since` is the turn on which they set off: it does not call them, but the next of
- * their own does.
+ * Tells a card that somebody has answered from one that came already taken, such as news of a business: that one is there to be read, and nobody has
+ * had the time to. It has to be told of every state, or it takes a card for one that is still open.
  */
-export function isCalled({ state, myId, moving, busy, now }: Circumstances, { asked, since }: { asked: boolean; since: number | null }): boolean {
-  if (!state) return true
-  const { phase, turnId, turnNo, call, pause } = state
-  if (phase === 'lobby' || phase === 'over' || call || pause) return true
-  if ((turnId === myId && phase === 'roll' && turnNo !== since) || isNeeded(state, myId, now)) return true
-  return asked ? turnId === myId && (moving || isOpen(state)) : moving || busy || isOpen(state)
+export class CardWatch {
+  private open: string | null = null
+
+  see(state: GameState | null) { if (state?.card && !state.card.taken) this.open = named(state) }
+  isAnswered(state: GameState | null) { return Boolean(state?.card?.taken) && this.open === named(state!) }
+}
+const named = ({ code, turnNo, card }: GameState) => `${code} ${turnNo} ${card?.id}`
+
+/** Whether a card is up that nobody has answered yet. One that has been is only there to be read, and what it bought may be looked at meanwhile. */
+const isOpen = ({ phase, waiting, turnId }: GameState, answered: boolean) => phase === 'choose' || (phase === 'card' && !(answered && waiting.every((id) => id === turnId)))
+
+/** What comes before looking at a town, in the order in which it is said. */
+export type Call = 'over' | 'vote' | 'paused' | 'pause' | 'away' | 'turn' | 'needed' | 'moving' | 'choice' | 'card' | 'busy'
+
+/** What somebody hears who would like to go, and cannot just now. */
+export const WHY_NOT: Record<Call, string> = {
+  over: 'The game is over.', vote: 'The table has a vote to settle first.', paused: 'The game is paused.', pause: 'Somebody has asked for a pause.',
+  away: 'Come back to the board first.', turn: 'It is your turn.', needed: 'The table is waiting for you.', moving: 'Your piece is still on its way.',
+  choice: 'Make your choice first.', card: 'Answer your card first.', busy: 'Something else is open.',
 }
 
-interface Booked extends Trip { turnNo: number; until: number }
+/** `since` is the turn on which they set off, or null. */
+export interface Terms { asked: boolean; since: number | null }
+
+/**
+ * Whatever at the table comes before looking at a town. Somebody who has asked to look goes on doing so while others throw and read;
+ * what they did not ask for makes way for those too. The turn on which they set off does not call them, but the next of their own does.
+ */
+export function callOf({ state, myId, moving, busy, answered, camera, now }: Circumstances, { asked, since }: Terms): Call | null {
+  if (!state) return 'over'
+  const { phase, turnId, turnNo, call, pause } = state
+  if (phase === 'lobby' || phase === 'over') return 'over'
+  if (call) return 'vote'
+  if (pause) return pause.on ? 'paused' : 'pause'
+  if (camera === 'away') return 'away'
+  if (turnId === myId && phase === 'roll' && turnNo !== since) return 'turn'
+  if (isNeeded(state, myId, now)) return 'needed'
+  if (asked && turnId !== myId) return null
+  if (moving) return 'moving'
+  if (isOpen(state, answered)) return phase === 'choose' ? 'choice' : 'card'
+  return !asked && (busy || camera === 'taken') ? 'busy' : null
+}
+export const isCalled = (circumstances: Circumstances, terms: Terms) => callOf(circumstances, terms) !== null
+
+/** A trip, the turn on which it was asked for or its news came, and until when it may wait. */
+export interface Booked extends Trip { turnNo: number; until: number }
 
 /**
  * Takes this player to see what has happened in a town, and brings them back. It has one lease of the camera at a time and one trip that waits
@@ -86,7 +125,9 @@ export class Visits {
   constructor(private readonly director: Pick<Director, 'ask' | 'visit'>) {}
 
   /** Where the camera is, or is on its way to. */
-  get trip(): Trip | null { return this.lease?.trip ?? null }
+  get trip(): Booked | null { return this.lease?.trip ?? null }
+  /** Whether the last visit had all of its time. If it did not, something cut it short, and whatever that was is waiting. */
+  hadItsTime = false
   /** Whose town the camera is about to look at closely, or does already. */
   get about(): string | null { return this.lease ? this.lease.trip.playerId : this.waiting?.playerId ?? null }
   /** Whether what has happened in a town should wait for the camera before it is shown. */
@@ -103,12 +144,15 @@ export class Visits {
     this.look(circumstances)
   }
 
+  /** Why somebody who asked to be taken to a town would not be, if they would not. On a turn of their own they may look round before they roll. */
+  whyNot(circumstances: Circumstances): Call | null { return callOf(circumstances, { asked: true, since: circumstances.state?.turnNo ?? null }) }
+
   /** Somebody has pressed a town, or a player's row. They stay as long as they like, or until the table calls. False if it does already. */
   go(playerId: string, circumstances: Circumstances, block: number | null = null): boolean {
     const { state, now } = circumstances
     if (!state?.players.some(({ id }) => id === playerId)) return false
     const trip: Booked = { playerId, block, manner: block === null ? 'back' : 'full', why: 'asked', turnNo: state.turnNo, until: now }
-    if (isCalled(circumstances, termsOf(trip))) return false // on a turn of their own they may look round before they roll
+    if (this.whyNot(circumstances)) return false
     this.waiting = null
     return this.begin(trip, state)
   }
@@ -137,8 +181,10 @@ export class Visits {
   /** Home, now. */
   end() {
     const { lease } = this
+    if (!lease) return
     this.lease = null
-    lease?.visit.end()
+    this.hadItsTime = false
+    lease.visit.end()
   }
 
   /** After the table has gone, or while nobody is looking. */
@@ -161,10 +207,14 @@ export class Visits {
     const lease = { visit, trip }
     this.lease = lease
     if (why === 'theirs') this.lastTheirs = roundOf(state)
-    void visit.ended.then(() => { if (this.lease === lease) this.lease = null })
+    void visit.ended.then((how) => {
+      if (this.lease !== lease) return
+      this.lease = null
+      this.hadItsTime = how === 'finished'
+    })
     return true
   }
 }
 
 const roundOf = ({ race }: GameState) => race?.round ?? 0
-const termsOf = ({ why, turnNo }: Booked) => ({ asked: why === 'asked', since: why === 'theirs' ? null : turnNo })
+export const termsOf = ({ why, turnNo }: Booked): Terms => ({ asked: why === 'asked', since: why === 'theirs' ? null : turnNo })
