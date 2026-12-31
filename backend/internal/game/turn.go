@@ -259,7 +259,7 @@ func (g *Game) done(p *Player) error {
 func (g *Game) stopWaitingFor(id string) {
 	s := &g.state
 	s.Waiting = slices.DeleteFunc(s.Waiting, func(w string) bool { return w == id })
-	if len(s.Waiting) == 0 && !g.askForReturn(g.player(s.TurnID)) && !g.askAboutVAT(g.player(s.TurnID)) && !g.askLast() {
+	if len(s.Waiting) == 0 && !g.landAfterRow(g.player(s.TurnID)) && !g.askForReturn(g.player(s.TurnID)) && !g.askAboutVAT(g.player(s.TurnID)) && !g.askLast() {
 		g.endTurn()
 	}
 }

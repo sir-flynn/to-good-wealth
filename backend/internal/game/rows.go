@@ -21,8 +21,7 @@ const (
 	rowSilent = -1
 
 	rowPaydaysOut = 2  // paydays in The Good Life before anybody is asked
-	rowSigning    = 30 // percent of a best payday, on signing
-	rowEach       = 10 // the same, at each payday
+	rowEach       = 7  // percent of a best payday, at each payday
 	rowHeld       = 3  // paydays that somebody has held a contract before the papers speak
 	rowHeldLong   = 6  // or this many, while somebody has yet to be asked
 	rowSpeaks     = 50 // percent chance of it, each round from then on
@@ -37,6 +36,9 @@ const (
 // mostRows is how many times the papers may speak in a game of each length.
 var mostRows = map[string]int{raceShort: 1, raceNormal: 2, raceLong: 3}
 
+// rowSigning is the percent of a best payday that signing brings. A short game has fewer paydays to make up for what a row costs.
+var rowSigning = map[string]int{raceShort: 35, raceNormal: 10, raceLong: 10}
+
 // rowSecret is what the engine keeps to itself. Nothing in it may reach a field, a log line or a happening before the news.
 type rowSecret struct {
 	used    []string // stories
@@ -46,6 +48,7 @@ type rowSecret struct {
 	wording int
 	idle    int             // rounds in which nobody has held it, once everybody has been asked
 	asked   map[string]bool // offered this contract
+	paid    int             // by the payday under whoever has a card about it, for the landing that comes after
 	told    map[string]int  // answered the notice: the option, or rowSilent
 }
 

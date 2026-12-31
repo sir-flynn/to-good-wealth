@@ -12,6 +12,7 @@ export type CardKind =
   | 'tax' // a letter from the Ministry of Brown Envelopes, or somebody with an idea about tax
   | 'hobby' // somebody asks them along to something
   | 'favour' // something their dream asks
+  | 'row' // a contract with another country, or the trouble that came of it
   | 'repair' | 'casino' | 'car' | 'last' // the last is what becomes of what a player built
 
 export type PlaceCategory = 'restaurant' | 'hotel' | 'bar' | 'club' | 'harbour' | 'airfield' | 'store' | 'landmark'
@@ -312,6 +313,10 @@ export interface Player {
   relying?: Relying[]
   next?: Next
   /** Their fifteen minutes of fame, from the first card on. At most one player in a game has this. */
+  /** With another country, until what came of it is known. Part of nothing else they own or earn. */
+  contract?: Contract
+  /** What the trouble that came of one still costs them. */
+  rowBill?: RowBill
   craze?: Craze
   missed?: Missed
   // In The Good Life
@@ -800,6 +805,8 @@ export interface Card {
   hobby?: HobbyCard
   /** Something their dream asks, answered with `answer`. */
   favour?: Mending
+  /** A contract abroad, or a notice about one. Answered with `answer`, with its `rowId` as `ref`. */
+  row?: RowCard
   /** What their dream has done about this card. */
   help?: string
   from?: 'ministry' // a letter with its seal. Whether it is a real one is for its reader to judge. An adviser has none
@@ -1090,6 +1097,7 @@ export type HappeningKind =
   | 'countdown' | 'door-open' | 'sealed' | 'last-round' | 'last-day'
   | 'tax-letter' | 'tax-late' | 'tax-paid' | 'tax-named' | 'vat-registered'
   | 'moved-abroad' | 'came-home'
+  | 'row-opened' | 'row-signed' | 'row-papers' | 'row-came' | 'row-passed'
 
 /**
  * One thing for the board to show. What each kind carries is listed in backend/internal/game/happenings.go. Everything lasting is in the
@@ -1107,7 +1115,7 @@ export interface Happening {
   amount?: number
   level?: number
   result?: string
-  ref?: string // the case or the gift
+  ref?: string // the case, the gift or the row
   shot: 1 | 2 | 3 // everybody goes to look, only if the camera is free, no camera
 }
 
@@ -1137,6 +1145,7 @@ export interface GameState {
   closing?: Closing | null // null until the last lap is called
   scores?: Score[] // best first, from the first turn on
   legacy?: Legacy | null // null until somebody has changed the rules
+  row?: Row | null // the contract that is open to everybody in The Good Life, or the trouble that came of it. Gone a round after it is over
   world?: World | null // null until the first round after a dream has been bought
   happenings?: Happening[] // newest last, capped at 20. The store's `happened` has those that are new to this page
   suits?: Suit[] // those open, and the last few that were
@@ -1169,6 +1178,43 @@ export interface World {
   lines: { playerId: string; cost: number; why: string; ready?: string }[] // so far, for each player it has cost anything
 }
 
+/** A contract that another country has offered everybody in The Good Life, or the trouble that came of it. */
+export interface Row {
+  id: string // new for each contract
+  story: 'breakfast' | 'hinges' | 'permits'
+  here: string // the two countries
+  other: string
+  phase: 'open' | 'papers' | 'over'
+  title: string
+  body: string // what is on offer, then the headline and, once it is over, what came of it
+  left: number // rounds until the news, once the papers have spoken
+  came?: boolean // whether it happened, only once that is known
+  lines: { playerId: string; answer?: string; text?: string; cost: number }[] // one for everybody who signed: what they answered, what came of it for them, and what it has cost so far
+}
+
+export interface Contract {
+  rowId: string
+  title: string
+  each: number // at each payday, until the papers speak
+  base: number // their best payday on the day they signed
+  had: number // paid so far
+}
+
+export interface RowBill { title: string; dues: number[] /* at the next paydays, first first */ }
+
+/** Nothing here says how likely anything is. Only the words of the card do. */
+export interface RowCard {
+  rowId: string
+  step: 'contract' | 'notice'
+  answers: RowAnswer[]
+  most?: number // that any of them could cost
+  more?: string[] // why the countries ask
+  outcome?: { chosen: number /* -1 for not answering */; text: string; lesson?: string }
+}
+
+/** Below nought, `now` pays them. `each` comes with every payday, and `if` is what it costs besides, if it happens. */
+export interface RowAnswer { label: string; now: number; each?: number; if: number }
+
 export type GameAction =
   | { type: 'roll'; dice: number }
   | { type: 'choose'; size: 'small' | 'big' }
@@ -1196,7 +1242,7 @@ export type GameAction =
   | { type: 'registerVat'; option: 0 | 1 } // late, before rolling: pay what is owed, or ask for time
   | { type: 'tellMinistry' } // own up to whatever is in `Mine.hidden`, on your own turn
   | { type: 'comeHome' } // from living abroad, on your own turn, before rolling
-  | { type: 'answer'; option: number } // one of the card's answers, counting from 0
+  | { type: 'answer'; option: number; ref?: string } // one of the card's answers, counting from 0. With the id of the row, where the card has one
   | { type: 'bet'; option: number; qty: number; amount: number } // at the casino: which of the card's bets, what it is on, and the stake
   // From here to the presents, all are for your own turn, before rolling.
   | { type: 'improve'; holdingId: string; option: 0 | 1 } // properly, or for less

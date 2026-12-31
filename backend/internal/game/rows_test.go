@@ -48,7 +48,7 @@ func headline(g *Game, strong bool) {
 func respondTo(t *testing.T, g *Game, p *Player, option int) {
 	t.Helper()
 	g.handTurn(p)
-	if !g.rowTurn(p) {
+	if !g.rowTurn(p, 0) {
 		t.Fatal("there was no notice")
 	}
 	if option == rowSilent {
@@ -177,11 +177,11 @@ func TestSigning(t *testing.T) {
 	g := rowTable(t, 3, "breakfast", 0)
 	a, b := g.state.Players[0], g.state.Players[1]
 	sign(t, g, a)
-	equal(t, "on signing", a.Cash, rowBest*rowSigning/100)
+	equal(t, "on signing", a.Cash, rowBest*rowSigning[raceNormal]/100)
 	equal(t, "each payday", a.Contract.Each, rowBest*rowEach/100)
 	refused(t, g.Apply(a.ID, Action{Type: "answer", Option: rowRefuse, Ref: g.state.Row.ID})) // it has been answered
 	g.rowPayday(a, 0)
-	equal(t, "at a payday", a.Cash, rowBest*(rowSigning+rowEach)/100)
+	equal(t, "at a payday", a.Cash, rowBest*(rowSigning[raceNormal]+rowEach)/100)
 	equal(t, "had so far", a.Contract.Had, a.Cash)
 
 	g.handTurn(b)
@@ -190,12 +190,12 @@ func TestSigning(t *testing.T) {
 	do(t, g, b, Action{Type: "done"})
 	equal(t, "saying nothing is no", b.Contract == nil && b.Cash == 0 && g.state.Card.Row.Outcome.Chosen == rowSilent, true)
 	g.handTurn(b)
-	equal(t, "asked once", g.rowTurn(b), false)
+	equal(t, "asked once", g.rowTurn(b, 0), false)
 
 	c := g.state.Players[2]
 	headline(g, true)
 	g.handTurn(c)
-	equal(t, "nobody signs once the papers have spoken", g.rowTurn(c), false)
+	equal(t, "nobody signs once the papers have spoken", g.rowTurn(c, 0), false)
 	g.rowPayday(a, 0)
 	equal(t, "nor is anybody paid", a.Cash, a.Contract.Had)
 }
@@ -334,12 +334,12 @@ func TestTheLastLapSettlesARow(t *testing.T) {
 		g, a, _ := ready(t)
 		headline(g, true)
 		g.handTurn(a)
-		g.rowTurn(a)
+		g.rowTurn(a, 0)
 		g.startClosing(closingCalled, "")
 		refused(t, g.Apply(a.ID, Action{Type: "answer", Option: 0, Ref: g.state.Row.ID}))
 		do(t, g, a, Action{Type: "done"})
-		equal(t, "the turn goes on", g.state.TurnID != a.ID, true)
-		equal(t, "and it cost nothing", a.Cash, 1_000_000)
+		equal(t, "it cost nothing", a.Cash, 1_000_000)
+		equal(t, "and what they landed on comes next", g.state.Card.Kind != kindRow && g.state.TurnID == a.ID, true)
 	})
 	t.Run("bills from before", func(t *testing.T) {
 		g, a, b := ready(t)
@@ -367,7 +367,7 @@ func TestWhatComesFirst(t *testing.T) {
 	deal := spaceOf(g.state.Outer, kindDeal)
 	for _, kind := range []string{kindVisit, kindGiving, kindDream} {
 		if land(spaceOf(g.state.Outer, kind)) == kindRow {
-			t.Errorf("a contract took the place of %s", kind)
+			t.Errorf("a contract came with %s", kind)
 		}
 	}
 	p.DreamTurn, p.landings = 1, publicEvery-1
@@ -385,7 +385,7 @@ func TestWhatComesFirst(t *testing.T) {
 	equal(t, "a dream within reach comes before a notice", land(g.plotOf(p.DreamID)), kindDream)
 	p.Cash, p.Stamps = 0, []Stamp{}
 	paid := p.Contract.paydays
-	equal(t, "and a notice before an outing", land(spaceOf(g.state.Outer, kindPayday)), kindRow)
+	equal(t, "and a notice before a payday", land(spaceOf(g.state.Outer, kindPayday)), kindRow)
 	equal(t, "with the payday on the way paid once", p.Contract.paydays, paid+1)
 }
 
@@ -408,7 +408,7 @@ func TestSilenceAndAbsence(t *testing.T) {
 			g.SetConnected(c.ID, false)
 			c.Missed.Turns = 1
 			g.handTurn(c)
-			g.rowTurn(c)
+			g.rowTurn(c, 0)
 			equal(t, "nothing was turned down", g.offered(c), "")
 			must(t, g.PlayFor(c.ID))
 			equal(t, "somebody away has the fairest answer given for them", dues(c), rowBest*s.Answers[s.Away].Now/100)
@@ -423,7 +423,7 @@ func TestWhatARowRefuses(t *testing.T) {
 	sign(t, g, p)
 	headline(g, true)
 	g.handTurn(p)
-	g.rowTurn(p)
+	g.rowTurn(p, 0)
 	before := snapshot(t, g)
 	for _, a := range []Action{{Option: 0}, {Option: 0, Ref: "row-0"}, {Option: 3, Ref: g.state.Row.ID}, {Option: -1, Ref: g.state.Row.ID}} {
 		a.Type = "answer"
@@ -535,7 +535,7 @@ func TestBotsReadANotice(t *testing.T) {
 	for _, strong := range []bool{true, false} {
 		headline(g, strong)
 		g.handTurn(p)
-		g.rowTurn(p)
+		g.rowTurn(p, 0)
 		given := map[int]int{}
 		for range 3_000 {
 			a, ok := g.botRow(p, g.state.Card)
@@ -639,4 +639,48 @@ func TestAContractThatNobodyWants(t *testing.T) {
 	equal(t, "and the table is told whose it was", strings.Contains(g.state.Row.Body, here) && !strings.Contains(g.state.Row.Body, "{"), true)
 	equal(t, "it was never a row", g.rows.begun, 0)
 	equal(t, "nothing came of it that could be told", g.state.Row.Came == nil, true)
+}
+
+// Neither card costs anybody a turn: what they landed on comes after it, and only then does the turn pass.
+func TestTheLandingComesAfterwards(t *testing.T) {
+	g := rowTable(t, 2, "breakfast", 0)
+	p, other := g.state.Players[0], g.state.Players[1]
+	land := func(kind string) {
+		t.Helper()
+		g.handTurn(p)
+		p.Pos = (spaceOf(g.state.Outer, kind) + outerSize - 1) % outerSize
+		g.moveOuter(p, 1)
+		equal(t, "first the card", g.state.Card.Kind, kindRow)
+	}
+	finish := func() {
+		t.Helper()
+		do(t, g, p, Action{Type: "answer", Option: 0, Ref: g.state.Row.ID})
+		do(t, g, p, Action{Type: "done"})
+	}
+	land(kindDeal)
+	finish()
+	equal(t, "then the landing", g.state.Card.Kind != kindRow && g.state.TurnID == p.ID, true)
+	do(t, g, p, Action{Type: "done"})
+	for g.state.TurnID == p.ID {
+		do(t, g, p, Action{Type: "done"})
+	}
+	equal(t, "and then the next player", g.state.TurnID, other.ID)
+
+	headline(g, true)
+	land(kindVisit)
+	finish()
+	equal(t, "an outing too", g.state.Card.Kind, kindVisit)
+	equal(t, "with the notice answered", len(g.rows.told), 1)
+}
+
+func TestAShortGamePaysMoreOnSigning(t *testing.T) {
+	g := rowTable(t, 2, "breakfast", 0)
+	g.state.Race.Length = raceShort
+	p := g.state.Players[0]
+	g.handTurn(p)
+	g.showContract(p)
+	offered := g.state.Card.Row.Answers[rowSign].Now
+	do(t, g, p, Action{Type: "answer", Option: rowSign, Ref: g.state.Row.ID})
+	equal(t, "what was offered is what comes", p.Cash, -offered)
+	equal(t, "more than in a normal game", p.Cash > rowBest*rowSigning[raceNormal]/100, true)
 }

@@ -10,7 +10,6 @@ import (
 
 // rowSeen is what one table of bots made of other people's governments.
 type rowSeen struct {
-	g         *Game
 	mine      map[string]*rowTold // by player
 	rows      int
 	people    int            // in all of those
@@ -18,6 +17,7 @@ type rowSeen struct {
 	tested    int            // of those, met a row
 	cutShort  int            // rows that the last lap came before the news of
 	open      string         // the row that these are of
+	counted   string         // the last row that has gone into the figures
 	had       map[string]int // what its contract has paid
 	base      map[string]int
 	mic       int
@@ -27,7 +27,6 @@ type rowTold struct{ met, signed, had, cost, base, leading int }
 
 func (w *rowSeen) look(g *Game) {
 	r := g.state.Row
-	w.g = g
 	if c := g.state.Card; c != nil && c.Kind == kindPublicity && c.Publicity.Outcome != nil && c.Taken && g.spotlight.crime > 0 {
 		w.mic++
 		g.spotlight.crime = 0 // so that it is counted once
@@ -43,7 +42,7 @@ func (w *rowSeen) look(g *Game) {
 			w.had[p.ID], w.base[p.ID] = c.Had, c.Base
 		}
 	}
-	if r.Phase != rowOver || len(w.had) == 0 && r.Came == nil {
+	if r.Phase != rowOver || w.counted == r.ID {
 		return
 	}
 	if r.Came != nil {
@@ -67,8 +66,7 @@ func (w *rowSeen) look(g *Game) {
 			m.met++
 		}
 	}
-	w.had = map[string]int{}
-	g.rows.told = map[string]int{} // so that it is counted once
+	w.counted = r.ID
 }
 
 // playRows plays the same games with these ways of playing, and hands back what each saw.

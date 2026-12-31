@@ -308,7 +308,7 @@ func (g *Game) fly(p *Player, pos int) error {
 	p.casinoWait, p.taxWait = max(0, p.casinoWait-1), max(0, p.taxWait-1)
 	p.Pos, p.Rolled = pos, g.state.TurnNo
 	g.log(p.ID, fmt.Sprintf("%s flew to %s.", p.Name, g.state.Outer[pos].Label))
-	if !g.crazeTurn(p) && !g.rowTurn(p) {
+	if !g.crazeTurn(p) && !g.rowTurn(p, 0) {
 		g.landOuter(p, 0)
 	}
 	return nil

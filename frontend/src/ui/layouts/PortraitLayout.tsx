@@ -12,6 +12,7 @@ import { MoneyButton } from '../money/MoneyButton'
 import { PassportButton } from '../passport/PassportButton'
 import { TurnButton } from '../players/TurnButton'
 import { ActionPanel } from '../turn/ActionPanel'
+import { RowLine } from '../rows/RowLine'
 import { WorldLine } from '../world/WorldLine'
 import styles from './PortraitLayout.module.css'
 import type { LayoutProps } from './props'
@@ -35,6 +36,7 @@ export function PortraitLayout({ state, me, moving, open }: LayoutProps) {
         </header>
         <GoalLine state={state} me={me} open={open} />
         <WorldLine state={state} open={open} />
+        <RowLine state={state} open={open} />
       </div>
       <div ref={sheet} className={`${styles.sheet} ${long ? styles.roomy : ''}`}>
         <button

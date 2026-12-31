@@ -17,6 +17,8 @@ import { dealNews, owes, rateNews } from '../logic/rates'
 import { justLeft } from '../logic/residency'
 import { HotelNews } from '../residency/HotelNews'
 import { PartnerNews } from '../romance/PartnerNews'
+import { RowNews } from '../rows/RowNews'
+import { useRowNews } from '../rows/useRowNews'
 import { useWorldNews } from '../world/useWorldNews'
 import { WorldNews } from '../world/WorldNews'
 
@@ -29,6 +31,7 @@ const say = (key: string, words: string | null | false | undefined, look: string
 export function useTurnNews(state: GameState, me: Player): NewsItem[] {
   const verdicts = useVerdictNews(state, me)
   const world = useWorldNews(state, me)
+  const row = useRowNews(state, me)
   const { fame, residency, partner } = me
   const event = world ? [{ key: 'world', once: world.phase !== 'over', node: <WorldNews state={state} me={me} world={world} /> }] : []
   const over = world?.phase === 'over' // when what comes next matters more
@@ -39,6 +42,7 @@ export function useTurnNews(state: GameState, me: Player): NewsItem[] {
   return [
     ...verdicts.map((suit) => ({ key: suit.id, once: true, node: <Verdict suit={suit} state={state} me={me} /> })),
     ...(over ? [] : event),
+    ...(row ? [{ key: 'row', once: true, node: <RowNews state={state} me={me} row={row} /> }] : []),
     ...(me.dreamLife?.news ? [{ key: 'dream', once: true, node: <DreamLifeNews me={me} /> }] : []),
     ...say('hobby', me.hobbyNews, text.body).map((item) => ({ ...item, once: true })),
     ...say('famous', crazeHint(me), text.note),

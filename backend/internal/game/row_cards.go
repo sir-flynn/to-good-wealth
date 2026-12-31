@@ -8,8 +8,10 @@ import (
 
 func (r *RowCard) waits() bool { return r != nil && r.Outcome == nil }
 
-// rowTurn puts a notice or a contract in front of a player, in place of what they landed on. It reports false if there is none for them.
-func (g *Game) rowTurn(p *Player) bool {
+// rowTurn puts a notice or a contract in front of a player, before what they landed on. It reports false if there is none for them. What
+// the payday they are on has brought them, if they are on one, waits with the landing.
+func (g *Game) rowTurn(p *Player, paid int) bool {
+	g.rows.paid = paid
 	r := g.state.Row
 	if r == nil || g.closing() {
 		return false
@@ -26,8 +28,16 @@ func (g *Game) rowTurn(p *Player) bool {
 	return true
 }
 
-// roomForContract keeps a contract from taking an outing, a giving space or a dream away from anybody, or from putting off the press or a
-// problem.
+// landAfterRow carries on with the landing that a contract or a notice came before, so that neither costs anybody a turn.
+func (g *Game) landAfterRow(p *Player) bool {
+	if g.state.Card.Row == nil {
+		return false
+	}
+	g.landOuter(p, g.rows.paid)
+	return true
+}
+
+// roomForContract keeps a contract from coming with an outing, a giving space, a dream, the press or a problem, which are enough for one turn.
 func (g *Game) roomForContract(p *Player) bool {
 	return !slices.Contains([]string{kindVisit, kindGiving, kindDream}, g.state.Outer[p.Pos].Kind) && !(p.hasDream() && (p.landings+1)%publicEvery == 0)
 }
@@ -35,7 +45,7 @@ func (g *Game) roomForContract(p *Player) bool {
 func (g *Game) showContract(p *Player) {
 	g.rows.asked[p.ID] = true
 	c, s := content().rows, g.rows.story
-	now, each := ofBase(p.Scale, rowSigning), ofBase(p.Scale, rowEach)
+	now, each := ofBase(p.Scale, rowSigning[g.state.Race.Length]), ofBase(p.Scale, rowEach)
 	terms := strings.NewReplacer("{now}", pounds(now), "{each}", pounds(each)).Replace(c.Terms)
 	g.show(p, Card{Kind: kindRow, Title: s.Contract.Title, Body: s.Contract.Body + " " + terms, Row: &RowCard{
 		RowID: g.state.Row.ID, Step: rowContract, Answers: []RowAnswer{{Label: c.Sign, Now: -now, Each: each}, {Label: c.Refuse}},
@@ -123,7 +133,7 @@ func (g *Game) signRow(p *Player, does int) string {
 	}
 	each := ofBase(p.Scale, rowEach)
 	p.Contract = &Contract{RowID: r.ID, Title: s.Pays, Each: each, Base: p.Scale, here: r.Here, things: s.Things}
-	p.earnFromRow(ofBase(p.Scale, rowSigning))
+	p.earnFromRow(ofBase(p.Scale, rowSigning[g.state.Race.Length]))
 	r.Lines = append(r.Lines, RowLine{PlayerID: p.ID})
 	g.log(p.ID, fmt.Sprintf("%s has signed. %s.", p.Name, s.Pays))
 	g.tell(Happening{Kind: saysRowSigned, PlayerID: p.ID, Ref: r.ID})

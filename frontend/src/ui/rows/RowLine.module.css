@@ -1,0 +1,37 @@
+.line {
+  display: flex;
+  align-items: center;
+  gap: 0 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: var(--dusk);
+  color: var(--soft);
+  font-size: 15px;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+
+.papers {
+  color: var(--lamplight);
+}
+
+/* On one row whatever happens, so the name gives way before the pennant or the time. */
+.title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.clock {
+  flex: none;
+}
+
+.line:focus-visible {
+  outline-offset: -4px;
+}
