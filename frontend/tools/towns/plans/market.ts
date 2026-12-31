@@ -17,7 +17,7 @@ export function marketSquare(): Sketch {
     character: 'market', name: 'square', seed, field, stone: (x, z) => quay(x, z) + 3, ground,
     streets: [street(back, 4.6), street(rear, 4), street(curve([[-50, 25], [-34, 26], [-20, 26]]), 4), street(curve([[20, 26], [34, 26], [50, 25]]), 4), street([[-18.4, 26], [-18.4, -4]], 3.8), street([[18.4, 26], [18.4, -4]], 3.8)],
     squares: [{ edge: [[-16.4, -2.8], [16.4, -2.8], [16.4, 24], [-16.4, 24]], from: 'hamlet' }, { edge: [[-31, 24.6], [31, 24.6], [31, 38], [-31, 38]], from: 'town' }],
-    blocks: [...third, plot(-21, 14.4, 90, 14.6, 9.4), plot(21, 14.4, -90, 14.6, 9.4), plot(-40.6, 22.6, 5, 15, 11.4), plot(39.8, 22.6, -5, 14.6, 11.4), ...row(rear, { off: 2.2, start: 9, widths: [15.4, 15.4, 15.4, 15.4], gap: 1.8, deep: 10.6 })],
+    blocks: [...third, plot(-21, 14.4, 90, 14.6, 9.4), plot(21, 14.4, -90, 14.6, 9.4), plot(-40.6, 22.6, 5, 15, 11.4), plot(38.4, 23, -3, 13.2, 11.4), ...row(rear, { off: 2.2, start: 9, widths: [15.4, 15.4, 15.4, 15.4], gap: 1.8, deep: 10.6 })],
     home: plot(39.6, 6.6, -3, 10.4, 8), old: [plot(-52, 7, 40, 7.6, 6.6), plot(-33.8, 5.6, 0, 7.6, 6), plot(51.6, 5.4, -40, 7.6, 6.6)],
     landmark: plot(-6.6, 11, 0, 11, 8),
     works: {
