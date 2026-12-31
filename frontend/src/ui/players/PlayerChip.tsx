@@ -20,13 +20,25 @@ function Tag({ player, myId }: Omit<Props, 'state'>) {
 
 const FITS_ON_A_LINE = 12 // letters, beside the money
 const LONGEST_WORD = 17 // that fits on a line of its own in small type
+const NARROWEST_LINE = 16 // letters in small type, with six at the table
 
 /** A name that a title has made long. It goes over two small lines, and its chip is wider, so that all of it can be read. */
 export const isTitledLong = ({ name, honour }: Player) => Boolean(honour) && name.length > FITS_ON_A_LINE
 
-const nameLook = (player: Player) => isTitledLong(player)
-  ? `${styles.name} ${styles.titled} ${player.name.split(' ').some((word) => word.length > LONGEST_WORD) ? styles.unbroken : ''}`
-  : styles.name
+/** In letters of a usual width. */
+const widthOf = (words: string[]) => { const line = words.join(' '); return line.length + (line.match(/[mw]/gi)?.length ?? 0) / 2 }
+
+/** Whether a name fits on two lines of the narrowest chip without breaking a word. */
+function fitsWordByWord(name: string) {
+  const words = name.split(' ')
+  return words.some((_, i) => widthOf(words.slice(0, i + 1)) <= NARROWEST_LINE && widthOf(words.slice(i + 1)) <= NARROWEST_LINE)
+}
+
+function nameLook(player: Player) {
+  if (!isTitledLong(player)) return styles.name
+  const broken = player.name.split(' ').some((word) => word.length > LONGEST_WORD) ? styles.unbroken : fitsWordByWord(player.name) ? '' : styles.packed
+  return `${styles.name} ${styles.titled} ${broken}`
+}
 
 export function PlayerChip({ player, state, myId }: Props) {
   const active = player.id === state.turnId

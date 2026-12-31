@@ -19,7 +19,7 @@ export function OfferLetter({ letter: { title, body, answers }, to, act, busy }:
         <h3 className={styles.title}>{title}</h3>
         <p>{body}</p>
       </article>
-      <p className={text.quiet}>Accepting brings no points, and declining costs nothing. A title is lost if your reputation ever falls below 30. If you close this without an answer, it waits for you.</p>
+      <p className={text.quiet}>It brings no points, and it is lost if your reputation falls below 30. Close this, and it waits for you.</p>
       <div className={styles.answers}>
         {answers.map((label, option) => <Button key={label} cue="ui-confirm" disabled={busy} onClick={() => act({ type: 'answerHonour', option })}>{label}</Button>)}
       </div>

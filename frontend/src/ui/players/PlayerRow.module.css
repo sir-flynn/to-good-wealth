@@ -26,4 +26,10 @@
 
 .line > strong {
   flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere; /* a long name with a title gives way before the money does */
+}
+
+.line > span {
+  flex: none;
 }

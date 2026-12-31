@@ -52,6 +52,8 @@ it('keeps a medal beside somebody honoured, with a title or without, and shows a
   expect(chip({ honour: { turn: 3 } })).not.toContain('_titled_')
   expect(chip({ name: 'Dame Wilhelmina Featherst', honour: { title: 'Dame', turn: 3 } })).toContain('_titled_')
   expect(chip({ name: 'Dame Abcdefghijklmnopqrst', honour: { title: 'Dame', turn: 3 } })).toContain('_unbroken_')
+  expect(chip({ name: 'Dame Montgomery Fitzwarre', honour: { title: 'Dame', turn: 3 } })).toContain('_packed_')
+  expect(chip({ name: 'Sir Mo Winterbotham', honour: { title: 'Sir', turn: 3 } })).not.toContain('_packed_')
   const honoured = player({ honour: { title: 'Sir', turn: 3 } })
   expect(renderToStaticMarkup(<PlayerRow player={honoured} state={state([honoured])} myId="me" />)).toContain('On the honours list')
 })
