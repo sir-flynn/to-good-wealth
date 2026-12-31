@@ -79,9 +79,9 @@ the board was drawn in every one.
 
 ## Checks
 
-`go vet`, `npm run typecheck`, `npm test` (2,489 passed, 3 skipped as before), `npm run build` and `npm run budget` pass.
+`go vet`, the Go tests but for the one below, `npm run typecheck`, `npm test` (2,489 passed, 3 skipped as before), `npm run build` and `npm run budget` pass.
 
-**Check does not pass** ([run](https://github.com/sir-flynn/to-good-wealth/actions/runs/53013849132), on the commit that joined the branches). Backend, frontend, infra and vulnerabilities do. The two that fail are those that failed on
+**Check does not pass** ([run](https://github.com/sir-flynn/to-good-wealth/actions/runs/53015540456), on 9e523b0, the last commit before this report). Backend, frontend, infra and vulnerabilities do. The two that fail are those that failed on
 the branches this one began from, in the same places:
 
 - *Simulations:* `TestANormalRace` with 3 players. No rule changed here.
