@@ -27,6 +27,7 @@ declare global { interface Window { stand: (job: Job) => Promise<unknown>; look:
 const gl = new WebGLRenderer({ antialias: false, preserveDrawingBuffer: true })
 Object.assign(gl, { toneMapping: AgXToneMapping, toneMappingExposure: 1.8 })
 gl.shadowMap.enabled = true
+gl.info.autoReset = false // a picture is drawn in many steps
 gl.shadowMap.type = PCFShadowMap
 document.body.append(gl.domElement)
 const scene = new Scene()
@@ -34,6 +35,8 @@ const camera = new PerspectiveCamera(44, 1, 0.05, 3000)
 const finish = composeFinish(gl, scene, camera, { ao: 'soft', bloom: 'soft', antialias: 'smaa', oversample: 1, lighting: 'full', samples: 4 })
 const sky = evening(gl, scene)
 let standing = new Group()
+/** The towns alone, without the board. */
+let towns = new Group()
 
 async function put(drawn: DrawnTown, [x, z]: [number, number], turn: number, steps: number, grey: boolean) {
   const { town: painted, light } = raiseTown(drawn, steps)
@@ -44,17 +47,19 @@ async function put(drawn: DrawnTown, [x, z]: [number, number], turn: number, ste
   light.uSun.value.copy((await sky).from).applyAxisAngle(new Vector3(0, 1, 0), -turn)
   light.uSun.value.y = Math.max(0.24, light.uSun.value.y)
   light.uSun.value.normalize()
-  standing.add(town)
+  towns.add(town)
 }
 
-window.stand = async ({ towns = [], cards, grey = false, board = false }) => {
+window.stand = async ({ towns: samples = [], cards, grey = false, board = false }) => {
   scene.remove(standing)
   standing.traverse((part) => { if (part instanceof Mesh) { part.geometry.dispose(); for (const each of [part.material].flat()) each.dispose() } })
   standing = new Group()
+  towns = new Group()
+  standing.add(towns)
   scene.add(standing)
   if (board) standing.add(await raiseBoard())
   const said = []
-  for (const { at, turn, detail, ...sample } of towns) {
+  for (const { at, turn, detail, ...sample } of samples) {
     const town = sampleTown(sample)
     const plan = await planNamed(`${sample.character}-${sample.plan}`)
     const start = performance.now()
@@ -100,7 +105,7 @@ window.time = async (frames) => {
   let calls = 0
   for (let i = 0; i < frames * 2; i++) {
     const shown = i % 2 === 0
-    standing.visible = shown
+    towns.visible = shown
     finish.composer.render() // the first after a change is never typical
     const query = card.createQuery()
     card.beginQuery(timer.TIME_ELAPSED_EXT, query)
@@ -112,7 +117,7 @@ window.time = async (frames) => {
     if (!card.getParameter(timer.GPU_DISJOINT_EXT)) took[shown ? 'with' : 'without'].push(card.getQueryParameter(query, card.QUERY_RESULT) / 1e6)
     card.deleteQuery(query)
   }
-  standing.visible = true
+  towns.visible = true
   const quick = (all: number[]) => all.sort((x, y) => x - y)[all.length >> 2]
   const without = quick(took.without)
   return { without: +without?.toFixed(2), towns: +(quick(took.with) - without).toFixed(2), calls }
