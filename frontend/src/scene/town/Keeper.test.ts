@@ -1,4 +1,4 @@
-import { Group, Mesh, PerspectiveCamera, Vector3 } from 'three'
+import { Group, Mesh, PerspectiveCamera, Vector3, Vector4 } from 'three'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { TOWN_PLACES } from '../layout'
 import { FAR, NEAR } from './draw/detail'
@@ -47,7 +47,7 @@ function setUp({ steps = 1, fails = () => false }: { steps?: number; fails?: () 
   const makeForm = (): Form => {
     let left = steps
     const form: Form = {
-      mesh: new Mesh(), light: { uClock: { value: 0 }, uLamps: { value: 0 }, uSun: { value: new Vector3() }, uSunk: { value: Array(12).fill(0) } } as unknown as TownLight,
+      mesh: new Mesh(), light: { uClock: { value: 0 }, uLamps: { value: 0 }, uSun: { value: new Vector3() }, uSunk: { value: Array(12).fill(0) }, uPits: { value: 0 }, uPit: { value: Array.from({ length: 12 }, () => new Vector4()) }, uPitOf: { value: Array.from({ length: 12 }, () => new Vector3()) } } as unknown as TownLight,
       step: () => --left <= 0, dispose: () => { onCard.delete(form) },
     }
     onCard.add(form)
@@ -177,6 +177,29 @@ it('lowers a block through every drawing until it is raised again', async () => 
   handle.raise('ada', 14, 1)
   await pictures(1)
   expect(sunk()).toEqual([0, 0, 0])
+})
+
+it('takes the shade of a lowered block off the ground at once, and brings it back gently', async () => {
+  const { keeper, want, pictures } = setUp()
+  want(three)
+  await pictures()
+  const [{ light }] = [...onCard]
+  const depth = () => (light.uPits.value ? Math.round(light.uPitOf.value[0].z) : 0)
+  const moving = { ...STILL, still: false }
+  handle.raise('ada', 3, 0)
+  keeper.tick(0.016, moving)
+  expect([light.uPits.value, depth(), light.uPit.value[0].toArray()]).toEqual([1, 42, [0, -6, 1, 0]])
+  handle.raise('ada', 3, 1)
+  expect(keeper.tick(0.3, moving)).toBe(true)
+  expect([light.uSunk.value[3], depth()]).toEqual([0, 21])
+  keeper.tick(0.3, moving)
+  expect(keeper.tick(0.3, moving)).toBe(false)
+  expect(light.uPits.value).toBe(0)
+  handle.raise('ada', 3, 0)
+  keeper.tick(0.016, STILL)
+  handle.raise('ada', 3, 1)
+  expect(keeper.tick(0.016, STILL)).toBe(false) // with less motion asked for, at once
+  expect(light.uPits.value).toBe(0)
 })
 
 it('rises out of the water, and does so at once for somebody who wants no movement', async () => {

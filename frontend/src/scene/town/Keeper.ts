@@ -3,12 +3,13 @@ import { Group, type Mesh, type PerspectiveCamera, Vector3 } from 'three'
 import { TOWN_SCALE, type TownPlace, type Vec3 } from '../layout'
 import { characterOn } from './seed'
 import { describeTown, type Town } from './describe'
-import type { TownLight } from './draw/material'
+import { dig, type TownLight } from './draw/material'
 import type { Shape } from './draw/statue'
 import type { Detail, DrawnTown } from './draw/town'
 import type { BlockPlace, BoardTowns } from './handle'
 import type { Lot } from './plans/plan'
 import type { Resident } from './residents'
+import { BLOCKS } from './weights'
 import type { Studio } from './studio'
 
 /** A camera this near to the middle of a town looks at it closely, if no other is nearer the middle of the picture. The one it was looking at has some start on the rest, so that it does not waver. */
@@ -24,6 +25,8 @@ const [BREATH_MS, TRIES] = [500, 4]
 const SINKS = 42
 /** However low the sun, some of its light comes over the roofs. */
 const LOWEST_SUN = 0.24
+/** Seconds in which its shade and lamplight come back once a block stands where it belongs. */
+const SHADE_SECONDS = 0.6
 const UPRIGHT = new Vector3(0, 1, 0)
 const [ahead, away] = [new Vector3(), new Vector3()]
 
@@ -62,8 +65,8 @@ export interface Moment {
 type Way = 'far' | 'near'
 /** All that a drawing is made from but for its detail. The key says the same in one word. */
 interface Look { key: string; town: Town; colour: string; piece: Resident['piece'] }
-interface Standing { form: Form; look: Look; detail: Detail; blocks: BlockPlace[] }
-interface Plot { from: string; look: Look; place: TownPlace; group: Group; standing: Record<Way, Standing | null>; shown: Standing | null }
+interface Standing { form: Form; look: Look; detail: Detail; lots: readonly Lot[]; blocks: BlockPlace[] }
+interface Plot { from: string; look: Look; place: TownPlace; group: Group; standing: Record<Way, Standing | null>; shown: Standing | null; /** How much of its shade each block has. */ shades: number[] }
 interface Job { id: string; way: Way; look: Look; detail: Detail; /** Makes the form, once the worker has drawn it. */ make: (() => Standing) | null; next: Standing | null }
 
 const named = (id: string, way: Way) => `${id} ${way}`
@@ -99,7 +102,7 @@ export class Keeper {
       const from = JSON.stringify([seed, street, colour, piece, owned])
       const look = plot?.from === from ? plot.look : lookOf(describeTown(seed, characterOn(street, seed), owned), colour, piece)
       if (!plot) {
-        plot = { from, look, place, group: new Group(), standing: { far: null, near: null }, shown: null }
+        plot = { from, look, place, group: new Group(), standing: { far: null, near: null }, shown: null, shades: Array<number>(BLOCKS).fill(1) }
         plot.group.position.y = -DEPTH
         this.group.add(plot.group)
         this.plots.set(id, plot)
@@ -130,7 +133,7 @@ export class Keeper {
     this.clock = moment.still ? this.clock : (this.clock + delta) % 3600
     let rising = false
     for (const [id, plot] of this.plots) {
-      const { shown, group, place } = plot
+      const { shown, group, place, shades } = plot
       if (!shown) continue
       group.position.y = moment.still ? 0 : group.position.y * Math.exp(-3 * delta)
       if (group.position.y > -SETTLED) group.position.y = 0
@@ -141,7 +144,12 @@ export class Keeper {
       uSun.value.copy(moment.sun).applyAxisAngle(UPRIGHT, -place.rotation)
       uSun.value.y = Math.max(LOWEST_SUN, uSun.value.y)
       uSun.value.normalize()
-      this.handle.raised(id).forEach((share, at) => { uSunk.value[at] = (1 - share) * SINKS })
+      this.handle.raised(id).forEach((share, at) => {
+        uSunk.value[at] = (1 - share) * SINKS
+        shades[at] = moment.still ? share : Math.min(share, shades[at] + delta / SHADE_SECONDS)
+        rising ||= shades[at] < share
+      })
+      dig(shown.form.light, shown.lots, shades.map((share) => (1 - share) * SINKS))
     }
     return rising
   }
@@ -247,7 +255,7 @@ export class Keeper {
       if (this.job !== job) return
       this.everDrawn = true
       this.troubles.delete(named(id, way))
-      job.make = () => ({ form: this.makeForm(drawn, detail), look, detail, blocks: blocks.map((lot) => onBoard(lot, place)) })
+      job.make = () => ({ form: this.makeForm(drawn, detail), look, detail, lots: blocks, blocks: blocks.map((lot) => onBoard(lot, place)) })
     }).catch((error: unknown) => {
       if (this.job !== job) return
       this.job = null

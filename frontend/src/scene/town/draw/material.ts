@@ -1,4 +1,5 @@
-import { DoubleSide, MeshStandardMaterial, Vector3, type DataTexture } from 'three'
+import { DoubleSide, MeshStandardMaterial, Vector3, Vector4, type DataTexture } from 'three'
+import type { Lot } from '../plans/plan'
 import { BLOCKS } from '../weights'
 import { SPAN } from './fromAbove'
 import { patched } from './patched'
@@ -17,6 +18,10 @@ export interface TownLight {
   uLamps: { value: number }
   /** Metres that each of the twelve blocks is lowered into the ground, for one that is arriving or going. */
   uSunk: { value: number[] }
+  /** How many blocks are lowered at all, and of each: the middle of its ground and the way it is turned, and half its width, half its depth and the metres. */
+  uPits: { value: number }
+  uPit: { value: Vector4[] }
+  uPitOf: { value: Vector3[] }
   /** The corner after the last of the shared piece, and then of what is owned on each block and of its neighbours. */
   uEnds: { value: number[] }
 }
@@ -26,7 +31,7 @@ varying vec4 vInk;varying vec3 vL;varying vec3 vNL;varying vec2 vQ;varying vec4 
 
 /** The one material everything in a town is drawn with. `steps` is how far the light is followed for shade; none leaves only the soft shade. */
 export function townMaterial({ map, paint, steps }: { map: DataTexture; paint: DataTexture; steps: number }) {
-  const light: TownLight = { uMap: { value: map }, uPaint: { value: paint }, uWords: { value: wordSheet() }, uSun: { value: new Vector3(0.5, 0.6, 0.3).normalize() }, uClock: { value: 0 }, uLamps: { value: 1 }, uSunk: { value: Array<number>(BLOCKS).fill(0) }, uEnds: { value: Array<number>(1 + 2 * BLOCKS).fill(0) } }
+  const light: TownLight = { uMap: { value: map }, uPaint: { value: paint }, uWords: { value: wordSheet() }, uSun: { value: new Vector3(0.5, 0.6, 0.3).normalize() }, uClock: { value: 0 }, uLamps: { value: 1 }, uSunk: { value: Array<number>(BLOCKS).fill(0) }, uPits: { value: 0 }, uPit: { value: Array.from({ length: BLOCKS }, () => new Vector4()) }, uPitOf: { value: Array.from({ length: BLOCKS }, () => new Vector3()) }, uEnds: { value: Array<number>(1 + 2 * BLOCKS).fill(0) } }
   const material = new MeshStandardMaterial({ roughness: 0.9, side: DoubleSide })
   const metres = (map.image.width as number) / SPAN
   material.defines = {
@@ -48,7 +53,7 @@ if(gl_VertexID>=uEnds[0])for(int i=0;i<${2 * BLOCKS};i++)if(gl_VertexID<uEnds[i+
     ])
     shader.fragmentShader = patched(shader.fragmentShader, [
       ['#include <common>', `#include <common>
-uniform sampler2D uMap,uPaint,uWords;uniform vec3 uSun;uniform float uClock,uLamps;${HEAD}
+uniform sampler2D uMap,uPaint,uWords;uniform vec3 uSun;uniform float uClock,uLamps;uniform int uPits;uniform vec4 uPit[${BLOCKS}];uniform vec3 uPitOf[${BLOCKS}];${HEAD}
 vec3 tGlow;float tRough;float tShade;float tAo;float tFar;float tPane=0.;${HELP}`],
       ['#include <color_fragment>', COLOUR],
       ['#include <roughnessmap_fragment>', 'float roughnessFactor=tRough;'],
@@ -60,4 +65,18 @@ reflectedLight.directDiffuse*=mix(.16,1.,tShade);reflectedLight.directSpecular*=
   }
   material.customProgramCacheKey = () => 'town'
   return { material, light }
+}
+
+/**
+ * Takes the shade and the lamplight of lowered blocks off the ground. Both are in the pictures of the whole town, which know nothing of a block that is
+ * out of sight. `metres` is how far each is down.
+ */
+export function dig({ uPits, uPit, uPitOf }: Pick<TownLight, 'uPits' | 'uPit' | 'uPitOf'>, lots: readonly Pick<Lot, 'at' | 'turn' | 'wide' | 'deep'>[], metres: readonly number[]) {
+  uPits.value = 0
+  lots.forEach(({ at: [x, z], turn, wide, deep }, i) => {
+    if (!(metres[i] > 0)) return
+    const [sin, cos] = [Math.sin(turn), Math.cos(turn)]
+    uPit.value[uPits.value].set(x - (sin * deep) / 2, z - (cos * deep) / 2, cos, sin)
+    uPitOf.value[uPits.value++].set(wide / 2, deep / 2, metres[i])
+  })
 }

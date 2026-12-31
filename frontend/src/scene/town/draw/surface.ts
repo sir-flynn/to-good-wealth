@@ -9,7 +9,11 @@ float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i)
 float n3(vec3 p){float z=floor(p.z);float f=fract(p.z);f=f*f*(3.-2.*f);return mix(n2(p.xy+z*37.7),n2(p.xy+z*37.7+37.7),f);}
 float line(float d,float w,float a){return clamp((w-d)/a+.5,0.,1.);}
 float edge(vec2 c,vec2 s){vec2 e=min(c,1.-c)*s;return min(e.x,e.y);}
-vec2 plan(vec2 p){return p/${SPAN.toFixed(1)}+.5;}`
+vec2 plan(vec2 p){return p/${SPAN.toFixed(1)}+.5;}
+// metres that whatever stands at a point has been lowered, falling off over so much ground around its block
+float sunkAt(vec2 p,float soft){float s=0.;for(int i=0;i<uPits;i++){vec2 d=p-uPit[i].xy;vec2 q=abs(vec2(d.x*uPit[i].z-d.y*uPit[i].w,d.x*uPit[i].w+d.y*uPit[i].z))-uPitOf[i].xy;s=max(s,uPitOf[i].z*clamp(1.-max(q.x,q.y)/soft,0.,1.));}return s;}
+// how high things stand there, but for what has been lowered
+float topAt(vec2 p,float lod){vec4 m=textureLod(uMap,plan(p),lod)*${TALL.toFixed(1)};return uPits>0?max(min(m.r,m.b),m.r-sunkAt(p,1.5+exp2(lod)*.5)):m.r;}`
 
 const is = (name: keyof typeof K) => `kind==${K[name]}`
 const opens = (...names: (keyof typeof OPENING)[]) => `(${names.map((name) => `t==${OPENING[name]}`).join('||')})`
@@ -122,10 +126,10 @@ export const SHADE = `
 { vec3 n=normalize(vNL)*(gl_FrontFacing?1.:-1.);vec3 p=vL+n*.45;float s=1.;int kind=int(vInk.w*255.+.5);
 #if STEPS > 0
   float t=.45;bool far=tFar>.2;float wall=1.-smoothstep(.3,.7,abs(n.y));
-  for(int i=0;i<STEPS;i++){if(far&&i>4)break;vec3 q=p+uSun*t;float over=textureLod(uMap,plan(q.xz),clamp(log2(t*.4*GRAIN),.7*wall,4.2)).r*${TALL.toFixed(1)}-q.y;float edge=(.55+t*.17)*(1.+wall*.8);s=min(s,1.-smoothstep(-.35*edge,edge,over));t*=far?2.3:STRIDE;}
+  for(int i=0;i<STEPS;i++){if(far&&i>4)break;vec3 q=p+uSun*t;float over=topAt(q.xz,clamp(log2(t*.4*GRAIN),.7*wall,4.2))-q.y;float edge=(.55+t*.17)*(1.+wall*.8);s=min(s,1.-smoothstep(-.35*edge,edge,over));t*=far?2.3:STRIDE;}
 #endif
   tShade=s;
-  vec2 z=plan(vL.xz+n.xz*1.6);vec4 lo=textureLod(uMap,z,3.6+LEVEL),hi=textureLod(uMap,z,5.2+LEVEL);float land=textureLod(uMap,plan(vL.xz),0.).b*${TALL.toFixed(1)};
-  float shut=clamp((lo.r*${TALL.toFixed(1)}-vL.y)*.2,0.,1.)*.45+clamp((hi.r*${TALL.toFixed(1)}-vL.y)*.12,0.,1.)*.45;tAo=1.-shut*(kind==${K.slate}||kind==${K.tile}?.5:1.);
+  vec2 z=vL.xz+n.xz*1.6;float lo=topAt(z,3.6+LEVEL),hi=topAt(z,5.2+LEVEL);float land=textureLod(uMap,plan(vL.xz),0.).b*${TALL.toFixed(1)};
+  float shut=clamp((lo-vL.y)*.2,0.,1.)*.45+clamp((hi-vL.y)*.12,0.,1.)*.45;tAo=1.-shut*(kind==${K.slate}||kind==${K.tile}?.5:1.);
   vec4 here=textureLod(uMap,plan(vL.xz+n.xz*.8),max(0.,1.+LEVEL));float high=max(0.,vL.y-land);
-  float pool=here.g*exp(-high*.33)*mix(.55,1.,abs(n.y));if(kind!=${K.bulb}&&kind!=${K.clock}&&tPane<.5)tGlow+=diffuseColor.rgb*vec3(1.,.5,.18)*pool*4.6*uLamps; }`
+  if(uPits>0)here.g*=1.-clamp(sunkAt(vL.xz,3.)*.12,0.,1.);float pool=here.g*exp(-high*.33)*mix(.55,1.,abs(n.y));if(kind!=${K.bulb}&&kind!=${K.clock}&&tPane<.5)tGlow+=diffuseColor.rgb*vec3(1.,.5,.18)*pool*4.6*uLamps; }`
