@@ -47,7 +47,7 @@ export function WorldPanels({ playing }: { playing: boolean }) {
     <>
       {door && playing && <button type="button" className={styles.door} {...{ [WAY_IN]: 'door' }} onClick={() => choose(true)}>Look round the world</button>}
       {problem && !choosing && <p role="status" className={styles.problem}>{problem} <Button onClick={() => choose(false)}>Close</Button></p>}
-      {!choosing && !still && !needed && (viewed && destinations.some(({ id }) => id === viewed) ? (
+      {!choosing && !still && !needed && !problem && (viewed && !offer?.again && destinations.some(({ id }) => id === viewed) ? (
         <SeeWhere placeId={viewed} className={styles.offer} over={!playing} />
       ) : offer && (
         <Button className={styles.offer} data-over={!playing || undefined} {...{ [WAY_IN]: 'offer' }} onClick={() => show(way, offer.id)}>{invited(offer)}</Button>

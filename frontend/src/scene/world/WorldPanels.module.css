@@ -231,6 +231,27 @@
   padding: 12px 12px 12px 20px;
 }
 
+/* On a phone it stands where an offer would, clear of the move. */
+@media (orientation: landscape) and (max-height: 559px) {
+  .problem {
+    bottom: calc(12px + var(--safe-bottom));
+    left: calc(12px + var(--safe-left));
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    max-width: 236px;
+  }
+}
+
+@media (orientation: portrait) {
+  .problem {
+    top: calc(112px + var(--safe-top));
+    right: 12px;
+    bottom: auto;
+    left: 12px;
+    justify-content: space-between;
+  }
+}
+
 /* The way out stays in view, before the words. */
 @media (orientation: portrait), (max-height: 559px) {
   .beside button {
