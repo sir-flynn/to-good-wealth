@@ -585,7 +585,7 @@ them straight to the final count (`skip`).
 
 **How it plays**, in 1,200 games between bots for each length and size, with the running start:
 - Whoever reaches the flag wins 90 to 97% of the time. The lead changes after that in 3 to 10% of games, which is less than was meant.
-- In a normal game the first dream comes about 14 rounds before the flag is reached. Whoever has it goes on to win 67, 60, 53 and 49% of the time with 2, 3, 4 and 6 players. In a short game it comes about 4 rounds before, and they win 78, 72, 66 and 62%.
+- In a normal game the first dream comes about 14 rounds before the flag is reached. Whoever has it goes on to win 67, 60, 54 and 50% of the time with 2, 3, 4 and 6 players. In a short game it comes about 4 rounds before, and they win 78, 71, 66 and 63%.
 - Hardly anybody wins without a dream, and a bot that never buys one hardly ever wins. In a normal game 97 to 99% of players leave The Grind, and 0 to 2% finish on nought.
 - A bot that plays for points wins only 1.1 times its share against three that play for money until the last turn. Building up what you own is good for both.
 - A bot that goes to court and to ruin for the sake of a comeback wins less than its share.
