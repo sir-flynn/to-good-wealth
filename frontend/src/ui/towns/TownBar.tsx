@@ -21,10 +21,9 @@ export function TownBar({ players, myId }: { players: Player[]; myId: string }) 
           {asked && layout !== 'landscape' && <span>{HAND}</span>}
         </p>
       )}
-      {!open && wish && <p role="status" className={styles.words}>{wish.playerId === myId ? 'Your town' : 'The town'} is on its way.</p>}
       {hint && <p role="status" className={styles.words}>Pinch or scroll to look closer. This is your town.</p>}
       {asked && <Button primary onClick={leaveTown}>Back to the board</Button>}
-      {!whose && !hint && (missed
+      {!open && wish ? <Button aria-disabled><span role="status">It is on its way</span></Button> : !whose && !hint && (missed
         ? <Button primary onClick={() => visitTown(missed.playerId, missed.block)}>See what has changed</Button>
         : <Button onClick={() => visitTown(myId)}>Your town</Button>)}
     </aside>

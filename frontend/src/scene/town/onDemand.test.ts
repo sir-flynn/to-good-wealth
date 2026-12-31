@@ -6,13 +6,13 @@ import { coach, useGuide, visitTown } from './guide'
 import { boardTowns, type Shown } from './handle'
 import { takeWishes, whenWanted } from './onDemand'
 
-const flat = { id: 'h', kind: 'property', plot: 14 }
+const [start, flat] = [{ id: 'a', kind: 'property', plot: 0 }, { id: 'h', kind: 'property', plot: 14 }]
 const table = (mine: object[], theirs: object[] = []) => useGame.setState({ myId: 'me', state: { players: [{ id: 'me', holdings: mine }, { id: 'bea', holdings: theirs }] } as unknown as GameState })
 let stops: (() => void)[]
 beforeEach(() => {
   vi.useFakeTimers({ now: 0 })
   stops = []
-  table([])
+  table([start])
   return () => {
     for (const stop of stops) stop()
     boardTowns.clear()
@@ -29,11 +29,11 @@ describe('in a window that does not show the towns, they are begun', () => {
     ['with the first wide view', () => useBoard.setState({ wide: true })],
     ['with the first visit', () => visitTown('bea')],
     ['when one is asked for finely', () => boardTowns.askNear('bea')],
-    ['when the player has a building of their own', () => table([flat])],
+    ['when the player comes to own another building', () => table([start, flat])],
   ])('%s, once', (_, want) => {
     const begin = vi.fn()
     stops = [takeWishes(), whenWanted(begin)]
-    table([{ id: 's', kind: 'shares' }], [flat])
+    table([start, { id: 's', kind: 'shares' }], [flat])
     expect(begin).not.toHaveBeenCalled()
     want()
     want()
@@ -41,7 +41,7 @@ describe('in a window that does not show the towns, they are begun', () => {
   })
   it('and the way to the first building is offered', () => {
     stops = [whenWanted(vi.fn())]
-    table([flat])
+    table([start, flat])
     expect(useGuide.getState().missed).toEqual({ playerId: 'me', block: 2 })
   })
 })

@@ -15,7 +15,7 @@ const me = player({ id: 'me', name: 'Ada' })
 const bea = player({ id: 'bea', name: 'Bea' })
 const bar = (guide: Partial<ReturnType<typeof useGuide.getState>>) => {
   // drawn as text, a store is as it was at first
-  Object.assign(useGuide.getInitialState(), { open: true, at: null, asked: false, hint: false, missed: null, ...guide })
+  Object.assign(useGuide.getInitialState(), { open: true, at: null, asked: false, hint: false, missed: null, toCome: false, wish: null, ...guide })
   return words(<TownBar players={[me, bea]} myId="me" />)
 }
 afterEach(() => { coach.current = null })
@@ -25,6 +25,13 @@ it('offers one\'s own town, once there are towns', () => {
   expect(words(<VisitTown player={bea} mine={false} />)).toBe('')
   expect(bar({})).toBe('Your town')
   expect(words(<VisitTown player={bea} mine={false} />)).toBe("Visit Bea's town")
+})
+
+it('offers one\'s own town before there are any, where they come when somebody asks', () => {
+  expect(bar({ open: false, toCome: true })).toBe('Your town')
+  expect(words(<VisitTown player={bea} mine={false} />)).toBe("Visit Bea's town")
+  expect(bar({ open: false, toCome: true, wish: { playerId: 'me', block: null } })).toBe('It is on its way')
+  expect(bar({ open: false, toCome: true, missed: { playerId: 'me', block: 1 } })).toBe('See what has changed')
 })
 
 it('says where the camera is, and how to look round for somebody who asked to go', () => {
