@@ -56,6 +56,25 @@ async function checkButtons({ page }, names) {
   }
 }
 
+/** Bots agree to carry on at once, so the question that people get is put together here from its own styles, on the narrowest phone. */
+async function checkQuestion(ada) {
+  const { page } = ada
+  await page.setViewportSize({ width: 320, height: 640 })
+  await button(ada, 'Carry on living').evaluate((carryOn) => {
+    const rules = [...document.styleSheets].flatMap((sheet) => [...sheet.cssRules])
+    const [, name] = rules.map(({ selectorText }) => /^\.(\S*asked\S*) button$/.exec(selectorText)).find(Boolean)
+    const question = document.createElement('div')
+    question.className = name
+    for (const words of ['Carry on too', 'No, thank you']) {
+      const answer = carryOn.cloneNode()
+      answer.textContent = words
+      question.append(answer)
+    }
+    carryOn.before(question)
+  })
+  await checkButtons(ada, ['Carry on too', 'No, thank you'])
+}
+
 /** How many colours the canvas shows with everything else hidden. A blank one has hardly any. */
 async function coloursDrawn({ page }) {
   const showOnlyCanvas = (only) => page.evaluate((hide) => {
@@ -216,6 +235,7 @@ async function play(browser, server, screen) {
     await picture('podium')
     await checkPage(ada, 'The podium')
     await checkButtons(ada, ['Carry on living', 'Play again together', 'Leave'])
+    if (screen === 'upright') await checkQuestion(ada)
     assert.deepEqual(problems, [], 'the console')
     console.log(`${engine}, ${screen}, ${width} by ${height}: played to the podium in ${ada.state.race.round} rounds, with ${[...kinds].join(', ')}`)
   } catch (error) {
