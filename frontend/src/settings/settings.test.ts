@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { defaultChoices } from './defaults'
+import { defaultChoices, knownVisits } from './defaults'
 import { chipFor, guessLevel, highestLevel, isCramped, type Device } from './device'
 import { withLightMaps } from './compact'
 import { PRESETS } from './quality'
@@ -156,4 +156,9 @@ describe('store', () => {
 it('has fine maps from the medium level up, and light ones where memory is short', () => {
   expect((['low', 'medium', 'high', 'ultra'] as const).map((level) => PRESETS[level].maps)).toEqual(['light', 'fine', 'fine', 'fine'])
   expect(withLightMaps(PRESETS.high)).toEqual({ ...PRESETS.high, maps: 'light', place: 'phone' })
+})
+
+it('goes to see what it would by default when what was kept about the towns means nothing', () => {
+  expect(['mine', 'none', 'all'].map(knownVisits)).toEqual(['mine', 'none', 'all'])
+  expect(['some', null, 3, undefined].map(knownVisits)).toEqual(['all', 'all', 'all', 'all'])
 })
