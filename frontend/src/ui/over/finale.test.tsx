@@ -177,6 +177,13 @@ describe('the last screen', () => {
     expect(page(asked)).toContain('No, thank you')
     expect(page(asked, 'bea')).toContain('Waiting for Marlowe.')
   })
+  it('counts the others where their names would leave no room for the results', () => {
+    const ids = ['p1', 'p2', 'p3']
+    const now = over({ carryOn: { byId: 'me', yes: ['me'], waiting: ids } })
+    const page = words(<CarryOn state={{ ...now, players: [me, ...ids.map((id) => player({ id, name: `Somebody ${id}` }))] }} myId="me" />)
+    expect(page).toContain('Waiting for 3 of you.')
+    expect(page).not.toContain('Somebody')
+  })
   it('shares a win between everybody who has one', () => {
     expect(words(<WinScreen state={over({ winnerIds: ['bea', 'me'], decided: 'shared' })} myId="me" />)).toContain('You and Bea share the win with 45 points each')
   })

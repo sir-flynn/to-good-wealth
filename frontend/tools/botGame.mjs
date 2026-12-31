@@ -44,6 +44,18 @@ async function checkPage({ page }, where) {
   assert(canvas && !told, `${where} has no board`)
 }
 
+/** What to do next is said in short words, which are read at a glance only if each button keeps to one line. */
+async function checkButtons({ page }, names) {
+  for (const name of names) {
+    const lines = await page.getByRole('button', { name, exact: true }).evaluate((element) => {
+      const words = document.createRange()
+      words.selectNodeContents(element)
+      return new Set([...words.getClientRects()].map(({ top }) => Math.round(top))).size
+    })
+    assert.equal(lines, 1, `the lines that "${name}" takes`)
+  }
+}
+
 /** How many colours the canvas shows with everything else hidden. A blank one has hardly any. */
 async function coloursDrawn({ page }) {
   const showOnlyCanvas = (only) => page.evaluate((hide) => {
@@ -203,6 +215,7 @@ async function play(browser, server, screen) {
     await page.getByRole('list', { name: 'The podium' }).waitFor()
     await picture('podium')
     await checkPage(ada, 'The podium')
+    await checkButtons(ada, ['Carry on living', 'Play again together', 'Leave'])
     assert.deepEqual(problems, [], 'the console')
     console.log(`${engine}, ${screen}, ${width} by ${height}: played to the podium in ${ada.state.race.round} rounds, with ${[...kinds].join(', ')}`)
   } catch (error) {

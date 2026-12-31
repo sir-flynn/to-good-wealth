@@ -56,12 +56,23 @@
   gap: 10px;
 }
 
+/* The three fit beside each other on a laptop, with every one on a single line. */
+.buttons > button {
+  padding-inline: 12px;
+}
+
 .buttons > :first-child {
-  flex: 1;
+  flex: 1 0 auto;
 }
 
 .buttons > :is(p, div):first-child {
-  flex-basis: 100%;
+  flex: 1 1 100%;
+}
+
+/* Who can start another game, with the way out beside it. */
+.buttons > p:not(:first-child) {
+  flex: 1 1 70%;
+  overflow-wrap: anywhere;
 }
 
 /* For the podium with whoever's story it is beside it. */
@@ -122,6 +133,10 @@
 
   .detail h1 {
     font-size: 24px;
+  }
+
+  .buttons > :first-child {
+    flex-basis: 100%;
   }
 }
 
