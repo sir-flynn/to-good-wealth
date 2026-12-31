@@ -14,7 +14,7 @@ import { director } from './director'
 import { loan } from './loan'
 import { Dolly } from './Dolly'
 import { closeView, cramped, defaultView, frame, viewOf, wideView } from './framing'
-import { insetsFor, type Screen } from './insets'
+import { insetsFor, insetsForBay, type Screen } from './insets'
 import { cameraInsets } from './shot'
 
 const PATIENCE_MS = 4000
@@ -53,7 +53,8 @@ export function CameraRig({ screen }: { screen: Screen }) {
   const wide = asked || showsBay(screen, width, height)
   const { view, framing, close } = useMemo(() => {
     if (shot) return { view: shot.view, framing: frame(shot.view, width, height, cameraInsets(shot)), close: false }
-    const insets = insetsFor(screen, layout, width, height, viewing !== null, covered)
+    const clear = insetsFor(screen, layout, width, height, viewing !== null, covered)
+    const insets = wide && !viewing ? insetsForBay(clear, screen, layout) : clear
     const whole = viewing ? viewOf(viewing) : (wide ? wideView : defaultView)(width, height, insets)
     const subject = giving ? LANDMARK_AT : active && tileOf(active.ring, active.pos).position // a gift is worth more of the picture than whoever made it
     const close = !viewing && !wide && subject !== undefined && cramped(width, height, insets, giving)
