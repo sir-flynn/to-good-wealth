@@ -189,8 +189,8 @@ export function World({ screen }: { screen: Screen }) {
   const meetGlobe = () => {
     if (refused || boardGlobe.parts === parts.current) return
     parts.current = boardGlobe.parts
-    useAway.setState({ destinations: [], globe: [] })
-    if (!parts.current) return
+    // a finer globe that takes the place of another leads to the same places, and the button for them stays under the keyboard
+    if (!parts.current) return useAway.setState({ destinations: [], globe: [] })
     const asked = parts.current
     void theWorld(gl, latest.current.maps).then(({ destinations, globeCredits }) => { if (parts.current === asked) useAway.setState({ destinations, globe: globeCredits }) }, () => {})
   }

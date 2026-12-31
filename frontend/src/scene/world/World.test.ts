@@ -68,6 +68,8 @@ it('can still be flown to after a change of graphics level', async () => {
   await picture()
   expect(useAway.getState()).toMatchObject({ destinations: [inn], lost: false })
   boardGlobe.parts = {} as GlobeParts // the globe with more sides that takes its place
+  for (const draw of frames) draw(null, 0.016)
+  expect(useAway.getState().destinations).toEqual([inn]) // not for a moment without them, or the button would go from under the keyboard
   await picture()
   await picture()
   expect(useAway.getState()).toMatchObject({ destinations: [inn], lost: false })
