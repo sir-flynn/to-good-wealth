@@ -23,7 +23,7 @@ var neverMet = map[string]map[int]limit{
 
 // normalRaces is how many games for each size of table. With a third as many, luck alone made fair jobs look unfair now and then: the fewer
 // play in a game, the more games it takes.
-var normalRaces = map[int]int{2: 16_000, 3: 4_800, 4: 4_800, 6: 3_600}
+var normalRaces = map[int]int{2: 16_000, 3: 4_800, 4: 4_800, 6: 7_200}
 
 // TestANormalRace is a short version of TestTheRace, which plays every length, with and without the running start. TestEveryOtherRace has the rest.
 func TestANormalRace(t *testing.T) {
