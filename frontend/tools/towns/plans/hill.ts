@@ -49,7 +49,7 @@ export function mount(): Sketch {
     character: 'hill', name: 'mount', seed, field, stone: (x, z) => quay(x, z) + 3, ground,
     streets: [street(low, 4.6), street(middle, 4.2), street(high, 3.6)],
     squares: [{ edge: [[-13, 36], [13, 36], [13, 43], [-13, 43]], from: 'town' }],
-    blocks: [...row(low, { off: 2.7, start: 2.4, widths: [14.6, 14.6, 14.6, -1.2, 14.6, 14.6, 14.6], gap: 3.4, deep: 10.6 }), ...row(middle, { off: 2.4, start: 7, widths: [14.4, 14.4, -1, 14.4, 14.4], gap: 4.8, deep: 10.4 }), c[0], c[2]],
+    blocks: [...row(low, { off: 2.7, start: 2.4, widths: [14.6, 14.6, 14.6, -1.2, 14.6, 14.6, 14.6], gap: 3.4, deep: 10.6 }), ...row(middle, { off: 2.4, start: 4.4, widths: [14.2, 14.2, -0.6, 14.2, 14.2], gap: 6.6, deep: 9.8 }), c[0], c[2]],
     home: { ...c[1], wide: 9, deep: 7 }, old: [plot(-30, 33, 25, 8, 7), plot(31, 33, -25, 8, 7), plot(-51, -2, 60, 8, 7)],
     landmark: plot(33, -29, -15, 10, 10),
     works: {

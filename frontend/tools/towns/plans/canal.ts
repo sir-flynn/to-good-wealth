@@ -58,7 +58,7 @@ export function ringCanal(): Sketch {
       'second-bridge': { line: [across(222).a, across(222).b], wide: 3.8, over: true }, 'arcaded-front': { line: arc(0, 36, 32.4, 31.4, 214, 146, 20), wide: 2.6 },
       galleria: { line: [[16.6, 13.2], [22.8, 22.6]], wide: 11, over: true },
     },
-    boats: [boat('barge', -20.6, 19, 40), boat('barge', 11, 12.2, 113), boat('row', -9, 11.4, 70), boat('row', 26, 30, 170), boat('row', -26.6, 32, 5), boat('barge', 26.2, 40, 175, 'city'), boat('sail', 0, 45, 90, 'town')],
+    boats: [boat('barge', -20.6, 19, -40), boat('barge', 11, 12.2, 65), boat('row', -9, 11.4, 70), boat('row', 26, 30, 170), boat('row', -26.6, 32, 5), boat('barge', 26.2, 40, 175, 'city'), boat('sail', 0, 45, 90, 'town')],
     bridges: [{ ...across(196), from: 'hamlet' }, { ...across(133), from: 'hamlet' }], flag: [11, 38.6], stalls: [[-9, 36.6], [-4, 38.4], [4, 36.8]],
   }
 }

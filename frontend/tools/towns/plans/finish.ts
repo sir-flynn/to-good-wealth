@@ -33,7 +33,8 @@ export function finish(sketch: Sketch): { file: PlanFile; problems: string[]; co
   const survey = surveyor(sketch)
   sketch.blocks.forEach(survey.take)
   const settled = (plot: Plot, name: string, keepOff = true): Plot => {
-    const found = survey.nearest(plot, keepOff)
+    const smaller = (by: number) => survey.nearest({ ...plot, wide: plot.wide * by, deep: plot.deep * by }, keepOff)
+    const found = smaller(1) ?? smaller(0.9) ?? smaller(0.8)
     if (!found) problems.push(`there is no room for ${name}`)
     survey.take(found ?? plot)
     return found ?? plot

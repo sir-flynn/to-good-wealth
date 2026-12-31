@@ -57,10 +57,10 @@ export function surveyor(sketch: Sketch) {
   return {
     take: (plot: Plot) => { taken.push(corners(plot)) },
     free,
-    /** The plot, moved as little as will do; nothing when there is no room within ten metres. */
+    /** The plot, moved as little as will do; nothing when there is no room anywhere. */
     nearest(plot: Plot, keepOff: boolean): Plot | null {
-      for (let far = 0; far <= 10; far += 0.5) {
-        const round = far ? 16 : 1
+      for (let far = 0; far <= 48; far += far < 12 ? 0.5 : 1.5) {
+        const round = far ? 12 + Math.floor(far) * 2 : 1
         for (let i = 0; i < round; i++) {
           const a = (i / round) * Math.PI * 2
           const moved = { ...plot, x: plot.x + Math.sin(a) * far, z: plot.z + Math.cos(a) * far }
@@ -112,7 +112,7 @@ export function mooring(boat: Boat, field: Field, others: readonly Boat[], piers
     return [x + a * c + b * s, z + b * c - a * s]
   }))
   const kept = others.map((each) => ({ at: each.at, reach: (HULLS[each.kind][0] + long) / 2, turn: each.turn, wide: HULLS[each.kind][1] }))
-  for (let far = 0; far <= 9; far += 0.5) {
+  for (let far = 0; far <= 16; far += 0.5) {
     const round = far ? 14 : 1
     for (let i = 0; i < round; i++) {
       const a = (i / round) * Math.PI * 2

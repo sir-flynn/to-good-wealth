@@ -1,7 +1,6 @@
 // Two harbours: houses in a ring round a basin, and one long quay behind two moles.
-import { smooth } from '../../../src/scene/town/kit/sums'
 import { arc, bent, box, curve, cut, ellipse, isle, join, ragged, strip } from './land'
-import { noise } from '../../../src/scene/town/kit/sums'
+import { noise, smooth } from '../../../src/scene/town/kit/sums'
 import { plot, row } from './rows'
 import { boat, street, type Sketch } from './sketch'
 
@@ -24,12 +23,12 @@ export function basin(): Sketch {
   const outer = row(upper, { off: 2.7, start: 1, widths: [14.5, 15.5, 15.5, 15.5, 15.5, 11], gap: 2, deep: [11.5, 12.5, 12.5, 12.5, 12.5, 10] })
   return {
     character: 'harbour', name: 'basin', seed, field, stone, ground,
-    streets: [street(quay, 5), street(upper, 4.4), street(back, 4), street(curve([[2, 8.5], [1, 0], [2, -8]]), 3, 'steps'), street(curve([[36, 12], [36, 24], [33, 32]]), 3.6), street(curve([[-37, 12], [-37, 22], [-34, 29]]), 3.6)],
-    blocks: [...row(quay, { off: 2.9, start: 1.5, widths: [14.5, 15, 15, 14.5], gap: 2.4, deep: [11, 12, 12, 11] }), ...outer.slice(0, 5), ...row(back, { off: 2.4, start: 5, widths: [15.5, 15.5, 15.5], gap: 2, deep: 11 })],
+    streets: [street(quay, 5), street(upper, 4.4), street(back, 4), street([[0, 9], [0, -7]], 3, 'steps'), street(curve([[36, 12], [36, 24], [33, 32]]), 3.6), street(curve([[-37, 12], [-37, 22], [-34, 29]]), 3.6)],
+    blocks: [...row(quay, { off: 2.9, start: 1.5, widths: [14, 14.4, -1.6, 14.4, 14], gap: 2.4, deep: [11, 12, 12, 11] }), ...outer.slice(0, 5), ...row(back, { off: 2.4, start: 5, widths: [15.5, 15.5, 15.5], gap: 2, deep: 11 })],
     home: { ...outer[5], wide: 10, deep: 9.5 }, old: [plot(28.5, 31.5, -30, 8, 7), plot(-29, 27.5, 25, 7.5, 7), plot(-45, 23, 20, 8, 7)],
     landmark: plot(-36, 36.5, 15, 10, 10),
     works: {
-      'fish-market': { plot: plot(23.8, 38.6, 12, 12, 6.5) }, 'customs-house': { plot: plot(37.5, 37, 5, 10.5, 9) },
+      'fish-market': { plot: plot(27, 37.4, -4, 11.4, 6.4) }, 'customs-house': { plot: plot(41, 25, -30, 10.5, 9) },
       'quay-tram': { line: arc(0, 31, 21.6, 20.6, 256, 104), wide: 3 }, 'harbour-arch': { line: [[-11.6, 41.8], [11.6, 41.8]], wide: 5, high: 1.7, over: true },
     },
     boats: [boat('fishing', -13, 24, 28), boat('fishing', 13.4, 25, -25), boat('row', -3, 17, 80), boat('sail', 4, 27, 40), boat('row', 9, 19.4, 130), boat('row', -7.4, 34, 10), boat('sail', -5, 23, -20, 'town'), boat('fishing', 7.6, 35, 160, 'city')],
@@ -51,10 +50,10 @@ export function longQuay(): Sketch {
   const front: [number, number][] = [[-49.4, 14], [49.4, 14]]
   const middle = bent(-3.2, 47, 0.0022)
   const top = bent(-21.4, 38, 0.002, -2)
-  const [a, b, c] = [row(front, { off: 2.9, start: 1, widths: [14.5, 13, 14.5, -3.4, 14.5, 10.8, 14.5], gap: 1.7, deep: [12, 8.5, 12, 12, 9.5, 12] }), row(middle, { off: 2.6, start: 5, widths: [15, 16, 15.5, 16, 15], gap: 2.2, deep: 12.4 }), row(top, { off: 2.3, start: 13, widths: [15, 15.5, 15], gap: 2.2, deep: 11 })]
+  const [a, b, c] = [row(front, { off: 2.9, start: 1, widths: [14.5, 13, 14.5, -3.4, 14.5, 10.8, 14.5], gap: 1.7, deep: [12, 8.5, 12, 12, 9.5, 12] }), row(middle, { off: 2.6, start: 5, widths: [15, 15.4, 15, 15.4, -2, 13.6], gap: 2.2, deep: 12.4 }), row(top, { off: 2.3, start: 13, widths: [15, 15.5, 15], gap: 2.2, deep: 11 })]
   return {
     character: 'harbour', name: 'long quay', seed, field, stone, ground,
-    streets: [street(front, 5), street(middle, 4.4), street(top, 4), street([[-1.6, 12], [-1.6, -2]], 3, 'steps'), street(curve([[33, -5], [35, -12], [31, -21]]), 3, 'steps')],
+    streets: [street(front, 5), street(middle, 4.4), street(top, 4), street([[-1.6, 12], [-1.6, -2]], 3, 'steps'), street(curve([[27, -5], [27, -21]]), 3, 'steps')],
     blocks: [a[0], a[2], a[3], a[5], ...b, ...c], home: plot(46, -15, -20, 10, 9),
     old: [plot(-46.5, -14, 25, 8, 7), plot(-27.5, -25, 12, 8, 7), plot(38.6, -28, -20, 8, 7)],
     landmark: plot(32, -31, 0, 9.5, 9),

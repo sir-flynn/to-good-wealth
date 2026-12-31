@@ -12,9 +12,8 @@ export function crescent(): Sketch {
   const ground = (x: number, z: number) => 0.5 + 1.2 * smooth(0, 5, field(x, z)) + 2.6 * smooth(26, 4, z) + 2.2 * smooth(-20, -28, z) + 0.3 * n(x * 0.07, z * 0.07)
   const inner = arc(0, 23, 31.4, 31, 248, 112)
   const outer = arc(0, 23, 50, 49, 222, 138)
-  const front: [number, number][] = [[-50, 34.8], [50, 34.8]]
-  const left = row(front, { off: 2.6, start: 4.6, widths: [14.5, 14.5], gap: 2, deep: 11 })
-  const right = row(front, { off: 2.6, start: 64.4, widths: [14.5, 14.5], gap: 2, deep: 11 })
+  const left = row(curve([[-49, 31], [-34, 34.6], [-15, 34]]), { off: 2.5, start: 2.4, widths: [14, 14], gap: 3.6, deep: 11 })
+  const right = row(curve([[15, 34], [34, 34.6], [49, 31]]), { off: 2.5, start: 1, widths: [14, 14], gap: 3.6, deep: 11 })
   return {
     character: 'garden', name: 'crescent', seed, field, stone: (x, z) => Math.min(bay(x, z) + 5, 5), ground,
     streets: [street(inner, 4.4), street(outer, 4), street(curve([[-49, 31], [-34, 34.6], [-15, 34]]), 3.8), street(curve([[49, 31], [34, 34.6], [15, 34]]), 3.8), street(curve([[-15, 34], [-6, 31.6], [6, 31.6], [15, 34]]), 3.8)],
@@ -42,7 +41,7 @@ export function gardenSquare(): Sketch {
     lawns: [[[-14.6, -10.6], [14.6, -10.6], [14.6, 21], [-14.6, 21]]], squares: [{ edge: [[1, 26], [23, 26], [23, 41], [1, 41]], from: 'town' }],
     blocks: [
       plot(-20.6, 14, 90, 15.4, 11.6), plot(-20.6, -3.4, 90, 15.4, 11.6), ...row([[-27, -13.6], [27, -13.6]], { off: 2.7, start: 2.4, widths: [15.4, 15.4, 15.4], gap: 1.6, deep: 11 }),
-      plot(20.6, -3.4, -90, 15.4, 11.6), plot(20.6, 14, -90, 15.4, 11.6), plot(-43.4, 17.4, 14, 15, 11), plot(43.4, 17.4, -14, 15, 11), plot(-43.4, -3.8, 0, 15.6, 11.6), plot(43.4, -3.8, 0, 15.6, 11.6), plot(-20, 37.6, 4, 15, 9.4),
+      plot(20.6, -3.4, -90, 15.4, 11.6), plot(20.6, 14, -90, 15.4, 11.6), plot(-42.4, 15.6, 17, 14, 10.2), plot(42.4, 15.6, -17, 14, 10.2), plot(-43.4, -3.8, 0, 15.6, 11.6), plot(43.4, -3.8, 0, 15.6, 11.6), plot(-18, 35.8, 3, 14.6, 8.4),
     ],
     home: plot(-37.6, 34.4, 16, 10, 8.6), old: [plot(35, 34.4, -14, 8, 7), plot(-35.4, -19.4, 16, 8, 7), plot(36, -19.4, -16, 8, 7)],
     landmark: plot(0, 14.4, 0, 9, 9),

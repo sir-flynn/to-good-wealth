@@ -50,7 +50,7 @@ export function sandyBay(): Sketch {
   const b = row(upper, { off: 2.2, start: 1.6, widths: [14.5, 15, 15, 15, 14.5], gap: 2.2, deep: 10.8 })
   return {
     character: 'fishing', name: 'sandy bay', seed, field, stone: () => -9, ground,
-    streets: [street(strandLine, 4), street(upper, 3.8), street(back, 3.4), street(curve([[-34, 27], [-38, 30], [-42, 30]]), 2.4, 'path')],
+    streets: [street(strandLine, 4), street(upper, 3.8), street(back, 3.4), street(curve([[-34.6, 30.6], [-38, 31], [-42, 31.4]]), 2.4, 'path')],
     blocks: [...row(strandLine, { off: 2.4, start: 2, widths: [14.5, 15, 15, 15, 14.5], gap: 2.6, deep: [10.4, 11, 11, 11, 10.4] }), ...b, ...row(back, { off: 2, start: 10, widths: [15, 15], gap: 2.4, deep: 10.4 })],
     home: plot(43.4, 34.6, -30, 9.6, 8.6), old: [plot(-50, 19, 50, 7.6, 7), plot(51, 22, -46, 8, 7), plot(36, -21, -20, 8, 7)],
     landmark: plot(-43, 38, 10, 7.4, 7.4),
