@@ -1,12 +1,13 @@
 // For now: measures every question from the press on a small phone on its side.
 import { readFileSync } from 'node:fs'
-import { chosenBrowser, launch } from './browsers.mjs'
+import * as playwright from 'playwright'
+import { chosenBrowser } from './browsers.mjs'
 import { button, isTheirMove, sitDown, takePicture, takeTurn } from './player.mjs'
 import { buildPage, startServer, until, workFolder } from './serve.mjs'
 
 const work = workFolder('tgw-fit-')
 const server = await startServer({ page: buildPage(work.path), work: work.path, tags: 'smoke' })
-const browser = await launch(chosenBrowser())
+const browser = await playwright.firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'ui.useOverlayScrollbars': 0, 'widget.gtk.overlay-scrollbars.enabled': false } })
 const { situations } = JSON.parse(readFileSync('../backend/internal/game/content/publicity.json', 'utf8'))
 let ada, page
 for (let game = 1; ; game++) {
@@ -49,7 +50,7 @@ const told = await page.evaluate(({ card, situations }) => {
     story.textContent = v.body
     s.answers.forEach((_, i) => { if (buttons[i]) buttons[i].textContent = s.answers[(i + turn) % s.answers.length].label })
     const [p, st, f, l] = [move, story, buttons[0], buttons.at(-1)].map((e) => e.getBoundingClientRect())
-    out.push({ title: s.title, hidden: box.scrollHeight - box.clientHeight, bar: box.offsetWidth - box.clientWidth, over: +(st.bottom - f.top).toFixed(1), story: st.height, lines: st.height / parseFloat(getComputedStyle(story).lineHeight), panel: [p.top, p.bottom], answers: [f.top, l.bottom], head: title.getBoundingClientRect().height })
+    out.push({ title: s.title, hidden: box.scrollHeight - box.clientHeight, bar: box.offsetWidth - box.clientWidth, seen: [...box.querySelectorAll('p,h2')].map((e) => e.textContent.slice(0, 40)), over: +(st.bottom - f.top).toFixed(1), story: st.height, lines: st.height / parseFloat(getComputedStyle(story).lineHeight), panel: [p.top, p.bottom], answers: [f.top, l.bottom], head: title.getBoundingClientRect().height })
   }
   return out
 }, { card: ada.state.card, situations })

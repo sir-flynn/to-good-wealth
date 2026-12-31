@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, firefox]
+        browser: [firefox]
         os: [ubuntu-24.04, windows-2025]
     defaults:
       run:
@@ -40,9 +40,6 @@ jobs:
       - run: npx playwright install --with-deps "$SMOKE_BROWSER"
       - run: |
           if [ "$RUNNER_OS" = Linux ]; then sudo apt-get install -y xvfb libgl1-mesa-dri; xvfb-run -a node tools/fit.mjs; else node tools/fit.mjs; fi
-      - run: |
-          if [ "$RUNNER_OS" = Linux ]; then run='xvfb-run -a'; fi
-          for i in 1 2 3 4; do $run npm run smoke 2>&1 | grep -E 'journey|^Error|Gave up' || true; done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
