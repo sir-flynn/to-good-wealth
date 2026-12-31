@@ -98,6 +98,21 @@ func TestSixTradesInATurnAreEnough(t *testing.T) {
 	do(t, g, q, g.trading(q, "divest", l.ID, tradesEach))
 }
 
+func TestABotAsksForNoMoreTradesThanItMayMake(t *testing.T) {
+	g := table(t, 2)
+	p := current(g)
+	l := story(g, 20, 9)
+	l.Reports[len(l.Reports)-1].Bosses = 3
+	p.Cash = 1_000_000
+	if a, ok := g.botTrade(p); !ok || a.CompanyID != l.ID {
+		t.Fatalf("it sees nothing to buy: %+v", a)
+	}
+	p.trades = trades{turn: g.state.TurnNo, made: tradesEach}
+	if a, ok := g.botTrade(p); ok {
+		t.Errorf("it asks for what would be refused: %+v", a)
+	}
+}
+
 func TestTradingToAndFroIsOneLineOfTheLog(t *testing.T) {
 	g := table(t, 2)
 	p, q := current(g), after(g, current(g))
