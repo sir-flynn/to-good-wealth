@@ -584,18 +584,35 @@ things there pay each payday (`strengths`, strongest first, without those whose 
 |---|---|
 | A hotel | The quarter of its space |
 | A big deal | Where its buyer is standing, or the next quarter round, as they choose. `card.quarters` names both, and `buy` says which with `option`, 0 or 1. Saying nothing means where they stand. After the Old Town comes the Harbour |
-| What you bring out of The Grind | What pays most goes to the quarter of your own dream, the next to the quarter after it, and so on round. Things that pay the same go in the order you bought them |
+| What you bring out of The Grind | It counts there only for what you add to it out here (see below). What pays most goes to the quarter of your own dream, the next to the quarter after it, and so on round. Things that pay the same go in the order you bought them |
 | A business made from fifteen minutes of fame | Where its owner is standing or, if it began in The Grind, like everything else from there |
 
 - **What counts** is what your things there pay each payday, with any work that has been paid for and has not stopped. A snag, a repair or damage counts for less until it is put right, and something that loses money takes away. Below nought is nought.
+- **What you brought from The Grind counts for what has become of it since.** What it already paid as it arrived (`arrived` on what you own) is left out of its quarter, so it starts at nothing and grows as you build it up. With all of it counted, the best paid jobs won twice as often as the worst: whoever
+  arrived with the most ran the most quarters without lifting a finger.
 - **Level** things leave the quarter with whoever ran it. If neither of them did, nobody runs it, and nobody runs one where nothing pays.
 - It is worked out again after every move and whenever somebody leaves, and the board is told (`quarter-taken`). There are no judging days. Missing turns or moving abroad changes nothing. Selling something, or a business closing, counts at once, and whatever somebody owned leaves with them.
-- **Running one brings no points until the final count.** Until then `inHand` on each score says what those somebody runs would bring that day, 10 for each. It is never in a total, brings nobody nearer the flag and settles no tie.
+- **Each is worth 15 points**, or 10 at a table of five or six, where the end would otherwise be too much of a lottery (`race.worth.quarter`). It is fixed as the game starts, whoever leaves.
+- **Running one brings no points until the final count.** Until then `inHand` on each score says what those somebody runs would bring that day. It is never in a total, brings nobody nearer the flag and settles no tie.
 - While a table plays on after the end there are no quarters. A rematch starts again.
-- **Bots** have a big deal stand in the next quarter if it would win that one and not the one they are in. Before the last lap, winning a quarter is worth two of their best paydays to them, as two rungs would be. On their last turn they weigh up rungs and quarters together, for
+- **Bots** have a big deal stand in the next quarter if it would win that one and not the one they are in. Before the last lap, winning a quarter is worth three of their best paydays to them, or two where it brings 10, as so many rungs would be. On their last turn they weigh up rungs and quarters together, for
   the most points and then the least money.
-- In 1,200 games between bots for each length and size, with the running start, each quarter finds somebody to run it, and one is then taken from somebody else 5, 7, 8 and 10 times in a normal game with 2, 3, 4 and 6 players. A bot that pays quarters no heed wins about 0.92 of its share.
-  `go test -tags balance ./internal/game -run 'TestWhatBecomesOfQuarters|TestBotsPlayForQuarters' -v` measures it, with the same settings as the race.
+- In 1,200 games between bots for each length and size, with the running start, a quarter is taken from somebody 5, 7, 8 and 11 times in a normal game with 2, 3, 4 and 6 players, 4 to 9 times in a short one and 6 to 13 in a long one. A bot that pays quarters no heed wins as often as the rest, 0.9 to 1.0 of its share: building up what you own
+  wins them anyway. `go test -tags balance ./internal/game -run 'TestBotsPlayForQuarters|TestTheEmpireIsWorthPlayingFor' -v` measures it, with the same settings as the race.
+
+### The last money
+Once everybody has had their last turn there is one more question for everybody in The Good Life with £10 or more left, all at the same time (`backing.go`): which quarter does the money you have left stand behind?
+
+- First everything that could still change is settled, as it would be at the final count: the last letters, contracts abroad, leaving The Grind and work that has been paid for. So everybody answers by the quarters as they will be, unless a case in court still closes something.
+- **Every £10 counts as £1 a payday** in the one quarter they choose (`backQuarter`, with `option` 1 to 4), on top of what their things there pay, even where they own nothing. If their things there lose money, it has to make up for that first. It is what they had as the question was put, with what is set aside for
+  tax or put down on a dream. None of it is spent, and it still settles a tie.
+- **It is a secret**, and cannot be changed. Everybody sees only who has yet to answer. A player's own answer is in `mine.backing`, with their money (`amount`) and what it counts for (`strength`).
+- **Saying nothing** (`done`, or running out of time) lets the rules choose by what everybody can see: the quarter it would win them by most or, if there is none, the one where their things pay most.
+- **Then the quarters are opened** one by one from the Harbour round, before anything else comes out. The strongest runs it and has its points. If the strongest are level, whichever of them ran it before the money came keeps it. If neither did, nobody has it.
+  `result.quarters` has who ran each (`wasId`), who does now (`runnerId`), what everybody had there with how much of that was money, and the order after it.
+- Whoever leaves before answering takes their money with them. Whoever is away is played for like a silent player.
+- **Bots** go only by what everybody can see. They draw one from the quarters they could lose and those they could win, and lean towards those of whoever is in front.
+- If everybody in a normal game puts their money against whoever is in front, that player seldom loses more than two quarters to it, and still wins 96, 84, 77 and 74% of the time with 2, 3, 4 and 6 players.
 
 ## Fifteen minutes
 In about one game in four, one player suddenly becomes famous, for making a gas bill readable. In code it is a `craze`.
@@ -641,10 +658,10 @@ Four things that the whole table can build in The Good Life, for everybody. Two 
 
 - **Buying a part**: `buildPart` with `ref`, the landmark, on your own turn in The Good Life and before rolling. It is paid for at once and whole. There is no haggling over it, no selling it and no giving it away.
 - **Five points a part**, which count towards the flag at once and are kept for good. They are in `lasting`, with the 5 for the Plain Bill, which is not a part.
-- **The price** goes by your best payday (`scale`), counted as at least £450,000: 3 of those for your first part, then 3½, 4, 4½ and 5, to the nearest £10,000. So selling up makes it no cheaper. `building` on each player has what the next would cost them today (`cost`), how many they have (`bought`) and
+- **The price** is 4 of your best payday (`scale`), counted as at least £450,000, to the nearest £10,000. It is the same for every part, and selling up makes it no cheaper. `building` on each player has what the next would cost them today (`cost`), how many they have (`bought`) and
   how many anybody may (`most`).
-- **Limits**: 5 parts each. After buying one you wait three rounds: from round 10 to round 13, say. `building.from` is the round in which the wait is over. On your last turn there is no wait, but only one part can be bought then.
-- There are 12 parts in all, so two players cannot build everything and six may run out.
+- **Limits**: 8 parts each. After buying one you wait two rounds: from round 10 to round 12, say. `building.from` is the round in which the wait is over. On your last turn there is no wait, but only one part can be bought then.
+- There are 12 parts in all, so nobody can build everything alone and six may run out.
 - Each part keeps the name and colour of whoever paid, so the parts of somebody who leaves stay built. Nobody else gets points for them.
 - **Away**: nothing is ever bought for somebody else. The wait runs on, whether or not you are there or missing turns.
 - In The Grind anybody can read about them, but not buy, and what is finished helps only once you are out.
@@ -732,22 +749,23 @@ Everybody plays for points, which everybody sees from the first turn to the last
 | What you run (`kept`): what your businesses, properties and hotels pay each payday in The Good Life | 5 for each rung below | Can fall |
 | Your name (`reputation`) | 5 for each full 10 above 40, up to 30. Under 30 costs 5 | Can fall |
 | Giving the Plain Bill to everybody (`lasting`) | 5 | Kept |
-| Each part of a landmark, also in `lasting` (see Landmarks) | 5, up to 25 | Kept |
+| Each part of a landmark, also in `lasting` (see Landmarks) | 5, up to 40 | Kept |
+| Each quarter you run (see The four quarters) | 15, or 10 with five or six players | Only at the final count |
 | Coming back from a real loss (`comebacks`) | 5, or 10 after going broke | Kept |
 
 The rungs are £180k, £250k, £350k, £500k, £700k, £1m, £1.4m, £2m and £2.8m, so every second one is about twice as much. Shares, a pension and cash count for nothing, and nor do stamps, which are only for the dream.
 A total is never below nought.
 
-**The flag** (`race`). These are for the points there are today, and will be chosen again when there are more ways to win them:
+**The flag** (`race`):
 
-| | Flag | Middle game in rounds, with 2, 3, 4 and 6 players | It walks from round, with 2, 3, 4, 5 and 6 |
+| | Flag | Middle game in rounds, with 2, 3, 4, 5 and 6 players | It walks from round, with 2, 3, 4, 5 and 6 |
 |---|---|---|---|
-| Short | 65 | 46, 43, 41, 38 | 66, 58, 54, 52, 49 |
-| Normal | 75 | 56, 53, 51, 47 | 78, 71, 66, 64, 61 |
-| Long | 85 | 69, 65, 62, 59 | 95, 85, 80, 77, 74 |
+| Short | 65 | 46, 43, 41, 39, 38 | 66, 58, 54, 52, 49 |
+| Normal | 80 | 55, 52, 50, 48, 47 | 78, 71, 66, 64, 61 |
+| Long | 95 | 65, 62, 60, 59, 59 | 95, 90, 90, 89, 88 |
 
-- Without the running start a game takes 7 to 11 rounds more, and the flag walks 17, 13, 12, 11 and 10 rounds later.
-- **It walks** in a game that has gone on for very long: 5 points closer at the start of every round, whatever anybody does. If it gets to nought, the last lap is called. So every game ends. About 2 or 3 games in 100 come to that.
+- Without the running start a game takes 7 to 10 rounds more, and the flag walks 17, 13, 12, 11 and 10 rounds later.
+- **It walks** in a game that has gone on for very long: 5 points closer at the start of every round, whatever anybody does. If it gets to nought, the last lap is called. So every game ends. No more than 2 games in 100 come to that.
 - Totals are compared with the flag once, as each turn ends. A comeback completed on that turn counts.
 
 **The last lap** (`closing`) is called when somebody reaches the flag (`why` is `flag`), when everybody agrees to it (`called`) or when the flag has walked all the way (`late`). The round is finished, and then everybody
@@ -792,14 +810,16 @@ is kept as it was. `stopHere` goes back to it, for the host or for anybody while
 them straight to the final count (`skip`).
 
 **How it plays**, in 1,200 games between bots for each length and size, with the running start:
-- Whoever reaches the flag wins 91 to 97% of the time. The lead changes after that in 3 to 9% of games, which is less than was meant.
-- In a normal game the first dream comes about 14 rounds before the flag is reached. Whoever has it goes on to win 67, 59, 55 and 47% of the time with 2, 3, 4 and 6 players. In a short game it comes about 4 rounds before, and they win 75, 70, 67 and 59%.
-- Nobody wins without a dream: it happened in none of these games. In a normal game 98 to 100% of players leave The Grind, and 0 to 2% finish on nought. In a short one 92 to 98% leave it, and 1, 5, 7 and 8% finish on nought.
-- **What a dream asks** makes most difference in a short game with six players, where the dearest dreams win 1.5 times as often as the cheapest (12,000 games, give or take 0.1). In a normal or long game no kind wins more than 1.3 times as often as another, at any size of table.
-- **The job** counts for more: over all sizes the luckiest wins 1.3 to 1.5 times as often as the unluckiest, and with two players 1.6 to 1.8 times. The best paid do best with the running start, and worst without it. **The seat** hardly matters: 1.0 to 1.2 times.
-- A bot that plays for points wins only 1.2 times its share against three that play for money until the last turn. Building up what you own is good for both.
+- Whoever reaches the flag wins 70 to 78% of the time with three players or more, and 83 to 87% with two, where only one rival can overtake. The lead changes between that and the podium in 22 to 30% of games, and in 13 to 17% with two.
+- In a normal game the first dream comes about 12 rounds before the flag is reached. Whoever has it goes on to win 63, 53, 46 and 44% of the time with 2, 3, 4 and 6 players. In a short game it comes about 3 rounds before, and they win 70, 61, 58 and 53%.
+- Somebody wins without a dream in 6 to 14% of normal games, 10 to 14% of short ones and 3 to 9% of long ones. It is a way for somebody whose dream has got too far away. A bot that never buys one wins less than its share: 0.9 of it in a normal game with two players, and 0.3 with six.
+- In a normal game 97 to 100% of players leave The Grind, and 0 to 2% finish on nought. In a short one 91 to 99% leave it, and 1, 5, 8 and 9% finish on nought.
+- **What a dream asks**: with up to five players no kind wins more than 1.5 times as often as another. With six the dearest win about 1.6 times as often as the cheapest, which ask for the most stamps.
+- **The job** counts for more: the luckiest wins about 1.7 to 2 times as often as the unluckiest. The best paid do best with the running start, and worst without it. **The seat** hardly matters: 1.0 to 1.3 times.
+- A bot that plays for points wins only 1.1 times its share against three that play for money until the last turn. Building up what you own is good for both.
+- What is bought on the last turn seldom settles it: a bot that spends nothing then wins about as often as the rest. Nor does it cost much to say nothing about your last money, since the rules choose as well as a bot does. Choosing a quarter blindly costs about a tenth of your share.
 - A bot that goes to court and to ruin for the sake of a comeback wins less than its share.
-- `go test -tags balance ./internal/game -run 'TestTheRace|TestWhenEveryFlag|TestNoWayOfPlaying|TestPointsAreWorth' -v` measures all of it. `RACE_GAMES`, `RACE_PLAYERS`, `RACE_START`, `RACE_LENGTH` and `RACE_SEED` choose how much and which.
+- `go test -tags balance ./internal/game -run 'TestTheRace|TestWhenEveryFlag|TestNoWayOfPlaying|TestPointsAreWorth|TestTheEmpireIsWorthPlayingFor' -v` measures all of it. `RACE_GAMES`, `RACE_PLAYERS`, `RACE_START`, `RACE_LENGTH` and `RACE_SEED` choose how much and which.
 
 `race.worth` (what leaving The Grind, each rung and each step of a name bring) and each score's `dreamWorth` say what there is to earn, so that the interface never keeps a copy of it. Each score has what somebody's things pay each payday (`pays`) and what
 work they have paid for will add (`coming`). `race.second` is set while somebody is on their second turn of a round. `closing.firstId` and each score's `dreamTurn` keep who was first after players have left.
