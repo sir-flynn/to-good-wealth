@@ -89,8 +89,15 @@ const WIDTHS = { motorway: 22, trunk: 14, primary: 10, secondary: 9, tertiary: 7
 const RUNWAY = { runway: 45, taxiway: 18 }
 
 const closed = (ring) => ring.length >= 8 && Math.hypot(ring[0] - ring.at(-2), ring[1] - ring.at(-1)) < 0.5
-/** Whether most corners of one outline are in another. The two may touch, so a single corner cannot say. */
-const within = (outer, ring) => ring.filter((_, i) => i % 2 === 0 && inside(outer, ring[i], ring[i + 1])).length * 4 > ring.length
+/** Whether one closed outline lies in another, going by most of its corners and the middles of its sides, as the two may touch. */
+const within = (outer, ring) => {
+  let more = 0
+  for (let i = 2; i < ring.length; i += 2) {
+    const [ax, az, bx, bz] = ring.slice(i - 2, i + 2)
+    for (const [x, z] of [[ax, az], [(ax + bx) / 2, (az + bz) / 2]]) more += inside(outer, x, z) ? 1 : -1
+  }
+  return more > 0
+}
 /** Each outer ring with the inner ones that lie in it: a lake may be in two parts, and a hotel have three courtyards. */
 const parts = (outlines) => {
   const [outer, inner] = ['outer', 'inner'].map((wanted) => outlines.filter(({ role, ring }) => role === wanted && closed(ring)).map(({ ring }) => ring))

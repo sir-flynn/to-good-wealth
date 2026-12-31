@@ -239,6 +239,14 @@ it('raises a wood, and not the trees of a street', () => {
   const [wood, street] = [height[80 * SIZE + 50], height[80 * SIZE + 200]]
   expect(cover[80 * SIZE + 200]).toBe(KIND.trees)
   expect([wood > 25, street]).toEqual([true, 20])
+  // no two dots a few apart are more alike than others, or a wood would be ruled with lines
+  const likeness = []
+  for (let down = 0; down < 6; down++) for (let across = -6; across <= 6; across++) if (Math.hypot(down, across) > 3) {
+    let sum = 0
+    for (let y = 40; y < 200; y++) for (let x = 20; x < 80; x++) sum += Math.abs(height[y * SIZE + x] - height[(y + down) * SIZE + x + across])
+    likeness.push(sum)
+  }
+  expect(Math.min(...likeness)).toBeGreaterThan(Math.max(...likeness) * 0.8)
 })
 
 it('keeps a desert the colour of sand and a wood green', () => {
