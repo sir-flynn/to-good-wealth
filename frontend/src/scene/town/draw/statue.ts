@@ -1,6 +1,6 @@
 // A player's own playing piece in pale stone, on a plinth by the quay: it says whose town this is to somebody who cannot tell the colours apart.
 import type { Bag, Point } from '../kit/bag'
-import { PALE, STONE } from '../kit/inks'
+import { K, PALE, ink } from '../kit/inks'
 
 /** The corners of a playing piece as it stands on the board, three numbers each, and the three corners of each of its faces. */
 export interface Shape { corners: Float32Array<ArrayBuffer>; faces: Uint32Array<ArrayBuffer> }
@@ -9,13 +9,14 @@ export interface Shape { corners: Float32Array<ArrayBuffer>; faces: Uint32Array<
 const LARGE = 9
 /** How coarsely it is cut, beside the smallest thing worth drawing, and the finest there is any use for. */
 const [COARSE, FINEST] = [0.55, 0.12]
-const HIGH = 1.7
+const HIGH = 1.5
+const PLINTH = ink(K.stone, '#c9bac2')
 
 /** Draws it at the origin, seen from its side. Corners that lie closer together than the chisel is wide become one. */
 export function carve(bag: Bag, { corners, faces }: Shape) {
-  bag.box([-3.1, 3.1], [-0.6, 0.35], [-1.9, 1.9], STONE)
-  bag.box([-2.7, 2.7], [0.35, HIGH], [-1.5, 1.5], STONE)
-  bag.shade(-2.7, 2.7, -1.5, 1.5, HIGH + 1.4)
+  bag.box([-2.7, 2.7], [-0.6, 0.35], [-1.5, 1.5], PLINTH)
+  bag.box([-2.3, 2.3], [0.35, HIGH], [-1.1, 1.1], PLINTH)
+  bag.shade(-2.3, 2.3, -1.1, 1.1, HIGH + 1.4)
   const cell = Math.max(FINEST, bag.least * COARSE) / LARGE
   const cells = new Map<string, { sum: [number, number, number]; count: number; at: number }>()
   const cellOf = Array.from({ length: corners.length / 3 }, (_, i) => {

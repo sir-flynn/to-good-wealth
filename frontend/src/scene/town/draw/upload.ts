@@ -34,21 +34,34 @@ function roomFor(size: number) {
 
 export function handOver(renderer: WebGLRenderer, { mesh, heights, paints }: Pick<DrawnTown, 'mesh' | 'heights' | 'paints'>): HandOver {
   const gl = renderer.getContext() as WebGL2RenderingContext
+  // three.js puts these back after each copy. The first time it has to ask the card what they were, which can take longer than a picture, unless it has
+  // set them itself: they are always nothing between two copies
+  for (const what of [gl.UNPACK_ROW_LENGTH, gl.UNPACK_IMAGE_HEIGHT, gl.UNPACK_SKIP_PIXELS, gl.UNPACK_SKIP_ROWS, gl.UNPACK_SKIP_IMAGES]) renderer.state.pixelStorei(what, 0)
   const buffers: WebGLBuffer[] = []
   const jobs: { bytes: number; run(): void }[] = []
   let bytes = 0
 
-  /** Everything goes through a binding that three.js never uses, so that nothing it remembers is upset. */
-  const buffer = (array: Welded['position'] | Welded['normal'] | Welded['ink'] | Welded['index']) => {
+  /**
+   * Corners go through a binding that three.js never uses, so that nothing it remembers is upset. A browser lets an index be bound as nothing but an
+   * index, which belongs to whatever three.js drew last, so that is put aside for a moment.
+   */
+  const buffer = (array: Welded['position'] | Welded['normal'] | Welded['ink'] | Welded['index'], target: number = gl.COPY_WRITE_BUFFER) => {
     const made = gl.createBuffer()
     buffers.push(made)
     bytes += array.byteLength
-    const bound = (use: () => void) => { gl.bindBuffer(gl.COPY_WRITE_BUFFER, made); use(); gl.bindBuffer(gl.COPY_WRITE_BUFFER, null) }
+    const bound = (use: () => void) => {
+      const last = gl.getParameter(gl.VERTEX_ARRAY_BINDING) as WebGLVertexArrayObject | null
+      gl.bindVertexArray(null)
+      gl.bindBuffer(target, made)
+      use()
+      gl.bindBuffer(target, null)
+      gl.bindVertexArray(last)
+    }
     const most = Math.floor(MOST_BYTES / array.BYTES_PER_ELEMENT)
-    jobs.push({ bytes: 0, run: () => bound(() => gl.bufferData(gl.COPY_WRITE_BUFFER, array.byteLength, gl.STATIC_DRAW)) })
+    jobs.push({ bytes: 0, run: () => bound(() => gl.bufferData(target, array.byteLength, gl.STATIC_DRAW)) })
     for (let at = 0; at < array.length; at += most) {
       const count = Math.min(most, array.length - at)
-      jobs.push({ bytes: count * array.BYTES_PER_ELEMENT, run: () => bound(() => gl.bufferSubData(gl.COPY_WRITE_BUFFER, at * array.BYTES_PER_ELEMENT, array, at, count)) })
+      jobs.push({ bytes: count * array.BYTES_PER_ELEMENT, run: () => bound(() => gl.bufferSubData(target, at * array.BYTES_PER_ELEMENT, array, at, count)) })
     }
     return made
   }
@@ -81,7 +94,7 @@ export function handOver(renderer: WebGLRenderer, { mesh, heights, paints }: Pic
   attribute('uv', gl.SHORT, 2)
   attribute('info', gl.SHORT, 4)
   const wide = mesh.index instanceof Uint32Array
-  geometry.setIndex(onCard(buffer(mesh.index), wide ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 1, wide ? 4 : 2, mesh.index.length))
+  geometry.setIndex(onCard(buffer(mesh.index, gl.ELEMENT_ARRAY_BUFFER), wide ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 1, wide ? 4 : 2, mesh.index.length))
   geometry.boundingSphere = new Sphere(new Vector3(0, 8 * FINE, 0), 78 * FINE)
 
   const town: TownOnCard = {

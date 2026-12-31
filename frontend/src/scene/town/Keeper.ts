@@ -56,7 +56,7 @@ export interface Moment {
 
 type Way = 'far' | 'near'
 interface Standing { form: Form; key: string; town: Town; blocks: BlockPlace[] }
-interface Plot { resident: Resident; town: Town; place: TownPlace; group: Group; standing: Record<Way, Standing | null>; shown: Standing | null }
+interface Plot { resident: Resident; /** What the town was described from. */ from: string; town: Town; place: TownPlace; group: Group; standing: Record<Way, Standing | null>; shown: Standing | null }
 interface Job { id: string; way: Way; key: string; next: Standing | null }
 
 const named = (id: string, way: Way) => `${id} ${way}`
@@ -86,15 +86,16 @@ export class Keeper {
     for (const resident of residents) {
       const { id, street, town: owned } = resident
       const place = places.get(id)!
-      const town = describeTown(seed, characterOn(street, seed), owned)
       let plot = this.plots.get(id)
+      const from = JSON.stringify([seed, owned])
+      const town = plot?.from === from ? plot.town : describeTown(seed, characterOn(street, seed), owned)
       if (!plot) {
-        plot = { resident, town, place, group: new Group(), standing: { far: null, near: null }, shown: null }
+        plot = { resident, from, town, place, group: new Group(), standing: { far: null, near: null }, shown: null }
         plot.group.position.y = -DEPTH
         this.group.add(plot.group)
         this.plots.set(id, plot)
       }
-      Object.assign(plot, { resident, town, place })
+      Object.assign(plot, { resident, from, town, place })
       plot.group.position.x = place.position[0]
       plot.group.position.z = place.position[2]
       plot.group.rotation.y = place.rotation
