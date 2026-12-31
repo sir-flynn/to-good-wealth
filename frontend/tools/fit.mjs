@@ -7,12 +7,12 @@ import { buildPage, startServer, until, workFolder } from './serve.mjs'
 
 const work = workFolder('tgw-fit-')
 const server = await startServer({ page: buildPage(work.path), work: work.path, tags: 'smoke' })
-const browser = await playwright.firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'ui.useOverlayScrollbars': 0, 'widget.gtk.overlay-scrollbars.enabled': false } })
+const browser = await playwright.firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, ...(process.env.CLASSIC === '1' && { 'ui.useOverlayScrollbars': 0, 'widget.gtk.overlay-scrollbars.enabled': false, 'widget.windows.overlay-scrollbars.enabled': false }) } })
 const { situations } = JSON.parse(readFileSync('../backend/internal/game/content/publicity.json', 'utf8'))
 let ada, page
 for (let game = 1; ; game++) {
   if (game > 9) throw new Error('no question in nine games')
-  ada = await sitDown(browser, 'Ada', { width: 667, height: 375 })
+  ada = await sitDown(browser, 'Ada', { width: 667, height: 375 }, { hasTouch: false })
   page = ada.page
   await page.goto(server.url)
   await page.getByLabel('Your name').fill('Ada')
@@ -37,7 +37,7 @@ await page.getByRole('region', { name: 'Your move' }).getByText(ada.state.card.b
 await takePicture(ada, `${chosenBrowser()} as it came`)
 await page.setViewportSize({ width: 1366, height: 650 })
 await page.waitForTimeout(1500)
-await page.setViewportSize({ width: 667, height: 375 })
+await page.setViewportSize({ width: 667, height: 375 }, { hasTouch: false })
 await page.waitForTimeout(1500)
 const told = await page.evaluate(({ card, situations }) => {
   const move = document.querySelector('section[aria-label="Your move"]')

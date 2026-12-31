@@ -16,11 +16,13 @@ jobs:
       matrix:
         browser: [firefox]
         os: [ubuntu-24.04, windows-2025]
+        classic: ['0', '1']
     defaults:
       run:
         working-directory: frontend
         shell: bash
     env:
+      CLASSIC: ${{ matrix.classic }}
       SMOKE_BROWSER: ${{ matrix.browser }}
       SMOKE_PICTURES: ${{ github.workspace }}/pictures
     steps:
@@ -43,6 +45,6 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
-          name: fit-${{ matrix.os }}-${{ matrix.browser }}
+          name: fit-${{ matrix.os }}-${{ matrix.classic }}-${{ matrix.browser }}
           path: pictures
           retention-days: 3
