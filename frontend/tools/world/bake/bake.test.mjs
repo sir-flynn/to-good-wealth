@@ -5,7 +5,7 @@ import { KIND, coverAddress } from './cover.mjs'
 import { dayIn } from './extracts.mjs'
 import { blankShare, cloudShare, pictureFaults, pinFaults, siteFaults } from './faults.mjs'
 import { blur, smaller } from './fields.mjs'
-import { gradeNear, ground } from './grade.mjs'
+import { gradeNear, ground, saltIn } from './grade.mjs'
 import { listFaults, mapsFor, readSites } from './list.mjs'
 import { pictureYear } from './levels.mjs'
 import { HOSTS, bringLarge, get } from './net.mjs'
@@ -128,6 +128,14 @@ it('takes the light of the level round it at the rim, and shows a lagoon lighter
   expect(at(40)[1]).toBeCloseTo(0.05, 3)
   expect(at(200)[1]).toBeGreaterThan(0.2)
   expect(at(200)[0]).toBeLessThan(at(200)[1] / 3)
+})
+
+it('knows a shore the survey shows as standing high for sea, and a pond on a hill for none', () => {
+  const water = Float32Array.from({ length: SIZE * SIZE }, (_, i) => (i % SIZE < 120 || (i % SIZE > 180 && i % SIZE < 220) ? 1 : 0))
+  const height = Float32Array.from(water, (_, i) => (i % SIZE < 60 ? 0 : i % SIZE < 120 ? 5 : 40))
+  const salt = saltIn(water, height, SIZE)
+  const at = (x) => salt[100 * SIZE + x]
+  expect([at(20), at(100), at(200)]).toEqual([1, 1, 0])
 })
 
 it('keeps a desert the colour of sand and a wood green', () => {

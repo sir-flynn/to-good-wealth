@@ -123,7 +123,7 @@ export function gradeNear({ level, half, colour, height, cover, charted, lights,
     lamp[i] = far * (level < 3 ? 1 : level === 3 ? 0.42 + 1.1 * town : 0.3 + 1.6 * town)
   }
   sameLight({ level, out, water, up, size })
-  for (let i = 0; i < n; i++) if (water[i] > 0.5 && salt[i] > 0.5 && height[i] < 4) height[i] = 0
+  for (let i = 0; i < n; i++) if (water[i] > 0.5 && salt[i] > 0.5 && height[i] < 12) height[i] = 0
   return { out, water, lamp }
 }
 
@@ -144,13 +144,29 @@ function findWater({ level, colour, height, cover, charted, step, size }) {
     if (charted && charted[i] > 128 && height[i] < 5 && !(g > r * 1.1 && g > b * 1.12)) raw[i] = 1
   }
   const water = blur(raw, size, 1, 1).map((value) => soft(0.42, 0.68, value))
-  // salt water is what is wide and low: a lake among hills is neither
+  return { water, salt: level < 3 ? Float32Array.from(water, (value) => (value > 0 ? 1 : 0)) : saltIn(water, height, size) }
+}
+
+/** Salt water is what is low and wide, and whatever wide water joins it, as old surveys show a shore at low tide as standing metres high. */
+export function saltIn(water, height, size) {
   const few = Math.min(256, size)
-  const low = smaller(Float32Array.from(water, (value, i) => (value > 0.5 && height[i] <= 1.5 ? 1 : 0)), size, few)
-  const shore = reader(blur(low, few, 1, 2), few, few)
   const k = size / few
-  const salt = Float32Array.from(water, (value, i) => (value > 0 && (level < 3 || (height[i] < 90 && shore(((i % size) + 0.5) / k - 0.5, (Math.floor(i / size) + 0.5) / k - 0.5) > 0.004)) ? 1 : 0))
-  return { water, salt }
+  const wet = smaller(water, size, few)
+  const up = smaller(height, size, few)
+  const low = smaller(Float32Array.from(water, (value, i) => (value > 0.5 && height[i] <= 1.5 ? 1 : 0)), size, few)
+  const salt = Float32Array.from(low, (value) => (value > 0.6 ? 1 : 0))
+  const next = [...salt.keys()].filter((i) => salt[i])
+  while (next.length) {
+    const i = next.pop()
+    const x = i % few
+    for (const j of [x > 0 ? i - 1 : -1, x < few - 1 ? i + 1 : -1, i - few, i + few]) {
+      if (j < 0 || j >= salt.length || salt[j] || wet[j] < 0.6 || up[j] > 12) continue
+      salt[j] = 1
+      next.push(j)
+    }
+  }
+  const at = reader(blur(salt, few, 1, 2), few, few)
+  return Float32Array.from(water, (value, i) => (value > 0 && height[i] < 90 ? soft(0.004, 0.2, at(((i % size) + 0.5) / k - 0.5, (Math.floor(i / size) + 0.5) / k - 0.5)) : 0))
 }
 
 /** The same light as the level round it, wholly so at the rim and less towards the middle. */
