@@ -164,6 +164,7 @@ func TestAnEnquiryMayFindMoreThanItCameFor(t *testing.T) {
 }
 
 func TestABotSeldomEvades(t *testing.T) {
+	t.Parallel()
 	yes := map[string]int{}
 	const tries = 600
 	for try := range uint64(tries) {

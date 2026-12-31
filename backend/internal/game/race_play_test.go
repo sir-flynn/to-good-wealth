@@ -66,8 +66,8 @@ type raced struct {
 	callRound      int
 	caller         string
 	firstDream     string
-	halfway        string // who led when somebody was half way to the flag
-	atCall         []placed
+	halfway        string   // who led when somebody was half way to the flag
+	atCall         []Score  // best first, without the players, who would each keep a whole game in memory
 	ahead          string   // who was really in front as the last lap was called, with what they had in hand
 	aheadLast      string   // and as the last question was put
 	taken          int      // quarters that went from one player to another before the final count
@@ -277,7 +277,10 @@ func (w *raceWatch) after(p *Player, round int) {
 	}
 	if c := s.Closing; c != nil && w.out.callRound == 0 {
 		w.out.callRound, w.out.caller, w.out.why = round, c.FirstID, c.Why
-		w.out.atCall, w.out.ahead = g.standings(), withHands(g.standings())
+		w.out.ahead = withHands(g.standings())
+		for _, at := range g.standings() {
+			w.out.atCall = append(w.out.atCall, at.Score)
+		}
 	}
 	if g.lastQuestion() && w.out.aheadLast == "" {
 		w.out.aheadLast = withHands(g.standings())

@@ -486,8 +486,8 @@ affects play. `price` is presented as a deposit on something you own, or, where 
 that costs `value` each year. Values are rounded estimates from sale prices, listings and similar projects, not valuations.
 
 **Your dream**: buy it with at least its `stamps` requirement. It does not end the game: see The race, below. Everything on the ring stays open afterwards. Stamps are unique by name and carry over from The Grind.
-Pricier dreams need fewer stamps, so all are roughly equal in difficulty. There are six pairs: £5m and 13 stamps, £5.5m and 12,
-£6m and 11, £6.25m and 10, £6.5m and 9, £6.75m and 8. A test plays 600 bot games at each table size, and fails if the
+Pricier dreams need fewer stamps, so all are roughly equal in difficulty. There are five pairs: £5m and 12 stamps, £6m and 11, £6.25m
+and 10, £6.5m and 9, £6.75m and 8. A test plays 600 bot games or more at each table size, and fails if the
 pair that wins most often does so more than 1.6 times as often as the pair that wins least. It holds the seats round the table to the same limit.
 
 ## Counting on you

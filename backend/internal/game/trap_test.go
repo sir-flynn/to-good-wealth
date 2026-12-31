@@ -51,6 +51,7 @@ func squeezed(t *testing.T, seed uint64) (host, bots, hostFresh, botFresh int) {
 }
 
 func TestADearerPriceAloneRarelySinksAnybody(t *testing.T) {
+	t.Parallel()
 	const games = 200
 	var n [4]int
 	for seed := range uint64(games) {
