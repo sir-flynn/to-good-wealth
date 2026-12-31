@@ -1,0 +1,10 @@
+# first-game: what somebody new needs to be told
+
+Branch `claude/first-game`, from `origin/life/empire`. Page only: no rules change.
+
+1. **Whose turn it is** can be missed: a thin amber line on a chip. Fill the whole chip of the player whose turn it is with a strong colour whose text passes contrast. Your own turn stands out more than somebody else's, on the phone's button too, with a short movement as the turn passes (none with reduced motion). Never by colour alone. See `ui/players/PlayerChip`, `TurnButton`.
+2. **A first game is guided**, each word at the moment it is needed, once, easy to turn off, and remembered on the device from one game to the next. Opening page: three short steps (roll, buy things that pay every month, leave when they cover what you spend). First deal: which button accepts it, that saying no is fine, that a lower offer can be made. First time a price is out of reach: that the button on the card borrows the rest, and what that costs each month. Say where the rest of the help is. Nothing may hold up a move. If the browser keeps something new, the privacy page must say so.
+3. **A dream is bought at its own space**, by landing on it or reaching it with the money and the stamps, and landing there early lets you reserve it. Say so in the goals of the help and beside the dream in The Good Life, and show all the time how many spaces away it is (`dreamAhead()` knows).
+4. **The base rate and your own rate** side by side: what the bank's rate is, and what you pay with the lender's share on top, for the mortgage, the bank loan (whose share follows the credit score) and a fixed deal, so that they can be compared. Put the rate on each loan's own line, and explain it in the help.
+5. **Help:** dragging turns the board, and scrolling or pinching zooms; the same hint shows once at the board early in a first game until it has been done. The globe turns to show each real place as it comes up.
+6. **The results** name what kind of public figure each person became, and why, for everybody who has one. The server already sends it with the score.
