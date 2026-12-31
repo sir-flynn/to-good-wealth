@@ -16,7 +16,7 @@ const page = (hosting: boolean, headStart = true) => renderToStaticMarkup(<RaceC
 const words = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
 
 it('says a time as roughly as it is known', () => {
-  expect([4, 54, 66, 80, 100, 118, 136, 210].map(hoursOf)).toEqual(['10 minutes', '50 minutes', '70 minutes', '80 minutes', '1½ hours', '2 hours', '2½ hours', '3½ hours'])
+  expect([2, 35, 43, 54, 66, 80, 100, 118, 136, 210].map(hoursOf)).toEqual(['5 minutes', '35 minutes', '45 minutes', '55 minutes', '70 minutes', '80 minutes', '1½ hours', '2 hours', '2½ hours', '3½ hours'])
 })
 
 it('lets the host choose between three lengths, each with its points and its time', () => {
