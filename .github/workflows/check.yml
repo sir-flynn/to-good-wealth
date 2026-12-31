@@ -126,7 +126,6 @@ jobs:
           sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri pulseaudio
           pulseaudio --start --exit-idle-time=-1
           pactl load-module module-null-sink
-          echo 'SMOKE_WINDOW=1' >> "$GITHUB_ENV"
       - run: xvfb-run -a npm run smoke
       - run: xvfb-run -a npm run smoke:bots
         if: ${{ !cancelled() }} # a fault in the journey above must not hide one here

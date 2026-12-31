@@ -5,9 +5,9 @@ import * as playwright from 'playwright'
 const ENGINES = {
   // Drawn without a graphics card, as in CI, unless told which one to use: SMOKE_ANGLE=d3d11 on Windows, or metal on a Mac.
   chromium: () => ({ args: [`--use-angle=${process.env.SMOKE_ANGLE ?? 'swiftshader'}`, '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }),
-  // Without a graphics card it turns WebGL off, unless told to draw on the processor. On Linux it also needs a screen for that, real or not:
-  // SMOKE_WINDOW=1 opens a window, and xvfb-run is a screen that nobody sees.
-  firefox: () => ({ headless: process.env.SMOKE_WINDOW !== '1', firefoxUserPrefs: { 'webgl.force-enabled': true } }),
+  // Without a graphics card it turns WebGL off, unless told to draw on the processor. On Linux it needs a screen for that, though it opens no
+  // window: xvfb-run is a screen that nobody sees.
+  firefox: () => ({ firefoxUserPrefs: { 'webgl.force-enabled': true } }),
   webkit: () => ({}),
 }
 
