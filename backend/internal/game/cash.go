@@ -20,7 +20,7 @@ func (p *Player) payToward(change int, why, source string) {
 		return
 	}
 	p.Cash += change
-	if !p.Connected {
+	if p.absent() {
 		p.Missed.note(change, why)
 	}
 	p.CashMoves = append(p.CashMoves, CashMove{Change: change, Why: why, Toward: source})

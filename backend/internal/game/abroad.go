@@ -213,9 +213,12 @@ func (g *Game) monthAbroad(p *Player) {
 	g.spendDays(p, p.suiteDays())
 }
 
+// movingAsked tells whether the press have yet to ask about a move abroad.
+func (p *Player) movingAsked() bool { return p.Taxes != nil && p.Taxes.press && p.Fame != nil }
+
 // askAboutMoving is the one question from the press, the next time that nothing else is asked.
 func (g *Game) askAboutMoving(p *Player) bool {
-	if p.Taxes == nil || !p.Taxes.press || p.Fame == nil {
+	if !p.movingAsked() {
 		return false
 	}
 	p.Taxes.press = false

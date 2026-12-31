@@ -251,6 +251,7 @@ type Player struct {
 	Bot         bool       `json:"bot"`
 	Connected   bool       `json:"connected"`
 	Asleep      bool       `json:"asleep,omitempty"` // they have gone to bed: they are played for, and keep their place
+	Still       bool       `json:"still,omitempty"`  // they are here but have not moved for two turns, so they are played for until they press something
 	Street      *int       `json:"street,omitempty"` // where what they own is built, 0 to 5. Dealt in turn order at the start, and kept when others leave
 	Ready       bool       `json:"ready,omitempty"`  // to start, in the lobby only; bots always are
 	DreamID     string     `json:"dreamId"`

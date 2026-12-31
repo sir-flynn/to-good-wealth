@@ -22,6 +22,7 @@ type step struct {
 	startedAt time.Time
 	show      time.Duration        // how long the board takes to show what led here
 	movedAt   map[string]time.Time // last automatic move, per player
+	backAt    map[string]time.Time // when somebody who had been sitting still pressed something
 	botMoves  map[string]int
 	results   int       // how many results the card has shown
 	resultAt  time.Time // when the latest of them appeared
@@ -47,7 +48,7 @@ func (r *Room) scheduleTurn(state *game.State) {
 	}
 	now := time.Now()
 	if key := keyOf(state); r.step.key != key {
-		r.step = step{key: key, startedAt: now, show: r.showTime(state), movedAt: map[string]time.Time{}, botMoves: map[string]int{}}
+		r.step = step{key: key, startedAt: now, show: r.showTime(state), movedAt: map[string]time.Time{}, backAt: map[string]time.Time{}, botMoves: map[string]int{}}
 	}
 
 	r.noteResults(state.Card, now)
@@ -59,7 +60,7 @@ func (r *Room) scheduleTurn(state *game.State) {
 		if nextID == "" || due.Before(nextDue) {
 			nextID, nextDue = id, due
 		}
-		if s := r.seats[id]; s != nil && !r.resting(id) {
+		if s := r.seats[id]; s != nil && !r.resting(id) && !r.sitsStill(id) {
 			first := &awayDue
 			if s.client != nil {
 				first = &hereDue
@@ -72,7 +73,7 @@ func (r *Room) scheduleTurn(state *game.State) {
 	if nextID == "" {
 		return
 	}
-	switch { // what the page counts down to. Nobody who is here should see the little time that is given to somebody in bed
+	switch { // what the page counts down to. Nobody who is here should see the little time that is given to somebody in bed or sitting still
 	case !hereDue.IsZero():
 		r.game.SetDeadline(hereDue.UnixMilli())
 	case !awayDue.IsZero():
@@ -82,13 +83,18 @@ func (r *Room) scheduleTurn(state *game.State) {
 }
 
 // dueAt gives a connected human their full time. One who leaves is waited for, once, and is then played for at the pace of a bot
-// until they return, so an empty chair does not slow the table for the rest of the game.
+// until they return, so an empty chair does not slow the table for the rest of the game. Somebody who sits still is played for in the same
+// way, until they press something.
 func (r *Room) dueAt(id string) time.Time {
 	s := r.seats[id]
-	if s == nil || r.resting(id) {
+	if s == nil || r.resting(id) || r.sitsStill(id) {
 		return r.autoDue(id)
 	}
-	due := r.step.startedAt.Add(r.turnTime())
+	started := r.step.startedAt
+	if back, ok := r.step.backAt[id]; ok {
+		started = back
+	}
+	due := started.Add(r.turnTime())
 	if moved, ok := r.step.movedAt[id]; ok {
 		due = moved.Add(min(r.timings.Turn, r.timings.AbsentAgain)) // they have already used up their time once this step
 	}
@@ -124,6 +130,7 @@ func (r *Room) turnTime() time.Duration {
 
 // moveFor plays for a bot, or for a human who has run out of time.
 func (r *Room) moveFor(id string) {
+	r.noteIdle(id)
 	r.step.movedAt[id] = time.Now()
 	if id == r.step.key.turnID {
 		r.watch.theirs = false

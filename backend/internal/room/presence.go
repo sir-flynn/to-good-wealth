@@ -54,6 +54,9 @@ func (r *Room) watchSeats(state *game.State) {
 		if state.Result == nil {
 			s.told = nil
 		}
+		if !playing {
+			s.stir()
+		}
 		waiting := occupied && s.client == nil && state.Phase == "lobby"
 		if waiting && !s.gone.armed {
 			r.arm(&s.gone, r.timings.LobbyGone, func() { r.removeHuman(id) })

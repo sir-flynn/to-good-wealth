@@ -262,6 +262,7 @@ export interface Player {
   bot: boolean
   connected: boolean
   asleep?: boolean // they have gone to bed: they are played for, and keep their place
+  still?: boolean // they are here but have not moved for two turns, so they are played for until they press something
   /** Where what they own is built, 0 to 5. Dealt in turn order as the game starts, and kept when others leave. Missing in the lobby. */
   street?: number
   /** To start, in the lobby. Missing for somebody still choosing, and in a game. Bots always are. */
@@ -1391,6 +1392,7 @@ export type ClientMessage =
   | { type: 'pause' } // asks for one, or agrees to one being asked for. With nobody else connected it begins at once
   | { type: 'agreePause' } // nothing, once the question has gone
   | { type: 'resume' } // ends a pause, or says no to one being asked for
+  | { type: 'here' } // somebody who is played for because they sat still has pressed something
   | { type: 'letters' } // asks for one's own letters from the Ministry, at any time
   | { type: 'goToBed' } // goes, and is played for until they come back. The server closes the socket
   | { type: 'tellUs'; question: 'knew' | 'next'; option: number } // an answer to a question after the game, counted without a name

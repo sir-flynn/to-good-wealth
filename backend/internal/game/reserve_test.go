@@ -160,3 +160,70 @@ func TestSomebodyWithADreamIsNoSupplier(t *testing.T) {
 	do(t, g, p, Action{Type: "answer", Option: at[2]})
 	equal(t, "grounds", len(other.Grounds), 0)
 }
+
+// reservedAgain is somebody back on the dream they have put money down on, still short of a stamp, with these things of their own.
+func reservedAgain(t *testing.T, holdings ...Holding) (*Game, *Player) {
+	t.Helper()
+	g, p, _ := atTheGate(t, 1_000_000, 1)
+	do(t, g, p, Action{Type: "buy"})
+	p.Holdings = holdings
+	p.refresh()
+	p.letters = map[string]string{}
+	for _, r := range g.relying(p) {
+		p.letters[r.Group] = letterSettled // so that nobody writes unless a test asks them to
+	}
+	return g, p
+}
+
+func TestLandingAgainOnAReservedDreamBringsALetter(t *testing.T) {
+	flat := Holding{ID: "h", Kind: kindProperty, Class: "flat", Name: "A flat", Price: 200_000, Worth: 200_000, Cashflow: 9_000, Qty: 1}
+	g, p := reservedAgain(t, flat)
+	answerable(p)
+	p.letters = map[string]string{}
+	equal(t, "somebody has something to say", len(g.relying(p)) > 0, true)
+	g.landOuter(p, 0)
+	equal(t, "a letter", g.state.Card.Kind, kindLetter)
+}
+
+func TestLandingAgainOnAReservedDreamBringsAnAffair(t *testing.T) {
+	flat := Holding{ID: "h", Kind: kindProperty, Class: "flat", Name: "A flat", Price: 200_000, Worth: 200_000, Cashflow: 9_000, Qty: 1}
+	for range 40 {
+		g, p := reservedAgain(t, flat)
+		g.landOuter(p, 0)
+		equal(t, "not the empty card", g.state.Card.Kind != kindDream, true)
+		equal(t, "nor a letter", g.state.Card.Kind != kindLetter, true)
+		equal(t, "theirs to answer", slices.Contains(g.state.Waiting, p.ID), true)
+	}
+}
+
+func TestLandingAgainOnAReservedDreamWithNothingToBringShowsTheDream(t *testing.T) {
+	g, p := reservedAgain(t)
+	g.landOuter(p, 0)
+	card := g.state.Card
+	equal(t, "the card", card.Kind, kindDream)
+	equal(t, "nothing to put down", card.Reserve, 0)
+	equal(t, "in its own words", card.Body, content().moments["dreamReserved"].Body)
+	do(t, g, p, Action{Type: "done"})
+}
+
+func TestAReservedDreamInReachStillComesFirst(t *testing.T) {
+	flat := Holding{ID: "h", Kind: kindProperty, Class: "flat", Name: "A flat", Price: 200_000, Worth: 200_000, Cashflow: 9_000, Qty: 1}
+	g, p := reservedAgain(t, flat)
+	d := g.dream(p.DreamID)
+	p.Cash = g.dreamToPay(p)
+	fillPassport(p, d.Stamps)
+	p.letters = map[string]string{}
+	g.landOuter(p, 0)
+	equal(t, "the card", g.state.Card.Kind, kindDream)
+	do(t, g, p, Action{Type: "buy"})
+	equal(t, "theirs", p.hasDream(), true)
+}
+
+func TestTheFirstLandingOnADreamStillOffersToReserveIt(t *testing.T) {
+	g, p, d := atTheGate(t, 1_000_000, 1)
+	p.Holdings = []Holding{{ID: "h", Kind: kindProperty, Class: "flat", Name: "A flat", Price: 200_000, Worth: 200_000, Cashflow: 9_000, Qty: 1}}
+	p.refresh()
+	g.landOuter(p, 0)
+	equal(t, "the card", g.state.Card.Kind, kindDream)
+	equal(t, "a tenth", g.state.Card.Reserve, d.Price/10)
+}

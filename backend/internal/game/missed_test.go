@@ -1,6 +1,9 @@
 package game
 
-import "testing"
+import (
+	"slices"
+	"testing"
+)
 
 func TestAPlayerWhoWasAwayHearsWhatTheyMissed(t *testing.T) {
 	g := table(t, 2)
@@ -90,4 +93,41 @@ func TestSomebodyBackAfterTheEndIsToldTheirCashAsItIs(t *testing.T) {
 	g.state.Phase = phaseOver
 	g.SetConnected(p.ID, true)
 	equal(t, "after", p.Missed.After, p.Cash)
+}
+
+func TestSittingStillIsNotedLikeTimeAway(t *testing.T) {
+	g := table(t, 2)
+	p := current(g)
+	g.SetStill(p.ID, true)
+	equal(t, "still", p.Still, true)
+	must(t, g.PlayFor(p.ID))
+	equal(t, "turns", p.Missed.Turns, 1)
+	p.pay(500, "A present")
+	g.SetStill(p.ID, false)
+	equal(t, "after", p.Missed.After, p.Cash)
+	equal(t, "why", slices.ContainsFunc(p.Missed.reasons, func(c CashMove) bool { return c.Why == "A present" }), true)
+	before := p.Missed.changes["A present"]
+	p.pay(500, "A present")
+	equal(t, "and nothing since", p.Missed.changes["A present"], before)
+}
+
+func TestSittingStillWithNothingMissedSaysNothing(t *testing.T) {
+	g := table(t, 2)
+	p := current(g)
+	g.SetStill(p.ID, true)
+	g.SetStill(p.ID, false)
+	equal(t, "nothing to tell", p.Missed == nil, true)
+	g.SetStill("nobody", true) // somebody who has left
+}
+
+func TestLosingTheConnectionWhileStillLosesNothing(t *testing.T) {
+	g := table(t, 2)
+	p := current(g)
+	g.SetStill(p.ID, true)
+	must(t, g.PlayFor(p.ID))
+	g.SetConnected(p.ID, false)
+	g.SetStill(p.ID, false)
+	equal(t, "kept until they are back", p.Missed.Turns, 1)
+	g.SetConnected(p.ID, true)
+	equal(t, "and then told", p.Missed.After, p.Cash)
 }

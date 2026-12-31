@@ -19,7 +19,7 @@ export function WatchStage({ state, me }: Props) {
   return (
     <Stage title={`${player?.name}'s turn`}>
       {player?.escapedTurn === state.turnNo && <p className={text.note}>{player.name} has escaped The Grind.</p>}
-      {player && !isAway(player) && <p className={text.body}>{player.name} is {doing}.</p>}
+      {player && !isAway(player) && !player.still && <p className={text.body}>{player.name} is {doing}.</p>}
       <SecondTurn state={state} myId={me.id} />
       <EndingNews state={state} me={me} />
       {famous && <p className={text.quiet}>{famous}</p>}

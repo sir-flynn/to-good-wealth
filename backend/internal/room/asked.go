@@ -36,6 +36,7 @@ func (s *Session) GoToBed() error {
 			return errNothingOn
 		}
 		held.asleep = true
+		held.stir()
 		s.room.touch()
 		s.room.detach(s.playerID, held)
 		return nil

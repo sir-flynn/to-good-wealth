@@ -133,6 +133,9 @@ func (r *Room) thaw() {
 	for id, moved := range r.step.movedAt {
 		r.step.movedAt[id] = moved.Add(stood)
 	}
+	for id, back := range r.step.backAt {
+		r.step.backAt[id] = back.Add(stood)
+	}
 	for _, s := range r.seats {
 		if s.client == nil {
 			s.leftAt = s.leftAt.Add(stood)

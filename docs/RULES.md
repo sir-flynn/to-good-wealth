@@ -427,7 +427,7 @@ A place that is also a dream on the board (same id) is never a venture, visit or
 - **Letter**: something you did on the way up has written to you. See Counting on you. When nobody has anything left to say, it is your affairs.
 - **Big deal**: see below.
 - **Dream**: somebody else's may bring a letter too, and otherwise your affairs. If a move reaches or passes YOUR dream space and you can afford it with enough stamps, you stop there and may buy it. The page says whose dream a space is, or that nobody chose it.
-- **Reserving**: land on your own dream too early, short of the money or of stamps, and `buy` puts down a tenth of today's price, once (`reserve` on the card, `reserved` on the player). It counts towards the price. From then on
+- **Reserving**: land on your own dream too early, short of the money or of stamps, and `buy` puts down a tenth of today's price, once (`reserve` on the card, `reserved` on the player). Land there again while still short and it brings a letter or one of your affairs, like any other dream space, or the dream's own card if there is neither. It counts towards the price. From then on
   you can buy the dream at the start of any turn, wherever you are, once the rest and the stamps are there: send `buyDream` before you roll. You then roll as usual. Nothing else gives the money back.
 No loans out here. A cost that cannot be refused stops at the cash a player has.
 
@@ -647,6 +647,7 @@ In about one game in four, one player suddenly becomes famous, for making a gas 
 - Somebody right three times in four gets it to last for good 56% of the time and makes about £5,000, selling at the end. Taking the biggest payment every time makes £4,200 and spoils it half the time.
   Made famous at round 14, that careful player wins 27% of bot games with four players and 57% with two, where 25% and 50% would be even.
   Giving it away wins about as often as selling it with two players, and 6 games in 100 more with four.
+  Where it lasted half an hour or an hour, keeping it wins 1 to 2 games in 100 more than selling it, with two players or four.
 
 ## Landmarks
 Four things that the whole table can build in The Good Life, for everybody. Two are open at a time (`open`), in an order drawn as the game starts, and when one is finished the next comes up. Each has three `parts`.
@@ -860,6 +861,9 @@ always shows. A verdict, an event in the papers that is coming or has just arriv
 - **Going to bed** (`goToBed`): somebody who has to go while others play on. It is dropping out on purpose, so nobody waits for them (`asleep`), and the table is told, once a turn at most. Their place is kept, they are not asked to vote, and coming back is the same. The page
   offers it only while somebody else is there, because a table with nobody at it stops, and closes after ten minutes. Pausing is for when everybody goes.
 - **The clock for a turn** is 3 minutes, or 90 seconds with four or more people at the table. Bots do not count.
+- **Sitting still** (`still`): somebody who is connected, but lets their clock run out in two turns in a row without pressing anything, is played for at the pace of somebody away. The table is told. Their first press, whatever it is on (`here`), gives them all their
+  time back, and `missed` tells them what was done. It only happens while somebody else at the table is moving, so nobody alone with bots is hurried, and a table where everybody has gone quiet waits as it always did. A pause and a vote still ask them, and somebody who then
+  loses their connection is waited for like anybody else.
 - **Coming back**: `missed` holds the turns taken for them, the offers passed on for them by name, the tax sent for them, their cash before and after, and the three biggest reasons it changed (`reasons`, added up by what each was for). It stays until they next roll.
 - **Cash**: `cashMoves` holds the last eight changes to each player's cash, each with its reason. `toward` marks an insurance claim or a forced loan
   that went straight to the cost after it, so the two can be shown as one change.

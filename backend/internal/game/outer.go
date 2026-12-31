@@ -62,8 +62,18 @@ func (g *Game) visit(p *Player, space *Space) {
 	})
 }
 
-// landDream is reaching one's own dream. Whoever is too early may put some of the price down, and need not come back.
+// landDream is reaching one's own dream. Whoever is too early may put some of the price down, and need not come back. If they do, it is a
+// landing like any other, as there is nothing left to do there until they can buy it.
 func (g *Game) landDream(p *Player, space *Space) {
+	if p.Reserved > 0 && !g.canBuyDream(p) {
+		if g.post(p) {
+			return
+		}
+		if p.hasAffairs() || p.movingAsked() {
+			g.affairs(p)
+			return
+		}
+	}
 	name, reserve := "dreamReady", g.toReserve(p)
 	switch {
 	case reserve > 0:

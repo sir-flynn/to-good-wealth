@@ -43,6 +43,7 @@ Anything longer than a minute or two is better played on GitHub: put a name, a t
 - A connected human has 3 minutes, or 10 when everybody else is a bot. Somebody who drops has 2 minutes 30 seconds to come back, added up over the game however often it
   happens, and 20 s each time once that has gone. After that they are played for at the pace of a bot until they return, and then
   `missed` tells them what was done for them. The clock belongs to the roll, choice or card, so buying or borrowing does not restart it.
+  A connected human whose clock runs out in two turns in a row, with no press in between, is played for at the same pace until their next press, but only while another connected human is still moving (`room/still.go`).
   `deadline` covers humans only. A result that comes late (a haggle, a check, a reveal, or an answer in public or while famous) extends it, once
   each, so that there are at least 30 s to read it.
 - What came of a bot's answer, in public or while famous, stays up for 4 s, or 2.5 s with three or more bots. Its other moves follow on sooner.
