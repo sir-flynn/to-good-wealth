@@ -2,6 +2,25 @@ package game
 
 import "slices"
 
+const (
+	botGivesUpFrom   = 10 // stamps short on leaving The Grind, from which a bot plays on without its dream
+	botPaydaysAStamp = 3  // that a bot expects each to take
+)
+
+// weighDream has a bot decide, as it leaves The Grind, whether its dream is too far off to be worth going after. There is no time for that in
+// a short game, where a dream decides nearly everything. It tells nobody.
+func (g *Game) weighDream(p *Player) {
+	p.deeds.without = p.Bot && !p.unaware && g.state.Race.Length != raceShort && p.Reserved == 0 && g.stampsShort(p) >= botGivesUpFrom
+}
+
+// stampsWanted is how many more stamps a bot is after. One that has given up its dream wants none.
+func (g *Game) stampsWanted(p *Player) int {
+	if p.deeds.without {
+		return 0
+	}
+	return g.stampsShort(p)
+}
+
 // botFavour sees to what its dream asks if it has the money, unless its share would never earn that back.
 func (g *Game) botFavour(p *Player, card *Card) int {
 	e, _ := p.perk(dreamAsks)

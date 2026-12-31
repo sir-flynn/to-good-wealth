@@ -12,7 +12,7 @@ func (g *Game) botAdvised(p *Player, card *Card) int {
 	switch {
 	case fee > g.botSpare(p) || g.putsOffDream(p, fee):
 	case g.advice.kind == adviceAbroad:
-		if p.wouldSave() > botAbroadTimes*fee && g.stampsShort(p) == 0 {
+		if p.wouldSave() > botAbroadTimes*fee && g.stampsWanted(p) == 0 {
 			return adviceYes
 		}
 	case g.advice.kind == advicePlan && g.paydaysLeft(p) >= botPlanPaydays:

@@ -112,7 +112,8 @@ type Works struct {
 	Cost    int  `json:"cost,omitempty"` // still needed to finish, once they have stopped
 	Stopped bool `json:"stopped,omitempty"`
 
-	paid, adds, risk int // as they were when the work began
+	paid, adds, risk int  // as they were when the work began
+	looked           bool // the builders have found whatever there was to find
 }
 
 // Way is one way of doing something up or making a business grow, with what it would do.

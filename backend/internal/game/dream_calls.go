@@ -82,11 +82,11 @@ func (g *Game) dreamDeal(p *Player, i int) bool {
 	return true
 }
 
-// dreamTrip is a visit to somewhere that is not on the board, at the price of any other.
+// dreamTrip is a visit to somewhere that is not on the board, at the price of any other, which the Ferry halves too.
 func (g *Game) dreamTrip(p *Player, i int) bool {
 	place, ok := g.somewhereNew(p)
 	if ok {
-		g.show(p, Card{Kind: kindVisit, Title: place.Name, Body: p.DreamLife.line(i), Place: &place, Cost: visitCost(place)})
+		g.show(p, Card{Kind: kindVisit, Title: place.Name, Body: p.DreamLife.line(i), Place: &place, Cost: g.visitCost(visitCost(place))})
 	}
 	return ok
 }

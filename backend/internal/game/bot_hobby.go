@@ -24,12 +24,12 @@ func (g *Game) botHobby(p *Player) (Action, bool) {
 }
 
 func (g *Game) botFlight(p *Player) (Action, bool) {
-	if !p.knows(learntWings) || p.livesAbroad() || g.stampsShort(p) == 0 {
+	if !p.knows(learntWings) || p.livesAbroad() || g.stampsWanted(p) == 0 {
 		return Action{}, false
 	}
 	for pos := range g.state.Outer {
 		s := &g.state.Outer[pos]
-		if s.Kind == kindVisit && s.Price <= p.Cash && !p.hasStamp(s.Label) {
+		if s.Kind == kindVisit && g.visitCost(s.Price) <= p.Cash && !p.hasStamp(s.Label) {
 			return Action{Type: "fly", Option: pos}, true
 		}
 	}

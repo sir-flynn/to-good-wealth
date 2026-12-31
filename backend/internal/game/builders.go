@@ -37,7 +37,8 @@ func (g *Game) carryOnWith(p *Player, h *Holding) {
 	g.tellOfWorks(p, h)
 }
 
-// monthOfWorks brings a job a payday nearer. Halfway through is when builders find things. A business that has grown has now shown what it
+// monthOfWorks brings a job a payday nearer. The first of them is when builders find things, even where the Tram makes it the last as well:
+// otherwise nobody who built near it would ever need a careful builder. A business that has grown has now shown what it
 // can do.
 func (g *Game) monthOfWorks(p *Player) {
 	for i := range p.Holdings {
@@ -48,11 +49,13 @@ func (g *Game) monthOfWorks(p *Player) {
 			continue
 		}
 		w.Left--
-		switch {
-		case w.Left <= 0:
-			g.finishWorks(p, h)
-		case w.risk > 0 && g.chance(w.risk):
+		first := !w.looked
+		w.looked = true
+		if first && w.risk > 0 && g.chance(w.risk) {
 			g.overrun(p, h)
+		}
+		if w.Left <= 0 && !w.Stopped {
+			g.finishWorks(p, h)
 		}
 	}
 	p.refresh()
