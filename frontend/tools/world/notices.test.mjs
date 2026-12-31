@@ -5,19 +5,22 @@ import { afterEach, beforeEach, expect, it } from 'vitest'
 import { NO_BACKING } from '../../src/world/credits/words.ts'
 import { open } from '../../src/world/maps/pack.ts'
 import { checkArchive, checkFile, checkLock, hashOf } from './check.mjs'
-import { extractFile, mergeExtracts } from './extract.mjs'
+import { checkExtract, extractFile, mergeExtracts } from './extract.mjs'
 import { bring } from './fetch.mjs'
 import { mapFile, siteFile } from './fixtures.mjs'
-import { LICENCES, drawnFromMap, extractOf, mapNotices } from './notices.mjs'
+import { LICENCES, drawnFromMap, extractOf, isNotice, licencesFile, mapNotices } from './notices.mjs'
 import { named, packSite, writeArchive } from './pack.mjs'
-import { again, relicensed, sameMaps } from './relicence.mjs'
+import { again, relicensed, renew, sameMaps } from './relicence.mjs'
 import { APPROVED } from './sources.mjs'
 import { readTar, writeTar } from './tar.mjs'
 
+const RELEASE = 'https://github.com/sir-flynn/to-good-wealth/releases/download/world-1/'
+const PUBLISHED = `${RELEASE}isle.tar`
 const ODBL = APPROVED.openstreetmap.terms
 const answer = (day, ...elements) => ({ osm3s: { timestamp_osm_base: day }, elements })
-const way = (id, more) => ({ type: 'way', id, ...more })
-const extract = extractFile('isle', mergeExtracts([answer('2026-12-29', way(1), way(2))]), ['isle-1', 'isle'])
+const way = (id, more) => ({ type: 'way', id, geometry: [{ lat: 1, lon: id }, { lat: 1, lon: id + 0.001 }], ...more })
+const anywhere = { clear: () => true }
+const extract = extractFile('isle', mergeExtracts([answer('2026-12-29', way(1), way(2))]), ['isle-1', 'isle'], anywhere)
 
 /** A made-up place whose data is said to come from real sources. */
 const mixedSite = () => packSite({
@@ -80,7 +83,7 @@ it('lets no archive be published without its licences and the OpenStreetMap data
   write([...place(), extract])
   const publish = (without) => {
     const lock = lockNow()
-    lock.archives[0].address = 'https://github.com/x/y'
+    lock.archives[0].address = PUBLISHED
     lock.archives[0].files = lock.archives[0].files.filter(({ name }) => name !== without)
     return () => checkLock(lock)
   }
@@ -94,11 +97,11 @@ it('wants an extract behind every place, and says in the licences which one is b
   const publish = (...files) => {
     write(files, { name: `isles-${files.length}.tar`, instead: 'isles-6.tar' })
     const lock = lockNow()
-    lock.archives[0].address = 'https://github.com/x/y'
+    lock.archives[0].address = `${RELEASE}${lock.archives[0].name}`
     return lock
   }
   expect(() => checkLock(publish(...place(), ...reef, extract))).toThrow('without the OpenStreetMap data behind reef-6')
-  const other = extractFile('reef', mergeExtracts([answer('2026-12-30', way(3))]), drawnFromMap(reef))
+  const other = extractFile('reef', mergeExtracts([answer('2026-12-30', way(3))]), drawnFromMap(reef), anywhere)
   const lock = publish(...place(), ...reef, extract, other)
   expect(() => checkLock(lock)).not.toThrow()
   const text = readTar(readFileSync(join(folder, 'isles-7.tar'))).find(({ name }) => name === LICENCES).bytes.toString()
@@ -126,15 +129,15 @@ it('leads from a file of the page to the archive with its OpenStreetMap data, on
   const lock = lockNow()
   const [world, map, site] = place().map(({ name }) => name)
   expect(extractOf(site, lock)).toBeUndefined()
-  lock.archives[0].address = 'https://github.com/x/y'
-  expect([world, map, site].map((name) => extractOf(name, lock))).toEqual([undefined, 'https://github.com/x/y', 'https://github.com/x/y'])
+  lock.archives[0].address = PUBLISHED
+  expect([world, map, site].map((name) => extractOf(name, lock))).toEqual([undefined, PUBLISHED, PUBLISHED])
 })
 
 it('says on the site where the OpenStreetMap data is, once it is published', () => {
   write([...place(), extract])
   const lock = lockNow()
-  lock.archives[0].address = 'https://github.com/x/y'
-  expect(mapNotices(lock).join()).toMatch(/OpenStreetMap data behind them is in https:\/\/github\.com\/x\/y[^]*None of these/)
+  lock.archives[0].address = PUBLISHED
+  expect(mapNotices(lock).join()).toMatch(/OpenStreetMap data behind them is in https:\/\/github\.com\/sir-flynn\/\S+\/isle\.tar[^]*None of these/)
 })
 
 it('names the licence and the layers it covers in the file of a place, and refuses a place without', () => {
@@ -194,4 +197,94 @@ it('never writes over another archive, and lets a new one take the place of an o
 it('refuses two names that Windows takes for one', () => {
   const bytes = Buffer.from('x')
   expect(() => readTar(writeTar([{ name: 'LICENCES.txt', bytes }, { name: 'licences.txt', bytes }]))).toThrow('twice')
+})
+
+/** An archive with one file changed and every hash put right again, as a tool with a fault in it would make one. */
+function remade(listed, name, change) {
+  const files = readTar(readFileSync(join(folder, listed.name))).map((file) => (file.name === name ? { ...file, bytes: change(file.bytes) } : file))
+  const others = files.filter((file) => file.name !== LICENCES).map((file) => ({ ...listed.files.find((each) => each.name === file.name), bytes: file.bytes }))
+  const now = [...others, licencesFile(others)]
+  const tar = writeTar(now)
+  return () => checkArchive(tar, { ...listed, bytes: tar.length, sha256: hashOf(tar), files: now.map((file) => ({ ...file, bytes: file.bytes.length, sha256: hashOf(file.bytes) })) })
+}
+
+it('opens the data from OpenStreetMap in an archive, and refuses it if it is empty, something else or has old words in it', () => {
+  const listed = write([...place(), extract])
+  const spoil = (change) => remade(listed, extract.name, (bytes) => Buffer.from(JSON.stringify(change(JSON.parse(bytes)))))
+  expect(spoil((all) => all)).not.toThrow()
+  for (const nothing of [{}, null, [], { elements: [] }]) expect(spoil(() => nothing)).toThrow('does not hold data from OpenStreetMap')
+  expect(spoil((all) => ({ ...all, elements: [{ type: 'Feature', id: 1 }] }))).toThrow('does not hold data from OpenStreetMap')
+  for (const field of ['licence', 'terms', 'wording', 'address']) expect(spoil((all) => ({ ...all, [field]: 'old' })), field).toThrow('as it should by now')
+  expect(() => checkExtract({ name: 'a-openstreetmap.json', bytes: Buffer.from('<html>') })).toThrow('cannot be read')
+})
+
+it('lets an extract claim only what is in its archive and was drawn from OpenStreetMap', () => {
+  const claim = (...covers) => () => write([...place(), { ...extract, covers }], { name: 'claim.tar' })
+  expect(claim('isle-1', 'isle', 'typo-9')).toThrow('behind "typo-9"')
+  expect(claim('isle-1', 'isle', 'world')).toThrow('behind "world"')
+  expect(claim()).toThrow('does not say which maps')
+})
+
+it('takes nothing for a notice but the licences and the data from OpenStreetMap', () => {
+  for (const name of ['notes.txt', 'places.json', 'openstreetmap.json']) expect(() => isNotice({ name, kind: 'notice' }), name).toThrow('cannot be a notice')
+})
+
+it('leaves what is near a private home out of the data, says so, and has to be told where that is', () => {
+  const home = { type: 'relation', id: 9, members: [{ geometry: [{ lat: 1, lon: 1 }] }, { geometry: [{ lat: 5, lon: 5 }] }] } // touches it with one corner
+  const all = mergeExtracts([answer('2026-12-29', way(1), home, { type: 'node', id: 3, lat: 5, lon: 5 })])
+  expect(() => extractFile('isle', all, ['isle'])).toThrow('clear of private homes')
+  const file = extractFile('isle', all, ['isle-1', 'isle'], { clear: (lat, lng) => lat < 4 && lng < 4 })
+  const offered = JSON.parse(file.bytes)
+  expect(offered.elements).toEqual([way(1)])
+  expect(offered.changes).toContain('near a private home was left out')
+  expect(licencesFile([...place(), file]).bytes.toString()).toContain('less what lies near a private home')
+  expect(() => extractFile('isle', { elements: [{ type: 'way', id: 4, nodes: [1] }] }, ['isle'], anywhere)).toThrow('way 4 does not say where')
+})
+
+it('makes an archive of two places again with the words of today, each extract still behind its own place, on the days they were read', async () => {
+  const reef = named(mapFile({ id: 'reef-6', level: 6, sources: ['openstreetmap'] }))
+  const old = (file) => ({ ...file, bytes: Buffer.from(file.bytes.toString().replaceAll(APPROVED.openstreetmap.wording, 'OpenStreetMap')) })
+  const other = extractFile('reef', mergeExtracts([answer('2026-12-30', way(3))]), ['reef-6'], anywhere)
+  write([...place(), reef, old(extract), old(other)], { read: { all: '2026-12-31', openstreetmap: '2026-12-29' } })
+  const { entry, same } = await renew({ from: join(folder, 'isle.tar'), to: join(folder, 'isle-2.tar'), lockPath })
+  expect(same).toHaveLength(3)
+  expect(entry.files.filter(({ covers }) => covers).map(({ name, covers }) => [name, covers])).toEqual([[extract.name, extract.covers], [other.name, other.covers]])
+  const files = checkArchive(readFileSync(join(folder, 'isle-2.tar')), entry)
+  for (const each of [extract, other]) expect(files.find(({ name }) => name === each.name).bytes).toEqual(each.bytes)
+  const lock = lockNow()
+  expect(lock.archives.map(({ name }) => name)).toEqual(['isle-2.tar'])
+  expect(lock.sources).toMatchObject({ openstreetmap: { read: '2026-12-29' }, 'sentinel-2-2017': { read: '2026-12-31' } })
+})
+
+it('makes an archive again that has nothing from OpenStreetMap, but not one that is not in the list', async () => {
+  write([named(mapFile({ sources: ['terrain-tiles'] }))])
+  const from = join(folder, 'isle.tar')
+  expect((await renew({ from, to: join(folder, 'isle-2.tar'), lockPath })).entry.files.map(({ name }) => name)).toContain(LICENCES)
+  await expect(renew({ from, to: join(folder, 'isle-3.tar'), lockPath })).rejects.toThrow('not the archive in the list')
+})
+
+// If this has to change, every archive that has been published is refused until it is made again under a new name and published: see relicence.mjs.
+it('writes LICENCES.txt exactly like this', () => {
+  const files = [named(mapFile({ sources: ['openstreetmap', 'natural-earth'] })), { ...extract, covers: ['isle-1'] }]
+  expect(licencesFile(files).bytes.toString()).toBe(`The maps in this archive were made for the game To Good Wealth from other people's work. Pictures and heights were cropped, resampled
+and recoloured. Each source has a licence of its own, and asks for these words.
+
+Natural Earth coastlines, 1:10m
+Coasts: Made with Natural Earth
+Public domain: https://www.naturalearthdata.com/about/terms-of-use/
+https://www.naturalearthdata.com
+
+OpenStreetMap
+Map data © OpenStreetMap contributors, available under the Open Database License (ODbL)
+Open Database Licence 1.0: https://opendatacommons.org/licenses/odbl/1-0/
+https://www.openstreetmap.org/copyright
+
+You may have these, change them and pass them on under the Open Database Licence 1.0, https://opendatacommons.org/licenses/odbl/1-0/:
+
+- isle-openstreetmap.json: all of it. It is the whole extract that the maps and places were made from.
+
+None of these organisations has approved or sponsors this game.
+
+No key or lock is used on any file. How to read them: https://github.com/sir-flynn/to-good-wealth/blob/main/LICENSE-MAPS.md
+`)
 })

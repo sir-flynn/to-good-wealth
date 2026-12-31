@@ -4,11 +4,15 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
 import { open } from '../../src/world/maps/pack.ts'
-import { LICENCES, checkNotices, isNotice, licenceOf, licencesFile, onlyInvented } from './notices.mjs'
+import { checkExtract } from './extract.mjs'
+import { LICENCES, checkCovers, checkNotices, isExtract, isNotice, licenceOf, licencesFile, onlyInvented } from './notices.mjs'
 import { APPROVED } from './sources.mjs'
 import { readTar } from './tar.mjs'
 
 export const LOCK = fileURLToPath(new URL('../../world/world.lock.json', import.meta.url))
+/** Players are sent here for the OpenStreetMap data, so an archive may be nowhere but in a release of this repository. */
+const RELEASES = 'https://github.com/sir-flynn/to-good-wealth/releases/download/'
+const TAG = /^[A-Za-z0-9][A-Za-z0-9.-]*$/
 const MOST_IN_AN_ARCHIVE = 1_000_000_000
 const SHA = /^[0-9a-f]{64}$/
 const DAY = /^\d{4}-\d{2}-\d{2}$/
@@ -19,6 +23,11 @@ export const nameOf = (what, bytes) => `${what}-${hashOf(bytes).slice(0, 16)}.bi
 export const holdsHash = (name, hash) => name.endsWith(`-${hash.slice(0, 16)}.bin`)
 
 export const readLock = (path = LOCK) => checkLock(JSON.parse(readFileSync(path, 'utf8')))
+
+function isPublished(name, address) {
+  const [tag, file, ...more] = address?.startsWith?.(RELEASES) ? address.slice(RELEASES.length).split('/') : []
+  return TAG.test(tag ?? '') && file === name && !more.length
+}
 
 /** Every file has its sources, and every source its licence, address, day it was read and the words it asks for. */
 export function checkLock(lock) {
@@ -34,7 +43,7 @@ export function checkLock(lock) {
   const seen = new Set()
   for (const { name, bytes, sha256, address, files } of lock.archives) {
     if (!(bytes > 0 && bytes <= MOST_IN_AN_ARCHIVE) || !SHA.test(sha256)) throw new Error(`"${name}" has no proper size or hash`)
-    if (address !== null && !address?.startsWith('https://')) throw new Error(`"${name}" has no proper address`)
+    if (address !== null && !isPublished(name, address)) throw new Error(`"${name}" has no proper address`)
     if (!files.length) throw new Error(`"${name}" lists no files`)
     for (const file of files) {
       const notice = isNotice(file)
@@ -46,6 +55,7 @@ export function checkLock(lock) {
       if (!file.sources?.length) throw new Error(`"${file.name}" does not say where it came from`)
       for (const id of file.sources) if (!lock.sources[id]) throw new Error(`"${file.name}" came from "${id}", which is not described`)
     }
+    checkCovers(files)
     if (address !== null) checkNotices(name, files)
   }
   return lock
@@ -65,7 +75,7 @@ export function checkFile({ name, bytes }, sources) {
   if (sources && !same(told.sources, sources)) throw new Error(`"${name}" names other sources than the list does`)
   if (told.kind === 'site') {
     const due = licenceOf(told.parts)
-    if ((told.sources.includes('openstreetmap') && !due) || !isDeepStrictEqual(told.licence, due)) throw new Error(`"${name}" does not carry the licence of its OpenStreetMap layers. If it is an old one, run npm run world again`)
+    if ((told.sources.includes('openstreetmap') && !due) || !isDeepStrictEqual(told.licence, due)) throw new Error(`"${name}" does not carry the licence of its OpenStreetMap layers. If it is an old one, run npm run world again. If the credit has changed, make a new archive: see relicence.mjs`)
   }
   return told
 }
@@ -87,7 +97,8 @@ export function checkArchive(tar, listed) {
     const expected = listed.files.find(({ name }) => name === file.name)
     if (!expected) throw new Error(`"${listed.name}" holds "${file.name}", which is not on the list`)
     if (file.bytes.length !== expected.bytes || hashOf(file.bytes) !== expected.sha256) throw new Error(`"${file.name}" is not the file that was listed`)
-    if (!isNotice(expected)) checkFile(file, expected.sources)
+    if (isExtract(expected)) checkExtract(file)
+    else if (!isNotice(expected)) checkFile(file, expected.sources)
   }
   const missing = listed.files.find(({ name }) => !files.some((file) => file.name === name))
   if (missing) throw new Error(`"${listed.name}" has no "${missing.name}"`)

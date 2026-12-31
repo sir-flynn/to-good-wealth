@@ -7,16 +7,16 @@ export const LICENCES = 'LICENCES.txt'
 export const EXTRACT = '-openstreetmap.json'
 const HOW_TO_READ = 'https://github.com/sir-flynn/to-good-wealth/blob/main/LICENSE-MAPS.md'
 
-/** Files for whoever opens an archive, and not for the page. They are checked by size and hash alone, so no map may pass as one. */
+/** Files for whoever opens an archive, and not for the page: LICENCES.txt and the data from OpenStreetMap, and nothing else may pass as one. */
 export function isNotice({ name, kind }) {
   if (kind === undefined) return false
   if (kind !== 'notice') throw new Error(`"${name}" is of an unknown kind, "${kind}"`)
-  if (!/^[A-Za-z0-9-]+\.(txt|json)$/.test(name)) throw new Error(`"${name}" cannot be a notice`)
+  if (name !== LICENCES && !/^[A-Za-z0-9-]+-openstreetmap\.json$/.test(name)) throw new Error(`"${name}" cannot be a notice`)
   return true
 }
 
 export const onlyInvented = (files) => files.every(({ sources }) => sources.every((id) => id === 'invented'))
-const isExtract = (file) => isNotice(file) && file.name.endsWith(EXTRACT)
+export const isExtract = (file) => isNotice(file) && file.name.endsWith(EXTRACT)
 
 /** The id of a map or a place, out of the name of its file: isle-6 of isle-6-fine-0123456789abcdef.bin. */
 const idOf = (name) => name.replace(/-(fine|light|site)-[0-9a-f]{16}\.bin$/, '')
@@ -26,6 +26,16 @@ export const drawnFromMap = (files) => [...new Set(files.filter((file) => !isNot
 const withoutExtract = (files) => {
   const covered = new Set(files.filter(isExtract).flatMap(({ covers = [] }) => covers))
   return drawnFromMap(files).filter((id) => !covered.has(id))
+}
+
+/** An extract may only claim what is in its archive and has something of OpenStreetMap's in it. */
+export function checkCovers(files) {
+  const drawn = drawnFromMap(files)
+  for (const { name, covers } of files.filter(isExtract)) {
+    if (!covers?.length) throw new Error(`"${name}" does not say which maps it is behind`)
+    const strange = covers.find((id) => !drawn.includes(id))
+    if (strange !== undefined) throw new Error(`"${name}" says it is behind "${strange}", which is not a map or place of its archive drawn from OpenStreetMap`)
+  }
 }
 
 /** The Open Database Licence wants its name and address in the data itself, for each layer that OpenStreetMap had a part in. */
@@ -54,7 +64,7 @@ function shared(files) {
   const all = drawnFromMap(files)
   const behind = ({ covers = [] }) => (all.every((id) => covers.includes(id)) ? 'the maps and places were' : `${covers.join(' and ')} ${covers.length > 1 ? 'were' : 'was'}`)
   return files.flatMap((file) => {
-    if (isExtract(file)) return [`${file.name}: all of it. It is the whole extract that ${behind(file)} made from.`]
+    if (isExtract(file)) return [`${file.name}: all of it. It is the whole extract that ${behind(file)} made from${JSON.parse(file.bytes)?.leftOut ? ', less what lies near a private home, which is not on the maps either' : ''}.`]
     if (isNotice(file)) return []
     const { told } = open(file.bytes)
     if (told.kind !== 'site' || !told.licence) return []

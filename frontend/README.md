@@ -87,7 +87,8 @@ npm run world:guard    # fails if map or survey data has got into git
   address before fetching from it: it turns away what lies beside files we may use and may not be used itself.
 - **An archive carries its licences**: `LICENCES.txt`, which `writeArchive` adds, and the OpenStreetMap extract each place was drawn from,
   which `covers` in the list ties to its maps. They are listed as notices and stay out of the page. Unpacking an archive writes `LICENCES.txt`
-  again and refuses one that differs, so a credit that changes in `sources.mjs` needs a new archive. `relicence.mjs` puts them in an older archive and proves that no map in it changed.
+  again and refuses one that differs, so a credit that changes in `sources.mjs` needs a new archive. `relicence.mjs` makes one with the
+  words of today, and proves that no map in it changed. `extractFile` wants to know which spots are `clear` of private homes, and leaves out the rest.
 - **`src/world/credits`** shows players every credit, with its links. Give it `creditsFor(place)` and `extractsFor(place)`. Nothing shows it yet.
 
 ## Towns

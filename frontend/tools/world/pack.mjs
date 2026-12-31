@@ -57,7 +57,7 @@ export function named(file) {
 const load = (path) => (existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : { sources: {}, archives: [] })
 const save = (path, lock) => writeFileSync(path, `${JSON.stringify(checkLock(lock), null, 2)}\n`)
 const describe = (lock, ids, read) => {
-  for (const id of new Set(ids)) lock.sources[id] = { ...APPROVED[id], read: read[id] ?? read.all }
+  for (const id of new Set(ids)) lock.sources[id] = { ...APPROVED[id], read: read[id] ?? read.all ?? lock.sources[id]?.read }
 }
 
 /** Puts sources in the list that no archive has, for maps that are kept in git. */
@@ -68,10 +68,11 @@ export function addSources(ids, read, path = LOCK) {
 }
 
 /**
+ * `read` is the day each source was read, or `all` of them; without it a source keeps the day it has.
  * Writes the archive, with its licences, and puts it in the list, in the place of the one it stands `instead` of. A new one has no
  * address: it is published only on purpose, later. One that is there already is never replaced by another.
  */
-export function writeArchive({ name, files: given, folder, read, instead, lockPath = LOCK }) {
+export function writeArchive({ name, files: given, folder, read = {}, instead, lockPath = LOCK }) {
   const files = onlyInvented(given) ? given : [...given, licencesFile(given)]
   const tar = writeTar(files)
   const path = join(folder, name)

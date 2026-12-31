@@ -52,5 +52,6 @@ export function readTar(tar) {
     files.push({ name, bytes: tar.subarray(from, from + size) })
     at = from + Math.ceil(size / BLOCK) * BLOCK
   }
+  if (!writeTar(files).equals(tar)) throw new Error('The archive holds something beside its files') // after its end, or in the gaps
   return files
 }

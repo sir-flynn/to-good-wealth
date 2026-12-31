@@ -1,14 +1,15 @@
-// Makes an archive again, under another name, with its licences in it and every map as it was:
-//   node tools/world/relicence.mjs --from <old archive> --to <new archive> --place gleneagles --extract <answer from OpenStreetMap> --extract <another>
-// The new one takes the old one's place in world.lock.json. The old file is only read.
+// Makes an archive again, under another name, with the licences of today in it and every map and all the data as it was:
+//   node tools/world/relicence.mjs --from <old archive> --to <new archive>
+// The new one takes the old one's place in world.lock.json. The old file is only read. It adds no data from OpenStreetMap: which maps an extract
+// is behind is known only to whatever drew them, so an archive that lacks one is made by the tool that made its maps.
 import { readFileSync } from 'node:fs'
 import { basename, dirname, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
 import { LIMITS, inflate, open } from '../../src/world/maps/pack.ts'
-import { hashOf } from './check.mjs'
-import { extractFile, mergeExtracts } from './extract.mjs'
-import { LICENCES, drawnFromMap } from './notices.mjs'
+import { LOCK, hashOf } from './check.mjs'
+import { reworded } from './extract.mjs'
+import { LICENCES, isExtract } from './notices.mjs'
 import { named, packSite, writeArchive } from './pack.mjs'
 import { readTar } from './tar.mjs'
 
@@ -24,8 +25,13 @@ export async function relicensed(file) {
   return made
 }
 
-/** The files of an old archive, ready for a new one. */
-export const again = (files) => Promise.all(files.filter(({ name }) => name.endsWith('.bin')).map(async ({ bytes }) => named(open(bytes).told.kind === 'site' ? await relicensed(bytes) : bytes)))
+/** The files of an old archive, ready for a new one. `listed` are their lines in the list, which say what each extract is behind. */
+export const again = (files, listed = []) => Promise.all(files.filter(({ name }) => name !== LICENCES).map(async ({ name, bytes }) => {
+  const line = listed.find((each) => each.name === name)
+  if (line && isExtract(line)) return { name, kind: line.kind, covers: line.covers, bytes: reworded(bytes), sources: line.sources }
+  if (!name.endsWith('.bin')) throw new Error(`"${name}" is not in the list, so nobody can say what it is behind`)
+  return named(open(bytes).told.kind === 'site' ? await relicensed(bytes) : bytes)
+}))
 
 /** Throws unless the new archive has every map of the old one under the same name with the same bytes, and nothing more but places and notices. */
 export function sameMaps(before, after) {
@@ -36,15 +42,21 @@ export function sameMaps(before, after) {
   return was.map(({ name, bytes }) => ({ name, sha256: hashOf(bytes) }))
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  const text = { type: 'string' }
-  const { values: { from, to, place, extract } } = parseArgs({ options: { from: text, to: text, place: text, extract: { ...text, multiple: true } } })
-  const old = readTar(readFileSync(resolve(from)))
-  const made = await again(old)
-  const files = [...made, extractFile(place, mergeExtracts(extract.map((path) => JSON.parse(readFileSync(resolve(path), 'utf8')))), drawnFromMap(made))]
+/** Writes the new archive beside the list's other ones, and gives back its line and the maps that are the same in both. */
+export async function renew({ from, to, lockPath = LOCK }) {
+  const tar = readFileSync(from)
+  const listed = JSON.parse(readFileSync(lockPath, 'utf8')).archives.find(({ name }) => name === basename(from)) // unchecked, as its credits may be old
+  if (!listed || hashOf(tar) !== listed.sha256) throw new Error(`"${basename(from)}" is not the archive in the list`)
+  const old = readTar(tar)
+  const files = await again(old, listed.files)
   sameMaps(old, files)
-  const { bytes, sha256 } = writeArchive({ name: basename(to), files, folder: dirname(resolve(to)), read: { all: '2026-12-31' }, instead: basename(from) })
-  const written = readTar(readFileSync(resolve(to))) // and once more, from the disk
-  for (const { name, sha256: hash } of sameMaps(old, written)) console.log(`the same: ${name} ${hash}`)
-  console.log(`${basename(to)}: ${written.length} files, ${bytes} bytes, ${sha256}\n\n${written.find(({ name }) => name === LICENCES).bytes}`)
+  const entry = writeArchive({ name: basename(to), files, folder: dirname(to), instead: listed.name, lockPath })
+  return { entry, same: sameMaps(old, readTar(readFileSync(to))) } // and once more, from the disk
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  const { values: { from, to } } = parseArgs({ options: { from: { type: 'string' }, to: { type: 'string' } } })
+  const { entry, same } = await renew({ from: resolve(from), to: resolve(to) })
+  for (const { name, sha256 } of same) console.log(`the same: ${name} ${sha256}`)
+  console.log(`${entry.name}: ${entry.files.length} files, ${entry.bytes} bytes, ${entry.sha256}`)
 }

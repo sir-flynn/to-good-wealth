@@ -22,13 +22,13 @@ None of these organisations has approved or sponsors this game.
 
 The invented land, in `frontend/world/test/`, is ours. You may use it as freely as the [models](LICENSE-MODELS.md).
 
-A source is used only once it is on the list in `frontend/tools/world/sources.mjs`. Google's maps, in any form, are not used. Nor is Sentinel-2 cloudless of 2018 or later, nor the point clouds (LAS or LAZ) of the Scottish survey's second phase: neither may be used commercially. `frontend/tools/world/refused.mjs` turns both away.
+A source is used only once it is on the list in `frontend/tools/world/sources.mjs`. Google's maps, in any form, are not used. Nor is Sentinel-2 cloudless of 2018 or later, nor the point clouds (LAS or LAZ) of the Scottish survey's second phase: neither may be used commercially. `frontend/tools/world/refused.mjs` turns both away for whatever asks it first, as everything that fetches for the world has to.
 
 ## OpenStreetMap stays by itself
 
 A place's file has one layer for each source: `osm`, `survey` and, later, `canopy` and `footprints`. The layers are joined only in the player's browser. The `osm` layer is made from OpenStreetMap. The `survey` layer comes from the Scottish survey and Terrain Tiles, but its heights and trees were worked out with the help of OpenStreetMap's outlines. You may have both, change them and pass them on under the [Open Database Licence 1.0](https://opendatacommons.org/licenses/odbl/1-0/); the survey's own credit stays with its layer. The nearest picture was also drawn with OpenStreetMap. The whole extract it was drawn from is published with the archive, under the same licence.
 
-An archive therefore also holds `LICENCES.txt`, with every credit, licence and address, and an extract for every place that needs one, whose name ends in `-openstreetmap.json`. The list of archives says which maps and places each extract covers. Neither becomes part of the game's page. The file of a place names the licence and the layers it covers in its own description too.
+An archive therefore also holds `LICENCES.txt`, with every credit, licence and address, and an extract for every place that needs one, whose name ends in `-openstreetmap.json`. Where something lies near a private home, it is left out of the maps and of the extract alike, and `LICENCES.txt` says so. Whoever reads this page before an archive is published should say whether such an extract is still what the licence asks for. The list of archives says which maps and places each extract covers. Neither becomes part of the game's page. The file of a place names the licence and the layers it covers in its own description too.
 
 ## How to read the files
 

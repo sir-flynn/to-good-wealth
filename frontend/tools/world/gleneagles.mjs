@@ -13,6 +13,7 @@ import { named, packMap, packSite, writeArchive } from './pack.mjs'
 const NAME = 'world-scotland-2.tar' // the first had no licences in it
 const PLACE = 'the-gleneagles-hotel' // as in places.json
 const READ = { all: '2026-12-31' }
+const NO_HOMES = () => true // a hotel, with no home of the game's near it
 /** From tool/globe/tiles.mjs of the mock-up. The maps lie along the National Grid, as the model of the hotel does. */
 const MIDDLE = { lat: 56.283400238677444, lng: -3.7524101114158688, turn: 1.4580854752647199 }
 /** From src/globe/load.js of the mock-up. */
@@ -63,7 +64,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const about = await load('src/globe/about.js')
   const site = packSite({ id: PLACE, maps: ['world', 1, 2, 3, 4, 5, 6].map((each) => (each === 'world' ? each : `gleneagles-${each}`)), ...MIDDLE, layers: layersOf(await load('src/places/gleneagles-data.js')) })
   const made = [...maps(resolve(from, 'src/globe/data'), about, 'fine'), ...maps(resolve(light), about, 'light'), site].map(named)
-  const files = [...made, extractFile('gleneagles', mergeExtracts(extract.map((path) => JSON.parse(readFileSync(resolve(path), 'utf8')))), drawnFromMap(made))]
+  const files = [...made, extractFile('gleneagles', mergeExtracts(extract.map((path) => JSON.parse(readFileSync(resolve(path), 'utf8')))), drawnFromMap(made), { clear: NO_HOMES })]
   mkdirSync(resolve(to), { recursive: true })
   const { bytes, sha256 } = writeArchive({ name: NAME, files, folder: resolve(to), read: READ })
   for (const { name, bytes: { length } } of files) console.log(`${name}: ${length}`)

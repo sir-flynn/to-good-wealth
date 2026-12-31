@@ -47,7 +47,7 @@ it('tells the page where the OpenStreetMap data behind a file is, as the list of
   put(files)
   const list = files.map(({ name }) => ({ name, sources: ['openstreetmap'] }))
   const extracts = (address) => listWorld(maps, { ...readLock(), archives: [{ address, files: list }] }).sites.map(({ extract }) => extract)
-  expect(extracts('https://github.com/x/y')).toEqual(['https://github.com/x/y'])
+  expect(extracts('https://github.com/sir-flynn/to-good-wealth/releases/download/world-1/isle.tar')).toEqual(['https://github.com/sir-flynn/to-good-wealth/releases/download/world-1/isle.tar'])
   expect(extracts(null)).toEqual([undefined])
 })
 
