@@ -51,7 +51,7 @@ export interface Dream {
   name: string
   location: string
   blurb: string
-  /** An invented worth, to own or, if `yearly`, for each year. For show: `price` is what wins. */
+  /** A loose worth picked for the game, to own or, if `yearly`, for each year. For show: `price` is what wins. */
   value: number
   yearly?: boolean
   price: number

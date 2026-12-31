@@ -481,9 +481,9 @@ who pays `100 + (mult - 100) / 2`% of its worth, less any mortgage, and never ca
 - `house` is what the casino has made from everybody together this game.
 - Bots: a provocateur has a small bet two evenings in three, and at times a second. The others do one evening in ten. None goes there to win a dream.
 
-**Values**: each dream also has a `value`, shown in the lobby. It is invented, for show, and never affects play. `price` is presented as a deposit on something you own, or, where `yearly` is set, as money set aside for something that costs
-`value` each year. Some dreams are named after real places. Their values are made up like every other price in the game, and say nothing
-about what those places are worth or how they are doing.
+**Values**: each dream also has a `value`, shown in the lobby. It is a loose figure picked for the game, for show, and never affects play. `price` is presented as a deposit on something you own, or, where `yearly` is set, as money set aside for something that costs
+`value` each year. Some began as a guess at what such a thing might sell for. None is a valuation, and where a dream is named after a real
+place, its value says nothing about what that place is worth or how it is doing. Finca Cortesin's is simply sixteen times its `price`.
 
 **Your dream**: buy it with at least its `stamps` requirement. It does not end the game: see The race, below. Everything on the ring stays open afterwards. Stamps are unique by name and carry over from The Grind.
 Pricier dreams need fewer stamps, so all are roughly equal in difficulty. There are five pairs: £5m and 12 stamps, £6m and 11, £6.25m
