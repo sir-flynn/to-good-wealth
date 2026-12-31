@@ -7,7 +7,9 @@ export const SPAN = 136
 export const TALL = 56
 
 /** A picture of the town from above, in four channels. */
-export interface Sheet { size: number; data: Uint8Array }
+export interface Sheet { size: number; data: Uint8Array<ArrayBuffer> }
+/** What these pictures take from a bag. */
+export type Traces = Pick<Bag, 'shades' | 'glows' | 'paints'>
 
 const sheet = (size: number): Sheet => ({ size, data: new Uint8Array(size * size * 4) })
 
@@ -46,7 +48,7 @@ const toSegment = ([ax, az]: Spot, [bx, bz]: Spot, x: number, z: number) => {
 }
 
 /** Red: how high everything stands, for shade. Green: lamplight on the ground. Blue: how high the land lies. */
-export function drawHeights(size: number, plan: Plan, bags: readonly Bag[]): Sheet {
+export function drawHeights(size: number, plan: Plan, bags: readonly Traces[]): Sheet {
   const made = sheet(size)
   const { data } = made
   const level = (high: number) => Math.round(clamp(high / TALL) * 255)
@@ -74,7 +76,7 @@ const CHANNEL = { setts: SETTS, flags: FLAGS, lawn: LAWN, earth: EARTH }
 const SOFT = 1.3
 
 /** How the ground is laid: red setts, green flagstones, blue lawn, alpha bare earth, each as how far within it a dot lies. */
-export function drawPaints(size: number, plan: Plan, bags: readonly Bag[], built: (from: Plan['streets'][number]['from']) => boolean): Sheet {
+export function drawPaints(size: number, plan: Plan, bags: readonly Traces[], built: (from: Plan['streets'][number]['from']) => boolean): Sheet {
   const made = sheet(size)
   const { data } = made
   const put = (at: number, channel: number, within: number) => { data[at + channel] = Math.max(data[at + channel], Math.round(clamp(0.5 + within / (2 * SOFT)) * 255)) }

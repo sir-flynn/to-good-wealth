@@ -1,0 +1,111 @@
+// Hands a town that has been drawn to the graphics card a little at a time, so that no picture has to wait for the whole of it.
+import {
+  BufferGeometry, DataTexture, GLBufferAttribute, LinearFilter, LinearMipmapLinearFilter, Sphere, Vector2, Vector3, type BufferAttribute, type WebGLRenderer,
+} from 'three'
+import type { Sheet } from './fromAbove'
+import type { DrawnTown } from './town'
+import { FINE, type Welded } from './weld'
+
+/** Study 4 allows a megabyte in any one picture. Half of that is over sooner than it is noticed. */
+export const MOST_BYTES = 512 * 1024
+
+export interface TownOnCard {
+  geometry: BufferGeometry
+  heights: DataTexture
+  paints: DataTexture
+  /** What it takes on the graphics card. */
+  bytes: number
+  dispose(): void
+}
+export interface HandOver {
+  town: TownOnCard
+  /** Does one picture's worth, and says whether that was the last of it. */
+  step(): boolean
+}
+
+/** Room on the card for a picture whose strips are still to come. */
+function roomFor(size: number) {
+  const texture = new DataTexture(null, size, size)
+  Object.assign(texture, { generateMipmaps: true, mipmapsAutoUpdate: false, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter, anisotropy: 8 })
+  texture.source.dataReady = false
+  texture.needsUpdate = true
+  return texture
+}
+
+export function handOver(renderer: WebGLRenderer, { mesh, heights, paints }: Pick<DrawnTown, 'mesh' | 'heights' | 'paints'>): HandOver {
+  const gl = renderer.getContext() as WebGL2RenderingContext
+  const buffers: WebGLBuffer[] = []
+  const jobs: { bytes: number; run(): void }[] = []
+  let bytes = 0
+
+  /** Everything goes through a binding that three.js never uses, so that nothing it remembers is upset. */
+  const buffer = (array: Welded['position'] | Welded['normal'] | Welded['ink'] | Welded['index']) => {
+    const made = gl.createBuffer()
+    buffers.push(made)
+    bytes += array.byteLength
+    const bound = (use: () => void) => { gl.bindBuffer(gl.COPY_WRITE_BUFFER, made); use(); gl.bindBuffer(gl.COPY_WRITE_BUFFER, null) }
+    const most = Math.floor(MOST_BYTES / array.BYTES_PER_ELEMENT)
+    jobs.push({ bytes: 0, run: () => bound(() => gl.bufferData(gl.COPY_WRITE_BUFFER, array.byteLength, gl.STATIC_DRAW)) })
+    for (let at = 0; at < array.length; at += most) {
+      const count = Math.min(most, array.length - at)
+      jobs.push({ bytes: count * array.BYTES_PER_ELEMENT, run: () => bound(() => gl.bufferSubData(gl.COPY_WRITE_BUFFER, at * array.BYTES_PER_ELEMENT, array, at, count)) })
+    }
+    return made
+  }
+  const picture = ({ size, data }: Sheet) => {
+    const texture = roomFor(size)
+    bytes += (data.length * 4) / 3
+    const rows = Math.min(size, Math.floor(MOST_BYTES / (size * 4)))
+    for (let y = 0; y < size; y += rows) {
+      const high = Math.min(rows, size - y)
+      jobs.push({
+        bytes: size * high * 4,
+        run() {
+          texture.mipmapsAutoUpdate = y + high === size // the smaller copies are made once, from the whole of it
+          renderer.copyTextureToTexture(new DataTexture(data.subarray(y * size * 4, (y + high) * size * 4), size, high), texture, null, new Vector2(0, y))
+        },
+      })
+    }
+    return texture
+  }
+
+  const corners = mesh.ink.length / 4
+  const geometry = new BufferGeometry()
+  /** Three.js draws from one of these as it does from any other, for an index too, though its types do not say so. */
+  const onCard = (...of: ConstructorParameters<typeof GLBufferAttribute>) => new GLBufferAttribute(...of) as unknown as BufferAttribute
+  const attribute = (name: 'position' | 'normal' | 'ink' | 'uv' | 'info', type: number, each: number, normalized = false) =>
+    geometry.setAttribute(name, onCard(buffer(mesh[name]), type, each, mesh[name].BYTES_PER_ELEMENT as 1 | 2, corners, normalized))
+  attribute('position', gl.SHORT, 4)
+  attribute('normal', gl.BYTE, 4, true)
+  attribute('ink', gl.UNSIGNED_BYTE, 4, true)
+  attribute('uv', gl.SHORT, 2)
+  attribute('info', gl.SHORT, 4)
+  const wide = mesh.index instanceof Uint32Array
+  geometry.setIndex(onCard(buffer(mesh.index), wide ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 1, wide ? 4 : 2, mesh.index.length))
+  geometry.boundingSphere = new Sphere(new Vector3(0, 8 * FINE, 0), 78 * FINE)
+
+  const town: TownOnCard = {
+    geometry, heights: picture(heights), paints: picture(paints), bytes,
+    dispose() {
+      jobs.length = 0
+      geometry.dispose()
+      // three.js lets go of those that have been drawn, and knows nothing of the rest
+      for (const each of buffers) if (gl.isBuffer(each)) gl.deleteBuffer(each)
+      town.heights.dispose()
+      town.paints.dispose()
+    },
+  }
+  town.bytes = bytes
+  return {
+    town,
+    step() {
+      let sent = 0
+      while (jobs.length && (sent === 0 || sent + jobs[0].bytes <= MOST_BYTES)) {
+        const { bytes: size, run } = jobs.shift()!
+        run()
+        sent += size
+      }
+      return jobs.length === 0
+    },
+  }
+}

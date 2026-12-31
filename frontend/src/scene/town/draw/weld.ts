@@ -4,14 +4,16 @@ import { PARTS, type Bag, type Part } from '../kit/bag'
 export const FINE = 256
 
 export interface Welded {
-  position: Int16Array
-  normal: Int8Array
-  ink: Uint8Array
-  uv: Int16Array
-  info: Int16Array
-  index: Uint16Array | Uint32Array
+  position: Int16Array<ArrayBuffer>
+  normal: Int8Array<ArrayBuffer>
+  ink: Uint8Array<ArrayBuffer>
+  uv: Int16Array<ArrayBuffer>
+  info: Int16Array<ArrayBuffer>
+  index: Uint16Array<ArrayBuffer> | Uint32Array<ArrayBuffer>
   /** Where each bag's parts begin and end in the index, for bringing a new building in. */
   ranges: Record<Part, [start: number, count: number]>[]
+  /** The corner after the last of each bag's. */
+  ends: number[]
 }
 
 const short = (value: number) => Math.max(-32768, Math.min(32767, Math.round(value)))
@@ -22,7 +24,7 @@ export function weld(bags: readonly Bag[]): Welded {
   const faces = bags.reduce((sum, bag) => sum + bag.triangles * 3, 0)
   const made: Welded = {
     position: new Int16Array(corners * 4), normal: new Int8Array(corners * 4), ink: new Uint8Array(corners * 4), uv: new Int16Array(corners * 2), info: new Int16Array(corners * 4),
-    index: corners > 65535 ? new Uint32Array(faces) : new Uint16Array(faces), ranges: [],
+    index: corners > 65535 ? new Uint32Array(faces) : new Uint16Array(faces), ranges: [], ends: [],
   }
   let [first, at] = [0, 0]
   for (const bag of bags) {
@@ -47,6 +49,31 @@ export function weld(bags: readonly Bag[]): Welded {
     }
     made.ranges.push(range)
     first += bag.kinds.length
+    made.ends.push(first)
+  }
+  return made
+}
+
+/** Puts drawings that have been welded already together as one, just as if all their bags had been welded at once. */
+export function join(meshes: readonly Welded[]): Welded {
+  const corners = meshes.reduce((sum, { ink }) => sum + ink.length / 4, 0)
+  const faces = meshes.reduce((sum, { index }) => sum + index.length, 0)
+  const made: Welded = {
+    position: new Int16Array(corners * 4), normal: new Int8Array(corners * 4), ink: new Uint8Array(corners * 4), uv: new Int16Array(corners * 2), info: new Int16Array(corners * 4),
+    index: corners > 65535 ? new Uint32Array(faces) : new Uint16Array(faces), ranges: [], ends: [],
+  }
+  let [first, at] = [0, 0]
+  for (const { position, normal, ink, uv, info, index, ranges, ends } of meshes) {
+    made.position.set(position, first * 4)
+    made.normal.set(normal, first * 4)
+    made.ink.set(ink, first * 4)
+    made.uv.set(uv, first * 2)
+    made.info.set(info, first * 4)
+    for (let i = 0; i < index.length; i++) made.index[at + i] = index[i] + first
+    for (const range of ranges) made.ranges.push(Object.fromEntries(Object.entries(range).map(([part, [start, count]]) => [part, [start + at, count]])) as Welded['ranges'][number])
+    for (const end of ends) made.ends.push(end + first)
+    first += ink.length / 4
+    at += index.length
   }
   return made
 }
