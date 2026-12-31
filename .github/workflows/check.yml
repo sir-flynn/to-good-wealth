@@ -196,8 +196,31 @@ jobs:
       - run: npm run world:journeys
         env:
           TELL: 1 # says where the time went, as it differs much from one of GitHub's machines to another
-      - run: npm run games # here because the job above is full: five in a row leave nothing behind on the page
-        if: ${{ !cancelled() }}
+
+  # Five games in a row leave nothing behind on the page. They take as long as the journeys.
+  games:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: backend/go.mod
+          cache: false # the backend job owns the cache
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium-headless-shell
+      - run: npm run games
 
   # The whole journey in a real browser, a game against a bot on a laptop and a phone held both ways, and one between two people on phones, by touch alone.
   browsers:
