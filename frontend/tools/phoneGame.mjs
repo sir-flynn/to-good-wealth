@@ -12,6 +12,7 @@ const GAME_PATIENCE = 6 * 60_000
 const UPRIGHT = { width: 390, height: 664 } // an iPhone with the bars of its browser showing
 const SIDEWAYS = { width: 844, height: 390 }
 const SMALL = { width: 360, height: 740 }
+const DOUBLE_TAP = 600 // a sheet ignores a press this soon after it has opened, in case it is the second half of a double tap
 const engine = chosenBrowser()
 const { userAgent } = devices[engine === 'webkit' ? 'iPhone 14' : 'Pixel 7']
 
@@ -58,16 +59,14 @@ async function grow(person) {
   await tap(person, /^£/)
   await look(person, 'the balance sheet')
   await sheetOf(person).getByRole('button', { name: /^(Grow it|Do it up)/ }).first().tap()
+  const opened = Date.now()
   await look(person, 'what can be done with it')
-  const way = sheetOf(person).getByRole('listitem').getByRole('button').and(person.page.locator(':not([aria-disabled])')).first()
-  let presses = 0
-  await until(async () => {
-    if (me(person).holdings.some(({ stage, works }) => stage || works)) return true
-    presses++
-    await way.tap({ timeout: PRESS_PATIENCE }).catch(() => {}) // a sheet that has only just opened ignores a press, in case it was meant for what was there before
-    await person.page.waitForTimeout(500)
-  }, 'something to grow')
-  if (presses > 1) console.log(`It took ${presses} presses to have something grown`)
+  const looked = Date.now() - opened
+  await person.page.waitForTimeout(DOUBLE_TAP)
+  await sheetOf(person).getByRole('listitem').getByRole('button').and(person.page.locator(':not([aria-disabled])')).first().tap()
+  const pressed = Date.now()
+  await until(() => me(person).holdings.some(({ stage, works }) => stage || works), 'one press to have something grown')
+  console.log(`Grown ${Date.now() - pressed} ms after one press, on a sheet looked at for ${looked} ms`)
   await closeSheet(person)
 }
 
