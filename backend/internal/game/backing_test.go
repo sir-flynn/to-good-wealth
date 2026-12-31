@@ -203,21 +203,31 @@ func TestTheMoneyFirstMakesUpForWhatLoses(t *testing.T) {
 func TestWhoIsAsked(t *testing.T) {
 	g, p := asked(t, func(_ *Game, p []*Player) {
 		p[1].Reserved, p[1].Cash = 300_000, 0
-		p[2].Ring, p[2].Pension, p[2].Fame = ringInner, Pension{}, nil // with a living to earn
-		p[2].refresh()
-		thingIn(p[3], 1, 10_000)
-	}, 900_000, 0, 900_000, 0)
+		thingIn(p[2], 1, 10_000)
+	}, 900_000, 0, 0)
 	equal(t, "asked", strings.Join(g.state.Waiting, " "), p[0].ID+" "+p[1].ID)
 	equal(t, "with what was put down on a dream", g.Mine(p[1].ID).Backing.Amount, 300_000)
-	for _, left := range []*Player{p[2], p[3]} {
-		if mine := g.Mine(left.ID); mine != nil && mine.Backing != nil {
-			t.Errorf("%s was asked", left.Name)
-		}
-		refused(t, g.Apply(left.ID, Action{Type: "backQuarter", Option: 1}))
+	if mine := g.Mine(p[2].ID); mine != nil && mine.Backing != nil {
+		t.Error("somebody with nothing left was asked")
 	}
+	refused(t, g.Apply(p[2].ID, Action{Type: "backQuarter", Option: 1}))
 	g, _ = asked(t, func(*Game, []*Player) {}, 0, 9)
 	equal(t, "nobody to ask", g.state.Phase, phaseOver)
 	equal(t, "opened all the same", len(g.state.Result.Quarters), quarterCount)
+}
+
+func TestNobodyInTheGrindIsAsked(t *testing.T) {
+	g := table(t, 2)
+	out, in := current(g), after(g, current(g))
+	wellOff(out)
+	g.crossOver(out)
+	out.Cash, in.Cash = 800_000, 800_000
+	g.startClosing(closingCalled, "")
+	g.endGame()
+	equal(t, "asked", strings.Join(g.state.Waiting, " "), out.ID)
+	refused(t, g.Apply(in.ID, Action{Type: "backQuarter", Option: 1}))
+	back(t, g, out, 1)
+	equal(t, "phase", g.state.Phase, phaseOver)
 }
 
 func TestTheRestIsSettledBeforeTheQuestion(t *testing.T) {
