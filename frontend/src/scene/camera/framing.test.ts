@@ -142,8 +142,9 @@ const standing = (plot: Plot, dreamId: DreamId | null = null) => {
     .multiplyScalar(1.5 * PLOT_SCALE).applyAxisAngle(new Vector3(0, 1, 0), rotation).add(new Vector3(x, y, z))))
 }
 
+const LAPTOPS = [[1280, 720], [1280, 800], [1366, 768], [1440, 900], [1920, 1080], [2560, 1080]] as const
 const SIZES: [Layout, number, number][] = [
-  ['laptop', 1280, 720], ['laptop', 1280, 800], ['laptop', 1366, 768], ['laptop', 1440, 900], ['laptop', 1920, 1080], ['laptop', 2560, 1080], ['landscape', 844, 390], ['portrait', 390, 844],
+  ...LAPTOPS.map(([width, height]): [Layout, number, number] => ['laptop', width, height]), ['landscape', 844, 390], ['portrait', 390, 844],
 ]
 
 it.each(SIZES)('shows all six of the dreams in the wide view during a game on a %s of %d by %d, whichever they are', (layout, width, height) => {
@@ -244,4 +245,17 @@ it('makes room on a laptop for a card wider than most', () => {
   const insets = insetsFor('game', 'laptop', 1366, 650, false, 520)
   expect(insets.right).toBeGreaterThan(520)
   framed(defaultView(1366, 650, insets), 1366, 650, insets)
+})
+
+it.each(LAPTOPS)('keeps every icon out from under the race and the news at the bottom left of a laptop of %d by %d', (width, height) => {
+  const [LINES_WIDE, LINES_HIGH] = [332, 240]
+  const insets = insetsFor('game', 'laptop', width, height, false)
+  const { pixels } = resting(defaultView(width, height, insets), width, height, insets)
+  for (const ring of RING_NAMES) for (let i = 0; i < ringCount(ring); i++) {
+    const corners = buildLitIcon(ring, i).attributes.position
+    for (let k = 0; k < corners.count; k++) {
+      const { x, y } = pixels(new Vector3().fromBufferAttribute(corners, k))
+      expect(x > LINES_WIDE || height - y > LINES_HIGH, `${ring} ${i}`).toBe(true)
+    }
+  }
 })

@@ -34,5 +34,5 @@ export function insetsFor(screen: Screen, layout: Layout, width: number, height:
     ? { ...NO_INSETS, top: 60, bottom: covered ?? Math.min(420, height * 0.48) }
     : { ...NO_INSETS, top: 60, bottom: 260 }
   if (layout === 'landscape') return { ...NO_INSETS, right: Math.max(covered ?? 0, Math.min(340, width * 0.45)) }
-  return { ...NO_INSETS, top: 64, right: Math.max(covered ?? 0, 320) + 32, bottom: 128 }
+  return { ...NO_INSETS, top: 64, right: Math.max(covered ?? 0, 320) + 32, bottom: 180 } // the race and the news at the bottom left hide no icon
 }

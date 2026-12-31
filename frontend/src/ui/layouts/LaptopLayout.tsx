@@ -48,10 +48,11 @@ export function LaptopLayout({ state, me, moving, open }: LayoutProps) {
             <Tools open={open} />
           </div>
           <NowPlaying />
+          <BayButton />
         </div>
         <PlayersStrip state={state} myId={me.id} />
       </header>
-      <div className={styles.log}><BayButton /><RaceLine state={state} me={me} open={open} mineOnly /><WorldLine state={state} open={open} /><RowLine state={state} open={open} /><LogPanel state={state} open={open} /></div>
+      <div className={styles.log}><RaceLine state={state} me={me} open={open} mineOnly /><WorldLine state={state} open={open} /><RowLine state={state} open={open} /><LogPanel state={state} open={open} /></div>
       <div ref={side} className={`${styles.side} ${long ? styles.roomy : ''}`}>
         <ActionPanel state={state} me={me} moving={moving} />
         <DreamReady state={state} me={me} />
