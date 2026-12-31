@@ -32,6 +32,13 @@
   --town-bar: 60px;
 }
 
+/* Held upright, the reason stands under the button. */
+@media (orientation: portrait) {
+  :root:has(:global(#town-bar) p) {
+    --town-bar: 116px;
+  }
+}
+
 /* Between the log and the column at the right. */
 .laptop {
   right: 368px;
