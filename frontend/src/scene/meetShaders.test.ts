@@ -25,3 +25,10 @@ it('stops when nobody waits for it any more', async () => {
   await meetShaders(drawing(one), () => false)
   expect(one.getUniforms).not.toHaveBeenCalled()
 })
+
+it('spends no time on those that have been met', async () => {
+  const [old, fresh] = [shader(), shader()]
+  await meetShaders(drawing(old, fresh), () => true, new Set([old]))
+  expect(old.getUniforms).not.toHaveBeenCalled()
+  expect(fresh.getUniforms).toHaveBeenCalledOnce()
+})

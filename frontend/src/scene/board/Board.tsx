@@ -31,9 +31,9 @@ export function Board({ playing }: { playing: boolean }) {
       <BoardSplashes />
       <Globe materials={materials} />
       <DreamPlots />
+      <ActiveSpace spot={playing ? active : undefined} materials={materials} />
       {playing && (
         <>
-          {active && <ActiveSpace spot={active} materials={materials} />}
           <StampSpaces materials={materials} />
           <DreamSpace />
           <OwnerMarks />

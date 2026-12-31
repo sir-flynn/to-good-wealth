@@ -3,8 +3,8 @@ import { useCallback, useEffect, useRef } from 'react'
 import { useQuality } from '../../settings/quality'
 import type { BoardSide, Outing } from '../../world'
 import { boardGlobe, type GlobeParts } from '../globe/boardGlobe'
+import { giveWay } from '../pace/backlog'
 import { holdJudgement } from '../pace/FrameTimes'
-import { thrift } from '../stage/thrift'
 import { freeMaps, theWorld } from './theWorld'
 
 /** A place is kept this long after it was last wanted, so that going again is quick, and then the graphics card has its room back. */
@@ -46,7 +46,7 @@ export function useOuting(boardSide: () => BoardSide | null) {
     putAway()
     const stop = new AbortController()
     const { signal } = stop
-    thrift.busy = true
+    const takeBack = giveWay(gl)
     const judgeAgain = holdJudgement() // heavy for a while, which says nothing of how the machine copes with the board
     const made = theWorld(gl, maps).then(world => {
       world.maps.trim(0, [id]) // the last place has gone, and its maps with it, but for those the two share
@@ -60,7 +60,7 @@ export function useOuting(boardSide: () => BoardSide | null) {
       return outing
     }).finally(() => {
       judgeAgain()
-      if (kept.current === mine || !kept.current) thrift.busy = false
+      takeBack()
     })
     const mine: Kept = { id, level, parts, stop, made, outing: null }
     kept.current = mine

@@ -37,9 +37,36 @@ async function tell({ page, part }, words) {
 }
 /** Counts the pictures and how long the page is held up, and by which calls to the graphics card. */
 function watchWork() {
-  let [from, pictures, drawing, most] = [performance.now(), 0, 0, 0]
+  let [from, refreshes, drawing, most, pictures, making] = [performance.now(), 0, 0, 0, 0, 0]
+  /** How long each worker had something in hand, and how long the card had shaders to make. */
+  const working = new Map()
+  const inHand = new Map()
+  const Usual = window.Worker
+  window.Worker = class extends Usual {
+    constructor(address, ...how) {
+      super(address, ...how)
+      this.job = String(address).split('/').at(-1).split('-')[0]
+      this.addEventListener('message', () => { inHand.set(this.job, performance.now()) })
+    }
+    postMessage(...what) {
+      inHand.set(this.job, performance.now())
+      super.postMessage(...what)
+    }
+  }
+  const asked = new Set()
   const waits = new Map()
   const card = WebGL2RenderingContext.prototype
+  const { linkProgram, getProgramParameter, bindFramebuffer, drawElements } = card
+  const onto = new WeakMap()
+  card.linkProgram = function (program) { asked.add(program); return linkProgram.call(this, program) }
+  card.getProgramParameter = function (program, what) {
+    const answer = getProgramParameter.call(this, program, what)
+    if (answer !== false) asked.delete(program)
+    return answer
+  }
+  let drewBoard = false
+  card.bindFramebuffer = function (target, buffer) { onto.set(this, buffer); return bindFramebuffer.call(this, target, buffer) }
+  card.drawElements = function (...what) { if (!onto.get(this)) drewBoard = true; return drawElements.apply(this, what) }
   for (const name of ['getProgramParameter', 'getActiveUniform', 'getProgramInfoLog', 'getShaderInfoLog', 'getSyncParameter', 'readPixels', 'linkProgram', 'compileShader', 'texSubImage2D', 'texImage2D', 'bufferData', 'drawElements', 'drawArrays', 'getParameter', 'finish', 'fenceSync', 'texStorage2D', 'compressedTexSubImage2D', 'copyTexSubImage2D']) {
     const real = card[name]
     card[name] = function (...what) {
@@ -55,14 +82,27 @@ function watchWork() {
     drawing += took
     most = Math.max(most, took)
   })
-  const count = () => { pictures++; refresh(count) }
+  let last = performance.now()
+  const count = () => {
+    const [now, since] = [performance.now(), last]
+    last = now
+    refreshes++
+    if (drewBoard) pictures++
+    drewBoard = false
+    if (asked.size) making += now - since
+    // a worker that has said nothing for a while has finished, or is at one long piece of work: both show as the seconds until it was last heard of
+    for (const [job, at] of inHand) if (at >= since) working.set(job, [Math.min(working.get(job)?.[0] ?? at, at), at])
+    refresh(count)
+  }
   refresh(count)
   window.tellWork = () => {
     const seconds = (performance.now() - from) / 1000
     const slow = [...waits].filter(([, ms]) => ms > 200).sort(([, a], [, b]) => b - a).slice(0, 5).map(([name, ms]) => `${name} ${(ms / 1000).toFixed(1)}`)
-    const words = `${seconds.toFixed(1)} s with ${pictures} refreshes; drawing took ${(drawing / 1000).toFixed(1)} s, at most ${Math.round(most)} ms at once${slow.length ? `; waited for ${slow.join(', ')}` : ''}`
-    ;[from, pictures, drawing, most] = [performance.now(), 0, 0, 0]
+    const heard = [...working].map(([job, [first, end]]) => `${job} from ${((first - from) / 1000).toFixed(1)} to ${((end - from) / 1000).toFixed(1)}`)
+    const words = `${seconds.toFixed(1)} s with ${refreshes} refreshes and ${pictures} pictures; shaders in the making for ${(making / 1000).toFixed(1)} s${heard.length ? `; ${heard.join(', ')}` : ''}; drawing took ${(drawing / 1000).toFixed(1)} s, at most ${Math.round(most)} ms at once${slow.length ? `; waited for ${slow.join(', ')}` : ''}`
+    ;[from, refreshes, drawing, most, pictures, making] = [performance.now(), 0, 0, 0, 0, 0]
     waits.clear()
+    working.clear()
     return words
   }
 }

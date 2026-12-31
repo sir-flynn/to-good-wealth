@@ -1,7 +1,12 @@
+import type { WebGLRenderer } from 'three'
+import { thrift } from '../stage/thrift'
+
 /** Pictures the graphics card may still be drawing when another is asked for. */
 const MOST = 3
 /** A fence this old has been forgotten, as when the card has given up. */
 const FORGOTTEN_MS = 400
+/** While something else is made ready, how long the card has for that after each picture, beside what the picture took, and at most. */
+const [REST, MOST_REST_MS] = [2, 1000]
 
 interface Fence { sync: WebGLSync; at: number }
 
@@ -12,13 +17,23 @@ interface Fence { sync: WebGLSync; at: number }
 export class Backlog {
   private gl: WebGL2RenderingContext | null = null
   private readonly fences: Fence[] = []
+  private watchers = 0
+  /** What the last picture took, and when it was seen to be done. */
+  private took = 0
+  private doneAt = -Infinity
 
   /** Keeps count from now on. Returns how to stop. */
   watch(gl: WebGL2RenderingContext): () => void {
     this.gl = gl
+    this.watchers++
+    let watching = true
     return () => {
+      if (!watching) return
+      watching = false
+      if (--this.watchers) return
       for (const { sync } of this.fences.splice(0)) gl.deleteSync(sync)
-      if (this.gl === gl) this.gl = null
+      this.gl = null
+      this.took = 0
     }
   }
 
@@ -26,8 +41,21 @@ export class Backlog {
   full(now: number): boolean {
     const { gl, fences } = this
     if (!gl) return false
-    while (fences.length && (now - fences[0].at > FORGOTTEN_MS || gl.getSyncParameter(fences[0].sync, gl.SYNC_STATUS) === gl.SIGNALED)) gl.deleteSync(fences.shift()!.sync)
+    while (fences.length && (now - fences[0].at > FORGOTTEN_MS || gl.getSyncParameter(fences[0].sync, gl.SYNC_STATUS) === gl.SIGNALED)) {
+      const { sync, at } = fences.shift()!
+      gl.deleteSync(sync)
+      this.took = now - at
+      this.doneAt = now
+    }
     return fences.length >= MOST
+  }
+
+  /**
+   * Whether the card should have its time to itself just now, for what is being made ready. That is handed over a little with each refresh of the
+   * screen, so if a slow card drew the board every time, a place could take minutes to make. Ask `full` first.
+   */
+  resting(now: number): boolean {
+    return this.gl !== null && (this.fences.length > 0 || now - this.doneAt < Math.min(MOST_REST_MS, this.took * REST))
   }
 
   /** A picture has just been asked for. */
@@ -41,3 +69,18 @@ export class Backlog {
 }
 
 export const backlog = new Backlog()
+
+let guests = 0
+/** Something large is being made ready on the card, so a board at rest draws less until the returned function is called. */
+export function giveWay(gl: WebGLRenderer): () => void {
+  const stop = backlog.watch(gl.getContext() as WebGL2RenderingContext)
+  guests++
+  thrift.busy = true
+  let giving = true
+  return () => {
+    if (!giving) return
+    giving = false
+    stop()
+    thrift.busy = --guests > 0
+  }
+}

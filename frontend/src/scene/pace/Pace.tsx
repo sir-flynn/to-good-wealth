@@ -70,7 +70,7 @@ export function Pace({ held }: { held: RefObject<boolean> }) {
       request = requestAnimationFrame(refresh)
       if (document.hidden) return
       if (held.current) return pacer.held()
-      if (backlog.full(now)) return
+      if (backlog.full(now) || (thrift.busy && !isMoving() && backlog.resting(now))) return
       const drawing = pacer.tick(now, isMoving(), thrift.busy)
       if (!drawing) return
       const { advance, clock } = store.getState()

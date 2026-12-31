@@ -192,7 +192,7 @@ describe('a block that is drawn by itself', () => {
     expect(left).toEqual(Array(4).fill(['null']))
     expect([Object.keys(town.attributes), town.index?.count]).toEqual([['position', 'info'], 3])
     const spare = spareRising('parts', [{ heights: 8, steps: 5 }, { heights: 16, steps: 5 }])
-    expect(spare.group.children).toHaveLength(2)
+    expect(spare.meshes).toHaveLength(2)
     spare.dispose()
   })
 })

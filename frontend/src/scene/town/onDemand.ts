@@ -64,14 +64,15 @@ export function takeWishes(): () => void {
   }
 }
 
-/** Whether the towns are to be there: always in a window that shows them, and in an upright one once somebody wants them. After that they stay. */
-export function useWanted(possible: boolean, upright: boolean): boolean {
+/** Whether the towns are to be there: always in a window that shows them, and in an upright one once somebody wants them. After that they stay until the game is over and done with. */
+export function useWanted(possible: boolean, playing: boolean, upright: boolean): boolean {
   const [wanted, setWanted] = useState(false)
   useEffect(() => {
+    if (!playing) return setWanted(false)
     if (wanted || !possible) return
     if (!upright) return setWanted(true)
     return whenWanted(() => setWanted(true))
-  }, [possible, upright, wanted])
-  useEffect(() => { if (possible && upright) return takeWishes() }, [possible, upright])
-  return wanted
+  }, [possible, playing, upright, wanted])
+  useEffect(() => { if (possible && playing && upright) return takeWishes() }, [possible, playing, upright])
+  return wanted || !upright
 }

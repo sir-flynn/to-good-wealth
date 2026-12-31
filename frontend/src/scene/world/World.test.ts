@@ -10,7 +10,7 @@ import { World } from './World'
 
 const inn = { id: 'inn', name: 'The inn', where: '', told: '', credits: [], extracts: [] }
 const canvas = Object.assign(new EventTarget(), { width: 360, height: 240 })
-const gl = { domElement: canvas, shadowMap: {} } as unknown as WebGLRenderer
+const gl = { domElement: canvas, shadowMap: {}, getContext: () => null } as unknown as WebGLRenderer
 const frames = vi.hoisted(() => new Set<(state: unknown, delta: number) => void>())
 const made = vi.hoisted(() => ({ trim: vi.fn(), prepare: vi.fn(), dispose: vi.fn() }))
 

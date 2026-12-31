@@ -11,7 +11,7 @@
 //   --bare             without the towns, to compare that with, since the board keeps a little of its own after every game
 //   --built            from a page that has been built, under the server's own security policy. It cannot go close to anything
 // In an upright window it sees that there are no towns, and then asks for its own.
-// It says how long the page itself was kept busy by the towns at a time, which may be 8 ms, and fails on anything in the console.
+// It says how long the page itself was kept busy by the towns at a time, which may be 8 ms, how many shaders were made once the game was on, and fails on anything in the console.
 // Bots play the games in the Go tests, and the page is handed them as the server would hand them over. It is drawn in software unless MEASURE_ANGLE
 // says how, and the page is told that it has a graphics card, for without one there are no towns.
 import assert from 'node:assert/strict'
@@ -61,7 +61,12 @@ function prepare([quality, bare]) {
     card[make] = function () { const made = making.call(this); alive.add(made); countOf(this)[what]++; return made }
     card[drop] = function (thing) { if (thing && alive.delete(thing)) countOf(this)[what]--; return dropping.call(this, thing) }
   }
-  const towns = window.towns = { asked: 0, drawn: 0, at: 0 }
+  const towns = window.towns = { asked: 0, drawn: 0, at: 0, linked: [] }
+  const link = card.linkProgram
+  card.linkProgram = function (program) {
+    if (this.canvas.isConnected) towns.linked.push(/uSunk/.test(this.getAttachedShaders(program).map((shader) => this.getShaderSource(shader)).join('')) ? 'town' : 'other')
+    return link.call(this, program)
+  }
   const Usual = window.Worker
   window.Worker = class extends Usual {
     constructor(...of) { super(...of); this.addEventListener('message', ({ data }) => { if (data?.drawn) { towns.drawn++; towns.at = performance.now(); dispatchEvent(new Event('town-drawn')) } }) }
@@ -124,7 +129,9 @@ async function sitDown(url, states) {
   await page.getByLabel('Your name').fill('Ada')
   await page.getByRole('button', { name: 'Create a game' }).click()
   await page.getByRole('button', { name: 'Start the game' }).waitFor()
+  // a lobby lasts longer than this for people, but here each picture of it takes long
   await sleep(4000)
+  if (!bare && width >= height) await until(() => page.evaluate(() => window.towns.linked.filter((what) => what === 'town').length >= 3), 'the shaders of the towns', PATIENCE).then(() => sleep(8000))
   /** Waits until every town that has been asked for is there. */
   const settled = async () => {
     await sleep(2500)
@@ -145,6 +152,7 @@ async function look(url, count) {
     await profiler.send('Profiler.start')
   }
   const picture = async (name) => { await page.screenshot({ path: join(folder, `${name}.jpg`), type: 'jpeg', quality: 88 }); console.log(name) }
+  const made = await page.evaluate(() => window.towns.linked.length)
   for (const round of rounds.split(',').map(Number)) {
     const asked = await page.evaluate(() => window.towns.asked)
     show(states.at(round))
@@ -215,6 +223,8 @@ async function look(url, count) {
     await page.evaluate(() => window.peek.letGo())
   }
   if (profiler) console.log(`${count} players: the page was busy with its towns for at most ${longest((await profiler.send('Profiler.stop')).profile)}`)
+  const late = (await page.evaluate(() => window.towns.linked)).slice(made)
+  console.log(`${count} players: ${late.length} shaders were made once the game was on, ${late.filter((what) => what === 'town').length} of them of the towns`)
   if (leave) {
     // what the board keeps for the life of the page is there after two games, so the third can say what the towns leave behind
     const left = []

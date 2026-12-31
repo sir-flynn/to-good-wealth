@@ -1,5 +1,7 @@
 import { expect, it, vi } from 'vitest'
-import { Backlog } from './backlog'
+import type { WebGLRenderer } from 'three'
+import { thrift } from '../stage/thrift'
+import { Backlog, giveWay } from './backlog'
 
 function card() {
   const done = new Set<object>()
@@ -47,4 +49,52 @@ it('never waits for long, and leaves nothing on the card', () => {
   stop()
   expect(kept.size).toBe(0)
   expect(backlog.full(501)).toBe(false)
+})
+
+/** Draws whenever it may for so many milliseconds, on a card that takes `cost` for each picture, and says how many refreshes went by and how many pictures were drawn. */
+function drawBeside(cost: number, ms: number) {
+  const backlog = new Backlog()
+  const { gl, finish } = card()
+  backlog.watch(gl)
+  let [pictures, doneAt] = [0, Infinity]
+  for (let now = 0; now < ms; now += 1000 / 60) {
+    if (now >= doneAt) { finish(); doneAt = Infinity }
+    if (backlog.full(now) || backlog.resting(now)) continue
+    pictures++
+    doneAt = now + cost
+    backlog.drew(now)
+  }
+  return pictures
+}
+
+it('leaves a slow card two thirds of its time for what is being made ready, and still draws at least once in a second and a half', () => {
+  expect(drawBeside(300, 9000)).toBeCloseTo(10, -1)
+  expect(drawBeside(300, 9000) * 300).toBeLessThan(9000 * 0.4)
+  expect(drawBeside(2000, 9000)).toBeGreaterThanOrEqual(6)
+})
+
+it('asks no more of a quick card than the pace of a busy board does', () => {
+  expect(drawBeside(5, 1000)).toBeGreaterThanOrEqual(15)
+})
+
+it('goes on watching for whoever still wants it to', () => {
+  const backlog = new Backlog()
+  const { gl, kept } = card()
+  const [one, other] = [backlog.watch(gl), backlog.watch(gl)]
+  one()
+  one()
+  backlog.drew(0)
+  expect(kept.size).toBe(1)
+  other()
+  expect(kept.size).toBe(0)
+})
+
+it('gives way until everything has been made ready', () => {
+  const gl = { getContext: () => card().gl } as unknown as WebGLRenderer
+  const [place, globe] = [giveWay(gl), giveWay(gl)]
+  place()
+  place()
+  expect(thrift.busy).toBe(true)
+  globe()
+  expect(thrift.busy).toBe(false)
 })
