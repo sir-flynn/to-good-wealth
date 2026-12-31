@@ -19,6 +19,33 @@ const WRITTEN = /\.([cm]?[jt]sx?|json|txt|csv)$/i
 /** Outlines as lists of numbers, or as OpenStreetMap and others hand them out. */
 const OUTLINES = /"?\w+"?:\s*\[\s*\[\s*(-?\d+(\.\d+)?,\s*){7}|Overpass\sAPI|"type":\s*"FeatureCollection"|"elements":\s*\[\s*\{\s*"type":\s*"(node|way|relation)"/
 
+const NUMBER = String.raw`-?\d+(?:\.\d+)?`
+/** Four decimals or more, which is how places are given in degrees and hardly ever how a shape is drawn by hand. */
+const FINE = String.raw`-?\d+\.\d{4,}`
+const list = (number, least) => String.raw`(?:${number}\s*,\s*){${least - 1},}${number}`
+/** Points in brackets or braces, each of two numbers or three, with a name before each number or without. */
+const points = (number, least) => {
+  const each = String.raw`(?:["']?\w+["']?\s*:\s*)?${number}\s*`
+  return String.raw`(?:[[{]\s*${each},\s*${each}(?:,\s*${each})?,?\s*[\]}]\s*,?\s*){${least},}`
+}
+const row = String.raw`[ \t]*${NUMBER}(?:[ \t]*[,;\t ][ \t]*${NUMBER})+[ \t]*\r?\n`
+const GEOMETRY = /["']?coordinates["']?\s*:\s*\[\s*(\[|-?\d)/
+const FINE_POINTS = new RegExp(`${list(FINE, 8)}|${points(FINE, 4)}`)
+const ROWS = new RegExp(`^(?:${row}){8}`, 'm')
+/** Runs of plain numbers and of points that are long enough to be a shape. Which of them could be a place, the numbers themselves say. */
+const LISTS = new RegExp(list(NUMBER, 16), 'g')
+const POINTS = new RegExp(points(NUMBER, 8), 'g')
+/** More points than any shape in our own models has in one list. */
+const MANY = 24
+
+const numbersOf = (text) => text.match(new RegExp(`(?<![\\w.])${NUMBER}`, 'g')).map(Number)
+/** Whether there is an outline of a place in a text: in one list, as points, as rows, or as GeoJSON has it. Models in metres of their own stay small, and a place does not. */
+export function hasOutlines(text) {
+  if (OUTLINES.test(text) || GEOMETRY.test(text) || FINE_POINTS.test(text) || ROWS.test(text)) return true
+  if ((text.match(LISTS) ?? []).some((run) => new Set(numbersOf(run)).size >= 8)) return true // fewer than eight are the numbers of corners or of colours
+  return (text.match(POINTS) ?? []).some((run) => run.match(/[[{]/g).length >= MANY || numbersOf(run).some((number) => Math.abs(number) >= 100))
+}
+
 function beginning(path) {
   const start = Buffer.alloc(TAR.at + TAR.says.length)
   const file = openSync(path)
@@ -57,7 +84,7 @@ export function strays(root, names = tracked(root)) {
     if (start.startsWith(MAGIC)) return [`${name}: a packed map`]
     if (isPacked(start)) return [`${name}: an archive`]
     if (PLANS.has(name)) return []
-    if (WRITTEN.test(name) && OUTLINES.test(readFileSync(path, 'utf8'))) return [`${name}: the outlines of a place`]
+    if (WRITTEN.test(name) && hasOutlines(readFileSync(path, 'utf8'))) return [`${name}: the outlines of a place`]
     return []
   })
 }

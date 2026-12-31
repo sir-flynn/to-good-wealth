@@ -39,6 +39,37 @@ it('finds map and survey data however it was brought in, and leaves the invented
   expect(strays(root, fine)).toEqual([])
 })
 
+// Made up, and worked out here rather than written down, so that this file is not a find itself.
+const ring = (size, fine, points = 12) => Array.from({ length: points }, (_, i) => [size * Math.cos(i), size * Math.sin(i) + 0.5].map((v) => +v.toFixed(fine)))
+const degrees = ring(0.01, 6).map(([x, y]) => [x + 1.000001, y + 2.000001].map((v) => +v.toFixed(6)))
+const named = (points, x, y) => points.map(([a, b]) => ({ [x]: a, [y]: b }))
+it.each([
+  ['one list of numbers', JSON.stringify({ line: ring(300, 1).flat() })],
+  ['one list with no name', `export default ${JSON.stringify(ring(40, 1).flat())}`],
+  ['one list over many lines', JSON.stringify(ring(300, 0).flat(), null, 2)],
+  ['a short list in degrees', JSON.stringify(degrees.slice(0, 5).flat())],
+  ['points in pairs', `const LINE = ${JSON.stringify(ring(300, 1))}`],
+  ['points in pairs over many lines', JSON.stringify({ line: ring(300, 1) }, null, 2)],
+  ['points with their height', JSON.stringify(ring(300, 1).map((point) => [...point, 12]))],
+  ['a few points in degrees', JSON.stringify(degrees.slice(0, 5))],
+  ['many points close together', JSON.stringify(ring(40, 1, 30))],
+  ['points with names', JSON.stringify(named(ring(300, 1), 'x', 'z'))],
+  ['points with names in degrees', JSON.stringify(named(degrees, 'lat', 'lon'))],
+  ['a bare geometry', JSON.stringify({ type: 'Polygon', coordinates: [ring(3, 1, 5)] })],
+  ['one feature', JSON.stringify({ type: 'Feature', geometry: { type: 'LineString', coordinates: ring(3, 1, 3) } })],
+  ['a geometry in code', `export const isle = { type: 'Point', ${'coordinates'}: [1, 2] }`],
+  ['rows of a table', `x,y\n${ring(3, 1).map((point) => point.join(',')).join('\n')}\n`],
+])('finds the outline of a place written as %s', (_, text) => {
+  const names = [put('docs/isle.json', text), put('docs/isle.txt', text), put('frontend/src/isle.ts', text)]
+  expect(strays(root, names)).toEqual(names.map((name) => `${name}: the outlines of a place`))
+})
+
+it('takes no small shape of our own for a place, and finds nothing in the whole repository', () => {
+  const models = [ring(3, 2, 20), ring(40, 1, 7), [0, 1, 2, 2, 1, 3, 3, 1, 0, 0, 2, 3, 1, 1, 0, 2, 3, 3], { lat: 1.234567, lng: 2.345678 }]
+  expect(strays(root, models.map((model, i) => put(`frontend/src/model-${i}.ts`, `const MODEL = ${JSON.stringify(model)}`)))).toEqual([])
+  expect(strays(REPOSITORY)).toEqual([])
+}, 60_000)
+
 it('lets by the twelve ground plans we drew for the towns, and nothing else in their folder', () => {
   const at = 'frontend/src/scene/town/plans/'
   const outlines = JSON.stringify({ blocks: [Array.from({ length: 10 }, (_, i) => i * 3)] })
