@@ -6,7 +6,7 @@ import { lookWide, view } from '../scene/store'
 import { SeenDreams } from './closing/SeenDreams'
 import { Announcer } from './common/Announcer'
 import { Notices } from './common/Notices'
-import { Guided } from './guide/Guided'
+import { Guide } from './guide/Guide'
 import styles from './Hud.module.css'
 import { LandscapeLayout } from './layouts/LandscapeLayout'
 import { LaptopLayout } from './layouts/LaptopLayout'
@@ -59,7 +59,7 @@ function Playing({ state, myId }: { state: GameState; myId: string }) {
       <CallContext value={call}>
         <SeenDreams value={seen}>
           <Opening value={opening}>
-            <Guided value={true}><Layout state={shown} me={me} moving={moving} open={setPanel} /></Guided>
+            <Guide me={state.players.find((player) => player.id === myId) ?? me}><Layout state={shown} me={me} moving={moving} open={setPanel} /></Guide>
           </Opening>
         </SeenDreams>
         <TownBar players={shown.players} myId={me.id} />

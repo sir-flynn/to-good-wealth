@@ -4,9 +4,11 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { Card, GameState, Player } from '../../net/protocol'
 import { CardStage } from '../card/CardStage'
 import { HowToPlay } from '../help/HowToPlay'
+import { useGame } from '../../net/store'
 import { mount } from '../logic/testMount'
 import { card, player, state } from '../logic/testState'
 import { OpeningStage } from '../opening/OpeningStage'
+import { Guide } from './Guide'
 import { Guided } from './Guided'
 import { noteTold, setTips, useTips, type TipId } from './tips'
 import { useTip } from './useTip'
@@ -100,6 +102,28 @@ it('keeps quiet on somebody else\'s card, once it is bought, and in the reel', (
   const me = player({ cash: 3000 })
   const quiet = [show(deal, me, { turnId: 'bea', waiting: ['bea'] }), show({ ...deal, taken: true }, me), show(deal, me, {}, false)]
   for (const page of quiet) expect(page).not.toContain('No more tips')
+})
+
+it('gives and counts none while nobody is there to read it', () => {
+  const at = (me: Player) => renderToStaticMarkup(<Guide me={me}><CardStage card={deal} state={state([me], { card: deal })} me={me} act={() => {}} busy={false} /></Guide>)
+  const here = player({ cash: 3000 })
+  for (const gone of [{ still: true }, { connected: false }, { connected: false, asleep: true }]) expect(at({ ...here, ...gone })).not.toContain('No more tips')
+  Object.assign(useGame.getInitialState(), { status: 'reconnecting' }) // which is what rendering to a string reads
+  expect(at(here)).not.toContain('No more tips')
+  Object.assign(useGame.getInitialState(), { status: 'open' })
+  expect(at(here)).toContain('No more tips')
+  Object.assign(useGame.getInitialState(), { status: 'idle' })
+})
+
+it('counts a tip only from when its reader is back', () => {
+  const tip = follow('deal')
+  const there = (here: boolean) => Object.assign(Guided, { _currentValue: here })
+  there(false)
+  expect(tip.at(2)).toBe(false)
+  expect(saved().told).toEqual({})
+  there(true)
+  expect(tip.at(5)).toBe(true)
+  tip.end()
 })
 
 it('begins with three steps and where the help is', () => {

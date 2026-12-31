@@ -1,7 +1,5 @@
 # giving: a speech when somebody gives
 
-**Not finished yet:** Check is still running after joining the latest `life/empire`.
-
 Branch `claude/giving`, from `origin/life/empire`. Page only.
 
 ## What is done
@@ -39,7 +37,9 @@ The show adds nothing to press or to read, so the keyboard has nothing new to re
 
 ## Tests
 
-`npm run typecheck`, `npm test` (1,459 tests) and `npm run build` pass here. The backend was not touched, so its tests were left to Check. The browser games were left to Check as well, as the Playwright of this project does not fit the browser installed here. Check on `489fc88` has not finished.
+`npm run typecheck`, `npm test` (1,459 tests) and `npm run build` pass here. Check passes on `25518a0`, with the backend, the simulations and the games in Chromium, Firefox and WebKit. The browser games were not played here, as the Playwright of this project does not fit the browser installed here.
+
+The first Check failed on `TestTheLastQuestionWaitsForEverybodyAndForNobodyTooLong`, which minded who sat where and failed about half the time on the code this branch began from. `life/empire` had mended it in `21c3202`, so the latest of that branch is joined here.
 
 ## What is left
 

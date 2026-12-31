@@ -21,7 +21,7 @@ func (g *Game) openLobby() {
 	g.court = newCourtroom(g.court.last)
 	s.Happenings, s.Suits, s.Tickers, s.House = []Happening{}, []Suit{}, nil, 0
 	s.Call, s.CallIn, s.Result, s.Encore = nil, 0, nil, nil
-	g.after = afterwards{}
+	g.after, g.unjudged = afterwards{}, false
 	g.lately.turnOver()
 	s.Companies, s.Endings, s.Rates = []Listing{}, []Ending{}, nil
 	s.Dreams = slices.Clone(content().dreams)

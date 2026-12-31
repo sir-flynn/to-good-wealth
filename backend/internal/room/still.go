@@ -32,6 +32,7 @@ func (r *Room) stirred(id string, s *seat) (back bool) {
 	back, playedFor := s.idles(), r.sitsStill(id)
 	s.stir()
 	if playedFor {
+		r.game.SetStill(id, false) // before the move that the press may be, or a roll would take away the news of what they missed
 		delete(r.step.movedAt, id)
 		if r.step.backAt != nil {
 			r.step.backAt[id] = r.clock()

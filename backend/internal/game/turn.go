@@ -8,7 +8,7 @@ import (
 // Apply carries out a player's move. If it returns an error, nothing has changed.
 func (g *Game) Apply(playerID string, a Action) error {
 	g.told.newMove()
-	playingOn := g.state.Encore != nil
+	playingOn, turn := g.state.Encore != nil, g.state.TurnNo
 	judge := g.weigh(playerID, a)
 	err := g.apply(playerID, a)
 	if err == nil && judge != nil {
@@ -16,12 +16,13 @@ func (g *Game) Apply(playerID string, a Action) error {
 	}
 	if err == nil {
 		if a.Type == "roll" || a.Type == "fly" {
-			g.player(playerID).Missed = nil // by now they have had the time to read it
+			g.player(playerID).haveRead(turn)
 		}
 		if playingOn {
 			g.player(playerID).Resting = false // anything they do has them back at the table
 		}
 		g.takeStock(playerID)
+		g.seeFaults()
 	}
 	return err
 }

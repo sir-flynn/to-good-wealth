@@ -67,7 +67,7 @@ export function PrivacyPage() {
         <li>any seat you are giving up, until the server has heard</li>
       </ul>
       <p>
-        Each tab also remembers its own seat, which hints and news it has shown you, the real places you have been
+        Each tab also remembers its own seat, which hints and news it has shown you, which finished game it last added to your past games, the real places you have been
         flown to or shown a picture of, with that game’s code and the rounds it happened in, when it last reloaded for a new version, and any message to show you or game to
         enter afterwards. That goes when the tab is closed. Your browser keeps copies of our pictures, sounds and other files, as it does for any
         website.
