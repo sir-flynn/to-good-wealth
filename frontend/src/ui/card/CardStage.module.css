@@ -6,7 +6,10 @@
   gap: 8px;
 }
 
+/* Over the edge of the question mark on the next line, whose room for a thumb reaches up to here. */
 .price > button {
+  position: relative;
+  z-index: 1;
   flex: none;
   width: auto;
   min-height: 44px;
