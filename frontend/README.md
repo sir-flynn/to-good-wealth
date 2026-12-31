@@ -48,7 +48,8 @@ An open fire is drawn live beside its sculpture (`src/models/fire`). Name its li
 flames are held to be the brightest thing near them, so after a change to exposure or glow look at them again and redraw the lobby picture.
 
 Dreams are sculpted in a worker, so the page never drops a frame for one (`src/models/dreams/load`). The last few are kept, a failed
-download is tried again until it works, with a bare plinth standing in, and a plot waits a second for a change of mind to settle. Nothing
+download is tried again until it works, with a bare plinth standing in, and a plot waits a second for a change of mind to settle. What nobody
+waits for any more is not made. Nothing
 a dream uses may touch the page: no `document`, no `window`.
 
 Shared parts are in `src/models/kit`, in folders named after what they make. Several hold variants, because changing which one a
@@ -63,7 +64,7 @@ what its shore is made of. `shore.test.ts` walks up the paving of every dream, a
 ## Where everything stands
 
 `src/scene/layout.ts` holds it all: the board, the six plots with the curves that lead to them, the house, and `TOWN_PLACES`, where the players' towns will be.
-`src/scene/board/buildCauseways.ts` builds the causeways along those curves. A dream is entered at a side of its own, so ask `standingOn(plot, dream)` where it stands.
+`src/scene/board/buildCauseways.ts` builds the causeways along those curves, in the worker that sculpts the dreams; ask `causewaysFor(level)` for them. A dream is entered at a side of its own, so ask `standingOn(plot, dream)` where it stands.
 
 ## Who draws, and who has the camera
 
@@ -152,7 +153,8 @@ a field.
   keeps the chip it was made with, so the settings ask for a reload when the choice goes into or out of Ultra.
 - Shadows reach the board and the house. What stands further out is drawn `beyond` and follows the light over the picture of itself from above
   (`src/models/materials/shade.ts`), in as many steps as the level's `shade`.
-- New shaders must be found by `src/scene/ShaderWarmth.tsx`, or the page freezes while they are made. Several change parts of three.js by name:
+- New shaders must be found by `src/scene/ShaderWarmth.tsx`, or the page freezes while they are made. `dreamStandIn` stands in there for
+  the dreams, which come later. Several change parts of three.js by name:
   `finestShaders.test.ts` and `contactShadow.test.ts` notice if a new release renames them, and `patchShader` fails by itself in a test.
 
 ## Seats and tabs

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { useGame } from '../net/store'
 import { director } from './camera/director'
 import type { Shot } from './camera/shot'
-import { arrived, departed, lookWide, recentre, thrownInstantly, useBoard, view } from './store'
+import { arrived, departed, isWide, lookWide, recentre, thrownInstantly, useBoard, view } from './store'
 
 const viewing = () => useBoard.getState().viewing
 const setOut = () => director.ask({ kind: 'place', placeId: 'gleneagles' }, 'asked')
@@ -76,16 +76,14 @@ it('leaves a traveller where they are when a piece lands by a dream', () => {
 })
 
 describe('the whole bay', () => {
-  const wide = () => useBoard.getState().wide
-
   it('stays in view while others play, until the player throws, asks for the board or looks at a dream', () => {
     useGame.setState({ myId: 'ada' })
     for (const ends of [() => departed('ada'), () => lookWide(false), recentre, () => view('lake-cabin')]) {
       lookWide(true)
       departed('bea')
-      expect(wide()).toBe(true)
+      expect(isWide()).toBe(true)
       ends()
-      expect(wide()).toBe(false)
+      expect(isWide()).toBe(false)
       view(null)
       useBoard.setState({ moving: [] })
     }
@@ -94,14 +92,24 @@ describe('the whole bay', () => {
 
   it('gives way to the first throw of anybody when nobody asked for it', () => {
     director.ask({ kind: 'board', view: 'wide' }, 'mine', 4)
-    expect(wide()).toBe(true)
+    expect(isWide()).toBe(true)
     departed('bea')
-    expect(wide()).toBe(false)
+    expect(isWide()).toBe(false)
+  })
+
+  it('is what a journey that begins by itself has to wait for', () => {
+    lookWide(true)
+    const early = director.ask({ kind: 'place', placeId: 'gleneagles' }, 'mine')
+    expect([isWide(), director.visit === early]).toEqual([true, false])
+    early.end()
+    lookWide(false)
+    const journey = director.ask({ kind: 'place', placeId: 'gleneagles' }, 'mine')
+    expect([isWide(), director.visit === journey]).toEqual([false, true])
   })
 
   it('does not call a traveller home', () => {
     const journey = setOut()
     lookWide(true)
-    expect([director.visit, wide()]).toEqual([journey, false])
+    expect([director.visit, isWide()]).toEqual([journey, false])
   })
 })

@@ -87,6 +87,9 @@ export function lookWide(wide: boolean) {
   else if (director.visit?.subject.kind !== 'place') director.ask({ kind: 'board', view: 'wide' }, 'asked')
 }
 
+/** Whether the whole bay is in view, for whatever begins by itself: it waits, as a visit that nobody asked for may not take the camera from one that somebody did. */
+export const isWide = () => useBoard.getState().wide
+
 /** `viewing` and `wide` are what the director says they are. The same dream on the same plot stays the same object, so that nothing is drawn afresh for it. */
 director.watch(visit => {
   const seen = visit?.subject.kind === 'dream' ? visit.subject : null
