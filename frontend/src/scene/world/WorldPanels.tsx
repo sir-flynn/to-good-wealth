@@ -9,7 +9,7 @@ import type { Destination, Stage } from '../../world'
 import type { Credit } from '../../world/maps/catalogue'
 import { useBoard } from '../store'
 import type { Way } from './allowed'
-import { choose, useAway } from './away'
+import { type Away, choose, useAway } from './away'
 import { useFocusBack, WAY_IN } from './focus'
 import { inOrder } from './order'
 import { SeeWhere } from './SeeWhere'
@@ -33,14 +33,27 @@ const invited = ({ name, dream, again }: Offer) => (dream ? `See your dream${aga
 
 /** What the page says about the world beyond the board: where one can go, how to come home, and whose maps are seen. */
 export function WorldPanels({ playing }: { playing: boolean }) {
-  const { destinations, choosing, place, stage, waiting, problem, still } = useAway()
+  const away = useAway()
   const way = useWay()
   const door = useDoor()
   const needed = useNeeded()
   const offer = useJourneys(way)
-  useFocusBack(place !== null || still !== null)
+  useFocusBack(away.place !== null || away.still !== null)
   useEffect(() => { if (needed) useAway.setState({ still: null }) }, [needed])
   useEffect(() => () => useAway.setState({ still: null }), [playing]) // it belongs to the game it was shown in, and not to the results
+  return <Panels {...away} playing={playing} way={way} door={door} needed={needed} offer={offer} />
+}
+
+interface PanelsProps extends Pick<Away, 'destinations' | 'globe' | 'choosing' | 'place' | 'stage' | 'waiting' | 'problem' | 'still'> {
+  playing: boolean
+  way: Way
+  /** There is something behind the globe for whoever presses it. */
+  door: boolean
+  needed: Needed
+  offer: Offer | null
+}
+
+export function Panels({ destinations, globe, choosing, place, stage, waiting, problem, still, playing, way, door, needed, offer }: PanelsProps) {
   const viewed = useBoard(({ viewing }) => viewing?.dreamId)
   if (place) return <AwayBar place={place} stage={stage} waiting={waiting} />
   return (
@@ -52,15 +65,14 @@ export function WorldPanels({ playing }: { playing: boolean }) {
       ) : offer && (
         <Button className={styles.offer} data-over={!playing || undefined} {...{ [WAY_IN]: 'offer' }} onClick={() => show(way, offer.id)}>{invited(offer)}</Button>
       ))}
-      <p role="status" className={text.hidden}>{still && `Here is a picture of ${still.name}.`}</p>
+      {way === 'still' && <p role="status" className={text.hidden}>{still && `Here is a picture of ${still.name}.`}</p>}
       {still && <StillPicture still={still} />}
-      {choosing && <LookRound way={way} needed={needed} />}
+      {choosing && <LookRound destinations={destinations} globe={globe} way={way} needed={needed} />}
     </>
   )
 }
 
-function LookRound({ way, needed }: { way: Way; needed: Needed }) {
-  const { destinations, globe } = useAway()
+function LookRound({ destinations, globe, way, needed }: Pick<PanelsProps, 'destinations' | 'globe' | 'way' | 'needed'>) {
   const mine = useMe()?.dreamId
   const places = inOrder<Destination | Still>(way === 'still' ? STILLS : destinations, mine)
   return (

@@ -19,6 +19,7 @@ export function aboutOf(id: string, { eye, at, fov, way, turn, front, tall, widt
   const told = TOLD[id]
   const door: View = { eye: new Vector3(...eye), at: new Vector3(...at), fov }
   const skyline = skylineOf(groundOf(survey), roofs)
+  const foot = groundOf(survey)(0, 0)
   const round = Math.atan2(way[0], way[1]) / RAD
   const away = door.eye.distanceTo(door.at)
   const from = (turned: number, up: number, far: number): View => {
@@ -28,7 +29,7 @@ export function aboutOf(id: string, { eye, at, fov, way, turn, front, tall, widt
   const reach = Math.max(110, width)
   const afloat = told.ours !== undefined && AFLOAT.includes(told.ours)
   const lit = (out: number, aside: number, power: number) => ({
-    at: [way[0] * out + way[1] * aside, door.at.y - tall * 0.42 + Math.min(9, 3 + tall * 0.18), way[1] * out - way[0] * aside] as const, power, reach: 24 + Math.min(60, width * 0.4),
+    at: [way[0] * out + way[1] * aside, foot + Math.min(9, 3 + tall * 0.18), way[1] * out - way[0] * aside] as const, power, reach: 24 + Math.min(60, width * 0.4),
   })
   return {
     ...words, front: [width / 2, 0, 0, turn], door, turn, near: NEAR, far: FAR, paintingMiddle: [0, 0],

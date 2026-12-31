@@ -3,7 +3,7 @@ import type { Destination, Stage } from '../../world'
 import type { Credit } from '../../world/maps/catalogue'
 import type { Still } from './stills'
 
-interface Away {
+export interface Away {
   /** The places that can be visited just now. None until the finer globe stands. */
   destinations: Destination[]
   /** Whose maps the finer globe is made from, and none until it stands. */

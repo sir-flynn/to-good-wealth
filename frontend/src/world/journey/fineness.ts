@@ -7,8 +7,8 @@ import type { Fineness } from './outing'
  * of the picture, so `moving` is what was approved, and more dots or a smoother that is stronger would take it away.
  */
 export const FINENESS: Record<DetailName, Fineness> = {
-  low: { moving: 5e5, resting: 1e6, over: 0.5, weave: LOOSE_WOVEN },
-  phone: { moving: 5e5, resting: 1e6, over: 0.5, weave: LOOSE_WOVEN },
+  low: { moving: 5e5, resting: 1e6, over: 0.85, weave: LOOSE_WOVEN },
+  phone: { moving: 5e5, resting: 1e6, over: 0.7, weave: LOOSE_WOVEN },
   medium: { moving: 6e5, resting: 2.1e6, over: 0.85, weave: CLOSE_WOVEN },
   high: { moving: 6e5, resting: 2.1e6, over: 0.85, weave: CLOSE_WOVEN },
   ultra: { moving: 9e5, resting: 3.2e6, over: 0.85, weave: CLOSE_WOVEN },

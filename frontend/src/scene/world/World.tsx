@@ -14,6 +14,7 @@ import { finishes } from '../effects/composeFinish'
 import { gradeIn } from '../effects/gradeShader'
 import { boardGlobe, type GlobeParts } from '../globe/boardGlobe'
 import { GLOBE } from '../layout'
+import { backlog } from '../pace/backlog'
 import { holdJudgement } from '../pace/FrameTimes'
 import { useMoving } from '../pace/useMoving'
 import { stage } from '../stage/stage'
@@ -88,7 +89,7 @@ export function World({ screen }: { screen: Screen }) {
       if (!trip.current) useAway.setState(AT_HOME)
       return director.leave('place')
     }
-    const mine: Trip = { journey: null, ended: null, hurried: false, finding: 0, asleep: has(placeId), parts: boardGlobe.parts, undo: [holdJudgement()] }
+    const mine: Trip = { journey: null, ended: null, hurried: false, finding: 0, asleep: has(placeId), parts: boardGlobe.parts, undo: [holdJudgement(), backlog.watch(gl.getContext() as WebGL2RenderingContext)] }
     trip.current = mine
     setEvents({ enabled: false })
     mine.undo.push(() => setEvents({ enabled: true }), () => {

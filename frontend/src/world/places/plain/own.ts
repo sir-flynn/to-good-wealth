@@ -56,7 +56,7 @@ function plainOwn(k: Kit, { outline, yards, low, base, ridge, eaves, roof, area,
   const storey = (top - base - 0.7) / storeys
   const front = entrance(all[0], way)
   for (const walls of all) for (const W of walls) {
-    const bays = Math.floor(W.length / (BAY * grow))
+    const bays = Math.floor(W.length / (BAY * grow)) || (W.length > 1.7 * grow ? 1 : 0)
     const openings: Opening[] = []
     for (let f = 0; f < storeys; f++) for (let i = 0; i < bays; i++) {
       const s = (i + 0.5) * W.length / bays
