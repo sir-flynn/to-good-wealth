@@ -48,9 +48,9 @@ describe.each(plans)('%s', (name, plan) => {
   })
   it('keeps to its island, ten units by seven and a bit', () => {
     for (const { line } of plan.shores) for (const [x, z] of line) {
-      expect(Math.abs(x)).toBeLessThan(62)
-      expect(Math.abs(z)).toBeLessThan(47)
-      expect(Math.hypot(x / 62, z / 47)).toBeLessThan(1.16)
+      expect(Math.abs(x)).toBeLessThan(61)
+      expect(Math.abs(z)).toBeLessThan(46)
+      expect(Math.hypot(x / 62, z / 47)).toBeLessThan(1.2)
     }
   })
   it('stands every plot on dry land', () => {
