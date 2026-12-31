@@ -6,6 +6,7 @@ import { useClockNews } from '../closing/useClockNews'
 import { Icon } from '../common/Icon'
 import { Tools } from '../common/Tools'
 import { useLongRead } from '../craze/useLongRead'
+import { BoardHint } from '../guide/BoardHint'
 import { MarketButton } from '../investor/MarketButton'
 import { DreamReady } from '../money/DreamReady'
 import { MoneyButton } from '../money/MoneyButton'
@@ -37,7 +38,7 @@ export function PortraitLayout({ state, me, moving, open }: LayoutProps) {
           <Tools open={open} />
         </header>
         <RaceLine state={state} me={me} open={open} />
-        <div className={styles.abroad}><WorldLine state={state} open={open} /><RowLine state={state} open={open} /></div>
+        <div className={styles.abroad}><BoardHint state={state} /><WorldLine state={state} open={open} /><RowLine state={state} open={open} /></div>
       </div>
       <div ref={sheet} className={`${styles.sheet} ${long ? styles.roomy : ''}`}>
         <button

@@ -54,6 +54,7 @@ export function PrivacyPage() {
       <ul className={styles.list}>
         <li>your last nickname, playing piece, colour and dream</li>
         <li>your sound and display settings</li>
+        <li>which tips for a first game you have been shown, in which game, and whether you turned them off</li>
         <li>the codes and keys to your last few seats, so you can return to a game</li>
         <li>any seat you are giving up, until the server has heard</li>
       </ul>

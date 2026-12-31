@@ -4,6 +4,9 @@ import { Button } from '../common/Button'
 import { ButtonRow } from '../common/ButtonRow'
 import { FactList } from '../common/FactList'
 import text from '../common/text.module.css'
+import { FirstSteps } from '../guide/FirstSteps'
+import { noteTold } from '../guide/tips'
+import { useTip } from '../guide/useTip'
 import { dreamOf } from '../logic/progress'
 import { aJob, listOf } from '../logic/words'
 import { Stage } from '../turn/Stage'
@@ -14,8 +17,14 @@ interface Props { state: GameState; me: Player; onCarryOn: () => void }
 export function OpeningStage({ state, me, onCarryOn }: Props) {
   const [first] = state.players
   const dream = dreamOf(state, me)
+  const guiding = useTip('steps', true, state, 'game')
+  const carryOn = () => {
+    if (guiding) noteTold('steps', true)
+    onCarryOn()
+  }
   return (
-    <Stage title={`You are ${aJob(me.profession)}`} actions={<ButtonRow><Button primary cue="ui-confirm" onClick={onCarryOn}>Carry on</Button></ButtonRow>}>
+    <Stage title={`You are ${aJob(me.profession)}`} actions={<ButtonRow><Button primary cue="ui-confirm" onClick={carryOn}>Carry on</Button></ButtonRow>}>
+      {guiding && <FirstSteps />}
       <FactList
         facts={[
           { label: 'Your pay', value: `${money(me.salary)} a month` },

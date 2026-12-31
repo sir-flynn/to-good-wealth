@@ -22,13 +22,15 @@ interface BoardState {
   shot: Shot | null
   /** Goes up when the reel goes to another moment, so that the pieces are put down there rather than walking. */
   jumps: number
+  /** The player has turned the board or zoomed in a game, so nobody need say how. */
+  turned: boolean
   /** Whether there is a picture yet, or ever will be. */
   picture: 'loading' | 'drawn' | 'failed'
 }
 
 /** What the scene is showing, as opposed to what the server says. */
 export const useBoard = create<BoardState>()(() => ({
-  marked: {}, moving: [], hovered: null, tapped: null, viewing: null, covered: null, recentred: 0, shot: null, jumps: 0, picture: 'loading',
+  marked: {}, moving: [], hovered: null, tapped: null, viewing: null, covered: null, recentred: 0, shot: null, jumps: 0, turned: false, picture: 'loading',
 }))
 
 /** A player's dice or piece have set off. The camera leaves whichever dream it was looking at, to follow. */

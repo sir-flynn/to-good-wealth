@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import { audio } from '../audio'
 import { useGame } from '../net/store'
+import { setTips, useTips } from '../ui/guide/tips'
 import { TableChoices } from '../ui/players/TableChoices'
 import { TurnBar } from '../ui/turn/TurnBar'
 import { NowPlaying } from './NowPlaying'
@@ -14,6 +15,7 @@ export function SettingsDialog({ inGame, onClose }: { inGame?: boolean; onClose(
   const dialog = useRef<HTMLDialogElement>(null)
   const { sky, weather, reducedMotion, master, music, musicOn, ambience, effects, muted, set } = useSettings()
   const { state, myId } = useGame()
+  const tips = useTips((kept) => !kept.off)
 
   // A layout effect, so it closes while still in the page and focus returns to the button.
   useLayoutEffect(() => {
@@ -74,6 +76,10 @@ export function SettingsDialog({ inGame, onClose }: { inGame?: boolean; onClose(
               checked={reducedMotion}
               onChange={(on) => set({ reducedMotion: on })}
             />
+          </fieldset>
+          <fieldset className={styles.group}>
+            <legend>Help</legend>
+            <Switch label="Tips for a first game" note={tips ? 'Each comes once, when you need it.' : 'Turn them on to have them all again.'} checked={tips} onChange={setTips} />
           </fieldset>
           {inGame && state && myId && (
             <fieldset className={styles.group}>

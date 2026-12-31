@@ -5,6 +5,7 @@ import { view } from '../scene/store'
 import { SeenDreams } from './closing/SeenDreams'
 import { Announcer } from './common/Announcer'
 import { Notices } from './common/Notices'
+import { Guided } from './guide/Guided'
 import styles from './Hud.module.css'
 import { LandscapeLayout } from './layouts/LandscapeLayout'
 import { LaptopLayout } from './layouts/LaptopLayout'
@@ -53,7 +54,7 @@ function Playing({ state, myId }: { state: GameState; myId: string }) {
       <CallContext value={call}>
         <SeenDreams value={seen}>
           <Opening value={opening}>
-            <Layout state={shown} me={me} moving={moving} open={setPanel} />
+            <Guided value={true}><Layout state={shown} me={me} moving={moving} open={setPanel} /></Guided>
           </Opening>
         </SeenDreams>
         {panel && <OpenedPanel name={panel} state={shown} me={me} onClose={close} />}

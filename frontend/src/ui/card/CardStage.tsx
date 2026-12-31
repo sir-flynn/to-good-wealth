@@ -9,6 +9,7 @@ import text from '../common/text.module.css'
 import { CrazeStage } from '../craze/CrazeStage'
 import { SavedNote } from '../craze/SavedNote'
 import { OutcomeNote } from '../fame/OutcomeNote'
+import { CardTip } from '../guide/CardTip'
 import { CoverNote } from '../insurance/CoverNote'
 import { SellerNote } from '../haggling/SellerNote'
 import { stageReward } from '../logic/cardCopy'
@@ -93,6 +94,7 @@ function TurnCard({ card, state, me, act, busy }: Props) {
           {(isDeal(card) ? inReach(card, me.cash) : price <= me.cash) && !card.taken && !lost(card) && <CheckFirst approach={card.approach} survey={isDeal(card)} me={me} act={act} busy={busy} />}
         </div>
       ) : !(card.residency && !card.taken) && !(sunk && unwanted) && <PriceLine card={card}>{check}</PriceLine>}
+      <CardTip card={card} state={state} me={me} moves={moves} />
       {mine && <Thanks card={card} state={state} />}
       <SavedNote card={card} legacy={state.legacy} watching={watching} />
       {card.help && <p className={mine ? text.note : text.quiet}>{watching ? `${watching} was told: “${card.help}”` : card.help}</p>}
