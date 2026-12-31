@@ -841,6 +841,28 @@ many chose which.
 would bring this player more. On a last turn it lists what their cash can still pay for and what each thing brings, alone or together.
 The wide world and a contract abroad each have a line beneath it while they last. On a phone on its side, or a short one, those two give way to a long card and come back after it.
 
+## How well you chose
+Once the result is fixed, each player is told how well they chose, apart from how lucky they were (`judge*.go`). It is in their own `mine.chose` and never touches the points. Nothing hints at it before. The judge only looks: it draws nothing from the dice and changes nothing.
+
+- **Only what anybody could know** counts: what the card says, and clues at their usual reliability. Changing every hidden fact leaves every mark as it was, and a test sees to that.
+- **Both ends**: whatever nobody can know is taken at both ends of a range, and the kinder answer counts. Something in The Grind is kept for 6 to 24 months and in The Good Life for 3 to 10 paydays, and a point of name is worth 20% to 60% of a payday. What is good at one end and poor at the other is too close to judge.
+- **The stake** is the best answer less the worst, in paydays: the salary in The Grind, the best payday so far in The Good Life. Under 5% is too close to judge. A choice weighs its stake, up to one payday, or a third of one for haggling.
+- **The score** is 100 less the percentage of all the stakes that was given up. A choice that gives up 10% of its own is good, up to half is a slip, and more is poor. With fewer than ten choices there is no score.
+- **Judged**: small deals (and the loans taken out with one on the table), haggling, strangers, repairs, letters and tax returns. Shares on cards, big deals and everything else are not.
+  - A **small deal** is what it pays over the time, less what its loan costs, plus what similar ones sell for, less what is owed on it and the cash put in. One that has its buyer out of The Grind on their next turn is never poor. Leaving a sound one counts only for somebody who could pay the deposit and keep a month's costs.
+  - An **offer** is judged by what it saves on average, by the clue. Losing the deal costs nothing at one end and all that it would have brought at the other. An offer on a deal that is not worth its price is not judged.
+  - A **stranger** is judged by the number of warning signs. Saying yes after a clean check is never held against anybody.
+  - A **repair** or a **letter** is judged by its words. What a true letter would cost after the dream is left out.
+  - A **return** that was put off is judged once it is sent or collected, by what the waiting came to.
+- **Only moves of their own** count, and only until the last lap is called. Whatever the game does for somebody away, asleep or out of time is left out.
+- **Reading the clues** has a count of its own and is no part of the score: hotels, letters, snags in big deals, repairs, and false letters from the Ministry. Buying after a clean survey is never counted. Leaving a good hotel or a repair says nothing about how it was read, so it is not counted either.
+- **The lists** have the three best and the three worst, one of each kind, and are never padded. A good choice with bad luck always has a place among the best. No list says what the best answer was.
+- **Luck** is what strangers, sellers and news about a business brought, against what they bring on average.
+- **Showing it**: `showChoosing` puts a player's own score, and nothing else, in `result.shown`. It cannot be taken back, and nobody is told who did not.
+
+Over 2,400 games between five kinds of bot at a table of four, the score averages 100 for careful ones, 91 for ordinary ones, which misread a letter one time in three, 85 for those that are careless half the time, 70 for careless ones and 49 for those that say yes to everything.
+Luck and the score have nothing to do with each other (a correlation between -0.07 and 0.00). About seven games in ten have ten choices. `go test -tags balance ./internal/game -run TheJudgeKnows -v` measures it.
+
 ## A second game
 Rematches should not tell the same stories. The server remembers what the table met in its last game, and nothing from before that: problems, letters, companies open to investors and big deals in either ring.
 - Decks are shuffled as usual, and then whatever was met last time goes to the bottom. A problem or a letter is drawn from those the table has gone longest without, in this game and then in the last.

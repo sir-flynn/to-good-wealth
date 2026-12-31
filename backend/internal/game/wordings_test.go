@@ -274,7 +274,7 @@ func TestTheWordsNeverChangeTheGame(t *testing.T) {
 		players := 2 + int(seed)%4
 		plain, varied := newBotGame(t, seed, players), newBotGame(t, seed, players)
 		varied.VaryWords(rand.New(rand.NewPCG(seed, 11)))
-		told := false
+		told, weighed := false, false
 		for range 2 {
 			for _, g := range []*Game{plain, varied} {
 				everybodyReady(t, g)
@@ -298,6 +298,16 @@ func TestTheWordsNeverChangeTheGame(t *testing.T) {
 			}
 			equal(t, "both have ended", varied.inPlay(), plain.inPlay())
 			equal(t, "the next throw", varied.rng.Uint64(), plain.rng.Uint64())
+			for i, p := range plain.state.Players {
+				was, is := p.chose.judged, varied.state.Players[i].chose.judged
+				equal(t, "as many choices are judged", len(is), len(was))
+				for n := range min(len(was), len(is)) {
+					weighed = weighed || was[n].title != is[n].title
+					a, b := was[n], is[n]
+					a.title, b.title = "", ""
+					equal(t, "the verdict on "+was[n].title, b, a)
+				}
+			}
 			if plain.inPlay() {
 				break
 			}
@@ -307,6 +317,7 @@ func TestTheWordsNeverChangeTheGame(t *testing.T) {
 			}
 		}
 		equal(t, "it was told in other words", told, true)
+		equal(t, "and a deal was judged in them", weighed, true)
 	}
 }
 

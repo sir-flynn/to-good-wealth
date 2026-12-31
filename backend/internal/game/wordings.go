@@ -44,3 +44,8 @@ func (g *Game) cardFor(d deal) Card {
 	}
 	return card
 }
+
+// isCalled reports whether a title is one of the deal's.
+func (d deal) isCalled(title string) bool {
+	return d.Title == title || slices.ContainsFunc(d.Others, func(o moment) bool { return o.Title == title })
+}

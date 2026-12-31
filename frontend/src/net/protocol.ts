@@ -547,6 +547,41 @@ export interface Mine {
   /** Their last money: what it comes to, what it counts as beside what their things pay and, once they have chosen, the quarter it stands behind. */
   backing?: { amount: number; strength: number; quarter?: QuarterId }
   reasons?: CashReason[] // why their cash changed while they were away, biggest first, once they are back. At most 3
+  chose?: Choosing // how well they chose, once the result is fixed. Nothing hints at it before. An example is in choosing.example.ts
+}
+
+/** How well somebody chose in one game, apart from how lucky they were. It never touches the points. */
+export interface Choosing {
+  id: string // random, for this player in this game, so that no page keeps it twice
+  score?: number // 0 to 100, or nothing with too few choices to go by
+  judged: number // choices that counted
+  enough: number // how many it takes for a score
+  kinds: ChoiceKind[] // only those with something in them
+  best: Choice[] // at most three of each, best or worst first
+  worst: Choice[]
+  clues?: { spotted: number; of: number } // cards whose words gave them away, which are no part of the score
+  luck?: string // a sentence, once there is a score
+}
+
+export type ChoiceKindId = 'deal' | 'haggle' | 'stranger' | 'repair' | 'letter' | 'return'
+
+/** One kind of choice, added up. The score is 100 less the percentage of the stake that was lost, so that games can be added together. */
+export interface ChoiceKind {
+  kind: ChoiceKindId
+  judged: number
+  stake: number // in hundredths of a payday
+  lost: number // of that
+}
+
+/** One choice, for the lists. It never says what the best one was. */
+export interface Choice {
+  kind: ChoiceKindId
+  round: number
+  title: string // of the card
+  chose: string // what they did, in words
+  mark: 'good' | 'poor'
+  paid: boolean // whether it went well
+  words: string // what to say about it
 }
 
 /** Something that may cost its owner points once the game is over. Whether it will is never said. */
@@ -1180,6 +1215,7 @@ export interface Result {
   epilogues: Epilogue[] // in the order of the seats, then whoever had left
   carryOn?: Vote
   watching?: string[] // whoever is still being shown the end, which nothing new starts without
+  shown?: { playerId: string; score: number }[] // scores for choosing, from whoever chose to show theirs. Nobody is told who did not
 }
 
 /** Somebody's life ten years on. */
@@ -1373,6 +1409,7 @@ export type GameAction =
   | { type: 'lastChoice'; option: 0 | 1 | 2 } // keep it running, hand it on or give it away
   | { type: 'carryOn'; option: 0 | 1 } // yes or no, once the game is over. While the table plays on, a yes joins in
   | { type: 'watched' } // the finale, or skipped it
+  | { type: 'showChoosing' } // your own score from `Mine.chose` to the table, once the game is over. It cannot be taken back
   | { type: 'stopHere' } // host, playing on: back to the result
   | { type: 'done' }
 

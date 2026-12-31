@@ -1,0 +1,30 @@
+{
+  "words": {
+    "goodPaid": "Good decision, and it paid.",
+    "goodUnlucky": "Good decision, bad luck.",
+    "poorPaid": "You got away with that one.",
+    "poorClue": "The clue was in the card.",
+    "poorSums": "The sums were against it."
+  },
+  "chose": {
+    "bought": "You bought it.",
+    "borrowed": "You bought it with {money} borrowed.",
+    "left": "You left it.",
+    "offered": "You offered {percent}% less.",
+    "asked": "You paid the asking price.",
+    "yes": "You said yes without a check.",
+    "no": "You turned it down.",
+    "checkedYes": "You had it checked, then said yes.",
+    "checkedNo": "You had it checked, then turned it down.",
+    "answer": "You chose '{answer}'.",
+    "nothing": "You did nothing about it.",
+    "paid": "You sent it and paid.",
+    "time": "You sent it and asked for time.",
+    "late": "You put it off."
+  },
+  "luck": {
+    "even": "On these choices, luck was about even.",
+    "for": "On these choices, luck was with you by about {paydays}.",
+    "against": "On these choices, luck was against you by about {paydays}."
+  }
+}

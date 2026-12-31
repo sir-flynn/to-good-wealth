@@ -38,6 +38,8 @@ type Game struct {
 	after  afterwards
 	lately memory
 	words  wordings
+
+	standingIn bool // the move under way is made for somebody who is not making their own
 }
 
 type decks struct {

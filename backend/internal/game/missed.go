@@ -154,6 +154,8 @@ func (g *Game) PlayFor(id string) error {
 	if action.Type == "tellMinistry" {
 		tax = g.reckon(p).Total
 	}
+	g.standingIn = true // so that nobody is judged by it
+	defer func() { g.standingIn = false }()
 	if err := g.Apply(id, action); err != nil {
 		return err
 	}
