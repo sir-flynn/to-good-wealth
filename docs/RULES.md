@@ -532,6 +532,24 @@ One event a game touches everybody (`world`), drawn from three: the Narrow Sea i
 - **Dreams** that somebody could still buy cost 15% less (`now`) once it has arrived and somebody has theirs, until the end of the game. That is there to help the others catch up. A dream brings the same points at any price.
 - The first problem that a dream owner with a hotel meets while it lasts is its own, as big as their hotels make it. It takes the place of the next landing in public, press or problem. Without a hotel they meet whoever is next as usual. With the running start it has nearly always gone before anybody has a dream, so this seldom happens.
 
+## Other people's governments
+Now and then another country offers everybody in The Good Life a contract (`row`). It pays well because it leans on that one country. Then the papers bring trouble, and whoever signed is asked what they will do. It moves money and never points. The two countries, Perrimund and
+Quorrow, are invented, and which is which is drawn each time. There are three stories, each told once a game at most: marmalade, hinges and quiet locks.
+- **The contract**: it opens at the start of a round once somebody has had two paydays in The Good Life. Everybody there is asked once, when they have had two of their own, on a landing that is not an outing, a giving space, a dream, the press or a problem. Signing pays 10% of your best payday
+  (35% in a short game) and then 7% each payday until the papers speak. Saying no, or nothing, costs nothing. Nobody can leave early. If everybody has been asked and nobody has signed, it goes away after 4 rounds and does not count as one of those below.
+- **The papers** speak once somebody has held it for 3 paydays and everybody has been asked, or for 6 whoever has not: a 50% chance at the start of each round. They never speak in a round when the wide world is in the headlines, when somebody is within 15 points of the flag, or in the last lap.
+  From then on the contract pays nothing more. They speak at most once in a short game, twice in a normal one and three times in a long one.
+- **The notice** comes on the first landing from the next round on. Only your own dream, or a turn of fame, comes before it. Its words say either what has been done (strong) or what has been said (weak), an even chance of each, and nothing else in it differs. There are three answers, sent as `answer` with the `option` and the
+  `rowId` as `ref`: a sure cost, a middle way, and one that costs nothing unless it happens. Each is the best one for somebody, depending on what the words say and how much they can bear to lose. Saying nothing costs more than hoping for the best. For somebody away the table gives the story's fairest answer.
+- **The news** comes three rounds after the first notices, and is one draw for the whole table: it happens 90% of the time after a strong sign and 10% after a weak one. Then the contract is over for everybody.
+- **Neither card costs a turn**: once it is dealt with, what the player landed on comes as usual.
+- **Paying**: everything is a share of the best payday on the day of signing. It comes off the next four paydays (`rowBill`), never takes more than a payday brings, and what it cannot take waits for the next one.
+- **The last lap** settles all of it at once. Whoever has answered hears at the same odds, and pays from the cash they have, with any rest from their next payday. Whoever has not answered pays nothing. Nothing of it is left after the end, or in a rematch.
+- Hidden from clients until the news: whether the sign is strong, and what the draw will be. `most` says the most that any of the answers could cost, which leaves out saying nothing.
+- **The microphone**: whoever has signed may be asked by the press what they make of the country's new rule. See In the public eye.
+
+FIGURES
+
 ## Fifteen minutes
 In about one game in four, one player suddenly becomes famous, for making a gas bill readable. In code it is a `craze`.
 - **Who and when**: at the start of each round from 8 to 20 there is 1 chance in 45, once a game at most, and never after somebody has their dream. It goes to a random
@@ -629,6 +647,7 @@ a problem, and so on: see Counting on you. The rest are like anybody else's. The
   ends comes out before the final scores, one thing at a time, with what it cost. `news.about` names the card it was kept back on, and `news.last` marks what came out at the end.
 - **Family**: each turn there is a 30% chance that the person you married is noticed (+2 if discreet, -3 if not), and otherwise 15% that a grown child is (+2 or -3). Some situations
   come only to people with a partner or children. A child still at school never does anything: the only question is whether you protect their privacy, and it is always right to.
+- **The microphone** ("What do you make of Perrimund?") comes only to somebody with a contract abroad. Whether to speak up depends on whether the rule is still open and you have read it. The third answer sends a present to the official who decides. That is bribery, a crime at any size, and it is found out 75% of the time for 14 points. Of the bots, only a provocateur ever tries it.
 - Hidden from clients until the answer is given: what each answer is worth, and which version this is.
 
 ## The race
@@ -719,7 +738,7 @@ Rematches should not tell the same stories. The server remembers what the table 
 ## The start of a turn
 A turn opens with at most three pieces of news, the most urgent first: what is told only once, then what changes this turn, then what brought or cost the player something, and last how older choices turned out. The rest is behind
 one line ("4 more pieces of news"). Letters from the Ministry and anything to decide are never folded away. Each letter takes the place of one piece of news, and everything to decide takes the place of one between them, but at least one piece of news
-always shows. A verdict, and an event in the papers that is coming or has just arrived, are told on one turn only, so they are always in view, however many there are. Advice waits for a turn with less to read.
+always shows. A verdict, an event in the papers that is coming or has just arrived, and a row with another country as it breaks and as it ends, are told on one turn only, so they are always in view, however many there are. Advice waits for a turn with less to read.
 
 ## Away from the table
 - **Pausing**: anybody may ask, and the game pauses once everybody connected has agreed. Nothing moves and no clock runs until somebody resumes it, which anybody may do, or for 30 minutes at most.
