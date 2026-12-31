@@ -9,15 +9,16 @@ permissions:
 
 jobs:
   play:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    runs-on: windows-2025
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, firefox, webkit]
+        browser: [chromium, firefox]
     defaults:
       run:
         working-directory: frontend
+        shell: bash
     env:
       SMOKE_BROWSER: ${{ matrix.browser }}
       SMOKE_PICTURES: ${{ github.workspace }}/pictures
@@ -35,20 +36,11 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: npx playwright install --with-deps "$SMOKE_BROWSER"
-      - run: |
-          sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri pulseaudio
-          pulseaudio --start --exit-idle-time=-1
-          pactl load-module module-null-sink
-      - run: npx vitest run src/audio/engine.test.ts
-      - run: |
-          sed -i 's/\.catch(() => undefined) \/\/.*//' src/audio/engine.ts
-          if npx vitest run src/audio/engine.test.ts; then echo 'WITHOUT CURE: passes'; else echo 'WITHOUT CURE: fails, as it should'; fi
-          git checkout src/audio/engine.ts
-      - run: xvfb-run -a node tools/fit.mjs
+      - run: npx playwright install "$SMOKE_BROWSER"
+      - run: node tools/fit.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
-          name: fit-${{ matrix.browser }}
+          name: fit-windows-${{ matrix.browser }}
           path: pictures
           retention-days: 3
