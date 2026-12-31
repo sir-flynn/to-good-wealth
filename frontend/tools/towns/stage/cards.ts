@@ -14,17 +14,17 @@ import type { Plan } from '../../../src/scene/town/plans/plan'
 import { drawBuilding } from '../../../src/scene/town/recipes/all'
 import { styleOf } from '../../../src/scene/town/styles'
 
-const [ACROSS, WIDE, DEEP] = [4, 17, 21]
+const [ACROSS, WIDE, DEEP] = [4, 17, 24]
 /** Where the middle of plot `i` is, in metres. */
 export const plotAt = (i: number): Spot => [((i % ACROSS) - (ACROSS - 1) / 2) * WIDE, (Math.floor(i / ACROSS) - 1) * DEEP]
 
 export function cardBags(names: string[], character: Character, look: number, colour: string, { least, step }: Pick<Detail, 'least' | 'step'>) {
-  const shore: Spot[] = [[-48, -42], [48, -42], [48, 40], [-48, 40]]
+  const shore: Spot[] = [[-38, -40], [38, -40], [38, 33], [-38, 33]]
   const plan: Plan = {
     character, name: 'cards', shores: [{ line: shore, stone: shore.map(() => true) }], ground: () => 1, streets: [], squares: [], lawns: [], blocks: [], folk: [], old: [], works: {}, lamps: [], trees: [], boats: [], piers: [], bridges: [],
     home: null!, office: null!, landmark: null!, flag: [0, 0], stalls: [],
   }
-  for (let row = 0; row < 3; row++) plan.squares.push({ edge: [[-40, row * DEEP - DEEP + 0.4], [40, row * DEEP - DEEP + 0.4], [40, row * DEEP - DEEP + 5.4], [-40, row * DEEP - DEEP + 5.4]], from: 'hamlet' })
+  for (let row = 0; row < 3; row++) plan.squares.push({ edge: [[-36, row * DEEP - DEEP + 0.4], [36, row * DEEP - DEEP + 0.4], [36, row * DEEP - DEEP + 5.4], [-36, row * DEEP - DEEP + 5.4]], from: 'hamlet' })
   const style = styleOf(character, look)
   const land = new Bag(least)
   layLand(land, plan, { step, colour: grass(look, ...style.greens, style.sand), stone: style.stone, rocks: 0 }, dice(look))
