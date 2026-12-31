@@ -97,8 +97,9 @@ npm run world:guard    # fails if map or survey data has got into git
 for itself, so it uses whole numbers alone (`chance.ts`), and `npm run towns:engines` checks that all of them agree.
 
 `src/scene/town/draw/town.ts` draws one: `drawTown(town, plan, colour, detail)` gives a mesh and two pictures of the town from above. It touches
-neither the page nor three.js, so it can run in a worker; `draw/handOver.ts` makes three.js things of what comes back, and it all goes through the
-one material in `draw/material.ts`. `node tools/towns/weigh.mjs` weighs both parts. **Nothing in the game shows it yet.** Under it:
+neither the page nor three.js, so it can run in a worker; `raiseTown` in `draw/handOver.ts` makes a mesh for the scene of what comes back, painted with
+the one material in `draw/material.ts`. Each town is drawn in two calls: how far away everything is, before the rest of the scene, and then the paint,
+which is dear, on nothing but what is in front. `node tools/towns/weigh.mjs` weighs both parts. **Nothing in the game shows it yet.** Under it:
 
 - A town comes in 26 bags: the land, what is shared, what is owned on each of the twelve blocks, and the neighbours of each. What is owned goes by
   its own block alone, in ground `draw/shares.ts` keeps for it from the start, so nothing a player owns moves when they buy or sell elsewhere. When
@@ -114,7 +115,7 @@ one material in `draw/material.ts`. `node tools/towns/weigh.mjs` weighs both par
 - `draw/detail.ts` says how finely each level of quality draws. `draw/town.test.ts` holds them to their triangles and memory.
 
 `node tools/towns/shoot.mjs <list.json> <folder>` takes pictures of towns by dusk, to be judged by eye; its first lines say how. A look
-with `time` also measures the graphics card with the towns and without. It serves only the folders a picture needs; name any other in `TOWNS_ALLOW`.
+with `time` also says how long the graphics card takes without the towns, and what the towns add: the quickest quarter of that many pictures of each. It serves only the folders a picture needs; name any other in `TOWNS_ALLOW`.
 
 ## Graphics levels
 

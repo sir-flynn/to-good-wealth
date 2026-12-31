@@ -1,8 +1,7 @@
 import { AgXToneMapping, Group, MathUtils, Mesh, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three'
 import { composeFinish } from '../../../src/scene/effects/composeFinish'
 import type { Character } from '../../../src/scene/town/describe'
-import { geometryOf, textureOf } from '../../../src/scene/town/draw/handOver'
-import { townMaterial } from '../../../src/scene/town/draw/material'
+import { geometryOf, raiseTown } from '../../../src/scene/town/draw/handOver'
 import { drawTown, type Detail, type DrawnTown } from '../../../src/scene/town/draw/town'
 import { FINE, bytesOf } from '../../../src/scene/town/draw/weld'
 import { planNamed } from '../../../src/scene/town/plans'
@@ -36,9 +35,9 @@ const finish = composeFinish(gl, scene, camera, { ao: 'soft', bloom: 'soft', ant
 const sky = evening(gl, scene)
 let standing = new Group()
 
-async function put({ mesh, heights, paints }: DrawnTown, [x, z]: [number, number], turn: number, steps: number, grey: boolean) {
-  const { material, light } = townMaterial({ map: textureOf(heights), paint: textureOf(paints), steps })
-  const town = new Mesh(geometryOf(mesh), grey ? new MeshStandardMaterial({ color: '#b9b0ba', roughness: 1 }) : material)
+async function put(drawn: DrawnTown, [x, z]: [number, number], turn: number, steps: number, grey: boolean) {
+  const { town: painted, light } = raiseTown(drawn, steps)
+  const town = grey ? new Mesh(geometryOf(drawn.mesh), new MeshStandardMaterial({ color: '#b9b0ba', roughness: 1 })) : painted
   town.position.set(x, 0, z)
   town.rotation.y = turn
   town.scale.setScalar(SCALE / FINE)
@@ -89,27 +88,33 @@ window.look = async ({ at, azimuth, elevation, distance, fov = 40 }, width, heig
   }
   return gl.getContext().getError()
 }
-/** How long the graphics card takes over what was last looked at, with the towns and without: the middle of many frames, in thousandths of a second. */
+/**
+ * How long the graphics card takes over what was last looked at, without the towns and what they add, in thousandths of a second. The two take
+ * turns and the quickest quarter of each counts, because whatever else a busy computer is doing only ever adds to it.
+ */
 window.time = async (frames) => {
   const card = gl.getContext() as WebGL2RenderingContext
   const timer = card.getExtension('EXT_disjoint_timer_query_webgl2')
   if (!timer) return 'this card cannot say'
-  const middle = async (shown: boolean) => {
+  const took: Record<'with' | 'without', number[]> = { with: [], without: [] }
+  let calls = 0
+  for (let i = 0; i < frames * 2; i++) {
+    const shown = i % 2 === 0
     standing.visible = shown
-    const took: number[] = []
-    for (let i = 0; i < frames; i++) {
-      const query = card.createQuery()
-      card.beginQuery(timer.TIME_ELAPSED_EXT, query)
-      finish.composer.render()
-      card.endQuery(timer.TIME_ELAPSED_EXT)
-      while (!card.getQueryParameter(query, card.QUERY_RESULT_AVAILABLE)) await new Promise((done) => setTimeout(done, 2))
-      if (!card.getParameter(timer.GPU_DISJOINT_EXT)) took.push(card.getQueryParameter(query, card.QUERY_RESULT) / 1e6)
-      card.deleteQuery(query)
-    }
-    standing.visible = true
-    return +took.sort((a, b) => a - b)[took.length >> 1]?.toFixed(2)
+    finish.composer.render() // the first after a change is never typical
+    const query = card.createQuery()
+    card.beginQuery(timer.TIME_ELAPSED_EXT, query)
+    gl.info.reset()
+    finish.composer.render()
+    card.endQuery(timer.TIME_ELAPSED_EXT)
+    if (shown) calls = gl.info.render.calls
+    while (!card.getQueryParameter(query, card.QUERY_RESULT_AVAILABLE)) await new Promise((done) => setTimeout(done, 2))
+    if (!card.getParameter(timer.GPU_DISJOINT_EXT)) took[shown ? 'with' : 'without'].push(card.getQueryParameter(query, card.QUERY_RESULT) / 1e6)
+    card.deleteQuery(query)
   }
-  await middle(true) // the first frames are never typical
-  return { with: await middle(true), without: await middle(false), calls: gl.info.render.calls }
+  standing.visible = true
+  const quick = (all: number[]) => all.sort((x, y) => x - y)[all.length >> 2]
+  const without = quick(took.without)
+  return { without: +without?.toFixed(2), towns: +(quick(took.with) - without).toFixed(2), calls }
 }
 void sky.then(() => { window.ready = true })

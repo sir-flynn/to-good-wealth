@@ -1,6 +1,8 @@
 // Hands a town that has been drawn to the graphics card. Only the page needs this, so what draws a town can do without three.js.
-import { BufferAttribute, BufferGeometry, DataTexture, LinearFilter, LinearMipmapLinearFilter, RGBAFormat, Sphere, Vector3 } from 'three'
+import { BufferAttribute, BufferGeometry, DataTexture, LinearFilter, LinearMipmapLinearFilter, Mesh, RGBAFormat, Sphere, Vector3 } from 'three'
 import type { Sheet } from './fromAbove'
+import { townMaterial } from './material'
+import type { DrawnTown } from './town'
 import { FINE, type Welded } from './weld'
 
 export function geometryOf({ position, normal, ink, uv, info, index }: Welded) {
@@ -19,4 +21,19 @@ export function textureOf({ size, data }: Sheet) {
   const texture = new DataTexture(data, size, size, RGBAFormat)
   Object.assign(texture, { generateMipmaps: true, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter, anisotropy: 8, needsUpdate: true })
   return texture
+}
+
+/**
+ * A town to put in the scene, and the light to keep up to date. It is drawn in two calls: first how far away everything is, before anything
+ * else in the scene, and then the paint, on what is in front alone.
+ */
+export function raiseTown({ mesh, heights, paints }: DrawnTown, steps: number) {
+  const { material, first, light } = townMaterial({ map: textureOf(heights), paint: textureOf(paints), steps })
+  const town = new Mesh(geometryOf(mesh), material)
+  const before = new Mesh(town.geometry, first)
+  before.renderOrder = -1
+  before.raycast = () => {} // whoever points at a town points at its paint
+  town.add(before)
+  const dispose = () => [town.geometry, material, first, light.uMap.value, light.uPaint.value].forEach((each) => each.dispose())
+  return { town, light, dispose }
 }

@@ -1,7 +1,7 @@
 // Takes pictures of towns in a real browser with the real light, to be judged by eye:
 //   node tools/towns/shoot.mjs <list.json> <folder> [--board <module>]
 // The list is an array of { stand, looks: [{ name, view, size, time }] }; see Job and View in stage/page.ts. With `time`, a number of frames,
-// it also says how long the graphics card takes over them. --board names a module that exports
+// it also says how long the graphics card takes without the towns and what they add. --board names a module that exports
 // raiseBoard(), to see the towns from a player's seat with the board in front of them. If it takes anything from outside its own folder,
 // name those folders in TOWNS_ALLOW, parted as in PATH.
 import { mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
