@@ -38,7 +38,7 @@ async function startServer() {
   const program = join(work, process.platform === 'win32' ? 'server.exe' : 'server')
   run('go', ['build', '-tags', 'smoke', '-o', program, './cmd/server'], join(root, 'backend'))
   const port = await freePort()
-  const server = spawn(program, { env: { ...process.env, PORT: port, STATIC_DIR: join(work, 'dist') }, stdio: 'ignore' })
+  const server = spawn(program, { env: { ...process.env, LISTEN_HOST: '127.0.0.1', PORT: port, STATIC_DIR: join(work, 'dist') }, stdio: 'ignore' })
   const url = `http://localhost:${port}/`
   await until(() => fetch(`${url}healthz`).then((r) => r.ok, () => false), 'the server')
   return { url, stop: () => server.kill() }
