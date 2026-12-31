@@ -16,9 +16,10 @@ export const lastMoneyWords = ({ amount, strength }: Backing): string => `You ha
 /** Who runs a quarter by what everybody can see, and what this player would have there. It says no more, since what the others do is for each to guess. */
 export function rowWords(state: GameState, quarter: Quarter, me: Pick<Player, 'id'>, { strength }: Backing): string {
   const own = quarter.strengths.find(({ playerId }) => playerId === me.id)?.pays ?? 0
+  const level = !quarter.runnerId && own > 0 && own === quarter.strengths[0].pays // which has just been said
   const together = `${money(own + strength)} with your money.`
   if (quarter.runnerId === me.id) return `You run it, ${money(own)} a payday, or ${together}`
-  return `${runnerWords(state, quarter, me.id)} You: ${own > 0 ? `${money(own)}, or ` : ''}${together}`
+  return `${runnerWords(state, quarter, me.id)} You: ${own > 0 && !level ? `${money(own)}, or ` : ''}${together}`
 }
 
 /** For somebody who has nothing to answer: what they chose, or why they were not asked. */

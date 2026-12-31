@@ -104,7 +104,6 @@ function TurnCard({ card, state, me, act, busy }: Props) {
       {card.kind === 'dream' && card.taken && state.closing && <p className={text.body}>{stageNews(state, me)}</p>}
       {card.approach && !isDeal(card) && <ApproachFacts card={card} approach={card.approach} watching={watching} />}
       {card.residency && !card.taken && <StayFacts residency={card.residency}>{check}</StayFacts>}
-      {mine && <WhereItStands card={card} state={state} me={me} />}
       <AffairNote card={card} state={state} me={me} watching={watching} />
       {mine && <LiftNote card={card} />}
       {isDeal(card) && <DealFacts card={card} me={me} mine={mine} period={periodOf(theirs ?? me)} />}
@@ -114,6 +113,7 @@ function TurnCard({ card, state, me, act, busy }: Props) {
       {!card.row && <WhoseDream card={card} state={state} me={me} />} {/* a contract comes before the landing, which will say */}
       {unwanted && <p className={text.quiet}>You own nothing this buyer wants.</p>}
       {settled && !outcome && !(mine && (card.craze || affair)) && story}
+      {mine && <WhereItStands card={card} state={state} me={me} />}
     </Stage>
   )
 }

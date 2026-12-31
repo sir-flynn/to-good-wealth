@@ -49,7 +49,7 @@ it('finds two things that win a quarter only together', () => {
 })
 
 it('has one part of a landmark among them, for whoever can pay for it', () => {
-  const me = player({ ring: 'outer', cash: 100_000, holdings: [shop('Bakery', 90_000, 20_000)], building: { cost: 60_000, bought: 0, most: 5, from: 99 } })
+  const me = player({ ring: 'outer', cash: 100_000, holdings: [shop('Bakery', 90_000, 20_000)], building: { cost: 60_000, bought: 0, most: 5 } })
   const found = (who: typeof me) => lastBuys(state([who], { phase: 'roll', race: race(), closing: { left: 1 }, scores: [score('me', '', { pays: 170_000 })], landmarks: landmarks() }), who)
   expect(found(me)?.buys.map(({ name, points }) => `${name} ${points}`)).toEqual(['Bakery 5', 'The Workshop 5'])
   expect(found(me)?.best).toMatchObject({ names: ['The Workshop'], cost: 60_000, points: 5 })

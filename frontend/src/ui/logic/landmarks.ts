@@ -20,16 +20,17 @@ export const nearestDone = (state: Built): Landmark | undefined =>
 /** "the Ferry or the Tram" */
 export const offeredWords = (state: Built): string => onOffer(state).map(({ name }) => inSentence(name)).join(' or ')
 
-/** The first round in which they may buy again, while they have to wait for it. Nobody waits on their last turn. */
+/** The first round in which they may buy again, while they have to wait for it. The server says nothing of a wait that a last turn overrides. */
 export function waitsFor(state: GameState, { building }: Player): number | null {
   const from = building?.from ?? 0
-  return from > (state.race?.round ?? 0) && !isLastRound(state) ? from : null
+  return from > (state.race?.round ?? 0) ? from : null
 }
 
 /** What this player's next part costs, if there is one to be had before the end, whether or not they can pay for it or buy it today. */
 export function nextPart(state: GameState, me: Player): { cost: number; landmark: Landmark } | null {
   const landmark = nearestDone(state)
   if (!landmark || !me.building || me.ring !== 'outer' || state.encore || me.building.bought >= me.building.most) return null
+  if (isLastRound(state) && waitsFor(state, me)) return null // there will be no later round to buy it in
   return { cost: me.building.cost, landmark }
 }
 
@@ -40,6 +41,7 @@ export function buildShut(state: GameState, me: Player): string | null {
   if (me.ring === 'inner' || !me.building) return 'You can build once you are in The Good Life.'
   if (me.building.bought >= me.building.most) return `You have paid for ${plural(me.building.most, 'part')}, which is as many as anybody may.`
   const waits = waitsFor(state, me)
+  if (waits && isLastRound(state)) return 'You have built something on this turn already, and there is no other to come.'
   if (waits) return `You have only just built something. You can again from round ${waits}.`
   if (state.turnId === me.id && state.phase === 'roll') return null
   return state.turnId === me.id ? 'You have rolled. You can build at the start of a turn, before you roll.' : `It is ${state.players.find(({ id }) => id === state.turnId)?.name ?? 'somebody'}'s turn. You can build on yours, before you roll.`

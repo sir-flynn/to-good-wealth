@@ -53,7 +53,7 @@ it('gets to what stood before the secrets, where one cost points', () => {
 
 it('says of each who had it, whose money came and who has it', () => {
   const page = pageOf('quarters')
-  for (const part of ['The Harbour You Taken from Bea. You: £290,000, £200,000 of it last money. Bea: £120,000.', 'The Market You You keep it.', 'The Gardens Nobody', 'The Old Town Bea Bea: £40,000, all of it last money.', 'You 50 Bea 45']) expect(page).toContain(part)
+  for (const part of ['The Harbour You Taken from Bea. £290,000 a payday, £200,000 of it last money. Bea: £120,000.', 'The Market You Kept. £80,000 a payday.', 'The Gardens Nobody', 'The Old Town Bea £40,000 a payday, all of it last money.', 'You 50 Bea 45']) expect(page).toContain(part)
 })
 
 it('gives nothing away before a quarter is opened', () => {

@@ -9,8 +9,6 @@ import styles from './QuartersPage.module.css'
 
 interface Props { page: Extract<FinalePage, { kind: 'quarters' }>; state: GameState; myId: string; still: boolean }
 
-const TOLD = 2 // the first two in each, which is where it was settled
-
 /** The four quarters opened one after another, each with who had it, whose money came and who has it now, over totals that climb. */
 export function QuartersPage({ page: { ms, opened, tables }, state, myId, still }: Props) {
   const [reached, setReached] = useState(0)
@@ -36,7 +34,7 @@ export function QuartersPage({ page: { ms, opened, tables }, state, myId, still 
                 <strong>{quarterCalled(state, quarter.id)?.name ?? `Quarter ${quarter.id}`}</strong>
                 {shown && <span className={styles.runner}>{quarter.runnerId && <Swatch colour={colourOf(quarter.runnerId)} />}{quarter.runnerId ? nameOf(quarter.runnerId) : 'Nobody'}</span>}
               </p>
-              <p className={styles.figures}>{shown ? `${changed(quarter, nameOf)} ${figures(quarter, nameOf)}`.trim() : 'Still shut.'}</p>
+              <p className={styles.figures}>{shown ? told(quarter, nameOf) : 'Still shut.'}</p>
             </li>
           )
         })}
@@ -52,13 +50,14 @@ export function QuartersPage({ page: { ms, opened, tables }, state, myId, still 
   )
 }
 
-/** What opening it changed. */
-function changed({ wasId, runnerId }: Opened, nameOf: (id: string | undefined) => string): string {
-  if (wasId === runnerId) return runnerId ? (nameOf(runnerId) === 'You' ? 'You keep it.' : `${nameOf(runnerId)} keeps it.`) : ''
-  if (!wasId) return ''
-  return runnerId ? `Taken from ${nameOf(wasId).replace(/^You$/, 'you')}.` : `${nameOf(wasId)} had it.`
+/** What opening it changed, what won it and how much of that was last money, beside whoever came next. Whose it is stands above. */
+function told({ wasId, runnerId, strengths }: Opened, nameOf: (id: string | undefined) => string): string {
+  const won = strengths.find(({ playerId }) => playerId === runnerId)
+  const { pays = 0, money: last = 0 } = won ?? {}
+  const others = strengths.filter((strength) => strength !== won).slice(0, won ? 1 : 2)
+  return [
+    wasId && (wasId === runnerId ? 'Kept.' : runnerId ? `Taken from ${nameOf(wasId).replace(/^You$/, 'you')}.` : `${nameOf(wasId)} had it.`),
+    won && `${money(pays)} a payday${last > 0 ? `, ${last >= pays ? 'all' : money(last)} of it last money` : ''}.`,
+    ...others.map((other) => `${nameOf(other.playerId)}: ${money(other.pays)}.`),
+  ].filter(Boolean).join(' ')
 }
-
-/** What the first of them had there, and how much of it was last money. */
-const figures = ({ strengths }: Opened, nameOf: (id: string | undefined) => string): string =>
-  strengths.slice(0, TOLD).map(({ playerId, pays, money: last = 0 }) => `${nameOf(playerId)}: ${money(pays)}${last > 0 ? `, ${last >= pays ? 'all' : money(last)} of it last money` : ''}.`).join(' ')

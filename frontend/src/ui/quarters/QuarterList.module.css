@@ -17,6 +17,7 @@
 }
 
 .mark {
+  display: flex; /* a swatch has no size in a line of words */
   grid-row: 1;
   grid-column: 1;
 }

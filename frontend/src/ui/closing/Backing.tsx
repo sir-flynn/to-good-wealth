@@ -55,8 +55,8 @@ export function LastMoney({ card, state, me, act, busy, backing }: Props & { /**
         </ButtonRow>
       )}
     >
+      <p className={text.note}>{lastMoneyWords(backing)}{state.race && ` Each quarter is worth ${state.race.worth.quarter} points.`}</p> {/* first, since a phone may cut off what follows */}
       <p className={text.body}>{card.body}</p>
-      <p className={text.note}>{lastMoneyWords(backing)}{state.race && ` Each quarter is worth ${state.race.worth.quarter} points.`}</p>
     </Stage>
   )
 }

@@ -30,6 +30,7 @@ it('shows what the money counts as, and what it would come to in each of the fou
     'You have £2,000,000 left. It counts as £200,000 a payday, in one quarter. Each quarter is worth 10 points.',
     'The Harbour. Bea runs it, £120,000 a payday. You: £90,000, or £290,000 with your money.',
     'The Market. You run it, £80,000 a payday, or £280,000 with your money.',
+    'The Gardens. Nobody runs it: Bea and you are level on £50,000. You: £250,000 with your money.',
     'The Old Town. Nobody runs it. You: £200,000 with your money.',
     'What becomes of all you built changes nothing here.',
   ]) expect(said).toContain(part)

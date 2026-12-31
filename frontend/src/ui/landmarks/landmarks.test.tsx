@@ -48,14 +48,16 @@ it('says why nothing can be bought now, and has no buttons that would be refused
   expect(shut({ encore: { rounds: 1 } })).not.toContain('Still to come')
 })
 
-it('lets nobody wait on their last turn', () => {
-  const waiting = { ...me, building: { cost: 1, bought: 2, most: 5, from: 12 } }
-  expect(waitsFor(table({}, waiting), waiting)).toBe(12)
-  expect(buildShut(table({ closing: { left: 1 } }, waiting), waiting)).toBeNull()
+it('sells one part on a last turn, and not a second', () => {
+  const last = (who: Player) => { const now = table({ closing: { left: 1 } }, who); return [buildShut(now, who), nextPart(now, who)?.cost] }
+  const waiting = { ...me, building: { ...me.building!, from: 13 } }
+  expect(waitsFor(table({}, waiting), waiting)).toBe(13)
+  expect(last(me)).toEqual([null, 1_400_000])
+  expect(last(waiting)).toEqual(['You have built something on this turn already, and there is no other to come.', undefined])
 })
 
 it('offers a part before the roll to whoever has the money, and not to anybody else', () => {
-  const panel = (who: Player, patch: Partial<GameState> = {}) => words(<ActionPanel state={table(patch, who)} me={who} moving={false} />)
+  const panel = (who: Player, patch: Partial<GameState> = {}) => words(<ActionPanel state={table({ turnNo: 9, ...patch }, who)} me={who} moving={false} />)
   expect(panel(me)).toContain('Build a part of a landmark, £1.4m 5 points for good. On offer: the Tram or the Workshop.')
   expect(panel({ ...me, cash: 1000 })).not.toContain('Build a part')
   expect(panel(me, { closing: { left: 1 } })).toContain('The Workshop. Pay for a part for £1.4m. +5')
@@ -89,7 +91,7 @@ it('thanks a finished landmark for what it saves, and only where it does', () =>
 
 it('says when the Tram brings the builders sooner, and the Workshop halves putting something right', () => {
   const all = table({ landmarks: landmarks().map((each) => ({ ...each, done: 9 })) })
-  const page = (now: GameState, level?: number) => words(<HoldingSheet holding={holding({ level, ways: [{ cost: 90, adds: 10, risk: 0 }] })} state={now} me={me} busy={false} onClose={() => {}} onImprove={() => {}} onSell={() => {}} />)
+  const page = (now: GameState, level?: 2) => words(<HoldingSheet holding={holding({ level, ways: [{ cost: 90, adds: 10, risk: 0 }] })} state={now} me={me} busy={false} onClose={() => {}} onImprove={() => {}} onSell={() => {}} />)
   expect(page(all)).toContain('finished on your next payday, thanks to the Tram.')
   expect(page(table())).toContain('finished on your second payday from now.')
   expect(page(all, 2)).toContain('Half price, thanks to the Workshop.')

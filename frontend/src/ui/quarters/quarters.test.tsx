@@ -40,7 +40,7 @@ it('takes away what loses money there, which the server does not list', () => {
 })
 
 it('says before a big deal is bought what each of its two quarters would come to', () => {
-  const deal = (patch: Partial<Card> = {}) => card({ kind: 'business', title: 'The brewery', cost: 1_000_000, price: 1_000_000, cashflow: 40_000, sayso: true, quarters: [1, 2], ...patch })
+  const deal = (patch: Partial<Card> = {}) => card({ kind: 'business', class: 'brewery', title: 'The brewery', cost: 1_000_000, price: 1_000_000, cashflow: 40_000, sayso: true, quarters: [1, 2], ...patch })
   const page = (now: Card, who = me) => words(<CardStage card={now} state={table({ card: now }, who)} me={who} act={() => {}} busy={false} />)
   expect(page(deal())).toContain('Buy it, in the Harbour. It would be yours, worth 10 at the end.')
   expect(page(deal())).toContain('Buy it, in the Market. You run it already.')
@@ -53,7 +53,7 @@ it('says before a big deal is bought what each of its two quarters would come to
 })
 
 it('keeps one way to buy where there is nothing to choose', () => {
-  const deal = card({ kind: 'business', title: 'The kiosk', cost: 1000, price: 1000, cashflow: 40 })
+  const deal = card({ kind: 'business', class: 'kiosk', title: 'The kiosk', cost: 1000, price: 1000, cashflow: 40 })
   expect(words(<CardStage card={deal} state={table({ card: deal })} me={me} act={() => {}} busy={false} />)).toMatch(/Buy it Leave it/)
 })
 
