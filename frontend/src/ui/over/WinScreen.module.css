@@ -69,6 +69,12 @@
   gap: 32px;
 }
 
+/* In view for as long as the story beside it is read. */
+.split > :first-child {
+  position: sticky;
+  bottom: 0;
+}
+
 .told {
   display: flex;
   flex-direction: column;
@@ -101,6 +107,10 @@
   .split {
     grid-template-columns: minmax(0, 1fr);
     gap: 18px;
+  }
+
+  .split > :first-child {
+    position: relative;
   }
 
   .detail h1 {

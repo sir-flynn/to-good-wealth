@@ -52,7 +52,7 @@ function toDream(state: GameState, me: Player): Step[] {
   const needs = listOf([cash > 0 ? shortMoney(cash) : '', stamps > 0 ? plural(stamps, 'more stamp') : ''].filter(Boolean))
   const ready = me.reserved ? 'You can buy it at the start of your turn.' : 'You only have to reach it.'
   const share = Math.min(dream.stamps > 0 ? me.stamps.length / dream.stamps : 1, (me.cash + (me.reserved ?? 0)) / Math.max(1, me.cash + (me.reserved ?? 0) + cash))
-  return [{ id: 'dream', points, done: Math.min(1, share), words: `Buy ${dream.name}. ${needs ? `You need ${needs}.` : ready}`, short: needs ? `your dream needs ${needs}` : 'your dream is ready to buy' }]
+  return [{ id: 'dream', points, done: Math.min(1, share), words: `Buy ${dream.name}. ${needs ? `You need ${needs}.` : ready}`, short: needs ? `your dream needs ${needs}` : me.reserved ? 'your dream is ready to buy' : 'reach your dream to buy it' }]
 }
 
 function toRung(race: Race, pays: number, coming: number): Step[] {

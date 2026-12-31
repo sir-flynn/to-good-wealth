@@ -34,15 +34,16 @@
 
 .top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 0 12px;
 }
 
 .scores {
   display: flex;
-  gap: 11px;
-  min-width: 0;
+  flex-wrap: wrap;
+  gap: 0 11px;
 }
 
 .scores > li {
@@ -91,6 +92,6 @@
 
 @media (max-width: 420px) {
   .scores {
-    gap: 9px;
+    gap: 0 9px;
   }
 }

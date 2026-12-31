@@ -13,7 +13,9 @@ until the deck runs out), its cash savings and its loans. A job that pays more t
 starts with £1 extra in savings for each £1 above that, on the first day only: a vet has £300 more, a pilot £5,200. Turn order is random. Everyone starts at inner space 0.
 Everybody plays for points, in a race to a flag: see The race.
 
-- **Length**: the host chooses `short`, `normal` or `long`, which plants the flag. Changing it asks everybody again whether they are ready.
+- **Length**: the host chooses `short`, `normal` or `long`, which plants the flag, with `setLength`. Everybody sees what each would mean for as many as are sitting there (`race.choices`, in the lobby only): the points, the round in which
+  the flag starts to walk, the rounds that the middle one of many games between bots takes, and the minutes that so many rounds come to. The minutes rest on two guesses, 35 seconds for a person's turn and 8 for a bot's, so the page says that they are one.
+  Changing the length, or the running start with `setHeadStart`, asks everybody again whether they are ready.
 - **The running start** (`headStart`, on unless the host turns it off): everybody begins with two different things from the small and big decks, businesses or properties, with the deposit already paid. They are drawn so that
   together they pay about 30% of what that job spends in a month, so a pilot has bigger things than a barista. They cannot be sold in the first 5 rounds (`tied`), and nobody counts on you for them.
 - **Rounds** (`race.round`) count from 1. Somebody's second turn is part of the same round.
@@ -252,6 +254,9 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   - A mortgage can still only be repaid in full, and a property's only by selling it.
 - **Fresh start** (instead of elimination): if after a compulsory cost monthly cashflow is negative and cash is 0 or less than one
   month's shortfall, sell all assets, clear the bank loan and One Question Loans, cash = the profession's ordinary savings, miss 2 turns.
+  - **The second time, and any after that**, somebody starts again from the bottom: they get another job (`freshStart.job`), with its ordinary savings and loans, and go back to the first space as that turn ends. They miss no turns, since nobody is
+    further behind. Their children, stamps and pension pot stay with them. However often it happens, there is one comeback to make from going broke, not one each time.
+  - Nobody can go broke in The Good Life, so nobody has a dream, points for a name or points for leaving The Grind to lose when it happens. Were that ever to change, they would keep all three and lose what their things brought.
 - **Credit score**: everyone starts at 500, between 240 and 999. It sets the price of the whole bank loan, old and new:
   Poor (below 300) 140 a month for each 1,000, Shaky (300) 120, Fair (420) 100, Good (600) 80, Excellent (760) 60.
   The bank looks once a turn, at the start of your turn, at what you did on your last one. Turns missed do not count. Nothing you do changes the price
@@ -686,7 +691,11 @@ points, and settles what is said about them afterwards. Saying nothing keeps it 
 **The final count**: the server settles everything at once, so nothing waits for a browser. Anybody whose things cover what they spend leaves The Grind, since they have no other turn to do it on. Work that has been paid for counts as finished, unless it had stopped for want of money. Open lawsuits are heard. Then whatever was kept back comes out, one
 thing at a time. `result` holds the winners, the scores, everybody's place with the source of points that did most for them (`places`: where they were furthest above the table's average, or else their biggest), the order before any secret came out
 (`before`), what settled it (`decided`), each loose end with what it cost (`points`) and any new order after it (`order`), and three true lines about each player ten years on, with one kind line for whoever
-had left. Each page plays it in 45 to 90 seconds, and anybody may skip it (`watched`). A rematch or playing on waits until everybody connected has seen it, or for 90 seconds.
+had left.
+- **Best moments** (`places[].moments`): up to four things from each player's game that everybody saw at the time, in the order they came. Coming back from a loss, reaching the flag first, climbing back from far behind, the dream, leaving The Grind, winning in court,
+  the dearest thing bought, floating a business and the best payday. Nothing private is among them. Climbing back means finishing first after being 15 points or more behind, or two places higher than their lowest.
+- **How it is shown**: the last day, the cases that were still open, the count as it stood before any secret, each secret with what it cost and who that puts in front, whoever had left, and then the podium from the last place to the first, with
+  each player's story. It takes 45 to 90 seconds, and anybody may skip it (`watched`). A rematch or playing on waits until everybody connected has seen it, or for 90 seconds. The podium can be seen again at any time while the table plays on.
 
 Level totals go to whoever has their dream, then the earlier dream, then whoever's things pay more, then the most cash, with what is set aside for tax or put down on a dream. If they are still level, they share the place.
 
@@ -705,8 +714,11 @@ them straight to the final count (`skip`).
 - A bot that goes to court and to ruin for the sake of a comeback wins less than its share.
 - `go test -tags balance ./internal/game -run 'TestTheRace|TestWhenEveryFlag|TestNoWayOfPlaying|TestPointsAreWorth' -v` measures all of it. `RACE_GAMES`, `RACE_PLAYERS`, `RACE_START`, `RACE_LENGTH` and `RACE_SEED` choose how much and which.
 
-`closing.worth` and each score's `dreamWorth` say what there is still to earn, so that the interface never works it out. `closing.firstId` and each score's `dreamTurn` keep
-who was first after players have left. A few fields of the old ending stay on the wire until the screens change: `stamps` in a score and in `worth` is always 0.
+`race.worth` (what leaving The Grind, each rung and each step of a name bring) and each score's `dreamWorth` say what there is to earn, so that the interface never keeps a copy of it. Each score has what somebody's things pay each payday (`pays`) and what
+work they have paid for will add (`coming`). `race.second` is set while somebody is on their second turn of a round. `closing.firstId` and each score's `dreamTurn` keep who was first after players have left.
+
+**On the page**, from the first turn to the last, everybody's points, the flag and what a player's next points need are always in view. That line opens the whole race: where all the points came from, which of them can still be lost, and everything that
+would bring this player more. On a last turn it lists what their cash can still pay for and what each thing brings, alone or together.
 
 ## A second game
 Rematches should not tell the same stories. The server remembers what the table met in its last game, and nothing from before that: problems, letters, companies open to investors and big deals in either ring.

@@ -81,6 +81,14 @@ describe('the pages of the end', () => {
   })
 })
 
+it('does not give away who shares the first place before both are known', () => {
+  const now = over({ winnerIds: ['bea', 'me'], decided: 'shared', places: places.map((each) => ({ ...each, place: 1 })) })
+  const [earlier, last] = finalePages(now).filter(({ kind }) => kind === 'place').map((page) => words(<FinaleContent page={page} state={now} myId="me" still />))
+  expect(earlier).toContain('First, and not alone')
+  expect(earlier).not.toContain('Bea')
+  expect(last).toContain('You and Bea share the win')
+})
+
 describe('the podium', () => {
   const seat = (id: string, name: string) => player({ id, name })
   const three = [bea, me, seat('cal', 'Cal'), seat('dot', 'Dot')]

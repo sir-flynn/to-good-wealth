@@ -26,7 +26,7 @@ export function Podium({ state, myId, known, rising }: Props) {
   const steps = finishersOf(state).filter(({ placing }) => placing.place <= STEPS).slice(0, COLUMNS)
   if (steps.length === 0) return null
   return (
-    <ol className={styles.podium} aria-label="The podium">
+    <ol className={`${styles.podium} ${steps.length === COLUMNS ? styles.crowded : ''}`} aria-label="The podium">
       {inOrder(steps).map(({ placing: { place, playerId }, score }) => {
         const shown = !known || known.includes(playerId)
         const colour = state.players.find(({ id }) => id === playerId)?.colour ?? 'var(--mauve)' // for somebody who has left since

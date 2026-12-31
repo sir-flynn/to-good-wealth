@@ -7,7 +7,7 @@ import styles from './RaceBars.module.css'
 export function RaceBars({ state }: { state: GameState }) {
   return (
     <>
-      {state.scores && (
+      {Boolean(state.scores?.length) && (
         <span className={styles.bars} aria-hidden="true">
           {state.players.map((player) => <CourseBar key={player.id} state={state} player={player} />)}
         </span>

@@ -12,6 +12,7 @@ describe('starting', () => {
   it('waits for everybody who is still choosing, by name', () => {
     expect(advice(bea, { ...cal, ready: true })).toEqual({ may: false, words: 'Waiting for Bea to be ready.', without: { name: 'Bea', ids: ['bea'] } })
     expect(advice(bea, cal)).toEqual({ may: false, words: 'Waiting for Bea and Cal to be ready.' })
+    expect(advice(bea, cal, { ...bea, id: 'dot', name: 'Dot' }).words).toBe('Waiting for 3 people to be ready.')
   })
   it('lets the host go ahead without them, if that leaves a game', () => {
     expect(advice(bea).without).toBeUndefined()

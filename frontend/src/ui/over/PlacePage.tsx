@@ -22,13 +22,14 @@ export function PlacePage({ finisher, known, state, myId }: Props) {
   const mine = playerId === myId
   const shared = state.result?.places?.some((other) => other.place === place && other.playerId !== playerId)
   const first = place === 1
-  const decided = first && decidedBy(state)
+  const settled = known.includes(state.result?.places?.[0]?.playerId ?? '') // whoever shares the first place may not be known yet
+  const decided = settled && decidedBy(state)
   return (
     <div className={screen.split}>
       <Podium state={state} myId={myId} known={known} rising={playerId} />
       <div className={screen.told}>
         <p className={text.note}>{capital(ordinal(place))}{shared ? ', and not alone' : ''}, with {plural(score.total, 'point')}</p>
-        <h1 className={styles.name}>{player && <Swatch colour={player.colour} />}<span>{first ? headline(state, myId) : mine ? 'You' : score.name}</span></h1>
+        <h1 className={styles.name}>{player && <Swatch colour={player.colour} />}<span>{settled ? headline(state, myId) : mine ? 'You' : score.name}</span></h1>
         {decided && <p className={text.body}>{decided}</p>}
         <Story finisher={finisher} mine={mine} colour={player?.colour} told={Boolean(decided)} />
       </div>
