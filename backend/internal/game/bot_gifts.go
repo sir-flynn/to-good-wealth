@@ -25,7 +25,7 @@ func (g *Game) botGifts(p *Player) (Action, bool) {
 // botKeeps takes anything from somebody it has nothing against, and otherwise only the stamp it needs.
 func (g *Game) botKeeps(p *Player, gift Gift) bool {
 	aggrieved := slices.ContainsFunc(p.Grounds, func(ground Ground) bool { return ground.ByID == gift.FromID })
-	return !aggrieved || gift.Kind == giftWeekend && !g.settled() && !p.hasDream() && g.stampsShort(p) > 0
+	return !aggrieved || gift.Kind == giftWeekend && !g.settled() && !p.hasDream() && g.stampsWanted(p) > 0
 }
 
 // botAmendsTo sends something to somebody the bot has harmed: a weekend if they are short of stamps, or something for the garden.

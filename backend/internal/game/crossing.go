@@ -63,6 +63,7 @@ func (g *Game) crossOver(p *Player) {
 	p.leaveCar()
 	p.leaveHobby()
 	p.refresh()
+	g.weighDream(p)
 	g.log(p.ID, fmt.Sprintf("%s has escaped The Grind.", p.Name))
 	g.becomeKnown(p)
 	g.tell(Happening{Kind: saysArrived, PlayerID: p.ID, Amount: first})

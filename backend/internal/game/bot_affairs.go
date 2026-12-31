@@ -89,7 +89,7 @@ func (g *Game) botBigDeal(p *Player, card *Card) Action {
 	switch {
 	case !worthIt(card, fee):
 		return pass
-	case fee > 0:
+	case survey == nil && (worried || card.Approach.Fee == 0): // a look that costs nothing is always worth having
 		return Action{Type: "check"}
 	}
 	return Action{Type: "buy", Option: g.botStands(p, card, card.Cashflow*expects/100)}

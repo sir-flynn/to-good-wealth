@@ -33,6 +33,8 @@ type deeds struct {
 	saved                                int // paydays on which they paid into a pension
 	insuredHome, insuredFirm, insuredAny bool
 	kinds                                int // of thing they owned on the day they left The Grind
+
+	without bool // a bot that arrived so short of stamps that it plays on without its dream
 }
 
 // wantsCrowd says which kinds of public figure are helped by a partner who enjoys company. The others do better with a quiet one.

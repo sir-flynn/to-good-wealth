@@ -313,7 +313,7 @@ what it `adds` to every payday, the `risk` of overrunning and who it `harms`. Co
 | Overruns | 20% of the time; a business never | 50%; a business never |
 | Your name | +1 when a property or hotel is finished, four times a game at most | nothing |
 
-- **Property and hotels**: one job at a time. It is finished on the second payday after it began, and its worth goes up by five times what was added. Halfway, on the first of them, it may overrun, which costs half as much again.
+- **Property and hotels**: one job at a time. It is finished on the second payday after it began, and its worth goes up by five times what was added. On the first of them it may overrun, which costs half as much again.
   Somebody who cannot pay that has the work stopped half finished (`stopped`), until `improve` pays what is still needed (`cost`). It is then finished on the next payday, for certain, and meanwhile something else may be started.
 - **A business** grows at once. A start-up that grows is a growing company from then on, and no longer closes. It has no wait for being put right either.
 - **A snag** (`snag`) has to be mended before a thing can be made any better. It costs 0.8 of what the thing should pay each payday, never overruns, keeps the same level, and gives back everything that was lost.
@@ -628,6 +628,29 @@ In about one game in four, one player suddenly becomes famous, for making a gas 
   Made famous at round 14, that careful player wins 27% of bot games with four players and 57% with two, where 25% and 50% would be even.
   Giving it away wins about as often as selling it with two players, and 6 games in 100 more with four.
 
+## Landmarks
+Four things that the whole table can build in The Good Life, for everybody. Two are open at a time (`open`), in an order drawn as the game starts, and when one is finished the next comes up. Each has three `parts`.
+
+| Landmark | Once it is finished, for everybody |
+|---|---|
+| The Ferry | Visiting a place costs half, on the board or not. A stay in somebody else's hotel is not a visit, or its owner would be paying for the Ferry |
+| The Tram | Work on a property or a hotel is finished at the next payday and not the second. It can still overrun, and work that had already begun keeps its time |
+| The Lookout | Looking into a big deal is free. An eye for it learnt from a hobby is not used up |
+| The Workshop | Both answers to a repair that cost something cost half, and so does work that only puts something right. Doing something up, letters, problems and the card about spent VAT cost what they did |
+
+- **Buying a part**: `buildPart` with `ref`, the landmark, on your own turn in The Good Life and before rolling. It is paid for at once and whole. There is no haggling over it, no selling it and no giving it away.
+- **Five points a part**, which count towards the flag at once and are kept for good. They are in `lasting`, with the 5 for the Plain Bill, which is not a part.
+- **The price** goes by your best payday (`scale`), counted as at least £450,000: 3 of those for your first part, then 3½, 4, 4½ and 5, to the nearest £10,000. So selling up makes it no cheaper. `building` on each player has what the next would cost them today (`cost`), how many they have (`bought`) and
+  how many anybody may (`most`).
+- **Limits**: 5 parts each. After buying one you wait three rounds: from round 10 to round 13, say. `building.from` is the round in which the wait is over. On your last turn there is no wait, but only one part can be bought then.
+- There are 12 parts in all, so two players cannot build everything and six may run out.
+- Each part keeps the name and colour of whoever paid, so the parts of somebody who leaves stay built. Nobody else gets points for them.
+- **Away**: nothing is ever bought for somebody else. The wait runs on, whether or not you are there or missing turns.
+- In The Grind anybody can read about them, but not buy, and what is finished helps only once you are out.
+- When a table plays on after the end nothing more is for sale, and whatever was finished goes on working. A rematch starts with four new ones.
+- **Bots** buy a part with what is left once there is nothing better to do up, the next problem is provided for and their dream is not put off. They choose whichever landmark is nearest to being finished.
+  One that is offered a free look at a big deal always takes it.
+
 ## Court
 Four things that a player does in The Good Life harm another, and give them grounds to sue (`grounds`): cheap building work beside something of theirs (`works`), hiring
 their people (`staff`), letting a hotel run down that they then stay in (`stay`), and not paying suppliers of whom they were one (`unpaid`). Nobody can sue over anything else.
@@ -708,6 +731,7 @@ Everybody plays for points, which everybody sees from the first turn to the last
 | What you run (`kept`): what your businesses, properties and hotels pay each payday in The Good Life | 5 for each rung below | Can fall |
 | Your name (`reputation`) | 5 for each full 10 above 40, up to 30. Under 30 costs 5 | Can fall |
 | Giving the Plain Bill to everybody (`lasting`) | 5 | Kept |
+| Each part of a landmark, also in `lasting` (see Landmarks) | 5, up to 25 | Kept |
 | Coming back from a real loss (`comebacks`) | 5, or 10 after going broke | Kept |
 
 The rungs are £180k, £250k, £350k, £500k, £700k, £1m, £1.4m, £2m and £2.8m, so every second one is about twice as much. Shares, a pension and cash count for nothing, and nor do stamps, which are only for the dream.

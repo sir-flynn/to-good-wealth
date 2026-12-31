@@ -2,21 +2,45 @@
   {
     "id": "ferry",
     "name": "The Ferry",
-    "does": "Visiting a place costs half."
+    "does": "Visiting a place costs half.",
+    "parts": [
+      "the jetty",
+      "the boat",
+      "somebody who can drive a boat"
+    ],
+    "opened": "The Ferry is running. Visiting a place now costs half, and the life jackets are mostly for show."
   },
   {
     "id": "tram",
     "name": "The Tram",
-    "does": "Builders get there sooner, so what you do up is finished at your next payday."
+    "does": "Builders get there sooner, so what you do up is finished at your next payday.",
+    "parts": [
+      "the rails",
+      "the tram itself",
+      "a bell, and somebody to ring it"
+    ],
+    "opened": "The Tram is running. Builders now finish a payday sooner, having run out of reasons to be late."
   },
   {
     "id": "lookout",
     "name": "The Lookout",
-    "does": "Looking into a big deal is free."
+    "does": "Looking into a big deal is free.",
+    "parts": [
+      "the steps, all 214 of them",
+      "the tower",
+      "a telescope that takes no coins"
+    ],
+    "opened": "The Lookout is open. Looking into a big deal is now free, and you can see the damp from up there."
   },
   {
     "id": "workshop",
     "name": "The Workshop",
-    "does": "Putting right what is damaged or run down costs half."
+    "does": "Putting right what is damaged or run down costs half.",
+    "parts": [
+      "the roof",
+      "the tools",
+      "the kettle, without which nothing gets mended"
+    ],
+    "opened": "The Workshop is open. Putting right what is damaged or run down now costs half, tea included."
   }
 ]

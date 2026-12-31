@@ -22,7 +22,7 @@ func (g *Game) botPurchase(p *Player, card *Card) Action {
 	case kindSplurge:
 		worthIt = p.Cash-card.Cost >= botReserve(p)/2 && !p.hasStamp(card.Title)
 	case kindVisit:
-		worthIt = !p.hasStamp(card.Title) && (g.stampsShort(p) > 0 && !p.hasDream() || g.botSeesPlace(p, card))
+		worthIt = !p.hasStamp(card.Title) && (g.stampsWanted(p) > 0 && !p.hasDream() || g.botSeesPlace(p, card))
 	case kindGiving:
 		worthIt = g.botGives(p, card)
 	case kindCompany:
@@ -32,7 +32,7 @@ func (g *Game) botPurchase(p *Player, card *Card) Action {
 	case kindResidency:
 		worthIt = g.botResidency(p, card)
 	case kindDream:
-		worthIt = true
+		worthIt = !p.deeds.without || card.Reserve == 0
 	case kindMeeting:
 		worthIt = botMeeting(card)
 	}
@@ -54,7 +54,7 @@ func (g *Game) botGives(p *Player, card *Card) bool {
 	if p.Ring == ringInner {
 		return p.Goodwill == 0 && p.loan(bankLoanID) == nil && p.dearOwed() == 0 && p.Cash-card.Cost >= botReserve(p)
 	}
-	needed := !p.hasStamp(stampFounded) && g.stampsShort(p) > 0
+	needed := !p.hasStamp(stampFounded) && g.stampsWanted(p) > 0
 	nearlyThere := p.hasDream() || p.Cash+p.OuterIncome >= g.dreamToPay(p)
 	return needed || nearlyThere && p.Goodwill < botGoodwill && card.Cost <= g.botSpare(p)
 }
@@ -65,7 +65,9 @@ func (g *Game) stampsShort(p *Player) int {
 
 // botHorizon estimates how many more paydays the bot will see before it can buy its dream.
 func (g *Game) botHorizon(p *Player) int {
-	const paydaysPerStamp = 3
+	if p.deeds.without && !p.hasDream() {
+		return botLooksAhead
+	}
 	saving := max(0, g.dreamToPay(p)-p.Cash) / max(1, p.OuterIncome)
-	return max(saving, g.stampsShort(p)*paydaysPerStamp)
+	return max(saving, g.stampsShort(p)*botPaydaysAStamp)
 }
