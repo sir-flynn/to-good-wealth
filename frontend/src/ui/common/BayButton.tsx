@@ -13,7 +13,6 @@ export function BayButton() {
     <button
       type="button"
       className={styles.button}
-      aria-pressed={wide}
       onClick={() => {
         audio.play('ui-click')
         lookWide(!wide)

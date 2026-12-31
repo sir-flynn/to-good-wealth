@@ -1,5 +1,5 @@
 import { BufferAttribute, BufferGeometry, MeshStandardMaterial } from 'three'
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import type { SculptureId } from './load/loadDream'
 import { edgeAt, reachAt, seedOf } from './shore/shoreline'
 import { halfBeam, HULL, LENGTH } from './yachtHull'
@@ -48,6 +48,7 @@ export function HighlightRing({ sculpture }: { sculpture: SculptureId }) {
       return [Math.sin(turn) * out, Math.cos(turn) * out]
     }), 0.12, 0.025, 0.02)
   }, [sculpture])
+  useEffect(() => () => geometry.dispose(), [geometry])
   return <mesh geometry={geometry} material={material} />
 }
 
