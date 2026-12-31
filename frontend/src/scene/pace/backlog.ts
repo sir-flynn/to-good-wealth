@@ -1,5 +1,5 @@
 /** Pictures the graphics card may still be drawing when another is asked for. */
-const MOST = 2
+const MOST = 3
 /** A fence this old has been forgotten, as when the card has given up. */
 const FORGOTTEN_MS = 400
 
