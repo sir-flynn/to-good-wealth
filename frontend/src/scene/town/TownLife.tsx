@@ -64,11 +64,11 @@ export function TownLife() {
   const near = useRef<{ playerId: string; end(): void } | null>(null)
 
   const around = (): Circumstances => {
-    const { state, myId } = useGame.getState()
+    const { state, myId, status } = useGame.getState()
     const moving = useBoard.getState().moving.length > 0 || performance.now() < latest.current.movingUntil()
     const looksAt = director.visit?.subject.kind ?? 'town'
     const away = looksAt === 'place' || (loan.lent && !flight.isOut)
-    return { state, myId, moving, busy: isBusy(), answered: cards.isAnswered(state), camera: away ? 'away' : looksAt === 'town' ? 'free' : 'taken', now: Date.now() }
+    return { state, myId, moving, cutOff: status !== 'open', busy: isBusy(), answered: cards.isAnswered(state), camera: away ? 'away' : looksAt === 'town' ? 'free' : 'taken', now: Date.now() }
   }
 
   useEffect(() => { Object.assign(flight.room, { width, height, insets: insetsForTown(insetsFor('game', layout, width, height, false, covered), layout, asked) }) }, [flight, width, height, layout, covered, asked])

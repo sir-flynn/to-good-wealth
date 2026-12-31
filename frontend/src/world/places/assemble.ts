@@ -63,4 +63,3 @@ export function assemble(model: Model, finishes: Finishes, turn: number) {
     },
   }
 }
-export type Assembled = ReturnType<typeof assemble>

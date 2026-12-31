@@ -222,7 +222,7 @@ export function World({ screen }: { screen: Screen }) {
     meetGlobe()
     const now = trip.current
     if (!now) return
-    if (boardGlobe.parts !== now.parts) return finish() // the globe itself has gone, as when somebody asks for less movement
+    if (boardGlobe.parts !== now.parts) return finish() // the globe itself has gone, as when the graphics card gives up
     tell(!now.journey || now.journey.moving)
     if (!now.journey) {
       if (now.ended) finish()

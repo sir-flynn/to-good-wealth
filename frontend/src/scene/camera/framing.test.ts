@@ -10,7 +10,7 @@ import { AQUALOT, DREAM_PLOTS, GLOBE, HOUSE_POSITION, HOUSE_SCALE, type Plot, PL
 import { AT_SEA } from '../seats'
 import { ringCount } from '../spaces'
 import { aqualotView, closeView, cramped, defaultView, dreamView, FOV, frame, type Insets, NO_INSETS, type View, viewDirection, wideView } from './framing'
-import { insetsFor, insetsForBay, insetsForClose, type Screen, tooThinForLabels } from './insets'
+import { insetsFor, insetsForBay, insetsForClose, insetsForTown, type Screen, tooThinForLabels } from './insets'
 
 const CASES: [string, number, number, Insets][] = [
   ['laptop', 1440, 900, { ...NO_INSETS, right: 340, top: 64 }],
@@ -277,4 +277,12 @@ it.each([[390, 844, 520, 120], [390, 844, 560, 220], [390, 664, 460, 200]])('kee
   expect(insets.top).toBeCloseTo(Math.min(lines, height * 0.8 - covered))
   expect(insets.top).toBeGreaterThan(insetsFor('game', 'portrait', width, height, false, covered).top)
   expect(framed(closeView(defaultView(width, height, insets), tileOf('outer', 9).position), width, height, insets)).toBeGreaterThan(0.6)
+})
+
+it('has a town above the sheet for somebody who may be reading it, and lower down for somebody who asked and has it folded', () => {
+  const insets = insetsFor('game', 'portrait', 390, 844, false, 520)
+  expect(insetsForTown(insets, 'portrait', false)).toMatchObject({ top: 160, bottom: 520 })
+  expect(insetsForTown(insets, 'portrait', true)).toMatchObject({ top: 160, bottom: 200 })
+  const sideways = insetsFor('game', 'landscape', 844, 390, false, 340)
+  for (const asked of [true, false]) expect(insetsForTown(sideways, 'landscape', asked)).toEqual(sideways)
 })

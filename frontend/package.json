@@ -14,6 +14,7 @@
     "stage": "node tools/stage.mjs",
     "budget": "node tools/budget.mjs",
     "measure": "node tools/measure.mjs",
+    "towns:table": "node tools/towns/table.mjs",
     "towns:engines": "node tools/towns/engines.mjs",
     "world": "node tools/world/fetch.mjs",
     "world:guard": "node tools/world/guard.mjs",
