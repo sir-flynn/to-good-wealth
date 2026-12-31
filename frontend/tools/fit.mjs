@@ -17,6 +17,7 @@ for (let game = 1; ; game++) {
   await page.getByLabel('Your name').fill('Ada')
   await button(ada, 'Create a game').click()
   await until(() => ada.state?.phase === 'lobby', 'lobby')
+  await page.getByRole('tab', { name: 'Your dream' }).click()
   await page.getByRole('radio', { name: 'Invisible House' }).click({ force: true })
   await until(() => ada.state.players[0].dreamId === 'invisible-house', 'the dream')
   await button(ada, 'Add a bot').click()
