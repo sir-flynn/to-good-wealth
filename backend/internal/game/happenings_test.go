@@ -8,12 +8,19 @@ import (
 // latest is the last thing the board was told, without its number.
 func latest(t *testing.T, g *Game) Happening {
 	t.Helper()
-	if len(g.state.Happenings) == 0 {
+	all := besidesQuarters(g)
+	if len(all) == 0 {
 		t.Fatal("the board has been told nothing")
 	}
-	h := g.state.Happenings[len(g.state.Happenings)-1]
+	h := all[len(all)-1]
 	h.Seq = 0
 	return h
+}
+
+// besidesQuarters is what the board was told, without who runs which quarter now. That may follow anything that changes what somebody's things
+// pay, and quarters_test.go sees to it.
+func besidesQuarters(g *Game) []Happening {
+	return slices.DeleteFunc(slices.Clone(g.state.Happenings), func(h Happening) bool { return h.Kind == saysQuarterTaken })
 }
 
 // lastOf finds the latest of one kind, for something that more was told after.

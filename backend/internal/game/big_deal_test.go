@@ -47,6 +47,7 @@ func TestASoundBigDeal(t *testing.T) {
 	equal(t, "payday", p.OuterIncome, 180_000)
 	equal(t, "nothing wrong", card.Snag+p.Holdings[0].Snag, "")
 	equal(t, "told", latest(t, g).Kind, saysDealBought)
+	equal(t, "and then who runs where it stands", lastOf(t, g, saysQuarterTaken).PlayerID, p.ID)
 	refused(t, g.Apply(p.ID, Action{Type: "check"}))
 	refused(t, g.Apply(p.ID, Action{Type: "buy"}))
 	do(t, g, p, Action{Type: "done"})

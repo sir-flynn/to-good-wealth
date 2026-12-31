@@ -25,7 +25,7 @@ func (g *Game) botAffairs(p *Player, card *Card) (Action, bool) {
 	case card.Sayso:
 		return g.botBigDeal(p, card), true
 	case card.Kind == kindCompany:
-		if g.mayAccept(p, card, 0) == nil && (card.Effect == effectFloat || g.paysBack(p, card.Cost, card.Cashflow) || g.worthPoints(p, card.Cost, card.Cashflow)) {
+		if g.mayAccept(p, card, 0) == nil && (card.Effect == effectFloat || g.paysBack(p, card.Cost, card.Cashflow) || g.worthPoints(p, card.Cost, card.Cashflow, p.quarterWith(card.HoldingID))) {
 			return Action{Type: "buy"}, true
 		}
 		return Action{Type: "done"}, true
@@ -69,7 +69,8 @@ func (g *Game) botBigDeal(p *Player, card *Card) Action {
 		expects = expectsSurveyed // which is what it would think after a good one
 	}
 	worthIt := func(c *Card, fee int) bool {
-		return g.paysBack(p, c.Cost+fee, c.Cashflow*expects/100) || g.worthPoints(p, c.Cost+fee, c.Cashflow*expects/100)
+		adds := c.Cashflow * expects / 100
+		return g.paysBack(p, c.Cost+fee, adds) || g.worthPoints(p, c.Cost+fee, adds, c.standsIn(g.botStands(p, c, adds)))
 	}
 	fee := 0
 	if worried && survey == nil {
@@ -91,7 +92,7 @@ func (g *Game) botBigDeal(p *Player, card *Card) Action {
 	case fee > 0:
 		return Action{Type: "check"}
 	}
-	return Action{Type: "buy"}
+	return Action{Type: "buy", Option: g.botStands(p, card, card.Cashflow*expects/100)}
 }
 
 // botCasino plays small and goes home. A provocateur usually has a bet or two, and the rest seldom do. No bot goes there to win a dream.

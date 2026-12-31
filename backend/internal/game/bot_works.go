@@ -1,7 +1,8 @@
 package game
 
 // botWorks does something up or makes a business grow, if that will have paid for itself in time to matter. It takes whatever brings
-// in the most over what it costs, or else something that is worth it for the points. In the last lap only points count.
+// in the most over what it costs, with what winning a quarter is worth to it, or else something that is worth it for the points. In the last
+// lap only points count.
 func (g *Game) botWorks(p *Player) (Action, bool) {
 	if p.Ring != ringOuter {
 		return Action{}, false
@@ -36,7 +37,10 @@ func (g *Game) botWorks(p *Player) (Action, bool) {
 		}
 		cost := way.Cost + way.Cost*overrunExtra/100*way.Risk/100
 		gain := way.Adds*(left-wait) - cost
-		if gain <= 0 && g.worthPoints(p, way.Cost, way.Adds) {
+		if !p.unaware && g.wouldWin(p, h.Quarter, way.Adds) {
+			gain += quarterPoints / rungPoints * p.Scale * botRungPaydays // or it would do whatever earns a little more first
+		}
+		if gain <= 0 && g.worthPoints(p, way.Cost, way.Adds, h.Quarter) {
 			gain = 1
 		}
 		if gain > most {
@@ -89,8 +93,8 @@ func (g *Game) botMend(p *Player) Action {
 	}
 	cost := card.Repair.Costs[option]
 	has := p.empireToCome()
-	savesRung := g.lastLap() && rungsAt(has-loses) < rungsAt(has)
-	if cost > g.botSpare(p) || g.putsOffDream(p, cost) || loses*g.paydaysLeft(p) <= cost && !savesRung {
+	savesPoints := g.lastLap() && (rungsAt(has-loses) < rungsAt(has) || g.wouldLose(p, h.Quarter, loses))
+	if cost > g.botSpare(p) || g.putsOffDream(p, cost) || loses*g.paydaysLeft(p) <= cost && !savesPoints {
 		option = mendLeave
 	}
 	return Action{Type: "answer", Option: option}

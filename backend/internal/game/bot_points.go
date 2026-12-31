@@ -7,7 +7,7 @@ import (
 
 const (
 	botRungPaydays = 1  // the most of its best paydays that a bot gives for five points, before the last lap
-	botPlansFor    = 14 // things at most that a bot weighs up together on its last turn. Few ever own as many
+	botPlansFor    = 10 // jobs at most that a bot weighs up together on its last turn, besides a part of a landmark. Few ever own as many
 )
 
 // climbed is how far up the ladder an empire that pays this much has come, in hundredths of a rung.
@@ -26,34 +26,46 @@ func climbed(pays int) int {
 func (p *Player) empireToCome() int {
 	pays := p.empire()
 	for _, h := range p.Holdings {
-		if h.Works != nil && !h.Works.Stopped {
-			pays += h.Works.adds
-		}
+		pays += h.toCome() - h.Cashflow
 	}
 	return pays
 }
 
+// toCome is what something pays each payday, with work that has been paid for and has not stopped.
+func (h *Holding) toCome() int {
+	if h.Works != nil && !h.Works.Stopped {
+		return h.Cashflow + h.Works.adds
+	}
+	return h.Cashflow
+}
+
 // worthPoints reports whether a bot would buy something for the points it brings, whatever it earns. Before the last lap part of the way
-// to a rung counts too. In the last lap only a whole one does, and money is good for nothing else.
-func (g *Game) worthPoints(p *Player, cost, adds int) bool {
+// to a rung counts too. In the last lap only a whole one does, and money is good for nothing else. Winning the quarter it stands in is worth
+// two rungs at any time, although nobody has those points until the end.
+func (g *Game) worthPoints(p *Player, cost, adds, quarter int) bool {
 	if p.unaware || p.Ring != ringOuter || cost > g.botSpare(p) || g.putsOffDream(p, cost) {
 		return false
 	}
-	has := p.empireToCome()
-	if g.lastLap() {
-		return rungsAt(has+adds) > rungsAt(has)
+	has, wins := p.empireToCome(), 0
+	if g.wouldWin(p, quarter, adds) {
+		wins = quarterPoints / rungPoints
 	}
-	return cost*100 <= (climbed(has+adds)-climbed(has))*p.Scale*botRungPaydays
+	if g.lastLap() {
+		return wins > 0 || rungsAt(has+adds) > rungsAt(has)
+	}
+	return cost*100 <= (climbed(has+adds)-climbed(has)+wins*100)*p.Scale*botRungPaydays
 }
 
-// job is one thing that could go up a level today.
+// job is one thing that could go up a level today, or a part of a landmark.
 type job struct {
 	action     Action
 	cost, adds int
+	quarter    int // where it adds that
+	points     int // for the thing itself, whatever it adds
 }
 
-// lastJobs is what a bot does before it rolls for the last time: whatever climbs the most rungs for the cash it has, and of those the
-// cheapest. Several small things may make a rung together that none makes alone.
+// lastJobs is what a bot does before it rolls for the last time: whatever brings the most points for the cash it has, from rungs, quarters and
+// one part of a landmark, and of those the cheapest. Several small things may win together what none wins alone.
 func (g *Game) lastJobs(p *Player) []job {
 	var open []job
 	for i := range p.Holdings {
@@ -63,22 +75,47 @@ func (g *Game) lastJobs(p *Player) []job {
 			continue
 		}
 		option := len(ways) - 1 // the cheapest, which adds as much as any
-		open = append(open, job{Action{Type: "improve", HoldingID: h.ID, Option: option}, ways[option].Cost, ways[option].Adds})
+		open = append(open, job{action: Action{Type: "improve", HoldingID: h.ID, Option: option}, cost: ways[option].Cost, adds: ways[option].Adds, quarter: h.Quarter})
 	}
 	slices.SortStableFunc(open, func(a, b job) int { return cmp.Compare(b.adds*a.cost, a.adds*b.cost) })
-	return cheapestClimb(open[:min(len(open), botPlansFor)], p.empireToCome(), g.botSpare(p))
+	open = open[:min(len(open), botPlansFor)]
+	if a, cost, ok := g.partInPlan(p); ok {
+		open = append(open, job{action: a, cost: cost, points: partPoints})
+	}
+	var needs quarterNeeds
+	for q := range needs {
+		needs[q] = g.needsToWin(p, q+1)
+	}
+	return cheapestClimb(open, p.empireToCome(), g.botSpare(p), needs)
 }
 
-func cheapestClimb(open []job, has, cash int) []job {
-	best, most, least := 0, rungsAt(has), 0
+// quarterNeeds is how much more somebody's things in each quarter would have to pay for them to run it, or nothing where they do.
+type quarterNeeds [quarterCount]int
+
+// won is how many quarters more they would run with this much added in each.
+func (needs quarterNeeds) won(adds [quarterCount]int) int {
+	n := 0
+	for q, need := range needs {
+		if need > 0 && adds[q] >= need {
+			n++
+		}
+	}
+	return n
+}
+
+func cheapestClimb(open []job, has, cash int, needs quarterNeeds) []job {
+	best, most, least := 0, rungsAt(has)*rungPoints, 0
 	for set := 1; set < 1<<len(open); set++ {
-		cost, pays := 0, has
+		cost, pays, points, adds := 0, has, 0, [quarterCount]int{}
 		for i, j := range open {
 			if set&(1<<i) != 0 {
-				cost, pays = cost+j.cost, pays+j.adds
+				cost, pays, points = cost+j.cost, pays+j.adds, points+j.points
+				if j.quarter > 0 {
+					adds[j.quarter-1] += j.adds
+				}
 			}
 		}
-		if n := rungsAt(pays); cost <= cash && (n > most || n == most && best != 0 && cost < least) {
+		if n := rungsAt(pays)*rungPoints + needs.won(adds)*quarterPoints + points; cost <= cash && (n > most || n == most && best != 0 && cost < least) {
 			best, most, least = set, n, cost
 		}
 	}

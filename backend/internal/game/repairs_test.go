@@ -65,7 +65,7 @@ func TestMending(t *testing.T) {
 			equal(t, "run down", flat.RunDown, tc.result == mendingWorse)
 			equal(t, "name", better(p), tc.thoughtWell)
 			if tc.says == "" {
-				equal(t, "nothing new to show", len(g.state.Happenings), 0)
+				equal(t, "nothing new to show", len(besidesQuarters(g)), 0)
 			} else {
 				told(t, g, Happening{Kind: tc.says, PlayerID: p.ID, HoldingID: flat.ID, Plot: at(0), Class: "flat", Shot: shotFree})
 			}

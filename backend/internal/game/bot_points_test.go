@@ -16,7 +16,7 @@ func TestTheCheapestWayToTheMostRungs(t *testing.T) {
 		{100_000, 100, 0, 0},     // and one alone does not
 		{170_000, 100, 1, 50},
 	} {
-		plan := cheapestClimb(jobs, tc.has, tc.cash)
+		plan := cheapestClimb(jobs, tc.has, tc.cash, quarterNeeds{})
 		cost := 0
 		for _, j := range plan {
 			cost += j.cost
@@ -31,15 +31,15 @@ func TestABotBuysPoints(t *testing.T) {
 	winDream(g, p)
 	p.Scale, p.Next = 200_000, nil
 	ownsOne(p, 200_000) // two sevenths of the way to the next rung, 50,000 away
-	equal(t, "a payday for a rung", g.worthPoints(p, 200_000, 70_000), true)
-	equal(t, "not two", g.worthPoints(p, 400_000, 70_000), false)
-	equal(t, "part of a rung for part of the price", g.worthPoints(p, 70_000, 25_000), true)
-	equal(t, "nothing it cannot pay for", g.worthPoints(p, p.Cash+1, 9_000_000), false)
+	equal(t, "a payday for a rung", g.worthPoints(p, 200_000, 70_000, 0), true)
+	equal(t, "not two", g.worthPoints(p, 400_000, 70_000, 0), false)
+	equal(t, "part of a rung for part of the price", g.worthPoints(p, 70_000, 25_000, 0), true)
+	equal(t, "nothing it cannot pay for", g.worthPoints(p, p.Cash+1, 9_000_000, 0), false)
 	g.state.Closing = &Closing{Left: 1}
-	equal(t, "only whole rungs at the end", g.worthPoints(p, 1_000, 25_000), false)
-	equal(t, "at any price", g.worthPoints(p, p.Cash, 50_000), true)
+	equal(t, "only whole rungs at the end", g.worthPoints(p, 1_000, 25_000, 0), false)
+	equal(t, "at any price", g.worthPoints(p, p.Cash, 50_000, 0), true)
 	p.unaware = true
-	equal(t, "unless it does not know", g.worthPoints(p, 1_000, 50_000), false)
+	equal(t, "unless it does not know", g.worthPoints(p, 1_000, 50_000, 0), false)
 }
 
 func TestABotOnItsLastTurnKeepsWhatItsDreamCosts(t *testing.T) {
