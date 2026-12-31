@@ -16,7 +16,7 @@ import { SeeWhere } from './SeeWhere'
 import { goHome } from './setOff'
 import { type Still, STILLS } from './stills'
 import { type Offer, show, useJourneys, useShortStay } from './useJourneys'
-import { type Needed, useNeeded } from './useNeeded'
+import { useNeeded } from './useNeeded'
 import { useDoor, useWay } from './useWay'
 import { wordsAt } from './words'
 import styles from './WorldPanels.module.css'
@@ -36,20 +36,19 @@ export function WorldPanels({ playing }: { playing: boolean }) {
   const away = useAway()
   const way = useWay()
   const door = useDoor()
-  const needed = useNeeded()
+  useNeeded()
   const offer = useJourneys(way)
   useFocusBack(away.place !== null || away.still !== null)
-  useEffect(() => { if (needed) useAway.setState({ still: null }) }, [needed])
+  useEffect(() => { if (away.needed) useAway.setState({ still: null }) }, [away.needed])
   useEffect(() => () => useAway.setState({ still: null }), [playing]) // it belongs to the game it was shown in, and not to the results
-  return <Panels {...away} playing={playing} way={way} door={door} needed={needed} offer={offer} />
+  return <Panels {...away} playing={playing} way={way} door={door} offer={offer} />
 }
 
-interface PanelsProps extends Pick<Away, 'destinations' | 'globe' | 'choosing' | 'place' | 'stage' | 'waiting' | 'problem' | 'still'> {
+interface PanelsProps extends Pick<Away, 'destinations' | 'globe' | 'choosing' | 'place' | 'stage' | 'waiting' | 'problem' | 'still' | 'needed'> {
   playing: boolean
   way: Way
   /** There is something behind the globe for whoever presses it. */
   door: boolean
-  needed: Needed
   offer: Offer | null
 }
 

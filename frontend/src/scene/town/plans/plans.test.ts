@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { CHARACTERS } from '../describe'
+import { CHARACTERS, PLANS } from '../describe'
 import { inside, type Spot } from '../kit/sums'
 import { ON_LINE, ON_PLOT } from '../works'
 import { RANKS } from '../weights'
 import { readPlan, type PlanFile } from './file'
-import { planFor, planNamed, plansOf } from './index'
+import { DEALT, planFor, planName, planNamed, plansOf } from './index'
 import type { Lot, Plan } from './plan'
 
 const files = import.meta.glob<PlanFile>('./*-*.json', { eager: true, import: 'default' })
@@ -32,8 +32,39 @@ it('has two plans for each of the six kinds of town', () => {
 })
 
 it('finds a plan for each number a town may have, and the same one every time', async () => {
-  for (const character of CHARACTERS) for (let plan = 0; plan < 16; plan++) expect((await planFor({ character, plan })).character).toBe(character)
-  expect(await planFor({ character: 'hill', plan: 3 })).toBe(await planNamed('hill-2'))
+  for (const character of CHARACTERS) for (let plan = 0; plan < 16; plan++) expect((await planFor({ character, plan }, DEALT)).character).toBe(character)
+  expect(await planFor({ character: 'hill', plan: 3 }, DEALT)).toBe(await planNamed('hill-2'))
+})
+
+it('leaves every town of a running game on its plan when plans are added', () => {
+  for (const character of CHARACTERS) {
+    const now = plansOf(character)
+    const files = (count: number) => Array.from({ length: count }, (_, i) => `./${character}-${i + 1}.json`)
+    for (const later of [3, 5, 12]) {
+      const then = plansOf(character, files(later).reverse())
+      expect(then.slice(0, now.length), 'a new plan has the next number').toEqual(now)
+      for (let plan = 0; plan < PLANS; plan++) {
+        expect(planName({ character, plan }, DEALT, then)).toBe(planName({ character, plan }, DEALT, now))
+        expect(planName({ character, plan }, undefined, then), 'a game that kept no number').toBe(`${character}-${(plan % 2) + 1}`)
+      }
+      expect(new Set(Array.from({ length: PLANS }, (_, plan) => planName({ character, plan }, later, then))).size, 'a new game has them all').toBe(later)
+    }
+  }
+})
+
+it('takes what is not a number of plans for a game that kept none', async () => {
+  for (const kept of [0, null, undefined, NaN, -2, 1.5, Infinity]) expect(planName({ character: 'hill', plan: 3 }, kept), String(kept)).toBe('hill-2')
+  expect((await planFor({ character: 'hill', plan: 3 }, 0)).character).toBe('hill')
+})
+
+it('says so when the game deals from more plans than this page has, and shows no other town instead', async () => {
+  const more = plansOf('hill').length + 1
+  expect(() => planName({ character: 'hill', plan: 0 }, more)).toThrow(`from ${more} plans`)
+  await expect(planFor({ character: 'hill', plan: 0 }, more)).rejects.toThrow('this page has')
+})
+
+it('deals from plans that every kind of town has', () => {
+  for (const character of CHARACTERS) expect(plansOf(character).length).toBeGreaterThanOrEqual(DEALT)
 })
 
 describe.each(plans)('%s', (name, plan) => {

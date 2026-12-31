@@ -1,7 +1,11 @@
 import { create } from 'zustand'
 import type { Destination, Stage } from '../../world'
 import type { Credit } from '../../world/maps/catalogue'
+import { director } from '../camera/director'
 import type { Still } from './stills'
+
+/** `table`: it waits on this player, or soon moves on without them. `cut off`: the connection has gone, so their turn could come without their knowing. */
+export type Needed = 'table' | 'cut off' | null
 
 export interface Away {
   /** The places that can be visited just now. None until the finer globe stands. */
@@ -32,15 +36,23 @@ export interface Away {
   slowly: boolean
   /** The graphics card has given up, so there are no more journeys. */
   lost: boolean
+  /** Why this player has to be at the table, so that nobody sets off who is wanted there. */
+  needed: Needed
 }
 
 /** Whether this player's picture is away from the board. The game goes on without it, and nobody else is told. */
 export const useAway = create<Away>()(() => ({
   destinations: [], globe: [], choosing: false, place: null, stage: null, waiting: false, problem: null,
-  coming: null, ready: null, folded: false, itself: false, quick: false, still: null, slowly: false, lost: false,
+  coming: null, ready: null, folded: false, itself: false, quick: false, still: null, slowly: false, lost: false, needed: null,
 }))
 
 /** How it is at the board, for whenever a journey ends or could not begin. */
 export const AT_HOME = { place: null, stage: null, waiting: false, folded: false, itself: false, quick: false } as const
+
+/** Whether this player is needed, for the camera and the page alike. */
+export function heed(needed: Needed) {
+  if (useAway.getState().needed !== needed) useAway.setState({ needed })
+  director.setNeeded(needed !== null)
+}
 
 export const choose = (choosing: boolean) => useAway.setState({ choosing, problem: null })

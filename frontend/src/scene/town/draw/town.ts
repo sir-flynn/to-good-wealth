@@ -32,7 +32,7 @@ export interface DrawnTown { mesh: Welded; heights: Sheet; paints: Sheet; triang
 /**
  * The bags a town is made of: its land, what everybody shares, its twelve blocks in order, and then the neighbours on each of those twelve.
  * Buying something changes its own block's two bags. When that gives the town a new rank, the shared bag and the neighbours change too, but
- * no other block: nothing that anybody owns ever moves because of something else.
+ * no other block. On a block with two things each has a place of its own, and only a good deal makes room for the other: see shares.ts.
  */
 export function bagsOf(town: Town, plan: Plan, colour: string, { least, step }: Pick<Detail, 'least' | 'step'>) {
   const style = townStyle(town)

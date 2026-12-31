@@ -8,7 +8,8 @@ const upright = () => matchMedia('(orientation: portrait)').matches
 
 /** Sends this player on a journey. `itself`: nobody asked for it, so it gives way to nearly everything. */
 export async function setOff(placeId: string, itself = false) {
-  if (useAway.getState().folded) return
+  const { folded, needed } = useAway.getState()
+  if (folded || needed) return
   useAway.setState({ folded: true, itself, quick: false, choosing: false, coming: null, problem: null })
   if (upright()) await new Promise(resolve => setTimeout(resolve, FOLDS_MS))
   if (!itself || !director.busy) {

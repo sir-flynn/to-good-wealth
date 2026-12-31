@@ -2,7 +2,7 @@ import type { SpriteMaterial } from 'three'
 import { expect, it } from 'vitest'
 import { createHalo, HALO, haloAt, haloFall } from './halo'
 
-// The owner loves this light. These are the strengths he approved, at the distances the mock-up was measured from.
+// The strengths of the approved mock-up, at the distances the mock-up was measured from.
 it.each([[3185, 0.62], [1950, 0.62], [1732, 0.5845], [1097, 0.2466], [694, 0.0439], [450, 0], [440, 0], [0, 0]])('shines from %i m as it was approved', (metres, strength) => {
   expect(haloAt(metres)).toBeCloseTo(strength, 3)
 })

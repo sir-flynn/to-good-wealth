@@ -13,6 +13,7 @@ import { drawNeighbours } from './neighbours'
 import { FAR, NEAR, type Level } from './detail'
 import { inside } from '../kit/sums'
 import { streetEnds } from './civic'
+import { sharesOf } from './shares'
 import { bagsOf, drawTown } from './town'
 import { bytesOf } from './weld'
 
@@ -102,6 +103,38 @@ describe('when somebody buys or sells something', () => {
         const [before, after] = [feet(was.neighbours[plot]), feet(is.neighbours[plot])]
         expect([...before].filter((foot) => !after.has(foot)), `${name}, block ${plot}`).toEqual([])
       })
+    }
+  }, 60_000)
+
+  /** One card of each deal, at the front of a block or in the second dozen. */
+  const CARDS = { small: 'Studio flat', big: 'Seaside guest house', good: 'Forty flats in an old mill' }
+  const DEALS = Object.keys(CARDS) as (keyof typeof CARDS)[]
+  it('keeps two things on a block where each would be without the other, but for a good one, which makes room', () => {
+    for (const [character, name] of names) for (const [at, lot] of plans.get(name)!.blocks.entries()) for (const one of DEALS) for (const two of DEALS) {
+      const [front, far] = [holding(at, CARDS[one]), holding(at + 12, CARDS[two])]
+      const shares = (...holdings: PublicHolding[]) => sharesOf(describeTown(8, character, { goodLife: false, children: 0, stakes: [], holdings }).blocks[at], lot)
+      const [a] = shares(front).owned
+      const [b] = shares(far).owned
+      const { owned: [p, q], kept } = shares(far, front)
+      const what = `${name}, block ${at}, ${one} and ${two}`
+      if (one !== 'good') expect(p, what).toEqual(a)
+      if (two !== 'good') expect(q, what).toEqual(b)
+      for (const each of [p, q]) {
+        expect(each.x1 - each.x0, what).toBeGreaterThanOrEqual(5 - 1e-9)
+        expect(Math.max(-each.x0, each.x1), what).toBeLessThanOrEqual(lot.wide / 2 + 1e-9)
+      }
+      expect(Math.min(p.x1, q.x1) - Math.max(p.x0, q.x0), 'neither stands on the other').toBeLessThan(1e-9)
+      const filled = [p, q, ...(kept ? [kept] : [])].reduce((sum, { x0, x1 }) => sum + x1 - x0, 0)
+      expect(filled, 'no ground is forgotten').toBeCloseTo(lot.wide, 6)
+    }
+  })
+
+  it('leaves the walls of the one where they stood when the other is bought or sold', () => {
+    for (const [character, name] of names) for (const [one, two] of [['small', 'small'], ['small', 'big'], ['big', 'small'], ['big', 'big'], ['small', 'good'], ['good', 'small']] as const) {
+      const [front, far] = [holding(4, CARDS[one]), holding(16, CARDS[two])]
+      const [alone, last, both] = [[front], [far], [front, far]].map((had) => feet(draw(name, character, had).owned[4]))
+      if (one !== 'good') expect([...alone].filter((foot) => !both.has(foot)), `${name}, ${one} before ${two}`).toEqual([])
+      if (two !== 'good') expect([...last].filter((foot) => !both.has(foot)), `${name}, ${two} after ${one}`).toEqual([])
     }
   }, 60_000)
 

@@ -19,6 +19,8 @@ import { onFront, sharesOf, type Stretch } from './shares'
 const RISE: Record<Rank, number> = { hamlet: 0, town: 0, city: 1, metropolis: 2 }
 /** How deep the houses along the front are, and those down the far side. */
 const [FRONT, WING] = [6, 3.4]
+/** Metres of front: less than this has no house on it. */
+const LEAST_HOUSE = 2.6
 /** Room in the back row for a gate and a tree. */
 const GATE = 1.7
 
@@ -32,7 +34,7 @@ const housesIn = ({ x0, x1 }: Stretch, { front }: Style) => Math.max(1, Math.rou
  * is there already keeps its place, its width and its walls when the next arrives. It may gain storeys, and no more than that.
  */
 function row(bag: Bag, { x0, x1, style, colour, look, deep, foot, floors, party, shops, bend = { wide: 99, bow: 0 }, only }: Row) {
-  if (x1 - x0 < 2.6) return
+  if (x1 - x0 < LEAST_HOUSE) return
   const n = housesIn({ x0, x1 }, style)
   const wide = (x1 - x0) / n
   let last = ''
@@ -67,7 +69,8 @@ export function drawNeighbours(bag: Bag, block: Block, { lot, style, colour, ran
       const floors = Math.min(most, usual + (full >= 4 ? 1 : 0) + (full >= 6 ? 1 : 0))
       const next = side > 0 ? 0 : housesIn(kept, style) - 1
       const end = empty ? -deep : -deep + back
-      if (full < 2) bag.at(0, 0, -bow, 0, () => {
+      if (kept.x1 - kept.x0 < LEAST_HOUSE) garden(bag, { x0: kept.x0 + 0.1, x1: kept.x1 - 0.1, z0: end + 0.2, z1: -bow - 0.2, r: own('garden'), style }, { open: true })
+      else if (full < 2) bag.at(0, 0, -bow, 0, () => {
         const patch = { x0: kept.x0 + 0.2, x1: kept.x1 - 0.2, z0: end + 0.2, z1: -0.2, r: own('garden'), style }
         if (block.look % 4 < 2) GROUNDS.orchard(bag, patch)
         else garden(bag, patch)

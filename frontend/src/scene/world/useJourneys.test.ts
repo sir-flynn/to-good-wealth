@@ -220,14 +220,14 @@ describe('a lost connection', () => {
     needed.render({})
     const journey = director.ask({ kind: 'place', placeId: 'inn' }, 'asked')
     useAway.setState({ folded: true })
-    expect([director.visit, needed.now()]).toEqual([journey, null])
+    expect([director.visit, useAway.getState().needed]).toEqual([journey, null])
     useGame.setState({ status: 'reconnecting' })
-    expect([director.visit, needed.render({}), useAway.getState().quick]).toEqual([null, 'cut off', false]) // home already, so there is nothing to hurry
+    expect([director.visit, useAway.getState().needed, useAway.getState().quick]).toEqual([null, 'cut off', false]) // home already, so there is nothing to hurry
     const early = director.ask({ kind: 'place', placeId: 'inn' }, 'asked')
     expect(director.visit).toBeNull()
     early.end()
     useGame.setState({ status: 'open' })
-    expect(needed.render({})).toBeNull()
+    expect(useAway.getState().needed).toBeNull()
     needed.unmount()
   })
 })
