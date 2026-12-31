@@ -1,6 +1,6 @@
 # giving: a speech when somebody gives
 
-**Not finished yet:** Check is still running on the last commit of code, `489fc88`.
+**Not finished yet:** Check is still running after joining the latest `life/empire`.
 
 Branch `claude/giving`, from `origin/life/empire`. Page only.
 
