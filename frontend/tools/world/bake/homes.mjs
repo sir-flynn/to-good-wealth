@@ -5,6 +5,9 @@ import { fromEarth } from '../../../src/world/maps/where.ts'
 /** Nothing is drawn or told within this many metres of a private home, neither its own outline nor its neighbours'. */
 export const HUSH = 500
 
+/** Whether a place is a private home about which nothing is drawn. One on an estate that is drawn with care, see estates.mjs, stands on an invented plot. */
+export const isBare = ({ home, estate }) => Boolean(home && !estate)
+
 /** Whether a spot is inside a closed outline. */
 export function inside(ring, x, z) {
   let odd = false
@@ -15,7 +18,7 @@ export function inside(ring, x, z) {
 }
 
 /** Metres from a spot to the nearest part of a line, between its corners too. `from` is where in the list its points begin. */
-function metresTo(line, x, z, from = 0) {
+export function metresTo(line, x, z, from = 0) {
   let least = Math.hypot(line[from] - x, line[from + 1] - z)
   for (let i = from + 2; i < line.length; i += 2) {
     const [ax, az, bx, bz] = line.slice(i - 2, i + 2)

@@ -1,6 +1,7 @@
 // The nearest map: the streets, roofs, greens and trees of a place laid over the picture from space, and its lamps lit.
 import { drawn, penFor } from './drawing.mjs'
 import { LIGHT, clamp, hills, soft } from './fields.mjs'
+import { inEstate } from './estates.mjs'
 import { hushed, withoutHomes } from './homes.mjs'
 
 const COLOUR = {
@@ -14,12 +15,13 @@ const TREE = [0x3a, 0x46, 0x26].map((value) => LIGHT[value])
 
 /**
  * Changes `out`, `water`, `lamp` and `height` in place. `found` is what sortOut gives, about the map's own middle, or null where
- * nothing may be drawn; `canopy` the height of the trees at each dot, or null; `homes` the private homes, as metres from the middle.
+ * nothing may be drawn; `canopy` the height of the trees at each dot, or null; `homes` the private homes, as metres from the middle,
+ * and `estates` the circles where every street is lit alike, as no house may say where the lamps are.
  */
-export async function drawClosest({ size, half, out, water, lamp, height, found, canopy, homes = [] }) {
+export async function drawClosest({ size, half, out, water, lamp, height, found, canopy, homes = [], estates = [] }) {
   const step = (2 * half) / size
   const { k, points } = penFor(size, half)
-  const plan = found && await drawPlan({ found: withoutHomes(found, homes), size, k, points })
+  const plan = found && await drawPlan({ found: withoutHomes(found, homes), size, k, points, estates })
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
     const i = y * size + x
     const o = i * 3
@@ -51,7 +53,7 @@ export async function drawClosest({ size, half, out, water, lamp, height, found,
   }
 }
 
-async function drawPlan({ found, size, k, points }) {
+async function drawPlan({ found, size, k, points, estates }) {
   const { buildings, water, areas, lines, streams } = found
   /** An outline with what is cut out of it: a courtyard, an island, or a clearing in a wood. */
   const whole = (rings, extra = '') => `<path fill-rule="evenodd" ${extra} d="${rings.map((ring) => `M${points(ring)}Z`).join('')}"/>`
@@ -67,13 +69,13 @@ async function drawPlan({ found, size, k, points }) {
     ground: await drawn(size, `${greens}<g ${pen}>${roads}</g>${roofs(ROOFED)}`),
     roofs: await drawn(size, roofs(1)),
     water: await drawn(size, `<g fill="#fff">${lakes}</g><g ${pen}>${brooks}</g>`),
-    lamps: await drawn(size, lampsOf(found, k, size), '<filter id="b" x="0" y="0" width="100%" height="100%"><feGaussianBlur stdDeviation="3"/></filter>'),
+    lamps: await drawn(size, lampsOf(found, k, size, estates), '<filter id="b" x="0" y="0" width="100%" height="100%"><feGaussianBlur stdDeviation="3"/></filter>'),
   }
 }
 
 const mark = (x, z, k, size, radius, share) => `<circle cx="${(x * k + size / 2).toFixed(1)}" cy="${(z * k + size / 2).toFixed(1)}" r="${radius}" fill="#fff" fill-opacity="${share}"/>`
 /** One light to a house and one to every 45 metres of street that has houses. In a city each is fainter, or the whole would be white. */
-function lampsOf({ buildings, lines }, k, size) {
+function lampsOf({ buildings, lines }, k, size, estates) {
   const cell = 120
   const crowd = new Map()
   const key = (x, z) => `${Math.floor(x / cell)} ${Math.floor(z / cell)}`
@@ -93,6 +95,10 @@ function lampsOf({ buildings, lines }, k, size) {
       for (; along < length; along += 45) {
         const x = ax + ((bx - ax) * along) / length
         const z = az + ((bz - az) * along) / length
+        if (inEstate(estates, x, z)) {
+          dots.push(mark(x, z, k, size, 2, 0.9))
+          continue
+        }
         const lit = near(x, z)
         if (lit || width >= 9) dots.push(mark(x, z, k, size, 1.5, lit ? 0.6 : 0.35))
       }

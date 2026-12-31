@@ -1,5 +1,6 @@
 // Chooses the middles of the maps, so that places near one another share as many as they can.
 import { fromEarth, mayShare } from '../../../src/world/maps/where.ts'
+import { isBare } from './homes.mjs'
 import { DEEPEST, LEVELS } from './levels.mjs'
 
 const away = (a, b) => Math.hypot(...fromEarth({ turn: 0, ...a }, b.lat, b.lng))
@@ -20,16 +21,21 @@ export function planMaps({ sites, others = [], standing = [], settled = new Map(
   const maps = new Map()
   const uses = new Map(sites.map(({ id }) => [id, []]))
   const wanted = new Set(uses.keys())
+  /** How many levels down from a standing map a place could go on sharing. */
+  const depth = (map, each) => 1 + Math.max(0, ...standing.filter((next) => next.within === map.id && !next.plain && mayShare(next, each)).map((next) => depth(next, each)))
 
   function split(group, level, within) {
     if (level > DEEPEST) return
     const { half } = LEVELS[level]
     let left = group
     // a private home has a nearest map of its own, with nothing drawn on it
-    if (level === DEEPEST) for (const home of left.filter((each) => each.home)) settle({ id: name(home.id, level), level, half, lat: home.lat, lng: home.lng, turn: 0, plain: true }, [home])
-    if (level === DEEPEST) left = left.filter((each) => !each.home)
-    for (const map of standing.filter((each) => each.level === level && !each.plain && (each.within ?? null) === within)) {
-      const here = left.filter((each) => (settled.has(each.id) ? settled.get(each.id).includes(map.id) : mayShare(map, each)))
+    if (level === DEEPEST) for (const home of left.filter(isBare)) settle({ id: name(home.id, level), level, half, lat: home.lat, lng: home.lng, turn: 0, plain: true }, [home])
+    if (level === DEEPEST) left = left.filter((each) => !isBare(each))
+    const there = standing.filter((each) => each.level === level && !each.plain && (each.within ?? null) === within)
+    /** Of the maps that would hold a new place, the one with the most within it that would too. */
+    const best = (each) => there.filter((map) => mayShare(map, each)).map((map) => ({ map, deep: depth(map, each) })).reduce((top, next) => (!top || next.deep > top.deep ? next : top), null)?.map
+    for (const map of there) {
+      const here = left.filter((each) => (settled.has(each.id) ? settled.get(each.id).includes(map.id) : best(each) === map))
       settle(map, here)
       left = left.filter((each) => !here.includes(each))
     }

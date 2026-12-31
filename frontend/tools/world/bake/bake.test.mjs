@@ -11,7 +11,7 @@ import { listFaults, mapsFor, readSites } from './list.mjs'
 import { pictureYear } from './levels.mjs'
 import { HOSTS, bringLarge, get } from './net.mjs'
 import { aboutMap, heightOf, heightTold, sortOut, trimmed } from './osm.mjs'
-import { inside } from './homes.mjs'
+import { inside, isBare } from './homes.mjs'
 import { crownsIn, gridLines, groundAbout, makeSite } from './site.mjs'
 import { surveysIn } from './tiles.mjs'
 import { APPROVED } from '../sources.mjs'
@@ -315,7 +315,7 @@ it('has a list of places that hangs together, with an approved source for every 
   for (const site of list.sites) {
     const six = mapsFor(site, list.maps)
     for (const map of six) expect(Math.hypot(...fromEarth(map, site.lat, site.lng))).toBeLessThanOrEqual(map.half * 0.4 + 1)
-    if (site.home) expect(six[5].plain).toBe(true)
+    expect(Boolean(six[5].plain)).toBe(isBare(site))
   }
   for (const id of ['sentinel-2-2016', 'worldcover', 'canopy-height', 'heights-eudem']) expect(APPROVED[id].wording).toBeTruthy()
 })

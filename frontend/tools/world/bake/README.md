@@ -42,6 +42,7 @@ Each map takes its light from the finished one round it, so make them from the w
 | `extract` | The part of [Geofabrik's downloads](https://download.geofabrik.de) that it is in |
 | `on` | The nearest of its maps, chosen by `plan` |
 | `home` | Somebody's private home. See below |
+| `estate` | For a home on a private estate that is drawn with care. See below |
 
 A map may carry a few words too. `picture` names another picture for it, such as `marble` where the usual one shows seams from high up. `mend` paints over cloud with the green beside it. `cloudy` is the share of cloud to let pass. `kept` marks a map that was made elsewhere.
 
@@ -57,7 +58,17 @@ An archive is never replaced by another of the same name. Give the new one its o
 
 ## Private homes
 
-A place marked `home` has its position to three decimal places and nothing about what it was found by. Every one is given the same width. It gets the ground and the picture from space, as the maps have them, and nothing finer. No outline, road, tree, lamp or neighbour is drawn within 500 metres of it, on its own maps or on anybody else's, nor anything that passes or goes round it. `homes.mjs` measures that for the maps, the packs and what is offered of OpenStreetMap. Never write its real name or address here, in a commit or in a credit.
+A place marked `home` has its position to three decimal places and nothing about what it was found by. Every one is given the same width. It gets the ground and the picture from space, as the maps have them, and nothing finer. No outline, road, tree, lamp or neighbour is drawn within 500 metres of it, on its own maps or on anybody else's, nor anything that passes or goes round it. The woods about it are raised evenly, as a clearing among them might be its garden, and a small pond is left out. `homes.mjs` measures that for the maps, the packs and what is offered of OpenStreetMap. Never write its real name or address here, in a commit or in a credit.
+
+### On a private estate
+
+An estate may be a landmark in itself, for its streets, its woods and its golf course. A home on one has `estate` too: a few rough circles, each `lat`, `lng` and `metres`, which between them hold every house of it and some way beyond. `estates.mjs` sees to the rest.
+
+- **Drawn**: the streets, without names; the golf course and all that is on it; streams and wide water; the courts of a club; parks and wide open ground; the shape of the land and the picture from space; every street lit alike, on the nearest three maps; and trees, as thick and as tall as they stand about every 150 metres, but each one planted by us.
+- **Never drawn**: any building, the club's own included; a drive, path, pool, garden, hedge, small pond, single court or car park; the edge of a wood or of a housing area, as those follow the plots; a street that ends with hardly a house along it, as that is somebody's drive; a lamp or a gap in the trees where a house is, nor a hollow in the woods that the fifth map raises. Whatever the baker does not know is left out too.
+- **Our house is invented and so is its plot.** It stands on the golf course, at least 100 metres from every real building, or the baker stops. That spot was chosen for its view, and tells nobody where anybody lives.
+
+The maps, the packs and what is offered of OpenStreetMap all go through the one sieve. A test bakes an estate with its houses and without them, and wants the very same files. Another puts a garden in every survey of the ground and its trees, and wants no hollow, lamp or gap that can be read where one was. Only the picture from space is as it came.
 
 `unsettled` in `sites.json` names the private homes that nobody has placed yet. No nearest map is made within 15 kilometres of where the small globe has them.
 

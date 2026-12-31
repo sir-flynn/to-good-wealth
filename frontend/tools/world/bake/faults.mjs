@@ -58,11 +58,24 @@ const decimals = (value) => String(value).split('.')[1]?.length ?? 0
 /** All that may be told of a private home, and one width for every one of them, so that it says nothing. */
 const TOLD_OF_A_HOME = ['id', 'grade', 'lat', 'lng', 'look', 'width', 'home', 'on']
 export const HOME_WIDTH = 60
+/** On an estate that is drawn with care, as well: the part of OpenStreetMap it is in, and circles that hold every house of it. */
+const TOLD_OF_AN_ESTATE = [...TOLD_OF_A_HOME, 'extract', 'estate']
 /** Placed more closely than a hundred metres. */
 const closer = ({ lat, lng }) => decimals(lat) > 3 || decimals(lng) > 3
 
 /** A map round a private home may not give away more closely where it is than the home's own entry does. */
 export const mapFaults = (map, homes) => (closer(map) && homes.some((home) => metresApart(home, map) < HUSH) ? [`${map.id} has its middle too closely on a private home`] : [])
+
+/** An estate is a few rough circles, so that not even the list of places has its real edge. */
+function estateFaults(site) {
+  const { id, home, estate, extract } = site
+  if (!home) return [`${id} has an estate about it, and is not marked as a private home`]
+  const found = extract ? [] : [`${id} does not say which extract its estate is in`]
+  const rough = (each) => !closer(each) && each.metres >= 300 && each.metres <= 3000 && each.metres % 50 === 0 && Object.keys(each).every((key) => ['lat', 'lng', 'metres'].includes(key))
+  if (!Array.isArray(estate) || !estate.length || estate.length > 6 || !estate.every(rough)) found.push(`${id} does not give its estate as a few rough circles`)
+  else if (!estate.some((each) => metresApart(each, site) < each.metres)) found.push(`${id} does not stand on its estate`)
+  return found
+}
 
 /** Letters and digits alone, so that no space, dash, accent or capital hides a name. */
 const bare = (text) => plain(text).replace(/[^\p{L}\p{N}]/gu, '')
@@ -76,10 +89,11 @@ export function siteFaults(site, { hidden = [] } = {}) {
   if (home) {
     // the owner's decision: these stand where they stand, and nothing more is told of them
     if (closer(site)) found.push(`${id} is a private home, and is placed more closely than a hundred metres`)
-    const more = Object.keys(site).filter((key) => !TOLD_OF_A_HOME.includes(key))
+    const more = Object.keys(site).filter((key) => !(site.estate ? TOLD_OF_AN_ESTATE : TOLD_OF_A_HOME).includes(key))
     if (more.length) found.push(`${id} is a private home, and tells its ${more.join(' and its ')}`)
     if (width !== HOME_WIDTH) found.push(`${id} is a private home, and its width is not the ${HOME_WIDTH} metres that every one is given`)
   } else if (!near?.id || !near.name || !near.read) found.push(`${id} does not say what it was found by, and when`)
+  if (site.estate) found.push(...estateFaults(site))
   if (tall && !((tall.metres > 2 && tall.metres < 900) !== (tall.storeys > 0 && tall.storeys < 200) && tall.from)) found.push(`${id} does not say properly how tall it is, and who says so`)
   for (const each of hidden) {
     const secret = bare(each.name ?? '')

@@ -180,8 +180,10 @@ export function heightOf(tags, usual = 7, side = Infinity) {
 /** What was done to the data of OpenStreetMap before anything was drawn from it, for whoever has it from us. */
 const CHANGES = 'Only what lies about one place was taken, and of its tags only those that the maps draw by: no names, addresses or notes. The ways that make one outline were joined end to end.'
 
+const OF_AN_ESTATE = 'Of a private estate only the streets, the golf course, the club courts, the water and the wide open ground were taken: its houses, gardens and woods were left out.'
+
 /** What a nearest map was drawn from, in the form in which OpenStreetMap hands its data out, for extractFile to offer with the maps. */
-export function offered({ read, things }) {
+export function offered({ read, things, leftOut }) {
   const at = ([lat, lon]) => ({ lat, lon })
   const elements = things.filter(({ line, rings }) => line?.length || rings?.length).map(({ id, tags, line, rings }) => {
     const [type, number] = id.split('/')
@@ -189,5 +191,5 @@ export function offered({ read, things }) {
     if (rings) return { ...thing, members: rings.map(({ role, ring }) => ({ type: 'way', role, geometry: ring.map(at) })) }
     return type === 'node' ? { ...thing, ...at(line[0]) } : { ...thing, geometry: line.map(at) }
   })
-  return { ...mergeExtracts([{ osm3s: { timestamp_osm_base: read }, elements }]), changes: CHANGES }
+  return { ...mergeExtracts([{ osm3s: { timestamp_osm_base: read }, elements }]), ...(leftOut ? { leftOut } : {}), changes: leftOut ? `${CHANGES} ${OF_AN_ESTATE}` : CHANGES }
 }

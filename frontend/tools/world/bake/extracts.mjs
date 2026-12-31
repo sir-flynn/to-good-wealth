@@ -38,9 +38,12 @@ export function cameFrom(region, shelf) {
 /** What a site was found by, kept as long as the site names the same thing. */
 export const pinOf = (site, shelf) => shelf.of(site.id, site.near.id)
 
+/** Those that say what they were found by. A private home does not, wherever it stands. */
+const named = (sites) => sites.filter(({ near }) => near)
+
 /** `wanted` are { map, sites } that lie in the same region or regions, such as "europe/denmark". A small country and its neighbour are two. */
 export async function outlinesFrom(regions, wanted, { shelf, ask }) {
-  const lacking = wanted.filter(({ map, sites }) => !shelf.of(map.id, outlinedFor(map, sites)).has('osm') || sites.some((site) => !pinOf(site, shelf).has('pin')))
+  const lacking = wanted.filter(({ map, sites }) => !shelf.of(map.id, outlinedFor(map, sites)).has('osm') || named(sites).some((site) => !pinOf(site, shelf).has('pin')))
   if (!lacking.length) return []
   const boxes = lacking.map(({ map, sites }) => boxAbout({ ...map, margin: sites.find(({ margin }) => margin)?.margin }))
   const seen = new Set()
@@ -57,7 +60,7 @@ export async function outlinesFrom(regions, wanted, { shelf, ask }) {
   }
   for (const { map, sites } of lacking) {
     await shelf.of(map.id, outlinedFor(map, sites)).words('osm', () => aboutMap(map, all, sites))
-    for (const site of sites) await pinOf(site, shelf).words('pin', () => thingBy(site.near.id, all))
+    for (const site of named(sites)) await pinOf(site, shelf).words('pin', () => thingBy(site.near.id, all))
   }
   return lacking.map(({ map }) => map.id)
 }

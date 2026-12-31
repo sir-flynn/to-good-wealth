@@ -352,9 +352,9 @@
       ]
     },
     {
-      "name": "world-places-2.tar",
-      "bytes": 424110080,
-      "sha256": "7b73092265b6c27b2dbb3e76f13688dff9f3bfbd6f89549b9cd4781a20730bd5",
+      "name": "world-dreams-31-3.tar",
+      "bytes": 437612032,
+      "sha256": "81fc1bb1e0b288c85da41154e4585ffcd5a0bf413d532dea825660293904bd09",
       "address": null,
       "files": [
         {
@@ -1738,9 +1738,9 @@
           ]
         },
         {
-          "name": "claridge-s-4-fine-eaba803c82d9bb9f.bin",
-          "bytes": 900732,
-          "sha256": "eaba803c82d9bb9f901648057f78e39326ec78f3c93aeecfd271df41fac457aa",
+          "name": "claridge-s-4-fine-2c4606d4d57566b1.bin",
+          "bytes": 900714,
+          "sha256": "2c4606d4d57566b105d5de9174518ef2d918665d10bb11e23ce29dc76703be04",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1752,9 +1752,9 @@
           ]
         },
         {
-          "name": "claridge-s-4-light-45d71300dafb8244.bin",
-          "bytes": 377732,
-          "sha256": "45d71300dafb8244351d3947dea75df87cad73d7fe25136e875be2ab41a135d6",
+          "name": "claridge-s-4-light-0f28c8849c83bdfc.bin",
+          "bytes": 377730,
+          "sha256": "0f28c8849c83bdfce6d9a1367ef2e5e88c8a53a01803fe05b1733b235f84e6be",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1920,9 +1920,9 @@
           ]
         },
         {
-          "name": "year-of-jets-4-fine-06a4352e284a534e.bin",
-          "bytes": 891598,
-          "sha256": "06a4352e284a534e295fc174d25e88a41e926fbc3dda2be0c668f54100700958",
+          "name": "year-of-jets-4-fine-f0de405ce8876dc3.bin",
+          "bytes": 891446,
+          "sha256": "f0de405ce8876dc3113a1040116e1107e96e982755a11cf558be633e677d1670",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -1934,9 +1934,9 @@
           ]
         },
         {
-          "name": "year-of-jets-4-light-960b258f30bcb0ee.bin",
-          "bytes": 379750,
-          "sha256": "960b258f30bcb0ee69beb0cc7ad6fb3cf23e80b3310d8226f8f40e33b2d11998",
+          "name": "year-of-jets-4-light-0c770aaaca2c965c.bin",
+          "bytes": 379748,
+          "sha256": "0c770aaaca2c965cca3b1be195f580cf470d6d72cbef6b6350966f743cc875b1",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2382,6 +2382,30 @@
           ]
         },
         {
+          "name": "queensdown-house-4-fine-b2df440d402c301c.bin",
+          "bytes": 789407,
+          "sha256": "b2df440d402c301c619c9a301228b5b99cb68574656351eaf4603f4445d20b82",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "queensdown-house-4-light-409c3f995ab56eea.bin",
+          "bytes": 349041,
+          "sha256": "409c3f995ab56eea38bdd9c9b3ef05ee0af18454ea67c3ca3672ff32588b50b9",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
           "name": "fairway-tour-5-fine-669704454c040723.bin",
           "bytes": 443353,
           "sha256": "669704454c0407230215f65f5e68486fb4a0ee457ab27227172ef2d41b8db8d3",
@@ -2666,9 +2690,9 @@
           ]
         },
         {
-          "name": "year-of-jets-5-fine-f10cac602e9da750.bin",
-          "bytes": 1247802,
-          "sha256": "f10cac602e9da750bc3cec2bbf765fd096c94099b3a2bfa102f3162f7d5bed49",
+          "name": "year-of-jets-5-fine-a981cb2ad10391e5.bin",
+          "bytes": 1247902,
+          "sha256": "a981cb2ad10391e57c3d63f537520383b0d80b77c7099f3f5e60a35c00b54665",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -2679,9 +2703,9 @@
           ]
         },
         {
-          "name": "year-of-jets-5-light-27a5293ad61a532d.bin",
-          "bytes": 476657,
-          "sha256": "27a5293ad61a532d1509c4cf6536e7fa90669ac87d92a9dd0ed6388c8d6cdcb3",
+          "name": "year-of-jets-5-light-502d805d931ed8fd.bin",
+          "bytes": 476647,
+          "sha256": "502d805d931ed8fde83f5b20b01c9e5b3825a8633983833bdced9d34165c12e7",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3018,9 +3042,9 @@
           ]
         },
         {
-          "name": "vegas-modest-5-fine-b8ebfe2e85f96a77.bin",
-          "bytes": 705675,
-          "sha256": "b8ebfe2e85f96a775015aabd2e23ca4f77ccedf03a1cad43698f994c72c5b003",
+          "name": "vegas-modest-5-fine-8eabf6306ef9c93b.bin",
+          "bytes": 705649,
+          "sha256": "8eabf6306ef9c93bfe382320aadf0b1b935b59ec71dead6f869e55601be232d9",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3030,9 +3054,9 @@
           ]
         },
         {
-          "name": "vegas-modest-5-light-0e58c533fa2e8f5f.bin",
-          "bytes": 299901,
-          "sha256": "0e58c533fa2e8f5f4f9ddb854787dc625e95ddde0b252bf7dbed86b856171cc6",
+          "name": "vegas-modest-5-light-f20c67cac8a196c6.bin",
+          "bytes": 299941,
+          "sha256": "f20c67cac8a196c6615dc59fc2b81d8fa0733970323fa80eefe28325c88d9a3d",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3042,9 +3066,9 @@
           ]
         },
         {
-          "name": "starbonne-5-fine-e9c1176eabdf4914.bin",
-          "bytes": 1191887,
-          "sha256": "e9c1176eabdf491447fea87ad302a087b02226e0d50ccc2791bd8c628d659bef",
+          "name": "starbonne-5-fine-2aff12dc4be42585.bin",
+          "bytes": 1191875,
+          "sha256": "2aff12dc4be425856971c193aab7ea063b183b95657db9d8268676fcac75614e",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3054,9 +3078,9 @@
           ]
         },
         {
-          "name": "starbonne-5-light-b7efac66517e5ae1.bin",
-          "bytes": 453079,
-          "sha256": "b7efac66517e5ae16240f6e75d866c619583f988d16d5ec711380ac108974072",
+          "name": "starbonne-5-light-d969577ab3242a01.bin",
+          "bytes": 453053,
+          "sha256": "d969577ab3242a012f3eaf791ff11a015cdd915e7a22bc29bc517f1041a222e8",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3162,6 +3186,58 @@
             "black-marble",
             "heights-usgs",
             "sentinel-2-2016",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "queensdown-house-5-fine-89da2009ce25d27b.bin",
+          "bytes": 756242,
+          "sha256": "89da2009ce25d27b7830267edade9713f7fd1d078ea31bd2b681ce14ac659003",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "queensdown-house-5-light-ae91a2ce42548827.bin",
+          "bytes": 327130,
+          "sha256": "ae91a2ce425488270150e6c6a7cc7fa28efe6b8d79778c8ad854ef53389eba95",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "grandvenor-house-5-fine-c8a0d4194b331b0e.bin",
+          "bytes": 1357966,
+          "sha256": "c8a0d4194b331b0ed4ff639b1219b045c63712191ddf23c7edc4ed196146bfb4",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "grandvenor-house-5-light-59dbb3d600242c8e.bin",
+          "bytes": 508628,
+          "sha256": "59dbb3d600242c8ec0ee6ed79f7d46a988ad523db26b12035c72f5da3f4f25d9",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "heights-eudem",
+            "sentinel-2-2017",
             "worldcover"
           ]
         },
@@ -3492,9 +3568,9 @@
           ]
         },
         {
-          "name": "year-of-jets-6-fine-e6cb4cfe849ab6c0.bin",
+          "name": "year-of-jets-6-fine-1ca8d6de7796db19.bin",
           "bytes": 893070,
-          "sha256": "e6cb4cfe849ab6c081bf2543b9d892fb311ce924bb06149278f2f7d35b305e04",
+          "sha256": "1ca8d6de7796db193906b2c32a0e446b8ff24805d572658a6746ac5ba2b6937d",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3507,9 +3583,9 @@
           ]
         },
         {
-          "name": "year-of-jets-6-light-434b8851b0f70651.bin",
-          "bytes": 404336,
-          "sha256": "434b8851b0f7065197e9864ed32db363fdf24f7d82a29c30f4c3bc84be6ed1b1",
+          "name": "year-of-jets-6-light-6e5f77bfd24951d1.bin",
+          "bytes": 404370,
+          "sha256": "6e5f77bfd24951d19663d5db7720bdfa96c4f685ccbc3321e1822126a82d3045",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3892,9 +3968,9 @@
           ]
         },
         {
-          "name": "vegas-modest-6-fine-f7bb628197373478.bin",
-          "bytes": 509041,
-          "sha256": "f7bb628197373478f20a5dd1c52f96b4dbd11c0f45e9e1ce89bdba0f2786ef36",
+          "name": "vegas-modest-6-fine-97df3e1ecbc1350b.bin",
+          "bytes": 508967,
+          "sha256": "97df3e1ecbc1350b48582fdf2c3b41e2ba9adbe1a084ce8cb322ff37bf333edb",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -3904,9 +3980,9 @@
           ]
         },
         {
-          "name": "vegas-modest-6-light-53fc27ad41628794.bin",
-          "bytes": 247515,
-          "sha256": "53fc27ad416287944fc28e56fd2c9c640b68fd129d39f3b2ff141b587fd3f112",
+          "name": "vegas-modest-6-light-ace024c4f02f442f.bin",
+          "bytes": 247465,
+          "sha256": "ace024c4f02f442fe313060e55e80d28adf4dccfb61d5574066019cba98a0e34",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -4042,6 +4118,62 @@
             "black-marble",
             "heights-usgs",
             "sentinel-2-2016",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "queensdown-house-6-fine-fe77fcdb10b40046.bin",
+          "bytes": 433430,
+          "sha256": "fe77fcdb10b4004686e85ec3883b5b1479ee7eab007402e818cddf1752dd8aca",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "queensdown-house-6-light-c698fae7d0077f90.bin",
+          "bytes": 193495,
+          "sha256": "c698fae7d0077f90ed56c696315f7ceb08cf2b29090b5c622faa2456e5f1d022",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "grandvenor-house-6-fine-9501992a7fc562d9.bin",
+          "bytes": 973886,
+          "sha256": "9501992a7fc562d9740f2b92f44d161c4c3f6828bb1b119588c0cfe7c7ff59ab",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "heights-eudem",
+            "sentinel-2-2017",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
+          "name": "grandvenor-house-6-light-c058f54353d03e4d.bin",
+          "bytes": 404787,
+          "sha256": "c058f54353d03e4d2a8e2b7bc0e080f0622f5668ec8e9457127f8641eb7d7694",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "heights-england",
+            "heights-eudem",
+            "sentinel-2-2017",
             "worldcover",
             "openstreetmap",
             "canopy-height"
@@ -4423,6 +4555,30 @@
           ]
         },
         {
+          "name": "queensdown-house-site-f8f8b41c61275405.bin",
+          "bytes": 28074,
+          "sha256": "f8f8b41c61275405f339a18423bd1258c2416ec8c2f0646ae42e50ec86bed750",
+          "sources": [
+            "heights-england",
+            "heights-eudem",
+            "worldcover"
+          ]
+        },
+        {
+          "name": "grandvenor-house-site-ae69643cdb4d852c.bin",
+          "bytes": 150812,
+          "sha256": "ae69643cdb4d852ce88faf76ab081b2ecda81c7679f5f464bb9f86064b4c34a6",
+          "sources": [
+            "heights-england",
+            "heights-etopo1",
+            "heights-eudem",
+            "heights-usgs",
+            "worldcover",
+            "openstreetmap",
+            "canopy-height"
+          ]
+        },
+        {
           "name": "fairway-tour-openstreetmap.json",
           "kind": "notice",
           "covers": [
@@ -4787,10 +4943,23 @@
           ]
         },
         {
+          "name": "grandvenor-house-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "grandvenor-house-6",
+            "grandvenor-house"
+          ],
+          "bytes": 7219217,
+          "sha256": "5a6a4e05c36402ddd283bd0752edf110023322721f1528d1e1dfd2518fbf77ea",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
           "name": "LICENCES.txt",
           "kind": "notice",
-          "bytes": 11425,
-          "sha256": "482fa9457ed7f0fe6586e096fd86b951561e36011ea5c4eaf8ac3bf242b03f0a",
+          "bytes": 11762,
+          "sha256": "024aae25ddb7efb6f9fd68a47124a95b04ba284099a5b176d97f493b6dd883cb",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -4888,6 +5057,10 @@
         {
           "address": "https://download.geofabrik.de/europe/united-kingdom/england/north-yorkshire/north-yorkshire-261230.osm.pbf",
           "sha256": "9685cb531b1165940cf0a81b302e544aacb79222854c7ca4a03890d87aa98094"
+        },
+        {
+          "address": "https://download.geofabrik.de/europe/united-kingdom/england/surrey/surrey-261230.osm.pbf",
+          "sha256": "e2c3743f28fad92ebf4211abed9d50bff5e29c0f30239f2560713c1dc3f0bf18"
         },
         {
           "address": "https://download.geofabrik.de/europe/united-kingdom/scotland/scotland-261230.osm.pbf",

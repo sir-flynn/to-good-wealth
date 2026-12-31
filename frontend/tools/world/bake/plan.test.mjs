@@ -36,6 +36,12 @@ it('uses maps that are settled already before it makes any', () => {
   expect(maps.find(({ id }) => id === 'old-1').turn).toBe(1.458)
 })
 
+it('puts a new place on the standing maps that it can share furthest down', () => {
+  const old = (id, level, half, lat, within) => ({ id, level, half, lat, lng: 0, turn: 0, within })
+  const standing = [old('a-1', 1, 3_200_000, 50, null), old('b-1', 1, 3_200_000, 51, null), old('b-2', 2, 800_000, 51, 'b-1')]
+  expect(planMaps({ sites: [{ id: 'inn', lat: 50.5, lng: 0 }], standing }).uses.get('inn').slice(0, 2)).toEqual(['b-1', 'b-2'])
+})
+
 it('gives a private home a nearest map of its own, with nothing drawn on it, and nobody else uses that', () => {
   const { maps, uses } = planMaps({ sites: [TOWN, HOME] })
   expect(maps.find(({ id }) => id === 'home-6').plain).toBe(true)
