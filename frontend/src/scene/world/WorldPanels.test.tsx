@@ -80,6 +80,7 @@ it('shows one button at a time in the one spot, which names no dream', () => {
   expect(buttons({ offer })).toEqual(['See your dream'])
   expect(buttons({ offer: { ...offer, dream: false } })?.join()).toMatch(/^See where .*Gleneagles.* is$/)
   Object.assign(board, { viewing: { dreamId: GLENEAGLES.id, plot: 0 } })
+  Object.assign(away, { destinations: [GLENEAGLES] })
   try {
     expect(buttons({ offer })).toEqual(['See where it is'])
     expect(buttons({ offer: { ...offer, again: true }, playing: false })).toEqual(['See your dream once more'])
