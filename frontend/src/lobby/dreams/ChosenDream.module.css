@@ -80,9 +80,15 @@
   .chosen {
     top: 50px; /* under the tabs, which stay put too */
     align-self: start;
-    grid-template: 'picture' auto 'about' auto 'needs' auto 'surprise' auto / minmax(0, 1fr);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
     gap: 6px;
     min-height: 0;
+    max-height: calc(100dvh - 72px - var(--safe-bottom));
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--mauve) transparent;
     padding: 0;
     border: 0;
   }
@@ -90,6 +96,21 @@
   .picture {
     display: block;
     grid-area: picture;
+  }
+
+  .chosen > * {
+    flex: none;
+  }
+
+  /* What it asks for and the button follow its name, so that only the story can run past the edge. */
+  .about {
+    display: contents;
+  }
+
+  .place,
+  .blurb {
+    order: 1;
+    margin: 0;
   }
 
   .chosen .picture > * {
@@ -112,9 +133,5 @@
 @media (orientation: landscape) and (max-height: 379px) {
   .picture {
     display: none;
-  }
-
-  .chosen {
-    grid-template: 'about' auto 'needs' auto 'surprise' auto / minmax(0, 1fr);
   }
 }

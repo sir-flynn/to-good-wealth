@@ -30,7 +30,8 @@ export function LandscapeLayout({ state, me, moving, open }: LayoutProps) {
   const crowded = !moving && !dream && !legacy && crowds
   const long = useLongRead(state, me, moving) || crowded
   const { started } = useClockNews(state)
-  const wider = Boolean(dream) || started || legacy !== null || isBeingGiven(state) || (!moving && isWeighing(state, me))
+  const asked = Boolean(state.call?.waiting.includes(me.id)) || Boolean(state.pause && !state.pause.on) // a question to the table stands above the move, which must still be read
+  const wider = asked || Boolean(dream) || started || legacy !== null || isBeingGiven(state) || (!moving && isWeighing(state, me))
   return (
     <div className={styles.layout}>
       <header className={styles.top}>
