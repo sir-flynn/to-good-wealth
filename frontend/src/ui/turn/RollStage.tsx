@@ -10,6 +10,7 @@ import { HobbyNote } from '../hobby/HobbyNote'
 import { InvestorNews } from '../investor/InvestorNews'
 import { caseToAnswer, openDecisions } from '../logic/decisions'
 import { diceChoices, EXTRA_DICE } from '../logic/dice'
+import { BuildLine } from '../landmarks/BuildLine'
 import { repayHint, rollHint } from '../logic/hints'
 import { marketHint } from '../logic/investing'
 import { loanHint } from '../logic/loanHint'
@@ -73,6 +74,7 @@ export function RollStage({ me, state, act, busy }: Props) {
       <SecondTurn state={state} myId={me.id} />
       <LastBuys state={state} me={me} />
       <Decisions state={state} me={me} act={act} busy={busy} />
+      <BuildLine state={state} me={me} />
       <HiddenAsked act={act} busy={busy} />
       <SleepingNews act={act} busy={busy} />
       {justEscaped && <EscapeNote me={me} />}

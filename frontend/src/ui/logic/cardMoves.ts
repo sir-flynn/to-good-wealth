@@ -11,7 +11,7 @@ export interface CardMoves {
   /** What is on offer to this player, if anything, whether or not they can afford it. */
   accept: 'offer' | 'shares' | 'dream' | 'answer' | null
   sells: Holding[]
-  /** Wording of the button that finishes with the card; null once this player has answered. */
+  /** Wording of the button that finishes with the card; null once this player has answered, or where nothing but an answer will do. */
   finish: string | null
 }
 
@@ -28,6 +28,7 @@ function acceptable(card: Card, state: GameState, me: Player): CardMoves['accept
 /** Everything the card on the table asks of this player. */
 export function cardMoves(card: Card, state: GameState, me: Player): CardMoves {
   if (!state.waiting.includes(me.id)) return { accept: null, sells: [], finish: null }
+  if (card.kind === 'backing') return { accept: 'answer', sells: [], finish: null } // it has answers of its own, and to finish with it would be to say nothing
   const accept = acceptable(card, state, me)
   const bought = state.turnId === me.id && card.taken
   const sells = bought ? [] : sellable(card, me) // nobody wants to sell what they have just bought at the same price

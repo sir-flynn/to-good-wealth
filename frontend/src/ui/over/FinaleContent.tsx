@@ -4,6 +4,7 @@ import type { FinalePage } from '../logic/finale'
 import { Count } from './Count'
 import styles from './Finale.module.css'
 import { PlacePage } from './PlacePage'
+import { QuartersPage } from './QuartersPage'
 import { SecretPage } from './SecretPage'
 
 interface Props { page: FinalePage; state: GameState; myId: string; /** Everything at once, for reduced motion. */ still: boolean }
@@ -27,6 +28,8 @@ export function FinaleContent({ page, state, myId, still }: Props) {
       )
     case 'count':
       return <Count state={state} ms={page.ms} still={still} />
+    case 'quarters':
+      return <QuartersPage page={page} state={state} myId={myId} still={still} />
     case 'secret':
       return <SecretPage end={page.end} after={page.after} state={state} myId={myId} />
     case 'left':

@@ -25,12 +25,14 @@ interface Props extends ActionSender {
   lacking?: string | null
   /** Yes and no look alike. */
   even?: boolean
+  /** Several ways of saying yes, in place of one, for whoever has the money. */
+  yes?: ReactNode
   /** The other choices. */
   children?: ReactNode
 }
 
 /** Everything with a price is bought here: yes, a loan for whatever is missing with what it would do, and the other choices. */
-export function Purchase({ price, label, onBuy, state, me, act, busy, monthly, stay, talking, lacking, even, children }: Props) {
+export function Purchase({ price, label, onBuy, state, me, act, busy, monthly, stay, talking, lacking, even, yes, children }: Props) {
   const buy = useRef<HTMLButtonElement>(null)
   const gap = shortfall(price, me, state)
   const canBuy = !gap && !lacking
@@ -45,7 +47,7 @@ export function Purchase({ price, label, onBuy, state, me, act, busy, monthly, s
   const note = gap && !talking && <GapNote gap={gap} me={me} price={price} monthly={monthly} stay={stay} />
   return (
     <ButtonRow note={note}>
-      <BuyButton ref={buy} primary={!even} lacking={gap ? `${money(gap.short)} short` : lacking} disabled={busy} onClick={onBuy}>{label}</BuyButton>
+      {canBuy && yes ? yes : <BuyButton ref={buy} primary={!even} lacking={gap ? `${money(gap.short)} short` : lacking} disabled={busy} onClick={onBuy}>{label}</BuyButton>}
       {gap && <BorrowRest gap={gap} state={state} me={me} act={act} busy={busy} />}
       {children}
     </ButtonRow>

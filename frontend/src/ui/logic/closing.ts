@@ -12,6 +12,7 @@ export const roundsToCome = ({ closing }: Ending): number => (closing ? Math.max
 export function turnsLeft(state: GameState, me: Player): number {
   const { closing, players, turnId } = state
   if (!closing) return Infinity
+  if (closing.left <= 0) return 0 // the last question may still be open, but nobody has another turn
   const at = (id: string) => players.findIndex((player) => player.id === id)
   const later = roundsToCome(state)
   if (turnId === me.id) return 1 + Math.max(0, later - me.skipTurns)
@@ -24,6 +25,7 @@ export const rollsLeft = (state: GameState, me: Player): number => turnsLeft(sta
 /** Whether this player has a turn still to come, in the last round. */
 export function lastTurn(state: GameState, me: Player): string | null {
   if (!isLastRound(state)) return null
+  if (state.closing?.left === 0) return 'Everybody has had their last turn.'
   if (state.turnId === me.id) return 'Last round. This is your last turn.'
   return turnsLeft(state, me) > 0 ? 'Last round. You have one more turn.' : 'Last round. You have had your last turn.'
 }

@@ -4,8 +4,10 @@ import { Section } from '../common/Section'
 import text from '../common/text.module.css'
 import { placeNow, stageNews } from '../logic/closing'
 import { flagWords, nextPoints } from '../logic/race'
+import { LandmarksSection } from '../landmarks/LandmarksSection'
 import { FinalStandings } from '../over/FinalStandings'
 import { Podium } from '../over/Podium'
+import { QuartersSection } from '../quarters/QuartersSection'
 import { Swatch } from '../players/Swatch'
 import { CourseBar } from './CourseBar'
 import { NextPoints } from './NextPoints'
@@ -47,9 +49,11 @@ function Race({ state, me }: Omit<Props, 'onClose'>) {
             )
           })}
         </ol>
-        <p className={`${text.quiet} ${styles.key}`}><i aria-hidden="true" />Striped points can still be lost. The rest are safe.</p>
+        <p className={`${text.quiet} ${styles.key}`}><i aria-hidden="true" />Striped points can still be lost. The rest are safe.{scores.some(({ inHand = 0 }) => inHand > 0) && ' Points in hand are for quarters, and only count at the end.'}</p>
       </Section>
       {steps.length > 0 && <Section title="Where your next points are"><NextPoints steps={steps} /></Section>}
+      <QuartersSection state={state} me={me} />
+      <LandmarksSection state={state} />
     </>
   )
 }

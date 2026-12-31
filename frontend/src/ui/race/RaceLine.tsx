@@ -2,6 +2,7 @@ import { audio } from '../../audio'
 import type { GameState, Player } from '../../net/protocol'
 import { Icon } from '../common/Icon'
 import text from '../common/text.module.css'
+import { isLastQuestion } from '../logic/backing'
 import { isLastRound, lastTurn, standingNow } from '../logic/closing'
 import { nextPoints } from '../logic/race'
 import { scoreOf } from '../logic/standings'
@@ -15,6 +16,7 @@ interface Props { state: GameState; me: Player; open: OpenPanel; /** Everybody's
 /** What this player does about it: the nearest points there are, or how long there is once the last lap has been called. */
 function secondLine(state: GameState, me: Player): string {
   if (state.encore) return 'The result is safe. See the podium.'
+  if (isLastQuestion(state)) return 'One last question for everybody, and then the count.'
   const [next] = nextPoints(state, me)
   if (state.closing) return [lastTurn(state, me)?.replace('Last round. ', '') ?? 'One more turn each after this round.', next && `Next ${next.points}: ${next.short}`].filter(Boolean).join(' ')
   return next ? `Next ${next.points}: ${next.short}` : 'You have every point there is.'
@@ -25,6 +27,7 @@ export function RaceLine({ state, me, open, mineOnly }: Props) {
   const { race, closing, encore, scores = [], players } = state
   const mine = scoreOf(state, me.id)
   if (!race || (!mine && !encore)) return null
+  const inHand = mine?.inHand ?? 0
   const colourOf = (id: string) => players.find((player) => player.id === id)?.colour
   return (
     <button
@@ -38,14 +41,14 @@ export function RaceLine({ state, me, open, mineOnly }: Props) {
     >
       <span className={styles.top}>
         {encore ? <strong>{headline({ ...state, scores: state.result?.scores, winnerId: state.result?.winnerIds[0] ?? '' }, me.id)}</strong> : mineOnly || !mine ? (
-          <strong>{plural(mine?.total ?? 0, 'point')}, {standingNow(state, me.id)}</strong>
+          <strong>{plural(mine?.total ?? 0, 'point')}, {standingNow(state, me.id)}{inHand > 0 && <span className={styles.hand}> +{inHand} in hand</span>}</strong>
         ) : (
           <>
             <span className={text.hidden}>You have {plural(mine.total, 'point')}, {standingNow(state, me.id)}. </span>
             <ul className={styles.scores} aria-label="Everybody's points">
               {scores.map(({ playerId, name, total }) => (
                 <li key={playerId} className={playerId === me.id ? styles.mine : undefined}>
-                  <i style={{ background: colourOf(playerId) }} aria-hidden="true" /><span className={text.hidden}>{name} </span>{total}
+                  <i style={{ background: colourOf(playerId) }} aria-hidden="true" /><span className={text.hidden}>{name} </span>{total}{playerId === me.id && inHand > 0 && <span className={styles.hand}>+{inHand}<span className={scores.length > 4 ? text.hidden : undefined}> in hand</span></span>}
                 </li>
               ))}
             </ul>
@@ -53,7 +56,7 @@ export function RaceLine({ state, me, open, mineOnly }: Props) {
         )}
         {!encore && (
           <span className={styles.flag}>
-            {closing ? (isLastRound(state) ? 'Last turns' : 'Last lap') : <><Icon name="flag" size={17} weight={9} /><span className={text.hidden}>The flag is at </span>{race.flag}</>}
+            {closing ? (isLastRound(state) ? isLastQuestion(state) ? 'Last question' : 'Last turns' : 'Last lap') : <><Icon name="flag" size={17} weight={9} /><span className={text.hidden}>The flag is at </span>{race.flag}</>}
           </span>
         )}
       </span>

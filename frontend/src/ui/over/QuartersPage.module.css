@@ -1,0 +1,90 @@
+.quarters {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.quarters li {
+  padding: 7px 12px 8px;
+  background: var(--plum);
+  transition: background 600ms linear;
+}
+
+.quarters .shut {
+  background: transparent;
+  outline: 1px dashed var(--line);
+  outline-offset: -1px;
+}
+
+.quarters .newest {
+  box-shadow: inset 4px 0 0 var(--lamplight);
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 12px;
+}
+
+.runner {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--lamplight);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.figures {
+  color: var(--soft);
+  font-size: 14px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.table {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+
+.table li {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  overflow-wrap: anywhere;
+}
+
+.table .gained {
+  color: var(--lamplight);
+}
+
+/* On a phone held sideways, two and two, so that the totals stay in view. */
+@media (max-height: 500px) {
+  .quarters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .quarters li {
+    padding: 4px 10px 5px;
+  }
+
+  .figures {
+    font-size: 13px;
+    line-height: 1.25;
+  }
+
+  .table {
+    font-size: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quarters li {
+    transition: none;
+  }
+}

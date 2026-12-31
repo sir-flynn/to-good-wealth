@@ -1,0 +1,33 @@
+.quarters {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.quarters li {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 1px 10px;
+  line-height: 1.35;
+}
+
+.quarters strong {
+  grid-column: 2;
+}
+
+.mark {
+  grid-row: 1;
+  grid-column: 1;
+}
+
+.words {
+  grid-column: 2;
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}
+
+/* A quarter of their own is told apart by its words too. */
+.mine strong {
+  color: var(--lamplight);
+}

@@ -21,7 +21,7 @@ export function ClockNews({ state, me, onCarryOn }: { state: GameState; me: Play
     <TableNews
       {...calledBy(state, me)} icon="flag" grand
       goal="Finish this round, then everybody has one last turn. The most points wins, whoever got there first."
-      about="Whatever you pay for on your last turn still counts. Cash in hand does not." facts={forTheTable(state, me)} onCarryOn={onCarryOn}
+      about={`Whatever you pay for on your last turn still counts. ${state.quarters?.length ? 'What cash is left can still win you a quarter at the very end.' : 'Cash in hand does not.'}`} facts={forTheTable(state, me)} onCarryOn={onCarryOn}
     />
   )
 }

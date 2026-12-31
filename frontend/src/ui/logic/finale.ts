@@ -1,4 +1,4 @@
-import type { Epilogue, GameState, Placing, Player, Result, Score } from '../../net/protocol'
+import type { Epilogue, GameState, Opened, Placing, Player, Result, Score } from '../../net/protocol'
 
 type Loose = Result['loose'][number]
 
@@ -6,6 +6,7 @@ export type FinalePage =
   | { kind: 'day'; ms: number }
   | { kind: 'suit'; ms: number; end: Loose }
   | { kind: 'count'; ms: number }
+  | { kind: 'quarters'; ms: number; opened: Opened[]; /** The table before any of them, and after each. */ tables: Standing[][] }
   | { kind: 'secret'; ms: number; end: Loose; after: Standing[] }
   | { kind: 'left'; ms: number; epilogue: Epilogue }
   | { kind: 'place'; ms: number; finisher: Finisher; /** Everybody whose place is known by now. */ known: string[] }
@@ -19,6 +20,7 @@ export interface Standing { playerId: string; name: string; total: number }
 const DAY = 4000
 const SUIT = 5000
 const COUNT = 10_000
+const QUARTERS = 10_000 // for all four
 const SECRET = 6000
 const LEFT = 4000 // one line for somebody who had gone
 const ON_STEPS = [8000, 14_000] as const // for each place on the podium, as the time allows
@@ -46,6 +48,24 @@ export const beforeSecrets = ({ scores, loose }: Pick<Result, 'scores' | 'loose'
     return { ...score, reputation: score.reputation - cost, total: score.total - cost }
   })
 
+/** The same before the quarters were opened, which nobody had any points for until then. */
+export const beforeQuarters = (result: Pick<Result, 'scores' | 'loose'>): Score[] =>
+  beforeSecrets(result).map((score) => ({ ...score, quarters: undefined, total: score.total - (score.quarters ?? 0) }))
+
+/** The table as it stood before the quarters, and after each of them was opened. */
+function opening(result: Result, opened: Opened[]): Standing[][] {
+  const begun = beforeQuarters(result)
+  const each = (id: string) => (result.scores.find(({ playerId }) => playerId === id)?.quarters ?? 0) / Math.max(1, opened.filter(({ runnerId }) => runnerId === id).length)
+  const totals = new Map(begun.map(({ playerId, name, total }) => [playerId, { playerId, name, total }]))
+  const inOrder = (order: string[]) => order.flatMap((id) => totals.get(id) ?? [])
+  const first = inOrder([...begun].sort((a, b) => b.total - a.total).map(({ playerId }) => playerId))
+  return [first, ...opened.map(({ runnerId, order }) => {
+    const theirs = runnerId && totals.get(runnerId)
+    if (theirs) totals.set(theirs.playerId, { ...theirs, total: theirs.total + each(theirs.playerId) })
+    return inOrder(order)
+  })]
+}
+
 /** The table after each secret, one after another. */
 function comingOut(result: Result): { end: Loose; after: Standing[] }[] {
   const totals = new Map(beforeSecrets(result).map(({ playerId, name, total }) => [playerId, { playerId, name, total }]))
@@ -58,7 +78,7 @@ function comingOut(result: Result): { end: Loose; after: Standing[] }[] {
   })
 }
 
-/** The end of the game a page at a time, in about 45 seconds for two and never more than 90: what was still open, the count, what had been kept quiet, and then the places from the last to the first. */
+/** The end of the game a page at a time, in about 45 seconds for two and never more than 90: what was still open, the count, the quarters, what had been kept quiet, and then the places from the last to the first. */
 export function finalePages({ result }: Pick<GameState, 'result'>): FinalePage[] {
   if (!result) return []
   const finishers = finishersOf({ result })
@@ -67,6 +87,7 @@ export function finalePages({ result }: Pick<GameState, 'result'>): FinalePage[]
     { kind: 'day', ms: DAY },
     ...result.loose.filter(({ kind }) => kind === 'suit').map((end) => ({ kind: 'suit' as const, ms: SUIT, end })),
     { kind: 'count', ms: COUNT },
+    ...(result.quarters?.length ? [{ kind: 'quarters' as const, ms: QUARTERS, opened: result.quarters, tables: opening(result, result.quarters) }] : []),
     ...comingOut(result).map((news) => ({ kind: 'secret' as const, ms: SECRET, ...news })),
     ...result.epilogues.filter(({ left }) => left).map((epilogue) => ({ kind: 'left' as const, ms: LEFT, epilogue })),
   ]

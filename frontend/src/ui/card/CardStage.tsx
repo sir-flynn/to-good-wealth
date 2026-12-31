@@ -3,6 +3,7 @@ import { AffairNote } from '../affairs/AffairNote'
 import { useCashCheck } from '../afford/useCashCheck'
 import { CheckFirst } from '../approach/ApproachChoice'
 import { ApproachFacts } from '../approach/ApproachFacts'
+import { Backing } from '../closing/Backing'
 import type { IconName } from '../common/icons'
 import text from '../common/text.module.css'
 import { CrazeStage } from '../craze/CrazeStage'
@@ -18,6 +19,8 @@ import { inReach, lost } from '../logic/haggling'
 import { mendingOf } from '../logic/mending'
 import { takenCopy } from '../logic/takenCopy'
 import { periodOf } from '../logic/words'
+import { Thanks } from '../landmarks/Thanks'
+import { WhereItStands } from '../quarters/WhereItStands'
 import { LetterOutcome } from '../relying/LetterOutcome'
 import { LiftNote } from '../relying/LiftNote'
 import { ProblemNote } from '../relying/ProblemNote'
@@ -40,7 +43,10 @@ import { WhoseDream } from './WhoseDream'
 
 interface Props extends ActionSender { card: Card; state: GameState; me: Player }
 
-export function CardStage({ card, state, me, act, busy }: Props) {
+/** The card on the table: the last question, which is everybody's at once, or one that came to whoever has the turn. */
+export const CardStage = (props: Props) => (props.card.kind === 'backing' ? <Backing {...props} /> : <TurnCard {...props} />)
+
+function TurnCard({ card, state, me, act, busy }: Props) {
   useDreamInView(card, state)
   const mine = state.turnId === me.id
   const moves = cardMoves(card, state, me)
@@ -85,6 +91,7 @@ export function CardStage({ card, state, me, act, busy }: Props) {
           {(isDeal(card) ? inReach(card, me.cash) : price <= me.cash) && !card.taken && !lost(card) && <CheckFirst approach={card.approach} survey={isDeal(card)} me={me} act={act} busy={busy} />}
         </div>
       ) : !(card.residency && !card.taken) && !(sunk && unwanted) && <PriceLine card={card}>{check}</PriceLine>}
+      {mine && <Thanks card={card} state={state} />}
       <SavedNote card={card} legacy={state.legacy} watching={watching} />
       {card.help && <p className={mine ? text.note : text.quiet}>{watching ? `${watching} was told: “${card.help}”` : card.help}</p>}
       <CoverNote card={card} mine={mine} />
@@ -97,6 +104,7 @@ export function CardStage({ card, state, me, act, busy }: Props) {
       {card.kind === 'dream' && card.taken && state.closing && <p className={text.body}>{stageNews(state, me)}</p>}
       {card.approach && !isDeal(card) && <ApproachFacts card={card} approach={card.approach} watching={watching} />}
       {card.residency && !card.taken && <StayFacts residency={card.residency}>{check}</StayFacts>}
+      {mine && <WhereItStands card={card} state={state} me={me} />}
       <AffairNote card={card} state={state} me={me} watching={watching} />
       {mine && <LiftNote card={card} />}
       {isDeal(card) && <DealFacts card={card} me={me} mine={mine} period={periodOf(theirs ?? me)} />}

@@ -1,2 +1,4 @@
-/** What the help says about landmarks, once there is something to say. */
-export const LANDMARK_TOPICS: { title: string; text: string }[] = []
+/** What the help says about landmarks. */
+export const LANDMARK_TOPICS: { title: string; text: string }[] = [
+  { title: 'Landmarks', text: 'In The Good Life you can build something for everybody, at the start of your turn before you roll. Two landmarks are on offer at a time, each in three parts. Pay for a part, and 5 points are yours for good. Your price goes by the best payday you have had, and each part you pay for makes your next one dearer. You can pay for five in a game, and after one you wait three rounds, except on your last turn. When the third part is paid for the landmark opens, whoever paid, and the next goes on offer. The Ferry halves what a visit costs. The Tram has building work finished on your next payday. The Lookout makes looking into a big deal free. The Workshop halves what it costs to put right something damaged or run down. Look under the line with your points, or at the start of your turn.' },
+]

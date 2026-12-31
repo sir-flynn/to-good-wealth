@@ -71,6 +71,7 @@ export function takenCopy(card: Card, me: Player, encore = false): string | null
     case 'hobby':
     case 'tax':
     case 'last':
+    case 'backing':
       return null // it says what came of it itself
     case 'residency':
       return `You have moved in, and the first month is paid for. From your second payday, each one takes ${money(card.cost ?? 0)}. To stop that, check out before a roll.`

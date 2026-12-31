@@ -26,6 +26,10 @@
   font-size: 15px;
 }
 
+.empire {
+  line-height: 1.35;
+}
+
 .later {
   padding-left: 12px;
   border-left: 3px solid var(--own, var(--mauve));

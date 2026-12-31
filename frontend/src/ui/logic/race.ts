@@ -1,14 +1,16 @@
 import { hasDream } from '../../net/hasDream'
 import type { GameState, Player, Race } from '../../net/protocol'
 import { money, shortMoney } from '../../net/money'
-import { MANY_PLAYERS, turnsLeft } from './closing'
+import { MANY_PLAYERS, rollsLeft, turnsLeft } from './closing'
+import { nextPart, offeredWords, waitsFor } from './landmarks'
+import { inSentence } from './craze'
 import { dreamGap, dreamOf, grindProgress, hasEscaped } from './progress'
 import { scoreOf } from './standings'
 import { listOf, plural } from './words'
 
 /** One thing that would bring somebody more points. */
 export interface Step {
-  id: 'freedom' | 'broke' | 'dream' | 'kept' | 'reputation' | 'business' | 'case'
+  id: 'freedom' | 'broke' | 'dream' | 'kept' | 'reputation' | 'business' | 'case' | 'part'
   points: number
   /** What it takes, as a sentence of its own. */
   words: string
@@ -83,6 +85,19 @@ function toComeBack(me: Player): Step[] {
   })
 }
 
+function toPart(state: GameState, { worth }: Race, me: Player): Step[] {
+  const next = nextPart(state, me)
+  if (!next) return []
+  const { cost, landmark } = next
+  const waits = waitsFor(state, me)
+  const gap = cost - me.cash
+  return [{
+    id: 'part', points: worth.part, done: waits ? 0 : Math.min(1, me.cash / Math.max(1, cost)),
+    words: `Pay for a part of ${offeredWords(state)}. It costs you ${shortMoney(cost)} today${waits ? `, and you can again from round ${waits}` : gap > 0 ? `, and you are ${shortMoney(gap)} short` : ''}.`,
+    short: `a part of ${inSentence(landmark.name)}, ${shortMoney(cost)}`,
+  }]
+}
+
 /**
  * Whether there are turns enough for it, once they are numbered. Leaving The Grind happens as a turn starts, so whoever is short, or is
  * already on their turn, needs another one after it. Every missing stamp takes a turn, and so does getting to a dream.
@@ -90,6 +105,7 @@ function toComeBack(me: Player): Step[] {
 function inTime(state: GameState, me: Player, { id }: Step): boolean {
   const turns = turnsLeft(state, me)
   if (turns === 0) return false
+  if (id === 'part') return rollsLeft(state, me) > 0 // it is paid for before a roll
   if (id === 'freedom' || id === 'broke') return turns >= 2 || (hasEscaped(me) && state.turnId !== me.id)
   const dream = id === 'dream' && dreamOf(state, me)
   if (!dream) return true
@@ -104,7 +120,7 @@ export function nextPoints(state: GameState, me: Player): Step[] {
   if (!race || !score || state.encore) return []
   const steps = me.ring === 'inner'
     ? [...toFreedom(race, me), ...toComeBack(me)]
-    : [...toDream(state, me), ...toRung(race, score.pays ?? 0, score.coming ?? 0), ...toName(race, me.fame?.reputation ?? 0), ...toComeBack(me)]
+    : [...toDream(state, me), ...toPart(state, race, me), ...toRung(race, score.pays ?? 0, score.coming ?? 0), ...toName(race, me.fame?.reputation ?? 0), ...toComeBack(me)]
   return steps.filter((step) => inTime(state, me, step)).sort((a, b) => b.done - a.done)
 }
 

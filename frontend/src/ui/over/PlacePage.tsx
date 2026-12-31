@@ -1,6 +1,7 @@
 import type { GameState } from '../../net/protocol'
 import text from '../common/text.module.css'
 import type { Finisher } from '../logic/finale'
+import { empireStory } from '../logic/landmarkNews'
 import { ordinal } from '../logic/moments'
 import { capital } from '../logic/relying'
 import { decidedBy, headline } from '../logic/verdict'
@@ -31,7 +32,7 @@ export function PlacePage({ finisher, known, state, myId }: Props) {
         <p className={text.note}>{capital(ordinal(place))}{shared ? ', and not alone' : ''}, with {plural(score.total, 'point')}</p>
         <h1 className={styles.name}>{player && <Swatch colour={player.colour} />}<span>{settled ? headline(state, myId) : mine ? 'You' : score.name}</span></h1>
         {decided && <p className={text.body}>{decided}</p>}
-        <Story finisher={finisher} mine={mine} colour={player?.colour} told={Boolean(decided)} />
+        <Story finisher={finisher} mine={mine} empire={empireStory(state, score, mine)} colour={player?.colour} told={Boolean(decided)} />
       </div>
       {first && (
         <div className={styles.confetti} aria-hidden="true">

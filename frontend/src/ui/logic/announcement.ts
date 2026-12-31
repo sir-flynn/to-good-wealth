@@ -49,6 +49,7 @@ function cardNews(state: GameState, myId: string, name: string): string {
   const { card, lastRoll } = state
   if (!card) return ''
   if (card.craze) return crazeAnnouncement(state, myId)
+  if (card.kind === 'backing') return state.waiting.includes(myId) ? `${card.title}. ${card.body} Waiting for you.` : 'Everybody is choosing which quarter their last money stands behind.'
   const mine = state.turnId === myId
   if (card.kind === 'last') return mine ? `${card.title} That was your last turn. Waiting for you.` : `${name} is choosing what becomes of everything they built.`
   const me = state.players.find((p) => p.id === myId)

@@ -10,6 +10,13 @@
   color: var(--plaster);
 }
 
+/* Quarters bring nothing until the end, so what they would bring stands apart from what is in the total. */
+.sources .hand {
+  padding: 0 6px;
+  outline: 1px dashed var(--mauve);
+  outline-offset: -1px;
+}
+
 .stripes {
   display: inline-block;
   width: 9px;

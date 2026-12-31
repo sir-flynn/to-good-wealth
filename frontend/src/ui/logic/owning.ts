@@ -3,6 +3,7 @@ import { money } from '../../net/money'
 import type { GameState, Holding, Player, Way } from '../../net/protocol'
 import { stageName } from './companyStage'
 import { quickSale } from './gains'
+import { quarterName } from './quarters'
 import { dreamGap, dreamOf } from './progress'
 import { plural } from './words'
 
@@ -18,7 +19,7 @@ const priceToday = ({ tickers = [] }: Pick<GameState, 'tickers'>, { kind, class:
 export const worthToday = (state: Pick<GameState, 'tickers'>, holding: Holding) => priceToday(state, holding) * holding.qty
 
 /** What it is and what it brings in, on one line. */
-export function aboutOwned(state: Pick<GameState, 'tickers'>, holding: Holding): string {
+export function aboutOwned(state: Pick<GameState, 'tickers' | 'quarters'>, holding: Holding): string {
   const { kind, qty, stage, level, cashflow, mortgage } = holding
   const pays = cashflow > 0 ? `pays ${money(cashflow)} each payday` : cashflow < 0 ? `costs ${money(-cashflow)} each payday` : 'pays nothing'
   const words = [
@@ -27,6 +28,7 @@ export function aboutOwned(state: Pick<GameState, 'tickers'>, holding: Holding):
     level && (kind === 'business' ? (level === 1 ? 'grown once' : 'grown twice') : level === 1 ? 'done up' : 'extended'),
     pays,
     mortgage > 0 && `${money(mortgage)} mortgage`,
+    state.quarters?.length && holding.quarter && `in ${quarterName(state, holding.quarter)}`,
   ].filter(Boolean).join(', ')
   return words.charAt(0).toUpperCase() + words.slice(1)
 }

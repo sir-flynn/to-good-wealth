@@ -15,19 +15,21 @@ export function LastBuys({ state, me }: { state: GameState; me: Player }) {
   const found = lastBuys(state, me)
   if (!found) return null
   const { buys, best } = found
-  if (buys.length === 0) return <p className={text.quiet}>{me.holdings.some(({ ways = [] }) => ways.length > 0) ? 'Cash brings no points, and nothing you own can be made bigger with as much as you have.' : 'Cash brings no points, and there is nothing left to do to what you own.'} What you land on may still bring some.</p>
+  if (buys.length === 0) return <p className={text.quiet}>{me.holdings.some(({ ways = [] }) => ways.length > 0) ? 'Cash brings no points, and nothing you own can be made bigger with as much as you have.' : 'Cash brings no points, and there is nothing left to do to what you own.'} What you land on may still bring some.{state.quarters?.length ? ' What is left at the end can still win you a quarter.' : ''}</p>
   const more = buys.length - LISTED
   return (
     <section className={styles.buys} aria-label="What your cash can still do">
       <p><strong>{best ? `${shortMoney(best.cost)} can still bring you ${plural(best.points, 'point')}.` : 'Nothing your cash can do brings another point.'}</strong></p>
       <ul className={styles.list}>
-        {buys.slice(0, LISTED).map(({ id, name, how, cost, points }) => (
-          <li key={id}><span>{name}. {how} for {shortMoney(cost)}.</span><span className={styles.points}>{points > 0 ? `+${points}` : '0'}</span></li>
+        {buys.slice(0, LISTED).map(({ id, name, how, cost, points, wins }) => (
+          <li key={id}><span>{name}. {how} for {shortMoney(cost)}.{wins && ` That would give you ${wins}.`}</span><span className={styles.points}>{points > 0 ? `+${points}` : '0'}</span></li>
         ))}
       </ul>
       {best && best.names.length > 1 && <p className={text.quiet}>For the {best.points}, do {listOf(best.names)} together.</p>}
-      {more > 0 && <p className={text.quiet}>And {plural(more, 'more thing')} you own.</p>}
-      {best && <Button onClick={() => open('statement')}>Go to what you own</Button>}
+      {best?.inQuarters && <p className={text.quiet}>{best.inQuarters === best.points ? 'Those are' : `${best.inQuarters} of them are`} for a quarter, and somebody's last money may still take it.</p>}
+      {more > 0 && <p className={text.quiet}>And {plural(more, 'more thing')} you could do.</p>}
+      {best && buys.some(({ id }) => id !== 'part') && <Button onClick={() => open('statement')}>Go to what you own</Button>}
+      {buys.some(({ id }) => id === 'part') && <Button onClick={() => open('landmarks')}>See the landmarks</Button>}
     </section>
   )
 }

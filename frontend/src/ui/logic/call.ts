@@ -27,6 +27,7 @@ export function callFor(state: GameState, myId: string, moving: boolean): Call |
   const mine = turnId === myId
   const call = (title: string, words: string, action: string): Call => ({ key: `${turnNo}-${phase}-${card?.id ?? ''}`, title, words, action, deadline })
   if (phase === 'card' && waiting.includes(myId)) {
+    if (card?.kind === 'backing') return call('Your last money', 'You all have one last thing to choose', 'Go and choose')
     if (mine) return call('Your turn', 'Your card is waiting', 'See the card')
     const name = state.players.find(({ id }) => id === turnId)?.name ?? 'Somebody'
     return call('Your answer', `${name} needs your answer`, 'See the card')

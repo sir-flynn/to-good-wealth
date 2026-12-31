@@ -1,7 +1,29 @@
-import type { GameState, Mine } from '../../net/protocol'
+import type { GameState, Mine, Player, Quarter } from '../../net/protocol'
+import { money } from '../../net/money'
+import { quarterName, runnerWords } from './quarters'
 
 /** Whether everybody is being asked where their last money stands. */
 export const isLastQuestion = ({ phase, card }: Pick<GameState, 'phase' | 'card'>): boolean => phase === 'card' && card?.kind === 'backing'
 
 /** Whether this player still has to say. */
-export const stillToSay = (state: GameState, myId: string, mine?: Mine | null): boolean => isLastQuestion(state) && state.waiting.includes(myId) && !mine?.backing?.quarter
+export const stillToSay = (state: GameState, myId: string, mine?: Pick<Mine, 'backing'> | null): boolean => isLastQuestion(state) && state.waiting.includes(myId) && !mine?.backing?.quarter
+
+type Backing = NonNullable<Mine['backing']>
+
+/** What somebody has to put somewhere, and what it counts as. */
+export const lastMoneyWords = ({ amount, strength }: Backing): string => `You have ${money(amount)} left. It counts as ${money(strength)} a payday, in one quarter.`
+
+/** Who runs a quarter by what everybody can see, and what this player would have there. It says no more, since what the others do is for each to guess. */
+export function rowWords(state: GameState, quarter: Quarter, me: Pick<Player, 'id'>, { strength }: Backing): string {
+  const own = quarter.strengths.find(({ playerId }) => playerId === me.id)?.pays ?? 0
+  const together = `${money(own + strength)} with your money.`
+  if (quarter.runnerId === me.id) return `You run it, ${money(own)} a payday, or ${together}`
+  return `${runnerWords(state, quarter, me.id)} You: ${own > 0 ? `${money(own)}, or ` : ''}${together}`
+}
+
+/** For somebody who has nothing to answer: what they chose, or why they were not asked. */
+export function settledWords(state: GameState, me: Player, backing?: Backing | null): string {
+  if (backing?.quarter) return `Your money stands behind ${quarterName(state, backing.quarter)}. Only you know.`
+  if (me.ring === 'inner') return 'This is only for whoever has reached The Good Life.'
+  return backing ? 'You have said nothing, so the rules choose a quarter for you.' : 'You have no money left to put behind a quarter.'
+}

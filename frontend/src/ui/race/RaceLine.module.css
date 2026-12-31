@@ -57,6 +57,17 @@
   font-weight: 700;
 }
 
+/* Not points yet, so never as bright as those that are. */
+.hand {
+  color: var(--soft);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.last .hand {
+  color: var(--dusk);
+}
+
 .flag {
   display: flex;
   flex: none;

@@ -1,2 +1,5 @@
-/** What the help says about the four quarters, once there is something to say. */
-export const QUARTER_TOPICS: { title: string; text: string }[] = []
+/** What the help says about the four quarters. */
+export const QUARTER_TOPICS: { title: string; text: string }[] = [
+  { title: 'The four quarters', text: 'The ring of The Good Life has four quarters, one after each payday: the Harbour, the Market, the Gardens and the Old Town. Whoever\'s properties, businesses and hotels in a quarter pay the most each payday runs it. If two are level, whoever ran it keeps it. A hotel stands where it is. A big deal can stand in the quarter you are in or the next one round, and you say which as you buy it. What you brought from The Grind is put there for you, the best of it in the quarter of your dream. Work you have paid for counts at once. Each quarter is worth 10 points, but only at the very end. Until then those points are in hand: you can see them beside your total, and they bring nobody closer to the flag.' },
+  { title: 'Your last money', text: 'When everybody has had their last turn, there is one more question. You all answer it at once and in secret: which quarter does the money you have left stand behind? Every £10 counts as £1 a payday there, and it can win you a quarter where you own nothing. None of it is spent, and it still settles a tie. Then the quarters are opened one by one. If you do not answer, the rules choose for you: a quarter your money would win by what everybody can see, or else where your things pay most.' },
+]

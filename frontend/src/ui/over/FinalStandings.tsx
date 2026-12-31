@@ -2,6 +2,7 @@ import type { GameState } from '../../net/protocol'
 import { Icon } from '../common/Icon'
 import text from '../common/text.module.css'
 import { finishersOf } from '../logic/finale'
+import { empireStory } from '../logic/landmarkNews'
 import { Swatch } from '../players/Swatch'
 import styles from './FinalStandings.module.css'
 import { Story } from './Story'
@@ -23,7 +24,7 @@ export function FinalStandings({ state, myId }: { state: GameState; myId: string
                 <span className={text.figure}>{score.total}</span>
                 <Icon name="down" size={16} weight={10} />
               </summary>
-              <div><Story finisher={finisher} mine={playerId === myId} colour={colour} /></div>
+              <div><Story finisher={finisher} mine={playerId === myId} colour={colour} empire={empireStory(state, score, playerId === myId)} /></div>
             </details>
           </li>
         )
