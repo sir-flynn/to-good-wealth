@@ -48,12 +48,12 @@ func botWithPension(g *Game, me *Player, policy saver) Action {
 	return a
 }
 
-// Always paying in the most has to be a mistake, and choosing when to pay in has to do at least as well as the rest. Over 12,000 games
-// judgement beat never bothering by 0.1 of a turn, which this many cannot see, so there is half a turn of slack. It beat always paying
-// the most by 2.8.
+// Always paying in the most has to be a mistake, and choosing when to pay in has to do at least as well as the rest. Two sets of 1,500 games
+// can differ by half a turn on what always paying the most costs, so there are more of them. Over these 8,000 judgement beat never
+// bothering by 0.7 of a turn and always paying the most by 2.1.
 func TestJudgementPaysInAPension(t *testing.T) {
 	manyGames(t)
-	const games = 1_500
+	const games = 8_000
 	plans := []struct {
 		name  string
 		rate  saver
