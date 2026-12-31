@@ -33,7 +33,7 @@ function around(): Around {
 /** Sends somebody off, or shows them the still. */
 export function show(way: Way, id: string, itself = false) {
   if (way !== 'still') return void setOff(id, itself)
-  useAway.setState({ still: STILLS.find(still => still.id === id) ?? null, choosing: false })
+  useAway.setState({ still: STILLS.find(still => still.id === id) ?? null, itself, choosing: false })
 }
 
 /** Begins journeys by themselves when it is quiet, and otherwise says which is on offer. The server is never told, and never waits. */
@@ -78,7 +78,6 @@ export function useJourneys(way: Way): Offer | null {
       quiet = state && myId && isAtLeisure(state, myId, around()) ? quiet + LOOK_MS : 0
       if (quiet < (kind === 'dream' ? BEACON_MS : QUIET_MS) || (way === 'fly' && useAway.getState().ready !== place)) return
       clearInterval(timer)
-      if (way === 'still') useAway.setState({ itself: true })
       show(way, place, true)
     }, LOOK_MS)
     return () => {
