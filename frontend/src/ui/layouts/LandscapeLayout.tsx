@@ -27,7 +27,9 @@ export function LandscapeLayout({ state, me, moving, open }: LayoutProps) {
   const { legacy } = useLegacyNews(state, me)
   const crowds = useCrowded(state, me)
   const crowded = !moving && !dream && !legacy && crowds
-  const long = useLongRead(state, me, moving) || crowded
+  const { publicity } = state.card ?? {}
+  const asked = !moving && Boolean(publicity && !publicity.outcome) && state.waiting.includes(me.id) // the whole story and every answer show at once
+  const long = useLongRead(state, me, moving) || crowded || asked
   const { started } = useClockNews(state)
   const news = Boolean(dream) || started || legacy !== null || isBeingGiven(state)
   return (

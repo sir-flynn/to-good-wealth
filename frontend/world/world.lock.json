@@ -5,8 +5,8 @@
       "licence": "NASA, free to use with credit",
       "terms": "https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/data-use-guidance",
       "address": "https://gibs.earthdata.nasa.gov",
-      "wording": "Blue Marble: NASA Earth Observatory",
-      "read": "2026-12-30"
+      "wording": "Blue Marble: NASA Earth Observatory. We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS).",
+      "read": "2026-12-31"
     },
     "black-marble": {
       "title": "VIIRS Black Marble, 2016",
@@ -14,15 +14,15 @@
       "terms": "https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/data-use-guidance",
       "address": "https://gibs.earthdata.nasa.gov",
       "wording": "City lights: NASA Black Marble",
-      "read": "2026-12-30"
+      "read": "2026-12-31"
     },
     "terrain-tiles": {
       "title": "Terrain Tiles",
       "licence": "Open, each source by its own terms",
       "terms": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
       "address": "https://registry.opendata.aws/terrain-tiles/",
-      "wording": "Heights: Terrain Tiles by Mapzen, made from ETOPO1, GMTED2010 and SRTM (US Geological Survey and NOAA), and from data produced using Copernicus data and information funded by the European Union (EU-DEM layers) and Environment Agency copyright and/or database right 2015",
-      "read": "2026-12-30"
+      "wording": "Heights: Terrain Tiles by Mapzen, changed for the game. Global ETOPO1 terrain data: U.S. National Oceanic and Atmospheric Administration. GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. Produced using Copernicus data and information funded by the European Union - EU-DEM layers.",
+      "read": "2026-12-31"
     },
     "viirs-clouds": {
       "title": "VIIRS true colour picture of 10 June 2023, for the clouds and the ice",
@@ -30,39 +30,39 @@
       "terms": "https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/data-use-guidance",
       "address": "https://gibs.earthdata.nasa.gov",
       "wording": "Clouds: NASA Worldview, VIIRS",
-      "read": "2026-12-30"
+      "read": "2026-12-31"
     },
     "natural-earth": {
       "title": "Natural Earth coastlines, 1:10m",
       "licence": "Public domain",
       "terms": "https://www.naturalearthdata.com/about/terms-of-use/",
       "address": "https://www.naturalearthdata.com",
-      "wording": "Coasts: Natural Earth",
-      "read": "2026-12-30"
+      "wording": "Coasts: Made with Natural Earth",
+      "read": "2026-12-31"
     },
     "sentinel-2-2017": {
       "title": "Sentinel-2 cloudless 2017",
       "licence": "Creative Commons Attribution 4.0",
       "terms": "https://creativecommons.org/licenses/by/4.0/",
       "address": "https://cloudless.eox.at",
-      "wording": "Sentinel-2 cloudless (https://s2maps.eu) by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2017), CC BY 4.0, colours changed",
-      "read": "2026-12-30"
+      "wording": "EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2017), CC BY 4.0, colours changed",
+      "read": "2026-12-31"
     },
     "openstreetmap": {
       "title": "OpenStreetMap",
       "licence": "Open Database Licence 1.0",
       "terms": "https://opendatacommons.org/licenses/odbl/1-0/",
       "address": "https://www.openstreetmap.org/copyright",
-      "wording": "Map data © OpenStreetMap contributors, ODbL",
-      "read": "2026-12-29"
+      "wording": "Map data © OpenStreetMap contributors, available under the Open Database License (ODbL)",
+      "read": "2026-12-31"
     },
     "scotland-lidar": {
-      "title": "Scottish Public Sector LiDAR, phase 2",
+      "title": "Scottish Public Sector LiDAR, phase 2, height grids (DSM and DTM)",
       "licence": "Open Government Licence 3.0",
       "terms": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
       "address": "https://remotesensingdata.gov.scot",
-      "wording": "Contains Scottish Public Sector LiDAR data, Crown copyright, licensed under the Open Government Licence v3.0",
-      "read": "2026-12-30"
+      "wording": "Copyright Scottish Government and SEPA (2014). Licensed under the Open Government Licence v3.0. Heights changed.",
+      "read": "2026-12-31"
     },
     "invented": {
       "title": "An invented land",
@@ -75,9 +75,9 @@
   },
   "archives": [
     {
-      "name": "world-scotland-1.tar",
-      "bytes": 8485888,
-      "sha256": "3a93b467bdea3cb451884f88ea68c2fd27c42801dfda5e906509e0a66eeeca76",
+      "name": "world-scotland-2.tar",
+      "bytes": 9757184,
+      "sha256": "24ded5baa52cfad8aa40d7d1869e3817ebab84578bb27737b515be7d3c8d37ec",
       "address": null,
       "files": [
         {
@@ -247,13 +247,42 @@
           ]
         },
         {
-          "name": "the-gleneagles-hotel-site-6057efc344c14e4d.bin",
-          "bytes": 143479,
-          "sha256": "6057efc344c14e4d3557ae238b93138b3e481705208929d7fe859acde59af35f",
+          "name": "the-gleneagles-hotel-site-2297f216289746e8.bin",
+          "bytes": 143710,
+          "sha256": "2297f216289746e853d7a2d12e8f0a9c11b2b6e3d9a4e7b8a50c1a7dd763a93a",
           "sources": [
             "openstreetmap",
             "scotland-lidar",
             "terrain-tiles"
+          ]
+        },
+        {
+          "name": "gleneagles-openstreetmap.json",
+          "kind": "notice",
+          "covers": [
+            "gleneagles-6",
+            "the-gleneagles-hotel"
+          ],
+          "bytes": 1266524,
+          "sha256": "fa3d080b027f7aa2a5de7a86adad17d1ae091c0bcfc824ec5bf1a2e2168a4201",
+          "sources": [
+            "openstreetmap"
+          ]
+        },
+        {
+          "name": "LICENCES.txt",
+          "kind": "notice",
+          "bytes": 3111,
+          "sha256": "f069cd3f4ef768b312c57910fc4f6310b402002f7e27a7f46027d97a1e0ff42b",
+          "sources": [
+            "blue-marble",
+            "black-marble",
+            "terrain-tiles",
+            "viirs-clouds",
+            "natural-earth",
+            "sentinel-2-2017",
+            "openstreetmap",
+            "scotland-lidar"
           ]
         }
       ]

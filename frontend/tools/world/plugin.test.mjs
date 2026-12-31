@@ -42,6 +42,15 @@ it('lists what is there, and puts it beside the page once the old page has been 
   expect(code).toContain('An invented map')
 })
 
+it('tells the page where the OpenStreetMap data behind a file is, as the list of archives has it', () => {
+  const files = place()
+  put(files)
+  const list = files.map(({ name }) => ({ name, sources: ['openstreetmap'] }))
+  const extracts = (address) => listWorld(maps, { ...readLock(), archives: [{ address, files: list }] }).sites.map(({ extract }) => extract)
+  expect(extracts('https://github.com/sir-flynn/to-good-wealth/releases/download/world-1/isle.tar')).toEqual(['https://github.com/sir-flynn/to-good-wealth/releases/download/world-1/isle.tar'])
+  expect(extracts(null)).toEqual([undefined])
+})
+
 it('has an empty list and serves nothing when there are no maps', async () => {
   for (const folder of [maps, join(work, 'nowhere')]) {
     expect(listWorld(folder, readLock())).toEqual({ maps: [], sites: [], credits: {} })

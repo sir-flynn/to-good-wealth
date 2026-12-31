@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { deflateRawSync } from 'node:zlib'
 import { MAGIC, VERSION, open, pictureSize } from '../../src/world/maps/pack.ts'
 import { LOCK, checkLock, hashOf, nameOf } from './check.mjs'
+import { licenceOf, licencesFile, onlyInvented } from './notices.mjs'
 import { APPROVED } from './sources.mjs'
 import { writeTar } from './tar.mjs'
 
@@ -28,7 +29,7 @@ export function packMap({ pictures, land, ...description }) {
 /** `layers` are { sources, data } by name. */
 export function packSite({ layers, ...description }) {
   const parts = Object.entries(layers).map(([name, { sources, data }]) => ({ name, type: 'layer', sources, content: deflateRawSync(JSON.stringify(data), { level: 9 }) }))
-  return packFile({ kind: 'site', ...description, sources: [...new Set(parts.flatMap(({ sources }) => sources))] }, parts)
+  return packFile({ kind: 'site', ...description, sources: [...new Set(parts.flatMap(({ sources }) => sources))], licence: licenceOf(parts) }, parts)
 }
 
 /** Heights, each less what its neighbours foretell, which packs small. */
@@ -56,7 +57,7 @@ export function named(file) {
 const load = (path) => (existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : { sources: {}, archives: [] })
 const save = (path, lock) => writeFileSync(path, `${JSON.stringify(checkLock(lock), null, 2)}\n`)
 const describe = (lock, ids, read) => {
-  for (const id of new Set(ids)) lock.sources[id] = { ...APPROVED[id], read: read[id] ?? read.all }
+  for (const id of new Set(ids)) lock.sources[id] = { ...APPROVED[id], read: read[id] ?? read.all ?? lock.sources[id]?.read }
 }
 
 /** Puts sources in the list that no archive has, for maps that are kept in git. */
@@ -66,17 +67,24 @@ export function addSources(ids, read, path = LOCK) {
   save(path, lock)
 }
 
-/** Writes the archive and puts it in the list. A new one has no address: it is published only on purpose, later. */
-export function writeArchive({ name, files, folder, read, lockPath = LOCK }) {
+/**
+ * `read` is the day each source was read, or `all` of them; without it a source keeps the day it has.
+ * Writes the archive, with its licences, and puts it in the list, in the place of the one it stands `instead` of. A new one has no
+ * address: it is published only on purpose, later. One that is there already is never replaced by another.
+ */
+export function writeArchive({ name, files: given, folder, read = {}, instead, lockPath = LOCK }) {
+  const files = onlyInvented(given) ? given : [...given, licencesFile(given)]
   const tar = writeTar(files)
+  const path = join(folder, name)
+  if (existsSync(path) && !readFileSync(path).equals(tar)) throw new Error(`There is another "${name}" already. Give the new one a name of its own`)
   const lock = load(lockPath)
   describe(lock, files.flatMap(({ sources }) => sources), read)
   const entry = {
     name, bytes: tar.length, sha256: hashOf(tar), address: null,
-    files: files.map(({ name: file, bytes, sources }) => ({ name: file, bytes: bytes.length, sha256: hashOf(bytes), sources })),
+    files: files.map(({ name: file, bytes, sources, kind, covers }) => ({ name: file, ...(kind && { kind }), ...(covers && { covers }), bytes: bytes.length, sha256: hashOf(bytes), sources })),
   }
-  lock.archives = [...lock.archives.filter((other) => other.name !== name), entry]
+  lock.archives = [...lock.archives.filter((other) => other.name !== name && other.name !== instead), entry]
   save(lockPath, lock)
-  writeFileSync(join(folder, name), tar)
+  writeFileSync(path, tar)
   return entry
 }
