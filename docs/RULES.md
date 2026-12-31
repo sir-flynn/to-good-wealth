@@ -598,7 +598,7 @@ things there pay each payday (`strengths`, strongest first, without those whose 
 - While a table plays on after the end there are no quarters. A rematch starts again.
 - **Bots** have a big deal stand in the next quarter if it would win that one and not the one they are in. Before the last lap, winning a quarter is worth three of their best paydays to them, or two where it brings 10, as so many rungs would be. On their last turn they weigh up rungs and quarters together, for
   the most points and then the least money.
-- In 1,200 games between bots for each length and size, with the running start, a quarter is taken from somebody 5, 7, 8 and 11 times in a normal game with 2, 3, 4 and 6 players, 4 to 9 times in a short one and 6 to 13 in a long one. A bot that pays quarters no heed wins as often as the rest, 0.9 to 1.0 of its share: building up what you own
+- In 1,200 games between bots for each length and size, with the running start, a quarter is taken from somebody 5, 7, 8 and 11 times in a normal game with 2, 3, 4 and 6 players, 4 to 9 times in a short one and 6 to 13 in a long one. A bot that pays quarters no heed wins as often as the rest, 0.9 to 1.04 of its share: building up what you own
   wins them anyway. `go test -tags balance ./internal/game -run 'TestBotsPlayForQuarters|TestTheEmpireIsWorthPlayingFor' -v` measures it, with the same settings as the race.
 
 ### The last money
@@ -614,7 +614,7 @@ Once everybody has had their last turn there is one more question for everybody 
 - Everybody has the time of one turn to answer, from the moment it is put, and nobody's begins again when somebody leaves. The page counts down to the first of those who are still at the table.
 - Whoever leaves before answering takes their money with them. Whoever is away is played for like a silent player.
 - **Bots** go only by what everybody can see. They draw one from the quarters they could lose and those they could win, and lean towards those of whoever is in front.
-- If everybody in a normal game puts their money against whoever is in front, that player seldom loses more than two quarters to it, and still wins 96, 84, 77 and 74% of the time with 2, 3, 4 and 6 players.
+- If everybody in a normal game puts their money against whoever is in front, that player seldom loses more than two quarters to it, and still wins 97, 84, 76 and 74% of the time with 2, 3, 4 and 6 players.
 
 ## Fifteen minutes
 In about one game in four, one player suddenly becomes famous, for making a gas bill readable. In code it is a `craze`.
@@ -813,13 +813,14 @@ them straight to the final count (`skip`).
 
 **How it plays**, in 1,200 games between bots for each length and size, with the running start:
 - Whoever reaches the flag wins 70 to 78% of the time with three players or more, and 83 to 87% with two, where only one rival can overtake. The lead changes between that and the podium in 22 to 30% of games, and in 13 to 17% with two.
+- Whoever is really in front as the last lap is called, with quarters in hand counted, loses 17 to 28% of the time with three players or more, but only about 10% with two. Whoever leads half way to the flag goes on to win 46 to 70% of the time with three or more, and 71 to 77% with two.
 - In a normal game the first dream comes about 12 rounds before the flag is reached. Whoever has it goes on to win 63, 53, 46 and 44% of the time with 2, 3, 4 and 6 players. In a short game it comes about 3 rounds before, and they win 70, 61, 58 and 53%.
 - Somebody wins without a dream in 6 to 14% of normal games, 10 to 14% of short ones and 3 to 9% of long ones. It is a way for somebody whose dream has got too far away. A bot that never buys one wins less than its share: 0.9 of it in a normal game with two players, and 0.3 with six.
 - In a normal game 97 to 100% of players leave The Grind, and 0 to 2% finish on nought. In a short one 91 to 99% leave it, and 1, 5, 8 and 9% finish on nought.
 - **What a dream asks**: with up to five players no kind wins more than 1.5 times as often as another. With six the dearest win about 1.6 times as often as the cheapest, which ask for the most stamps.
 - **The job** counts for more: over all sizes the luckiest wins 1.5 times as often as the unluckiest in a short game, and 1.7 to 1.9 times in the others. The best paid do best with the running start, and worst without it. **The seat** hardly matters: 1.0 to 1.3 times.
 - A bot that plays for points wins only 1.1 times its share against three that play for money until the last turn. Building up what you own is good for both.
-- What is bought on the last turn seldom settles it: a bot that spends nothing then wins about as often as the rest. Nor does it cost much to say nothing about your last money, since the rules choose as well as a bot does. Choosing a quarter blindly costs about a tenth of your share.
+- What is bought on the last turn seldom settles it: a bot that spends nothing then wins about as often as the rest. Nor does it cost much to say nothing about your last money, since the rules choose as well as a bot does. Choosing a quarter blindly costs about a tenth of your share. Selling what counts for nothing, to have more last money, gains nothing (0.93 to 1.04 of a share).
 - A bot that goes to court and to ruin for the sake of a comeback wins less than its share.
 - `go test -tags balance ./internal/game -run 'TestTheRace|TestWhenEveryFlag|TestNoWayOfPlaying|TestPointsAreWorth|TestTheEmpireIsWorthPlayingFor' -v` measures all of it. `RACE_GAMES`, `RACE_PLAYERS`, `RACE_START`, `RACE_LENGTH` and `RACE_SEED` choose how much and which.
 
