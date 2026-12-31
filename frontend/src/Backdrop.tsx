@@ -1,14 +1,17 @@
 import { Component, lazy, Suspense, type ReactNode } from 'react'
 import styles from './App.module.css'
 import type { Screen } from './scene/camera/insets'
+import { fetchFinish } from './scene/effects/finishing'
 import { useBoard } from './scene/store'
+import { PRESETS } from './settings/presets'
+import { useSettings } from './settings/store'
 
 class DownloadError extends Error {}
 
-// three.js is most of the download, so the first panel does not wait for it.
+// three.js is most of the download, so the first panel does not wait for it. The finish of the level comes beside it, for the first picture.
 const GameCanvas = lazy(() =>
-  import('./scene/GameCanvas')
-    .then((module) => ({ default: module.GameCanvas }))
+  Promise.all([import('./scene/GameCanvas'), fetchFinish(PRESETS[useSettings.getState().drawnQuality])])
+    .then(([module]) => ({ default: module.GameCanvas }))
     .catch((cause: unknown) => {
       throw new DownloadError('The board did not download', { cause })
     }),

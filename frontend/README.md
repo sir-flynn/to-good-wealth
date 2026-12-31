@@ -79,6 +79,8 @@ what its shore is made of. `shore.test.ts` walks up the paving of every dream, a
   changes size for it: a smaller picture uses part of the target.
 - **The canvas gets a new size only just before a picture** (`src/scene/pace/lateSize.ts`), since a change of size wipes it. Until then the last picture
   is stretched, so whatever needs the size in dots reads it while a picture is drawn, not in an effect.
+- **The finishing passes** are a download of their own (`src/scene/effects/finishing.ts`), which Low never asks for. It comes beside the board, and before a
+  change of level is shown, so no picture is drawn without its finish.
 - **`src/scene/camera/director.ts`** decides what the camera looks at. Ask for a visit with `director.ask(subject, why)`; `view()` in `store.ts` does so
   for dreams, and `lookWide()` for the whole bay. The order of command is the reel, a hand on the picture, a question the table waits on, what the player asked for, what happened to
   them, what happened to others. One visit can wait.
@@ -236,7 +238,7 @@ in the real page, with the camera and the panels. Their first lines say how.
 
 ## Graphics levels
 
-`src/settings/quality.ts` says what each level draws. The scene reads those fields and never asks which level it is, so a new effect belongs to
+`src/settings/presets.ts` says what each level draws. The scene reads those fields and never asks which level it is, so a new effect belongs to
 a field.
 
 - **High** and below draw one pixel for each on the canvas. **Ultra** draws up to four and shrinks them (`resolution.ts` holds its budgets of

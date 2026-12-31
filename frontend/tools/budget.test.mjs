@@ -6,7 +6,7 @@ import { afterEach, beforeEach, expect, it } from 'vitest'
 import { PARTS, weigh } from './budget.mjs'
 
 const KB = 1024
-const [board, world, towns] = PARTS
+const [board, world, towns, finish] = PARTS
 let folder
 let manifest
 
@@ -85,4 +85,13 @@ it('fails when the world is no longer a download of its own', () => {
 
 it('says nothing about a part that has not been made', () => {
   expect(look().map(({ name }) => name)).toEqual(['The board'])
+})
+
+it('holds the finish of the pictures to a limit of its own, with what smooths the edges', () => {
+  const [passes, smoother] = finish.from
+  part({ from: passes }, { size: 25 })
+  part({ from: smoother }, { size: 25 })
+  expect(problems()).toEqual([])
+  part({ from: smoother }, { size: 30 })
+  expect(problems()).toEqual([expect.stringMatching(/^The finish .* over/)])
 })

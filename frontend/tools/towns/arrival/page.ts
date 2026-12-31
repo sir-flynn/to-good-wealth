@@ -1,6 +1,7 @@
 import { AgXToneMapping, BoxGeometry, Mesh, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three'
 import type { Happening, Holding, Player } from '../../../src/net/protocol'
 import { composeFinish } from '../../../src/scene/effects/composeFinish'
+import { fetchFinish } from '../../../src/scene/effects/finishing'
 import type { Insets } from '../../../src/scene/camera/framing'
 import { PRESETS } from '../../../src/settings/quality'
 import { grounds } from '../../../src/scene/town/beacon/grounds'
@@ -34,6 +35,7 @@ gl.shadowMap.type = PCFShadowMap
 document.body.append(gl.domElement)
 const scene = new Scene()
 const camera = new PerspectiveCamera(44, 1, 0.5, 3000)
+await fetchFinish(PRESETS.high)
 const finish = composeFinish(gl, scene, camera, { ao: 'soft', bloom: 'soft', antialias: 'smaa', oversample: 1, lighting: 'full', samples: 4 })
 const sky = evening(gl, scene)
 // in place of the board, to see where it would be

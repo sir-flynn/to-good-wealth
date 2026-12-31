@@ -4,8 +4,7 @@ import type { PerspectiveCamera } from 'three'
 import { useQuality } from '../../settings/quality'
 import { useOversampling } from '../../settings/useRatio'
 import { useDots } from '../stage/thrift'
-import { composeFinish, finishes } from './composeFinish'
-import { finishing } from './finishingShaders'
+import { fetched, finishes, finishing } from './finishing'
 
 /** The finishing passes over the scene, kept to the size of the canvas, or null on the lowest level, which has none. */
 export function useFinish() {
@@ -19,12 +18,12 @@ export function useFinish() {
   const side = useDots(s => s.side)
   const finish = useMemo(() => {
     const wanted = { ao, bloom, antialias, oversample, lighting, samples }
-    return finishes(wanted) ? composeFinish(gl, scene, camera, wanted) : null
+    return finishes(wanted) ? fetched.compose!(gl, scene, camera, wanted) : null
   }, [gl, scene, camera, ao, bloom, antialias, oversample, lighting, samples])
 
   useLayoutEffect(() => {
-    finishing.composer = finish?.composer ?? null
-    return () => { finishing.composer = null }
+    finishing.now = finish
+    return () => { finishing.now = null }
   }, [finish])
 
   useEffect(() => {

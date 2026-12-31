@@ -18,6 +18,7 @@ export const PARTS = [
   { name: 'The board', from: BOARD, most: BOARD_WAS + 15 * KB },
   { name: 'The world', from: 'src/world/index.ts', most: 120 * KB },
   { name: 'The towns', from: ['src/scene/town/Towns.tsx', 'src/scene/town/TownLife.tsx'], most: 90 * KB },
+  { name: 'The finish of Medium and above', from: ['src/scene/effects/composeFinish.ts', 'src/scene/effects/smoother.ts'], most: 52 * KB },
 ]
 
 /** Everything that comes with a part before any of it can run: what it imports, its styles and its workers. What a worker fetches later is not in it. */

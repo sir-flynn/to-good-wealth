@@ -5,8 +5,7 @@ import { dreamStandIn } from '../models/dreams/load/standIn'
 import { useQuality } from '../settings/quality'
 import { useSettings } from '../settings/store'
 import { compileFor, elsewhere, nextTask } from './compile'
-import { finishes } from './effects/composeFinish'
-import { compileFinishing } from './effects/finishingShaders'
+import { finishes, finishing } from './effects/finishing'
 import { meetShaders } from './meetShaders'
 import { shadowsMatch } from './shadowType'
 
@@ -51,7 +50,7 @@ export function ShaderWarmth({ onHold }: { onHold: (holding: boolean) => void })
       try {
         // Every material's shader depends on the sky's light map, and on the kind of shadow, which the canvas changes a little later.
         while (wanted && (!scene.environment || !shadowsMatch(gl, quality))) await nextTask()
-        await Promise.all([compileFor(target, gl, scene, camera), compileFor(target, gl, dreams.models, camera, scene), compileFinishing(gl, camera, elsewhere)])
+        await Promise.all([compileFor(target, gl, scene, camera), compileFor(target, gl, dreams.models, camera, scene), finishing.now?.compile(camera, elsewhere)])
         await meetShaders(gl, () => wanted)
         await upload(gl, scene, () => wanted)
       } finally {
