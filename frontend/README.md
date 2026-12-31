@@ -78,11 +78,16 @@ yet. Somebody who has the archives unpacks them once in each checkout, and then 
 npm run world -- --from <folder of archives>
 npm run world:trial    # unpacks the invented land in Chromium, from the real server; -- --maps .world for the real maps
 npm run world:guard    # fails if map or survey data has got into git
+npm run world:places   # shows a place that has been built, close to; -- --check tries it at every level, -- --pictures <dir> saves pictures of it
 ```
 
 - **A release holds only what has been published.** `.github/scripts/bundle.sh` fetches it afresh and never looks in `.world`.
 - **`src/world/maps`**: `catalogue` knows which files are there, `store` fetches, shares, keeps and lets go of them, `mapWorker` unpacks away from
   the page, and `upload` and `squeeze` hand them to the graphics card a little at a time. `WORLD_DIR` stands in for `.world`.
+- **`src/world/places`** holds the places that have been built by hand. `place` makes one ready away from the page and draws it with a light and a tone
+  of its own, leaving the renderer as it was. `detail` says what each level draws, `kit` is what any place is made from, and `light/halo` is the light
+  that catches the camera, which no level may change. Which windows are lit and where each tree stands follow from the order in which chance is asked,
+  so a change of order changes the place.
 - **A new source** is added to `tools/world/sources.mjs` once its terms have been read, and to LICENSE-MAPS.md.
 
 ## Towns

@@ -38,7 +38,7 @@ const paint = <U extends Record<string, IUniform>>(uniforms: U, fragment: string
 })
 
 /** Room on the card for a picture whose strips are still to come. */
-function roomFor(width: number, height: number): DataTexture {
+export function roomFor(width: number, height: number): DataTexture {
   const texture = new DataTexture(null, width, height)
   texture.minFilter = texture.magFilter = LinearFilter
   texture.source.dataReady = false

@@ -1,0 +1,110 @@
+// Shows a place that has been built, by itself, and tries it in a real browser, from the game's own server and under its security policy.
+//   npm run world:places                       opens a page to look at, until it is stopped with Ctrl+C
+//   npm run world:places -- --check            measures it at every level, and compares its light with what was approved
+//   npm run world:places -- --pictures <dir>   saves what it looks like along the last of the journey
+// It needs the real maps, in .world unless told otherwise with --maps. A machine with a graphics card says which to use, as for smoke.mjs:
+// SMOKE_ANGLE=d3d11 on Windows. Only then do its times mean anything.
+import assert from 'node:assert/strict'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { parseArgs } from 'node:util'
+import { chromium } from 'playwright'
+import { build } from 'vite'
+import { frontend, startServer, workFolder } from './serve.mjs'
+import { world } from './world/plugin.mjs'
+
+const { values: { maps, check, pictures, levels } } = parseArgs({
+  options: { maps: { type: 'string', default: join(frontend, '.world') }, check: { type: 'boolean' }, pictures: { type: 'string' }, levels: { type: 'string', default: 'low,phone,medium,high,ultra' } },
+})
+const { SMOKE_ANGLE: angle = 'swiftshader' } = process.env
+const PATIENCE = 300_000
+/** Shares of the journey that are looked at, as the approved pictures are named. */
+const LOOKED_AT = [0.8, 0.86, 0.9, 1]
+/** What was approved: mean light round the building in the mock-up, with the light that catches the camera and without it. */
+const APPROVED = JSON.parse(readFileSync(join(frontend, 'tools/places/approved.json'), 'utf8'))
+const ALIKE = 0.1
+/** The moment the approved pictures were taken at, for the flag and the water. */
+const CLOCK = 9.5654
+const MB = 1e6
+
+async function tryOut(tab) {
+  const told = []
+  for (const level of levels.split(',')) {
+    const opened = await tab.evaluate((level) => window.places.open(level), level)
+    assert(opened, 'There are no maps of a place that has been built: npm run world fetches them')
+    const { most, light } = await tab.evaluate(({ approved, clock }) => {
+      const { places } = window
+      places.size(1440, 900)
+      places.hold(clock)
+      const at = (moving) => Math.max(...places.JOURNEY.map((pose) => places.settled(pose, { moving }).triangles))
+      const most = { moving: at(true), resting: at(false) }
+      const light = approved.map(({ share, lit, unlit }) => ({ share, approved: [lit, unlit], now: [true, false].map((halo) => +places.brightness(places.poseAt(share), { halo }).toFixed(1)) }))
+      return { most, light }
+    }, { approved: APPROVED, clock: CLOCK })
+    const { shapes, pictures: painted, shadows } = opened.bytes
+    console.log(`${level}: ready in ${opened.ms} ms, tasks over 50 ms [${opened.longTasks}], ${opened.triangles.whole} triangles in all, at most ${most.moving} moving and ${most.resting} resting, ` +
+      `${(shapes / MB).toFixed(1)} MB of shapes, ${(painted / MB).toFixed(1)} MB of pictures, ${(shadows / MB).toFixed(1)} MB of shadows`)
+    console.log(`  light: ${light.map(({ share, approved, now }) => `${share} ${now.join('/')} (approved ${approved.join('/')})`).join(', ')}`)
+    told.push({ level, ...opened, most, light })
+    assert.equal(await tab.evaluate(() => window.places.error()), 0, 'The graphics card complained')
+  }
+  const left = await tab.evaluate(() => window.places.close())
+  for (const { level, light } of told) for (const { share, approved, now } of light) {
+    now.forEach((value, i) => assert(Math.abs(value / approved[i] - 1) < ALIKE, `At ${level} the light round the building at ${share} is ${value}, and not ${approved[i]}`))
+  }
+  console.log(`Left on the card: ${JSON.stringify(left)}`)
+}
+
+async function photograph(tab, folder) {
+  mkdirSync(folder, { recursive: true })
+  for (const level of levels.split(',')) {
+    await tab.evaluate((level) => window.places.open(level), level)
+    for (const [size, width, height, moving] of [['resting', 1440, 900, false], ['moving', 979, 612, true]]) for (const share of LOOKED_AT) for (const halo of [true, false]) {
+      const picture = await tab.evaluate(([width, height, moving, share, halo, clock]) => {
+        const { places } = window
+        places.size(width, height)
+        places.hold(clock)
+        places.settled(places.poseAt(share), { moving, halo })
+        return document.querySelector('canvas').toDataURL()
+      }, [width, height, moving, share, halo, CLOCK])
+      writeFileSync(join(folder, `${level}-${size}-${share.toFixed(2)}${halo ? '' : '-no-halo'}.png`), Buffer.from(picture.slice(picture.indexOf(',') + 1), 'base64'))
+    }
+  }
+}
+
+const work = workFolder('tgw-places-')
+let server
+let browser
+try {
+  const page = join(work.path, 'dist')
+  await build({
+    root: join(frontend, 'tools/places'), configFile: false, logLevel: 'warn', plugins: [world({ folder: resolve(maps) })],
+    worker: { format: 'es' }, build: { outDir: page, emptyOutDir: true, chunkSizeWarningLimit: 2000, assetsInlineLimit: 0 },
+  })
+  server = await startServer({ page, work: work.path })
+  if (check || pictures) {
+    browser = await chromium.launch({ args: [`--use-angle=${angle}`, '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+    const tab = await browser.newPage()
+    tab.setDefaultTimeout(PATIENCE)
+    const problems = []
+    const others = []
+    tab.on('pageerror', (error) => problems.push(error.message))
+    tab.on('console', (message) => { if (message.type() === 'error') problems.push(message.text().slice(0, 500)) })
+    tab.on('request', (request) => { if (!request.url().startsWith(server.url) && !request.url().startsWith('data:')) others.push(request.url()) })
+    await tab.goto(`${server.url}?quiet`)
+    await tab.waitForFunction(() => window.places)
+    if (pictures) await photograph(tab, resolve(pictures))
+    if (check) await tryOut(tab)
+    assert.deepEqual(await tab.evaluate(() => window.places.broken), [], 'The security policy was broken')
+    assert.deepEqual(problems, [], 'The console')
+    assert.deepEqual(others, [], 'Something was asked of another host')
+    console.log('The place is as it should be.')
+  } else {
+    console.log(`Look at it on ${server.url}. Ctrl+C stops it.`)
+    await new Promise((end) => process.once('SIGINT', end))
+  }
+} finally {
+  await browser?.close()
+  await server?.stop()
+  work.remove()
+}

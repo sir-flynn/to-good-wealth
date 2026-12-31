@@ -1,6 +1,6 @@
 import {
   CompressedTexture, GLSL3, LinearFilter, LinearMipmapLinearFilter, NearestFilter, RED_GREEN_RGTC2_Format, RGBA_S3TC_DXT5_Format,
-  RGBAIntegerFormat, ShaderMaterial, UnsignedIntType, WebGLRenderTarget, type Texture, type WebGLRenderer,
+  RGBAIntegerFormat, ShaderMaterial, SRGBColorSpace, UnsignedIntType, WebGLRenderTarget, type Texture, type WebGLRenderer,
 } from 'three'
 import type { Sheet } from './sheet'
 
@@ -8,7 +8,7 @@ import type { Sheet } from './sheet'
  * Packs a finished picture four times smaller on the card, in the block formats every desktop card reads. The card does the packing
  * itself: a worker takes ten seconds a map over it.
  */
-const FRAGMENT = `precision highp float;precision highp int;precision highp sampler2D;uniform sampler2D src;uniform int lod;uniform bool two;out uvec4 o;
+const FRAGMENT = `precision highp float;precision highp int;precision highp sampler2D;uniform sampler2D src;uniform int lod;uniform bool two,screen;out uvec4 o;
   vec4 px[16];
   // one channel: two ends and eight steps between them
   uvec2 single(int c){float lo=1.,hi=0.;for(int i=0;i<16;i++){lo=min(lo,px[i][c]);hi=max(hi,px[i][c]);}
@@ -22,13 +22,15 @@ const FRAGMENT = `precision highp float;precision highp int;precision highp samp
     float lo=1e9,hi=-1e9;for(int i=0;i<16;i++){float t=dot(px[i].rgb-m,v);lo=min(lo,t);hi=max(hi,t);}float in_=(hi-lo)/24.;
     uint a=to565(m+v*(hi-in_)),b=to565(m+v*(lo+in_));if(a<b){uint t=a;a=b;b=t;}if(a==b)return uvec2(a|(b<<16),0u);
     vec3 A=of565(a),d=of565(b)-A;float n=dot(d,d);uint bits=0u;for(int i=0;i<16;i++){int k=int(clamp(dot(px[i].rgb-A,d)/n,0.,1.)*3.+.5);bits|=(k==0?0u:k==3?1u:uint(k+1))<<(i*2);}return uvec2(a|(b<<16),bits);}
-  void main(){ivec2 at=ivec2(gl_FragCoord.xy)*4,s=textureSize(src,lod)-1;for(int i=0;i<16;i++)px[i]=texelFetch(src,min(at+ivec2(i&3,i>>2),s),lod);
+  // the card reads a painting as light, and blocks of one are kept as the screen's colours
+  vec3 asScreen(vec3 c){return mix(c*12.92,pow(c,vec3(.4166667))*1.055-.055,step(vec3(.0031308),c));}
+  void main(){ivec2 at=ivec2(gl_FragCoord.xy)*4,s=textureSize(src,lod)-1;for(int i=0;i<16;i++){px[i]=texelFetch(src,min(at+ivec2(i&3,i>>2),s),lod);if(screen)px[i].rgb=asScreen(px[i].rgb);}
     o=two?uvec4(single(0),single(1)):uvec4(single(3),colours());}`
 
 export interface Squeezer {
   /** Before the first picture. */
   prepare(): Promise<void>
-  /** Takes a drawn target with its smaller copies and gives back the squeezed picture. The target is let go. */
+  /** Takes a drawn target with its smaller copies and gives back the squeezed picture, in the same kind of colours. The target is let go. */
   squeeze(target: WebGLRenderTarget, slopes: boolean): Promise<Texture>
   dispose(): void
 }
@@ -36,8 +38,11 @@ export interface Squeezer {
 export const canSqueeze = ({ extensions }: WebGLRenderer) =>
   extensions.has('WEBGL_compressed_texture_s3tc') && extensions.has('EXT_texture_compression_rgtc')
 
+/** And whether it can read a painting that way: a picture kept in the screen's own colours. */
+export const canSqueezePaintings = (gl: WebGLRenderer) => canSqueeze(gl) && gl.extensions.has('WEBGL_compressed_texture_s3tc_srgb')
+
 export function createSqueezer(gl: WebGLRenderer, sheet: Sheet, breathe: () => Promise<void>): Squeezer {
-  const uniforms = { src: { value: null as Texture | null }, lod: { value: 0 }, two: { value: false } }
+  const uniforms = { src: { value: null as Texture | null }, lod: { value: 0 }, two: { value: false }, screen: { value: false } }
   const material = new ShaderMaterial({
     glslVersion: GLSL3, uniforms, vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: FRAGMENT,
     depthTest: false, depthWrite: false, toneMapped: false,
@@ -54,6 +59,7 @@ export function createSqueezer(gl: WebGLRenderer, sheet: Sheet, breathe: () => P
       uniforms.src.value = target.texture
       uniforms.two.value = slopes
       uniforms.lod.value = lod
+      uniforms.screen.value = target.texture.colorSpace === SRGBColorSpace
       return { data: new Uint8Array((await sheet.read(material, drawn)).buffer), width, height }
     } finally {
       drawn.dispose()
@@ -78,6 +84,7 @@ export function createSqueezer(gl: WebGLRenderer, sheet: Sheet, breathe: () => P
         packed.wrapS = target.texture.wrapS
         packed.wrapT = target.texture.wrapT
         packed.anisotropy = target.texture.anisotropy
+        packed.colorSpace = target.texture.colorSpace
         packed.needsUpdate = true
         await breathe()
         gl.initTexture(packed)
