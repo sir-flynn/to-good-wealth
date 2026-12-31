@@ -229,6 +229,41 @@ async function beginOften(browser, openServer, screen) {
   assert.equal(started, begun, 'starts with sound')
 }
 
+/** For one trial: a browser of its own for each round of the three screens. */
+async function trial(openServer) {
+  const until20 = Date.now() + Number(process.env.TRIAL_MINUTES ?? 17) * 60_000
+  const count = {}
+  const round = async (which, abreast) => {
+    const server = await openServer()
+    const own = await launch(engine)
+    for (const screen of Object.keys(SCREENS)) {
+      const key = `${screen} ${abreast} abreast`
+      count[key] ??= { good: 0, bad: 0, slowest: 0 }
+      const ada = await sitAt(own, screen)
+      try {
+        await begin(ada, server.url, screen, (what) => takePicture(ada, `${engine} ${screen} ${what}`))
+        count[key].good++
+        const story = await ada.page.evaluate(() => window.soundStory())
+        const at = (words) => parseInt(story.find((line) => line.includes(words)) ?? 'NaN')
+        const took = at('became running') - at('built')
+        count[key].slowest = Math.max(count[key].slowest, took || 0)
+        if (took > 2000) console.log(`${engine}, ${screen}, round ${which}, SLOW:\n${story.join('\n')}`)
+      } catch (error) {
+        count[key].bad++
+        console.error(`${engine}, ${screen}, round ${which}, ${abreast} abreast, BAD: ${error.message}`)
+      }
+      await ada.page.context().close().catch(() => {})
+    }
+    await own.close()
+    await server.stop()
+  }
+  let which = 0
+  const half = Date.now() + (until20 - Date.now()) / 2
+  while (Date.now() < half) await round(++which, 1)
+  await Promise.all([1, 2, 3].map(async () => { while (Date.now() < until20) await round(++which, 3).catch((error) => console.error(`ROUND ${error.message}`)) }))
+  console.log(`${engine} TRIAL ${JSON.stringify(count)}`)
+}
+
 async function play(browser, server, screen) {
   const { width, height } = SCREENS[screen]
   const line = await lifeline(server)
@@ -308,6 +343,7 @@ try {
   const built = buildPage(work.path)
   const openServer = () => startServer({ page: built, work: work.path, tags: FULL ? '' : 'smoke' })
   if (!STARTS) server = await openServer()
+  if (process.env.CI || process.env.TRIAL_MINUTES) { await trial(openServer); process.exit(0) }
   browser = await launch(engine)
   console.log(`In ${engine} ${browser.version()}`)
   let failed = 0
