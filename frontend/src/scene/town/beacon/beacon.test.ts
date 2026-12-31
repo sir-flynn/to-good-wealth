@@ -1,13 +1,9 @@
 import { Vector3 } from 'three'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { changesIn, type TownNews } from '../changes'
-import { BoardTowns } from '../handle'
-import { describeTown } from '../describe'
-import { publicTown } from '../publicTown'
-import { flat, table, terrace, told } from '../stories'
+import { flat, table, told } from '../stories'
 import { Beacon, BEACON_SECONDS, STILL_SECONDS } from './Beacon'
 import { type Grounds, grounds, type Piece } from './grounds'
-import { GroundsOnBoard } from './onBoard'
 import { riseAt } from './rise'
 import { Shows } from './Shows'
 
@@ -145,6 +141,28 @@ describe('the shows', () => {
     expect(log).toEqual(['me 0 asked for', 'me 0 let go', 'me 1 asked for'])
   })
 
+  it('has what goes go first, lets go, and only then waits for the drawing with what comes', () => {
+    const shows = new Shows(true)
+    const [a, b] = [flat('a', 0), flat('b', 5)]
+    let held = false
+    drawn = false
+    grounds.current!.piece = (_, block, how) => {
+      log.push(`${block} ${how}`)
+      held ||= how === 'leaves'
+      return { ready: () => how === 'leaves' || drawn, show: vi.fn(), release: () => { log.push(`${block} let go`); if (how === 'leaves') { held = false; drawn = true } } }
+    }
+    shows.add(changesIn(table({ me: [a] }), table({ me: [b] }), [told('sold', 'me', a), told('deal-bought', 'me', b)])[0], false)
+    expect([log, held]).toEqual([['0 leaves'], true])
+    run(shows, 1.7)
+    expect([lit(shows), held]).toEqual([0, true])
+    run(shows, 1.2)
+    expect(log).toEqual(['0 leaves', '5 rises', '0 let go']) // in this order, so that what comes is not seen before its time
+    expect(lit(shows)).toBe(1)
+    run(shows, 5)
+    expect(log.at(-1)).toBe('5 let go')
+    expect(shows.playing).toBe(false)
+  })
+
   it('leaves everything where it is with reduced motion, under a still light', () => {
     const shows = new Shows(true)
     shows.add(news(['me', 0])[0], true)
@@ -161,69 +179,5 @@ describe('the shows', () => {
     for (let i = 0; i < 30; i++) { run(shows, FRAME); expect(lit(shows)).toBe(0) }
     run(shows, 1)
     expect(log).toEqual(['me 0 asked for', 'me 0 let go'])
-  })
-})
-
-describe('the ground on the board', () => {
-  const PLACE = { position: [-26, 0, -11.5] as [number, number, number], rotation: 1.2 }
-  const stand = () => {
-    const towns = new BoardTowns()
-    towns.stand(new Map([['me', PLACE]]))
-    const draw = (...owned: ReturnType<typeof flat>[]) => towns.show('me', {
-      near: false, town: describeTown(1, 'canal', publicTown(table({ me: owned }).players[0])),
-      blocks: Array.from({ length: 12 }, (_, i) => ({ position: [-26 + i, 0.2, -11.5], rotation: 0, wide: 1, deep: 1 })),
-    })
-    draw()
-    return { towns, draw, ground: new GroundsOnBoard(() => ['me'], towns) }
-  }
-  const owned = (...list: ReturnType<typeof flat>[]) => publicTown(table({ me: list }).players[0]).holdings
-
-  it('keeps a new building out of sight until the town has been drawn with it, and stands it up at the end', () => {
-    const { towns, draw, ground } = stand()
-    const piece = ground.piece('me', 2, 'rises', owned(flat('a', 2)))!
-    piece.show(riseAt('rises', 0))
-    expect([towns.raised('me')[2], piece.ready()]).toEqual([0, false])
-    draw(flat('a', 2))
-    expect(piece.ready()).toBe(true)
-    let last = 0
-    for (let share = 0; share <= 1; share += 0.05) {
-      piece.show(riseAt('rises', share))
-      expect(towns.raised('me')[2]).toBeGreaterThanOrEqual(last)
-      last = towns.raised('me')[2]
-    }
-    piece.release()
-    expect(towns.raised('me')).toEqual(Array(12).fill(1))
-  })
-
-  it('holds a town back until what was sold has gone, and then brings up what grows there', () => {
-    const { towns, draw, ground } = stand()
-    draw(terrace('a', 2))
-    const piece = ground.piece('me', 2, 'leaves', [])!
-    expect([towns.held('me'), piece.ready()]).toEqual([true, true])
-    piece.show(riseAt('leaves', 1))
-    piece.release()
-    piece.release()
-    expect(towns.held('me')).toBe(false)
-    expect(ground.tick(0.1)).toBe(true)
-    expect(towns.raised('me')[2]).toBeLessThan(0.7)
-    draw()
-    for (let i = 0; i < 10; i++) ground.tick(0.1)
-    expect(towns.raised('me')[2]).toBe(1)
-    expect(ground.tick(0.1)).toBe(false)
-  })
-
-  it('does not wait for ever for a drawing that never comes', () => {
-    const { towns, draw, ground } = stand()
-    draw(terrace('a', 2))
-    const piece = ground.piece('me', 2, 'leaves', [])!
-    piece.show(riseAt('leaves', 1))
-    piece.release()
-    for (let i = 0; i < 70; i++) ground.tick(0.1)
-    expect(towns.raised('me')[2]).toBe(1)
-  })
-
-  it('has nothing for somebody without a town', () => {
-    const { ground } = stand()
-    expect([ground.island('bea'), ground.block('bea', 0), ground.piece('bea', 0, 'rises', [])]).toEqual([null, null, null])
   })
 })

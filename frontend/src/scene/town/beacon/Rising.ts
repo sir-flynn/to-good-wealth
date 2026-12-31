@@ -1,7 +1,8 @@
-import { BufferGeometry, type DataTexture, Group, Mesh, type MeshStandardMaterial } from 'three'
+import { BufferGeometry, DataTexture, Group, Mesh, type MeshStandardMaterial } from 'three'
 import type { Preset } from '../../../settings/quality'
 import { townMaterial, type TownLight } from '../draw/material'
 import { patched } from '../draw/patched'
+import type { Detail } from '../draw/town'
 import type { Welded } from '../draw/weld'
 import { PARTS, type Part } from '../kit/bag'
 import type { Rise } from './rise'
@@ -27,7 +28,8 @@ interface Own { uTop: { value: number }; uLift: { value: number }; uTall: { valu
 function risingMaterial({ map, paint, steps, light, arrival }: RisingLook, foot: number) {
   const { material, light: town } = townMaterial({ map, paint, steps })
   const own: Own = { uTop: { value: NOWHERE }, uLift: { value: 0 }, uTall: { value: 1 }, uFoot: { value: foot }, uEdge: { value: 0 }, uWarm: { value: 0 }, uLit: { value: 0 } }
-  Object.assign(town, light)
+  const { uSunk: _, ...shared } = light // the town's own copy of the block is kept down, and this one is not
+  Object.assign(town, shared)
   const draw = material.onBeforeCompile
   material.defines!.COURSES = arrival === 'courses' ? 1 : 0
   material.onBeforeCompile = (shader, gl) => {
@@ -64,10 +66,12 @@ export class Rising {
       const geometry = new BufferGeometry() // the numbers themselves stay the town's: only which of them are drawn is its own
       for (const name of Object.keys(town.attributes)) geometry.setAttribute(name, town.getAttribute(name))
       geometry.setIndex(town.index)
+      geometry.boundingSphere = town.boundingSphere
       const { material, own } = risingMaterial(look, foot)
       for (const range of ranges) if (range[part][1]) geometry.addGroup(...range[part], 0)
       const mesh = new Mesh(geometry, [material]) as unknown as Mesh<BufferGeometry, MeshStandardMaterial>
       mesh.frustumCulled = false
+      mesh.raycast = () => {} // its corners are on the graphics card alone
       this.group.add(mesh)
       return [part, { mesh, own }]
     })) as typeof this.parts
@@ -99,9 +103,27 @@ export class Rising {
   }
 
   dispose() {
-    // its geometries hold nothing but what is the town's, which the town lets go of
-    for (const { mesh } of Object.values(this.parts)) for (const each of [mesh.material].flat()) each.dispose()
+    for (const { mesh } of Object.values(this.parts)) {
+      for (const each of [mesh.material].flat()) each.dispose()
+      // three.js lets go of the numbers with the shape, and these are the town's
+      mesh.geometry.setIndex(null)
+      for (const name of Object.keys(mesh.geometry.attributes)) mesh.geometry.deleteAttribute(name)
+      mesh.geometry.dispose()
+    }
   }
+}
+
+/** Something that is never seen, for the graphics card to have the shaders of a block ready before the first goes up, and to keep them after it. */
+export function spareRising(arrival: Preset['arrival'], details: readonly Pick<Detail, 'heights' | 'steps'>[]) {
+  const group = new Group()
+  const spares = details.map(({ heights, steps }) => {
+    const map = new DataTexture(null, heights, heights)
+    const { light, material: plain } = townMaterial({ map, paint: map, steps })
+    plain.dispose()
+    return new Mesh(new BufferGeometry(), risingMaterial({ map, paint: map, steps, light, arrival }, 0).material)
+  })
+  group.add(...spares)
+  return { group, dispose() { for (const { material } of spares) material.dispose() } }
 }
 
 /** Where to draw a town without these bags: the stretches of its index in between, for the groups of its geometry. */

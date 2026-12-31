@@ -1,8 +1,11 @@
 // What the rest of the scene may ask of the towns on the board: where something stands, to have a block sink or rise, to have a town
 // wait before it changes, and to have one drawn finely. It brings neither three.js nor the towns' code with it. See "The handle" in
 // frontend/README.md.
+import type { Mesh } from 'three'
 import type { TownPlace, Vec3 } from '../layout'
 import type { Town } from './describe'
+import type { TownLight } from './draw/material'
+import type { Welded } from './draw/weld'
 import { BLOCKS } from './weights'
 
 /** Where one block stands, on the board and in its units. */
@@ -13,12 +16,25 @@ export interface BlockPlace {
   rotation: number
   wide: number
   deep: number
+  /** From there to the top of the highest thing on it. */
+  high: number
+}
+/** What the town on show is drawn with, for whoever draws a part of it in another way. All of it goes when another drawing takes its place. */
+export interface Drawing {
+  mesh: Mesh
+  /** Where each of its pieces is in the index. */
+  ranges: Welded['ranges']
+  /** Its light, and its two pictures from above. */
+  light: TownLight
+  /** How far the light is followed for shade. */
+  steps: number
 }
 /** What is to be seen of somebody's town at this moment, which is a little behind the state of the game. */
 export interface Shown {
   town: Town
   near: boolean
   blocks: readonly BlockPlace[]
+  drawing: Drawing
 }
 
 const UP = Array<number>(BLOCKS).fill(1)
@@ -67,7 +83,9 @@ export class BoardTowns {
   }
   get nearAsked(): string | null { return this.asked.at(-1)?.playerId ?? null }
 
-  /** Called whenever another drawing of somebody's town has taken the place of the last. Returns how to stop. */
+  /**
+   * Called whenever another drawing of somebody's town has taken the place of the last, whose shapes are let go of straight after. Returns how to stop.
+   */
   watch(watcher: (playerId: string) => void): () => void {
     this.watchers.add(watcher)
     return () => { this.watchers.delete(watcher) }

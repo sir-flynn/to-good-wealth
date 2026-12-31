@@ -69,7 +69,7 @@ export function Towns() {
       let compiled = false
       const judgeAgain = holdJudgement()
       void compileFor(finishes(latest.current) ? elsewhere : null, gl, mesh, camera, scene).catch(() => {}).then(() => { compiled = true; judgeAgain() })
-      return { mesh, light, step: () => step() && compiled, dispose() { judgeAgain(); town.dispose(); material.dispose() } }
+      return { mesh, light, ranges: drawn.mesh.ranges, steps: detail.steps, step: () => step() && compiled, dispose() { judgeAgain(); town.dispose(); material.dispose() } }
     }
     const made = new Keeper(openStudio(), makeForm, (piece) => shapeOf(piece, statueDetail(latest.current)), boardTowns)
     setKeeper(made)

@@ -1,4 +1,5 @@
 import { PARTS, type Bag, type Part } from '../kit/bag'
+import { BLOCKS } from '../weights'
 
 /** Numbers to a metre in the stored corners. A town's mesh is made smaller by as much. */
 export const FINE = 256
@@ -76,6 +77,18 @@ export function join(meshes: readonly Welded[]): Welded {
     at += index.length
   }
   return made
+}
+
+/** Where the two pieces of a block are among those of a town, as `piecesOf` has them: what is owned on it, and its neighbours. */
+export const piecesOn = (block: number) => [2 + block, 2 + BLOCKS + block] as const
+
+/** The highest corner in each of these stretches of bags, in metres, and never less than `least` of each. */
+export function topsOf({ position, ends }: Pick<Welded, 'position' | 'ends'>, bags: readonly (readonly number[])[], least: readonly number[]): number[] {
+  return bags.map((some, i) => {
+    let top = least[i] * FINE
+    for (const bag of some) for (let corner = bag ? ends[bag - 1] : 0; corner < ends[bag]; corner++) top = Math.max(top, position[corner * 4 + 1])
+    return top / FINE
+  })
 }
 
 export const bytesOf = ({ position, normal, ink, uv, info, index }: Welded) => [position, normal, ink, uv, info, index].reduce((sum, { byteLength }) => sum + byteLength, 0)

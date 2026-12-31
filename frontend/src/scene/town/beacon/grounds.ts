@@ -30,8 +30,8 @@ export interface Grounds {
   block(playerId: string, block: number): Block | null
   /** To be asked for as soon as the news comes, before the town is drawn anew. `after` is what stands on the block in the end. */
   piece(playerId: string, block: number, how: How, after: readonly PublicHolding[]): Piece | null
-  /** The height of whatever stands at a point of the board, for a camera that must not end up inside it. */
-  over?(x: number, z: number): number
+  /** The height of whatever stands in this player's town at a point of the board, for a camera that must not end up inside it. It is asked very often. */
+  over?(playerId: string): (x: number, z: number) => number
 }
 
 /** The towns, once they are drawn. While there are none, everything is celebrated on the board as before. */

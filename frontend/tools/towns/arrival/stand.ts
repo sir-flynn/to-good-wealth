@@ -136,9 +136,9 @@ export class Stand implements Grounds {
     }
   }
 
-  over(x: number, z: number) {
-    for (const { drawn, group, turn } of this.stood.values()) {
-      if (!drawn) continue
+  over = (playerId: string) => (x: number, z: number) => {
+    const { drawn, group, turn } = this.stood.get(playerId)!
+    if (drawn) {
       const at = new Vector3(x - group.position.x, 0, z - group.position.z).applyAxisAngle(UP, -turn).divideScalar(SCALE)
       if (Math.max(Math.abs(at.x), Math.abs(at.z)) < SPAN / 2) return heightIn(drawn.made.heights, at.x, at.z) * SCALE
     }

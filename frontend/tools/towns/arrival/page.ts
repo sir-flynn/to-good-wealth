@@ -72,7 +72,7 @@ window.at = async (seconds, { playerId, block, angle, lean, way = 1, insets = NO
   now = seconds
   const island = stand!.island(playerId)!
   const room = { width, height, insets }
-  const there = lean ? leanTowards(HOME, island, room) : poseOf(sightOf(island, block === null ? null : stand!.block(playerId, block), angle - 1, room, (x, z) => stand!.over(x, z)), room)
+  const there = lean ? leanTowards(HOME, island, room) : poseOf(sightOf(island, block === null ? null : stand!.block(playerId, block), angle - 1, room, stand!.over(playerId)), room)
   const { position, target, shiftX, shiftY } = onTheWay(HOME, there, way)
   Object.assign(camera, { aspect: width / height })
   camera.position.copy(position)

@@ -21,7 +21,7 @@ export interface Rise {
 export const STANDS: Rise = { walls: 1, roof: 1, fittings: 1, things: 1, lights: 1, tall: 1, edge: 0 }
 const GONE: Rise = { walls: 0, roof: 0, fittings: 0, things: 0, lights: 0, tall: 1, edge: 0 }
 /** What was there before something grew, as a share of what is there now. */
-const BEFORE = 0.72
+export const BEFORE = 0.72
 
 const between = (from: number, to: number, share: number) => MathUtils.smoothstep(share, from, to)
 
