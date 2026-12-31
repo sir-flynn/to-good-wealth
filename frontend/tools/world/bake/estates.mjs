@@ -84,7 +84,7 @@ export function withoutHouses(osm, sites) {
   const filled = (each) => ({ ...each, ...(each.rings ? { rings: each.rings.filter(({ role, ring }) => role !== 'inner' || areaOf(flatAbout(about, ring)) >= OPEN) } : {}) })
   const told = (each) => {
     const { tags } = each
-    if (tags.building || tags.barrier) return null
+    if (tags.building) return null
     if (tags.highway) return STREET.test(tags.highway) ? each : null
     if (tags.leisure === 'golf_course' || tags.leisure === 'park') return filled(each)
     if (tags.leisure === 'pitch') return club.has(each.id) ? each : null

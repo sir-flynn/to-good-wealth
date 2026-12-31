@@ -95,7 +95,11 @@ function lampsOf({ buildings, lines }, k, size, estates) {
       for (; along < length; along += 45) {
         const x = ax + ((bx - ax) * along) / length
         const z = az + ((bz - az) * along) / length
-        const lit = near(x, z) || inEstate(estates, x, z)
+        if (inEstate(estates, x, z)) {
+          dots.push(mark(x, z, k, size, 2, 0.9))
+          continue
+        }
+        const lit = near(x, z)
         if (lit || width >= 9) dots.push(mark(x, z, k, size, 1.5, lit ? 0.6 : 0.35))
       }
       along -= length

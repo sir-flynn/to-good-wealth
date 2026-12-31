@@ -33,7 +33,7 @@
     {"id": "ocean-watch", "grade": "plot", "lat": 38.365, "lng": -28.29, "look": 20, "width": 45, "extract": "europe/azores", "near": {"id": "node/25270689", "name": "Lajes do Pico", "within": 6000, "read": "2026-12-31"}, "on": "ocean-watch-6"},
     {"id": "lake-cabin", "grade": "plot", "lat": 47.9, "lng": -114.0323, "look": 280, "width": 20, "extract": "north-america/us/montana", "margin": 25000, "near": {"id": "relation/17775573", "name": "Flathead Lake State Park", "within": 12000, "read": "2026-12-31"}, "on": "lake-cabin-6"},
     {"id": "queensdown-house", "grade": "plot", "lat": 51.526, "lng": -1.552, "look": 300, "width": 60, "home": true, "on": "queensdown-house-6"},
-    {"id": "grandvenor-house", "grade": "plot", "lat": 51.3402, "lng": -0.443, "look": 315, "width": 60, "home": true, "extract": "europe/united-kingdom/england/surrey", "estate": [{"lat": 51.354, "lng": -0.447, "metres": 1150}, {"lat": 51.345, "lng": -0.447, "metres": 1150}], "on": "grandvenor-house-6"}
+    {"id": "grandvenor-house", "grade": "plot", "lat": 51.3402, "lng": -0.443, "look": 315, "width": 60, "home": true, "extract": "europe/united-kingdom/england/surrey", "estate": [{"lat": 51.354, "lng": -0.445, "metres": 1250}, {"lat": 51.345, "lng": -0.447, "metres": 1150}], "on": "grandvenor-house-6"}
   ],
   "maps": [
     {"id": "ancient-cities-1", "level": 1, "lat": 21.16492, "lng": 94.88129},

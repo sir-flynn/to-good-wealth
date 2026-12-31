@@ -107,7 +107,7 @@ export function ground(r, g, b) {
 }
 
 /** How much of a town an estate counts as, where nothing may tell one part of it from another. */
-const EVEN = 0.25
+const EVEN = 0.1
 
 /**
  * Levels 2 to 6. `up` reads the level round this one at a dot of this one: up.colour(x, y, k), up.water(x, y), up.lamp(x, y).

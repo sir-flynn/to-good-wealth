@@ -19,7 +19,7 @@ const COURSE = way('course', { leisure: 'golf_course' }, square(200))
 const left = (things, sites = [MANOR]) => withoutHouses({ read: '2026-12-30', things }, sites).things.map(({ id }) => id.slice(id.indexOf('/') + 1))
 
 it('tells of the streets, the golf, the water, the club and the open ground of an estate', () => {
-  const courts = [0, 1, 2, 3, 4].map((i) => way(`court-${i}`, { leisure: 'pitch' }, square(15, 500 + i * 40, 500)))
+  const courts = [0, 1, 2, 3, 4].map((i) => way(`court-${i}`, { leisure: 'pitch', barrier: 'fence' }, square(15, 500 + i * 40, 500)))
   const things = [COURSE, way('street', { highway: 'residential' }, [[-900, 300], [900, 300]].map(at)), way('green', { golf: 'green' }, square(10, 100)), way('lake', { natural: 'water' }, square(40, -600)), way('hazard', { natural: 'water' }, square(8, 50, 50)), way('brook', { waterway: 'stream' }, [[-900, 400], [900, 400]].map(at)), way('heath', { natural: 'heath' }, square(90, 0, -600)), ...courts]
   expect(left(things)).toEqual(things.map(({ id }) => id.slice(4)))
 })
