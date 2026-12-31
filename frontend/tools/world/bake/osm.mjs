@@ -1,13 +1,11 @@
 // What OpenStreetMap knows of a place, taken from a downloaded extract and kept without names, addresses or notes.
 import { fromEarth } from '../../../src/world/maps/where.ts'
 
-const WIDE = 3200 // metres each way for roads, water and green
-const NEAR = 1500 // and for buildings, of which a city has very many
+const WIDE = 3200 // metres each way: the whole of the nearest map
 const CLOSE = 500 // and for hedges and single trees
 
 const WANTED = [
-  [WIDE, { natural: /^(water|wood|scrub|heath|sand|beach|coastline|grassland|bare_rock|glacier|reef|wetland)$/, landuse: /^(forest|grass|farmland|meadow|residential|orchard|vineyard|cemetery|recreation_ground|quarry)$/, leisure: /^(park|garden|pitch|golf_course|swimming_pool|marina)$/, waterway: /^(river|stream|canal|riverbank|dock)$/, aeroway: /^(runway|taxiway|apron)$/, man_made: /^(pier|breakwater|quay)$/, amenity: /^parking$/, place: /^square$/, highway: /./, golf: /./ }],
-  [NEAR, { building: /./ }],
+  [WIDE, { natural: /^(water|wood|scrub|heath|sand|beach|coastline|grassland|bare_rock|glacier|reef|wetland)$/, landuse: /^(forest|grass|farmland|meadow|residential|orchard|vineyard|cemetery|recreation_ground|quarry)$/, leisure: /^(park|garden|pitch|golf_course|swimming_pool|marina)$/, waterway: /^(river|stream|canal|riverbank|dock)$/, aeroway: /^(runway|taxiway|apron)$/, man_made: /^(pier|breakwater|quay)$/, amenity: /^parking$/, place: /^square$/, highway: /./, golf: /./, building: /./ }],
   [CLOSE, { barrier: /^hedge$/ }],
 ]
 

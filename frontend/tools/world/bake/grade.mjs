@@ -6,12 +6,16 @@ import { LIGHT, blur, clamp, reader, smaller, soft } from './fields.mjs'
 const ICE = [LIGHT[226], LIGHT[233], LIGHT[240]]
 const LAKE = [0.011, 0.022, 0.042]
 const SHORE = 25 // some surveys show the sea beside a cliff as high as this
-const SHALLOW = [0.05, 0.27, 0.27]
+const LAGOON = [[0.02, 0.15, 0.2], [0.045, 0.27, 0.28], [0.17, 0.44, 0.4]] // from deep to a hand's breadth over sand
 
 /** Sea in one manner everywhere: how light it is tells how deep. */
 export const sea = (r, g, b) => {
   const d = clamp((0.25 * r + 0.75 * g) * 9) ** 0.62
   return [0.006 + 0.05 * d * d, 0.012 + 0.17 * d ** 1.5, 0.045 + 0.24 * d]
+}
+const lagoon = (g, k) => {
+  const [deep, mid, sand] = LAGOON.map((colour) => colour[k])
+  return deep + (mid - deep) * clamp((g - 70) / 90) + (sand - mid) * clamp((g - 160) / 80)
 }
 export const glow = (lights, i) => clamp((lights[i * 3] * 0.6 + lights[i * 3 + 1] * 0.4 - lights[i * 3 + 2] * 0.72 - 9) / 105) ** 0.8
 
@@ -121,7 +125,7 @@ export function gradeNear({ level, half, colour, height, cover, charted, lights,
         const shallow = level > 2 ? soft(52, 150, g) * soft(0.95, 1.15, (g + 1) / (r + 1)) : 0
         for (let k = 0; k < 3; k++) {
           const open = up.colour(x, y, k) * share + [0.03, 0.09, 0.17][k] * (1 - share)
-          wet[k] += (open + (SHALLOW[k] * (0.45 + 0.55 * soft(90, 190, g)) - open) * shallow - wet[k]) * salt[i]
+          wet[k] += (open + (lagoon(g, k) - open) * shallow - wet[k]) * salt[i]
         }
       }
       for (let k = 0; k < 3; k++) o[k] += (wet[k] - o[k]) * water[i]

@@ -11,6 +11,7 @@ const COLOUR = {
 }
 const ROAD = { made: '#5f5a56', edge: '#7d7a70', track: '#a3937f' }
 const ROOF = '#6b6664'
+const ROOFED = 0.5 // the picture from space keeps half of each roof's own colour
 const TREE = [0x3a, 0x46, 0x26].map((value) => LIGHT[value])
 
 const hushed = (homes, x, z) => homes.some(([hx, hz]) => Math.hypot(hx - x, hz - z) < HUSH)
@@ -80,13 +81,13 @@ async function drawPlan({ found, size, k, points }) {
   const greens = Object.entries(COLOUR).map(([kind, [colour, share]]) => (areas[kind] ?? []).map((ring) => shape(ring, `fill="${colour}" fill-opacity="${share}"`)).join('')).join('')
   const made = lines.filter(([width]) => width > 2.5)
   const roads = made.map(([width, , ...line]) => stroke(line, width + 2, ROAD.edge)).join('') + lines.map(([width, , ...line]) => stroke(line, width, width > 3 ? ROAD.made : ROAD.track)).join('')
-  const roofs = `<g fill="${ROOF}">${buildings.map(({ ring }) => shape(ring, '')).join('')}</g>`
+  const roofs = (share) => `<g fill="${ROOF}" fill-opacity="${share}">${buildings.map(({ ring }) => shape(ring, '')).join('')}</g>`
   const lakes = water.map((rings) => `<path fill-rule="evenodd" d="${rings.map((ring) => `M${points(ring)}Z`).join('')}"/>`).join('')
   const brooks = streams.map(([width, ...line]) => stroke(line, width, '#fff')).join('')
   const pen = 'fill="none" stroke-linecap="round" stroke-linejoin="round"'
   return {
-    ground: await drawn(size, `${greens}<g ${pen}>${roads}</g>${roofs}`),
-    roofs: await drawn(size, roofs),
+    ground: await drawn(size, `${greens}<g ${pen}>${roads}</g>${roofs(ROOFED)}`),
+    roofs: await drawn(size, roofs(1)),
     water: await drawn(size, `<g fill="#fff">${lakes}</g><g ${pen}>${brooks}</g>`),
     lamps: await drawn(size, lampsOf(found, k, size), '<filter id="b" x="0" y="0" width="100%" height="100%"><feGaussianBlur stdDeviation="3"/></filter>'),
   }
