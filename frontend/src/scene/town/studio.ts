@@ -1,7 +1,7 @@
 import type { Drawn, Failed, Farewell, Order } from './worker'
 
 export interface Studio {
-  /** Draws a town, or the rest of one that was drawn before under the same name. */
+  /** Draws a town, or the rest of one that was drawn before under the same name. The shape of the statue goes with the order, and is not to be used again. */
   draw(order: Omit<Order, 'id'>): Promise<Drawn>
   forget(of: string): void
   dispose(): void
@@ -38,7 +38,7 @@ export function openStudio(start: () => Worker = openWorker): Studio {
       const id = ++lastId
       worker ??= open()
       waiting.set(id, { resolve, reject })
-      worker.postMessage({ ...order, id } satisfies Order)
+      worker.postMessage({ ...order, id } satisfies Order, [order.statue.corners.buffer, order.statue.faces.buffer])
     }),
     forget: (of) => worker?.postMessage({ forget: of } satisfies Farewell),
     dispose: () => close('The towns were put away.'),
