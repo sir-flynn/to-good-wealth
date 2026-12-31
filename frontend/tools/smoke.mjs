@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 
 const PATIENCE = 30_000
+const PRESS_PATIENCE = 5000 // a button is pressed once it has kept still for two frames, and drawing without a graphics card may take a second over each
 const GAME_PATIENCE = 120_000 // a whole game, drawn without a graphics card, on a machine that may be busy
 const root = fileURLToPath(new URL('../..', import.meta.url))
 const work = mkdtempSync(join(tmpdir(), 'tgw-smoke-'))
@@ -75,7 +76,7 @@ async function takeTurn(person) {
   const win = buttons.filter({ hasText: /^Buy (?!it|a stake)/ }).and(page.locator(':not([aria-disabled])'))
   const news = buttons.filter({ hasText: /^Carry on$/ }) // about somebody else's dream, and in the way of the roll until it is read
   const target = (await win.count()) ? win : (await news.count()) ? news : state.phase === 'roll' ? buttons.filter({ hasText: /^Roll/ }).first() : buttons.and(page.locator(':not([aria-disabled])')).last()
-  await target.click({ timeout: 1000 }).catch(() => {}) // the card may have moved on; look again
+  await target.click({ timeout: PRESS_PATIENCE }).catch(() => {}) // the card may have moved on; look again
 }
 
 /** Somebody reading a sheet when their move comes is told so inside it, and one press takes them there. */
@@ -198,12 +199,12 @@ async function watchReel(browser, url) {
       const words = () => page.locator('[aria-live]').textContent()
       const before = await words()
       await until(async () => { // a card that has only just come out ignores a press, in case it was meant for the last one
-        await wanted.click({ timeout: 1000 }).catch(() => {})
+        await wanted.click({ timeout: PRESS_PATIENCE }).catch(() => {})
         return (await words()) !== before
       }, 'an answer to the press')
       pressed++
     } else if (!(await card.count())) await button(eve, 'Next').click()
-  }, 'the end of the reel')
+  }, 'the end of the reel', GAME_PATIENCE)
   assert.equal(pressed, presses.length, 'The reel did not offer everything there is to press')
   assert.equal(sockets, 0, 'The reel opened a socket')
   assert.equal(await page.title(), 'How it works | To Good Wealth')
@@ -222,7 +223,7 @@ async function hearOfLastLap(person) {
   const { page, name } = person
   await until(async () => {
     if (await page.getByText(/reached the flag$|^The last lap$/).first().isVisible()) return true
-    await button(person, /^Carry on$/).click({ timeout: 1000 }).catch(() => {}) // the dream comes first
+    await button(person, /^Carry on$/).click({ timeout: PRESS_PATIENCE }).catch(() => {}) // the dream comes first
   }, `${name} to be told of the last lap`)
 }
 

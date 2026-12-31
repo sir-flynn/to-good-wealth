@@ -553,17 +553,18 @@ Quorrow, are invented, and which is which is drawn each time. There are three st
 - Hidden from clients until the news: whether the sign is strong, and what the draw will be. `most` says the most that any of the answers could cost, which leaves out saying nothing.
 - **The microphone**: whoever has signed may be asked by the press what they make of the country's new rule. See In the public eye.
 
-**How it plays**, between bots with the running start: 1,200 normal games for each size, 800 short and 400 long.
+**How it plays**, between bots with the running start: 1,200 games for each size and length.
 
 | | A row in | Rows met by each player | What signing comes to, in best paydays | Length of the game |
 |---|---|---|---|---|
-| Short, with 2, 4 and 6 players | 82, 93, 95% of games | 0.57, 0.39, 0.33 | +3, -1, -8% | -0.5, +0.7, +0.1% |
-| Normal, with 2, 3, 4 and 6 | 93, 96, 98, 98% | 0.96, 0.79, 0.73, 0.65 | -8, +1, +1, +4% | -0.4, +0.6, +0.4, +0.2% |
-| Long, with 2, 4 and 6 | 99, 100, 100% | 1.42, 1.19, 1.07 | -6, +3, +10% | +0.1, +1.2, +0.3% |
+| Short, with 2, 4 and 6 players | 82, 93, 95% of games | 0.57, 0.39, 0.33 | +15, 0, -5% | -0.7, 0, +0.1% |
+| Normal, with 2, 3, 4 and 6 | 91, 96, 96, 98% | 0.91, 0.75, 0.69, 0.62 | +15, +14, +14, +13% | -0.7, +0.3, 0, +0.2% |
+| Long, with 2, 4 and 6 | 98, 99, 100% | 1.38, 1.12, 1.03 | +16, +15, +18% | +0.6, +0.9, +0.4% |
 
 - The last lap cuts short at most 3 rows in 100. Every game ended.
-- In 2,400 normal games with two players, always signing wins as often as never signing, to within 1 game in 100. Reading the words right three times in four saves 12% of a best payday a row against always taking the sure answer, and always saying nothing costs the most of all.
-- The microphone comes in 6 to 8% of normal games, in under 1% of short ones and in 14 to 30% of long ones.
+- A third of the contracts in a normal game are never tested, because the last lap comes first, and then what they paid is kept.
+- In 2,400 normal games with two players, always signing wins as often as never signing, to within 1 game in 100. Reading the words right three times in four saves 11% of a best payday a row against always taking the sure answer, and always saying nothing costs the most of all.
+- The microphone comes in 6 to 9% of normal games, in under 1% of short ones and in 14 to 30% of long ones.
 - `go test -tags balance ./internal/game -run 'TestHowOftenOther|TestWaysOfAnswering' -v` measures it, with the same settings as the race.
 
 ## The four quarters
@@ -741,12 +742,12 @@ A total is never below nought.
 
 | | Flag | Middle game in rounds, with 2, 3, 4 and 6 players | It walks from round, with 2, 3, 4, 5 and 6 |
 |---|---|---|---|
-| Short | 65 | 47, 44, 42, 39 | 66, 58, 54, 52, 49 |
-| Normal | 75 | 57, 54, 52, 48 | 78, 71, 66, 64, 61 |
-| Long | 85 | 69, 66, 64, 60 | 95, 85, 80, 77, 74 |
+| Short | 65 | 46, 43, 41, 38 | 66, 58, 54, 52, 49 |
+| Normal | 75 | 56, 53, 51, 47 | 78, 71, 66, 64, 61 |
+| Long | 85 | 69, 65, 62, 59 | 95, 85, 80, 77, 74 |
 
-- Without the running start a game takes 7 to 12 rounds more, and the flag walks 17, 13, 12, 11 and 10 rounds later.
-- **It walks** in a game that has gone on for very long: 5 points closer at the start of every round, whatever anybody does. If it gets to nought, the last lap is called. So every game ends. Between 2 and 5 games in 100 come to that.
+- Without the running start a game takes 7 to 11 rounds more, and the flag walks 17, 13, 12, 11 and 10 rounds later.
+- **It walks** in a game that has gone on for very long: 5 points closer at the start of every round, whatever anybody does. If it gets to nought, the last lap is called. So every game ends. About 2 or 3 games in 100 come to that.
 - Totals are compared with the flag once, as each turn ends. A comeback completed on that turn counts.
 
 **The last lap** (`closing`) is called when somebody reaches the flag (`why` is `flag`), when everybody agrees to it (`called`) or when the flag has walked all the way (`late`). The round is finished, and then everybody
@@ -791,10 +792,12 @@ is kept as it was. `stopHere` goes back to it, for the host or for anybody while
 them straight to the final count (`skip`).
 
 **How it plays**, in 1,200 games between bots for each length and size, with the running start:
-- Whoever reaches the flag wins 90 to 97% of the time. The lead changes after that in 3 to 10% of games, which is less than was meant.
-- In a normal game the first dream comes about 14 rounds before the flag is reached. Whoever has it goes on to win 67, 60, 54 and 50% of the time with 2, 3, 4 and 6 players. In a short game it comes about 4 rounds before, and they win 78, 71, 66 and 63%.
-- Hardly anybody wins without a dream, and a bot that never buys one hardly ever wins. In a normal game 97 to 99% of players leave The Grind, and 0 to 2% finish on nought.
-- A bot that plays for points wins only 1.1 times its share against three that play for money until the last turn. Building up what you own is good for both.
+- Whoever reaches the flag wins 91 to 97% of the time. The lead changes after that in 3 to 9% of games, which is less than was meant.
+- In a normal game the first dream comes about 14 rounds before the flag is reached. Whoever has it goes on to win 67, 59, 55 and 47% of the time with 2, 3, 4 and 6 players. In a short game it comes about 4 rounds before, and they win 75, 70, 67 and 59%.
+- Nobody wins without a dream: it happened in none of these games. In a normal game 98 to 100% of players leave The Grind, and 0 to 2% finish on nought. In a short one 92 to 98% leave it, and 1, 5, 7 and 8% finish on nought.
+- **What a dream asks** makes most difference in a short game with six players, where the dearest dreams win 1.5 times as often as the cheapest (12,000 games, give or take 0.1). In a normal or long game no kind wins more than 1.3 times as often as another, at any size of table.
+- **The job** counts for more: over all sizes the luckiest wins 1.3 to 1.5 times as often as the unluckiest, and with two players 1.6 to 1.8 times. The best paid do best with the running start, and worst without it. **The seat** hardly matters: 1.0 to 1.2 times.
+- A bot that plays for points wins only 1.2 times its share against three that play for money until the last turn. Building up what you own is good for both.
 - A bot that goes to court and to ruin for the sake of a comeback wins less than its share.
 - `go test -tags balance ./internal/game -run 'TestTheRace|TestWhenEveryFlag|TestNoWayOfPlaying|TestPointsAreWorth' -v` measures all of it. `RACE_GAMES`, `RACE_PLAYERS`, `RACE_START`, `RACE_LENGTH` and `RACE_SEED` choose how much and which.
 
