@@ -78,6 +78,7 @@ yet. Somebody who has the archives unpacks them once in each checkout, and then 
 npm run world -- --from <folder of archives>
 npm run world:trial    # unpacks the invented land in Chromium, from the real server; -- --maps .world for the real maps
 npm run world:guard    # fails if map or survey data has got into git
+npm run world:places   # shows a place that has been built, close to; -- --check tries it at every level, -- --pictures <dir> saves pictures of it
 ```
 
 - **A release holds only what has been published.** `.github/scripts/bundle.sh` fetches it afresh and never looks in `.world`.
@@ -88,6 +89,10 @@ npm run world:guard    # fails if map or survey data has got into git
   The usual one stays for good without maps, with reduced motion, when the browser is to save data, when there is no graphics card, and once the card has given up.
 - **`boardGlobe.hold()`** (`src/scene/globe/boardGlobe.ts`) gives the globe to a journey, which then turns it, and returns how to give it back.
   `ENAMEL` in `src/world/globe/enamel.ts` is how the ball looks. A planet that is to follow on from it unseen has to use the same.
+- **`src/world/places`** holds the places that have been built by hand. `place` makes one ready away from the page and draws it with a light and a tone
+  of its own, leaving the renderer as it was. `detail` says what each level draws, `kit` is what any place is made from, and `light/halo` is the light
+  that catches the camera, which no level may change. Which windows are lit and where each tree stands follow from the order in which chance is asked,
+  so a change of order changes the place.
 - **A new source** is added to `tools/world/sources.mjs` once its terms have been read, and to LICENSE-MAPS.md.
 
 ## Towns
