@@ -88,6 +88,13 @@ it('says what is happening on the way, and offers the way home until it has been
   expect(at('home')).not.toContain('Back to the board')
 })
 
+it('speaks of the lobby to somebody who set off from there', () => {
+  const lobby = { destinations: [GLENEAGLES], lobby: true, playing: false }
+  expect(render({ ...lobby, getting: GLENEAGLES })).toContain('Go on choosing meanwhile')
+  expect(render({ ...lobby, place: GLENEAGLES, stage: 'there' })).toContain('Back to the lobby')
+  expect(render({ ...lobby, place: GLENEAGLES, stage: 'home' })).toContain('Skip to the lobby')
+})
+
 it('has a button that hurries, for those without a keyboard', () => {
   expect(at('home')).toContain('Skip to the board')
   expect(at('there')).not.toContain('Take your turn')
