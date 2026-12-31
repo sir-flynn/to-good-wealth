@@ -17,8 +17,8 @@ const PLACE = { name: 'The Gleneagles Hotel', placeId: 'the-gleneagles-hotel', c
 const PATIENCE = 60_000
 const AWAY_PATIENCE = 300_000 // a flight takes 23 seconds of its own time, and each picture of it far longer than it should
 const SIZES = { laptop: { width: 1366, height: 768 }, upright: { width: 390, height: 844 }, sideways: { width: 844, height: 390 } }
-/** Coming home takes 1.5 seconds from the place, a little less from on the way there, and a picture or two more. */
-const [LEAST_MS, MOST_MS] = [1100, 1700]
+/** Coming home takes 1.5 seconds from the place, a little less from on the way there, and one from the board itself, give or take a picture or two. */
+const [LEAST_MS, MOST_MS] = [900, 1700]
 const NOT_CONNECTED = /not connected with or approved by/i
 /** Small, since every dot of a flight is drawn on the processor. */
 const SMALL = { width: 360, height: 240 }
