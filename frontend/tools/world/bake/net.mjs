@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto'
 import { createWriteStream, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { once } from 'node:events'
+import { allowed as mayUse } from '../refused.mjs'
 
 /** At most `at` requests under way at once to each host, begun at least `apart` milliseconds after one another. */
 export const HOSTS = {
@@ -36,8 +37,9 @@ async function turnAt(host) {
   }
 }
 
+/** Every address goes through here before anything is asked: each first one, each it is sent on to, and that of a sum. */
 function allowed(address, from) {
-  const url = new URL(address, from)
+  const url = mayUse(new URL(address, from))
   if (url.protocol !== 'https:' || !HOSTS[url.hostname] || (from && url.hostname !== new URL(from).hostname)) throw new Error(`${url.origin} is not a place the baker may ask`)
   return url
 }
@@ -128,7 +130,7 @@ export async function bringLarge(address, path, { ask = fetch, most, stall = 60_
     }
     file.end()
     await once(file, 'close')
-    const told = await soon((await go(new URL(`${url.href}.md5`))).text())
+    const told = await soon((await go(allowed(`${url.href}.md5`, url))).text())
     if (told.trim().split(/\s+/)[0] !== sum.digest('hex')) throw new Error(`${url.href} does not match its sum`)
     renameSync(half, path)
     return { from: url.href, sha256: own.digest('hex') }

@@ -90,6 +90,20 @@ it('gives up on a large file that stops coming, and keeps a sum of its own for o
   expect(readFileSync(join(work, 'whole'), 'utf8')).toBe('abc')
 }, 15_000)
 
+it('asks for nothing that may not be used, first or after being sent on', async () => {
+  const asked = []
+  const sending = (location) => async (url) => (asked.push(url.href), new Response('', { status: 302, headers: { location } }))
+  const layer = (name) => `https://tiles.maps.eox.at/wmts/1.0.0/${name}_3857/default/GoogleMapsCompatible/1/0/0.jpg`
+  await expect(get(layer('s2cloudless-2020'), { ask: sending('/') })).rejects.toThrow('not one of EOX')
+  await expect(get('https://s3.amazonaws.com/survey/a.laz', { ask: sending('/') })).rejects.toThrow('point cloud')
+  await expect(bringLarge('https://download.geofabrik.de/a.laz', join(work, 'cloud'), { ask: sending('/'), most: 9 })).rejects.toThrow('point cloud')
+  expect(asked).toEqual([])
+  await expect(bringLarge('https://download.geofabrik.de/x', join(work, 'cloud'), { ask: sending('/y/a.laz'), most: 9 })).rejects.toThrow('point cloud')
+  await expect(bringLarge('https://tiles.maps.eox.at/wmts/?layer=s2cloudless-2017_3857', join(work, 'cloud'), { ask: sending(layer('s2cloudless-2020')), most: 9 })).rejects.toThrow('not one of EOX')
+  expect(asked).toEqual(['https://download.geofabrik.de/x', 'https://tiles.maps.eox.at/wmts/?layer=s2cloudless-2017_3857'])
+  expect(String(await get(layer('s2cloudless-2017'), { ask: async () => new Response('tile') }))).toBe('tile')
+})
+
 it('takes a part of a file only from a server that says it is a part', async () => {
   const options = { headers: { Range: 'bytes=0-1' }, wait: 0 }
   await expect(get('https://s3.amazonaws.com/x', { ...options, ask: async () => new Response('whole') })).rejects.toThrow('part asked for')
