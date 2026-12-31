@@ -15,6 +15,7 @@ const devOrigin = "http://localhost:5173"
 
 // Config is what an operator may set through the environment.
 type Config struct {
+	Host           string // the one address of this machine to listen on; empty for all of them
 	Port           int
 	StaticDir      string   // empty serves no frontend
 	AllowedOrigins []string // besides the server's own origin
@@ -26,7 +27,10 @@ type Config struct {
 }
 
 func ConfigFromEnv(getenv func(string) string) (Config, error) {
-	cfg := Config{StaticDir: getenv("STATIC_DIR"), Control: getenv("CONTROL")}
+	cfg := Config{Host: getenv("LISTEN_HOST"), StaticDir: getenv("STATIC_DIR"), Control: getenv("CONTROL")}
+	if err := checkHost(cfg.Host); err != nil {
+		return Config{}, err
+	}
 	numbers := []struct {
 		name          string
 		into          *int
@@ -74,6 +78,17 @@ func ConfigFromEnv(getenv func(string) string) (Config, error) {
 		cfg.AllowedOrigins = append(cfg.AllowedOrigins, devOrigin)
 	}
 	return cfg, nil
+}
+
+// checkHost wants a plain address, as a name could stand for several.
+func checkHost(host string) error {
+	if host == "" {
+		return nil
+	}
+	if _, err := netip.ParseAddr(host); err != nil {
+		return fmt.Errorf("LISTEN_HOST: %q is not an address such as 127.0.0.1", host)
+	}
+	return nil
 }
 
 // checkControl keeps the control address off the network, as whoever reaches it needs no key.
