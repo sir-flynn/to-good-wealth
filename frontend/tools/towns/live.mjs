@@ -100,6 +100,11 @@ async function tell(browser, url, base, which) {
   took('the lobby')
   send(table(was, news(false)))
   const drawn = () => page.evaluate(() => window.towns.asked > 0 && window.towns.drawn === window.towns.asked)
+  if (height > width) { // an upright window has no towns until somebody wants to see them
+    await page.getByRole('button', { name: 'See the whole bay' }).click()
+    await sleep(1000)
+    await page.getByRole('button', { name: 'Back to the board' }).click()
+  }
   await until(drawn, 'the towns', PATIENCE)
   await sleep(4000)
   await until(drawn, 'the towns', PATIENCE)

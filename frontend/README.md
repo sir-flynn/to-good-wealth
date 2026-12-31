@@ -137,13 +137,19 @@ with `time` also measures the graphics card with the towns and without. It serve
 ### On the board
 
 `TownsOnBoard.tsx` fetches the rest once the board has been drawn, and leaves the game without towns in the reel, where there is no graphics card, and
-if anything fails. After that:
+if none could ever be drawn. A window held upright shows none of them from the seat, so there they are begun by `onDemand.ts`: with the first wide view, the first visit
+that is asked for, `askNear`, or the first building the player comes to own. After that:
 
-- `residents.ts` says who has a town and in which of the six places (`TOWN_PLACES` in `layout.ts`): everybody's own is in the one seen best, on the right. Somebody who leaves
-  keeps theirs, but only in pages that were open then, for the server forgets them.
+- `residents.ts` says who has a town and in which of the six places (`TOWN_PLACES` in `layout.ts`): everybody's own is in the one seen best. `clearest.ts` works that out from how
+  much of each island the panels, the house and the dreams leave clear, once for a game, so no town moves when the window changes. `state.streets` says how many were dealt.
+  Somebody who leaves keeps their town, but only in pages that were open then, for the server forgets them.
 - `seed.ts` has the only thing that knows where the seed comes from: `state.townSeed`, or what was dealt onto the board for a server that sends none.
 - `Keeper.ts` has the towns drawn one at a time, my own first, by `worker.ts`, through `studio.ts`. `draw/redraw.ts` keeps every piece with a key of all
-  that it is drawn from, so only what has changed is drawn again. `draw/upload.ts` hands the result over, half a megabyte to a picture at most.
+  that it is drawn from, so only what has changed is drawn again, and only that part of the two pictures. `draw/upload.ts` hands the result over, half a megabyte to a picture at most.
+- **When a drawing fails**, or the worker says nothing for 30 seconds, that town is set aside and tried again after longer and longer waits. What stands stays, and the others go on. The
+  game goes without towns only if none was ever drawn, and even then tries again when the network is back. Nothing is begun or handed over while something else has the stage.
+- `fetched.ts` has the worker fetch `works.ts` and `recipes/grand.ts` only for a town that has a public work or one of those buildings. Whoever else draws towns, as the
+  tests do, calls `fetchAll()` first. `npm run budget` counts `TownLife` with the towns, but not what a worker fetches later.
 - `towns` in the preset names the level in `draw/detail.ts`. One town at a time is drawn finely: whichever the camera is close to or has been sent to.
 
 **The handle**, for whatever moves in the towns, is `boardTowns` in `handle.ts`. It brings no three.js and none of the towns' code with it, and all of it is
@@ -153,8 +159,8 @@ safe to call where there are no towns:
 | --- | --- |
 | `whereIs(playerId)` | Where a town stands, from the start of the game, or null |
 | `block(playerId, plot)` | The middle of a block's ground on the board, which way its front looks, its size and how high the highest thing on it is, once the town has been drawn |
-| `raise(playerId, plot, share)` | 0 sinks what stands on a block out of sight, and 1 puts it where it belongs. Kept through every drawing |
-| `hold(playerId)` | The town stays as it looks now, as while something that was sold is still going. Returns how to let it catch up |
+| `raise(playerId, plot, share)` | 0 sinks what stands on a block out of sight, with its shade and its lamplight, and 1 puts it where it belongs. Kept through every drawing |
+| `hold(playerId)` | The town stays as it looks now, as while something that was sold is still going. Its near form may still come, of the same moment. Returns how to let it catch up |
 | `askNear(playerId)` | Has it drawn finely before a visit. Returns how to end that |
 | `shown(playerId)`, `watch(…)` | What can be seen now, with the shapes and the light it is drawn with, and a call whenever another drawing has taken its place |
 
@@ -162,8 +168,8 @@ For something that arrives, `raise(id, plot, 0)` as soon as the news comes, wait
 For something that goes, `hold(id)` before the new state is drawn, sink it, release the hold, wait for `watch` and raise what grows there.
 
 `node tools/towns/look.mjs <folder>` shows the towns of whole games in the real page, says how long they kept it busy, and with `--leave` what is left on the
-graphics card after a game. Its first lines list the rest. `botGame.json` is a whole game with every secret in it, for the test that no town gives one
-away; `go test ./internal/game -run TownsGame -update` writes another.
+graphics card after a game. Its first lines list the rest. `botGame.json` is a whole game with what only each player may see, for the test that no town gives it away.
+What no bot met with, `secrets.test.ts` makes up; `go test ./internal/game -run TownsGame -update` writes another.
 
 ### What happens in a town
 
