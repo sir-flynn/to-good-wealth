@@ -14,7 +14,7 @@ vi.mock('virtual:world-there', () => ({ default: { fine: true, light: true, tria
 vi.mock('../world/theWorld', () => ({ closeWorld() {}, theWorld: async () => ({ maps: { whole: () => (world.whole as () => unknown)() }, buildGlobe: (wanted: unknown) => (world.buildGlobe as (_: unknown) => unknown)(wanted) }) }))
 vi.mock('../../settings/device', async original => ({ ...await original<object>(), drawsInSoftware: () => false }))
 vi.mock('../compile', () => ({ elsewhere: null, compileFor: async () => {} }))
-vi.mock('../effects/composeFinish', () => ({ finishes: () => false }))
+vi.mock('../effects/finishing', () => ({ finishes: () => false }))
 
 const LONG_MS = 5000
 let page: ReturnType<typeof mount<object, ReturnType<typeof useFineGlobe>>>
@@ -26,7 +26,7 @@ const later = async (ms = LONG_MS) => {
 
 beforeEach(async () => {
   vi.useFakeTimers()
-  canvas.three = { gl: { domElement: new EventTarget() }, scene: {}, camera: {} }
+  canvas.three = { gl: { domElement: new EventTarget(), getContext: () => null }, scene: {}, camera: {} }
   world.whole = async () => {}
   world.buildGlobe = vi.fn(async () => piece())
   useBoard.setState({ picture: 'drawn' })

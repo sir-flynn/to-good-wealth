@@ -1,5 +1,5 @@
 import { AgXToneMapping, Group, MathUtils, Mesh, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three'
-import { composeFinish, finishes } from '../../../src/scene/effects/composeFinish'
+import { fetched, fetchFinish, finishes } from '../../../src/scene/effects/finishing'
 import type { Character } from '../../../src/scene/town/describe'
 import { geometryOf, raiseTown } from '../../../src/scene/town/draw/handOver'
 import { dig } from '../../../src/scene/town/draw/material'
@@ -45,7 +45,8 @@ gl.shadowMap.type = PCFShadowMap
 document.body.append(gl.domElement)
 const scene = new Scene()
 const camera = new PerspectiveCamera(44, 1, 0.05, 3000)
-const finish = finishes(preset) ? composeFinish(gl, scene, camera, preset) : null
+await fetchFinish(preset)
+const finish = finishes(preset) ? fetched.compose!(gl, scene, camera, preset) : null
 const picture = () => (finish ? finish.composer.render() : gl.render(scene, camera))
 const stage = keeper()
 const sky = evening(gl, scene)

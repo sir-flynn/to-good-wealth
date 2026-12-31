@@ -10,7 +10,7 @@ import type { BoardSide, Journey, Outing } from '../../world'
 import type { Screen } from '../camera/insets'
 import { director, type Ending } from '../camera/director'
 import { loan } from '../camera/loan'
-import { finishes } from '../effects/composeFinish'
+import { finishes } from '../effects/finishing'
 import { gradeIn } from '../effects/gradeShader'
 import { boardGlobe, type GlobeParts } from '../globe/boardGlobe'
 import { GLOBE } from '../layout'
@@ -47,6 +47,9 @@ export interface Trip {
   journey: Journey | null
   ended: Ending | null
   finding: number
+  /** Of the canvas, as the journey knows it. */
+  width: number
+  height: number
   /** The globe they set off from. */
   parts: GlobeParts
   undo: (() => void)[]
@@ -60,8 +63,6 @@ export function World({ screen }: { screen: Screen }) {
   const gl = useThree(s => s.gl)
   const camera = useThree(s => s.camera) as PerspectiveCamera
   const setEvents = useThree(s => s.setEvents)
-  const size = useThree(s => s.size)
-  const dpr = useThree(s => s.viewport.dpr)
   const quality = useQuality()
   const tell = useMoving('journey')
   const trip = useRef<Trip | null>(null)
@@ -112,7 +113,7 @@ export function World({ screen }: { screen: Screen }) {
       if (!trip.current) useAway.setState(({ getting, ready }) => ({ ...AT_HOME, ready: getting && ready })) // it is made again, and tried again
       return director.leave('place')
     }
-    const mine: Trip = { outing, journey: null, ended: null, finding: 0, parts: boardGlobe.parts, undo: [holdJudgement(), backlog.watch(gl.getContext() as WebGL2RenderingContext)] }
+    const mine: Trip = { outing, journey: null, ended: null, finding: 0, width: 0, height: 0, parts: boardGlobe.parts, undo: [holdJudgement(), backlog.watch(gl.getContext() as WebGL2RenderingContext)] }
     trip.current = mine
     setEvents({ enabled: false })
     mine.undo.push(() => setEvents({ enabled: true }), () => {
@@ -173,7 +174,6 @@ export function World({ screen }: { screen: Screen }) {
     useAway.setState({ choosing: false, getting: null, coming: null })
     if (trip.current) trip.current.ended = 'overruled'
   }, [screen])
-  useEffect(() => { trip.current?.journey?.resize() }, [size, dpr])
 
   /** There is no globe to go through any more, or nothing to draw it with. */
   const give = useCallback(() => {
@@ -298,6 +298,12 @@ export function World({ screen }: { screen: Screen }) {
       if (now.ended) finish()
       else if (!loan.lent) takeHold(now, delta)
       return
+    }
+    // the canvas gets its new size just before a picture, so this is the first that can be known of it
+    const { width, height } = gl.domElement
+    if (now.width !== width || now.height !== height) {
+      Object.assign(now, { width, height })
+      now.journey.resize()
     }
     steer(now, now.journey)
     now.journey.step(delta)

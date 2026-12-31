@@ -1,6 +1,6 @@
 import { type ThreeEvent, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { PerspectiveCamera } from 'three'
+import { Mesh, type Object3D, type PerspectiveCamera } from 'three'
 import { audio } from '../../audio'
 import { useGame } from '../../net/store'
 import { useQuality } from '../../settings/quality'
@@ -9,24 +9,23 @@ import { useLayout } from '../../ui/useLayout'
 import { director } from '../camera/director'
 import { insetsFor, insetsForBay } from '../camera/insets'
 import { loan } from '../camera/loan'
-import { compileFor, elsewhere } from '../compile'
-import { finishes } from '../effects/composeFinish'
+import { elsewhere } from '../compile'
+import { finishes } from '../effects/finishing'
 import { Label } from '../labels/Label'
 import { holdJudgement } from '../pace/FrameTimes'
 import { useMoving } from '../pace/useMoving'
 import { useBoard } from '../store'
 import { grounds, type Island } from './beacon/grounds'
 import { GroundsOnBoard } from './beacon/onBoard'
-import { spareRising } from './beacon/Rising'
 import { Shows } from './beacon/Shows'
 import type { TownNews } from './changes'
 import { CameraCoach } from './Coach'
-import { FAR, NEAR } from './draw/detail'
 import { Escort } from './Escort'
 import { follow } from './Follow'
 import { coach, useGuide, visitTown } from './guide'
 import { boardTowns } from './handle'
 import { takeHands } from './hands'
+import { prepareEach } from './warmth'
 import { CardWatch, type Circumstances, ON_THE_WAY, Visits, WHY_NOT } from './visits'
 
 /** After the board's own camera has been moved, and before whatever looks through it. */
@@ -37,6 +36,11 @@ const CLOSED = { open: false, at: null, asked: false, hint: false, missed: null,
 
 const isBusy = () => Boolean(document.activeElement?.matches('input, textarea, select, [contenteditable]') || document.querySelector('dialog[open]'))
 const people = () => useGame.getState().state?.players.map(({ id }) => id) ?? []
+function meshesIn(what: Object3D) {
+  const found: Mesh[] = []
+  what.traverse((each) => { if (each instanceof Mesh) found.push(each) })
+  return found
+}
 const isStill = () => useSettings.getState().reducedMotion
 
 /** Shows what happens in the towns, and takes this player there and back. Nothing at the table waits for it. */
@@ -49,7 +53,7 @@ export function TownLife() {
   const layout = useLayout()
   const covered = useBoard((s) => s.covered)
   const quality = useQuality()
-  const { bloom, arrival, towns } = quality
+  const { bloom, arrival } = quality
   const offScreen = finishes(quality)
   const tell = useMoving('town life')
   const ground = useMemo(() => new GroundsOnBoard(), [])
@@ -73,24 +77,22 @@ export function TownLife() {
   useEffect(() => { Object.assign(flight.room, { width, height, insets: insetsForBay(insetsFor('game', layout, width, height, false, covered), 'game', layout) }) }, [flight, width, height, layout, covered])
   useEffect(() => () => shows.dispose(), [shows])
 
-  // The page would stand still while the shaders of the first light and the first building were made, so they are made now.
+  // The page would stand still while the shaders of the first light were made, so they are made now. Those of a building came with the towns' own.
   useEffect(() => {
     ground.arrival = arrival
     ground.prepared = false
     const target = offScreen ? elsewhere : null
-    const spare = spareRising(arrival, [FAR[towns], NEAR[towns]])
     let wanted = true
     const judgeAgain = holdJudgement()
-    void Promise.all([shows.group, spare.group].map((what) => compileFor(target, gl, what, camera, scene))).catch(() => {}).then(() => {
+    void prepareEach(gl, target, scene, camera, meshesIn(shows.group), () => wanted).catch(() => {}).then(() => {
       judgeAgain()
       if (wanted) ground.prepared = true
     })
     return () => {
       wanted = false
       judgeAgain()
-      spare.dispose()
     }
-  }, [ground, shows, arrival, towns, offScreen, gl, camera, scene])
+  }, [ground, shows, arrival, offScreen, gl, camera, scene])
 
   useEffect(() => {
     grounds.current = ground

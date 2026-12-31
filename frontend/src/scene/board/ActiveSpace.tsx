@@ -13,11 +13,25 @@ const LIGHT = 1.9
 
 interface Props { spot: Spot; materials: BoardMaterials }
 
-/** The lamplight line round the space in play. */
-export function ActiveSpace({ spot, materials }: Props) {
-  const { ring, pos } = spot
+/** The lamplight line round the space in play, and its lamp, which is there before any game: every shader depends on the number of lights, and the page would stand still while all of them were made again. */
+export function ActiveSpace({ spot, materials }: Partial<Pick<Props, 'spot'>> & Pick<Props, 'materials'>) {
   const { shadows } = useQuality()
   const light = useRef<PointLight>(null)
+  useFrame(({ clock }) => { if (light.current) light.current.intensity = spot ? LIGHT * breathAt(clock.elapsedTime) : 0 })
+  const [x, y, z] = spot ? tileOf(spot.ring, spot.pos).position : [0, 0, 0]
+  return (
+    <>
+      {spot && <Lit spot={spot} materials={materials} />}
+      {/* fades slowly, or it would set fire to a tall piece standing right against it */}
+      {shadows && <pointLight ref={light} color={LAMP} intensity={0} distance={2} decay={1} position={[x, y + 0.45, z + 0.2]} />}
+    </>
+  )
+}
+
+const breathAt = (seconds: number) => (useSettings.getState().reducedMotion ? 1 : 1 + Math.sin(seconds * 2.2) * 0.18)
+
+function Lit({ spot, materials }: Props) {
+  const { ring, pos } = spot
   const [x, y, z] = tileOf(ring, pos).position
   const outline = useMemo(() => buildOutline(RINGS[ring].pitch - JOINT), [ring])
   const icon = useMemo(() => buildLitIcon(ring, pos), [ring, pos])
@@ -26,19 +40,13 @@ export function ActiveSpace({ spot, materials }: Props) {
   useEffect(() => () => icon.dispose(), [icon])
   useEffect(() => () => glow.dispose(), [glow])
 
-  useFrame(({ clock }) => {
-    const breath = useSettings.getState().reducedMotion ? 1 : 1 + Math.sin(clock.elapsedTime * 2.2) * 0.18
-    glow.emissiveIntensity = 2.6 * breath
-    if (light.current) light.current.intensity = LIGHT * breath
-  })
+  useFrame(({ clock }) => { glow.emissiveIntensity = 2.6 * breathAt(clock.elapsedTime) })
 
   return (
     <group>
       <mesh geometry={outline} material={glow} position={[x, y + 0.012, z]} />
       {/* lamplight would be lost on pale stone, where the dark icon already stands out */}
       {!hasDarkInlay(KINDS[ring][pos]) && <mesh geometry={icon} material={materials.litInlay} position={[0, 0.001, 0]} />}
-      {/* fades slowly, or it would set fire to a tall piece standing right against it; kept mounted between spaces so the number of lights, and so the shaders, never change */}
-      {shadows && <pointLight ref={light} color={LAMP} distance={2} decay={1} position={[x, y + 0.45, z + 0.2]} />}
     </group>
   )
 }

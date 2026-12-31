@@ -12,10 +12,11 @@ const FIRST_MS = 1000
 
 /**
  * The players' towns, once the board has been drawn. Until then nothing of theirs is asked for. There are none in the reel, whose pictures were
- * composed without them, nor where there is no graphics card. A window held upright does not show them, so there they wait until they are wanted.
+ * composed without them, nor where there is no graphics card. Their shaders are made ready in the lobby, where nothing moves. A window held upright
+ * does not show them, so there all of it waits until they are wanted.
  * If they cannot be fetched or drawn, the game goes on without them.
  */
-export function TownsOnBoard() {
+export function TownsOnBoard({ playing }: { playing: boolean }) {
   const mayCome = useBoard((s) => s.picture === 'drawn' && s.shot === null)
   const [due, setDue] = useState(false)
   useEffect(() => {
@@ -25,6 +26,6 @@ export function TownsOnBoard() {
   }, [mayCome])
   const upright = useLayout() === 'portrait'
   const possible = mayCome && due && !drawsInSoftware()
-  const wanted = useWanted(possible, upright)
-  return possible && wanted && <PartBoundary><Suspense fallback={null}><Towns /></Suspense></PartBoundary>
+  const wanted = useWanted(possible, playing, upright)
+  return possible && wanted && <PartBoundary><Suspense fallback={null}><Towns playing={playing} /></Suspense></PartBoundary>
 }

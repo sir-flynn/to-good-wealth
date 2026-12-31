@@ -1,5 +1,5 @@
 import { useFrame, useThree } from '@react-three/fiber'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { type RefObject, useEffect, useMemo, useRef, useState } from 'react'
 import { look, uniforms } from '../../environment/atmosphere'
 import { useGame } from '../../net/store'
 import { shapeOf } from '../../pieces/shape'
@@ -8,7 +8,7 @@ import { useSettings } from '../../settings/store'
 import { useLayout } from '../../ui/useLayout'
 import { director } from '../camera/director'
 import { compileFor, elsewhere } from '../compile'
-import { finishes } from '../effects/composeFinish'
+import { finishes } from '../effects/finishing'
 import { TOWN_PLACES, TOWN_SCALE } from '../layout'
 import { holdJudgement } from '../pace/FrameTimes'
 import { useMoving } from '../pace/useMoving'
@@ -26,6 +26,7 @@ import { Keeper, type Form, type MakeForm } from './Keeper'
 import { placeOf, placesFor, residentsOf, streetsOf, type Resident } from './residents'
 import { townSeed } from './seed'
 import { openStudio } from './studio'
+import { warmTowns } from './warmth'
 
 const statueDetail = ({ surface, detail }: Preset) => (surface === 'finest' ? 'finest' : detail)
 
@@ -46,8 +47,41 @@ function useCard(canvas: HTMLCanvasElement) {
   return card
 }
 
-/** Everybody's town, out on the water round the board. It is fetched by itself, once the board has been drawn; see TownsOnBoard.tsx. */
-export function Towns() {
+/** Has the towns' shaders at hand from the lobby on, and kept from one game to the next. Says when a town may be drawn with them. */
+function useWarmth(card: number | null): RefObject<boolean> {
+  const warm = useRef(false)
+  const gl = useThree((s) => s.gl)
+  const scene = useThree((s) => s.scene)
+  const camera = useThree((s) => s.camera)
+  const quality = useQuality()
+  const { towns, arrival } = quality
+  const offScreen = finishes(quality)
+  useEffect(() => {
+    if (card === null) return
+    const judgeAgain = holdJudgement()
+    const { ready, dispose } = warmTowns(gl, offScreen ? elsewhere : null, scene, camera, { towns, arrival })
+    let current = true
+    void ready.catch(() => {}).then(() => {
+      judgeAgain()
+      if (current) warm.current = true // or without them, if it failed: the first picture of a town then waits for its own
+    })
+    return () => {
+      current = warm.current = false
+      judgeAgain()
+      dispose()
+    }
+  }, [gl, scene, camera, card, towns, arrival, offScreen])
+  return warm
+}
+
+/** Everybody's town, out on the water round the board, once there is a game. It is fetched by itself, once the board has been drawn; see TownsOnBoard.tsx. */
+export function Towns({ playing }: { playing: boolean }) {
+  const card = useCard(useThree((s) => s.gl.domElement))
+  const warm = useWarmth(card)
+  return playing && <TownsInPlay card={card} warm={warm} />
+}
+
+function TownsInPlay({ card, warm }: { card: number | null; warm: RefObject<boolean> }) {
   const gl = useThree((s) => s.gl)
   const scene = useThree((s) => s.scene)
   const camera = useThree((s) => s.camera)
@@ -56,7 +90,6 @@ export function Towns() {
   latest.current = quality
   const state = useGame((s) => s.state)
   const myId = useGame((s) => s.myId)
-  const card = useCard(gl.domElement)
   const [keeper, setKeeper] = useState<Keeper | null>(null)
   const residents = useRef<readonly Resident[]>([])
   const tell = useMoving('town')
@@ -120,7 +153,7 @@ export function Towns() {
     const subject = director.visit?.subject
     const moment = { camera, visited: subject?.kind === 'town' ? subject.playerId : null, sun: look.keyFrom, lamps: uniforms.lamps.value, still: useSettings.getState().reducedMotion, shown: stage.boardShown }
     if (moment.shown && sendSigns(gl)) return
-    tell(keeper?.tick(delta, moment) ?? false)
+    tell((warm.current && keeper?.tick(delta, moment)) || false)
   })
 
   return keeper && <primitive object={keeper.group} />

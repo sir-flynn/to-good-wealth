@@ -6,7 +6,8 @@ import { useQuality } from '../../settings/quality'
 import { useSettings } from '../../settings/store'
 import type { GlobePiece } from '../../world'
 import { compileFor, elsewhere } from '../compile'
-import { finishes } from '../effects/composeFinish'
+import { finishes } from '../effects/finishing'
+import { giveWay } from '../pace/backlog'
 import { holdJudgement } from '../pace/FrameTimes'
 import { useBoard } from '../store'
 import { mayFetchWorld, savesData } from '../world/allowed'
@@ -21,11 +22,15 @@ const LOOK_AGAIN_MS = 400
 
 function pause(ms: number, signal: AbortSignal) {
   return new Promise<void>((resolve, reject) => {
-    const timer = setTimeout(resolve, ms)
-    signal.addEventListener('abort', () => {
+    const give = () => {
       clearTimeout(timer)
       reject(signal.reason)
-    }, { once: true })
+    }
+    const timer = setTimeout(() => {
+      signal.removeEventListener('abort', give) // it waits like this over and over for as long as somebody plays
+      resolve()
+    }, ms)
+    signal.addEventListener('abort', give, { once: true })
   })
 }
 
@@ -67,17 +72,20 @@ export function useFineGlobe(): GlobePiece | null {
       const world = await theWorld(gl, maps)
       await world.maps.whole(signal) // which may take as long as the connection does, and the machine is judged as usual meanwhile
       const judgeAgain = holdJudgement() // a slow picture now says nothing of how the machine copes with the board
+      const takeBack = giveWay(gl)
       let piece: GlobePiece | null = null
       try {
         piece = await world.buildGlobe({ sides, signal })
         await compileFor(finishes(quality) ? elsewhere : null, gl, new Group().add(piece.ball, piece.band, piece.metal), camera, scene)
         judgeAgain()
+        takeBack()
         await calm(signal) // it changes between two pictures, and never under a journey
       } catch (error) {
         piece?.dispose()
         throw error
       } finally {
         judgeAgain()
+        takeBack()
       }
       standing.current = { piece, sides }
       setMade(standing.current)

@@ -1,8 +1,8 @@
-import { BufferGeometry, DataTexture, Float32BufferAttribute, Group, Mesh, type MeshStandardMaterial } from 'three'
+import { BufferGeometry, type DataTexture, Group, Mesh, type MeshStandardMaterial } from 'three'
 import type { Preset } from '../../../settings/quality'
 import { townMaterial, type TownLight } from '../draw/material'
 import { patched } from '../draw/patched'
-import type { Detail } from '../draw/town'
+import { type Spare, spareMap, spareShape } from '../draw/spare'
 import type { Welded } from '../draw/weld'
 import { PARTS, type Part } from '../kit/bag'
 import type { Rise } from './rise'
@@ -114,18 +114,15 @@ export class Rising {
 }
 
 /** Something that is never seen, for the graphics card to have the shaders of a block ready before the first goes up, and to keep them after it. */
-export function spareRising(arrival: Preset['arrival'], details: readonly Pick<Detail, 'heights' | 'steps'>[]) {
-  const group = new Group()
-  const spares = details.map(({ heights, steps }) => {
-    const map = new DataTexture(null, heights, heights)
-    const { light, material: plain } = townMaterial({ map, paint: map, steps })
+export function spareRising(arrival: Preset['arrival'], details: readonly Spare[]) {
+  const shape = spareShape()
+  const meshes = details.map((detail) => {
+    const map = spareMap(detail)
+    const { light, material: plain } = townMaterial({ map, paint: map, steps: detail.steps })
     plain.dispose()
-    // without normals three.js makes other shaders, for flat shading, which these are not written for
-    const shape = new BufferGeometry().setAttribute('normal', new Float32BufferAttribute([], 3))
-    return new Mesh(shape, risingMaterial({ map, paint: map, steps, light, arrival }, 0).material)
+    return new Mesh(shape, risingMaterial({ map, paint: map, steps: detail.steps, light, arrival }, 0).material)
   })
-  group.add(...spares)
-  return { group, dispose() { for (const { material } of spares) material.dispose() } }
+  return { meshes, dispose() { for (const { material } of meshes) material.dispose() } }
 }
 
 /** Where to draw a town without these bags: the stretches of its index in between, for the groups of its geometry. */

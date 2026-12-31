@@ -75,7 +75,7 @@ export function GameCanvas({ screen }: { screen: Screen }) {
           <Environment />
           <Board playing={playing} />
           {playing && <Fragment key={jumps}><Pieces /><Dice /></Fragment>}
-          {playing && <TownsOnBoard />}
+          {(playing || screen === 'lobby') && <TownsOnBoard playing={playing} />}
           {playing && <LifeInTowns />}
           <Celebrations screen={screen} />
           <ShaderWarmth onHold={hold} />

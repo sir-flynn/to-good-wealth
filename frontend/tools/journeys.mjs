@@ -3,7 +3,8 @@
 // back is made whole, that the game goes on meanwhile, what brings somebody home, and that nothing is fetched by whoever does not want it.
 //   --page <folder>   a page already built with maps of a built place
 //   --keep <folder>   saves pictures of the panels on a laptop and on a phone, upright and on its side
-//   --only <name>     one of the parts below: whole, called, again, hidden, cut, failing, spared or without
+//   --only <names>    some of the parts below, such as whole,again: whole, called, again, hidden, cut, failing, spared and without
+// TELL=1 says how long each stretch took, how many pictures were drawn in it, and what the page did meanwhile.
 import assert from 'node:assert/strict'
 import { mkdirSync } from 'node:fs'
 import { availableParallelism } from 'node:os'
@@ -28,7 +29,83 @@ const { values: { page: built, keep, only } } = parseArgs({ options: { page: { t
 const button = ({ page }, name) => page.getByRole('button', { name })
 const away = ({ page }) => page.getByRole('complementary', { name: 'Away from the board' })
 const since = Date.now()
-const tell = (words) => process.env.TELL && console.log(((Date.now() - since) / 1000).toFixed(1), words)
+/** Says what has just been reached, and what the page has done since it was last asked. */
+async function tell({ page, part }, words) {
+  if (!process.env.TELL) return
+  const did = await page.evaluate(() => window.tellWork())
+  console.log(`${((Date.now() - since) / 1000).toFixed(1)} s, ${part}: ${words}. ${did}`)
+}
+/** Counts the pictures and how long the page is held up, and by which calls to the graphics card. */
+function watchWork() {
+  let [from, refreshes, drawing, most, pictures, making] = [performance.now(), 0, 0, 0, 0, 0]
+  /** How long each worker had something in hand, and how long the card had shaders to make. */
+  const working = new Map()
+  const inHand = new Map()
+  const Usual = window.Worker
+  window.Worker = class extends Usual {
+    constructor(address, ...how) {
+      super(address, ...how)
+      this.job = String(address).split('/').at(-1).split('-')[0]
+      this.addEventListener('message', () => { inHand.set(this.job, performance.now()) })
+    }
+    postMessage(...what) {
+      inHand.set(this.job, performance.now())
+      super.postMessage(...what)
+    }
+  }
+  const asked = new Set()
+  const waits = new Map()
+  const card = WebGL2RenderingContext.prototype
+  const { linkProgram, getProgramParameter, bindFramebuffer, drawElements } = card
+  const onto = new WeakMap()
+  card.linkProgram = function (program) { asked.add(program); return linkProgram.call(this, program) }
+  card.getProgramParameter = function (program, what) {
+    const answer = getProgramParameter.call(this, program, what)
+    if (answer !== false) asked.delete(program)
+    return answer
+  }
+  let drewBoard = false
+  card.bindFramebuffer = function (target, buffer) { onto.set(this, buffer); return bindFramebuffer.call(this, target, buffer) }
+  card.drawElements = function (...what) { if (!onto.get(this)) drewBoard = true; return drawElements.apply(this, what) }
+  for (const name of ['getProgramParameter', 'getActiveUniform', 'getProgramInfoLog', 'getShaderInfoLog', 'getSyncParameter', 'readPixels', 'linkProgram', 'compileShader', 'texSubImage2D', 'texImage2D', 'bufferData', 'drawElements', 'drawArrays', 'getParameter', 'finish', 'fenceSync', 'texStorage2D', 'compressedTexSubImage2D', 'copyTexSubImage2D']) {
+    const real = card[name]
+    card[name] = function (...what) {
+      const at = performance.now()
+      try { return real.apply(this, what) } finally { waits.set(name, (waits.get(name) ?? 0) + performance.now() - at) }
+    }
+  }
+  const refresh = window.requestAnimationFrame.bind(window)
+  window.requestAnimationFrame = (draw) => refresh((now) => {
+    const at = performance.now()
+    draw(now)
+    const took = performance.now() - at
+    drawing += took
+    most = Math.max(most, took)
+  })
+  let last = performance.now()
+  const count = () => {
+    const [now, since] = [performance.now(), last]
+    last = now
+    refreshes++
+    if (drewBoard) pictures++
+    drewBoard = false
+    if (asked.size) making += now - since
+    // a worker that has said nothing for a while has finished, or is at one long piece of work: both show as the seconds until it was last heard of
+    for (const [job, at] of inHand) if (at >= since) working.set(job, [Math.min(working.get(job)?.[0] ?? at, at), at])
+    refresh(count)
+  }
+  refresh(count)
+  window.tellWork = () => {
+    const seconds = (performance.now() - from) / 1000
+    const slow = [...waits].filter(([, ms]) => ms > 200).sort(([, a], [, b]) => b - a).slice(0, 5).map(([name, ms]) => `${name} ${(ms / 1000).toFixed(1)}`)
+    const heard = [...working].map(([job, [first, end]]) => `${job} from ${((first - from) / 1000).toFixed(1)} to ${((end - from) / 1000).toFixed(1)}`)
+    const words = `${seconds.toFixed(1)} s with ${refreshes} refreshes and ${pictures} pictures; shaders in the making for ${(making / 1000).toFixed(1)} s${heard.length ? `; ${heard.join(', ')}` : ''}; drawing took ${(drawing / 1000).toFixed(1)} s, at most ${Math.round(most)} ms at once${slow.length ? `; waited for ${slow.join(', ')}` : ''}`
+    ;[from, refreshes, drawing, most, pictures, making] = [performance.now(), 0, 0, 0, 0, 0]
+    waits.clear()
+    working.clear()
+    return words
+  }
+}
 /** What is on the page just now, at each of the sizes that people have. `again` opens what another layout has closed. */
 async function pictures({ page }, name, again) {
   if (!keep) return
@@ -80,13 +157,14 @@ function hurryTries() {
 }
 
 /** Somebody in a game with one bot. `change` may put something into each state that the server sends, as if it had happened. */
-async function sitDown(browser, url, { settings = {}, reducedMotion = 'no-preference', viewport = SMALL, prepare } = {}) {
+async function sitDown(browser, url, { part, settings = {}, reducedMotion = 'no-preference', viewport = SMALL, prepare } = {}) {
   const context = await browser.newContext({ viewport, reducedMotion })
+  if (process.env.TELL) await context.addInitScript(watchWork)
   if (prepare) await context.addInitScript(prepare)
   await context.addInitScript((chosen) => localStorage.getItem('tgw-settings') ?? localStorage.setItem('tgw-settings', JSON.stringify({ state: { quality: 'low', muted: true, ...chosen }, version: 0 })), settings)
   const page = await context.newPage()
   page.setDefaultTimeout(PATIENCE)
-  const person = { page, context, state: null, id: null, sent: [], maps: [], problems: [], change: () => {}, held: null }
+  const person = { page, part, context, state: null, id: null, sent: [], maps: [], problems: [], change: () => {}, held: null }
   page.on('request', (request) => { if (request.url().includes('/assets/world/')) person.maps.push(request.url()) })
   page.on('pageerror', (error) => person.problems.push(error.message))
   page.on('console', (message) => { if (message.type() === 'error' || /could not be made|Taken off/.test(message.text())) person.problems.push(message.text().slice(0, 300)) })
@@ -127,6 +205,7 @@ async function sitDown(browser, url, { settings = {}, reducedMotion = 'no-prefer
   await button(person, 'Add a bot').click()
   await button(person, 'Start the game').click()
   await page.getByRole('region', { name: /move$/ }).waitFor()
+  await tell(person, 'sat down')
   return person
 }
 
@@ -139,6 +218,7 @@ async function wantTheWorld(person) {
   await pictures(person, 'slowly')
   await button(person, 'Fetch them all the same').click()
   await until(() => maps.length > 0, 'the map of the world', AWAY_PATIENCE)
+  await tell(person, 'fetching')
 }
 
 /** By the keyboard, as somebody would who cannot press the globe. */
@@ -149,9 +229,18 @@ async function flyThere(person) {
   await person.page.keyboard.press('Enter')
   await flying(person)
 }
-const flying = ({ page }) => page.getByRole('status').filter({ hasText: /^Flying to/ }).waitFor({ timeout: AWAY_PATIENCE })
-const home = (person) => away(person).waitFor({ state: 'detached', timeout: AWAY_PATIENCE })
-const somewhereToGo = (person) => until(() => person.page.evaluate(() => document.querySelector('button[data-way-in=door]') !== null), 'somewhere to go', AWAY_PATIENCE)
+async function flying(person) {
+  await person.page.getByRole('status').filter({ hasText: /^Flying to/ }).waitFor({ timeout: AWAY_PATIENCE })
+  await tell(person, 'flying')
+}
+async function home(person) {
+  await away(person).waitFor({ state: 'detached', timeout: AWAY_PATIENCE })
+  await tell(person, 'home')
+}
+async function somewhereToGo(person) {
+  await until(() => person.page.evaluate(() => document.querySelector('button[data-way-in=door]') !== null), 'somewhere to go', AWAY_PATIENCE)
+  await tell(person, 'somewhere to go')
+}
 
 /** How long coming home takes by the page's own clock, once `act` has called. */
 async function timeHome(person, act) {
@@ -182,28 +271,26 @@ async function finishTurn(person) {
 const PARTS = {
   /** Out by itself while the bot plays, and home by itself, though the bot has long finished. */
   async whole(browser, url) {
-    const person = await sitDown(browser, url)
+    const person = await sitDown(browser, url, { part: 'whole' })
     const { page, sent, problems } = person
     await wantTheWorld(person)
-    tell('fetching')
     await finishTurn(person)
-    tell('turn over')
+    await tell(person, 'turn over')
     goOut(person)
     person.show(person.state)
     person.wait()
     await away(person).waitFor({ timeout: AWAY_PATIENCE })
     person.goOn()
-    tell('away')
+    await tell(person, 'away')
     const moves = sent.length
     await flying(person)
-    tell('flying')
     await pictures(person, 'out')
     await page.getByText(/Drag to look round/).waitFor({ timeout: AWAY_PATIENCE })
-    tell('there')
+    await tell(person, 'there')
     assert.equal(await away(person).getByText(NO_CREDITS).count(), 0, 'Credits stand over the picture')
     await pictures(person, 'there')
     await page.getByRole('status').filter({ hasText: /^Flying home/ }).waitFor({ timeout: AWAY_PATIENCE })
-    tell('going home')
+    await tell(person, 'going home')
     assert(await page.getByText('It is your turn at the table.').isVisible(), 'The game stood still')
     await home(person)
     assert.equal(sent.length, moves, 'The page told the server something during a journey')
@@ -215,7 +302,7 @@ const PARTS = {
 
   /** Whatever the table wants of somebody brings them home, and so does Escape. The server is told nothing in all this. */
   async called(browser, url) {
-    const person = await sitDown(browser, url, { prepare: keepOwnClock })
+    const person = await sitDown(browser, url, { part: 'called', prepare: keepOwnClock })
     const { page, sent, problems } = person
     await wantTheWorld(person)
     await somewhereToGo(person)
@@ -238,7 +325,7 @@ const PARTS = {
       if (name === 'vote') await page.getByText(/Drag to look round/).waitFor({ timeout: AWAY_PATIENCE }) // the longest way home of all
       if (change) change(state)
       const took = await timeHome(person, () => (change ? person.show(state) : page.keyboard.press(name)))
-      tell(`home for: ${name}, in ${Math.round(took)} ms`)
+      await tell(person, `home for: ${name}, in ${Math.round(took)} ms`)
       assert(took > LEAST_MS && took < MOST_MS, `It took ${Math.round(took)} ms to come home for: ${name}`)
       if (name !== 'vote') await page.getByRole('region', { name: /move$/ }).waitFor()
     }
@@ -249,7 +336,7 @@ const PARTS = {
 
   /** One can still fly after a change of graphics level, and a second time, and is at the table again when the graphics card goes. */
   async again(browser, url) {
-    const person = await sitDown(browser, url, { settings: { quality: 'medium' } }) // from here down to Low the maps change as well
+    const person = await sitDown(browser, url, { part: 'again', settings: { quality: 'medium' } }) // from here down to Low the maps change as well
     const { page, problems } = person
     await wantTheWorld(person)
     await somewhereToGo(person)
@@ -264,7 +351,7 @@ const PARTS = {
       await flyThere(person)
       await page.keyboard.press('Escape')
       await home(person)
-      tell(`home from the ${trip} journey at another level`)
+      await tell(person, `home from the ${trip} journey at another level`)
       await until(() => page.evaluate(() => document.activeElement?.textContent === 'Look round the world'), 'the keyboard to have its place back')
     }
     await flyThere(person)
@@ -280,7 +367,7 @@ const PARTS = {
 
   /** Nothing of a place is fetched for a page that is out of sight, and the journey begins once it is looked at. */
   async hidden(browser, url) {
-    const person = await sitDown(browser, url)
+    const person = await sitDown(browser, url, { part: 'hidden' })
     const { page, maps, problems } = person
     const show = (hidden) => page.evaluate((hidden) => {
       Object.defineProperty(document, 'hidden', { configurable: true, value: hidden })
@@ -310,7 +397,7 @@ const PARTS = {
 
   /** Somebody whose connection goes is told and brought home, and can go again once it is back. */
   async cut(browser, url) {
-    const person = await sitDown(browser, url)
+    const person = await sitDown(browser, url, { part: 'cut' })
     const { page } = person
     await wantTheWorld(person)
     await somewhereToGo(person)
@@ -331,7 +418,7 @@ const PARTS = {
 
   /** Maps that cannot be had leave the board as it was, and a few words. */
   async failing(browser, url) {
-    const person = await sitDown(browser, url, { prepare: hurryTries })
+    const person = await sitDown(browser, url, { part: 'failing', prepare: hurryTries })
     const { page, problems } = person
     await wantTheWorld(person)
     await somewhereToGo(person)
@@ -358,7 +445,7 @@ const PARTS = {
 
   /** Nothing is fetched for somebody who refused it or wants no movement, who is shown a still. */
   async spared(browser, url) {
-    const refuser = await sitDown(browser, url, { settings: { world: false }, viewport: SIZES.laptop })
+    const refuser = await sitDown(browser, url, { part: 'spared', settings: { world: false }, viewport: SIZES.laptop })
     await sleep(5000)
     assert.equal(await button(refuser, 'Look round the world').count(), 0, 'There is a door to nowhere')
     const choices = refuser.page.getByRole('group', { name: 'The real world' })
@@ -371,7 +458,7 @@ const PARTS = {
     await pictures(refuser, 'settings', openSettings)
     await refuser.context.close()
 
-    const calm = await sitDown(browser, url, { settings: { journeys: false }, reducedMotion: 'reduce', viewport: SIZES.laptop })
+    const calm = await sitDown(browser, url, { part: 'spared', settings: { journeys: false }, reducedMotion: 'reduce', viewport: SIZES.laptop })
     const { page } = calm
     calm.wait() // or the real game would play on over the one that is shown here
     await button(calm, 'Look round the world').focus()
@@ -405,7 +492,7 @@ const PARTS = {
 
 /** A page that was built without maps is as it always was: nothing to press, nothing to choose, and nothing asked for. */
 async function without(browser, url) {
-  const person = await sitDown(browser, url, { viewport: SIZES.laptop })
+  const person = await sitDown(browser, url, { part: 'without', viewport: SIZES.laptop })
   const asked = []
   person.page.on('request', (request) => asked.push(request.url()))
   goOut(person)
@@ -428,7 +515,7 @@ try {
   const page = built ? resolve(built) : buildPage(work.path, lendLand(join(work.path, 'maps'), PLACE.placeId))
   const bareWork = join(work.path, 'bare')
   mkdirSync(join(bareWork, 'none'), { recursive: true })
-  const wanted = (name) => !only || name === only
+  const wanted = (name) => !only || only.split(',').includes(name)
   const parts = Object.entries(PARTS).filter(([name]) => wanted(name)).map(([name, part]) => ({ name, part, page }))
   if (wanted('without')) parts.push({ name: 'without', part: without, page: buildPage(bareWork, join(bareWork, 'none')) })
   // each in a browser of its own, since each keeps a processor or two busy with drawing, and half as many at once as there are processors

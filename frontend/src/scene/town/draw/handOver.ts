@@ -5,7 +5,7 @@ import { townMaterial } from './material'
 import type { DrawnTown } from './town'
 import { FINE, type Welded } from './weld'
 
-export function geometryOf({ position, normal, ink, uv, info, index }: Welded) {
+export function geometryOf({ position, normal, ink, uv, info, index }: Omit<Welded, 'ranges' | 'ends'>) {
   const geometry = new BufferGeometry()
   geometry.setAttribute('position', new BufferAttribute(position, 4))
   geometry.setAttribute('normal', new BufferAttribute(normal, 4, true))

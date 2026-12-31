@@ -32,7 +32,7 @@ export class Pacer {
     return { step, measured: this.times.judge(pace, step, due) }
   }
 
-  /** The canvas has been wiped, by a change of its size, so fill it at once. */
+  /** The canvas is to change its size, and until then the last picture is stretched, so draw at once. */
   hurry() { this.beat.hurry() }
 
   /** The tab was hidden. Whatever was moving catches up, but the gap says nothing about the machine. */

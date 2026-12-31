@@ -43,14 +43,16 @@ function order(wanted: Wanted, unwanted?: AbortSignal): Promise<NonNullable<Deli
   const id = ++lastId
   const send = (order: Order) => shop.worker.postMessage(order)
   return new Promise((resolve, reject) => {
-    shop.waiting.set(id, { resolve, reject })
-    send({ id, wanted })
-    unwanted?.addEventListener('abort', () => {
+    const drop = () => {
       if (!shop.waiting.delete(id)) return
       send({ id, wanted: null })
       reject(new Error('Nobody wants it any more.'))
       if (open !== shop) retire(shop)
-    }, { once: true })
+    }
+    const settled = () => unwanted?.removeEventListener('abort', drop) // what is made is kept, and need not keep this too
+    shop.waiting.set(id, { resolve: (made) => { settled(); resolve(made) }, reject: (reason) => { settled(); reject(reason) } })
+    send({ id, wanted })
+    unwanted?.addEventListener('abort', drop, { once: true })
   })
 }
 

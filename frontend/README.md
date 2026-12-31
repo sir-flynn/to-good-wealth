@@ -13,6 +13,8 @@ npm run smoke:bots # plays one person against a bot to the podium, on a laptop a
 npm run smoke:phones # plays two people on phones and four bots from the first page to the rematch, by touch alone, and measures every button for a thumb
 SMOKE_BROWSER=webkit npm run smoke    # any of them in WebKit, the engine of Safari, or in firefox; "npx playwright install firefox webkit" once
 npm run stage      # draws a small scene in Chromium, on the screen and in the target the world is drawn into, and fails if they differ by a dot
+npm run games      # plays five games in a row and fails if the page keeps a listener of each; -- --who says whose
+npm run resize     # changes the size of the board and the number of its dots on every level, and fails if anybody could see it empty
 npm run build -- --manifest && npm run budget    # fails when the code that comes with the board has grown too much; see tools/budget.mjs
 npm run measure    # how quickly the board appears on this machine, and what it costs to draw; tools/measure.mjs says how to compare two builds
 npm run textures   # repaints src/scene/textures after a change to tools/textures (tools/textures/finest is for Ultra)
@@ -76,6 +78,10 @@ what its shore is made of. `shore.test.ts` walks up the paving of every dream, a
   taken the stage with `stage.take(act)`: then that act draws, and may ask for the board as well. An act that fails is taken off and the board drawn.
 - An act draws into a `LikeScreen`, which holds dot for dot what the screen would show, and puts it on the canvas with `Showing`. The canvas never
   changes size for it: a smaller picture uses part of the target.
+- **The canvas gets a new size only just before a picture** (`src/scene/pace/lateSize.ts`), since a change of size wipes it. Until then the last picture
+  is stretched, so whatever needs the size in dots reads it while a picture is drawn, not in an effect.
+- **The finishing passes** are a download of their own (`src/scene/effects/finishing.ts`), which Low never asks for. It comes beside the board, and before a
+  change of level is shown, so no picture is drawn without its finish.
 - **`src/scene/camera/director.ts`** decides what the camera looks at. Ask for a visit with `director.ask(subject, why)`; `view()` in `store.ts` does so
   for dreams, and `lookWide()` for the whole bay. The order of command is the reel, a hand on the picture, a question the table waits on, what the player asked for, what happened to
   them, what happened to others. One visit can wait.
@@ -236,7 +242,7 @@ in the real page, with the camera and the panels. Their first lines say how.
 
 ## Graphics levels
 
-`src/settings/quality.ts` says what each level draws. The scene reads those fields and never asks which level it is, so a new effect belongs to
+`src/settings/presets.ts` says what each level draws. The scene reads those fields and never asks which level it is, so a new effect belongs to
 a field.
 
 - **High** and below draw one pixel for each on the canvas. **Ultra** draws up to four and shrinks them (`resolution.ts` holds its budgets of

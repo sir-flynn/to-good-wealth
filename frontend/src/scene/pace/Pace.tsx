@@ -1,7 +1,8 @@
 import { useStore, useThree } from '@react-three/fiber'
-import { type RefObject, useEffect, useMemo } from 'react'
+import { type RefObject, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { backlog } from './backlog'
 import { tellJudges } from './FrameTimes'
+import { lateSize } from './lateSize'
 import { isMoving, keepMoving } from './leases'
 import { Pacer } from './Pacer'
 import { thrift } from '../stage/thrift'
@@ -42,6 +43,8 @@ function useHand() {
  */
 export function Pace({ held }: { held: RefObject<boolean> }) {
   const store = useStore()
+  const gl = useThree(s => s.gl)
+  const size = useRef<ReturnType<typeof lateSize>>(null)
   const pacer = useMemo(() => new Pacer(), [])
   useHand()
   useCameraMoving()
@@ -56,17 +59,23 @@ export function Pace({ held }: { held: RefObject<boolean> }) {
     if (now.size !== before.size || now.viewport.dpr !== before.viewport.dpr) pacer.hurry()
   }), [store, pacer])
 
+  useLayoutEffect(() => {
+    const late = size.current = lateSize(gl)
+    return () => late.end()
+  }, [gl])
+
   useEffect(() => {
     let request = 0
     const refresh = (now: number) => {
       request = requestAnimationFrame(refresh)
       if (document.hidden) return
       if (held.current) return pacer.held()
-      if (backlog.full(now)) return
+      if (backlog.full(now) || (thrift.busy && !isMoving() && backlog.resting(now))) return
       const drawing = pacer.tick(now, isMoving(), thrift.busy)
       if (!drawing) return
       const { advance, clock } = store.getState()
       tellJudges(drawing.measured)
+      size.current?.settle()
       advance(clock.elapsedTime + drawing.step / 1000) // in seconds, as the canvas expects when it is driven from outside
       backlog.drew(now)
     }

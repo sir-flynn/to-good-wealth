@@ -68,6 +68,6 @@ export async function takeTurn(person, state, { touch } = {}) {
   const news = buttons.filter({ hasText: /^Carry on$/ }) // about somebody else's dream, and in the way of the roll until it is read
   const target = (await win.count()) ? win : (await news.count()) ? news : state.phase === 'roll' ? buttons.filter({ hasText: /^Roll/ }).first() : buttons.and(page.locator(':not([aria-disabled])')).last()
   const found = await target.elementHandle({ timeout: PRESS_PATIENCE }).catch(() => null)
-  if (person.state !== state) return
-  await found?.[touch ? 'tap' : 'click']({ timeout: PRESS_PATIENCE }).catch(() => {}) // the card may have moved on, and its button with it; look again
+  if (person.state === state) await found?.[touch ? 'tap' : 'click']({ timeout: PRESS_PATIENCE }).catch(() => {}) // the card may have moved on, and its button with it; look again
+  await found?.dispose() // or the page would keep the button, and the whole panel with it, for as long as it is open
 }

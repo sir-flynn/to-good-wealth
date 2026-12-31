@@ -6,8 +6,8 @@ import type { BoardSide, Outing } from '../../world'
 import type { DetailName } from '../../world/places/detail'
 import type { Detail } from '../../world/maps/pack'
 import { boardGlobe, type GlobeParts } from '../globe/boardGlobe'
+import { giveWay } from '../pace/backlog'
 import { holdJudgement } from '../pace/FrameTimes'
-import { thrift } from '../stage/thrift'
 import { freeMaps, theWorld } from './theWorld'
 
 /** A place is kept this long after it was last wanted, so that going again is quick, and then the graphics card has its room back. */
@@ -57,7 +57,7 @@ class Outings {
     const stop = new AbortController()
     const { signal } = stop
     const level = this.now().place
-    thrift.busy = true
+    const takeBack = giveWay(this.gl)
     const judgeAgain = holdJudgement() // heavy for a while, which says nothing of how the machine copes with the board
     const made = this.world().then(world => {
       world.maps.trim(0, [id]) // the last place has gone, and its maps with it, but for those the two share
@@ -71,7 +71,7 @@ class Outings {
       return outing
     }).finally(() => {
       judgeAgain()
-      if (this.kept === mine || !this.kept) thrift.busy = false
+      takeBack()
     })
     const mine: Kept = { id, level, parts, stop, made, outing: null }
     this.kept = mine
