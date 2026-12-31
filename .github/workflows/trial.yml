@@ -14,9 +14,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [firefox]
-        os: [ubuntu-24.04, windows-2025]
-        classic: ['0', '1']
+        browser: [chromium, firefox, webkit]
+        os: [ubuntu-24.04]
+        classic: ["0"]
     defaults:
       run:
         working-directory: frontend

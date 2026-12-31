@@ -1,23 +1,24 @@
 // For now: measures every question from the press on a small phone on its side.
 import { readFileSync } from 'node:fs'
-import * as playwright from 'playwright'
-import { chosenBrowser } from './browsers.mjs'
+import { chosenBrowser, launch } from './browsers.mjs'
 import { button, isTheirMove, sitDown, takePicture, takeTurn } from './player.mjs'
 import { buildPage, startServer, until, workFolder } from './serve.mjs'
 
 const work = workFolder('tgw-fit-')
 const server = await startServer({ page: buildPage(work.path), work: work.path, tags: 'smoke' })
-const browser = await playwright.firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, ...(process.env.CLASSIC === '1' && { 'ui.useOverlayScrollbars': 0, 'widget.gtk.overlay-scrollbars.enabled': false, 'widget.windows.overlay-scrollbars.enabled': false }) } })
+const browser = await launch(chosenBrowser())
 const { situations } = JSON.parse(readFileSync('../backend/internal/game/content/publicity.json', 'utf8'))
 let ada, page
 for (let game = 1; ; game++) {
-  if (game > 9) throw new Error('no question in nine games')
+  if (game > 25) throw new Error('no question in nine games')
   ada = await sitDown(browser, 'Ada', { width: 667, height: 375 }, { hasTouch: false })
   page = ada.page
   await page.goto(server.url)
   await page.getByLabel('Your name').fill('Ada')
   await button(ada, 'Create a game').click()
   await until(() => ada.state?.phase === 'lobby', 'lobby')
+  await page.getByRole('radio', { name: 'Invisible House' }).click({ force: true })
+  await until(() => ada.state.players[0].dreamId === 'invisible-house', 'the dream')
   await button(ada, 'Add a bot').click()
   await until(() => ada.state.players.length === 2, 'bot')
   await button(ada, 'Start the game').click()
@@ -25,7 +26,7 @@ for (let game = 1; ; game++) {
   const found = await until(async () => {
     const { state } = ada
     if (state.phase === 'over') return 'over'
-    if (state.card?.publicity && !state.card.publicity.outcome && !state.card.publicity.costs && isTheirMove(ada)) return 'question'
+    if (state.card?.publicity?.answers.length === 4 && !state.card.publicity.outcome && !state.card.publicity.costs && isTheirMove(ada)) return 'question'
     await takeTurn(ada, state)
   }, 'a question', 200_000).catch(async (error) => { console.log(error.message, ada.state.phase, ada.state.card, await page.locator('body').innerText()); return 'stuck' })
   console.log('GAME', game, found)
@@ -49,6 +50,7 @@ const told = await page.evaluate(({ card, situations }) => {
     title.textContent = s.title
     story.textContent = v.body
     s.answers.forEach((_, i) => { if (buttons[i]) buttons[i].textContent = s.answers[(i + turn) % s.answers.length].label })
+    if (buttons.length > s.answers.length) buttons.at(-1).textContent = 'Say nothing at all'
     const [p, st, f, l] = [move, story, buttons[0], buttons.at(-1)].map((e) => e.getBoundingClientRect())
     out.push({ title: s.title, hidden: box.scrollHeight - box.clientHeight, bar: box.offsetWidth - box.clientWidth, seen: [...box.querySelectorAll('p,h2')].map((e) => e.textContent.slice(0, 40)), over: +(st.bottom - f.top).toFixed(1), story: st.height, lines: st.height / parseFloat(getComputedStyle(story).lineHeight), panel: [p.top, p.bottom], answers: [f.top, l.bottom], head: title.getBoundingClientRect().height })
   }
