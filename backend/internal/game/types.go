@@ -424,6 +424,45 @@ type Mine struct {
 	Reasons  []CashMove        `json:"reasons,omitempty"` // why their cash changed while they were away, biggest first, once they are back
 	Letters  int               `json:"letters,omitempty"` // goes up whenever their letters from the Ministry change. The letters are sent when asked for
 	Backing  *Backing          `json:"backing,omitempty"` // their last money, from the moment they are asked about it until the quarters open
+	Chose    *Choosing         `json:"chose,omitempty"`   // how well they chose, once the result is fixed. Nothing hints at it before
+}
+
+// Choosing is how well somebody chose in one game, apart from how lucky they were. It never touches the points.
+type Choosing struct {
+	ID     string       `json:"id"`              // random, for this player in this game, so that no page keeps it twice
+	Score  *int         `json:"score,omitempty"` // 0 to 100, or nothing with too few choices to go by
+	Judged int          `json:"judged"`          // choices that counted
+	Enough int          `json:"enough"`          // how many it takes for a score
+	Kinds  []ChoiceKind `json:"kinds"`           // only those with something in them
+	Best   []Choice     `json:"best"`            // at most three of each, best or worst first
+	Worst  []Choice     `json:"worst"`
+	Clues  *CluesRead   `json:"clues,omitempty"` // which are no part of the score
+	Luck   string       `json:"luck,omitempty"`  // a sentence, once there is a score
+}
+
+// ChoiceKind adds up one kind of choice. The score is 100 less the percentage of the stake that was lost, so that games can be added together.
+type ChoiceKind struct {
+	Kind   string `json:"kind"` // deal, haggle, stranger, repair, letter or return
+	Judged int    `json:"judged"`
+	Stake  int    `json:"stake"` // in hundredths of a payday
+	Lost   int    `json:"lost"`  // of that
+}
+
+// Choice is one that somebody made, for the lists. It never says what the best one was.
+type Choice struct {
+	Kind  string `json:"kind"`
+	Round int    `json:"round"`
+	Title string `json:"title"` // of the card
+	Chose string `json:"chose"` // what they did, in words
+	Mark  string `json:"mark"`  // good, slip or poor
+	Paid  bool   `json:"paid"`  // whether it went well
+	Words string `json:"words"` // what to say about it
+}
+
+// CluesRead is how many cards whose words gave them away somebody read rightly.
+type CluesRead struct {
+	Spotted int `json:"spotted"`
+	Of      int `json:"of"`
 }
 
 // Backing is what somebody's last money comes to and, once they have chosen, which quarter it stands behind.
@@ -1458,6 +1497,13 @@ type Result struct {
 	Quarters  []Opened   `json:"quarters,omitempty"` // in the order they opened, before any secret came out
 	CarryOn   *Vote      `json:"carryOn,omitempty"`
 	Watching  []string   `json:"watching,omitempty"` // whoever is still being shown the end, which nothing new starts without
+	Shown     []Shown    `json:"shown,omitempty"`    // by whoever chose to, in the order they did. Nobody is told who did not
+}
+
+// Shown is a score for choosing that its owner has shown to the table with the action "showChoosing", and nothing else of it.
+type Shown struct {
+	PlayerID string `json:"playerId"`
+	Score    int    `json:"score"`
 }
 
 // LooseEnd is something that was still open on the last day.
