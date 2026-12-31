@@ -67,7 +67,7 @@ type raced struct {
 	caller         string
 	firstDream     string
 	halfway        string // who led when somebody was half way to the flag
-	atCall         []placed
+	atCall         []Score // best first, without the players, who would each keep a whole game in memory
 	winners        []string
 	shared         bool // the first two had as many points
 	event          bool
@@ -270,7 +270,9 @@ func (w *raceWatch) after(p *Player, round int) {
 	}
 	if c := s.Closing; c != nil && w.out.callRound == 0 {
 		w.out.callRound, w.out.caller, w.out.why = round, c.FirstID, c.Why
-		w.out.atCall = g.standings()
+		for _, at := range g.standings() {
+			w.out.atCall = append(w.out.atCall, at.Score)
+		}
 	}
 	if s.World != nil && s.World.round >= worldArrives {
 		w.out.event = true
