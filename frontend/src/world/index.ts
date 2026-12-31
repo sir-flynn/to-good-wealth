@@ -7,7 +7,7 @@ import type { Outing } from './journey/outing'
 import { prepareOuting, rehearse, type Wanted } from './journey/prepare'
 import type { Stage } from './journey/schedule'
 import { breathe } from './maps/breathe'
-import { type Credit, creditsFor, filesFor, placesReady } from './maps/catalogue'
+import { type Credit, creditsFor, extractsFor, filesFor, placesReady } from './maps/catalogue'
 import type { Detail } from './maps/pack'
 import { createMapStore, type MapStore } from './maps/store'
 import { createUnpacker } from './maps/unpacker'
@@ -21,7 +21,7 @@ export type { Outing } from './journey/outing'
 export type { Stage } from './journey/schedule'
 
 /** A place that can be visited, as a player is told of it. */
-export interface Destination { id: string; name: string; where: string; /** How true it is. */ told: string; credits: Credit[] }
+export interface Destination { id: string; name: string; where: string; /** How true it is. */ told: string; credits: Credit[]; /** Where the OpenStreetMap data behind its maps can be had. */ extracts: string[] }
 
 export interface World {
   readonly maps: MapStore
@@ -43,7 +43,7 @@ export interface World {
 function destinationsAt(detail: Detail): Destination[] {
   return placesReady(detail).flatMap(id => {
     const about = aboutPlace(id)
-    return about ? [{ id, name: about.name, where: about.where, told: about.told, credits: creditsFor(filesFor(id, detail)!) }] : []
+    return about ? [{ id, name: about.name, where: about.where, told: about.told, credits: creditsFor(filesFor(id, detail)!), extracts: extractsFor(filesFor(id, detail)!) }] : []
   })
 }
 

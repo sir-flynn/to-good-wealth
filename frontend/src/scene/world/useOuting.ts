@@ -44,7 +44,10 @@ export function useOuting(boardSide: () => BoardSide | null) {
     const { signal } = stop
     thrift.busy = true
     const judgeAgain = holdJudgement() // heavy for a while, which says nothing of how the machine copes with the board
-    const made = theWorld(gl, maps).then(world => world.prepare(id, { board, detail: level, signal })).then(outing => {
+    const made = theWorld(gl, maps).then(world => {
+      world.maps.trim(0, [id]) // the last place has gone, and its maps with it, but for those the two share
+      return world.prepare(id, { board, detail: level, signal })
+    }).then(outing => {
       if (signal.aborted) {
         outing.dispose()
         signal.throwIfAborted()

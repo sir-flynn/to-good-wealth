@@ -17,8 +17,10 @@ import { useMoving } from '../pace/useMoving'
 import { stage } from '../stage/stage'
 import { thrift, useDots } from '../stage/thrift'
 import { recentre } from '../store'
+import { useMe } from '../../net/store'
 import { useAway } from './away'
 import { GlobeDoor } from './GlobeDoor'
+import { likely } from './order'
 import { theWorld } from './theWorld'
 import { useKeys } from './useKeys'
 import { useOuting } from './useOuting'
@@ -49,7 +51,8 @@ export function World({ screen }: { screen: Screen }) {
   const latest = useRef(quality)
   latest.current = quality
   const choosing = useAway(s => s.choosing)
-  const nearest = useAway(s => s.destinations[0]?.id)
+  const mine = useMe()?.dreamId
+  const nearest = useAway(s => likely(s.destinations, mine))
 
   const boardSide = useCallback((): BoardSide | null => boardGlobe.parts && {
     camera, globe: boardGlobe.parts, centre: CENTRE, radius: GLOBE.radius,
@@ -110,7 +113,7 @@ export function World({ screen }: { screen: Screen }) {
     }).catch(lost)
   }, [gl, get, has, finish, setEvents])
 
-  // the maps are fetched as soon as somebody looks at the list, so that there is little left to wait for
+  // the maps of their own dream are fetched as soon as somebody looks at the list, so that there is little left to wait for
   useEffect(() => {
     if (!choosing || !nearest || trip.current) return
     get(nearest).catch(() => {}) // it is tried again, and told, once they set off

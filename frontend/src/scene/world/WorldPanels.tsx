@@ -1,10 +1,14 @@
-import { useMyMove } from '../../net/store'
+import { useMe, useMyMove } from '../../net/store'
 import { Button } from '../../ui/common/Button'
 import { Dialog } from '../../ui/common/Dialog'
 import text from '../../ui/common/text.module.css'
+import { Credits } from '../../world/credits/Credits'
 import type { Destination, Stage } from '../../world'
 import { director } from '../camera/director'
+import { useBoard } from '../store'
 import { choose, useAway } from './away'
+import { inOrder } from './order'
+import { SeeWhere } from './SeeWhere'
 import { useNeeded } from './useNeeded'
 import styles from './WorldPanels.module.css'
 
@@ -20,18 +24,21 @@ const said = (name: string, stage: Stage | null, waiting: boolean) => {
 export function WorldPanels() {
   const { destinations, choosing, place, stage, waiting, problem } = useAway()
   const needed = useNeeded()
+  const viewed = useBoard(({ viewing }) => viewing?.dreamId)
   if (place) return <AwayBar place={place} stage={stage} waiting={waiting} />
   if (!destinations.length) return null
   return (
     <>
       <button type="button" className={styles.door} onClick={() => choose(true)}>Look round the world</button>
       {problem && !choosing && <p role="status" className={styles.problem}>{problem} <Button onClick={() => choose(false)}>Close</Button></p>}
+      {viewed && !choosing && !needed && <SeeWhere placeId={viewed} className={styles.where} />}
       {choosing && <LookRound destinations={destinations} needed={needed} />}
     </>
   )
 }
 
 function LookRound({ destinations, needed }: { destinations: Destination[]; needed: boolean }) {
+  const mine = useMe()?.dreamId
   const go = (placeId: string) => {
     choose(false)
     director.ask({ kind: 'place', placeId }, 'asked')
@@ -41,12 +48,14 @@ function LookRound({ destinations, needed }: { destinations: Destination[]; need
       <p className={text.body}>Only you leave the table. Your seat is kept, and you are brought back if the others need you.</p>
       {needed && <p role="status" className={text.note}>The table is waiting for you, so answer that first.</p>}
       <ul className={styles.places}>
-        {destinations.map(({ id, name, where, told }) => (
+        {inOrder(destinations, mine).map(({ id, name, where, told }) => (
           <li key={id} className={styles.place}>
-            <h3>{name}</h3>
-            <p className={text.body}>{where}</p>
-            <p className={text.quiet}>{told}</p>
-            <Button primary cue="ui-confirm" aria-disabled={needed} onClick={() => go(id)}>Fly there</Button>
+            <div className={styles.about}>
+              <h3>{name}</h3>
+              <p className={text.body}>{where}{id === mine && '. Your dream'}</p>
+              <p className={text.quiet}>{told}</p>
+            </div>
+            <Button primary={id === mine || destinations.length === 1} cue="ui-confirm" aria-disabled={needed} aria-label={`Fly there, to ${name}`} onClick={() => go(id)}>Fly there</Button>
           </li>
         ))}
       </ul>
@@ -54,7 +63,7 @@ function LookRound({ destinations, needed }: { destinations: Destination[]; need
   )
 }
 
-function AwayBar({ place: { name, where, told, credits }, stage, waiting }: { place: Destination; stage: Stage | null; waiting: boolean }) {
+function AwayBar({ place: { name, where, told, credits, extracts }, stage, waiting }: { place: Destination; stage: Stage | null; waiting: boolean }) {
   const mine = useMyMove()
   const there = stage === 'there'
   const leaving = stage === 'home' || stage === 'over'
@@ -72,7 +81,7 @@ function AwayBar({ place: { name, where, told, credits }, stage, waiting }: { pl
         <details className={styles.credits}>
           <summary>{told.split('. ')[0]}. Credits</summary>
           <p>{told}</p>
-          {credits.map(({ title, wording, licence }) => <p key={title}>{wording} <span>({licence})</span></p>)}
+          <Credits credits={credits} extracts={extracts} />
         </details>
       )}
     </aside>

@@ -30,7 +30,7 @@ export function Statement({ state, me, onClose, at }: Props) {
   const parts: Record<SheetTab, () => ReactNode> = {
     Accounts: () => <Accounts state={state} me={me} act={act} busy={busy} />,
     Cash: () => <CashChanges moves={me.cashMoves ?? []} />,
-    'Your dream': () => dream && me.dreamLife && <DreamPage dream={dream} life={me.dreamLife} />,
+    'Your dream': () => dream && me.dreamLife && <DreamPage dream={dream} life={me.dreamLife} onGo={onClose} />,
     Borrowing: () => <Borrowing state={state} me={me} canBank={canBank} act={act} busy={busy} />,
     'Pension and cover': () => <PensionAndCover state={state} me={me} canBank={canBank} act={act} busy={busy} />,
     Reputation: () => me.fame && <ReputationStory fame={me.fame} goodwill={me.goodwill} standing={me.standing} />,
