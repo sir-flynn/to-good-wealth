@@ -1,7 +1,7 @@
 import { MathUtils, Spherical, Vector3 } from 'three'
 import { frame, type Insets, type View, viewDirection } from '../camera/framing'
 import type { Vec3 } from '../layout'
-import type { Block, Island, TownsOnBoard } from './beacon/handle'
+import type { Block, Island, Grounds } from './beacon/grounds'
 
 /** Where the camera stands, what it looks at, and how far the lens is shifted to keep that clear of the panels. */
 export interface Pose { position: Vector3; target: Vector3; shiftX: number; shiftY: number }
@@ -57,7 +57,7 @@ function viewOfTown({ at, turn, reach, high }: Island, angle: Angle, round: numb
 }
 
 /** Whether anything in the town stands between the camera and what it looks at, or round the camera itself. */
-export function isBlocked(position: Vector3, target: Vector3, over: NonNullable<TownsOnBoard['over']>): boolean {
+export function isBlocked(position: Vector3, target: Vector3, over: NonNullable<Grounds['over']>): boolean {
   const point = new Vector3()
   for (let i = 0; i <= 24; i++) {
     const share = (i / 24) * LOOKED_AT
@@ -76,7 +76,7 @@ export interface Sight {
 }
 
 /** From where to look at a block: the next angle that shows it without being raised much, and never the one before. */
-export function sightOf(island: Island, block: Block | null, last: number | null, room: Room, over?: TownsOnBoard['over']): Sight {
+export function sightOf(island: Island, block: Block | null, last: number | null, room: Room, over?: Grounds['over']): Sight {
   if (!block) return { view: (round) => viewOfTown(island, FROM_THE_WATER, round), far: FROM_THE_WATER.far, drift: FROM_THE_WATER.drift, angle: null }
   const front = block.at.clone().setY(block.at.y + (block.high - block.at.y) * 0.25)
   const from = (angle: number, raised: number): Sight => {

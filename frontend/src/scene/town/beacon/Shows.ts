@@ -1,7 +1,7 @@
 import { Group, Vector3 } from 'three'
-import type { Change, TownNews } from '../changes'
+import { blockOf, type Change, type TownNews } from '../changes'
 import { Beacon } from './Beacon'
-import { type Piece, towns } from './handle'
+import { grounds, type Piece } from './grounds'
 import { riseAt } from './rise'
 
 /** Two people may buy something at once, and each has a light of their own. */
@@ -50,7 +50,7 @@ export class Shows {
     if (!still) {
       for (const change of news.changes) {
         if (change.block === null || change.how === 'changes' || change.how === 'stays') continue
-        const piece = towns.current?.piece(news.playerId, change.block, change.how)
+        const piece = grounds.current?.piece(news.playerId, change.block, change.how, news.owned.filter(({ plot }) => blockOf(plot) === change.block))
         if (piece) {
           piece.show(riseAt(change.how, 0))
           pieces.set(change, piece)
@@ -111,7 +111,7 @@ export class Shows {
   }
 
   private light({ news: { playerId }, lit }: Show, change: Change) {
-    const block = change.block === null ? null : towns.current?.block(playerId, change.block)
+    const block = change.block === null ? null : grounds.current?.block(playerId, change.block)
     const taken = new Set(this.shows.flatMap((show) => [...show.lit.values()]).filter(({ group }) => group.visible))
     const beacon = this.beacons.find((each) => !taken.has(each))
     if (!block || !beacon) return

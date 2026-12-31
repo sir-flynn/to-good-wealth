@@ -3,7 +3,7 @@ import type { Happening, Holding, Player } from '../../../src/net/protocol'
 import { composeFinish } from '../../../src/scene/effects/composeFinish'
 import type { Insets } from '../../../src/scene/camera/framing'
 import { PRESETS } from '../../../src/settings/quality'
-import { towns } from '../../../src/scene/town/beacon/handle'
+import { grounds } from '../../../src/scene/town/beacon/grounds'
 import { Shows } from '../../../src/scene/town/beacon/Shows'
 import { changesIn } from '../../../src/scene/town/changes'
 import { NEAR, type Level } from '../../../src/scene/town/draw/detail'
@@ -49,7 +49,7 @@ window.tell = async ({ level, sites, before, after, happened, still = false }) =
   stand = new Stand(NEAR[level], PRESETS[level].arrival, (await sky).from.clone())
   shows = new Shows(PRESETS[level].bloom !== false)
   scene.add(stand.group, shows.group)
-  towns.current = stand
+  grounds.current = stand
   const named = (owned: Record<string, Holding[]>) => { const made = table(owned); return { ...made, players: made.players.map((player, i): Player => ({ ...player, colour: ['#4f8f8a', '#c9705a'][i % 2] })) } }
   const [was, is] = [named(before), named(after)]
   await stand.put(was, sites)

@@ -1,5 +1,6 @@
 import type { Vector3 } from 'three'
 import type { How } from '../changes'
+import type { PublicHolding } from '../publicTown'
 import type { Rise } from './rise'
 
 /** A piece of ground on the board, in the board's units. `turn` is the yaw that turns something facing +z to face the way its front does. */
@@ -23,17 +24,15 @@ export interface Piece {
 }
 
 /** All that the beacon and the camera need from whatever draws the towns on the board. */
-export interface TownsOnBoard {
+export interface Grounds {
   /** Null when this player has no town here, or none yet. */
   island(playerId: string): Island | null
   block(playerId: string, block: number): Block | null
-  /** To be asked for as soon as the news comes, before the town is drawn anew. */
-  piece(playerId: string, block: number, how: How): Piece | null
-  /** Asks for the town to be drawn as it is seen close to, until the returned function is called. */
-  near(playerId: string): () => void
+  /** To be asked for as soon as the news comes, before the town is drawn anew. `after` is what stands on the block in the end. */
+  piece(playerId: string, block: number, how: How, after: readonly PublicHolding[]): Piece | null
   /** The height of whatever stands at a point of the board, for a camera that must not end up inside it. */
   over?(x: number, z: number): number
 }
 
 /** The towns, once they are drawn. While there are none, everything is celebrated on the board as before. */
-export const towns: { current: TownsOnBoard | null } = { current: null }
+export const grounds: { current: Grounds | null } = { current: null }

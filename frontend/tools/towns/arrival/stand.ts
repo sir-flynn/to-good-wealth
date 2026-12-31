@@ -2,7 +2,7 @@
 import { type DataTexture, Group, Mesh, type MeshStandardMaterial, Vector3 } from 'three'
 import type { Preset } from '../../../src/settings/quality'
 import type { GameState } from '../../../src/net/protocol'
-import type { Block, Piece, TownsOnBoard } from '../../../src/scene/town/beacon/handle'
+import type { Block, Piece, Grounds } from '../../../src/scene/town/beacon/grounds'
 import { Rising, without } from '../../../src/scene/town/beacon/Rising'
 import { STANDS } from '../../../src/scene/town/beacon/rise'
 import { type Character, describeTown, type Town } from '../../../src/scene/town/describe'
@@ -78,7 +78,7 @@ class Stood {
   }
 }
 
-export class Stand implements TownsOnBoard {
+export class Stand implements Grounds {
   readonly group = new Group()
   private readonly stood = new Map<string, Stood>()
 
@@ -111,7 +111,7 @@ export class Stand implements TownsOnBoard {
     return { at, turn: stood.turn + turn, wide: wide * SCALE, deep: deep * SCALE, high: stood.drawn.tops[block] * SCALE }
   }
 
-  piece(playerId: string, block: number, how: Parameters<TownsOnBoard['piece']>[2]): Piece | null {
+  piece(playerId: string, block: number, how: Parameters<Grounds['piece']>[2]): Piece | null {
     const stood = this.stood.get(playerId)
     if (!stood) return null
     const hold: Hold = { block, rising: null, released: false, leaves: how === 'leaves' }
@@ -135,8 +135,6 @@ export class Stand implements TownsOnBoard {
       },
     }
   }
-
-  near() { return () => {} }
 
   over(x: number, z: number) {
     for (const { drawn, group, turn } of this.stood.values()) {

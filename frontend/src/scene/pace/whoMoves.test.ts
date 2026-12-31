@@ -30,7 +30,7 @@ const SOURCES = import.meta.glob<string>(['../**/*.{ts,tsx}', '../../models/**/*
 it.each([
   ['../pieces/MovingPiece.tsx', 'piece'], ['../dice/Dice.tsx', 'dice'], ['../globe/Globe.tsx', 'globe'], ['../globe/LitPin.tsx', 'pin'],
   ['../../models/dreams/DreamModel.tsx', 'dream'], ['../../models/landmarks/PillarBox.tsx', 'landmark'], ['./useCameraMoving.ts', 'camera'],
-  ['../world/World.tsx', 'journey'], ['../town/Towns.tsx', 'town'],
+  ['../world/World.tsx', 'journey'], ['../town/Towns.tsx', 'town'], ['../town/TownLife.tsx', 'town life'],
 ])('%s says in every picture whether it is moving', (file, what) => {
   expect(SOURCES[file]).toContain(`const tell = useMoving('${what}')`)
   const everyPicture = SOURCES[file].split('useFrame((')[1]

@@ -1,7 +1,7 @@
 import type { GameState, Happening, HappeningKind, Player } from '../../net/protocol'
 import { buildingFor } from './cards'
 import { describeTown, type Town } from './describe'
-import { publicTown } from './publicTown'
+import { publicTown, type PublicHolding } from './publicTown'
 import { BLOCKS, RANKS, type Rank } from './weights'
 
 /** What is seen of a change. Nothing is ever boarded up: trouble dims a building and never kills it. */
@@ -41,6 +41,8 @@ export interface TownNews {
   good: boolean
   /** They have lost everything and begin again. */
   freshStart: boolean
+  /** All that they own now, for telling when a drawing has caught up. */
+  owned: readonly PublicHolding[]
 }
 
 interface Way { what: What; how: How; seconds: number; beacon?: boolean }
@@ -71,7 +73,7 @@ const FRESH_START_SECONDS = 2.6
 /** What everybody is dealt before their first turn, when the race begins with a running start. */
 const DEALT = 2
 
-const blockOf = (plot: number) => plot % BLOCKS
+export const blockOf = (plot: number) => plot % BLOCKS
 const standing = ({ holdings }: Player) => holdings.filter(({ kind, plot }) => (kind === 'property' || kind === 'business') && plot !== undefined)
 
 /** Blocks, weights and rank go by what somebody owns alone, so any seed and any kind of town will do to compare two of them. */
@@ -129,7 +131,7 @@ function newsOf(was: Player, now: Player, told: Happening[], { race }: GameState
   if (step > 0) changes.push({ what: 'rank-up', how: 'changes', block: null, wait: endOf(changes), seconds: RANK_SECONDS, beacon: false })
   if (!changes.length && !freshStart) return null
   return {
-    playerId: now.id, changes, seconds: freshStart ? FRESH_START_SECONDS : endOf(changes), rank, first, freshStart,
+    playerId: now.id, changes, seconds: freshStart ? FRESH_START_SECONDS : endOf(changes), rank, first, freshStart, owned: publicTown(now).holdings,
     good: bought.some(({ holdingId }) => { const { name, class: sort, kind } = mine.get(holdingId!)!; return buildingFor({ name, class: sort, kind: kind as 'property' | 'business' }).deal === 'good' }),
   }
 }

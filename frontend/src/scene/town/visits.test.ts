@@ -9,7 +9,7 @@ import { type Circumstances, isCalled, tripFor, Visits, type Wanted } from './vi
 
 const news = (more: Partial<TownNews> = {}): TownNews => ({
   playerId: 'me', changes: [{ what: 'bought', how: 'rises', block: 3, wait: 0, seconds: 3.2, beacon: true }], seconds: 3.2, rank: { was: 'hamlet', now: 'hamlet' },
-  first: false, good: false, freshStart: false, ...more,
+  first: false, good: false, freshStart: false, owned: [], ...more,
 })
 const change = (what: TownNews['changes'][number]['what']) => ({ changes: [{ what, how: 'changes', block: 3, wait: 0, seconds: 1, beacon: false }] }) as Partial<TownNews>
 const ROSE = { rank: { was: 'hamlet', now: 'town' } } as const

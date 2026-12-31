@@ -87,6 +87,8 @@ export class Visits {
 
   /** Where the camera is, or is on its way to. */
   get trip(): Trip | null { return this.lease?.trip ?? null }
+  /** Whose town the camera is about to look at closely, or does already. */
+  get about(): string | null { return this.lease ? this.lease.trip.playerId : this.waiting?.playerId ?? null }
   /** Whether what has happened in a town should wait for the camera before it is shown. */
   awaits(playerId: string) { return this.waiting?.playerId === playerId }
 

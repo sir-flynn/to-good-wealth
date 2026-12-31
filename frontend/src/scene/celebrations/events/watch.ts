@@ -2,6 +2,7 @@ import { Follower } from '../../../audio/director/follow'
 import { useGame } from '../../../net/store'
 import { pieceInfo } from '../../../pieces'
 import { useSettings } from '../../../settings/store'
+import { grounds } from '../../town/beacon/grounds'
 import { celebrate, clearCelebrations } from '../celebrate'
 import { occasionsIn } from './occasions'
 import { Prompter } from './Prompter'
@@ -21,7 +22,7 @@ export function watch(): () => void {
     if (!before || !state) return
     prompter.cue(occasionsIn({
       before, after: state, myId, motionOf: piece => pieceInfo[piece].motion, calm: useSettings.getState().reducedMotion,
-    }))
+    }, playerId => Boolean(grounds.current?.island(playerId))))
   }
 
   const onVisibility = () => {

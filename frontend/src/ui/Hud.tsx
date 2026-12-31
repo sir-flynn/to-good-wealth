@@ -14,6 +14,7 @@ import { OpenedPanel } from './OpenedPanel'
 import { Opening } from './opening/Opening'
 import { WinScreen } from './over/WinScreen'
 import { PanelContext, type PanelName } from './panels'
+import { TownBar } from './towns/TownBar'
 import { CallContext } from './turn/CallContext'
 import { useCallTitle } from './turn/useCallTitle'
 import { useShown } from './turn/useShown'
@@ -56,6 +57,7 @@ function Playing({ state, myId }: { state: GameState; myId: string }) {
             <Layout state={shown} me={me} moving={moving} open={setPanel} />
           </Opening>
         </SeenDreams>
+        <TownBar players={shown.players} myId={me.id} />
         {panel && <OpenedPanel name={panel} state={shown} me={me} onClose={close} />}
         <Announcer state={shown} myId={me.id} moving={moving} />
       </CallContext>

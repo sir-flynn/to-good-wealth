@@ -1,0 +1,37 @@
+.bar {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px 20px;
+  background: var(--dusk);
+}
+
+.words {
+  display: grid;
+  gap: 2px;
+  padding: 10px 20px;
+}
+
+.words span {
+  color: var(--soft);
+  font-size: 14px;
+}
+
+.laptop {
+  bottom: calc(32px + var(--safe-bottom));
+  left: 50%;
+  translate: -50% 0;
+}
+
+.landscape {
+  bottom: calc(12px + var(--safe-bottom));
+  left: calc(12px + var(--safe-left));
+}
+
+.portrait {
+  top: calc(68px + var(--safe-top));
+  right: 12px;
+  left: auto;
+  max-width: calc(100% - 24px);
+}
