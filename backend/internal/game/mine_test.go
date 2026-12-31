@@ -7,6 +7,7 @@ import (
 
 func TestWhatIsConfidedStaysOutOfTheState(t *testing.T) {
 	g := newBotGame(t, 2, 3)
+	must(t, g.SetHeadStart("p0", false)) // or whoever goes first has a letter about tax, which is a private matter of its own
 	must(t, g.Start("p0"))
 	if g.Mine("p0") != nil || g.Mine("nobody") != nil {
 		t.Fatal("there is nothing to keep quiet about yet")
