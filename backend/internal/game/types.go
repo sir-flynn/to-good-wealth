@@ -353,6 +353,9 @@ type Player struct {
 
 	unaware bool // of what brings points, for a bot in a simulation
 
+	Contract *Contract `json:"contract,omitempty"` // with another country
+	RowBill  *RowBill  `json:"rowBill,omitempty"`  // still to pay for the trouble that came of one
+
 	Craze  *Craze  `json:"craze,omitempty"` // their fifteen minutes of fame, once the first card has come
 	Missed *Missed `json:"missed,omitempty"`
 
@@ -844,7 +847,8 @@ type Card struct {
 	Car    *Mending    `json:"car,omitempty"`
 	Hobby  *HobbyCard  `json:"hobby,omitempty"`
 	Favour *Mending    `json:"favour,omitempty"` // something their dream asks
-	Help   string      `json:"help,omitempty"`   // what their dream has done about this card
+	Row    *RowCard    `json:"row,omitempty"`
+	Help   string      `json:"help,omitempty"` // what their dream has done about this card
 
 	From  string `json:"from,omitempty"`  // ministry, for a letter with its seal. Whether it is a real one is for its reader to judge. An adviser has none
 	Stamp string `json:"stamp,omitempty"` // on such a letter: paid or late
@@ -1416,7 +1420,7 @@ type Happening struct {
 	Amount    int    `json:"amount,omitempty"`
 	Level     int    `json:"level,omitempty"`
 	Result    string `json:"result,omitempty"`
-	Ref       string `json:"ref,omitempty"` // the case or the gift
+	Ref       string `json:"ref,omitempty"` // the case, the gift or the row
 	Shot      int    `json:"shot"`          // 1 everybody goes to look, 2 only if the camera is free, 3 no camera
 }
 
@@ -1459,6 +1463,8 @@ type State struct {
 	Scores    []Score    `json:"scores"`  // best first, from the first turn on
 	Legacy    *Legacy    `json:"legacy"`  // nil unless somebody has changed the rules
 	World     *World     `json:"world"`   // nil until the first dream, or some rounds after the first of them left The Grind
+
+	Row *Row `json:"row,omitempty"` // the contract that is open, or the trouble that came of it
 
 	Happenings []Happening `json:"happenings"` // the last few, newest last
 	Suits      []Suit      `json:"suits"`      // those open, and the last few that were
@@ -1508,6 +1514,69 @@ type WorldLine struct {
 	Ready    string `json:"ready,omitempty"` // what halved it
 }
 
+// Row is a contract that another country has offered everybody in The Good Life, or the trouble that came of it. Everybody sees it.
+type Row struct {
+	ID    string    `json:"id"` // new for each contract
+	Story string    `json:"story"`
+	Here  string    `json:"here"` // the two countries
+	Other string    `json:"other"`
+	Phase string    `json:"phase"` // open, papers or over
+	Title string    `json:"title"`
+	Body  string    `json:"body"`           // what is on offer, then the headline and, once it is over, what came of it
+	Left  int       `json:"left"`           // rounds until the news, once the papers have spoken
+	Came  *bool     `json:"came,omitempty"` // whether it happened, only once that is known
+	Lines []RowLine `json:"lines"`          // one for everybody who signed
+}
+
+type RowLine struct {
+	PlayerID string `json:"playerId"`
+	Answer   string `json:"answer,omitempty"` // in words, once given
+	Text     string `json:"text,omitempty"`   // what came of it for them
+	Cost     int    `json:"cost"`             // in all, as far as it is settled
+}
+
+// Contract pays its owner a little at every payday, until the papers speak. None of it counts as something they own.
+type Contract struct {
+	RowID string `json:"rowId"`
+	Title string `json:"title"`
+	Each  int    `json:"each"`
+	Base  int    `json:"base"` // their best payday on the day they signed, which what it may cost goes by
+	Had   int    `json:"had"`  // paid so far
+
+	paydays      int // since they signed
+	here, things string
+}
+
+// RowBill is what the next paydays still have to pay, the first of them first.
+type RowBill struct {
+	Title string `json:"title"`
+	Dues  []int  `json:"dues"`
+}
+
+// RowCard is a contract to sign, or a notice that wants an answer. It is answered with "answer", and with the row as Ref. Nothing here
+// says how likely anything is: only the words of the card do.
+type RowCard struct {
+	RowID   string      `json:"rowId"`
+	Step    string      `json:"step"` // contract or notice
+	Answers []RowAnswer `json:"answers"`
+	Most    int         `json:"most,omitempty"` // the most that any of them could cost
+	More    []string    `json:"more,omitempty"` // why the countries ask
+	Outcome *RowOutcome `json:"outcome,omitempty"`
+}
+
+type RowAnswer struct {
+	Label string `json:"label"`
+	Now   int    `json:"now"`            // below nought, it pays them
+	Each  int    `json:"each,omitempty"` // what it brings at each payday
+	If    int    `json:"if"`             // what it costs besides, if it happens
+}
+
+type RowOutcome struct {
+	Chosen int    `json:"chosen"` // -1 for not answering
+	Text   string `json:"text"`
+	Lesson string `json:"lesson,omitempty"`
+}
+
 // Action is a move sent by a player. Which fields matter depends on Type.
 type Action struct {
 	Type      string `json:"type"`
@@ -1523,6 +1592,6 @@ type Action struct {
 	Price     int    `json:"price"` // of a share, as the player saw it when they traded
 	Held      int    `json:"held"`  // shares they had in that company then
 	Option    int    `json:"option"`
-	Ref       string `json:"ref"` // grounds, a case, a gift, a place or an ornament
+	Ref       string `json:"ref"` // grounds, a case, a gift, a place, an ornament or a row
 	ToID      string `json:"toId"`
 }

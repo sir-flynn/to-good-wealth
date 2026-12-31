@@ -81,6 +81,7 @@ type library struct {
 	problems    problemContent
 	letters     letterContent
 	world       []worldEvent
+	rows        rowsContent
 	goodDeals   []bigDeal
 	casino      casinoContent
 	repairs     []repair
@@ -127,6 +128,7 @@ var content = sync.OnceValue(func() *library {
 		problems:    mustRead[problemContent]("problems"),
 		letters:     mustRead[letterContent]("letters"),
 		world:       mustRead[[]worldEvent]("world"),
+		rows:        mustRead[rowsContent]("rows"),
 		goodDeals:   mustRead[[]bigDeal]("good_deals"),
 		casino:      mustRead[casinoContent]("casino"),
 		repairs:     mustRead[[]repair]("repairs"),

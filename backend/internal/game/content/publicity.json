@@ -372,6 +372,31 @@
           {"points": -4, "text": "The marrow was charming. The name of the school was in the caption, and there have been visitors."},
           {"points": -4, "text": "It was a proud moment, with the school badge in it, in front of four million people."}]}
       ]
+    },
+    {
+      "id": "microphone",
+      "needs": "signed",
+      "title": "What do you make of {here}?",
+      "lesson": "Arguing your case in the open is one thing. A present for a decision is a crime, however nice the present.",
+      "answers": [
+        {"label": "Say plainly what the rule would do", "how": "facts"},
+        {"label": "Say it is for them to decide, and you make {things}", "how": "decline"},
+        {"label": "Send the official who decides a very nice clock", "how": "dodge", "crime": true}
+      ],
+      "versions": [
+        {"body": "A reporter asks what you make of {here}'s new rule. It is out for comment until Friday, and small firms in your trade say that nobody has asked them.",
+          "results": [
+          {"points": 5, "text": "You said what it would do to eleven small firms, with the figures. They have put it up by the kettle."},
+          {"points": -3, "text": "It was careful. The small firms had hoped for more than careful."},
+          {"points": 0, "text": "The clock has been sent. That is bribery, and it is a crime.",
+            "later": {"percent": 75, "points": -14, "text": "The official entered your clock in the gifts register, under your name. The register is public. So is the court."}}]},
+        {"body": "A reporter asks what you make of {here}'s new rule. You have not read it. Neither has the reporter, who has read that you are cross.",
+          "results": [
+          {"points": -6, "text": "You explained a rule that turned out to be a different rule."},
+          {"points": 4, "text": "You said you would read it first. It was the only sentence all day that nobody had to correct."},
+          {"points": 0, "text": "The clock has been sent. That is bribery, and it is a crime.",
+            "later": {"percent": 75, "points": -14, "text": "The official entered your clock in the gifts register, under your name. The register is public. So is the court."}}]}
+      ]
     }
   ],
   "news": {

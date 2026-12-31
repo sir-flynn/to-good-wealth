@@ -5,6 +5,7 @@ import { hobbyFacts } from '../logic/hobby'
 import { isDeal } from '../logic/cardMoney'
 import { mendingOf } from '../logic/mending'
 import { CasinoNote } from './CasinoNote'
+import { RowNote } from '../rows/RowNote'
 import { DaysNote } from '../tax/DaysNote'
 import { MendingNote } from './MendingNote'
 import { SellerSays } from './SellerSays'
@@ -22,6 +23,7 @@ export function AffairNote({ card, state, me, watching }: Props) {
       {!watching && <DaysNote card={card} abroad={me.taxes?.abroad} />}
       {mending && <MendingNote card={card} mending={mending} owner={owner} watching={watching} />}
       {card.hobby && !card.hobby.outcome && <FactList facts={hobbyFacts(card.hobby, watching ? undefined : me)} />}
+      {card.row && <RowNote face={card.row} state={state} watching={watching} />}
       {card.casino && <CasinoNote casino={card.casino} house={state.house} watching={watching} />}
       {lesson && <p className={text.quiet}>{lesson}</p>}
     </>

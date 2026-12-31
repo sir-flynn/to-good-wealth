@@ -135,8 +135,8 @@ func (g *Game) PlayFor(id string) error {
 func (g *Game) offered(p *Player) string {
 	card := g.state.Card
 	if p.ID == g.state.TurnID && card.asks() {
-		if card.Return != nil || card.VAT == askDue || card.home != nil {
-			return "" // it is sent for them, not turned down, or nobody else's business
+		if card.Return != nil || card.VAT == askDue || card.home != nil || card.Row != nil && card.Row.Step == rowNotice {
+			return "" // it is sent or answered for them, not turned down, or nobody else's business
 		}
 		return card.Title
 	}

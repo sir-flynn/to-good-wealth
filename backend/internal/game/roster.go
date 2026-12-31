@@ -120,6 +120,7 @@ func (g *Game) RemovePlayer(id string) {
 		g.plant()
 		return
 	}
+	g.leaveContract(id)
 	g.leaveCourt(id) // even once the game is over, since the table may play on
 	for _, gr := range leaver.Grounds {
 		delete(g.court.facts, gr.ID)

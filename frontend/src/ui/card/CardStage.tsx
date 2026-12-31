@@ -56,9 +56,9 @@ export function CardStage({ card, state, me, act, busy }: Props) {
   const outcome = card.publicity?.outcome
   const affair = isAffair(card)
   const spun = Boolean(card.casino?.last)
-  const settled = outcome || card.craze?.outcome || mendingOf(card)?.outcome || spun || (card.kind === 'dream' && card.taken)
+  const settled = outcome || card.craze?.outcome || mendingOf(card)?.outcome || card.row?.outcome || spun || (card.kind === 'dream' && card.taken)
   // Where the story is the clue to what to do, it always comes first.
-  const place = card.craze ? `${styles.question} ${styles.long} ${card.craze.step === 1 ? styles.opening : ''}` : card.publicity || card.residency || affair || card.sayso ? styles.question : card.partner ? styles.introduction : styles.story
+  const place = card.craze ? `${styles.question} ${styles.long} ${card.craze.step === 1 ? styles.opening : ''}` : card.row ? `${styles.question} ${styles.long}` : card.publicity || card.residency || affair || card.sayso ? styles.question : card.partner ? styles.introduction : styles.story
   const sunk = !isBought(card) && Boolean(state.lastRoll?.freshStart) && state.lastRoll?.playerId === state.turnId // which matters more than the card
   const unwanted = card.kind === 'market' && moves.finish !== null && moves.sells.length === 0
   const answered = watching && outcome // the question stays for whoever may not have finished reading it
@@ -103,7 +103,7 @@ export function CardStage({ card, state, me, act, busy }: Props) {
       {isDeal(card) && <TradeFacts card={card} me={me} mine={mine} />}
       {card.kind === 'shares' && <ShareFacts card={card} />}
       {card.kind === 'dream' && mine && !card.taken && <DreamNote card={card} state={state} me={me} />}
-      <WhoseDream card={card} state={state} me={me} />
+      {!card.row && <WhoseDream card={card} state={state} me={me} />} {/* a contract comes before the landing, which will say */}
       {unwanted && <p className={text.quiet}>You own nothing this buyer wants.</p>}
       {settled && !outcome && !(mine && (card.craze || affair)) && story}
     </Stage>

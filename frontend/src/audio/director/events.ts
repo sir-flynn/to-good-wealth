@@ -4,6 +4,7 @@ import { crazeCues } from './craze'
 import type { Change, Cue } from './cue'
 import { moneyCues } from './money'
 import { movementCues } from './movement'
+import { rowCues } from './rows'
 import { stampCues } from './stamps'
 import { travelOf } from './travel'
 import { turnCues } from './turns'
@@ -32,6 +33,7 @@ export function momentOf(change: Change): Moment {
     ...stampCues(change, arriveAt),
     ...crazeCues(change, arriveAt),
     ...worldCues(change, arriveAt),
+    ...rowCues(change, arriveAt),
     ...moneyCues(change, travel, arriveAt),
     ...turnCues(change, arriveAt),
   ]

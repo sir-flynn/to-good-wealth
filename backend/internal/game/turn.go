@@ -109,7 +109,7 @@ func (g *Game) apply(playerID string, a Action) error {
 	case "part":
 		return g.part(p)
 	case "answer":
-		return g.answerAsked(p, a.Option)
+		return g.answerAsked(p, a.Option, a.Ref)
 	case "setAside":
 		return g.setAside(p, a.Option)
 	case "sendReturn":
@@ -185,6 +185,7 @@ func (g *Game) handOver(index int, begun, second bool) {
 			g.untie()
 			g.playOn()
 			g.turnWorld()
+			g.turnRows()
 			g.publish()
 			g.bankRound()
 			g.stirCraze()
@@ -260,7 +261,7 @@ func (g *Game) done(p *Player) error {
 func (g *Game) stopWaitingFor(id string) {
 	s := &g.state
 	s.Waiting = slices.DeleteFunc(s.Waiting, func(w string) bool { return w == id })
-	if len(s.Waiting) == 0 && !g.askForReturn(g.player(s.TurnID)) && !g.askAboutVAT(g.player(s.TurnID)) && !g.askLast() {
+	if len(s.Waiting) == 0 && !g.landAfterRow(g.player(s.TurnID)) && !g.askForReturn(g.player(s.TurnID)) && !g.askAboutVAT(g.player(s.TurnID)) && !g.askLast() {
 		g.endTurn()
 	}
 }

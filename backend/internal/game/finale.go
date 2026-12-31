@@ -16,6 +16,7 @@ const (
 func (g *Game) finish() {
 	s := &g.state
 	g.lastPost()
+	g.clearRows()
 	g.letOutTheFree()
 	g.finishPaidWorks()
 	loose := g.hearSuits()
