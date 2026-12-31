@@ -68,7 +68,7 @@ const hearing = (page) => page.evaluate(() => window.desks.map(({ state }) => st
 /** Waits for the sound, and if it does not come, says what became of it. */
 async function hearItStart(page) {
   await until(async () => (await hearing(page))[0] === 'running', 'the sound to start').catch(async (error) => {
-    throw new Error(`${error.message}:\n${(await page.evaluate(() => window.soundStory())).join('\n')}`)
+    throw new Error(`${error.message}:\n${(await page.evaluate(() => (window.soundStory?.() ?? []))).join('\n')}`)
   })
 }
 
@@ -181,7 +181,7 @@ async function sitAt(browser, screen) {
     reducedMotion: moves ? 'no-preference' : 'reduce',
     ...(phone && engine !== 'firefox' && { isMobile: true, deviceScaleFactor: 2 }), // Playwright has no phones in Firefox
   })
-  await ada.page.addInitScript(watchSound)
+  await ada.page.addInitScript(process.env.CI || process.env.TRIAL_MINUTES ? watchBare : watchSound)
   return ada
 }
 
@@ -321,9 +321,18 @@ async function remedies(page) {
   await page.evaluate(() => window.desks[0].suspend().then(() => window.desks[0].resume()).catch(() => {}))
   await wait(4000)
   await look('suspended and resumed')
-  return `${said.join('\n')}\n${(await page.evaluate(() => window.soundStory())).join('\n')}`
+  return `${said.join('\n')}\n${(await page.evaluate(() => (window.soundStory?.() ?? []))).join('\n')}`
 }
 
+function watchBare() {
+  window.desks = []
+  window.AudioContext = class extends window.AudioContext {
+    constructor(...options) {
+      super(...options)
+      window.desks.push(this)
+    }
+  }
+}
 const JOB = process.env.JOB ?? (process.env.SMOKE_BROWSER || 'chromium')
 /** Also notes what became of the music's two players. */
 function watchPlayers() {
@@ -342,14 +351,13 @@ async function trial(openServer) {
   const one = async (key, own, url, screen, which) => {
     count[key] ??= { good: 0, bad: 0 }
     const ada = await sitAt(own, screen)
-    await ada.page.addInitScript(watchPlayers)
     try {
       await begin(ada, url, screen, (what) => takePicture(ada, `${engine} ${screen} ${what}`))
-      if (++count[key].good <= 2) console.log(`${key} GOOD ${(await ada.page.evaluate(() => [...window.soundStory(), ...window.players])).join(' / ')}`)
+      if (++count[key].good <= 2) console.log(`${key} GOOD ${(await ada.page.evaluate(() => [...(window.soundStory?.() ?? []), ...(window.players ?? [])])).join(' / ')}`)
     } catch (error) {
       count[key].bad++
       const told = await remedies(ada.page).catch((e) => e.message)
-      console.error(`${key} ${which} BAD ${`${error.message} REMEDIES ${told} PLAYERS ${await ada.page.evaluate(() => window.players.join(' / ')).catch(() => '')}`.replaceAll('\n', ' / ')}`)
+      console.error(`${key} ${which} BAD ${`${error.message} REMEDIES ${told} PLAYERS ${await ada.page.evaluate(() => (window.players ?? []).join(' / ')).catch(() => '')}`.replaceAll('\n', ' / ')}`)
     }
     await ada.page.context().close()
   }
@@ -367,25 +375,8 @@ async function trial(openServer) {
   const often = (lanes, task) => Promise.all(Array.from({ length: lanes }, async (_, lane) => { for (let i = 0; Date.now() < end; i++) await task(`${lane}.${i}`).catch((error) => console.error(`ROUND ${error.message.slice(0, 300)}`)) }))
   const hogs = (many) => Array.from({ length: many }, () => spawn('node', ['-e', 'for (;;) {}']))
   if (JOB === 'firefox') await often(1, (which) => round('real order', {}, ['upright', 'sideways'], { game: true }, which))
-  if (JOB === 'webkit') {
-    const busy = hogs(16)
-    await often(3, (which) => round('busy', {}, ['laptop', 'upright', 'upright', 'upright'], {}, which))
-    for (const each of busy) each.kill()
-  }
-  if (JOB === 'chromium') {
-    const mute = `${work.path}/pulse`
-    const open = []
-    const silent = createServer((socket) => open.push(socket)).listen(mute)
-    await round('no sinks', { GST_PLUGIN_FEATURE_RANK: 'pulsesink:NONE,alsasink:NONE,pipewiresink:NONE,fakesink:NONE,autoaudiosink:NONE' }, ['upright']).catch((e) => console.error(`ROUND ${e.message}`))
-    await round('no answer', { PULSE_SERVER: `unix:${mute}` }, ['upright']).catch((e) => console.error(`ROUND ${e.message}`))
-    const letGo = setInterval(() => { for (const socket of open.splice(0)) setTimeout(() => socket.destroy(), 12_000) }, 500)
-    await round('late no', { PULSE_SERVER: `unix:${mute}` }, ['upright', 'laptop']).catch((e) => console.error(`ROUND ${e.message}`))
-    clearInterval(letGo)
-    silent.close()
-    const busy = hogs(24)
-    await often(3, (which) => round('chromium busy', {}, ['laptop'], { name: 'chromium' }, which))
-    for (const each of busy) each.kill()
-  }
+  if (JOB === 'webkit') await often(2, (which) => round('bare', {}, ['laptop', 'upright', 'upright', 'sideways'], {}, which))
+  if (JOB === 'chromium') await often(1, (which) => round('real order', {}, ['upright', 'sideways'], { game: true }, which))
   console.log(`${JOB} TRIAL ${JSON.stringify(count)}`)
 }
 
