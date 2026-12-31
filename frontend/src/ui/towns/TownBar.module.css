@@ -18,6 +18,16 @@
   font-size: 14px;
 }
 
+.why {
+  color: var(--soft);
+  font-size: 14px;
+}
+
+/* What the bar takes up at rest, for anything else that is offered over the board to keep clear of. */
+:root:has(:global(#town-bar)) {
+  --town-bar: 60px;
+}
+
 /* Between the log and the column at the right. */
 .laptop {
   right: 368px;
