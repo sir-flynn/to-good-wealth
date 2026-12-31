@@ -308,6 +308,7 @@ export interface Player {
   /** What people make of them, from the day they arrive in The Good Life. It does not say whether they have their dream: see `hasDream`. */
   fame?: Fame
   dreamTurn?: number // when they bought their dream
+  comebacks?: Comeback[] // from their real losses, open or made
   /** Who is counting on them, and why. Empty in the lobby, and until there is somebody. */
   relying?: Relying[]
   next?: Next
@@ -524,7 +525,6 @@ export interface CashReason { change: number; why: string }
 /** What only this player may see. It comes beside the state, never in it. */
 export interface Mine {
   evidence?: Record<string, string> // what they kept, by the id of the grounds or the case
-  score?: Score // their own points, while the standings are sealed
   hidden?: Hidden // what they have not told the Ministry
   arrival?: string // on arriving in The Good Life, what they brought that nobody else knows about
   sleeping?: Sleeping // a month they could not pay for, and what they did about it
@@ -993,6 +993,7 @@ export interface FreshStart {
   cleared: number // from the bank and One Question Loans together
   dear?: number // the part of that owed to One Question Loans
   cash: number
+  job?: string // the second time and later, what they begin again as
   pot?: number // what they had set aside for tax, which went too
   tax?: number // written off: what was to come, late or being paid off
 }
@@ -1010,30 +1011,51 @@ export interface Winner {
 export interface Closing {
   left: number // rounds, counting this one
   total?: number // rounds from start to finish, counting the one it began in
-  worth?: Worth
   firstId?: string // who reached the flag, even if they have since left. Empty if nobody did
   why?: 'flag' | 'called' | 'late'
-  sealed?: boolean // everybody sees only their own points, in `Mine`
   skip?: boolean // only one person is left, who may go straight to the end
 }
 
-/** What there is still to earn, in points. Reputation is what a player starts with on the day they leave The Grind. */
+/** What there is to earn, in points. What a dream brings is in each player's score. */
 export interface Worth {
   freedom: number
-  stamp: number // 0, since stamps are only for the dream
-  reputation: number
-  keptEach?: number // of payday from things owned, for each point
-  keptMost?: number // points
+  rungs: number[] // what somebody's businesses, properties and hotels have to pay each payday
+  rung: number // for each of those
+  nameFrom: number // the reputation from which a name brings anything
+  nameStep: number
+  name: number // for each full step above that
 }
+
+/** One length that a table may choose, and what it comes to for as many as are sitting at it. */
+export interface Course {
+  length: RaceLength
+  flag: number
+  walks: number
+  rounds: number // in the middle one of many games between bots
+  minutes: number // that so many rounds take, at a guess
+}
+
+export type RaceLength = 'short' | 'normal' | 'long'
 
 /** How long the table has chosen to play, and where the flag stands. */
 export interface Race {
-  length: 'short' | 'normal' | 'long'
+  length: RaceLength
   headStart: boolean // everybody begins with two things that already pay them
   flag: number // points that call the last lap, today
   planted: number // and to begin with
   walks: number // the first round in which it comes closer
   round: number // from 1, or 0 in the lobby
+  second?: boolean // whoever has the turn is having their second of the round
+  worth: Worth
+  choices?: Course[] // in the lobby, what each length would mean for this table
+}
+
+/** A real loss, and whether they have come back from it. Its points are theirs once `back` is true. */
+export interface Comeback {
+  kind: 'business' | 'case' | 'broke'
+  mark?: number // what their things have to pay again, or where their reputation was
+  points: number
+  back?: boolean
 }
 
 export interface Score {
@@ -1043,22 +1065,43 @@ export interface Score {
   dream: number
   dreamWorth?: number // what their dream brings, whether or not they have it yet
   dreamTurn?: number // when they bought it, which outlives them leaving
-  stamps: number
   reputation: number // points for a name, which a bad one takes away
   lasting?: number // for something built for everybody
   kept?: number // for what their businesses, properties and hotels pay
   comebacks?: number // from their real losses
   total: number
   style?: string
+  pays?: number // what those pay each payday
+  coming?: number // and what work that has been paid for will add, which the final count takes as done
 }
+
+/** Something that happened to a player in front of everybody, worth telling once the game is over. */
+export interface Moment {
+  kind: 'out' | 'dream' | 'back' | 'flag' | 'climbed' | 'court' | 'deal' | 'floated' | 'payday'
+  round: number
+  amount?: number // of money or, for back and climbed, of points
+  what?: string // the thing, the kind of loss or whoever lost the case
+  from?: number // for climbed, the place they were in
+}
+
+/** Where somebody finished. */
+export interface Placing {
+  playerId: string
+  place: number // shared by those that nothing tells apart
+  by: Source // which did most for them
+  moments?: Moment[] // the best of their game, in the order they came
+}
+
+/** Where points come from, by its name in Score. */
+export type Source = 'freedom' | 'dream' | 'kept' | 'lasting' | 'comebacks' | 'reputation'
 
 /** How the game ended. It is kept apart, so that playing on cannot change it. */
 export interface Result {
   winnerIds: string[] // more than one if they share it
   scores: Score[]
-  decided: 'freedom' | 'stamps' | 'dream' | 'reputation' | 'lasting' | 'kept' | 'comebacks' | 'cash' | 'shared' | '' // the part of the score that settled it, or shared if nothing did. Empty with nobody to beat
+  decided: Source | 'cash' | 'shared' | '' // the part of the score that settled it, or shared if nothing did. Empty with nobody to beat
   loose: { kind: 'suit' | 'news'; playerId: string; ref?: string; about?: string /* for news */; text: string; change?: number; points?: number /* that a secret cost */; order?: string[] /* after it, if it changed places */ }[]
-  places?: { playerId: string; place: number; by: string }[] // in the order of scores, with the source that did most for each
+  places?: Placing[] // in the order of scores
   before?: string[] // the order before any secret came out
   epilogues: Epilogue[] // in the order of the seats, then whoever had left
   carryOn?: Vote
@@ -1087,7 +1130,7 @@ export type HappeningKind =
   | 'fresh-start' | 'dream-reserved' | 'dream-bought' | 'shares-ended'
   | 'casino-arrived' | 'casino-spin' | 'casino-left'
   | 'car-ticking' | 'car-died' | 'car-replaced'
-  | 'countdown' | 'door-open' | 'sealed' | 'last-round' | 'last-day'
+  | 'countdown' | 'last-round' | 'last-day'
   | 'tax-letter' | 'tax-late' | 'tax-paid' | 'tax-named' | 'vat-registered'
   | 'moved-abroad' | 'came-home'
 
@@ -1221,6 +1264,8 @@ export type ClientMessage =
   | { type: 'setDream'; dreamId: DreamId }
   | { type: 'setPiece'; piece: PieceId; colour: string }
   | { type: 'setReady'; ready: boolean } // in the lobby. The host is ready by starting
+  | { type: 'setLength'; length: RaceLength } // host, in the lobby. Both of these ask everybody again whether they are ready
+  | { type: 'setHeadStart'; on: boolean }
   | { type: 'addBot' }
   | { type: 'removePlayer'; playerId: string } // host, in the lobby: a bot or another person
   | { type: 'start'; without?: string[] } // host. By id, whoever is not ready and is to be taken out as it starts

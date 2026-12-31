@@ -1,28 +1,20 @@
 import { expect, it } from 'vitest'
 import type { GameState, Player, Result, Score } from '../../net/protocol'
-import { sinceTheirRoll, turnsInRound, dreamJustWon, lastTurn, placeOf, roundsLeft, rollsLeft, turnsLeft, stageNews, clockJustStarted } from './closing'
+import { sinceTheirRoll, turnsInRound, dreamJustWon, lastTurn, placeOf, rollsLeft, turnsLeft, stageNews, clockJustStarted } from './closing'
 import { headline, whyWon } from './verdict'
 import { player, state } from './testState'
 
 const me = player({ ring: 'outer' })
 const bea = player({ id: 'bea', name: 'Bea', ring: 'outer' })
 const grinding = player({ id: 'ada', name: 'Ada' })
-const score = (who: Player, total: number, reputation = 0): Score => ({ playerId: who.id, name: who.name, freedom: 0, dream: 0, stamps: 0, reputation, total })
-
-it('counts down in few words, and makes the last round plain', () => {
-  const left = (rounds: number) => roundsLeft(state([me, bea], { closing: { left: rounds } }))
-  expect(left(8)).toBe('8 rounds left')
-  expect(left(1)).toBe('Last round')
-  expect(roundsLeft(state([me]))).toBe('')
-})
+const score = (who: Player, total: number, reputation = 0): Score => ({ playerId: who.id, name: who.name, freedom: 0, dream: 0, reputation, total })
 
 it('says what is different about a round as it begins', () => {
-  const news = (left: number, who = me, sealed = false) => stageNews(state([who, bea], { closing: { left, sealed } }), who)
+  const news = (left: number, who = me) => stageNews(state([who, bea], { closing: { left } }), who)
   expect(stageNews(state([me, bea]), me)).toBeNull()
-  expect(news(2)).toBe('The last lap: everybody has one more turn after this round. It is too late to start a lawsuit.')
-  expect(news(2, player())).toBe('The last lap: everybody has one more turn after this round. Nobody lends anything now.')
-  expect(news(2, me, true)).toContain('only your own points')
-  expect(news(1, me, true)).toContain('your last turn')
+  expect(news(2)).toBe('The last lap. After this round everybody has one more turn. It is too late to start a lawsuit.')
+  expect(news(2, player())).toBe('The last lap. After this round everybody has one more turn. Nobody lends anything now.')
+  expect(news(1)).toContain('your last turn')
 })
 
 it('tells the table once that the last lap has been called, whatever called it', () => {
@@ -69,7 +61,7 @@ it('takes something for news until a player has rolled on a later turn, however 
   expect(since(undefined, 10, 13)).toBe(false)
 })
 
-const ended = (scores: Score[], players: Player[], decided: Result['decided'] = 'stamps') =>
+const ended = (scores: Score[], players: Player[], decided: Result['decided'] = 'freedom') =>
   state(players, {
     phase: 'over', closing: { left: 0, firstId: 'bea' },
     result: { winnerIds: [scores[0]?.playerId], scores, decided, loose: [], epilogues: [] },
@@ -83,14 +75,14 @@ it('says the same once somebody has left the final screen', () => {
     return all
   }
   const scores = [score(bea, 180), score(me, 150), score(grinding, 50)]
-  expect(says(scores, 'me')).toBe('The most points wins. You came 2nd of 3, with 150. A fuller passport made the biggest difference.')
-  expect(says(scores, 'ada')).toBe('The most points wins. You came 3rd of 3, with 50. A fuller passport made the biggest difference.')
+  expect(says(scores, 'me')).toBe('The most points wins. You came 2nd of 3, with 150. Leaving The Grind made the biggest difference.')
+  expect(says(scores, 'ada')).toBe('The most points wins. You came 3rd of 3, with 50. Leaving The Grind made the biggest difference.')
   expect(whyWon(ended([score(bea, 150), score(me, 150)], [me], 'dream'), 'me')).toContain('the earlier dream settled it')
   expect(says([score(me, 180), score(bea, 150)], 'me')).toContain('Bea was first to the flag')
 })
 
 it('gives nobody else the credit when the first to the flag left during play', () => {
-  expect(whyWon(ended([score(grinding, 180), score(me, 150)], [me, grinding]), 'me')).toBe('The most points wins. You came 2nd of 2, with 150. A fuller passport made the biggest difference.')
+  expect(whyWon(ended([score(grinding, 180), score(me, 150)], [me, grinding]), 'me')).toBe('The most points wins. You came 2nd of 2, with 150. Leaving The Grind made the biggest difference.')
 })
 
 it('counts the turns a player can still have', () => {
@@ -109,12 +101,11 @@ it('says why the winner won', () => {
   expect(over([score(bea, 180), score(me, 150)], 'me')).toBe(`The most points wins. You came 2nd of 2, with 150. ${why}`)
   expect(over([score(bea, 180), score(me, 150)], 'bea')).toBe(`The most points wins. Marlowe came next, with 150. ${why}`)
   expect(over([score(me, 180), score(bea, 150)], 'bea')).toBe(`You were first to the flag, but the most points wins. You came 2nd of 2, with 150. ${why}`)
-  expect(over([score(me, 150, 60), score(bea, 150, 50)], 'me', 'reputation')).toBe('You and Bea were level, and the better reputation settled it.')
+  expect(over([score(me, 150, 60), score(bea, 150, 50)], 'me', 'kept')).toBe('You and Bea were level, and more from what they run settled it.')
   expect(over([score(bea, 150), score(me, 150)], 'me', 'cash')).toBe('Bea and you were level, and the most cash settled it.')
   expect(over([score(bea, 150), score(me, 150)], 'me', 'shared')).toBe('Nothing at all could tell them apart, so the win is shared.')
   expect(over([], 'me')).toBeNull()
   expect(placeOf(state([me], { scores: [score(bea, 2), score(me, 1)] }), 'me')).toBe('2nd of 2')
-  expect(placeOf(state([me], { closing: { left: 2, sealed: true }, scores: [score(me, 1)] }), 'me')).toBe('')
 })
 
 it('names everybody who shares a win, the reader first', () => {

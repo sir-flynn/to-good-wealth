@@ -7,7 +7,7 @@ import { announcement } from '../logic/announcement'
 import { callFor } from '../logic/call'
 import { mayCallTime } from '../logic/calling'
 import { cardMoves } from '../logic/cardMoves'
-import { card, player, state } from '../logic/testState'
+import { card, player, race, score, state } from '../logic/testState'
 import { ActionPanel } from '../turn/ActionPanel'
 
 vi.hoisted(() => {
@@ -19,12 +19,11 @@ const me = player()
 const bea = player({ id: 'bea', name: 'Bea', ring: 'outer' })
 const table = (patch: Partial<GameState> = {}, who: Player = me) => state([who, bea], { phase: 'roll', ...patch })
 const panel = (now: GameState, who = me) => words(<ActionPanel state={now} me={who} moving={false} />)
-const worth = { freedom: 10, stamp: 0, reputation: 0 }
 
 describe('calling time', () => {
   it('is there to ask for on a turn, but not again so soon, nor once the end is in sight', () => {
-    expect(panel(table())).toContain('Call time')
-    expect(panel(table({ turnId: 'bea' }))).not.toContain('Call time')
+    expect(panel(table())).toContain('Finish early')
+    expect(panel(table({ turnId: 'bea' }))).not.toContain('Finish early')
     expect(mayCallTime(table({ callIn: 3 }))).toBeNull()
     expect(mayCallTime(table({ closing: { left: 4 } }))).toBeNull()
     expect(mayCallTime(table({ encore: { rounds: 0 } }))).toBeNull()
@@ -32,27 +31,36 @@ describe('calling time', () => {
   })
   it('puts the question to everybody, whoever has the turn', () => {
     const asked = table({ turnId: 'bea', call: { byId: 'bea', yes: ['bea'], waiting: ['me'] } })
-    for (const part of ['Bea would like to call time: this round, then one more turn each.', 'Agree', 'Play on']) expect(panel(asked)).toContain(part)
-    expect(callFor(asked, 'me', false)?.title).toBe('Call time?')
+    for (const part of ['Bea asks whether to finish early: this round, and then one last turn each. The most points wins.', 'Finish early', 'Play on']) expect(panel(asked)).toContain(part)
+    expect(callFor(asked, 'me', false)?.title).toBe('Finish early?')
     expect(callFor(asked, 'bea', false)?.title).toBe('Your turn')
-    expect(announcement(asked, 'me')).toContain('call time')
+    expect(announcement(asked, 'me')).toContain('finish early')
     const mine = { byId: 'bea', yes: ['bea'], waiting: ['me'] }
     const read = announcement(table({ call: mine }), 'me')
-    for (const part of ['Your turn. Roll to move.', 'Bea would like to call time']) expect(read).toContain(part)
+    for (const part of ['Your turn. Roll to move.', 'Bea asks whether to finish early']) expect(read).toContain(part)
     expect(announcement(table({ call: mine, phase: 'card', card: card({ title: 'A new boiler' }) }), 'me')).toContain('You landed on A new boiler.')
     expect(announcement(table({ call: mine, pause: { byId: 'bea', on: true, yes: [], waiting: [], until: 0 } as unknown as GameState['pause'] }), 'me')).toBe('The game is paused.')
     const waiting = table({ call: { byId: 'me', yes: ['me'], waiting: ['bea'] } })
-    expect(panel(waiting)).toContain('Waiting for Bea to say whether to call time')
-    expect(panel(waiting)).not.toContain('Agree')
+    expect(panel(waiting)).toContain('Shall we finish early? Waiting for Bea.')
+    expect(panel(waiting)).not.toContain('Play on Agree')
+    expect(renderToStaticMarkup(<ActionPanel state={waiting} me={me} moving={false} />).split('Calling time')[1].split('</div>')[0]).not.toContain('<button')
+  })
+  it('says how many have agreed so far', () => {
+    const cal = player({ id: 'cal', name: 'Cal' })
+    const now = { ...state([me, bea, cal, player({ id: 'bot', bot: true })], { phase: 'roll' }), call: { byId: 'bea', yes: ['bea', 'cal'], waiting: ['me'] } }
+    expect(panel(now)).toContain('1 of 2 has agreed.')
   })
   it('explains every kind of point when it calls the last lap', () => {
-    const closing: Closing = { left: 2, total: 2, why: 'called', worth }
-    const scores = [{ playerId: 'bea', name: 'Bea', freedom: 10, dream: 0, dreamWorth: 30, stamps: 0, reputation: 0, kept: 5, total: 15 }, { playerId: 'me', name: 'Marlowe', freedom: 0, dream: 0, dreamWorth: 30, stamps: 0, reputation: 0, total: 0 }]
-    const page = panel(table({ closing, scores }))
-    for (const part of ['Time has been called', '0 points so far, 2nd of 2.', '10 for leaving The Grind', '30 for a dream', '2 rounds left']) expect(page).toContain(part)
+    const closing: Closing = { left: 2, total: 2, why: 'called' }
+    const scores = [score('bea', 'Bea', { freedom: 10, kept: 5, total: 15 }), score('me', 'Marlowe')]
+    const page = panel(table({ race: race(), closing, scores }))
+    for (const part of ['Time has been called', '0 points so far, 2nd of 2.', '10 Leave The Grind.', 'Whatever you pay for on your last turn still counts. Cash in hand does not.', '2 rounds left']) expect(page).toContain(part)
     expect(page).not.toContain('stamp')
-    const reached = panel(table({ closing: { ...closing, why: 'flag', firstId: 'bea' }, scores }))
-    for (const part of ['The last lap', 'Bea reached the flag.', 'everybody has one more turn']) expect(reached).toContain(part)
+    const flag = { ...closing, why: 'flag' as const, firstId: 'bea' }
+    const reached = panel(table({ race: race(), closing: flag, scores }))
+    for (const part of ['Bea reached the flag', 'The last lap begins. They have 15 points.', 'everybody has one last turn']) expect(reached).toContain(part)
+    expect(panel(table({ race: race(), closing: { ...flag, firstId: 'me' }, scores }))).toContain('You reached the flag')
+    expect(panel(table({ race: race(), closing: { ...flag, why: 'late', firstId: undefined }, scores }))).toContain('It has been a long evening.')
   })
 })
 

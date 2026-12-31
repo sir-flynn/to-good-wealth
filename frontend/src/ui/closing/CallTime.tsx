@@ -13,7 +13,7 @@ export function CallTime({ state, me, act, busy }: ActionSender & { state: GameS
   const [open, setOpen] = useState(false)
   const may = mayCallTime(state)
   if (!may || me.bot) return null
-  const title = may === 'skip' ? 'Go straight to the end' : 'Call time'
+  const title = may === 'skip' ? 'Go straight to the end' : 'Finish early'
   const call = () => {
     setOpen(false)
     act({ type: 'callTime' })
@@ -28,7 +28,7 @@ export function CallTime({ state, me, act, busy }: ActionSender & { state: GameS
               <p className={text.body}>Everybody else has gone, so there is nobody to keep waiting. The points are counted as they stand, and you see how it ended.</p>
             ) : (
               <>
-                <p className={text.body}>Is it getting late? If everybody agrees, you finish this round, and then everybody has one last turn. The most points wins.</p>
+                <p className={text.body}>Is it getting late? Nobody has to stay until somebody reaches the flag. If everybody agrees, you finish this round, everybody has one last turn, and then there is a podium as usual.</p>
                 <p className={text.quiet}>Anybody may say no, and then you play on. The table can be asked once every five rounds. Bots do whatever you decide.</p>
               </>
             )}

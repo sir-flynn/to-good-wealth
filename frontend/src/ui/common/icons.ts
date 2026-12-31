@@ -71,6 +71,7 @@ const TOOLS = {
   players: { stroke: `${circle(36, 34, 14)} M12 82 C12 56 60 56 60 82 M62 22 C78 22 78 48 64 48 M70 58 C82 60 88 70 88 82` },
   down: { stroke: 'M20 36 L50 66 L80 36' },
   up: { stroke: 'M20 64 L50 34 L80 64' },
+  flag: { stroke: 'M24 90 V12', fill: 'M28 14 C44 4 56 26 82 14 V54 C56 66 44 44 28 54 Z' },
   pause: { fill: 'M28 20 H42 V80 H28 Z M58 20 H72 V80 H58 Z' },
   play: { fill: 'M30 18 L80 50 L30 82 Z' },
 } satisfies Record<string, IconPaths>

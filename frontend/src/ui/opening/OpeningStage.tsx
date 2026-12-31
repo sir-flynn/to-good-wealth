@@ -3,8 +3,9 @@ import type { GameState, Player } from '../../net/protocol'
 import { Button } from '../common/Button'
 import { ButtonRow } from '../common/ButtonRow'
 import { FactList } from '../common/FactList'
+import text from '../common/text.module.css'
 import { dreamOf } from '../logic/progress'
-import { aJob } from '../logic/words'
+import { aJob, listOf } from '../logic/words'
 import { Stage } from '../turn/Stage'
 
 interface Props { state: GameState; me: Player; onCarryOn: () => void }
@@ -23,6 +24,7 @@ export function OpeningStage({ state, me, onCarryOn }: Props) {
           { label: 'Goes first', value: `${first.id === me.id ? 'You' : first.name}, drawn at random` },
         ]}
       />
+      {state.race && <p className={text.body}>It is a race to {state.race.flag} points. {me.holdings.length > 0 && `You begin with ${listOf(me.holdings.map(({ name }) => name))}. `}Your first 10 are for leaving The Grind.</p>}
     </Stage>
   )
 }

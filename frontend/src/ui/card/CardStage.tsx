@@ -13,7 +13,7 @@ import { SellerNote } from '../haggling/SellerNote'
 import { stageReward } from '../logic/cardCopy'
 import { cashNeeded, isAffair, isBought, isDeal, isPersonal, monthlyGain } from '../logic/cardMoney'
 import { cardMoves } from '../logic/cardMoves'
-import { closingNews } from '../logic/fame'
+import { stageNews } from '../logic/closing'
 import { inReach, lost } from '../logic/haggling'
 import { mendingOf } from '../logic/mending'
 import { takenCopy } from '../logic/takenCopy'
@@ -94,7 +94,7 @@ export function CardStage({ card, state, me, act, busy }: Props) {
       {taken && !card.publicity && !affair && <p className={text.note}>{taken}</p>}
       {outcome && (card.kind === 'letter' ? <LetterOutcome outcome={outcome} watching={watching} /> : <OutcomeNote card={card} outcome={outcome} watching={watching} />)}
       {card.partner && !card.taken && <Noticed partner={card.partner} />}
-      {card.kind === 'dream' && card.taken && <p className={text.body}>{closingNews(state)}</p>}
+      {card.kind === 'dream' && card.taken && state.closing && <p className={text.body}>{stageNews(state, me)}</p>}
       {card.approach && !isDeal(card) && <ApproachFacts card={card} approach={card.approach} watching={watching} />}
       {card.residency && !card.taken && <StayFacts residency={card.residency}>{check}</StayFacts>}
       <AffairNote card={card} state={state} me={me} watching={watching} />

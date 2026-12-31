@@ -1,0 +1,188 @@
+/* Steps of plaster over each player's own colour, like the terraces of the house. */
+.podium {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: var(--podium, 290px);
+  padding-top: 8px;
+}
+
+.column {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  height: 100%;
+  text-align: center;
+}
+
+.name {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0 2px;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.points {
+  margin: 2px 0 8px;
+  color: var(--soft);
+  font-size: 14px;
+  line-height: 1.25;
+}
+
+.points b {
+  color: var(--lamplight);
+  font: 400 22px/1.2 var(--krona);
+}
+
+.step {
+  position: relative;
+  flex: none;
+  width: 100%;
+  border-top: var(--roofline) solid var(--plaster);
+  background: linear-gradient(color-mix(in srgb, var(--own) 78%, var(--dusk)), color-mix(in srgb, var(--own) 34%, var(--dusk)));
+  color: var(--dusk);
+}
+
+.first .step {
+  height: 56%;
+}
+
+.second .step {
+  height: 38%;
+}
+
+.third .step {
+  height: 25%;
+}
+
+/* The roof of the highest step reaches over its neighbours. */
+.first .step::before {
+  content: '';
+  position: absolute;
+  top: calc(-1 * var(--roofline));
+  left: -8px;
+  right: -8px;
+  height: var(--roofline);
+  background: var(--plaster);
+}
+
+.numeral {
+  position: absolute;
+  inset: 8px 0 auto;
+  font: 400 30px/1 var(--krona);
+}
+
+.third .numeral {
+  font-size: 24px;
+}
+
+.flag {
+  color: var(--lamplight);
+  transform-origin: 24% 100%;
+}
+
+.waiting .step {
+  border-top-color: var(--line);
+  background: transparent;
+  color: var(--mauve);
+  outline: 1px dashed var(--line);
+  outline-offset: -1px;
+}
+
+.waiting .step::before {
+  background: var(--line);
+}
+
+.rising .step {
+  animation: rise 900ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.rising .name,
+.rising .points {
+  animation: appear 500ms 700ms ease-out backwards;
+}
+
+.rising .flag {
+  animation: appear 500ms 1200ms ease-out backwards, wave 2400ms 1700ms ease-in-out infinite;
+}
+
+@keyframes rise {
+  from { height: 0; }
+}
+
+@keyframes appear {
+  from { opacity: 0; translate: 0 10px; }
+}
+
+@keyframes wave {
+  50% { rotate: 7deg; }
+}
+
+@media (max-height: 760px) {
+  .podium {
+    --podium: 236px;
+  }
+}
+
+@media (orientation: portrait) and (max-width: 767px) {
+  .podium {
+    --podium: 214px;
+  }
+
+  .name {
+    font-size: 15px;
+  }
+
+  .numeral {
+    font-size: 24px;
+  }
+}
+
+@media (max-height: 559px) {
+  .podium {
+    --podium: 208px;
+  }
+
+  .name {
+    font-size: 14px;
+    -webkit-line-clamp: 2;
+  }
+
+  .points b {
+    font-size: 18px;
+  }
+
+  .points {
+    margin-bottom: 5px;
+    font-size: 13px;
+  }
+
+  .flag {
+    width: 22px;
+    height: 22px;
+  }
+
+  .numeral {
+    top: 5px;
+    font-size: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rising .step,
+  .rising .name,
+  .rising .points,
+  .rising .flag {
+    animation: none;
+  }
+}

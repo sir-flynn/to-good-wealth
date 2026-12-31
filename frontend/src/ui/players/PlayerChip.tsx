@@ -1,11 +1,11 @@
 import type { GameState, Player } from '../../net/protocol'
 import { shortMoney } from '../../net/money'
 import { Icon } from '../common/Icon'
-import { ProgressBar } from '../common/ProgressBar'
 import text from '../common/text.module.css'
 import { stampCount, stampWords } from '../logic/dreamRoute'
-import { raceOf } from '../logic/progress'
+import { scoreOf } from '../logic/standings'
 import { playerStatus } from '../logic/status'
+import { CourseBar } from '../race/CourseBar'
 import styles from './PlayerChip.module.css'
 import { Swatch } from './Swatch'
 
@@ -18,7 +18,7 @@ function Tag({ player, myId }: Omit<Props, 'state'>) {
 
 export function PlayerChip({ player, state, myId }: Props) {
   const active = player.id === state.turnId
-  const race = raceOf(state, player)
+  const total = scoreOf(state, player.id)?.total ?? 0
   return (
     <li className={`${styles.chip} ${active ? styles.active : ''}`} aria-current={active || undefined}>
       <span className={styles.line}>
@@ -34,8 +34,9 @@ export function PlayerChip({ player, state, myId }: Props) {
           <span className={text.hidden}>{stampWords(state, player)}</span>
         </span>
       </span>
-      <span className={styles.race} title={`${race.label}: ${Math.floor(race.value * 100)}%`}>
-        <ProgressBar {...race} colour={player.colour} />
+      <span className={styles.race} title={state.race && `${total} points. The flag is at ${state.race.flag}`}>
+        <CourseBar state={state} player={player} />
+        <span className={styles.points}>{total}<span className={text.hidden}> points</span></span>
       </span>
     </li>
   )

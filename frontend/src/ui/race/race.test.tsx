@@ -1,0 +1,49 @@
+import type { ReactNode } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { expect, it, vi } from 'vitest'
+import type { GameState, Player } from '../../net/protocol'
+import { holding, player, race, score, state } from '../logic/testState'
+import { WatchStage } from '../turn/WatchStage'
+import { ActionPanel } from '../turn/ActionPanel'
+import { RaceDialog } from './RaceDialog'
+
+vi.hoisted(() => {
+  globalThis.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
+})
+
+const words = (node: ReactNode) => renderToStaticMarkup(node).replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/\s+/g, ' ')
+const bea = player({ id: 'bea', name: 'Bea' })
+const table = (me: Player, patch: Partial<GameState> = {}) =>
+  state([me, bea], { phase: 'roll', race: race(), scores: [score('bea', 'Bea', { freedom: 10, kept: 5, total: 15 }), score('me', 'Marlowe')], ...patch })
+const panel = (me: Player, patch: Partial<GameState>) => words(<ActionPanel state={table(me, patch)} me={me} moving={false} />)
+
+it('has a sheet with where all the points came from, and what the next ones need', () => {
+  const me = player()
+  const sheet = words(<RaceDialog state={table(me)} me={me} onClose={() => {}} />)
+  for (const part of ['The race', 'The first to 75 calls the last lap', '1st Bea 15 Freedom 10 Business and property 5', '2nd Marlowe (you) 0 No points yet.', 'Striped points can still be lost.', 'Where your next points are 10 Leave The Grind.']) expect(sheet).toContain(part)
+})
+
+it('shows the podium in that sheet while the table plays on', () => {
+  const me = player()
+  const scores = [score('bea', 'Bea', { total: 80 }), score('me', 'Marlowe', { total: 40 })]
+  const result = { winnerIds: ['bea'], scores, decided: 'kept' as const, loose: [], epilogues: [], places: [{ playerId: 'bea', place: 1, by: 'kept' as const }, { playerId: 'me', place: 2, by: 'freedom' as const }] }
+  expect(words(<RaceDialog state={table(me, { encore: { rounds: 2 }, result })} me={me} onClose={() => {}} />)).toContain('How it ended')
+  expect(words(<RaceDialog state={table(me, { encore: { rounds: 2 }, result })} me={me} onClose={() => {}} />)).toMatch(/Bea 80 points.*You 40 points/)
+})
+
+it('explains a second turn to whoever has it, and to whoever is watching', () => {
+  const me = player()
+  const again = { race: race({ second: true }) }
+  expect(panel(me, again)).toContain('You go again: this is your second turn of the round. Once somebody has left The Grind')
+  expect(words(<WatchStage state={table(me, { ...again, turnId: 'bea' })} me={me} />)).toContain('Bea goes again, to catch up.')
+  expect(panel(me, {})).not.toContain('second turn')
+})
+
+it('lists on a last turn what cash can still bring', () => {
+  const me = player({ ring: 'outer', cash: 100_000, holdings: [holding({ kind: 'business', name: 'The bakery', ways: [{ cost: 90_000, adds: 20_000, risk: 0 }] })] })
+  const last = { closing: { left: 1, total: 2 }, scores: [score('me', 'Marlowe', { pays: 170_000 }), score('bea', 'Bea')] }
+  expect(panel(me, last)).toContain('£90k can still bring you 5 points.')
+  expect(panel(me, last)).toContain('The bakery, £90k +5')
+  expect(panel({ ...me, holdings: [] }, last)).toContain('Cash brings no points, and nothing you own can be made bigger')
+  expect(panel(me, { ...last, closing: { left: 2, total: 2 } })).not.toContain('can still bring')
+})

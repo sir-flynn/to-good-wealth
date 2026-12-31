@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import type { GameState } from '../../net/protocol'
 import text from '../common/text.module.css'
-import { bySeat, partsOf } from '../logic/finale'
+import { beforeSecrets, bySeat } from '../logic/finale'
+import { sourcesAmong } from '../logic/points'
 import { capital } from '../logic/relying'
 import { listOf } from '../logic/words'
 import { Swatch } from '../players/Swatch'
@@ -9,10 +10,10 @@ import styles from './Count.module.css'
 
 interface Props { state: GameState; ms: number; still: boolean }
 
-/** Everybody's points added up together, one part at a time and in the order of the seats, so that nobody knows until the end. */
+/** Everybody's points added up together, one part at a time and in the order of the seats, so that nobody knows until the end. What anybody has kept quiet is not in it yet. */
 export function Count({ state, ms, still }: Props) {
-  const scores = state.scores ?? []
-  const parts = partsOf(scores)
+  const scores = state.result ? beforeSecrets(state.result) : []
+  const parts = sourcesAmong(scores)
   const [reached, setReached] = useState(0)
   const at = still ? parts.length - 1 : reached
   useEffect(() => {

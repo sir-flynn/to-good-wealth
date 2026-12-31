@@ -1,32 +1,30 @@
 import type { GameState, Player } from '../../net/protocol'
-import { shortMoney } from '../../net/money'
-import { priceNow } from '../../net/priceNow'
+import { Icon } from '../common/Icon'
 import text from '../common/text.module.css'
-import { dreamOf, grindProgress, towardsDream } from '../logic/progress'
-import { scoreLine } from '../logic/fame'
-import { scoreOf } from '../logic/standings'
-import { plural } from '../logic/words'
+import { finishersOf } from '../logic/finale'
 import { Swatch } from '../players/Swatch'
+import { Story } from './Story'
 import styles from './WinScreen.module.css'
 
-function result(player: Player, state: GameState): string {
-  const score = scoreOf(state, player.id)
-  if (score) return scoreLine(score, state, player)
-  const stamps = plural(player.stamps.length, 'stamp')
-  const dream = dreamOf(state, player)
-  if (player.id === state.winnerId) return `Won with ${stamps}`
-  if (player.ring === 'inner') return `Still in The Grind, ${Math.floor(grindProgress(player) * 100)}% of the way out`
-  return `${shortMoney(towardsDream(player))}${dream ? ` of ${shortMoney(priceNow(dream))}` : ''} and ${stamps}`
-}
+interface Props { player: Player; state: GameState; myId: string }
 
-export function StandingRow({ player, state }: { player: Player; state: GameState }) {
+/** Where somebody finished, which opens to the story of their game. */
+export function StandingRow({ player, state, myId }: Props) {
+  const finisher = finishersOf(state).find(({ placing }) => placing.playerId === player.id)
+  const mine = player.id === myId
+  if (!finisher) return <li className={styles.standing}><Swatch colour={player.colour} /><strong>{player.name}</strong></li>
   return (
-    <li className={styles.standing}>
-      <Swatch colour={player.colour} />
-      <span>
-        <strong>{player.name}{scoreOf(state, player.id) && `, ${scoreOf(state, player.id)?.total} points`}</strong>
-        <span className={text.quiet}>{result(player, state)}</span>
-      </span>
+    <li>
+      <details className={styles.finisher}>
+        <summary>
+          <span className={styles.place}>{finisher.placing.place}</span>
+          <Swatch colour={player.colour} />
+          <strong>{player.name}{mine && ' (you)'}</strong>
+          <span className={text.figure}>{finisher.score.total}</span>
+          <Icon name="down" size={16} weight={10} />
+        </summary>
+        <div><Story finisher={finisher} mine={mine} colour={player.colour} /></div>
+      </details>
     </li>
   )
 }

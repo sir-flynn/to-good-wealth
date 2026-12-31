@@ -1,0 +1,96 @@
+.line {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 14px 7px;
+  border: 0;
+  background: var(--plum);
+  color: var(--plaster);
+  font-size: 15px;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+
+.line:hover {
+  background: color-mix(in srgb, var(--plum) 88%, var(--plaster));
+}
+
+.last,
+.last:hover {
+  background: var(--lamplight);
+  color: var(--dusk);
+}
+
+.line:focus-visible {
+  outline-offset: -4px;
+}
+
+.last:focus-visible {
+  outline-color: var(--dusk);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.scores {
+  display: flex;
+  gap: 11px;
+  min-width: 0;
+}
+
+.scores > li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.scores > .mine {
+  box-shadow: 0 2px 0 currentcolor;
+  font-weight: 700;
+}
+
+.flag {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  color: var(--lamplight);
+  font-weight: 700;
+}
+
+.last .flag {
+  color: var(--dusk);
+}
+
+.next {
+  color: var(--soft);
+  font-size: 14px;
+}
+
+.last .next {
+  color: var(--dusk);
+}
+
+/* A pale piece on a pale line still has an edge. */
+.last .scores i {
+  outline: 1px solid var(--dusk);
+}
+
+.scores i {
+  flex: none;
+  width: 11px;
+  height: 11px;
+}
+
+@media (max-width: 420px) {
+  .scores {
+    gap: 9px;
+  }
+}

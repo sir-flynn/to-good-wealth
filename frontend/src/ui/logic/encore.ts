@@ -12,5 +12,5 @@ export function encoreWords({ encore }: GameState, me: Player): string {
   if (me.resting) return 'The others are playing on, and you are being played for. The result is safe.'
   const { rounds = 0, postcard } = encore ?? {}
   if (postcard && rounds % POSTCARD_EVERY === 0) return postcard
-  return rounds === 0 ? 'Life goes on. The result is safe, and nothing is counted now.' : `Life goes on: ${plural(rounds, 'round')} since the end.`
+  return rounds === 0 ? 'Life goes on. The result is safe, and nothing is counted now. Tap the line about it to see the podium again.' : `Life goes on: ${plural(rounds, 'round')} since the end.`
 }

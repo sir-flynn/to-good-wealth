@@ -1,6 +1,5 @@
 import { useRef } from 'react'
 import { useCover } from '../../scene/useCover'
-import { GoalLine } from '../closing/GoalLine'
 import { useNewDream } from '../closing/useDreamNews'
 import { Tools } from '../common/Tools'
 import { useLegacyNews } from '../craze/useLegacyNews'
@@ -11,6 +10,7 @@ import { DreamReady } from '../money/DreamReady'
 import { MoneyButton } from '../money/MoneyButton'
 import { PassportButton } from '../passport/PassportButton'
 import { TurnButton } from '../players/TurnButton'
+import { RaceLine } from '../race/RaceLine'
 import { ActionPanel } from '../turn/ActionPanel'
 import { useCrowded } from '../turn/useCrowded'
 import { WorldLine } from '../world/WorldLine'
@@ -33,7 +33,7 @@ export function LandscapeLayout({ state, me, moving, open }: LayoutProps) {
         <TurnButton state={state} myId={me.id} open={open} />
         <Tools open={open} />
       </header>
-      <div className={styles.goal}><GoalLine state={state} me={me} open={open} /><WorldLine state={state} open={open} /></div>
+      <div className={styles.goal}><RaceLine state={state} me={me} open={open} /><WorldLine state={state} open={open} /></div>
       <div ref={column} className={`${styles.column} ${long ? styles.roomy : news ? styles.news : ''}`}>
         <div className={styles.bar}>
           <MoneyButton state={state} me={me} open={open} />

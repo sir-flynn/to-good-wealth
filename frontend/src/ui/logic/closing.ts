@@ -1,20 +1,9 @@
 import type { GameState, Player } from '../../net/protocol'
-import { plural } from './words'
-
 type Ending = Pick<GameState, 'closing'>
 
-const MANY_PLAYERS = 5 // from here on, the last two in The Grind have two turns a round
+export const MANY_PLAYERS = 5 // from here on, the last two in The Grind have two turns a round
 
 export const isLastRound = ({ closing }: Ending): boolean => Boolean(closing) && closing!.left <= 1
-
-/** Whether everybody now sees only their own points. */
-export const isSealed = ({ closing }: Ending): boolean => Boolean(closing?.sealed)
-
-/** How long there is to go, short enough for a line that is always in view. */
-export function roundsLeft(state: Ending): string {
-  if (!state.closing) return ''
-  return isLastRound(state) ? 'Last round' : `${plural(state.closing.left, 'round')} left`
-}
 
 /** The rounds that have still to begin before the end. */
 export const roundsToCome = ({ closing }: Ending): number => (closing ? Math.max(0, closing.left - 1) : Infinity)
@@ -44,16 +33,14 @@ export function stageNews(state: GameState, me: Player): string | null {
   const { closing, players } = state
   const last = lastTurn(state, me)
   if (last || !closing) return last
-  if (closing.sealed) return 'The standings are sealed. From here on you see only your own points.'
   const shut = me.ring === 'inner' ? ' Nobody lends anything now.' : players.length > 1 ? ' It is too late to start a lawsuit.' : ''
-  return `The last lap: everybody has one more turn after this round.${shut}`
+  return `The last lap. After this round everybody has one more turn.${shut}`
 }
 
 const ORDINALS = ['1st', '2nd', '3rd', '4th', '5th', '6th']
 
-/** "1st of 3", or nothing while the standings are sealed. */
-export function placeOf({ scores = [], closing }: Pick<GameState, 'scores' | 'closing'>, id: string): string {
-  if (closing?.sealed) return ''
+/** "1st of 3" */
+export function placeOf({ scores = [] }: Pick<GameState, 'scores'>, id: string): string {
   return `${ORDINALS[scores.findIndex(({ playerId }) => playerId === id)] ?? 'last'} of ${scores.length}`
 }
 

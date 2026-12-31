@@ -1,19 +1,9 @@
 import { expect, test } from 'vitest'
-import { closingNews, justKnown, scoreLine } from './fame'
+import { justKnown } from './fame'
 import { isCrowded } from './decisions'
 import { standings } from './standings'
 import { playerStatus } from './status'
-import { player, state } from './testState'
-
-test('says how long the game has to run, and what that means', () => {
-  const [me, bea] = [player({ ring: 'outer' }), player({ id: 'bea', name: 'Bea' })]
-  const news = (players: ReturnType<typeof player>[], left: number, sealed = false) => closingNews(state(players, { closing: { left, sealed } }))
-  expect(closingNews(state([me]))).toBe('')
-  expect(news([me], 5)).toBe('The game ends in 5 rounds.')
-  expect(news([me, bea], 9)).toBe('The game ends in 9 rounds.')
-  expect(news([me, bea], 2, true)).toBe('The game ends in 2 rounds. The standings are sealed, so you see only your own points.')
-  expect(news([me], 1, true)).toContain('This is the last round.')
-})
+import { player, score, state } from './testState'
 
 const fame = { reputation: 40, style: 'builder' as const, name: 'The builder', about: '', why: '', since: 5, past: [] }
 
@@ -43,9 +33,6 @@ test('gives a reputation as what somebody is up to only once they have their dre
 
 test('ranks by points once there are any', () => {
   const [me, bea] = [player({ ring: 'outer', cash: 9_000_000 }), player({ id: 'bea', name: 'Bea' })]
-  const score = { name: '', freedom: 0, dream: 0, stamps: 3, reputation: 0, total: 3 }
   expect(standings(state([bea, me]))[0].id).toBe('me')
-  expect(standings(state([me, bea], { scores: [{ ...score, playerId: 'bea' }, { ...score, playerId: 'me' }] }))[0].id).toBe('bea')
-  expect(scoreLine({ ...score, playerId: 'me' }, state([me]))).toBe('3 for stamps')
-  expect(scoreLine({ ...score, playerId: 'me', kept: 15, comebacks: 5 }, state([me]))).toBe('3 for stamps, 15 for what they run and 5 for coming back')
+  expect(standings(state([me, bea], { scores: [score('bea', 'Bea'), score('me', '')] }))[0].id).toBe('bea')
 })

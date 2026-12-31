@@ -4,11 +4,11 @@ import { listOf } from './words'
 
 /** What settled it, where one part of the points did. */
 const LEAD: Record<Exclude<Result['decided'], 'shared' | ''>, string> = {
-  freedom: 'Leaving The Grind', stamps: 'A fuller passport', dream: 'A dream come true', kept: 'What they run', comebacks: 'Coming back from a loss', lasting: 'What they left behind', reputation: 'A good name', cash: 'A little more cash',
+  freedom: 'Leaving The Grind', dream: 'A dream come true', kept: 'What they run', comebacks: 'Coming back from a loss', lasting: 'What they left behind', reputation: 'A good name', cash: 'A little more cash',
 }
 
 /** What broke a tie, in the order the server looks at them. */
-const TIE: Partial<Record<Result['decided'], string>> = { reputation: 'the better reputation', dream: 'the earlier dream', kept: 'more from what they run', cash: 'the most cash' }
+const TIE: Partial<Record<Result['decided'], string>> = { dream: 'the earlier dream', kept: 'more from what they run', cash: 'the most cash' }
 
 const SMALLEST = 'the smallest thing'
 
@@ -20,7 +20,7 @@ export function headline(state: GameState, myId: string): string {
     const names = ids.map((id) => (id === myId ? 'you' : scores.find(({ playerId }) => playerId === id)?.name ?? 'Somebody'))
     return `${listOf(names.sort((a, b) => Number(b === 'you') - Number(a === 'you'))).replace(/^you/, 'You')} share the win`
   }
-  return winnerId === myId ? 'You win' : `${winner?.name ?? 'Somebody'} wins`
+  return winnerId === myId ? 'You win' : `${winner?.name ?? scores.find(({ playerId }) => playerId === winnerId)?.name ?? 'Somebody'} wins`
 }
 
 /** What put the winner ahead of whoever came next. */

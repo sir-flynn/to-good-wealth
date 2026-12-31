@@ -1,17 +1,27 @@
 import type { GameState, Player } from '../../net/protocol'
 import { forTheTable } from '../logic/dreamNews'
+import { scoreOf } from '../logic/standings'
 import { TableNews } from './TableNews'
 
-/** The last lap has been called, and what counts at the end is news to everybody. */
+/** Who or what began the last lap. */
+function calledBy(state: GameState, me: Player): { title: string; subtitle: string } {
+  const { why, firstId = '' } = state.closing ?? {}
+  if (why === 'called') return { title: 'Time has been called', subtitle: 'Everybody agreed. This is the last lap.' }
+  if (why !== 'flag') return { title: 'The last lap', subtitle: 'It has been a long evening.' }
+  const first = scoreOf(state, firstId)
+  const points = first ? `, with ${first.total} points` : ''
+  return firstId === me.id
+    ? { title: 'You reached the flag', subtitle: `Before anybody else${points}.` }
+    : { title: `${first?.name ?? 'Somebody'} reached the flag`, subtitle: `The last lap begins${points && `. They have ${first?.total} points`}.` }
+}
+
+/** The last lap has begun, which nobody should miss: who began it, what still counts and how long there is. */
 export function ClockNews({ state, me, onCarryOn }: { state: GameState; me: Player; onCarryOn: () => void }) {
-  const { why, firstId } = state.closing ?? {}
-  const called = why === 'called'
-  const first = firstId === me.id ? 'You' : state.scores?.find(({ playerId }) => playerId === firstId)?.name
-  const reached = why === 'flag' ? `${first ?? 'Somebody'} reached the flag.` : 'It has been a long evening.'
   return (
     <TableNews
-      title={called ? 'Time has been called' : 'The last lap'} subtitle={called ? 'Everybody agreed.' : reached} icon="kind:craze"
-      goal="Finish this round, then everybody has one more turn. Most points wins." facts={forTheTable(state, me)} onCarryOn={onCarryOn}
+      {...calledBy(state, me)} icon="flag" grand
+      goal="Finish this round, then everybody has one last turn. The most points wins, whoever got there first."
+      about="Whatever you pay for on your last turn still counts. Cash in hand does not." facts={forTheTable(state, me)} onCarryOn={onCarryOn}
     />
   )
 }

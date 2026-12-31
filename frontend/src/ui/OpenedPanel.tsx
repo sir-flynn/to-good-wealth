@@ -8,6 +8,7 @@ import { Statement } from './money/Statement'
 import type { PanelName } from './panels'
 import { Passport } from './passport/Passport'
 import { TableDialog } from './players/TableDialog'
+import { RaceDialog } from './race/RaceDialog'
 import { WorldDialog } from './world/WorldDialog'
 
 interface Props { name: PanelName; state: GameState; me: Player; onClose: () => void }
@@ -27,6 +28,7 @@ export function OpenedPanel({ name, state, me, onClose }: Props) {
     case 'world': return <WorldDialog state={state} me={me} onClose={onClose} />
     case 'passport': return <Passport state={state} me={me} onClose={onClose} />
     case 'investor': return <Market state={state} me={me} onClose={onClose} />
+    case 'race': return <RaceDialog state={state} me={me} onClose={onClose} />
     case 'table': return <TableDialog state={state} myId={me.id} onClose={onClose} />
     case 'reputation': return <Reputation state={state} me={me} onClose={onClose} />
     case 'letters': return <LettersPanel me={me} onClose={onClose} />

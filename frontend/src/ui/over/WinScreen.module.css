@@ -70,25 +70,74 @@
   flex: 1;
 }
 
-/* Where room is short, how everyone finished comes before the story of the winner. */
+/* For the podium with whoever's story it is beside it. */
+.wide {
+  width: min(980px, 100%);
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 32px;
+}
+
+.told {
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.finisher > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.finisher > summary::-webkit-details-marker {
+  display: none;
+}
+
+.finisher > summary:hover {
+  color: var(--lamplight);
+}
+
+.finisher > summary > strong {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.finisher[open] > summary svg {
+  rotate: 180deg;
+}
+
+.finisher + .finisher {
+  border-top: 1px solid var(--line);
+}
+
+.place {
+  flex: none;
+  width: 14px;
+  color: var(--quiet);
+}
+
+.finisher > div {
+  padding: 2px 0 16px;
+}
+
 @media (orientation: portrait) and (max-width: 767px), (max-height: 760px) {
   .detail {
     gap: 10px;
   }
 
-  .story,
-  .blurb {
-    order: 1;
-  }
-
-  .standing {
-    padding: 5px 0;
-  }
-}
-
-@media (max-height: 559px) {
-  .blurb {
-    display: none;
+  .told {
+    gap: 9px;
   }
 }
 
@@ -97,6 +146,15 @@
     width: 100%;
     max-height: 72%;
     padding: 24px 20px calc(20px + var(--safe-bottom));
+  }
+
+  .wide {
+    max-height: 100%;
+  }
+
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
   }
 
   .detail h1 {

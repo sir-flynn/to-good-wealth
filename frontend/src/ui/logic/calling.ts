@@ -12,4 +12,12 @@ export const isAskedForTime = ({ call }: Pick<GameState, 'call'>, myId: string) 
 
 export const namesOf = ({ players }: { players: Player[] }, ids: string[]) => listOf(players.filter(({ id }) => ids.includes(id)).map(({ name }) => name))
 
-export const callWords = (state: GameState): string => `${namesOf(state, [state.call?.byId ?? '']) || 'Somebody'} would like to call time: this round, then one more turn each.`
+export const callWords = (state: GameState): string => `${namesOf(state, [state.call?.byId ?? '']) || 'Somebody'} asks whether to finish early: this round, and then one last turn each. The most points wins.`
+
+/** How the others have answered so far, for whoever has still to say or has said already. */
+export function answersSoFar({ call, players }: Pick<GameState, 'call' | 'players'>): string {
+  if (!call) return ''
+  const asked = players.filter(({ bot, id }) => !bot && id !== call.byId).length
+  const agreed = asked - call.waiting.length
+  return agreed > 0 ? `${agreed} of ${asked} ${agreed === 1 ? 'has' : 'have'} agreed.` : ''
+}
