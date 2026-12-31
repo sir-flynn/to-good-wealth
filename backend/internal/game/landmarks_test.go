@@ -290,3 +290,39 @@ func TestPartsCountTowardsTheFlagAtOnce(t *testing.T) {
 	g.lookForTarget()
 	equal(t, "there", g.closing() && g.state.Closing.FirstID == p.ID, true)
 }
+
+// In TestRandomPlayKeepsTheRules hardly anybody has the money for a part. Here everybody always has.
+func TestBuildingAtRandomKeepsTheRules(t *testing.T) {
+	built, done := 0, 0
+	for seed := range uint64(6) {
+		g, _ := builders(t, 2+int(seed%5))
+		rng := freshDice(seed)
+		for range 1_200 {
+			if !g.inPlay() {
+				break
+			}
+			id := g.Pending()[0]
+			for _, p := range g.state.Players {
+				p.Cash = max(p.Cash, 20_000_000)
+			}
+			a := g.BotAction(id)
+			if rng.IntN(3) == 0 {
+				a = randomAction(rng, g, id)
+			}
+			before := snapshot(t, g)
+			if g.Apply(id, a) != nil && snapshot(t, g) != before {
+				t.Fatalf("a refused move changed the game: %+v", a)
+			}
+			checkInvariants(t, g)
+		}
+		for _, l := range g.state.Landmarks {
+			built += len(l.Parts)
+			if l.Done > 0 {
+				done++
+			}
+		}
+	}
+	if built < 20 || done < 4 {
+		t.Errorf("only %d parts and %d landmarks were ever built", built, done)
+	}
+}
