@@ -1,7 +1,7 @@
 import { useContext, useEffect, useRef, useState } from 'react'
 import { audio } from '../../audio'
 import { lookWide, recentre, useBoard } from '../../scene/store'
-import { useCover } from '../../scene/useCover'
+import { useCover, useLines } from '../../scene/useCover'
 import { useClockNews } from '../closing/useClockNews'
 import { BayButton } from '../common/BayButton'
 import { Icon } from '../common/Icon'
@@ -32,6 +32,8 @@ export function PortraitLayout({ state, me, moving, open }: LayoutProps) {
   const fold = useRef<HTMLButtonElement>(null)
   const focused = useRef<Element>(null)
   useCover(sheet)
+  const lines = useRef<HTMLDivElement>(null)
+  useLines(lines)
   const { started } = useClockNews(state)
   const reading = useLongRead(state, me, moving) || started
   const long = reading && !hidden
@@ -51,7 +53,7 @@ export function PortraitLayout({ state, me, moving, open }: LayoutProps) {
 
   return (
     <div className={styles.layout}>
-      <div>
+      <div ref={lines}>
         <header className={styles.top}>
           <TurnButton state={state} myId={me.id} open={open} />
           <Tools open={open} />

@@ -19,6 +19,8 @@ interface BoardState {
   wide: boolean
   /** Pixels hidden by the sheet at the bottom of a phone held upright, or the column at the right of any wider window, once measured. */
   covered: number | null
+  /** Pixels that the bar and the lines below it take at the top of a phone held upright, once measured. */
+  lines: number
   /** Goes up each time the player asks for the whole board again, after turning it by hand or looking at a dream. */
   recentred: number
   /** Where the introductory reel stands the camera; null in a game. */
@@ -33,7 +35,7 @@ interface BoardState {
 
 /** What the scene is showing, as opposed to what the server says. */
 export const useBoard = create<BoardState>()(() => ({
-  marked: {}, moving: [], hovered: null, tapped: null, viewing: null, wide: false, covered: null, recentred: 0, shot: null, jumps: 0, turned: 0, picture: 'loading',
+  marked: {}, moving: [], hovered: null, tapped: null, viewing: null, wide: false, covered: null, lines: 0, recentred: 0, shot: null, jumps: 0, turned: 0, picture: 'loading',
 }))
 
 /** A player's dice or piece have set off. The camera leaves whichever dream it was looking at, to follow, and the wide view when they are this player's own. */

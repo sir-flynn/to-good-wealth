@@ -10,7 +10,7 @@ import { AQUALOT, DREAM_PLOTS, GLOBE, HOUSE_POSITION, HOUSE_SCALE, type Plot, PL
 import { AT_SEA } from '../seats'
 import { ringCount } from '../spaces'
 import { aqualotView, closeView, cramped, defaultView, dreamView, FOV, frame, type Insets, NO_INSETS, type View, viewDirection, wideView } from './framing'
-import { insetsFor, insetsForBay, type Screen, tooThinForLabels } from './insets'
+import { insetsFor, insetsForBay, insetsForClose, type Screen, tooThinForLabels } from './insets'
 
 const CASES: [string, number, number, Insets][] = [
   ['laptop', 1440, 900, { ...NO_INSETS, right: 340, top: 64 }],
@@ -270,4 +270,11 @@ it.each(LAPTOPS)('keeps every icon out from under the race and the news at the b
       expect(x > LINES_WIDE || height - y > LINES_HIGH, `${ring} ${i}`).toBe(true)
     }
   }
+})
+
+it.each([[390, 844, 520, 120], [390, 844, 560, 220], [390, 664, 460, 200]])('keeps the space in play out from under the lines at the top of a %d by %d phone, with %d px of sheet and %d of lines', (width, height, covered, lines) => {
+  const insets = insetsForClose(insetsFor('game', 'portrait', width, height, false, covered), height, lines)
+  expect(insets.top).toBeCloseTo(Math.min(lines, height * 0.8 - covered))
+  expect(insets.top).toBeGreaterThan(insetsFor('game', 'portrait', width, height, false, covered).top)
+  expect(framed(closeView(defaultView(width, height, insets), tileOf('outer', 9).position), width, height, insets)).toBeGreaterThan(0.6)
 })

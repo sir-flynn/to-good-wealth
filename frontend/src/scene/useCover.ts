@@ -18,3 +18,26 @@ export function useCover(ref: RefObject<HTMLElement | null>, from: 'bottom' | 'r
     }
   }, [ref, from])
 }
+
+const LINE_PX = 20
+
+/** Tells the camera, and whatever else hangs below them, how far down the lines at the top of an upright phone reach. */
+export function useLines(ref: RefObject<HTMLElement | null>) {
+  useLayoutEffect(() => {
+    const element = ref.current
+    if (!element) return
+    const { style } = document.documentElement
+    const measure = () => {
+      style.setProperty('--lines', `${element.offsetHeight}px`)
+      useBoard.setState({ lines: Math.ceil(element.offsetHeight / LINE_PX) * LINE_PX })
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(element)
+    return () => {
+      observer.disconnect()
+      style.removeProperty('--lines')
+      useBoard.setState({ lines: 0 })
+    }
+  }, [ref])
+}

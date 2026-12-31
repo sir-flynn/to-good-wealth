@@ -33,8 +33,11 @@ const LINES = 100
 const FOLDED = 200
 
 /** What is clear for the whole bay, no part of which may be out of sight. The sheet folds for it, which the camera need not wait for. */
-export const insetsForBay = (insets: Insets, screen: Screen, layout: Layout): Insets =>
-  screen === 'game' && layout === 'portrait' ? { ...insets, top: insets.top + LINES, bottom: Math.min(insets.bottom, FOLDED) } : insets
+export const insetsForBay = (insets: Insets, screen: Screen, layout: Layout, lines = 0): Insets =>
+  screen === 'game' && layout === 'portrait' ? { ...insets, top: Math.max(insets.top + LINES, lines), bottom: Math.min(insets.bottom, FOLDED) } : insets
+
+/** What is clear for the space in play, seen by itself, which may not lie under the lines either while a fifth of the window is left, as frame() goes no smaller. */
+export const insetsForClose = (insets: Insets, height: number, lines: number): Insets => ({ ...insets, top: Math.max(insets.top, Math.min(lines, height * 0.8 - insets.bottom)) })
 
 /** What the interface covers on each screen. */
 export function insetsFor(screen: Screen, layout: Layout, width: number, height: number, closeUp: boolean, covered: number | null = null): Insets {

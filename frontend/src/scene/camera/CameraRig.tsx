@@ -14,7 +14,7 @@ import { director } from './director'
 import { loan } from './loan'
 import { Dolly } from './Dolly'
 import { closeView, cramped, defaultView, frame, viewOf, wideView } from './framing'
-import { insetsFor, insetsForBay, type Screen } from './insets'
+import { insetsFor, insetsForBay, insetsForClose, type Screen } from './insets'
 import { cameraInsets } from './shot'
 
 const PATIENCE_MS = 4000
@@ -64,6 +64,7 @@ export function CameraRig({ screen }: { screen: Screen }) {
   const viewing = useBoard(s => s.viewing)
   const asked = useBoard(s => s.wide)
   const covered = useBoard(s => s.covered)
+  const lines = useBoard(s => s.lines)
   const recentred = useBoard(s => s.recentred)
   const shot = useBoard(s => s.shot)
   const dolly = useRef<Dolly>(null)
@@ -75,13 +76,13 @@ export function CameraRig({ screen }: { screen: Screen }) {
   const { view, framing, close } = useMemo(() => {
     if (shot) return { view: shot.view, framing: frame(shot.view, width, height, cameraInsets(shot)), close: false }
     const clear = insetsFor(screen, layout, width, height, viewing !== null, covered)
-    const insets = wide && !viewing ? insetsForBay(clear, screen, layout) : clear
+    const insets = wide && !viewing ? insetsForBay(clear, screen, layout, lines) : clear
     const whole = viewing ? viewOf(viewing) : (wide ? wideView : defaultView)(width, height, insets)
     const subject = giving ? LANDMARK_AT : active && tileOf(active.ring, active.pos).position // a gift is worth more of the picture than whoever made it
     const close = !viewing && !wide && subject !== undefined && cramped(width, height, insets, giving)
     const view = close ? closeView(whole, subject) : whole
-    return { view, framing: frame(view, width, height, insets), close }
-  }, [width, height, layout, screen, viewing, wide, covered, active, giving, shot])
+    return { view, framing: frame(view, width, height, close ? insetsForClose(insets, height, lines) : insets), close }
+  }, [width, height, layout, screen, viewing, wide, covered, lines, active, giving, shot])
   const fitted = useRef({ width, height, distance: framing.distance })
 
   useEffect(() => () => director.setHand(false), []) // a canvas that goes takes the hand on it too

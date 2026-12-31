@@ -58,7 +58,7 @@
 }
 
 .portrait {
-  top: calc(112px + var(--safe-top)); /* under the line of the race */
+  top: calc(var(--lines, 156px) - 44px); /* beside the last of the lines, the way to the whole bay */
   right: 12px;
   left: auto;
   max-width: calc(100% - 24px);
