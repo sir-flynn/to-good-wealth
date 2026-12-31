@@ -28,6 +28,17 @@
   scrollbar-width: thin;
 }
 
+.scroll[data-more]::after {
+  content: '';
+  position: sticky;
+  bottom: -22px;
+  display: block;
+  height: 48px;
+  margin: -48px -28px 0;
+  background: linear-gradient(transparent, var(--dusk));
+  pointer-events: none;
+}
+
 @media (orientation: portrait) and (max-width: 767px) {
   .panel::before {
     display: none;

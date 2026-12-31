@@ -16,7 +16,7 @@ export function BedButton({ state, myId }: { state: GameState; myId: string }) {
   if (!asking) return <Button onClick={() => setAsking(true)}>Go to bed</Button>
   return (
     <div ref={bringIntoView} className={styles.question}>
-      <p className={text.body}>We play for you, and you keep your place. You are never made to spend, and you can come back whenever you like, for as long as somebody else is still up.</p>
+      <p className={text.body}>We play for you, and you keep your place. You are never made to spend, and you can come back whenever you like, for as long as somebody else is still up. The others may agree to finish early without waking you.</p>
       <Button primary cue="ui-confirm" onClick={() => send({ type: 'goToBed' })}>Good night</Button>
       <Button cue="ui-cancel" onClick={() => setAsking(false)}>Stay up</Button>
     </div>

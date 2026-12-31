@@ -19,7 +19,7 @@ interface Props { state: GameState; me: Player; onClose: () => void }
 export function RaceDialog({ state, me, onClose }: Props) {
   return (
     <Dialog title={state.encore ? 'How it ended' : 'The race'} onClose={onClose}>
-      {state.encore ? <><Podium state={state} myId={me.id} /><FinalStandings state={state} myId={me.id} /></> : <Race state={state} me={me} />}
+      {state.encore ? <div className={styles.ended}><Podium state={state} myId={me.id} /><FinalStandings state={state} myId={me.id} /></div> : <Race state={state} me={me} />}
     </Dialog>
   )
 }

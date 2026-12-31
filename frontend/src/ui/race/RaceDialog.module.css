@@ -85,3 +85,9 @@
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
+
+.ended {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
