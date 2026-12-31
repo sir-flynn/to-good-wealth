@@ -30,9 +30,9 @@ export function useDoor(): boolean {
   return !away && (way === 'still' ? STILLS.length > 0 : way === 'ask' || somewhere)
 }
 
-/** Whether the page has anything to say about the world: beside its door, away from the board, or about who made the globe on it. */
+/** Whether the page may have anything to say about the world. It looks out for moments from the beginning, before there is anywhere to go. */
 export function useWorldly(): boolean {
-  const door = useDoor()
-  const going = useAway(s => s.place !== null || s.globe.length > 0)
-  return door || going
+  const way = useWay()
+  const away = useAway(s => s.place !== null)
+  return away || way !== 'none'
 }
