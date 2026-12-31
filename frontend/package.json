@@ -18,6 +18,7 @@
     "world:trial": "node tools/world/trial.mjs",
     "world:places": "node tools/places.mjs",
     "try": "node tools/try.mjs",
+    "world:journeys": "node tools/journeys.mjs",
     "world:flight": "node tools/flight.mjs",
     "textures": "node tools/textures/paint.mjs"
   },

@@ -79,6 +79,7 @@ npm run world -- --from <folder of archives>
 npm run world:trial    # unpacks the invented land in Chromium, from the real server; -- --maps .world for the real maps
 npm run world:guard    # fails if map or survey data has got into git
 npm run world:places   # shows a place that has been built, close to; -- --check tries it at every level, -- --pictures <dir> saves pictures of it
+npm run world:journeys # has a journey begin by itself in a real game on the invented land, and brings people home; -- --keep <dir> saves pictures of the panels
 npm run world:flight   # flies from a real game to a place and home, ten times, on this machine's graphics card; -- --loss, -- --times
 ```
 
@@ -101,6 +102,14 @@ npm run world:flight   # flies from a real game to a place and home, ten times, 
 - **`src/scene/world`** is the board's side of it. `World.tsx` lends the camera, the globe and the stage, and has them all back however a journey
   ends. `WorldPanels` is what the page says. Only the player who flies sees it, nothing is sent to the server, and `needed.ts` says when the table
   calls them back. To add a place, build it in `src/world/places`: it is listed as soon as its maps are in the build.
+- **When a journey happens** is in `src/scene/world/when.ts`, which knows nothing of the page: the moments worth one, the five that may begin by
+  themselves in a game, and what brings somebody home. It looks at the player's own things alone, so that nothing about anybody else can be
+  learnt from it. `useJourneys.ts` waits for a quiet moment with the place at hand, and `useWay.ts` says whether this player flies, is asked
+  first, sees a still or has nothing at all. `game.json` is a whole recorded game for its test; the first lines of
+  `backend/internal/game/journeys_test.go` say how it was written.
+- **Stills** for whoever wants no movement are in `src/scene/world/stills`, drawn by the game from the invented land. Never put in one that shows a real map.
+- **Whose maps are in the picture** is said for as long as they are, in full and with the nearest first. `words.ts` adds that a public place has
+  nothing to do with the game. For anywhere else it adds nothing, and nothing in the code or on the page may say why.
 - **A new source** is added to `tools/world/sources.mjs` once its terms have been read, and to LICENSE-MAPS.md. Ask `refused.mjs` about every
   address before fetching from it: it turns away what lies beside files we may use and may not be used itself.
 - **An archive carries its licences**: `LICENCES.txt`, which `writeArchive` adds, and the OpenStreetMap extract each place was drawn from,

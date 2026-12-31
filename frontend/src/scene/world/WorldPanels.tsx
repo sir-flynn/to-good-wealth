@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { type CSSProperties, useEffect, useState } from 'react'
 import { useMyMove } from '../../net/store'
 import { Button } from '../../ui/common/Button'
 import { Dialog } from '../../ui/common/Dialog'
@@ -6,6 +6,7 @@ import text from '../../ui/common/text.module.css'
 import type { Destination, Stage } from '../../world'
 import { Credits } from '../../world/credits/Credits'
 import type { Credit } from '../../world/maps/catalogue'
+import { useBoard } from '../store'
 import type { Way } from './allowed'
 import { choose, useAway } from './away'
 import { goHome } from './setOff'
@@ -38,7 +39,7 @@ export function WorldPanels({ playing }: { playing: boolean }) {
       {door && playing && <button type="button" className={styles.door} onClick={() => choose(true)}>Look round the world</button>}
       {problem && !choosing && <p role="status" className={styles.problem}>{problem} <Button onClick={() => choose(false)}>Close</Button></p>}
       {offer && !choosing && !still && !needed && (
-        <Button className={styles.offer} onClick={() => show(way, offer.id)}>{offer.again ? 'See your dream once more' : `See where ${offer.name} is`}</Button>
+        <Button className={styles.offer} data-over={!playing || undefined} onClick={() => show(way, offer.id)}>{offer.again ? 'See your dream once more' : `See where ${offer.name} is`}</Button>
       )}
       {still && <StillPicture still={still} />}
       {choosing && <LookRound way={way} needed={needed} />}
@@ -82,8 +83,9 @@ function Slowly() {
 
 function StillPicture({ still }: { still: Still }) {
   const { name, where, address } = still
+  const covered = useBoard(s => s.covered)
   return (
-    <aside className={styles.still} aria-label={`A picture of ${name}`}>
+    <aside className={styles.still} style={{ '--covered': `${covered ?? 0}px` } as CSSProperties} aria-label={`A picture of ${name}`}>
       <img src={address} alt={`${name} at dusk, with its windows lit`} width={1280} height={720} />
       <div className={styles.beside}>
         <p className={styles.words}>
@@ -131,7 +133,7 @@ function WhoseMaps({ credits, words, onRead }: { credits: Credit[]; words: strin
   return (
     <div className={styles.credits}>
       {words.map(each => <p key={each}>{each}</p>)}
-      <p tabIndex={0} role="region" aria-label="Whose maps these are">{credits.map(({ wording }) => wording.replace(/[^.)]$/, '$&.')).join(' ')}</p>
+      <p tabIndex={0} role="region" aria-label="Whose maps these are">{credits.toReversed().map(({ wording }) => wording.replace(/[^.]$/, '$&.')).join(' ')}</p>
       <button type="button" onClick={onRead}>All credits and licences</button>
     </div>
   )
