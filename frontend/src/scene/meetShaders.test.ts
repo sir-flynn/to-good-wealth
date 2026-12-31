@@ -1,0 +1,27 @@
+import type { WebGLRenderer } from 'three'
+import { expect, it, vi } from 'vitest'
+import { meetShaders } from './meetShaders'
+
+const shader = (meet: () => void = () => {}) => ({ program: {} as object | undefined, getUniforms: vi.fn(meet) })
+const drawing = (...programs: ReturnType<typeof shader>[]) => ({ info: { programs } }) as unknown as WebGLRenderer
+
+it('meets every shader', async () => {
+  const [one, two] = [shader(), shader()]
+  await meetShaders(drawing(one, two), () => true)
+  expect(one.getUniforms).toHaveBeenCalledOnce()
+  expect(two.getUniforms).toHaveBeenCalledOnce()
+})
+
+it('leaves alone a shader that was thrown away meanwhile, and goes on to the next', async () => {
+  const [gone, last] = [shader(), shader()]
+  const first = shader(() => { gone.program = undefined })
+  await meetShaders(drawing(first, gone, last), () => true)
+  expect(gone.getUniforms).not.toHaveBeenCalled()
+  expect(last.getUniforms).toHaveBeenCalledOnce()
+})
+
+it('stops when nobody waits for it any more', async () => {
+  const one = shader()
+  await meetShaders(drawing(one), () => false)
+  expect(one.getUniforms).not.toHaveBeenCalled()
+})

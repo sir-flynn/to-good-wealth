@@ -6,6 +6,7 @@ import { useSettings } from '../settings/store'
 import { compileFor, elsewhere, nextTask } from './compile'
 import { finishes } from './effects/composeFinish'
 import { compileFinishing } from './effects/finishingShaders'
+import { meetShaders } from './meetShaders'
 import { shadowsMatch } from './shadowType'
 
 function texturesIn(scene: Object3D): Set<Texture> {
@@ -17,15 +18,6 @@ function texturesIn(scene: Object3D): Set<Texture> {
     }
   })
   return found
-}
-
-/** Has three look up what each shader takes, for which it waits on the graphics card, here rather than all in the first frame. */
-async function meetShaders(gl: WebGLRenderer, wanted: () => boolean) {
-  for (const program of [...(gl.info.programs ?? [])]) {
-    if (!wanted()) return
-    program.getUniforms()
-    await nextTask()
-  }
 }
 
 /** One at a time, so that no single task holds up the page. */
