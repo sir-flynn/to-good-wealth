@@ -66,7 +66,7 @@ const (
 )
 
 const (
-	maxHappenings = 20
+	maxHappenings = 30
 
 	shotAll  = 1 // everybody goes to look
 	shotFree = 2 // only if the camera is free
