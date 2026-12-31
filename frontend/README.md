@@ -102,8 +102,9 @@ the one material in `draw/material.ts`. Each town is drawn in two calls: how far
 which is dear, on nothing but what is in front. `node tools/towns/weigh.mjs` weighs both parts. **Nothing in the game shows it yet.** Under it:
 
 - A town comes in 26 bags: the land, what is shared, what is owned on each of the twelve blocks, and the neighbours of each. What is owned goes by
-  its own block alone, in ground `draw/shares.ts` keeps for it from the start, so nothing a player owns moves when they buy or sell elsewhere. When
-  the town changes rank, draw the shared bag and the neighbours again: neighbours keep their place and only gain storeys as it grows.
+  its own block alone, in ground `draw/shares.ts` keeps for it from the start, so nothing a player owns moves when they buy or sell elsewhere. A
+  second thing on a block has the far end of it, and neither moves for the other, except that a good deal has the whole front until it has company.
+  When the town changes rank, draw the shared bag and the neighbours again: neighbours keep their place and only gain storeys as it grows.
 
 - `kit` holds the shapes. Everything is put into a `Bag`, which leaves out what is smaller than its `least`. That number alone tells a town seen
   from the board from one seen close to, so nothing may throw the shared dice only when it is drawn: use `r.apart()`.

@@ -19,13 +19,13 @@ export interface Building extends Omit<PublicHolding, 'class' | 'kind'> {
 }
 
 export interface Block {
-  /** From 0 to 11. It is always in the same place, and nothing on it depends on any other. */
+  /** From 0 to 11. It is always in the same place, and nothing on it depends on any other block. */
   at: number
   /** From 0, a garden, to 6, full of neighbours. */
   weight: number
   /** What grows here when nothing stands here. Never an empty lot. */
   ground: 'orchard' | 'meadow' | 'allotment' | 'boatyard'
-  /** What the player owns here: one, or a second in the yard once they have more than twelve. The lowest plot is at the front. */
+  /** What the player owns here, by plot: one, or a second beside it once they have more than twelve. */
   buildings: Building[]
   /** For the neighbours who move in, which are nobody's. */
   look: number
