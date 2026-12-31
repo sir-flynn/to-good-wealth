@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { GameState } from '../net/protocol'
 import { useGame, useMe } from '../net/store'
-import { view } from '../scene/store'
+import { lookWide, view } from '../scene/store'
 import { SeenDreams } from './closing/SeenDreams'
 import { Announcer } from './common/Announcer'
 import { Notices } from './common/Notices'
@@ -10,6 +10,7 @@ import { LandscapeLayout } from './layouts/LandscapeLayout'
 import { LaptopLayout } from './layouts/LaptopLayout'
 import { PortraitLayout } from './layouts/PortraitLayout'
 import { callFor } from './logic/call'
+import { useLooksRound } from './opening/useLooksRound'
 import { OpenedPanel } from './OpenedPanel'
 import { Opening } from './opening/Opening'
 import { WinScreen } from './over/WinScreen'
@@ -45,8 +46,9 @@ function Playing({ state, myId }: { state: GameState; myId: string }) {
   const opening = useMemo(() => ({ read, carryOn: () => setRead(true) }), [read])
   const call = callFor(shown, myId, moving)
   useCallTitle(call)
+  useLooksRound(state)
   // a dream looked at on request must not stay in view once the player has left the table
-  useEffect(() => () => view(null), [])
+  useEffect(() => () => { view(null); lookWide(false) }, [])
   const me = shown.players.find((player) => player.id === myId)
   if (!me) return null
   return (

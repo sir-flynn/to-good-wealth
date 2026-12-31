@@ -9,7 +9,7 @@ const SIZE = 20
 function seenFromAbove(topAt: (column: number, row: number) => number, pool = 0): Shelter {
   const values = Uint16Array.from({ length: SIZE * SIZE * 2 }, (_, i) =>
     i % 2 ? 0 : DataUtils.toHalfFloat(topAt((i / 2) % SIZE, Math.floor(i / 2 / SIZE))))
-  return { values, pools: new Uint8Array(SIZE * SIZE).fill(pool), columns: SIZE, rows: SIZE, span: [0, 0, 1, 1] }
+  return { values, crowns: new Uint8Array(SIZE * SIZE), pools: new Uint8Array(SIZE * SIZE).fill(pool), columns: SIZE, rows: SIZE, span: [0, 0, 1, 1] }
 }
 
 const isRoof = (column: number, row: number) => column >= 5 && column < 15 && row >= 5 && row < 15

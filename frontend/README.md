@@ -56,6 +56,15 @@ finished dream uses would change the dream. A new model starts with these: `peop
 metres, `crew` aboard a boat), `plants/sprays` for trees and bushes, `placing/placed` with `stand` to set a part down, and `turned/creased` for
 anything round. The basic tools under them (boxes, limbs, noise, the palette) are in `src/models/sculpt`.
 
+On its plot a dream stands on an island. `shore/withShore.ts` lays it in the worker, round the finished sculpture, and paves the way in; the lobby pictures are
+drawn without it. **A new dream needs a line in `entries.ts`**, unless it is entered at the middle of its front, and may have one in `shore/kinds.ts`, which says
+what its shore is made of. `shore.test.ts` walks up the paving of every dream, and `framing.test.ts` looks at each on every plot.
+
+## Where everything stands
+
+`src/scene/layout.ts` holds it all: the board, the six plots with the curves that lead to them, the house, and `TOWN_PLACES`, where the players' towns will be.
+`src/scene/board/causeways.ts` builds the causeways along those curves. A dream is entered at a side of its own, so ask `standingOn(plot, dream)` where it stands.
+
 ## Who draws, and who has the camera
 
 - **`src/scene/stage`** draws every picture, at every level. `Painter.tsx` holds the only `useFrame` above 0. It draws the board, unless something has
@@ -63,7 +72,7 @@ anything round. The basic tools under them (boxes, limbs, noise, the palette) ar
 - An act draws into a `LikeScreen`, which holds dot for dot what the screen would show, and puts it on the canvas with `Showing`. The canvas never
   changes size for it: a smaller picture uses part of the target.
 - **`src/scene/camera/director.ts`** decides what the camera looks at. Ask for a visit with `director.ask(subject, why)`; `view()` in `store.ts` does so
-  for dreams. The order of command is the reel, a hand on the picture, a question the table waits on, what the player asked for, what happened to
+  for dreams, and `lookWide()` for the whole bay. The order of command is the reel, a hand on the picture, a question the table waits on, what the player asked for, what happened to
   them, what happened to others. One visit can wait.
 - **`holdJudgement()`** in `src/scene/pace/FrameTimes.ts` keeps Auto and the resolution on Low from judging the machine by something heavy but short.
 - `evening.share` in `src/environment/useEnvironment.ts` takes this player's own sky towards clear dusk. Nothing uses it yet.
@@ -108,7 +117,7 @@ for itself, so it uses whole numbers alone (`chance.ts`), and `npm run towns:eng
 
 `src/scene/town/draw/town.ts` draws one: `drawTown(town, plan, colour, detail)` gives a mesh and two pictures of the town from above. It touches
 neither the page nor three.js, so it can run in a worker; `draw/handOver.ts` makes three.js things of what comes back, and it all goes through the
-one material in `draw/material.ts`. `node tools/towns/weigh.mjs` weighs both parts. **Nothing in the game shows it yet.** Under it:
+one material in `draw/material.ts`. `node tools/towns/weigh.mjs` weighs both parts. Under it:
 
 - A town comes in 26 bags: the land, what is shared, what is owned on each of the twelve blocks, and the neighbours of each. What is owned goes by
   its own block alone, in ground `draw/shares.ts` keeps for it from the start, so nothing a player owns moves when they buy or sell elsewhere. When
@@ -124,6 +133,37 @@ one material in `draw/material.ts`. `node tools/towns/weigh.mjs` weighs both par
 
 `node tools/towns/shoot.mjs <list.json> <folder>` takes pictures of towns by dusk, to be judged by eye; its first lines say how. A look
 with `time` also measures the graphics card with the towns and without. It serves only the folders a picture needs; name any other in `TOWNS_ALLOW`.
+
+### On the board
+
+`TownsOnBoard.tsx` fetches the rest once the board has been drawn, and leaves the game without towns in the reel, where there is no graphics card, and
+if anything fails. After that:
+
+- `residents.ts` says who has a town and in which of the six places (`TOWN_PLACES` in `layout.ts`): everybody's own is in the one seen best, on the right. Somebody who leaves
+  keeps theirs, but only in pages that were open then, for the server forgets them.
+- `seed.ts` has the only thing that knows where the seed comes from: `state.townSeed`, or what was dealt onto the board for a server that sends none.
+- `Keeper.ts` has the towns drawn one at a time, my own first, by `worker.ts`, through `studio.ts`. `draw/redraw.ts` keeps every piece with a key of all
+  that it is drawn from, so only what has changed is drawn again. `draw/upload.ts` hands the result over, half a megabyte to a picture at most.
+- `towns` in the preset names the level in `draw/detail.ts`. One town at a time is drawn finely: whichever the camera is close to or has been sent to.
+
+**The handle**, for whatever moves in the towns, is `boardTowns` in `handle.ts`. It brings no three.js and none of the towns' code with it, and all of it is
+safe to call where there are no towns:
+
+| | |
+| --- | --- |
+| `whereIs(playerId)` | Where a town stands, from the start of the game, or null |
+| `block(playerId, plot)` | The middle of a block's ground on the board, which way its front looks and its size, once the town has been drawn |
+| `raise(playerId, plot, share)` | 0 sinks what stands on a block out of sight, and 1 puts it where it belongs. Kept through every drawing |
+| `hold(playerId)` | The town stays as it looks now, as while something that was sold is still going. Returns how to let it catch up |
+| `askNear(playerId)` | Has it drawn finely before a visit. Returns how to end that |
+| `shown(playerId)`, `watch(…)` | What can be seen now, and a call whenever another drawing has taken its place |
+
+For something that arrives, `raise(id, plot, 0)` as soon as the news comes, wait for `watch` to say that the new drawing is there, and then raise it to 1.
+For something that goes, `hold(id)` before the new state is drawn, sink it, release the hold, wait for `watch` and raise what grows there.
+
+`node tools/towns/look.mjs <folder>` shows the towns of whole games in the real page, says how long they kept it busy, and with `--leave` what is left on the
+graphics card after a game. Its first lines list the rest. `botGame.json` is a whole game with every secret in it, for the test that no town gives one
+away; `go test ./internal/game -run TownsGame -update` writes another.
 
 ### What happens in a town
 
@@ -153,6 +193,8 @@ a field.
   at 30. Auto is told only of pictures drawn at full pace, so it never takes resting for slowness.
 - The strongest graphics chip in a laptop is asked for only when the player has chosen Ultra (`chip.ts`). A canvas
   keeps the chip it was made with, so the settings ask for a reload when the choice goes into or out of Ultra.
+- Shadows reach the board and the house. What stands further out is drawn `beyond` and follows the light over the picture of itself from above
+  (`src/models/materials/shade.ts`), in as many steps as the level's `shade`.
 - New shaders must be found by `src/scene/ShaderWarmth.tsx`, or the page freezes while they are made. Several change parts of three.js by name:
   `finestShaders.test.ts` and `contactShadow.test.ts` notice if a new release renames them, and `patchShader` fails by itself in a test.
 

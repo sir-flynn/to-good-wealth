@@ -22,11 +22,18 @@ export function residentsOf({ players }: Pick<GameState, 'players'>, before: rea
 }
 
 /**
- * Which of the places each town has, by street. A player has the nearest, and the rest follow in the order of play, as round a real
- * table. Somebody who only watches has them in the order of the streets.
+ * The places in `TOWN_PLACES` in the order they are given out. The two at the ends of the arc are the nearest to the board, and of those the one on
+ * the right is in the picture while the game is played, where the first is out of it even when the whole bay is meant to show. A small table has the
+ * places that are seen best.
  */
-export function seatOf(street: number, residents: readonly Resident[], myId: string | null): number {
+const ORDER = [5, 4, 3, 2, 1, 0]
+
+/**
+ * Which place the town on a street has. A player has the nearest, and the rest follow in the order of play, as round a real table. Somebody who only
+ * watches has them in the order of the streets.
+ */
+export function placeOf(street: number, residents: readonly Resident[], myId: string | null): number {
   const sides = Math.max(...residents.map((resident) => resident.street)) + 1
   const mine = residents.find(({ id }) => id === myId)?.street ?? 0
-  return (street - mine + sides) % sides
+  return ORDER[(street - mine + sides) % sides]
 }

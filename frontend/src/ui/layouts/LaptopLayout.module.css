@@ -76,3 +76,8 @@
     bottom: 16px;
   }
 }
+
+/* The way to the whole bay is as wide as what stands above it. */
+.corner > button {
+  width: 100%;
+}

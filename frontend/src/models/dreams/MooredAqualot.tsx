@@ -31,7 +31,7 @@ export function MooredAqualot({ near, highlighted, lamps }: MooredAqualotProps) 
   if (!model || !shown) return null // open water until she has been fetched, rather than a bare plinth
   return (
     <group ref={hull}>
-      <Sculpted geometry={model} detail={detail} lamps={highlighted ? Math.max(lamps, HIGHLIGHT) : lamps} grain={1} />
+      <Sculpted geometry={model} detail={detail} lamps={highlighted ? Math.max(lamps, HIGHLIGHT) : lamps} grain={1} beyond />
       {highlighted && <HullRing />}
     </group>
   )

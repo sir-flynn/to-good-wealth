@@ -4,6 +4,7 @@
 //   --level high       how finely to draw: low, medium, high or ultra
 //   --size 1440x900    of the window
 //   --near             goes close to each town as well, and lowers one block of the first half way
+//   --wide             the whole bay as well, from its button
 //   --leave            leaves the game three times, and says what is on the graphics card after each
 //   --bare             without the towns, to compare that with, since the board keeps a little of its own after every game
 //   --built            from a page that has been built, under the server's own security policy. It cannot go close to anything
@@ -21,11 +22,11 @@ import { buildPage, frontend, sleep, startServer, until, workFolder } from '../s
 
 const PATIENCE = 180_000
 const { MEASURE_ANGLE: angle = 'swiftshader' } = process.env
-const { values: { players, rounds, level, size, near, built, bare, leave }, positionals: [folder] } = parseArgs({
+const { values: { players, rounds, level, size, near, built, bare, leave, wide }, positionals: [folder] } = parseArgs({
   allowPositionals: true,
   options: {
     players: { type: 'string', default: '2,6' }, rounds: { type: 'string', default: '1,-1' }, level: { type: 'string', default: 'high' },
-    size: { type: 'string', default: '1440x900' }, near: { type: 'boolean' }, built: { type: 'boolean' }, bare: { type: 'boolean' }, leave: { type: 'boolean' },
+    size: { type: 'string', default: '1440x900' }, near: { type: 'boolean' }, built: { type: 'boolean' }, bare: { type: 'boolean' }, leave: { type: 'boolean' }, wide: { type: 'boolean' },
   },
 })
 assert(folder, 'Name a folder for the pictures')
@@ -134,6 +135,13 @@ async function look(url, count) {
     await settled()
     console.log(`${count} players, round ${round}: ${await page.evaluate(() => window.towns.asked) - asked} drawings`)
     await picture(`${count}-players-${round < 0 ? 'late' : `round-${round}`}`)
+    if (wide) {
+      const press = (name) => page.getByRole('button', { name }).evaluate((button) => button.click())
+      await press('See the whole bay')
+      await sleep(6000)
+      await picture(`${count}-players-${round < 0 ? 'late' : `round-${round}`}-wide`)
+      await press('Back to the board')
+    }
     if (!near || built) continue
     for (const [i, id] of (await page.evaluate(() => window.peek.towns())).entries()) {
       await page.evaluate(([who, first]) => window.peek.goTo(who, first), [id, i === 0])

@@ -3,6 +3,7 @@ import { audio } from '../../audio'
 import { recentre } from '../../scene/store'
 import { useCover } from '../../scene/useCover'
 import { useClockNews } from '../closing/useClockNews'
+import { BayButton } from '../common/BayButton'
 import { Icon } from '../common/Icon'
 import { Tools } from '../common/Tools'
 import { useLongRead } from '../craze/useLongRead'
@@ -37,7 +38,7 @@ export function PortraitLayout({ state, me, moving, open }: LayoutProps) {
           <Tools open={open} />
         </header>
         <RaceLine state={state} me={me} open={open} />
-        <div className={styles.abroad}><WorldLine state={state} open={open} /><RowLine state={state} open={open} /></div>
+        <div className={styles.abroad}><WorldLine state={state} open={open} /><RowLine state={state} open={open} /><BayButton /></div>
       </div>
       <div ref={sheet} className={`${styles.sheet} ${long ? styles.roomy : ''}`}>
         <button

@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { AQUALOT, DREAM_PLOTS, HOUSE_POSITION, HOUSE_SCALE, PLOT_SCALE, RINGS, STEP_WIDTH, TOWN_PLACES, TOWN_REACH, TOWN_SCALE } from './layout'
+import { DREAM_IDS } from '../net/protocol'
+import { AQUALOT, CAUSEWAY, DREAM_PLOTS, HOUSE_POSITION, HOUSE_SCALE, PLOT_SCALE, RINGS, standingOn, STEP_WIDTH, TOWN_PLACES, TOWN_REACH, TOWN_SCALE } from './layout'
 import { planNamed, plansOf } from './town/plans'
 
 /** Open water to leave round every town. */
 const WATER = 2
-/** From the middle of a plinth to its corner. */
-const PLINTH = 1.5 * Math.SQRT2 * PLOT_SCALE
+/** From the middle of a dream to the furthest its shore runs out. */
+const ISLAND = 2.35 * PLOT_SCALE
 const YACHT = 6.2 * AQUALOT.scale
 const HOUSE = 6.5 * HOUSE_SCALE
 
@@ -21,9 +22,12 @@ describe.each(TOWN_PLACES.map(({ position: [x, , z], rotation }, i) => ({ i, x, 
   })
 
   it('clears every dream and the way to it', () => {
-    for (const { position, path } of DREAM_PLOTS) {
-      expect(away(position[0], position[2]) - PLINTH).toBeGreaterThan(WATER)
-      for (const [px, pz] of path) expect(away(px, pz)).toBeGreaterThan(WATER)
+    for (const plot of DREAM_PLOTS) {
+      for (const id of DREAM_IDS) {
+        const { position } = standingOn(plot, id)
+        expect(away(position[0], position[2]) - ISLAND, id).toBeGreaterThan(WATER)
+      }
+      for (const [px, pz] of plot.path) expect(away(px, pz) - CAUSEWAY.width / 2).toBeGreaterThan(WATER)
     }
   })
 

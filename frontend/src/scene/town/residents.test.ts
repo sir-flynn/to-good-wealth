@@ -1,7 +1,11 @@
+import { PerspectiveCamera, Vector3 } from 'three'
 import { describe, expect, it } from 'vitest'
 import type { GameState, Player } from '../../net/protocol'
+import { defaultView, FOV, frame, viewDirection } from '../camera/framing'
+import { insetsFor } from '../camera/insets'
+import { TOWN_PLACES } from '../layout'
 import { CHARACTERS } from './describe'
-import { residentsOf, seatOf } from './residents'
+import { residentsOf, placeOf } from './residents'
 import { characterOn, townSeed } from './seed'
 
 const player = (id: string, street?: number, more: Partial<Player> = {}) => ({ id, street, colour: '#9DB8AE', piece: 'yacht', ring: 'inner', children: 0, holdings: [], bot: false, ...more }) as unknown as Player
@@ -23,11 +27,11 @@ describe('who has a town', () => {
 
 it('gives everybody their own town in the nearest place, and the rest in the order of play', () => {
   const all = residentsOf({ players: table })
-  const seen = (me: string | null) => all.map(({ street }) => seatOf(street, all, me))
-  expect(seen('ada')).toEqual([0, 1, 2])
-  expect(seen('bot')).toEqual([2, 0, 1])
-  expect(seen('cy')).toEqual([1, 2, 0])
-  expect(seen(null)).toEqual([0, 1, 2]) // somebody who watches
+  const seen = (me: string | null) => all.map(({ street }) => placeOf(street, all, me))
+  expect(seen('ada')).toEqual([5, 4, 3])
+  expect(seen('bot')).toEqual([3, 5, 4])
+  expect(seen('cy')).toEqual([4, 3, 5])
+  expect(seen(null)).toEqual([5, 4, 3]) // somebody who watches
 })
 
 describe('the seed', () => {
@@ -46,4 +50,22 @@ describe('the seed', () => {
     for (let seed = 0; seed < 50; seed++) expect(dealt(seed).toSorted()).toEqual([...CHARACTERS].sort())
     expect(new Set(Array.from({ length: 50 }, (_, seed) => dealt(seed).join())).size).toBeGreaterThan(20)
   })
+})
+
+it.each([[1280, 720], [1440, 900], [1920, 1080], [2560, 1080]])('has my own town in the picture while the game is played on a laptop of %i by %i', (width, height) => {
+  const insets = insetsFor('game', 'laptop', width, height, false)
+  const view = defaultView(width, height, insets)
+  const { distance, shiftX, shiftY } = frame(view, width, height, insets)
+  const camera = new PerspectiveCamera(FOV, width / height)
+  camera.position.set(...view.centre).add(viewDirection(view).multiplyScalar(distance))
+  camera.lookAt(...view.centre)
+  camera.setViewOffset(width, height, (-shiftX * width) / 2, (shiftY * height) / 2, width, height)
+  camera.updateMatrixWorld()
+  const [x, y, z] = TOWN_PLACES[placeOf(0, residentsOf({ players: table }), 'ada')].position
+  const seen = new Vector3(x, y, z).project(camera)
+  const [across, down] = [((seen.x + 1) / 2) * width, ((1 - seen.y) / 2) * height]
+  expect(across).toBeGreaterThan(insets.left)
+  expect(across).toBeLessThan(width - insets.right)
+  expect(down).toBeGreaterThan(insets.top)
+  expect(down).toBeLessThan(height - insets.bottom)
 })
