@@ -1,0 +1,8 @@
+# knighthood-letter: who writes, and what it sounds like
+
+Branch `claude/knighthood-letter`, from `origin/claude/knighthood`. The task `design/tasks/knighthood.md` on `origin/life/tasks` was changed while it was being built. Read it again: the paragraph on the letter, and "Sound".
+
+1. **The letter comes from the Cabinet Office, not from the Palace.** Go through every word that a player can read: the four tellings, the answers, the visitor's card, the log, the help, the rules, the reel, the ending's stories, alternative texts. The Cabinet Office writes in confidence and asks whether they would be content for their name to go forward to the King; they answer in writing; the list is published; then the Palace invites them, and that is the ceremony. The letter looks like it: "Cabinet Office", "In confidence", plain type, no crest. Code may keep its names where they are still true.
+2. **Declining brings nothing at all**, no longer 2 to the name, as that made declining the better move for points now and then. Bring the rules, the tests and the figures up to date.
+3. **Sound**: the entries in `audio/spec.json` with their prompts, the names wired up, and the sounds that stand in for them named in one place, as the task says. No sound files: they come from the owner's side.
+4. **Look at what the report says was not looked at**: losing a title, a table of six in the strip, the podium on a phone, and the ceremony on an upright phone, where the sheet hides the piece. For the last, fold the sheet for these five seconds as a journey does, if that can be done without the camera work of `claude/last-touches`.
