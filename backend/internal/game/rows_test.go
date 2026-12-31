@@ -294,6 +294,7 @@ func TestTheLastLapSettlesARow(t *testing.T) {
 		equal(t, "over", g.state.Row.Phase == rowOver && g.state.Row.Came == nil && a.Contract == nil, true)
 		equal(t, "what it paid is kept", a.Cash, 1_000_000)
 		equal(t, "and the table is told", g.state.Log[len(g.state.Log)-1].Text, g.state.Row.Body)
+		equal(t, "that there was no trouble", g.state.Row.Body, strings.ReplaceAll(content().rows.Untested, "{here}", g.state.Row.Here))
 	})
 	t.Run("with nobody told", func(t *testing.T) {
 		g, a, b := ready(t)
@@ -301,6 +302,7 @@ func TestTheLastLapSettlesARow(t *testing.T) {
 		g.startClosing(closingCalled, "")
 		equal(t, "nothing to pay", a.Cash+b.Cash, 1_100_000)
 		equal(t, "and nothing drawn", g.state.Row.Came == nil, true)
+		equal(t, "nor is it said that there was no trouble", g.state.Row.Body, strings.ReplaceAll(content().rows.Undecided, "{here}", g.state.Row.Here))
 	})
 	t.Run("half answered", func(t *testing.T) {
 		g, a, b := ready(t)
@@ -611,7 +613,7 @@ func TestTheMicrophone(t *testing.T) {
 // rowLines are its words, for the check on what does not belong in the game.
 func rowLines() []string {
 	c := content().rows
-	lines := []string{c.Terms, c.Sign, c.Refuse, c.Signed, c.Refused, c.Wait, c.Lapsed, c.Lost, c.Unanswered, c.Untested, c.Unsigned, c.Said.Nothing, c.Said.Away}
+	lines := []string{c.Terms, c.Sign, c.Refuse, c.Signed, c.Refused, c.Wait, c.Lapsed, c.Lost, c.Unanswered, c.Untested, c.Undecided, c.Unsigned, c.Said.Nothing, c.Said.Away}
 	for _, s := range c.Stories {
 		lines = append(lines, s.Things, s.Pays, s.Row, s.Contract.Title, s.Contract.Body, s.Papers, s.Notice.Title, s.Notice.Body, s.Came, s.Passed, s.Lesson)
 		lines = append(lines, slices.Concat(s.Strong, s.Weak, s.More)...)

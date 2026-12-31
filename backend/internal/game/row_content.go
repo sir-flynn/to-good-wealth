@@ -13,7 +13,8 @@ type rowsContent struct {
 	Lapsed     string     `json:"lapsed"`     // of a card on the table when the last lap is called
 	Lost       string     `json:"lost"`       // of a notice that never reached anybody
 	Unanswered string     `json:"unanswered"` // of one that the last lap came before
-	Untested   string     `json:"untested"`
+	Untested   string     `json:"untested"`   // the papers never spoke
+	Undecided  string     `json:"undecided"`  // they did, and nobody had answered
 	Unsigned   string     `json:"unsigned"`
 	Stories    []rowStory `json:"stories"`
 	Said       struct {
