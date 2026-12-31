@@ -505,10 +505,10 @@ describe.each(WINDOWS)('a dream looked at by itself in the lobby, in a window of
     expect(Math.abs(stand().turn - before.turn)).toBeGreaterThan(0.2)
     expect(stand().distance).toBeLessThan(before.distance * 0.95)
     await tell(() => lookAlone(false))
-    glides()
+    settle()
     expect(useBoard.getState().viewing?.dreamId).toBe('lake-cabin')
     await tell(() => lookAlone(true))
-    glides()
+    settle()
     expect(Math.abs(stand().turn - before.turn)).toBeLessThan(0.3) // it drifts a little to and fro when nobody holds it
     expect(stand().distance).toBeCloseTo(before.distance, 1)
   })
