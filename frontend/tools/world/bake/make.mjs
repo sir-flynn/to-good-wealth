@@ -38,10 +38,9 @@ async function around(file, map, size) {
   return { colour: (x, y, k) => from(c, x, y, k), water: (x, y) => from(w, x, y, 0) / 255, lamp: (x, y) => from(l, x, y, 0) / 255 }
 }
 
-/** `homes` are the private homes that stand on this map. Gives back the two files, and what is wrong with what they were made from. */
-export async function make(map, { from, up, homes = [], cloudy, mend, size = SIZE }) {
+/** Everything a map shows, before any of it is squeezed: light, water, lamps and metres for each dot. `homes` are the private homes that stand on it. */
+export async function draw(map, { from, up, homes = [], cloudy, mend, size = SIZE }) {
   const { id, level, half } = map
-  const { steep, step, quality } = LEVELS[level]
   const { colour, height, cover, lights, osm, canopy } = from
   if (mend) mendClouds({ colour, cover, size })
   const near = homesAbout(map, homes)
@@ -67,12 +66,20 @@ export async function make(map, { from, up, homes = [], cloudy, mend, size = SIZ
     await drawClosest({ size, half, ...graded, height, found, canopy, homes: near })
   }
   spareLamps(graded.lamp, size, level)
+  return { ...graded, height, credits, faults }
+}
+
+/** Gives back the two files of a map, and what is wrong with what they were made from. */
+export async function make(map, { size = SIZE, ...options }) {
+  const { id, level, half } = map
+  const { steep, step, quality } = LEVELS[level]
+  const { out, water, lamp, height, credits, faults } = await draw(map, { size, ...options })
   const { land, span, picture: relief } = reliefOf(height, size, step, size / 4)
   const wide = level === 1 ? size : size / 2
   const pictures = {
-    colour: [picture(graded.out), size, 3, quality.colour],
-    water: [greys(smaller(graded.water, size, wide)), wide, 1, GREY.water],
-    lights: [greys(smaller(graded.lamp, size, size / 2)), size / 2, 1, GREY.lights],
+    colour: [picture(out), size, 3, quality.colour],
+    water: [greys(smaller(water, size, wide)), wide, 1, GREY.water],
+    lights: [greys(smaller(lamp, size, size / 2)), size / 2, 1, GREY.lights],
     relief: [relief, size, 1, quality.relief],
   }
   const files = {}

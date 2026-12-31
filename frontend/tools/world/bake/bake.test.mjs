@@ -140,6 +140,9 @@ it('keeps courtyards open, and both parts of a lake that is in two', () => {
   const { buildings, water } = sortOut({ things: [{ id: 'relation/1', tags: { building: 'hotel' }, rings }, { id: 'relation/2', tags: { natural: 'water' }, rings }] }, about)
   expect(buildings.map(({ yards }) => yards.length)).toEqual([0, 1])
   expect(water.map(({ length }) => length)).toEqual([1, 2])
+  const touching = ringOf(20, [80, 0]) // of its corners, two are on the edge of the wood that it is in
+  const { areas } = sortOut({ things: [{ id: 'relation/3', tags: { natural: 'wood' }, rings: [{ role: 'outer', ring: ringOf(100) }, { role: 'inner', ring: [touching[1], touching[2], touching[3], touching[0], touching[1]] }] }] }, about)
+  expect(areas.wood.map(({ length }) => length)).toEqual([2])
 })
 
 it('tells of the clearings of a wood by themselves, each with the wood that it is in', () => {

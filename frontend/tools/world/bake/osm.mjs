@@ -89,10 +89,12 @@ const WIDTHS = { motorway: 22, trunk: 14, primary: 10, secondary: 9, tertiary: 7
 const RUNWAY = { runway: 45, taxiway: 18 }
 
 const closed = (ring) => ring.length >= 8 && Math.hypot(ring[0] - ring.at(-2), ring[1] - ring.at(-1)) < 0.5
+/** Whether most corners of one outline are in another. The two may touch, so a single corner cannot say. */
+const within = (outer, ring) => ring.filter((_, i) => i % 2 === 0 && inside(outer, ring[i], ring[i + 1])).length * 4 > ring.length
 /** Each outer ring with the inner ones that lie in it: a lake may be in two parts, and a hotel have three courtyards. */
 const parts = (outlines) => {
   const [outer, inner] = ['outer', 'inner'].map((wanted) => outlines.filter(({ role, ring }) => role === wanted && closed(ring)).map(({ ring }) => ring))
-  return outer.map((ring) => [ring, ...inner.filter((each) => inside(ring, each[0], each[1]))])
+  return outer.map((ring) => [ring, ...inner.filter((each) => within(ring, each))])
 }
 
 /**
