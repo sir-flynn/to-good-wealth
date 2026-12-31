@@ -13,6 +13,7 @@ const PATIENCE = 180_000 // a new level has all its shaders made on the processo
 const LEVELS = ['low', 'medium', 'high', 'ultra']
 /** Width, height and how many dots the screen has for each point of the page. The first panel takes 348 points of the width, or 625 of the height. */
 const SCREENS = [[760, 260, 1], [760, 260, 1.5], [700, 300, 1.5], [700, 300, 0.75], [300, 860, 1], [840, 240, 1.25], [760, 260, 1]]
+const LASTING = [[800, 280, 1], [720, 320, 1]]
 const { values: { page: built, levels: named } } = parseArgs({ options: { page: { type: 'string' }, levels: { type: 'string' } } })
 const through = named?.split(',') ?? [...LEVELS, ...LEVELS.toReversed()]
 assert(through.every((level) => LEVELS.includes(level)), `The levels are ${LEVELS.join(', ')}`)
@@ -108,7 +109,7 @@ try {
   await sleep(8000) // the first picture is not what this is about
   await page.evaluate(() => { window.watching = true })
 
-  for (const level of through) {
+  for (const [turn, level] of through.entries()) {
     const before = await wiped()
     // pressed in the page, since the window is too small here for the whole sheet
     await page.evaluate(() => document.querySelector('button[aria-label=Settings]').click())
@@ -122,7 +123,14 @@ try {
       }
       await sleep(round ? 500 : 5000)
     }
-    await until(async () => (await wiped()) > before, `the board to change its size on ${level}`, PATIENCE)
+    // a slow machine may have seen none of these, so the last is one that stays, and is another each time
+    const [width, height, dots] = LASTING[turn % 2]
+    await change([width, height, dots])
+    await until(async () => (await wiped()) > before && page.evaluate(([shape]) => {
+      const canvas = document.querySelector('[role=img] canvas')
+      const { clientWidth, clientHeight } = canvas.closest('[role=img]')
+      return innerWidth === shape && Math.abs(canvas.width / canvas.height - clientWidth / clientHeight) < 0.03
+    }, [width]), `the board to be drawn in its last size on ${level}`, PATIENCE)
     const looks = (await page.evaluate(() => window.wipes)).slice(before)
     const empty = looks.filter((look) => look.empty > 0 || look.colours < 50)
     console.log(`${level}: ${looks.length} changes of size, ${empty.length} of them left the board empty, and ${Math.round(await page.evaluate(() => { const most = window.emptyMs; window.emptyMs = 0; return most }))} ms went by at most before it was full`)
