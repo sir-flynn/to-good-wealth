@@ -16,7 +16,7 @@ const QUIET_MS = 1000
 const BEACON_MS = 2000
 /** How long somebody who did not ask to come stays, unless they take hold of the picture. */
 const STAY_MS = 5000
-/** A place is held at hand this long for a quiet moment, and is then only offered. */
+/** A place that is ready is held this long for a quiet moment, and is then only offered. A slow machine may take as long to make it. */
 const HELD_MS = 120_000
 
 export interface Offer { id: string; name: string; /** Their own, which needs no name. */ dream: boolean; /** After the last result. */ again: boolean }
@@ -88,7 +88,7 @@ export function useJourneys(way: Way): Offer | null {
       const { state, myId } = useGame.getState()
       const { coming, ready } = useAway.getState()
       quiet = state && myId && isAtLeisure(state, myId, around()) ? quiet + LOOK_MS : 0
-      if (coming === place && (held += LOOK_MS) >= HELD_MS) return setWaited(moment)
+      if (coming === place && ready === place && (held += LOOK_MS) >= HELD_MS) return setWaited(moment)
       if (quiet < QUIET_MS) return
       if (way === 'fly' && coming !== place) useAway.setState({ coming: place }) // nothing is fetched before it is quiet
       if (quiet < (kind === 'dream' ? BEACON_MS : QUIET_MS) || (way === 'fly' && ready !== place)) return

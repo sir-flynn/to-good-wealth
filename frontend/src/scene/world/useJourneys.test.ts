@@ -24,6 +24,8 @@ let screen: ReturnType<typeof mount<{ way: Way }, ReturnType<typeof useJourneys>
 /** What World does when the camera is given to a journey, and when it comes to an end. */
 let stop = () => {}
 const get = vi.fn()
+/** How long a place takes to be made ready. */
+let takes = 0
 let way: Way = 'fly'
 /** Lets time go by, with the page keeping up as it would. */
 async function pass(ms: number) {
@@ -37,6 +39,7 @@ async function pass(ms: number) {
 beforeEach(() => {
   vi.useFakeTimers()
   way = 'fly'
+  takes = 0
   vi.stubGlobal('matchMedia', () => ({ matches: false }))
   screen = mount(({ way }: { way: Way }) => useJourneys(way))
   Object.assign(document, { hidden: false, querySelector: () => null })
@@ -50,7 +53,7 @@ beforeEach(() => {
     useAway.subscribe(({ coming }, before) => {
       if (!coming || coming === before.coming) return
       get(coming)
-      useAway.setState({ ready: coming })
+      setTimeout(() => useAway.setState({ ready: coming }), takes)
     }),
   ]
   stop = () => watches.forEach(end => end())
@@ -104,6 +107,15 @@ describe('a journey that begins by itself', () => {
     useBoard.setState({ moving: [] })
     await pass(10_000)
     expect([away(), offered()]).toEqual([undefined, 'inn'])
+  })
+
+  it('waits for as long as a slow machine takes to make the place ready', async () => {
+    takes = 200_000
+    moveIn()
+    await pass(199_000)
+    expect([away(), useAway.getState().coming]).toEqual([undefined, 'inn'])
+    await pass(4000)
+    expect(away()).toBe('inn')
   })
 
   it('is offered again when it was cut short, though it counts, and not once the place has been seen', async () => {
