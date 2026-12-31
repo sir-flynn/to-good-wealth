@@ -1,6 +1,7 @@
 name: Rehearse the server
 
-# Takes the server's own scripts through its whole life in a container. Slower than the checks, so only when they change.
+# Takes the server's own scripts through its whole life in a container. Slower than the checks, so only when they or the programs that
+# they run change. A release asks whether the last one passed: see release.yml.
 on:
   push:
     paths:
@@ -9,6 +10,8 @@ on:
       - infra/game.yaml
       - backend/cmd/front/**
       - backend/internal/front/**
+      - backend/cmd/server/**
+      - backend/internal/server/**
       - .github/workflows/rehearse.yml
   workflow_dispatch:
 

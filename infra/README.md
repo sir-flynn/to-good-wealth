@@ -35,7 +35,7 @@ Other projects can live in the same AWS account. Everything here is named `tgw-.
 
 ## Day to day
 - **Release or roll back:** the Release button in GitHub. Neither kind ends a game. After a full release the old one stays until its games are over, for up to 6 hours, and only then is there room for the next full release. If one is refused because of that, wait, or tick force to end the oldest games.
-- **A release is refused because of Check:** a new bundle is built only for a commit on which the whole of Check has passed. The message says what is missing and gives the commands. For the newest commit on `main` it is `gh workflow run check.yml --ref main`, and about 10 minutes. Rolling back to a bundle that is stored asks nothing.
+- **A release is refused because of Check or the rehearsal:** a new bundle is built only for a commit on which the whole of Check has passed, and only if the last rehearsal of the server up to it has passed too. The message says what is missing and gives the commands. For the newest commit on `main` it is `gh workflow run check.yml --ref main`, and about 10 minutes, or the same with `rehearse.yml` and about 20. Rolling back to a bundle that is stored asks nothing. If a new vulnerability notice is in the way of something urgent, see section 7 of [the hosting plan](../docs/HOSTING.md).
 - **Changed a template:** `deploy.sh game` or `deploy.sh edge`. It lists the changes, and asks first if the server would be replaced or restarted.
 - **Changed the game's settings** (`GameSettings` in `game.yaml`): `deploy.sh game`, then a full release.
 - **Changed `server/`, or the server is broken, or its zone is down:** `deploy.sh game --replace-server`. All games end, and the site is down for several minutes.
