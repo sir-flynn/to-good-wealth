@@ -113,7 +113,7 @@ func goesBroke(g *Game, p *Player, a Action) Action {
 		return p.borrowing(min(room, maxLoan) / loanStep * loanStep)
 	}
 	if shares := g.state.Companies[0]; p.Cash >= shares.Price {
-		return Action{Type: "invest", CompanyID: shares.ID, Qty: min(p.Cash/shares.Price, maxQty)}
+		return g.trading(p, "invest", shares.ID, min(p.Cash/shares.Price, maxQty))
 	}
 	return Action{Type: "roll", Dice: g.botDice(p)}
 }
