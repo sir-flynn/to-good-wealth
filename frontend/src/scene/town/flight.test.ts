@@ -78,7 +78,7 @@ describe('the camera on its way', () => {
     Object.assign(coach.room, ROOM)
     const run = (seconds: number) => { for (let i = 0; i < Math.round(seconds / 0.05); i++) coach.step(0.05, false) }
     const isHome = () => !loan.lent && !coach.isOut && camera.position.distanceTo(new Vector3(-8, 8, 18)) < 1e-6 && Math.abs(camera.view!.offsetX + 100) < 1e-6 && Math.abs(camera.view!.offsetY - 40) < 1e-6
-    return { camera, coach, run, isHome }
+    return { camera, coach, run, isHome, ground }
   }
 
   it('borrows the board\'s camera for the whole way and gives it back as it was', () => {
@@ -131,6 +131,18 @@ describe('the camera on its way', () => {
       run(WAY.called - 0.25)
       expect(isHome()).toBe(true)
     }
+  })
+
+  it('makes room for a building that is much higher than what was there', () => {
+    const { coach, camera, run, ground } = setUp()
+    ground.block = () => ({ ...BLOCK, high: 0.6 })
+    coach.go(trip(), false)
+    run(0.5)
+    ground.block = () => ({ ...BLOCK, high: 3.6 })
+    run(3)
+    camera.updateMatrixWorld()
+    const top = new Vector3(BLOCK.at.x, 3.6, BLOCK.at.z).project(camera)
+    expect(Math.abs(top.y)).toBeLessThan(0.95)
   })
 
   it('counts as moving on the way, and not while somebody stays', () => {

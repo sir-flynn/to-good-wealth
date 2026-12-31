@@ -18,7 +18,7 @@ export function TownBar({ players, myId }: { players: Player[]; myId: string }) 
   const closed = !at && refused !== null
   const go = () => (missed ? visitTown(missed.playerId, missed.block) : visitTown(myId))
   return (
-    <aside id={TOWN_BAR} className={`${styles.bar} ${styles[layout]}`} aria-label="The towns">
+    <aside id={TOWN_BAR} data-there={at !== null || hint || undefined} className={`${styles.bar} ${styles[layout]}`} aria-label="The towns">
       {whose && (
         <p role="status" className={styles.words}>
           <strong>{whose}</strong>

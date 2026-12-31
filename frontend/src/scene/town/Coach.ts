@@ -1,6 +1,6 @@
 import { MathUtils, type PerspectiveCamera, Vector3 } from 'three'
 import { loan } from '../camera/loan'
-import type { Grounds } from './beacon/grounds'
+import type { Block, Grounds } from './beacon/grounds'
 import { leanTowards, onTheWay, type Pose, poseOf, type Room, type Sight, sightOf, WAY } from './flight'
 import type { Trip } from './visits'
 
@@ -18,6 +18,8 @@ interface Away {
   from: Pose
   /** Null while it only leans over from the seat. */
   sight: Sight | null
+  /** The block it looks at, as high as the camera takes it to be. */
+  block: Block | null
   round: number
   above: number
   closer: number
@@ -27,6 +29,8 @@ interface Away {
 
 /** The first visit stops part of the way home, for this long, to say that one can come back. */
 const [HALF_WAY, PAUSE] = [0.42, 2.6]
+/** How quickly the camera makes room for something higher than what was there. */
+const RISES = 4
 const [NEAREST, FURTHEST] = [0.45, 2.2]
 const [LOWEST, HIGHEST] = [-0.35, 0.8]
 
@@ -67,7 +71,7 @@ export class CameraCoach {
     const block = trip.block === null ? null : this.grounds.block(trip.playerId, trip.block)
     const sight = trip.manner === 'glide' ? null : sightOf(island, block, this.last, this.room, this.grounds.over?.(trip.playerId))
     if (sight?.angle != null) this.last = sight.angle
-    this.away = { trip, stage: 'there', at: 0, lasts: jump ? 0 : WAY.there, home: this.away?.home ?? now, from: now, sight, round: 0, above: 0, closer: 1, hurried: false }
+    this.away = { trip, stage: 'there', at: 0, lasts: jump ? 0 : WAY.there, home: this.away?.home ?? now, from: now, sight, block, round: 0, above: 0, closer: 1, hurried: false }
     loan.lent = true
     return true
   }
@@ -97,6 +101,7 @@ export class CameraCoach {
     const { away, camera } = this
     if (!away) return
     away.at += delta
+    this.lookUp(away, still ? 1 : 1 - Math.exp(-RISES * delta))
     if (away.stage === 'there' && away.at >= away.lasts) Object.assign(away, { stage: 'staying', at: away.at - away.lasts })
     if (away.stage === 'staying' && !still && away.trip.why !== 'asked') away.round += (away.sight?.drift ?? 0) * delta
     if (away.stage === 'pausing' && away.at >= WAY.home + PAUSE) Object.assign(away, { stage: 'home', from: this.pose(), at: 0, lasts: WAY.home })
@@ -105,6 +110,12 @@ export class CameraCoach {
     camera.lookAt(target)
     this.shift(shiftX, shiftY)
     if (away.stage === 'home' && away.at >= away.lasts) this.giveBack()
+  }
+
+  /** Something tall may be on its way to where there were only trees, so the picture makes room for it once the town has been drawn with it. */
+  private lookUp({ block, trip }: Away, share: number) {
+    const high = block && this.grounds.block(trip.playerId, trip.block!)?.high
+    if (block && high) block.high = MathUtils.lerp(block.high, high, share)
   }
 
   /** The camera is the board's again, at once. */

@@ -7,7 +7,7 @@ import { useQuality } from '../../settings/quality'
 import { useSettings } from '../../settings/store'
 import { useLayout } from '../../ui/useLayout'
 import { director } from '../camera/director'
-import { insetsFor } from '../camera/insets'
+import { insetsFor, insetsForBay } from '../camera/insets'
 import { loan } from '../camera/loan'
 import { compileFor, elsewhere } from '../compile'
 import { finishes } from '../effects/composeFinish'
@@ -70,7 +70,7 @@ export function TownLife() {
     return { state, myId, moving, busy: isBusy(), answered: cards.isAnswered(state), camera: away ? 'away' : looksAt === 'town' ? 'free' : 'taken', now: Date.now() }
   }
 
-  useEffect(() => { Object.assign(flight.room, { width, height, insets: insetsFor('game', layout, width, height, false, covered) }) }, [flight, width, height, layout, covered])
+  useEffect(() => { Object.assign(flight.room, { width, height, insets: insetsForBay(insetsFor('game', layout, width, height, false, covered), 'game', layout) }) }, [flight, width, height, layout, covered])
   useEffect(() => () => shows.dispose(), [shows])
 
   // The page would stand still while the shaders of the first light and the first building were made, so they are made now.
