@@ -1,3 +1,4 @@
+import { RingGeometry } from 'three'
 import type { Site } from '../../maps/site'
 import type { PlaceDetail } from '../detail'
 import type { Raised, Spot } from '../kit/building/Faces'
@@ -10,7 +11,7 @@ import { layWater } from '../kit/land/water'
 import { Collector, type Frame, type Model } from '../kit/parts'
 import { crown, type Finesse, type Tree } from '../kit/plants/crowns'
 import { chance } from '../kit/random'
-import { shapeOf, values } from '../kit/shape'
+import { fromGeometry, shapeOf, values } from '../kit/shape'
 import { buildOurs } from './ours'
 import { ownBuilding } from './own'
 import { buildTown } from './town'
@@ -95,6 +96,9 @@ function sea(y: number) {
   return shapeOf({ position: values(position, 3), normal: values(lines.flatMap(() => lines.flatMap(() => [0, 1, 0])), 3) }, index)
 }
 
+/** The shallows about rooms that stand in the water. The finish fades them out before this edge. */
+const shallows = (y: number) => fromGeometry(new RingGeometry(0.1, 1400, 40, 8).rotateX(-Math.PI / 2).translate(0, y + 0.06, 0), ['position', 'normal'])
+
 /** A place from its pack alone: its ground, water, trees and streets, houses in warm stone, and its own building or one we made up. */
 export function buildPlain(id: string, site: Site, told: Told, stand: Standing, detail: PlaceDetail): Model {
   const to = new Collector()
@@ -102,6 +106,7 @@ export function buildPlain(id: string, site: Site, told: Told, stand: Standing, 
   const survey = readSurvey(site)
   to.add(layGround(detail.ground === 1 ? survey : coarser(survey, FINE_GROUND, detail.ground)), { name: 'ground', frame: 'map', finish: 'earth', receives: true })
   if (site.sea !== undefined) to.add(sea(site.sea), { name: 'sea', frame: 'map', finish: 'water', receives: true })
+  if (site.sea !== undefined && told.ours === 'pavilions') to.add(shallows(site.sea), { name: 'lagoon', frame: 'map', finish: 'lagoon' })
   const random = chance(seedOf(id))
   const k = new Kit(random)
   k.fine = detail.mouldings

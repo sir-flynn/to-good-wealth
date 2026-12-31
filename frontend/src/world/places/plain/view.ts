@@ -5,7 +5,7 @@ import { groundOf, readSurvey } from '../kit/land/survey'
 import { inside } from './level'
 import { type Building, sortBuildings } from './read'
 import { across, CELL, REACH, skylineOf, type Stood } from './skyline'
-import type { Told } from './told'
+import type { OursKind, Told } from './told'
 
 /** Degrees from true north that somebody arriving looks towards, and metres across what they see. */
 export interface Look { look?: number; width?: number }
@@ -16,6 +16,10 @@ const LENS = 48
 const WIDE = 2 * Math.tan(LENS * RAD / 2) * 1.5
 /** A camera keeps this far from walls. */
 const CLEAR = 5
+/** How far off a building is seen whole, for each metre of its height on the map, to which ours adds a tower. */
+const TALLER = { carved: 1.7, tiers: 5.4, spire: 2.7 }
+/** How far off what we made up is seen whole, where that is not what the list of places says. */
+const FROM: Partial<Record<OursKind, number>> = { sailing: 84, ship: 62, motorboat: 46 }
 /** Degrees up, from the lowest that is tried. */
 const [LOWEST, HIGHEST] = [9, 46]
 
@@ -59,8 +63,9 @@ export function standing(site: Site, told: Told, { look = 0, width = 60 }: Look 
   const tall = own?.ridge ?? Math.min(14, width * 0.2)
   const front = own ? Math.max(...own.outline.map(([x, z]) => x * way[0] + z * way[1])) : width * 0.16
   const aside = own ? Math.max(...own.outline.map(([x, z]) => Math.abs(x * way[1] - z * way[0]))) : 0
-  const away = Math.max(width / WIDE, front + Math.max(18, tall * (told.style === 'carved' ? 1.7 : 1.35), Math.min(60, aside) * 0.8))
-  const at = new Vector3(0, (own?.base ?? ground(0, 0)) + tall * 0.42, 0)
+  const back = told.style ? TALLER[told.style] : 1.35
+  const away = (told.ours && FROM[told.ours]) ?? Math.max(width / WIDE, front + Math.max(18, tall * back, Math.min(60, aside) * 0.8))
+  const at = new Vector3(0, (own?.base ?? ground(0, 0)) + (told.style === 'spire' || told.style === 'tiers' ? away * 0.2 : tall * 0.42), 0)
   const over = skylineOf(ground, roofsOf(others))
   let eye = new Vector3()
   for (let up = LOWEST; up <= HIGHEST; up += 1.5) {

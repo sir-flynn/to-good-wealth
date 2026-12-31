@@ -21,7 +21,7 @@ export function createFinishes(leaves: Texture, maps: Nearest, painted: Painted)
     window: () => windowGlass('window', { uLit, uSky, uShare: { value: LIT_SHARE.window } }),
     neighbourWindow: () => windowGlass('neighbourWindow', { uLit, uSky, uShare: { value: LIT_SHARE.neighbourWindow } }),
     facade: () => facade({ uLit, uSky, uShare: { value: LIT_SHARE.facade } }),
-    water: () => things.water(uTime), flag: () => things.flag(uTime), lampGlow: () => things.lampGlow(uLit), lampLight: () => things.lampLight(uLit),
+    water: () => things.water(uTime), lagoon: () => things.lagoon(uTime), flag: () => things.flag(uTime), lampGlow: () => things.lampGlow(uLit), lampLight: () => things.lampLight(uLit),
   }
   const made = new Map<string, Material>([['earth', earth.material]])
   return {
