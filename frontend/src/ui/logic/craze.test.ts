@@ -88,6 +88,12 @@ test('tells everybody else what a gift changes, and keeps the story for whoever 
   expect(announcement(now, 'bea')).toBe('Marlowe gave it to everybody. Every bill is halved for everybody, and so is putting a letter right, for the rest of the game.')
 })
 
+test('a question from the press takes more room once a dream adds a fourth answer', () => {
+  const asked = (...answers: string[]) => state([player()], { card: card({ kind: 'publicity', publicity: { answers } }) })
+  expect(isLongRead(asked('Yes', 'No', 'Perhaps'), false)).toBe(false)
+  expect(isLongRead(asked('Yes', 'No', 'Perhaps', 'Nobody is in'), false)).toBe(true)
+})
+
 test('a gift hands the room for its card back to the board', () => {
   const at = (outcome?: Parameters<typeof face>[0], patch = {}) => state([famous()], { card: card({ kind: 'craze', craze: face(outcome) }), ...patch })
   expect(isLongRead(at(), false)).toBe(true)

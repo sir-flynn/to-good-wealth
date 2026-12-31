@@ -23,7 +23,7 @@ STATIC_DIR=../frontend/dist go run ./cmd/server
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `PORT` | `8080` | Port to listen on |
-| `LISTEN_HOST` | none | The one address to listen on. `127.0.0.1` keeps the server to this machine, so that Windows does not ask about its firewall. None listens on every address, as the live game must |
+| `LISTEN_HOST` | none | The one address to listen on. `127.0.0.1` keeps the server to this machine, so that Windows does not ask about its firewall. None listens on every address |
 | `STATIC_DIR` | none | Built frontend to serve |
 | `ALLOWED_ORIGINS` | none | Extra exact origins, separated by commas. The server's own origin is always allowed |
 | `TRUST_PROXY` | `0` | Set to `1` behind one proxy that sets `X-Forwarded-For` (a load balancer), `2` behind two (CloudFront and a load balancer) |

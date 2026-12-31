@@ -9,6 +9,8 @@ npm run dev        # http://localhost:5173, passing /ws to the Go server on port
 npm run typecheck
 npm test
 npm run smoke      # plays a shortened game in Chromium against the Go server; needs Go, and "npx playwright install chromium-headless-shell" once
+npm run smoke:bots # plays one person against a bot to the podium, on a laptop and a phone held both ways; tools/botGame.mjs lists its settings
+SMOKE_BROWSER=webkit npm run smoke    # either of them in WebKit, the engine of Safari, or in firefox; "npx playwright install firefox webkit" once
 npm run textures   # repaints src/scene/textures after a change to tools/textures (tools/textures/finest is for Ultra)
 npm run build      # into dist/, which the Go server serves when STATIC_DIR points at it
 ```
@@ -22,7 +24,7 @@ npm run build      # into dist/, which the Go server serves when STATIC_DIR poin
 | `src/ui` | Design tokens, the logo and everything drawn over the board in a game. |
 | `src/scene`, `src/environment`, `src/models`, `src/pieces` | The board, sky and weather, buildings and playing pieces. |
 | `src/audio`, `src/settings` | Sound, and what a player can adjust. |
-| `tools` | The smoke test, and the painters behind the board's textures and the lobby's dream pictures. |
+| `tools` | The smoke tests, and the painters behind the board's textures and the lobby's dream pictures. |
 
 ## Dreams
 
