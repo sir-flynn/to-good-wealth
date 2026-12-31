@@ -90,6 +90,54 @@ jobs:
       - run: npm test
       - run: npm run build # checks the types first
 
+  # The whole journey again, and a game against a bot on a laptop and a phone held both ways, in the browsers that most differ from Chrome.
+  browsers:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false # what one browser gets wrong says nothing about the other
+      matrix:
+        browser: [firefox, webkit] # WebKit is the engine of Safari
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      SMOKE_BROWSER: ${{ matrix.browser }}
+      SMOKE_PICTURES: ${{ github.workspace }}/pictures
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: backend/go.mod
+          cache: false # the backend job owns the cache
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps "$SMOKE_BROWSER"
+      # Firefox draws and plays sound only where there is a screen and a sound card, so it gets ones that are not real.
+      - if: matrix.browser == 'firefox'
+        run: |
+          sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri pulseaudio
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink
+          echo 'SMOKE_WINDOW=1' >> "$GITHUB_ENV"
+      - run: xvfb-run -a npm run smoke
+      - run: xvfb-run -a npm run smoke:bots
+        if: ${{ !cancelled() }} # a fault in the journey above must not hide one here
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: pictures-${{ matrix.browser }}
+          path: pictures
+          retention-days: 3
+          if-no-files-found: ignore
+
   infra:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-24.04

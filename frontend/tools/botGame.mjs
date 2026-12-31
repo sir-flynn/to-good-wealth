@@ -116,9 +116,9 @@ async function play(browser, server, screen) {
   })
   const { page, problems } = ada
   await page.addInitScript(watchSound)
-  page.on('requestfailed', (request) => { if (!cutOff) problems.push(`${request.url()} ${request.failure()?.errorText}`) })
+  page.on('requestfailed', (request) => { if (!breaking) problems.push(`${request.url()} ${request.failure()?.errorText}`) })
   page.on('response', (response) => { if (response.status() >= 400) problems.push(`${response.url()} ${response.status()}`) })
-  let cutOff = false
+  let breaking = false // the line or the page is being broken on purpose, which every browser grumbles about
   let taken = 0
   const picture = (what) => takePicture(ada, `${engine} ${screen} ${String(++taken).padStart(2, '0')} ${what}`)
   const press = (name) => (keyboard ? pressByKeyboard(ada, name) : button(ada, name).first().tap())
@@ -135,6 +135,7 @@ async function play(browser, server, screen) {
     const { supported } = await hearing(page)
     if (supported) await until(async () => (await hearing(page)).desks[0]?.state === 'running', 'the sound to start')
     else console.log(`${engine} has no sound here`)
+    await page.getByText('Unpacking the pieces').waitFor({ state: 'detached' })
     await picture('lobby')
     await checkPage(ada, 'The lobby')
 
@@ -148,12 +149,12 @@ async function play(browser, server, screen) {
     await picture('opening')
     await checkPage(ada, 'The game')
     await checkSheets(ada, picture)
-    cutOff = true
-    const seen = problems.length
+    assert.deepEqual(problems, [], 'the console before the line was cut')
+    breaking = true
     await checkDrop(ada, line)
-    problems.length = seen // every browser grumbles about a line that is cut on purpose
-    cutOff = false
-    await checkReload(ada)
+    problems.length = 0
+    await checkReload(ada) // which gives up whatever the page was fetching
+    breaking = false
     await button(ada, 'Carry on').first().click()
 
     const kinds = new Set()
@@ -161,7 +162,8 @@ async function play(browser, server, screen) {
       const { state } = ada
       if (state.phase === 'over') return true
       const kind = state.card?.kind
-      if (kind && !kinds.has(kind) && isTheirMove(ada)) {
+      const answers = page.getByRole('region', { name: 'Your move' }).getByRole('button')
+      if (kind && !kinds.has(kind) && isTheirMove(ada) && await answers.count()) { // the card comes out once the piece has arrived
         kinds.add(kind)
         await picture(`card ${kind}`)
         await checkPage(ada, `The card ${kind}`)
