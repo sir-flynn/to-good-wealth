@@ -3,9 +3,10 @@
 // back is made whole, that the game goes on meanwhile, what brings somebody home, and that nothing is fetched by whoever does not want it.
 //   --page <folder>   a page already built with maps of a built place
 //   --keep <folder>   saves pictures of the panels on a laptop and on a phone, upright and on its side
-//   --only <name>     one of the parts below: whole, called, spared or without
+//   --only <name>     one of the parts below: whole, called, again, hidden, cut, failing, spared or without
 import assert from 'node:assert/strict'
 import { mkdirSync } from 'node:fs'
+import { availableParallelism } from 'node:os'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { chromium } from 'playwright'
@@ -16,6 +17,9 @@ const PLACE = { name: 'The Gleneagles Hotel', placeId: 'the-gleneagles-hotel', c
 const PATIENCE = 60_000
 const AWAY_PATIENCE = 180_000 // a flight takes 23 seconds of its own time, and each picture of it far longer than it should
 const SIZES = { laptop: { width: 1366, height: 768 }, upright: { width: 390, height: 844 }, sideways: { width: 844, height: 390 } }
+/** Coming home takes 1.5 seconds from the place, a little less from on the way there, and a picture or two more. */
+const [LEAST_MS, MOST_MS] = [1100, 1700]
+const NOT_CONNECTED = /not connected with or approved by/i
 /** Small, since every dot of a flight is drawn on the processor. */
 const SMALL = { width: 360, height: 240 }
 const { SMOKE_ANGLE: angle = 'swiftshader' } = process.env
@@ -39,8 +43,9 @@ async function pictures({ page }, name, again) {
 }
 
 /** Somebody in a game with one bot. `change` may put something into each state that the server sends, as if it had happened. */
-async function sitDown(browser, url, { settings = {}, reducedMotion = 'no-preference', viewport = SMALL } = {}) {
+async function sitDown(browser, url, { settings = {}, reducedMotion = 'no-preference', viewport = SMALL, clock = false } = {}) {
   const context = await browser.newContext({ viewport, reducedMotion })
+  if (clock) await context.clock.install() // it runs as any clock does, until it is stopped
   await context.addInitScript((chosen) => localStorage.getItem('tgw-settings') ?? localStorage.setItem('tgw-settings', JSON.stringify({ state: { quality: 'low', muted: true, ...chosen }, version: 0 })), settings)
   const page = await context.newPage()
   page.setDefaultTimeout(PATIENCE)
@@ -49,6 +54,11 @@ async function sitDown(browser, url, { settings = {}, reducedMotion = 'no-prefer
   page.on('pageerror', (error) => person.problems.push(error.message))
   page.on('console', (message) => { if (message.type() === 'error' || /could not be made|Taken off/.test(message.text())) person.problems.push(message.text().slice(0, 300)) })
   await page.routeWebSocket(/\/ws/, (socket) => {
+    if (person.isCutOff) return void socket.close({ code: 1011 })
+    person.cutOff = () => {
+      person.isCutOff = true
+      return socket.close({ code: 1011 })
+    }
     const server = socket.connectToServer()
     socket.onMessage((message) => {
       person.sent.push(JSON.parse(message))
@@ -94,6 +104,33 @@ async function wantTheWorld(person) {
   await until(() => maps.length > 0, 'the map of the world')
 }
 
+/** By the keyboard, as somebody would who cannot press the globe. */
+async function flyThere(person) {
+  await button(person, 'Look round the world').focus()
+  await person.page.keyboard.press('Enter')
+  await button(person, 'Fly there').focus()
+  await person.page.keyboard.press('Enter')
+  await flying(person)
+}
+const flying = ({ page }) => page.getByRole('status').filter({ hasText: /^Flying to/ }).waitFor({ timeout: AWAY_PATIENCE })
+const home = (person) => away(person).waitFor({ state: 'detached', timeout: AWAY_PATIENCE })
+const somewhereToGo = (person) => until(() => person.page.evaluate(() => document.querySelector('button[data-way-in=door]') !== null), 'somewhere to go', PATIENCE)
+
+/** How long the page takes to do something by its own clock, which stands still while a slow picture is drawn. */
+async function timed({ page }, act, isDone) {
+  const { clock } = page
+  await clock.pauseAt(await page.evaluate(() => Date.now() + 50))
+  const from = await page.evaluate(() => performance.now())
+  await act()
+  for (let step = 0; !(await isDone()); step++) {
+    assert(step < 100, 'It never came to an end')
+    await clock.runFor(50)
+  }
+  const took = await page.evaluate((start) => performance.now() - start, from)
+  await clock.resume()
+  return took
+}
+
 const goOut = (person) => { person.change = (_, me) => { if (!me.stamps.some(({ placeId }) => placeId === PLACE.placeId)) me.stamps = [PLACE, ...me.stamps] } }
 const isMine = ({ state, id }) => state.phase === 'card' ? state.waiting.includes(id) : state.turnId === id
 
@@ -128,12 +165,12 @@ const PARTS = {
     person.goOn()
     tell('away')
     const moves = sent.length
-    const at = person.state.turnNo
-    await page.getByRole('status').filter({ hasText: /^Flying to/ }).waitFor({ timeout: AWAY_PATIENCE })
+    await flying(person)
     tell('flying')
     await pictures(person, 'out')
     await page.getByText(/Drag to look round/).waitFor({ timeout: AWAY_PATIENCE })
     tell('there')
+    assert(await page.getByText(NOT_CONNECTED).isVisible(), 'Nothing is said of the place having nothing to do with the game')
     await pictures(person, 'there')
     if (keep) {
       await button(person, 'All credits and licences').click()
@@ -142,10 +179,9 @@ const PARTS = {
     }
     await page.getByRole('status').filter({ hasText: /^Flying home/ }).waitFor({ timeout: AWAY_PATIENCE })
     tell('going home')
-    await away(person).waitFor({ state: 'detached', timeout: AWAY_PATIENCE })
+    assert(await page.getByText('It is your turn at the table.').isVisible(), 'The game stood still')
+    await home(person)
     assert.equal(sent.length, moves, 'The page told the server something during a journey')
-    await until(() => isMine(person), 'the turn to come round')
-    assert(person.state.turnNo > at || isMine(person), 'The game stood still')
     await page.getByRole('region', { name: 'Your move' }).waitFor()
     await pictures(person, 'home')
     assert.deepEqual(problems, [], 'The console')
@@ -154,18 +190,17 @@ const PARTS = {
 
   /** Whatever the table wants of somebody brings them home, and so does Escape. The server is told nothing in all this. */
   async called(browser, url) {
-    const person = await sitDown(browser, url)
+    const person = await sitDown(browser, url, { clock: true })
     const { page, sent, problems } = person
     await wantTheWorld(person)
-    await button(person, 'Look round the world').waitFor({ state: 'attached' })
-    await until(() => person.maps.length > 0 && page.evaluate(() => document.querySelector('button[class*=door]') !== null), 'somewhere to go')
+    await somewhereToGo(person)
     person.wait()
     const moves = sent.length
     const botIn = (state) => state.players.find(({ id }) => id !== person.id)
     const calls = {
       vote: (state) => { state.call = { byId: botIn(state).id, yes: [botIn(state).id], waiting: [person.id] } },
       turn: (state) => Object.assign(state, { phase: 'roll', turnId: person.id, turnNo: state.turnNo + 1 }),
-      clock: (state) => Object.assign(state, { phase: 'roll', turnId: person.id, deadline: Date.now() + 20_000 }),
+      clock: (state) => Object.assign(state, { phase: 'roll', turnId: person.id, deadline: Date.now() + 20_000 }), // the page's clock is never far from this one
       Escape: null,
     }
     const real = structuredClone(person.state)
@@ -174,20 +209,125 @@ const PARTS = {
       if (name === 'turn') Object.assign(botIn(state), { bot: false, connected: true })
       Object.assign(state, { phase: 'roll', turnId: botIn(state).id, waiting: [], card: null })
       person.show(state)
-      await button(person, 'Look round the world').focus()
-      await page.keyboard.press('Enter')
-      await button(person, 'Fly there').click()
-      await page.getByRole('status').filter({ hasText: /^Flying to/ }).waitFor({ timeout: AWAY_PATIENCE })
-      if (change) {
-        change(state)
-        person.show(state)
-      } else await page.keyboard.press(name)
-      await away(person).waitFor({ state: 'detached', timeout: AWAY_PATIENCE })
-      tell(`home for: ${name}`)
+      await flyThere(person)
+      if (name === 'vote') await page.getByText(/Drag to look round/).waitFor({ timeout: AWAY_PATIENCE }) // the longest way home of all
+      if (change) change(state)
+      const took = await timed(person, () => (change ? person.show(state) : page.keyboard.press(name)), async () => !(await away(person).count()))
+      tell(`home for: ${name}, in ${Math.round(took)} ms`)
+      assert(took > LEAST_MS && took < MOST_MS, `It took ${Math.round(took)} ms to come home for: ${name}`)
       if (name !== 'vote') await page.getByRole('region', { name: /move$/ }).waitFor()
     }
     assert.equal(sent.length, moves, 'The page told the server something during a journey')
     assert.deepEqual(problems, [], 'The console')
+    await person.context.close()
+  },
+
+  /** One can still fly after a change of graphics level, and a second time, and is at the table again when the graphics card goes. */
+  async again(browser, url) {
+    const person = await sitDown(browser, url)
+    const { page, problems } = person
+    await wantTheWorld(person)
+    await somewhereToGo(person)
+    person.wait()
+    await button(person, 'Settings').focus()
+    await page.keyboard.press('Enter')
+    await page.getByRole('radio', { name: /^Medium/ }).check({ force: true })
+    await page.keyboard.press('Escape')
+    await sleep(1000)
+    await somewhereToGo(person)
+    for (const trip of ['first', 'second']) {
+      await flyThere(person)
+      await page.keyboard.press('Escape')
+      await home(person)
+      tell(`home from the ${trip} journey at another level`)
+      await until(() => page.evaluate(() => document.activeElement?.textContent === 'Look round the world'), 'the keyboard to have its place back')
+    }
+    await flyThere(person)
+    await page.evaluate(() => document.querySelector('[role=img] canvas, canvas[role=img]').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext())
+    await home(person)
+    await page.getByRole('region', { name: /move$/ }).waitFor()
+    await button(person, 'Look round the world').focus()
+    await page.keyboard.press('Enter')
+    await button(person, 'See the picture').waitFor() // stills are all there is without a card
+    assert.deepEqual(problems, [], 'The console')
+    await person.context.close()
+  },
+
+  /** Nothing of a place is fetched for a page that is out of sight, and the journey begins once it is looked at. */
+  async hidden(browser, url) {
+    const person = await sitDown(browser, url)
+    const { page, maps, problems } = person
+    const show = (hidden) => page.evaluate((hidden) => {
+      Object.defineProperty(document, 'hidden', { configurable: true, value: hidden })
+      document.dispatchEvent(new Event('visibilitychange'))
+    }, hidden)
+    await wantTheWorld(person)
+    await somewhereToGo(person)
+    await finishTurn(person)
+    person.wait()
+    await show(true)
+    const before = maps.length
+    goOut(person)
+    person.show(person.state)
+    await sleep(6000)
+    assert.equal(maps.length, before, 'A map was fetched for a page that nobody sees')
+    assert.equal(await away(person).count(), 0)
+    await show(false)
+    await away(person).waitFor({ timeout: AWAY_PATIENCE })
+    assert(maps.length > before)
+    await flying(person)
+    await page.locator('canvas').first().dispatchEvent('pointerdown') // nobody asked for this one, so a press ends it
+    await home(person)
+    await button(person, /^See where/).waitFor() // and it is offered again
+    assert.deepEqual(problems, [], 'The console')
+    await person.context.close()
+  },
+
+  /** Somebody whose connection goes is told and brought home, and can go again once it is back. */
+  async cut(browser, url) {
+    const person = await sitDown(browser, url)
+    const { page } = person
+    await wantTheWorld(person)
+    await somewhereToGo(person)
+    await flyThere(person)
+    await person.cutOff()
+    await away(person).getByText(/^Connection lost/).waitFor()
+    await pictures(person, 'cut')
+    await home(person)
+    await page.getByText(/^Connection lost/).waitFor()
+    person.isCutOff = false
+    await page.getByText(/^Connection lost/).waitFor({ state: 'detached', timeout: PATIENCE })
+    await flyThere(person)
+    await page.keyboard.press('Escape')
+    await home(person)
+    assert.deepEqual(person.problems.filter((problem) => !/WebSocket/.test(problem)), [], 'The console')
+    await person.context.close()
+  },
+
+  /** Maps that cannot be had leave the board as it was, and a few words. */
+  async failing(browser, url) {
+    const person = await sitDown(browser, url, { clock: true })
+    const { page, problems } = person
+    await wantTheWorld(person)
+    await somewhereToGo(person)
+    person.wait()
+    await page.route('**/assets/world/**', (route) => route.abort())
+    await button(person, 'Look round the world').focus()
+    await page.keyboard.press('Enter')
+    await button(person, 'Fly there').click()
+    await away(person).getByText(/^Finding/).waitFor()
+    // it tries again after 5 seconds, 30 and 120
+    for (const wait of [6, 31, 121]) {
+      const tries = person.maps.length
+      await page.clock.fastForward(wait * 1000)
+      await until(() => person.maps.length > tries, 'another try', PATIENCE)
+      await sleep(500)
+    }
+    await page.getByText(/could not be reached just now/).waitFor()
+    await pictures(person, 'failed')
+    assert.equal(await away(person).count(), 0)
+    await page.getByRole('region', { name: /move$/ }).waitFor()
+    assert.deepEqual(problems.filter((problem) => !/could not be made|Failed to load resource/.test(problem)), [], 'The console')
     await person.context.close()
   },
 
@@ -220,10 +360,15 @@ const PARTS = {
     const still = page.getByRole('complementary', { name: /^A picture of/ })
     await until(() => still.locator('img').evaluate((image) => image.complete && image.naturalWidth > 0), 'the still')
     await pictures(calm, 'still')
-    await button(calm, 'Close the picture').click()
+    await page.keyboard.press('Escape')
+    await still.waitFor({ state: 'detached' })
     calm.show({ ...calm.state, phase: 'over', winnerId: calm.id, players: calm.state.players.map((player) => (player.id === calm.id ? { ...player, dreamTurn: 1, dreamId: PLACE.placeId } : player)) })
     await button(calm, 'See your dream once more').waitFor()
     await pictures(calm, 'over')
+    await button(calm, 'See your dream once more').click()
+    await still.waitFor()
+    calm.show({ ...calm.state, phase: 'roll', winnerId: '' }) // the table plays on
+    await still.waitFor({ state: 'detached' })
     await calm.context.close()
     for (const { maps, problems } of [refuser, calm]) {
       assert.deepEqual(maps, [], 'A map was fetched that nobody may have')
@@ -260,15 +405,20 @@ try {
   const wanted = (name) => !only || name === only
   const parts = Object.entries(PARTS).filter(([name]) => wanted(name)).map(([name, part]) => ({ name, part, page }))
   if (wanted('without')) parts.push({ name: 'without', part: without, page: buildPage(bareWork, join(bareWork, 'none')) })
-  // each in a browser of its own, since each keeps one processor busy with drawing
-  await Promise.all(parts.map(async ({ name, part, page }) => {
+  // each in a browser of its own, since each keeps one processor busy with drawing, and no more at once than there are processors
+  const playNext = async () => {
+    const next = parts.shift()
+    if (!next) return
+    const { name, part, page } = next
     const server = await startServer({ page, work: work.path })
     servers.push(server)
     const browser = await chromium.launch({ args: [`--use-angle=${angle}`, '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
     browsers.push(browser)
     await part(browser, server.url)
     console.log(`${name}: as it should be`)
-  }))
+    return playNext()
+  }
+  await Promise.all(parts.slice(0, availableParallelism()).map(playNext))
 } catch (error) {
   for (const context of browsers.flatMap((browser) => browser.contexts())) for (const tab of context.pages()) {
     console.error(await tab.locator('body').innerText().catch(() => ''))
