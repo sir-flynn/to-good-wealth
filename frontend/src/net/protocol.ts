@@ -1033,7 +1033,7 @@ export interface Winner {
   points?: number
 }
 
-/** The last lap: this round is finished, and then everybody has one more turn. Nothing calls it off. */
+/** The last lap: this round is finished, and then everybody has one more turn, or aloneId has two. Nothing calls it off. */
 export interface Closing {
   left: number // rounds, counting this one
   total?: number // rounds from start to finish, counting the one it began in

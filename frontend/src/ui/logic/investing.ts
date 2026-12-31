@@ -1,6 +1,7 @@
 import { money } from '../../net/money'
 import type { Ending, GameState, Holding, Listing, Player, Report } from '../../net/protocol'
 import type { Fact } from '../common/FactList'
+import { aloneAtLast } from './closing'
 import { maxShares } from './shares'
 import { plural } from './words'
 
@@ -77,7 +78,8 @@ export function marketShut({ phase, turnId, waiting, players, closing, pause }: 
   if (turnId === me.id) return phase === 'roll' ? null : 'You have rolled, so the market is shut until your turn is over.'
   if (phase === 'card' && waiting.includes(me.id)) return 'The card on the table needs your answer first. Then the market is open to you.'
   const seat = (id: string) => players.findIndex((player) => player.id === id)
-  if (closing?.left === 1 && (seat(me.id) < seat(turnId) || (closing.aloneId ?? me.id) !== me.id)) return 'You have had your last turn, so the market has shut for you.'
+  const alone = aloneAtLast({ closing, players })
+  if (closing && closing.left > 0 && ((alone && alone.id !== me.id) || (closing.left === 1 && seat(me.id) < seat(turnId)))) return 'You have had your last turn, so the market has shut for you.'
   return null
 }
 

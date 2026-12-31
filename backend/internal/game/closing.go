@@ -51,11 +51,15 @@ func (g *Game) hasRoundAlone(p *Player) bool {
 	return c != nil && c.Left == 1 && c.AloneID == p.ID
 }
 
-// sitsOut reports whether this player has no turn in the last round because the other one has it alone.
-func (g *Game) sitsOut(p *Player) bool {
+// leavesTheRest reports whether the other one of two has the last round alone, so that this player has no turn after the round in which they
+// reached the flag.
+func (g *Game) leavesTheRest(p *Player) bool {
 	c := g.state.Closing
-	return c != nil && c.Left == 1 && c.AloneID != p.ID && g.player(c.AloneID) != nil
+	return c != nil && c.Left > 0 && c.AloneID != p.ID && g.player(c.AloneID) != nil
 }
+
+// sitsOut reports whether that last round has come.
+func (g *Game) sitsOut(p *Player) bool { return g.leavesTheRest(p) && g.state.Closing.Left == 1 }
 
 // lending reports whether anybody may still borrow by choice. Nobody may once the last lap has been called, or they would never have to pay it
 // back. A cost that somebody has to meet is still lent for.

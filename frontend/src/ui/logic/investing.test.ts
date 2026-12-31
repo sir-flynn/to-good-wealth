@@ -97,6 +97,10 @@ it('says why the market is shut', () => {
   const last = { left: 1, total: 2, why: 'flag', firstId: 'bea' } satisfies Closing
   expect(marketShut(state(table, { phase: 'roll', turnId: 'bea', closing: last }), me)).toBe('You have had your last turn, so the market has shut for you.')
   expect(marketShut(state([...table].reverse(), { phase: 'roll', turnId: 'bea', closing: last }), me)).toBeNull()
+  const called = { left: 2, total: 2, why: 'flag', firstId: 'me', aloneId: 'bea' } satisfies Closing // from the first seat, with the rest of the round to come
+  expect(marketShut(state(table, { phase: 'roll', turnId: 'bea', closing: called }), me)).toContain('You have had your last turn')
+  expect(marketShut(state(table, { phase: 'roll', turnId: 'bea', closing: { ...called, firstId: 'bea', aloneId: 'me' } }), me)).toBeNull()
+  expect(marketShut(state([me], { phase: 'roll', turnId: 'gone', closing: called }), me)).toBeNull() // the other one has left, so nobody is alone
   expect(marketShut(state(table, { phase: 'roll', pause: { byId: 'bea', agreed: ['bea', 'me'], on: true, until: 0 } }), me)).toContain('paused')
   expect(marketShut(state(table, { phase: 'roll', pause: { byId: 'bea', agreed: ['bea'], on: false, until: 0 } }), me)).toBeNull()
 })

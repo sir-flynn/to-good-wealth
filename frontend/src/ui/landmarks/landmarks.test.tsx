@@ -48,12 +48,12 @@ it('says why nothing can be bought now, and has no buttons that would be refused
   expect(shut({ encore: { rounds: 1 } })).not.toContain('Still to come')
 })
 
-it('sells one part on a last turn, and not a second', () => {
+it('sells one part in the last round, and not a second', () => {
   const last = (who: Player) => { const now = table({ closing: { left: 1 } }, who); return [buildShut(now, who), nextPart(now, who)?.cost] }
   const waiting = { ...me, building: { ...me.building!, from: 13 } }
   expect(waitsFor(table({}, waiting), waiting)).toBe(13)
   expect(last(me)).toEqual([null, 1_400_000])
-  expect(last(waiting)).toEqual(['You have built something on this turn already, and there is no other to come.', undefined])
+  expect(last(waiting)).toEqual(['You have built something in this round already, and there is no other to come.', undefined])
 })
 
 it('offers a part before the roll to whoever has the money, and not to anybody else', () => {

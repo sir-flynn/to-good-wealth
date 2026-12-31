@@ -1,6 +1,7 @@
 package game
 
 import (
+	"fmt"
 	"slices"
 	"testing"
 )
@@ -439,4 +440,62 @@ func TestTheLobbyKnowsWhatEachLengthMeans(t *testing.T) {
 	must(t, g.SetReady("b", true))
 	must(t, g.Start("a"))
 	equal(t, "nothing to choose any more", len(g.state.Race.Choices), 0)
+}
+
+func TestTheMarketShutsForWhoeverReachedTheFlagInEitherSeat(t *testing.T) {
+	for seat := range 2 {
+		g, first, other := atTheFlag(t, seat)
+		l := story(g, 20, 3)
+		equal(t, "the other one plays on", g.state.TurnID, other.ID)
+		refused(t, g.Apply(first.ID, g.trading(first, "invest", l.ID, 1)))
+		do(t, g, other, g.trading(other, "invest", l.ID, 1))
+		g.RemovePlayer(other.ID)
+		equal(t, "open once nobody has it alone", g.marketShut(first), "")
+	}
+}
+
+func TestOnePartInTheLastRoundOverBothTurns(t *testing.T) {
+	g, _, other := atTheFlag(t, 1)
+	other.Cash = 100_000_000
+	g.takeStock(other.ID)
+	do(t, g, other, build(openOnes(g)[0]))
+	endsTurn(t, g)
+	equal(t, "their second turn", g.state.TurnID == other.ID && g.state.Race.Second, true)
+	other.Cash = 100_000_000
+	g.takeStock(other.ID)
+	refused(t, g.Apply(other.ID, build(openOnes(g)[0])))
+	equal(t, "one", g.partsOf(other.ID), 1)
+}
+
+func TestSomebodyLeavesWhileOneOfTwoHasTheEndAlone(t *testing.T) {
+	for seat := range 2 {
+		for left := 2 - seat; left > 0; left-- { // a call from the last seat begins the last round at once
+			for _, whose := range []string{"first", "other"} {
+				t.Run(fmt.Sprintf("seat %d, %d rounds left, the %s one", seat, left, whose), func(t *testing.T) {
+					g, first, other := atTheFlag(t, seat)
+					for g.state.Closing.Left > left {
+						endsTurn(t, g)
+					}
+					leaver, stays := first, other
+					if whose == "other" {
+						leaver, stays = other, first
+					}
+					g.RemovePlayer(leaver.ID)
+					for n := 0; g.state.Phase != phaseOver; n++ {
+						if n > 20 {
+							t.Fatal("it never ended")
+						}
+						if g.lastQuestion() || g.state.Phase == phaseCard && g.state.Card.Kind == kindLast {
+							equal(t, "whose", g.state.Waiting[0], stays.ID)
+							must(t, g.Apply(stays.ID, Action{Type: "done"}))
+							continue
+						}
+						equal(t, "whose turn", g.state.TurnID, stays.ID)
+						endsTurn(t, g)
+					}
+					equal(t, "the winner", g.state.WinnerID, stays.ID)
+				})
+			}
+		}
+	}
 }

@@ -64,7 +64,7 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
 | Somebody else's turn, or while you miss yours | Open, card or no card |
 | The table is waiting for your answer to somebody's card | Shut until you give it |
 | A pause | Shut. While one is only asked for, open |
-| The last round | Open until your own last turn is over |
+| The last lap | Open until your own last turn is over. With two players, whoever reached the flag has had theirs |
 
   Buying never moves a price and shares never run out, so two people buying at once both get theirs. A price changes only with a report, as a round begins. Each move names the `price` of a share and how many the player already `held`, and is refused if either has changed,
   so a report can never sell anybody something they had not seen, and pressing twice buys once. Each player may trade six times in any one turn, and the log keeps their trades in one company to one line each turn. It never touches the clock of whoever has the turn. Borrowing still waits for your own turn. Nobody trades for somebody who is away, and bots trade only on their own turn.
@@ -662,7 +662,7 @@ Four things that the whole table can build in The Good Life, for everybody. Two 
 - **Five points a part**, which count towards the flag at once and are kept for good. They are in `lasting`, with the 5 for the Plain Bill, which is not a part.
 - **The price** is 4 of your best payday (`scale`), counted as at least £450,000, to the nearest £10,000. It is the same for every part, and selling up makes it no cheaper. `building` on each player has what the next would cost them today (`cost`), how many they have (`bought`) and
   how many anybody may (`most`).
-- **Limits**: 8 parts each. After buying one you wait two rounds: from round 10 to round 12, say. `building.from` is the round in which the wait is over. On your last turn there is no wait, but only one part can be bought then.
+- **Limits**: 8 parts each. After buying one you wait two rounds: from round 10 to round 12, say. `building.from` is the round in which the wait is over. In the last round there is no wait, but only one part can be bought in it, even by whoever has it alone with two turns.
 - There are 12 parts in all, so nobody can build everything alone and six may run out.
 - Each part keeps the name and colour of whoever paid, so the parts of somebody who leaves stay built. Nobody else gets points for them.
 - **Away**: nothing is ever bought for somebody else. The wait runs on, whether or not you are there or missing turns.
@@ -773,7 +773,7 @@ A total is never below nought.
 **The last lap** (`closing`) is called when somebody reaches the flag (`why` is `flag`), when everybody agrees to it (`called`) or when the flag has walked all the way (`late`). The round is finished, and then everybody
 has one more turn. **With two players**, where somebody reached the flag, the other one has that last round alone, with two turns in it, one after the other. Whoever got there first sits it out (`closing.aloneId` is who does not), and is only asked what becomes of what they own. Nothing calls it off, even if the points of whoever reached the flag then fall. `left` counts the rounds, with this one: 2 and then 1.
 - From then on no lawsuit starts, no weekend is sent, nobody offers advice about tax and nobody lends: `borrow` and `remortgage` are refused. A cost that has to be met is still lent for.
-- **The last turn**: whatever is bought counts. Each thing can go up one level at most, and builders can be found for several things at once, so that property is no worse to have than businesses.
+- **The last round**: whatever is bought counts. Each thing can go up one level at most, over both turns for whoever has two, and builders can be found for several things at once, so that property is no worse to have than businesses.
 - **Calling time**: `callTime` asks the table, before a roll on your own turn and once every 5 rounds at most (`callIn`). Every person who is not away answers with `vote`, 0 for yes and 1 for no, whoever has the turn
   (`call`). One no ends it. Bots are not asked. The question lapses when a new turn of whoever asked it begins, but not at their second turn of the same round.
 
@@ -819,7 +819,7 @@ them straight to the final count (`skip`).
 - Somebody wins without a dream in 8 to 14% of normal games, 11 to 15% of short ones and 3 to 9% of long ones. It is a way for somebody whose dream has got too far away. A bot that never buys one wins less than its share: 0.97 of it in a normal game with two players, and 0.4 with six.
 - In a normal game 97 to 100% of players leave The Grind, and 0 to 2% finish on nought. In a short one 91 to 99% leave it, and 1, 5, 8 and 8% finish on nought.
 - **What a dream asks**: with up to four players no kind wins more than 1.2 times as often as another, and with six never more than 1.5 times.
-- **The job** counts for more: the luckiest wins 1.2 to 1.6 times as often as the unluckiest, whatever the length and the size, with the running start or without it. The best paid do best with it. **The seat** hardly matters: 1.0 to 1.3 times.
+- **The job** counts for more: the luckiest wins 1.1 to 1.6 times as often as the unluckiest, whatever the length and the size, with the running start or without it. The best paid do best with it. **The seat** hardly matters: 1.0 to 1.3 times.
 - A bot that plays for points wins 1.3 times its share against three that play for money until the last turn. Building up what you own is good for both.
 - What is bought on the last turn seldom settles it: a bot that spends nothing then wins about as often as the rest. Nor does it cost much to say nothing about your last money, since the rules choose as well as a bot does. Choosing a quarter blindly costs about a tenth of your share. Selling what counts for nothing, to have more last money, gains nothing (0.94 to 1.02 of a share).
 - A bot that goes to court and to ruin for the sake of a comeback wins less than its share.

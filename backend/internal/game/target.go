@@ -11,7 +11,7 @@ const (
 	flagStep = 5 // points that the flag comes closer by, once it walks
 
 	secondTurnsUntil = 90 // percent of what somebody in The Grind spends that their things may pay before one turn a round is enough
-	manyPlayers      = 5  // from here on, the last two in The Grind have second turns and not only the last one,
+	manyPlayers      = 5  // from here on, the last two in The Grind have second turns and not only the last one
 )
 
 // course is where the flag stands for a table, the round from which it walks towards everybody, and how many rounds the middle game takes.

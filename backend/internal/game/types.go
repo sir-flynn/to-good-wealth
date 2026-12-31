@@ -1342,7 +1342,7 @@ type Worth struct {
 	MoneyPer int `json:"moneyPer"` // how much of somebody's last money counts as one pound of what their things pay each payday
 }
 
-// Closing is the last lap: the round in which it was called is finished, and then everybody has one more turn. Reaching the flag begins it,
+// Closing is the last lap: the round in which it was called is finished, and then everybody has one more turn, or AloneID has two. Reaching the flag begins it,
 // or everybody agreeing to, or the flag having walked all the way. Nothing calls it off.
 type Closing struct {
 	Left  int    `json:"left"`           // rounds, counting this one
