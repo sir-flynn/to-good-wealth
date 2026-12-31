@@ -24,7 +24,7 @@ const (
 
 // extraTypes covers what a minimal container has no system MIME table for.
 var extraTypes = map[string]string{
-	".glb": "model/gltf-binary", ".hdr": "image/vnd.radiance", ".ico": "image/x-icon", ".ktx2": "image/ktx2",
+	".bin": "application/octet-stream", ".glb": "model/gltf-binary", ".hdr": "image/vnd.radiance", ".ico": "image/x-icon", ".ktx2": "image/ktx2",
 	".m4a": "audio/mp4", ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".opus": "audio/ogg", ".wav": "audio/wav",
 	".webmanifest": "application/manifest+json", ".woff2": "font/woff2",
 }

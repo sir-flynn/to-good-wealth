@@ -11,11 +11,16 @@ import (
 	"github.com/sir-flynn/to-good-wealth/backend/internal/room"
 )
 
+// wantPolicy is written out in full, so that nobody loosens it without meaning to. The maps of the world and the towns need nothing more: they
+// come from this server, and are unpacked by a worker that does too.
+const wantPolicy = "default-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'self'; img-src 'self' data:; media-src 'self' data:; " +
+	"font-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+
 func TestStaticFiles(t *testing.T) {
 	outside := t.TempDir()
 	dir := filepath.Join(outside, "dist")
 	files := map[string]string{
-		"dist/index.html": "<!doctype html>home", "dist/assets/app-abc123.js": "let a", "dist/audio/theme.mp3": "0123456789",
+		"dist/index.html": "<!doctype html>home", "dist/assets/app-abc123.js": "let a", "dist/assets/world/isle-0123456789abcdef.bin": "<html>\x00", "dist/audio/theme.mp3": "0123456789",
 		"dist/audio/manifest.json": `{"theme": {"files": ["theme.mp3?v=84d89877"]}}`,
 		"dist/.env":                "secret", "secret.txt": "secret",
 	}
@@ -42,6 +47,8 @@ func TestStaticFiles(t *testing.T) {
 		{"/index.html", "", "", 200, "<!doctype html>home", cacheNever, "text/html"},
 		{"/room/ABCDE", "", "", 200, "<!doctype html>home", cacheNever, "text/html"},
 		{"/assets/app-abc123.js", "", "", 200, "let a", cacheImmutable, "text/javascript"},
+		{"/assets/world/isle-0123456789abcdef.bin", "", "", 200, "<html>\x00", cacheImmutable, "application/octet-stream"}, // and never what it looks like
+		{"/assets/world/isle-999.bin", "", "", 404, "", "", ""},
 		{"/audio/theme.mp3", "", "bytes=2-4", 206, "234", cacheShort, "audio/mpeg"},
 		{"/audio/theme.mp3", "v=84d89877", "bytes=2-4", 206, "234", cacheImmutable, "audio/mpeg"},
 		{"/audio/theme.mp3", "v=0", "bytes=2-4", 206, "234", cacheShort, "audio/mpeg"}, // from another release
@@ -74,8 +81,8 @@ func TestStaticFiles(t *testing.T) {
 			!strings.HasPrefix(response.Header().Get("Content-Type"), c.kind) {
 			t.Errorf("%s?%s: %q %v", c.path, c.query, response.Body, response.Header())
 		}
-		if response.Header().Get("Content-Security-Policy") == "" {
-			t.Errorf("%s: no security headers", c.path)
+		if got := response.Header().Get("Content-Security-Policy"); got != wantPolicy {
+			t.Errorf("%s: the security policy is %q", c.path, got)
 		}
 	}
 }
