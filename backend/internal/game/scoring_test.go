@@ -108,7 +108,7 @@ func TestTies(t *testing.T) {
 		winners int
 	}{
 		{"an earlier dream", func(a, _ *Player) { a.DreamTurn += 5 }, "dream", 1},
-		{"a dream before as many points without", func(a, _ *Player) { a.DreamTurn = 0; ownsOne(a, 1_000_000) }, "dream", 1},
+		{"a dream before as many points without", func(a, _ *Player) { a.DreamTurn = 0; ownsOne(a, 500_000) }, "dream", 1},
 		{"more from what they run", func(a, b *Player) { ownsOne(b, 75_000); a.Cash++ }, "kept", 1},
 		{"more cash", func(_, b *Player) { b.Cash++ }, "cash", 1},
 		{"nothing at all", func(_, _ *Player) {}, scoreShared, 2},
