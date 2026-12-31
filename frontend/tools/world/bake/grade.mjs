@@ -226,10 +226,15 @@ export function spareLamps(lamp, size, level) {
   }
 }
 
-/** Woods stand up a little, where the map is too wide for a survey of its trees. */
+/**
+ * Woods stand up a little, where the map is too wide for a survey of its trees. The trees of a street do not: one by one they are
+ * only specks at this distance, and a city of them takes as much room in its file as mountains.
+ */
 export function raiseWoods({ out, water, height, cover, metres }) {
+  const trees = Float32Array.from(height, (_, i) => (cover ? (cover[i] === KIND.trees ? 1 : 0) : 1 - soft(0.05, 0.1, out[i * 3 + 1])))
+  const round = blur(trees, Math.sqrt(height.length), 1, 1)
   for (let i = 0; i < height.length; i++) {
-    const wood = cover ? (cover[i] === KIND.trees ? 1 : 0) : 1 - soft(0.05, 0.1, out[i * 3 + 1])
+    const wood = trees[i] * soft(0.35, 0.75, round[i])
     height[i] += wood * (1 - water[i]) * metres * (0.6 + 0.8 * (((i * 7919) % 997) / 997))
   }
 }

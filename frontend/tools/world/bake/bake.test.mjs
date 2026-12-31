@@ -6,7 +6,7 @@ import { mendClouds } from './clouds.mjs'
 import { dayIn } from './extracts.mjs'
 import { blankShare, cloudShare, pictureFaults, pinFaults, siteFaults } from './faults.mjs'
 import { blur, smaller } from './fields.mjs'
-import { calm, gradeNear, ground, saltIn, spareLamps } from './grade.mjs'
+import { calm, gradeNear, ground, raiseWoods, saltIn, spareLamps } from './grade.mjs'
 import { listFaults, mapsFor, readSites } from './list.mjs'
 import { pictureYear } from './levels.mjs'
 import { HOSTS, bringLarge, get } from './net.mjs'
@@ -209,6 +209,15 @@ it('knows a shore the survey shows as standing high for sea, and a pond on a hil
   const salt = saltIn(water, height, SIZE)
   const at = (x) => salt[100 * SIZE + x]
   expect([at(20), at(100), at(200)]).toEqual([1, 1, 0])
+})
+
+it('raises a wood, and not the trees of a street', () => {
+  const cover = Uint8Array.from({ length: SIZE * SIZE }, (_, i) => (i % SIZE < 100 || (i % 8 === 0 && Math.floor(i / SIZE) % 8 === 0) ? KIND.trees : KIND.built))
+  const height = level(20)
+  raiseWoods({ out: new Float32Array(SIZE * SIZE * 3), water: level(0), height, cover, metres: 9 })
+  const [wood, street] = [height[80 * SIZE + 50], height[80 * SIZE + 200]]
+  expect(cover[80 * SIZE + 200]).toBe(KIND.trees)
+  expect([wood > 25, street]).toEqual([true, 20])
 })
 
 it('keeps a desert the colour of sand and a wood green', () => {
