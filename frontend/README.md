@@ -117,7 +117,22 @@ which is dear, on nothing but what is in front. `node tools/towns/weigh.mjs` wei
 - `draw/detail.ts` says how finely each level of quality draws. `draw/town.test.ts` holds them to their triangles and memory.
 
 `node tools/towns/shoot.mjs <list.json> <folder>` takes pictures of towns by dusk, to be judged by eye; its first lines say how. A look
-with `time` also says how long the graphics card takes without the towns, and what the towns add: the quickest quarter of that many pictures of each. It serves only the folders a picture needs; name any other in `TOWNS_ALLOW`.
+with `time` also says how long the graphics card takes without the towns, and what the towns add: the quickest quarter of that many pictures of
+each, and their middle. Give a `level` to finish the pictures as the game does on it, and `once` to leave out the first call. It serves only the folders a picture needs; name any other in `TOWNS_ALLOW`.
+
+What towns added on one laptop, at 1440 by 900 and with each level's own finish, in thousandths of a second (the middle of 24 pictures; six views of
+one town close to, one of six towns from a player's seat). No phone and no other graphics card has been measured, and a card that skips what is
+hidden by itself may gain less.
+
+| | Low | Medium | High | Ultra |
+|---|---|---|---|---|
+| One close to, in one call | 10.2 to 22.1 | 13.4 to 24.1 | 12.1 to 21.3 | 56 to 140 |
+| One close to, in two | 3.8 to 7.8 | 5.8 to 8.2 | 6.3 to 8.1 | 29 to 96 |
+| Six from the seat, in one call | 4.3 | 6.6 | 6.4 | 8.7 |
+| Six from the seat, in two | 2.0 | 3.3 | 3.3 | 6.4 |
+
+Some of that is sea and sky that a town hides, which then need no painting. Without either, an earlier measurement had one close to at 6.9 to 11.5 on
+Low, which is more than the 8 we wanted.
 
 ## Graphics levels
 
