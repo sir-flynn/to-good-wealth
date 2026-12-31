@@ -7,9 +7,11 @@ import { open } from '../../../src/world/maps/pack.ts'
 import { toEarth } from '../../../src/world/maps/where.ts'
 import { KIND } from './cover.mjs'
 import { creditFaults } from './faults.mjs'
+import { chance } from './fields.mjs'
 import { gather, outlinedFor } from './gather.mjs'
 import { LEVELS } from './levels.mjs'
 import { make } from './make.mjs'
+import { HOSTS } from './net.mjs'
 import { sharp } from './sharp.mjs'
 import { shelfIn, spotOf } from './shelf.mjs'
 import { makeSite } from './site.mjs'
@@ -27,8 +29,8 @@ afterAll(() => rmSync(work, { recursive: true, force: true }))
 
 /** An invented world: brown, lit, 300 metres high and built on, as the real servers would send it. `sky` may turn its pictures white. */
 async function serverOf({ sky = false } = {}) {
-  const noisy = (rgb, size, noise) => Buffer.from(Uint8Array.from({ length: size * size * 3 }, (_, i) => rgb[i % 3] + (Math.floor(i / 3) * 7919 % 97) / 97 * noise))
-  const picture = (rgb, size, kind, noise = 12) => sharp(noisy(rgb, size, noise), { raw: { width: size, height: size, channels: 3 } }).toFormat(kind).toBuffer()
+  const noisy = (rgb, size, noise) => Buffer.from(Uint8Array.from({ length: size * size * 3 }, (_, i) => rgb[i % 3] + chance(Math.floor(i / 3) % size, Math.floor(i / 3 / size)) * noise))
+  const picture = (rgb, size, kind, noise = 40) => sharp(noisy(rgb, size, noise), { raw: { width: size, height: size, channels: 3 } }).toFormat(kind).toBuffer()
   const [marble, lights, near, height] = await Promise.all([picture([90, 80, 50], 512, 'jpeg'), picture([90, 60, 10], 512, 'png'), sky ? picture([255, 255, 255], 256, 'jpeg', 0) : picture([80, 85, 55], 256, 'jpeg'), picture([129, 44, 0], 256, 'png', 0)])
   const { writeArrayBuffer } = await import('geotiff')
   const cover = Buffer.from(writeArrayBuffer(new Uint8Array(300 * 300).fill(KIND.built), { width: 300, height: 300 }))
@@ -52,6 +54,7 @@ const nearest = six[5]
 let server
 beforeAll(async () => {
   if (!INSTALLED && !process.env.CI) return
+  for (const host of Object.values(HOSTS)) host.apart = 0 // nobody is asked, so nobody has to be spared
   server = await serverOf()
   await shelf.of(nearest.id, outlinedFor(nearest, [SITE])).words('osm', () => ({ read: '2026-12-31', things: [outline('way/1', 20), outline('way/2', 8, 60)] }))
 }, 60_000)
