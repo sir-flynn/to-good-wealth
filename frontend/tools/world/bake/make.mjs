@@ -15,9 +15,9 @@ import { reliefOf } from './relief.mjs'
 import { sharp } from './sharp.mjs'
 import { TILES } from './tiles.mjs'
 
-const GREY = { water: 60, lights: 60 }
-/** How much quality each picture gives up at a time. The slopes first, as a survey of a city is mostly its roofs. */
-const TIGHTER = { colour: 3, water: 0, lights: 5, relief: 5 }
+const GREY = { water: 60, lights: 35 }
+/** How much quality each picture gives up at a time, if a file is too large even so. */
+const TIGHTER = { colour: 3, water: 0, lights: 3, relief: 2 }
 const TIGHTEST = 8
 
 /** Reads a finished map at the dots of the one within it. */
@@ -99,7 +99,7 @@ export async function make(map, { size = SIZE, ...options }) {
 async function squeeze(dots, across, channels, quality, half) {
   const whole = sharp(Buffer.from(dots.buffer, dots.byteOffset, dots.byteLength), { raw: { width: across, height: across, channels } })
   const sized = half ? whole.resize(across / 2, null, { kernel: 'lanczos3' }) : whole
-  const made = await (channels === 1 ? sized.toColourspace('b-w') : sized).webp({ quality, effort: 5, smartSubsample: channels === 3 }).toBuffer()
+  const made = await (channels === 1 ? sized.toColourspace('b-w') : sized).webp({ quality, effort: 6, smartSubsample: channels === 3 }).toBuffer()
   return made
 }
 
