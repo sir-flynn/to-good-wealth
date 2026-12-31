@@ -12,8 +12,8 @@ export type MomentKind = 'dream' | 'stake' | 'stay' | 'outing'
 /** `place` is the id of the place or the dream, which is also that of its maps. */
 export interface Moment { kind: MomentKind; place: string; round: number }
 
-/** The journeys of one game so far: those that began by themselves, and every place that has been seen. */
-export interface Journal { code: string; flown: { place: string; round: number }[]; been: string[] }
+/** The journeys of one game so far: those that began by themselves, and every place that has been seen. `round` is when it was last written in. */
+export interface Journal { code: string; round: number; flown: { place: string; round: number }[]; been: string[] }
 
 type Table = Pick<GameState, 'code' | 'phase' | 'turnId' | 'turnNo' | 'players' | 'race'>
 type Asking = Pick<GameState, 'phase' | 'turnId' | 'turnNo' | 'waiting' | 'deadline' | 'players' | 'pause' | 'call' | 'result'>
@@ -41,19 +41,26 @@ export function momentOf(before: Table | null, now: Table, myId: string | null):
 
 export const hasPassed = ({ round }: Moment, now: number) => now > round + KEPT_ROUNDS
 
+/** The newest moment there is still time for, at a place that can be visited. A newer one at any other place does not stand in its way. */
+export const latestAt = (moments: Moment[], places: { id: string }[], round: number): Moment | null =>
+  moments.findLast(moment => !hasPassed(moment, round) && places.some(({ id }) => id === moment.place)) ?? null
+
 /** The journal to go on with. Another game begins an empty one, and so does a rematch in the same room. */
 export function journalFor(kept: Journal | null, state: Pick<GameState, 'code' | 'phase' | 'race' | 'turnNo' | 'players'>): Journal {
-  const goesOn = kept?.code === state.code && state.phase !== 'lobby' && kept.flown.every(({ round }) => round <= roundOf(state))
-  return goesOn ? kept : { code: state.code, flown: [], been: [] }
+  const goesOn = kept?.code === state.code && state.phase !== 'lobby' && kept.round <= roundOf(state)
+  return goesOn ? kept : { code: state.code, round: 0, flown: [], been: [] }
 }
 
 /** Whether a game has room for one more journey that nobody asked for. */
 export const mayBeginItself = ({ place }: Moment, { flown, been }: Journal, round: number) =>
   flown.length < MOST && !been.includes(place) && flown.every((last) => round - last.round >= APART)
 
-/** The place has been seen. `itself`: nobody asked for it. */
-export const noted = ({ code, flown, been }: Journal, place: string, round: number, itself: boolean): Journal =>
-  ({ code, flown: itself ? [...flown, { place, round }] : flown, been: been.includes(place) ? been : [...been, place] })
+/** A journey that nobody asked for has begun, which counts even if it is cut short. */
+export const begun = (journal: Journal, place: string, round: number): Journal => ({ ...journal, round, flown: [...journal.flown, { place, round }] })
+
+/** The place has been seen, however they came to see it. */
+export const seen = (journal: Journal, place: string, round: number): Journal =>
+  ({ ...journal, round, been: journal.been.includes(place) ? journal.been : [...journal.been, place] })
 
 /** A question or a vote that somebody else waits on, on anybody's turn. */
 const isAsked = ({ pause, call, result, phase, turnId, waiting }: Asking, myId: string) =>
@@ -84,7 +91,7 @@ export function callHome(state: Asking | null, myId: string | null, now: number,
 
 /** What else is going on in this player's page. */
 export interface Around {
-  /** Dice or a piece on their way, a dream being looked at, or a journey already. */
+  /** Dice or a piece on their way, a journey already, or anything else that has the camera or holds it. */
   busy: boolean
   /** A sheet is open, or something is being typed. */
   reading: boolean

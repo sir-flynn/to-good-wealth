@@ -4,7 +4,7 @@ import { card, holding, player, race, stamps, state } from '../../ui/logic/testS
 import { PLACES } from '../places'
 import { rollMs } from '../timing'
 import game from './game.json'
-import { APART, type Around, callHome, hasPassed, isAtLeisure, journalFor, type Journal, lastLook, mayBeginItself, type Moment, momentOf, MOST, noted, turnLeft } from './when'
+import { APART, type Around, begun, callHome, hasPassed, isAtLeisure, journalFor, type Journal, lastLook, latestAt, mayBeginItself, type Moment, momentOf, MOST, seen, turnLeft } from './when'
 
 const NOW = 1_000_000
 const [hotel, other] = PLACES.filter(({ category }) => category === 'hotel')
@@ -14,7 +14,9 @@ const bea = (patch: Partial<Player> = {}) => player({ id: 'bea', name: 'Bea', ..
 const bot = bea({ bot: true })
 const table = (players: Player[], patch: Partial<GameState> = {}) => state(players, { race: race({ round: 5 }), turnId: 'bea', phase: 'roll', waiting: [], turnNo: 9, ...patch })
 const quiet: Around = { busy: false, reading: false, absent: false }
-const none: Journal = { code: 'ABCD', flown: [], been: [] }
+const none: Journal = { code: 'ABCD', round: 0, flown: [], been: [] }
+/** One that began by itself and got there. */
+const flew = (journal: Journal, place: string, round: number) => seen(begun(journal, place, round), place, round)
 
 describe('the moments worth a journey', () => {
   const from = (was: Partial<Player>, is: Partial<Player>) => momentOf(table([player(was)]), table([player(is)]), 'me')
@@ -38,6 +40,12 @@ describe('the moments worth a journey', () => {
     expect(momentOf(table([player()], { phase: 'lobby' }), now, 'me')).toBeNull()
     expect(momentOf(table([player()], { turnNo: 200 }), now, 'me')).toBeNull()
     expect(momentOf(table([player()]), now, null)).toBeNull()
+  })
+  it('give way to newer ones only at places that can be visited', () => {
+    const [first, newer]: Moment[] = [{ kind: 'stay', place: 'a', round: 5 }, { kind: 'stay', place: 'b', round: 6 }]
+    expect(latestAt([first, newer], [{ id: 'a' }], 6)).toBe(first)
+    expect(latestAt([first, newer], [{ id: 'a' }, { id: 'b' }], 6)).toBe(newer)
+    expect(latestAt([first, newer], [{ id: 'a' }], 7)).toBeNull()
   })
   it('pass after the next round', () => {
     const moment: Moment = { kind: 'stay', place: hotel.id, round: 5 }
@@ -68,23 +76,31 @@ describe('how many begin by themselves', () => {
 
   it('is five in a game, four rounds apart, and one to each place', () => {
     let journal = none
-    const begun: number[] = []
+    const rounds: number[] = []
     for (let round = 1; round <= 60; round++) {
       if (!mayBeginItself(at(`place-${round}`, round), journal, round)) continue
-      begun.push(round)
-      journal = noted(journal, `place-${round}`, round, true)
+      rounds.push(round)
+      journal = flew(journal, `place-${round}`, round)
     }
-    expect(begun).toEqual([1, 5, 9, 13, 17])
+    expect(rounds).toEqual([1, 5, 9, 13, 17])
     expect([MOST, APART]).toEqual([5, 4])
-    expect(mayBeginItself(at('a', 20), noted(none, 'a', 2, true), 20)).toBe(false)
+    expect(mayBeginItself(at('a', 20), flew(none, 'a', 2), 20)).toBe(false)
   })
   it('does not count one that was asked for, but does not go there again', () => {
-    const journal = noted(none, 'a', 5, false)
+    const journal = seen(none, 'a', 5)
     expect(mayBeginItself(at('a', 5), journal, 5)).toBe(false)
     expect(mayBeginItself(at('b', 5), journal, 5)).toBe(true)
   })
+  it('counts one that was cut short, whose place has still not been seen', () => {
+    const journal = begun(none, 'a', 5)
+    expect(mayBeginItself(at('b', 8), journal, 8)).toBe(false)
+    expect(mayBeginItself(at('a', 9), journal, 9)).toBe(true)
+  })
+  it('knows a rematch by its rounds, even when nothing had begun by itself before it', () => {
+    expect(journalFor(seen(none, 'a', 5), table([player()], { race: race({ round: 1 }) })).been).toEqual([])
+  })
   it('begins again with another game, or a rematch in the same room, and not with a reload', () => {
-    const kept = noted(none, 'a', 5, true)
+    const kept = flew(none, 'a', 5)
     expect(journalFor(kept, table([player()]))).toBe(kept)
     for (const patch of [{ code: 'WXYZ' }, { phase: 'lobby' as const }, { race: race({ round: 1 }) }]) expect(journalFor(kept, table([player()], patch)).flown).toEqual([])
   })
@@ -153,7 +169,7 @@ describe('a whole game of 53 rounds between four bots', () => {
     let players: Player[] = []
     let [before, moment, journal]: [GameState | null, Moment | null, Journal | null] = [null, null, null]
     let [now, away, quietFor, left]: [number, number | null, number, number | null] = [0, null, 0, null]
-    const begun: { round: number; place: string }[] = []
+    const journeys: { round: number; place: string }[] = []
     const lateMs: number[] = []
     const shown: string[] = []
     let myTurnSince: number | null = null
@@ -184,13 +200,13 @@ describe('a whole game of 53 rounds between four bots', () => {
         if (!moment || hasPassed(moment, round) || !mayBeginItself(moment, journal, round) || quietFor < LEAST_QUIET_MS) continue
         expect(turnLeft(table, myId)).toBeNull()
         left = null
-        begun.push({ round, place: moment.place })
-        journal = noted(journal, moment.place, round, true)
+        journeys.push({ round, place: moment.place })
+        journal = flew(journal, moment.place, round)
         moment = null
         away = now + JOURNEY_MS
       }
     })
-    return { begun, lateMs, shown }
+    return { begun: journeys, lateMs, shown }
   }
 
   it('is the length it is said to be, and there is something to go and see in it', () => {

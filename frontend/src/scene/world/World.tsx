@@ -130,10 +130,22 @@ export function World({ screen }: { screen: Screen }) {
   // nothing more is fetched from the moment somebody says so, and the places are met again when they change their mind
   useEffect(() => {
     if (!refused) return
+    finish()
     drop()
     useAway.setState({ destinations: [], coming: null, ready: null, choosing: false })
     return () => { parts.current = null }
-  }, [refused, drop])
+  }, [refused, finish, drop])
+
+  // nobody is about to set off from a page that is out of sight, and what is held for them is large
+  useEffect(() => {
+    const look = () => {
+      if (!document.hidden || trip.current) return
+      useAway.setState({ coming: null, ready: null })
+      drop()
+    }
+    document.addEventListener('visibilitychange', look)
+    return () => document.removeEventListener('visibilitychange', look)
+  }, [drop])
 
   useEffect(() => director.watch(visit => {
     if (visit?.subject.kind === 'place') begin(visit.subject.placeId, visit.ended)
@@ -149,16 +161,21 @@ export function World({ screen }: { screen: Screen }) {
 
   useEffect(() => {
     const canvas = gl.domElement
-    const give = () => {
+    const giveUp = () => {
       trip.current?.journey?.dropped()
       finish()
       drop()
-      useAway.setState({ destinations: [], globe: [], coming: null, lost: true })
+      parts.current = null
+      useAway.setState({ destinations: [], globe: [], coming: null })
     }
-    canvas.addEventListener('webglcontextlost', give)
+    const lose = () => {
+      giveUp()
+      useAway.setState({ lost: true })
+    }
+    canvas.addEventListener('webglcontextlost', lose)
     return () => {
-      canvas.removeEventListener('webglcontextlost', give)
-      give()
+      canvas.removeEventListener('webglcontextlost', lose)
+      giveUp()
     }
   }, [gl, finish, drop])
 

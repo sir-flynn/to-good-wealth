@@ -48,6 +48,9 @@ export class Director {
   /** What the camera is looking at. Null is the board, as it is played. */
   get visit(): Visit | null { return this.current }
 
+  /** Something has the camera, waits for it or holds it back, so nothing that begins by itself should ask for it now. */
+  get busy() { return this.current !== null || this.waiting !== null || this.holds.size > 0 }
+
   /** Called whenever the visit changes, with the new one. Returns how to stop. */
   watch(watcher: (visit: Visit | null) => void): () => void {
     this.watchers.add(watcher)

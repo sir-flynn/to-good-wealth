@@ -2,6 +2,7 @@ import { type CSSProperties, useEffect, useState } from 'react'
 import { useMyMove } from '../../net/store'
 import { Button } from '../../ui/common/Button'
 import { Dialog } from '../../ui/common/Dialog'
+import { Notices } from '../../ui/common/Notices'
 import text from '../../ui/common/text.module.css'
 import type { Destination, Stage } from '../../world'
 import { Credits } from '../../world/credits/Credits'
@@ -9,10 +10,11 @@ import type { Credit } from '../../world/maps/catalogue'
 import { useBoard } from '../store'
 import type { Way } from './allowed'
 import { choose, useAway } from './away'
+import { useFocusBack, WAY_IN } from './focus'
 import { goHome } from './setOff'
 import { type Still, STILLS } from './stills'
-import { show, useJourneys, useShortStay } from './useJourneys'
-import { useNeeded } from './useNeeded'
+import { type Offer, show, useJourneys, useShortStay } from './useJourneys'
+import { type Needed, useNeeded } from './useNeeded'
 import { useDoor, useWay } from './useWay'
 import { wordsAt } from './words'
 import styles from './WorldPanels.module.css'
@@ -25,6 +27,8 @@ const said = (name: string, stage: Stage | null, waiting: boolean) => {
   return name
 }
 
+const invited = ({ name, dream, again }: Offer) => (dream ? `See your dream${again ? ' once more' : ''}` : `See where ${name} is`)
+
 /** What the page says about the world beyond the board: where one can go, how to come home, and whose maps are seen. */
 export function WorldPanels({ playing }: { playing: boolean }) {
   const { choosing, place, stage, waiting, problem, still } = useAway()
@@ -32,35 +36,38 @@ export function WorldPanels({ playing }: { playing: boolean }) {
   const door = useDoor()
   const needed = useNeeded()
   const offer = useJourneys(way)
+  useFocusBack(place !== null || still !== null)
   useEffect(() => { if (needed) useAway.setState({ still: null }) }, [needed])
+  useEffect(() => () => useAway.setState({ still: null }), [playing]) // it belongs to the game it was shown in, and not to the results
   if (place) return <AwayBar place={place} stage={stage} waiting={waiting} />
   return (
     <>
-      {door && playing && <button type="button" className={styles.door} onClick={() => choose(true)}>Look round the world</button>}
+      {door && playing && <button type="button" className={styles.door} {...{ [WAY_IN]: 'door' }} onClick={() => choose(true)}>Look round the world</button>}
       {problem && !choosing && <p role="status" className={styles.problem}>{problem} <Button onClick={() => choose(false)}>Close</Button></p>}
       {offer && !choosing && !still && !needed && (
-        <Button className={styles.offer} data-over={!playing || undefined} onClick={() => show(way, offer.id)}>{offer.again ? 'See your dream once more' : `See where ${offer.name} is`}</Button>
+        <Button className={styles.offer} data-over={!playing || undefined} {...{ [WAY_IN]: 'offer' }} onClick={() => show(way, offer.id)}>{invited(offer)}</Button>
       )}
+      <p role="status" className={text.hidden}>{still && `Here is a picture of ${still.name}.`}</p>
       {still && <StillPicture still={still} />}
       {choosing && <LookRound way={way} needed={needed} />}
     </>
   )
 }
 
-function LookRound({ way, needed }: { way: Way; needed: boolean }) {
+function LookRound({ way, needed }: { way: Way; needed: Needed }) {
   const { destinations, globe } = useAway()
   const places = way === 'still' ? STILLS : destinations
   return (
     <Dialog title="Look round the world" onClose={() => choose(false)}>
       {way === 'ask' ? <Slowly /> : <p className={text.body}>{way === 'still' ? 'Pictures of the places, since nothing is to move or to be fetched here.' : 'Only you leave the table. Your seat is kept, and you are brought back if the others need you.'}</p>}
-      {needed && <p role="status" className={text.note}>The table is waiting for you, so answer that first.</p>}
+      {needed && <p role="status" className={text.note}>{needed === 'table' ? 'The table is waiting for you, so answer that first.' : 'The connection is lost, so this has to wait until it is back.'}</p>}
       <ul className={styles.places}>
         {places.map((place) => (
           <li key={place.id} className={styles.place}>
             <h3>{place.name}</h3>
             <p className={text.body}>{place.where}</p>
             {wordsAt(place).map(words => <p key={words} className={text.quiet}>{words}</p>)}
-            <Button primary cue="ui-confirm" aria-disabled={needed} onClick={() => show(way, place.id)}>{way === 'still' ? 'See the picture' : 'Fly there'}</Button>
+            <Button primary cue="ui-confirm" aria-disabled={needed !== null} onClick={() => show(way, place.id)}>{way === 'still' ? 'See the picture' : 'Fly there'}</Button>
           </li>
         ))}
       </ul>
@@ -81,9 +88,20 @@ function Slowly() {
   )
 }
 
+const close = () => useAway.setState({ still: null, itself: false })
+
 function StillPicture({ still }: { still: Still }) {
   const { name, where, address } = still
   const covered = useBoard(s => s.covered)
+  useEffect(() => {
+    const press = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.repeat || document.querySelector('dialog[open]')) return
+      event.preventDefault()
+      close()
+    }
+    addEventListener('keydown', press)
+    return () => removeEventListener('keydown', press)
+  }, [])
   return (
     <aside className={styles.still} style={{ '--covered': `${covered ?? 0}px` } as CSSProperties} aria-label={`A picture of ${name}`}>
       <img src={address} alt={`${name} at dusk, with its windows lit`} width={1280} height={720} />
@@ -93,7 +111,7 @@ function StillPicture({ still }: { still: Still }) {
           <span>{where}</span>
           {wordsAt(still).map(words => <span key={words}>{words}</span>)}
         </p>
-        <Button onClick={() => useAway.setState({ still: null, itself: false })}>Close the picture</Button>
+        <Button onClick={close}>Close the picture</Button>
       </div>
     </aside>
   )
@@ -105,9 +123,10 @@ function AwayBar({ place, stage, waiting }: { place: Destination; stage: Stage |
   const [reading, setReading] = useState(false)
   const there = stage === 'there'
   const leaving = stage === 'home' || stage === 'over'
-  useShortStay(there, leaving, reading)
+  useShortStay(there, leaving)
   return (
     <aside className={styles.away} aria-label="Away from the board">
+      <div className={styles.notices}><Notices /></div>
       <div className={styles.bar}>
         <p role="status" className={styles.words}>
           <strong>{said(name, stage, waiting)}</strong>
@@ -117,7 +136,7 @@ function AwayBar({ place, stage, waiting }: { place: Destination; stage: Stage |
         {!leaving && <Button primary={there} onClick={() => goHome()}>Back to the board</Button>}
         {mine && !leaving && <Button onClick={() => goHome(true)}>Take your turn</Button>}
       </div>
-      <WhoseMaps credits={place.credits} words={there ? wordsAt(place) : []} onRead={() => setReading(true)} />
+      <WhoseMaps credits={place.credits} words={stage === null || stage === 'turning' ? [] : wordsAt(place)} onRead={() => setReading(true)} />
       {reading && (
         <Dialog title="Whose maps these are" onClose={() => setReading(false)}>
           {wordsAt(place).map(words => <p key={words} className={text.body}>{words}</p>)}

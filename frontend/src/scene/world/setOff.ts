@@ -11,9 +11,11 @@ export async function setOff(placeId: string, itself = false) {
   if (useAway.getState().folded) return
   useAway.setState({ folded: true, itself, quick: false, choosing: false, coming: null, problem: null })
   if (upright()) await new Promise(resolve => setTimeout(resolve, FOLDS_MS))
-  const visit = director.ask({ kind: 'place', placeId }, itself ? 'mine' : 'asked')
-  if (director.visit === visit) return
-  visit.end() // something came up meanwhile, and a journey that waited would begin at a bad time
+  if (!itself || !director.busy) {
+    const visit = director.ask({ kind: 'place', placeId }, itself ? 'mine' : 'asked')
+    if (director.visit === visit) return
+    visit.end() // something came up meanwhile, and a journey that waited would begin at a bad time
+  }
   if (!useAway.getState().place) useAway.setState(AT_HOME)
 }
 

@@ -44,6 +44,17 @@
   pointer-events: none;
 }
 
+/* The table's own are out of sight with it. */
+.notices {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.notices button {
+  pointer-events: auto;
+}
+
 .bar,
 .credits,
 .problem {

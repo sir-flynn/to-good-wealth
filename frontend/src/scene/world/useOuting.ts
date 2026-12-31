@@ -5,7 +5,7 @@ import type { BoardSide, Outing } from '../../world'
 import { boardGlobe, type GlobeParts } from '../globe/boardGlobe'
 import { holdJudgement } from '../pace/FrameTimes'
 import { thrift } from '../stage/thrift'
-import { theWorld } from './theWorld'
+import { freeMaps, theWorld } from './theWorld'
 
 /** A place is kept this long after it was last wanted, so that going again is quick, and then the graphics card has its room back. */
 const KEPT_MS = 120_000
@@ -19,14 +19,18 @@ export function useOuting(boardSide: () => BoardSide | null) {
   const kept = useRef<Kept | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
 
-  const drop = useCallback(() => {
+  const putAway = useCallback(() => {
     clearTimeout(timer.current)
     const old = kept.current
     kept.current = null
-    if (!old) return
-    old.stop.abort(new Error('Nobody is going there any more'))
-    old.outing?.dispose()
+    old?.stop.abort(new Error('Nobody is going there any more'))
+    old?.outing?.dispose()
   }, [])
+  /** Lets go of the place and of its maps at once. */
+  const drop = useCallback(() => {
+    putAway()
+    freeMaps()
+  }, [putAway])
 
   /** The place, as soon as it can be drawn. It is not made twice for the same level and the same globe. */
   const get = useCallback((id: string): Promise<Outing> => {
@@ -39,7 +43,7 @@ export function useOuting(boardSide: () => BoardSide | null) {
       if (!outing.awake()) await (await theWorld(gl, maps)).wake(outing, { board, signal: now.stop.signal })
       return outing
     })
-    drop()
+    putAway()
     const stop = new AbortController()
     const { signal } = stop
     thrift.busy = true
@@ -59,16 +63,13 @@ export function useOuting(boardSide: () => BoardSide | null) {
     kept.current = mine
     made.catch(() => { if (kept.current === mine) kept.current = null }) // whoever asks next tries again
     return made
-  }, [gl, maps, level, boardSide, drop])
+  }, [gl, maps, level, boardSide, putAway])
 
   /** Nobody is there or on the way. */
   const leave = useCallback(() => {
     clearTimeout(timer.current)
-    timer.current = setTimeout(() => {
-      drop()
-      void theWorld(gl, maps).then(world => world.maps.trim(0), () => {})
-    }, KEPT_MS)
-  }, [drop, gl, maps])
+    timer.current = setTimeout(drop, KEPT_MS)
+  }, [drop])
 
   useEffect(() => drop, [drop])
   /** Whether it has been made already, so that there is hardly anything to wait for. */
