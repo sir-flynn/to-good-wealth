@@ -130,7 +130,7 @@ export function streetEnds(plan: Plan, here: (from: Rank) => boolean): { at: Spo
     const [[x, z], [u, v]] = [line[0], line[1]]
     if (built.some((other) => other !== street && fromLine(other.line, x, z) < other.wide / 2 + 2.4)) return []
     if (corners.some((edge) => inside(edge, x, z) || fromLine([...edge, edge[0]], x, z) < 1.7) || lines.some((each) => fromLine(each, x, z) < 3)) return []
-    if (plan.shores.some(({ line: shore }) => fromLine([...shore, shore[0]], x, z) < 1.7) || plan.stalls.some(([a, b]) => Math.hypot(a - x, b - z) < 3.4) || Math.hypot(plan.flag[0] - x, plan.flag[1] - z) < 4) return []
+    if (!plan.shores.some(({ line: shore }) => inside(shore, x, z)) || plan.shores.some(({ line: shore }) => fromLine([...shore, shore[0]], x, z) < 1.7) || plan.stalls.some(([a, b]) => Math.hypot(a - x, b - z) < 3.4) || Math.hypot(plan.flag[0] - x, plan.flag[1] - z) < 4) return []
     return [{ at: [x, z] as const, turn: Math.atan2(u - x, v - z) }]
   }))
 }

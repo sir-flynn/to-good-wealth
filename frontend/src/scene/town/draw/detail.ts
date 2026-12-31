@@ -14,5 +14,5 @@ export const NEAR: Record<Level, Detail> = {
   low: { least: 0.9, step: 4, heights: 256, paints: 512, steps: 0 },
   medium: { least: 0.52, step: 3, heights: 512, paints: 512, steps: 1 },
   high: { least: 0.36, step: 2, heights: 512, paints: 1024, steps: 12 },
-  ultra: { least: 0.26, step: 2, heights: 1024, paints: 1024, steps: 23 },
+  ultra: { least: 0.285, step: 2, heights: 1024, paints: 1024, steps: 23 },
 }
