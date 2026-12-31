@@ -5,7 +5,7 @@ import { KIND, coverAddress } from './cover.mjs'
 import { dayIn } from './extracts.mjs'
 import { blankShare, cloudShare, pictureFaults, pinFaults, siteFaults } from './faults.mjs'
 import { blur, smaller } from './fields.mjs'
-import { calm, gradeNear, ground, saltIn } from './grade.mjs'
+import { calm, gradeNear, ground, saltIn, spareLamps } from './grade.mjs'
 import { listFaults, mapsFor, readSites } from './list.mjs'
 import { pictureYear } from './levels.mjs'
 import { HOSTS, bringLarge, get } from './net.mjs'
@@ -139,6 +139,17 @@ it('holds bright sand back from white, in order, and leaves snow and woods alone
   expect(bright[0] / bright[2]).toBeCloseTo(0.8 / 0.45, 5)
   expect(calmed(0.8, 0.82, 0.85)).toEqual([0.8, 0.82, 0.85])
   expect(calmed(0.1, 0.2, 0.05)).toEqual([0.1, 0.2, 0.05])
+})
+
+it('keeps dark between the lamps of a city, and leaves a village its light', () => {
+  const lit = (share) => {
+    const lamp = Float32Array.from({ length: SIZE * SIZE }, (_, i) => ((i * 7919) % 100 < share ? 0.9 : 0))
+    spareLamps(lamp, SIZE)
+    return Math.max(...lamp.subarray(100 * SIZE, 101 * SIZE))
+  }
+  expect(lit(10)).toBeCloseTo(0.9, 5)
+  expect(lit(90)).toBeLessThan(0.5)
+  expect(lit(90)).toBeGreaterThan(0.2)
 })
 
 it('knows a shore the survey shows as standing high for sea, and a pond on a hill for none', () => {

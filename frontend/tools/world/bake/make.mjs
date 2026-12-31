@@ -7,7 +7,7 @@ import { chartedSea } from './drawing.mjs'
 import { pictureFaults } from './faults.mjs'
 import { LIGHT, crisp, greys, picture, reader, smaller } from './fields.mjs'
 import { dotsOn, whereOn } from './gather.mjs'
-import { gradeNear, gradeWide, raiseWoods } from './grade.mjs'
+import { gradeNear, gradeWide, raiseWoods, spareLamps } from './grade.mjs'
 import { LEVELS, SIZE } from './levels.mjs'
 import { sortOut } from './osm.mjs'
 import { reliefOf } from './relief.mjs'
@@ -63,6 +63,7 @@ export async function make(map, { from, up, homes = [], cloudy }) {
       return [x, -y]
     }) })
   }
+  if (level > 2) spareLamps(graded.lamp, size)
   const { land, span, picture: relief } = reliefOf(height, size, step)
   const wide = level === 1 ? size : size / 2
   const pictures = {

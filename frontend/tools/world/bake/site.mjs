@@ -4,6 +4,7 @@ import { packSite } from '../pack.mjs'
 import { withoutHomes } from './closest.mjs'
 import { KIND } from './cover.mjs'
 import { reader } from './fields.mjs'
+import { saltIn } from './grade.mjs'
 import { CROWNS } from './gather.mjs'
 import { SIZE } from './levels.mjs'
 import { heightOf, sortOut } from './osm.mjs'
@@ -37,12 +38,12 @@ export function inside(ring, x, z) {
 
 /** Reads the ground about a place from the nearest of its maps that reaches there. `layers` are { map, height, cover }, nearest first. */
 export function groundAbout(site, layers) {
-  const spots = layers.map(({ map, height, cover }) => ({ map, lie: lieOf(map, { ...site, turn: 0 }), at: reader(height, SIZE, SIZE), cover }))
+  const spots = layers.map(({ map, height, cover }) => ({ map, lie: lieOf(map, { ...site, turn: 0 }), at: reader(height, SIZE, SIZE), salt: saltIn(Float32Array.from(cover, (kind, i) => (kind === KIND.water || (kind === KIND.none && height[i] < 12) ? 1 : 0)), height, SIZE) }))
   const find = (x, z) => {
-    for (const { map: { half }, lie, at, cover } of spots) {
+    for (const { map: { half }, lie, at, salt } of spots) {
       const [right, down] = onMap(lie, x, z)
       if (Math.max(Math.abs(right), Math.abs(down)) > half * 0.98) continue
-      return { at, cover, px: ((right / half + 1) / 2) * SIZE - 0.5, py: ((down / half + 1) / 2) * SIZE - 0.5 }
+      return { at, salt, px: ((right / half + 1) / 2) * SIZE - 0.5, py: ((down / half + 1) / 2) * SIZE - 0.5 }
     }
     throw new Error(`${site.id} looks beyond its maps`)
   }
@@ -52,9 +53,8 @@ export function groundAbout(site, layers) {
       return at(px, py)
     },
     sea(x, z) {
-      const { at, cover, px, py } = find(x, z)
-      const kind = cover[Math.round(Math.max(0, py)) * SIZE + Math.round(Math.max(0, px))]
-      return (kind === KIND.water || kind === KIND.none) && at(px, py) < 2.5
+      const { salt, px, py } = find(x, z)
+      return salt[Math.round(Math.max(0, py)) * SIZE + Math.round(Math.max(0, px))] > 0.5
     },
   }
 }
