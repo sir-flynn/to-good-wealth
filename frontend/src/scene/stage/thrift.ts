@@ -4,6 +4,8 @@ import { create } from 'zustand'
 export const thrift = {
   /** Whether the sea takes a new reflection. */
   reflection: true,
+  /** Whether the graphics card has something to make ready, for which a board at rest can wait a little between pictures. */
+  busy: false,
 }
 
 interface Dots {

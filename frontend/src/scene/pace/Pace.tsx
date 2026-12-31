@@ -3,6 +3,7 @@ import { type RefObject, useEffect, useMemo } from 'react'
 import { tellJudges } from './FrameTimes'
 import { isMoving, keepMoving } from './leases'
 import { Pacer } from './Pacer'
+import { thrift } from '../stage/thrift'
 import { useCameraMoving } from './useCameraMoving'
 
 const PASSIVE = { capture: true, passive: true }
@@ -60,7 +61,7 @@ export function Pace({ held }: { held: RefObject<boolean> }) {
       request = requestAnimationFrame(refresh)
       if (document.hidden) return
       if (held.current) return pacer.held()
-      const drawing = pacer.tick(now, isMoving())
+      const drawing = pacer.tick(now, isMoving(), thrift.busy)
       if (!drawing) return
       const { advance, clock } = store.getState()
       tellJudges(drawing.measured)
