@@ -56,6 +56,7 @@ func (g *Game) holdStake(p *Player, pos int) {
 		ID: stakeID(pos), Kind: kindHotel, Class: kindHotel, Name: space.Label, Price: space.Price, Worth: space.Income * paydaysOfWorth,
 		Cashflow: space.Income, Qty: 1, PlaceID: space.Place.ID, Space: at(pos),
 	})
+	g.settleIn(p, p.holding(stakeID(pos)), standsHere)
 	p.refresh()
 }
 

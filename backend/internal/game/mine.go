@@ -11,11 +11,11 @@ func (g *Game) Mine(playerID string) *Mine {
 	if p == nil {
 		return nil
 	}
-	mine := Mine{Evidence: maps.Clone(p.mine.Evidence), Hidden: g.hiddenOf(p), Arrival: p.mine.Arrival, Letters: p.letterbox.changes, Sleeping: g.sleepingOf(p)}
+	mine := Mine{Evidence: maps.Clone(p.mine.Evidence), Hidden: g.hiddenOf(p), Arrival: p.mine.Arrival, Letters: p.letterbox.changes, Sleeping: g.sleepingOf(p), Backing: g.backingOf(p)}
 	if p.Missed != nil {
 		mine.Reasons = slices.Clone(p.Missed.reasons)
 	}
-	if len(mine.Evidence) == 0 && mine.Hidden == nil && mine.Arrival == "" && mine.Letters == 0 && len(mine.Reasons) == 0 && mine.Sleeping == nil {
+	if len(mine.Evidence) == 0 && mine.Hidden == nil && mine.Arrival == "" && mine.Letters == 0 && len(mine.Reasons) == 0 && mine.Sleeping == nil && mine.Backing == nil {
 		return nil
 	}
 	return &mine

@@ -39,7 +39,7 @@ func (g *Game) BotAction(id string) Action {
 	}
 	switch g.state.Phase {
 	case phaseRoll:
-		for _, decide := range []func(*Player) (Action, bool){g.botCourt, g.botGifts, g.botReserve, g.botWorks, botTax, botVAT} {
+		for _, decide := range []func(*Player) (Action, bool){g.botCourt, g.botGifts, g.botReserve, g.botPart, g.botWorks, botTax, botVAT} {
 			if a, ok := decide(p); ok {
 				return a
 			}
@@ -80,6 +80,9 @@ func (g *Game) BotAction(id string) Action {
 			return Action{Type: "choose", Size: sizeBig}
 		}
 		return Action{Type: "choose", Size: sizeSmall}
+	}
+	if g.state.Card.Kind == kindBacking {
+		return g.botBacking(p)
 	}
 	if g.state.Card.Kind == kindLast {
 		return Action{Type: "lastChoice", Option: slices.Index(lastChoices, botLasts[p.Style])}

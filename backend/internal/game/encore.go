@@ -83,6 +83,7 @@ func (g *Game) startEncore() {
 	g.after.saved = &savedResult{s.WinnerID, s.Winner, s.Closing}
 	yes := s.Result.CarryOn.Yes
 	s.Result.CarryOn, s.Result.Watching = nil, nil
+	s.Quarters = nil
 	s.Encore, s.Closing, s.Scores, s.WinnerID, s.Winner = &Encore{}, nil, []Score{}, "", nil
 	for _, p := range g.people() {
 		p.Resting = !slices.Contains(yes, p.ID)

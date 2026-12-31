@@ -42,6 +42,8 @@ func (g *Game) takeStock(playerID string) {
 	g.countCall()
 	g.countDown()
 	g.seeComebacks()
+	g.countQuarters()
+	g.priceParts()
 	g.keepScore()
 }
 
@@ -63,6 +65,9 @@ func (g *Game) apply(playerID string, a Action) error {
 	if !g.inPlay() {
 		return refuse("the game is not running")
 	}
+	if g.lastQuestion() && a.Type != "backQuarter" && a.Type != "done" { // or whoever still has the turn could change what the others chose by
+		return refuse("the last turn is over. All that is left is where your last money stands")
+	}
 	if a.Type == "invest" || a.Type == "divest" { // nor do these, but they need a game
 		return g.trade(p, a)
 	}
@@ -75,7 +80,7 @@ func (g *Game) apply(playerID string, a Action) error {
 	case "choose":
 		return g.choose(p, a.Size)
 	case "buy":
-		return g.buy(p, a.Qty)
+		return g.buy(p, a.Qty, a.Option)
 	case "sell":
 		return g.sell(p, a.HoldingID, a.Qty)
 	case "borrow":
@@ -140,6 +145,10 @@ func (g *Game) apply(playerID string, a Action) error {
 		return g.bet(p, a.Option, a.Qty, a.Amount)
 	case "callTime":
 		return g.callTime(p)
+	case "buildPart":
+		return g.buildPart(p, a.Ref)
+	case "backQuarter":
+		return g.backQuarter(p, a.Option)
 	case "lastChoice":
 		return g.lastChoice(p, a.Option)
 	case "done":
@@ -236,8 +245,11 @@ func (g *Game) done(p *Player) error {
 	if g.state.Phase != phaseCard {
 		return refuse("there is nothing to finish yet")
 	}
-	if g.state.Card.Kind == kindLast {
+	switch g.state.Card.Kind {
+	case kindLast:
 		return g.lastChoice(p, 0)
+	case kindBacking:
+		return g.keepSilent(p)
 	}
 	g.walkAway(p)
 	if p.ID == g.state.TurnID && g.state.Card.asks() {
@@ -260,7 +272,14 @@ func (g *Game) done(p *Player) error {
 
 func (g *Game) stopWaitingFor(id string) {
 	s := &g.state
+	last := g.lastQuestion()
 	s.Waiting = slices.DeleteFunc(s.Waiting, func(w string) bool { return w == id })
+	if last { // there is no turn after it, and nothing else to ask
+		if len(s.Waiting) == 0 {
+			g.finish()
+		}
+		return
+	}
 	if len(s.Waiting) == 0 && !g.landAfterRow(g.player(s.TurnID)) && !g.askForReturn(g.player(s.TurnID)) && !g.askAboutVAT(g.player(s.TurnID)) && !g.askLast() {
 		g.endTurn()
 	}

@@ -98,6 +98,9 @@ type library struct {
 	hobbies     []hobby
 	sleeping    sleepingContent
 	dreamLives  []dreamLife
+	quarters    []string
+	landmarks   []landmarkContent
+	backing     moment
 }
 
 // content is shared by every game and must never be modified.
@@ -145,6 +148,9 @@ var content = sync.OnceValue(func() *library {
 		hobbies:     mustRead[[]hobby]("hobbies"),
 		sleeping:    mustRead[sleepingContent]("sleeping"),
 		dreamLives:  mustRead[[]dreamLife]("dream_life"),
+		quarters:    mustRead[[]string]("quarters"),
+		landmarks:   mustRead[[]landmarkContent]("landmarks"),
+		backing:     mustRead[moment]("backing"),
 	}
 })
 

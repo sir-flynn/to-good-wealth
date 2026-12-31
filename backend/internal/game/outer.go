@@ -58,7 +58,7 @@ func (g *Game) landOuter(p *Player, paid int) {
 
 func (g *Game) visit(p *Player, space *Space) {
 	g.show(p, Card{
-		Kind: kindVisit, Title: space.Label, Body: outingBody(*space.Place), Place: space.Place, Cost: space.Price,
+		Kind: kindVisit, Title: space.Label, Body: outingBody(*space.Place), Place: space.Place, Cost: g.visitCost(space.Price),
 	})
 }
 

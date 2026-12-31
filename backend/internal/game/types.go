@@ -63,8 +63,9 @@ type Holding struct {
 	Class    string `json:"class"`
 	Name     string `json:"name"`
 	Price    int    `json:"price"`
-	Worth    int    `json:"worth,omitempty"` // what buyers base their offers on; for a listed company, or any shares in The Good Life, today's share price
-	Paid     int    `json:"paid,omitempty"`  // for shares brought from The Grind: what they cost in all, since their price is now that of the day they came
+	Worth    int    `json:"worth,omitempty"`   // what buyers base their offers on; for a listed company, or any shares in The Good Life, today's share price
+	Quarter  int    `json:"quarter,omitempty"` // where it stands, 1 to 4, in The Good Life. Shares stand nowhere
+	Paid     int    `json:"paid,omitempty"`    // for shares brought from The Grind: what they cost in all, since their price is now that of the day they came
 	Mortgage int    `json:"mortgage"`
 	Cashflow int    `json:"cashflow"`
 	Qty      int    `json:"qty"`
@@ -336,6 +337,9 @@ type Player struct {
 	VAT  *VAT `json:"vat,omitempty"` // in The Grind, while they own a business that trades
 	till till // and what the engine keeps back about it
 
+	Building *Building `json:"building,omitempty"` // in The Good Life, what the next part of a landmark would take
+	backing  backing   // where their last money stands, for their eyes only
+
 	jobs       jobs     // what they have done up, and who it touched
 	kindness   kindness // what they have sent and kept
 	lastNews   int      // what the last news of a business that could move up was. See newsFor
@@ -412,6 +416,22 @@ type Mine struct {
 	Sleeping *Sleeping         `json:"sleeping,omitempty"`
 	Reasons  []CashMove        `json:"reasons,omitempty"` // why their cash changed while they were away, biggest first, once they are back
 	Letters  int               `json:"letters,omitempty"` // goes up whenever their letters from the Ministry change. The letters are sent when asked for
+	Backing  *Backing          `json:"backing,omitempty"` // their last money, from the moment they are asked about it until the quarters open
+}
+
+// Backing is what somebody's last money comes to and, once they have chosen, which quarter it stands behind.
+type Backing struct {
+	Amount   int `json:"amount"`
+	Strength int `json:"strength"` // what it counts as, beside what their things in one quarter pay each payday
+	Quarter  int `json:"quarter,omitempty"`
+}
+
+// Building is what a player's next part of a landmark would take today.
+type Building struct {
+	Cost   int `json:"cost"`
+	Bought int `json:"bought"`
+	Most   int `json:"most"`           // that anybody may have
+	From   int `json:"from,omitempty"` // the first round in which they may buy again, while they have to wait
 }
 
 // Sleeping is a month that somebody could not pay for, and what they did about it. The table sees none of this. Going home is the action
@@ -839,7 +859,9 @@ type Card struct {
 	Craze *CrazeCard `json:"craze,omitempty"`
 	Saved int        `json:"saved,omitempty"` // what the legacy took off this bill, which Cost already leaves out, or off a letter that was put right
 
-	Sayso  bool        `json:"sayso,omitempty"`  // the figures are only the seller's word
+	Sayso    bool  `json:"sayso,omitempty"`    // the figures are only the seller's word
+	Quarters []int `json:"quarters,omitempty"` // on a big deal: the one it would stand in, and the next one round. "buy" says which with its option, 0 or 1
+
 	Snag   string      `json:"snag,omitempty"`   // what was wrong with it, sent only once it is bought
 	Repair *Mending    `json:"repair,omitempty"` // of what HoldingID names
 	Ways   []Way       `json:"ways,omitempty"`   // for a business that could grow
@@ -1299,6 +1321,10 @@ type Worth struct {
 	NameFrom int   `json:"nameFrom"` // the reputation from which a name brings anything
 	NameStep int   `json:"nameStep"`
 	Name     int   `json:"name"` // for each full step above that
+
+	Quarter  int `json:"quarter"`  // for each one somebody runs at the final count
+	Part     int `json:"part"`     // of a landmark
+	MoneyPer int `json:"moneyPer"` // how much of somebody's last money counts as one pound of what their things pay each payday
 }
 
 // Closing is the last lap: the round in which it was called is finished, and then everybody has one more turn. Reaching the flag begins it,
@@ -1339,6 +1365,50 @@ type Score struct {
 
 	Pays   int `json:"pays,omitempty"`   // what those pay each payday, for how far it is to the next rung
 	Coming int `json:"coming,omitempty"` // and what work that has been paid for will add. The final count takes it as done
+
+	Quarters int `json:"quarters,omitempty"` // for those they run, at the final count only
+	InHand   int `json:"inHand,omitempty"`   // what those would bring today. It is never in the total
+}
+
+// Quarter is a fourth of the outer ring. Whoever's things there pay the most runs it.
+type Quarter struct {
+	ID        int        `json:"id"` // 1 to 4
+	Name      string     `json:"name"`
+	RunnerID  string     `json:"runnerId,omitempty"` // nobody, where the first two are level or nothing there pays
+	Strengths []Strength `json:"strengths"`          // strongest first, and only those above nought
+}
+
+// Strength is what somebody's things in one quarter pay each payday. Pages say it in those words.
+type Strength struct {
+	PlayerID string `json:"playerId"`
+	Pays     int    `json:"pays"`            // with their money, once the quarter has been opened
+	Money    int    `json:"money,omitempty"` // the part of that which their last money added
+}
+
+// Opened is a quarter as the final count opened it.
+type Opened struct {
+	ID        int        `json:"id"`
+	WasID     string     `json:"wasId,omitempty"` // who ran it until then
+	RunnerID  string     `json:"runnerId,omitempty"`
+	Strengths []Strength `json:"strengths"`
+	Order     []string   `json:"order"` // everybody after this one, best first
+}
+
+// Landmark is something the whole table can build. It keeps the names of those who paid, since players leave.
+type Landmark struct {
+	ID    string `json:"id"` // ferry, tram, lookout or workshop
+	Name  string `json:"name"`
+	Does  string `json:"does"` // for everybody, once it is finished
+	Parts []Part `json:"parts"`
+	Of    int    `json:"of"`
+	Open  bool   `json:"open,omitempty"` // parts of it are for sale
+	Done  int    `json:"done,omitempty"` // the turn on which it was finished
+}
+
+type Part struct {
+	PlayerID string `json:"playerId"`
+	Name     string `json:"name"`
+	Colour   string `json:"colour"`
 }
 
 // Placing is where somebody finished, and the source of points that did most for them, by its name in Score.
@@ -1367,7 +1437,8 @@ type Result struct {
 	Places    []Placing  `json:"places"`  // in the order of Scores
 	Before    []string   `json:"before"`  // the order before any secret came out, best first
 	Loose     []LooseEnd `json:"loose"`
-	Epilogues []Epilogue `json:"epilogues"` // in the order of the seats, then whoever had left
+	Epilogues []Epilogue `json:"epilogues"`          // in the order of the seats, then whoever had left
+	Quarters  []Opened   `json:"quarters,omitempty"` // in the order they opened, before any secret came out
 	CarryOn   *Vote      `json:"carryOn,omitempty"`
 	Watching  []string   `json:"watching,omitempty"` // whoever is still being shown the end, which nothing new starts without
 }
@@ -1463,6 +1534,9 @@ type State struct {
 	Scores    []Score    `json:"scores"`  // best first, from the first turn on
 	Legacy    *Legacy    `json:"legacy"`  // nil unless somebody has changed the rules
 	World     *World     `json:"world"`   // nil until the first dream, or some rounds after the first of them left The Grind
+
+	Quarters  []Quarter  `json:"quarters,omitempty"`  // all four, while the game is on
+	Landmarks []Landmark `json:"landmarks,omitempty"` // all four, in the order they come up for sale
 
 	Row *Row `json:"row,omitempty"` // the contract that is open, or the trouble that came of it
 
@@ -1592,6 +1666,6 @@ type Action struct {
 	Price     int    `json:"price"` // of a share, as the player saw it when they traded
 	Held      int    `json:"held"`  // shares they had in that company then
 	Option    int    `json:"option"`
-	Ref       string `json:"ref"` // grounds, a case, a gift, a place, an ornament or a row
+	Ref       string `json:"ref"` // grounds, a case, a gift, a place, an ornament, a row or a landmark
 	ToID      string `json:"toId"`
 }

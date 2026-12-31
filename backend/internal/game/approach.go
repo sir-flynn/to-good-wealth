@@ -140,7 +140,7 @@ func (g *Game) check(p *Player) error {
 		return refuse("you do not have enough cash for a check")
 	}
 	if card.Sayso {
-		if card.Approach.Fee == 0 {
+		if card.Approach.Fee == 0 && !g.finished(landmarkLookout) { // or an eye for it would be spent on what is free for everybody
 			p.use(learntEye)
 		}
 		p.pay(-card.Approach.Fee, "Survey, "+card.Title)

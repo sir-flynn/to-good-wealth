@@ -57,6 +57,8 @@ func (g *Game) offerBigDeal(p *Player) {
 	if p.knows(learntEye) {
 		card.Approach.Fee = 0
 	}
+	card.Approach.Fee = g.surveyFee(card.Approach.Fee)
+	card.Quarters = g.quartersFrom(p)
 	g.alreadySurveyed(p, &card)
 	g.show(p, card)
 }

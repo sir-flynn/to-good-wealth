@@ -28,7 +28,7 @@ func (g *Game) botWorks(p *Player) (Action, bool) {
 		if way.Cost > g.botSpare(p) || g.putsOffDream(p, way.Cost) {
 			continue
 		}
-		wait := worksPaydays
+		wait := g.worksTime()
 		if h.Kind == kindBusiness {
 			wait = 0
 		} else if h.Works != nil {

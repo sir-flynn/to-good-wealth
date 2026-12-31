@@ -12,7 +12,7 @@ func (g *Game) startWorks(p *Player, h *Holding, way Way, cheap bool) {
 		p.Builder = false
 		h.spentOn(way.Cost)
 	}
-	h.Works = &Works{Level: level, Cheap: cheap, Started: g.state.TurnNo, Left: worksPaydays, paid: way.Cost, adds: way.Adds, risk: way.Risk}
+	h.Works = &Works{Level: level, Cheap: cheap, Started: g.state.TurnNo, Left: g.worksTime(), paid: way.Cost, adds: way.Adds, risk: way.Risk}
 	if h.Works.Level > h.Level {
 		g.crewWorked(p, way.Cost)
 	}

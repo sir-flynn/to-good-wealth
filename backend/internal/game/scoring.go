@@ -7,9 +7,11 @@ import (
 )
 
 const (
-	freedomPoints  = 10
-	dreamPoints    = 20 // for any dream. With 30 a short game was over on the day of the first one, and the second was too far behind to answer it
-	landmarkPoints = 5  // for each part of something built for everybody. The Plain Bill is one
+	freedomPoints = 10
+	dreamPoints   = 20 // for any dream. With 30 a short game was over on the day of the first one, and the second was too far behind to answer it
+	legacyPoints  = 5  // for the Plain Bill
+	partPoints    = 5  // for each part of a landmark
+	quarterPoints = 10 // for each quarter somebody runs, at the final count
 
 	nameStep      = 10 // of reputation above what everybody starts with, for each step of points
 	namePoints    = 5
@@ -49,9 +51,11 @@ func (p *Player) score(g *Game) Score {
 		s.Reputation, s.Style = pointsForName(p.Fame.Reputation), p.Fame.Name
 	}
 	if l := g.state.Legacy; l != nil && l.ByID == p.ID {
-		s.Landmarks = landmarkPoints
+		s.Landmarks = legacyPoints
 	}
-	s.Total = max(0, s.Freedom+s.Dream+s.Empire+s.Reputation+s.Landmarks+s.Comebacks)
+	s.Landmarks += g.partsOf(p.ID) * partPoints
+	s.Quarters, s.InHand = g.quartersWon(p)*quarterPoints, g.inHand(p)
+	s.Total = max(0, s.Freedom+s.Dream+s.Empire+s.Reputation+s.Landmarks+s.Comebacks+s.Quarters) // never what is in hand
 	return s
 }
 
@@ -72,7 +76,7 @@ func (p *Player) empire() int {
 
 // worth is what brings points, for the pages to tell.
 func worth() Worth {
-	return Worth{Freedom: freedomPoints, Rungs: rungs, Rung: rungPoints, NameFrom: startReputation, NameStep: nameStep, Name: namePoints}
+	return Worth{Freedom: freedomPoints, Rungs: rungs, Rung: rungPoints, NameFrom: startReputation, NameStep: nameStep, Name: namePoints, Quarter: quarterPoints, Part: partPoints, MoneyPer: moneyPer}
 }
 
 // rungsAt is how many rungs somebody whose empire pays this much stands on.
@@ -148,6 +152,7 @@ var parts = []part{
 	{"lasting", func(s Score) int { return s.Landmarks }},
 	{"comebacks", func(s Score) int { return s.Comebacks }},
 	{"reputation", func(s Score) int { return s.Reputation }},
+	{"quarters", func(s Score) int { return s.Quarters }},
 }
 
 // decided is what settled the game between the first two: the part that put the winner furthest ahead, or whatever broke a tie.

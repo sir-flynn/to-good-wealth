@@ -54,6 +54,9 @@ const (
 	saysRowPapers     = "row-papers"     // the headline
 	saysRowCame       = "row-came"       // it happened
 	saysRowPassed     = "row-passed"     // or it did not
+	saysQuarterTaken  = "quarter-taken"  // Ref is the quarter, OtherID whoever ran it until now
+	saysPartBought    = "part-bought"    // Ref is the landmark, Amount the price
+	saysLandmarkDone  = "landmark-done"  // Ref; by whoever paid for the last part
 	saysCameHome      = "came-home"      // or is counted as living here after all; Amount is the tax they owe for it
 )
 
@@ -71,6 +74,7 @@ var shots = map[string]int{
 	saysClosed: shotAll, saysFreshStart: shotAll, saysStakeBought: shotAll, saysHarmed: shotAll, saysSuitServed: shotAll, saysSuitHeard: shotAll,
 	saysDreamReserved: shotAll, saysDreamBought: shotAll, saysCasinoArrived: shotAll, saysLastDay: shotAll,
 	saysCarried: shotNone, saysStayed: shotNone, saysNameChanged: shotNone, saysSharesEnded: shotNone,
+	saysQuarterTaken: shotNone, saysPartBought: shotNone, saysLandmarkDone: shotNone,
 	saysRowOpened: shotNone, saysRowSigned: shotNone, saysRowPassed: shotNone,
 }
 

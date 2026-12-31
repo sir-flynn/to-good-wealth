@@ -48,6 +48,7 @@ func (g *Game) crossOver(p *Player) {
 	}
 	p.dropLoan(homeLoanID) // the years at the gate paid it off
 	p.Ring, p.Pos, p.EscapedTurn = ringOuter, 0, g.state.TurnNo
+	g.settleCarried(p)
 	p.refresh()
 	first := p.OuterIncome
 	p.pay(first, "First payday in The Good Life")

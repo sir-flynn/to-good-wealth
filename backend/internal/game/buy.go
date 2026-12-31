@@ -2,8 +2,8 @@ package game
 
 import "slices"
 
-// buy accepts the card on the table, whatever kind of yes it is asking for.
-func (g *Game) buy(p *Player, qty int) error {
+// buy accepts the card on the table, whatever kind of yes it is asking for. Option is where a big deal is to stand, and nothing to any other card.
+func (g *Game) buy(p *Player, qty, option int) error {
 	card := g.state.Card
 	switch {
 	case g.state.Phase != phaseCard:
@@ -23,6 +23,9 @@ func (g *Game) buy(p *Player, qty int) error {
 	if err := g.mayAccept(p, card, qty); err != nil {
 		return err
 	}
+	if card.Sayso && option != standsHere && option != standsNext {
+		return refuse("it can stand in this quarter or the next one round")
+	}
 	if card.Reserve > 0 {
 		g.reserve(p, card)
 		return nil
@@ -33,7 +36,7 @@ func (g *Game) buy(p *Player, qty int) error {
 	defer g.spendDays(p, card.Days)
 	switch card.Kind {
 	case kindProperty, kindBusiness:
-		g.buyAsset(p, card)
+		g.buyAsset(p, card, option)
 	case kindSplurge, kindVisit:
 		g.goOut(p, card)
 	case kindGiving:

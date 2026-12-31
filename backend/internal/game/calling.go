@@ -21,7 +21,7 @@ func (g *Game) callTime(p *Player) error {
 	case p.Bot:
 		return refuse("only people can call time")
 	case s.Closing != nil && s.Closing.Skip:
-		g.finish()
+		g.endGame()
 		return nil
 	case g.closing():
 		return refuse("the end is already settled")

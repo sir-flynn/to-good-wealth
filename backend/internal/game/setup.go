@@ -14,6 +14,7 @@ func (g *Game) openLobby() {
 	s.Closing, s.Scores = nil, []Score{}
 	s.Legacy, s.World, g.craze = nil, nil, crazeSecret{}
 	g.clearRows()
+	s.Quarters, s.Landmarks = nil, nil
 	s.Race.Round, s.Race.Second, g.seconds, g.firstOut, g.dreamt = 0, false, 0, 0, false
 	g.plant()
 	s.Waiting, s.Log = []string{}, []LogEntry{}
@@ -64,6 +65,8 @@ func (g *Game) Start(by string) error {
 		g.state.Players[i], g.state.Players[j] = g.state.Players[j], g.state.Players[i]
 	})
 	g.dealStreets()
+	g.layQuarters()
+	g.drawLandmarks()
 	for _, p := range g.state.Players {
 		p.Ready = false // it has done its work
 		p.takeJob(g.decks.professions.draw())

@@ -40,6 +40,9 @@ func checkInvariants(t *testing.T, g *Game) {
 	checkCasino(t, g)
 	checkEnding(t, g)
 	checkRows(t, g)
+	checkQuarters(t, g)
+	checkLandmarks(t, g)
+	checkBacking(t, g)
 	if (s.Phase == phaseCard) != (len(s.Waiting) > 0) || (s.Phase == phaseCard && s.Card == nil) {
 		t.Fatalf("phase %s with card %v and waiting %v", s.Phase, s.Card, s.Waiting)
 	}
@@ -165,7 +168,7 @@ func randomAction(rng *rand.Rand, g *Game, id string) Action {
 	numbers := []int{0, 1, 2, 3, 5, 10, 1_000, 2_000, 10_000, -1, -1_000, 1<<63 - 1, -1 << 63}
 	number := func() int { return numbers[rng.IntN(len(numbers))] }
 	a := Action{
-		Type: pick("roll", "choose", "buy", "sell", "borrow", "repay", "invest", "divest", "insure", "settle", "haggle", "check", "fix", "remortgage", "pension", "checkout", "giveUp", "goHome", "fly", "fly", "marry", "part", "answer", "done", "steal", "improve", "quickSale", "plead", "sue", "sue", "forgive", "gift", "quickSale", "vote", "carryOn", "bet", "lastChoice", "stopHere", "watched", "buyDream", "setAside", "sendReturn", "registerVat", "tellMinistry", "comeHome"),
+		Type: pick("roll", "choose", "buy", "sell", "borrow", "repay", "invest", "divest", "insure", "settle", "haggle", "check", "fix", "remortgage", "pension", "checkout", "giveUp", "goHome", "fly", "fly", "marry", "part", "answer", "done", "steal", "improve", "quickSale", "plead", "sue", "sue", "forgive", "gift", "quickSale", "vote", "carryOn", "bet", "lastChoice", "stopHere", "watched", "buyDream", "setAside", "sendReturn", "registerVat", "tellMinistry", "comeHome", "buildPart", "buildPart", "backQuarter"),
 		Dice: rng.IntN(5), Size: pick(sizeSmall, sizeBig, ""), Qty: number(), Amount: number(), Owed: number(),
 		Option: rng.IntN(6) - 1, LoanID: pick(bankLoanID, dearLoanID, taxLoanID, "car", "card", "yacht"),
 	}
@@ -187,6 +190,12 @@ func randomAction(rng *rand.Rand, g *Game, id string) Action {
 	}
 	if rng.IntN(400) == 0 { // or most games would end early
 		a.Type = "callTime"
+	}
+	if a.Type == "buildPart" {
+		a.Ref = pick(landmarkFerry, landmarkTram, landmarkLookout, landmarkWorkshop, "castle")
+	}
+	if g.lastQuestion() && rng.IntN(2) == 0 {
+		a.Type = pick("backQuarter", "done")
 	}
 	if a.Type == "fly" {
 		a.Option = rng.IntN(outerSize+4) - 2

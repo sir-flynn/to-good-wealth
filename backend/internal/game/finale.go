@@ -20,6 +20,7 @@ func (g *Game) finish() {
 	g.letOutTheFree()
 	g.finishPaidWorks()
 	loose := g.hearSuits()
+	opened := g.openTheQuarters()
 	before := g.standings()
 	loose = append(loose, g.tellSecrets(before)...)
 	for _, p := range s.Players {
@@ -29,7 +30,7 @@ func (g *Game) finish() {
 	}
 	order := g.standings()
 	s.Scores = []Score{}
-	r := &Result{WinnerIDs: []string{}, Decided: decided(order), Places: placings(order), Before: orderOf(before), Loose: loose, Epilogues: g.epilogues(), Watching: g.present()}
+	r := &Result{WinnerIDs: []string{}, Decided: decided(order), Places: placings(order), Before: orderOf(before), Loose: loose, Epilogues: g.epilogues(), Quarters: opened, Watching: g.present()}
 	var names []string
 	for _, at := range order {
 		s.Scores = append(s.Scores, at.Score)

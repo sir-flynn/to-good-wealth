@@ -73,7 +73,7 @@ func (g *Game) repair(p *Player) bool {
 	pays := h.fullPay()
 	g.show(p, Card{
 		Kind: kindRepair, Title: r.Title, Body: v.Body, About: h.Name, HoldingID: h.ID,
-		Repair: &Mending{Answers: r.Answers, Costs: []int{tens(pays * mendCausePercent / 100), tens(pays * mendShowsPercent / 100), 0}},
+		Repair: &Mending{Answers: r.Answers, Costs: []int{g.mendCost(tens(pays * mendCausePercent / 100)), g.mendCost(tens(pays * mendShowsPercent / 100)), 0}},
 	})
 	return true
 }

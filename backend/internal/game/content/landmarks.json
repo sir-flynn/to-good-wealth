@@ -1,0 +1,22 @@
+[
+  {
+    "id": "ferry",
+    "name": "The Ferry",
+    "does": "Visiting a place costs half."
+  },
+  {
+    "id": "tram",
+    "name": "The Tram",
+    "does": "Builders get there sooner, so what you do up is finished at your next payday."
+  },
+  {
+    "id": "lookout",
+    "name": "The Lookout",
+    "does": "Looking into a big deal is free."
+  },
+  {
+    "id": "workshop",
+    "name": "The Workshop",
+    "does": "Putting right what is damaged or run down costs half."
+  }
+]

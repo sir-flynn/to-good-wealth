@@ -40,7 +40,7 @@ func (g *Game) lending() bool { return g.state.Closing == nil || g.state.Encore 
 // countDown works out whether the only person left may go straight to the end.
 func (g *Game) countDown() {
 	c := g.state.Closing
-	if c == nil || !g.inPlay() {
+	if c == nil || !g.inPlay() || c.Left <= 0 {
 		return
 	}
 	c.Skip = len(g.people()) == 1 && slices.ContainsFunc(g.after.leavers, func(l leaver) bool { return !l.bot })
@@ -54,7 +54,7 @@ func (g *Game) closeRound() bool {
 	}
 	c.Left--
 	if c.Left <= 0 {
-		g.finish()
+		g.endGame()
 		return true
 	}
 	if g.lastLap() {
@@ -62,4 +62,22 @@ func (g *Game) closeRound() bool {
 		g.log("", "This is the last round. Everybody has one more turn.")
 	}
 	return false
+}
+
+// endGame is what follows the last turn of all, however it came: the one question that is left, if there is anybody to ask, and then the
+// final count.
+func (g *Game) endGame() {
+	s := &g.state
+	s.Closing.Left, s.Closing.Skip = 0, false
+	if g.player(s.TurnID) == nil { // whoever had the last turn has left, and every page looks for them
+		s.TurnID = s.Players[0].ID
+	}
+	if !g.askBacking() {
+		g.finish()
+	}
+}
+
+// lastQuestion reports whether everybody is being asked where their last money stands. Nothing else may happen until they have answered.
+func (g *Game) lastQuestion() bool {
+	return g.state.Phase == phaseCard && g.state.Card != nil && g.state.Card.Kind == kindBacking
 }

@@ -97,7 +97,7 @@ func (g *Game) waysFor(p *Player, h *Holding) []Way {
 	case h.Works != nil:
 		return []Way{{Cost: h.Works.Cost, Adds: h.Works.adds}}
 	case h.onlyToPutRight():
-		return h.waysToPutRight()
+		return g.waysToPutRight(h)
 	case h.Kind == kindBusiness:
 		return g.waysToGrow(p, h)
 	}
@@ -109,11 +109,11 @@ func (g *Game) waysFor(p *Player, h *Holding) []Way {
 func (h *Holding) onlyToPutRight() bool { return h.Level >= topLevel || h.Snag != "" }
 
 // waysToPutRight is for something with a snag, or that has been made as good as it can be and then let go.
-func (h *Holding) waysToPutRight() []Way {
+func (g *Game) waysToPutRight(h *Holding) []Way {
 	if h.lost == 0 {
 		return nil
 	}
-	return []Way{{Cost: tens(h.fullPay() * rightCost / 100), Adds: h.lost}}
+	return []Way{{Cost: g.mendCost(tens(h.fullPay() * rightCost / 100)), Adds: h.lost}}
 }
 
 func (g *Game) waysToDoUp(p *Player, h *Holding) []Way {

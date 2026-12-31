@@ -126,7 +126,7 @@ func checkEnding(t *testing.T, g *Game) {
 	t.Helper()
 	s := g.state
 	if c := s.Closing; c != nil && g.inPlay() {
-		if c.Left < 1 || c.Left > c.Total || s.Encore != nil || s.Call != nil {
+		if (c.Left < 1) != g.lastQuestion() || c.Left > c.Total || s.Encore != nil || s.Call != nil {
 			t.Fatalf("impossible last lap: %+v", c)
 		}
 	}

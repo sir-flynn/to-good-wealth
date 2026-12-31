@@ -50,8 +50,9 @@ func (g *Game) buyShares(p *Player, card *Card, qty int) error {
 	return nil
 }
 
-func (g *Game) buyAsset(p *Player, card *Card) {
+func (g *Game) buyAsset(p *Player, card *Card, option int) {
 	id := g.addAsset(p, card)
+	g.settleIn(p, p.holding(id), option)
 	p.followPurchase(card, id, 1, card.Cost)
 	g.revealFloor(card)
 	p.refresh()

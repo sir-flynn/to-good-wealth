@@ -134,6 +134,11 @@ func (g *Game) RemovePlayer(id string) {
 	switch {
 	case len(s.Players) == 0:
 		s.Phase, s.TurnID, s.Card, s.Waiting = phaseOver, "", nil, []string{}
+	case g.lastQuestion():
+		if s.TurnID == id {
+			s.TurnID = s.Players[0].ID // there are no more turns, but every page looks for whoever has it
+		}
+		g.stopWaitingFor(id)
 	case s.TurnID == id:
 		g.handOver(i, i == 0, false) // their round had already begun
 	case s.Phase == phaseCard:
