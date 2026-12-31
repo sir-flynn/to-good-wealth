@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { useBoard } from '../../scene/store'
 import { useCover } from '../../scene/useCover'
 import { useClockNews } from '../closing/useClockNews'
 import { useNewDream } from '../closing/useDreamNews'
@@ -24,6 +25,7 @@ import type { LayoutProps } from './props'
 export function LandscapeLayout({ state, me, moving, open }: LayoutProps) {
   const column = useRef<HTMLDivElement>(null)
   useCover(column, 'right')
+  const wide = useBoard((board) => board.wide)
   const dream = useNewDream(state, me)
   const { legacy } = useLegacyNews(state, me)
   const crowds = useCrowded(state, me)
@@ -39,7 +41,7 @@ export function LandscapeLayout({ state, me, moving, open }: LayoutProps) {
         <TurnButton state={state} myId={me.id} open={open} />
         <Tools open={open} />
       </header>
-      <div className={styles.goal}><RaceLine state={state} me={me} open={open} /><div className={styles.abroad}><WorldLine state={state} open={open} /><RowLine state={state} open={open} /><BayButton /></div></div>
+      <div className={styles.goal}><RaceLine state={state} me={me} open={open} /><div className={`${styles.abroad} ${wide ? styles.looking : ''}`}><WorldLine state={state} open={open} /><RowLine state={state} open={open} /><BayButton /></div></div>
       <div ref={column} className={`${styles.column} ${long ? styles.roomy : news ? styles.news : ''}`}>
         <div className={styles.bar}>
           <MoneyButton state={state} me={me} open={open} />

@@ -103,6 +103,14 @@ describe('while the whole bay is in view', () => {
     for (const Layout of [LaptopLayout, LandscapeLayout]) expect(read(Layout, { state: deal, me })).toContain('A setback')
   })
 
+  it('keeps the way back on a phone held sideways, whatever there is to read beside it', () => {
+    const page = () => renderToStaticMarkup(<LandscapeLayout state={state([me], { phase: 'card', card: card({ kind: 'problem', title: 'A leak' }) })} me={me} moving={false} open={() => {}} />)
+    look(false)
+    expect(page()).not.toMatch(/class="[^"]*looking/)
+    look(true)
+    expect(page()).toMatch(/class="[^"]*looking[^"]*">.*Back to the board.*class="[^"]*roomy/)
+  })
+
   it('says in words alone what the button does', () => {
     for (const [wide, words] of [[false, 'See the whole bay'], [true, 'Back to the board']] as const) {
       look(wide)
