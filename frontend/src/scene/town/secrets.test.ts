@@ -56,6 +56,7 @@ const MADE_UP: Required<Mine> = {
   backing: { amount: 900_000, strength: 90_000, quarter: 1 },
   chose: { id: 'a1b2', score: 71, judged: 14, enough: 10, kinds: [], best: [], worst: [], luck: 'The dice were kind.' },
   reasons: [{ change: -300, why: 'The roof' }],
+  honours: { letter: { title: 'A plain envelope', body: 'Would you be content?', answers: ['Yes', 'No'] }, near: 'People are talking.', reply: 'You said no.' },
 }
 const SNAG = 'The loft belongs to next door.'
 const KINDS = [...Object.keys(MADE_UP), 'sealed', 'snag'] as const

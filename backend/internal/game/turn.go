@@ -68,6 +68,8 @@ func (g *Game) apply(playerID string, a Action) error {
 		return g.watched(p)
 	case "showChoosing":
 		return g.showChoosing(p)
+	case "answerHonour":
+		return g.answerHonour(p, a.Option)
 	}
 	if !g.inPlay() {
 		return refuse("the game is not running")
@@ -228,6 +230,7 @@ func (g *Game) handOver(index int, begun, second bool) {
 			if p.Fame != nil && !p.hasDream() {
 				p.beSeen()
 			}
+			g.hearOfHonours(p)
 			return
 		}
 		g.passOver(p)
@@ -289,7 +292,7 @@ func (g *Game) stopWaitingFor(id string) {
 		}
 		return
 	}
-	if len(s.Waiting) == 0 && !g.landAfterRow(g.player(s.TurnID)) && !g.askForReturn(g.player(s.TurnID)) && !g.askAboutVAT(g.player(s.TurnID)) && !g.askLast() {
+	if len(s.Waiting) == 0 && !g.landAfterRow(g.player(s.TurnID)) && !g.askForReturn(g.player(s.TurnID)) && !g.askAboutVAT(g.player(s.TurnID)) && !g.callOn(g.player(s.TurnID)) && !g.askLast() {
 		g.endTurn()
 	}
 }

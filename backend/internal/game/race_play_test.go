@@ -26,6 +26,7 @@ type raceTable struct {
 	upTo      int             // stop after this many rounds with no flag at all, or 0 to race
 	kinds     map[string]kind // how some of them play, by id
 	noRows    bool            // no country ever offers anybody a contract
+	noHonours bool            // nobody is ever offered a knighthood
 	watch     func(*Game)     // called after every move
 }
 
@@ -86,6 +87,9 @@ type raced struct {
 
 func playRace(rt raceTable) (raced, error) {
 	g := New("RACE", freshDice(rt.seed))
+	if !rt.noHonours {
+		g.GiveHonours(honourDice(rt.seed))
+	}
 	for i := range rt.players {
 		if err := g.AddPlayer(fmt.Sprintf("p%d", i), fmt.Sprintf("Bot %d", i), i > 0); err != nil {
 			return raced{}, err

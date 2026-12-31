@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { GameState, Row, World } from '../../net/protocol'
 import { useBoard } from '../../scene/store'
+import { useCeremony } from '../../scene/honours/room'
 import { useGuide } from '../../scene/town/guide'
 import { card, player, race, score, stamps, state } from '../logic/testState'
 import { BayButton } from '../common/BayButton'
@@ -135,6 +136,16 @@ describe('at a town', () => {
     expect(page).not.toMatch(/Roll the di/)
     at({ at: null, asked: false })
     expect(read(PortraitLayout, { state: turn, me })).toMatch(/See the board.*Roll the di/)
+  })
+
+  it('folds it for a ceremony as well, and says how to have it back', () => {
+    const bea = player({ id: 'bea' })
+    const table = state([me, bea], { phase: 'roll', turnId: 'bea', waiting: [] })
+    const page = () => read(PortraitLayout, { state: table, me })
+    expect(page()).toContain('See the board')
+    Object.assign(useCeremony.getInitialState(), { playerId: 'bea' })
+    expect(page()).toContain('Show the move')
+    Object.assign(useCeremony.getInitialState(), { playerId: null })
   })
 
   it('leaves what they may be reading to somebody who is taken there', () => {

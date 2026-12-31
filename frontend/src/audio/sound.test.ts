@@ -1,8 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
 import spec from '../../../audio/spec.json'
+import recorded from '../../public/audio/manifest.json'
 import { defaultChoices } from '../settings/defaults'
+import { Library } from './library'
 import { draw, PLAYLIST_IDS, tracksOf } from './playlists'
 import { seamless } from './seamless'
+import { STAND_INS } from './standIns'
 import { Variations } from './variations'
 import { Voices } from './voices'
 import { busLevels } from './volumes'
@@ -76,10 +79,36 @@ describe('busLevels', () => {
   })
 })
 
+describe('stand-ins', () => {
+  const files = (...ids: string[]) => Object.fromEntries(ids.map((id) => [id, { type: 'sfx', name: id, files: [`sfx/${id}.mp3`] }]))
+  const library = async (manifest: object) => {
+    vi.stubGlobal('fetch', async () => Response.json(manifest))
+    const made = new Library()
+    await made.ready
+    vi.unstubAllGlobals()
+    return made
+  }
+
+  it('are heard until a cue has files of its own', async () => {
+    const [cue, instead] = Object.entries(STAND_INS)[0]
+    expect((await library(files(instead))).files(cue)).toEqual([`sfx/${instead}.mp3`])
+    expect((await library(files(instead, cue))).files(cue)).toEqual([`sfx/${cue}.mp3`])
+    expect((await library({})).files(cue)).toEqual([])
+    expect((await library(files(instead))).files('card-in')).toEqual([])
+  })
+
+  it('stand in for cues in the spec, and are recorded themselves', () => {
+    for (const [cue, instead] of Object.entries(STAND_INS)) {
+      expect(spec.some(({ id }) => id === cue), cue).toBe(true)
+      expect(Object.keys(recorded), instead).toContain(instead)
+    }
+  })
+})
+
 describe('cue ids', () => {
   const sources = import.meta.glob<string>(['../**/*.{ts,tsx}', '!../**/*.test.ts'], { query: '?raw', import: 'default', eager: true })
   const known = new Set(spec.map((cue) => cue.id))
-  const PREFIXES = '(?:ui|lobby|net|dice|car|board|camera|globe|card|choose|money|buy|sell|loan|bill|visit|dream|setback|timer|win|sting|amb|venture|passport)'
+  const PREFIXES = '(?:ui|lobby|net|dice|car|board|camera|globe|card|choose|money|buy|sell|loan|bill|visit|dream|setback|timer|win|sting|amb|venture|passport|honour)'
 
   it('all exist in the spec', () => {
     const own = Object.entries(sources).filter(([file]) => file.startsWith('./'))

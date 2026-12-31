@@ -1,0 +1,56 @@
+{
+  "answers": ["Accept, as Sir", "Accept, as Dame", "Accept, and use no title", "Decline"],
+  "near": "People are saying good things about you, and some of them are the sort who write letters.",
+  "letters": [
+    {
+      "title": "A letter marked In confidence",
+      "body": "The Cabinet Office writes in strict confidence. Several people who do not usually agree about anything agree about you, and it asks whether you would be content for your name to go forward to the King, for a knighthood. It is the same honour whichever word goes before your name. Please answer in writing. Nothing may be said until the list is published."
+    },
+    {
+      "title": "A very plain envelope",
+      "body": "The Cabinet Office is sorry to trouble you. People have been putting your name forward for some time, and one of them used both sides of the paper. Would you be content for it to go on to the King, for a knighthood? There are no wrong answers, as long as they are in writing. Until the list is published, this is between you, the Cabinet Office and the envelope."
+    },
+    {
+      "title": "Between a menu and a gas bill",
+      "body": "You nearly threw it away. The Cabinet Office would like to put your name forward to the King for a knighthood, for being the person people mention when they are asked who behaved well. First it has to know whether you would be content. If so, the list is published, and then the Palace writes about a cushion, a sword and a biscuit. Please tell nobody before that."
+    },
+    {
+      "title": "Not a bill, for once",
+      "body": "You read it standing up, and then again sitting down. The Cabinet Office asks, in confidence, whether you would be content for your name to go forward to the King, for a knighthood. Nobody told it to, it says, except the forty-one people who did. You may write back yes or no, and either is perfectly good manners. Only you have seen this letter."
+    }
+  ],
+  "accepted": {
+    "titled": "You wrote back that you would be content. The list was published, the Palace sent an invitation, and now you are {name}. The sword was very light, and you kept both ears.",
+    "plain": "You wrote back that you would be content, and that your name will do as it is. The list was published, and the Palace sent an invitation. The honour is yours, and your friends still know what to call you."
+  },
+  "lost": "Your reputation has fallen below 30, and your honour has been taken back. A polite man came for the medal. It does not come again.",
+  "declined": "You wrote back, kindly, on ordinary paper. The Cabinet Office never says who would rather not. You feel oddly tall, for reasons you may keep to yourself.",
+  "caller": {
+    "yes": "Make the donation",
+    "no": "Show him to the door",
+    "silence": "You said nothing at all, for quite some time. He finished his tea and saw himself out.",
+    "lesson": "Honours cannot be bought. Selling them has been a crime in Britain since 1925, and a real one never comes with a price.",
+    "barred": "Nobody who has paid for an honour is offered a real one.",
+    "later": "The pleasant man kept a list after all, with prices. Your name is on it, and so is what you paid to have a word put in.",
+    "callers": [
+      {
+        "title": "A pleasant man to see you",
+        "body": "He admires your carpet, your garden and your good name, in that order. A person like you ought to be a Sir or a Dame, he says, and he could have a word with somebody. All it takes is a donation to a small committee. He would rather not write its name down.",
+        "bought": "He shook your hand twice and left by the side gate. The committee has no telephone.",
+        "turned": "He was not at all offended. He asked whether your neighbours were in."
+      },
+      {
+        "title": "Lunch with a man who knows people",
+        "body": "He knows everybody, though nobody at the next table seems to know him. A title could be arranged by the spring, he says, and it only needs a donation. Cash is kindest. You will not need a receipt, he adds, before you have asked for one.",
+        "bought": "He put the envelope in his hat, and the hat on his head. You also paid for lunch.",
+        "turned": "You split the bill. He had the lobster, and seemed to think that this was the insult."
+      },
+      {
+        "title": "A word in the right ear",
+        "body": "A man with a beautiful umbrella says that these things are decided over dinner, and that he is often at dinner. For a donation he would mention your name. How the last person he helped became a Dame is a delightful story, he says, and you must never repeat it.",
+        "bought": "He tapped the side of his nose with the umbrella, which takes practice.",
+        "turned": "He wished you a very good afternoon. It is still going well."
+      }
+    ]
+  }
+}

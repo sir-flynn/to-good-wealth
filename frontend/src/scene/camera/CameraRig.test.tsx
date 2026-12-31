@@ -3,6 +3,7 @@ import { PerspectiveCamera, Vector3, type WebGLRenderer } from 'three'
 import type { OrbitControls } from 'three-stdlib'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useSettings } from '../../settings/store'
+import { endRoom, useCeremony } from '../honours/room'
 import { live } from '../pieces/live'
 import { pathPose } from '../pieces/travel'
 import { departed, lookAlone, lookAt, lookWide, recentre, useBoard, view } from '../store'
@@ -420,6 +421,19 @@ describe('a piece on its way, in a laptop window', () => {
     loan.lent = false
     await tell(() => director.leave('place'))
     walk()
+    expect(seen()).toBe('piece')
+  })
+
+  it('is not gone along with while somebody is being honoured, who is seen from the usual place', async () => {
+    const { distance } = stand()
+    useCeremony.setState({ playerId: 'bea' })
+    walkFor(1)
+    expect(seen()).toBeNull()
+    expect(stand().distance).toBeCloseTo(distance, 1)
+    endRoom()
+    stop()
+    frame()
+    walkFor(1)
     expect(seen()).toBe('piece')
   })
 

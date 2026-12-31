@@ -114,6 +114,9 @@ func spaceOf(spaces []Space, kind string) int {
 	return slices.IndexFunc(spaces, func(s Space) bool { return s.Kind == kind })
 }
 
+// honourDice are those that only honours are decided by.
+func honourDice(seed uint64) *rand.Rand { return rand.New(rand.NewPCG(seed, 13)) }
+
 func freshDice(seed uint64) *rand.Rand { return rand.New(rand.NewPCG(seed, 3)) }
 
 // winDream gives a player their dream without a card, and so a reputation.

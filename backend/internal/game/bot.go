@@ -84,6 +84,9 @@ func (g *Game) BotAction(id string) Action {
 	if g.state.Card.Kind == kindBacking {
 		return g.botBacking(p)
 	}
+	if a, ok := g.botHonour(p); ok { // once they have rolled, so that their piece stays where it is while the table sees them honoured
+		return a
+	}
 	if g.state.Card.Kind == kindLast {
 		return Action{Type: "lastChoice", Option: slices.Index(lastChoices, botLasts[p.Style])}
 	}
@@ -112,6 +115,8 @@ func (g *Game) BotAction(id string) Action {
 			return g.botLetter(p)
 		case kindRepair:
 			return g.botMend(p)
+		case kindCaller:
+			return Action{Type: "answer", Option: callerNo}
 		}
 		return g.botAnswer(p)
 	}

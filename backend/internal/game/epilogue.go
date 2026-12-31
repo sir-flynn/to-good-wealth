@@ -26,7 +26,8 @@ const (
 	tellsPension = "pension"
 	tellsTravels = "stamps"
 	tellsHobby   = "hobby"
-	tellsTable   = "table" // for somebody of whom nothing else can be said
+	tellsHonour  = "honour" // a knighthood
+	tellsTable   = "table"  // for somebody of whom nothing else can be said
 )
 
 // tale is one line still to be put into words.
@@ -38,6 +39,9 @@ type tale struct {
 // epilogues say what became of everybody, ten years on: three lines each, all of them true.
 func (g *Game) epilogues() []Epilogue {
 	used := map[string]int{}
+	if g.office.rng != nil {
+		used[tellsHonour] = 1 + g.office.rng.IntN(len(content().ending.Epilogues[tellsHonour])) // which leaves the game's own dice alone
+	}
 	out := []Epilogue{}
 	for _, p := range g.state.Players {
 		e := Epilogue{PlayerID: p.ID, Name: p.Name, Lines: []string{}}
@@ -66,7 +70,7 @@ func (g *Game) inWords(name string, t tale, words []string, used map[string]int)
 	return strings.NewReplacer(append([]string{"{name}", name}, t.fill...)...).Replace(line)
 }
 
-// tales are the first three things there are to say about somebody: what passed between them and another player, the hobby or else the oldest
+// tales are the first three things there are to say about somebody: what passed between them and another player, their knighthood, or else a hobby or the oldest
 // thing they kept, and what they did with it all. A dream that came true is always among them. A wish, their family and their pension fill any gaps.
 func (g *Game) tales(p *Player) []tale {
 	var told []tale
@@ -80,6 +84,9 @@ func (g *Game) tales(p *Player) []tale {
 	if !has {
 		hobby, has = p.keptLongest()
 	}
+	if p.Honour != nil {
+		hobby, has = tale{about: tellsHonour}, true
+	}
 	add(hobby, has)
 	add(tale{about: p.LastChoice}, p.LastChoice != "")
 
@@ -87,7 +94,11 @@ func (g *Game) tales(p *Player) []tale {
 	if p.hasDream() {
 		about = tellsDream
 		if len(told) == epilogueLines {
-			told = slices.Delete(told, 1, 2) // so the hobby or the old flat gives way to it
+			gives := 1 // so the hobby or the old flat gives way to it
+			if p.Honour != nil {
+				gives = 0
+			}
+			told = slices.Delete(told, gives, gives+1)
 		}
 	}
 	add(tale{about, []string{"{dream}", g.dream(p.DreamID).Name}}, true)

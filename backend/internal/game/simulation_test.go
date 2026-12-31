@@ -55,6 +55,7 @@ type simResult struct {
 func newBotGame(t *testing.T, seed uint64, players int) *Game {
 	t.Helper()
 	g := New("SIMS", rand.New(rand.NewPCG(seed, 7)))
+	g.GiveHonours(honourDice(seed)) // as every room does
 	must(t, g.AddPlayer("p0", "Host", false))
 	for i := 1; i < players; i++ {
 		must(t, g.AddPlayer(fmt.Sprintf("p%d", i), fmt.Sprintf("Bot %d", i), true))

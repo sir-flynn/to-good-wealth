@@ -718,6 +718,22 @@ not mean having a dream: `dreamTurn` does. `standing` gives the name that goes w
 - **After the dream** all of that still counts, and so do the press and problems.
 - Nobody has a name in The Grind. Sellers and buyers there treat everybody alike.
 
+## Honours
+A good enough name may bring a knighthood (`honours.go`). The Cabinet Office writes in confidence, to ask whether somebody would be content for their name to go forward to the King, and is answered in writing. Only then is the list published, and the Palace holds its ceremony. Its dice are its own, apart from the game's, so every other card and roll is what it would have been.
+- **Who**: somebody in The Good Life who begins two of their own turns running with a reputation of 60 or more, or 80 in a long game (`race.worth.honourFrom`). A longer game leaves more time to earn a name. From the second of those turns on there is a chance each turn, from 20% at
+  that figure to 35% at 100. Only the name decides: never what they own or have given. It is offered once and never again. Nobody is offered one once the last lap has been called, while the table plays on, or while they are away, in bed or played for.
+- **The letter** is private (`mine.honours`), and `answerHonour` answers it at any time, without needing a turn: 0 as Sir, 1 as Dame, 2 to accept and use no title, 3 to decline. It never accepts by itself. Until it is answered it is there on every turn of theirs, through the last lap too, and
+  it lapses when the last question of the game is asked. Four tellings take turns, through a rematch as well.
+- **Accepting** puts the title before their name wherever the table reads it, with a small medal on their row (`honour`), and the board shows a short ceremony (`honoured`). It brings no points. With 5, it changed who won in 4 to 7% of normal games and 5 to 12% of long ones, which is too much for a matter of luck.
+- **Declining** brings nothing at all, neither points nor reputation, so that it is never the better move. Nothing is logged or shown.
+- **Losing it**: a name that falls under 30 forfeits the title, and the table is told (`honour-lost`). They read of it there and then, and at the start of their next turn. A letter not yet answered goes too, and nobody is told of that. Neither comes back.
+- **A hint** (`mine.honours.near`) comes to somebody within 10 of the figure, or past it, who could still be offered one.
+- **It cannot be bought.** Somebody within 10 below the figure may have a visitor (`caller`) at the end of a turn, once a game, with a chance of 3% each turn. He asks for 40% of a best payday to "have a word". Saying yes brings nothing, rules out a real letter, and comes out 75% of the time, for 10 off
+  their name. Showing him out, or saying nothing, costs nothing. Bots always show him out. Selling honours has been a crime in Britain since 1925. This is no part of How well you chose.
+- **How often**, in 400 games between bots for each length and size, with 2, 3, 4, 5 and 6 players: somebody at the table is honoured in 30, 28, 31, 34 and 37% of normal games, 13, 14, 17, 24 and 30% of long ones and 1 to 4% of short ones, which end before a name has grown.
+  Two or more are in 2 to 5% of normal games and up to 6% of long ones. The visitor calls on somebody in 37 to 51% of normal games.
+  Bots accept 19 times in 20, and which title is drawn. `go test -tags balance ./internal/game -run HowOftenSomebodyIsHonoured -v` measures it, and fails if the winner is ever another than without honours.
+
 ## In the public eye
 Whoever has their dream goes on rolling round the outer ring and being paid. The fourth landing brings a `publicity` card (an interview, a leak, an award, an inquiry), the eighth
 a problem, and so on: see Counting on you. The rest are like anybody else's. The reputation they answer for is the one they came with: see Your name.
@@ -799,7 +815,7 @@ thing at a time. `result` holds the winners, the scores, everybody's place with 
 (`before`), what settled it (`decided`), each loose end with what it cost (`points`) and any new order after it (`order`), and three true lines about each player ten years on, with one kind line for whoever
 had left.
 - **Best moments** (`places[].moments`): up to four things from each player's game that everybody saw at the time, in the order they came. Coming back from a loss, reaching the flag first, climbing back from far behind, the dream, leaving The Grind, winning in court,
-  the dearest thing bought, floating a business and the best payday. Nothing private is among them. Climbing back means finishing first after being 15 points or more behind, or two places higher than their lowest.
+  a knighthood, the dearest thing bought, floating a business and the best payday. Nothing private is among them. Climbing back means finishing first after being 15 points or more behind, or two places higher than their lowest.
 - **How it is shown**: the last day, the cases that were still open, the count as it stood before the quarters, the quarters one by one with everybody's last money and who each puts in front, each secret with what it cost and who that puts in front, whoever had left, and then the podium from the last place to the first, with
   each player's story. It takes 45 to 90 seconds, and anybody may skip it (`watched`). A rematch or playing on waits until everybody connected has seen it, or for 90 seconds. The podium can be seen again at any time while the table plays on.
 

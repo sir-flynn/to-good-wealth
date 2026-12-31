@@ -6,6 +6,7 @@ import { player, race, state } from '../../ui/logic/testState'
 import type { Destination } from '../../world'
 import { director } from '../camera/director'
 import { loan } from '../camera/loan'
+import { endRoom, useCeremony } from '../honours/room'
 import { useBoard } from '../store'
 import type { Way } from './allowed'
 import { askFor, AT_HOME, stayHere, useAway } from './away'
@@ -191,6 +192,10 @@ describe('when something else has the camera', () => {
     ['the way home from a town', () => {
       loan.lent = true
       return () => { loan.lent = false }
+    }],
+    ['a ceremony on the board', () => {
+      useCeremony.setState({ playerId: 'bot' })
+      return endRoom
     }],
     ['a hand on the picture', () => {
       director.setHand(true)

@@ -1,0 +1,49 @@
+/* Office paper: white, with plain type, and nothing on it to say how much it matters. */
+.letter {
+  padding: 18px 22px 20px;
+  background: #fcfcfa;
+  color: #1d1d21;
+  line-height: 1.5;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 35%);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #1d1d21;
+  font-weight: 700;
+}
+
+.to {
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  margin: 8px 0 4px;
+  font: 700 17px/1.35 var(--albert);
+}
+
+.answers {
+  display: grid;
+  gap: 8px;
+}
+
+.answers button {
+  min-height: 48px;
+}
+
+@media (min-width: 420px) {
+  .answers {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-height: 500px) {
+  .letter {
+    padding: 12px 18px 14px;
+  }
+}

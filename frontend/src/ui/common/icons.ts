@@ -51,6 +51,7 @@ const KINDS: Record<CardKind, IconPaths> = {
   car: { stroke: `M10 66 V50 L24 46 L34 28 H66 L78 46 L90 50 V66 Z ${circle(30, 68, 9)} ${circle(70, 68, 9)}` },
   tax: { stroke: 'M12 24 H88 V78 H12 Z M22 48 H56 V66 H22 Z M70 34 H78 V42 H70 Z' },
   last: house,
+  caller: { stroke: 'M10 78 H90 M28 78 V20 H72 V78 M28 62 H72' },
   backing: { stroke: `${circle(50, 50, 36)} M50 14 V86 M14 50 H86` }, // the ring in its four quarters
 }
 
@@ -77,6 +78,7 @@ const TOOLS = {
   near: { stroke: 'M36 14 V36 H14 M86 36 H64 V14 M64 86 V64 H86 M14 64 H36 V86' },
   flag: { stroke: 'M24 90 V12', fill: 'M28 14 C44 4 56 26 82 14 V54 C56 66 44 44 28 54 Z' },
   pause: { fill: 'M28 20 H42 V80 H28 Z M58 20 H72 V80 H58 Z' },
+  honour: { stroke: `M30 8 L42 44 M70 8 L58 44 ${circle(50, 66, 24)}`, fill: 'M50 50 L54.5 60 L65 61 L57 68 L59.5 79 L50 73 L40.5 79 L43 68 L35 61 L45.5 60 Z' },
   play: { fill: 'M30 18 L80 50 L30 82 Z' },
 } satisfies Record<string, IconPaths>
 

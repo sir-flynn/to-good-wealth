@@ -34,7 +34,7 @@ func (g *Game) openLobby() {
 
 func freshPlayer(p Player) *Player {
 	return &Player{
-		ID: p.ID, Name: p.Name, Colour: p.Colour, Piece: p.Piece, Bot: p.Bot, Connected: p.Connected, Ready: p.Bot, DreamID: p.DreamID,
+		ID: p.ID, Name: p.GivenName(), Colour: p.Colour, Piece: p.Piece, Bot: p.Bot, Connected: p.Connected, Ready: p.Bot, DreamID: p.DreamID,
 		Ring: ringInner, Loans: []Loan{}, Holdings: []Holding{}, Stamps: []Stamp{}, CashMoves: []CashMove{}, Rate: startRate, Credit: newCredit(),
 		Insurance: Insurance{Policies: []Policy{}, Past: []PastCover{}}, Relying: []Relying{}, letters: map[string]string{},
 	}

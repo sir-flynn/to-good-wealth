@@ -1,5 +1,6 @@
 import { useContext, useEffect, useRef, useState } from 'react'
 import { audio } from '../../audio'
+import { endRoom, makesRoom, useCeremony } from '../../scene/honours/room'
 import { lookWide, recentre, useBoard } from '../../scene/store'
 import { leaveTown, useGuide } from '../../scene/town/guide'
 import { useCover, useLines } from '../../scene/useCover'
@@ -33,7 +34,8 @@ export function PortraitLayout({ state, me, moving, open }: LayoutProps) {
   const wide = useBoard((board) => board.wide)
   const away = useAway((s) => s.folded)
   const atTown = useGuide((s) => s.at !== null && s.asked)
-  const hidden = away || wide || atTown || folded === moment // the whole bay and a town need the room that the sheet takes, and nothing is in front of the globe when somebody sets off through it
+  const ceremony = useCeremony((s) => makesRoom(state, me.id, s.playerId))
+  const hidden = away || ceremony || wide || atTown || folded === moment // the whole bay and a town need the room that the sheet takes, and nothing is in front of the globe when somebody sets off through it
   const sheet = useRef<HTMLDivElement>(null)
   const fold = useRef<HTMLButtonElement>(null)
   const focused = useRef<Element>(null)
@@ -77,6 +79,7 @@ export function PortraitLayout({ state, me, moving, open }: LayoutProps) {
           aria-expanded={!hidden}
           onClick={() => {
             audio.play(hidden ? 'ui-panel-open' : 'ui-panel-close')
+            if (ceremony) endRoom() // the ceremony goes on behind the move
             if (wide) lookWide(false)
             if (atTown) leaveTown()
             if (!hidden) recentre()

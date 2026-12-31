@@ -62,6 +62,7 @@ export function takenCopy(card: Card, me: Player, encore = false): string | null
       return 'You are seeing each other. You will find out more at each payday.'
     case 'publicity':
     case 'problem':
+    case 'caller':
     case 'letter':
       return card.publicity?.outcome ? outcomeNews(card, card.publicity.outcome) : null
     case 'craze':

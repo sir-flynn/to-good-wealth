@@ -1,3 +1,4 @@
+import { useCeremony } from '../honours/room'
 import { live } from '../pieces/live'
 import { useBoard } from '../store'
 import { director, type Visit } from './director'
@@ -39,7 +40,7 @@ export class Follower {
     if (!may || director.visit !== this.visit) this.leave()
     if (!may) return null
     if (live.travelling) {
-      if (!this.visit && (this.dismissed || director.visit)) return null
+      if (!this.visit && (this.dismissed || director.visit || useCeremony.getState().playerId)) return null // a ceremony is seen to its end from the usual place
       this.visit ??= director.ask({ kind: 'piece' }, 'theirs') // the lowest rank, so whatever else wants the camera has it
       this.stood = this.returning = 0
       return 'along'

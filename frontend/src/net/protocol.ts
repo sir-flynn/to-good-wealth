@@ -15,6 +15,7 @@ export type CardKind =
   | 'row' // a contract with another country, or the trouble that came of it
   | 'repair' | 'casino' | 'car' | 'last' // the last is what becomes of what a player built
   | 'backing' // which quarter everybody's last money stands behind. It waits for everybody at once
+  | 'caller' // somebody who says that an honour can be bought
 
 export type PlaceCategory = 'restaurant' | 'hotel' | 'bar' | 'club' | 'harbour' | 'airfield' | 'store' | 'landmark'
 
@@ -326,6 +327,8 @@ export interface Player {
   /** What the trouble that came of one still costs them. */
   rowBill?: RowBill
   craze?: Craze
+  /** A knighthood that they have accepted. Their name has the title in it already, if they use one. */
+  honour?: { title?: 'Sir' | 'Dame'; turn: number }
   missed?: Missed
   // In The Good Life
   scale?: number // the highest payday they have had out here, which prices go by
@@ -548,6 +551,14 @@ export interface Mine {
   backing?: { amount: number; strength: number; quarter?: QuarterId }
   reasons?: CashReason[] // why their cash changed while they were away, biggest first, once they are back. At most 3
   chose?: Choosing // how well they chose, once the result is fixed. Nothing hints at it before. An example is in choosing.example.ts
+  honours?: HonourNews
+}
+
+/** What has passed between a player and the Cabinet Office, which the table hears of only if they accept. */
+export interface HonourNews {
+  letter?: { title: string; body: string; answers: string[] } // until it is answered with `answerHonour`: as Sir, as Dame, without a title, or no
+  near?: string // a hint that one may come
+  reply?: string // what came of their answer, until their next turn
 }
 
 /** How well somebody chose in one game, apart from how lucky they were. It never touches the points. */
@@ -1089,6 +1100,7 @@ export interface Worth {
   quarter: number // for each one somebody runs at the final count
   part: number // of a landmark
   moneyPer: number // how much of somebody's last money counts as one pound of what their things pay each payday
+  honourFrom?: number // the reputation that may bring a knighthood in a game of this length. That brings no points
 }
 
 export type QuarterId = 1 | 2 | 3 | 4
@@ -1185,10 +1197,10 @@ export interface Score {
 
 /** Something that happened to a player in front of everybody, worth telling once the game is over. */
 export interface Moment {
-  kind: 'out' | 'dream' | 'back' | 'flag' | 'climbed' | 'court' | 'deal' | 'floated' | 'payday'
+  kind: 'out' | 'dream' | 'back' | 'flag' | 'climbed' | 'court' | 'deal' | 'floated' | 'payday' | 'honour'
   round: number
   amount?: number // of money or, for back and climbed, of points
-  what?: string // the thing, the kind of loss or whoever lost the case
+  what?: string // the thing, the kind of loss, whoever lost the case, or sir or dame
   from?: number // for climbed, the place they were in
 }
 
@@ -1245,6 +1257,7 @@ export type HappeningKind =
   | 'moved-abroad' | 'came-home'
   | 'went-out' | 'moved-in' | 'moved-out' // to, into or out of a place, and never why
   | 'quarter-taken' | 'part-bought' | 'landmark-done'
+  | 'honoured' | 'honour-lost'
   | 'row-opened' | 'row-signed' | 'row-papers' | 'row-came' | 'row-passed'
 
 /**
@@ -1410,6 +1423,7 @@ export type GameAction =
   | { type: 'vote'; option: 0 | 1 } // yes or no to that, whoever's turn it is
   | { type: 'buildPart'; ref: LandmarkId } // pay for the next part of a landmark, in The Good Life, on your own turn, before rolling
   | { type: 'backQuarter'; option: QuarterId } // where your last money stands, while the card asks everybody. `done` is saying nothing
+  | { type: 'answerHonour'; option: number } // one of the answers to the letter in `Mine.honours`, at any time until the last question
   | { type: 'lastChoice'; option: 0 | 1 | 2 } // keep it running, hand it on or give it away
   | { type: 'carryOn'; option: 0 | 1 } // yes or no, once the game is over. While the table plays on, a yes joins in
   | { type: 'watched' } // the finale, or skipped it

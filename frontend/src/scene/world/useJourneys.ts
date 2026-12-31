@@ -3,6 +3,7 @@ import { useGame } from '../../net/store'
 import { useSettings } from '../../settings/store'
 import { director } from '../camera/director'
 import { loan } from '../camera/loan'
+import { useCeremony } from '../honours/room'
 import { isClose, useBoard } from '../store'
 import type { Way } from './allowed'
 import { useAway, visit } from './away'
@@ -28,7 +29,7 @@ function around(): Around {
   const { moving } = useBoard.getState()
   const { folded, choosing, getting, still } = useAway.getState()
   return {
-    busy: moving.length > 0 || isClose(useBoard.getState()) || folded || getting !== null || still !== null || director.busy || loan.lent, // a visit to a town has the camera until it is home
+    busy: moving.length > 0 || isClose(useBoard.getState()) || folded || getting !== null || still !== null || director.busy || loan.lent || useCeremony.getState().playerId !== null, // a visit to a town has the camera until it is home
     reading: choosing || document.querySelector('dialog[open]') !== null || isTyping(),
     absent: document.hidden || useGame.getState().status !== 'open',
   }

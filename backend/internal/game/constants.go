@@ -44,6 +44,7 @@ const (
 	kindTax         = "tax"     // a letter from the Ministry of Brown Envelopes
 	kindLast        = "last"    // what becomes of what a player built
 	kindBacking     = "backing" // which quarter everybody's last money stands behind
+	kindCaller      = "caller"  // somebody who says that an honour can be bought
 
 	sizeSmall = "small"
 	sizeBig   = "big"

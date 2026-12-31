@@ -38,6 +38,7 @@ type Game struct {
 	after  afterwards
 	lately memory
 	words  wordings
+	office office
 
 	standingIn bool // the move under way is made for somebody who is not making their own
 	unjudged   bool // the judge of how well everybody chose broke down, so nobody has a report from this game
@@ -65,7 +66,7 @@ type decks struct {
 func New(code string, rng *rand.Rand) *Game {
 	g := &Game{rng: rng}
 	g.state = State{Code: code, Players: []*Player{}}
-	g.state.Race = Race{Length: raceNormal, HeadStart: true, Worth: worth(MinPlayers)}
+	g.state.Race = Race{Length: raceNormal, HeadStart: true, Worth: worth(MinPlayers, raceNormal)}
 	g.openLobby()
 	return g
 }
