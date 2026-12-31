@@ -34,22 +34,27 @@ for (let game = 1; ; game++) {
 }
 await page.getByRole('region', { name: 'Your move' }).getByText(ada.state.card.body).waitFor()
 await takePicture(ada, `${chosenBrowser()} as it came`)
+await page.setViewportSize({ width: 1366, height: 650 })
+await page.waitForTimeout(1500)
+await page.setViewportSize({ width: 667, height: 375 })
+await page.waitForTimeout(1500)
 const told = await page.evaluate(({ card, situations }) => {
   const move = document.querySelector('section[aria-label="Your move"]')
   const find = (words) => [...move.querySelectorAll('h2,p,button')].find((e) => e.textContent.trim() === words)
   const title = find(card.title), story = find(card.body), buttons = card.publicity.answers.map(find)
   const out = []
-  for (const s of situations) for (const v of s.versions) {
+  const box = story.closest('[class*=content]')
+  for (const s of situations) for (const v of s.versions) for (const turn of [0, 1, 2]) {
     title.textContent = s.title
     story.textContent = v.body
-    s.answers.forEach((a, i) => { if (buttons[i]) buttons[i].textContent = a.label })
+    s.answers.forEach((_, i) => { if (buttons[i]) buttons[i].textContent = s.answers[(i + turn) % s.answers.length].label })
     const [p, st, f, l] = [move, story, buttons[0], buttons.at(-1)].map((e) => e.getBoundingClientRect())
-    out.push({ title: s.title, over: +(st.bottom - f.top).toFixed(1), story: st.height, lines: st.height / parseFloat(getComputedStyle(story).lineHeight), panel: [p.top, p.bottom], answers: [f.top, l.bottom], head: title.getBoundingClientRect().height })
+    out.push({ title: s.title, hidden: box.scrollHeight - box.clientHeight, bar: box.offsetWidth - box.clientWidth, over: +(st.bottom - f.top).toFixed(1), story: st.height, lines: st.height / parseFloat(getComputedStyle(story).lineHeight), panel: [p.top, p.bottom], answers: [f.top, l.bottom], head: title.getBoundingClientRect().height })
   }
   return out
 }, { card: ada.state.card, situations })
-for (const t of told.sort((x, y) => y.over - x.over).slice(0, 14)) console.log('FIT', JSON.stringify(t))
-console.log('FIT count', told.filter((t) => t.over > 0).length, 'of', told.length)
+for (const t of told.sort((x, y) => y.over - x.over).slice(0, 9)) console.log('FIT', JSON.stringify(t))
+console.log('FIT cut', told.filter((t) => t.hidden > 1).length); console.log('FIT count', told.filter((t) => t.over > 0).length, 'of', told.length)
 await browser.close()
 await server.stop()
 work.remove()
