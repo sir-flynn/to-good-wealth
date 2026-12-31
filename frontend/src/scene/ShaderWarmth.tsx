@@ -1,6 +1,7 @@
 import { useThree } from '@react-three/fiber'
 import { useLayoutEffect } from 'react'
 import { Mesh, type Object3D, Texture, type WebGLRenderer } from 'three'
+import { dreamStandIn } from '../models/dreams/standIn'
 import { useQuality } from '../settings/quality'
 import { useSettings } from '../settings/store'
 import { compileFor, elsewhere, nextTask } from './compile'
@@ -51,12 +52,14 @@ export function ShaderWarmth({ onHold }: { onHold: (holding: boolean) => void })
 
   useLayoutEffect(() => {
     let wanted = true
+    const dreams = dreamStandIn(quality)
+    const target = offScreen ? elsewhere : null
     onHold(true)
     const prepare = async () => {
       try {
         // Every material's shader depends on the sky's light map, and on the kind of shadow, which the canvas changes a little later.
         while (wanted && (!scene.environment || !shadowsMatch(gl, quality))) await nextTask()
-        await Promise.all([compileFor(offScreen ? elsewhere : null, gl, scene, camera), compileFinishing(gl, camera, elsewhere)])
+        await Promise.all([compileFor(target, gl, scene, camera), compileFor(target, gl, dreams.models, camera, scene), compileFinishing(gl, camera, elsewhere)])
         await meetShaders(gl, () => wanted)
         await upload(gl, scene, () => wanted)
       } finally {
@@ -64,7 +67,10 @@ export function ShaderWarmth({ onHold }: { onHold: (holding: boolean) => void })
       }
     }
     void prepare()
-    return () => { wanted = false }
+    return () => {
+      wanted = false
+      dreams.dispose()
+    }
   }, [level, offScreen, quality, gl, scene, camera, onHold])
 
   return null
