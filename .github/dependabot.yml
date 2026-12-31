@@ -16,6 +16,13 @@ updates:
     groups:
       frontend: { patterns: ['*'] }
 
+  - package-ecosystem: npm
+    directory: /frontend/tools/world/bake
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
+    groups:
+      baker: { patterns: ['*'] }
+
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }
