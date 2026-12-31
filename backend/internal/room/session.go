@@ -71,8 +71,13 @@ func (s *Session) withSeat(fn func(*seat) error) error {
 
 // change runs fn and, if it succeeds, shows everyone the result.
 func (s *Session) change(fn func() error) error {
-	return s.withSeat(func(*seat) error {
+	return s.withSeat(func(held *seat) error {
+		back := s.room.stirred(s.playerID, held)
 		if err := fn(); err != nil {
+			if back { // a move that came too late still shows that they are there
+				s.room.touch()
+				s.room.commit()
+			}
 			return err
 		}
 		s.room.touch()

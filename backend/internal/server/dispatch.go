@@ -69,6 +69,8 @@ func (c *conn) handle(data []byte) error {
 		return c.session.AgreePause()
 	case "resume":
 		return c.session.Resume()
+	case "here":
+		return c.session.Here()
 	case "roll", "choose", "buy", "sell", "borrow", "repay", "invest", "divest", "insure", "settle", "haggle", "check", "fix", "remortgage", "pension", "checkout", "giveUp", "fly", "goHome", "marry", "part", "answer", "done", "setAside", "sendReturn", "registerVat", "tellMinistry", "comeHome",
 		"improve", "quickSale", "sue", "forgive", "plead", "gift", "receive", "buyDream", "bet",
 		"callTime", "vote", "lastChoice", "buildPart", "backQuarter", "carryOn", "stopHere", "watched":

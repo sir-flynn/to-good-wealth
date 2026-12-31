@@ -7,7 +7,7 @@ func (g *Game) IdleAction(id string) Action {
 	switch g.state.Phase {
 	case phaseRoll:
 		p := g.player(id)
-		if p != nil && (p.away() || p.Resting) {
+		if p != nil && (p.playedFor() || p.Resting) {
 			for _, settle := range []func(*Player) (Action, bool){botTax, botVAT} { // or they would come back to fines for every payday they missed
 				if a, ok := settle(p); ok {
 					return a

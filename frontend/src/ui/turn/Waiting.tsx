@@ -1,5 +1,5 @@
 import type { GameState } from '../../net/protocol'
-import { awayNews, decidingNews, isAway, isPlayedFor, waitingNews } from '../logic/away'
+import { awayNews, decidingNews, isAway, isPlayedFor, quietNews, waitingNews } from '../logic/away'
 import { Swatch } from '../players/Swatch'
 import { LAST_SECONDS, useCountdown } from './useCountdown'
 import { useWaited } from './useWaited'
@@ -17,7 +17,7 @@ export function Waiting({ state, myId }: { state: GameState; myId: string }) {
 
   if (mine) return seconds !== null && <p className={styles.urgent} role="timer">{seconds}s left to decide</p>
   if (others.length === 0) return null
-  const news = away ? awayNews(away, playedFor) : waited && others.length === 1 ? decidingNews(others[0], waited) : waitingNews(others)
+  const news = away ? awayNews(away, playedFor) : others.length === 1 && others[0].still ? quietNews(others[0]) : waited && others.length === 1 ? decidingNews(others[0], waited) : waitingNews(others)
   return (
     <p className={styles.waiting}>
       {others.map(({ id, colour }) => <Swatch key={id} colour={colour} />)}

@@ -56,6 +56,37 @@ func (g *Game) GoToBed(id string) error {
 // moment's silence at the right time would keep anybody out of court.
 func (p *Player) away() bool { return !p.Connected && p.Missed != nil && p.Missed.Turns > 0 }
 
+// SetStill marks somebody who is connected but has stopped moving, and keeps what they miss until they press something.
+func (g *Game) SetStill(id string, on bool) {
+	p := g.player(id)
+	if p == nil || p.Still == on {
+		return
+	}
+	p.Still = on
+	switch {
+	case on && p.Missed == nil:
+		p.startMissing()
+	case on, !p.Connected, p.Missed == nil: // whoever has lost their connection since is told once that is back
+	case p.Missed.any():
+		p.Missed.back(p.Cash)
+	default:
+		p.Missed = nil
+	}
+}
+
+// SayStill tells the table of it.
+func (g *Game) SayStill(id string) {
+	if p := g.player(id); p != nil {
+		g.log(id, p.Name+" has not moved for two turns. The game plays for them until they do.")
+	}
+}
+
+// absent tells whether what happens to a player has to be kept for them to read later.
+func (p *Player) absent() bool { return !p.Connected || p.Still }
+
+// playedFor tells whether the table makes this player's moves, whether or not they are still at it.
+func (p *Player) playedFor() bool { return p.away() || p.Still }
+
 func (p *Player) startMissing() {
 	p.Missed = &Missed{Offers: []string{}, Before: p.Cash, After: p.Cash}
 }
@@ -101,7 +132,7 @@ func (m *Missed) back(cash int) {
 
 func (m *Missed) any() bool { return m.much() > 0 }
 
-// PlayFor makes the neutral move for a person who is not making their own. If they are away, it is noted for when they are back.
+// PlayFor makes the neutral move for a person who is not making their own. If they are away or sitting still, it is noted for when they are back.
 func (g *Game) PlayFor(id string) error {
 	p, action := g.player(id), g.IdleAction(id)
 	if p == nil {
@@ -127,7 +158,7 @@ func (g *Game) PlayFor(id string) error {
 		return err
 	}
 	p.Missed, p.Rolled, p.Resting = missed, rolled, resting // which a roll of their own would have changed
-	if missed == nil || p.Connected || !g.inPlay() {
+	if missed == nil || !p.absent() || !g.inPlay() {
 		return nil
 	}
 	if action.Type == "roll" {

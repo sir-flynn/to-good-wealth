@@ -91,7 +91,7 @@ func (g *Game) leaveRow(p *Player) {
 	switch {
 	case g.state.Card.Row.Step == rowContract:
 		g.settleRowCard(p, rowSilent, rowRefuse)
-	case p.away():
+	case p.playedFor():
 		g.settleRowCard(p, rowSilent, g.rows.story.Away)
 	default:
 		g.settleRowCard(p, rowSilent, rowSilent)

@@ -20,6 +20,9 @@ type seat struct {
 	away   time.Duration // this game, while others were waiting at the table
 	gone   alarm
 	asleep bool     // they said so, and nobody waits for them
+	idle   int      // turns in which their clock has run out since they last pressed anything
+	idleOn int      // the latest of those
+	quiet  bool     // the table has been told that they are sitting still
 	told   []string // the questions they have answered since the game ended
 	// When a pause they asked for was last turned down.
 	refused time.Time
@@ -91,6 +94,7 @@ func (r *Room) commit() {
 	r.watchEnding()
 	r.watchPause(state)
 	r.watchSeats(state)
+	r.watchStill()
 	r.scheduleTurn(state)
 	r.lookAtClock(state)
 	r.show()

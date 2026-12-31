@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { awayNews, decidingNews, missedNews } from './away'
+import { awayNews, decidingNews, missedNews, quietNews } from './away'
 import { playerStatus } from './status'
 import { player, state } from './testState'
 
@@ -30,4 +30,11 @@ it('says that somebody has gone to bed, and does not wait for them', () => {
   const bea = player({ name: 'Bea', connected: false, asleep: true })
   expect(awayNews(bea, false)).toBe('Bea has gone to bed. Playing for them until they are back')
   expect(playerStatus(bea, state([bea]), 'me')).toBe('Gone to bed')
+})
+
+it('says that somebody has gone quiet, whoever has the turn, and that a lost connection comes first', () => {
+  const bea = player({ name: 'Bea', still: true })
+  expect(quietNews(bea)).toBe('Bea has gone quiet. Playing for them until they are back')
+  expect(playerStatus(bea, state([bea], { turnId: 'me' }), 'other')).toBe('Gone quiet')
+  expect(playerStatus({ ...bea, connected: false }, state([bea]), 'other')).toBe('Disconnected')
 })

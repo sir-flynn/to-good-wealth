@@ -143,6 +143,18 @@ describe('coming back after dropping out', () => {
     expect(wait(140)).not.toContain('about to roll')
     expect(wait(140, { connected: true })).toContain('Waiting for Bea')
   })
+  it('tells the others that somebody who sits still is played for, with nothing counting down', () => {
+    const page = panel(player(), { turnId: 'bea' }, [{ ...bea, still: true }])
+    expect(page).toMatch(/Bea has gone quiet. Playing for them until they are back $/)
+    expect(page).not.toContain('about to roll')
+  })
+  it('tells somebody who sat still what is happening, and what they missed only once they are back', () => {
+    const quiet = panel(player({ still: true, missed }))
+    for (const words of ['You went quiet, so we are playing for you.', 'I am here']) expect(quiet).toContain(words)
+    expect(quiet).not.toContain('While you were away')
+    expect(panel(player({ missed }))).toContain('While you were away')
+    expect(panel(player({ missed }))).not.toContain('You went quiet')
+  })
 })
 
 describe('extra dice', () => {

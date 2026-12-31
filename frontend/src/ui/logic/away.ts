@@ -11,6 +11,9 @@ export const isAway = ({ bot, connected }: Player) => !bot && !connected
 export const awayNews = ({ name, asleep }: Player, playedFor: boolean) =>
   asleep ? `${name} has gone to bed. Playing for them until they are back` : playedFor ? `Playing for ${name} until they are back` : `${name} has lost their connection. Playing on without them in`
 
+/** What they are told while the game plays for somebody who is there but does not move. */
+export const quietNews = ({ name }: Player) => `${name} has gone quiet. Playing for them until they are back`
+
 /** The same when they are not the only one being waited for. */
 export function waitingNews(others: Player[]): string {
   const gone = others.filter((player) => isAway(player) && !player.asleep).map(({ name }) => name)

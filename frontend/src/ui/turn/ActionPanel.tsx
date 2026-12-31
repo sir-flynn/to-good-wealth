@@ -26,9 +26,11 @@ import { MissedNote } from './MissedNote'
 import { MOVE_PANEL } from './movePanel'
 import { MovingStage } from './MovingStage'
 import { PassedNote } from './PassedNote'
+import { QuietNote } from './QuietNote'
 import { RollStage } from './RollStage'
 import { useSettled } from './settled'
 import { useAction } from './useAction'
+import { useHere } from './useHere'
 import { useKeepPlace } from './useKeepPlace'
 import { Waiting } from './Waiting'
 import { WatchStage } from './WatchStage'
@@ -64,10 +66,12 @@ export function ActionPanel({ state, me, moving }: Props) {
   useEffect(() => {
     if (needed && document.activeElement === document.body) ref.current?.focus({ preventScroll: true })
   }, [key, needed, state.card?.taken, news, open, read, me.cash])
+  useHere(Boolean(me.still))
   const notePlace = useKeepPlace(ref)
 
   return (
     <section ref={ref} id={MOVE_PANEL} className={styles.panel} tabIndex={-1} onFocus={notePlace} aria-label={pause?.on ? 'Paused' : needed ? 'Your move' : 'Current move'}>
+      {me.still && !pause?.on && <QuietNote />}
       {pause && !pause.on && <PauseQuestion state={state} pause={pause} myId={me.id} />}
       {!pause?.on && <CallVote state={state} me={me} act={act} busy={busy} />}
       {!pause?.on && <EncoreBar state={state} me={me} act={act} busy={busy} />}
