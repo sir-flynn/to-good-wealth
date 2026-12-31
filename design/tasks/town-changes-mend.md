@@ -1,0 +1,18 @@
+# town-changes-mend: what the reviews of the changes in towns left to do
+
+Branch `claude/town-changes-mend`, from `origin/claude/town-changes`. Page only. Check each point against the code first, and say so in the report if one turns out to be wrong.
+
+1. **The first visit cannot be ended, and holds the camera when the player's own turn begins.** In `TownLife.tsx`, `isCalled` is given the current turn as `since`, so its test for "your turn has begun" is never true, and the pause for looking round starts even when the visit ended because the player touched something. Pass the trip's own `since`, remember the turn on which the pause began, pause only after a visit that ran its full time, and let any key end the pause. A touch, a key, Escape, a vote or the player's own turn must bring the board back in about 0.6 s, on the first visit and on every later one.
+2. **Some cards arrive already taken**, such as news of a business, so the camera leaves as they open. A card counts as answered only if this page has seen the same card not yet taken. Otherwise it is open.
+3. **A visit that was asked for draws at full pace for ever**, as staying counts as moving. Don't count `staying`.
+4. **A loss and a gain in one step show neither**: the block that leaves holds back the drawing that the other waits for. Play what leaves first, let go, then wait for the drawing.
+5. **The tests prove less than they say.** `visits.test.ts` ends a visit by `isCalled` and then asserts that `isCalled` is false. `TownLife.tsx` has no test. Move `follows()` into a plain class and test the time until the camera is given back, against conditions written out in the test. Count the way home in the time spent away, and correct the report's figures.
+6. **For joining `claude/journeys-in-play`:** `.offer` lies over the town bar on a laptop, a journey is lost if a player is at a town when it is due, and a journey may cut a visit short. Let whoever holds the camera count as busy, and give the two buttons places of their own. Write in the report exactly what has to change in that branch's files.
+7. "Your town" and "Visit" do nothing, without a word, during a pause, a vote or an unanswered card. Say why, with `aria-disabled`, and clear "See what has changed" only once the player has gone.
+8. Keyboard focus is lost when one button takes the place of another, and a keyboard cannot look round a town. Mend both.
+9. Choosing an angle took 38 ms at worst with six full towns, where the notes allow 8. Look at the visited town's blocks alone and work each one's sine and cosine out once.
+10. Prepare the light's shaders in advance, as `Towns.tsx` does with `compileFor`.
+11. "The first thing they have bought in this game" is true again whenever somebody sells and buys. Remember it for the whole game, and begin again with a new one.
+12. A stored `townVisits` that is not `all`, `mine` or `none` falls back to the default.
+
+**Then the approved look of a building that arrives**, which is the most important part of all this for the player: laid course by course with a bright edge, then the roof, then the lamps, with the shimmer and the light as on the test stand (`beacon/Rising.ts`, `tools/towns/arrival/stand.ts`). Take the two steps under "How it joins Towns.tsx" in `design/mock-up/reports/town-changes.md`, and let the handle say how high each block is. The handle and the keeper belong to `claude/towns-on-board`: wait for its report (`design/mock-up/reports/towns-on-board.md`) and merge its last commit before you touch them. Then see it in the real page for a small purchase, a tall building, a new rank and two at once, on High, Medium and Low and on a phone, and put it beside the test stand.
