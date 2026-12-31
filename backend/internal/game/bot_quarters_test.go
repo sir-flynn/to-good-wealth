@@ -102,3 +102,37 @@ func TestABotTakesAQuarterOnItsLastTurn(t *testing.T) {
 		t.Error("it paid for more, which brings nothing")
 	}
 }
+
+func TestABotWinsAQuarterBeforeItEarnsALittleMore(t *testing.T) {
+	g, ps := quartered(t, 2)
+	p, rival := ps[0], ps[1]
+	winDream(g, p)
+	bigger := thingIn(p, 1, 150_000).ID // which it runs already
+	smaller := thingIn(p, 2, 100_000).ID
+	thingIn(rival, 2, 110_000)
+	p.Cash = 1_000_000
+	ready(g, p)
+	p.Next = nil
+	a, _ := g.botWorks(p)
+	equal(t, "works on", a.HoldingID, smaller)
+	p.unaware = true
+	a, _ = g.botWorks(p)
+	equal(t, "one that does not know the points", a.HoldingID, bigger)
+}
+
+func TestABotMendsWhatKeepsItsQuarter(t *testing.T) {
+	for _, rivalPays := range []int{10_000, 95_000} {
+		g, ps := quartered(t, 2)
+		p, rival := ps[0], ps[1]
+		winDream(g, p)
+		h := thingIn(p, 1, 100_000) // with or without a quarter of that it stands on no rung
+		h.Class = "flat"
+		thingIn(rival, 1, rivalPays)
+		ready(g, p)
+		broken(t, g, p, false)
+		p.Next, p.Cash = nil, 1_000_000
+		g.state.Closing = &Closing{Left: 1}
+		a := g.botMend(p)
+		equal(t, "leaves it", a.Option == mendLeave, rivalPays < 75_000)
+	}
+}

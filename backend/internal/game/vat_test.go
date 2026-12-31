@@ -469,7 +469,7 @@ func TestAFreshStartWipesTheVAT(t *testing.T) {
 func TestTheTillIsSqueezedOnce(t *testing.T) {
 	for option, want := range []string{mendingMended, mendingWorse, mendingWorse} {
 		g, p := outThere(t, 2)
-		p.Holdings = append(p.Holdings, Holding{ID: "biz", Kind: kindBusiness, Class: "cafe", Name: "Nine cafes", Price: 500_000, Worth: 500_000, Cashflow: 100_000, Qty: 1, Stage: stageGrowing, Plot: p.freePlot()})
+		p.Holdings = append(p.Holdings, Holding{ID: "biz", Kind: kindBusiness, Class: "cafe", Name: "Nine cafes", Price: 500_000, Worth: 500_000, Cashflow: 100_000, Qty: 1, Stage: stageGrowing, Plot: p.freePlot(), Quarter: 1})
 		p.refresh()
 		for p.till.squeezed = false; !g.squeezeTill(p) || !g.mending.deep; p.till.squeezed = false {
 		}

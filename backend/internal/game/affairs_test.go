@@ -9,8 +9,8 @@ import (
 func comfortable(p *Player, cash int) {
 	sendOut(p, cash)
 	p.Holdings = []Holding{
-		{ID: "flat", Kind: kindProperty, Class: "flat", Name: "A flat", Price: 500_000, Worth: 500_000, Cashflow: 100_000, Qty: 1, Plot: at(0)},
-		{ID: "cafe", Kind: kindBusiness, Class: "cafe", Name: "A cafe", Price: 1_000_000, Worth: 1_000_000, Cashflow: 200_000, Qty: 1, Plot: at(1)},
+		{ID: "flat", Kind: kindProperty, Class: "flat", Name: "A flat", Price: 500_000, Worth: 500_000, Cashflow: 100_000, Qty: 1, Plot: at(0), Quarter: 1},
+		{ID: "cafe", Kind: kindBusiness, Class: "cafe", Name: "A cafe", Price: 1_000_000, Worth: 1_000_000, Cashflow: 200_000, Qty: 1, Plot: at(1), Quarter: 2},
 	}
 	p.refresh()
 }
