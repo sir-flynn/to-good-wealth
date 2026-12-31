@@ -7,7 +7,6 @@ import (
 	"math"
 	"slices"
 	"testing"
-	"time"
 
 	"github.com/sir-flynn/to-good-wealth/backend/internal/game"
 	"github.com/sir-flynn/to-good-wealth/backend/internal/room"
@@ -153,9 +152,11 @@ func TestSixPeoplePlayAWholeGame(t *testing.T) {
 	tb.seats[0].send(map[string]any{"type": "start"})
 	state := tb.everyoneSees(tb.seats)
 	dropped := 0
-	for giveUp := time.Now().Add(2 * time.Minute); state.Phase != "over"; state = tb.play(state) {
-		if time.Now().After(giveUp) {
-			t.Fatalf("no winner by turn %d", state.TurnNo)
+	// People may play as badly as they like. The flag walks to them in the end, five points a round, and the last lap takes two rounds more.
+	lastRound := state.Race.Walks + state.Race.Flag/5 + 2
+	for ; state.Phase != "over"; state = tb.play(state) {
+		if state.Race.Round > lastRound {
+			t.Fatalf("no winner by round %d, on turn %d", state.Race.Round, state.TurnNo)
 		}
 		if dropped < people && state.TurnNo > (dropped+1)*turnsBetweenDrops {
 			state = tb.dropAndReturn(tb.seats[dropped], dial(t, web))
