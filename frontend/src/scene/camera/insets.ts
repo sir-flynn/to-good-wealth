@@ -36,6 +36,12 @@ const FOLDED = 200
 export const insetsForBay = (insets: Insets, screen: Screen, layout: Layout, lines = 0): Insets =>
   screen === 'game' && layout === 'portrait' ? { ...insets, top: Math.max(insets.top + LINES, lines), bottom: Math.min(insets.bottom, FOLDED) } : insets
 
+/** What is clear for a town. The sheet folds only for somebody who has asked to go there: whoever is taken there may still be reading it, and sees the town above it. */
+export const insetsForTown = (insets: Insets, layout: Layout, asked: boolean): Insets => {
+  const folded = insetsForBay(insets, 'game', layout)
+  return asked ? folded : { ...folded, bottom: insets.bottom }
+}
+
 /** What is clear for the space in play, seen by itself, which may not lie under the lines either while a fifth of the window is left, as frame() goes no smaller. */
 export const insetsForClose = (insets: Insets, height: number, lines: number): Insets => ({ ...insets, top: Math.max(insets.top, Math.min(lines, height * 0.8 - insets.bottom)) })
 

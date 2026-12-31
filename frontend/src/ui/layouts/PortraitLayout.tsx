@@ -1,6 +1,7 @@
 import { useContext, useEffect, useRef, useState } from 'react'
 import { audio } from '../../audio'
 import { lookWide, recentre, useBoard } from '../../scene/store'
+import { leaveTown, useGuide } from '../../scene/town/guide'
 import { useCover, useLines } from '../../scene/useCover'
 import { useAway } from '../../scene/world/away'
 import { useClockNews } from '../closing/useClockNews'
@@ -31,7 +32,8 @@ export function PortraitLayout({ state, me, moving, open }: LayoutProps) {
   const [folded, setFolded] = useState('')
   const wide = useBoard((board) => board.wide)
   const away = useAway((s) => s.folded)
-  const hidden = away || wide || folded === moment // the whole bay needs the room that the sheet takes, and nothing is in front of the globe when somebody sets off through it
+  const atTown = useGuide((s) => s.at !== null && s.asked)
+  const hidden = away || wide || atTown || folded === moment // the whole bay and a town need the room that the sheet takes, and nothing is in front of the globe when somebody sets off through it
   const sheet = useRef<HTMLDivElement>(null)
   const fold = useRef<HTMLButtonElement>(null)
   const focused = useRef<Element>(null)
@@ -76,6 +78,7 @@ export function PortraitLayout({ state, me, moving, open }: LayoutProps) {
           onClick={() => {
             audio.play(hidden ? 'ui-panel-open' : 'ui-panel-close')
             if (wide) lookWide(false)
+            if (atTown) leaveTown()
             if (!hidden) recentre()
             setFolded(hidden ? '' : moment)
           }}

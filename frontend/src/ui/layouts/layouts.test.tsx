@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { GameState, Row, World } from '../../net/protocol'
 import { useBoard } from '../../scene/store'
+import { useGuide } from '../../scene/town/guide'
 import { card, player, race, score, stamps, state } from '../logic/testState'
 import { BayButton } from '../common/BayButton'
 import { LandscapeLayout } from './LandscapeLayout'
@@ -118,5 +119,31 @@ describe('while the whole bay is in view', () => {
       expect(button).toContain(words)
       expect(button).not.toContain('aria-pressed')
     }
+  })
+})
+
+describe('at a town', () => {
+  const at = (guide: { at: string | null; asked: boolean }) => Object.assign(useGuide.getInitialState(), guide)
+  const me = player()
+  const turn = state([me], { phase: 'roll', turnId: 'me' })
+  afterEach(() => { at({ at: null, asked: false }) })
+
+  it('folds the sheet of an upright phone for whoever asked to go, on their own turn too, with the way to the move in sight', () => {
+    at({ at: 'me', asked: true })
+    const page = read(PortraitLayout, { state: turn, me })
+    expect(page).toContain('Show the move')
+    expect(page).not.toMatch(/Roll the di/)
+    at({ at: null, asked: false })
+    expect(read(PortraitLayout, { state: turn, me })).toMatch(/See the board.*Roll the di/)
+  })
+
+  it('leaves what they may be reading to somebody who is taken there', () => {
+    at({ at: 'me', asked: false })
+    expect(read(PortraitLayout, { state: turn, me })).toMatch(/See the board.*Roll the di/)
+  })
+
+  it('keeps the move beside the town where there is room for both', () => {
+    at({ at: 'me', asked: true })
+    for (const Layout of [LaptopLayout, LandscapeLayout]) expect(read(Layout, { state: turn, me })).toMatch(/Roll the di/)
   })
 })

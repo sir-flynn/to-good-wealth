@@ -85,6 +85,12 @@ export function view(dreamId: DreamId | null, settled = true) {
   director.ask({ kind: 'dream', ...look(seatsIn(useGame.getState().state), viewing, dreamId, settled) }, 'asked')
 }
 
+/** A card about a dream shows it by itself, which ranks below whatever this player asked to see, and waits for that. Returns how to let it go. */
+export function showDream(dreamId: DreamId): () => void {
+  if (director.visit?.subject.kind === 'place') return () => {}
+  return director.ask({ kind: 'dream', ...look(seatsIn(useGame.getState().state), useBoard.getState().viewing, dreamId, true) }, 'theirs').end
+}
+
 /** The whole bay, or the board as it is played again. It stays wide until the player's own dice are thrown. */
 export function lookWide(wide: boolean) {
   if (!wide) director.leave('board')
