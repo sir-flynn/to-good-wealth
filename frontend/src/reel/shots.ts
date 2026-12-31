@@ -1,6 +1,6 @@
 import { defaultView, dreamView, type Insets, type View } from '../scene/camera/framing'
 import type { Shot } from '../scene/camera/shot'
-import { DICE_DECK, DREAM_PLOTS, GLOBE, tileOf, type Vec3 } from '../scene/layout'
+import { DICE_DECK, DREAM_PLOTS, GLOBE, standingOn, tileOf, type Vec3 } from '../scene/layout'
 import type { Ring } from '../net/protocol'
 
 export type ShotName = 'castle' | 'start' | 'deal' | 'stall' | 'bell' | 'corner' | 'terrace' | 'dinner' | 'front' | 'bay'
@@ -9,6 +9,7 @@ export interface Frame { width: number; height: number; insets: Insets }
 
 const RAD = Math.PI / 180
 const CASTLE = DREAM_PLOTS[5]
+const CASTLE_AT = standingOn(CASTLE, 'alpine-winter').position
 const CASTLE_TOP = 2.6
 const SKY = 0.27
 const LOW = 14 * RAD
@@ -47,7 +48,7 @@ function around(ring: Ring, pos: number, reach: number, turn: number, up: number
 
 const dice: Vec3[] = [-1, 1].map((side) => [DICE_DECK.x + (side * DICE_DECK.width) / 2, DICE_DECK.top, DICE_DECK.z])
 const globe: Vec3[] = [-1, 1].map((side) => [GLOBE.position[0] + side * GLOBE.radius, GLOBE.centre + GLOBE.radius + 0.5, GLOBE.position[2]])
-const castle = [[-2.4, 0, 0], [2.4, 0, 0], [0, 0, -2.4], [0, 0, 2.4], [0, CASTLE_TOP, 0]].map(([x, y, z]): Vec3 => [CASTLE.position[0] + x, y, CASTLE.position[2] + z])
+const castle = [[-2.4, 0, 0], [2.4, 0, 0], [0, 0, -2.4], [0, 0, 2.4], [0, CASTLE_TOP, 0]].map(([x, y, z]): Vec3 => [CASTLE_AT[0] + x, y, CASTLE_AT[2] + z])
 const terrace: Vec3[] = [[-6.3, 0, 5.1], [6.3, 0, 5.1], [-6.3, 0, -5.1], [6.3, 0, -5.1]]
 
 /** Fireworks open in the top fifth of this: clear of the words, which are to the left on a wide window and above on a tall one. */
@@ -64,7 +65,7 @@ export function shotFor(name: ShotName, { width, height, insets }: Frame): Shot 
   const behind = (most: number): Insets => ({ ...insets, bottom: Math.min(insets.bottom, most) })
   const display = { headroom: height * SKY, fireworks: overTheHorizon(width, height, insets) }
   switch (name) {
-    case 'castle': return on(dreamView(CASTLE), 2.8, { creep: 0.012, insets: behind(350) })
+    case 'castle': return on(dreamView(CASTLE, 'alpine-winter'), 2.8, { creep: 0.012, insets: behind(350) })
     case 'start': return on(lookAt([...spaces('inner', 13, 17), ...dice], 20, up(30, 50)), 2.6)
     case 'deal': return on(around('inner', 17, 1.7, 24, up(24, 46)), 2, { creep: 0.018 })
     case 'stall': return on(around('inner', 19, 1.9, 6, up(24, 46)), 2, { follow: true, creep: 0.014 })

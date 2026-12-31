@@ -5,6 +5,7 @@ import { FINEST_COLOUR, FINEST_HEAD, FINEST_LIGHT, FINEST_NORMAL, FINEST_ROUGHNE
 import {
   FRAGMENT_COLOUR, FRAGMENT_EMISSIVE, FRAGMENT_HEAD, FRAGMENT_LIGHT, FRAGMENT_METALNESS, FRAGMENT_NORMAL, FRAGMENT_ROUGHNESS, VERTEX_BODY, VERTEX_HEAD,
 } from './solid.glsl'
+import { type Shade, shaded } from './shade'
 import { wetModel } from './wetModel'
 
 export type Detail = 'low' | 'high'
@@ -13,7 +14,9 @@ export interface SolidMaterial {
   material: MeshStandardMaterial
   /** 0 to 1: how brightly every lamp in the model burns. */
   lamps: IUniform<number>
-  /** Tells the rain which model this is, for what its roofs keep dry. */
+  /** Where its light comes from, if it finds its own shade. */
+  lightFrom: Shade['from'] | null
+  /** Tells the rain and the shade which model this is, for what its roofs keep dry and dark. */
   shelter: (geometry: BufferGeometry) => void
 }
 
@@ -23,8 +26,9 @@ export const waterTime: IUniform<number> = { value: 0 }
 /**
  * One material draws every opaque part of a model: colour, roughness, metalness, glow and pattern come from its vertices.
  * Instances share a compiled program and differ only in their lamps. The finest surface adds relief to the same patterns. `grain` sets the texture scale, larger for smaller models.
+ * `shade` is the number of steps in which it finds its own shade, for a model beyond the reach of the shadow map.
  */
-export function createSolidMaterial(detail: Detail, surface: Preset['surface'], grain: number): SolidMaterial {
+export function createSolidMaterial(detail: Detail, surface: Preset['surface'], grain: number, shade = 0): SolidMaterial {
   const finest = surface === 'finest'
   const also = (extra: string) => (finest ? extra : '')
   const lamps: IUniform<number> = { value: 0 }
@@ -47,5 +51,11 @@ export function createSolidMaterial(detail: Detail, surface: Preset['surface'], 
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n${FRAGMENT_LIGHT}${also(FINEST_LIGHT)}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${FRAGMENT_EMISSIVE}`)
   }
-  return { material, lamps, shelter: wetModel(material, grain) }
+  const own = shade > 0 ? shaded(material, shade) : null
+  const wet = wetModel(material, grain)
+  const shelter = (geometry: BufferGeometry) => {
+    wet(geometry)
+    own?.cast(geometry)
+  }
+  return { material, lamps, lightFrom: own?.from ?? null, shelter }
 }

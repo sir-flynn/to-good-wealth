@@ -1,0 +1,22 @@
+.button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  background: var(--dusk);
+  color: var(--plaster);
+  font-size: 15px;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.button:hover {
+  color: var(--lamplight);
+}
+
+.button:focus-visible {
+  outline-offset: -4px;
+}

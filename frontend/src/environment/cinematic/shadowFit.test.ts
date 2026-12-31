@@ -1,6 +1,8 @@
 import { DirectionalLight, Vector3 } from 'three'
 import { describe, expect, it } from 'vitest'
-import { DREAM_PLOTS } from '../../scene/layout'
+import { buildHouse } from '../../models/house/build'
+import { buildModel } from '../../models/sculpt/model'
+import { HOUSE_POSITION, HOUSE_SCALE } from '../../scene/layout'
 import { DAY_KEYS } from '../palette'
 import { aimAtTerrace, createFit, fitTo, softness } from './shadowFit'
 
@@ -14,8 +16,12 @@ const inView = (from: Vector3, point: Vector3) => {
 }
 
 describe('fitTo', () => {
-  it('holds the board and every dream at every hour', () => {
-    const points = [new Vector3(-6.4, 0, 5.2), new Vector3(6.4, 0, 5.2), ...DREAM_PLOTS.map(({ position: [x, , z] }) => new Vector3(x, 2, z))]
+  it('holds the board and the whole house at every hour', () => {
+    const { solid } = buildModel(buildHouse, 'low')
+    solid.computeBoundingBox()
+    const { min, max } = solid.boundingBox!
+    const house = [min.x, max.x].flatMap(x => [min.z, max.z].flatMap(z => [0, max.y].map(y => new Vector3(x, y, z).multiplyScalar(HOUSE_SCALE).add(new Vector3(...HOUSE_POSITION)))))
+    const points = [new Vector3(-6.4, 0, 5.2), new Vector3(6.4, 0, 5.2), new Vector3(-6.4, 0, -5.2), new Vector3(6.4, 0, -5.2), ...house]
     for (const { keyFrom } of DAY_KEYS)
       for (const point of points) for (const value of inView(keyFrom, point).toArray()) {
         expect(value).toBeGreaterThan(0)
@@ -24,7 +30,7 @@ describe('fitTo', () => {
   })
 
   it('wastes little of the shadow map', () => {
-    for (const { keyFrom } of DAY_KEYS) expect(fitTo(keyFrom, createFit()).half).toBeLessThan(16)
+    for (const { keyFrom } of DAY_KEYS) expect(fitTo(keyFrom, createFit()).half).toBeLessThan(13)
   })
 })
 

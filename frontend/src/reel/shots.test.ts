@@ -3,7 +3,7 @@ import { expect, it } from 'vitest'
 import { frame, NO_INSETS } from '../scene/camera/framing'
 import { Dolly } from '../scene/camera/Dolly'
 import { cameraInsets, displayInsets } from '../scene/camera/shot'
-import { DREAM_PLOTS, HOUSE_POSITION } from '../scene/layout'
+import { DREAM_PLOTS, HOUSE_POSITION, standingOn } from '../scene/layout'
 import { reelInsets } from './insets'
 import { type Beat, SCENES } from './script'
 import { type ShotName, shotFor } from './shots'
@@ -15,8 +15,8 @@ const WINDOWS = [['laptop', 1440, 900], ['portrait', 390, 844], ['portrait', 820
 const idle = (beats: Beat[]): Beat[] => beats.flatMap((beat) => [beat, ...(beat.ask ? idle(beat.ask.answers[beat.ask.idle]) : [])])
 const TOUR = SCENES.flatMap(idle).flatMap(({ via, shot, cut, table }) => [...(via ? [via] : []), shot].map((name) => ({ name, cut, table: Boolean(table) })))
 
-const inHouse = ({ x, y, z }: Vector3) => y < 3 && Math.abs(x - HOUSE_POSITION[0]) < 5.5 && z < -4.4 && z > -9.5
-const inDream = ({ x, y, z }: Vector3) => y < 2.8 && DREAM_PLOTS.some(({ position: [px, , pz] }) => Math.hypot(x - px, z - pz) < 1.9)
+const inHouse = ({ x, y, z }: Vector3) => y < 3 && Math.abs(x - HOUSE_POSITION[0]) < 5.8 && z < HOUSE_POSITION[2] + 0.4 && z > HOUSE_POSITION[2] - 4.9
+const inDream = ({ x, y, z }: Vector3) => y < 2.8 && DREAM_PLOTS.map(plot => standingOn(plot, 'alpine-winter').position).some(([px, , pz]) => Math.hypot(x - px, z - pz) < 1.9)
 
 it.each(WINDOWS)('never flies through a wall or under the water in a %s window of %i by %i', (layout, width, height) => {
   const camera = new PerspectiveCamera()

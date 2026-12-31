@@ -6,8 +6,9 @@ import { look, uniforms } from './atmosphere'
 import { CinematicLights } from './cinematic/CinematicLights'
 
 const DISTANCE = 24
-const REACH = 13
-const CENTRE_Z = -2
+/** The board and the house. The dreams, further out, find their own shade: see models/materials/shade.ts. */
+const REACH = 12
+const CENTRE_Z = -4
 
 /** One moving key light, the sun handing over to the moon, plus a soft fill from the camera's side. */
 function SunAndFill() {
