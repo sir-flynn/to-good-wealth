@@ -1,7 +1,7 @@
 // What must be right about a picture or a place before anything is made of it. Each gives back what is wrong, in words.
 import { KIND } from './cover.mjs'
 import { fromEarth } from '../../../src/world/maps/where.ts'
-import { HUSH, isBare } from './homes.mjs'
+import { HUSH } from './homes.mjs'
 
 /** The share of a picture's squares, 32 by 32 dots, for which something is true. */
 function shareOfSquares(size, test) {
@@ -88,7 +88,7 @@ export function siteFaults(site, { hidden = [] } = {}) {
   if (!(look >= 0 && look < 360) || !(width >= 5 && width <= 500)) found.push(`${id} does not say which way it is looked at, or how wide it is`)
   if (home) {
     // the owner's decision: these stand where they stand, and nothing more is told of them
-    if (isBare(site) && closer(site)) found.push(`${id} is a private home, and is placed more closely than a hundred metres`)
+    if (closer(site)) found.push(`${id} is a private home, and is placed more closely than a hundred metres`)
     const more = Object.keys(site).filter((key) => !(site.estate ? TOLD_OF_AN_ESTATE : TOLD_OF_A_HOME).includes(key))
     if (more.length) found.push(`${id} is a private home, and tells its ${more.join(' and its ')}`)
     if (width !== HOME_WIDTH) found.push(`${id} is a private home, and its width is not the ${HOME_WIDTH} metres that every one is given`)

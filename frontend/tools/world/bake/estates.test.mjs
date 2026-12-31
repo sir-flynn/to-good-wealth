@@ -2,10 +2,10 @@ import { expect, it } from 'vitest'
 import { toEarth } from '../../../src/world/maps/where.ts'
 import { extractFile } from '../extract.mjs'
 import { KIND } from './cover.mjs'
-import { APART, inEstate, plantTrees, plotFaults, withoutHouses } from './estates.mjs'
+import { APART, inEstate, plantTrees, plotFaults, withoutHouses, withoutPonds } from './estates.mjs'
 import { siteFaults } from './faults.mjs'
-import { gradeNear } from './grade.mjs'
-import { clearOf, isBare } from './homes.mjs'
+import { gradeNear, raiseWoods } from './grade.mjs'
+import { HUSH, clearOf, isBare } from './homes.mjs'
 import { readSites } from './list.mjs'
 import { offered } from './osm.mjs'
 import { planMaps } from './plan.mjs'
@@ -20,7 +20,7 @@ const left = (things, sites = [MANOR]) => withoutHouses({ read: '2026-12-30', th
 
 it('tells of the streets, the golf, the water, the club and the open ground of an estate', () => {
   const courts = [0, 1, 2, 3, 4].map((i) => way(`court-${i}`, { leisure: 'pitch', barrier: 'fence' }, square(15, 500 + i * 40, 500)))
-  const things = [COURSE, way('street', { highway: 'residential' }, [[-900, 300], [900, 300]].map(at)), way('green', { golf: 'green' }, square(10, 100)), way('lake', { natural: 'water' }, square(40, -600)), way('hazard', { natural: 'water' }, square(8, 50, 50)), way('brook', { waterway: 'stream' }, [[-900, 400], [900, 400]].map(at)), way('heath', { natural: 'heath' }, square(90, 0, -600)), ...courts]
+  const things = [COURSE, way('street', { highway: 'residential' }, [[-1100, 300], [1100, 300]].map(at)), way('green', { golf: 'green' }, square(10, 100)), way('lake', { natural: 'water' }, square(40, -600)), way('hazard', { natural: 'water' }, square(8, 50, 50)), way('brook', { waterway: 'stream' }, [[-900, 400], [900, 400]].map(at)), way('heath', { natural: 'heath' }, square(90, 0, -600)), ...courts]
   expect(left(things)).toEqual(things.map(({ id }) => id.slice(4)))
 })
 
@@ -32,6 +32,19 @@ it('tells of nothing in an estate that could show a house or the edge of a plot'
   const things = [COURSE, ...out.map((tags, i) => way(i, tags, square(12, 500 + (i % 5) * 80, 400 - Math.floor(i / 5) * 200)))]
   expect(left(things)).toEqual(['course'])
   expect(left(things, [])).toHaveLength(things.length)
+})
+
+it('takes a street with a loose end and hardly a house along it for a drive, and leaves the rest of the street', () => {
+  const street = (id, ...spots) => way(id, { highway: 'residential' }, spots.map(at))
+  const house = (id, x, up) => way(id, { building: 'house' }, square(8, x, up))
+  const through = street('through', [-1100, 0], [-400, 0], [0, 0], [400, 0], [1100, 0])
+  const close = [street('close', [-400, 0], [-400, 200]), ...[60, 90, 120, 150, 180].map((up, i) => house(`home-${i}`, -370, up))]
+  const drive = [street('drive', [0, 0], [0, 100]), street('drive-end', [0, 100], [0, 200]), house('manor', 30, 200), house('garage', 30, 170)]
+  const partly = street('partly', [1100, 300], [400, 300], [400, 200])
+  const crossing = street('crossing', [400, 300], [400, 0])
+  const { things, leftOut } = withoutHouses({ things: [through, ...close, ...drive, partly, crossing] }, [MANOR])
+  expect(things.map(({ id }) => id)).toEqual(['way/through', 'way/close', 'way/partly', 'way/crossing'])
+  expect([things[0], things[2].line, leftOut]).toEqual([through, partly.line.slice(0, 2), true])
 })
 
 it('leaves out what only reaches into an estate, or goes round it, and lets alone what lies beyond', () => {
@@ -82,7 +95,10 @@ it('plants trees that keep no gap in the shape of a house', () => {
   expect(share(planted(new Uint8Array(size * size)), 200)).toBe(0)
 })
 
-it('lights an estate evenly, wherever its houses are', () => {
+/** Every dot within some metres of the middle of a map. */
+const withinOf = (list, { size, half }, metres) => list.filter((_, i) => Math.hypot(((i % size) + 0.5) * ((2 * half) / size) - half, (Math.floor(i / size) + 0.5) * ((2 * half) / size) - half) < metres)
+
+it('lights an estate evenly, wherever its houses are, and however uneven the map round it is', () => {
   const size = 64
   const cover = new Uint8Array(size * size).fill(KIND.trees)
   const some = cover.map((kind, i) => (i % 7 ? kind : KIND.built))
@@ -91,10 +107,60 @@ it('lights an estate evenly, wherever its houses are', () => {
   expect(estate[0]).toEqual(estate[1])
   expect(new Set(estate[0]).size).toBe(1)
   expect(lamps[0]).not.toEqual(lamps[1])
+  const { lamp } = gradeNear({ level: 5, half: 3125, colour: new Uint8Array(size * size * 3).fill(110), height: new Float32Array(size * size).fill(50), cover, up: { colour: () => 0.1, water: () => 0, lamp: (x, y) => ((x + y) % 5 ? 0.2 : 0.7) }, size, estates: [[0, 0, 1000]] })
+  const within = withinOf(lamp, { size, half: 3125 }, 1000)
+  expect(new Set(within).size).toBe(1)
+  expect(within[0]).toBeCloseTo(0.3 * (0.3 + 1.6 * 0.1), 2)
+})
+
+it('raises the woods with no clearing that can be read, on an estate or about a private home', () => {
+  const map = { size: 256, half: 1562.5 } // about as many metres to a dot as on the fifth map
+  const n = map.size ** 2
+  const wood = new Uint8Array(n).fill(KIND.trees)
+  /** Gardens of four dots by four, one to every ten. */
+  const gardens = wood.map((kind, i) => (i % map.size % 10 < 4 && Math.floor(i / map.size) % 10 < 4 ? KIND.built : kind))
+  const one = wood.map((kind, i) => (Math.abs((i % map.size) - 128) < 2 && Math.abs(Math.floor(i / map.size) - 128) < 2 ? KIND.built : kind))
+  const raised = (cover, rest) => {
+    const height = new Float32Array(n)
+    raiseWoods({ out: new Float32Array(n * 3), water: new Float32Array(n), height, cover, metres: 9, half: map.half, ...rest })
+    return height
+  }
+  const mean = (list) => list.reduce((sum, value) => sum + value, 0) / list.length
+  for (const [rest, metres] of [[{ estates: [[0, 0, 1000]] }, 1000], [{ homes: [[0, 0]] }, HUSH]]) {
+    const [whole, holed, single, open] = [raised(wood, rest), raised(gardens, rest), raised(one, rest), raised(gardens)]
+    /** How much lower the gardens stand than the ground between them, as a share of how high the woods stand. */
+    const pit = (height) => {
+      const garden = withinOf(gardens, map, metres).map((kind) => kind === KIND.built)
+      const within = withinOf(height, map, metres)
+      return (mean(within.filter((_, i) => !garden[i])) - mean(within.filter((_, i) => garden[i]))) / mean(within)
+    }
+    expect(pit(open)).toBeGreaterThan(0.9)
+    expect(Math.abs(pit(holed) - pit(whole))).toBeLessThan(0.02)
+    expect(single.reduce((most, value, i) => Math.max(most, Math.abs(value - whole[i])), 0)).toBeLessThan(0.3)
+    expect(mean(withinOf(holed, map, metres))).toBeGreaterThan(5) // and still they stand
+    expect(holed[5]).toBe(open[5])
+  }
+})
+
+it('takes no small pond from the survey of the ground, on an estate or about a private home', () => {
+  const map = { size: 256, half: 1000 }
+  const cover = new Uint8Array(map.size ** 2).fill(KIND.trees)
+  const dig = (left, top, wide) => { for (let y = top; y < top + wide; y++) for (let x = left; x < left + wide; x++) cover[y * map.size + x] = KIND.water }
+  dig(128, 128, 3) // about 550 square metres
+  dig(100, 100, 8) // about 3,900
+  dig(5, 5, 3)
+  const wet = (rest) => {
+    const left = withoutPonds(cover, { ...map, ...rest })
+    return [128 * 256 + 128, 100 * 256 + 100, 5 * 256 + 5].map((i) => left[i] === KIND.water)
+  }
+  expect(wet({ estates: [[0, 0, 700]] })).toEqual([false, true, true])
+  expect(wet({ homes: [[0, 0]] })).toEqual([false, true, true])
+  expect(wet({})).toEqual([true, true, true])
 })
 
 it('takes an estate only as a few rough circles about a private home that says nothing else of itself', () => {
   expect(siteFaults(MANOR)).toEqual([])
+  expect(siteFaults({ ...MANOR, lat: 1.2301 }).join()).toContain('more closely')
   expect(siteFaults({ ...MANOR, near: { id: 'way/1' } }).join()).toContain('tells its near')
   expect(siteFaults({ ...MANOR, home: undefined }).join()).toContain('not marked as a private home')
   expect(siteFaults({ ...MANOR, extract: undefined }).join()).toContain('which extract')

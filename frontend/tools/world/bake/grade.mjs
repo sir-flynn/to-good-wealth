@@ -1,7 +1,7 @@
 // Makes the pictures from space match one another: each level takes its light from the one round it, water is told from land, and
 // towns are lit. The numbers are the approved mock-up's, except where a kind of country it never showed needed its own.
 import { KIND } from './cover.mjs'
-import { inEstate } from './estates.mjs'
+import { inEstate, quietShare } from './estates.mjs'
 import { LIGHT, blur, clamp, hills, reader, smaller, soft } from './fields.mjs'
 import { hushed } from './homes.mjs'
 
@@ -113,7 +113,8 @@ const EVEN = 0.1
  * Levels 2 to 6. `up` reads the level round this one at a dot of this one: up.colour(x, y, k), up.water(x, y), up.lamp(x, y).
  * `cloudy` says that pale water may be cloud, and not a lagoon.
  * `cover` is what the ground is covered with, where it is known, and `charted` the drawn coast for the wider levels.
- * `homes` are private homes, in metres from the middle: no lamp tells of a building near one. All over `estates` the light is even.
+ * `homes` are private homes, in metres from the middle: no lamp tells of a building near one. All over `estates` the light is even, and as
+ * strong as it is about there on the level round this one, which may not have been even itself.
  */
 export function gradeNear({ level, half, colour, height, cover, charted, lights, up, size, cloudy = false, homes = [], estates = [] }) {
   const n = size * size
@@ -121,6 +122,12 @@ export function gradeNear({ level, half, colour, height, cover, charted, lights,
   const out = new Float32Array(n * 3)
   const lamp = new Float32Array(n)
   const { water, salt } = findWater({ level, colour, height, cover, charted, step, size })
+  const [metresAt, farAt] = [(at) => (at + 0.5) * step - half, (x, y) => (lights ? glow(lights, y * size + x) : up.lamp(x, y))]
+  let [sum, count] = [0, 0]
+  if (estates.length) for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (inEstate(estates, metresAt(x), metresAt(y))) {
+    sum += farAt(x, y)
+    count++
+  }
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
     const i = y * size + x
     const [r, g, b] = [colour[i * 3], colour[i * 3 + 1], colour[i * 3 + 2]]
@@ -141,9 +148,10 @@ export function gradeNear({ level, half, colour, height, cover, charted, lights,
     out.set(o, i * 3)
     const most = Math.max(r, g, b)
     const grey = soft(66, 120, most) * (1 - soft(0.16, 0.34, (most - Math.min(r, g, b)) / (most + 1)))
-    const [X, Z] = [(x + 0.5) * step - half, (y + 0.5) * step - half]
-    const town = hushed(homes, X, Z) ? 0 : inEstate(estates, X, Z) ? EVEN : (cover ? (cover[i] === KIND.built ? 0.35 + 0.65 * grey : 0) : grey) * (1 - water[i])
-    const far = lights ? glow(lights, i) : up.lamp(x, y)
+    const [X, Z] = [metresAt(x), metresAt(y)]
+    const even = inEstate(estates, X, Z)
+    const town = hushed(homes, X, Z) ? 0 : even ? EVEN : (cover ? (cover[i] === KIND.built ? 0.35 + 0.65 * grey : 0) : grey) * (1 - water[i])
+    const far = even ? sum / count : farAt(x, y)
     lamp[i] = far * (level < 3 ? 1 : level === 3 ? 0.42 + 1.1 * town : 0.3 + 1.6 * town)
   }
   sameLight({ level, out, water, up, size })
@@ -234,14 +242,16 @@ export function spareLamps(lamp, size, level) {
 /**
  * Woods stand up a little, where the map is too wide for a survey of its trees. The trees of a street do not: one by one they are
  * only specks at this distance, and a city of them takes as much room in its file as mountains. The tops of a wood roll
- * from tree to tree: a sum on the number of each dot once drew slanting lines across every wood.
+ * from tree to tree: a sum on the number of each dot once drew slanting lines across every wood. A clearing may be somebody's house and
+ * garden, so about the private `homes` and all over the `estates` the woods stand evenly, as quietShare has it.
  */
-export function raiseWoods({ out, water, height, cover, metres }) {
+export function raiseWoods({ out, water, height, cover, metres, half, homes = [], estates = [] }) {
   const trees = Float32Array.from(height, (_, i) => (cover ? (cover[i] === KIND.trees ? 1 : 0) : 1 - soft(0.05, 0.1, out[i * 3 + 1])))
   const size = Math.sqrt(height.length)
   const round = blur(trees, size, 1, 1)
+  const quiet = quietShare(trees, { size, half, homes, estates })
   for (let i = 0; i < height.length; i++) {
-    const wood = trees[i] * soft(0.35, 0.75, round[i])
+    const wood = quiet?.[i] >= 0 ? quiet[i] : trees[i] * soft(0.35, 0.75, round[i])
     height[i] += wood * (1 - water[i]) * metres * (0.6 + 0.8 * hills((i % size) / 2.3, Math.floor(i / size) / 2.3))
   }
 }

@@ -51,10 +51,17 @@ export function mapsFor(site, maps) {
 
 /** About this near to where the small globe has a private home whose real spot nobody has settled, no nearest map is made: it might show the home. */
 const UNSURE = 15_000
+/** Metres from a private home to its pin on the small globe, at the most. The pin has two decimals. */
+const PIN = 1000
 
 export function listFaults({ sites, maps, unsettled = [] }, { hidden, known = pins() } = {}) {
-  const homes = sites.filter(isBare)
+  const homes = sites.filter(({ home }) => home)
   const found = [...sites.flatMap((site) => siteFaults(site, { hidden })), ...maps.flatMap((map) => mapFaults(map, homes))]
+  // its own name is not looked up anywhere, so this is all that would tell of a pin left behind
+  for (const home of homes) {
+    const pin = known.find(({ id }) => id === home.id)
+    if (pin && Math.hypot(...fromEarth({ ...home, turn: 0 }, pin.lat, pin.lng)) > PIN) found.push(`${home.id} is not where the small globe has its pin`)
+  }
   for (const id of unsettled) {
     const pin = known.find((each) => each.id === id)
     if (!pin) found.push(`"${id}" is said to be a private home, and the game does not know it`)

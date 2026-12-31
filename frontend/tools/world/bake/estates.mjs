@@ -1,7 +1,9 @@
 // The careful way to draw a private estate: its public shape, and nothing of any house in it. One sieve serves the maps, the site packs
 // and what is offered of OpenStreetMap, so that none of them can tell what another leaves out.
 import { fromEarth } from '../../../src/world/maps/where.ts'
-import { inside, metresTo } from './homes.mjs'
+import { KIND } from './cover.mjs'
+import { blur } from './fields.mjs'
+import { HUSH, hushed, inside, metresTo } from './homes.mjs'
 
 /** Metres from our own invented house to the nearest real building, at the least. */
 export const APART = 100
@@ -11,6 +13,9 @@ const POND = 1500
 const OPEN = 20_000
 /** This many courts, each within so many metres of the next, are a club's. Fewer may be a garden's. */
 const CLUB = { courts: 5, apart: 80 }
+
+/** A street that ends with this many buildings along it, or fewer, may be the drive of one house, with its garage and its lodge. */
+const DRIVE = { buildings: 4, within: 60 }
 
 const STREET = /^((motorway|trunk|primary|secondary|tertiary)(_link)?|unclassified|residential|living_street)$/
 
@@ -65,6 +70,31 @@ function clubCourts(things, about) {
 }
 
 /**
+ * Drives that somebody has mapped as streets: whatever leads from a loose end inside an estate back to the first corner that it shares with
+ * another street, and has hardly a building along it. Takes them off `things`, of which `buildings` are outlines in metres about `about`.
+ */
+function withoutDrives(things, { about, circles, buildings }) {
+  const streets = things.filter(({ tags, line }) => line && STREET.test(tags.highway))
+  const joined = new Map() // for each corner, those it is joined to
+  for (const { line } of streets) for (let i = 1; i < line.length; i++) for (const [a, b] of [[line[i - 1], line[i]], [line[i], line[i - 1]]]) joined.set(a.join(), [...(joined.get(a.join()) ?? []), b])
+  const gone = new Set()
+  for (const [corner, next] of joined) {
+    if (next.length !== 1) continue
+    const way = [corner.split(',').map(Number), next[0]]
+    if (!inEstate(circles, ...flatAbout(about, way.slice(0, 1)))) continue
+    for (let on = joined.get(next[0].join()); on.length === 2; on = joined.get(way.at(-1).join())) way.push(on[0].join() === way.at(-2).join() ? on[1] : on[0])
+    const flat = flatAbout(about, way)
+    const along = buildings.filter((ring) => ring.some((_, i) => i % 2 === 0 && metresTo(flat, ring[i], ring[i + 1]) < DRIVE.within))
+    if (along.length <= DRIVE.buildings) for (let i = 1; i < way.length; i++) gone.add(`${way[i - 1]} ${way[i]}`).add(`${way[i]} ${way[i - 1]}`)
+  }
+  return things.flatMap((each) => {
+    if (!gone.size || !streets.includes(each)) return [each]
+    const kept = each.line.filter((spot, i, line) => (i > 0 && !gone.has(`${line[i - 1]} ${spot}`)) || (i < line.length - 1 && !gone.has(`${spot} ${line[i + 1]}`)))
+    return kept.length === each.line.length ? [each] : kept.length ? [{ ...each, line: kept }] : []
+  })
+}
+
+/**
  * Of what was taken from OpenStreetMap, all that may be told. Outside an estate that is everything. Within one it is only what is named
  * here: streets, streams, wide water, the golf course and what is on it, the courts of a club, parks, and wide open ground. So no
  * house, drive, pool, garden, hedge, fence of trees or edge of a plot gets through, nor anything that nobody has thought of.
@@ -98,12 +128,65 @@ export function withoutHouses(osm, sites) {
     return null
   }
   let leftOut = false
-  const things = osm.things.flatMap((each) => {
+  const some = osm.things.flatMap((each) => {
     const now = touches(each) ? told(each) : each
     if (now === null || (now.rings && now.rings.length !== each.rings.length)) leftOut = true
     return now ? [now] : []
   })
+  const buildings = osm.things.filter(({ tags }) => tags.building).flatMap((each) => outersOf(each).map((line) => flatAbout(about, line)))
+  const things = withoutDrives(some, { about, circles, buildings })
+  if (things.some((each, i) => each !== some[i])) leftOut = true
   return { ...osm, things, ...(leftOut ? { leftOut } : {}) }
+}
+
+/** Metres each way over which the woods are evened out where nobody's clearing may show. */
+const COARSE = 150
+
+/**
+ * How thick the woods stand at each dot of a map where a survey of them may not be told: 0 to 1 all over the `estates`, evened out so widely
+ * that no one clearing can be read in it, and one number for all the ground about a private home. -1 is where the survey itself may be used.
+ * `trees` is 1 or 0 for each dot. Gives null for a map with neither on it.
+ */
+export function quietShare(trees, { size, half, homes = [], estates = [] }) {
+  const step = (2 * half) / size
+  const reach = half * Math.SQRT2
+  const near = homes.filter(([x, z]) => Math.hypot(x, z) < reach + HUSH)
+  const circles = estates.filter(([x, z, metres]) => Math.hypot(x, z) < reach + metres)
+  if (!near.length && !circles.length) return null
+  const spot = (i) => [((i % size) + 0.5) * step - half, (Math.floor(i / size) + 0.5) * step - half]
+  const even = circles.length ? blur(trees, size, 1, Math.max(1, Math.round(COARSE / step))) : null
+  const out = Float32Array.from(trees, (_, i) => (even && inEstate(circles, ...spot(i)) ? even[i] : -1))
+  const about = near.map((home) => {
+    const dots = []
+    for (let i = 0; i < out.length; i++) if (hushed([home], ...spot(i))) dots.push(i)
+    return { dots, share: dots.reduce((sum, i) => sum + trees[i], 0) / dots.length }
+  })
+  for (const { dots, share } of about) for (const i of dots) out[i] = share
+  return out
+}
+
+/** The survey of the ground without the small ponds on an estate or about a private home, as each may be in a garden. Gives a new list. */
+export function withoutPonds(cover, { size, half, homes = [], estates = [] }) {
+  const circles = [...estates, ...homes.map(([x, z]) => [x, z, HUSH])]
+  if (!cover || !circles.length) return cover
+  const step = (2 * half) / size
+  const least = Math.max(POND / step ** 2, 4) // a single dot of a wide map says nothing of how large its pond is
+  const out = Uint8Array.from(cover)
+  const seen = new Uint8Array(cover.length)
+  for (let first = 0; first < cover.length; first++) {
+    if (cover[first] !== KIND.water || seen[first]) continue
+    const pond = [first]
+    seen[first] = 1
+    for (const i of pond) {
+      const x = i % size
+      for (const j of [x > 0 ? i - 1 : -1, x < size - 1 ? i + 1 : -1, i - size, i + size]) if (cover[j] === KIND.water && !seen[j]) {
+        seen[j] = 1
+        pond.push(j)
+      }
+    }
+    if (pond.length < least && pond.some((i) => inEstate(circles, ((i % size) + 0.5) * step - half, (Math.floor(i / size) + 0.5) * step - half))) for (const i of pond) out[i] = KIND.grass
+  }
+  return out
 }
 
 /** What is wrong with where our own house stands: on ground that is the golf course's, and well away from every real building. */

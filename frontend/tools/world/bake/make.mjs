@@ -4,7 +4,7 @@ import { packMap } from '../pack.mjs'
 import { drawClosest } from './closest.mjs'
 import { mendClouds } from './clouds.mjs'
 import { chartedSea } from './drawing.mjs'
-import { estatesAbout, treesOf, withoutHouses } from './estates.mjs'
+import { estatesAbout, treesOf, withoutHouses, withoutPonds } from './estates.mjs'
 import { pictureFaults } from './faults.mjs'
 import { LIGHT, crisp, greys, picture, reader, smaller } from './fields.mjs'
 import { dotsOn, whereOn } from './gather.mjs'
@@ -45,10 +45,11 @@ async function around(file, map, size) {
  */
 export async function draw(map, { from, up, homes = [], estates = [], cloudy, mend, size = SIZE }) {
   const { id, level, half } = map
-  const { colour, height, cover, lights, osm, canopy } = from
-  if (mend) mendClouds({ colour, cover, size })
+  const { colour, height, lights, osm, canopy } = from
+  if (mend) mendClouds({ colour, cover: from.cover, size })
   const near = homesAbout(map, homes)
-  const quiet = estatesAbout(map, estates)
+  const quiet = level > 3 ? estatesAbout(map, estates) : [] // on a wider map a dot is as wide as a neighbourhood
+  const cover = level > 3 ? withoutPonds(from.cover, { size, half, homes: near, estates: quiet }) : from.cover
   const faults = level > 1 ? pictureFaults({ id, colour, height, cover, size, cloudy }) : []
   const credits = ['blue-marble', 'black-marble', ...from.surveys]
   let graded
@@ -61,9 +62,9 @@ export async function draw(map, { from, up, homes = [], estates = [], cloudy, me
     if (level > 4) crisp(colour, size, level === 6 ? 1.5 : 0.8, level === 6 ? 2 : 1)
     if (cover) credits.push('worldcover')
     else credits.push('natural-earth')
-    graded = gradeNear({ level, half, colour, height, cover, charted: cover ? null : await chartedSea(map, size), lights, up: await around(up, map, size), size, cloudy: mend, homes: level > 4 ? near : [], estates: level > 4 ? quiet : [] })
+    graded = gradeNear({ level, half, colour, height, cover, charted: cover ? null : await chartedSea(map, size), lights, up: await around(up, map, size), size, cloudy: mend, homes: level > 4 ? near : [], estates: quiet })
   }
-  if (level === 5) raiseWoods({ ...graded, height, cover, metres: 9 })
+  if (level === 5) raiseWoods({ ...graded, height, cover, metres: 9, half, homes: near, estates: quiet })
   if (level === 6) {
     const told = osm && withoutHouses(osm, estates)
     const found = told ? sortOut(told, map) : null

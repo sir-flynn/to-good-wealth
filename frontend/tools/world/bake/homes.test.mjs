@@ -72,7 +72,13 @@ it('lights no lamp for a building near a private home', () => {
 
 it('gives the middle of a map no more closely than the home that it is about', () => {
   const list = { sites: [], maps: [{ id: 'home-5', level: 5, lat: 1.23512, lng: 2.346 }] }
-  expect(listFaults({ ...list, sites: [HOME] }).join()).toContain('home-5 has its middle too closely')
+  for (const home of [HOME, { ...HOME, estate: [{ lat: 1.235, lng: 2.346, metres: 1000 }] }]) expect(listFaults({ ...list, sites: [home] }).join()).toContain('home-5 has its middle too closely')
+})
+
+it('has the pin of every private home on the small globe where the home stands', () => {
+  expect(listFaults({ sites: [HOME], maps: [] }, { known: [{ id: 'home', lat: 1.25, lng: 2.35 }] }).join()).toContain('home is not where the small globe has its pin')
+  expect(listFaults({ sites: [HOME], maps: [] }, { known: [{ id: 'home', lat: 1.24, lng: 2.35 }] }).join()).not.toContain('pin')
+  expect(listFaults(readSites())).toEqual([])
 })
 
 it('makes no nearest map where a private home may be that nobody has settled', () => {
