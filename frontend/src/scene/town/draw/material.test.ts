@@ -4,6 +4,8 @@ import { FAR, NEAR } from './detail'
 import { raiseTown } from './handOver'
 import { townMaterial } from './material'
 import { patched } from './patched'
+import { COLOUR, HELP, HOLED, SHADE } from './surface'
+import { K, OPENING } from '../kit/inks'
 
 vi.mock('./words', async (original) => ({ ...(await original<typeof import('./words')>()), wordSheet: () => new DataTexture() }))
 
@@ -24,6 +26,8 @@ it('lays down what is in front before it paints, from the same corners in the sa
   const [before] = town.children as (typeof town)[]
   const material = town.material as ReturnType<typeof townMaterial>['material']
   expect(before.geometry).toBe(town.geometry)
+  town.layers.set(3)
+  expect(before.layers.mask, 'in the same layers').toBe(town.layers.mask)
   expect(before.renderOrder).toBeLessThan(town.renderOrder)
   expect(before.material).toMatchObject({ colorWrite: false, depthWrite: true, side: material.side })
   const compiled = [before.material as typeof material, material].map((each, i) => {
@@ -40,6 +44,27 @@ it('lays down what is in front before it paints, from the same corners in the sa
     expect(uniforms.uClock).toBe(light.uClock)
   }
   expect(new Raycaster().intersectObject(before, false)).toEqual([])
+})
+
+it('leaves out of the first call everything that has holes in it, and nothing else', () => {
+  // what stands before each `discard` says which surface it is in
+  const before = COLOUR.split('discard').slice(0, -1)
+  const nameOf = (list: Record<string, number>, number: string) => Object.keys(list).find((name) => list[name] === +number)
+  const within = before.map((_, i) => nameOf(K, [...before.slice(0, i + 1).join('').matchAll(/kind==(\d+)/g)].at(-1)![1]))
+  // the last is in the part for windows, where a shape says what is glass and what is not
+  expect(within.slice(0, -1)).toEqual(HOLED.kinds)
+  expect(before.at(-1)).toMatch(/if\(shape<\.5&&!rows\)$/)
+  const shaped = [...COLOUR.matchAll(/if\(\(([^{}]*)\)\)\{[^{}]*shape=step/g)].flatMap(([, which]) => [...which.matchAll(/t==(\d+)/g)].map(([, number]) => nameOf(OPENING, number)))
+  expect(shaped).toEqual(HOLED.openings)
+  expect(COLOUR.match(/shape=/g)).toHaveLength(shaped.length + 1) // and once for all the rest
+  expect(HELP + SHADE).not.toContain('discard')
+
+  const { first } = townMaterial({ map: new DataTexture(new Uint8Array(4), 1, 1), paint: new DataTexture(), steps: 5 })
+  const shader = { uniforms: {}, vertexShader: ShaderLib.basic.vertexShader, fragmentShader: '' }
+  first.onBeforeCompile(shader as unknown as WebGLProgramParametersWithUniforms, null as unknown as WebGLRenderer)
+  const [, out] = shader.vertexShader.match(/if\((.*)\)gl_Position=vec4\(2/)!
+  expect([...out.matchAll(/made==(\d+)\./g)].map(([, number]) => nameOf(K, number))).toEqual([...HOLED.kinds, 'window'])
+  expect([...out.matchAll(/opening==(\d+)\./g)].map(([, number]) => nameOf(OPENING, number))).toEqual(HOLED.openings)
 })
 
 it('says so when what it means to change has gone, or is there twice', () => {

@@ -18,13 +18,20 @@ export const DEALT = 2
 /** A game that kept no number began when there were this many. This never changes. */
 const AT_FIRST = 2
 
-/** The name of a town's plan, in a game that deals from the first `dealt` of its kind. Plans that were added since make no difference. */
-export function planName({ character, plan }: { character: Character; plan: number }, dealt = AT_FIRST, names = plansOf(character)): string {
-  const among = names.slice(0, dealt)
-  return among[plan % among.length]
+/** What a game kept of `DEALT`. One that kept nothing may well say 0, as its server does for any number it was never given. */
+export type Kept = number | null | undefined
+
+/**
+ * The name of a town's plan, in a game that deals from the first `kept` of its kind. Plans that were added since make no difference. A page
+ * older than the game may not have them all, and says so: it would show this town on other ground than everybody else sees.
+ */
+export function planName({ character, plan }: { character: Character; plan: number }, kept: Kept, names = plansOf(character)): string {
+  const dealt = Number.isInteger(kept) && kept! >= 1 ? kept! : AT_FIRST
+  if (dealt > names.length) throw new Error(`This game deals from ${dealt} plans of a ${character} town, and this page has ${names.length}`)
+  return names[plan % dealt]
 }
-/** The ground plan for a town. */
-export const planFor = (town: { character: Character; plan: number }, dealt?: number): Promise<Plan> => planNamed(planName(town, dealt))
+/** The ground plan for a town. Whoever asks must say what the game kept, even if that is nothing. */
+export const planFor = async (town: { character: Character; plan: number }, kept: Kept): Promise<Plan> => planNamed(planName(town, kept))
 export function planNamed(name: string): Promise<Plan> {
   let plan = known.get(name)
   if (!plan) {

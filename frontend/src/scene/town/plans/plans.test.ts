@@ -32,8 +32,8 @@ it('has two plans for each of the six kinds of town', () => {
 })
 
 it('finds a plan for each number a town may have, and the same one every time', async () => {
-  for (const character of CHARACTERS) for (let plan = 0; plan < 16; plan++) expect((await planFor({ character, plan })).character).toBe(character)
-  expect(await planFor({ character: 'hill', plan: 3 })).toBe(await planNamed('hill-2'))
+  for (const character of CHARACTERS) for (let plan = 0; plan < 16; plan++) expect((await planFor({ character, plan }, DEALT)).character).toBe(character)
+  expect(await planFor({ character: 'hill', plan: 3 }, DEALT)).toBe(await planNamed('hill-2'))
 })
 
 it('leaves every town of a running game on its plan when plans are added', () => {
@@ -50,6 +50,17 @@ it('leaves every town of a running game on its plan when plans are added', () =>
       expect(new Set(Array.from({ length: PLANS }, (_, plan) => planName({ character, plan }, later, then))).size, 'a new game has them all').toBe(later)
     }
   }
+})
+
+it('takes what is not a number of plans for a game that kept none', async () => {
+  for (const kept of [0, null, undefined, NaN, -2, 1.5, Infinity]) expect(planName({ character: 'hill', plan: 3 }, kept), String(kept)).toBe('hill-2')
+  expect((await planFor({ character: 'hill', plan: 3 }, 0)).character).toBe('hill')
+})
+
+it('says so when the game deals from more plans than this page has, and shows no other town instead', async () => {
+  const more = plansOf('hill').length + 1
+  expect(() => planName({ character: 'hill', plan: 0 }, more)).toThrow(`from ${more} plans`)
+  await expect(planFor({ character: 'hill', plan: 0 }, more)).rejects.toThrow('this page has')
 })
 
 it('deals from plans that every kind of town has', () => {

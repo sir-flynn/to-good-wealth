@@ -32,6 +32,7 @@ export function raiseTown({ mesh, heights, paints }: DrawnTown, steps: number) {
   const town = new Mesh(geometryOf(mesh), material)
   const before = new Mesh(town.geometry, first)
   before.renderOrder = -1
+  before.layers = town.layers // the same ones, so that nobody has to set them twice
   before.raycast = () => {} // whoever points at a town points at its paint
   town.add(before)
   const dispose = () => [town.geometry, material, first, light.uMap.value, light.uPaint.value].forEach((each) => each.dispose())

@@ -112,7 +112,8 @@ which is dear, on nothing but what is in front. `node tools/towns/weigh.mjs` wei
   and one in `cards.ts`.
 - `plans` holds the ground plans, which `node tools/towns/make.mjs` works out from the sketches in `tools/towns/plans`. Look at each from above
   (`--look <folder>`) before keeping it. Give a new one the next number, and raise `DEALT` in `plans/index.ts` when every kind of town has it. A game
-  must keep the `DEALT` it began with beside its seed and give it to `planFor`, or its towns could move to other ground halfway through.
+  must keep the `DEALT` it began with beside its seed and give it to `planFor`, or its towns could move to other ground halfway through. A game that
+  kept nothing, or 0, counts as having two; one that deals from more than the page has gets an error, not another town.
 - `draw/detail.ts` says how finely each level of quality draws. `draw/town.test.ts` holds them to their triangles and memory.
 
 `node tools/towns/shoot.mjs <list.json> <folder>` takes pictures of towns by dusk, to be judged by eye; its first lines say how. A look

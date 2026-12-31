@@ -2,7 +2,7 @@ import { DoubleSide, MeshBasicMaterial, MeshStandardMaterial, Vector3, type Data
 import { K, OPENING } from '../kit/inks'
 import { SPAN } from './fromAbove'
 import { patched } from './patched'
-import { COLOUR, HELP, SHADE } from './surface'
+import { COLOUR, HELP, HOLED, SHADE } from './surface'
 import { wordSheet } from './words'
 
 export interface TownLight {
@@ -31,7 +31,7 @@ transformed=vL*256.;`
 
 /**
  * Lays down how far away a town is, before it is painted. Paint is dear and a town stands three or four deep, so painting only what is in front
- * takes about a third of the time and gives the same picture. What has holes in it (leaves, clocks, round and arched windows) is left out.
+ * saves time and gives the same picture. What has holes in it is left out. How much it saves depends on the view and the card: see README.md.
  */
 function firstMaterial({ uClock }: TownLight) {
   const material = new MeshBasicMaterial({ side: DoubleSide, colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })
@@ -42,7 +42,7 @@ function firstMaterial({ uClock }: TownLight) {
       ['#include <begin_vertex>', `vec3 vL;vec2 vQ;vec4 vD;${PLACE}`],
       ['#include <fog_vertex>', `#include <fog_vertex>
 float opening=mod(floor(vD.w+.5),128.);
-if(made==${K.leaf}.||made==${K.clock}.||made==${K.window}.&&(opening==${OPENING.arched}.||opening==${OPENING.round}.))gl_Position=vec4(2.,2.,2.,1.);`],
+if(${HOLED.kinds.map((name) => `made==${K[name]}.`).join('||')}||made==${K.window}.&&(${HOLED.openings.map((name) => `opening==${OPENING[name]}.`).join('||')}))gl_Position=vec4(2.,2.,2.,1.);`],
     ])
     shader.fragmentShader = 'void main(){gl_FragColor=vec4(0.);}'
   }
