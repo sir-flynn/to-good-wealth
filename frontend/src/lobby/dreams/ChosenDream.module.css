@@ -87,13 +87,24 @@
 @media (orientation: portrait) and (max-width: 767px) {
   .chosen {
     top: -26dvh; /* likewise, the terrace showing above the page */
-    grid-template: 'picture needs' auto 'picture surprise' auto 'real real' auto 'about about' 1fr / minmax(0, 11fr) minmax(0, 9fr);
+    grid-template: 'picture needs' auto 'picture surprise' auto 'about about' 1fr / minmax(0, 11fr) minmax(0, 9fr);
     padding-top: calc(12px + var(--safe-top));
   }
 
   .picture {
     display: block;
     grid-area: picture;
+  }
+
+  /* On the picture, as another row would leave too little of the other dreams in view. */
+  .real {
+    grid-area: picture;
+    z-index: 1;
+    align-self: end;
+    justify-self: stretch;
+    padding-inline: 4px;
+    background: var(--dusk);
+    font-size: 15px;
   }
 }
 
@@ -131,7 +142,7 @@
 
   .place,
   .blurb {
-    order: 1;
+    order: 2;
     margin: 0;
   }
 
