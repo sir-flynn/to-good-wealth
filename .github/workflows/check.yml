@@ -37,11 +37,25 @@ jobs:
       - run: go test -race ./...
 
   # Thousands of whole games, to see that nobody has an unfair chance. They skip themselves in the job above, as the race detector
-  # makes them take longer than Go allows.
+  # makes them take longer than Go allows. Each part has a runner of its own, and together they play every test of the package once: a
+  # new test falls to the last part, and TestEveryTestBelongsToOnePart reads this file and fails if one is left out.
   simulations:
+    name: simulations (${{ matrix.part }})
     if: github.event_name != 'schedule'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    strategy:
+      fail-fast: false # each part says something of its own
+      matrix:
+        include:
+          - part: who wins
+            tests: -run '^(TestANormalRace|TestBotGamesAreBalanced)$'
+          - part: remortgages
+            tests: -run '^(TestRemortgagingIsNotAnAutomaticMove)$'
+          - part: credit, cover and pensions
+            tests: -run '^(TestUsingTheBankWellPays|TestJudgingCoverPays|TestJudgementPaysInAPension)$'
+          - part: the rest
+            tests: -skip '^(TestANormalRace|TestBotGamesAreBalanced|TestRemortgagingIsNotAnAutomaticMove|TestUsingTheBankWellPays|TestJudgingCoverPays|TestJudgementPaysInAPension)$'
     defaults:
       run:
         working-directory: backend
@@ -53,7 +67,7 @@ jobs:
         with:
           go-version-file: backend/go.mod
           cache: false # the backend job owns the cache
-      - run: go test ./internal/game
+      - run: go test ${{ matrix.tests }} ./internal/game
 
   vulnerabilities:
     runs-on: ubuntu-24.04

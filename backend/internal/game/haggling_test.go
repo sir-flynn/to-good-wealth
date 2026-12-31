@@ -184,6 +184,7 @@ func TestSellersMakeSense(t *testing.T) {
 // Reading the seller has to beat paying what is asked and beat pushing everyone equally hard. A deal is valued as two years of income
 // plus what similar ones sell for, less the price, and one not worth having can always be left.
 func TestReadingTheSellerPays(t *testing.T) {
+	t.Parallel()
 	fixed := func(i int) func(*Card, string) (int, bool) {
 		return func(c *Card, _ string) (int, bool) { return c.Offers[min(i, len(c.Offers)-1)], true }
 	}

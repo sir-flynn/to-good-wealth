@@ -75,6 +75,7 @@ func harmSomebody(rng *rand.Rand, g *Game, oneIn int) {
 
 // Everybody is soon out of The Grind, so that there is plenty for the court to do, and people come, go, dither and send nonsense.
 func TestRandomPlayKeepsTheCourtInOrder(t *testing.T) {
+	t.Parallel()
 	results := map[string]int{}
 	for seed := range uint64(12) {
 		t.Run(fmt.Sprintf("seed %d", seed), func(t *testing.T) {
