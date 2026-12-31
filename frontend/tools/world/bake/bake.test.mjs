@@ -174,7 +174,7 @@ it('uses the picture that covers the place', () => {
   expect(dayIn('https://download.geofabrik.de/asia/jordan/jordan-261230.osm.pbf')).toBe('2026-12-30')
 })
 
-const ground30 = (map) => ({ map, height: new Float32Array(2048 * 2048).fill(30), cover: new Uint8Array(2048 * 2048).fill(KIND.grass) })
+const ground30 = (map) => ({ map, height: new Float32Array(SIZE * SIZE).fill(30), cover: new Uint8Array(SIZE * SIZE).fill(KIND.grass) })
 it('packs a place that the page can read, with nothing but the ground for a private home', () => {
   const map = { ...SITE, turn: 0, half: 12_500 }
   const osm = trimmed({ elements: [{ type: 'way', id: 7, tags: { building: 'house', height: '9' }, geometry: [[0, 0], [0, 12], [9, 12], [9, 0], [0, 0]].map(([x, up]) => { const [lat, lon] = toEarth(map, x + 30, up); return { lat, lon } }) }] })
@@ -191,8 +191,8 @@ it('packs a place that the page can read, with nothing but the ground for a priv
 it('reads the ground through maps whose middles are elsewhere', () => {
   const middle = toEarth({ ...SITE, turn: 0 }, 800, 0)
   const map = { lat: middle[0], lng: middle[1], turn: 0, half: 3125 }
-  const height = Float32Array.from({ length: 2048 * 2048 }, (_, i) => ((i % 2048) + 0.5) / 2048 * 6250) // rises a metre in a metre to the east
-  const ground_ = groundAbout(SITE, [{ map, height, cover: new Uint8Array(2048 * 2048) }])
+  const height = Float32Array.from({ length: SIZE * SIZE }, (_, i) => ((i % SIZE) + 0.5) / SIZE * 6250) // rises a metre in a metre to the east
+  const ground_ = groundAbout(SITE, [{ map, height, cover: new Uint8Array(SIZE * SIZE) }])
   expect(ground_.height(0, 0)).toBeCloseTo(3125 - 800, 0)
   expect(ground_.height(100, 50)).toBeCloseTo(3125 - 700, 0)
   expect(() => ground_.height(9000, 0)).toThrow('beyond its maps')
