@@ -30,6 +30,8 @@ import { useOuting } from './useOuting'
 const AFTER_CAMERA = -1.5
 /** What a player gets who is needed at the table. */
 const HURRY_S = 1.5
+/** After waiting this long for a place, somebody is told that they need not. Even a slow machine is ready sooner when its maps can be had. */
+const SLOW_MS = 60_000
 /** How long the board's camera may take to find the globe first, when it was looking at something else. */
 const FINDS_S = 2.5
 const IN_PICTURE = 0.8
@@ -77,7 +79,7 @@ export function World({ screen }: { screen: Screen }) {
     for (const undo of now.undo.reverse()) undo()
     tell(false)
     leave()
-    useAway.setState({ place: null, stage: null, waiting: false, problem })
+    useAway.setState({ place: null, stage: null, waiting: false, slow: false, problem })
     director.leave('place')
   }, [leave, tell])
 
@@ -92,7 +94,9 @@ export function World({ screen }: { screen: Screen }) {
       thrift.reflection = true
       useDots.setState({ side: 1 })
     })
-    useAway.setState({ place, stage: 'turning', waiting: true, choosing: false, problem: null })
+    const slow = setTimeout(() => useAway.setState({ slow: true }), SLOW_MS)
+    mine.undo.push(() => clearTimeout(slow))
+    useAway.setState({ place, stage: 'turning', waiting: true, slow: false, choosing: false, problem: null })
     void ended.then(how => { mine.ended = how })
     const lost = (error: unknown) => {
       if (trip.current !== mine) return
@@ -110,7 +114,8 @@ export function World({ screen }: { screen: Screen }) {
       await new Promise(resolve => setTimeout(resolve, 60)) // the board's pictures are made anew at their smaller size before anything sets off
       if (trip.current !== mine) return
       mine.journey?.welcome(outing)
-      useAway.setState({ waiting: false })
+      clearTimeout(slow)
+      useAway.setState({ waiting: false, slow: false })
     }).catch(lost)
   }, [gl, get, has, finish, setEvents])
 

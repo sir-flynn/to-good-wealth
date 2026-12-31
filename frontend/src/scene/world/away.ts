@@ -12,6 +12,8 @@ export interface Away {
   stage: Stage | null
   /** The maps or the place itself are still being made ready. */
   waiting: boolean
+  /** That has taken so long that something may be wrong. It is still tried. */
+  slow: boolean
   /** Said once, when a journey could not be made. */
   problem: string | null
   /** The table waits on this player, or soon moves on without them, so nobody sets off. */
@@ -19,7 +21,7 @@ export interface Away {
 }
 
 /** Whether this player's picture is away from the board. The game goes on without it, and nobody else is told. */
-export const useAway = create<Away>()(() => ({ destinations: [], choosing: false, place: null, stage: null, waiting: false, problem: null, needed: false }))
+export const useAway = create<Away>()(() => ({ destinations: [], choosing: false, place: null, stage: null, waiting: false, slow: false, problem: null, needed: false }))
 
 /** Whether the table needs this player, for the camera and the page alike. */
 export function heed(needed: boolean) {

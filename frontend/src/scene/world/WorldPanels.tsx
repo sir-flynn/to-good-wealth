@@ -26,9 +26,9 @@ export function WorldPanels() {
   return <Panels {...useAway()} />
 }
 
-export function Panels({ destinations, choosing, place, stage, waiting, problem, needed }: Away) {
+export function Panels({ destinations, choosing, place, stage, waiting, slow, problem, needed }: Away) {
   const viewed = useBoard(({ viewing }) => viewing?.dreamId)
-  if (place) return <AwayBar place={place} stage={stage} waiting={waiting} />
+  if (place) return <AwayBar place={place} stage={stage} waiting={waiting} slow={slow} />
   if (!destinations.length) return null
   return (
     <>
@@ -66,7 +66,7 @@ function LookRound({ destinations, needed }: { destinations: Destination[]; need
   )
 }
 
-function AwayBar({ place: { name, where, told, credits, extracts }, stage, waiting }: { place: Destination; stage: Stage | null; waiting: boolean }) {
+function AwayBar({ place: { name, where, told, credits, extracts }, stage, waiting, slow }: { place: Destination; stage: Stage | null; waiting: boolean; slow: boolean }) {
   const mine = useMyMove()
   const there = stage === 'there'
   const leaving = stage === 'home' || stage === 'over'
@@ -76,6 +76,7 @@ function AwayBar({ place: { name, where, told, credits, extracts }, stage, waiti
         <p role="status" className={styles.words}>
           <strong>{said(name, stage, waiting)}</strong>
           {there && <span>{where}. {HAND}</span>}
+          {waiting && slow && <span>This is taking longer than it should. You can go back, and try again later.</span>}
           {mine && <span className={text.note}>It is your turn at the table.</span>}
         </p>
         {!leaving && <Button primary={there} onClick={() => director.leave('place')}>Back to the board</Button>}

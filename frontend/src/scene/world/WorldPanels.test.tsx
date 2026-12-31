@@ -5,7 +5,7 @@ import { Panels } from './WorldPanels'
 
 const GLENEAGLES = { id: 'the-gleneagles-hotel', name: 'Gleneagles', where: 'Perthshire, Scotland', told: 'Modelled from maps. Not approved by the hotel.', credits: [{ title: 'Land', licence: 'OGL v3', terms: '', address: '', wording: 'Contains public land data' }], extracts: [] }
 const render = (state: Partial<Away>) =>
-  renderToString(<Panels destinations={[]} choosing={false} place={null} stage={null} waiting={false} problem={null} needed={false} {...state} />)
+  renderToString(<Panels destinations={[]} choosing={false} place={null} stage={null} waiting={false} slow={false} problem={null} needed={false} {...state} />)
 
 it('says nothing at all where there is nowhere to go', () => {
   expect(render({})).toBe('')
@@ -35,6 +35,13 @@ it('says what is happening on the way, and offers the way home until it has been
   expect(at('there')).toContain('Contains public land data')
   expect(at('home')).toContain('Flying home to your game')
   expect(at('home')).not.toContain('Back to the board')
+})
+
+it('says so when a place takes too long to find, and that they can go back', () => {
+  const waiting = (slow: boolean) => render({ destinations: [GLENEAGLES], place: GLENEAGLES, stage: 'turning', waiting: true, slow })
+  expect(waiting(false)).not.toContain('longer than it should')
+  expect(waiting(true)).toContain('This is taking longer than it should. You can go back')
+  expect(waiting(true)).toContain('Back to the board')
 })
 
 it('tells a player when a place could not be reached', () => {
