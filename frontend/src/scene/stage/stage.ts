@@ -42,6 +42,7 @@ export class Stage {
       console.error('Taken off the stage:', error)
       this.leave(act)
       asTheBoardIs()
+      this.shown = true
       drawBoard(delta)
       act.dropped?.()
     } finally {

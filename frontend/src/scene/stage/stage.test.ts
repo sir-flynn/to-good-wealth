@@ -82,6 +82,17 @@ it('takes off an act that fails, tells it so, and draws the board in the same pi
   expect(stage.boardShown).toBe(true)
 })
 
+it('says the board is shown when an act fails over another that hides it', () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  stage.take(untidy(false))
+  stage.paint(gl, 0.016, board)
+  stage.take({ draw() { throw new Error('no maps') } })
+  stage.paint(gl, 0.016, board)
+  expect(stage.boardShown).toBe(true)
+  stage.paint(gl, 0.016, board)
+  expect(stage.boardShown).toBe(false)
+})
+
 // Two of these would draw two pictures, one over the other, and with none at some level the canvas would draw by itself.
 const SOURCES = import.meta.glob<string>('../../**/*.{ts,tsx}', { query: '?raw', import: 'default', eager: true })
 
