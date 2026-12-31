@@ -88,7 +88,20 @@ npm run world:guard    # fails if map or survey data has got into git
 ## Towns
 
 `src/scene/town/describe.ts` works out a player's whole town from the game's seed and what everybody can see that they own. Every browser does so
-for itself, so it uses whole numbers alone (`chance.ts`), and `npm run towns:engines` checks that all of them agree. Nothing draws it yet.
+for itself, so it uses whole numbers alone (`chance.ts`), and `npm run towns:engines` checks that all of them agree.
+
+`src/scene/town/draw/town.ts` draws one: `drawTown(town, plan, colour, detail)` gives a mesh and two pictures of the town from above. It touches no
+page, so it can run in a worker, and it all goes through the one material in `draw/material.ts`. **Nothing in the game shows it yet.** Under it:
+
+- `kit` holds the shapes. Everything is put into a `Bag`, which leaves out what is smaller than its `least`. That number alone tells a town seen
+  from the board from one seen close to, so nothing may throw the shared dice only when it is drawn: use `r.apart()`.
+- `recipes` has a building for every card: a base in `homes`, `trade` or `grand`, and the card's own joke in `tells.ts`. A new card needs a line there
+  and one in `cards.ts`.
+- `plans` holds the ground plans, which `node tools/towns/make.mjs` works out from the sketches in `tools/towns/plans`. Look at each from above
+  (`--look <folder>`) before keeping it.
+- `draw/detail.ts` says how finely each level of quality draws. `draw/town.test.ts` holds them to their triangles and memory.
+
+`node tools/towns/shoot.mjs <list.json> <folder>` takes pictures of towns by dusk, to be judged by eye; its first lines say how.
 
 ## Graphics levels
 
