@@ -12,6 +12,8 @@ const WARM = [
   'dice-roll-two', 'car-step', 'card-in', 'sting-turn',
 ]
 
+const ASK_AGAIN_MS = 1000
+
 /** The parts that need an AudioContext. */
 interface Desk { graph: Graph; effects: Effects; ambience: Ambience; music: Music }
 
@@ -21,6 +23,7 @@ export class Engine {
   private desk: Desk | null = null
   private playlist: Playlist | null = null
   private layers: Layers = {}
+  private asking = 0
 
   /** Call from a tap or key press; harmless on every one, and it also recovers after iOS interrupts for a call. */
   unlock() {
@@ -31,7 +34,6 @@ export class Engine {
     }
     if (typeof AudioContext === 'undefined') return
     const graph = new Graph(busLevels(useSettings.getState()))
-    graph.context.resume().catch(() => undefined) // refused if the page goes before it has started
     const desk: Desk = {
       graph,
       effects: new Effects(graph, this.library),
@@ -39,6 +41,10 @@ export class Engine {
       music: new Music(graph, this.library),
     }
     this.desk = desk
+    graph.context.addEventListener('statechange', () => {
+      if (graph.context.state === 'suspended') this.askAgain()
+    })
+    this.start()
     desk.music.bless()
     this.applyLevels()
     useSettings.subscribe(() => this.applyLevels())
@@ -80,8 +86,23 @@ export class Engine {
 
   wake() {
     if (document.hidden || !this.desk) return
-    this.desk.graph.context.resume().catch(() => undefined)
+    this.start()
     this.desk.music.setPaused(false)
+  }
+
+  private start() {
+    this.desk?.graph.context.resume().catch(() => this.askAgain()) // also refused if the page goes before it has started
+  }
+
+  /**
+   * A busy computer can be too slow to open its sound device. The browser then refuses, or says that it is running and suspends itself
+   * seconds later, and never tries again by itself. The player has pressed once, and that lasts, so no other press is needed.
+   */
+  private askAgain() {
+    clearTimeout(this.asking)
+    this.asking = window.setTimeout(() => {
+      if (!document.hidden && this.desk?.graph.context.state !== 'running') this.start()
+    }, ASK_AGAIN_MS)
   }
 
   private applyLevels() {
