@@ -117,10 +117,17 @@ One distribution, one origin (`origin.<domain>`, HTTP, port 8080), two behaviour
 **Accepted compromise:** CloudFront to the server is plain HTTP. It carries nicknames, seat tokens and the origin key, but no passwords or payments. Revisit this if accounts or payments ever arrive.
 
 ## 7. Releases
-All tests run on each pull request and each push to `main`. A release is a button in GitHub Actions, never automatic. Rollback is the same button with an older commit. It has three separate jobs:
+All tests run on each pull request and each push to `main`. A release is a button in GitHub Actions, never automatic. Rollback is the same button with an older commit. It has four separate jobs:
 1. **Look:** checks that the commit is on `main`, and whether its bundle is already stored. If so the build and upload are skipped, so a retry or a rollback uses the stored one.
-2. **Build:** read-only access to the repo and no AWS sign-in. It runs `npm ci --ignore-scripts` where the build allows, and makes one bundle: the arm64 server and front desk, and the page, about 50 MB.
-3. **Deploy:** signs in to AWS, uploads the bundle as one object with its SHA-256 checksum attached (a single `s3api put-object` with `--checksum-sha256` and `--if-none-match '*'`, because `aws s3 cp` splits large files and stores a different checksum), and runs the release document. It installs nothing.
+2. **Ask whether Check passed:** unless the bundle is stored, the newest full run of `check.yml` on exactly that commit must have passed. It has no AWS sign-in, and may only read the repo and its runs.
+3. **Build:** read-only access to the repo and no AWS sign-in. It runs `npm ci --ignore-scripts` where the build allows, and makes one bundle: the arm64 server and front desk, and the page, about 50 MB.
+4. **Deploy:** signs in to AWS, uploads the bundle as one object with its SHA-256 checksum attached (a single `s3api put-object` with `--checksum-sha256` and `--if-none-match '*'`, because `aws s3 cp` splits large files and stores a different checksum), and runs the release document. It installs nothing.
+
+**What counts as passed** is decided by `.github/scripts/checked.mjs`, which has tests of its own:
+- Only a run from a push or started by hand counts. The weekly run looks only for vulnerabilities, and a pull request's run tests what a merge would give.
+- The newest one decides, by when it last started. So a failure after a pass refuses the commit, one that is still going has to be waited for, and a run that is started again counts from then.
+- **A commit with no run:** a push that changes only documents or designs starts none, and a push of several commits tests only the last. The refusal gives the commands that start one. GitHub runs a workflow on a branch and not on a commit, so an older commit gets a branch of its own until its run has passed.
+- **A rollback asks nothing**, as long as the bundle is stored. It was stored only after its commit had passed here, or before this was asked (31 December 2026), and nobody but the owner can delete or replace it. Asking again could refuse the one good release on a bad day, when tests fail for a reason of their own or GitHub has deleted an old run. A rollback to a commit that was never stored is a new build, and has to pass like any other. There is no box to tick that skips the question.
 
 So a bad dependency cannot reach AWS from the build. It could still slip code into the bundle, but that code runs only as the unprivileged game user: the install script and service files come from the owner's stack, and nothing in a bundle runs as root. All actions are pinned to a full commit. **Write access to `main` still means control of the game.**
 

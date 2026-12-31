@@ -7,7 +7,7 @@ on:
     paths-ignore: [design/**, docs/**, '**.md']
   schedule:
     - cron: '17 6 * * 1' # new vulnerabilities appear without any change of ours
-  workflow_dispatch:
+  workflow_dispatch: # a commit may be released once this or a push has passed on it, so both play everything: see release.yml
 
 permissions:
   contents: read
@@ -166,7 +166,7 @@ jobs:
       - run: pipx install cfn-lint==1.64.0
       - run: cfn-lint --regions eu-west-2 -- infra/foundation.yaml infra/game.yaml
       - run: cfn-lint --regions us-east-1 -- infra/edge.yaml
-      - run: node --test infra/edge/*.test.mjs
+      - run: node --test infra/edge/*.test.mjs .github/scripts/*.test.mjs
       - run: infra/rehearsal/rehearse-deploy.sh
       # Most scripts for the server have no .sh ending, so find them by their first line.
       - run: grep -rlE '^#!.*\bbash|^# shellcheck shell=bash' infra .github/scripts | xargs shellcheck --severity=warning

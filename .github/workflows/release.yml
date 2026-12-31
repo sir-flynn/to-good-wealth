@@ -59,12 +59,37 @@ jobs:
           key="bundles/$COMMIT.tar.gz"
           found=$(aws s3api list-objects-v2 --bucket "$BUCKET" --prefix "$key" --query 'Contents[0].Key' --output text)
           if [[ $found == "$key" ]]; then stored=yes; else stored=no; fi
+          if [[ $stored == yes ]]; then echo "::notice::This bundle is stored already, so Check is not asked about it again."; fi
           echo "stored=$stored" >> "$GITHUB_OUTPUT"
+
+  # A bundle is built only for a commit that has passed every test. One that is stored passed here before, or was let in before
+  # this was asked, and is not held up again: rolling back must work on a bad day. No sign-in to AWS here, as this runs a script.
+  checked:
+    name: Ask whether Check passed
+    needs: look
+    if: needs.look.outputs.stored == 'no'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }} # the script that belongs to this workflow, not the one in the commit to be released
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/check.yml/runs?head_sha=$COMMIT&per_page=100" \
+            --jq '.workflow_runs[]' > "$RUNNER_TEMP/runs"
+          node .github/scripts/checked.mjs "$COMMIT" < "$RUNNER_TEMP/runs"
 
   # Runs code from hundreds of packages, so it gets no sign-in to AWS and no shared cache.
   build:
     name: Build the bundle
-    needs: look
+    needs: [look, checked]
     if: needs.look.outputs.stored == 'no'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -98,7 +123,7 @@ jobs:
     needs: [look, build]
     if: >-
       !cancelled() && needs.look.result == 'success' &&
-      (needs.build.result == 'success' || (needs.build.result == 'skipped' && inputs.mode != 'upload-only'))
+      (needs.build.result == 'success' || (needs.look.outputs.stored == 'yes' && inputs.mode != 'upload-only'))
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     permissions:
