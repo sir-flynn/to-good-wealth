@@ -6,7 +6,7 @@ import { Credits } from '../../world/credits/Credits'
 import type { Destination, Stage } from '../../world'
 import { director } from '../camera/director'
 import { useBoard } from '../store'
-import { type Away, choose, useAway } from './away'
+import { type Away, choose, useAway, visit } from './away'
 import { inOrder } from './order'
 import { SeeWhere } from './SeeWhere'
 import { useNeeded } from './useNeeded'
@@ -21,9 +21,12 @@ const said = (name: string, stage: Stage | null, waiting: boolean) => {
 }
 
 /** What the page says about the world beyond the board: where one can go, and how to come home. */
-export const WorldPanels = () => <Panels {...useAway()} needed={useNeeded()} />
+export function WorldPanels() {
+  useNeeded()
+  return <Panels {...useAway()} />
+}
 
-export function Panels({ destinations, choosing, place, stage, waiting, problem, needed }: Away & { needed: boolean }) {
+export function Panels({ destinations, choosing, place, stage, waiting, problem, needed }: Away) {
   const viewed = useBoard(({ viewing }) => viewing?.dreamId)
   if (place) return <AwayBar place={place} stage={stage} waiting={waiting} />
   if (!destinations.length) return null
@@ -31,7 +34,7 @@ export function Panels({ destinations, choosing, place, stage, waiting, problem,
     <>
       <button type="button" className={styles.door} onClick={() => choose(true)}>Look round the world</button>
       {problem && !choosing && <p role="status" className={styles.problem}>{problem} <Button onClick={() => choose(false)}>Close</Button></p>}
-      {viewed && !choosing && !needed && <SeeWhere placeId={viewed} className={styles.where} />}
+      {viewed && !choosing && <SeeWhere placeId={viewed} className={styles.where} />}
       {choosing && <LookRound destinations={destinations} needed={needed} />}
     </>
   )
@@ -41,7 +44,7 @@ function LookRound({ destinations, needed }: { destinations: Destination[]; need
   const mine = useMe()?.dreamId
   const go = (placeId: string) => {
     choose(false)
-    director.ask({ kind: 'place', placeId }, 'asked')
+    visit(placeId)
   }
   return (
     <Dialog title="Look round the world" onClose={() => choose(false)}>

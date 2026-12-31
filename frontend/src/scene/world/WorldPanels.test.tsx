@@ -4,7 +4,7 @@ import type { Away } from './away'
 import { Panels } from './WorldPanels'
 
 const GLENEAGLES = { id: 'the-gleneagles-hotel', name: 'Gleneagles', where: 'Perthshire, Scotland', told: 'Modelled from maps. Not approved by the hotel.', credits: [{ title: 'Land', licence: 'OGL v3', terms: '', address: '', wording: 'Contains public land data' }], extracts: [] }
-const render = (state: Partial<Away & { needed: boolean }>) =>
+const render = (state: Partial<Away>) =>
   renderToString(<Panels destinations={[]} choosing={false} place={null} stage={null} waiting={false} problem={null} needed={false} {...state} />)
 
 it('says nothing at all where there is nowhere to go', () => {

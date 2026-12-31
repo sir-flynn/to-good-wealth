@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, expect, it } from 'vitest'
-import { useAway } from './away'
+import { director } from '../camera/director'
+import { heed, useAway, visit } from './away'
 import { SeeWhere } from './SeeWhere'
 
 const barn = { id: 'barn', name: 'The barn', where: 'Somewhere', told: '', credits: [], extracts: [] }
@@ -10,7 +11,7 @@ const shown = (placeId: string, away: Partial<typeof start>) => {
   Object.assign(start, away)
   return renderToStaticMarkup(<SeeWhere placeId={placeId} />)
 }
-afterEach(() => { Object.assign(start, { destinations: [], place: null }) })
+afterEach(() => { Object.assign(start, { destinations: [], place: null, needed: false }) })
 
 it('is offered only for a place that is there', () => {
   expect(shown('barn', { destinations: [] })).toBe('')
@@ -20,4 +21,21 @@ it('is offered only for a place that is there', () => {
 
 it('is not offered to somebody who is away already', () => {
   expect(shown('barn', { destinations: [barn], place: barn })).toBe('')
+})
+
+it('is not offered while the table waits on them, wherever it stands', () => {
+  expect(shown('barn', { destinations: [barn], needed: true })).toBe('')
+})
+
+it('leaves nothing waiting that would take the camera later, once they have answered', () => {
+  heed(true)
+  expect(useAway.getState().needed).toBe(true)
+  visit('barn')
+  heed(false)
+  expect(director.visit).toBeNull()
+  visit('barn')
+  expect(director.visit?.subject).toEqual({ kind: 'place', placeId: 'barn' })
+  heed(true)
+  expect(director.visit).toBeNull()
+  heed(false)
 })
