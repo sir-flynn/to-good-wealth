@@ -32,5 +32,5 @@ it('is told of on the privacy page, since the browser keeps it', () => {
   const page = renderToStaticMarkup(<PrivacyPage />)
   vi.unstubAllGlobals()
   expect(page).toContain('whether the game may fly to real places by itself and fetch maps of them')
-  expect(page).toContain('which real places you have been')
+  expect(page.replace(/\s+/g, ' ')).toContain('the real places you have been flown to or shown a picture of, with that game’s code and the rounds it happened in')
 })

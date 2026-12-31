@@ -107,9 +107,10 @@ npm run world:flight   # flies from a real game to a place and home, ten times, 
   learnt from it. `useJourneys.ts` waits for a quiet moment with the place at hand, and `useWay.ts` says whether this player flies, is asked
   first, sees a still or has nothing at all. `game.json` is a whole recorded game for its test; the first lines of
   `backend/internal/game/journeys_test.go` say how it was written.
-- **Stills** for whoever wants no movement are in `src/scene/world/stills`, drawn by the game from the invented land. Never put in one that shows a real map.
+- **Stills** for whoever wants no movement are in `src/scene/world/stills`, drawn by the game from the invented land. Never put in one that shows a real map:
+  the guard knows the approved ones by their SHA-256, so a new one needs a line in `tools/world/guard.mjs`.
 - **Whose maps are in the picture** is said for as long as they are, in full and with the nearest first. `words.ts` adds that a public place has
-  nothing to do with the game. For anywhere else it adds nothing, and nothing in the code or on the page may say why.
+  nothing to do with the game. Anywhere else has only its own words.
 - **A new source** is added to `tools/world/sources.mjs` once its terms have been read, and to LICENSE-MAPS.md. Ask `refused.mjs` about every
   address before fetching from it: it turns away what lies beside files we may use and may not be used itself.
 - **An archive carries its licences**: `LICENCES.txt`, which `writeArchive` adds, and the OpenStreetMap extract each place was drawn from,
