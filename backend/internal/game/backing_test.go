@@ -49,7 +49,7 @@ func asked(t *testing.T, set func(*Game, []*Player), cash ...int) (*Game, []*Pla
 	g.endGame()
 	g.takeStock(g.state.TurnID)
 	checkInvariants(t, g)
-	return g, players
+	return g, slices.Clone(players) // which stays as it is when somebody leaves
 }
 
 // everyMove is each type of move there is, read from the rules themselves so that a new one cannot be forgotten.
@@ -203,7 +203,7 @@ func TestTheMoneyFirstMakesUpForWhatLoses(t *testing.T) {
 func TestWhoIsAsked(t *testing.T) {
 	g, p := asked(t, func(_ *Game, p []*Player) {
 		p[1].Reserved, p[1].Cash = 300_000, 0
-		p[2].Ring, p[2].Pension = ringInner, Pension{} // with a living to earn
+		p[2].Ring, p[2].Pension, p[2].Fame = ringInner, Pension{}, nil // with a living to earn
 		p[2].refresh()
 		thingIn(p[3], 1, 10_000)
 	}, 900_000, 0, 900_000, 0)

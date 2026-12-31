@@ -14,9 +14,6 @@ import (
 	"testing"
 )
 
-// flagsToTry are where the design would have the flags once there are parts to buy.
-var flagsToTry = map[string]int{raceShort: 70, raceNormal: 85, raceLong: 95}
-
 // building is what a number of games made of the landmarks. Many games add to it at once.
 type building struct {
 	sync.Mutex
@@ -56,7 +53,7 @@ func helpedBy(g *Game, p *Player, a Action) string {
 
 // built sets a table up as one of the settings below, and has b watch it.
 func (b *building) built(rt raceTable, how string, flag int) raceTable {
-	first, begun, weighed := 0, false, map[string]bool{}
+	first, begun := 0, false
 	watch := kind{move: func(g *Game, p *Player, a Action) Action {
 		b.Lock()
 		defer b.Unlock()
@@ -88,7 +85,7 @@ func (b *building) built(rt raceTable, how string, flag int) raceTable {
 			begun = true
 			s.Race.Flag, s.Race.Planted = flag, flag
 			switch how {
-			case "all", "giving-up":
+			case "all":
 			case "none":
 				s.Landmarks = nil
 			default: // only one of them does anything, or none of them, and the rest only bring points
@@ -99,12 +96,6 @@ func (b *building) built(rt raceTable, how string, flag int) raceTable {
 				}
 			}
 			g.priceParts()
-		}
-		for _, p := range s.Players {
-			if how == "giving-up" && p.EscapedTurn > 0 && !weighed[p.ID] { // as it would be if botsGiveUp were on
-				weighed[p.ID] = true
-				p.deeds.without = g.farFromDream(p)
-			}
 		}
 		if s.Phase != phaseOver || s.Result == nil {
 			return
@@ -151,8 +142,8 @@ func (b *building) tell(t *testing.T) {
 }
 
 // TestWhatLandmarksDo plays the same seeds with landmarks and without, and with only one of them doing anything. EMPIRE_LANDMARKS chooses
-// from all, none, points, ferry, tram, lookout, workshop and giving-up, where bots far from their dream do without it. EMPIRE_FLAG
-// moves the flag, and the RACE_ settings choose the rest.
+// from all, none, points, ferry, tram, lookout and workshop.
+// EMPIRE_FLAG moves the flag, and the RACE_ settings choose the rest.
 // It only reports: the figures are held to their aims where everything has come together.
 func TestWhatLandmarksDo(t *testing.T) {
 	for _, size := range chosen("RACE_PLAYERS", []string{"2", "4"}) {
@@ -165,7 +156,7 @@ func TestWhatLandmarksDo(t *testing.T) {
 					tables := racesOf(rt, setting("RACE_GAMES", raceFirstSize*players))
 					b := newBuilding()
 					for i := range tables {
-						tables[i] = b.built(tables[i], how, setting("EMPIRE_FLAG", flagsToTry[length]))
+						tables[i] = b.built(tables[i], how, setting("EMPIRE_FLAG", courses[length][players-MinPlayers].flag))
 					}
 					show(t, figures(playRaces(t, tables), length))
 					b.tell(t)
@@ -185,7 +176,7 @@ func TestNobodyWinsByBuildingAlone(t *testing.T) {
 				rt := raceTable{players: players, length: length, headStart: true}
 				tables, b, won := racesOf(rt, setting("RACE_GAMES", raceFirstSize*players)), newBuilding(), map[bool]*winShare{}
 				for i := range tables {
-					tables[i] = b.built(tables[i], "all", setting("EMPIRE_FLAG", flagsToTry[length]))
+					tables[i] = b.built(tables[i], "all", setting("EMPIRE_FLAG", courses[length][players-MinPlayers].flag))
 					tables[i].kinds["p1"] = kind{prepare: func(p *Player) { p.deeds.without = p.Ring == ringOuter }, move: skipsDream}
 				}
 				for _, g := range playRaces(t, tables) {

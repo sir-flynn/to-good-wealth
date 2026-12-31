@@ -93,6 +93,7 @@ func figures(games []raced, length string) []figure {
 	biggest := 0.0
 	problems, comebacks, by := 0, map[string]int{}, map[string]int{}
 	seats, after, rest, jobs, wants := map[int]*winShare{}, map[int]*winShare{}, map[int]*winShare{}, map[string]*winShare{}, map[terms]*winShare{}
+	frontLost, revealed, asked, taken, reopened, built, finished := 0, 0, 0, 0, 0, 0, map[string]int{}
 	helped, living := map[bool][]int{}, map[bool]*winShare{}
 	for _, g := range games {
 		if g.over {
@@ -129,6 +130,19 @@ func figures(games []raced, length string) []figure {
 			if !g.won(g.atCall[0].PlayerID) {
 				changed++
 			}
+		}
+		if g.ahead != "" && !g.won(g.ahead) {
+			frontLost++
+		}
+		if g.aheadLast != "" {
+			asked++
+			if !g.won(g.aheadLast) {
+				revealed++
+			}
+		}
+		taken, reopened, built = taken+g.taken, reopened+g.reopened, built+g.parts
+		for _, id := range g.finished {
+			finished[id]++
 		}
 		if g.caller != "" {
 			called++
@@ -211,6 +225,17 @@ func figures(games []raced, length string) []figure {
 	note("F8 whoever reaches the flag wins", rate, rate >= 65 && rate <= 80, "65 to 80%", "%.1f%%", rate)
 	rate = outOf(changed, ended)
 	note("F9 the lead changes from the call to the podium", rate, rate >= 15 && rate <= 30, "15 to 30%", "%.1f%%", rate)
+	rate = outOf(frontLost, ended)
+	fewest := 15.0
+	if players == 2 {
+		fewest = 10
+	}
+	note("E1 whoever is really in front at the call loses", rate, rate >= fewest && rate <= 30, fmt.Sprintf("%.0f to 30%%", fewest), "%.1f%%", rate)
+	rate = outOf(revealed, asked)
+	note("E2 whoever is in front at the last question loses", rate, rate < 30, "under 30%", "%.1f%% of %d", rate, asked)
+	each := float64(taken) / float64(max(1, ended))
+	note("E4 quarters taken from somebody", each, each >= 4, "at least 4 a game", "%.1f a game, and %.2f more with the last money", each, float64(reopened)/float64(max(1, ended)))
+	note("E5 landmarks", float64(built)/float64(max(1, ended)), true, "to report", "%.1f parts a game; finished, in %% of games: ferry %.0f, tram %.0f, lookout %.0f, workshop %.0f", float64(built)/float64(max(1, ended)), outOf(finished[landmarkFerry], ended), outOf(finished[landmarkTram], ended), outOf(finished[landmarkLookout], ended), outOf(finished[landmarkWorkshop], ended))
 	note("F10 the first to a dream wins", outOf(firstWon, dreams), outOf(firstWon, dreams) <= float64(firstsMayWin[players]), fmt.Sprintf("at most %d%%", firstsMayWin[players]), "%.1f%%", outOf(firstWon, dreams))
 	note("F11 whoever leads half way to the flag wins", outOf(halfWon, halves), players != 4 || outOf(halfWon, halves) < 65, "under 65% with four", "%.1f%%", outOf(halfWon, halves))
 	note("F12 the second is within 25 points at the call", outOf(close, ended), outOf(close, ended) >= 60, "at least 60%", "%.1f%%", outOf(close, ended))

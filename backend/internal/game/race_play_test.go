@@ -68,6 +68,12 @@ type raced struct {
 	firstDream     string
 	halfway        string // who led when somebody was half way to the flag
 	atCall         []placed
+	ahead          string   // who was really in front as the last lap was called, with what they had in hand
+	aheadLast      string   // and as the last question was put
+	taken          int      // quarters that went from one player to another before the final count
+	reopened       int      // and at it
+	parts          int      // of landmarks
+	finished       []string // landmarks
 	winners        []string
 	shared         bool // the first two had as many points
 	event          bool
@@ -175,6 +181,7 @@ type raceWatch struct {
 	rungs   map[string]int
 	plan    map[string]int // rungs that somebody could have reached on their last turn
 	atDream map[string]int
+	runners [quarterCount]string
 }
 
 func newRaceWatch(g *Game) *raceWatch {
@@ -270,7 +277,18 @@ func (w *raceWatch) after(p *Player, round int) {
 	}
 	if c := s.Closing; c != nil && w.out.callRound == 0 {
 		w.out.callRound, w.out.caller, w.out.why = round, c.FirstID, c.Why
-		w.out.atCall = g.standings()
+		w.out.atCall, w.out.ahead = g.standings(), withHands(g.standings())
+	}
+	if g.lastQuestion() && w.out.aheadLast == "" {
+		w.out.aheadLast = withHands(g.standings())
+	}
+	for i := range w.runners {
+		if now := g.runnerOf(i + 1); g.inPlay() && now != w.runners[i] {
+			if now != "" && w.runners[i] != "" {
+				w.out.taken++
+			}
+			w.runners[i] = now
+		}
 	}
 	if s.World != nil && s.World.round >= worldArrives {
 		w.out.event = true
@@ -286,6 +304,17 @@ func (w *raceWatch) after(p *Player, round int) {
 			w.out.news++
 		}
 	}
+}
+
+// withHands is whoever is in front once everybody's quarters in hand are counted, by the same rules as at the end.
+func withHands(order []placed) string {
+	for i := range order {
+		order[i].Total += order[i].InHand
+	}
+	return slices.MinFunc(order, func(a, b placed) int {
+		_, c := toldApart(a, b)
+		return c
+	}).PlayerID
 }
 
 func (w *raceWatch) endTurn() {
@@ -305,7 +334,18 @@ func (w *raceWatch) finish() raced {
 	g, out := w.g, w.out
 	s := g.state
 	out.rounds, out.turns, out.over = s.Race.Round, s.TurnNo, s.Phase == phaseOver
+	for _, l := range s.Landmarks {
+		out.parts += len(l.Parts)
+		if l.Done > 0 {
+			out.finished = append(out.finished, l.ID)
+		}
+	}
 	if s.Result != nil {
+		for _, o := range s.Result.Quarters {
+			if o.WasID != "" && o.RunnerID != "" && o.WasID != o.RunnerID {
+				out.reopened++
+			}
+		}
 		out.winners = s.Result.WinnerIDs
 		out.shared = len(s.Scores) > 1 && s.Scores[0].Total == s.Scores[1].Total
 	}
