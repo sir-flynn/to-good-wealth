@@ -1,4 +1,4 @@
-import { Group, Mesh, Vector3 } from 'three'
+import { Group, Mesh, PerspectiveCamera, Vector3 } from 'three'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { TOWN_PLACES } from '../layout'
 import { FAR, NEAR } from './draw/detail'
@@ -13,7 +13,15 @@ import type { Drawn, Order } from './worker'
 const LOT = { at: [0, 0] as const, turn: 0, wide: 12, deep: 12, high: 2, foot: 0, bow: 0 }
 const EMPTY: PublicTown = { goodLife: false, children: 0, holdings: [], stakes: [] }
 const resident = (id: string, street: number, more: Partial<PublicTown> = {}): Resident => ({ id, street, colour: '#9DB8AE', piece: 'yacht', town: { ...EMPTY, ...more } })
-const STILL = { camera: { position: new Vector3(0, 10, 20) }, visited: null, sun: new Vector3(0, 1, 0), lamps: 1, still: true }
+/** A camera that far in front of a place and to the side of it, looking at it. */
+function lookingAt(place: number, away = 7, aside = 0) {
+  const { position: [x, y, z], rotation } = TOWN_PLACES[place]
+  const camera = new PerspectiveCamera()
+  camera.position.set(x + Math.sin(rotation + aside) * away, y + 4, z + Math.cos(rotation + aside) * away)
+  camera.lookAt(x, y, z)
+  return camera
+}
+const STILL = { camera: lookingAt(0, 60), visited: null, sun: new Vector3(0, 1, 0), lamps: 1, still: true }
 
 let handle: BoardTowns
 /** What is on the graphics card. */
@@ -95,7 +103,7 @@ it('shows a new drawing only when all of it has been handed over, and the last u
 describe('the fine drawing', () => {
   it.each([
     ['the camera is sent there', { visited: 'bea' }],
-    ['the camera is brought close by hand', { camera: { position: new Vector3(...TOWN_PLACES[1].position).add(new Vector3(0, 4, 6)) } }],
+    ['the camera is brought close by hand', { camera: lookingAt(1) }],
   ])('is made when %s, and let go of afterwards', async (_, moment) => {
     const { want, pictures, orders, forgotten } = setUp()
     want(three)
@@ -122,6 +130,16 @@ describe('the fine drawing', () => {
     first()
     await pictures()
     expect(onCard.size).toBe(3)
+  })
+  it('is of the town in the middle of the picture, though another be nearer to the camera', async () => {
+    const { want, pictures } = setUp()
+    want([resident('ada', 5), resident('bea', 4)])
+    await pictures()
+    const camera = lookingAt(4, 10.3, 0.44)
+    const from = (place: number) => camera.position.distanceTo(new Vector3(...TOWN_PLACES[place].position))
+    expect(from(5)).toBeLessThan(from(4))
+    await pictures(20, { camera })
+    expect([handle.shown('ada')!.near, handle.shown('bea')!.near]).toEqual([false, true])
   })
   it('is not kept if it comes too late', async () => {
     const { want, pictures } = setUp({ steps: 10 })

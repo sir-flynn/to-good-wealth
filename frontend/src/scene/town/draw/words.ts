@@ -6,7 +6,7 @@ export const SIGN_ROWS = 32
 const [WIDE, HIGH] = [1024, SIGN_ROWS * 32]
 
 /** Lines written in one task, and the dots from one to the next. */
-const [LINES, LINE] = [4, 32]
+const [LINES, LINE] = [2, 32]
 
 let sheet: DataTexture | undefined
 /** The words over the shops, written once for every town on the page. Only the page itself can write them: a worker has no lettering. */

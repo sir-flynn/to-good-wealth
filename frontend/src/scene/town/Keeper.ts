@@ -11,8 +11,8 @@ import type { Lot } from './plans/plan'
 import type { Resident } from './residents'
 import type { Studio } from './studio'
 
-/** A camera this near to the middle of a town looks at it closely. The one it was looking at counts as nearer than it is, so that it does not waver. */
-const [CLOSE, LOYAL] = [16, 4]
+/** A camera this near to the middle of a town looks at it closely, if no other is nearer the middle of the picture. The one it was looking at has some start on the rest, so that it does not waver. */
+const [CLOSE, LOYAL] = [16, 3]
 /** Deep enough that the tallest town starts out of sight. */
 const DEPTH = 3.6
 const SETTLED = 0.005
@@ -23,6 +23,7 @@ const SINKS = 42
 /** However low the sun, some of its light comes over the roofs. */
 const LOWEST_SUN = 0.24
 const UPRIGHT = new Vector3(0, 1, 0)
+const [ahead, away] = [new Vector3(), new Vector3()]
 
 /** A drawing on its way to the graphics card, or there already. */
 export interface Form {
@@ -46,7 +47,7 @@ export interface Wanted {
   near: Detail
 }
 export interface Moment {
-  camera: Pick<PerspectiveCamera, 'position'>
+  camera: Pick<PerspectiveCamera, 'position' | 'getWorldDirection'>
   /** Whose town the camera has been sent to, if anybody's. */
   visited: string | null
   sun: Vector3
@@ -138,10 +139,15 @@ export class Keeper {
 
   /** Whose town is looked at closely, and so is to be drawn finely: whoever is asked for, whoever is visited, or whoever the camera is near. */
   private choose({ camera, visited }: Moment) {
-    let [by, least]: [string | null, number] = [null, CLOSE]
-    for (const [id, { place: { position: [x, , z] } }] of this.plots) {
-      const far = Math.hypot(camera.position.x - x, camera.position.y, camera.position.z - z) - (id === this.close ? LOYAL : 0)
-      if (far < least) [by, least] = [id, far]
+    let [by, least]: [string | null, number] = [null, Infinity]
+    camera.getWorldDirection(ahead)
+    for (const [id, { place }] of this.plots) {
+      away.set(...place.position).sub(camera.position)
+      const [far, along] = [away.length(), away.dot(ahead)]
+      const start = id === this.close ? LOYAL : 0
+      if (along <= 0 || far > CLOSE + start) continue
+      const aside = Math.sqrt(Math.max(0, far * far - along * along)) - start
+      if (aside < least) [by, least] = [id, aside]
     }
     const close = [this.handle.nearAsked, visited, by].find((id) => id !== null && this.plots.has(id)) ?? null
     if (close === this.close) return
