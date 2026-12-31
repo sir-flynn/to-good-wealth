@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { PastGamesButton } from '../choosing/PastGames'
 import { invitedRoom, isWholeCode, tidyCode } from '../net/invite'
 import { useGame } from '../net/store'
 import { privacyLink } from '../privacy/address'
@@ -88,6 +89,7 @@ export function Welcome() {
         <p className={styles.free}>Free to play.</p>
         <p className={styles.links}>
           <HelpButton className={styles.link} />
+          <PastGamesButton className={styles.link} />
           <a className={styles.link} href={privacyLink()}>Privacy</a>
           <a className={styles.link} href="/licences.txt" target="_blank">Licences</a>
         </p>
