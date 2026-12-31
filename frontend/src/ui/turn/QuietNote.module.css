@@ -1,0 +1,25 @@
+.note {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 14px 12px;
+  background: var(--plum);
+}
+
+.note button {
+  min-height: 44px;
+}
+
+/* On a phone on its side the button stands beside the words, to leave more of the move in view. */
+@media (max-height: 500px) {
+  .note {
+    flex-direction: row;
+    align-items: center;
+    padding-block: 8px;
+  }
+
+  .note > p {
+    flex: 1;
+  }
+}

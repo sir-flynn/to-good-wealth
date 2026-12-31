@@ -647,6 +647,7 @@ In about one game in four, one player suddenly becomes famous, for making a gas 
 - Somebody right three times in four gets it to last for good 56% of the time and makes about £5,000, selling at the end. Taking the biggest payment every time makes £4,200 and spoils it half the time.
   Made famous at round 14, that careful player wins 27% of bot games with four players and 57% with two, where 25% and 50% would be even.
   Giving it away wins about as often as selling it with two players, and 6 games in 100 more with four.
+  Where it lasted half an hour or an hour, keeping it wins 1 to 2 games in 100 more than selling it, with two players or four.
 
 ## Landmarks
 Four things that the whole table can build in The Good Life, for everybody. Two are open at a time (`open`), in an order drawn as the game starts, and when one is finished the next comes up. Each has three `parts`.
