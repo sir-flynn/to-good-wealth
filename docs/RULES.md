@@ -799,7 +799,7 @@ thing at a time. `result` holds the winners, the scores, everybody's place with 
 had left.
 - **Best moments** (`places[].moments`): up to four things from each player's game that everybody saw at the time, in the order they came. Coming back from a loss, reaching the flag first, climbing back from far behind, the dream, leaving The Grind, winning in court,
   the dearest thing bought, floating a business and the best payday. Nothing private is among them. Climbing back means finishing first after being 15 points or more behind, or two places higher than their lowest.
-- **How it is shown**: the last day, the cases that were still open, the quarters one by one with everybody's last money, the count as it stood before any secret, each secret with what it cost and who that puts in front, whoever had left, and then the podium from the last place to the first, with
+- **How it is shown**: the last day, the cases that were still open, the count as it stood before the quarters, the quarters one by one with everybody's last money and who each puts in front, each secret with what it cost and who that puts in front, whoever had left, and then the podium from the last place to the first, with
   each player's story. It takes 45 to 90 seconds, and anybody may skip it (`watched`). A rematch or playing on waits until everybody connected has seen it, or for 90 seconds. The podium can be seen again at any time while the table plays on.
 
 Level totals go to whoever has their dream, then the earlier dream, then whoever's things pay more, then the most cash, with what is set aside for tax or put down on a dream. If they are still level, they share the place.
