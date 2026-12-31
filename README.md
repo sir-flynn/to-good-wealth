@@ -23,8 +23,8 @@
 ---
 
 You start in **The Grind**: a salary, some loans and not much left on payday. Build enough income to leave it, and you reach
-**The Good Life**. Then buy your dream, and race the
-others to a flag.
+**The Good Life**. Then buy your dream, and race the others
+to a flag.
 
 There is one catch. Money alone does not win. You also need a passport full of stamps from places worth going, so somebody who only
 ever saved will lose to somebody who also went out for dinner.
