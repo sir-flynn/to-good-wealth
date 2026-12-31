@@ -7,36 +7,43 @@ permissions:
 
 jobs:
   timing:
-    name: timing (${{ matrix.ref }})
+    name: timing (${{ matrix.run }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        ref: [claude/journeys-mend, claude/whole, claude/whole-mend]
-    defaults:
-      run:
-        working-directory: frontend
+        run: [1, 2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          ref: ${{ matrix.ref }}
+          path: mended
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          path: timed
+          ref: claude/whole
+          path: before
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: claude/journeys-mend
+          path: apart
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version-file: backend/go.mod
+          go-version-file: mended/backend/go.mod
           cache: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: for each in mended before apart; do (cd $each/frontend && npm ci --ignore-scripts --no-audit --no-fund); done
       - run: npx playwright install --with-deps chromium-headless-shell
+        working-directory: mended/frontend
       - run: grep -m1 'model name' /proc/cpuinfo; nproc
-      - run: cp ../timed/frontend/tools/journeys.mjs tools/journeys.mjs
-      - run: TELL=1 npm run world:journeys
+      # two at a time, as in the journeys' own run, and always on the same machine
+      - run: |
+          for each in before apart; do cp mended/frontend/tools/journeys.mjs $each/frontend/tools/; done
+          play() { (cd $1/frontend && TELL=1 npm run world:journeys -- --only $2 2>&1 | sed "s/^/$1 | /"); }
+          play before whole & play mended whole & wait
+          play apart whole & play before whole & wait
+          play before again & play mended again & wait
