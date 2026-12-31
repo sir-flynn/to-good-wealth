@@ -2,12 +2,13 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it } from 'vitest'
+import { NO_BACKING } from '../../src/world/credits/words.ts'
 import { open } from '../../src/world/maps/pack.ts'
-import { checkArchive, checkFile, checkLock } from './check.mjs'
+import { checkArchive, checkFile, checkLock, hashOf } from './check.mjs'
 import { extractFile, mergeExtracts } from './extract.mjs'
 import { bring } from './fetch.mjs'
 import { mapFile, siteFile } from './fixtures.mjs'
-import { LICENCES, NO_BACKING, mapNotices } from './notices.mjs'
+import { LICENCES, drawnFromMap, extractOf, mapNotices } from './notices.mjs'
 import { named, packSite, writeArchive } from './pack.mjs'
 import { again, relicensed, sameMaps } from './relicence.mjs'
 import { APPROVED } from './sources.mjs'
@@ -16,7 +17,7 @@ import { readTar, writeTar } from './tar.mjs'
 const ODBL = APPROVED.openstreetmap.terms
 const answer = (day, ...elements) => ({ osm3s: { timestamp_osm_base: day }, elements })
 const way = (id, more) => ({ type: 'way', id, ...more })
-const extract = extractFile('isle', mergeExtracts([answer('2026-12-29', way(1), way(2))]))
+const extract = extractFile('isle', mergeExtracts([answer('2026-12-29', way(1), way(2))]), ['isle-1', 'isle'])
 
 /** A made-up place whose data is said to come from real sources. */
 const mixedSite = () => packSite({
@@ -88,6 +89,47 @@ it('lets no archive be published without its licences and the OpenStreetMap data
   expect(publish('isle-openstreetmap.json')).toThrow('without the OpenStreetMap data')
 })
 
+it('wants an extract behind every place, and says in the licences which one is behind which', () => {
+  const reef = [named(mapFile({ id: 'reef-6', level: 6, sources: ['openstreetmap'] })), named(mapFile({ id: 'reef-6', level: 6, detail: 'light', sources: ['openstreetmap'] }))]
+  const publish = (...files) => {
+    write(files, { name: `isles-${files.length}.tar`, instead: 'isles-6.tar' })
+    const lock = lockNow()
+    lock.archives[0].address = 'https://github.com/x/y'
+    return lock
+  }
+  expect(() => checkLock(publish(...place(), ...reef, extract))).toThrow('without the OpenStreetMap data behind reef-6')
+  const other = extractFile('reef', mergeExtracts([answer('2026-12-30', way(3))]), drawnFromMap(reef))
+  const lock = publish(...place(), ...reef, extract, other)
+  expect(() => checkLock(lock)).not.toThrow()
+  const text = readTar(readFileSync(join(folder, 'isles-7.tar'))).find(({ name }) => name === LICENCES).bytes.toString()
+  expect(text).toContain('isle-openstreetmap.json: all of it. It is the whole extract that isle-1 and isle were made from.')
+  expect(text).toContain('reef-openstreetmap.json: all of it. It is the whole extract that reef-6 was made from.')
+})
+
+it('refuses an archive whose licences are not the words of today, though its hashes are right', () => {
+  const listed = write([...place(), extract])
+  const files = readTar(readFileSync(join(folder, 'isle.tar')))
+  const again = (change) => {
+    const now = files.flatMap((file) => change(file) ?? [])
+    const tar = writeTar(now)
+    const about = now.map(({ name, bytes }) => ({ ...listed.files.find((each) => each.name === name), bytes: bytes.length, sha256: hashOf(bytes) }))
+    return () => checkArchive(tar, { ...listed, bytes: tar.length, sha256: hashOf(tar), files: about })
+  }
+  expect(again((file) => file)).not.toThrow()
+  const old = (bytes) => Buffer.from(bytes.toString().replace(APPROVED['sentinel-2-2017'].wording, 'Sentinel-2 cloudless by EOX'))
+  expect(again((file) => (file.name === LICENCES ? { ...file, bytes: old(file.bytes) } : file))).toThrow('does not say what it should by now')
+  expect(again((file) => (file.name === LICENCES ? null : file))).toThrow('does not say what it should by now')
+})
+
+it('leads from a file of the page to the archive with its OpenStreetMap data, once that is published', () => {
+  write([...place(), extract])
+  const lock = lockNow()
+  const [world, map, site] = place().map(({ name }) => name)
+  expect(extractOf(site, lock)).toBeUndefined()
+  lock.archives[0].address = 'https://github.com/x/y'
+  expect([world, map, site].map((name) => extractOf(name, lock))).toEqual([undefined, 'https://github.com/x/y', 'https://github.com/x/y'])
+})
+
 it('says on the site where the OpenStreetMap data is, once it is published', () => {
   write([...place(), extract])
   const lock = lockNow()
@@ -101,14 +143,16 @@ it('names the licence and the layers it covers in the file of a place, and refus
   expect(() => checkFile(file)).not.toThrow()
   expect(open(siteFile()).told).not.toHaveProperty('licence')
   expect(() => checkFile(named(bare(file.bytes)))).toThrow('does not carry the licence')
+  const { licence } = open(file.bytes).told
+  expect(() => checkFile(named(bare(file.bytes, licence)))).not.toThrow()
+  for (const wrong of [{ wording: 'OpenStreetMap' }, { layers: ['osm'] }]) expect(() => checkFile(named(bare(file.bytes, { ...licence, ...wrong })))).toThrow('does not carry the licence')
 })
 
-/** The same file as it was made before places carried a licence. */
-function bare(file) {
+/** The same file with another licence in its description, or with none, as it was made before places carried one. */
+function bare(file, licence) {
   const { told } = open(file)
   const from = 8 + file.readUInt32LE(4)
-  delete told.licence
-  const text = Buffer.from(JSON.stringify(told))
+  const text = Buffer.from(JSON.stringify({ ...told, licence }))
   const start = Buffer.from(file.subarray(0, 8))
   start.writeUInt32LE(text.length, 4)
   return Buffer.concat([start, text, file.subarray(from)])

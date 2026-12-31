@@ -1,8 +1,6 @@
 import type { Credit } from '../maps/catalogue'
 
-/** Where the archive with the OpenStreetMap extract can be had: its address in world.lock.json, once it has one. */
-export const EXTRACT: string | null = null
-
+/** Said here once, for the page, the licences on the site and those in each archive. */
 export const NO_BACKING = 'None of these organisations has approved or sponsors this game.'
 
 export interface Piece { text: string; href?: string }

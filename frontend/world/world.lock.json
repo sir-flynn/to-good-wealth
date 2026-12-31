@@ -259,6 +259,10 @@
         {
           "name": "gleneagles-openstreetmap.json",
           "kind": "notice",
+          "covers": [
+            "gleneagles-6",
+            "the-gleneagles-hotel"
+          ],
           "bytes": 1266524,
           "sha256": "fa3d080b027f7aa2a5de7a86adad17d1ae091c0bcfc824ec5bf1a2e2168a4201",
           "sources": [

@@ -1,10 +1,10 @@
 // The words that go with the maps: in each archive, and in what the site says of other people's work.
+import { NO_BACKING } from '../../src/world/credits/words.ts'
 import { open } from '../../src/world/maps/pack.ts'
 import { APPROVED } from './sources.mjs'
 
 export const LICENCES = 'LICENCES.txt'
 export const EXTRACT = '-openstreetmap.json'
-export const NO_BACKING = 'None of these organisations has approved or sponsors this game.'
 const HOW_TO_READ = 'https://github.com/sir-flynn/to-good-wealth/blob/main/LICENSE-MAPS.md'
 
 /** Files for whoever opens an archive, and not for the page. They are checked by size and hash alone, so no map may pass as one. */
@@ -18,11 +18,29 @@ export function isNotice({ name, kind }) {
 export const onlyInvented = (files) => files.every(({ sources }) => sources.every((id) => id === 'invented'))
 const isExtract = (file) => isNotice(file) && file.name.endsWith(EXTRACT)
 
+/** The id of a map or a place, out of the name of its file: isle-6 of isle-6-fine-0123456789abcdef.bin. */
+const idOf = (name) => name.replace(/-(fine|light|site)-[0-9a-f]{16}\.bin$/, '')
+/** The ids of the maps and places that OpenStreetMap had a part in, each once. */
+export const drawnFromMap = (files) => [...new Set(files.filter((file) => !isNotice(file) && file.sources.includes('openstreetmap')).map(({ name }) => idOf(name)))]
+/** Those that no extract among the files says it is behind. */
+const withoutExtract = (files) => {
+  const covered = new Set(files.filter(isExtract).flatMap(({ covers = [] }) => covers))
+  return drawnFromMap(files).filter((id) => !covered.has(id))
+}
+
+/** The Open Database Licence wants its name and address in the data itself, for each layer that OpenStreetMap had a part in. */
+export function licenceOf(parts) {
+  const layers = parts.filter(({ sources }) => sources?.includes('openstreetmap')).map(({ name }) => name)
+  const { licence: name, terms, wording } = APPROVED.openstreetmap
+  return layers.length ? { name, terms, wording, layers } : undefined
+}
+
 /** What an archive must hold before it may have an address. */
 export function checkNotices(name, files) {
   if (onlyInvented(files)) return
   if (!files.some((file) => isNotice(file) && file.name === LICENCES)) throw new Error(`"${name}" cannot be published without ${LICENCES}`)
-  if (files.some(({ sources }) => sources.includes('openstreetmap')) && !files.some(isExtract)) throw new Error(`"${name}" cannot be published without the OpenStreetMap data behind it`)
+  const bare = withoutExtract(files)
+  if (bare.length) throw new Error(`"${name}" cannot be published without the OpenStreetMap data behind ${bare.join(' and ')}`)
 }
 
 const credits = (ids, sources) => [...ids].sort().map((id) => {
@@ -33,8 +51,10 @@ const used = (files) => new Set(files.flatMap(({ sources }) => sources))
 
 /** Which files, and which layers of them, may be had under OpenStreetMap's licence. */
 function shared(files) {
+  const all = drawnFromMap(files)
+  const behind = ({ covers = [] }) => (all.every((id) => covers.includes(id)) ? 'the maps and places were' : `${covers.join(' and ')} ${covers.length > 1 ? 'were' : 'was'}`)
   return files.flatMap((file) => {
-    if (isExtract(file)) return [`${file.name}: all of it. It is the whole extract that the maps and places were made from.`]
+    if (isExtract(file)) return [`${file.name}: all of it. It is the whole extract that ${behind(file)} made from.`]
     if (isNotice(file)) return []
     const { told } = open(file.bytes)
     if (told.kind !== 'site' || !told.licence) return []
@@ -42,7 +62,7 @@ function shared(files) {
   })
 }
 
-/** LICENCES.txt, for an archive of these files. */
+/** LICENCES.txt, for an archive of these files. The same files always give the same words, until the words in sources.mjs change. */
 export function licencesFile(files) {
   const { licence, terms } = APPROVED.openstreetmap
   const under = shared(files)
@@ -55,6 +75,9 @@ export function licencesFile(files) {
   ].join('\n\n')
   return { name: LICENCES, kind: 'notice', bytes: Buffer.from(`${text}\n`), sources: [...used(files)] }
 }
+
+/** Where the OpenStreetMap data behind a file of the page can be had: the address of its archive, once that is published. */
+export const extractOf = (name, { archives }) => archives.find(({ address, files }) => address && files.some((file) => file.name === name && file.sources.includes('openstreetmap')))?.address
 
 // What public/licences.txt says of the maps on the site: nothing while no archive is published, and then every source they were made from.
 export function mapNotices({ archives, sources }) {

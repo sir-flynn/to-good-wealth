@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { deflateRawSync } from 'node:zlib'
 import { MAGIC, VERSION, open, pictureSize } from '../../src/world/maps/pack.ts'
 import { LOCK, checkLock, hashOf, nameOf } from './check.mjs'
-import { licencesFile, onlyInvented } from './notices.mjs'
+import { licenceOf, licencesFile, onlyInvented } from './notices.mjs'
 import { APPROVED } from './sources.mjs'
 import { writeTar } from './tar.mjs'
 
@@ -26,17 +26,10 @@ export function packMap({ pictures, land, ...description }) {
   return packFile({ kind: 'map', ...description }, [...parts, { name: 'land', type: 'heights', width, height, step: land.step, content: land.content }])
 }
 
-/** The Open Database Licence wants its name and address in the data itself, for each layer that OpenStreetMap had a part in. */
-function licenceOf(parts) {
-  const layers = parts.filter(({ sources }) => sources.includes('openstreetmap')).map(({ name }) => name)
-  const { licence: name, terms, wording } = APPROVED.openstreetmap
-  return layers.length ? { licence: { name, terms, wording, layers } } : {}
-}
-
 /** `layers` are { sources, data } by name. */
 export function packSite({ layers, ...description }) {
   const parts = Object.entries(layers).map(([name, { sources, data }]) => ({ name, type: 'layer', sources, content: deflateRawSync(JSON.stringify(data), { level: 9 }) }))
-  return packFile({ kind: 'site', ...description, sources: [...new Set(parts.flatMap(({ sources }) => sources))], ...licenceOf(parts) }, parts)
+  return packFile({ kind: 'site', ...description, sources: [...new Set(parts.flatMap(({ sources }) => sources))], licence: licenceOf(parts) }, parts)
 }
 
 /** Heights, each less what its neighbours foretell, which packs small. */
@@ -87,7 +80,7 @@ export function writeArchive({ name, files: given, folder, read, instead, lockPa
   describe(lock, files.flatMap(({ sources }) => sources), read)
   const entry = {
     name, bytes: tar.length, sha256: hashOf(tar), address: null,
-    files: files.map(({ name: file, bytes, sources, kind }) => ({ name: file, ...(kind && { kind }), bytes: bytes.length, sha256: hashOf(bytes), sources })),
+    files: files.map(({ name: file, bytes, sources, kind, covers }) => ({ name: file, ...(kind && { kind }), ...(covers && { covers }), bytes: bytes.length, sha256: hashOf(bytes), sources })),
   }
   lock.archives = [...lock.archives.filter((other) => other.name !== name && other.name !== instead), entry]
   save(lockPath, lock)

@@ -8,7 +8,7 @@ import { parseArgs } from 'node:util'
 import { LIMITS, inflate, open } from '../../src/world/maps/pack.ts'
 import { hashOf } from './check.mjs'
 import { extractFile, mergeExtracts } from './extract.mjs'
-import { LICENCES } from './notices.mjs'
+import { LICENCES, drawnFromMap } from './notices.mjs'
 import { named, packSite, writeArchive } from './pack.mjs'
 import { readTar } from './tar.mjs'
 
@@ -40,8 +40,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const text = { type: 'string' }
   const { values: { from, to, place, extract } } = parseArgs({ options: { from: text, to: text, place: text, extract: { ...text, multiple: true } } })
   const old = readTar(readFileSync(resolve(from)))
-  const whole = extractFile(place, mergeExtracts(extract.map((path) => JSON.parse(readFileSync(resolve(path), 'utf8')))))
-  const files = [...await again(old), whole]
+  const made = await again(old)
+  const files = [...made, extractFile(place, mergeExtracts(extract.map((path) => JSON.parse(readFileSync(resolve(path), 'utf8')))), drawnFromMap(made))]
   sameMaps(old, files)
   const { bytes, sha256 } = writeArchive({ name: basename(to), files, folder: dirname(resolve(to)), read: { all: '2026-12-31' }, instead: basename(from) })
   const written = readTar(readFileSync(resolve(to))) // and once more, from the disk

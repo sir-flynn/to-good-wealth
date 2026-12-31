@@ -3,11 +3,11 @@ import { expect, it } from 'vitest'
 import lock from '../../../world/world.lock.json'
 import type { Credit } from '../maps/catalogue'
 import { Credits } from './Credits'
-import { EXTRACT, linksBeside, wordsOf } from './words'
+import { linksBeside, wordsOf } from './words'
 
 const sources: Record<string, Credit> = lock.sources
 const all = Object.entries(sources)
-const show = (credits: Credit[], extract?: string) => renderToStaticMarkup(<Credits credits={credits} extract={extract} />).replaceAll('&#x27;', "'").replaceAll('&amp;', '&')
+const show = (credits: Credit[], extracts: string[] = []) => renderToStaticMarkup(<Credits credits={credits} extracts={extracts} />).replaceAll('&#x27;', "'").replaceAll('&amp;', '&')
 const words = (page: string) => page.replace(/<[^>]+>/g, '')
 const link = (text: string, href: string) => `<a href="${href}" target="_blank" rel="noreferrer">${text}</a>`
 
@@ -33,9 +33,10 @@ it('says that nobody named backs the game, and shows nothing when there is nobod
   expect(show([])).toBe('')
 })
 
-it('leads to the OpenStreetMap data only once it can be had, where the list of archives says it is', () => {
-  const published = (lock.archives as { address: string | null; files: { name: string }[] }[]).find(({ address, files }) => address && files.some(({ name }) => name.endsWith('-openstreetmap.json')))
-  expect(EXTRACT).toBe(published?.address ?? null)
+it('leads to the OpenStreetMap data only once it can be had, and to all of it when it is in several archives', () => {
   expect(show([sources.openstreetmap])).not.toContain('Download')
-  expect(show([sources.openstreetmap], 'https://github.com/a')).toContain(link('Download the OpenStreetMap data behind these maps', 'https://github.com/a'))
+  expect(show([sources.openstreetmap], ['https://github.com/a'])).toContain(link('Download the OpenStreetMap data behind these maps', 'https://github.com/a'))
+  const both = show([sources.openstreetmap], ['https://github.com/a', 'https://github.com/b'])
+  expect(both).toContain(link('Download the OpenStreetMap data behind these maps, part 1 of 2', 'https://github.com/a'))
+  expect(both).toContain(link('Download the OpenStreetMap data behind these maps, part 2 of 2', 'https://github.com/b'))
 })

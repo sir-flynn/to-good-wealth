@@ -28,7 +28,7 @@ A source is used only once it is on the list in `frontend/tools/world/sources.mj
 
 A place's file has one layer for each source: `osm`, `survey` and, later, `canopy` and `footprints`. The layers are joined only in the player's browser. The `osm` layer is made from OpenStreetMap. The `survey` layer comes from the Scottish survey and Terrain Tiles, but its heights and trees were worked out with the help of OpenStreetMap's outlines. You may have both, change them and pass them on under the [Open Database Licence 1.0](https://opendatacommons.org/licenses/odbl/1-0/); the survey's own credit stays with its layer. The nearest picture was also drawn with OpenStreetMap. The whole extract it was drawn from is published with the archive, under the same licence.
 
-An archive therefore also holds `LICENCES.txt`, with every credit, licence and address, and the extract, whose name ends in `-openstreetmap.json`. Neither becomes part of the game's page. The file of a place names the licence and the layers it covers in its own description too.
+An archive therefore also holds `LICENCES.txt`, with every credit, licence and address, and an extract for every place that needs one, whose name ends in `-openstreetmap.json`. The list of archives says which maps and places each extract covers. Neither becomes part of the game's page. The file of a place names the licence and the layers it covers in its own description too.
 
 ## How to read the files
 

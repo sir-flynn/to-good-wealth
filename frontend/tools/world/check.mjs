@@ -2,8 +2,9 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { isDeepStrictEqual } from 'node:util'
 import { open } from '../../src/world/maps/pack.ts'
-import { checkNotices, isNotice } from './notices.mjs'
+import { LICENCES, checkNotices, isNotice, licenceOf, licencesFile, onlyInvented } from './notices.mjs'
 import { APPROVED } from './sources.mjs'
 import { readTar } from './tar.mjs'
 
@@ -62,10 +63,19 @@ export function checkFile({ name, bytes }, sources) {
     throw new Error(`"${name}": ${error.message}`)
   }
   if (sources && !same(told.sources, sources)) throw new Error(`"${name}" names other sources than the list does`)
-  if (told.kind === 'site' && told.sources.includes('openstreetmap') && told.licence?.terms !== APPROVED.openstreetmap.terms) {
-    throw new Error(`"${name}" does not carry the licence of its OpenStreetMap layers. If it is an old one, run npm run world again`)
+  if (told.kind === 'site') {
+    const due = licenceOf(told.parts)
+    if ((told.sources.includes('openstreetmap') && !due) || !isDeepStrictEqual(told.licence, due)) throw new Error(`"${name}" does not carry the licence of its OpenStreetMap layers. If it is an old one, run npm run world again`)
   }
   return told
+}
+
+/** The licences in an archive have to be what they would be if it were made today, or an old credit would go out unnoticed. */
+function checkLicences({ name, files: listed }, files) {
+  if (onlyInvented(listed)) return
+  const others = files.filter((file) => file.name !== LICENCES).map((file) => ({ ...listed.find((each) => each.name === file.name), bytes: file.bytes }))
+  const there = files.find((file) => file.name === LICENCES)
+  if (!there?.bytes.equals(licencesFile(others).bytes)) throw new Error(`The ${LICENCES} of "${name}" does not say what it should by now. Make the archive again under a new name: see relicence.mjs`)
 }
 
 /** Takes an archive apart, in memory, and gives back its files only if every one of them is right. */
@@ -81,5 +91,6 @@ export function checkArchive(tar, listed) {
   }
   const missing = listed.files.find(({ name }) => !files.some((file) => file.name === name))
   if (missing) throw new Error(`"${listed.name}" has no "${missing.name}"`)
+  checkLicences(listed, files)
   return files
 }

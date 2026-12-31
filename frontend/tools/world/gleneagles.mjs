@@ -7,6 +7,7 @@ import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
 import { extractFile, mergeExtracts } from './extract.mjs'
+import { drawnFromMap } from './notices.mjs'
 import { named, packMap, packSite, writeArchive } from './pack.mjs'
 
 const NAME = 'world-scotland-2.tar' // the first had no licences in it
@@ -61,8 +62,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const load = async (path) => (await import(pathToFileURL(resolve(from, path)).href)).default
   const about = await load('src/globe/about.js')
   const site = packSite({ id: PLACE, maps: ['world', 1, 2, 3, 4, 5, 6].map((each) => (each === 'world' ? each : `gleneagles-${each}`)), ...MIDDLE, layers: layersOf(await load('src/places/gleneagles-data.js')) })
-  const whole = extractFile('gleneagles', mergeExtracts(extract.map((path) => JSON.parse(readFileSync(resolve(path), 'utf8')))))
-  const files = [...[...maps(resolve(from, 'src/globe/data'), about, 'fine'), ...maps(resolve(light), about, 'light'), site].map(named), whole]
+  const made = [...maps(resolve(from, 'src/globe/data'), about, 'fine'), ...maps(resolve(light), about, 'light'), site].map(named)
+  const files = [...made, extractFile('gleneagles', mergeExtracts(extract.map((path) => JSON.parse(readFileSync(resolve(path), 'utf8')))), drawnFromMap(made))]
   mkdirSync(resolve(to), { recursive: true })
   const { bytes, sha256 } = writeArchive({ name: NAME, files, folder: resolve(to), read: READ })
   for (const { name, bytes: { length } } of files) console.log(`${name}: ${length}`)

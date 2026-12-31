@@ -19,5 +19,5 @@ export function mergeExtracts(answers) {
   }
 }
 
-/** Ready for an archive. */
-export const extractFile = (place, extract) => ({ name: `${place}${EXTRACT}`, kind: 'notice', bytes: Buffer.from(`${JSON.stringify(extract)}\n`), sources: ['openstreetmap'] })
+/** Ready for an archive. `covers` are the ids of the maps and places that were made from it. */
+export const extractFile = (place, extract, covers) => ({ name: `${place}${EXTRACT}`, kind: 'notice', covers, bytes: Buffer.from(`${JSON.stringify(extract)}\n`), sources: ['openstreetmap'] })
