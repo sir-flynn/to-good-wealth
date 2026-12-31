@@ -50,3 +50,26 @@ it('forgets a failure, so asking again can succeed', async () => {
   failed.giveBack()
   await expect(cache.borrow('aqualot', 'high').model).resolves.toBeTruthy()
 })
+
+it('has nothing made that nobody waits for any more, unless they ask again at once', async () => {
+  vi.useFakeTimers()
+  const signals: AbortSignal[] = []
+  const cache = createDreamCache((_dreamId, _detail, unwanted) => {
+    signals.push(unwanted)
+    return new Promise((_, reject) => { unwanted.addEventListener('abort', () => reject(new Error('dropped'))) })
+  }, 2)
+  const [first, second] = [cache.borrow('aqualot', 'high'), cache.borrow('aqualot', 'high')]
+  first.giveBack()
+  vi.runAllTimers()
+  expect(signals[0].aborted).toBe(false) // the other still waits
+  second.giveBack()
+  const again = cache.borrow('aqualot', 'high')
+  vi.runAllTimers()
+  expect(signals.map(({ aborted }) => aborted)).toEqual([false])
+  again.giveBack()
+  vi.runAllTimers()
+  await expect(again.model).rejects.toThrow('dropped')
+  cache.borrow('aqualot', 'high')
+  expect(signals.map(({ aborted }) => aborted)).toEqual([true, false])
+  vi.useRealTimers()
+})

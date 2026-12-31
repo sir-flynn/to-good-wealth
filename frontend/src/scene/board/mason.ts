@@ -28,12 +28,12 @@ export class Mason {
   /** Done to every part once it has its place, such as bending it along a causeway. */
   shape: (part: BufferGeometry) => BufferGeometry = part => part
 
-  constructor(private readonly fineness: Fineness) {}
+  /** `edges`: far more blocks than the terrace has can do without the finest. */
+  constructor(private readonly fineness: Fineness, private readonly edges: keyof typeof EDGE = fineness.surface === 'finest' ? 'finest' : 'fine') {}
 
   /** The bottom of a block is never seen, so `top` says where its upper face lies. `cuts` leaves its edges square and parts it along z, so that it can be bent. */
   block(finish: Finish, [w, h, d]: Size, [x, top, z]: Point, { boards, cuts = 0 }: { boards?: 'across' | 'along'; cuts?: number } = {}) {
-    const finest = this.fineness.surface === 'finest'
-    const box = this.fineness.detail === 'high' && !cuts ? new RoundedBoxGeometry(w, h, d, ...EDGE[finest ? 'finest' : 'fine']) : new BoxGeometry(w, h, d, 1, 1, Math.max(1, cuts)).toNonIndexed()
+    const box = this.fineness.detail === 'high' && !cuts ? new RoundedBoxGeometry(w, h, d, ...EDGE[this.edges]) : new BoxGeometry(w, h, d, 1, 1, Math.max(1, cuts)).toNonIndexed()
     this.lay(finish, box, [w, d], boards, [x, top - h / 2, z])
   }
 

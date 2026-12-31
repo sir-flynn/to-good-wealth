@@ -216,8 +216,9 @@ function laySteps({ mason, fittings, high }: Works, line: Line, [from, to]: Stre
   for (const [x, z] of ends) mason.block('light', [KERB.width, TOP + KERB.rise - 0.1, z - back + 0.02], [x, TOP + KERB.rise, (back + z + 0.02) / 2])
 }
 
+/** Takes long enough to drop frames, so have `causewaysFor` do it away from the page. */
 export function buildCauseways(fineness: Fineness): Causeways {
-  const works: Works = { mason: new Mason(fineness), fittings: new Sculptor(), seams: [], lights: [], high: fineness.detail === 'high' }
+  const works: Works = { mason: new Mason(fineness, 'fine'), fittings: new Sculptor(), seams: [], lights: [], high: fineness.detail === 'high' }
   DREAM_PLOTS.forEach(({ path }, plot) => {
     const line = lineThrough(path)
     const steps: Stretch | null = plot === PAST_HOUSE ? [passing(line, STEPS.from), passing(line, STEPS.to)] : null

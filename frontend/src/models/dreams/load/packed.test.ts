@@ -7,7 +7,7 @@ it('hands a model over whole', async () => {
   const builder = await loadDream('starbonne')
   const model = buildModel(builder, 'low')
   const sent = pack(buildModel(builder, 'low'))
-  const copy = unpack(structuredClone(sent, { transfer: buffersOf(sent) }))
+  const copy = unpack(structuredClone(sent, { transfer: buffersOf(sent.solid, sent.glass) }))
   for (const part of ['solid', 'glass'] as const) {
     expect(Object.keys(copy[part]!.attributes)).toEqual(Object.keys(model[part]!.attributes))
     for (const name in model[part]!.attributes) expect(copy[part]!.attributes[name].array).toEqual(model[part]!.attributes[name].array)

@@ -1,5 +1,5 @@
 import { useFrame } from '@react-three/fiber'
-import { useEffect, useMemo } from 'react'
+import { use, useEffect, useMemo } from 'react'
 import { AdditiveBlending, CanvasTexture, MeshBasicMaterial } from 'three'
 import { getEnvironment } from '../../environment/useEnvironment'
 import { Sculpted } from '../../models/Sculpture'
@@ -7,7 +7,7 @@ import { type Preset, useQuality } from '../../settings/quality'
 import { finishes } from '../effects/composeFinish'
 import { useLamps } from '../useLamps'
 import { bronzeFor } from './bronze'
-import { buildCauseways } from './buildCauseways'
+import { causewaysFor } from './causewaysFor'
 import type { BoardMaterials } from './materials'
 
 const GRAIN = 2
@@ -29,13 +29,14 @@ function lampMaterial(): MeshBasicMaterial {
 
 interface Props { materials: BoardMaterials; detail: Preset['detail']; surface: Preset['surface'] }
 
-/** The six ways from the board to the dreams, with their lamps, and the steps up to the house. */
+/** The six ways from the board to the dreams, with their lamps, and the steps up to the house. The whole board waits for them, as it does for its pictures, so that nothing is seen without them. */
 export function Causeways({ materials, detail, surface }: Props) {
   const lamps = useLamps()
   const strength = finishes(useQuality()) ? LAMPLIGHT.finished : LAMPLIGHT.straight
-  const { stone, seam, fittings, light } = useMemo(() => buildCauseways({ detail, surface }), [detail, surface])
+  const { stone, seam, fittings, light } = use(causewaysFor({ detail, surface }))
   const glow = useMemo(lampMaterial, [])
   const sculpture = useMemo(() => ({ solid: fittings, glass: null }), [fittings])
+  // the graphics card has its room back; what is kept can be drawn again
   useEffect(() => () => [seam, fittings, light, ...stone.map(([, geometry]) => geometry)].forEach(geometry => geometry.dispose()), [stone, seam, fittings, light])
   useEffect(() => () => {
     glow.map?.dispose()
