@@ -115,6 +115,18 @@ describe('what is celebrated', () => {
     expect(kinds(table({ craze: famous }), table({ craze: { ...famous, ended: 'kept' } }))).toEqual([])
   })
 
+  it('has a speech for every gift in The Good Life, after the stamp when there is one', () => {
+    const at = (me: Partial<Player>, taken = false) => table({ ring: 'outer', pos: 14, ...me }, { card: card({ kind: 'giving', cost: 100_000, taken }) })
+    const { found } = occasionsIn(change(at({}), at({ stamps: stamps(1) }, true)))
+    expect(found.map(({ celebration }) => celebration)).toEqual([
+      { kind: 'stamp', spot: { ring: 'outer', pos: 14 }, mine: true },
+      { kind: 'speech', spot: { ring: 'outer', pos: 14 }, colour: '#F4E9EF', phrases: 3, mine: true },
+    ])
+    expect(found[1].at).toBeGreaterThan(found[0].at)
+    expect(kinds(at({ stamps: stamps(1) }), at({ stamps: stamps(1) }, true))).toEqual(['speech'])
+    expect(kinds(at({ ring: 'inner' }), at({ ring: 'inner', stamps: stamps(1) }, true))).toEqual(['stamp'])
+  })
+
   it('ends with one display, for whoever won', () => {
     const over = game({ phase: 'over', winnerId: 'bea' })
     expect(occasionsIn(change(game(), over)).found).toEqual([{ celebration: { kind: 'win', mine: false }, at: 0 }])

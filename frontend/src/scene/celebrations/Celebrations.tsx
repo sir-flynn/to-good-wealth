@@ -28,7 +28,7 @@ export function Celebrations({ screen }: { screen: Screen }) {
   const level = useSettings(s => s.drawnQuality)
   const quality = useQuality()
   const stage = useMemo(
-    () => new Stage(camera, budgetFor(level), { bloom: Boolean(quality.bloom), reflection: needsReflection(quality) }, uniforms),
+    () => new Stage(camera, budgetFor(level), { bloom: Boolean(quality.bloom), reflection: needsReflection(quality), detail: quality.detail, surface: quality.surface }, uniforms),
     [camera, level, quality],
   )
 

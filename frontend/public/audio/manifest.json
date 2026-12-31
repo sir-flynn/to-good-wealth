@@ -1273,5 +1273,22 @@
   "files": [
    "sfx/palm-tap.mp3?v=da5f6dca"
   ]
+ },
+ "speech": {
+  "type": "sfx",
+  "name": "A speech",
+  "files": [
+   "sfx/speech-1.mp3?v=0425adfb",
+   "sfx/speech-2.mp3?v=f8f743fb",
+   "sfx/speech-3.mp3?v=9d060ae3",
+   "sfx/speech-4.mp3?v=2223fa44"
+  ]
+ },
+ "speech-close": {
+  "type": "sfx",
+  "name": "The end of a speech",
+  "files": [
+   "sfx/speech-close.mp3?v=a809a802"
+  ]
  }
 }

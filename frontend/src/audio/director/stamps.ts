@@ -15,6 +15,7 @@ export function stampCues(change: Change, at: number): Cue[] {
 function mine({ after, motionOf, myId }: Change, player: Player, at: number): Cue[] {
   const { card } = after
   if (card?.kind === 'giving') {
+    if (player.ring === 'outer') return [{ id: 'stamp', at: at + 1200 }] // the rest comes with the speech
     return [
       { id: 'giving', at },
       { id: 'boost', at: at + 700 },

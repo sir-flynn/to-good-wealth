@@ -7,6 +7,7 @@ import type { Patch } from '../stage/Patches'
 import type { Stage } from '../stage/Stage'
 import { placeOf } from './display'
 import { atTheLandmark, groundOf } from './ground'
+import { makeWay, stillSpeech } from './speech'
 
 const SMALL = 3.5
 const LARGE = 8
@@ -17,6 +18,7 @@ export function still(stage: Stage, celebration: Celebration) {
     const { at, half, turn } = groundOf(spot)
     stage.patch({ kind, at, half, turn, life: SMALL, colour, strength })
   }
+  makeWay(stage, celebration)
   switch (celebration.kind) {
     case 'payday': return on(celebration.spot, 'pool', LAMPLIGHT, 0.6)
     case 'stamp': return on(celebration.spot, 'press', LAMPLIGHT)
@@ -27,6 +29,7 @@ export function still(stage: Stage, celebration: Celebration) {
       on({ ring: 'outer', pos: 0 }, 'tile', LAMPLIGHT, 1.4)
       return glow(stage, stage.outlook.aim(0, 0.8, 40, 3), 0.6)
     case 'flashes': return on(celebration.spot, 'pool', PLASTER, 1.2)
+    case 'speech': return stillSpeech(stage, celebration.spot, celebration.phrases)
     case 'legacy':
       stage.patch({ kind: 'pool', ...atTheLandmark(), life: LARGE, colour: LAMPLIGHT, strength: 1.2 })
       for (const spot of HALVED) on(spot, 'tile', LAMPLIGHT, 1.2)
