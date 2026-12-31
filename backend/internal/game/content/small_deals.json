@@ -30,11 +30,11 @@
     {"title": "Flat above a curry house", "body": "The tenant says you stop noticing. Visitors arrive hungry, and stay for hours."},
     {"title": "Flat over a fishmonger", "body": "The tenant has stopped noticing. The tenant's cat has never been so happy."}
   ]},
-  {"kind": "property", "class": "flat", "title": "One-bed flat", "body": "The seller moves on Friday and would like you to stop asking questions.", "price": 78000, "down": 4500, "cashflow": 330, "others": [
+  {"kind": "property", "class": "flat", "title": "One-bed flat", "worry": true, "body": "The seller moves on Friday and would like you to stop asking questions.", "price": 78000, "down": 4500, "cashflow": 330, "others": [
     {"title": "Flat by the station", "body": "The seller's train leaves on Friday. They would like to be on it, and not to talk about the flat."},
     {"title": "Flat with a balcony", "body": "Room for one chair and a fern. The seller goes on Saturday, and would like fewer questions."}
   ]},
-  {"kind": "property", "class": "flat", "title": "Flat with potential", "body": "Potential means there is a bath in the kitchen. It barely pays, but it may sell well.", "price": 85000, "down": 2000, "cashflow": 30, "others": [
+  {"kind": "property", "class": "flat", "title": "Flat with potential", "worry": true, "body": "Potential means there is a bath in the kitchen. It barely pays, but it may sell well.", "price": 85000, "down": 2000, "cashflow": 30, "others": [
     {"title": "Flat in need of love", "body": "There are four layers of wallpaper and one tap. It barely pays, but it may sell well."},
     {"title": "Flat with original features", "body": "The original features include the oven. It barely pays, but it may sell well."}
   ]},
@@ -50,7 +50,7 @@
     {"title": "Caravan by the dunes", "body": "The same families book it every year, and bring back the same sand."},
     {"title": "Caravan with a sea glimpse", "body": "The sea is on the left, between two other caravans. Guests take turns."}
   ]},
-  {"kind": "property", "class": "holiday let", "title": "Shepherd's hut", "body": "No shepherd, no signal, booked until October.", "price": 38000, "down": 4000, "cashflow": 330, "others": [
+  {"kind": "property", "class": "holiday let", "title": "Shepherd's hut", "worry": true, "body": "No shepherd, no signal, booked until October.", "price": 38000, "down": 4000, "cashflow": 330, "others": [
     {"title": "Hut on wheels", "body": "It has wheels and nowhere to be. Booked until the clocks go back."},
     {"title": "Hut in a meadow", "body": "A stove, a bed and eleven interested sheep. Booked until October."}
   ]},
@@ -127,7 +127,7 @@
     {"title": "Attic flat", "body": "Sloping ceilings, a long view and a tenant who is exactly the right height."},
     {"title": "Flat at the top of the stairs", "body": "No lift, no noise overhead, and a tenant who never forgets anything twice."}
   ]},
-  {"kind": "property", "class": "flat", "title": "Flat over a dance school", "body": "Tap is on Tuesdays. The rent is low because of Tuesdays, but it may sell well to somebody who likes the tune.", "price": 82000, "down": 2100, "cashflow": 40, "others": [
+  {"kind": "property", "class": "flat", "title": "Flat over a dance school", "worry": true, "body": "Tap is on Tuesdays. The rent is low because of Tuesdays, but it may sell well to somebody who likes the tune.", "price": 82000, "down": 2100, "cashflow": 40, "others": [
     {"title": "Flat over a music shop", "body": "Trumpets are on Saturdays. The rent is low because of Saturdays, but it may sell well to somebody who likes brass."},
     {"title": "Flat beside a bell tower", "body": "Practice is on Thursdays. The rent is low because of Thursdays, but it may sell well to somebody who likes bells."}
   ]},

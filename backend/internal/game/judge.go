@@ -3,8 +3,10 @@ package game
 import (
 	"cmp"
 	"fmt"
+	"log/slog"
 	"math"
 	"math/rand/v2"
+	"runtime/debug"
 	"slices"
 	"strconv"
 	"strings"
@@ -62,15 +64,18 @@ type choices struct {
 	drawer      *drawer
 	spotted, of int
 	report      *Choosing
+	fault       string // what went wrong with the judging, if anything did
 }
 
 // judged is one choice. Stake and luck are in paydays, and lost is the share of the stake that the choice gave up.
 type judged struct {
+	card               string
 	kind, title, chose string
 	round              int
 	stake, lost, luck  float64
 	paid               bool // it went well
 	inWords            bool // the words of the card gave it away
+	refused            bool // they turned something down
 	unlisted           bool
 }
 
@@ -91,17 +96,50 @@ func chose(what string, pairs ...string) string {
 
 // mayJudge tells whether what this player does now is a choice of theirs that money still matters to.
 func (g *Game) mayJudge(p *Player) bool {
-	return judging && p != nil && !g.standingIn && g.inPlay() && !g.closing()
+	return judging && !g.unjudged && p != nil && !g.standingIn && g.inPlay() && !g.closing()
+}
+
+// try does some judging, and keeps any fault in it away from the game, which has to go on whatever becomes of the judge.
+func (c *choices) try(do func()) {
+	defer func() {
+		if cause := recover(); cause != nil {
+			c.fault = fmt.Sprintf("%v\n%s", cause, debug.Stack())
+		}
+	}()
+	do()
+}
+
+// seeFaults stops the judging of a whole game once any of it has gone wrong. A report with something missing would be unfair, and so would
+// one for some of the table.
+func (g *Game) seeFaults() {
+	for _, p := range g.state.Players {
+		if p.chose.fault == "" || g.unjudged || g.state.Result != nil {
+			continue
+		}
+		g.unjudged = true
+		slog.Error("the judge has stopped for one game", "cause", p.chose.fault)
+		g.log("", "Something went wrong with working out how well everybody chose, so nobody will be told in this game. Nothing else has changed.")
+	}
 }
 
 // weigh looks at a move before it is made, and returns what to do once it has been, or nil. All the sums are done on what the player had in
 // front of them.
 func (g *Game) weigh(playerID string, a Action) func() {
 	p := g.player(playerID)
-	if judging && p != nil && p.chose.drawer != nil {
-		return all(g.watchDrawer(p, a), g.weighCard(p, a))
+	if !judging || p == nil || g.unjudged {
+		return nil
 	}
-	return g.weighCard(p, a)
+	var after func()
+	p.chose.try(func() {
+		after = g.weighCard(p, a)
+		if p.chose.drawer != nil {
+			after = all(g.watchDrawer(p, a), after)
+		}
+	})
+	if after == nil {
+		return nil
+	}
+	return func() { p.chose.try(after) }
 }
 
 // all does several things after a move, in order, where there is anything to do.
@@ -122,7 +160,7 @@ func (g *Game) weighCard(p *Player, a Action) func() {
 	}
 	switch a.Type {
 	case "borrow", "remortgage":
-		return p.noteLoan(card)
+		return p.noteLoan(card, a.Type == "remortgage")
 	case "haggle":
 		return g.weighOffer(p, card, a.Amount)
 	}
@@ -139,7 +177,7 @@ func (g *Game) weighCard(p *Player, a Action) func() {
 		if a.Type == "answer" || card.gone() {
 			return nil
 		}
-		return all(g.readSnag(p, card, yes), g.weighPrice(p, card, yes), g.weighDeal(p, card, yes))
+		return all(g.readSnag(p, card, yes), g.weighPrice(p, card, yes), p.forgetHaggling(card, yes), g.weighDeal(p, card, yes))
 	case yes:
 	case card.Kind == kindRepair && card.unanswered():
 		return g.weighRepair(p, card, answerTo(a, mendLeave))
@@ -205,11 +243,19 @@ func (g *Game) writeChoosing() {
 		return
 	}
 	for _, p := range g.state.Players {
-		if d := p.chose.drawer; d != nil {
-			p.closeDrawer(g, d.owes)
+		p.chose.try(func() {
+			if d := p.chose.drawer; d != nil {
+				p.closeDrawer(g, d.owes)
+			}
+			p.chose.settleAll(p)
+			p.chose.report = p.chose.sumUp()
+		})
+	}
+	g.seeFaults()
+	if g.unjudged {
+		for _, p := range g.state.Players {
+			p.chose.report = nil
 		}
-		p.chose.settleAll(p)
-		p.chose.report = p.chose.sumUp()
 	}
 }
 
@@ -283,9 +329,10 @@ func (c *choices) best() []Choice {
 	return inLists(first)
 }
 
-// worst are the poor choices that gave up the most, one of each kind.
+// worst are the poor choices that gave up the most, one of each kind. Turning down something that did turn out badly is not among them:
+// the card did not say so, but nobody wants to hear that it was a mistake.
 func (c *choices) worst() []Choice {
-	poor := c.marked(markPoor)
+	poor := slices.DeleteFunc(c.marked(markPoor), func(j judged) bool { return j.refused && j.paid })
 	slices.SortStableFunc(poor, func(a, b judged) int { return cmp.Compare(b.stake*b.lost, a.stake*a.lost) })
 	return inLists(oneOfEach(poor))
 }
@@ -319,6 +366,8 @@ func (j judged) words() string {
 		which = "goodPaid"
 	case good:
 		which = "goodUnlucky"
+	case j.refused:
+		which = "poorRefused"
 	case j.paid:
 		which = "poorPaid"
 	case j.inWords:

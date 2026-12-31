@@ -622,7 +622,7 @@ func TestNobodyIsShownAScoreBeforeTheEnd(t *testing.T) {
 
 func TestTheWordsOfTheJudge(t *testing.T) {
 	c := content().judge
-	equal(t, "of a choice", len(c.Words), 5)
+	equal(t, "of a choice", len(c.Words), 6)
 	for _, lines := range []map[string]string{c.Words, c.Chose, c.Luck} {
 		for key, line := range lines {
 			if line == "" || !strings.HasSuffix(line, ".") || strings.Contains(strings.ToLower(line), "should") {

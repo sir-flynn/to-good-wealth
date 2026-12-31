@@ -226,7 +226,8 @@ type CashMove struct {
 	Toward string `json:"toward,omitempty"` // moneyCover or moneyLoan, where it was found only to meet the change after it
 }
 
-// Missed is what happened while a player was away, for them to read when they are back. It stays until they next roll.
+// Missed is what happened while a player was away, for them to read when they are back. It stays until they next roll,
+// in a later turn than the one they came back in.
 type Missed struct {
 	Turns  int      `json:"turns"`  // rolls made for them
 	Offers []string `json:"offers"` // passed on for them, by title: the first few
@@ -241,6 +242,7 @@ type Missed struct {
 	reasons []CashMove     // why their cash changed, biggest first, once they are back. Only Mine sends it
 	changes map[string]int // the same in full, by what it was for
 	told    int            // how much there was to tell when they last came back
+	backOn  int            // the turn that was in
 }
 
 type Player struct {

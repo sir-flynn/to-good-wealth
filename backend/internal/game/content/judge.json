@@ -4,7 +4,8 @@
     "goodUnlucky": "Good decision, bad luck.",
     "poorPaid": "You got away with that one.",
     "poorClue": "The clue was in the card.",
-    "poorSums": "The sums were against it."
+    "poorSums": "The sums were against it.",
+    "poorRefused": "On the whole, the card was in its favour."
   },
   "chose": {
     "bought": "You bought it.",

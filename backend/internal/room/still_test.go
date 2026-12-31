@@ -428,3 +428,18 @@ func TestTheEndAndARematchStartAfresh(t *testing.T) {
 		}
 	})
 }
+
+func TestComingBackWithARollStillTellsThemWhatTheyMissed(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		_, guest, _, view := stillTable(t)
+		turnOf(t, guest)
+		time.Sleep(20 * time.Second)
+		synctest.Wait()
+		turnOf(t, guest)
+		must(t, guest.Act(game.Action{Type: "roll", Dice: 1}))
+		me := view.player(guest.playerID)
+		if me.Still || me.Missed == nil || me.Missed.Turns != 1 {
+			t.Fatalf("still %v, told %+v", me.Still, me.Missed)
+		}
+	})
+}

@@ -40,6 +40,7 @@ type Game struct {
 	words  wordings
 
 	standingIn bool // the move under way is made for somebody who is not making their own
+	unjudged   bool // the judge of how well everybody chose broke down, so nobody has a report from this game
 }
 
 type decks struct {

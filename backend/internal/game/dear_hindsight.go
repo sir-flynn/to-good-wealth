@@ -136,10 +136,12 @@ func (p *Player) tallyDear() {
 	for i := range p.Holdings {
 		p.brought(&p.Holdings[i], p.Holdings[i].Cashflow)
 	}
+	p.chose.try(func() { p.chose.monthOf(p) })
 }
 
 // stopFollowing lets go of what the loans bought, on leaving The Grind. Sums out there are too big to set against a loan in here.
 func (p *Player) stopFollowing() {
+	p.chose.gotOut()
 	p.chose.settleAll(p)
 	for l := range p.dearLoans() {
 		l.purchases = nil
