@@ -1,4 +1,4 @@
-import { BufferGeometry, DataTexture, Group, Mesh, type MeshStandardMaterial } from 'three'
+import { BufferGeometry, DataTexture, Float32BufferAttribute, Group, Mesh, type MeshStandardMaterial } from 'three'
 import type { Preset } from '../../../settings/quality'
 import { townMaterial, type TownLight } from '../draw/material'
 import { patched } from '../draw/patched'
@@ -120,7 +120,9 @@ export function spareRising(arrival: Preset['arrival'], details: readonly Pick<D
     const map = new DataTexture(null, heights, heights)
     const { light, material: plain } = townMaterial({ map, paint: map, steps })
     plain.dispose()
-    return new Mesh(new BufferGeometry(), risingMaterial({ map, paint: map, steps, light, arrival }, 0).material)
+    // without normals three.js makes other shaders, for flat shading, which these are not written for
+    const shape = new BufferGeometry().setAttribute('normal', new Float32BufferAttribute([], 3))
+    return new Mesh(shape, risingMaterial({ map, paint: map, steps, light, arrival }, 0).material)
   })
   group.add(...spares)
   return { group, dispose() { for (const { material } of spares) material.dispose() } }

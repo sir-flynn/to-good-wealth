@@ -76,14 +76,14 @@ function villa(k: Kit, random: Random): Lamp[] {
 }
 
 /** A country house with two wings, columns at its door and tall chimneys. It is no real one. */
-function manor(k: Kit, walls: string): Lamp[] {
+function manor(k: Kit, walls: string, finish = 'stone'): Lamp[] {
   const house = [-13, -6, 13, 6]
-  block(k, house, 0, 7.4, walls, { bay: 3.2, storeys: 2, wide: 0.42 })
+  block(k, house, 0, 7.4, walls, { finish, bay: 3.2, storeys: 2, wide: 0.42 })
   k.cornice(rect(-13, -6, 13, 6), 7.4)
-  gable(k, house, 7.6, 12.4, SLATE, walls)
+  gable(k, house, 7.6, 12.4, SLATE, walls, { wallFinish: finish })
   for (const u of [-13, 7]) {
-    block(k, [u, 5, u + 6, 9.5], 0, 7.4, walls, { bay: 3, storeys: 2 })
-    crossGable(k, [u, 0, u + 6, 9.5], 7.5, 11.6, SLATE, walls)
+    block(k, [u, 5, u + 6, 9.5], 0, 7.4, walls, { finish, bay: 3, storeys: 2 })
+    crossGable(k, [u, 0, u + 6, 9.5], 7.5, 11.6, SLATE, walls, 'slate', finish)
   }
   for (const u of [-11, 0, 11]) chimney(k, u, 0, 9, 14.6)
   k.block('stone', wall([2, 6], [-2, 6]), 0, 4, 3.3, 3.7, 0, 2.2, '#cbb892')
@@ -335,7 +335,7 @@ export function buildOurs(kind: OursKind, k: Kit, ground: Ground, sea: number, r
   k.group = 'own'
   switch (kind) {
     case 'villa': return villa(k, random)
-    case 'manor': return manor(k, BRICK)
+    case 'manor': return manor(k, BRICK, 'harl') // blocks of stone would be far too large for bricks
     case 'estate': return estate(k, ground)
     case 'cabin': return cabin(k)
     case 'barn': return barn(k)
