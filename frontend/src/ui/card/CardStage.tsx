@@ -1,9 +1,12 @@
+import { useState } from 'react'
+import { audio } from '../../audio'
 import type { Card, GameState, Player } from '../../net/protocol'
 import { AffairNote } from '../affairs/AffairNote'
 import { useCashCheck } from '../afford/useCashCheck'
 import { CheckFirst } from '../approach/ApproachChoice'
 import { ApproachFacts } from '../approach/ApproachFacts'
 import { Backing } from '../closing/Backing'
+import { Icon } from '../common/Icon'
 import type { IconName } from '../common/icons'
 import text from '../common/text.module.css'
 import { CrazeStage } from '../craze/CrazeStage'
@@ -41,8 +44,12 @@ import { PriceLine } from './PriceLine'
 import { ShareFacts } from './ShareFacts'
 import { StayFacts } from './StayFacts'
 import { useDreamInView } from './useDreamInView'
+import { useLeftOut } from './useLeftOut'
 import { TradeFacts } from '../vat/TradeFacts'
 import { WhoseDream } from './WhoseDream'
+
+/** Upright there may be hardly a line of it below the title. */
+const bringIntoView = (story: HTMLElement | null) => { if (matchMedia('(orientation: portrait)').matches) story?.scrollIntoView({ block: 'start' }) }
 
 interface Props extends ActionSender { card: Card; state: GameState; me: Player }
 
@@ -51,8 +58,11 @@ export const CardStage = (props: Props) => (props.card.kind === 'backing' ? <Bac
 
 function TurnCard({ card, state, me, act, busy }: Props) {
   useDreamInView(card, state)
+  const [told, setTold] = useState<string | null>(null)
   const mine = state.turnId === me.id
   const moves = cardMoves(card, state, me)
+  const toBuy = card.kind === 'shares' && Boolean(moves.accept)
+  const leftOut = useLeftOut(toBuy)
   const price = cashNeeded(card)
   const unmoved = card.kind === 'giving' && price > me.cash // nobody is counting what they lack
   const check = useCashCheck({ price: moves.accept && !unmoved ? price : 0, monthly: monthlyGain(card, me), stay: card.kind === 'residency', me, leftIsSaid: card.kind === 'shares' })
@@ -67,18 +77,34 @@ function TurnCard({ card, state, me, act, busy }: Props) {
   const spun = Boolean(card.casino?.last)
   const settled = outcome || card.craze?.outcome || mendingOf(card)?.outcome || card.row?.outcome || spun || (card.kind === 'dream' && card.taken)
   // Where the story is the clue to what to do, it always comes first.
-  const place = card.craze ? `${styles.question} ${styles.long} ${card.craze.step === 1 ? styles.opening : ''}` : card.row ? `${styles.question} ${styles.long}` : card.publicity || card.residency || affair || card.sayso ? styles.question : card.partner ? styles.introduction : card.kind === 'shares' && moves.accept ? `${styles.story} ${styles.aside}` : styles.story
+  const place = card.craze ? `${styles.question} ${styles.long} ${card.craze.step === 1 ? styles.opening : ''}` : card.row ? `${styles.question} ${styles.long}` : card.publicity || card.residency || affair || card.sayso ? styles.question : card.partner ? styles.introduction : `${styles.story} ${toBuy ? styles.aside : ''} ${told === card.id ? styles.told : ''}`
   const sunk = !isBought(card) && Boolean(state.lastRoll?.freshStart) && state.lastRoll?.playerId === state.turnId // which matters more than the card
   const unwanted = card.kind === 'market' && moves.finish !== null && moves.sells.length === 0
   const answered = watching && outcome // the question stays for whoever may not have finished reading it
   const theirsToSettle = watching && card.kind === 'last' // it is written to whoever is asked
-  const story = <p className={`${text.body} ${place} ${answered ? styles.answered : ''}`}>{theirsToSettle ? `That was the last turn ${watching} has. They are choosing what becomes of everything they built.` : watching && isPersonal(card) ? `${watching} was told: “${card.body}”` : card.body}</p>
+  const story = <p ref={told === card.id ? bringIntoView : undefined} className={`${text.body} ${place} ${answered ? styles.answered : ''}`}>{theirsToSettle ? `That was the last turn ${watching} has. They are choosing what becomes of everything they built.` : watching && isPersonal(card) ? `${watching} was told: “${card.body}”` : card.body}</p>
+
+  // a short screen leaves the story out, and it may be where the clue is
+  const tell = leftOut && !settled && place.includes(styles.story) && (
+    <button
+      type="button"
+      className={styles.tell}
+      aria-expanded={told === card.id}
+      onClick={() => {
+        audio.play('ui-click')
+        setTold(told === card.id ? null : card.id)
+      }}
+    >
+      The story <Icon name={told === card.id ? 'up' : 'down'} size={14} weight={10} />
+    </button>
+  )
 
   return (
     <Stage
       title={card.title}
       icon={icon}
       whose={theirs}
+      beside={tell}
       actions={moves.finish && <CardActions card={card} state={state} me={me} moves={moves} act={act} busy={busy} />}
     >
       {sunk && <HardshipNote state={state} myId={me.id} />}

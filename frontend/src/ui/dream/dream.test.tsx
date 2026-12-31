@@ -55,7 +55,7 @@ describe('when it does something', () => {
   it('says so at the start of a turn, with a way to go and look', () => {
     const page = panel(news, { phase: 'roll' })
     expect(words(page)).toContain('A film crew has borrowed the sunset. Go and look')
-    expect(buttonFor(page, 'Go and look')?.[1]).toContain('aria-pressed="false"')
+    expect(buttonFor(page, 'Go and look')?.[1]).not.toContain('aria-pressed') // its words change instead
     expect(words(panel(owner(), { phase: 'roll' }))).not.toContain('Go and look')
   })
   it('counts as news that takes some reading', () => {

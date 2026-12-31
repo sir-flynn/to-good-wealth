@@ -57,7 +57,7 @@
 }
 
 .buttons > :first-child {
-  flex: 1;
+  flex: 1 0 auto;
 }
 
 .buttons > :is(p, div):first-child {
@@ -67,6 +67,7 @@
 /* For the podium with whoever's story it is beside it. */
 .wide {
   width: min(980px, 100%);
+  padding-right: calc(36px + var(--safe-right));
 }
 
 .split {
@@ -140,5 +141,23 @@
 
   .detail h1 {
     font-size: 21px;
+  }
+}
+
+/* On its side there is no height for a second line of buttons, and still room for the dream beside a wider panel. */
+@media (orientation: landscape) and (max-height: 559px) {
+  .screen:not(.wide) {
+    width: min(500px + var(--safe-left), 100%);
+  }
+}
+
+/* All three ways on stand in one line. */
+@media (max-width: 400px), (orientation: landscape) and (max-height: 559px) {
+  .buttons {
+    gap: 6px;
+  }
+
+  .buttons > button {
+    padding-inline: 11px;
   }
 }

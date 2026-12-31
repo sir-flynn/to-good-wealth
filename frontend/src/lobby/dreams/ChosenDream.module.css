@@ -4,7 +4,7 @@
   z-index: 1;
   top: -24px; /* the padding of the panel it scrolls in */
   display: grid;
-  grid-template: 'about about' 1fr 'needs surprise' auto / 1fr auto;
+  grid-template: 'about about' 1fr 'real real' auto 'needs surprise' auto / 1fr auto;
   gap: 10px 14px;
   align-items: center;
   min-height: var(--detail-height);
@@ -21,6 +21,28 @@
 .name {
   font-size: 18px;
   text-wrap: balance;
+}
+
+/* The button keeps to the side of the name, however long that is. */
+.head {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.look {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 12px;
+  font-size: 15px;
+}
+
+.real {
+  grid-area: real;
+  justify-self: start;
 }
 
 .place {
@@ -73,6 +95,17 @@
     display: block;
     grid-area: picture;
   }
+
+  /* On the picture, as another row would leave too little of the other dreams in view. */
+  .real {
+    grid-area: picture;
+    z-index: 1;
+    align-self: end;
+    justify-self: stretch;
+    padding-inline: 4px;
+    background: var(--dusk);
+    font-size: 15px;
+  }
 }
 
 /* On its side a phone is short, so the chosen dream takes a column of its own. */
@@ -109,8 +142,27 @@
 
   .place,
   .blurb {
-    order: 1;
+    order: 2;
     margin: 0;
+  }
+
+  .real {
+    order: 1;
+  }
+
+  /* No room for its words beside the name, though they are still read out. */
+  .look {
+    min-width: 44px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .look span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
   .chosen .picture > * {

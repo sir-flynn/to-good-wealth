@@ -23,7 +23,6 @@ const canvas = vi.hoisted(() => ({ three: {} as Record<string, unknown>, frame: 
 const world = vi.hoisted(() => ({ prepare: undefined as unknown, depart: undefined as unknown }))
 vi.mock('@react-three/fiber', () => ({ useThree: (pick: (state: unknown) => unknown) => pick(canvas.three), useFrame: (each: typeof canvas.frame) => { canvas.frame = each } }))
 vi.mock('./theWorld', () => ({ theWorld: async () => ({ destinations: [GLENEAGLES], maps: { trim() {} }, dotsMoving: () => 6e5, wake: async () => {}, ...world }), freeMaps() {} }))
-vi.mock('./GlobeDoor', () => ({ GlobeDoor: () => null }))
 vi.mock('../../environment/atmosphere', () => ({ look: { keyFrom: undefined } }))
 vi.mock('../../environment/useEnvironment', () => ({ evening: { share: 0 } }))
 vi.mock('../pace/useMoving', () => { const tell = () => {}; return { useMoving: () => tell } })

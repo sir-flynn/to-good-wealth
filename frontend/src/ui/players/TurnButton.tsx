@@ -28,7 +28,7 @@ export function TurnButton({ state, myId, open }: Props) {
       <span key={state.turnId} className={`${styles.whose} ${still ? '' : styles.passing}`}>
         <Icon name="play" size={14} weight={14} />
         <Swatch colour={player?.colour ?? 'transparent'} edged />
-        <span className={styles.words}>{mine ? 'Your turn' : <><span className={styles.name}>{player?.name}</span>'s turn</>}</span>
+        <span className={styles.words}>{mine ? 'Your turn' : `${player?.name}'s turn`}</span>
       </span>
       <RaceBars state={state} />
     </button>

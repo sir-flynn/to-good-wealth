@@ -1,6 +1,7 @@
 import { Canvas } from '@react-three/fiber'
 import { Fragment, lazy, Suspense, useCallback, useRef } from 'react'
 import { AgXToneMapping } from 'three'
+import { PartBoundary } from '../PartBoundary'
 import { Environment } from '../environment/Environment'
 import { CHIP } from '../settings/chip'
 import { drawsInSoftware } from '../settings/device'
@@ -33,6 +34,9 @@ const World = lazy(() => import('./world/World').then(module => ({ default: modu
   return { default: () => null }
 }))
 
+const Extras = lazy(() => import('./board/Extras').then(module => ({ default: module.Extras })))
+const TurnKeys = lazy(() => import('./camera/TurnKeys').then(module => ({ default: module.TurnKeys })))
+
 const GL = {
   // Every level above Low smooths its own finishing passes, so only a device that starts there needs the screen's own.
   antialias: useSettings.getState().activeQuality === 'low' && !drawsInSoftware(),
@@ -51,6 +55,7 @@ export function GameCanvas({ screen }: { screen: Screen }) {
   const held = useRef(true)
   const away = useAway(s => s.place !== null)
   const jumps = useBoard(s => s.jumps)
+  const alone = useBoard(s => s.alone)
 
   const hold = useCallback((holding: boolean) => {
     held.current = holding // read before every picture, so it stops the very next one
@@ -69,12 +74,14 @@ export function GameCanvas({ screen }: { screen: Screen }) {
         camera={CAMERA}
       >
         <CameraRig screen={screen} />
+        {alone && <PartBoundary><Suspense fallback={null}><TurnKeys /></Suspense></PartBoundary>}
         {HAS_WORLD && <Suspense fallback={null}><World screen={screen} /></Suspense>}
         <Painter />
         <Suspense fallback={null}>
           <Environment />
           <Board playing={playing} />
           {playing && <Fragment key={jumps}><Pieces /><Dice /></Fragment>}
+          {playing && <PartBoundary><Suspense fallback={null}><Extras screen={screen} /></Suspense></PartBoundary>}
           {(playing || screen === 'lobby') && <TownsOnBoard playing={playing} />}
           {playing && <LifeInTowns />}
           <Celebrations screen={screen} />

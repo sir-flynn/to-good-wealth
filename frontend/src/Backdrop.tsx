@@ -3,6 +3,7 @@ import styles from './App.module.css'
 import type { Screen } from './scene/camera/insets'
 import { fetchFinish } from './scene/effects/finishing'
 import { useBoard } from './scene/store'
+import { useAway } from './scene/world/away'
 import { PRESETS } from './settings/presets'
 import { useSettings } from './settings/store'
 
@@ -40,8 +41,11 @@ class SceneBoundary extends Component<{ children: ReactNode }, { problem: string
 
 /** The reel fills the window from its first moment, and has words of its own if there is no picture. */
 export function Backdrop({ screen, watching }: { screen: Screen; watching: boolean }) {
+  // nothing stands in front of it, so it has the whole window
+  const alone = useBoard((board) => board.alone)
+  const away = useAway((world) => world.folded)
   return (
-    <div className={styles.backdrop} data-screen={watching ? 'reel' : screen}>
+    <div className={styles.backdrop} data-whole={alone || away || undefined} data-screen={watching ? 'reel' : screen}>
       <SceneBoundary>
         <Suspense>
           <GameCanvas screen={screen} />

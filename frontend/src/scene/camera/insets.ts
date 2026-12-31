@@ -19,6 +19,7 @@ function beforeTheGame(layout: Layout, screen: Screen, width: number, closeUp: b
 
 function overTheWin(layout: Layout, width: number, height: number): Insets {
   if (layout === 'portrait') return { ...NO_INSETS, bottom: height * (width < TABLET ? WIN_PANEL : 0.6) }
+  if (layout === 'landscape') return { ...NO_INSETS, left: Math.min(520, width * 0.75) }
   return { ...NO_INSETS, left: Math.min(480, width * 0.57) }
 }
 
@@ -44,6 +45,12 @@ export const insetsForTown = (insets: Insets, layout: Layout, asked: boolean): I
 
 /** What is clear for the space in play, seen by itself, which may not lie under the lines either while a fifth of the window is left, as frame() goes no smaller. */
 export const insetsForClose = (insets: Insets, height: number, lines: number): Insets => ({ ...insets, top: Math.max(insets.top, Math.min(lines, height * 0.8 - insets.bottom)) })
+
+/** The most that the way back takes at the bottom while a dream is looked at in the lobby by itself. */
+const ALONE = { upright: 170, wide: 110 }
+
+/** What the interface covers in the lobby while its panels are folded away. */
+export const insetsForAlone = (width: number, height: number): Insets => ({ ...NO_INSETS, bottom: height > width ? ALONE.upright : height < 560 ? 84 : ALONE.wide })
 
 /** What the interface covers on each screen. */
 export function insetsFor(screen: Screen, layout: Layout, width: number, height: number, closeUp: boolean, covered: number | null = null): Insets {

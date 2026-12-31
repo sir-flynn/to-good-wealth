@@ -1,6 +1,6 @@
 import { Vector3 } from 'three'
 import type { DreamId } from '../../net/protocol'
-import { AQUALOT, DREAM_PLOTS, type Plot, PLOT_SCALE, standingOn, type Vec3 } from '../layout'
+import { AQUALOT, DREAM_PLOTS, HOUSE_POSITION, type Plot, PLOT_SCALE, standingOn, type Vec3 } from '../layout'
 import { AT_SEA, type Viewing } from '../seats'
 
 /** Pixels at each edge of the window that the interface covers. */
@@ -100,6 +100,16 @@ export function dreamView(plot: Plot, dreamId: DreamId | null): View {
     points: [...plinth(rotation), [0, DREAM_HEIGHT, 0]],
     sink: 0.25,
   }
+}
+
+/** A closer look at the house, from over the water before it. */
+export const HOUSE_VIEW: View = {
+  azimuth: -26 * RAD,
+  elevation: 13 * RAD,
+  centre: [HOUSE_POSITION[0], 0.4, HOUSE_POSITION[2] - 1.6],
+  nearest: 8,
+  points: [-1, 1].flatMap(side => [[side * 5.2, -0.4, 1.6], [side * 5.2, -0.4, -2.4], [side * 4.4, 1.6, -1]] as Vec3[]),
+  sink: 0.25,
 }
 
 /** Half the length and beam of Aqualot with the line of light round her, and the height of her mast, before scaling. */

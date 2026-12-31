@@ -33,7 +33,7 @@ const said = (name: string, stage: Stage | null) => {
 const invited = ({ name, dream, again }: Offer) => (dream ? `See your dream${again ? ' once more' : ''}` : `See where ${name} is`)
 
 /** What the page says about the world beyond the board: where one can go, how to come home, and whose maps they are. */
-export function WorldPanels({ playing }: { playing: boolean }) {
+export function WorldPanels({ playing, lobby }: { playing: boolean; /** Before a game, when the choice of a dream has the way to it. */ lobby?: boolean }) {
   const away = useAway()
   const way = useWay()
   const door = useDoor()
@@ -42,32 +42,33 @@ export function WorldPanels({ playing }: { playing: boolean }) {
   useFocusBack(away.place !== null || away.still !== null)
   useEffect(() => { if (away.needed) useAway.setState({ still: null }) }, [away.needed])
   useEffect(() => () => useAway.setState({ still: null }), [playing]) // it belongs to the game it was shown in, and not to the results
-  return <Panels {...away} playing={playing} way={way} door={door} offer={offer} />
+  return <Panels {...away} playing={playing} lobby={lobby} way={way} door={door} offer={offer} />
 }
 
 interface PanelsProps extends Pick<Away, 'destinations' | 'globe' | 'choosing' | 'getting' | 'ready' | 'place' | 'stage' | 'problem' | 'still' | 'needed'> {
   playing: boolean
+  lobby?: boolean
   way: Way
   /** There is something behind the globe for whoever presses it. */
   door: boolean
   offer: Offer | null
 }
 
-export function Panels({ destinations, globe, choosing, getting, ready, place, stage, problem, still, playing, way, door, needed, offer }: PanelsProps) {
+export function Panels({ destinations, globe, choosing, getting, ready, place, stage, problem, still, playing, lobby, way, door, needed, offer }: PanelsProps) {
   const viewed = useBoard(({ viewing }) => viewing?.dreamId)
   const atTown = useGuide(({ at, hint }) => at !== null || hint)
-  if (place) return <AwayBar place={place} stage={stage} />
+  if (place) return <AwayBar place={place} stage={stage} lobby={lobby} />
   return (
     <>
       {door && playing && <button type="button" className={styles.door} {...{ [WAY_IN]: 'door' }} onClick={() => choose(true)}>Look round the world</button>}
       {getting && (
         <p role="status" className={styles.notice}>
-          {ready === getting.id ? `${getting.name} is ready. You set off when nothing here needs you.` : `Getting ${getting.name} ready. Play on meanwhile.`}
+          {ready === getting.id ? `${getting.name} is ready. You set off when nothing here needs you.` : `Getting ${getting.name} ready. ${lobby ? 'Go on choosing' : 'Play on'} meanwhile.`}
           <Button onClick={stayHere}>Stay here</Button>
         </p>
       )}
       {problem && !choosing && <p role="status" className={styles.notice}>{problem} <Button onClick={() => choose(false)}>Close</Button></p>}
-      {!choosing && !still && !needed && !problem && !getting && !atTown && (viewed && !offer?.again && destinations.some(({ id }) => id === viewed) ? (
+      {!lobby && !choosing && !still && !needed && !problem && !getting && !atTown && (viewed && !offer?.again && destinations.some(({ id }) => id === viewed) ? (
         <SeeWhere placeId={viewed} className={styles.offer} over={!playing} />
       ) : offer && (
         <Button className={styles.offer} data-over={!playing || undefined} {...{ [WAY_IN]: 'offer' }} onClick={() => show(way, offer.id)}>{invited(offer)}</Button>
@@ -153,7 +154,7 @@ function useKeyboardHere() {
 }
 
 /** All that stands over the picture. Whose maps are in it is said in the list of places and in the settings. */
-function AwayBar({ place, stage }: { place: Destination; stage: Stage | null }) {
+function AwayBar({ place, stage, lobby }: { place: Destination; stage: Stage | null; lobby?: boolean }) {
   const { name, where } = place
   const mine = useMyMove()
   const itself = useAway(s => s.itself)
@@ -177,7 +178,7 @@ function AwayBar({ place, stage }: { place: Destination; stage: Stage | null }) 
           // the second half of a double click on the way home is not a wish to miss it
           onClick={({ detail }) => { if (!leaving) goHome(); else if (detail < 2) wishFor('arrive') }}
         >
-          {leaving ? 'Skip to the board' : 'Back to the board'}
+          {`${leaving ? 'Skip' : 'Back'} to the ${lobby ? 'lobby' : 'board'}`}
         </Button>
         {mine && !leaving && <Button onClick={() => goHome(true)}>Take your turn</Button>}
       </div>

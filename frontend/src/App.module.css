@@ -13,7 +13,7 @@
     min-height: 200px;
   }
 
-  .backdrop[data-screen='lobby'] {
+  .backdrop[data-screen='lobby']:not([data-whole]) {
     bottom: 74dvh;
   }
 }

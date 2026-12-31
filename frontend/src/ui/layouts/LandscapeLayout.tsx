@@ -27,7 +27,7 @@ import type { LayoutProps } from './props'
 export function LandscapeLayout({ state, me, moving, open }: LayoutProps) {
   const column = useRef<HTMLDivElement>(null)
   useCover(column, 'right')
-  const wide = useBoard((board) => board.wide)
+  const wide = useBoard((board) => board.wide || board.looking)
   const dream = useNewDream(state, me)
   const { legacy } = useLegacyNews(state, me)
   const crowds = useCrowded(state, me)

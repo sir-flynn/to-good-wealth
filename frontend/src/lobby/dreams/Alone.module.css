@@ -1,0 +1,60 @@
+.bar {
+  position: fixed;
+  z-index: 3;
+  bottom: calc(24px + var(--safe-bottom));
+  left: 50%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 24px;
+  width: max-content;
+  max-width: calc(100vw - 48px - var(--safe-left) - var(--safe-right));
+  padding: 12px 12px 12px 20px;
+  background: var(--dusk);
+  translate: -50% 0;
+}
+
+.words {
+  display: grid;
+  flex: 1 1 240px;
+  gap: 2px;
+}
+
+.words > span {
+  color: var(--soft);
+  font-size: 14px;
+}
+
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* On a phone it lies along the bottom. */
+@media (max-width: 767px), (max-height: 559px) {
+  .bar {
+    right: calc(12px + var(--safe-right));
+    bottom: calc(12px + var(--safe-bottom));
+    left: calc(12px + var(--safe-left));
+    width: auto;
+    max-width: none;
+    padding: 10px 10px 10px 16px;
+    translate: none;
+  }
+
+  .keys {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .bar {
+    padding: 12px;
+  }
+
+  .ways,
+  .ways button {
+    flex: 1 1 auto;
+  }
+}

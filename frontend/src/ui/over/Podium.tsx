@@ -39,7 +39,7 @@ export function Podium({ state, myId, known, rising }: Props) {
             {shown && (
               <>
                 {place === 1 && <span className={styles.flag}><Icon name="flag" size={30} weight={7} /></span>}
-                <span className={styles.name}>{playerId === myId ? 'You' : score.name}{bot && ' (bot)'}</span>
+                <span className={styles.name}>{playerId === myId ? 'You' : score.name}{bot && <> <span className={text.whole}>(bot)</span></>}</span>
                 <span className={styles.points}><b>{score.total}</b> {plural(score.total, 'point').replace(/^\S+ /, '')}</span>
               </>
             )}

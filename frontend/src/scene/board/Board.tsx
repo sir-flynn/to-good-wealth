@@ -12,7 +12,6 @@ import { DreamSpace } from './DreamSpace'
 import { Landmark } from './Landmark'
 import { OwnerMarks } from './OwnerMarks'
 import { PlainBillMarks } from './PlainBillMarks'
-import { SpaceLabel } from './SpaceLabel'
 import { SpacePicker } from './SpacePicker'
 import { StampSpaces } from './StampSpaces'
 import { Terrace } from './Terrace'
@@ -38,7 +37,6 @@ export function Board({ playing }: { playing: boolean }) {
           <DreamSpace />
           <OwnerMarks />
           <SpacePicker />
-          <SpaceLabel />
           <CrazeLabel />
           {legacy && <><Landmark legacy={legacy} /><PlainBillMarks /></>}
         </>

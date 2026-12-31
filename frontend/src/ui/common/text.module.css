@@ -31,3 +31,9 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Never broken in two, whatever it stands beside. */
+.whole {
+  flex: none;
+  white-space: nowrap;
+}

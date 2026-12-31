@@ -8,7 +8,7 @@ import type { BoardMaterials } from '../board/materials'
 import { Label } from '../labels/Label'
 import { GLOBE, type Vec3 } from '../layout'
 import { useMoving } from '../pace/useMoving'
-import { useBoard } from '../store'
+import { isClose, useBoard } from '../store'
 import { boardGlobe } from './boardGlobe'
 import { FineStand } from './FineStand'
 import { clearOfBand, clearOfHoop, drifting, facing, yawOf } from './globeMath'
@@ -36,7 +36,7 @@ const up = new Vector3()
 export function Globe({ materials }: { materials: BoardMaterials }) {
   const { surface } = useQuality()
   const focus = useFocus()
-  const onTheBoard = useBoard(s => s.viewing === null)
+  const onTheBoard = !useBoard(isClose)
   const ball = useRef<Group>(null)
   const stand = useRef<Group>(null)
   const stone = useRef<Mesh>(null)

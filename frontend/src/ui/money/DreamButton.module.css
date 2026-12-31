@@ -1,5 +1,7 @@
 .dream {
   position: relative;
+  display: inline-flex;
+  gap: 8px;
   padding: 0;
   border: 0;
   background: none;

@@ -25,7 +25,25 @@
   }
 }
 
-/* Shorter still, it makes way for them, unless the story is all there is. */
+/* Opens the story where it is left out below. */
+.tell {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+  z-index: 1; /* over the edge of the line below, so that all of it is there for a thumb */
+  min-height: 44px;
+  margin-block: -6px -8px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--lamplight);
+  font: 600 15px/1 var(--albert);
+  cursor: pointer;
+}
+
+/* Shorter still, it makes way for them, unless the story is all there is. useLeftOut.ts goes by the same sizes, and by those of .aside. */
 @media (max-height: 500px), (orientation: portrait) and (max-height: 700px) {
   .story:not(:only-child) {
     display: none;
@@ -37,6 +55,16 @@
   .aside:not(:only-child) {
     display: none;
   }
+}
+
+/* Asked for, it comes first of all. */
+.story.told:not(:only-child) {
+  display: block;
+  order: -1;
+}
+
+header:has(+ div > .story:only-child) .tell {
+  display: none;
 }
 
 /* The longest story there is comes with the longest answers. */

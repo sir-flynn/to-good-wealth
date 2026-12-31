@@ -13,9 +13,10 @@ import { useBoard } from '../store'
 import { director } from './director'
 import { loan } from './loan'
 import { Dolly } from './Dolly'
-import { closeView, cramped, defaultView, frame, viewOf, wideView } from './framing'
-import { insetsFor, insetsForBay, insetsForClose, type Screen } from './insets'
-import { cameraInsets } from './shot'
+import { BACK, CLOSER, Follower, pieceView, turnWithPiece } from './follow'
+import { closeView, cramped, defaultView, frame, HOUSE_VIEW, NO_INSETS, viewOf, wideView } from './framing'
+import { insetsFor, insetsForAlone, insetsForBay, insetsForClose, type Screen } from './insets'
+import { cameraInsets, type Shot } from './shot'
 
 const PATIENCE_MS = 4000
 const SWAY = 0.14
@@ -26,6 +27,8 @@ const HIGHEST = 0.12
 const LOWEST = 1.36
 const HOME = 0.05
 const MOVED = 0.01
+/** As near as this to where it was going, the camera has come to rest. */
+const RESTS = 0.05
 const LANDMARK_AT: Vec3 = [LANDMARK.x, 0, LANDMARK.z]
 
 const offset = new Vector3()
@@ -57,42 +60,53 @@ export function CameraRig({ screen }: { screen: Screen }) {
   const camera = useThree(s => s.camera) as PerspectiveCamera
   const { width, height } = useThree(s => s.size)
   const controls = useRef<Orbit>(null)
-  /** `leftBay`: it has just ended a look at the whole bay. `zoom`: what the player's own distance has still to be multiplied by, now that the usual one is another. */
-  const hand = useRef({ holding: false, taken: false, homing: true, leftBay: false, zoom: 1, releasedAt: -PATIENCE_MS })
+  /** `leftBay`: it has just ended a look at the whole bay. `zoom`: what the player's own distance has still to be multiplied by, now that the usual one is another. `resting` and `along`: how the hand found the camera. */
+  const hand = useRef({ holding: false, taken: false, homing: true, leftBay: false, zoom: 1, releasedAt: -PATIENCE_MS, resting: false, along: false })
   const shift = useRef({ x: 0, y: 0, placed: false })
   const layout = useLayout()
   const viewing = useBoard(s => s.viewing)
+  const house = useBoard(s => s.house)
   const asked = useBoard(s => s.wide)
+  const alone = useBoard(s => s.alone)
   const covered = useBoard(s => s.covered)
   const lines = useBoard(s => s.lines)
   const recentred = useBoard(s => s.recentred)
   const shot = useBoard(s => s.shot)
   const dolly = useRef<Dolly>(null)
+  const follower = useMemo(() => new Follower(), [])
   const turnId = useGame(s => s.state?.turnId)
   const active = useBoard(s => (screen === 'game' && turnId ? s.marked[turnId] : undefined))
   const giving = useGame(s => s.state !== null && isBeingGiven(s.state))
   const drifting = screen === 'welcome' || screen === 'lobby'
   const wide = asked || showsBay(screen, width, height)
+  /** What is looked at closely beside the board. */
+  const beside = useMemo(() => (viewing ? viewOf(viewing) : house ? HOUSE_VIEW : null), [viewing, house])
   const { view, framing, close } = useMemo(() => {
     if (shot) return { view: shot.view, framing: frame(shot.view, width, height, cameraInsets(shot)), close: false }
-    const clear = insetsFor(screen, layout, width, height, viewing !== null, covered)
-    const insets = wide && !viewing ? insetsForBay(clear, screen, layout, lines) : clear
-    const whole = viewing ? viewOf(viewing) : (wide ? wideView : defaultView)(width, height, insets)
+    const clear = alone ? insetsForAlone(width, height) : insetsFor(screen, layout, width, height, viewing !== null, covered)
+    const insets = wide && !beside ? insetsForBay(clear, screen, layout, lines) : clear
+    const whole = beside ?? (wide ? wideView : defaultView)(width, height, insets)
     const subject = giving ? LANDMARK_AT : active && tileOf(active.ring, active.pos).position // a gift is worth more of the picture than whoever made it
-    const close = !viewing && !wide && subject !== undefined && cramped(width, height, insets, giving)
+    const close = !beside && !wide && subject !== undefined && cramped(width, height, insets, giving)
     const view = close ? closeView(whole, subject) : whole
     return { view, framing: frame(view, width, height, close ? insetsForClose(insets, height, lines) : insets), close }
-  }, [width, height, layout, screen, viewing, wide, covered, lines, active, giving, shot])
+  }, [width, height, layout, screen, viewing, beside, wide, alone, covered, lines, active, giving, shot])
+  /** Only a laptop's window has so much of the board in view that there is anything to come closer for. */
+  const along = useMemo(() => {
+    if (layout !== 'laptop' || screen !== 'game' || shot || beside || wide || close) return null
+    const nearer = pieceView(view)
+    return { view: nearer, framing: frame(nearer, width, height, insetsFor(screen, layout, width, height, false, covered)) }
+  }, [layout, screen, shot, beside, wide, close, view, width, height, covered])
   const fitted = useRef({ width, height, distance: framing.distance })
 
-  useEffect(() => () => director.setHand(false), []) // a canvas that goes takes the hand on it too
+  useEffect(() => () => { director.setHand(false); follower.leave() }, [follower]) // a canvas that goes takes the hand on it too
 
   // a new subject is worth letting go of the player's own angle for, and is followed all the way there, unless it was the player's hand that made way for it
   useEffect(() => {
     const { leftBay } = hand.current
     hand.current.leftBay = false
-    if (!leftBay || wide || viewing || shot) Object.assign(hand.current, { taken: false, homing: true, zoom: 1 })
-  }, [screen, viewing, wide, recentred, shot])
+    if (!leftBay || wide || beside || shot) Object.assign(hand.current, { taken: false, homing: true, zoom: 1 })
+  }, [screen, beside, wide, recentred, shot])
 
   // close to, the space in play has to be found again whenever it changes, even where nothing is seen to travel there
   useEffect(() => { if (close && !hand.current.taken) hand.current.homing = true }, [close, active, giving])
@@ -101,7 +115,7 @@ export function CameraRig({ screen }: { screen: Screen }) {
     const orbit = controls.current
     if (!orbit) return
     orbit.enabled = !loan.lent
-    if (loan.lent) return
+    if (loan.lent) return follower.leave()
     // a turned phone, another size of window, a sheet that opens or folds: whatever changes the usual distance keeps the player's own angle
     // and zoom, also when they were away meanwhile
     const last = fitted.current
@@ -115,6 +129,17 @@ export function CameraRig({ screen }: { screen: Screen }) {
       }
     }
     const { reducedMotion } = useSettings.getState()
+    const going = follower.step(along !== null && !reducedMotion && !hand.current.taken, delta)
+    if (going) {
+      const nearer = going === 'along' && along
+      if (nearer) turnWithPiece(nearer.view, view)
+      if (!dolly.current) (dolly.current = new Dolly()).begin(camera, orbit.target, shift.current)
+      const to: Shot = nearer ? { view: nearer.view, insets: NO_INSETS, seconds: CLOSER, follow: true } : { view, insets: NO_INSETS, seconds: BACK }
+      dolly.current.move(camera, orbit.target, shift.current, to, (nearer || { framing }).framing, { piece: nearer ? live.position : null, waiting: false }, delta)
+      camera.setViewOffset(width, height, (-shift.current.x * width) / 2, (shift.current.y * height) / 2, width, height)
+      hand.current.homing = true // for whatever is left of the way, whenever this ends
+      return
+    }
     if (shot) {
       if (!dolly.current) (dolly.current = new Dolly()).begin(camera, orbit.target, shift.current)
       const { moving } = useBoard.getState()
@@ -151,7 +176,7 @@ export function CameraRig({ screen }: { screen: Screen }) {
 
     const closeness = MathUtils.clamp((1 - offset.length() / framing.distance) * 1.7, 0, 0.9)
     const waiting = performance.now() - releasedAt < PATIENCE_MS
-    const looking = viewing !== null || wide
+    const looking = beside !== null || wide
     const following = close && !taken
     if (!waiting && (homing || !reducedMotion) && (homing || looking || following || live.travelling || drifting || closeness === 0)) {
       aim.set(...view.centre)
@@ -174,17 +199,25 @@ export function CameraRig({ screen }: { screen: Screen }) {
       touches={{ ONE: TOUCH.ROTATE, TWO: TOUCH.DOLLY_PAN }}
       onStart={() => {
         grasped.copy(camera.position)
-        if (!hand.current.taken) fitted.current = { width, height, distance: framing.distance } // what changed before a hand took hold is not its own
-        Object.assign(hand.current, { holding: true, taken: true, homing: false })
+        const usual = controls.current ? framing.distance / controls.current.getDistance() : 1
+        const { taken, homing } = hand.current
+        if (!taken) fitted.current = { width, height, distance: framing.distance } // what changed before a hand took hold is not its own
+        const along = follower.dismiss()
+        const resting = !taken && !homing && Math.abs(usual - 1) < RESTS
+        // from beside a piece it goes back to the usual distance, at the angle that the hand leaves it at
+        Object.assign(hand.current, { holding: true, taken: true, homing: along, along, resting, ...(along && { zoom: usual }) })
         if (controls.current && !shot) hold(controls.current, framing.distance)
         director.setHand(true)
         if (director.visit?.why !== 'mine' || director.visit.subject.kind !== 'board') return
         // the camera may still have been on its way out, and is to come in to the usual distance from wherever it was
-        Object.assign(hand.current, { leftBay: true, zoom: controls.current ? framing.distance / controls.current.getDistance() : 1 })
+        Object.assign(hand.current, { leftBay: true, resting: false, zoom: usual })
         director.leave('board') // a hand ends a look round that nobody asked for
       }}
       onEnd={() => {
-        if (screen === 'game' && !shot && grasped.distanceTo(camera.position) > MOVED) useBoard.setState(s => ({ turned: s.turned + 1 })) // a tap on a space moves nothing
+        const turned = grasped.distanceTo(camera.position) > MOVED
+        const { along, resting } = hand.current
+        if (!turned && (along || resting)) Object.assign(hand.current, { taken: false, zoom: 1 }) // no more than a press, which does not take the view
+        if (screen === 'game' && !shot && turned) useBoard.setState(s => ({ turned: s.turned + 1 })) // a tap on a space moves nothing
         Object.assign(hand.current, { holding: false, releasedAt: performance.now() })
         if (controls.current) release(controls.current)
         director.setHand(false)

@@ -83,7 +83,7 @@ what its shore is made of. `shore.test.ts` walks up the paving of every dream, a
 - **The finishing passes** are a download of their own (`src/scene/effects/finishing.ts`), which Low never asks for. It comes beside the board, and before a
   change of level is shown, so no picture is drawn without its finish.
 - **`src/scene/camera/director.ts`** decides what the camera looks at. Ask for a visit with `director.ask(subject, why)`; `view()` in `store.ts` does so
-  for dreams, and `lookWide()` for the whole bay. The order of command is the reel, a hand on the picture, a question the table waits on, what the player asked for, what happened to
+  for dreams, `lookAt()` for what the player has pressed, which stays while others play, and `lookWide()` for the whole bay. `follow.ts` asks, at the lowest rank, to go along with a piece. The order of command is the reel, a hand on the picture, a question the table waits on, what the player asked for, what happened to
   them, what happened to others. One visit can wait.
 - **`holdJudgement()`** in `src/scene/pace/FrameTimes.ts` keeps Auto and the resolution on Low from judging the machine by something heavy but short.
 - `evening.share` in `src/environment/useEnvironment.ts` takes this player's own sky towards clear dusk.

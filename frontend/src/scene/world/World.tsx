@@ -21,7 +21,6 @@ import { stage } from '../stage/stage'
 import { thrift, useDots } from '../stage/thrift'
 import { recentre, useBoard } from '../store'
 import { AT_HOME, type Away, useAway } from './away'
-import { GlobeDoor } from './GlobeDoor'
 import { likely } from './order'
 import { isBusy, setOff } from './setOff'
 import { theWorld } from './theWorld'
@@ -165,7 +164,6 @@ export function World({ screen }: { screen: Screen }) {
     if (visit?.subject.kind === 'place') begin(visit.subject.placeId, visit.ended)
   }), [begin])
 
-  const playing = screen === 'game'
   // the end of a game is for everybody to see, and after it a journey may be asked for again
   const shown = useRef(screen)
   useEffect(() => {
@@ -310,7 +308,7 @@ export function World({ screen }: { screen: Screen }) {
     if (now.journey.done) finish()
   }, AFTER_CAMERA)
 
-  return playing ? <GlobeDoor /> : null
+  return null
 }
 
 const before = new Vector3()
