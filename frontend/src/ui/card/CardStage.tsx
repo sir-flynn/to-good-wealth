@@ -114,7 +114,7 @@ function TurnCard({ card, state, me, act, busy }: Props) {
       {isDeal(card) && <TradeFacts card={card} me={me} mine={mine} />}
       {card.kind === 'shares' && <ShareFacts card={card} />}
       {card.kind === 'dream' && mine && !card.taken && <DreamNote card={card} state={state} me={me} />}
-      {!card.row && <WhoseDream card={card} state={state} me={me} />} {/* a contract comes before the landing, which will say */}
+      {!card.row && card.kind !== 'caller' && <WhoseDream card={card} state={state} me={me} />} {/* a contract comes before the landing, which will say, and a caller after it */}
       {unwanted && <p className={text.quiet}>{wantsTied(card, me) ? TIED : 'You own nothing this buyer wants.'}</p>}
       {settled && !outcome && !(mine && (card.craze || affair)) && story}
       {mine && <WhereItStands card={card} state={state} me={me} className={styles.where} />}

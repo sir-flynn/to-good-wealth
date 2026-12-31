@@ -1,0 +1,10 @@
+.mark {
+  --crest: #e8c878;
+  --velvet: #b0557f;
+
+  display: inline-block;
+  width: 22px;
+  height: 21px;
+  margin: -4px 8px -2px 0;
+  vertical-align: middle;
+}

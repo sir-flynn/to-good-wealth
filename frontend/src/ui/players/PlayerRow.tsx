@@ -4,6 +4,7 @@ import { priceNow } from '../../net/priceNow'
 import text from '../common/text.module.css'
 import { stampWords } from '../logic/dreamRoute'
 import { SendGift } from '../gifts/SendGift'
+import { HonourMark } from '../palace/HonourMark'
 import { CourseBar } from '../race/CourseBar'
 import { dreamOf } from '../logic/progress'
 import { scoreOf } from '../logic/standings'
@@ -26,6 +27,7 @@ export function PlayerRow({ player, state, myId, onVisit }: Props) {
       <p className={styles.line}>
         <Swatch colour={player.colour} />
         <strong>{player.name}{player.id === myId && ' (you)'}{player.bot && ' (bot)'}</strong>
+        <HonourMark player={player} size={18} />
         {score && <span className={styles.points}>{plural(score.total, 'point')}</span>}
         <span>{money(player.cash)}</span>
       </p>

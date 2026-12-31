@@ -16,7 +16,7 @@ const (
 	honourRefused = 2  // for their name, on declining
 	honourNear    = 10 // below what it takes, people begin to say good things, and somebody may call
 
-	callerPercent = 4  // the chance at the end of each turn
+	callerPercent = 3  // the chance at the end of each turn
 	callerAsks    = 40 // percent of a best payday
 	callerTells   = 75 // percent chance that it comes out
 	callerCosts   = -10

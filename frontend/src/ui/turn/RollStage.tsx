@@ -17,6 +17,7 @@ import { loanHint } from '../logic/loanHint'
 import { pensionHint } from '../logic/pension'
 import { LastBuys } from '../race/LastBuys'
 import { SecondTurn } from '../race/SecondTurn'
+import { PalaceNews } from '../palace/PalaceNews'
 import { SleepingNews } from '../sleeping/SleepingNews'
 import { HiddenAsked } from '../tax/HiddenAsked'
 import { HiddenLine } from '../tax/HiddenLine'
@@ -77,6 +78,7 @@ export function RollStage({ me, state, act, busy }: Props) {
       <Decisions state={state} me={me} act={act} busy={busy} />
       <BuildLine state={state} me={me} />
       <HiddenAsked act={act} busy={busy} />
+      <PalaceNews state={state} act={act} busy={busy} />
       <SleepingNews act={act} busy={busy} />
       {justEscaped && <EscapeNote me={me} />}
       <MinistryNews me={me} />

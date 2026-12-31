@@ -27,7 +27,7 @@ export const isBeingGiven = ({ card, legacy }: Pick<GameState, 'card' | 'legacy'
 const MOST_IN_BRIEF = 3 // answers to a question from the press, before they leave no room for the question
 
 /** A turn of fame, a problem, a question with a fourth answer, a big deal, something to mend, the last money and an evening at the casino have more to read than any other card, so the panel makes room for them. Once it is a gift, the board needs the room more. */
-export const isLongRead = (state: GameState, moving: boolean) => state.phase === 'card' && Boolean(state.card && (state.card.craze || state.card.kind === 'problem' || (state.card.publicity?.answers.length ?? 0) > MOST_IN_BRIEF || state.card.sayso || state.card.kind === 'backing' || isAffair(state.card))) && !moving && !isBeingGiven(state)
+export const isLongRead = (state: GameState, moving: boolean) => state.phase === 'card' && Boolean(state.card && (state.card.craze || state.card.kind === 'problem' || state.card.kind === 'caller' || (state.card.publicity?.answers.length ?? 0) > MOST_IN_BRIEF || state.card.sayso || state.card.kind === 'backing' || isAffair(state.card))) && !moving && !isBeingGiven(state)
 
 /** The one rule on the first card, then the hint that goes with each question. */
 export function ruleFor({ step, how, ladder }: CrazeCard, mine: boolean) {

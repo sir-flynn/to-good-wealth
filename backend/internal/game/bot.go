@@ -39,7 +39,7 @@ func (g *Game) BotAction(id string) Action {
 	}
 	switch g.state.Phase {
 	case phaseRoll:
-		for _, decide := range []func(*Player) (Action, bool){g.botPalace, g.botCourt, g.botGifts, g.botReserve, g.botPart, g.botWorks, botTax, botVAT} {
+		for _, decide := range []func(*Player) (Action, bool){g.botCourt, g.botGifts, g.botReserve, g.botPart, g.botWorks, botTax, botVAT} {
 			if a, ok := decide(p); ok {
 				return a
 			}
@@ -83,6 +83,9 @@ func (g *Game) BotAction(id string) Action {
 	}
 	if g.state.Card.Kind == kindBacking {
 		return g.botBacking(p)
+	}
+	if a, ok := g.botPalace(p); ok { // once they have rolled, so that their piece stays where it is while the table sees them honoured
+		return a
 	}
 	if g.state.Card.Kind == kindLast {
 		return Action{Type: "lastChoice", Option: slices.Index(lastChoices, botLasts[p.Style])}

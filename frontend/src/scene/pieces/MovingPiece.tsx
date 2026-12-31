@@ -62,7 +62,7 @@ export function MovingPiece({ player, roll, slot }: Props) {
     const cos = Math.cos(pose.yaw)
     group.current.position.set(
       pose.x + (sin * now.along + cos * now.across) * pitch,
-      pose.y,
+      pose.y + (!walking && live.raised.id === player.id ? live.raised.by : 0),
       pose.z + (cos * now.along - sin * now.across) * pitch,
     )
     group.current.rotation.set(pose.pitch, pose.yaw, 0, 'YXZ')

@@ -14,6 +14,7 @@ import type { Screen } from './camera/insets'
 import { Celebrations } from './celebrations/Celebrations'
 import { Dice } from './dice/Dice'
 import styles from './GameCanvas.module.css'
+import { Honours } from './honours/Honours'
 import { LabelLayer } from './labels/LabelLayer'
 import { LevelGate } from './LevelGate'
 import { Pace } from './pace/Pace'
@@ -71,6 +72,7 @@ export function GameCanvas({ screen }: { screen: Screen }) {
           {playing && <Fragment key={jumps}><Pieces /><Dice /></Fragment>}
           {playing && <TownsOnBoard />}
           {playing && <LifeInTowns />}
+          {playing && <Honours />}
           <Celebrations screen={screen} />
           <ShaderWarmth onHold={hold} />
         </Suspense>

@@ -18,6 +18,7 @@ export function momentWords({ kind, amount = 0, what = '', from = 0 }: Moment): 
     case 'deal': return `Bought ${what || 'something big'} for ${shortMoney(amount)}`
     case 'floated': return `Took ${what || 'a business'} to the stock market`
     case 'payday': return `Best payday: ${shortMoney(amount)}`
+    case 'honour': return what ? `Was made a ${what === 'dame' ? 'Dame' : 'Sir'} by the Palace` : 'Was honoured by the Palace'
   }
 }
 

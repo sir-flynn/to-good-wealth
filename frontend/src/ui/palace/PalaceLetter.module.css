@@ -1,0 +1,72 @@
+/* Thick cream paper with a deckled look: warmer than the Ministry's, and nothing on it is ruled. */
+.letter {
+  --cream: #fff8e4;
+  --ink: #33213f;
+  --crest: #8f6a1e;
+  --velvet: #6d2a52;
+
+  padding: 18px 24px 20px;
+  border: 1px solid #e6d5a8;
+  outline: 1px solid #cdb273;
+  outline-offset: -8px;
+  background: linear-gradient(160deg, #fffdf2, var(--cream) 55%, #f8ebc9);
+  color: var(--ink);
+  line-height: 1.5;
+  text-align: center;
+  box-shadow: 0 2px 0 #dcc995, 0 4px 0 #f3e5c0, 0 10px 24px rgb(0 0 0 / 35%);
+}
+
+.crest {
+  width: 84px;
+  margin: 0 auto 4px;
+}
+
+.from {
+  color: #6b4f12;
+  font: 400 12.5px/1.4 var(--krona);
+}
+
+.title {
+  margin: 10px 0 8px;
+  font-size: 19px;
+  line-height: 1.3;
+}
+
+.to {
+  margin-top: 4px;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.body {
+  text-align: left;
+}
+
+.answers {
+  display: grid;
+  gap: 8px;
+}
+
+.answers button {
+  min-height: 48px;
+}
+
+@media (min-width: 420px) {
+  .answers {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-height: 500px) {
+  .letter {
+    padding: 12px 20px 14px;
+  }
+
+  .crest {
+    width: 52px;
+  }
+
+  .title {
+    margin: 4px 0;
+  }
+}
