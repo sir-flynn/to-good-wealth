@@ -49,6 +49,24 @@ describe('when a town changes', () => {
     const now = town([...had, holding(7)])
     expect(redraw(before().pieces, now, plan(), COLOUR, FAR.low).drawn).toEqual(drawTown(now, plan(), COLOUR, FAR.low))
   })
+  it.each([['far', FAR.high], ['near', NEAR.low]] as const)('comes to the same through a whole street of changes, drawn %s', (_, detail) => {
+    const mended = { ...holding(1), level: 2 as const, garden: ['gnome'] }
+    const steps = [
+      had, [...had, holding(7)], [holding(0), mended, holding(2), holding(7)], [mended, holding(2), holding(7)], [mended, holding(7), holding(13)], [...twelveOf(0).map((plot) => holding(plot, 'Pair of terraces')), holding(14)],
+      twelveOf(0).map((plot) => holding(plot, 'Pair of terraces')), [],
+    ].map((holdings) => town(holdings))
+    expect(new Set(steps.map(({ rank }) => rank)).size).toBeGreaterThan(1)
+    let last: ReturnType<typeof redraw> | undefined
+    for (const step of steps) {
+      last = redraw(last?.pieces, step, plan(), COLOUR, detail)
+      structuredClone(last.drawn.heights.data.buffer, { transfer: [last.drawn.heights.data.buffer] }) // the page has it now
+      const { heights, paints, mesh } = drawTown(step, plan(), COLOUR, detail)
+      expect(last.pieces.heights).toEqual(heights)
+      expect(last.pieces.paints).toEqual(paints)
+      expect(last.drawn.paints).toEqual(paints)
+      expect(last.drawn.mesh).toEqual(mesh)
+    }
+  }, 20_000)
 })
 
 it('joins what was welded apart into just what it would have been together', () => {
