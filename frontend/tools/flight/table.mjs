@@ -81,13 +81,27 @@ export async function sitDownTogether(browser, url, how) {
   return [ada, ben]
 }
 
-/** By the keyboard, as somebody would who cannot press the globe. */
-export async function askToGo(person, to = '') {
-  const { tab } = person
+/** Opens the list of places by the keyboard, as somebody would who cannot press the globe. */
+export async function lookRound(person) {
   const door = button(person, 'Look round the world')
   await door.waitFor({ state: 'attached' })
   await door.focus()
-  await tab.keyboard.press('Enter')
+  await person.tab.keyboard.press('Enter')
+  await person.tab.getByRole('dialog', { name: 'Look round the world' }).waitFor()
+}
+
+/** Without a graphics card nothing of the world is fetched until the player says so. */
+export async function wantTheWorld(person) {
+  await lookRound(person)
+  const fetch = button(person, 'Fetch them all the same')
+  if (!(await fetch.isVisible())) return
+  await fetch.click()
+  await lookRound(person)
+}
+
+export async function askToGo(person, to = '') {
+  const { tab } = person
+  await wantTheWorld(person)
   await (to ? tab.getByRole('button', { name: `Fly there, to ${to}`, exact: true }) : button(person, 'Fly there').first()).click()
 }
 

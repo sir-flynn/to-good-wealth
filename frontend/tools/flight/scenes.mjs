@@ -1,7 +1,7 @@
 // What can happen to somebody on a journey, each in a game of its own.
 import assert from 'node:assert/strict'
 import { sleep, until } from '../serve.mjs'
-import { arrived, askToGo, atTheBoard, away, button, home, isTheirMove, PATIENCE, setOff, sitDown, sitDownTogether } from './table.mjs'
+import { arrived, askToGo, atTheBoard, away, button, home, isTheirMove, lookRound, PATIENCE, setOff, sitDown, sitDownTogether, wantTheWorld } from './table.mjs'
 
 const PHONE = { width: 390, height: 844 }
 
@@ -63,10 +63,11 @@ async function levels(browser, url, how) {
 /** Asking for less movement takes the way through the globe with it, and leaves pictures of the places. */
 async function lessMovement(browser, url, how) {
   const ada = await sitDown(browser, url, how)
-  await door(ada).waitFor({ state: 'attached' })
+  await wantTheWorld(ada)
+  await button(ada, 'Fly there').first().waitFor()
+  await button(ada, 'Close').click()
   await settings(ada, (sheet) => sheet.getByRole('switch', { name: /^Reduce motion/ }).check())
-  await door(ada).focus()
-  await ada.tab.keyboard.press('Enter')
+  await lookRound(ada)
   await button(ada, 'See the picture').first().waitFor()
   await until(async () => await button(ada, 'Fly there').count() === 0, 'the way through the globe to go')
   await button(ada, 'Close').click()

@@ -121,7 +121,7 @@ npm run world:flight   # flies from a real game to a place and home, ten times, 
   ends. `WorldPanels` is what the page says. Only the player who flies sees it, nothing is sent to the server, and `needed.ts` says when the table
   calls them back. A place is listed, and a dream says "See where it is", as soon as its maps are in the build.
   The panels and the camera go only once a place is ready to be flown to (`useOuting.ts`). With nothing but the maps in `world/test` in a build there
-  is an invented island to fly to, also without a graphics card, which is how `check.yml` tries the whole way.
+  is an invented island to fly to, also without a graphics card for whoever wants the maps all the same, which is how `check.yml` tries the whole way.
 - **When a journey happens** is in `src/scene/world/when.ts`, which knows nothing of the page: the moments worth one, the five that may begin by
   themselves in a game, and what brings somebody home. It looks at the player's own things alone, so that nothing about anybody else can be
   learnt from it. `useJourneys.ts` waits for a quiet moment with the place at hand, and `useWay.ts` says whether this player flies, is asked

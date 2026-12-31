@@ -54,7 +54,7 @@ export function useFineGlobe(): GlobePiece | null {
   const [lost, setLost] = useState(false)
   const [made, setMade] = useState<Made | null>(null)
   const standing = useRef<Made | null>(null)
-  const wanted = drawn && !lost && mayFetchWorld({ there: there[maps], reducedMotion, savesData: savesData(), noCard: drawnByProcessor() && !slowly && !there.trial, refused })
+  const wanted = drawn && !lost && mayFetchWorld({ there: there[maps], reducedMotion, savesData: savesData(), noCard: drawnByProcessor() && !slowly, refused })
 
   useEffect(() => {
     if (!wanted || standing.current?.sides === sides) return

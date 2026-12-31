@@ -19,7 +19,7 @@ export function useWay(): Way {
   const slowly = useAway(s => s.slowly)
   const lost = useAway(s => s.lost)
   if (!HAS_WORLD || refused) return 'none'
-  return wayFor({ there: HAS_WORLD, refused, reducedMotion, savesData: savesData(), software: drawnByProcessor() && !there.trial, slowly, lost })
+  return wayFor({ there: HAS_WORLD, refused, reducedMotion, savesData: savesData(), software: drawnByProcessor(), slowly, lost })
 }
 
 /** Whether there is somewhere to go, a picture to show, or a choice to be made, for somebody who presses the globe. */
