@@ -82,19 +82,21 @@
 
 .links {
   display: flex;
-  gap: 24px;
+  justify-content: space-between; /* four of them just fit, once there are past games */
+  max-width: 350px;
   margin-top: 6px;
 }
 
 /* A full-sized target that takes no more room than its line. */
 .link {
-  margin: -11px -10px;
-  padding: 11px 10px;
+  margin: -11px -4px;
+  padding: 11px 4px;
   border: 0;
   background: none;
   color: inherit;
   text-decoration: underline;
   text-underline-offset: 3px;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -192,5 +194,6 @@
 
   .links {
     margin-top: 14px;
+    font-size: 14px;
   }
 }

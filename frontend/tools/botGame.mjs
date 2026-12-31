@@ -203,6 +203,9 @@ async function play(browser, server, screen) {
     await page.getByRole('list', { name: 'The podium' }).waitFor()
     await picture('podium')
     await checkPage(ada, 'The podium')
+    await page.getByRole('heading', { name: 'How well you chose' }).scrollIntoViewIfNeeded()
+    await picture('how well they chose')
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('tgw-past-games'))?.length), 1, 'games kept in the browser')
     assert.deepEqual(problems, [], 'the console')
     console.log(`${engine}, ${screen}, ${width} by ${height}: played to the podium in ${ada.state.race.round} rounds, with ${[...kinds].join(', ')}`)
   } catch (error) {

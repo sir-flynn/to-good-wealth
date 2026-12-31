@@ -2,8 +2,9 @@ import type { Choice, Choosing, GameState } from '../../net/protocol'
 import { useGame } from '../../net/store'
 import { Button } from '../common/Button'
 import text from '../common/text.module.css'
-import { plural } from '../logic/words'
 import { Fold } from '../help/Fold'
+import { plural } from '../logic/words'
+import { useAction } from '../turn/useAction'
 import styles from './HowYouChose.module.css'
 
 interface Props { state: GameState; myId: string }
@@ -73,12 +74,12 @@ function Choices({ title, choices }: { title: string; choices: Choice[] }) {
 
 /** The way to show your own score, if anybody is there to see it. */
 function Showing({ state: { players, result }, myId }: Props) {
-  const send = useGame((game) => game.send)
+  const { act, busy } = useAction()
   if (result?.shown?.some(({ playerId }) => playerId === myId)) return <p className={text.quiet} role="status">The table can see your score, and nothing else of this.</p>
   if (!players.some(({ id, bot }) => id !== myId && !bot)) return null
   return (
     <div className={styles.show}>
-      <Button className={styles.button} onClick={() => send({ type: 'showChoosing' })}>Show my score to the table</Button>
+      <Button className={styles.button} aria-disabled={busy || undefined} onClick={() => act({ type: 'showChoosing' })}>Show my score to the table</Button>
       <p className={text.quiet}>Only you can see this. Showing it shares the score alone, and cannot be taken back.</p>
     </div>
   )
