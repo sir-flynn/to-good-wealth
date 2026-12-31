@@ -166,6 +166,8 @@ export function makeSite(site, { maps, layers, surveys, osm, crowns, homes = [] 
   if (found) {
     const main = site.tall && mainOf(built, site)
     const heights = built.map((each) => (each === main ? heightTold(site.tall) : heightOf(each.tags, site.usual, Math.sqrt(areaOf(each.ring)))))
+    const areas = Object.entries(found.areas).map(([kind, all]) => [kind, all.filter(([outer]) => within(outer, REACH.lines))]).filter(([, all]) => all.length)
+    const holes = areas.map(([kind, all]) => [kind, all.flatMap(([, ...cut], i) => cut.map((ring) => [i, ...tenth(ring)]))]).filter(([, cut]) => cut.length)
     const yards = built.flatMap((each, i) => each.yards.filter((ring) => ring.length >= 6).map((ring) => [i, ...tenth(ring)]))
     layersOut.osm = {
       sources: ['openstreetmap'],
@@ -176,7 +178,8 @@ export function makeSite(site, { maps, layers, surveys, osm, crowns, homes = [] 
         kinds: built.map(({ tags }) => kindOf(tags.building)),
         roofs: built.map(({ tags }) => (ROOFS.includes(tags['roof:shape']) ? tags['roof:shape'] : '')),
         water: pools.map((rings) => rings.map(tenth)),
-        areas: Object.fromEntries(Object.entries(found.areas).map(([kind, rings]) => [kind, rings.filter((ring) => within(ring, REACH.lines)).map(tenth)]).filter(([, rings]) => rings.length)),
+        areas: Object.fromEntries(areas.map(([kind, all]) => [kind, all.map(([outer]) => tenth(outer))])),
+        ...(holes.length ? { holes: Object.fromEntries(holes) } : {}),
         lines: found.lines.filter((line) => within(line, REACH.lines, 2)).map(tenth),
         hedges: found.hedges.filter((line) => within(line, REACH.hedges)).map(tenth),
         coast: found.coast.filter((line) => within(line, REACH.lines)).map(tenth),

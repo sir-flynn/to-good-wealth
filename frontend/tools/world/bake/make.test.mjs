@@ -49,6 +49,11 @@ async function serverOf({ sky = false } = {}) {
 }
 
 const outline = (id, half, x = 0) => ({ id, tags: { building: 'yes', height: '9' }, line: [[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]].map(([a, b]) => toEarth(PLACE, x + a * half, b * half)) })
+/** Twice a wood to the east, one of them with a clearing in its middle. */
+const wood = (id, z, clearing) => {
+  const square = (half) => [[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]].map(([a, b]) => toEarth(PLACE, 1500 + a * half, z + b * half))
+  return { id, tags: { natural: 'wood' }, rings: [{ role: 'outer', ring: square(600) }, ...(clearing ? [{ role: 'inner', ring: square(300) }] : [])] }
+}
 const shelf = shelfIn(join(work, 'places'))
 const nearest = six[5]
 let server
@@ -56,7 +61,7 @@ beforeAll(async () => {
   if (!INSTALLED && !process.env.CI) return
   for (const host of Object.values(HOSTS)) host.apart = 0 // nobody is asked, so nobody has to be spared
   server = await serverOf()
-  await shelf.of(nearest.id, outlinedFor(nearest, [SITE])).words('osm', () => ({ read: '2026-12-31', things: [outline('way/1', 20), outline('way/2', 8, 60)] }))
+  await shelf.of(nearest.id, outlinedFor(nearest, [SITE])).words('osm', () => ({ read: '2026-12-31', things: [outline('way/1', 20), outline('way/2', 8, 60), wood('relation/1', 1500, true), wood('relation/2', -1500, false)] }))
 }, 60_000)
 
 test('bakes the six maps of a place and its own pack, each as the page can read it and with every credit', async () => {
@@ -78,6 +83,17 @@ test('bakes the six maps of a place and its own pack, each as the page can read 
   expect(readFileSync(shelf.find('isle-6-fine')).equals(up)).toBe(true)
   // the roof is grey on the brown ground, and the lamps are lit
   const { part } = open(up)
+  // the clearing in the one wood is as bright as the ground about it, and the middle of the other is not
+  const dots = await sharp(part.get('colour')).removeAlpha().raw().toBuffer()
+  const about = (x, up_) => {
+    const [px, py] = [x, -up_].map((metres) => Math.round((metres / nearest.half + 1) * SIZE / 2))
+    let sum = 0
+    for (let b = -4; b <= 4; b++) for (let a = -4; a <= 4; a++) sum += dots[((py + b) * SIZE + px + a) * 3] / 81
+    return sum
+  }
+  const [open_, clearing, rim, full] = [about(2500, 1500), about(1500, 1500), about(1500, 1950), about(1500, -1500)]
+  expect(Math.abs(clearing - open_)).toBeLessThan((open_ - rim) / 3)
+  expect(open_ - full).toBeGreaterThan((open_ - rim) * 0.7)
   const lights = await sharp(part.get('lights')).removeAlpha().extractChannel(0).raw().toBuffer()
   expect(Math.max(...lights)).toBeGreaterThan(60)
 

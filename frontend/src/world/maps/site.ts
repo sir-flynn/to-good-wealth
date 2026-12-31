@@ -3,7 +3,10 @@ export interface OsmLayer {
   buildings: number[][]
   /** The outer edge of each stretch of water, then its islands. */
   water: number[][][]
+  /** The outer edges alone. */
   areas: Record<string, number[][]>
+  /** What is cut out of areas, such as a clearing in a wood, by the same kinds: which outline of its kind each is in, counted from 0, and then its own. */
+  holes?: Record<string, number[][]>
   /** Width in metres, 1 for the lanes of a car park, then the line. */
   lines: number[][]
   hedges: number[][]
@@ -41,7 +44,7 @@ export interface SurveyLayer {
   water: number[]
 }
 
-export interface Site extends Omit<SurveyLayer, 'buildings' | 'water'>, Pick<OsmLayer, 'areas' | 'lines' | 'hedges' | 'yards' | 'kinds' | 'roofs' | 'coast'> {
+export interface Site extends Omit<SurveyLayer, 'buildings' | 'water'>, Pick<OsmLayer, 'areas' | 'holes' | 'lines' | 'hedges' | 'yards' | 'kinds' | 'roofs' | 'coast'> {
   /** Lowest and middle ground, ridge, eaves, 1 for a guess, then the outline. */
   buildings: number[][]
   water: { y: number; rings: number[][] }[]

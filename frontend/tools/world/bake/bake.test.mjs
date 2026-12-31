@@ -66,6 +66,11 @@ it('refuses a pin with no matching name, one too far from it, and one that says 
 it('refuses a place on the private list, by its name or by where it is', () => {
   expect(siteFaults(SITE)).toEqual([])
   expect(siteFaults(SITE, { hidden: [{ name: 'the isle inn', lat: NaN, lng: NaN }] }).join()).toContain('private list')
+  const named = (name, more) => siteFaults({ ...SITE, ...more }, { hidden: [{ name, lat: NaN, lng: NaN }] }).join()
+  expect(named('Isle-Inn', { name: undefined })).toContain('private list') // the id alone
+  expect(named('Dunroamin', { near: { ...SITE.near, name: 'Dún Roamin Lodge' } })).toContain('private list')
+  expect(named('Dunroamin', { tall: { metres: 9, from: 'https://example.com/dun_roamin' } })).toContain('private list')
+  expect(named(' - ')).toBe('')
   expect(siteFaults(SITE, { hidden: [{ name: 'Elsewhere', lat: 1.2355, lng: 2.3457 }] }).join()).toContain('beside a place')
 })
 
@@ -135,6 +140,18 @@ it('keeps courtyards open, and both parts of a lake that is in two', () => {
   const { buildings, water } = sortOut({ things: [{ id: 'relation/1', tags: { building: 'hotel' }, rings }, { id: 'relation/2', tags: { natural: 'water' }, rings }] }, about)
   expect(buildings.map(({ yards }) => yards.length)).toEqual([0, 1])
   expect(water.map(({ length }) => length)).toEqual([1, 2])
+})
+
+it('tells of the clearings of a wood by themselves, each with the wood that it is in', () => {
+  const about = { ...SITE, turn: 0 }
+  const rings = [['outer', ringOf(50)], ['outer', ringOf(80, [300, 0])], ['inner', ringOf(20, [270, 0])], ['inner', ringOf(10, [340, 0])]].map(([role, ring]) => ({ role, ring }))
+  const things = [{ id: 'way/3', tags: { natural: 'wood' }, line: ringOf(9, [5000, 0]) }, { id: 'relation/1', tags: { natural: 'wood' }, rings }, { id: 'way/2', tags: { leisure: 'park' }, line: ringOf(30, [0, 200]) }]
+  expect(sortOut({ things }, about).areas.wood.map(({ length }) => length)).toEqual([1, 1, 3])
+  const file = makeSite(SITE, { maps: ['isle-1'], layers: [ground30({ ...about, half: 12_500 })], surveys: ['heights-usgs'], osm: { things } })
+  const osm = JSON.parse(inflateRawSync(open(file).part.get('osm')))
+  expect([osm.areas.wood.length, osm.areas.park.length]).toEqual([2, 1]) // the first wood is too far off to be told of
+  expect(osm.holes.park).toBe(undefined)
+  expect(osm.holes.wood.map(([of, x]) => [of, x])).toEqual([[1, 250], [1, 330]])
 })
 
 it('leaves a river that runs only after rain as the dry bed that the picture shows', () => {

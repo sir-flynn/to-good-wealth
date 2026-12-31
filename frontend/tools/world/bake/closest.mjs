@@ -53,15 +53,14 @@ export async function drawClosest({ size, half, out, water, lamp, height, found,
 
 async function drawPlan({ found, size, k, points }) {
   const { buildings, water, areas, lines, streams } = found
-  const shape = (line, extra) => `<polygon points="${points(line)}" ${extra}/>`
-  /** An outline with what is cut out of it: a courtyard, or an island. */
-  const whole = (rings) => `<path fill-rule="evenodd" d="${rings.map((ring) => `M${points(ring)}Z`).join('')}"/>`
+  /** An outline with what is cut out of it: a courtyard, an island, or a clearing in a wood. */
+  const whole = (rings, extra = '') => `<path fill-rule="evenodd" ${extra} d="${rings.map((ring) => `M${points(ring)}Z`).join('')}"/>`
   const stroke = (line, width, colour) => `<polyline points="${points(line)}" stroke="${colour}" stroke-width="${Math.max(0.6, width * k).toFixed(2)}"/>`
-  const greens = Object.entries(COLOUR).map(([kind, [colour, share]]) => (areas[kind] ?? []).map((ring) => shape(ring, `fill="${colour}" fill-opacity="${share}"`)).join('')).join('')
+  const greens = Object.entries(COLOUR).map(([kind, [colour, share]]) => (areas[kind] ?? []).map((rings) => whole(rings, `fill="${colour}" fill-opacity="${share}"`)).join('')).join('')
   const made = lines.filter(([width]) => width > 2.5)
   const roads = made.map(([width, , ...line]) => stroke(line, width + 2, ROAD.edge)).join('') + lines.map(([width, , ...line]) => stroke(line, width, width > 3 ? ROAD.made : ROAD.track)).join('')
   const roofs = (share) => `<g fill="${ROOF}" fill-opacity="${share}">${buildings.map(({ ring, yards }) => whole([ring, ...yards])).join('')}</g>`
-  const lakes = water.map(whole).join('')
+  const lakes = water.map((rings) => whole(rings)).join('')
   const brooks = streams.map(([width, ...line]) => stroke(line, width, '#fff')).join('')
   const pen = 'fill="none" stroke-linecap="round" stroke-linejoin="round"'
   return {

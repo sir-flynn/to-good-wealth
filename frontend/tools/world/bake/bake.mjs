@@ -6,19 +6,21 @@
 //   node tools/world/bake/bake.mjs pins --to <folder>         says which sites are not where OpenStreetMap has what they are named for
 //   node tools/world/bake/bake.mjs gather --to <folder> [site ...]   fetches: mostly waiting, so it may run beside other work
 //   node tools/world/bake/bake.mjs make --to <folder> [site ...]     makes maps and site packs from what was gathered
-//   node tools/world/bake/bake.mjs archive --to <folder> --name world-<region>-<n>.tar [site ...]
+//   node tools/world/bake/bake.mjs archive --to <folder> --name world-<region>-<n>.tar [--instead <the one before>] [site ...]
 // `--also` is a folder of tiles to read from first, `--standing` a folder of finished maps to build on, `--hidden` the private list. An
 // archive needs the list, or `--no-hidden-list` from somebody who knows that there is none.
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { open } from '../../../src/world/maps/pack.ts'
+import { readLock } from '../check.mjs'
+import { extractFile } from '../extract.mjs'
 import { APPROVED } from '../sources.mjs'
 import { named, writeArchive } from '../pack.mjs'
-import { gzipSync } from 'node:zlib'
 import { offered } from './osm.mjs'
 import { creditFaults, pinFaults } from './faults.mjs'
 import { gather, outlinedFor } from './gather.mjs'
+import { clearOf } from './homes.mjs'
 import { listFaults, mapsFor, pins, readHidden, readSites, writeSites } from './list.mjs'
 import { planMaps } from './plan.mjs'
 import { shelfIn, spotOf } from './shelf.mjs'
@@ -27,7 +29,7 @@ import { folderFor } from './where-to.mjs'
 
 const { positionals: [what, ...ids], values } = parseArgs({
   allowPositionals: true,
-  options: { to: { type: 'string' }, also: { type: 'string' }, hidden: { type: 'string' }, standing: { type: 'string' }, name: { type: 'string' }, 'no-hidden-list': { type: 'boolean' }, again: { type: 'boolean' }, dry: { type: 'boolean' } },
+  options: { to: { type: 'string' }, also: { type: 'string' }, hidden: { type: 'string' }, standing: { type: 'string' }, name: { type: 'string' }, instead: { type: 'string' }, 'no-hidden-list': { type: 'boolean' }, again: { type: 'boolean' }, dry: { type: 'boolean' } },
 })
 const list = readSites()
 const homes = list.sites.filter(({ home }) => home)
@@ -220,11 +222,16 @@ async function archive() {
     return named(file)
   })
   if (faults.length) stop(faults.join('\n'))
-  const drawnFrom = {}
-  for (const map of own.filter(({ level, plain: bare }) => level === 6 && !bare)) drawnFrom[map.id] = offered(await shelf.of(map.id, outlinedFor(map, nearest(map)), { still: true }).words('osm'), homes)
+  // beside the maps, as its licence asks, all that was taken from OpenStreetMap for each nearest one and the places on it, less what they leave out near a private home
+  for (const map of own.filter(({ level, plain: bare }) => level === 6 && !bare)) {
+    const from = await shelf.of(map.id, outlinedFor(map, nearest(map)), { still: true }).words('osm')
+    files.push(extractFile(map.id.replace(/-6$/, ''), offered(from), [map.id, ...chosen.filter(({ on }) => on === map.id).map(({ id }) => id)], clearOf(homes)))
+  }
   const extracts = [...new Set(chosen.flatMap(({ extract }) => extract ?? []))].sort().map((region) => cameFrom(region, shelf))
-  const { name, bytes, sha256 } = writeArchive({ name: values.name ?? stop('Say which with --name'), files, folder: shelf.root, read: { all: new Date().toISOString().slice(0, 10) }, extracts })
-  writeFileSync(join(shelf.root, name.replace(/\.tar$/, '-openstreetmap.json.gz')), gzipSync(JSON.stringify(drawnFrom)))
+  const known = readLock().sources // those keep the day on which they were read
+  const today = new Date().toISOString().slice(0, 10)
+  const read = Object.fromEntries(files.flatMap(({ sources }) => sources).filter((id) => !known[id]).map((id) => [id, today]))
+  const { name, bytes, sha256 } = writeArchive({ name: values.name ?? stop('Say which with --name'), files, folder: shelf.root, read, extracts, instead: values.instead })
   console.log(`${name}: ${files.length} files, ${bytes} bytes, ${sha256}`)
 }
 

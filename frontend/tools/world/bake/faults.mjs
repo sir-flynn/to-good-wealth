@@ -64,7 +64,10 @@ const closer = ({ lat, lng }) => decimals(lat) > 3 || decimals(lng) > 3
 /** A map round a private home may not give away more closely where it is than the home's own entry does. */
 export const mapFaults = (map, homes) => (closer(map) && homes.some((home) => metresApart(home, map) < HUSH) ? [`${map.id} has its middle too closely on a private home`] : [])
 
-/** `hidden` is the private list, { name, lat, lng }, which is never in git. */
+/** Letters and digits alone, so that no space, dash, accent or capital hides a name. */
+const bare = (text) => plain(text).replace(/[^\p{L}\p{N}]/gu, '')
+
+/** `hidden` is the private list, { name, lat, lng }, which is never in git. A name on it may be only the part that would give a place away. */
 export function siteFaults(site, { hidden = [] } = {}) {
   const found = []
   const { id, name, lat, lng, home, near, look, width, tall } = site
@@ -79,7 +82,8 @@ export function siteFaults(site, { hidden = [] } = {}) {
   } else if (!near?.id || !near.name || !near.read) found.push(`${id} does not say what it was found by, and when`)
   if (tall && !((tall.metres > 2 && tall.metres < 900) !== (tall.storeys > 0 && tall.storeys < 200) && tall.from)) found.push(`${id} does not say properly how tall it is, and who says so`)
   for (const each of hidden) {
-    if (!home && each.name && [id, name].filter(Boolean).some((mine) => mine.toLowerCase() === each.name.toLowerCase())) found.push(`${id} is on the private list`)
+    const secret = bare(each.name ?? '')
+    if (secret && [id, name, near?.name, tall?.from].some((mine) => mine && bare(mine).includes(secret))) found.push(`${id} is on the private list`)
     if (!home && Number.isFinite(each.lat) && metresApart(site, each) < 300) found.push(`${id} is beside a place on the private list`)
   }
   return found

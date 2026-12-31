@@ -10,11 +10,11 @@ const wordsOfToday = () => {
   return { licence, terms, wording, address }
 }
 
-/** Every spot a thing touches. One that does not say where it is cannot be offered, as nobody could tell whose home it is near. */
-function spotsOf({ type, id, lat, lon, geometry, members }) {
-  const spots = type === 'node' ? [{ lat, lon }] : (geometry ?? members?.flatMap((each) => each.geometry ?? [{ lat: each.lat, lon: each.lon }]) ?? [])
-  if (!spots.length || !spots.every((spot) => Number.isFinite(spot?.lat) && Number.isFinite(spot?.lon))) throw new Error(`${type} ${id} does not say where all of it is`)
-  return spots
+/** Every line of a thing, or its spot. One that does not say where it is cannot be offered, as nobody could tell whose home it is near. */
+function linesOf({ type, id, lat, lon, geometry, members }) {
+  const lines = type === 'node' ? [[{ lat, lon }]] : geometry ? [geometry] : (members ?? []).map((each) => each.geometry ?? [{ lat: each.lat, lon: each.lon }])
+  if (!lines.flat().length || !lines.flat().every((spot) => Number.isFinite(spot?.lat) && Number.isFinite(spot?.lon))) throw new Error(`${type} ${id} does not say where all of it is`)
+  return lines.filter((spots) => spots.length)
 }
 
 /** Each thing once, in the order it came, and otherwise as it was. Answers from different days that disagree are not mixed. */
@@ -38,11 +38,12 @@ const packed = (extract) => Buffer.from(`${JSON.stringify(extract)}\n`)
 /**
  * Ready for an archive. `covers` are the ids of the maps and places that were made from it. `clear(lat, lng)` says whether a spot is far
  * enough from every private home. It has to be given, even where there is no such home: whoever compares the data with a map that leaves
- * something out would find the home.
+ * something out would find the home. `clearLine([[lat, lng], ...])` says the same of a whole line, for whoever draws no road that passes a
+ * home and no outline that goes round one, however far away its corners are.
  */
-export function extractFile(place, extract, covers, { clear } = {}) {
+export function extractFile(place, extract, covers, { clear, clearLine = () => true } = {}) {
   if (typeof clear !== 'function') throw new Error(`Say which spots of "${place}" are clear of private homes`)
-  const elements = extract.elements.filter((each) => spotsOf(each).every(({ lat, lon }) => clear(lat, lon)))
+  const elements = extract.elements.filter((each) => linesOf(each).every((spots) => spots.every(({ lat, lon }) => clear(lat, lon)) && clearLine(spots.map(({ lat, lon }) => [lat, lon]))))
   const offered = elements.length === extract.elements.length ? extract : { ...extract, elements, leftOut: true, changes: `${extract.changes} But what lies near a private home was left out.` }
   return { name: `${place}${EXTRACT}`, kind: 'notice', covers, bytes: packed(offered), sources: ['openstreetmap'] }
 }

@@ -239,6 +239,9 @@ it('leaves what is near a private home out of the data, says so, and has to be t
   expect(offered.changes).toContain('near a private home was left out')
   expect(licencesFile([...place(), file]).bytes.toString()).toContain('less what lies near a private home')
   expect(() => extractFile('isle', { elements: [{ type: 'way', id: 4, nodes: [1] }] }, ['isle'], anywhere)).toThrow('way 4 does not say where')
+  // both ends of the road are far from the home that it passes
+  const passes = { ...anywhere, clearLine: (line) => !(line[0][1] < 2.0005 && line.at(-1)[1] > 2.0005) }
+  expect(JSON.parse(extractFile('isle', mergeExtracts([answer('2026-12-29', way(1), way(2))]), ['isle'], passes).bytes)).toMatchObject({ elements: [way(1)], leftOut: true })
 })
 
 it('makes an archive of two places again with the words of today, each extract still behind its own place, on the days they were read', async () => {

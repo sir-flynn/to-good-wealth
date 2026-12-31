@@ -1,6 +1,7 @@
 // What OpenStreetMap knows of a place, taken from a downloaded extract and kept without names, addresses or notes.
 import { fromEarth } from '../../../src/world/maps/where.ts'
-import { inside, thingsClear } from './homes.mjs'
+import { mergeExtracts } from '../extract.mjs'
+import { inside } from './homes.mjs'
 
 const WIDE = 3200 // metres each way: the whole of the nearest map
 const CLOSE = 500 // about each place, for hedges and single trees
@@ -94,7 +95,10 @@ const parts = (outlines) => {
   return outer.map((ring) => [ring, ...inner.filter((each) => inside(ring, each[0], each[1]))])
 }
 
-/** Everything in metres about a spot, x to the right and z down, sorted into what the pictures and the site pack draw. */
+/**
+ * Everything in metres about a spot, x to the right and z down, sorted into what the pictures and the site pack draw. A stretch of water,
+ * and each area of a kind, is its outline and then what is cut out of it: islands, or the clearings of a wood.
+ */
 export function sortOut({ things }, spot) {
   const flat = (line) => line.flatMap(([lat, lng]) => {
     const [x, up] = fromEarth(spot, lat, lng)
@@ -124,7 +128,7 @@ export function sortOut({ things }, spot) {
     } else if (RUNWAY[tags.aeroway] && !area.length) out.lines.push([parseFloat(tags.width) || RUNWAY[tags.aeroway], 0, ...whole])
     else if (area.length) {
       const kind = AREAS.find(([, fits]) => fits(tags))?.[0]
-      if (kind) for (const [ring] of area) (out.areas[kind] ??= []).push(ring)
+      if (kind) (out.areas[kind] ??= []).push(...area)
     }
   }
   return out
@@ -164,12 +168,17 @@ export function heightOf(tags, usual = 7, side = Infinity) {
   return { ridge, eaves: pitched ? ridge * 0.68 : ridge, guess: known ? 0 : 1 }
 }
 
-/** What a nearest map was drawn from, for anybody who asks, as OpenStreetMap's licence says. The things near a private home are left out, as they are on the map. */
-export function offered({ read, things }, homes = []) {
-  const at = ([lat, lng]) => [Number(lng.toFixed(6)), Number(lat.toFixed(6))]
-  const shape = ({ line, rings }) => {
-    if (rings) return { type: 'MultiLineString', coordinates: rings.map(({ ring }) => ring.map(at)) }
-    return line.length > 1 ? { type: 'LineString', coordinates: line.map(at) } : { type: 'Point', coordinates: at(line[0]) }
-  }
-  return { type: 'FeatureCollection', attribution: 'Map data © OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright', read, features: thingsClear(things, homes).filter(({ line, rings }) => line?.length || rings?.length).map((thing) => ({ type: 'Feature', id: thing.id, properties: thing.tags, geometry: shape(thing) })) }
+/** What was done to the data of OpenStreetMap before anything was drawn from it, for whoever has it from us. */
+const CHANGES = 'Only what lies about one place was taken, and of its tags only those that the maps draw by: no names, addresses or notes. The ways that make one outline were joined end to end.'
+
+/** What a nearest map was drawn from, in the form in which OpenStreetMap hands its data out, for extractFile to offer with the maps. */
+export function offered({ read, things }) {
+  const at = ([lat, lon]) => ({ lat, lon })
+  const elements = things.filter(({ line, rings }) => line?.length || rings?.length).map(({ id, tags, line, rings }) => {
+    const [type, number] = id.split('/')
+    const thing = { type, id: Number(number), tags }
+    if (rings) return { ...thing, members: rings.map(({ role, ring }) => ({ type: 'way', role, geometry: ring.map(at) })) }
+    return type === 'node' ? { ...thing, ...at(line[0]) } : { ...thing, geometry: line.map(at) }
+  })
+  return { ...mergeExtracts([{ osm3s: { timestamp_osm_base: read }, elements }]), changes: CHANGES }
 }

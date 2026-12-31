@@ -46,7 +46,7 @@ export function withoutHomes(found, homes) {
     ...found,
     buildings: found.buildings.filter((each) => ring(each.ring)),
     water: found.water.filter(([outer]) => ring(outer)),
-    areas: Object.fromEntries(Object.entries(found.areas).map(([kind, rings]) => [kind, rings.filter(ring)])),
+    areas: Object.fromEntries(Object.entries(found.areas).map(([kind, areas]) => [kind, areas.filter(([outer]) => ring(outer))])),
     lines: found.lines.filter((line) => clearLine(homes, line, 2)),
     streams: found.streams.filter((line) => clearLine(homes, line, 1)),
     hedges: found.hedges.filter((line) => clearLine(homes, line)),
@@ -55,16 +55,19 @@ export function withoutHomes(found, homes) {
   }
 }
 
-/** The same for things as OpenStreetMap has them, in latitude and longitude. Any line that ends where it began counts as an outline. */
-export function thingsClear(things, homes) {
+/**
+ * The same for what is offered of OpenStreetMap, in latitude and longitude: whether a spot is clear of every home, and whether a whole
+ * line is, which may pass a home or go round it with each of its corners far away. A line that ends where it began counts as an outline.
+ */
+export function clearOf(homes) {
   const about = homes.map(({ lat, lng }) => ({ lat, lng, turn: 0 }))
-  return things.filter(({ line, rings }) => about.every((home) => (rings ? rings.map(({ ring }) => ring) : [line]).every((each) => {
-    const flat = each.flatMap(([lat, lng]) => {
+  const clearAll = (spots) => about.every((home) => {
+    const flat = spots.flatMap(([lat, lng]) => {
       const [x, up] = fromEarth(home, lat, lng)
       return [x, -up]
     })
-    if (!flat.length) return true
     const closed = flat.length >= 8 && Math.hypot(flat[0] - flat.at(-2), flat[1] - flat.at(-1)) < 0.5
     return closed ? clearRing([[0, 0]], flat) : clearLine([[0, 0]], flat)
-  })))
+  })
+  return { clear: (lat, lng) => clearAll([[lat, lng]]), clearLine: clearAll }
 }
