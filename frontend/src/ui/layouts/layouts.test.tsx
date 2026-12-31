@@ -48,3 +48,15 @@ for (const [name, Layout] of Object.entries({ LaptopLayout, PortraitLayout, Land
     expect(page).not.toContain('£900')
   })
 }
+
+it('makes room beside the board on a phone held sideways for a question from the press, until it is answered', () => {
+  const me = player({ ring: 'outer' })
+  const roomy = (patch: Partial<GameState>) => /class="[^"]*roomy/.test(renderToStaticMarkup(<LandscapeLayout state={state([me, player({ id: 'bea' })], { phase: 'card', ...patch })} me={me} moving={false} open={() => {}} />))
+  const answers = ['Say nothing', 'Say sorry', 'Say more']
+  const asked = card({ kind: 'publicity', title: 'A question', publicity: { answers } })
+  expect(roomy({ card: asked, waiting: ['me'] })).toBe(true)
+  expect(roomy({ card: asked, waiting: ['bea'], turnId: 'bea' })).toBe(false)
+  expect(roomy({ card: card({ title: 'A setback' }), waiting: ['me'] })).toBe(false)
+  const outcome = { chosen: 0, change: 0, reputation: 40, notes: [], lesson: '', text: 'They wrote it down.' }
+  expect(roomy({ card: { ...asked, publicity: { answers, outcome } }, waiting: ['me'] })).toBe(false)
+})
