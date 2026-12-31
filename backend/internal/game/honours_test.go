@@ -10,7 +10,7 @@ import (
 
 func honourLines() []string {
 	c := content().honours
-	lines := append([]string{c.Near, c.Accepted.Titled, c.Accepted.Plain, c.Declined, c.Caller.Yes, c.Caller.No, c.Caller.Silence, c.Caller.Lesson, c.Caller.Barred, c.Caller.Later}, c.Answers...)
+	lines := append([]string{c.Near, c.Accepted.Titled, c.Accepted.Plain, c.Lost, c.Declined, c.Caller.Yes, c.Caller.No, c.Caller.Silence, c.Caller.Lesson, c.Caller.Barred, c.Caller.Later}, c.Answers...)
 	for _, l := range c.Letters {
 		lines = append(lines, l.Title, l.Body)
 	}
@@ -277,6 +277,11 @@ func TestABadNameForfeitsIt(t *testing.T) {
 	g.adjust(p, -1)
 	equal(t, "under 30 they do not", p.Honour == nil && p.Name == name, true)
 	equal(t, "told once", timesTold(g, saysHonourLost), 1)
+	equal(t, "they are told in place of being congratulated", g.Mine(p.ID).Honours.Reply, content().honours.Lost)
+	turnOf(g, p)
+	equal(t, "still on their next turn", g.Mine(p.ID).Honours.Reply, content().honours.Lost)
+	turnOf(g, p)
+	equal(t, "and then no more", p.honours.reply, "")
 	equal(t, "no moment to remember", strings.Contains(kindsOf(p.past.moments), momentHonour), false)
 	g.adjust(p, 60)
 	for range 5 {

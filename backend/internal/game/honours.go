@@ -47,6 +47,7 @@ type honoursContent struct {
 		Plain  string `json:"plain"`
 	} `json:"accepted"`
 	Declined string `json:"declined"`
+	Lost     string `json:"lost"`
 	Caller   struct {
 		Yes     string `json:"yes"`
 		No      string `json:"no"`
@@ -76,6 +77,7 @@ type honours struct {
 	offered bool
 	letter  *OfferLetter // until it is answered
 	reply   string       // what came of their answer, until their next turn
+	news    string       // to be read at the start of their next turn, for what may happen on anybody's
 	visited bool         // by somebody selling one
 	barred  bool         // they paid him
 	given   string       // the name they sat down with, while they have a title
@@ -108,7 +110,7 @@ func honourChance(reputation, from int) int {
 // hearOfHonours begins a turn: a letter comes to somebody whose name has been good enough for long enough, once, and by chance.
 func (g *Game) hearOfHonours(p *Player) {
 	h, from := &p.honours, g.state.Race.Worth.HonourFrom
-	h.reply = ""
+	h.reply, h.news = h.news, ""
 	if p.repute() < from {
 		h.turns = 0
 		return
@@ -180,6 +182,7 @@ func (g *Game) forfeit(p *Player) {
 	if p.Honour == nil {
 		return
 	}
+	p.honours.reply, p.honours.news = content().honours.Lost, content().honours.Lost
 	was, title := p.Name, p.Honour.Title
 	p.Honour = nil
 	g.rename(p, p.GivenName())

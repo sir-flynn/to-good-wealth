@@ -726,7 +726,7 @@ A good enough name may bring a knighthood (`honours.go`). The Cabinet Office wri
   it lapses when the last question of the game is asked. Four tellings take turns, through a rematch as well.
 - **Accepting** puts the title before their name wherever the table reads it, with a small medal on their row (`honour`), and the board shows a short ceremony (`honoured`). It brings no points. With 5, it changed who won in 4 to 7% of normal games and 5 to 12% of long ones, which is too much for a matter of luck.
 - **Declining** brings nothing at all, neither points nor reputation, so that it is never the better move. Nothing is logged or shown.
-- **Losing it**: a name that falls under 30 forfeits the title, and the table is told (`honour-lost`). A letter not yet answered goes too, and nobody is told of that. Neither comes back.
+- **Losing it**: a name that falls under 30 forfeits the title, and the table is told (`honour-lost`). They read of it there and then, and at the start of their next turn. A letter not yet answered goes too, and nobody is told of that. Neither comes back.
 - **A hint** (`mine.honours.near`) comes to somebody within 10 of the figure, or past it, who could still be offered one.
 - **It cannot be bought.** Somebody within 10 below the figure may have a visitor (`caller`) at the end of a turn, once a game, with a chance of 3% each turn. He asks for 40% of a best payday to "have a word". Saying yes brings nothing, rules out a real letter, and comes out 75% of the time, for 10 off
   their name. Showing him out, or saying nothing, costs nothing. Bots always show him out. Selling honours has been a crime in Britain since 1925. This is no part of How well you chose.

@@ -20,9 +20,10 @@
     }
   ],
   "accepted": {
-    "titled": "You wrote back that you would be content. The list was published, the Palace sent an invitation, and you are {name}. The sword was very light, and you kept both ears.",
+    "titled": "You wrote back that you would be content. The list was published, the Palace sent an invitation, and now you are {name}. The sword was very light, and you kept both ears.",
     "plain": "You wrote back that you would be content, and that your name will do as it is. The list was published, and the Palace sent an invitation. The honour is yours, and your friends still know what to call you."
   },
+  "lost": "Your reputation has fallen below 30, and your honour has been taken back. A polite man came for the medal. It does not come again.",
   "declined": "You wrote back, kindly, on ordinary paper. The Cabinet Office never says who would rather not. You feel oddly tall, for reasons you may keep to yourself.",
   "caller": {
     "yes": "Make the donation",
