@@ -5,7 +5,8 @@ import * as playwright from 'playwright'
 const ENGINES = {
   // Drawn without a graphics card, as in CI, unless told which one to use: SMOKE_ANGLE=d3d11 on Windows, or metal on a Mac.
   chromium: () => ({ args: [`--use-angle=${process.env.SMOKE_ANGLE ?? 'swiftshader'}`, '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }),
-  firefox: () => ({}),
+  // Without a graphics card it turns WebGL off, though it can draw on the processor. The board needs it.
+  firefox: () => ({ firefoxUserPrefs: { 'webgl.force-enabled': true } }),
   webkit: () => ({}),
 }
 
