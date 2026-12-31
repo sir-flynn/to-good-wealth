@@ -22,7 +22,7 @@ export function blankShare({ colour, height, cover, size }) {
     for (let y = top; y < top + wide; y += 2) for (let x = left; x < left + wide; x += 2) {
       const i = y * size + x
       for (let k = 0; k < 3; k++) if (Math.abs(colour[i * 3 + k] - colour[first + k]) > 1) return false
-      if (cover?.[i] === KIND.snow) return false // a field of snow is as white as a picture can be
+      if (cover?.[i] === KIND.snow || (cover?.[i] === KIND.water && colour[first] < 200)) return false // snow is as white as a picture can be, and a wide river as plain
       if (height[i] > 4) land++
     }
     return land > (wide * wide) / 8 || colour[first] > 200 || colour[first] + colour[first + 1] + colour[first + 2] === 0
