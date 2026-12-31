@@ -418,6 +418,7 @@ func TestEveryLineAboutWorkSaysWhatItIsAbout(t *testing.T) {
 
 // Building, harming, giving and mending all happen in ordinary games between bots, and nothing is ever left half said.
 func TestBotsLiveTheGoodLife(t *testing.T) {
+	t.Parallel()
 	seen := map[string]int{}
 	for seed := range uint64(12) {
 		last, asked := 0, 0

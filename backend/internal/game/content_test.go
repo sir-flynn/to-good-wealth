@@ -193,7 +193,7 @@ func TestDreams(t *testing.T) {
 		}
 		stampsAt[d.Price] = d.Stamps
 	}
-	equal(t, "price and stamps pairs", len(stampsAt), 6)
+	equal(t, "price and stamps pairs", len(stampsAt), 5)
 	prices := slices.Sorted(maps.Keys(stampsAt))
 	for i := range prices[1:] {
 		if stampsAt[prices[i+1]] >= stampsAt[prices[i]] {

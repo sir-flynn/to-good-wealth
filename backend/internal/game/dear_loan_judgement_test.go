@@ -38,7 +38,6 @@ func TestRecklessBorrowingUsuallyLoses(t *testing.T) {
 // Using it with judgement should be neither a must nor a trap.
 func TestBorrowingBeyondTheBankIsAChoice(t *testing.T) {
 	manyGames(t)
-	t.Parallel()
 	between(t, "bots that use it, against bots that do not", fromBothSeats(t, dearGames, asBot, bankOnly), 47, 56)
 }
 

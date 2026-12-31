@@ -271,6 +271,7 @@ func TestApproachContentIsComplete(t *testing.T) {
 
 // An offer should be an occasional event in The Grind, not a habit.
 func TestStrangersComeNowAndThen(t *testing.T) {
+	t.Parallel()
 	const games, players = 100, 4
 	offers, turns := 0, 0
 	for seed := range uint64(games) {

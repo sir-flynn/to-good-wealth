@@ -35,12 +35,15 @@ const (
 	unfairToTheRest = "F18 by seat after them, among the others"
 )
 
-// TestANormalRace is a short version of TestTheRace, which plays every length and many more games.
+// normalRaces is how many games for each seat. With a third as many, luck alone made fair jobs look unfair now and then at a table of six.
+const normalRaces = 600
+
+// TestANormalRace is a short version of TestTheRace, which plays every length, with and without the running start.
 func TestANormalRace(t *testing.T) {
 	manyGames(t)
 	for _, players := range []int{2, 3, 4, 6} {
 		t.Run(fmt.Sprintf("%d players", players), func(t *testing.T) {
-			tables := make([]raceTable, players*simGamesPerSeat)
+			tables := make([]raceTable, players*normalRaces)
 			for i := range tables {
 				tables[i] = raceTable{seed: uint64(i), players: players, length: raceNormal, headStart: true}
 			}

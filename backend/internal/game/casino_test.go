@@ -145,6 +145,7 @@ func TestTheCasinoIsNotAHabit(t *testing.T) {
 }
 
 func TestBotsAtTheCasino(t *testing.T) {
+	t.Parallel()
 	for style, want := range map[string][2]int{styleProvocateur: {60, 74}, styleRecluse: {5, 15}} {
 		played := 0
 		for seed := range uint64(1_000) {

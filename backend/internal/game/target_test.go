@@ -353,7 +353,7 @@ func TestTheLobbyKnowsWhatEachLengthMeans(t *testing.T) {
 	minutes := func(length int) int { return g.state.Race.Choices[length].Minutes }
 	equal(t, "three of them", len(g.state.Race.Choices), 3)
 	equal(t, "short, normal and long", g.state.Race.Choices[0].Flag < g.state.Race.Choices[1].Flag && minutes(1) < minutes(2), true)
-	equal(t, "two people at 35 seconds a turn", minutes(1), 57*2*35/60)
+	equal(t, "two people at 35 seconds a turn", minutes(1), 56*2*35/60)
 	two := minutes(1)
 	must(t, g.AddPlayer("c", "Cat", false))
 	equal(t, "longer with three", minutes(1) > two, true)

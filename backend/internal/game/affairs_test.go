@@ -33,6 +33,7 @@ func TestTheRingHasThreeBigDeals(t *testing.T) {
 
 // No landing may leave the turn without a card, or with one that cannot be finished.
 func TestEveryLandingInTheGoodLifeEndsTheTurn(t *testing.T) {
+	t.Parallel()
 	for pos := range outerSize {
 		for try := range 40 {
 			g := table(t, 2)
