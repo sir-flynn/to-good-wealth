@@ -5,6 +5,7 @@ import { LIGHT, blur, clamp, reader, smaller, soft } from './fields.mjs'
 
 const ICE = [LIGHT[226], LIGHT[233], LIGHT[240]]
 const LAKE = [0.011, 0.022, 0.042]
+const SHORE = 25 // some surveys show the sea beside a cliff as high as this
 const SHALLOW = [0.05, 0.27, 0.27]
 
 /** Sea in one manner everywhere: how light it is tells how deep. */
@@ -13,6 +14,15 @@ export const sea = (r, g, b) => {
   return [0.006 + 0.05 * d * d, 0.012 + 0.17 * d ** 1.5, 0.045 + 0.24 * d]
 }
 export const glow = (lights, i) => clamp((lights[i * 3] * 0.6 + lights[i * 3 + 1] * 0.4 - lights[i * 3 + 2] * 0.72 - 9) / 105) ** 0.8
+
+/** Holds bright sand back from turning white, and leaves snow and everything darker as they are. Changes the dot at `o`. */
+export function calm(out, o) {
+  const top = Math.max(out[o], out[o + 1], out[o + 2])
+  if (top <= 0.42) return
+  const warm = soft(1.06, 1.3, out[o] / (out[o + 2] + 0.01))
+  const k = 1 + ((0.42 + 0.26 * (1 - Math.exp((0.42 - top) / 0.26))) / top - 1) * warm
+  for (let c = 0; c < 3; c++) out[o + c] *= k
+}
 
 /** The widest level, from NASA's picture. `charted` is how much of each dot is sea by the drawn coast, 0 to 255. */
 export function gradeWide({ colour, lights, charted, size, latitude }) {
@@ -27,6 +37,7 @@ export function gradeWide({ colour, lights, charted, size, latitude }) {
     if (water[i] >= 0.5) continue
     const light = (out[i * 3] + out[i * 3 + 1] * 2 + out[i * 3 + 2]) / 4
     for (let k = 0; k < 3; k++) out[i * 3 + k] = Math.min(0.92, light + (out[i * 3 + k] - light) * 0.86 + 0.006)
+    calm(out, i * 3)
   }
   drawCoast(out, water, charted, size)
   for (let i = 0; i < n; i++) {
@@ -123,7 +134,7 @@ export function gradeNear({ level, half, colour, height, cover, charted, lights,
     lamp[i] = far * (level < 3 ? 1 : level === 3 ? 0.42 + 1.1 * town : 0.3 + 1.6 * town)
   }
   sameLight({ level, out, water, up, size })
-  for (let i = 0; i < n; i++) if (water[i] > 0.5 && salt[i] > 0.5 && height[i] < 12) height[i] = 0
+  for (let i = 0; i < n; i++) if (water[i] > 0.5 && salt[i] > 0.5 && height[i] < SHORE) height[i] = 0
   return { out, water, lamp }
 }
 
@@ -160,7 +171,7 @@ export function saltIn(water, height, size) {
     const i = next.pop()
     const x = i % few
     for (const j of [x > 0 ? i - 1 : -1, x < few - 1 ? i + 1 : -1, i - few, i + few]) {
-      if (j < 0 || j >= salt.length || salt[j] || wet[j] < 0.6 || up[j] > 12) continue
+      if (j < 0 || j >= salt.length || salt[j] || wet[j] < 0.6 || up[j] > SHORE) continue
       salt[j] = 1
       next.push(j)
     }
@@ -189,6 +200,7 @@ function sameLight({ level, out, water, up, size }) {
     const rim = Math.max(Math.abs((x / size) * 2 - 1), Math.abs((y / size) * 2 - 1))
     const weight = (least + (1 - least) * soft(0.45, 0.97, rim)) * (1 - water[i])
     for (let c = 0; c < 3; c++) out[i * 3 + c] *= fit((x + 0.5) / k - 0.5, (y + 0.5) / k - 0.5, c) ** weight
+    calm(out, i * 3)
   }
 }
 

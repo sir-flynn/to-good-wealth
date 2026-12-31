@@ -5,7 +5,7 @@ import { KIND, coverAddress } from './cover.mjs'
 import { dayIn } from './extracts.mjs'
 import { blankShare, cloudShare, pictureFaults, pinFaults, siteFaults } from './faults.mjs'
 import { blur, smaller } from './fields.mjs'
-import { gradeNear, ground, saltIn } from './grade.mjs'
+import { calm, gradeNear, ground, saltIn } from './grade.mjs'
 import { listFaults, mapsFor, readSites } from './list.mjs'
 import { pictureYear } from './levels.mjs'
 import { HOSTS, bringLarge, get } from './net.mjs'
@@ -128,6 +128,17 @@ it('takes the light of the level round it at the rim, and shows a lagoon lighter
   expect(at(40)[1]).toBeCloseTo(0.05, 3)
   expect(at(200)[1]).toBeGreaterThan(0.2)
   expect(at(200)[0]).toBeLessThan(at(200)[1] / 3)
+})
+
+it('holds bright sand back from white, in order, and leaves snow and woods alone', () => {
+  const calmed = (...dot) => (calm(dot, 0), dot)
+  const [bright, brighter] = [calmed(0.8, 0.6, 0.45), calmed(1.5, 1.1, 0.85)]
+  expect(bright[0]).toBeLessThan(0.65)
+  expect(brighter[0]).toBeGreaterThan(bright[0])
+  expect(brighter[0]).toBeLessThan(0.7)
+  expect(bright[0] / bright[2]).toBeCloseTo(0.8 / 0.45, 5)
+  expect(calmed(0.8, 0.82, 0.85)).toEqual([0.8, 0.82, 0.85])
+  expect(calmed(0.1, 0.2, 0.05)).toEqual([0.1, 0.2, 0.05])
 })
 
 it('knows a shore the survey shows as standing high for sea, and a pond on a hill for none', () => {
