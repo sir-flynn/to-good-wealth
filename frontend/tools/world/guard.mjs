@@ -7,6 +7,8 @@ import { MAGIC } from '../../src/world/maps/pack.ts'
 
 const INVENTED = 'frontend/world/test/'
 const UNPACKED = 'frontend/.world'
+/** Ground plans for the towns, drawn by us. tools/towns/make.test.mjs holds each to the sketch it is made from, so no other file is let by, not even in their folder. */
+const PLANS = new Set(['harbour', 'hill', 'canal', 'garden', 'fishing', 'market'].flatMap((kind) => [1, 2].map((n) => `frontend/src/scene/town/plans/${kind}-${n}.json`)))
 const SURVEY = /\.(tiff?|las|laz|copc|osm|pbf|geojson|gpkg|shp|hgt|asc|mbtiles|pmtiles)$/i
 const WRITTEN = /\.(js|mjs|ts|json)$/
 /** Outlines as lists of numbers, or as OpenStreetMap and others hand them out. */
@@ -33,6 +35,7 @@ export function strays(root, names = tracked(root)) {
     if (SURVEY.test(name)) return [`${name}: survey or map data`]
     if (name.startsWith(UNPACKED)) return [`${name}: from the folder of unpacked maps`]
     if (beginning(path) === MAGIC) return [`${name}: a packed map`]
+    if (PLANS.has(name)) return []
     if (WRITTEN.test(name) && OUTLINES.test(readFileSync(path, 'utf8'))) return [`${name}: the outlines of a place`]
     return []
   })

@@ -16,8 +16,11 @@ export const RANKS: readonly Rank[] = ['hamlet', 'town', 'city', 'metropolis']
  */
 const FROM: Record<Rank, number> = { hamlet: 0, town: 6, city: 14, metropolis: 30 }
 
-/** Metres to the top of the tallest thing in each. */
-export const TALLEST: Record<Rank, number> = { hamlet: 14, town: 20, city: 30, metropolis: 38 }
+/**
+ * Metres from the water to the top of the tallest thing there may be in each, hill and all. A hamlet's is its old landmark. What a player owns
+ * goes by its own block, so a town that has one full block may have one tall building in it.
+ */
+export const TALLEST: Record<Rank, number> = { hamlet: 31, town: 35, city: 38, metropolis: 41 }
 
 const DEAL: Record<Deal, number> = { small: 1, big: 2, good: 4 }
 const FULL = 6

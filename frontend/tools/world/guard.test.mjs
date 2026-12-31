@@ -36,6 +36,14 @@ it('finds map and survey data however it was brought in, and leaves the invented
   expect(strays(root, fine)).toEqual([])
 })
 
+it('lets by the twelve ground plans we drew for the towns, and nothing else in their folder', () => {
+  const at = 'frontend/src/scene/town/plans/'
+  const outlines = JSON.stringify({ blocks: [Array.from({ length: 10 }, (_, i) => i * 3)] })
+  expect(strays(root, [put(`${at}harbour-1.json`, outlines), put(`${at}market-2.json`, outlines)])).toEqual([])
+  const others = [put(`${at}harbour-3.json`, outlines), put(`${at}real.json`, outlines), put('docs/harbour-1.json', outlines), put(`${at}hill-1.json`, mapFile())]
+  expect(strays(root, others)).toHaveLength(others.length)
+})
+
 it('fails a bundle of more than 300 MB, well before the server would refuse it', () => {
   put('page/index.html', 'x')
   expect(tooLarge(root)).toBeNull()
