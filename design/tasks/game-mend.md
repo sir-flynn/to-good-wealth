@@ -1,0 +1,15 @@
+# game-mend: what the reviews of the joined game left to do
+
+Branch `claude/game-mend`, from `origin/life/game`. Check each point against the code first, and say so in the report if one turns out to be wrong. Each of the first eight needs a test that fails without its cure.
+
+1. **A deal ruined by its loan is reported as "You got away with that one."** (`judge_deals.go`, `settled` and `thing.paid`): how it turned out leaves out what the loan cost. Keep the loan's monthly cost and fee with the thing, take them off for each payday it was held, and test the words for a borrowed deal that did well and one that did badly.
+2. **The judge ignores VAT**, which the card itself warns about: somebody who rightly left a business that would take them past the line is marked poor, and somebody who bought it good. Don't judge a business whose `Trade.Total` crosses the line, and where `Trade.Takes` is set, take it off the income.
+3. **Paying the asking price for the deal that frees you is marked poor.** Drop the haggling choice when the purchase has them out on their next turn.
+4. **Turning down a real scam that showed no sign can be told "You got away with that one."** Give refusals a sentence of their own that is true and kind, or leave them off the lists.
+5. **Then go through the judge once more for others of the same kind**: verdicts or words that a reasonable person who read the card would call untrue or unfair. Think of what every card shows beside its sums: warnings, tax, what is owed, the partner's hints, a rent that stops, snags, what they already own, having just enough for the month. Play real games, read a hundred reports as if they were about you, and list in the report each kind that looked wrong and what was done about it. If in doubt, a choice is too close to judge. Measure again that careful, ordinary and careless bots still come out apart, and that luck does not move the score.
+6. **Somebody who comes back by pressing "Roll the die" is never told what was done for them**: the same press clears `missed`. Do not clear it on a roll in the turn in which they came back.
+7. **Tips for a first game are used up while nobody is there** (`ui/guide/CardTip.tsx`, `useTip.ts`): show and count none while the player is being played for, is away or is in bed.
+8. **Deleted past games can come back**, though the page says that they cannot: a tab still at the end of a game keeps it again when it is reloaded (`choosing/keptGames.ts`). Remember in the tab that this report has been kept, add that to the privacy page, and test it by mounting again after deleting. Say so on the page if the browser refuses to delete.
+9. **A fault in the judge must never stop a table.** Let the judge recover by itself: the game goes on, the log says so, and nobody gets a report from that game.
+10. `README.md` says that all sounds came from ElevenLabs. Except the speech, as `LICENSE-ASSETS.md` does.
+11. `design/reports/more-stories.md` names a real café. Write "a real café has that name". `giving.md` still opens by saying that it is not finished: bring it up to date.
