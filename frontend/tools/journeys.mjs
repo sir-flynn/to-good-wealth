@@ -336,13 +336,16 @@ const PARTS = {
     await wantTheWorld(person)
     await somewhereToGo(person)
     person.wait()
-    await page.route('**/assets/world/**', (route) => route.abort())
+    // the open list begins on the likely place by itself, and is not to use up its tries before anybody has asked
+    const asked = Promise.withResolvers()
+    await page.route('**/assets/world/**', (route) => asked.promise.then(() => route.abort()))
     const before = person.maps.length
     await button(person, 'Look round the world').focus()
     await page.keyboard.press('Enter')
     await button(person, 'Fly there').click()
     await page.getByText(/^Getting .* ready/).waitFor()
     await pictures(person, 'getting')
+    asked.resolve()
     await page.getByText(/could not be reached just now/).waitFor()
     await pictures(person, 'failed')
     const tries = person.maps.slice(before).filter((address, _, all) => address === all[0]).length
