@@ -198,7 +198,7 @@ async function begin(ada, url, screen, picture) {
     await pressed
     await route.continue()
   })
-  await page.goto(url)
+  await page.goto(url, { waitUntil: 'commit' }) // WebKit does not call a page loaded while a file of it is held back
   await page.getByLabel('Your name').waitFor()
   await page.locator('canvas').waitFor()
   await picture('welcome')
