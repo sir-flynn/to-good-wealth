@@ -139,7 +139,7 @@ with `time` also measures the graphics card with the towns and without. It serve
 `TownsOnBoard.tsx` fetches the rest once the board has been drawn, and leaves the game without towns in the reel, where there is no graphics card, and
 if anything fails. After that:
 
-- `residents.ts` says who has a town and in which of the six places (`TOWN_PLACES` in `layout.ts`): everybody's own is in the first. Somebody who leaves
+- `residents.ts` says who has a town and in which of the six places (`TOWN_PLACES` in `layout.ts`): everybody's own is in the one seen best, on the right. Somebody who leaves
   keeps theirs, but only in pages that were open then, for the server forgets them.
 - `seed.ts` has the only thing that knows where the seed comes from: `state.townSeed`, or what was dealt onto the board for a server that sends none.
 - `Keeper.ts` has the towns drawn one at a time, my own first, by `worker.ts`, through `studio.ts`. `draw/redraw.ts` keeps every piece with a key of all

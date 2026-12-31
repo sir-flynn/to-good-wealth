@@ -19,7 +19,7 @@ import { FINE } from './draw/weld'
 import { wordSheet } from './draw/words'
 import { boardTowns } from './handle'
 import { Keeper, type Form, type MakeForm } from './Keeper'
-import { residentsOf, seatOf, type Resident } from './residents'
+import { residentsOf, placeOf, type Resident } from './residents'
 import { townSeed } from './seed'
 import { openStudio } from './studio'
 
@@ -87,7 +87,7 @@ export function Towns() {
   useEffect(() => {
     if (!keeper || !players || phase === 'lobby') return
     const all = (residents.current = residentsOf({ players }, residents.current))
-    const places = new Map(all.map(({ id, street }) => [id, TOWN_PLACES[seatOf(street, all, myId)]]))
+    const places = new Map(all.map(({ id, street }) => [id, TOWN_PLACES[placeOf(street, all, myId)]]))
     keeper.want({ seed, residents: all, places, myId, turnId: turnId ?? null, far: FAR[towns], near: NEAR[towns] })
   }, [keeper, players, phase, turnId, myId, seed, towns])
 
