@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, truncateSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -5,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { MOST, tooLarge } from './bundleSize.mjs'
 import { readLock } from './check.mjs'
+import { NO_BACKING } from '../../src/world/credits/words.ts'
 import { mapFile } from './fixtures.mjs'
 import { strays } from './guard.mjs'
 
@@ -36,6 +38,21 @@ it('finds map and survey data however it was brought in, and leaves the invented
   expect(strays(root, fine)).toEqual([])
 })
 
+it('finds an archive of maps, and data from OpenStreetMap by its name or by what is in it, even beside the invented land', () => {
+  const data = JSON.stringify({ licence: 'any', elements: [{ type: 'way', id: 1 }] })
+  const names = [
+    put('world-isle-2.tar', 'x'), put('docs/isle.TAR.gz', 'x'), put('frontend/world/test/isle.tgz', 'x'),
+    put('isle-openstreetmap.json', '{}'), put('frontend/world/test/isle-openstreetmap.json.gz', 'x'), put('docs/renamed.json', data),
+  ]
+  expect(strays(root, names)).toHaveLength(names.length)
+})
+
+it('keeps archives and extracts from being added to git by accident', () => {
+  const ignored = (name) => spawnSync('git', ['check-ignore', '--quiet', '--no-index', name], { cwd: REPOSITORY }).status === 0
+  for (const name of ['world-isle-2.tar', 'frontend/world/isle.tar.gz', 'docs/isle.tgz', 'frontend/isle-openstreetmap.json', 'isle-openstreetmap.json.gz']) expect(ignored(name), name).toBe(true)
+  expect(ignored('frontend/world/world.lock.json')).toBe(false)
+})
+
 it('fails a bundle of more than 300 MB, well before the server would refuse it', () => {
   put('page/index.html', 'x')
   expect(tooLarge(root)).toBeNull()
@@ -54,5 +71,6 @@ it('gives the words every source asks for, with its licence, in LICENSE-MAPS.md,
     expect(maps, id).toContain(name)
     expect(maps, id).toContain(terms)
   }
+  expect(maps).toContain(NO_BACKING)
   for (const other of ['LICENSE.md', 'LICENSE-ASSETS.md', 'LICENSE-MODELS.md']) expect(licence(other), other).toContain('(LICENSE-MAPS.md)')
 })

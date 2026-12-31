@@ -13,6 +13,10 @@ backend/bin/
 
 # The world's maps: only the invented ones in frontend/world/test are kept here
 frontend/.world*/
+*.tar
+*.tar.*
+*.tgz
+*-openstreetmap.json*
 
 # Environment and secrets
 .env

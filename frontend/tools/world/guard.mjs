@@ -4,13 +4,15 @@ import { closeSync, existsSync, openSync, readFileSync, readSync } from 'node:fs
 import { join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { MAGIC } from '../../src/world/maps/pack.ts'
+import { EXTRACT } from './notices.mjs'
 
 const INVENTED = 'frontend/world/test/'
 const UNPACKED = 'frontend/.world'
 const SURVEY = /\.(tiff?|las|laz|copc|osm|pbf|geojson|gpkg|shp|hgt|asc|mbtiles|pmtiles)$/i
+const ARCHIVE = /\.(tar|tgz)(\.[a-z0-9]+)?$/i
 const WRITTEN = /\.(js|mjs|ts|json)$/
 /** Outlines as lists of numbers, or as OpenStreetMap and others hand them out. */
-const OUTLINES = /"?\w+"?:\s*\[\s*\[\s*(-?\d+(\.\d+)?,\s*){7}|Overpass\sAPI|"type":\s*"FeatureCollection"/
+const OUTLINES = /"?\w+"?:\s*\[\s*\[\s*(-?\d+(\.\d+)?,\s*){7}|Overpass\sAPI|"type":\s*"FeatureCollection"|"elements":\s*\[\s*\{\s*"type":\s*"(node|way|relation)"/
 
 function beginning(path) {
   const start = Buffer.alloc(MAGIC.length)
@@ -29,6 +31,8 @@ export const tracked = (root) => execFileSync('git', ['ls-files', '-z'], { cwd: 
 export function strays(root, names = tracked(root)) {
   return names.flatMap((name) => {
     const path = join(root, name)
+    if (ARCHIVE.test(name)) return [`${name}: an archive`]
+    if (name.toLowerCase().includes(EXTRACT)) return [`${name}: data from OpenStreetMap`]
     if (name.startsWith(INVENTED) || !existsSync(path)) return []
     if (SURVEY.test(name)) return [`${name}: survey or map data`]
     if (name.startsWith(UNPACKED)) return [`${name}: from the folder of unpacked maps`]
