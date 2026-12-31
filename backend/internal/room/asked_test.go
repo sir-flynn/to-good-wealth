@@ -41,6 +41,29 @@ func TestWhoeverGoesToBedIsPlayedForAtOnceAndMayComeBack(t *testing.T) {
 	})
 }
 
+func TestTimeInBedIsNotTakenOffThePatienceForALostConnection(t *testing.T) {
+	for name, everybodyGoes := range map[string]bool{"while the other plays on": false, "and then the other goes too": true} {
+		t.Run(name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				host, guest, _, guestView := table(t, NewManager(DefaultTimings(), 5))
+				must(t, host.Start())
+				must(t, guest.GoToBed())
+				time.Sleep(4 * time.Minute)
+				synctest.Wait()
+				if everybodyGoes {
+					host.Disconnect()
+				}
+				_, err := host.room.rejoin(guestView.token, guestView)
+				must(t, err)
+				held := host.room.seats[guest.playerID]
+				if wait := host.room.patience(held); wait != DefaultTimings().Absent {
+					t.Errorf("the table would wait %v", wait)
+				}
+			})
+		})
+	}
+}
+
 func TestFourPeopleHaveAMinuteAndAHalfEach(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		m := NewManager(DefaultTimings(), 5)
