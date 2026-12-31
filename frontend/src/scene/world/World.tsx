@@ -4,6 +4,7 @@ import { type PerspectiveCamera, Vector3 } from 'three'
 import { look as sky } from '../../environment/atmosphere'
 import { evening } from '../../environment/useEnvironment'
 import { useQuality } from '../../settings/quality'
+import { useSettings } from '../../settings/store'
 import type { BoardSide, Journey } from '../../world'
 import type { Screen } from '../camera/insets'
 import { director, type Ending } from '../camera/director'
@@ -17,7 +18,7 @@ import { useMoving } from '../pace/useMoving'
 import { stage } from '../stage/stage'
 import { thrift, useDots } from '../stage/thrift'
 import { recentre } from '../store'
-import { useAway } from './away'
+import { AT_HOME, useAway } from './away'
 import { GlobeDoor } from './GlobeDoor'
 import { theWorld } from './theWorld'
 import { useKeys } from './useKeys'
@@ -33,7 +34,7 @@ const IN_PICTURE = 0.8
 const CENTRE = new Vector3(GLOBE.position[0], GLOBE.centre, GLOBE.position[2])
 const seen = new Vector3()
 
-interface Trip { journey: Journey | null; ended: Ending | null; finding: number; /** A place that was made earlier is had at hand again first, which can hold up a picture. */ asleep: boolean; /** The globe they set off from. */ parts: GlobeParts; undo: (() => void)[] }
+interface Trip { journey: Journey | null; ended: Ending | null; /** On the quick way home already. */ hurried: boolean; finding: number; /** A place that was made earlier is had at hand again first, which can hold up a picture. */ asleep: boolean; /** The globe they set off from. */ parts: GlobeParts; undo: (() => void)[] }
 
 /** Lets this player press the globe, and go through it to a place in the real world and back. The game goes on meanwhile. */
 export function World({ screen }: { screen: Screen }) {
@@ -48,8 +49,9 @@ export function World({ screen }: { screen: Screen }) {
   const parts = useRef<GlobeParts | null>(null)
   const latest = useRef(quality)
   latest.current = quality
-  const choosing = useAway(s => s.choosing)
-  const nearest = useAway(s => s.destinations[0]?.id)
+  const refused = useSettings(s => !s.world)
+  /** What is to be had at hand: where a journey is about to begin by itself or, while the list is open, the first place on it. */
+  const next = useAway(s => s.coming ?? (s.choosing ? s.destinations[0]?.id : undefined))
 
   const boardSide = useCallback((): BoardSide | null => boardGlobe.parts && {
     camera, globe: boardGlobe.parts, centre: CENTRE, radius: GLOBE.radius,
@@ -73,14 +75,17 @@ export function World({ screen }: { screen: Screen }) {
     for (const undo of now.undo.reverse()) undo()
     tell(false)
     leave()
-    useAway.setState({ place: null, stage: null, waiting: false, problem })
+    useAway.setState({ ...AT_HOME, problem })
     director.leave('place')
   }, [leave, tell])
 
   const begin = useCallback((placeId: string, ended: Promise<Ending>) => {
     const place = useAway.getState().destinations.find(({ id }) => id === placeId)
-    if (!place || !boardGlobe.parts || trip.current) return director.leave('place')
-    const mine: Trip = { journey: null, ended: null, finding: 0, asleep: has(placeId), parts: boardGlobe.parts, undo: [holdJudgement()] }
+    if (!place || !boardGlobe.parts || trip.current) {
+      if (!trip.current) useAway.setState(AT_HOME)
+      return director.leave('place')
+    }
+    const mine: Trip = { journey: null, ended: null, hurried: false, finding: 0, asleep: has(placeId), parts: boardGlobe.parts, undo: [holdJudgement()] }
     trip.current = mine
     setEvents({ enabled: false })
     mine.undo.push(() => setEvents({ enabled: true }), () => {
@@ -110,19 +115,36 @@ export function World({ screen }: { screen: Screen }) {
     }).catch(lost)
   }, [gl, get, has, finish, setEvents])
 
-  // the maps are fetched as soon as somebody looks at the list, so that there is little left to wait for
+  // the maps are fetched as soon as somebody looks at the list, or a journey is to come, so that there is little left to wait for
   useEffect(() => {
-    if (!choosing || !nearest || trip.current) return
-    get(nearest).catch(() => {}) // it is tried again, and told, once they set off
-    return () => { if (!trip.current) leave() }
-  }, [choosing, nearest, get, leave])
+    if (!next || refused || trip.current) return
+    let asked = true
+    useAway.setState({ ready: null })
+    get(next).then(() => { if (asked) useAway.setState({ ready: next }) }, () => {}) // it is tried again, and told, once they set off
+    return () => {
+      asked = false
+      if (!trip.current) leave()
+    }
+  }, [next, refused, get, leave])
+
+  // nothing more is fetched from the moment somebody says so, and the places are met again when they change their mind
+  useEffect(() => {
+    if (!refused) return
+    drop()
+    useAway.setState({ destinations: [], coming: null, ready: null, choosing: false })
+    return () => { parts.current = null }
+  }, [refused, drop])
 
   useEffect(() => director.watch(visit => {
     if (visit?.subject.kind === 'place') begin(visit.subject.placeId, visit.ended)
   }), [begin])
 
   const playing = screen === 'game'
-  useEffect(() => { if (!playing) { useAway.setState({ choosing: false }); if (trip.current) trip.current.ended = 'overruled' } }, [playing])
+  // the end of a game is for everybody to see, and after it a journey may be asked for again
+  useEffect(() => {
+    useAway.setState({ choosing: false, coming: null })
+    if (trip.current) trip.current.ended = 'overruled'
+  }, [screen])
   useEffect(() => { trip.current?.journey?.resize() }, [size, dpr])
 
   useEffect(() => {
@@ -131,7 +153,7 @@ export function World({ screen }: { screen: Screen }) {
       trip.current?.journey?.dropped()
       finish()
       drop()
-      useAway.setState({ destinations: [] })
+      useAway.setState({ destinations: [], globe: [], coming: null, lost: true })
     }
     canvas.addEventListener('webglcontextlost', give)
     return () => {
@@ -144,12 +166,12 @@ export function World({ screen }: { screen: Screen }) {
 
   /** Where can one go from this globe, if anywhere? */
   const meetGlobe = () => {
-    if (boardGlobe.parts === parts.current) return
+    if (refused || boardGlobe.parts === parts.current) return
     parts.current = boardGlobe.parts
-    useAway.setState({ destinations: [] })
+    useAway.setState({ destinations: [], globe: [] })
     if (!parts.current) return
     const asked = parts.current
-    void theWorld(gl, latest.current.maps).then(({ destinations }) => { if (parts.current === asked) useAway.setState({ destinations }) }, () => {})
+    void theWorld(gl, latest.current.maps).then(({ destinations, globeCredits }) => { if (parts.current === asked) useAway.setState({ destinations, globe: globeCredits }) }, () => {})
   }
 
   /** Takes the globe and the camera, once the globe is in the picture and the board's own camera has come to rest. */
@@ -186,12 +208,19 @@ export function World({ screen }: { screen: Screen }) {
       else if (!loan.lent && !now.asleep) takeHold(now, delta)
       return
     }
-    if (now.ended && now.journey.stage !== 'home') now.journey.goHome(now.ended === 'overruled' ? HURRY_S : undefined)
+    if (now.ended) goHome(now, now.journey, now.ended === 'overruled' || useAway.getState().quick)
     now.journey.step(delta)
     if (now.journey.done) finish()
   }, AFTER_CAMERA)
 
   return playing ? <GlobeDoor /> : null
+}
+
+/** Somebody who is called while they fly home at leisure is there by a short change of picture. */
+function goHome(now: Trip, journey: Journey, quick: boolean) {
+  if (journey.stage !== 'home') journey.goHome(quick ? HURRY_S : undefined)
+  else if (quick && !now.hurried) journey.arrive()
+  now.hurried ||= quick
 }
 
 const before = new Vector3()

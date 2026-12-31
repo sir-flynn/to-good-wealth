@@ -4,7 +4,8 @@ import { audio } from '../../audio'
 import { Label } from '../labels/Label'
 import { GLOBE, type Vec3 } from '../layout'
 import { useBoard } from '../store'
-import { choose, useAway } from './away'
+import { choose } from './away'
+import { useDoor } from './useWay'
 
 const DRAG_PX = 8
 /** A little larger than the ball, for a fingertip. */
@@ -14,7 +15,7 @@ const LABEL_AT: Vec3 = [CENTRE[0], CENTRE[1] + GLOBE.radius + 0.42, CENTRE[2]]
 
 /** The globe can be pressed whenever there is somewhere to go, and says so when it is pointed at. */
 export function GlobeDoor() {
-  const open = useAway(s => s.destinations.length > 0 && !s.place)
+  const open = useDoor()
   const looking = useBoard(s => s.viewing !== null)
   const [hovered, setHovered] = useState(false)
   const ready = open && !looking

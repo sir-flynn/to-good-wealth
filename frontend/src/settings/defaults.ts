@@ -8,6 +8,10 @@ export interface Choices {
   sky: SkyMode
   weather: boolean
   reducedMotion: boolean
+  /** Journeys to real places may begin by themselves. */
+  journeys: boolean
+  /** Maps of the real world may be fetched at all. */
+  world: boolean
   master: number
   music: number
   musicOn: boolean
@@ -21,6 +25,8 @@ export const defaultChoices = (prefersReducedMotion: boolean): Choices => ({
   sky: prefersReducedMotion ? 'dusk' : 'cycle',
   weather: !prefersReducedMotion,
   reducedMotion: prefersReducedMotion,
+  journeys: true,
+  world: true,
   master: 0.9,
   music: 0.7,
   musicOn: true,

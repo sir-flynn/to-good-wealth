@@ -2,7 +2,6 @@ import { useThree } from '@react-three/fiber'
 import { useEffect, useRef, useState } from 'react'
 import { Group } from 'three'
 import there from 'virtual:world-there'
-import { drawsInSoftware } from '../../settings/device'
 import { useQuality } from '../../settings/quality'
 import { useSettings } from '../../settings/store'
 import type { GlobePiece } from '../../world'
@@ -11,15 +10,14 @@ import { finishes } from '../effects/composeFinish'
 import { holdJudgement } from '../pace/FrameTimes'
 import { useBoard } from '../store'
 import { mayFetchWorld, savesData } from '../world/allowed'
+import { useAway } from '../world/away'
 import { closeWorld, theWorld } from '../world/theWorld'
+import { drawnByProcessor } from '../world/useWay'
 import { boardGlobe } from './boardGlobe'
 
 /** The board has just appeared, and the dreams are still being fetched and sculpted. */
 const FIRST_MS = 2500
 const LOOK_AGAIN_MS = 400
-
-let noCard: boolean | null = null
-const drawnByProcessor = () => (noCard ??= drawsInSoftware())
 
 function pause(ms: number, signal: AbortSignal) {
   return new Promise<void>((resolve, reject) => {
@@ -51,10 +49,12 @@ export function useFineGlobe(): GlobePiece | null {
   const { maps, globe: sides } = quality
   const drawn = useBoard(s => s.picture === 'drawn')
   const reducedMotion = useSettings(s => s.reducedMotion)
+  const refused = useSettings(s => !s.world)
+  const slowly = useAway(s => s.slowly)
   const [lost, setLost] = useState(false)
   const [made, setMade] = useState<Made | null>(null)
   const standing = useRef<Made | null>(null)
-  const wanted = drawn && !lost && mayFetchWorld({ there: there[maps], reducedMotion, savesData: savesData(), noCard: drawnByProcessor() })
+  const wanted = drawn && !lost && mayFetchWorld({ there: there[maps], reducedMotion, savesData: savesData(), noCard: drawnByProcessor() && !slowly, refused })
 
   useEffect(() => {
     if (!wanted || standing.current?.sides === sides) return

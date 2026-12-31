@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { audio } from '../../audio'
 import { recentre } from '../../scene/store'
 import { useCover } from '../../scene/useCover'
+import { useAway } from '../../scene/world/away'
 import { useClockNews } from '../closing/useClockNews'
 import { Icon } from '../common/Icon'
 import { Tools } from '../common/Tools'
@@ -23,7 +24,7 @@ export function PortraitLayout({ state, me, moving, open }: LayoutProps) {
   // Folding the sheet lasts only for the current moment, so the next thing to decide is never hidden.
   const moment = `${state.turnNo}-${state.phase}-${state.pause?.on ?? ''}`
   const [folded, setFolded] = useState('')
-  const hidden = folded === moment
+  const hidden = useAway((s) => s.folded) || folded === moment // nothing is in front of the globe when somebody sets off through it
   const sheet = useRef<HTMLDivElement>(null)
   useCover(sheet)
   const { started } = useClockNews(state)

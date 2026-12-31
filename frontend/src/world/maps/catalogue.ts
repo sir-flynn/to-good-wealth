@@ -52,10 +52,11 @@ export function filesFor(id: string, detail: Detail, { maps, sites } = catalogue
 /** The places that can be visited at this detail. */
 export const placesReady = (detail: Detail, from = catalogue) => from.sites.filter(({ id }) => filesFor(id, detail, from)).map(({ id }) => id)
 
-/** The credits to show while a place is seen, each once, in the order of the zoom. */
-export function creditsFor({ site, maps }: PlaceFiles, { credits } = catalogue): Credit[] {
-  return [...new Set([...maps, site].flatMap(({ sources }) => sources))].map((id) => credits[id])
-}
+/** The credits that some files call for, each once. */
+export const creditsOf = (files: WorldFile[], { credits } = catalogue): Credit[] => [...new Set(files.flatMap(({ sources }) => sources))].map((id) => credits[id])
+
+/** The credits to show while a place is seen, in the order of the zoom. */
+export const creditsFor = ({ site, maps }: PlaceFiles, from = catalogue): Credit[] => creditsOf([...maps, site], from)
 
 /** Where the OpenStreetMap data behind a place can be had, each address once. */
 export const extractsFor = ({ site, maps }: PlaceFiles): string[] => [...new Set([...maps, site].flatMap(({ extract }) => extract ?? []))]

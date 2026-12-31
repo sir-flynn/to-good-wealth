@@ -8,6 +8,7 @@ import { QualityChoice } from './QualityChoice'
 import { useSettings } from './store'
 import { Switch } from './Switch'
 import { Volume } from './Volume'
+import { WorldChoice } from './WorldChoice'
 import styles from './Settings.module.css'
 
 export function SettingsDialog({ inGame, onClose }: { inGame?: boolean; onClose(): void }) {
@@ -28,6 +29,7 @@ export function SettingsDialog({ inGame, onClose }: { inGame?: boolean; onClose(
       className={styles.dialog}
       aria-labelledby="settings-title"
       onCancel={(event) => {
+        if (event.target !== dialog.current) return // from a sheet opened within this one, which closes alone
         event.preventDefault()
         onClose()
       }}
@@ -75,6 +77,7 @@ export function SettingsDialog({ inGame, onClose }: { inGame?: boolean; onClose(
               onChange={(on) => set({ reducedMotion: on })}
             />
           </fieldset>
+          <WorldChoice />
           {inGame && state && myId && (
             <fieldset className={styles.group}>
               <legend>This game</legend>
