@@ -40,7 +40,11 @@ export const isCramped = ({ touch, memory }: Pick<Device, 'touch' | 'memory'>) =
 /** The highest level Auto may climb to: Ultra is for those who ask for it, or whose graphics card is known to manage it. */
 export const highestLevel = (renderer: string): Level => (POWERFUL.test(renderer) ? 'ultra' : 'high')
 
-function rendererName(): string {
+let known: string | undefined
+/** Asked once: it takes a canvas of its own, and the card stays the same. */
+const rendererName = () => (known ??= askRenderer())
+
+function askRenderer(): string {
   const gl = document.createElement('canvas').getContext('webgl2')
   if (!gl) return ''
   const info = gl.getExtension('WEBGL_debug_renderer_info')

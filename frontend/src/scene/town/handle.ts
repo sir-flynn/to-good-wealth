@@ -1,0 +1,95 @@
+// What the rest of the scene may ask of the towns on the board: where something stands, to have a block sink or rise, to have a town
+// wait before it changes, and to have one drawn finely. It brings neither three.js nor the towns' code with it. See "The handle" in
+// frontend/README.md.
+import type { TownPlace, Vec3 } from '../layout'
+import type { Town } from './describe'
+import { BLOCKS } from './weights'
+
+/** Where one block stands, on the board and in its units. */
+export interface BlockPlace {
+  /** The middle of the ground it is built on. */
+  position: Vec3
+  /** Yaw that turns +z to the way its front looks. */
+  rotation: number
+  wide: number
+  deep: number
+}
+/** What is to be seen of somebody's town at this moment, which is a little behind the state of the game. */
+export interface Shown {
+  town: Town
+  near: boolean
+  blocks: readonly BlockPlace[]
+}
+
+const UP = Array<number>(BLOCKS).fill(1)
+
+export class BoardTowns {
+  private readonly places = new Map<string, TownPlace>()
+  private readonly showing = new Map<string, Shown>()
+  private readonly heights = new Map<string, number[]>()
+  private readonly holds = new Map<string, Set<object>>()
+  private readonly asked: { playerId: string }[] = []
+  private readonly watchers = new Set<(playerId: string) => void>()
+
+  /** Where a player's town stands, from the moment the game begins. Null for somebody who has none, and wherever there are no towns. */
+  whereIs(playerId: string): TownPlace | null { return this.places.get(playerId) ?? null }
+  /** What can be seen of it now. Null until it has been drawn. */
+  shown(playerId: string): Shown | null { return this.showing.get(playerId) ?? null }
+  /** Where the block for a plot stands. Null until the town has been drawn. */
+  block(playerId: string, plot: number): BlockPlace | null { return this.shown(playerId)?.blocks[plot % BLOCKS] ?? null }
+
+  /**
+   * How far a block has risen out of the ground, from 0, out of sight, to 1, where it belongs. It is kept through every drawing of the town, so
+   * ask for 0 as soon as the news comes and what is new is never seen before its time. Put it back to 1 at the end.
+   */
+  raise(playerId: string, plot: number, share: number) {
+    const mine = this.heights.get(playerId) ?? [...UP]
+    mine[plot % BLOCKS] = Math.min(1, Math.max(0, share))
+    this.heights.set(playerId, mine)
+  }
+  /** Of each of the twelve blocks. */
+  raised(playerId: string): readonly number[] { return this.heights.get(playerId) ?? UP }
+
+  /** Leaves a town as it looks now, whatever happens in the game, as when something sold has yet to be seen to go. Returns how to let it catch up. */
+  hold(playerId: string): () => void {
+    const mine = {}
+    const all = this.holds.get(playerId) ?? new Set()
+    this.holds.set(playerId, all.add(mine))
+    return () => { all.delete(mine) }
+  }
+  held(playerId: string) { return Boolean(this.holds.get(playerId)?.size) }
+
+  /** Has a town drawn finely, for somebody who is about to look at it closely. One is at a time, the last to be asked for. Returns how to end it. */
+  askNear(playerId: string): () => void {
+    const mine = { playerId }
+    this.asked.push(mine)
+    return () => { const at = this.asked.indexOf(mine); if (at >= 0) this.asked.splice(at, 1) }
+  }
+  get nearAsked(): string | null { return this.asked.at(-1)?.playerId ?? null }
+
+  /** Called whenever another drawing of somebody's town has taken the place of the last. Returns how to stop. */
+  watch(watcher: (playerId: string) => void): () => void {
+    this.watchers.add(watcher)
+    return () => { this.watchers.delete(watcher) }
+  }
+
+  // ---------- for Keeper.ts alone
+  stand(places: ReadonlyMap<string, TownPlace>) {
+    this.places.clear()
+    for (const [id, place] of places) this.places.set(id, place)
+  }
+  show(playerId: string, shown: Shown) {
+    this.showing.set(playerId, shown)
+    for (const watcher of this.watchers) watcher(playerId)
+  }
+  /** There are no towns any more. */
+  clear() {
+    this.places.clear()
+    this.showing.clear()
+    this.heights.clear()
+    this.holds.clear()
+    this.asked.length = 0
+  }
+}
+
+export const boardTowns = new BoardTowns()

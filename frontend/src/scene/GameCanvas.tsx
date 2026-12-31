@@ -22,6 +22,7 @@ import { ShaderWarmth } from './ShaderWarmth'
 import { shadowType } from './shadowType'
 import { Painter } from './stage/Painter'
 import { useBoard } from './store'
+import { TownsOnBoard } from './town/TownsOnBoard'
 import { useAway } from './world/away'
 import { World } from './world/World'
 
@@ -67,6 +68,7 @@ export function GameCanvas({ screen }: { screen: Screen }) {
           <Environment />
           <Board playing={playing} />
           {playing && <Fragment key={jumps}><Pieces /><Dice /></Fragment>}
+          {playing && <TownsOnBoard />}
           <Celebrations screen={screen} />
           <ShaderWarmth onHold={hold} />
         </Suspense>
