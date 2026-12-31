@@ -96,12 +96,16 @@ describe('the camera on its way', () => {
   })
 
   it('stops on the way home the first time and never again', () => {
-    const { coach, run, isHome } = setUp()
+    const { coach, camera, run, isHome } = setUp()
     for (const stage of ['pausing', 'home']) {
       coach.go(trip(), false)
       run(2)
       coach.goHome({ called: false, jump: false, pauses: true })
       expect(coach.stage).toBe(stage)
+      if (stage === 'pausing') {
+        run(2)
+        expect(camera.getWorldDirection(new Vector3()).angleTo(BLOCK.at.clone().sub(camera.position))).toBeLessThan(0.1) // the town is still what it looks at
+      }
       run(7)
       expect(isHome()).toBe(true)
     }

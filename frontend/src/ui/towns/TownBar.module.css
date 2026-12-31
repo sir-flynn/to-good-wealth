@@ -34,7 +34,7 @@
 }
 
 .portrait {
-  top: calc(68px + var(--safe-top));
+  top: calc(112px + var(--safe-top)); /* under the line of the race */
   right: 12px;
   left: auto;
   max-width: calc(100% - 24px);

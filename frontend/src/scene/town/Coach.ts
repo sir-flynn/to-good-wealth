@@ -23,8 +23,8 @@ interface Away {
   closer: number
 }
 
-/** The first visit stops early on the way home, with the town still before it, for this long, to say that one can come back. */
-const [HALF_WAY, PAUSE] = [0.3, 2.6]
+/** The first visit stops part of the way home, for this long, to say that one can come back. */
+const [HALF_WAY, PAUSE] = [0.42, 2.6]
 const [NEAREST, FURTHEST] = [0.45, 2.2]
 const [LOWEST, HIGHEST] = [-0.35, 0.8]
 
@@ -122,7 +122,7 @@ export class CameraCoach {
     const { stage, at, lasts, home, from } = this.away!
     const share = lasts ? at / lasts : 1
     if (stage === 'home') return onTheWay(from, home, share)
-    if (stage === 'pausing') return onTheWay(from, home, Math.min(1, at / WAY.home) * HALF_WAY)
+    if (stage === 'pausing') return { ...from, position: onTheWay(from, home, Math.min(1, at / WAY.home) * HALF_WAY).position } // looking back at the town
     return stage === 'there' ? onTheWay(from, this.there(), share) : this.there()
   }
 

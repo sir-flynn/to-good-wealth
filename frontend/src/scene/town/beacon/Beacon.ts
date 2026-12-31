@@ -25,7 +25,7 @@ export class Beacon {
     const look = {
       uniforms: this.uniforms, transparent: true, depthWrite: false, side: DoubleSide, blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor,
     } as const
-    this.uniforms.power.value = bloom ? 1.15 : 0.4 // with no finishing passes it goes straight to the screen, and would burn out
+    this.uniforms.power.value = bloom ? 1.15 : 0.28 // with no finishing passes it goes straight to the screen, and would burn out
     this.shaft = new Mesh(new CylinderGeometry(0.72, 0.5, 1, 48, 1, true).translate(0, 0.5, 0), new ShaderMaterial({ ...look, vertexShader: shaftVertex, fragmentShader: shaftFragment }))
     this.pool = new Mesh(new PlaneGeometry(6, 6).rotateX(-Math.PI / 2), new ShaderMaterial({
       ...look, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, vertexShader: poolVertex, fragmentShader: poolFragment,
