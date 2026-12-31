@@ -3,16 +3,13 @@
 // plays every round of a short game, in place of one that starts at the way out of The Grind. SMOKE_STARTS=200 plays no game, and only sees the
 // sound start that many times on each screen, SMOKE_ABREAST of them side by side.
 import assert from 'node:assert/strict'
-import { execFileSync, spawn } from 'node:child_process'
-import { createServer } from 'node:net'
-import * as playwright from 'playwright'
 import { chosenBrowser, launch } from './browsers.mjs'
 import { lifeline } from './lifeline.mjs'
 import { button, isTheirMove, PATIENCE, PRESS_PATIENCE, see, sitDown, takePicture, takeTurn, tellWhatWasSeen } from './player.mjs'
 import { buildPage, startServer, until, workFolder } from './serve.mjs'
 
 const FULL = process.env.SMOKE_FULL === '1'
-const STARTS = Number(process.env.SMOKE_STARTS ?? (process.env.CI ? 60 : 0)) // for one trial
+const STARTS = Number(process.env.SMOKE_STARTS ?? 0)
 const ABREAST = Number(process.env.SMOKE_ABREAST ?? 4)
 const GAME_PATIENCE = (FULL ? 45 : 5) * 60_000
 const SCREENS = {
@@ -22,9 +19,10 @@ const SCREENS = {
 }
 const SHEETS = [['Money', /Money and loans|^£/], ['Shares', /Stock market/], ['Passport', /^Passport/], ['Settings', 'Settings'], ['Help', 'How to play']]
 const GAMES_A_SERVER = 5 // that one address may have open
+const SOUND_FILE = /\/AudioDirector-[^/]*\.js$/
 const FEWEST_COLOURS = 60 // of the 32,768 that are told apart
 const OFFLINE = /WebSocket|wss?:\/\/|^Failed to load resource/ // what browsers say of a line that has gone
-const engine = process.env.CI ? 'webkit' : chosenBrowser()
+const engine = chosenBrowser()
 
 /** Notes every sound desk that the page makes, and in `soundStory` whatever was asked of it, on which event, and what came of it. */
 function watchSound() {
@@ -63,12 +61,11 @@ function watchSound() {
   document.addEventListener('visibilitychange', () => tell(`page ${document.visibilityState}`))
 }
 
-const hearing = (page) => page.evaluate(() => window.desks.map(({ state }) => state))
 
-/** Waits for the sound, and if it does not come, says what became of it. */
+/** Waits for the sound, whose clock must move too, as Chromium says “running” before its device has answered. If it does not come, it says what became of it. */
 async function hearItStart(page) {
-  await until(async () => (await hearing(page))[0] === 'running', 'the sound to start').catch(async (error) => {
-    throw new Error(`${error.message}:\n${(await page.evaluate(() => (window.soundStory?.() ?? []))).join('\n')}`)
+  await until(() => page.evaluate(() => window.desks[0]?.state === 'running' && window.desks[0].currentTime > 0), 'the sound to start').catch(async (error) => {
+    throw new Error(`${error.message}:\n${(await page.evaluate(() => window.soundStory())).join('\n')}`)
   })
 }
 
@@ -181,25 +178,39 @@ async function sitAt(browser, screen) {
     reducedMotion: moves ? 'no-preference' : 'reduce',
     ...(phone && engine !== 'firefox' && { isMobile: true, deviceScaleFactor: 2 }), // Playwright has no phones in Firefox
   })
-  await ada.page.addInitScript(process.env.CI || process.env.TRIAL_MINUTES ? watchBare : watchSound)
+  await ada.page.addInitScript(watchSound)
   return ada
 }
 
 const pressOn = (screen, person, name) => (SCREENS[screen].keyboard ? pressByKeyboard(person, name) : button(person, name).first().tap())
 
-/** From the first page to the lobby with one press, which must be enough for the sound. */
+/**
+ * From the first page to the lobby with one press, which must be enough for the sound. What decides what to play comes in a file of its own,
+ * and is held back until after the press, as it is on a slow line: the press must be heard without it.
+ */
 async function begin(ada, url, screen, picture) {
   const { page } = ada
+  let letThrough
+  let held = 0
+  const pressed = new Promise((resolve) => { letThrough = resolve })
+  await page.route(SOUND_FILE, async (route) => {
+    held++
+    await pressed
+    await route.continue()
+  })
   await page.goto(url)
   await page.getByLabel('Your name').waitFor()
   await page.locator('canvas').waitFor()
   await picture('welcome')
   await checkPage(ada, 'The first page')
-  assert.deepEqual(await hearing(page), [], 'Sound was begun before anybody pressed anything')
+  assert.equal(await page.evaluate(() => window.desks.length), 0, 'Sound was begun before anybody pressed anything')
   await page.getByLabel('Your name').fill('Ada')
   await pressOn(screen, ada, 'Create a game')
   await until(() => ada.state?.phase === 'lobby', 'the lobby')
+  assert(held, 'The file that the sound waits for has another name now')
+  letThrough()
   await hearItStart(page)
+  await page.unroute(SOUND_FILE)
 }
 
 /** Begins again and again, several side by side, as what goes wrong once in twenty is not seen in one game. */
@@ -302,86 +313,6 @@ async function play(browser, server, screen) {
   }
 }
 
-/** For one trial: what would have brought the sound back, on the page where it did not start. */
-async function remedies(page) {
-  const wait = (ms) => page.waitForTimeout(ms)
-  const said = []
-  const look = async (what) => said.push(`${what}: ${await page.evaluate(() => window.desks.map(({ state, currentTime }) => `${state} at ${currentTime}`).join(' | '))}`)
-  await look('as it was')
-  await page.evaluate(() => { window.desks[0].resume().catch(() => {}) })
-  await wait(4000)
-  await look('resumed without a press')
-  await page.evaluate(() => { window.other = new AudioContext(); window.other.createGain().connect(window.other.destination); window.other.resume().catch(() => {}) })
-  await wait(4000)
-  await look('a second desk without a press')
-  await page.keyboard.press('Shift')
-  await page.getByText('Players').first().click().catch(() => {})
-  await wait(4000)
-  await look('another press')
-  await page.evaluate(() => window.desks[0].suspend().then(() => window.desks[0].resume()).catch(() => {}))
-  await wait(4000)
-  await look('suspended and resumed')
-  return `${said.join('\n')}\n${(await page.evaluate(() => (window.soundStory?.() ?? []))).join('\n')}`
-}
-
-function watchBare() {
-  window.desks = []
-  window.AudioContext = class extends window.AudioContext {
-    constructor(...options) {
-      super(...options)
-      window.desks.push(this)
-    }
-  }
-}
-const JOB = process.env.JOB ?? (process.env.SMOKE_BROWSER || 'chromium')
-/** Also notes what became of the music's two players. */
-function watchPlayers() {
-  window.players = []
-  const { play } = HTMLMediaElement.prototype
-  HTMLMediaElement.prototype.play = function () {
-    const answer = play.call(this)
-    const at = Math.round(performance.now())
-    answer.then(() => window.players.push(`play ${at} done ${Math.round(performance.now())}`), (error) => window.players.push(`play ${at} refused ${error.name}`))
-    return answer
-  }
-}
-async function trial(openServer) {
-  const end = Date.now() + Number(process.env.TRIAL_MINUTES ?? 20) * 60_000
-  const count = {}
-  const one = async (key, own, url, screen, which) => {
-    count[key] ??= { good: 0, bad: 0 }
-    const line = await lifeline(url)
-    const ada = await sitAt(own, screen)
-    try {
-      await begin(ada, line.url, screen, (what) => takePicture(ada, `${engine} ${screen} ${what}`))
-      if (++count[key].good <= 2) console.log(`${key} GOOD ${(await ada.page.evaluate(() => [...(window.soundStory?.() ?? []), ...(window.players ?? [])])).join(' / ')}`)
-    } catch (error) {
-      count[key].bad++
-      const told = await remedies(ada.page).catch((e) => e.message)
-      console.error(`${key} ${which} BAD ${`${error.message} REMEDIES ${told} PLAYERS ${await ada.page.evaluate(() => (window.players ?? []).join(' / ')).catch(() => '')}`.replaceAll('\n', ' / ')}`)
-    }
-    line.close()
-    await ada.page.context().close()
-  }
-  const round = async (key, env, screens, { game = false, name = engine } = {}, which = 0) => {
-    const server = await openServer()
-    const own = await playwright[name].launch({ env: { ...process.env, ...env }, args: name === 'chromium' ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : [] })
-    try {
-      if (game) await play(own, server.url, 'laptop').catch((error) => console.error(`GAME ${error.message.slice(0, 200)}`))
-      for (const screen of screens) await one(`${key} ${screen}`, own, server.url, screen, which)
-    } finally {
-      await own.close()
-      await server.stop()
-    }
-  }
-  const often = (lanes, task) => Promise.all(Array.from({ length: lanes }, async (_, lane) => { for (let i = 0; Date.now() < end; i++) await task(`${lane}.${i}`).catch((error) => console.error(`ROUND ${error.message.slice(0, 300)}`)) }))
-  const hogs = (many) => Array.from({ length: many }, () => spawn('node', ['-e', 'for (;;) {}']))
-  if (JOB === 'firefox') await often(1, (which) => round('real order, by proxy', {}, ['upright', 'sideways'], { game: true }, which))
-  if (JOB === 'webkit') await often(1, (which) => round('bare, by proxy', {}, ['laptop', 'upright', 'upright', 'sideways'], {}, which))
-  if (JOB === 'chromium') await often(1, (which) => round('real order, by proxy', {}, ['upright', 'sideways'], { game: true }, which))
-  console.log(`${JOB} TRIAL ${JSON.stringify(count)}`)
-}
-
 const work = workFolder('tgw-bots-')
 let server
 let browser
@@ -391,8 +322,6 @@ try {
   const built = buildPage(work.path)
   const openServer = () => startServer({ page: built, work: work.path, tags: FULL ? '' : 'smoke' })
   if (!STARTS) server = await openServer()
-  if (process.env.CI) execFileSync('npx', ['playwright', 'install', '--with-deps', 'webkit'], { stdio: 'inherit' })
-  if (process.env.CI || process.env.TRIAL_MINUTES) { await trial(openServer); process.exit(0) }
   browser = await launch(engine)
   console.log(`In ${engine} ${browser.version()}`)
   let failed = 0
