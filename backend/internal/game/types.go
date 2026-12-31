@@ -1349,7 +1349,8 @@ type Closing struct {
 	Why   string `json:"why"`            // flag, called or late
 	Skip  bool   `json:"skip,omitempty"` // only one person is left, who may go straight to the end
 
-	FirstID string `json:"firstId"` // who reached the flag, even if they have since left; empty if nobody did
+	FirstID string `json:"firstId"`           // who reached the flag, even if they have since left; empty if nobody did
+	AloneID string `json:"aloneId,omitempty"` // with two players, the other one, who has the last round alone
 }
 
 // Comeback is one from a real loss. Points are theirs once Back is true, and never before.

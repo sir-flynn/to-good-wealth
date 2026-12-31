@@ -70,11 +70,14 @@ function toRung(race: Race, pays: number, coming: number): Step[] {
   }]
 }
 
-function toName({ worth }: Race, reputation: number): Step[] {
-  const { nameFrom, nameStep, name } = worth
-  const to = nameFrom + (Math.floor(Math.max(0, reputation - nameFrom) / nameStep) + 1) * nameStep
+function toName(race: Race, reputation: number): Step[] {
+  const { nameFrom, nameStep, name } = race.worth
+  const stride = nameStep * Math.max(1, Math.round(race.worth.rung / name)) // as far as brings as much as a step up the ladder, or the next point would always seem nearest
+  const above = Math.max(0, reputation - nameFrom)
+  const to = nameFrom + (Math.floor(above / stride) + 1) * stride
+  const points = (Math.floor((to - nameFrom) / nameStep) - Math.floor(above / nameStep)) * name
   if (to > LONGEST_NAME) return []
-  return [{ id: 'reputation', points: name, done: Math.max(0, 1 - (to - reputation) / nameStep), words: `Have a reputation of ${to}. Yours is ${reputation}.`, short: `reputation ${reputation} of ${to}` }]
+  return [{ id: 'reputation', points, done: Math.max(0, 1 - (to - reputation) / stride), words: `Have a reputation of ${to}. Yours is ${reputation}.`, short: `reputation ${reputation} of ${to}` }]
 }
 
 function toComeBack(me: Player): Step[] {
@@ -161,19 +164,24 @@ export const secretWords = ({ kind, title }: Secret): string => `${TOLD[kind]}: 
 export const flagAt = (state: GameState): number => (state.race?.flag ?? 0) / courseLength(state)
 
 /** What there is to know about the flag today. */
-export function flagWords({ race }: GameState): string {
+export function flagWords({ race, players }: GameState): string {
   if (!race) return ''
   const { flag, planted, walks, round, minutes } = race
+  const after = players.length === 2 ? 'the other one of you has the last round alone, with two turns' : 'everybody has one more turn'
   const pace = minutes ? ` At the pace of this table there are about ${hoursOf(minutes)} to go.` : ''
   if (flag < planted) return `The flag began at ${planted}, and has come to ${flag}. It comes 5 closer every round now, whatever anybody does.${pace}`
-  return `The first to ${flag} calls the last lap: that round is finished, and then everybody has one more turn. This is round ${round}. Should the game still be going in round ${walks}, the flag starts to walk towards you.${pace}`
+  return `The first to ${flag} calls the last lap: that round is finished, and then ${after}. This is round ${round}. Should the game still be going in round ${walks}, the flag starts to walk towards you.${pace}`
 }
 
 /** Why whoever has the turn has another so soon. */
-export function secondTurn({ race, players, turnId, phase }: GameState, myId: string): { short: string; why: string } | null {
+export function secondTurn({ race, players, turnId, phase, closing }: GameState, myId: string): { short: string; why: string } | null {
   if (!race?.second || phase === 'over') return null
   const mine = turnId === myId
   const name = players.find(({ id }) => id === turnId)?.name ?? 'Somebody'
+  if (closing?.left === 1) return {
+    short: mine ? 'You go again: this is your second turn of the round, and your last.' : `${name} goes again.`,
+    why: 'With two players, whoever did not reach the flag has the last round alone, with two turns.',
+  }
   const who = players.length >= MANY_PLAYERS ? 'the last two' : 'whoever is last'
   return {
     short: mine ? 'You go again: this is your second turn of the round.' : `${name} goes again, to catch up.`,

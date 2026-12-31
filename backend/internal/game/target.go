@@ -160,10 +160,17 @@ func (g *Game) walkFlag() {
 // turnsTaken counts turns with a second one left out, so that a round is one for each player, whoever has two.
 func (g *Game) turnsTaken() int { return g.state.TurnNo - g.seconds }
 
-// goesAgain tells whether somebody who has just had their first turn of a round has another. It is for whoever is last in The Grind, until
-// they are nearly out: with no end to it they could sit there buying cheap things that will pay a hundred times as much outside.
+// goesAgain tells whether somebody who has just had their first turn of a round has another. It is for whoever has the last round alone, and
+// for whoever is last in The Grind until they are nearly out: with no end to it they could sit there buying cheap things that will pay a
+// hundred times as much outside.
 func (g *Game) goesAgain(p *Player) bool {
-	if p == nil || p.Ring != ringInner || g.state.Encore != nil || g.lastLap() {
+	if p == nil || g.state.Encore != nil {
+		return false
+	}
+	if g.hasRoundAlone(p) {
+		return true
+	}
+	if p.Ring != ringInner || g.lastLap() {
 		return false
 	}
 	inside, most := 0, 1

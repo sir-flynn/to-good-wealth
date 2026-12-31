@@ -77,7 +77,7 @@ export function marketShut({ phase, turnId, waiting, players, closing, pause }: 
   if (turnId === me.id) return phase === 'roll' ? null : 'You have rolled, so the market is shut until your turn is over.'
   if (phase === 'card' && waiting.includes(me.id)) return 'The card on the table needs your answer first. Then the market is open to you.'
   const seat = (id: string) => players.findIndex((player) => player.id === id)
-  if (closing?.left === 1 && seat(me.id) < seat(turnId)) return 'You have had your last turn, so the market has shut for you.'
+  if (closing?.left === 1 && (seat(me.id) < seat(turnId) || (closing.aloneId ?? me.id) !== me.id)) return 'You have had your last turn, so the market has shut for you.'
   return null
 }
 

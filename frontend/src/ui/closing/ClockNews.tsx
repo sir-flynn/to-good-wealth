@@ -1,4 +1,5 @@
 import type { GameState, Player } from '../../net/protocol'
+import { lastRoundWords } from '../logic/closing'
 import { forTheTable } from '../logic/dreamNews'
 import { scoreOf } from '../logic/standings'
 import { TableNews } from './TableNews'
@@ -20,7 +21,7 @@ export function ClockNews({ state, me, onCarryOn }: { state: GameState; me: Play
   return (
     <TableNews
       {...calledBy(state, me)} icon="flag" grand
-      goal="Finish this round, then everybody has one last turn. The most points wins, whoever got there first."
+      goal={`Finish this round, then ${lastRoundWords(state, me)}. The most points wins, whoever got there first.`}
       about={`Whatever you pay for on your last turn still counts. ${state.quarters?.length ? 'What cash is left can still win you a quarter at the very end.' : 'Cash in hand does not.'}`} facts={forTheTable(state, me)} onCarryOn={onCarryOn}
     />
   )

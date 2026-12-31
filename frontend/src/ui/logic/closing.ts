@@ -8,13 +8,23 @@ export const isLastRound = ({ closing }: Ending): boolean => Boolean(closing) &&
 /** The rounds that have still to begin before the end. */
 export const roundsToCome = ({ closing }: Ending): number => (closing ? Math.max(0, closing.left - 1) : Infinity)
 
+/** With two players, whoever did not reach the flag has the last round alone, with two turns in it. */
+export const aloneAtLast = ({ closing, players }: Pick<GameState, 'closing' | 'players'>): Player | undefined =>
+  closing?.aloneId ? players.find(({ id }) => id === closing.aloneId) : undefined
+
 /** The most turns this player can still have before the end, counting one under way. */
 export function turnsLeft(state: GameState, me: Player): number {
-  const { closing, players, turnId } = state
+  const { closing, players, turnId, race } = state
   if (!closing) return Infinity
   if (closing.left <= 0) return 0 // the last question may still be open, but nobody has another turn
   const at = (id: string) => players.findIndex((player) => player.id === id)
-  const later = roundsToCome(state)
+  const alone = aloneAtLast(state)
+  const last = closing.left <= 1
+  if (alone && last) {
+    if (alone.id !== me.id || at(me.id) < at(turnId)) return 0
+    return turnId === me.id && race?.second ? 1 : Math.max(turnId === me.id ? 1 : 0, 2 - me.skipTurns)
+  }
+  const later = roundsToCome(state) + (alone ? (alone.id === me.id ? 1 : -1) : 0)
   if (turnId === me.id) return 1 + Math.max(0, later - me.skipTurns)
   return Math.max(0, later + (at(me.id) > at(turnId) ? 1 : 0) - me.skipTurns)
 }
@@ -26,6 +36,9 @@ export const rollsLeft = (state: GameState, me: Player): number => turnsLeft(sta
 export function lastTurn(state: GameState, me: Player): string | null {
   if (!isLastRound(state)) return null
   if (state.closing?.left === 0) return 'Everybody has had their last turn.'
+  const alone = aloneAtLast(state)
+  if (alone && alone.id !== me.id) return `Last round. ${alone.name} has it alone, as you reached the flag.`
+  if (alone && turnsLeft(state, me) > 1) return 'Last round. You have it alone, with two turns.'
   if (state.turnId === me.id) return 'Last round. This is your last turn.'
   return turnsLeft(state, me) > 0 ? 'Last round. You have one more turn.' : 'Last round. You have had your last turn.'
 }
@@ -36,7 +49,14 @@ export function stageNews(state: GameState, me: Player): string | null {
   const last = lastTurn(state, me)
   if (last || !closing) return last
   const shut = me.ring === 'inner' ? ' Nobody lends anything now.' : players.length > 1 ? ' It is too late to start a lawsuit.' : ''
-  return `The last lap. After this round everybody has one more turn.${shut}`
+  return `The last lap. After this round ${lastRoundWords(state, me)}.${shut}`
+}
+
+/** Who has a turn in the last round, to follow "after this round". */
+export function lastRoundWords(state: Pick<GameState, 'closing' | 'players'>, me: Player): string {
+  const alone = aloneAtLast(state)
+  if (!alone) return 'everybody has one more turn'
+  return alone.id === me.id ? 'you have the last one alone, with two turns' : `${alone.name} has the last one alone, with two turns`
 }
 
 const ORDINALS = ['1st', '2nd', '3rd', '4th', '5th', '6th']
