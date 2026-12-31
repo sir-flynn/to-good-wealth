@@ -1,5 +1,4 @@
 // Reads windows of very large survey pictures kept on open shelves, without fetching the whole of any of them.
-import { GeoTIFF } from 'geotiff'
 import { get } from './net.mjs'
 
 const BLOCK = 256 * 1024
@@ -45,6 +44,7 @@ class Remote {
 /** Null when there is no such file. */
 export async function openPiece(address, ask) {
   if (!(await get(address, { ask, missing: true, headers: { Range: 'bytes=0-15' } }))) return null
+  const { GeoTIFF } = await import('geotiff')
   const source = new Remote(address, ask)
   const file = await GeoTIFF.fromSource(source)
   return { file, close: () => source.close() }

@@ -1,6 +1,7 @@
 // Bakes the maps of any place on Earth. See README.md beside this file.
 //   node tools/world/bake/bake.mjs plan                      chooses the middles of the maps for sites.json, sharing where it can
-//   node tools/world/bake/bake.mjs outlines --to <folder> [site ...] downloads regions of OpenStreetMap and takes from them what the maps need
+//   node tools/world/bake/bake.mjs bring --to <folder> [site ...]    downloads the regions of OpenStreetMap that the sites lie in
+//   node tools/world/bake/bake.mjs outlines --to <folder> [site ...] takes from them what the maps need
 //   node tools/world/bake/bake.mjs pins --to <folder>         says which sites are not where OpenStreetMap has what they are named for
 //   node tools/world/bake/bake.mjs gather --to <folder> [site ...]   fetches: mostly waiting, so it may run beside other work
 //   node tools/world/bake/bake.mjs make --to <folder> [site ...]     makes maps and site packs from what was gathered
@@ -35,13 +36,25 @@ function stop(why) {
 function plan() {
   const others = pins().filter(({ id }) => !list.sites.some((site) => site.id === id))
   const kept = list.maps.filter(({ kept }) => kept)
-  const { maps } = planMaps({ sites: list.sites, others, standing: values.again ? kept : list.maps })
+  const { maps, uses } = planMaps({ sites: list.sites, others, standing: values.again ? kept : list.maps })
   const all = [...maps, ...kept.filter(({ id }) => !maps.some((map) => map.id === id))]
   console.log(`${list.sites.length} sites use ${maps.length} maps`)
   for (const level of [1, 2, 3, 4, 5, 6]) console.log(`  level ${level}: ${maps.filter((map) => map.level === level).length}`)
   const everything = planMaps({ sites: [...list.sites, ...others], standing: values.again ? kept : list.maps })
   console.log(`All ${list.sites.length + others.length} places would use ${everything.maps.length}`)
-  if (!values.dry) writeSites({ sites: list.sites, maps: all })
+  if (!values.dry) writeSites({ sites: list.sites.map(({ on: _, ...site }) => ({ ...site, on: uses.get(site.id)[5] })), maps: all })
+}
+
+async function bring() {
+  const { bringRegion } = await import('./extracts.mjs')
+  const shelf = shelfOf()
+  for (const region of new Set(chosen.flatMap(({ extract }) => extract ?? []))) try {
+    await bringRegion(region, { shelf })
+    console.log(`${region} is here`)
+  } catch (error) {
+    console.error(`${region}: ${error.message}`)
+    process.exitCode = 1
+  }
 }
 
 /** Takes streets, roofs and water from downloaded extracts, each read once for all the maps in it. */
@@ -52,11 +65,12 @@ async function outlines() {
   for (const map of mapsOf(chosen).filter(({ level, plain }) => level === 6 && !plain)) {
     const sites = nearest(map)
     const region = sites.find(({ extract }) => extract)?.extract ?? stop(`${map.id} does not say which extract it is in`)
-    regions.set(region, [...(regions.get(region) ?? []), { map, sites }])
+    const key = [region].flat().join(' ')
+    regions.set(key, [...(regions.get(key) ?? []), { map, sites }])
   }
   for (const [region, wanted] of regions) try {
     const start = Date.now()
-    const done = await outlinesFrom(region, wanted, { shelf })
+    const done = await outlinesFrom(region.split(' '), wanted, { shelf })
     if (done.length) console.log(`${region}: ${done.join(', ')}, in ${Math.round((Date.now() - start) / 1000)} s`)
   } catch (error) {
     console.error(`${region}: ${error.message}`)
@@ -158,7 +172,7 @@ function archive() {
   console.log(`${name}: ${files.length} files, ${bytes} bytes, ${sha256}`)
 }
 
-const jobs = { plan, outlines, pins: checkPins, gather: gatherAll, make: makeAll, archive }
+const jobs = { plan, bring, outlines, pins: checkPins, gather: gatherAll, make: makeAll, archive }
 if (!jobs[what]) stop(`Say what to do: ${Object.keys(jobs).join(', ')}`)
 if (what !== 'plan') {
   const faults = listFaults(list, { hidden })

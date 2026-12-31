@@ -28,17 +28,17 @@ export const readHidden = (path) => (path && existsSync(path) ? readFileSync(pat
   return { name, lat: lat === undefined ? NaN : Number(lat), lng: lng === undefined ? NaN : Number(lng) }
 })
 
-/** The six maps a site lies in, widest first. */
+/** The six maps a site lies in, widest first: its nearest, which the plan chose, and each one round another. */
 export function mapsFor(site, maps) {
   const six = []
-  let within = null
-  for (const level of Object.keys(LEVELS).map(Number)) {
-    const here = maps.filter((map) => map.level === level && map.within === within && mayShare(map, site) && (map.plain ? map.id === `${site.id}-${level}` : !(site.home && level === 6)))
-    if (!here.length) throw new Error(`${site.id} has no map at level ${level}`)
-    const map = here.find(({ id }) => site.maps?.includes(id)) ?? here[0]
-    six.push(map)
-    within = map.id
+  for (let id = site.on; id; id = six[0].within) {
+    const map = maps.find((each) => each.id === id)
+    if (!map || six.includes(map)) throw new Error(`${site.id} lies in "${id}", which is not a map that can be round it`)
+    if (!mayShare(map, site)) throw new Error(`${site.id} is too far from the middle of ${id}`)
+    six.unshift(map)
   }
+  if (six.some(({ level }, i) => level !== i + 1) || six.length !== 6) throw new Error(`${site.id} does not have six maps, one within another: plan them first`)
+  if (Boolean(site.home) !== Boolean(six[5].plain)) throw new Error(`${site.id} is not on the right sort of map`)
   return six
 }
 

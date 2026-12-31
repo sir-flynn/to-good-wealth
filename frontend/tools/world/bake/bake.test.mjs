@@ -138,7 +138,8 @@ it('keeps a desert the colour of sand and a wood green', () => {
 })
 
 it('uses the picture that covers the place', () => {
-  expect(pictureYear({ lat: 56, lng: -3 }, 200_000)).toBe(2016)
+  expect(pictureYear({ lat: 56, lng: -3 }, 200_000)).toBe(2017)
+  expect(pictureYear({ lat: 30, lng: 35 }, 3125)).toBe(2016)
   expect(coverAddress(-18, -153)).toContain('S18W153')
   expect(dayIn('https://download.geofabrik.de/asia/jordan/jordan-261230.osm.pbf')).toBe('2026-12-30')
 })
