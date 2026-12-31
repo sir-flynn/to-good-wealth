@@ -5,7 +5,8 @@ import { LIGHT, blur, clamp, reader, smaller, soft } from './fields.mjs'
 
 const ICE = [LIGHT[226], LIGHT[233], LIGHT[240]]
 const LAKE = [0.011, 0.022, 0.042]
-const SHORE = 25 // some surveys show the sea beside a cliff as high as this
+/** Some surveys show the sea beside a cliff as high as this. Only on the nearest maps, as on wider ones a great river climbs so far inland. */
+export const shoreOn = (half) => (half <= 12_500 ? 80 : 25)
 const LAGOON = [[0.02, 0.15, 0.2], [0.045, 0.27, 0.28], [0.17, 0.44, 0.4]] // from deep to a hand's breadth over sand
 
 /** Sea in one manner everywhere: how light it is tells how deep. */
@@ -23,7 +24,7 @@ export const glow = (lights, i) => clamp((lights[i * 3] * 0.6 + lights[i * 3 + 1
 export function calm(out, o) {
   const top = Math.max(out[o], out[o + 1], out[o + 2])
   if (top <= 0.42) return
-  const warm = soft(1.06, 1.3, out[o] / (out[o + 2] + 0.01))
+  const warm = soft(0.98, 1.12, out[o] / (out[o + 2] + 0.01))
   const k = 1 + ((0.42 + 0.26 * (1 - Math.exp((0.42 - top) / 0.26))) / top - 1) * warm
   for (let c = 0; c < 3; c++) out[o + c] *= k
 }
@@ -138,7 +139,7 @@ export function gradeNear({ level, half, colour, height, cover, charted, lights,
     lamp[i] = far * (level < 3 ? 1 : level === 3 ? 0.42 + 1.1 * town : 0.3 + 1.6 * town)
   }
   sameLight({ level, out, water, up, size })
-  for (let i = 0; i < n; i++) if (water[i] > 0.5 && salt[i] > 0.5 && height[i] < SHORE) height[i] = 0
+  for (let i = 0; i < n; i++) if (water[i] > 0.5 && salt[i] > 0.5 && height[i] < shoreOn(half)) height[i] = 0
   return { out, water, lamp }
 }
 
@@ -159,11 +160,11 @@ function findWater({ level, colour, height, cover, charted, step, size }) {
     if (charted && charted[i] > 128 && height[i] < 5 && !(g > r * 1.1 && g > b * 1.12)) raw[i] = 1
   }
   const water = blur(raw, size, 1, 1).map((value) => soft(0.42, 0.68, value))
-  return { water, salt: level < 3 ? Float32Array.from(water, (value) => (value > 0 ? 1 : 0)) : saltIn(water, height, size) }
+  return { water, salt: level < 3 ? Float32Array.from(water, (value) => (value > 0 ? 1 : 0)) : saltIn(water, height, size, shoreOn((step * size) / 2)) }
 }
 
 /** Salt water is what is low and wide, and whatever wide water joins it, as old surveys show a shore at low tide as standing metres high. */
-export function saltIn(water, height, size) {
+export function saltIn(water, height, size, shore = 25) {
   const few = Math.min(256, size)
   const k = size / few
   const wet = smaller(water, size, few)
@@ -175,7 +176,7 @@ export function saltIn(water, height, size) {
     const i = next.pop()
     const x = i % few
     for (const j of [x > 0 ? i - 1 : -1, x < few - 1 ? i + 1 : -1, i - few, i + few]) {
-      if (j < 0 || j >= salt.length || salt[j] || wet[j] < 0.6 || up[j] > SHORE) continue
+      if (j < 0 || j >= salt.length || salt[j] || wet[j] < 0.6 || up[j] > shore) continue
       salt[j] = 1
       next.push(j)
     }
@@ -216,7 +217,7 @@ export function spareLamps(lamp, size) {
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
     const lit = crowd((x + 0.5) / k - 0.5, (y + 0.5) / k - 0.5)
     const i = y * size + x
-    if (lit > 0.2) lamp[i] = (lamp[i] * (0.2 / lit) ** 0.45) ** (1 + 1.4 * (lit - 0.2))
+    if (lit > 0.2) lamp[i] *= (0.2 / lit) ** 0.6
   }
 }
 

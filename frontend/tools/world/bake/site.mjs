@@ -4,7 +4,7 @@ import { packSite } from '../pack.mjs'
 import { withoutHomes } from './closest.mjs'
 import { KIND } from './cover.mjs'
 import { reader } from './fields.mjs'
-import { saltIn } from './grade.mjs'
+import { saltIn, shoreOn } from './grade.mjs'
 import { CROWNS } from './gather.mjs'
 import { heightOf, sortOut } from './osm.mjs'
 
@@ -40,7 +40,7 @@ export function groundAbout(site, layers) {
   const spots = layers.map(({ map, height, cover }) => {
     const size = Math.sqrt(height.length)
     const wet = Float32Array.from(cover, (kind, i) => (kind === KIND.water || (kind === KIND.none && height[i] < 12) ? 1 : 0))
-    return { map, size, lie: lieOf(map, { ...site, turn: 0 }), at: reader(height, size, size), salt: saltIn(wet, height, size) }
+    return { map, size, lie: lieOf(map, { ...site, turn: 0 }), at: reader(height, size, size), salt: saltIn(wet, height, size, shoreOn(map.half)) }
   })
   const find = (x, z) => {
     for (const { map: { half }, size, lie, at, salt } of spots) {
