@@ -1190,6 +1190,7 @@ export interface GameState {
   legacy?: Legacy | null // null until somebody has changed the rules
   row?: Row | null // the contract that is open to everybody in The Good Life, or the trouble that came of it. Gone a round after it is over
   world?: World | null // null until the first round after a dream has been bought
+  streets?: number // how many were dealt at the start, whoever has left since. Missing in the lobby
   happenings?: Happening[] // newest last, capped at 20. The store's `happened` has those that are new to this page
   suits?: Suit[] // those open, and the last few that were
   tickers?: { class: string; name: string; price: number }[] // today's prices of the companies whose shares come on cards

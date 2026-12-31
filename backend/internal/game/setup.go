@@ -14,6 +14,7 @@ func (g *Game) openLobby() {
 	s.Closing, s.Scores = nil, []Score{}
 	s.Legacy, s.World, g.craze = nil, nil, crazeSecret{}
 	g.clearRows()
+	s.Streets = 0
 	s.Race.Round, s.Race.Second, g.seconds, g.firstOut, g.dreamt = 0, false, 0, 0, false
 	g.plant()
 	s.Waiting, s.Log = []string{}, []LogEntry{}

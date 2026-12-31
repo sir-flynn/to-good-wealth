@@ -30,8 +30,9 @@ func eachRound(t *testing.T, seed uint64, players int, look func(*Game)) {
 	})
 }
 
-// TestTownsGame writes a whole game with every secret in it, for the test that no town gives any of them away. The game need not be one of
-// today's, so nothing here fails when a rule changes: go test ./internal/game -run TownsGame -update
+// TestTownsGame writes a whole game with what only each player may see, for the test that no town gives any of it away. What no bot met
+// with in it, that test makes up. The game need not be one of today's, so nothing here fails when a rule changes:
+// go test ./internal/game -run TownsGame -update
 func TestTownsGame(t *testing.T) {
 	if !*update {
 		t.Skip("only writes a file for the frontend's tests")

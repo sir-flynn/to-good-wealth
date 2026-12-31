@@ -1466,6 +1466,8 @@ type State struct {
 
 	Row *Row `json:"row,omitempty"` // the contract that is open, or the trouble that came of it
 
+	Streets int `json:"streets,omitempty"` // how many were dealt at the start, whoever has left since. Missing in the lobby
+
 	Happenings []Happening `json:"happenings"` // the last few, newest last
 	Suits      []Suit      `json:"suits"`      // those open, and the last few that were
 	Tickers    []Ticker    `json:"tickers,omitempty"`
