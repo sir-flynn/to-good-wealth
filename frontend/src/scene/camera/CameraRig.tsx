@@ -14,7 +14,7 @@ import { director } from './director'
 import { loan } from './loan'
 import { Dolly } from './Dolly'
 import { BACK, CLOSER, Follower, pieceView, turnWithPiece } from './follow'
-import { closeView, cramped, defaultView, frame, NO_INSETS, viewOf, wideView } from './framing'
+import { closeView, cramped, defaultView, frame, HOUSE_VIEW, NO_INSETS, viewOf, wideView } from './framing'
 import { insetsFor, insetsForBay, insetsForClose, type Screen } from './insets'
 import { cameraInsets, type Shot } from './shot'
 
@@ -65,6 +65,7 @@ export function CameraRig({ screen }: { screen: Screen }) {
   const shift = useRef({ x: 0, y: 0, placed: false })
   const layout = useLayout()
   const viewing = useBoard(s => s.viewing)
+  const house = useBoard(s => s.house)
   const asked = useBoard(s => s.wide)
   const covered = useBoard(s => s.covered)
   const lines = useBoard(s => s.lines)
@@ -77,22 +78,24 @@ export function CameraRig({ screen }: { screen: Screen }) {
   const giving = useGame(s => s.state !== null && isBeingGiven(s.state))
   const drifting = screen === 'welcome' || screen === 'lobby'
   const wide = asked || showsBay(screen, width, height)
+  /** What is looked at closely beside the board. */
+  const beside = useMemo(() => (viewing ? viewOf(viewing) : house ? HOUSE_VIEW : null), [viewing, house])
   const { view, framing, close } = useMemo(() => {
     if (shot) return { view: shot.view, framing: frame(shot.view, width, height, cameraInsets(shot)), close: false }
     const clear = insetsFor(screen, layout, width, height, viewing !== null, covered)
-    const insets = wide && !viewing ? insetsForBay(clear, screen, layout, lines) : clear
-    const whole = viewing ? viewOf(viewing) : (wide ? wideView : defaultView)(width, height, insets)
+    const insets = wide && !beside ? insetsForBay(clear, screen, layout, lines) : clear
+    const whole = beside ?? (wide ? wideView : defaultView)(width, height, insets)
     const subject = giving ? LANDMARK_AT : active && tileOf(active.ring, active.pos).position // a gift is worth more of the picture than whoever made it
-    const close = !viewing && !wide && subject !== undefined && cramped(width, height, insets, giving)
+    const close = !beside && !wide && subject !== undefined && cramped(width, height, insets, giving)
     const view = close ? closeView(whole, subject) : whole
     return { view, framing: frame(view, width, height, close ? insetsForClose(insets, height, lines) : insets), close }
-  }, [width, height, layout, screen, viewing, wide, covered, lines, active, giving, shot])
+  }, [width, height, layout, screen, viewing, beside, wide, covered, lines, active, giving, shot])
   /** Only a laptop's window has so much of the board in view that there is anything to come closer for. */
   const along = useMemo(() => {
-    if (layout !== 'laptop' || screen !== 'game' || shot || viewing || wide || close) return null
+    if (layout !== 'laptop' || screen !== 'game' || shot || beside || wide || close) return null
     const nearer = pieceView(view)
     return { view: nearer, framing: frame(nearer, width, height, insetsFor(screen, layout, width, height, false, covered)) }
-  }, [layout, screen, shot, viewing, wide, close, view, width, height, covered])
+  }, [layout, screen, shot, beside, wide, close, view, width, height, covered])
   const fitted = useRef({ width, height, distance: framing.distance })
 
   useEffect(() => () => { director.setHand(false); follower.leave() }, [follower]) // a canvas that goes takes the hand on it too
@@ -101,8 +104,8 @@ export function CameraRig({ screen }: { screen: Screen }) {
   useEffect(() => {
     const { leftBay } = hand.current
     hand.current.leftBay = false
-    if (!leftBay || wide || viewing || shot) Object.assign(hand.current, { taken: false, homing: true, zoom: 1 })
-  }, [screen, viewing, wide, recentred, shot])
+    if (!leftBay || wide || beside || shot) Object.assign(hand.current, { taken: false, homing: true, zoom: 1 })
+  }, [screen, beside, wide, recentred, shot])
 
   // close to, the space in play has to be found again whenever it changes, even where nothing is seen to travel there
   useEffect(() => { if (close && !hand.current.taken) hand.current.homing = true }, [close, active, giving])
@@ -174,7 +177,7 @@ export function CameraRig({ screen }: { screen: Screen }) {
 
     const closeness = MathUtils.clamp((1 - offset.length() / framing.distance) * 1.7, 0, 0.9)
     const waiting = performance.now() - releasedAt < PATIENCE_MS
-    const looking = viewing !== null || wide
+    const looking = beside !== null || wide
     const following = close && !taken
     if (!waiting && (homing || !reducedMotion) && (homing || looking || following || live.travelling || drifting || closeness === 0)) {
       aim.set(...view.centre)

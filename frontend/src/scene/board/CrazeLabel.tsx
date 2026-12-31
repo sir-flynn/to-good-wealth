@@ -4,7 +4,7 @@ import { useGame } from '../../net/store'
 import { tooThinForLabels } from '../camera/insets'
 import { Label } from '../labels/Label'
 import { standingAt } from '../pieces/standing'
-import { useBoard } from '../store'
+import { isClose, useBoard } from '../store'
 import { clockName } from './crazeClock'
 
 /** Clear of a balloon with its space to itself. */
@@ -20,7 +20,7 @@ export function CrazeLabel() {
   const { width, height } = useThree(s => s.size)
   const players = useGame(s => s.state?.players)
   const player = players?.find(p => p.craze)
-  const hidden = useBoard(s => s.viewing !== null || tooThinForLabels(width, height, s.covered) || (player !== undefined && s.moving.includes(player.id)))
+  const hidden = useBoard(s => isClose(s) || tooThinForLabels(width, height, s.covered) || (player !== undefined && s.moving.includes(player.id)))
   const label = player?.craze && crazeLabel(player.craze)
   if (!players || !player || !label || hidden) return null
   const [x, y, z] = standingAt(player, players)

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useKeepGame } from '../choosing/keptGames'
 import type { GameState } from '../net/protocol'
 import { useGame, useMe } from '../net/store'
-import { lookWide, view } from '../scene/store'
+import { lookBack, lookWide, view } from '../scene/store'
 import { SeenDreams } from './closing/SeenDreams'
 import { Announcer } from './common/Announcer'
 import { Notices } from './common/Notices'
@@ -49,9 +49,12 @@ function Playing({ state, myId }: { state: GameState; myId: string }) {
   const opening = useMemo(() => ({ read, carryOn: () => setRead(true) }), [read])
   const call = callFor(shown, myId, moving)
   useCallTitle(call)
+  // whoever is waited for has the board in view again
+  const key = call?.key
+  useEffect(() => { if (key) lookBack() }, [key])
   useLooksRound(state)
   // a dream looked at on request must not stay in view once the player has left the table
-  useEffect(() => () => { view(null); lookWide(false) }, [])
+  useEffect(() => () => { lookBack(); view(null); lookWide(false) }, [])
   const me = shown.players.find((player) => player.id === myId)
   if (!me) return null
   return (

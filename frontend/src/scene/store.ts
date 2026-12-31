@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import type { DreamId, Ring } from '../net/protocol'
 import { useGame } from '../net/store'
-import { director } from './camera/director'
+import { director, type Visit } from './camera/director'
 import type { Shot } from './camera/shot'
 import { look, seatsIn, type Viewing } from './seats'
 import type { Spot } from './spaces'
@@ -15,6 +15,10 @@ interface BoardState {
   tapped: Spot | null
   /** The dream being looked at closely: in the lobby, when a piece lands by it, on request, or once it is won. */
   viewing: Viewing | null
+  /** The house is. */
+  house: boolean
+  /** This player has pressed what is being looked at, or the button for it, so it stays in view while others play. */
+  looking: boolean
   /** Whether the whole bay is in view rather than the board as it is played. */
   wide: boolean
   /** Pixels hidden by the sheet at the bottom of a phone held upright, or the column at the right of any wider window, once measured. */
@@ -35,20 +39,26 @@ interface BoardState {
 
 /** What the scene is showing, as opposed to what the server says. */
 export const useBoard = create<BoardState>()(() => ({
-  marked: {}, moving: [], hovered: null, tapped: null, viewing: null, wide: false, covered: null, lines: 0, recentred: 0, shot: null, jumps: 0, turned: 0, picture: 'loading',
+  marked: {}, moving: [], hovered: null, tapped: null, viewing: null, house: false, looking: false, wide: false, covered: null, lines: 0, recentred: 0, shot: null, jumps: 0, turned: 0, picture: 'loading',
 }))
 
-/** A player's dice or piece have set off. The camera leaves whichever dream it was looking at, to follow, and the wide view when they are this player's own. */
+/** Whether the camera is close to something beside the board. */
+export const isClose = ({ viewing, house }: Pick<BoardState, 'viewing' | 'house'>) => viewing !== null || house
+
+/** What this player looks at of their own accord is theirs to keep until their own piece is thrown for. */
+const isKept = (playerId: string) => useBoard.getState().looking && playerId !== useGame.getState().myId
+
+/** A player's dice or piece have set off. The camera leaves whichever dream it was looking at, unless a player who waits has asked for it, and the wide view when they are this player's own. */
 export function departed(playerId: string) {
   if (useBoard.getState().moving.includes(playerId)) return
-  useBoard.setState(s => ({ moving: [...s.moving, playerId], viewing: null }))
-  director.leave('dream')
+  useBoard.setState(s => ({ moving: [...s.moving, playerId] }))
+  if (!isKept(playerId)) leaveAll()
   if (playerId === useGame.getState().myId || director.visit?.why === 'mine') director.leave('board')
 }
 
 /** Dice were thrown for a piece that does not travel. A dream's own card keeps the camera; anything else gives it back. */
-export function thrownInstantly() {
-  if (useGame.getState().state?.card?.kind !== 'dream') view(null)
+export function thrownInstantly(playerId: string) {
+  if (useGame.getState().state?.card?.kind !== 'dream' && !isKept(playerId)) leaveAll()
 }
 
 export function arrived(playerId: string, spot: Spot) {
@@ -70,7 +80,7 @@ export function removed(playerId: string) {
 
 export function recentre() {
   useBoard.setState(s => ({ recentred: s.recentred + 1, viewing: null }))
-  director.leave('board', 'dream', 'town')
+  director.leave('board', 'dream', 'house', 'town')
 }
 
 /** Looks closely at a dream where it stands, or at the whole board again. A dream that is only being tried out is not settled. */
@@ -85,6 +95,38 @@ export function view(dreamId: DreamId | null, settled = true) {
   director.ask({ kind: 'dream', ...look(seatsIn(useGame.getState().state), viewing, dreamId, settled) }, 'asked')
 }
 
+/** What the camera was last sent to look at by this player. */
+let own: Visit | null = null
+
+/** This player has pressed a dream or the house, or the button for one: the camera goes there, or back again if it is there already. */
+export function lookAt(what: DreamId | 'house') {
+  const { viewing, house, looking } = useBoard.getState()
+  if (what === 'house' ? house : viewing?.dreamId === what) return looking ? lookBack() : leaveAll()
+  if (director.visit?.subject.kind === 'place') return
+  own = director.ask(what === 'house' ? { kind: 'house' } : { kind: 'dream', ...look(seatsIn(useGame.getState().state), viewing, what, true) }, 'asked')
+  useBoard.setState({ looking: director.visit === own })
+}
+
+/** This player has seen enough of what they asked for. The dream on a card that is up meanwhile comes next. */
+export function lookBack() {
+  if (useBoard.getState().looking) own?.end()
+}
+
+/** Whoever asked for it, nothing is looked at closely any more. */
+function leaveAll() {
+  view(null)
+  director.leave('house')
+}
+
+/** A card about a dream has the camera go there, but not from what this player has asked to look at. Returns how to let it go. */
+export function showDream(dreamId: DreamId): () => void {
+  if (!useBoard.getState().looking) {
+    view(dreamId)
+    return () => { if (!useBoard.getState().looking) view(null) }
+  }
+  return director.ask({ kind: 'dream', ...look(seatsIn(useGame.getState().state), null, dreamId, true) }, 'theirs').end
+}
+
 /** The whole bay, or the board as it is played again. It stays wide until the player's own dice are thrown. */
 export function lookWide(wide: boolean) {
   if (!wide) director.leave('board')
@@ -94,11 +136,14 @@ export function lookWide(wide: boolean) {
 /** Whether the whole bay is in view, for whatever begins by itself: it waits, as a visit that nobody asked for may not take the camera from one that somebody did. */
 export const isWide = () => useBoard.getState().wide
 
-/** `viewing` and `wide` are what the director says they are. The same dream on the same plot stays the same object, so that nothing is drawn afresh for it. */
+/** `viewing`, `house`, `wide` and `looking` are what the director says they are. The same dream on the same plot stays the same object, so that nothing is drawn afresh for it. */
 director.watch(visit => {
   const seen = visit?.subject.kind === 'dream' ? visit.subject : null
   const wide = visit?.subject.kind === 'board' && visit.subject.view === 'wide'
-  if (useBoard.getState().wide !== wide) useBoard.setState({ wide })
+  const house = visit?.subject.kind === 'house'
+  const looking = visit !== null && visit === own
+  const board = useBoard.getState()
+  if (board.wide !== wide || board.house !== house || board.looking !== looking) useBoard.setState({ wide, house, looking })
   useBoard.setState(({ viewing }) => {
     if (viewing?.dreamId === seen?.dreamId && viewing?.plot === seen?.plot) return {}
     return { viewing: seen && { dreamId: seen.dreamId, plot: seen.plot } }

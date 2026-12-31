@@ -3,7 +3,7 @@ import { useGame } from '../../net/store'
 import { useSettings } from '../../settings/store'
 import { director } from '../camera/director'
 import { loan } from '../camera/loan'
-import { useBoard } from '../store'
+import { isClose, useBoard } from '../store'
 import type { Way } from './allowed'
 import { useAway } from './away'
 import { keepJournal, readJournal, useJournal } from './journal'
@@ -25,10 +25,10 @@ export interface Offer { id: string; name: string; /** Their own, which needs no
 const isTyping = () => document.activeElement?.matches('input, textarea, select, [contenteditable]') ?? false
 
 function around(): Around {
-  const { moving, viewing } = useBoard.getState()
+  const { moving } = useBoard.getState()
   const { folded, choosing, still } = useAway.getState()
   return {
-    busy: moving.length > 0 || viewing !== null || folded || still !== null || director.busy || loan.lent, // a visit to a town has the camera until it is home
+    busy: moving.length > 0 || isClose(useBoard.getState()) || folded || still !== null || director.busy || loan.lent, // a visit to a town has the camera until it is home
     reading: choosing || document.querySelector('dialog[open]') !== null || isTyping(),
     absent: document.hidden || useGame.getState().status !== 'open',
   }

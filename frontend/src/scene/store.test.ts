@@ -1,14 +1,14 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { useGame } from '../net/store'
 import { director } from './camera/director'
 import type { Shot } from './camera/shot'
-import { arrived, departed, isWide, lookWide, recentre, thrownInstantly, useBoard, view } from './store'
+import { arrived, departed, isWide, lookAt, lookBack, lookWide, recentre, showDream, thrownInstantly, useBoard, view } from './store'
 
 const viewing = () => useBoard.getState().viewing
 const setOut = () => director.ask({ kind: 'place', placeId: 'gleneagles' }, 'asked')
 
 afterEach(() => {
-  director.leave('board', 'dream', 'town', 'place')
+  director.leave('board', 'dream', 'house', 'town', 'place')
   useBoard.setState({ viewing: null, shot: null, moving: [], recentred: 0 })
 })
 
@@ -30,7 +30,7 @@ it('keeps the same thing in view when it is asked for twice, so that nothing is 
 })
 
 it.each([
-  ['dice are thrown', () => departed('ada')], ['a piece that does not travel is thrown for', thrownInstantly], ['the whole board is asked for', recentre],
+  ['dice are thrown', () => departed('ada')], ['a piece that does not travel is thrown for', () => thrownInstantly('ada')], ['the whole board is asked for', recentre],
 ])('leaves the dream when %s', (_, happens) => {
   view('lake-cabin')
   happens()
@@ -111,5 +111,74 @@ describe('the whole bay', () => {
     const journey = setOut()
     lookWide(true)
     expect([director.visit, isWide()]).toEqual([journey, false])
+  })
+})
+
+describe('what a player has pressed to look at', () => {
+  const seen = () => { const { viewing, house, looking } = useBoard.getState(); return [viewing?.dreamId ?? (house ? 'house' : null), looking] }
+  beforeEach(() => useGame.setState({ myId: 'ada' }))
+  afterEach(() => useGame.setState({ myId: null }))
+
+  it.each(['lake-cabin', 'house'] as const)('is gone to, and left by another press: %s', (what) => {
+    lookAt(what)
+    expect(seen()).toEqual([what, true])
+    lookAt(what)
+    expect([...seen(), director.visit]).toEqual([null, false, null])
+  })
+
+  it('goes from one to another', () => {
+    for (const what of ['lake-cabin', 'house', 'starbonne'] as const) {
+      lookAt(what)
+      expect(seen()).toEqual([what, true])
+    }
+    lookBack()
+    expect(seen()).toEqual([null, false])
+  })
+
+  it.each(['lake-cabin', 'house'] as const)('stays while others throw and walk, but not for a throw of their own: %s', (what) => {
+    for (const mine of [() => departed('ada'), () => thrownInstantly('ada'), recentre]) {
+      lookAt(what)
+      departed('bea')
+      thrownInstantly('cem')
+      arrived('bea', { ring: 'inner', pos: 3 })
+      expect(seen()).toEqual([what, true])
+      mine()
+      expect(seen()).toEqual([null, false])
+      useBoard.setState({ moving: [] })
+    }
+  })
+
+  it('is not taken from them by the card of somebody else, whose dream comes up only if it is still there', () => {
+    lookAt('lake-cabin')
+    const first = showDream('starbonne')
+    expect(seen()).toEqual(['lake-cabin', true])
+    first()
+    showDream('alpine-winter')
+    lookBack()
+    expect(seen()).toEqual(['alpine-winter', false])
+    departed('bea')
+    expect(seen()).toEqual([null, false])
+  })
+
+  it('may be pressed while a card shows a dream, and is not taken away with that card', () => {
+    const end = showDream('starbonne')
+    expect(seen()).toEqual(['starbonne', false])
+    lookAt('house')
+    end()
+    expect(seen()).toEqual(['house', true])
+  })
+
+  it('takes the place of the whole bay, and gives way to it', () => {
+    lookWide(true)
+    lookAt('house')
+    expect([isWide(), ...seen()]).toEqual([false, 'house', true])
+    lookWide(true)
+    expect([isWide(), ...seen()]).toEqual([true, null, false])
+  })
+
+  it('does not call a traveller home', () => {
+    const journey = setOut()
+    lookAt('house')
+    expect([director.visit, ...seen()]).toEqual([journey, null, false])
   })
 })

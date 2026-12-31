@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useSettings } from '../../settings/store'
 import { live } from '../pieces/live'
 import { pathPose } from '../pieces/travel'
-import { departed, lookWide, recentre, useBoard, view } from '../store'
+import { departed, lookAt, lookWide, recentre, useBoard, view } from '../store'
 import { CameraRig } from './CameraRig'
 import { director } from './director'
 import { FOV } from './framing'
@@ -118,6 +118,7 @@ const GO = {
   near: recentre,
   wide: () => lookWide(true),
   dream: () => view('lake-cabin'),
+  house: () => { if (!useBoard.getState().house) lookAt('house') },
   town: () => { director.ask({ kind: 'town', playerId: 'bea', plot: 1 }, 'asked') },
   journey: travel,
 }
@@ -141,7 +142,7 @@ beforeEach(() => {
 afterEach(async () => {
   loan.lent = live.travelling = false
   await tell(() => {
-    director.leave('board', 'dream', 'town', 'place')
+    director.leave('board', 'dream', 'house', 'town', 'place')
     useBoard.setState({ viewing: null, covered: null, moving: [] })
   })
   await tell(() => root.unmount())
@@ -372,7 +373,7 @@ describe('a piece on its way, in a laptop window', () => {
     walkFor(1)
     expect([seen(), stand().distance]).toEqual([null, distance])
     useSettings.setState({ reducedMotion: false })
-    for (const look of [() => lookWide(true), () => view('lake-cabin')]) {
+    for (const look of [() => lookWide(true), () => view('lake-cabin'), () => lookAt('house')]) {
       stop()
       await tell(look)
       settle()
@@ -383,7 +384,7 @@ describe('a piece on its way, in a laptop window', () => {
     }
   })
 
-  it.each([['a town', 'town'], ['a dream', 'dream'], ['the whole bay', 'wide']] as const)('makes way for %s at once, and does not take the camera back', async (_, where) => {
+  it.each([['a town', 'town'], ['a dream', 'dream'], ['the house', 'house'], ['the whole bay', 'wide']] as const)('makes way for %s at once, and does not take the camera back', async (_, where) => {
     walkFor(1)
     await tell(GO[where])
     const before = stand()

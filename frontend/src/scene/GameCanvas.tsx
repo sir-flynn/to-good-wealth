@@ -1,6 +1,7 @@
 import { Canvas } from '@react-three/fiber'
-import { Fragment, Suspense, useCallback, useRef } from 'react'
+import { Fragment, lazy, Suspense, useCallback, useRef } from 'react'
 import { AgXToneMapping } from 'three'
+import { PartBoundary } from '../PartBoundary'
 import { Environment } from '../environment/Environment'
 import { CHIP } from '../settings/chip'
 import { drawsInSoftware } from '../settings/device'
@@ -26,6 +27,8 @@ import { LifeInTowns } from './town/LifeInTowns'
 import { TownsOnBoard } from './town/TownsOnBoard'
 import { useAway } from './world/away'
 import { World } from './world/World'
+
+const Extras = lazy(() => import('./board/Extras').then(module => ({ default: module.Extras })))
 
 const GL = {
   // Every level above Low smooths its own finishing passes, so only a device that starts there needs the screen's own.
@@ -69,6 +72,7 @@ export function GameCanvas({ screen }: { screen: Screen }) {
           <Environment />
           <Board playing={playing} />
           {playing && <Fragment key={jumps}><Pieces /><Dice /></Fragment>}
+          {playing && <PartBoundary><Suspense fallback={null}><Extras screen={screen} /></Suspense></PartBoundary>}
           {playing && <TownsOnBoard />}
           {playing && <LifeInTowns />}
           <Celebrations screen={screen} />

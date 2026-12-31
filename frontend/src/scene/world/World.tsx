@@ -21,7 +21,6 @@ import { stage } from '../stage/stage'
 import { thrift, useDots } from '../stage/thrift'
 import { recentre } from '../store'
 import { AT_HOME, useAway } from './away'
-import { GlobeDoor } from './GlobeDoor'
 import { likely } from './order'
 import { theWorld } from './theWorld'
 import { useKeys } from './useKeys'
@@ -155,7 +154,6 @@ export function World({ screen }: { screen: Screen }) {
     if (visit?.subject.kind === 'place') begin(visit.subject.placeId, visit.ended)
   }), [begin])
 
-  const playing = screen === 'game'
   // the end of a game is for everybody to see, and after it a journey may be asked for again
   useEffect(() => {
     useAway.setState({ choosing: false, coming: null })
@@ -234,7 +232,7 @@ export function World({ screen }: { screen: Screen }) {
     if (now.journey.done) finish()
   }, AFTER_CAMERA)
 
-  return playing ? <GlobeDoor /> : null
+  return null
 }
 
 /** Somebody who is called while they fly home at leisure is there by a short change of picture. */

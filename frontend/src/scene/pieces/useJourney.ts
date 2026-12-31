@@ -43,7 +43,7 @@ export function useJourney({ id, ring, pos }: Player, roll: Roll | null): RefObj
     if (!legs.length || now.stages.length >= BACKLOG || useSettings.getState().reducedMotion) {
       Object.assign(now, { rest: to, stages: [], elapsed: 0 })
       arrived(id, to)
-      if (thrown) thrownInstantly()
+      if (thrown) thrownInstantly(id)
       return
     }
     if (thrown) now.stages.push({ duration: DICE_MS, leg: null })
