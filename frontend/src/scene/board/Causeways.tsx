@@ -7,7 +7,7 @@ import { type Preset, useQuality } from '../../settings/quality'
 import { finishes } from '../effects/composeFinish'
 import { useLamps } from '../useLamps'
 import { bronzeFor } from './bronze'
-import { buildCauseways } from './causeways'
+import { buildCauseways } from './buildCauseways'
 import type { BoardMaterials } from './materials'
 
 const GRAIN = 2

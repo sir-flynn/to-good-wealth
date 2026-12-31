@@ -63,7 +63,7 @@ what its shore is made of. `shore.test.ts` walks up the paving of every dream, a
 ## Where everything stands
 
 `src/scene/layout.ts` holds it all: the board, the six plots with the curves that lead to them, the house, and `TOWN_PLACES`, where the players' towns will be.
-`src/scene/board/causeways.ts` builds the causeways along those curves. A dream is entered at a side of its own, so ask `standingOn(plot, dream)` where it stands.
+`src/scene/board/buildCauseways.ts` builds the causeways along those curves. A dream is entered at a side of its own, so ask `standingOn(plot, dream)` where it stands.
 
 ## Who draws, and who has the camera
 

@@ -1,7 +1,7 @@
 import { Box3, DoubleSide, Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three'
 import { describe, expect, it } from 'vitest'
 import { CAUSEWAY, DREAM_PLOTS, HOUSE_POSITION } from '../layout'
-import { buildCauseways } from './causeways'
+import { buildCauseways } from './buildCauseways'
 import { lineThrough } from './line'
 
 const LIMIT = { low: 16_000, high: 62_000 }
