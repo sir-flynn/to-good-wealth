@@ -78,6 +78,9 @@ func (g *Game) endGame() {
 }
 
 // lastQuestion reports whether everybody is being asked where their last money stands. Nothing else may happen until they have answered.
-func (g *Game) lastQuestion() bool {
-	return g.state.Phase == phaseCard && g.state.Card != nil && g.state.Card.Kind == kindBacking
+func (g *Game) lastQuestion() bool { return IsLastQuestion(&g.state) }
+
+// IsLastQuestion is the same, for whoever keeps the clocks.
+func IsLastQuestion(s *State) bool {
+	return s.Phase == phaseCard && s.Card != nil && s.Card.Kind == kindBacking
 }

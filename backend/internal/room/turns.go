@@ -32,6 +32,9 @@ func keyOf(state *game.State) stepKey {
 	if state.Card != nil {
 		key.cardID = state.Card.ID
 	}
+	if game.IsLastQuestion(state) {
+		key.turnID = "" // nobody's turn, and whoever leaves must not start everybody's time again
+	}
 	return key
 }
 
@@ -50,21 +53,30 @@ func (r *Room) scheduleTurn(state *game.State) {
 	r.noteResults(state.Card, now)
 
 	var nextID string
-	var nextDue, humanDue time.Time
+	var nextDue, hereDue, awayDue time.Time // the first of all, of those who are here and of those who are not
 	for _, id := range r.game.Pending() {
 		due := r.dueAt(id)
 		if nextID == "" || due.Before(nextDue) {
 			nextID, nextDue = id, due
 		}
-		if r.seats[id] != nil && !r.resting(id) && (humanDue.IsZero() || due.Before(humanDue)) {
-			humanDue = due
+		if s := r.seats[id]; s != nil && !r.resting(id) {
+			first := &awayDue
+			if s.client != nil {
+				first = &hereDue
+			}
+			if first.IsZero() || due.Before(*first) {
+				*first = due
+			}
 		}
 	}
 	if nextID == "" {
 		return
 	}
-	if !humanDue.IsZero() {
-		r.game.SetDeadline(humanDue.UnixMilli())
+	switch { // what the page counts down to. Nobody who is here should see the little time that is given to somebody in bed
+	case !hereDue.IsZero():
+		r.game.SetDeadline(hereDue.UnixMilli())
+	case !awayDue.IsZero():
+		r.game.SetDeadline(awayDue.UnixMilli())
 	}
 	r.arm(&r.turn, nextDue.Sub(now), func() { r.moveFor(nextID) })
 }

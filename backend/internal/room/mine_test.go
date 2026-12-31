@@ -82,14 +82,33 @@ func TestPrivateFactsReachOnlyTheirOwner(t *testing.T) {
 	}
 }
 
+// A copy for every seat, in a queue of 32 for each, would let a few slow connections fill the server.
+func TestEverySeatIsHandedTheSameBytes(t *testing.T) {
+	host, guest, ada, ben := table(t, NewManager(DefaultTimings(), 5))
+	must(t, host.Start())
+	must(t, host.room.locked(func() error {
+		for _, s := range []*Session{host, guest} {
+			host.room.game.Confide(s.playerID, "suit-1", "Only for "+s.playerID)
+		}
+		host.room.commit()
+		return nil
+	}))
+	if ada.evidence("suit-1") == ben.evidence("suit-1") {
+		t.Fatal("each should have something of their own")
+	}
+	if &ada.shared[0] != &ben.shared[0] {
+		t.Error("there is a copy of the whole state for each seat")
+	}
+}
+
 func TestTheStateIsEncodedOnceForEverybody(t *testing.T) {
 	shared := encode(stateMessage{Type: "state", State: game.New("ABCDE", newGameRand()).State()})
 	before := string(shared)
-	if got := withMine(shared, nil); &got[0] != &shared[0] {
+	if got := WithMine(shared, encodeMine(nil)); &got[0] != &shared[0] {
 		t.Error("a seat with nothing of its own needs no copy")
 	}
 	var message stateMessage
-	must(t, json.Unmarshal(withMine(shared, &game.Mine{Evidence: map[string]string{"suit-1": `She said "no".`}}), &message))
+	must(t, json.Unmarshal(WithMine(shared, encodeMine(&game.Mine{Evidence: map[string]string{"suit-1": `She said "no".`}})), &message))
 	if message.State.Code != "ABCDE" || message.Mine.Evidence["suit-1"] != `She said "no".` {
 		t.Errorf("got %+v", message)
 	}

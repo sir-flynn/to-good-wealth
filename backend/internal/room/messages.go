@@ -17,7 +17,7 @@ type joinedMessage struct {
 type stateMessage struct {
 	Type  string      `json:"type"`
 	State *game.State `json:"state"`
-	Mine  *game.Mine  `json:"mine,omitempty"` // added by withMine
+	Mine  *game.Mine  `json:"mine,omitempty"` // added by WithMine
 }
 
 // lettersMessage answers "letters", which a player sends to read theirs again. It goes to nobody else.
@@ -26,14 +26,25 @@ type lettersMessage struct {
 	game.Letters
 }
 
-// withMine adds one seat's own part to a state encoded once for everybody. The shared bytes are left as they were.
-func withMine(shared []byte, mine *game.Mine) []byte {
+const mineKey = `,"mine":`
+
+// WithMine adds one seat's own part, if it has any, to a state encoded once for everybody. The shared bytes are left as they were.
+func WithMine(shared, mine []byte) []byte {
 	if mine == nil {
 		return shared
 	}
-	message := append([]byte{}, shared[:len(shared)-1]...) // all but the closing brace
-	message = append(message, `,"mine":`...)
-	return append(append(message, encode(mine)...), '}')
+	message := make([]byte, 0, len(shared)+len(mineKey)+len(mine))
+	message = append(message, shared[:len(shared)-1]...) // all but the closing brace
+	message = append(append(message, mineKey...), mine...)
+	return append(message, '}')
+}
+
+// encodeMine is one seat's own part, or nil if there is nothing in it.
+func encodeMine(mine *game.Mine) []byte {
+	if mine == nil {
+		return nil
+	}
+	return encode(mine)
 }
 
 func encode(message any) []byte {
