@@ -33,7 +33,7 @@ const said = (name: string, stage: Stage | null, waiting: boolean) => {
 const invited = ({ name, dream, again }: Offer) => (dream ? `See your dream${again ? ' once more' : ''}` : `See where ${name} is`)
 
 /** What the page says about the world beyond the board: where one can go, how to come home, and whose maps are seen. */
-export function WorldPanels({ playing }: { playing: boolean }) {
+export function WorldPanels({ playing, lobby }: { playing: boolean; /** Before a game, when the choice of a dream has the way to it. */ lobby?: boolean }) {
   const away = useAway()
   const way = useWay()
   const door = useDoor()
@@ -42,26 +42,27 @@ export function WorldPanels({ playing }: { playing: boolean }) {
   useFocusBack(away.place !== null || away.still !== null)
   useEffect(() => { if (away.needed) useAway.setState({ still: null }) }, [away.needed])
   useEffect(() => () => useAway.setState({ still: null }), [playing]) // it belongs to the game it was shown in, and not to the results
-  return <Panels {...away} playing={playing} way={way} door={door} offer={offer} />
+  return <Panels {...away} playing={playing} lobby={lobby} way={way} door={door} offer={offer} />
 }
 
 interface PanelsProps extends Pick<Away, 'destinations' | 'globe' | 'choosing' | 'place' | 'stage' | 'waiting' | 'problem' | 'still' | 'needed'> {
   playing: boolean
+  lobby?: boolean
   way: Way
   /** There is something behind the globe for whoever presses it. */
   door: boolean
   offer: Offer | null
 }
 
-export function Panels({ destinations, globe, choosing, place, stage, waiting, problem, still, playing, way, door, needed, offer }: PanelsProps) {
+export function Panels({ destinations, globe, choosing, place, stage, waiting, problem, still, playing, lobby, way, door, needed, offer }: PanelsProps) {
   const viewed = useBoard(({ viewing }) => viewing?.dreamId)
   const atTown = useGuide(({ at, hint }) => at !== null || hint)
-  if (place) return <AwayBar place={place} stage={stage} waiting={waiting} />
+  if (place) return <AwayBar place={place} stage={stage} waiting={waiting} lobby={lobby} />
   return (
     <>
       {door && playing && <button type="button" className={styles.door} {...{ [WAY_IN]: 'door' }} onClick={() => choose(true)}>Look round the world</button>}
       {problem && !choosing && <p role="status" className={styles.problem}>{problem} <Button onClick={() => choose(false)}>Close</Button></p>}
-      {!choosing && !still && !needed && !problem && !atTown && (viewed && !offer?.again && destinations.some(({ id }) => id === viewed) ? (
+      {!lobby && !choosing && !still && !needed && !problem && !atTown && (viewed && !offer?.again && destinations.some(({ id }) => id === viewed) ? (
         <SeeWhere placeId={viewed} className={styles.offer} over={!playing} />
       ) : offer && (
         <Button className={styles.offer} data-over={!playing || undefined} {...{ [WAY_IN]: 'offer' }} onClick={() => show(way, offer.id)}>{invited(offer)}</Button>
@@ -138,7 +139,7 @@ function StillPicture({ still }: { still: Still }) {
   )
 }
 
-function AwayBar({ place, stage, waiting }: { place: Destination; stage: Stage | null; waiting: boolean }) {
+function AwayBar({ place, stage, waiting, lobby }: { lobby?: boolean; place: Destination; stage: Stage | null; waiting: boolean }) {
   const { name, where } = place
   const mine = useMyMove()
   const [reading, setReading] = useState(false)
@@ -154,7 +155,7 @@ function AwayBar({ place, stage, waiting }: { place: Destination; stage: Stage |
           {there && <span>{where}. {HAND}</span>}
           {mine && <span className={text.note}>It is your turn at the table.</span>}
         </p>
-        {!leaving && <Button primary={there} onClick={() => goHome()}>Back to the board</Button>}
+        {!leaving && <Button primary={there} onClick={() => goHome()}>{lobby ? 'Back to the lobby' : 'Back to the board'}</Button>}
         {mine && !leaving && <Button onClick={() => goHome(true)}>Take your turn</Button>}
       </div>
       <WhoseMaps credits={place.credits} words={stage === null || stage === 'turning' ? [] : wordsAt(place)} onRead={() => setReading(true)} />

@@ -15,7 +15,7 @@ import { loan } from './loan'
 import { Dolly } from './Dolly'
 import { BACK, CLOSER, Follower, pieceView, turnWithPiece } from './follow'
 import { closeView, cramped, defaultView, frame, HOUSE_VIEW, NO_INSETS, viewOf, wideView } from './framing'
-import { insetsFor, insetsForBay, insetsForClose, type Screen } from './insets'
+import { insetsFor, insetsForAlone, insetsForBay, insetsForClose, type Screen } from './insets'
 import { cameraInsets, type Shot } from './shot'
 
 const PATIENCE_MS = 4000
@@ -67,6 +67,7 @@ export function CameraRig({ screen }: { screen: Screen }) {
   const viewing = useBoard(s => s.viewing)
   const house = useBoard(s => s.house)
   const asked = useBoard(s => s.wide)
+  const alone = useBoard(s => s.alone)
   const covered = useBoard(s => s.covered)
   const lines = useBoard(s => s.lines)
   const recentred = useBoard(s => s.recentred)
@@ -82,14 +83,14 @@ export function CameraRig({ screen }: { screen: Screen }) {
   const beside = useMemo(() => (viewing ? viewOf(viewing) : house ? HOUSE_VIEW : null), [viewing, house])
   const { view, framing, close } = useMemo(() => {
     if (shot) return { view: shot.view, framing: frame(shot.view, width, height, cameraInsets(shot)), close: false }
-    const clear = insetsFor(screen, layout, width, height, viewing !== null, covered)
+    const clear = alone ? insetsForAlone(width, height) : insetsFor(screen, layout, width, height, viewing !== null, covered)
     const insets = wide && !beside ? insetsForBay(clear, screen, layout, lines) : clear
     const whole = beside ?? (wide ? wideView : defaultView)(width, height, insets)
     const subject = giving ? LANDMARK_AT : active && tileOf(active.ring, active.pos).position // a gift is worth more of the picture than whoever made it
     const close = !beside && !wide && subject !== undefined && cramped(width, height, insets, giving)
     const view = close ? closeView(whole, subject) : whole
     return { view, framing: frame(view, width, height, close ? insetsForClose(insets, height, lines) : insets), close }
-  }, [width, height, layout, screen, viewing, beside, wide, covered, lines, active, giving, shot])
+  }, [width, height, layout, screen, viewing, beside, wide, alone, covered, lines, active, giving, shot])
   /** Only a laptop's window has so much of the board in view that there is anything to come closer for. */
   const along = useMemo(() => {
     if (layout !== 'laptop' || screen !== 'game' || shot || beside || wide || close) return null

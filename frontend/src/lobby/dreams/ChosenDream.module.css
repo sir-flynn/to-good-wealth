@@ -4,7 +4,7 @@
   z-index: 1;
   top: -24px; /* the padding of the panel it scrolls in */
   display: grid;
-  grid-template: 'about about' 1fr 'needs surprise' auto / 1fr auto;
+  grid-template: 'about about' 1fr 'real real' auto 'needs surprise' auto / 1fr auto;
   gap: 10px 14px;
   align-items: center;
   min-height: var(--detail-height);
@@ -21,6 +21,28 @@
 .name {
   font-size: 18px;
   text-wrap: balance;
+}
+
+/* The button keeps to the side of the name, however long that is. */
+.head {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.look {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 12px;
+  font-size: 15px;
+}
+
+.real {
+  grid-area: real;
+  justify-self: start;
 }
 
 .place {
@@ -65,7 +87,7 @@
 @media (orientation: portrait) and (max-width: 767px) {
   .chosen {
     top: -26dvh; /* likewise, the terrace showing above the page */
-    grid-template: 'picture needs' auto 'picture surprise' auto 'about about' 1fr / minmax(0, 11fr) minmax(0, 9fr);
+    grid-template: 'picture needs' auto 'picture surprise' auto 'real real' auto 'about about' 1fr / minmax(0, 11fr) minmax(0, 9fr);
     padding-top: calc(12px + var(--safe-top));
   }
 
@@ -111,6 +133,25 @@
   .blurb {
     order: 1;
     margin: 0;
+  }
+
+  .real {
+    order: 1;
+  }
+
+  /* No room for its words beside the name, though they are still read out. */
+  .look {
+    min-width: 44px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .look span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
   .chosen .picture > * {

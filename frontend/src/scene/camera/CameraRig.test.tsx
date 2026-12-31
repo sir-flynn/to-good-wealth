@@ -5,8 +5,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useSettings } from '../../settings/store'
 import { live } from '../pieces/live'
 import { pathPose } from '../pieces/travel'
-import { departed, lookAt, lookWide, recentre, useBoard, view } from '../store'
+import { departed, lookAlone, lookAt, lookWide, recentre, useBoard, view } from '../store'
 import { CameraRig } from './CameraRig'
+import { TurnKeys } from './TurnKeys'
 import { director } from './director'
 import { FOV } from './framing'
 import type { Screen } from './insets'
@@ -143,7 +144,7 @@ afterEach(async () => {
   loan.lent = live.travelling = false
   await tell(() => {
     director.leave('board', 'dream', 'house', 'town', 'place')
-    useBoard.setState({ viewing: null, covered: null, moving: [] })
+    useBoard.setState({ viewing: null, covered: null, moving: [], alone: false })
   })
   await tell(() => root.unmount())
   vi.restoreAllMocks()
@@ -474,4 +475,56 @@ it.each([[390, 844], [844, 390]])('goes on following a piece as before in a wind
   live.position.set(4, 0.2, 4)
   settle(1)
   expect(director.visit).toBeNull()
+})
+
+describe.each(WINDOWS)('a dream looked at by itself in the lobby, in a window of %d by %d', (width, height) => {
+  const listeners = new EventTarget()
+  const key = (type: string, name: string) => act(async () => { listeners.dispatchEvent(Object.assign(new Event(type, { cancelable: true }), { key: name })) })
+  beforeEach(async () => {
+    vi.stubGlobal('addEventListener', listeners.addEventListener.bind(listeners))
+    vi.stubGlobal('removeEventListener', listeners.removeEventListener.bind(listeners))
+    vi.stubGlobal('document', { querySelector: () => null })
+    await open(width, height, 'lobby')
+    await tell(() => { view('lake-cabin'); lookAlone(true) })
+    await tell(() => { scene = root.render(<><TurnKeys /><CameraRig screen="lobby" /></>) })
+    controls = scene.getState().controls as unknown as OrbitControls
+    settle()
+  })
+  afterEach(async () => {
+    await tell(() => { root.render(null) })
+    vi.unstubAllGlobals()
+  })
+
+  it('is turned and brought closer by a hand, stays so, and is where it was once the panels are back', async () => {
+    const before = stand()
+    await down()
+    for (let i = 1; i <= 10; i++) { await drag(500 + i * 10, 400); frame() }
+    await up()
+    for (let i = 0; i < 4; i++) await wheel(-300)
+    settle()
+    expect(Math.abs(stand().turn - before.turn)).toBeGreaterThan(0.2)
+    expect(stand().distance).toBeLessThan(before.distance * 0.95)
+    await tell(() => lookAlone(false))
+    glides()
+    expect(useBoard.getState().viewing?.dreamId).toBe('lake-cabin')
+    await tell(() => lookAlone(true))
+    glides()
+    expect(Math.abs(stand().turn - before.turn)).toBeLessThan(0.3) // it drifts a little to and fro when nobody holds it
+    expect(stand().distance).toBeCloseTo(before.distance, 1)
+  })
+
+  it('is turned by the keyboard within the same limits, and lets go with the key', async () => {
+    const before = stand()
+    await key('keydown', 'ArrowRight')
+    settle(0.5)
+    expect(stand().turn - before.turn).toBeCloseTo(0.45, 1)
+    await key('keyup', 'ArrowRight')
+    const { turn } = stand()
+    settle(1)
+    expect(stand().turn).toBeCloseTo(turn)
+    await key('keydown', '+')
+    settle(6)
+    await key('keyup', '+')
+    expect(stand().distance).toBeCloseTo(before.distance * 0.38, 1)
+  })
 })

@@ -47,22 +47,23 @@ export function App() {
 
 function Screens({ screen }: { screen: Screen }) {
   if (screen === 'welcome') return <Welcome />
-  if (screen === 'lobby') return <Lobby />
   return <Table screen={screen} />
 }
 
-/** The game's panels stay as they are, out of sight and out of reach, while this player looks at somewhere else. */
+/** The panels of the lobby or the game stay as they are, out of sight and out of reach, while this player looks at somewhere else. */
 function Table({ screen }: { screen: Screen }) {
   const away = useAway((world) => world.place !== null)
   const worldly = useWorldly()
   return (
     <>
       <div className={styles.table} data-away={away || undefined} inert={away}>
-        <PartBoundary problem="Part of the game did not load. Your seat is safe, so reload to carry on.">
-          <Suspense fallback={<p role="status" className={styles.loading}>Setting the table…</p>}><Hud /></Suspense>
-        </PartBoundary>
+        {screen === 'lobby' ? <Lobby /> : (
+          <PartBoundary problem="Part of the game did not load. Your seat is safe, so reload to carry on.">
+            <Suspense fallback={<p role="status" className={styles.loading}>Setting the table…</p>}><Hud /></Suspense>
+          </PartBoundary>
+        )}
       </div>
-      {worldly && <PartBoundary><Suspense><WorldPanels playing={screen === 'game'} /></Suspense></PartBoundary>}
+      {worldly && <PartBoundary><Suspense><WorldPanels playing={screen === 'game'} lobby={screen === 'lobby'} /></Suspense></PartBoundary>}
     </>
   )
 }

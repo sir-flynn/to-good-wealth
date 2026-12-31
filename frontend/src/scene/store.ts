@@ -19,6 +19,8 @@ interface BoardState {
   house: boolean
   /** This player has pressed what is being looked at, or the button for it, so it stays in view while others play. */
   looking: boolean
+  /** The lobby's panels are folded away, so that the model of a dream can be turned round. */
+  alone: boolean
   /** Whether the whole bay is in view rather than the board as it is played. */
   wide: boolean
   /** Pixels hidden by the sheet at the bottom of a phone held upright, or the column at the right of any wider window, once measured. */
@@ -39,7 +41,7 @@ interface BoardState {
 
 /** What the scene is showing, as opposed to what the server says. */
 export const useBoard = create<BoardState>()(() => ({
-  marked: {}, moving: [], hovered: null, tapped: null, viewing: null, house: false, looking: false, wide: false, covered: null, lines: 0, recentred: 0, shot: null, jumps: 0, turned: 0, picture: 'loading',
+  marked: {}, moving: [], hovered: null, tapped: null, viewing: null, house: false, looking: false, alone: false, wide: false, covered: null, lines: 0, recentred: 0, shot: null, jumps: 0, turned: 0, picture: 'loading',
 }))
 
 /** Whether the camera is close to something beside the board. */
@@ -117,6 +119,9 @@ function leaveAll() {
   view(null)
   director.leave('house')
 }
+
+/** Folds the lobby's panels away from the dream in view, or has them back. Either way the camera finds its own place again. */
+export const lookAlone = (alone: boolean) => useBoard.setState(s => (s.alone === alone ? {} : { alone, recentred: s.recentred + 1 }))
 
 /** A card about a dream has the camera go there, but not from what this player has asked to look at. Returns how to let it go. */
 export function showDream(dreamId: DreamId): () => void {

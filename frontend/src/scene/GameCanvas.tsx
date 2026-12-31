@@ -29,6 +29,7 @@ import { useAway } from './world/away'
 import { World } from './world/World'
 
 const Extras = lazy(() => import('./board/Extras').then(module => ({ default: module.Extras })))
+const TurnKeys = lazy(() => import('./camera/TurnKeys').then(module => ({ default: module.TurnKeys })))
 
 const GL = {
   // Every level above Low smooths its own finishing passes, so only a device that starts there needs the screen's own.
@@ -48,6 +49,7 @@ export function GameCanvas({ screen }: { screen: Screen }) {
   const held = useRef(true)
   const away = useAway(s => s.place !== null)
   const jumps = useBoard(s => s.jumps)
+  const alone = useBoard(s => s.alone)
 
   const hold = useCallback((holding: boolean) => {
     held.current = holding // read before every picture, so it stops the very next one
@@ -66,6 +68,7 @@ export function GameCanvas({ screen }: { screen: Screen }) {
         camera={CAMERA}
       >
         <CameraRig screen={screen} />
+        {alone && <PartBoundary><Suspense fallback={null}><TurnKeys /></Suspense></PartBoundary>}
         <World screen={screen} />
         <Painter />
         <Suspense fallback={null}>

@@ -39,6 +39,12 @@ export const insetsForBay = (insets: Insets, screen: Screen, layout: Layout, lin
 /** What is clear for the space in play, seen by itself, which may not lie under the lines either while a fifth of the window is left, as frame() goes no smaller. */
 export const insetsForClose = (insets: Insets, height: number, lines: number): Insets => ({ ...insets, top: Math.max(insets.top, Math.min(lines, height * 0.8 - insets.bottom)) })
 
+/** The most that the way back takes at the bottom while a dream is looked at in the lobby by itself. */
+const ALONE = { upright: 170, wide: 110 }
+
+/** What the interface covers in the lobby while its panels are folded away. */
+export const insetsForAlone = (width: number, height: number): Insets => ({ ...NO_INSETS, bottom: height > width ? ALONE.upright : height < 560 ? 84 : ALONE.wide })
+
 /** What the interface covers on each screen. */
 export function insetsFor(screen: Screen, layout: Layout, width: number, height: number, closeUp: boolean, covered: number | null = null): Insets {
   if (screen === 'over') return overTheWin(layout, width, height)

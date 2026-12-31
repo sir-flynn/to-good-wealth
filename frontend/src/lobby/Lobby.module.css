@@ -37,7 +37,12 @@
   margin-top: calc(-32px + var(--safe-top));
 }
 
-.lobby > .notices {
+.lobby[data-alone] {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.notices {
   position: fixed;
   z-index: 2;
   inset: 0;
@@ -88,6 +93,11 @@
 
   .room {
     max-height: none;
+  }
+
+  /* a finger goes through to the picture */
+  .lobby[data-alone] {
+    pointer-events: none;
   }
 
   .settings {
