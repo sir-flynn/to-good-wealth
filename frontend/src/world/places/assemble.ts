@@ -37,6 +37,7 @@ export function assemble(model: Model, finishes: Finishes, turn: number) {
       mesh = many
     } else mesh = new Mesh(geometry, material)
     mesh.name = name
+    mesh.userData.finish = finish
     mesh.castShadow = casts
     mesh.receiveShadow = receives
     ;(frame === 'map' ? map : building).add(mesh)

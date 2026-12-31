@@ -4,6 +4,7 @@
 //   npm run world:places -- --speed            times the pictures of three arrivals at every level
 //   npm run world:places -- --pictures <dir>   saves what it looks like along the last of the journey
 //   npm run world:places -- --views <dir>      saves and measures every place, or those named with --places a,b, from its own views by day and at dusk
+//   npm run world:places -- --draw             draws every place whose maps are there, or a few on the invented land with --maps world/test
 // It needs the real maps, in .world unless told otherwise with --maps. A machine with a graphics card says which to use, as for smoke.mjs:
 // SMOKE_ANGLE=d3d11 on Windows. Only then do its times mean anything.
 import assert from 'node:assert/strict'
@@ -15,8 +16,8 @@ import { build } from 'vite'
 import { frontend, startServer, workFolder } from './serve.mjs'
 import { world } from './world/plugin.mjs'
 
-const { values: { maps, check, speed, pictures, views, places, from, levels } } = parseArgs({
-  options: { maps: { type: 'string', default: join(frontend, '.world') }, check: { type: 'boolean' }, speed: { type: 'boolean' }, pictures: { type: 'string' }, views: { type: 'string' }, places: { type: 'string', default: '' }, from: { type: 'string', default: 'door,above' }, levels: { type: 'string', default: 'low,phone,medium,high,ultra' } },
+const { values: { maps, check, draw, speed, pictures, views, places, from, levels } } = parseArgs({
+  options: { maps: { type: 'string', default: join(frontend, '.world') }, check: { type: 'boolean' }, draw: { type: 'boolean' }, speed: { type: 'boolean' }, pictures: { type: 'string' }, views: { type: 'string' }, places: { type: 'string', default: '' }, from: { type: 'string', default: 'door,above' }, levels: { type: 'string', default: 'low,phone,medium,high,ultra' } },
 })
 const { SMOKE_ANGLE: angle = 'swiftshader' } = process.env
 const PATIENCE = 300_000
@@ -25,6 +26,13 @@ const LOOKED_AT = [0.8, 0.86, 0.9, 1]
 /** What was approved: mean light round the building in the mock-up, with the light that catches the camera and without it. */
 const APPROVED = JSON.parse(readFileSync(join(frontend, 'tools/places/approved.json'), 'utf8'))
 const ALIKE = 0.1
+/** A town, a sea, a front cut from the rock, a private home and a wood: between them they are made of everything a place can be. */
+const SAMPLE = ['young-founders', 'island-escape', 'seven-wonders', 'vegas-modest', 'alpine-winter']
+const OF = ['earth', 'facade', 'lagoon', 'lampGlow', 'leaves', 'pool', 'rock', 'slate', 'stone', 'water', 'window']
+/** Triangles in one picture at each level. plain.test.ts holds the whole of a model to the same. */
+const MOST = { low: 120_000, phone: 200_000, medium: 500_000, high: 824_000, ultra: 824_000 }
+/** A picture of one colour strays 0 from its middle, and the plainest place more than this. */
+const PLAIN = 4
 /** The moment the approved pictures were taken at, for the flag and the water. */
 const CLOCK = 9.5654
 const MB = 1e6
@@ -127,6 +135,35 @@ async function survey(tab, folder) {
   }
 }
 
+/** Builds and draws each place, by day and at dusk, and fails if the card refuses anything. */
+async function drawAll(tab) {
+  const invented = await tab.evaluate(() => window.places.invented())
+  const ids = places ? places.split(',') : invented ? SAMPLE : await tab.evaluate(() => window.places.ids())
+  assert(ids.length, 'There are no maps of a place that has been built: npm run world fetches them')
+  const seen = new Set()
+  for (const level of levels.split(',')) for (const id of ids) {
+    const told = await tab.evaluate(([level, id]) => window.places.open(level, 'dusk', id), [level, id])
+    assert(told, `There are no maps of "${id}"`)
+    const drawn = await tab.evaluate(([views, clock]) => {
+      const { places } = window
+      places.size(480, 300)
+      places.hold(clock)
+      return ['dusk', 'day'].flatMap((mood) => {
+        places.light(mood)
+        return views.map((view) => ({ mood, view, triangles: places.view(view).triangles, variety: places.variety() }))
+      })
+    }, [from.split(','), CLOCK])
+    for (const { mood, view, triangles, variety } of drawn) {
+      assert(variety > PLAIN, `Nothing to speak of is to be seen of "${id}" from the ${view} at ${level}, ${mood}: ${variety.toFixed(1)}`)
+      assert(triangles <= MOST[level], `"${id}" takes ${triangles} triangles from the ${view} at ${level}`)
+    }
+    for (const finish of await tab.evaluate(() => window.places.finishes())) seen.add(finish)
+    assert.equal(await tab.evaluate(() => window.places.error()), 0, `The graphics card complained of "${id}" at ${level}`)
+    console.log(`${id} at ${level}: ${told.triangles.whole} triangles in all, at most ${Math.max(...drawn.map(({ triangles }) => triangles))} in a picture, ${(told.bytes.shapes / MB).toFixed(1)} MB of shapes, ${(told.bytes.pictures / MB).toFixed(1)} MB of pictures`)
+  }
+  if (!places) assert.deepEqual(OF.filter((finish) => !seen.has(finish)), [], 'These were never drawn')
+}
+
 const work = workFolder('tgw-places-')
 let server
 let browser
@@ -137,7 +174,7 @@ try {
     worker: { format: 'es' }, build: { outDir: page, emptyOutDir: true, chunkSizeWarningLimit: 2000, assetsInlineLimit: 0 },
   })
   server = await startServer({ page, work: work.path })
-  if (check || pictures || speed || views) {
+  if (check || draw || pictures || speed || views) {
     browser = await chromium.launch({ args: [`--use-angle=${angle}`, '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
     const tab = await browser.newPage()
     tab.setDefaultTimeout(PATIENCE)
@@ -149,6 +186,7 @@ try {
     address = server.url
     await visit(tab)
     if (pictures) await photograph(tab, resolve(pictures))
+    if (draw) await drawAll(tab)
     if (views) await survey(tab, resolve(views))
     if (speed) await time(tab)
     if (check) await tryOut(tab)

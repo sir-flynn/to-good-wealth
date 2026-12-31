@@ -1,12 +1,13 @@
-import { PerspectiveCamera, Vector3, WebGLRenderer } from 'three'
+import { type Mesh, PerspectiveCamera, Vector3, WebGLRenderer } from 'three'
 import { breathe } from '../../src/world/maps/breathe'
-import { filesFor, placesReady } from '../../src/world/maps/catalogue'
+import { catalogue, filesFor, placesReady } from '../../src/world/maps/catalogue'
 import { createMapStore, type MapStore } from '../../src/world/maps/store'
 import { createUnpacker } from '../../src/world/maps/unpacker'
 import { createUploader } from '../../src/world/maps/upload'
 import { DETAILS, type DetailName } from '../../src/world/places/detail'
 import type { Mood } from '../../src/world/places/light/moods'
 import { builtPlaces, createPlace, METRES, type Place } from '../../src/world/places/place'
+import { madeUp } from '../../src/world/places/plain/fixtures'
 import { JOURNEY, poseAt, type Pose, stand, START } from './journey'
 
 /** Shows a place by itself, along the last part of the journey to it, for somebody to look at and for places.mjs to try. */
@@ -28,19 +29,25 @@ let place: Place | null = null
 /** Holds the water and the flag still for pictures that are compared. */
 let clock: number | null = null
 
+/** How far from the middle of its nearest map an invented place stands, in degrees, as most real ones stand a little off it. */
+const ASIDE = 0.004
+
 const levels = Object.keys(DETAILS) as DetailName[]
 const isLight = (level: DetailName) => level === 'low' || level === 'phone'
 const visitable = () => builtPlaces.find((id) => placesReady('fine').includes(id))
 
 /** Makes a place ready afresh, and tells how long it took and whether it ever held the page up. */
 async function open(level: DetailName, mood: Mood = 'dusk', id = visitable()) {
-  if (!id || !placesReady('fine').includes(id)) return null
+  const invented = catalogue.sites.find(({ sources }) => sources.every((source) => source === 'invented'))
+  // the invented maps are of no real place, so any can be tried on them, in a town or by a sea that is made up as well
+  const pack = invented?.id ?? id
+  if (!id || !pack || !placesReady('fine').includes(pack)) return null
   place?.dispose()
   store?.dispose()
   store = createMapStore({ detail: isLight(level) ? 'light' : 'fine', unpacker: createUnpacker(), uploader: createUploader(gl, breathe) })
   const { signal } = new AbortController()
-  const { lat, lng, turn, look, width } = filesFor(id, store.detail)!.site
-  await store.prepare(id, signal)
+  const { lat, lng, turn, look, width } = filesFor(pack, store.detail)!.site
+  await store.prepare(pack, signal)
   await new Promise((resolve) => setTimeout(resolve, 200))
   tasks.length = 0
   const from = performance.now()
@@ -52,8 +59,10 @@ async function open(level: DetailName, mood: Mood = 'dusk', id = visitable()) {
     await breathe()
     began = performance.now()
   }
-  const { entries, maps, site } = store.place(id)!
-  place = await createPlace(gl, { id, site: site!, entries, maps, spot: { lat, lng, turn }, look: { look, width }, detail: DETAILS[level], mood, signal, breathe: timed })
+  const { entries, maps, site: packed } = store.place(pack)!
+  const site = invented ? madeUp({ houses: 60, corners: 6, trees: 120, streets: 40, sea: true }) : packed
+  const aside = invented ? ASIDE : 0
+  place = await createPlace(gl, { id, site: site!, entries, maps, spot: { lat: lat + aside, lng: lng - aside, turn }, look: { look, width }, detail: DETAILS[level], mood, signal, breathe: timed })
   const ms = Math.round(performance.now() - from)
   await new Promise((resolve) => setTimeout(resolve, 100)) // long tasks are told of late
   return { id, level, ms, longTasks: [...tasks], pieces, triangles: place.triangles, bytes: place.bytes, programs: gl.info.programs?.length }
@@ -88,6 +97,29 @@ function view(name: string, look: Look = {}) {
   turned.position.copy(eye)
   turned.lookAt(at)
   return settled({ share: 1, left: eye.distanceTo(at), eye: eye.toArray(), turn: turned.quaternion.toArray(), fov, shift: [0, 0] }, look)
+}
+
+/** Everything the place is made of, by the name of its finish. */
+function finishes(): string[] {
+  const found = new Set<string>()
+  place!.scene.traverse((thing) => { if ((thing as Mesh).isMesh && thing.userData.finish) found.add(thing.userData.finish) })
+  return [...found].sort()
+}
+
+/** How far the light in the picture strays from its middle, which is next to nothing where nothing was drawn. */
+function variety(): number {
+  const context = gl.getContext()
+  const [W, H] = [context.drawingBufferWidth, context.drawingBufferHeight]
+  const dots = new Uint8Array(W * H * 4)
+  context.readPixels(0, 0, W, H, context.RGBA, context.UNSIGNED_BYTE, dots)
+  let [sum, squares] = [0, 0]
+  for (let i = 0; i < dots.length; i += 4) {
+    const light = dots[i] * 0.3 + dots[i + 1] * 0.59 + dots[i + 2] * 0.11
+    sum += light
+    squares += light * light
+  }
+  const count = W * H
+  return Math.sqrt(Math.max(0, squares / count - (sum / count) ** 2))
 }
 
 /** Mean light in the picture round the building, as it was measured in the mock-up. */
@@ -138,7 +170,7 @@ function fly(back = false): Promise<number[]> {
 }
 
 Object.assign(window, {
-  places: { open, view, ids: () => placesReady('fine').filter((id) => builtPlaces.includes(id)), size, draw, settled, brightness, fly, poseAt, JOURNEY, broken, levels, error: () => gl.getContext().getError(), hold: (at: number | null) => { clock = at }, info: () => ({ ...gl.info.memory }), close() {
+  places: { open, view, finishes, variety, built: builtPlaces, invented: () => catalogue.sites.some(({ sources }) => sources.includes('invented')), ids: () => placesReady('fine').filter((id) => builtPlaces.includes(id)), size, draw, settled, brightness, fly, poseAt, JOURNEY, broken, levels, error: () => gl.getContext().getError(), hold: (at: number | null) => { clock = at }, info: () => ({ ...gl.info.memory }), close() {
     place?.dispose()
     store?.dispose()
     place = store = null
