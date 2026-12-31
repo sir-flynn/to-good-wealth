@@ -17,8 +17,8 @@ import { TILES } from './tiles.mjs'
 
 const GREY = { water: 60, lights: 60 }
 /** How much quality each picture gives up at a time. The slopes first, as a survey of a city is mostly its roofs. */
-const TIGHTER = { colour: 3, water: 0, lights: 5, relief: 6 }
-const TIGHTEST = 7
+const TIGHTER = { colour: 3, water: 0, lights: 5, relief: 5 }
+const TIGHTEST = 8
 
 /** Reads a finished map at the dots of the one within it. */
 async function around(file, map, size) {

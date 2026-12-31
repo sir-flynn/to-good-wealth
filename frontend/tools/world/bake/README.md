@@ -10,14 +10,20 @@ node tools/world/bake/bake.mjs outlines --to <folder> seven-wonders
 node tools/world/bake/bake.mjs pins     --to <folder> seven-wonders
 node tools/world/bake/bake.mjs gather   --to <folder> seven-wonders
 node tools/world/bake/bake.mjs make     --to <folder> seven-wonders
-node tools/world/bake/bake.mjs archive  --to <folder> --name world-asia-1.tar seven-wonders
+node tools/world/bake/bake.mjs archive  --to <folder> --name world-asia-1.tar --hidden private-places.txt seven-wonders
 ```
 
-Leave the names out to do every place. Whatever has been done is not done again. `make --again` makes the maps afresh from what was gathered.
+Leave the names out to do every place. Whatever has been done is not done again, unless the map or the place has moved since: each piece of work is kept with the spot it was done for. `make --again` makes the maps afresh from what was gathered.
+
+The folder must be outside any repository, or begin with `frontend/.world`, which git leaves alone.
+
+The places round Gleneagles, which are all of Britain and Denmark, lie in maps that were made elsewhere. Name the folder that has those with `--standing`. `bake.mjs ready` says which places need it.
 
 ## Six maps to a place
 
 Each map is a square with north up, measured in metres from its own middle. They reach 3,200, 800, 200, 50, 12.5 and 3.125 kilometres from the middle. Neighbours share: a place may stand up to a fifth of a map's width from its middle. `src/world/maps/where.ts` says where a map lies about a place that is not at its middle.
+
+A middle is either a site's own, found in OpenStreetMap, or a round number of degrees. It is never the pin of another place in `places.json`, as those came from a map we may only check against. They do say about where a map would serve the most places.
 
 Each map takes its light from the finished one round it, so make them from the widest down. `bake.mjs` does.
 
@@ -30,6 +36,8 @@ Each map takes its light from the finished one round it, so make them from the w
 | `look` | The way the camera faces, in degrees from north |
 | `width` | How many metres the building takes up |
 | `grade` | `setting`: a real landmark is in the picture. `plot`: our building stands on ground that only has to suit it |
+| `tall` | How high the building is, as `metres` or `storeys`, and `from` where that was read. For when OpenStreetMap has nothing, or the height of a tower |
+| `usual` | Metres to give a building there that nobody has measured |
 | `near` | What it was found by in OpenStreetMap, how many metres off it may be, and the day it was read |
 | `extract` | The part of [Geofabrik's downloads](https://download.geofabrik.de) that it is in |
 | `on` | The nearest of its maps, chosen by `plan` |
@@ -39,17 +47,19 @@ A map may carry a few words too. `picture` names another picture for it, such as
 
 ## What stops it
 
-A blank tile, cloud, a picture of the wrong size, a source or a survey of heights that nobody has approved, a pin with no such name near it in OpenStreetMap, and a place on the private list.
+A blank tile, cloud, a picture of the wrong size, a source or a survey of heights that nobody has approved, a pin with no such name near it in OpenStreetMap, a place on the private list, one near a private home whose spot is not settled, a finished map without the credit it needs, a map of more than 1.5 MB (0.7 light), and a place that is too much to download in all: see `weigh.mjs`. A map of a great city is packed a little tighter first, step by step, until it fits.
 
 ## OpenStreetMap's share
 
-`archive` also writes `<name>-openstreetmap.json.gz`: everything that the nearest maps were drawn from. Its licence asks that it be offered wherever the archive is published.
+`archive` also writes `<name>-openstreetmap.json.gz`: everything that the nearest maps were drawn from. The list of archives names each extract that was used, with a sum of our own. Its licence asks that it be offered wherever the archive is published.
 
 ## Private homes
 
-A place marked `home` has its position to three decimal places and nothing about what it was found by. It gets the ground and the picture from space, as the maps have them, and nothing finer. No outline, tree or neighbour is drawn within 500 metres of it, on its own maps or on anybody else's. Never write its real name or address here, in a commit or in a credit.
+A place marked `home` has its position to three decimal places and nothing about what it was found by. Every one is given the same width. It gets the ground and the picture from space, as the maps have them, and nothing finer. No outline, road, tree, lamp or neighbour is drawn within 500 metres of it, on its own maps or on anybody else's, nor anything that passes or goes round it. `homes.mjs` measures that for the maps, the packs and what is offered of OpenStreetMap. Never write its real name or address here, in a commit or in a credit.
 
-`--hidden private-places.txt` refuses any place on the owner's list of those left off the board.
+`unsettled` in `sites.json` names the private homes that nobody has placed yet. No nearest map is made within 15 kilometres of where the small globe has them.
+
+`--hidden private-places.txt` refuses any place on the owner's list of those left off the board. `archive` will not run without it, or without `--no-hidden-list` from somebody who knows that there is none. A list that is missing or empty stops the baker.
 
 ## Where it all comes from
 

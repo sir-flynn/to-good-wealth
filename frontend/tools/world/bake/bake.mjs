@@ -169,7 +169,7 @@ async function makeAll() {
   const upFor = ({ within }) => readFileSync(shelf.find(`${within}-fine`) ?? standingPath(`${within}-fine`) ?? lacking(within))
   for (const map of mapsOf(chosen)) {
     const { id, half, lat, lng, turn } = map
-    if (!values.again && isStill(shelf.find(`${id}-fine`), { half, lat, lng, turn })) continue
+    if (!values.again && ['fine', 'light'].every((detail) => isStill(shelf.find(`${id}-${detail}`), { half, lat, lng, turn }))) continue
     await each(id, async () => {
       const from = await gather(map, { shelf, sites: nearest(map), picture: map.picture, still: true })
       const { files, faults } = await make(map, { from, up: map.within ? upFor(map) : null, homes, cloudy: map.cloudy, mend: map.mend })
