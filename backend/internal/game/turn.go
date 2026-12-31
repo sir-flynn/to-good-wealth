@@ -40,7 +40,7 @@ func (g *Game) takeStock(playerID string) {
 	g.priceCourt()
 	g.markDown()
 	g.countCall()
-	g.countDown()
+	g.offerTheEnd()
 	g.seeComebacks()
 	g.keepScore()
 }
@@ -202,7 +202,9 @@ func (g *Game) handOver(index int, begun, second bool) {
 			s.Phase = phaseRoll
 			g.reviewCredit(p)
 			g.escapeIfFree(p)
-			g.firstLetter(p)
+			if s.Race.Round > 1 { // with the running start it would be the first thing that ever happened to them
+				g.firstLetter(p)
+			}
 			g.announceReturn(p)
 			g.overnight(p)
 			g.attendCourt(p)

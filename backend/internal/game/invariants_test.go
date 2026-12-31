@@ -96,6 +96,9 @@ func checkPlayer(t *testing.T, p *Player) {
 	if p.Loans == nil || p.Holdings == nil || p.Stamps == nil || p.CashMoves == nil || len(p.CashMoves) > maxCashMoves || p.Credit.Marks == nil {
 		t.Fatalf("%s has a nil list", p.ID)
 	}
+	if p.Asleep && p.Connected {
+		t.Fatalf("%s is in bed and at the table", p.ID)
+	}
 	if p.Cash < 0 || p.SkipTurns < 0 || p.BoostTurns < 0 || p.Children > maxChildren {
 		t.Fatalf("impossible player: %+v", p)
 	}
@@ -288,7 +291,9 @@ func TestRandomPlayKeepsTheRules(t *testing.T) {
 				}
 				if seed%3 == 0 && rng.IntN(150) == 0 {
 					p := g.state.Players[rng.IntN(len(g.state.Players))]
-					g.SetConnected(p.ID, !p.Connected)
+					if rng.IntN(4) > 0 || g.GoToBed(p.ID) != nil {
+						g.SetConnected(p.ID, !p.Connected)
+					}
 				}
 				strikeAgain(rng, g, &endings)
 				id := g.state.Players[rng.IntN(len(g.state.Players))].ID

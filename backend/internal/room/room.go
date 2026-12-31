@@ -19,6 +19,8 @@ type seat struct {
 	leftAt time.Time
 	away   time.Duration // this game, while others were waiting at the table
 	gone   alarm
+	asleep bool     // they said so, and nobody waits for them
+	told   []string // the questions they have answered since the game ended
 	// When a pause they asked for was last turned down.
 	refused time.Time
 }
@@ -47,6 +49,7 @@ type Room struct {
 	finale   alarm // stops waiting for whoever is still being shown the end
 	asking   alarm // plays on after it, without whoever has not answered
 	occupied bool
+	watch    stopwatch
 
 	// Readable without the lock, so that rooms can be compared.
 	emptySince atomic.Int64 // when the last person disconnected, in unix milliseconds; 0 while anybody is here
@@ -89,6 +92,7 @@ func (r *Room) commit() {
 	r.watchPause(state)
 	r.watchSeats(state)
 	r.scheduleTurn(state)
+	r.lookAtClock(state)
 	r.show()
 }
 

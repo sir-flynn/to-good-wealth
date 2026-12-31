@@ -65,10 +65,19 @@ func (g *Game) courseFor(length string) Course {
 func (g *Game) plant() {
 	r := &g.state.Race
 	at := g.courseFor(r.Length)
-	r.Flag, r.Planted, r.Walks = at.Flag, at.Flag, at.Walks
+	r.Flag, r.Planted, r.Walks, r.Rounds = at.Flag, at.Flag, at.Walks, at.Rounds
 	r.Choices = make([]Course, 0, len(lengths))
 	for _, length := range lengths {
 		r.Choices = append(r.Choices, g.courseFor(length))
+	}
+}
+
+// SetPace tells everybody about how long there is to go, from how long this table's own rounds take. Nothing is said once the game has
+// gone on for longer than most do, or the end is in sight.
+func (g *Game) SetPace(secondsARound int) {
+	r := &g.state.Race
+	if r.Minutes = 0; g.inPlay() && !g.closing() {
+		r.Minutes = max(0, r.Rounds-r.Round+1) * secondsARound / 60
 	}
 }
 
@@ -137,6 +146,9 @@ func (g *Game) walkFlag() {
 		return
 	}
 	r.Flag = max(0, r.Flag-flagStep)
+	if r.Flag > 0 {
+		g.tell(Happening{Kind: saysFlagWalks, Amount: r.Flag})
+	}
 	switch {
 	case r.Flag == 0:
 		g.startClosing(closingLate, "")

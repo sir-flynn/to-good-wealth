@@ -89,6 +89,43 @@ func TestNobodyElseLearnsWhatIsHidden(t *testing.T) {
 	refused(t, g.Apply(other.ID, Action{Type: "tellMinistry"}))
 }
 
+// The engine knows which schemes will fail and which answers will come out, so the list has to be the same whichever it is.
+func TestWhatMayComeOutIsListedForItsOwnerWithoutAHint(t *testing.T) {
+	g, p := hiding(t, 0)
+	list := func(fails, comesOut bool) []Secret {
+		p.Taxes.schemes = []taxScheme{{title: "Your own film", tax: 1, left: 3, fails: fails}}
+		p.Fame.due, p.quiet = nil, []string{"Nine claims"}
+		if comesOut {
+			p.Fame.due = []owed{{-10, "Nine claims", "It came out."}}
+		}
+		return g.Mine(p.ID).Secrets
+	}
+	sound := list(false, false)
+	equal(t, "the tax, the scheme and the answer", len(sound), 3)
+	equal(t, "by their cards", sound[1], Secret{adviceScheme, "Your own film"})
+	equal(t, "whatever will come of them", slices.Equal(sound, list(true, true)), true)
+	equal(t, "nobody else has a list", g.Mine(after(g, p).ID) == nil, true)
+	g.state.Closing = &Closing{Left: 1, Total: lapRounds, Why: closingCalled}
+	g.finish()
+	equal(t, "and there is nothing left once it is over", g.secretsOf(p) == nil, true)
+}
+
+func TestAnAnswerThatMayComeOutIsKeptOnTheList(t *testing.T) {
+	g, p := hiding(t, 0)
+	p.Taxes = nil
+	for _, s := range content().publicity.Situations {
+		for _, v := range s.Versions {
+			for i, r := range v.Results {
+				g.handTurn(p)
+				p.quiet = nil
+				g.question(p, s, v, nil)
+				g.respond(p, i, mannerSorry, r, "")
+				equal(t, s.Title, len(g.secretsOf(p)) == 1, r.Later != nil)
+			}
+		}
+	}
+}
+
 func TestWhatIsStillHiddenComesOutAtTheEnd(t *testing.T) {
 	g, p := hiding(t, 0)
 	name := p.Fame.Reputation

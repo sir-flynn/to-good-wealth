@@ -40,7 +40,9 @@ const (
 	saysCarTicking    = "car-ticking"    //
 	saysCarDied       = "car-died"       //
 	saysCarReplaced   = "car-replaced"   // Amount
-	saysCountdown     = "countdown"      // Result is why it began, Amount the rounds left; by nobody unless somebody reached the flag
+	saysCameBack      = "came-back"      // from a real loss. Result is which kind, Amount the points
+	saysFlagWalks     = "flag-walks"     // it has come closer, to Amount
+	saysLastLap       = "last-lap"       // Result is why it was called, Amount the rounds left; by nobody unless somebody reached the flag
 	saysLastRound     = "last-round"     //
 	saysLastDay       = "last-day"       // the game is over
 	saysTaxLetter     = "tax-letter"     // Result is real, refund, asks for one that nobody has vouched for or, once it has been found out, false; Amount for the first two
@@ -70,7 +72,7 @@ var shots = map[string]int{
 	saysArrived: shotAll, saysDealBought: shotAll, saysDealSnag: shotAll, saysWorksDone: shotAll, saysGrown: shotAll, saysFloated: shotAll,
 	saysClosed: shotAll, saysFreshStart: shotAll, saysStakeBought: shotAll, saysHarmed: shotAll, saysSuitServed: shotAll, saysSuitHeard: shotAll,
 	saysDreamReserved: shotAll, saysDreamBought: shotAll, saysCasinoArrived: shotAll, saysLastDay: shotAll,
-	saysCarried: shotNone, saysStayed: shotNone, saysNameChanged: shotNone, saysSharesEnded: shotNone,
+	saysFlagWalks: shotNone, saysCarried: shotNone, saysStayed: shotNone, saysNameChanged: shotNone, saysSharesEnded: shotNone,
 	saysRowOpened: shotNone, saysRowSigned: shotNone, saysRowPassed: shotNone,
 }
 

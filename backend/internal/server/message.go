@@ -25,6 +25,7 @@ type inbound struct {
 	Length   string   `json:"length"`
 	On       bool     `json:"on"`
 	Without  []string `json:"without"`
+	Question string   `json:"question"`
 	game.Action
 }
 

@@ -14,6 +14,7 @@ type Timings struct {
 	Absent        time.Duration // how long in a game the table waits for a disconnected human, all told, before playing for them at the pace of a bot
 	AbsentAgain   time.Duration // the same each time they drop once that has run out
 	Turn          time.Duration // before moving for a connected human
+	TurnMany      time.Duration // the same with enough people waiting for them
 	TurnAlone     time.Duration // the same when everybody else is a bot, so nobody is kept waiting
 	ReadResult    time.Duration // the least a connected human has to read what came of a choice, however late they made it
 	LobbyGone     time.Duration // before an absent player loses their lobby seat
@@ -39,6 +40,7 @@ func DefaultTimings() Timings {
 		Absent:        150 * time.Second,
 		AbsentAgain:   20 * time.Second,
 		Turn:          3 * time.Minute,
+		TurnMany:      90 * time.Second,
 		TurnAlone:     10 * time.Minute,
 		ReadResult:    30 * time.Second,
 		LobbyGone:     time.Minute,

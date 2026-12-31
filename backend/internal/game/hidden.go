@@ -163,6 +163,27 @@ func (g *Game) openSecrets(p *Player) {
 	p.Fame.due = append(p.Fame.due, owed{-h.LaterPoints, strings.Join(h.Things, ", "), strings.NewReplacer(h.pairs()...).Replace(content().advice.HiddenOpen)})
 }
 
+// secretsOf lists whatever may come out as the game ends, for their own eyes: what they have not declared, every scheme they have joined
+// and every answer that was less than the truth. It lists those that will come to nothing too, or it would give them away.
+func (g *Game) secretsOf(p *Player) []Secret {
+	if g.state.Encore != nil || !g.inPlay() {
+		return nil
+	}
+	var all []Secret
+	if p.Taxes != nil {
+		for _, s := range p.Taxes.secrets {
+			all = append(all, Secret{"tax", s.title})
+		}
+		for _, s := range p.Taxes.schemes {
+			all = append(all, Secret{adviceScheme, s.title})
+		}
+	}
+	for _, title := range p.quiet {
+		all = append(all, Secret{"answer", title})
+	}
+	return all
+}
+
 // hiddenOf is for the player's own eyes.
 func (g *Game) hiddenOf(p *Player) *Hidden {
 	if !p.hides() {

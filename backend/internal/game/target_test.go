@@ -129,20 +129,41 @@ func TestTheFlagWalks(t *testing.T) {
 	g := table(t, 2) // where nobody ever leaves The Grind
 	r := &g.state.Race
 	r.Flag, r.Planted, r.Walks = 15, 15, 3
-	flags := []int{r.Flag}
+	flags, told := []int{r.Flag}, []int{}
 	for g.state.Closing == nil {
 		endsTurn(t, g)
 		if g.state.TurnID == g.state.Players[0].ID {
 			flags = append(flags, r.Flag)
+			if all := g.state.Happenings; len(all) > 0 && all[len(all)-1].Kind == saysFlagWalks {
+				told = append(told, all[len(all)-1].Amount)
+			}
 		}
 	}
 	if want := []int{15, 15, 10, 5, 0}; !slices.Equal(flags, want) {
 		t.Fatalf("the flag stood at %v, want %v", flags, want)
 	}
+	equal(t, "the board is told of every step but the last, which calls the last lap", slices.Equal(told, []int{10, 5}) && latest(t, g).Kind == saysLastLap, true)
 	equal(t, "why", g.state.Closing.Why, closingLate)
 	equal(t, "nobody's", g.state.Closing.FirstID, "")
 	lapsOut(t, g)
 	equal(t, "over", g.state.Phase, phaseOver)
+}
+
+func TestTheTimeLeftGoesByTheTablesOwnPace(t *testing.T) {
+	g := table(t, 2)
+	r := &g.state.Race
+	r.Rounds, r.Round = 50, 6
+	g.SetPace(80)
+	equal(t, "45 rounds of 80 seconds", r.Minutes, 60)
+	r.Round = 60
+	g.SetPace(80)
+	equal(t, "nothing to say to a long game", r.Minutes, 0)
+	r.Round = 20
+	g.SetPace(60)
+	g.startClosing(closingCalled, "")
+	equal(t, "nor once the end is in sight", r.Minutes, 0)
+	g.SetPace(60)
+	equal(t, "whatever the clock says", r.Minutes, 0)
 }
 
 func TestTheFlagStandsStillOnceItHasBeenReached(t *testing.T) {
