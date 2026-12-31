@@ -1,0 +1,11 @@
+.hint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-left: 10px;
+  border-left: 4px solid var(--lamplight);
+  background: var(--dusk);
+  font-size: 15px;
+  line-height: 1.3;
+}

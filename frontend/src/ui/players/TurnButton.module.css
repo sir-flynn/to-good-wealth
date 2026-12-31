@@ -1,4 +1,7 @@
+/* Filled for whoever has the turn, and brighter when that is the player. */
 .button {
+  --course-empty: var(--dusk);
+
   display: flex;
   align-items: center;
   gap: 10px;
@@ -6,14 +9,52 @@
   height: 48px;
   padding: 0 14px;
   border: 0;
-  background: var(--dusk);
-  color: var(--plaster);
+  background: var(--quiet);
+  color: var(--dusk);
   cursor: pointer;
+}
+
+.mine {
+  background: var(--lamplight);
+}
+
+.button:focus-visible {
+  outline-color: var(--dusk);
+  outline-offset: -4px;
+}
+
+.whose,
+.words {
+  display: flex;
+  min-width: 0;
+}
+
+.whose {
+  align-items: center;
+  gap: 8px;
+}
+
+/* A long name gives way before the words that say it is a turn. */
+.words {
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .name {
   overflow: hidden;
-  font-weight: 600;
   text-overflow: ellipsis;
-  white-space: nowrap;
+}
+
+.passing {
+  animation: pass 0.35s ease-out;
+}
+
+@keyframes pass {
+  from { translate: 0 -16px; opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .passing {
+    animation: none;
+  }
 }

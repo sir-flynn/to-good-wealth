@@ -35,3 +35,8 @@ it('leads home without an invitation', () => {
   visit('/privacy')
   expect(gameLink()).toBe('/')
 })
+
+it('says that the browser remembers the tips', () => {
+  visit('/privacy')
+  expect(renderToStaticMarkup(<PrivacyPage />)).toContain('which tips for a first game you have been shown')
+})

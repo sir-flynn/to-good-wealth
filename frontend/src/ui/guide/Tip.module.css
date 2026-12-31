@@ -1,0 +1,53 @@
+/* Set apart from the card's own words, which look the same in every game. */
+.tip {
+  overflow: hidden; /* the way out of them floats at the end of the last line, where there is room for it */
+  padding: 8px 12px 9px;
+  border-left: 4px solid var(--lamplight);
+  background: var(--plum);
+  color: var(--plaster);
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.tip p + p,
+.tip ol + p {
+  margin-top: 5px;
+}
+
+.tip ol {
+  padding-left: 20px;
+  list-style: decimal;
+}
+
+.off {
+  position: relative;
+  float: right;
+  margin: 1px 0 0 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--soft);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* Room enough for a thumb, without pushing the lines apart. */
+.off::after {
+  content: '';
+  position: absolute;
+  inset: -12px -10px;
+}
+
+.off:hover {
+  color: var(--plaster);
+}
+
+@media (max-height: 760px) {
+  .tip {
+    padding: 5px 10px 6px;
+    font-size: 14px;
+    line-height: 1.3;
+  }
+}

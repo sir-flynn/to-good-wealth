@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import type { Rates } from '../../net/protocol'
 import { borrowLimit, monthlyPayment } from './loans'
-import { choices, clues, dealHindsight, dealNews, decisionHeadline, percent, rateFacts, rateNews } from './rates'
+import { choices, clues, dealHindsight, dealNews, decisionHeadline, loanRate, percent, rateFacts, rateNews, rateRows } from './rates'
 import { player } from './testState'
 
 const rates = (patch: Partial<Rates> = {}): Rates => ({
@@ -70,4 +70,25 @@ it('speaks up only when there is something to say', () => {
   expect(rateNews({ ...after, decisionIn: 3 }, me)).toBeNull()
   expect(decisionHeadline(last)).toBe('4% to 5%')
   expect(decisionHeadline({ ...last, to: 40 })).toBe('Kept at 4%')
+})
+
+it('sets the bank\'s rate beside what each loan costs, and a fixed deal beside both', () => {
+  const rows = (rate: Rates, who = me) => rateRows(rate, who).map(({ name, base, adds, pays, yours }) => `${name}: ${percent(base)} + ${percent(adds)} = ${pays}${yours ? ', yours' : ''}`)
+  const variable = ['Mortgage: 4% + 2% = 6% a year, yours', 'Bank loan: 4% + 6% = 10% a month, yours']
+  expect(rows(rates({ offer: false }))).toEqual(variable)
+  expect(rows(rates())).toEqual([...variable, 'Mortgage, fixed: 4.5% + 2% = 6.5% a year', 'Bank loan, fixed: 4.5% + 6% = 10.5% a month'])
+  expect(rows(rates({ base: 50, offer: false }), { ...me, fixed: true, rate: 45 })).toEqual([
+    'Mortgage, fixed: 4.5% + 2% = 6.5% a year, yours', 'Bank loan, fixed: 4.5% + 6% = 10.5% a month, yours', 'Mortgage, variable: 5% + 2% = 7% a year', 'Bank loan, variable: 5% + 6% = 11% a month',
+  ])
+  const credit = { score: 760, saved: 0, proven: true, cooling: 0, marks: [] }
+  expect(rows(rates(), player({ credit }))).toEqual(['Bank loan: 4% + 2% = 6% a month, yours'])
+})
+
+it('puts a rate on each loan that comes to what it costs', () => {
+  const cost = (loan: typeof home, who = me) => loanRate(loan, who)
+  expect([home, bank, car].map((loan) => cost(loan))).toEqual(['6% a year', '10% a month', '2.5% a month'])
+  expect(cost(home, { ...me, fixed: true, rate: 45 })).toBe('6.5% a year, fixed')
+  expect(cost({ id: 'student', name: '', balance: 9000, payment: 45 })).toBe('6% a year')
+  expect(cost({ id: 'dear', name: '', balance: 2000, payment: 400 })).toBe('20% a month')
+  expect(cost({ id: 'tax', name: '', balance: 6000, payment: 1100 })).toBe('the bank\'s rate plus 4% a year')
 })

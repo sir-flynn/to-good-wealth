@@ -5,6 +5,7 @@ import { useNewDream } from '../closing/useDreamNews'
 import { Tools } from '../common/Tools'
 import { useLegacyNews } from '../craze/useLegacyNews'
 import { useLongRead } from '../craze/useLongRead'
+import { BoardHint } from '../guide/BoardHint'
 import { MarketButton } from '../investor/MarketButton'
 import { isBeingGiven } from '../logic/craze'
 import { DreamReady } from '../money/DreamReady'
@@ -36,7 +37,7 @@ export function LandscapeLayout({ state, me, moving, open }: LayoutProps) {
         <TurnButton state={state} myId={me.id} open={open} />
         <Tools open={open} />
       </header>
-      <div className={styles.goal}><RaceLine state={state} me={me} open={open} /><div className={styles.abroad}><WorldLine state={state} open={open} /><RowLine state={state} open={open} /></div></div>
+      <div className={styles.goal}><RaceLine state={state} me={me} open={open} /><div className={styles.abroad}><BoardHint state={state} /><WorldLine state={state} open={open} /><RowLine state={state} open={open} /></div></div>
       <div ref={column} className={`${styles.column} ${long ? styles.roomy : news ? styles.news : ''}`}>
         <div className={styles.bar}>
           <MoneyButton state={state} me={me} open={open} />

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { justKnown } from './fame'
+import { figureStory, justKnown } from './fame'
 import { isCrowded } from './decisions'
 import { standings } from './standings'
 import { playerStatus } from './status'
@@ -35,4 +35,16 @@ test('ranks by points once there are any', () => {
   const [me, bea] = [player({ ring: 'outer', cash: 9_000_000 }), player({ id: 'bea', name: 'Bea' })]
   expect(standings(state([bea, me]))[0].id).toBe('me')
   expect(standings(state([me, bea], { scores: [score('bea', 'Bea'), score('me', '')] }))[0].id).toBe('bea')
+})
+
+test('says in the results what somebody became, to them and about them', () => {
+  const fame = (why: string) => ({ reputation: 60, style: 'recluse' as const, name: 'The recluse', about: '', why, since: 1, past: [] })
+  const of = (why: string, myId: string) => figureStory({ playerId: 'me', style: 'The recluse' }, [player({ fame: fame(why) })], myId)
+  const why = 'You stayed in 9 times, and people noticed that you had not come.'
+  expect(of(why, 'me')).toBe(`People know you as the recluse. ${why}`)
+  expect(of(why, 'bea')).toBe('People know them as the recluse. They stayed in 9 times, and people noticed that they had not come.')
+  expect(of('It comes from the job you had and the dream you chose.', 'bea')).toContain('the job they had and the dream they chose')
+  expect(figureStory({ playerId: 'me', style: 'The recluse' }, [], 'bea')).toBe('People know them as the recluse.') // they have left
+  expect(figureStory({ playerId: 'me', style: 'The builder' }, [player({ fame: fame(why) })], 'me')).toBe('People know you as the builder.') // played on since
+  expect(figureStory({ playerId: 'me' }, [player()], 'me')).toBeNull()
 })

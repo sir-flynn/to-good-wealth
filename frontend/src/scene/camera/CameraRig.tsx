@@ -20,9 +20,11 @@ const SWAY = 0.14
 const NEAREST = 0.38
 const FURTHEST = 1.5
 const HOME = 0.05
+const MOVED = 0.01
 const LANDMARK_AT: Vec3 = [LANDMARK.x, 0, LANDMARK.z]
 
 const offset = new Vector3()
+const grasped = new Vector3()
 const aim = new Vector3()
 const step = new Vector3()
 const spherical = new Spherical()
@@ -131,8 +133,14 @@ export function CameraRig({ screen }: { screen: Screen }) {
       minDistance={shot ? 0 : framing.distance * NEAREST}
       maxDistance={shot ? Infinity : framing.distance * FURTHEST}
       touches={{ ONE: TOUCH.ROTATE, TWO: TOUCH.DOLLY_PAN }}
-      onStart={() => { Object.assign(hand.current, { holding: true, taken: true, homing: false }) }}
-      onEnd={() => { Object.assign(hand.current, { holding: false, releasedAt: performance.now() }) }}
+      onStart={() => {
+        grasped.copy(camera.position)
+        Object.assign(hand.current, { holding: true, taken: true, homing: false })
+      }}
+      onEnd={() => {
+        if (screen === 'game' && !shot && grasped.distanceTo(camera.position) > MOVED) useBoard.setState(s => ({ turned: s.turned + 1 })) // a tap on a space moves nothing
+        Object.assign(hand.current, { holding: false, releasedAt: performance.now() })
+      }}
     />
   )
 }
