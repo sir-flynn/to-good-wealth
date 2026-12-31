@@ -13,6 +13,7 @@ npm run smoke:bots # plays one person against a bot to the podium, on a laptop a
 npm run smoke:phones # plays two people on phones and four bots from the first page to the rematch, by touch alone, and measures every button for a thumb
 SMOKE_BROWSER=webkit npm run smoke    # any of them in WebKit, the engine of Safari, or in firefox; "npx playwright install firefox webkit" once
 npm run stage      # draws a small scene in Chromium, on the screen and in the target the world is drawn into, and fails if they differ by a dot
+npm run games      # plays five games in a row and fails if the page has more listeners after the last than after the second; -- --who says whose
 npm run resize     # changes the size of the board and the number of its dots on every level, and fails if anybody could see it empty
 npm run build -- --manifest && npm run budget    # fails when the code that comes with the board has grown too much; see tools/budget.mjs
 npm run measure    # how quickly the board appears on this machine, and what it costs to draw; tools/measure.mjs says how to compare two builds
