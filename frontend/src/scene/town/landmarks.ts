@@ -5,7 +5,7 @@ import { COPPER, DARK, IRON, K, OPENING, PALE, bulb, ink, tint } from './kit/ink
 import { arcade, battlements, clock, fourFaces, hall, pane, tower } from './kit/masonry'
 import { sidesOf, slab } from './kit/openings'
 import { house } from './kit/house'
-import { flag, person } from './kit/things'
+import { flag, person, pole } from './kit/things'
 import type { Style } from './styles'
 
 export interface Site { r: Dice; style: Style; colour: string; wide: number; deep: number; foot: number }
@@ -170,7 +170,7 @@ export const LANDMARKS: Record<string, Draw> = {
     bag.as('roof', () => bag.lathe(-a, a, [[2.55, H + 3.1], [0.05, H + 7.6]], style.roof(r), 14))
     fourFaces(a, (p, i) => { for (const [u, y] of [[1.5, 2.2], [1.5, 6.4], [-1.2, 6.4]]) pane(bag, (q, v) => p(u + q, y + v, 0.07), 0.95, 1.9, OPENING.arched, '#8d7c86', i * 3 + y + u) })
     pane(bag, (u, v) => [0.4 + u, v, a + 0.1], 1.8, 2.9, OPENING.arched, '#7a5148', 31)
-    bag.rod([a - 0.6, H, -a + 0.6], [a - 0.6, H + 6, -a + 0.6], 0.1, 0.06, PALE, 5)
+    pole(bag, a - 0.6, H, -a + 0.6, 6)
     flag(bag, a - 0.6, H + 5.9, -a + 0.6, colour, 3, 1.7)
     bag.shade(-a, a, -a, a, H)
     bag.shadeRound(-a, a, 2.2, H + 4)

@@ -113,11 +113,13 @@ export function layLand(bag: Bag, plan: Plan, { step, colour, stone, rocks }: { 
           side(-0.7, (n) => heights[n] + 0.16, -0.7, (n) => heights[n] - 0.1, coping)
         }
       } else {
-        const reach = (n: number) => (built[n] ? 0.25 : 1)
+        // it draws in towards a quay, so that a beach never ends in a square corner
+        const beside = (n: number) => built[(n + 1) % line.length] || built[(n + line.length - 1) % line.length]
+        const reach = (n: number) => (built[n] ? 0.15 : beside(n) ? 0.6 : 1)
         // low ground runs down to a beach; high ground breaks off in ledges of rock
         const steep = Math.max(heights[i], heights[k]) > 1.25
         const uneven = (n: number, m: number) => (m && steep ? Math.sin(n * 2.3 + m * 4.1) * 0.55 : 0)
-        const bank = steep ? [[0, 9], [0.7, 0.62], [1.5, 0.3], [2.9, 0.04], [5.2, -1.4]] : [[0, 9], [1.8, 0.5], [3.8, 0.06], [6.5, -1.4]]
+        const bank = steep ? [[0, 9], [0.7, 0.62], [1.5, 0.3], [2.9, 0.04], [5.2, -1.4]] : [[0, 9], [1.2, 0.4], [2.6, -0.12], [5.4, -1.4]]
         const cliff = ink(K.rock, '#9a8790')
         for (let m = 0; m < bank.length - 1; m++) {
           const spot = (n: number, [out, high]: number[]) => at(n, Math.max(0, out + uneven(n, bank.findIndex(([v]) => v === out))) * reach(n), Math.min(heights[n], steep && high < 1 && high > 0 ? Math.max(0.1, heights[n] * high * (1 + uneven(n, out) * 0.2)) : high))

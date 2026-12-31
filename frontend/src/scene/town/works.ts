@@ -5,7 +5,7 @@ import { COPPER, GILT, IRON, K, OPENING, PALE, STONE, WOOD, bulb, ink, plain } f
 import { arcade, column, dome, fourFaces, hall, pane, steps, tower } from './kit/masonry'
 import { opening, pot, sidesOf, slab } from './kit/openings'
 import { awning, sign } from './kit/shop'
-import { barrel, bench, crates, flag, lampPost, people, person, table } from './kit/things'
+import { barrel, bench, crates, flag, lampPost, people, person, pole, table } from './kit/things'
 import { along, curtain, ribbon } from './kit/way'
 import type { Site } from './landmarks'
 import type { Plan, Work } from './plans/plan'
@@ -128,6 +128,7 @@ export const ON_PLOT: Record<string, OnPlot> = {
     bag.box([-mid - 0.1, mid + 0.1], [3.5, 3.75], [-back / 2 - 3.95, -back / 2 + 3.95], PALE, '')
     pane(bag, (u, v) => [u, 0.05 + v, -back / 2 + 3.95], 1.8, 3, OPENING.arched, '#efe4e2', 3)
     bag.glow(0, -back / 2, 15, 1)
+    pole(bag, 0, 10.4, -back / 2, 2.1)
     flag(bag, 0, 12.4, -back / 2, '#efe4e2', 1.6, 0.9)
   },
   'net-lofts'(bag, { wide, deep, foot, r }) {
@@ -298,6 +299,7 @@ export const ON_LINE: Record<string, OnLine> = {
       bag.lathe(0, 0, [[1.5, 15.8], [1.3, 17.6], [1.7, 17.8]], stone, 8)
       bag.lathe(0, 0, [[1, 17.8], [1, 19.6]], bulb(5), 10)
       bag.as('roof', () => bag.lathe(0, 0, [[1.4, 19.6], [0.9, 20.6], [0.1, 21.3], [0.05, 23], [0, 23]], COPPER, 10))
+      pole(bag, 0, 20.4, 0, 2.7)
       flag(bag, 0, 23, 0, colour, 2.4, 1.4)
       bag.shade(-half, half, -deep, deep, 9)
       bag.glow(0, 1, 13, 0.9)
@@ -476,6 +478,7 @@ export const ON_LINE: Record<string, OnLine> = {
         opening(bag, sides.front, w, 0.02, 3, 3, OPENING.workshop, '#3f6b80', 0.09)
         for (const s of [-1, 1]) for (const z of [-w, w]) bag.lathe(s * w, z, [[0.7, 0], [0.7, 4.6], [0.95, 4.7], [0.55, 5.7], [0.06, 6.4], [0, 7.2]], s * z > 0 ? plain('#efe4e2') : COPPER, 10)
         dome(bag, 0, 0, 1.7, 4.9, COPPER, { drum: 0.9 })
+        pole(bag, 0, 7.6, 0, 2.9)
         flag(bag, 0, 10.4, 0, colour, 2, 1.2)
         bag.glow(0, 0, 9, 1)
       })

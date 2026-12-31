@@ -155,9 +155,13 @@ export function flag(bag: Bag, x: number, y: number, z: number, hex: string, wid
     bag.quad([x + a * wide, y - high, z], [x + c * wide, y - high, z], [x + c * wide, y, z], [x + a * wide, y, z], by, [[a * 4, 0], [c * 4, 0], [c * 4, 1], [a * 4, 1]])
   }
 }
-export function flagpole(bag: Bag, x: number, y: number, z: number, tall: number, hex: string, wide = 2.2) {
-  const thick = Math.min(0.24, Math.max(0.09, bag.least * 0.51)) // however far off, a flag has a pole
+/** However far off, a flag has a pole. */
+export function pole(bag: Bag, x: number, y: number, z: number, tall: number) {
+  const thick = Math.min(0.24, Math.max(0.09, bag.least * 0.51))
   bag.lathe(x, z, [[thick, 0], [thick * 0.6, tall]], plain('#efe4e2'), 5, 0, y)
+}
+export function flagpole(bag: Bag, x: number, y: number, z: number, tall: number, hex: string, wide = 2.2) {
+  pole(bag, x, y, z, tall)
   bag.blob([x, y + tall + 0.1, z], [0.14, 0.14, 0.14], plain('#d9a058'), undefined, 0, 0)
   flag(bag, x, y + tall - 0.05, z, hex, wide, wide * 0.6)
 }

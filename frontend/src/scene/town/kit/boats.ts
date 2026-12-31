@@ -24,6 +24,9 @@ export function boat(bag: Bag, kind: Boat['kind'], hex: string, id: number, bob 
     bag.quad([a.half, a.keel, a.z], [-a.half, a.keel, a.z], [-a.half, a.y, a.z], [a.half, a.y, a.z], outside)
   }
   const mast = P('#8a6a58')
+  // a mast is drawn as long as its boat is seen from near by, and its light goes with it
+  const near = bag.least < 0.6
+  const stout = (thick: number) => (near ? Math.max(thick, bag.least * 0.39) : thick)
   switch (kind) {
     case 'row':
       hull(4.2, 1.5, 0.9, 0.35, hex)
@@ -35,22 +38,22 @@ export function boat(bag: Bag, kind: Boat['kind'], hex: string, id: number, bob 
       bag.box([-1.1, 1.1], [2.9, 3.05], [-2.8, -0.2], P('#5a4152'), '')
       for (const s of [-1, 1]) bag.box([s * 0.97 - 0.02, s * 0.97 + 0.02], [1.8, 2.6], [-2.2, -0.9], L(1.1), '')
       bag.box([-0.75, 0.75], [1.8, 2.6], [-0.5, -0.46], L(1.3), '')
-      bag.rod([0, 1, 0.8], [0, 6.2, 0.6], 0.09, 0.05, mast, 5)
+      bag.rod([0, 1, 0.8], [0, 6.2, 0.6], stout(0.09), 0.05, mast, 5)
       bag.rod([0, 1.9, 0.75], [0, 4.6, 3.4], 0.05, 0.04, mast)
       bag.rod([0, 6, 0.6], [0, 1.9, 4.3], 0.02, 0.02, IRON, 3)
       bag.rod([0, 6, 0.6], [0, 1.4, -4.2], 0.02, 0.02, IRON, 3)
-      bag.blob([0, 6.3, 0.6], [0.14, 0.14, 0.14], L(3), undefined, 0, 0)
+      if (near) bag.blob([0, 6.3, 0.6], [0.14, 0.14, 0.14], L(3), undefined, 0, 0)
       for (let i = 0; i < 3; i++) bag.box([-0.9 + i * 0.6, -0.4 + i * 0.6], [0.8, 1.2], [1.4, 1.9], P(['#7d95a8', '#c98a3c', '#a9604f'][i]), '')
       break
     case 'sail':
       hull(7.6, 2.3, 1.4, 0.5, '#efe4e2')
       bag.box([-0.62, 0.62], [0.6, 1.25], [-1.1, 1.5], P('#e0d2d2'))
-      bag.rod([0, 0.7, 0.7], [0, 9.8, 0.7], 0.08, 0.05, P('#d9ccd0'), 5)
+      bag.rod([0, 0.7, 0.7], [0, 9.8, 0.7], stout(0.08), 0.05, P('#d9ccd0'), 5)
       bag.rod([0, 1.7, 0.6], [0, 1.75, -3.2], 0.07, 0.06, P('#d9ccd0'))
       bag.rod([0, 1.86, 0.3], [0, 1.9, -3], 0.17, 0.11, P(hex), 5)
       bag.rod([0, 9.7, 0.7], [0, 1.1, 3.8], 0.02, 0.02, IRON, 3)
       bag.rod([0, 9.7, 0.7], [0, 1, -3.7], 0.02, 0.02, IRON, 3)
-      bag.blob([0, 9.95, 0.7], [0.1, 0.1, 0.1], L(3), undefined, 0, 0)
+      if (near) bag.blob([0, 9.95, 0.7], [0.1, 0.1, 0.1], L(3), undefined, 0, 0)
       break
     case 'barge':
       hull(13, 2.3, 1.3, 0.35, '#3a2d44')
@@ -78,8 +81,8 @@ export function boat(bag: Bag, kind: Boat['kind'], hex: string, id: number, bob 
       bag.box([-1.05, 1.05], [3.95, 4.7], [2.4, 2.44], L(1.4), '')
       bag.lathe(0, -0.4, [[0.55, 5.1], [0.5, 6.4]], P(hex), 8)
       bag.lathe(0, -0.4, [[0.53, 6.4], [0.5, 6.9], [0, 6.9]], P('#3a2d44'), 8)
-      bag.rod([0, 5.1, 1.8], [0, 8.4, 1.8], 0.07, 0.04, mast, 5)
-      bag.blob([0, 8.5, 1.8], [0.16, 0.16, 0.16], L(3), undefined, 0, 0)
+      bag.rod([0, 5.1, 1.8], [0, 8.4, 1.8], stout(0.07), 0.04, mast, 5)
+      if (near) bag.blob([0, 8.5, 1.8], [0.16, 0.16, 0.16], L(3), undefined, 0, 0)
       break
   }
 }
