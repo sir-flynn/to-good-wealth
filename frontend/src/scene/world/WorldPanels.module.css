@@ -48,7 +48,26 @@
   position: fixed;
   bottom: calc(24px + var(--safe-bottom));
   left: 50%;
+  background: var(--dusk);
   translate: -50% 0;
+}
+
+/* Where the turn and the money take the bottom of the screen, it stands in the corner of the picture that they leave. */
+@media (orientation: portrait), (max-width: 1279px) and (min-height: 501px) {
+  .where {
+    top: calc(116px + var(--safe-top));
+    bottom: auto;
+    left: calc(12px + var(--safe-left));
+    translate: none;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .where {
+    bottom: calc(12px + var(--safe-bottom));
+    left: calc(12px + var(--safe-left));
+    translate: none;
+  }
 }
 
 .away {
