@@ -113,7 +113,7 @@ func TestTheJudgeKnowsCareFromLuck(t *testing.T) {
 						if r.Score != nil {
 							s.all, s.luck = append(s.all, float64(*r.Score)), append(s.luck, luck)
 							s.points = append(s.points, float64(p.score(g).Total))
-						} else if r.Judged >= 8 {
+						} else if r.Judged >= enoughChoices-2 {
 							s.fewer = append(s.fewer, scoreOf(r))
 						}
 						for _, k := range r.Kinds {
@@ -144,7 +144,7 @@ func TestTheJudgeKnowsCareFromLuck(t *testing.T) {
 		means[w.name], chances[w.name] = mean, s.all
 		won, _ := goTogether(s.all, s.points)
 		few, fewSpread := meanAndSpread(s.fewer)
-		t.Logf("%-12s with 8 or 9 choices %.1f, spread %.1f, over %d games; together with the points in the game %.3f; ten games against ten differ by 10 one time in %.0f by chance", w.name, few, fewSpread, len(s.fewer), won, 1/max(1e-6, betterByChance(sd, 10, 10)))
+		t.Logf("%-12s one or two choices short of a score %.1f, spread %.1f, over %d games; together with the points in the game %.3f; ten games against ten differ by 10 one time in %.0f by chance", w.name, few, fewSpread, len(s.fewer), won, 1/max(1e-6, betterByChance(sd, 10, 10)))
 		slices.Sort(s.judged)
 		t.Logf("%-12s score %.1f, spread %.1f, over %d of %d games; judged: median %d, p10 %d; luck spread %.1f paydays, together with the score %.3f, slope %.2f", w.name, mean, sd, len(s.all), s.games, s.judged[len(s.judged)/2], s.judged[len(s.judged)/10], lucky, r, slope)
 		for _, k := range choiceKinds {

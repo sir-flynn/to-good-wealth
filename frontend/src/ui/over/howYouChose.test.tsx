@@ -35,7 +35,7 @@ it('says how well somebody chose, with the best, the worst, the clues and the lu
 
 it('gives no score for too few choices, and offers nothing to show', () => {
   const said = page(tooFewExample)
-  expect(said).toContain('Too few to score. 3 choices counted, and it takes 10.')
+  expect(said).toContain('Too few to score. 3 choices counted, and it takes 8.')
   expect(said).toContain('Your best choices')
   expect(said).not.toMatch(/Worst|Show my score|out of 100/)
   expect(page({ ...tooFewExample, judged: 0, best: [] })).toContain('No choices counted')
