@@ -59,8 +59,15 @@ async function grow(person) {
   await look(person, 'the balance sheet')
   await sheetOf(person).getByRole('button', { name: /^(Grow it|Do it up)/ }).first().tap()
   await look(person, 'what can be done with it')
-  await sheetOf(person).getByRole('listitem').getByRole('button').and(person.page.locator(':not([aria-disabled])')).first().tap()
-  await until(() => me(person).holdings.some(({ stage, works }) => stage || works), 'something to grow')
+  const way = sheetOf(person).getByRole('listitem').getByRole('button').and(person.page.locator(':not([aria-disabled])')).first()
+  let presses = 0
+  await until(async () => {
+    if (me(person).holdings.some(({ stage, works }) => stage || works)) return true
+    presses++
+    await way.tap({ timeout: PRESS_PATIENCE }).catch(() => {}) // a sheet that has only just opened ignores a press, in case it was meant for what was there before
+    await person.page.waitForTimeout(500)
+  }, 'something to grow')
+  if (presses > 1) console.log(`It took ${presses} presses to have something grown`)
   await closeSheet(person)
 }
 
