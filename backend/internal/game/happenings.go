@@ -19,7 +19,7 @@ const (
 	saysGrown         = "grown"          // Amount is what it cost
 	saysFloated       = "floated"        // Amount is what it raised
 	saysClosed        = "closed"         //
-	saysStakeBought   = "stake-bought"   // Space, Amount
+	saysStakeBought   = "stake-bought"   // PlaceID, Space, Amount
 	saysStayed        = "stayed"         // OtherID is the owner, or nobody in a hotel of one's own; Space, Amount
 	saysSold          = "sold"           // Amount; Result is buyer, quick or freshStart
 	saysHarmed        = "harmed"         // OtherID lost Amount; Result is the kind of grounds. The holding and its plot are theirs
@@ -59,11 +59,14 @@ const (
 	saysQuarterTaken  = "quarter-taken"  // Ref is the quarter, OtherID whoever ran it until now
 	saysPartBought    = "part-bought"    // Ref is the landmark, Amount the price
 	saysLandmarkDone  = "landmark-done"  // Ref; by whoever paid for the last part
+	saysWentOut       = "went-out"       // PlaceID, for this and the next two, and never why
+	saysMovedIn       = "moved-in"       //
+	saysMovedOut      = "moved-out"      //
 	saysCameHome      = "came-home"      // or is counted as living here after all; Amount is the tax they owe for it
 )
 
 const (
-	maxHappenings = 20
+	maxHappenings = 30
 
 	shotAll  = 1 // everybody goes to look
 	shotFree = 2 // only if the camera is free
@@ -77,6 +80,7 @@ var shots = map[string]int{
 	saysDreamReserved: shotAll, saysDreamBought: shotAll, saysCasinoArrived: shotAll, saysLastDay: shotAll,
 	saysFlagWalks: shotNone, saysCarried: shotNone, saysStayed: shotNone, saysNameChanged: shotNone, saysSharesEnded: shotNone,
 	saysQuarterTaken: shotNone, saysPartBought: shotNone, saysLandmarkDone: shotNone,
+	saysWentOut: shotNone, saysMovedIn: shotNone, saysMovedOut: shotNone,
 	saysRowOpened: shotNone, saysRowSigned: shotNone, saysRowPassed: shotNone,
 }
 
@@ -122,6 +126,11 @@ func (g *Game) tell(h Happening) {
 func (g *Game) tellOf(p *Player, thing Holding, h Happening) {
 	h.PlayerID, h.HoldingID, h.Plot, h.Class = p.ID, thing.ID, thing.Plot, thing.Class
 	g.tell(h)
+}
+
+// tellPlace tells the board that a player has gone to a place, moved in or moved out. It says where, and never why.
+func (g *Game) tellPlace(kind string, p *Player, place Place) {
+	g.tell(Happening{Kind: kind, PlayerID: p.ID, PlaceID: place.ID})
 }
 
 // stands reports whether something a player owns has a building of its own.

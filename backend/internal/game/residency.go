@@ -95,6 +95,7 @@ func (g *Game) moveIn(p *Player, card *Card) {
 	p.stamp(placeStamp(card.Place))
 	p.refresh()
 	g.log(p.ID, fmt.Sprintf("%s moved into %s, at %s a month.", p.Name, r.Place.Name, pounds(r.Cost)))
+	g.tellPlace(saysMovedIn, p, r.Place)
 }
 
 // hotelBill is what the hotel adds to a player's monthly expenses. The first month was paid on arrival.
@@ -124,6 +125,7 @@ func (g *Game) monthInHotel(p *Player) {
 			month = StayMonth{Text: pick(g, c.Stamped), Stamp: place.Name}
 			p.stamp(placeStamp(&place))
 			g.log(p.ID, fmt.Sprintf("%s was taken to %s by another guest at %s.", p.Name, place.Name, r.Place.Name))
+			g.tellPlace(saysWentOut, p, place)
 		}
 	}
 	r.Months = append(r.Months, month)
@@ -154,4 +156,5 @@ func (g *Game) endStay(p *Player, why string) {
 	p.Residency, p.PastStay = nil, &past
 	p.refresh()
 	g.log(p.ID, fmt.Sprintf("%s checked out of %s after spending %s.", p.Name, past.Place.Name, pounds(past.Spent)))
+	g.tellPlace(saysMovedOut, p, past.Place)
 }

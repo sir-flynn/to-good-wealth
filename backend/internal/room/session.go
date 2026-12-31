@@ -148,8 +148,17 @@ func (s *Session) RemovePlayer(id string) error {
 	})
 }
 
+// start begins a game, with towns of its own.
+func (r *Room) start(by string) error {
+	if err := r.game.Start(by); err != nil {
+		return fromEngine(err)
+	}
+	r.game.SetTownSeed(newTownSeed())
+	return nil
+}
+
 func (s *Session) Start() error {
-	return s.change(func() error { return fromEngine(s.room.game.Start(s.playerID)) })
+	return s.change(func() error { return s.room.start(s.playerID) })
 }
 
 // StartWithout takes out everybody who is not ready and starts, all at once, so that nobody can hold up a table by coming back. The host
@@ -170,7 +179,7 @@ func (s *Session) StartWithout(ids []string) error {
 				return err
 			}
 		}
-		return fromEngine(s.room.game.Start(s.playerID))
+		return s.room.start(s.playerID)
 	})
 }
 

@@ -45,7 +45,7 @@ func (g *Game) buyStake(p *Player, card *Card) {
 	g.holdStake(p, p.Pos)
 	p.stamp(placeStamp(card.Place))
 	g.log(p.ID, fmt.Sprintf("%s bought a stake in %s.", p.Name, card.Title))
-	g.tell(Happening{Kind: saysStakeBought, PlayerID: p.ID, HoldingID: stakeID(p.Pos), Space: at(p.Pos), Amount: card.Cost})
+	g.tell(Happening{Kind: saysStakeBought, PlayerID: p.ID, HoldingID: stakeID(p.Pos), PlaceID: card.Place.ID, Space: at(p.Pos), Amount: card.Cost})
 }
 
 // holdStake makes a hotel one of the things a player owns. Its space keeps their name too, for the board.

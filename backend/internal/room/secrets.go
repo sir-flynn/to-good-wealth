@@ -4,6 +4,7 @@ import (
 	"crypto/rand"
 	"crypto/subtle"
 	"encoding/base64"
+	"math"
 	"math/big"
 	mathrand "math/rand/v2"
 
@@ -36,6 +37,15 @@ func newToken() string {
 
 func sameToken(a, b string) bool {
 	return subtle.ConstantTimeCompare([]byte(a), []byte(b)) == 1
+}
+
+// newTownSeed is never 0, which would mean that there is none. A page counts in numbers that hold 32 bits exactly.
+func newTownSeed() uint32 {
+	n, err := rand.Int(rand.Reader, big.NewInt(math.MaxUint32))
+	if err != nil {
+		panic(err) // crypto/rand never fails on supported platforms
+	}
+	return uint32(n.Uint64()) + 1
 }
 
 func newGameRand() *mathrand.Rand {

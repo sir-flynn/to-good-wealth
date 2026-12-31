@@ -1552,7 +1552,8 @@ type Happening struct {
 	HoldingID string `json:"holdingId,omitempty"` // which may have gone by now, so its plot and class come too
 	Plot      *int   `json:"plot,omitempty"`      // on the street of PlayerID
 	Class     string `json:"class,omitempty"`
-	Space     *int   `json:"space,omitempty"` // on the outer ring
+	Space     *int   `json:"space,omitempty"`   // on the outer ring
+	PlaceID   string `json:"placeId,omitempty"` // of somewhere they went, a hotel they moved in to or out of, or one they bought a stake in
 	Amount    int    `json:"amount,omitempty"`
 	Level     int    `json:"level,omitempty"`
 	Result    string `json:"result,omitempty"`
@@ -1604,6 +1605,10 @@ type State struct {
 	Landmarks []Landmark `json:"landmarks,omitempty"` // all four, in the order they come up for sale
 
 	Row *Row `json:"row,omitempty"` // the contract that is open, or the trouble that came of it
+
+	// What everybody's towns are drawn from, so that every page draws the same ones. It is new for each game, comes from the room and never
+	// from the dice, and nothing in the rules looks at it. Missing in the lobby.
+	TownSeed uint32 `json:"townSeed,omitempty"`
 
 	Happenings []Happening `json:"happenings"` // the last few, newest last
 	Suits      []Suit      `json:"suits"`      // those open, and the last few that were

@@ -1243,6 +1243,7 @@ export type HappeningKind =
   | 'came-back' | 'flag-walks' | 'last-lap' | 'last-round' | 'last-day'
   | 'tax-letter' | 'tax-late' | 'tax-paid' | 'tax-named' | 'vat-registered'
   | 'moved-abroad' | 'came-home'
+  | 'went-out' | 'moved-in' | 'moved-out' // to, into or out of a place, and never why
   | 'quarter-taken' | 'part-bought' | 'landmark-done'
   | 'row-opened' | 'row-signed' | 'row-papers' | 'row-came' | 'row-passed'
 
@@ -1259,6 +1260,7 @@ export interface Happening {
   plot?: number // on the street of playerId, from 0
   class?: string
   space?: number // on the outer ring
+  placeId?: string // of somewhere they went, a hotel they moved in to or out of, or one they bought a stake in
   amount?: number
   level?: number
   result?: string
@@ -1296,7 +1298,8 @@ export interface GameState {
   landmarks?: Landmark[] // all four, in the order they come up for sale
   row?: Row | null // the contract that is open to everybody in The Good Life, or the trouble that came of it. Gone a round after it is over
   world?: World | null // null until the first round after a dream has been bought
-  happenings?: Happening[] // newest last, capped at 20. The store's `happened` has those that are new to this page
+  townSeed?: number // a whole number of 32 bits that everybody's towns are drawn from, new for each game. Missing in the lobby
+  happenings?: Happening[] // newest last, capped at 30. The store's `happened` has those that are new to this page
   suits?: Suit[] // those open, and the last few that were
   tickers?: { class: string; name: string; price: number }[] // today's prices of the companies whose shares come on cards
   house?: number // what the casino has made tonight, from everybody together
