@@ -150,14 +150,20 @@ export function hat(bag: Bag, x: number, y: number, z: number, big: number, band
     bag.lathe(0, 0, [[0.65, 0.38], [0.7, 1.05], [0.6, 1.16], [0, 1.1]], plain('#4a3a5f'), 18)
   }, big)
 }
-/** Clean sheeting, for a wall that is being seen to. */
+/** A wall that is being seen to: walkways up its side, and clean sheets between them, rolled to different heights so that its windows still look out. */
 export function sheeting(bag: Bag, body: Body, colour: string) {
-  const z = body.front - 0.2
-  const x = body.x + body.wide / 2 + 0.55
-  const by = ink(K.cloth, '#e6dfe8', 1.6, 0.05)
-  bag.quad([x, 0.4, z], [x, 0.4, z - body.deep + 0.5], [x, body.eaves - 0.2, z - body.deep + 0.5], [x, body.eaves - 0.2, z], by, [[0, 0], [1, 0], [1, 1], [0, 1]])
-  bag.quad([x - 0.5, 0.4, z + 0.3], [x, 0.4, z + 0.02], [x, body.eaves - 0.2, z + 0.02], [x - 0.5, body.eaves - 0.2, z + 0.3], by)
-  bag.box([x - 0.55, x + 0.05], [body.eaves - 0.24, body.eaves - 0.1], [z - body.deep + 0.4, z + 0.32], plain(colour), '')
+  const [x, z] = [body.x + body.wide / 2 + 0.55, body.front - 0.3]
+  const [long, top] = [body.deep - 0.6, body.eaves - 0.2]
+  const strips = 4
+  for (let n = 0; n <= strips; n++) bag.rod([x + 0.06, 0, z - (long * n) / strips], [x + 0.06, top + 0.7, z - (long * n) / strips], 0.06, 0.06, plain('#8a7f92'))
+  for (let y = 2.9; y < top; y += 2.9) bag.box([x - 0.5, x + 0.1], [y - 0.1, y], [z - long, z], ink(K.boards, '#a58478', 0.3), '')
+  for (let n = 0; n < strips; n += 2) {
+    const [a, b] = [z - (long * (n + 0.08)) / strips, z - (long * (n + 0.92)) / strips]
+    const low = n ? top * 0.42 : top * 0.18
+    bag.quad([x, low, a], [x, low, b], [x, top, b], [x, top, a], ink(K.cloth, '#dfd3df', 0.55, 0.05), [[0, 0], [a - b, 0], [a - b, 1], [0, 1]])
+    bag.rod([x, low, a], [x, low, b], 0.14, 0.14, plain('#efe4e2'), 6)
+  }
+  bag.box([x - 0.05, x + 0.05], [top, top + 0.35], [z - long, z], plain(colour), '')
 }
 export function pots(bag: Bag, r: Dice, x0: number, x1: number, z: number, count: number, y = 0) {
   for (let i = 0; i < count; i++) {
