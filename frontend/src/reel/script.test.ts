@@ -58,8 +58,8 @@ it('quotes only figures that are true of the board at that moment', () => {
   expect(Math.max(...asked.state.card!.publicity!.costs!)).toBeLessThanOrEqual(you(asked.state).cash) // a choice, not a penalty
   expect(said('Then nobody').state.world).toMatchObject({ id: 'cards', phase: 'on' })
   expect(said('First to 75').state).toMatchObject({ closing: null, race: { flag: 75 } })
-  const won = said('75 points')
-  expect(won.state.scores!.map(({ total }) => total)).toEqual([75, 65])
+  const won = said('80 points')
+  expect(won.state.scores!.map(({ total }) => total)).toEqual([80, 70])
   expect(won.state.winnerId).toBe(YOU)
 })
 
