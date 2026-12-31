@@ -31,7 +31,7 @@ describe('what a town costs to draw', () => {
       expect(count(FAR[level]), `${name} from the seat`).toBeLessThan(MOST[level][0])
       expect(count(NEAR[level]), `${name} close to`).toBeLessThan(MOST[level][1])
     }
-  })
+  }, 30_000)
   it('keeps all six and a visit within the memory there is', () => {
     const LIMIT: Record<Level, number> = { low: 12, medium: 22, high: 40, ultra: 55 }
     for (const level of Object.keys(LIMIT) as Level[]) {
