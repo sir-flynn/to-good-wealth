@@ -36,12 +36,13 @@ function watch(quality) {
   document.addEventListener('securitypolicyviolation', ({ violatedDirective, blockedURI }) => window.broken.push(`${violatedDirective}: ${blockedURI}`))
   window.pictures = []
   let last = 0
-  const next = (now) => {
+  const fence = card.fenceSync // made once for each picture of a journey, so that they do not pile up: see src/scene/pace/backlog.ts
+  card.fenceSync = function (...how) {
+    const now = performance.now()
     if (last) window.pictures.push(now - last)
     last = now
-    requestAnimationFrame(next)
+    return fence.apply(this, how)
   }
-  requestAnimationFrame(next)
 }
 
 const button = (tab, name) => tab.getByRole('button', { name })
