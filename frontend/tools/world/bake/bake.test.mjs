@@ -11,6 +11,7 @@ import { pictureYear } from './levels.mjs'
 import { HOSTS, bringLarge, get } from './net.mjs'
 import { heightOf, offered, sortOut, trimmed } from './osm.mjs'
 import { crownsIn, gridLines, groundAbout, inside, makeSite } from './site.mjs'
+import { surveysIn } from './tiles.mjs'
 import { APPROVED } from '../sources.mjs'
 import { open } from '../../../src/world/maps/pack.ts'
 
@@ -80,6 +81,13 @@ it('asks only listed servers, over HTTPS, and gives up on what is too large or n
   expect(await get('https://s3.amazonaws.com/x', { ask: gone, missing: true })).toBe(null)
   const elsewhere = async () => new Response('', { status: 302, headers: { location: 'https://s3.amazonaws.com/x' } })
   await expect(bringLarge('https://download.geofabrik.de/x', 'nowhere', { ask: elsewhere, most: 9 })).rejects.toThrow('may ask')
+})
+
+it('credits each survey that the heights came from, and stops at one nobody has read the terms of', () => {
+  const credits = surveysIn('etopo1/a.tif, srtm/b.tif,gmted/c.tif, nrcan_cdem/d.tif')
+  expect(credits).toEqual(['heights-etopo1', 'heights-usgs', 'heights-canada'])
+  for (const id of credits) expect(APPROVED[id].wording).toBeTruthy()
+  expect(() => surveysIn('data.gv.at/austria.tif')).toThrow('whose terms nobody has read')
 })
 
 it('tells no server whose work this is', async () => {

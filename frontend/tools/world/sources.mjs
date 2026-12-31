@@ -54,6 +54,10 @@ export const APPROVED = {
     title: 'Terrain Tiles, from the Environment Agency', licence: 'Open Government Licence 3.0', terms: 'https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/',
     address: 'https://registry.opendata.aws/terrain-tiles/', wording: 'Heights: Terrain Tiles by Mapzen, changed. © Environment Agency copyright and/or database right 2015. All rights reserved',
   },
+  'heights-canada': {
+    title: 'Terrain Tiles, from Natural Resources Canada', licence: 'Open Government Licence - Canada', terms: 'https://open.canada.ca/en/open-government-licence-canada',
+    address: 'https://registry.opendata.aws/terrain-tiles/', wording: 'Heights: Terrain Tiles by Mapzen, changed. Contains information licensed under the Open Government Licence - Canada',
+  },
   worldcover: {
     title: 'ESA WorldCover 2021, 10 m', ...CC_BY, address: 'https://esa-worldcover.org',
     wording: '© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, CC BY 4.0, changed',

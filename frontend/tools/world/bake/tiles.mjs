@@ -30,7 +30,7 @@ export const TILES = {
 }
 
 /** Whose survey each height came from, by what the makers of the tiles call it. A new one stops the baker until its terms are read. */
-const SURVEYS = [[/^etopo1\//, 'heights-etopo1'], [/^gmted\//, 'heights-usgs'], [/^srtm\//, 'heights-usgs'], [/^(ned|3dep)/, 'heights-usgs'], [/^eudem\//, 'heights-eudem'], [/^uk_lidar\//, 'heights-england']]
+const SURVEYS = [[/^etopo1\//, 'heights-etopo1'], [/^gmted\//, 'heights-usgs'], [/^srtm\//, 'heights-usgs'], [/^(ned|3dep)/, 'heights-usgs'], [/^eudem\//, 'heights-eudem'], [/^uk_lidar\//, 'heights-england'], [/^nrcan_cdem\//, 'heights-canada']]
 export function surveysIn(told) {
   return [...new Set(told.split(',').map((name) => name.trim()).filter(Boolean).map((name) => SURVEYS.find(([fits]) => fits.test(name))?.[1] ?? fail(name)))]
 }
