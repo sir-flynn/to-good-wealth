@@ -10,6 +10,7 @@ import { LANDMARK, tileOf, type Vec3 } from '../layout'
 import { live } from '../pieces/live'
 import { turnTowards } from '../pieces/travel'
 import { useBoard } from '../store'
+import { director } from './director'
 import { Dolly } from './Dolly'
 import { closeView, cramped, defaultView, frame, viewOf } from './framing'
 import { insetsFor, type Screen } from './insets'
@@ -54,6 +55,8 @@ export function CameraRig({ screen }: { screen: Screen }) {
     return { view, framing: frame(view, width, height, insets), close }
   }, [width, height, layout, screen, viewing, covered, active, giving, shot])
   const fitted = useRef(framing.distance)
+
+  useEffect(() => () => director.setHand(false), []) // a canvas that goes takes the hand on it too
 
   // a new subject is worth letting go of the player's own angle for, and is followed all the way there
   useEffect(() => { Object.assign(hand.current, { taken: false, homing: true }) }, [screen, viewing, recentred, shot])
@@ -131,8 +134,14 @@ export function CameraRig({ screen }: { screen: Screen }) {
       minDistance={shot ? 0 : framing.distance * NEAREST}
       maxDistance={shot ? Infinity : framing.distance * FURTHEST}
       touches={{ ONE: TOUCH.ROTATE, TWO: TOUCH.DOLLY_PAN }}
-      onStart={() => { Object.assign(hand.current, { holding: true, taken: true, homing: false }) }}
-      onEnd={() => { Object.assign(hand.current, { holding: false, releasedAt: performance.now() }) }}
+      onStart={() => {
+        Object.assign(hand.current, { holding: true, taken: true, homing: false })
+        director.setHand(true)
+      }}
+      onEnd={() => {
+        Object.assign(hand.current, { holding: false, releasedAt: performance.now() })
+        director.setHand(false)
+      }}
     />
   )
 }

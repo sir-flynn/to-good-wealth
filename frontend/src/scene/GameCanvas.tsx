@@ -13,7 +13,6 @@ import { FOV } from './camera/framing'
 import type { Screen } from './camera/insets'
 import { Celebrations } from './celebrations/Celebrations'
 import { Dice } from './dice/Dice'
-import { Effects } from './effects/Effects'
 import styles from './GameCanvas.module.css'
 import { LabelLayer } from './labels/LabelLayer'
 import { LevelGate } from './LevelGate'
@@ -21,6 +20,7 @@ import { Pace } from './pace/Pace'
 import { Pieces } from './pieces/Pieces'
 import { ShaderWarmth } from './ShaderWarmth'
 import { shadowType } from './shadowType'
+import { Painter } from './stage/Painter'
 import { useBoard } from './store'
 
 const GL = {
@@ -58,12 +58,12 @@ export function GameCanvas({ screen }: { screen: Screen }) {
         camera={CAMERA}
       >
         <CameraRig screen={screen} />
+        <Painter />
         <Suspense fallback={null}>
           <Environment />
           <Board playing={playing} />
           {playing && <Fragment key={jumps}><Pieces /><Dice /></Fragment>}
           <Celebrations screen={screen} />
-          <Effects />
           <ShaderWarmth onHold={hold} />
         </Suspense>
         <Pace held={held} />

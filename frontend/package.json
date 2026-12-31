@@ -9,6 +9,7 @@
     "test": "vitest run",
     "preview": "vite preview",
     "smoke": "node tools/smoke.mjs",
+    "stage": "node tools/stage.mjs",
     "budget": "node tools/budget.mjs",
     "measure": "node tools/measure.mjs",
     "towns:engines": "node tools/towns/engines.mjs",

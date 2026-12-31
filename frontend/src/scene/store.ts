@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import type { DreamId, Ring } from '../net/protocol'
 import { useGame } from '../net/store'
+import { director } from './camera/director'
 import type { Shot } from './camera/shot'
 import { look, seatsIn, type Viewing } from './seats'
 import type { Spot } from './spaces'
@@ -33,7 +34,9 @@ export const useBoard = create<BoardState>()(() => ({
 
 /** A player's dice or piece have set off. The camera leaves whichever dream it was looking at, to follow. */
 export function departed(playerId: string) {
-  useBoard.setState(s => (s.moving.includes(playerId) ? s : { moving: [...s.moving, playerId], viewing: null }))
+  if (useBoard.getState().moving.includes(playerId)) return
+  useBoard.setState(s => ({ moving: [...s.moving, playerId], viewing: null }))
+  director.leave('dream')
 }
 
 /** Dice were thrown for a piece that does not travel. A dream's own card keeps the camera; anything else gives it back. */
@@ -58,14 +61,33 @@ export function removed(playerId: string) {
   })
 }
 
-export const recentre = () => useBoard.setState(s => ({ recentred: s.recentred + 1, viewing: null }))
+export function recentre() {
+  useBoard.setState(s => ({ recentred: s.recentred + 1, viewing: null }))
+  director.leave('dream', 'town')
+}
 
 /** Looks closely at a dream where it stands, or at the whole board again. A dream that is only being tried out is not settled. */
 export function view(dreamId: DreamId | null, settled = true) {
-  useBoard.setState(({ viewing }) => ({
-    viewing: dreamId === null ? null : look(seatsIn(useGame.getState().state), viewing, dreamId, settled),
-  }))
+  if (dreamId === null) {
+    useBoard.setState({ viewing: null })
+    director.leave('dream')
+    return
+  }
+  const { viewing } = useBoard.getState()
+  director.ask({ kind: 'dream', ...look(seatsIn(useGame.getState().state), viewing, dreamId, settled) }, 'asked')
 }
+
+/** `viewing` is what the director says it is. The same dream on the same plot stays the same object, so that nothing is drawn afresh for it. */
+director.watch(visit => {
+  const seen = visit?.subject.kind === 'dream' ? visit.subject : null
+  useBoard.setState(({ viewing }) => {
+    if (viewing?.dreamId === seen?.dreamId && viewing?.plot === seen?.plot) return {}
+    return { viewing: seen && { dreamId: seen.dreamId, plot: seen.plot } }
+  })
+})
+useBoard.subscribe(({ shot }, before) => {
+  if (!shot !== !before.shot) director.setReel(shot !== null)
+})
 
 const same = (a: Spot | null, b: Spot | null) => a?.ring === b?.ring && a?.pos === b?.pos
 

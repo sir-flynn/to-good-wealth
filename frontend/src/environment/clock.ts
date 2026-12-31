@@ -18,6 +18,8 @@ export interface EnvironmentMoment {
 export const DAY_MS = 90_000
 /** The signature moment from the approved picture, half an hour after sunset. */
 export const DUSK_T = 0.64
+/** A light breeze, for a sky without weather. */
+export const CLEAR_WIND = 0.16
 
 const DAY_FROM = 0.16
 const DUSK_FROM = 0.42
@@ -51,6 +53,20 @@ function sunDirection(t: number): Direction {
 export function dayAt(t: number): Pick<EnvironmentMoment, 't' | 'phase' | 'sunDir' | 'lamps'> {
   const lamps = t < 0.5 ? 1 - smoothstep(0.05, 0.14, t) : smoothstep(0.5, 0.59, t)
   return { t, phase: phaseAt(t), sunDir: sunDirection(t), lamps }
+}
+
+/** The same moment with its sky a share of the way, 0 to 1, to clear dusk. The day passes through the hours between, and the weather fades. */
+export function towardsDusk(moment: EnvironmentMoment, share: number): EnvironmentMoment {
+  if (share <= 0) return moment
+  const dusk = dayAt(DUSK_T)
+  if (share >= 1) return { ...dusk, weather: 'clear', intensity: 1, wind: CLEAR_WIND }
+  return {
+    ...dayAt(lerp(moment.t, DUSK_T, share)),
+    lamps: lerp(moment.lamps, dusk.lamps, share),
+    weather: moment.weather,
+    intensity: moment.intensity * (1 - share),
+    wind: lerp(moment.wind, CLEAR_WIND, share),
+  }
 }
 
 export const timeOfDay = (nowMs: number, seed: string) => fract(nowMs / DAY_MS + hash01(`${seed}/day`))
