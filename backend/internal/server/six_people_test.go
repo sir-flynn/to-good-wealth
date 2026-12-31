@@ -7,7 +7,6 @@ import (
 	"math"
 	"slices"
 	"testing"
-	"time"
 
 	"github.com/sir-flynn/to-good-wealth/backend/internal/game"
 	"github.com/sir-flynn/to-good-wealth/backend/internal/room"
@@ -132,6 +131,8 @@ func (tb *table) dropAndReturn(s *seat, replacement *testClient) *game.State {
 // Six people play from the lobby to a win. Each of them loses the connection once and comes back to the same seat.
 func TestSixPeoplePlayAWholeGame(t *testing.T) {
 	const people, turnsBetweenDrops = 6, 5
+	// People may play as badly as they like: after 65 rounds without a dream the countdown starts by itself, and six people then have 8 more.
+	const lastTurn = people * (65 + 8)
 	t.Parallel()
 	limits := DefaultLimits()
 	limits.MessageBurst, limits.AddressBurst = math.MaxInt32, math.MaxInt32
@@ -153,8 +154,8 @@ func TestSixPeoplePlayAWholeGame(t *testing.T) {
 	tb.seats[0].send(map[string]any{"type": "start"})
 	state := tb.everyoneSees(tb.seats)
 	dropped := 0
-	for giveUp := time.Now().Add(2 * time.Minute); state.Phase != "over"; state = tb.play(state) {
-		if time.Now().After(giveUp) {
+	for ; state.Phase != "over"; state = tb.play(state) { // however slow the machine is
+		if state.TurnNo > lastTurn {
 			t.Fatalf("no winner by turn %d", state.TurnNo)
 		}
 		if dropped < people && state.TurnNo > (dropped+1)*turnsBetweenDrops {
