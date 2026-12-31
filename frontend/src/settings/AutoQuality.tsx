@@ -1,6 +1,6 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
-import { measured } from '../scene/pace/FrameTimes'
+import { measured, whenJudgedAgain } from '../scene/pace/FrameTimes'
 import { Governor } from './governor'
 import { autoHighest, setAutoLevel, useSettings } from './store'
 
@@ -15,9 +15,13 @@ function Measure() {
 
   useEffect(() => {
     governor.current = new Governor(useSettings.getState().activeQuality, autoHighest)
-    const onVisibility = () => governor.current?.pause()
-    document.addEventListener('visibilitychange', onVisibility)
-    return () => document.removeEventListener('visibilitychange', onVisibility)
+    const pause = () => governor.current?.pause()
+    const stop = whenJudgedAgain(pause)
+    document.addEventListener('visibilitychange', pause)
+    return () => {
+      stop()
+      document.removeEventListener('visibilitychange', pause)
+    }
   }, [])
 
   useFrame(() => {

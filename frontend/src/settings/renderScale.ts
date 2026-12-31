@@ -15,6 +15,11 @@ export class RenderScale {
     return SCALES[this.step]
   }
 
+  /** Forget the half-measured window, and settle again first. */
+  pause() {
+    this.waited = this.spent = this.frames = 0
+  }
+
   /** Feed one frame; true when the scale has just changed. */
   frame(deltaMs: number): boolean {
     if (deltaMs <= 0 || deltaMs > STALL_MS || this.step === SCALES.length - 1) return false
