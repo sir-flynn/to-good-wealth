@@ -39,6 +39,13 @@ said() { grep -q -- "$1" "$work/output" || { cat "$work/output"; false; }; }
 address() { docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$game"; }
 get() { curl --silent --max-time 5 -H "X-Origin-Key: $KEY" "http://$(address):8080$1"; }
 status() { curl --silent --output /dev/null --max-time 5 --write-out '%{http_code}' "http://$(address):8080$1"; }
+# kept_inside PORT is true if the program there answers the machine itself and refuses everybody else. 7 is curl's word for refused.
+kept_inside() {
+  local result=0
+  on curl --fail --silent --output /dev/null --max-time 5 "http://127.0.0.1:$1/healthz" || return
+  curl --silent --output /dev/null --max-time 5 "http://$(address):$1/healthz" || result=$?
+  [ "$result" = 7 ]
+}
 serving() { [ "$(get /)" = "$(cat "$work/bundle-$1/page/index.html")" ]; }
 pointer_is() { [ "$(on cat /fake/bucket/current)" = "$(commit_of "$1")" ]; }
 signalled() { docker exec "$1" grep -q -- "--exit-code $2" /fake/signals.log 2>/dev/null; }
@@ -141,6 +148,8 @@ check 'the update asks for the newest system version' on grep -q -- '--releaseve
 check 'the game serves the first page' serving a
 check 'the pointer was left alone' pointer_is a
 check 'without the key it answers 403' test "$(status /)" = 403
+check 'the front desk can be reached from outside' not kept_inside 8080
+check 'the game server behind it cannot' kept_inside 8081
 check 'the log agent runs with our settings' on systemctl is-active --quiet amazon-cloudwatch-agent
 check 'the heartbeat reports the public site' within 70 log_has '"msg":"heartbeat","ok":true,"status":200'
 
@@ -234,6 +243,7 @@ check 'the player noticed nothing' undisturbed one
 check 'the older server knows where to send its tables' on grep -q 'newer release has taken over' /var/log/tgw/game-a.log
 start_player two
 check 'a new room opens on the new release' in_slot two b
+check 'nor can the second game server be reached from outside' kept_inside 8082
 start_player friend "$(room_of one)"
 check 'a friend can still join the older one' test "$(room_of friend)" = "$(room_of one)"
 check 'and gets its page' test "$(get "/play/$(room_of one)")" = "$(cat "$work/bundle-b/page/index.html")"
