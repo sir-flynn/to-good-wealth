@@ -42,10 +42,46 @@ async function pictures({ page }, name, again) {
   await page.setViewportSize(usual)
 }
 
+/**
+ * A clock for the page that, once started, goes on by a sixtieth of a second with each refresh of the screen, however long a picture took to
+ * draw. It says when the page was at the board again.
+ */
+function keepOwnClock() {
+  const [now, refresh] = [performance.now.bind(performance), requestAnimationFrame.bind(window)]
+  let [ahead, stoodAt, last, from, back] = [0, null, 0, 0, null]
+  performance.now = () => stoodAt ?? now() + ahead
+  window.requestAnimationFrame = (draw) => refresh((at) => {
+    if (stoodAt !== null && at !== last) {
+      last = at
+      stoodAt += 1000 / 60
+      if (!document.querySelector('aside[aria-label="Away from the board"]')) back ??= stoodAt
+    }
+    draw(performance.now())
+  })
+  // a picture left out because the processor is slow to draw would count as time gone by
+  const card = WebGL2RenderingContext.prototype
+  const ask = card.getSyncParameter
+  card.getSyncParameter = function (...what) { return stoodAt === null ? ask.apply(this, what) : this.SIGNALED }
+  window.ownClock = {
+    start() { [stoodAt, from, back] = [now() + ahead, now() + ahead, null] },
+    stop() {
+      ahead = stoodAt - now()
+      stoodAt = null
+      return back - from
+    },
+  }
+}
+
+/** The store of maps waits 5 seconds, 30 and 120 before it tries again, which nobody has time for here. */
+function hurryTries() {
+  const wait = window.setTimeout
+  window.setTimeout = (act, ms, ...rest) => wait(act, [5_000, 30_000, 120_000].includes(ms) ? 100 : ms, ...rest)
+}
+
 /** Somebody in a game with one bot. `change` may put something into each state that the server sends, as if it had happened. */
-async function sitDown(browser, url, { settings = {}, reducedMotion = 'no-preference', viewport = SMALL, clock = false } = {}) {
+async function sitDown(browser, url, { settings = {}, reducedMotion = 'no-preference', viewport = SMALL, prepare } = {}) {
   const context = await browser.newContext({ viewport, reducedMotion })
-  if (clock) await context.clock.install() // it runs as any clock does, until it is stopped
+  if (prepare) await context.addInitScript(prepare)
   await context.addInitScript((chosen) => localStorage.getItem('tgw-settings') ?? localStorage.setItem('tgw-settings', JSON.stringify({ state: { quality: 'low', muted: true, ...chosen }, version: 0 })), settings)
   const page = await context.newPage()
   page.setDefaultTimeout(PATIENCE)
@@ -116,19 +152,12 @@ const flying = ({ page }) => page.getByRole('status').filter({ hasText: /^Flying
 const home = (person) => away(person).waitFor({ state: 'detached', timeout: AWAY_PATIENCE })
 const somewhereToGo = (person) => until(() => person.page.evaluate(() => document.querySelector('button[data-way-in=door]') !== null), 'somewhere to go', AWAY_PATIENCE)
 
-/** How long the page takes to do something by its own clock, which stands still while a slow picture is drawn. */
-async function timed({ page }, act, isDone) {
-  const { clock } = page
-  await clock.pauseAt(await page.evaluate(() => Date.now() + 3000)) // well ahead, since a busy machine may be slow to stop it
-  const from = await page.evaluate(() => performance.now())
+/** How long coming home takes by the page's own clock, once `act` has called. */
+async function timeHome(person, act) {
+  await person.page.evaluate(() => window.ownClock.start())
   await act()
-  for (let step = 0; !(await isDone()); step++) {
-    assert(step < 100, 'It never came to an end')
-    await clock.runFor(50)
-  }
-  const took = await page.evaluate((start) => performance.now() - start, from)
-  await clock.resume()
-  return took
+  await home(person)
+  return person.page.evaluate(() => window.ownClock.stop())
 }
 
 const goOut = (person) => { person.change = (_, me) => { if (!me.stamps.some(({ placeId }) => placeId === PLACE.placeId)) me.stamps = [PLACE, ...me.stamps] } }
@@ -190,7 +219,7 @@ const PARTS = {
 
   /** Whatever the table wants of somebody brings them home, and so does Escape. The server is told nothing in all this. */
   async called(browser, url) {
-    const person = await sitDown(browser, url, { clock: true })
+    const person = await sitDown(browser, url, { prepare: keepOwnClock })
     const { page, sent, problems } = person
     await wantTheWorld(person)
     await somewhereToGo(person)
@@ -200,7 +229,7 @@ const PARTS = {
     const calls = {
       vote: (state) => { state.call = { byId: botIn(state).id, yes: [botIn(state).id], waiting: [person.id] } },
       turn: (state) => Object.assign(state, { phase: 'roll', turnId: person.id, turnNo: state.turnNo + 1 }),
-      clock: (state) => Object.assign(state, { phase: 'roll', turnId: person.id, deadline: Date.now() + 20_000 }), // the page's clock is never far from this one
+      clock: (state) => Object.assign(state, { phase: 'roll', turnId: person.id, deadline: Date.now() + 20_000 }),
       Escape: null,
     }
     const real = structuredClone(person.state)
@@ -212,7 +241,7 @@ const PARTS = {
       await flyThere(person)
       if (name === 'vote') await page.getByText(/Drag to look round/).waitFor({ timeout: AWAY_PATIENCE }) // the longest way home of all
       if (change) change(state)
-      const took = await timed(person, () => (change ? person.show(state) : page.keyboard.press(name)), async () => !(await away(person).count()))
+      const took = await timeHome(person, () => (change ? person.show(state) : page.keyboard.press(name)))
       tell(`home for: ${name}, in ${Math.round(took)} ms`)
       assert(took > LEAST_MS && took < MOST_MS, `It took ${Math.round(took)} ms to come home for: ${name}`)
       if (name !== 'vote') await page.getByRole('region', { name: /move$/ }).waitFor()
@@ -306,25 +335,20 @@ const PARTS = {
 
   /** Maps that cannot be had leave the board as it was, and a few words. */
   async failing(browser, url) {
-    const person = await sitDown(browser, url, { clock: true })
+    const person = await sitDown(browser, url, { prepare: hurryTries })
     const { page, problems } = person
     await wantTheWorld(person)
     await somewhereToGo(person)
     person.wait()
     await page.route('**/assets/world/**', (route) => route.abort())
+    const before = person.maps.length
     await button(person, 'Look round the world').focus()
     await page.keyboard.press('Enter')
     await button(person, 'Fly there').click()
-    await away(person).getByText(/^Finding/).waitFor()
-    // it tries again after 5 seconds, 30 and 120
-    for (const wait of [6, 31, 121]) {
-      const tries = person.maps.length
-      await page.clock.fastForward(wait * 1000)
-      await until(() => person.maps.length > tries, 'another try', PATIENCE)
-      await sleep(500)
-    }
     await page.getByText(/could not be reached just now/).waitFor()
     await pictures(person, 'failed')
+    const tries = person.maps.slice(before).filter((address, _, all) => address === all[0]).length
+    assert.equal(tries, 4, 'It did not try again')
     assert.equal(await away(person).count(), 0)
     await page.getByRole('region', { name: /move$/ }).waitFor()
     assert.deepEqual(problems.filter((problem) => !/could not be made|Failed to load resource/.test(problem)), [], 'The console')
