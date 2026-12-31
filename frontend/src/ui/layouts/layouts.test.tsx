@@ -1,8 +1,8 @@
 import type { FC } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it, vi } from 'vitest'
-import type { GameState } from '../../net/protocol'
-import { card, player, stamps, state } from '../logic/testState'
+import type { GameState, Row, World } from '../../net/protocol'
+import { card, player, race, score, stamps, state } from '../logic/testState'
 import { LandscapeLayout } from './LandscapeLayout'
 import { LaptopLayout } from './LaptopLayout'
 import { PortraitLayout } from './PortraitLayout'
@@ -40,6 +40,15 @@ for (const [name, Layout] of Object.entries({ LaptopLayout, PortraitLayout, Land
     expect(page({}, out)).toMatch(/[Ss]tock market/)
     expect(page({ turnId: 'me' }, out)).toMatch(/[Ss]tock market/)
     expect(page({ phase: 'card', card: theirs, waiting: ['bea'] }, out)).toContain('Stock market')
+  })
+  it(`${name}: keeps the race, the wide world and a contract abroad in view, with the race apart from what may give way to a long read`, () => {
+    const me = player()
+    const world: World = { id: 'cards', title: 'Nobody can pay', body: 'Nobody can pay for anything.', phase: 'on', left: 2, dreamOff: 0, lines: [] }
+    const row: Row = { id: 'row-1', story: 'permits', here: 'Quorrow', other: 'Perrimund', phase: 'papers', title: 'Quiet locks', body: '', left: 2, lines: [] }
+    const html = renderToStaticMarkup(<Layout state={state([me], { phase: 'roll', world, row, race: race(), scores: [score('me', 'Ada')] })} me={me} moving={false} open={() => {}} />)
+    expect(html).toContain('Quiet locks')
+    expect(html).toContain('Nobody can pay')
+    if (name !== 'LaptopLayout') expect(html).toMatch(/<div class="[^"]*abroad[^"]*"><button[^>]*><strong>Nobody can pay(?!.*The flag is at).*Quiet locks/)
   })
   it(`${name}: says why the cash last changed`, () => {
     const me = player({ cashMoves: [{ change: 900, why: 'Payday' }, { change: -4200, why: 'The boiler' }] })
