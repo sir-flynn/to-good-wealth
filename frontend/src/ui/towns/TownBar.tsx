@@ -18,7 +18,7 @@ export function TownBar({ players, myId }: { players: Player[]; myId: string }) 
       {whose && (
         <p role="status" className={styles.words}>
           <strong>{whose}</strong>
-          {asked && <span>{HAND}</span>}
+          {asked && layout !== 'landscape' && <span>{HAND}</span>}
         </p>
       )}
       {hint && <p role="status" className={styles.words}>Pinch or scroll to look closer. This is your town.</p>}
