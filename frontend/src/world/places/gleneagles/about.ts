@@ -11,6 +11,9 @@ const on = (u: number, v: number, y: number): [number, number, number] => {
 }
 
 export const about: About = {
+  name: 'Gleneagles', where: 'Perthshire, Scotland',
+  told: 'Modelled from photographs, maps and surveys. Not connected with or approved by the hotel.',
+  front: [62, 16, 6],
   door: DOOR, views: VIEWS, hand: HAND, turn: TURN, near: GARDENS, far: GOLF, paintingMiddle: [40, 90],
   middle: toMap(30, 70), shadowReach: 185,
   // under the canopy, and before the round room

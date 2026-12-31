@@ -5,6 +5,7 @@ import type { MapEntry } from '../maps/catalogue'
 import { pictureBytes } from '../maps/memory'
 import type { Site } from '../maps/site'
 import type { LoadedMap } from '../maps/upload'
+import type { Front } from '../planet/planet'
 import type { About, Hand } from './about'
 import { assemble } from './assemble'
 import type { PlaceDetail } from './detail'
@@ -30,6 +31,8 @@ const BYTES_AT_ONCE = 1_000_000
 /** The places that have been built, by the id of their site. */
 const places: Record<string, About> = { 'the-gleneagles-hotel': gleneagles }
 export const builtPlaces = Object.keys(places)
+/** What a player is told of a place before going there. */
+export const aboutPlace = (id: string) => places[id] as Pick<About, 'name' | 'where' | 'told'> | undefined
 
 export interface Wanted {
   id: string
@@ -61,6 +64,8 @@ export interface Place {
   /** Its sky alone, for a camera at its middle, to go behind the planet while the camera is still high. */
   readonly sky: Scene
   readonly exposure: number
+  /** Its lit windows as they are seen from far above. */
+  readonly front: Front
   readonly door: View
   readonly views: Record<string, View>
   readonly hand: Hand
@@ -185,7 +190,7 @@ export async function createPlace(gl: WebGLRenderer, { id, site, entries, maps, 
     let before: number | null = null
     let ground: Ground | null = null
     return {
-      scene, sky: lights.sky, door: about.door, views: about.views, hand: about.hand, halo: halo.halo, triangles: assembled.triangles,
+      scene, sky: lights.sky, front: about.front, door: about.door, views: about.views, hand: about.hand, halo: halo.halo, triangles: assembled.triangles,
       bytes: { shapes: assembled.bytes, pictures, shadows: detail.shadows ? pictureBytes(detail.shadows, detail.shadows, 'rgba', false) * 2 : 0 },
       get exposure() { return light.exposure },
       groundAt: (x, z) => (ground ??= about.groundOf(site))(x, z),

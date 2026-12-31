@@ -11,5 +11,5 @@ export const compact = (preset: Preset): Preset => ({
   shadows: preset.shadows && (preset.shadows > SHADOWS ? SHADOWS : preset.shadows),
 })
 
-/** The maps of the real world take four times less memory like this, at any level. */
-export const withLightMaps = (preset: Preset): Preset => ({ ...preset, maps: 'light' })
+/** The maps of the real world take four times less memory like this, at any level, and places far off are drawn as a phone can. */
+export const withLightMaps = (preset: Preset): Preset => ({ ...preset, maps: 'light', place: 'phone' })

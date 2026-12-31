@@ -22,6 +22,8 @@ import { ShaderWarmth } from './ShaderWarmth'
 import { shadowType } from './shadowType'
 import { Painter } from './stage/Painter'
 import { useBoard } from './store'
+import { useAway } from './world/away'
+import { World } from './world/World'
 
 const GL = {
   // Every level above Low smooths its own finishing passes, so only a device that starts there needs the screen's own.
@@ -39,6 +41,7 @@ export function GameCanvas({ screen }: { screen: Screen }) {
   const ratio = useCanvasRatio(quality)
   const renderScale = useSettings(s => s.renderScale)
   const held = useRef(true)
+  const away = useAway(s => s.place !== null)
   const jumps = useBoard(s => s.jumps)
 
   const hold = useCallback((holding: boolean) => {
@@ -59,6 +62,7 @@ export function GameCanvas({ screen }: { screen: Screen }) {
       >
         <CameraRig screen={screen} />
         <Painter />
+        <World screen={screen} />
         <Suspense fallback={null}>
           <Environment />
           <Board playing={playing} />
@@ -72,7 +76,7 @@ export function GameCanvas({ screen }: { screen: Screen }) {
         <LostContext />
         <LowResolution />
       </Canvas>
-      <LabelLayer />
+      {!away && <LabelLayer />}
     </div>
   )
 }

@@ -3,6 +3,7 @@ import { useEffect, useMemo } from 'react'
 import { CircleGeometry } from 'three'
 import { useQuality } from '../settings/quality'
 import { useOversampling } from '../settings/useRatio'
+import { thrift } from '../scene/stage/thrift'
 import { createMirrorWater, createSkyWater, type MirrorFinish } from './waterMaterial'
 
 const RADIUS = 1400
@@ -23,7 +24,7 @@ function MirrorWater({ finish }: { finish: MirrorFinish & { share: number; least
     water.mirror.getRenderTarget().setSize(Math.round(width * scale), Math.round(height * scale))
   }, [water, width, height, dpr, over, finish])
   useEffect(() => water.dispose, [water])
-  useFrame(water.refresh)
+  useFrame(() => { if (thrift.reflection) water.refresh() })
 
   return <primitive object={water.mirror} rotation={FLAT} />
 }

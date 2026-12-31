@@ -155,5 +155,5 @@ describe('store', () => {
 
 it('has fine maps from the medium level up, and light ones where memory is short', () => {
   expect((['low', 'medium', 'high', 'ultra'] as const).map((level) => PRESETS[level].maps)).toEqual(['light', 'fine', 'fine', 'fine'])
-  expect(withLightMaps(PRESETS.high)).toEqual({ ...PRESETS.high, maps: 'light' })
+  expect(withLightMaps(PRESETS.high)).toEqual({ ...PRESETS.high, maps: 'light', place: 'phone' })
 })

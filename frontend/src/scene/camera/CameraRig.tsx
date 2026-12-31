@@ -11,6 +11,7 @@ import { live } from '../pieces/live'
 import { turnTowards } from '../pieces/travel'
 import { useBoard } from '../store'
 import { director } from './director'
+import { loan } from './loan'
 import { Dolly } from './Dolly'
 import { closeView, cramped, defaultView, frame, viewOf } from './framing'
 import { insetsFor, type Screen } from './insets'
@@ -76,6 +77,8 @@ export function CameraRig({ screen }: { screen: Screen }) {
   useFrame(({ clock }, delta) => {
     const orbit = controls.current
     if (!orbit) return
+    orbit.enabled = !loan.lent
+    if (loan.lent) return
     const { reducedMotion } = useSettings.getState()
     if (shot) {
       if (!dolly.current) (dolly.current = new Dolly()).begin(camera, orbit.target, shift.current)

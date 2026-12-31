@@ -9,10 +9,12 @@ import { PartBoundary } from './PartBoundary'
 import { closeReel, connect, useReelOpen, watchAddress } from './reel/door'
 import { Opening } from './reel/Opening'
 import type { Screen } from './scene/camera/insets'
+import { useAway } from './scene/world/away'
 
 // Sound follows the pieces, so it brings three.js with it and must not hold up the first panel.
 const AudioDirector = lazy(() => import('./audio/AudioDirector').then((module) => ({ default: module.AudioDirector })))
 const Reel = lazy(() => import('./reel/Reel').then((module) => ({ default: module.Reel })))
+const WorldPanels = lazy(() => import('./scene/world/WorldPanels').then((module) => ({ default: module.WorldPanels })))
 const Hud = lazy(() => import('./ui/Hud').then((module) => ({ default: module.Hud })))
 
 function screenFor(phase: Phase | undefined): Screen {
@@ -45,9 +47,21 @@ export function App() {
 function Screens({ screen }: { screen: Screen }) {
   if (screen === 'welcome') return <Welcome />
   if (screen === 'lobby') return <Lobby />
+  return <Table screen={screen} />
+}
+
+/** The game's panels stay as they are, out of sight and out of reach, while this player looks at somewhere else. */
+function Table({ screen }: { screen: Screen }) {
+  const away = useAway((world) => world.place !== null)
+  const worldly = useAway((world) => world.destinations.length > 0 || world.place !== null)
   return (
-    <PartBoundary problem="Part of the game did not load. Your seat is safe, so reload to carry on.">
-      <Suspense fallback={<p role="status" className={styles.loading}>Setting the table…</p>}><Hud /></Suspense>
-    </PartBoundary>
+    <>
+      <div className={styles.table} data-away={away || undefined} inert={away}>
+        <PartBoundary problem="Part of the game did not load. Your seat is safe, so reload to carry on.">
+          <Suspense fallback={<p role="status" className={styles.loading}>Setting the table…</p>}><Hud /></Suspense>
+        </PartBoundary>
+      </div>
+      {worldly && screen === 'game' && <PartBoundary><Suspense><WorldPanels /></Suspense></PartBoundary>}
+    </>
   )
 }

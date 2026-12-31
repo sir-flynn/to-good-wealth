@@ -27,6 +27,8 @@ export interface Preset {
   surface: 'plain' | 'fine' | 'finest'
   /** How finely the maps of the real world are painted. Settled once for each visit, and always light where memory is short. */
   maps: 'light' | 'fine'
+  /** How finely places far from the board are drawn, and the way there: a name from `src/world/places/detail.ts`. */
+  place: 'low' | 'phone' | 'medium' | 'high' | 'ultra'
   /** How many sides the globe has all round when the camera comes close to it. From the table everybody's has 96. */
   globe: 96 | 256
   /** An open fire: a still glow, moving sheets of flame, those with sparks and light, or flames with depth. */
@@ -36,10 +38,10 @@ export interface Preset {
 }
 
 export const PRESETS: Record<Level, Preset> = {
-  low: { dpr: [0.75, 1], oversample: 1, samples: 4, shadows: false, reflections: 'none', ao: false, antialias: 'none', particles: 0.25, detail: 'low', distant: 'low', bloom: false, surface: 'plain', maps: 'light', globe: 96, fire: 'glow', lighting: 'simple' },
-  medium: { dpr: [1, 1.5], oversample: 1, samples: 4, shadows: 1024, reflections: 'simple', ao: false, antialias: 'msaa', particles: 0.6, detail: 'high', distant: 'low', bloom: false, surface: 'fine', maps: 'fine', globe: 256, fire: 'sheets', lighting: 'soft' },
-  high: { dpr: [1, 1.5], oversample: 1, samples: 4, shadows: 2048, reflections: 'planar', ao: 'soft', antialias: 'smaa', particles: 1, detail: 'high', distant: 'high', bloom: 'soft', surface: 'fine', maps: 'fine', globe: 256, fire: 'lively', lighting: 'full' },
-  ultra: { dpr: [1, 3], oversample: 2, samples: 8, shadows: 4096, reflections: 'planar', ao: 'fine', antialias: 'smaa', particles: 1, detail: 'high', distant: 'high', bloom: 'fine', surface: 'finest', maps: 'fine', globe: 256, fire: 'deep', lighting: 'cinematic' },
+  low: { dpr: [0.75, 1], oversample: 1, samples: 4, shadows: false, reflections: 'none', ao: false, antialias: 'none', particles: 0.25, detail: 'low', distant: 'low', bloom: false, surface: 'plain', maps: 'light', place: 'low', globe: 96, fire: 'glow', lighting: 'simple' },
+  medium: { dpr: [1, 1.5], oversample: 1, samples: 4, shadows: 1024, reflections: 'simple', ao: false, antialias: 'msaa', particles: 0.6, detail: 'high', distant: 'low', bloom: false, surface: 'fine', maps: 'fine', place: 'medium', globe: 256, fire: 'sheets', lighting: 'soft' },
+  high: { dpr: [1, 1.5], oversample: 1, samples: 4, shadows: 2048, reflections: 'planar', ao: 'soft', antialias: 'smaa', particles: 1, detail: 'high', distant: 'high', bloom: 'soft', surface: 'fine', maps: 'fine', place: 'high', globe: 256, fire: 'lively', lighting: 'full' },
+  ultra: { dpr: [1, 3], oversample: 2, samples: 8, shadows: 4096, reflections: 'planar', ao: 'fine', antialias: 'smaa', particles: 1, detail: 'high', distant: 'high', bloom: 'fine', surface: 'finest', maps: 'fine', place: 'ultra', globe: 256, fire: 'deep', lighting: 'cinematic' },
 }
 
 const { low, medium, high, ultra } = PRESETS

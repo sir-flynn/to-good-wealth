@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useMemo } from 'react'
 import type { PerspectiveCamera } from 'three'
 import { useQuality } from '../../settings/quality'
 import { useOversampling } from '../../settings/useRatio'
+import { useDots } from '../stage/thrift'
 import { composeFinish, finishes } from './composeFinish'
 import { finishing } from './finishingShaders'
 
@@ -15,6 +16,7 @@ export function useFinish() {
   const { width, height } = useThree(s => s.size)
   const dpr = useThree(s => s.viewport.dpr)
   const over = useOversampling(quality)
+  const side = useDots(s => s.side)
   const finish = useMemo(() => {
     const wanted = { ao, bloom, antialias, oversample, lighting, samples }
     return finishes(wanted) ? composeFinish(gl, scene, camera, wanted) : null
@@ -25,7 +27,11 @@ export function useFinish() {
     return () => { finishing.composer = null }
   }, [finish])
 
-  useEffect(() => finish?.resize(width, height, dpr, over), [finish, width, height, dpr, over])
+  useEffect(() => {
+    if (!finish) return
+    finish.resize(width, height, dpr * side, side < 1 ? 1 : over)
+    finish.smooth(side === 1)
+  }, [finish, width, height, dpr, over, side])
   useEffect(() => finish?.dispose, [finish])
   return finish
 }

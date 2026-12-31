@@ -5,6 +5,7 @@ import type { Ground } from './kit/land/survey'
 import type { Model } from './kit/parts'
 import type { View } from './kit/view'
 import type { Lit } from './light/light'
+import type { Front } from '../planet/planet'
 
 /** How far a camera may be moved by hand about what it looks at. Degrees round from the south, degrees up, and metres. */
 export interface Hand {
@@ -19,6 +20,13 @@ export interface Hand {
 
 /** The part of a place the page needs. */
 export interface About extends Lit {
+  /** What it is called, and where in the world it is, in a few words. */
+  name: string
+  where: string
+  /** What a visitor is told of how true it is, and that it has nothing to do with whoever owns the place. */
+  told: string
+  /** Its lit windows as they are seen from far above. */
+  front: Front
   /** Where a journey ends. */
   door: View
   views: Record<string, View>

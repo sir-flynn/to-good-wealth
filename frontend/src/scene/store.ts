@@ -73,6 +73,7 @@ export function view(dreamId: DreamId | null, settled = true) {
     director.leave('dream')
     return
   }
+  if (director.visit?.subject.kind === 'place') return // a piece that lands by a dream does not bring a traveller home
   const { viewing } = useBoard.getState()
   director.ask({ kind: 'dream', ...look(seatsIn(useGame.getState().state), viewing, dreamId, settled) }, 'asked')
 }
