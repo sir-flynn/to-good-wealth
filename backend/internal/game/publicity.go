@@ -362,19 +362,15 @@ func (g *Game) familyNews(p *Player, change int, text string) {
 	}
 }
 
-// comeClean brings out whatever a known player has hidden for as long as the game lasted.
+// comeClean brings out the first thing that a known player has hidden for as long as the game lasted.
 func (g *Game) comeClean(p *Player) bool {
 	if p.Fame == nil || len(p.Fame.due) == 0 {
 		return false
 	}
-	points, abouts, texts := 0, []string{}, []string{}
-	for _, late := range p.Fame.due {
-		points += late.points
-		abouts, texts = append(abouts, late.about), append(texts, late.text)
-	}
-	p.Fame.due = nil
-	g.makeNews(p, points, strings.Join(texts, " "))
-	p.Fame.News.About = strings.Join(abouts, ", ")
+	late := p.Fame.due[0]
+	p.Fame.due = p.Fame.due[1:]
+	g.makeNews(p, late.points, late.text)
+	p.Fame.News.About = late.about
 	return true
 }
 

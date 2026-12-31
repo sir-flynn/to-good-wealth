@@ -94,7 +94,7 @@ it('says why the market is shut', () => {
   expect(marketShut(state(table, { phase: 'roll' }), me)).toBeNull()
   expect(marketShut(state(table), me)).toBe('You have rolled, so the market is shut until your turn is over.')
   expect(marketShut(state(table, { turnId: 'bea', waiting: ['bea', 'me'] }), me)).toBe('The card on the table needs your answer first. Then the market is open to you.')
-  const last = { left: 1, total: 11, why: 'dream', worth: {}, firstId: 'bea' } as Closing
+  const last = { left: 1, total: 2, why: 'flag', worth: { freedom: 10, stamp: 0, reputation: 0 }, firstId: 'bea' } satisfies Closing
   expect(marketShut(state(table, { phase: 'roll', turnId: 'bea', closing: last }), me)).toBe('You have had your last turn, so the market has shut for you.')
   expect(marketShut(state([...table].reverse(), { phase: 'roll', turnId: 'bea', closing: last }), me)).toBeNull()
   expect(marketShut(state(table, { phase: 'roll', pause: { byId: 'bea', agreed: ['bea', 'me'], on: true, until: 0 } }), me)).toContain('paused')

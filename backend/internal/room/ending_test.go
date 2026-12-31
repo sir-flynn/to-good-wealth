@@ -1,9 +1,7 @@
 package room
 
 import (
-	"encoding/json"
 	"slices"
-	"strings"
 	"testing"
 	"testing/synctest"
 	"time"
@@ -29,38 +27,14 @@ func nearTheEnd(t *testing.T, left int) (host, guest *Session, hostView, guestVi
 	return host, guest, hostView, guestView
 }
 
-// While the standings are sealed, no message to anybody may hold somebody else's points or their place, whatever the page would show.
-func TestSealedStandingsReachNobody(t *testing.T) {
-	host, guest, hostView, guestView := nearTheEnd(t, 2)
+// The points are on the table to the last turn, and everybody is sent the same ones.
+func TestEverybodySeesThePointsInTheLastLap(t *testing.T) {
+	host, guest, hostView, guestView := nearTheEnd(t, 1)
 	current, _ := inTurn(host, guest, hostView)
-	before := len(hostView.everMessage())
 	must(t, current.Act(game.Action{Type: "roll", Dice: 1}))
-	back := &fakeClient{}
-	_, err := host.room.manager.Rejoin(hostView.state().Code, guestView.token, back)
-	must(t, err)
-
-	sealed := 0
-	for _, seat := range []struct {
-		id       string
-		messages []string
-	}{{host.playerID, hostView.everMessage()[before:]}, {guest.playerID, back.everMessage()}} {
-		for _, raw := range seat.messages {
-			var m stateMessage
-			must(t, json.Unmarshal([]byte(raw), &m))
-			if m.State == nil {
-				continue
-			}
-			sealed++
-			if len(m.State.Scores) != 0 || m.Mine == nil || m.Mine.Score == nil || m.Mine.Score.PlayerID != seat.id {
-				t.Fatalf("%s was sent %+v on the table and %+v in private", seat.id, m.State.Scores, m.Mine)
-			}
-			if n := strings.Count(raw, `"dreamWorth"`); n != 1 { // which is in every score, and nowhere else
-				t.Fatalf("%s was sent %d scores", seat.id, n)
-			}
-		}
-	}
-	if sealed < 2 {
-		t.Fatalf("only %d messages to look at", sealed)
+	mine, theirs := hostView.state().Scores, guestView.state().Scores
+	if len(mine) != 2 || !slices.Equal(mine, theirs) {
+		t.Fatalf("one sees %+v and the other %+v", mine, theirs)
 	}
 }
 

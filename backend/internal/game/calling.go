@@ -12,7 +12,7 @@ const (
 	voteNo  = 1
 )
 
-// callTime asks the table to agree on a last few rounds. Once everybody else has gone, it takes the last person straight to the end.
+// callTime asks the table to agree to have the last lap now. Once everybody else has gone, it takes the last person straight to the end.
 func (g *Game) callTime(p *Player) error {
 	s := &g.state
 	switch {
@@ -21,7 +21,6 @@ func (g *Game) callTime(p *Player) error {
 	case p.Bot:
 		return refuse("only people can call time")
 	case s.Closing != nil && s.Closing.Skip:
-		g.lastPost()
 		g.finish()
 		return nil
 	case g.closing():
@@ -75,8 +74,8 @@ func (g *Game) countCall() {
 		}
 	}
 	if len(c.Waiting) == 0 {
-		g.startClosing(closingCalled, "", calledRounds+1)
-		g.log("", fmt.Sprintf("Everybody agreed to call time: %d more rounds after this one.", calledRounds))
+		g.startClosing(closingCalled, "")
+		g.log("", "Everybody agreed to call time. This round is finished, and then everybody has one more turn.")
 	}
 }
 

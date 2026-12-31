@@ -107,7 +107,7 @@ func botShares(p *Player, card *Card) Action {
 	return Action{Type: "buy", Qty: qty}
 }
 
-func botAsset(p *Player, card *Card) Action {
+func (g *Game) botAsset(p *Player, card *Card) Action {
 	if card.Cashflow <= 0 || card.Worth < card.Price {
 		return Action{Type: "done"}
 	}
@@ -117,6 +117,9 @@ func botAsset(p *Player, card *Card) Action {
 	}
 	if p.Cash >= card.Cost {
 		return Action{Type: "buy"}
+	}
+	if !g.lending() {
+		return Action{Type: "done"}
 	}
 	if a, ok := botRemortgage(p.Remortgages, card.Cost-p.Cash, card.Cashflow/2); ok {
 		return a

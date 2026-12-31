@@ -7,7 +7,6 @@ import { announcement } from '../logic/announcement'
 import { callFor } from '../logic/call'
 import { mayCallTime } from '../logic/calling'
 import { cardMoves } from '../logic/cardMoves'
-import { doorWords } from '../logic/door'
 import { card, player, state } from '../logic/testState'
 import { ActionPanel } from '../turn/ActionPanel'
 
@@ -20,7 +19,7 @@ const me = player()
 const bea = player({ id: 'bea', name: 'Bea', ring: 'outer' })
 const table = (patch: Partial<GameState> = {}, who: Player = me) => state([who, bea], { phase: 'roll', ...patch })
 const panel = (now: GameState, who = me) => words(<ActionPanel state={now} me={who} moving={false} />)
-const worth = { freedom: 20, walk: 10, stamp: 3, reputation: 40, keptEach: 25_000, keptMost: 30 }
+const worth = { freedom: 10, stamp: 0, reputation: 0 }
 
 describe('calling time', () => {
   it('is there to ask for on a turn, but not again so soon, nor once the end is in sight', () => {
@@ -33,7 +32,7 @@ describe('calling time', () => {
   })
   it('puts the question to everybody, whoever has the turn', () => {
     const asked = table({ turnId: 'bea', call: { byId: 'bea', yes: ['bea'], waiting: ['me'] } })
-    for (const part of ['Bea would like to call time: this round, then six more.', 'Agree', 'Play on']) expect(panel(asked)).toContain(part)
+    for (const part of ['Bea would like to call time: this round, then one more turn each.', 'Agree', 'Play on']) expect(panel(asked)).toContain(part)
     expect(callFor(asked, 'me', false)?.title).toBe('Call time?')
     expect(callFor(asked, 'bea', false)?.title).toBe('Your turn')
     expect(announcement(asked, 'me')).toContain('call time')
@@ -46,40 +45,14 @@ describe('calling time', () => {
     expect(panel(waiting)).toContain('Waiting for Bea to say whether to call time')
     expect(panel(waiting)).not.toContain('Agree')
   })
-  it('explains every kind of point when it begins the countdown', () => {
-    const closing: Closing = { left: 7, total: 7, why: 'called', worth }
-    const scores = [{ playerId: 'bea', name: 'Bea', freedom: 20, dream: 0, dreamWorth: 60, stamps: 3, reputation: 0, kept: 4, total: 27 }, { playerId: 'me', name: 'Marlowe', freedom: 0, dream: 0, dreamWorth: 60, stamps: 0, reputation: 0, total: 0 }]
+  it('explains every kind of point when it calls the last lap', () => {
+    const closing: Closing = { left: 2, total: 2, why: 'called', worth }
+    const scores = [{ playerId: 'bea', name: 'Bea', freedom: 10, dream: 0, dreamWorth: 30, stamps: 0, reputation: 0, kept: 5, total: 15 }, { playerId: 'me', name: 'Marlowe', freedom: 0, dream: 0, dreamWorth: 30, stamps: 0, reputation: 0, total: 0 }]
     const page = panel(table({ closing, scores }))
-    for (const part of ['Time has been called', '0 points so far, 2nd of 2.', '20 for leaving The Grind', '10 for walking out instead', '3 for each new stamp', '60 for a dream', '1 for each £25,000 a payday from things you own, up to 30', '7 rounds left']) expect(page).toContain(part)
-  })
-})
-
-describe('the open door', () => {
-  const closing: Closing = { left: 4, door: true, worth }
-  it('is one of the things to settle before a roll', () => {
-    expect(panel(table({ closing }))).toContain('The door is open')
-    const out = player({ ring: 'outer' })
-    expect(panel(table({ closing }, out), out)).not.toContain('The door is open')
-  })
-  it('says what going brings, and what staying could', () => {
-    const { go, stay } = doorWords(table({ closing }), me)
-    expect(go).toContain('10 points')
-    expect(go).toContain('£100,000')
-    expect(stay).toContain('20 points, and 40 for reputation, if you earn your way out. You need another £1,001 a month.')
-    expect(doorWords(table({ closing: { ...closing, left: 1 } }), me).stay).toContain('your last turn')
-    expect(doorWords(table({ closing: { ...closing, left: 2 } }), player({ skipTurns: 1 })).stay).toContain('your last turn')
-    expect(doorWords(table({ closing }), player({ finances: { passive: 3000, income: 0, expenses: 4000, cashflow: 0 } })).go).toContain('£300,000')
-  })
-})
-
-describe('the open door, for somebody who has earned their way out', () => {
-  const closing: Closing = { left: 4, door: true, worth }
-  const free = player({ finances: { passive: 1100, income: 3100, expenses: 1000, cashflow: 2100 } })
-  it('says that they leave on their next turn, for all the points', () => {
-    const { stay } = doorWords(table({ closing }, free), free)
-    expect(stay).toContain('20 points, and 40 for reputation. You have already earned your way out')
-    expect(stay).not.toContain('You need')
-    expect(doorWords(table({ closing: { ...closing, left: 1 } }, free), free).stay).toContain('No points')
+    for (const part of ['Time has been called', '0 points so far, 2nd of 2.', '10 for leaving The Grind', '30 for a dream', '2 rounds left']) expect(page).toContain(part)
+    expect(page).not.toContain('stamp')
+    const reached = panel(table({ closing: { ...closing, why: 'flag', firstId: 'bea' }, scores }))
+    for (const part of ['The last lap', 'Bea reached the flag.', 'everybody has one more turn']) expect(reached).toContain(part)
   })
 })
 

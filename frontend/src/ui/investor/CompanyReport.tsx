@@ -11,7 +11,7 @@ import { Section } from '../common/Section'
 import text from '../common/text.module.css'
 import { figures, isFullStake, latest, mostShares, priceMove, stakeIn, stakeLine, tradeNews, type Trade as Asked } from '../logic/investing'
 import { quickSale } from '../logic/gains'
-import { bankOpen } from '../logic/loans'
+import { lendersOpen } from '../logic/loans'
 import { stepFor } from '../logic/shares'
 import { SaleNote } from '../tax/SaleNote'
 import type { ActionSender } from '../turn/useAction'
@@ -78,7 +78,7 @@ function Buy({ company, state, me, act, busy, onTrade }: Omit<Props, 'open'> & {
   }
   return (
     <Trade verb="Buy" company={company} max={max} start={Math.max(1, Math.floor(max / 4))} busy={busy} onTrade={onTrade}>
-      {bankOpen(state, me) && <BorrowLink me={me} busy={busy} />}
+      {lendersOpen(state, me) && <BorrowLink me={me} busy={busy} />}
     </Trade>
   )
 }

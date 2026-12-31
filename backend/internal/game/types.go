@@ -79,6 +79,7 @@ type Holding struct {
 	Snag    string   `json:"snag,omitempty"` // what turned out to be wrong with it, until it is mended
 	Works   *Works   `json:"works,omitempty"`
 	Garden  []string `json:"garden,omitempty"` // ornaments given to its owner, by id
+	Tied    bool     `json:"tied,omitempty"`   // they began with it, and may not sell it yet
 	Quick   int      `json:"quick,omitempty"`  // what a quick sale would bring in now
 	Ways    []Way    `json:"ways,omitempty"`   // to do it up or make it grow, properly first, while its owner may
 	// In The Good Life: what it counts as having cost, for the tax on a gain, and what of that tax a quick sale would bring. Quick is after it.
@@ -97,6 +98,8 @@ type Holding struct {
 	vat     int  // percent of what it pays that VAT has taken already
 	left    bool // it was theirs when they moved abroad
 	held    int  // paydays in The Good Life since it was theirs
+	paydays int  // the same in either ring
+	raised  bool // it has gone up a level in the last lap, which it may do once
 }
 
 // Works are under way on something a player owns.
@@ -322,8 +325,6 @@ type Player struct {
 
 	mine Mine // for their eyes only
 
-	walked     bool     // out of The Grind by the open door
-	kept       *int     // the points for what carries on, fixed as the last round begins
 	tight      tight    // a hard month, which is told to nobody else
 	hobbiesMet []string // that they have been asked along to
 
@@ -343,6 +344,10 @@ type Player struct {
 
 	casinoWait int // turns until they may be asked to the casino again
 	taxWait    int // the same, for anything about tax
+
+	Comebacks []Comeback `json:"comebacks,omitempty"` // from their real losses, open or made
+
+	unaware bool // of what brings points, for a bot in a simulation
 
 	Craze  *Craze  `json:"craze,omitempty"` // their fifteen minutes of fame, once the first card has come
 	Missed *Missed `json:"missed,omitempty"`
@@ -395,7 +400,6 @@ type DreamSoon struct {
 // Mine is what one player may see and nobody else. The state goes to the whole table, so nothing in here may be put there.
 type Mine struct {
 	Evidence map[string]string `json:"evidence,omitempty"` // what they kept, by the id of the grounds or the case
-	Score    *Score            `json:"score,omitempty"`    // their own points, while the standings are sealed
 	Hidden   *Hidden           `json:"hidden,omitempty"`   // what they have not told the Ministry
 	Arrival  string            `json:"arrival,omitempty"`  // on arriving in The Good Life, what they brought that nobody else knows about
 	Sleeping *Sleeping         `json:"sleeping,omitempty"`
@@ -1254,30 +1258,46 @@ type Winner struct {
 	Points  int     `json:"points"`
 }
 
-// Closing counts down the rounds left. The first dream starts it, or everybody agreeing to call time, or a game that has gone on for long
-// enough. Its length is fixed on that day, and nothing starts it again.
+// Race is how long the table has chosen to play, and where the flag stands.
+type Race struct {
+	Length    string `json:"length"`    // short, normal or long
+	HeadStart bool   `json:"headStart"` // everybody begins with two things that already pay them
+	Flag      int    `json:"flag"`      // points that call the last lap, today
+	Planted   int    `json:"planted"`   // and to begin with
+	Walks     int    `json:"walks"`     // the first round in which it comes closer
+	Round     int    `json:"round"`     // under way, from 1. In the lobby it is 0
+}
+
+// Closing is the last lap: the round in which it was called is finished, and then everybody has one more turn. Reaching the flag begins it,
+// or everybody agreeing to, or the flag having walked all the way. Nothing calls it off.
 type Closing struct {
-	Left   int    `json:"left"`             // rounds, counting this one
-	Total  int    `json:"total"`            // rounds from start to finish, counting the one it began in
-	Why    string `json:"why"`              // dream, called or late
-	Door   bool   `json:"door,omitempty"`   // anybody still in The Grind may walk out of it
-	Sealed bool   `json:"sealed,omitempty"` // everybody sees only their own points, in Mine
-	Skip   bool   `json:"skip,omitempty"`   // only one person is left, who may go straight to the end
+	Left  int    `json:"left"`           // rounds, counting this one
+	Total int    `json:"total"`          // rounds from start to finish, counting the one it began in
+	Why   string `json:"why"`            // flag, called or late
+	Skip  bool   `json:"skip,omitempty"` // only one person is left, who may go straight to the end
 
 	Worth   Worth  `json:"worth"`
-	FirstID string `json:"firstId"` // who had the first dream, even if they have since left; empty if no dream began it
+	FirstID string `json:"firstId"` // who reached the flag, even if they have since left; empty if nobody did
 }
 
-// Worth is what there is still to earn before the end, in points. What a dream brings differs, and is in each player's score.
+// Worth is what there is still to earn before the end, in points. What a dream brings is in each player's score.
 type Worth struct {
 	Freedom    int `json:"freedom"`
-	Walk       int `json:"walk,omitempty"` // instead of that, for going while the door is open
-	Stamp      int `json:"stamp"`
-	Reputation int `json:"reputation"`         // to begin with, on the day a player leaves The Grind
-	KeptEach   int `json:"keptEach,omitempty"` // of payday from things owned, for each point
-	KeptMost   int `json:"keptMost,omitempty"` // points
+	Stamp      int `json:"stamp"`      // always 0: stamps are for the dream
+	Reputation int `json:"reputation"` // to begin with, on the day a player leaves The Grind
 }
 
+// Comeback is one from a real loss. Points are theirs once Back is true, and never before.
+type Comeback struct {
+	Kind   string `json:"kind"`           // business, case or broke
+	Mark   int    `json:"mark,omitempty"` // what their things have to pay again, or where their reputation was
+	Points int    `json:"points"`
+	Back   bool   `json:"back,omitempty"`
+
+	ref string // the case
+}
+
+// Score is a player's points by where they come from. Some keep the names they had on the wire before the race, until the screens change.
 type Score struct {
 	PlayerID   string `json:"playerId"`
 	Name       string `json:"name"`
@@ -1285,12 +1305,20 @@ type Score struct {
 	Dream      int    `json:"dream"`
 	DreamWorth int    `json:"dreamWorth"` // what their dream brings, whether or not they have it yet
 	DreamTurn  int    `json:"dreamTurn,omitempty"`
-	Stamps     int    `json:"stamps"`
-	Reputation int    `json:"reputation"`
-	Lasting    int    `json:"lasting"`        // for a legacy
-	Kept       int    `json:"kept,omitempty"` // for what carries on
+	Stamps     int    `json:"stamps"`     // always 0
+	Reputation int    `json:"reputation"` // points for a name, which a bad one takes away
+	Landmarks  int    `json:"lasting"`
+	Empire     int    `json:"kept,omitempty"` // for what their businesses, properties and hotels pay
+	Comebacks  int    `json:"comebacks,omitempty"`
 	Total      int    `json:"total"`
 	Style      string `json:"style,omitempty"`
+}
+
+// Placing is where somebody finished, and the source of points that did most for them, by its name in Score.
+type Placing struct {
+	PlayerID string `json:"playerId"`
+	Place    int    `json:"place"` // shared by those that nothing tells apart
+	By       string `json:"by"`
 }
 
 // Result is how the game ended. It is kept apart, so that playing on cannot change it.
@@ -1298,6 +1326,8 @@ type Result struct {
 	WinnerIDs []string   `json:"winnerIds"` // more than one if they share it
 	Scores    []Score    `json:"scores"`
 	Decided   string     `json:"decided"` // the part of the score that settled it, by its name in Score; cash, or shared if nothing did; empty with nobody to beat
+	Places    []Placing  `json:"places"`  // in the order of Scores
+	Before    []string   `json:"before"`  // the order before any secret came out, best first
 	Loose     []LooseEnd `json:"loose"`
 	Epilogues []Epilogue `json:"epilogues"` // in the order of the seats, then whoever had left
 	CarryOn   *Vote      `json:"carryOn,omitempty"`
@@ -1312,6 +1342,9 @@ type LooseEnd struct {
 	About    string `json:"about,omitempty"` // what they did, for news. The text is written to them
 	Text     string `json:"text"`
 	Change   int    `json:"change,omitempty"`
+
+	Points int      `json:"points,omitempty"` // that a secret cost
+	Order  []string `json:"order,omitempty"`  // everybody after a secret had come out, best first, where that changed it
 }
 
 // Epilogue is somebody's life ten years on.
@@ -1387,10 +1420,11 @@ type State struct {
 	Companies []Listing  `json:"companies"`
 	Endings   []Ending   `json:"endings"` // newest last
 	Rates     *Rates     `json:"rates"`   // nil in the lobby
-	Closing   *Closing   `json:"closing"` // nil until something starts the countdown
-	Scores    []Score    `json:"scores"`  // best first; empty until then
+	Race      Race       `json:"race"`
+	Closing   *Closing   `json:"closing"` // nil until the last lap is called
+	Scores    []Score    `json:"scores"`  // best first, from the first turn on
 	Legacy    *Legacy    `json:"legacy"`  // nil unless somebody has changed the rules
-	World     *World     `json:"world"`   // nil until the first round after a dream has been bought
+	World     *World     `json:"world"`   // nil until the first dream, or some rounds after the first of them left The Grind
 
 	Happenings []Happening `json:"happenings"` // the last few, newest last
 	Suits      []Suit      `json:"suits"`      // those open, and the last few that were
@@ -1426,7 +1460,7 @@ type World struct {
 	Body     string      `json:"body"`
 	Phase    string      `json:"phase"`    // coming, on or over
 	Left     int         `json:"left"`     // rounds until it arrives, or until it ends
-	DreamOff int         `json:"dreamOff"` // percent off every dream nobody has bought, from its arrival to the end of the game
+	DreamOff int         `json:"dreamOff"` // percent off every dream nobody has bought, once it has arrived and somebody has theirs
 	Lines    []WorldLine `json:"lines"`    // what it has cost, for each player it has cost anything
 
 	event worldEvent

@@ -153,7 +153,7 @@ func (r *reel) buyTheDream(t *testing.T, m *moments) {
 		r.you.stamp(placeStamp(r.state.Outer[pos].Place))
 	}
 	r.you.refresh()
-	sendOut(r.rival, 4_000_000)
+	sendOut(r.rival, 2_500_000)
 	r.becomeKnown(r.rival)
 	for _, pos := range []int{11, 31} {
 		space := &r.state.Outer[pos]
@@ -164,8 +164,8 @@ func (r *reel) buyTheDream(t *testing.T, m *moments) {
 		r.rival.stamp(placeStamp(r.state.Outer[pos].Place))
 	}
 	r.rival.refresh()
-	r.rival.Pos = 8
-	r.later(23, dream.Price-r.you.OuterIncome+1_500_000) // with enough kept back for a real choice when the first problem comes
+	r.rival.Pos = 1
+	r.later(23, dream.Price-r.you.OuterIncome+1_900_000) // with enough kept back for a real choice when the first problem comes
 	r.state.TurnNo += 80
 
 	m.note(t, "nearly", r.Game)
@@ -176,9 +176,9 @@ func (r *reel) buyTheDream(t *testing.T, m *moments) {
 	m.note(t, "dreamBought", r.Game)
 
 	// So that the problem is the one the reel tells, and comes before the event does.
-	r.rival.SkipTurns, r.you.faced, r.you.landings = 0, []string{"check-in", "two-weddings", "the-sheets"}, 1
+	r.rival.SkipTurns, r.you.faced, r.you.landings = 0, []string{"check-in", "two-weddings", "the-sheets"}, problemEvery-1
 	asked, shut := false, false
-	for r.inPlay() {
+	for r.inPlay() && r.state.TurnNo <= 2*simTurnsPerPlayer {
 		id := r.Pending()[0]
 		must(t, r.Apply(id, r.BotAction(id)))
 		if card := r.state.Card; !asked && card.isProblem() && card.unanswered() && r.state.TurnID == r.you.ID {

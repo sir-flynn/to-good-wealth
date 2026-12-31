@@ -375,7 +375,7 @@ func TestTaxIsSettledAtTheCrossing(t *testing.T) {
 	g.monthOfTax(p, 0)
 	p.Ministry.Pot = 500
 	owed := p.Ministry.ToCome + p.Ministry.Late.owed()
-	g.crossOver(p, 0)
+	g.crossOver(p)
 	equal(t, "said on the way in", p.Carried.Tax, owed)
 	equal(t, "cash", p.Cash, 9_000+p.Carried.Paid+500-owed)
 	if p.Ministry != nil {
@@ -387,7 +387,7 @@ func TestAPotThatIsNotNeededComesBack(t *testing.T) {
 	g := table(t, 2)
 	p := letting(t, g, 1_000)
 	p.Ministry.Pot = 700
-	g.crossOver(p, 0)
+	g.crossOver(p)
 	equal(t, "cash", p.Cash, 1_700+p.Carried.Paid)
 	equal(t, "tax", p.Carried.Tax, 0)
 }

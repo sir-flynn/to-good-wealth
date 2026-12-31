@@ -211,7 +211,8 @@ func TestBeingKnownIsNotHavingADream(t *testing.T) {
 	equal(t, "in line for a problem", g.next(p, g.relying(p)) == nil, true)
 	s := p.score(g)
 	equal(t, "for the dream", s.Dream, 0)
-	equal(t, "for reputation", s.Reputation, startReputation)
+	p.Fame.Reputation += nameStep
+	equal(t, "for reputation", p.score(g).Reputation, namePoints)
 
 	p.Partner, p.Children = nil, 0
 	g.landDream(p, &g.state.Outer[p.Pos])

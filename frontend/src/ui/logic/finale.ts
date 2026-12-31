@@ -44,8 +44,9 @@ export const PARTS: Part[] = [
   { name: 'Freedom', of: ({ freedom }) => freedom },
   { name: 'Stamps', of: ({ stamps }) => stamps },
   { name: 'Dreams', of: ({ dream }) => dream },
-  { name: 'What carries on', of: ({ kept = 0 }) => kept },
+  { name: 'What you run', of: ({ kept = 0 }) => kept },
   { name: 'What you left behind', of: ({ lasting = 0 }) => lasting },
+  { name: 'Comebacks', of: ({ comebacks = 0 }) => comebacks },
   { name: 'Reputation', of: ({ reputation }) => reputation },
 ]
 

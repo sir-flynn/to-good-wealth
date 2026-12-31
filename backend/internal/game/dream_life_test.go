@@ -266,7 +266,7 @@ func TestALetterThatDoesNotArriveInTime(t *testing.T) {
 	last := func(days int) (*Game, *Player) {
 		g, p := dreamOwner(t, 2, "fund-the-cure")
 		daysGoBy(g, p, days)
-		g.startClosing(closingDream, p.ID, 1)
+		g.startClosing(closingFlag, p.ID)
 		g.state.Closing.Left = 2
 		g.beginTurn(0)
 		equal(t, "nothing while there is time", p.DreamLife.Points, 0)
@@ -305,7 +305,7 @@ func TestTheHotelIsPaidNothingWhileTheEventIsOn(t *testing.T) {
 func TestARematchForgetsWhatDreamsDid(t *testing.T) {
 	g, p := dreamOwner(t, 2, "stadium-box")
 	daysGoBy(g, p, 2)
-	g.startClosing(closingDream, p.ID, 1)
+	g.startClosing(closingFlag, p.ID)
 	g.finish()
 	g.StopWatching()
 	must(t, g.Rematch(g.state.HostID))
@@ -324,4 +324,23 @@ func TestAnOwnerIsNotToldWhatIsLeftToChance(t *testing.T) {
 			t.Errorf("sent before its day: %q", line)
 		}
 	}
+}
+
+func TestTheLetterComesBeforeTheEndWhicheverWayThatComes(t *testing.T) {
+	g := newBotGame(t, 3, 3)
+	must(t, g.SetDream("p0", "fund-the-cure"))
+	must(t, g.Start("p0"))
+	p := g.player("p0")
+	sendOut(p, 1_000_000)
+	g.becomeKnown(p)
+	winDream(g, p)
+	g.beginDream(p)
+	ready(g, p)
+	g.startClosing(closingLate, "")
+	g.after.leavers = []leaver{{id: "x", name: "Ann"}}
+	g.takeStock("p0")
+	before := p.DreamLife.Points
+	do(t, g, p, Action{Type: "callTime"}) // whoever is left goes straight to the end
+	equal(t, "over", g.state.Phase, phaseOver)
+	equal(t, "the letter", p.DreamLife.Points-before, 1)
 }

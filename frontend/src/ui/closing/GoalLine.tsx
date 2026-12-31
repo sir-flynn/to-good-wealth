@@ -8,7 +8,7 @@ import styles from './GoalLine.module.css'
 
 interface Props { state: GameState; me: Player; open: OpenPanel }
 
-/** From the start of the countdown to the end, always in view: what wins, how this player stands and how long is left. Tapping it shows the points. */
+/** From the call of the last lap to the end, always in view: what wins, how this player stands and how long is left. Tapping it shows the points. */
 export function GoalLine({ state, me, open }: Props) {
   const score = scoreOf(state, me.id)
   if (!state.closing || !score) return null

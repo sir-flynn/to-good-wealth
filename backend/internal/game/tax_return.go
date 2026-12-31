@@ -140,7 +140,7 @@ func (g *Game) sendLate(p *Player, how int) error {
 	righted, fines := moment{Title: "The drawer is empty", Body: content().tax.Righted}, pounds(m.Late.Fines)
 	figures := m.Late.figures()
 	m.Late = nil
-	p.post.last = g.state.TurnNo
+	p.post.last = g.turnsTaken()
 	if how == returnTime {
 		g.payOverTime(p, owed)
 		righted.Body = content().tax.InTime

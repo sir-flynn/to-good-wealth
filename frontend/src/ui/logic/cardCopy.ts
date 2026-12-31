@@ -18,7 +18,6 @@ const GO: Record<PlaceCategory, string> = {
 
 export interface OfferCopy { accept: string; decline: string; reward: string }
 
-const STAMP_POINTS = 3 // at the end of the game
 const GIVING_POINTS = 3 // in The Good Life. Half of it once a reputation is very good
 const JUNIOR = 100_000 // raised by a company too small for the main market
 
@@ -39,7 +38,7 @@ function stampReward(card: Card, me: Player, state?: GameState): string {
   if (alreadyStamped(card, me)) return 'You already have this stamp, so going earns you nothing more.'
   const dream = state && dreamOf(state, me)
   if (!dream) return 'It is up to you. Going earns a passport stamp.'
-  if (dreamGap(me, dream).stamps === 0) return `It is up to you. You have the stamps your dream needs${state.encore ? '.' : `, and one more is worth ${state.closing?.worth?.stamp ?? STAMP_POINTS} points at the end.`}`
+  if (dreamGap(me, dream).stamps === 0) return 'It is up to you. You already have the stamps your dream needs.'
   return `It is up to you. Going earns a passport stamp, and you have ${me.stamps.length} of the ${dream.stamps} your dream needs.`
 }
 

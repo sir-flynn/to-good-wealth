@@ -109,9 +109,9 @@ func TestTheGiftChangesTheBoardUntilARematch(t *testing.T) {
 		t.Fatalf("labels: %v", labels)
 	}
 	g.state.Closing = &Closing{Left: 1}
-	equal(t, "points for it", p.score(g).Lasting, legacyPoints)
-	equal(t, "in the total", p.score(g).Total, legacyPoints+len(p.Stamps)*stampPoints)
-	equal(t, "nobody else has them", after(g, p).score(g).Lasting, 0)
+	equal(t, "points for it", p.score(g).Landmarks, landmarkPoints)
+	equal(t, "in the total", p.score(g).Total, landmarkPoints)
+	equal(t, "nobody else has them", after(g, p).score(g).Landmarks, 0)
 
 	other := after(g, p)
 	g.RemovePlayer(p.ID)

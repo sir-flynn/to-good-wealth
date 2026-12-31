@@ -8,10 +8,18 @@ import (
 	"github.com/sir-flynn/to-good-wealth/backend/internal/game"
 )
 
+// fromNothing has a table begin without the two things that pay a little.
+func fromNothing(t *testing.T, host, guest *Session) {
+	t.Helper()
+	must(t, host.change(func() error { return host.room.game.SetHeadStart(host.playerID, false) }))
+	must(t, guest.SetReady(true)) // everybody is asked again after a change to the rules
+}
+
 // Shares may change hands while somebody else is thinking. That must neither give them more time nor take any away, and a pause stops it.
 func TestATradeInAnotherTurnLeavesTheClockAlone(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		host, guest, view, _ := table(t, NewManager(DefaultTimings(), 5))
+		fromNothing(t, host, guest)
 		must(t, host.Start())
 		_, other := inTurn(host, guest, view)
 		deadline := view.state().Deadline

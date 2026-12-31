@@ -15,16 +15,20 @@ const (
 // finish settles everything at once and says how it ended. Nothing after this needs anybody's browser: the finale is only ever shown.
 func (g *Game) finish() {
 	s := &g.state
-	loose := g.tieUp()
+	g.lastPost()
+	g.letOutTheFree()
+	g.finishPaidWorks()
+	loose := g.hearSuits()
+	before := g.standings()
+	loose = append(loose, g.tellSecrets(before)...)
 	for _, p := range s.Players {
-		p.mine.Score = nil
 		if p.LastChoice == "" && len(p.Holdings) > 0 {
 			p.LastChoice = lastRunning // nobody has to say so
 		}
 	}
 	order := g.standings()
 	s.Scores = []Score{}
-	r := &Result{WinnerIDs: []string{}, Decided: decided(order), Loose: loose, Epilogues: g.epilogues(), Watching: g.present()}
+	r := &Result{WinnerIDs: []string{}, Decided: decided(order), Places: placings(order), Before: orderOf(before), Loose: loose, Epilogues: g.epilogues(), Watching: g.present()}
 	var names []string
 	for _, at := range order {
 		s.Scores = append(s.Scores, at.Score)
@@ -34,7 +38,7 @@ func (g *Game) finish() {
 	}
 	r.Scores = slices.Clone(s.Scores)
 	s.Result, s.Call, s.CallIn = r, nil, 0
-	s.Closing.Left, s.Closing.Door, s.Closing.Sealed, s.Closing.Skip = 0, false, false, false
+	s.Closing.Left, s.Closing.Skip = 0, false
 	best := order[0].p
 	s.Phase, s.WinnerID, s.Card, s.Waiting = phaseOver, best.ID, nil, []string{}
 	s.Winner = &Winner{Name: best.Name, DreamID: best.DreamID, Bought: best.hasDream(), Stamps: slices.Clone(best.Stamps), Points: s.Scores[0].Total}
@@ -46,8 +50,31 @@ func (g *Game) finish() {
 	g.log(best.ID, fmt.Sprintf("%s wins with %d points.", best.Name, s.Scores[0].Total))
 }
 
-// tieUp hears every case that is still open and then lets every lie come out, since both change what people think of somebody.
-func (g *Game) tieUp() []LooseEnd {
+// letOutTheFree has anybody whose things cover what they spend leave The Grind. That happens as a turn begins, and nobody has another, so what
+// they bought on their last one would count for nothing.
+func (g *Game) letOutTheFree() {
+	for _, p := range g.state.Players {
+		if p.isFree() {
+			g.crossOver(p)
+		}
+	}
+}
+
+// finishPaidWorks counts work as done where it has been paid for. The builders only ever keep somebody waiting. Work that stopped for want
+// of money has not been paid for.
+func (g *Game) finishPaidWorks() {
+	for _, p := range g.state.Players {
+		for i := range p.Holdings {
+			if h := &p.Holdings[i]; h.Works != nil && !h.Works.Stopped {
+				g.finishWorks(p, h)
+			}
+		}
+		p.refresh()
+	}
+}
+
+// hearSuits hears every case that is still open.
+func (g *Game) hearSuits() []LooseEnd {
 	loose := []LooseEnd{}
 	for _, s := range g.hearTheRest() {
 		end := LooseEnd{Kind: looseSuit, PlayerID: s.FromID, Ref: s.ID, Text: s.Outcome.Line}
@@ -58,10 +85,24 @@ func (g *Game) tieUp() []LooseEnd {
 		}
 		loose = append(loose, end)
 	}
+	g.seeComebacks()
+	return loose
+}
+
+// tellSecrets lets every lie come out, one at a time, with what it cost and who is where after it. Before is the order until then.
+func (g *Game) tellSecrets(before []placed) []LooseEnd {
+	loose, order := []LooseEnd{}, orderOf(before)
 	for _, p := range g.state.Players {
 		g.openDrawers(p)
-		if g.comeClean(p) {
-			loose = append(loose, LooseEnd{Kind: looseNews, PlayerID: p.ID, About: p.Fame.News.About, Text: p.Fame.News.Text, Change: p.Fame.News.Change})
+		for p.Fame != nil && len(p.Fame.due) > 0 {
+			had := p.score(g).Total
+			g.comeClean(p)
+			news := p.Fame.News
+			end := LooseEnd{Kind: looseNews, PlayerID: p.ID, About: news.About, Text: news.Text, Change: news.Change, Points: p.score(g).Total - had}
+			if now := orderOf(g.standings()); !slices.Equal(now, order) {
+				order, end.Order = now, now
+			}
+			loose = append(loose, end)
 		}
 	}
 	return loose

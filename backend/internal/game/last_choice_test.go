@@ -6,11 +6,21 @@ import (
 	"testing"
 )
 
+// inTheGrind is a table with this many rounds left, counting the one it is in.
+func inTheGrind(t *testing.T, left int) (*Game, *Player) {
+	t.Helper()
+	g := table(t, 2)
+	p := current(g)
+	g.state.Closing = &Closing{Left: left}
+	ready(g, p)
+	return g, p
+}
+
 // lastTurn has a player with something to their name finish the last turn they will have.
 func lastTurn(t *testing.T, players int) (*Game, *Player) {
 	t.Helper()
 	g, p := outThere(t, players)
-	g.startClosing(closingLate, "", 2)
+	g.startClosing(closingLate, "")
 	g.closeRound()
 	ready(g, p)
 	g.show(p, Card{Kind: kindSetback, Title: "Rain"})
@@ -74,7 +84,9 @@ func TestLooseEnds(t *testing.T) {
 	equal(t, "how many", len(loose), 2)
 	equal(t, "the case first", loose[0].Kind+loose[0].Ref+loose[0].PlayerID, looseSuit+id+other.ID)
 	equal(t, "with the judge's words", loose[0].Text, lastSuit(g).Outcome.Line)
-	equal(t, "then the news", loose[1], LooseEnd{Kind: looseNews, PlayerID: p.ID, About: "The slide", Text: "Somebody has found it.", Change: -6})
+	news := loose[1]
+	equal(t, "then the news", news.Kind+news.PlayerID+news.About+news.Text, looseNews+p.ID+"The slide"+"Somebody has found it.")
+	equal(t, "what it did to their name", news.Change, -6)
 }
 
 func TestTheEpilogues(t *testing.T) {

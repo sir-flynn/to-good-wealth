@@ -18,7 +18,7 @@ func called(t *testing.T, g *Game, p *Player, days int) *Card {
 func TestADreamCallsInPlaceOfALandingButNeverOfAProblem(t *testing.T) {
 	g, p := dreamOwner(t, 2, "town-hall")
 	daysGoBy(g, p, 2)
-	p.landings = 2 // so a problem is next
+	p.landings = problemEvery - 1 // so a problem is next
 	g.landOuter(p, 0)
 	equal(t, "a problem comes first", g.state.Card.Kind, kindProblem)
 	g.landOuter(p, 0)
@@ -119,4 +119,28 @@ func TestATripGoesSomewhereNewAndMayBeTurnedDown(t *testing.T) {
 	called(t, g, p, 2)
 	do(t, g, p, Action{Type: "done"})
 	equal(t, "or neither", better(p), 0)
+}
+
+func TestADreamCallsOnAnyLandingButAProblem(t *testing.T) {
+	for landings := range problemEvery - 1 {
+		g, p := dreamOwner(t, 2, "town-hall")
+		daysGoBy(g, p, 2)
+		p.landings = landings
+		g.landOuter(p, 0)
+		equal(t, "the dream, at an ordinary landing or in place of the press", g.state.Card.Kind, kindFavour)
+	}
+}
+
+func TestABotGoesSomewhereNewOnlyForWhatItsDreamMakesOfIt(t *testing.T) {
+	goes := func(dream string, cost int) bool {
+		g, p := dreamOwner(t, 2, dream)
+		p.Next = nil // with nothing to keep money back for
+		place := content().places[0]
+		return g.botSeesPlace(p, &Card{Kind: kindVisit, Title: place.Name, Place: &place, Cost: cost})
+	}
+	equal(t, "a picture that sells for more than the fare", goes("photo-safari", 30_000), true)
+	equal(t, "or for less", goes("photo-safari", 90_000), false)
+	equal(t, "something good for its name", goes("seven-wonders", 30_000), true)
+	equal(t, "which it has to be able to pay for", goes("seven-wonders", 1<<40), false)
+	equal(t, "a dream that makes nothing of places", goes("lake-cabin", 1_000), false)
 }

@@ -12,6 +12,15 @@ func (g *Game) botFavour(p *Player, card *Card) int {
 	return favourDo
 }
 
+// botSeesPlace goes somewhere new for what its dream makes of that, where it is worth the fare. After a dream a stamp by itself brings nothing.
+func (g *Game) botSeesPlace(p *Player, card *Card) bool {
+	e, i := p.spare(dreamStamps)
+	if i < 0 || card.Cost > g.botSpare(p) {
+		return false
+	}
+	return e.Percent == 0 || p.ofBest(e.Percent) > card.Cost
+}
+
 // botSellsWell takes an offer over the odds once it has its dream, if it needs the money for its next problem and the thing would not
 // bring in as much by the end. Otherwise what it owns is worth more to it than cash.
 func (g *Game) botSellsWell(p *Player, card *Card, h Holding) bool {
