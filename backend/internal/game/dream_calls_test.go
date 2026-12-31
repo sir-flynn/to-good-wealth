@@ -1,6 +1,7 @@
 package game
 
 import (
+	"fmt"
 	"slices"
 	"testing"
 )
@@ -93,14 +94,17 @@ func TestADealFromAFriendHasNoSnag(t *testing.T) {
 		equal(t, "price", card.Price, tens(usual.Price*(100-tc.under)/100))
 		equal(t, "sums", card.Cost+card.Mortgage, card.Price)
 		equal(t, "looked over", card.Approach.Check.Clean, true)
+		here := quarterOf(p.Pos)
+		equal(t, "where it could stand", fmt.Sprint(card.Quarters), fmt.Sprint([]int{here, quarterAfter(here, 1)}))
 		if tc.under > 0 && usual.Price > 1_500_000 {
 			t.Errorf("%s costs %d", card.Title, usual.Price)
 		}
 		refused(t, g.Apply(p.ID, Action{Type: "check"}))
 		p.Cash = 5_000_000
-		do(t, g, p, Action{Type: "buy"})
+		do(t, g, p, Action{Type: "buy", Option: standsNext})
 		bought := p.Holdings[len(p.Holdings)-1]
 		equal(t, "no snag", bought.Snag+card.Snag, "")
+		equal(t, "stands in", bought.Quarter, quarterAfter(here, 1))
 		equal(t, "pays what was said", bought.Cashflow, usual.Cashflow)
 	}
 }

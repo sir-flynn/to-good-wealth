@@ -11,10 +11,7 @@ func (g *Game) botStands(p *Player, card *Card, pays int) int {
 	return standsHere
 }
 
-// quarterWith is the quarter that something a player owns stands in, or none.
-func (p *Player) quarterWith(holdingID string) int {
-	if h := p.holding(holdingID); h != nil {
-		return h.Quarter
-	}
-	return 0
+// winsWith reports whether something of a player's would win them its quarter by paying this much more.
+func (g *Game) winsWith(p *Player, h *Holding, adds int) bool {
+	return h != nil && g.wouldWin(p, h.Quarter, h.countsMore(adds))
 }

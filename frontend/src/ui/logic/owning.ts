@@ -3,7 +3,7 @@ import { money } from '../../net/money'
 import type { GameState, Holding, Player, Way } from '../../net/protocol'
 import { stageName } from './companyStage'
 import { quickSale } from './gains'
-import { quarterName } from './quarters'
+import { countsMore, countsThere, losesWords, quarterName } from './quarters'
 import { dreamGap, dreamOf } from './progress'
 import { plural } from './words'
 
@@ -28,10 +28,14 @@ export function aboutOwned(state: Pick<GameState, 'tickers' | 'quarters'>, holdi
     level && (kind === 'business' ? (level === 1 ? 'grown once' : 'grown twice') : level === 1 ? 'done up' : 'extended'),
     pays,
     mortgage > 0 && `${money(mortgage)} mortgage`,
-    state.quarters?.length && holding.quarter && `in ${quarterName(state, holding.quarter)}`,
+    state.quarters?.length && holding.quarter && `in ${quarterName(state, holding.quarter)}${holding.arrived ? `, where ${countsThere(holding) > 0 ? `${money(countsThere(holding))} of it counts` : 'none of it counts yet'}` : ''}`,
   ].filter(Boolean).join(', ')
   return words.charAt(0).toUpperCase() + words.slice(1)
 }
+
+/** Why what it pays is not what it counts for in its quarter, or null where it is. */
+export const countedWords = ({ quarters }: Pick<GameState, 'quarters'>, { arrived = 0, quarter }: Holding): string | null =>
+  quarters?.length && quarter && arrived > 0 ? `It already paid ${money(arrived)} as you brought it out of The Grind. For the quarter only what it pays above that counts.` : null
 
 /** What is going on with it that its owner should know. */
 export function conditionOf({ kind, level, works, runDown, snag }: Holding): string[] {
@@ -104,10 +108,12 @@ export function harmOf({ harms }: Way, { players }: GameState): string | null {
 
 /** What a way of doing it would lead to, for its owner. Who else it touches is said apart, because that is what the choice turns on. */
 export function wayFacts(holding: Holding, { cost, adds, risk }: Way, me: Player): string[] {
+  const counts = countsMore(holding, adds)
   const building = holding.kind !== 'business'
   const safe = me.builder ? 'You were sent a builder, so it cannot overrun.' : 'It cannot overrun.'
   return [
     adds > 0 && `Adds ${money(adds)} to each payday${building ? ' once it is finished' : ''}. That makes up for the cost in ${plural(Math.ceil(cost / adds), 'payday')}.`,
+    holding.quarter && counts < adds && (counts > 0 ? `Only ${money(counts)} of that counts for its quarter.` : 'None of that counts for its quarter.'),
     risk > 0 ? `${risk}% chance of overrunning, which costs half as much again.` : building && !holding.works?.stopped && safe,
   ].filter((line): line is string => Boolean(line))
 }
@@ -132,6 +138,7 @@ export function saleFacts(state: GameState, me: Player, holding: Holding, count 
     pays > 0 && `Each payday would be ${money(pays)} smaller. Keep ${several ? 'them' : 'it'} and you have as much in about ${plural(waits, 'payday')}.`,
     pays < 0 && `Each payday would be ${money(-pays)} bigger.`,
     works && 'What the work on it has cost would be lost.',
+    losesWords(state, me, holding),
     dream && short > 0 && brings >= short && `That would be all the money ${dream.name} still needs.`,
   ].filter((line): line is string => Boolean(line))
 }

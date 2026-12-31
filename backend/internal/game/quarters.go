@@ -153,13 +153,23 @@ func (g *Game) sayWhoRuns(changes []change) {
 	}
 }
 
-// paysIn is what a player's things in a quarter pay each payday, with work that has been paid for and has not stopped, and without what they
-// already paid in The Grind. Things that lose money take away, so it may be below nought.
+// countsAt is what something would count for in its quarter if it paid this much each payday. What it already paid as it came out of The Grind
+// is left out, but never makes it count against its owner while it still pays, or they would do better to sell it. Only something that loses
+// money takes away.
+func (h *Holding) countsAt(pays int) int { return pays - min(h.Arrived, max(0, pays)) }
+
+// counts is the same as things are, with work that has been paid for and has not stopped.
+func (h *Holding) counts() int { return h.countsAt(h.toCome()) }
+
+// countsMore is what paying so much more, or less, would change of that.
+func (h *Holding) countsMore(adds int) int { return h.countsAt(h.toCome()+adds) - h.counts() }
+
+// paysIn is what a player's things in a quarter count for there together. It may be below nought.
 func (p *Player) paysIn(quarter int) int {
 	pays := 0
 	for _, h := range p.Holdings {
 		if h.Quarter == quarter {
-			pays += h.toCome() - h.Arrived
+			pays += h.counts()
 		}
 	}
 	return pays

@@ -67,6 +67,12 @@ it('weighs up quarters with steps, and says how much of it is for them', () => {
   expect(found?.best).toMatchObject({ cost: 50_000, points: 15, inQuarters: 10 })
 })
 
+it('promises no quarter for what only makes up for lost ground', () => {
+  const docks = (arrived: number) => holding({ id: 'Docks', name: 'Docks', kind: 'business', quarter: 4, cashflow: 60_000, arrived, ways: [{ cost: 50_000, adds: 31_000, risk: 0 }] })
+  expect(table([docks(91_000)], 100_000, { quarters: quarters() })?.buys[0].wins).toBeUndefined()
+  expect(table([docks(90_000)], 100_000, { quarters: quarters() })?.buys[0].wins).toBe('the Old Town')
+})
+
 it('finds two things that win a quarter only together', () => {
   const half = (id: string) => holding({ id, name: id, kind: 'business', quarter: 1, cashflow: 45_000, ways: [{ cost: 10_000, adds: 16_000, risk: 0 }] })
   const found = table([half('A'), half('B')], 100_000, { quarters: quarters(), scores: [score('me', '', { pays: 0 })] })

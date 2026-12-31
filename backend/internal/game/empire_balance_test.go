@@ -17,11 +17,27 @@ var empireKinds = []struct {
 	{kind{name: "says nothing about its last money", move: saysNothing}, 0.89, 1.15},
 	{kind{name: "picks a quarter blindly", move: picksBlindly}, 0, 1.05},
 	{kind{name: "plays as if there were no quarters", move: heedless}, 0, 1},
+	{kind{name: "sells on its last turn what counts for nothing", move: sellsAtLast}, 0, 1.05},
 }
 
 func restsAtLast(g *Game, p *Player, a Action) Action {
 	if g.lastLap() && p.ID == g.state.TurnID && (a.Type == "improve" || a.Type == "buildPart") {
 		return Action{Type: "roll", Dice: g.botDice(p)}
+	}
+	return a
+}
+
+// sellsAtLast turns whatever brings it no points into last money, once it has done all else that it would before it rolls.
+func sellsAtLast(g *Game, p *Player, a Action) Action {
+	if !g.lastLap() || p.ID != g.state.TurnID || p.Ring != ringOuter || a.Type != "roll" {
+		return a
+	}
+	has := rungsAt(p.empireToCome())
+	for i := range p.Holdings {
+		h := &p.Holdings[i]
+		if h.Quarter > 0 && !h.Tied && h.Works == nil && h.Quick > 0 && h.counts() <= 0 && rungsAt(p.empireToCome()-h.toCome()) == has {
+			return Action{Type: "quickSale", HoldingID: h.ID, Qty: h.Qty}
+		}
 	}
 	return a
 }

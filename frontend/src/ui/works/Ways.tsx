@@ -3,7 +3,7 @@ import type { GameState, Holding, Player, Way } from '../../net/protocol'
 import { Button } from '../common/Button'
 import text from '../common/text.module.css'
 import { isFinished } from '../logic/landmarks'
-import { givesWords } from '../logic/quarters'
+import { countsMore, givesWords } from '../logic/quarters'
 import { harmOf, improveName, wayFacts, wayName } from '../logic/owning'
 import styles from './Ways.module.css'
 
@@ -21,7 +21,7 @@ export function Ways({ holding, ways, state, me, busy, onTake }: Props) {
       <ul className={styles.ways}>
         {ways.map((way, i) => {
           const option = i === 0 ? 0 : 1
-          const gives = givesWords(state, me, holding.quarter, way.adds)
+          const gives = givesWords(state, me, holding.quarter, countsMore(holding, way.adds))
           const short = way.cost - me.cash
           return (
             <li key={option}>

@@ -10,14 +10,14 @@ All money is whole pounds (integers). Prices are game values, not real quotes. 2
 The host can start once every other person has said they are ready. Bots always are, and nobody waits for somebody who has lost their connection. The host may also start without whoever is not ready, which takes them out. A rematch asks again.
 Players pick a dream from a catalogue of 31 (shared dreams allowed), a playing piece (repeats allowed) and a colour (unique) in the lobby. On start, each gets a random profession (no duplicates
 until the deck runs out), its cash savings and its loans. A job that pays more than £4,000 a month
-starts with £1 extra in savings for each £1 above that, on the first day only: a vet has £300 more, a pilot £5,200. Turn order is random. Everyone starts at inner space 0.
+starts with £1 extra in savings for each £1 above that, and another £2.50 for each £1 above £6,000, on the first day only: a vet has £300 more, a pilot £13,200. Turn order is random. Everyone starts at inner space 0.
 Everybody plays for points, in a race to a flag: see The race.
 
 - **Length**: the host chooses `short`, `normal` or `long`, which plants the flag, with `setLength`. Everybody sees what each would mean for as many as are sitting there (`race.choices`, in the lobby only): the points, the round in which
   the flag starts to walk, the rounds that the middle one of many games between bots takes, and the minutes that so many rounds come to. The minutes rest on two guesses, 35 seconds for a person's turn and 8 for a bot's, so the page says that they are one.
   Changing the length, or the running start with `setHeadStart`, asks everybody again whether they are ready.
 - **The running start** (`headStart`, on unless the host turns it off): everybody begins with two different things from the small and big decks, businesses or properties, with the deposit already paid. They are drawn so that
-  together they pay about 30% of what that job spends in a month, so a pilot has bigger things than a barista. They cannot be sold in the first 5 rounds (`tied`), which the opening page and a buyer's card say, and nobody counts on you for them.
+  together they pay about £600 a month and a tenth of what that job spends, so a pilot has bigger things than a barista, though not by as much as a pilot earns more. They cannot be sold in the first 5 rounds (`tied`), which the opening page and a buyer's card say, and nobody counts on you for them.
 - **Rounds** (`race.round`) count from 1. Somebody's second turn is part of the same round.
 
 ## The Grind (inner ring, 24 spaces, clockwise from 0)
@@ -399,7 +399,7 @@ it pays (`pays`). A share below is of the owner's best payday, rounded down to �
 - What is left to chance is drawn on the day, so there is nothing to find out early.
 - **New places** are stamps from somewhere on the map: a visit, a hotel, a trip or a weekend. A good cause, the bell, a hobby or a turn of fame is no place, and nor is moving to the Isle of Considerable Discretion.
 - **As the game ends**, however it does: if the letter about the research centre has not come by then, its first good result does, for +1 to your name. It is never both.
-- **In the race** a name brings points by the full ten, so what a dream adds to a name counts once it carries it over the next one. A stamp brings no points, and is only something for a dream that makes something of new places. In the last lap the roofers never take up a level something that has already gone up one.
+- **In the race** every 2 of reputation bring a point, so what a dream adds to a name counts at once. A stamp brings no points, and is only something for a dream that makes something of new places. In the last lap the roofers never take up a level something that has already gone up one.
 
 ### Round the ring
 Kinds: 0,8,16,24 payday. 4,9,12,20,25,28 dream. 6,22 letter (`setback` in code). 14,30 giving. 2,10,18,26 and 5,13,21,29 visit.
@@ -486,8 +486,8 @@ affects play. `price` is presented as a deposit on something you own, or, where 
 that costs `value` each year. Values are rounded estimates from sale prices, listings and similar projects, not valuations.
 
 **Your dream**: buy it with at least its `stamps` requirement. It does not end the game: see The race, below. Everything on the ring stays open afterwards. Stamps are unique by name and carry over from The Grind.
-Pricier dreams need fewer stamps, so all are roughly equal in difficulty. There are five pairs: £5m and 12 stamps, £6m and 11, £6.25m
-and 10, £6.5m and 9, £6.75m and 8. A test plays 600 bot games or more at each table size, and fails if the
+Pricier dreams need fewer stamps, so all are roughly equal in difficulty. There are five pairs: £4.5m and 12 stamps, £6m and 11, £6.5m
+and 10, £7m and 9, £7.5m and 8. A test plays 600 bot games or more at each table size, and fails if the
 pair that wins most often does so more than 1.6 times as often as the pair that wins least. It holds the seats round the table to the same limit.
 
 ## Counting on you
@@ -588,14 +588,15 @@ things there pay each payday (`strengths`, strongest first, without those whose 
 | A business made from fifteen minutes of fame | Where its owner is standing or, if it began in The Grind, like everything else from there |
 
 - **What counts** is what your things there pay each payday, with any work that has been paid for and has not stopped. A snag, a repair or damage counts for less until it is put right, and something that loses money takes away. Below nought is nought.
-- **What you brought from The Grind counts for what has become of it since.** What it already paid as it arrived (`arrived` on what you own) is left out of its quarter, so it starts at nothing and grows as you build it up. With all of it counted, the best paid jobs won twice as often as the worst: whoever
+- **What you brought from The Grind counts for what has become of it since.** What it already paid as it arrived (`arrived` on what you own) is left out of its quarter, so it starts at nothing and grows as you build it up. If it comes to pay less than it did, it counts for nothing, but it takes nothing away from what stands beside it as long as it still pays something. Otherwise a healthy hotel that had run down would hurt its owner, who would do better to sell it. With all of it counted, the best paid jobs won twice as often as the worst: whoever
   arrived with the most ran the most quarters without lifting a finger.
 - **Level** things leave the quarter with whoever ran it. If neither of them did, nobody runs it, and nobody runs one where nothing pays.
+- **The page says so where it matters**: on what you own, how much of what it pays counts there. Before work on it, how much of what that adds would count, and whether it would win the quarter. Before a sale, whether it would lose you one.
 - It is worked out again after every move and whenever somebody leaves, and the board is told (`quarter-taken`). There are no judging days. Missing turns or moving abroad changes nothing. Selling something, or a business closing, counts at once, and whatever somebody owned leaves with them.
-- **Each is worth 15 points**, or 10 at a table of five or six, where the end would otherwise be too much of a lottery (`race.worth.quarter`). It is fixed as the game starts, whoever leaves.
+- **Each is worth 15 points** with two players, 12 with three or four and 8 with five or six, since the end would otherwise be more of a lottery the more of you there are (`race.worth.quarter`). It is fixed as the game starts, whoever leaves.
 - **Running one brings no points until the final count.** Until then `inHand` on each score says what those somebody runs would bring that day. It is never in a total, brings nobody nearer the flag and settles no tie.
 - While a table plays on after the end there are no quarters. A rematch starts again.
-- **Bots** have a big deal stand in the next quarter if it would win that one and not the one they are in. Before the last lap, winning a quarter is worth three of their best paydays to them, or two where it brings 10, as so many rungs would be. On their last turn they weigh up rungs and quarters together, for
+- **Bots** have a big deal stand in the next quarter if it would win that one and not the one they are in. Before the last lap, winning a quarter is worth to them what rungs with as many points would be: three of their best paydays for 15. On their last turn they weigh up rungs and quarters together, for
   the most points and then the least money.
 - In 1,200 games between bots for each length and size, with the running start, a quarter is taken from somebody 5, 7, 8 and 11 times in a normal game with 2, 3, 4 and 6 players, 4 to 9 times in a short one and 6 to 13 in a long one. A bot that pays quarters no heed wins as often as the rest, 0.9 to 1.0 of its share: building up what you own
   wins them anyway. `go test -tags balance ./internal/game -run 'TestBotsPlayForQuarters|TestTheEmpireIsWorthPlayingFor' -v` measures it, with the same settings as the race.
@@ -610,6 +611,7 @@ Once everybody has had their last turn there is one more question for everybody 
 - **Saying nothing** (`done`, or running out of time) lets the rules choose by what everybody can see: the quarter it would win them by most or, if there is none, the one where their things pay most.
 - **Then the quarters are opened** one by one from the Harbour round, before anything else comes out. The strongest runs it and has its points. If the strongest are level, whichever of them ran it before the money came keeps it. If neither did, nobody has it.
   `result.quarters` has who ran each (`wasId`), who does now (`runnerId`), what everybody had there with how much of that was money, and the order after it.
+- Everybody has the time of one turn to answer, from the moment it is put, and nobody's begins again when somebody leaves. The page counts down to the first of those who are still at the table.
 - Whoever leaves before answering takes their money with them. Whoever is away is played for like a silent player.
 - **Bots** go only by what everybody can see. They draw one from the quarters they could lose and those they could win, and lean towards those of whoever is in front.
 - If everybody in a normal game puts their money against whoever is in front, that player seldom loses more than two quarters to it, and still wins 96, 84, 77 and 74% of the time with 2, 3, 4 and 6 players.
@@ -702,7 +704,7 @@ their people (`staff`), letting a hotel run down that they then stay in (`stay`)
 - What a case does to the name of somebody still in The Grind counts from the day they leave it.
 
 ## Your name
-Everybody has a reputation from the day they reach The Good Life. It starts at 40 (30 after saying nothing about a bad offer), stays between 0 and 100, and brings 5 points for each full 10 above 40. Under 30 it costs 5. `fame` holds it, so having `fame` does
+Everybody has a reputation from the day they reach The Good Life. It starts at 40 (30 after saying nothing about a bad offer), stays between 0 and 100, and brings 1 point for every 2 above 40. Under 30 it costs 5. `fame` holds it, so having `fame` does
 not mean having a dream: `dreamTurn` does. `standing` gives the name that goes with it and what that does, and the board is told when it changes (`name-changed`).
 
 | Name | Reputation | Sellers | Buyers | Problems and letters | A witness in court |
@@ -740,17 +742,17 @@ a problem, and so on: see Counting on you. The rest are like anybody else's. The
 ## The race
 Everybody plays for points, which everybody sees from the first turn to the last (`scores`, best first). The first to reach the flag calls the last lap, and then the most points wins.
 
-**Points**, all in fives:
+**Points**, all in fives but for a name and the quarters:
 
 | | Points | |
 |---|---|---|
 | Leaving The Grind | 10 | Kept |
 | Your dream, whichever it is | 20 | Kept |
 | What you run (`kept`): what your businesses, properties and hotels pay each payday in The Good Life | 5 for each rung below | Can fall |
-| Your name (`reputation`) | 5 for each full 10 above 40, up to 30. Under 30 costs 5 | Can fall |
+| Your name (`reputation`) | 1 for every 2 above 40, up to 30. Under 30 costs 5 | Can fall |
 | Giving the Plain Bill to everybody (`lasting`) | 5 | Kept |
 | Each part of a landmark, also in `lasting` (see Landmarks) | 5, up to 40 | Kept |
-| Each quarter you run (see The four quarters) | 15, or 10 with five or six players | Only at the final count |
+| Each quarter you run (see The four quarters) | 15 with two players, 12 with three or four, 8 with five or six | Only at the final count |
 | Coming back from a real loss (`comebacks`) | 5, or 10 after going broke | Kept |
 
 The rungs are £180k, £250k, £350k, £500k, £700k, £1m, £1.4m, £2m and £2.8m, so every second one is about twice as much. Shares, a pension and cash count for nothing, and nor do stamps, which are only for the dream.
@@ -769,14 +771,14 @@ A total is never below nought.
 - Totals are compared with the flag once, as each turn ends. A comeback completed on that turn counts.
 
 **The last lap** (`closing`) is called when somebody reaches the flag (`why` is `flag`), when everybody agrees to it (`called`) or when the flag has walked all the way (`late`). The round is finished, and then everybody
-has one more turn. Nothing calls it off, even if the points of whoever reached the flag then fall. `left` counts the rounds, with this one: 2 and then 1.
+has one more turn. **With two players**, where somebody reached the flag, the other one has that last round alone, with two turns in it, one after the other. Whoever got there first sits it out (`closing.aloneId` is who does not), and is only asked what becomes of what they own. Nothing calls it off, even if the points of whoever reached the flag then fall. `left` counts the rounds, with this one: 2 and then 1.
 - From then on no lawsuit starts, no weekend is sent, nobody offers advice about tax and nobody lends: `borrow` and `remortgage` are refused. A cost that has to be met is still lent for.
 - **The last turn**: whatever is bought counts. Each thing can go up one level at most, and builders can be found for several things at once, so that property is no worse to have than businesses.
 - **Calling time**: `callTime` asks the table, before a roll on your own turn and once every 5 rounds at most (`callIn`). Every person who is not away answers with `vote`, 0 for yes and 1 for no, whoever has the turn
   (`call`). One no ends it. Bots are not asked. The question lapses when a new turn of whoever asked it begins, but not at their second turn of the same round.
 
 **Two turns a round**: once somebody has left The Grind, whoever is last in it has two turns a round, one after the other. With five or six players it is the last two. It stops once their things pay 90% of what they spend, or they could stay to buy
-cheap things that pay a hundred times as much outside. A missed turn uses up one of the two, and there are none in the last round.
+cheap things that pay a hundred times as much outside. A missed turn uses up one of the two, and there are none in the last round, but for whoever has it alone.
 
 **Comebacks** (`comebacks` on each player, from the day of the loss). Each kind pays once:
 
@@ -791,13 +793,13 @@ Selling, settling and walking away never count. Leaving The Grind multiplies the
 **The last choice**: after the final card, anybody who owns something says what becomes of it with `lastChoice`: keep it running (0), hand it on (1) or give it away (2). It changes no
 points, and settles what is said about them afterwards. Saying nothing keeps it running. Bots go by the public figure they are.
 
-**The final count**: the server settles everything at once, so nothing waits for a browser. Anybody whose things cover what they spend leaves The Grind, since they have no other turn to do it on. Work that has been paid for counts as finished, unless it had stopped for want of money. Open lawsuits are heard. Then whatever was kept back comes out, one
+**The final count**: the server settles everything at once, so nothing waits for a browser. Anybody whose things cover what they spend leaves The Grind, since they have no other turn to do it on. Work that has been paid for counts as finished, unless it had stopped for want of money. Then comes the one question that is left (see The last money), and once everybody has answered it, open lawsuits are heard and the quarters are opened. Last of all, whatever was kept back comes out, one
 thing at a time. `result` holds the winners, the scores, everybody's place with the source of points that did most for them (`places`: where they were furthest above the table's average, or else their biggest), the order before any secret came out
 (`before`), what settled it (`decided`), each loose end with what it cost (`points`) and any new order after it (`order`), and three true lines about each player ten years on, with one kind line for whoever
 had left.
 - **Best moments** (`places[].moments`): up to four things from each player's game that everybody saw at the time, in the order they came. Coming back from a loss, reaching the flag first, climbing back from far behind, the dream, leaving The Grind, winning in court,
   the dearest thing bought, floating a business and the best payday. Nothing private is among them. Climbing back means finishing first after being 15 points or more behind, or two places higher than their lowest.
-- **How it is shown**: the last day, the cases that were still open, the count as it stood before any secret, each secret with what it cost and who that puts in front, whoever had left, and then the podium from the last place to the first, with
+- **How it is shown**: the last day, the cases that were still open, the quarters one by one with everybody's last money, the count as it stood before any secret, each secret with what it cost and who that puts in front, whoever had left, and then the podium from the last place to the first, with
   each player's story. It takes 45 to 90 seconds, and anybody may skip it (`watched`). A rematch or playing on waits until everybody connected has seen it, or for 90 seconds. The podium can be seen again at any time while the table plays on.
 
 Level totals go to whoever has their dream, then the earlier dream, then whoever's things pay more, then the most cash, with what is set aside for tax or put down on a dream. If they are still level, they share the place.

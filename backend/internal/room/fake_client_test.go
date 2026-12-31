@@ -11,13 +11,14 @@ import (
 
 // fakeClient remembers what a room told it.
 type fakeClient struct {
-	mu    sync.Mutex
-	token string
-	last  *game.State
-	mine  *game.Mine
-	raw   []string // every message, as it came
-	drops []DropReason
-	notes []string // refusals and other notices
+	mu     sync.Mutex
+	token  string
+	last   *game.State
+	mine   *game.Mine
+	raw    []string // every message, as it came
+	shared []byte   // the part of the last state that is for the whole table
+	drops  []DropReason
+	notes  []string // refusals and other notices
 }
 
 func (c *fakeClient) Send(message []byte) {
@@ -42,6 +43,13 @@ func (c *fakeClient) Send(message []byte) {
 	if m.State != nil {
 		c.last, c.mine = m.State, m.Mine
 	}
+}
+
+func (c *fakeClient) SendState(shared, mine []byte) {
+	c.Send(WithMine(shared, mine))
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.shared = shared
 }
 
 func (c *fakeClient) Drop(reason DropReason) {

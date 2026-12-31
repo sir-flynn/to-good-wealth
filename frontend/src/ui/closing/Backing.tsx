@@ -37,6 +37,7 @@ export function LastMoney({ card, state, me, act, busy, backing }: Props & { /**
       </Stage>
     )
   }
+  const carried = me.holdings.some(({ arrived }) => arrived)
   return (
     <Stage title={card.title} icon="kind:backing"> {/* the answers scroll with the rest, or on a small phone they would hide what they are about */}
       <p className={text.note}>{lastMoneyWords(backing, state.race?.worth.quarter)}</p>
@@ -51,6 +52,7 @@ export function LastMoney({ card, state, me, act, busy, backing }: Props & { /**
           )
         })}
       </div>
+      {carried && <p className={text.quiet}>What you brought out of The Grind counts only for what you have added to it since.</p>}
       <p className={text.quiet}>{card.body} What becomes of all you built changes nothing here.</p>
     </Stage>
   )

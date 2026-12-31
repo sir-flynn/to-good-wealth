@@ -37,7 +37,7 @@ type conn struct {
 
 	ctx      context.Context // ends with the connection
 	cancel   context.CancelFunc
-	queue    chan []byte
+	queue    chan outgoing
 	stopOnce sync.Once
 	stopped  chan closing
 }
@@ -47,13 +47,21 @@ func newConn(s *Server, ws *websocket.Conn, from address.Origin) *conn {
 	return &conn{
 		ctx: ctx, cancel: cancel,
 		server: s, ws: ws, from: from,
-		queue:   make(chan []byte, s.limits.SendQueue),
+		queue:   make(chan outgoing, s.limits.SendQueue),
 		stopped: make(chan closing, 1),
 	}
 }
 
-// Send queues a message. A client that has fallen too far behind is cut off at once, and may rejoin.
-func (c *conn) Send(message []byte) {
+// outgoing is a message in the queue. The body of a state is the same bytes in every queue at the table, so that slow clients share one copy,
+// and it is joined to the part that is only for this one as it is written.
+type outgoing struct{ body, mine []byte }
+
+func (c *conn) Send(message []byte) { c.enqueue(outgoing{body: message}) }
+
+func (c *conn) SendState(shared, mine []byte) { c.enqueue(outgoing{shared, mine}) }
+
+// enqueue takes a message for later. A client that has fallen too far behind is cut off at once, and may rejoin.
+func (c *conn) enqueue(message outgoing) {
 	select {
 	case c.queue <- message:
 	default:
@@ -152,7 +160,7 @@ func (c *conn) write() {
 			return
 		case message := <-c.queue:
 			timeout, cancel := context.WithTimeout(c.ctx, c.server.limits.WriteTimeout)
-			err := c.ws.Write(timeout, websocket.MessageText, message)
+			err := c.ws.Write(timeout, websocket.MessageText, room.WithMine(message.body, message.mine))
 			cancel()
 			if err != nil {
 				_ = c.ws.CloseNow()

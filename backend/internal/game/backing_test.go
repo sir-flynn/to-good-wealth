@@ -242,7 +242,7 @@ func TestTheRestIsSettledBeforeTheQuestion(t *testing.T) {
 	g, p := asked(t, func(_ *Game, p []*Player) {
 		thingIn(p[0], 1, 100_000)
 		h := thingIn(p[1], 1, 90_000)
-		h.Works = &Works{Left: 2, adds: 30_000}
+		h.Works = &Works{Left: 2, Adds: 30_000}
 	}, 500_000, 500_000)
 	equal(t, "work that is paid for is done", p[1].Holdings[0].Cashflow, 120_000)
 	equal(t, "run by", g.runnerOf(1), p[1].ID)

@@ -34,7 +34,7 @@ func (p *Player) empireToCome() int {
 // toCome is what something pays each payday, with work that has been paid for and has not stopped.
 func (h *Holding) toCome() int {
 	if h.Works != nil && !h.Works.Stopped {
-		return h.Cashflow + h.Works.adds
+		return h.Cashflow + h.Works.Adds
 	}
 	return h.Cashflow
 }
@@ -43,11 +43,20 @@ func (h *Holding) toCome() int {
 // to a rung counts too. In the last lap only a whole one does, and money is good for nothing else. Winning the quarter it stands in is worth
 // as many rungs as bring the same at any time, although nobody has those points until the end.
 func (g *Game) worthPoints(p *Player, cost, adds, quarter int) bool {
+	return g.worthPointsIf(p, cost, adds, g.wouldWin(p, quarter, adds))
+}
+
+// worthPointsWith is the same for making something better that a player owns.
+func (g *Game) worthPointsWith(p *Player, h *Holding, cost, adds int) bool {
+	return g.worthPointsIf(p, cost, adds, g.winsWith(p, h, adds))
+}
+
+func (g *Game) worthPointsIf(p *Player, cost, adds int, winsQuarter bool) bool {
 	if p.unaware || p.Ring != ringOuter || cost > g.botSpare(p) || g.putsOffDream(p, cost) {
 		return false
 	}
 	has, wins := p.empireToCome(), 0
-	if g.wouldWin(p, quarter, adds) {
+	if winsQuarter {
 		wins = g.state.Race.Worth.Quarter * 100 / rungPoints
 	}
 	if g.lastLap() {
@@ -61,6 +70,7 @@ type job struct {
 	action     Action
 	cost, adds int
 	quarter    int // where it adds that
+	uncounted  int // of what it adds, what does not count there
 	points     int // for the thing itself, whatever it adds
 }
 
@@ -75,7 +85,7 @@ func (g *Game) lastJobs(p *Player) []job {
 			continue
 		}
 		option := len(ways) - 1 // the cheapest, which adds as much as any
-		open = append(open, job{action: Action{Type: "improve", HoldingID: h.ID, Option: option}, cost: ways[option].Cost, adds: ways[option].Adds, quarter: h.Quarter})
+		open = append(open, job{action: Action{Type: "improve", HoldingID: h.ID, Option: option}, cost: ways[option].Cost, adds: ways[option].Adds, quarter: h.Quarter, uncounted: ways[option].Adds - h.countsMore(ways[option].Adds)})
 	}
 	slices.SortStableFunc(open, func(a, b job) int { return cmp.Compare(b.adds*a.cost, a.adds*b.cost) })
 	open = open[:min(len(open), botPlansFor)]
@@ -111,7 +121,7 @@ func cheapestClimb(open []job, has, cash int, needs quarterNeeds, aQuarter int) 
 			if set&(1<<i) != 0 {
 				cost, pays, points = cost+j.cost, pays+j.adds, points+j.points
 				if j.quarter > 0 {
-					adds[j.quarter-1] += j.adds
+					adds[j.quarter-1] += j.adds - j.uncounted
 				}
 			}
 		}
