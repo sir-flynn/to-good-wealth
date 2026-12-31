@@ -3,6 +3,7 @@ import { fromEarth } from '../../../src/world/maps/where.ts'
 import { open } from '../../../src/world/maps/pack.ts'
 import { packMap } from '../pack.mjs'
 import { drawClosest } from './closest.mjs'
+import { mendClouds } from './clouds.mjs'
 import { chartedSea } from './drawing.mjs'
 import { pictureFaults } from './faults.mjs'
 import { LIGHT, crisp, greys, picture, reader, smaller } from './fields.mjs'
@@ -34,11 +35,12 @@ async function around(file, map) {
 }
 
 /** `homes` are the private homes that stand on this map. Gives back the two files, and what is wrong with what they were made from. */
-export async function make(map, { from, up, homes = [], cloudy }) {
+export async function make(map, { from, up, homes = [], cloudy, mend }) {
   const { id, level, half } = map
   const { steep, step, quality } = LEVELS[level]
   const size = SIZE
   const { colour, height, cover, lights, osm, canopy } = from
+  if (mend) mendClouds({ colour, cover, size })
   const faults = level > 1 ? pictureFaults({ id, colour, height, cover, size, cloudy }) : []
   const credits = ['blue-marble', 'black-marble', ...from.surveys]
   let graded

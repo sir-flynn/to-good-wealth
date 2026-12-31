@@ -134,7 +134,7 @@ async function makeAll() {
     const start = Date.now()
     try {
       const from = await gather(map, { shelf, tiles: nowhere, ask: () => { throw new Error('is not gathered yet') }, sites: nearest(map), picture: pictureOf(map) })
-      const { files, faults } = await make(map, { from, up: map.within ? upFor(map) : null, homes, cloudy: map.cloudy })
+      const { files, faults } = await make(map, { from, up: map.within ? upFor(map) : null, homes, cloudy: map.cloudy, mend: map.mend })
       if (faults.length) throw new Error(faults.join('; '))
       const sizes = Object.values(files).map((file) => `${Math.round(shelf.finish(file).bytes / 1000)} KB`)
       console.log(`${map.id}: ${sizes.join(' and ')}, in ${Math.round((Date.now() - start) / 1000)} s`)

@@ -1,4 +1,5 @@
 // What must be right about a picture or a place before anything is made of it. Each gives back what is wrong, in words.
+import { KIND } from './cover.mjs'
 import { fromEarth } from '../../../src/world/maps/where.ts'
 
 /** The share of a picture's squares, 32 by 32 dots, for which something is true. */
@@ -14,13 +15,14 @@ function shareOfSquares(size, test) {
 }
 
 /** Blank tiles come as ordinary answers, of one colour from edge to edge. Open sea is nearly so, and is let pass. */
-export function blankShare({ colour, height, size }) {
+export function blankShare({ colour, height, cover, size }) {
   return shareOfSquares(size, (left, top, wide) => {
     const first = (top * size + left) * 3
     let land = 0
     for (let y = top; y < top + wide; y += 2) for (let x = left; x < left + wide; x += 2) {
       const i = y * size + x
       for (let k = 0; k < 3; k++) if (Math.abs(colour[i * 3 + k] - colour[first + k]) > 1) return false
+      if (cover?.[i] === KIND.snow) return false // a field of snow is as white as a picture can be
       if (height[i] > 4) land++
     }
     return land > (wide * wide) / 8 || colour[first] > 200 || colour[first] + colour[first + 1] + colour[first + 2] === 0
@@ -41,7 +43,7 @@ export function cloudShare({ colour, height, cover, size }) {
 export function pictureFaults({ id, colour, height, cover, size, cloudy = 0.01 }) {
   const found = []
   if (colour.length !== size * size * 3 || height.length !== size * size) return [`${id} is of the wrong size`]
-  const blank = blankShare({ colour, height, size })
+  const blank = blankShare({ colour, height, cover, size })
   if (blank > 0.004) found.push(`${id} is blank over ${(blank * 100).toFixed(1)}% of it`)
   const cloud = cloudShare({ colour, height, cover, size })
   if (cloud > cloudy) found.push(`${id} has cloud over ${(cloud * 100).toFixed(1)}% of it`)

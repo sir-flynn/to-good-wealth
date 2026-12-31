@@ -2,6 +2,7 @@ import { expect, it } from 'vitest'
 import { fromEarth, toEarth } from '../../../src/world/maps/where.ts'
 import { withoutHomes } from './closest.mjs'
 import { KIND, coverAddress } from './cover.mjs'
+import { mendClouds } from './clouds.mjs'
 import { dayIn } from './extracts.mjs'
 import { blankShare, cloudShare, pictureFaults, pinFaults, siteFaults } from './faults.mjs'
 import { blur, smaller } from './fields.mjs'
@@ -24,6 +25,7 @@ it('refuses a blank picture, and lets a plain sea pass', () => {
   const blank = filled([255, 255, 255], 0)
   expect(blankShare({ colour: blank, height: level(80), size: SIZE })).toBe(1)
   expect(pictureFaults({ id: 'isle-4', colour: blank, height: level(80), size: SIZE }).join()).toContain('blank')
+  expect(blankShare({ colour: blank, height: level(3000), cover: new Uint8Array(SIZE * SIZE).fill(KIND.snow), size: SIZE })).toBe(0)
   expect(blankShare({ colour: filled([8, 20, 40], 0), height: level(0), size: SIZE })).toBe(0)
   expect(pictureFaults({ id: 'isle-4', colour: filled([70, 90, 50]), height: level(80), size: SIZE })).toEqual([])
 })
@@ -33,6 +35,17 @@ it('refuses cloud, and knows snow and bright sand from it', () => {
   expect(pictureFaults({ id: 'isle-4', colour: white, height: level(80), size: SIZE }).join()).toContain('cloud')
   expect(cloudShare({ colour: white, height: level(80), cover: new Uint8Array(SIZE * SIZE).fill(KIND.snow), size: SIZE })).toBe(0)
   expect(cloudShare({ colour: white, height: level(3000), size: SIZE })).toBe(0)
+})
+
+it('mends a cloud with the green of the same wood, and leaves the town beside it alone', () => {
+  const cloud = (i) => i % SIZE > 100 && i % SIZE < 130 && i < SIZE * 40
+  const cover = Uint8Array.from({ length: SIZE * SIZE }, (_, i) => (i % SIZE < 160 ? KIND.trees : KIND.built))
+  const colour = Uint8Array.from({ length: SIZE * SIZE * 3 }, (_, i) => (cloud(Math.floor(i / 3)) || cover[Math.floor(i / 3)] === KIND.built ? 215 : [30, 60, 32][i % 3]))
+  mendClouds({ colour, cover, size: SIZE })
+  const at = (x, y) => [...colour.subarray((y * SIZE + x) * 3, (y * SIZE + x) * 3 + 3)]
+  expect(at(115, 20)).toEqual([30, 60, 32])
+  expect(at(200, 20)).toEqual([215, 215, 215])
+  expect(at(20, 20)).toEqual([30, 60, 32])
 })
 
 it('refuses a picture of the wrong size and heights that cannot be', () => {
