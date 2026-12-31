@@ -141,10 +141,10 @@ const metresIn = (text) => parseFloat(text) * (/^\s*[\d.]+\s*('|ft|feet)/.test(t
 const isArch = (tags) => parseFloat(tags['building:levels']) === 0 && metresIn(tags.height) > 20
 const storeyed = (storeys) => storeys * 3.1 + 0.6
 
-/** What a list of places says of its main building: `{ metres }` or `{ storeys }`, from somewhere better than the map. */
+/** What a list of places says of its main building: `{ metres }` or `{ storeys }`, from somewhere better than the map. Counted storeys are still a guess in metres. */
 export function heightTold({ metres, storeys }) {
   const ridge = metres ?? storeyed(storeys)
-  return { ridge, eaves: ridge, guess: 0 }
+  return { ridge, eaves: ridge, guess: metres ? 0 : 1 }
 }
 
 /**

@@ -124,6 +124,7 @@ it('tells a tower or an arch from the building it belongs to', () => {
   expect(heightOf({ building: 'office', height: "100'" }, 7, 40).ridge).toBeCloseTo(30.48)
   expect(heightTold({ metres: 39 })).toMatchObject({ ridge: 39, guess: 0 })
   expect(heightTold({ storeys: 6 }).ridge).toBeCloseTo(19.2)
+  expect(heightTold({ storeys: 6 }).guess).toBe(1)
 })
 
 const ringOf = (half, [x, up] = [0, 0]) => [[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]].map(([a, b]) => toEarth({ ...SITE, turn: 0 }, x + a * half, up + b * half))

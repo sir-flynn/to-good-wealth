@@ -114,6 +114,6 @@ it('misses each credit that a finished map or place cannot do without', () => {
 
 it('stops at a place that is more to download than any may be', () => {
   const six = [1, 2, 3, 4, 5, 6].map((level) => ({ id: `isle-${level}` }))
-  expect(weightFaults({ id: 'isle' }, six, () => PLACE.light / 7)).toEqual([])
-  expect(weightFaults({ id: 'isle' }, six, (name) => (name.endsWith('fine') ? PLACE.fine / 5 : 1)).join()).toContain('isle takes 8.3 MB in fine maps')
+  expect(weightFaults({ id: 'isle' }, six, () => Math.floor(PLACE.light / 7))).toEqual([])
+  expect(weightFaults({ id: 'isle' }, six, (name) => (name.endsWith('fine') ? PLACE.fine / 5 : 1)).join()).toContain('isle takes 8.5 MB in fine maps')
 })
