@@ -12,7 +12,7 @@ type limit struct{ low, high float64 }
 // neverMet are the figures that a normal race misses at every size of table. Neither may get much worse than it was when it was written down,
 // and everything else is held to its target here, on games that are the same every time.
 var neverMet = map[string]limit{
-	"F18 by seat after whoever called":            {high: 20}, // which whoever called usually wins
+	"F18 by seat after whoever called":            {high: 20}, // it cannot be met while whoever called wins 65% or more: with two players that alone makes 1.9
 	"F21 first payday outside after second turns": {high: 1.85},
 }
 

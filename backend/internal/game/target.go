@@ -22,9 +22,9 @@ type course struct{ flag, walks, rounds int }
 // The flags were chosen from games that no flag ended, 1,200 for each size of table, so that each length takes about as long as it should
 // with the points there are. More points mean choosing them again. The walk begins a few rounds after the slowest twentieth would be done.
 var courses = map[string][maxPlayers - MinPlayers + 1]course{
-	raceShort:  {{65, 66, 46}, {65, 58, 43}, {65, 54, 41}, {65, 52, 39}, {65, 49, 38}},
-	raceNormal: {{80, 78, 55}, {80, 71, 52}, {80, 66, 50}, {80, 64, 48}, {80, 61, 47}},
-	raceLong:   {{95, 95, 65}, {95, 90, 62}, {95, 90, 60}, {95, 89, 59}, {95, 88, 59}},
+	raceShort:  {{65, 66, 45}, {65, 58, 42}, {65, 54, 40}, {65, 52, 38}, {65, 49, 37}},
+	raceNormal: {{80, 78, 54}, {80, 71, 51}, {80, 66, 50}, {80, 64, 48}, {80, 61, 47}},
+	raceLong:   {{95, 95, 64}, {95, 90, 61}, {95, 90, 60}, {95, 89, 59}, {95, 88, 59}},
 }
 
 var lengths = []string{raceShort, raceNormal, raceLong}
@@ -33,7 +33,7 @@ var lengths = []string{raceShort, raceNormal, raceLong}
 var slowerStart = [maxPlayers - MinPlayers + 1]int{17, 13, 12, 11, 10}
 
 // longerGame is how many rounds the middle game takes besides, for the same reason.
-var longerGame = [maxPlayers - MinPlayers + 1]int{10, 9, 8, 8, 7}
+var longerGame = [maxPlayers - MinPlayers + 1]int{11, 10, 8, 7, 7}
 
 const (
 	secondsATurn = 35 // for a person. Nobody has timed it yet
