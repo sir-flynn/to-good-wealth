@@ -87,8 +87,9 @@ export function useJourneys(way: Way): Offer | null {
     let held = 0
     const timer = setInterval(() => {
       const { state, myId } = useGame.getState()
-      const { coming, ready } = useAway.getState()
+      const { coming, ready, hopeless } = useAway.getState()
       quiet = state && myId && isAtLeisure(state, myId, around()) ? quiet + LOOK_MS : 0
+      if (hopeless === place) return setWaited(moment)
       if (coming === place && ready === place && (held += LOOK_MS) >= HELD_MS) return setWaited(moment)
       if (quiet < QUIET_MS) return
       if (way === 'fly' && coming !== place) useAway.setState({ coming: place }) // nothing is fetched before it is quiet

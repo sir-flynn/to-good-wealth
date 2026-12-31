@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState } from 'react'
 import { audio } from '../../audio'
+import { PartBoundary } from '../../PartBoundary'
 import { HAS_WORLD } from './useWay'
 
 // the list of maps is long, and nobody waits for it
@@ -22,7 +23,7 @@ export function MapCreditsButton({ className = 'button', there = HAS_WORLD }: { 
       >
         Map credits
       </button>
-      {open && <Suspense><MapCredits onClose={() => setOpen(false)} /></Suspense>}
+      {open && <PartBoundary problem="The credits could not be fetched." onLeave={() => setOpen(false)}><Suspense><MapCredits onClose={() => setOpen(false)} /></Suspense></PartBoundary>}
     </>
   )
 }

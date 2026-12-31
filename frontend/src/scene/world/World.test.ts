@@ -1,6 +1,8 @@
 import { PerspectiveCamera, type WebGLRenderer } from 'three'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { useGame } from '../../net/store'
 import { useSettings } from '../../settings/store'
+import { player, state } from '../../ui/logic/testState'
 import { mount } from '../../ui/logic/testMount'
 import type { BoardSide } from '../../world'
 import { emptyGlobe, emptyOuting, seatedCamera } from '../../world/journey/fixtures'
@@ -11,6 +13,7 @@ import { director } from '../camera/director'
 import { loan } from '../camera/loan'
 import { boardGlobe } from '../globe/boardGlobe'
 import { stage } from '../stage/stage'
+import { useBoard } from '../store'
 import { askFor, choose, heed, stayHere, useAway, wishFor } from './away'
 import { setOff } from './setOff'
 import { World } from './World'
@@ -135,6 +138,20 @@ it('waits with setting off until nothing is open and the table does not need the
   await until(() => away().place !== null, 0.5)
 })
 
+it('lets their own roll and walk end first', async () => {
+  useGame.setState({ state: state([player()]), myId: 'me' })
+  screen.render({ screen: 'game' })
+  useBoard.setState({ moving: ['me'] })
+  askFor(GLENEAGLES)
+  await settle()
+  made[0].done()
+  await wait(1)
+  expect(away()).toMatchObject({ ready: 'gleneagles', place: null })
+  useBoard.setState({ moving: [] })
+  await until(() => away().place !== null, 0.5)
+  useGame.setState({ state: null, myId: null })
+})
+
 it('stops the work when somebody would rather stay', async () => {
   askFor(GLENEAGLES)
   await settle()
@@ -251,7 +268,9 @@ it('leaves a place alone that could not be made three times, until somebody asks
     await wait(seconds)
   }
   expect(made).toHaveLength(3)
+  expect(away().hopeless).toBe('gleneagles')
   await flyTo('there')
+  expect(away().hopeless).toBeNull()
   expect(made).toHaveLength(4)
 })
 

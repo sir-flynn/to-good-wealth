@@ -19,7 +19,7 @@ import { holdJudgement } from '../pace/FrameTimes'
 import { useMoving } from '../pace/useMoving'
 import { stage } from '../stage/stage'
 import { thrift, useDots } from '../stage/thrift'
-import { recentre } from '../store'
+import { recentre, useBoard } from '../store'
 import { AT_HOME, type Away, useAway } from './away'
 import { GlobeDoor } from './GlobeDoor'
 import { likely } from './order'
@@ -69,7 +69,8 @@ export function World({ screen }: { screen: Screen }) {
   const latest = useRef(quality)
   latest.current = quality
   const refused = useSettings(s => !s.world)
-  const mine = useMe()?.dreamId
+  const me = useMe()
+  const mine = me?.dreamId
   const next = useAway(s => wantedOf(s, mine))
   const getting = useAway(s => s.getting)
   const tries = useRef(0)
@@ -129,7 +130,8 @@ export function World({ screen }: { screen: Screen }) {
     clearTimeout(again.current)
     useAway.setState({ ready: null })
     const failed = failures.current.get(id) ?? 0
-    if (failed > AGAIN_MS.length && useAway.getState().getting?.id !== id) return
+    if (failed > AGAIN_MS.length && useAway.getState().getting?.id !== id) return useAway.setState({ hopeless: id })
+    useAway.setState({ hopeless: null })
     outings.get(id).then(() => {
       failures.current.delete(id)
       if (tries.current === mine) useAway.setState({ ready: id })
@@ -139,6 +141,7 @@ export function World({ screen }: { screen: Screen }) {
       failures.current.set(id, failed + 1)
       if (asked?.id !== id) {
         if (failed < AGAIN_MS.length) again.current = setTimeout(() => make(id), AGAIN_MS[failed])
+        else useAway.setState({ hopeless: id })
         return
       }
       console.warn(`The way to ${asked.name} could not be made.`, error)
@@ -238,7 +241,7 @@ export function World({ screen }: { screen: Screen }) {
   /** Sets off for the place that was asked for, once it is ready and the player is doing nothing else at the table. */
   const goWhenReady = () => {
     const { getting: wanted, ready, folded } = useAway.getState()
-    if (!wanted || ready !== wanted.id || folded || trip.current || loan.lent || !director.free || isBusy()) return
+    if (!wanted || ready !== wanted.id || folded || trip.current || loan.lent || !director.free || isBusy() || (me && useBoard.getState().moving.includes(me.id))) return
     if (outings.atHand(wanted.id)) void setOff(wanted.id)
     else make(wanted.id) // left for a while, or made for another globe
   }

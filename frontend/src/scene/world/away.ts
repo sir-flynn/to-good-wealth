@@ -20,6 +20,8 @@ export interface Away {
   coming: string | null
   /** The one that has been made. Whoever asked for it sets off as soon as nothing at the table is in the way. */
   ready: string | null
+  /** It could not be made, time and again, so it is left until somebody asks for it. */
+  hopeless: string | null
   /** Where this player is on the way to, at, or on the way home from. Null at the board. */
   place: Destination | null
   stage: Stage | null
@@ -43,7 +45,7 @@ export interface Away {
 
 /** Whether this player's picture is away from the board. The game goes on without it, and nobody else is told. */
 export const useAway = create<Away>()(() => ({
-  destinations: [], globe: [], choosing: false, getting: null, coming: null, ready: null, place: null, stage: null, wish: null, problem: null,
+  destinations: [], globe: [], choosing: false, getting: null, coming: null, ready: null, hopeless: null, place: null, stage: null, wish: null, problem: null,
   folded: false, itself: false, still: null, slowly: false, lost: false, needed: null,
 }))
 

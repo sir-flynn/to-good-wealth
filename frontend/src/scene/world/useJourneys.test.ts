@@ -110,6 +110,17 @@ describe('a journey that begins by itself', () => {
     expect([away(), offered()]).toEqual([undefined, 'inn'])
   })
 
+  it('only offers a place that could not be made time and again', async () => {
+    takes = 200_000
+    moveIn()
+    await pass(5000)
+    expect(offered()).toBeUndefined()
+    useAway.setState({ hopeless: 'inn' })
+    await pass(1000)
+    expect([away(), offered(), useAway.getState().coming]).toEqual([undefined, 'inn', null])
+    useAway.setState({ hopeless: null })
+  })
+
   it('waits for as long as a slow machine takes to make the place ready', async () => {
     takes = 200_000
     moveIn()
