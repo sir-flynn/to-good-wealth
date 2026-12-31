@@ -49,6 +49,11 @@ const (
 	saysVATRegistered = "vat-registered" // Amount is what it cost to have left it late, if they did
 	saysTaxNamed      = "tax-named"      // a large sum was hidden, and everybody may read whose; Amount is the tax
 	saysMovedAbroad   = "moved-abroad"   //
+	saysRowOpened     = "row-opened"     // Ref is the row, for all of these
+	saysRowSigned     = "row-signed"     //
+	saysRowPapers     = "row-papers"     // the headline
+	saysRowCame       = "row-came"       // it happened
+	saysRowPassed     = "row-passed"     // or it did not
 	saysCameHome      = "came-home"      // or is counted as living here after all; Amount is the tax they owe for it
 )
 
@@ -66,6 +71,7 @@ var shots = map[string]int{
 	saysClosed: shotAll, saysFreshStart: shotAll, saysStakeBought: shotAll, saysHarmed: shotAll, saysSuitServed: shotAll, saysSuitHeard: shotAll,
 	saysDreamReserved: shotAll, saysDreamBought: shotAll, saysCasinoArrived: shotAll, saysLastDay: shotAll,
 	saysCarried: shotNone, saysStayed: shotNone, saysNameChanged: shotNone, saysSharesEnded: shotNone,
+	saysRowOpened: shotNone, saysRowSigned: shotNone, saysRowPassed: shotNone,
 }
 
 // telling numbers what the board is told, and rations the camera.

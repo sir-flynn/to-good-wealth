@@ -40,6 +40,7 @@ const (
 	kindCar         = "car"
 	kindHobby       = "hobby"
 	kindFavour      = "favour" // something a dream asks of its owner
+	kindRow         = "row"    // a contract with another country, or the trouble that came of it
 	kindTax         = "tax"    // a letter from the Ministry of Brown Envelopes
 	kindLast        = "last"   // what becomes of what a player built
 

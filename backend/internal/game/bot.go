@@ -89,6 +89,9 @@ func (g *Game) BotAction(id string) Action {
 			return a
 		}
 	}
+	if a, ok := g.botRow(p, g.state.Card); ok {
+		return a
+	}
 	if a, ok := g.botAsked(p, g.state.Card); ok {
 		return a
 	}

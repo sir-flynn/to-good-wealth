@@ -59,7 +59,7 @@ it('quotes only figures that are true of the board at that moment', () => {
   expect(said('Then nobody').state.world).toMatchObject({ id: 'cards', phase: 'on' })
   expect(said('First to 75').state).toMatchObject({ closing: null, race: { flag: 75 } })
   const won = said('75 points')
-  expect(won.state.scores!.map(({ total }) => total)).toEqual([75, 55])
+  expect(won.state.scores!.map(({ total }) => total)).toEqual([75, 65])
   expect(won.state.winnerId).toBe(YOU)
 })
 

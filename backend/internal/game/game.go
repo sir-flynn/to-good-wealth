@@ -29,6 +29,7 @@ type Game struct {
 	letter    letterTruth   // about the letter on the table, if there is one
 	mending   mendingTruth  // about what needs mending on the table, if anything does
 	craze     crazeSecret
+	rows      rowSecret
 	rates     ratesDecks
 	heating   bool // whether the central bank is likelier to raise its rate than cut it
 	// lastID numbers cards, holdings, rolls and log entries. It survives a rematch so clients never see a repeat.

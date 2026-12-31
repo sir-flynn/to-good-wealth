@@ -25,6 +25,8 @@ type raceTable struct {
 	headStart bool
 	upTo      int             // stop after this many rounds with no flag at all, or 0 to race
 	kinds     map[string]kind // how some of them play, by id
+	noRows    bool            // no country ever offers anybody a contract
+	watch     func(*Game)     // called after every move
 }
 
 // kind changes what a bot would do. It may look at the game but not change it, except for the bot's own notes.
@@ -102,6 +104,9 @@ func playRace(rt raceTable) (raced, error) {
 	if rt.upTo > 0 {
 		g.state.Race.Flag, g.state.Race.Planted, g.state.Race.Walks = noFlag, noFlag, noFlag
 	}
+	if rt.noRows {
+		g.rows.begun = mostRows[raceLong]
+	}
 	w, turn, moves := newRaceWatch(g), 0, 0
 	for g.inPlay() && g.state.Race.Round <= raceRoundsMost && (rt.upTo == 0 || g.state.Race.Round <= rt.upTo) {
 		id := g.Pending()[0]
@@ -126,6 +131,9 @@ func playRace(rt raceTable) (raced, error) {
 			return raced{}, fmt.Errorf("seed %d: %s could not %+v: %w", rt.seed, id, a, err)
 		}
 		w.after(p, round)
+		if rt.watch != nil {
+			rt.watch(g)
+		}
 	}
 	return w.finish(), nil
 }

@@ -12,7 +12,7 @@ func (g *Game) moveOuter(p *Player, steps int) {
 			break
 		}
 	}
-	if !g.dreamInReach(p) && g.crazeTurn(p) {
+	if !g.dreamInReach(p) && (g.crazeTurn(p) || g.rowTurn(p)) {
 		return
 	}
 	g.landOuter(p, paid)

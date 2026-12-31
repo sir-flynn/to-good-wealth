@@ -13,6 +13,7 @@ func (g *Game) openLobby() {
 	s.Card, s.LastRoll, s.Winner = nil, nil, nil
 	s.Closing, s.Scores = nil, []Score{}
 	s.Legacy, s.World, g.craze = nil, nil, crazeSecret{}
+	g.clearRows()
 	s.Race.Round, g.second, g.seconds, g.firstOut, g.dreamt = 0, false, 0, 0, false
 	g.plant()
 	s.Waiting, s.Log = []string{}, []LogEntry{}

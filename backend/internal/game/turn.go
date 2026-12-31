@@ -109,7 +109,7 @@ func (g *Game) apply(playerID string, a Action) error {
 	case "part":
 		return g.part(p)
 	case "answer":
-		return g.answerAsked(p, a.Option)
+		return g.answerAsked(p, a.Option, a.Ref)
 	case "setAside":
 		return g.setAside(p, a.Option)
 	case "sendReturn":
@@ -183,6 +183,7 @@ func (g *Game) handOver(index int, begun, second bool) {
 			g.untie()
 			g.playOn()
 			g.turnWorld()
+			g.turnRows()
 			g.publish()
 			g.bankRound()
 			g.stirCraze()
