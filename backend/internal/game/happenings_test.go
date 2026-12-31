@@ -98,7 +98,7 @@ func TestTheBoardIsToldOfHotelsAndDreams(t *testing.T) {
 	p.Pos, other.Pos = at, at
 	g.landVenture(p, space)
 	do(t, g, p, Action{Type: "buy"})
-	told(t, g, Happening{Kind: saysStakeBought, PlayerID: p.ID, HoldingID: stakeID(at), Space: &at, Amount: space.Price, Shot: shotAll})
+	told(t, g, Happening{Kind: saysStakeBought, PlayerID: p.ID, HoldingID: stakeID(at), PlaceID: space.Place.ID, Space: &at, Amount: space.Price, Shot: shotAll})
 	g.landVenture(other, space)
 	told(t, g, Happening{Kind: saysStayed, PlayerID: other.ID, OtherID: p.ID, HoldingID: stakeID(at), Space: &at, Amount: space.Price / 10, Shot: shotNone})
 

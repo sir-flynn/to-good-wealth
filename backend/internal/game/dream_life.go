@@ -228,6 +228,7 @@ func (g *Game) dreamTakes(p *Player, i int) {
 	p.stamp(placeStamp(&place))
 	p.DreamLife.been = len(p.Stamps)
 	g.dreamActs(p, i, dreamDeed{points: p.DreamLife.effects[i].Points, fill: []string{"{place}", place.Name}})
+	g.tellPlace(saysWentOut, p, place)
 }
 
 func (g *Game) somewhereNew(p *Player) (Place, bool) {

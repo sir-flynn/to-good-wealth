@@ -23,4 +23,5 @@ func placeStamp(place *Place) Stamp {
 func (g *Game) goOut(p *Player, card *Card) {
 	p.stamp(placeStamp(card.Place))
 	g.log(p.ID, fmt.Sprintf("%s went to %s.", p.Name, card.Place.Name))
+	g.tellPlace(saysWentOut, p, *card.Place)
 }

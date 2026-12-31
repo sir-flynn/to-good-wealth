@@ -278,6 +278,9 @@ func (g *Game) keep(p *Player, gift *Gift) {
 			h.Garden = append(h.Garden, gift.Ornament)
 		}
 	}
+	if gift.Kind == giftWeekend {
+		g.tellPlace(saysWentOut, p, *gift.Place)
+	}
 	g.log(p.ID, fmt.Sprintf("%s kept what %s sent: %s. %s", p.Name, from.Name, gift.what(), pick(g, content().gifts.Opened)))
 	if h := p.bestThing(); h != nil {
 		g.tellOf(p, *h, opened)
