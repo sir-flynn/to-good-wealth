@@ -6,7 +6,7 @@ import { Credits } from '../../world/credits/Credits'
 import type { Destination, Stage } from '../../world'
 import { director } from '../camera/director'
 import { useBoard } from '../store'
-import { choose, useAway } from './away'
+import { type Away, choose, useAway } from './away'
 import { inOrder } from './order'
 import { SeeWhere } from './SeeWhere'
 import { useNeeded } from './useNeeded'
@@ -21,9 +21,9 @@ const said = (name: string, stage: Stage | null, waiting: boolean) => {
 }
 
 /** What the page says about the world beyond the board: where one can go, and how to come home. */
-export function WorldPanels() {
-  const { destinations, choosing, place, stage, waiting, problem } = useAway()
-  const needed = useNeeded()
+export const WorldPanels = () => <Panels {...useAway()} needed={useNeeded()} />
+
+export function Panels({ destinations, choosing, place, stage, waiting, problem, needed }: Away & { needed: boolean }) {
   const viewed = useBoard(({ viewing }) => viewing?.dreamId)
   if (place) return <AwayBar place={place} stage={stage} waiting={waiting} />
   if (!destinations.length) return null

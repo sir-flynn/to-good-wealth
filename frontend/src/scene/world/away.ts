@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import type { Destination, Stage } from '../../world'
 
-interface Away {
+export interface Away {
   /** The places that can be visited just now. None until the finer globe stands. */
   destinations: Destination[]
   /** The list of them is open. */
