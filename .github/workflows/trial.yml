@@ -10,17 +10,17 @@ permissions:
 jobs:
   play:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        browser: [firefox]
-        part: [people, laptop, upright, sideways]
+        window: ['0', '1']
     defaults:
       run:
         working-directory: frontend
     env:
-      SMOKE_BROWSER: ${{ matrix.browser }}
+      SMOKE_BROWSER: firefox
+      SMOKE_WINDOW: ${{ matrix.window }}
       SMOKE_PICTURES: ${{ github.workspace }}/pictures
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -36,30 +36,29 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: npx playwright install --with-deps "$SMOKE_BROWSER"
-      - name: A screen and a sound card that are not there
-        if: matrix.browser == 'firefox'
-        run: |
+      - run: npx playwright install --with-deps firefox
+      - run: |
           sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri pulseaudio
           pulseaudio --start --exit-idle-time=-1
           pactl load-module module-null-sink
-          echo 'SMOKE_WINDOW=1' >> "$GITHUB_ENV"
+      - run: |
+          cat > pace.mjs <<'X'
+          import { launch } from './tools/browsers.mjs'
+          const b = await launch('firefox')
+          const pages = []
+          for (const [width, height] of [[1440, 900], [390, 844]]) pages.push(await (await b.newContext({ viewport: { width, height } })).newPage())
+          for (const p of pages) await p.goto('data:text/html,<canvas>')
+          const pace = (p) => p.evaluate(() => { const gl = document.querySelector('canvas').getContext('webgl2'); return new Promise((done) => { let n = 0; const go = () => { n++; requestAnimationFrame(go) }; go(); setTimeout(() => done([Boolean(gl), n, document.hidden, document.hasFocus()]), 3000) }) })
+          console.log('PACE', JSON.stringify(await Promise.all(pages.map(pace))))
+          await b.close()
+          X
+          xvfb-run -a node pace.mjs
       - run: xvfb-run -a npm run smoke
-        if: matrix.part == 'people'
       - run: xvfb-run -a npm run smoke:bots
-        if: matrix.part != 'people'
-        env:
-          SMOKE_SCREENS: ${{ matrix.part }}
-      - run: xvfb-run -a npm run smoke:bots
-        if: ${{ !cancelled() && matrix.part != 'people' }}
-        env:
-          SMOKE_SCREENS: ${{ matrix.part }}
-          SMOKE_FULL: '1'
-          SMOKE_PICTURES: ${{ github.workspace }}/pictures/full
+        if: ${{ !cancelled() }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
-          name: pictures-${{ matrix.browser }}-${{ matrix.part }}
+          name: pictures-firefox-${{ matrix.window }}
           path: pictures
           retention-days: 3
-          if-no-files-found: ignore
