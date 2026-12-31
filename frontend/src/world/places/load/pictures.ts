@@ -21,14 +21,17 @@ export function leafTexture({ width, height, dots }: Dots): DataTexture {
   return texture
 }
 
-/** Puts a painting of the ground together on the card from its strips, and squeezes it where the card can read that. */
+/**
+ * Puts a painting of the ground together on the card from its strips, and squeezes it where the card can read that. Where one is clear the maps
+ * show through it. Its colours are kept only as strong as it covers, or its edges would turn dark from afar.
+ */
 export function createHanger(gl: WebGLRenderer, breathe: () => Promise<void>, squeezed = canSqueezePaintings(gl)) {
   const sheet = createSheet(gl)
   const squeezer = squeezed ? createSqueezer(gl, sheet, breathe) : null
   const copy = new ShaderMaterial({
     glslVersion: GLSL3, uniforms: { from: { value: null as Texture | null } }, depthTest: false, depthWrite: false, toneMapped: false,
     vertexShader: 'out vec2 vQ;void main(){vQ=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}',
-    fragmentShader: 'uniform sampler2D from;in vec2 vQ;out vec4 o;void main(){o=vec4(texture(from,vQ).rgb,1.);}',
+    fragmentShader: 'uniform sampler2D from;in vec2 vQ;out vec4 o;void main(){o=texture(from,vQ);o.rgb*=o.a;}',
   })
   let rough: DataTexture | null = null
   return {

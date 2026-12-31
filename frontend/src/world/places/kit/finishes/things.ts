@@ -30,6 +30,9 @@ export const flag = (uTime: Shared[string]) => finish('flag', new MeshStandardMa
 
 export const lampGlass = () => new MeshStandardMaterial({ color: '#efe9da', roughness: 0.25, emissive: '#ffb869', emissiveIntensity: 0 })
 
+/** A swimming pool, lit from below when the lamps are on. */
+export const pool = () => new MeshStandardMaterial({ vertexColors: true, roughness: 0.12, metalness: 0.2, emissive: '#2fb6c2', emissiveIntensity: 0 })
+
 const glowing = { transparent: true, depthWrite: false, blending: AdditiveBlending }
 
 /** A soft ball of light about each lamp, always facing the camera. */

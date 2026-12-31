@@ -26,11 +26,21 @@
 }
 
 .place {
-  display: grid;
-  gap: 8px;
-  justify-items: start;
-  padding: 20px 0 0;
+  display: flex;
+  gap: 16px;
+  align-items: start;
+  justify-content: space-between;
+  padding: 16px 0 0;
   border-top: 1px solid var(--line);
+}
+
+.place button {
+  flex: none;
+}
+
+.about {
+  display: grid;
+  gap: 4px;
 }
 
 .away {

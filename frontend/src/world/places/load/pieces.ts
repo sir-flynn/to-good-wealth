@@ -4,11 +4,14 @@ import type { PlaceDetail } from '../detail'
 import { paintPlan, type Pen, type Square } from '../kit/land/plan'
 import { buffersOf, type Model } from '../kit/parts'
 import { drawLeaves, SHEET } from '../kit/plants/leafSheet'
+import type { Stood } from '../plain/skyline'
 import { arrange } from './arrange'
 
 export interface Dots { width: number; height: number; dots: Uint8Array<ArrayBuffer> }
 /** One piece of a place, small enough to hand to the graphics card in one go. */
 export type Piece =
+  /** Where somebody arrives and what may be in the way, for a place that is drawn from its pack alone. */
+  | { kind: 'stood'; stood: Stood }
   | { kind: 'model'; model: Model }
   /** The sheet of leaves, its bottom row first. */
   | { kind: 'leaves'; sheet: Dots }
@@ -33,7 +36,8 @@ function turnedOver({ width, height, dots }: Dots): Dots {
 }
 
 /** Makes a place a piece at a time, whenever the next is asked for, so that only one painting is ever held. */
-export function* makePieces({ build, middle, near, far, paint }: Making, site: Site, detail: PlaceDetail, penFor: (width: number, height: number) => Pen): Generator<Piece> {
+export function* makePieces({ build, middle, near, far, paint, plan, stood }: Making, site: Site, detail: PlaceDetail, penFor: (width: number, height: number) => Pen): Generator<Piece> {
+  if (stood) yield { kind: 'stood', stood }
   yield { kind: 'model', model: arrange(build(site, detail), middle) }
   const sheet = penFor(SHEET.width, SHEET.height)
   drawLeaves(sheet)
@@ -42,10 +46,15 @@ export function* makePieces({ build, middle, near, far, paint }: Making, site: S
   const paintings: ['near' | 'far', Square, ((pen: Pen) => void)?][] = [['near', near, paint], ['far', far]]
   for (const [kind, square, then] of paintings) {
     const pen = penFor(size, size)
-    paintPlan(pen, size, square, site, then)
+    if (plan) plan(pen, size, square)
+    else paintPlan(pen, size, square, site, then)
     const deep = Math.floor(DOTS_AT_ONCE / size)
     for (let y = 0; y < size; y += deep) yield { kind, size, y, strip: read(pen, y, size, Math.min(deep, size - y)) }
   }
 }
 
-export const buffersIn = (piece: Piece): ArrayBuffer[] => (piece.kind === 'model' ? buffersOf(piece.model) : [(piece.kind === 'leaves' ? piece.sheet : piece.strip).dots.buffer])
+export function buffersIn(piece: Piece): ArrayBuffer[] {
+  if (piece.kind === 'model') return buffersOf(piece.model)
+  if (piece.kind === 'stood') return [] // the worker goes on using it, and it is small
+  return [(piece.kind === 'leaves' ? piece.sheet : piece.strip).dots.buffer]
+}

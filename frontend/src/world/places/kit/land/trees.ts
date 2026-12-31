@@ -16,6 +16,8 @@ export interface Wood {
   middle: readonly [x: number, z: number]
   /** 1 for every tree. */
   share: number
+  /** How many of the taller trees are firs, 0 to 1, where that is known of the country. Without it their shape and spot say. */
+  firs?: number
   /** Where trees stand close by, besides round the middle. */
   close(tree: Found): boolean
   /** No tree is planted here, because something made by hand stands there or the survey took a wall for one. */
@@ -48,7 +50,7 @@ function tint(kind: Grove['kind'], random: Random): Color {
 }
 
 /** Plants every crown the survey found, as tall and as wide as it is. */
-export function plantTrees(list: Int16Array, ground: Ground, { random, middle, share, close, bare, bank }: Wood): Grove[] {
+export function plantTrees(list: Int16Array, ground: Ground, { random, middle, share, firs, close, bare, bank }: Wood): Grove[] {
   const groves = new Map<string, { kind: Grove['kind']; ring: Ring; trees: Found[] }>()
   const put = (kind: Grove['kind'], ring: Ring, tree: Found) => {
     const key = `${kind}${ring}`
@@ -66,8 +68,8 @@ export function plantTrees(list: Int16Array, ground: Ground, { random, middle, s
       for (const shrub of shrubs) put('laurel', 2, shrub)
       continue
     }
-    if (h > 9 && far > 240 && alone(list, i)) continue
-    const kind = h < 3.6 ? 'bush' : h / r > 5.4 || (h > 15 && z < -40 && random() < 0.8) || (h > 17 && random() < 0.5) ? 'fir' : 'broad'
+    if (firs === undefined && h > 9 && far > 240 && alone(list, i)) continue
+    const kind = h < 3.6 ? 'bush' : firs !== undefined ? (random() < firs ? 'fir' : 'broad') : h / r > 5.4 || (h > 15 && z < -40 && random() < 0.8) || (h > 17 && random() < 0.5) ? 'fir' : 'broad'
     const fir = kind === 'fir'
     put(kind, far < CLOSE || close(tree) ? 2 : far < NEAR ? 1 : 0, { ...tree, r: Math.max(r * (fir ? 1 : 1.12), h * (fir ? 0.21 : 0.36)) })
   }

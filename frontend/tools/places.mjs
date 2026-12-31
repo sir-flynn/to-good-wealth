@@ -3,6 +3,7 @@
 //   npm run world:places -- --check            measures it at every level, and compares its light with what was approved
 //   npm run world:places -- --speed            times the pictures of three arrivals at every level
 //   npm run world:places -- --pictures <dir>   saves what it looks like along the last of the journey
+//   npm run world:places -- --views <dir>      saves and measures every place, or those named with --places a,b, from its own views by day and at dusk
 // It needs the real maps, in .world unless told otherwise with --maps. A machine with a graphics card says which to use, as for smoke.mjs:
 // SMOKE_ANGLE=d3d11 on Windows. Only then do its times mean anything.
 import assert from 'node:assert/strict'
@@ -14,8 +15,8 @@ import { build } from 'vite'
 import { frontend, startServer, workFolder } from './serve.mjs'
 import { world } from './world/plugin.mjs'
 
-const { values: { maps, check, speed, pictures, levels } } = parseArgs({
-  options: { maps: { type: 'string', default: join(frontend, '.world') }, check: { type: 'boolean' }, speed: { type: 'boolean' }, pictures: { type: 'string' }, levels: { type: 'string', default: 'low,phone,medium,high,ultra' } },
+const { values: { maps, check, speed, pictures, views, places, from, levels } } = parseArgs({
+  options: { maps: { type: 'string', default: join(frontend, '.world') }, check: { type: 'boolean' }, speed: { type: 'boolean' }, pictures: { type: 'string' }, views: { type: 'string' }, places: { type: 'string', default: '' }, from: { type: 'string', default: 'door,above' }, levels: { type: 'string', default: 'low,phone,medium,high,ultra' } },
 })
 const { SMOKE_ANGLE: angle = 'swiftshader' } = process.env
 const PATIENCE = 300_000
@@ -98,6 +99,34 @@ async function photograph(tab, folder) {
   }
 }
 
+async function survey(tab, folder) {
+  mkdirSync(folder, { recursive: true })
+  const ids = places ? places.split(',') : await tab.evaluate(() => window.places.ids())
+  for (const level of levels.split(',')) for (const id of ids) {
+    const told = await tab.evaluate(([level, id]) => window.places.open(level, 'dusk', id), [level, id])
+    assert(told, `There are no maps of "${id}"`)
+    const most = { moving: 0, resting: 0 }
+    for (const mood of ['dusk', 'day']) for (const name of from.split(',')) {
+      const { picture, moving, resting } = await tab.evaluate(([name, mood, clock]) => {
+        const { places } = window
+        places.light(mood)
+        places.size(1440, 900)
+        places.hold(clock)
+        const moving = places.view(name, { moving: true }).triangles
+        const resting = places.view(name).triangles
+        return { picture: document.querySelector('canvas').toDataURL('image/jpeg', 0.9), moving, resting }
+      }, [name, mood, CLOCK])
+      most.moving = Math.max(most.moving, moving)
+      most.resting = Math.max(most.resting, resting)
+      writeFileSync(join(folder, `${id}-${level}-${mood}-${name}.jpg`), Buffer.from(picture.slice(picture.indexOf(',') + 1), 'base64'))
+    }
+    const { shapes, pictures: painted, shadows } = told.bytes
+    console.log(`${id} at ${level}: ready in ${told.ms} ms, tasks over 50 ms [${told.longTasks}], longest pieces of work ${longest(told.pieces)}, at most ${most.moving} triangles moving and ${most.resting} resting, ` +
+      `${(shapes / MB).toFixed(1)} MB of shapes, ${(painted / MB).toFixed(1)} MB of pictures, ${(shadows / MB).toFixed(1)} MB of shadows`)
+    assert.equal(await tab.evaluate(() => window.places.error()), 0, 'The graphics card complained')
+  }
+}
+
 const work = workFolder('tgw-places-')
 let server
 let browser
@@ -108,7 +137,7 @@ try {
     worker: { format: 'es' }, build: { outDir: page, emptyOutDir: true, chunkSizeWarningLimit: 2000, assetsInlineLimit: 0 },
   })
   server = await startServer({ page, work: work.path })
-  if (check || pictures || speed) {
+  if (check || pictures || speed || views) {
     browser = await chromium.launch({ args: [`--use-angle=${angle}`, '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
     const tab = await browser.newPage()
     tab.setDefaultTimeout(PATIENCE)
@@ -120,6 +149,7 @@ try {
     address = server.url
     await visit(tab)
     if (pictures) await photograph(tab, resolve(pictures))
+    if (views) await survey(tab, resolve(views))
     if (speed) await time(tab)
     if (check) await tryOut(tab)
     assert.deepEqual(await tab.evaluate(() => window.places.broken), [], 'The security policy was broken')

@@ -1,16 +1,18 @@
 import { type CSSProperties, useEffect, useState } from 'react'
-import { useMyMove } from '../../net/store'
+import { useMe, useMyMove } from '../../net/store'
 import { Button } from '../../ui/common/Button'
 import { Dialog } from '../../ui/common/Dialog'
 import { Notices } from '../../ui/common/Notices'
 import text from '../../ui/common/text.module.css'
-import type { Destination, Stage } from '../../world'
 import { Credits } from '../../world/credits/Credits'
+import type { Destination, Stage } from '../../world'
 import type { Credit } from '../../world/maps/catalogue'
 import { useBoard } from '../store'
 import type { Way } from './allowed'
 import { choose, useAway } from './away'
 import { useFocusBack, WAY_IN } from './focus'
+import { inOrder } from './order'
+import { SeeWhere } from './SeeWhere'
 import { goHome } from './setOff'
 import { type Still, STILLS } from './stills'
 import { type Offer, show, useJourneys, useShortStay } from './useJourneys'
@@ -31,7 +33,7 @@ const invited = ({ name, dream, again }: Offer) => (dream ? `See your dream${aga
 
 /** What the page says about the world beyond the board: where one can go, how to come home, and whose maps are seen. */
 export function WorldPanels({ playing }: { playing: boolean }) {
-  const { choosing, place, stage, waiting, problem, still } = useAway()
+  const { destinations, choosing, place, stage, waiting, problem, still } = useAway()
   const way = useWay()
   const door = useDoor()
   const needed = useNeeded()
@@ -39,14 +41,17 @@ export function WorldPanels({ playing }: { playing: boolean }) {
   useFocusBack(place !== null || still !== null)
   useEffect(() => { if (needed) useAway.setState({ still: null }) }, [needed])
   useEffect(() => () => useAway.setState({ still: null }), [playing]) // it belongs to the game it was shown in, and not to the results
+  const viewed = useBoard(({ viewing }) => viewing?.dreamId)
   if (place) return <AwayBar place={place} stage={stage} waiting={waiting} />
   return (
     <>
       {door && playing && <button type="button" className={styles.door} {...{ [WAY_IN]: 'door' }} onClick={() => choose(true)}>Look round the world</button>}
       {problem && !choosing && <p role="status" className={styles.problem}>{problem} <Button onClick={() => choose(false)}>Close</Button></p>}
-      {offer && !choosing && !still && !needed && (
+      {!choosing && !still && !needed && (viewed && destinations.some(({ id }) => id === viewed) ? (
+        <SeeWhere placeId={viewed} className={styles.offer} over={!playing} />
+      ) : offer && (
         <Button className={styles.offer} data-over={!playing || undefined} {...{ [WAY_IN]: 'offer' }} onClick={() => show(way, offer.id)}>{invited(offer)}</Button>
-      )}
+      ))}
       <p role="status" className={text.hidden}>{still && `Here is a picture of ${still.name}.`}</p>
       {still && <StillPicture still={still} />}
       {choosing && <LookRound way={way} needed={needed} />}
@@ -56,7 +61,8 @@ export function WorldPanels({ playing }: { playing: boolean }) {
 
 function LookRound({ way, needed }: { way: Way; needed: Needed }) {
   const { destinations, globe } = useAway()
-  const places = way === 'still' ? STILLS : destinations
+  const mine = useMe()?.dreamId
+  const places = inOrder<Destination | Still>(way === 'still' ? STILLS : destinations, mine)
   return (
     <Dialog title="Look round the world" onClose={() => choose(false)}>
       {way === 'ask' ? <Slowly /> : <p className={text.body}>{way === 'still' ? 'Pictures of the places, since nothing is to move or to be fetched here.' : 'Only you leave the table. Your seat is kept, and you are brought back if the others need you.'}</p>}
@@ -64,10 +70,12 @@ function LookRound({ way, needed }: { way: Way; needed: Needed }) {
       <ul className={styles.places}>
         {places.map((place) => (
           <li key={place.id} className={styles.place}>
-            <h3>{place.name}</h3>
-            <p className={text.body}>{place.where}</p>
-            {wordsAt(place).map(words => <p key={words} className={text.quiet}>{words}</p>)}
-            <Button primary cue="ui-confirm" aria-disabled={needed !== null} onClick={() => show(way, place.id)}>{way === 'still' ? 'See the picture' : 'Fly there'}</Button>
+            <div className={styles.about}>
+              <h3>{place.name}</h3>
+              <p className={text.body}>{place.where}{place.id === mine && '. Your dream'}</p>
+              {wordsAt(place).map(words => <p key={words} className={text.quiet}>{words}</p>)}
+            </div>
+            <Button primary={place.id === mine || places.length === 1} cue="ui-confirm" aria-disabled={needed !== null} aria-label={way === 'still' ? `See the picture of ${place.name}` : `Fly there, to ${place.name}`} onClick={() => show(way, place.id)}>{way === 'still' ? 'See the picture' : 'Fly there'}</Button>
           </li>
         ))}
       </ul>

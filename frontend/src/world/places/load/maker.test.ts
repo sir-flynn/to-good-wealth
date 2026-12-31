@@ -17,7 +17,7 @@ function setUp(...answers: Answer[]) {
     },
   }
   const stop = new AbortController()
-  return { sent, worker, stop, pieces: piecesOf('hotel', testSite, WHOLE, stop.signal, () => worker as unknown as Worker) }
+  return { sent, worker, stop, pieces: piecesOf({ id: 'hotel', site: testSite, detail: WHOLE }, stop.signal, () => worker as unknown as Worker) }
 }
 const strip = (y: number): Piece => ({ kind: 'near', size: 2, y, strip: { width: 2, height: 1, dots: new Uint8Array(8) } })
 

@@ -7,8 +7,9 @@ export type Ground = (x: number, z: number) => number
 export interface Survey {
   cx: readonly number[]
   cz: readonly number[]
-  /** In twentieths of a metre, row by row from the north. */
+  /** Row by row from the north, in twentieths of a metre unless `per` says how many go to one. */
   heights: Int16Array
+  per?: number
 }
 const STEPS = 20
 
@@ -18,13 +19,13 @@ export function wholeNumbers(base64: string): Int16Array {
   return new Int16Array(bytes.buffer)
 }
 
-export function readSurvey({ cx, cz, h }: Pick<Site, 'cx' | 'cz' | 'h'>): Survey {
+export function readSurvey({ cx, cz, h, per }: Pick<Site, 'cx' | 'cz' | 'h' | 'per'>): Survey {
   const heights = wholeNumbers(h)
   if (cx.length < 2 || cz.length < 2 || heights.length !== cx.length * cz.length) throw new Error('The heights of the place do not fit its grid')
-  return { cx, cz, heights }
+  return { cx, cz, heights, per }
 }
 
-export const heightAt = ({ cx, heights }: Survey, i: number, j: number) => heights[j * cx.length + i] / STEPS
+export const heightAt = ({ cx, heights, per = STEPS }: Survey, i: number, j: number) => heights[j * cx.length + i] / per
 
 /** The line of the grid at or before a place, never the last. */
 function lineAt(lines: readonly number[], place: number): number {
@@ -55,7 +56,7 @@ export function coarser(survey: Survey, within: number, oneIn: number): Survey {
   const keep = (lines: readonly number[]) => lines.map((at, i) => ({ at, i })).filter(({ at, i }) => Math.abs(at) < within || i % oneIn === 0 || i === lines.length - 1)
   const [across, down] = [keep(survey.cx), keep(survey.cz)]
   return {
-    cx: across.map(({ at }) => at), cz: down.map(({ at }) => at),
+    cx: across.map(({ at }) => at), cz: down.map(({ at }) => at), per: survey.per,
     heights: Int16Array.from(down.flatMap(({ i: j }) => across.map(({ i }) => survey.heights[j * survey.cx.length + i]))),
   }
 }

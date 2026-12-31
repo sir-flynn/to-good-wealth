@@ -51,7 +51,9 @@ A blank tile, cloud, a picture of the wrong size, a source or a survey of height
 
 ## OpenStreetMap's share
 
-`archive` also writes `<name>-openstreetmap.json.gz`: everything that the nearest maps were drawn from. The list of archives names each extract that was used, with a sum of our own. Its licence asks that it be offered wherever the archive is published.
+`archive` puts in the archive, for every nearest map, a file whose name ends in `-openstreetmap.json`: all that the map and the places on it were drawn from, as `../extract.mjs` has it, with the licence in it. What the maps leave out near a private home is left out there too, and the file says so. `LICENCES.txt` goes in beside them. The list of archives also names each region that was downloaded, with a sum of our own.
+
+An archive is never replaced by another of the same name. Give the new one its own name, and name the old one with `--instead`, so that it takes its place in the list.
 
 ## Private homes
 
@@ -59,8 +61,8 @@ A place marked `home` has its position to three decimal places and nothing about
 
 `unsettled` in `sites.json` names the private homes that nobody has placed yet. No nearest map is made within 15 kilometres of where the small globe has them.
 
-`--hidden private-places.txt` refuses any place on the owner's list of those left off the board. `archive` will not run without it, or without `--no-hidden-list` from somebody who knows that there is none. A list that is missing or empty stops the baker.
+`--hidden private-places.txt` refuses any place on the owner's list of those left off the board. The list has a name to a line, or only the part of one that would give a place away: a site is refused if its id, or what it says it was found by, has that anywhere in it. A latitude and a longitude may follow, with commas between, and then nothing within 300 metres may be a site either. `archive` will not run without it, or without `--no-hidden-list` from somebody who knows that there is none. A list that is missing or empty stops the baker.
 
 ## Where it all comes from
 
-`net.mjs` lists the only servers that may be asked, and how gently. `../sources.mjs` lists the sources whose terms have been read. Anything else is refused. OpenStreetMap comes from Geofabrik's extracts, not from the public query servers, which are for its own community. Each tile of heights says whose survey it holds, and a survey we have not read the terms of stops the baker. Austria's is one.
+`net.mjs` lists the only servers that may be asked, and how gently, and asks `../refused.mjs` about every address first, those it is sent on to as well. `../sources.mjs` lists the sources whose terms have been read. Anything else is refused. OpenStreetMap comes from Geofabrik's extracts, not from the public query servers, which are for its own community. Each tile of heights says whose survey it holds, and a survey we have not read the terms of stops the baker. Austria's is one.

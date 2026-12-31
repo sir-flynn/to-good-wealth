@@ -19,6 +19,8 @@ export interface MapStore {
   prepare(id: string, signal: AbortSignal): Promise<void>
   /** The map of the whole world alone, fetched if it is not here yet. Rejects as `prepare` does. */
   whole(signal: AbortSignal): Promise<{ entry: MapEntry; map: LoadedMap }>
+  /** Which of the two sets of maps it holds. */
+  readonly detail: Detail
   /** Null for a place that is not in this build. */
   place(id: string): PlaceMaps | null
   /** Bytes on the graphics card. */
@@ -124,6 +126,7 @@ export function createMapStore({ detail, unpacker, uploader, files = catalogue }
   }
 
   return {
+    detail,
     ready(id) {
       const found = filesFor(id, detail, files)
       if (!found || !has(found.maps[0])) return 'no'

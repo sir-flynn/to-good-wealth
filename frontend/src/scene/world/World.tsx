@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef } from 'react'
 import { type PerspectiveCamera, Vector3 } from 'three'
 import { look as sky } from '../../environment/atmosphere'
 import { evening } from '../../environment/useEnvironment'
+import { useMe } from '../../net/store'
 import { useQuality } from '../../settings/quality'
 import { useSettings } from '../../settings/store'
 import type { BoardSide, Journey } from '../../world'
@@ -20,6 +21,7 @@ import { thrift, useDots } from '../stage/thrift'
 import { recentre } from '../store'
 import { AT_HOME, useAway } from './away'
 import { GlobeDoor } from './GlobeDoor'
+import { likely } from './order'
 import { theWorld } from './theWorld'
 import { useKeys } from './useKeys'
 import { useOuting } from './useOuting'
@@ -50,8 +52,9 @@ export function World({ screen }: { screen: Screen }) {
   const latest = useRef(quality)
   latest.current = quality
   const refused = useSettings(s => !s.world)
-  /** What is to be had at hand: where a journey is about to begin by itself or, while the list is open, the first place on it. */
-  const next = useAway(s => s.coming ?? (s.choosing ? s.destinations[0]?.id : undefined))
+  const mine = useMe()?.dreamId
+  /** What is to be had at hand: where a journey is about to begin by itself or, while the list is open, where they are most likely to go. */
+  const next = useAway(s => s.coming ?? (s.choosing ? likely(s.destinations, mine) : undefined))
 
   const boardSide = useCallback((): BoardSide | null => boardGlobe.parts && {
     camera, globe: boardGlobe.parts, centre: CENTRE, radius: GLOBE.radius,
