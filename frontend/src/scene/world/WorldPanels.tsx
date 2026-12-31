@@ -4,7 +4,7 @@ import { Dialog } from '../../ui/common/Dialog'
 import text from '../../ui/common/text.module.css'
 import type { Destination, Stage } from '../../world'
 import { director } from '../camera/director'
-import { choose, useAway } from './away'
+import { type Away, choose, useAway } from './away'
 import { useNeeded } from './useNeeded'
 import styles from './WorldPanels.module.css'
 
@@ -17,9 +17,9 @@ const said = (name: string, stage: Stage | null, waiting: boolean) => {
 }
 
 /** What the page says about the world beyond the board: where one can go, and how to come home. */
-export function WorldPanels() {
-  const { destinations, choosing, place, stage, waiting, problem } = useAway()
-  const needed = useNeeded()
+export const WorldPanels = () => <Panels {...useAway()} needed={useNeeded()} />
+
+export function Panels({ destinations, choosing, place, stage, waiting, problem, needed }: Away & { needed: boolean }) {
   if (place) return <AwayBar place={place} stage={stage} waiting={waiting} />
   if (!destinations.length) return null
   return (
