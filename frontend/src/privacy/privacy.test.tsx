@@ -29,6 +29,12 @@ it('owns up to what the server counts', () => {
   expect(page).toContain('The counts are only numbers')
 })
 
+it('owns up to the past games, and to who sees how well somebody chose', () => {
+  visit('/privacy')
+  const page = renderToStaticMarkup(<PrivacyPage />).replace(/\s+/g, ' ')
+  for (const part of ['your last 50 finished games', 'can delete them', 'sends that to you alone', 'only if you choose to show it']) expect(page).toContain(part)
+})
+
 it('leads home without an invitation', () => {
   visit('/')
   expect(privacyLink()).toBe('/privacy')

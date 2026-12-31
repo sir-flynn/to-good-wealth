@@ -20,6 +20,7 @@ npm run build      # into dist/, which the Go server serves when STATIC_DIR poin
 | `src/net` | The socket, seats and reconnecting, and the store everything reads. `protocol.ts` mirrors the server's `types.go`. |
 | `src/lobby` | The welcome panel and the lobby. |
 | `src/reel` | The introduction at `/about`, played on the real board with the real cards. See below. |
+| `src/choosing` | The past games, with how well somebody chose in each, that their own browser keeps. |
 | `src/privacy` | The page at `/privacy`. Change its words whenever what the game keeps, in the browser or on the server, changes. |
 | `src/ui` | Design tokens, the logo and everything drawn over the board in a game. |
 | `src/scene`, `src/environment`, `src/models`, `src/pieces` | The board, sky and weather, buildings and playing pieces. |

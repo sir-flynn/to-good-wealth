@@ -35,6 +35,10 @@ export function PrivacyPage() {
         last one disconnecting, or after an hour in which nobody does anything. If the game is paused, which lasts half an hour at
         most, that time is counted from the end of the pause.
       </p>
+      <p>
+        The server also works out how well you chose, from the choices you made in that game. When the game is over it sends that to you
+        alone. The others see your score only if you choose to show it. It goes when the game does.
+      </p>
 
       <h2>Your IP address</h2>
       <p>
@@ -55,6 +59,10 @@ export function PrivacyPage() {
         <li>your last nickname, playing piece, colour and dream</li>
         <li>your sound and display settings</li>
         <li>which tips for a first game you have been shown, in which game, and whether you turned them off</li>
+        <li>
+          your last 50 finished games: the date, the length, your place, and how well you chose, as a score, a count and sums for each kind of
+          choice. They name nobody and are never sent to us. “Past games” on the first page shows them, and can delete them.
+        </li>
         <li>the codes and keys to your last few seats, so you can return to a game</li>
         <li>any seat you are giving up, until the server has heard</li>
       </ul>

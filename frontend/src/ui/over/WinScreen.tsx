@@ -12,6 +12,7 @@ import { Afterwards } from './Afterwards'
 import { CarryOn } from './CarryOn'
 import { Finale } from './Finale'
 import { FinalStandings } from './FinalStandings'
+import { HowYouChose } from './HowYouChose'
 import { LastDayNews } from './LastDayNews'
 import { Podium } from './Podium'
 import { useFinale } from './useFinale'
@@ -53,6 +54,7 @@ function Results({ state, myId }: Props) {
         {why && <p className={text.body}>{why}</p>}
         <FinalStandings state={state} myId={myId} />
         <Afterwards />
+        <HowYouChose state={state} myId={myId} />
         <LastDayNews state={state} myId={myId} />
         {fame && <p className={state.legacy ? text.note : text.quiet}>{fame}</p>}
         {gone && <p className={text.note}>The winner has left the table.</p>}

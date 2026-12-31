@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useKeepGame } from '../choosing/keptGames'
 import type { GameState } from '../net/protocol'
 import { useGame, useMe } from '../net/store'
 import { view } from '../scene/store'
@@ -26,6 +27,7 @@ const LAYOUTS = { laptop: LaptopLayout, portrait: PortraitLayout, landscape: Lan
 export function Hud() {
   const state = useGame((s) => s.state)
   const me = useMe()
+  useKeepGame(state, me?.id ?? null)
   if (!state || !me || state.phase === 'lobby') return null
   return (
     <div className={styles.hud}>
