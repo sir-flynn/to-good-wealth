@@ -5,6 +5,11 @@
   overflow-wrap: anywhere;
 }
 
+/* A long name breaks, and the word after it never does. */
+.name small {
+  flex: none;
+}
+
 .confetti {
   position: absolute;
   inset: 0;
