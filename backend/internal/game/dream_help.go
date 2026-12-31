@@ -116,7 +116,7 @@ func (g *Game) roofersCome(p *Player, i int) {
 		if h.lost > 0 && (worst == nil || h.lost > worst.lost) {
 			worst = h
 		}
-		if h.lost == 0 && h.Level < topLevel && h.fullPay() > 0 && (best == nil || h.fullPay() > best.fullPay()) {
+		if h.lost == 0 && h.Level < topLevel && !h.raised && h.fullPay() > 0 && (best == nil || h.fullPay() > best.fullPay()) {
 			best = h
 		}
 	}
@@ -130,6 +130,7 @@ func (g *Game) roofersCome(p *Player, i int) {
 		best.Worth = best.value() + adds*paydaysOfWorth
 		best.Cashflow += adds
 		best.Level++
+		best.raised = g.lastLap()
 		g.dreamActs(p, i, dreamDeed{line: lines[roofersPassed], fill: []string{"{thing}", best.Name, "{money}", pounds(adds)}})
 		g.tellOf(p, *best, Happening{Kind: saysWorksDone, Space: best.Space, Level: best.Level})
 	default:

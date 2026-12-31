@@ -3,6 +3,7 @@ import { listOf } from '../ui/logic/words'
 
 export const FEWEST_PLAYERS = 2
 export const MOST_PLAYERS = 6
+const NAMED = 2 // more names than this push the players themselves off a small screen, where each says whether they are ready
 
 export type Seat = 'host' | 'ready' | 'choosing' | 'away'
 
@@ -25,7 +26,7 @@ export function startAdvice({ players, hostId }: GameState): { may: boolean; wor
     const enough = players.length - choosing.length >= FEWEST_PLAYERS
     const names = choosing.map(({ name }) => name)
     const without = { name: names.length === 1 ? names[0] : 'them', ids: choosing.map(({ id }) => id) }
-    return { may: false, words: `Waiting for ${listOf(names)} to be ready.`, ...(enough && { without }) }
+    return { may: false, words: `Waiting for ${names.length > NAMED ? `${names.length} people` : listOf(names)} to be ready.`, ...(enough && { without }) }
   }
   if (away.length > 0) return { may: true, words: `${listOf(away)} ${away.length === 1 ? 'is' : 'are'} reconnecting. You can start without them.` }
   return { may: true, words: null }

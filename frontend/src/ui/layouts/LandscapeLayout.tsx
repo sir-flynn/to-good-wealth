@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { useCover } from '../../scene/useCover'
-import { GoalLine } from '../closing/GoalLine'
+import { useClockNews } from '../closing/useClockNews'
 import { useNewDream } from '../closing/useDreamNews'
 import { Tools } from '../common/Tools'
 import { useLegacyNews } from '../craze/useLegacyNews'
@@ -11,8 +11,10 @@ import { DreamReady } from '../money/DreamReady'
 import { MoneyButton } from '../money/MoneyButton'
 import { PassportButton } from '../passport/PassportButton'
 import { TurnButton } from '../players/TurnButton'
+import { RaceLine } from '../race/RaceLine'
 import { ActionPanel } from '../turn/ActionPanel'
 import { useCrowded } from '../turn/useCrowded'
+import { RowLine } from '../rows/RowLine'
 import { WorldLine } from '../world/WorldLine'
 import styles from './LandscapeLayout.module.css'
 import type { LayoutProps } from './props'
@@ -25,15 +27,18 @@ export function LandscapeLayout({ state, me, moving, open }: LayoutProps) {
   const { legacy } = useLegacyNews(state, me)
   const crowds = useCrowded(state, me)
   const crowded = !moving && !dream && !legacy && crowds
-  const long = useLongRead(state, me, moving) || crowded
-  const news = Boolean(dream) || legacy !== null || isBeingGiven(state)
+  const { publicity } = state.card ?? {}
+  const asked = !moving && Boolean(publicity && !publicity.outcome) && state.waiting.includes(me.id) // the whole story and every answer show at once
+  const long = useLongRead(state, me, moving) || crowded || asked
+  const { started } = useClockNews(state)
+  const news = Boolean(dream) || started || legacy !== null || isBeingGiven(state)
   return (
     <div className={styles.layout}>
       <header className={styles.top}>
         <TurnButton state={state} myId={me.id} open={open} />
         <Tools open={open} />
       </header>
-      <div className={styles.goal}><GoalLine state={state} me={me} open={open} /><WorldLine state={state} open={open} /></div>
+      <div className={styles.goal}><RaceLine state={state} me={me} open={open} /><div className={styles.abroad}><WorldLine state={state} open={open} /><RowLine state={state} open={open} /></div></div>
       <div ref={column} className={`${styles.column} ${long ? styles.roomy : news ? styles.news : ''}`}>
         <div className={styles.bar}>
           <MoneyButton state={state} me={me} open={open} />

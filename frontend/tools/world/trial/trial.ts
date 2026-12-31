@@ -1,4 +1,4 @@
-import { GLSL3, Mesh, NoToneMapping, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, WebGLRenderer, WebGLRenderTarget, type Texture } from 'three'
+import { FloatType, GLSL3, Mesh, NoToneMapping, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, WebGLRenderer, WebGLRenderTarget, type Texture } from 'three'
 import { breathe } from '../../../src/world/maps/breathe'
 import { catalogue, creditsFor, filesFor, placesReady } from '../../../src/world/maps/catalogue'
 import type { Detail } from '../../../src/world/maps/pack'
@@ -6,6 +6,7 @@ import { canSqueeze } from '../../../src/world/maps/squeeze'
 import { createMapStore } from '../../../src/world/maps/store'
 import { createUnpacker } from '../../../src/world/maps/unpacker'
 import { createUploader } from '../../../src/world/maps/upload'
+import { EARTH, LIE, lieOf, onMap, toEarth } from '../../../src/world/maps/where'
 
 /** A bare page that does with the maps what the game will, so that trial.mjs can watch it. */
 const gl = new WebGLRenderer({ canvas: document.querySelector<HTMLCanvasElement>('#screen')!, preserveDrawingBuffer: true })
@@ -112,4 +113,43 @@ async function run(detail: Detail, squeezed: boolean) {
   return told
 }
 
-Object.assign(window, { trial: { run, broken, places: catalogue.sites.map(({ id }) => id) } })
+/**
+ * How far the shader's sum for a map with its middle elsewhere is from the page's own, as a share of a dot of the picture, at its worst.
+ * A dot for each of a few spots about the place, for each sort of map.
+ */
+function lies(): { half: number; off: number }[] {
+  const place = { lat: 56.343, lng: -2.8, turn: 0 }
+  const across = 16
+  return [3125, 12_500, 50_000, 200_000, 800_000, 3_200_000].map((half) => {
+    const [lat, lng] = toEarth(place, half * 0.25, -half * 0.3) // as far off as a shared map may be
+    const lie = lieOf({ lat, lng, turn: 1.458, half }, place)
+    const quad = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({
+      glslVersion: GLSL3, depthTest: false,
+      uniforms: { at: { value: [lie.x, lie.z] }, stride: { value: [...lie.step] }, ball: { value: lie.ball ?? [1, 0, 0, 0, 1, 0, 0, 0, 1] }, bends: { value: lie.ball ? 1 : 0 }, reach: { value: half * 0.6 } },
+      vertexShader: 'out vec2 q;void main(){q=position.xy;gl_Position=vec4(position.xy,0.,1.);}',
+      fragmentShader: `precision highp float;uniform vec2 at;uniform vec4 stride;uniform mat3 ball;uniform float bends,reach;in vec2 q;out vec4 o;${LIE}
+        void main(){vec2 about=q*reach;float far=length(about),a=far/${EARTH}.;vec2 way=far>0.?about/far:vec2(0.);vec3 up=vec3(sin(a)*way.x,cos(a),sin(a)*way.y);o=vec4(bends>.5?onBall(up,ball):onFlat(about,at,stride),0.,1.);}`,
+    }))
+    quad.frustumCulled = false
+    const only = new Scene()
+    only.add(quad)
+    const target = new WebGLRenderTarget(across, across, { type: FloatType })
+    gl.setRenderTarget(target)
+    gl.render(only, camera)
+    const seen = new Float32Array(across * across * 4)
+    gl.readRenderTargetPixels(target, 0, 0, across, across, seen)
+    gl.setRenderTarget(null)
+    let worst = 0
+    for (let i = 0; i < across * across; i++) {
+      const [right, down] = [i % across, Math.floor(i / across)].map((value) => (((value + 0.5) / across) * 2 - 1) * half * 0.6)
+      const [x, z] = onMap(lie, right, down)
+      worst = Math.max(worst, Math.hypot(seen[i * 4] - x, seen[i * 4 + 1] - z))
+    }
+    target.dispose()
+    quad.geometry.dispose()
+    quad.material.dispose()
+    return { half, off: worst / ((2 * half) / 2048) }
+  })
+}
+
+Object.assign(window, { trial: { run, lies, broken, places: catalogue.sites.map(({ id }) => id) } })

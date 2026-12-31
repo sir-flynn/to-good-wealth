@@ -5,7 +5,7 @@ import { NAMES } from '../logic/standing'
 import styles from './YourName.module.css'
 
 const ORDER: NameId[] = ['doubted', 'known', 'trusted']
-const EARNED = 'It goes up when you do work properly, mend what matters, give something away or do right by people. It goes down when you ignore a true letter or lose in court. At the end, each point of reputation is a point.'
+const EARNED = 'It goes up when you do work properly, mend what matters, give something away or do right by people. It goes down when you ignore a true letter or lose in court. Each full 10 above 40 brings you 5 points, up to 30. Under 30 it costs you 5.'
 
 /** What people call somebody, out of the three things they might, and what that does for them and against them. */
 export const YourName = ({ standing: { name, lines } }: { standing: Standing }) => (

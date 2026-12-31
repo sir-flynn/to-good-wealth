@@ -23,9 +23,6 @@ func (g *Game) IdleAction(id string) Action {
 			}
 			return Action{Type: "roll", Dice: 2}
 		}
-		if p != nil && g.mayWalk(p) && (p.away() || !p.Connected && g.state.Closing.Left == 1) {
-			return Action{Type: "goNow"} // nobody is left behind for losing their connection, even on their last turn
-		}
 		return Action{Type: "roll", Dice: 1}
 	case phaseChoose:
 		return Action{Type: "choose", Size: sizeSmall}
@@ -42,7 +39,7 @@ func (g *Game) BotAction(id string) Action {
 	}
 	switch g.state.Phase {
 	case phaseRoll:
-		for _, decide := range []func(*Player) (Action, bool){g.botCourt, g.botGifts, g.botLeaves, g.botReserve, g.botWorks, botTax, botVAT} {
+		for _, decide := range []func(*Player) (Action, bool){g.botCourt, g.botGifts, g.botReserve, g.botWorks, botTax, botVAT} {
 			if a, ok := decide(p); ok {
 				return a
 			}
@@ -62,7 +59,7 @@ func (g *Game) BotAction(id string) Action {
 		if a, ok := botRepayment(p); ok {
 			return a
 		}
-		if a, ok := botRefinance(p); ok {
+		if a, ok := botRefinance(p); ok && g.lending() {
 			return a
 		}
 		if a, ok := g.botFix(p); ok {
@@ -92,13 +89,16 @@ func (g *Game) BotAction(id string) Action {
 			return a
 		}
 	}
+	if a, ok := g.botRow(p, g.state.Card); ok {
+		return a
+	}
 	if a, ok := g.botAsked(p, g.state.Card); ok {
 		return a
 	}
 	if a, ok := g.botSale(p, g.state.Card); ok {
 		return a
 	}
-	if a, ok := botRelease(p); ok {
+	if a, ok := botRelease(p); ok && g.lending() {
 		return a
 	}
 	if p.ID == g.state.TurnID && g.state.Card.unanswered() {

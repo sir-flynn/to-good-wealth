@@ -9,7 +9,7 @@ import screen from './WinScreen.module.css'
 
 interface Props { state: GameState; myId: string; onDone: () => void }
 
-/** The end of the game, a page at a time: the last day, loose ends, ten years on, the count and the winner. It can be skipped at any point. */
+/** The end of the game, a page at a time: the last day, the count, what was kept quiet, and then the podium from the last place to the first. It can be skipped at any point. */
 export function Finale({ state, myId, onDone }: Props) {
   // Settled once, since every message from the server is a new state, and new times would start the page's time again.
   const [pages] = useState(() => finalePages(state))
@@ -27,7 +27,7 @@ export function Finale({ state, myId, onDone }: Props) {
   const page = pages[at]
   if (!page) return null
   return (
-    <section ref={ref} className={`${screen.screen} ${styles.finale}`} tabIndex={-1} aria-label="How it ended" onKeyDown={turn}>
+    <section ref={ref} className={`${screen.screen} ${page.kind === 'place' ? screen.wide : ''} ${styles.finale}`} tabIndex={-1} aria-label="How it ended" onKeyDown={turn}>
       <div key={at} className={`${screen.detail} ${styles.page} ${still ? '' : styles.moving}`} aria-live="polite">
         <FinaleContent page={page} state={state} myId={myId} still={still} />
       </div>

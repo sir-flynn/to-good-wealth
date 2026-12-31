@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { bankOpen, borrowLimit, repayLimit } from './loans'
+import { bankOpen, lendersOpen, lendersShut, borrowLimit, repayLimit } from './loans'
 import { player, state } from './testState'
 
 const withCashflow = (cashflow: number) => player({ finances: { passive: 0, income: 0, expenses: 0, cashflow } })
@@ -38,4 +38,14 @@ test('the dearer lender is repaid before anybody else', () => {
   const me = player({ cash: 9000, loans: [bank, dear] })
   expect(repayLimit(bank, me)).toBe(0)
   expect(repayLimit(dear, me)).toBe(2000)
+})
+
+test('lends nothing once the last lap has been called, and still takes repayments', () => {
+  const me = player()
+  const now = state([me], { phase: 'roll', waiting: [], closing: { left: 2 } })
+  expect(lendersOpen(state([me]), me)).toBe(true)
+  expect(lendersOpen(now, me)).toBe(false)
+  expect(bankOpen(now, me)).toBe(true)
+  expect(lendersShut(now, me)).toContain('Nobody lends anything now')
+  expect(lendersShut(state([me]), me)).toBeNull()
 })

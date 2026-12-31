@@ -188,7 +188,7 @@ func TestGoingHomeAndAskingForHelp(t *testing.T) {
 func TestWhatElseEndsIt(t *testing.T) {
 	for what, happen := range map[string]func(*Game, *Player){
 		"a baby":    func(g *Game, p *Player) { g.landBaby(p) },
-		"leaving":   func(g *Game, p *Player) { g.crossOver(p, 0) },
+		"leaving":   func(g *Game, p *Player) { g.crossOver(p) },
 		"a wedding": func(g *Game, p *Player) { p.Cash = 9_000; must(t, g.marry(p)) },
 		"the car dying": func(g *Game, p *Player) {
 			p.Car = &Car{Ticking: true}

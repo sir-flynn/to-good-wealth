@@ -59,7 +59,7 @@ func TestBotsWalkAwayFromBadDeals(t *testing.T) {
 		}
 		bad++
 		card := d.card()
-		if a := botAsset(&Player{Cash: 1_000_000}, &card); a.Type != "done" {
+		if a := New("TEST", freshDice(1)).botAsset(&Player{Cash: 1_000_000}, &card); a.Type != "done" {
 			t.Errorf("a bot would buy %s", d.Title)
 		}
 	}

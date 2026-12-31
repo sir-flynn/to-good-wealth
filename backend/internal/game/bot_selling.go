@@ -24,15 +24,22 @@ func (g *Game) isListed(h Holding) bool {
 	return h.Kind == kindShares && slices.ContainsFunc(g.state.Companies, func(l Listing) bool { return l.ID == h.Class })
 }
 
-// saleForDream is what would have to go to afford the dream by the time this roll gets there, or nothing if it is not worth trying.
-func (g *Game) saleForDream(p *Player) []Holding {
-	steps := (g.plotOf(p.DreamID)-p.Pos+outerSize-1)%outerSize + 1
+// dreamAtHand is how many spaces away a bot's dream is, if it has the stamps and about an even chance of getting that far on this roll.
+func (g *Game) dreamAtHand(p *Player) (steps int, near bool) {
 	if p.hasDream() || g.stampsShort(p) > 0 {
-		return nil
+		return 0, false
 	}
 	if p.Reserved > 0 {
-		steps = 0 // they can buy it from here
-	} else if steps*2 > g.botDice(p)*7 { // about an even chance of getting that far
+		return 0, true // they can buy it from here
+	}
+	steps = (g.plotOf(p.DreamID)-p.Pos+outerSize-1)%outerSize + 1
+	return steps, steps*2 <= g.botDice(p)*7
+}
+
+// saleForDream is what would have to go to afford the dream by the time this roll gets there, or nothing if it is not worth trying.
+func (g *Game) saleForDream(p *Player) []Holding {
+	steps, near := g.dreamAtHand(p)
+	if !near {
 		return nil
 	}
 	paydays := 0

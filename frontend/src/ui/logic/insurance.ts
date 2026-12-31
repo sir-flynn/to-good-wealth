@@ -1,6 +1,7 @@
 import { money } from '../../net/money'
 import type { GameState, Insurance, PastCover, Player, Policy, Quote } from '../../net/protocol'
 import type { Fact } from '../common/FactList'
+import { sinceTheirRoll } from './closing'
 import { LOAN_STEP, monthlyPayment } from './loans'
 import { plural } from './words'
 
@@ -58,4 +59,4 @@ export function coverHindsight({ name, for: what, taken, paid, claimed }: PastCo
 
 /** Cover that ended since this player last rolled. */
 export const justEnded = (state: GameState, me: Player): PastCover[] =>
-  me.ring === 'inner' ? coverOf(me).past.filter(({ turn }) => state.turnNo - turn <= state.players.length) : []
+  me.ring === 'inner' ? coverOf(me).past.filter(({ turn }) => sinceTheirRoll(state, me, turn)) : []

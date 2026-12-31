@@ -87,6 +87,8 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm ci --ignore-scripts --no-audit --no-fund # so that the tests bake a whole invented place too
+        working-directory: frontend/tools/world/bake
       - run: npm test
       - run: npm run world:guard # maps of real places have licences of their own, and never go into git
       - run: npm run build -- --manifest # checks the types first
@@ -118,7 +120,9 @@ jobs:
       - run: npm run stage # our own target shows exactly what the screen would, even after an update of three.js
       - run: npm run smoke
       - run: npm run world:trial # maps are fetched and unpacked by the real server, under its security policy
+        if: ${{ !cancelled() }} # a fault in the game above must not hide one here
       - run: npm run towns:engines # every browser works out the same towns
+        if: ${{ !cancelled() }}
 
   infra:
     if: github.event_name != 'schedule'

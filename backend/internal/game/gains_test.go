@@ -139,7 +139,7 @@ func TestOnlyWhatIsGainedOutHereIsTaxed(t *testing.T) {
 	g := table(t, 2)
 	p := current(g)
 	wellOff(p)
-	g.crossOver(p, 0)
+	g.crossOver(p)
 	for _, h := range p.Holdings {
 		equal(t, h.Name+" sells for what it was worth on the day", p.saleTax(&h, h.value()*h.Qty, h.counted(), h.value()*h.Qty).Tax, 0)
 	}

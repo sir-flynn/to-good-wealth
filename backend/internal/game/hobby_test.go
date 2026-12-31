@@ -149,7 +149,7 @@ func TestOnlyAFinishedHobbyComesToo(t *testing.T) {
 	}{{4, false}, {5, true}} {
 		g, p := joined(t, "pottery", hobbyJoin)
 		paydays(g, p, c.paydays)
-		g.crossOver(p, 0)
+		g.crossOver(p)
 		equal(t, "kept", p.Hobby != nil, c.kept)
 		equal(t, "a pot", p.knows(learntPot), c.kept)
 		if c.kept {
@@ -231,7 +231,7 @@ func TestAMotorbikeHalvesTheGarageOrSells(t *testing.T) {
 
 func TestAPractisedEyeMakesTheFirstSurveyFree(t *testing.T) {
 	g, p := finished(t, "detecting")
-	g.crossOver(p, 0)
+	g.crossOver(p)
 	g.offerBigDeal(p)
 	cash := p.Cash
 	do(t, g, p, Action{Type: "check"})
@@ -242,7 +242,7 @@ func TestAPractisedEyeMakesTheFirstSurveyFree(t *testing.T) {
 
 func TestAPotIsAPresentForNothing(t *testing.T) {
 	g, p := finished(t, "pottery")
-	g.crossOver(p, 0)
+	g.crossOver(p)
 	other := after(g, p)
 	sendOut(other, 1_000_000)
 	ownHotels(other, 1)
@@ -266,7 +266,7 @@ func TestAPotIsAPresentForNothing(t *testing.T) {
 func TestWingsGoStraightToAVisitOnce(t *testing.T) {
 	g, p := finished(t, "flying")
 	refused(t, g.Apply(p.ID, Action{Type: "fly", Option: spaceOf(g.state.Outer, kindVisit)}))
-	g.crossOver(p, 0)
+	g.crossOver(p)
 	refused(t, g.Apply(p.ID, Action{Type: "fly", Option: spaceOf(g.state.Outer, kindPayday)}))
 	refused(t, g.Apply(p.ID, Action{Type: "fly", Option: outerSize}))
 	last := 0
@@ -287,7 +287,11 @@ func TestWingsGoStraightToAVisitOnce(t *testing.T) {
 func TestNobodyFliesPastAProblem(t *testing.T) {
 	g, p := dreamOwner(t, 2, "lake-cabin")
 	visit := spaceOf(g.state.Outer, kindVisit)
-	for i, want := range []string{kindVisit, kindPublicity, kindProblem} {
+	for i := range problemEvery {
+		want := map[int]string{publicEvery - 1: kindPublicity, problemEvery - 1: kindProblem}[i]
+		if want == "" {
+			want = kindVisit
+		}
 		ready(g, p)
 		p.Learnt = []Learnt{{Kind: learntWings}}
 		do(t, g, p, Action{Type: "fly", Option: visit})
@@ -340,7 +344,7 @@ func TestBotsKeepOnlyWhatPaysForItself(t *testing.T) {
 	equal(t, "with nothing in reserve", botHobbyAnswer(p, content().hobby("choir").card().Hobby), hobbyNo)
 
 	g, p = finished(t, "flying")
-	g.crossOver(p, 0)
+	g.crossOver(p)
 	p.Cash = 1_000_000
 	a, ok = g.botHobby(p)
 	equal(t, "flies", ok && a.Type == "fly", true)

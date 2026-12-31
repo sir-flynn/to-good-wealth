@@ -22,14 +22,13 @@ func (g *Game) botPurchase(p *Player, card *Card) Action {
 	case kindSplurge:
 		worthIt = p.Cash-card.Cost >= botReserve(p)/2 && !p.hasStamp(card.Title)
 	case kindVisit:
-		// Once they have their dream, a stamp is still worth points, and money is not.
-		worthIt = !p.hasStamp(card.Title) && (g.stampsShort(p) > 0 || p.hasDream() && card.Cost <= g.botSpare(p))
+		worthIt = !p.hasStamp(card.Title) && (g.stampsShort(p) > 0 && !p.hasDream() || g.botSeesPlace(p, card))
 	case kindGiving:
 		worthIt = g.botGives(p, card)
 	case kindCompany:
 		worthIt = p.Cash-card.Cost >= botReserve(p)
 	case kindVenture:
-		worthIt = g.paysBack(p, card.Cost, card.Cashflow)
+		worthIt = g.paysBack(p, card.Cost, card.Cashflow) || g.worthPoints(p, card.Cost, card.Cashflow)
 	case kindResidency:
 		worthIt = g.botResidency(p, card)
 	case kindDream:

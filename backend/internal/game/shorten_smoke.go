@@ -12,9 +12,8 @@ func (g *Game) shorten() {
 		for i := range g.dream(p.DreamID).Stamps {
 			p.stamp(Stamp{Name: fmt.Sprintf("Place %d", i+1)})
 		}
+		p.landings = publicEvery - 1 // the game ends a turn after the dream, so the press come at once
 		p.refresh()
 	}
+	g.state.Race.Flag = freedomPoints + len(rungs)*rungPoints + dreamPoints // which the first dream reaches
 }
-
-// shortenClosing leaves two more rounds after the first dream, since the press come on the second landing after it.
-func (g *Game) shortenClosing() { g.state.Closing.Left, g.state.Closing.Total = 3, 3 }

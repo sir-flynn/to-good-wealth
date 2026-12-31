@@ -135,12 +135,18 @@ describe('near the end', () => {
   const all = (me: Player, now: GameState) => [words(markup(<CountingOnYou state={now} me={me} />)), words(markup(<WhoCounts state={now} player={me} />)), nextInLine(now, me)?.when ?? '', problemAhead(now, me) ?? ''].join(' ')
   it('promises no problem that the game will not last long enough to bring', () => {
     const me = owner(2)
-    expect(all(me, state([me], { phase: 'roll', closing: last }))).not.toMatch(/Next problem|brings a problem/)
-    expect(words(panel(state([me], { phase: 'roll', turnNo: 20, closing: last }), me))).toContain('New stamps still count')
+    expect(all(me, state([me], { phase: 'roll', closing: last }))).not.toMatch(/Next problem|brings a problem|A problem comes/)
+    expect(words(panel(state([me], { phase: 'roll', turnNo: 20, closing: last }), me))).toContain('What you own and what people think of you still bring points')
     const after = owner(1)
-    expect(all(after, state([after], { closing: last }))).not.toMatch(/Next problem|brings a problem/) // their last card is on the table
+    expect(all(after, state([after], { closing: last }))).not.toMatch(/Next problem|brings a problem|A problem comes/) // their last card is on the table
     const waiting = state([after, player({ id: 'bea' })], { phase: 'roll', turnId: 'bea', closing: last })
-    expect(all(after, waiting)).not.toMatch(/Next problem|brings a problem/) // and they have gone before
+    expect(all(after, waiting)).not.toMatch(/Next problem|brings a problem|A problem comes/) // and they have gone before
+  })
+  it('counts the turns to a problem, and says when the press come halfway', () => {
+    const ahead = (turns: number) => problemAhead(state([owner(turns)], { phase: 'roll' }), owner(turns))
+    expect(ahead(8)).toMatch(/^A problem comes in 7 turns: Tenants, very large/)
+    expect(ahead(5)).toMatch(/^The press are waiting\. A problem comes in 4 turns/)
+    expect(ahead(2)).toMatch(/^A problem comes next turn/)
   })
   it('still says what the last turn will bring', () => {
     const me = owner(1)

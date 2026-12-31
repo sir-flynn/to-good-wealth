@@ -45,6 +45,17 @@
   pointer-events: auto;
 }
 
+/* On the shortest phones there is no room for a long read under all three lines. The race stays, and the others come back once it is done. */
+@media (max-height: 720px) {
+  .layout:has(.roomy) {
+    gap: 0;
+  }
+
+  .layout:has(.roomy) .abroad {
+    display: none;
+  }
+}
+
 /* On a tablet the sheet is a card at the right hand, not a band across the whole width. */
 @media (min-width: 768px) {
   .sheet {

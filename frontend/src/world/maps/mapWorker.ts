@@ -1,5 +1,5 @@
 import { LIMITS, inflate, open, readHeights, type MapDescription, type Part, type PictureName, type SiteDescription } from './pack'
-import { joinLayers, type OsmLayer, type Site, type SurveyLayer } from './site'
+import { joinLayers, type CanopyLayer, type OsmLayer, type Site, type SurveyLayer } from './site'
 
 /** Fetches and unpacks one file, or gives up one that is under way. */
 export type Request = { id: number; url: string; bytes: number; /** Whatever the browser kept of it was no good. */ afresh: boolean } | { id: number; stop: true }
@@ -66,12 +66,13 @@ async function unpackMap(told: MapDescription, part: Map<string, Uint8Array>): P
 }
 
 async function unpackSite(told: SiteDescription, part: Map<string, Uint8Array>): Promise<UnpackedSite> {
-  const layer = async <T>(name: string): Promise<T> => {
+  const layer = async <T>(name: string): Promise<T | undefined> => {
     const bytes = part.get(name)
-    if (!bytes) throw new Error(`The place has no "${name}" layer`)
-    return JSON.parse(new TextDecoder().decode(await inflate(bytes, LIMITS.layer)))
+    return bytes && JSON.parse(new TextDecoder().decode(await inflate(bytes, LIMITS.layer)))
   }
-  return { told, site: joinLayers({ osm: await layer<OsmLayer>('osm'), survey: await layer<SurveyLayer>('survey') }) }
+  const survey = await layer<SurveyLayer>('survey')
+  if (!survey) throw new Error('The place has no "survey" layer')
+  return { told, site: joinLayers({ osm: await layer<OsmLayer>('osm'), survey, canopy: await layer<CanopyLayer>('canopy') }) }
 }
 
 const reply = (message: Reply, transfer: Transferable[] = []) => self.postMessage(message, { transfer })

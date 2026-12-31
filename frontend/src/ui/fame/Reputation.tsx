@@ -1,19 +1,19 @@
 import type { GameState, Player } from '../../net/protocol'
 import { Dialog } from '../common/Dialog'
 import { Section } from '../common/Section'
-import text from '../common/text.module.css'
-import { closingNews } from '../logic/fame'
+import { scoreOf } from '../logic/standings'
+import { PointsLine } from '../race/PointsLine'
 import { ReputationDetail } from './ReputationDetail'
-import { ScoreList } from './ScoreList'
 
 interface Props { state: GameState; me: Player; onClose: () => void }
 
 export function Reputation({ state, me, onClose }: Props) {
+  const score = scoreOf(state, me.id)
   if (!me.fame) return null
   return (
     <Dialog title="Your reputation" onClose={onClose}>
       <ReputationDetail state={state} me={me} fame={me.fame} onShowDream={onClose} />
-      <Section title="Points so far"><p className={text.quiet}>{closingNews(state)}</p><ScoreList state={state} /></Section>
+      {score && <Section title="Your points so far"><PointsLine score={score} /></Section>}
     </Dialog>
   )
 }

@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { useCover } from '../../scene/useCover'
 import { NowPlaying } from '../../settings/NowPlaying'
-import { GoalLine } from '../closing/GoalLine'
+import { useClockNews } from '../closing/useClockNews'
 import { useNewDream } from '../closing/useDreamNews'
 import { Tools } from '../common/Tools'
 import { Logo } from '../Logo'
@@ -15,8 +15,10 @@ import { useOpening } from '../opening/useOpening'
 import { PassportButton } from '../passport/PassportButton'
 import { LogPanel } from '../players/LogPanel'
 import { PlayersStrip } from '../players/PlayersStrip'
+import { RaceLine } from '../race/RaceLine'
 import { ActionPanel } from '../turn/ActionPanel'
 import { useCrowded } from '../turn/useCrowded'
+import { RowLine } from '../rows/RowLine'
 import { WorldLine } from '../world/WorldLine'
 import styles from './LaptopLayout.module.css'
 import type { LayoutProps } from './props'
@@ -29,7 +31,8 @@ export function LaptopLayout({ state, me, moving, open }: LayoutProps) {
   const reading = state.phase === 'card' && (state.waiting.includes(me.id) || Boolean(state.card?.publicity))
   const dream = useNewDream(state, me)
   const { legacy } = useLegacyNews(state, me)
-  const news = Boolean(dream || legacy)
+  const { started } = useClockNews(state)
+  const news = Boolean(dream || legacy || started)
   const crowds = useCrowded(state, me)
   const crowded = !moving && !news && crowds
   const long = useLongRead(state, me, moving) || crowded
@@ -47,7 +50,7 @@ export function LaptopLayout({ state, me, moving, open }: LayoutProps) {
         </div>
         <PlayersStrip state={state} myId={me.id} />
       </header>
-      <div className={styles.log}><GoalLine state={state} me={me} open={open} /><WorldLine state={state} open={open} /><LogPanel state={state} open={open} /></div>
+      <div className={styles.log}><RaceLine state={state} me={me} open={open} mineOnly /><WorldLine state={state} open={open} /><RowLine state={state} open={open} /><LogPanel state={state} open={open} /></div>
       <div ref={side} className={`${styles.side} ${long ? styles.roomy : ''}`}>
         <ActionPanel state={state} me={me} moving={moving} />
         <DreamReady state={state} me={me} />

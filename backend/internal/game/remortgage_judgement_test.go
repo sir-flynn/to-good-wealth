@@ -95,7 +95,7 @@ func winsWith(t *testing.T, seed uint64, players int, move remortgager) bool {
 		p := g.player(g.Pending()[0])
 		var a Action
 		if p.ID == "p1" {
-			a = move(g, p)
+			a = ifLent(g, p, move(g, p))
 		} else {
 			a = neverRemortgage(g, p)
 		}

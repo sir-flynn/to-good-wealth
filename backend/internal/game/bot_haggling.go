@@ -23,9 +23,9 @@ func (g *Game) botDeal(p *Player, card *Card) Action {
 	if offer, ok := botOffer(card, g.seller.clue); ok {
 		cheaper := *card
 		cheaper.reprice(offer)
-		if botAsset(p, &cheaper).Type != "done" {
+		if g.botAsset(p, &cheaper).Type != "done" {
 			return Action{Type: "haggle", Amount: offer}
 		}
 	}
-	return botAsset(p, card)
+	return g.botAsset(p, card)
 }

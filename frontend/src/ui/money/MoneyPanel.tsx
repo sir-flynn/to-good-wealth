@@ -11,6 +11,7 @@ import { HobbyNote } from '../hobby/HobbyNote'
 import { NewReport } from '../investor/NewReport'
 import { useUnread } from '../investor/useUnread'
 import type { OpenPanel } from '../panels'
+import { RowMoney } from '../rows/RowMoney'
 import { HiddenLine } from '../tax/HiddenLine'
 import { TaxToCome } from '../tax/TaxToCome'
 import { Turnover } from '../vat/Turnover'
@@ -36,6 +37,7 @@ export function MoneyPanel({ state, me, open }: Props) {
       <TaxToCome state={state} me={me} />
       <Turnover me={me} />
       <HiddenLine />
+      <RowMoney state={state} me={me} />
       <Runway state={state} me={me} />
       {me.ring === 'inner' ? <GrindProgress state={state} me={me} /> : hasDream(me) && me.fame ? <FameProgress state={state} me={me} fame={me.fame} /> : <GoodLifeProgress state={state} me={me} />}
       <div className={styles.buttons}>

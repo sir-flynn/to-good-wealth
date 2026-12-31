@@ -18,6 +18,20 @@
   left: var(--safe-left);
 }
 
+/* As far as the column and its roof, whatever the names, so that every tool can be reached. */
+.top,
+.goal {
+  max-width: calc(100% - var(--beside, 320px) - var(--safe-right) - var(--safe-left));
+}
+
+.goal {
+  max-width: calc(100% - var(--beside, 320px) - 20px - var(--safe-right) - var(--safe-left));
+}
+
+.layout:has(.news) {
+  --beside: min(48vw, 400px);
+}
+
 .column {
   --overhang: 20px;
   --panel-padding: 18px calc(16px + var(--safe-right)) calc(8px + var(--safe-bottom)) 20px;
@@ -39,9 +53,17 @@
   --race-bars: none;
 }
 
-.layout:has(.roomy) .top,
-.layout:has(.roomy) .goal {
+.layout:has(.roomy) .top {
   max-width: calc(100% - var(--roomy) - var(--safe-left));
+}
+
+.layout:has(.roomy) .goal {
+  max-width: calc(100% - var(--roomy) - 20px - var(--safe-left));
+}
+
+/* What is left beside it is too narrow and too low for anything but the race. The rest comes back once it has been read. */
+.layout:has(.roomy) .abroad {
+  display: none;
 }
 
 .roomy {

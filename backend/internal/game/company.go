@@ -117,12 +117,14 @@ func (g *Game) happen(p *Player, h *Holding, event companyEvent, card *Card) {
 		g.log(p.ID, fmt.Sprintf("%s now earns %s less a %s from %s.", p.Name, pounds(lost), p.period(), name))
 		g.freshStartIfSunk(p)
 	case effectClose:
+		before := p.thingsPay()
 		card.Cashflow = -h.Cashflow
 		p.parted(h, h.Qty, 0)
 		g.takeGains(p, h, h.Mortgage, h.counted(), 0) // a loss, since its debts end with it
 		p.Holdings = slices.DeleteFunc(p.Holdings, func(o Holding) bool { return o.ID == card.HoldingID })
 		p.replant(was)
 		p.refresh()
+		g.lostBusiness(p, was, before)
 		g.log(p.ID, fmt.Sprintf("%s had to close %s.", p.Name, name))
 		g.tellOf(p, was, Happening{Kind: saysClosed})
 		g.freshStartIfSunk(p)
@@ -153,6 +155,7 @@ func (g *Game) advance(p *Player, card *Card) {
 	h.Worth = tens(h.value() * growPricePercent / 100)
 	h.Price = tens(h.Price * growPricePercent / 100)
 	h.Cashflow += card.Cashflow
+	h.raised = g.lastLap()
 	p.refresh()
 	g.log(p.ID, fmt.Sprintf("%s grew %s.", p.Name, h.Name))
 	g.tellOf(p, *h, Happening{Kind: saysGrown, Amount: card.Cost})

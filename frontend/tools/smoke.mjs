@@ -8,11 +8,12 @@ import { join } from 'node:path'
 import { chromium } from 'playwright'
 import { buildPage, frontend, startServer, until, workFolder } from './serve.mjs'
 
-const PATIENCE = 30_000
+const PATIENCE = 60_000 // without a graphics card, a scene that is new to the page can hold up everything else on it for half a minute
 const PRESS_PATIENCE = 5_000 // a button must be seen to stay still for two pictures, and without a graphics card each can take a second
-const GAME_PATIENCE = 120_000 // a whole game or the whole reel, drawn without a graphics card, on a machine that may be busy
+const GAME_PATIENCE = 240_000 // a whole game or the whole reel, drawn without a graphics card, on a machine that may be busy
 const WORLD = /\/assets\/(world\/|Towns-)/ // the maps, and the code of the towns
 const work = workFolder('tgw-smoke-')
+const people = [] // everybody who has sat down, to say what each of them saw if it goes wrong
 
 /** Somebody at the table: a browser of their own, and the latest state the server sent them. */
 async function sitDown(browser, name, viewport) {
@@ -29,7 +30,17 @@ async function sitDown(browser, name, viewport) {
     if (message.type === 'joined') person.id = message.playerId
     if (message.type === 'state') person.state = message.state
   }))
+  people.push(person)
   return person
+}
+
+/** What everybody was looking at when it went wrong, since nobody can look into a browser that has gone. */
+async function tellWhatWasSeen() {
+  for (const { name, page, state } of people.filter((person) => !person.page.isClosed())) {
+    const words = await page.locator('body').innerText({ timeout: PRESS_PATIENCE }).catch((error) => error.message)
+    const { width, height } = page.viewportSize()
+    console.error(`${name}, on ${width} by ${height}, turn ${state?.turnNo}, ${state?.phase} ${state?.card?.kind ?? ''}:\n${words}\n`)
+  }
 }
 
 const button = ({ page }, name) => page.getByRole('button', { name })
@@ -37,16 +48,21 @@ const see = ({ page }, words) => page.getByText(words).first().waitFor()
 
 const isTheirMove = ({ state, id }) => state.phase !== 'over' && (state.phase === 'card' ? state.waiting.includes(id) : state.turnId === id)
 
-/** Presses the last button that can be pressed, which always moves the game on, or buys the dream when that is possible. */
-async function takeTurn(person) {
-  if (!isTheirMove(person)) return
-  const { page, state } = person
+/**
+ * Presses the last button that can be pressed, which always moves the game on, or buys the dream when that is possible. It answers only
+ * the `state` that has been looked at: a slow press must not land on what came next, and put it away before anybody has read it.
+ */
+async function takeTurn(person, state) {
+  if (person.state !== state || !isTheirMove(person)) return
+  const { page } = person
   const buttons = page.getByRole('region', { name: 'Your move' }).getByRole('button')
   if (!(await buttons.count())) return // still moving: waiting on a button now could press one that turns the dream down
   const win = buttons.filter({ hasText: /^Buy (?!it|a stake)/ }).and(page.locator(':not([aria-disabled])'))
   const news = buttons.filter({ hasText: /^Carry on$/ }) // about somebody else's dream, and in the way of the roll until it is read
   const target = (await win.count()) ? win : (await news.count()) ? news : state.phase === 'roll' ? buttons.filter({ hasText: /^Roll/ }).first() : buttons.and(page.locator(':not([aria-disabled])')).last()
-  await target.click({ timeout: PRESS_PATIENCE }).catch(() => {}) // the card may have moved on; look again
+  const found = await target.elementHandle({ timeout: PRESS_PATIENCE }).catch(() => null)
+  if (person.state !== state) return
+  await found?.click({ timeout: PRESS_PATIENCE }).catch(() => {}) // the card may have moved on, and its button with it; look again
 }
 
 /** Somebody reading a sheet when their move comes is told so inside it, and one press takes them there. */
@@ -79,14 +95,15 @@ async function checkQuestion({ page, state: { card } }) {
   }
   for (const [width, height, where] of [[1366, 650, 'a small laptop'], [667, 375, 'a small phone on its side']]) {
     await page.setViewportSize({ width, height })
+    let parts
     await until(async () => {
-      const parts = await Promise.all([
+      parts = await Promise.all([
         move, move.getByText(card.body), answer(card.publicity.answers[0]), answer(card.publicity.answers.at(-1)),
       ].map(ends))
       if (!parts.every(Boolean)) return false
       const [panel, story, first, last] = parts
       return panel.top <= story.top && story.bottom <= first.top && last.bottom <= panel.bottom
-    }, `the whole question to show on ${where}`)
+    }, `the whole question to show on ${where}`).catch((error) => { throw new Error(`${error.message}: ${JSON.stringify(parts)}`) })
   }
   await page.setViewportSize(usual)
 }
@@ -219,17 +236,18 @@ async function play(browser, url) {
   await button(reader, 'How to play').click()
   let questioned = false
   let told = false
-  let sealed = false
+  let lapped = false
   let chose = false
   await until(async () => {
     for (const person of [ada, bea]) {
-      if (!told && person.state.closing) {
+      const { state } = person
+      if (!told && state.players.some(({ dreamTurn }) => dreamTurn)) {
         await Promise.all([ada, bea].map((each) => see(each, /^(You won your|(Ada|Bea) won their) dream$/)))
         told = true
       }
-      if (!sealed && person.state.closing?.sealed) {
-        await Promise.all([ada, bea].map((each) => see(each, 'Standings sealed')))
-        sealed = true
+      if (!lapped && state.closing) {
+        await Promise.all([ada, bea].map((each) => see(each, /reached the flag$|^The last lap$/)))
+        lapped = true
       }
       if (person === reader) {
         if (!isTheirMove(person)) continue
@@ -245,13 +263,13 @@ async function play(browser, url) {
         await see(person, 'Keep it running')
         chose = true
       }
-      await takeTurn(person)
+      await takeTurn(person, state)
     }
     return ada.state.phase === 'over'
   }, 'somebody to win', GAME_PATIENCE)
   assert(!reader, 'Nobody was called back from a sheet')
   assert(told, 'Nobody was told what winning takes after the first dream')
-  assert(sealed, 'The standings were never sealed')
+  assert(lapped, 'Nobody was told of the last lap')
   assert(questioned, 'Nobody was asked anything by the press')
   assert(chose, 'Nobody was asked what becomes of it all')
 
@@ -263,6 +281,7 @@ async function play(browser, url) {
   await see(winner, /^You win with \d+ points/)
   await button(winner, 'Leave').click()
   await see(winner, 'Free to play')
+  await winner.page.context().close() // its scene would go on being drawn, and the other page needs the machine
   await see(other, 'The winner has left the table.')
   await other.page.reload()
   await see(other, new RegExp(`^${winner.name} wins`)) // and is not shown the ending again
@@ -292,6 +311,9 @@ try {
   await watchReel(browser, server.url)
   await play(browser, server.url)
   console.log('The whole journey works.')
+} catch (error) {
+  await tellWhatWasSeen()
+  throw error
 } finally {
   await browser?.close()
   await server?.stop()

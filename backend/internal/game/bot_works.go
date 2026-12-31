@@ -1,10 +1,19 @@
 package game
 
 // botWorks does something up or makes a business grow, if that will have paid for itself in time to matter. It takes whatever brings
-// in the most over what it costs.
+// in the most over what it costs, or else something that is worth it for the points. In the last lap only points count.
 func (g *Game) botWorks(p *Player) (Action, bool) {
 	if p.Ring != ringOuter {
 		return Action{}, false
+	}
+	if g.lastLap() {
+		if plan := g.lastJobs(p); len(plan) > 0 && !p.unaware {
+			return plan[0].action, true
+		}
+		return Action{}, false
+	}
+	if len(g.saleForDream(p)) > 0 {
+		return Action{}, false // it is about to sell something to buy its dream on this roll
 	}
 	var best Action
 	most, left := 0, g.paydaysLeft(p)
@@ -26,17 +35,28 @@ func (g *Game) botWorks(p *Player) (Action, bool) {
 			wait = 1
 		}
 		cost := way.Cost + way.Cost*overrunExtra/100*way.Risk/100
-		if gain := way.Adds*(left-wait) - cost; gain > most {
+		gain := way.Adds*(left-wait) - cost
+		if gain <= 0 && g.worthPoints(p, way.Cost, way.Adds) {
+			gain = 1
+		}
+		if gain > most {
 			best, most = Action{Type: "improve", HoldingID: h.ID, Option: option}, gain
 		}
 	}
 	return best, most > 0
 }
 
-// botSpare is what a bot may spend. One that people know keeps back enough to put the next problem right.
+// botSpare is what a bot may spend. One that people know keeps back enough to put the next problem right, less what it will be paid before
+// then. On its last turn it keeps back only the price of a dream that it may still reach.
 func (g *Game) botSpare(p *Player) int {
-	if p.hasDream() && p.Next != nil {
-		return p.Cash - p.Next.Cost
+	switch {
+	case g.lastLap() && g.hopesForDream(p):
+		return p.Cash - g.dreamToPay(p)
+	case g.lastLap():
+		return p.Cash
+	case p.hasDream() && p.Next != nil:
+		paydays := (p.Next.In - 1) * 7 / 8 // two dice go 7 spaces, and there are 8 from one payday to the next
+		return p.Cash - max(0, p.Next.Cost-paydays*p.Finances.Cashflow)
 	}
 	return p.Cash
 }
@@ -68,7 +88,9 @@ func (g *Game) botMend(p *Player) Action {
 		loses = h.Cashflow * runDownPercent / 100
 	}
 	cost := card.Repair.Costs[option]
-	if cost > g.botSpare(p) || g.putsOffDream(p, cost) || loses*g.paydaysLeft(p) <= cost {
+	has := p.empireToCome()
+	savesRung := g.lastLap() && rungsAt(has-loses) < rungsAt(has)
+	if cost > g.botSpare(p) || g.putsOffDream(p, cost) || loses*g.paydaysLeft(p) <= cost && !savesRung {
 		option = mendLeave
 	}
 	return Action{Type: "answer", Option: option}

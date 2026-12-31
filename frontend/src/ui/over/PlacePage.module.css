@@ -1,0 +1,33 @@
+.name {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+
+.confetti {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti i {
+  position: absolute;
+  top: -14px;
+  width: 7px;
+  height: 11px;
+  animation: fall 3800ms linear both;
+}
+
+@keyframes fall {
+  from { opacity: 1; }
+  85% { opacity: 1; }
+  to { translate: 24px 640px; rotate: 640deg; opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti {
+    display: none;
+  }
+}

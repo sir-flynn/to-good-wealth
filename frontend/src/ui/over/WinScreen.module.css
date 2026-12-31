@@ -41,23 +41,6 @@
   outline: none;
 }
 
-.standings {
-  padding-top: 6px;
-  border-top: 1px solid var(--line);
-}
-
-.standing {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  padding: 7px 0;
-}
-
-.standing > span:last-child {
-  display: flex;
-  flex-direction: column;
-}
-
 .buttons {
   display: flex;
   flex: none;
@@ -70,25 +53,43 @@
   flex: 1;
 }
 
-/* Where room is short, how everyone finished comes before the story of the winner. */
+.buttons > p:first-child {
+  flex-basis: 100%;
+}
+
+/* For the podium with whoever's story it is beside it. */
+.wide {
+  width: min(980px, 100%);
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 32px;
+}
+
+/* In view for as long as the story beside it is read. */
+.split > :first-child {
+  position: sticky;
+  bottom: 0;
+}
+
+.told {
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  gap: 12px;
+  min-width: 0;
+}
+
 @media (orientation: portrait) and (max-width: 767px), (max-height: 760px) {
   .detail {
     gap: 10px;
   }
 
-  .story,
-  .blurb {
-    order: 1;
-  }
-
-  .standing {
-    padding: 5px 0;
-  }
-}
-
-@media (max-height: 559px) {
-  .blurb {
-    display: none;
+  .told {
+    gap: 9px;
   }
 }
 
@@ -97,6 +98,19 @@
     width: 100%;
     max-height: 72%;
     padding: 24px 20px calc(20px + var(--safe-bottom));
+  }
+
+  .wide {
+    max-height: 100%;
+  }
+
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .split > :first-child {
+    position: relative;
   }
 
   .detail h1 {

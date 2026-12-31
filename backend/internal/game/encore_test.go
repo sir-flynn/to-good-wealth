@@ -10,7 +10,7 @@ import (
 func ended(t *testing.T, players int) *Game {
 	t.Helper()
 	g, _ := outThere(t, players)
-	g.startClosing(closingLate, "", 1)
+	g.startClosing(closingLate, "")
 	g.finish()
 	g.StopWatching()
 	return g
@@ -43,8 +43,10 @@ func TestCarryingOn(t *testing.T) {
 
 	refused(t, g.Apply(a.ID, Action{Type: "callTime"}))
 	winDream(g, a)
-	g.startClosing(closingDream, a.ID, 11)
-	equal(t, "a dream ends nothing now", g.state.Closing == nil, true)
+	g.state.Race.Flag = 0
+	turnTo(g, a)
+	equal(t, "there is no flag now", g.state.Closing == nil, true)
+	g.state.Encore.Rounds = 0
 
 	for range postcardEvery {
 		turnTo(g, a)
@@ -71,7 +73,7 @@ func TestCarryingOn(t *testing.T) {
 func TestNothingStartsWhileSomebodyIsBeingShownTheEnd(t *testing.T) {
 	g, p := outThere(t, 2)
 	other := after(g, p)
-	g.startClosing(closingLate, "", 1)
+	g.startClosing(closingLate, "")
 	g.finish()
 	refused(t, g.Apply(p.ID, Action{Type: "carryOn"}))
 	refused(t, g.Rematch(g.state.HostID))
@@ -162,13 +164,15 @@ func TestARematchStartsClean(t *testing.T) {
 	do(t, g, a, Action{Type: "carryOn"})
 	g.StopAsking()
 	do(t, g, g.player(g.state.HostID), Action{Type: "stopHere"})
+	a.Comebacks, g.firstOut, g.dreamt = []Comeback{{Kind: lossBroke, Back: true}}, 9, true
 	a.Reserved, a.Ministry, a.Car, a.Missed = 5, &Ministry{}, &Car{}, &Missed{}
 	a.wheels, a.post = wheels{}, post{untaxed: 9}
 	must(t, g.Rematch(g.state.HostID))
 	s := g.state
 	equal(t, "nothing left of the last game", s.Closing == nil && s.Call == nil && s.CallIn == 0 && s.Result == nil && s.Encore == nil && g.after.saved == nil && len(g.after.leavers) == 0, true)
+	equal(t, "nor of the race", g.firstOut == 0 && !g.dreamt && s.Race.Round == 0, true)
 	for _, p := range s.Players {
-		equal(t, "nor of what anybody did", p.LastChoice == "" && p.kept == nil && !p.walked && !p.Resting && p.mine.Score == nil &&
+		equal(t, "nor of what anybody did", p.LastChoice == "" && len(p.Comebacks) == 0 && !p.Resting &&
 			p.Fame == nil && p.Standing == nil && p.Reserved == 0 && p.Ministry == nil && p.Car == nil && p.Missed == nil && p.post.untaxed == 0, true)
 	}
 }

@@ -170,6 +170,7 @@ func TestRematchKeepsChoices(t *testing.T) {
 	p.Pos = g.plotOf(dream) - 1
 	g.moveOuter(p, 2)
 	do(t, g, p, Action{Type: "buy"})
+	g.startClosing(closingCalled, "")
 	g.finish()
 	equal(t, "winner", g.state.WinnerID, p.ID)
 	equal(t, "pending", len(g.Pending()), 0)
@@ -210,6 +211,7 @@ func TestTheResultSurvivesTheWinnerLeaving(t *testing.T) {
 	p.Pos = g.plotOf(p.DreamID) - 1
 	g.moveOuter(p, 1)
 	do(t, g, p, Action{Type: "buy"})
+	g.startClosing(closingCalled, "")
 	g.finish()
 	g.RemovePlayer(p.ID)
 	equal(t, "phase", g.state.Phase, phaseOver)

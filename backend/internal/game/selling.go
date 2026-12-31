@@ -24,6 +24,8 @@ func (g *Game) quickSale(p *Player, holdingID string, qty int) error {
 		return refuse("you can only sell in a hurry on your own turn, before rolling")
 	case h == nil:
 		return refuse("you do not own that")
+	case h.Tied:
+		return refuse("you cannot sell what you began with in the first %d rounds", headStartRounds)
 	}
 	qty, err := h.quantity(qty)
 	if err != nil {

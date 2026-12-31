@@ -1,0 +1,42 @@
+.story {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.made {
+  font-weight: 600;
+}
+
+.moments {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.moments li {
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  gap: 10px;
+  line-height: 1.35;
+}
+
+.moments li > span:first-child {
+  color: var(--quiet);
+  font-size: 15px;
+}
+
+.later {
+  padding-left: 12px;
+  border-left: 3px solid var(--own, var(--mauve));
+  color: var(--soft);
+  line-height: 1.4;
+}
+
+.later p + p {
+  margin-top: 4px;
+}
+
+.later b {
+  color: var(--plaster);
+}

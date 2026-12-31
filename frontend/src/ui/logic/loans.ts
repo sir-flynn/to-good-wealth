@@ -36,6 +36,13 @@ export function bankOpen(state: GameState, player: Player): boolean {
   return player.ring === 'inner' && state.turnId === player.id && (state.phase === 'roll' || state.waiting.includes(player.id))
 }
 
+/** Whether anybody would lend this player more, which nobody does once the last lap has been called. Repaying goes on. */
+export const lendersOpen = (state: GameState, player: Player): boolean => bankOpen(state, player) && !state.closing
+
+/** Why a player cannot borrow now, or null while they can. */
+export const lendersShut = (state: GameState, me: Player): string | null =>
+  state.closing ? 'Nobody lends anything now that the last lap has been called. You can still repay.' : bankShut(state, me, 'borrow')
+
 /** Why a player cannot do this at the bank now, said where they would otherwise do it. Null while it is open. */
 export function bankShut(state: GameState, me: Player, what: string): string | null {
   if (bankOpen(state, me)) return null

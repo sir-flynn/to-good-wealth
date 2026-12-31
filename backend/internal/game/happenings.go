@@ -40,9 +40,7 @@ const (
 	saysCarTicking    = "car-ticking"    //
 	saysCarDied       = "car-died"       //
 	saysCarReplaced   = "car-replaced"   // Amount
-	saysCountdown     = "countdown"      // Result is why it began, Amount the rounds left; by nobody unless a dream began it
-	saysDoorOpen      = "door-open"      // of The Grind, for anybody still in it
-	saysSealed        = "sealed"         //
+	saysCountdown     = "countdown"      // Result is why it began, Amount the rounds left; by nobody unless somebody reached the flag
 	saysLastRound     = "last-round"     //
 	saysLastDay       = "last-day"       // the game is over
 	saysTaxLetter     = "tax-letter"     // Result is real, refund, asks for one that nobody has vouched for or, once it has been found out, false; Amount for the first two
@@ -51,6 +49,11 @@ const (
 	saysVATRegistered = "vat-registered" // Amount is what it cost to have left it late, if they did
 	saysTaxNamed      = "tax-named"      // a large sum was hidden, and everybody may read whose; Amount is the tax
 	saysMovedAbroad   = "moved-abroad"   //
+	saysRowOpened     = "row-opened"     // Ref is the row, for all of these
+	saysRowSigned     = "row-signed"     //
+	saysRowPapers     = "row-papers"     // the headline
+	saysRowCame       = "row-came"       // it happened
+	saysRowPassed     = "row-passed"     // or it did not
 	saysCameHome      = "came-home"      // or is counted as living here after all; Amount is the tax they owe for it
 )
 
@@ -67,7 +70,8 @@ var shots = map[string]int{
 	saysArrived: shotAll, saysDealBought: shotAll, saysDealSnag: shotAll, saysWorksDone: shotAll, saysGrown: shotAll, saysFloated: shotAll,
 	saysClosed: shotAll, saysFreshStart: shotAll, saysStakeBought: shotAll, saysHarmed: shotAll, saysSuitServed: shotAll, saysSuitHeard: shotAll,
 	saysDreamReserved: shotAll, saysDreamBought: shotAll, saysCasinoArrived: shotAll, saysLastDay: shotAll,
-	saysCarried: shotNone, saysStayed: shotNone, saysNameChanged: shotNone, saysSharesEnded: shotNone, saysSealed: shotNone,
+	saysCarried: shotNone, saysStayed: shotNone, saysNameChanged: shotNone, saysSharesEnded: shotNone,
+	saysRowOpened: shotNone, saysRowSigned: shotNone, saysRowPassed: shotNone,
 }
 
 // telling numbers what the board is told, and rations the camera.
@@ -94,6 +98,7 @@ func (t *telling) shot(want int) int {
 
 // tell adds to what the board is to show. It changes nothing in the game.
 func (g *Game) tell(h Happening) {
+	g.noteMoment(h)
 	want, ok := shots[h.Kind]
 	if !ok {
 		want = shotFree

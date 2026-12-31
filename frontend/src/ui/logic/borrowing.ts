@@ -1,6 +1,6 @@
 import { money } from '../../net/money'
 import type { GameAction, GameState, Player } from '../../net/protocol'
-import { bankOpen, borrowLimit, LOAN_STEP, monthlyPayment } from './loans'
+import { borrowLimit, lendersOpen, LOAN_STEP, monthlyPayment } from './loans'
 
 export const DEAR_LENDER = 'One Question Loans'
 
@@ -57,5 +57,5 @@ export function shortfall(price: number, me: Player, state: GameState): Shortfal
   const short = price - me.cash
   if (short <= 0) return null
   const borrow = Math.ceil(short / LOAN_STEP) * LOAN_STEP
-  return { short, borrow, inReach: bankOpen(state, me) && borrow <= mostToBorrow(me) }
+  return { short, borrow, inReach: lendersOpen(state, me) && borrow <= mostToBorrow(me) }
 }

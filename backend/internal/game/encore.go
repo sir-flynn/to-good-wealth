@@ -91,7 +91,7 @@ func (g *Game) startEncore() {
 		}
 	}
 	g.log("", "The result is safe, and life goes on.")
-	g.handOver(0, true) // the round is counted when it is over
+	g.handOver(0, true, false) // the round is counted when it is over
 	g.takeStock(s.TurnID)
 }
 

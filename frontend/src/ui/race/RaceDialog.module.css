@@ -1,0 +1,70 @@
+.standings {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.standings li,
+.standings > li {
+  --course: 10px;
+}
+
+.who {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 5px;
+  overflow-wrap: anywhere;
+}
+
+.who > strong {
+  flex: 1;
+}
+
+.place {
+  flex: none;
+  width: 32px;
+  color: var(--quiet);
+}
+
+.total {
+  font-size: 18px;
+}
+
+.course {
+  margin-bottom: 7px;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  align-items: baseline;
+  gap: 10px;
+  color: var(--soft);
+  line-height: 1.4;
+}
+
+.figure {
+  color: var(--lamplight);
+  font-size: 18px;
+  text-align: right;
+}
+
+.key {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.key i {
+  flex: none;
+  width: 22px;
+  height: 10px;
+  background: repeating-linear-gradient(115deg, var(--soft) 0 3px, transparent 3px 5px);
+}

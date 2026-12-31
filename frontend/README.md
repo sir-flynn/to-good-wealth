@@ -93,7 +93,13 @@ npm run world:places   # shows a place that has been built, close to; -- --check
   of its own, leaving the renderer as it was. `detail` says what each level draws, `kit` is what any place is made from, and `light/halo` is the light
   that catches the camera, which no level may change. Which windows are lit and where each tree stands follow from the order in which chance is asked,
   so a change of order changes the place.
-- **A new source** is added to `tools/world/sources.mjs` once its terms have been read, and to LICENSE-MAPS.md.
+- **A new source** is added to `tools/world/sources.mjs` once its terms have been read, and to LICENSE-MAPS.md. Ask `refused.mjs` about every
+  address before fetching from it: it turns away what lies beside files we may use and may not be used itself.
+- **An archive carries its licences**: `LICENCES.txt`, which `writeArchive` adds, and the OpenStreetMap extract each place was drawn from,
+  which `covers` in the list ties to its maps. They are listed as notices and stay out of the page. Unpacking an archive writes `LICENCES.txt`
+  again and refuses one that differs, so a credit that changes in `sources.mjs` needs a new archive. `relicence.mjs` makes one with the
+  words of today, and proves that no map in it changed. `extractFile` wants to know which spots are `clear` of private homes, and leaves out the rest.
+- **`src/world/credits`** shows players every credit, with its links. Give it `creditsFor(place)` and `extractsFor(place)`.
 
 ## Towns
 

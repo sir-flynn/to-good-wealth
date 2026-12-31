@@ -1,8 +1,8 @@
 import type { FC } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it, vi } from 'vitest'
-import type { GameState } from '../../net/protocol'
-import { card, player, stamps, state } from '../logic/testState'
+import type { GameState, Row, World } from '../../net/protocol'
+import { card, player, race, score, stamps, state } from '../logic/testState'
 import { LandscapeLayout } from './LandscapeLayout'
 import { LaptopLayout } from './LaptopLayout'
 import { PortraitLayout } from './PortraitLayout'
@@ -41,6 +41,15 @@ for (const [name, Layout] of Object.entries({ LaptopLayout, PortraitLayout, Land
     expect(page({ turnId: 'me' }, out)).toMatch(/[Ss]tock market/)
     expect(page({ phase: 'card', card: theirs, waiting: ['bea'] }, out)).toContain('Stock market')
   })
+  it(`${name}: keeps the race, the wide world and a contract abroad in view, with the race apart from what may give way to a long read`, () => {
+    const me = player()
+    const world: World = { id: 'cards', title: 'Nobody can pay', body: 'Nobody can pay for anything.', phase: 'on', left: 2, dreamOff: 0, lines: [] }
+    const row: Row = { id: 'row-1', story: 'permits', here: 'Quorrow', other: 'Perrimund', phase: 'papers', title: 'Quiet locks', body: '', left: 2, lines: [] }
+    const html = renderToStaticMarkup(<Layout state={state([me], { phase: 'roll', world, row, race: race(), scores: [score('me', 'Ada')] })} me={me} moving={false} open={() => {}} />)
+    expect(html).toContain('Quiet locks')
+    expect(html).toContain('Nobody can pay')
+    if (name !== 'LaptopLayout') expect(html).toMatch(/<div class="[^"]*abroad[^"]*"><button[^>]*><strong>Nobody can pay(?!.*The flag is at).*Quiet locks/)
+  })
   it(`${name}: says why the cash last changed`, () => {
     const me = player({ cashMoves: [{ change: 900, why: 'Payday' }, { change: -4200, why: 'The boiler' }] })
     const page = read(Layout, { state: state([me], { phase: 'roll' }), me })
@@ -48,3 +57,15 @@ for (const [name, Layout] of Object.entries({ LaptopLayout, PortraitLayout, Land
     expect(page).not.toContain('£900')
   })
 }
+
+it('makes room beside the board on a phone held sideways for a question from the press, until it is answered', () => {
+  const me = player({ ring: 'outer' })
+  const roomy = (patch: Partial<GameState>) => /class="[^"]*roomy/.test(renderToStaticMarkup(<LandscapeLayout state={state([me, player({ id: 'bea' })], { phase: 'card', ...patch })} me={me} moving={false} open={() => {}} />))
+  const answers = ['Say nothing', 'Say sorry', 'Say more']
+  const asked = card({ kind: 'publicity', title: 'A question', publicity: { answers } })
+  expect(roomy({ card: asked, waiting: ['me'] })).toBe(true)
+  expect(roomy({ card: asked, waiting: ['bea'], turnId: 'bea' })).toBe(false)
+  expect(roomy({ card: card({ title: 'A setback' }), waiting: ['me'] })).toBe(false)
+  const outcome = { chosen: 0, change: 0, reputation: 40, notes: [], lesson: '', text: 'They wrote it down.' }
+  expect(roomy({ card: { ...asked, publicity: { answers, outcome } }, waiting: ['me'] })).toBe(false)
+})

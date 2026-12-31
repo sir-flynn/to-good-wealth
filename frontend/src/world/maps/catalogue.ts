@@ -12,6 +12,8 @@ export interface WorldFile {
   turn: number
   /** Ids of the credits it calls for. */
   sources: string[]
+  /** Where the OpenStreetMap data behind it can be had, from world.lock.json, once its archive is published. */
+  extract?: string
 }
 
 export interface MapEntry extends WorldFile {
@@ -27,6 +29,9 @@ export interface MapEntry extends WorldFile {
 export interface SiteEntry extends WorldFile {
   /** The maps the place lies in, the whole world first and then nearer. */
   maps: string[]
+  /** Degrees from true north that somebody arriving looks towards, and metres across what they see. */
+  look?: number
+  width?: number
 }
 
 export interface Credit { title: string; licence: string; terms: string; address: string; wording: string }
@@ -51,3 +56,6 @@ export const placesReady = (detail: Detail, from = catalogue) => from.sites.filt
 export function creditsFor({ site, maps }: PlaceFiles, { credits } = catalogue): Credit[] {
   return [...new Set([...maps, site].flatMap(({ sources }) => sources))].map((id) => credits[id])
 }
+
+/** Where the OpenStreetMap data behind a place can be had, each address once. */
+export const extractsFor = ({ site, maps }: PlaceFiles): string[] => [...new Set([...maps, site].flatMap(({ extract }) => extract ?? []))]

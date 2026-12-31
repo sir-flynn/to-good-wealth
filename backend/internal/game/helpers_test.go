@@ -33,6 +33,7 @@ func equal[T comparable](t *testing.T, what string, got, want T) {
 func lobby(t *testing.T, players int) *Game {
 	t.Helper()
 	g := New("TEST", rand.New(rand.NewPCG(1, 2)))
+	g.state.Race.HeadStart = false // most tests want to know exactly what somebody owns
 	for i := range players {
 		must(t, g.AddPlayer(fmt.Sprintf("p%d", i), fmt.Sprintf("Player %d", i), false))
 	}
@@ -117,7 +118,7 @@ func freshDice(seed uint64) *rand.Rand { return rand.New(rand.NewPCG(seed, 3)) }
 
 // winDream gives a player their dream without a card, and so a reputation.
 func winDream(g *Game, p *Player) {
-	p.DreamTurn = g.state.TurnNo
+	p.DreamTurn, g.dreamt = g.state.TurnNo, true
 	g.becomeKnown(p)
 }
 
