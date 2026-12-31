@@ -52,6 +52,8 @@ export interface SiteDescription {
   lng: number
   turn: number
   sources: string[]
+  /** That of the layers OpenStreetMap had a part in. */
+  licence?: { name: string; terms: string; wording: string; layers: string[] }
   parts: Part[]
 }
 

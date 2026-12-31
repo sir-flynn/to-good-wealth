@@ -1,6 +1,6 @@
 // A plain tar file of plain files, written and read here so that nothing else can be in one: no links, no folders above, no surprises.
 const BLOCK = 512
-const PLAIN = /^[a-z0-9][a-z0-9.-]{0,98}$/ // no slash, so nothing can be written outside its folder
+const PLAIN = /^[A-Za-z0-9][A-Za-z0-9.-]{0,98}$/ // no slash, so nothing can be written outside its folder
 
 const octal = (value, digits) => `${value.toString(8).padStart(digits - 1, '0')}\0`
 
@@ -44,8 +44,8 @@ export function readTar(tar) {
     const type = String.fromCharCode(header[156])
     if (type !== '0' && type !== '\0') throw new Error(`The archive holds "${name}", which is not a plain file`)
     if (!PLAIN.test(name)) throw new Error(`The archive holds a file with the name "${name}"`)
-    if (seen.has(name)) throw new Error(`The archive holds "${name}" twice`)
-    seen.add(name)
+    if (seen.has(name.toLowerCase())) throw new Error(`The archive holds "${name}" twice`)
+    seen.add(name.toLowerCase()) // Windows takes a.bin and A.bin for one file
     const size = number(header, 124, 12)
     const from = at + BLOCK
     if (from + size > tar.length) throw new Error('The archive is cut short')

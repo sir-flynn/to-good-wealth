@@ -172,7 +172,7 @@ it('names the sources of published maps among the licences on the site, and says
 
 it('has a list in the repository that is in order, with nothing published yet', () => {
   const lock = readLock()
-  expect(lock.archives.map(({ name }) => name)).toContain('world-scotland-1.tar')
+  expect(lock.archives.map(({ name }) => name)).toContain('world-scotland-2.tar')
   // Publishing is the owner's to decide, once somebody qualified has read the credits. Change this with that.
   expect(lock.archives.filter(({ address }) => address)).toEqual([])
 })

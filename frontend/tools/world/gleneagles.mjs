@@ -1,15 +1,17 @@
-// Puts the maps and outlines the owner approved at Gleneagles into world-scotland-1.tar, exactly as they are:
+// Puts the maps and outlines the owner approved at Gleneagles into world-scotland-2.tar, exactly as they are:
 //   node tools/world/gleneagles.mjs --from <mock-up-2> --light <folder made by smaller.mjs> --to <folder for archives>
+//     --extract <answer from OpenStreetMap> --extract <another>
 // These maps are never baked again without the owner seeing old and new side by side.
 import { mkdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
+import { extractFile, mergeExtracts } from './extract.mjs'
 import { named, packMap, packSite, writeArchive } from './pack.mjs'
 
-const NAME = 'world-scotland-1.tar'
+const NAME = 'world-scotland-2.tar' // the first had no licences in it
 const PLACE = 'the-gleneagles-hotel' // as in places.json
-const READ = { all: '2026-12-30', openstreetmap: '2026-12-29' }
+const READ = { all: '2026-12-31' }
 /** From tool/globe/tiles.mjs of the mock-up. The maps lie along the National Grid, as the model of the hotel does. */
 const MIDDLE = { lat: 56.283400238677444, lng: -3.7524101114158688, turn: 1.4580854752647199 }
 /** From src/globe/load.js of the mock-up. */
@@ -55,11 +57,12 @@ export function layersOf({ datum, cx, cz, h, trees, buildings, water, areas, lin
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  const { values: { from, light, to } } = parseArgs({ options: { from: { type: 'string' }, light: { type: 'string' }, to: { type: 'string' } } })
+  const { values: { from, light, to, extract } } = parseArgs({ options: { from: { type: 'string' }, light: { type: 'string' }, to: { type: 'string' }, extract: { type: 'string', multiple: true } } })
   const load = async (path) => (await import(pathToFileURL(resolve(from, path)).href)).default
   const about = await load('src/globe/about.js')
   const site = packSite({ id: PLACE, maps: ['world', 1, 2, 3, 4, 5, 6].map((each) => (each === 'world' ? each : `gleneagles-${each}`)), ...MIDDLE, layers: layersOf(await load('src/places/gleneagles-data.js')) })
-  const files = [...maps(resolve(from, 'src/globe/data'), about, 'fine'), ...maps(resolve(light), about, 'light'), site].map(named)
+  const whole = extractFile('gleneagles', mergeExtracts(extract.map((path) => JSON.parse(readFileSync(resolve(path), 'utf8')))))
+  const files = [...[...maps(resolve(from, 'src/globe/data'), about, 'fine'), ...maps(resolve(light), about, 'light'), site].map(named), whole]
   mkdirSync(resolve(to), { recursive: true })
   const { bytes, sha256 } = writeArchive({ name: NAME, files, folder: resolve(to), read: READ })
   for (const { name, bytes: { length } } of files) console.log(`${name}: ${length}`)

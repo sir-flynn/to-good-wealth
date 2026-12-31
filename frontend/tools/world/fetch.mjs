@@ -6,6 +6,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
 import { checkArchive, readLock } from './check.mjs'
+import { isNotice } from './notices.mjs'
 
 export const HERE = fileURLToPath(new URL('../../.world', import.meta.url))
 /** GitHub sends a download of a release on to the second or third of these. */
@@ -36,7 +37,10 @@ export async function download({ name, address, bytes }, ask = fetch) {
   }
 }
 
-/** Puts every file of the archives in `to`, which is replaced only once all of them are right. Returns what was left out. */
+/**
+ * Puts every map and place of the archives in `to`, which is replaced only once all of them are right. The notices stay behind: they are
+ * for whoever opens an archive. Returns what was left out.
+ */
 export async function bring({ lock, from, to, ask }) {
   mkdirSync(dirname(to), { recursive: true })
   const fresh = mkdtempSync(`${to}-new-`)
@@ -52,7 +56,8 @@ export async function bring({ lock, from, to, ask }) {
         leftOut.push(archive.name)
         continue
       }
-      for (const { name, bytes } of checkArchive(tar, archive)) writeFileSync(join(fresh, name), bytes, { flag: 'wx' })
+      const notices = new Set(archive.files.filter(isNotice).map(({ name }) => name))
+      for (const { name, bytes } of checkArchive(tar, archive)) if (!notices.has(name)) writeFileSync(join(fresh, name), bytes, { flag: 'wx' })
     }
     rmSync(to, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })
     renameSync(fresh, to)

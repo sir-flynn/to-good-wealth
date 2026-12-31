@@ -6,24 +6,34 @@ No archive has been published yet. This page has to be read by somebody qualifie
 
 ## What each source asks for
 
+None of these organisations has approved or sponsors this game.
+
 | Source | Licence | Words to show |
 | --- | --- | --- |
-| [Blue Marble: Next Generation](https://gibs.earthdata.nasa.gov) | [NASA, free to use with credit](https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/data-use-guidance) | Blue Marble: NASA Earth Observatory |
+| [Blue Marble: Next Generation](https://gibs.earthdata.nasa.gov) | [NASA, free to use with credit](https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/data-use-guidance) | Blue Marble: NASA Earth Observatory. We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS). |
 | [VIIRS Black Marble, 2016](https://gibs.earthdata.nasa.gov) | [NASA, free to use with credit](https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/data-use-guidance) | City lights: NASA Black Marble |
 | [VIIRS true colour, 10 June 2023](https://gibs.earthdata.nasa.gov) | [NASA, free to use with credit](https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/data-use-guidance) | Clouds: NASA Worldview, VIIRS |
-| [Natural Earth](https://www.naturalearthdata.com) | [Public domain](https://www.naturalearthdata.com/about/terms-of-use/) | Coasts: Natural Earth |
-| [Sentinel-2 cloudless 2017](https://cloudless.eox.at) | [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/) | Sentinel-2 cloudless (https://s2maps.eu) by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2017), CC BY 4.0, colours changed |
-| [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) | [Open, each source by its own terms](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) | Heights: Terrain Tiles by Mapzen, made from ETOPO1, GMTED2010 and SRTM (US Geological Survey and NOAA), and from data produced using Copernicus data and information funded by the European Union (EU-DEM layers) and Environment Agency copyright and/or database right 2015 |
-| [OpenStreetMap](https://www.openstreetmap.org/copyright) | [Open Database Licence 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | Map data © OpenStreetMap contributors, ODbL |
-| [Scottish Public Sector LiDAR, phase 2](https://remotesensingdata.gov.scot) | [Open Government Licence 3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/) | Contains Scottish Public Sector LiDAR data, Crown copyright, licensed under the Open Government Licence v3.0 |
+| [Natural Earth](https://www.naturalearthdata.com) | [Public domain](https://www.naturalearthdata.com/about/terms-of-use/) | Coasts: Made with Natural Earth |
+| [Sentinel-2 cloudless 2017](https://cloudless.eox.at) | [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/) | EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2017), CC BY 4.0, colours changed |
+| [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) | [Open, each source by its own terms](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) | Heights: Terrain Tiles by Mapzen, changed for the game. Global ETOPO1 terrain data: U.S. National Oceanic and Atmospheric Administration. GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. Produced using Copernicus data and information funded by the European Union - EU-DEM layers. |
+| [OpenStreetMap](https://www.openstreetmap.org/copyright) | [Open Database Licence 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | Map data © OpenStreetMap contributors, available under the Open Database License (ODbL) |
+| [Scottish Public Sector LiDAR, phase 2, height grids (DSM and DTM)](https://remotesensingdata.gov.scot) | [Open Government Licence 3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/) | Copyright Scottish Government and SEPA (2014). Licensed under the Open Government Licence v3.0. Heights changed. |
 | [An invented land](https://togoodwealth.com) | [Made for the game](https://github.com/sir-flynn/to-good-wealth/blob/main/LICENSE-MAPS.md) | An invented map, made for testing |
 
 The invented land, in `frontend/world/test/`, is ours. You may use it as freely as the [models](LICENSE-MODELS.md).
 
-A source is used only once it is on the list in `frontend/tools/world/sources.mjs`. Google's maps, in any form, are not used, nor is Sentinel-2 cloudless of 2018 or later, which may not be used commercially.
+A source is used only once it is on the list in `frontend/tools/world/sources.mjs`. Google's maps, in any form, are not used. Nor is Sentinel-2 cloudless of 2018 or later, nor the point clouds (LAS or LAZ) of the Scottish survey's second phase: neither may be used commercially. `frontend/tools/world/refused.mjs` turns both away.
 
 ## OpenStreetMap stays by itself
 
-A place's file has one layer for each source: `osm`, `survey` and, later, `canopy` and `footprints`. They are joined only in the player's browser. The `osm` layer is a database made from OpenStreetMap, and you may have it, change it and pass it on under the same Open Database Licence.
+A place's file has one layer for each source: `osm`, `survey` and, later, `canopy` and `footprints`. The layers are joined only in the player's browser. The `osm` layer is made from OpenStreetMap. The `survey` layer comes from the Scottish survey and Terrain Tiles, but its heights and trees were worked out with the help of OpenStreetMap's outlines. You may have both, change them and pass them on under the [Open Database Licence 1.0](https://opendatacommons.org/licenses/odbl/1-0/); the survey's own credit stays with its layer. The nearest picture was also drawn with OpenStreetMap. The whole extract it was drawn from is published with the archive, under the same licence.
 
-To read it: a file begins with the letters `TGWP` and the length of its description, four bytes with the least first. The description is JSON, and says how many bytes each part takes, in the order they follow. A layer is JSON packed with raw deflate. It holds `buildings`, `water`, `areas`, `lines` and `hedges` as lists of metres, x to the east and then z to the south, from the latitude and longitude in the description, turned from true north by its `turn`. `frontend/src/world/maps/pack.ts` reads it.
+An archive therefore also holds `LICENCES.txt`, with every credit, licence and address, and the extract, whose name ends in `-openstreetmap.json`. Neither becomes part of the game's page. The file of a place names the licence and the layers it covers in its own description too.
+
+## How to read the files
+
+No key or lock is used on any of them.
+
+A place's file begins with the letters `TGWP` and the length of its description, four bytes with the least first. The description is JSON, and says how many bytes each part takes, in the order they follow. A layer is JSON packed with raw deflate. It holds `buildings`, `water`, `areas`, `lines` and `hedges` as lists of metres, x to the east and then z to the south, from the latitude and longitude in the description, turned from true north by its `turn`. `frontend/src/world/maps/pack.ts` reads it.
+
+A map's file has the same beginning, and a description that says which square of the Earth it shows. Then come its pictures, as WebP, and its heights, packed with raw deflate: each is a whole number of the `step` in the description, less what its neighbours to the left and above foretell, with all the low bytes before all the high ones. `readHeights` in `pack.ts` undoes that. The pictures and heights were cropped, resampled and recoloured from the sources above.
