@@ -8,7 +8,7 @@ import { Fire } from '../../src/models/fire/Fire'
 import { Sculpted } from '../../src/models/Sculpture'
 import type { DreamId } from '../../src/net/protocol'
 import { nextTask } from '../../src/scene/compile'
-import { Effects } from '../../src/scene/effects/Effects'
+import { Painter } from '../../src/scene/stage/Painter'
 import { useSettings } from '../../src/settings/store'
 import { frame } from './frame'
 
@@ -39,7 +39,7 @@ function Stage({ dreamId, geometry, drawn }: { dreamId: DreamId; geometry: Retur
   return (
     <>
       <Environment />
-      <Effects />
+      <Painter />
       <group scale={SCALE}>
         <Sculpted geometry={geometry} detail="high" lamps={1} grain={GRAIN} />
         <Fire sculpture={dreamId} geometry={geometry} lamps={1} />

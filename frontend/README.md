@@ -9,6 +9,7 @@ npm run dev        # http://localhost:5173, passing /ws to the Go server on port
 npm run typecheck
 npm test
 npm run smoke      # plays a shortened game in Chromium against the Go server; needs Go, and "npx playwright install chromium-headless-shell" once
+npm run stage      # draws a small scene in Chromium, on the screen and in the target the world is drawn into, and fails if they differ by a dot
 npm run build -- --manifest && npm run budget    # fails when the code that comes with the board has grown too much; see tools/budget.mjs
 npm run measure    # how quickly the board appears on this machine, and what it costs to draw; tools/measure.mjs says how to compare two builds
 npm run textures   # repaints src/scene/textures after a change to tools/textures (tools/textures/finest is for Ultra)
@@ -24,7 +25,7 @@ npm run build      # into dist/, which the Go server serves when STATIC_DIR poin
 | `src/ui` | Design tokens, the logo and everything drawn over the board in a game. |
 | `src/scene`, `src/environment`, `src/models`, `src/pieces` | The board, sky and weather, buildings and playing pieces. |
 | `src/audio`, `src/settings` | Sound, and what a player can adjust. |
-| `tools` | The smoke test, the limits on download size, the measuring of speed, and the painters behind the board's textures and the lobby's dream pictures. |
+| `tools` | The smoke test, the check of the target the world is drawn into, the limits on download size, the measuring of speed, and the painters behind the board's textures and the lobby's dream pictures. |
 
 ## Dreams
 
@@ -51,6 +52,18 @@ Shared parts are in `src/models/kit`, in folders named after what they make. Sev
 finished dream uses would change the dream. A new model starts with these: `people/person` for people (`silhouette` far off, `jointed` for a pose in
 metres, `crew` aboard a boat), `plants/sprays` for trees and bushes, `placing/placed` with `stand` to set a part down, and `turned/creased` for
 anything round. The basic tools under them (boxes, limbs, noise, the palette) are in `src/models/sculpt`.
+
+## Who draws, and who has the camera
+
+- **`src/scene/stage`** draws every picture, at every level. `Painter.tsx` holds the only `useFrame` above 0. It draws the board, unless something has
+  taken the stage with `stage.take(act)`: then that act draws, and may ask for the board as well. An act that fails is taken off and the board drawn.
+- An act draws into a `LikeScreen`, which holds dot for dot what the screen would show, and puts it on the canvas with `Showing`. The canvas never
+  changes size for it: a smaller picture uses part of the target.
+- **`src/scene/camera/director.ts`** decides what the camera looks at. Ask for a visit with `director.ask(subject, why)`; `view()` in `store.ts` does so
+  for dreams. The order of command is the reel, a hand on the picture, a question the table waits on, what the player asked for, what happened to
+  them, what happened to others. One visit can wait.
+- **`holdJudgement()`** in `src/scene/pace/FrameTimes.ts` keeps Auto and the resolution on Low from judging the machine by something heavy but short.
+- `evening.share` in `src/environment/useEnvironment.ts` takes this player's own sky towards clear dusk. Nothing uses it yet.
 
 ## Graphics levels
 

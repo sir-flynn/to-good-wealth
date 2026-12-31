@@ -114,6 +114,7 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npx playwright install --with-deps chromium-headless-shell
+      - run: npm run stage # our own target shows exactly what the screen would, even after an update of three.js
       - run: npm run smoke
 
   infra:
