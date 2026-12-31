@@ -18,6 +18,10 @@
   left: var(--safe-left);
 }
 
+.top > button {
+  min-width: 44px;
+}
+
 /* As far as the column and its roof, whatever the names, so that every tool can be reached. */
 .top,
 .goal {
@@ -28,7 +32,7 @@
   max-width: calc(100% - var(--beside, 320px) - 20px - var(--safe-right) - var(--safe-left));
 }
 
-.layout:has(.news) {
+.layout:has(.wider) {
   --beside: min(48vw, 400px);
 }
 
@@ -49,7 +53,7 @@
 
 /* A long story, with three answers side by side below it. The bar beside it gives up the race, so that every tool can still be reached. */
 .layout:has(.roomy) {
-  --roomy: calc(min(76vw, 580px) + var(--safe-right));
+  --roomy: calc(min(76vw, 580px, 100vw - 188px - var(--safe-left) - var(--safe-right)) + var(--safe-right)); /* four buttons stay beside it */
   --race-bars: none;
 }
 
@@ -70,8 +74,8 @@
   width: var(--roomy);
 }
 
-/* A little more for a dream that has been won, or a gift, which have more to say than most and still need the whole board in view. */
-.news {
+/* A little more for figures to weigh and, as they have more to say than most and still need the whole board in view, a dream that has been won or a gift. */
+.wider {
   width: calc(min(48vw, 400px) + var(--safe-right));
 }
 

@@ -9,7 +9,7 @@
 .price > button {
   flex: none;
   width: auto;
-  min-height: 40px;
+  min-height: 44px;
   padding: 6px 10px;
 }
 
@@ -25,6 +25,13 @@
 /* Shorter still, it makes way for them, unless the story is all there is. */
 @media (max-height: 500px), (orientation: portrait) and (max-height: 700px) {
   .story:not(:only-child) {
+    display: none;
+  }
+}
+
+/* On a phone the number of shares to buy comes before what is said about them. */
+@media (max-height: 500px), (orientation: portrait) and (max-width: 767px) {
+  .aside:not(:only-child) {
     display: none;
   }
 }

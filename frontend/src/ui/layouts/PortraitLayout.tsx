@@ -7,12 +7,14 @@ import { Icon } from '../common/Icon'
 import { Tools } from '../common/Tools'
 import { useLongRead } from '../craze/useLongRead'
 import { MarketButton } from '../investor/MarketButton'
+import { isWeighing } from '../logic/decisions'
 import { DreamReady } from '../money/DreamReady'
 import { MoneyButton } from '../money/MoneyButton'
 import { PassportButton } from '../passport/PassportButton'
 import { TurnButton } from '../players/TurnButton'
 import { RaceLine } from '../race/RaceLine'
 import { ActionPanel } from '../turn/ActionPanel'
+import { useCrowded } from '../turn/useCrowded'
 import { RowLine } from '../rows/RowLine'
 import { WorldLine } from '../world/WorldLine'
 import styles from './PortraitLayout.module.css'
@@ -27,7 +29,9 @@ export function PortraitLayout({ state, me, moving, open }: LayoutProps) {
   const sheet = useRef<HTMLDivElement>(null)
   useCover(sheet)
   const { started } = useClockNews(state)
+  const crowds = useCrowded(state, me)
   const long = useLongRead(state, me, moving) || started
+  const figures = !moving && (crowds || isWeighing(state, me))
 
   return (
     <div className={styles.layout}>
@@ -39,7 +43,7 @@ export function PortraitLayout({ state, me, moving, open }: LayoutProps) {
         <RaceLine state={state} me={me} open={open} />
         <div className={styles.abroad}><WorldLine state={state} open={open} /><RowLine state={state} open={open} /></div>
       </div>
-      <div ref={sheet} className={`${styles.sheet} ${long ? styles.roomy : ''}`}>
+      <div ref={sheet} className={`${styles.sheet} ${long ? styles.roomy : figures ? styles.figures : ''}`}>
         <button
           type="button"
           className={styles.fold}

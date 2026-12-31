@@ -6,7 +6,7 @@
   justify-content: space-between;
   gap: 12px;
   min-height: 60px;
-  padding: 7px calc(28px + var(--safe-right)) calc(7px + var(--safe-bottom)) 28px;
+  padding: 7px calc(28px + var(--safe-right)) calc(7px + var(--safe-bottom)) var(--from-left, 28px);
   background: var(--lamplight);
   color: var(--dusk);
 }

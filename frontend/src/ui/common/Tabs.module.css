@@ -10,6 +10,7 @@
 }
 
 .tab {
+  min-width: 44px;
   min-height: 44px;
   margin-bottom: -1px;
   padding: 0;

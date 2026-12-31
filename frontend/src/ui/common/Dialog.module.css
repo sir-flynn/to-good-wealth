@@ -19,6 +19,8 @@
 }
 
 .sheet {
+  --from-left: 28px;
+
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -42,7 +44,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 14px calc(14px + var(--safe-right)) 10px 28px;
+  padding: 14px calc(14px + var(--safe-right)) 10px var(--from-left);
 }
 
 .header h2 {
@@ -56,7 +58,7 @@
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--mauve) transparent;
-  padding: 6px calc(28px + var(--safe-right)) calc(28px + var(--safe-bottom)) 28px;
+  padding: 6px calc(28px + var(--safe-right)) calc(28px + var(--safe-bottom)) var(--from-left);
 }
 
 /* Hangs from the top, and is only as tall as it needs to be, so the board stays in view below. A narrower sheet may open from within it, and keeps its own shape. */
@@ -67,6 +69,8 @@
 }
 
 .wide > .sheet {
+  --from-left: max(28px, calc(12px + var(--safe-left))); /* on a phone held sideways it reaches the notch */
+
   height: auto;
   min-height: min(420px, 100dvh);
   max-height: 100dvh;
@@ -78,6 +82,13 @@
 
 .wide > .sheet > .body {
   padding-bottom: calc(16px + var(--safe-bottom));
+}
+
+/* A phone held sideways has little height, so a sheet takes more of the width: answers side by side need it, and so does what they answer. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .dialog:not(.wide) {
+    width: min(580px, 100vw);
+  }
 }
 
 @media (max-width: 640px) and (orientation: portrait) {

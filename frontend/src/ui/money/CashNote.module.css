@@ -11,6 +11,14 @@
   line-clamp: 2;
 }
 
+/* A phone held sideways needs the line for the card below. */
+@media (max-height: 500px) {
+  .note {
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+  }
+}
+
 .note b {
   color: var(--plaster);
   font-weight: 600;
