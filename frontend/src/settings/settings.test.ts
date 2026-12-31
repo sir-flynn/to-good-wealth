@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { defaultChoices } from './defaults'
 import { chipFor, guessLevel, highestLevel, isCramped, type Device } from './device'
+import { withLightMaps } from './compact'
+import { PRESETS } from './quality'
 import { Governor } from './governor'
 import type { Level } from './levels'
 import { RenderScale } from './renderScale'
@@ -149,4 +151,9 @@ describe('store', () => {
   it('starts calm for reduced motion', () => {
     expect(defaultChoices(true)).toMatchObject({ sky: 'dusk', weather: false, reducedMotion: true })
   })
+})
+
+it('has fine maps from the medium level up, and light ones where memory is short', () => {
+  expect((['low', 'medium', 'high', 'ultra'] as const).map((level) => PRESETS[level].maps)).toEqual(['light', 'fine', 'fine', 'fine'])
+  expect(withLightMaps(PRESETS.high)).toEqual({ ...PRESETS.high, maps: 'light' })
 })
