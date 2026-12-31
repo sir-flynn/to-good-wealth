@@ -108,7 +108,33 @@ func TestWhatComesFromTheGrindIsSpreadRound(t *testing.T) {
 	equal(t, "the fifth is back where the first is", p.holding("loses").Quarter, home)
 	g.takeStock(p.ID)
 	checkQuarters(t, g)
-	equal(t, "run at once", g.runnerOf(quarterAfter(home, 1)), p.ID)
+	equal(t, "run by nobody yet", g.runnerOf(quarterAfter(home, 1)), "")
+}
+
+func TestOnlyWhatBecomesOfThingsOutHereCounts(t *testing.T) {
+	g := table(t, 2)
+	p := current(g)
+	wellOff(p)
+	g.crossOver(p)
+	cafe := p.holding("cafe")
+	equal(t, "it paid", cafe.Arrived, cafe.Cashflow)
+	for q := 1; q <= quarterCount; q++ {
+		equal(t, "counts as it arrives", p.paysIn(q), 0)
+	}
+	cafe.Cashflow += 40_000
+	equal(t, "what it has gained since", g.strengthIn(p, cafe.Quarter), 40_000)
+	cafe.Cashflow -= 70_000
+	equal(t, "what it has lost since takes away", p.paysIn(cafe.Quarter), -30_000)
+}
+
+func TestQuartersAreWorthLessAtACrowdedTable(t *testing.T) {
+	for players, want := range map[int]int{2: 15, 3: 15, 4: 15, 5: 10, 6: 10} {
+		g := lobby(t, players)
+		equal(t, "a quarter", g.state.Race.Worth.Quarter, want)
+		must(t, g.Start(g.state.HostID))
+		g.RemovePlayer(g.state.Players[0].ID)
+		equal(t, "whoever leaves", g.state.Race.Worth.Quarter, want)
+	}
 }
 
 func TestLeavingAtTheFinalCountPlacesThings(t *testing.T) {
@@ -305,7 +331,7 @@ func TestQuartersAreOnlyInHand(t *testing.T) {
 	p.SkipTurns = 2
 	g.takeStock(p.ID)
 	s := p.score(g)
-	equal(t, "in hand, even while they miss turns", s.InHand, 40)
+	equal(t, "in hand, even while they miss turns", s.InHand, 60)
 	equal(t, "for the others", ps[1].score(g).InHand, 0)
 	equal(t, "in the total", s.Total, before)
 	equal(t, "counted", s.Quarters, 0)

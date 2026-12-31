@@ -11,7 +11,7 @@ const (
 	flagStep = 5 // points that the flag comes closer by, once it walks
 
 	secondTurnsUntil = 90 // percent of what somebody in The Grind spends that their things may pay before one turn a round is enough
-	manyPlayers      = 5  // from here on, the last two in The Grind have second turns, and not only the last one
+	manyPlayers      = 5  // from here on, the last two in The Grind have second turns and not only the last one, and quarters are worth less
 )
 
 // course is where the flag stands for a table, the round from which it walks towards everybody, and how many rounds the middle game takes.
@@ -23,9 +23,9 @@ type course struct{ flag, walks, rounds int }
 // chosen from games that no flag ended, 1,200 for each size of table but five, which lies between its neighbours. The walk begins where the
 // slowest twentieth of them were still going.
 var courses = map[string][maxPlayers - MinPlayers + 1]course{
-	raceShort:  {{65, 66, 47}, {65, 58, 44}, {65, 54, 42}, {65, 52, 41}, {65, 49, 39}},
-	raceNormal: {{75, 78, 57}, {75, 71, 54}, {75, 66, 52}, {75, 64, 50}, {75, 61, 48}},
-	raceLong:   {{85, 95, 69}, {85, 85, 66}, {85, 80, 64}, {85, 77, 62}, {85, 74, 60}},
+	raceShort:  {{65, 66, 46}, {65, 58, 44}, {65, 54, 42}, {65, 52, 41}, {65, 49, 39}},
+	raceNormal: {{80, 78, 55}, {80, 71, 52}, {80, 66, 50}, {80, 64, 49}, {80, 61, 47}},
+	raceLong:   {{95, 107, 65}, {95, 97, 62}, {95, 92, 60}, {95, 89, 60}, {95, 86, 59}},
 }
 
 var lengths = []string{raceShort, raceNormal, raceLong}
@@ -65,6 +65,7 @@ func (g *Game) courseFor(length string) Course {
 func (g *Game) plant() {
 	r := &g.state.Race
 	at := g.courseFor(r.Length)
+	r.Worth = worth(len(g.state.Players))
 	r.Flag, r.Planted, r.Walks, r.Rounds = at.Flag, at.Flag, at.Walks, at.Rounds
 	r.Choices = make([]Course, 0, len(lengths))
 	for _, length := range lengths {

@@ -134,6 +134,7 @@ export interface Holding {
   name: string
   price: number // purchase price (per share for shares)
   quarter?: QuarterId // where it stands, in The Good Life. Shares stand nowhere
+  arrived?: number // what it paid as it came out of The Grind, which does not count in its quarter
   paid?: number // for shares brought from The Grind: what they cost in all, since their price is now that of the day they came
   mortgage: number
   cashflow: number // monthly, total for the holding

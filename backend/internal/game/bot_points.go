@@ -41,14 +41,14 @@ func (h *Holding) toCome() int {
 
 // worthPoints reports whether a bot would buy something for the points it brings, whatever it earns. Before the last lap part of the way
 // to a rung counts too. In the last lap only a whole one does, and money is good for nothing else. Winning the quarter it stands in is worth
-// two rungs at any time, although nobody has those points until the end.
+// as many rungs as bring the same at any time, although nobody has those points until the end.
 func (g *Game) worthPoints(p *Player, cost, adds, quarter int) bool {
 	if p.unaware || p.Ring != ringOuter || cost > g.botSpare(p) || g.putsOffDream(p, cost) {
 		return false
 	}
 	has, wins := p.empireToCome(), 0
 	if g.wouldWin(p, quarter, adds) {
-		wins = quarterPoints / rungPoints
+		wins = g.state.Race.Worth.Quarter / rungPoints
 	}
 	if g.lastLap() {
 		return wins > 0 || rungsAt(has+adds) > rungsAt(has)
@@ -86,7 +86,7 @@ func (g *Game) lastJobs(p *Player) []job {
 	for q := range needs {
 		needs[q] = g.needsToWin(p, q+1)
 	}
-	return cheapestClimb(open, p.empireToCome(), g.botSpare(p), needs)
+	return cheapestClimb(open, p.empireToCome(), g.botSpare(p), needs, g.state.Race.Worth.Quarter)
 }
 
 // quarterNeeds is how much more somebody's things in each quarter would have to pay for them to run it, or nothing where they do.
@@ -103,7 +103,7 @@ func (needs quarterNeeds) won(adds [quarterCount]int) int {
 	return n
 }
 
-func cheapestClimb(open []job, has, cash int, needs quarterNeeds) []job {
+func cheapestClimb(open []job, has, cash int, needs quarterNeeds, aQuarter int) []job {
 	best, most, least := 0, rungsAt(has)*rungPoints, 0
 	for set := 1; set < 1<<len(open); set++ {
 		cost, pays, points, adds := 0, has, 0, [quarterCount]int{}
@@ -115,7 +115,7 @@ func cheapestClimb(open []job, has, cash int, needs quarterNeeds) []job {
 				}
 			}
 		}
-		if n := rungsAt(pays)*rungPoints + needs.won(adds)*quarterPoints + points; cost <= cash && (n > most || n == most && best != 0 && cost < least) {
+		if n := rungsAt(pays)*rungPoints + needs.won(adds)*aQuarter + points; cost <= cash && (n > most || n == most && best != 0 && cost < least) {
 			best, most, least = set, n, cost
 		}
 	}

@@ -61,7 +61,7 @@ type decks struct {
 func New(code string, rng *rand.Rand) *Game {
 	g := &Game{rng: rng}
 	g.state = State{Code: code, Players: []*Player{}}
-	g.state.Race = Race{Length: raceNormal, HeadStart: true, Worth: worth()}
+	g.state.Race = Race{Length: raceNormal, HeadStart: true, Worth: worth(MinPlayers)}
 	g.openLobby()
 	return g
 }

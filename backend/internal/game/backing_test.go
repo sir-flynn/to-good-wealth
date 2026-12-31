@@ -172,7 +172,7 @@ func TestTheLastMoneyWinsAQuarter(t *testing.T) {
 	equal(t, "is run by", old.RunnerID, p[1].ID)
 	equal(t, "strongest", old.Strengths[0], Strength{PlayerID: p[1].ID, Pays: 220_000, Money: 200_000})
 	equal(t, "next", old.Strengths[1], Strength{PlayerID: p[0].ID, Pays: 125_000, Money: 5_000})
-	equal(t, "its points", p[1].score(g).Quarters, quarterPoints)
+	equal(t, "its points", p[1].score(g).Quarters, 15)
 	equal(t, "nothing is spent", p[1].Cash, 2_000_009)
 	for _, s := range g.state.Result.Scores {
 		equal(t, "in hand once they are counted", s.InHand, 0)
@@ -365,7 +365,7 @@ func TestTheQuartersAddUp(t *testing.T) {
 	for _, o := range g.state.Result.Quarters {
 		equal(t, "everybody in order after each", len(o.Order), 3)
 		if o.RunnerID != "" {
-			before[o.RunnerID] += quarterPoints
+			before[o.RunnerID] += 15
 		}
 	}
 	for _, s := range g.state.Result.Scores {

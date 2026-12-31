@@ -45,7 +45,8 @@ func (g *Game) settleIn(p *Player, h *Holding, option int) {
 }
 
 // settleCarried does the same for everything that somebody brings out of The Grind: what pays most goes to the quarter of their dream, and the
-// rest one after another round the ring. Things that pay the same go in the order they were bought.
+// rest one after another round the ring. Things that pay the same go in the order they were bought. What they pay by then is not counted there,
+// or whoever had the best job would run them all: only what becomes of them out here is.
 func (g *Game) settleCarried(p *Player) {
 	var things []*Holding
 	for i := range p.Holdings {
@@ -56,7 +57,7 @@ func (g *Game) settleCarried(p *Player) {
 	slices.SortStableFunc(things, func(a, b *Holding) int { return cmp.Compare(b.Cashflow, a.Cashflow) })
 	home := quarterOf(g.plotOf(p.DreamID))
 	for i, h := range things {
-		h.Quarter = quarterAfter(home, i)
+		h.Quarter, h.Arrived = quarterAfter(home, i), max(0, h.Cashflow)
 	}
 }
 
@@ -152,13 +153,13 @@ func (g *Game) sayWhoRuns(changes []change) {
 	}
 }
 
-// paysIn is what a player's things in a quarter pay each payday, with work that has been paid for and has not stopped. Things that lose money
-// take away, so it may be below nought.
+// paysIn is what a player's things in a quarter pay each payday, with work that has been paid for and has not stopped, and without what they
+// already paid in The Grind. Things that lose money take away, so it may be below nought.
 func (p *Player) paysIn(quarter int) int {
 	pays := 0
 	for _, h := range p.Holdings {
 		if h.Quarter == quarter {
-			pays += h.toCome()
+			pays += h.toCome() - h.Arrived
 		}
 	}
 	return pays
@@ -215,7 +216,7 @@ func (g *Game) inHand(p *Player) int {
 	}
 	for _, q := range g.state.Quarters {
 		if q.RunnerID == p.ID {
-			points += quarterPoints
+			points += g.state.Race.Worth.Quarter
 		}
 	}
 	return points

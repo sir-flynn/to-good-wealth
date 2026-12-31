@@ -17,11 +17,11 @@ export function quarterAt({ quarters = [], outer }: Pick<GameState, 'quarters' |
   return quarters[Math.floor((space * quarters.length) / Math.max(1, outer.length))]?.id
 }
 
-/** What somebody's things there pay each payday. The server lists only what is above nought, so things that lose more than they bring are added up here. */
+/** What somebody's things there pay each payday, without what they already paid in The Grind. The server lists only what is above nought, so things that lose more than they bring are added up here. */
 export function paysThere(state: Ring, { id, holdings }: Pick<Player, 'id' | 'holdings'>, quarter: QuarterId): number {
   const counted = quarterCalled(state, quarter)?.strengths.find(({ playerId }) => playerId === id)
   if (counted) return counted.pays
-  return Math.min(0, holdings.filter((holding) => holding.quarter === quarter).reduce((sum, { cashflow }) => sum + cashflow, 0))
+  return Math.min(0, holdings.filter((holding) => holding.quarter === quarter).reduce((sum, { cashflow, arrived = 0 }) => sum + cashflow - arrived, 0))
 }
 
 const mostOfOthers = ({ strengths }: Quarter, id: string) => strengths.filter(({ playerId }) => playerId !== id).reduce((most, { pays }) => Math.max(most, pays), 0)

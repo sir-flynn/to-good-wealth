@@ -38,7 +38,7 @@ func (g *Game) botWorks(p *Player) (Action, bool) {
 		cost := way.Cost + way.Cost*overrunExtra/100*way.Risk/100
 		gain := way.Adds*(left-wait) - cost
 		if !p.unaware && g.wouldWin(p, h.Quarter, way.Adds) {
-			gain += quarterPoints / rungPoints * p.Scale * botRungPaydays // or it would do whatever earns a little more first
+			gain += g.state.Race.Worth.Quarter / rungPoints * p.Scale * botRungPaydays // or it would do whatever earns a little more first
 		}
 		if gain <= 0 && g.worthPoints(p, way.Cost, way.Adds, h.Quarter) {
 			gain = 1

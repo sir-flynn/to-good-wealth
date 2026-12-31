@@ -11,7 +11,8 @@ const (
 	dreamPoints   = 20 // for any dream. With 30 a short game was over on the day of the first one, and the second was too far behind to answer it
 	legacyPoints  = 5  // for the Plain Bill
 	partPoints    = 5  // for each part of a landmark
-	quarterPoints = 10 // for each quarter somebody runs, at the final count
+	quarterPoints = 15 // for each quarter somebody runs, at the final count
+	crowdedPoints = 10 // the same with as many as manyPlayers, where the end would otherwise be too much of a lottery
 
 	nameStep      = 10 // of reputation above what everybody starts with, for each step of points
 	namePoints    = 5
@@ -54,7 +55,7 @@ func (p *Player) score(g *Game) Score {
 		s.Landmarks = legacyPoints
 	}
 	s.Landmarks += g.partsOf(p.ID) * partPoints
-	s.Quarters, s.InHand = g.quartersWon(p)*quarterPoints, g.inHand(p)
+	s.Quarters, s.InHand = g.quartersWon(p)*g.state.Race.Worth.Quarter, g.inHand(p)
 	s.Total = max(0, s.Freedom+s.Dream+s.Empire+s.Reputation+s.Landmarks+s.Comebacks+s.Quarters) // never what is in hand
 	return s
 }
@@ -74,9 +75,13 @@ func (p *Player) empire() int {
 	return pays
 }
 
-// worth is what brings points, for the pages to tell.
-func worth() Worth {
-	return Worth{Freedom: freedomPoints, Rungs: rungs, Rung: rungPoints, NameFrom: startReputation, NameStep: nameStep, Name: namePoints, Quarter: quarterPoints, Part: partPoints, MoneyPer: moneyPer}
+// worth is what brings points at a table of this size, for the pages to tell.
+func worth(players int) Worth {
+	quarter := quarterPoints
+	if players >= manyPlayers {
+		quarter = crowdedPoints
+	}
+	return Worth{Freedom: freedomPoints, Rungs: rungs, Rung: rungPoints, NameFrom: startReputation, NameStep: nameStep, Name: namePoints, Quarter: quarter, Part: partPoints, MoneyPer: moneyPer}
 }
 
 // rungsAt is how many rungs somebody whose empire pays this much stands on.

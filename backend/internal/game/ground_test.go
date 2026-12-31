@@ -20,7 +20,7 @@ func TestPointsInHandAreInNoTotal(t *testing.T) {
 }
 
 func TestWorthNamesEverythingThereIsToEarn(t *testing.T) {
-	w := worth()
+	w := worth(MinPlayers)
 	equal(t, "a quarter", w.Quarter, quarterPoints)
 	equal(t, "a part", w.Part, partPoints)
 	equal(t, "money for a pound of pay", w.MoneyPer, moneyPer)

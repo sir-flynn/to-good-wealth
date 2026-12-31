@@ -39,6 +39,14 @@ it('takes away what loses money there, which the server does not list', () => {
   expect(wouldTake(table(), losing, 4, 60_000)).toBe(true)
 })
 
+it('leaves out what something already paid as it came out of The Grind', () => {
+  const grown = { ...me, holdings: [holding({ quarter: 4, cashflow: 90_000, arrived: 90_000 })] }
+  expect(paysThere(table(), grown, 4)).toBe(0)
+  expect(wouldTake(table(), grown, 4, 1)).toBe(true)
+  const spoiled = { ...me, holdings: [holding({ quarter: 4, cashflow: 60_000, arrived: 90_000 })] }
+  expect(paysThere(table(), spoiled, 4)).toBe(-30_000)
+})
+
 it('says before a big deal is bought what each of its two quarters would come to', () => {
   const deal = (patch: Partial<Card> = {}) => card({ kind: 'business', class: 'brewery', title: 'The brewery', cost: 1_000_000, price: 1_000_000, cashflow: 40_000, sayso: true, quarters: [1, 2], ...patch })
   const page = (now: Card, who = me) => words(<CardStage card={now} state={table({ card: now }, who)} me={who} act={() => {}} busy={false} />)

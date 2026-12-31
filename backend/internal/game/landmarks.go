@@ -15,12 +15,12 @@ const (
 	landmarkWorkshop = "workshop"
 
 	landmarkParts = 3 // in each
-	mostParts     = 5 // for each player
+	mostParts     = 8 // for each player
 	openAtOnce    = 2
 
 	partScale = 450_000 // the least that a best payday counts as, or the first to arrive would have them all for next to nothing
-	firstPart = 6       // half paydays for somebody's first part. Each one after it takes another half
-	partWait  = 3       // rounds from one part to the next
+	partPrice = 4       // of somebody's best paydays
+	partWait  = 2       // rounds from one part to the next
 	partStep  = 10_000
 )
 
@@ -102,9 +102,9 @@ func (g *Game) waitsForPart(p *Player) bool {
 	return !g.lastLap() || p.Building.From == round+partWait
 }
 
-// partCost is what a player's next part would cost today. It goes by their best payday, so that selling up makes it no cheaper.
+// partCost is what a part would cost a player today, whichever it is. It goes by their best payday, so that selling up makes it no cheaper.
 func (g *Game) partCost(p *Player) int {
-	return roundTo(max(p.Scale, partScale)*(firstPart+g.partsOf(p.ID))/2, partStep)
+	return roundTo(max(p.Scale, partScale)*partPrice, partStep)
 }
 
 // mayBuild says why a player may not buy a part of a landmark now, or nothing if they may. Money comes into it too.

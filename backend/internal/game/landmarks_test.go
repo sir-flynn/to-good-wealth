@@ -110,31 +110,31 @@ func TestBuyingAPart(t *testing.T) {
 	g, p := builders(t, 2)
 	p.Scale = 600_000
 	g.takeStock(p.ID)
-	equal(t, "today's price", *p.Building, Building{Cost: 1_800_000, Most: mostParts})
+	equal(t, "today's price", *p.Building, Building{Cost: 2_400_000, Most: mostParts})
 	cash, points := p.Cash, p.score(g).Total
 	do(t, g, p, build(landmarkFerry))
-	equal(t, "paid", cash-p.Cash, 1_800_000)
+	equal(t, "paid", cash-p.Cash, 2_400_000)
 	equal(t, "whose", g.landmark(landmarkFerry).Parts[0], Part{PlayerID: p.ID, Name: p.Name, Colour: p.Colour})
 	equal(t, "points at once", p.score(g).Total-points, partPoints)
-	told(t, g, Happening{Kind: saysPartBought, PlayerID: p.ID, Ref: landmarkFerry, Amount: 1_800_000, Shot: shotNone})
-	equal(t, "said in the log", g.state.Log[len(g.state.Log)-1].Text, p.Name+" paid £1,800,000 towards the Ferry: the jetty.")
+	told(t, g, Happening{Kind: saysPartBought, PlayerID: p.ID, Ref: landmarkFerry, Amount: 2_400_000, Shot: shotNone})
+	equal(t, "said in the log", g.state.Log[len(g.state.Log)-1].Text, p.Name+" paid £2,400,000 towards the Ferry: the jetty.")
 	equal(t, "still their turn", g.state.Phase, phaseRoll)
-	equal(t, "the next one", *p.Building, Building{Cost: 2_100_000, Bought: 1, Most: mostParts, From: g.state.Race.Round + partWait})
+	equal(t, "the next one", *p.Building, Building{Cost: 2_400_000, Bought: 1, Most: mostParts, From: g.state.Race.Round + partWait})
 }
 
 func TestWhatPartsCost(t *testing.T) {
 	g, p := builders(t, 2)
 	p.Scale = leastScale
 	g.landmark(landmarkFerry).Parts = nil
-	for i, want := range []int{1_350_000, 1_580_000, 1_800_000, 2_030_000, 2_250_000} {
-		equal(t, "for somebody with a small payday", g.partCost(p), want)
+	for i := range 5 {
+		equal(t, "for somebody with a small payday, whichever part it is", g.partCost(p), 1_800_000)
 		equal(t, "parts so far", g.partsOf(p.ID), i)
 		g.landmark(landmarkFerry).Parts = append(g.landmark(landmarkFerry).Parts, Part{PlayerID: p.ID})
 	}
 	g.landmark(landmarkFerry).Parts = []Part{}
 	p.Scale = 1_000_000
 	p.OuterIncome = 0
-	equal(t, "selling up makes it no cheaper", g.partCost(p), 3_000_000)
+	equal(t, "selling up makes it no cheaper", g.partCost(p), 4_000_000)
 }
 
 func TestAPartIsRefusedPolitely(t *testing.T) {
@@ -162,7 +162,7 @@ func TestAPartIsRefusedPolitely(t *testing.T) {
 	refused(t, g.Apply(p.ID, build(landmarkTram)))
 }
 
-func TestThreeRoundsBetweenParts(t *testing.T) {
+func TestTwoRoundsBetweenParts(t *testing.T) {
 	g, p := builders(t, 2)
 	do(t, g, p, build(landmarkFerry))
 	for range partWait {
@@ -190,7 +190,7 @@ func TestOnePartOnTheLastTurnWhateverTheWait(t *testing.T) {
 	equal(t, "two in all", g.partsOf(p.ID), 2)
 }
 
-func TestFivePartsEachAtMost(t *testing.T) {
+func TestEightPartsEachAtMost(t *testing.T) {
 	g, p := builders(t, 2)
 	for i := range mostParts {
 		p.Building.From = 0

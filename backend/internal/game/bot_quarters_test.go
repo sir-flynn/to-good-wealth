@@ -46,8 +46,8 @@ func TestAQuarterIsWorthTwoRungsToABot(t *testing.T) {
 	thingIn(rival, 2, 50_000)
 	g.takeStock(bot.ID)
 	bot.Scale, bot.Next = 200_000, nil
-	equal(t, "two paydays to win one", g.worthPoints(bot, 400_000, 10_001, 2), true)
-	equal(t, "and no more", g.worthPoints(bot, 400_001, 10_001, 2), false)
+	equal(t, "three paydays to win one", g.worthPoints(bot, 600_000, 10_001, 2), true)
+	equal(t, "and no more", g.worthPoints(bot, 600_001, 10_001, 2), false)
 	equal(t, "nothing for being level", g.worthPoints(bot, 1_000, 10_000, 2), false)
 	equal(t, "nor for one it runs", g.worthPoints(bot, 1_000, 10_001, 1), false)
 	g.state.Closing = &Closing{Left: 1}
@@ -67,7 +67,7 @@ func TestTheLastTurnWeighsUpQuartersRungsAndAPart(t *testing.T) {
 	for _, tc := range []struct{ cash, points, cost int }{
 		{99, 0, 0}, {100, 5, 100}, {500, 10, 500}, {700, 15, 600}, {1_100, 20, 1_000}, {1_200, 25, 1_200}, {5_000, 30, 1_600},
 	} {
-		plan := cheapestClimb(open, 140_000, tc.cash, needs)
+		plan := cheapestClimb(open, 140_000, tc.cash, needs, crowdedPoints)
 		cost, pays, points, adds := 0, 140_000, 0, [quarterCount]int{}
 		for _, j := range plan {
 			cost, pays, points = cost+j.cost, pays+j.adds, points+j.points
@@ -75,11 +75,11 @@ func TestTheLastTurnWeighsUpQuartersRungsAndAPart(t *testing.T) {
 				adds[j.quarter-1] += j.adds
 			}
 		}
-		points += rungsAt(pays)*rungPoints + needs.won(adds)*quarterPoints
+		points += rungsAt(pays)*rungPoints + needs.won(adds)*crowdedPoints
 		equal(t, "points", points, tc.points)
 		equal(t, "for", cost, tc.cost)
 	}
-	plan := cheapestClimb([]job{{cost: 50, adds: 1_000, quarter: 1}}, 140_000, 50, needs)
+	plan := cheapestClimb([]job{{cost: 50, adds: 1_000, quarter: 1}}, 140_000, 50, needs, crowdedPoints)
 	equal(t, "nothing for one that they run already", len(plan), 0)
 }
 

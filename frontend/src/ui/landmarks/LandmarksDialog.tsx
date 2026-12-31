@@ -40,7 +40,7 @@ export function LandmarksDialog({ state, me, onClose }: Props) {
       {!news && offered.length > 0 && <p className={text.body}>Pay for a part, and {race ? `${race.worth.part} points are` : 'its points are'} yours for good. When the last part of one is paid for, it opens, and everybody gains.</p>}
       {part && (
         <div className={styles.facts}><FactList facts={[
-          { label: 'Your next part', value: money(part.cost), explain: 'It goes by the best payday you have had, and each part you pay for makes the next one dearer.' },
+          { label: 'Your next part', value: money(part.cost), explain: 'Four of the best payday you have had, so it goes up only when that does.' },
           { label: 'Your cash', value: money(me.cash) },
           { label: 'Parts you have paid for', value: `${me.building?.bought ?? 0} of ${me.building?.most ?? 0}` },
         ]} /></div>
