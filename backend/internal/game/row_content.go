@@ -77,6 +77,15 @@ func (s rowStory) cast(here, other string) rowStory {
 	return s
 }
 
+// trouble is about what a row costs somebody who cannot tell what the words say, in percent of a best payday: the best answer at even odds.
+func (s *rowStory) trouble() int {
+	least := s.Answers[0].Now + s.Answers[0].If/2
+	for _, a := range s.Answers {
+		least = min(least, a.Now+a.If/2)
+	}
+	return least
+}
+
 // choice is an answer to the notice, with silence among them.
 func (s *rowStory) choice(option int) rowChoice {
 	if option == rowSilent {

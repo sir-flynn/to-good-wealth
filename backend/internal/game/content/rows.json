@@ -1,6 +1,6 @@
 {
   "countries": ["Perrimund", "Quorrow"],
-  "terms": "It pays {now} today and {each} each payday. It leans on one country, and you cannot leave until the papers have something to say.",
+  "terms": "It pays {now} today and {each} each payday, for about {paydays} paydays until the papers speak. The trouble then costs most people about {trouble}. You cannot leave early.",
   "sign": "Sign it",
   "refuse": "No, thank you",
   "signed": "Signed. {each} comes with each payday, until the papers have something to say.",

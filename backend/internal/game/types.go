@@ -1645,8 +1645,8 @@ type RowBill struct {
 	Dues  []int  `json:"dues"`
 }
 
-// RowCard is a contract to sign, or a notice that wants an answer. It is answered with "answer", and with the row as Ref. Nothing here
-// says how likely anything is: only the words of the card do.
+// RowCard is a contract to sign, or a notice that wants an answer. It is answered with "answer", and with the row as Ref. Nothing on a
+// notice says how likely anything is: only its words do.
 type RowCard struct {
 	RowID   string      `json:"rowId"`
 	Step    string      `json:"step"` // contract or notice
@@ -1654,6 +1654,8 @@ type RowCard struct {
 	Most    int         `json:"most,omitempty"` // the most that any of them could cost
 	More    []string    `json:"more,omitempty"` // why the countries ask
 	Outcome *RowOutcome `json:"outcome,omitempty"`
+
+	paydays, trouble int // about how many a contract will pay at, and what the row then costs. Its words say both
 }
 
 type RowAnswer struct {

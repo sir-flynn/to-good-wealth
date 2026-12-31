@@ -1315,7 +1315,7 @@ export interface Contract {
 
 export interface RowBill { title: string; dues: number[] /* at the next paydays, first first */ }
 
-/** Nothing here says how likely anything is. Only the words of the card do. */
+/** Nothing on a notice says how likely anything is. Only its words do. */
 export interface RowCard {
   rowId: string
   step: 'contract' | 'notice'

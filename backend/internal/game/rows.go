@@ -21,10 +21,12 @@ const (
 	rowSilent = -1
 
 	rowPaydaysOut = 2  // paydays in The Good Life before anybody is asked
-	rowEach       = 7  // percent of a best payday, at each payday
+	rowSigning    = 10 // percent of a best payday, on signing
+	rowEach       = 13 // and at each payday until the papers speak
 	rowHeld       = 3  // paydays that somebody has held a contract before the papers speak
 	rowHeldLong   = 6  // or this many, while somebody has yet to be asked
 	rowSpeaks     = 50 // percent chance of it, each round from then on
+	rowAfter      = 2  // paydays that this takes, as measured
 	rowNearFlag   = 15 // points from the flag, within which nothing new begins
 	rowRounds     = 4  // from the headline until the news. The first notices come in the first of them
 	rowIdle       = 4  // rounds before a contract that nobody wants goes away
@@ -35,9 +37,6 @@ const (
 
 // mostRows is how many times the papers may speak in a game of each length.
 var mostRows = map[string]int{raceShort: 1, raceNormal: 2, raceLong: 3}
-
-// rowSigning is the percent of a best payday that signing brings. A short game has fewer paydays to make up for what a row costs.
-var rowSigning = map[string]int{raceShort: 35, raceNormal: 10, raceLong: 10}
 
 // rowSecret is what the engine keeps to itself. Nothing in it may reach a field, a log line or a happening before the news.
 type rowSecret struct {
@@ -101,13 +100,21 @@ func (g *Game) holders() []*Player {
 	return slices.DeleteFunc(slices.Clone(g.state.Players), func(p *Player) bool { return p.Contract == nil })
 }
 
-// hearPapers has the papers speak, some time after somebody has held the contract for a while and everybody has had the chance to.
-func (g *Game) hearPapers() {
-	holders, longest := g.holders(), 0
-	unasked := slices.ContainsFunc(g.state.Players, func(p *Player) bool { return p.outLongEnough() && !g.rows.asked[p.ID] })
-	for _, p := range holders {
+// longestHeld is how many paydays somebody has held the contract for, which is what the papers wait for.
+func (g *Game) longestHeld() (longest int) {
+	for _, p := range g.holders() {
 		longest = max(longest, p.Contract.paydays)
 	}
+	return longest
+}
+
+// nearFlag tells whether somebody is so close to the flag that the papers will not speak, and a contract would be money for nothing.
+func (g *Game) nearFlag() bool { return g.standings()[0].Total >= g.state.Race.Flag-rowNearFlag }
+
+// hearPapers has the papers speak, some time after somebody has held the contract for a while and everybody has had the chance to.
+func (g *Game) hearPapers() {
+	holders, longest := g.holders(), g.longestHeld()
+	unasked := slices.ContainsFunc(g.state.Players, func(p *Player) bool { return p.outLongEnough() && !g.rows.asked[p.ID] })
 	if len(holders) == 0 {
 		if g.rows.idle++; unasked {
 			g.rows.idle = 0
@@ -121,7 +128,7 @@ func (g *Game) hearPapers() {
 	g.rows.idle = 0
 	w := g.state.World
 	crowded := w != nil && (w.round == 1 || w.round == worldArrives) // one headline a round is plenty
-	if longest < rowHeld || unasked && longest < rowHeldLong || crowded || g.standings()[0].Total >= g.state.Race.Flag-rowNearFlag || !g.chance(rowSpeaks) {
+	if longest < rowHeld || unasked && longest < rowHeldLong || crowded || g.nearFlag() || !g.chance(rowSpeaks) {
 		return
 	}
 	g.speak()
