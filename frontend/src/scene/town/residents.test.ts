@@ -1,11 +1,8 @@
-import { PerspectiveCamera, Vector3 } from 'three'
 import { describe, expect, it } from 'vitest'
 import type { GameState, Player } from '../../net/protocol'
-import { defaultView, FOV, frame, viewDirection } from '../camera/framing'
-import { insetsFor } from '../camera/insets'
-import { TOWN_PLACES } from '../layout'
 import { CHARACTERS } from './describe'
-import { residentsOf, placeOf } from './residents'
+import { clearIn } from './clearest'
+import { placeOf, placesFor, residentsOf, streetsOf } from './residents'
 import { characterOn, townSeed } from './seed'
 
 const player = (id: string, street?: number, more: Partial<Player> = {}) => ({ id, street, colour: '#9DB8AE', piece: 'yacht', ring: 'inner', children: 0, holdings: [], bot: false, ...more }) as unknown as Player
@@ -27,7 +24,7 @@ describe('who has a town', () => {
 
 it('gives everybody their own town in the nearest place, and the rest in the order of play', () => {
   const all = residentsOf({ players: table })
-  const seen = (me: string | null) => all.map(({ street }) => placeOf(street, all, me))
+  const seen = (me: string | null) => all.map(({ street }) => placeOf(street, all, me, [5, 4, 3]))
   expect(seen('ada')).toEqual([5, 4, 3])
   expect(seen('bot')).toEqual([3, 5, 4])
   expect(seen('cy')).toEqual([4, 3, 5])
@@ -52,20 +49,44 @@ describe('the seed', () => {
   })
 })
 
-it.each([[1280, 720], [1440, 900], [1920, 1080], [2560, 1080]])('has my own town in the picture while the game is played on a laptop of %i by %i', (width, height) => {
-  const insets = insetsFor('game', 'laptop', width, height, false)
-  const view = defaultView(width, height, insets)
-  const { distance, shiftX, shiftY } = frame(view, width, height, insets)
-  const camera = new PerspectiveCamera(FOV, width / height)
-  camera.position.set(...view.centre).add(viewDirection(view).multiplyScalar(distance))
-  camera.lookAt(...view.centre)
-  camera.setViewOffset(width, height, (-shiftX * width) / 2, (shiftY * height) / 2, width, height)
-  camera.updateMatrixWorld()
-  const [x, y, z] = TOWN_PLACES[placeOf(0, residentsOf({ players: table }), 'ada')].position
-  const seen = new Vector3(x, y, z).project(camera)
-  const [across, down] = [((seen.x + 1) / 2) * width, ((1 - seen.y) / 2) * height]
-  expect(across).toBeGreaterThan(insets.left)
-  expect(across).toBeLessThan(width - insets.right)
-  expect(down).toBeGreaterThan(insets.top)
-  expect(down).toBeLessThan(height - insets.bottom)
+it('leaves everybody where they were when somebody leaves, for a page that saw it and for one opened after', () => {
+  const four = [...table, player('dee', 3)]
+  const all = residentsOf({ players: four })
+  const places = placesFor(streetsOf({ streets: 4 }, all), [1, 1, 1, 1, 1, 1])
+  const where = (residents: typeof all, dealt: number[]) => Object.fromEntries(residents.map(({ id, street }) => [id, placeOf(street, residents, 'bot', dealt)]))
+  for (const gone of ['ada', 'cy', 'dee']) {
+    const later = residentsOf({ players: four.filter(({ id }) => id !== gone) })
+    const { [gone]: _, ...rest } = where(all, places)
+    expect(where(later, placesFor(streetsOf({ streets: 4 }, later), [1, 1, 1, 1, 1, 1]))).toEqual(rest)
+  }
+  expect(streetsOf({}, residentsOf({ players: table }))).toBe(3) // a server that does not say
+})
+
+describe('the places of a table', () => {
+  it('are the nearest of those that can be seen well, from the best one round', () => {
+    expect(placesFor(6, [0, 0, 0, 0, 0, 0])).toEqual([5, 4, 3, 2, 1, 0])
+    expect(placesFor(2, [0, 0, 0.1, 1, 1, 0.85])).toEqual([5, 4])
+    expect(placesFor(2, [0, 0, 0.1, 1, 1, 0.3])).toEqual([4, 3])
+    expect(placesFor(3, [0, 0, 0.1, 1, 1, 0.3])).toEqual([4, 3, 5])
+    expect(placesFor(6, [0, 0, 0.1, 1, 1, 0.3])).toEqual([4, 3, 2, 1, 0, 5])
+  })
+  it('are all different, for any number of players', () => {
+    for (let count = 2; count <= 6; count++) expect(new Set(placesFor(count, [0, 0.3, 0.1, 0.7, 1, 0.3])).size).toBe(count)
+  })
+})
+
+/** The whole island, not only its middle: the shore and the roofs, clear of the panels, the edges, the house and the dreams. */
+it.each([
+  [1024, 768, 'laptop'], [1180, 820, 'laptop'], [1280, 720, 'laptop'], [1280, 800, 'laptop'], [1366, 768, 'laptop'], [1440, 900, 'laptop'], [1920, 1080, 'laptop'], [2560, 1080, 'laptop'], [844, 390, 'landscape'], [932, 430, 'landscape'],
+] as const)('shows at least four fifths of my own town in a window of %i by %i, and no other much better', (width, height, layout) => {
+  const clear = clearIn(width, height, layout)
+  const [mine] = placesFor(6, clear)
+  expect(clear[mine]).toBeGreaterThanOrEqual(0.8)
+  expect(Math.max(...clear) - clear[mine]).toBeLessThan(0.2)
+})
+
+it('gives my own town the place that shows most in the wide view of an upright phone', () => {
+  const clear = clearIn(390, 844, 'portrait')
+  expect(clear[placesFor(6, clear)[0]]).toBe(Math.max(...clear))
+  expect(Math.max(...clear)).toBeGreaterThan(0)
 })

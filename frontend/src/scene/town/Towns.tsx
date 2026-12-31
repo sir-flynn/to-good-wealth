@@ -6,20 +6,24 @@ import { useGame } from '../../net/store'
 import { shapeOf } from '../../pieces/shape'
 import { type Preset, useQuality } from '../../settings/quality'
 import { useSettings } from '../../settings/store'
+import { useLayout } from '../../ui/useLayout'
 import { director } from '../camera/director'
 import { compileFor, elsewhere } from '../compile'
 import { finishes } from '../effects/composeFinish'
 import { TOWN_PLACES, TOWN_SCALE } from '../layout'
 import { holdJudgement } from '../pace/FrameTimes'
 import { useMoving } from '../pace/useMoving'
+import { stage } from '../stage/stage'
+import { useBoard } from '../store'
+import { clearIn } from './clearest'
 import { FAR, NEAR } from './draw/detail'
 import { townMaterial } from './draw/material'
 import { handOver } from './draw/upload'
 import { FINE } from './draw/weld'
-import { wordSheet } from './draw/words'
+import { sendSigns, wordSheet } from './draw/words'
 import { boardTowns } from './handle'
 import { Keeper, type Form, type MakeForm } from './Keeper'
-import { residentsOf, placeOf, type Resident } from './residents'
+import { placeOf, placesFor, residentsOf, streetsOf, type Resident } from './residents'
 import { townSeed } from './seed'
 import { openStudio } from './studio'
 
@@ -75,25 +79,47 @@ export function Towns() {
     setKeeper(made)
     return () => {
       setKeeper(null)
-      made.dispose()
+      made.dispose(gl.getContext().isContextLost())
       wordSheet().dispose() // it is written once for the page, and goes to the card again if it is wanted again
     }
   }, [gl, scene, camera, card])
 
   const { towns } = quality
-  const { players, turnId, phase } = state ?? {}
+  const { players, turnId, phase, streets } = state ?? {}
   const seed = useMemo(() => (state ? townSeed(state) : 0), [state])
-  useEffect(() => { residents.current = [] }, [seed])
+  const { width, height } = useThree((s) => s.size)
+  const layout = useLayout()
+  /** Settled once for a game, so that no town moves when the window changes. */
+  const places = useRef<number[] | null>(null)
+  useEffect(() => {
+    residents.current = []
+    places.current = null
+  }, [seed])
   useEffect(() => {
     if (!keeper || !players || phase === 'lobby') return
     const all = (residents.current = residentsOf({ players }, residents.current))
-    const places = new Map(all.map(({ id, street }) => [id, TOWN_PLACES[placeOf(street, all, myId)]]))
-    keeper.want({ seed, residents: all, places, myId, turnId: turnId ?? null, far: FAR[towns], near: NEAR[towns] })
-  }, [keeper, players, phase, turnId, myId, seed, towns])
+    if (!all.length) return
+    const dealt = (places.current ??= placesFor(streetsOf({ streets }, all), clearIn(width, height, layout, useBoard.getState().covered)))
+    const where = new Map(all.map(({ id, street }) => [id, TOWN_PLACES[placeOf(street, all, myId, dealt)]]))
+    keeper.want({ seed, residents: all, places: where, myId, turnId: turnId ?? null, far: FAR[towns], near: NEAR[towns] })
+  }, [keeper, players, phase, streets, turnId, myId, seed, towns, width, height, layout])
+
+  // the game's own line may come back without the browser having noticed that it was gone
+  useEffect(() => {
+    if (!keeper) return
+    const retry = () => keeper.retry()
+    addEventListener('online', retry)
+    const unsubscribe = useGame.subscribe(({ status }, before) => { if (status === 'open' && before.status !== 'open') retry() })
+    return () => {
+      removeEventListener('online', retry)
+      unsubscribe()
+    }
+  }, [keeper])
 
   useFrame((_, delta) => {
     const subject = director.visit?.subject
-    const moment = { camera, visited: subject?.kind === 'town' ? subject.playerId : null, sun: look.keyFrom, lamps: uniforms.lamps.value, still: useSettings.getState().reducedMotion }
+    const moment = { camera, visited: subject?.kind === 'town' ? subject.playerId : null, sun: look.keyFrom, lamps: uniforms.lamps.value, still: useSettings.getState().reducedMotion, shown: stage.boardShown }
+    if (moment.shown && sendSigns(gl)) return
     tell(keeper?.tick(delta, moment) ?? false)
   })
 

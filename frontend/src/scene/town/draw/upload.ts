@@ -1,6 +1,6 @@
 // Hands a town that has been drawn to the graphics card a little at a time, so that no picture has to wait for the whole of it.
 import {
-  BufferGeometry, DataTexture, GLBufferAttribute, LinearFilter, LinearMipmapLinearFilter, Sphere, Vector2, Vector3, type BufferAttribute, type WebGLRenderer,
+  BufferGeometry, DataTexture, GLBufferAttribute, LinearFilter, LinearMipmapLinearFilter, RGBAFormat, Sphere, Vector2, Vector3, type BufferAttribute, type PixelFormat, type WebGLRenderer,
 } from 'three'
 import type { Sheet } from './fromAbove'
 import type { DrawnTown } from './town'
@@ -24,19 +24,34 @@ export interface HandOver {
 }
 
 /** Room on the card for a picture whose strips are still to come. */
-function roomFor(size: number) {
-  const texture = new DataTexture(null, size, size)
+export function roomFor(wide: number, high = wide, format: PixelFormat = RGBAFormat) {
+  const texture = new DataTexture(null, wide, high, format)
   Object.assign(texture, { generateMipmaps: true, mipmapsAutoUpdate: false, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter, anisotropy: 8 })
   texture.source.dataReady = false
   texture.needsUpdate = true
   return texture
 }
 
-export function handOver(renderer: WebGLRenderer, { mesh, heights, paints }: Pick<DrawnTown, 'mesh' | 'heights' | 'paints'>): HandOver {
+/** Copies some whole lines of a picture into the room for it, from line `y` on. The smaller copies are made once, with the last of them. */
+export function copyStrip(renderer: WebGLRenderer, data: Uint8Array<ArrayBuffer>, to: DataTexture, y: number) {
+  const { width, height } = to.image
+  const high = data.length / (width * (to.format === RGBAFormat ? 4 : 1))
+  to.mipmapsAutoUpdate = y + high === height
+  renderer.copyTextureToTexture(new DataTexture(data, width, high, to.format as PixelFormat), to, null, new Vector2(0, y))
+}
+
+/** three.js puts these back after each copy. The first time it has to ask the card what they were, which can take longer than a picture, unless it
+ * has set them itself: they are always nothing between two copies. */
+export function readyToCopy(renderer: WebGLRenderer) {
   const gl = renderer.getContext() as WebGL2RenderingContext
-  // three.js puts these back after each copy. The first time it has to ask the card what they were, which can take longer than a picture, unless it has
-  // set them itself: they are always nothing between two copies
   for (const what of [gl.UNPACK_ROW_LENGTH, gl.UNPACK_IMAGE_HEIGHT, gl.UNPACK_SKIP_PIXELS, gl.UNPACK_SKIP_ROWS, gl.UNPACK_SKIP_IMAGES]) renderer.state.pixelStorei(what, 0)
+}
+
+type ToSend = Pick<DrawnTown, 'mesh' | 'heights' | 'paints'>
+
+/** What there will be on the card, and the jobs that put it there. Only the jobs know the numbers themselves, so each is let go of once it is done. */
+function sending(renderer: WebGLRenderer, { mesh, heights, paints }: ToSend) {
+  const gl = renderer.getContext() as WebGL2RenderingContext
   const buffers: WebGLBuffer[] = []
   const jobs: { bytes: number; run(): void }[] = []
   let bytes = 0
@@ -71,13 +86,7 @@ export function handOver(renderer: WebGLRenderer, { mesh, heights, paints }: Pic
     const rows = Math.min(size, Math.floor(MOST_BYTES / (size * 4)))
     for (let y = 0; y < size; y += rows) {
       const high = Math.min(rows, size - y)
-      jobs.push({
-        bytes: size * high * 4,
-        run() {
-          texture.mipmapsAutoUpdate = y + high === size // the smaller copies are made once, from the whole of it
-          renderer.copyTextureToTexture(new DataTexture(data.subarray(y * size * 4, (y + high) * size * 4), size, high), texture, null, new Vector2(0, y))
-        },
-      })
+      jobs.push({ bytes: size * high * 4, run: () => copyStrip(renderer, data.subarray(y * size * 4, (y + high) * size * 4), texture, y) })
     }
     return texture
   }
@@ -97,20 +106,28 @@ export function handOver(renderer: WebGLRenderer, { mesh, heights, paints }: Pic
   geometry.setIndex(onCard(buffer(mesh.index, gl.ELEMENT_ARRAY_BUFFER), wide ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 1, wide ? 4 : 2, mesh.index.length))
   geometry.boundingSphere = new Sphere(new Vector3(0, 8 * FINE, 0), 78 * FINE)
 
-  const town: TownOnCard = {
-    geometry, heights: picture(heights), paints: picture(paints), bytes,
-    dispose() {
-      jobs.length = 0
-      geometry.dispose()
-      // three.js lets go of those that have been drawn, and knows nothing of the rest
-      for (const each of buffers) if (gl.isBuffer(each)) gl.deleteBuffer(each)
-      town.heights.dispose()
-      town.paints.dispose()
-    },
-  }
-  town.bytes = bytes
+  return { gl, geometry, buffers, jobs, heights: picture(heights), paints: picture(paints), bytes: () => bytes }
+}
+
+export function handOver(renderer: WebGLRenderer, drawn: ToSend): HandOver {
+  readyToCopy(renderer)
+  return stepping(sending(renderer, drawn))
+}
+
+/** Away from `drawn`, or what is left here for as long as the town stands would keep all of its corners too. */
+function stepping({ gl, geometry, buffers, jobs, heights, paints, bytes }: ReturnType<typeof sending>): HandOver {
   return {
-    town,
+    town: {
+      geometry, heights, paints, bytes: bytes(),
+      dispose() {
+        jobs.length = 0
+        geometry.dispose()
+        // three.js lets go of those that have been drawn, and knows nothing of the rest
+        for (const each of buffers) if (gl.isBuffer(each)) gl.deleteBuffer(each)
+        heights.dispose()
+        paints.dispose()
+      },
+    },
     step() {
       let sent = 0
       while (jobs.length && (sent === 0 || sent + jobs[0].bytes <= MOST_BYTES)) {

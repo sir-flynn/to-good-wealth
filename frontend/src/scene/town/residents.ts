@@ -21,19 +21,31 @@ export function residentsOf({ players }: Pick<GameState, 'players'>, before: rea
   return [...here, ...gone].sort((a, b) => a.street - b.street)
 }
 
-/**
- * The places in `TOWN_PLACES` in the order they are given out. The two at the ends of the arc are the nearest to the board, and of those the one on
- * the right is in the picture while the game is played, where the first is out of it even when the whole bay is meant to show. A small table has the
- * places that are seen best.
- */
-const ORDER = [5, 4, 3, 2, 1, 0]
+/** The places in `TOWN_PLACES` from the nearest to the board, on the right, round to the one behind the player on the left. */
+const ROUND = [5, 4, 3, 2, 1, 0]
+/** So much of an island is as good as all of it, and then the nearer of two is seen better. */
+const PLENTY = 0.8
 
 /**
- * Which place the town on a street has. A player has the nearest, and the rest follow in the order of play, as round a real table. Somebody who only
- * watches has them in the order of the streets.
+ * Which places a table has, the best first and then round the arc from there. `clear` is how much of each can be seen, as `clearIn` has it. A small table
+ * has those that are seen best.
  */
-export function placeOf(street: number, residents: readonly Resident[], myId: string | null): number {
-  const sides = Math.max(...residents.map((resident) => resident.street)) + 1
-  const mine = residents.find(({ id }) => id === myId)?.street ?? 0
-  return ORDER[(street - mine + sides) % sides]
+export function placesFor(streets: number, clear: readonly number[]): number[] {
+  const worth = (place: number) => (clear[place] >= PLENTY ? 2 - ROUND.indexOf(place) / 10 : clear[place])
+  const best = [...ROUND].sort((a, b) => worth(b) - worth(a)).slice(0, streets)
+  const round = ROUND.filter((place) => best.includes(place))
+  const first = round.indexOf(best[0])
+  return [...round.slice(first), ...round.slice(0, first)]
 }
+
+/**
+ * Which of a table's places the town on a street has. A player has the first, and the rest follow in the order of play, as round a real table.
+ * Somebody who only watches has them in the order of the streets.
+ */
+export function placeOf(street: number, residents: readonly Resident[], myId: string | null, places: readonly number[]): number {
+  const mine = residents.find(({ id }) => id === myId)?.street ?? 0
+  return places[(street - mine + places.length) % places.length]
+}
+
+/** How many streets were dealt. A page that was opened after somebody left cannot tell from who is here. */
+export const streetsOf = ({ streets }: Pick<GameState, 'streets'>, residents: readonly Resident[]) => streets ?? Math.max(...residents.map(({ street }) => street)) + 1

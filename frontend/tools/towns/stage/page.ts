@@ -3,8 +3,10 @@ import { composeFinish } from '../../../src/scene/effects/composeFinish'
 import type { Character } from '../../../src/scene/town/describe'
 import { geometryOf, textureOf } from '../../../src/scene/town/draw/handOver'
 import { townMaterial } from '../../../src/scene/town/draw/material'
+import { sendSigns } from '../../../src/scene/town/draw/words'
 import { drawTown, type Detail, type DrawnTown } from '../../../src/scene/town/draw/town'
 import { FINE, bytesOf } from '../../../src/scene/town/draw/weld'
+import { fetchAll } from '../../../src/scene/town/fetched'
 import { planNamed } from '../../../src/scene/town/plans'
 import { raiseBoard } from 'virtual:board'
 import { drawCards, plotAt } from './cards'
@@ -48,7 +50,9 @@ async function put({ mesh, heights, paints }: DrawnTown, [x, z]: [number, number
   standing.add(town)
 }
 
+const everything = fetchAll()
 window.stand = async ({ towns = [], cards, grey = false, board = false }) => {
+  await everything
   scene.remove(standing)
   standing.traverse((part) => { if (part instanceof Mesh) { part.geometry.dispose(); for (const each of [part.material].flat()) each.dispose() } })
   standing = new Group()
@@ -83,6 +87,7 @@ window.look = async ({ at, azimuth, elevation, distance, fov = 40 }, width, heig
   camera.updateProjectionMatrix()
   camera.updateMatrixWorld()
   for (let i = 0; i < 3; i++) {
+    while (sendSigns(gl));
     update(12 + i * 0.05, width, height)
     gl.info.reset()
     finish.composer.render()

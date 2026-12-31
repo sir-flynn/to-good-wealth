@@ -6,6 +6,7 @@ import { CHARACTERS, describeTown } from '../describe'
 import { fullTown } from '../fixtures'
 import type { PublicHolding } from '../publicTown'
 import type { Plan } from '../plans/plan'
+import { fetchAll } from '../fetched'
 import { planNamed } from '../plans'
 import { FAR, NEAR, type Level } from './detail'
 import { redraw } from './redraw'
@@ -17,7 +18,10 @@ const COLOUR = '#C9704F'
 const [LAND, SHARED, OWNED, NEIGHBOURS] = [0, 1, 2, 14]
 const names = CHARACTERS.flatMap((character) => [1, 2].map((plan) => [character, `${character}-${plan}`] as const))
 const plans = new Map<string, Plan>()
-beforeAll(async () => { for (const [, name] of names) plans.set(name, await planNamed(name)) })
+beforeAll(async () => {
+  await fetchAll()
+  for (const [, name] of names) plans.set(name, await planNamed(name))
+})
 
 const holding = (plot: number, name = 'Studio flat'): PublicHolding => ({ plot, name, kind: 'property', class: 'flat', stage: 0, level: 0, runDown: false, works: null, garden: [] })
 const town = (holdings: PublicHolding[], children = 0) => describeTown(5, 'canal', { goodLife: false, children, stakes: [], holdings })

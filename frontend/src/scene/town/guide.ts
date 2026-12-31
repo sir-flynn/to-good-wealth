@@ -11,15 +11,24 @@ interface Guide {
   hint: boolean
   /** Something has happened that they were not taken to see. */
   missed: { playerId: string; block: number | null } | null
+  /** There are none yet, as this window does not show them until somebody asks. Then they come. */
+  toCome: boolean
+  /** Where somebody has asked to go, who is taken there as soon as it stands. */
+  wish: { playerId: string; block: number | null } | null
 }
 
 /** What the page knows of the towns: it says who is being visited, and asks to be taken there. */
-export const useGuide = create<Guide>()(() => ({ open: false, at: null, asked: false, hint: false, missed: null }))
+export const useGuide = create<Guide>()(() => ({ open: false, at: null, asked: false, hint: false, missed: null, toCome: false, wish: null }))
 
 interface Coach { go(playerId: string, block: number | null): boolean; home(): void }
 /** Whatever moves the camera, while there are towns to go to. */
 export const coach: { current: Coach | null } = { current: null }
 
 /** Takes this player to somebody's town, unless the table wants them. Nobody else is told. */
-export const visitTown = (playerId: string, block: number | null = null) => coach.current?.go(playerId, block) ?? false
+export const visitTown = (playerId: string, block: number | null = null) => {
+  if (coach.current) return coach.current.go(playerId, block)
+  if (!useGuide.getState().toCome) return false
+  useGuide.setState({ wish: { playerId, block } })
+  return true
+}
 export const leaveTown = () => coach.current?.home()

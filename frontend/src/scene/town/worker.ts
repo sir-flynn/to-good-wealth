@@ -2,6 +2,7 @@ import type { Town } from './describe'
 import { redraw, type Pieces } from './draw/redraw'
 import type { Shape } from './draw/statue'
 import type { Detail, DrawnTown } from './draw/town'
+import { fetchFor } from './fetched'
 import type { Lot } from './plans/plan'
 import { planFor } from './plans'
 
@@ -17,7 +18,7 @@ export interface Order {
 /** Nothing more is wanted of these. */
 export interface Farewell { forget: string }
 export interface Drawn { id: number; drawn: DrawnTown; blocks: Lot[]; /** How many pieces had to be drawn. */ fresh: number }
-/** The ground plan could not be fetched, or something is wrong with it. */
+/** The ground plan or a rare building could not be fetched, or something is wrong with it. */
 export interface Failed { id: number; problem: string }
 
 const kept = new Map<string, Pieces>()
@@ -27,7 +28,7 @@ self.addEventListener('message', async ({ data }: MessageEvent<Order | Farewell>
   if ('forget' in data) return void kept.delete(data.forget)
   const { id, of, town, colour, statue, detail } = data
   try {
-    const plan = await planFor(town)
+    const [plan] = await Promise.all([planFor(town), fetchFor(town)])
     const { drawn, pieces, fresh } = redraw(kept.get(of), town, plan, colour, detail, statue)
     kept.set(of, pieces)
     const { mesh: { position, normal, ink, uv, info, index }, heights, paints } = drawn

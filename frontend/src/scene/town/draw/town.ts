@@ -6,7 +6,7 @@ import { dice } from '../kit/dice'
 import { grass, layLand } from '../kit/ground'
 import { landmark, type Site } from '../landmarks'
 import type { Plan } from '../plans/plan'
-import { ON_LINE, ON_PLOT } from '../works'
+import { ON_A_PLOT, works } from '../fetched'
 import { RANKS, type Rank } from '../weights'
 import { garden } from '../recipes/yard'
 import { drawBlock } from './block'
@@ -58,10 +58,10 @@ export function piecesOf(town: Town, plan: Plan, colour: string, { least, step }
     onLot(bag, plan.landmark, style, () => landmark(town.landmark)(bag, site(plan.landmark, 'landmark')))
     for (const [name, work] of Object.entries(plan.works)) {
       const built = town.works.includes(name)
-      if (Object.hasOwn(ON_PLOT, name)) {
+      if (ON_A_PLOT.has(name)) {
         const lot = { ...work, at: work.line[0], bow: 0 }
-        onLot(bag, lot, style, () => built ? ON_PLOT[name](bag, site(work, name)) : garden(bag, { x0: -work.wide / 2 + 0.3, x1: work.wide / 2 - 0.3, z0: -work.deep + 0.3, z1: -0.3, r: draw(name), style }, { open: true }))
-      } else if (built && Object.hasOwn(ON_LINE, name)) ON_LINE[name](bag, { ...site(work, name), plan, work })
+        onLot(bag, lot, style, () => built ? works().ON_PLOT[name](bag, site(work, name)) : garden(bag, { x0: -work.wide / 2 + 0.3, x1: work.wide / 2 - 0.3, z0: -work.deep + 0.3, z1: -0.3, r: draw(name), style }, { open: true }))
+      } else if (built) works().ON_LINE[name]?.(bag, { ...site(work, name), plan, work })
     }
     drawHome(bag, plan.home, town.home, style, colour)
     drawOffice(bag, plan.office, town.travelOffice.length, style, colour, chance(look, 'office'))

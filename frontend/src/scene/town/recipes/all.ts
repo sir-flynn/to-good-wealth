@@ -1,6 +1,6 @@
 import type { Base } from '../cards'
+import { GRAND, grand } from '../fetched'
 import type { Bag } from '../kit/bag'
-import * as grand from './grand'
 import * as homes from './homes'
 import type { Body, Draw, Says, Stand } from './stand'
 import { TELLS } from './tells'
@@ -13,8 +13,7 @@ export const BASES: Record<Base, Draw> = {
   court: homes.quad, 'guest-house': homes.guestHouse, 'grand-guest-house': homes.grandGuestHouse, 'mansion-block': homes.mansionBlock, 'mansion-court': homes.mansionCourt, house: homes.plainHouse,
   'machine-kiosk': trade.machineKiosk, 'post-house': trade.postHouse, 'food-van': trade.foodVan, 'food-yard': trade.foodYard, laundrette: trade.laundrette, works: trade.works, 'car-wash': trade.carWash,
   'storage-yard': trade.storageYard, 'storage-hall': trade.storageHall, cafe: trade.cafe, workshop: trade.workshop,
-  station: grand.station, cinema: grand.cinema, 'bus-station-offices': grand.busStationOffices, library: grand.library, lighthouse: grand.lighthouse, mill: grand.mill, 'ski-lodge': grand.skiLodge,
-  'fire-station': grand.fireStation, islet: grand.islet, viaduct: grand.viaduct, terminal: grand.terminal, 'dock-warehouse': grand.dockWarehouse, 'print-works': grand.printWorks,
+  ...(Object.fromEntries(Object.entries(GRAND).map(([base, name]): [string, Draw] => [base, (...of) => grand()[name](...of)])) as Record<keyof typeof GRAND, Draw>),
 }
 const PLAIN: Says = {}
 export const saysOf = (name: string): Says => (Object.hasOwn(TELLS, name) ? TELLS[name] : PLAIN)

@@ -4,6 +4,8 @@ import { composeFinish } from '../../../src/scene/effects/composeFinish'
 import type { Insets } from '../../../src/scene/camera/framing'
 import { PRESETS } from '../../../src/settings/quality'
 import { grounds } from '../../../src/scene/town/beacon/grounds'
+import { sendSigns } from '../../../src/scene/town/draw/words'
+import { fetchAll } from '../../../src/scene/town/fetched'
 import { Shows } from '../../../src/scene/town/beacon/Shows'
 import { changesIn } from '../../../src/scene/town/changes'
 import { NEAR, type Level } from '../../../src/scene/town/draw/detail'
@@ -46,6 +48,7 @@ let now = 0
 window.tell = async ({ level, sites, before, after, happened, still = false }) => {
   if (stand) scene.remove(stand.group)
   if (shows) { scene.remove(shows.group); shows.dispose() }
+  await fetchAll()
   stand = new Stand(NEAR[level], PRESETS[level].arrival, (await sky).from.clone())
   shows = new Shows(PRESETS[level].bloom !== false)
   scene.add(stand.group, shows.group)
@@ -80,6 +83,7 @@ window.at = async (seconds, { playerId, block, angle, lean, way = 1, insets = NO
   camera.setViewOffset(width, height, (-shiftX * width) / 2, (shiftY * height) / 2, width, height)
   camera.updateMatrixWorld()
   for (let i = 0; i < 2; i++) {
+    while (sendSigns(gl));
     update(12 + seconds, width, height)
     finish.composer.render()
   }

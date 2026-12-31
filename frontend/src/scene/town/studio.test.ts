@@ -1,6 +1,6 @@
-import { expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { FAR } from './draw/detail'
-import { openStudio } from './studio'
+import { openStudio, SILENT_MS } from './studio'
 import type { Drawn, Failed, Farewell, Order } from './worker'
 
 /** Stands in for the worker, which needs a browser. tools/towns/look.mjs tries the real one. */
@@ -50,4 +50,33 @@ it('closes the worker when the game is left', async () => {
   studio.dispose()
   await expect(asked).rejects.toThrow('put away')
   expect(workers[0].terminate).toHaveBeenCalled()
+})
+
+describe('a worker that goes silent', () => {
+  beforeEach(() => { vi.useFakeTimers({ now: 0 }); return () => { vi.useRealTimers() } })
+  it('is closed, and the next order goes to a new one', async () => {
+    const { workers, draw } = setUp()
+    const failed = expect(draw('ada far')).rejects.toThrow('silent')
+    vi.advanceTimersByTime(SILENT_MS - 1)
+    expect(workers[0].terminate).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(1)
+    await failed
+    expect(workers[0].terminate).toHaveBeenCalled()
+    const next = draw('ada far')
+    workers[0].reply({ id: 2, fresh: 9 }) // too late, and from the wrong one
+    workers[1].reply({ id: 2, fresh: 2 })
+    expect((await next).fresh).toBe(2)
+    vi.advanceTimersByTime(SILENT_MS * 3)
+    expect(workers[1].terminate).not.toHaveBeenCalled()
+  })
+  it('is given its time again when the page itself was asleep', async () => {
+    const { workers, draw } = setUp()
+    const asked = draw('ada far')
+    const now = vi.spyOn(performance, 'now').mockReturnValue(SILENT_MS * 20)
+    vi.advanceTimersByTime(SILENT_MS)
+    now.mockRestore()
+    expect(workers[0].terminate).not.toHaveBeenCalled()
+    workers[0].reply({ id: 1, fresh: 1 })
+    expect((await asked).fresh).toBe(1)
+  })
 })

@@ -4,7 +4,7 @@ import { TOWN_PLACES } from '../layout'
 import { FAR, NEAR } from './draw/detail'
 import type { TownLight } from './draw/material'
 import { BoardTowns } from './handle'
-import { Keeper, onBoard, type Form, type Wanted } from './Keeper'
+import { Keeper, onBoard, type Form, type Moment, type Wanted } from './Keeper'
 import type { PublicTown } from './publicTown'
 import type { Resident } from './residents'
 import type { Studio } from './studio'
@@ -21,7 +21,7 @@ function lookingAt(place: number, away = 7, aside = 0) {
   camera.lookAt(x, y, z)
   return camera
 }
-const STILL = { camera: lookingAt(0, 60), visited: null, sun: new Vector3(0, 1, 0), lamps: 1, still: true }
+const STILL = { camera: lookingAt(0, 60), visited: null, sun: new Vector3(0, 1, 0), lamps: 1, still: true, shown: true }
 
 let handle: BoardTowns
 /** What is on the graphics card. */
@@ -58,7 +58,7 @@ function setUp({ steps = 1, fails = () => false }: { steps?: number; fails?: () 
     seed: 3, residents, places: new Map(residents.map(({ id, street }) => [id, TOWN_PLACES[street]])), myId: residents[0]?.id ?? null, turnId: null, far: FAR.low, near: NEAR.low, ...more,
   })
   /** As many pictures as it takes for everything asked for to be there. */
-  const pictures = async (count = 40, moment: Partial<Parameters<Keeper['tick']>[1]> = {}) => {
+  const pictures = async (count = 40, moment: Partial<Moment> = {}) => {
     for (let i = 0; i < count; i++) { keeper.tick(0.016, { ...STILL, ...moment }); await Promise.resolve(); await Promise.resolve(); await Promise.resolve() }
   }
   return { keeper, orders, forgotten, studio, want, pictures }
@@ -189,26 +189,191 @@ it('rises out of the water, and does so at once for somebody who wants no moveme
   expect(keeper.group.children[0].position.y).toBe(0)
 })
 
-it('tries again after a failure, and after three in a row does without towns', async () => {
-  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-  let failures = 1
-  const once = setUp({ fails: () => failures-- > 0 })
-  once.want(three)
-  await once.pictures()
-  expect(once.orders).toHaveLength(1)
-  vi.advanceTimersByTime(1000)
-  await once.pictures()
-  expect(once.orders).toHaveLength(4)
-  expect(warn).not.toHaveBeenCalled()
+describe('when a drawing fails', () => {
+  let warn: ReturnType<typeof vi.spyOn>
+  beforeEach(() => {
+    warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    return () => warn.mockRestore()
+  })
+  const wait = (ms: number) => { vi.advanceTimersByTime(ms) }
 
-  const never = setUp({ fails: () => true })
-  never.want(three)
-  for (let i = 0; i < 10; i++) { await never.pictures(5); vi.advanceTimersByTime(10_000) }
-  expect(never.orders).toHaveLength(3)
-  expect(warn).toHaveBeenCalledOnce()
-  expect(never.keeper.group.children).toEqual([])
-  expect(handle.whereIs('ada')).toBeNull()
-  warn.mockRestore()
+  it('sets that town aside, draws the others and keeps what stands, and waits longer each time', async () => {
+    const { orders, want, pictures } = setUp({ fails: () => orders.at(-1) === 'bea far' })
+    want(three)
+    await pictures()
+    expect(orders).toEqual(['ada far', 'bea far', 'cy far'])
+    const tries = () => orders.filter((of) => of === 'bea far').length
+    const seen: number[] = []
+    for (let second = 0; second < 120; second++) { wait(1000); await pictures(3); seen.push(tries()) }
+    expect([seen[0], seen[4], seen[14], seen[44], seen[104]]).toEqual([2, 3, 4, 5, 6])
+    expect(seen.at(-1)).toBe(6)
+    want([resident('ada', 0, { children: 1 }), three[1], three[2]])
+    await pictures()
+    expect(handle.shown('ada')!.town.home.children).toBe(1)
+    expect([handle.shown('bea'), onCard.size]).toEqual([null, 2])
+    expect(handle.whereIs('bea')).not.toBeNull()
+    expect(warn).not.toHaveBeenCalled()
+  })
+
+  it('has every town back after ten seconds without a network, however many changes were missed', async () => {
+    let offline = false
+    const { want, pictures } = setUp({ fails: () => offline })
+    want(three)
+    await pictures()
+    offline = true
+    for (let second = 0; second < 10; second++) {
+      want(three.map(({ id, street }) => resident(id, street, { children: 1 + (second % 3) })))
+      await pictures(5)
+      wait(1000)
+    }
+    expect(onCard.size).toBe(3) // what stood there still does
+    offline = false
+    wait(10_000)
+    await pictures()
+    expect(three.map(({ id }) => handle.shown(id)!.town.home.children)).toEqual([1, 1, 1])
+    expect(warn).not.toHaveBeenCalled()
+  })
+
+  it('tries at once when the network is back', async () => {
+    let offline = false
+    const { keeper, want, pictures } = setUp({ fails: () => offline })
+    want(three)
+    await pictures()
+    offline = true
+    want([resident('ada', 0, { children: 2 }), three[1], three[2]])
+    for (let i = 0; i < 6; i++) { await pictures(5); wait(60_000) }
+    await pictures(5)
+    offline = false
+    await pictures()
+    expect(handle.shown('ada')!.town.home.children).toBe(0)
+    keeper.retry()
+    await pictures()
+    expect(handle.shown('ada')!.town.home.children).toBe(2)
+  })
+
+  it('does without towns only if none was ever drawn, and begins again when the network is back', async () => {
+    let offline = true
+    const { keeper, orders, want, pictures } = setUp({ fails: () => offline })
+    want(three)
+    for (let i = 0; i < 100; i++) { await pictures(3); wait(1000) }
+    expect(orders).toHaveLength(12)
+    expect(new Set(orders).size).toBe(3)
+    expect(warn).toHaveBeenCalledOnce()
+    expect(handle.whereIs('ada')).toBeNull()
+    want(three)
+    expect(handle.whereIs('ada')).toBeNull()
+    offline = false
+    keeper.retry()
+    expect(handle.whereIs('ada')).not.toBeNull()
+    await pictures()
+    expect(keeper.group.children.map((town) => town.children.length)).toEqual([1, 1, 1])
+  })
+
+  it('leaves the far form be when only the near one fails', async () => {
+    const { orders, want, pictures } = setUp({ fails: () => orders.at(-1)!.endsWith('near') })
+    want(three)
+    await pictures()
+    await pictures(20, { visited: 'bea' })
+    want([three[0], resident('bea', 1, { children: 1 }), three[2]])
+    await pictures(20, { visited: 'bea' })
+    expect(handle.shown('bea')).toMatchObject({ near: false, town: { home: { children: 1 } } })
+  })
+})
+
+describe('a town seen close to', () => {
+  const changed = [three[0], resident('bea', 1, { children: 1 }), three[2]]
+  it('changes there first, and in the far form after', async () => {
+    const { orders, want, pictures } = setUp()
+    want(three)
+    await pictures(60, { visited: 'bea' })
+    orders.length = 0
+    want(changed)
+    await pictures(40, { visited: 'bea' })
+    expect(orders).toEqual(['bea near', 'bea far'])
+    expect(onCard.size).toBe(4)
+  })
+  it('never goes back to how it was when the camera leaves before the far form is there', async () => {
+    const { want, pictures } = setUp({ steps: 12 })
+    want(three)
+    await pictures(120, { visited: 'bea' })
+    want(changed)
+    const seen: number[] = []
+    const stop = handle.watch(() => seen.push(handle.shown('bea')!.town.home.children))
+    while (!seen.length) await pictures(1, { visited: 'bea' })
+    await pictures(80)
+    stop()
+    expect(seen).toEqual([1, 1])
+    expect(handle.shown('bea')!.near).toBe(false)
+    expect(onCard.size).toBe(3)
+  })
+})
+
+it('gives a town that is held its near form, as it looked when it was taken hold of', async () => {
+  const { want, pictures } = setUp()
+  want(three)
+  await pictures()
+  const release = handle.hold('bea')
+  want([three[0], resident('bea', 1, { children: 3 }), three[2]])
+  await pictures(40, { visited: 'bea' })
+  expect(handle.shown('bea')).toMatchObject({ near: true, town: { home: { children: 0 } } })
+  release()
+  await pictures(40, { visited: 'bea' })
+  expect(handle.shown('bea')).toMatchObject({ near: true, town: { home: { children: 3 } } })
+})
+
+it('does not show a change that was on its way when somebody took hold', async () => {
+  const { want, pictures } = setUp({ steps: 10 })
+  want(three)
+  await pictures(80)
+  want([resident('ada', 0, { children: 3 }), three[1], three[2]])
+  await pictures(4)
+  handle.hold('ada')
+  await pictures()
+  expect(handle.shown('ada')!.town.home.children).toBe(0)
+  expect(onCard.size).toBe(3)
+})
+
+it('begins and hands over nothing while the board is not shown, and goes on from there', async () => {
+  const { keeper, orders, want, pictures } = setUp({ steps: 5 })
+  want(three)
+  await pictures(20, { shown: false })
+  expect(orders).toEqual([])
+  await pictures(1)
+  expect(orders).toEqual(['ada far'])
+  await pictures(20, { shown: false }) // its answer comes meanwhile
+  expect(onCard.size).toBe(0)
+  await pictures(3)
+  expect(onCard.size).toBe(1)
+  await pictures(20, { shown: false })
+  expect(keeper.group.children.flatMap((town) => town.children)).toEqual([])
+  await pictures(60)
+  expect(keeper.group.children.map((town) => town.children.length)).toEqual([1, 1, 1])
+})
+
+it('goes on where it was when the graphics card comes back, with whatever was held and asked for', async () => {
+  const before = setUp()
+  before.want(three)
+  await before.pictures()
+  const letGo = handle.hold('ada')
+  const enough = handle.askNear('cy')
+  handle.raise('bea', 2, 0.5)
+  const now = [resident('ada', 0, { children: 2 }), three[1], three[2]]
+  before.want(now)
+  before.keeper.dispose(true)
+  setUp().keeper.dispose(true) // and once more before anything has been drawn
+  expect([onCard.size, handle.shown('ada'), handle.whereIs('ada')]).toEqual([0, null, null])
+
+  const after = setUp()
+  after.want(now)
+  await after.pictures(60)
+  expect(handle.shown('ada')!.town.home.children).toBe(0)
+  expect(handle.shown('cy')!.near).toBe(true)
+  expect(handle.raised('bea')[2]).toBe(0.5)
+  letGo()
+  enough()
+  await after.pictures()
+  expect(handle.shown('ada')!.town.home.children).toBe(2)
+  expect(handle.shown('cy')!.near).toBe(false)
 })
 
 it('leaves nothing on the graphics card, in the scene or in the handle when the game is left, even half way through', async () => {

@@ -16,8 +16,10 @@ const [CLOSE, LOYAL] = [16, 3]
 /** Deep enough that the tallest town starts out of sight. */
 const DEPTH = 3.6
 const SETTLED = 0.005
-/** Milliseconds to wait after the first failure in a row, and after the second. After the third there are no towns. */
-const PATIENCE_MS = [1000, 5000]
+/** Milliseconds to wait before a drawing that has failed is tried again, longer each time. Meanwhile the others go on. */
+const PATIENCE_MS = [1000, 4000, 10_000, 30_000, 60_000, 120_000]
+/** While nothing has ever been drawn the fault is not one town's, so there is a wait before the next too, and an end after so many failures of each. */
+const [BREATH_MS, TRIES] = [500, 4]
 /** Metres that a block sinks, which takes the tallest thing on it out of sight. */
 const SINKS = 42
 /** However low the sun, some of its light comes over the roofs. */
@@ -53,12 +55,16 @@ export interface Moment {
   sun: Vector3
   lamps: number
   still: boolean
+  /** False while something else has the whole picture. Nothing is begun or handed over then. */
+  shown: boolean
 }
 
 type Way = 'far' | 'near'
-interface Standing { form: Form; key: string; town: Town; blocks: BlockPlace[] }
-interface Plot { resident: Resident; /** What the town was described from. */ from: string; town: Town; place: TownPlace; group: Group; standing: Record<Way, Standing | null>; shown: Standing | null }
-interface Job { id: string; way: Way; key: string; next: Standing | null }
+/** All that a drawing is made from but for its detail. The key says the same in one word. */
+interface Look { key: string; town: Town; colour: string; piece: Resident['piece'] }
+interface Standing { form: Form; look: Look; detail: Detail; blocks: BlockPlace[] }
+interface Plot { from: string; look: Look; place: TownPlace; group: Group; standing: Record<Way, Standing | null>; shown: Standing | null }
+interface Job { id: string; way: Way; look: Look; detail: Detail; /** Makes the form, once the worker has drawn it. */ make: (() => Standing) | null; next: Standing | null }
 
 const named = (id: string, way: Way) => `${id} ${way}`
 
@@ -69,8 +75,10 @@ export class Keeper {
   private job: Job | null = null
   private close: string | null = null
   private clock = 0
-  private failures = 0
+  private readonly troubles = new Map<string, { failures: number; until: number }>()
   private waitUntil = 0
+  private everDrawn = false
+  private givenUp = false
   private over = false
 
   constructor(
@@ -85,28 +93,38 @@ export class Keeper {
     const { seed, residents, places } = wanted
     for (const [id, plot] of this.plots) if (!residents.some((resident) => resident.id === id)) this.clear(id, plot)
     for (const resident of residents) {
-      const { id, street, town: owned } = resident
+      const { id, street, colour, piece, town: owned } = resident
       const place = places.get(id)!
       let plot = this.plots.get(id)
-      const from = JSON.stringify([seed, owned])
-      const town = plot?.from === from ? plot.town : describeTown(seed, characterOn(street, seed), owned)
+      const from = JSON.stringify([seed, street, colour, piece, owned])
+      const look = plot?.from === from ? plot.look : lookOf(describeTown(seed, characterOn(street, seed), owned), colour, piece)
       if (!plot) {
-        plot = { resident, from, town, place, group: new Group(), standing: { far: null, near: null }, shown: null }
+        plot = { from, look, place, group: new Group(), standing: { far: null, near: null }, shown: null }
         plot.group.position.y = -DEPTH
         this.group.add(plot.group)
         this.plots.set(id, plot)
       }
-      Object.assign(plot, { resident, from, town, place })
+      Object.assign(plot, { from, look, place })
       plot.group.position.x = place.position[0]
       plot.group.position.z = place.position[2]
       plot.group.rotation.y = place.rotation
     }
-    this.handle.stand(places)
+    if (!this.givenUp) this.handle.stand(places)
+  }
+
+  /** The network is back, so nothing that failed has to wait any longer. */
+  retry() {
+    if (this.over) return
+    this.troubles.clear()
+    this.waitUntil = 0
+    if (!this.givenUp) return
+    this.givenUp = false
+    if (this.wanted) this.handle.stand(this.wanted.places)
   }
 
   /** Once for each picture, before it is drawn. Says whether anything is rising. */
   tick(delta: number, moment: Moment): boolean {
-    if (this.over || !this.wanted) return false
+    if (this.over || this.givenUp || !this.wanted || !moment.shown) return false
     this.choose(moment)
     this.work()
     this.clock = moment.still ? this.clock : (this.clock + delta) % 3600
@@ -128,13 +146,14 @@ export class Keeper {
     return rising
   }
 
-  dispose() {
+  /** `lost` is when only the graphics card has gone, and somebody else is about to go on from here. */
+  dispose(lost = false) {
     this.over = true
     this.job?.next?.form.dispose()
     this.job = null
     for (const [id, plot] of this.plots) this.clear(id, plot)
     this.studio.dispose()
-    this.handle.clear()
+    this.handle.clear(lost)
   }
 
   /** Whose town is looked at closely, and so is to be drawn finely: whoever is asked for, whoever is visited, or whoever the camera is near. */
@@ -156,27 +175,40 @@ export class Keeper {
     if (left && plot) this.leave(left, plot)
   }
 
+  /** Lets go of the fine drawing. If the other is still of an earlier town it stays until that has been drawn, or the town would go back in time. */
   private leave(id: string, plot: Plot) {
-    const { near } = plot.standing
+    const { near, far } = plot.standing
+    if (near && far && near.look.key !== far.look.key && far.look.key !== this.aim(id, plot)?.key) return
     plot.standing.near = null
     this.reveal(id, plot)
     if (near) this.drop(near)
     this.studio.forget(named(id, 'near'))
   }
 
-  private keyOf({ town, resident: { colour, piece } }: Plot, way: Way) { return JSON.stringify([town, colour, piece, this.wanted![way]]) }
+  /** What a town is to look like now: as the game says or, while it is held, as it was last seen. Null for one that is held and was never seen. */
+  private aim(id: string, { look, shown }: Plot): Look | null {
+    if (!this.handle.held(id)) return look
+    if (shown) return shown.look
+    const before = this.handle.before(id)
+    return before && lookOf(before, look.colour, look.piece)
+  }
 
-  /** The next that is not as it should be: mine, then the one that is looked at closely, then that of whoever is playing, then the rest. */
+  /**
+   * The next that is not as it should be: the fine drawing that somebody is looking at, mine, the one that is looked at closely, that of whoever is
+   * playing, then the rest.
+   */
   private next(): Job | null {
     const { myId, turnId } = this.wanted!
+    const now = performance.now()
     const order: [id: string | null, way: Way][] = [
+      ...(this.close && this.plots.get(this.close)?.standing.near ? [[this.close, 'near'] as [string, Way]] : []),
       [myId, 'far'], [this.close, 'far'], [this.close, 'near'], [turnId, 'far'], ...[...this.plots.keys()].map((id): [string, Way] => [id, 'far']),
     ]
     for (const [id, way] of order) {
       const plot = id !== null && this.plots.get(id)
-      if (!plot || this.handle.held(id)) continue
-      const key = this.keyOf(plot, way)
-      if (plot.standing[way]?.key !== key) return { id, way, key, next: null }
+      if (!plot || now < (this.troubles.get(named(id, way))?.until ?? 0)) continue
+      const [look, detail, { [way]: standing }] = [this.aim(id, plot), this.wanted![way], plot.standing]
+      if (look && !(standing && standing.look.key === look.key && standing.detail === detail)) return { id, way, look, detail, make: null, next: null }
     }
     return null
   }
@@ -188,38 +220,51 @@ export class Keeper {
       if (this.job) this.begin(this.job)
       return
     }
-    const { id, way, next } = this.job
-    if (!next) return
+    const { id, way, look, make, next } = this.job
+    if (!make) return
     const plot = this.plots.get(id)
-    if (!plot || this.handle.held(id) || (way === 'near' && this.close !== id)) {
-      next.form.dispose()
+    if (!plot || (this.handle.held(id) && this.aim(id, plot)?.key !== look.key) || (way === 'near' && this.close !== id)) {
+      next?.form.dispose()
       if (way === 'near') this.studio.forget(named(id, way))
       this.job = null
+    } else if (!next) {
+      this.job.next = make()
     } else if (next.form.step()) {
       const last = plot.standing[way]
       plot.standing[way] = next
       this.job = null
       this.reveal(id, plot)
       if (last) this.drop(last)
+      if (way === 'far' && this.close !== id && plot.standing.near) this.leave(id, plot)
     }
   }
 
   private begin(job: Job) {
-    const { id, way } = job
-    const { town, resident: { colour, piece }, place } = this.plots.get(id)!
-    const detail = this.wanted![way]
+    const { id, way, look, detail } = job
+    const { town, colour, piece } = look
+    const { place } = this.plots.get(id)!
     this.studio.draw({ of: named(id, way), town, colour, detail, statue: this.shapeOf(piece) }).then(({ drawn, blocks }) => {
       if (this.job !== job) return
-      this.failures = 0
-      job.next = { form: this.makeForm(drawn, detail), key: job.key, town, blocks: blocks.map((lot) => onBoard(lot, place)) }
+      this.everDrawn = true
+      this.troubles.delete(named(id, way))
+      job.make = () => ({ form: this.makeForm(drawn, detail), look, detail, blocks: blocks.map((lot) => onBoard(lot, place)) })
     }).catch((error: unknown) => {
       if (this.job !== job) return
       this.job = null
-      this.waitUntil = performance.now() + (PATIENCE_MS[this.failures++] ?? Infinity)
-      if (this.failures <= PATIENCE_MS.length) return
-      console.warn('The game goes on without its towns.', error)
-      this.dispose()
+      this.failed(named(id, way), error)
     })
+  }
+
+  private failed(name: string, error: unknown) {
+    const now = performance.now()
+    const failures = (this.troubles.get(name)?.failures ?? 0) + 1
+    this.troubles.set(name, { failures, until: now + PATIENCE_MS[Math.min(failures, PATIENCE_MS.length) - 1] })
+    if (this.everDrawn) return
+    this.waitUntil = now + BREATH_MS
+    if ([...this.plots.keys()].some((id) => (this.troubles.get(named(id, 'far'))?.failures ?? 0) < TRIES)) return
+    console.warn('The game goes on without its towns.', error)
+    this.givenUp = true
+    this.handle.stand(new Map())
   }
 
   /** Shows the finest drawing there is of a town, and hides the other. */
@@ -231,7 +276,7 @@ export class Keeper {
     plot.shown = best
     if (!best) return
     group.add(best.form.mesh)
-    this.handle.show(id, { town: best.town, near: best === near, blocks: best.blocks })
+    this.handle.show(id, { town: best.look.town, near: best === near, blocks: best.blocks })
   }
 
   private drop({ form }: Standing) {
@@ -248,6 +293,8 @@ export class Keeper {
     this.plots.delete(id)
   }
 }
+
+const lookOf = (town: Town, colour: string, piece: Look['piece']): Look => ({ key: JSON.stringify([town, colour, piece]), town, colour, piece })
 
 /** Where a block of a plan stands on the board, by the middle of its ground. */
 export function onBoard({ at: [x, z], turn, high, wide, deep }: Lot, { position, rotation }: TownPlace): BlockPlace {

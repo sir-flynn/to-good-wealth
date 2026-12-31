@@ -30,6 +30,8 @@ export class BoardTowns {
   private readonly holds = new Map<string, Set<object>>()
   private readonly asked: { playerId: string }[] = []
   private readonly watchers = new Set<(playerId: string) => void>()
+  private readonly callers = new Set<() => void>()
+  private readonly last = new Map<string, Town>()
 
   /** Where a player's town stands, from the moment the game begins. Null for somebody who has none, and wherever there are no towns. */
   whereIs(playerId: string): TownPlace | null { return this.places.get(playerId) ?? null }
@@ -63,6 +65,7 @@ export class BoardTowns {
   askNear(playerId: string): () => void {
     const mine = { playerId }
     this.asked.push(mine)
+    for (const caller of this.callers) caller()
     return () => { const at = this.asked.indexOf(mine); if (at >= 0) this.asked.splice(at, 1) }
   }
   get nearAsked(): string | null { return this.asked.at(-1)?.playerId ?? null }
@@ -73,19 +76,31 @@ export class BoardTowns {
     return () => { this.watchers.delete(watcher) }
   }
 
+  /** Called whenever somebody asks for a fine drawing, even where nobody has begun on the towns yet. Returns how to stop. */
+  whenAsked(caller: () => void): () => void {
+    this.callers.add(caller)
+    return () => { this.callers.delete(caller) }
+  }
+
   // ---------- for Keeper.ts alone
+  /** What was last seen of a town before the graphics card gave up. */
+  before(playerId: string): Town | null { return this.last.get(playerId) ?? null }
   stand(places: ReadonlyMap<string, TownPlace>) {
     this.places.clear()
     for (const [id, place] of places) this.places.set(id, place)
   }
   show(playerId: string, shown: Shown) {
     this.showing.set(playerId, shown)
+    this.last.delete(playerId)
     for (const watcher of this.watchers) watcher(playerId)
   }
-  /** There are no towns any more. */
-  clear() {
+  /** There are no towns any more or, when the graphics card was lost, none until they have been drawn again. Whatever was asked for then still holds. */
+  clear(lost = false) {
     this.places.clear()
+    if (!lost) this.last.clear()
+    for (const [id, { town }] of this.showing) this.last.set(id, town)
     this.showing.clear()
+    if (lost) return
     this.heights.clear()
     this.holds.clear()
     this.asked.length = 0

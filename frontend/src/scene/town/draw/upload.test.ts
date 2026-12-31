@@ -2,6 +2,7 @@ import type { DataTexture, WebGLRenderer } from 'three'
 import { expect, it } from 'vitest'
 import { describeTown } from '../describe'
 import { fullTown } from '../fixtures'
+import { fetchAll } from '../fetched'
 import { planNamed } from '../plans'
 import { FAR, NEAR } from './detail'
 import { drawTown } from './town'
@@ -45,6 +46,7 @@ function fakeCard() {
 
 it.each([['far', FAR.high], ['near', NEAR.ultra]] as const)('hands over a whole %s town, never much at once, and takes it all back', async (_, detail) => {
   const { renderer, buffers, pictures, take, upset } = fakeCard()
+  await fetchAll()
   const drawn = drawTown(describeTown(1, 'canal', fullTown(1)), await planNamed('canal-1'), '#C9704F', detail)
   const { town, step } = handOver(renderer, drawn)
   let [all, done] = [0, false]

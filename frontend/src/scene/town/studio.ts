@@ -6,11 +6,14 @@ export interface Studio {
   forget(of: string): void
   dispose(): void
 }
-interface Waiting { resolve(drawn: Drawn): void; reject(reason: Error): void }
+interface Waiting { resolve(drawn: Drawn): void; reject(reason: Error): void; timer: ReturnType<typeof setTimeout> }
+
+/** A worker that has not answered for this long is not going to. */
+export const SILENT_MS = 30_000
 
 const openWorker = () => new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
 
-/** The worker, as the page sees it. After any failure the next order goes to a new one, since a browser may remember that a file did not come. */
+/** The worker, as the page sees it. After any failure, or a long silence, the next order goes to a new one, since a browser may remember that a file did not come. */
 export function openStudio(start: () => Worker = openWorker): Studio {
   const waiting = new Map<number, Waiting>()
   let worker: Worker | null = null
@@ -19,16 +22,31 @@ export function openStudio(start: () => Worker = openWorker): Studio {
   function close(why: string) {
     worker?.terminate()
     worker = null
-    for (const { reject } of waiting.values()) reject(new Error(why))
+    for (const { reject, timer } of waiting.values()) {
+      clearTimeout(timer)
+      reject(new Error(why))
+    }
     waiting.clear()
+  }
+  /** A page that was put to sleep wakes with every timer due at once, and its worker has slept as long. So the wait only counts if it ended on time. */
+  function listen(id: number) {
+    const due = performance.now() + SILENT_MS
+    return setTimeout(() => {
+      const asked = waiting.get(id)
+      if (!asked) return
+      if (performance.now() > due + SILENT_MS / 10) asked.timer = listen(id)
+      else close('The worker went silent.')
+    }, SILENT_MS)
   }
   function open() {
     const begun = start()
     begun.addEventListener('message', ({ data }: MessageEvent<Drawn | Failed>) => {
       if (worker !== begun) return
       if ('problem' in data) return close(data.problem)
-      waiting.get(data.id)?.resolve(data)
+      const asked = waiting.get(data.id)
       waiting.delete(data.id)
+      clearTimeout(asked?.timer)
+      asked?.resolve(data)
     })
     begun.addEventListener('error', () => { if (worker === begun) close('The worker stopped.') })
     return begun
@@ -37,7 +55,7 @@ export function openStudio(start: () => Worker = openWorker): Studio {
     draw: (order) => new Promise((resolve, reject) => {
       const id = ++lastId
       worker ??= open()
-      waiting.set(id, { resolve, reject })
+      waiting.set(id, { resolve, reject, timer: listen(id) })
       worker.postMessage({ ...order, id } satisfies Order, [order.statue.corners.buffer, order.statue.faces.buffer])
     }),
     forget: (of) => worker?.postMessage({ forget: of } satisfies Farewell),
