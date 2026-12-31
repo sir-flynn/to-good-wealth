@@ -27,6 +27,12 @@ export function gridLines(reach = 11_500) {
   return [...half.slice(1).reverse().map((value) => -value), ...half].map((value) => round(value))
 }
 
+const areaOf = (ring) => {
+  let sum = 0
+  for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) sum += ring[j] * ring[i + 1] - ring[i] * ring[j + 1]
+  return Math.abs(sum) / 2
+}
+
 export function inside(ring, x, z) {
   let odd = false
   for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) {
@@ -166,7 +172,7 @@ export function makeSite(site, { maps, layers, surveys, osm, crowns, homes = [] 
     },
   }
   if (found) {
-    const heights = built.map(({ tags }) => heightOf(tags, site.usual))
+    const heights = built.map(({ tags, ring }) => heightOf(tags, site.usual, Math.sqrt(areaOf(ring))))
     layersOut.osm = {
       sources: ['openstreetmap'],
       data: {

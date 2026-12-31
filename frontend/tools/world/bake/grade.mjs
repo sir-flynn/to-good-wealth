@@ -106,9 +106,10 @@ export function ground(r, g, b) {
 
 /**
  * Levels 2 to 6. `up` reads the level round this one at a dot of this one: up.colour(x, y, k), up.water(x, y), up.lamp(x, y).
+ * `cloudy` says that pale water may be cloud, and not a lagoon.
  * `cover` is what the ground is covered with, where it is known, and `charted` the drawn coast for the wider levels.
  */
-export function gradeNear({ level, half, colour, height, cover, charted, lights, up, size }) {
+export function gradeNear({ level, half, colour, height, cover, charted, lights, up, size, cloudy = false }) {
   const n = size * size
   const step = (2 * half) / size
   const out = new Float32Array(n * 3)
@@ -123,7 +124,7 @@ export function gradeNear({ level, half, colour, height, cover, charted, lights,
       if (salt[i] > 0) {
         const share = up.water(x, y)
         // over sand and coral the light comes back from the bottom
-        const shallow = level > 2 ? soft(52, 150, g) * soft(0.95, 1.15, (g + 1) / (r + 1)) : 0
+        const shallow = level > 2 && !cloudy ? soft(52, 150, g) * soft(0.95, 1.15, (g + 1) / (r + 1)) : 0
         for (let k = 0; k < 3; k++) {
           const open = up.colour(x, y, k) * share + [0.03, 0.09, 0.17][k] * (1 - share)
           wet[k] += (open + (lagoon(g, k) - open) * shallow - wet[k]) * salt[i]

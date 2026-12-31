@@ -53,7 +53,7 @@ export async function make(map, { from, up, homes = [], cloudy, mend }) {
     if (level > 4) crisp(colour, size, level === 6 ? 1.5 : 0.8, level === 6 ? 2 : 1)
     if (cover) credits.push('worldcover')
     else credits.push('natural-earth')
-    graded = gradeNear({ level, half, colour, height, cover, charted: cover ? null : await chartedSea(map, size), lights, up: await around(up, map), size })
+    graded = gradeNear({ level, half, colour, height, cover, charted: cover ? null : await chartedSea(map, size), lights, up: await around(up, map), size, cloudy: mend })
   }
   if (level === 5) raiseWoods({ ...graded, height, cover, metres: 9 })
   if (level === 6) {

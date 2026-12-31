@@ -120,6 +120,8 @@ it('keeps no names, addresses or notes from OpenStreetMap', () => {
   expect(buildings[0].ring[2]).toBeCloseTo(111.4, 0)
   expect(heightOf(buildings[0].tags)).toMatchObject({ ridge: 9, guess: 0 })
   expect(heightOf({ building: 'yes', 'building:levels': '4' }).ridge).toBeCloseTo(13)
+  expect(heightOf({ building: 'yes', height: '50' }, 9, 10)).toMatchObject({ ridge: 9, guess: 1 })
+  expect(heightOf({ building: 'yes', height: '50' }, 9, 40)).toMatchObject({ ridge: 50, guess: 0 })
   expect(heightOf({ building: 'church' })).toMatchObject({ ridge: 14, guess: 1 })
 })
 
@@ -156,6 +158,8 @@ it('takes the light of the level round it at the rim, and shows a lagoon lighter
   expect(at(40)[1]).toBeCloseTo(0.05, 3)
   expect(at(200)[1]).toBeGreaterThan(0.2)
   expect(at(200)[0]).toBeLessThan(at(200)[1] / 3)
+  const hazy = gradeNear({ level: 5, half: 12_500, colour, height: level(0), cover, up, size: SIZE, cloudy: true })
+  expect(hazy.out[(100 * SIZE + 200) * 3 + 1]).toBeCloseTo(0.05, 3)
 })
 
 it('holds bright sand back from white, in order, and leaves snow and woods alone', () => {

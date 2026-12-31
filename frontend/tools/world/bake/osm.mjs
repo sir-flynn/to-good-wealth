@@ -120,10 +120,13 @@ export function sortOut({ things }, spot) {
 /** Metres to the eaves and to the ridge, and whether the map says so or the baker supposes it. */
 const USUAL = { church: 14, cathedral: 28, mosque: 12, temple: 14, hotel: 13, apartments: 14, office: 18, commercial: 14, retail: 8, industrial: 9, warehouse: 9, hangar: 14, stadium: 32, grandstand: 12, garage: 2.8, garages: 2.8, shed: 2.6, hut: 2.8, roof: 4, greenhouse: 3, barn: 7, farm_auxiliary: 5, house: 7, detached: 7.5, terrace: 8.5, bungalow: 4.2, cabin: 4.5 }
 const FLAT = /^(flat|)$/
-export function heightOf(tags, usual = 7) {
+const SLENDER = /tower|minaret|chimney|apartments|residential|office|commercial|hotel|church|cathedral|mosque|chapel/
+/** `side` is how wide the building is. A height that would make a pillar of a plain building was meant for something else near it. */
+export function heightOf(tags, usual = 7, side = Infinity) {
   const told = parseFloat(tags.height)
   const storeys = parseFloat(tags['building:levels'])
-  const known = told > 1.5 && told < 900 ? told : storeys > 0 && storeys < 200 ? storeys * 3.1 + 0.6 : 0
+  const likely = told <= 20 || told < side * 3 || SLENDER.test(tags.building)
+  const known = told > 1.5 && told < 900 && likely ? told : storeys > 0 && storeys < 200 ? storeys * 3.1 + 0.6 : 0
   const ridge = known || USUAL[tags.building] || usual
   const pitched = tags['roof:shape'] ? !FLAT.test(tags['roof:shape']) : ridge < 12
   return { ridge, eaves: pitched ? ridge * 0.68 : ridge, guess: known ? 0 : 1 }
