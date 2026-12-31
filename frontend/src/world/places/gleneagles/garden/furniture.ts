@@ -1,9 +1,7 @@
 import type { Spot } from '../../kit/building/Faces'
 import type { Kit, Profile } from '../../kit/building/Kit'
+import type { Lamp } from '../../kit/lamps'
 import type { Plan } from '../plan'
-
-/** Its light, and whether it is a globe or a lantern. */
-export interface Lamp { u: number; y: number; v: number; round: boolean }
 
 const PAINT = '#12302c'
 const WOOD = '#5a4632'

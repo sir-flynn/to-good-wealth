@@ -59,7 +59,7 @@ export function createWorld(gl: WebGLRenderer, detail: Detail): World {
     prepare: (id, wanted) => prepareOuting(gl, maps, id, wanted),
     wake: (outing, wanted) => rehearse(gl, outing, wanted),
     depart(id, board, onStage) {
-      const spot = filesFor(id, detail)!.maps.at(-1)!
+      const spot = filesFor(id, detail)!.site
       return new Journey(gl, { board, spot, canvas: gl.domElement, onStage })
     },
     dotsMoving: detail => FINENESS[detail].moving,
