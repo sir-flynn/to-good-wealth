@@ -2,7 +2,7 @@ import { type PerspectiveCamera, Quaternion, Vector3 } from 'three'
 import { METRES } from '../../src/world/places/place'
 import poses from './journey.json'
 
-/** Where the camera is at one point of the last part of the journey, as it was in the mock-up the owner approved. */
+/** Where the camera is at one point of the last part of the journey, as it was in the approved mock-up. */
 export interface Pose {
   /** The share of the whole journey, from the board to the door. */
   share: number

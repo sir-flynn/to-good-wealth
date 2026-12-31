@@ -2,7 +2,7 @@ import { AdditiveBlending, DataTexture, LinearFilter, LinearMipmapLinearFilter, 
 
 /**
  * The light that catches the camera. From afar a lit house is seen by the glow it throws on the dusk; close to, its own lamps take over.
- * These are the numbers the owner approved. Nothing on any level of quality may change them.
+ * These are the numbers of the approved mock-up. Nothing on any level of quality may change them.
  */
 export const HALO = {
   /** Metres. It is this wide and high, about a point this far above the ground floor. */
