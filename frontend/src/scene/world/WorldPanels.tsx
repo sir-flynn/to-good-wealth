@@ -58,7 +58,7 @@ function LookRound({ destinations, needed }: { destinations: Destination[]; need
             <p className={text.body}>{place.where}</p>
             <p className={text.quiet}>{place.told}</p>
             <Button primary cue="ui-confirm" aria-disabled={needed} onClick={() => askFor(place)}>Fly there</Button>
-            <Credits {...place} />
+            <Credits credits={place.credits} />
           </li>
         ))}
       </ul>
@@ -104,7 +104,7 @@ function AwayBar({ place, stage }: { place: Destination; stage: Stage | null }) 
         </Button>
         {mine && !leaving && <Button onClick={hurryHome}>Take your turn</Button>}
       </div>
-      {!leaving && <Credits {...place} />}
+      {!leaving && <Credits told={place.told} credits={place.credits} />}
     </aside>
   )
 }
