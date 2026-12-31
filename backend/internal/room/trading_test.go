@@ -11,7 +11,7 @@ import (
 // fromNothing has a table begin without the two things that pay a little.
 func fromNothing(t *testing.T, host, guest *Session) {
 	t.Helper()
-	must(t, host.change(func() error { return host.room.game.SetHeadStart(host.playerID, false) }))
+	must(t, host.SetHeadStart(false))
 	must(t, guest.SetReady(true)) // everybody is asked again after a change to the rules
 }
 

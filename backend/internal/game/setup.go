@@ -13,7 +13,7 @@ func (g *Game) openLobby() {
 	s.Card, s.LastRoll, s.Winner = nil, nil, nil
 	s.Closing, s.Scores = nil, []Score{}
 	s.Legacy, s.World, g.craze = nil, nil, crazeSecret{}
-	s.Race.Round, g.second, g.seconds, g.firstOut, g.dreamt = 0, false, 0, 0, false
+	s.Race.Round, s.Race.Second, g.seconds, g.firstOut, g.dreamt = 0, false, 0, 0, false
 	g.plant()
 	s.Waiting, s.Log = []string{}, []LogEntry{}
 	g.court = newCourtroom(g.court.last)
@@ -77,7 +77,7 @@ func (g *Game) Start(by string) error {
 			p.startMissing() // they dropped in the lobby, and the game begins without them
 		}
 	}
-	g.state.Race.Round = 1
+	g.state.Race.Round, g.state.Race.Choices = 1, nil
 	g.beginTurn(0)
 	g.keepScore()
 	return nil
@@ -143,7 +143,13 @@ const paidWellFrom = 4_000
 func (job profession) startingCash() int { return job.Savings + max(0, job.Salary-paidWellFrom) }
 
 func (p *Player) takeJob(job profession) {
-	p.Profession, p.Cash = job.Name, job.startingCash()
+	p.Cash = job.startingCash()
+	p.doJob(job)
+}
+
+// doJob has somebody live as whoever does this job, with its pay, its bills and the loans that come with it.
+func (p *Player) doJob(job profession) {
+	p.Profession, p.Home = job.Name, 0
 	p.Salary, p.Tax, p.Living, p.PerChild = job.Salary, job.Tax, job.Living, job.PerChild
 	p.Loans = slices.Clone(job.Loans)
 	if home := p.loan(homeLoanID); home != nil {

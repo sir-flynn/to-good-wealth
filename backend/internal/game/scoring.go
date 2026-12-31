@@ -37,6 +37,7 @@ func (p *Player) score(g *Game) Score {
 	s := Score{
 		PlayerID: p.ID, Name: p.Name, DreamWorth: dreamPoints, DreamTurn: p.DreamTurn,
 		Empire: rungsAt(p.empire()) * rungPoints, Comebacks: p.cameBack(),
+		Pays: p.empire(), Coming: p.empireToCome() - p.empire(),
 	}
 	if p.Ring == ringOuter {
 		s.Freedom = freedomPoints
@@ -67,6 +68,11 @@ func (p *Player) empire() int {
 		}
 	}
 	return pays
+}
+
+// worth is what brings points, for the pages to tell.
+func worth() Worth {
+	return Worth{Freedom: freedomPoints, Rungs: rungs, Rung: rungPoints, NameFrom: startReputation, NameStep: nameStep, Name: namePoints}
 }
 
 // rungsAt is how many rungs somebody whose empire pays this much stands on.

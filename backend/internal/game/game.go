@@ -13,7 +13,6 @@ type Game struct {
 	investor  investorDecks
 	outlooks  []outlook           // one for each of state.Companies
 	round     int                 // times news has been published
-	second    bool                // whether the turn under way is somebody's second of the round
 	seconds   int                 // second turns so far
 	firstOut  int                 // the round in which somebody first left The Grind, or 0
 	dreamt    bool                // somebody has bought their dream, even if they have since left
@@ -61,7 +60,7 @@ type decks struct {
 func New(code string, rng *rand.Rand) *Game {
 	g := &Game{rng: rng}
 	g.state = State{Code: code, Players: []*Player{}}
-	g.state.Race = Race{Length: raceNormal, HeadStart: true}
+	g.state.Race = Race{Length: raceNormal, HeadStart: true, Worth: worth()}
 	g.openLobby()
 	return g
 }

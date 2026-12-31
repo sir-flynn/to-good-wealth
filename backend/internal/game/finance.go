@@ -160,7 +160,8 @@ func (g *Game) freshStartIfSunk(p *Player) {
 	}
 	p.indoors()
 	g.wentBroke(p)
-	fresh := &FreshStart{Sold: make([]string, 0, len(p.Holdings)), Cash: content().profession(p.Profession).Savings, Dear: p.dearOwed()}
+	job := g.jobAfter(p)
+	fresh := &FreshStart{Sold: make([]string, 0, len(p.Holdings)), Cash: job.Savings, Dear: p.dearOwed()}
 	g.tell(Happening{Kind: saysFreshStart, PlayerID: p.ID})
 	for i := range p.Holdings {
 		fresh.Sold = append(fresh.Sold, p.Holdings[i].Name)
@@ -191,9 +192,17 @@ func (g *Game) freshStartIfSunk(p *Player) {
 	p.dropLoan(taxLoanID)
 	p.Ministry.startAgain()
 	p.till.startAgain()
+	if job.Name != p.Profession {
+		fresh.Job = job.Name
+		p.startOver(job)
+	}
 	p.refresh()
 	if throw := g.throwBy(p); throw != nil {
 		throw.Borrowed, throw.FreshStart = 0, fresh
+	}
+	if fresh.Job != "" {
+		g.log(p.ID, fmt.Sprintf("%s starts again from the bottom, as %s: assets sold, debts written off, and no turns to miss.", p.Name, withArticle(job.Name)))
+		return
 	}
 	g.log(p.ID, fmt.Sprintf("%s takes a fresh start: assets sold, what they had borrowed written off, two turns to regroup.", p.Name))
 }

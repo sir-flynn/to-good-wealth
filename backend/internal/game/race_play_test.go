@@ -185,7 +185,7 @@ func (w *raceWatch) before(p *Player) {
 	}
 	w.endTurn()
 	w.turn, w.dreamed, w.did, w.tempted = g.state.TurnNo, p.hasDream(), false, false
-	if g.second {
+	if g.state.Race.Second {
 		w.by[p.ID].seconds++
 	}
 	if w.dreamed && !g.closing() {

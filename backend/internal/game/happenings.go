@@ -92,6 +92,7 @@ func (t *telling) shot(want int) int {
 
 // tell adds to what the board is to show. It changes nothing in the game.
 func (g *Game) tell(h Happening) {
+	g.noteMoment(h)
 	want, ok := shots[h.Kind]
 	if !ok {
 		want = shotFree

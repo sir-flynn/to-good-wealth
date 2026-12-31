@@ -84,7 +84,7 @@ func TestTheFlagIsReachedOnASecondTurn(t *testing.T) {
 	g, behind := lastInside(t, 3)
 	turnTo(g, behind)
 	endsTurn(t, g)
-	equal(t, "their second turn", g.second && g.state.TurnID == behind.ID, true)
+	equal(t, "their second turn", g.state.Race.Second && g.state.TurnID == behind.ID, true)
 	reachFlag(g, behind)
 	endsTurn(t, g)
 	equal(t, "called", g.state.Closing.FirstID, behind.ID)
@@ -210,7 +210,7 @@ func TestAMissedTurnUsesUpOneOfTheTwo(t *testing.T) {
 	turn := g.state.TurnNo
 	turnTo(g, behind)
 	equal(t, "nothing left to miss", behind.SkipTurns, 0)
-	equal(t, "the second is played", g.second, true)
+	equal(t, "the second is played", g.state.Race.Second, true)
 	equal(t, "both were counted", g.state.TurnNo, turn+2)
 	behind.SkipTurns = 2
 	endsTurn(t, g)
@@ -225,7 +225,7 @@ func TestAQuestionSurvivesASecondTurn(t *testing.T) {
 	turnTo(g, behind)
 	do(t, g, behind, Action{Type: "callTime"})
 	endsTurn(t, g)
-	equal(t, "nobody has had time to answer", g.state.Call != nil && g.second, true)
+	equal(t, "nobody has had time to answer", g.state.Call != nil && g.state.Race.Second, true)
 }
 
 func TestChoosingTheRace(t *testing.T) {
@@ -274,11 +274,11 @@ func checkRace(t *testing.T, g *Game) {
 	if (s.Encore != nil) == (len(s.Scores) > 0) {
 		t.Fatalf("%d scores on the table", len(s.Scores))
 	}
-	if at := g.player(s.TurnID); g.second && at.Ring == ringOuter && at.EscapedTurn != s.TurnNo {
+	if at := g.player(s.TurnID); g.state.Race.Second && at.Ring == ringOuter && at.EscapedTurn != s.TurnNo {
 		t.Fatalf("%s has a second turn in The Good Life", s.TurnID)
 	}
 	for _, score := range s.Scores {
-		if score.Total < 0 || score.Total%flagStep != 0 || score.Stamps != 0 {
+		if score.Total < 0 || score.Total%flagStep != 0 {
 			t.Fatalf("impossible points: %+v", score)
 		}
 	}
@@ -323,4 +323,28 @@ func TestSecondTurnsAreLeftOutOfWhatIsCountedInTurns(t *testing.T) {
 	equal(t, "the first letter", p.post.last, 50)
 	g.landRedundancy(p)
 	equal(t, "losing a job", p.tight.redundant, 50)
+}
+
+func TestTheLobbyKnowsWhatEachLengthMeans(t *testing.T) {
+	g := New("ABCD", freshDice(1))
+	must(t, g.AddPlayer("a", "Ada", false))
+	must(t, g.AddPlayer("b", "Ben", false))
+	minutes := func(length int) int { return g.state.Race.Choices[length].Minutes }
+	equal(t, "three of them", len(g.state.Race.Choices), 3)
+	equal(t, "short, normal and long", g.state.Race.Choices[0].Flag < g.state.Race.Choices[1].Flag && minutes(1) < minutes(2), true)
+	equal(t, "two people at 35 seconds a turn", minutes(1), 57*2*35/60)
+	two := minutes(1)
+	must(t, g.AddPlayer("c", "Cat", false))
+	equal(t, "longer with three", minutes(1) > two, true)
+	g.RemovePlayer("c")
+	must(t, g.AddPlayer("c", "Bot", true))
+	equal(t, "hardly longer with a bot", minutes(1) > two && minutes(1) < two+15, true)
+	fast := minutes(1)
+	must(t, g.SetHeadStart("a", false))
+	equal(t, "longer without the running start", minutes(1) > fast, true)
+	equal(t, "and what is chosen agrees", g.state.Race.Walks, g.state.Race.Choices[1].Walks)
+	g.askAgain()
+	must(t, g.SetReady("b", true))
+	must(t, g.Start("a"))
+	equal(t, "nothing to choose any more", len(g.state.Race.Choices), 0)
 }

@@ -5,18 +5,25 @@ import "cmp"
 // placings gives everybody their place, and the source that did most for each player, for one line on the podium: where they were furthest above the table's average
 // or, for somebody who was above it in nothing, their biggest.
 func placings(order []placed) []Placing {
-	out := make([]Placing, 0, len(order))
+	out, places := make([]Placing, 0, len(order)), placesOf(order)
 	for i, at := range order {
-		line := Placing{PlayerID: at.PlayerID, Place: i + 1}
-		if i > 0 {
-			if _, c := toldApart(order[i-1], at); c == 0 {
-				line.Place = out[i-1].Place
-			}
-		}
-		line.By = madeTheirGame(at.Score, order)
-		out = append(out, line)
+		out = append(out, Placing{PlayerID: at.PlayerID, Place: places[i], By: madeTheirGame(at.Score, order), Moments: at.p.bestMoments(places[i])})
 	}
 	return out
+}
+
+// placesOf is where everybody stands, from 1. Those that nothing tells apart share a place.
+func placesOf(order []placed) []int {
+	places := make([]int, len(order))
+	for i := range order {
+		places[i] = i + 1
+		if i > 0 {
+			if _, c := toldApart(order[i-1], order[i]); c == 0 {
+				places[i] = places[i-1]
+			}
+		}
+	}
+	return places
 }
 
 func madeTheirGame(s Score, order []placed) string {

@@ -347,6 +347,10 @@ type Player struct {
 
 	Comebacks []Comeback `json:"comebacks,omitempty"` // from their real losses, open or made
 
+	timesBroke int  // fresh starts so far
+	toTheStart bool // of The Grind, once this turn is over
+	past       past
+
 	unaware bool // of what brings points, for a bot in a simulation
 
 	Craze  *Craze  `json:"craze,omitempty"` // their fifteen minutes of fame, once the first card has come
@@ -1245,6 +1249,8 @@ type FreshStart struct {
 	Dear    int      `json:"dear,omitempty"` // the part of that owed to One Question Loans
 	Cash    int      `json:"cash"`
 
+	Job string `json:"job,omitempty"` // the second time and later, what they begin again as
+
 	Pot int `json:"pot,omitempty"` // what they had set aside for tax, which went too
 	Tax int `json:"tax,omitempty"` // written off: what was to come, late or being paid off
 }
@@ -1266,6 +1272,29 @@ type Race struct {
 	Planted   int    `json:"planted"`   // and to begin with
 	Walks     int    `json:"walks"`     // the first round in which it comes closer
 	Round     int    `json:"round"`     // under way, from 1. In the lobby it is 0
+
+	Second  bool     `json:"second,omitempty"`  // whoever has the turn is having their second of the round
+	Worth   Worth    `json:"worth"`             // what brings points, so that no page has to know it
+	Choices []Course `json:"choices,omitempty"` // in the lobby, what each length would mean for this table
+}
+
+// Course is one length that a table may choose, and what it comes to for as many as are sitting at it.
+type Course struct {
+	Length  string `json:"length"`
+	Flag    int    `json:"flag"`
+	Walks   int    `json:"walks"`
+	Rounds  int    `json:"rounds"`  // in the middle one of many games between bots
+	Minutes int    `json:"minutes"` // that so many rounds take, at a guess
+}
+
+// Worth is what there is to earn, in points. What a dream brings is in each player's score.
+type Worth struct {
+	Freedom  int   `json:"freedom"`
+	Rungs    []int `json:"rungs"`    // what somebody's businesses, properties and hotels have to pay each payday
+	Rung     int   `json:"rung"`     // for each of those
+	NameFrom int   `json:"nameFrom"` // the reputation from which a name brings anything
+	NameStep int   `json:"nameStep"`
+	Name     int   `json:"name"` // for each full step above that
 }
 
 // Closing is the last lap: the round in which it was called is finished, and then everybody has one more turn. Reaching the flag begins it,
@@ -1276,15 +1305,7 @@ type Closing struct {
 	Why   string `json:"why"`            // flag, called or late
 	Skip  bool   `json:"skip,omitempty"` // only one person is left, who may go straight to the end
 
-	Worth   Worth  `json:"worth"`
 	FirstID string `json:"firstId"` // who reached the flag, even if they have since left; empty if nobody did
-}
-
-// Worth is what there is still to earn before the end, in points. What a dream brings is in each player's score.
-type Worth struct {
-	Freedom    int `json:"freedom"`
-	Stamp      int `json:"stamp"`      // always 0: stamps are for the dream
-	Reputation int `json:"reputation"` // to begin with, on the day a player leaves The Grind
 }
 
 // Comeback is one from a real loss. Points are theirs once Back is true, and never before.
@@ -1297,7 +1318,7 @@ type Comeback struct {
 	ref string // the case
 }
 
-// Score is a player's points by where they come from. Some keep the names they had on the wire before the race, until the screens change.
+// Score is a player's points by where they come from.
 type Score struct {
 	PlayerID   string `json:"playerId"`
 	Name       string `json:"name"`
@@ -1305,13 +1326,15 @@ type Score struct {
 	Dream      int    `json:"dream"`
 	DreamWorth int    `json:"dreamWorth"` // what their dream brings, whether or not they have it yet
 	DreamTurn  int    `json:"dreamTurn,omitempty"`
-	Stamps     int    `json:"stamps"`     // always 0
 	Reputation int    `json:"reputation"` // points for a name, which a bad one takes away
 	Landmarks  int    `json:"lasting"`
 	Empire     int    `json:"kept,omitempty"` // for what their businesses, properties and hotels pay
 	Comebacks  int    `json:"comebacks,omitempty"`
 	Total      int    `json:"total"`
 	Style      string `json:"style,omitempty"`
+
+	Pays   int `json:"pays,omitempty"`   // what those pay each payday, for how far it is to the next rung
+	Coming int `json:"coming,omitempty"` // and what work that has been paid for will add. The final count takes it as done
 }
 
 // Placing is where somebody finished, and the source of points that did most for them, by its name in Score.
@@ -1319,6 +1342,17 @@ type Placing struct {
 	PlayerID string `json:"playerId"`
 	Place    int    `json:"place"` // shared by those that nothing tells apart
 	By       string `json:"by"`
+
+	Moments []Moment `json:"moments,omitempty"` // the best of their game, in the order they came
+}
+
+// Moment is something that happened to a player in front of everybody, worth telling once the game is over.
+type Moment struct {
+	Kind   string `json:"kind"` // out, dream, back, flag, climbed, court, deal, floated or payday
+	Round  int    `json:"round"`
+	Amount int    `json:"amount,omitempty"` // of money or, for back and climbed, of points
+	What   string `json:"what,omitempty"`   // the thing, the kind of loss or whoever lost the case
+	From   int    `json:"from,omitempty"`   // for climbed, the place they were in
 }
 
 // Result is how the game ended. It is kept apart, so that playing on cannot change it.

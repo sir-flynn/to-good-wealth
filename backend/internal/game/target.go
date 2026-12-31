@@ -14,8 +14,8 @@ const (
 	manyPlayers      = 5  // from here on, the last two in The Grind have second turns, and not only the last one
 )
 
-// course is where the flag stands for a table, and the round from which it walks towards everybody.
-type course struct{ flag, walks int }
+// course is where the flag stands for a table, the round from which it walks towards everybody, and how many rounds the middle game takes.
+type course struct{ flag, walks, rounds int }
 
 // courses are for 2, 3, 4, 5 and 6 players.
 //
@@ -23,23 +23,53 @@ type course struct{ flag, walks int }
 // chosen from games that no flag ended, 1,200 for each size of table but five, which lies between its neighbours. The walk begins where the
 // slowest twentieth of them were still going.
 var courses = map[string][maxPlayers - MinPlayers + 1]course{
-	raceShort:  {{65, 66}, {65, 58}, {65, 54}, {65, 52}, {65, 49}},
-	raceNormal: {{75, 78}, {75, 71}, {75, 66}, {75, 64}, {75, 61}},
-	raceLong:   {{85, 95}, {85, 85}, {85, 80}, {85, 77}, {85, 74}},
+	raceShort:  {{65, 66, 47}, {65, 58, 44}, {65, 54, 42}, {65, 52, 41}, {65, 49, 39}},
+	raceNormal: {{75, 78, 57}, {75, 71, 54}, {75, 66, 52}, {75, 64, 50}, {75, 61, 48}},
+	raceLong:   {{85, 95, 69}, {85, 85, 66}, {85, 80, 64}, {85, 77, 62}, {85, 74, 60}},
 }
+
+var lengths = []string{raceShort, raceNormal, raceLong}
 
 // slowerStart is how many rounds later the walk begins where nobody has the running start, since The Grind takes that much longer.
 var slowerStart = [maxPlayers - MinPlayers + 1]int{17, 13, 12, 11, 10}
 
+// longerGame is how many rounds the middle game takes besides, for the same reason. The ends were measured, and the rest lie between them.
+var longerGame = [maxPlayers - MinPlayers + 1]int{12, 11, 10, 8, 7}
+
+const (
+	secondsATurn = 35 // for a person. Nobody has timed it yet
+	botSeconds   = 8
+)
+
+// courseFor is what a length comes to for as many as are playing.
+func (g *Game) courseFor(length string) Course {
+	people, bots := 0, 0
+	for _, p := range g.state.Players {
+		if p.Bot {
+			bots++
+		} else {
+			people++
+		}
+	}
+	size := min(maxPlayers, max(MinPlayers, people+bots)) - MinPlayers
+	at := courses[length][size]
+	if !g.state.Race.HeadStart {
+		at.walks += slowerStart[size]
+		at.rounds += longerGame[size]
+	}
+	people = max(people, MinPlayers-bots) // whoever sits alone is waiting for somebody
+	return Course{Length: length, Flag: at.flag, Walks: at.walks, Rounds: at.rounds, Minutes: at.rounds * (people*secondsATurn + bots*botSeconds) / 60}
+}
+
 // plant puts the flag where it belongs for the length the table has chosen and how many are playing. It is fixed once the game starts.
 func (g *Game) plant() {
 	r := &g.state.Race
-	size := min(maxPlayers, max(MinPlayers, len(g.state.Players))) - MinPlayers
-	at := courses[r.Length][size]
-	if !r.HeadStart {
-		at.walks += slowerStart[size]
+	at := g.courseFor(r.Length)
+	r.Flag, r.Planted, r.Walks = at.Flag, at.Flag, at.Walks
+	r.Choices = make([]Course, 0, len(lengths))
+	for _, length := range lengths {
+		r.Choices = append(r.Choices, g.courseFor(length))
 	}
-	r.Flag, r.Planted, r.Walks = at.flag, at.flag, at.walks
 }
 
 // SetLength chooses how long the race is to be. Everybody has to say again that they are ready, since it is not what they said yes to.

@@ -19,7 +19,7 @@ func (g *Game) startClosing(why, firstID string) {
 		return
 	}
 	s.Call = nil
-	s.Closing = &Closing{Left: lapRounds, Total: lapRounds, Why: why, FirstID: firstID, Worth: Worth{Freedom: freedomPoints}}
+	s.Closing = &Closing{Left: lapRounds, Total: lapRounds, Why: why, FirstID: firstID}
 	g.tell(Happening{Kind: saysCountdown, PlayerID: firstID, Result: why, Amount: lapRounds})
 	switch why {
 	case closingFlag:

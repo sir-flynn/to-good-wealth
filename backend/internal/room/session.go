@@ -121,6 +121,16 @@ func (s *Session) SetReady(on bool) error {
 	return s.choose(func() error { return s.room.game.SetReady(s.playerID, on) })
 }
 
+// SetLength chooses how long the race is to be, for the host. Everybody else is asked again whether they are ready.
+func (s *Session) SetLength(length string) error {
+	return s.hostInLobby(func() error { return fromEngine(s.room.game.SetLength(s.playerID, length)) })
+}
+
+// SetHeadStart chooses whether everybody begins with two small things that already pay them.
+func (s *Session) SetHeadStart(on bool) error {
+	return s.hostInLobby(func() error { return fromEngine(s.room.game.SetHeadStart(s.playerID, on)) })
+}
+
 func (s *Session) AddBot() error { return s.hostInLobby(s.room.addBot) }
 
 // RemovePlayer takes a bot or another person out of the lobby.

@@ -154,7 +154,7 @@ func (g *Game) beginTurn(index int) { g.handOver(index, false, false) }
 // endTurn is what follows a turn: another for the same player, if they have two a round, or the next player's.
 func (g *Game) endTurn() {
 	at := g.indexOf(g.state.TurnID)
-	if !g.second && g.goesAgain(g.state.Players[at]) {
+	if !g.state.Race.Second && g.goesAgain(g.state.Players[at]) {
 		g.handOver(at, true, true)
 		return
 	}
@@ -169,6 +169,7 @@ func (g *Game) handOver(index int, begun, second bool) {
 	s.Card, s.Waiting, s.Passed = nil, []string{}, nil
 	if last := g.player(s.TurnID); last != nil {
 		last.seeBuyer(nil)
+		last.walkBack()
 	}
 	for {
 		newRound := index%len(s.Players) == 0 && s.TurnNo > 0 && !begun
@@ -180,6 +181,7 @@ func (g *Game) handOver(index int, begun, second bool) {
 			s.CallIn = max(0, s.CallIn-1)
 			s.Race.Round++
 			g.walkFlag()
+			g.noteStandings()
 			g.untie()
 			g.playOn()
 			g.turnWorld()
@@ -190,7 +192,7 @@ func (g *Game) handOver(index int, begun, second bool) {
 		p := s.Players[index%len(s.Players)]
 		s.TurnID = p.ID
 		s.TurnNo++
-		if g.second = second; second {
+		if s.Race.Second = second; second {
 			g.seconds++
 		} else {
 			g.dropCall(p.ID) // a second turn comes too soon for anybody to have answered

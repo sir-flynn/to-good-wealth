@@ -21,7 +21,7 @@ const (
 	brokeCovered    = 50  // percent of their outgoings that their things paid
 )
 
-// comebackPoints is what each is worth. Every one of them pays once: the second bankruptcy comes with the rules for it.
+// comebackPoints is what each is worth. Every one of them pays once. Somebody who goes broke a second time still has the first to come back from.
 var comebackPoints = map[string]int{lossBusiness: 5, lossCase: 5, lossBroke: 10}
 
 // noteLoss opens a comeback. While one is open, another loss of the same kind changes nothing about it.
@@ -84,6 +84,7 @@ func (g *Game) seeComebacks() {
 				continue
 			}
 			c.Back = true
+			p.remember(Moment{Kind: momentBack, Round: g.state.Race.Round, Amount: c.Points, What: c.Kind})
 			g.log(p.ID, fmt.Sprintf("%s has come back from %s: %d points.", p.Name, lossWords[c.Kind], c.Points))
 		}
 	}

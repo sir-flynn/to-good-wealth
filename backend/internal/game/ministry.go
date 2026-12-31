@@ -116,12 +116,7 @@ func (g *Game) firstLetter(p *Player) {
 	if p.Ring != ringInner || p.Ministry != nil || p.untaxedProfit() <= 0 {
 		return
 	}
-	facts := content().taxFacts
-	rate := facts.BasicRate.Value
-	if content().profession(p.Profession).Higher {
-		rate = facts.HigherRate.Value
-	}
-	p.Ministry = &Ministry{Free: facts.Allowance.Value, Rate: rate, DueIn: returnEvery}
+	p.Ministry = &Ministry{Free: content().taxFacts.Allowance.Value, Rate: taxRate(content().profession(p.Profession)), DueIn: returnEvery}
 	g.taxNews(p, content().tax.First, marks{})
 	p.post.last = g.turnsTaken()
 	g.tell(Happening{Kind: saysTaxLetter, PlayerID: p.ID, Result: letterReal})
