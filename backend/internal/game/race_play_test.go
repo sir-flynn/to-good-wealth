@@ -36,9 +36,9 @@ type kind struct {
 	move    func(*Game, *Player, Action) Action
 }
 
-// racer is what became of one player.
 var partNames = [...]string{"freedom", "dream", "kept", "lasting", "comebacks", "reputation", "quarters"}
 
+// racer is what became of one player.
 type racer struct {
 	id, job, by       string
 	seat, afterCaller int
@@ -205,7 +205,7 @@ func (w *raceWatch) before(p *Player) {
 	}
 	w.endTurn()
 	w.turn, w.dreamed, w.did, w.tempted = g.state.TurnNo, p.hasDream(), false, false
-	if g.state.Race.Second && p.Ring == ringInner {
+	if g.state.Race.Second && !g.hasRoundAlone(p) { // that one is not for being last in The Grind
 		w.by[p.ID].seconds++
 	}
 	if w.dreamed && !g.closing() {

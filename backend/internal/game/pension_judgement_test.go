@@ -48,10 +48,11 @@ func botWithPension(g *Game, me *Player, policy saver) Action {
 	return a
 }
 
-// Always paying in the most has to be a mistake, and choosing when to pay in has to do at least as well as the rest. Two sets of 1,500 games
-// can differ by half a turn on what always paying the most costs, so there are more of them. Over these 8,000 judgement beat never
-// bothering by 0.7 of a turn and always paying the most by 2.1.
-func TestJudgementPaysInAPension(t *testing.T) {
+// Paying in what the employer matches, as a bot does, has to beat never bothering, and always paying in the most has to be a mistake. There is
+// no more to judge: a bot that waited for a better moment lost half a turn. Two sets of 1,500 games can differ by half a turn on what always
+// paying the most costs, so there are more of them. Over these 8,000 the match won 0.7 of a turn sooner than nothing and 2.1 sooner than the
+// most. That last margin is a thin one: if it goes, look at what pensions pay before anything here.
+func TestTheEmployersMatchPays(t *testing.T) {
 	manyGames(t)
 	const games = 8_000
 	plans := []struct {
@@ -60,9 +61,8 @@ func TestJudgementPaysInAPension(t *testing.T) {
 		turns float64
 	}{
 		{name: "nothing", rate: func(*Player) int { return 0 }},
-		{name: "always the match", rate: func(*Player) int { return pensionMatched }},
+		{name: "the match", rate: botPensionRate},
 		{name: "always the most", rate: func(*Player) int { return pensionMaxRate }},
-		{name: "judgement", rate: botPensionRate},
 	}
 	t.Run("plans", func(t *testing.T) { // the group waits for all of them
 		for i := range plans {
@@ -81,8 +81,8 @@ func TestJudgementPaysInAPension(t *testing.T) {
 			})
 		}
 	})
-	nothing, match, most, judged := plans[0].turns, plans[1].turns, plans[2].turns, plans[3].turns
-	if judged > nothing+0.5 || judged > match+0.5 || judged > most-2 {
-		t.Errorf("judgement took %.2f turns, nothing %.2f, the match %.2f, the most %.2f", judged, nothing, match, most)
+	nothing, match, most := plans[0].turns, plans[1].turns, plans[2].turns
+	if match >= nothing || match > most-2 {
+		t.Errorf("the match took %.2f turns, nothing %.2f, the most %.2f", match, nothing, most)
 	}
 }
