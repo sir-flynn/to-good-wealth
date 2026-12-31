@@ -12,7 +12,7 @@ export interface Told {
   grade: 'setting' | 'plot'
   /** What stands there where the map has nothing to stand for it, or where somebody lives. */
   ours?: OursKind
-  /** Somebody's private home has given the idea. Nothing but the ground is shown, and one building we made up. */
+  /** Somebody's private home has given the idea. Nothing but the ground is shown, and one building we made up. world/sites.json marks the same places for the baker. */
   home?: true
   /** The style its own building is finished in. */
   style?: 'carved' | 'tiers' | 'spire'
@@ -74,7 +74,7 @@ export const TOLD: Readonly<Record<string, Told>> = {
 
 const APART = 'Not connected with or approved by this place.'
 export const toldOf = ({ grade, home: lived, where }: Told) => {
-  if (lived) return `An invented house in this part of the country. Only the lie of the land is real.`
+  if (lived) return `An invented house in this part of the country. Only the land and its picture from the air are real.`
   if (grade === 'plot') return `Our own idea of it, on real ground: ${where}. ${APART}`
   return `The real place; the buildings are ours. ${APART}`
 }

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import world from '../../../../world/sites.json'
 import dreams from '../../../../../backend/internal/game/content/dreams.json'
 import { DETAILS, type DetailName } from '../detail'
 import { groundOf, readSurvey } from '../kit/land/survey'
@@ -66,6 +67,10 @@ describe('every place', () => {
     for (const [id, { name }] of Object.entries(TOLD)) if (board.has(id)) expect(name).toBe(board.get(id))
   })
 
+  it('says that the ground of a private home and its picture from the air are real, and the house is not', () => {
+    for (const id of Object.keys(TOLD).filter((each) => TOLD[each].home)) expect(introduce(id)!.told).toMatch(/invented house.*the land and its picture from the air are real/)
+  })
+
   it('says how true it is', () => {
     for (const id of Object.keys(TOLD)) expect(introduce(id)!.told).toMatch(TOLD[id].home ? /invented/ : /Not connected with or approved by this place\.$/)
     expect(introduce('toString')).toBeUndefined()
@@ -74,7 +79,7 @@ describe('every place', () => {
 
 describe('where somebody lives', () => {
   const homes = Object.keys(TOLD).filter((id) => TOLD[id].home)
-  it('has three such places', () => expect(homes).toHaveLength(3))
+  it('is marked so here and for the baker alike', () => expect(homes.toSorted()).toEqual(world.sites.filter((site) => 'home' in site && site.home).map(({ id }) => id).toSorted()))
   it.each(homes)('shows the ground and one house of ours, whatever is in the pack: %s', (id) => {
     const model = build(id, LARGEST)
     expect(model.parts.map(({ name }) => name.split(' ')[0]).filter((name) => !['ground', 'own', 'lamp', 'lantern'].includes(name))).toEqual([])
