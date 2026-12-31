@@ -13,6 +13,8 @@ export type Celebration = { mine: boolean } & (
   | { kind: 'escape'; from: Spot; colour: string }
   /** Flashbulbs for somebody suddenly famous, or still famous after all. */
   | { kind: 'flashes'; spot: Spot }
+  /** Somebody gives in The Good Life, and says a few words: more of them for a larger gift. */
+  | { kind: 'speech'; spot: Spot; colour: string; phrases: number }
   /** Somebody has changed the rules for the whole table. */
   | { kind: 'legacy' }
   | { kind: 'dream'; dreamId: DreamId }

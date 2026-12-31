@@ -1588,5 +1588,23 @@
   "secs": 1,
   "takes": 1,
   "prompt": "Palm fronds shaken briefly, dry rustle"
+ },
+ {
+  "id": "speech",
+  "name": "A speech",
+  "when": "Each phrase of a speech, when somebody gives in The Good Life",
+  "type": "sfx",
+  "secs": 0.8,
+  "takes": 4,
+  "prompt": "Not generated: made by audio/speech.py. A muted horn that talks without words"
+ },
+ {
+  "id": "speech-close",
+  "name": "The end of a speech",
+  "when": "The last phrase of it",
+  "type": "sfx",
+  "secs": 1.3,
+  "takes": 1,
+  "prompt": "Not generated: made by audio/speech.py. The same horn, rising to a close"
  }
 ]

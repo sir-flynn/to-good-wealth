@@ -1,5 +1,6 @@
 import { hasDream } from '../../../net/hasDream'
 import { find, hasWon, isOver, type Change } from '../../../audio/director/cue'
+import { speechIn } from '../../../audio/director/speech'
 import { ring, type Travel, travelOf } from '../../../audio/director/travel'
 import type { GameState, Player } from '../../../net/protocol'
 import type { Spot } from '../../spaces'
@@ -38,7 +39,8 @@ export function occasionsIn(change: Change): Occasions {
 }
 
 /** One player's, the greatest first. Times are from the arrival of the piece. */
-function forPlayer({ before, after, myId }: Change, was: Player, now: Player, travel: Travel | null): Occasion[] {
+function forPlayer(change: Change, was: Player, now: Player, travel: Travel | null): Occasion[] {
+  const { before, after, myId } = change
   const mine = now.id === myId
   if (now.ring === 'outer' && was.ring === 'inner') return [{ celebration: { kind: 'escape', from: spotOf(was), colour: now.colour, mine }, at: 0 }]
   if (hasDream(now) && !hasDream(was)) return [{ celebration: { kind: 'dream', dreamId: now.dreamId, mine }, at: 0 }]
@@ -46,6 +48,7 @@ function forPlayer({ before, after, myId }: Change, was: Player, now: Player, tr
   if (hadTrouble(before, after, was, now)) return [{ celebration: { kind: 'setback', spot: spotOf(now), mine }, at: TOGETHER }]
   const bought = purchase(before, after, now)
   const stamped = now.stamps.length > was.stamps.length && bought !== 'bell'
+  const speech = speechIn(change)
   const famous = Boolean(now.craze && now.craze.minutes > (was.craze?.minutes ?? 0))
   return [
     ...paydays(after, now, travel).map((spot, i): Occasion => ({ celebration: { kind: 'payday', spot, mine }, at: i * TOGETHER })),
@@ -53,6 +56,7 @@ function forPlayer({ before, after, myId }: Change, was: Player, now: Player, tr
     ...(bought === 'bell' ? [{ celebration: { kind: 'bell', spot: spotOf(now), mine }, at: 0 } satisfies Occasion] : []),
     ...(bought === 'deal' ? [{ celebration: { kind: 'deal', spot: spotOf(now), colour: now.colour, marked: after.card?.kind === 'venture', mine }, at: 0 } satisfies Occasion] : []),
     ...(stamped ? [{ celebration: { kind: 'stamp', spot: spotOf(now), mine }, at: mine ? STAMP_LANDS.mine : STAMP_LANDS.theirs } satisfies Occasion] : []),
+    ...(speech?.giver.id === now.id ? [{ celebration: { kind: 'speech', spot: spotOf(now), colour: now.colour, phrases: speech.phrases, mine }, at: speech.begins } satisfies Occasion] : []),
   ]
 }
 
