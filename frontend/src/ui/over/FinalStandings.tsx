@@ -21,7 +21,7 @@ export function FinalStandings({ state, myId }: { state: GameState; myId: string
               <summary>
                 <span className={styles.place}>{place}</span>
                 <Swatch colour={colour ?? 'var(--mauve)'} />
-                <strong>{score.name}{playerId === myId && ' (you)'}{bot && ' (bot)'}</strong>
+                <strong>{score.name}{playerId === myId && ' (you)'}{bot && <> <span className={text.whole}>(bot)</span></>}</strong>
                 <span className={text.figure}>{score.total}</span>
                 <Icon name="down" size={16} weight={10} />
               </summary>

@@ -5,6 +5,10 @@
   overflow-wrap: anywhere;
 }
 
+.name > span {
+  min-width: 0;
+}
+
 .confetti {
   position: absolute;
   inset: 0;

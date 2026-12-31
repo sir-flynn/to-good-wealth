@@ -18,31 +18,39 @@
   background: var(--lamplight);
 }
 
+.mine .words {
+  display: block;
+  flex: none;
+  white-space: nowrap;
+}
+
+.mine .whose {
+  flex: none;
+}
+
 .button:focus-visible {
   outline-color: var(--dusk);
   outline-offset: -4px;
 }
 
-.whose,
-.words {
+.whose {
   display: flex;
   min-width: 0;
-}
-
-.whose {
   align-items: center;
   gap: 8px;
 }
 
-/* A long name gives way before the words that say it is a turn. */
+/* A long name takes two lines. */
 .words {
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.name {
+  display: -webkit-box;
+  min-width: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: left;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .passing {

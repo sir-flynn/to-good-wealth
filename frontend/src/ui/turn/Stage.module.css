@@ -15,6 +15,12 @@
   font-weight: 600;
 }
 
+/* What is beside the title keeps its width. */
+.header > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
 .icon {
   color: var(--lamplight);
 }
