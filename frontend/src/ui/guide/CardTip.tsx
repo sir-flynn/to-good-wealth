@@ -19,16 +19,15 @@ export function CardTip({ card, state, me, moves }: Props) {
   const { accept, decline } = offerCopy(card, me, state)
   return (
     <Tip>
-      {dealing && (
-        <p>
-          “{accept}” takes the deal{gap ? ', once you have the money' : ''}. “{decline}” is fine too: there will be others.
-          {card.offers?.length ? ' “Make an offer” lets you name a lower price.' : ''}
-        </p>
-      )}
       {lending && gap && (
         <p>
-          You are {money(gap.short)} short. The button “Borrow {money(gap.borrow)}” lends you the rest. That
-          costs {money(shareLoan(me, gap.borrow).monthly)} every month until you pay the loan back.
+          “Borrow {money(gap.borrow)}” lends you the rest. It costs {money(shareLoan(me, gap.borrow).monthly)} every month until you pay the loan back.
+        </p>
+      )}
+      {dealing && (
+        <p>
+          “{accept}” takes the deal{gap ? ', once you have the money' : ''}. “{decline}” is fine: there will be others.
+          {card.offers?.length ? ' “Make an offer” asks for a lower price.' : ''}
         </p>
       )}
     </Tip>

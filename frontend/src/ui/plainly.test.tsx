@@ -7,7 +7,9 @@ import { HaggleOffer } from './haggling/HaggleOffer'
 import { InvestorReports } from './investor/InvestorReports'
 import { missedNews } from './logic/away'
 import { card, dream, player, stamps, state } from './logic/testState'
+import { GoodLifeProgress } from './money/GoodLifeProgress'
 import { Headlines } from './money/Headlines'
+import { MoneyButton } from './money/MoneyButton'
 import { PricedAnswers } from './relying/PricedAnswers'
 import { EscapeNote } from './turn/EscapeNote'
 
@@ -76,4 +78,16 @@ it('tells somebody who was away what moved their cash', () => {
   expect(missedNews(away, reasons)).toContain('Your cash went from £5,000 to £1,700. Mostly that was The boiler (-£4,200) and Payday (+£900).')
   expect(missedNews({ ...away, after: 5900 }, reasons.slice(1))).toContain('Your cash went from £5,000 to £5,900. That was Payday (+£900).')
   expect(missedNews({ ...away, after: 5000 }, reasons)).toContain('Your cash has not changed.')
+})
+
+it('always says how far the dream is in The Good Life, and that it is bought there', () => {
+  const at = (patch = {}) => {
+    const me = player({ ring: 'outer', pos: 0, ...patch })
+    const table = state([me], { phase: 'roll' })
+    return [<GoodLifeProgress state={table} me={me} />, <Headlines state={table} me={me} onShowDream={() => {}} />, <MoneyButton state={table} me={me} open={() => {}} />].map(words)
+  }
+  for (const page of at()) expect(page).toMatch(/4 spaces ahead/i)
+  for (const page of at().slice(0, 2)) expect(page).toContain('You buy it there.')
+  for (const page of at({ reserved: 700_000 }).slice(0, 2)) expect(page).toContain('You have reserved it')
+  for (const page of [at({ ring: 'inner' })[2], at({ dreamTurn: 3 })[2]]) expect(page).not.toContain('spaces ahead')
 })

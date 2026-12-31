@@ -3,6 +3,7 @@ import type { GameState } from '../../net/protocol'
 import { useBoard } from '../../scene/store'
 import { IconButton } from '../common/IconButton'
 import { Opening } from '../opening/Opening'
+import { toMove } from '../turn/movePanel'
 import styles from './BoardHint.module.css'
 import { noteTold } from './tips'
 import { useTip } from './useTip'
@@ -19,12 +20,16 @@ export function BoardHint({ state }: { state: GameState }) {
   const drawn = useBoard((board) => board.picture === 'drawn')
   const reading = useContext(Opening)?.read === false && state.turnNo <= state.players.length
   const show = useTip('board', drawn && !reading && state.turnNo <= state.players.length * EARLY, state, 'game')
-  useEffect(() => { if (turned) noteTold('board', true) }, [turned])
+  useEffect(() => { if (turned > 0) noteTold('board', true) }, [turned])
   if (!show) return null
+  const close = () => {
+    toMove()
+    noteTold('board', true)
+  }
   return (
     <p className={styles.hint}>
       <span>{byHand() ? LOOK_AROUND.hand : LOOK_AROUND.mouse}</span>
-      <IconButton icon="close" label="Close the tip" onClick={() => noteTold('board', true)} />
+      <IconButton icon="close" label="Close the tip" onClick={close} />
     </p>
   )
 }

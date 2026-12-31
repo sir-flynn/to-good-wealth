@@ -49,7 +49,8 @@ preview, one tap to choose, a "Pick one for me" button, and the last piece, colo
 Two real layouts, not one squeezed. **Laptop:** board fills the window, players along the top, card and finances at the right. **Phone, portrait:** board on top,
 a compact status bar, the card as a bottom sheet within thumb reach, finances and players behind buttons. **Phone, landscape:** board left, narrow action column right.
 Tablets take whichever fits. The balance sheet is a wide sheet that hangs from the top, with what belongs together side by side and the rest behind tabs. If the game starts waiting for somebody who has a sheet open,
-a lamplight bar on that sheet says so, without moving anything they are doing. Touch targets at least 44 px, safe-area insets respected, one finger orbits, two fingers zoom.
+a lamplight bar on that sheet says so, without moving anything they are doing. Whoever has the turn has a filled chip, lamplight for your own and pale for anybody else's, always with a mark and the words.
+Somebody new gets a tip where they need it, each once on a device (`ui/guide`). A tip never covers or holds up a move, and can be turned off where it stands or in Settings. Touch targets at least 44 px, safe-area insets respected, one finger orbits, two fingers zoom.
 
 ## Graphics quality
 Auto (default), Low, Medium, High, Ultra. Auto starts from the device and steps down or up on measured frame time. Low must run on a five-year-old laptop or phone. Ultra draws more pixels than the screen has, up to about seven million, and brings them down to size; Auto climbs to it only on graphics cards known to manage it.

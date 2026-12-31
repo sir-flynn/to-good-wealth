@@ -138,7 +138,7 @@ export function CameraRig({ screen }: { screen: Screen }) {
         Object.assign(hand.current, { holding: true, taken: true, homing: false })
       }}
       onEnd={() => {
-        if (screen === 'game' && !shot && grasped.distanceTo(camera.position) > MOVED) useBoard.setState({ turned: true }) // a tap on a space moves nothing
+        if (screen === 'game' && !shot && grasped.distanceTo(camera.position) > MOVED) useBoard.setState(s => ({ turned: s.turned + 1 })) // a tap on a space moves nothing
         Object.assign(hand.current, { holding: false, releasedAt: performance.now() })
       }}
     />

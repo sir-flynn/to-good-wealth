@@ -8,7 +8,7 @@ import type { OpenPanel } from '../panels'
 import { useLayout } from '../useLayout'
 import { isDeciding } from '../logic/cardMoves'
 import { dreamAhead, dreamReady } from '../logic/dreamRoute'
-import { barOf, dreamOf } from '../logic/progress'
+import { barOf } from '../logic/progress'
 import { runwayNow, runwayOf } from '../logic/runway'
 import { CashNote } from './CashNote'
 import styles from './MoneyButton.module.css'
@@ -20,7 +20,7 @@ export function MoneyButton({ state, me, open }: Props) {
   const roomForDigits = useLayout() === 'landscape' ? 100_000 : 1_000_000
   const progress = barOf(state, me)
   const runway = runwayOf(me)
-  const dream = me.ring === 'outer' && !hasDream(me) && !dreamReady(state, me) && dreamOf(state, me) // once they can buy it, a line of its own says so
+  const dream = me.ring === 'outer' && !hasDream(me) && !dreamReady(state, me) // once they can buy it, a line of its own says so
   return (
     <button
       type="button"
@@ -41,7 +41,7 @@ export function MoneyButton({ state, me, open }: Props) {
           <ProgressBar value={progress.value} label="Progress" />
         </span>
       )}
-      {dream && <span className={styles.dream}>{dream.name}, {dreamAhead(state, me)}</span>}
+      {dream && <span className={styles.dream}>Dream {dreamAhead(state, me)}</span>}
       {runway ? <span className={styles.runway}>{runwayNow(runway, isDeciding(state, me))}</span> : !hasDream(me) && <CashNote me={me} />}
     </button>
   )

@@ -20,7 +20,7 @@ export function dreamAhead(state: GameState, me: Player): string {
 }
 
 /** How a dream is bought, for beside its name while that is still to come. */
-export const BOUGHT_AT = 'You buy it at its own space.'
+export const BOUGHT_AT = 'You buy it there.'
 export const HOW_BOUGHT = 'Land on its space, or reach it with the money and the stamps: then you stop there even if you would roll past. If you land there too early, a tenth of the price reserves it, and you can buy it at the start of any later turn, wherever you are.'
 
 /** The same for somebody who has reserved it, or could buy it now. */
