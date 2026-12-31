@@ -84,6 +84,25 @@ jobs:
       - run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
         working-directory: backend
 
+  # The same for what comes from npm. It only reads the lists of packages, so nothing is installed.
+  packages:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false # what is wrong with one list says nothing about the other
+      matrix:
+        folder: [frontend, frontend/tools/world/bake]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: frontend
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm audit --audit-level=high
+        working-directory: ${{ matrix.folder }}
+
   frontend:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-24.04
@@ -95,6 +114,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0 # the guard of the maps looks at every commit
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
@@ -104,7 +124,11 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund # so that the tests bake a whole invented place too
         working-directory: frontend/tools/world/bake
       - run: npm test
-      - run: npm run world:guard # maps of real places have licences of their own, and never go into git
+      # Maps of real places have licences of their own, and never go into git, nor into any commit that is not on main yet: what is taken out
+      # again can still be fetched. On main itself those are the commits that have just come.
+      - run: npm run world:guard -- --since "$SINCE"
+        env:
+          SINCE: ${{ github.event_name == 'push' && github.event.before || 'origin/main' }}
       - run: npm run build -- --manifest # checks the types first
       - run: npm run budget # the board stays as quick to fetch as it was, and the world comes by itself
 
@@ -137,6 +161,8 @@ jobs:
       - run: npm run world:journeys # a journey begins by itself, comes home whole, and gives way to the table
         if: ${{ !cancelled() }}
       - run: npm run towns:engines # every browser works out the same towns
+        if: ${{ !cancelled() }}
+      - run: npm run towns:table # both towns of a table of two are there, which the game itself would go on without
         if: ${{ !cancelled() }}
 
   # The whole journey in a real browser, a game against a bot on a laptop and a phone held both ways, and one between two people on phones, by touch alone.

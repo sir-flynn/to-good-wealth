@@ -37,7 +37,7 @@ type conn struct {
 
 	ctx      context.Context // ends with the connection
 	cancel   context.CancelFunc
-	queue    chan outgoing
+	outbox   *outbox
 	stopOnce sync.Once
 	stopped  chan closing
 }
@@ -47,24 +47,20 @@ func newConn(s *Server, ws *websocket.Conn, from address.Origin) *conn {
 	return &conn{
 		ctx: ctx, cancel: cancel,
 		server: s, ws: ws, from: from,
-		queue:   make(chan outgoing, s.limits.SendQueue),
+		outbox:  newOutbox(),
 		stopped: make(chan closing, 1),
 	}
 }
 
-// outgoing is a message in the queue. The body of a state is the same bytes in every queue at the table, so that slow clients share one copy,
-// and it is joined to the part that is only for this one as it is written.
-type outgoing struct{ body, mine []byte }
-
 func (c *conn) Send(message []byte) { c.enqueue(outgoing{body: message}) }
 
-func (c *conn) SendState(shared, mine []byte) { c.enqueue(outgoing{shared, mine}) }
+func (c *conn) SendState(shared, mine []byte) {
+	c.enqueue(outgoing{body: shared, mine: mine, isState: true})
+}
 
 // enqueue takes a message for later. A client that has fallen too far behind is cut off at once, and may rejoin.
 func (c *conn) enqueue(message outgoing) {
-	select {
-	case c.queue <- message:
-	default:
+	if !c.outbox.put(message, c.server.limits.SendQueue) {
 		c.cancel()
 	}
 }
@@ -158,7 +154,11 @@ func (c *conn) write() {
 		case end := <-c.stopped:
 			_ = c.ws.Close(end.status, end.reason)
 			return
-		case message := <-c.queue:
+		case <-c.outbox.ready:
+			message, waited := c.outbox.take()
+			if !waited {
+				continue
+			}
 			timeout, cancel := context.WithTimeout(c.ctx, c.server.limits.WriteTimeout)
 			err := c.ws.Write(timeout, websocket.MessageText, room.WithMine(message.body, message.mine))
 			cancel()

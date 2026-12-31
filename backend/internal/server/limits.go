@@ -16,7 +16,7 @@ type Limits struct {
 	LettersBurst  float64 // times a player asks to read their letters again: each is up to 40 of them
 	LettersPerS   float64
 	MaxStrikes    int // over-rate messages forgiven before the connection is closed
-	SendQueue     int // messages a slow client may fall behind by
+	SendQueue     int // messages a slow client may fall behind by, besides the newest state
 	WriteTimeout  time.Duration
 	PingEvery     time.Duration
 	PongTimeout   time.Duration

@@ -3,6 +3,7 @@ package server
 import (
 	"encoding/json"
 	"fmt"
+	"slices"
 	"testing"
 
 	"github.com/sir-flynn/to-good-wealth/backend/internal/address"
@@ -20,12 +21,51 @@ func TestAQueueSharesTheStateWithTheRestOfTheTable(t *testing.T) {
 	for i, c := range []*conn{a, b} {
 		c.SendState(shared, fmt.Appendf(nil, `{"letters":%d}`, i+1))
 	}
-	first, second := <-a.queue, <-b.queue
+	first, _ := a.outbox.take()
+	second, _ := b.outbox.take()
 	if &first.body[0] != &shared[0] || &second.body[0] != &shared[0] {
 		t.Error("a queue has a copy of its own")
 	}
 	var got struct{ Mine struct{ Letters int } }
 	if err := json.Unmarshal(room.WithMine(second.body, second.mine), &got); err != nil || got.Mine.Letters != 2 {
 		t.Errorf("got %+v, %v", got, err)
+	}
+}
+
+// Whoever stops reading would have the server keep state after state, of up to 82 KB each, though the last of them says it all.
+func TestOnlyTheNewestStateWaits(t *testing.T) {
+	limits := DefaultLimits()
+	limits.SendQueue = 3
+	s, err := New(Config{}, limits, room.NewManager(room.DefaultTimings(), 1))
+	if err != nil {
+		t.Fatal(err)
+	}
+	c := newConn(s, nil, address.Origin{})
+	c.Send([]byte("joined"))
+	for i := range 100 {
+		c.SendState(fmt.Appendf(nil, "state %d", i), fmt.Appendf(nil, "mine %d", i))
+		if i == 40 {
+			c.Send([]byte("letters"))
+		}
+	}
+	c.Send([]byte("error"))
+	if c.ctx.Err() != nil {
+		t.Fatal("cut off for states alone")
+	}
+	c.Send([]byte("one too many"))
+	if c.ctx.Err() == nil {
+		t.Error("still there with more waiting than it may have")
+	}
+	var got []string
+	for {
+		<-c.outbox.ready
+		message, _ := c.outbox.take()
+		got = append(got, string(message.body)+string(message.mine))
+		if len(c.outbox.ready) == 0 {
+			break
+		}
+	}
+	if want := []string{"joined", "letters", "state 99mine 99", "error"}; !slices.Equal(got, want) {
+		t.Errorf("got %q, want %q", got, want)
 	}
 }
