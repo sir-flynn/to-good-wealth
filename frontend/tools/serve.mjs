@@ -48,11 +48,21 @@ export async function startServer({ page, work, tags = '' }) {
   execFileSync('go', ['build', '-tags', tags, '-o', program, './cmd/server'], { cwd: backend, stdio: 'inherit' })
   const server = spawn(program, { env: { ...process.env, LISTEN_HOST: '127.0.0.1', PORT: port, STATIC_DIR: page }, stdio: 'ignore' })
   const url = `http://localhost:${port}/`
-  await until(() => fetch(`${url}healthz`).then((r) => r.ok, () => false), 'the server')
+  const running = () => server.exitCode === null && server.signalCode === null
   /** Windows keeps hold of a program until it has really ended. */
   const stop = async () => {
+    if (!running()) return
     const ended = once(server, 'exit')
     if (server.kill()) await ended
+  }
+  try {
+    await until(() => {
+      if (!running()) throw new Error('The server ended as it started')
+      return fetch(`${url}healthz`).then((r) => r.ok, () => false)
+    }, 'the server')
+  } catch (error) {
+    await stop() // whoever asked for it was never given the means
+    throw error
   }
   return { url, stop }
 }
