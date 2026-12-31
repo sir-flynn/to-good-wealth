@@ -16,6 +16,8 @@
   overflow-wrap: anywhere;
 }
 
+/* Side by side where each fits on one line, and otherwise one above the other. */
 .asked button {
-  flex: 1;
+  flex: 1 0 auto;
+  padding-inline: 12px;
 }
