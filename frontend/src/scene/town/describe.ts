@@ -70,7 +70,8 @@ function describeBuilding(seed: number, holding: PublicHolding): Building {
 }
 
 /**
- * The whole of a player's town, from the game's seed, the kind of town they were dealt and what everybody can see that they own. It
+ * The whole of a player's town, from a number the server draws for the towns alone, the kind of town they were dealt and what everybody
+ * can see that they own. That number goes to every browser, so it must never be the one the dice are thrown with, nor come from it. This
  * looks at no clock, no earlier town and nobody's screen, so every browser describes the same one, and somebody who joins late sees
  * what the others do. A change is the difference between two of these.
  */

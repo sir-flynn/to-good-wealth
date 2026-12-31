@@ -1,0 +1,3 @@
+#!/bin/sh
+# Stops a push while map or survey data is in git, for this repository is public. Turned on once in each clone: git config core.hooksPath .githooks
+exec node "$(git rev-parse --show-toplevel)/frontend/tools/world/guard.mjs"

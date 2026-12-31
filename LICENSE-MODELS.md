@@ -6,7 +6,7 @@ This covers the sculptures and the tools that build them:
 
 - `frontend/src/models/`: the dreams, the house, the map markers, and the shapes, plants, people and materials they are made of
 - `frontend/src/pieces/models/`, `frontend/src/pieces/kit/` and `frontend/src/pieces/sculpt.ts`: the playing pieces
-- `frontend/src/world/places/`: the places at the end of a flight, and the walls, plants and people they are made of. Their ground and the trees and houses round them come from maps, which have terms of their own
+- `frontend/src/world/places/`: the places at the end of a flight, and the walls, plants and people they are made of. Their ground and the trees and houses round them come from maps, which have terms of their own. The plan of Gleneagles, the heights of its roofs and where its chimneys stand were measured from a public survey, whose owner asks for these words wherever they are used: "Contains Scottish Public Sector LiDAR data, Crown copyright, licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/)."
 
 It does not cover the rest of the game's [code](LICENSE.md), its [name, artwork, words and sound](LICENSE-ASSETS.md), or the [maps of real places](LICENSE-MAPS.md). Some models are inspired by real buildings, cars and boats. This licence can only give you our work, not any rights that belong to the people behind those.
 

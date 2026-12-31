@@ -1,4 +1,5 @@
 import { type Mesh, type Object3D, type Camera, InstancedMesh, type Material, PerspectiveCamera, Scene, type WebGLRenderer } from 'three'
+import there from 'virtual:world-there'
 import { LikeScreen } from '../../scene/stage/likeScreen'
 import { breathe as nextPicture } from '../maps/breathe'
 import type { MapEntry } from '../maps/catalogue'
@@ -29,7 +30,11 @@ const WOODS_S = 0.7
 const BYTES_AT_ONCE = 1_000_000
 
 /** The places that have been built, by the id of their site. */
-const places: Record<string, About> = { 'the-gleneagles-hotel': gleneagles }
+const places: Record<string, About & { /** Another place whose building stands here. */ like?: string }> = {
+  'the-gleneagles-hotel': gleneagles,
+  // so that a page built with the invented maps has somewhere to fly to, and all of the way can be tried where there are no real ones
+  ...(there.trial && { 'invented-house': { ...gleneagles, name: 'An invented island', where: 'In the middle of the sea', told: 'Made for testing. There is no such place.', like: 'the-gleneagles-hotel' } }),
+}
 export const builtPlaces = Object.keys(places)
 /** What a player is told of a place before going there. */
 export const aboutPlace = (id: string) => places[id] as Pick<About, 'name' | 'where' | 'told'> | undefined
@@ -120,7 +125,7 @@ export async function createPlace(gl: WebGLRenderer, { id, site, entries, maps, 
     const paintings: Partial<Record<'near' | 'far', Painting>> = {}
     try {
       await hanger.prepare()
-      for await (const piece of piecesOf(id, site, detail, signal)) {
+      for await (const piece of piecesOf(about.like ?? id, site, detail, signal)) {
         await rest()
         if (piece.kind === 'model') model = piece.model
         else if (piece.kind === 'leaves') leaves = keep(leafTexture(piece.sheet))

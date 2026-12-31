@@ -4,8 +4,9 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { build } from 'vite'
-import { readLock } from './check.mjs'
-import { place } from './fixtures.mjs'
+import { hashOf, readLock } from './check.mjs'
+import { mapFile, place } from './fixtures.mjs'
+import { named } from './pack.mjs'
 import { listWorld, world } from './plugin.mjs'
 
 const CATALOGUE = fileURLToPath(new URL('../../src/world/maps/catalogue.ts', import.meta.url))
@@ -53,12 +54,23 @@ it('has an empty list and serves nothing when there are no maps', async () => {
 
 it('tells the board only whether there is a map of the whole world', async () => {
   const there = async (folder) => (await world({ folder }).load('\0virtual:world-there')).replace('export default ', '')
-  expect(JSON.parse(await there(maps))).toEqual({ fine: false, light: false })
+  expect(JSON.parse(await there(maps))).toEqual({ fine: false, light: false, trial: false })
   put(place())
   const { maps: listed } = listWorld(maps, readLock())
   const whole = (detail) => listed.some((map) => map.level === 0 && map.detail === detail)
   expect(whole('fine') || whole('light')).toBe(true)
-  expect(JSON.parse(await there(maps))).toEqual({ fine: whole('fine'), light: whole('light') })
+  expect(JSON.parse(await there(maps))).toEqual({ fine: whole('fine'), light: whole('light'), trial: true }) // all of it is invented
+})
+
+it('will not build with a real map that is not on the list, such as one left from an old bake', () => {
+  const [old] = [mapFile({ sources: ['openstreetmap'] })].map(named)
+  put([old])
+  expect(() => listWorld(maps, readLock())).toThrow('is not on the list')
+  const lock = readLock()
+  const listed = { name: old.name, sha256: hashOf(old.bytes), sources: ['openstreetmap'] }
+  expect(listWorld(maps, { ...lock, archives: [{ files: [listed] }] }).maps).toHaveLength(1)
+  expect(() => listWorld(maps, { ...lock, archives: [{ files: [{ ...listed, sha256: hashOf('another') }] }] })).toThrow('not the file that was listed')
+  expect(() => listWorld(maps, { ...lock, archives: [{ files: [{ ...listed, sources: ['invented'] }] }] })).toThrow('other sources')
 })
 
 it('will not build with a map that has been changed', async () => {
@@ -70,5 +82,5 @@ it('will not build with a map that has been changed', async () => {
 
 it('will not list a map whose source nobody has described', () => {
   put(place())
-  expect(() => listWorld(maps, { sources: {} })).toThrow('does not describe')
+  expect(() => listWorld(maps, { sources: {}, archives: [] })).toThrow('does not describe')
 })

@@ -30,3 +30,8 @@ audio/final/
 
 # Names that must not appear on the board or in the repository
 private-places.txt
+
+# Archives of the world's maps, and surveys
+world-*.tar
+*.laz
+*.las
