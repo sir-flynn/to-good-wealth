@@ -1,25 +1,11 @@
-// Lets tools/towns/look.mjs go close to a town in the running page, and time what the towns cost it.
+// Lets tools/towns/look.mjs go close to a town in the running page.
 import { _roots } from '@react-three/fiber'
 import { MathUtils, type PerspectiveCamera } from 'three'
 import { loan } from '../../../src/scene/camera/loan'
 import { boardTowns } from '../../../src/scene/town/handle'
-import { Keeper } from '../../../src/scene/town/Keeper'
 import { useGame } from '../../../src/net/store'
 
 declare global { interface Window { peek: typeof peek } }
-
-const longest = { want: 0, tick: 0 }
-for (const what of ['want', 'tick'] as const) {
-  const usual = Keeper.prototype[what] as (...of: unknown[]) => unknown
-  Object.assign(Keeper.prototype, {
-    [what](this: Keeper, ...of: unknown[]) {
-      const start = performance.now()
-      const said = usual.apply(this, of)
-      longest[what] = Math.max(longest[what], performance.now() - start)
-      return said
-    },
-  })
-}
 
 const camera = () => [..._roots.values()][0].store.getState().camera as PerspectiveCamera
 
@@ -42,6 +28,6 @@ const peek = {
     loan.lent = false
     for (const id of peek.towns()) for (let plot = 0; plot < 12; plot++) boardTowns.raise(id, plot, 1)
   },
-  busy: () => longest,
+  isNear: (id: string) => boardTowns.shown(id)?.near ?? false,
 }
 window.peek = peek

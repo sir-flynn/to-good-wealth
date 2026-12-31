@@ -4,9 +4,10 @@
 //   --level high       how finely to draw: low, medium, high or ultra
 //   --size 1440x900    of the window
 //   --near             goes close to each town as well, and lowers one block of the first half way
+//   --leave            leaves the game three times, and says what is on the graphics card after each
+//   --bare             without the towns, to compare that with, since the board keeps a little of its own after every game
 //   --built            from a page that has been built, under the server's own security policy. It cannot go close to anything
-// It says how long the page itself was kept busy by the towns, and what they left on the graphics card once the game had been left. It fails on
-// anything in the console.
+// It says how long the page itself was kept busy by the towns at a time, which may be 8 ms, and fails on anything in the console.
 // Bots play the games in the Go tests, and the page is handed them as the server would hand them over. It is drawn in software unless MEASURE_ANGLE
 // says how, and the page is told that it has a graphics card, for without one there are no towns.
 import assert from 'node:assert/strict'
@@ -20,11 +21,11 @@ import { buildPage, frontend, sleep, startServer, until, workFolder } from '../s
 
 const PATIENCE = 180_000
 const { MEASURE_ANGLE: angle = 'swiftshader' } = process.env
-const { values: { players, rounds, level, size, near, built }, positionals: [folder] } = parseArgs({
+const { values: { players, rounds, level, size, near, built, bare, leave }, positionals: [folder] } = parseArgs({
   allowPositionals: true,
   options: {
     players: { type: 'string', default: '2,6' }, rounds: { type: 'string', default: '1,-1' }, level: { type: 'string', default: 'high' },
-    size: { type: 'string', default: '1440x900' }, near: { type: 'boolean' }, built: { type: 'boolean' },
+    size: { type: 'string', default: '1440x900' }, near: { type: 'boolean' }, built: { type: 'boolean' }, bare: { type: 'boolean' }, leave: { type: 'boolean' },
   },
 })
 assert(folder, 'Name a folder for the pictures')
@@ -32,11 +33,11 @@ mkdirSync(folder, { recursive: true })
 const [width, height] = size.split('x').map(Number)
 
 /** Before anything of the page runs: a name for the graphics card, and a count of what is on it and of the towns that have been drawn. */
-function prepare(quality) {
+function prepare([quality, bare]) {
   localStorage.setItem('tgw-settings', JSON.stringify({ state: { quality, muted: true, sky: 'dusk', weather: false }, version: 0 }))
   const card = WebGL2RenderingContext.prototype
   const ask = card.getParameter
-  card.getParameter = function (what) { return what === 0x9246 ? 'A card for looking at towns' : ask.call(this, what) }
+  card.getParameter = function (what) { return what === 0x9246 && !bare ? 'A card for looking at towns' : ask.call(this, what) }
   const kept = window.kept = { textures: 0, buffers: 0, programs: 0 }
   for (const [make, drop, what] of [['createTexture', 'deleteTexture', 'textures'], ['createBuffer', 'deleteBuffer', 'buffers'], ['createProgram', 'deleteProgram', 'programs']]) {
     const [making, dropping] = [card[make], card[drop]]
@@ -56,22 +57,50 @@ const work = workFolder('towns-look-')
 let server
 let browser
 const problems = []
+const wrong = (text) => { if (!problems.includes(text)) problems.push(text) }
+
+/** The longest the page spent on end in the towns' own code and in what that called, and what most of it was. */
+function longest({ nodes, samples, timeDeltas }) {
+  const theirs = new Set()
+  const byId = new Map(nodes.map((node) => [node.id, node]))
+  const mark = (node, within) => {
+    const own = within || node.callFrame.url.includes('/src/scene/town/')
+    if (own) theirs.add(node.id)
+    for (const child of node.children ?? []) mark(byId.get(child), own)
+  }
+  mark(nodes[0], false)
+  let most = { ms: 0, by: new Map() }
+  let now = { ms: 0, by: new Map() }
+  samples.forEach((id, i) => {
+    if (!theirs.has(id)) now = { ms: 0, by: new Map() }
+    else {
+      const [ms, { functionName, url }] = [(timeDeltas[i + 1] ?? 0) / 1000, byId.get(id).callFrame]
+      const what = `${functionName || 'a function'} in ${url.split('/').at(-1).split('?')[0] || 'the browser'}`
+      now.ms += ms
+      now.by.set(what, (now.by.get(what) ?? 0) + ms)
+    }
+    if (now.ms > most.ms) most = now
+  })
+  const parts = [...most.by].sort(([, a], [, b]) => b - a).slice(0, 4).map(([what, ms]) => `${what} ${ms.toFixed(1)}`)
+  return `${most.ms.toFixed(1)} ms at a time: ${parts.join(', ')}`
+}
+const lobby = (state) => ({ ...state, phase: 'lobby', players: state.players.map(({ street: _, ...player }) => player) })
 
 /** A page that is sitting at the table, and how to bring in another round. */
 async function sitDown(url, states) {
   const context = await browser.newContext({ viewport: { width, height }, hasTouch: width < 768, reducedMotion: 'no-preference' })
   const page = await context.newPage()
   page.setDefaultTimeout(PATIENCE)
-  page.on('pageerror', (error) => problems.push(error.message))
-  page.on('console', (message) => { if (['error', 'warning'].includes(message.type()) && !/GPU stall|GL Driver/.test(message.text())) problems.push(message.text().slice(0, 400)) })
-  await page.addInitScript(prepare, level)
+  page.on('pageerror', (error) => wrong(error.message))
+  page.on('console', (message) => { if (['error', 'warning'].includes(message.type()) && !/GPU stall|GL Driver|THREE.Clock|KHR_parallel/.test(message.text())) wrong(message.text().replace(/0x\w+/, '').slice(0, 400)) })
+  await page.addInitScript(prepare, [level, bare])
   let send
   await page.routeWebSocket(/\/ws/, (socket) => {
     send = (state) => socket.send(JSON.stringify({ type: 'state', state }))
     socket.onMessage((text) => {
       if (!/"(create|rejoin)"/.test(text)) return
       socket.send(JSON.stringify({ type: 'joined', code: 'SIMS', playerId: 'p0', token: 'look' }))
-      send({ ...states[0], phase: 'lobby', players: states[0].players.map(({ street: _, ...player }) => player) })
+      send(lobby(states[0]))
     })
   })
   await page.goto(url)
@@ -79,19 +108,25 @@ async function sitDown(url, states) {
   await page.getByRole('button', { name: 'Create a game' }).click()
   await page.getByRole('button', { name: 'Start the game' }).waitFor()
   await sleep(4000)
-  const before = await page.evaluate(() => ({ ...window.kept }))
   /** Waits until every town that has been asked for is there. */
   const settled = async () => {
     await sleep(2500)
+    if (bare) return sleep(12_000)
     await until(() => page.evaluate(() => window.towns.asked > 0 && window.towns.drawn === window.towns.asked && performance.now() - window.towns.at > 6000), 'the towns', PATIENCE)
   }
-  return { page, context, before, settled, show: (state) => send(state) }
+  return { page, context, settled, show: (state) => send(state) }
 }
 
 async function look(url, count) {
   const states = JSON.parse(readFileSync(join(work.path, `${count}.json`), 'utf8'))
-  const { page, context, before, settled, show } = await sitDown(url, states)
-  if (!built) await page.evaluate(() => import('/tools/towns/stage/peek.ts'))
+  const { page, context, settled, show } = await sitDown(url, states)
+  const profiler = built ? null : await context.newCDPSession(page)
+  if (profiler) {
+    await page.evaluate(() => import('/tools/towns/stage/peek.ts'))
+    await profiler.send('Profiler.enable')
+    await profiler.send('Profiler.setSamplingInterval', { interval: 200 })
+    await profiler.send('Profiler.start')
+  }
   const picture = async (name) => { await page.screenshot({ path: join(folder, `${name}.jpg`), type: 'jpeg', quality: 88 }); console.log(name) }
   for (const round of rounds.split(',').map(Number)) {
     const asked = await page.evaluate(() => window.towns.asked)
@@ -102,16 +137,29 @@ async function look(url, count) {
     if (!near || built) continue
     for (const [i, id] of (await page.evaluate(() => window.peek.towns())).entries()) {
       await page.evaluate(([who, first]) => window.peek.goTo(who, first), [id, i === 0])
-      await settled()
+      await until(() => page.evaluate((who) => window.peek.isNear(who), id), 'the near form', PATIENCE)
+      await sleep(3000)
       await picture(`${count}-players-${round < 0 ? 'late' : `round-${round}`}-near-${i}`)
     }
     await page.evaluate(() => window.peek.goHome())
   }
-  if (!built) console.log('The page was busy with them for at most', await page.evaluate(() => window.peek.busy()))
-  const [first] = states
-  show({ ...first, phase: 'lobby', players: first.players.map(({ street: _, ...player }) => player) })
-  await sleep(4000)
-  console.log('On the graphics card before the game', before, 'and after it', await page.evaluate(() => window.kept))
+  if (profiler) console.log(`${count} players: the page was busy with its towns for at most ${longest((await profiler.send('Profiler.stop')).profile)}`)
+  if (leave) {
+    // what the board keeps for the life of the page is there after two games, so the third can say what the towns leave behind
+    const left = []
+    for (const game of [1, 2, 3]) {
+      if (game > 1) {
+        for (const round of rounds.split(',').map(Number)) {
+          show(states.at(round))
+          await settled()
+        }
+      }
+      show(lobby(states[0]))
+      await sleep(3000)
+      left.push(await page.evaluate(() => ({ ...window.kept })))
+    }
+    console.log(`${count} players: on the graphics card after each of three games`, ...left)
+  }
   await context.close()
 }
 
