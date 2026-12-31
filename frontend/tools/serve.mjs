@@ -1,5 +1,6 @@
 // Builds the page and runs the real server for it, for the tools that need the whole game: smoke.mjs and measure.mjs.
 import { execFileSync, spawn } from 'node:child_process'
+import { once } from 'node:events'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
@@ -15,7 +16,7 @@ export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 /** A folder of the tool's own, which goes when it has finished. */
 export function workFolder(name) {
   const path = mkdtempSync(join(tmpdir(), name))
-  return { path, remove: () => rmSync(path, { recursive: true, force: true }) }
+  return { path, remove: () => rmSync(path, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }) }
 }
 
 export async function until(check, what, patience = PATIENCE) {
@@ -48,5 +49,10 @@ export async function startServer({ page, work, tags = '' }) {
   const server = spawn(program, { env: { ...process.env, PORT: port, STATIC_DIR: page }, stdio: 'ignore' })
   const url = `http://localhost:${port}/`
   await until(() => fetch(`${url}healthz`).then((r) => r.ok, () => false), 'the server')
-  return { url, stop: () => server.kill() }
+  /** Windows keeps hold of a program until it has really ended. */
+  const stop = async () => {
+    const ended = once(server, 'exit')
+    if (server.kill()) await ended
+  }
+  return { url, stop }
 }

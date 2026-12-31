@@ -282,6 +282,6 @@ try {
   console.log('The whole journey works.')
 } finally {
   await browser?.close()
-  server?.stop()
+  await server?.stop()
   work.remove()
 }

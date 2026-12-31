@@ -4,12 +4,16 @@
 //   --page <folder>   a built page. Without it the page is built first. Give it twice to compare two builds, the older one first:
 //                     they take turns, so whatever else the computer is doing slows both, and the command fails if the second is slower
 //   --out <file>      keeps everything that was measured
+//   --stills <folder> keeps what was on the screen at the last start of each level
+//   --quiet 50        before each start, waits up to three minutes for the processor to be less than half busy
 // The page comes from this computer, so the time a download takes is left out. MEASURE_ANGLE says how to draw: d3d11, metal, gl-egl.
 import { writeFileSync } from 'node:fs'
-import { cpus, platform } from 'node:os'
+import { platform } from 'node:os'
+import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { chromium } from 'playwright'
 import { total } from './measure/downloads.mjs'
+import { busyness, quieter } from './measure/quiet.mjs'
 import { isSlower, summary } from './measure/spread.mjs'
 import { watchDrawing } from './measure/watchDrawing.mjs'
 import { buildPage, sleep, startServer, until, workFolder } from './serve.mjs'
@@ -19,20 +23,8 @@ const SETTLED = 6000 // after which the dreams have been sculpted and the later 
 const VIEW = { width: 1440, height: 900 }
 const { MEASURE_ANGLE: angle = platform() === 'win32' ? 'd3d11' : platform() === 'darwin' ? 'metal' : 'gl-egl' } = process.env
 const { values: wanted } = parseArgs({
-  options: { starts: { type: 'string', default: '10' }, levels: { type: 'string', default: 'low,medium,high,ultra' }, page: { type: 'string', multiple: true, default: [] }, out: { type: 'string' } },
+  options: { starts: { type: 'string', default: '10' }, levels: { type: 'string', default: 'low,medium,high,ultra' }, page: { type: 'string', multiple: true, default: [] }, out: { type: 'string' }, stills: { type: 'string' }, quiet: { type: 'string' } },
 })
-
-/** How busy the processor has been since the last call, from 0 to 1. */
-function busyness() {
-  let before = cpus()
-  return () => {
-    const now = cpus()
-    const spent = (which) => now.reduce((sum, { times }, i) => sum + which(times) - which(before[i].times), 0)
-    const share = 1 - spent(({ idle }) => idle) / spent((times) => Object.values(times).reduce((a, b) => a + b))
-    before = now
-    return share
-  }
-}
 
 async function pictures(page) {
   await page.evaluate(() => { window.drawing.pictures.length = 0 })
@@ -63,10 +55,14 @@ async function open({ page: built, url }, level, play) {
     const load = busyness()
     await page.goto(url)
     await page.waitForFunction(() => window.drawing.first)
+    const still = async (when) => {
+      if (play && wanted.stills) await page.screenshot({ path: join(wanted.stills, `${level}-${when}.png`) }) // makes the folder too
+    }
     const [panel, picture, began] = await page.evaluate(() => [performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? 0, window.drawing.first, performance.timeOrigin])
     const found = { panel, picture, busy: load() }
+    await still('first')
     await sleep(SETTLED)
-    const addresses = (list) => total(built, [...new Set(list.map(({ address }) => address))])
+    const addresses = (list) => total(built, list.map(({ address }) => address))
     found.before = addresses(fetched.filter(({ at }) => at <= began + picture))
     found.after = addresses(fetched)
     found.graphics = await page.evaluate(() => {
@@ -75,8 +71,10 @@ async function open({ page: built, url }, level, play) {
     })
     if (play) {
       found.waiting = await pictures(page)
+      await still('waiting')
       await startGame(page)
       found.playing = await pictures(page)
+      await still('playing')
       found.game = addresses(fetched)
     }
     return found
@@ -108,6 +106,7 @@ try {
   const levels = wanted.levels.split(',')
   const starts = Number(wanted.starts)
   for (let turn = 1; turn <= starts; turn++) for (const level of levels) for (const each of served) {
+    if (wanted.quiet) await quieter(Number(wanted.quiet) / 100)
     const found = await open(each, level, turn === starts)
     ;(each.found[level] ??= []).push(found)
     console.log(`${turn} ${level}: ${(found.picture / 1000).toFixed(1)} s, processor ${Math.round(found.busy * 100)}% busy`)
@@ -124,6 +123,6 @@ try {
     process.exitCode = 1
   }
 } finally {
-  for (const { stop } of served) stop()
+  for (const { stop } of served) await stop()
   work.remove()
 }
