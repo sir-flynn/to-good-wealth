@@ -93,6 +93,29 @@ func TestTheBoardIsToldOfAStayAndNeverWhyItEnded(t *testing.T) {
 	}
 }
 
+// Whoever leaves the game, or goes back to the lobby with it, is not said to have moved out. The player says who lives where.
+func TestNobodyIsToldThatALeaverMovedOut(t *testing.T) {
+	inHotel := func() (*Game, *Player) {
+		g := table(t, 3)
+		p := current(g)
+		offeredRoom(t, g, p, false)
+		do(t, g, p, Action{Type: "buy"})
+		return g, p
+	}
+	in := []string{"moved-in the-grove"}
+	g, p := inHotel()
+	g.RemovePlayer(p.ID)
+	equal(t, "gone", g.player(p.ID) == nil, true)
+	sameList(t, "left", placesTold(t, g), in)
+
+	g, p = inHotel()
+	g.state.Phase = phaseOver
+	g.StopWatching()
+	must(t, g.Rematch(g.state.HostID))
+	equal(t, "at home again", g.player(p.ID).Residency == nil, true)
+	equal(t, "and nothing said", len(g.state.Happenings), 0)
+}
+
 func TestAnotherGuestTakesSomebodyOut(t *testing.T) {
 	g := table(t, 2)
 	p := current(g)

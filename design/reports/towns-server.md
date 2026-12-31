@@ -53,8 +53,9 @@ difference between two towns shows it.
   the same but for that one field.
 - Before and after this work, 60 games between bots (2 to 6 players, 12 seeds each) gave the same state after every move, happenings aside.
 - A town and its rank are worked out by the page from the fields above, all of which everybody was sent already. No rank or weight is sent.
-- `TestNothingSentGivesASecretAway` has two tables do the same things. At one, somebody has something in every field of `Mine`; at the other, nobody
-  has. What is sent is the same to the letter. It fails if a field is added to `Mine` and not to the test.
+- `TestNothingSentGivesASecretAway` has two tables do the same things with the same dice, among them every way to `went-out`. At one, somebody has
+  something in every top-level field of `Mine`; at the other, nobody has. What is sent is the same to the letter. It fails if a top-level field is
+  added to `Mine` and not to the test. It covers those fields and no more: not every field inside them, nor what a player has that `Mine` leaves out.
 - `moved-out` is the same however a stay ended. `pastStay.ended` in the state has always said why, to everybody. The page should not repeat
   it beside the happening.
 
@@ -63,26 +64,23 @@ difference between two towns shows it.
 Wherever the page now makes up a seed for `describeTown`, it passes `state.townSeed`. It is a number already, and exact. While it is missing (the
 lobby, or an older server) there are no towns to draw.
 
-The kind of town is not sent, because the seed and `street` settle it. `street` is 0 to 5, dealt at the start and kept when others leave. All
-pages must do this in the same way, for example beside `describeTown`:
-
-```ts
-export const characterOf = (seed: number, street: number): Character =>
-  [...CHARACTERS].sort((a, b) => chance(seed, 'character', a) - chance(seed, 'character', b))[street]
-```
-
-That gives six people six different kinds. Do not use a player's place in `players`, which changes when somebody leaves.
+The kind of town is not sent, because the seed and `street` settle it. `street` is 0 to 5, dealt at the start and kept when others leave. The
+page has this already, as `characterOn(street, seed)` in `frontend/src/scene/town/seed.ts` on `claude/towns-on-board`, and that is the one to use
+everywhere. It gives six people six different kinds. An earlier version of this report had another way to choose, which gives other kinds: do not
+use it. Do not use a player's place in `players` either, which changes when somebody leaves.
 
 ```ts
 const { townSeed } = state
 if (townSeed && player.street !== undefined) {
-  const town = describeTown(townSeed, characterOf(townSeed, player.street), publicTown(player))
+  const town = describeTown(townSeed, characterOn(player.street, townSeed), publicTown(player))
 }
 ```
 
 - A new `townSeed` means new towns: throw the old ones away and build nothing on screen for it.
-- Draw from the state, and use happenings only for timing. The state keeps the last 20, and a page that has just arrived is shown none of them.
-- `player.residency.place` says where somebody lives now, for a page that missed `moved-in`.
+- Draw from the state, and use happenings only for timing. The state keeps the last 30, and a page that has just arrived is shown none of them.
+- Draw who lives where from `player.residency`, whose `place` is where they live now, and never from adding up `moved-in` and `moved-out`.
+  Somebody who leaves the game while living in a hotel sends no `moved-out`: they are only gone from `players`. Nor does a rematch, which
+  empties the list of happenings and everybody's `residency`.
 
 ## Edges that are tested
 
@@ -95,9 +93,10 @@ At `b7e131c`, the last commit with code in it, these pass: `go vet ./...`, `go t
 Check passes too, in all its jobs: run 52998801912.
 `moments.json` is as it was, since its test did not ask for a new one. No test was weakened. One was given more to look for: the place on `stake-bought`.
 
+What was mended since, on `claude/towns-mend`, is in [towns-mend.md](towns-mend.md).
+
 ## What is left
 
-- The page: `characterOf`, the real seed, and what to show for the three new happenings. `characterOf` is only in this report. It was tried with the
-  code of `life/world-towns` on the state of a real game of six, and on 6,000 seeds: always six different kinds.
+- The page: the real seed, and what to show for the three new happenings.
 - A night in a hotel that somebody at the table has a stake in is `stayed`, as before, and not `went-out` as well. Its `space` leads to the place.
 - `docs/RULES.md` and the backend README said nothing that is now untrue, so they are as they were.
