@@ -14,9 +14,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, firefox, webkit]
+        browser: [webkit]
         os: [ubuntu-24.04]
-        classic: ["0"]
+        classic: ['as-it-is', 'skipping']
+        part: [1, 2, 3, 4]
     defaults:
       run:
         working-directory: frontend
@@ -40,11 +41,9 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npx playwright install --with-deps "$SMOKE_BROWSER"
+      - if: ${{ matrix.classic == 'skipping' }}
+        run: |
+          sed -i "s/^    program.getUniforms()/    if (!(program as { program?: unknown }).program) { console.error('SKIPPED a destroyed program'); continue }\n&/" src/scene/ShaderWarmth.tsx
+          git diff --exit-code && exit 1 || true
       - run: |
-          if [ "$RUNNER_OS" = Linux ]; then sudo apt-get install -y xvfb libgl1-mesa-dri; xvfb-run -a node tools/fit.mjs; else node tools/fit.mjs; fi
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: ${{ !cancelled() }}
-        with:
-          name: fit-${{ matrix.os }}-${{ matrix.classic }}-${{ matrix.browser }}
-          path: pictures
-          retention-days: 3
+          for i in 1 2 3 4; do echo "RUN $i"; xvfb-run -a npm run smoke > out.txt 2>&1 || true; grep -E 'journey works|^AssertionError|^Error|Gave up' out.txt || true; echo "SEEN deleted $(grep -c 'deleted object' out.txt) skipped $(grep -c 'SKIPPED' out.txt)"; done
