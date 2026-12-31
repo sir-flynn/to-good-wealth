@@ -3,14 +3,16 @@ import { useEffect, useMemo } from 'react'
 import { AdditiveBlending, CanvasTexture, MeshBasicMaterial } from 'three'
 import { getEnvironment } from '../../environment/useEnvironment'
 import { Sculpted } from '../../models/Sculpture'
-import type { Preset } from '../../settings/quality'
+import { type Preset, useQuality } from '../../settings/quality'
+import { finishes } from '../effects/composeFinish'
 import { useLamps } from '../useLamps'
 import { bronzeFor } from './bronze'
 import { buildCauseways } from './causeways'
 import type { BoardMaterials } from './materials'
 
 const GRAIN = 2
-const LAMPLIGHT = 0.55
+/** How strongly it is added to a picture that is still to be finished, and to one drawn straight on the screen, where it counts for more. */
+const LAMPLIGHT = { finished: 0.55, straight: 0.2 }
 
 /** The soft round light under a lamp, only ever added to the stone. */
 function lampMaterial(): MeshBasicMaterial {
@@ -30,6 +32,7 @@ interface Props { materials: BoardMaterials; detail: Preset['detail']; surface: 
 /** The six ways from the board to the dreams, with their lamps, and the steps up to the house. */
 export function Causeways({ materials, detail, surface }: Props) {
   const lamps = useLamps()
+  const strength = finishes(useQuality()) ? LAMPLIGHT.finished : LAMPLIGHT.straight
   const { stone, seam, fittings, light } = useMemo(() => buildCauseways({ detail, surface }), [detail, surface])
   const glow = useMemo(lampMaterial, [])
   const sculpture = useMemo(() => ({ solid: fittings, glass: null }), [fittings])
@@ -39,7 +42,7 @@ export function Causeways({ materials, detail, surface }: Props) {
     glow.dispose()
   }, [glow])
 
-  useFrame(() => { glow.opacity = LAMPLIGHT * getEnvironment().lamps })
+  useFrame(() => { glow.opacity = strength * getEnvironment().lamps })
 
   return (
     <group>
