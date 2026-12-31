@@ -12,6 +12,9 @@ func (g *Game) botWorks(p *Player) (Action, bool) {
 		}
 		return Action{}, false
 	}
+	if len(g.saleForDream(p)) > 0 {
+		return Action{}, false // it is about to sell something to buy its dream on this roll
+	}
 	var best Action
 	most, left := 0, g.paydaysLeft(p)
 	for i := range p.Holdings {
