@@ -25,7 +25,10 @@ func nearTheEnd(t *testing.T, left int) (host, guest *Session, hostView, guestVi
 	timings.ShowEvery = 0 // nothing is held back, so every change is told at once
 	host, guest, hostView, guestView = table(t, NewManager(timings, 5))
 	must(t, host.Start())
-	host.room.game.State().Closing = &game.Closing{Left: left, Total: 11}
+	must(t, host.room.locked(func() error { // since the clocks are running by now
+		host.room.game.State().Closing = &game.Closing{Left: left, Total: 11}
+		return nil
+	}))
 	return host, guest, hostView, guestView
 }
 
