@@ -19,8 +19,11 @@ import { cameraInsets } from './shot'
 
 const PATIENCE_MS = 4000
 const SWAY = 0.14
+/** How near and how far the player may go, as shares of the usual distance, and how high and how low. */
 const NEAREST = 0.38
 const FURTHEST = 1.5
+const HIGHEST = 0.12
+const LOWEST = 1.36
 const HOME = 0.05
 const LANDMARK_AT: Vec3 = [LANDMARK.x, 0, LANDMARK.z]
 
@@ -32,12 +35,28 @@ const spherical = new Spherical()
 /** Before a game and after it nothing is asked of anybody, so a window with the room shows the whole bay. */
 const showsBay = (screen: Screen, width: number, height: number) => screen !== 'game' && width > height
 
+type Orbit = ComponentRef<typeof OrbitControls>
+
+/** The controls hold the camera to these in every frame, so they are set only for a hand, and never so tight that taking hold would move it. */
+function hold(orbit: Orbit, usual: number) {
+  const { radius, phi } = spherical.setFromVector3(offset.subVectors(orbit.object.position, orbit.target))
+  orbit.minDistance = Math.min(usual * NEAREST, radius)
+  orbit.maxDistance = Math.max(usual * FURTHEST, radius)
+  orbit.minPolarAngle = Math.min(HIGHEST, phi)
+  orbit.maxPolarAngle = Math.max(LOWEST, phi)
+}
+
+function release(orbit: Orbit) {
+  Object.assign(orbit, { minDistance: 0, maxDistance: Infinity, minPolarAngle: 0, maxPolarAngle: Math.PI })
+}
+
 /** Frames the board, the bay or a dream for the window, follows play gently, and stands aside as soon as the player takes hold. */
 export function CameraRig({ screen }: { screen: Screen }) {
   const camera = useThree(s => s.camera) as PerspectiveCamera
   const { width, height } = useThree(s => s.size)
-  const controls = useRef<ComponentRef<typeof OrbitControls>>(null)
-  const hand = useRef({ holding: false, taken: false, homing: true, releasedAt: -PATIENCE_MS })
+  const controls = useRef<Orbit>(null)
+  /** `leftBay`: it has just ended a look at the whole bay. `zoom`: what the player's own distance has still to be multiplied by, now that the usual one is another. */
+  const hand = useRef({ holding: false, taken: false, homing: true, leftBay: false, zoom: 1, releasedAt: -PATIENCE_MS })
   const shift = useRef({ x: 0, y: 0, placed: false })
   const layout = useLayout()
   const viewing = useBoard(s => s.viewing)
@@ -61,24 +80,33 @@ export function CameraRig({ screen }: { screen: Screen }) {
     const view = close ? closeView(whole, subject) : whole
     return { view, framing: frame(view, width, height, insets), close }
   }, [width, height, layout, screen, viewing, wide, covered, active, giving, shot])
-  const fitted = useRef(framing.distance)
+  const fitted = useRef({ width, height, distance: framing.distance })
 
   useEffect(() => () => director.setHand(false), []) // a canvas that goes takes the hand on it too
 
-  // a new subject is worth letting go of the player's own angle for, and is followed all the way there
-  useEffect(() => { Object.assign(hand.current, { taken: false, homing: true }) }, [screen, viewing, wide, recentred, shot])
+  // a new subject is worth letting go of the player's own angle for, and is followed all the way there, unless it was the player's hand that made way for it
+  useEffect(() => {
+    const { leftBay } = hand.current
+    hand.current.leftBay = false
+    if (!leftBay || wide || viewing || shot) Object.assign(hand.current, { taken: false, homing: true, zoom: 1 })
+  }, [screen, viewing, wide, recentred, shot])
 
   // close to, the space in play has to be found again whenever it changes, even where nothing is seen to travel there
   useEffect(() => { if (close && !hand.current.taken) hand.current.homing = true }, [close, active, giving])
 
-  // turning a phone or resizing the window keeps the player's own angle and zoom
+  // a turned phone, another size of window, a sheet that opens or folds: whatever changes the usual distance keeps the player's own angle and zoom
   useEffect(() => {
     const orbit = controls.current
-    if (hand.current.taken && orbit) {
-      camera.position.sub(orbit.target).multiplyScalar(framing.distance / fitted.current).add(orbit.target)
+    const last = fitted.current
+    fitted.current = { width, height, distance: framing.distance }
+    if (!orbit || !hand.current.taken) return
+    const zoom = framing.distance / last.distance
+    if (last.width === width && last.height === height) hand.current.zoom *= zoom // the picture itself stays as it is, so nothing in it may jump
+    else {
+      camera.position.sub(orbit.target).multiplyScalar(zoom).add(orbit.target)
+      if (hand.current.holding) hold(orbit, framing.distance)
     }
-    fitted.current = framing.distance
-  }, [camera, framing])
+  }, [camera, framing, width, height])
 
   useFrame(({ clock }, delta) => {
     const orbit = controls.current
@@ -114,6 +142,10 @@ export function CameraRig({ screen }: { screen: Screen }) {
       spherical.theta = turnTowards(spherical.theta, view.azimuth + sway, first ? 1 : 1 - Math.exp(-2 * delta))
       spherical.phi = settle(spherical.phi, Math.PI / 2 - view.elevation, 2)
       offset.setFromSpherical(spherical)
+    } else {
+      const goal = offset.length() * hand.current.zoom
+      offset.setLength(settle(offset.length(), goal, 2))
+      hand.current.zoom = goal / offset.length()
     }
 
     const closeness = MathUtils.clamp((1 - offset.length() / framing.distance) * 1.7, 0, 0.9)
@@ -138,18 +170,18 @@ export function CameraRig({ screen }: { screen: Screen }) {
       enableDamping={false}
       rotateSpeed={0.6}
       zoomSpeed={0.7}
-      minPolarAngle={0.12}
-      maxPolarAngle={shot ? Math.PI / 2 : 1.36}
-      minDistance={shot ? 0 : framing.distance * NEAREST}
-      maxDistance={shot ? Infinity : framing.distance * FURTHEST}
       touches={{ ONE: TOUCH.ROTATE, TWO: TOUCH.DOLLY_PAN }}
       onStart={() => {
         Object.assign(hand.current, { holding: true, taken: true, homing: false })
+        if (controls.current && !shot) hold(controls.current, framing.distance)
         director.setHand(true)
-        if (director.visit?.why === 'mine') director.leave('board') // a hand ends a look round that nobody asked for
+        if (director.visit?.why !== 'mine' || director.visit.subject.kind !== 'board') return
+        hand.current.leftBay = true
+        director.leave('board') // a hand ends a look round that nobody asked for
       }}
       onEnd={() => {
         Object.assign(hand.current, { holding: false, releasedAt: performance.now() })
+        if (controls.current) release(controls.current)
         director.setHand(false)
       }}
     />
