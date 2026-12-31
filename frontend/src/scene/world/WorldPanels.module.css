@@ -289,3 +289,15 @@
     left: calc(12px + var(--safe-left));
   }
 }
+
+/* In the lobby the bar of the close look lies along the bottom, and the panels fill the sides. */
+.notice[data-lobby] {
+  z-index: 4;
+  top: calc(12px + var(--safe-top));
+  right: auto;
+  bottom: auto;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100vw - 24px - var(--safe-left) - var(--safe-right));
+  translate: -50% 0;
+}
