@@ -1,26 +1,32 @@
 import { useGame } from '../net/store'
 import { useSettings } from '../settings/store'
-import { dayAt, DUSK_T, environmentAt, type EnvironmentMoment } from './clock'
+import { CLEAR_WIND, dayAt, DUSK_T, environmentAt, type EnvironmentMoment, towardsDusk } from './clock'
 
 const REUSE_MS = 4
 const LOBBY_SEED = 'terrace'
 
 export const environmentSeed = () => useGame.getState().state?.code ?? LOBBY_SEED
 
+/** How far this player's own sky has gone from the table's hour, 0, to clear dusk, 1. Only a journey moves it, and puts it back. */
+export const evening = { share: 0 }
+
 let cached: EnvironmentMoment | null = null
 let cachedAt = 0
 let cachedFor: object | null = null
+let cachedEvening = 0
 
 /** The sky right now, with the player's settings applied. Cheap to call many times in a frame. */
 export function getEnvironment(): EnvironmentMoment {
   const now = Date.now()
   const settings = useSettings.getState()
-  if (cached && cachedFor === settings && Math.abs(now - cachedAt) < REUSE_MS) return cached
+  if (cached && cachedFor === settings && cachedEvening === evening.share && Math.abs(now - cachedAt) < REUSE_MS) return cached
   const { sky, weather } = settings
   const moment = environmentAt(now, environmentSeed())
   const day = sky === 'dusk' ? dayAt(DUSK_T) : dayAt(moment.t)
-  cached = weather ? { ...moment, ...day, lamps: Math.max(moment.lamps, day.lamps) } : { ...day, weather: 'clear', intensity: 1, wind: 0.16 }
+  const table: EnvironmentMoment = weather ? { ...moment, ...day, lamps: Math.max(moment.lamps, day.lamps) } : { ...day, weather: 'clear', intensity: 1, wind: CLEAR_WIND }
+  cached = towardsDusk(table, evening.share)
   cachedAt = now
   cachedFor = settings
+  cachedEvening = evening.share
   return cached
 }
