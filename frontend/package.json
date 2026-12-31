@@ -9,6 +9,7 @@
     "test": "vitest run",
     "preview": "vite preview",
     "smoke": "node tools/smoke.mjs",
+    "smoke:bots": "node tools/botGame.mjs",
     "textures": "node tools/textures/paint.mjs"
   },
   "dependencies": {

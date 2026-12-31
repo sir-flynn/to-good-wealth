@@ -10,6 +10,7 @@
   "lost": "The letter never found you.",
   "unanswered": "The last lap came first, so you never had to answer.",
   "untested": "The last lap came before {here} had anything to say.",
+  "undecided": "The last lap came before anybody had answered {here}, and it let the matter drop.",
   "unsigned": "{here} found nobody to sign, and has taken its contract elsewhere.",
   "said": {"nothing": "Said nothing", "away": "Was away"},
   "stories": [

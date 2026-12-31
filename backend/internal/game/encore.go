@@ -91,6 +91,11 @@ func (g *Game) startEncore() {
 			p.startMissing()
 		}
 	}
+	for _, p := range s.Players {
+		for i := range p.Holdings {
+			p.Holdings[i].raised = false // one level at most was only for the last lap
+		}
+	}
 	g.log("", "The result is safe, and life goes on.")
 	g.handOver(0, true, false) // the round is counted when it is over
 	g.takeStock(s.TurnID)

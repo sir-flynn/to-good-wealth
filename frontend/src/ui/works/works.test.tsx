@@ -76,6 +76,7 @@ describe('the sheet for one thing', () => {
   it('shows only what the server has priced', () => {
     expect(words(sheet({ ...flat, ways: undefined }))).not.toMatch(/Do it|overrun/)
     expect(words(sheet({ ...flat, quick: undefined }))).not.toContain('Sell')
+    expect(words(sheet({ ...flat, tied: true }))).not.toContain('Sell')
   })
 })
 

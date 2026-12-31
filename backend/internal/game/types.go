@@ -367,7 +367,8 @@ type Player struct {
 	Craze  *Craze  `json:"craze,omitempty"` // their fifteen minutes of fame, once the first card has come
 	Missed *Missed `json:"missed,omitempty"`
 
-	trades trades
+	trades  trades
+	bedtime int // the turn in which the log last said that they had gone
 
 	habits habits // this turn's, for the bank to judge at the start of the next
 	deeds  deeds  // this game's, for the public to judge once they have their dream

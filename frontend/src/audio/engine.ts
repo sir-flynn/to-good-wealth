@@ -31,7 +31,7 @@ export class Engine {
     }
     if (typeof AudioContext === 'undefined') return
     const graph = new Graph(busLevels(useSettings.getState()))
-    void graph.context.resume()
+    graph.context.resume().catch(() => undefined) // refused if the page goes before it has started
     const desk: Desk = {
       graph,
       effects: new Effects(graph, this.library),
@@ -75,12 +75,12 @@ export class Engine {
   /** Everything stops while the tab is hidden and carries on where it was afterwards. */
   sleep() {
     this.desk?.music.setPaused(true)
-    void this.desk?.graph.context.suspend()
+    this.desk?.graph.context.suspend().catch(() => undefined) // likewise
   }
 
   wake() {
     if (document.hidden || !this.desk) return
-    void this.desk.graph.context.resume().catch(() => undefined)
+    this.desk.graph.context.resume().catch(() => undefined)
     this.desk.music.setPaused(false)
   }
 

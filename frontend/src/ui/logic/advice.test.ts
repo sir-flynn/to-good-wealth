@@ -83,6 +83,8 @@ test('explains a loan or a fresh start that nobody chose', () => {
   expect(second.lines.join(' ')).toContain('your stamps and your pension come too')
   expect(second.lines.join(' ')).toContain('coming back brings you 10 points on top')
   expect(hardshipOf(now(again), 'me')!.lines.join(' ')).not.toContain('points')
+  const playingOn = { ...now(again), players: [player({ comebacks: [{ kind: 'broke' as const, points: 10 }] })], encore: { rounds: 3 } }
+  expect(hardshipOf(playingOn, 'me')!.lines.join(' ')).not.toContain('points') // nothing is counted any more
   expect(hardshipOf(now(again), 'bea')!.title).toContain('happened to them again')
 })
 

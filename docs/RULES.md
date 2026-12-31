@@ -17,7 +17,7 @@ Everybody plays for points, in a race to a flag: see The race.
   the flag starts to walk, the rounds that the middle one of many games between bots takes, and the minutes that so many rounds come to. The minutes rest on two guesses, 35 seconds for a person's turn and 8 for a bot's, so the page says that they are one.
   Changing the length, or the running start with `setHeadStart`, asks everybody again whether they are ready.
 - **The running start** (`headStart`, on unless the host turns it off): everybody begins with two different things from the small and big decks, businesses or properties, with the deposit already paid. They are drawn so that
-  together they pay about 30% of what that job spends in a month, so a pilot has bigger things than a barista. They cannot be sold in the first 5 rounds (`tied`), and nobody counts on you for them.
+  together they pay about 30% of what that job spends in a month, so a pilot has bigger things than a barista. They cannot be sold in the first 5 rounds (`tied`), which the opening page and a buyer's card say, and nobody counts on you for them.
 - **Rounds** (`race.round`) count from 1. Somebody's second turn is part of the same round.
 
 ## The Grind (inner ring, 24 spaces, clockwise from 0)
@@ -549,7 +549,7 @@ Quorrow, are invented, and which is which is drawn each time. There are three st
 - **The news** comes three rounds after the first notices, and is one draw for the whole table: it happens 90% of the time after a strong sign and 10% after a weak one. Then the contract is over for everybody.
 - **Neither card costs a turn**: once it is dealt with, what the player landed on comes as usual.
 - **Paying**: everything is a share of the best payday on the day of signing. It comes off the next four paydays (`rowBill`), never takes more than a payday brings, and what it cannot take waits for the next one.
-- **The last lap** settles all of it at once. Whoever has answered hears at the same odds, and pays from the cash they have, with any rest from their next payday. Whoever has not answered pays nothing, and a contract that the papers never spoke of ends, with what it paid kept. How it ended stays up to be read until the final count. Nothing of it is left after the end, or in a rematch.
+- **The last lap** settles all of it at once. Whoever has answered hears at the same odds, and pays from the cash they have, with any rest from their next payday. Whoever has not answered pays nothing, and a contract that the papers never spoke of ends, with what it paid kept. If the papers had spoken and nobody had answered, the matter is dropped. How it ended stays up to be read until the final count. Nothing of it is left after the end, or in a rematch.
 - Hidden from clients until the news: whether the sign is strong, and what the draw will be. `most` says the most that any of the answers could cost, which leaves out saying nothing.
 - **The microphone**: whoever has signed may be asked by the press what they make of the country's new rule. See In the public eye.
 
@@ -803,7 +803,7 @@ had left.
 Level totals go to whoever has their dream, then the earlier dream, then whoever's things pay more, then the most cash, with what is set aside for tax or put down on a dream. If they are still level, they share the place.
 
 **Carrying on**: after the result, `carryOn` asks everybody connected whether to play on, for a minute at most. Whoever says no, or nothing, is played for as if they were away
-(`resting`), and can join in later. The same board goes on from the first seat with `encore` set: no flag, no points, and a postcard every 10 rounds. The result
+(`resting`), and can join in later. The same board goes on from the first seat with `encore` set: no flag, no points, and a postcard every 10 rounds. No loss opens a comeback any more, and whatever went up a level in the last lap may go up again. The result
 is kept as it was. `stopHere` goes back to it, for the host or for anybody while the host is not connected.
 
 **Leaving**: whoever leaves is not ranked, and their lawsuits lapse. The last lap goes on without whoever called it. Once only one person is left with bots, `callTime` in the last lap takes
@@ -852,9 +852,9 @@ always shows. A verdict, an event in the papers that is coming or has just arriv
 
 ## Away from the table
 - **Pausing**: anybody may ask, and the game pauses once everybody connected has agreed. Nothing moves and no clock runs until somebody resumes it, which anybody may do, or for 30 minutes at most.
-- **Dropping out**: the table waits up to 2 minutes 30 seconds in all, while anybody is there to wait, for a player who loses their connection, then 20 seconds each time they drop again. Everybody sees
+- **Dropping out**: the table waits up to 2 minutes 30 seconds in all, while anybody is there to wait, for a player who loses their connection, then 20 seconds each time they drop again. Time in bed is not counted. Everybody sees
   the wait counting down. After that the server makes their moves, which never spend by choice, until they are back.
-- **Going to bed** (`goToBed`): somebody who has to go while others play on. It is dropping out on purpose, so nobody waits for them (`asleep`), and the table is told. Their place is kept, they are not asked to vote, and coming back is the same. The page
+- **Going to bed** (`goToBed`): somebody who has to go while others play on. It is dropping out on purpose, so nobody waits for them (`asleep`), and the table is told, once a turn at most. Their place is kept, they are not asked to vote, and coming back is the same. The page
   offers it only while somebody else is there, because a table with nobody at it stops, and closes after ten minutes. Pausing is for when everybody goes.
 - **The clock for a turn** is 3 minutes, or 90 seconds with four or more people at the table. Bots do not count.
 - **Coming back**: `missed` holds the turns taken for them, the offers passed on for them by name, the tax sent for them, their cash before and after, and the three biggest reasons it changed (`reasons`, added up by what each was for). It stays until they next roll.

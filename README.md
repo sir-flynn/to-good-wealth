@@ -140,6 +140,7 @@ Settings such as `PORT` are listed in the [backend README](backend/README.md#run
 cd backend && go vet ./... && go test ./internal/game && go test -race ./...
 cd frontend && npm run typecheck && npm test
 cd frontend && npx playwright install chromium-headless-shell && npm run smoke    # a short game in a real browser
+cd frontend && npx playwright install firefox webkit && SMOKE_BROWSER=webkit npm run smoke:bots    # the same for others, against a bot, on three screens
 ```
 
 </details>

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { offerValue, sellable, shareProfit } from './offers'
+import { offerValue, sellable, shareProfit, wantsTied } from './offers'
 import { card, holding, player } from './testState'
 
 const market = card({ kind: 'market', class: 'flat', mult: 135 })
@@ -21,6 +21,13 @@ test('offers only what the card asks for', () => {
   expect(sellable(market, me).map((h) => h.id)).toEqual(['h'])
   expect(sellable(shares, me).map((h) => h.id)).toEqual(['s'])
   expect(sellable(card({ kind: 'bill' }), me)).toEqual([])
+})
+
+test('does not offer what somebody began with until the server says they may sell it', () => {
+  const me = player({ holdings: [holding({ tied: true }), holding({ id: 'bought' })] })
+  expect(sellable(market, me).map((h) => h.id)).toEqual(['bought'])
+  expect(wantsTied(market, me)).toBe(true)
+  expect(wantsTied(market, player({ holdings: [holding()] }))).toBe(false)
 })
 
 test('offers one particular thing in The Good Life, and nothing to a card from The Grind', () => {

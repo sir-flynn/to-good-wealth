@@ -24,9 +24,10 @@ const (
 // comebackPoints is what each is worth. Every one of them pays once. Somebody who goes broke a second time still has the first to come back from.
 var comebackPoints = map[string]int{lossBusiness: 5, lossCase: 5, lossBroke: 10}
 
-// noteLoss opens a comeback. While one is open, another loss of the same kind changes nothing about it.
+// noteLoss opens a comeback, unless the table is playing on, when nothing is counted. While one is open, another loss of the same kind
+// changes nothing about it.
 func (g *Game) noteLoss(p *Player, kind string, mark int, ref string) {
-	if slices.ContainsFunc(p.Comebacks, func(c Comeback) bool { return c.Kind == kind }) {
+	if g.state.Encore != nil || slices.ContainsFunc(p.Comebacks, func(c Comeback) bool { return c.Kind == kind }) {
 		return
 	}
 	p.Comebacks = append(p.Comebacks, Comeback{Kind: kind, Mark: mark, Points: comebackPoints[kind], ref: ref})

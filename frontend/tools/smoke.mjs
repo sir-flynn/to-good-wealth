@@ -2,82 +2,14 @@
 // First, somebody new watches the reel at /about, presses what it offers and is left with a working way into a game.
 // Two people join by link, one is called back from the rules when their turn comes, and both buy their dreams and answer the press. Both see how it ended. One wins and leaves, the other reloads, and is still able to start again.
 import assert from 'node:assert/strict'
-import { execFileSync, spawn } from 'node:child_process'
-import { mkdtempSync, rmSync } from 'node:fs'
-import { createServer } from 'node:net'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { chromium } from 'playwright'
+import { execFileSync } from 'node:child_process'
+import { chosenBrowser, launch } from './browsers.mjs'
+import { button, isTheirMove, PRESS_PATIENCE, see, sitDown, takeTurn, tellWhatWasSeen } from './player.mjs'
+import { buildPage, frontend, startServer, until, workFolder } from './serve.mjs'
 
-const PATIENCE = 30_000
-const PRESS_PATIENCE = 5000 // a button is pressed once it has kept still for two frames, and drawing without a graphics card may take a second over each
-const GAME_PATIENCE = 120_000 // a whole game, drawn without a graphics card, on a machine that may be busy
-const root = fileURLToPath(new URL('../..', import.meta.url))
-const work = mkdtempSync(join(tmpdir(), 'tgw-smoke-'))
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
-
-const freePort = () => new Promise((resolve) => {
-  const probe = createServer().listen(0, () => {
-    const { port } = probe.address()
-    probe.close(() => resolve(port))
-  })
-})
-
-async function until(check, what, patience = PATIENCE) {
-  for (const end = Date.now() + patience; Date.now() < end; await sleep(50)) {
-    const found = await check()
-    if (found) return found
-  }
-  throw new Error(`Gave up waiting for ${what}`)
-}
-
-async function startServer() {
-  const run = (command, args, cwd) => execFileSync(command, args, { cwd, stdio: 'inherit' })
-  run('node', ['tools/licences.mjs', '--check'], join(root, 'frontend'))
-  run('node', [join('node_modules', 'vite', 'bin', 'vite.js'), 'build', '--logLevel', 'warn', '--outDir', join(work, 'dist')], join(root, 'frontend'))
-  const program = join(work, process.platform === 'win32' ? 'server.exe' : 'server')
-  run('go', ['build', '-tags', 'smoke', '-o', program, './cmd/server'], join(root, 'backend'))
-  const port = await freePort()
-  const server = spawn(program, { env: { ...process.env, LISTEN_HOST: '127.0.0.1', PORT: port, STATIC_DIR: join(work, 'dist') }, stdio: 'ignore' })
-  const url = `http://localhost:${port}/`
-  await until(() => fetch(`${url}healthz`).then((r) => r.ok, () => false), 'the server')
-  return { url, stop: () => server.kill() }
-}
-
-/** Somebody at the table: a browser of their own, and the latest state the server sent them. */
-async function sitDown(browser, name, viewport) {
-  const context = await browser.newContext({ viewport, reducedMotion: 'reduce', hasTouch: viewport.width < 768 })
-  await context.addInitScript(() => localStorage.setItem('tgw-settings', JSON.stringify({ state: { quality: 'low', muted: true }, version: 0 })))
-  const page = await context.newPage()
-  page.setDefaultTimeout(PATIENCE)
-  const person = { name, page, state: null, id: null, problems: [] }
-  page.on('pageerror', (error) => person.problems.push(error.message))
-  page.on('console', (message) => { if (message.type() === 'error') person.problems.push(message.text().slice(0, 300)) })
-  page.on('websocket', (socket) => socket.on('framereceived', ({ payload }) => {
-    const message = JSON.parse(payload)
-    if (message.type === 'joined') person.id = message.playerId
-    if (message.type === 'state') person.state = message.state
-  }))
-  return person
-}
-
-const button = ({ page }, name) => page.getByRole('button', { name })
-const see = ({ page }, words) => page.getByText(words).first().waitFor()
-
-const isTheirMove = ({ state, id }) => state.phase !== 'over' && (state.phase === 'card' ? state.waiting.includes(id) : state.turnId === id)
-
-/** Presses the last button that can be pressed, which always moves the game on, or buys the dream when that is possible. */
-async function takeTurn(person) {
-  if (!isTheirMove(person)) return
-  const { page, state } = person
-  const buttons = page.getByRole('region', { name: 'Your move' }).getByRole('button')
-  if (!(await buttons.count())) return // still moving: waiting on a button now could press one that turns the dream down
-  const win = buttons.filter({ hasText: /^Buy (?!it|a stake)/ }).and(page.locator(':not([aria-disabled])'))
-  const news = buttons.filter({ hasText: /^Carry on$/ }) // about somebody else's dream, and in the way of the roll until it is read
-  const target = (await win.count()) ? win : (await news.count()) ? news : state.phase === 'roll' ? buttons.filter({ hasText: /^Roll/ }).first() : buttons.and(page.locator(':not([aria-disabled])')).last()
-  await target.click({ timeout: PRESS_PATIENCE }).catch(() => {}) // the card may have moved on; look again
-}
+const GAME_PATIENCE = 240_000 // a whole game or the whole reel, drawn without a graphics card, on a machine that may be busy
+const engine = chosenBrowser()
+const work = workFolder('tgw-smoke-')
 
 /** Somebody reading a sheet when their move comes is told so inside it, and one press takes them there. */
 async function answerCall({ page }) {
@@ -98,6 +30,14 @@ async function checkSmallLobby({ page }) {
 
 const facingThePress = ({ state, id }) => state.card?.publicity && !state.card.publicity.outcome && state.waiting.includes(id)
 
+/** This dream adds a fourth answer to the questions from the press, which leaves the least room for the question. */
+async function chooseInvisibleHouse(person) {
+  const { page } = person
+  await page.getByRole('tab', { name: 'Your dream' }).click()
+  await page.getByRole('radio', { name: /^Invisible House/ }).click({ force: true }) // the server's answer is what marks it
+  await until(() => person.state.players.find(({ id }) => id === person.id).dreamId === 'invisible-house', 'the dream')
+}
+
 /** The words of the question decide which answer is wise, so all of it shows, with every answer below it, wherever height is short. */
 async function checkQuestion({ page, state: { card } }) {
   const usual = page.viewportSize()
@@ -109,14 +49,15 @@ async function checkQuestion({ page, state: { card } }) {
   }
   for (const [width, height, where] of [[1366, 650, 'a small laptop'], [667, 375, 'a small phone on its side']]) {
     await page.setViewportSize({ width, height })
+    let parts
     await until(async () => {
-      const parts = await Promise.all([
+      parts = await Promise.all([
         move, move.getByText(card.body), answer(card.publicity.answers[0]), answer(card.publicity.answers.at(-1)),
       ].map(ends))
       if (!parts.every(Boolean)) return false
       const [panel, story, first, last] = parts
       return panel.top <= story.top && story.bottom <= first.top && last.bottom <= panel.bottom
-    }, `the whole of “${card.title}” to show on ${where}`)
+    }, `the whole of “${card.title}” to show on ${where}`).catch((error) => { throw new Error(`${error.message}: ${JSON.stringify(parts)}`) })
   }
   await page.setViewportSize(usual)
 }
@@ -241,6 +182,7 @@ async function play(browser, url) {
   await until(() => ada.state.players.length === 2, 'Bea to join')
   await checkSmallLobby(ada)
   assert(await button(ada, 'Start the game').isDisabled(), 'Ada could start while Bea was still choosing')
+  await chooseInvisibleHouse(bea)
   await button(bea, "I'm ready").click()
   await button(ada, 'Start the game').click()
   await until(() => ada.state.phase !== 'lobby', 'the game to start')
@@ -255,12 +197,13 @@ async function play(browser, url) {
   await checkSheetEdges(reader)
   await checkPause(first, reader)
   await button(reader, 'How to play').click()
-  let questioned = false
+  const questioned = new Set()
   let told = false
   const lapped = new Set()
   let chose = false
   await until(async () => {
     for (const person of [ada, bea]) {
+      const { state } = person
       if (!told && person.state.players.some(({ dreamTurn }) => dreamTurn)) {
         await Promise.all([ada, bea].map((each) => see(each, /^(You won your|(Ada|Bea) won their) dream$/)))
         told = true
@@ -274,23 +217,24 @@ async function play(browser, url) {
         await hearOfLastLap(person)
         lapped.add(person)
       }
-      if (!questioned && facingThePress(person)) {
+      if (!questioned.has(person) && facingThePress(person)) {
         await checkQuestion(person)
-        await checkExplanation(person)
-        questioned = true
+        if (!questioned.size) await checkExplanation(person)
+        questioned.add(person)
+        console.log(`${person.name} was asked something with ${person.state.card.publicity.answers.length} answers`)
       }
       if (!chose && person.state.card?.kind === 'last' && isTheirMove(person)) {
         await see(person, 'Keep it running')
         chose = true
       }
-      await takeTurn(person)
+      await takeTurn(person, state)
     }
     return ada.state.phase === 'over'
   }, 'somebody to win', GAME_PATIENCE)
   assert(!reader, 'Nobody was called back from a sheet')
   assert(told, 'Nobody was told what winning takes after the first dream')
   assert.equal(lapped.size, 2, 'Somebody was not told of the last lap')
-  assert(questioned, 'Nobody was asked anything by the press')
+  assert(questioned.size, 'Nobody was asked anything by the press')
   assert(chose, 'Nobody was asked what becomes of it all')
 
   const [winner, other] = ada.state.winnerId === ada.id ? [ada, bea] : [bea, ada]
@@ -301,6 +245,7 @@ async function play(browser, url) {
   await see(winner, /^You win with \d+ points/)
   await button(winner, 'Leave').click()
   await see(winner, 'Free to play')
+  await winner.page.context().close() // its scene would go on being drawn, and the other page needs the machine
   await see(other, 'The winner has left the table.')
   await other.page.reload()
   await see(other, new RegExp(`^${winner.name} wins`)) // and is not shown the ending again
@@ -316,15 +261,18 @@ async function play(browser, url) {
 let server
 let browser
 try {
-  server = await startServer()
-  // Drawn without a graphics card, as in CI, unless told which one to use: SMOKE_ANGLE=d3d11 on Windows, or metal on a Mac.
-  const { SMOKE_ANGLE: angle = 'swiftshader' } = process.env
-  browser = await chromium.launch({ args: [`--use-angle=${angle}`, '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+  execFileSync('node', ['tools/licences.mjs', '--check'], { cwd: frontend, stdio: 'inherit' })
+  server = await startServer({ page: buildPage(work.path), work: work.path, tags: 'smoke' })
+  browser = await launch(engine)
+  console.log(`In ${engine} ${browser.version()}`)
   await watchReel(browser, server.url)
   await play(browser, server.url)
   console.log('The whole journey works.')
+} catch (error) {
+  await tellWhatWasSeen(engine)
+  throw error
 } finally {
   await browser?.close()
-  server?.stop()
-  rmSync(work, { recursive: true, force: true })
+  await server?.stop()
+  work.remove()
 }

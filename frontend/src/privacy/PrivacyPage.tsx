@@ -18,8 +18,9 @@ export function PrivacyPage() {
       <a className={styles.home} href={gameLink()}><Logo variant="full" className={styles.logo} /></a>
       <h1 className={styles.title}>Privacy</h1>
       <p className={styles.lead}>
-        You can play without giving us your real name, an email address or a password. There are no analytics,
-        no cookies, and no code or pictures from other websites.
+        You can play without giving us your real name, an email address or a password. There are no cookies,
+        no tracking of who you are, and no code or pictures from other websites. We count a few things about how games go, as “Our logs”
+        explains.
       </p>
 
       <h2>Who runs the game</h2>
@@ -76,8 +77,9 @@ export function PrivacyPage() {
       <h2>Our logs</h2>
       <p>
         The server’s logs record how many games and connections are open, how many were refused, how many turns people took and how
-        long those took in all, how many people chose each answer to the two questions after a game, and any faults. They are only
-        numbers: nothing says who or which game. They hold no nicknames or IP addresses, and are kept for 30 days.
+        long those took in all, how many people chose each answer to the two questions after a game, and any faults, with
+        where in the program each happened. The counts are only numbers: nothing says who or which game. The logs
+        hold no nicknames or IP addresses, and are kept for 30 days.
       </p>
 
       <h2>Questions and requests</h2>
