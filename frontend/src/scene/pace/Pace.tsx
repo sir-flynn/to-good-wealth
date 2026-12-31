@@ -1,6 +1,6 @@
 import { useStore, useThree } from '@react-three/fiber'
 import { type RefObject, useEffect, useMemo } from 'react'
-import { measured } from './FrameTimes'
+import { tellJudges } from './FrameTimes'
 import { isMoving, keepMoving } from './leases'
 import { Pacer } from './Pacer'
 import { useCameraMoving } from './useCameraMoving'
@@ -63,7 +63,7 @@ export function Pace({ held }: { held: RefObject<boolean> }) {
       const drawing = pacer.tick(now, isMoving())
       if (!drawing) return
       const { advance, clock } = store.getState()
-      measured.ms = drawing.measured
+      tellJudges(drawing.measured)
       advance(clock.elapsedTime + drawing.step / 1000) // in seconds, as the canvas expects when it is driven from outside
     }
     request = requestAnimationFrame(refresh)

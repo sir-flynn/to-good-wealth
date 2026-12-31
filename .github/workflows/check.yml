@@ -115,6 +115,7 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npx playwright install --with-deps chromium-headless-shell firefox webkit
+      - run: npm run stage # our own target shows exactly what the screen would, even after an update of three.js
       - run: npm run smoke
       - run: npm run world:trial # maps are fetched and unpacked by the real server, under its security policy
       - run: npm run towns:engines # every browser works out the same towns
