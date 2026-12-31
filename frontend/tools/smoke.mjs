@@ -109,15 +109,15 @@ async function checkQuestion({ page, state: { card } }) {
 }
 
 /** The explanation of a figure is as wide as the line the figure is on, not squeezed beneath its label. */
-async function checkExplanation({ page, name }) {
+async function checkExplanation({ page }) {
   const usual = page.viewportSize()
   await page.setViewportSize({ width: 667, height: 375 })
-  await page.getByRole('button', { name: /\d players$/ }).click()
-  const sheet = page.getByRole('dialog', { name: 'Around the table' })
-  const mark = page.getByRole('button', { name: `What is ${name}?` })
-  await sheet.locator(mark).click()
+  await page.getByRole('button', { name: /Stock market/ }).click()
+  const sheet = page.getByRole('dialog')
+  const mark = page.getByRole('button', { name: 'What is Cash left?' })
+  await sheet.locator(mark).first().click()
   const bubble = await sheet.getByRole('tooltip').boundingBox()
-  const line = await sheet.locator('dl > div').filter({ has: mark }).boundingBox()
+  const line = await sheet.locator('dl > div').filter({ has: mark }).first().boundingBox()
   assert(Math.abs(bubble.width - line.width) < 1, `An explanation is ${bubble.width}px wide on a line of ${line.width}px`)
   await sheet.getByRole('button', { name: 'Close' }).click()
   await page.setViewportSize(usual)
