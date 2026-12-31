@@ -108,8 +108,8 @@ export function drawFolk(bag: Bag, lot: Lot, { style, floors, look, colour, old 
 /** A market stall under a striped awning. */
 function stall(bag: Bag, r: Dice) {
   const hex = r.pick(['#a6483e', '#3f6b80', '#4f7a63', '#b8863c'])
-  bag.box([-1.4, 1.4], [0, 0.85], [-0.5, 0.4], ink(K.boards, '#a58478', 0.3, 1))
-  bag.quad([-1.35, 0.87, 0.4], [1.35, 0.87, 0.4], [1.35, 1.12, -0.5], [-1.35, 1.12, -0.5], ink(K.flowers, r.pick(['#e7a04f', '#8fae5a', '#d3435a', '#e8c65a']), r() * 9))
+  bag.box([-1.4, 1.4], [0, 0.85], [-0.5, 0.47], ink(K.boards, '#a58478', 0.3, 1))
+  bag.quad([-1.35, 0.87, 0.46], [1.35, 0.87, 0.46], [1.35, 1.12, -0.5], [-1.35, 1.12, -0.5], ink(K.flowers, r.pick(['#e7a04f', '#8fae5a', '#d3435a', '#e8c65a']), r() * 9))
   for (const x of [-1.4, 1.4]) for (const [z, y] of [[-0.7, 2.7], [0.7, 2.2]]) bag.rod([x, 0, z], [x, y, z], 0.045, 0.045, TIMBER)
   const by = ink(K.cloth, hex, 0.5, 0.2)
   bag.quad([-1.6, 2.2, 0.95], [1.6, 2.2, 0.95], [1.6, 2.75, -0.85], [-1.6, 2.75, -0.85], by)

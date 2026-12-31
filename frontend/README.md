@@ -90,8 +90,13 @@ npm run world:guard    # fails if map or survey data has got into git
 `src/scene/town/describe.ts` works out a player's whole town from the game's seed and what everybody can see that they own. Every browser does so
 for itself, so it uses whole numbers alone (`chance.ts`), and `npm run towns:engines` checks that all of them agree.
 
-`src/scene/town/draw/town.ts` draws one: `drawTown(town, plan, colour, detail)` gives a mesh and two pictures of the town from above. It touches no
-page, so it can run in a worker, and it all goes through the one material in `draw/material.ts`. **Nothing in the game shows it yet.** Under it:
+`src/scene/town/draw/town.ts` draws one: `drawTown(town, plan, colour, detail)` gives a mesh and two pictures of the town from above. It touches
+neither the page nor three.js, so it can run in a worker; `draw/handOver.ts` makes three.js things of what comes back, and it all goes through the
+one material in `draw/material.ts`. `node tools/towns/weigh.mjs` weighs both parts. **Nothing in the game shows it yet.** Under it:
+
+- A town comes in 26 bags: the land, what is shared, what is owned on each of the twelve blocks, and the neighbours of each. What is owned goes by
+  its own block alone, in ground `draw/shares.ts` keeps for it from the start, so nothing a player owns moves when they buy or sell elsewhere. When
+  the town changes rank, draw the shared bag and the neighbours again: neighbours keep their place and only gain storeys as it grows.
 
 - `kit` holds the shapes. Everything is put into a `Bag`, which leaves out what is smaller than its `least`. That number alone tells a town seen
   from the board from one seen close to, so nothing may throw the shared dice only when it is drawn: use `r.apart()`.
@@ -101,7 +106,8 @@ page, so it can run in a worker, and it all goes through the one material in `dr
   (`--look <folder>`) before keeping it.
 - `draw/detail.ts` says how finely each level of quality draws. `draw/town.test.ts` holds them to their triangles and memory.
 
-`node tools/towns/shoot.mjs <list.json> <folder>` takes pictures of towns by dusk, to be judged by eye; its first lines say how.
+`node tools/towns/shoot.mjs <list.json> <folder>` takes pictures of towns by dusk, to be judged by eye; its first lines say how. A look
+with `time` also measures the graphics card with the towns and without. It serves only the folders a picture needs; name any other in `TOWNS_ALLOW`.
 
 ## Graphics levels
 

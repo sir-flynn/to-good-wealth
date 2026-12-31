@@ -3,6 +3,7 @@ import gifts from '../../../../../backend/internal/game/content/gifts.json'
 import { buildingFor, cardTitles } from '../cards'
 import { Bag } from '../kit/bag'
 import { dice } from '../kit/dice'
+import { K, OPENING } from '../kit/inks'
 import { styleOf } from '../styles'
 import { BASES, drawBuilding, saysOf } from './all'
 import type { Stand } from './stand'
@@ -59,6 +60,12 @@ describe('every card', () => {
   it('has light in its windows, or a lamp, and throws light on the ground', () => {
     for (const name of cardTitles) expect(drawn(name).bag.glows.length, name).toBeGreaterThan(0)
   })
+})
+
+it('gives a street of twelve its twelve front doors', () => {
+  const { bag } = drawn('A street of twelve terraces')
+  const doors = bag.kinds.filter((kind, i) => kind === K.window && bag.infos[i * 4 + 3] % 16 === OPENING.door)
+  expect(doors.length / 4).toBe(12)
 })
 
 it('has a building for every kind, and two for what this page has never heard of', () => {
