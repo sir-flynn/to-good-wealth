@@ -38,13 +38,15 @@ export function EndSeats({ seated, open }: { seated: Seated[]; open?: OpenPanel 
 }
 
 /** Where somebody's card stood before it went up the steps, which still opens it: nothing on the steps can be pressed. */
-function OnPodium({ player: { name }, seat, me, points = 0, onOpen }: { player: { name: string }; seat: number; me: boolean; points?: number; onOpen: () => void }) {
+function OnPodium({ player: { name, colour }, seat, me, points = 0, onOpen }: { player: { name: string; colour: string }; seat: number; me: boolean; points?: number; onOpen: () => void }) {
   const style = usePlace(`seat ${seat + 1}`)
   return style && (
     <li className={look.place} style={style}>
       <button
         type="button"
         className={`${styles.outline} ${styles.opens}`}
+        style={{ borderLeft: `8px solid ${colour}` }}
+        title={name}
         aria-haspopup="dialog"
         aria-label={`${name}, ${plural(points, 'point')}, on the podium. Look at ${me ? 'your' : 'their'} dream and money`}
         onClick={() => {
