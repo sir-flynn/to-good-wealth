@@ -2,7 +2,7 @@
 
 **Take `claude/house-clean`, not `claude/house`.** Both hold the same work. Into the first commit of `claude/house` strayed a cache folder of the build tool, with copies of three.js and React from npm. Nothing in it is private, but the guard of the maps takes the numbers in three.js for outlines, and it reads every commit, so Check can never pass there. As nothing may be forced, the same commits stand on `claude/house-clean` without the folder. `claude/house` can be deleted.
 
-From `origin/claude/joined`, whose later work up to `e4aa725a` is joined in. Page only. The design is in `house-design.md`, the last pictures are in `house/`.
+From `origin/claude/joined`, whose later work up to `e4aa725a` is joined in. Page only. The design is in `house-design.md`, six pictures are in `house/`, and `tools/house/shoot.mjs` draws the rest.
 
 ## What is done
 
@@ -51,6 +51,18 @@ High draws the rooms more than once, for the mirror of the lake and the finishin
 
 **Limits.** The house itself keeps to its 15,000 and 5,000. The rooms have limits of their own in `rooms.test.ts`: 18,000, 65,000 and 105,000 triangles, and 8,000 and 11,000 more close to. They are larger than a dream because they are nine rooms and a terrace, and in view for a whole game. `tools/budget.mjs` is unchanged: the code of the rooms comes with a worker and is not in the board's download.
 
+## After the reviews
+
+- **Turning a phone** while close to the house could leave the camera in the dining room or in the great wall. It now stays outside, hand or no hand.
+- **Rooms** that nobody waits for any more are given up if the worker has not begun them. Only those of one level are kept in memory. The small things leave the picture and the graphics card when the house is left, or when the level drops to Low. After three failures the page asks whether there is a new release, as for the dreams.
+- **Tests** for all of that, for the numbers handed over by the worker, and for shade in the light that is worked out. Each was seen to fail with the fault put back.
+- **Threads of light** down the frames came from a second, plainer set of frames just inside them. Above Low the building now has none of its own, so in the moment before the rooms arrive its glass stands without uprights.
+- **The glass** of the house lays half as much sky over the rooms seen straight through it, which makes them clearer by day and warmer at dusk. Dreams keep theirs.
+- **The lake** mirrors the ceilings, which are dim on purpose. They are drawn brighter for the mirror only, so the windows shine in the water again.
+- **Both tools** now clean up after a failure.
+
+**On a real graphics card** (Intel Iris Plus, 1366x768, from the usual seat, other work running). Within one game, the same picture with and without everything the rooms draw, in turns: they cost 0.6 ms of 6.6 on Low, 1.6 to 1.9 of 15.6 to 23 on Medium, and 3.4 of 39 on High. The furniture they replaced is not taken off, so against the old house it is less. Medium has hardly anything to spare on such a card. High is too much for it with or without the rooms. Handing the rooms over takes under half a millisecond.
+
 ## Checks
 
 **Check is green but for one job** on `79e8980`, the last commit with code in it (run 53059498834): 17 of 18 pass, among them whole games in Chromium, Firefox and WebKit. What came after is only this report and the pictures.
@@ -61,7 +73,7 @@ Here the types, all 3,213 tests of the page, the build, the budget and the guard
 
 ## Left
 
-- **On a real graphics card**: how smooth High and Ultra are with the rooms, and the longest pause as they arrive. Neither can be measured in software. If it is too much, `LIMITS` in `rooms.test.ts` and `least` in `setting.ts` are where to begin.
+- **A phone, and Ultra on a strong graphics card**, have not been measured. If it is too much, `LIMITS` in `rooms.test.ts` and `least` in `setting.ts` are where to begin.
 - Firefox and WebKit by eye. Check plays whole games in them.
 - The rooms cannot be walked through: the camera turns round the middle of the house, so the living room and the stairs come closest, and the kitchen from its own side.
 - The polished floor throws back the lamps at High and Ultra, but from the usual heights that mostly falls on the terrace, so it is hardly seen.

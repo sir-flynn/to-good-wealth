@@ -44,12 +44,13 @@ The house beside the board is in two parts. `src/models/house` makes the buildin
 - Furniture is made in metres round its own feet (`pieces/`) with the tools of a `Setting`, and put down in a room by `ground.ts`, `upstairs.ts` and `outdoors.ts`. What goes into `close()` is fetched only when somebody comes close.
 - `bake.ts` works out the light at every point: what reaches it from the lamps of its room, from the fire and from the sky through the glass. Say where a lamp hangs with `lamp()`. Whatever is made with `box()` keeps light away; for anything else call `shade()`.
 - `roomsMaterial.ts` is the material of every model with that light in it. `lampTimes.ts` says when each room is lit and when it goes dark, the same for every player.
+- `useRooms.ts` has them made and frees them. Only those of the current level are kept. Above Low the frames of the glass come with them too, and the building has none of its own.
 - `rooms.test.ts` holds the rooms to limits of their own.
 
 Look at it from every side, and into each room, by day, at dusk and late at night. The views are named in `tools/house/views.ts`:
 
 ```sh
-node tools/house/shoot.mjs living kitchen --levels low,high --hours day,dusk,late --size 1366x768 --out .house
+node tools/house/shoot.mjs living kitchen --levels low,high --hours day,dusk,late --size 1366x768    # into .house
 node tools/house/weigh.mjs <built page> [another]    # what it costs in a real game
 ```
 
