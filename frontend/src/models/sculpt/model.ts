@@ -1,7 +1,7 @@
 import type { BufferGeometry } from 'three'
 import type { Detail } from '../materials/solid'
 import { Sculptor } from './Sculptor'
-import { castShelter } from './shelter'
+import { castShelter, castShelterSlowly } from './shelter'
 
 export interface ModelGeometry {
   solid: BufferGeometry
@@ -10,19 +10,15 @@ export interface ModelGeometry {
 
 export type ModelBuilder = (solid: Sculptor, glass: Sculptor, detail: Detail) => void
 
-function shape(builder: ModelBuilder, detail: Detail): ModelGeometry {
-  const solid = new Sculptor()
-  const glass = new Sculptor()
-  builder(solid, glass, detail)
-  return { solid: solid.build(), glass: glass.isEmpty ? null : glass.build() }
-}
+const finished = (solid: Sculptor, glass: Sculptor): ModelGeometry => ({ solid: solid.build(), glass: glass.isEmpty ? null : glass.build() })
 
-function giveShelter(model: ModelGeometry): ModelGeometry {
+export function buildModel(builder: ModelBuilder, detail: Detail): ModelGeometry {
+  const [solid, glass] = [new Sculptor(), new Sculptor()]
+  builder(solid, glass, detail)
+  const model = finished(solid, glass)
   model.solid.userData.shelter = castShelter(model.solid, model.glass)
   return model
 }
-
-export const buildModel = (builder: ModelBuilder, detail: Detail): ModelGeometry => giveShelter(shape(builder, detail))
 
 const built = new Map<string, ModelGeometry>()
 
@@ -37,11 +33,17 @@ export function modelGeometry(name: string, detail: Detail, builder: ModelBuilde
   return model
 }
 
-/** Builds a large model before it is needed, and lets the page have a turn halfway. */
-export async function modelBeforehand(name: string, detail: Detail, builder: ModelBuilder, pause: () => Promise<unknown>) {
+/** Builds a large model before it is needed, part by part, and lets the page have its turns meanwhile. */
+export async function modelBeforehand(name: string, detail: Detail, parts: readonly ModelBuilder[], pause: () => Promise<unknown>) {
   const key = `${name}-${detail}`
   if (built.has(key)) return
-  const model = shape(builder, detail)
+  const [solid, glass] = [new Sculptor(), new Sculptor()]
+  for (const build of parts) {
+    build(solid, glass, detail)
+    await pause()
+  }
+  const model = finished(solid, glass)
   await pause()
-  built.set(key, giveShelter(model))
+  model.solid.userData.shelter = await castShelterSlowly(model.solid, model.glass, pause)
+  if (!built.has(key)) built.set(key, model) // somebody may not have waited
 }
