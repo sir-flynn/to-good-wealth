@@ -28,7 +28,7 @@ export function Alone({ dream }: Props) {
       </p>
       <div className={styles.ways}>
         <Button ref={back} primary onClick={() => lookAlone(false)}>Back to your choices</Button>
-        {dream && <SeeWhere placeId={dream.id} words="See the real place" />}
+        {dream && <SeeWhere placeId={dream.id} words="See the real place" way="alone" />}
       </div>
     </aside>
   )
