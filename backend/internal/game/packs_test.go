@@ -53,8 +53,8 @@ func TestThePacksAreGoodForDifferentThings(t *testing.T) {
 	}
 	_, mostSmall, small := pays(content().small)
 	leastBig, _, big := pays(content().big)
-	if mostSmall >= 10_000 || leastBig <= 10_000 {
-		t.Errorf("small deposits go up to %s and big ones start at %s, on the wrong side of £10,000", pounds(mostSmall), pounds(leastBig))
+	if mostSmall >= 7_000 || leastBig <= 7_000 {
+		t.Errorf("small deposits go up to %s and big ones start at %s, on the wrong side of £7,000", pounds(mostSmall), pounds(leastBig))
 	}
 	if small < big*3/2 {
 		t.Errorf("for each £1,000 down the middle small deal pays %d a month and the middle big one %d: too close", small, big)

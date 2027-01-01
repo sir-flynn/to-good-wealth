@@ -4,7 +4,7 @@ import { find, nearness, type Change, type Cue } from './cue'
 
 const HOUSEHOLD = /boiler|washing machine|energy|leak/i
 const MOTORING = /tyre|\bMOT\b|parking|\bcar\b/i
-const SMALLEST_BIG_DEAL = 10_000 // small deals ask for less than this down, big ones for more
+const SMALLEST_BIG_DEAL = 7000 // small deals ask for less than this down, big ones for more
 
 /** A new card, and what it announces. */
 export function cardCues({ before, after, myId }: Change, at: number): Cue[] {

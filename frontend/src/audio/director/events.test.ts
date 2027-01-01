@@ -83,8 +83,8 @@ describe('momentOf', () => {
 
   it('tells small deals from big ones', () => {
     const before = game({ phase: 'choose' })
-    expect(heard(change(before, game({ phase: 'card', card: card({ kind: 'property', cost: 7800 }) })))).toContain('choose-small')
-    expect(heard(change(before, game({ phase: 'card', card: card({ kind: 'property', cost: 14_500 }) })))).toContain('choose-big')
+    expect(heard(change(before, game({ phase: 'card', card: card({ kind: 'property', cost: 3500 }) })))).toContain('choose-small')
+    expect(heard(change(before, game({ phase: 'card', card: card({ kind: 'property', cost: 9000 }) })))).toContain('choose-big')
   })
 
   it('hears my deals and money but not other players\'', () => {

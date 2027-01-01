@@ -14,7 +14,7 @@ it('says what each pack asks for, as the cards do', () => {
     const deposits = deals.flatMap((deal) => ('down' in deal && deal.down ? [deal.down] : []))
     expect([Math.min(...deposits), Math.max(...deposits)]).toEqual(DEPOSITS[size])
   }
-  expect(words()).toContain('£14,500 to £80,000 up front')
+  expect(words()).toContain('£16,000 to £90,000 up front')
 })
 
 it('puts what a player could pay beside the packs, before they choose', () => {
