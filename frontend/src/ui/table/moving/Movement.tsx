@@ -2,7 +2,7 @@ import { Component, createRef } from 'react'
 import { KEY } from '../faces/keyShape'
 import { motion } from '../motion'
 import { AFTER_ANOTHER, TIMES } from '../times'
-import { copyOf, endAll, type Frame, isCalm, listen, play, putAll, putLast, send, stillGiven, towards } from './play'
+import { copyOf, endAll, fadeIn, type Frame, isCalm, listen, play, putAll, putLast, send, stillGiven, towards } from './play'
 import { deal, opens, turns } from './sheets'
 
 export interface Shown {
@@ -131,7 +131,10 @@ export class Movement extends Component<Shown> {
     if (small?.querySelector('[data-paper]')) play(small, [{ opacity: 0 }, { opacity: 1 }], TIMES.fade, { delay: isCalm() ? 0 : wait + AFTER_ANOTHER })
     const at = goes ? wait + AFTER_ANOTHER : next ? 0 : wait
     if (next) deal(next, at)
-    if (isCalm()) return
+    if (isCalm()) {
+      if (now.ring !== shown.ring) for (const place of this.table.querySelectorAll<HTMLElement>('[data-thing]')) fadeIn(place, TIMES.newTable)
+      return
+    }
     if (now.card === shown.card && now.taken && !shown.taken) for (const stamp of this.table.querySelectorAll<HTMLElement>('[data-card] [data-stamped]')) play(stamp, [{ transform: 'scale(1.7)', opacity: 0 }, { opacity: 1, offset: 0.4 }, gone], TIMES.stamp, { delay: wait })
     for (const die of was.dice) this.thrown(die)
     if (was.line) this.passes(was.line)

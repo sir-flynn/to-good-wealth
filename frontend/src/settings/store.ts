@@ -19,7 +19,8 @@ const autoStart: Level = device ? guessLevel(device) : 'medium'
 export const autoHighest: Level = device ? highestLevel(device.renderer) : 'high'
 export const hasLittleRoom = device !== null && isCramped(device)
 const activeFor = (quality: Choices['quality']): Level => (quality === 'auto' ? autoStart : quality)
-const defaults = defaultChoices(inBrowser && matchMedia('(prefers-reduced-motion: reduce)').matches)
+const asksForCalm = inBrowser && matchMedia('(prefers-reduced-motion: reduce)').matches
+const defaults = defaultChoices(asksForCalm)
 
 export const useSettings = create<Settings>()(
   persist(
@@ -36,7 +37,7 @@ export const useSettings = create<Settings>()(
       merge: (saved, current) => {
         const merged = { ...current, ...(saved as Partial<Choices> | undefined) }
         const level = activeFor(merged.quality)
-        return { ...merged, townVisits: knownVisits(merged.townVisits), activeQuality: level, drawnQuality: level }
+        return { ...merged, townVisits: knownVisits(merged.townVisits), reducedMotion: merged.reducedMotion || asksForCalm, activeQuality: level, drawnQuality: level }
       },
     },
   ),
