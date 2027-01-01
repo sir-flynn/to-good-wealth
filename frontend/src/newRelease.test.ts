@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { mendMissingParts, otherPageAt, reloadIfReplaced, reloadOnPurpose } from './newRelease'
+import { mendMissingParts, notYetMissing, otherPageAt, reloadIfReplaced, reloadOnPurpose } from './newRelease'
 
 const page = (entry: string) => new Response(`<script type="module" crossorigin src="/assets/${entry}.js"></script>`)
 const reload = vi.fn()
-let reading = false
+let open = ''
+const fails = (payload: unknown) => window.dispatchEvent(Object.assign(new Event('vite:preloadError'), { payload }))
 const ask = vi.fn<(path: string) => Promise<Response>>()
 
 beforeEach(() => {
@@ -15,8 +16,8 @@ beforeEach(() => {
   vi.stubGlobal('location', { reload, pathname: '/play/ABCDE' })
   vi.stubGlobal('fetch', ask)
   vi.stubGlobal('window', new EventTarget())
-  reading = false
-  vi.stubGlobal('document', { querySelector: (what: string) => (what.startsWith('dialog') ? reading || null : { getAttribute: () => '/assets/old.js' }) })
+  open = ''
+  vi.stubGlobal('document', { querySelector: (what: string) => (what.startsWith('dialog') ? (open && what.includes(open)) || null : { getAttribute: () => '/assets/old.js' }) })
 })
 afterEach(() => {
   vi.useRealTimers()
@@ -65,15 +66,30 @@ it('mends a page with a missing part once the server answers', async () => {
   expect(reload).toHaveBeenCalledTimes(1)
 })
 
-it('does not take a sheet away from whoever is reading it', async () => {
+it.each(['dialog[open]', '[data-yours]'])('takes nothing away from whoever is busy with %s, and goes soon after', async (what) => {
   ask.mockImplementation(async () => page('old'))
-  reading = true
+  open = what
   mendMissingParts()
-  window.dispatchEvent(new Event('vite:preloadError'))
-  await vi.advanceTimersByTimeAsync(30_000)
+  fails(new Error('gone'))
+  await vi.advanceTimersByTimeAsync(200_000)
   expect(reload).not.toHaveBeenCalled()
-  reading = false
-  await vi.advanceTimersByTimeAsync(60_000)
+  open = ''
+  await vi.advanceTimersByTimeAsync(1_000)
+  expect(reload).toHaveBeenCalledTimes(1)
+})
+
+it('leaves the page alone for what nobody wanted yet, and still hears of what is missing after that, or at the same time', async () => {
+  ask.mockImplementation(async () => page('old'))
+  mendMissingParts()
+  const error = new Error('no line')
+  fails(error)
+  notYetMissing(error) // as whoever asked for it does, a moment after the event
+  await vi.advanceTimersByTimeAsync(200_000)
+  expect(reload).not.toHaveBeenCalled()
+  fails(error) // the same sheet of styles, for two that asked for it
+  notYetMissing(error)
+  fails(error)
+  await vi.advanceTimersByTimeAsync(0)
   expect(reload).toHaveBeenCalledTimes(1)
 })
 

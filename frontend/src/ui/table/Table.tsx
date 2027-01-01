@@ -37,7 +37,7 @@ export function Table({ moment, move, mine, things, seats, corner, board, strip,
         <div className={styles.surface} style={{ top: `calc(${places.edge}px + var(--safe-top))` }} />
         <main ref={inner} className={styles.inner} aria-label="The table">
           {move && at && (
-            <section id={MOVE_PANEL} className={styles.move} style={dealt && places.form !== 'side' ? fromFoot(at, height) : fromTop(at)} tabIndex={-1} aria-label={mine ? 'Your move' : 'Current move'}>{move}</section>
+            <section id={MOVE_PANEL} className={styles.move} style={dealt && places.form !== 'side' ? fromFoot(at, height) : fromTop(at)} tabIndex={-1} data-yours={mine || undefined} aria-label={mine ? 'Your move' : 'Current move'}>{move}</section>
           )}
           <ul className={styles.list} aria-label="Your things">{things}</ul>
           {strip}

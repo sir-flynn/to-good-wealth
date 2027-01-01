@@ -1,8 +1,9 @@
 import { audio } from '../audio'
 import { openReel } from '../reel/door'
+import { Reel } from '../reel/part'
 import styles from './Introduction.module.css'
 
-const fetchAhead = () => { import('../reel/Reel').catch(() => {}) } // pressing it asks again, and says if that fails too
+const fetchAhead = Reel.fetch
 
 /** The way into the reel, for somebody who has just arrived: quieter than the way into a game. */
 export function Introduction() {

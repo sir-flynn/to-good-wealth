@@ -3,6 +3,7 @@ const PAUSE_MS = 60_000
 const MOST_RELOADS = 2
 const ASK_AGAIN_MS = 3_000
 const GO_AHEAD_MS = 3_000
+const LOOK_AGAIN_MS = 1_000
 const ENTRY = /<script type="module"[^>]* src="([^"]+)"/
 
 let reloading = false
@@ -81,15 +82,37 @@ export async function reloadIfReplaced(prepare?: () => boolean) {
   if (latest && running && latest !== running) reload(latest, prepare)
 }
 
-const nothingOpen = () => !document.querySelector('dialog[open]')
+/** Whether a reload would take something from the player: a sheet they are reading, or a move with an offer half made, which only this page knows. */
+const isBusy = () => document.querySelector('dialog[open], [data-yours]') !== null
 
-/** Part of the page itself is missing, which only a reload can mend. Waits for the server, so as not to land on an error page, and for whoever is reading a sheet. */
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+let mending = false
+
+/** Part of the page itself is missing, which only a reload can mend. Waits for the server, so as not to land on an error page, and until the player is not busy. */
 async function mend() {
+  if (mending) return
+  mending = true
   for (let pause = ASK_AGAIN_MS; ; pause = Math.min(pause * 2, PAUSE_MS)) {
+    while (isBusy()) await wait(LOOK_AGAIN_MS)
     const latest = await latestEntry()
-    if (latest && reload(latest, nothingOpen)) return
-    await new Promise((resolve) => setTimeout(resolve, pause))
+    if (latest && reload(latest, () => !isBusy())) break
+    await wait(pause)
   }
+  mending = false
 }
 
-export const mendMissingParts = () => window.addEventListener('vite:preloadError', () => void mend(), { once: true })
+/** What went wrong with parts that nobody wanted yet, each until the word of it has come. */
+const early: unknown[] = []
+
+/** A part that was fetched beforehand could not be had. That is nothing to mend: it is asked for again when it is wanted. */
+export const notYetMissing = (error: unknown) => { early.push(error) }
+
+/** Vite says so of every part that fails, before whoever asked for it hears of it. So this looks a moment later, when `notYetMissing` has been told. */
+export const mendMissingParts = () => window.addEventListener('vite:preloadError', ({ payload }) => {
+  setTimeout(() => {
+    const at = early.indexOf(payload)
+    if (at < 0) void mend()
+    else early.splice(at, 1)
+  })
+})
