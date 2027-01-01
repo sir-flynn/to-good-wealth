@@ -152,14 +152,3 @@ export function battlements(bag: Bag, x0: number, x1: number, z0: number, z1: nu
 export function steps(bag: Bag, x0: number, x1: number, z: number, high: number, by: Ink, count = Math.max(2, Math.round(high / 0.18))) {
   for (let i = 0; i < count; i++) bag.box([x0 - i * 0.1, x1 + i * 0.1], [-0.6, high * (1 - i / count)], [z, z + (i + 1) * 0.32], by)
 }
-
-/** A balustrade of stone along the edge of something. */
-export function balustrade(bag: Bag, a: readonly [number, number], b: readonly [number, number], y: number, by: Ink = PALE) {
-  const long = Math.hypot(b[0] - a[0], b[1] - a[1])
-  bag.at(a[0], y, a[1], Math.atan2(-(b[1] - a[1]), b[0] - a[0]), () => {
-    bag.box([0, long], [0.8, 0.95], [-0.14, 0.14], by, '')
-    bag.box([0, long], [0, 0.12], [-0.14, 0.14], by)
-    if (bag.shows(0.35)) for (let u = 0.2; u < long; u += 0.42) bag.lathe(u, 0, [[0.05, 0.1], [0.1, 0.35], [0.05, 0.8]], by, 5)
-    if (bag.shows(0.5)) for (let u = 0; u <= long + 0.01; u += Math.max(2.4, long / Math.max(1, Math.round(long / 3)))) bag.box([u - 0.17, u + 0.17], [0, 1.1], [-0.17, 0.17], by)
-  })
-}

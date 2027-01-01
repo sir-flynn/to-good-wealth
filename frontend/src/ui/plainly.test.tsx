@@ -9,6 +9,7 @@ import { missedNews } from './logic/away'
 import { card, dream, player, stamps, state } from './logic/testState'
 import { DreamOpened } from './dream/DreamOpened'
 import { Headlines } from './money/Headlines'
+import { Passport } from './passport/Passport'
 import { PricedAnswers } from './relying/PricedAnswers'
 import { Dealt } from './turn/Dealt'
 import { Welcome } from './turn/Welcome'
@@ -43,7 +44,7 @@ it('says what an answer leaves in cash, where it can be paid for', () => {
 })
 
 it('says what net worth is not for, and leads with the payday in The Good Life', () => {
-  const page = (ring: 'inner' | 'outer') => words(<Headlines state={state([player({ ring })])} me={player({ ring })} onShowDream={() => {}} />)
+  const page = (ring: 'inner' | 'outer') => words(<Headlines state={state([player({ ring })])} me={player({ ring })} />)
   expect(page('inner')).toMatch(/Net worth.*Cash.*Left each payday/)
   expect(page('outer')).toMatch(/Left each payday.*Cash.*Net worth/)
 })
@@ -82,9 +83,9 @@ it('tells somebody who was away what moved their cash', () => {
 
 it('always says how far the dream is in The Good Life, and that it is bought there', () => {
   const at = (patch = {}) => {
-    const me = player({ ring: 'outer', pos: 0, ...patch })
+    const me = player({ ring: 'outer', pos: 0, stamps: stamps(8), ...patch })
     const table = state([me], { phase: 'roll' })
-    return [<DreamOpened state={table} me={me} onClose={() => {}} />, <Headlines state={table} me={me} onShowDream={() => {}} />].map(words)
+    return [<DreamOpened state={table} me={me} onClose={() => {}} />, <Passport state={table} me={me} onClose={() => {}} />].map(words)
   }
   for (const page of at()) expect(page).toMatch(/4 spaces ahead/i)
   for (const page of at()) expect(page).toContain('You buy it there.')

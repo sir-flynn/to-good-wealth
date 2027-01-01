@@ -18,10 +18,10 @@ import { Owned } from '../works/Owned'
 import { UpYourSleeve } from '../works/UpYourSleeve'
 import styles from './Accounts.module.css'
 import { Entry } from './Entry'
-import { HeadlineProgress } from './HeadlineProgress'
 import { Headlines } from './Headlines'
 import { Lines } from './Lines'
 import { LoanLine } from './LoanLine'
+import { ToLeave } from './ToLeave'
 import { Payday } from './Month'
 import { howSold, ownedInGrind } from './owning'
 import { WayOn } from './WayOn'
@@ -31,29 +31,27 @@ import { Spread, useSplit } from './Page'
 /** The part with every loan and its repayment. */
 export const YOU_OWE = 'you-owe'
 
-interface Props extends ActionSender { state: GameState; me: Player; /** Once the camera has gone to the dream. */ onShowDream?: () => void }
+interface Props extends ActionSender { state: GameState; me: Player }
 
 const OWNED = "Your assets. Property and businesses are at what similar ones sell for, companies that publish reports at today's share price, and other shares at what you paid. A buyer may offer more or less."
 const OWED = 'Your liabilities. What you borrowed yourself can be repaid in steps of £1,000, the other loans only in full. A mortgage on something you bought is settled when you sell it, and what it pays you is what is left after the mortgage.'
 const OUT_HERE = 'Everything you built came with you. Property, businesses and hotels are at what similar ones sell for, and shares at today\'s price. Before you roll you can do things up, so that they pay more, or sell them in a hurry, often for less than they are worth. There are no loans out here.'
 const EACH_PAYDAY = 'The tax on it has been taken already. You get it each time you land on or pass a payday. What a thing pays is what is left after its mortgage. Sell it, and its part goes.'
 
-const nothing = () => {}
-
 /** The two pages that the book opens at: what every payday brings and takes, and what a player owns and owes. */
 export const Accounts = (props: Props) => (props.me.ring === 'inner' ? <GrindAccounts {...props} /> : <GoodLifeAccounts {...props} />)
 
-function GrindAccounts({ state, me, act, busy, onShowDream = nothing }: Props) {
+function GrindAccounts({ state, me, act, busy }: Props) {
   const { mortgages, owned, owed } = balanceSheet(state, me)
   const things = ownedInGrind(state, me)
   const shut = bankShut(state, me, 'repay')
   const sold = howSold({ holdings: me.holdings, companies: state.companies })
   const split = useSplit()
-  const toLeave = <Band><HeadlineProgress state={state} me={me} onShowDream={onShowDream} /></Band> // under what was bought for it, or else beside the month
+  const toLeave = <Band><ToLeave me={me} /></Band> // under what was bought for it, or else beside the month
   return (
     <Spread
       left={(
-        <Headlines state={state} me={me} onShowDream={onShowDream}>
+        <Headlines state={state} me={me}>
           <div className={styles.besides}>
             <TaxToCome state={state} me={me} />
             <Turnover me={me} />
@@ -95,7 +93,7 @@ const WaysOn = ({ pension }: { pension: boolean }) => (
   <Part title={pension ? 'Pension and cover' : 'Cover'}><ul>{pension && <li><WayOn to="Pension" /></li>}<li><WayOn to="Cover" /></li></ul></Part>
 )
 
-function GoodLifeAccounts({ state, me, act, busy, onShowDream = nothing }: Props) {
+function GoodLifeAccounts({ state, me, act, busy }: Props) {
   const { mortgages, owned } = balanceSheet(state, me)
   const { saves = 0, abroad } = me.taxes ?? {}
   const brings = [
@@ -106,7 +104,7 @@ function GoodLifeAccounts({ state, me, act, busy, onShowDream = nothing }: Props
   return (
     <Spread
       left={(
-        <Headlines state={state} me={me} onShowDream={onShowDream}>
+        <Headlines state={state} me={me}>
           <div data-beside>
             <Part title="Each payday, after tax" explain={EACH_PAYDAY}>
               <Payday brings={brings} takes={spendingLines(me)} income={me.finances.income}>

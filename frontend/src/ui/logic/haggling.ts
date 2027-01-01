@@ -1,21 +1,10 @@
 import { money } from '../../net/money'
 import type { Card } from '../../net/protocol'
 
-export interface Choice { price: number; note: string }
-
 /** The deposit at a lower price: the discount comes off it first, down to half. Mirrors reprice in haggling.go. */
 export function depositAt({ cost = 0, price: asked = 0 }: Card, price: number): number {
   const least = Math.floor(Math.floor(cost / 2) / 10) * 10
   return Math.min(price, Math.max(least, cost - (asked - price)))
-}
-
-/** The offers a player may try, each with why or how far below the asking price it is. */
-export function choices(card: Card): Choice[] {
-  const asked = card.price ?? 0
-  return (card.offers ?? []).map((price) => {
-    const why = price === card.worth ? 'what similar ones sell for' : `${Math.round((1 - price / asked) * 100)}% less`
-    return { price, note: `${why}, ${money(depositAt(card, price))} to pay now` }
-  })
 }
 
 /** Whether the player could pay the deposit, if only at the lowest offer they may still try. There are no loans in The Good Life, so finding out more about anything dearer is money wasted. */

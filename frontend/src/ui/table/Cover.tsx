@@ -18,9 +18,9 @@ export function Cover({ aside, high, news }: { aside: Box | null; high: number; 
     const inner = ref.current?.closest('main')?.getBoundingClientRect()
     const safe = inner ? { top: inner.top, left: inner.left, right: innerWidth - inner.right, bottom: innerHeight - inner.bottom } : { top: 0, left: 0, right: 0, bottom: 0 }
     const cover = { top: top + safe.top, right: right + safe.right, bottom: bottom + safe.bottom, left: left + safe.left, whole: true }
-    useBoard.setState({ cover, covered: form === 'upright' ? cover.bottom : cover.right }) // the second for a still picture, which stands beside a card
-  }, [top, right, bottom, left, form, width, height])
+    useBoard.setState({ cover })
+  }, [top, right, bottom, left, width, height])
 
-  useLayoutEffect(() => () => useBoard.setState({ cover: null, covered: null }), [])
+  useLayoutEffect(() => () => useBoard.setState({ cover: null }), [])
   return <span ref={ref} hidden />
 }

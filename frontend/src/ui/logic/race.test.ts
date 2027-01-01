@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import type { GameState, Player, Score } from '../../net/protocol'
-import { alongTheCourse, flagAt, flagWords, nextPoints, onTheWayOut, pointsForPay, secondTurn, stillOpen } from './race'
+import { alongTheCourse, flagAt, flagWords, nextPoints, onTheWayOut, pointsForPay, secondTurn } from './race'
 import { player, race, score, stamps, state } from './testState'
 
 const fame = (reputation: number) => ({ reputation, style: 'builder' as const, name: '', about: '', why: '', since: 1, past: [] })
@@ -72,13 +72,6 @@ it('shows how near somebody is to leaving The Grind, as no more than the points 
   expect(onTheWayOut(half('inner'), 'me')).toBeCloseTo(5 / 75)
   expect(onTheWayOut(half('outer'), 'me')).toBe(0)
   expect(onTheWayOut(half('inner'), 'nobody')).toBe(0)
-})
-
-it('lets everybody see a comeback that is still open', () => {
-  const lost = (back: boolean) => stillOpen(player({ ring: 'outer', comebacks: [{ kind: 'case', points: 5, back }] }))
-  expect(lost(false)).toEqual(['5 more points for coming back from losing in court.'])
-  expect(lost(true)).toEqual([])
-  expect(stillOpen(player())).toEqual(['What they own covers 0% of what they spend.'])
 })
 
 it('explains a second turn to whoever has it and to everybody else', () => {

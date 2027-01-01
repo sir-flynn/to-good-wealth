@@ -1,6 +1,6 @@
 import { type KeyboardEvent, type ReactNode, useEffect, useId, useRef } from 'react'
 import { audio } from '../audio'
-import { useMoreBelow } from '../ui/common/useMoreBelow'
+import more from '../ui/common/more.module.css'
 import styles from './Pages.module.css'
 
 export type Page = 'table' | 'choices'
@@ -17,7 +17,6 @@ export function Pages({ page, onPage, children }: Props) {
   const id = useId()
   const list = useRef<HTMLDivElement>(null)
   const content = useRef<HTMLDivElement>(null)
-  const more = useMoreBelow(content)
   useEffect(() => { content.current?.scrollTo(0, 0) }, [page])
 
   function onKeyDown(event: KeyboardEvent) {
@@ -53,7 +52,7 @@ export function Pages({ page, onPage, children }: Props) {
           </button>
         ))}
       </div>
-      <div ref={content} role="tabpanel" id={`${id}-page`} aria-labelledby={`${id}-${page}`} className={styles.content} data-more={more || undefined}>{children}</div>
+      <div ref={content} role="tabpanel" id={`${id}-page`} aria-labelledby={`${id}-${page}`} className={`${styles.content} ${more.more}`}>{children}</div>
     </div>
   )
 }

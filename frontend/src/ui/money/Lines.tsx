@@ -13,7 +13,3 @@ function Line({ label, detail, value }: Omit<SheetLine, 'id'>) {
 }
 
 export const Lines = ({ lines }: { lines: SheetLine[] }) => <ul>{lines.map(({ id, ...line }) => <Line key={id} {...line} />)}</ul>
-
-export const Total = ({ label, value }: { label: string; value: number }) => (
-  <p className={styles.total}><span>{label}</span><span className={styles.amount}>{money(value)}</span></p>
-)

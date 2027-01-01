@@ -10,8 +10,12 @@ import { AQUALOT, DREAM_PLOTS, GLOBE, HOUSE_POSITION, HOUSE_SCALE, type Plot, PL
 import { AT_SEA } from '../seats'
 import { ringCount } from '../spaces'
 import { aqualotView, closeView, cramped, defaultView, dreamView, FOV, frame, HOUSE_VIEW, houseReach, type Insets, NO_INSETS, type View, viewDirection, wideView } from './framing'
-import { insetsFor, insetsForBay, insetsForClose, insetsForTown, type Screen, tooThinForLabels } from './insets'
+import { insetsFor, insetsForBay, insetsForTown, type Screen, tooThinForLabels } from './insets'
 import { placesFor } from '../../ui/table/places'
+
+/** So much from the foot of an upright phone, or from the right of one on its side. */
+const under = (bottom: number): Insets => ({ top: 60, right: 0, bottom, left: 0 })
+const beside = (right: number): Insets => ({ top: 0, right, bottom: 0, left: 0 })
 
 const CASES: [string, number, number, Insets][] = [
   ['laptop', 1440, 900, { ...NO_INSETS, right: 340, top: 64 }],
@@ -66,7 +70,7 @@ it.each(CASES)('keeps Aqualot at sea in the clear part of a %s', (_, width, heig
 })
 
 it.each([[390, 664], [360, 640]])('shows the space in play when a tall sheet leaves little of a %d by %d phone', (width, height) => {
-  const insets = insetsFor('game', 'portrait', width, height, 450)
+  const insets = under(450)
   expect(cramped(width, height, insets)).toBe(true)
   const whole = defaultView(width, height, insets)
   expect(whole.sink).toBeCloseTo(0)
@@ -76,31 +80,30 @@ it.each([[390, 664], [360, 640]])('shows the space in play when a tall sheet lea
 })
 
 it('shows the whole terrace on a phone while a gift is celebrated, unless hardly any of it is clear', () => {
-  const left = (covered: number) => insetsFor('game', 'portrait', 390, 844, covered)
-  expect(cramped(390, 844, left(560))).toBe(true)
-  expect(cramped(390, 844, left(560), true)).toBe(false)
-  expect(cramped(390, 844, left(720), true)).toBe(true)
+  expect(cramped(390, 844, under(560))).toBe(true)
+  expect(cramped(390, 844, under(560), true)).toBe(false)
+  expect(cramped(390, 844, under(720), true)).toBe(true)
 })
 
 it('shows the space in play when a long card covers most of a phone on its side', () => {
   const [width, height] = [844, 390]
-  expect(cramped(width, height, insetsFor('game', 'landscape', width, height, 320))).toBe(false)
-  const insets = insetsFor('game', 'landscape', width, height, 600)
+  expect(cramped(width, height, beside(340))).toBe(false)
+  const insets = beside(600)
   expect(cramped(width, height, insets)).toBe(true)
   framed(closeView(defaultView(width, height, insets), tileOf('inner', 9).position), width, height, insets)
 })
 
 it('leaves the label off a piece that a panel all but covers', () => {
-  expect(tooThinForLabels(390, 664, 600)).toBe(true)
-  expect(tooThinForLabels(390, 844, 720)).toBe(false)
+  expect(tooThinForLabels(390, 664, under(600))).toBe(true)
+  expect(tooThinForLabels(390, 844, under(720))).toBe(false)
   expect(tooThinForLabels(390, 664, null)).toBe(false)
-  expect(tooThinForLabels(844, 390, 600)).toBe(false)
+  expect(tooThinForLabels(844, 390, under(600))).toBe(false)
 })
 
 it('folding the sheet away gives the board the room', () => {
   const [width, height] = [390, 844]
   const distance = (covered: number) => {
-    const insets = insetsFor('game', 'portrait', width, height, covered)
+    const insets = under(covered)
     return frame(defaultView(width, height, insets), width, height, insets).distance
   }
   expect(distance(120)).toBeLessThan(distance(520))
@@ -108,7 +111,7 @@ it('folding the sheet away gives the board the room', () => {
 
 it.each([[390, 844], [390, 664]])('shows the whole bay as large as a phone of %d by %d allows, however tall the sheet was that folded for it', (width, height) => {
   const distance = (covered: number) => {
-    const insets = insetsForBay(insetsFor('game', 'portrait', width, height, covered), 'game', 'portrait')
+    const insets = insetsForBay(under(covered), 'game', 'portrait')
     expect(height - insets.top - insets.bottom).toBeGreaterThan(300)
     const view = wideView(width, height, insets)
     expect(framed(view, width, height, insets)).toBeGreaterThan(0.9)
@@ -252,12 +255,10 @@ it.each([['laptop', 1280, 800], ['laptop', 1920, 1080], ['landscape', 844, 390],
   }
 })
 
-it('makes room on a laptop for a card wider than most', () => {
-  const right = (covered: number | null) => insetsFor('game', 'laptop', 1366, 650, covered).right
-  expect(right(320)).toBe(right(null))
-  const insets = insetsFor('game', 'laptop', 1366, 650, 520)
-  expect(insets.right).toBeGreaterThan(520)
-  framed(defaultView(1366, 650, insets), 1366, 650, insets)
+it('makes room on a laptop for a card', () => {
+  const [calm, dealt] = [false, true].map((out) => insetsFor('game', 'laptop', 1366, 650, { ...placesFor(1366, 650, { dealt: out }).clear, whole: true }))
+  expect(dealt.right).toBeGreaterThan(calm.right + 400)
+  framed(defaultView(1366, 650, dealt), 1366, 650, dealt)
 })
 
 it.each(LAPTOPS)('keeps every icon out from under the race and the news at the bottom left of a laptop of %d by %d', (width, height) => {
@@ -273,18 +274,11 @@ it.each(LAPTOPS)('keeps every icon out from under the race and the news at the b
   }
 })
 
-it.each([[390, 844, 520, 120], [390, 844, 560, 220], [390, 664, 460, 200]])('keeps the space in play out from under the lines at the top of a %d by %d phone, with %d px of sheet and %d of lines', (width, height, covered, lines) => {
-  const insets = insetsForClose(insetsFor('game', 'portrait', width, height, covered), height, lines)
-  expect(insets.top).toBeCloseTo(Math.min(lines, height * 0.8 - covered))
-  expect(insets.top).toBeGreaterThan(insetsFor('game', 'portrait', width, height, covered).top)
-  expect(framed(closeView(defaultView(width, height, insets), tileOf('outer', 9).position), width, height, insets)).toBeGreaterThan(0.6)
-})
-
 it('has a town above the sheet for somebody who may be reading it, and lower down for somebody who asked and has it folded', () => {
-  const insets = insetsFor('game', 'portrait', 390, 844, 520)
+  const insets = under(520)
   expect(insetsForTown(insets, 'portrait', false)).toMatchObject({ top: 160, bottom: 520 })
   expect(insetsForTown(insets, 'portrait', true)).toMatchObject({ top: 160, bottom: 200 })
-  const sideways = insetsFor('game', 'landscape', 844, 390, 340)
+  const sideways = beside(340)
   for (const asked of [true, false]) expect(insetsForTown(sideways, 'landscape', asked)).toEqual(sideways)
 })
 
@@ -302,7 +296,7 @@ it.each(TABLES)('keeps the space in play in what a table on %s leaves of the boa
   const close = cramped(width, height, insets)
   const { position } = tileOf('inner', 3)
   const view = close ? closeView(whole, position) : whole
-  const framing = frame(view, width, height, close ? insetsForClose(insets, height, 0) : insets)
+  const framing = frame(view, width, height, insets)
   const camera = new PerspectiveCamera(FOV, width / height, 0.5, 3000)
   camera.position.copy(viewDirection(view)).multiplyScalar(framing.distance)
   camera.lookAt(0, 0, 0)
@@ -315,9 +309,9 @@ it.each(TABLES)('keeps the space in play in what a table on %s leaves of the boa
   expect(y).toBeLessThan(height - insets.bottom)
 })
 
-it('adds nothing for lines or a sheet that folds to edges which a table has said', () => {
+it('adds nothing for a sheet that folds to edges which a table has said', () => {
   const clear: Insets = { top: 56, right: 0, bottom: 358, left: 0, whole: true }
-  expect(insetsForBay(clear, 'game', 'portrait', 100)).toBe(clear)
+  expect(insetsForBay(clear, 'game', 'portrait')).toBe(clear)
   expect(insetsForTown(clear, 'portrait', true)).toBe(clear)
   expect(insetsForTown(clear, 'portrait', false)).toEqual(clear)
 })

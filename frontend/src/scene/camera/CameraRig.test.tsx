@@ -145,7 +145,7 @@ afterEach(async () => {
   loan.lent = live.travelling = false
   await tell(() => {
     director.leave('board', 'dream', 'house', 'town', 'place')
-    useBoard.setState({ viewing: null, covered: null, moving: [], alone: false })
+    useBoard.setState({ viewing: null, cover: null, moving: [], alone: false })
   })
   await tell(() => root.unmount())
   vi.restoreAllMocks()
@@ -278,12 +278,12 @@ it('keeps a hand within the usual limits, and draws a picture beyond them no fur
 
 it('keeps the zoom of a hand when the sheet on a phone opens or folds, without a jump', async () => {
   await open(390, 844)
-  await tell(() => useBoard.setState({ covered: 160 }))
+  await tell(() => useBoard.setState({ cover: { top: 60, right: 0, bottom: 160, left: 0 } }))
   settle()
   const usual = stand().distance
   await wheel(-300)
   const share = frame().distance / usual
-  await tell(() => useBoard.setState({ covered: 440 }))
+  await tell(() => useBoard.setState({ cover: { top: 60, right: 0, bottom: 440, left: 0 } }))
   expect(stand().distance).toBeCloseTo(usual * share)
   glides()
   const zoomed = stand()

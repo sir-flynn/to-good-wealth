@@ -1,4 +1,4 @@
-import type { Craze, CrazeCard, CrazeMinutes, GameState, Player } from '../../net/protocol'
+import type { CardKind, Craze, CrazeCard, CrazeMinutes, GameState, Player } from '../../net/protocol'
 import { isAffair } from './cardMoney'
 import { rolled } from './dice'
 
@@ -28,6 +28,12 @@ const MOST_IN_BRIEF = 3 // answers to a question from the press, before they lea
 
 /** A turn of fame, a problem, a question with a fourth answer, a big deal, something to mend, the last money and an evening at the casino have more to read than any other card, so the panel makes room for them. Once it is a gift, the board needs the room more. */
 export const isLongRead = (state: GameState, moving: boolean) => state.phase === 'card' && Boolean(state.card && (state.card.craze || state.card.kind === 'problem' || state.card.kind === 'caller' || (state.card.publicity?.answers.length ?? 0) > MOST_IN_BRIEF || state.card.sayso || state.card.kind === 'backing' || isAffair(state.card))) && !moving && !isBeingGiven(state)
+
+/** They have facts to weigh up beside their words. */
+const OFFERS = new Set<CardKind | undefined>(['approach', 'meeting'])
+
+/** Whether a card that is out has the whole width of a phone on its side, where it needs that to be read. */
+export const needsWidth = (state: GameState) => isLongRead(state, false) || OFFERS.has(state.card?.kind) || Boolean(state.card?.publicity && !state.card.publicity.outcome)
 
 /** The one rule on the first card, then the hint that goes with each question. */
 export function ruleFor({ step, how, ladder }: CrazeCard, mine: boolean) {

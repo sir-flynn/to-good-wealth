@@ -7,7 +7,7 @@ import { LandmarksDialog } from '../../../src/ui/landmarks/LandmarksDialog'
 import { LettersPanel } from '../../../src/ui/letter/LettersPanel'
 import { landmarks, quarter } from '../../../src/ui/logic/testEmpire'
 import { race, score } from '../../../src/ui/logic/testState'
-import { type atPost, useAt } from '../../../src/ui/players/at'
+import { useAt } from '../../../src/ui/players/at'
 import { TableDialog } from '../../../src/ui/players/TableDialog'
 import { Reputation } from '../../../src/ui/fame/Reputation'
 import { RaceDialog } from '../../../src/ui/race/RaceDialog'
@@ -88,7 +88,7 @@ const on = (state: GameState, opened: ReactNode) => <Whole state={state} opened=
 const props = (state: GameState) => ({ state, me: me(state), onClose: nothing })
 const seat = (state: GameState, id: string) => { towns(); useAt.setState({ seat: id }); return on(state, <TableDialog {...props(state)} />) }
 const list = (state: GameState) => { towns(); useAt.setState({ seat: null }); return on(state, <TableDialog {...props(state)} />) }
-const post = (state: GameState, part: Parameters<typeof atPost>[0], letters = LETTERS) => { useAt.setState({ post: part }); useGame.setState({ letters: { letters, older: letters.length ? 2 : 0 } }); return on(state, <LettersPanel {...props(state)} />) }
+const post = (state: GameState, part: 'log' | 'letters', letters = LETTERS) => { useGame.setState({ mine: { letters: part === 'letters' ? 1 : 0 } as Mine, letters: { letters, older: letters.length ? 2 : 0 } }); return on(state, <LettersPanel {...props(state)} />) }
 
 /** The same after one press. */
 function Pressed({ name, children }: { name: RegExp; children: ReactNode }) {

@@ -1,9 +1,8 @@
 import { expect, test } from 'vitest'
 import { figureStory, justKnown } from './fame'
 import { isCrowded } from './decisions'
-import { standings } from './standings'
 import { playerStatus } from './status'
-import { player, score, state } from './testState'
+import { player, state } from './testState'
 
 const fame = { reputation: 40, style: 'builder' as const, name: 'The builder', about: '', why: '', since: 5, past: [] }
 
@@ -29,12 +28,6 @@ test('gives a reputation as what somebody is up to only once they have their dre
   const status = (dreamTurn?: number) => playerStatus(player({ id: 'bea', ring: 'outer', fame, dreamTurn }), state([]), 'me')
   expect(status()).toBe('The Good Life')
   expect(status(5)).toBe('Reputation 40')
-})
-
-test('ranks by points once there are any', () => {
-  const [me, bea] = [player({ ring: 'outer', cash: 9_000_000 }), player({ id: 'bea', name: 'Bea' })]
-  expect(standings(state([bea, me]))[0].id).toBe('me')
-  expect(standings(state([me, bea], { scores: [score('bea', 'Bea'), score('me', '')] }))[0].id).toBe('bea')
 })
 
 test('says in the results what somebody became, to them and about them', () => {

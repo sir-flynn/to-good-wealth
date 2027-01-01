@@ -38,10 +38,6 @@
   scrollbar-width: none;
 }
 
-.content[data-more] {
-  mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
-}
-
 .tab:focus-visible {
   outline: 3px solid var(--lamplight);
   outline-offset: -5px;

@@ -1,6 +1,6 @@
 import { type CSSProperties, type ReactNode, useRef } from 'react'
 import { useParts } from '../common/useParts'
-import panel from '../turn/ActionPanel.module.css'
+import panel from '../turn/MoveParts.module.css'
 import { MoveParts } from '../turn/MoveParts'
 import { useKeepPlace } from '../turn/useKeepPlace'
 import type { Move } from '../turn/useMove'

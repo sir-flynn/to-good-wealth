@@ -9,15 +9,6 @@
   gap: 12px;
 }
 
-.total {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding-top: 7px;
-  border-top: 1px solid var(--line);
-  font-weight: 600;
-}
-
 .main > span:first-child {
   min-width: 0;
   overflow-wrap: anywhere;

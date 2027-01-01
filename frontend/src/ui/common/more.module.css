@@ -1,0 +1,6 @@
+/* For what scrolls: its lower edge is in shade while there is more below. The last words bring a cover of the ground with them, which hides the shade. */
+.more {
+  background:
+    linear-gradient(var(--ground), var(--ground)) bottom / 100% 20px no-repeat local,
+    linear-gradient(transparent, rgb(20 10 30 / 24%)) bottom / 100% 14px no-repeat;
+}

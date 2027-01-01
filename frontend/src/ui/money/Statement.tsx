@@ -23,7 +23,7 @@ export function Statement({ state, me, onClose, at }: Props) {
   const canBank = bankOpen(state, me)
   const all = { state, me, act, busy }
   const contents: Record<PageName, () => ReactNode> = {
-    'Your money': () => <Accounts {...all} onShowDream={onClose} />,
+    'Your money': () => <Accounts {...all} />,
     'What you own': () => null, // the other half of the first
     Pension: () => <Pension {...all} />,
     Cover: () => <Cover {...all} canBank={canBank} />,

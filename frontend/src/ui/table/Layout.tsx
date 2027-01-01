@@ -7,10 +7,10 @@ import { endRoom, makesRoom, useCeremony } from '../../scene/honours/room'
 import { lookBack, lookWide, recentre, useBoard } from '../../scene/store'
 import { leaveTown, useGuide } from '../../scene/town/guide'
 import { useAway } from '../../scene/world/away'
-import { useLongRead } from '../craze/useLongRead'
 import { FlyButton } from '../hobby/FlyButton'
 import { useUnread } from '../investor/useUnread'
 import { cardMoves } from '../logic/cardMoves'
+import { needsWidth } from '../logic/craze'
 import { caseToAnswer, openDecisions } from '../logic/decisions'
 import { knows } from '../logic/hobby'
 import { type AllSlips, inOrder, slipsFor } from '../logic/slips'
@@ -19,10 +19,9 @@ import { DreamReady } from '../money/DreamReady'
 import type { OpenPanel, PanelName } from '../panels'
 import { atSeat } from '../players/at'
 import { CallContext } from '../turn/CallContext'
-import { useAnySlips } from '../turn/BeforeRoll'
+import { useBeside } from '../turn/BeforeRoll'
 import { hasCard } from '../turn/Decisions'
 import { useSettled } from '../turn/settled'
-import { useCrowded } from '../turn/useCrowded'
 import { type Move, useMove } from '../turn/useMove'
 import { useTell } from '../turn/useTell'
 import { useLayout } from '../useLayout'
@@ -76,8 +75,6 @@ export function TableLayout({ state, me, moving, open }: LayoutProps) {
   const told = useStill(state, moving)
   const unread = useUnread(told)
   const mine = useGame((game) => game.mine)
-  const crowded = useCrowded(state, me)
-  const long = useLongRead(state, me, moving) || Boolean(state.card?.publicity && !state.card.publicity.outcome)
   const out = useBoard((board) => board.wide || board.looking)
   const wide = useBoard((board) => board.wide)
   const town = useGuide(({ at, hint }) => at !== null || hint)
@@ -102,7 +99,7 @@ export function TableLayout({ state, me, moving, open }: LayoutProps) {
   const hides = dealt && (put || makesWay)
   const strip = !dealt && (out || town)
   const bare = strip || (!dealt && (put || makesWay)) // no small card either
-  const story = dealt && long
+  const story = dealt && (move.moment === 'sleeping' || (/card|letter/.test(move.moment) && needsWidth(state)))
   const fold = () => {
     if (ceremony) endRoom() // the ceremony goes on behind the move
     if (out) { lookBack(); lookWide(false) }
@@ -118,15 +115,15 @@ export function TableLayout({ state, me, moving, open }: LayoutProps) {
     dealt: dealt && !hides, touched: aboutIn(move, state, me), story, need, least: need && height.least, folded: hides, strip,
   }
   const slips = slipsFor(told, me, mine)
-  const slipped = useAnySlips({ state, me, mine }, layout !== 'laptop')
-  const calm = lay === 'dice' && !(slipped || late || me.still || state.encore || state.pause || state.call || (me.ring === 'outer' && knows(me, 'wings'))) // nothing but the dice
+  const laid = useBeside({ state, me, mine }, layout !== 'laptop')
+  const calm = lay === 'dice' && !(laid.any || late || me.still || state.encore || state.pause || state.call || (me.ring === 'outer' && knows(me, 'wings'))) // nothing but the dice
   const plain = plainNews(told, me, unread)
   if (layout === 'landscape' && dealt) delete plain.dream // it lies in the lower row then, where there is no room for a slip, and its face says the same
   const on = state.card && /card|letter|sleeping/.test(move.moment)
   const lies = dealt ? !hides : lay === 'small' && !bare && on
   const wanted = dealt && !hides && Boolean(on && state.card!.kind === 'market' && cardMoves(state.card!, state, me).sells.length)
   const Moves = useMovement()
-  const beside: AsideNeeds = { crowded: crowded && lay === 'dice', dice: lay === 'dice', news, asked: Boolean((state.pause && !state.pause.on) || state.call || me.still), slip: Boolean(plain.dream ?? slips.dream.length) }
+  const beside: AsideNeeds = { crowded: laid.full && lay === 'dice', dice: lay === 'dice', news, asked: Boolean((state.pause && !state.pause.on) || state.call || me.still), slip: Boolean(plain.dream ?? slips.dream.length) }
   const settles = useDealing({ move, state, me, slips, moment, back: () => {
     if (ceremony) endRoom()
     lookBack()
@@ -216,7 +213,7 @@ function MoveHere({ move, dealt, lays, story, beside, onHeight }: Here) {
           foot={beside.dice || places.form === 'upright'}
           onHeight={onHeight}
           brief={places.form !== 'laptop' && beside.asked}
-          inside={<DreamReady state={state} me={me} slip={beside.dice} />}
+          inside={<DreamReady state={state} me={me} />}
           below={beside.dice && <FlyButton state={state} me={me} act={act} busy={busy} closed={Boolean(caseToAnswer(state, me))} />}
         />
       )}

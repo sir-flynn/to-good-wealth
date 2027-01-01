@@ -13,7 +13,7 @@ import { TOWN_PLACES, TOWN_SCALE } from '../layout'
 import { holdJudgement } from '../pace/FrameTimes'
 import { useMoving } from '../pace/useMoving'
 import { stage } from '../stage/stage'
-import { coveredIn, useBoard } from '../store'
+import { useBoard } from '../store'
 import { clearIn } from './clearest'
 import { FAR, NEAR } from './draw/detail'
 import { inTwoCalls } from './draw/handOver'
@@ -132,7 +132,7 @@ function TownsInPlay({ card, warm }: { card: number | null; warm: RefObject<bool
     if (!keeper || !players || phase === 'lobby') return
     const all = (residents.current = residentsOf({ players }, residents.current))
     if (!all.length) return
-    const dealt = (places.current ??= placesFor(streetsOf({ streets }, all), clearIn(width, height, layout, coveredIn(useBoard.getState()))))
+    const dealt = (places.current ??= placesFor(streetsOf({ streets }, all), clearIn(width, height, layout, useBoard.getState().cover)))
     const where = new Map(all.map(({ id, street }) => [id, TOWN_PLACES[placeOf(street, all, myId, dealt)]]))
     keeper.want({ seed, residents: all, places: where, myId, turnId: turnId ?? null, far: FAR[towns], near: NEAR[towns] })
   }, [keeper, players, phase, streets, turnId, myId, seed, towns, width, height, layout])

@@ -3,7 +3,7 @@ import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import type { Card, GameState } from '../../net/protocol'
 import { useGame } from '../../net/store'
 import { lookWide, useBoard } from '../../scene/store'
-import { useMoreBelow } from '../common/useMoreBelow'
+import { useParts } from '../common/useParts'
 import { openPage, type Part } from '../logic/testPage'
 import { card, holding, player, state } from '../logic/testState'
 import { sharesFace } from './faces/shares'
@@ -83,22 +83,16 @@ it('opens a sheet with the focus on its title, and not on the first thing that c
   expect(on()).toBe('The race')
 })
 
-it('reads a paper from its beginning when something new is told, and says that there is more of it', () => {
+it('reads a paper from its beginning when something new is told', () => {
   const paper = (told: string, words = 'Once upon a time') => <ToldContext value={told}><PaperCard form="story" title="A story" words={words} /></ToldContext>
   open.render(paper('one'))
   const words = () => open.page.body.querySelectorAll('[data-part]').find(({ textContent }) => textContent.startsWith('Once'))!
-  expect(words().hasAttribute('data-more')).toBe(false)
   Object.assign(words(), { scrollHeight: 400, clientHeight: 100, scrollTop: 120 })
   open.sizes.look()
   open.render(paper('one'))
-  expect(words().hasAttribute('data-more')).toBe(true)
   expect(words().scrollTop).toBe(120)
   open.render(paper('two', 'Once more'))
   expect(words().scrollTop).toBe(0)
-  words().scrollTop = 300
-  open.sizes.look()
-  open.render(paper('two', 'Once more'))
-  expect(words().hasAttribute('data-more')).toBe(false)
 })
 
 it('goes back to the beginning of a paper in the game when its news has come', () => {
@@ -131,8 +125,8 @@ it('builds nothing again and measures nothing for a message that changes nothing
 it('measures something else that has taken its place', () => {
   const Page = ({ id }: { id: number }) => {
     const ref = useRef<HTMLDivElement>(null)
-    const more = useMoreBelow(ref)
-    return <div key={id} ref={ref} data-more={more || undefined}>words</div>
+    useParts(ref, (box) => [box], () => {})
+    return <div key={id} ref={ref}>words</div>
   }
   open.render(<Page id={1} />)
   const built = open.sizes.built

@@ -1,5 +1,5 @@
-import { type KeyboardEvent, type ReactNode, type Ref, useRef } from 'react'
-import { useMoreBelow } from '../common/useMoreBelow'
+import type { KeyboardEvent, ReactNode, Ref } from 'react'
+import more from '../common/more.module.css'
 import styles from './EndPaper.module.css'
 
 interface Props {
@@ -21,11 +21,9 @@ interface Props {
 
 /** The one paper on the table as the game ends. */
 export function EndPaper({ ref, titled, label, page, whole, live, onKeyDown, children, foot }: Props) {
-  const content = useRef<HTMLDivElement>(null)
-  const more = useMoreBelow(content)
   return (
     <section ref={ref} className={`${styles.paper} ${whole ? styles.whole : ''}`} data-whole={whole || undefined} data-on="paper" tabIndex={label ? -1 : undefined} aria-labelledby={titled} aria-label={label} onKeyDown={onKeyDown}>
-      <div key={page} ref={content} className={styles.content} data-more={more || undefined} aria-live={live ? 'polite' : undefined}>{children}</div>
+      <div key={page} className={`${styles.content} ${more.more}`} aria-live={live ? 'polite' : undefined}>{children}</div>
       <div className={styles.foot}>{foot}</div>
     </section>
   )

@@ -5,7 +5,6 @@ import { hoursOf } from '../../lobby/hours'
 import { MANY_PLAYERS, rollsLeft, turnsLeft } from './closing'
 import { nextPart, offeredWords, waitsFor } from './landmarks'
 import { inSentence } from './craze'
-import { LOSSES } from './moments'
 import { dreamGap, dreamOf, grindProgress, hasEscaped } from './progress'
 import { scoreOf } from './standings'
 import { listOf, plural } from './words'
@@ -145,14 +144,6 @@ export function onTheWayOut(state: GameState, id: string): number {
   const player = state.players.find((each) => each.id === id)
   if (!state.race || player?.ring !== 'inner') return 0
   return (grindProgress(player) * state.race.worth.freedom) / courseLength(state)
-}
-
-/** What everybody can see of somebody who has points to earn that are on no ladder: how near they are to leaving, and losses they may come back from. */
-export function stillOpen(player: Player): string[] {
-  return [
-    ...(player.ring === 'inner' ? [`What they own covers ${Math.floor(grindProgress(player) * 100)}% of what they spend.`] : []),
-    ...(player.comebacks ?? []).filter(({ back }) => !back).map(({ kind, points }) => `${plural(points, 'more point')} for coming back from ${LOSSES[kind]}.`),
-  ]
 }
 
 const TOLD: Record<Secret['kind'], string> = { tax: 'Not declared', scheme: 'You joined', answer: 'You said it in public' }

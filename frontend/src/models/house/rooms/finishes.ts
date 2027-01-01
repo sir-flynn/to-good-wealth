@@ -41,7 +41,6 @@ export const duck = finish('#e8c02e', 0.45)
 export const fruit = [finish('#c98a33', 0.5), finish('#a9573f', 0.5), finish('#8f9a4a', 0.5)]
 export const spines = [clay, ochre, bottle, ink, ivory, aubergine, leather, linen, plasterDeep, dark].map((cloth) => ({ ...cloth, roughness: 0.8 }))
 export const leafDeep = finish('#64805f', 0.7, { pattern: PATTERN.leaf })
-export const soil = finish('#3b2c2c', 0.98)
 export const petal = finish('#d9a9a0', 0.8)
 
 // what gives light. The colour only tints it: how warm each room is comes from its lamps
@@ -51,7 +50,6 @@ export const drop = finish('#ffeede', 0.2, { glow: 2.2 })
 export const strip = finish('#ffe3c2', 0.6, { glow: 2.2 })
 export const moon = finish('#fff6ea', 0.9, { glow: 1.6 })
 export const embers = finish('#7a4a3c', 0.9, { glow: 0.5 })
-export const poolLight = finish('#e6f4ff', 0.4, { glow: 1.6 })
 export const clearGlass = finish('#efe6ea', 0.05)
 
 /** The same, a little lighter or darker, so that no two boards or books are quite alike. */

@@ -2,7 +2,9 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { useGame } from '../net/store'
 import { director } from './camera/director'
 import type { Shot } from './camera/shot'
-import { arrived, departed, isWide, lookAt, lookBack, lookWide, recentre, showDream, thrownInstantly, useBoard, view } from './store'
+import { arrived, departed, lookAt, lookBack, lookWide, recentre, showDream, thrownInstantly, useBoard, view } from './store'
+
+const isWide = () => useBoard.getState().wide
 
 const viewing = () => useBoard.getState().viewing
 const setOut = () => director.ask({ kind: 'place', placeId: 'gleneagles' }, 'asked')

@@ -8,7 +8,7 @@ import { momentWords } from '../logic/moments'
 import { player, race, state } from '../logic/testState'
 import { PlayerRow } from '../players/PlayerRow'
 import { OfferLetter } from './OfferLetter'
-import { HonourNews } from './HonourNews'
+import { TheMove } from '../turn/testMove'
 import { publicPlayer } from '../table/public'
 import { Seats } from '../table/Seats'
 import { HonourRule } from './HonourRule'
@@ -27,14 +27,14 @@ function told(mine: Mine | null, render: () => string) {
   begun.mine = mine
   try { return render() } finally { begun.mine = null }
 }
-const news = (honours: Mine['honours']) => told({ honours }, () => renderToStaticMarkup(<HonourNews state={state([me])} {...idle} />))
+const news = (honours: Mine['honours']) => told({ honours }, () => renderToStaticMarkup(<TheMove state={state([me], { phase: 'roll' })} me={me} />))
 
 it('has the letter wait on the turn, then what came of it, and otherwise at most a hint', () => {
   expect(news({ letter })).toMatch(/A letter that only you can see.*Not a bill, for once/)
   expect(news({ letter })).not.toContain('content?') // until it is opened
   expect(news({ reply: 'You wrote back, kindly.' })).toContain('You wrote back, kindly.')
   expect(news({ near: 'People are saying good things.' })).toContain('good things')
-  expect(news(undefined)).toBe('')
+  expect(news(undefined)).not.toMatch(/A letter that only you can see|You wrote back|good things/)
 })
 
 it('gives every answer the same look, and none of them is guessed', () => {

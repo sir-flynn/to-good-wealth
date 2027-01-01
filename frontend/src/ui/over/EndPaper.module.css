@@ -51,18 +51,6 @@
   flex: none;
 }
 
-/* Words fade out where there are more of them to scroll to. */
-.content[data-more]::after {
-  content: '';
-  position: sticky;
-  bottom: -3px;
-  flex: none;
-  height: 26px;
-  margin-top: -40px;
-  background: linear-gradient(transparent, var(--ground));
-  pointer-events: none;
-}
-
 .content h1 {
   font-size: clamp(23px, 1.98vw, 27px);
   overflow-wrap: anywhere;

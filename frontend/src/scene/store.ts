@@ -24,12 +24,8 @@ interface BoardState {
   alone: boolean
   /** Whether the whole bay is in view rather than the board as it is played. */
   wide: boolean
-  /** Pixels hidden by the sheet at the bottom of a phone held upright, or the column at the right of any wider window, once measured. */
-  covered: number | null
-  /** The same for a table, which covers several edges at once. It counts in place of `covered` when it is there. */
+  /** What the table hides at each edge, once it has said so, for the camera and whatever keeps clear as it does. */
   cover: Insets | null
-  /** Pixels that the bar and the lines below it take at the top of a phone held upright, once measured. */
-  lines: number
   /** Goes up each time the player asks for the whole board again, after turning it by hand or looking at a dream. */
   recentred: number
   /** Where the introductory reel stands the camera; null in a game. */
@@ -44,11 +40,8 @@ interface BoardState {
 
 /** What the scene is showing, as opposed to what the server says. */
 export const useBoard = create<BoardState>()(() => ({
-  marked: {}, moving: [], hovered: null, tapped: null, viewing: null, house: false, looking: false, alone: false, wide: false, covered: null, cover: null, lines: 0, recentred: 0, shot: null, jumps: 0, turned: 0, picture: 'loading',
+  marked: {}, moving: [], hovered: null, tapped: null, viewing: null, house: false, looking: false, alone: false, wide: false, cover: null, recentred: 0, shot: null, jumps: 0, turned: 0, picture: 'loading',
 }))
-
-/** What the interface is known to cover, for the camera and whatever keeps clear as it does. */
-export const coveredIn = ({ cover, covered }: Pick<BoardState, 'cover' | 'covered'>) => cover ?? covered
 
 /** Whether the camera is close to something beside the board. */
 export const isClose = ({ viewing, house }: Pick<BoardState, 'viewing' | 'house'>) => viewing !== null || house
@@ -140,9 +133,6 @@ export function lookWide(wide: boolean) {
   if (!wide) director.leave('board')
   else if (director.visit?.subject.kind !== 'place') director.ask({ kind: 'board', view: 'wide' }, 'asked')
 }
-
-/** Whether the whole bay is in view, for whatever begins by itself: it waits, as a visit that nobody asked for may not take the camera from one that somebody did. */
-export const isWide = () => useBoard.getState().wide
 
 /** `viewing`, `house`, `wide` and `looking` are what the director says they are. The same dream on the same plot stays the same object, so that nothing is drawn afresh for it. */
 director.watch(visit => {

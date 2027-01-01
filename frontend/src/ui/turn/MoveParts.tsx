@@ -1,14 +1,14 @@
 import { type ReactNode, type RefObject, useEffect, useRef } from 'react'
 import { CallVote } from '../closing/CallVote'
 import { EncoreBar } from '../closing/EncoreBar'
-import { useMoreBelow } from '../common/useMoreBelow'
+import more from '../common/more.module.css'
 import { PauseQuestion } from '../pause/PauseQuestion'
 import { ToldContext } from '../table/PaperCard'
 import { STAGES } from '../table/stages'
-import styles from './ActionPanel.module.css'
 import { MissedNote } from './MissedNote'
 import { PassedNote } from './PassedNote'
 import { QuietNote } from './QuietNote'
+import styles from './MoveParts.module.css'
 import type { Move } from './useMove'
 import { Waiting } from './Waiting'
 
@@ -16,7 +16,6 @@ import { Waiting } from './Waiting'
 export function MoveParts({ move, content, inside, below, brief }: { move: Move; /** The part that scrolls. */ content?: RefObject<HTMLDivElement | null>; /** At the end of what scrolls. */ inside?: ReactNode; below?: ReactNode; /** Hardly any room, so who plays is left to their place card. */ brief?: boolean }) {
   const own = useRef<HTMLDivElement>(null)
   const scrolled = content ?? own
-  const more = useMoreBelow(scrolled)
   const { props, stage, moment, moving, needed, reading, told } = move
   const { state, me, act, busy } = props
   const { pause } = state
@@ -29,7 +28,7 @@ export function MoveParts({ move, content, inside, below, brief }: { move: Move;
       {pause && !pause.on && <PauseQuestion state={state} pause={pause} myId={me.id} />}
       {!pause?.on && <CallVote state={state} me={me} act={act} busy={busy} />}
       {!pause?.on && <EncoreBar state={state} me={me} act={act} busy={busy} />}
-      <div ref={scrolled} className={styles.content} data-more={more || undefined}>
+      <div ref={scrolled} className={`${styles.content} ${more.more}`}>
         {stage !== 'card' && !reading && missed}
         {(stage === 'roll' || stage === 'choose') && <PassedNote state={state} myId={me.id} />}
         <ToldContext value={told}><Stage {...props} /></ToldContext>

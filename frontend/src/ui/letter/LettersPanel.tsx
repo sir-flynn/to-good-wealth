@@ -1,8 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import type { GameState, Letters, Player } from '../../net/protocol'
 import { useGame } from '../../net/store'
 import text from '../common/text.module.css'
-import { useAt } from '../players/at'
 import { Log } from '../players/Log'
 import { Opened } from '../table/Opened'
 import { Page, Pages } from '../table/Pages'
@@ -20,8 +19,6 @@ export function LettersPanel({ state, me, onClose }: { state: GameState; me: Pla
   const online = useGame(({ status }) => status === 'open')
   const letters = useGame((game) => game.letters)
   const waiting = letters === null
-  const [asked] = useState(() => useAt.getState().post)
-  useEffect(() => useAt.setState({ post: null }), [])
   useEffect(() => {
     if (online) send({ type: 'letters' })
   }, [send, changes, online])
@@ -34,7 +31,7 @@ export function LettersPanel({ state, me, onClose }: { state: GameState; me: Pla
     <Opened
       title="Your post" look="post" onClose={onClose}
       tabs={{
-        label: 'Parts of the post', start: (asked ?? (changes > 0 ? 'letters' : 'log')) === 'log' ? LOG : LETTERS,
+        label: 'Parts of the post', start: changes > 0 ? LETTERS : LOG,
         list: [{ name: LOG, content: <Pages><Page><div className={styles.log}><Log state={state} /></div></Page></Pages> }, { name: LETTERS, content: <AllLetters letters={letters} me={me} /> }],
       }}
     />

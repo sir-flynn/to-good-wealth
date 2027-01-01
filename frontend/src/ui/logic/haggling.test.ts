@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import type { Card, Haggle } from '../../net/protocol'
 import { announcement } from './announcement'
 import { cardMoves } from './cardMoves'
-import { choices, depositAt, outcome, sellerHindsight, stillOpen } from './haggling'
+import { depositAt, outcome, sellerHindsight, stillOpen } from './haggling'
 import { card, player, state } from './testState'
 
 const flat = (patch: Partial<Card> = {}) =>
@@ -10,14 +10,12 @@ const flat = (patch: Partial<Card> = {}) =>
 const after = (answer: Haggle['answer'], patch: Partial<Card> = {}) =>
   flat({ offers: undefined, haggle: { asked: 60_000, offered: 54_000, answer, reply: 'A nod.' }, ...patch })
 
-test('each offer says how far below the asking price it is, and what it leaves to pay today', () => {
-  expect(choices(flat())[1]).toEqual({ price: 54_000, note: '10% less, £3,000 to pay now' })
-  expect(choices(flat({ worth: 40_000, offers: [54_000, 40_000] }))[1].note).toBe('what similar ones sell for, £3,000 to pay now')
+test('takes a discount off what there is to pay today, down to half of it', () => {
+  expect(depositAt(flat(), 54_000)).toBe(3000)
   expect(depositAt(flat({ price: 14_000, cost: 1500 }), 13_300)).toBe(800) // all of the discount
   expect(depositAt(flat({ price: 14_000, cost: 1500 }), 12_600)).toBe(750) // no lower than half
   expect(depositAt(flat({ price: 14_000, cost: 1530 }), 12_600)).toBe(760) // in tens, as the server rounds it
   expect(depositAt(flat({ price: 9000, cost: 20_000 }), 8100)).toBe(8100) // never more than the price
-  expect(choices(flat({ offers: undefined }))).toEqual([])
 })
 
 test('says where the price stands after an offer', () => {

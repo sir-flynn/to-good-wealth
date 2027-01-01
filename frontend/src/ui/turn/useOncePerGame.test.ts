@@ -4,7 +4,8 @@ import { useVerdictNews } from '../court/useVerdictNews'
 import { heard, suit } from '../logic/testLife'
 import { mount } from '../logic/testMount'
 import { player, state } from '../logic/testState'
-import { useCrowded } from './useCrowded'
+import { isFull } from '../logic/slips/full'
+import { useTell } from './useTell'
 
 const me = player({ ring: 'outer' })
 const bea = player({ id: 'bea', name: 'Bea', ring: 'outer' })
@@ -45,7 +46,7 @@ it('tells it again in a rematch, where cases are numbered afresh', () => {
 
 it('makes room for a verdict or the news of the world on one turn only', () => {
   for (const patch of [{ suits: [ended('w1')] }, { world }]) {
-    const screen = mount(({ now }: Now) => useCrowded(now, me))
+    const screen = mount(({ now }: Now) => isFull({ state: now, me, mine: null }, useTell(now, me, null)))
     expect([10, 12, 14].map((turnNo) => playTurn(screen, turnNo, patch))).toEqual([true, false, false])
     screen.unmount()
   }

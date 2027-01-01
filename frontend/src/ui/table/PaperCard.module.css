@@ -71,17 +71,6 @@
   flex: none;
 }
 
-.words[data-more]::after {
-  content: '';
-  position: sticky;
-  bottom: 0;
-  flex: none;
-  height: 20px;
-  margin-top: -26px;
-  background: linear-gradient(transparent, var(--ground));
-  pointer-events: none;
-}
-
 .figures {
   flex: none;
   padding: 20px 18px 0;

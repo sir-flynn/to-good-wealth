@@ -115,7 +115,7 @@ it('lists the latest changes in cash, newest first', () => {
 it('has no tabs when there is only one part to show', () => {
   const page = markup(player({ ring: 'outer', cash: 90_000, outerIncome: 400_000, finances: { passive: 400_000, income: 400_000, expenses: 0, cashflow: 400_000 } }))
   expect(page).not.toContain('role="tab"')
-  expect(words(page)).toMatch(/£90k of £\S+ 0 of 8 stamps/)
+  expect(words(page)).toMatch(/Cash £90,000/)
 })
 
 it('opens at borrowing for somebody the bank has just turned down', () => {

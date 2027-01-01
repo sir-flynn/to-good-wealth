@@ -14,7 +14,7 @@ import { finishes } from '../effects/finishing'
 import { Label } from '../labels/Label'
 import { holdJudgement } from '../pace/FrameTimes'
 import { useMoving } from '../pace/useMoving'
-import { coveredIn, useBoard } from '../store'
+import { useBoard } from '../store'
 import { grounds, type Island } from './beacon/grounds'
 import { GroundsOnBoard } from './beacon/onBoard'
 import { Shows } from './beacon/Shows'
@@ -51,7 +51,7 @@ export function TownLife() {
   const camera = useThree((s) => s.camera) as PerspectiveCamera
   const { width, height } = useThree((s) => s.size)
   const layout = useLayout()
-  const covered = useBoard(coveredIn)
+  const cover = useBoard(({ cover }) => cover)
   const asked = useGuide((s) => s.asked)
   const quality = useQuality()
   const { bloom, arrival } = quality
@@ -75,7 +75,7 @@ export function TownLife() {
     return { state, myId, moving, cutOff: status !== 'open', busy: isBusy(), answered: cards.isAnswered(state), camera: away ? 'away' : looksAt === 'town' ? 'free' : 'taken', now: Date.now() }
   }
 
-  useEffect(() => { Object.assign(flight.room, { width, height, insets: insetsForTown(insetsFor('game', layout, width, height, covered), layout, asked) }) }, [flight, width, height, layout, covered, asked])
+  useEffect(() => { Object.assign(flight.room, { width, height, insets: insetsForTown(insetsFor('game', layout, width, height, cover), layout, asked) }) }, [flight, width, height, layout, cover, asked])
   useEffect(() => () => shows.dispose(), [shows])
 
   // The page would stand still while the shaders of the first light were made, so they are made now. Those of a building came with the towns' own.

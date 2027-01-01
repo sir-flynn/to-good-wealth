@@ -1,5 +1,5 @@
 import { createContext, type ReactNode, useContext, useId, useLayoutEffect, useRef } from 'react'
-import { useMoreBelow } from '../common/useMoreBelow'
+import more from '../common/more.module.css'
 import { type Brief, useBrief, useEmblem } from './giveWay'
 import './room.css'
 import styles from './PaperCard.module.css'
@@ -39,7 +39,6 @@ export function PaperCard({ form, title, titleId, whose, emblem, words, figures,
   const { places } = usePlaces()
   const card = useRef<HTMLElement>(null)
   const read = useRef<HTMLDivElement>(null)
-  const more = useMoreBelow(read)
   const told = useContext(ToldContext)
   useLayoutEffect(() => { read.current?.scrollTo(0, 0) }, [told])
   const large = form === 'deal'
@@ -58,7 +57,7 @@ export function PaperCard({ form, title, titleId, whose, emblem, words, figures,
             {whose}
             <h1 id={id} tabIndex={-1} className={styles.title}>{title}</h1>
           </header>
-          {words && <div ref={read} className={styles.words} data-part data-words="" data-more={more || undefined}>{inFull(words, brief)}</div>}
+          {words && <div ref={read} className={`${styles.words} ${more.more}`} data-part data-words="">{inFull(words, brief)}</div>}
         </div>
         {(sums || (last && form !== 'letter')) && (
           <div className={styles.asked}>

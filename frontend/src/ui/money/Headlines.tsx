@@ -5,10 +5,8 @@ import { Button } from '../common/Button'
 import { Explain } from '../common/Explain'
 import { balanceSheet } from '../logic/balanceSheet'
 import { Fit } from './Fit'
-import { HeadlineProgress } from './HeadlineProgress'
 import styles from './Headlines.module.css'
 import { Month } from './Month'
-import { Band } from '../table/Pages'
 import { useGoToPage } from './pages'
 import { Runway } from './Runway'
 
@@ -16,9 +14,9 @@ import { Runway } from './Runway'
 const NET_WORTH = 'What you own minus what you owe: what would be left if you sold everything and cleared every debt. It does not get you out of The Grind, and it earns no points. What your things pay you does both.'
 const PAYDAY = 'You get it each time you land on or pass a payday.'
 
-interface Props { state: GameState; me: Player; onShowDream: () => void; /** What else there is to say of the money that comes and goes. */ children?: ReactNode }
+interface Props { state: GameState; me: Player; /** What else there is to say of the money that comes and goes. */ children?: ReactNode }
 
-/** The first page: the figures that matter most and what every payday does to them. In The Good Life what a payday brings comes first, since that is what counts, and the way to the dream last. */
+/** The first page: the figures that matter most and what every payday does to them. In The Good Life what a payday brings comes first, since that is what counts. */
 export const Headlines = (props: Props) => (props.me.ring === 'inner' ? <InGrind {...props} /> : <InGoodLife {...props} />)
 
 const NetWorth = ({ state, me }: Pick<Props, 'state' | 'me'>) => (
@@ -45,7 +43,7 @@ function InGrind({ state, me, children }: Props) {
   )
 }
 
-const InGoodLife = ({ state, me, onShowDream, children }: Props) => (
+const InGoodLife = ({ state, me, children }: Props) => (
   <>
     <div className={`${styles.top} ${styles.goodLife}`}>
       <p className={styles.label}>Left each payday<Explain about="Left each payday">{PAYDAY}</Explain></p>
@@ -54,6 +52,5 @@ const InGoodLife = ({ state, me, onShowDream, children }: Props) => (
       <NetWorth state={state} me={me} />
     </div>
     {children}
-    <Band><HeadlineProgress state={state} me={me} onShowDream={onShowDream} /></Band>
   </>
 )

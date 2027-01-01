@@ -3,7 +3,7 @@ import { partOf } from '../../part'
 import { PartBoundary } from '../../PartBoundary'
 import type { GameState, Mine, Player } from '../../net/protocol'
 import { useGame } from '../../net/store'
-import { HonourLetter } from '../honours/HonourNews'
+import { HonourLetter } from '../honours/HonourLetter'
 import { BuildLine } from '../landmarks/BuildLine'
 import { caseToAnswer, openDecisions } from '../logic/decisions'
 import { isLastRound, rollsLeft } from '../logic/closing'
@@ -13,6 +13,7 @@ import { dreamOf } from '../logic/progress'
 import { passedNews } from '../logic/passed'
 import { secondTurn } from '../logic/race'
 import { scoreOf } from '../logic/standings'
+import { isFull } from '../logic/slips/full'
 import { HOMES, type Piece, piecesOf } from '../logic/slips/homes'
 import { SleepingNews } from '../sleeping/SleepingNews'
 import { usePlaces } from '../table/usePlaces'
@@ -53,8 +54,11 @@ function useSlips({ state, me, mine }: Turn, pieces: Piece[], phone: boolean) {
   return { any, news, said, sleeping, letters, first, last, dream: Boolean(ready || pieces.some(({ on, quiet }) => on === 'dream' && !quiet)) }
 }
 
-/** Whether there is anything to lay by the dice. On a calm turn there is not, and finishing early is behind the flag. */
-export const useAnySlips = (turn: Turn, phone: boolean) => useSlips(turn, piecesOf(turn.state, turn.me, turn.mine), phone).any
+/** Whether there is anything to lay by the dice, and whether it is much. On a calm turn there is nothing, and finishing early is behind the flag. */
+export function useBeside(turn: Turn, phone: boolean) {
+  const pieces = piecesOf(turn.state, turn.me, turn.mine)
+  return { any: useSlips(turn, pieces, phone).any, full: isFull(turn, pieces) }
+}
 
 /** The slips by the dice. */
 export function BeforeRoll({ state, me, mine, pieces, act, busy }: Props) {

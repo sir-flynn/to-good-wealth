@@ -33,7 +33,7 @@ for (const [name, width, height] of [['laptop', 1366, 768], ['upright', 390, 844
     on()
     const me = player({ ring: 'outer', cash: 7_000_000, stamps: stamps(8), pos: 30 })
     const bill = state([me], { turnId: 'bea', waiting: ['bea'], card: card({ title: 'A setback' }) })
-    expect(read(bill, me)).toContain('Reach Starbonne to buy it 6 spaces ahead. You cannot roll past it.')
+    expect(read(bill, me)).toContain('Reach Starbonne to buy it, 6 spaces ahead. You cannot roll past it')
     expect(read(bill, { ...me, stamps: stamps(7) })).not.toContain('to buy it')
     const there = { ...me, pos: 4 }
     expect(read(state([there], { card: card({ kind: 'dream', title: 'Starbonne' }) }), there)).not.toContain('to buy it')
