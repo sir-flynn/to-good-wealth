@@ -5,7 +5,6 @@ import { useGame } from '../net/store'
 import { privacyLink } from '../privacy/address'
 import { entered, useReelOpen } from '../reel/door'
 import { Logo } from '../ui/Logo'
-import { HelpButton } from '../ui/help/HelpButton'
 import { useLayout } from '../ui/useLayout'
 import { CodeField } from './CodeField'
 import { Connecting } from './Connecting'
@@ -13,6 +12,7 @@ import { Field } from './Field'
 import { GoodNight } from './GoodNight'
 import { Introduction } from './Introduction'
 import { NAME_LENGTH } from './playerName'
+import { Rules } from './Rules'
 import { useEntry } from './useEntry'
 import styles from './Welcome.module.css'
 
@@ -21,7 +21,7 @@ const submitting = (action: () => void) => (event: FormEvent) => {
   action()
 }
 
-interface Props { /** Help, sound and settings. */ corner: ReactNode; /** One more link along the edge, in a build with maps. */ credits: ReactNode }
+interface Props { /** Help, sound and settings. */ corner: ReactNode; /** One more of the small links, in a build with maps. */ credits: ReactNode }
 
 /** The ways into a game, for somebody who has none yet. */
 export function FirstPage({ corner, credits }: Props) {
@@ -41,7 +41,7 @@ export function FirstPage({ corner, credits }: Props) {
     <div className={styles.page}>
       <header className={styles.head}>
         <h1 className={styles.logo}><Logo variant="full" /></h1>
-        <p className={styles.pitch}>Escape The Grind, see the world and buy your dream. A board game for two to six, bots included.</p>
+        <p className={styles.pitch}>Escape The Grind, see the world and buy your dream. A board game for two to six, bots included. <strong>Free to play.</strong></p>
       </header>
       <main className={styles.welcome} data-on="paper" aria-label="The way into a game">
         <div className={styles.inside}>
@@ -66,8 +66,8 @@ export function FirstPage({ corner, credits }: Props) {
                     {invitation ? 'Create my own game' : 'Create a game'}
                   </button>
                 </form>
-                <div className={styles.second}>
-                  {!invitation && (
+                {!invitation && (
+                  <div className={styles.second}>
                     <form className={styles.join} onSubmit={submitting(() => entry.join(code))}>
                       <CodeField
                         ref={entry.codeRef}
@@ -79,17 +79,18 @@ export function FirstPage({ corner, credits }: Props) {
                       />
                       <button type="submit" className={`button ${joining ? 'button-primary' : ''}`}>Join</button>
                     </form>
-                  )}
+                  </div>
+                )}
+                <div className={styles.learn}>
                   <Introduction />
+                  <Rules />
                 </div>
               </div>
             </>
           )}
         </div>
       </main>
-      <footer className={styles.edge}>
-        <p className={styles.free}>Free to play.</p>
-        <HelpButton className={styles.link} />
+      <footer className={styles.small}>
         <PastGamesButton className={styles.link} />
         <a className={styles.link} href={privacyLink()}>Privacy</a>
         <a className={styles.link} href="/licences.txt" target="_blank">Licences</a>
