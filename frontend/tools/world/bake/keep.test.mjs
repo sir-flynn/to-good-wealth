@@ -9,7 +9,7 @@ import { mapFile, siteFile } from '../fixtures.mjs'
 import { creditFaults } from './faults.mjs'
 import { outlinedFor } from './gather.mjs'
 import { isBare } from './homes.mjs'
-import { mapsFor, readHidden, readSites, toldOfHidden } from './list.mjs'
+import { mapsFor, readAllowed, readHidden, readSites, toldOfHidden } from './list.mjs'
 import { mapJob, siteJob } from './made.mjs'
 import { bringLarge, get } from './net.mjs'
 import { readExtract } from './pbf.mjs'
@@ -54,6 +54,12 @@ it('stops at a private list that is not there or is empty', () => {
   expect(readHidden(path)).toMatchObject([{ name: 'The Inn' }, { name: 'A House', lat: 1.5, lng: -2.5 }])
   expect(toldOfHidden(readHidden(path))).toBe('The private list has 2 entries, and 1 of them say where they are. The other 1 are only looked for by name: a place beside one is not noticed.')
   expect(toldOfHidden([{ name: 'A House', lat: 1.5, lng: -2.5 }])).not.toContain('other')
+  // what it allows by its id is no entry, and alone it is no list
+  writeFileSync(path, 'The Inn\nallowed: mill-house\n')
+  expect([readHidden(path), [...readAllowed(path)]]).toMatchObject([[{ name: 'The Inn' }], ['mill-house']])
+  writeFileSync(path, 'allowed: mill-house\n')
+  expect(() => readHidden(path)).toThrow('empty')
+  expect(readAllowed().size).toBe(0)
 })
 
 it('stops at a position on the private list that it cannot read, and says only which line', () => {

@@ -24,7 +24,7 @@ import { withoutHouses } from './estates.mjs'
 import { creditFaults, pinFaults } from './faults.mjs'
 import { gather, outlinedFor } from './gather.mjs'
 import { clearOf, isBare } from './homes.mjs'
-import { listFaults, mapsFor, pins, readHidden, readSites, toldOfHidden, writeSites } from './list.mjs'
+import { listFaults, mapsFor, pins, readAllowed, readHidden, readSites, toldOfHidden, writeSites } from './list.mjs'
 import { mapJob, siteJob } from './made.mjs'
 import { planMaps } from './plan.mjs'
 import { builtAbout, checkHomes, quietRound } from './quiet.mjs'
@@ -41,6 +41,7 @@ const list = readSites()
 const homes = quietRound(list.sites)
 const estates = list.sites.filter(({ estate }) => estate)
 const hidden = orStop(() => readHidden(values.hidden))
+const allowed = orStop(() => readAllowed(values.hidden))
 const chosen = ids.length ? ids.map((id) => list.sites.find((site) => site.id === id) ?? stop(`There is no "${id}" in sites.json`)) : list.sites
 
 function stop(why) {
@@ -283,7 +284,7 @@ async function archive() {
 const jobs = { plan, ready, bring, outlines, pins: checkPins, gather: gatherAll, make: makeAll, stale, archive }
 if (!jobs[what]) stop(`Say what to do: ${Object.keys(jobs).join(', ')}`)
 if (what !== 'plan') {
-  const faults = listFaults(list, { hidden })
+  const faults = listFaults(list, { hidden, allowed })
   if (faults.length) stop(faults.join('\n'))
 }
 await jobs[what]()

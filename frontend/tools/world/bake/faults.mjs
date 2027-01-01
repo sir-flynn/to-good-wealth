@@ -121,8 +121,8 @@ const LONG = 8
 const nearlyIs = (mine, secret) => mine.length >= LONG && secret.length >= LONG && lettersApart(mine, secret) <= 3
 
 /**
- * What the game says of a place, `{ id, name, location, blurb }`, held against the private list. `named` is for the private homes, whose invented names
- * the owner has chosen knowing what they sound like: of those only a name that is really on the list is refused.
+ * What the game says of a place, `{ id, name, location, blurb }`, held against the private list. `named` is for what that list
+ * allows by its id: of those only a name that is really on the list is refused.
  */
 export function toldFaults({ id, ...told }, { hidden = [], named = false } = {}) {
   const words = [id, told.name, told.location, told.blurb].filter(Boolean).map(bare)

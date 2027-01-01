@@ -41,9 +41,10 @@ const drawnOf = (things) => sortOut(withoutHomes({ things }, [HOME]), about)
 
 it('lets only the homes that the owner has named sound like somebody else, and no new one', () => {
   const hidden = [{ name: 'Dunroamin Towers' }]
-  const told = (id) => listFaults({ sites: [{ ...HOME, id }], maps: [] }, { hidden, known: [{ id, name: 'Dunroaming Towers', lat: HOME.lat, lng: HOME.lng }] }).join()
-  for (const id of ['grandvenor-house', 'invisible-house', 'starbonne', 'vegas-modest']) expect(told(id), id).not.toContain('private list')
-  for (const id of ['queensdown-house', 'another-house']) expect(told(id), id).toContain('The game tells of')
+  const allowed = new Set(['cliff-house', 'mill-house'])
+  const told = (id) => listFaults({ sites: [{ ...HOME, id }], maps: [] }, { hidden, allowed, known: [{ id, name: 'Dunroaming Towers', lat: HOME.lat, lng: HOME.lng }] }).join()
+  for (const id of allowed) expect(told(id), id).not.toContain('private list')
+  for (const id of ['barn-house', 'another-house']) expect(told(id), id).toContain('The game tells of')
 })
 
 it('draws nothing near a private home, its neighbours included', () => {

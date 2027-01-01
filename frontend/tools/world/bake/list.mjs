@@ -23,18 +23,26 @@ export function writeSites({ sites, maps, unsettled }, path = SITES) {
   writeFileSync(path, `{\n  "unsettled": ${JSON.stringify(unsettled).replaceAll(',', ', ')},\n  "sites": [\n${lines(sites)}\n  ],\n  "maps": [\n${lines(maps.map(short))}\n  ]\n}\n`)
 }
 
+/** What a line of the private list begins with that names a dream by its id: the owner has looked at what it is called, and it may stay. */
+const ALLOWED = /^allowed:\s*/
+const linesOf = (path) => readFileSync(path, 'utf8').split('\n').map((line) => line.trim()).filter(Boolean)
+
+/** The dreams that the private list allows their names. Which they are is as private as the rest of it. Any other is refused for a name that is nearly on the list. */
+export const readAllowed = (path) => new Set(path === undefined ? [] : linesOf(path).filter((line) => ALLOWED.test(line)).map((line) => line.replace(ALLOWED, '')))
+
 /** Reads the private list: a name to a line, or a name, a latitude and a longitude with commas between. A list that was asked for and is not there, or is empty, or has a position that cannot be read, stops everything. */
 export function readHidden(path) {
   if (path === undefined) return []
   if (!existsSync(path)) throw new Error('The private list is not where you say')
-  const lines = readFileSync(path, 'utf8').split('\n').map((line) => line.trim()).filter(Boolean)
-  if (!lines.length) throw new Error('The private list is empty')
-  return lines.map((line, i) => {
+  const lines = linesOf(path)
+  if (lines.every((line) => ALLOWED.test(line))) throw new Error('The private list is empty')
+  return lines.flatMap((line, i) => {
+    if (ALLOWED.test(line)) return []
     const [, name, lat, lng] = /^(.*?)(?:,\s*(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?))?$/.exec(line)
     // told by its number alone, as what is on the list is told to nobody
     const placed = lat !== undefined
     if (/\d\.\d|°|\d,\d+\D+\d+,\d+\D*$/.test(name) || (placed && (!name.trim() || Math.abs(lat) > 90 || Math.abs(lng) > 180))) throw new Error(`Line ${i + 1} of the private list has a position that cannot be read. Write a name, a latitude and a longitude, with commas between`)
-    return { name, lat: placed ? Number(lat) : NaN, lng: placed ? Number(lng) : NaN }
+    return [{ name, lat: placed ? Number(lat) : NaN, lng: placed ? Number(lng) : NaN }]
   })
 }
 
@@ -60,15 +68,13 @@ export function mapsFor(site, maps) {
 
 /** About this near to where the small globe has a private home whose real spot nobody has settled, no nearest map is made: it might show the home. */
 const UNSURE = 15_000
-/** The dreams of private homes whose invented names the owner has seen beside the private list, one by one. Any other, a new one too, is refused for a name that is nearly on it. */
-const SOUNDS_LIKE = new Set(['grandvenor-house', 'invisible-house', 'starbonne', 'vegas-modest'])
 /** Metres from a private home to its pin on the small globe, at the most. The pin has two decimals. */
 const PIN = 1000
 
-export function listFaults({ sites, maps, unsettled = [] }, { hidden, known = pins() } = {}) {
+export function listFaults({ sites, maps, unsettled = [] }, { hidden, allowed = new Set(), known = pins() } = {}) {
   const homes = sites.filter(({ home }) => home)
   // the other places are inns and clubs that go by their real names, as the owner decided, so only the dreams are read for private ones
-  const found = [...sites.flatMap((site) => siteFaults(site, { hidden })), ...maps.flatMap((map) => mapFaults(map, homes)), ...known.filter(({ kind }) => kind !== 'places').flatMap((each) => toldFaults(each, { hidden, named: SOUNDS_LIKE.has(each.id) }))]
+  const found = [...sites.flatMap((site) => siteFaults(site, { hidden })), ...maps.flatMap((map) => mapFaults(map, homes)), ...known.filter(({ kind }) => kind !== 'places').flatMap((each) => toldFaults(each, { hidden, named: allowed.has(each.id) }))]
   // its own name is not looked up anywhere, so this is all that would tell of a pin left behind
   for (const home of homes) {
     const pin = known.find(({ id }) => id === home.id)
