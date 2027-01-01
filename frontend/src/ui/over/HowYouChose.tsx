@@ -1,32 +1,42 @@
+import type { ReactNode } from 'react'
 import type { Choice, Choosing, GameState } from '../../net/protocol'
 import { useGame } from '../../net/store'
 import { Button } from '../common/Button'
+import { Icon } from '../common/Icon'
 import text from '../common/text.module.css'
-import { Fold } from '../help/Fold'
 import { plural } from '../logic/words'
 import { useAction } from '../turn/useAction'
 import styles from './HowYouChose.module.css'
+import { keepInView } from './keepInView'
 
 interface Props { state: GameState; myId: string }
 
-/** How well this player chose, which only they are sent, and the scores that others have chosen to show. */
-export function HowYouChose({ state, myId }: Props) {
+/** How well this player chose, which only they are sent, and the scores that others have chosen to show. What else is for this player alone may lie under it. */
+export function HowYouChose({ state, myId, children }: Props & { /** The two questions. */ children?: ReactNode }) {
   const chose = useGame((game) => game.mine?.chose)
   const shown = state.result?.shown ?? []
-  if (!chose && shown.length === 0) return null
+  const about = chose ? 'How well you chose' : shown.length > 0 ? 'How well they chose' : null
+  if (!about && !children) return null
   return (
-    <section className={styles.chose} aria-labelledby="chose-title">
-      <h2 id="chose-title">{chose ? 'How well you chose' : 'How well they chose'}</h2>
-      {chose && <Report chose={chose} />}
-      {chose?.score !== undefined && <Showing state={state} myId={myId} />}
-      {shown.length > 0 && (
-        <ul className={styles.shown} aria-label="Scores shown to the table">
-          {shown.map(({ playerId, score }) => (
-            <li key={playerId}><span>{playerId === myId ? 'You' : nameOf(state, playerId)}</span><span className={text.figure}>{score}</span></li>
-          ))}
-        </ul>
-      )}
-    </section>
+    <details className={styles.fold}>
+      <summary onClick={keepInView}>
+        <h2>{about && children ? `${about}, and two questions` : about ?? 'Two questions'}</h2>
+        {(chose || !about) && <span className={styles.only}>Only you see this</span>}
+        <Icon name="down" size={16} weight={10} />
+      </summary>
+      <div className={styles.chose}>
+        {chose && <Report chose={chose} />}
+        {chose?.score !== undefined && <Showing state={state} myId={myId} />}
+        {shown.length > 0 && (
+          <ul className={styles.shown} aria-label="Scores shown to the table">
+            {shown.map(({ playerId, score }) => (
+              <li key={playerId}><span>{playerId === myId ? 'You' : nameOf(state, playerId)}</span><span className={text.figure}>{score}</span></li>
+            ))}
+          </ul>
+        )}
+        {children}
+      </div>
+    </details>
   )
 }
 
@@ -44,10 +54,8 @@ function Report({ chose: { score, judged, enough, best, worst, clues, luck } }: 
       {clues && clues.of > 0 && <p>Reading the clues: you spotted {clues.spotted} of {clues.of}.</p>}
       {best.length + worst.length > 0 && (
         <div className={styles.lists}>
-          <Fold title={worst.length === 0 ? 'Your best choices' : best.length === 0 ? 'Your worst choices' : 'Your best and worst choices'}>
-            <Choices title="Best" choices={best} />
-            <Choices title="Worst" choices={worst} />
-          </Fold>
+          <Choices title={worst.length === 0 ? 'Your best choices' : 'Best'} choices={best} />
+          <Choices title={best.length === 0 ? 'Your worst choices' : 'Worst'} choices={worst} />
         </div>
       )}
       <p className={text.quiet}>It goes by what you could have known, not by luck. It is no part of the points.</p>

@@ -10,14 +10,14 @@ import styles from './CarryOn.module.css'
 const NAMED = 2 // more names than this would push the results off the screen
 
 /** Playing on with the result kept safe, once somebody wants to and everybody else has answered. */
-export function CarryOn({ state, myId }: { state: GameState; myId: string }) {
+export function CarryOn({ state, myId, first = true }: { state: GameState; myId: string; /** It is the one thing to do next. */ first?: boolean }) {
   const send = useGame((s) => s.send)
   const answer = (option: 0 | 1) => () => send({ type: 'carryOn', option })
   const vote = state.result?.carryOn
   const watching = stillWatching(state)
   const some = (ids: string[]) => (ids.length > NAMED ? `${ids.length} of you` : namesOf(state, ids))
   if (watching.length > 0) return <p className={`${text.quiet} ${styles.note}`}>{watching.length > NAMED ? `${watching.length} of you` : listOf(watching)} {watching.length === 1 ? 'is' : 'are'} still seeing how it ended.</p>
-  if (!vote) return <Button primary cue="ui-confirm" onClick={answer(0)}>Carry on living</Button>
+  if (!vote) return <Button primary={first} cue="ui-confirm" onClick={answer(0)}>Carry on living</Button>
 
   const waiting = `Waiting for ${some(vote.waiting)}. Anybody who does not answer is played for.`
   if (vote.yes.includes(myId)) {

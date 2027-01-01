@@ -1,12 +1,14 @@
 import type { Layout } from '../../../ui/useLayout'
-import { type Insets, NO_INSETS } from '../framing'
+import type { Insets } from '../framing'
 
-const TABLET = 768
-/** The most of a phone's height that the win panel takes, as in WinScreen.module.css. */
-const WIN_PANEL = 0.72
+/** How wide the paper is, by the width of the window, as in EndPaper.module.css. */
+const PAPER = { laptop: (width: number) => Math.min(592, Math.max(440, width * 0.434)), side: (width: number) => Math.min(488, width * 0.645) }
+/** Up to where the steps and the place cards on them hide the most, and so a little of what is behind them is cut off. */
+const STEPS = { laptop: (height: number) => 26 + Math.min(360, height * 0.47) * 0.75, side: 96, upright: 270 }
 
+/** What is clear as the game ends: beside the paper and over the steps. On a phone held upright that is what shows round the steps. */
 export function overTheWin(layout: Layout, width: number, height: number): Insets {
-  if (layout === 'portrait') return { ...NO_INSETS, bottom: height * (width < TABLET ? WIN_PANEL : 0.6) }
-  if (layout === 'landscape') return { ...NO_INSETS, left: Math.min(520, width * 0.75) }
-  return { ...NO_INSETS, left: Math.min(480, width * 0.57) }
+  if (layout === 'portrait') return { top: 56, right: 0, bottom: height - STEPS.upright, left: 0 }
+  if (layout === 'landscape') return { top: 48, right: PAPER.side(width) + 30, bottom: STEPS.side, left: 0 }
+  return { top: 62, right: PAPER.laptop(width) + 64, bottom: STEPS.laptop(height), left: 0 }
 }

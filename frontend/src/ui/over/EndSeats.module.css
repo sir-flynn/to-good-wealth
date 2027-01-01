@@ -1,0 +1,17 @@
+.list {
+  display: contents;
+}
+
+.still {
+  cursor: default;
+}
+
+.still:hover {
+  background: var(--dusk);
+}
+
+/* Where a place card stood before it went to the podium. */
+.outline {
+  border: 1.5px solid var(--quiet);
+  border-top: 0;
+}

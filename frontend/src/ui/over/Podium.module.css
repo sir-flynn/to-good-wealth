@@ -1,214 +1,175 @@
-/* Steps of plaster over each player's own colour, like the terraces of the house. */
+/* Stone steps with everybody's own place card on them. --first is how high the highest is. */
 .podium {
-  position: relative;
+  --step: var(--first, 130px);
+
   display: flex;
+  flex: 1 1 0;
   align-items: flex-end;
   gap: 8px;
-  height: var(--podium, 290px);
-  padding-top: 8px;
-}
-
-/* With everybody on it, it is only as high as the names on it. While they come one by one it keeps its height, so that nothing jumps. */
-.settled,
-.settled .column {
-  height: auto;
+  min-width: 0;
+  max-width: 526px;
+  justify-content: center;
+  clip-path: inset(-200px -28px 0); /* so that a step can come up from under the table */
 }
 
 .column {
-  position: relative;
   display: flex;
   flex: 1 1 0;
   flex-direction: column;
+  max-width: 170px;
   align-items: center;
-  justify-content: flex-end;
   min-width: 0;
-  height: 100%;
-  text-align: center;
+  container-type: inline-size;
 }
 
-.name,
-.points,
 .flag {
   flex: none;
+  width: 40px;
+  height: 62px;
+  margin-left: 16px; /* the pole is what stands near the middle, and not the cloth */
+  color: var(--words);
+}
+
+.card {
+  display: block;
+  box-sizing: border-box;
+  width: calc(100% - 16px);
+  padding: 9px 8px 9px 12px;
+  border-left: 8px solid var(--own);
+  background: var(--dusk);
+  color: var(--plaster);
 }
 
 .name {
-  display: -webkit-box;
-  max-width: 100%;
-  overflow: hidden;
-  padding: 0 2px;
-  font-weight: 700;
-  line-height: 1.2;
+  display: block;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 20px;
   overflow-wrap: anywhere;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
 }
 
-.crowded .name {
-  font-size: 13px;
+.bot {
+  color: #cdb9d0;
+  font-weight: 500;
+  font-size: 14px;
+  white-space: nowrap;
 }
 
 .points {
-  margin: 2px 0 8px;
-  color: var(--soft);
-  font-size: 14px;
-  line-height: 1.25;
+  display: block;
+  margin-top: 4px;
+  color: #cdb9d0;
+  font: 500 14px/24px var(--albert);
 }
 
 .points b {
-  color: var(--lamplight);
-  font: 400 22px/1.2 var(--krona);
+  color: var(--plaster);
+  font: 400 16px/20px var(--krona);
 }
 
 .step {
   position: relative;
-  flex: none;
+  box-sizing: border-box;
   width: 100%;
-  border-top: var(--roofline) solid var(--plaster);
-  background: linear-gradient(color-mix(in srgb, var(--own) 78%, var(--dusk)), color-mix(in srgb, var(--own) 34%, var(--dusk)));
+  height: var(--step);
+  border-top: 12px solid #cdb9d0;
+  background: var(--mauve);
   color: var(--dusk);
-}
-
-.first .step {
-  height: calc(var(--podium, 290px) * var(--first, 0.56));
+  text-align: center;
 }
 
 .second .step {
-  height: calc(var(--podium, 290px) * var(--second, 0.38));
+  height: calc(var(--step) * 0.694);
 }
 
 .third .step {
-  height: calc(var(--podium, 290px) * var(--third, 0.25));
-}
-
-/* The roof of the highest step reaches over its neighbours. */
-.first .step::before {
-  content: '';
-  position: absolute;
-  top: calc(-1 * var(--roofline));
-  left: -8px;
-  right: -8px;
-  height: var(--roofline);
-  background: var(--plaster);
+  height: calc(var(--step) * 0.444);
 }
 
 .numeral {
   position: absolute;
-  inset: 8px 0 auto;
-  font: 400 30px/1 var(--krona);
+  inset: 50% 0 auto;
+  font: 400 clamp(18px, calc(var(--step) * 0.133), 48px) / 1 var(--krona);
+  translate: 0 -50%;
 }
 
-.third .numeral {
-  font-size: 24px;
+.first .numeral {
+  font-size: clamp(24px, calc(var(--step) * 0.178), 64px);
 }
 
-.flag {
-  margin-bottom: 2px;
-  color: var(--lamplight);
-  transform-origin: 24% 100%;
-}
-
-.waiting .step {
-  border-top-color: var(--line);
-  background: transparent;
-  color: var(--mauve);
-  outline: 1px dashed var(--line);
-  outline-offset: -1px;
-}
-
-.waiting .step::before {
-  background: var(--line);
-}
-
-.rising .step {
-  animation: rise 900ms cubic-bezier(0.2, 0.8, 0.3, 1);
-}
-
-.rising .name,
-.rising .points {
-  animation: appear 500ms 700ms ease-out backwards;
-}
-
-.rising .flag {
-  animation: appear 500ms 1200ms ease-out backwards, wave 2400ms 1700ms ease-in-out infinite;
-}
-
-@keyframes rise {
-  from { height: 0; }
-}
-
-@keyframes appear {
-  from { opacity: 0; translate: 0 10px; }
-}
-
-@keyframes wave {
-  50% { rotate: 7deg; }
-}
-
-@media (max-height: 760px) {
+/* High steps carry the figure near the top, where the eye is. */
+@container beside (min-width: 380px) {
   .podium {
-    --podium: 240px;
-    --first: 0.46;
-    --second: 0.32;
-    --third: 0.2;
-  }
-}
-
-@media (orientation: portrait) and (max-width: 767px) {
-  .podium {
-    --podium: 228px;
-    --first: 0.46;
-    --second: 0.32;
-    --third: 0.2;
-  }
-
-  .name {
-    font-size: 15px;
+    --step: var(--first, min(360px, 47vh));
   }
 
   .numeral {
-    font-size: 24px;
+    top: min(50%, 58px);
   }
 }
 
-@media (max-height: 559px) {
-  .podium {
-    --podium: 208px;
-    --first: 0.34;
-    --second: 0.26;
-    --third: 0.19; /* low steps, so that all of them are in view beside the names */
+.waiting .step {
+  border: 2px dashed #cdb9d0;
+  background: rgb(46 26 71 / 62%);
+  color: var(--plaster);
+}
+
+.rising {
+  animation: rise 700ms var(--ease-table);
+}
+
+@keyframes rise {
+  from { transform: translateY(100%); }
+}
+
+@container (max-width: 139px) {
+  .card {
+    width: calc(100% - 6px);
+    padding: 5px 2px 5px 7px;
+    border-left-width: 5px;
   }
 
   .name {
     font-size: 14px;
-    -webkit-line-clamp: 2;
-  }
-
-  .points b {
-    font-size: 18px;
+    line-height: 17px;
   }
 
   .points {
-    margin-bottom: 5px;
-    font-size: 13px;
+    margin-top: 1px;
+    line-height: 20px;
   }
 
-  .flag svg {
+  .step {
+    border-top-width: 8px;
+  }
+
+  .flag {
     width: 22px;
-    height: 22px;
+    height: 34px;
+    margin-left: 8px;
   }
+}
 
-  .numeral {
-    top: 5px;
-    font-size: 20px;
+@container (max-width: 100px) {
+  .unit {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}
+
+/* Too narrow for most names, all of which stand in the list beside it. */
+@container (max-width: 92px) {
+  .name {
+    display: -webkit-box;
+    overflow: hidden;
+    word-break: break-all;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rising .step,
-  .rising .name,
-  .rising .points,
-  .rising .flag {
+  .rising {
     animation: none;
   }
 }

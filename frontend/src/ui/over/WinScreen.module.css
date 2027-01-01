@@ -1,3 +1,4 @@
+/* The dusk panel that the end of a game once had. The introduction still says its last words on it: see reel/Ending.tsx. */
 .screen {
   position: absolute;
   bottom: 0;
@@ -26,18 +27,6 @@
 
 .detail > * {
   flex: none;
-}
-
-/* Words fade out where there are more of them to scroll to. The podium can fill a small phone, and nothing else would say that there is a list below it. */
-.detail[data-more]::after {
-  content: '';
-  position: sticky;
-  bottom: -3px;
-  flex: none;
-  height: 44px;
-  margin-top: -58px;
-  background: linear-gradient(transparent, var(--dusk));
-  pointer-events: none;
 }
 
 .detail h1 {
@@ -69,46 +58,9 @@
   flex: 1 1 100%;
 }
 
-/* Who can start another game, with the way out beside it. */
-.buttons > p:not(:first-child) {
-  flex: 1 1 70%;
-  overflow-wrap: anywhere;
-}
-
-/* For the podium with whoever's story it is beside it. */
-.wide {
-  width: min(980px, 100%);
-  padding-right: calc(36px + var(--safe-right));
-}
-
-.split {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: end;
-  gap: 32px;
-}
-
-/* In view for as long as the story beside it is read. */
-.split > :first-child {
-  position: sticky;
-  bottom: 0;
-}
-
-.told {
-  display: flex;
-  flex-direction: column;
-  align-self: start;
-  gap: 12px;
-  min-width: 0;
-}
-
 @media (orientation: portrait) and (max-width: 767px), (max-height: 760px) {
   .detail {
     gap: 10px;
-  }
-
-  .told {
-    gap: 9px;
   }
 }
 
@@ -117,19 +69,6 @@
     width: 100%;
     max-height: 72%;
     padding: 24px 20px calc(20px + var(--safe-bottom));
-  }
-
-  .wide {
-    max-height: 100%;
-  }
-
-  .split {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
-  }
-
-  .split > :first-child {
-    position: relative;
   }
 
   .detail h1 {
@@ -161,7 +100,7 @@
 
 /* On its side there is no height for a second line of buttons, and still room for the dream beside a wider panel. */
 @media (orientation: landscape) and (max-height: 559px) {
-  .screen:not(.wide) {
+  .screen {
     width: min(500px + var(--safe-left), 100%);
   }
 }

@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it } from 'vitest'
 import type { Player } from '../../net/protocol'
 import { holding, player, stamps } from '../logic/testState'
+import { EndSeats } from '../over/EndSeats'
 import type { SeatSlip } from '../logic/slips'
 import { BoardOutline } from './BoardOutline'
 import { placesFor } from './places'
@@ -31,6 +32,8 @@ const slip: SeatSlip = { key: 'a', rank: 'brought', words: 'Gave something back'
 const SEEN: Record<string, (them: ReturnType<typeof publicPlayer>) => ReactNode> = {
   Seat: (them) => <Seat player={them} seat={1} points={60} playing me={false} slip={slip} onOpen={() => {}} />,
   Crew: (them) => <Crew seats={[{ player: them, seat: 1, points: 60, playing: true, me: false }]} onOpen={() => {}} />,
+  'EndSeats while the points are counted': (them) => <EndSeats seated={[{ player: them, me: false, points: 60 }]} />,
+  'EndSeats with the results': (them) => <EndSeats seated={[{ player: them, me: false, points: 60 }]} open={() => {}} />,
   BoardOutline: (them) => <BoardOutline players={[them]} />,
 }
 
