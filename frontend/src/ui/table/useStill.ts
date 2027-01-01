@@ -6,6 +6,10 @@ export function useStill(state: GameState, moving: boolean): GameState {
   const [settled, setSettled] = useState(state)
   if (!moving && settled !== state) setSettled(state)
   if (!moving) return state
-  const { scores, race, companies, closing, turnId } = settled
+  return asSettled(state, settled)
+}
+
+/** What the dice did is told by these besides the money. */
+export function asSettled(state: GameState, { scores, race, companies, closing, turnId }: GameState): GameState {
   return { ...state, scores, race, companies, closing, turnId }
 }

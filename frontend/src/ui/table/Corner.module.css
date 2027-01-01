@@ -6,10 +6,14 @@
   gap: 6px;
   padding: 0;
   border: 0;
-  background: none;
+  background: var(--ground); /* the sky is as pale as the words at some hours, and on a phone the board runs on behind them */
   color: var(--words);
   cursor: pointer;
   pointer-events: auto;
+}
+
+.flag:hover {
+  background: var(--press);
 }
 
 .flag svg {
@@ -41,11 +45,13 @@
   position: absolute;
   display: flex;
   justify-content: flex-end;
+  background: var(--ground);
+  box-shadow: 0 0 0 4px var(--ground); /* as high as the flag beside it */
   pointer-events: auto;
 }
 
 :global([data-form='side']) .flag[data-last] svg {
-  display: none;
+  display: none !important; /* an icon says itself how it is shown */
 }
 
 /* What stands in the corner lies on the sky, and is as large as a thumb and no larger. */

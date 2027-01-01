@@ -63,7 +63,7 @@
 
 .dream .words {
   flex: none;
-  margin-inline: 6px;
+  margin: 0 6px 8px;
   font-size: 15px;
   line-height: 20px;
 }

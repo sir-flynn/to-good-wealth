@@ -6,6 +6,7 @@ import { useGuide } from '../../scene/town/guide'
 import { card, player, race, score, stamps, state } from '../logic/testState'
 import { TableLayout } from './Layout'
 import { OnTable } from './onTable'
+import { asSettled } from './useStill'
 
 let form = 'laptop'
 vi.hoisted(() => {
@@ -104,4 +105,18 @@ it('counts nothing once the table plays on after the end', () => {
   form = 'laptop'
   const me = player({ ring: 'outer', name: 'Ada' })
   expect(read(state([me], { phase: 'roll' }), me)).toMatch(/Ada, The Good Life/)
+})
+
+it('gives nothing away by points, a report or the flag while a piece still moves', () => {
+  form = 'laptop'
+  const me = player({ ring: 'outer', name: 'Ada', stamps: stamps(1) })
+  const report = { title: '', body: '', price: 30, sales: 0, runway: 7, bosses: 0 as const }
+  const jam = { id: 'JAM', name: 'Jam', about: '', price: 21, reports: [] }
+  const before = state([me], { phase: 'roll', race: race({ flag: 80 }), scores: [score('me', 'Ada', { total: 25 })], companies: [jam] })
+  const now = state([me], { phase: 'card', card: card({ title: 'Secret' }), race: race({ flag: 75 }), scores: [score('me', 'Ada', { total: 45 })], companies: [{ ...jam, price: 30, reports: [report] }], turnNo: 2 })
+  const shown = asSettled(now, before)
+  expect([shown.race, shown.scores, shown.companies]).toEqual([before.race, before.scores, before.companies])
+  const page = renderToStaticMarkup(<OnTable value><TableLayout state={shown} me={me} moving open={() => {}} /></OnTable>)
+  expect(page).toContain('The flag is at 80. You have 25 points')
+  expect(page).not.toContain('Secret')
 })
