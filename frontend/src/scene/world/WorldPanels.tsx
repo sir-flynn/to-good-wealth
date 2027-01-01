@@ -62,12 +62,12 @@ export function Panels({ destinations, globe, choosing, getting, ready, place, s
     <>
       {door && playing && <button type="button" className={styles.door} {...{ [WAY_IN]: 'door' }} onClick={() => choose(true)}>Look round the world</button>}
       {getting && (
-        <p role="status" className={styles.notice}>
+        <p role="status" className={styles.notice} data-lobby={lobby || undefined}>
           {ready === getting.id ? `${getting.name} is ready. You set off when nothing here needs you.` : `Getting ${getting.name} ready. ${lobby ? 'Go on choosing' : 'Play on'} meanwhile.`}
           <Button onClick={stayHere}>Stay here</Button>
         </p>
       )}
-      {problem && !choosing && <p role="status" className={styles.notice}>{problem} <Button onClick={() => choose(false)}>Close</Button></p>}
+      {problem && !choosing && <p role="status" className={styles.notice} data-lobby={lobby || undefined}>{problem} <Button onClick={() => choose(false)}>Close</Button></p>}
       {!lobby && !choosing && !still && !needed && !problem && !getting && !atTown && (viewed && !offer?.again && destinations.some(({ id }) => id === viewed) ? (
         <SeeWhere placeId={viewed} className={styles.offer} over={!playing} />
       ) : offer && (

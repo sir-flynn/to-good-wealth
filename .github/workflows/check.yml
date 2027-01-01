@@ -162,8 +162,6 @@ jobs:
         if: ${{ !cancelled() }}
       - run: npm run world:trial # maps are fetched and unpacked by the real server, under its security policy
         if: ${{ !cancelled() }} # a fault in the step above must not hide one here
-      - run: npm run games # five in a row leave nothing behind on the page
-        if: ${{ !cancelled() }}
       - run: npm run world:places -- --draw --maps world/test --levels low,high # every finish of a drawn place, off the middle of its map
         if: ${{ !cancelled() }}
       - run: npm run towns:engines # every browser works out the same towns
@@ -171,7 +169,8 @@ jobs:
       - run: npm run towns:table # both towns of a table of two are there, which the game itself would go on without
         if: ${{ !cancelled() }}
 
-  # A journey begins by itself, comes home whole, and gives way to the table. By itself, since every picture of a flight is drawn on the processor.
+  # A journey begins by itself, comes home whole, and gives way to the table. Apart from the rest, since every picture of a flight is drawn on the
+  # processor.
   journeys:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-24.04
@@ -197,6 +196,31 @@ jobs:
       - run: npm run world:journeys
         env:
           TELL: 1 # says where the time went, as it differs much from one of GitHub's machines to another
+
+  # Five games in a row leave nothing behind on the page. They take as long as the journeys.
+  games:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: backend/go.mod
+          cache: false # the backend job owns the cache
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium-headless-shell
+      - run: npm run games
 
   # The whole journey in a real browser, a game against a bot on a laptop and a phone held both ways, and one between two people on phones, by touch alone.
   browsers:

@@ -21,6 +21,51 @@ class LeavingContext {
   createDynamicsCompressor = () => ({ ...part(), threshold: {}, ratio: {}, attack: {}, release: {} })
   resume = refuse
   suspend = refuse
+  addEventListener = (_event: string, _tell: () => void) => {}
+}
+
+/** One whose sound device can fail. It lets the page start it whenever `ready`, and says when it stops. */
+class ShakyContext extends LeavingContext {
+  static made: ShakyContext[] = []
+  static ready = true
+  asked = 0
+  private told = () => {}
+
+  constructor() {
+    super()
+    ShakyContext.made.push(this)
+  }
+
+  resume = () => {
+    this.asked++
+    if (!ShakyContext.ready) return Promise.reject(new Error('Failed to start the audio device')) as never
+    this.become('running')
+    return Promise.resolve() as never
+  }
+
+  suspend = () => {
+    this.become('suspended')
+    return Promise.resolve() as never
+  }
+
+  addEventListener = (_event: string, tell: () => void) => { this.told = tell }
+
+  become(state: string) {
+    this.state = state
+    this.told()
+  }
+}
+
+/** An engine on a shaky device, after one press. */
+function pressOnce(ready: boolean) {
+  vi.useFakeTimers()
+  vi.stubGlobal('window', globalThis)
+  vi.stubGlobal('AudioContext', ShakyContext)
+  ShakyContext.made = []
+  ShakyContext.ready = ready
+  const engine = new Engine()
+  engine.unlock()
+  return { engine, context: ShakyContext.made[0] }
 }
 
 beforeEach(() => {
@@ -29,7 +74,10 @@ beforeEach(() => {
   vi.stubGlobal('document', { hidden: false })
   vi.stubGlobal('fetch', () => Promise.resolve({ ok: false }))
 })
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+})
 
 it('takes no harm when the page goes while the sound is starting or stopping', () => {
   const engine = new Engine()
@@ -38,4 +86,34 @@ it('takes no harm when the page goes while the sound is starting or stopping', (
   engine.wake()
   expect(answers).toHaveLength(3)
   for (const { then } of answers) expect(then).toHaveBeenCalledWith(undefined, expect.any(Function)) // nothing is left for the console
+})
+
+it('starts without another press once a device that was refused is ready', async () => {
+  const { context } = pressOnce(false)
+  await vi.advanceTimersByTimeAsync(5000)
+  expect(context.state).toBe('suspended')
+  ShakyContext.ready = true
+  await vi.advanceTimersByTimeAsync(1000)
+  expect(context.state).toBe('running')
+})
+
+it('starts again when the browser gives the device up after saying that it runs', async () => {
+  const { context } = pressOnce(true)
+  context.become('suspended')
+  await vi.advanceTimersByTimeAsync(1000)
+  expect(context.state).toBe('running')
+  await vi.advanceTimersByTimeAsync(60_000)
+  expect(context.asked).toBe(2) // and leaves it alone once it runs
+})
+
+it('stays quiet in a hidden tab, and starts when it is seen again', async () => {
+  const { engine, context } = pressOnce(true)
+  vi.stubGlobal('document', { hidden: true })
+  engine.sleep()
+  await vi.advanceTimersByTimeAsync(60_000)
+  expect(context.state).toBe('suspended')
+  expect(context.asked).toBe(1)
+  vi.stubGlobal('document', { hidden: false })
+  engine.wake()
+  expect(context.state).toBe('running')
 })

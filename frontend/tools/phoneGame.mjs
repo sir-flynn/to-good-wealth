@@ -116,7 +116,12 @@ async function vote(both) {
   }, 'a turn in the rematch', GAME_PATIENCE)
   if (asker === 'nobody') return
   const asked = both.find((person) => person !== asker)
-  await tap(asker, 'Carry on')
+  // the opening page, and before it the news of a bot that has won its dream already
+  await until(async () => {
+    if (await asker.page.getByRole('button', { name: 'Finish early' }).count()) return true
+    if (await asker.page.getByRole('button', { name: 'Carry on' }).count()) await tap(asker, 'Carry on')
+    return false
+  }, 'the turn itself')
   await tap(asker, 'Finish early')
   await look(asker, 'finishing early')
   await tap(asker, 'Ask everybody')
