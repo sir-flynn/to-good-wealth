@@ -18,7 +18,7 @@ const draw = (game: GameState, [width, height] = [1366, 768]) => renderToStaticM
   <PlacesContext value={{ width, height, places: placesFor(width, height, { seats: game.players.length }) }}><Seats state={game} me={game.players[0]} slips={[]} onOpen={() => {}} /></PlacesContext>)
 const seen = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
 const said = (html: string) => [...html.matchAll(/aria-label="([^"]*)"/g)].map(([, label]) => label).join(' | ')
-const bars = (html: string) => [...html.matchAll(/scale:([\d.]+) 1/g)].map(([, part]) => Number(part))
+const bars = (html: string) => [...html.matchAll(/scaleX\(([\d.]+)\)/g)].map(([, part]) => Number(part))
 
 it('shows on each card how far passive income has come, for oneself and for the others', () => {
   const html = draw(state([me, bea()]))

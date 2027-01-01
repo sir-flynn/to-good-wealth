@@ -51,7 +51,7 @@ function courseOf({ player, points, flag, me }: SeatProps): Course | null {
 }
 
 /** Only to be seen, as the words beside it say the same. It moves when a figure does, and at no other time. */
-const Bar = ({ course: { part, more } }: { course: Course }) => <span className={styles.bar} data-more={more || undefined} aria-hidden="true"><i style={{ scale: `${part} 1` }} /></span>
+const Bar = ({ course: { part, more } }: { course: Course }) => <span className={styles.bar} data-more={more || undefined} aria-hidden="true"><i style={{ transform: `scaleX(${part})` }} /></span>
 
 /** About as wide as the letters of a sum are, in pixels at 14px. */
 const wideOf = (words: string) => [...words].reduce((sum, letter) => sum + (/[.,]/.test(letter) ? 3.6 : /[ /-]/.test(letter) ? 4.6 : letter === 'm' ? 12 : 8.3), 0)
