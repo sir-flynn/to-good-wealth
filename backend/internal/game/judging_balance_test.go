@@ -95,7 +95,7 @@ func oneDeal(size, of string, good, buy bool, met *bool) kind {
 // TestWhatOneDealIsWorth plays the same games twice, apart from what one player does with the first deal of each sort.
 func TestWhatOneDealIsWorth(t *testing.T) {
 	games := setting("RACE_GAMES", 4_000)
-	for _, length := range chosen("RACE_LENGTH", []string{raceNormal}) {
+	for _, length := range pickedBy("RACE_LENGTH", []string{raceNormal}) {
 		for _, players := range sizes(t) {
 			for _, good := range []bool{false, true} {
 				for _, size := range []string{sizeSmall, sizeBig} {
@@ -211,11 +211,11 @@ func TestWhatJudgingIsWorth(t *testing.T) {
 		reading{takes: anything, big: true}.plays("big pack: all for cash"),
 		reading{takes: anything, loans: true, big: true}.plays("big pack: all and borrows"),
 	}
-	for _, start := range chosen("RACE_START", []string{"with"}) {
-		for _, length := range chosen("RACE_LENGTH", lengths) {
+	for _, start := range pickedBy("RACE_START", []string{"with"}) {
+		for _, length := range pickedBy("RACE_LENGTH", lengths) {
 			for _, players := range sizes(t) {
 				for _, k := range ways {
-					if some := chosen("RACE_WAYS", nil); some != nil && !slices.Contains(some, k.name) {
+					if some := pickedBy("RACE_WAYS", nil); some != nil && !slices.Contains(some, k.name) {
 						continue
 					}
 					o, _ := plays1(t, raceTable{players: players, length: length, headStart: start == "with"}, k, setting("RACE_GAMES", 2_000))

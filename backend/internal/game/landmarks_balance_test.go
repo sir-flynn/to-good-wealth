@@ -146,11 +146,11 @@ func (b *building) tell(t *testing.T) {
 // EMPIRE_FLAG moves the flag, and the RACE_ settings choose the rest.
 // It only reports: the figures are held to their aims where everything has come together.
 func TestWhatLandmarksDo(t *testing.T) {
-	for _, size := range chosen("RACE_PLAYERS", []string{"2", "4"}) {
+	for _, size := range pickedBy("RACE_PLAYERS", []string{"2", "4"}) {
 		players, err := strconv.Atoi(size)
 		must(t, err)
-		for _, length := range chosen("RACE_LENGTH", []string{raceNormal}) {
-			for _, how := range chosen("EMPIRE_LANDMARKS", []string{"none", "all"}) {
+		for _, length := range pickedBy("RACE_LENGTH", []string{raceNormal}) {
+			for _, how := range pickedBy("EMPIRE_LANDMARKS", []string{"none", "all"}) {
 				t.Run(fmt.Sprintf("%d players, %s, %s", players, length, how), func(t *testing.T) {
 					rt := raceTable{players: players, length: length, headStart: os.Getenv("RACE_START") != "without"}
 					tables := racesOf(rt, setting("RACE_GAMES", raceFirstSize*players))
@@ -168,10 +168,10 @@ func TestWhatLandmarksDo(t *testing.T) {
 
 // TestNobodyWinsByBuildingAlone has one bot do without its dream from the start, among others that play as they always do.
 func TestNobodyWinsByBuildingAlone(t *testing.T) {
-	for _, size := range chosen("RACE_PLAYERS", []string{"2", "4"}) {
+	for _, size := range pickedBy("RACE_PLAYERS", []string{"2", "4"}) {
 		players, err := strconv.Atoi(size)
 		must(t, err)
-		for _, length := range chosen("RACE_LENGTH", []string{raceNormal}) {
+		for _, length := range pickedBy("RACE_LENGTH", []string{raceNormal}) {
 			t.Run(fmt.Sprintf("%d players, %s", players, length), func(t *testing.T) {
 				rt := raceTable{players: players, length: length, headStart: true}
 				tables, b, won := racesOf(rt, setting("RACE_GAMES", raceFirstSize*players)), newBuilding(), map[bool]*winShare{}

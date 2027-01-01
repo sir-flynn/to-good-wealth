@@ -100,7 +100,7 @@ func (l *ledger) look(g *Game) {
 }
 
 func TestWhatEachDealComesTo(t *testing.T) {
-	for _, length := range chosen("RACE_LENGTH", []string{raceNormal}) {
+	for _, length := range pickedBy("RACE_LENGTH", []string{raceNormal}) {
 		for _, players := range sizes(t) {
 			games := setting("RACE_GAMES", 2000)
 			tables, books := racesOf(raceTable{players: players, length: length, headStart: true, kinds: map[string]kind{"p1": {move: func(g *Game, p *Player, a Action) Action {

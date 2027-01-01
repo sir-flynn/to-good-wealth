@@ -59,7 +59,7 @@ func picksBlindly(g *Game, _ *Player, a Action) Action {
 // TestTheEmpireIsWorthPlayingFor has one bot at a table play in each of those ways while the others play as they always do.
 func TestTheEmpireIsWorthPlayingFor(t *testing.T) {
 	eachRace(t, func(t *testing.T, rt raceTable) {
-		for _, length := range chosen("RACE_LENGTH", []string{raceNormal}) {
+		for _, length := range pickedBy("RACE_LENGTH", []string{raceNormal}) {
 			for i, k := range empireKinds {
 				if only := setting("EMPIRE_KIND", i); only != i {
 					continue
@@ -85,7 +85,7 @@ func TestTheEmpireIsWorthPlayingFor(t *testing.T) {
 // TestGangingUp has everybody put their last money against whoever is in front, to see how much that player can lose at once.
 func TestGangingUp(t *testing.T) {
 	eachRace(t, func(t *testing.T, rt raceTable) {
-		for _, length := range chosen("RACE_LENGTH", []string{raceNormal}) {
+		for _, length := range pickedBy("RACE_LENGTH", []string{raceNormal}) {
 			t.Run(length, func(t *testing.T) {
 				rt.length, rt.kinds = length, map[string]kind{}
 				for i := range rt.players {

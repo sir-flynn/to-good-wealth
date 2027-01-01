@@ -26,7 +26,7 @@ func setting(name string, otherwise int) int {
 	return otherwise
 }
 
-func chosen(name string, all []string) []string {
+func pickedBy(name string, all []string) []string {
 	if v := os.Getenv(name); v != "" {
 		return strings.Split(v, ",")
 	}
@@ -46,8 +46,8 @@ func racesOf(rt raceTable, games int) []raceTable {
 
 // eachRace runs a test for every size of table, with the running start and without it.
 func eachRace(t *testing.T, run func(t *testing.T, rt raceTable)) {
-	for _, size := range chosen("RACE_PLAYERS", []string{"2", "3", "4", "6"}) {
-		for _, start := range chosen("RACE_START", []string{"with", "without"}) {
+	for _, size := range pickedBy("RACE_PLAYERS", []string{"2", "3", "4", "6"}) {
+		for _, start := range pickedBy("RACE_START", []string{"with", "without"}) {
 			players, err := strconv.Atoi(size)
 			must(t, err)
 			t.Run(fmt.Sprintf("%d players, %s the running start", players, start), func(t *testing.T) {
@@ -84,7 +84,7 @@ func TestTheRace(t *testing.T) {
 	all := map[string][]raced{}
 	defer func() { showTogether(t, all) }()
 	eachRace(t, func(t *testing.T, rt raceTable) {
-		for _, length := range chosen("RACE_LENGTH", []string{raceShort, raceNormal, raceLong}) {
+		for _, length := range pickedBy("RACE_LENGTH", []string{raceShort, raceNormal, raceLong}) {
 			t.Run(length, func(t *testing.T) {
 				rt.length = length
 				games := playRaces(t, racesOf(rt, setting("RACE_GAMES", raceFirstSize*rt.players)))
@@ -126,7 +126,7 @@ func showTogether(t *testing.T, all map[string][]raced) {
 // TestWhatEachJobComesTo says where every job's points come from, and when it gets out, to see why one does better than another.
 func TestWhatEachJobComesTo(t *testing.T) {
 	eachRace(t, func(t *testing.T, rt raceTable) {
-		for _, rt.length = range chosen("RACE_LENGTH", []string{raceNormal}) {
+		for _, rt.length = range pickedBy("RACE_LENGTH", []string{raceNormal}) {
 			won, all := map[string]*winShare{}, map[string][]racer{}
 			for _, g := range playRaces(t, racesOf(rt, setting("RACE_GAMES", raceFirstSize*rt.players))) {
 				for _, r := range g.racers {

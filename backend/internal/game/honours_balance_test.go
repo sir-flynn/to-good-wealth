@@ -63,8 +63,8 @@ func playForHonours(t *testing.T, rt raceTable) honoured {
 
 // TestHowOftenSomebodyIsHonoured measures that, and that the winner is never another than in the same game without any honours.
 func TestHowOftenSomebodyIsHonoured(t *testing.T) {
-	for _, length := range chosen("RACE_LENGTH", []string{raceShort, raceNormal, raceLong}) {
-		for _, size := range chosen("RACE_PLAYERS", []string{"2", "3", "4", "5", "6"}) {
+	for _, length := range pickedBy("RACE_LENGTH", []string{raceShort, raceNormal, raceLong}) {
+		for _, size := range pickedBy("RACE_PLAYERS", []string{"2", "3", "4", "5", "6"}) {
 			t.Run(fmt.Sprintf("%s, %s players", length, size), func(t *testing.T) {
 				t.Parallel()
 				games := setting("RACE_GAMES", 600)

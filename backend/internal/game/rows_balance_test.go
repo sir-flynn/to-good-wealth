@@ -83,7 +83,7 @@ func playRows(t *testing.T, rt raceTable, games int) ([]raced, []*rowSeen) {
 func sizes(t *testing.T) []int {
 	t.Helper()
 	var out []int
-	for _, size := range chosen("RACE_PLAYERS", []string{"2", "3", "4", "6"}) {
+	for _, size := range pickedBy("RACE_PLAYERS", []string{"2", "3", "4", "6"}) {
 		var n int
 		_, err := fmt.Sscan(size, &n)
 		must(t, err)
@@ -104,7 +104,7 @@ func lengthsOf(games []raced) (rounds []int, unended int) {
 
 // TestHowOftenOtherGovernmentsFallOut measures how often it comes to anything, and that it changes nothing else about a game.
 func TestHowOftenOtherGovernmentsFallOut(t *testing.T) {
-	for _, length := range chosen("RACE_LENGTH", []string{raceShort, raceNormal, raceLong}) {
+	for _, length := range pickedBy("RACE_LENGTH", []string{raceShort, raceNormal, raceLong}) {
 		for _, players := range sizes(t) {
 			t.Run(fmt.Sprintf("%s, %d players", length, players), func(t *testing.T) {
 				rt, games := raceTable{players: players, length: length, headStart: true}, setting("RACE_GAMES", 600)
@@ -207,7 +207,7 @@ func TestWaysOfAnswering(t *testing.T) {
 	for _, players := range sizes(t) {
 		cost := map[string]float64{}
 		for _, name := range order {
-			rt := raceTable{players: players, length: chosen("RACE_LENGTH", []string{raceNormal})[0], headStart: true, kinds: map[string]kind{"p1": ways[name]}}
+			rt := raceTable{players: players, length: pickedBy("RACE_LENGTH", []string{raceNormal})[0], headStart: true, kinds: map[string]kind{"p1": ways[name]}}
 			games, seen := playRows(t, rt, setting("RACE_GAMES", 600))
 			won, met, had, paid, base := map[bool]*winShare{}, 0, 0, 0, 0
 			for i, g := range games {

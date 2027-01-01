@@ -11,11 +11,11 @@ import (
 // those who choose by position open each. RACE_WAYS picks some of the ways.
 func TestWhatThePacksAreWorth(t *testing.T) {
 	games := setting("RACE_GAMES", 2_000)
-	for _, start := range chosen("RACE_START", []string{"with", "without"}) {
-		for _, length := range chosen("RACE_LENGTH", lengths) {
+	for _, start := range pickedBy("RACE_START", []string{"with", "without"}) {
+		for _, length := range pickedBy("RACE_LENGTH", lengths) {
 			for _, players := range sizes(t) {
 				for _, k := range []kind{{name: "ordinary bot"}, byPosition(), alwaysBig(), alwaysSmall()} {
-					if some := chosen("RACE_WAYS", nil); some != nil && !slices.Contains(some, k.name) {
+					if some := pickedBy("RACE_WAYS", nil); some != nil && !slices.Contains(some, k.name) {
 						continue
 					}
 					o, _ := plays1(t, raceTable{players: players, length: length, headStart: start == "with"}, k, games)
