@@ -87,7 +87,7 @@ export const moments: Drawn[] = [
   { name: 'f lobby alone', state: lobby([me]), show: () => <Lobby /> },
   { name: 'f your choices', state: long, at: PHONES, show: pressed('Your choices') },
   { name: 'f the table of a guest', state: guest, at: PHONES, show: pressed('The table') },
-  { name: 'f a place card', state: long, at: LAPTOPS, show: pressed('WilhelminaFeatherst1', 'Remove') },
+  { name: 'f a place card', pressed: true, state: long, at: LAPTOPS, show: pressed('WilhelminaFeatherst1', 'Remove') },
   { name: 'f your own place card', state: six, at: LAPTOPS, show: pressed('Maximilian') },
   { name: 'f removing somebody', state: long, at: PHONES, show: pressed('Remove WilhelminaFeatherst1') },
   { name: 'f all dreams', state: guest, show: pressed('See them all') },

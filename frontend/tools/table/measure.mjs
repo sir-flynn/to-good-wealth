@@ -52,6 +52,14 @@ export function wrongs() {
     const shut = element.closest(':disabled')
     if (!shut && contrast < (size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700) ? 3 : 4.5)) found.push(`${short(words)} is too pale, ${contrast.toFixed(1)} to 1`)
 
+    // what is said beside a card lies over the board, so it brings its own ground. The answers to a letter are buttons, and stand on the table
+    const move = element.closest('#current-move')
+    if (move && !element.closest('button')) {
+      let at = element
+      while (at !== move && (colour(getComputedStyle(at).backgroundColor)[3] ?? 1) === 0 && getComputedStyle(at).backgroundImage === 'none') at = at.parentElement
+      if (at === move) found.push(`${short(words)} has no ground of its own`)
+    }
+
     const around = scroller(element)
     for (const rect of rects) {
       if (!around && (rect.left < -1 || rect.top < -1 || rect.right > innerWidth + 1 || rect.bottom > innerHeight + 1)) { found.push(`${short(words)} is outside the window`); break }
