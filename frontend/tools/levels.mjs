@@ -1,8 +1,8 @@
 // What is made for the graphics card when a game begins and when the picture changes its level, and whether anybody has to wait for it: npm run levels
 // It fails when a shader is used or deleted before it is ready, when the last picture stays while the next level is made ready, or when none
-// follows once that is shown. After the levels it goes up to High, or down to Medium from there, and back before that is ready.
+// follows once that is shown. Before it goes through the levels it goes up to High, or from there down to Medium, and back before that is ready.
 //   --levels low,medium,...   the levels to go through, one after the other
-//   --no-back                 leaves out that last step
+//   --no-back                 leaves out that first step
 //   --stuck 60                the card never says of every 60th shader that it is ready, and the picture has to come all the same. This takes minutes
 //   --no-game                 stays on the first page
 //   --page <folder>           a page already built
@@ -32,7 +32,7 @@ const SETTLED = 1500
 const { values: wanted } = parseArgs({
   allowNegative: true,
   options: {
-    levels: { type: 'string', default: 'low,high,low,medium' }, game: { type: 'boolean', default: true }, back: { type: 'boolean', default: true }, stuck: { type: 'string', default: '0' }, page: { type: 'string' }, size: { type: 'string', default: '480x300' },
+    levels: { type: 'string', default: 'low,medium,low,high' }, game: { type: 'boolean', default: true }, back: { type: 'boolean', default: true }, stuck: { type: 'string', default: '0' }, page: { type: 'string' }, size: { type: 'string', default: '480x300' },
     card: { type: 'string' }, browser: { type: 'string' }, slow: { type: 'string', default: '0' }, names: { type: 'boolean' }, most: { type: 'string', default: '250' }, shader: { type: 'string', default: '150' },
   },
 })
@@ -115,16 +115,8 @@ try {
     await page.locator('input[name=quality]').first().waitFor({ state: 'attached' })
   }
   const choose = (level) => page.locator('input[name=quality]').nth(1 + LEVELS.indexOf(level)).evaluate((input) => input.click())
-  for (const level of levels.slice(1)) {
-    await openChoices()
-    await watch(page, `to ${level}`, async () => {
-      await choose(level)
-      await page.keyboard.press('Escape')
-    }, () => until(() => page.evaluate((shown) => document.querySelector('[data-level]')?.dataset.level === shown, level), `${level} to be shown`, PATIENCE), true)
-  }
-
   if (wanted.back) {
-    const last = levels.at(-1)
+    const last = levels[0]
     const other = last === 'high' ? 'medium' : 'high'
     await openChoices()
     await watch(page, `to ${other} and back to ${last} before it is ready`, async () => {
@@ -147,6 +139,14 @@ try {
       const shown = await page.evaluate(() => document.querySelector('[data-level]')?.dataset.level)
       if (shown !== last) problems.push(`${other} was shown after the change of mind`)
     })
+  }
+
+  for (const level of levels.slice(1)) {
+    await openChoices()
+    await watch(page, `to ${level}`, async () => {
+      await choose(level)
+      await page.keyboard.press('Escape')
+    }, () => until(() => page.evaluate((shown) => document.querySelector('[data-level]')?.dataset.level === shown, level), `${level} to be shown`, PATIENCE), true)
   }
   for (const problem of problems) console.error(problem)
   if (problems.length) process.exitCode = 1
