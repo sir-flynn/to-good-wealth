@@ -48,7 +48,7 @@ export function aboutBuilt(id: string, { views, upright = {}, hand = {}, turn = 
   return {
     ...words, air, ...(mirror && { mirror: stand(mirror)[1] }), front: [width / 2, 0, 0, turn * RAD], door: arrival, turn: turn * RAD, near, far: FAR, paintingMiddle: [0, 0],
     views: wide, upright: tall,
-    hand: { round: [bearing - round, bearing + round], up, away: range, within: [[-reach, y - 12, -reach], [reach, y + 30, reach]], above, ...(most && { most }), over: { beyond: OWN, roofAt: (x, z) => (over(x, z) > ground(x, z) + LOW ? over(x, z) + ABOVE : null) } },
+    hand: { round: [bearing - round, bearing + round], up, away: range, within: [[-reach, y - 12, -reach], [reach, y + 30, reach]], above, ...(most && { most }), over: { beyond: OWN, roofAt: (x, z) => (over(x, z) > ground(x, z) + LOW ? over(x, z) + ABOVE : null) }, solid: (x, z) => Math.max(ground(x, z), carried(x, z)) },
     middle: [mx, mz], shadowReach: shadows.reach, pools: pools.map(({ at, power, reach: far }) => ({ at: stand(at), power, reach: far })),
     groundOf: () => carried,
   }

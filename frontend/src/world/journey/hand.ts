@@ -24,6 +24,8 @@ const ALONG = 32
 
 interface Pose { at: Vector3; round: number; up: number; away: number }
 const turnTo = (from: number, to: number) => from + ((((to - from) % 360) + 540) % 360) - 180
+/** Metres over what is solid that somebody on the way home keeps at the least. */
+const CLEAR = 1
 
 function poseOf({ eye, at }: Pick<View, 'eye' | 'at'>): Pose {
   const from = eye.clone().sub(at)
@@ -35,6 +37,8 @@ function poseOf({ eye, at }: Pick<View, 'eye' | 'at'>): Pose {
 export class Looker {
   private readonly now: Pose
   private readonly goal: Pose
+  /** How it stood on arriving. */
+  private door: Pose
   private fov: number
   private readonly camera = new PerspectiveCamera()
   aspect = 1
@@ -42,6 +46,7 @@ export class Looker {
   constructor(view: View, private readonly hand: Hand, private readonly ground: Ground) {
     this.now = poseOf(view)
     this.goal = poseOf(view)
+    this.door = poseOf(view)
     this.fov = view.fov
   }
 
@@ -49,7 +54,24 @@ export class Looker {
   face(view: View) {
     Object.assign(this.now, poseOf(view))
     Object.assign(this.goal, poseOf(view))
+    this.door = poseOf(view)
     this.fov = view.fov
+  }
+
+  /** How it stands once it has gone this share of the way, 0 to 1, from where it is back to how it arrived. */
+  private towardsDoor(share: number): Pose {
+    const { now, door, hand: { round: [from, to] } } = this
+    const round = to - from < 360 ? door.round : turnTo(now.round, door.round) // whoever may turn all the way round goes the shorter way
+    return { at: now.at.clone().lerp(door.at, share), round: lerp(now.round, round, share), up: lerp(now.up, door.up, share), away: lerp(now.away, door.away, share) }
+  }
+
+  /** How many degrees it has been turned away from how it arrived. */
+  get turned() { return Math.abs(this.towardsDoor(1).round - this.now.round) }
+
+  /** Stands there from now on. */
+  goBack(share: number) {
+    Object.assign(this.now, this.towardsDoor(share))
+    Object.assign(this.goal, this.now, { at: this.now.at.clone() })
   }
 
   turn(round: number, up: number) {
@@ -85,6 +107,9 @@ export class Looker {
   /** How high a camera on its way is kept over a spot: clear of a roof, and of the ground where there is none. */
   clearAt = (x: number, z: number): number => this.hand.over?.roofAt(x, z) ?? this.ground(x, z) + OVER_GROUND
 
+  /** How high the ground is there, or what is built on it, and a little more: whoever comes lower goes through it. */
+  solidAt = (x: number, z: number): number => (this.hand.solid ?? this.ground)(x, z) + CLEAR
+
   /** How high a camera has to stand there to see what it looks at over the roofs between them. */
   private overRoofs(at: Vector3, { x, y, z }: Vector3): number {
     const { over } = this.hand
@@ -100,8 +125,10 @@ export class Looker {
     return high
   }
 
-  sight(): Sight & { at: Vector3 } {
-    const { now: { at, round, up, away }, camera } = this
+  /** What it sees, or would after turning back this share of the way to how it arrived. */
+  sight(back = 0): Sight & { at: Vector3 } {
+    const { camera } = this
+    const { at, round, up, away } = back ? this.towardsDoor(back) : this.now
     const narrow = Math.max(1, USUAL_ASPECT / this.aspect)
     const reach = Math.min(away * narrow ** 0.12, this.hand.most?.(round) ?? Infinity)
     camera.position.set(Math.sin(round * RAD) * Math.cos(up * RAD), Math.sin(up * RAD), Math.cos(round * RAD) * Math.cos(up * RAD)).multiplyScalar(reach).add(at)

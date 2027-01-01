@@ -219,7 +219,7 @@ export function tryPlaces(share: number, of: number) {
     it('lets nobody fly through what it has built, on the way there or home', async () => {
       const { id, making, site, shown, build } = await whole()
       const model = build('medium')
-      expect(wayIn(id, shown, making, site)).toMatchObject({ hill: 0, built: 0 }) // as the baker asks of the true land
+      expect(wayIn(id, shown, making, site)).toMatchObject({ hill: 0, built: 0, home: 0 }) // as the baker asks of the true land
       const about = aboutBuilt(id, shown, making.stood!)
       const ground = about.groundOf(site)
       // trees give way, and somebody in a stadium or a wood goes out through what is over them

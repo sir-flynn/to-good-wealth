@@ -22,6 +22,8 @@ export interface Hand {
   most?(round: number): number
   /** Roofs, where there are any, that it rises above until it sees over them: farther than this from what it looks at, as that has a roof itself. */
   over?: { roofAt(x: number, z: number): number | null; beyond: number }
+  /** Just how high the ground or what is built stands at a spot, where the ground that carries the camera is smoothed. */
+  solid?: Ground
 }
 
 /** The part of a place the page needs. */

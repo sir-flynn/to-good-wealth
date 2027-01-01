@@ -31,7 +31,7 @@ function heightsOf(file, spot) {
   return { data: readHeights(inflateRawSync(part.get('land')), land), width: land.width, height: land.height, half: told.half, lie: lieOf(told, spot) }
 }
 
-/** Metres of the way in to a place that lead through a `hill`, and through what is `built` there, and at how many degrees it is at its `steep`est, going by its finished pack, its line in the list and its two nearest `maps`, the nearest first, which know the hills further off. */
+/** Metres of the way in to a place that lead through a `hill`, and through what is `built` there, and at how many degrees it is at its `steep`est, going by its finished pack, its line in the list and its two nearest `maps`, the nearest first, which know the hills further off. `home` is how many metres more it is on the way back, however somebody has turned the view before they go. */
 export async function wayTo({ id, look, width }, pack, maps) {
   const { told, part } = open(pack)
   const site = joinLayers(Object.fromEntries(told.parts.map(({ name }) => [name, JSON.parse(inflateRawSync(part.get(name)))])))

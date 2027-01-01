@@ -267,8 +267,9 @@ async function archive() {
   const fine = (map) => readFileSync(pathOf(`${map}-fine`))
   const blocked = []
   for (const site of chosen) {
-    const { hill, built, steep } = await wayTo(site, readFileSync(pathOf(`${site.id}-site`)), mapsFor(site, list.maps).slice(-2).reverse().map(({ id }) => fine(id)))
+    const { hill, built, steep, home } = await wayTo(site, readFileSync(pathOf(`${site.id}-site`)), mapsFor(site, list.maps).slice(-2).reverse().map(({ id }) => fine(id)))
     if (hill) blocked.push(`${site.id}: whoever arrives would come in through ${Math.ceil(hill)} m of a hill. Look at it from another side, or move its door`)
+    if (home > 0.5) blocked.push(`${site.id}: whoever has turned the view round there would go home through ${Math.ceil(home)} m more than they came in through`)
     if (steep > PLUNGE) console.log(`${site.id}: whoever arrives comes down at ${Math.round(steep)} degrees, as the land stands close behind them`)
     if (built) console.log(`${site.id}: whoever arrives comes in through ${Math.ceil(built)} m of what is built there, as no way leads clear over it`)
   }
