@@ -10,8 +10,15 @@
   flex: 1 1 0;
   min-height: 68px;
   padding-inline: 6px;
-  font-size: 17px;
-  font-weight: 700;
+  font: 400 17px/22px var(--krona);
+}
+
+.block[data-choosing] .roll {
+  font: 700 17px/22px var(--albert);
+}
+
+.block .roll[aria-disabled='true'] {
+  background: var(--ground);
 }
 
 .die {
@@ -22,30 +29,38 @@
   translate: -50%;
 }
 
-.block .roll:not(:only-child) .die {
+.block[data-choosing] .die {
   width: 52px;
 }
 
-.shut {
-  margin-bottom: 92px;
-  padding: 7px 10px;
-  background: var(--slip);
-  color: var(--ink);
-  font-size: 14px;
-  line-height: 18px;
-}
-
-:global([data-form='upright']) .block .roll {
+/* There the die lies beside the words. */
+:global([data-form='upright']) .block .roll,
+.block[data-flat] .roll {
   min-height: 66px;
 }
 
-/* There the die lies beside the words. */
-:global([data-form='upright']) .die {
+:global([data-form='upright']) .block .die,
+.block[data-flat] .die {
   position: static;
   width: 40px;
   translate: none;
 }
 
-:global([data-form='upright']) .shut {
-  margin-bottom: 8px;
+:global([data-form='upright']) .block[data-choosing] .die,
+.block[data-choosing][data-flat] .die {
+  width: 30px;
+}
+
+:global([data-form='upright']) .block[data-choosing] .roll {
+  white-space: nowrap;
+}
+
+/* Side by side in the width of one. */
+:global([data-form='side']) .block[data-flat] .roll {
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+:global([data-form='side']) .block[data-choosing][data-flat] .die {
+  display: none;
 }

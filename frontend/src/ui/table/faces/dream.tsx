@@ -29,7 +29,7 @@ export const dreamFace: Face = {
       <span className={`${styles.dream} ${lies === 'short' ? styles.short : ''}`}>
         <img className={styles.picture} src={`/dreams/${dream.id}.webp`} alt="" decoding="async" />
         {lies === 'up' && <b className={styles.title}>{dream.name}</b>}
-        <span className={styles.words}>{toGo(state, me).map((part) => <span key={part}>{part} </span>)}{lies === 'up' && /to go$/.test(toGoWords(state, me)) && <span className={styles.rest}>to go</span>}</span>
+        <span className={styles.words}>{toGo(state, me).map((part) => <span key={part}>{part} </span>)}{lies === 'up' && me.ring === 'outer' && /to go$/.test(toGoWords(state, me)) && <span className={styles.rest}>to go</span>}</span>
         {!hasDream(me) && <span className={styles.bar}><i style={{ width: `${((cashProgress(me, dream) + stampProgress(me, dream)) / 2) * 100}%` }} /></span>}
       </span>
     )

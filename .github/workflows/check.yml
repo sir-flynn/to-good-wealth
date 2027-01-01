@@ -279,6 +279,47 @@ jobs:
           retention-days: 3
           if-no-files-found: ignore
 
+  # The same games in the new frame, behind its switch, until the old one goes, and every state of it at every size, measured.
+  frame:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      SMOKE_FRAME: table
+      SMOKE_PICTURES: ${{ github.workspace }}/pictures
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: backend/go.mod
+          cache: false # the backend job owns the cache
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npm run frame -- --keys
+      - run: npm run smoke
+        if: ${{ !cancelled() }}
+      - run: npm run smoke:bots
+        if: ${{ !cancelled() }}
+      - run: npm run smoke:phones
+        if: ${{ !cancelled() }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: pictures-frame
+          path: pictures
+          retention-days: 3
+          if-no-files-found: ignore
+
   # From a real game to an invented island and home, under the server's security policy: skipped, called home, on a phone and at another
   # level. By itself, as it takes a while without a graphics card. It says nothing about speed.
   journey:

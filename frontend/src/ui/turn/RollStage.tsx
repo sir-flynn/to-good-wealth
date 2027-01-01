@@ -1,15 +1,12 @@
 import { hasDream } from '../../net/hasDream'
 import type { GameState, Player } from '../../net/protocol'
 import { CarNote } from '../affairs/CarNote'
-import { Button } from '../common/Button'
-import { ButtonRow } from '../common/ButtonRow'
 import text from '../common/text.module.css'
 import { CallTime } from '../closing/CallTime'
-import { FlyButton } from '../hobby/FlyButton'
 import { HobbyNote } from '../hobby/HobbyNote'
 import { InvestorNews } from '../investor/InvestorNews'
-import { caseToAnswer, openDecisions } from '../logic/decisions'
-import { diceChoices, EXTRA_DICE } from '../logic/dice'
+import { openDecisions } from '../logic/decisions'
+import { EXTRA_DICE } from '../logic/dice'
 import { BuildLine } from '../landmarks/BuildLine'
 import { repayHint, rollHint } from '../logic/hints'
 import { marketHint } from '../logic/investing'
@@ -25,10 +22,15 @@ import { MinistryNews } from '../tax/MinistryNews'
 import { TaxLine } from '../tax/TaxLine'
 import { TurnoverLine } from '../vat/TurnoverLine'
 import { VATNews } from '../vat/VATNews'
+import { Runway } from '../money/Runway'
+import { RowMoney } from '../rows/RowMoney'
+import { useOnTable } from '../table/onTable'
 import { useLayout } from '../useLayout'
 import { Decisions } from './Decisions'
 import { EscapeNote } from './EscapeNote'
+import { RollButtons } from './RollButtons'
 import { Stage } from './Stage'
+import styles from './Stage.module.css'
 import { NEWS_SHOWN, TurnNews } from './TurnNews'
 import type { ActionSender } from './useAction'
 import { useCrowded } from './useCrowded'
@@ -37,15 +39,14 @@ import { useTurnNews } from './useTurnNews'
 
 interface Props extends ActionSender { me: Player; state: GameState }
 
+/** What there is to read and to settle before a roll. On the table the dice lie on a block of their own, so this is everything but them. */
 export function RollStage({ me, state, act, busy }: Props) {
-  const choices = diceChoices(me)
   const boosted = me.boostTurns > 0
   const justEscaped = me.escapedTurn === state.turnNo
   const repay = repayHint(me)
   const pension = pensionHint(me)
   // Something to settle takes the place of advice that will still be there next turn.
   const deciding = openDecisions(state, me).length > 0
-  const sued = Boolean(caseToAnswer(state, me)) // the server waits for an answer before the dice
   const news = useTurnNews(state, me)
   const letters = [me.ministry?.news ?? me.taxes?.news, me.vat?.news].filter(Boolean).length
   const room = Math.max(1, news.filter(({ once }) => once).length, NEWS_SHOWN - letters - (deciding ? 1 : 0))
@@ -58,20 +59,12 @@ export function RollStage({ me, state, act, busy }: Props) {
   const introduceMarket = useOncePerGame('tgw-market-hint', advising && !introduce && market !== null, state)
   const introducing = introduce || introduceMarket
   const crowded = useCrowded(state, me)
-  const inPanel = useLayout() === 'laptop' && !crowded // where the money panel has a button for it
+  const onTable = useOnTable()
+  const inPanel = useLayout() === 'laptop' && !crowded && !onTable // where the money panel has a button for it
   return (
     <Stage
-      title={justEscaped ? 'Welcome to The Good Life' : 'Your turn'}
-      actions={
-        <ButtonRow note={sued && 'Answer the case first. Then you can roll.'}>
-          {choices.map((dice, i) => (
-            <Button key={dice} primary={i === 0 && !sued} cue="dice-shake" disabled={busy} aria-disabled={sued || undefined} onClick={() => act({ type: 'roll', dice })}>
-              {boosted ? `Roll ${dice}` : dice === 1 ? 'Roll the die' : 'Roll the dice'}
-            </Button>
-          ))}
-          <FlyButton state={state} me={me} act={act} busy={busy} closed={sued} />
-        </ButtonRow>
-      }
+      title={justEscaped ? 'Welcome to The Good Life' : onTable ? undefined : 'Your turn'}
+      actions={!onTable && <RollButtons state={state} me={me} act={act} busy={busy} />}
     >
       <SecondTurn state={state} myId={me.id} />
       <LastBuys state={state} me={me} />
@@ -95,6 +88,8 @@ export function RollStage({ me, state, act, busy }: Props) {
       {!inPanel && <TurnoverLine me={me} />}
       {!inPanel && <HiddenLine />}
       {!inPanel && <InvestorNews state={state} me={me} />}
+      {onTable && <RowMoney state={state} me={me} />}
+      {onTable && <div className={styles.apart}><Runway state={state} me={me} /></div>}
       <CallTime state={state} me={me} act={act} busy={busy} />
     </Stage>
   )

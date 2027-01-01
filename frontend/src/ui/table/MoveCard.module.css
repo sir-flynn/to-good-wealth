@@ -1,0 +1,83 @@
+.dealt,
+.aside {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.dealt {
+  flex: 0 1 auto;
+  margin-top: auto; /* on its side its place is higher than most cards */
+}
+
+/* On the smallest phones a question to the table and what it asks about scroll together. */
+@media (max-width: 359px) {
+  .card[data-card='small'] {
+    --overhang: 0px;
+
+    overflow-y: auto;
+  }
+
+  .card[data-card='small']:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: -3px;
+  }
+
+  .card[data-card='small'] > div {
+    flex: none;
+  }
+}
+
+/* Its room is over the board, which can be turned wherever the card does not reach. */
+.aside {
+  justify-content: center;
+  pointer-events: none;
+}
+
+.aside[data-foot] {
+  justify-content: flex-end;
+}
+
+.card {
+  --panel-padding: 30px 24px 22px;
+
+  flex: 0 1 auto;
+  pointer-events: auto;
+}
+
+.card[data-card='small'] {
+  --panel-padding: 26px 18px 16px;
+  --overhang: 20px;
+  --panel-gap: 10px;
+}
+
+.card[data-tight] {
+  --roofline: 6px;
+  --panel-padding: 18px 16px 12px;
+  --panel-gap: 10px;
+  --overhang: 12px;
+}
+
+.cash {
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  justify-content: space-between;
+  color: var(--quiet);
+  font-size: 14px;
+}
+
+.cash b {
+  color: var(--words);
+  font: 400 16px/20px var(--krona);
+}
+
+/* A tip cuts off the room for a thumb round its last words, so it gets more of that. */
+.card [class*='_tip_'] {
+  padding-bottom: 14px;
+}
+
+/* The answers stay in view over the end of what scrolls, so a control that the keyboard comes to has to stop above them. */
+.card[data-card='dealt'] > div {
+  scroll-padding-bottom: 170px;
+}

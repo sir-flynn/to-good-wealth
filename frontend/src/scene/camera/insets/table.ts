@@ -18,9 +18,9 @@ const LINES = 100
 /** The most that is left of the sheet on a phone held upright while the whole bay is in view: how to unfold it, the way to a dream, and the bar. */
 const FOLDED = 200
 
-/** What is clear for the whole bay, no part of which may be out of sight. The sheet folds for it, which the camera need not wait for. */
+/** What is clear for the whole bay, no part of which may be out of sight. The sheet folds for it, which the camera need not wait for. A table has already said all that it covers. */
 export const insetsForBay = (insets: Insets, screen: Screen, layout: Layout, lines = 0): Insets =>
-  screen === 'game' && layout === 'portrait' ? { ...insets, top: Math.max(insets.top + LINES, lines), bottom: Math.min(insets.bottom, FOLDED) } : insets
+  screen === 'game' && layout === 'portrait' && !insets.whole ? { ...insets, top: Math.max(insets.top + LINES, lines), bottom: Math.min(insets.bottom, FOLDED) } : insets
 
 /** What is clear for a town. The sheet folds only for somebody who has asked to go there: whoever is taken there may still be reading it, and sees the town above it. */
 export const insetsForTown = (insets: Insets, layout: Layout, asked: boolean): Insets => {

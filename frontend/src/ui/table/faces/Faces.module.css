@@ -63,7 +63,7 @@
 
 .dream .words {
   flex: none;
-  margin-inline: 6px;
+  margin: 0 6px 8px;
   font-size: 15px;
   line-height: 20px;
 }
@@ -252,6 +252,15 @@
 
 :global([data-form='laptop'] [data-lies='low']) .keys {
   height: 52px;
+}
+
+:global([data-form='laptop'] [data-lies='low']) :is(.dream, .book, .plate) {
+  align-items: center;
+}
+
+/* Only its cover shows, and none of its pages. */
+:global([data-form='laptop'] [data-lies='low']) .book {
+  background: linear-gradient(90deg, var(--mauve) var(--spine), var(--dusk) var(--spine));
 }
 
 :global([data-lies='low']) .keys svg {
@@ -533,11 +542,30 @@
   margin-top: 4px;
 }
 
-@container (max-width: 165px) {
+@container (max-width: 175px) {
   .unit {
     display: none;
   }
+}
 
+/* The narrowest phone of all has hardly any key beside the tag. */
+@container (max-width: 155px) {
+  :global([data-form='upright']) .keys.keys svg {
+    width: 26px;
+  }
+
+  :global([data-form='upright']) .keys .tag.tag {
+    margin-left: -4px;
+    padding-inline: 8px 0;
+  }
+
+  :global([data-form='upright']) .keys .tag.tag::before,
+  :global([data-form='upright']) .keys.line.line svg {
+    display: none;
+  }
+}
+
+@container (max-width: 165px) {
   .short svg {
     width: 34px;
   }

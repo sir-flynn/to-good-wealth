@@ -1,0 +1,95 @@
+.how {
+  display: block;
+  color: var(--quiet);
+  font-weight: 400;
+}
+
+.line {
+  display: contents;
+}
+
+/* The words keep to the line of their button on a phone, over two lines if they must. */
+.line.line > div > p {
+  flex-basis: 120px;
+}
+
+/* A bar of its own on other frames, and here a part of the line that it stands in. */
+.town {
+  position: absolute;
+  display: grid;
+  pointer-events: auto;
+}
+
+.town.town > aside,
+.foot.foot > aside {
+  position: static;
+  flex-flow: row wrap;
+  gap: 4px 12px;
+  width: auto;
+  max-width: none;
+  margin: 0;
+}
+
+.town.town > aside {
+  justify-content: space-between;
+  padding: 4px 32px;
+}
+
+:global(:is([data-form='upright'], [data-form='side'])) .town.town > aside {
+  padding-inline: 16px;
+}
+
+.town.town > aside > p {
+  flex: 1 1 120px;
+  padding: 0;
+  line-height: 20px;
+}
+
+.town.town > aside > p > span {
+  line-height: 18px;
+}
+
+@media (max-width: 359px) {
+  .town.town > aside > p > span {
+    display: none;
+  }
+}
+
+/* Empty but for its buttons, so a hand between them turns the board. */
+.foot {
+  position: absolute;
+  display: flex;
+  flex-flow: row wrap-reverse;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.foot > * {
+  pointer-events: auto;
+}
+
+/* With no words on it, it is a square. */
+.foot.foot > button[aria-label] {
+  justify-content: center;
+  width: 44px;
+  padding: 0;
+}
+
+.fold {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: var(--ground);
+  color: var(--words);
+  cursor: pointer;
+}
+
+.fold:hover {
+  color: var(--note);
+}

@@ -14,7 +14,7 @@ import styles from './RaceLine.module.css'
 interface Props { state: GameState; me: Player; open: OpenPanel; /** Everybody's points stand elsewhere on the screen, so there is room for this player's in words. */ mineOnly?: boolean }
 
 /** What this player does about it: the nearest points there are, or how long there is once the last lap has been called. */
-function secondLine(state: GameState, me: Player): string {
+export function secondLine(state: GameState, me: Player): string {
   if (state.encore) return 'The result is safe. See the podium.'
   if (isLastQuestion(state)) return 'One last question for everybody, and then the count.'
   const [next] = nextPoints(state, me)
@@ -22,9 +22,12 @@ function secondLine(state: GameState, me: Player): string {
   return next ? `Next ${next.points}: ${next.short}` : 'You have every point there is.'
 }
 
+/** What stands in place of the flag's number once the last lap has been called. */
+export const lastWords = (state: GameState): string | null => (state.closing ? (isLastRound(state) ? isLastQuestion(state) ? 'Last question' : 'Last turns' : 'Last lap') : null)
+
 /** From the first turn to the last, always in view: everybody's points, the flag, and what this player's next points need. Tapping it shows where they all came from. */
 export function RaceLine({ state, me, open, mineOnly }: Props) {
-  const { race, closing, encore, scores = [], players } = state
+  const { race, encore, scores = [], players } = state
   const mine = scoreOf(state, me.id)
   if (!race || (!mine && !encore)) return null
   const inHand = mine?.inHand ?? 0
@@ -56,7 +59,7 @@ export function RaceLine({ state, me, open, mineOnly }: Props) {
         )}
         {!encore && (
           <span className={styles.flag}>
-            {closing ? (isLastRound(state) ? isLastQuestion(state) ? 'Last question' : 'Last turns' : 'Last lap') : <><Icon name="flag" size={17} weight={9} /><span className={text.hidden}>The flag is at </span>{race.flag}</>}
+            {lastWords(state) ?? <><Icon name="flag" size={17} weight={9} /><span className={text.hidden}>The flag is at </span>{race.flag}</>}
           </span>
         )}
       </span>

@@ -1,7 +1,7 @@
 // Somebody at the table, for the tools that play a game in a real browser: smoke.mjs and botGame.mjs.
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { NAMES } from './names.mjs'
+import { NAMES, ON_TABLE } from './names.mjs'
 
 export const PATIENCE = 60_000 // without a graphics card, a scene that is new to the page can hold up everything else on it for half a minute
 export const PRESS_PATIENCE = 5_000 // a button must be seen to stay still for two pictures, and without a graphics card each can take a second
@@ -15,6 +15,7 @@ export async function sitDown(browser, name, viewport, { settings, ...more } = {
   const context = await browser.newContext({ viewport, reducedMotion: 'reduce', hasTouch: viewport.width < 768, ...more })
   const choices = JSON.stringify({ state: { quality: 'low', muted: true, ...settings }, version: 0 })
   await context.addInitScript((chosen) => localStorage.setItem('tgw-settings', chosen), choices)
+  if (ON_TABLE) await context.addInitScript(() => localStorage.setItem('tgw-frame', 'table'))
   const page = await context.newPage()
   page.setDefaultTimeout(PATIENCE)
   const person = { name, page, state: null, id: null, problems: [], maps: [], towns: [] }
@@ -52,6 +53,15 @@ export async function tellWhatWasSeen(browser) {
 }
 
 export const button = ({ page }, name) => page.getByRole('button', { name })
+/** In the new frame, one button in the corner of a small window has settings, sound, help and what has happened in it. */
+export async function openCorner(person, name) {
+  if (!ON_TABLE) return
+  await button(person, name).or(button(person, NAMES.corner)).first().waitFor() // neither is there while a sheet is closing
+  if (await button(person, name).count()) return
+  await button(person, NAMES.corner).focus()
+  await person.page.keyboard.press('Enter')
+  await button(person, name).first().waitFor()
+}
 export const see = ({ page }, words) => page.getByText(words).first().waitFor()
 
 export const isTheirMove = ({ state, id }) => state.phase !== 'over' && (state.phase === 'card' ? state.waiting.includes(id) : state.turnId === id)

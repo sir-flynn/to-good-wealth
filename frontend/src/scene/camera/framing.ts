@@ -4,7 +4,7 @@ import { AQUALOT, DREAM_PLOTS, HOUSE_POSITION, type Plot, PLOT_SCALE, standingOn
 import { AT_SEA, type Viewing } from '../seats'
 
 /** Pixels at each edge of the window that the interface covers. */
-export interface Insets { top: number; right: number; bottom: number; left: number }
+export interface Insets { top: number; right: number; bottom: number; left: number; /** Each edge is said by whoever covers it, so nothing has to be allowed for besides. */ whole?: boolean }
 export const NO_INSETS: Insets = { top: 0, right: 0, bottom: 0, left: 0 }
 
 export interface View {

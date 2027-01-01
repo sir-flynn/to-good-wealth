@@ -2,12 +2,13 @@ import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it } from 'vitest'
 import type { Player } from '../../net/protocol'
-import { holding, player, stamps } from '../logic/testState'
+import { holding, player, score, stamps, state } from '../logic/testState'
 import type { SeatSlip } from '../logic/slips'
 import { BoardOutline } from './BoardOutline'
 import { placesFor } from './places'
 import { publicPlayer } from './public'
 import { Crew, Seat } from './Seat'
+import { Seats } from './Seats'
 import { PlacesContext } from './usePlaces'
 
 const SECRET = 'NOBODY-ELSE'
@@ -31,6 +32,7 @@ const slip: SeatSlip = { key: 'a', rank: 'brought', words: 'Gave something back'
 const SEEN: Record<string, (them: ReturnType<typeof publicPlayer>) => ReactNode> = {
   Seat: (them) => <Seat player={them} seat={1} points={60} playing me={false} slip={slip} onOpen={() => {}} />,
   Crew: (them) => <Crew seats={[{ player: them, seat: 1, points: 60, playing: true, me: false }]} onOpen={() => {}} />,
+  Seats: () => <Seats state={state([player(), marked], { turnId: 'rafe', scores: [score('rafe', 'Rafe', { total: 60 })] })} me={player()} slips={[slip]} onOpen={() => {}} />,
   BoardOutline: (them) => <BoardOutline players={[them]} />,
 }
 
