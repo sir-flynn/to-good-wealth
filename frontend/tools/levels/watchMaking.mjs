@@ -1,17 +1,25 @@
 /**
  * Runs in the page before its own code. Counts what the graphics card is given, and notes who asks after a shader that is not ready, for which
- * the whole page would stand still. With `shaderMs` it imitates a card that makes one shader after another and takes that long for each, so that
- * every machine finds the same: drawing on the processor cannot tell when a shader is ready. With `slowMs` it notes every call that took so long.
+ * the whole page would stand still, and who has one deleted before that, which makes the browser wait as well. With `shaderMs` it imitates a card that makes one shader after another and takes that long for each, so that
+ * every machine finds the same: drawing on the processor cannot tell when a shader is ready. With `slowMs` it notes every call that took so long. With
+ * `stuck` the card never says of one shader in so many that it is ready, whoever draws with it.
  */
-export function watchMaking({ shaderMs, slowMs }) {
+export function watchMaking({ shaderMs, slowMs, stuck }) {
   const card = WebGL2RenderingContext.prototype
   const READY = 0x91b1
   Error.stackTraceLimit = 30
-  const none = () => ({ shaders: 0, early: [], shapes: 0, shapeBytes: 0, pictures: 0, drawn: 0, beside: 0, stillMs: 0, pageMs: 0, slow: [] })
-  const seen = window.making = { now: none(), since: 0, start() { seen.now = none(); drawnAt = seen.since = performance.now() } }
+  const none = () => ({ shaders: 0, early: [], dropped: [], shapes: 0, shapeBytes: 0, pictures: 0, drawn: 0, beside: 0, stillMs: 0, pageMs: 0, slow: [] })
+  const seen = window.making = {
+    now: none(), since: 0,
+    start() { seen.now = none(); drawnAt = seen.since = performance.now() },
+    /** What there is to say by now. A picture that has stayed until now counts for as long as it has. */
+    read() { return { ...seen.now, stillMs: Math.max(seen.now.stillMs, performance.now() - drawnAt), unready: waiting.size } },
+  }
   let drawnAt = performance.now()
 
   const due = new WeakMap()
+  const never = new WeakSet()
+  let linked = 0
   if (shaderMs) {
     let free = 0
     const { linkProgram, getExtension, getProgramParameter, getSupportedExtensions } = card
@@ -20,11 +28,12 @@ export function watchMaking({ shaderMs, slowMs }) {
       linkProgram.call(this, program)
       free = Math.max(free, performance.now()) + shaderMs
       due.set(program, free)
+      if (stuck && ++linked % stuck === 0) never.add(program)
     }
     card.getSupportedExtensions = function () { return [...new Set([...getSupportedExtensions.call(this), 'KHR_parallel_shader_compile'])] }
     card.getExtension = function (name) { return name === 'KHR_parallel_shader_compile' ? { COMPLETION_STATUS_KHR: READY } : getExtension.call(this, name) }
     card.getProgramParameter = function (program, what) {
-      if (what === READY) return performance.now() >= (due.get(program) ?? 0)
+      if (what === READY) return !never.has(program) && performance.now() >= (due.get(program) ?? 0)
       wait(program)
       return getProgramParameter.call(this, program, what)
     }
@@ -61,10 +70,9 @@ export function watchMaking({ shaderMs, slowMs }) {
     waiting.add(program)
   })
   const ask = card.getProgramParameter
-  const early = (program) => {
-    if (!program || !waiting.delete(program)) return
-    seen.now.early.push(`${document.querySelector("[data-level]")?.dataset.level} ${names.get(program)}, asked for by ${new Error().stack.split('\n').slice(3, 18).map((line) => line.trim().split(' ')[1]).join(' < ')}`)
-  }
+  const note = (list, program) => list.push(`${document.querySelector("[data-level]")?.dataset.level} ${names.get(program)}, asked for by ${new Error().stack.split('\n').slice(4, 19).map((line) => line.trim().split(' ')[1]).join(' < ')}`)
+  const early = (program) => { if (program && waiting.delete(program) && !never.has(program)) note(seen.now.early, program) }
+  before('deleteProgram', (_, program) => { if (program && waiting.delete(program) && !never.has(program)) note(seen.now.dropped, program) })
   card.getProgramParameter = function (program, what) {
     if (what !== READY) early(program)
     const answer = ask.call(this, program, what)
