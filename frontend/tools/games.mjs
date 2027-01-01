@@ -11,7 +11,7 @@ import { resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { launch } from './browsers.mjs'
 import { NAMES } from './names.mjs'
-import { button, isTheirMove, openCorner, readAll, see, sitDown, takeTurn, tellWhatWasSeen } from './player.mjs'
+import { button, isTheirMove, openCorner, PRESS_PATIENCE, readAll, see, sitDown, takeTurn, tellWhatWasSeen } from './player.mjs'
 import { buildPage, sleep, startServer, until, workFolder } from './serve.mjs'
 
 const GAME_PATIENCE = 300_000
@@ -91,7 +91,11 @@ try {
     await page.getByRole('region', { name: NAMES.move }).waitFor()
     await readAll(ada)
     for (const name of [NAMES.settings, NAMES.help, NAMES.passport]) {
-      await (name === NAMES.passport ? button(ada, name).first().click() : openCorner(ada, name))
+      if (name !== NAMES.passport) await openCorner(ada, name)
+      else await until(async () => { // another card may come out between two, and is read first
+        await readAll(ada)
+        return button(ada, name).first().click({ timeout: PRESS_PATIENCE }).then(() => true, () => false)
+      }, 'the passport')
       await page.getByRole('dialog').waitFor()
       await page.keyboard.press('Escape')
       await page.getByRole('dialog').waitFor({ state: 'detached' })
