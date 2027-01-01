@@ -108,11 +108,11 @@
   background: var(--plaster);
 }
 
-.mine {
+.yours {
   color: var(--lamplight);
 }
 
-.mine::after {
+.yours::after {
   background: var(--lamplight);
 }
 

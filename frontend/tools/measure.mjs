@@ -16,6 +16,7 @@ import { total } from './measure/downloads.mjs'
 import { busyness, quieter } from './measure/quiet.mjs'
 import { isSlower, summary } from './measure/spread.mjs'
 import { watchDrawing } from './measure/watchDrawing.mjs'
+import { NAMES } from './names.mjs'
 import { buildPage, sleep, startServer, until, workFolder } from './serve.mjs'
 
 const PATIENCE = 180_000
@@ -35,11 +36,11 @@ async function pictures(page) {
 
 /** Sits down with a bot, so that the whole board is out, with its pieces and six dreams. */
 async function startGame(page) {
-  await page.getByLabel('Your name').fill('Ada')
-  await page.getByRole('button', { name: 'Create a game' }).click()
-  await page.getByRole('button', { name: 'Add a bot' }).click()
-  await page.getByRole('button', { name: 'Start the game' }).click()
-  await page.getByRole('region', { name: /move$/ }).waitFor()
+  await page.getByLabel(NAMES.yourName).fill('Ada')
+  await page.getByRole('button', { name: NAMES.create }).click()
+  await page.getByRole('button', { name: NAMES.addBot }).click()
+  await page.getByRole('button', { name: NAMES.start }).click()
+  await page.getByRole('region', { name: NAMES.move }).waitFor()
   await sleep(SETTLED * 2)
 }
 

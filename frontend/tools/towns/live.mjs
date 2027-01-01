@@ -17,6 +17,7 @@ import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
+import { NAMES } from '../names.mjs'
 import { frontend, sleep, until, workFolder } from '../serve.mjs'
 
 const PATIENCE = 120_000
@@ -94,16 +95,16 @@ async function tell(browser, url, base, which) {
     })
   })
   await page.goto(url)
-  await page.getByLabel('Your name').fill(name)
-  await page.getByRole('button', { name: 'Create a game' }).click()
-  await page.getByRole('button', { name: 'Start the game' }).waitFor()
+  await page.getByLabel(NAMES.yourName).fill(name)
+  await page.getByRole('button', { name: NAMES.create }).click()
+  await page.getByRole('button', { name: NAMES.start }).waitFor()
   took('the lobby')
   send(table(was, news(false)))
   const drawn = () => page.evaluate(() => window.towns.asked > 0 && window.towns.drawn === window.towns.asked)
   if (height > width) { // an upright window has no towns until somebody wants to see them
-    await page.getByRole('button', { name: 'See the whole bay' }).click()
+    await page.getByRole('button', { name: NAMES.seeBay }).click()
     await sleep(1000)
-    await page.getByRole('button', { name: 'Back to the board' }).click()
+    await page.getByRole('button', { name: NAMES.backToBoard }).click()
   }
   await until(drawn, 'the towns', PATIENCE)
   await sleep(4000)

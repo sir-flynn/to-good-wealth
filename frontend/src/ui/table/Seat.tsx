@@ -54,7 +54,7 @@ export function Seat({ onOpen, ...seat }: SeatProps & { onOpen: () => void }) {
           {player.ring === 'inner' ? 'The Grind' : <span><b>{points ?? 0}</b><span className={styles.unit}> points</span></span>}
           {standing ? <span>{standing}</span> : player.stamps.length > 0 && <span><StampMark /> {player.stamps.length}</span>}
         </span>
-        {playing && <span className={`${styles.third} ${me ? styles.mine : ''}`}>{line ?? (me ? 'Your turn' : 'Playing now')}</span>}
+        {playing && <span className={`${styles.third} ${me ? styles.yours : ''}`}>{line ?? (me ? 'Your turn' : 'Playing now')}</span>}
       </button>
       {slip && <span className={styles.below}><Slip slip={slip} /></span>}
     </li>

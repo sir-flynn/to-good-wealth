@@ -21,6 +21,7 @@ import { checkQuiet, playOn, SCENES } from './flight/scenes.mjs'
 import { arrived, button, home, setOff, sitDown } from './flight/table.mjs'
 import { watchKept } from './measure/kept.mjs'
 import { summary } from './measure/spread.mjs'
+import { NAMES } from './names.mjs'
 import { buildPage, sleep, startServer, workFolder } from './serve.mjs'
 
 /** Shares of the way there at which the card is taken away: over the board, at each join, over the country, and at the place. */
@@ -73,7 +74,7 @@ async function thereAndBack(person, to) {
   const out = await pictures(person)
   await sleep(1500)
   if (stills) writeFileSync(join(resolve(stills), `${name}-there.jpg`), await person.tab.screenshot({ type: 'jpeg', quality: 90 }))
-  await button(person, 'Back to the board').click()
+  await button(person, NAMES.backToBoard).click()
   await pictures(person)
   await home(person)
   return { out, home: await pictures(person) }

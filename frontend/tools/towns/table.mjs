@@ -8,6 +8,7 @@ import { mkdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { launch } from '../browsers.mjs'
+import { NAMES } from '../names.mjs'
 import { buildPage, sleep, startServer, until, workFolder } from '../serve.mjs'
 
 const PATIENCE = 60_000
@@ -43,11 +44,11 @@ async function sitDown(browser, url, viewport, before = () => {}) {
   page.on('console', (message) => { if (message.type() === 'error') person.problems.push(message.text().slice(0, 300)) })
   await before(page)
   await page.goto(url)
-  await page.getByLabel('Your name').fill('Ada')
-  await page.getByRole('button', { name: 'Create a game' }).tap()
-  await page.getByRole('button', { name: 'Add a bot' }).tap()
-  await page.getByRole('button', { name: 'Start the game' }).tap()
-  await page.getByRole('region', { name: /move$/ }).waitFor()
+  await page.getByLabel(NAMES.yourName).fill('Ada')
+  await page.getByRole('button', { name: NAMES.create }).tap()
+  await page.getByRole('button', { name: NAMES.addBot }).tap()
+  await page.getByRole('button', { name: NAMES.start }).tap()
+  await page.getByRole('region', { name: NAMES.move }).waitFor()
   return person
 }
 
@@ -85,8 +86,8 @@ async function laptop(browser, url) {
   await button.tap()
   await isAt(person, 'mine', 'Your town', area)
   await button.tap()
-  await page.getByRole('button', { name: 'Everything so far' }).tap()
-  const visit = page.getByRole('button', { name: /^Visit (?!your)/ })
+  await page.getByRole('button', { name: NAMES.everything }).tap()
+  const visit = page.getByRole('button', { name: NAMES.visitTown })
   const theirs = (await visit.innerText()).replace('Visit ', '')
   await visit.tap()
   await isAt(person, 'theirs', theirs, area)
@@ -115,13 +116,13 @@ async function phone(browser, url) {
   assert(problems.length > 0, 'The console says nothing of towns that could not be fetched')
   problems.length = 0
   fails = false
-  await button.filter({ hasText: 'Try again' }).tap()
+  await button.filter({ hasText: NAMES.tryAgain }).tap()
   await isAt(person, 'phone', 'Your town', { left: 0.1, right: 0.9, top: 0.35, bottom: 0.7 })
-  const move = page.getByRole('region', { name: /move$/ })
+  const move = page.getByRole('region', { name: NAMES.move })
   assert.equal(await move.count(), 0, 'The sheet lies over the town')
-  await page.getByRole('button', { name: 'Show the move' }).tap()
+  await page.getByRole('button', { name: NAMES.showMove }).tap()
   await move.waitFor()
-  await button.filter({ hasText: /^Your town$/ }).waitFor()
+  await button.filter({ hasText: NAMES.yourTown }).waitFor()
   assert.deepEqual(problems, [], 'The console')
   await page.route('**/*', (route) => route.abort()) // so that it stays lost
   await page.routeWebSocket(/\/ws/, (socket) => { void socket.close({ code: 1011 }) })

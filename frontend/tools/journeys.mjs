@@ -11,6 +11,7 @@ import { availableParallelism } from 'node:os'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { chromium } from 'playwright'
+import { NAMES } from './names.mjs'
 import { buildPage, sleep, startServer, until, workFolder } from './serve.mjs'
 import { lendLand } from './world/lend.mjs'
 
@@ -27,7 +28,7 @@ const { SMOKE_ANGLE: angle = 'swiftshader' } = process.env
 const { values: { page: built, keep, only } } = parseArgs({ options: { page: { type: 'string' }, keep: { type: 'string' }, only: { type: 'string' } } })
 
 const button = ({ page }, name) => page.getByRole('button', { name })
-const away = ({ page }) => page.getByRole('complementary', { name: 'Away from the board' })
+const away = ({ page }) => page.getByRole('complementary', { name: NAMES.away })
 const since = Date.now()
 /** Says what has just been reached, and what the page has done since it was last asked. */
 async function tell({ page, part }, words) {
@@ -200,11 +201,11 @@ async function sitDown(browser, url, { part, settings = {}, reducedMotion = 'no-
     person.show = (state) => pass(JSON.stringify({ type: 'state', state }))
   })
   await page.goto(url)
-  await page.getByLabel('Your name').fill('Ada')
-  await button(person, 'Create a game').click()
-  await button(person, 'Add a bot').click()
-  await button(person, 'Start the game').click()
-  await page.getByRole('region', { name: /move$/ }).waitFor()
+  await page.getByLabel(NAMES.yourName).fill('Ada')
+  await button(person, NAMES.create).click()
+  await button(person, NAMES.addBot).click()
+  await button(person, NAMES.start).click()
+  await page.getByRole('region', { name: NAMES.move }).waitFor()
   await tell(person, 'sat down')
   return person
 }
@@ -213,24 +214,24 @@ async function sitDown(browser, url, { part, settings = {}, reducedMotion = 'no-
 async function wantTheWorld(person) {
   const { page, maps } = person
   assert.deepEqual(maps, [], 'A map was fetched before anybody asked')
-  await button(person, 'Look round the world').focus()
+  await button(person, NAMES.lookRound).focus()
   await page.keyboard.press('Enter')
   await pictures(person, 'slowly')
-  await button(person, 'Fetch them all the same').click()
+  await button(person, NAMES.fetchAll).click()
   await until(() => maps.length > 0, 'the map of the world', AWAY_PATIENCE)
   await tell(person, 'fetching')
 }
 
 /** By the keyboard, as somebody would who cannot press the globe. */
 async function flyThere(person) {
-  await button(person, 'Look round the world').focus()
+  await button(person, NAMES.lookRound).focus()
   await person.page.keyboard.press('Enter')
-  await button(person, 'Fly there').focus()
+  await button(person, NAMES.flyThere).focus()
   await person.page.keyboard.press('Enter')
   await flying(person)
 }
 async function flying(person) {
-  await person.page.getByRole('status').filter({ hasText: /^Flying to/ }).waitFor({ timeout: AWAY_PATIENCE })
+  await person.page.getByRole('status').filter({ hasText: NAMES.flyingTo }).waitFor({ timeout: AWAY_PATIENCE })
   await tell(person, 'flying')
 }
 async function home(person) {
@@ -256,11 +257,11 @@ const isMine = ({ state, id }) => state.phase === 'card' ? state.waiting.include
 /** Presses whatever moves the game on, until it is the bot's turn. */
 async function finishTurn(person) {
   const { page } = person
-  const buttons = page.getByRole('region', { name: /move$/ }).getByRole('button').and(page.locator(':not([aria-disabled])'))
+  const buttons = page.getByRole('region', { name: NAMES.move }).getByRole('button').and(page.locator(':not([aria-disabled])'))
   await until(async () => {
     if (!isMine(person)) return true
-    const news = buttons.filter({ hasText: /^Carry on$/ })
-    const wanted = (await news.count()) ? news : person.state.phase === 'roll' ? buttons.filter({ hasText: /^Roll/ }) : buttons
+    const news = buttons.filter({ hasText: NAMES.carryOnAlone })
+    const wanted = (await news.count()) ? news : person.state.phase === 'roll' ? buttons.filter({ hasText: NAMES.roll }) : buttons
     if (!(await wanted.count())) return // the pieces are still on their way
     // pressed at once, because a picture may take so long here that a button never seems to stand still
     await wanted.last().evaluate((found) => found.click(), null, { timeout: 1500 }).catch(() => {})
@@ -289,12 +290,12 @@ const PARTS = {
     await tell(person, 'there')
     assert.equal(await away(person).getByText(NO_CREDITS).count(), 0, 'Credits stand over the picture')
     await pictures(person, 'there')
-    await page.getByRole('status').filter({ hasText: /^Flying home/ }).waitFor({ timeout: AWAY_PATIENCE })
+    await page.getByRole('status').filter({ hasText: NAMES.flyingHome }).waitFor({ timeout: AWAY_PATIENCE })
     await tell(person, 'going home')
     assert(await page.getByText('It is your turn at the table.').isVisible(), 'The game stood still')
     await home(person)
     assert.equal(sent.length, moves, 'The page told the server something during a journey')
-    await page.getByRole('region', { name: 'Your move' }).waitFor()
+    await page.getByRole('region', { name: NAMES.yourMove }).waitFor()
     await pictures(person, 'home')
     assert.deepEqual(problems, [], 'The console')
     await person.context.close()
@@ -327,7 +328,7 @@ const PARTS = {
       const took = await timeHome(person, () => (change ? person.show(state) : page.keyboard.press(name)))
       await tell(person, `home for: ${name}, in ${Math.round(took)} ms`)
       assert(took > LEAST_MS && took < MOST_MS, `It took ${Math.round(took)} ms to come home for: ${name}`)
-      if (name !== 'vote') await page.getByRole('region', { name: /move$/ }).waitFor()
+      if (name !== 'vote') await page.getByRole('region', { name: NAMES.move }).waitFor()
     }
     assert.equal(sent.length, moves, 'The page told the server something during a journey')
     assert.deepEqual(problems, [], 'The console')
@@ -341,9 +342,9 @@ const PARTS = {
     await wantTheWorld(person)
     await somewhereToGo(person)
     person.wait()
-    await button(person, 'Settings').focus()
+    await button(person, NAMES.settings).focus()
     await page.keyboard.press('Enter')
-    await page.getByRole('radio', { name: /^Low/ }).check({ force: true })
+    await page.getByRole('radio', { name: NAMES.lowPicture }).check({ force: true })
     await page.keyboard.press('Escape')
     await sleep(1000)
     await somewhereToGo(person)
@@ -357,10 +358,10 @@ const PARTS = {
     await flyThere(person)
     await page.evaluate(() => document.querySelector('[role=img] canvas, canvas[role=img]').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext())
     await home(person)
-    await page.getByRole('region', { name: /move$/ }).waitFor()
-    await button(person, 'Look round the world').focus()
+    await page.getByRole('region', { name: NAMES.move }).waitFor()
+    await button(person, NAMES.lookRound).focus()
     await page.keyboard.press('Enter')
-    await button(person, 'See the picture').waitFor() // stills are all there is without a card
+    await button(person, NAMES.seePicture).waitFor() // stills are all there is without a card
     assert.deepEqual(problems, [], 'The console')
     await person.context.close()
   },
@@ -390,7 +391,7 @@ const PARTS = {
     await flying(person)
     await page.locator('canvas').first().dispatchEvent('pointerdown') // nobody asked for this one, so a press ends it
     await home(person)
-    await button(person, /^See where/).waitFor() // and it is offered again
+    await button(person, NAMES.seeWhere).waitFor() // and it is offered again
     assert.deepEqual(problems, [], 'The console')
     await person.context.close()
   },
@@ -427,9 +428,9 @@ const PARTS = {
     const asked = Promise.withResolvers()
     await page.route('**/assets/world/**', (route) => asked.promise.then(() => route.abort()))
     const before = person.maps.length
-    await button(person, 'Look round the world').focus()
+    await button(person, NAMES.lookRound).focus()
     await page.keyboard.press('Enter')
-    await button(person, 'Fly there').click()
+    await button(person, NAMES.flyThere).click()
     await page.getByText(/^Getting .* ready/).waitFor()
     await pictures(person, 'getting')
     asked.resolve()
@@ -438,7 +439,7 @@ const PARTS = {
     const tries = person.maps.slice(before).filter((address, _, all) => address === all[0]).length
     assert.equal(tries, 2, 'It has to try again once, and then tell whoever waits')
     assert.equal(await away(person).count(), 0)
-    await page.getByRole('region', { name: /move$/ }).waitFor()
+    await page.getByRole('region', { name: NAMES.move }).waitFor()
     assert.deepEqual(problems.filter((problem) => !/could not be made|Failed to load resource/.test(problem)), [], 'The console')
     await person.context.close()
   },
@@ -447,10 +448,10 @@ const PARTS = {
   async spared(browser, url) {
     const refuser = await sitDown(browser, url, { part: 'spared', settings: { world: false }, viewport: SIZES.laptop })
     await sleep(5000)
-    assert.equal(await button(refuser, 'Look round the world').count(), 0, 'There is a door to nowhere')
-    const choices = refuser.page.getByRole('group', { name: 'The real world' })
+    assert.equal(await button(refuser, NAMES.lookRound).count(), 0, 'There is a door to nowhere')
+    const choices = refuser.page.getByRole('group', { name: NAMES.realWorld })
     const openSettings = async () => {
-      if (!(await choices.isVisible())) await button(refuser, 'Settings').click()
+      if (!(await choices.isVisible())) await button(refuser, NAMES.settings).click()
       await choices.evaluate((group) => group.scrollIntoView({ block: 'center' }))
     }
     await openSettings()
@@ -461,24 +462,24 @@ const PARTS = {
     const calm = await sitDown(browser, url, { part: 'spared', settings: { journeys: false }, reducedMotion: 'reduce', viewport: SIZES.laptop })
     const { page } = calm
     calm.wait() // or the real game would play on over the one that is shown here
-    await button(calm, 'Look round the world').focus()
+    await button(calm, NAMES.lookRound).focus()
     await page.keyboard.press('Enter')
     await pictures(calm, 'list')
-    await button(calm, 'Close').click()
+    await button(calm, NAMES.close).click()
     goOut(calm)
     calm.show(calm.state)
-    await button(calm, /^See where/).waitFor() // offered, since they want none to begin by itself
+    await button(calm, NAMES.seeWhere).waitFor() // offered, since they want none to begin by itself
     await pictures(calm, 'offer')
-    await button(calm, /^See where/).click()
-    const still = page.getByRole('complementary', { name: /^A picture of/ })
+    await button(calm, NAMES.seeWhere).click()
+    const still = page.getByRole('complementary', { name: NAMES.aPicture })
     await until(() => still.locator('img').evaluate((image) => image.complete && image.naturalWidth > 0), 'the still')
     await pictures(calm, 'still')
     await page.keyboard.press('Escape')
     await still.waitFor({ state: 'detached' })
     calm.show({ ...calm.state, phase: 'over', winnerId: calm.id, players: calm.state.players.map((player) => (player.id === calm.id ? { ...player, dreamTurn: 1, dreamId: PLACE.placeId } : player)) })
-    await button(calm, 'See your dream once more').waitFor()
+    await button(calm, NAMES.dreamOnceMore).waitFor()
     await pictures(calm, 'over')
-    await button(calm, 'See your dream once more').click()
+    await button(calm, NAMES.dreamOnceMore).click()
     await still.waitFor()
     calm.show({ ...calm.state, phase: 'roll', winnerId: '' }) // the table plays on
     await still.waitFor({ state: 'detached' })
@@ -498,10 +499,10 @@ async function without(browser, url) {
   goOut(person)
   person.show(person.state)
   await sleep(5000)
-  assert.equal(await person.page.getByRole('button', { name: /^(Look round the world|See where)/ }).count(), 0)
-  await button(person, 'Settings').click()
-  await person.page.getByRole('group', { name: 'Motion' }).waitFor()
-  assert.equal(await person.page.getByRole('group', { name: 'The real world' }).count(), 0)
+  assert.equal(await person.page.getByRole('button', { name: NAMES.lookRoundOrWhere }).count(), 0)
+  await button(person, NAMES.settings).click()
+  await person.page.getByRole('group', { name: NAMES.motion }).waitFor()
+  assert.equal(await person.page.getByRole('group', { name: NAMES.realWorld }).count(), 0)
   assert.deepEqual([...person.maps, ...asked.filter((address) => /world|gleneagles|Credits/i.test(address))], [], 'Something of the world was asked for')
   assert.deepEqual(person.problems, [], 'The console')
   await person.context.close()

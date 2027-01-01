@@ -152,7 +152,7 @@ test('a run that was pushed or started by hand always plays everything', () => {
   assert.deepEqual([...new Set(conditions)], ["github.event_name != 'schedule'"])
   // A step may be left out only for the browser it is not for, or run even after another has failed.
   const steps = [...check.matchAll(/^ {6,8}(?:- )?if: (.+)$/gm)].map(([, condition]) => condition.replace(/ #.*/, ''))
-  const allowed = ["matrix.browser == 'firefox'", "${{ !cancelled() && steps.installed.outcome == 'success' }}", '${{ !cancelled() }}']
+  const allowed = ["matrix.browser == 'chromium'", "matrix.browser == 'firefox'", "${{ !cancelled() && steps.installed.outcome == 'success' }}", '${{ !cancelled() }}']
   assert.deepEqual([...new Set(steps)].sort(), allowed.sort())
   assert.equal([...check.matchAll(/\bif:/g)].length, conditions.length + steps.length)
 })

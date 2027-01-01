@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { chosenBrowser, launch } from './browsers.mjs'
+import { NAMES } from './names.mjs'
 import { button, isTheirMove, PRESS_PATIENCE, see, sitDown, takeTurn, tellWhatWasSeen } from './player.mjs'
 import { buildPage, frontend, startServer, until, workFolder } from './serve.mjs'
 
@@ -15,8 +16,8 @@ const work = workFolder('tgw-smoke-')
 
 /** Somebody reading a sheet when their move comes is told so inside it, and one press takes them there. */
 async function answerCall({ page }) {
-  const sheet = page.getByRole('dialog', { name: 'How to play' })
-  await sheet.getByRole('button', { name: /^(Go and|See the)/ }).click()
+  const sheet = page.getByRole('dialog', { name: NAMES.help })
+  await sheet.getByRole('button', { name: NAMES.ofTheHelp }).click()
   await sheet.waitFor({ state: 'detached' })
 }
 
@@ -24,8 +25,8 @@ async function answerCall({ page }) {
 async function checkSmallLobby({ page }) {
   const usual = page.viewportSize()
   await page.setViewportSize({ width: 667, height: 375 })
-  const tab = await page.getByRole('tab', { name: 'Your dream' }).boundingBox()
-  const mute = await page.getByRole('button', { name: /sound/ }).boundingBox()
+  const tab = await page.getByRole('tab', { name: NAMES.dreamTab }).boundingBox()
+  const mute = await page.getByRole('button', { name: NAMES.sound }).boundingBox()
   assert(tab.x + tab.width <= mute.x, 'The mute button covers a tab')
   await page.setViewportSize(usual)
 }
@@ -35,15 +36,15 @@ const facingThePress = ({ state, id }) => state.card?.publicity && !state.card.p
 /** This dream adds a fourth answer to the questions from the press, which leaves the least room for the question. */
 async function chooseInvisibleHouse(person) {
   const { page } = person
-  await page.getByRole('tab', { name: 'Your dream' }).click()
-  await page.getByRole('radio', { name: /^Invisible House/ }).click({ force: true }) // the server's answer is what marks it
+  await page.getByRole('tab', { name: NAMES.dreamTab }).click()
+  await page.getByRole('radio', { name: NAMES.aDream }).click({ force: true }) // the server's answer is what marks it
   await until(() => person.state.players.find(({ id }) => id === person.id).dreamId === 'invisible-house', 'the dream')
 }
 
 /** The words of the question decide which answer is wise, so all of it shows, with every answer below it, wherever height is short. */
 async function checkQuestion({ page, state: { card } }) {
   const usual = page.viewportSize()
-  const move = page.getByRole('region', { name: 'Your move' })
+  const move = page.getByRole('region', { name: NAMES.yourMove })
   const answer = (words) => move.getByRole('button').filter({ hasText: words }) // a price may follow the words
   const ends = async (what) => {
     const box = await what.boundingBox()
@@ -68,14 +69,14 @@ async function checkQuestion({ page, state: { card } }) {
 async function checkExplanation({ page }) {
   const usual = page.viewportSize()
   await page.setViewportSize({ width: 667, height: 375 })
-  await page.getByRole('button', { name: /Stock market/ }).click()
+  await page.getByRole('button', { name: NAMES.shares }).click()
   const sheet = page.getByRole('dialog')
-  const mark = page.getByRole('button', { name: 'What is Cash left?' })
+  const mark = page.getByRole('button', { name: NAMES.cashLeft })
   await sheet.locator(mark).first().click()
   const bubble = await sheet.getByRole('tooltip').boundingBox()
   const line = await sheet.locator('dl > div').filter({ has: mark }).first().boundingBox()
   assert(Math.abs(bubble.width - line.width) < 1, `An explanation is ${bubble.width}px wide on a line of ${line.width}px`)
-  await sheet.getByRole('button', { name: 'Close' }).click()
+  await sheet.getByRole('button', { name: NAMES.close }).click()
   await page.setViewportSize(usual)
 }
 
@@ -84,7 +85,7 @@ async function checkSheetEdges({ page }) {
   const usual = page.viewportSize()
   for (const [width, height] of [[390, 844], [768, 1024], [844, 390]]) {
     await page.setViewportSize({ width, height })
-    await page.getByRole('button', { name: /Money and loans/ }).click()
+    await page.getByRole('button', { name: NAMES.money }).click()
     const sheet = page.getByRole('dialog')
     for (const name of ['Comes in', 'Goes out', 'You owe', 'You own']) {
       await sheet.getByRole('button', { name: `What is ${name}?` }).click()
@@ -92,7 +93,7 @@ async function checkSheetEdges({ page }) {
       const edges = await sheet.boundingBox()
       assert(bubble.x >= edges.x && bubble.x + bubble.width <= edges.x + edges.width, `What is ${name}? runs from ${bubble.x} for ${bubble.width}px on a screen of ${width}px`)
     }
-    await sheet.getByRole('button', { name: 'Close' }).click()
+    await sheet.getByRole('button', { name: NAMES.close }).click()
   }
   await page.setViewportSize(usual)
 }
@@ -107,17 +108,17 @@ async function checkPause(asker, asked) {
   }
   const inPanel = ({ page: at }) => at.evaluate(() => Boolean(document.activeElement?.closest('section')))
   await page.setViewportSize({ width: 667, height: 375 })
-  await button(asker, 'Settings').click()
-  await button(asker, 'Pause the game').click()
-  const question = page.getByRole('group', { name: 'A pause' })
+  await button(asker, NAMES.settings).click()
+  await button(asker, NAMES.pauseGame).click()
+  const question = page.getByRole('group', { name: NAMES.aPause })
   await question.waitFor()
-  await page.getByRole('region', { name: /move$/ }).locator('> div').last().evaluate((box) => box.scrollTo(0, box.scrollHeight))
+  await page.getByRole('region', { name: NAMES.move }).locator('> div').last().evaluate((box) => box.scrollTo(0, box.scrollHeight))
   const { y, height } = await question.boundingBox()
   assert(y >= 0 && y + height <= 375, 'A question about a pause is out of sight')
-  await press(asked, 'Pause')
+  await press(asked, NAMES.pause)
   await see(asked, 'The game is paused')
   await until(() => inPanel(asked), 'the keyboard to stay with the pause')
-  await press(asked, 'Resume the game')
+  await press(asked, NAMES.resume)
   await until(() => !asked.state.pause, 'the game to go on')
   await until(() => inPanel(asked), 'the keyboard to stay with the move')
   await page.setViewportSize(usual)
@@ -130,13 +131,13 @@ async function watchReel(browser, url) {
   let sockets = 0
   page.on('websocket', () => { sockets++ })
   await page.goto(url)
-  await button(eve, /^New here/).click()
+  await button(eve, NAMES.newHere).click()
   await page.waitForURL('**/about')
   const presses = ['Roll the die', 'Leave it', 'Ring the bell', 'Go for dinner', /^Buy A winter/]
   const card = page.locator('[data-live] button')
   let pressed = 0
   await until(async () => {
-    if (await button(eve, 'Watch again').isVisible()) return true
+    if (await button(eve, NAMES.watchAgain).isVisible()) return true
     const wanted = pressed < presses.length && card.filter({ hasText: presses[pressed] })
     if (wanted && await wanted.isVisible() && await wanted.isEnabled()) {
       const words = () => page.locator('[aria-live]').textContent()
@@ -146,16 +147,16 @@ async function watchReel(browser, url) {
         return (await words()) !== before
       }, 'an answer to the press')
       pressed++
-    } else if (!(await card.count())) await button(eve, 'Next').click()
+    } else if (!(await card.count())) await button(eve, NAMES.next).click()
   }, 'the end of the reel', GAME_PATIENCE)
   assert.equal(pressed, presses.length, 'The reel did not offer everything there is to press')
   assert.equal(sockets, 0, 'The reel opened a socket')
   assert.equal(await page.title(), 'How it works | To Good Wealth')
 
-  await button(eve, 'Create a game').click()
+  await button(eve, NAMES.create).click()
   await page.waitForURL(url)
-  await page.getByLabel('Your name').fill('Eve')
-  await button(eve, 'Create a game').click()
+  await page.getByLabel(NAMES.yourName).fill('Eve')
+  await button(eve, NAMES.create).click()
   await until(() => eve.state?.phase === 'lobby', 'a lobby after the reel')
   assert.deepEqual(problems, [], "Eve's console")
   assert.deepEqual([...eve.maps, ...eve.towns], [], 'The reel fetched a map or the towns')
@@ -167,39 +168,39 @@ async function hearOfLastLap(person) {
   const { page, name } = person
   await until(async () => {
     if (await page.getByText(/reached the flag$|^The last lap$/).first().isVisible()) return true
-    await button(person, /^Carry on$/).click({ timeout: PRESS_PATIENCE }).catch(() => {}) // the dream comes first
+    await button(person, NAMES.carryOnAlone).click({ timeout: PRESS_PATIENCE }).catch(() => {}) // the dream comes first
   }, `${name} to be told of the last lap`)
 }
 
 async function play(browser, url) {
   const ada = await sitDown(browser, 'Ada', { width: 1440, height: 900 })
   await ada.page.goto(url)
-  await ada.page.getByLabel('Your name').fill('Ada')
-  await button(ada, 'Create a game').click()
+  await ada.page.getByLabel(NAMES.yourName).fill('Ada')
+  await button(ada, NAMES.create).click()
   await until(() => ada.state, 'the lobby')
 
   const bea = await sitDown(browser, 'Bea', { width: 390, height: 844 })
   await bea.page.goto(`${url}play/${ada.state.code}`)
-  await bea.page.getByLabel('Your name').fill('Bea')
+  await bea.page.getByLabel(NAMES.yourName).fill('Bea')
   await button(bea, `Join game ${ada.state.code}`).click()
   await until(() => ada.state.players.length === 2, 'Bea to join')
   await checkSmallLobby(ada)
-  assert(await button(ada, 'Start the game').isDisabled(), 'Ada could start while Bea was still choosing')
+  assert(await button(ada, NAMES.start).isDisabled(), 'Ada could start while Bea was still choosing')
   await chooseInvisibleHouse(bea)
   await button(bea, "I'm ready").click()
-  await button(ada, 'Start the game').click()
+  await button(ada, NAMES.start).click()
   await until(() => ada.state.phase !== 'lobby', 'the game to start')
 
   const first = [ada, bea].find(({ id }) => id === ada.state.turnId)
   for (const person of [ada, bea]) {
     await see(person, 'drawn at random')
-    await button(person, 'Carry on').click()
+    await button(person, NAMES.carryOn).click()
   }
   await see(first, 'Welcome to The Good Life')
   let reader = first === ada ? bea : ada
   await checkSheetEdges(reader)
   await checkPause(first, reader)
-  await button(reader, 'How to play').click()
+  await button(reader, NAMES.help).click()
   const questioned = new Set()
   let told = false
   const lapped = new Set()
@@ -229,7 +230,7 @@ async function play(browser, url) {
       if (!chose && person.state.card?.kind === 'last' && isTheirMove(person)) {
         await until(async () => {
           if (await person.page.getByText('Keep it running').first().isVisible()) return true
-          await button(person, /^Carry on$/).click({ timeout: PRESS_PATIENCE }).catch(() => {}) // that the last lap has been called comes first
+          await button(person, NAMES.carryOnAlone).click({ timeout: PRESS_PATIENCE }).catch(() => {}) // that the last lap has been called comes first
         }, `${person.name} to be asked what becomes of it all`)
         chose = true
       }
@@ -246,21 +247,21 @@ async function play(browser, url) {
   const [winner, other] = ada.state.winnerId === ada.id ? [ada, bea] : [bea, ada]
   for (const person of [ada, bea]) {
     await see(person, 'The last day')
-    await button(person, 'Skip to the results').click()
+    await button(person, NAMES.skipToResults).click()
   }
   await see(winner, /^You win with \d+ points/)
-  await button(winner, 'Leave').click()
+  await button(winner, NAMES.leave).click()
   await see(winner, 'Free to play')
   await winner.page.context().close() // its scene would go on being drawn, and the other page needs the machine
   await see(other, 'The winner has left the table.')
   await other.page.reload()
   await see(other, new RegExp(`^${winner.name} wins`)) // and is not shown the ending again
-  await button(other, 'Play again together').click()
+  await button(other, NAMES.playAgain).click()
   await until(() => other.state.phase === 'lobby', 'the lobby after a rematch')
-  await button(other, 'Add a bot').click()
+  await button(other, NAMES.addBot).click()
   await until(() => other.state.players.length === 2, 'a bot')
-  await button(other, 'Start the game').click()
-  await other.page.getByRole('region', { name: /move$/ }).waitFor()
+  await button(other, NAMES.start).click()
+  await other.page.getByRole('region', { name: NAMES.move }).waitFor()
   for (const { name, problems, maps, towns } of [ada, bea]) {
     assert.deepEqual(problems, [], `${name}'s console`)
     assert.deepEqual(maps, [], `${name} fetched a map that nothing asked for`) // once something may, none before the board is drawn

@@ -1,6 +1,7 @@
 // Somebody at the table, for the tools that play a game in a real browser: smoke.mjs and botGame.mjs.
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
+import { NAMES } from './names.mjs'
 
 export const PATIENCE = 60_000 // without a graphics card, a scene that is new to the page can hold up everything else on it for half a minute
 export const PRESS_PATIENCE = 5_000 // a button must be seen to stay still for two pictures, and without a graphics card each can take a second
@@ -62,11 +63,11 @@ export const isTheirMove = ({ state, id }) => state.phase !== 'over' && (state.p
 export async function takeTurn(person, state, { touch } = {}) {
   if (person.state !== state || !isTheirMove(person)) return
   const { page } = person
-  const buttons = page.getByRole('region', { name: 'Your move' }).getByRole('button')
+  const buttons = page.getByRole('region', { name: NAMES.yourMove }).getByRole('button')
   if (!(await buttons.count())) return // still moving: waiting on a button now could press one that turns the dream down
-  const win = buttons.filter({ hasText: /^Buy (?!it|a stake)/ }).and(page.locator(':not([aria-disabled])'))
-  const news = buttons.filter({ hasText: /^Carry on$/ }) // about somebody else's dream, and in the way of the roll until it is read
-  const target = (await win.count()) ? win : (await news.count()) ? news : state.phase === 'roll' ? buttons.filter({ hasText: /^Roll/ }).first() : buttons.and(page.locator(':not([aria-disabled])')).last()
+  const win = buttons.filter({ hasText: NAMES.buyDream }).and(page.locator(':not([aria-disabled])'))
+  const news = buttons.filter({ hasText: NAMES.carryOnAlone }) // about somebody else's dream, and in the way of the roll until it is read
+  const target = (await win.count()) ? win : (await news.count()) ? news : state.phase === 'roll' ? buttons.filter({ hasText: NAMES.roll }).first() : buttons.and(page.locator(':not([aria-disabled])')).last()
   const found = await target.elementHandle({ timeout: PRESS_PATIENCE }).catch(() => null)
   if (person.state === state) await found?.[touch ? 'tap' : 'click']({ timeout: PRESS_PATIENCE }).catch(() => {}) // the card may have moved on, and its button with it; look again
   await found?.dispose() // or the page would keep the button, and the whole panel with it, for as long as it is open

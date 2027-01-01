@@ -21,6 +21,7 @@ import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
+import { NAMES } from '../names.mjs'
 import { buildPage, frontend, sleep, startServer, until, workFolder } from '../serve.mjs'
 
 const PATIENCE = 180_000
@@ -126,9 +127,9 @@ async function sitDown(url, states) {
     })
   })
   await page.goto(url)
-  await page.getByLabel('Your name').fill('Ada')
-  await page.getByRole('button', { name: 'Create a game' }).click()
-  await page.getByRole('button', { name: 'Start the game' }).waitFor()
+  await page.getByLabel(NAMES.yourName).fill('Ada')
+  await page.getByRole('button', { name: NAMES.create }).click()
+  await page.getByRole('button', { name: NAMES.start }).waitFor()
   // a lobby lasts longer than this for people, but here each picture of it takes long
   await sleep(4000)
   if (!bare && width >= height) await until(() => page.evaluate(() => window.towns.linked.filter((what) => what === 'town').length >= 3), 'the shaders of the towns', PATIENCE).then(() => sleep(8000))
@@ -160,7 +161,7 @@ async function look(url, count) {
       await sleep(8000)
       assert.equal(await page.evaluate(() => window.towns.asked), 0, 'An upright window begins no towns by itself')
       await picture(`${count}-players-before-any`)
-      await page.getByRole('button', { name: 'Your town', exact: true }).click()
+      await page.getByRole('button', { name: NAMES.yourTownExactly, exact: true }).click()
       await picture(`${count}-players-on-its-way`)
     }
     await settled()
@@ -168,10 +169,10 @@ async function look(url, count) {
     await picture(`${count}-players-${round < 0 ? 'late' : `round-${round}`}`)
     if (wide) {
       const press = (name) => page.getByRole('button', { name }).evaluate((button) => button.click())
-      await press('See the whole bay')
+      await press(NAMES.seeBay)
       await sleep(6000)
       await picture(`${count}-players-${round < 0 ? 'late' : `round-${round}`}-wide`)
-      await press('Back to the board')
+      await press(NAMES.backToBoard)
     }
     if (!near || built) continue
     for (const [i, id] of (await page.evaluate(() => window.peek.towns())).entries()) {

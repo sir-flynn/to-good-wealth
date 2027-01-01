@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict'
 import { chosenBrowser, launch } from './browsers.mjs'
 import { lifeline } from './lifeline.mjs'
+import { NAMES } from './names.mjs'
 import { button, isTheirMove, PATIENCE, PRESS_PATIENCE, see, sitDown, takePicture, takeTurn, tellWhatWasSeen } from './player.mjs'
 import { buildPage, startServer, until, workFolder } from './serve.mjs'
 
@@ -17,7 +18,7 @@ const SCREENS = {
   upright: { width: 390, height: 844, moves: true },
   sideways: { width: 844, height: 390 },
 }
-const SHEETS = [['Money', /Money and loans|^£/], ['Shares', /Stock market/], ['Passport', /^Passport/], ['Settings', 'Settings'], ['Help', 'How to play']]
+const SHEETS = [['Money', NAMES.moneyOrCash], ['Shares', NAMES.shares], ['Passport', NAMES.passport], ['Settings', NAMES.settings], ['Help', NAMES.help]]
 const GAMES_A_SERVER = 5 // that one address may have open
 const SOUND_FILE = /\/AudioDirector-[^/]*\.js$/
 const FEWEST_COLOURS = 60 // of the 32,768 that are told apart
@@ -97,7 +98,7 @@ async function checkButtons({ page }, names) {
 async function checkQuestion(ada) {
   const { page } = ada
   await page.setViewportSize({ width: 320, height: 640 })
-  await button(ada, 'Carry on living').evaluate((carryOn) => {
+  await button(ada, NAMES.carryOnLiving).evaluate((carryOn) => {
     const rules = [...document.styleSheets].flatMap((sheet) => [...sheet.cssRules])
     // the games kept on a device ask too, by a style of the same name whose buttons may shrink
     const [, name] = rules.filter(({ style }) => style?.flexShrink === '0').map(({ selectorText }) => /^\.(\S*asked\S*) button$/.exec(selectorText)).find(Boolean)
@@ -179,7 +180,7 @@ async function checkReload(person) {
   await person.page.reload()
   await until(() => person.state, 'the game after a reload')
   assert.equal(person.id, id, 'The reload took another seat')
-  await person.page.getByRole('region', { name: /move$/ }).waitFor()
+  await person.page.getByRole('region', { name: NAMES.move }).waitFor()
 }
 
 /** Finds a button with Tab alone and presses it, as somebody without a mouse has to. */
@@ -196,7 +197,7 @@ async function pressByKeyboard({ page }, name) {
 /** The dice wait for an answer to a case, which is on a sheet of its own. */
 async function answerCase({ page }) {
   if (!(await page.getByText('Before you roll, you have a case to answer:').count())) return
-  await page.getByRole('region', { name: 'Your move' }).getByRole('listitem').getByRole('button').first().click({ timeout: PRESS_PATIENCE }).catch(() => {})
+  await page.getByRole('region', { name: NAMES.yourMove }).getByRole('listitem').getByRole('button').first().click({ timeout: PRESS_PATIENCE }).catch(() => {})
   await page.getByRole('dialog').getByRole('button').and(page.locator(':not([aria-disabled])')).last().click({ timeout: PRESS_PATIENCE }).catch(() => {})
 }
 
@@ -231,7 +232,7 @@ async function pressEarly(ada, url, screen) {
     await route.continue()
   })
   await page.goto(url, { waitUntil: 'commit' }) // the page has not finished loading while a file is held back
-  await page.getByLabel('Your name').fill('Ada')
+  await page.getByLabel(NAMES.yourName).fill('Ada')
   await pressOn(screen, ada, 'Create a game')
   await until(() => ada.state?.phase === 'lobby', 'the lobby')
   assert(held, 'The file that the sound waits for has another name now')
@@ -283,18 +284,18 @@ async function play(browser, server, screen) {
   const press = (name) => pressOn(screen, ada, name)
   try {
     await pressEarly(early, line.url, screen)
-    await button(early, 'Leave').click() // which gives back one of the few games that an address may have open
-    await button(early, 'Create a game').waitFor()
+    await button(early, NAMES.leave).click() // which gives back one of the few games that an address may have open
+    await button(early, NAMES.create).waitFor()
     await early.page.context().close()
 
     await page.goto(line.url)
-    await page.getByLabel('Your name').waitFor()
+    await page.getByLabel(NAMES.yourName).waitFor()
     await page.locator('canvas').waitFor()
     await picture('welcome')
     await checkPage(ada, 'The first page')
     assert.equal(await page.evaluate(() => window.desks.length), 0, 'Sound was begun before anybody pressed anything')
-    await page.getByLabel('Your name').fill('Ada')
-    await press('Create a game')
+    await page.getByLabel(NAMES.yourName).fill('Ada')
+    await press(NAMES.create)
     await until(() => ada.state?.phase === 'lobby', 'the lobby')
     await hearItStart(page)
     await page.getByText('Unpacking the pieces').waitFor({ state: 'detached' })
@@ -302,13 +303,13 @@ async function play(browser, server, screen) {
     await checkPage(ada, 'The lobby')
     await checkDrawn(ada, 'The lobby')
 
-    await page.getByRole('radio', { name: /^Short/ }).click({ force: true }) // the server's answer is what marks it
+    await page.getByRole('radio', { name: NAMES.shortRace }).click({ force: true }) // the server's answer is what marks it
     await until(() => ada.state.race.length === 'short', 'a short race')
-    await press('Add a bot')
+    await press(NAMES.addBot)
     await until(() => ada.state.players.length === 2, 'a bot')
-    await press('Start the game')
+    await press(NAMES.start)
     await until(() => ada.state.phase !== 'lobby', 'the game to start')
-    await page.getByRole('region', { name: /move$/ }).waitFor()
+    await page.getByRole('region', { name: NAMES.move }).waitFor()
     await picture('opening')
     await checkPage(ada, 'The game')
     await checkDrawn(ada, 'The game')
@@ -318,14 +319,14 @@ async function play(browser, server, screen) {
     await checkReload(ada) // which gives up whatever the page was fetching
     breaking = false
     await checkDrawn(ada, 'The game after a reload')
-    await button(ada, 'Carry on').first().click()
+    await button(ada, NAMES.carryOn).first().click()
 
     const kinds = new Set()
     await until(async () => {
       const { state } = ada
       if (state.phase === 'over') return true
       const kind = state.card?.kind
-      const answers = page.getByRole('region', { name: 'Your move' }).getByRole('button')
+      const answers = page.getByRole('region', { name: NAMES.yourMove }).getByRole('button')
       if (kind && !kinds.has(kind) && isTheirMove(ada) && await answers.count()) { // the card comes out once the piece has arrived
         kinds.add(kind)
         await picture(`card ${kind}`)
@@ -336,14 +337,14 @@ async function play(browser, server, screen) {
     }, 'the end of the game', GAME_PATIENCE)
     await see(ada, 'The last day')
     await picture('last day')
-    await press('Skip to the results')
-    await page.getByRole('list', { name: 'The podium' }).waitFor()
+    await press(NAMES.skipToResults)
+    await page.getByRole('list', { name: NAMES.podium }).waitFor()
     await picture('podium')
     await checkPage(ada, 'The podium')
-    await page.getByRole('heading', { name: 'How well you chose' }).scrollIntoViewIfNeeded()
+    await page.getByRole('heading', { name: NAMES.howYouChose }).scrollIntoViewIfNeeded()
     await picture('how well they chose')
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('tgw-past-games'))?.length), 1, 'games kept in the browser')
-    await checkButtons(ada, ['Carry on living', 'Play again together', 'Leave'])
+    await checkButtons(ada, [NAMES.carryOnLiving, NAMES.playAgain, NAMES.leave])
     if (screen === 'upright') await checkQuestion(ada)
     assert.deepEqual(problems, [], 'the console')
     console.log(`${engine}, ${screen}, ${width} by ${height}: played to the podium in ${ada.state.race.round} rounds, with ${[...kinds].join(', ')}`)

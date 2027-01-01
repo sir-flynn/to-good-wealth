@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { devices } from 'playwright'
 import { chosenBrowser, launch } from './browsers.mjs'
 import { lifeline } from './lifeline.mjs'
+import { NAMES } from './names.mjs'
 import { button, isTheirMove, PRESS_PATIENCE, see, sitDown, takePicture, takeTurn, tellWhatWasSeen } from './player.mjs'
 import { buildPage, startServer, until, workFolder } from './serve.mjs'
 import { checkTouch } from './touch.mjs'
@@ -25,7 +26,7 @@ const me = ({ state, id }) => state.players.find((player) => player.id === id)
 const sheetOf = ({ page }) => page.getByRole('dialog').last()
 const closeSheet = async (person) => {
   const sheets = await person.page.getByRole('dialog').count()
-  await sheetOf(person).getByRole('button', { name: 'Close' }).tap()
+  await sheetOf(person).getByRole('button', { name: NAMES.close }).tap()
   await until(async () => (await person.page.getByRole('dialog').count()) < sheets, 'a sheet to close')
 }
 
@@ -39,14 +40,14 @@ async function look(person, where) {
 
 /** Shares may be bought while somebody else plays, by typing how many. */
 async function buyShares(person) {
-  await tap(person, /Stock market/)
+  await tap(person, NAMES.shares)
   const box = sheetOf(person).getByRole('textbox').first()
   await box.tap()
   await box.fill('2')
   await look(person, 'the stock market')
   const held = () => me(person).holdings.filter(({ kind }) => kind === 'shares').reduce((sum, { qty }) => sum + qty, 0)
   const before = held()
-  await sheetOf(person).getByRole('button', { name: /^Buy 2 / }).first().tap()
+  await sheetOf(person).getByRole('button', { name: NAMES.buyTwo }).first().tap()
   await until(() => held() === before + 2, 'two shares')
   await closeSheet(person)
 }
@@ -58,7 +59,7 @@ const canGrow = (person) => me(person).holdings.some(({ ways = [] }) => ways.som
 async function grow(person) {
   await tap(person, /^£/)
   await look(person, 'the balance sheet')
-  await sheetOf(person).getByRole('button', { name: /^(Grow it|Do it up)/ }).first().tap()
+  await sheetOf(person).getByRole('button', { name: NAMES.growOrDoUp }).first().tap()
   const opened = Date.now()
   await look(person, 'what can be done with it')
   const looked = Date.now() - opened
@@ -72,15 +73,15 @@ async function grow(person) {
 
 /** One asks, the other agrees, and either may go on. */
 async function pause(asker, asked) {
-  await tap(asker, 'Settings')
+  await tap(asker, NAMES.settings)
   await look(asker, 'the settings')
-  await tap(asker, 'Pause the game')
-  await asked.page.getByRole('group', { name: 'A pause' }).waitFor()
+  await tap(asker, NAMES.pauseGame)
+  await asked.page.getByRole('group', { name: NAMES.aPause }).waitFor()
   await look(asked, 'a question about a pause')
-  await tap(asked, 'Pause')
+  await tap(asked, NAMES.pause)
   await see(asker, 'The game is paused')
   await look(asker, 'a pause')
-  await tap(asker, 'Resume the game')
+  await tap(asker, NAMES.resume)
   await until(() => !asked.state.pause, 'the game to go on')
 }
 
@@ -91,7 +92,7 @@ async function lock(person, line) {
     Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (away ? 'hidden' : 'visible') })
     document.dispatchEvent(new Event('visibilitychange'))
   }, hidden)
-  await tap(person, 'How to play')
+  await tap(person, NAMES.help)
   await hide(true)
   line.cut()
   await sheetOf(person).getByText(/^Connection lost/).waitFor() // which the sheet would otherwise cover
@@ -118,22 +119,22 @@ async function vote(both) {
   const asked = both.find((person) => person !== asker)
   // the opening page, and before it the news of a bot that has won its dream already
   await until(async () => {
-    if (await asker.page.getByRole('button', { name: 'Finish early' }).count()) return true
-    if (await asker.page.getByRole('button', { name: 'Carry on' }).count()) await tap(asker, 'Carry on')
+    if (await asker.page.getByRole('button', { name: NAMES.finishEarly }).count()) return true
+    if (await asker.page.getByRole('button', { name: NAMES.carryOn }).count()) await tap(asker, NAMES.carryOn)
     return false
   }, 'the turn itself')
-  await tap(asker, 'Finish early')
+  await tap(asker, NAMES.finishEarly)
   await look(asker, 'finishing early')
-  await tap(asker, 'Ask everybody')
-  await asked.page.getByRole('group', { name: 'Calling time' }).waitFor()
+  await tap(asker, NAMES.askEverybody)
+  await asked.page.getByRole('group', { name: NAMES.callingTime }).waitFor()
   await look(asked, 'a vote')
-  await tap(asked, 'Agree')
+  await tap(asked, NAMES.agree)
   await until(() => asked.state.closing, 'the last lap')
 }
 
 /** Turning a phone round keeps whatever is open and everything that was typed. */
 async function turnRound(person, viewport) {
-  await tap(person, 'How to play')
+  await tap(person, NAMES.help)
   await person.page.setViewportSize(viewport)
   await look(person, 'how to play, turned round')
   await closeSheet(person)
@@ -147,32 +148,32 @@ async function play(browser, server) {
   const both = [ada, bea]
   try {
     await ada.page.goto(line.url)
-    await ada.page.getByLabel('Your name').fill(ada.name)
+    await ada.page.getByLabel(NAMES.yourName).fill(ada.name)
     await look(ada, 'the first page')
-    await tap(ada, 'Create a game')
+    await tap(ada, NAMES.create)
     await until(() => ada.state, 'the lobby')
     await bea.page.goto(`${server}play/${ada.state.code}`)
-    await bea.page.getByLabel('Your name').fill(bea.name)
+    await bea.page.getByLabel(NAMES.yourName).fill(bea.name)
     await look(bea, 'an invitation')
-    await tap(bea, /^Join game/)
+    await tap(bea, NAMES.joinGame)
     await until(() => bea.state, 'a seat')
     for (let bots = 1; bots <= 4; bots++) {
-      await tap(ada, 'Add a bot')
+      await tap(ada, NAMES.addBot)
       await until(() => ada.state.players.length === 2 + bots, 'a bot')
     }
     for (const person of both) {
       await look(person, 'the lobby')
-      await person.page.getByRole('tab', { name: 'Your dream' }).tap()
+      await person.page.getByRole('tab', { name: NAMES.dreamPage }).tap()
       await look(person, 'the dreams')
-      await tap(person, 'Pick one for me')
+      await tap(person, NAMES.pickOne)
     }
     await tap(bea, "I'm ready")
-    await tap(ada, 'Start the game')
+    await tap(ada, NAMES.start)
     await until(() => ada.state.phase !== 'lobby', 'the game to start')
     for (const person of both) {
-      await person.page.getByRole('region', { name: /move$/ }).waitFor()
+      await person.page.getByRole('region', { name: NAMES.move }).waitFor()
       await look(person, 'the opening')
-      await tap(person, 'Carry on')
+      await tap(person, NAMES.carryOn)
     }
 
     const done = new Set()
@@ -197,7 +198,7 @@ async function play(browser, server) {
         }
         if (out && state.turnId !== person.id && !isTheirMove(person) && state.companies?.length) await once('shares in the turn of somebody else', () => buyShares(person))
         const kind = state.card?.kind
-        if (kind && isTheirMove(person) && person.state === state && await person.page.getByRole('region', { name: 'Your move' }).getByRole('button').count()) {
+        if (kind && isTheirMove(person) && person.state === state && await person.page.getByRole('region', { name: NAMES.yourMove }).getByRole('button').count()) {
           await once(`${person.name} ${kind}`, () => look(person, `the card ${kind}`))
         }
         await takeTurn(person, person.state, { touch: true })
@@ -210,14 +211,14 @@ async function play(browser, server) {
     for (const person of both) {
       await see(person, 'The last day')
       await look(person, 'the last day')
-      await tap(person, 'Skip to the results')
-      await person.page.getByRole('list', { name: 'The podium' }).waitFor()
+      await tap(person, NAMES.skipToResults)
+      await person.page.getByRole('list', { name: NAMES.podium }).waitFor()
       await look(person, 'the podium')
     }
-    await tap(ada, 'Play again together')
+    await tap(ada, NAMES.playAgain)
     await until(() => both.every(({ state }) => state.phase === 'lobby'), 'the lobby after a rematch')
     await tap(bea, "I'm ready")
-    await tap(ada, 'Start the game')
+    await tap(ada, NAMES.start)
     await until(() => both.every(({ state }) => state.phase !== 'lobby'), 'the rematch')
     await vote(both)
     for (const { name, problems } of both) assert.deepEqual(problems.filter((words) => !/WebSocket|wss?:\/\//.test(words)), [], `${name}'s console`)

@@ -3,7 +3,7 @@ name: Check
 on:
   pull_request:
   push: # work is often merged on the owner's machine, without a pull request
-    branches: [main]
+    branches: [main, claude/table] # the new interface is put together on the second, a piece at a time, and nothing goes in until this has passed on the last
     paths-ignore: [design/**, docs/**, '**.md']
   schedule:
     - cron: '17 6 * * 1' # new vulnerabilities appear without any change of ours
@@ -126,6 +126,10 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund # so that the tests bake a whole invented place too
         working-directory: frontend/tools/world/bake
       - run: npm test
+      - run: node ../design/table/owners.mjs . # every file that the table changes has one owner, and a piece changes only its own
+        env:
+          BRANCH: ${{ github.head_ref }}
+          BASE: origin/${{ github.base_ref }}
       # Maps of real places have licences of their own, and never go into git, nor into any commit that is not on main yet: what is taken out
       # again can still be fetched. On main itself those are the commits that have just come.
       - run: npm run world:guard -- --since "$SINCE"
@@ -259,7 +263,10 @@ jobs:
           sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri pulseaudio
           pulseaudio --start --exit-idle-time=-1
           pactl load-module module-null-sink
+      - run: npm run table -- --keys # every moment on the table at every size, measured
+        if: matrix.browser == 'chromium'
       - run: xvfb-run -a npm run smoke
+        if: ${{ !cancelled() && steps.installed.outcome == 'success' }}
       - run: xvfb-run -a npm run smoke:bots
         if: ${{ !cancelled() && steps.installed.outcome == 'success' }} # a fault in the journey above must not hide one here
       - run: xvfb-run -a npm run smoke:phones

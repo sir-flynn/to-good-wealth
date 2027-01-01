@@ -10,6 +10,7 @@ import { createWriteStream } from 'node:fs'
 import { resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { launch } from './browsers.mjs'
+import { NAMES } from './names.mjs'
 import { button, isTheirMove, see, sitDown, takeTurn, tellWhatWasSeen } from './player.mjs'
 import { buildPage, sleep, startServer, until, workFolder } from './serve.mjs'
 
@@ -79,15 +80,15 @@ try {
     await new Promise((done) => file.end(done))
   }
   await page.goto(server.url)
-  await page.getByLabel('Your name').fill('Ada')
-  await button(ada, 'Create a game').click()
-  await page.getByRole('radio', { name: /^Short/ }).click({ force: true })
-  await button(ada, 'Add a bot').click()
+  await page.getByLabel(NAMES.yourName).fill('Ada')
+  await button(ada, NAMES.create).click()
+  await page.getByRole('radio', { name: NAMES.shortRace }).click({ force: true })
+  await button(ada, NAMES.addBot).click()
   await until(() => ada.state?.players.length === 2, 'a bot')
   const left = []
   for (let game = 1; game <= Number(games); game++) {
-    await button(ada, 'Start the game').click()
-    await page.getByRole('region', { name: /move$/ }).waitFor()
+    await button(ada, NAMES.start).click()
+    await page.getByRole('region', { name: NAMES.move }).waitFor()
     for (const name of ['Settings', 'How to play', /^Passport/]) {
       await button(ada, name).first().click()
       await page.getByRole('dialog').waitFor()
@@ -100,10 +101,10 @@ try {
       if (isTheirMove(ada)) await takeTurn(ada, state)
     }, 'the end of the game', GAME_PATIENCE)
     await see(ada, 'The last day')
-    await button(ada, 'Skip to the results').click()
-    await page.getByRole('list', { name: 'The podium' }).waitFor()
-    await button(ada, /^Play again/).click()
-    await button(ada, 'Start the game').waitFor()
+    await button(ada, NAMES.skipToResults).click()
+    await page.getByRole('list', { name: NAMES.podium }).waitFor()
+    await button(ada, NAMES.playAgainAnyhow).click()
+    await button(ada, NAMES.start).waitFor()
     await sleep(3000)
     left.push(await weigh())
     const { who: _, ...counts } = left.at(-1)
