@@ -13,8 +13,8 @@ it('moves the later of two that would lie on each other, or leaves it out', () =
   expect(placeNames([name(200, 100), name(210, 100)], 800, 600, clear)).toEqual([{ x: 200, y: 100 }, null])
 })
 
-it('keeps every name inside the window and off the table', () => {
+it('keeps every name inside the window and off the table, as near as it can be to where it belongs', () => {
   expect(placeNames([name(10, 100), name(790, 100)], 800, 600, clear)).toEqual([{ x: 68, y: 100 }, { x: 732, y: 100 }])
-  expect(placeNames([name(400, 390), name(400, 30), name(900, 100)], 800, 600, clear)).toEqual([null, { x: 400, y: 70 }, null])
+  expect(placeNames([name(400, 390), name(400, 30), name(900, 100)], 800, 600, clear)).toEqual([{ x: 400, y: 352 }, { x: 400, y: 70 }, { x: 732, y: 100 }])
   expect(placeNames([name(50, 100)], 100, 600, clear)).toEqual([null])
 })

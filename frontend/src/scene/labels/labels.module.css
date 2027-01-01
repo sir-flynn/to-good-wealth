@@ -54,7 +54,8 @@
   }
 
   .button {
-    max-width: 124px;
+    max-width: 118px;
+    padding-inline: 8px;
     font-size: 14px;
     line-height: 16px;
   }
