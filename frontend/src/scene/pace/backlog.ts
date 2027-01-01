@@ -5,6 +5,8 @@ import { thrift } from '../stage/thrift'
 const MOST = 3
 /** A fence this old has been forgotten, as when the card has given up. */
 const FORGOTTEN_MS = 400
+/** Where only one may wait, it is waited for longer: a slow card takes as long as that, and more would pile up behind its back. */
+const FORGOTTEN_ALONE_MS = 2000
 /**
  * While something else is made ready, how long the card has for that after each picture, beside what the picture took, and at most. With all of
  * that, pictures come no further apart than EVEN_MS unless the card is so slow that it would have less than half of its time for the other.
@@ -45,13 +47,15 @@ export class Backlog {
   full(now: number): boolean {
     const { gl, fences } = this
     if (!gl) return false
-    while (fences.length && (now - fences[0].at > FORGOTTEN_MS || gl.getSyncParameter(fences[0].sync, gl.SYNC_STATUS) === gl.SIGNALED)) {
+    const most = Math.min(...this.watchers.values())
+    const forgotten = most > 1 ? FORGOTTEN_MS : FORGOTTEN_ALONE_MS
+    while (fences.length && (now - fences[0].at > forgotten || gl.getSyncParameter(fences[0].sync, gl.SYNC_STATUS) === gl.SIGNALED)) {
       const { sync, at } = fences.shift()!
       gl.deleteSync(sync)
       this.took = [now - at, ...this.took].slice(0, USUAL_OF)
       this.doneAt = now
     }
-    return fences.length >= Math.min(...this.watchers.values())
+    return fences.length >= most
   }
 
   /**

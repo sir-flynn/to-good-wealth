@@ -1,8 +1,8 @@
 import type { WebGLRenderer } from 'three'
 import { nextTask } from './compile'
 
-/** How long to wait for the graphics card to have done what it was given. It may have given up, or be far behind with the picture. */
-const PATIENCE_MS = 400
+/** How long to wait for the graphics card to have done what it was given, which for a slow one is a whole picture. It may also have given up. */
+const PATIENCE_MS = 2000
 
 /** What draws the board, for whoever needs the card beside it: one card serves the whole page, and makes everybody wait for the picture. */
 export const board: { gl: Pick<WebGLRenderer, 'getContext'> | null } = { gl: null }
