@@ -1,12 +1,12 @@
-/* Among the answers it takes a line of its own, above them, so that no phone is too small to show it. */
+/* A line of its own above the answers, so that no phone is too small to show it. */
 .link.link {
   flex: 1 0 100%;
   align-self: start;
-  min-height: 40px;
+  min-height: 44px;
   padding: 4px 0;
   border: 0;
   background: transparent;
-  color: var(--plaster);
+  color: var(--words);
   font: inherit;
   font-size: 15px;
   text-align: left;

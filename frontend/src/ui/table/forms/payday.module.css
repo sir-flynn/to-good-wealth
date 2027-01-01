@@ -1,0 +1,113 @@
+/* Both sides under one another, each with its sum first. */
+.sides {
+  color: var(--words);
+}
+
+.side {
+  margin: 0;
+  font-weight: 500;
+  line-height: 30px;
+}
+
+.side + .side {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.side > div {
+  position: relative; /* what an explanation hangs from */
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.side dd {
+  flex: none;
+  margin: 0;
+}
+
+.whole {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 28px;
+}
+
+.whole dd {
+  font: 400 20px/28px var(--krona);
+}
+
+.stays {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+  padding-top: 10px;
+  border-top: 2px solid var(--words);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.stays span {
+  white-space: nowrap;
+}
+
+.stays span::before {
+  content: '';
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 8px;
+  background: var(--lamplight);
+}
+
+.stays b {
+  font: 400 clamp(20px, 9vw, 36px) / 48px var(--krona);
+  white-space: nowrap;
+}
+
+@media (max-height: 740px) {
+  .side {
+    line-height: 25px;
+  }
+}
+
+:global([data-form='upright']) .side {
+  line-height: 25px;
+}
+
+:global([data-form='upright']) .side + .side {
+  margin-top: 8px;
+  padding-top: 6px;
+}
+
+:global([data-form='upright']) .stays b {
+  font-size: clamp(17px, 6vw, 28px);
+  line-height: 36px;
+}
+
+:global([data-form='side']) .side {
+  font-size: 15px;
+  line-height: 22px;
+}
+
+:global([data-form='side']) .side + .side {
+  margin-top: 4px;
+  padding-top: 4px;
+}
+
+:global([data-form='side']) .whole dd {
+  font-size: 16px;
+}
+
+:global([data-form='side']) .stays {
+  padding-top: 4px;
+  font-size: 15px;
+}
+
+:global([data-form='side']) .stays b {
+  font-size: 22px;
+  line-height: 28px;
+}

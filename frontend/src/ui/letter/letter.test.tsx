@@ -13,7 +13,8 @@ import { Letter } from './Letter'
 import { OldLetter } from './LetterList'
 import { LetterNews } from './LetterNews'
 import { AllLetters } from './LettersPanel'
-import { Seal } from './Seal'
+import { Stamp } from './Seal'
+
 
 vi.hoisted(() => {
   globalThis.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
@@ -25,6 +26,7 @@ const me = player()
 const bea = player({ id: 'bea', name: 'Bea' })
 const panel = (it: Card, patch: Partial<GameState> = {}) => <ActionPanel state={state([me, bea], { card: it, ...patch })} me={me} moving={false} />
 const LONG = ', which is a long story'.repeat(10)
+const HEAD = 'Department of Things You Meant to Open'
 const SEAL = 'MINISTRY OF BROWN ENVELOPES'
 const doubt: Approach = { pays: 0, fee: 10, clues: [] }
 const leaflet = card({ kind: 'tax', from: 'ministry', title: 'A leaflet', body: 'Keep your receipts.', approach: doubt, tax: { answers: ['Keep them', 'Trust your memory'], costs: [40, 0] } })
@@ -32,7 +34,7 @@ const borrowed = card({ kind: 'tax', from: 'ministry', title: 'MINISTRY OF BROWN
 
 describe('the seal', () => {
   it('has its words round it, and gives each one on the page a path of its own', () => {
-    const page = html(<><Seal /><Seal variant="stamp" label="Stamped in red: paid" /></>)
+    const page = html(<><Stamp label="Stamped in red: late" /><Stamp label="Stamped in red: paid" /></>)
     expect(page.split(SEAL)).toHaveLength(3)
     expect(page).toContain('WE DID MENTION IT')
     expect(page).toContain('aria-label="Stamped in red: paid"')
@@ -61,16 +63,19 @@ describe('a letter', () => {
 describe('a card from the Ministry', () => {
   it('lies open on its paper, with one heading', () => {
     const page = html(panel(leaflet))
-    expect(page).toContain(SEAL)
-    expect(page.match(/<h2/g)).toHaveLength(1)
+    expect(page).toContain(HEAD)
+    expect(page.match(/<h[1-6]/g)).toHaveLength(1)
     expect(words(panel(leaflet))).toContain('To Marlowe')
   })
-  it('is addressed to whoever it came to, when somebody else looks on', () => {
-    expect(words(panel(leaflet, { turnId: 'bea', waiting: ['bea'] }))).toMatch(/Bea's card.*To Bea/)
+  it('is one line to everybody else, the same for a true one and a false one', () => {
+    const seen = (it: Card) => words(panel(it, { turnId: 'bea', waiting: ['bea'] }))
+    expect(seen(leaflet)).toContain("Bea's card A letter from the Ministry of Brown Envelopes came for Bea.")
+    expect(seen(leaflet)).not.toMatch(/leaflet|receipts|Keep/)
+    expect(seen(borrowed)).toBe(seen(leaflet))
   })
   it('never lends its seal to an adviser', () => {
     const page = html(panel(card({ kind: 'tax', title: 'A clever arrangement', body: 'He says it is approved.', tax: { answers: ['Yes', 'No'], costs: [10, 0] } })))
-    expect(page).not.toContain(SEAL)
+    expect(page).not.toContain(HEAD)
   })
   it('keeps what a friend says off the paper', () => {
     const page = html(panel({ ...leaflet, approach: undefined, vat: 'due', aside: 'A friend says to split it.' }))
@@ -90,7 +95,7 @@ describe('a false letter', () => {
     const page = words(panel({ ...borrowed, cost: 90, approach: { ...doubt, reveal }, tax: { ...borrowed.tax!, outcome: { chosen: 1, result: 'kept', text: reveal.body } } }))
     for (const part of ['kept £90', 'It was a false one', 'The hurry was made up.', 'a seal can be copied']) expect(page).toContain(part)
     expect(page.split('There was no £387.20.')).toHaveLength(2)
-    expect(page).toMatch(/Continue$/)
+    expect(page).toMatch(/Carry on$/)
   })
 })
 

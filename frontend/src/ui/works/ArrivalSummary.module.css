@@ -1,0 +1,75 @@
+/* One bar for a payday, in as many parts as there are things that pay. They are told apart on dusk and on paper. */
+.came {
+  --tone: #8a6a9c;
+}
+
+.came [data-tone='1'] {
+  --tone: #c2aac4;
+}
+
+.came [data-tone='2'] {
+  --tone: var(--brass);
+}
+
+.came [data-tone='3'] {
+  --tone: #9db8ae;
+}
+
+.came [data-tone='4'],
+.came [data-tone='5'] {
+  --tone: #c9704f;
+}
+
+.bar {
+  display: flex;
+  gap: 2px;
+  height: 26px;
+  margin: 10px 0 6px;
+}
+
+.bar > span {
+  flex: 1 1 0;
+  min-width: 3px;
+  background: var(--tone);
+}
+
+.came dl {
+  margin: 0;
+  font-weight: 500;
+  line-height: 26px;
+}
+
+.came dl > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.came dt[data-tone]::before {
+  content: '';
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 10px;
+  background: var(--tone);
+}
+
+.came dd {
+  flex: none;
+  margin: 0;
+}
+
+.came .whole {
+  align-items: center;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 2px solid var(--words);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.whole dd {
+  font: 400 clamp(20px, 7vw, 28px) / 38px var(--krona);
+  white-space: nowrap;
+}

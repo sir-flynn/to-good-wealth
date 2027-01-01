@@ -1,44 +1,66 @@
+import type { ReactNode } from 'react'
 import type { LetterStamp } from '../../net/protocol'
 import { Explain } from '../common/Explain'
 import type { Fact } from '../common/FactList'
 import { referenceOf, STAMPED } from '../logic/letters'
 import { MINISTRY } from '../logic/tax'
 import styles from './Letter.module.css'
-import { Seal } from './Seal'
+import { Ring, Stamp } from './Seal'
 
-interface Props { to: string; title: string; body: string; sums?: Fact[]; stamp?: LetterStamp; /** Under a heading of its own, unless it is the only thing there. */ heading?: 'h2' | 'h3' }
+interface Props {
+  to: string
+  title: string
+  body: string
+  sums?: Fact[]
+  stamp?: LetterStamp
+  /** Under a heading of its own, unless it is the only thing there. */
+  heading?: 'h1' | 'h3'
+  /** Somebody else who writes, on paper without a seal or a number. */
+  from?: string
+  /** What else belongs to its words. */
+  children?: ReactNode
+}
 
-/** A letter on the Ministry's paper. It is drawn from its words and figures alone, so a false one looks exactly as official. */
-export function Letter({ to, title, body, sums = [], stamp, heading: Heading = 'h3' }: Props) {
+/** A letter on white paper, folded once. One from the Ministry is drawn from its words and figures alone, so a false one looks exactly as official. */
+export function Letter({ to, title, body, sums = [], stamp, heading: Heading = 'h3', from, children }: Props) {
   return (
-    <article className={styles.letter} aria-label={`Letter: ${title}`}>
-      <header className={styles.head}>
-        <Seal className={styles.seal} />
-        <p><strong>{MINISTRY}</strong> <span>Department of Things You Meant to Open</span></p>
+    <article className={`${styles.letter} ${Heading === 'h1' ? styles.lies : ''}`} data-on="paper" aria-label={`Letter: ${title}`}>
+      <header className={styles.top} data-part>
+        {from ? <p className={styles.head}><strong>{from}</strong></p> : (
+          <div className={styles.head}>
+            <Ring className={styles.seal} />
+            <p><strong>{MINISTRY}</strong> <span>Department of Things You Meant to Open</span></p>
+          </div>
+        )}
+        <dl className={styles.reference}>
+          <div><dt>To</dt> <dd>{to}</dd></div>
+          {!from && <div><dt>Our reference</dt> <dd>{referenceOf(title)}</dd></div>}
+        </dl>
+        <Heading className={styles.title} tabIndex={Heading === 'h1' ? -1 : undefined}>{title}</Heading>
       </header>
-      <dl className={styles.reference}>
-        <div><dt>To</dt> <dd>{to}</dd></div>
-        <div><dt>Our reference</dt> <dd>{referenceOf(title)}</dd></div>
-        <div className={styles.yours}><dt>Yours</dt> <dd>probably in a drawer</dd></div>
-      </dl>
-      <Heading className={styles.title}>{title}</Heading>
-      <p>{body}</p>
+      <div className={`${styles.words} ${stamp && sums.length === 0 ? styles.stamped : ''}`} data-part>
+        <p>{body}</p>
+        {children}
+        {!from && sums.length === 0 && <Ending />}
+      </div>
       {sums.length > 0 && (
-        <table className={styles.sums}>
-          <tbody>
-            {sums.map(({ label, value, strong, explain }) => (
-              <tr key={label} className={strong ? styles.total : undefined}>
-                <th scope="row">{label}{explain && <Explain about={label}>{explain}</Explain>}</th>
-                <td>{value}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div className={`${styles.figures} ${stamp ? styles.stamped : ''}`} data-part>
+          <table className={styles.sums}>
+            <tbody>
+              {sums.map(({ label, value, strong, explain }) => (
+                <tr key={label} className={strong ? styles.total : undefined}>
+                  <th scope="row">{label}{explain && <Explain about={label}>{explain}</Explain>}</th>
+                  <td>{value}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {!from && <Ending />}
+        </div>
       )}
-      <footer className={stamp ? styles.stamped : undefined}>
-        <p>Yours, with every patience,<br />The Ministry</p>
-        {stamp && <Seal variant="stamp" className={styles.stamp} label={`Stamped in red: ${STAMPED[stamp].toLowerCase()}`} />}
-      </footer>
+      {stamp && <Stamp className={styles.stamp} label={`Stamped in red: ${STAMPED[stamp].toLowerCase()}`} />}
     </article>
   )
 }
+
+const Ending = () => <p className={styles.ending}>Yours, with every patience,<br />The Ministry</p>

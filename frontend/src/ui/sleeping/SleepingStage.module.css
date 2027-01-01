@@ -1,0 +1,4 @@
+/* One under another at every size, as what each would mean takes a few lines. */
+.answers.answers button {
+  flex: 1 0 100%;
+}

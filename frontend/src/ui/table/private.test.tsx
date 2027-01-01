@@ -1,8 +1,11 @@
 import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { expect, it } from 'vitest'
-import type { Player } from '../../net/protocol'
-import { holding, player, race, score, stamps, state } from '../logic/testState'
+import { expect, it, vi } from 'vitest'
+import type { Card, GameState, Player } from '../../net/protocol'
+import { CardStage } from '../card/CardStage'
+import { LetterStage } from '../letter/LetterStage'
+import { announcement } from '../logic/announcement'
+import { card, holding, player, race, score, stamps, state } from '../logic/testState'
 import { EndSeats } from '../over/EndSeats'
 import type { SeatSlip } from '../logic/slips'
 import { PlaceCard } from '../players/PlaceCard'
@@ -13,6 +16,14 @@ import { publicPlayer } from './public'
 import { Crew, Seat } from './Seat'
 import { Seats } from './Seats'
 import { PlacesContext } from './usePlaces'
+import { ActionPanel } from '../turn/ActionPanel'
+import { WatchStage } from '../turn/WatchStage'
+import { LetterForm } from './forms/letter'
+import { CardMoment } from './stages/card'
+
+vi.hoisted(() => {
+  globalThis.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
+})
 
 const SECRET = 'NOBODY-ELSE'
 const FIGURE = 987_654_321
@@ -58,6 +69,47 @@ it('gives the others a copy with nothing in it but what they may read', () => {
   expect(copy).not.toContain(SECRET)
   expect(copy).not.toContain(`${FIGURE}`)
   expect(copy).toContain('4310000')
+})
+
+/** Somebody else's turn, with a letter that the server should never have sent here. */
+const letterOf = (patch: Partial<Card>) => state([player(), marked], {
+  turnId: 'rafe', waiting: ['rafe'],
+  card: card({
+    kind: 'tax', from: 'ministry', title: SECRET, body: SECRET, aside: SECRET, stamp: 'late', cost: FIGURE, gain: FIGURE, help: SECRET, return: { untaxed: FIGURE, free: FIGURE, rate: 40, tax: FIGURE, pot: FIGURE, monthly: FIGURE, fine: FIGURE },
+    approach: { pays: FIGURE, fee: FIGURE, clues: [], check: { clean: false, title: SECRET, body: SECRET, wrong: SECRET } as never }, tax: { answers: [SECRET], costs: [FIGURE], notes: [SECRET] }, ...patch,
+  }),
+})
+const LETTERS = {
+  'as it comes': letterOf({}), 'once answered': letterOf({ tax: { answers: [SECRET], costs: [FIGURE], outcome: { chosen: 0, result: 'kept', text: SECRET, paid: FIGURE } } }),
+  'found out': letterOf({ approach: { pays: 0, fee: 0, clues: [], reveal: { kind: 'scam', title: SECRET, body: SECRET, back: 0, signs: [{ key: 'deadline', text: SECRET, note: SECRET }] } } }),
+}
+const nothing = { act: () => {}, busy: false }
+/** Everywhere that a card of somebody else's can be drawn, by the door that the game takes to it. */
+const WATCHED: Record<string, (now: GameState) => ReactNode> = {
+  LetterStage: (now) => <LetterStage card={now.card!} state={now} me={player()} {...nothing} />,
+  'the letter form': (now) => <LetterForm card={now.card!} state={now} me={player()} {...nothing} />,
+  'CardStage, by the moment of any card': (now) => <CardMoment state={now} me={player()} waiting={false} moment="a" onCarryOn={() => {}} buyer={null} legacy={null} question={undefined} {...nothing} />,
+  WatchStage: (now) => <WatchStage state={{ ...now, phase: 'roll' }} me={player()} />,
+  ActionPanel: (now) => <ActionPanel state={now} me={player()} moving={false} />,
+}
+
+it.each(Object.entries(WATCHED))('%s says of a letter of somebody else only that it came', (_, show) => {
+  for (const now of Object.values(LETTERS)) {
+    const html = renderToStaticMarkup(show(now))
+    expect(html).not.toContain(SECRET)
+    expect(html).not.toMatch(/987[,.]?654|988m/)
+  }
+})
+
+it('announces the same line, whatever the letter', () => {
+  for (const now of Object.values(LETTERS)) expect(announcement(now, 'me')).toBe('A letter from the Ministry of Brown Envelopes came for Rafe.')
+})
+
+it('says nothing on a card of somebody else of how they stand with the Ministry', () => {
+  const cafe = card({ kind: 'business', class: 'cafe', title: 'Concept cafe', cost: 10, trade: { turnover: 9000, customers: 'public', total: FIGURE, takes: FIGURE }, sale: { gain: FIGURE, free: FIGURE, tax: FIGURE, net: FIGURE }, days: FIGURE })
+  const html = renderToStaticMarkup(<CardStage card={cafe} state={state([player(), marked], { turnId: 'rafe', waiting: ['rafe'], card: cafe })} me={player()} {...nothing} />)
+  expect(html).toContain('Concept cafe')
+  expect(html).not.toMatch(/987[,.]?654|988m/)
 })
 
 /** Every file whose work is to show a player to the others. */

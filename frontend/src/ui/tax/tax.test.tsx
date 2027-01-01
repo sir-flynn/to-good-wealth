@@ -41,16 +41,19 @@ describe('a tax return', () => {
     expect(poor).toContain('Send it and pay. £800, £300 short')
     expect(poor).toContain('ask for time. £137 a payday, for 6 paydays')
   })
-  it('never tells an onlooker that putting it off is free', () => {
+  it('says what putting it off costs, and nothing of it to an onlooker', () => {
     const page = words(panel(asked(), player(), { turnId: 'bea', waiting: ['bea'] }))
-    expect(page).toContain('Deal with it later £100 more at once')
-    expect(page).not.toMatch(/later Free/)
+    expect(page).toContain('A letter from the Ministry of Brown Envelopes came for Bea.')
+    expect(page).not.toMatch(/Deal with it|£/)
+    const own = words(panel(asked()))
+    expect(own).toMatch(/Deal with it later\W+£100 more at once/)
+    expect(own).not.toMatch(/later Free/)
   })
   it('says what came of it, with one way on', () => {
     const tax = { ...asked().tax!, outcome: { chosen: 0, result: 'sent' as const, text: 'It is content.', paid: 800 } }
     const page = words(panel(asked({ taken: true, tax })))
     expect(page).toContain('You chose: send it and pay, for £800. It is content.')
-    expect(page).toMatch(/Continue$/)
+    expect(page).toMatch(/Carry on$/)
   })
   it('can be sent late, before a roll', () => {
     expect(words(roll(player({ ministry: ministry({ late }) })))).toContain('Your tax return is late £1,100 today, and £970 more at your next payday.')
@@ -59,7 +62,7 @@ describe('a tax return', () => {
 
 describe('a letter', () => {
   it('that brings money back says so', () => {
-    expect(words(panel(card({ kind: 'tax', from: 'ministry', title: 'A refund', gain: 210 })))).toContain('£210 paid back')
+    expect(words(panel(card({ kind: 'tax', from: 'ministry', title: 'A refund', gain: 210 })))).toContain('Paid back to you £210')
   })
   it('that wants nothing is read before the roll', () => {
     expect(words(roll(player({ ministry: ministry({ news: { title: 'A brown envelope', body: 'Tell us by 5 October.' } }) })))).toContain('A brown envelope Tell us by 5 October.')
