@@ -136,6 +136,7 @@ class UnheardContext extends ShakyContext {
 
 it('asks for the sound device once the desk is built, and again if that was refused', async () => {
   vi.useFakeTimers()
+  vi.stubGlobal('navigator', { userAgentData: {} })
   vi.stubGlobal('window', globalThis)
   vi.stubGlobal('AudioContext', UnheardContext)
   ShakyContext.made = []
@@ -151,4 +152,16 @@ it('asks for the sound device once the desk is built, and again if that was refu
   UnheardContext.opens = true
   await vi.advanceTimersByTimeAsync(1000)
   expect([context.sinkId, context.state]).toEqual(['', 'running'])
+})
+
+it('has a browser other than Chrome open its sound device with the desk, whatever else it knows of', () => {
+  vi.stubGlobal('window', globalThis)
+  vi.stubGlobal('navigator', {})
+  vi.stubGlobal('AudioContext', UnheardContext)
+  ShakyContext.made = []
+  ShakyContext.ready = true
+  new Engine().unlock()
+  const context = ShakyContext.made[0] as UnheardContext
+  expect([context.sinkId, context.state]).toEqual(['', 'running'])
+  expect(context.setSinkId).not.toHaveBeenCalled()
 })

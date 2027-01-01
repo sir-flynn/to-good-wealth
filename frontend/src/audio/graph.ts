@@ -4,13 +4,13 @@ import type { BusLevels } from './volumes'
 const DUCKED = 0.35
 const FADE = 0.05
 
-/** A desk that plays to nobody yet. Only Chrome and Edge know of it, and the others pass over it. */
-const UNHEARD = { sinkId: { type: 'none' } }
+/** A desk that plays to nobody yet, for Chrome and Edge alone, which also say so here. Safari's engine takes it as well, falls silent and is never heard again. */
+const unheard = () => ('userAgentData' in navigator ? { sinkId: { type: 'none' } } : {})
 type WithSink = AudioContext & { sinkId?: string | object; setSinkId(id: string): Promise<void> }
 
 /** The mixing desk: music passes through a duck, and everything through a limiter so stacked effects cannot clip. */
 export class Graph {
-  readonly context = new AudioContext({ latencyHint: 'interactive', ...UNHEARD }) as WithSink
+  readonly context = new AudioContext({ latencyHint: 'interactive', ...unheard() }) as WithSink
   readonly effects = this.context.createGain()
   readonly ambience = this.context.createGain()
   readonly music = this.context.createGain()
@@ -34,7 +34,7 @@ export class Graph {
 
   get isOn() { return this.context.state === 'running' && !this.isUnheard }
 
-  private get isUnheard() { return typeof this.context.sinkId === 'object' }
+  private get isUnheard() { return Boolean(this.context.sinkId) && typeof this.context.sinkId === 'object' }
 
   /**
    * Chrome has the whole page wait for a desk to open the sound device, for a fifth of a second if nothing has played for a while. It does not

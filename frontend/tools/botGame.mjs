@@ -40,7 +40,7 @@ function watchSound() {
     constructor(...options) {
       super(...options)
       window.desks.push(this)
-      tell(`built, ${this.state}, ${now()}`)
+      tell(`built, ${this.state}, ${this.sinkId?.type ? 'for nobody yet' : 'for the sound device'}, ${now()}`)
       this.addEventListener('statechange', () => tell(`became ${this.state}`))
       this.addEventListener('error', () => tell('had an error'))
     }
