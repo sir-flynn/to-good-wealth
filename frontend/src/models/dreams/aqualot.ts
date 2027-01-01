@@ -19,7 +19,7 @@ const corner = (sx: number, sz: number, reach: number): PlanPoint[] => [
 ]
 
 /**
- * The 112 m hydrogen-electric concept, moored corner to corner between two quays, stern towards the front. This is the dream
+ * Our own hydrogen yacht of 112 metres, moored corner to corner between two quays, stern towards the front. This is the dream
  * as its picture shows it; round the board she lies out at sea (aqualotAtSea.ts) and her plot has a berth (aqualotBerth.ts).
  * All that stands on the quays is small, as she is as long as a street.
  */

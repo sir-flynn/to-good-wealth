@@ -1,5 +1,5 @@
 import { useFrame } from '@react-three/fiber'
-import { useMemo, useRef } from 'react'
+import { useRef } from 'react'
 import type { Group } from 'three'
 import { useQuality } from '../../settings/quality'
 import { useSettings } from '../../settings/store'
@@ -7,9 +7,9 @@ import { Sculpted } from '../Sculpture'
 import { useWaterTime } from '../useWaterTime'
 import { AqualotWater } from './AqualotWater'
 import { HIGHLIGHT } from './DreamModel'
-import { letFlareBe } from './flareLight'
 import { HullRing } from './HighlightRing'
 import { useDreamGeometry } from './load/useDreamGeometry'
+import { sideInTheLight } from './sideInTheLight'
 
 interface MooredAqualotProps {
   /** Whether the camera has come over for a closer look. */
@@ -25,7 +25,6 @@ export function MooredAqualot({ near, highlighted, lamps }: MooredAqualotProps) 
   const { shown, model } = useDreamGeometry(near ? 'aqualot-at-sea' : 'aqualot-afar', detail, near)
   const hull = useRef<Group>(null)
   useWaterTime()
-  useMemo(() => { if (model && shown) letFlareBe(model) }, [model, shown])
   useFrame(({ clock }) => {
     if (!hull.current || useSettings.getState().reducedMotion) return
     const t = clock.elapsedTime
@@ -38,7 +37,7 @@ export function MooredAqualot({ near, highlighted, lamps }: MooredAqualotProps) 
     <>
       <AqualotWater />
       <group ref={hull}>
-        <Sculpted geometry={model} detail={detail} lamps={highlighted ? Math.max(lamps, HIGHLIGHT) : lamps} grain={1} beyond />
+        <Sculpted geometry={model} detail={detail} lamps={highlighted ? Math.max(lamps, HIGHLIGHT) : lamps} grain={1} beyond also={sideInTheLight} />
         {highlighted && <HullRing />}
       </group>
     </>

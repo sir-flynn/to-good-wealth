@@ -1,15 +1,16 @@
+import { ShaderLib } from 'three'
 import { describe, expect, it } from 'vitest'
 import { half, halfBeam, LENGTH, MAIN, PLATFORM, QUARTER, raked, RISE, sheer, waveEdge, WAVES, WINDOW } from '../../world/places/built/aqualot/lines'
+import { createSolidMaterial } from '../materials/solid'
 import { buildModel } from '../sculpt/model'
 import { Sculptor } from '../sculpt/Sculptor'
-import { letFlareBe } from './flareLight'
 import { loadDream } from './load/loadDream'
+import { sideInTheLight } from './sideInTheLight'
 import { HULL } from './yachtHull'
 import { sculptYacht } from './yachtSculpture'
 import { withShore } from './shore/withShore'
 
 const every = (from: number, to: number, step: number) => Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => from + i * step)
-const METRES = LENGTH / HULL
 
 describe('the lines of Aqualot', () => {
   it('give her a fine bow that flares, a stem that leans forward and sides without a dent', () => {
@@ -66,15 +67,18 @@ describe('Aqualot on the board', () => {
     expect(low.boundingBox!.min.y).toBeLessThan(-0.05)
     expect(low.boundingBox!.max.x - low.boundingBox!.min.x).toBeCloseTo(HULL, 0)
   })
-  it('is not darkened by the flare of her own bow, and still shades her decks', async () => {
-    const model = buildModel(await loadDream('aqualot-at-sea'), 'low')
-    const { crowns, columns, rows, span: [x0, z0, width, depth] } = model.solid.userData.shelter
-    const high = (x: number, z: number) => crowns[Math.floor((z / METRES - z0) / depth * rows) * columns + Math.floor(((x - LENGTH / 2) / METRES - x0) / width * columns)]
-    const beyond = halfBeam(98) + 1.2
-    expect(beyond).toBeLessThan(half(98, 10))
-    expect(high(98, beyond)).toBeGreaterThan(0)
-    letFlareBe(model)
-    expect(high(98, beyond)).toBe(0)
-    expect(high(60, 0)).toBeGreaterThan(200)
+  it('has no shade worked out for her side, wherever there is any', () => {
+    const fragment = (shade: number) => {
+      const { material } = createSolidMaterial('high', 'fine', 1, shade)
+      const before = material.customProgramCacheKey()
+      sideInTheLight(material)
+      const shader = { uniforms: {}, vertexShader: ShaderLib.standard.vertexShader, fragmentShader: ShaderLib.standard.fragmentShader }
+      material.onBeforeCompile(shader as never, null as never)
+      return { own: material.customProgramCacheKey() !== before, text: shader.fragmentShader }
+    }
+    expect(fragment(8).own).toBe(true)
+    expect(fragment(8).text).toMatch(/onHerSide\(vLocal, .*\) \? 1\. : sunReaches\(/)
+    expect(fragment(8).text.indexOf('bool onHerSide')).toBeLessThan(fragment(8).text.indexOf('void main()'))
+    expect(fragment(0)).toMatchObject({ own: false, text: expect.not.stringContaining('onHerSide') })
   })
 })
