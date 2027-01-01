@@ -55,7 +55,7 @@ it('follows whoever comes and goes', () => {
   expect(main()?.textContent).toBe('Add a bot')
 })
 
-it('keeps the keyboard on the one button, and does not start a game with the second half of a double press', () => {
+it('keeps the keyboard on the one button, and does nothing more with the second half of a double press', () => {
   bar(me, me)
   main()!.focus()
   const press = () => {
@@ -65,6 +65,7 @@ it('keeps the keyboard on the one button, and does not start a game with the sec
     if (!stopped) main()!.press()
   }
   press()
+  press() // before the server has answered
   bar(me, me, bot)
   expect(open.page.activeElement.textContent).toBe('Start the game')
   press()

@@ -1,6 +1,7 @@
 /* The bay from edge to edge: what the game is at the upper left, the one paper at the right, and the small print on a card at the lower left. */
 .page {
   --at: 32px;
+  --in: 32px; /* from the sides of the paper to what is on it */
 
   position: fixed;
   inset: 0;
@@ -81,7 +82,7 @@
 }
 
 .inside {
-  padding: 30px 32px;
+  padding: 30px var(--in);
   overflow-y: auto;
   scrollbar-width: thin;
 }
@@ -138,8 +139,8 @@
   grid-template-columns: auto auto;
   justify-content: space-between;
   gap: 0 20px;
-  margin: 28px -32px -30px;
-  padding: 8px 32px;
+  margin: 28px calc(-1 * var(--in)) -30px;
+  padding: 8px var(--in);
   background: var(--band);
 }
 
@@ -188,6 +189,10 @@
 
 /* A low or narrow laptop. */
 @media (orientation: landscape) and (max-width: 1279px) {
+  .page {
+    --in: 24px;
+  }
+
   .head {
     max-width: 280px;
   }
@@ -203,15 +208,6 @@
 
   .welcome {
     width: 400px;
-  }
-
-  .inside {
-    padding-inline: 24px;
-  }
-
-  .learn {
-    margin-inline: -24px;
-    padding-inline: 24px;
   }
 }
 
@@ -244,8 +240,8 @@
   }
 
   .learn {
-    margin: 18px -24px -12px;
-    padding: 0 24px;
+    margin-block: 18px -12px;
+    padding-block: 0;
   }
 }
 
@@ -253,11 +249,13 @@
 @media (orientation: portrait), (max-width: 959px), (max-height: 559px) {
   .page {
     --at: 16px;
+    --in: 16px;
     --field: 48px;
 
     top: auto;
-    grid-template: auto auto auto / minmax(0, 1fr);
+    grid-template: auto auto 1fr / minmax(0, 1fr);
     gap: 14px;
+    min-height: min(520px, 100dvh); /* the scene above it goes down to here, whatever is on the paper: see App.module.css */
     max-height: 100dvh;
     padding-top: 14px;
     padding-bottom: calc(6px + var(--safe-bottom));
@@ -305,7 +303,7 @@
   }
 
   .inside {
-    padding: 14px 16px 8px;
+    padding: 14px var(--in) 8px;
     overflow: visible;
   }
 
@@ -332,14 +330,15 @@
 
   .learn {
     gap: 0 12px;
-    margin: 14px -16px -8px;
-    padding: 0 16px;
+    margin-block: 14px -8px;
+    padding-block: 0;
     font-size: 15px;
   }
 
   /* The table is their ground. */
   .small {
     position: static;
+    align-self: end;
     flex-wrap: wrap;
     gap: 0 20px;
     padding: 0;
@@ -357,8 +356,20 @@
   }
 }
 
+/* All four do not fit on one line, and the last would stand alone. */
+@media (orientation: portrait) and (max-width: 479px) {
+  .kept {
+    flex-basis: 100%;
+  }
+}
+
 /* On its side: the name at the left, and the code at the right. */
 @media (orientation: landscape) and (max-width: 959px), (orientation: landscape) and (max-height: 559px) {
+  .page {
+    gap: 8px;
+    min-height: min(280px, 100dvh);
+  }
+
   .head {
     margin-right: 64px;
   }
@@ -368,7 +379,7 @@
   }
 
   .ways {
-    grid-template-columns: 1fr 1fr;
+    grid-template: auto 1fr / 1fr 1fr;
     gap: 24px;
   }
 
@@ -383,6 +394,7 @@
   }
 
   .learn {
+    grid-area: 2 / 2;
     align-self: end;
     margin: 0;
     padding: 0 12px;

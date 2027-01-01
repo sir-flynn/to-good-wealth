@@ -91,7 +91,7 @@ export function FirstPage({ corner, credits }: Props) {
         </div>
       </main>
       <footer className={styles.small}>
-        <PastGamesButton className={styles.link} />
+        <PastGamesButton className={`${styles.link} ${styles.kept}`} />
         <a className={styles.link} href={privacyLink()}>Privacy</a>
         <a className={styles.link} href="/licences.txt" target="_blank">Licences</a>
         {credits}

@@ -24,8 +24,8 @@ function HostBar({ state }: { state: GameState }) {
   const added = useRef(-Infinity)
   const roomy = useLayout() === 'laptop' // or a long name takes three lines, and the words above have it
 
-  /** "Start the game" comes to where "Add a bot" was, and the same press must not do both. */
-  const pressOnce = (event: MouseEvent) => { if (!alone && performance.now() - added.current < ONE_PRESS_MS) event.stopPropagation() }
+  /** A double press adds one bot, and does not start the game either, which comes to the same place. */
+  const pressOnce = (event: MouseEvent) => { if (performance.now() - added.current < ONE_PRESS_MS) event.stopPropagation() }
   const holdOnce = (event: KeyboardEvent) => { if (event.repeat && event.key === 'Enter') event.preventDefault() }
 
   return (
