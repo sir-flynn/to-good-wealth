@@ -1,13 +1,13 @@
 /**
  * Runs in the page before its own code. Counts what the graphics card is given, and notes who asks after a shader that is not ready, for which
  * the whole page would stand still. With `shaderMs` it imitates a card that makes one shader after another and takes that long for each, so that
- * every machine finds the same: drawing on the processor cannot tell when a shader is ready.
+ * every machine finds the same: drawing on the processor cannot tell when a shader is ready. With `slowMs` it notes every call that took so long.
  */
-export function watchMaking(shaderMs) {
+export function watchMaking({ shaderMs, slowMs }) {
   const card = WebGL2RenderingContext.prototype
   const READY = 0x91b1
   Error.stackTraceLimit = 30
-  const none = () => ({ shaders: 0, early: [], shapes: 0, shapeBytes: 0, pictures: 0, drawn: 0, beside: 0, stillMs: 0, pageMs: 0 })
+  const none = () => ({ shaders: 0, early: [], shapes: 0, shapeBytes: 0, pictures: 0, drawn: 0, beside: 0, stillMs: 0, pageMs: 0, slow: [] })
   const seen = window.making = { now: none(), since: 0, start() { seen.now = none(); drawnAt = seen.since = performance.now() } }
   let drawnAt = performance.now()
 
@@ -79,6 +79,24 @@ export function watchMaking(shaderMs) {
   })
   for (const name of ['texImage2D', 'texStorage2D']) before(name, () => { seen.now.pictures++ })
   before('bindFramebuffer', (context, target, buffer) => { if (target !== context.READ_FRAMEBUFFER) drawnTo.set(context, buffer) })
+
+  if (slowMs) {
+    let program = null
+    before('useProgram', (_, next) => { program = next })
+    for (const [name, { value }] of Object.entries(Object.getOwnPropertyDescriptors(card))) {
+      if (typeof value !== 'function' || name === 'constructor') continue
+      card[name] = function (...given) {
+        const began = performance.now()
+        const answer = value.apply(this, given)
+        const took = performance.now() - began
+        if (took >= slowMs) {
+          const about = names.get(given[0]) ?? (name.startsWith('draw') || name.startsWith('uniform') ? names.get(program) : given.filter((each) => typeof each !== 'object').join().slice(0, 60))
+          seen.now.slow.push(`${Math.round(began - seen.since)} ms: ${name} (${about}) took ${Math.round(took)} ms, asked for by ${new Error().stack.split('\n').slice(2, 14).map((line) => line.trim().split(' ')[1]).join(' < ')}`)
+        }
+        return answer
+      }
+    }
+  }
 
   // The canvas is drawn to many times for one picture, so it counts once for each turn of the page.
   let counted = false

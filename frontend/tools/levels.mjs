@@ -6,6 +6,8 @@
 //   --size 1440x900           the window
 //   --card d3d11              on a real graphics card (d3d11 on Windows, metal on a Mac, gl-egl on Linux), in a window that is seen. The times are then
 //                             those of this machine, and it also fails when the picture stands still or the page does not answer for too long
+//   --browser msedge          with --card, a browser installed on this machine (msedge or chrome) instead of the one Playwright fetches
+//   --slow 50                 also names every call to the graphics card that took this many milliseconds or more, and who made it
 //   --most 250                with --card, how many milliseconds the picture may stand still; the page always has to answer within 100
 // Without --card everything is drawn on the processor, whose times say nothing, and a card is imitated that takes --shader 150 milliseconds for each.
 import { resolve } from 'node:path'
@@ -25,7 +27,7 @@ const { values: wanted } = parseArgs({
   allowNegative: true,
   options: {
     levels: { type: 'string', default: 'low,medium,low,high' }, game: { type: 'boolean', default: true }, page: { type: 'string' }, size: { type: 'string', default: '480x300' },
-    card: { type: 'string' }, most: { type: 'string', default: '250' }, shader: { type: 'string', default: '150' },
+    card: { type: 'string' }, browser: { type: 'string' }, slow: { type: 'string', default: '0' }, most: { type: 'string', default: '250' }, shader: { type: 'string', default: '150' },
   },
 })
 const levels = wanted.levels.split(',')
@@ -33,7 +35,7 @@ if (!levels.every((level) => LEVELS.includes(level))) throw new Error(`The level
 const shaderMs = wanted.card ? 0 : Number(wanted.shader)
 const [width, height] = wanted.size.split('x').map(Number)
 
-const open = () => (wanted.card ? chromium.launch({ headless: false, args: [`--use-angle=${wanted.card}`, '--ignore-gpu-blocklist', '--enable-gpu'] }) : launch('chromium'))
+const open = () => (wanted.card ? chromium.launch({ headless: false, channel: wanted.browser, args: [`--use-angle=${wanted.card}`, '--ignore-gpu-blocklist', '--enable-gpu'] }) : launch('chromium'))
 const problems = []
 /** Whether the browser can say when a shader is ready. Where it cannot, somebody has to ask too soon, and one shader at a time is as well as it can be done. */
 let tells = true
@@ -50,9 +52,10 @@ async function watch(page, what, act, done, goesOn = false) {
   await done()
   const took = Date.now() - began
   await sleep(SETTLED)
-  const { shaders, early, shapes, shapeBytes, pictures, drawn, beside, stillMs, pageMs } = await page.evaluate(() => window.making.now)
+  const { shaders, early, shapes, shapeBytes, pictures, drawn, beside, stillMs, pageMs, slow } = await page.evaluate(() => window.making.now)
   console.log(`${what}: ready after ${(took / 1000).toFixed(1)} s, with ${drawn} pictures drawn meanwhile, ${beside} of them while shaders were made. ${shaders} shaders, ${shapes} shapes of ${(shapeBytes / 1e6).toFixed(1)} MB, ${pictures} pictures handed over`)
   console.log(`  the picture stood still for ${Math.round(stillMs)} ms at most, where ${Math.round(usual)} ms is usual, and the page did not answer for ${Math.round(pageMs)} ms`)
+  for (const each of slow) console.log(`    ${each}`)
   if (tells) for (const each of new Set(early)) problems.push(`${what}: a shader was used before it was ready: ${each}`)
   if (goesOn && shaders * shaderMs > usual * 3 && !beside) problems.push(`${what}: the old picture was not drawn while the shaders of the next were made`)
   // as long as it takes to make a third of the shaders, and never less than a slow processor may need for a few pictures
@@ -71,7 +74,7 @@ try {
   page.setDefaultTimeout(PATIENCE)
   page.on('pageerror', (error) => problems.push(error.message))
   page.on('console', (message) => { if (message.type() === 'error') problems.push(message.text().slice(0, 300)) })
-  await page.addInitScript(watchMaking, shaderMs)
+  await page.addInitScript(watchMaking, { shaderMs, slowMs: Number(wanted.slow) })
   await page.addInitScript((quality) => localStorage.setItem('tgw-settings', JSON.stringify({ state: { quality, muted: true }, version: 0 })), levels[0])
   await page.goto(server.url)
   await until(() => page.evaluate(() => window.making.now.drawn > 5), 'the first pictures', PATIENCE)
