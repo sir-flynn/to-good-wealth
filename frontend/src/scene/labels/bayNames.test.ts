@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { placeNames } from './bayNames'
+import { clearForNames, placeNames } from './bayNames'
 
 const clear = { top: 60, right: 0, bottom: 200, left: 0 }
 const name = (x: number, y: number) => ({ x, y, wide: 120, high: 44 })
@@ -17,4 +17,12 @@ it('keeps every name inside the window and off the table, as near as it can be t
   expect(placeNames([name(10, 100), name(790, 100)], 800, 600, clear)).toEqual([{ x: 68, y: 100 }, { x: 732, y: 100 }])
   expect(placeNames([name(400, 390), name(400, 30), name(900, 100)], 800, 600, clear)).toEqual([{ x: 400, y: 352 }, { x: 400, y: 70 }, { x: 732, y: 100 }])
   expect(placeNames([name(50, 100)], 100, 600, clear)).toEqual([null])
+})
+
+it('keeps clear of the strip, the slips and the buttons, and has no names on a phone on its side with a card out', () => {
+  const side = { top: 52, right: 0, bottom: 164, left: 0 }
+  expect(clearForNames(side, 'landscape', false)).toEqual({ top: 116, right: 0, bottom: 196, left: 0 })
+  expect(clearForNames({ ...side, right: 548 }, 'landscape', false)).toBeNull()
+  expect(clearForNames({ top: 92, right: 496, bottom: 234, left: 0 }, 'laptop', false)).toMatchObject({ right: 496, bottom: 290 })
+  expect(clearForNames({ top: 56, right: 0, bottom: 258, left: 0 }, 'portrait', true)).toMatchObject({ top: 112, bottom: 290 })
 })

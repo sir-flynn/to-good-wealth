@@ -1,4 +1,15 @@
+import type { Layout } from '../../ui/useLayout'
 import type { Insets } from '../camera/framing'
+
+/** What else lies over the bay, in pixels: news that sticks out above the things of a phone, the strip under the place cards of one on its side, and the line of buttons at the foot of the board, which an upright phone has at the top. */
+const [SLIP, STRIP, BUTTONS] = [32, 116, 56]
+
+/** What the table leaves clear for the names. Nothing on a phone on its side with a card out, where the buttons need all that is left beside it. */
+export function clearForNames({ top, right, bottom, left }: Insets, layout: Layout, door: boolean): Insets | null {
+  if (layout === 'laptop') return { top, right, bottom: bottom + BUTTONS, left }
+  if (layout === 'landscape') return right > 0 ? null : { top: Math.max(top, STRIP), right, bottom: bottom + (door ? BUTTONS : SLIP), left }
+  return { top: top + (door ? BUTTONS : 0), right, bottom: bottom + SLIP, left }
+}
 
 /** The middle of the upper edge of a name, in pixels, and how large it is. */
 export interface Name { x: number; y: number; wide: number; high: number }

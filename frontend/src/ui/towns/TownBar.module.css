@@ -45,6 +45,16 @@
   }
 }
 
+/* On its side it is the line over the two things at the left. */
+@media (orientation: landscape) and (max-height: 559px) {
+  .why {
+    max-width: 104px;
+    padding-block: 0;
+    font-size: 14px;
+    line-height: 15px;
+  }
+}
+
 @media (orientation: portrait) and (max-width: 374px) {
   .why {
     position: absolute;

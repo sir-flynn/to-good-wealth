@@ -9,13 +9,11 @@ import { AT_SEA, seatsIn } from '../seats'
 import { lookAt, useBoard } from '../store'
 import { useGuide, visitTown } from '../town/guide'
 import { boardTowns } from '../town/handle'
+import { useDoor } from '../world/useWay'
 import { dropLabel, labelElements, useLabels } from './anchors'
-import { placeNames } from './bayNames'
+import { clearForNames, placeNames } from './bayNames'
 
 const AFTER_CAMERA = -0.5
-/** What else lies over the bay: news that sticks out above the things of an upright phone, and the strip under the place cards of one on its side. */
-const SLIP = 32
-const STRIP = 116
 const point = new Vector3()
 
 interface Named { id: string; /** The foot of what it names, on the side nearest to the player. */ at: Vec3; title: string; more: string | null; press: () => void }
@@ -31,6 +29,7 @@ function Names() {
   const myId = useGame((s) => s.myId)
   const towns = useGuide(({ open }) => open)
   const layout = useLayout()
+  const door = useDoor()
   const { width, height } = useThree((s) => s.size)
   const names = useMemo((): Named[] => {
     if (!state) return []
@@ -62,9 +61,8 @@ function Names() {
       point.set(...at).project(camera)
       return [{ element, behind: point.z >= 1, x: ((point.x + 1) / 2) * width, y: ((1 - point.y) / 2) * height, wide: element.offsetWidth, high: element.offsetHeight }]
     }).filter(({ element, behind }) => { if (behind) element.style.visibility = 'hidden'; return !behind })
-    const { top, right, bottom, left } = useBoard.getState().cover ?? NO_INSETS
-    const clear = { top: layout === 'landscape' ? Math.max(top, STRIP) : top, right, bottom: bottom + (layout === 'portrait' ? SLIP : 0), left }
-    const places = placeNames(shown, width, height, clear)
+    const clear = clearForNames(useBoard.getState().cover ?? NO_INSETS, layout, door)
+    const places = clear ? placeNames(shown, width, height, clear) : []
     shown.forEach(({ element, wide }, i) => {
       const place = places[i]
       element.style.visibility = place ? 'visible' : 'hidden'

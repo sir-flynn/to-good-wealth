@@ -66,8 +66,8 @@ export const moments: Drawn[] = [
   moment('town hint', goodLife(), { guide: { open: true, hint: true } }),
   moment('town refused', deal, { guide: { open: true, refused: 'Answer your card first.' } }),
   moment('towns not fetched', goodLife(), { guide: { toCome: true, failed: { playerId: 'me', block: null } } }),
-  // on an upright phone the notice of the lost line lies over it, until that stands on the edge of the table
-  { ...moment('towns while the line is lost', goodLife(), { guide: { open: true }, lost: true }), at: ['1366x768', '1366x650', '1280x720', '1024x768', '960x560', '1920x1080', '844x390', '667x375'] },
+  // on a phone the notice of the lost line, which is M's, lies over it until that stands on the edge of the table
+  { ...moment('towns while the line is lost', goodLife(), { guide: { open: true }, lost: true }), at: ['1366x768', '1366x650', '1280x720', '1024x768', '960x560', '1920x1080'] },
   moment('something to see in a town', theirs, { guide: { open: true, missed: { playerId: 'me', block: 1 } } }),
   moment('bay with a world beyond', goodLife(), { wide: true, guide: { open: true }, world: there }),
   moment('dream looked at', goodLife(), { viewing: true, world: there }),
