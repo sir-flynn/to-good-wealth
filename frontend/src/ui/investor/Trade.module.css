@@ -1,0 +1,73 @@
+.trade {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.row {
+  --step-high: 52px;
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.row > [role='group'] {
+  flex: 1 1 224px;
+  min-width: 0;
+}
+
+.row .go {
+  position: relative;
+  flex: 20 1 126px;
+  min-height: 52px;
+  padding: 4px 6px;
+  border-width: 2px;
+  font-weight: 700;
+}
+
+.tax p {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+:global([data-form='upright']) .row {
+  gap: 8px;
+}
+
+:global([data-form='upright']) .row > [role='group'] {
+  flex-basis: 220px;
+}
+
+:global([data-form='side']) .row {
+  --step-high: 44px;
+}
+
+:global([data-form='side']) .row > [role='group'] {
+  flex: 1 1 212px;
+}
+
+:global([data-form='side']) .row .go {
+  flex-basis: 190px;
+  min-height: 44px;
+}
+
+/* Where the words wrap, their question mark stands right over the next button. */
+@media (max-width: 374px) {
+  .tax {
+    padding-bottom: 8px;
+  }
+}
+
+@media (max-height: 700px) {
+  .row.row {
+    --step-high: 44px;
+  }
+
+  .row.row .go {
+    min-height: 44px;
+    padding-block: 1px;
+    line-height: 18px;
+  }
+}
