@@ -4,7 +4,7 @@
   gap: 18px;
 }
 
-/* Two long sums side by side. */
+/* Two long sums side by side, or one and its words. */
 .figures[data-wide] > p > span > b {
   font-size: 30px;
 }
@@ -107,19 +107,6 @@
   :global([data-form='upright']) .figures[data-month] > p > span:only-child > b {
     font-size: 22px;
   }
-}
-
-/* A long sum still has its words beside it. */
-:global([data-form='laptop']) .figures[data-long] > p > span > b {
-  font-size: 34px;
-}
-
-:global([data-form='upright']) .figures[data-long] > p > span > b {
-  font-size: clamp(20px, 6.9vw, 28px);
-}
-
-:global([data-form='side']) .figures[data-long] > p > span > b {
-  font-size: clamp(17px, 2.5vw, 21px);
 }
 
 .price {

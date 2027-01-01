@@ -18,11 +18,13 @@ export function tightNote(price: number, me: Player, monthly = 0, stay = false):
   return null
 }
 
-/** The same for a deal. What it does to a month is for the player to work out, so this says only what would be left, and when that would not meet their next payday. */
+/** The same for a deal. What it does to a month is for the player to work out, so this says only what would be left, and when that would not see them past their next payday. */
 export function dealNote(price: number, me: Player, monthly: number): string | null {
   const left = me.cash - price
   if (me.ring !== 'inner' || price <= 0 || left < 0) return null
-  if (paydayCost(me, monthly) > left) return `Leaves you ${money(left)}, which is not enough for your next payday.`
+  const then = runwayOf(me, { cash: -price, monthly })
+  if (then?.paydays === 0) return `Leaves you ${money(left)}, which is not enough for your next payday.`
+  if (then?.paydays === 1) return `Leaves you ${money(left)}, and your next payday would bring a fresh start.`
   const already = runwayOf(me, { cash: -price }) // without the deal, so that it gives nothing away
   if (already && already.paydays <= SOON) return `Leaves you ${money(left)}, and you already lose ${money(already.loss)} a month.`
   return left < price && left < me.finances.expenses ? `Leaves you ${money(left)}.` : null

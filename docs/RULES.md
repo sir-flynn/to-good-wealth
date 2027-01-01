@@ -37,7 +37,7 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   - They are worked out from the figures that were there (`months.go`), and change no rule, amount or bot. The mortgage costs 6% a year, agreed with the seller, so it never follows the interest rate, nor a discount. A business takes in its turnover, as for VAT. A property lets for what its mortgage, its owner and its usual
     costs take, or for 12% of its worth a year if that is more. The rest is what it costs to run. A payday in The Good Life counts as a year.
   - VAT stands among what goes out for somebody who is registered. Anybody with VAT of their own to hide reads how much of it is not theirs. The card says that the figures are before tax, and what a loan for it would add. No rule leaves a property empty, so no card speaks of that.
-  - Nobody is told that a deal would lose them money, only if it would leave them unable to pay for their next payday, with or without a loan. That names no sum.
+  - Nobody is told that a deal would lose them money, only if it would leave them unable to pay for their next payday, or with a fresh start as it comes, with or without a loan. That names no sum.
 - **Haggling**: every property and business has a seller, with a clue to their mood on the card: eager, ordinary or firm. The clue is right 75%
   of the time, and otherwise points to one of the other two. Before buying, a player may make one `haggle` offer from the card: 5%, 10% or 15% under,
   or, where similar ones sell for more than 15% less than the price, 10% under or their `worth`. The least a seller will take is 10-16% under

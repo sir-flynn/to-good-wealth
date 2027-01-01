@@ -1,6 +1,7 @@
 package game
 
 import (
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
@@ -112,6 +113,7 @@ func TestASnagIsOnlyInTheWords(t *testing.T) {
 		seen = append(seen, card)
 	}
 	a, b := seen[0], seen[1]
+	equal(t, "what its month is made of", fmt.Sprint(*a.Month), fmt.Sprint(*b.Month))
 	if a.Price != b.Price || a.Worth != b.Worth || a.Cost != b.Cost || a.Cashflow != b.Cashflow || !slices.Equal(a.Offers, b.Offers) || *a.Lifts != *b.Lifts ||
 		a.Approach.Fee != b.Approach.Fee || !a.Sayso || !b.Sayso {
 		t.Fatalf("they differ: %+v and %+v", a, b)

@@ -28,8 +28,7 @@ export function monthOf(card: Card, me: Player): Month | null {
   if (!isDeal(card) && !card.month) return null
   const { cashflow = 0, month } = card
   const parts = month ?? { in: [{ name: 'What it brings', amount: Math.max(0, cashflow) }], out: [{ name: 'What it costs', amount: Math.max(0, -cashflow) }] } // a card that was out before the server sent them
-  const vat = me.vat?.registered ? card.trade?.takes ?? 0 : 0
-  return vat > 0 ? { ...parts, out: [...parts.out, { name: 'VAT', amount: vat }] } : parts
+  return me.vat?.registered && card.trade ? { ...parts, out: [...parts.out, { name: 'VAT', amount: card.trade.takes ?? 0 }] } : parts // nothing is said too, as it is a sign that there is nothing left to take it from
 }
 
 /** Cards of The Good Life with controls of their own: something to mend, and an evening at the casino. A car's trouble, a letter about tax and a contract abroad are answered the same way. */

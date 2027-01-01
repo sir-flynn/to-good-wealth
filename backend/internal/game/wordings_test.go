@@ -49,7 +49,7 @@ var giveaways = map[string][]string{
 	"Six-figure course reseller":   {"the person at the end", "what is in lesson two", "The only happy customer is the seller"},
 	"Soup van":                     {"Bought in June", "Bought in November", "Bought in May"},
 	"Flat with a loft room":        {"coming soon", "have yet to be told", "the council has written twice"},
-	"Extra-long garage":            {"The rent has gone", "The tenant has gone", "took one look, and left"},
+	"Extra-long garage":            {"the back wall has wandered off", "one side has gone to lean", "through the end wall"},
 	"Beach hut, inland":            {"set out early", "crossed two borders", "It last came in 2009"},
 	"Exclusive vending territory":  {"The machines are extra", "things to buy", "Somebody else's machines"},
 	"House miles from campus":      {"By helicopter", "packed you a lunch", "nearly sure which day"},

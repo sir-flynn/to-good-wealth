@@ -17,7 +17,7 @@ export function LoanTerms({ me, amount, price, monthly, stay, deal }: Props) {
   return (
     <>
       <Lenders me={me} amount={amount} />
-      {deal ? <>The loan adds {money(loan)} to what goes out each month. {runway?.paydays === 0 && <ShortPayday runway={runway} />}</>
+      {deal ? <>The loan adds {money(loan)} to what goes out each month. {runway && runway.paydays <= 1 && <ShortPayday runway={runway} />}</>
         : runway ? <RunwayThen runway={runway} /> : monthly !== 0 && `${afterLoan(me, amount, monthly)} `}
       {stay && 'The hotel\'s bill comes on top, from the second payday. '}
       {isCooling(me) && <>Asking so soon hurts your credit.<Explain about="the harm in asking again">{askingCost(me)}</Explain></>}

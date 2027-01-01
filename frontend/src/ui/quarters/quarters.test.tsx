@@ -54,7 +54,7 @@ it('says before a big deal is bought what each of its two quarters would come to
   const page = (now: Card, who = me) => words(<OnTable card={now} state={table({ card: now }, who)} me={who} act={() => {}} busy={false} />)
   expect(page(deal())).toContain('Buy it, in the Harbour. It would be yours, worth 10 at the end.')
   expect(page(deal())).toContain('Buy it, in the Market. You run it already.')
-  expect(page(deal({ cashflow: 10_000 }))).toContain('Buy it, in the Harbour. Bea would still run it, by £20,000.')
+  expect(page(deal({ cashflow: 10_000 }))).toContain('Buy it, in the Harbour. Bea would still run it.')
   const poor = page(deal(), { ...me, cash: 10 })
   expect(poor).toContain('Buy it, £999,990 short')
   expect(poor).not.toContain('in the Harbour')
@@ -129,6 +129,6 @@ it('tells somebody once who has taken a quarter from them, by the last word on i
 })
 
 it('says plainly where nothing would come of it', () => {
-  expect(standsWords(table(), me, 1, 30_000, 10)).toBe('Bea would still run it, since level is not enough.')
+  expect(standsWords(table(), me, 1, 30_000, 10)).toBe('Bea would still run it.')
   expect(standsWords(table(), me, 4, -10, 10)).toBe('Nobody would run it yet.')
 })

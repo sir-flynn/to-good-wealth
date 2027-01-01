@@ -86,9 +86,8 @@ export function standsWords(state: Table, me: Player, id: QuarterId, adds: numbe
   if (!quarter) return ''
   if (quarter.runnerId === me.id) return 'You run it already.'
   if (wouldTake(state, me, id, adds)) return `It would be yours, worth ${worth} at the end.`
-  const short = mostOfOthers(quarter, me.id) - paysThere(state, me, id) - adds
   if (!quarter.runnerId) return 'Nobody would run it yet.'
-  return short > 0 ? `${nameOf(state, quarter.runnerId)} would still run it, by ${money(short)}.` : `${nameOf(state, quarter.runnerId)} would still run it, since level is not enough.`
+  return `${nameOf(state, quarter.runnerId)} would still run it.` // by how much would say what it pays
 }
 
 /** The last word on each quarter among what the board has been told, for those that somebody has taken from this player. */

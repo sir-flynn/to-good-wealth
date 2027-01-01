@@ -134,8 +134,8 @@ describe('a price', () => {
 
   it('tells somebody who loses money as it is that they do, in the same words for every deal', () => {
     const flat = { ...garage, cost: 11_500, cashflow: 0 }
-    const borrowed = player({ cash: 12_300, finances: earning(-360) })
-    for (const cashflow of [0, 100, -100]) expect(read({ ...flat, cashflow }, borrowed)).toContain('Leaves you £800, and you already lose £360 a month.')
+    const borrowed = player({ cash: 13_000, finances: earning(-360) })
+    for (const cashflow of [0, 100, -100]) expect(read({ ...flat, cashflow }, borrowed)).toContain('Leaves you £1,500, and you already lose £360 a month.')
     expect(read(flat, { ...borrowed, cash: 60_000 })).not.toContain('Leaves you')
   })
 

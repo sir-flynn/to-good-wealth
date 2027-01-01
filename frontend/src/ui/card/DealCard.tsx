@@ -131,8 +131,9 @@ function DealFigures({ card, me, terms, deciding, tight: brief, price }: { card:
   const month = card.snag ? null : monthOf(card, me) // one with a snag never was what the seller said
   const tight = deciding && (isDeal(card) ? dealNote : tightNote)(cost, me, monthlyGain(card, me))
   const short = deciding && !card.offers?.length && cost > me.cash
+  const letters = (first?.value.length ?? 0) + (second?.value.length ?? 0)
   return (
-    <div className={styles.figures} data-tight={brief || undefined} data-month={month ? '' : undefined} data-long={(month && !second && first && first.value.length > 7) || undefined} data-wide={(first?.value.length ?? 0) + (second?.value.length ?? 0) > 14 || undefined}>
+    <div className={styles.figures} data-tight={brief || undefined} data-month={month ? '' : undefined} data-wide={letters > (month && !second ? 7 : 14) || undefined}>
       {first && <Figures first={first} second={second} />}
       {(tight || short) && <p className={styles.left} data-short={short || undefined}>{tight || `You have ${money(me.cash)}.`}</p>}
       {month && <InAndOut month={month} period={periodOf(me)} />}

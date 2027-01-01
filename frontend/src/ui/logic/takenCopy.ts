@@ -1,5 +1,6 @@
 import { money } from '../../net/money'
 import type { Card, Outcome, Player } from '../../net/protocol'
+import { monthlyGain } from './cardMoney'
 import { verdict } from './approach'
 import { spinNews } from './casino'
 import { reputationNews } from './fame'
@@ -27,7 +28,10 @@ function boughtOut(card: Card, me: Player): string {
 }
 
 /** What a purchase does to every month, loans and all, so that the two can be told apart. */
-function bought({ kind, title, cashflow = 0 }: Card, { loans, finances }: Player): string {
+function bought(card: Card, me: Player): string {
+  const { kind, title } = card
+  const { loans, finances } = me
+  const cashflow = monthlyGain(card, me)
   if (kind === 'shares') return `Bought. Your ${title} shares are under Stock market, with what you paid.`
   const pays = cashflow > 0 ? `It pays you ${money(cashflow)} a month.` : cashflow < 0 ? `It costs you ${money(-cashflow)} a month.` : 'It pays you nothing each month.'
   const payments = loans.reduce((sum, { payment }) => sum + payment, 0)
