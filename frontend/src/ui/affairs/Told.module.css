@@ -56,7 +56,6 @@
   gap: var(--gap);
   overflow-x: clip;
   color: var(--words);
-  font-size: 16px;
   line-height: 20px;
 }
 
@@ -146,7 +145,7 @@
 
 /* The facts of an offer stand beside its words. */
 :global([data-form='side'] [data-paper]):has([data-split]) {
-  grid-template-columns: minmax(0, 0.66fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 0.6fr) minmax(0, 1fr);
 }
 
 :global([data-form='side'] [data-paper]):has(.told:not([data-split])) > :last-child:not(:first-child) > * {
@@ -168,10 +167,11 @@
   line-height: 20px;
 }
 
-:is(:global([data-form='side'] [data-paper]):has(.told), [data-paper]:has([data-brief])) .figures dl > div {
+:is(:global(:is([data-form='side'], [data-form='upright']) [data-paper]):has(.told), [data-paper]:has([data-brief])) .figures dl > div {
   gap: 8px;
-  min-height: 27px;
+  min-height: 28px;
   padding-block: 3px;
+  font-size: clamp(14px, 1.8vh + 2px, 15px); /* the smallest only on its side */
 }
 
 :global([data-form='laptop']) [data-paper]:has([data-brief]) header {
@@ -180,10 +180,6 @@
 
 :global([data-form='laptop']) [data-paper]:has([data-brief]) h1 {
   font-size: 23px;
-}
-
-[data-paper]:has([data-brief]) .figures {
-  margin-top: -4px;
 }
 
 /* The clock and what it is worth, side by side. */
@@ -202,13 +198,6 @@
   }
 }
 
-:global([data-form='upright']) [data-paper]:has([data-told]) .figures dl > div {
-  gap: 8px;
-  min-height: 30px;
-  padding-block: 4px;
-  font-size: 15px;
-}
-
 :global([data-form='upright']) .told {
   --gap: 6px;
 }
@@ -220,6 +209,11 @@
 
 [data-paper]:has([data-theirs]) header {
   padding-top: 8px;
+}
+
+/* They lie on the table itself, which has no dusk to fade into. */
+:global([data-card]) > :has(> [data-paper] .told)::after {
+  display: none;
 }
 
 /* A tip is still a slip of dusk. What it says of a loan stands on its button too. */

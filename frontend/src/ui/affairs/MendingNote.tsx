@@ -25,7 +25,7 @@ export function MendingNote({ card, mending, owner, watching }: Props) {
   return (
     <>
       {thing && <FactList facts={[{ label: thing.name, value: `${money(thing.cashflow)} a payday` }]} />}
-      {card.repair && !watching && <p className={text.quiet}>{card.vat ? 'The words say how deep the trouble goes. Do too little and the business pays less until it is put right. Do too much and the money is wasted.' : 'The words say how deep the trouble goes. Do too little and it pays less until it is mended. Do too much and the money is wasted.'}</p>}
+      {card.repair && !watching && <p className={text.quiet}>The words say how deep the trouble goes. Do too little and {card.vat ? 'the business pays less until it is put right' : 'it pays less until it is mended'}. Do too much and the money is wasted.</p>}
       {watching && <CouldAnswer answers={answers.map((label, i) => ({ label, value: prices[i] }))} />}
     </>
   )

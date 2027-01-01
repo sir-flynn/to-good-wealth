@@ -1,15 +1,16 @@
 import { type ReactNode, useEffect, useRef } from 'react'
 import type { Card, GameState, Player } from '../../net/protocol'
 import { HardshipNote } from '../card/HardshipNote'
+import { Button } from '../common/Button'
 import { useMoreBelow } from '../common/useMoreBelow'
 import { isPersonal } from '../logic/cardMoney'
 import { type CardMoves, cardMoves } from '../logic/cardMoves'
 import { Swatch } from '../players/Swatch'
-import { Answers } from '../table/Answers'
 import type { FormProps } from '../table/forms'
 import { PaperCard } from '../table/PaperCard'
 import { usePlaces } from '../table/usePlaces'
 import { Besides, isSunk } from './Besides'
+import { Choices } from './Choice'
 import { Picture } from './Picture'
 import styles from './Told.module.css'
 import { useBrief } from './useBrief'
@@ -69,7 +70,7 @@ export function Told({ form, from: { card, state, me, act, busy }, reading: { th
         ? <p className={styles.whose}><Swatch colour={theirs.colour} edged /> {watching}'s card</p>
         : !brief && <Picture card={card} />}
       words={
-        <div ref={inside} className={styles.told} data-told={form} data-brief={brief || undefined} data-theirs={theirs && true} data-split={(form === 'offer' && Boolean(figures)) || undefined} data-more={more || undefined}>
+        <div ref={inside} className={styles.told} data-told={form} data-brief={brief || undefined} data-theirs={theirs && true} data-split={(form === 'offer' && Boolean(figures) && !less) || undefined} data-more={more || undefined}>
           {isSunk(state) && <HardshipNote state={state} myId={me.id} />}
           {tale && <p className={styles.tale}>{tale}</p>}
           {children}
@@ -80,7 +81,7 @@ export function Told({ form, from: { card, state, me, act, busy }, reading: { th
         </div>
       }
       figures={!theirs && (figures || (!less && facts) || (!last && rule)) && <div className={styles.figures}>{stand}</div>}
-      answers={finish && (accept ? asks : <Answers only busy={busy} answers={[{ label: finish, cue: 'ui-confirm', onPress: () => act({ type: 'done' }) }]} />)}
+      answers={finish && (accept ? asks : <Choices stacked={false}><Button primary cue="ui-confirm" disabled={busy} onClick={() => act({ type: 'done' })}>{finish}</Button></Choices>)}
     />
   )
 }
