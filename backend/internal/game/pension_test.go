@@ -5,7 +5,7 @@ import "testing"
 func TestChoosingAPension(t *testing.T) {
 	g := table(t, 2)
 	p := current(g)
-	for _, rate := range []int{-2, 0, 3, 10, 1 << 62, -1 << 63} {
+	for _, rate := range []int{-2, 0, 3, 8, 1 << 62, -1 << 63} {
 		refused(t, g.Apply(p.ID, Action{Type: "pension", Amount: rate}))
 	}
 	refused(t, g.Apply(after(g, p).ID, Action{Type: "pension", Amount: 5}))
@@ -30,12 +30,12 @@ func TestPaydayFillsThePot(t *testing.T) {
 	p := current(g)
 	do(t, g, p, Action{Type: "pension", Amount: pensionMaxRate})
 	g.innerPayday(p)
-	equal(t, "cash", p.Cash, 5_760)
-	equal(t, "own", p.Pension.Own, 240)
+	equal(t, "cash", p.Cash, 5_700)
+	equal(t, "own", p.Pension.Own, 300)
 	equal(t, "the match stops at 2%", p.Pension.Employer, 180)
-	equal(t, "pot", p.Pension.Pot, 420)
+	equal(t, "pot", p.Pension.Pot, 480)
 	g.innerPayday(p)
-	equal(t, "it grows, then takes more", p.Pension.Pot, 420*(100+p.Pension.Growth)/100+420)
+	equal(t, "it grows, then takes more", p.Pension.Pot, 480*(100+p.Pension.Growth)/100+480)
 	if p.Pension.Growth == 0 || p.Pension.News == "" {
 		t.Error("the year went unreported")
 	}
