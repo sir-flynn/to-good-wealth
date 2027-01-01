@@ -80,7 +80,7 @@ export function Corner({ open, onSheet, asks = [], moving }: CornerProps) {
       <div className={styles.tools} style={{ top: at.tools[1], right: width - at.tools[2] }} data-place="tools">
         {wide ? (
           <>
-            {open && (count > 0 ? <FullEnvelope count={count} news={news} onClick={() => open('letters')} /> : <IconButton icon="kind:approach" label={POST} onClick={() => open('letters')} />)}
+            {open && <Post count={count} news={news} onClick={() => open('letters')} />}
             {open && <IconButton icon="help" label="How to play" onClick={() => open('help')} />}
             <MuteButton />
             <SettingsButton onOpen={() => setShown('settings')} />
@@ -94,10 +94,10 @@ export function Corner({ open, onSheet, asks = [], moving }: CornerProps) {
 
 const Count = ({ of }: { of: number }) => of > 0 && <b className={styles.count} aria-hidden="true">{of}</b>
 
-/** The envelope with something in it that nobody has read: of paper, and not only its outline, with how many there are. */
-const FullEnvelope = ({ count, news, onClick }: { count: number; news: string; onClick: () => void }) => (
-  <button type="button" aria-label={`${POST}. ${news}`} title={POST} onClick={() => { audio.play('ui-click'); onClick() }}>
-    <svg className={styles.envelope} viewBox="0 0 32 22" aria-hidden="true"><path d="M0 0H32V22H0Z" /><path d="M1 1.5 16 13 31 1.5" /></svg>
+/** The envelope. With something in it that nobody has read it is of paper, and not only an outline, and says how many there are. It is one button all along, which has the keyboard back once the post is closed. */
+const Post = ({ count, news, onClick }: { count: number; news: string; onClick: () => void }) => (
+  <button type="button" aria-label={count > 0 ? `${POST}. ${news}` : POST} title={POST} onClick={() => { audio.play('ui-click'); onClick() }}>
+    {count > 0 ? <svg className={styles.envelope} viewBox="0 0 32 22" aria-hidden="true"><path d="M0 0H32V22H0Z" /><path d="M1 1.5 16 13 31 1.5" /></svg> : <Icon name="kind:approach" size={22} weight={7} />}
     <Count of={count} />
   </button>
 )

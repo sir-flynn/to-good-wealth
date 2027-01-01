@@ -88,6 +88,11 @@
   stroke: none;
 }
 
+/* What the count would lie on stands aside for it. */
+.all:has(> .count) svg {
+  translate: -6px 6px;
+}
+
 .count {
   position: absolute;
   top: 3px;
@@ -102,7 +107,9 @@
 }
 
 .new {
+  flex: none;
   margin-left: 8px;
+  white-space: nowrap;
   padding: 1px 6px;
   background: var(--lamplight);
   color: var(--ink);
