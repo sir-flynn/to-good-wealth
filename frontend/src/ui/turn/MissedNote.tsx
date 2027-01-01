@@ -1,4 +1,3 @@
-import { useContext } from 'react'
 import { audio } from '../../audio'
 import type { GameState, Player } from '../../net/protocol'
 import { useGame } from '../../net/store'
@@ -6,7 +5,6 @@ import text from '../common/text.module.css'
 import { missedNews } from '../logic/away'
 import styles from './MissedNote.module.css'
 import { missedKey, useSettled } from './settled'
-import { InReel } from './InReel'
 
 /** What to say to a player who dropped out or sat still and is back, and how to put it away. Nothing once they have read it or next roll. */
 export function useMissed(state: GameState, { missed, still }: Player): { words: string; read: () => void } | null {
@@ -18,9 +16,8 @@ export function useMissed(state: GameState, { missed, still }: Player): { words:
 
 /** Beside whatever a moment is about. Before a roll on the table `First` deals it. */
 export function MissedNote({ state, me }: { state: GameState; me: Player }) {
-  const inReel = useContext(InReel) !== null
   const missed = useMissed(state, me)
-  if (!missed || (!inReel && state.phase === 'roll' && state.turnId === me.id)) return null
+  if (!missed || (state.phase === 'roll' && state.turnId === me.id)) return null
   return (
     <div>
       <p className={styles.top}>

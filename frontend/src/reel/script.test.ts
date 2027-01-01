@@ -67,7 +67,7 @@ it('gives the viewer something to press while a card is out, and an answer to ev
   const asks = ALL.filter(({ ask }) => ask)
   expect(asks.length).toBeGreaterThanOrEqual(2)
   for (const { table, ask } of asks) {
-    expect(table).toBe(true)
+    expect(table).toBe('move')
     expect(ask!.answers).toHaveProperty([ask!.idle])
   }
 })

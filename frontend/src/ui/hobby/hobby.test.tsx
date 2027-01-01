@@ -6,8 +6,7 @@ import { balanceSheet, incomeLines, spendingLines } from '../logic/balanceSheet'
 import { isCrowded, openDecisions } from '../logic/decisions'
 import { flights, giveUpValue, hobbyLine } from '../logic/hobby'
 import { card, player, state } from '../logic/testState'
-import { ActionPanel } from '../turn/ActionPanel'
-import { RollStage, WithDice } from '../turn/RollStage'
+import { TheMove } from '../turn/testMove'
 import { HobbyColumn } from './HobbyColumn'
 import { Cards } from '../table/stages/dealt'
 
@@ -22,7 +21,7 @@ const idle = { act: () => {}, busy: false }
 const asked: HobbyCard = { answers: ['Join, and borrow the kit', 'Join, and buy it all now', 'Not for me'], costs: [165, 1015, 0], id: 'flying', join: 165, monthly: 600, all: 3165, kit: 850, gives: 'Wings.' }
 const flying = { id: 'flying', name: 'Flying lessons', monthly: 600, spent: 765, paydays: 1, gives: 'Wings.' }
 const bea = player({ id: 'bea', name: 'Bea' })
-const panel = (it: Card, me: Player, patch: Partial<GameState> = {}) => words(<ActionPanel state={state([me, bea], { card: it, ...patch })} me={me} moving={false} />)
+const panel = (it: Card, me: Player, patch: Partial<GameState> = {}) => words(<TheMove state={state([me, bea], { card: it, ...patch })} me={me} />)
 
 describe('being asked along', () => {
   const it_ = card({ kind: 'hobby', title: 'Flying lessons', body: 'A trial flight.', hobby: asked })
@@ -75,7 +74,7 @@ describe('having one', () => {
   })
   it('tells its story at the start of the next turn', () => {
     const me = player({ hobby: flying, hobbyNews: 'You held it level.' })
-    expect(words(<RollStage state={state([me], { phase: 'roll' })} me={me} {...idle} />)).toContain('You held it level.')
+    expect(words(<TheMove state={state([me], { phase: 'roll' })} me={me} />)).toContain('You held it level.')
   })
 })
 
@@ -83,7 +82,7 @@ describe('wings', () => {
   const learnt = [{ kind: 'wings' as const, text: 'Wings.' }]
   const outer = [{ kind: 'visit' as const, label: 'Como', price: 9000 }, { kind: 'payday' as const, label: 'Payday' }, { kind: 'visit' as const, label: 'Rome', price: 4000 }]
   it('are offered beside the dice, once out of The Grind', () => {
-    const page = (me: Player) => words(<WithDice value><RollStage state={state([me], { phase: 'roll', outer })} me={me} {...idle} /></WithDice>)
+    const page = (me: Player) => words(<TheMove state={state([me], { phase: 'roll', outer })} me={me} />)
     expect(page(player({ ring: 'outer', learnt }))).toContain('Fly somewhere')
     expect(page(player({ learnt }))).not.toContain('Fly somewhere')
   })

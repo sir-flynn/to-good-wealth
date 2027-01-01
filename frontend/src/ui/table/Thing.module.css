@@ -18,6 +18,10 @@
   cursor: pointer;
 }
 
+.seen {
+  cursor: inherit;
+}
+
 .face {
   container-type: inline-size;
   flex: none; /* so that a slip rises above it */

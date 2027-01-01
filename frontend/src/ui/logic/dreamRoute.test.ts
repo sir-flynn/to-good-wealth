@@ -1,6 +1,5 @@
 import { expect, it } from 'vitest'
 import { dreamAhead, dreamReady, dreamSpace, stampCount, stampWords } from './dreamRoute'
-import { barOf } from './progress'
 import { player, stamps, state } from './testState'
 
 const out = (count: number, cash = 7_000_000, pos = 0) => player({ ring: 'outer', stamps: stamps(count), cash, pos })
@@ -29,10 +28,4 @@ it('counts stamps against what the dream needs', () => {
   expect(stampCount(table, out(10))).toBe('10')
   expect(stampWords(table, out(10))).toBe('10 stamps, 8 needed')
   expect(stampCount(table, player({ stamps: stamps(5) }))).toBe('5')
-})
-
-it('turns the bar to the stamps once the money is there', () => {
-  expect(barOf(table, out(4, 3_500_000))).toEqual({ value: 0.5, label: '50% of dream' })
-  expect(barOf(table, out(6))).toEqual({ value: 0.75, label: 'Stamps' })
-  expect(barOf(table, out(8))).toBeNull()
 })

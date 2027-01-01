@@ -9,9 +9,9 @@ import { missedNews } from './logic/away'
 import { card, dream, player, stamps, state } from './logic/testState'
 import { DreamOpened } from './dream/DreamOpened'
 import { Headlines } from './money/Headlines'
-import { MoneyButton } from './money/MoneyButton'
 import { PricedAnswers } from './relying/PricedAnswers'
-import { EscapeNote } from './turn/EscapeNote'
+import { Dealt } from './turn/Dealt'
+import { Welcome } from './turn/Welcome'
 
 // Things that players of the first evenings did not know, and that the page now tells them.
 
@@ -59,7 +59,7 @@ it('promises that nobody rolls past a dream they can buy', () => {
   expect(note({}, 5)).toContain(STOPS)
   expect(note({ cash: dream.price, stamps: stamps(dream.stamps) })).not.toContain(STOPS)
   expect(note({ reserved: 700_000 })).not.toContain(STOPS) // it can be bought from anywhere
-  expect(words(<EscapeNote me={player({ ring: 'outer' })} />)).toContain(STOPS)
+  expect(words(<Welcome as={Dealt} me={player({ ring: 'outer' })} onRead={() => {}} onClose={() => {}} />)).toContain(STOPS)
 })
 
 it('makes buying and offering look alike, whatever somebody has done before', () => {
@@ -84,10 +84,9 @@ it('always says how far the dream is in The Good Life, and that it is bought the
   const at = (patch = {}) => {
     const me = player({ ring: 'outer', pos: 0, ...patch })
     const table = state([me], { phase: 'roll' })
-    return [<DreamOpened state={table} me={me} onClose={() => {}} />, <Headlines state={table} me={me} onShowDream={() => {}} />, <MoneyButton state={table} me={me} open={() => {}} />].map(words)
+    return [<DreamOpened state={table} me={me} onClose={() => {}} />, <Headlines state={table} me={me} onShowDream={() => {}} />].map(words)
   }
   for (const page of at()) expect(page).toMatch(/4 spaces ahead/i)
-  for (const page of at().slice(0, 2)) expect(page).toContain('You buy it there.')
-  for (const page of at({ reserved: 700_000 }).slice(0, 2)) expect(page).toContain('You have reserved it')
-  for (const page of [at({ ring: 'inner' })[2], at({ dreamTurn: 3 })[2]]) expect(page).not.toContain('spaces ahead')
+  for (const page of at()) expect(page).toContain('You buy it there.')
+  for (const page of at({ reserved: 700_000 })) expect(page).toContain('You have reserved it')
 })

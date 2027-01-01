@@ -1,31 +1,34 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from 'zustand'
 import { useBoard, view } from '../scene/store'
 import { useSettings } from '../settings/store'
-import { useLayout } from '../ui/useLayout'
+import { Cards } from '../ui/table/stages/dealt'
+import { tableForm } from '../ui/table/places'
 import { borrowBoard } from './board'
 import { Controls } from './Controls'
 import { closeReel } from './door'
 import { Ending } from './Ending'
-import { endingInsets, reelInsets } from './insets'
+import { endingInsets, type Lies, reelInsets, useFrame } from './frame'
+import { momentOf, YOU } from './moments'
 import { createProjector, type Projector } from './projector'
 import styles from './Reel.module.css'
-import { SCENES } from './script'
-import { Cards } from '../ui/table/stages/dealt'
+import { type Beat, SCENES } from './script'
 import { Segments } from './Segments'
 import { shotFor } from './shots'
-import { Table } from './Table'
+import { Scene } from './Scene'
 import { useClock } from './useClock'
 import { useGestures } from './useGestures'
 import { useKeys } from './useKeys'
 import { useTitle } from './useTitle'
-import { useWindowSize } from './useWindowSize'
 
 const DREAM = 'alpine-winter'
 const MAKE_ROOM_SECONDS = 1.2 // for the last panel, which comes in at once
 
-/** Keeps the last word off a line of its own, and a last sentence of a few words whole. */
-const together = (words: string) => words.replace(/(?<=\. ).{1,14}$|\S+ \S+$/, (end) => end.replaceAll(' ', '\u00a0'))
+/** What a beat has on the table once the dice and the piece have come to rest. */
+function liesIn({ show, table }: Beat): Lies | null {
+  const { phase, players } = momentOf(show)
+  return table ? { ring: players.find(({ id }) => id === YOU)!.ring, dealt: table === 'move' && phase !== 'roll' } : null
+}
 
 /** Lends the script the real board for as long as the reel is on. */
 function useProjector(): Projector {
@@ -49,12 +52,12 @@ export function Reel() {
   const projector = useProjector()
   const { scene, beat, count, landed, progress, pressing, over } = useStore(projector.store)
   const still = useSettings((s) => s.reducedMotion)
-  const covered = useBoard((s) => s.covered)
   const jumps = useBoard((s) => s.jumps)
-  const layout = useLayout()
-  const { width, height } = useWindowSize()
+  const frame = useFrame()
+  const form = tableForm(frame.inner.width, frame.inner.height)
   const [paused, setPaused] = useState(false)
   const [held, setHeld] = useState(false)
+  const [cardsHere, setCardsHere] = useState(false)
   const root = useRef<HTMLElement>(null)
   const again = () => {
     setPaused(false)
@@ -66,51 +69,43 @@ export function Reel() {
   const onTable = useGestures({ ...turning, onTap: projector.hurry })
 
   useTitle('How it works | To Good Wealth')
-  useClock(projector.tick, paused || held)
+  const lies = useMemo(() => (over ? null : liesIn(beat)), [beat, over])
+  useClock(projector.tick, paused || held || (!cardsHere && landed && Boolean(lies?.dealt))) // on a slow line a card is waited for, and not talked about before it is there
   useKeys({ next: projector.next, back: projector.back, pause: toggle, close: closeReel })
   useEffect(() => root.current?.focus({ preventScroll: true }), [])
-  useEffect(() => { void Cards.fetch() }, []) // long before the first of them is out
+  useEffect(() => { void Cards.fetch().then(() => setCardsHere(true)) }, []) // long before the first of them is out
 
-  const table = Boolean(beat.table) && !over
   const dark = beat.cut === 'later' // the camera is already there when the light comes back
   const place = landed ? beat.shot : (beat.via ?? beat.shot)
   useLayoutEffect(() => {
-    const insets = over ? endingInsets(layout, width, covered) : reelInsets(layout, width, height, table)
-    useBoard.setState({ shot: { ...shotFor(place, { width, height, insets }), ...(dark && { seconds: 0 }), ...(over && { seconds: MAKE_ROOM_SECONDS }) } })
-  }, [dark, place, table, over, covered, layout, width, height])
+    const insets = over ? endingInsets(frame) : reelInsets(frame, lies)
+    useBoard.setState({ shot: { ...shotFor(place, { width: frame.width, height: frame.height, insets }), ...(dark && { seconds: 0 }), ...(over && { seconds: MAKE_ROOM_SECONDS }) } })
+  }, [dark, place, lies, over, frame])
 
-  const said = landed ? beat.words : (beat.meanwhile ?? beat.words)
   const atDream = place === 'castle'
   useEffect(() => { view(atDream ? DREAM : null) }, [atDream, count, landed])
 
   return (
-    <main ref={root} className={styles.reel} tabIndex={-1} aria-label="How it works" data-layout={layout}>
+    <section ref={root} className={styles.reel} tabIndex={-1} aria-label="How it works" data-form={form}>
       {dark && !still && <div key={`dip ${count}`} className={styles.dip} />}
       <div className={styles.surface} {...(!over && gestures)} />
-      {!over && <p className={styles.words} aria-live="polite"><span key={said}>{together(said)}</span></p>}
       {!over && (
-        <Table
+        <Scene
           key={`table ${jumps}`}
-          out={table}
+          beat={beat}
+          said={landed ? beat.words : (beat.meanwhile ?? beat.words)}
           live={landed && beat.ask ? (beat.presses ? 'first' : 'all') : undefined}
           pressing={pressing}
-          nudge={beat.nudge}
           gestures={onTable}
           onTouch={projector.linger}
         />
       )}
-      <div className={styles.top} data-over={over}>
-        <Segments total={SCENES.length} scene={scene} progress={progress} />
-        <Controls paused={paused} playing={!over && !still} onPause={toggle} onClose={() => closeReel()} />
-      </div>
-      {!over && (
-        <div className={still ? styles.pace : styles.quiet}>
-          <button type="button" className="button" onClick={projector.back}>Back</button>
-          <button type="button" className="button" onClick={projector.next}>Next</button>
-        </div>
-      )}
-      {scene === 0 && !still && <p className={styles.hint} aria-hidden="true">{layout === 'laptop' ? 'Click to skip ahead. Hold to pause.' : 'Tap to skip ahead. Hold to pause.'}</p>}
       {over && <Ending onAgain={again} />}
-    </main>
+      <div className={styles.top}>
+        <Segments total={SCENES.length} scene={scene} progress={progress} />
+        <Controls paused={paused} playing={!still} over={over} onPause={toggle} onBack={projector.back} onNext={projector.next} onClose={() => closeReel()} />
+      </div>
+      {scene === 0 && !still && <p className={styles.hint} aria-hidden="true">{form === 'laptop' ? 'Click to skip ahead. Hold to pause.' : 'Tap to skip ahead. Hold to pause.'}</p>}
+    </section>
   )
 }

@@ -13,16 +13,16 @@ for (const ref of refs) for (const file of git('ls-tree', '-r', '--name-only', r
 export const OWNERS = {
   0: ['src/ui/tokens.css', 'src/ui/OpenedPanel.tsx', 'src/ui/panels.ts', 'src/ui/useLayout.ts', 'src/ui/plainly.test.tsx', 'src/ui/render.test.tsx', 'src/ui/common/**', 'src/ui/logic/**', 'src/ui/Logo.tsx', 'src/ui/logoPaths.ts', 'src/ui/homes.test.tsx',
     'src/ui/table/{Table,Thing,Slip,PaperCard,Opened,SheetTabs,Pages,Answers,Figures,Bars,Rows,Strip,BoardOutline}.*', 'src/ui/table/{places,public,usePlaces,useWindow,besidePicture}.ts', 'src/ui/table/{places.test.ts,private.test.tsx}',
-    'src/ui/table/{room,film}.css', 'src/ui/table/giveWay.ts', 'src/ui/table/Alike.*', 'src/ui/table/stages/{index.ts,props.ts,cards.tsx,dealt.tsx,dealt.test.tsx,testCard.tsx}', 'src/ui/table/forms/index.ts', 'src/ui/table/sheets/props.ts', 'src/ui/table/faces/{index,props}.ts', 'src/ui/table/emblems/{Emblem.tsx,group.ts,names.ts,emblems.test.ts}',
+    'src/ui/table/room.css', 'src/ui/table/giveWay.ts', 'src/ui/table/Alike.*', 'src/ui/table/stages/{index.ts,props.ts,cards.tsx,dealt.tsx,dealt.test.tsx,testCard.tsx}', 'src/ui/table/forms/index.ts', 'src/ui/table/sheets/props.ts', 'src/ui/table/faces/{index,props}.ts', 'src/ui/table/emblems/{Emblem.tsx,group.ts,names.ts,emblems.test.ts}',
     'src/scene/camera/insets/{index,insets.test}.ts', 'tools/budget*.mjs', 'tools/{table,names,roles.test}.mjs', 'tools/table/*', 'tools/table/moments/base.tsx', 'src/settings/Switch.tsx'],
 
-  A: ['src/ui/table/{Seat,DiceBlock,Seats,Layout,MoveCard,Throw,Corner,Brand,Edge,Headlines,Cover}.*', 'src/ui/table/{aside,lay,plainNews,useStill,useLate}.ts', 'src/ui/table/aside.test.ts', 'src/ui/table/{layout,nothingLost,mounted}.test.tsx', 'src/ui/turn/{useMove.ts,MoveParts.tsx,RollButtons.tsx}', 'src/scene/camera/insets/table.ts', 'src/ui/Hud.*', 'src/ui/turn/{ActionPanel.*,Stage.*,movePanel.ts,Dice.*,useCrowded*,useShown.ts,useKeepPlace*,useAction.ts,useMoving.ts,useHere.ts,CallContext.ts,useCallTitle.ts}', 'src/ui/layouts/**', 'src/ui/hobby/FlyButton.*', 'src/ui/race/SecondTurn.tsx',
-    'src/ui/money/{MoneyButton,DreamReady}.*', 'src/ui/investor/useUnread.ts', 'src/ui/passport/PassportButton.*', 'src/ui/race/raceWords.ts', 'src/ui/letter/EnvelopeMark.*', 'src/ui/opening/{useOpening,useLooksRound,Opening}.ts',
-    'src/scene/useCover.ts', 'src/scene/store*.ts', 'src/scene/camera/framing*.ts', 'src/scene/town/clearest.ts', 'src/settings/{MuteButton,SettingsButton,NowPlaying}.*', 'tools/{player,botGame,smoke,phoneGame,touch}.mjs'],
+  A: ['src/ui/table/{Seat,DiceBlock,Seats,Layout,MoveCard,Throw,Corner,Brand,Edge,Headlines,Cover}.*', 'src/ui/table/{aside,lay,plainNews,useStill,useLate}.ts', 'src/ui/table/aside.test.ts', 'src/ui/table/{layout,nothingLost,mounted}.test.tsx', 'src/ui/turn/{useMove.ts,MoveParts.tsx,testMove.tsx,caseFirst.ts}', 'src/scene/camera/insets/table.ts', 'src/ui/Hud.*', 'src/ui/turn/{ActionPanel.module.css,movePanel.ts,Dice.*,useCrowded*,useShown.ts,useKeepPlace*,useAction.ts,useMoving.ts,useHere.ts,CallContext.ts,useCallTitle.ts}', 'src/ui/hobby/FlyButton.*', 'src/ui/race/SecondTurn.tsx',
+    'src/ui/money/DreamReady.*', 'src/ui/investor/useUnread.ts', 'src/ui/race/raceWords.ts', 'src/ui/letter/EnvelopeMark.*', 'src/ui/opening/{useOpening,useLooksRound,Opening}.ts',
+    'src/scene/store*.ts', 'src/scene/camera/framing*.ts', 'src/scene/town/clearest.ts', 'src/settings/{MuteButton,SettingsButton,NowPlaying}.*', 'tools/{player,botGame,smoke,phoneGame,touch}.mjs'],
 
   B: ['src/ui/table/sheets/{statement,borrowing,owned}.tsx', 'src/ui/money/**', 'src/ui/pension/**', 'src/ui/insurance/{CoverPolicies,CoverPast,CoverQuote,Insurance}.*', 'src/ui/rates/{InterestRates,RateTable,BankRate,FixedDeal}.*', 'src/ui/remortgage/**', 'src/ui/works/**', 'src/ui/afford/LoanTerms.tsx', 'src/ui/romance/PartnerDetail.tsx', 'src/ui/rows/RowMoney.tsx', 'src/ui/tax/{TaxToCome,GainsFacts,AbroadColumn,HiddenColumn}.*', 'src/ui/vat/Turnover.*', 'src/ui/hobby/HobbyColumn.tsx'],
 
-  C: ['src/ui/table/sheets/{dream,passport}.tsx', 'src/ui/passport/**', 'src/ui/dream/**', 'src/ui/residency/HotelNews.tsx', 'src/ui/money/{DreamButton,DreamWay}.*'],
+  C: ['src/ui/table/sheets/{dream,passport}.tsx', 'src/ui/passport/**', 'src/ui/dream/**', 'src/ui/money/{DreamButton,DreamWay}.*'],
 
   D: ['src/ui/table/sheets/investor.tsx', 'src/ui/investor/**', 'src/ui/common/QuantityStepper.*'],
 
@@ -32,14 +32,14 @@ export const OWNERS = {
 
   G: ['src/scene/camera/insets/over.ts', 'src/ui/over/**', 'src/ui/closing/EncoreBar.*'],
 
-  H: ['src/ui/table/stages/roll.tsx', 'src/ui/table/faces/{dream,book,keys,passport,shares,plate,Sum}.tsx', 'src/ui/table/faces/{Faces.module.css,sum.test.ts}', 'src/ui/logic/slips/*.{ts,tsx}', 'src/ui/turn/{RollStage,Decisions,Decision,TurnNews,useTurnNews,EscapeNote,PassedNote,MissedNote,BeforeRoll,First,Read,LetterSlip,Welcome,WhatIsNew,Dealt,InReel,useTell,emblems}.*', 'src/ui/turn/{settled.ts,useOncePerGame*,loanHint.test.tsx,turnNews.test.tsx,beforeRoll.test.tsx}', 'src/ui/*/*Decision.tsx', 'src/ui/guide/**', 'src/ui/honours/HonourNews.*', 'src/ui/court/{CourtNews.tsx,useVerdictNews.ts}', 'src/ui/fame/FameNews*', 'src/ui/gifts/GiftChoice.tsx', 'src/ui/court/{GroundsChoice,SuitChoice}.tsx', 'src/ui/residency/StayChoice.tsx',
-    'src/ui/insurance/CoverNote.tsx', 'src/ui/rows/{RowNews.tsx,useRowNews.ts}', 'src/ui/affairs/CarNote.tsx', 'src/ui/hobby/{HobbyNote,hobby.test}.tsx', 'src/ui/tax/{TaxLine,HiddenLine,MinistryNews,DaysNote}.tsx', 'src/ui/vat/{TurnoverLine,VATNews}.tsx', 'src/ui/romance/PartnerNews.tsx', 'src/ui/landmarks/BuildLine.tsx', 'src/ui/investor/{InvestorNews,EndingNews}.tsx', 'src/ui/afford/BorrowLink.tsx', 'src/ui/world/{WorldNews.tsx,useWorldNews.ts}'],
+  H: ['src/ui/table/stages/roll.tsx', 'src/ui/table/faces/{dream,book,keys,passport,shares,plate,Sum}.tsx', 'src/ui/table/faces/{Faces.module.css,sum.test.ts}', 'src/ui/logic/slips/*.{ts,tsx}', 'src/ui/turn/{Decisions,Decision,PassedNote,MissedNote,BeforeRoll,First,Read,LetterSlip,Welcome,WhatIsNew,Dealt,useTell,emblems}.*', 'src/ui/turn/{settled.ts,useOncePerGame*,loanHint.test.tsx,turnNews.test.tsx,beforeRoll.test.tsx}', 'src/ui/*/*Decision.tsx', 'src/ui/guide/**', 'src/ui/honours/HonourNews.*', 'src/ui/court/useVerdictNews.ts', 'src/ui/fame/FameNews*', 'src/ui/gifts/GiftChoice.tsx', 'src/ui/court/{GroundsChoice,SuitChoice}.tsx', 'src/ui/residency/StayChoice.tsx',
+    'src/ui/insurance/CoverNote.tsx', 'src/ui/rows/useRowNews.ts', 'src/ui/hobby/hobby.test.tsx', 'src/ui/tax/DaysNote.tsx', 'src/ui/landmarks/BuildLine.tsx', 'src/ui/investor/EndingNews.tsx', 'src/ui/afford/BorrowLink.tsx', 'src/ui/world/useWorldNews.ts'],
 
   I: ['src/ui/table/stages/choose.tsx', 'src/ui/table/forms/{property,shares,sale}.tsx', 'src/ui/table/emblems/{companies,homes}.tsx', 'src/ui/turn/ChooseStage.*', 'src/ui/card/**', 'src/ui/haggling/**', 'src/ui/afford/**', 'src/ui/quarters/{QuarterChoice,WhereItStands}.tsx', 'src/ui/vat/TradeFacts.tsx'],
 
   J: ['src/ui/table/forms/{stranger,story,craze,casino,meeting,last,caller}.tsx', 'src/ui/table/emblems/people.tsx', 'src/ui/approach/**', 'src/ui/affairs/**', 'src/ui/craze/**', 'src/ui/fame/{Answers,OutcomeNote}.tsx', 'src/ui/relying/**', 'src/ui/rows/{RowAnswers,RowNote,Pennant,rows.test}.*', 'src/ui/rows/pennants.ts', 'src/ui/romance/**', 'src/ui/hobby/**', 'src/ui/court/**'],
 
-  K: ['src/ui/table/stages/opening.tsx', 'src/ui/table/forms/{bill,letter,payday,report}.tsx', 'src/ui/table/papers/**', 'src/ui/table/emblems/papers.tsx', 'src/ui/card/{HardshipNote,CompanyFacts,MonthlyLine}.*', 'src/ui/letter/**', 'src/ui/honours/OfferLetter.*', 'src/ui/tax/**', 'src/ui/vat/**', 'src/ui/sleeping/**', 'src/ui/opening/**', 'src/ui/works/ArrivalSummary.*'],
+  K: ['src/ui/table/stages/opening.tsx', 'src/ui/table/forms/{bill,letter,payday,report}.tsx', 'src/ui/table/papers/**', 'src/ui/table/emblems/papers.tsx', 'src/ui/card/{HardshipNote,CompanyFacts,MonthlyLine}.*', 'src/ui/letter/**', 'src/ui/honours/OfferLetter.*', 'src/ui/tax/**', 'src/ui/vat/**', 'src/ui/sleeping/**', 'src/ui/opening/**'],
 
   L: ['src/ui/table/forms/{dream,stay,outing,giving,backing}.tsx', 'src/ui/table/emblems/places.tsx', 'src/ui/card/{Dream*,WhoseDream,Whose}.tsx', 'src/ui/card/YesOrNo.*', 'src/ui/card/{useDreamInView,useTight}.ts', 'src/ui/residency/**', 'src/ui/closing/**', 'src/ui/craze/{LegacyNews.tsx,useLegacyNews.ts,SavedNote.tsx}', 'src/ui/race/LastBuys.*', 'src/ui/landmarks/Thanks.tsx'],
 
@@ -51,8 +51,8 @@ export const OWNERS = {
 }
 /** Changed by one piece in an earlier wave, before its owner has it. Nobody else may. */
 export const EARLIER = {
-  0: ['src/ui/common/**', 'src/ui/turn/ActionPanel.tsx', 'src/ui/money/Statement.tsx', 'src/scene/store.ts', 'src/scene/celebrations/Celebrations.tsx', 'src/scene/board/CrazeLabel.tsx', 'src/scene/town/clearest.ts'],
-  A: ['src/ui/turn/RollStage.tsx', 'src/ui/common/BayButton.tsx', 'src/ui/table/stages/{roll,moving}.tsx', 'src/ui/table/faces/**'],
+  0: ['src/ui/common/**', 'src/ui/money/Statement.tsx', 'src/scene/store.ts', 'src/scene/celebrations/Celebrations.tsx', 'src/scene/board/CrazeLabel.tsx', 'src/scene/town/clearest.ts'],
+  A: ['src/ui/common/BayButton.tsx', 'src/ui/table/stages/{roll,moving}.tsx', 'src/ui/table/faces/**'],
 }
 /** What every piece may add to, in lines of its own: the tabs that have moved, the names that the tools look for, and who sees what of a player. */
 const SHARED = ['src/ui/logic/sheetTabs.ts', 'tools/names.mjs', 'src/ui/table/private.test.tsx']

@@ -1,7 +1,7 @@
 import type { StageProps } from './stages/props'
 import { caseToAnswer } from '../logic/decisions'
 import { diceChoices } from '../logic/dice'
-import { CASE_FIRST } from '../turn/RollButtons'
+import { CASE_FIRST } from '../turn/caseFirst'
 import { liesFlat } from './aside'
 import { DiceBlock } from './DiceBlock'
 import { usePlaces } from './usePlaces'

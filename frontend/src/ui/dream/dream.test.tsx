@@ -10,7 +10,8 @@ import { gift } from '../logic/testLife'
 import { card, dream, player, state } from '../logic/testState'
 import { SendGift } from '../gifts/SendGift'
 import { ChosenDream } from '../../lobby/dreams/ChosenDream'
-import { ActionPanel } from '../turn/ActionPanel'
+import { DreamLifeNews } from './DreamLifeNews'
+import { TheMove } from '../turn/testMove'
 import { DreamOpened } from './DreamOpened'
 import { Cards } from '../table/stages/dealt'
 
@@ -28,7 +29,7 @@ const buttonFor = (html: string, label: string) => [...html.matchAll(/<button([^
 const star = { ...dream, day: 'You wake to gulls.', brings: 'Twice, somebody offers a fifth more.' }
 const life = (patch: Partial<DreamLife> = {}): DreamLife => ({ paydays: 2, did: [], soon: [], ...patch })
 const owner = (patch: Partial<Player> = {}) => player({ ring: 'outer', cash: 900_000, dreamTurn: 1, dreamLife: life(), ...patch })
-const panel = (me: Player, patch: Parameters<typeof state>[1] = {}, others: Player[] = []) => markup(<ActionPanel state={state([me, ...others], { dreams: [star], turnNo: 5, ...patch })} me={me} moving={false} />)
+const panel = (me: Player, patch: Parameters<typeof state>[1] = {}, others: Player[] = []) => markup(<TheMove state={state([me, ...others], { dreams: [star], turnNo: 5, ...patch })} me={me} />)
 
 describe('choosing a dream', () => {
   it('shows a day of the life, and then what it brings', () => {
@@ -56,9 +57,12 @@ describe('when it does something', () => {
   const news = owner({ dreamLife: life({ news: 'A film crew has borrowed the sunset.' }) })
   it('says so at the start of a turn, with a way to go and look', () => {
     const page = panel(news, { phase: 'roll' })
-    expect(words(page)).toContain('A film crew has borrowed the sunset. Go and look')
-    expect(buttonFor(page, 'Go and look')?.[1]).not.toContain('aria-pressed') // its words change instead
-    expect(words(panel(owner(), { phase: 'roll' }))).not.toContain('Go and look')
+    expect(words(page)).toContain('A film crew has borrowed the sunset.')
+    expect(words(page)).toContain('Read the news')
+    const read = markup(<DreamLifeNews me={news} />) // in the card that is dealt then
+    expect(words(read)).toContain('A film crew has borrowed the sunset. Go and look')
+    expect(buttonFor(read, 'Go and look')?.[1]).not.toContain('aria-pressed') // its words change instead
+    expect(words(panel(owner(), { phase: 'roll' }))).not.toContain('Read the news')
   })
   it('counts as news that takes some reading', () => {
     expect(isCrowded(state([news], { phase: 'roll' }), news)).toBe(true)

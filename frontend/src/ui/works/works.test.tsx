@@ -3,7 +3,8 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 import type { GameState, Holding, Player, Way } from '../../net/protocol'
 import { holding, player, state } from '../logic/testState'
 import { Accounts } from '../money/Accounts'
-import { ActionPanel } from '../turn/ActionPanel'
+import { Welcome } from '../turn/First'
+import { TheMove } from '../turn/testMove'
 import { HoldingSheet } from './HoldingSheet'
 import { Cards } from '../table/stages/dealt'
 
@@ -12,7 +13,7 @@ vi.hoisted(() => {
   globalThis.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
 })
 
-beforeAll(Cards.fetch) // which a game does as it opens
+beforeAll(async () => { await Promise.all([Cards.fetch(), Welcome.fetch()]) }) // which a game does as it opens
 
 const proper: Way = { cost: 31_200, adds: 7800, risk: 20 }
 const cheap: Way = { cost: 18_200, adds: 7800, risk: 50, harms: { playerId: 'bea', holdingId: 'x', what: "Bea's hotel next door loses bookings." } }
@@ -85,13 +86,13 @@ describe('the sheet for one thing', () => {
 
 describe('arriving in The Good Life', () => {
   const carried = { paid: 26_000, cleared: 400, loans: ['Car finance'] }
-  const panel = (me: Player) => words(renderToStaticMarkup(<ActionPanel state={state([me], { phase: 'roll', turnNo: 7 })} me={me} moving={false} />))
-  it('sums up what came too, and leads to it', () => {
+  const panel = (me: Player) => words(renderToStaticMarkup(<TheMove state={state([me], { phase: 'roll', turnNo: 7 })} me={me} />))
+  it('sums up what came too', () => {
     const page = panel(owner({ escapedTurn: 7, carried }))
-    expect(page).toMatch(/1 property £26,000 Each payday £26,000 See what you own The first, £26,000, has paid off the £400 you owed \(Car finance\)\./)
-    expect(page).not.toContain('Every payday now pays you')
+    expect(page).toMatch(/The first, £26,000, has paid off the £400 you owed \(Car finance\)\..*1 property £26,000 Each payday.*£26,000/)
+    expect(page).not.toContain('Your old loans and monthly expenses are gone')
   })
   it('is over by the next turn', () => {
-    expect(panel(owner({ escapedTurn: 3 }))).not.toContain('See what you own')
+    expect(panel(owner({ escapedTurn: 3 }))).not.toContain('Welcome to The Good Life')
   })
 })

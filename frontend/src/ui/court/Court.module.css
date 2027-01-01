@@ -49,18 +49,3 @@
   border-top: 1px solid var(--line);
 }
 
-.news {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 8px 12px 10px;
-  border-left: 4px solid var(--lamplight);
-  background: var(--plum);
-}
-
-.news > button {
-  align-self: flex-start;
-  min-height: 44px;
-  margin-top: 4px;
-  padding: 4px 12px;
-}

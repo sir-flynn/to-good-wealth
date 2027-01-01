@@ -38,7 +38,7 @@ export function useGestures({ onNext, onBack, onHold, onTap }: Handlers) {
 
   return {
     onPointerDown(event: PointerEvent<HTMLElement>) {
-      if (event.button !== 0 || !event.isPrimary || event.target !== event.currentTarget) return
+      if (event.button !== 0 || !event.isPrimary || (event.target as Element).closest(event.currentTarget.dataset.live ? 'button, section' : 'button')) return
       event.currentTarget.setPointerCapture(event.pointerId)
       clearTimeout(touch.current.timer)
       const timer = window.setTimeout(() => {

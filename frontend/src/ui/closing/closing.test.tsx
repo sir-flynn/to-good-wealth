@@ -6,7 +6,8 @@ import { announcement } from '../logic/announcement'
 import { callFor } from '../logic/call'
 import { mayCallTime } from '../logic/calling'
 import { card, player, race, score, state } from '../logic/testState'
-import { ActionPanel } from '../turn/ActionPanel'
+import { RaceDialog } from '../race/RaceDialog'
+import { TheMove } from '../turn/testMove'
 import { Cards } from '../table/stages/dealt'
 
 vi.hoisted(() => {
@@ -19,12 +20,13 @@ const words = (node: ReactNode) => renderToStaticMarkup(node).replace(/<[^>]+>/g
 const me = player()
 const bea = player({ id: 'bea', name: 'Bea', ring: 'outer' })
 const table = (patch: Partial<GameState> = {}, who: Player = me) => state([who, bea], { phase: 'roll', ...patch })
-const panel = (now: GameState, who = me) => words(<ActionPanel state={now} me={who} moving={false} />)
+const panel = (now: GameState, who = me) => words(<TheMove state={now} me={who} />)
 
 describe('calling time', () => {
   it('is there to ask for on a turn, but not again so soon, nor once the end is in sight', () => {
-    expect(panel(table())).toContain('Finish early')
-    expect(panel(table({ turnId: 'bea' }))).not.toContain('Finish early')
+    const flag = (now: GameState) => words(<RaceDialog state={{ ...now, race: race() }} me={me} onClose={() => {}} />) // behind it, as a calm turn has nothing by the dice
+    expect(flag(table())).toContain('Finish early')
+    expect(flag(table({ turnId: 'bea' }))).not.toContain('Finish early')
     expect(mayCallTime(table({ callIn: 3 }))).toBeNull()
     expect(mayCallTime(table({ closing: { left: 4 } }))).toBeNull()
     expect(mayCallTime(table({ encore: { rounds: 0 } }))).toBeNull()
@@ -44,7 +46,7 @@ describe('calling time', () => {
     const waiting = table({ call: { byId: 'me', yes: ['me'], waiting: ['bea'] } })
     expect(panel(waiting)).toContain('Shall we finish early? Waiting for Bea.')
     expect(panel(waiting)).not.toContain('Agree')
-    expect(renderToStaticMarkup(<ActionPanel state={waiting} me={me} moving={false} />).split('Calling time')[1].split('</div>')[0]).not.toContain('<button')
+    expect(renderToStaticMarkup(<TheMove state={waiting} me={me} />).split('Calling time')[1].split('</div>')[0]).not.toContain('<button')
   })
   it('says how many have agreed so far', () => {
     const cal = player({ id: 'cal', name: 'Cal' })

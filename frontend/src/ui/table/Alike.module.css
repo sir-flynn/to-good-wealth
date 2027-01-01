@@ -60,18 +60,3 @@
     min-height: 44px;
   }
 }
-
-/* In the film. */
-:global(:root:not(:has([data-form])) [data-paper] [data-part]):has(> .answers) {
-  position: sticky;
-  bottom: -6px;
-  padding-bottom: 6px;
-  background: var(--ground);
-}
-
-:global(:root:not(:has([data-form]))) .answers.answers :global(.button) {
-  min-width: 0;
-  min-height: 44px;
-  padding: 2px;
-  font-size: 15px;
-}

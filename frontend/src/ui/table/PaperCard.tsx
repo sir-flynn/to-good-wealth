@@ -1,7 +1,6 @@
 import { createContext, type ReactNode, useContext, useId, useLayoutEffect, useRef } from 'react'
 import { useMoreBelow } from '../common/useMoreBelow'
 import { type Brief, useBrief, useEmblem } from './giveWay'
-import './film.css'
 import './room.css'
 import styles from './PaperCard.module.css'
 import { usePlaces } from './usePlaces'

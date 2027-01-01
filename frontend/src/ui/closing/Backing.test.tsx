@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeAll, expect, it, vi } from 'vitest'
 import type { GameState, Mine, Player } from '../../net/protocol'
-import { ActionPanel } from '../turn/ActionPanel'
+import { TheMove } from '../turn/testMove'
 import { announcement } from '../logic/announcement'
 import { callFor } from '../logic/call'
 import { cardMoves } from '../logic/cardMoves'
@@ -68,7 +68,7 @@ it('says afterwards where it stands, to them alone, and who is still choosing', 
   const said = words(page({ ...has, quarter: 4 }, { waiting: ['bea'] }))
   expect(said).toContain('Your money stands behind the Old Town. Only you know.')
   expect(said).not.toContain('with your money')
-  const panel = words(<ActionPanel state={table({ waiting: ['bea'] })} me={me} moving={false} />)
+  const panel = words(<TheMove state={table({ waiting: ['bea'] })} me={me} />)
   expect(panel).toContain('Waiting for Bea')
   expect(panel).not.toContain('Bea\'s card')
 })

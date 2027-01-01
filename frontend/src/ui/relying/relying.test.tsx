@@ -5,7 +5,7 @@ import type { Card, Fame, GameState, Next, Outcome, Player, Relying } from '../.
 import { forTheBuyer } from '../logic/dreamNews'
 import { nextInLine, problemAhead } from '../logic/relying'
 import { card, player, state } from '../logic/testState'
-import { ActionPanel } from '../turn/ActionPanel'
+import { TheMove } from '../turn/testMove'
 import { CountingOnYou } from './CountingOnYou'
 import { Cards } from '../table/stages/dealt'
 
@@ -18,7 +18,7 @@ beforeAll(Cards.fetch) // which a game does as it opens
 
 const markup = (node: ReactNode) => renderToStaticMarkup(node).replace(/&#x27;/g, "'")
 const words = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').replace(/ ([,.])/g, '$1').trim()
-const panel = (now: GameState, me: Player) => markup(<ActionPanel state={now} me={me} moving={false} />)
+const panel = (now: GameState, me: Player) => markup(<TheMove state={now} me={me} />)
 const answer = (html: string, label: string) => [...html.matchAll(/<button([^>]*)>(.*?)<\/button>/g)].find(([, , inside]) => words(inside).startsWith(label))
 
 const fame: Fame = { reputation: 48, style: 'builder', name: 'The builder', about: '', why: '', since: 1, past: [{ turn: 1, title: '', change: 0, lesson: '' }] }

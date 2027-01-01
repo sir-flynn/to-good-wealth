@@ -4,7 +4,8 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 import type { Craze, CrazeCard, GameState, Legacy, Player } from '../../net/protocol'
 import { card, player, state } from '../logic/testState'
 import { WinScreen } from '../over/WinScreen'
-import { ActionPanel } from '../turn/ActionPanel'
+import { piecesOf } from '../logic/slips/homes'
+import { TheMove } from '../turn/testMove'
 import { Cards } from '../table/stages/dealt'
 
 // The layouts ask the browser about its window as soon as they load.
@@ -33,7 +34,7 @@ const face: CrazeCard = {
 }
 const asked = card({ kind: 'craze', title: 'You are everywhere', body: 'Somebody filmed it.', craze: face })
 const bea = player({ id: 'bea', name: 'Bea' })
-const panel = (me: Player, patch: Partial<GameState>, others = [bea]) => markup(<ActionPanel state={state([me, ...others], patch)} me={me} moving={false} />)
+const panel = (me: Player, patch: Partial<GameState>, others = [bea]) => markup(<TheMove state={state([me, ...others], patch)} me={me} />)
 
 describe('a turn of fame', () => {
   it('tells the story, then the clock, what it is worth and the rule, then every answer with its price', () => {
@@ -90,10 +91,11 @@ describe('a turn of fame', () => {
     const quiet = panel(me, { card: { ...asked, craze: { ...face, step: 4, how: '' } } })
     for (const page of [signed, quiet]) expect(page).not.toContain('How long it can last')
   })
-  it('is announced before the roll, in place of the usual aim', () => {
-    const page = words(panel(player({ craze: { ...craze, minutes: 60, left: 1 } }), { phase: 'roll' }))
+  it('is announced before the roll, where the usual aim does not stick out', () => {
+    const famous = player({ ring: 'outer', craze: { ...craze, minutes: 60, left: 1 } })
+    const page = words(panel(famous, { phase: 'roll' }))
     expect(page).toContain('You have an hour of fame, and one turn left to use it.')
-    expect(page).not.toContain('Roll to move.')
+    expect(piecesOf(state([famous], { phase: 'roll' }), famous, null).filter(({ quiet }) => !quiet).map(({ name }) => name)).toEqual(['famous'])
   })
 })
 
@@ -103,8 +105,8 @@ describe('the gift', () => {
   it('is told to the whole table, over whatever else is going on', () => {
     const page = words(panel(player(), { phase: 'roll', legacy }))
     for (const part of ['Bea has changed the rules', 'The Plain Bill belongs to everybody now.', 'On one side of paper. Bea could have sold it for £7,000.', 'Half is all anybody pays', '5 points go to Bea, for good', 'Carry on']) expect(page).toContain(part)
-    expect(page).not.toContain('Your turn')
-    expect(words(panel(player(), { phase: 'roll', legacy, turnNo: 9 }))).toContain('Your turn')
+    expect(page).not.toContain('Roll the die')
+    expect(words(panel(player(), { phase: 'roll', legacy, turnNo: 9 }))).toContain('Roll the die')
   })
   it('is lit up for whoever made it, with nothing left to look back at', () => {
     const outcome = { chosen: 2, before: 120 as const, minutes: 120 as const, doubled: false, text: 'You put down the pen.', why: '' }

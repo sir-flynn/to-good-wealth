@@ -8,7 +8,7 @@ import { builtNews, openedByOthers, openedWords } from '../logic/landmarkNews'
 import { nextPoints } from '../logic/race'
 import { landmarks } from '../logic/testEmpire'
 import { card, holding, player, race, score, state } from '../logic/testState'
-import { ActionPanel } from '../turn/ActionPanel'
+import { TheMove } from '../turn/testMove'
 import { HoldingSheet } from '../works/HoldingSheet'
 import { LandmarksDialog } from './LandmarksDialog'
 import { Cards } from '../table/stages/dealt'
@@ -61,7 +61,7 @@ it('sells one part in the last round, and not a second', () => {
 })
 
 it('offers a part before the roll to whoever has the money, and not to anybody else', () => {
-  const panel = (who: Player, patch: Partial<GameState> = {}) => words(<ActionPanel state={table({ turnNo: 9, ...patch }, who)} me={who} moving={false} />)
+  const panel = (who: Player, patch: Partial<GameState> = {}) => words(<TheMove state={table({ turnNo: 9, ...patch }, who)} me={who} />)
   expect(panel(me)).toContain('Build a part of a landmark, £1.4m 5 points for good. On offer: the Tram or the Workshop.')
   expect(panel({ ...me, cash: 1000 })).not.toContain('Build a part')
   expect(words(<LastBuys state={table({ turnNo: 9, closing: { left: 1 } }, me)} me={me} />)).toContain('The Workshop. Pay for a part for £1.4m. +5')

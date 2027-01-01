@@ -1,4 +1,3 @@
-import { hasDream } from '../../net/hasDream'
 import { priceNow } from '../../net/priceNow'
 import type { Dream, GameState, Player } from '../../net/protocol'
 
@@ -28,25 +27,3 @@ export const dreamGap = (player: Player, dream: Dream): DreamGap => ({
   cash: Math.max(0, priceNow(dream) - towardsDream(player)),
   stamps: Math.max(0, dream.stamps - player.stamps.length),
 })
-
-/** The bar beside a player's cash. Money alone does not buy a dream, so once it is all there the bar turns to the stamps, and
- * with both there is nothing left to show. */
-export function barOf(state: GameState, me: Player): Race | null {
-  const { value } = raceOf(state, me)
-  if (hasDream(me) && me.fame) return { value, label: `Reputation ${me.fame.reputation}` }
-  const dream = me.ring === 'outer' && dreamOf(state, me)
-  if (!dream || value < 1) return { value, label: `${Math.floor(value * 100)}% of ${dream ? 'dream' : 'expenses'}` }
-  const stamps = stampProgress(me, dream)
-  return stamps < 1 ? { value: stamps, label: 'Stamps' } : null
-}
-
-export interface Race { value: number; label: string }
-
-/** The one bar that says how far along a player is: out of The Grind, then towards their dream, then as a public figure. */
-export function raceOf(state: GameState, player: Player): Race {
-  if (hasDream(player) && player.fame) return { value: player.fame.reputation / 100, label: 'Reputation' }
-  const dream = player.ring === 'outer' && dreamOf(state, player)
-  return dream
-    ? { value: cashProgress(player, dream), label: 'Dream price in cash' }
-    : { value: grindProgress(player), label: 'Expenses covered by passive income' }
-}
