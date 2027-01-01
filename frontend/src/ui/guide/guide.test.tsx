@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { Card, GameState, Player } from '../../net/protocol'
-import { CardStage } from '../card/CardStage'
+import { OnTable } from '../table/stages/testCard'
 import { HowToPlay } from '../help/HowToPlay'
 import { useGame } from '../../net/store'
 import { mount } from '../logic/testMount'
@@ -78,7 +78,7 @@ it('goes on where nothing can be kept, or what was kept makes no sense', () => {
 
 const deal = card({ kind: 'property', class: 'flat', title: 'A flat', price: 60_000, cost: 5000, mortgage: 55_000, cashflow: 300, offers: [57_000] })
 const show = (shown: Card, me: Player, patch: Partial<GameState> = {}, guided = true) =>
-  words(<CardStage card={shown} state={state([me], { card: shown, ...patch })} me={me} act={() => {}} busy={false} />, guided)
+  words(<OnTable card={shown} state={state([me], { card: shown, ...patch })} me={me} act={() => {}} busy={false} />, guided)
 
 it('says on a first deal which button does what', () => {
   const page = show(deal, player({ cash: 9000 }))
@@ -105,7 +105,7 @@ it('keeps quiet on somebody else\'s card, once it is bought, and in the reel', (
 })
 
 it('gives and counts none while nobody is there to read it', () => {
-  const at = (me: Player) => renderToStaticMarkup(<Guide me={me}><CardStage card={deal} state={state([me], { card: deal })} me={me} act={() => {}} busy={false} /></Guide>)
+  const at = (me: Player) => renderToStaticMarkup(<Guide me={me}><OnTable card={deal} state={state([me], { card: deal })} me={me} act={() => {}} busy={false} /></Guide>)
   const here = player({ cash: 3000 })
   for (const gone of [{ still: true }, { connected: false }, { connected: false, asleep: true }]) expect(at({ ...here, ...gone })).not.toContain('No more tips')
   Object.assign(useGame.getInitialState(), { status: 'reconnecting' }) // which is what rendering to a string reads

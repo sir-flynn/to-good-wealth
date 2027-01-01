@@ -1,10 +1,9 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import type { Card, CrazeCard, GameState, RowCard } from '../../net/protocol'
-import { formOf } from '../logic/formOf'
 import { casino, mending } from '../logic/testLife'
 import { card, player, state } from '../logic/testState'
-import { FORMS } from '../table/forms'
+import { OnTable } from '../table/stages/testCard'
 
 vi.hoisted(() => {
   globalThis.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
@@ -28,8 +27,7 @@ const drawn = (it: Partial<Card>, patch: Partial<GameState> = {}) => {
   const me = player({ cash: 200_000, craze })
   const made = card({ title: 'A matter', body: 'It says what it says.', ...it })
   const now = state([me, bea], { card: made, ...patch })
-  const Form = FORMS[formOf(made, now)]
-  return renderToStaticMarkup(<Form card={made} state={now} me={me} act={() => {}} busy={false} />)
+  return renderToStaticMarkup(<OnTable card={made} state={now} me={me} act={() => {}} busy={false} />)
 }
 const pressed = (html: string) => html.match(/<button(?![^>]*aria-label="What is)[^>]*>/g) ?? []
 
@@ -43,7 +41,8 @@ describe.each(ASKED.map((it) => [it.kind, it] as const))('a card of kind %s', (_
   })
   it('gives the others nothing to press', () => {
     const page = drawn(it_, { turnId: 'bea', waiting: ['bea'] })
-    expect(page.replace(/&#x27;/g, "'")).toContain("Bea's card")
+    expect(page).toContain('Bea')
+    expect(page).not.toContain('It says what it says.')
     expect(page.match(/<button/g)).toBeNull()
   })
 })

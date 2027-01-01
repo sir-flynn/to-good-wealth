@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it, vi } from 'vitest'
 import type { Card, GameState, Happening, Player } from '../../net/protocol'
-import { CardStage } from '../card/CardStage'
+import { OnTable } from '../table/stages/testCard'
 import { aboutOwned, saleFacts } from '../logic/owning'
 import { paysThere, quarterAt, standsWords, takenFrom, takenWords, wouldTake } from '../logic/quarters'
 import { quarter, quarters } from '../logic/testEmpire'
@@ -51,7 +51,7 @@ it('leaves out what something already paid as it came out of The Grind', () => {
 
 it('says before a big deal is bought what each of its two quarters would come to', () => {
   const deal = (patch: Partial<Card> = {}) => card({ kind: 'business', class: 'brewery', title: 'The brewery', cost: 1_000_000, price: 1_000_000, cashflow: 40_000, sayso: true, quarters: [1, 2], ...patch })
-  const page = (now: Card, who = me) => words(<CardStage card={now} state={table({ card: now }, who)} me={who} act={() => {}} busy={false} />)
+  const page = (now: Card, who = me) => words(<OnTable card={now} state={table({ card: now }, who)} me={who} act={() => {}} busy={false} />)
   expect(page(deal())).toContain('Buy it, in the Harbour. It would be yours, worth 10 at the end.')
   expect(page(deal())).toContain('Buy it, in the Market. You run it already.')
   expect(page(deal({ cashflow: 10_000 }))).toContain('Buy it, in the Harbour. Bea would still run it, by £20,000.')
@@ -64,12 +64,12 @@ it('says before a big deal is bought what each of its two quarters would come to
 
 it('keeps one way to buy where there is nothing to choose', () => {
   const deal = card({ kind: 'business', class: 'kiosk', title: 'The kiosk', cost: 1000, price: 1000, cashflow: 40 })
-  expect(words(<CardStage card={deal} state={table({ card: deal })} me={me} act={() => {}} busy={false} />)).toMatch(/Buy it Leave it/)
+  expect(words(<OnTable card={deal} state={table({ card: deal })} me={me} act={() => {}} busy={false} />)).toMatch(/Buy it Leave it/)
 })
 
 it('says which quarter a hotel is in before a stake in it is bought', () => {
   const stake = card({ kind: 'venture', title: 'The Grand', cost: 1000, cashflow: 40_000 })
-  const at = (pos: number) => { const who = { ...me, pos }; return words(<CardStage card={stake} state={table({ card: stake }, who)} me={who} act={() => {}} busy={false} />) }
+  const at = (pos: number) => { const who = { ...me, pos }; return words(<OnTable card={stake} state={table({ card: stake }, who)} me={who} act={() => {}} busy={false} />) }
   expect(at(2)).toContain('The Harbour. It would be yours, worth 10 at the end.')
   expect(at(28)).toContain('The Old Town. It would be yours')
 })

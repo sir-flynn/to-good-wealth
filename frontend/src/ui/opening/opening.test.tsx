@@ -1,14 +1,17 @@
 import { renderToStaticMarkup } from 'react-dom/server'
-import { expect, it, vi } from 'vitest'
+import { beforeAll, expect, it, vi } from 'vitest'
 import type { GameState, Player } from '../../net/protocol'
 import { holding, player, race, state } from '../logic/testState'
 import { ActionPanel } from '../turn/ActionPanel'
 import { Opening } from './Opening'
+import { Cards } from '../table/stages/dealt'
 
 // The layouts ask the browser about its window as soon as they load.
 vi.hoisted(() => {
   globalThis.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
 })
+
+beforeAll(Cards.fetch) // which a game does as it opens
 
 const me = player({ profession: 'Electrician' })
 const bea = player({ id: 'bea', name: 'Bea' })

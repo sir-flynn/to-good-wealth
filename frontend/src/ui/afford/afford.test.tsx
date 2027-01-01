@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import type { Card, GameState, Listing, Player, Quote, Residency } from '../../net/protocol'
-import { CardStage } from '../card/CardStage'
+import { OnTable } from '../table/stages/testCard'
 import { CoverQuote } from '../insurance/CoverQuote'
 import { Offers, OfferWords } from '../haggling/Offers'
 import { CompanyReport } from '../investor/CompanyReport'
@@ -19,7 +19,7 @@ const idle = { act: () => {}, busy: false }
 const markup = (node: ReactNode) => renderToStaticMarkup(node).replace(/&#x27;/g, "'")
 const words = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').replace(/ ,/g, ',')
 const page = (shown: Card, me: Player, patch: Partial<GameState> = {}) =>
-  markup(<CardStage card={shown} state={state([me], { card: shown, ...patch })} me={me} {...idle} />)
+  markup(<OnTable card={shown} state={state([me], { card: shown, ...patch })} me={me} {...idle} />)
 const read = (...args: Parameters<typeof page>) => words(page(...args))
 
 /** Buttons that say they cannot be used, by their words. */
@@ -154,7 +154,7 @@ describe('a price', () => {
     const html = page(stay, player({ cash: 100 }))
     expect(unavailable(html)).toEqual(['Move in, £2,700 short'])
     expect(words(html).match(/£2,800/g)).toHaveLength(1)
-    expect(words(html)).toMatch(/£2,800 You have £100 £2,700 short A useful introduction/)
+    expect(words(html)).toMatch(/£2,800 to pay now You have £100 £2,700 short/)
     expect(words(html)).toContain('The hotel\'s bill comes on top, from the second payday.')
     expect(read(stay, player({ cash: 60_000 }))).toContain('Move in, £2,800 a month')
     const losing = player({ cash: 3500, finances: earning(-300) })

@@ -2,9 +2,9 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it, vi } from 'vitest'
 import type { Card, GameState, Player } from '../../net/protocol'
 import { card, player, stamps, state } from '../logic/testState'
-import { FORMS } from '../table/forms'
-import { formOf } from '../logic/formOf'
+import { OnTable } from '../table/stages/testCard'
 import { Backing } from '../closing/Backing'
+import { FORMS } from '../table/forms'
 
 vi.hoisted(() => {
   globalThis.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
@@ -13,8 +13,7 @@ vi.hoisted(() => {
 const bea = player({ id: 'bea', name: 'Bea', ring: 'outer', cash: 123_456 })
 function page(it: Card, me: Player = player(), patch: Partial<GameState> = {}) {
   const now = state([me, bea], { card: it, ...patch })
-  const Form = FORMS[formOf(it, now)]
-  const html = renderToStaticMarkup(<Form card={it} state={now} me={me} act={() => {}} busy={false} />)
+  const html = renderToStaticMarkup(<OnTable card={it} state={now} me={me} act={() => {}} busy={false} />)
   return { html, words: html.replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/\s+/g, ' ').replace(/ ([,.])/g, '$1'), buttons: html.match(/class="button [^"]*"/g) ?? [] }
 }
 const theirs = { turnId: 'bea', waiting: ['bea'] }
@@ -44,8 +43,8 @@ it.each(ASKED)('shows whoever looks on what it costs and whose it is, and asks n
   for (const taken of [false, true]) {
     const { buttons, words } = page({ ...it, taken }, player({ cash: 98_765 }), theirs)
     expect(buttons).toHaveLength(0)
-    expect(words).toContain("Bea's card")
-    expect(words).toContain(`£${it.cost!.toLocaleString('en-GB')}`)
+    expect(words).toContain('Bea')
+    if (it.kind !== 'dream') expect(words).toContain(`£${it.cost!.toLocaleString('en-GB')}`)
     expect(words).not.toMatch(/98,765|123,456|short|Borrow|It is up to you|Leaves you/)
     expect(/Bea (went|has moved in|gave it|won their dream)/.test(words)).toBe(taken)
   }
@@ -59,7 +58,7 @@ it('gives the words of a stay, which are the clue, before any figure', () => {
 
 it('tells what a payday brought when a card came in its place', () => {
   expect(page({ ...dinner, cashflow: 900 }).words).toContain('Your payday: £900 came in.')
-  expect(page({ ...dinner, cashflow: 900 }, player(), theirs).words).toContain("Bea's payday: £900 came in.")
+  expect(page({ ...dinner, cashflow: 900 }, player(), theirs).words).not.toContain('£900')
 })
 
 it('says what a cause gets, and never counts what somebody lacks', () => {

@@ -7,7 +7,7 @@ import type { Approach, Card, GameState, Letter as Kept } from '../../net/protoc
 import { card, player, state } from '../logic/testState'
 import { gistOf, referenceOf, sumsOf } from '../logic/letters'
 import { AskedAbout } from '../tax/HiddenAsked'
-import { fetchPapers } from '../table/papers/usePapers'
+import { Cards } from '../table/stages/dealt'
 import { ActionPanel } from '../turn/ActionPanel'
 import { EnvelopeMark } from './EnvelopeMark'
 import { Letter } from './Letter'
@@ -21,7 +21,7 @@ vi.hoisted(() => {
   globalThis.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
 })
 
-beforeAll(fetchPapers)
+beforeAll(Cards.fetch)
 
 const html = (node: ReactNode) => renderToStaticMarkup(node)
 const words = (node: ReactNode) => html(node).replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/\s+/g, ' ').replace(/ ([,.])/g, '$1').trim()
@@ -72,7 +72,7 @@ describe('a card from the Ministry', () => {
   })
   it('is one line to everybody else, the same for a true one and a false one', () => {
     const seen = (it: Card) => words(panel(it, { turnId: 'bea', waiting: ['bea'] }))
-    expect(seen(leaflet)).toContain("Bea's card A letter from the Ministry of Brown Envelopes came for Bea.")
+    expect(seen(leaflet)).toContain('A letter from the Ministry of Brown Envelopes came for Bea.')
     expect(seen(leaflet)).not.toMatch(/leaflet|receipts|Keep/)
     expect(seen(borrowed)).toBe(seen(leaflet))
   })

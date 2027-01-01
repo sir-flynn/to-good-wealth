@@ -2,31 +2,27 @@ import { money } from '../../net/money'
 import type { Card, Mending, Player } from '../../net/protocol'
 import { FactList } from '../common/FactList'
 import text from '../common/text.module.css'
-import { returnDetails } from '../logic/tax'
 import { choseWords, mendingNews } from '../logic/mending'
-import { CouldAnswer } from './CouldAnswer'
 
-interface Props { card: Card; mending: Mending; /** Whose it is. */ owner?: Player; watching?: string }
+interface Props { card: Card; mending: Mending; /** Whose it is. */ owner?: Player }
 
-/** What needs mending and how to judge it or, once it is answered, how that turned out. An onlooker sees what could be answered. */
-export function MendingNote({ card, mending, owner, watching }: Props) {
-  const { answers, costs, notes, outcome } = mending
+/** What needs mending and how to judge it or, once it is answered, how that turned out. */
+export function MendingNote({ card, mending, owner }: Props) {
+  const { outcome } = mending
   if (outcome) {
     const news = mendingNews(card)
     return (
       <>
-        <p>{news && <span className={text.note}>{news} </span>}<span className={text.quiet}>{choseWords(mending, watching)}</span></p>
-        <p className={text.body}>{watching ? `Then they heard: “${outcome.text}”` : outcome.text}</p>
+        <p>{news && <span className={text.note}>{news} </span>}<span className={text.quiet}>{choseWords(mending)}</span></p>
+        <p className={text.body}>{outcome.text}</p>
       </>
     )
   }
-  const prices = card.return ? returnDetails(card.return) : notes ?? costs.map((cost) => (cost ? money(cost) : 'Free'))
   const thing = owner?.holdings.find(({ id }) => id === card.holdingId)
   return (
     <>
       {thing && <FactList facts={[{ label: thing.name, value: `${money(thing.cashflow)} a payday` }]} />}
-      {card.repair && !watching && <p className={text.quiet}>The words say how deep the trouble goes. Do too little and {card.vat ? 'the business pays less until it is put right' : 'it pays less until it is mended'}. Do too much and the money is wasted.</p>}
-      {watching && <CouldAnswer answers={answers.map((label, i) => ({ label, value: prices[i] }))} />}
+      {card.repair && <p className={text.quiet}>The words say how deep the trouble goes. Do too little and {card.vat ? 'the business pays less until it is put right' : 'it pays less until it is mended'}. Do too much and the money is wasted.</p>}
     </>
   )
 }

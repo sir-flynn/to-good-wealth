@@ -1,14 +1,17 @@
 import { renderToStaticMarkup } from 'react-dom/server'
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, expect, it, vi } from 'vitest'
 import type { Mine, Player } from '../../net/protocol'
 import { useGame } from '../../net/store'
 import { holding, player, state } from '../logic/testState'
 import { TableLayout } from './Layout'
+import { Cards } from './stages/dealt'
 
 let form = 'laptop'
 vi.hoisted(() => {
   globalThis.matchMedia = ((query: string) => ({ get matches() { return /portrait/.test(query) ? form === 'upright' : /960/.test(query) ? form === 'laptop' : form !== 'upright' }, addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
 })
+
+beforeAll(Cards.fetch) // which a game does as it opens
 afterEach(() => { vi.unstubAllGlobals(); Object.assign(useGame.getInitialState(), { mine: null }) })
 
 /** Each of the nine lines that stood beside the money on a laptop alone, by what it says. */

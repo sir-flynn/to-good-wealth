@@ -11,10 +11,13 @@ import { quarters } from '../logic/testEmpire'
 import { card, holding, player, race, score, state } from '../logic/testState'
 import { Flag } from '../table/Corner'
 import { LastQuestion, LastMoney } from './Backing'
+import { Cards } from '../table/stages/dealt'
 
 vi.hoisted(() => {
   globalThis.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
 })
+
+beforeAll(Cards.fetch) // which a game does as it opens
 
 beforeAll(async () => {
   LastQuestion.fetch()

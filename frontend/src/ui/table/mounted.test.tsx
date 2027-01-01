@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import type { Card, GameState } from '../../net/protocol'
 import { useGame } from '../../net/store'
 import { useBoard } from '../../scene/store'
@@ -12,6 +12,7 @@ import { TableLayout } from './Layout'
 import { Opened } from './Opened'
 import { PaperCard, ToldContext } from './PaperCard'
 import { useStill } from './useStill'
+import { Cards } from './stages/dealt'
 
 vi.mock('../../audio', () => ({ audio: { play: () => {} } }))
 
@@ -20,6 +21,8 @@ vi.mock('../../audio', () => ({ audio: { play: () => {} } }))
 vi.hoisted(() => {
   globalThis.matchMedia = ((query: string) => ({ matches: /portrait/.test(query), addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
 })
+
+beforeAll(Cards.fetch) // which a game does as it opens
 
 let open: ReturnType<typeof openPage>
 beforeEach(() => {

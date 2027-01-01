@@ -1,12 +1,3 @@
-.whose {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--quiet);
-  font-size: 15px;
-  line-height: 22px;
-}
-
 /* Beside the title, which stands in the middle of its height. */
 .emblem {
   position: absolute;
@@ -104,7 +95,7 @@
   line-height: 24px;
 }
 
-:global([data-form]) [data-told='story']:is([data-brief], [data-theirs]) > .tale {
+:global([data-form]) [data-told='story'][data-brief] > .tale {
   font-size: 16px;
   line-height: 22px;
 }
@@ -201,15 +192,6 @@
 
 :global([data-form='upright']) .told {
   --gap: 6px;
-}
-
-/* Somebody else's card has hardly any room. */
-[data-paper]:has([data-theirs]) h1 {
-  font-size: 20px;
-}
-
-[data-paper]:has([data-theirs]) header {
-  padding-top: 8px;
 }
 
 /* They lie on the table itself, which has no dusk to fade into. */

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import type { Card, GameState, Player, VAT } from '../../net/protocol'
 import { arrivalLines } from '../logic/arrival'
 import { isPlayedFor, missedNews } from '../logic/away'
@@ -9,10 +9,13 @@ import { paydayCost } from '../logic/runway'
 import { vatStanding } from '../logic/vat'
 import { Statement } from '../money/Statement'
 import { ActionPanel } from '../turn/ActionPanel'
+import { Cards } from '../table/stages/dealt'
 
 vi.hoisted(() => {
   globalThis.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
 })
+
+beforeAll(Cards.fetch) // which a game does as it opens
 
 const words = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/\s+/g, ' ').replace(/ ([,.])/g, '$1').trim()
 const markup = (node: ReactNode) => renderToStaticMarkup(node)
@@ -58,10 +61,10 @@ describe('a question about VAT', () => {
     expect(page).toContain('Win business customers. £4,000, and a slow spell, £1,000 short')
     expect(page).not.toContain('Free')
   })
-  it('tells an onlooker the same', () => {
+  it('keeps it from an onlooker', () => {
     const page = panel(asked, player(), { turnId: 'bea', waiting: ['bea'] })
-    expect(page).toContain('Carry on as you are Nothing changes today')
-    expect(page).not.toContain('Free')
+    expect(page).toContain('This is between Bea and whoever came to see them.')
+    expect(page).not.toMatch(/Business is good|Carry on as you are|cliff|£/)
   })
 })
 

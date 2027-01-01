@@ -3,8 +3,11 @@ import type { Card, CardKind, GameState } from '../../net/protocol'
 import { aboutThem } from '../logic/aboutThem'
 import { spinNews } from '../logic/casino'
 import { signed } from '../logic/fame'
+import { letterCame } from '../letter/came'
+import { isSealed } from '../logic/cardMoney'
 import { formOf } from '../logic/formOf'
 import { lost, outcome as offerNews } from '../logic/haggling'
+import { savedBy } from '../logic/legacy'
 import { choseWords, mendingOf } from '../logic/mending'
 import { rowChoice, whoseRow } from '../logic/rows'
 import type { PublicPlayer } from '../table/public'
@@ -30,7 +33,7 @@ const deal: Telling = (card, name) => ({
   words: `${name} is looking at a deal.`, ...now(card),
   came: card.taken ? `${name} bought it.` : lost(card) ? 'Somebody else got it.' : offerNews(card) ?? undefined,
 })
-const bill: Telling = (card, name) => ({ words: `This came to ${name}.`, ...now(card, 'paid') })
+const bill: Telling = (card, name, { legacy }) => ({ words: `This came to ${name}.`, ...now(card, 'paid'), came: card.saved && legacy ? savedBy(legacy, card.saved, name) : undefined })
 const trouble: Telling = (card, name) => { // what each way would cost is on the answers, which are nobody else's to weigh
   const mending = mendingOf(card)
   return { words: `This is for ${name} to settle.`, came: mending?.outcome && choseWords(mending, name) }
@@ -39,7 +42,7 @@ const question: Telling = ({ publicity }, name) => {
   const { outcome, answers = [], problem } = publicity ?? {}
   const said = outcome && answers[outcome.chosen]
   return {
-words: problem ? aboutThem(`It came to you because ${problem.why}.`, name) : `${name} was asked about this.`,
+    words: problem ? aboutThem(`It came to you because ${problem.why}.`, name) : `${name} was asked about this.`,
     came: outcome && `${said ? `${name} chose: ${said.charAt(0).toLowerCase()}${said.slice(1)}` : `${name} said nothing`}.${outcome.change ? ` Reputation ${signed(outcome.change)}.` : ''}`,
   }
 }
@@ -77,7 +80,7 @@ const TOLD: Record<CardKind, Telling> = {
     words: `${name} is famous for a while, and has to choose what to do with it.`,
     came: craze?.outcome && (craze.outcome.doubled ? `${name} has twice as long now.` : craze.outcome.spoiled || craze.outcome.chosen < 0 ? 'It ends here.' : `${name} has as long as before.`),
   }),
-  tax: () => SEALED,
+  tax: (card, name) => ({ words: `Somebody has an idea about tax for ${name}.`, came: card.tax?.outcome && choseWords(card.tax, name) }), // the rules have the table see them say yes
   caller: () => SEALED,
   hobby: trouble,
   favour: trouble,
@@ -97,14 +100,14 @@ const TELLS = new Set(['bill', 'payday', 'report'])
 
 /** Whether its player still has a choice to make. Of what is private not even this is told, as it would tell one letter from another. */
 export const isOpen = (card: Card, state: GameState) =>
-  !card.from && !card.vat && card.kind !== 'tax' && card.kind !== 'caller' && !TELLS.has(formOf(card, state)) &&
+  !isSealed(card) && !TELLS.has(formOf(card, state)) &&
   !(card.taken || lost(card) || card.publicity?.outcome || card.craze?.outcome || card.row?.outcome || card.approach?.reveal || card.casino?.lesson || mendingOf(card)?.outcome)
 
 /** From a list of what may be told, kind by kind: a card's own words, its advice and what somebody else thinks of it stay with its player. */
 export function watchedCard(card: Card, them: PublicPlayer, state: GameState): Watched {
   const { name } = them
-  if (card.from) return { title: 'A letter', words: `A letter from the Ministry came for ${name}.`, sealed: true } // whoever it is really from
-  const told = card.vat ? SEALED : TOLD[card.kind](card, name, state)
+  if (card.from) return { title: 'A letter', words: letterCame(name), sealed: true } // whoever it is really from
+  const told = isSealed(card) ? SEALED : TOLD[card.kind](card, name, state)
   if (told.sealed) return { title: 'Something private', words: `This is between ${name} and whoever came to see them.`, sealed: true }
   const roll = state.lastRoll?.playerId === them.id ? state.lastRoll : null
   const broke = roll?.freshStart ? `${name} ran out of money, and makes a fresh start.` : undefined

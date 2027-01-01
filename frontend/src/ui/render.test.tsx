@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import type { Card, GameState, Player } from '../net/protocol'
-import { CardStage } from './card/CardStage'
+import { OnTable } from './table/stages/testCard'
 import { card, holding, player, score, stamps, state } from './logic/testState'
 import { REAL_PLACES } from './help/content'
 import { ReputationStory } from './fame/ReputationStory'
@@ -15,11 +15,14 @@ import { PartnerChoice } from './romance/PartnerChoice'
 import { ActionPanel } from './turn/ActionPanel'
 import { announcement } from './logic/announcement'
 import { missedKey, stayKey, useSettled } from './turn/settled'
+import { Cards } from './table/stages/dealt'
 
 // The layouts ask the browser about its window as soon as they load.
 vi.hoisted(() => {
   globalThis.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
 })
+
+beforeAll(Cards.fetch) // which a game does as it opens
 
 const bea = player({ id: 'bea', name: 'Bea', ring: 'outer', cash: 90_000 })
 const me = player()
@@ -217,7 +220,7 @@ describe('interest rates', () => {
 
 describe('cards', () => {
   const show = (shown: Card, who = me, patch: Partial<GameState> = {}) =>
-    read(<CardStage card={shown} state={state([who], { card: shown, ...patch })} me={who} {...idle} />)
+    read(<OnTable card={shown} state={state([who], { card: shown, ...patch })} me={who} {...idle} />)
 
   it('a buyer says what they want', () => {
     expect(show(card({ kind: 'market', class: 'flat', mult: 135 }))).toContain('135% of what it is worth. Wants: flats')
@@ -248,9 +251,9 @@ describe('cards', () => {
     const signs = [{ key: 'deadline' as const, text: 'In the next hour', note: 'There was no clock.' }]
     const settled = { ...offer, taken: true, approach: { ...approach, reveal: { kind: 'scam' as const, title: 'It was a scam', body: '', back: 0, signs } } }
     for (const words of ['You put in £1,800 and lost it', 'It was a scam', 'The warning sign', 'There was no clock', 'Continue']) expect(show(settled)).toContain(words)
-    const watched = read(<CardStage card={settled} state={state([me, bea], { turnId: 'bea', waiting: ['bea'] })} me={me} {...idle} />)
-    expect(watched).toContain('Bea put in £1,800 and lost it')
-    expect(watched).not.toContain('Continue')
+    const watched = read(<OnTable card={settled} state={state([me, bea], { turnId: 'bea', waiting: ['bea'] })} me={me} {...idle} />)
+    expect(watched).toContain('Bea put the money in.')
+    expect(watched).not.toMatch(/Continue|scam|In the next hour|lost it/)
   })
   it('a residency shows the monthly cost, and the way out once a payday has passed', () => {
     const place = { id: 'the-grove', name: 'The Grove', category: 'hotel' as const, lat: 0, lng: 0 }
@@ -281,9 +284,9 @@ describe('cards', () => {
     const told = { ...asked, taken: true, publicity: { answers, outcome } }
     expect(show(told)).not.toContain('It has a number in it.')
     for (const words of ['goes down by 10, to 30', 'You chose: post it now', 'There are rules.', 'It alarmed people.', 'People remembered.', 'Sleep.', 'Continue']) expect(show(told)).toContain(words)
-    const watched = read(<CardStage card={told} state={state([me, bea], { turnId: 'bea', waiting: ['bea'] })} me={me} {...idle} />)
-    expect(watched).toContain('Bea: reputation -10, to 30')
-    expect(watched).toContain("Bea's card")
+    const watched = read(<OnTable card={told} state={state([me, bea], { turnId: 'bea', waiting: ['bea'] })} me={me} {...idle} />)
+    expect(watched).toContain('Bea chose: post it now. Reputation -10.')
+    expect(watched).not.toMatch(/There are rules|It alarmed people|People remembered|Sleep\./)
   })
   it('somebody new comes with what you noticed, and a choice at the start of a turn', () => {
     const sam = { name: 'Sam', job: 'vet', status: 'seeing' as const, since: 1, clues: ['Sam mends coats.'], wedding: 1000 }
@@ -307,25 +310,28 @@ describe('cards', () => {
   it('a payday belongs to whoever landed on it', () => {
     const met = card({ kind: 'meeting', title: 'Sam, a vet', cashflow: 900 })
     expect(show(met)).toContain('Your payday: £900 came in.')
-    const watched = read(<CardStage card={met} state={state([me, bea], { turnId: 'bea', waiting: ['bea'] })} me={me} {...idle} />)
-    expect(watched).toContain("Bea's payday: £900 came in.")
+    const watched = read(<OnTable card={met} state={state([me, bea], { turnId: 'bea', waiting: ['bea'] })} me={me} {...idle} />)
+    expect(watched).toContain('Bea has met somebody.')
+    expect(watched).not.toMatch(/£900|Sam/)
   })
   it('a card written to one player says whose it is to everybody else', () => {
     const bills = card({ kind: 'bill', title: 'New glasses', body: 'You sat on the old ones.', cost: 175 })
     expect(show(bills)).not.toContain('was told')
     const table = state([me, bea], { turnId: 'bea', waiting: ['bea'], card: bills })
-    const watched = read(<CardStage card={bills} state={table} me={me} {...idle} />)
-    expect(watched).toContain("Bea's card")
-    expect(watched).toContain('Bea was told: “You sat on the old ones.”')
+    const watched = read(<OnTable card={bills} state={table} me={me} {...idle} />)
+    expect(watched).toContain('This came to Bea. £175 paid')
+    expect(watched).not.toContain('You sat on')
     expect(announcement(table, me.id)).toContain('was told: “New glasses”.')
   })
   it('a dream says how the game now ends before anything else', () => {
     const fame = { reputation: 40, style: 'builder' as const, name: 'The builder', about: '', why: 'You bought one thing.', since: 1, past: [] }
     const bought = card({ kind: 'dream', title: 'Starbonne', body: 'A long way up.', cost: 7_000_000, taken: true })
     const closing = { closing: { left: 2 } }
-    const watched = read(<CardStage card={bought} state={state([me, { ...bea, fame, dreamTurn: 1 }], { turnId: 'bea', waiting: ['bea'], ...closing })} me={me} {...idle} />)
-    expect(watched).toContain('The last lap.')
-    expect(watched.indexOf('The last lap.')).toBeLessThan(watched.indexOf('A long way up.'))
+    const page = show(bought, { ...me, fame, dreamTurn: 1 }, closing)
+    expect(page).toContain('The last lap.')
+    expect(page.indexOf('The last lap.')).toBeLessThan(page.indexOf('A long way up.'))
+    const watched = read(<OnTable card={bought} state={state([me, { ...bea, fame, dreamTurn: 1 }], { turnId: 'bea', waiting: ['bea'], ...closing })} me={me} {...idle} />)
+    expect(watched).toContain('Bea won their dream.')
   })
   it('several things to sell still leave a way to decline', () => {
     const owner = player({ holdings: [holding(), holding({ id: 'h2' })] })

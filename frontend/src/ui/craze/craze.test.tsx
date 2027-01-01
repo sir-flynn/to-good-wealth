@@ -1,15 +1,18 @@
 import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import type { Craze, CrazeCard, GameState, Legacy, Player } from '../../net/protocol'
 import { card, player, state } from '../logic/testState'
 import { WinScreen } from '../over/WinScreen'
 import { ActionPanel } from '../turn/ActionPanel'
+import { Cards } from '../table/stages/dealt'
 
 // The layouts ask the browser about its window as soon as they load.
 vi.hoisted(() => {
   globalThis.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
 })
+
+beforeAll(Cards.fetch) // which a game does as it opens
 
 const markup = (node: ReactNode) => renderToStaticMarkup(node).replace(/&#x27;/g, "'")
 const words = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').replace(/ ,/g, ',').trim()
@@ -62,24 +65,22 @@ describe('a turn of fame', () => {
     for (const part of ['Your time doubles: 30 minutes.', 'You chose: Set it up. It cost £1,500.', 'You call it the Plain Bill.', 'A clip is over in a minute.', 'Continue']) expect(page).toContain(part)
     expect(page).not.toMatch(/Somebody filmed it|Bought/)
   })
-  it('shows everybody else the same card with nothing to press', () => {
-    const now = { card: asked, turnId: 'bea', waiting: ['bea'] }
-    const page = panel(player(), now, [{ ...bea, craze }])
-    for (const part of ['Somebody filmed it.', 'Bea has 15 minutes of fame, and three turns left to use it.', 'Set it up. Costs £1,500. Your time doubles.', 'Waiting for Bea']) expect(words(page)).toContain(part)
-    expect(buttons(page).filter(({ words: said }) => said !== '?')).toEqual([])
+  it('tells everybody else that somebody is famous, and neither the story, the answers nor the hint', () => {
+    for (const [step, how] of [[1, face.how], [3, 'If the offer is a bad one, signing ends it.']] as const) {
+      const page = panel(player(), { card: { ...asked, craze: { ...face, step, how } }, turnId: 'bea', waiting: ['bea'] }, [{ ...bea, craze }])
+      expect(words(page)).toContain('Bea is famous for a while, and has to choose what to do with it.')
+      expect(words(page)).not.toMatch(/Somebody filmed it|Set it up|signing ends it/)
+      expect(words(page)).not.toContain(face.how)
+      expect(buttons(page)).toEqual([])
+    }
   })
-  it('gives everybody else the rule or the hint too, about whoever is answering', () => {
-    const watched = (step: CrazeCard['step'], how: string) =>
-      words(panel(player(), { card: { ...asked, craze: { ...face, step, how } }, turnId: 'bea', waiting: ['bea'] }, [{ ...bea, craze }]))
-    expect(watched(1, face.how)).toContain('Each turn, one answer doubles their time.')
-    expect(watched(1, face.how)).not.toContain(face.how)
-    expect(watched(3, 'If the offer is a bad one, signing ends it.')).toContain('If the offer is a bad one, signing ends it.')
-  })
-  it('says whose story it is to everybody who did not answer', () => {
+  it('tells everybody else what came of it, and keeps what was said to whoever answered', () => {
     const outcome = { chosen: 1, before: 15 as const, minutes: 15 as const, doubled: false, text: 'You have your evenings back.', why: '' }
     const now = { card: { ...asked, taken: true, craze: { ...face, outcome } }, turnId: 'bea', waiting: ['bea'] }
-    expect(words(panel(player(), now, [{ ...bea, craze }]))).toContain('What Bea was told: You have your evenings back.')
-    expect(words(panel(player({ craze }), { ...now, turnId: 'me', waiting: ['me'] }))).not.toContain('was told')
+    const watched = words(panel(player(), now, [{ ...bea, craze }]))
+    expect(watched).toContain('Bea has as long as before.')
+    expect(watched).not.toContain('evenings')
+    expect(words(panel(player({ craze }), { ...now, turnId: 'me', waiting: ['me'] }))).toContain('You have your evenings back.')
   })
   it('puts the ladder away once a bad offer has ended it, and says that more is to come', () => {
     const outcome = { chosen: 1, before: 30 as const, minutes: 30 as const, doubled: false, spoiled: true, text: 'It went up for nine minutes.', why: '' }

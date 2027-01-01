@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import type { Abroad, Card, GameState, Hidden, Listing, Player, Residency, Taxes } from '../../net/protocol'
 import { card, holding, player, state } from '../logic/testState'
 import { Accounts } from '../money/Accounts'
@@ -10,10 +10,13 @@ import { CompanyReport } from '../investor/CompanyReport'
 import { AskedAbout } from './HiddenAsked'
 import { NotDeclared } from './HiddenColumn'
 import { HiddenReminder } from './HiddenLine'
+import { Cards } from '../table/stages/dealt'
 
 vi.hoisted(() => {
   globalThis.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
 })
+
+beforeAll(Cards.fetch) // which a game does as it opens
 
 const words = (node: ReactNode) => renderToStaticMarkup(node).replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/\s+/g, ' ').replace(/ ([,.])/g, '$1').trim()
 const taxes = (patch: Partial<Taxes> = {}): Taxes => ({ free: 3000, rate: 24, lowerRate: 18, ...patch })
@@ -60,8 +63,11 @@ describe('somebody with an idea about tax', () => {
     expect(page).toContain('Keep your money at home. Free')
     expect(page).not.toMatch(/scheme|avoid|evasion/i)
   })
-  it('is heard out by everybody else', () => {
-    expect(panel(advice, { turnId: 'bea', waiting: ['bea'] })).toContain('Bea was told: “It has, he says, been approved by the Ministry.”')
+  it('is heard out by everybody else, who see whether the answer was yes', () => {
+    const watched = (patch = {}) => panel({ ...advice, ...patch }, { turnId: 'bea', waiting: ['bea'] })
+    expect(watched()).toContain('A very clever arrangement Somebody has an idea about tax for Bea.')
+    expect(watched({ taken: true, tax: { ...advice.tax!, outcome: { chosen: 0, result: 'joined', text: 'A van comes.' } } })).toContain('Bea chose: send it round.')
+    expect(watched()).not.toMatch(/he says|£40,000/)
   })
 })
 

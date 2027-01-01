@@ -1,6 +1,6 @@
 import type { Card, GameState, Player } from '../../net/protocol'
 import { money } from '../../net/money'
-import { cashNeeded, isPersonal } from './cardMoney'
+import { cashNeeded, isPersonal, isSealed } from './cardMoney'
 import { cardMoves } from './cardMoves'
 import { callWords, isAskedForTime } from './calling'
 import { stageNews } from './closing'
@@ -53,6 +53,7 @@ function cardNews(state: GameState, myId: string, name: string): string {
   if (card.kind === 'backing') return state.waiting.includes(myId) ? `${card.title}. ${card.body} Waiting for you.` : 'Everybody is choosing which quarter their last money stands behind.'
   const mine = state.turnId === myId
   if (card.from && !mine) return letterCame(name)
+  if (!mine && isSealed(card)) return `This is between ${name} and whoever came to see them.`
   if (card.kind === 'last') return mine ? `${card.title} That was your last turn. Waiting for you.` : `${name} is choosing what becomes of everything they built.`
   const me = state.players.find((p) => p.id === myId)
   const taken = mine && me && takenCopy(card, me, Boolean(state.encore))

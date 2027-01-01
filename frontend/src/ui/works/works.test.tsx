@@ -1,15 +1,18 @@
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import type { GameState, Holding, Player, Way } from '../../net/protocol'
 import { holding, player, state } from '../logic/testState'
 import { Accounts } from '../money/Accounts'
 import { ActionPanel } from '../turn/ActionPanel'
 import { HoldingSheet } from './HoldingSheet'
+import { Cards } from '../table/stages/dealt'
 
 // The layouts ask the browser about its window as soon as they load.
 vi.hoisted(() => {
   globalThis.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
 })
+
+beforeAll(Cards.fetch) // which a game does as it opens
 
 const proper: Way = { cost: 31_200, adds: 7800, risk: 20 }
 const cheap: Way = { cost: 18_200, adds: 7800, risk: 50, harms: { playerId: 'bea', holdingId: 'x', what: "Bea's hotel next door loses bookings." } }

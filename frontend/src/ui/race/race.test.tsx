@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { expect, it, vi } from 'vitest'
+import { beforeAll, expect, it, vi } from 'vitest'
 import type { GameState, Mine, Player } from '../../net/protocol'
 import { useGame } from '../../net/store'
 import { holding, player, race, score, state } from '../logic/testState'
@@ -8,10 +8,13 @@ import { WatchStage } from '../turn/WatchStage'
 import { ActionPanel } from '../turn/ActionPanel'
 import { Ended } from '../over/Ended'
 import { RaceDialog } from './RaceDialog'
+import { Cards } from '../table/stages/dealt'
 
 vi.hoisted(() => {
   globalThis.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
 })
+
+beforeAll(Cards.fetch) // which a game does as it opens
 
 const words = (node: ReactNode) => renderToStaticMarkup(node).replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/\s+/g, ' ')
 const bea = player({ id: 'bea', name: 'Bea' })

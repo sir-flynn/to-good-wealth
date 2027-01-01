@@ -1,18 +1,19 @@
 import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import type { Card, GameState, Player } from '../../net/protocol'
-import { CardActions } from '../card/CardActions'
-import { cardMoves } from '../logic/cardMoves'
 import { covers, placesFor, winOf } from '../logic/casino'
 import { casino, mending } from '../logic/testLife'
 import { card, dream, holding, player, stamps, state } from '../logic/testState'
 import { ActionPanel } from '../turn/ActionPanel'
+import { Cards } from '../table/stages/dealt'
 
 // The layouts ask the browser about its window as soon as they load.
 vi.hoisted(() => {
   globalThis.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
 })
+
+beforeAll(Cards.fetch) // which a game does as it opens
 
 const words = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/\s+/g, ' ').replace(/ ([,.])/g, '$1').trim()
 const markup = (node: ReactNode) => renderToStaticMarkup(node)
@@ -29,10 +30,7 @@ describe('a card of The Good Life', () => {
     ['Keep it running', { kind: 'last' }],
   ]
   it.each(cards)('always has a way out: %s', (way, patch) => {
-    const me = player()
-    const it = card(patch)
-    const now = state([me], { card: it })
-    expect(markup(<CardActions card={it} state={now} me={me} moves={cardMoves(it, now, me)} act={() => {}} busy={false} />)).toContain(way)
+    expect(panel(card(patch), player())).toContain(way)
   })
   it('has one even when nothing about it is free', () => {
     expect(words(panel(card({ kind: 'repair', repair: { answers: ['Mend it'], costs: [100] } })))).toContain('Leave it')
@@ -54,11 +52,10 @@ describe('something to mend', () => {
     expect(page).toContain('It is run down now, and pays less until it is mended. You chose: paint the ceiling, for £40,000. It rains through the paint. Continue')
     expect(page).not.toMatch(/Bought|Mend the roof|It drips/)
   })
-  it('shows an onlooker the story and the prices, with nothing to press', () => {
+  it('tells an onlooker whose it is, and keeps the story and the prices to its player', () => {
     const page = panel(roof(), out(), watching)
-    expect(words(page)).toContain('Bea was told: “It drips on you.”')
-    expect(words(page)).toContain('Mend the roof £80,000')
-    expect(page).not.toMatch(/<button[^>]*>[^<]*<span[^>]*>Mend the roof/)
+    expect(words(page)).toContain('The roof This is for Bea to settle.')
+    expect(page).not.toMatch(/drips|£80,000|<button/)
   })
   it('gives nothing away about a car that was put off, and lets the cost be borrowed', () => {
     const outcome = { chosen: 2, result: 'worse' as const, text: 'It can wait, you say.' }

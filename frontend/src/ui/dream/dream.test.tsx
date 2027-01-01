@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import type { Card, DreamLife, Player } from '../../net/protocol'
 import { incomeLines, spendingLines } from '../logic/balanceSheet'
 import { isCrowded } from '../logic/decisions'
@@ -12,11 +12,14 @@ import { SendGift } from '../gifts/SendGift'
 import { ChosenDream } from '../../lobby/dreams/ChosenDream'
 import { ActionPanel } from '../turn/ActionPanel'
 import { DreamOpened } from './DreamOpened'
+import { Cards } from '../table/stages/dealt'
 
 // The layouts ask the browser about its window as soon as they load.
 vi.hoisted(() => {
   globalThis.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
 })
+
+beforeAll(Cards.fetch) // which a game does as it opens
 
 const markup = (node: ReactNode) => renderToStaticMarkup(node).replace(/&#x27;/g, "'")
 const words = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').replace(/ ([,.:])/g, '$1').trim()

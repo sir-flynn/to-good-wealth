@@ -23,7 +23,6 @@ export function GivingForm(props: FormProps) {
       }
       more={<p className={text.quiet}>{offerCopy(card, me, state).reward}</p>}
       unmoved="You do not have it to spare today, and nobody is counting."
-      theirs={(name) => `${name} gave it.`}
     />
   )
 }

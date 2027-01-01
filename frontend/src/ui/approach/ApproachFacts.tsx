@@ -1,20 +1,18 @@
 import type { Approach, Card } from '../../net/protocol'
 import { FactList } from '../common/FactList'
 import text from '../common/text.module.css'
-import { checkVerdict, clueFacts, lesson, verdict } from '../logic/approach'
+import { checkVerdict, clueFacts, lesson } from '../logic/approach'
 import styles from './Approach.module.css'
 
 interface Props {
   card: Card
   approach: Approach
-  /** The name of the player deciding, for everybody else at the table. */
-  watching?: string
   /** Only what was found out, where the clues stand with the price. */
   found?: boolean
 }
 
 /** The clues to a stranger's offer and, once the player has decided, what it really was. */
-export function ApproachFacts({ card, approach, watching, found }: Props) {
+export function ApproachFacts({ card, approach, found }: Props) {
   const { check, reveal } = approach
   if (!reveal) {
     return (
@@ -27,9 +25,8 @@ export function ApproachFacts({ card, approach, watching, found }: Props) {
   const checked = checkVerdict(card)
   return (
     <>
-      {watching && <p className={text.note}>{verdict(card, watching)}</p>}
       <Found title={reveal.title} body={reveal.body} />
-      {!watching && <p className={text.body}>{lesson(card)}</p>}
+      <p className={text.body}>{lesson(card)}</p>
       {checked && <p className={text.quiet}>{checked}</p>}
       {reveal.signs.length > 0 && (
         <div>

@@ -16,5 +16,5 @@ export function partOf<Name extends string, Part extends ElementType>(fetchIt: (
     return createElement(Kept, props)
   }
   /** Before it is wanted. If it cannot be had now, it is asked for again when it is. */
-  return Object.assign(Shown, { fetch: () => { get().catch((error: unknown) => { if (!wanted) notYetMissing(error) }) } })
+  return Object.assign(Shown, { fetch: () => get().then(() => {}, (error: unknown) => { if (!wanted) notYetMissing(error) }) })
 }

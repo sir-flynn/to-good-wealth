@@ -8,15 +8,15 @@ import { withSnag } from '../logic/takenCopy'
 const READING = 'Most sellers tell the truth. When there is a snag, the story on the card usually gives it away. A survey costs a little, and is right about nine times in ten.'
 
 /** On a big deal: how far its figures can be trusted, what a survey found and, once it is bought, any snag. */
-export function SellerSays({ card, me, mine }: { card: Card; me: Player; mine: boolean }) {
+export function SellerSays({ card, me }: { card: Card; me: Player }) {
   const survey = card.approach?.check
   if (card.snag) {
-    const pays = mine ? withSnag(card, me)?.cashflow : undefined
+    const pays = withSnag(card, me)?.cashflow
     return (
       <div>
         <p className={text.note}>There was a snag.</p>
         <p className={text.body}>{card.snag}{pays !== undefined && pays !== card.cashflow && ` It pays you ${money((card.cashflow ?? 0) - pays)} less than the seller said.`}</p>
-        {mine && <p className={text.quiet}>Doing it up puts that right. You could also sell it on.</p>}
+        <p className={text.quiet}>Doing it up puts that right. You could also sell it on.</p>
       </div>
     )
   }

@@ -2,8 +2,7 @@ import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it, vi } from 'vitest'
 import type { Card, CardKind, GameState, Player } from '../../net/protocol'
-import { CardStage } from '../card/CardStage'
-import { LetterStage } from '../letter/LetterStage'
+import { OnTable } from './stages/testCard'
 import { announcement } from '../logic/announcement'
 import { card, holding, player, race, score, stamps, state } from '../logic/testState'
 import { EndSeats } from '../over/EndSeats'
@@ -20,9 +19,7 @@ import { PlacesContext } from './usePlaces'
 import { ActionPanel } from '../turn/ActionPanel'
 import { WatchCard } from '../turn/WatchCard'
 import { WatchStage } from '../turn/WatchStage'
-import { LetterForm } from './forms/letter'
-import { fetchPapers } from './papers/usePapers'
-import { CardMoment } from './stages/card'
+import { Cards } from './stages/dealt'
 
 vi.hoisted(() => {
   globalThis.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
@@ -49,10 +46,10 @@ const table = state([marked], { race: race(), scores: [score('rafe', 'Rafe', { f
 
 /** What only the player of a card reads on it: its words, what somebody else thinks of it, and what is known only once it is settled. */
 const told = { body: SECRET, help: SECRET, aside: SECRET, snag: SECRET, seller: SECRET, floor: FIGURE, return: { tax: FIGURE }, partner: { name: SECRET }, approach: { pays: FIGURE, fee: FIGURE, clues: [{ key: 'contact', text: SECRET }], check: { clean: true, title: SECRET, body: SECRET }, reveal: { kind: 'scam', title: SECRET, body: SECRET, back: FIGURE, signs: [] } } }
-const KINDS: CardKind[] = ['property', 'business', 'shares', 'market', 'splurge', 'bill', 'giving', 'baby', 'redundancy', 'company', 'payday', 'venture', 'visit', 'dream', 'approach', 'residency', 'meeting', 'publicity', 'letter', 'problem', 'craze', 'hobby', 'favour', 'row', 'repair', 'casino', 'car', 'last', 'backing']
+const KINDS: CardKind[] = ['property', 'business', 'shares', 'market', 'splurge', 'bill', 'giving', 'baby', 'redundancy', 'company', 'payday', 'venture', 'visit', 'dream', 'approach', 'residency', 'meeting', 'publicity', 'letter', 'problem', 'craze', 'hobby', 'favour', 'row', 'repair', 'casino', 'car', 'last', 'backing', 'tax']
 const WATCHED = [
   ...KINDS.map((kind) => card({ ...told, kind, title: kind === 'meeting' ? SECRET : 'A card' } as unknown as Partial<Card>)),
-  ...(['tax', 'caller'] as const).map((kind) => card({ ...told, kind, title: SECRET, cost: FIGURE } as unknown as Partial<Card>)),
+  card({ ...told, kind: 'caller', title: SECRET, cost: FIGURE } as unknown as Partial<Card>),
   ...(['tax', 'approach'] as const).map((kind) => card({ ...told, kind, from: 'ministry', title: SECRET, cost: FIGURE } as unknown as Partial<Card>)),
   card({ ...told, kind: 'repair', vat: 'squeeze', title: SECRET, cost: FIGURE } as unknown as Partial<Card>),
 ]
@@ -106,15 +103,13 @@ const LETTERS = {
 const nothing = { act: () => {}, busy: false }
 /** Everywhere that a card of somebody else's can be drawn, by the door that the game takes to it. */
 const DOORS: Record<string, (now: GameState) => ReactNode> = {
-  LetterStage: (now) => <LetterStage card={now.card!} state={now} me={player()} {...nothing} />,
-  'the letter form': (now) => <LetterForm card={now.card!} state={now} me={player()} {...nothing} />,
-  'CardStage, by the moment of any card': (now) => <CardMoment state={now} me={player()} waiting={false} moment="a" onCarryOn={() => {}} buyer={null} legacy={null} question={undefined} {...nothing} />,
+  'the card itself': (now) => <OnTable card={now.card!} state={now} me={player()} {...nothing} />,
   WatchStage: (now) => <WatchStage state={{ ...now, phase: 'roll' }} me={player()} />,
   ActionPanel: (now) => <ActionPanel state={now} me={player()} moving={false} />,
 }
 
-it.each(Object.entries(DOORS).flatMap(([name, show]) => [[name, false, show] as const, [name, true, show] as const]))('%s says of a letter of somebody else only that it came, with the papers here: %s', async (_, here, show) => {
-  if (here) await fetchPapers()
+it.each([false, true].flatMap((here) => Object.entries(DOORS).map(([name, show]) => [name, here, show] as const)))('%s says of a letter of somebody else only that it came, with the cards here: %s', async (_, here, show) => {
+  if (here) await Cards.fetch()
   for (const now of Object.values(LETTERS)) {
     const html = renderToStaticMarkup(show(now))
     expect(html).not.toContain(SECRET)
@@ -128,7 +123,7 @@ it('announces the same line, whatever the letter', () => {
 
 it('says nothing on a card of somebody else of how they stand with the Ministry', () => {
   const cafe = card({ kind: 'business', class: 'cafe', title: 'Concept cafe', cost: 10, trade: { turnover: 9000, customers: 'public', total: FIGURE, takes: FIGURE }, sale: { gain: FIGURE, free: FIGURE, tax: FIGURE, net: FIGURE }, days: FIGURE })
-  const html = renderToStaticMarkup(<CardStage card={cafe} state={state([player(), marked], { turnId: 'rafe', waiting: ['rafe'], card: cafe })} me={player()} {...nothing} />)
+  const html = renderToStaticMarkup(<OnTable card={cafe} state={state([player(), marked], { turnId: 'rafe', waiting: ['rafe'], card: cafe })} me={player()} {...nothing} />)
   expect(html).toContain('Concept cafe')
   expect(html).not.toMatch(/987[,.]?654|988m/)
 })

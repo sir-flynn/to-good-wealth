@@ -4,9 +4,7 @@ import type { Card, GameState, Player } from '../../net/protocol'
 import { Offers } from '../haggling/Offers'
 import { quarters } from '../logic/testEmpire'
 import { card, holding, player, state } from '../logic/testState'
-import { FORMS } from '../table/forms'
-import { formOf } from '../logic/formOf'
-import { CardStage } from './CardStage'
+import { OnTable } from '../table/stages/testCard'
 
 vi.hoisted(() => {
   globalThis.matchMedia = ((query: string) => ({ matches: query.includes('max-height'), addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
@@ -16,23 +14,15 @@ const STORY = 'The agent keeps his hand over the ceiling.'
 const page = (more: Partial<Card>, me: Player = player(), patch: Partial<GameState> = {}) => {
   const shown = card({ id: 'd', title: 'Flat', body: STORY, ...more })
   const table = state([me, player({ id: 'bea', name: 'Bea' })], { card: shown, ...patch })
-  const Form = FORMS[formOf(shown, table)]
-  return renderToStaticMarkup(<Form card={shown} state={table} me={me} act={() => {}} busy={false} />).replace(/&#x27;/g, "'")
+  return renderToStaticMarkup(<OnTable card={shown} state={table} me={me} act={() => {}} busy={false} />).replace(/&#x27;/g, "'")
 }
 const words = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
 const buttons = (html: string) => [...html.matchAll(/<button[^>]*class="button[^>]*>(.*?)<\/button>/g)].map(([, inside]) => words(inside).trim())
 const deal = { kind: 'property', class: 'flat', price: 60_000, mortgage: 57_000, cashflow: 200, cost: 3000 } as const
 const theirs = { turnId: 'bea', waiting: ['bea'] }
 
-it('has a button for the story wherever a short screen leaves the story out', () => {
-  const bill = card({ id: 'b', kind: 'bill', title: 'Boiler', body: STORY, cost: 100 })
-  const html = renderToStaticMarkup(<CardStage card={bill} state={state([player()], { card: bill })} me={player()} act={() => {}} busy={false} />)
-  expect(html).toMatch(/<header.*aria-expanded="false"[^>]*>The story.*<\/header>/)
-  expect(html).toContain(STORY)
-})
-
-it('always has it on paper, for deals, shares and buyers', () => {
-  for (const more of [deal, { kind: 'shares', price: 10, cashflow: 0 }, { kind: 'market', class: 'flat', mult: 120 }, { kind: 'venture', cost: 100 }, { kind: 'company', effect: 'grow', cost: 100 }] as Partial<Card>[]) {
+it('always has its story on paper, for deals, shares, buyers and bills', () => {
+  for (const more of [deal, { kind: 'shares', price: 10, cashflow: 0 }, { kind: 'market', class: 'flat', mult: 120 }, { kind: 'venture', cost: 100 }, { kind: 'company', effect: 'grow', cost: 100 }, { kind: 'bill', cost: 100 }] as Partial<Card>[]) {
     expect(page(more)).toContain('data-on="paper"')
     expect(page(more)).toContain(STORY)
     expect(page(more)).not.toContain('>The story')
@@ -67,13 +57,13 @@ it('sends just what was pressed', () => {
 it('shows others one figure and what came of it, and nothing of its own player', () => {
   const seller = 'The van is booked.'
   const watched = page({ ...deal, seller, offers: [57_000] }, player({ cash: 1234 }), theirs)
-  for (const said of ["Bea's card", 'Flat', '£3,000']) expect(words(watched)).toContain(said)
+  for (const said of ['Bea is looking at a deal.', 'Flat', '£3,000']) expect(words(watched)).toContain(said)
   expect(buttons(watched)).toEqual([])
-  expect(words(watched)).not.toMatch(/1,234|short|Borrow/)
+  expect(words(watched)).not.toMatch(/1,234|short|Borrow|The van is booked/)
   const haggle = { asked: 60_000, offered: 50_000, answer: 'gone' as const, reply: 'Goodbye.' }
   const gone = words(page({ ...deal, seller, haggle, floor: 57_000 }, player(), theirs))
-  expect(gone).toContain('The offer was £50,000, and the deal is gone.')
-  expect(gone).not.toContain('You pushed too hard')
+  expect(gone).toContain('Somebody else got it.')
+  expect(gone).not.toMatch(/You pushed too hard|Goodbye|57,000/)
   expect(words(page({ ...deal, taken: true }, player(), theirs))).toContain('Bea bought it.')
 })
 

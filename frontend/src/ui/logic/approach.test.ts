@@ -29,7 +29,7 @@ it('says what each choice was worth', () => {
   expect(verdict(was('flop', 900, true))).toBe('You put in £1,800 and got £900 back, £900 less.')
   expect(verdict(was('scam', 0, false))).toBe('You turned it down and kept £1,800 that would have gone for good.')
   expect(verdict(was('paid', 2700, false))).toBe('You turned it down. Saying yes would have made £900.')
-  expect(verdict(was('flop', 900, false), 'Bea')).toBe('Bea turned it down. Saying yes would have lost £900.')
+  expect(verdict(was('flop', 900, false))).toBe('You turned it down. Saying yes would have lost £900.')
 })
 
 it('is kind to anybody who was caught, and fair to anybody who was careful', () => {

@@ -2,6 +2,7 @@ import type { Card, GameState, Player } from '../../../net/protocol'
 import { money } from '../../../net/money'
 import { HardshipNote } from '../../card/HardshipNote'
 import { WhoseDream } from '../../card/WhoseDream'
+import { CoverNote } from '../../insurance/CoverNote'
 import { SavedNote } from '../../craze/SavedNote'
 import { Thanks } from '../../landmarks/Thanks'
 import { cardMoves } from '../../logic/cardMoves'
@@ -47,6 +48,7 @@ function cashRows({ cost = 0, gain = 0, covered = 0 }: Card, { lastRoll, turnId 
 export function Bill({ card, state, me, act, busy }: FormProps) {
   const { finish } = cardMoves(card, state, me)
   const sum = sumOf(card, periodOf(me))
+  const rows = cashRows(card, state, me)
   const news = card.effect === 'close' ? takenCopy(card, me) : null
   return (
     <Receipt
@@ -56,6 +58,7 @@ export function Bill({ card, state, me, act, busy }: FormProps) {
           <p>{card.body}</p>
           {news && <p>{news}</p>}
           <HardshipNote state={state} myId={me.id} />
+          {rows.length === 1 && <CoverNote card={card} mine />} {/* else it stands among the sums */}
           <SavedNote card={card} legacy={state.legacy} />
           <Thanks card={card} state={state} />
           {card.help && <p>{card.help}</p>}
@@ -68,7 +71,7 @@ export function Bill({ card, state, me, act, busy }: FormProps) {
           <div className={styles.rows}><Rows rows={[
             ...(card.about ? [{ label: 'Business', value: card.about }] : []),
             ...(card.about && card.effect !== 'close' ? [{ label: 'Stage', value: stageName(card.stage) }] : []),
-            ...cashRows(card, state, me),
+            ...rows,
           ]} /></div>
         </>
       }

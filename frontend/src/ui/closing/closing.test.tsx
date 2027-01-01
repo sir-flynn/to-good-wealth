@@ -1,18 +1,19 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import type { ReactNode } from 'react'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import type { Closing, GameState, Player } from '../../net/protocol'
-import { CardActions } from '../card/CardActions'
 import { announcement } from '../logic/announcement'
 import { callFor } from '../logic/call'
 import { mayCallTime } from '../logic/calling'
-import { cardMoves } from '../logic/cardMoves'
 import { card, player, race, score, state } from '../logic/testState'
 import { ActionPanel } from '../turn/ActionPanel'
+import { Cards } from '../table/stages/dealt'
 
 vi.hoisted(() => {
   globalThis.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
 })
+
+beforeAll(Cards.fetch) // which a game does as it opens
 
 const words = (node: ReactNode) => renderToStaticMarkup(node).replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/\s+/g, ' ')
 const me = player()
@@ -70,8 +71,7 @@ describe('calling time', () => {
 describe('the last choice', () => {
   const last = card({ kind: 'last', title: 'What becomes of it all?', body: 'That was your last turn.' })
   it('has three ways to leave it, and can always be left running', () => {
-    const now = state([me], { card: last })
-    const page = words(<CardActions card={last} state={now} me={me} moves={cardMoves(last, now, me)} act={() => {}} busy={false} />)
+    const page = panel(state([me], { card: last }))
     for (const part of ['Keep it running', 'Hand it on', 'Give it away']) expect(page).toContain(part)
   })
   it('is not read to the others as if it were theirs', () => {

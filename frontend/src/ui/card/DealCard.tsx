@@ -35,7 +35,6 @@ import { DealMore } from './DealMore'
 import { FittedCard } from './FittedCard'
 import { HardshipNote } from './HardshipNote'
 import { type Terms, termsOf } from './terms'
-import { WatchedCard } from './WatchedCard'
 import { WhoseDream } from './WhoseDream'
 
 interface Props extends ActionSender { card: Card; state: GameState; me: Player }
@@ -47,7 +46,6 @@ export function DealCard(props: Props) {
   const opener = useRef<HTMLButtonElement>(null)
   const { places: { form }, height } = usePlaces()
   const moves = cardMoves(card, state, me)
-  const mine = state.turnId === me.id
   const turned = Boolean(card.offers?.length) && moves.accept !== null ? open : null
 
   // Turned back, the keyboard is where it was.
@@ -57,7 +55,6 @@ export function DealCard(props: Props) {
     was.current = turned
   }, [turned])
 
-  if (!mine) return <WatchedCard {...props} />
   const owned = me.holdings.find(({ id }) => id === card.holdingId)
   const look = { title: card.title, emblem: !(turned === 'offers' && form === 'side') && <Emblem name={emblemOf(owned ? { ...card, class: owned.class } : card)} square={turned === 'offers'} /> }
   if (turned === 'offers') return <FittedCard key="offers" form="offer" {...look} words={<OfferWords card={card} state={state} me={me} />} answers={<Offers {...props} whenSettled={whenSettled} goTo={goTo} onBack={() => toggle('offers')} />} />
@@ -89,9 +86,9 @@ function DealWords({ card, state, me, moves, terms }: Props & { moves: CardMoves
     <>
       {!isBought(card) && <HardshipNote state={state} myId={me.id} />}
       {taken && <p className={text.note}>{taken}</p>}
-      <SellerNews card={card} mine />
+      <SellerNews card={card} />
       <Story card={card} />
-      {isDeal(card) && <SellerSays card={card} me={me} mine />}
+      {isDeal(card) && <SellerSays card={card} me={me} />}
       {reward && <p>{reward}</p>}
       <Thanks card={card} state={state} />
       {card.help && <p className={text.note}>{card.help}</p>}

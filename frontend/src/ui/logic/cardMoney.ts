@@ -30,3 +30,6 @@ const PERSONAL = new Set(['bill', 'company', 'baby', 'redundancy', 'residency', 
 
 /** Cards whose words are written to one player, about what is theirs. Anybody else has to be told whose 'you' it is. */
 export const isPersonal = (card: Card) => PERSONAL.has(card.kind) || Boolean(card.publicity || card.craze) || isAffair(card)
+
+/** Between its player and whoever came to see them. The others learn no more than that, whatever the card says. */
+export const isSealed = ({ from, vat, kind }: Pick<Card, 'from' | 'vat' | 'kind'>) => Boolean(from || vat) || kind === 'caller'

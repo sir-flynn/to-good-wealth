@@ -15,7 +15,8 @@ export function StayForm(props: FormProps) {
   const { card, state, me } = props
   const { residency, cost = 0 } = card
   const low = useTight().low || cost > me.cash
-  const rows = residency && !card.taken && <Rows rows={[...residencyFacts(residency), { label: 'The longest stay', value: plural(residency.longest, 'month') }]} />
+  const [bill, ...facts] = residency ? residencyFacts(residency) : []
+  const rows = residency && !card.taken && <Rows rows={[{ ...bill, label: 'The bill', value: bill.label }, ...facts, { label: 'The longest stay', value: plural(residency.longest, 'month') }]} />
   const { reward } = offerCopy(card, me, state)
   return (
     <YesOrNo
@@ -29,7 +30,6 @@ export function StayForm(props: FormProps) {
         </>
       }
       more={<>{low && rows}{reward && <p className={text.quiet}>{reward}</p>}</>} // where there is little room, the clue matters more
-      theirs={(name) => `${name} has moved in.`}
     />
   )
 }

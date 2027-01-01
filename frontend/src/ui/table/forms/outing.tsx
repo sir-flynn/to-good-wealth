@@ -25,7 +25,6 @@ export function OutingForm(props: FormProps) {
         </div>
       }
       more={<p className={text.quiet}>{offerCopy(card, me, state).reward}</p>}
-      theirs={(name) => `${name} went, and has it in their passport.`}
     />
   )
 }

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import type { Card, GameState, HobbyCard, Player } from '../../net/protocol'
 import { balanceSheet, incomeLines, spendingLines } from '../logic/balanceSheet'
 import { isCrowded, openDecisions } from '../logic/decisions'
@@ -9,10 +9,13 @@ import { card, player, state } from '../logic/testState'
 import { ActionPanel } from '../turn/ActionPanel'
 import { RollStage, WithDice } from '../turn/RollStage'
 import { HobbyColumn } from './HobbyColumn'
+import { Cards } from '../table/stages/dealt'
 
 vi.hoisted(() => {
   globalThis.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
 })
+
+beforeAll(Cards.fetch) // which a game does as it opens
 
 const words = (node: ReactNode) => renderToStaticMarkup(node).replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/\s+/g, ' ').replace(/ ([,.])/g, '$1').trim()
 const idle = { act: () => {}, busy: false }
@@ -34,8 +37,8 @@ describe('being asked along', () => {
   })
   it('keeps somebody else\'s money out of it for an onlooker', () => {
     const page = panel(it_, player(), { turnId: 'bea', waiting: ['bea'] })
-    expect(page).toContain('Bea was told: “A trial flight.”')
-    expect(page).not.toContain('You have left each month')
+    expect(page).toContain('This is for Bea to settle.')
+    expect(page).not.toMatch(/left each month|A trial flight|£/)
   })
   it('says what was answered', () => {
     const outcome = { chosen: 0, result: 'joined' as const, text: 'You start before the next payday.', paid: 165 }

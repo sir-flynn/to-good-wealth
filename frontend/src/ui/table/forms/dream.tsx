@@ -6,6 +6,7 @@ import { DreamOffer } from '../../card/DreamOffer'
 import { useDreamInView } from '../../card/useDreamInView'
 import { useTight } from '../../card/useTight'
 import { YesOrNo } from '../../card/YesOrNo'
+import { stageNews } from '../../logic/closing'
 import { dreamGap, dreamOf } from '../../logic/progress'
 import { Figures } from '../Figures'
 import { Rows } from '../Rows'
@@ -32,8 +33,8 @@ export function DreamForm(props: FormProps) {
           {!low && stamps}
         </>
       }
+      first={card.taken && state.closing && <p>{stageNews(state, me)}</p>}
       more={<>{low && stamps}<DreamNote card={card} state={state} me={me} /></>} // where there is little room, the words matter more
-      theirs={(name) => `${name} won their dream.`}
       answers={(no) => <DreamOffer {...props}>{no}</DreamOffer>}
     />
   )

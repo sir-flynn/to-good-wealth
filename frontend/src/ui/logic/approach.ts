@@ -17,21 +17,20 @@ export const clueFacts = ({ pays, clues }: Approach): Fact[] =>
 
 export const CHECK_EXPLAINED = 'Somebody looks the firm up on the official register and asks around. They are right about nine times in ten.'
 
-/** What the player's choice was worth, now that everyone knows what the offer was. Watchers are told by name. */
-export function verdict(card: Card, watching?: string): string | null {
+/** What the player's choice was worth, now that everyone knows what the offer was. */
+export function verdict(card: Card): string | null {
   const reveal = card.approach?.reveal
   if (!reveal) return null
-  const who = watching ?? 'You'
   const cost = card.cost ?? 0
   const change = reveal.back - cost
   if (card.taken) {
-    if (reveal.kind === 'scam') return `${who} put in ${money(cost)} and lost it.`
-    return `${who} put in ${money(cost)} and got ${money(reveal.back)} back, ${money(Math.abs(change))} ${change < 0 ? 'less' : 'more'}.`
+    if (reveal.kind === 'scam') return `You put in ${money(cost)} and lost it.`
+    return `You put in ${money(cost)} and got ${money(reveal.back)} back, ${money(Math.abs(change))} ${change < 0 ? 'less' : 'more'}.`
   }
-  if (reveal.kind === 'scam') return `${who} turned it down and kept ${money(cost)} that would have gone for good.`
+  if (reveal.kind === 'scam') return `You turned it down and kept ${money(cost)} that would have gone for good.`
   return change < 0
-    ? `${who} turned it down. Saying yes would have lost ${money(-change)}.`
-    : `${who} turned it down. Saying yes would have made ${money(change)}.`
+    ? `You turned it down. Saying yes would have lost ${money(-change)}.`
+    : `You turned it down. Saying yes would have made ${money(change)}.`
 }
 
 /** What to take away from it. Being caught out is never the player's fault. */

@@ -17,12 +17,18 @@ it('says what a deal takes, what was offered, and what came of it', () => {
 
 it('has one line for a letter from the Ministry, whoever it is really from', () => {
   const real = told({ kind: 'tax', from: 'ministry', title: 'Your return is due', body: 'Pay.', cost: 152 })
-  expect(real).toEqual({ title: 'A letter', words: 'A letter from the Ministry came for Bea.', sealed: true })
+  expect(real).toEqual({ title: 'A letter', words: 'A letter from the Ministry of Brown Envelopes came for Bea.', sealed: true })
   expect(told({ kind: 'approach', from: 'ministry', title: 'Your return is dew', cost: 90 })).toEqual(real)
 })
 
-it('does not even name what is between somebody and an adviser, or a man with a price for an honour', () => {
-  for (const kind of ['tax', 'caller'] as const) expect(JSON.stringify(told({ kind, title: 'A pleasant man to see you', cost: 5000 }))).not.toMatch(/pleasant|5,000/)
+it('does not even name what is between somebody and a man with a price for an honour, or their VAT', () => {
+  for (const shown of [{ kind: 'caller' }, { kind: 'tax', vat: 'early' }, { kind: 'repair', vat: 'squeeze' }] as const) expect(JSON.stringify(told({ ...shown, title: 'A pleasant man to see you', cost: 5000 }))).not.toMatch(/pleasant|5,000/)
+})
+
+it('has the table see whether somebody said yes to an adviser, and neither his words nor his price', () => {
+  const advice = { kind: 'tax' as const, title: 'A clever arrangement', body: 'It is approved.', cost: 5000, tax: { answers: ['Send it round', 'No'], costs: [5000, 0], outcome: { chosen: 0, result: 'joined' as const, text: 'A van comes.' } } }
+  expect(told(advice)).toMatchObject({ title: 'A clever arrangement', came: 'Bea chose: send it round.' })
+  expect(JSON.stringify(told(advice))).not.toMatch(/approved|5,000|van/)
 })
 
 it('speaks of whoever it came to, and quotes what was said to them', () => {

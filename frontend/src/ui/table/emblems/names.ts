@@ -26,7 +26,8 @@ const KINDS: Partial<Record<CardKind, EmblemName>> = {
 }
 
 /** What a card shows, by what is for sale, where it is, whose problem it is and what kind of card it is, in that order. */
-export function emblemOf({ class: type, place, publicity, kind }: Pick<Card, 'class' | 'place' | 'publicity' | 'kind'>): EmblemName {
+export function emblemOf({ class: type, place, publicity, hobby, kind }: Pick<Card, 'class' | 'place' | 'publicity' | 'hobby' | 'kind'>): EmblemName {
+  if (hobby && hobby.id !== 'bees') return 'cups' // most are company, whatever else they are
   const group = publicity?.problem?.group
   return (type !== undefined && Object.hasOwn(CLASSES, type) && CLASSES[type]) || (place && PLACES[place.category]) || (group && group !== 'world' && GROUPS[group]) || KINDS[kind] || 'sign'
 }

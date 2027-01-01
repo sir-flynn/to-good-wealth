@@ -1,17 +1,20 @@
 import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import type { Card, Fame, GameState, Next, Outcome, Player, Relying } from '../../net/protocol'
 import { forTheBuyer } from '../logic/dreamNews'
 import { nextInLine, problemAhead } from '../logic/relying'
 import { card, player, state } from '../logic/testState'
 import { ActionPanel } from '../turn/ActionPanel'
 import { CountingOnYou } from './CountingOnYou'
+import { Cards } from '../table/stages/dealt'
 
 // The layouts ask the browser about its window as soon as they load.
 vi.hoisted(() => {
   globalThis.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
 })
+
+beforeAll(Cards.fetch) // which a game does as it opens
 
 const markup = (node: ReactNode) => renderToStaticMarkup(node).replace(/&#x27;/g, "'")
 const words = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').replace(/ ([,.])/g, '$1').trim()
@@ -53,23 +56,21 @@ describe('a problem', () => {
     const me = known(-10)
     expect(answer(panel(state([me], { card: asked('problem', [1_600_000, 800_000, 0]) }), me), 'Say nothing')![1]).not.toContain('aria-disabled')
   })
-  it('shows an onlooker the story, the reason and the prices, with nothing to press', () => {
+  it('tells an onlooker whose it is and why it came, and keeps the story and the prices', () => {
     const bea = { ...known(5_000_000), id: 'bea', name: 'Bea' }
     const now = state([player(), bea], { turnNo: 20, card: asked('problem', [1_600_000, 800_000, 0]), turnId: 'bea', waiting: ['bea'] })
     const page = panel(now, now.players[0])
-    for (const part of ['There is a wall.', 'It came to Bea because they let 3 homes.', 'Mend them all £1,600,000', 'Say nothing Free', 'Waiting for Bea']) expect(words(page)).toContain(part)
-    expect(words(page)).toContain('Bea was told: “There is a wall.”')
+    for (const part of ['It came to Bea because they let 3 homes.', 'Bea is choosing']) expect(words(page)).toContain(part)
+    expect(words(page)).not.toMatch(/There is a wall|£1,600,000|Say nothing/)
     expect(answer(page, 'Mend')).toBeUndefined()
   })
-  it('tells an onlooker how it ended, after what it was about', () => {
+  it('tells an onlooker what was chosen and what it did to a name, and no more', () => {
     const bea = { ...known(5_000_000), id: 'bea', name: 'Bea' }
     const outcome = { chosen: 0, change: 4, reputation: 52, text: 'They sent you the hat.', notes: ['Sam was beside you.'], lesson: 'Mend the cause.', because: 'This came to you because you let 3 homes.' }
     const now = state([player(), bea], { turnNo: 20, card: asked('problem', [1_600_000, 800_000, 0], outcome), turnId: 'bea', waiting: ['bea'] })
     const page = words(panel(now, now.players[0]))
-    const order = ['Bea was told: “There is a wall.”', 'Bea: reputation +4, to 52. They chose: mend them all.', 'Then they heard: “They sent you the hat.”', 'This came to Bea because they let 3 homes.', 'Mend the cause.'].map((part) => page.indexOf(part))
-    expect(order).not.toContain(-1)
-    expect(order).toEqual([...order].sort((a, b) => a - b))
-    expect(page).not.toContain('Sam was beside')
+    expect(page).toContain('Bea chose: mend them all. Reputation +4.')
+    expect(page).not.toMatch(/Sam was beside|the hat|Mend the cause|There is a wall/)
   })
   it('says what it cost, why it came and what would have made it smaller', () => {
     const because = 'This came to you because you let 3 homes. It would have been smaller if you had insured your home.'
@@ -97,7 +98,9 @@ describe('a letter', () => {
     const mine = words(panel(state([player()], { card: asked('letter', [1, 0], outcome) }), player()))
     const theirs = state([player(), bea], { card: asked('letter', [1, 0], outcome), turnId: 'bea', waiting: ['bea'] })
     expect(mine).toContain('You left it. You meant to reply. It will be first in line after your dream, and one size bigger.')
-    expect(words(panel(theirs, theirs.players[0]))).toContain("Bea left it. Then they heard: “You meant to reply.” It will be first in line after Bea's dream, and one size bigger.")
+    const watched = words(panel(theirs, theirs.players[0]))
+    expect(watched).toContain('Bea chose: leave it.')
+    expect(watched).not.toMatch(/reputation|You meant to reply/i)
     expect(mine).not.toMatch(/reputation/i)
   })
 })

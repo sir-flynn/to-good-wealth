@@ -17,13 +17,6 @@
   display: none;
 }
 
-/* On somebody else's card it is a line among the words, which has room in the smallest place. */
-.price b {
-  margin-right: 4px;
-  color: var(--words);
-  font: 400 20px/26px var(--krona);
-}
-
 .whose {
   --swatch-edge: var(--faint);
 
@@ -95,13 +88,8 @@
   background: #6b4f2a;
 }
 
-:global(article):has(.price) h1 {
-  font-size: 21px;
-}
-
 @media (max-width: 739px) {
-  :global([data-form='side']) :global(article):has(.told) h1,
-  :global([data-form='upright']) :global(article):has(.price) h1 {
+  :global([data-form='side']) :global(article):has(.told) h1 {
     font-size: 17px;
   }
 }

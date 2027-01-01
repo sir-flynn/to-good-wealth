@@ -14,7 +14,6 @@ import { FittedCard } from './FittedCard'
 import { SellShares } from './SellShares'
 import { ShareBuy } from './ShareBuy'
 import styles from './Shares.module.css'
-import { WatchedCard } from './WatchedCard'
 
 interface Props extends ActionSender { card: Card; state: GameState; me: Player }
 
@@ -27,12 +26,11 @@ export function SharesCard(props: Props) {
   const narrow = form === 'side' || height <= 640 // no room for the line that it stands on
   const usual = high > low && `Usually ${money(low)} to ${money(high)}.`
   const { accept, sells: [holding], finish } = cardMoves(card, state, me)
-  if (!finish) return <WatchedCard {...props} />
   const mine = state.turnId === me.id
   const canBuy = accept === 'shares'
   const taken = mine && takenCopy(card, me)
   const sells = holding && (!canBuy || selling)
-  const done = <Button primary={!canBuy && !holding} cue={canBuy || holding ? 'ui-cancel' : 'ui-confirm'} disabled={busy} onClick={() => act({ type: 'done' })}>{finish}</Button>
+  const done = finish && <Button primary={!canBuy && !holding} cue={canBuy || holding ? 'ui-cancel' : 'ui-confirm'} disabled={busy} onClick={() => act({ type: 'done' })}>{finish}</Button>
   return (
     <FittedCard
       form="deal" title={card.title} emblem={<Emblem name="certificate" />}

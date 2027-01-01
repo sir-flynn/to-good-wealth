@@ -1,15 +1,18 @@
 import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { expect, it, vi } from 'vitest'
+import { beforeAll, expect, it, vi } from 'vitest'
 import type { GameState, Player } from '../../net/protocol'
 import { card, player, race, score, stamps, state } from '../logic/testState'
 import { Flag } from '../table/Corner'
 import { Seats } from '../table/Seats'
 import { ActionPanel } from '../turn/ActionPanel'
+import { Cards } from '../table/stages/dealt'
 
 vi.hoisted(() => {
   globalThis.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
 })
+
+beforeAll(Cards.fetch) // which a game does as it opens
 
 /** What the flag says to whoever does not see it, and all that stands on it. */
 const flag = (now: GameState, who: Player) => renderToStaticMarkup(<Flag state={now} me={who} open={() => {}} />).replace(/<button[^>]*aria-label="([^"]*)"[^>]*>/, '$1 ').replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/\s+/g, ' ')

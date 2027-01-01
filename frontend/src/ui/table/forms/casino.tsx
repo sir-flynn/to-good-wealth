@@ -1,7 +1,8 @@
 import { CasinoNote, casinoFacts } from '../../affairs/CasinoNote'
 import { CasinoTable } from '../../affairs/CasinoTable'
 import { LeaveIt } from '../../affairs/Choice'
-import { readingOf, Told } from '../../affairs/Told'
+import { Told } from '../../affairs/Told'
+import { cardMoves } from '../../logic/cardMoves'
 import { Rows } from '../Rows'
 import type { FormProps } from '.'
 
@@ -9,20 +10,17 @@ import type { FormProps } from '.'
 export function CasinoForm(props: FormProps) {
   const { card, state, me, act, busy } = props
   const { casino } = card
-  const reading = readingOf(card, state, me)
-  const { theirs, watching, moves, tale } = reading
   if (!casino) return null
   return (
     <Told
-      form={casino.lesson && !theirs ? 'report' : 'offer'}
+      form={casino.lesson ? 'report' : 'offer'}
       from={props}
-      reading={reading}
-      tale={(!casino.last || watching) && tale}
-      rule={<Rows rows={casinoFacts({ casino, house: state.house, watching })} />}
+      tale={!casino.last && card.body}
+      rule={<Rows rows={casinoFacts({ casino, house: state.house })} />}
       news={`${casino.spins} ${casino.lesson ?? ''}`}
-      asks={<CasinoTable casino={casino} me={me} act={act} busy={busy}><LeaveIt label={moves.finish} act={act} busy={busy} /></CasinoTable>}
+      asks={<CasinoTable casino={casino} me={me} act={act} busy={busy}><LeaveIt label={cardMoves(card, state, me).finish} act={act} busy={busy} /></CasinoTable>}
     >
-      <CasinoNote casino={casino} watching={watching} />
+      <CasinoNote casino={casino} />
     </Told>
   )
 }

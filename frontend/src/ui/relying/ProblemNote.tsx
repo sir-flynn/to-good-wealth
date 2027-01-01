@@ -1,11 +1,8 @@
-import { money } from '../../net/money'
 import type { Card } from '../../net/protocol'
-import { CouldAnswer } from '../affairs/CouldAnswer'
-import { aboutThem } from '../logic/aboutThem'
 import { named } from '../logic/relying'
 import styles from './ProblemNote.module.css'
 
-interface Props { card: Card; /** What the player looking at it could pay. */ cash: number; /** The player it came to, when it is not this one. */ watching?: string }
+interface Props { card: Card; /** What the player looking at it could pay. */ cash: number }
 
 const NO_LOANS = 'There are no loans out here.'
 const RULES = {
@@ -20,19 +17,17 @@ function ruleFor(kind: 'letter' | 'problem', costs: number[], cash: number): str
   return payable < costs.length ? `${RULES[kind]} ${NO_LOANS}` : RULES[kind]
 }
 
-/** Below the story of a letter or a problem: whose it is, how big, and why it came. An onlooker also sees what could be answered. */
-export function ProblemNote({ card: { kind, publicity }, cash, watching }: Props) {
+/** Below the story of a letter or a problem: whose it is, how big, and why it came. */
+export function ProblemNote({ card: { kind, publicity }, cash }: Props) {
   if (!publicity?.problem || publicity.outcome) return null
-  const { problem, answers, costs = [] } = publicity
-  const why = `It came to you because ${problem.why}.`
+  const { problem, costs = [] } = publicity
   return (
     <>
       <p>
-        <strong>{named(problem)}.</strong> {watching ? aboutThem(why, watching) : why}
+        <strong>{named(problem)}.</strong> It came to you because {problem.why}.
       </p>
       {problem.note && <p className={styles.rule}>{problem.note}</p>}
-      {!watching && <p className={styles.rule}>{ruleFor(kind === 'letter' ? 'letter' : 'problem', costs, cash)}</p>}
-      {watching && <CouldAnswer answers={answers.map((label, i) => ({ label, value: costs[i] ? money(costs[i]) : 'Free' }))} />}
+      <p className={styles.rule}>{ruleFor(kind === 'letter' ? 'letter' : 'problem', costs, cash)}</p>
     </>
   )
 }

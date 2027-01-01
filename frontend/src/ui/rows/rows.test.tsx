@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import type { Player, Row, RowCard } from '../../net/protocol'
 import { rowCues } from '../../audio/director/rows'
 import { announcement } from '../logic/announcement'
@@ -12,10 +12,13 @@ import { RowDialog } from './RowDialog'
 import { RowLine } from './RowLine'
 import { RowMoney } from './RowMoney'
 import { RowNews } from './RowNews'
+import { Cards } from '../table/stages/dealt'
 
 vi.hoisted(() => {
   globalThis.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
 })
+
+beforeAll(Cards.fetch) // which a game does as it opens
 
 const words = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/\s+/g, ' ').replace(/ ([,.])/g, '$1').trim()
 const markup = (node: ReactNode) => renderToStaticMarkup(node)
@@ -78,11 +81,10 @@ describe('a notice', () => {
     expect(page).not.toContain('£400,000 for certain')
     expect(words(panel({ ...notice, outcome: { chosen: -1, text: 'You will hear.' } }))).toContain('You did not answer.')
   })
-  it('shows everybody else whose it is and what could be answered, with nothing to press', () => {
+  it('shows everybody else whose it is, and keeps what could be answered', () => {
     const page = panel(notice, { turnId: 'bea', waiting: ['bea'] })
     expect(words(page)).toContain('Bea has a notice from Quorrow.')
-    expect(words(page)).toContain('Carry on as you are £800,000 if it happens')
-    expect(page).not.toMatch(/<button[^>]*>[^<]*<span[^>]*>Carry on/)
+    expect(page).not.toMatch(/Carry on as you are|£800,000|<button/)
   })
   it('says nothing of the space beneath it, which comes afterwards', () => {
     expect(words(panel(notice, {}, { ...me, pos: 4 }))).not.toContain('Starbonne')

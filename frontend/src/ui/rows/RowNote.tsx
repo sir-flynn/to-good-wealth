@@ -1,32 +1,29 @@
 import { money } from '../../net/money'
-import type { GameState, RowCard } from '../../net/protocol'
-import { CouldAnswer } from '../affairs/CouldAnswer'
+import type { RowCard } from '../../net/protocol'
 import text from '../common/text.module.css'
 import { Fold } from '../help/Fold'
-import { answerPrice, rowChoice, whoseRow } from '../logic/rows'
+import { rowChoice } from '../logic/rows'
 import styles from './RowNote.module.css'
 
-interface Props { face: RowCard; state: GameState; /** The player whose card it is, when it is not this one. */ watching?: string }
+interface Props { face: RowCard }
 
 /** What goes with a contract or a notice besides its story: how it is paid for or, once it is answered, when there will be news. */
-export function RowNote({ face, state, watching }: Props) {
-  const { step, answers, most, more, outcome } = face
+export function RowNote({ face }: Props) {
+  const { step, most, more, outcome } = face
   if (outcome) {
     return (
       <>
-        <p className={text.quiet}>{rowChoice(face, watching)}</p>
-        <p className={text.body}>{watching ? `Then they heard: “${outcome.text}”` : outcome.text}</p>
+        <p className={text.quiet}>{rowChoice(face)}</p>
+        <p className={text.body}>{outcome.text}</p>
         {outcome.lesson && <p className={text.note}>{outcome.lesson}</p>}
       </>
     )
   }
   return (
     <>
-      {watching && <p className={text.note}>{whoseRow(face, watching, state.row)}</p>}
-      {watching && <CouldAnswer answers={answers.map((answer) => ({ label: answer.label, value: answerPrice(answer) }))} />}
       {step === 'notice' && (
         <p className={styles.terms}>
-          Taken from {watching ? 'their' : 'your'} next four paydays. If the race ends first, this is settled then. {most ? `The most any of these could cost is ${money(most)}. ` : ''}Saying nothing costs more.
+          Taken from your next four paydays. If the race ends first, this is settled then. {most ? `The most any of these could cost is ${money(most)}. ` : ''}Saying nothing costs more.
         </p>
       )}
       {more && more.length > 0 && <Fold title="Why they ask">{more.map((line) => <p key={line} className={text.quiet}>{line}</p>)}</Fold>}

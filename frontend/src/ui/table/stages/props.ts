@@ -4,6 +4,9 @@ import type { ActionSender } from '../../turn/useAction'
 /** Everything that a turn may be at. Each has a file of its own here, so that whoever changes one opens no other. */
 export type Moment = 'paused' | 'dream' | 'clock' | 'legacy' | 'opening' | 'moving' | 'roll' | 'choose' | 'watch' | 'sleeping' | 'letter' | 'card'
 
+/** The moments that lie on the table as a card. */
+export type Dealt = Extract<Moment, 'card' | 'letter' | 'sleeping' | 'dream' | 'clock' | 'legacy'>
+
 export interface StageProps extends ActionSender {
   state: GameState
   me: Player

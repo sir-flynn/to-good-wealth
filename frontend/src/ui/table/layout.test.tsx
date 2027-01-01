@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server'
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, expect, it, vi } from 'vitest'
 import type { Card, GameState, Player, Row, World } from '../../net/protocol'
 import { useBoard } from '../../scene/store'
 import { useCeremony } from '../../scene/honours/room'
@@ -10,11 +10,14 @@ import { placesFor } from './places'
 import { Seats } from './Seats'
 import { PlacesContext } from './usePlaces'
 import { asSettled } from './useStill'
+import { Cards } from './stages/dealt'
 
 let form = 'laptop'
 vi.hoisted(() => {
   globalThis.matchMedia = ((query: string) => ({ get matches() { return /portrait/.test(query) ? form === 'upright' : /960/.test(query) ? form === 'laptop' : form !== 'upright' }, addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
 })
+
+beforeAll(Cards.fetch) // which a game does as it opens
 const look = (wide: boolean) => Object.assign(useBoard.getInitialState(), { wide })
 const at = (guide: { at: string | null; asked: boolean }) => Object.assign(useGuide.getInitialState(), { ...guide, open: guide.at !== null })
 afterEach(() => { vi.unstubAllGlobals(); look(false); at({ at: null, asked: false }) })
