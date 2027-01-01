@@ -3,6 +3,7 @@ import type { Card, CardKind, GameState } from '../../net/protocol'
 import { aboutThem } from '../logic/aboutThem'
 import { spinNews } from '../logic/casino'
 import { signed } from '../logic/fame'
+import { formOf } from '../logic/formOf'
 import { lost, outcome as offerNews } from '../logic/haggling'
 import { choseWords, mendingOf } from '../logic/mending'
 import { rowChoice, whoseRow } from '../logic/rows'
@@ -60,7 +61,7 @@ const TOLD: Record<CardKind, Telling> = {
       : { words: `${name} has just landed here.`, ...now(card, 'for a stake'), came: card.taken ? `${name} bought a stake.` : undefined }
   },
   giving: (card, name) => ({ words: `${name} can give something back.`, ...now(card, 'to give'), came: card.taken ? `${name} gave it.` : undefined }),
-  company: (card, name) => ({ words: `This is about something ${name} runs.`, came: card.taken ? (card.effect === 'float' ? `${name} took it to the stock market.` : `${name} made it bigger.`) : undefined }),
+  company: (card, name) => ({ words: `This is about something ${name} runs.`, came: card.taken ? (card.effect === 'float' ? `${name} took a business of theirs to the stock market.` : `${name} made a business of theirs bigger.`) : undefined }),
   bill,
   baby: bill,
   redundancy: bill,
@@ -90,6 +91,14 @@ const TOLD: Record<CardKind, Telling> = {
 
 /** A title that speaks to its player. */
 const QUOTED = /\byour?\b/i
+
+/** Kinds that only say what has happened already. */
+const TELLS = new Set(['bill', 'payday', 'report'])
+
+/** Whether its player still has a choice to make. Of what is private not even this is told, as it would tell one letter from another. */
+export const isOpen = (card: Card, state: GameState) =>
+  !card.from && !card.vat && card.kind !== 'tax' && card.kind !== 'caller' && !TELLS.has(formOf(card, state)) &&
+  !(card.taken || lost(card) || card.publicity?.outcome || card.craze?.outcome || card.row?.outcome || card.approach?.reveal || card.casino?.lesson || mendingOf(card)?.outcome)
 
 /** From a list of what may be told, kind by kind: a card's own words, its advice and what somebody else thinks of it stay with its player. */
 export function watchedCard(card: Card, them: PublicPlayer, state: GameState): Watched {

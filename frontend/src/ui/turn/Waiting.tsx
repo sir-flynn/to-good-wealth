@@ -1,19 +1,15 @@
 import { useLayoutEffect, useRef } from 'react'
-import type { Card, GameState } from '../../net/protocol'
+import type { GameState } from '../../net/protocol'
 import text from '../common/text.module.css'
 import { awayNews, decidingNews, isAway, isPlayedFor, quietNews, waitingNews } from '../logic/away'
-import { lost } from '../logic/haggling'
-import { mendingOf } from '../logic/mending'
 import { plural } from '../logic/words'
 import { useSettings } from '../../settings/store'
 import { Swatch } from '../players/Swatch'
 import { idleWords } from './idle'
 import { LAST_SECONDS, useCountdown } from './useCountdown'
 import { useWaited } from './useWaited'
+import { isOpen } from './watched'
 import styles from './Waiting.module.css'
-
-/** What came of it is there to read, so there is nothing left to choose. */
-const isSettled = (card: Card) => Boolean(card.taken || lost(card) || card.publicity?.outcome || card.craze?.outcome || card.row?.outcome || card.approach?.reveal || card.casino?.lesson || mendingOf(card)?.outcome)
 
 /** Who is holding things up, and how long they have left. */
 export function Waiting({ state, myId }: { state: GameState; myId: string }) {
@@ -28,7 +24,7 @@ export function Waiting({ state, myId }: { state: GameState; myId: string }) {
   if (me) return seconds !== null && <LastSeconds seconds={seconds} words={idleWords(state, me)} />
   if (others.length === 0) return null
   const [one] = others.length === 1 ? others : []
-  const choosing = one && !away && !one.still && !waited && state.phase === 'card' && state.card && !isSettled(state.card)
+  const choosing = one && !away && !one.still && !waited && state.phase === 'card' && state.card && isOpen(state.card, state)
   const news = away ? awayNews(away, playedFor) : one?.still ? quietNews(one) : waited && one ? decidingNews(one, waited) : waitingNews(others)
   return (
     <p className={`${styles.waiting} ${one ? styles.one : ''}`} style={one && { background: one.colour }}>
