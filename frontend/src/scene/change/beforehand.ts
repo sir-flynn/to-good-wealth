@@ -28,4 +28,5 @@ export async function makeBeforehand(quality: Preset, textures: TextureSet, want
     if (!wanted()) return
     await work()
   }
+  await breathe() // what comes next takes as long again
 }
