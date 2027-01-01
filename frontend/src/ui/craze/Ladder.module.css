@@ -22,13 +22,11 @@
   font-weight: 700;
 }
 
-:global([data-form='upright']) .ladder,
-:global([data-form='side']) .ladder {
+:global(:is([data-form='upright'], [data-form='side'])) .ladder {
   gap: 4px;
 }
 
-:global([data-form='upright']) .ladder li,
-:global([data-form='side']) .ladder li {
+:global(:is([data-form='upright'], [data-form='side'])) .ladder li {
   padding-top: 2px;
   border-top-width: 8px;
   font-size: 14px;

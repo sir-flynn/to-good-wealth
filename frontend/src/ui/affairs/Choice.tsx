@@ -1,7 +1,8 @@
-import { type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { money } from '../../net/money'
 import { Button } from '../common/Button'
 import { ButtonRow } from '../common/ButtonRow'
+import type { ActionSender } from '../turn/useAction'
 import styles from './Choice.module.css'
 
 const LONG = 52 // letters of price, past which it stands under the name
@@ -21,13 +22,13 @@ export function Choice({ label, detail, short = 0, busy, onClick }: Props) {
   const lacking = short > 0
   const long = detail.length > LONG
   const [, price = detail, pause = '. ', rest = ''] = (!long && /^(.*?)(, |\. )(.*)$/s.exec(detail)) || []
-  const parts = [[pause, rest], [', ', lacking ? `${money(short)} short` : '']].filter(([, words]) => words)
+  const under = (said: string, words: string) => words && <span><span className={styles.pause}>{said}</span>{words}</span>
   return (
     <Button data-long={long || undefined} disabled={!lacking && busy} aria-disabled={lacking || undefined} onClick={onClick}>
       <span>{label}<span className={styles.pause}>. </span></span>
       <span className={styles.price}>
         {long ? <span>{price}</span> : <b>{price}</b>}
-        {parts.map(([said, words]) => <span key={words}><span className={styles.pause}>{said}</span>{words}</span>)}
+        {under(pause, rest)}{under(', ', lacking ? `${money(short)} short` : '')}
       </span>
     </Button>
   )
@@ -40,3 +41,6 @@ export const Alike = ({ children }: { children: ReactNode }) => <div className={
 export const Choices = ({ stacked = true, note, children }: { stacked?: boolean; note?: ReactNode; children: ReactNode }) => (
   <div className={`${styles.choices} ${stacked ? styles.stacked : ''}`}><ButtonRow note={note}>{children}</ButtonRow></div>
 )
+
+/** The answer that finishes with a card and changes nothing. */
+export const LeaveIt = ({ label, act, busy }: ActionSender & { label: string | null }) => <Button cue="ui-cancel" disabled={busy} onClick={() => act({ type: 'done' })}><span>{label}</span></Button>

@@ -23,7 +23,7 @@ export function RowNote({ face, state, watching }: Props) {
   return (
     <>
       {watching && <p className={text.note}>{whoseRow(face, watching, state.row)}</p>}
-      {watching && <CouldAnswer answers={answers.map((answer) => ({ label: answer.label, price: answerPrice(answer) }))} />}
+      {watching && <CouldAnswer answers={answers.map((answer) => ({ label: answer.label, value: answerPrice(answer) }))} />}
       {step === 'notice' && (
         <p className={styles.terms}>
           Taken from {watching ? 'their' : 'your'} next four paydays. If the race ends first, this is settled then. {most ? `The most any of these could cost is ${money(most)}. ` : ''}Saying nothing costs more.

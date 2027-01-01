@@ -24,7 +24,7 @@ export function CrazeFacts({ face, player }: { face: CrazeCard; player: Player }
       {rule && <p>{rule}</p>}
       {!craze.spoiled && <Ladder ladder={face.ladder} minutes={craze.minutes} />}
       <CrazeWorth face={face} craze={craze} whose="Their" />
-      <CouldAnswer answers={face.answers.map(({ label, detail }) => ({ label: `${label}.`, price: `${detail}.` }))} />
+      <CouldAnswer answers={face.answers.map(({ label, detail }) => ({ label: `${label}.`, value: `${detail}.` }))} />
     </>
   )
 }

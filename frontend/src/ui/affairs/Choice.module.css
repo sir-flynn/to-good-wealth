@@ -77,7 +77,6 @@
   text-align: left;
 }
 
-
 :global([data-form='side']) .stacked {
   margin-top: 0;
 }
@@ -102,37 +101,12 @@
   line-height: 19px;
 }
 
-/* Four of them stand two by two then, each price under its name. */
+/* Four of them stand two by two then. */
 :global([data-form='laptop']) [data-paper]:has([data-brief]) .choices > div:has(> button:nth-of-type(4)) > :global(.button.button) {
   flex: 1 1 40%;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 0;
-  padding-inline: 10px;
 }
 
-:global([data-form='laptop']) [data-paper]:has([data-brief]) .choices > div:has(> button:nth-of-type(4)) .price {
-  max-width: none;
-}
-
-:global([data-form='laptop']) [data-paper]:has([data-brief]) .choices > div:has(> button:nth-of-type(4)) .price {
-  text-align: left;
-}
-
-@media (max-width: 359px) {
-  .stacked.stacked :global(.button.button) {
-    display: block;
-  }
-
-  .stacked .price {
-    display: block;
-    max-width: none;
-    text-align: left;
-  }
-}
-
-/* On its side they stand in one line under everything, each price under its name. */
+/* On its side they stand in one line under everything. */
 :global([data-form='side']) .choices :global(.button.button) {
   flex: 1 1 0;
   min-height: 46px;
@@ -141,27 +115,31 @@
   line-height: 19px;
 }
 
-:global([data-form='side']) .stacked :global(.button.button) {
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 0;
-}
-
 :global([data-form='side']) .stacked :global(.button)[data-long] {
   flex-grow: 2;
 }
 
-:global([data-form='side']) .stacked :global(.button) > :only-child {
-  flex: none;
+/* There, each price stands under its name. */
+:is(:global([data-form='side']) .stacked, :global([data-form='laptop']) [data-paper]:has([data-brief]) .choices > div:has(> button:nth-of-type(4))) :global(.button.button) {
+  display: grid;
+  align-content: center;
+  justify-content: start;
+  gap: 0;
 }
 
-:global([data-form='side']) .price {
+:is(:global([data-form='side']) .stacked, :global([data-form='laptop']) [data-paper]:has([data-brief]) .choices > div:has(> button:nth-of-type(4))) .price {
   max-width: none;
   text-align: left;
 }
 
-:global([data-form='side']) [data-long] > .price {
-  font-size: 14px;
-  line-height: 17px;
+@media (max-width: 359px) {
+  .stacked.stacked :global(.button.button) {
+    display: grid;
+    gap: 0;
+  }
+
+  .stacked .price {
+    max-width: none;
+    text-align: left;
+  }
 }

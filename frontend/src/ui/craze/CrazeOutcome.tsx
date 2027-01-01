@@ -2,7 +2,6 @@ import { money } from '../../net/money'
 import type { CrazeCard, Player } from '../../net/protocol'
 import text from '../common/text.module.css'
 import { crazeResult, turnsSoFar } from '../logic/craze'
-import { Clock } from './Clock'
 import styles from './CrazeOutcome.module.css'
 import { Ladder } from './Ladder'
 
@@ -21,7 +20,6 @@ export function CrazeOutcome({ face, player, mine }: Props) {
   return (
     <>
       <p className={`${styles.result} ${outcome.doubled || given ? styles.lit : ''}`}>
-        {!spoiled && <Clock minutes={outcome.minutes} size={40} />}
         <strong>{crazeResult(face, player, mine)}</strong>
       </p>
       {!given && <p className={text.quiet}>{answer ? `${who} chose: ${answer.label}.${moved(answer.cash)}` : `${who} did not answer.`}</p>}

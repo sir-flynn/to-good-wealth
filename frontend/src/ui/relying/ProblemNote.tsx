@@ -32,7 +32,7 @@ export function ProblemNote({ card: { kind, publicity }, cash, watching }: Props
       </p>
       {problem.note && <p className={styles.rule}>{problem.note}</p>}
       {!watching && <p className={styles.rule}>{ruleFor(kind === 'letter' ? 'letter' : 'problem', costs, cash)}</p>}
-      {watching && <CouldAnswer answers={answers.map((label, i) => ({ label, price: costs[i] ? money(costs[i]) : 'Free' }))} />}
+      {watching && <CouldAnswer answers={answers.map((label, i) => ({ label, value: costs[i] ? money(costs[i]) : 'Free' }))} />}
     </>
   )
 }
