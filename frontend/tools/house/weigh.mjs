@@ -38,37 +38,42 @@ const drawn = async (page) => {
 
 const work = workFolder('house-weigh-')
 try {
-  await Promise.all(pages.map(async (built) => {
+  const weighed = await Promise.allSettled(pages.map(async (built) => {
     const { url, stop } = await startServer({ page: built, work: work.path })
     try {
       for (const level of values.levels.split(',')) {
         const browser = await chromium.launch({ executablePath: process.env.HOUSE_BROWSER, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
-        const page = await browser.newPage({ viewport: VIEW })
-        page.setDefaultTimeout(60_000)
-        const fetched = []
-        page.on('requestfinished', (request) => { if (request.url().startsWith(url)) fetched.push(request.url()) })
-        await page.addInitScript(watchDrawing)
-        await page.addInitScript(watchPauses)
-        await page.addInitScript((quality) => localStorage.setItem('tgw-settings', JSON.stringify({ state: { quality, muted: true, sky: 'dusk', weather: false, reducedMotion: true }, version: 0 })), level)
-        await page.goto(url)
-        await page.waitForFunction(() => window.drawing.first)
-        const first = await page.evaluate(() => window.drawing.first)
-        await page.getByLabel('Your name').fill('Ada')
-        await page.getByRole('button', { name: 'Create a game' }).click()
-        await page.getByRole('button', { name: 'Add a bot' }).click()
-        await page.getByRole('button', { name: 'Start the game' }).click()
-        await page.getByRole('region', { name: /move$/ }).waitFor()
-        await sleep(6000)
-        const seat = await drawn(page)
-        const { arrived, uploads } = await page.evaluate(() => window.pauses)
-        const bytes = total(built, fetched)
-        console.log(`${built} ${level}: ${Math.round(seat.triangles).toLocaleString('en-GB')} triangles in ${seat.calls} calls, ${Math.round(bytes.bytes / 1024)} KB in ${bytes.files}; first picture ${Math.round(first)} ms, rooms at ${arrived.map(Math.round).join()} ms, slowest upload ${Math.max(...uploads).toFixed(1)} ms`)
-        await browser.close()
+        try {
+          const page = await browser.newPage({ viewport: VIEW })
+          page.setDefaultTimeout(60_000)
+          const fetched = []
+          page.on('requestfinished', (request) => { if (request.url().startsWith(url)) fetched.push(request.url()) })
+          await page.addInitScript(watchDrawing)
+          await page.addInitScript(watchPauses)
+          await page.addInitScript((quality) => localStorage.setItem('tgw-settings', JSON.stringify({ state: { quality, muted: true, sky: 'dusk', weather: false, reducedMotion: true }, version: 0 })), level)
+          await page.goto(url)
+          await page.waitForFunction(() => window.drawing.first)
+          const first = await page.evaluate(() => window.drawing.first)
+          await page.getByLabel('Your name').fill('Ada')
+          await page.getByRole('button', { name: 'Create a game' }).click()
+          await page.getByRole('button', { name: 'Add a bot' }).click()
+          await page.getByRole('button', { name: 'Start the game' }).click()
+          await page.getByRole('region', { name: /move$/ }).waitFor()
+          await sleep(6000)
+          const seat = await drawn(page)
+          const { arrived, uploads } = await page.evaluate(() => window.pauses)
+          const bytes = total(built, fetched)
+          console.log(`${built} ${level}: ${Math.round(seat.triangles).toLocaleString('en-GB')} triangles in ${seat.calls} calls, ${Math.round(bytes.bytes / 1024)} KB in ${bytes.files}; first picture ${Math.round(first)} ms, rooms at ${arrived.map(Math.round).join()} ms, slowest upload ${Math.max(...uploads).toFixed(1)} ms`)
+        } finally {
+          await browser.close()
+        }
       }
     } finally {
       await stop()
     }
   }))
+  const failed = weighed.find(({ status }) => status === 'rejected') // only now has every server ended
+  if (failed) throw failed.reason
 } finally {
   work.remove()
 }

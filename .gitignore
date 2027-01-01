@@ -61,4 +61,4 @@ world-*.tar
 *.las
 
 # Pictures of the house drawn to be looked at
-frontend/.house/
+.house/

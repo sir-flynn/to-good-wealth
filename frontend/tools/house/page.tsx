@@ -15,7 +15,7 @@ import { useBoard } from '../../src/scene/store'
 import type { Level } from '../../src/settings/levels'
 import { PRESETS } from '../../src/settings/presets'
 import { useSettings } from '../../src/settings/store'
-import { standFor } from './views'
+import { standFor, VIEWS } from './views'
 
 /** Long frames, so that the sky's light settles and the lamps finish easing. */
 const SETTLING = 4
@@ -25,7 +25,7 @@ export const HOURS = { day: 0.26, dusk: 0.64, late: 0.9 }
 
 export interface Wanted { view: string; level: Level; hour: keyof typeof HOURS; width: number; height: number; quality?: number }
 export interface Drawn { picture: string; triangles: number; calls: number }
-declare global { interface Window { house: (wanted: Wanted) => Promise<Drawn> } }
+declare global { interface Window { house: (wanted: Wanted) => Promise<Drawn>; views: readonly string[] } }
 
 extend(THREE as never)
 // the hour is chosen by moving this page's clock, and nothing else in it changes
@@ -60,6 +60,7 @@ function Drawn({ drawn }: { drawn: () => void }) {
   return null
 }
 
+window.views = VIEWS
 window.house = async ({ view, level, hour: when, width, height, quality = 0.9 }) => {
   hour = HOURS[when]
   await fetchFinish(PRESETS[level])

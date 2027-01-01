@@ -32,11 +32,13 @@ const INTO: Record<string, [eye: Vec3, at: Vec3, fov?: number]> = {
   study: [[-1, 2.2, 0], [-1.25, 2, -3]],
   younger: [[1, 2.2, 0], [1.2, 2, -3]],
   landing: [[-0.4, 2.1, 0], [0.05, 2, -3.5]],
+  along: [[2.1, 0.95, -1.75], [-0.6, 0.8, -3.2]],
   terrace: [[1.4, 1.5, 1.8], [3.4, 0.5, -1.1]],
   shade: [[-3.4, 1, 0.2], [-4.4, 0.7, -3]],
   pool: [[-1, 1.4, 1.6], [-3.2, 0.3, -1]],
 }
-export const ROOM_VIEWS = Object.keys(INTO)
+/** Every view there is, in the order in which they are drawn. */
+export const VIEWS = ['play', 'wide', 'look', 'front', 'left', 'right', 'back', 'above', 'near', ...Object.keys(INTO)]
 
 export function standFor(name: string, width: number, height: number): Stand {
   const insets = inGame(width, height, true)
