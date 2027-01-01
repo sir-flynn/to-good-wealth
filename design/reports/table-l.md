@@ -1,6 +1,6 @@
 # table-l: the dream, stays, giving, and news for all
 
-Branch `claude/table-l`, from `claude/table`. **Draft: Check is still running on `4e091ba8` ([run 53107834976](https://github.com/sir-flynn/to-good-wealth/actions/runs/53107834976)), so this piece is not finished yet.**
+Branch `claude/table-l`, from `claude/table`. Check is green on `4e091ba8`, in all three browsers, but for `TestEveryOtherRace`, as known from the join and with the same figures: 81.1% for the normal race of two without the running start, 80.4% for the short one ([run 53107834976](https://github.com/sir-flynn/to-good-wealth/actions/runs/53107834976)). Only this report comes after that commit, and its pictures are in the artifacts of that run.
 
 ## 1. Done
 
