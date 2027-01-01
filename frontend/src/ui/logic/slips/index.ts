@@ -54,14 +54,3 @@ const SEATS_SHOWN = 2
 
 /** Place cards have room for two between them, the newest. The rest is only in what has happened. */
 export const onSeats = (slips: SeatSlip[]): SeatSlip[] => slips.map((slip, i) => ({ slip, i })).sort((a, b) => b.slip.turn - a.slip.turn || b.i - a.i).slice(0, SEATS_SHOWN).map(({ slip }) => slip)
-
-/** Where a slip goes once it has run its time. A letter is kept with the letters, and what everybody saw in what has happened. */
-export type Filed = 'cash' | 'passport' | 'shares' | 'name' | 'letters' | 'log' | null
-const FILES: Record<SlipPlace | 'seats', Filed> = { book: 'cash', keys: 'cash', passport: 'passport', shares: 'shares', plate: 'name', post: 'letters', flag: 'log', seats: 'log', dream: null }
-export const filedUnder = (place: SlipPlace | 'seats'): Filed => FILES[place]
-
-/** How many things are new, said once for somebody who does not see them. */
-export function newsCount({ seats: _, ...places }: AllSlips): string | null {
-  const count = Object.values(places).filter((slips) => slips.some(({ quiet }) => !quiet)).length
-  return count === 0 ? null : count === 1 ? '1 thing is new' : `${count} things are new`
-}

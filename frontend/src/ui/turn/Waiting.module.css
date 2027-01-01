@@ -151,3 +151,10 @@
     font: 700 14px/20px var(--albert);
   }
 }
+
+/* Of a roll it is said over the dice, where no card may lie. */
+:global([data-card='small']) > .last {
+  padding: 6px 14px;
+  background: var(--paper);
+  color: var(--ink);
+}

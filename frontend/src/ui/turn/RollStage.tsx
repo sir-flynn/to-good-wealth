@@ -13,7 +13,6 @@ import { repayHint, rollHint } from '../logic/hints'
 import { marketHint } from '../logic/investing'
 import { loanHint } from '../logic/loanHint'
 import { pensionHint } from '../logic/pension'
-import { LastBuys } from '../race/LastBuys'
 import { SecondTurn } from '../race/SecondTurn'
 import { HonourNews } from '../honours/HonourNews'
 import { SleepingNews } from '../sleeping/SleepingNews'
@@ -64,7 +63,6 @@ export function RollStage({ me, state, act, busy }: Props) {
       actions={withDice && <RollButtons state={state} me={me} act={act} busy={busy} />}
     >
       <SecondTurn state={state} myId={me.id} />
-      <LastBuys state={state} me={me} />
       <Decisions state={state} me={me} act={act} busy={busy} />
       <BuildLine state={state} me={me} />
       <HiddenAsked act={act} busy={busy} />

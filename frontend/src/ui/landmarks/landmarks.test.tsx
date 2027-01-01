@@ -12,6 +12,7 @@ import { ActionPanel } from '../turn/ActionPanel'
 import { HoldingSheet } from '../works/HoldingSheet'
 import { LandmarksDialog } from './LandmarksDialog'
 import { Cards } from '../table/stages/dealt'
+import { LastBuys } from '../race/LastBuys'
 
 vi.hoisted(() => {
   globalThis.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
@@ -63,7 +64,7 @@ it('offers a part before the roll to whoever has the money, and not to anybody e
   const panel = (who: Player, patch: Partial<GameState> = {}) => words(<ActionPanel state={table({ turnNo: 9, ...patch }, who)} me={who} moving={false} />)
   expect(panel(me)).toContain('Build a part of a landmark, £1.4m 5 points for good. On offer: the Tram or the Workshop.')
   expect(panel({ ...me, cash: 1000 })).not.toContain('Build a part')
-  expect(panel(me, { closing: { left: 1 } })).toContain('The Workshop. Pay for a part for £1.4m. +5')
+  expect(words(<LastBuys state={table({ turnNo: 9, closing: { left: 1 } }, me)} me={me} />)).toContain('The Workshop. Pay for a part for £1.4m. +5')
 })
 
 it('counts a part among the next points, for as long as one can still be bought', () => {

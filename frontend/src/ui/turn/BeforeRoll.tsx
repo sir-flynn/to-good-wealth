@@ -19,7 +19,6 @@ import { SleepingNews } from '../sleeping/SleepingNews'
 import { usePlaces } from '../table/usePlaces'
 import { HiddenAsked } from '../tax/HiddenAsked'
 import styles from './BeforeRoll.module.css'
-import { OnDusk } from './Dealt'
 import { Decisions } from './Decisions'
 import { First, useFirst } from './First'
 import { LetterSlip } from './LetterSlip'
@@ -66,7 +65,7 @@ export function BeforeRoll({ state, me, mine, pieces, act, busy }: Props) {
         {sleeping && <div className={styles.note}><SleepingNews act={act} busy={busy} /></div>}
         {letters.length > 0 && <ul aria-label="From the Ministry">{letters.map((news) => <LetterSlip key={news.title} news={news} to={me.name} />)}</ul>}
         <BuildLine state={state} me={me} />
-        {last && <PartBoundary><Suspense><OnDusk><LastBuys state={state} me={me} /></OnDusk></Suspense></PartBoundary>}
+        {last && <PartBoundary><Suspense><div className={styles.note}><LastBuys state={state} me={me} /></div></Suspense></PartBoundary>}
         {news.length > 0 && <WhatIsNew me={me} pieces={news} />}
         <CallTime state={state} me={me} act={act} busy={busy} />
       </div>

@@ -9,6 +9,7 @@ import { ActionPanel } from '../turn/ActionPanel'
 import { Ended } from '../over/Ended'
 import { RaceDialog } from './RaceDialog'
 import { Cards } from '../table/stages/dealt'
+import { LastBuys } from './LastBuys'
 
 vi.hoisted(() => {
   globalThis.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
@@ -56,11 +57,12 @@ it('explains a second turn to whoever has it, and to whoever is watching', () =>
 })
 
 it('lists on a last turn what cash can still bring', () => {
+  const list = (me: Player, patch: Partial<GameState>) => words(<LastBuys state={table(me, patch)} me={me} />)
   const me = player({ ring: 'outer', cash: 100_000, holdings: [holding({ kind: 'business', name: 'The bakery', ways: [{ cost: 90_000, adds: 20_000, risk: 0 }] })] })
   const last = { closing: { left: 1, total: 2 }, scores: [score('me', 'Marlowe', { pays: 170_000 }), score('bea', 'Bea')] }
-  expect(panel(me, last)).toContain('£90k can still bring you 5 points.')
-  expect(panel(me, last)).toMatch(/The bakery\. [A-Z][a-z ]+ for £90k\. \+5/)
-  expect(panel({ ...me, holdings: [] }, last)).toContain('Cash brings no points, and there is nothing left to do to what you own.')
-  expect(panel({ ...me, cash: 10 }, last)).toContain('Cash brings no points, and nothing you own can be made bigger with as much as you have.')
-  expect(panel(me, { ...last, closing: { left: 2, total: 2 } })).not.toContain('can still bring')
+  expect(list(me, last)).toContain('£90k can still bring you 5 points.')
+  expect(list(me, last)).toMatch(/The bakery\. [A-Z][a-z ]+ for £90k\. \+5/)
+  expect(list({ ...me, holdings: [] }, last)).toContain('Cash brings no points, and there is nothing left to do to what you own.')
+  expect(list({ ...me, cash: 10 }, last)).toContain('Cash brings no points, and nothing you own can be made bigger with as much as you have.')
+  expect(list(me, { ...last, closing: { left: 2, total: 2 } })).not.toContain('can still bring')
 })
