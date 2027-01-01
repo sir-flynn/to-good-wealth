@@ -10,8 +10,8 @@ export { insetsForBay, insetsForClose, insetsForTown, tooThinForLabels } from '.
 export type Screen = 'welcome' | 'lobby' | 'game' | 'over'
 
 /** What the interface covers on each screen. */
-export function insetsFor(screen: Screen, layout: Layout, width: number, height: number, closeUp: boolean, covered: Covered = null): Insets {
+export function insetsFor(screen: Screen, layout: Layout, width: number, height: number, _closeUp: boolean, covered: Covered = null): Insets {
   if (screen === 'over') return overTheWin(layout, width, height)
-  if (screen !== 'game') return beforeTheGame(layout, screen, width, closeUp)
+  if (screen !== 'game') return beforeTheGame(layout, screen, width)
   return duringTheGame(layout, width, height, covered)
 }

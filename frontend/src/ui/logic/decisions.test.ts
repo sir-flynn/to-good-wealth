@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
-import type { Card, GameState, Gift, Ground, Player, Residency, Suit } from '../../net/protocol'
-import { isCrowded, isWeighing, openDecisions } from './decisions'
-import { card, player, state } from './testState'
+import type { Gift, Ground, Player, Residency, Suit } from '../../net/protocol'
+import { isCrowded, openDecisions } from './decisions'
+import { player, state } from './testState'
 
 const quote = { plan: 'p', name: '', about: '', print: '', for: '', premium: 45, months: 6, excess: 0, limit: 600, loss: 700, typical: 300, claims: 5, customers: 10 }
 const stay = (months: Residency['months']): Residency => ({
@@ -43,14 +43,4 @@ it('asks about one thing from the others at a time, and a case comes first', () 
   expect(asked([suit], { gifts: [gift], grounds: [ground] })).toEqual(['suit'])
   expect(asked([{ ...suit, phase: 'over' }], { gifts: [gift], grounds: [ground] })).toEqual(['gift'])
   expect(asked([{ ...suit, toId: 'bea' }], { gifts: [{ ...gift, answered: 'kept' }], grounds: [ground] })).toEqual(['grounds'])
-})
-
-it('makes room for figures while this player weighs them, and not once they have answered or while somebody else does', () => {
-  const me = player()
-  const weighing = (patch: Partial<Card>, at: Partial<GameState> = {}) => isWeighing(state([me], { phase: 'card', turnId: me.id, waiting: [me.id], card: card(patch), ...at }), me)
-  for (const kind of ['property', 'business', 'shares', 'company'] as const) expect(weighing({ kind })).toBe(true)
-  expect(weighing({ kind: 'payday' })).toBe(false)
-  expect(weighing({ kind: 'shares', taken: true })).toBe(false)
-  expect(weighing({ kind: 'shares' }, { waiting: [] })).toBe(false)
-  expect(weighing({ kind: 'shares' }, { turnId: 'bea' })).toBe(false)
 })

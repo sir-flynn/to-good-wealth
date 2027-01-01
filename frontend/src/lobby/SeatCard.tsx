@@ -1,8 +1,8 @@
-import { useId, useLayoutEffect, useRef, useState } from 'react'
-import { audio } from '../audio'
+import { useId, useState } from 'react'
 import type { GameState, Player } from '../net/protocol'
 import { pieceInfo } from '../pieces/info'
 import { Button } from '../ui/common/Button'
+import { useDialog } from '../ui/common/useDialog'
 import { DreamPicture } from './dreams/DreamPicture'
 import { RemoveQuestion } from './RemoveQuestion'
 import styles from './SeatCard.module.css'
@@ -22,39 +22,21 @@ interface Props {
 
 /** A place card, opened: what somebody is saving for and goes round as, and for the host the way to let them go. */
 export function SeatCard({ state, player, seat, isMe, onClose, onChange, onRemove }: Props) {
-  const ref = useRef<HTMLDialogElement>(null)
+  const { dialog } = useDialog(onClose)
   const id = useId()
   const [asking, setAsking] = useState(false)
   const dream = state.dreams.find((one) => one.id === player.dreamId)
 
-  // a layout effect, so that it closes while still in the page and the browser gives the focus back
-  useLayoutEffect(() => {
-    const dialog = ref.current
-    dialog?.showModal()
-    audio.play('ui-panel-open')
-    return () => dialog?.close()
-  }, [])
-
-  const close = () => {
-    audio.play('ui-panel-close')
-    onClose()
-  }
-
   return (
     <dialog
-      ref={ref}
+      {...dialog}
       className={styles.card}
       style={{ '--seat': seat, borderTopColor: player.colour } as React.CSSProperties}
       data-on="paper"
       aria-labelledby={id}
-      onCancel={(event) => {
-        event.preventDefault()
-        close()
-      }}
-      onClick={(event) => { if (event.target === ref.current) close() }}
     >
       <div className={styles.in}>
-        <h2 id={id} tabIndex={-1} autoFocus className={styles.name}>{player.name}</h2>
+        <h2 id={id} tabIndex={-1} className={styles.name}>{player.name}</h2>
         <p className={styles.words}>{seatWords(player, seatOf(player, state.hostId), isMe)}</p>
         {dream && (
           <>

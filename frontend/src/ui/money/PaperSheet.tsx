@@ -19,7 +19,7 @@ export function PaperSheet({ title, onClose, children }: Props) {
   return (
     <dialog {...dialog} className={styles.sheet} data-form={form} data-on="paper" style={place && { ...overWindow(place, laid), top: 'auto', maxHeight: place[3] - place[1] }} aria-labelledby={id}>
       {lost && <p role="alert" className={styles.lost}>{LOST}</p>}
-      <h1 id={id} tabIndex={-1} autoFocus className={styles.title}>{title}</h1>
+      <h1 id={id} tabIndex={-1} className={styles.title}>{title}</h1>
       <div className={styles.body}>{children}</div>
       <TurnBar onClose={close} />
       <button type="button" className={`button ${styles.close}`} onClick={close}>Close</button>

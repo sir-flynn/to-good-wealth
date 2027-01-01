@@ -20,7 +20,7 @@ export function Dialog({ title, wide, onClose, children }: Props) {
     >
       <div className={styles.sheet}>
         <header className={styles.header}>
-          <h2 id={titleId}>{title}</h2>
+          <h2 id={titleId} tabIndex={-1}>{title}</h2>
           <IconButton icon="close" label="Close" onClick={close} />
         </header>
         {lost && <p role="alert" className={styles.lost}>{LOST}</p>}

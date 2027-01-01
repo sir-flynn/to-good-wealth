@@ -3,6 +3,7 @@ import { CallVote } from '../closing/CallVote'
 import { EncoreBar } from '../closing/EncoreBar'
 import { useMoreBelow } from '../common/useMoreBelow'
 import { PauseQuestion } from '../pause/PauseQuestion'
+import { ToldContext } from '../table/PaperCard'
 import { STAGES } from '../table/stages'
 import styles from './ActionPanel.module.css'
 import { MissedNote } from './MissedNote'
@@ -31,7 +32,7 @@ export function MoveParts({ move, content, inside, below, brief }: { move: Move;
       <div ref={scrolled} className={styles.content} data-more={more || undefined}>
         {stage !== 'card' && !reading && missed}
         {(stage === 'roll' || stage === 'choose') && <PassedNote state={state} myId={me.id} />}
-        <Stage {...props} />
+        <ToldContext value={told}><Stage {...props} /></ToldContext>
         {stage === 'card' && missed}
         {inside}
       </div>

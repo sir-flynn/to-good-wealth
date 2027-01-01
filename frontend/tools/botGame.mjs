@@ -317,7 +317,8 @@ async function play(browser, server, screen) {
     await picture('opening')
     await checkPage(ada, 'The game')
     await checkDrawn(ada, 'The game')
-    if (!SCREENS[screen].keyboard) await readAll(ada)
+    // with the dice in hand nothing more can come: a bot that goes first may win its dream, and on a small window that news leaves only two things out
+    if (!SCREENS[screen].keyboard) await readAll(ada, { to: NAMES.roll, patience: 2 * PATIENCE })
     await checkSheets(ada, picture)
     breaking = true
     await checkDrop(ada, line)

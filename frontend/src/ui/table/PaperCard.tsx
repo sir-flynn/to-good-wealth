@@ -1,7 +1,10 @@
-import type { ReactNode } from 'react'
-import { useId } from 'react'
+import { createContext, type ReactNode, useContext, useId, useLayoutEffect, useRef } from 'react'
+import { useMoreBelow } from '../common/useMoreBelow'
 import styles from './PaperCard.module.css'
 import { usePlaces } from './usePlaces'
+
+/** What the move has told so far. When that changes, a paper is read from its beginning again. */
+export const ToldContext = createContext('')
 
 /** How a card is laid out. What it is about has a form of its own in ui/table/forms, which fills one of these. */
 export type PaperForm = 'deal' | 'offer' | 'story' | 'letter' | 'bill' | 'report'
@@ -24,6 +27,10 @@ interface Props {
 export function PaperCard({ form, title, whose, emblem, words, figures, answers }: Props) {
   const id = useId()
   const { places } = usePlaces()
+  const read = useRef<HTMLDivElement>(null)
+  const more = useMoreBelow(read)
+  const told = useContext(ToldContext)
+  useLayoutEffect(() => { read.current?.scrollTo(0, 0) }, [told])
   const tall = form === 'deal' ? places.emblem : 96
   const shows = emblem && form !== 'letter' && places.emblem > 0
   const place = places.at.card
@@ -37,7 +44,7 @@ export function PaperCard({ form, title, whose, emblem, words, figures, answers 
             {whose}
             <h1 id={id} tabIndex={-1} className={styles.title}>{title}</h1>
           </header>
-          {words && <div className={styles.words} data-part>{words}</div>}
+          {words && <div ref={read} className={styles.words} data-part data-more={more || undefined}>{words}</div>}
         </div>
         {(figures || (last && form !== 'letter')) && (
           <div className={styles.asked}>

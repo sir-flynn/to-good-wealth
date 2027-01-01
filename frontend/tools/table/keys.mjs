@@ -15,15 +15,26 @@ function here() {
   }
 }
 
-/** What Tab stops at, in order, and what is wrong with it. */
-export async function goThrough(page) {
+/** Runs in the page: what is wrong with where the focus begins in a sheet that has just come, if anything. Its title is the place, so that it is read out first and nothing in it is pressed by accident. Something opened from within it may have taken the focus along. */
+function begins(pressed) {
+  const sheet = [...document.querySelectorAll('dialog[open]')].at(-1)
+  if (!sheet) return null
+  const on = document.activeElement
+  const title = document.getElementById(sheet.getAttribute('aria-labelledby'))
+  if (title && (on === title || (pressed && sheet.contains(on)))) return null
+  return `the sheet “${title?.innerText ?? 'without a title'}” begins at “${(on.ariaLabel ?? on.innerText ?? on.tagName).trim().slice(0, 40)}” and not at its title`
+}
+
+/** What Tab stops at, in order, and what is wrong with it. Where the focus begins is looked at first, as this moves it. */
+export async function goThrough(page, pressed = false) {
+  const first = await page.evaluate(begins, pressed)
   await page.evaluate(() => { document.activeElement?.blur(); getSelection()?.removeAllRanges() })
   const wanted = await page.evaluate(() => {
     const root = [...document.querySelectorAll('dialog[open]')].at(-1) ?? document
     return [...root.querySelectorAll('button:not(:disabled), a[href], input:not(:disabled), summary')].filter((one) => one.tabIndex >= 0 && one.checkVisibility()).length
   })
   const order = []
-  const faults = []
+  const faults = first ? [first] : []
   for (let i = 0; i < MOST; i++) {
     await page.keyboard.press('Tab')
     const at = await page.evaluate(here)

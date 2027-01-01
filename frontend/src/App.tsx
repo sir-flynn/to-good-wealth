@@ -8,13 +8,13 @@ import { PartBoundary } from './PartBoundary'
 import { partOf } from './part'
 import { closeReel, connect, useReelOpen, watchAddress } from './reel/door'
 import { Opening } from './reel/Opening'
+import { Reel } from './reel/part'
 import type { Screen } from './scene/camera/insets'
 import { useAway } from './scene/world/away'
 import { useWorldly } from './scene/world/useWay'
 
 // Sound follows the pieces, so it brings three.js with it and must not hold up the first panel.
 const AudioDirector = lazy(() => import('./audio/AudioDirector').then((module) => ({ default: module.AudioDirector })))
-const Reel = lazy(() => import('./reel/Reel').then((module) => ({ default: module.Reel })))
 const WorldPanels = lazy(() => import('./scene/world/WorldPanels').then((module) => ({ default: module.WorldPanels })))
 const Lobby = partOf(() => import('./lobby/Lobby'), 'Lobby')
 const Hud = partOf(() => import('./ui/Hud'), 'Hud')

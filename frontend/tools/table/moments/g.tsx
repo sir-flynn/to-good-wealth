@@ -7,6 +7,7 @@ import { landmarks, quarters } from '../../../src/ui/logic/testEmpire'
 import { score } from '../../../src/ui/logic/testState'
 import { Finale } from '../../../src/ui/over/Finale'
 import { Results } from '../../../src/ui/over/Results'
+import { WinScreen } from '../../../src/ui/over/WinScreen'
 import { RaceDialog } from '../../../src/ui/race/RaceDialog'
 import type { Drawn } from '../moment'
 import { goodLife } from '../people'
@@ -49,8 +50,9 @@ function renamed(state: GameState): GameState {
   return { ...state, players: state.players.map((player): Player => ({ ...player, name: names.get(player.id)! })), winner: { ...state.winner!, name: names.get(state.winnerId)! }, scores: called(state.scores!), result: { ...result, scores: called(result.scores), epilogues: called(result.epilogues) } }
 }
 
+const SETTINGS = /^Settings/
 const Room = ({ children }: { children: ReactNode }) => <div style={{ position: 'fixed', inset: 0, pointerEvents: 'none' }}>{children}</div>
-const press = (pressed: string | RegExp) => [...document.querySelectorAll<HTMLElement>('button, summary')].find((one) => (typeof pressed === 'string' ? one.innerText.trim() === pressed : pressed.test(one.innerText)))?.click()
+const press = (pressed: string | RegExp) => [...document.querySelectorAll<HTMLElement>('button, summary')].find((one) => (typeof pressed === 'string' ? one.innerText.trim() === pressed : pressed.test(one.ariaLabel ?? one.innerText)))?.click()
 
 /** Presses what it is given, one after another, as soon as it is there. */
 function Pressing({ children, these }: { children: ReactNode; these: (string | RegExp)[] }) {
@@ -99,5 +101,7 @@ export const moments: Drawn[] = [
     name: 'end encore', state: playedOn,
     show: () => <Room><div data-on="dusk" style={{ position: 'absolute', right: 16, bottom: 16, width: 'min(400px, 100% - 32px)', background: 'var(--dusk)', padding: 16, pointerEvents: 'auto' }}><EncoreBar state={playedOn} me={playedOn.players[0]} act={nothing} busy={false} /></div></Room>,
   },
+  // the results come while somebody is still at the settings that they opened before
+  { name: 'end settings kept', state: whole, show: () => <Pressing these={[SETTINGS, 'Skip to the results']}><WinScreen state={whole} myId="me" /></Pressing> },
   { name: 'end seen again', state: playedOn, show: () => <RaceDialog state={playedOn} me={playedOn.players[0]} onClose={nothing} /> },
 ]

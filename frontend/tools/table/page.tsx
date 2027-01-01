@@ -11,12 +11,12 @@ import type { Drawn } from './moment'
 
 const moments = Object.entries(import.meta.glob<Drawn[]>('./moments/*.tsx', { import: 'moments', eager: true })).flatMap(([file, list]) => list.map((moment) => ({ ...moment, file })))
 
-type Told = Pick<Drawn, 'name' | 'at' | 'drawing' | 'apart'>
+type Told = Pick<Drawn, 'name' | 'at' | 'pressed' | 'drawing' | 'apart'>
 declare global { interface Window { moments: Told[]; show: (name: string) => void } }
 
 const root = createRoot(document.getElementById('root')!)
 let shown = 0
-window.moments = moments.map(({ name, at, drawing, apart }) => ({ name, at, drawing, apart }))
+window.moments = moments.map(({ name, at, pressed, drawing, apart }) => ({ name, at, pressed, drawing, apart }))
 window.show = (name) => {
   const moment = moments.find((each) => each.name === name)
   if (!moment) throw new Error(`No moment is called ${name}`)

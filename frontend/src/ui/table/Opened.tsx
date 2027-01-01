@@ -62,7 +62,7 @@ export function Opened({ title, look = 'paper', onClose, closes = 'Close', note,
       >
         <div className={styles.cover}>
           <header className={styles.header}>
-            <h1 id={`${own}title`} tabIndex={-1} autoFocus className={styles.title}>{title}</h1>
+            <h1 id={`${own}title`} tabIndex={-1} className={styles.title}>{title}</h1>
             {note && form === 'side' && <div className={styles.note}>{note}</div>}
           </header>
           {(list.length > 1 || beside) && (

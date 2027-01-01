@@ -1,3 +1,6 @@
+import type { CSSProperties } from 'react'
+import { audio } from '../../audio'
+import { plural } from '../logic/words'
 import type { OpenPanel } from '../panels'
 import { atSeat } from '../players/at'
 import type { PublicPlayer } from '../table/public'
@@ -29,12 +32,36 @@ export function EndSeats({ seated, open }: { seated: Seated[]; open?: OpenPanel 
   }
   return (
     <ul className={styles.list} aria-label="Around the table">
-      {form === 'laptop' ? seats.map(({ onSteps, ...seat }) => (onSteps ? <Counted key={seat.player.id} {...seat} onSteps /> : <Seat key={seat.player.id} {...seat} onOpen={() => show(seat.player.id)} />)) : <Crew seats={seats} onOpen={() => show()} />}
+      {form === 'laptop' ? seats.map(({ onSteps, ...seat }) => (onSteps ? <OnPodium key={seat.player.id} {...seat} onOpen={() => show(seat.player.id)} /> : <Seat key={seat.player.id} {...seat} onOpen={() => show(seat.player.id)} />)) : <Crew seats={seats} onOpen={() => show()} />}
     </ul>
   )
 }
 
 const LETTER = 8.5
+/** As Seat has it, so that no name changes when the results come. */
+const isLong = (name: string, { width }: CSSProperties, edges: number) => name.length * LETTER > parseFloat(`${width}`) - edges
+
+/** Where somebody's card stood before it went up the steps, which still opens it, as nothing on the steps can be pressed. Their name stays, as what opens hangs from it. */
+function OnPodium({ player: { name, colour }, seat, me, points = 0, onOpen }: { player: { name: string; colour: string }; seat: number; me: boolean; points?: number; onOpen: () => void }) {
+  const style = usePlace(`seat ${seat + 1}`)
+  return style && (
+    <li className={look.place} style={style}>
+      <button
+        type="button"
+        className={`${styles.outline} ${styles.opens}`}
+        style={{ borderLeft: `8px solid ${colour}` }}
+        aria-haspopup="dialog"
+        aria-label={`${name}, ${plural(points, 'point')}, on the podium. Look at ${me ? 'your' : 'their'} dream and money`}
+        onClick={() => {
+          audio.play('ui-click')
+          onOpen()
+        }}
+      >
+        <span className={`${look.name} ${isLong(name, style, 24) ? look.long : ''}`}>{name}</span>
+      </button>
+    </li>
+  )
+}
 
 /** The same card, only to be seen: while the points are still being added up, and as an outline. The paper says all of it. */
 function Counted({ player: { name, colour }, seat, me, points, onSteps }: { player: { name: string; colour: string }; seat: number; me: boolean; points?: number; onSteps?: boolean }) {
@@ -44,7 +71,7 @@ function Counted({ player: { name, colour }, seat, me, points, onSteps }: { play
   if (onSteps && form === 'laptop') return <li className={`${look.place} ${styles.outline}`} style={style} aria-hidden="true" />
   const upright = form === 'upright'
   const short = upright && !me
-  const long = name.length * LETTER > parseFloat(`${style.width}`) - (form === 'laptop' ? 24 : 14) ? look.long : '' // as Seat has it, so that no name changes when the results come
+  const long = isLong(name, style, form === 'laptop' ? 24 : 14) ? look.long : ''
   return form === 'laptop' ? (
     <li className={look.place} style={style}>
       <span className={`${look.seat} ${styles.still}`} style={{ borderLeftColor: colour }}>

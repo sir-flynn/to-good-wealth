@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import type { GameState } from '../../net/protocol'
 import { Button } from '../common/Button'
 import { finalePages } from '../logic/finale'
+import type { CornerProps } from '../table/Corner'
 import { publicPlayer } from '../table/public'
 import { Confetti } from './Confetti'
 import { stepsOf, totalsAt } from './counting'
@@ -13,10 +14,10 @@ import { onSteps, Podium } from './Podium'
 import { usePages } from './usePages'
 import { useSteps } from './useSteps'
 
-interface Props { state: GameState; myId: string; onDone: () => void }
+interface Props extends Pick<CornerProps, 'onSheet'> { state: GameState; myId: string; onDone: () => void }
 
 /** The end of the game, a page at a time: the last day, the count, what was kept quiet, and then the podium from the last place to the first. It can be skipped at any point. */
-export function Finale({ state, myId, onDone }: Props) {
+export function Finale({ state, myId, onDone, onSheet }: Props) {
   // Settled once, since every message from the server is a new state, and new times would start the page's time again.
   const [pages] = useState(() => finalePages(state))
   const [times] = useState(() => pages.map(({ ms }) => ms))
@@ -39,6 +40,7 @@ export function Finale({ state, myId, onDone }: Props) {
   const winner = place?.finisher.placing.place === 1 ? state.players.find(({ id }) => id === place.finisher.placing.playerId) : undefined
   return (
     <EndTable
+      onSheet={onSheet}
       seated={state.players.map((player) => ({ player: publicPlayer(player), me: player.id === myId, points: totals ? totals.get(player.id) ?? 0 : undefined, onSteps: up.includes(player.id) }))}
       beside={place && <><Podium state={state} myId={myId} known={place.known} rising={place.finisher.placing.playerId} />{place.finisher.placing.place === 1 && <Confetti key={at} colour={winner?.colour} />}</>}
     >

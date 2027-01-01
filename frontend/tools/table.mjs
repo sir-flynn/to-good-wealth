@@ -65,7 +65,7 @@ async function look(size) {
     const file = `${moment.name}-${size}`.replace(/[^\w]+/g, '-')
     if (pictures) await page.screenshot({ path: join(pictures, `${file}.png`) })
     if (keys) {
-      const { order, faults: lost } = await goThrough(page)
+      const { order, faults: lost } = await goThrough(page, moment.pressed)
       found.push(...lost)
       if (pictures) writeFileSync(join(pictures, `${file}.txt`), `${order.join('\n')}\n`)
     }

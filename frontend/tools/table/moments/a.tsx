@@ -50,20 +50,28 @@ const hidden = { things: ['A loft'], tax: 4000, interest: 200, penalty: 800, tot
 const world = { id: 'cards' as const, title: 'Nobody can pay', body: 'Nobody can pay for anything. The tills are shut.', phase: 'on' as const, left: 2, dreamOff: 0, lines: [] }
 const row = { id: 'row-1', story: 'permits' as const, here: 'Quorrow', other: 'Perrimund', phase: 'papers' as const, title: 'Quiet locks', body: '', left: 2, lines: [] }
 
+/** All that may stand beside a card: what was missed, and the last seconds to decide. */
+const noted = evening({ missed: { turns: 2, offers: ['Market stall'] } as unknown as Player['missed'] }, { phase: 'card', card: { ...offer, body: Array.from({ length: 6 }, () => offer.body).join(' ') } })
+
+const Cafe = ({ card: { title, body } }: Parameters<typeof FORMS.property>[0]) => (
+  <PaperCard
+    form="deal" title={title} emblem={<Emblem name="toast" />} words={body}
+    figures={<Figures first={{ value: '£22,000', what: 'to pay now' }} second={{ value: '-£250', what: 'every month' }} />}
+    answers={<Answers busy={false} answers={[{ label: 'Make an offer', onPress: () => {} }, { label: 'Leave it', onPress: () => {} }]} />}
+  />
+)
+const old = FORMS.property
+
 /** As the game will deal one once its form is there: the same card, filled from `FORMS`, which has nothing but the old stage yet. */
-function OnPaper() {
-  const [old] = useState(() => {
-    const was = { ...FORMS }
-    FORMS.property = ({ card: { title, body } }) => (
-      <PaperCard
-        form="deal" title={title} emblem={<Emblem name="toast" />} words={body}
-        figures={<Figures first={{ value: '£22,000', what: 'to pay now' }} second={{ value: '-£250', what: 'every month' }} />}
-        answers={<Answers busy={false} answers={[{ label: 'Make an offer', onPress: () => {} }, { label: 'Leave it', onPress: () => {} }]} />}
-      />
-    )
-    return was
+function OnPaper({ late }: { late?: boolean }) {
+  useState(() => {
+    FORMS.property = Cafe
+    if (late) useGame.setState(({ state }) => ({ state: state && { ...state, deadline: Date.now() + 15_000 } })) // from now, as the page was made a while ago
   })
-  useEffect(() => () => { Object.assign(FORMS, old) }, [old])
+  useEffect(() => {
+    FORMS.property = Cafe
+    return () => { FORMS.property = old }
+  }, [])
   return <InGame />
 }
 
@@ -73,6 +81,8 @@ export const moments: Drawn[] = [
   moment('turn in The Grind', evening({ cashMoves: [{ change: 2457, why: 'Payday' }] })),
   moment('deal', evening({}, { phase: 'card', card: offer })),
   { name: 'a deal on paper', state: evening({}, { phase: 'card', card: offer }), show: () => <OnPaper /> },
+  { name: 'a deal on paper with notes', state: noted, show: () => <OnPaper late /> },
+  { name: 'a deal on paper that others answer', state: { ...noted, waiting: ['rafe'] }, show: () => <OnPaper late /> },
   moment('choose', evening({}, { phase: 'choose' })),
   moment('press', goodLife({}, { phase: 'card', card: asked })),
   moment('others', theirs('roll')),
