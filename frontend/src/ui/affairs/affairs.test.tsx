@@ -49,7 +49,7 @@ describe('something to mend', () => {
   it('says how it turned out, and has nothing more to press', () => {
     const outcome = { chosen: 1, result: 'worse' as const, text: 'It rains through the paint.', paid: 40_000 }
     const page = words(panel(roof({ taken: true, repair: { ...mending, outcome } }), owner(50_000)))
-    expect(page).toContain('It is run down now, and pays less until it is mended. You chose: paint the ceiling, for £40,000. It rains through the paint. Continue')
+    expect(page).toContain('It is run down now, and pays less until it is mended. You chose: paint the ceiling, for £40,000. It rains through the paint. Carry on')
     expect(page).not.toMatch(/Bought|Mend the roof|It drips/)
   })
   it('tells an onlooker whose it is, and keeps the story and the prices to its player', () => {
@@ -59,7 +59,7 @@ describe('something to mend', () => {
   })
   it('gives nothing away about a car that was put off, and lets the cost be borrowed', () => {
     const outcome = { chosen: 2, result: 'worse' as const, text: 'It can wait, you say.' }
-    expect(words(panel(card({ kind: 'car', car: { ...mending, outcome }, taken: true }), player()))).toMatch(/You chose: leave it\. It can wait, you say\. Continue/)
+    expect(words(panel(card({ kind: 'car', car: { ...mending, outcome }, taken: true }), player()))).toMatch(/You chose: leave it\. It can wait, you say\. Carry on/)
     expect(words(panel(card({ kind: 'car', car: { ...mending, costs: [4000, 100, 0] } }), player({ credit: undefined, rate: 40 })))).toContain('Borrow')
   })
   it('gives the lesson once the car\'s story is over', () => {
@@ -87,7 +87,7 @@ describe('the casino', () => {
     expect(words(panel(evening({ spins: 0 })))).not.toContain('Bet £')
     const page = words(panel(evening({ spins: 2, net: -30_000, lesson: 'It was never going to be your night.' })))
     expect(page).toContain('You went home £30,000 down. It was never going to be your night.')
-    expect(page).toMatch(/Continue$/)
+    expect(page).toMatch(/Carry on$/)
   })
   it('never promises more than an evening can win', () => {
     expect(winOf({ in: 1, pays: 35 } as never, 80_000, 500_000)).toBe(500_000)

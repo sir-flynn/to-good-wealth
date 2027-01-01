@@ -111,12 +111,6 @@
   line-height: 17px;
 }
 
-/* The cash over a paper whose things have left lies on the table, and needs a ground. */
-:global([data-card='dealt']):has(.told) > p:first-child {
-  padding: 6px 12px;
-  background: var(--dusk);
-}
-
 @media (min-height: 500px) and (max-height: 759px) {
   .answers {
     gap: 6px;

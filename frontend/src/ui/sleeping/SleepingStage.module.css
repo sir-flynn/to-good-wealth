@@ -1,15 +1,4 @@
-/* One under another at every size, as what each would mean takes a few lines. */
-.answers.answers button {
-  flex: 1 0 100%;
-}
-
 /* They follow the help above them, and never lie over it. */
-.answers > div {
-  position: static;
-}
-
-.told {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+.answers.answers > div {
+  margin-top: 0;
 }

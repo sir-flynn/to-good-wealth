@@ -100,6 +100,11 @@
   overflow: visible;
 }
 
+/* A paper fades its own words, and the dusk of this would lie over its answers. */
+.card:has([data-paper]) > :has(> [data-paper])::after {
+  display: none;
+}
+
 .card [data-paper] {
   flex: 0 1 auto;
 }
@@ -110,4 +115,10 @@
   margin: 0;
   padding: 10px 14px;
   background: var(--ground);
+}
+
+/* The cash is one line, as height is what there is least of where it stands here. */
+.card:has([data-paper]) > .cash.cash {
+  margin-bottom: -4px;
+  padding: 2px 14px;
 }

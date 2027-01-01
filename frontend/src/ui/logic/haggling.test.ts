@@ -45,7 +45,7 @@ test('hindsight waits until the deal is settled, then says what the choice was w
 
 test('a deal lost to somebody else can only be left behind', () => {
   const me = player()
-  expect(cardMoves(after('gone'), state([me]), me)).toMatchObject({ accept: null, finish: 'Continue' })
+  expect(cardMoves(after('gone'), state([me]), me)).toMatchObject({ accept: null, finish: 'Carry on' })
   expect(cardMoves(after('firm'), state([me]), me)).toMatchObject({ accept: 'offer', finish: 'Leave it' })
 })
 

@@ -23,7 +23,6 @@ export function CrazeForm(props: FormProps) {
       figures={asked && !asked.spoiled && <Ladder ladder={face.ladder} minutes={asked.minutes} />}
       facts={asked && <CrazeWorth face={face} craze={asked} />}
       rule={rule && <p className={text.quiet}>{rule}</p>}
-      news={outcome?.text}
       asks={<CrazeAnswers face={face} state={state} me={me} act={act} busy={busy} />}
     >
       {outcome && <CrazeOutcome face={face} player={me} />}

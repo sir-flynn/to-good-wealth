@@ -76,7 +76,7 @@ describe('a problem', () => {
     const because = 'This came to you because you let 3 homes. It would have been smaller if you had insured your home.'
     const outcome = { chosen: 0, change: 4, reputation: 52, text: 'It is dry.', notes: [], lesson: 'Mend the cause.', paid: 1_600_000, because }
     const page = words(panel(state([known(5)], { card: asked('problem', [1_600_000, 800_000, 0], outcome) }), known(5)))
-    for (const part of ['goes up by 4, to 52.', 'mend them all, for £1,600,000.', 'It is dry.', because, 'Mend the cause.', 'Continue']) expect(page).toContain(part)
+    for (const part of ['goes up by 4, to 52.', 'mend them all, for £1,600,000.', 'It is dry.', because, 'Mend the cause.', 'Carry on']) expect(page).toContain(part)
   })
 })
 

@@ -1,5 +1,7 @@
 import { createContext, type ReactNode, useContext, useId, useLayoutEffect, useRef } from 'react'
 import { useMoreBelow } from '../common/useMoreBelow'
+import { type Brief, useBrief, useEmblem } from './giveWay'
+import './film.css'
 import './room.css'
 import styles from './PaperCard.module.css'
 import { usePlaces } from './usePlaces'
@@ -10,16 +12,21 @@ export const ToldContext = createContext('')
 /** How a card is laid out. What it is about has a form of its own in ui/table/forms, which fills one of these. */
 export type PaperForm = 'deal' | 'offer' | 'story' | 'letter' | 'bill' | 'report'
 
+/** What may be told in less room, for the card to say how much it has. */
+type Part = ReactNode | ((brief: Brief) => ReactNode)
+
+const inFull = (part: Part, brief: Brief) => (typeof part === 'function' ? part(brief) : part)
+
 interface Props {
   form: PaperForm
   title: string
   /** Whose card it is, when it is somebody else's. */
   whose?: ReactNode
-  /** An `Emblem`, where there is room for it. */
+  /** An `Emblem`, where there is room for it: across the top of a deal, and otherwise a square beside the title. */
   emblem?: ReactNode
   /** The only part that scrolls. */
-  words?: ReactNode
-  figures?: ReactNode
+  words?: Part
+  figures?: Part
   /** Always in view, last. A letter's stand below the sheet, on the table. */
   answers?: ReactNode
 }
@@ -28,28 +35,32 @@ interface Props {
 export function PaperCard({ form, title, whose, emblem, words, figures, answers }: Props) {
   const id = useId()
   const { places } = usePlaces()
+  const card = useRef<HTMLElement>(null)
   const read = useRef<HTMLDivElement>(null)
   const more = useMoreBelow(read)
   const told = useContext(ToldContext)
   useLayoutEffect(() => { read.current?.scrollTo(0, 0) }, [told])
-  const tall = form === 'deal' ? places.emblem : 96
-  const shows = emblem && form !== 'letter' && places.emblem > 0
+  const large = form === 'deal'
+  const high = useEmblem(card, large && Boolean(emblem))
+  const brief = useBrief(read, `${title} ${told}`, !large && form !== 'letter')
+  const shows = emblem && form !== 'letter' && (large ? high > 0 : brief === 0)
+  const sums = inFull(figures, brief)
   const place = places.at.card
   const last = answers && <div className={styles.answers} data-part data-on={form === 'letter' ? 'dusk' : undefined}>{answers}</div>
   return (
     <>
-      <article className={`${styles.card} ${styles[form]}`} data-on="paper" data-paper={form === 'deal' && emblem ? 'deal' : ''} style={form === 'deal' && place ? { height: place[3] - place[1] } : undefined} aria-labelledby={id}>
+      <article ref={card} className={`${styles.card} ${styles[form]}`} data-on="paper" data-paper={large && emblem ? 'deal' : ''} data-brief={brief || undefined} style={large && place ? { height: place[3] - place[1] } : undefined} aria-labelledby={id}>
         <div className={styles.told}>
-          {shows && <div className={styles.emblem} style={{ height: tall }} aria-hidden="true">{emblem}</div>}
+          {shows && <div className={styles.emblem} style={{ height: large ? high : undefined }} aria-hidden="true">{emblem}</div>}
           <header className={styles.header} data-part>
             {whose}
             <h1 id={id} tabIndex={-1} className={styles.title}>{title}</h1>
           </header>
-          {words && <div ref={read} className={styles.words} data-part data-more={more || undefined}>{words}</div>}
+          {words && <div ref={read} className={styles.words} data-part data-more={more || undefined}>{inFull(words, brief)}</div>}
         </div>
-        {(figures || (last && form !== 'letter')) && (
+        {(sums || (last && form !== 'letter')) && (
           <div className={styles.asked}>
-            {figures && <div className={styles.figures} data-part>{figures}</div>}
+            {sums && <div className={styles.figures} data-part>{sums}</div>}
             {form !== 'letter' && last}
           </div>
         )}

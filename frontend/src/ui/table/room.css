@@ -26,3 +26,22 @@
 [data-card='dealt'] > :not(p) ~ * > [data-paper] [class*='_words_']:has([role='note']) {
   min-height: 64px;
 }
+
+/* The single thing there is to do, on a card or below a paper. */
+[data-card] [data-paper] .button.button-primary:only-child {
+  flex: 1 1 100%;
+  width: 100%;
+  min-height: 56px;
+  font: 400 19px/26px var(--krona);
+}
+
+:is([data-form='upright'], [data-form='side']) [data-card] [data-paper] .button.button-primary:only-child {
+  min-height: 52px;
+  font-size: 17px;
+}
+
+@media (max-height: 660px) {
+  [data-card] [data-paper] .button.button-primary:only-child {
+    min-height: 48px;
+  }
+}

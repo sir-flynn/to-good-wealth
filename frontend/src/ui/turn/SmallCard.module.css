@@ -26,6 +26,14 @@
   scrollbar-color: var(--faint) transparent;
 }
 
+.emblem > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 76px;
+  background: var(--plum);
+}
+
 .emblem {
   flex: 0 1 130px;
   min-height: 0;

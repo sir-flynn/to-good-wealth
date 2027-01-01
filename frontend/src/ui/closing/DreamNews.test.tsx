@@ -37,7 +37,7 @@ const panel = (now: GameState, me: Player) => read(<ActionPanel state={now} me={
 it('tells the buyer they won it, then the new goal, what still counts and how long there is', () => {
   const page = panel(game(saver), buyer)
   for (const words of ['You won your dream', 'Starbonne is yours.', 'Now finish with the most points.', '75 points, 1st of 2. Marlowe has 15.', '5 Have a reputation of 50. Yours is 40.', '11 rounds left, counting this one.', 'Carry on']) expect(page).toContain(words)
-  expect(page).not.toContain('Continue')
+  expect(page.match(/Carry on/g)).toHaveLength(1) // and nothing of the card beneath it
 })
 
 it('tells everybody else the game goes on, and the best thing they can still do', () => {

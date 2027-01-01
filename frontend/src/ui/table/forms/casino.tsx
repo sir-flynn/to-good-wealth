@@ -17,7 +17,6 @@ export function CasinoForm(props: FormProps) {
       from={props}
       tale={!casino.last && card.body}
       rule={<Rows rows={casinoFacts({ casino, house: state.house })} />}
-      news={`${casino.spins} ${casino.lesson ?? ''}`}
       asks={<CasinoTable casino={casino} me={me} act={act} busy={busy}><LeaveIt label={cardMoves(card, state, me).finish} act={act} busy={busy} /></CasinoTable>}
     >
       <CasinoNote casino={casino} />

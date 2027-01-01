@@ -10,6 +10,7 @@ import { cardMoves } from '../logic/cardMoves'
 import { lendersOpen } from '../logic/loans'
 import { offerValue, wantsTied } from '../logic/offers'
 import { TIED } from '../logic/owning'
+import { Alike } from '../table/Alike'
 import { Emblem } from '../table/emblems/Emblem'
 import { emblemOf } from '../table/emblems/names'
 import { Figures } from '../table/Figures'
@@ -18,7 +19,6 @@ import { Rows } from '../table/Rows'
 import { usePlaces } from '../table/usePlaces'
 import { SaleNote } from '../tax/SaleNote'
 import type { ActionSender } from '../turn/useAction'
-import { FittedCard } from './FittedCard'
 import { HardshipNote } from './HardshipNote'
 import styles from './Sale.module.css'
 import { SaleItem } from './SaleItem'
@@ -78,14 +78,13 @@ export function SaleCard({ card, state, me, act, busy }: Props) {
   const done = finish && <Button primary={!only} cue={only ? 'ui-cancel' : 'ui-confirm'} disabled={busy} onClick={() => act({ type: 'done' })}>{finish}</Button>
   const look = { title: card.title, whose, words }
   if (!only || !single) {
-    const Paper = finish ? FittedCard : PaperCard
-    return <Paper form="offer" {...look} emblem={finish && form !== 'side' && <Emblem name={emblemOf(card)} square />} answers={done} />
+    return <PaperCard form="offer" {...look} emblem={finish && form !== 'side' && <Emblem name={emblemOf(card)} square />} answers={done && <Alike>{done}</Alike>} />
   }
   return (
-    <FittedCard
+    <PaperCard
       form="deal" {...look} emblem={<Emblem name={emblemOf({ ...card, class: only.class })} />}
       figures={!open && <SaleFigures card={card} holding={only} me={me} />} // the bank's offer has its own
-      answers={<div className={styles.choices}>{answersTo(only)}{done}</div>}
+      answers={<Alike><div className={styles.choices}>{answersTo(only)}{done}</div></Alike>}
     />
   )
 }

@@ -63,7 +63,7 @@ it('owns up when the check was wrong', () => {
 it('offers one decision, then only a way on', () => {
   const me = player()
   expect(cardMoves(offer(), state([me]), me)).toMatchObject({ accept: 'offer', finish: 'Turn it down' })
-  expect(cardMoves(was('paid', 2700, false), state([me]), me)).toMatchObject({ accept: null, finish: 'Continue' })
+  expect(cardMoves(was('paid', 2700, false), state([me]), me)).toMatchObject({ accept: null, finish: 'Carry on' })
   expect(cardMoves(offer(), state([me], { turnId: 'bea', waiting: ['bea'] }), me).finish).toBeNull()
 })
 

@@ -53,7 +53,10 @@
 
 /* The words give way before a figure or an answer does, and fade where there are more of them. */
 .words {
+  display: flex;
   flex: 0 1 auto;
+  flex-direction: column;
+  gap: 6px;
   min-height: 22px;
   padding: 6px 18px 0;
   overflow: hidden auto;
@@ -64,13 +67,17 @@
   scrollbar-color: var(--faint) transparent;
 }
 
+.words > * {
+  flex: none;
+}
+
 .words[data-more]::after {
   content: '';
   position: sticky;
   bottom: 0;
-  display: block;
+  flex: none;
   height: 20px;
-  margin-top: -20px;
+  margin-top: -26px;
   background: linear-gradient(transparent, var(--ground));
   pointer-events: none;
 }
@@ -86,17 +93,22 @@
   padding: 28px 18px 0;
 }
 
-/* Room for the rest of the words beside an emblem of 96. */
+/* Beside an emblem of 96 the title stands in the middle of its height. */
 :is(.offer, .story, .bill, .report) .emblem {
   position: absolute;
-  top: 28px;
+  top: 24px;
   left: 28px;
   width: 96px;
+  height: 96px;
 }
 
 :is(.offer, .story, .bill, .report) .emblem + .header {
-  min-height: 114px;
-  padding: 28px 18px 0 130px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: content-box;
+  min-height: 96px;
+  padding: 14px 18px 0 132px;
 }
 
 .story .words {
@@ -210,12 +222,21 @@
 
 :global([data-form='side']) :is(.offer, .story, .bill, .report) .emblem {
   top: 16px;
-  left: 16px;
+  left: 18px;
   width: 64px;
-  height: 64px !important;
+  height: 64px;
 }
 
 :global([data-form='side']) :is(.offer, .story, .bill, .report) .emblem + .header {
-  min-height: 72px;
-  padding: 10px 0 0 84px;
+  min-height: 64px;
+  padding: 8px 0 0 88px;
+}
+
+:global([data-form='upright']) :is(.offer, .story, .bill, .report) .emblem {
+  top: 15px;
+  left: 20px;
+}
+
+:global([data-form='upright']) :is(.offer, .story, .bill, .report) .emblem + .header {
+  padding: 7px 8px 0 122px;
 }

@@ -23,16 +23,17 @@ import { takenCopy } from '../logic/takenCopy'
 import { periodOf } from '../logic/words'
 import { choosesQuarter, QuarterChoice } from '../quarters/QuarterChoice'
 import { WhereItStands } from '../quarters/WhereItStands'
+import { Alike } from '../table/Alike'
 import { Bars } from '../table/Bars'
 import { Emblem } from '../table/emblems/Emblem'
 import { emblemOf } from '../table/emblems/names'
 import { type Figure, Figures } from '../table/Figures'
+import { PaperCard } from '../table/PaperCard'
 import { usePlaces } from '../table/usePlaces'
 import type { ActionSender } from '../turn/useAction'
 import { PastTheLine } from '../vat/TradeFacts'
 import styles from './DealCard.module.css'
 import { DealMore } from './DealMore'
-import { FittedCard } from './FittedCard'
 import { HardshipNote } from './HardshipNote'
 import { type Terms, termsOf } from './terms'
 import { WhoseDream } from './WhoseDream'
@@ -57,24 +58,24 @@ export function DealCard(props: Props) {
 
   const owned = me.holdings.find(({ id }) => id === card.holdingId)
   const look = { title: card.title, emblem: !(turned === 'offers' && form === 'side') && <Emblem name={emblemOf(owned ? { ...card, class: owned.class } : card)} square={turned === 'offers'} /> }
-  if (turned === 'offers') return <FittedCard key="offers" form="offer" {...look} words={<OfferWords card={card} state={state} me={me} />} answers={<Offers {...props} whenSettled={whenSettled} goTo={goTo} onBack={() => toggle('offers')} />} />
+  if (turned === 'offers') return <PaperCard key="offers" form="offer" {...look} words={<OfferWords card={card} state={state} me={me} />} answers={<Alike><Offers {...props} whenSettled={whenSettled} goTo={goTo} onBack={() => toggle('offers')} /></Alike>} />
 
   const terms = termsOf(card, me, true)
   const lower = { card, state, me, act, busy }
   const gap = moves.accept === 'offer' && !card.offers?.length ? shortfall(terms.cost, me, state) : null
   const apart = gap && (form === 'side' || height <= 640) ? gap : null // the terms of a loan stand with the words, where the answers have no room for them
   return (
-    <FittedCard
+    <PaperCard
       key="deal" form="deal" {...look}
       words={<>
         {apart && <p><GapNote gap={apart} me={me} price={terms.cost} monthly={monthlyGain(card, me)} /></p>}
         <DealWords {...props} moves={moves} terms={terms} />
       </>}
       figures={!lost(card) && <DealFigures card={card} me={me} terms={terms} deciding={moves.accept !== null} tight={turned === 'places' || (moves.accept !== null && Boolean(card.approach) && !card.approach?.check) || (!card.offers?.length && moves.accept !== null && (terms.cost > me.cash || choosesQuarter(card, state)))} />}
-      answers={
+      answers={(turned === 'places' || moves.finish) && <Alike>{
         turned === 'places' ? <Places {...lower} whenSettled={whenSettled} goTo={goTo} onBack={() => toggle('places')} />
           : moves.finish && <DealAnswers {...lower} told={apart !== null} moves={moves} onTurn={() => toggle('offers')} onPlace={() => toggle('places')} opener={opener} />
-      }
+      }</Alike>}
     />
   )
 }

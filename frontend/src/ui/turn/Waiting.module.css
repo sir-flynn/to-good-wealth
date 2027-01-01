@@ -70,6 +70,18 @@
   font-size: 14px;
 }
 
+@media (max-width: 1023px) {
+  :global([data-form='laptop'] [data-card='dealt']) > .last,
+  :global([data-form='laptop'] [data-card='dealt']) > .last strong {
+    padding-inline: 0;
+    font-size: 14px;
+  }
+
+  :global([data-form='laptop'] [data-card='dealt']) > .last {
+    padding-inline: 20px;
+  }
+}
+
 :global([data-form='upright'] [data-card='dealt']) > .last strong {
   font-size: 14px;
 }
@@ -114,4 +126,28 @@
 
 :global([data-form='side'] [data-card='dealt']):has(> .last) :global([data-paper]) > :first-child {
   padding-bottom: 46px;
+}
+
+/* With a note below the card it stands below that. */
+:global([data-form='side'] [data-card='dealt']):has(:global([data-paper] ~ *)) > .last {
+  position: static;
+  flex-direction: row;
+  width: auto;
+  padding: 2px 14px;
+}
+
+:global([data-form='side'] [data-card='dealt']):has(:global([data-paper] ~ *)):has(> .last) :global([data-paper]) > :first-child {
+  padding-bottom: 0;
+}
+
+/* One line on the narrowest phones too. */
+@media (max-width: 379px) {
+  :global([data-form='upright'] [data-card='dealt']) > .last {
+    gap: 0 5px;
+    padding-inline: 8px;
+  }
+
+  :global([data-form='upright'] [data-card='dealt']) > .last strong {
+    font: 700 14px/20px var(--albert);
+  }
 }

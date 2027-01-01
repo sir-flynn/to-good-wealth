@@ -55,12 +55,12 @@
   gap: 8px;
 }
 
-[data-paper]:has([data-brief]) .bets,
-[data-paper]:has([data-brief]) .bets > :last-child > div {
+[data-paper][data-brief] .bets,
+[data-paper][data-brief] .bets > :last-child > div {
   gap: 6px;
 }
 
-[data-paper]:has([data-brief]) .bets .stakes > button:global(.button.button) {
+[data-paper][data-brief] .bets .stakes > button:global(.button.button) {
   padding-block: 1px;
   font-size: 15px;
   line-height: 18px;

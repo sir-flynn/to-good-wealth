@@ -59,7 +59,7 @@ it('gives everybody the four answers whoever has the turn, and never one that wo
   for (const turnId of ['me', 'bea']) {
     const html = renderToStaticMarkup(page(has, { turnId }))
     expect(html.match(/<button/g)).toHaveLength(4)
-    expect(html).not.toMatch(/Continue|button-primary/)
+    expect(html).not.toMatch(/Carry on|button-primary/)
     expect(cardMoves(question, table({ turnId }), me)).toEqual({ accept: 'answer', sells: [], finish: null })
   }
 })

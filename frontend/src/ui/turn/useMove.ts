@@ -50,7 +50,7 @@ export function useMove(state: GameState, me: Player, moving: boolean) {
   return {
     props, stage, needed, moving, moment: momentOf(stage, mine, Boolean(asked), state),
     /** Changes with every question and everything that came of one, for what has to begin at its beginning again. */
-    told: `${key} ${news}`,
+    told: `${key} ${news} ${card?.taken ?? ''}`,
     /** News about a dream, the last lap or a gift, which waits for its reader whoever plays. */
     reading: Boolean(buyer || started || legacy),
   }

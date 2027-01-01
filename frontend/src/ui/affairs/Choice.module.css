@@ -94,7 +94,7 @@
   padding-inline: 12px;
 }
 
-[data-paper]:has([data-brief]) .choices :global(.button.button) {
+[data-paper][data-brief] .choices :global(.button.button) {
   min-height: 46px;
   padding-block: 2px;
   font-size: 16px;
@@ -102,7 +102,7 @@
 }
 
 /* Four of them stand two by two then. */
-:global([data-form='laptop']) [data-paper]:has([data-brief]) .choices > div:has(> button:nth-of-type(4)) > :global(.button.button) {
+:global([data-form='laptop']) [data-paper][data-brief] .choices > div:has(> button:nth-of-type(4)) > :global(.button.button) {
   flex: 1 1 40%;
 }
 
@@ -120,14 +120,14 @@
 }
 
 /* There, each price stands under its name. */
-:is(:global([data-form='side']) .stacked, :global([data-form='laptop']) [data-paper]:has([data-brief]) .stacked > div:has(> button:nth-of-type(4))) :global(.button.button) {
+:is(:global([data-form='side']) .stacked, :global([data-form='laptop']) [data-paper][data-brief] .stacked > div:has(> button:nth-of-type(4))) :global(.button.button) {
   display: grid;
   align-content: center;
   justify-content: start;
   gap: 0;
 }
 
-:is(:global([data-form='side']) .stacked, :global([data-form='laptop']) [data-paper]:has([data-brief]) .stacked > div:has(> button:nth-of-type(4))) .price {
+:is(:global([data-form='side']) .stacked, :global([data-form='laptop']) [data-paper][data-brief] .stacked > div:has(> button:nth-of-type(4))) .price {
   max-width: none;
   text-align: left;
 }

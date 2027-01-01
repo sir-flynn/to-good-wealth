@@ -12,13 +12,13 @@ test('only the current player may accept, and only once', () => {
   const offer = card({ kind: 'splurge', cost: 100 })
   expect(cardMoves(offer, state([me]), me)).toMatchObject({ accept: 'offer', finish: 'Stay in' })
   expect(cardMoves(offer, state([me], { turnId: 'other' }), me).accept).toBeNull()
-  expect(cardMoves({ ...offer, taken: true }, state([me]), me)).toMatchObject({ accept: null, finish: 'Continue' })
+  expect(cardMoves({ ...offer, taken: true }, state([me]), me)).toMatchObject({ accept: null, finish: 'Carry on' })
 })
 
 test('compulsory cards can only be acknowledged', () => {
-  expect(cardMoves(card({ kind: 'bill', cost: 90 }), state([me]), me)).toMatchObject({ accept: null, finish: 'Continue' })
+  expect(cardMoves(card({ kind: 'bill', cost: 90 }), state([me]), me)).toMatchObject({ accept: null, finish: 'Carry on' })
   const stay = card({ kind: 'venture', ownerId: 'other', taken: true, cost: 9000 })
-  expect(cardMoves(stay, state([me]), me)).toMatchObject({ accept: null, finish: 'Continue' })
+  expect(cardMoves(stay, state([me]), me)).toMatchObject({ accept: null, finish: 'Carry on' })
 })
 
 test('holders may sell on somebody else\'s turn', () => {
@@ -31,7 +31,7 @@ test('holders may sell on somebody else\'s turn', () => {
 test('shares just bought are not offered back for sale, but a holder who has not bought may sell', () => {
   const holder = player({ holdings: [holding({ kind: 'shares', class: 'CRMP' })] })
   const shares = card({ kind: 'shares', class: 'CRMP', price: 4 })
-  expect(cardMoves({ ...shares, taken: true }, state([holder]), holder)).toEqual({ accept: null, sells: [], finish: 'Continue' })
+  expect(cardMoves({ ...shares, taken: true }, state([holder]), holder)).toEqual({ accept: null, sells: [], finish: 'Carry on' })
   expect(cardMoves(shares, state([holder]), holder).sells).toHaveLength(1)
   expect(cardMoves({ ...shares, taken: true }, state([holder], { turnId: 'other' }), holder).sells).toHaveLength(1)
 })

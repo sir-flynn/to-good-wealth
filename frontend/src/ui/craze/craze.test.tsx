@@ -62,7 +62,7 @@ describe('a turn of fame', () => {
     const answered = { ...asked, taken: true, craze: { ...face, outcome } }
     const me = player({ craze: { ...craze, minutes: 30, left: 2 } })
     const page = words(panel(me, { card: answered }))
-    for (const part of ['Your time doubles: 30 minutes.', 'You chose: Set it up. It cost £1,500.', 'You call it the Plain Bill.', 'A clip is over in a minute.', 'Continue']) expect(page).toContain(part)
+    for (const part of ['Your time doubles: 30 minutes.', 'You chose: Set it up. It cost £1,500.', 'You call it the Plain Bill.', 'A clip is over in a minute.', 'Carry on']) expect(page).toContain(part)
     expect(page).not.toMatch(/Somebody filmed it|Bought/)
   })
   it('tells everybody else that somebody is famous, and neither the story, the answers nor the hint', () => {

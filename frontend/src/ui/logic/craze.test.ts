@@ -64,11 +64,11 @@ test('looks back at the turns, and says which one ended it', () => {
   expect(turnsSoFar(craze({ past, spoiled: true }))).toBe('Set it up, doubled. Sign it, ended it.')
 })
 
-test('asks for an answer once, then for nothing but Continue', () => {
+test('asks for an answer once, then for nothing but Carry on', () => {
   const me = famous()
   const asked = card({ kind: 'craze', craze: face() })
   expect(cardMoves(asked, state([me]), me).accept).toBe('answer')
-  expect(cardMoves({ ...asked, taken: true }, state([me]), me)).toMatchObject({ accept: null, finish: 'Continue' })
+  expect(cardMoves({ ...asked, taken: true }, state([me]), me)).toMatchObject({ accept: null, finish: 'Carry on' })
   expect(cardMoves(asked, state([me], { waiting: ['bea'], turnId: 'bea' }), me).finish).toBeNull()
 })
 

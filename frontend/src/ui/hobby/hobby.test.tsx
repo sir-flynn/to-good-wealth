@@ -42,7 +42,7 @@ describe('being asked along', () => {
   })
   it('says what was answered', () => {
     const outcome = { chosen: 0, result: 'joined' as const, text: 'You start before the next payday.', paid: 165 }
-    expect(panel({ ...it_, taken: true, hobby: { ...asked, outcome } }, player())).toMatch(/You chose: join, and borrow the kit, for £165\. You start before the next payday\. Continue/)
+    expect(panel({ ...it_, taken: true, hobby: { ...asked, outcome } }, player())).toMatch(/You chose: join, and borrow the kit, for £165\. You start before the next payday\. Carry on/)
   })
 })
 

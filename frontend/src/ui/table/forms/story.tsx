@@ -36,7 +36,6 @@ export function StoryForm(props: FormProps) {
       from={props}
       tale={!settled && card.body}
       figures={sum ? <Figures first={sum} /> : hobby && !settled && <Rows rows={hobbyFacts(hobby, me).slice(0, -1)} />} // what it gives has more words than a row holds
-      news={settled?.text}
       asks={isAffair(card) ? <AffairActions {...does} state={state}><LeaveIt label={cardMoves(card, state, me).finish} act={act} busy={busy} /></AffairActions>
         : publicity?.costs ? <PricedAnswers {...does} costs={publicity.costs} />
           : <Answers {...does} />}

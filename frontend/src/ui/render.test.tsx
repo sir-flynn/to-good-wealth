@@ -236,7 +236,7 @@ describe('cards', () => {
     expect(show({ ...forSale, cost: 5000 })).toMatch(/Borrow £2,000.*Make an offer/)
     const haggle = { asked: 60_000, offered: 51_000, answer: 'gone' as const, reply: 'Goodbye.' }
     const sold = show({ ...forSale, offers: undefined, haggle, floor: 57_000 })
-    for (const words of ['Goodbye.', 'You pushed too hard', 'Continue']) expect(sold).toContain(words)
+    for (const words of ['Goodbye.', 'You pushed too hard', 'Carry on']) expect(sold).toContain(words)
     expect(sold).not.toMatch(/Buy it|to pay now/)
   })
   it('a stranger\'s offer can be checked first, and never says what it is', () => {
@@ -250,10 +250,10 @@ describe('cards', () => {
     expect(checked).not.toContain('Check first')
     const signs = [{ key: 'deadline' as const, text: 'In the next hour', note: 'There was no clock.' }]
     const settled = { ...offer, taken: true, approach: { ...approach, reveal: { kind: 'scam' as const, title: 'It was a scam', body: '', back: 0, signs } } }
-    for (const words of ['You put in £1,800 and lost it', 'It was a scam', 'The warning sign', 'There was no clock', 'Continue']) expect(show(settled)).toContain(words)
+    for (const words of ['You put in £1,800 and lost it', 'It was a scam', 'The warning sign', 'There was no clock', 'Carry on']) expect(show(settled)).toContain(words)
     const watched = read(<OnTable card={settled} state={state([me, bea], { turnId: 'bea', waiting: ['bea'] })} me={me} {...idle} />)
     expect(watched).toContain('Bea put the money in.')
-    expect(watched).not.toMatch(/Continue|scam|In the next hour|lost it/)
+    expect(watched).not.toMatch(/Carry on|scam|In the next hour|lost it/)
   })
   it('a residency shows the monthly cost, and the way out once a payday has passed', () => {
     const place = { id: 'the-grove', name: 'The Grove', category: 'hotel' as const, lat: 0, lng: 0 }
@@ -279,11 +279,11 @@ describe('cards', () => {
     const asked = card({ kind: 'publicity', title: 'Twenty to two', body: 'It has a number in it.', publicity: { answers } })
     const page = show(asked)
     for (const words of ['It has a number in it.', ...answers]) expect(page).toContain(words)
-    expect(page).not.toMatch(/Continue|eputation/)
+    expect(page).not.toMatch(/Carry on|eputation/)
     const outcome = { chosen: 0, change: -10, reputation: 30, text: 'There are rules.', style: 'It alarmed people.', notes: ['People remembered.'], lesson: 'Sleep.' }
     const told = { ...asked, taken: true, publicity: { answers, outcome } }
     expect(show(told)).not.toContain('It has a number in it.')
-    for (const words of ['goes down by 10, to 30', 'You chose: post it now', 'There are rules.', 'It alarmed people.', 'People remembered.', 'Sleep.', 'Continue']) expect(show(told)).toContain(words)
+    for (const words of ['goes down by 10, to 30', 'You chose: post it now', 'There are rules.', 'It alarmed people.', 'People remembered.', 'Sleep.', 'Carry on']) expect(show(told)).toContain(words)
     const watched = read(<OnTable card={told} state={state([me, bea], { turnId: 'bea', waiting: ['bea'] })} me={me} {...idle} />)
     expect(watched).toContain('Bea chose: post it now. Reputation -10.')
     expect(watched).not.toMatch(/There are rules|It alarmed people|People remembered|Sleep\./)

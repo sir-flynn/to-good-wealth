@@ -1,0 +1,29 @@
+/* In the film the card still stands in the old frame, which has no table round it and little room. This goes when the film gets a table (O). */
+:root:not(:has([data-form])) [data-paper] {
+  flex: none;
+  padding: 4px 0 12px;
+}
+
+:root:not(:has([data-form])) [data-paper] h1 {
+  font-size: 19px;
+}
+
+:root:not(:has([data-form])) [data-paper] [data-part] {
+  flex: none;
+  padding: 10px 14px 0;
+}
+
+:root:not(:has([data-form])) [data-paper] header + [data-part] {
+  padding-top: 4px;
+  font-size: 15px;
+  line-height: 20px;
+}
+
+:root:not(:has([data-form])) [data-paper] :is(details, dl dd + dd) {
+  display: none;
+}
+
+:root:not(:has([data-form])) [data-paper] dl {
+  gap: 2px;
+  font-size: 15px;
+}

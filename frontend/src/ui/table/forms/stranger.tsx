@@ -31,7 +31,6 @@ export function StrangerForm(props: FormProps) {
       figures={!reveal && <Figures first={{ value: money(cost), what: 'to pay now' }} second={{ value: money(pays), what: 'they say you get back' }} />}
       facts={!reveal && <Rows rows={rows} />}
       rule={moves.accept && !looked && fee <= me.cash && <p>Not sure? Somebody can look the firm up. They are right about nine times in ten.</p>}
-      news={reveal?.kind ?? looked?.title}
       asks={<ApproachChoice card={card} approach={approach} state={state} me={me} act={act} busy={busy}><LeaveIt label={moves.finish} act={act} busy={busy} /></ApproachChoice>}
     >
       {reveal && <p className={text.note}>{verdict(card)}</p>}

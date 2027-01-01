@@ -58,7 +58,7 @@ describe('a contract', () => {
     const page = words(panel(offer, {}, player({ ring: 'outer' })))
     expect(page).toContain('Sign it. £150,000 today, and £50,000 each payday')
     expect(page).toContain('No, thank you. Nothing changes')
-    expect(page).not.toMatch(/Taken from|Continue/)
+    expect(page).not.toMatch(/Taken from|Carry on/)
   })
 })
 
@@ -77,7 +77,7 @@ describe('a notice', () => {
   it('says what was chosen, when there will be news and what there was to learn', () => {
     const page = words(panel({ ...notice, outcome: { chosen: 0, text: 'You will hear in 2 rounds.', lesson: 'One customer is not a business.' } }))
     expect(page).toContain('You chose: find other buyers now. You will hear in 2 rounds. One customer is not a business.')
-    expect(page).toContain('Continue')
+    expect(page).toContain('Carry on')
     expect(page).not.toContain('£400,000 for certain')
     expect(words(panel({ ...notice, outcome: { chosen: -1, text: 'You will hear.' } }))).toContain('You did not answer.')
   })

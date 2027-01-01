@@ -17,7 +17,6 @@ export function MeetingForm(props: FormProps) {
       form="offer"
       from={props}
       tale={card.body}
-      news={taken || ''}
       asks={<Choices stacked={false}><Button disabled={busy} onClick={() => act({ type: 'buy' })}>{offerCopy(card, me, state).accept}</Button><LeaveIt label={cardMoves(card, state, me).finish} act={act} busy={busy} /></Choices>}
     >
       {taken && <p className={text.note}>{taken}</p>}

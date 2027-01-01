@@ -6,11 +6,12 @@ import text from '../common/text.module.css'
 import { cardMoves } from '../logic/cardMoves'
 import { pricePosition } from '../logic/shares'
 import { takenCopy } from '../logic/takenCopy'
+import { Alike } from '../table/Alike'
 import { Emblem } from '../table/emblems/Emblem'
 import { Figures } from '../table/Figures'
+import { PaperCard } from '../table/PaperCard'
 import { usePlaces } from '../table/usePlaces'
 import type { ActionSender } from '../turn/useAction'
-import { FittedCard } from './FittedCard'
 import { SellShares } from './SellShares'
 import { ShareBuy } from './ShareBuy'
 import styles from './Shares.module.css'
@@ -32,7 +33,7 @@ export function SharesCard(props: Props) {
   const sells = holding && (!canBuy || selling)
   const done = finish && <Button primary={!canBuy && !holding} cue={canBuy || holding ? 'ui-cancel' : 'ui-confirm'} disabled={busy} onClick={() => act({ type: 'done' })}>{finish}</Button>
   return (
-    <FittedCard
+    <PaperCard
       form="deal" title={card.title} emblem={<Emblem name="certificate" />}
       words={<>
         {taken && <p className={text.note}>{taken}</p>}
@@ -46,7 +47,7 @@ export function SharesCard(props: Props) {
           {!narrow && usual && <Range at={pricePosition(price, low, high)}>{usual}</Range>}
         </div>
       }
-      answers={<>
+      answers={finish && <Alike>
         {holding && canBuy && (
           <div className={styles.modes} role="group" aria-label="Buy or sell">
             <Button aria-pressed={!selling} onClick={() => setSelling(false)}>Buy more</Button>
@@ -54,7 +55,7 @@ export function SharesCard(props: Props) {
           </div>
         )}
         {sells ? <SellShares card={card} holding={holding} act={act} busy={busy}>{done}</SellShares> : canBuy ? <ShareBuy {...props}>{done}</ShareBuy> : done}
-      </>}
+      </Alike>}
     />
   )
 }
