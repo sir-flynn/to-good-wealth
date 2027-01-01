@@ -41,7 +41,7 @@ export const headOf = (inner: Size) => (tableForm(inner.width, inner.height) ===
 
 const PICTURE = 96
 const LEAST_CARD = 300
-const USUAL_CARD = 430
+const USUAL_CARD = 470
 const ROUND = 14 + 44 + 10 + 8 // what stands above and below the card of an upright phone when it is tight: one line of things, and the gaps
 
 /** The most that a card of an upright phone may take, so that the piece behind it is always in the picture. Its words are scrolled to before that. Only a story, whose words are the point, may have more. */
