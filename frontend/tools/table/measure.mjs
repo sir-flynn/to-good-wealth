@@ -79,7 +79,7 @@ export function wrongs() {
   }
 
   // the tabs beside a sheet stand on its cover, and not among whatever lies behind it
-  for (const tab of document.querySelectorAll('dialog[open][data-tabs=right] [role=tab]')) {
+  for (const tab of (open?.dataset.tabs === 'right' && open.querySelectorAll('[role=tab]')) || []) {
     const { right, top, bottom } = box(tab)
     const beside = document.elementFromPoint(right + 4, (top + bottom) / 2)
     if (!beside || beside === open || !open.contains(beside)) found.push(`the tab ${short(tab.innerText)} has the table behind it`)
