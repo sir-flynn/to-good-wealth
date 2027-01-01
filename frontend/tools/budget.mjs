@@ -1,4 +1,4 @@
-// Fails when the code that comes with the board, the world or the towns has grown past its limit: npm run budget [folder of a build]
+// Fails when the code that comes with the first page, the board, the world, the towns or the table has grown past its limit: npm run budget [folder of a build]
 // The build needs its list of files, which npm run build -- --manifest writes. A release is built without it.
 import { existsSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -7,18 +7,23 @@ import { gzipSync } from 'node:zlib'
 
 const KB = 1024
 const BOARD_WAS = 446.7 * KB // 31 December 2026
+const TABLE_WAS = 117.2 * KB // 1 January 2027, before "Things on the table". All that is drawn over the board in a game
+const PAGE_WAS = 125.2 * KB // and the first page on the same day
 const PAGE = 'index.html'
 const BOARD = 'src/scene/GameCanvas.tsx'
 
 /**
  * What each part may weigh, gzipped. The board may grow by 15 KB from what it was before the world was begun. When other work
  * makes it larger with good reason, move BOARD_WAS in a commit that says so, and leave the 15 KB to the world.
+ * The table may have 25 KB while the old frame and the new one are both there, 12 of them for emblems, and 5 KB once the old one is gone.
  */
 export const PARTS = [
   { name: 'The board', from: BOARD, most: BOARD_WAS + 15 * KB },
   { name: 'The world', from: ['src/world/index.ts', 'src/scene/world/World.tsx'], most: 120 * KB },
   { name: 'The towns', from: ['src/scene/town/Towns.tsx', 'src/scene/town/TownLife.tsx'], most: 90 * KB },
   { name: 'The finish of Medium and above', from: ['src/scene/effects/composeFinish.ts', 'src/scene/effects/smoother.ts'], most: 52 * KB },
+  { name: 'The table', from: 'src/ui/Hud.tsx', most: TABLE_WAS + 25 * KB },
+  { name: 'The first page', from: PAGE, most: PAGE_WAS + 8 * KB },
 ]
 
 /** Everything that comes with a part before any of it can run: what it imports, its styles and its workers. What a worker fetches later is not in it. */
@@ -40,15 +45,17 @@ function filesOf(manifest, ...from) {
 export function weigh(build, parts = PARTS, source = fileURLToPath(new URL('..', import.meta.url))) {
   const manifest = JSON.parse(readFileSync(join(build, '.vite/manifest.json'), 'utf8'))
   const already = filesOf(manifest, PAGE)
+  const sizeOf = (files) => [...files].reduce((sum, file) => sum + gzipSync(readFileSync(join(build, file)), { level: 9 }).length, 0)
+  const held = (name, bytes, most) => [{ name, bytes, most, problem: bytes > most ? `${inKB(bytes - most)} over the limit` : null }]
   return parts.flatMap(({ name, from, most }) => {
+    if (from === PAGE) return held(name, sizeOf(filesOf(manifest, PAGE)), most) // all of it, as nothing was there before
     const made = [from].flat().filter((file) => existsSync(join(source, file)))
     if (!made.length) return []
     const within = made.find((file) => !manifest[file]?.isDynamicEntry)
     if (within) return [{ name, bytes: 0, most, problem: `${within} is not a download of its own, so it comes with something else` }]
     const own = [...filesOf(manifest, ...made)].filter((file) => !already.has(file))
     for (const file of own) already.add(file) // the board is there before the world and the towns are asked for
-    const bytes = own.reduce((sum, file) => sum + gzipSync(readFileSync(join(build, file)), { level: 9 }).length, 0)
-    return [{ name, bytes, most, problem: bytes > most ? `${inKB(bytes - most)} over the limit` : null }]
+    return held(name, sizeOf(own), most)
   })
 }
 

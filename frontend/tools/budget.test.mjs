@@ -6,7 +6,7 @@ import { afterEach, beforeEach, expect, it } from 'vitest'
 import { PARTS, weigh } from './budget.mjs'
 
 const KB = 1024
-const [board, world, towns, finish] = PARTS
+const [board, world, towns, finish, table, page] = PARTS
 let folder
 let manifest
 
@@ -87,7 +87,7 @@ it('fails when the world is no longer a download of its own', () => {
 })
 
 it('says nothing about a part that has not been made', () => {
-  expect(look().map(({ name }) => name)).toEqual(['The board'])
+  expect(look().map(({ name }) => name)).toEqual(['The board', 'The first page'])
 })
 
 it('holds the finish of the pictures to a limit of its own, with what smooths the edges', () => {
@@ -97,4 +97,26 @@ it('holds the finish of the pictures to a limit of its own, with what smooths th
   expect(problems()).toEqual([])
   part({ from: smoother }, { size: 30 })
   expect(problems()).toEqual([expect.stringMatching(/^The finish .* over/)])
+})
+
+it('holds what is drawn over the board to a limit of its own, without what the board has already', () => {
+  write('assets/shared.js', 30)
+  manifest['_shared.js'] = { file: 'assets/shared.js' }
+  manifest[board.from].imports.push('_shared.js')
+  part(table, { size: 140, imports: ['index.html', '_shared.js'] })
+  expect(problems()).toEqual([])
+  part(table, { size: 145 })
+  expect(problems()).toEqual([expect.stringMatching(/^The table: .* over/)])
+})
+
+it('weighs the first page whole, with its styles and what it imports', () => {
+  write('assets/page.css', 20)
+  write('assets/react.js', 60)
+  manifest['_react.js'] = { file: 'assets/react.js' }
+  Object.assign(manifest[page.from], { css: ['assets/page.css'], imports: ['_react.js'], dynamicImports: [board.from] })
+  const { bytes, problem } = look().at(-1)
+  expect(Math.round(bytes / KB)).toBe(85)
+  expect(problem).toBeNull()
+  write('assets/react.js', 115)
+  expect(problems()).toEqual([expect.stringMatching(/^The first page: .* over/)])
 })
