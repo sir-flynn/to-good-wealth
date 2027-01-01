@@ -77,6 +77,7 @@ describe('a business on a card', () => {
   it('says what VAT would take from somebody registered', () => {
     const page = panel({ ...cafe, trade: { ...cafe.trade!, takes: 255 } }, player({ vat: vat({ registered: true }) }))
     expect(page).toContain('VAT would take £255 a month')
+    expect(page).toContain('What it costs £0 VAT £255') // on the face of it, with what else goes out
     expect(page).not.toContain('where you have to register')
   })
 })
@@ -84,10 +85,11 @@ describe('a business on a card', () => {
 describe('VAT that is still in the till', () => {
   const split = vat({ turnover: 120_000, split: true, inTill: 340 })
   const finances = { ...player().finances, passive: 1_501, expenses: 2_000, cashflow: -140 }
-  it('is left out of what a new business does towards leaving', () => {
+  it('is no part of what a new business brings in, and its card says so', () => {
     const cafe = card({ kind: 'business', class: 'cafe', title: 'Station cafe', price: 90_000, worth: 90_000, cost: 500, cashflow: 550, trade: { turnover: 33_000, customers: 'public', total: 153_000, takes: 93 } })
     const page = panel(cafe, player({ vat: split, finances }))
-    expect(page).toContain('Your passive income would cover 97% of expenses')
+    expect(page).toContain('Your passive income covers 75% of your expenses.')
+    expect(page).toContain('£93 of what it brings in is VAT, which is not yours.')
     expect(page).toContain('VAT in that, which is not yours £93 a month')
     expect(page).not.toContain('get you out of The Grind')
     expect(page).not.toContain('where you have to register')

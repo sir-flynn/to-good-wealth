@@ -835,6 +835,10 @@ export interface Credit {
   marks: { turn: number; change: number; why: string }[] // why the score moved, newest last, capped at 6
 }
 
+/** What something brings in and takes out each month or, in The Good Life, each payday. */
+export interface Month { in: MonthPart[]; out: MonthPart[] }
+export interface MonthPart { name: string; amount: number }
+
 export interface Card {
   id: string
   kind: CardKind
@@ -847,6 +851,8 @@ export interface Card {
   price?: number
   mortgage?: number
   cashflow?: number // monthly; per share for shares
+  /** What `cashflow` is made of, for a property, a business or a stake in a hotel to buy. The parts always come to it. VAT, for somebody registered, comes off as well: see `trade`. */
+  month?: Month
   low?: number // usual share price range
   high?: number
   mult?: number // market offer, percent of purchase price

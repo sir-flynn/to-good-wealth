@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { coverageAfter } from './coverage'
+import { coverage } from './coverage'
 import { diceChoices } from './dice'
 import { rollHint } from './hints'
 import { cashProgress, dreamOf, grindProgress, hasEscaped } from './progress'
@@ -10,8 +10,8 @@ const passive = (amount: number) => ({ finances: { passive: amount, income: 0, e
 test('escaping needs more than the expenses, not the same', () => {
   expect(hasEscaped(player(passive(1000)))).toBe(false)
   expect(hasEscaped(player(passive(1001)))).toBe(true)
-  expect(coverageAfter(player(passive(500)), 500)).toEqual({ now: 50, after: 99 })
-  expect(coverageAfter(player(passive(500)), 501)).toEqual({ now: 50, after: 100 })
+  expect(coverage(player(passive(1000)))).toBe(99)
+  expect(coverage(player(passive(1001)))).toBe(100)
 })
 
 test('allows the dice the server allows', () => {

@@ -4,7 +4,7 @@
   gap: 18px;
 }
 
-/* Two long sums side by side. */
+/* Two long sums side by side, or one and its words. */
 .figures[data-wide] > p > span > b {
   font-size: 30px;
 }
@@ -25,7 +25,7 @@
   font-size: 16px;
 }
 
-/* Where height is short the sums say it, and the bars give their room to answers that need two lines. */
+/* Where height is short, the answers may need two lines. */
 @media (max-height: 740px) {
   :global([data-form='laptop'] [data-paper]):has(.figures[data-tight]) :global(h1) {
     font-size: 21px;
@@ -34,32 +34,10 @@
   .figures.figures[data-tight] {
     gap: 10px;
   }
-
-  .figures[data-tight] dl dd + dd {
-    display: none;
-  }
-
-  .figures[data-tight] dl {
-    gap: 2px;
-  }
 }
 
 .tip:empty {
   display: none;
-}
-
-/* A short bar would stand beside its words where the card is wide. */
-.figures dl > div {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-}
-
-.figures dd + dd {
-  grid-column: 1 / -1;
-}
-
-.figures dd + dd span {
-  line-height: 20px;
 }
 
 .left {
@@ -87,19 +65,6 @@
     gap: 8px;
   }
 
-  :global([data-form='side']) .figures dl {
-    gap: 6px;
-    font-size: 14px;
-  }
-
-  :global([data-form='side']) .figures dl dd + dd {
-    height: 12px;
-  }
-
-  :global([data-form='side']) .figures dl dd + dd:has(span) {
-    height: 24px;
-  }
-
   :global([data-form='side']) .left[data-short] {
     display: none; /* the bank book is beside it */
   }
@@ -124,12 +89,55 @@
   .figures > p > span > b {
     font-size: 30px;
   }
+}
 
-  .figures dl {
-    gap: 2px;
+/* With what comes in and goes out below it, a price by itself has its words beside it, and not on a line of their own. */
+.figures[data-month] > p:first-child > span:only-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: clamp(8px, 2.6vw, 14px);
+}
+
+:global([data-form='laptop']) .figures[data-month] {
+  gap: 14px;
+}
+
+@media (max-width: 374px) {
+  :global([data-form='upright']) .figures[data-month] > p > span:only-child > b {
+    font-size: 22px;
+  }
+}
+
+.price {
+  margin: 0;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+:global([data-form='side']) .price {
+  font-size: 14px;
+  line-height: 19px;
+}
+
+@media (max-height: 699px) {
+  .figures.figures[data-month] {
+    gap: 8px;
   }
 
-  .figures dl dd + dd {
-    display: none;
+}
+
+/* The same where the answers or a warning need the room. */
+.figures.figures[data-month][data-tight] {
+  gap: 8px;
+}
+
+:global([data-form='laptop']) .figures[data-month][data-tight] > p > span > b {
+  font-size: 30px;
+}
+
+@media (max-height: 640px) {
+  .figures.figures[data-month][data-tight] {
+    gap: 5px;
   }
 }

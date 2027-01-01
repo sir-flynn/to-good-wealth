@@ -17,6 +17,8 @@ interface Props extends ActionSender {
   me: Player
   /** What it pays or costs each month, to set beside a loan. */
   monthly?: number
+  /** A deal, whose sum is left to the player. */
+  deal?: boolean
   /** A hotel, whose bill comes with every payday but the first. */
   stay?: boolean
   /** While an offer for less is being chosen, since a loan's terms are for this price. */
@@ -32,7 +34,7 @@ interface Props extends ActionSender {
 }
 
 /** Everything with a price is bought here: yes, a loan for whatever is missing with what it would do, and the other choices. */
-export function Purchase({ price, label, onBuy, state, me, act, busy, monthly, stay, talking, lacking, even, yes, children }: Props) {
+export function Purchase({ price, label, onBuy, state, me, act, busy, monthly, deal, stay, talking, lacking, even, yes, children }: Props) {
   const buy = useRef<HTMLButtonElement>(null)
   const gap = shortfall(price, me, state)
   const canBuy = !gap && !lacking
@@ -44,7 +46,7 @@ export function Purchase({ price, label, onBuy, state, me, act, busy, monthly, s
     could.current = canBuy
   }, [canBuy])
 
-  const note = gap && !talking && <GapNote gap={gap} me={me} price={price} monthly={monthly} stay={stay} />
+  const note = gap && !talking && <GapNote gap={gap} me={me} price={price} monthly={monthly} deal={deal} stay={stay} />
   return (
     <ButtonRow note={note}>
       {canBuy && yes ? yes : <BuyButton ref={buy} primary={!even} lacking={gap ? `${money(gap.short)} short` : lacking} disabled={busy} onClick={onBuy}>{label}</BuyButton>}

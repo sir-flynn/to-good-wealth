@@ -35,16 +35,19 @@ const outside = (shown: Card, me: Partial<Player> = {}, more: Partial<GameState>
 const cafe = card({
   id: 'cafe', kind: 'business', class: 'cafe', title: 'Concept cafe', seller: 'The owner’s flights are booked. The passport is on the counter.', body: 'It serves only toast, and only on slates.',
   price: 120_000, mortgage: 98_000, cost: 22_000, cashflow: -250, worth: 65_000, offers: [108_000, 65_000], trade: { turnover: 64_000, customers: 'public' },
+  month: { in: [{ name: 'Takings', amount: 1650 }], out: [{ name: 'Mortgage', amount: 400 }, { name: 'Staff', amount: 830 }, { name: 'Stock', amount: 670 }] },
 })
 const taxed = { ...cafe, seller: 'The seller has a tax bill due, and has mentioned the date twice.' }
 /** The longest of everything that the decks have. */
 const longest = card({
   id: 'long', kind: 'property', class: 'block of flats', title: 'House opposite the lecture hall', seller: 'The seller has a number in mind, and a slightly lower one they would rather not mention.',
   body: 'Trumpets are on Saturdays. The rent is low because of Saturdays, but it may sell well to somebody who likes brass.', price: 290_000, mortgage: 274_000, cost: 16_000, cashflow: 1150, worth: 290_000, offers: [275_500, 261_000, 246_500], lifts: { name: 'Tenants', size: 2 },
+  month: { in: [{ name: 'Rent', amount: 14_050 }], out: [{ name: 'Mortgage', amount: 4250 }, { name: 'Upkeep', amount: 4750 }, { name: 'Caretaker', amount: 3900 }] },
 })
 const big = card({
   id: 'big', kind: 'property', class: 'block of flats', title: 'Forty snack machines at an airport', sayso: true, seller: longest.seller, price: 1_600_000, mortgage: 1_240_000, cost: 360_000, cashflow: 80_000, worth: 1_600_000, offers: [1_520_000, 1_440_000, 1_360_000],
   body: 'A notice in the hall thanks the residents for three years of patience, and invites them to try the new lifts. Sixty people have signed it, says the seller, to say thank you.', quarters: [1, 2], approach: { pays: 0, fee: 32_000, clues: [] },
+  month: { in: [{ name: 'Rent', amount: 220_000 }], out: [{ name: 'Mortgage', amount: 74_000 }, { name: 'Upkeep', amount: 43_000 }, { name: 'Caretaker', amount: 23_000 }] },
 })
 const shares = card({ id: 'shares', kind: 'shares', class: 'DRZL', title: 'Drizzle & Daughters', body: 'Umbrellas. The forecast was dry, so nobody wants the shares.', price: 5, low: 5, high: 40 })
 const buyer = card({ id: 'buyer', kind: 'market', class: 'flat', mult: 135, title: 'Holiday company on the phone', body: 'They have always wanted to run a guest house. Do not talk them out of it.' })
@@ -62,6 +65,8 @@ export const moments: Drawn[] = [
   show('deal', dealt(cafe), {}, { drawing: { '1366x768': 'B-Deal', '844x390': 'B-PhoneSide' }, ...DRAWING }),
   show('deal with the money', dealt(cafe, { cash: 41_300 })),
   show('deal with little left', dealt(cafe, { cash: 23_100 })),
+  show('deal that pays', dealt({ ...longest, title: 'Station cafe', class: 'cafe', month: { in: [{ name: 'Takings', amount: 9750 }], out: [{ name: 'Mortgage', amount: 290 }, { name: 'Staff', amount: 4150 }, { name: 'Stock', amount: 3360 }] }, cashflow: 1950 }, { cash: 41_300 })),
+  show('deal with VAT', dealt({ ...cafe, trade: { ...cafe.trade!, takes: 330 } }, { vat: { registered: true } as Player['vat'] })),
   show('deal explained to somebody new', dealt(cafe), { tips: true }),
   show('deal with more about it', dealt(cafe), { press: 'More about it' }),
   show('offers', dealt(taxed), { press: 'Make an offer' }),
@@ -76,6 +81,7 @@ export const moments: Drawn[] = [
   show('seller who has gone', dealt({ ...taxed, offers: undefined, floor: 90_000, haggle: { asked: 120_000, offered: 65_000, answer: 'gone', reply: 'The seller has taken a better offer, which was not difficult to find.' } })),
   show('deal bought', dealt({ ...taxed, offers: undefined, taken: true, floor: 105_000 })),
   show('big deal', outside(big)),
+  show('big deal with a service charge', outside({ ...big, class: 'flat', month: { in: [{ name: 'Rent', amount: 149_000 }], out: [{ name: 'Mortgage', amount: 47_000 }, { name: 'Service charge', amount: 50_000 }] }, cashflow: 52_000 })),
   show('big deal out of reach', outside(big, { cash: 90_000 })),
   show('big deal and where it would stand', outside(big), { press: 'Buy it' }),
   show('big deal and its offers', outside(big), { press: 'Make an offer' }),
@@ -85,7 +91,7 @@ export const moments: Drawn[] = [
   show('business with large sums', outside(card({ id: 'order', kind: 'company', effect: 'grow', stage: 2, title: 'The big order', about: 'A gold mine', holdingId: 'mine', body: 'A national chain wants a hundred times your usual. You will need equipment, and possibly a lie down.', cost: 1_250_000, cashflow: 164_000 }), { cash: 57_707_200, holdings: [holding({ id: 'mine', kind: 'business', class: 'food truck', name: 'A gold mine' })] })),
   show('business with the largest sums', outside(card({ id: 'order', kind: 'company', effect: 'grow', stage: 2, title: 'The big order', about: 'A gold mine', holdingId: 'mine', body: 'A national chain wants a hundred times your usual. You will need equipment, and possibly a lie down.', cost: 12_500_000, cashflow: 6_000_000 }), { cash: 57_707_200, holdings: [holding({ id: 'mine', kind: 'business', class: 'food truck', name: 'A gold mine' })] })),
   show('business that could float', outside(card({ id: 'float', kind: 'company', effect: 'float', stage: 2, title: 'The stock market has room for one more', about: 'Toastie trailer', holdingId: 'stall', body: 'Three years of audited accounts, one new suit and a balcony over the trading floor. Sell some shares to the public and the money is yours to use.', gain: 180_000 }), { holdings: [holding({ id: 'stall', kind: 'business', class: 'food truck', name: 'Toastie trailer' })] })),
-  show('stake in a hotel', outside(card({ id: 'stake', kind: 'venture', title: 'The Grand at the end of the pier', body: 'They would like a partner who does not mind the sea.', cost: 480_000, cashflow: 42_000, place: { id: 'grand', name: 'The Grand', category: 'hotel', lat: 0, lng: 0 } }))),
+  show('stake in a hotel', outside(card({ id: 'stake', kind: 'venture', title: 'The Grand at the end of the pier', body: 'They would like a partner who does not mind the sea.', cost: 480_000, cashflow: 42_000, month: { in: [{ name: 'Rooms', amount: 105_000 }], out: [{ name: 'Staff', amount: 41_000 }, { name: 'Upkeep', amount: 22_000 }] }, place: { id: 'grand', name: 'The Grand', category: 'hotel', lat: 0, lng: 0 } }))),
   show('shares', dealt(shares)),
   show('shares that pay and are held', dealt({ ...shares, title: 'Thruppenny Energy', price: 25, low: 20, high: 30, cashflow: 5 }, { holdings: [held] })),
   show('shares held to sell', dealt({ ...shares, price: 38 }, { holdings: [held] })),

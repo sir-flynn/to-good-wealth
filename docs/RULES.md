@@ -32,6 +32,12 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   quantity at `price`; some pay a dividend per share. When a shares card is out, ANY holder of that symbol may sell at that price.
   About a third of the properties and businesses are bad deals: they lose money, barely pay, or cost more than their `worth`, which is what similar ones sell for and is
   shown on the card. Every one of them is worth at least 30% less than its price and less than its mortgage, so selling it at that leaves nothing, and most cost up to 7% of their deposit each month. Bots turn those down. `go test -tags balance ./internal/game -run 'WhatJudgingIsWorth|WhatEachDealComesTo|WhatOneDealIsWorth' -v -timeout 90m` measures what it is worth to read the card.
+- **The sum for a deal is left to the player.** A property or a business to buy, and a stake in a hotel in The Good Life, comes with its `month`: what it brings in (`in`: rent, rooms or takings) and what goes out (`out`: the mortgage and one or two costs of running it, each by
+  its own name). The parts always come to `cashflow`, and the page shows them in the same place, colours and order for every deal, without adding them up. It says what they come to once the deal is bought.
+  - They are worked out from the figures that were there (`months.go`), and change no rule, amount or bot. The mortgage costs 6% a year, agreed with the seller, so it never follows the interest rate, nor a discount. A business takes in its turnover, as for VAT. A property lets for what its mortgage, its owner and its usual
+    costs take, or for 12% of its worth a year if that is more. The rest is what it costs to run. A payday in The Good Life counts as a year.
+  - VAT stands among what goes out for somebody who is registered. Anybody with VAT of their own to hide reads how much of it is not theirs. The card says that the figures are before tax, and what a loan for it would add. No rule leaves a property empty, so no card speaks of that.
+  - Nobody is told that a deal would lose them money, only if it would leave them unable to pay for their next payday, or with a fresh start as it comes, with or without a loan. That names no sum.
 - **Haggling**: every property and business has a seller, with a clue to their mood on the card: eager, ordinary or firm. The clue is right 75%
   of the time, and otherwise points to one of the other two. Before buying, a player may make one `haggle` offer from the card: 5%, 10% or 15% under,
   or, where similar ones sell for more than 15% less than the price, 10% under or their `worth`. The least a seller will take is 10-16% under
@@ -227,7 +233,7 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   - To the credit score, asking is asking for a loan and its payment counts towards the 60%. A payday met while owing it is one of owing others. Clearing it is worth 0.
   - A fresh start writes it off. Leaving The Grind does not: it is paid out of the first payday in The Good Life, which always covers it, like every other loan.
   - What it costs each month never reduces what is owed, and that is said before pressing. Savings that cover at least the next payday last exactly as many paydays as the
-    player is told, if nothing else happens. If they do not cover it, the bank's compulsory loan comes first, and a fresh start only if that is not enough.
+    bank book says, if nothing else happens. If they do not cover it, the bank's compulsory loan comes first, and a fresh start only if that is not enough.
   - `dear` on each player holds the most it lends them (`limit`), what is left of that (`room`), its price, the loan now owed (`now`) and the last four (`past`). Each loan has
     what was lent, what it cost over how many paydays, and what came of it: the properties, businesses and shares bought from the card it was taken out for, and what they
     have paid since. That is followed after the loan has gone, and counts what a sale made or lost, and whatever had been put in when a fresh start takes it (`lost`).

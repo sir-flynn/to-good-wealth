@@ -228,9 +228,9 @@ describe('cards', () => {
   it('a buyer says what they want', () => {
     expect(show(card({ kind: 'market', class: 'flat', mult: 135 }))).toContain('135% of what it is worth. Wants: flats')
   })
-  it('a bad deal says what it costs and what it is worth', () => {
-    const shown = show(card({ kind: 'property', class: 'flat', price: 110_000, worth: 90_000, cost: 6000, mortgage: 104_000, cashflow: -90 }))
-    for (const words of ['Costs you each month', '£90', 'Similar ones sell for', '£90,000']) expect(shown).toContain(words)
+  it('a bad deal says what goes into it and what it is worth', () => {
+    const shown = show(card({ kind: 'property', class: 'flat', price: 110_000, worth: 90_000, cost: 6000, mortgage: 104_000, cashflow: -90, month: { in: [{ name: 'Rent', amount: 700 }], out: [{ name: 'Mortgage', amount: 520 }, { name: 'Service charge', amount: 270 }] } }))
+    for (const words of ['In each month Rent £700', 'Out each month Mortgage £520 Service charge £270', 'Similar ones sell for', '£90,000']) expect(shown).toContain(words)
   })
   it('a seller still open to offers leaves the asking price one press away', () => {
     const forSale = card({ kind: 'property', class: 'flat', price: 60_000, cost: 1000, mortgage: 59_000, seller: 'The van is booked.', offers: [57_000, 54_000, 51_000] })

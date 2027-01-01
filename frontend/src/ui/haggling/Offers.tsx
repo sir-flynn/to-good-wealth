@@ -13,7 +13,7 @@ import type { ActionSender } from '../turn/useAction'
 import styles from './Haggling.module.css'
 
 const DISCOUNT =
-  'A lower price comes off the deposit you pay today first, down to half of it. Anything more comes off the mortgage, so you keep more when you sell. What it pays or costs each month stays the same. Being turned down does not touch your credit score.'
+  'A lower price comes off the deposit you pay today first, down to half of it. Anything more comes off the mortgage, so you keep more when you sell. What comes in and goes out each month stays the same. Being turned down does not touch your credit score.'
 
 interface Props { card: Card; state: GameState; me: Player }
 
@@ -25,7 +25,7 @@ export function OfferWords({ card, state, me }: Props) {
       <p className={styles.beside}>{card.seller}</p>
       <p className={styles.rule}>You get one offer.<Explain about="a lower price worth">{DISCOUNT}</Explain> The seller may sell to somebody else, and you can still walk away afterwards.</p>
       <p className={styles.rule}>Similar ones sell for {money(card.worth ?? card.price ?? 0)}.</p>
-      {gap && <p>{gap.inReach && 'For the full price: '}<GapNote gap={gap} me={me} price={card.cost ?? 0} monthly={monthlyGain(card, me)} /></p>}
+      {gap && <p>{gap.inReach && 'For the full price: '}<GapNote gap={gap} me={me} price={card.cost ?? 0} monthly={monthlyGain(card, me)} deal /></p>}
     </>
   )
 }

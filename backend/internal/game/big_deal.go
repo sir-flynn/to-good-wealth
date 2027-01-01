@@ -65,6 +65,7 @@ func (g *Game) offerBigDeal(p *Player) {
 func (d bigDeal) card(body string) Card {
 	card := deal{Kind: d.Kind, Class: d.Class, Title: d.Title, Body: body, Price: d.Price, Worth: d.Worth, Down: d.Down, Cashflow: d.Cashflow}.card()
 	card.Sayso = true
+	card.Month = card.monthOf(paydaysAYear)
 	card.Approach = &Approach{Fee: tens(d.Price * surveyPercent / 100), Clues: []Clue{}}
 	return card
 }

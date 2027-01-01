@@ -26,7 +26,7 @@ export function CardTip({ card, state, me, moves }: Props) {
       )}
       {dealing && (
         <p>
-          “{accept}” takes the deal{gap ? ', once you have the money' : ''}. “{decline}” is fine: there will be others.
+          Take what goes out from what comes in. “{accept}” takes the deal{gap ? ', once you have the money' : ''}. “{decline}” is fine: there will be others.
           {card.offers?.length ? ' “Make an offer” asks for a lower price.' : ''}
         </p>
       )}

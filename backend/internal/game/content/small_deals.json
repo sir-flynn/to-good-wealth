@@ -34,9 +34,9 @@
     {"title": "Flat by the station", "body": "The seller's train leaves on Friday. They would like to be on it, and not to talk about the flat."},
     {"title": "Flat with a balcony", "body": "Room for one chair and a fern. The seller goes on Saturday, and would like fewer questions."}
   ]},
-  {"kind": "property", "class": "flat", "title": "Flat with potential", "worry": true, "body": "Potential means there is a bath in the kitchen. It barely pays, but it may sell well.", "price": 85000, "down": 2000, "cashflow": 40, "others": [
-    {"title": "Flat in need of love", "body": "There are four layers of wallpaper and one tap. It barely pays, but it may sell well."},
-    {"title": "Flat with original features", "body": "The original features include the oven. It barely pays, but it may sell well."}
+  {"kind": "property", "class": "flat", "title": "Flat with potential", "worry": true, "body": "Potential means there is a bath in the kitchen. The rent is low, but it may sell well.", "price": 85000, "down": 2000, "cashflow": 40, "others": [
+    {"title": "Flat in need of love", "body": "There are four layers of wallpaper and one tap. The rent is low, but it may sell well."},
+    {"title": "Flat with original features", "body": "The original features include the oven. The rent is low, but it may sell well."}
   ]},
   {"kind": "property", "class": "terrace", "title": "Two-up two-down", "body": "Solid walls, sensible street, astonishing carpet.", "price": 95000, "down": 5000, "cashflow": 480, "others": [
     {"title": "Brick terrace", "body": "Four rooms, thick walls and a doorbell that plays the whole tune."},
@@ -155,9 +155,9 @@
     {"title": "Flat with a second bedroom", "body": "The second bedroom is lovely. You reach it through the flat next door, who have yet to be told."},
     {"title": "Flat with a roof terrace", "body": "The terrace is lovely. You get there by ladder, and the council has written twice about the ladder."}
   ]},
-  {"kind": "property", "class": "garage", "title": "Extra-long garage", "body": "It is long because the back wall has wandered off. The rent has gone with it.", "price": 28000, "worth": 14000, "down": 3200, "cashflow": 15, "others": [
-    {"title": "Airy garage", "body": "It is airy because one side has gone to lean on a tree. The tenant has gone as well."},
-    {"title": "Garage with a view", "body": "You can see right across the valley, through the end wall. The tenant took one look, and left."}
+  {"kind": "property", "class": "garage", "title": "Extra-long garage", "body": "It is long because the back wall has wandered off. The roof is thinking about it.", "price": 28000, "worth": 14000, "down": 3200, "cashflow": 15, "others": [
+    {"title": "Airy garage", "body": "It is airy because one side has gone to lean on a tree. The tenant keeps a coat there."},
+    {"title": "Garage with a view", "body": "You can see right across the valley, through the end wall. The tenant pays little, and brings binoculars."}
   ]},
   {"kind": "property", "class": "holiday let", "title": "Beach hut, inland", "body": "An easy stroll to the sea, if you set out early and take lunch.", "price": 18000, "worth": 6000, "down": 4500, "cashflow": -240, "others": [
     {"title": "Ski hut, lowlands", "body": "Handy for the slopes, once you have crossed two borders to reach them."},

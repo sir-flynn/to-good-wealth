@@ -1,4 +1,4 @@
-import type { Card, Player } from '../../net/protocol'
+import type { Card, Month, Player } from '../../net/protocol'
 
 const OPTIONAL = new Set(['property', 'business', 'splurge', 'visit', 'giving', 'venture', 'dream', 'company', 'approach', 'residency', 'meeting'])
 
@@ -21,6 +21,14 @@ export function monthlyGain(card: Card, me: Player): number {
   if (!isDeal(card) && card.kind !== 'company') return 0
   const vat = me.vat?.registered ? card.trade?.takes ?? 0 : 0 // anybody who has yet to register does get it, for now
   return (card.cashflow ?? 0) - vat
+}
+
+/** What a deal brings in and takes out each payday, for its player to do the sum. VAT stands with the rest for somebody registered, since it goes out. Null for what is no deal. */
+export function monthOf(card: Card, me: Player): Month | null {
+  if (!isDeal(card) && !card.month) return null
+  const { cashflow = 0, month } = card
+  const parts = month ?? { in: [{ name: 'What it brings', amount: Math.max(0, cashflow) }], out: [{ name: 'What it costs', amount: Math.max(0, -cashflow) }] } // a card that was out before the server sent them
+  return me.vat?.registered && card.trade ? { ...parts, out: [...parts.out, { name: 'VAT', amount: card.trade.takes ?? 0 }] } : parts // nothing is said too, as it is a sign that there is nothing left to take it from
 }
 
 /** Cards of The Good Life with controls of their own: something to mend, and an evening at the casino. A car's trouble, a letter about tax and a contract abroad are answered the same way. */

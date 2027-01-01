@@ -13,10 +13,10 @@ import { HaggleOffer } from '../haggling/HaggleOffer'
 import { Offers, OfferWords, Places } from '../haggling/Offers'
 import { SellerNews, Story } from '../haggling/SellerNote'
 import { Thanks } from '../landmarks/Thanks'
-import { tightNote } from '../logic/affording'
+import { dealNote, tightNote } from '../logic/affording'
 import { shortfall } from '../logic/borrowing'
 import { offerCopy, stageReward } from '../logic/cardCopy'
-import { isBought, isDeal, monthlyGain } from '../logic/cardMoney'
+import { isBought, isDeal, monthlyGain, monthOf } from '../logic/cardMoney'
 import { type CardMoves, cardMoves } from '../logic/cardMoves'
 import { inReach, lost } from '../logic/haggling'
 import { takenCopy } from '../logic/takenCopy'
@@ -24,7 +24,6 @@ import { periodOf } from '../logic/words'
 import { choosesQuarter, QuarterChoice } from '../quarters/QuarterChoice'
 import { WhereItStands } from '../quarters/WhereItStands'
 import { Alike } from '../table/Alike'
-import { Bars } from '../table/Bars'
 import { Emblem } from '../table/emblems/Emblem'
 import { emblemOf } from '../table/emblems/names'
 import { type Figure, Figures } from '../table/Figures'
@@ -36,6 +35,8 @@ import { PastTheLine } from '../vat/TradeFacts'
 import styles from './DealCard.module.css'
 import { DealMore } from './DealMore'
 import { HardshipNote } from './HardshipNote'
+import { InAndOut, Row } from './InAndOut'
+import { NotAllYours } from './NotAllYours'
 import { type Terms, termsOf } from './terms'
 import { WhoseDream } from './WhoseDream'
 
@@ -66,14 +67,17 @@ export function DealCard(props: Props) {
   const lower = { card, state, me, act, busy }
   const gap = moves.accept === 'offer' && !card.offers?.length ? shortfall(terms.cost, me, state) : null
   const apart = gap && (form === 'side' || height <= 640) ? gap : null // the terms of a loan stand with the words, where the answers have no room for them
+  const tight = turned === 'places' || (moves.accept !== null && Boolean(card.approach) && !card.approach?.check) || (!card.offers?.length && moves.accept !== null && (terms.cost > me.cash || choosesQuarter(card, state)))
+  const low = form === 'side' || height < 700
+  const priceAbove = isDeal(card) && (tight ? low : form === 'upright' && height < 600)
   return (
     <PaperCard
       key="deal" form="deal" {...look}
       words={<>
-        {apart && <p><GapNote gap={apart} me={me} price={terms.cost} monthly={monthlyGain(card, me)} /></p>}
-        <DealWords {...props} moves={moves} terms={terms} />
+        {apart && <p><GapNote gap={apart} me={me} price={terms.cost} monthly={monthlyGain(card, me)} deal={isDeal(card)} /></p>}
+        <DealWords {...props} moves={moves} terms={terms} price={priceAbove && !lost(card)} />
       </>}
-      figures={!lost(card) && <DealFigures card={card} me={me} terms={terms} deciding={moves.accept !== null} tight={turned === 'places' || (moves.accept !== null && Boolean(card.approach) && !card.approach?.check) || (!card.offers?.length && moves.accept !== null && (terms.cost > me.cash || choosesQuarter(card, state)))} />}
+      figures={!lost(card) && <DealFigures card={card} me={me} terms={terms} deciding={moves.accept !== null} tight={tight} price={priceAbove ? null : low || tight ? 'brief' : 'full'} />}
       answers={(turned === 'places' || moves.finish) && <Alike>{
         turned === 'places' ? <Places {...lower} whenSettled={whenSettled} goTo={goTo} onBack={() => toggle('places')} />
           : moves.finish && <DealAnswers {...lower} told={apart !== null} moves={moves} onTurn={() => toggle('offers')} onPlace={() => toggle('places')} opener={opener} />
@@ -82,7 +86,7 @@ export function DealCard(props: Props) {
   )
 }
 
-function DealWords({ card, state, me, moves, terms }: Props & { moves: CardMoves; terms: Terms }) {
+function DealWords({ card, state, me, moves, terms, price }: Props & { moves: CardMoves; terms: Terms; price: boolean }) {
   const taken = takenCopy(card, me, Boolean(state.encore))
   const reward = moves.accept && (card.kind === 'company' ? stageReward(card, me) : offerCopy(card, me, state).reward)
   return (
@@ -91,7 +95,8 @@ function DealWords({ card, state, me, moves, terms }: Props & { moves: CardMoves
       {taken && <p className={text.note}>{taken}</p>}
       <SellerNews card={card} />
       <Story card={card} />
-      {isDeal(card) && <SellerSays card={card} me={me} />}
+      {price && <PriceLines terms={terms} />}
+      {isDeal(card) && <><SellerSays card={card} me={me} /><NotAllYours card={card} me={me} /></>}
       {reward && <p>{reward}</p>}
       <Thanks card={card} state={state} />
       {card.help && <p className={text.note}>{card.help}</p>}
@@ -104,28 +109,35 @@ function DealWords({ card, state, me, moves, terms }: Props & { moves: CardMoves
   )
 }
 
-/** What decides it. Cash that comes in by itself needs no price before it. */
+/** What decides it. What a deal does to each month is its player's to work out, and said once it is theirs. Cash that comes in by itself needs no price before it. */
 function figuresOf(card: Card, me: Player, { cost, monthly }: Terms): Figure[] {
   const every = { value: `${monthly > 0 ? '+' : ''}${money(monthly)}`, what: `every ${periodOf(me)}` }
   const now = card.effect === 'float' ? { value: money(card.sale?.net ?? card.gain ?? 0), what: 'for you, in cash' } : { value: money(cost), what: card.taken ? 'paid' : 'to pay now' }
-  return [...(cost > 0 || card.effect === 'float' || isDeal(card) ? [now] : []), ...(monthly !== 0 || isDeal(card) ? [every] : [])]
+  return [...(cost > 0 || card.effect === 'float' || isDeal(card) ? [now] : []), ...((card.taken || !monthOf(card, me)) && (monthly !== 0 || isDeal(card)) ? [every] : [])]
 }
 
-function DealFigures({ card, me, terms, deciding, tight: brief }: { card: Card; me: Player; terms: Terms; deciding: boolean; /** The answers need some of its room. */ tight: boolean }) {
-  const { cost, price, mortgage, worth } = terms
+/** What it costs in all, and what would be a fair price, for a card whose month is in parts. */
+const PriceLines = ({ terms: { price, mortgage, worth }, full }: { terms: Terms; full?: boolean }) => (
+  <dl className={styles.price}>
+    <Row name="Full price" amount={price} />
+    {full && mortgage > 0 && <Row name="Mortgage in that" amount={mortgage} />}
+    <Row name="Similar ones sell for" amount={worth} />
+  </dl>
+)
+
+function DealFigures({ card, me, terms, deciding, tight: brief, price }: { card: Card; me: Player; terms: Terms; deciding: boolean; /** The answers need some of its room. */ tight: boolean; /** What it costs in all stands with the words where there is no room here, and the mortgage is left to "More about it" where there is little. */ price: 'full' | 'brief' | null }) {
+  const { cost } = terms
   const [first, second] = figuresOf(card, me, terms)
-  const tight = deciding && tightNote(cost, me, monthlyGain(card, me))
+  const month = card.snag ? null : monthOf(card, me) // one with a snag never was what the seller said
+  const tight = deciding && (isDeal(card) ? dealNote : tightNote)(cost, me, monthlyGain(card, me))
   const short = deciding && !card.offers?.length && cost > me.cash
+  const letters = (first?.value.length ?? 0) + (second?.value.length ?? 0)
   return (
-    <div className={styles.figures} data-tight={brief || undefined} data-wide={(first?.value.length ?? 0) + (second?.value.length ?? 0) > 14 || undefined}>
+    <div className={styles.figures} data-tight={brief || undefined} data-month={month ? '' : undefined} data-wide={letters > (month && !second ? 7 : 14) || undefined}>
       {first && <Figures first={first} second={second} />}
       {(tight || short) && <p className={styles.left} data-short={short || undefined}>{tight || `You have ${money(me.cash)}.`}</p>}
-      {isDeal(card) && (
-        <Bars bars={[
-          { label: 'Full price', value: money(price), amount: price, lent: mortgage > 0 ? { amount: mortgage, words: `${money(mortgage)} mortgage` } : undefined },
-          { label: 'Similar ones sell for', value: money(worth), amount: worth },
-        ]} />
-      )}
+      {month && <InAndOut month={month} period={periodOf(me)} />}
+      {isDeal(card) && price && <PriceLines terms={terms} full={price === 'full'} />}
     </div>
   )
 }
@@ -138,7 +150,7 @@ function DealAnswers({ card, state, me, act, busy, moves: { accept, finish }, to
   if (card.offers?.length) return <>{survey}<HaggleOffer {...shared} onTurn={onTurn} onPlace={onPlace} opener={opener}>{done}</HaggleOffer></>
   return (
     <Purchase
-      even talking={told} price={card.cost ?? 0} monthly={monthlyGain(card, me)} label={offerCopy(card, me, state).accept} state={state} me={me} act={act} busy={busy}
+      even talking={told} price={card.cost ?? 0} monthly={monthlyGain(card, me)} deal={isDeal(card)} label={offerCopy(card, me, state).accept} state={state} me={me} act={act} busy={busy}
       yes={choosesQuarter(card, state) && <QuarterChoice {...shared} />} onBuy={() => act({ type: 'buy' })}
     >
       {survey}{done}

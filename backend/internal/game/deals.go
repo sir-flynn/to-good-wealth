@@ -31,6 +31,7 @@ func (d deal) card() Card {
 		if c.Worth == 0 {
 			c.Worth = d.Price
 		}
+		c.Month = c.monthOf(monthsAYear)
 	}
 	return c
 }

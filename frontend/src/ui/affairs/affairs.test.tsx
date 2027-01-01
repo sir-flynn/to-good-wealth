@@ -116,7 +116,7 @@ describe('a big deal', () => {
 
   it('says whose word the figures are, by the payday, and offers a survey', () => {
     const page = words(panel(offices()))
-    for (const part of ["These figures are the seller's word for it.", 'Pays you each payday £90,000', 'Have it surveyed, £36,000']) expect(page).toContain(part)
+    for (const part of ["These figures are the seller's word for it.", 'In each payday', 'Out each payday', 'Have it surveyed, £36,000']) expect(page).toContain(part)
     expect(page).not.toMatch(/The Grind|a month|each month/)
   })
   it('never calls a big business a start-up', () => {
@@ -143,7 +143,8 @@ describe('a big deal', () => {
     const page = words(panel(offices({ taken: true, snag }), me))
     expect(page).toContain('Bought. It pays you £31,500 each payday, which now comes to £200,000.')
     expect(page).toContain("There was a snag. The tenant is the seller's brother. It pays you £58,500 less than the seller said.")
-    expect(page).toContain('Pays you each payday £31,500')
+    expect(page).toContain('+£31,500 every payday')
+    expect(page).not.toContain('In each payday') // those were only the seller's word
   })
 })
 
