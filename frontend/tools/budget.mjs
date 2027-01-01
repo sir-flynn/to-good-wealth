@@ -23,7 +23,7 @@ export const PARTS = [
   { name: 'The towns', from: ['src/scene/town/Towns.tsx', 'src/scene/town/TownLife.tsx'], most: 90 * KB },
   { name: 'The finish of Medium and above', from: ['src/scene/effects/composeFinish.ts', 'src/scene/effects/smoother.ts'], most: 52 * KB },
   { name: 'The table', from: 'src/ui/Hud.tsx', most: TABLE_WAS + 25 * KB },
-  { name: 'The end of a game', from: ['src/ui/over/WinScreen.tsx', 'src/ui/over/Ended.tsx', 'src/ui/closing/LastQuestion.tsx'], most: 20 * KB }, // by itself since 1 January 2027, and fetched while the game is played. The last question is fetched in the last lap
+  { name: 'The end of a game', from: ['src/ui/over/WinScreen.tsx', 'src/ui/over/Ended.tsx'], most: 20 * KB }, // by itself since 1 January 2027, and fetched while the game is played
   { name: 'The first page', from: PAGE, most: PAGE_WAS + 8 * KB },
 ]
 
