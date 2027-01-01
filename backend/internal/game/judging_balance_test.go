@@ -17,6 +17,20 @@ var alwaysYes = kind{name: "buys all, or as a bot", move: func(g *Game, p *Playe
 	return a
 }}
 
+// onBigDeals always says the same to the big deals of The Good Life, where only the words tell.
+func onBigDeals(name string, buy bool) kind {
+	return kind{name: name, move: func(g *Game, p *Player, a Action) Action {
+		c := g.state.Card
+		if g.state.Phase != phaseCard || p.ID != g.state.TurnID || !c.surveyable() {
+			return a
+		}
+		if buy && g.mayAccept(p, c, 0) == nil {
+			return Action{Type: "buy"}
+		}
+		return Action{Type: "done"}
+	}}
+}
+
 // tossesUp buys this many in a hundred of what it could pay for. The toss comes from the card, as the dice of the game are not its own.
 func tossesUp(percent int) kind {
 	return kind{name: "tosses a coin", move: func(g *Game, p *Player, a Action) Action {
@@ -31,22 +45,76 @@ func tossesUp(percent int) kind {
 	}}
 }
 
-// oneDeal decides on the first deal of one sort that it has the cash for, and is an ordinary bot for the rest of the game.
-func oneDeal(met map[*Game]string, size, of string, good, buy bool) kind {
+// oneDeal buys or refuses the first deal of one sort that it has the cash for, and is an ordinary bot for the rest of the game. Met is
+// where it notes that it has had one.
+func oneDeal(size, of string, good, buy bool, met *bool) kind {
+	id := ""
 	return kind{move: func(g *Game, p *Player, a Action) Action {
 		c := g.state.Card
 		if !deciding(g, p, a) || c.Kind != of || sound(c) != good || bigOne(c.Title) != (size == sizeBig) {
 			return a
 		}
-		if was, had := met[g]; had && was != c.ID || !had && g.mayAccept(p, c, 0) != nil {
+		if id != c.ID && (*met || g.mayAccept(p, c, 0) != nil) {
 			return a
 		}
-		met[g] = c.ID
-		if !buy {
-			return Action{Type: "done"}
+		id, *met = c.ID, true
+		if buy {
+			return Action{Type: "buy"}
 		}
-		return Action{Type: "buy"}
+		return Action{Type: "done"}
 	}}
+}
+
+// TestWhatOneDealIsWorth plays the same games twice, apart from what one player does with the first deal of each sort.
+func TestWhatOneDealIsWorth(t *testing.T) {
+	games := setting("RACE_GAMES", 4_000)
+	for _, length := range chosen("RACE_LENGTH", []string{raceNormal}) {
+		for _, players := range sizes(t) {
+			for _, good := range []bool{false, true} {
+				for _, size := range []string{sizeSmall, sizeBig} {
+					for _, of := range []string{kindProperty, kindBusiness} {
+						said := ""
+						for _, buy := range []bool{true, false} {
+							tables, met := racesOf(raceTable{players: players, length: length, headStart: true}, games), make([]bool, games)
+							broke := make([]bool, games)
+							for i := range tables {
+								tables[i].kinds = map[string]kind{"p1": oneDeal(size, of, good, buy, &met[i])}
+								tables[i].watch = func(g *Game) {
+									if p := g.player("p1"); p != nil && p.timesBroke > 0 {
+										broke[i] = true
+									}
+								}
+							}
+							won, points, out, round, pays, sunk := map[bool]*winShare{}, 0, 0, 0, 0, 0
+							for i, g := range playRaces(t, tables) {
+								if !met[i] {
+									continue
+								}
+								add(won, true, g, "p1")
+								if broke[i] {
+									sunk++
+								}
+								for _, r := range g.racers {
+									if r.id == "p1" {
+										points, pays = points+r.total, pays+r.pays
+										if r.out {
+											out, round = out+1, round+r.outRound
+										}
+									}
+								}
+							}
+							n := won[true].of
+							said += fmt.Sprintf("  buys %-5v %.3f of a share, %5.1f points, out in round %.1f, broke %.1f%%, pays %d at the end;", buy, won[true].rate(), float64(points)/float64(n), float64(round)/float64(max(1, out)), outOf(sunk, n), pays/n)
+							if !buy {
+								said = fmt.Sprintf("%d players, good %-5v %-5s %-8s met in %5d:", players, good, size, of, n) + said
+							}
+						}
+						t.Log(said)
+					}
+				}
+			}
+		}
+	}
 }
 
 func bigOne(title string) bool {
@@ -106,6 +174,8 @@ func TestWhatJudgingIsWorth(t *testing.T) {
 		buysAll.plays("buys all, for cash"),
 		alwaysYes,
 		borrowsAll.plays("buys all, and borrows"),
+		onBigDeals("outside, buys all", true),
+		onBigDeals("outside, never buys", false),
 		tossesUp(setting("RACE_TOSS", 68)),
 		judging{takes: never}.plays("never buys"),
 		readsAll.plays("reads, only big deals"),

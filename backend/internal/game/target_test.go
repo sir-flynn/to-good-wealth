@@ -109,6 +109,44 @@ func TestWithTwoPlayersWhoeverDidNotReachTheFlagHasTheLastRoundAlone(t *testing.
 	}
 }
 
+func TestWhoeverHasTheLastRoundAloneIsPaidAsItBegins(t *testing.T) {
+	for _, tc := range []struct {
+		name          string
+		cashflow, got int
+	}{{"a good payday", 200_000, 200_000}, {"a bad one", -50_000, 0}} {
+		t.Run(tc.name, func(t *testing.T) {
+			g := table(t, 2)
+			first, other := current(g), after(g, current(g))
+			other.Finances.Cashflow = tc.cashflow
+			g.startClosing(closingFlag, first.ID)
+			had, others := other.Cash, first.Cash
+			g.closeRound()
+			equal(t, "paid", other.Cash-had, tc.got)
+			equal(t, "and not whoever reached the flag", first.Cash, others)
+			g.closeRound()
+			equal(t, "once", other.Cash-had, tc.got)
+		})
+	}
+	t.Run("nobody where three play", func(t *testing.T) {
+		g := table(t, 3)
+		g.startClosing(closingFlag, current(g).ID)
+		had := after(g, current(g)).Cash
+		g.closeRound()
+		equal(t, "cash", after(g, current(g)).Cash, had)
+	})
+	t.Run("nobody once they have left", func(t *testing.T) {
+		g := table(t, 2)
+		first, other := current(g), after(g, current(g))
+		g.startClosing(closingFlag, first.ID)
+		had := first.Cash
+		g.RemovePlayer(other.ID)
+		if g.state.Closing != nil && g.state.Closing.Left > 1 {
+			g.closeRound()
+		}
+		equal(t, "cash", first.Cash, had)
+	})
+}
+
 func TestNobodyIsAloneWhereNobodyRacedForIt(t *testing.T) {
 	g := table(t, 2)
 	g.startClosing(closingLate, "")
