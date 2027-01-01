@@ -28,10 +28,7 @@ const howLong = (seconds: number) => (seconds < 60 ? `${seconds} seconds` : seco
 export const decidingNews = ({ name }: Player, seconds: number) => `${name} has been deciding for ${howLong(seconds)}`
 
 /** Whether the wait for somebody who has dropped is over. */
-export function isPlayedFor({ missed }: Player, seconds: number | null): boolean {
-  const begun = Boolean(missed && (missed.turns > 0 || missed.offers.length > 0 || missed.settled?.length || missed.tax || missed.vat))
-  return seconds === null || (begun && seconds <= MOVING_ON)
-}
+export const isPlayedFor = ({ playedFor = false }: Player, seconds: number | null): boolean => seconds === null || (playedFor && seconds <= MOVING_ON)
 
 /** What moved their cash most while they were away: "Mostly that was The boiler (-£4,200) and Payday (+£900)." */
 const whyIt = (reasons: CashReason[]) =>

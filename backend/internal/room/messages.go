@@ -15,9 +15,9 @@ type joinedMessage struct {
 
 // stateMessage carries what the whole table may see, and then what only the player at this seat may.
 type stateMessage struct {
-	Type  string      `json:"type"`
-	State *game.State `json:"state"`
-	Mine  *game.Mine  `json:"mine,omitempty"` // added by WithMine
+	Type  string        `json:"type"`
+	State game.Public   `json:"state"`
+	Mine  *game.Private `json:"mine,omitempty"` // added by WithMine
 }
 
 // lettersMessage answers "letters", which a player sends to read theirs again. It goes to nobody else.
@@ -40,7 +40,7 @@ func WithMine(shared, mine []byte) []byte {
 }
 
 // encodeMine is one seat's own part, or nil if there is nothing in it.
-func encodeMine(mine *game.Mine) []byte {
+func encodeMine(mine *game.Private) []byte {
 	if mine == nil {
 		return nil
 	}

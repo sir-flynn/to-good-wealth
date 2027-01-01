@@ -60,7 +60,7 @@ func (g *Game) settleReturn(p *Player, chosen, does int) {
 		card.Stamp = stampLate
 		p.Ministry.Late = &LateReturn{Tax: tax, Fines: fine, Left: latePaydays}
 		g.priceLate(p)
-		g.log(p.ID, fmt.Sprintf("%s has put a tax return in a drawer.", p.Name))
+		g.logLetter(p, fmt.Sprintf("%s has put a tax return in a drawer.", p.Name), "")
 		g.tell(Happening{Kind: saysTaxLate, PlayerID: p.ID})
 	}
 }
@@ -113,7 +113,7 @@ func (g *Game) chase(p *Player) {
 	m.Late = nil
 	fromPot := min(l.owed(), m.Pot)
 	m.Pot -= fromPot
-	g.log(p.ID, fmt.Sprintf("The Ministry of Brown Envelopes collected %s from %s.", pounds(l.owed()), p.Name))
+	g.logLetter(p, fmt.Sprintf("The Ministry of Brown Envelopes collected %s from %s.", pounds(l.owed()), p.Name), "")
 	g.charge(p, l.owed()-fromPot, "Late tax")
 	g.taxNews(p, words.Collected, marks{stampPaid, l.figures()}, "{fine}", fine, "{fines}", pounds(l.Fines), "{tax}", pounds(l.Tax))
 	g.tell(Happening{Kind: saysTaxPaid, PlayerID: p.ID, Amount: l.owed()})

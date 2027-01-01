@@ -118,7 +118,7 @@ describe('registering late', () => {
   it('is done for somebody away, who is told', () => {
     const missed = { turns: 0, offers: [], before: 1, after: 1, vat: true }
     expect(missedNews(missed)).toContain('Your businesses were registered for VAT for you, because it was due.')
-    expect(isPlayedFor(player({ missed }), 3)).toBe(true)
+    expect(isPlayedFor(player({ playedFor: true }), 3)).toBe(true) // which the server says for this alone too
   })
 })
 

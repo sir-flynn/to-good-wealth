@@ -95,16 +95,20 @@ func (tb *table) withoutTheirOwn(s *seat, data []byte) []byte {
 	}
 	var r struct {
 		State *game.State `json:"state"`
-		Mine  game.Mine   `json:"mine"`
+		Mine  struct {
+			game.Mine
+			Player game.Player `json:"player"`
+		} `json:"mine"`
 	}
 	if err := json.Unmarshal(data, &r); err != nil {
 		tb.t.Fatal(err)
 	}
+	if r.Mine.Player.ID != s.id {
+		tb.t.Fatalf("%s was sent all of %s", s.id, r.Mine.Player.ID)
+	}
 	for ref := range r.Mine.Evidence {
 		theirs := slices.ContainsFunc(r.State.Suits, func(c game.Suit) bool { return c.ID == ref && (c.FromID == s.id || c.ToID == s.id) })
-		for _, p := range r.State.Players {
-			theirs = theirs || p.ID == s.id && slices.ContainsFunc(p.Grounds, func(gr game.Ground) bool { return gr.ID == ref })
-		}
+		theirs = theirs || slices.ContainsFunc(r.Mine.Player.Grounds, func(gr game.Ground) bool { return gr.ID == ref })
 		if !theirs {
 			tb.t.Fatalf("%s was told about %s, which is somebody else's", s.id, ref)
 		}

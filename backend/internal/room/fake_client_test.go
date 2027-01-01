@@ -14,7 +14,7 @@ type fakeClient struct {
 	mu     sync.Mutex
 	token  string
 	last   *game.State
-	mine   *game.Mine
+	mine   *game.Private
 	raw    []string // every message, as it came
 	shared []byte   // the part of the last state that is for the whole table
 	drops  []DropReason
@@ -26,7 +26,7 @@ func (c *fakeClient) Send(message []byte) {
 		Token   string
 		Message string
 		State   *game.State
-		Mine    *game.Mine
+		Mine    *game.Private
 	}
 	if err := json.Unmarshal(message, &m); err != nil {
 		panic(err)
@@ -42,6 +42,19 @@ func (c *fakeClient) Send(message []byte) {
 	}
 	if m.State != nil {
 		c.last, c.mine = m.State, m.Mine
+		if m.Mine != nil { // as the page does it: what is theirs takes the place of what everybody gets
+			if m.Mine.Mine == nil {
+				m.Mine.Mine = &game.Mine{}
+			}
+			for i, p := range m.State.Players {
+				if p.ID == m.Mine.Player.ID {
+					m.State.Players[i] = m.Mine.Player
+				}
+			}
+			if m.Mine.Card != nil {
+				m.State.Card = m.Mine.Card
+			}
+		}
 	}
 }
 
@@ -83,6 +96,20 @@ func (c *fakeClient) player(id string) *game.Player {
 		}
 	}
 	return nil
+}
+
+// missed is what the room has kept for somebody who is away, which no seat but theirs is sent.
+func (s *Session) missed(t *testing.T) (missed game.Missed) {
+	t.Helper()
+	must(t, s.room.locked(func() error {
+		for _, p := range s.room.game.State().Players {
+			if p.ID == s.playerID && p.Missed != nil {
+				missed = *p.Missed
+			}
+		}
+		return nil
+	}))
+	return missed
 }
 
 func must(t *testing.T, err error) {

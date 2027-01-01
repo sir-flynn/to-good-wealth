@@ -221,7 +221,7 @@ func (g *Game) judgeScheme(p *Player, x taxScheme) {
 	text, figures := g.failScheme(p, x)
 	change := g.changeName(p, schemePoints)
 	g.outerNews(p, moment{Title: content().advice.Failed.Title, Body: text + offTheirName(change)}, marks{"", figures})
-	g.log(p.ID, fmt.Sprintf("The Ministry of Brown Envelopes did not think much of a clever arrangement that %s had joined. Reputation %+d.", p.Name, change))
+	g.logLetter(p, fmt.Sprintf("The Ministry of Brown Envelopes did not think much of a clever arrangement that %s had joined.", p.Name), fmt.Sprintf(" Reputation %+d.", change))
 }
 
 // failScheme takes what a failed scheme costs, and says so. It leaves a player's name to whoever asked.
@@ -256,7 +256,7 @@ func (g *Game) interestOn(tax, paydays int) int {
 // payMinistry takes what is due today. Whatever a player cannot pay comes out of their next payday.
 func (g *Game) payMinistry(p *Player, amount int) {
 	g.makePay(p, nil, amount, refMinistry, "Tax", "")
-	g.log(p.ID, fmt.Sprintf("The Ministry of Brown Envelopes asked %s for %s.", p.Name, pounds(amount)))
+	g.logLetter(p, fmt.Sprintf("The Ministry of Brown Envelopes asked %s for %s.", p.Name, pounds(amount)), "")
 	g.tell(Happening{Kind: saysTaxPaid, PlayerID: p.ID, Amount: amount})
 }
 

@@ -213,7 +213,7 @@ func (g *Game) fallDue(p *Player) {
 }
 
 func (g *Game) logTax(p *Player, paid int) {
-	g.log(p.ID, fmt.Sprintf("%s sent a tax return, and %s with it.", p.Name, pounds(paid)))
+	g.logLetter(p, fmt.Sprintf("%s sent a tax return, and %s with it.", p.Name, pounds(paid)), "")
 	g.tell(Happening{Kind: saysTaxPaid, PlayerID: p.ID, Amount: paid})
 }
 
@@ -263,7 +263,7 @@ func (p *Player) spread(more int) int {
 // payOverTime uses what was set aside, and turns the rest into a loan from the Ministry at a payment fixed today.
 func (g *Game) payOverTime(p *Player, tax int) {
 	owed := g.payOff(p, tax)
-	g.log(p.ID, fmt.Sprintf("%s sent a tax return, and asked for time to pay %s.", p.Name, pounds(owed)))
+	g.logLetter(p, fmt.Sprintf("%s sent a tax return, and asked for time to pay %s.", p.Name, pounds(owed)), "")
 	g.tell(Happening{Kind: saysTaxPaid, PlayerID: p.ID, Amount: tax})
 }
 
