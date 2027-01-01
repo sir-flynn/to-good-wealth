@@ -57,7 +57,8 @@ export function Rooms({ house, near }: { house: ModelGeometry; near: boolean }) 
     <>
       {/* stands in for the rooms while shaders are prepared, as they come later */}
       <mesh geometry={house.solid} material={own.material} visible={false} dispose={null} />
-      {[always, close].map((rooms, i) => rooms && <Furnished key={i} rooms={rooms} own={own} surface={surface} inside={(mesh) => { insides.current[i] = mesh }} small={i > 0} />)}
+      {/* keyed by what was made, so that the picture of the last level keeps its own when the next ones come */}
+      {[always, close].map((rooms, i) => rooms && <Furnished key={`${i} ${(rooms.inside ?? rooms.outside)?.uuid}`} rooms={rooms} own={own} surface={surface} inside={(mesh) => { insides.current[i] = mesh }} small={i > 0} />)}
       {always && FIRES.map((line) => <Flames key={line.at[0]} line={line} lamps={evening} />)}
     </>
   )
