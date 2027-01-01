@@ -4,7 +4,6 @@ import { Group } from 'three'
 import there from 'virtual:world-there'
 import { useQuality } from '../../settings/quality'
 import { useSettings } from '../../settings/store'
-import { untilThere } from '../../spare'
 import type { GlobePiece } from '../../world'
 import { compileFor, elsewhere } from '../compile'
 import { finishes } from '../effects/finishing'
@@ -71,7 +70,7 @@ export function useFineGlobe(): GlobePiece | null {
       await pause(FIRST_MS, signal)
       await calm(signal)
       const world = await theWorld(gl, maps)
-      await untilThere('world', () => world.maps.whole(signal), signal) // which may take as long as the connection does, and the machine is judged as usual meanwhile
+      await world.maps.whole(signal) // asks several times by itself and then leaves it, so nobody else has to, which may take as long as the connection does, and the machine is judged as usual meanwhile
       const judgeAgain = holdJudgement() // a slow picture now says nothing of how the machine copes with the board
       const takeBack = giveWay(gl)
       let piece: GlobePiece | null = null

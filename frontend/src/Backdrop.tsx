@@ -10,7 +10,7 @@ import { BOARD, untilThere, useMissing } from './spare'
 
 // three.js is most of the download, so the first panel does not wait for it. The finish of the level comes beside it, for the first picture.
 const GameCanvas = lazy(async () => {
-  const [module] = await Promise.all([untilThere(BOARD, () => import('./scene/GameCanvas')), fetchFinish(PRESETS[useSettings.getState().drawnQuality])])
+  const [module] = await Promise.all([untilThere(BOARD, () => import('./scene/GameCanvas')), fetchFinish(PRESETS[useSettings.getState().drawnQuality], BOARD)])
   return { default: module.GameCanvas }
 })
 

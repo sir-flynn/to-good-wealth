@@ -31,10 +31,10 @@ import { useBoard } from './store'
 import { LifeInTowns } from './town/LifeInTowns'
 import { TownsOnBoard } from './town/TownsOnBoard'
 import { useAway } from './world/away'
-import { HAS_WORLD } from './world/useWay'
+import { HAS_WORLD, WORLD } from './world/useWay'
 
 /** The way through the globe comes by itself, and only in a build with maps. There are no journeys until it is there. */
-const World = spare('world', () => import('./world/World'), 'World')
+const World = spare(WORLD, () => import('./world/World'), 'World')
 
 const Extras = spare('extras', () => import('./board/Extras'), 'Extras')
 const TurnKeys = spare('keys', () => import('./camera/TurnKeys'), 'TurnKeys')

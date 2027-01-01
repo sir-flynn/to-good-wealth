@@ -1,6 +1,7 @@
 import { Mesh } from 'three'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { useSettings } from '../../settings/store'
+import { useMissing } from '../../spare'
 import { mount } from '../../ui/logic/testMount'
 import { measured, tellJudges } from '../pace/FrameTimes'
 import { useBoard } from '../store'
@@ -89,4 +90,14 @@ it.each<[string, (on: boolean) => void]>([
   set(false)
   await vi.advanceTimersByTimeAsync(500)
   expect(changed).toHaveBeenCalledOnce()
+})
+
+it('leaves the asking for a map to whoever keeps them, who knows when it is no use any more', async () => {
+  world.whole = vi.fn(async () => { throw new Error('This map could not be had') })
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
+  await later()
+  await later(300_000)
+  expect(world.whole).toHaveBeenCalledOnce()
+  expect(useMissing.getState().parts).toEqual([])
+  expect(page.now()).toBeNull()
 })

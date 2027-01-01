@@ -276,7 +276,8 @@ const coversAtMost = 90
 
 // seenFinances has the VAT in it that somebody has yet to pay. To the others it is money like any other, or the sums would tell them that it is
 // there. With it somebody may seem to cover all they spend and still not leave, so nobody is ever seen to cover more than most of it: the
-// expenses are then sent as more than they are.
+// expenses are then sent as more than they are. That is for the page, which would say it aloud. Whoever does the sums can still find out, since cash
+// and what each thing pays are there for all to see: docs/RULES.md says so.
 func (p *Player) seenFinances() SeenFinances {
 	f, till := p.Finances, 0
 	if p.Ring == ringInner {

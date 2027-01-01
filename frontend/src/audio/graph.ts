@@ -20,6 +20,7 @@ export class Graph {
   private readonly master = this.context.createGain()
   private duckedUntil = 0
   private opening: Promise<void> | null = null
+  private waker: HTMLAudioElement | null = null
 
   constructor(levels: BusLevels) {
     const limiter = this.context.createDynamicsCompressor()
@@ -41,12 +42,12 @@ export class Graph {
   /**
    * Chrome has the whole page wait for a desk to open the sound device, for a fifth of a second if nothing has played for a while. It does not
    * wait for a plain player, so one of those wakes the device first, and the desk joins it. That is given up
-   * after a while, and the next press tries again.
+   * after a while, to be tried again.
    */
   start(): Promise<void> {
     const { context } = this
     if (!this.isUnheard) return context.resume()
-    const woken = () => new Audio(SILENCE).play().catch(() => undefined)
+    const woken = () => (this.waker ??= new Audio(SILENCE)).play().catch(() => undefined)
     this.opening ??= new Promise<void>((resolve, reject) => {
       const late = setTimeout(reject, OPENS_IN_MS, new Error('The sound device did not open.'))
       woken().then(() => context.setSinkId('')).finally(() => clearTimeout(late)).then(resolve, reject)

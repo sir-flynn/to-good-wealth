@@ -193,3 +193,14 @@ it.each(['the player', 'the desk'])('gives up on a sound device that never answe
   await graph.start() // the next press
   expect([asked.mock.calls.length, graph.isOn]).toEqual([2, true])
 })
+
+it('asks a device that never opens less and less often, and at once at the next press', async () => {
+  const { engine, context } = pressOnce(false)
+  await vi.advanceTimersByTimeAsync(600_000)
+  const before = context.asked
+  expect(before).toBeLessThan(25)
+  ShakyContext.ready = true
+  engine.unlock()
+  await vi.advanceTimersByTimeAsync(0)
+  expect([context.asked, context.state]).toEqual([before + 1, 'running'])
+})

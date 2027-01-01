@@ -13,6 +13,9 @@ const WARM = [
 ]
 
 const ASK_AGAIN_MS = 1000
+/** After several refusals in a row it asks less and less often, and at the longest this far apart. */
+const ASK_RARELY_MS = 60_000
+const PATIENCE = 8
 
 /** The parts that need an AudioContext. */
 interface Desk { graph: Graph; effects: Effects; ambience: Ambience; music: Music }
@@ -24,6 +27,7 @@ export class Engine {
   private playlist: Playlist | null = null
   private layers: Layers = {}
   private asking = 0
+  private refusals = 0
 
   /** Call from a tap or key press; harmless on every one, and it also recovers after iOS interrupts for a call. */
   unlock() {
@@ -43,6 +47,7 @@ export class Engine {
     this.desk = desk
     graph.context.addEventListener('statechange', () => {
       if (graph.context.state === 'suspended') this.askAgain()
+      else if (graph.isOn) this.refusals = 0
     })
     this.start()
     desk.music.bless()
@@ -91,7 +96,10 @@ export class Engine {
   }
 
   private start() {
-    this.desk?.graph.start().catch(() => this.askAgain()) // also refused if the page goes before it has started
+    this.desk?.graph.start().catch(() => {
+      this.refusals++
+      this.askAgain()
+    }) // also refused if the page goes before it has started
   }
 
   /**
@@ -102,7 +110,7 @@ export class Engine {
     clearTimeout(this.asking)
     this.asking = window.setTimeout(() => {
       if (!document.hidden && !this.desk?.graph.isOn) this.start()
-    }, ASK_AGAIN_MS)
+    }, Math.min(ASK_AGAIN_MS * 2 ** Math.max(0, this.refusals - PATIENCE), ASK_RARELY_MS))
   }
 
   private applyLevels() {

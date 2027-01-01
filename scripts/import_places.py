@@ -66,11 +66,17 @@ def places(root, excluded):
     yield from ADDED
 
 
+def names_in(lines):
+    """The names on the private list, which may have a latitude and a longitude behind them, and lines that only allow a name."""
+    wanted = (line.strip() for line in lines)
+    return {re.sub(r",\s*-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?$", "", line) for line in wanted if line and not re.match(r"allowed:", line, re.I)}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("map")
     parser.add_argument("--exclude", type=argparse.FileType(encoding="utf-8"))
     args = parser.parse_args()
-    private = {line.strip() for line in args.exclude} if args.exclude else set()
+    private = names_in(args.exclude) if args.exclude else set()
     json.dump(list(places(ET.parse(args.map).getroot(), EXCLUDED | private)), sys.stdout, ensure_ascii=False, indent=1)
     print()

@@ -15,11 +15,12 @@ export const fetched: { compose?: typeof composeFinish; Smoother?: typeof import
 
 /**
  * Fetches what the finish of a level needs: nothing on the lowest, and only where edges are smoothed once more the large pictures for that.
+ * `what` is missing for as long as it does not come: for the first picture that is the whole board.
  * A level is shown only once this has settled, so that no picture is ever drawn without its finish.
  */
-export async function fetchFinish(wanted: Pick<Finishes, 'ao' | 'bloom' | 'antialias'>): Promise<void> {
+export async function fetchFinish(wanted: Pick<Finishes, 'ao' | 'bloom' | 'antialias'>, what = 'finish'): Promise<void> {
   if (!finishes(wanted)) return
-  const [{ composeFinish }, smoother] = await untilThere('finish', () => Promise.all([import('./composeFinish'), wanted.antialias === 'smaa' ? import('./smoother') : null]))
+  const [{ composeFinish }, smoother] = await untilThere(what, () => Promise.all([import('./composeFinish'), wanted.antialias === 'smaa' ? import('./smoother') : null]))
   fetched.compose = composeFinish
   if (smoother) fetched.Smoother = smoother.Smoother
 }
