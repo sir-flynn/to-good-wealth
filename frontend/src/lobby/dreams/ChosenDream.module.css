@@ -186,3 +186,10 @@
     line-height: 22px;
   }
 }
+
+@media (orientation: landscape) and (max-width: 739px) {
+  .ways > * {
+    padding-inline: 4px;
+    font-size: 15px;
+  }
+}

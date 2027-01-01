@@ -41,19 +41,21 @@
   width: 28px;
   height: 28px;
   background: var(--swatch);
+  outline: 1px solid var(--quiet); /* the palest of them on paper */
+  outline-offset: -1px;
   pointer-events: none;
 }
 
 .colour:hover .swatch {
-  box-shadow: 0 0 0 3px var(--dusk), 0 0 0 4.5px var(--quiet);
+  box-shadow: 0 0 0 3px var(--ground), 0 0 0 4.5px var(--quiet);
 }
 
 .input:checked + .swatch {
-  box-shadow: 0 0 0 3px var(--dusk), 0 0 0 5.5px var(--lamplight);
+  box-shadow: 0 0 0 3px var(--ground), 0 0 0 6px var(--button-line);
 }
 
 .input:focus-visible + .swatch {
-  outline: 2px solid var(--plaster);
+  outline: 3px solid var(--focus);
   outline-offset: 7px;
 }
 

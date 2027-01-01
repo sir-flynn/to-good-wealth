@@ -4,7 +4,7 @@
   flex-direction: column;
   min-width: 0;
   min-height: var(--cell, 120px);
-  padding: 6px 6px 5px;
+  padding: 5px;
   background: var(--paper);
   cursor: pointer;
 }
@@ -40,7 +40,7 @@
 }
 
 .name {
-  margin: 5px -3px 0 0;
+  margin: 5px -4px 0 0;
   overflow-wrap: anywhere;
   font-size: 14px;
   font-weight: 600;
