@@ -35,6 +35,8 @@ const [width, height] = wanted.size.split('x').map(Number)
 
 const open = () => (wanted.card ? chromium.launch({ headless: false, args: [`--use-angle=${wanted.card}`, '--ignore-gpu-blocklist', '--enable-gpu'] }) : launch('chromium'))
 const problems = []
+/** Whether the browser can say when a shader is ready. Where it cannot, somebody has to ask too soon, and one shader at a time is as well as it can be done. */
+let tells = true
 
 /** Does something and says what was made for it. */
 async function watch(page, what, act, done) {
@@ -47,7 +49,7 @@ async function watch(page, what, act, done) {
   const { shaders, early, shapes, shapeBytes, pictures, drawn, stillMs, pageMs } = await page.evaluate(() => window.making.now)
   console.log(`${what}: ready after ${(took / 1000).toFixed(1)} s, with ${drawn} pictures drawn meanwhile. ${shaders} shaders, ${shapes} shapes of ${(shapeBytes / 1e6).toFixed(1)} MB, ${pictures} pictures handed over`)
   console.log(`  the picture stood still for ${Math.round(stillMs)} ms at most, and the page did not answer for ${Math.round(pageMs)} ms`)
-  for (const each of new Set(early)) problems.push(`${what}: a shader was used before it was ready: ${each}`)
+  if (tells) for (const each of new Set(early)) problems.push(`${what}: a shader was used before it was ready: ${each}`)
   // as long as it takes to make a third of the shaders, and never less than a slow processor may need for one picture
   const most = wanted.card ? Number(wanted.most) : Math.max(2000, (shaders * shaderMs) / 3)
   if (stillMs > most) problems.push(`${what}: the picture stood still for ${Math.round(stillMs)} ms`)
@@ -73,6 +75,9 @@ try {
     const gl = document.createElement('canvas').getContext('webgl2')
     return gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER)
   }))
+
+  tells = await page.evaluate(() => document.createElement('canvas').getContext('webgl2').getExtension('KHR_parallel_shader_compile') !== null)
+  if (!tells) console.log('This browser cannot say when a shader is ready, so only the times are judged.')
 
   if (wanted.game) {
     const press = (name) => page.evaluate((words) => [...document.querySelectorAll('button')].find((button) => button.textContent.includes(words)).click(), name) // the window may be too small to show it

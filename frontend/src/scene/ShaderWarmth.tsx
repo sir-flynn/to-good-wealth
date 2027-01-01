@@ -7,7 +7,7 @@ import { useQuality } from '../settings/quality'
 import { showLevel, useSettings } from '../settings/store'
 import { shadowsFor } from './change/look'
 import { gate, Newcomers } from './change/newcomers'
-import { Preparation } from './change/preparation'
+import { IN_A_HURRY, Preparation } from './change/preparation'
 import { type Drawn, isDrawn, understudy } from './change/understudy'
 import { coming, elsewhere, nextTask } from './compile'
 import { finishing } from './effects/finishing'
@@ -40,7 +40,7 @@ export function ShaderWarmth({ onHold }: { onHold: (holding: boolean) => void })
     const first = !understudy.now
     const camera = () => get().camera
     const dreams = dreamStandIn(quality)
-    const preparation = new Preparation(gl, scene, quality, first ? Infinity : undefined)
+    const preparation = new Preparation(gl, scene, quality, first ? IN_A_HURRY : undefined)
     const met = new Set(gl.info.programs)
     const judgeAgain = holdJudgement()
     // without this a slow card falls behind with the picture, and then the whole page waits for it

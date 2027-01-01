@@ -14,6 +14,8 @@ const SLICE_MS = [4, 24] as const
 const SHARE = 0.25
 /** How many things the graphics card is handed before it is waited for. Each wait may take as long as the picture that is being drawn. */
 const HANDFUL = 3
+/** Before the first picture nobody sees the board stand still, and everybody waits for it. The page still has its turns. */
+export const IN_A_HURRY = { atOnce: Infinity, handful: 12, large: 12 }
 /** How long to wait for the graphics card to have done what it was given. It may have given up, or be far behind with the picture. */
 const CARD_PATIENCE_MS = 400
 /** Shaders the graphics card works on at a time. With more, the processor has nothing left for the picture that is still drawn. */
@@ -61,7 +63,7 @@ export class Preparation {
   private turnEnds = 0
   private handed = 0
 
-  constructor(private readonly gl: WebGLRenderer, private readonly scene: Scene, private readonly quality: Preset, private readonly atOnce = AT_ONCE) {
+  constructor(private readonly gl: WebGLRenderer, private readonly scene: Scene, private readonly quality: Preset, private readonly pace = { atOnce: AT_ONCE, handful: HANDFUL, large: 1 }) {
     this.offScreen = finishes(quality)
     // a few dots of the same kind as the picture itself, as some cards make each shader ready for one kind alone
     if (this.offScreen) {
@@ -134,7 +136,7 @@ export class Preparation {
         met.add(program)
         waiting.push(program)
       }
-      await settle(this.atOnce - 1)
+      await settle(this.pace.atOnce - 1)
       await this.turn()
     }
     await settle(0)
@@ -162,7 +164,7 @@ export class Preparation {
 
   /** Waits until the graphics card has done all it was given. It is handed things faster than it can take them, and the picture would have to wait for the lot. */
   private async card(large = false) {
-    if (!large && ++this.handed < HANDFUL) return this.turn()
+    if (++this.handed < (large ? this.pace.large : this.pace.handful)) return this.turn()
     this.handed = 0
     const gl = this.gl.getContext() as WebGL2RenderingContext
     const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
