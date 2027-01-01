@@ -19,20 +19,21 @@ import { MAGIC, open } from '../../src/world/maps/pack.ts'
 import { besides } from './nearby.mjs'
 import { EXTRACT, onlyInvented } from './notices.mjs'
 import { copiedIn, outlineIn } from './outlines.mjs'
-import { saidIn } from './pictures.mjs'
+import { otherIn, picturesIn, saidIn } from './pictures.mjs'
 import { readUnsaid, unsaidIn } from './unsaid.mjs'
 
 const INVENTED = 'frontend/world/test/'
 const UNPACKED = 'frontend/.world'
 /** Ground plans for the towns, drawn by us. tools/towns/make.test.mjs holds each to the sketch it is made from, so no other file is let by, not even in their folder. */
 const PLANS = new Set(['harbour', 'hill', 'canal', 'garden', 'fishing', 'market'].flatMap((kind) => [1, 2].map((n) => `frontend/src/scene/town/plans/${kind}-${n}.json`)))
+const STILLS = 'frontend/src/scene/world/stills/'
 /**
  * Pictures of places that players see without any map. A real map would look no different to this guard, so each is let by for its SHA-256
- * alone, once somebody has seen it drawn from the invented land.
+ * alone, once somebody has seen it drawn from the invented land. An icon, a PDF, a film or a sound that the guard does not read is let by in the
+ * same way, with a remark on what it is and who needs it. There is none yet, as our sounds carry nothing besides the sound.
  */
-const STILLS = 'frontend/src/scene/world/stills/'
-const APPROVED = new Map([
-  ['the-gleneagles-hotel.webp', 'e5b26a437daf2c678f92791002367fbb55ef46baf27a80ce06c4fbdcc3cb3aa6'],
+export const APPROVED = new Map([
+  [`${STILLS}the-gleneagles-hotel.webp`, 'e5b26a437daf2c678f92791002367fbb55ef46baf27a80ce06c4fbdcc3cb3aa6'],
 ])
 /**
  * Earlier versions of two of our own tests, as git names their content. Their made-up samples of two or three points are written the way a map is, and
@@ -92,7 +93,7 @@ function wordsOf(start, all) {
 
 const isPacked = (start) => PACKED.some((says) => start.startsWith(says)) || start.startsWith(TAR.says, TAR.at)
 
-const isApproved = (name, bytes) => APPROVED.get(name.slice(STILLS.length)) === createHash('sha256').update(bytes).digest('hex')
+const isApproved = (name, bytes) => APPROVED.get(name) === createHash('sha256').update(bytes).digest('hex')
 
 /** Whether a file is a map or place of the invented land, and of nothing else. */
 function isInvented(bytes) {
@@ -119,7 +120,13 @@ function whyNot(name, beginning, all, beside) {
   if (PHOTOGRAPH.test(name) && name !== BESIDE_THE_PAGE && !OUR_PHOTOGRAPHS.some((folder) => name.startsWith(folder))) return 'a picture outside the folders of our own'
   const said = saidIn(start, all)
   if (said) return `a picture that carries ${said}, which may say where it was taken`
+  const other = otherIn(start, all)
+  if (other && !isApproved(name, all())) return other
   const words = wordsOf(start, all)
+  for (const { line, bytes } of words ? picturesIn(words) : []) {
+    const why = whyNot('', () => bytes.subarray(0, 8192).toString('latin1'), () => bytes, beside)
+    if (why) return { line, why: `a picture written into it: ${why.why ?? why}` }
+  }
   const line = words && !PLACES.has(name) ? beside(words)[0] : 0 // in our own lists each spot has its name, and they are looked at below
   if (line) return { line, why: BESIDE }
   if (PLANS.has(name)) return null
