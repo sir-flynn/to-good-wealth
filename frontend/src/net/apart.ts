@@ -9,7 +9,8 @@ export const apart = (name: string) => `${BEGINS}${name}${ENDS}`
 /** Only its letters, to be counted or cut. */
 export const bare = (name: string) => name.replace(/[\u2068\u2069]/g, '')
 
-const FROM_THE_RIGHT = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC]|\uD83A[\uDC00-\uDFFF]/
+/** Every block that Unicode keeps for writing from the right, those of old and seldom scripts too. */
+const FROM_THE_RIGHT = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC\u{10800}-\u{10FFF}\u{1E800}-\u{1EEFF}]/u
 const inJSON = (words: string) => JSON.stringify(words).slice(1, -1)
 
 /** Every sentence with such a name in it, those of the server too, has it set apart before anything reads it. Any other table, which is nearly all of them, is left as it came. */
