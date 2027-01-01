@@ -12,6 +12,8 @@ import { type Drawn, materialsOf, picturesOf, standFor } from './understudy'
 /** For how long the page may be kept busy before it gets a turn: a share of the time that it took for its last one, within these. */
 const SLICE_MS = [4, 24] as const
 const SHARE = 0.25
+/** How many things the graphics card is handed before it is waited for. Each wait may take as long as the picture that is being drawn. */
+const HANDFUL = 3
 /** How long to wait for the graphics card to have done what it was given. It may have given up, or be far behind with the picture. */
 const CARD_PATIENCE_MS = 400
 /** Shaders the graphics card works on at a time. With more, the processor has nothing left for the picture that is still drawn. */
@@ -57,6 +59,7 @@ export class Preparation {
   private readonly used = new WeakSet<Program>()
   private readonly trial: { target: WebGLRenderTarget; dispose(): void }
   private turnEnds = 0
+  private handed = 0
 
   constructor(private readonly gl: WebGLRenderer, private readonly scene: Scene, private readonly quality: Preset, private readonly atOnce = AT_ONCE) {
     this.offScreen = finishes(quality)
@@ -142,7 +145,7 @@ export class Preparation {
       if (materialsOf(thing).some((material) => !programsOf(gl, material).length)) continue
       const large = !this.tried.has(thing.geometry) && weightOf(thing.geometry) > LARGE
       const fresh = this.draw(thing, camera)
-      await (fresh || large ? this.card() : this.turn())
+      await (fresh || large ? this.card(large) : this.turn())
     }
   }
 
@@ -158,7 +161,9 @@ export class Preparation {
   }
 
   /** Waits until the graphics card has done all it was given. It is handed things faster than it can take them, and the picture would have to wait for the lot. */
-  private async card() {
+  private async card(large = false) {
+    if (!large && ++this.handed < HANDFUL) return this.turn()
+    this.handed = 0
     const gl = this.gl.getContext() as WebGL2RenderingContext
     const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
     if (!sync) return
