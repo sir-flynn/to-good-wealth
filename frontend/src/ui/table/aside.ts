@@ -46,7 +46,9 @@ export function asidePlace({ form, at }: Places, width: number, height: number, 
   }
   const foot = Math.min(at.bay![3], at.dream![1] - (slip ? 32 : 0))
   const top = 56 + news + (asked ? 0 : height < LOW.under ? LOW.board : BOARD) + GAP
-  return [die[0], die[2] > at.ways![0] ? Math.max(top, at.ways![3] + 8) : top, die[2], foot]
+  const meets = die[2] > at.ways![0] && top < at.ways![3] + 8
+  if (meets && height < LOW.under) return [die[0], top, at.ways![0] - 4, foot] // beside the ways to look, and under them where there is more room
+  return [die[0], meets ? at.ways![3] + 8 : top, die[2], foot]
 }
 
 /** Every edge that is covered, with the small card out. `high` is how much of its room it takes. */

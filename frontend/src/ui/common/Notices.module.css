@@ -64,6 +64,11 @@
   translate: none;
 }
 
+/* Under the ways to look, which open beside that corner. */
+:global([data-form='upright']) ~ .notices {
+  top: calc(100px + var(--safe-top));
+}
+
 /* So low that the small card comes up to there. */
 @media (max-height: 640px) {
   :global([data-form='laptop']) ~ .notices {
@@ -133,7 +138,7 @@
   line-height: 20px;
 }
 
-/* On its side there is no such room, but beside the way to the whole bay. */
+/* On its side there is no such room, but under the corner. */
 :global([data-form='side']) ~ .notices .lost {
   display: block;
   width: min(220px, 100vw - 530px);

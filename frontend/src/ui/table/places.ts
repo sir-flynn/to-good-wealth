@@ -179,7 +179,7 @@ function side(w: number, h: number, { ring, seats, dealt, touched, story, strip 
   if (!dealt) {
     Object.assign(at, row(12, upper, 8, [['dream', 146, 70], ['book', 146, 70]]))
     Object.assign(at, row(12, lower, 8, ring === 'inner' ? [['keys', 160, 74], ['passport', 66, 74], ['shares', 58, 74]] : [['passport', 84, 74], ['shares', 90, 74], ['plate', 110, 74]]))
-    if (strip) at.strip = [0, 52, w, 116] // over where the way to the whole bay would be
+    if (strip) at.strip = [0, 52, w, 116] // under the place cards
     else Object.assign(at, { dice: [w - 206, h - 162, w - 12, lower], bay: [w - 56, h - 214, w - 12, h - 170] })
   } else if (!alone) {
     at.book = [12, upper - 70, 12 + column, upper]

@@ -5,6 +5,7 @@ import { recentre, useBoard } from '../../scene/store'
 import { leaveTown, TOWN_BAR, useGuide, useRefusal, visitTown } from '../../scene/town/guide'
 import { useAway } from '../../scene/world/away'
 import { Icon } from '../common/Icon'
+import text from '../common/text.module.css'
 import { lookRound } from '../common/lookRound'
 import { MOVE_PANEL, toMove } from '../turn/movePanel'
 import { NoPicture } from '../world/NoPicture'
@@ -41,11 +42,14 @@ export function Ways({ players, dreams, myId, news, onFold }: Props) {
     return () => removeEventListener('pointerdown', close)
   }, [shown])
 
-  if (blind) return <NoPicture players={players} />
-  const box = places.at.ways
-  if (away || !box) return null
-  const laptop = places.form === 'laptop'
   const upright = places.form === 'upright'
+  const box = places.at.ways
+  const none = blind || away
+  // a card that leaves nothing of the board is put away from here, as there is nothing to look at until then, with a picture or without
+  const covered = upright && places.at.card && !places.at.fold && (none || !out) ? onFold : undefined
+  if (none && !(covered && box)) return blind ? <NoPicture players={players} /> : null
+  if (!box) return null
+  const laptop = places.form === 'laptop'
   const press = (does: () => void) => () => { audio.play('ui-click'); show(false); does() }
   const toBoard = press(() => {
     if (!out) return recentre()
@@ -62,14 +66,15 @@ export function Ways({ players, dreams, myId, news, onFold }: Props) {
     <>
       <button type="button" aria-current={wide || undefined} onClick={toBay}>Whole bay</button>
       {town && (
-        <button type="button" aria-current={(at === myId || hint) || undefined} aria-disabled={town.closed || undefined} aria-describedby={town.why && !elsewhere ? WHY : undefined} onClick={press(town.go)}>
+        <button type="button" aria-current={(at === myId || hint) || undefined} aria-disabled={town.closed || undefined} aria-describedby={town.why && !elsewhere ? WHY : undefined} onClick={() => { audio.play('ui-click'); show(!town.go()) /* what becomes of it is said here until they are there */ }}>
           {town.waits ? <span role="status">{town.words}</span> : town.words}
           {town.news && <Mark />}
         </button>
       )}
     </>
   )
-  const reason = why && <p id={WHY} role="status" className={styles.why}>{why}</p>
+  const told = shown || laptop
+  const reason = why && <p id={WHY} role="status" className={told ? styles.why : text.hidden}>{why}</p>
   if (laptop) {
     return (
       <nav ref={nav} id={TOWN_BAR} className={styles.column} style={{ ...fromTop(box), height: undefined }} aria-label="Ways to look">
@@ -79,9 +84,7 @@ export function Ways({ players, dreams, myId, news, onFold }: Props) {
       </nav>
     )
   }
-  // a card that leaves nothing of the board is put away from here, as there is nothing to look at until then
-  const covered = upright && places.at.card && !places.at.fold && !out ? onFold : undefined
-  const open = (shown && !covered) || (out && !places.at.card)
+  const open = !covered && (shown || (out && !places.at.card))
   const beside = upright && !news
   const top = upright ? box[1] + (news ? Math.max(box[3] - box[1], news) : 0) : places.at.strip ? places.at.strip[1] + 10 : box[3] + 4
   return (
@@ -89,23 +92,24 @@ export function Ways({ players, dreams, myId, news, onFold }: Props) {
       <button
         type="button"
         data-ways="board"
-        data-loud={loud}
+        data-loud={covered ? undefined : loud}
         className={styles.turn}
         style={fromTop(box)}
-        aria-label={out ? BACK : covered ? 'See the board' : `Look round${town?.news ? `. ${town.words}` : ''}`}
+        aria-label={covered ? 'See the board' : out ? BACK : `Look round${town?.news ? `. ${town.why ?? town.words}` : ''}`}
         aria-expanded={out || covered ? undefined : open}
-        onClick={out ? toBoard : covered ? (event) => { audio.play('ui-panel-close'); event.currentTarget.blur(); covered() /* whose own button has the keyboard next */ } : () => { audio.play('ui-click'); show(!shown) }}
+        onClick={covered ? (event) => { audio.play('ui-panel-close'); event.currentTarget.blur(); covered() /* whose own button has the keyboard next */ } : out ? toBoard : () => { audio.play('ui-click'); show(!shown) }}
       >
-        <Icon name={out ? 'near' : 'wide'} size={18} weight={9} />
-        {out ? 'Back' : 'Look'}
-        {town?.news && !out && <Mark />}
+        <Icon name={covered ? 'down' : out ? 'near' : 'wide'} size={18} weight={9} />
+        {covered ? 'Board' : out ? 'Back' : 'Look'}
+        {town?.news && !out && !covered && <Mark />}
       </button>
-      {open && <div className={styles.row} style={{ top, width: town ? 184 : 92, right: beside ? width - box[0] : upright ? width - box[2] : 12 }}>{others}{shown && reason}</div>}
+      {open && <div className={styles.row} style={{ top, width: town ? 184 : 92, right: beside ? width - box[0] : upright ? width - box[2] : 12 }}>{others}{!elsewhere && reason}</div>}
+      {!open && town && (town.waits || town.news) && <p role="status" className={text.hidden}>{town.why ?? town.words}</p>}
     </nav>
   )
 }
 
-interface Town { words: string; go: () => void; /** Nobody can go just now. */ closed: boolean; /** In words. */ why: string | null; waits: boolean; news: boolean }
+interface Town { words: string; /** Whether they are on their way. */ go: () => boolean; /** Nobody can go just now. */ closed: boolean; /** In words. */ why: string | null; waits: boolean; news: boolean }
 
 /** What the way to one's own town says and does, or nothing while there are no towns and none to come. */
 function useTown(myId: string): Town | null {
@@ -120,8 +124,8 @@ function useTown(myId: string): Town | null {
   const to = without ? failed : missed
   return {
     words: waits ? 'On its way' : without ? 'Try again' : missed ? 'See what has changed' : 'Your town',
-    go: () => { if (!no && !waits) visitTown(to?.playerId ?? myId, to?.block) },
-    closed: no || waits, why: no ? refused : without ? 'The towns could not be fetched.' : null, waits, news: missed !== null && !waits && !without,
+    go: () => !no && !waits && visitTown(to?.playerId ?? myId, to?.block) && open,
+    closed: no || waits, why: no ? refused : without ? 'The towns could not be fetched.' : null, waits, news: (missed !== null || without) && !waits,
   }
 }
 
