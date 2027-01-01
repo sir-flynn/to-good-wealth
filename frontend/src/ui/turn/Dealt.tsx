@@ -21,8 +21,8 @@ export function Dealt(props: DealtCard & { onClose: () => void }) {
   return <Card {...props} dialog={dialog} close={close} lost={lost} />
 }
 
-/** One that came by itself. It lies there as any card does: all that is round it stays in reach, and it takes the keyboard from nobody. */
-export const Lying = (props: DealtCard & { onClose: () => void }) => <Card {...props} dialog={{ open: true }} close={props.onClose} />
+/** One that came by itself. It lies there as any card does: all that is round it stays in reach, and it takes the keyboard from nobody, which is no dialog to whoever hears it. */
+export const Lying = (props: DealtCard & { onClose: () => void }) => <Card {...props} dialog={{ open: true, role: 'group' }} close={props.onClose} />
 
 interface CardProps extends DealtCard { dialog: ComponentProps<'dialog'>; close: () => void; lost?: boolean }
 

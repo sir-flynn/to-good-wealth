@@ -35,7 +35,7 @@ export function First({ first: { title, words, read }, me, now }: Props) {
   const close = () => setCard(null)
   return (
     <>
-      <Button className={decision.decision} aria-haspopup="dialog" onClick={() => setCard(() => Dealt)}><span className={decision.mark}><Mark /></span><span className={`${decision.told} ${decision.title}`}>{title}</span></Button>
+      {Card !== Lying && <Button className={decision.decision} aria-haspopup="dialog" onClick={() => setCard(() => Dealt)}><span className={decision.mark}><Mark /></span><span className={`${decision.told} ${decision.title}`}>{title}</span></Button>}
       {Card && (words
         ? <Card form="report" title={title} words={<p>{words}</p>} answers={<Read onRead={read} />} onClose={close} />
         : <PartBoundary><Suspense><Welcome as={Card} me={me} onRead={read} onClose={close} /></Suspense></PartBoundary>)}

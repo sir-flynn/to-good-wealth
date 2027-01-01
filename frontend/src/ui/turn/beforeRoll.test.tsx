@@ -95,5 +95,5 @@ it('leaves it on its slip on a phone, where it would lie over the bank book', ()
 })
 
 it('lets a card that came by itself take nothing else out of reach', () => {
-  expect(turn(player({ missed })).html).toMatch(/<dialog open=""/)
+  expect(turn(player({ missed })).html).toMatch(/<dialog open="" role="group"/)
 })
