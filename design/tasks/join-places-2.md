@@ -27,3 +27,5 @@ The way home from a place may not pass through or close before what the place ha
 - `finca-cortesin-2` 644449f6.
 
 That is all: with these two every place is in. The count in `places.test` or wherever it is held has to say so, and no dream may still have a made place in place of a built one.
+
+**The studio on true land.** `tools/studio.mjs` hands a place only the maps that carry its own name (`only`), so those that lie in a neighbour's wider maps cannot be opened: `city-farm`, `stadium-box` and `grandvenor-house`, which use maps of `claridge-s` and `year-of-jets`. Take all maps that the place's own site file names, with a test. The game itself is right.
