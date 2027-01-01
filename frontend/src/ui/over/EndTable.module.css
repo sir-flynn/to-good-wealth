@@ -59,7 +59,7 @@
   box-sizing: border-box;
   padding: 8px max(16px, 50% - 280px) calc(14px + var(--safe-bottom));
   isolation: isolate;
-  overflow: hidden; /* a paper that leaves no board has the table begin right under the place cards, without its edge */
+  overflow: clip; /* so that nothing can scroll it, as a part brought into view would. A paper that leaves no board has the table begin right under the place cards, without its edge */
 }
 
 .room[data-form='upright'] .beside {

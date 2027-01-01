@@ -17,6 +17,7 @@ const SCREENS = {
   laptop: { width: 1366, height: 768, keyboard: true },
   upright: { width: 390, height: 844, moves: true },
   sideways: { width: 844, height: 390 },
+  wide: { width: 1920, height: 1080, keyboard: true }, // only when it is asked for
 }
 const SHEETS = [['Money', NAMES.money], ['Shares', NAMES.shares], ['Passport', NAMES.passport], ['Dream', NAMES.picture], ['Race', NAMES.race], ['Everybody', NAMES.everybody], ['Settings', NAMES.settings], ['Help', NAMES.help]]
 const GAMES_A_SERVER = 5 // that one address may have open
@@ -316,7 +317,7 @@ async function play(browser, server, screen) {
     await picture('opening')
     await checkPage(ada, 'The game')
     await checkDrawn(ada, 'The game')
-    if (screen !== 'laptop') await readAll(ada)
+    if (!SCREENS[screen].keyboard) await readAll(ada)
     await checkSheets(ada, picture)
     breaking = true
     await checkDrop(ada, line)
@@ -366,7 +367,7 @@ const work = workFolder('tgw-bots-')
 let server
 let browser
 try {
-  const screens = process.env.SMOKE_SCREENS?.split(',') ?? Object.keys(SCREENS)
+  const screens = process.env.SMOKE_SCREENS?.split(',') ?? Object.keys(SCREENS).filter((screen) => screen !== 'wide')
   for (const screen of screens) assert(Object.hasOwn(SCREENS, screen), `SMOKE_SCREENS has ${screen}, and may have ${Object.keys(SCREENS).join(', ')}`)
   const built = buildPage(work.path)
   const openServer = () => startServer({ page: built, work: work.path, tags: FULL ? '' : 'smoke' })

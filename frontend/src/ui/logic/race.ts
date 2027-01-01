@@ -130,7 +130,7 @@ export function nextPoints(state: GameState, me: Player): Step[] {
 }
 
 /** How many points the whole course is: up to where the flag was planted, or to whoever has gone past it. */
-const courseLength = ({ race, scores = [] }: GameState): number => Math.max(1, race?.planted ?? 0, ...scores.map(({ total }) => total))
+const courseLength = ({ race, scores = [] }: GameState): number => Math.max(1, race?.planted ?? 0, race?.flag ?? 0, ...scores.map(({ total }) => total))
 
 /** How far up the course somebody is, 0 to 1: what is theirs for good, and what they could lose again. */
 export function alongTheCourse(state: GameState, id: string): { sure: number; loose: number } {
