@@ -250,13 +250,16 @@ func (g *Game) callOn(p *Player) bool {
 	return true
 }
 
+// hadVisitor is what the others read of anything that is between a player and whoever came, whichever it was.
+func (p *Player) hadVisitor() string { return p.Name + " had a visitor." }
+
 // answerCaller settles that visit. That the player can pay has been checked. Saying nothing turns him away.
 func (g *Game) answerCaller(p *Player, option int) {
 	card, c := g.state.Card, content().honours.Caller
 	caller := c.Callers[g.office.caller]
 	out := &Outcome{Chosen: option, Reputation: p.repute(), Text: caller.Turned, Notes: []string{}, Lesson: c.Lesson}
 	card.Taken, card.Publicity.Outcome = true, out
-	visited := p.Name + " had a visitor." // whichever it was
+	visited := p.hadVisitor()
 	if option != callerYes {
 		if option < 0 {
 			out.Text = c.Silence

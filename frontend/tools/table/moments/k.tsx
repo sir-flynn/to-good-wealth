@@ -70,7 +70,7 @@ const fromTenants = card({
 })
 const answered: Card = { ...fromTenants, taken: true, publicity: { ...fromTenants.publicity!, outcome: { chosen: 0, change: 1, reputation: 59, text: wordy.right, notes: [], lesson: '', paid: 134_000, because: 'That is settled for good. After your dream it would have cost £670,000.' } } }
 
-const sums = card({ id: 'sums', kind: 'bill', title: sleeping.tableTitle, body: sleeping.tableBody })
+const sums = card({ id: 'sums', kind: 'bill', title: sleeping.title, body: '' })
 const home: Mine = { sleeping: { question: { title: sleeping.title, body: sleeping.body.replace('{home}', '£1,450'), answers: sleeping.answers, costs: [0, 0, 0], notes: sleeping.notes.map((note) => note.replace('{home}', '£1,450')) }, home: 1450, costs: 200, goHome: 0, paydays: 0, left: 0, saved: 0, cost: 0 } }
 
 /** As it is opened from the line about it, before a roll. */

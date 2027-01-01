@@ -1,12 +1,13 @@
 package game
 
 import (
+	"fmt"
 	"slices"
 	"strings"
 )
 
 // Living in a car happens to people with jobs. It buys a little time here and very little else, and asking for help is nearly always the
-// better answer. Only the player it happens to is ever told: the table sees their cash change, and no word or part of it that says why.
+// better answer. Only the player it happens to is ever told: the table sees a sealed card and their cash change, and no word or part of it that says why.
 const (
 	sleepPaydays   = 3 // the longest anybody does it
 	sleepCosts     = 180
@@ -40,8 +41,6 @@ type sleepingContent struct {
 	Answers    []string `json:"answers"`
 	Notes      []string `json:"notes"`
 	Results    []string `json:"results"`
-	TableTitle string   `json:"tableTitle"` // what everybody else sees
-	TableBody  string   `json:"tableBody"`
 	Help       string   `json:"help"`
 	Mishaps    []mishap `json:"mishaps"`
 	Home       string   `json:"home"`
@@ -110,13 +109,14 @@ func (g *Game) hardTimes(p *Player) bool {
 		q.Notes = append(q.Notes, fill(note))
 	}
 	t.question = q
-	g.show(p, Card{Kind: kindBill, Title: c.TableTitle, Body: c.TableBody, home: &q.Mending})
+	g.show(p, Card{Kind: kindBill, Title: c.Title, home: &q.Mending})
 	return true
 }
 
-// settleHome never marks the card as taken, which would tell the table that this was no ordinary bill.
+// settleHome has the others read what they do of anybody who came to see somebody, whatever was answered.
 func (g *Game) settleHome(p *Player, chosen, does int) {
 	t := &p.tight
+	g.logPrivately(p, fmt.Sprintf("%s went through the month's sums.", p.Name), p.hadVisitor())
 	g.state.Card.home.Outcome = &MendingOutcome{Chosen: chosen, Text: content().sleeping.Results[does]}
 	switch does {
 	case homeHelp:

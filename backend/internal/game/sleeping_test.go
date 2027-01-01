@@ -1,14 +1,14 @@
 package game
 
 import (
-	"encoding/json"
+	"reflect"
 	"strings"
 	"testing"
 )
 
 func sleepingLines() []string {
 	c := content().sleeping
-	lines := []string{c.Title, c.Body, c.TableTitle, c.TableBody, c.Help, c.Home, c.Autumn, c.Room, c.Died, c.Asked, c.Afterwards}
+	lines := []string{c.Title, c.Body, c.Help, c.Home, c.Autumn, c.Room, c.Died, c.Asked, c.Afterwards}
 	for _, m := range c.Mishaps {
 		lines = append(lines, m.Text)
 	}
@@ -66,21 +66,24 @@ func TestNobodyElseIsTold(t *testing.T) {
 	g.hardTimes(p)
 	secret := func(when string) {
 		t.Helper()
-		raw, err := json.Marshal(g.state)
-		must(t, err)
-		for _, word := range []string{"sleep", "car outside", "envelope", "adviser", "Shelter", "homeless", "a kettle", "at your desk", "paid late", "a charge on it", "living costs", "has to wait", `"taken":true`, `"missed"`} {
-			if strings.Contains(strings.ToLower(string(raw)), strings.ToLower(word)) {
+		others := strings.ToLower(toOthers(t, g, p))
+		for _, word := range []string{"sleep", "car outside", "envelope", "adviser", "Shelter", "homeless", "a kettle", "at your desk", "paid late", "a charge on it", "living costs", "has to wait", "sums", "£440", `"taken":true`, `"missed"`} {
+			if strings.Contains(others, strings.ToLower(word)) {
 				t.Errorf("%s, the table can read %q", when, word)
 			}
 		}
 		equal(t, "the other player's own", g.Mine(after(g, p).ID) == nil, true)
 	}
 	secret("when asked")
+	equal(t, "a sealed card and nothing else", reflect.DeepEqual(g.Public().Card, &Card{ID: g.state.Card.ID, Kind: kindSealed}), true)
 	equal(t, "the words", strings.Contains(g.Mine(p.ID).Sleeping.Question.Body, "costs £440 a month"), true)
-	lines := len(g.state.Log)
+	lines := len(g.Public().Log)
 	do(t, g, p, Action{Type: "answer", Option: homeCar})
 	equal(t, "time to read what came of it", g.state.Card.Answered(), true)
 	secret("once answered")
+	equal(t, "still sealed", reflect.DeepEqual(g.Public().Card, &Card{ID: g.state.Card.ID, Kind: kindSealed}), true)
+	log := g.Public().Log
+	equal(t, "the words for any visitor", log[len(log)-1].Text, p.Name+" had a visitor.")
 	for range sleepPaydays {
 		p.CashMoves = []CashMove{}
 		before := p.Cash
@@ -89,7 +92,7 @@ func TestNobodyElseIsTold(t *testing.T) {
 		equal(t, "one figure for it all", len(p.CashMoves), 1)
 		equal(t, "which adds up", p.CashMoves[0].Change, p.Cash-before)
 	}
-	for _, l := range g.state.Log[lines:] {
+	for _, l := range g.Public().Log[lines+1:] {
 		if !strings.Contains(l.Text, "ayday") {
 			t.Errorf("the log says %q", l.Text)
 		}

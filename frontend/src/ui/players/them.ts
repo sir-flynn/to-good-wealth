@@ -23,9 +23,14 @@ export const placeWords = (state: GameState, id: string): string => (scoreOf(sta
 /** "47, Known" */
 export const nameWords = ({ fame }: PublicPlayer): string | null => (fame ? `${fame.reputation}, ${NAMES[calledAt(fame.reputation)]}` : null)
 
+/** As far as the server tells how near somebody else is to leaving The Grind: see `seenFinances` there. */
+const TOLD_TO = 90
+
 /** How much of the way out of The Grind they have come, which is on everybody's card. */
-export const coversWords = ({ finances: { passive, expenses } }: PublicPlayer, me: boolean): string =>
-  `What ${me ? 'you' : 'they'} own covers ${expenses > 0 ? Math.max(0, Math.min(100, Math.floor((passive / expenses) * 100))) : 100}% of what ${me ? 'you' : 'they'} spend`
+export function coversWords({ finances: { passive, expenses } }: PublicPlayer, me: boolean): string {
+  const percent = expenses > 0 ? Math.max(0, Math.min(100, Math.floor((passive / expenses) * 100))) : 100
+  return me ? `What you own covers ${percent}% of what you spend` : `What they own covers ${percent < TOLD_TO ? `${percent}%` : `${TOLD_TO}% or more`} of what they spend`
+}
 
 /** What they are up to, when that is more than waiting for their turn. */
 export function busyWords(them: PublicPlayer, state: GameState, me: boolean): string | null {

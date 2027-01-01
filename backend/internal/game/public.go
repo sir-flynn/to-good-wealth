@@ -98,7 +98,8 @@ type Seen struct {
 	Car      *SeenCar      `json:"car,omitempty"`
 }
 
-// SeenFinances is how near somebody is to leaving The Grind, and what a payday does to their cash, which everybody sees.
+// SeenFinances is how near somebody is to leaving The Grind, and what a payday does to their cash, which everybody sees. Both agree with what
+// their things pay and with the line in the log at a payday, whoever adds it up.
 type SeenFinances struct {
 	Passive  int `json:"passive"`
 	Expenses int `json:"expenses"`
@@ -244,7 +245,7 @@ func (p *Player) seen() Seen {
 		PlayedFor: p.Missed.begun(), Street: p.Street, Ready: p.Ready, Resting: p.Resting, Honour: p.Honour,
 		DreamID: p.DreamID, DreamTurn: p.DreamTurn, Reserved: p.Reserved, Ring: p.Ring, Pos: p.Pos, Stamps: p.Stamps,
 		SkipTurns: p.SkipTurns, SkipWhy: p.SkipWhy, BoostTurns: p.BoostTurns, EscapedTurn: p.EscapedTurn,
-		Cash: p.Cash, OuterIncome: p.OuterIncome, Finances: SeenFinances{p.Finances.Passive, p.Finances.Expenses, p.Finances.Cashflow},
+		Cash: p.Cash, OuterIncome: p.OuterIncome, Finances: p.seenFinances(),
 		Comebacks: p.Comebacks, Children: p.Children, Holdings: []SeenHolding{},
 	}
 	for _, h := range p.Holdings {
@@ -270,6 +271,24 @@ func (p *Player) seen() Seen {
 	return s
 }
 
+// coversAtMost is the percentage of their expenses from which the others are not told how near somebody is to leaving The Grind.
+const coversAtMost = 90
+
+// seenFinances has the VAT in it that somebody has yet to pay. To the others it is money like any other, or the sums would tell them that it is
+// there. With it somebody may seem to cover all they spend and still not leave, so nobody is ever seen to cover more than most of it: the
+// expenses are then sent as more than they are.
+func (p *Player) seenFinances() SeenFinances {
+	f, till := p.Finances, 0
+	if p.Ring == ringInner {
+		till = p.vatInTill()
+	}
+	s := SeenFinances{f.Passive + till, f.Expenses, f.Cashflow + till}
+	if p.Ring == ringInner {
+		s.Expenses = max(s.Expenses, s.Passive*100/coversAtMost)
+	}
+	return s
+}
+
 func (h Holding) seen() SeenHolding {
 	s := SeenHolding{
 		ID: h.ID, Kind: h.Kind, Class: h.Class, Name: h.Name, Cashflow: h.Cashflow, Quarter: h.Quarter, Stage: h.Stage,
@@ -287,9 +306,9 @@ func (m *Missed) begun() bool {
 }
 
 // sealed is whether a card stays between its player and whoever it came from: a letter with the seal of the Ministry, whoever it is really from,
-// a question about VAT, and a man with an honour for sale. The others get such a card as kindSealed, and that is all the page goes by.
+// a question about VAT, a month that somebody cannot pay for, and a man with an honour for sale. The others get such a card as kindSealed, and that is all the page goes by.
 func (c *Card) sealed() bool {
-	return c != nil && (c.From != "" || c.VAT != "" || c.Kind == kindCaller)
+	return c != nil && (c.From != "" || c.VAT != "" || c.home != nil || c.Kind == kindCaller)
 }
 
 // seen is the card as the others get it, which is a list of what is allowed, kind by kind: whose it is they know, and here is what it is, the one

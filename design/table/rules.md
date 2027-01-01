@@ -54,7 +54,7 @@ Laptop: card at the right, 436 wide, its foot 26 from the bottom, things not nee
 | Letter from the Ministry (`letter/LetterStage`) | your post, then book | Letter | A, or Carry on | phone: letter over the table, 358 wide |
 | Return due, late, VAT (`tax/*`, `vat/*`) | your post, book | Letter with sums | A | same |
 | Letter from people who count on you (`relying/*`) | plate | Letter without a seal, then two priced answers | A: Put it right, Leave it | same |
-| Hidden tax asked about (`tax/HiddenAsked`), hard month (`sleeping/*`) | your post only | Letter; for the hard month Story, with the real help linked first | A | others see The month's sums and a place card only |
+| Hidden tax asked about (`tax/HiddenAsked`), hard month (`sleeping/*`) | your post only | Letter; for the hard month Story, with the real help linked first | A | others see Something private and a place card only |
 | Fifteen minutes of fame (`craze/*`) | plate; in The Grind, picture place | Story with the clock row | A, three alike | see B-Story, B-StoryPhone |
 | Press, problem (`fame/Answers`, `relying/PricedAnswers`) | plate | Story with two to four answers | A | same |
 | Casino (`affairs/CasinoTable`) | bank book | Offer: which bet, on what, how much | A, Walk away among them | side: bets left, stakes right |

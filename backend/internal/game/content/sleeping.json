@@ -12,8 +12,6 @@
     "You have told people that you are staying with a friend. You can go home before any roll, or ask for help.",
     "You put the envelope away."
   ],
-  "tableTitle": "The month's sums",
-  "tableBody": "There is a lot going out this month.",
   "help": "She has heard it all before, which helps. She rang them, and they agreed to take half for two months. You had thought it was only you.",
   "mishaps": [
     {"id": "work", "text": "You fell asleep at your desk. Your boss was kind about it, and sent you home without the day's pay.", "salary": 5},

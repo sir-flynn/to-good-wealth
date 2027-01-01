@@ -529,3 +529,40 @@ func TestTheWordsAboutVAT(t *testing.T) {
 		}
 	}
 }
+
+// Whoever adds up what the others are sent must come to the same, whether or not there is money in the till that is not theirs.
+func TestTheSumsSayNothingOfTheVAT(t *testing.T) {
+	with := func(change func(*till)) func(*Player) {
+		return func(p *Player) { change(&p.till); p.refresh() }
+	}
+	for what, does := range map[string]func(*Player){
+		"nothing to hide": with(func(*till) {}),
+		"registered":      with(func(k *till) { k.registered = true }),
+		"in the drawer":   with(func(k *till) { k.late = &LateVAT{Left: latePaydays} }),
+		"split on paper":  with(func(k *till) { k.split = true }),
+	} {
+		for _, living := range []int{500, 1_700, 9_000} { // 1,700 is covered only with the VAT
+			g := table(t, 2)
+			p := trading(t, g, 50_000, 2_000, -100)
+			p.Holdings = append(p.Holdings, Holding{ID: "s", Kind: kindShares, Class: "tech", Cashflow: 30, Qty: 1})
+			p.Living, p.Tax = living, 0
+			does(p)
+			own, others := p.Finances, g.Public().Players[slices.Index(g.state.Players, p)]
+			pays := 30
+			for _, h := range others.Holdings {
+				pays += h.Cashflow
+			}
+			equal(t, what+": what everything pays", others.Finances.Passive, pays)
+			if others.Finances.Passive*100 > others.Finances.Expenses*(coversAtMost+1) {
+				t.Errorf("%s: they seem to cover %d of %d, and do not leave", what, others.Finances.Passive, others.Finances.Expenses)
+			}
+			if f := others.Finances; f.Passive*100 < own.Expenses*coversAtMost {
+				equal(t, what+": what they spend", f.Expenses, own.Expenses)
+			}
+			flow := others.Finances.Cashflow
+			equal(t, what+": what a payday brings", g.innerPayday(p), flow)
+			equal(t, what+": as the log says", slices.ContainsFunc(g.Public().Log, func(e LogEntry) bool { return e.Text == "Payday for "+p.Name+": "+pounds(flow)+"." }), true)
+			equal(t, what+": theirs", own.Passive, pays-map[bool]int{true: 340}[p.till.unpaid()])
+		}
+	}
+}

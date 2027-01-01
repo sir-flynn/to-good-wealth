@@ -227,11 +227,11 @@ func TestTheOthersGetOnlyWhatIsAllowedOfACard(t *testing.T) {
 			equal(t, "its player has all of it", len(m.found(sent(t, g.Private(p.ID)))) > 150, true)
 		}
 	}
-	for _, c := range []Card{{From: fromMinistry, Kind: kindTax}, {VAT: squeeze, Kind: kindRepair}, {Kind: kindCaller}} {
+	for _, c := range []Card{{From: fromMinistry, Kind: kindTax}, {VAT: squeeze, Kind: kindRepair}, {Kind: kindCaller}, {Kind: kindBill, home: &Mending{}}} {
 		m, from := marker{marks: map[string]string{}}, c.From
 		sealed := Card{}
 		m.fill(reflect.ValueOf(&sealed).Elem(), "")
-		sealed.Kind, sealed.From, sealed.VAT = c.Kind, c.From, c.VAT
+		sealed.Kind, sealed.From, sealed.VAT, sealed.home = c.Kind, c.From, c.VAT, c.home
 		if seen := sealed.seen(); !reflect.DeepEqual(seen, &Card{ID: sealed.ID, Kind: kindSealed, From: from}) {
 			t.Errorf("of a sealed one they get %+v", seen)
 		}
