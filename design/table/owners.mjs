@@ -30,7 +30,7 @@ export const OWNERS = {
 
   F: ['src/ui/table/sheets/help.tsx', 'src/scene/camera/insets/before.ts', 'src/lobby/**', 'src/choosing/**', 'src/settings/**', 'src/ui/help/**', 'src/App.*', 'src/Backdrop.tsx', 'src/PartBoundary.*', 'src/privacy/**'],
 
-  G: ['src/scene/camera/insets/over.ts', 'src/ui/over/**', 'src/ui/closing/EncoreBar.tsx'],
+  G: ['src/scene/camera/insets/over.ts', 'src/ui/over/**', 'src/ui/closing/EncoreBar.*'],
 
   H: ['src/ui/table/stages/roll.tsx', 'src/ui/table/faces/{dream,book,keys,passport,shares,plate,Sum}.tsx', 'src/ui/table/faces/{Faces.module.css,sum.test.ts}', 'src/ui/logic/slips/*.ts', 'src/ui/turn/{RollStage,Decisions,Decision,TurnNews,useTurnNews,EscapeNote,PassedNote,MissedNote}.*', 'src/ui/turn/{settled.ts,useOncePerGame*,loanHint.test.tsx,turnNews.test.tsx}', 'src/ui/*/*Decision.tsx', 'src/ui/guide/**', 'src/ui/honours/HonourNews.*', 'src/ui/court/{CourtNews.tsx,useVerdictNews.ts}', 'src/ui/fame/FameNews*', 'src/ui/gifts/GiftChoice.tsx', 'src/ui/court/{GroundsChoice,SuitChoice}.tsx', 'src/ui/residency/StayChoice.tsx',
     'src/ui/insurance/CoverNote.tsx', 'src/ui/rows/{RowNews.tsx,useRowNews.ts}', 'src/ui/affairs/CarNote.tsx', 'src/ui/hobby/{HobbyNote,hobby.test}.tsx', 'src/ui/tax/{TaxLine,HiddenLine,MinistryNews,DaysNote}.tsx', 'src/ui/vat/{TurnoverLine,VATNews}.tsx', 'src/ui/romance/PartnerNews.tsx', 'src/ui/landmarks/BuildLine.tsx', 'src/ui/investor/{InvestorNews,EndingNews}.tsx', 'src/ui/afford/BorrowLink.tsx', 'src/ui/world/{WorldNews.tsx,useWorldNews.ts}'],
