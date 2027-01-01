@@ -10,6 +10,8 @@ const FORGOTTEN_MS = 400
  * that, pictures come no further apart than EVEN_MS unless the card is so slow that it would have less than half of its time for the other.
  */
 const [REST, MOST_REST_MS, EVEN_MS] = [2, 1000, 200]
+/** From how many pictures it is known what one usually takes. Now and then one is late, as when a shader is being made. */
+const USUAL_OF = 4
 
 interface Fence { sync: WebGLSync; at: number }
 
@@ -22,8 +24,8 @@ export class Backlog {
   private readonly fences: Fence[] = []
   private watchers = 0
   private most = MOST
-  /** What the last picture took, and when it was seen to be done. */
-  private took = 0
+  /** What the last few pictures took, the latest first, and when that one was seen to be done. */
+  private took: number[] = []
   private doneAt = -Infinity
 
   /** Keeps count from now on, and lets no more than `most` pictures wait. Returns how to stop. */
@@ -38,7 +40,7 @@ export class Backlog {
       if (--this.watchers) return
       for (const { sync } of this.fences.splice(0)) gl.deleteSync(sync)
       this.gl = null
-      this.took = 0
+      this.took = []
       this.most = MOST
     }
   }
@@ -50,7 +52,7 @@ export class Backlog {
     while (fences.length && (now - fences[0].at > FORGOTTEN_MS || gl.getSyncParameter(fences[0].sync, gl.SYNC_STATUS) === gl.SIGNALED)) {
       const { sync, at } = fences.shift()!
       gl.deleteSync(sync)
-      this.took = now - at
+      this.took = [now - at, ...this.took].slice(0, USUAL_OF)
       this.doneAt = now
     }
     return fences.length >= this.most
@@ -64,7 +66,13 @@ export class Backlog {
     return this.gl !== null && (this.fences.length > 0 || now - this.doneAt < this.rest)
   }
 
-  private get rest() { return Math.min(MOST_REST_MS, this.took * REST, Math.max(this.took, EVEN_MS - this.took)) }
+  /** A picture that was late has had its rest already: to rest as long again would double the wait. */
+  private get rest() {
+    if (!this.took.length) return 0
+    const usual = Math.min(...this.took)
+    const rest = Math.min(MOST_REST_MS, usual * REST, Math.max(usual, EVEN_MS - usual))
+    return usual + rest - this.took[0]
+  }
 
   /** A picture has just been asked for. */
   drew(now: number) {
@@ -77,6 +85,17 @@ export class Backlog {
 }
 
 export const backlog = new Backlog()
+
+/** How long a new level is still drawn one picture at a time. Its first ones are the slowest. */
+const SETTLED_MS = 2000
+/**
+ * Has one picture wait at the most around a change of level, until a little after the returned function is called. Pictures that pile up make
+ * the browser itself stand still, until the card has done enough of them for it to show the next.
+ */
+export function oneAtATime(gl: WebGLRenderer): () => void {
+  const stop = backlog.watch(gl.getContext() as WebGL2RenderingContext, 1)
+  return () => { setTimeout(stop, SETTLED_MS) }
+}
 
 let guests = 0
 /** Something large is being made ready on the card, so a board at rest draws less until the returned function is called. */

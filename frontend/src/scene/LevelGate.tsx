@@ -7,6 +7,7 @@ import { gate } from './change/newcomers'
 import { Understudy, understudy } from './change/understudy'
 import { makeBeforehand } from './change/beforehand'
 import { fetchFinish } from './effects/finishing'
+import { oneAtATime } from './pace/backlog'
 import { textureSet } from './textures/sets'
 
 /**
@@ -19,6 +20,7 @@ export function LevelGate() {
   const scene = useThree(s => s.scene)
   useEffect(() => {
     let current = true
+    const settle = gate.now && wanted !== useSettings.getState().drawnQuality ? oneAtATime(gl) : () => {} // from now on, as making things takes the page's time
     const make = () => {
       const { drawnQuality, shownQuality } = useSettings.getState()
       if (!current || wanted === drawnQuality) return
@@ -28,6 +30,7 @@ export function LevelGate() {
     Promise.all([textureSet(PRESETS[wanted].surface), causewaysFor(PRESETS[wanted]), fetchFinish(PRESETS[wanted])])
       .then(([textures]) => makeBeforehand(qualityOf(wanted), textures, () => current))
       .then(make, () => {}) // offline: stay as we are
+      .finally(settle)
     return () => { current = false }
   }, [wanted, gl, scene])
   return null

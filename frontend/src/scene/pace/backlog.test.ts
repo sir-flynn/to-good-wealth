@@ -1,7 +1,7 @@
 import { expect, it, vi } from 'vitest'
 import type { WebGLRenderer } from 'three'
 import { thrift } from '../stage/thrift'
-import { Backlog, giveWay } from './backlog'
+import { Backlog, backlog as shared, giveWay, oneAtATime } from './backlog'
 
 function card() {
   const done = new Set<object>()
@@ -89,6 +89,22 @@ it('never has somebody wait a quarter of a second for the next picture of a card
   for (const cost of [30, 60, 80, 100]) expect(drawBeside(cost, 10_000)).toBeGreaterThan(40)
 })
 
+it('draws again at once after a picture that was late for once', () => {
+  const backlog = new Backlog()
+  const { gl, finish } = card()
+  backlog.watch(gl, 1)
+  const draw = (at: number, took: number) => {
+    backlog.drew(at)
+    finish()
+    expect(backlog.full(at + took)).toBe(false)
+  }
+  draw(0, 40)
+  expect(backlog.resting(100)).toBe(true)
+  expect(backlog.resting(121)).toBe(false)
+  draw(200, 320)
+  expect(backlog.resting(521)).toBe(false)
+})
+
 it('asks no more of a quick card than the pace of a busy board does', () => {
   expect(drawBeside(5, 1000)).toBeGreaterThanOrEqual(15)
 })
@@ -113,4 +129,18 @@ it('gives way until everything has been made ready', () => {
   expect(thrift.busy).toBe(true)
   globe()
   expect(thrift.busy).toBe(false)
+})
+
+it('draws one picture at a time around a change of level, and a little longer', () => {
+  vi.useFakeTimers()
+  const gl = { getContext: () => one } as unknown as WebGLRenderer
+  const { gl: one } = card()
+  const settle = oneAtATime(gl)
+  shared.drew(0)
+  expect(shared.full(1)).toBe(true)
+  settle()
+  expect(shared.full(1)).toBe(true)
+  vi.runAllTimers()
+  expect(shared.full(1)).toBe(false)
+  vi.useRealTimers()
 })
