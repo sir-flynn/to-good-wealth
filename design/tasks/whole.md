@@ -24,3 +24,12 @@ The table stands at its limit of 142.2 KB and may go over with everything in. Ta
 - A game saved by `origin/main` opens, or is refused kindly, as the rules for releases have it.
 - All tests, types, build, budget and guards, also with `--since origin/main`. Check on the last commit with its `headSha`: all green. Only `TestEveryOtherRace` may be red, and not even that if `judging` is in.
 - The report: what was lost or changed by joining, weights before and after, what was looked at and what was not, and a list for the owner's laptop of what only a real card and the true maps can show.
+
+## Notes since this was written
+- `table-mend-2` (546f80c4), `table-motion` (f7279d7d) and `scene` (ca70eee5) are whole in code, with their last runs of Check still going. Begin, and before you finish fetch once more and bring in whatever they mended.
+- **Less motion:** the system's wish is what a game begins with, and a player who sets *Reduce motion* in the game, on or off, is obeyed from then on, as it was before. Do not turn it on again at each opening. Test it.
+- **The stamp** may have a curve of its own that gathers speed and lands hard, within its 180 ms: everything else keeps the one of the rules. Put it in `design/table/rules.md`.
+- **The film gets the movement too**, now that it has the real table: cards dealt, cash changing, the passport stamped. Watch it from beginning to end after that.
+- **A fresh start:** keys and shares slide off the table, as the rules have it, by what `freshStart` tells each player now.
+- **`life/places-2`** is still being worked on by somebody with the true maps and a card. Join places last, from what it holds then, and say in the report which commit that was. Theirs are the folders in `frontend/src/world/places` and `places/kit`: change nothing there but what the join itself needs, so that later commits can be brought over.
+- `design/reports/sounds-2.md` is in; the owner has heard and chosen.
