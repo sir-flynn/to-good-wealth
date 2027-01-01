@@ -2,7 +2,7 @@
 
 Branch `claude/table-motion`, from `claude/table-2` (68ae3dd6). All of part P.
 
-**Not quite finished: one job of Check, `world`, has still to pass** on the last commit of code, `f7279d7d6e4535e9e05301ea205c035cb4a52708`. In the [first run](https://github.com/sir-flynn/to-good-wealth/actions/runs/53132949305) the browsers took all of its 20 minutes to download, so none of its tests ran. It is being [run again](https://github.com/sir-flynn/to-good-wealth/actions/runs/53136240512), and this paragraph changes when it has. Every other job was green, in Chromium, Firefox and WebKit, but `TestEveryOtherRace`, as known and with the same 80.4% and 81.1%.
+**Finished. Check on the last commit of code, `f7279d7d6e4535e9e05301ea205c035cb4a52708`: every job is green, in Chromium, Firefox and WebKit, but `TestEveryOtherRace`**, as known and with the same 80.4% and 81.1% ([run 53136240512](https://github.com/sir-flynn/to-good-wealth/actions/runs/53136240512)). Only this report comes after that commit. In the run before it, `world` ran out of time while it downloaded its browsers.
 
 ## For the owner to decide
 
