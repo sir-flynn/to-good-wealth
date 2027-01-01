@@ -43,6 +43,7 @@ button.fly {
 .words {
   display: grid;
   min-width: 0;
+  background: var(--ticket);
   font-weight: 500;
   line-height: 17px;
 }
