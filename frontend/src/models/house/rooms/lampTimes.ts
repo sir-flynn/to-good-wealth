@@ -1,5 +1,5 @@
 import { smoothstep } from '../../../environment/math'
-import { ROOMS, type RoomName } from './names'
+import type { RoomName } from './names'
 
 interface Hours {
   /** How far the evening has come, 0 to 1, when somebody puts these on. */
@@ -27,5 +27,3 @@ export function lampsOf(room: RoomName, t: number, evening: number): number {
   const late = t < 0.5 ? 1 : smoothstep(out, out + FADES, t)
   return lit * (1 - late * (1 - left))
 }
-
-export const allLamps = (t: number, evening: number) => ROOMS.map((room) => lampsOf(room, t, evening))

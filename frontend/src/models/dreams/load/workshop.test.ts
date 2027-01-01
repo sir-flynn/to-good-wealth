@@ -59,3 +59,12 @@ it('takes a new worker after a failure, and closes the old one once nobody waits
   await expect(waiting).rejects.toThrow()
   expect(old.closed).toBe(true)
 })
+
+it('tells the worker of rooms that nobody wants any more', async () => {
+  const stop = new AbortController()
+  const dropped = workshop.furnish('fine', 'rooms', stop.signal)
+  const [worker] = Idle.all
+  stop.abort()
+  await expect(dropped).rejects.toThrow('Nobody wants it')
+  expect(worker.orders).toEqual([{ id: 1, wanted: { rooms: 'fine', part: 'rooms' } }, { id: 1, wanted: null }])
+})

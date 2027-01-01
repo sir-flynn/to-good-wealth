@@ -34,7 +34,7 @@ function round([x0, x1]: Span, back: number, front: number): { x: Span; z: Span 
   return back < deep ? [...pieces, { x: [x0, x1], z: [back, deep] }] : pieces
 }
 
-function room(solid: Sculptor, glass: Sculptor, { x, floor, height, back, front, bays, open }: Room): void {
+function room(solid: Sculptor, glass: Sculptor, { x, floor, height, back, front, bays, open }: Room, framed: boolean): void {
   const top = floor + height
   const [x0, x1] = x
   box(solid, x, [floor, top], [back, back + 0.06], P.warmWall, { glow: P.WALL_WASH })
@@ -46,6 +46,7 @@ function room(solid: Sculptor, glass: Sculptor, { x, floor, height, back, front,
   const wide = (x1 - x0) / bays
   for (const pane of [[x0, x0 + open * wide], [x0 + (open + 0.55) * wide, x1]] as const) box(glass, pane, [floor, top], [front - 0.006, front + 0.006], P.plaster)
   for (const side of x) box(glass, [side - 0.006, side + 0.006], [floor, top], [back, front], P.plaster)
+  if (!framed) return
   for (let i = 0; i <= bays; i++) {
     const at = x0 + ((x1 - x0) * i) / bays
     box(solid, [at - 0.014, at + 0.014], [floor, top], [front - 0.02, front + 0.02], P.bronze)
@@ -58,7 +59,7 @@ export function houseShell(solid: Sculptor, glass: Sculptor, detail: Detail): vo
   const high = detail === 'high'
   const put = boxes(solid, high ? 0.012 : 0)
 
-  for (const each of ROOMS) room(solid, glass, each)
+  for (const each of ROOMS) room(solid, glass, each, !high) // where there are finer frames, in rooms/, the edges of these would show in them as threads of light
 
   // first floor slab, main roof, wing roof: thin pale planes over timber soffits
   for (const part of round([-5.7, 2.35], -4.7, -1.15)) put(part.x, [1.4, 1.62], part.z, P.plaster, { bevel: 0 })

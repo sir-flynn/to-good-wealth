@@ -2,6 +2,7 @@ import { Matrix4, Vector3 } from 'three'
 import type { Finish } from '../../sculpt/finish'
 import { seeded } from '../../sculpt/random'
 import * as F from './finishes'
+import { HEARTH_FIRE } from './fires'
 import { archLamp, downlights, pendant, tableLamp, times, WARM } from './pieces/lamps'
 import { cornerSofa, diningChair, paintedChair, stool, tubChair } from './pieces/seats'
 import { books, bowl, curtain, framed, mug, pile, potted, rug, sprig, vase } from './pieces/things'
@@ -12,7 +13,7 @@ export const LOW = { floor: 0.362, ceiling: 1.348, back: -4.535, front: -2.37 }
 const FLOOR = LOW.floor + 0.004
 const HIGH = LOW.ceiling - LOW.floor
 /** Where the stairs go up: the first and the last riser, and the treads from the wall outwards. */
-export const STAIRS = { from: 1.15, to: -0.3, back: -4.33, front: -3.96, rise: 1.28, steps: 17 }
+const STAIRS = { from: 1.15, to: -0.3, back: -4.33, front: -3.96, rise: 1.28, steps: 17 }
 /** The opening above them, which the long lamp hangs down through. */
 export const WELL = { x: [-0.35, 0.86], z: [-4.34, -3.6] } as const
 
@@ -64,7 +65,6 @@ function boardedLow(r: Setting, x0: number, x1: number): void {
 }
 
 const HEARTH = { x: [-2.0, -0.92], opening: [-1.86, -1.06] } as const
-export const FIRE = { x: (HEARTH.opening[0] + HEARTH.opening[1]) / 2, y: LOW.floor + 0.165, z: -4.33, length: 0.7 }
 
 /** The chimney breast, with a long low fire. */
 function hearth(r: Setting): void {
@@ -80,17 +80,17 @@ function hearth(r: Setting): void {
   // the raised hearth runs on under the shelves as a bench of stone
   r.box([-2.56, -0.42], [foot + 0.085, foot + 0.128], [front, front + 0.17], F.slabStone, { cell: r.soft ? 0.1 : 0.2, faces: 'tflrb' })
   r.panel([a, low, LOW.back + 0.05], [b - a, 0, 0], [0, high - low, 0], F.dark, 0.1)
-  r.box([a, b], [low, low + 0.012], [FIRE.z - 0.055, FIRE.z + 0.055], F.bronze)
-  r.panel([a + 0.02, low + 0.0125, FIRE.z + 0.04], [b - a - 0.04, 0, 0], [0, 0, -0.08], F.embers, 0.1)
+  r.box([a, b], [low, low + 0.012], [HEARTH_FIRE.z - 0.055, HEARTH_FIRE.z + 0.055], F.bronze)
+  r.panel([a + 0.02, low + 0.0125, HEARTH_FIRE.z + 0.04], [b - a - 0.04, 0, 0], [0, 0, -0.08], F.embers, 0.1)
   if (r.soft) {
     const random = seeded(5)
-    for (let i = 0; i < (r.fine ? 24 : 14); i++) r.ball([a + 0.03 + random() * (b - a - 0.06), low + 0.015, FIRE.z + (random() - 0.5) * 0.07], [0.011, 0.008, 0.01], random() < 0.4 ? F.embers : F.dark, 0)
+    for (let i = 0; i < (r.fine ? 24 : 14); i++) r.ball([a + 0.03 + random() * (b - a - 0.06), low + 0.015, HEARTH_FIRE.z + (random() - 0.5) * 0.07], [0.011, 0.008, 0.01], random() < 0.4 ? F.embers : F.dark, 0)
     r.box([a - 0.012, b + 0.012], [high, high + 0.01], [front, front + 0.006], F.bronze, { shade: false })
     r.box([a - 0.012, b + 0.012], [low - 0.01, low], [front, front + 0.006], F.bronze, { shade: false })
   }
   // joints between the stones
   if (r.fine) for (const y of [0.52, 0.7, 0.88]) r.box([x0 - 0.001, x1 + 0.001], [foot + y, foot + y + 0.004], [front - 0.2, front + 0.001], F.dark, { faces: 'flr', bevel: 0, shade: false })
-  for (const along of [-0.3, 0, 0.3]) r.lamp([FIRE.x + along, low + 0.075, FIRE.z + 0.06], [0.055, 0, 0], { fire: true, size: 0.07 })
+  for (const along of [-0.3, 0, 0.3]) r.lamp([HEARTH_FIRE.x + along, low + 0.075, HEARTH_FIRE.z + 0.06], [0.055, 0, 0], { fire: true, size: 0.07 })
 
   // a sun over still water, in five flat shapes
   r.put((x0 + x1) / 2, foot + 0.655, front + 0.002, () => framed(r, 1.7, 1.02, () => {

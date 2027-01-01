@@ -4,6 +4,7 @@ import * as P from '../../sculpt/palette'
 import { seeded } from '../../sculpt/random'
 import { grassTuft, olive, rosette } from '../../kit/plants/garden'
 import { cushion as pillowCloth, gravel } from '../finishes'
+import { TABLE_FIRE } from './fires'
 import * as F from './finishes'
 import { slats } from './ground'
 import { times, WARM } from './pieces/lamps'
@@ -73,8 +74,6 @@ function sunDeck(r: Setting): void {
   })
 }
 
-export const FIRE_TABLE = { x: 4.7, y: 0.497, z: -0.83, length: 0.5 }
-
 function deepSofa(r: Setting, wide: number, cushions: readonly Finish[]): void {
   const w = wide / 2
   r.box([-w, w], [0.06, 0.14], [-0.44, 0.44], F.honeyPlain, { bevel: 0.012 })
@@ -91,7 +90,7 @@ function deepSofa(r: Setting, wide: number, cushions: readonly Finish[]): void {
 }
 
 function fireside(r: Setting): void {
-  const { x, z } = FIRE_TABLE
+  const { x, z } = TABLE_FIRE
   r.box([x - 0.36, x + 0.36], [PAVING, 0.478], [z - 0.16, z + 0.16], F.hearthStone, { bevel: 0.006, ...(r.soft ? {} : { cell: 0.2 }) })
   for (const [z0, z1] of [[z - 0.17, z - 0.05], [z + 0.05, z + 0.17]]) r.box([x - 0.38, x + 0.38], [0.478, 0.5], [z0, z1], F.slabStone, { cell: 0.12 })
   for (const [x0, x1] of [[x - 0.38, x - 0.28], [x + 0.28, x + 0.38]]) r.box([x0, x1], [0.478, 0.5], [z - 0.05, z + 0.05], F.slabStone)

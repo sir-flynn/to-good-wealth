@@ -62,7 +62,7 @@ function meets(boxes: Boxes, ox: number, oy: number, oz: number, ix: number, iy:
 const inverse = (value: number) => 1 / (Math.abs(value) < 1e-7 ? 1e-7 : value)
 
 /** Works out the light of the lamps, the fire and the day at every point of what stands in a room. */
-export function bake(geometry: BufferGeometry, { shades, lamps }: Setting, { bounds, glazed, zone, bounce }: Room, making: Making, polish: (y: number, up: number, z: number) => number): Baked {
+export function bake(geometry: BufferGeometry, { shades, lamps }: Setting, { bounds, glazed, zone, bounce }: Room, making: Making, polish: (y: number, up: number) => number): Baked {
   const positions = geometry.getAttribute('position').array
   const normals = geometry.getAttribute('normal').array
   const count = positions.length / 3
@@ -126,7 +126,7 @@ export function bake(geometry: BufferGeometry, { shades, lamps }: Setting, { bou
     place[i * 4] = Math.round(across * ZONE_STEPS)
     place[i * 4 + 1] = squeeze(fire)
     if (bounds) place[i * 4 + 3] = 255
-    place[i * 4 + 2] = Math.round(255 * polish(positions[at + 1], n.y, positions[at + 2]))
+    place[i * 4 + 2] = Math.round(255 * polish(positions[at + 1], n.y))
   }
   for (let i = 0; i < count; i++) for (let k = 0; k < 3; k++) {
     light[i * 4 + k] = squeeze((warm[i * 3 + k] * (0.55 + 0.45 * open[i])) + mean[k] * bounce[k] * open[i] ** 1.5)

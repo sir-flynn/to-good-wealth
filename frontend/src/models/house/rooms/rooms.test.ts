@@ -4,7 +4,7 @@ import { DAY_MS, dayAt, DUSK_T } from '../../../environment/clock'
 import { buildHouse } from '../build'
 import { buildModel } from '../../sculpt/model'
 import { buildRooms, type RoomsGeometry } from './build'
-import { allLamps, lampsOf } from './lampTimes'
+import { lampsOf } from './lampTimes'
 import { ROOMS } from './names'
 import type { Making } from './setting'
 
@@ -53,8 +53,7 @@ describe.each(MAKINGS)('%s rooms', (making) => {
 
 describe('the lamps', () => {
   it('are all lit at dusk, and none by day', () => {
-    expect(allLamps(DUSK_T, 1)).toEqual(ROOMS.map(() => 1))
-    expect(allLamps(0.3, 0)).toEqual(ROOMS.map(() => 0))
+    for (const room of ROOMS) expect([lampsOf(room, DUSK_T, 1), lampsOf(room, 0.3, 0)], room).toEqual([1, 0])
   })
 
   it('come on room by room, not all in one second', () => {

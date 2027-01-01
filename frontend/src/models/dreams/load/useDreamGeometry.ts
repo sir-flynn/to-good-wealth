@@ -4,7 +4,7 @@ import type { Detail } from '../../materials/solid'
 import { modelGeometry, type ModelGeometry } from '../../sculpt/model'
 import { createDreamCache, type Loan } from './dreamCache'
 import type { SculptureId } from './loadDream'
-import { persist } from './persist'
+import { persist, SUSPICIOUS } from './persist'
 import { buildPlinth } from './plinth'
 import { sculpt } from './workshop'
 
@@ -12,8 +12,6 @@ import { sculpt } from './workshop'
 const KEPT = 14
 /** How long a plot waits for somebody else to stop changing their mind. */
 const SETTLE_MS = 1_000
-/** By now it is worth asking whether the files have been replaced by a new release. */
-const SUSPICIOUS = 3
 
 const cache = createDreamCache(sculpt, KEPT)
 

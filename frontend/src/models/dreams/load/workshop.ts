@@ -62,6 +62,6 @@ function order(wanted: Wanted, unwanted?: AbortSignal): Promise<NonNullable<Deli
 export const sculpt = async (dreamId: SculptureId, detail: Detail, unwanted: AbortSignal): Promise<ModelGeometry> =>
   unpack(await order({ dreamId, detail }, unwanted) as PackedModel)
 
-export const furnish = async (rooms: Making, part: Part): Promise<RoomsGeometry> => unpackRooms(await order({ rooms, part }) as PackedRooms)
+export const furnish = async (rooms: Making, part: Part, unwanted?: AbortSignal): Promise<RoomsGeometry> => unpackRooms(await order({ rooms, part }, unwanted) as PackedRooms)
 
 export const layCauseways = async (causeways: Fineness): Promise<Causeways> => unpackCauseways(await order({ causeways }) as PackedCauseways)
