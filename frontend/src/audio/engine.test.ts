@@ -145,8 +145,8 @@ it('asks for the sound device once the desk is built, and again if that was refu
   engine.unlock()
   engine.unlock()
   const context = ShakyContext.made[0] as UnheardContext
-  expect(context.setSinkId).toHaveBeenCalledOnce()
   await vi.advanceTimersByTimeAsync(500)
+  expect(context.setSinkId).toHaveBeenCalledOnce()
   expect(context.state).toBe('suspended')
   UnheardContext.opens = true
   await vi.advanceTimersByTimeAsync(1000)

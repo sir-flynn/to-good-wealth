@@ -1,3 +1,4 @@
+import { SILENCE } from './deck'
 import type { BusLevels } from './volumes'
 
 const DUCKED = 0.35
@@ -35,11 +36,15 @@ export class Graph {
 
   private get isUnheard() { return typeof this.context.sinkId === 'object' }
 
-  /** Chrome has the whole page wait for the sound device, a quarter of a second, if the desk is built with it. Asked for afterwards, nobody waits. */
+  /**
+   * Chrome has the whole page wait for a desk to open the sound device, for a fifth of a second if nothing has played for a while. It does not
+   * wait for a plain player, so one of those wakes the device first, and the desk joins it.
+   */
   start(): Promise<void> {
     const { context } = this
     if (!this.isUnheard) return context.resume()
-    this.opening ??= context.setSinkId('').finally(() => { this.opening = null })
+    const woken = () => new Audio(SILENCE).play().catch(() => undefined)
+    this.opening ??= woken().then(() => context.setSinkId('')).finally(() => { this.opening = null })
     return this.opening.then(() => (document.hidden ? undefined : context.resume()))
   }
 
