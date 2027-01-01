@@ -22,7 +22,8 @@ export function WatchedCard({ card, state }: { card: Card; state: GameState }) {
   const name = player?.name ?? 'Somebody'
   const news = settled(card, name)
   const shares = card.kind === 'shares'
-  const roomy = usePlaces().places.form === 'laptop' // a phone has it all beside its board
+  const { places: { form }, height } = usePlaces()
+  const roomy = form === 'laptop' && height > 640 // a phone has it all beside its board
   const sum = shares ? card.price ?? 0 : card.cost ?? 0
   const asks = sum > 0 && !lost(card) && !news
   const what = shares ? 'a share' : 'to pay now'

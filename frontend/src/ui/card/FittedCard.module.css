@@ -68,3 +68,29 @@
 :global([data-card]):has([data-paper]) > div::after {
   content: none !important;
 }
+
+@media (min-width: 960px) and (max-height: 640px) {
+  .answers :global(.button) {
+    min-height: 44px;
+    padding-block: 2px;
+  }
+
+  :global([data-paper]):has(.answers) :global(h1) {
+    font-size: 19px;
+  }
+
+  /* All that is between the words and the answers is a little nearer. */
+  :global([data-paper]):has(.answers) > div > :global([data-part]):has(> .answers) {
+    padding-top: 14px;
+  }
+}
+
+@media (max-width: 739px) {
+  :global([data-form='side']) .answers.answers {
+    gap: 4px;
+  }
+
+  :global([data-form='side']) .answers.answers :global(.button) {
+    min-height: 44px;
+  }
+}

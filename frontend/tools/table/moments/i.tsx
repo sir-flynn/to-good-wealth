@@ -99,6 +99,6 @@ export const moments: Drawn[] = [
   show('others with a buyer', evening({ holdings: [] }, { phase: 'card', card: buyer, ...theirs })),
   {
     name: 'i emblems', state: evening(), at: ['1366x768'],
-    show: () => <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 10, padding: 10 }}>{ALL.map((name) => <div key={name} style={{ display: 'flex', height: 110, gap: 6 }}><Emblem name={name} /><span style={{ width: 96, height: 96 }}><Emblem name={name} square /></span></div>)}</div>,
+    show: () => <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 10, padding: 10, width: 1366, boxSizing: 'border-box', overflow: 'hidden' }}>{ALL.map((name) => <div key={name} style={{ display: 'flex', height: 110, gap: 6, overflow: 'hidden' }}><Emblem name={name} /><span style={{ width: 96, height: 96 }}><Emblem name={name} square /></span></div>)}</div>,
   },
 ]

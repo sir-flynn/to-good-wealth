@@ -8,6 +8,7 @@ import { pricePosition } from '../logic/shares'
 import { takenCopy } from '../logic/takenCopy'
 import { Emblem } from '../table/emblems/Emblem'
 import { Figures } from '../table/Figures'
+import { usePlaces } from '../table/usePlaces'
 import type { ActionSender } from '../turn/useAction'
 import { FittedCard } from './FittedCard'
 import { SellShares } from './SellShares'
@@ -22,6 +23,9 @@ export function SharesCard(props: Props) {
   const { card, state, me, act, busy } = props
   const { price = 0, low = price, high = price, cashflow = 0 } = card
   const [selling, setSelling] = useState(pricePosition(price, low, high) > 0.5)
+  const { places: { form }, height } = usePlaces()
+  const narrow = form === 'side' || height <= 640 // no room for the line that it stands on
+  const usual = high > low && `Usually ${money(low)} to ${money(high)}.`
   const { accept, sells: [holding], finish } = cardMoves(card, state, me)
   if (!finish) return <WatchedCard {...props} />
   const mine = state.turnId === me.id
@@ -35,12 +39,13 @@ export function SharesCard(props: Props) {
       words={<>
         {taken && <p className={text.note}>{taken}</p>}
         <p>{card.body}</p>
+        {narrow && usual && <p>{usual}</p>}
         <p>{cashflow > 0 ? 'They pay for as long as you hold them.' : 'Buy low, sell high.'} You can sell when a card for this company comes up again.</p>
       </>}
       figures={
         <div className={styles.figures}>
           <Figures first={{ value: money(price), what: 'a share' }} second={cashflow > 0 ? { value: `+${money(cashflow)}`, what: 'a share, every month' } : undefined} />
-          {high > low && <Range price={price} low={low} high={high} />}
+          {!narrow && usual && <Range at={pricePosition(price, low, high)}>{usual}</Range>}
         </div>
       }
       answers={<>
@@ -57,9 +62,9 @@ export function SharesCard(props: Props) {
 }
 
 /** Where today's price stands in what it usually goes for. */
-const Range = ({ price, low, high }: { price: number; low: number; high: number }) => (
+const Range = ({ at, children }: { at: number; children: string }) => (
   <div className={styles.range}>
-    <div aria-hidden="true"><i style={{ left: `${pricePosition(price, low, high) * 100}%` }} /></div>
-    <p>Usually {money(low)} to {money(high)}.</p>
+    <div aria-hidden="true"><i style={{ left: `${at * 100}%` }} /></div>
+    <p>{children}</p>
   </div>
 )

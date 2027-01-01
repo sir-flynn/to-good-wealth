@@ -1,3 +1,11 @@
+.more {
+  padding-bottom: 12px;
+}
+
+p:has(button) + .more {
+  margin-top: 8px;
+}
+
 .more summary {
   position: relative;
   width: fit-content;
@@ -10,12 +18,12 @@
 .more summary::after {
   content: '';
   position: absolute;
-  inset: -20px -12px -4px;
+  inset: -12px;
 }
 
 .list {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding-top: 8px;
+  padding-top: 12px;
 }

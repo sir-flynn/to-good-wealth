@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { Card, GameState, Listing, Player, Quote, Residency } from '../../net/protocol'
 import { CardStage } from '../card/CardStage'
 import { CoverQuote } from '../insurance/CoverQuote'
+import { Offers, OfferWords } from '../haggling/Offers'
 import { CompanyReport } from '../investor/CompanyReport'
 import { card, holding, player, stamps, state } from '../logic/testState'
 import { PartnerChoice } from '../romance/PartnerChoice'
@@ -99,7 +100,13 @@ describe('a price', () => {
     const html = page({ ...garage, haggle }, player({ cash: 11_500 }))
     expect(unavailable(html)).toEqual(['Buy it, £500 short'])
     expect(words(html)).toContain('Borrow £1,000, £100 a month until repaid')
-    expect(unavailable(page({ ...garage, offers: [38_000] }, player({ cash: 11_500 })))).toEqual(['Buy it, £500 short'])
+    // With offers still to make, the full price stands with them, a turn of the card away.
+    const me = player({ cash: 11_500 })
+    const shared = { card: { ...garage, offers: [38_000] }, state: state([me]), me, ...idle }
+    const turned = markup(<><OfferWords {...shared} /><Offers {...shared} whenSettled={(press) => press()} goTo={() => {}} onBack={() => {}} /></>)
+    expect(unavailable(turned).map((said) => said.replace(/\s+/g, ' '))).toEqual(['Pay the full £40,000, £12,000 now . £28,000 mortgage, £500 short . Borrow £1,000, £100 a month .'])
+    expect(words(turned)).toContain('Borrow £1,000, £100 a month until repaid')
+    expect(words(turned)).toContain('Leaves £1,000 a month after the loan.')
   })
 
   it('of a share is for one of them', () => {

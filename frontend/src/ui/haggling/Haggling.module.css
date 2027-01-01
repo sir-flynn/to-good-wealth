@@ -128,18 +128,33 @@
   margin-top: 0;
 }
 
-/* The prices need more of the width than the words do, and with four of them there is no room to say of each what its loan would cost. */
+/* The prices need more of the width than the words do. */
 :global([data-form='side']) div:has(> [data-part] > * > .offers) {
   flex-grow: 1.6;
 }
 
-:global([data-form='side']) .offers:has(> :nth-child(5)) > .offer.offer {
-  min-height: 44px;
-  line-height: 17px;
+/* With four prices there is no room to say of each what its loan would cost, which stands on the button that borrows. */
+@media (max-height: 740px) and (min-width: 560px), (max-width: 359px) {
+  .offers:has(> :nth-child(5)) > .offer.offer {
+    min-height: 44px;
+    line-height: 17px;
+  }
+
+  .offers:has(> :nth-child(5)) > .offer > span:nth-child(3) {
+    display: none;
+  }
 }
 
-:global([data-form='side']) .offers:has(> :nth-child(5)) > .offer > span:nth-child(3) {
-  display: none;
+@media (max-width: 359px) {
+  .offers .offer.offer > span,
+  .offers .offer.offer > span:first-child {
+    gap: 4px;
+    font-size: 14px;
+  }
+
+  .foot.foot > button:first-child:not(:only-child) {
+    flex-basis: 64px;
+  }
 }
 
 :global([data-form='side']) .foot > button:first-child:not(:only-child) {
@@ -169,5 +184,38 @@
   :global([data-form='side']) .offer.offer > span:first-child {
     gap: 4px;
     font-size: 14px;
+  }
+}
+
+/* One under the other, and side by side where height is short. */
+.both {
+  display: flex;
+  flex: 1 1 100%;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.both > button {
+  flex: none;
+}
+
+@media (max-height: 640px) and (min-width: 560px) {
+  .both {
+    flex-direction: row;
+  }
+
+  .both.both > button {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
+@media (max-height: 640px) and (min-width: 560px) {
+  .offers:has(> :nth-child(5)) {
+    gap: 5px;
+  }
+
+  .foot {
+    margin-top: 4px;
   }
 }

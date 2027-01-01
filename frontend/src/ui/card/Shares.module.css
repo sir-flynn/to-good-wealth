@@ -92,8 +92,20 @@
   line-height: 18px;
 }
 
-:global([data-form='side']) .range p {
-  padding-top: 5px;
-  font-size: 14px;
-  line-height: 16px;
+:global([data-form='side']) .trade.trade,
+:global([data-form='side']) .choices {
+  gap: 4px;
+}
+
+@media (max-height: 640px) {
+  .figures {
+    gap: 10px;
+  }
+
+  .trade,
+  .choices {
+    --step-high: 44px;
+
+    gap: 4px;
+  }
 }

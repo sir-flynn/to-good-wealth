@@ -66,7 +66,7 @@ export function DealCard(props: Props) {
     <FittedCard
       key="deal" form="deal" {...look}
       words={<DealWords {...props} moves={moves} terms={terms} />}
-      figures={!lost(card) && <DealFigures card={card} me={me} terms={terms} deciding={moves.accept !== null} tight={turned === 'places' || (!card.offers?.length && moves.accept !== null && (terms.cost > me.cash || choosesQuarter(card, state)))} />}
+      figures={!lost(card) && <DealFigures card={card} me={me} terms={terms} deciding={moves.accept !== null} tight={turned === 'places' || (moves.accept !== null && Boolean(card.approach) && !card.approach?.check) || (!card.offers?.length && moves.accept !== null && (terms.cost > me.cash || choosesQuarter(card, state)))} />}
       answers={
         turned === 'places' ? <Places {...lower} whenSettled={whenSettled} goTo={goTo} onBack={() => toggle('places')} />
           : moves.finish && <DealAnswers {...lower} moves={moves} onTurn={() => toggle('offers')} onPlace={() => toggle('places')} opener={opener} />

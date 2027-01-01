@@ -82,7 +82,7 @@ export function SaleCard({ card, state, me, act, busy }: Props) {
   return (
     <FittedCard
       form="deal" {...look} emblem={<Emblem name={emblemOf({ ...card, class: only.class })} />}
-      figures={<SaleFigures card={card} holding={only} me={me} />}
+      figures={!open && <SaleFigures card={card} holding={only} me={me} />} // the bank's offer has its own
       answers={<div className={styles.choices}>{answersTo(only)}{done}</div>}
     />
   )

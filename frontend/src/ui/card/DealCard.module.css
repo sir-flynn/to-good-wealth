@@ -26,7 +26,15 @@
 }
 
 /* Where height is short the sums say it, and the bars give their room to answers that need two lines. */
-@media (max-height: 700px) and (max-width: 767px) {
+@media (max-height: 740px) {
+  :global([data-form='laptop'] [data-paper]):has(.figures[data-tight]) :global(h1) {
+    font-size: 21px;
+  }
+
+  .figures.figures[data-tight] {
+    gap: 10px;
+  }
+
   .figures[data-tight] dl dd + dd {
     display: none;
   }
@@ -84,5 +92,34 @@
 
   :global([data-form='side']) .left[data-short] {
     display: none; /* the bank book is beside it */
+  }
+}
+
+@media (min-width: 667px) and (max-width: 739px) {
+  :global([data-form='side']) .figures[data-wide] > p > span > b {
+    font-size: 18px;
+  }
+
+  :global([data-form='side']) .figures[data-wide] > p > span + span > b {
+    font-size: 14px;
+  }
+}
+
+/* A low window has no room for an emblem either, and keeps the sums. */
+@media (min-width: 960px) and (max-height: 640px) {
+  .figures {
+    gap: 10px;
+  }
+
+  .figures > p > span > b {
+    font-size: 30px;
+  }
+
+  .figures dl {
+    gap: 2px;
+  }
+
+  .figures dl dd + dd {
+    display: none;
   }
 }
