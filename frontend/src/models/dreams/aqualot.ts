@@ -22,7 +22,7 @@ const corner = (sx: number, sz: number, reach: number): PlanPoint[] => [
  * The 112 m hydrogen-electric concept, moored corner to corner between two quays, stern towards the front. This is the dream
  * as its picture shows it; round the board she lies out at sea (aqualotAtSea.ts) and her plot has a berth (aqualotBerth.ts).
  */
-export const buildAqualot: ModelBuilder = (solid, _glass, detail) => {
+export const buildAqualot: ModelBuilder = (solid, glass, detail) => {
   const high = detail === 'high'
   const bevel = high ? 0.012 : 0
   basin(solid, bevel)
@@ -47,10 +47,12 @@ export const buildAqualot: ModelBuilder = (solid, _glass, detail) => {
   palm(solid, new Vector3(1.1, QUAY, -1.12), 0.95, 'low', seeded(5))
 
   const yacht = new Sculptor()
-  sculptYacht(yacht, detail)
+  const clear = new Sculptor()
+  sculptYacht(yacht, clear, detail)
   const k = HULL / LENGTH
   const place = new Matrix4().makeRotationY((Math.PI * 3) / 4)
     .multiply(new Matrix4().makeTranslation(-HULL / 2, WATER, 0))
     .multiply(new Matrix4().makeScale(k, k, k))
   solid.append(yacht, place)
+  if (!clear.isEmpty) glass.append(clear, place)
 }
