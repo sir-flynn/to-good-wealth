@@ -1,25 +1,26 @@
-# whole: the game and the world in one
+# The whole: one version with everything in it, cleared out
 
-Branch `claude/whole`, from `origin/life/game`, which is the finished game: quarters, landmarks, the last money, tips, other words, the speech, and how well you chose. Onto it comes the world: the new board, the towns, and the journeys through the globe. The two have grown apart since `life/release`.
+**Branch:** `claude/whole`, from `origin/claude/table-mend-2`. Report: `design/reports/whole.md`. Read `RULES.md` first, then the reports named here. This is the version that the owner will play, and then the one that is published. Nothing may be lost on the way in.
 
-**Join these, in this order, each as a merge of its own**, and look at what the pieces do to each other as well as at what git calls a conflict:
+## 1. Join, in this order, with types and all tests after each
+1. `claude/table-film` (report `table-film.md`; its section 14 of the plan).
+2. `claude/table-motion` (`table-motion.md`).
+3. `claude/scene` (`scene.md`): the house and the change of level.
+4. `claude/sounds-2` (`sounds.md`, `sounds-2.md`). The owner chose every take by ear: the files stay byte for byte.
+5. **The places:** the branch named in the prompt or, if none is, `life/places-2`. Bring the difference from `origin/claude/table` over **as files in one fresh commit, never by a merge**: no history of maps or homes may come along. `git diff origin/claude/table -- backend/internal/game/content/dreams.json` must show pins only.
 
-1. `origin/claude/board-mend`, with the world and the board. Ready now, and the largest step.
-2. `origin/claude/towns-mend`. Ready now.
-3. `origin/claude/towns-on-board-mend`
-4. `origin/claude/town-changes-mend`
-5. `origin/claude/journeys-mend`
-6. `origin/claude/phone`
+Merge 1 to 4 with git. Where two did the same thing, one way stays. Leave out `origin/claude/judging` and `origin/claude/packs` unless the prompt names them.
 
-The last four are still being built. Each is ready when its report is there: `design/reports/<name>.md` on its branch. Finish the first two, tested, and then look every few minutes. Take whichever is ready next, unless it needs one that is not. Join `origin/life/game` again at the end, as it goes on too. If a piece has not come three hours after you began, finish without it and say so.
+**Look for what git does not show:** what the film or movement calls and the mend has renamed; `Seen` and `sealed` against every part that reads other players; the film laying a card by itself; the board's "drawn" and "stopped" against a level change; the camera in the house against the camera round the whole bay and on a journey; a place visited while the level changes; the worker that now makes rooms, causeways and places.
 
-**The rules for joining**
-- For whatever the game does (rules, cards, panels, tests of whole games, `tools/smoke.mjs`, `serve.mjs`, `player.mjs`, `check.yml`) `life/game` is newer. For the scene, the camera and the world the others are. Keep what both sides meant, and never settle a conflict by dropping one side's work.
-- The reports in `design/reports/` and `design/mock-up/reports/` say what each piece needs from the next: read them all first. Above all: `isWide()` and `hidden` in the report on `board-mend`; what counts as busy; who holds the camera; `setOff` in `SeeWhere.tsx`; `townSeed` from the server, with `characterOn(street, seed)`; hotel guests from `player.residency`.
-- What was built since on the one side has to work with the other: the speech for a gift, landmarks, quarters and works on property, on the new board with its new places, camera and shadows; tips, which speak of turning the board, and of the globe; the last money and the results, with towns and journeys about; the reel.
-- Both sides fetch things and have a budget. Never raise a limit: find what can be fetched later or made smaller.
-- Take no reports, notes or tasks out. `design/mock-up/` stays until the end.
+## 2. Q, clearing out (section 5 of `design/table/plan.md`)
+Take away `covered` and `lines` in the store, `useCrowded`, `useLongRead`, `useMoreBelow`, `atPost`, `HeadlineProgress`, the visible half of `DreamReady`, the old name `ActionPanel.module.css`, and whatever nothing uses: find it with a tool, not by eye. `docs/DESIGN.md` and the README tell of the table as it is now. `docs/RULES.md` only where it says how something is shown. A search for each old name finds nothing.
 
-**Then see that it holds together.** Play whole games in a real browser drawn in software, on the three sizes, through a dream, a hotel, a landmark, a gift, a vote, the last money, the podium, the results and a rematch; and in Firefox and WebKit as Check does. Watch the console, the server's log, and the memory from the first game to the third. Every job of Check has to pass on the last commit. `simulations` and `game` failed on the world's branches only because they lack what `life/game` has.
+The table stands at its limit of 142.2 KB and may go over with everything in. Take out or fetch later what the first turn does not need; the limit stays.
 
-Report in `design/reports/whole.md`: what was joined and at which commits, each conflict that was more than words and how it was settled, faults that only the joining showed, what was looked at, and what is left. Write down what is still to be seen on a real graphics card with the real maps.
+## 3. Proof
+- `npm run table -- --keys` at all sizes. Look at the sheets yourself: one table, one hand.
+- Whole games to the podium at 1366x768, 1920x1080, 390x844 and 844x390 with the real board; `smoke`, `smoke:phones`, `smoke:bots`, `levels`, `resize`, `stage`, `world:shaders`, the journeys; a player that buys, haggles and borrows; the film from beginning to end on a laptop and a phone both ways.
+- A game saved by `origin/main` opens, or is refused kindly, as the rules for releases have it.
+- All tests, types, build, budget and guards, also with `--since origin/main`. Check on the last commit with its `headSha`: all green. Only `TestEveryOtherRace` may be red, and not even that if `judging` is in.
+- The report: what was lost or changed by joining, weights before and after, what was looked at and what was not, and a list for the owner's laptop of what only a real card and the true maps can show.
