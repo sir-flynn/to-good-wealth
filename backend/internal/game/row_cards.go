@@ -3,6 +3,7 @@ package game
 import (
 	"fmt"
 	"slices"
+	"strconv"
 	"strings"
 )
 
@@ -37,18 +38,21 @@ func (g *Game) landAfterRow(p *Player) bool {
 	return true
 }
 
-// roomForContract keeps a contract from coming with an outing, a giving space, a dream, the press or a problem, which are enough for one turn.
+// roomForContract keeps a contract from coming with an outing, a giving space, a dream, the press or a problem, which are enough for one turn,
+// and from coming when it would be money for nothing.
 func (g *Game) roomForContract(p *Player) bool {
-	return !slices.Contains([]string{kindVisit, kindGiving, kindDream}, g.state.Outer[p.Pos].Kind) && !(p.hasDream() && (p.landings+1)%publicEvery == 0)
+	return !g.nearFlag() && !slices.Contains([]string{kindVisit, kindGiving, kindDream}, g.state.Outer[p.Pos].Kind) && !(p.hasDream() && (p.landings+1)%publicEvery == 0)
 }
 
 func (g *Game) showContract(p *Player) {
 	g.rows.asked[p.ID] = true
 	c, s := content().rows, g.rows.story
-	now, each := ofBase(p.Scale, rowSigning[g.state.Race.Length]), ofBase(p.Scale, rowEach)
-	terms := strings.NewReplacer("{now}", pounds(now), "{each}", pounds(each)).Replace(c.Terms)
+	now, each, trouble := ofBase(p.Scale, rowSigning), ofBase(p.Scale, rowEach), ofBase(p.Scale, s.trouble())
+	paydays := max(0, rowHeld-g.longestHeld()) + rowAfter // the later somebody signs, the sooner the trouble
+	terms := strings.NewReplacer("{now}", pounds(now), "{each}", pounds(each), "{paydays}", strconv.Itoa(paydays), "{trouble}", pounds(trouble)).Replace(c.Terms)
 	g.show(p, Card{Kind: kindRow, Title: s.Contract.Title, Body: s.Contract.Body + " " + terms, Row: &RowCard{
 		RowID: g.state.Row.ID, Step: rowContract, Answers: []RowAnswer{{Label: c.Sign, Now: -now, Each: each}, {Label: c.Refuse}},
+		paydays: paydays, trouble: trouble,
 	}})
 }
 
@@ -133,7 +137,7 @@ func (g *Game) signRow(p *Player, does int) string {
 	}
 	each := ofBase(p.Scale, rowEach)
 	p.Contract = &Contract{RowID: r.ID, Title: s.Pays, Each: each, Base: p.Scale, here: r.Here, things: s.Things}
-	p.earnFromRow(ofBase(p.Scale, rowSigning[g.state.Race.Length]))
+	p.earnFromRow(ofBase(p.Scale, rowSigning))
 	r.Lines = append(r.Lines, RowLine{PlayerID: p.ID})
 	g.log(p.ID, fmt.Sprintf("%s has signed. %s.", p.Name, s.Pays))
 	g.tell(Happening{Kind: saysRowSigned, PlayerID: p.ID, Ref: r.ID})

@@ -52,7 +52,7 @@ func TestANormalRace(t *testing.T) {
 }
 
 const (
-	otherRaces = 1_200 // games for each of them
+	otherRaces = 2_400 // games for each of them. With half as many, luck alone put a race that is at 78% past 80
 	callersWin = "F8 whoever reaches the flag wins"
 )
 

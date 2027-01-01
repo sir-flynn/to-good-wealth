@@ -177,11 +177,11 @@ func TestSigning(t *testing.T) {
 	g := rowTable(t, 3, "breakfast", 0)
 	a, b := g.state.Players[0], g.state.Players[1]
 	sign(t, g, a)
-	equal(t, "on signing", a.Cash, rowBest*rowSigning[raceNormal]/100)
+	equal(t, "on signing", a.Cash, rowBest*rowSigning/100)
 	equal(t, "each payday", a.Contract.Each, rowBest*rowEach/100)
 	refused(t, g.Apply(a.ID, Action{Type: "answer", Option: rowRefuse, Ref: g.state.Row.ID})) // it has been answered
 	g.rowPayday(a, 0)
-	equal(t, "at a payday", a.Cash, rowBest*(rowSigning[raceNormal]+rowEach)/100)
+	equal(t, "at a payday", a.Cash, rowBest*(rowSigning+rowEach)/100)
 	equal(t, "had so far", a.Contract.Had, a.Cash)
 
 	g.handTurn(b)
@@ -691,14 +691,67 @@ func TestTheLandingComesAfterwards(t *testing.T) {
 	equal(t, "with the notice answered", len(g.rows.told), 1)
 }
 
-func TestAShortGamePaysMoreOnSigning(t *testing.T) {
-	g := rowTable(t, 2, "breakfast", 0)
-	g.state.Race.Length = raceShort
-	p := g.state.Players[0]
+// What a contract is worth goes by when it is signed. The card has to say so, and a bot has only the card to go by.
+func TestTheCardSaysWhetherToSign(t *testing.T) {
+	for length := range mostRows {
+		for _, s := range content().rows.Stories {
+			for held := range rowHeldLong + 1 {
+				g := rowTable(t, 3, s.ID, 0)
+				g.state.Race.Length = length
+				p, other := g.state.Players[0], g.state.Players[1]
+				if held > 0 {
+					sign(t, g, other)
+					other.Contract.paydays = held
+				}
+				g.handTurn(p)
+				g.showContract(p)
+				card := g.state.Card
+				paydays := max(rowHeld-held, 0) + rowAfter
+				for _, figure := range []string{pounds(rowBest * rowSigning / 100), pounds(rowBest * rowEach / 100), fmt.Sprintf("about %d paydays", paydays), pounds(rowBest * s.trouble() / 100)} {
+					if !strings.Contains(card.Body, figure) {
+						t.Errorf("%s, held for %d: %q does not say %s", s.ID, held, card.Body, figure)
+					}
+				}
+				if len(card.Body) > 330 {
+					t.Errorf("%s: %d letters are too many", s.ID, len(card.Body))
+				}
+				signed := 0
+				for range 200 {
+					if a, _ := g.botRow(p, card); a.Option == rowSign {
+						signed++
+					}
+				}
+				worth := held == 0 || held == 1 && s.ID != "permits"
+				if worth && (signed < 160 || signed == 200) || !worth && signed > 0 {
+					t.Errorf("%s, held for %d: a bot signs %d times in 200", s.ID, held, signed)
+				}
+				do(t, g, p, Action{Type: "answer", Option: rowSign, Ref: g.state.Row.ID})
+				equal(t, "what was offered is what comes", p.Cash, -card.Row.Answers[rowSign].Now)
+			}
+		}
+	}
+}
+
+// Whoever held it longest may have left, and then there is more time again.
+func TestTheCardForgetsWhoeverHasLeft(t *testing.T) {
+	g := rowTable(t, 3, "breakfast", 0)
+	p, other := g.state.Players[0], g.state.Players[1]
+	sign(t, g, other)
+	other.Contract.paydays = rowHeld
+	g.RemovePlayer(other.ID)
 	g.handTurn(p)
 	g.showContract(p)
-	offered := g.state.Card.Row.Answers[rowSign].Now
-	do(t, g, p, Action{Type: "answer", Option: rowSign, Ref: g.state.Row.ID})
-	equal(t, "what was offered is what comes", p.Cash, -offered)
-	equal(t, "more than in a normal game", p.Cash > rowBest*rowSigning[raceNormal]/100, true)
+	equal(t, "paydays", g.state.Card.Row.paydays, rowHeld+rowAfter)
+}
+
+// The papers never speak so close to the flag, so a contract signed there would be money for nothing.
+func TestNoContractsNearTheFlag(t *testing.T) {
+	g := rowTable(t, 2, "breakfast", 0)
+	p, leader := g.state.Players[0], g.standings()[0].Total
+	g.state.Outer[p.Pos].Kind = kindDeal
+	g.state.Race.Flag = leader + rowNearFlag
+	g.handTurn(p)
+	equal(t, "nobody is asked", g.rowTurn(p, 0) || g.rows.asked[p.ID], false)
+	g.state.Race.Flag++
+	equal(t, "until nobody is so close", g.rowTurn(p, 0), true)
 }
