@@ -50,12 +50,12 @@ These figures are new to the game and made up by me from the old ones. They are 
 - New tests: the parts come to `cashflow` for every deal in every wording, every big deal and every hotel; classes do not differ in their lines; no story says the sum; the page of a good deal and of a bad one is the same but for the figures, for somebody rich, nearly out of money, short, and with each kind of VAT; the sum is nowhere before it is bought.
 - Deals, shares and buyers were drawn at 1368x912 too: nothing wrong. At 320x568, which that tool does not usually draw, four longest big deals are tight, with 11 faults where there were 11 before.
 - A real game against a bot on a laptop and a phone: the six cards looked at added up to what they paid, with nothing in the console. That was before the faults from the reviews were mended.
-- All frontend tests (5,009), types, , , and the whole of  (5,469 pictures). [The Check is green](https://github.com/sir-flynn/to-good-wealth/actions/runs/53195657406) on 95f769c8, the last commit with any code. The one before it found "More about it" cut by 3px on two cards of the film on a tablet, so the film now lets a card be 470px high, not 430.
+- All frontend tests (5,009), types, `npm run budget`, `go vet`, and the whole of `npm run table -- --keys` (5,469 pictures). [The Check is green](https://github.com/sir-flynn/to-good-wealth/actions/runs/53195657406) on 95f769c8, the last commit with any code. The one before it found "More about it" cut by 3px on two cards of the film on a tablet, so the film now lets a card be 470px high, not 430.
 - Two reviews by agents. The one for leaks found none. The engineer found five faults, all mended: no warning of a fresh start at the next payday, the missing VAT line, a bought business that left VAT out of its total, the quarters, and the garages.
 
 ## Left
 
-- The code of the cards is at its limit in `npm run budget` (28.5 KB of 28.5). The next job that adds to a card has to take something out.
+- The code of the cards is at its limit in `npm run budget` (28.5 KB of 28.5). `life/next` has moved on since this began. The two merge without a conflict, but I have not built or measured them together. The next job that adds to a card has to take something out.
 - `Bars` is used by no card any more, only by the drawing tool. I left it, as it is not mine.
 - "It would be yours", on a quarter, still depends on what a deal pays, though it gives no figure.
 - I have not measured whether people now buy more bad deals. Bots read the figures as before.
