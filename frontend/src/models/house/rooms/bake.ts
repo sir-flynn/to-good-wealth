@@ -78,7 +78,7 @@ const GROUND: Tone = [0.66, 0.58, 0.53]
 /** Where the sun stands at noon, when it looks in at the skylights. */
 const NOON = new Vector3(1, 15, -7).normalize()
 /** How far apart the points are that a wall of glass shines from. */
-const PANES: Record<Making, number> = { plain: 0.7, soft: 0.5, fine: 0.4 }
+const PANES: Record<Making, number> = { plain: 0.8, soft: 0.7, fine: 0.55 }
 /** Eyes make up for much of the difference between the light at the glass and at the wall behind. */
 const ADAPTS = 0.26
 
@@ -127,7 +127,7 @@ function shineOn(into: Float32Array, at: number, { x, y, z, face, area, tone, ne
   const sent = -(face[0] * dx + face[1] * dy + face[2] * dz) / far
   if (falls <= 0 || sent <= 0) return
   const strength = (falls * sent * area) / (Math.PI * (square + near))
-  if (strength < 0.0008 || blocked?.(dx, dy, dz)) return
+  if (strength < 0.0015 || blocked?.(dx, dy, dz)) return
   const from = tone ?? (dy < 0 ? GROUND : y + (dy / far / sent) * eaves > top ? SOFFIT : SKY)
   for (let k = 0; k < 3; k++) into[at + k] += strength * from[k]
 }
