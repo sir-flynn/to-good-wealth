@@ -136,7 +136,7 @@ export async function lookAtMotions(browser, url, { wanted = '', pictures } = {}
     page.on('pageerror', (error) => faults.push(error.message))
     await page.goto(url)
     await page.waitForFunction(() => window.motions)
-    if (calm) await page.evaluate(() => window.calm()) // on a laptop by the settings alone, and on a phone by the system too
+    if (calm) await page.evaluate(() => window.calm())
     const list = (await page.evaluate(() => window.motions)).filter(({ name }) => name.includes(wanted))
     for (const motion of list) faults.push(...(await lookAt(page, motion, { calm, width, pictures })).map((fault) => `${motion.name}: ${fault}`))
     if (!calm && !wanted) faults.push(...await early(page), ...await crowded(page))
