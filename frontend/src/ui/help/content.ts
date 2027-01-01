@@ -55,7 +55,7 @@ export const TOPICS = [
 
 export const SPACES: { icon: IconName; text: string }[] = [
   { icon: 'kind:payday', text: 'Payday. Land or pass to collect what is left after expenses.' },
-  { icon: 'kind:property', text: 'Opportunity. Something to buy that can pay you monthly. Some are bad deals, so check what it pays and what similar ones sell for. You may offer less than the asking price, and what you save comes off the deposit first, but push the wrong seller and they will sell to somebody else.' },
+  { icon: 'kind:property', text: 'Opportunity. Something to buy that can pay you monthly. Small deals pay more for every pound, and big ones more in all. With less than about £20,000 between your cash and what the bank would lend, a small one is usually the better look. Some are bad deals, so check what it pays and what similar ones sell for. You may offer less than the asking price, and what you save comes off the deposit first, but push the wrong seller and they will sell to somebody else.' },
   { icon: 'kind:market', text: 'Market. A buyer may want something you own.' },
   { icon: 'kind:approach', text: 'A stranger with an offer. They may turn up at the market when there is nothing to sell. Some are genuine and some are scams, so weigh up the clues, and pay for a check if you are not sure.' },
   { icon: 'kind:company', text: 'Company. Start a business, grow it, and ring the bell when it joins the stock market, which is called an IPO. Not every year is a good one.' },

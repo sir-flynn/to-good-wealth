@@ -153,7 +153,7 @@ func (r *reel) buyTheDream(t *testing.T, m *moments) {
 		r.you.stamp(placeStamp(r.state.Outer[pos].Place))
 	}
 	r.you.refresh()
-	sendOut(r.rival, 2_500_000)
+	sendOut(r.rival, 2_450_000)
 	r.becomeKnown(r.rival)
 	for _, pos := range []int{11, 31} {
 		space := &r.state.Outer[pos]

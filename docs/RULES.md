@@ -25,6 +25,9 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
 - Roll 1 die (while `boostTurns > 0`, may choose 1 or 2; each such turn uses one up).
 - **Payday**: each time you pass or land, receive monthly cashflow (income - expenses), which may be negative.
 - **Opportunity**: choose `small` or `big`, draw a deal: property, business or shares.
+  A small deal asks £1,600 to £7,800 up front, and the middle one of those worth having pays about 10% of that a month, which is £440. A big one asks £14,500 to £80,000 and pays about 5%, which is £1,600. So
+  small is for when money is short, and big for when it would otherwise lie idle. The page shows your cash and what the bank would lend beside the two. `go test -tags balance ./internal/game -run 'WhatThePacksAreWorth|HowOftenAPackIsOpened' -v -timeout 90m` measures
+  what each way of choosing is worth.
   Property/business: pay `down`, the rest is a mortgage held inside the asset; adds `cashflow` a month. Shares: buy any
   quantity at `price`; some pay a dividend per share. When a shares card is out, ANY holder of that symbol may sell at that price.
   About a third of the properties and businesses are bad deals: they lose money, barely pay, or cost more than their `worth`, which is what similar ones sell for and is

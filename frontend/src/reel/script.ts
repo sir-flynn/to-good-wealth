@@ -69,7 +69,7 @@ export const SCENES: Scene[] = [
   ],
   [
     { show: 'trailer', shot: 'stall', table: true, meanwhile: 'Your next turn.', words: 'This one pays you every month.', ms: 2600, presses: 'first' },
-    { show: 'trailerBought', shot: 'stall', table: true, words: '£380 a month, even while you sleep.', ms: 2300 },
+    { show: 'trailerBought', shot: 'stall', table: true, words: '£460 a month, even while you sleep.', ms: 2300 },
   ],
   [
     {
@@ -83,7 +83,7 @@ export const SCENES: Scene[] = [
   ],
   [
     { show: 'laundrette', shot: 'corner', table: true, meanwhile: 'Marlowe is after a lake cabin. Keep up.', words: 'Once your deals pay your bills, you are out.', ms: 3000, presses: 'first' },
-    { show: 'laundretteBought', shot: 'corner', table: true, words: '£1,650 a month comes in. £1,100 goes out.', ms: 2300 },
+    { show: 'laundretteBought', shot: 'corner', table: true, words: '£1,780 a month comes in. £1,100 goes out.', ms: 2300 },
     { show: 'escaped', shot: 'terrace', words: 'Welcome to The Good Life.', ms: 3600 },
   ],
   [
@@ -111,6 +111,6 @@ export const SCENES: Scene[] = [
     { show: 'dreamBought', shot: 'bay', words: 'First to 80 points calls the last lap.', ms: 1200 },
     { show: 'problem', shot: 'terrace', cut: 'later', table: true, words: 'Five hotels, and only you have the key.', ms: 1800 },
     { show: 'world', shot: 'bay', cut: 'later', words: 'Then nobody anywhere can pay for anything.', ms: 1600 },
-    { show: 'won', shot: 'bay', meanwhile: 'The last round.', words: '114 points to 111. You win.', ms: 2800 },
+    { show: 'won', shot: 'bay', meanwhile: 'The last round.', words: '111 points to 110. You win.', ms: 2800 },
   ],
 ]
