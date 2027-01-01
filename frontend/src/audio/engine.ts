@@ -28,7 +28,7 @@ export class Engine {
   /** Call from a tap or key press; harmless on every one, and it also recovers after iOS interrupts for a call. */
   unlock() {
     if (this.desk) {
-      if (this.desk.graph.context.state !== 'running') this.wake()
+      if (!this.desk.graph.isOn) this.wake()
       this.desk.music.bless()
       return
     }
@@ -56,7 +56,7 @@ export class Engine {
   }
 
   play(id: string, options?: PlayOptions) {
-    if (this.desk?.graph.context.state === 'running') void this.desk.effects.play(id, options)
+    if (this.desk?.graph.isOn) void this.desk.effects.play(id, options)
   }
 
   /** The game has gone somewhere else, and its sounds do not follow. Music and background carry on. */
@@ -91,7 +91,7 @@ export class Engine {
   }
 
   private start() {
-    this.desk?.graph.context.resume().catch(() => this.askAgain()) // also refused if the page goes before it has started
+    this.desk?.graph.start().catch(() => this.askAgain()) // also refused if the page goes before it has started
   }
 
   /**
@@ -101,7 +101,7 @@ export class Engine {
   private askAgain() {
     clearTimeout(this.asking)
     this.asking = window.setTimeout(() => {
-      if (!document.hidden && this.desk?.graph.context.state !== 'running') this.start()
+      if (!document.hidden && !this.desk?.graph.isOn) this.start()
     }, ASK_AGAIN_MS)
   }
 

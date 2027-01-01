@@ -3,15 +3,20 @@ import type { BusLevels } from './volumes'
 const DUCKED = 0.35
 const FADE = 0.05
 
+/** A desk that plays to nobody yet. Only Chrome and Edge know of it, and the others pass over it. */
+const UNHEARD = { sinkId: { type: 'none' } }
+type WithSink = AudioContext & { sinkId?: string | object; setSinkId(id: string): Promise<void> }
+
 /** The mixing desk: music passes through a duck, and everything through a limiter so stacked effects cannot clip. */
 export class Graph {
-  readonly context = new AudioContext({ latencyHint: 'interactive' })
+  readonly context = new AudioContext({ latencyHint: 'interactive', ...UNHEARD }) as WithSink
   readonly effects = this.context.createGain()
   readonly ambience = this.context.createGain()
   readonly music = this.context.createGain()
   private readonly duck = this.context.createGain()
   private readonly master = this.context.createGain()
   private duckedUntil = 0
+  private opening: Promise<void> | null = null
 
   constructor(levels: BusLevels) {
     const limiter = this.context.createDynamicsCompressor()
@@ -24,6 +29,18 @@ export class Graph {
     this.effects.connect(this.master)
     this.master.connect(limiter).connect(this.context.destination)
     this.setLevels(levels)
+  }
+
+  get isOn() { return this.context.state === 'running' && !this.isUnheard }
+
+  private get isUnheard() { return typeof this.context.sinkId === 'object' }
+
+  /** Chrome has the whole page wait for the sound device, a quarter of a second, if the desk is built with it. Asked for afterwards, nobody waits. */
+  start(): Promise<void> {
+    const { context } = this
+    if (!this.isUnheard) return context.resume()
+    this.opening ??= context.setSinkId('').finally(() => { this.opening = null })
+    return this.opening.then(() => (document.hidden ? undefined : context.resume()))
   }
 
   setLevels(levels: BusLevels) {
