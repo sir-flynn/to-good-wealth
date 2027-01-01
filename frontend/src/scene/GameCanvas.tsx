@@ -21,6 +21,7 @@ import { LabelLayer } from './labels/LabelLayer'
 import { LevelGate } from './LevelGate'
 import { Pace } from './pace/Pace'
 import { Pieces } from './pieces/Pieces'
+import { reportOnlyFailures } from './shaderReports'
 import { ShaderWarmth } from './ShaderWarmth'
 import { Painter } from './stage/Painter'
 import { useBoard } from './store'
@@ -75,6 +76,7 @@ export function GameCanvas({ screen }: { screen: Screen }) {
         gl={GL}
         frameloop="never" // Pace draws it
         camera={CAMERA}
+        onCreated={({ gl }) => reportOnlyFailures(gl)}
       >
         <CameraRig screen={screen} />
         {alone && <PartBoundary><Suspense fallback={null}><TurnKeys /></Suspense></PartBoundary>}

@@ -6,6 +6,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import type { PieceId } from '../../net/protocol'
 import { castingSide } from '../../scene/change/castingSide'
 import { rehearse } from '../../scene/rehearse'
+import { reportOnlyFailures } from '../../scene/shaderReports'
 import { makeFinishes } from '../kit/finishes'
 import { turned } from '../kit/surfaces'
 import { sculpt } from '../sculpt'
@@ -54,6 +55,7 @@ export class Studio {
   }
 
   private constructor() {
+    reportOnlyFailures(this.renderer)
     this.renderer.setSize(LARGEST, LARGEST, false)
     this.renderer.toneMapping = NeutralToneMapping
     this.renderer.shadowMap.enabled = true
