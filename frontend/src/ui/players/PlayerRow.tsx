@@ -49,7 +49,7 @@ function Facts({ them, state, me }: { them: PublicPlayer; state: GameState; me: 
     ['Dream', dream && `${dream.name}${them.dreamTurn ? ', bought' : ''}`],
     ['Its price', dream && !them.dreamTurn ? `${money(priceNow(dream))} and ${plural(dream.stamps, 'stamp')}` : null],
     ['Still to go', toGo],
-    ['What they run pays', them.ring === 'outer' && pays !== undefined ? `${money(pays)} a payday` : null],
+    [me ? 'What you run pays' : 'What they run pays', them.ring === 'outer' && pays !== undefined ? `${money(pays)} a payday` : null],
     ['Reputation', nameWords(them)],
     ['For now', them.famous],
     ['Runs', runsWords(state, them)],

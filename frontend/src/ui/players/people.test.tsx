@@ -9,6 +9,7 @@ import { quarters } from '../logic/testEmpire'
 import { player, race, score, stamps, state } from '../logic/testState'
 import { RaceDialog } from '../race/RaceDialog'
 import { publicPlayer } from '../table/public'
+import { PlayerRow } from './PlayerRow'
 import { Everybody, One } from './TableDialog'
 import { busyWords, coversWords, nameWords, nextWords, toGoWords, towards } from './them'
 
@@ -53,6 +54,13 @@ it('lists everybody by their seats, one of them open, and nobody’s cash but th
   expect(page).toContain('What they own covers 62% of what they spend')
   expect(words(<Everybody state={table({ turnId: 'cy' })} me={me} onClose={close} />)).toContain('£8,123') // whoever is playing
   expect(html(<Everybody state={table()} me={me} onClose={close} />).match(/aria-expanded="true"/g)).toHaveLength(1)
+})
+
+it('says "you" of what this player runs, and "they" of anybody else', () => {
+  const now = table({ scores: [score('me', 'Marlowe', { pays: 286_000 }), score('bea', 'Bea', { pays: 196_000 })] })
+  const row = (them: Player) => words(<PlayerRow them={publicPlayer(them)} state={now} me={them === me} open onToggle={close} />)
+  expect(row(me)).toContain('What you run pays £286,000')
+  expect(row(bea)).toContain('What they run pays £196,000')
 })
 
 it('can be opened alone, without a race, and after somebody has gone', () => {
