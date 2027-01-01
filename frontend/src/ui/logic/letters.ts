@@ -1,7 +1,7 @@
 import { money } from '../../net/money'
 import type { Card, Figures, Letter, LetterStamp } from '../../net/protocol'
 import type { Fact } from '../common/FactList'
-import { MINISTRY, TAX_EXPLAINED, taxLeft } from './tax'
+import { TAX_EXPLAINED, taxLeft } from './tax'
 
 export const SEALS_COPIED = 'The seal looked right, because a seal can be copied. So can a letterhead. The words are what gave it away.'
 
@@ -40,9 +40,6 @@ export function gistOf(body: string): string {
 }
 
 export const STAMPED: Record<LetterStamp, string> = { paid: 'Paid', late: 'Late' }
-
-/** All that anybody but its reader ever learns of one, true or false. The server says the same in the log. */
-export const letterCame = (name: string) => `A letter from the ${MINISTRY} came for ${name}.`
 
 /** Found out as a false one, once its reader has answered. */
 export const isFoundOut = ({ approach }: Card) => Boolean(approach?.reveal)

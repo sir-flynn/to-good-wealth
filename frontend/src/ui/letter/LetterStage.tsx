@@ -1,7 +1,7 @@
 import type { Card, GameState, Player } from '../../net/protocol'
 import { CardStage } from '../card/CardStage'
 import text from '../common/text.module.css'
-import { letterCame } from '../logic/letters'
+import { letterCame } from './came'
 import { usePapers } from '../table/papers/usePapers'
 import { Stage } from '../turn/Stage'
 import type { ActionSender } from '../turn/useAction'
