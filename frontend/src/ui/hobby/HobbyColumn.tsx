@@ -3,7 +3,7 @@ import { Button } from '../common/Button'
 import text from '../common/text.module.css'
 import { canGiveUp, giveUpValue, hobbyLine, missedMonths } from '../logic/hobby'
 import type { ActionSender } from '../turn/useAction'
-import { Part } from '../money/Page'
+import { Part } from '../table/Pages'
 
 /** A hobby with the way to give it up, and whatever hobbies have left somebody with. */
 export function HobbyColumn({ state, me, act, busy }: ActionSender & { state: GameState; me: Player }) {

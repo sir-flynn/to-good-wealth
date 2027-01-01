@@ -41,7 +41,7 @@
 
 /* A bottom sheet is only as tall as what is in it, so there the bar stands on its roof instead. */
 @media (max-width: 640px) and (orientation: portrait) {
-  .bar {
+  .bar[data-roof] {
     position: absolute;
     right: 0;
     bottom: 100%;

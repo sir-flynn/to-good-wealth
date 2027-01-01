@@ -63,6 +63,6 @@ export function hardshipOf(state: GameState, myId: string): Hardship | null {
   if (!roll.borrowed || !borrower) return null
   return {
     title: `${mine ? 'You' : 'They'} had to borrow ${money(roll.borrowed)}, which adds ${money(monthlyPayment(borrower, roll.borrowed))} a month.`,
-    lines: mine ? ['You can repay it on your turn, under Money and loans. Your credit score will take a knock.'] : [],
+    lines: mine ? ['You can repay it on your turn, in your bank book. Your credit score will take a knock.'] : [],
   }
 }

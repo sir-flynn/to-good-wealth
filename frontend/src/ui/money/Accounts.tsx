@@ -2,7 +2,6 @@ import { money } from '../../net/money'
 import type { GameState, Player } from '../../net/protocol'
 import text from '../common/text.module.css'
 import { HobbyColumn } from '../hobby/HobbyColumn'
-import { LettersButton } from '../letter/LettersButton'
 import { balanceSheet, incomeLines, spendingLines } from '../logic/balanceSheet'
 import { DEAR_LENDER, dearOwed } from '../logic/borrowing'
 import { bandOf } from '../logic/credit'
@@ -26,7 +25,8 @@ import { LoanLine } from './LoanLine'
 import { Payday } from './Month'
 import { howSold, ownedInGrind } from './owning'
 import { WayOn } from './WayOn'
-import { Band, Part, Spread, useSplit } from './Page'
+import { Band, Part } from '../table/Pages'
+import { Spread, useSplit } from './Page'
 
 /** The part with every loan and its repayment. */
 export const YOU_OWE = 'you-owe'
@@ -58,7 +58,6 @@ function GrindAccounts({ state, me, act, busy, onShowDream = nothing }: Props) {
             <TaxToCome state={state} me={me} />
             <Turnover me={me} />
             <RowMoney state={state} me={me} />
-            <LettersButton />
             <HobbyColumn state={state} me={me} act={act} busy={busy} />
           </div>
           {split && toLeave}
@@ -116,7 +115,6 @@ function GoodLifeAccounts({ state, me, act, busy, onShowDream = nothing }: Props
               </Payday>
             </Part>
           </div>
-          <LettersButton />
           <HiddenColumn state={state} me={me} act={act} busy={busy} />
           {abroad && <AbroadColumn abroad={abroad} state={state} me={me} act={act} busy={busy} />}
           {me.taxes && <GainsFacts taxes={me.taxes} />}

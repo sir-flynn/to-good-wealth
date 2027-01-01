@@ -25,6 +25,7 @@ export function PlaceCard({ them, state, me, children }: Props) {
         <HonourMark player={them} size={18} />
         {them.bot && <span>A bot</span>}
         {busy && <span>{busy}</span>}
+        {them.famous && <span>{them.famous}</span>}
       </p>
       <div className={styles.halves}>
         <TheirDream them={them} state={state} />

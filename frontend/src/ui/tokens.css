@@ -13,6 +13,7 @@
   --ink: #2b211b;
   --ink-quiet: #66564b;
   --rule: #d3c5b5;
+  --band: #f0e4d3; /* the foot of a page */
   --ink-strip: #1f1611; /* on a player's own colour, where ink is not quite dark enough */
 
   /* A letter from the Ministry: brown ink on paper, and red for its rubber stamp. */

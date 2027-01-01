@@ -1,12 +1,12 @@
 // Plays one person against a bot, from the first page to the podium, on a laptop and on a phone held both ways: npm run smoke:bots
-// SMOKE_BROWSER picks the browser, SMOKE_SCREENS some of the screens, SMOKE_FRAME=table the new frame, SMOKE_PICTURES a folder for pictures of what was seen, and SMOKE_FULL=1
+// SMOKE_BROWSER picks the browser, SMOKE_SCREENS some of the screens, SMOKE_PICTURES a folder for pictures of what was seen, and SMOKE_FULL=1
 // plays every round of a short game, in place of one that starts at the way out of The Grind. SMOKE_STARTS=200 plays no game, and only sees the
 // sound start that many times on each screen, SMOKE_ABREAST of them side by side.
 import assert from 'node:assert/strict'
 import { chosenBrowser, launch } from './browsers.mjs'
 import { lifeline } from './lifeline.mjs'
-import { NAMES, ON_TABLE } from './names.mjs'
-import { button, isTheirMove, PATIENCE, PRESS_PATIENCE, see, sitDown, takePicture, takeTurn, tellWhatWasSeen } from './player.mjs'
+import { NAMES } from './names.mjs'
+import { button, isTheirMove, openCorner, PATIENCE, PRESS_PATIENCE, see, sitDown, takePicture, takeTurn, tellWhatWasSeen } from './player.mjs'
 import { buildPage, startServer, until, workFolder } from './serve.mjs'
 
 const FULL = process.env.SMOKE_FULL === '1'
@@ -18,7 +18,7 @@ const SCREENS = {
   upright: { width: 390, height: 844, moves: true },
   sideways: { width: 844, height: 390 },
 }
-const SHEETS = [['Money', NAMES.moneyOrCash], ['Shares', NAMES.shares], ['Passport', NAMES.passport], ['Settings', NAMES.settings], ['Help', NAMES.help]]
+const SHEETS = [['Money', NAMES.money], ['Shares', NAMES.shares], ['Passport', NAMES.passport], ['Settings', NAMES.settings], ['Help', NAMES.help]]
 const GAMES_A_SERVER = 5 // that one address may have open
 const SOUND_FILE = /\/AudioDirector-[^/]*\.js$/
 const FEWEST_COLOURS = 60 // of the 32,768 that are told apart
@@ -145,12 +145,10 @@ async function checkSheets(person, picture) {
   const { page } = person
   const { width, height } = page.viewportSize()
   for (const [what, name] of SHEETS) {
-    const inCorner = ON_TABLE && !(await button(person, name).count())
-    const opener = button(person, inCorner ? NAMES.corner : name).first()
-    await opener.focus() // which waits for it, and fails without it
-    await page.keyboard.press('Enter')
-    if (inCorner) {
-      await button(person, name).focus()
+    const inCorner = name === NAMES.settings || name === NAMES.help
+    const opener = inCorner ? await openCorner(person, name) : button(person, name).first()
+    if (!inCorner) {
+      await opener.focus() // which waits for it, and fails without it
       await page.keyboard.press('Enter')
     }
     const sheet = page.getByRole('dialog')
@@ -319,7 +317,7 @@ async function play(browser, server, screen) {
     await checkPage(ada, 'The game')
     await checkDrawn(ada, 'The game')
     // a phone with a card out has only what the card is about, and news of a bot that has won its dream already comes before the opening
-    if (ON_TABLE && screen !== 'laptop') await until(async () => {
+    if (screen !== 'laptop') await until(async () => {
       if (await button(ada, NAMES.shares).count()) return true
       await button(ada, NAMES.carryOn).first().click({ timeout: PRESS_PATIENCE }).catch(() => {})
       return false

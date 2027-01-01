@@ -21,7 +21,7 @@ export function Cover({ aside, high, news }: { aside: Box | null; high: number; 
     useBoard.setState({ cover, covered: form === 'upright' ? cover.bottom : cover.right }) // the second for a still picture, which stands beside a card
   }, [top, right, bottom, left, form, width, height])
 
-  // the offers of a journey keep clear by these, as they do of the old frame
+  // the offers of a journey keep clear by these
   useLayoutEffect(() => {
     const { style } = document.documentElement
     style.setProperty('--lines', `${top}px`)

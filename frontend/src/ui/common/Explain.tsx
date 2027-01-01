@@ -6,13 +6,18 @@ import { useKeepInside } from './useKeepInside'
 export function Explain({ about, children }: { about: string; children: string }) {
   const id = useId()
   const [open, setOpen] = useState(false)
+  const [asked, setAsked] = useState(false) // and not only open because the mouse lay there
   const bubble = useRef<HTMLSpanElement>(null)
   useKeepInside(bubble, open)
+  const close = () => {
+    setOpen(false)
+    setAsked(false)
+  }
   return (
     <span
       className={styles.explain}
       onPointerEnter={(event) => { if (event.pointerType === 'mouse') setOpen(true) }}
-      onPointerLeave={(event) => { if (event.pointerType === 'mouse') setOpen(false) }}
+      onPointerLeave={(event) => { if (event.pointerType === 'mouse') close() }}
     >
       <button
         type="button"
@@ -20,13 +25,14 @@ export function Explain({ about, children }: { about: string; children: string }
         aria-label={`What is ${about}?`}
         aria-expanded={open}
         aria-describedby={open ? id : undefined}
-        onClick={() => setOpen(true)}
-        onBlur={() => setOpen(false)}
+        onClick={() => { setOpen(true); setAsked(true) }}
+        onBlur={close}
         onKeyDown={(event) => {
           if (event.key !== 'Escape' || !open) return
+          close()
+          if (!asked) return
           event.preventDefault() // or it would close the whole panel
           event.stopPropagation()
-          setOpen(false)
         }}
       >
         ?

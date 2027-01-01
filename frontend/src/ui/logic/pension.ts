@@ -47,7 +47,7 @@ export function forecast(pension: Pension, salary: number): string | null {
 /** A nudge in a player's first few months, until they have made up their mind or let it go by. */
 export function pensionHint({ ring, pension }: Player): string | null {
   if (ring !== 'inner' || !pension || pension.rate > 0 || pension.own > 0 || pension.years > 2) return null
-  return 'Your job comes with a pension, and your employer will add to it. See Money and loans, under Pension and cover.'
+  return 'Your job comes with a pension, and your employer will add to it. See your bank book, under Pension.'
 }
 
 const difference = (amount: number) => `${money(Math.abs(amount))} ${amount < 0 ? 'less' : 'more'}`

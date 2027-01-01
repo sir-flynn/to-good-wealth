@@ -4,7 +4,8 @@ import { useGame } from '../net/store'
 import { Button } from '../ui/common/Button'
 import { setTips, useTips } from '../ui/guide/tips'
 import { HelpButton } from '../ui/help/HelpButton'
-import { Sheet } from '../ui/help/Sheet'
+import { Opened } from '../ui/table/Opened'
+import { besidePicture } from '../ui/table/besidePicture'
 import { TableChoices } from '../ui/players/TableChoices'
 import { NowPlaying } from './NowPlaying'
 import { QualityChoice } from './QualityChoice'
@@ -18,18 +19,21 @@ export interface SettingsProps {
   inGame?: boolean
   /** Before a game, where nothing is lost by leaving. */
   inLobby?: boolean
+  /** To what has no button of its own on a small window. */
+  ways?: ReactNode
   onClose(): void
   /** What there is to choose of the real world, in a build that has it. */
   children?: ReactNode
 }
 
 /** The picture stays in view beside it, so that a change to it can be seen as it is made. */
-export function SettingsSheet({ inGame, inLobby, onClose, children }: SettingsProps) {
+export function SettingsSheet({ inGame, inLobby, ways, onClose, children }: SettingsProps) {
   const { sky, weather, reducedMotion, master, music, musicOn, ambience, effects, muted, set } = useSettings()
   const { state, myId, send } = useGame()
   const tips = useTips((kept) => !kept.off)
   return (
-    <Sheet title="Settings" aside onClose={onClose}>
+    <Opened title="Settings" at={besidePicture} onClose={onClose}>
+      {ways && <div className={styles.ways}>{ways}</div>}
       <fieldset className={styles.group}>
         <legend>Sound</legend>
         <Switch label="Mute everything" checked={muted} onChange={(on) => set({ muted: on })} />
@@ -83,6 +87,6 @@ export function SettingsSheet({ inGame, inLobby, onClose, children }: SettingsPr
           <Button className={styles.alone} cue="ui-cancel" onClick={() => send({ type: 'leave' })}>Leave the lobby</Button>
         </fieldset>
       )}
-    </Sheet>
+    </Opened>
   )
 }

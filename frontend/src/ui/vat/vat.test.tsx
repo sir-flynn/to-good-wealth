@@ -7,7 +7,7 @@ import { isPlayedFor, missedNews } from '../logic/away'
 import { card, player, state } from '../logic/testState'
 import { paydayCost } from '../logic/runway'
 import { vatStanding } from '../logic/vat'
-import { MoneyPanel } from '../money/MoneyPanel'
+import { Statement } from '../money/Statement'
 import { ActionPanel } from '../turn/ActionPanel'
 
 vi.hoisted(() => {
@@ -20,7 +20,7 @@ const vat = (patch: Partial<VAT> = {}): VAT => ({ turnover: 71_000, line: 90_000
 const bea = player({ id: 'bea', name: 'Bea' })
 const panel = (it: Card, me = player(), patch: Partial<GameState> = {}) => words(markup(<ActionPanel state={state([me, bea], { card: it, ...patch })} me={me} moving={false} />))
 const roll = (me: Player) => words(markup(<ActionPanel state={state([me, bea], { phase: 'roll' })} me={me} moving={false} />))
-const money = (me: Player) => markup(<MoneyPanel state={state([me, bea], { phase: 'roll' })} me={me} open={() => {}} />)
+const money = (me: Player) => markup(<Statement state={state([me, bea], { phase: 'roll' })} me={me} onClose={() => {}} />)
 
 describe('the gauge', () => {
   it('shows how near the line is, in words as well', () => {

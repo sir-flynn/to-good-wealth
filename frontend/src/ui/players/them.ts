@@ -30,6 +30,7 @@ export const coversWords = ({ finances: { passive, expenses } }: PublicPlayer, m
 /** What they are up to, when that is more than waiting for their turn. */
 export function busyWords(them: PublicPlayer, state: GameState, me: boolean): string | null {
   if (!them.bot && !them.connected) return them.asleep ? 'Gone to bed' : 'Lost their connection'
+  if (state.phase === 'over') return null // nobody has a turn any more
   if (them.still) return 'Gone quiet'
   if (them.id === state.turnId) return me ? 'Your turn' : 'Playing now'
   return them.skipTurns > 0 ? missing(them.skipTurns, them.skipWhy) : null
@@ -56,7 +57,7 @@ export const runsWords = ({ quarters = [] }: GameState, { id }: PublicPlayer): s
 export function nextWords(state: GameState, them: PublicPlayer, me: boolean): string[] {
   const { race, encore } = state
   const score = scoreOf(state, them.id)
-  if (!race || !score || encore) return []
+  if (!race || !score || encore || state.phase === 'over') return []
   const { rungs, rung, freedom } = race.worth
   const pays = (score.pays ?? 0) + (score.coming ?? 0)
   const next = rungs.find((each) => each > pays)

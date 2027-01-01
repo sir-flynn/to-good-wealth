@@ -3,17 +3,16 @@ import type { GameState, Player } from '../../net/protocol'
 import { Button } from '../common/Button'
 import { Icon } from '../common/Icon'
 import { useOpenPanel } from '../panels'
-import { useOnTable } from '../table/onTable'
 import type { Box } from '../table/places'
 import { publicPlayer } from '../table/public'
 import type { Laid } from '../table/usePlaces'
 import { WhyNoVisits } from '../towns/VisitTown'
 import { useAt } from './at'
 import { Doings } from './Doings'
-import { Log } from './Log'
 import { PlaceCard } from './PlaceCard'
 import { PlayerRow } from './PlayerRow'
-import { Part, Sheet, useLaid } from './Sheet'
+import { Opened } from '../table/Opened'
+import { useWindow } from '../table/useWindow'
 import text from '../common/text.module.css'
 import styles from './TableDialog.module.css'
 
@@ -36,7 +35,7 @@ function underSeat({ places, height }: Laid, seat: number): Box | undefined {
 export function TableDialog(props: Props) {
   const [seat] = useState(() => useAt.getState().seat)
   useEffect(() => useAt.setState({ seat: null }), [])
-  const { places: { form } } = useLaid()
+  const { places: { form } } = useWindow()
   const at = props.state.players.findIndex(({ id }) => id === seat)
   return at >= 0 && form === 'laptop' ? <One {...props} seat={at} /> : <Everybody {...props} seat={seat ?? undefined} />
 }
@@ -44,28 +43,32 @@ export function TableDialog(props: Props) {
 export function One({ state, me, onClose, seat }: Props & { seat: number }) {
   const player = state.players[seat]
   const mine = player.id === me.id
-  const laid = useLaid()
+  const laid = useWindow({ seats: state.players.length, playing: state.phase === 'over' ? -1 : state.players.findIndex(({ id }) => id === state.turnId) })
   const [own, box] = [laid.places.at[seatName(seat)], underSeat(laid, seat)]
   return (
-    <Sheet title={mine ? 'You' : player.name} look="place" onClose={onClose} at={() => box}>
-      {own && box && <span className={styles.neck} style={{ left: own[0] - box[0], width: own[2] - own[0], borderColor: player.colour }} aria-hidden="true" />}
+    <Opened
+      title={mine ? 'You' : player.name} look="place" onClose={onClose} at={() => box}
+      beside={own && box && <span className={styles.neck} style={{ left: own[0] - box[0], width: own[2] - own[0], borderColor: player.colour }} aria-hidden="true" />}
+    >
       <PlaceCard them={publicPlayer(player)} state={state} me={mine}>
         <WhyNoVisits />
         <Doings state={state} me={me} id={player.id} onVisit={onClose} />
       </PlaceCard>
-    </Sheet>
+    </Opened>
   )
 }
 
 /** In the order of the seats, which never changes. One of them is open at a time: to begin with whoever is playing, or the first of the others. */
 export function Everybody({ state, me, onClose, seat }: Props & { seat?: string }) {
   const show = useOpenPanel()
-  const onTable = useOnTable()
   const others = state.players.filter(({ id }) => id !== me.id)
-  const [opened, setOpened] = useState<string | undefined>(seat ?? (others.find(({ id }) => id === state.turnId) ?? others[0])?.id)
+  const [opened, setOpened] = useState<string | undefined>(seat ?? (state.phase !== 'over' && others.find(({ id }) => id === state.turnId) || others[0])?.id)
   return (
-    <Sheet title="Everybody" look="everybody" onClose={onClose} at={wholeWindow}>
-      {state.race && <p className={styles.flag}><Icon name="flag" size={24} weight={8} /><span className={text.hidden}>The flag stands at</span> {state.race.flag}</p>}
+    <Opened
+      title="Everybody" look="everybody" onClose={onClose} at={wholeWindow}
+      beside={state.race && <p className={styles.flag}><Icon name="flag" size={24} weight={8} /><span className={text.hidden}>The flag stands at</span> {state.race.flag}</p>}
+      more={state.race && <Button className={styles.race} aria-haspopup="dialog" onClick={() => show('race')}>{state.encore ? 'How it ended' : 'The race'}</Button>}
+    >
       <WhyNoVisits />
       <ul className={styles.list}>
         {state.players.map((player) => (
@@ -74,9 +77,7 @@ export function Everybody({ state, me, onClose, seat }: Props & { seat?: string 
           </PlayerRow>
         ))}
       </ul>
-      {!onTable && <Part title="What has happened"><Log state={state} /></Part>}
-      {state.race && <Button className={styles.race} aria-haspopup="dialog" onClick={() => show('race')}>{state.encore ? 'How it ended' : 'The race'}</Button>}
-    </Sheet>
+    </Opened>
   )
 }
 

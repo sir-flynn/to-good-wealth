@@ -7,7 +7,7 @@ import { DREAM_FIGURES } from './dreams'
 import { GOALS, REAL_PLACES, SPACES, TOPICS } from './content'
 import { Fold } from './Fold'
 import styles from './HowToPlay.module.css'
-import { Sheet } from './Sheet'
+import { Opened } from '../table/Opened'
 
 const NONE: Dream[] = []
 const SHARES = 'A share is of the best payday you have had. Paydays are counted from the day you buy it.'
@@ -16,7 +16,7 @@ const SHARES = 'A share is of the best payday you have had. Paydays are counted 
 export function HowToPlay({ onClose }: { onClose: () => void }) {
   const dreams = useGame((game) => game.state?.dreams) ?? NONE
   return (
-    <Sheet title="How to play" onClose={onClose}>
+    <Opened title="How to play" onClose={onClose}>
       <div className={styles.help}>
         <ol className={styles.goals}>
           {GOALS.map(({ title, text }) => <li key={title}><strong>{title}</strong> {text}</li>)}
@@ -43,6 +43,6 @@ export function HowToPlay({ onClose }: { onClose: () => void }) {
           </Fold>
         </div>
       </div>
-    </Sheet>
+    </Opened>
   )
 }

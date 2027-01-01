@@ -1,4 +1,4 @@
-import { Sheet } from '../../ui/help/Sheet'
+import { Opened } from '../../ui/table/Opened'
 import styles from './AllDreams.module.css'
 import { Place, Words } from './ChosenDream'
 import { DreamGrid } from './DreamGrid'
@@ -9,7 +9,7 @@ import type { DreamChoice } from './useDreamChoice'
 /** Every dream there is, by the kind of life it is, with all that is known of the chosen one beside them. Choosing is enough: nothing has to be pressed after it. */
 export function AllDreams({ choice: { dreams, dream, shown, others, pick }, onClose }: { choice: DreamChoice; onClose: () => void }) {
   return (
-    <Sheet title={`${dreams.length} dreams`} closes="Back to your choices" onClose={onClose}>
+    <Opened title={`${dreams.length} dreams`} closes="Back to your choices" onClose={onClose}>
       <div className={styles.all}>
         {dream && (
           <div className={styles.chosen} aria-live="polite">
@@ -27,6 +27,6 @@ export function AllDreams({ choice: { dreams, dream, shown, others, pick }, onCl
         )}
         <DreamGrid dreams={dreams} chosen={shown} others={others} onPick={pick} />
       </div>
-    </Sheet>
+    </Opened>
   )
 }

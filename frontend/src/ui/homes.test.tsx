@@ -1,48 +1,36 @@
-import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { afterEach, expect, it, vi } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { player, state } from './logic/testState'
-import { MOVED, type SheetTab, sheetTabs } from './logic/sheetTabs'
 import { SHEETS } from './OpenedPanel'
 import type { PanelName } from './panels'
-import { OnTable } from './table/onTable'
 
 vi.hoisted(() => {
   globalThis.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
 })
 
-const ALL: Record<SheetTab, true> = { Accounts: true, 'Your dream': true, Cash: true, Borrowing: true, 'Pension and cover': true, Reputation: true, 'Looking back': true, 'Counting on you': true, Partner: true, 'In court': true }
 const fame = { reputation: 50, style: 'builder' as const, name: 'The builder', about: '', why: '', since: 1, past: [] }
 const relying = [{ group: 'staff' as const, name: 'Your staff', size: 1, why: 'you hired them' }]
 const partner = { name: 'Ada', job: 'Vet', status: 'seeing' as const, since: 1, clues: [], wedding: 100 }
 const grounds = [{ id: 'g', kind: 'works' as const, byId: 'bea', what: 'Noise', harm: 1, left: 1, seen: '', fee: 1, win: 1, lose: 1 }]
-const inner = player({ cashMoves: [{ change: 1, why: 'Payday' }], relying, partner })
-const outer = player({ ...inner, ring: 'outer', fame, grounds, dreamTurn: 1, dreamLife: { paydays: 2, did: [], soon: [] } })
+const pension = { rate: 0, pot: 0, own: 0, employer: 0, years: 0, growth: 0 }
+const inner = player({ cashMoves: [{ change: 1, why: 'The boiler' }], relying, partner, pension })
+const outer = player({ ...inner, ring: 'outer', pension: { ...pension, sooner: 900 }, fame, grounds, dreamTurn: 1, dreamLife: { paydays: 2, did: [], soon: [] } })
 const table = state([outer, player({ id: 'bea', name: 'Bea' })])
 
-const before = { ...MOVED }
-afterEach(() => { for (const tab of Object.keys(ALL) as SheetTab[]) delete MOVED[tab]; Object.assign(MOVED, before) })
+const open = (name: PanelName, me = outer) => { const Sheet = SHEETS[name]; return renderToStaticMarkup(<Sheet state={table} me={me} onClose={() => {}} />) }
 
-const draw = (node: ReactNode, onTable: boolean) => renderToStaticMarkup(<OnTable value={onTable}>{node}</OnTable>)
-const open = (name: PanelName, onTable: boolean, me = outer) => { const Sheet = SHEETS[name]; return draw(<Sheet state={table} me={me} onClose={() => {}} />, onTable) }
+/** What only its home says of each part, and the sheet that it is in. */
+const HOMES: [string, PanelName, RegExp, typeof inner?][] = [
+  ['the accounts', 'statement', />Net worth</], ['cash', 'statement', /The boiler/], ['borrowing', 'statement', />Borrowing</, inner], ['the pension', 'statement', />Pension</, inner], ['cover', 'statement', />Cover</, inner],
+  ['looking back', 'statement', />Looking back</], ['a partner', 'statement', />You and Ada</],
+  ['the dream', 'dream', /What it has done/], ['a reputation', 'plate', /What moves it/], ['the court', 'plate', />In court</], ['who counts on them', 'plate', />Who counts on you</],
+]
 
-it('keeps every part of the balance sheet in the old frame, whatever has moved', () => {
-  const all = new Set([...sheetTabs(inner, table), ...sheetTabs(outer, table)])
-  Object.assign(MOVED, { 'Your dream': 'dream', Reputation: 'plate' })
-  expect(new Set([...sheetTabs(inner, table), ...sheetTabs(outer, table)])).toEqual(all)
-  expect(sheetTabs(outer, table, true)).not.toContain('Reputation')
-  expect(sheetTabs(outer, table, true)).toContain('Accounts')
+it.each(HOMES)('has %s in one place and only one', (_, home, words, me = outer) => {
+  expect(open(home, me)).toMatch(words)
+  for (const other of ['statement', 'dream', 'plate', 'passport', 'investor', 'race', 'table', 'letters'] as PanelName[]) if (other !== home) expect(open(other, me), other).not.toMatch(words)
 })
 
-it('has every part in one place and only one on the table: the sheet that took it over, or else the balance sheet', () => {
-  for (const tab of Object.keys(ALL) as SheetTab[]) {
-    const [home, me] = [MOVED[tab], sheetTabs(outer, table).includes(tab) ? outer : inner]
-    const inBook = sheetTabs(me, table, true).includes(tab)
-    expect(inBook, `${tab}, with a home of its own: ${home ?? 'none'}`).toBe(home === undefined && sheetTabs(me, table).includes(tab))
-    if (home) expect(open(home, true, me), `${home} still opens the balance sheet`).not.toContain('Your balance sheet')
-  }
-})
-
-it.each(Object.keys(SHEETS).filter((name) => name !== 'world' && name !== 'row') as PanelName[])('opens one sheet by the name of %s, in both frames', (name) => {
-  for (const onTable of [false, true]) expect(open(name, onTable).match(/<dialog/g)).toHaveLength(1)
+it.each(Object.keys(SHEETS).filter((name) => name !== 'world' && name !== 'row') as PanelName[])('opens one sheet by the name of %s', (name) => {
+  expect(open(name).match(/<dialog/g)).toHaveLength(1)
 })

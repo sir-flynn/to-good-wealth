@@ -21,10 +21,10 @@ import { onSteps, Podium } from './Podium'
 import styles from './Results.module.css'
 import { WonDream } from './WonDream'
 
-interface Props { state: GameState; myId: string; open: OpenPanel; /** What stands at the top right. */ corner?: (wide: boolean) => ReactNode; /** What lies open over it all. */ opened?: ReactNode }
+interface Props { state: GameState; myId: string; open: OpenPanel; /** What lies open over it all. */ opened?: ReactNode }
 
 /** The podium with everybody's own place card on it, and beside it one paper with all there is to read and the ways on. */
-export function Results({ state, myId, open, corner, opened }: Props) {
+export function Results({ state, myId, open, opened }: Props) {
   const ref = useRef<HTMLHeadingElement>(null)
   const send = useGame((s) => s.send)
   const roomy = useLayout() === 'laptop'
@@ -52,7 +52,6 @@ export function Results({ state, myId, open, corner, opened }: Props) {
     <EndTable
       seated={state.players.map((player) => ({ player: publicPlayer(player), me: player.id === myId, points: totals.get(player.id) ?? 0, onSteps: up.includes(player.id) }))}
       open={open}
-      corner={corner}
       beside={<>{bought && <WonDream dream={bought} whose={state.winnerId === myId ? 'Yours' : `${winner?.name}'s dream`} />}<Podium state={state} myId={myId} /></>}
       opened={opened}
     >

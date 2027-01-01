@@ -1,11 +1,5 @@
 .whole {
-  display: grid;
-  min-height: 100%;
-}
-
-/* With nothing beside it, a page has the whole sheet. */
-.whole > div:not(:has(> :nth-child(2))) {
-  grid-template-columns: minmax(0, 1fr);
+  height: 100%;
 }
 
 .figure {
@@ -29,11 +23,6 @@
 
 .court {
   container-type: inline-size;
-  padding: 28px 40px;
-}
-
-:global(dialog:not([data-form='laptop'])) .court {
-  padding: 16px;
 }
 
 /* On paper, where the words of a case are ink. */

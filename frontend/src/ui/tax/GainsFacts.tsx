@@ -2,7 +2,7 @@ import type { Taxes } from '../../net/protocol'
 import { Lines } from '../money/Lines'
 import { GAINS_EXPLAINED } from '../logic/gains'
 import text from '../common/text.module.css'
-import { Part } from '../money/Page'
+import { Part } from '../table/Pages'
 
 /** What there is to know about tax before selling anything in The Good Life. */
 export function GainsFacts({ taxes: { free, losses, rate, lower, lowerRate } }: { taxes: Taxes }) {

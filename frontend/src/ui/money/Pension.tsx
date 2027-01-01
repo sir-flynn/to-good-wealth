@@ -2,7 +2,8 @@ import type { GameState, Player } from '../../net/protocol'
 import { bankShut } from '../logic/loans'
 import { PensionPlan } from '../pension/PensionPlan'
 import type { ActionSender } from '../turn/useAction'
-import { Part, Spread } from './Page'
+import { Part } from '../table/Pages'
+import { Spread } from './Page'
 
 const PENSION = 'Money for later. Choose once, and a share of your salary goes in every payday. It cannot buy the things that get you out of The Grind.'
 

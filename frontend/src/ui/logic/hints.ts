@@ -41,5 +41,5 @@ export function repayHint(me: Player): string | null {
   if (!best) return null
   const { loan, saves } = best
   const what = inSteps(loan) ? `${money(repayLimit(loan, me))} to ${loan.id === 'bank' ? 'the bank' : loan.name}` : loan.id === 'tax' ? 'your tax' : `your ${loan.name.toLowerCase()}`
-  return `Repaying ${what} would cut expenses by ${money(saves)} a month${setsFree(me, saves) ? ' and get you out of The Grind at the start of your next turn' : ''}. See Money and loans.`
+  return `Repaying ${what} would cut expenses by ${money(saves)} a month${setsFree(me, saves) ? ' and get you out of The Grind at the start of your next turn' : ''}. See your bank book.`
 }

@@ -1,3 +1,4 @@
+import { createContext, useContext } from 'react'
 import { hasDream } from '../../net/hasDream'
 import type { GameState, Player } from '../../net/protocol'
 import { CarNote } from '../affairs/CarNote'
@@ -24,8 +25,6 @@ import { TurnoverLine } from '../vat/TurnoverLine'
 import { VATNews } from '../vat/VATNews'
 import { Runway } from '../money/Runway'
 import { RowMoney } from '../rows/RowMoney'
-import { useOnTable } from '../table/onTable'
-import { useLayout } from '../useLayout'
 import { Decisions } from './Decisions'
 import { EscapeNote } from './EscapeNote'
 import { RollButtons } from './RollButtons'
@@ -33,13 +32,15 @@ import { Stage } from './Stage'
 import styles from './Stage.module.css'
 import { NEWS_SHOWN, TurnNews } from './TurnNews'
 import type { ActionSender } from './useAction'
-import { useCrowded } from './useCrowded'
 import { useOncePerGame } from './useOncePerGame'
 import { useTurnNews } from './useTurnNews'
 
 interface Props extends ActionSender { me: Player; state: GameState }
 
-/** What there is to read and to settle before a roll. On the table the dice lie on a block of their own, so this is everything but them. */
+/** Whether the dice stand under what there is to read, as in the reel. On the table they lie on a block of their own. */
+export const WithDice = createContext(false)
+
+/** What there is to read and to settle before a roll. */
 export function RollStage({ me, state, act, busy }: Props) {
   const boosted = me.boostTurns > 0
   const justEscaped = me.escapedTurn === state.turnNo
@@ -58,13 +59,11 @@ export function RollStage({ me, state, act, busy }: Props) {
   const market = me.ring === 'inner' ? marketHint(state, me) : null
   const introduceMarket = useOncePerGame('tgw-market-hint', advising && !introduce && market !== null, state)
   const introducing = introduce || introduceMarket
-  const crowded = useCrowded(state, me)
-  const onTable = useOnTable()
-  const inPanel = useLayout() === 'laptop' && !crowded && !onTable // where the money panel has a button for it
+  const withDice = useContext(WithDice)
   return (
     <Stage
-      title={justEscaped ? 'Welcome to The Good Life' : onTable ? undefined : 'Your turn'}
-      actions={!onTable && <RollButtons state={state} me={me} act={act} busy={busy} />}
+      title={justEscaped ? 'Welcome to The Good Life' : withDice ? 'Your turn' : undefined}
+      actions={withDice && <RollButtons state={state} me={me} act={act} busy={busy} />}
     >
       <SecondTurn state={state} myId={me.id} />
       <LastBuys state={state} me={me} />
@@ -82,14 +81,14 @@ export function RollStage({ me, state, act, busy }: Props) {
       {advising && !introducing && repay && <p className={text.quiet}>{repay}</p>}
       {introducing && <p className={text.quiet}>{introduce ? loans : market}</p>}
       {advising && !introducing && pension && <p className={text.quiet}>{pension}</p>}
-      {!inPanel && <CarNote state={state} me={me} />}
-      {!inPanel && <HobbyNote me={me} />}
-      {!inPanel && <TaxLine me={me} />}
-      {!inPanel && <TurnoverLine me={me} />}
-      {!inPanel && <HiddenLine />}
-      {!inPanel && <InvestorNews state={state} me={me} />}
-      {onTable && <RowMoney state={state} me={me} />}
-      {onTable && <div className={styles.apart}><Runway state={state} me={me} /></div>}
+      <CarNote state={state} me={me} />
+      <HobbyNote me={me} />
+      <TaxLine me={me} />
+      <TurnoverLine me={me} />
+      <HiddenLine />
+      <InvestorNews state={state} me={me} />
+      <RowMoney state={state} me={me} />
+      <div className={styles.apart}><Runway state={state} me={me} /></div>
       <CallTime state={state} me={me} act={act} busy={busy} />
     </Stage>
   )

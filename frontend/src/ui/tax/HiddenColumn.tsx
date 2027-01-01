@@ -6,7 +6,7 @@ import text from '../common/text.module.css'
 import { tellShut } from '../logic/hidden'
 import type { ActionSender } from '../turn/useAction'
 import { HiddenFacts } from './HiddenFacts'
-import { Part } from '../money/Page'
+import { Part } from '../table/Pages'
 
 interface Props extends ActionSender { state: GameState; me: Player }
 

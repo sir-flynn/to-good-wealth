@@ -192,3 +192,9 @@
 @media (prefers-reduced-motion: reduce) {
   .switch input::after { transition: none; }
 }
+
+.ways {
+  display: grid;
+  gap: 10px;
+  padding-block: 8px 12px;
+}

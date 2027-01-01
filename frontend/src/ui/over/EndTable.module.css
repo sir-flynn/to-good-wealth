@@ -20,27 +20,6 @@
   background: var(--table);
 }
 
-.logo {
-  position: absolute;
-  top: 14px;
-  left: 28px;
-  width: 52px;
-  height: 44px;
-}
-
-.tools {
-  position: absolute;
-  display: flex;
-  justify-content: flex-end;
-  pointer-events: auto;
-}
-
-.tools > button {
-  flex: 0 0 44px;
-  height: 44px;
-  background: transparent;
-}
-
 /* The podium and the paper side by side, both standing 26 from the foot of a laptop. */
 .lay {
   position: absolute;

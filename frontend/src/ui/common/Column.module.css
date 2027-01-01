@@ -21,9 +21,10 @@
   flex-wrap: wrap;
   align-items: center;
   min-height: 26px;
-  padding-bottom: 4px;
-  border-bottom: 2px solid var(--quiet);
-  font-size: 15px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  font-size: 18px;
+  line-height: 24px;
 }
 
 @container (min-width: 620px) {

@@ -3,7 +3,7 @@ import { Button } from '../common/Button'
 import text from '../common/text.module.css'
 import { onOffer, partsSoFar } from '../logic/landmarks'
 import { useOpenPanel } from '../panels'
-import { Part } from '../players/Sheet'
+import { Part } from '../table/Pages'
 
 /** How far the landmarks on offer have come, and the way to all of them. */
 export function LandmarksSection({ state }: { state: GameState }) {

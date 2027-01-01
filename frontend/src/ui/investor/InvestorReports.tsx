@@ -1,14 +1,16 @@
-import { type KeyboardEvent, type MouseEvent, useEffect, useRef, useState } from 'react'
+import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
 import type { GameState, Holding, Player } from '../../net/protocol'
 import { useGame } from '../../net/store'
-import { Button } from '../common/Button'
+import { audio } from '../../audio'
 import { Explain } from '../common/Explain'
+import { Icon } from '../common/Icon'
 import text from '../common/text.module.css'
 import { marketShut, otherShares, reportsKey } from '../logic/investing'
 import { type Asked, askedNews } from '../logic/owning'
 import { useOpenPanel } from '../panels'
 import { Opened } from '../table/Opened'
-import { usePlaces } from '../table/usePlaces'
+import { TAB } from '../table/SheetTabs'
+import { useWindow } from '../table/useWindow'
 import { useSettled } from '../turn/settled'
 import { useAction } from '../turn/useAction'
 import { cardPrice, CardSharePage, CardShares, SETS_PRICE, whenSold } from './CardShares'
@@ -31,7 +33,7 @@ const LESSON = 'At best, a share ends at two or three times its last price. At w
 /** A folder with the companies anyone may back, the shares that came on cards, and how earlier companies turned out. */
 export function InvestorReports({ state, me, onClose }: Props) {
   const { act, busy } = useAction()
-  const { form } = usePlaces().places
+  const { form } = useWindow().places
   const openPanel = useOpenPanel()
   const error = useGame((game) => game.error)
   const [read] = useState(() => useSettled.getState().market) // as it was when the folder was opened, so that the marks stay while it is
@@ -74,38 +76,42 @@ export function InvestorReports({ state, me, onClose }: Props) {
   const holding = cards.find(({ id }) => id === card?.id)
   const news = <CardNews news={sold} refused={asked && !sold ? error : null} />
 
-  return (
-    <Opened title="Shares" closes="Close the folder" onClose={onClose}>
-      <div className={styles.folder} {...useEscape()}>
-        {two && <Button className={styles.book} onClick={() => openPanel('statement')}><Book />Bank book</Button>}
-        <nav className={styles.choices} aria-label="In the folder" data-on={two ? undefined : 'dusk'} onKeyDown={step}>
-          {two && <div className={styles.head}><h2>Three companies</h2><span>a share</span><p>{ENDS}</p></div>}
+  // two pages have the list on the first of them, and a phone has it in place of tabs
+  const list = (
+    <nav className={two ? styles.choices : styles.tabs} aria-label="In the folder" onKeyDown={step}>
+      {two && <div className={styles.head}><h2>Three companies</h2><span>a share</span><p>{ENDS}</p></div>}
+      <ul>
+        {companies.map((each) => {
+          const fresh = isNew(read, each)
+          return (
+            <Choice
+              key={each.id} name={each.name} chosen={each.id === at} onChoose={() => turnTo(companyPage(each))} label={fresh ? 'new report' : undefined} tab={!two}
+              {...(two && { price: each.price, words: `${moved(each)}${fresh ? '.' : ''}`, icon: <SmallChart prices={each.reports.map(({ price }) => price)} />, children: fresh && <NewMark /> })}
+            />
+          )
+        })}
+        {!two && (cards.length > 0 || card) && <Choice name="From cards" tab chosen={Boolean(card)} onChoose={() => cards[0] && turnTo(cardPage(cards[0]))} />}
+      </ul>
+      {two && cards.length > 0 && (
+        <>
+          <div className={styles.head}><h2>From cards</h2><span>a share</span></div>
           <ul>
-            {companies.map((each) => {
-              const fresh = isNew(read, each)
-              return (
-                <Choice
-                  key={each.id} name={each.name} chosen={each.id === at} onChoose={() => turnTo(companyPage(each))} label={fresh ? 'new report' : undefined}
-                  {...(two && { price: each.price, words: `${moved(each)}${fresh ? '.' : ''}`, icon: <SmallChart prices={each.reports.map(({ price }) => price)} />, children: fresh && <NewMark /> })}
-                />
-              )
-            })}
-            {!two && (cards.length > 0 || card) && <Choice name="From cards" chosen={Boolean(card)} onChoose={() => cards[0] && turnTo(cardPage(cards[0]))} />}
+            {cards.map((each) => (
+              <Choice key={each.id} name={each.name} chosen={each.id === at} onChoose={() => turnTo(cardPage(each))} price={cardPrice(state, each)} words={`${howMany(each.qty)}, ${pays(each.cashflow)}`} icon={<Certificate />} />
+            ))}
           </ul>
-          {two && cards.length > 0 && (
-            <>
-              <div className={styles.head}><h2>From cards</h2><span>a share</span></div>
-              <ul>
-                {cards.map((each) => (
-                  <Choice key={each.id} name={each.name} chosen={each.id === at} onChoose={() => turnTo(cardPage(each))} price={cardPrice(state, each)} words={`${howMany(each.qty)}, ${pays(each.cashflow)}`} icon={<Certificate />} />
-                ))}
-              </ul>
-              <p className={styles.note}>{SETS_PRICE}, and {whenSold(me)}</p>
-            </>
-          )}
-          {two && <p className={styles.note}>{LESSON}</p>}
-          {two && ended}
-        </nav>
+          <p className={styles.note}>{SETS_PRICE}, and {whenSold(me)}</p>
+        </>
+      )}
+      {two && <p className={styles.note}>{LESSON}</p>}
+      {two && ended}
+    </nav>
+  )
+
+  return (
+    <Opened title="Shares" look="folder" closes="Close the folder" beside={two ? <button type="button" className={TAB} onClick={() => { audio.play('ui-click'); openPanel('statement') }}>Bank book<Icon name="kind:payday" size={22} weight={8} /></button> : list} onClose={onClose}>
+      <div className={styles.folder}>
+        {two && list}
         <div ref={shown} tabIndex={-1} className={styles.shown}>
           {company && <CompanyReport key={at} company={company} state={state} me={me} open={!marketShut(state, me)} act={act} busy={busy} fresh={isNew(read, company)} more={!two && <>{lessons}{ended}</>} />}
           {ending && <Ended key={at} ending={ending} myId={me.id} />}
@@ -136,22 +142,6 @@ function CardNews({ news, refused }: { news: string | null; refused: string | nu
   )
 }
 
-/**
- * Escape closes an explanation that was asked for, and only then the folder. One that is open because a mouse happened to lie there as the folder
- * opened under it must not keep the key to itself, so it is not told of it.
- */
-function useEscape() {
-  const pressed = useRef<EventTarget | null>(null)
-  return {
-    onClickCapture: ({ target }: MouseEvent) => { pressed.current = target },
-    onKeyDownCapture: (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return
-      if (pressed.current !== event.target) event.stopPropagation()
-      pressed.current = null
-    },
-  }
-}
-
 /** The arrows go from one thing in the folder to the next, and open it. */
 function step(event: KeyboardEvent<HTMLElement>) {
   const by = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key]
@@ -163,5 +153,3 @@ function step(event: KeyboardEvent<HTMLElement>) {
   next.focus()
   next.click()
 }
-
-const Book = () => <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 6H3v13h9zM12 6h9v13h-9z" /></svg>

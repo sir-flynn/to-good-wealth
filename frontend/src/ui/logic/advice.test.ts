@@ -16,7 +16,7 @@ test('points out the loan that is worth repaying, once cash covers it', () => {
     { id: 'car', name: 'Car finance', balance: 5000, payment: 130 },
   ]
   expect(repayHint(player({ loans, cash: 900 }))).toBeNull()
-  expect(repayHint(player({ loans, cash: 4500 }))).toBe('Repaying £4,000 to the bank would cut expenses by £400 a month. See Money and loans.')
+  expect(repayHint(player({ loans, cash: 4500 }))).toBe('Repaying £4,000 to the bank would cut expenses by £400 a month. See your bank book.')
   expect(repayHint(player({ loans: loans.slice(1), cash: 5000 }))).toMatch(/your car finance .* £130 a month/)
   expect(repayHint(player({ loans, cash: 4500, ring: 'outer' }))).toBeNull()
   const near = player({ loans, cash: 4500, finances: { passive: 700, income: 2000, expenses: 1000, cashflow: 1000 } })

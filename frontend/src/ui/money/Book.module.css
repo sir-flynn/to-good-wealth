@@ -1,43 +1,9 @@
-/* The cover is as large as its place, and its tabs and the button that closes it lie beside it. */
-.book {
-  --cover: 10px;
-
-  isolation: isolate;
-  position: fixed;
-  display: grid;
-  max-width: none;
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  overflow: visible;
-  border: 0;
-  background: var(--dusk);
-  color: var(--words);
-  pointer-events: auto;
+.pages {
+  height: 100%;
 }
 
-/* The board stays as it is beside what is open. */
-.book::backdrop {
-  background: transparent;
-}
-
-.title:focus,
-.body:focus {
+.pages:focus {
   outline: none;
-}
-
-.paper {
-  grid-area: paper;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 0;
-  background: var(--ground);
-}
-
-.body {
-  flex: 1;
-  min-height: 0;
 }
 
 .opening {
@@ -48,300 +14,24 @@
   display: none;
 }
 
-.lost {
-  flex: none;
-  padding: 8px 40px;
-  background: var(--words);
-  color: var(--ground);
-  font-weight: 600;
-}
-
-.list {
-  display: contents;
-}
-
-.tab {
-  display: flex;
-  flex-direction: row-reverse;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  min-width: 0;
-  min-height: 44px;
-  padding: 0 10px 0 12px;
-  border: 0;
-  background: var(--plaster);
-  color: var(--dusk);
-  font-weight: 600;
-  line-height: 20px;
-  text-align: left;
-  cursor: pointer;
-}
-
-.tab:hover {
-  background: var(--slip);
-}
-
-/* The first page comes first and the stock market after it, as the drawing has it, though it is no page of this book. */
-.tab {
-  position: relative;
-  order: 2;
-}
-
-.tab.market {
-  order: 1;
-}
-
-.tab:first-child:not(.market) {
-  order: 0;
-}
-
-.tab[aria-selected='true'] {
-  background: var(--paper);
-  color: var(--ink);
-  font-weight: 700;
-}
-
-.close.close {
-  border: 2px solid var(--plaster);
-  background: var(--dusk);
-  color: var(--plaster);
-  font-weight: 700;
-}
-
-.close.close:hover {
-  background: var(--plum);
-}
-
-/* Two pages, with the tabs at the right. */
-.book[data-form='laptop'] {
-  grid-template: 'header' auto 'paper' minmax(0, 1fr) / minmax(0, 1fr);
-  outline: var(--cover) solid var(--dusk);
-}
-
-/* The spine shows above and below the pages. */
-.book[data-form='laptop']::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: calc(-1 * var(--cover)) calc(50% - 6px);
-  background: var(--mauve);
-}
-
-.book[data-tabs='right'] .title {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-
-.book[data-tabs='right'] .tabs {
-  position: absolute;
-  top: clamp(0px, calc(var(--high) - 66px - (var(--tabs) + 1) * 46px), 36px);
-  bottom: 66px;
-  left: calc(100% + var(--cover));
+/* A phone has one page at a time, as long as what is on it. */
+:global(dialog:not([data-form='laptop'])) .pages {
   display: flex;
   flex-direction: column;
-  gap: clamp(2px, calc((var(--high) - 102px) / (var(--tabs) + 1) - 44px), 10px);
-  width: 154px;
-}
-
-.book[data-tabs='right'] .tab {
-  flex: 0 1 52px;
-  width: 100%;
-}
-
-/* Joined to the page it opens. */
-.book[data-tabs='right'] .tab[aria-selected='true'] {
-  width: calc(100% + var(--cover));
-  margin-left: calc(-1 * var(--cover));
-  padding-left: calc(12px + var(--cover));
-}
-
-.book[data-tabs='right'] .foot {
-  position: absolute;
-  bottom: calc(-1 * var(--cover));
-  left: calc(100% + 22px);
-}
-
-.book[data-tabs='right'] .close {
-  width: 136px;
-  min-height: 64px;
-  padding: 8px;
-}
-
-/* A narrow laptop has them along the top of the cover, and the way out at the foot of the pages. */
-.book[data-tabs='top'][data-form='laptop'] {
-  grid-template: 'header tabs' auto 'paper paper' minmax(0, 1fr) 'close close' auto / auto minmax(0, 1fr);
-}
-
-.book[data-tabs='top'][data-form='laptop'] .header {
-  grid-area: header;
-  align-self: center;
-  padding: 0 16px 6px 32px;
-}
-
-.book[data-tabs='top'] .title {
-  font-size: 19px;
-}
-
-.book[data-tabs='top'][data-form='laptop'] .tabs {
-  grid-area: tabs;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 4px 8px;
-  padding: 6px 0;
-}
-
-.book[data-tabs='top'][data-form='laptop'] .tab {
-  min-height: 48px;
-}
-
-.book[data-tabs='top'][data-form='laptop'] .tab[aria-selected='true'] {
-  box-shadow: 0 6px var(--paper);
-}
-
-.book[data-tabs='top'][data-form='laptop']::before {
-  top: 54px;
-}
-
-.book[data-tabs='top'][data-form='laptop'] .foot {
-  grid-area: close;
-  padding: 9px 32px 10px;
-  border-top: 1px solid var(--rule);
-  background: var(--paper);
-}
-
-.book[data-tabs='top'] .close {
-  width: 100%;
-  min-height: 52px;
-  font-size: 17px;
-}
-
-/* A phone: the tabs along the top, one page at a time, and the way out across the foot, where a thumb is. */
-.book[data-form='upright'] {
-  grid-template: 'header' auto 'tabs' auto 'paper' minmax(0, 1fr) 'close' auto / minmax(0, 1fr);
-  border-top: 5px solid var(--mauve);
-}
-
-.book[data-full] {
-  top: calc(60px + var(--safe-top)) !important;
-  right: 0;
-  bottom: 0;
-  width: auto !important;
-  height: auto !important;
-}
-
-.book[data-form='upright'] .header {
-  padding: 7px 16px 8px;
-}
-
-.book[data-form='upright'] .tabs {
-  grid-area: tabs;
-  display: flex;
-  gap: 4px;
-  padding: 0 8px;
-}
-
-.book:not([data-form='laptop']) .tab {
-  flex: 1 1 auto;
-  order: 0;
-  justify-content: center;
-  min-height: 48px;
-  background: var(--plum);
-  color: var(--plaster);
-}
-
-.book:not([data-form='laptop']) .tab[aria-selected='true'] {
-  background: var(--paper);
-  color: var(--ink);
-}
-
-.book:not([data-form='laptop']) .body {
   container-type: inline-size;
-  overflow: hidden auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--faint) transparent;
-}
-
-.book:not([data-form='laptop']) .opening {
   height: auto;
   min-height: 100%;
 }
 
-.book:not([data-form='laptop']) .opening:not([hidden]) {
+:global(dialog:not([data-form='laptop'])) .opening:not([hidden]) {
   display: flex;
-  flex-direction: column;
-}
-
-.book:not([data-form='laptop']) .opening > :last-child {
   flex: 1 0 auto;
-}
-
-.book[data-form='upright'] .foot {
-  grid-area: close;
-  padding: 8px 16px calc(16px + var(--safe-bottom));
-  background: #f0e4d3;
-}
-
-/* On its side the cover is at the left, with the tabs on it. */
-.book[data-form='side'] {
-  grid-template: 'header paper' auto 'tabs paper' minmax(0, 1fr) 'close paper' auto / 140px minmax(0, 1fr);
-  inset: calc(56px + var(--safe-top)) 0 0;
-  width: auto;
-  height: auto;
-  border-top: 6px solid var(--dusk);
-  border-left: calc(10px + var(--safe-left)) solid var(--mauve);
-}
-
-.book[data-form='side'] .header {
-  padding: 2px 6px 8px 14px;
-}
-
-.book[data-form='side'] .title {
-  font-size: 16px;
-  line-height: 24px;
-}
-
-.cash {
-  font-weight: 500;
-  line-height: 20px;
-  overflow-wrap: anywhere;
-}
-
-.book[data-form='side'] .tabs {
-  grid-area: tabs;
-  display: flex;
   flex-direction: column;
-  gap: 4px;
-  min-height: 0;
+  height: auto;
 }
 
-.book[data-form='side'] .tab {
-  flex: 0 1 48px;
-  justify-content: flex-end;
-  min-height: 44px;
-  padding-left: 14px;
-}
-
-.book[data-form='side'] .foot {
-  grid-area: close;
-  padding: 4px 10px calc(10px + var(--safe-bottom));
-}
-
-.book[data-form='side'] .close {
-  width: 100%;
-  min-height: 44px;
-  padding: 4px 8px;
-  line-height: 18px;
-  text-wrap: balance;
-}
-
-.book[data-form='side'] .body {
-  padding-right: var(--safe-right);
+:global(dialog:not([data-form='laptop'])) .opening > :last-child {
+  flex: 1 0 auto;
 }
 
 /* Everything else there is in the book, on a phone. */
@@ -367,20 +57,4 @@
 
 .back svg {
   rotate: 90deg;
-}
-
-.book:is([data-tabs='top'], [data-form='upright']) .close {
-  border-color: var(--dusk);
-}
-
-.call {
-  flex: none;
-}
-
-/* Above the book there is room for three short lines, which a long name needs. */
-@media (max-width: 359px) and (orientation: portrait) {
-  .call > div {
-    padding: 3px 12px;
-    font-size: 14px;
-  }
 }

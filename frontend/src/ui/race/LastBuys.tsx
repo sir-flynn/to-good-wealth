@@ -29,7 +29,7 @@ export function LastBuys({ state, me }: { state: GameState; me: Player }) {
       {best && best.names.length > 1 && <p className={text.quiet}>For the {best.points}, {inside ? 'pay off' : 'do'} {listOf(best.names)} together.</p>}
       {best?.inQuarters && <p className={text.quiet}>{best.inQuarters === best.points ? 'Those are' : `${best.inQuarters} of them are`} for a quarter, and somebody's last money may still take it.</p>}
       {more > 0 && <p className={text.quiet}>And {plural(more, 'more thing')} you could do.</p>}
-      {best && buys.some(({ id }) => id !== 'part') && <Button onClick={() => open('statement')}>{inside ? 'Go to what you owe' : 'Go to what you own'}</Button>}
+      {best && buys.some(({ id }) => id !== 'part') && <Button onClick={() => open('owned')}>{inside ? 'Go to what you owe' : 'Go to what you own'}</Button>}
       {buys.some(({ id }) => id === 'part') && <Button onClick={() => open('landmarks')}>See the landmarks</Button>}
     </section>
   )

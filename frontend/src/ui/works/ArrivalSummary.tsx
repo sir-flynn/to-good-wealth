@@ -19,7 +19,7 @@ export function ArrivalSummary({ me }: { me: Player }) {
         <Lines lines={incomeLines(me)} />
         <Total label="Each payday" value={me.outerIncome} />
       </section>
-      <Button aria-haspopup="dialog" onClick={() => open('statement')}>See what you own</Button>
+      <Button aria-haspopup="dialog" onClick={() => open('owned')}>See what you own</Button>
       {arrivalLines(me, me.carried).map((line) => <p key={line} className={text.body}>{line}</p>)}
       {secret && <p className={text.body}>{secret}</p>}
     </>

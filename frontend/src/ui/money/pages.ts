@@ -20,7 +20,7 @@ export function pagesOf(tabs: SheetTab[], { pension }: Pick<Player, 'pension'>):
 
 export const PICTURES: Record<PageName | 'Stock market', IconName> = {
   'Your money': 'kind:payday', 'What you own': 'kind:property', 'Stock market': 'kind:shares', Pension: 'kind:property', Cover: 'kind:problem', Borrowing: 'kind:bill', Cash: 'kind:payday',
-  'Your dream': 'kind:dream', Reputation: 'kind:publicity', 'In court': 'kind:tax', 'Looking back': 'kind:craze', 'Counting on you': 'players', Partner: 'kind:meeting',
+  'Looking back': 'kind:craze', Partner: 'kind:meeting',
 }
 
 /** Turns to a page and, if it is named, goes to one part of it. */

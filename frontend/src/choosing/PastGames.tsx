@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { audio } from '../audio'
 import { Button } from '../ui/common/Button'
-import { Sheet } from '../ui/help/Sheet'
+import { Opened } from '../ui/table/Opened'
+import { besidePicture } from '../ui/table/besidePicture'
 import text from '../ui/common/text.module.css'
 import { ordinal } from '../ui/logic/moments'
 import { capital } from '../ui/logic/relying'
@@ -41,9 +42,9 @@ function PastGames({ onClose }: { onClose: () => void }) {
     if (gone) setGames([])
   }
   return (
-    <Sheet title="Games on this device" aside onClose={onClose}>
+    <Opened title="Games on this device" at={besidePicture} onClose={onClose}>
       <PastGamesList games={games} refused={refused} onDelete={onDelete} />
-    </Sheet>
+    </Opened>
   )
 }
 

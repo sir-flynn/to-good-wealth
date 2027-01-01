@@ -1,14 +1,13 @@
 import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, expect, it, vi } from 'vitest'
-import type { GameState, Mine, Player } from '../../net/protocol'
+import type { Craze, GameState, Mine, Player } from '../../net/protocol'
 import { useGame } from '../../net/store'
 import { Reputation } from '../fame/Reputation'
 import { LettersPanel } from '../letter/LettersPanel'
 import { quarters } from '../logic/testEmpire'
 import { player, race, score, stamps, state } from '../logic/testState'
 import { RaceDialog } from '../race/RaceDialog'
-import { OnTable } from '../table/onTable'
 import { publicPlayer } from '../table/public'
 import { Everybody, One } from './TableDialog'
 import { busyWords, coversWords, nameWords, nextWords, toGoWords, towards } from './them'
@@ -17,8 +16,8 @@ vi.hoisted(() => {
   globalThis.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
 })
 
-const html = (node: ReactNode, onTable = true) => renderToStaticMarkup(<OnTable value={onTable}>{node}</OnTable>)
-const words = (node: ReactNode, onTable = true) => html(node, onTable).replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/\s+/g, ' ').replace(/ ([,.])/g, '$1')
+const html = (node: ReactNode) => renderToStaticMarkup(node)
+const words = (node: ReactNode) => html(node).replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/\s+/g, ' ').replace(/ ([,.])/g, '$1')
 const known = (reputation: number) => ({ reputation, style: 'builder' as const, name: 'The builder', about: '', why: '', since: 1, past: [] })
 const me = player({ ring: 'outer', cash: 640_000, fame: known(58) })
 const bea = player({ id: 'bea', name: 'Bea', ring: 'outer', cash: 212_000, stamps: stamps(2), fame: known(47) })
@@ -64,9 +63,8 @@ it('can be opened alone, without a race, and after somebody has gone', () => {
   expect(words(<RaceDialog state={left} me={me} onClose={close} />)).toMatch(/Marlowe \(you\).*Bea.*Cy 3rd 0/)
 })
 
-it('keeps what has happened with everybody in the old frame, and in the post on the table', () => {
+it('keeps what has happened in the post, and not with everybody', () => {
   const now = table({ log: [{ seq: 1, playerId: 'bea', text: 'Bea bought a stall.' }] })
-  expect(words(<Everybody state={now} me={me} onClose={close} />, false)).toContain('Bea bought a stall.')
   expect(words(<Everybody state={now} me={me} onClose={close} />)).not.toContain('Bea bought a stall.')
   expect(words(<LettersPanel state={now} me={me} onClose={close} />)).toMatch(/What has happened Your letters.*Bea bought a stall\./)
 })
@@ -83,6 +81,20 @@ it('says last in the race what may come out, and offers to finish early only on 
   const sheet = (patch: Partial<GameState> = {}) => words(<RaceDialog state={table(patch)} me={me} onClose={close} />)
   expect(sheet()).toMatch(/Finish early What may come out at the end Only you can see this\..*A quiet island\s*(Close\s*)?$/)
   for (const patch of [{ turnId: 'bea' }, { phase: 'card' as const }, { callIn: 3 }, { closing: { left: 1 } }]) expect(sheet(patch)).not.toContain('Finish early')
+})
+
+it('says how long somebody’s fame still lasts, and nothing of it once it is over or spoilt', () => {
+  const famous = (craze: Partial<Craze>) => ({ ...bea, craze: { minutes: 30, left: 2, ...craze } as Craze })
+  const said = (them: Player) => words(<One state={table({}, [me, them, cy])} me={me} seat={1} onClose={close} />) + words(<Everybody state={table({}, [me, them, cy])} me={me} seat="bea" onClose={close} />)
+  expect(said(famous({})).match(/30 minutes of fame/g)).toHaveLength(2)
+  expect(said(famous({ minutes: 120 }))).toContain('Famous for good')
+  for (const gone of [famous({ spoiled: true }), famous({ ended: 'kept' as Craze['ended'] }), bea]) expect(said(gone)).not.toMatch(/fame|[Ff]amous/)
+})
+
+it('says of nobody that they play, or what would come next, once the game is over', () => {
+  const end = table({ phase: 'over', turnId: 'bea' })
+  const page = words(<One state={end} me={me} seat={1} onClose={close} />) + words(<Everybody state={end} me={me} onClose={close} />)
+  expect(page).not.toMatch(/Your turn|Playing now|Pause|next \d+ points/)
 })
 
 it('has words for every way of being busy', () => {

@@ -6,11 +6,11 @@ import { honourCues } from '../../audio/director/honours'
 import { TOUCHES } from '../../scene/honours/plan'
 import { momentWords } from '../logic/moments'
 import { player, race, state } from '../logic/testState'
-import { PlayerChip } from '../players/PlayerChip'
 import { PlayerRow } from '../players/PlayerRow'
 import { OfferLetter } from './OfferLetter'
 import { HonourNews } from './HonourNews'
 import { publicPlayer } from '../table/public'
+import { Seats } from '../table/Seats'
 import { HonourRule } from './HonourRule'
 
 vi.hoisted(() => {
@@ -47,14 +47,13 @@ it('gives every answer the same look, and none of them is guessed', () => {
 })
 
 it('keeps a medal beside somebody honoured, with a title or without, and shows a long name whole', () => {
-  const chip = (patch: Partial<Player>) => renderToStaticMarkup(<PlayerChip player={player(patch)} state={state([player(patch)])} myId="me" />)
-  expect(chip({})).not.toContain('On the honours list')
-  expect(chip({ honour: { turn: 3 } })).toContain('On the honours list')
-  expect(chip({ honour: { turn: 3 } })).not.toContain('_titled_')
-  expect(chip({ name: 'Dame Wilhelmina Featherst', honour: { title: 'Dame', turn: 3 } })).toContain('_titled_')
-  expect(chip({ name: 'Dame Abcdefghijklmnopqrst', honour: { title: 'Dame', turn: 3 } })).toContain('_unbroken_')
-  expect(chip({ name: 'Dame Montgomery Fitzwarre', honour: { title: 'Dame', turn: 3 } })).toContain('_packed_')
-  expect(chip({ name: 'Sir Mo Winterbotham', honour: { title: 'Sir', turn: 3 } })).not.toContain('_packed_')
+  const seat = (patch: Partial<Player>) => renderToStaticMarkup(<Seats state={state([player(patch)])} me={player(patch)} slips={[]} onOpen={() => {}} />)
+  expect(seat({})).not.toContain('on the honours list')
+  expect(seat({ honour: { turn: 3 } })).toMatch(/on the honours list.*_medal_/)
+  expect(seat({ honour: { turn: 3 } })).not.toMatch(/_long_|_packed_/)
+  expect(seat({ name: 'Dame Montgomery Fitzwarre', honour: { title: 'Dame', turn: 3 } })).toMatch(/_long_[^"]*_packed_[^>]*>Dame Montgomery Fitzwarre</)
+  expect(seat({ name: 'Sir Mo Winterbotham', honour: { title: 'Sir', turn: 3 } })).toMatch(/_long_/)
+  expect(seat({ name: 'Sir Mo Winterbotham', honour: { title: 'Sir', turn: 3 } })).not.toContain('_packed_')
   const honoured = player({ honour: { title: 'Sir', turn: 3 } })
   expect(renderToStaticMarkup(<PlayerRow them={publicPlayer(honoured)} state={state([honoured])} me open={false} onToggle={() => {}} />)).toContain('On the honours list')
 })

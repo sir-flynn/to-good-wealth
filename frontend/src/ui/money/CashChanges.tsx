@@ -1,7 +1,7 @@
 import type { CashMove } from '../../net/protocol'
 import { signedMoney } from '../logic/signedMoney'
 import styles from './CashChanges.module.css'
-import { Part } from './Page'
+import { Part } from '../table/Pages'
 
 /** Where the money came from and went, newest first. */
 export const CashChanges = ({ moves }: { moves: CashMove[] }) => (

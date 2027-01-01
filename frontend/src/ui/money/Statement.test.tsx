@@ -4,7 +4,6 @@ import type { GameState, Player } from '../../net/protocol'
 import { sheetTabs } from '../logic/sheetTabs'
 import { holding, player, state } from '../logic/testState'
 import { OpenedPanel } from '../OpenedPanel'
-import { OnTable } from '../table/onTable'
 import { placesFor } from '../table/places'
 import { PlacesContext } from '../table/usePlaces'
 import type { PageName } from './pages'
@@ -28,7 +27,7 @@ it('groups what there is for each stage of the game', () => {
   expect(sheetTabs(player())).toEqual(['Accounts', 'Borrowing', 'Pension and cover'])
   expect(sheetTabs(player({ partner }))).toEqual(['Accounts', 'Borrowing', 'Pension and cover', 'Partner'])
   expect(sheetTabs(player({ ring: 'outer' }))).toEqual(['Accounts'])
-  expect(sheetTabs(player({ ring: 'outer', fame, partner, pension: { ...pension, sooner: 900 } }))).toEqual(['Accounts', 'Reputation', 'Looking back', 'Partner'])
+  expect(sheetTabs(player({ ring: 'outer', fame, partner, pension: { ...pension, sooner: 900 } }))).toEqual(['Accounts', 'Looking back', 'Partner'])
 })
 
 it('lists each loan once, with its repayment', () => {
@@ -51,7 +50,7 @@ it('calls mortgages other only when there is one on the home', () => {
 
 it('ties every tab to its part, by ids that exist', () => {
   const tied = (page: string) => [...page.matchAll(/aria-(?:controls|labelledby)="([^"]+)"/g)].flatMap(([, ids]) => ids.split(' '))
-  for (const me of [player({ partner }), player({ ring: 'outer', fame, partner, pension: { ...pension, sooner: 900 } })]) {
+  for (const me of [player({ partner }), player({ ring: 'outer', fame, partner, cashMoves: [{ change: 900, why: 'Payday' }], pension: { ...pension, sooner: 900 } })]) {
     const page = markup(me)
     expect(tied(page).length).toBeGreaterThan(8)
     for (const id of tied(page)) expect(page).toContain(` id="${id}"`)
@@ -128,7 +127,7 @@ it('opens at borrowing for somebody the bank has just turned down', () => {
 
 /** The book on the table, in a window of this size. */
 const onTable = (me: Player, [width, height]: [number, number], at?: PageName) => renderToStaticMarkup(
-  <OnTable value><PlacesContext value={{ width, height, places: placesFor(width, height) }}><Statement state={state([me], { phase: 'roll' })} me={me} at={at} onClose={() => {}} /></PlacesContext></OnTable>)
+  <PlacesContext value={{ width, height, places: placesFor(width, height) }}><Statement state={state([me], { phase: 'roll' })} me={me} at={at} onClose={() => {}} /></PlacesContext>)
 const tabsOf = (page: string) => [...page.matchAll(/aria-selected="(true|false)"[^>]*>([^<]+)</g)].map(([, on, name]) => (on === 'true' ? `[${name}]` : name))
 const hidden = (page: string) => [...page.matchAll(/id="([^"]+)-page"[^>]* hidden=""/g)].map(([, id]) => id.replace(/^_.*_\d*/, ''))
 

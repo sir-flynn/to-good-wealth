@@ -6,7 +6,8 @@ import { coverOf } from '../logic/insurance'
 import { pensionHindsight } from '../logic/pension'
 import { PensionResult } from '../pension/PensionResult'
 import { DearLoans } from './DearLoans'
-import { Part, Spread } from './Page'
+import { Part } from '../table/Pages'
+import { Spread } from './Page'
 
 /** What choices made in The Grind came to. */
 export function LookingBack({ me }: { me: Player }) {

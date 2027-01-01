@@ -1,6 +1,6 @@
 import type { Player } from '../../net/protocol'
 import text from '../common/text.module.css'
-import { Part } from '../money/Page'
+import { Part } from '../table/Pages'
 
 /** What a player has ready for something that has not happened yet. */
 export function UpYourSleeve({ me: { cover, builder } }: { me: Player }) {

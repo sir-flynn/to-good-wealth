@@ -9,12 +9,12 @@ import { useAway } from '../../scene/world/away'
 import { useLongRead } from '../craze/useLongRead'
 import { FlyButton } from '../hobby/FlyButton'
 import { useUnread } from '../investor/useUnread'
-import type { LayoutProps } from '../layouts/props'
 import { caseToAnswer } from '../logic/decisions'
 import { slipsFor } from '../logic/slips'
 import { type ThingName, thingsOf, touchedBy } from '../logic/things'
 import { DreamReady } from '../money/DreamReady'
-import type { PanelName } from '../panels'
+import type { OpenPanel, PanelName } from '../panels'
+import { atSeat } from '../players/at'
 import { CallContext } from '../turn/CallContext'
 import { useCrowded } from '../turn/useCrowded'
 import { type Move, useMove } from '../turn/useMove'
@@ -37,6 +37,8 @@ import { Throw } from './Throw'
 import { useLate } from './useLate'
 import { usePlaces } from './usePlaces'
 import { useStill } from './useStill'
+
+interface LayoutProps { state: GameState; me: Player; moving: boolean; open: OpenPanel }
 
 const OPENS: Record<ThingName, PanelName> = { dream: 'dream', book: 'statement', keys: 'owned', passport: 'passport', shares: 'investor', plate: 'plate' }
 
@@ -103,7 +105,10 @@ export function TableLayout({ state, me, moving, open }: LayoutProps) {
   const plain = plainNews(told, me, unread)
   if (layout === 'landscape' && dealt) delete plain.dream // it lies in the lower row then, where there is no room for a slip, and its face says the same
   const beside: AsideNeeds = { crowded: crowded && lay === 'dice', dice: lay === 'dice', news, asked: Boolean((state.pause && !state.pause.on) || state.call || me.still), slip: Boolean(plain.dream ?? slips.dream.length) }
-  const openSeat = () => open('table') // of one player, once a place card opens by itself
+  const openSeat = (id?: string) => {
+    if (id) atSeat(id)
+    open('table')
+  }
 
   return (
     <Table

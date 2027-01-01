@@ -1,7 +1,7 @@
 import type { GameState, Player } from '../../net/protocol'
 import { useGame } from '../../net/store'
 import text from '../common/text.module.css'
-import { Part } from '../players/Sheet'
+import { Part } from '../table/Pages'
 
 /** What a good name may bring, on the sheet about it. */
 export function HonourRule({ state, me }: { state: GameState; me: Player }) {

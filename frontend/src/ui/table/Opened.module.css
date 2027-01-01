@@ -1,6 +1,15 @@
+/* A thing opened: its cover with the title, the tabs and the way out, and the paper in it. Where it lies is set by the page, edge by edge, so that it
+   fills its place however little there is in it. */
 .opened {
+  --cover: var(--dusk);
+  --spine: transparent;
+  --edge: 10px;
+
   position: fixed;
+  width: auto;
   max-width: none;
+  height: auto;
+  max-height: none;
   margin: 0;
   padding: 0;
   overflow: visible;
@@ -9,29 +18,70 @@
   pointer-events: auto;
 }
 
+.opened[data-look='book'] {
+  --spine: var(--mauve);
+}
+
+.opened[data-look='passport'] {
+  --cover: var(--maroon);
+  --spine: #5f3140;
+}
+
+.opened[data-look='folder'] {
+  --cover: var(--slip);
+  --spine: var(--rule);
+}
+
+.opened[data-look='plate'] {
+  --spine: var(--brass);
+}
+
 /* The board stays as it is beside what is open. */
 .opened::backdrop {
   background: transparent;
 }
 
-.sheet {
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
+.cover {
+  position: relative;
+  display: grid;
+  grid-template: 'title' auto 'tabs' auto 'paper' minmax(0, 1fr) 'foot' auto / minmax(0, 1fr);
   height: 100%;
-  max-height: inherit;
-  outline: 10px solid var(--dusk);
-  background: var(--ground);
+  background: var(--cover);
+}
+
+.header {
+  grid-area: title;
+  min-width: 0;
 }
 
 .title {
-  flex: none;
-  padding: 20px 28px 8px;
-  font-size: 24px;
+  font-size: 19px;
+  line-height: 26px;
+  overflow-wrap: anywhere;
 }
 
 .title:focus {
   outline: none;
+}
+
+.tabs {
+  display: flex;
+  grid-area: tabs;
+  min-width: 0;
+  min-height: 0;
+}
+
+.list {
+  display: contents;
+}
+
+.paper {
+  display: flex;
+  flex-direction: column;
+  grid-area: paper;
+  min-width: 0;
+  min-height: 0;
+  background: var(--ground);
 }
 
 .lost {
@@ -43,44 +93,519 @@
 }
 
 .body {
+  position: relative;
   flex: 1;
   min-height: 0;
-  padding: 6px 28px 20px;
-  overflow-y: auto;
+  overflow: hidden auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--faint) transparent;
 }
 
-.close {
-  flex: none;
-  align-self: flex-end;
-  margin: 8px 28px 20px;
+.page {
+  min-height: 100%;
 }
 
-.opened:not([data-form='laptop']) .sheet {
-  outline: 0;
+.opened[data-form='laptop'] .page {
+  height: 100%;
 }
 
-.opened[data-form='upright'] .title,
-.opened[data-form='side'] .title {
-  padding: 12px 16px 6px;
-  font-size: 21px;
+.page[hidden] {
+  display: none;
 }
 
-.opened[data-form='upright'] .body,
-.opened[data-form='side'] .body {
-  padding-inline: 16px;
+.foot {
+  grid-area: foot;
 }
 
-/* Across the foot, where a thumb is. */
-.opened[data-form='upright'] .close {
-  align-self: stretch;
+.close.close {
+  border: 2px solid var(--plaster);
+  background: var(--dusk);
+  color: var(--plaster);
+  font-weight: 700;
+}
+
+.close.close:hover {
+  background: var(--plum);
+}
+
+/* What stands among the tabs comes after the first of them, as in the drawing of the bank book. */
+.tab {
+  position: relative;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: flex-end;
+  order: 2;
+  gap: 8px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 10px 0 12px;
+  border: 0;
+  background: var(--plaster);
+  color: var(--dusk);
+  font-weight: 600;
+  line-height: 20px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.list > .tab:first-child {
+  order: 0;
+}
+
+.tabs > .tab {
+  order: 1;
+}
+
+.tab:hover {
+  background: var(--slip);
+}
+
+.tab:is([aria-selected='true'], [aria-current]) {
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* A laptop: the cover shows all round the pages, and its spine above and below them. */
+.opened[data-form='laptop'] .cover {
+  box-shadow: 0 0 0 var(--edge) var(--cover);
+}
+
+.opened[data-tabs='right'] .cover::before,
+.opened[data-tabs='right'] .cover::after {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: calc(50% - 6px);
+  width: 12px;
+  height: var(--edge);
+  background: var(--spine);
+}
+
+.opened[data-tabs='right'] .cover::after {
+  top: 100%;
+  bottom: auto;
+}
+
+/* With room at the right, the tabs and the way out lie there on the table, and the title is only read out. */
+.opened[data-tabs='right'] .title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.opened[data-tabs='right'] .tabs {
+  position: absolute;
+  grid-area: auto; /* or that would be what it is placed in */
+  top: clamp(0px, calc(var(--high) - 66px - (var(--tabs) + 1) * 46px), 36px);
+  bottom: 66px;
+  left: calc(100% + var(--edge));
+  flex-direction: column;
+  gap: clamp(2px, calc((var(--high) - 102px) / (var(--tabs) + 1) - 44px), 10px);
+  width: 154px;
+}
+
+.opened[data-tabs='right'] .tab {
+  flex: 0 1 52px;
+  width: 100%;
+}
+
+/* Joined to the page it opens. */
+.opened[data-tabs='right'] .tab[aria-selected='true'] {
+  width: calc(100% + var(--edge));
+  margin-left: calc(-1 * var(--edge));
+  padding-left: calc(12px + var(--edge));
+}
+
+.opened[data-tabs='right'] .foot {
+  position: absolute;
+  grid-area: auto;
+  bottom: calc(-1 * var(--edge));
+  left: calc(100% + 22px);
+}
+
+.opened[data-tabs='right'] .close {
+  width: 136px;
+  min-height: 64px;
+  padding: 8px;
+  line-height: 20px;
+}
+
+/* The folder has its name on a tab of its own. */
+.opened[data-tabs='right'][data-look='folder'] .title {
+  top: -36px;
+  left: calc(50% + 40px);
+  width: 150px;
+  height: 28px;
+  background: var(--slip);
+  clip-path: none;
+  color: var(--ink);
+  font: 600 16px/28px var(--albert);
+  text-align: center;
+}
+
+/* The flag's sheet is bound in nothing, and has the white roofline of a card. */
+.opened[data-look='flag'] {
+  --edge: 0px;
+}
+
+.opened[data-tabs='right'][data-look='flag'] .cover::before {
+  right: 0;
+  left: -28px;
+  width: auto;
+  height: var(--roofline);
+  background: var(--plaster);
+}
+
+.opened[data-tabs='right'][data-look='flag'] :is(.tabs, .foot) {
+  margin: 0 0 -9px 10px;
+}
+
+.opened[data-tabs='right'][data-look='plate'] .cover {
+  box-shadow: 0 0 0 var(--edge) var(--brass);
+}
+
+/* A narrow laptop: title and tabs along the top of the cover, and the way out at the foot of the pages. */
+.opened[data-form='laptop'][data-tabs='top'] .cover {
+  grid-template: 'title tabs' minmax(54px, auto) 'paper paper' minmax(0, 1fr) 'foot foot' auto / minmax(min-content, 1fr) auto;
+}
+
+.opened[data-form='laptop'][data-tabs='top'] .header {
+  align-self: center;
+  padding: 4px 16px 6px 32px;
+}
+
+.opened[data-form='laptop'][data-tabs='top'] .tabs {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px 8px;
+  padding: 6px 0;
+}
+
+.opened[data-form='laptop'][data-tabs='top'] .tab {
+  min-height: 48px;
+}
+
+.opened[data-form='laptop'][data-tabs='top'] .tab[aria-selected='true'] {
+  box-shadow: 0 6px var(--paper);
+}
+
+.opened[data-form='laptop'][data-tabs='top'] .foot {
+  --focus: var(--plum);
+
+  padding: 9px 32px 10px;
+  border-top: 1px solid var(--rule);
+  background: var(--paper);
+}
+
+.opened[data-tabs='top'] .close.close {
+  width: 100%;
   min-height: 52px;
-  margin: 8px 16px calc(14px + var(--safe-bottom));
+  border-color: var(--dusk);
+  font-size: 17px;
+}
+
+/* So low that the pages want the foot: without tabs the way out goes up beside the title. */
+@media (max-height: 640px) {
+  .opened[data-form='laptop'][data-tabs='top'] .cover:not(:has([role='tablist'])) {
+    grid-template: 'title tabs foot' minmax(54px, auto) 'paper paper paper' minmax(0, 1fr) / minmax(min-content, 1fr) auto auto;
+  }
+
+  .opened[data-form='laptop'][data-tabs='top'] .cover:not(:has([role='tablist'])) .foot {
+    --focus: var(--lamplight);
+
+    padding: 3px 0 3px 8px;
+    border: 0;
+    background: none;
+  }
+
+  .opened[data-form='laptop'][data-tabs='top'] .cover:not(:has([role='tablist'])) .close {
+    min-height: 48px;
+    border-color: var(--plaster);
+    font-size: 16px;
+  }
+}
+
+/* A phone held upright: a band with the title, a row of tabs, and the way out across the foot, where a thumb is. */
+.opened[data-form='upright'] .cover {
+  border-top: 5px solid var(--spine);
+}
+
+.opened[data-top] .cover {
+  padding-top: var(--safe-top);
+}
+
+.opened[data-form='upright'] .header {
+  padding: 7px 16px 8px;
+}
+
+.opened[data-form='upright'] .tabs {
+  gap: 4px;
+  padding: 0 8px;
+}
+
+.opened:not([data-form='laptop']) .tab {
+  flex: 1 1 auto;
+  justify-content: center;
+  order: 0;
+  min-height: 48px;
+  background: var(--plum);
+  color: var(--plaster);
+}
+
+.opened:not([data-form='laptop']) .tab:hover {
+  background: var(--mauve);
+  color: var(--ink-strip);
+}
+
+.opened:not([data-form='laptop']) .tab:is([aria-selected='true'], [aria-current]) {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.opened[data-form='upright'] .tab {
+  padding: 4px;
+  line-height: 18px;
+  text-align: center;
+}
+
+.opened[data-form='upright'] .foot {
+  --focus: var(--plum);
+
+  padding: 8px 16px calc(16px + var(--safe-bottom));
+  background: var(--band);
+}
+
+/* The cover of a folder is too pale for the title and its tabs, so they stand on what is in it. */
+.opened[data-look='folder']:not([data-form='laptop']) {
+  --cover: var(--dusk);
+  --spine: var(--slip);
+}
+
+.opened[data-look='folder'][data-tabs='top'][data-form='laptop'] .title {
+  color: var(--ink);
+}
+
+/* On its side the cover is a column at the left with all of that in it, and the paper is as wide as it can be. */
+.opened[data-form='side'] .cover {
+  grid-template: 'title paper' auto 'tabs paper' minmax(0, 1fr) 'foot paper' auto / 140px minmax(0, 1fr);
+  border-top: 6px solid var(--cover);
+  border-left: calc(10px + var(--safe-left)) solid var(--spine);
+}
+
+.opened[data-form='side'] .header {
+  padding: 2px 6px 8px 14px;
+}
+
+.opened[data-form='side'] .title {
+  font-size: 16px;
+  line-height: 22px;
+}
+
+.note {
+  font-weight: 500;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+
+.opened[data-form='side'] .tabs {
+  flex-direction: column;
+  gap: 4px;
+}
+
+.opened[data-form='side'] .tab {
+  flex: 0 1 48px;
+  justify-content: flex-end;
+  min-height: 44px;
+  padding-left: 14px;
+}
+
+.opened[data-form='side'] .foot {
+  padding: 4px 10px calc(10px + var(--safe-bottom));
 }
 
 .opened[data-form='side'] .close {
+  width: 100%;
+  min-height: 46px;
+  padding: 4px 8px;
+  line-height: 18px;
+  text-wrap: balance;
+}
+
+.opened[data-form='side'] .body {
+  padding-right: var(--safe-right);
+}
+
+/* With the way out below it, nothing in the paper comes near the edge of a phone. */
+.opened[data-form='upright'] .paper {
+  --safe-bottom: 0px;
+}
+
+.opened:is([data-look='flag'], [data-look='plate'], [data-look='post']) .paper {
+  --swatch-edge: var(--ink); /* a pale piece on paper */
+}
+
+/* A sheet of paper, with its title on it. */
+.opened[data-look='paper'] .body {
+  padding: 6px 28px 20px;
+}
+
+.opened[data-look='paper'][data-form='laptop'] .cover {
+  grid-template: 'title' auto 'paper' minmax(0, 1fr) 'foot' auto / minmax(0, 1fr);
+  background: var(--paper);
+  box-shadow: 0 0 0 var(--edge) var(--dusk);
+}
+
+.opened[data-look='paper'][data-form='laptop'] .cover::before,
+.opened[data-look='paper'][data-form='laptop'] .cover::after {
+  display: none;
+}
+
+.opened[data-look='paper'][data-form='laptop'] .header {
+  padding: 20px 28px 8px;
+}
+
+.opened[data-look='paper'][data-form='laptop'] .title {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  font-size: 24px;
+  line-height: 30px;
+}
+
+.opened[data-look='paper'][data-form='laptop'] .foot {
+  position: static;
+  grid-area: foot;
+  justify-self: end;
+  padding: 8px 28px 20px;
+  border: 0;
+}
+
+.opened[data-look='paper'][data-form='laptop'] .close.close {
+  width: auto;
+  min-height: 46px;
+  padding: 8px 20px;
+  border-color: var(--dusk);
+  font-size: 16px;
+}
+
+.opened[data-look='paper']:not([data-form='laptop']) .body {
+  padding: 14px calc(16px + var(--safe-right)) 16px 16px;
+}
+
+/* Beside these stands a thing that has a place of its own. */
+.opened:is([data-look='place'], [data-look='everybody']) .tabs {
+  display: contents;
+}
+
+/* One place card: as high as what is in it, with its way out in the corner. */
+.opened[data-look='place'] {
+  bottom: auto !important; /* it has a foot to keep clear of, and no more */
+}
+
+.opened[data-look='place'] .cover {
+  display: block;
+  height: auto;
+  box-shadow: none;
+}
+
+.opened[data-look='place'] :is(.cover::before, .cover::after) {
+  display: none;
+}
+
+.opened[data-look='place'] .paper {
+  max-height: var(--high);
+}
+
+.opened[data-look='place'] .foot {
+  position: absolute;
+  grid-area: auto;
+  z-index: 2; /* over the line that stays at the top */
+  inset: 12px 12px auto auto;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.opened[data-look='place'] .close.close {
+  --focus: var(--lamplight);
+
+  width: auto;
   min-height: 44px;
-  margin: 4px 16px calc(8px + var(--safe-bottom));
+  padding: 4px 10px;
+  border: 0;
+  font-size: 16px;
+}
+
+.opened[data-look='place'] .close::before {
+  content: '\d7' / '';
+  font: 400 26px/1 var(--albert);
+}
+
+/* Everybody: their cards on the table itself. */
+.opened[data-look='everybody'] .paper {
+  background: none;
+}
+
+.opened[data-look='everybody'] .cover {
+  background: var(--table);
+}
+
+.opened[data-look='everybody'] .title {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+}
+
+.opened[data-look='everybody'] .header {
+  padding: 16px 16px 10px;
+}
+
+.opened[data-look='everybody'][data-form='side'] .header {
+  padding: 8px 4px 4px 14px;
+}
+
+.opened[data-look='everybody'] .body {
+  padding: 2px 8px 10px;
+  scrollbar-color: var(--mauve) transparent;
+}
+
+.opened[data-look='everybody'][data-form='side'] .body {
+  padding: 8px calc(8px + var(--safe-right)) 8px 0;
+}
+
+.opened[data-look='everybody'] .foot {
+  --focus: var(--lamplight);
+
+  position: static;
+  grid-area: foot;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 6px 8px calc(12px + var(--safe-bottom));
+  border: 0;
+  background: none;
+}
+
+.opened[data-look='everybody'] .close.close {
+  grid-column: 2;
+  width: 100%;
+  min-height: 52px;
+  border-color: var(--plaster);
+}
+
+.opened[data-look='everybody'][data-form='side'] .foot {
+  grid-template-columns: minmax(0, 1fr);
+  padding-inline: 10px;
+}
+
+.opened[data-look='everybody'][data-form='side'] .close.close {
+  grid-column: 1;
+  min-height: 46px;
 }

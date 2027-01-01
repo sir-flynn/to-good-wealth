@@ -8,7 +8,7 @@ import { Fit } from './Fit'
 import { HeadlineProgress } from './HeadlineProgress'
 import styles from './Headlines.module.css'
 import { Month } from './Month'
-import { Band } from './Page'
+import { Band } from '../table/Pages'
 import { useGoToPage } from './pages'
 import { Runway } from './Runway'
 

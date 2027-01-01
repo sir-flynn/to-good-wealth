@@ -2,7 +2,6 @@ import { type ReactNode, useEffect } from 'react'
 import { flushSync } from 'react-dom'
 import { choosingExample, tooFewExample } from '../../../src/net/choosing.example'
 import type { Choosing, GameState, Mine, Opened, Player, Result, Score } from '../../../src/net/protocol'
-import { IconButton } from '../../../src/ui/common/IconButton'
 import { EncoreBar } from '../../../src/ui/closing/EncoreBar'
 import { landmarks, quarters } from '../../../src/ui/logic/testEmpire'
 import { score } from '../../../src/ui/logic/testState'
@@ -13,13 +12,6 @@ import type { Drawn } from '../moment'
 import { goodLife } from '../people'
 
 const nothing = () => {}
-/** A stand-in for the tools at the top right, as the settings bring the world with them. */
-const corner = (wide: boolean) => (
-  <>
-    {wide && <><IconButton icon="kind:tax" label="Everything so far" onClick={nothing} /><IconButton icon="help" label="How to play" onClick={nothing} /><IconButton icon="play" label="Mute all sound" onClick={nothing} /></>}
-    <IconButton icon="players" label="Settings" onClick={nothing} />
-  </>
-)
 
 const begun = goodLife()
 const estate = { ...begun.dreams[0], location: 'The Cotswolds, England', blurb: 'Honey stone stables, a proper arena and a horse who has opinions about the time you call breakfast.' }
@@ -71,12 +63,12 @@ function Pressing({ children, these }: { children: ReactNode; these: (string | R
 }
 
 const results = (name: string, state: GameState, { chose, these = [] }: { chose?: Choosing; these?: (string | RegExp)[] } = {}): Drawn =>
-  ({ name: `end ${name}`, state, mine: { chose } as Mine, show: () => <Pressing these={these}><Results state={state} myId="me" open={nothing} corner={corner} /></Pressing> })
+  ({ name: `end ${name}`, state, mine: { chose } as Mine, show: () => <Pressing these={these}><Results state={state} myId="me" open={nothing} /></Pressing> })
 
 const whole = over({ loose: [{ kind: 'suit', playerId: 'clem', text: 'Clementine against Rafe, over the noise of the vending machines. The judge had used one, and found for Clementine: £240,000.' }, SECRET], epilogues: [...RESULT.epilogues, { playerId: 'gone', name: 'Wilhelmina', lines: ['Left the table in round 31, and is said to be very happy in Wales.'], left: true }], watching: ['me', 'rafe'] })
 const PAGES = ['day', 'suit', 'count', 'quarters', 'secret', 'left', 'sixth', 'fifth', 'fourth', 'third', 'second', 'first']
 const page = (kind: string, state = whole, name = kind): Drawn =>
-  ({ name: `end page ${name}`, state, show: () => <Pressing these={Array(PAGES.indexOf(kind)).fill('Next')}><Finale state={state} myId="me" onDone={nothing} corner={corner} /></Pressing> })
+  ({ name: `end page ${name}`, state, show: () => <Pressing these={Array(PAGES.indexOf(kind)).fill('Next')}><Finale state={state} myId="me" onDone={nothing} /></Pressing> })
 
 const two = (patch: Partial<Result> = {}, more: Partial<GameState> = {}) => over({ scores: SCORES.slice(0, 2), places: RESULT.places!.slice(0, 2), epilogues: RESULT.epilogues.slice(0, 2), ...patch }, { players: begun.players.slice(0, 2), scores: SCORES.slice(0, 2), ...more })
 const level = over({ decided: 'shared', winnerIds: ['me', 'rafe'], places: RESULT.places!.map((place, i) => ({ ...place, place: [1, 1, 3, 3, 5, 6][i] })) })

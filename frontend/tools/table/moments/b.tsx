@@ -3,10 +3,8 @@ import type { GameState, Holding, Insurance, Loan, Mine, Pension, Player, Rates 
 import { holding } from '../../../src/ui/logic/testState'
 import type { Call } from '../../../src/ui/logic/call'
 import { CallContext } from '../../../src/ui/turn/CallContext'
-import { OpenedPanel } from '../../../src/ui/OpenedPanel'
 import type { PageName } from '../../../src/ui/money/pages'
 import { Statement } from '../../../src/ui/money/Statement'
-import { OnTable } from '../../../src/ui/table/onTable'
 import { HoldingSheet } from '../../../src/ui/works/HoldingSheet'
 import type { Drawn } from '../moment'
 import { evening, goodLife } from '../people'
@@ -15,9 +13,8 @@ import { Whole } from '../Whole'
 const nothing = () => {}
 const mine = (state: GameState) => state.players.find(({ id }) => id === 'me')!
 
-/** The book open at a page, as the table will have it or, on its own, as the old frame does. */
-const book = (state: GameState, at?: PageName) => () => <OnTable value><Whole state={state} opened={<Statement state={state} me={mine(state)} at={at} onClose={nothing} />} /></OnTable>
-const alone = (state: GameState) => () => <OpenedPanel name="statement" state={state} me={mine(state)} onClose={nothing} />
+/** The book open at a page. */
+const book = (state: GameState, at?: PageName) => () => <Whole state={state} opened={<Statement state={state} me={mine(state)} at={at} onClose={nothing} />} />
 
 const crumpet = holding({ id: 's', kind: 'shares', class: 'CRMP', name: 'Crumpet Logic', price: 12, mortgage: 0, cashflow: 0, qty: 230 })
 const stall = holding({ id: 'stall', kind: 'business', class: 'food truck', name: 'Market stall', price: 4000, worth: 4000, mortgage: 0, cashflow: 230 })
@@ -88,7 +85,7 @@ function Called({ state }: { state: GameState }) {
 }
 
 const card = (state: GameState, thing: Holding) => () => (
-  <OnTable value><Whole state={state} opened={<><Statement state={state} me={mine(state)} at="What you own" onClose={nothing} /><HoldingSheet holding={thing} state={state} me={mine(state)} busy={false} onClose={nothing} onImprove={nothing} onSell={nothing} /></>} /></OnTable>
+  <Whole state={state} opened={<><Statement state={state} me={mine(state)} at="What you own" onClose={nothing} /><HoldingSheet holding={thing} state={state} me={mine(state)} busy={false} onClose={nothing} onImprove={nothing} onSell={nothing} /></>} />
 )
 
 /** The bank book: as it is drawn, with everything in it, and with nothing at all. */
@@ -107,7 +104,6 @@ export const moments: Drawn[] = [
   { name: 'b cover', state: most, show: book(most, 'Cover') },
   { name: 'b cash', state: most, show: book(most, 'Cash') },
   { name: 'b partner', state: most, show: book(most, 'Partner') },
-  { name: 'b counting on you', state: most, show: book(most, 'Counting on you') },
   { name: 'b good life', state: out, show: book(out) },
   { name: 'b good life owned', state: out, show: book(out, 'What you own') },
   { name: 'b good life most', state: outMost, mine: secrets, show: book(outMost) },
@@ -116,6 +112,4 @@ export const moments: Drawn[] = [
   { name: 'b good life nothing', state: outBare, show: book(outBare) },
   { name: 'b do it up', state: out, show: card(out, shop) },
   { name: 'b called away', state: able, show: () => <Called state={able} /> },
-  { name: 'b old frame', state: able, show: alone(able) },
-  { name: 'b old frame good life', state: outMost, show: alone(outMost) },
 ]

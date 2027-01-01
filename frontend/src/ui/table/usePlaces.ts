@@ -33,6 +33,12 @@ export const fromTop = ([left, top, right, bottom]: Box): CSSProperties => ({ le
 /** What stands at the foot of its place, as high as what is in it and no higher than the place. */
 export const fromFoot = ([left, top, right, bottom]: Box, height: number): CSSProperties => ({ left: px(left), bottom: px(height - bottom), width: px(right - left), maxHeight: px(bottom - top) })
 
+/** For what is opened over the whole window: an edge at the end of its room is the window's own, and any other keeps clear of the safe edges too. */
+export function overWindow([left, top, right, bottom]: Box, { width, height }: Size): CSSProperties {
+  const from = (side: string, gap: number) => (gap <= 0 ? 0 : `calc(${px(gap)} + var(--safe-${side}))`)
+  return { left: from('left', left), top: from('top', top), right: from('right', width - right), bottom: from('bottom', height - bottom) }
+}
+
 /** The place of something, or nothing where it has none just now. */
 export function usePlace(name: PlaceName, from: 'top' | 'foot' = 'top'): CSSProperties | null {
   const { places, height } = usePlaces()

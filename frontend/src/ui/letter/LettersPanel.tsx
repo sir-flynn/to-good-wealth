@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import type { GameState, Letters, Player } from '../../net/protocol'
 import { useGame } from '../../net/store'
-import { Tabs } from '../common/Tabs'
 import text from '../common/text.module.css'
 import { useAt } from '../players/at'
 import { Log } from '../players/Log'
-import { Sheet } from '../players/Sheet'
+import { Opened } from '../table/Opened'
+import { Page, Pages } from '../table/Pages'
 import { LetterList } from './LetterList'
 import styles from './LettersPanel.module.css'
 
@@ -31,19 +31,19 @@ export function LettersPanel({ state, me, onClose }: { state: GameState; me: Pla
     return () => clearInterval(again)
   }, [send, online, waiting])
   return (
-    <Sheet title="Your post" look="post" onClose={onClose}>
-      <Tabs
-        label="Parts of the post"
-        start={(asked ?? (changes > 0 ? 'letters' : 'log')) === 'log' ? LOG : LETTERS}
-        tabs={[{ name: LOG, content: <div className={styles.log}><Log state={state} /></div> }, { name: LETTERS, content: <AllLetters letters={letters} me={me} /> }]}
-      />
-    </Sheet>
+    <Opened
+      title="Your post" look="post" onClose={onClose}
+      tabs={{
+        label: 'Parts of the post', start: (asked ?? (changes > 0 ? 'letters' : 'log')) === 'log' ? LOG : LETTERS,
+        list: [{ name: LOG, content: <Pages><Page><div className={styles.log}><Log state={state} /></div></Page></Pages> }, { name: LETTERS, content: <AllLetters letters={letters} me={me} /> }],
+      }}
+    />
   )
 }
 
 export function AllLetters({ letters, me }: { letters: Letters | null; me: Player }) {
-  if (!letters) return <p className={styles.none} role="status">Looking in the drawer.</p>
-  if (letters.letters.length === 0) return <p className={styles.none}>The Ministry has not written to you yet.</p>
+  if (!letters) return <Pages><Page><p role="status">Looking in the drawer.</p></Page></Pages>
+  if (letters.letters.length === 0) return <Pages><Page><p>The Ministry has not written to you yet.</p></Page></Pages>
   return (
     <LetterList letters={letters.letters} me={me}>
       <div><p className={text.quiet}>Only you can open this list. The newest comes first.</p>

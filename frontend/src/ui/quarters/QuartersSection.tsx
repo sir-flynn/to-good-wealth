@@ -1,6 +1,6 @@
 import type { GameState, Player } from '../../net/protocol'
 import text from '../common/text.module.css'
-import { Part } from '../players/Sheet'
+import { Part } from '../table/Pages'
 import { QuarterList } from './QuarterList'
 
 /** Who runs which quarter today, and that it counts for nothing until the end. */

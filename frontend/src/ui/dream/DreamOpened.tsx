@@ -15,7 +15,7 @@ import { dreamTerms } from '../logic/dreamTerms'
 import { cashProgress, dreamOf, stampProgress, towardsDream } from '../logic/progress'
 import { plural } from '../logic/words'
 import { DreamWay } from '../money/DreamWay'
-import { Cover } from '../passport/Cover'
+import { Opened } from '../table/Opened'
 import { usePlaces } from '../table/usePlaces'
 import { Done, ToCome } from './Deeds'
 import styles from './DreamOpened.module.css'
@@ -26,9 +26,9 @@ interface Props { state: GameState; me: Player; onClose: () => void }
 export function DreamOpened({ state, me, onClose }: Props) {
   const dream = dreamOf(state, me)
   return (
-    <Cover title="Your dream" closes="Close" as="picture" onClose={onClose}>
+    <Opened title="Your dream" look="picture" onClose={onClose}>
       {dream ? <Picture state={state} me={me} dream={dream} onClose={onClose} /> : <p className={styles.without}>You have not chosen a dream.</p>}
-    </Cover>
+    </Opened>
   )
 }
 

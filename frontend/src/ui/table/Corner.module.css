@@ -72,12 +72,6 @@
   background: var(--press);
 }
 
-.list {
-  display: grid;
-  gap: 10px;
-  max-width: 420px;
-}
-
 .brand {
   position: absolute;
   top: 11px;

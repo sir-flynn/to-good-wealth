@@ -1,14 +1,14 @@
 import { useState } from 'react'
-import type { GameState, Mine, Player } from '../../src/net/protocol'
-import { useGame } from '../../src/net/store'
-import { useBoard } from '../../src/scene/store'
-import { useGuide } from '../../src/scene/town/guide'
-import { setTips } from '../../src/ui/guide/tips'
-import { Hud } from '../../src/ui/Hud'
-import { card, stamps } from '../../src/ui/logic/testState'
-import { casino, suit } from '../../src/ui/logic/testLife'
-import type { Drawn } from '../table/moment'
-import { cafe, evening, goodLife } from '../table/people'
+import type { GameState, Mine, Player } from '../../../src/net/protocol'
+import { useGame } from '../../../src/net/store'
+import { useBoard } from '../../../src/scene/store'
+import { useGuide } from '../../../src/scene/town/guide'
+import { setTips } from '../../../src/ui/guide/tips'
+import { Hud } from '../../../src/ui/Hud'
+import { card, stamps } from '../../../src/ui/logic/testState'
+import { casino, suit } from '../../../src/ui/logic/testLife'
+import type { Drawn } from '../moment'
+import { cafe, evening, goodLife } from '../people'
 
 /** What the page knows besides the state, for one look. */
 interface Scene { wide?: boolean; town?: string | null; status?: 'open' | 'reconnecting' }
@@ -16,7 +16,6 @@ interface Scene { wide?: boolean; town?: string | null; status?: 'open' | 'recon
 /** The whole game as it is drawn over the board, asked for as a player asks for it. */
 function InGame({ wide = false, town = null, status = 'open' }: Scene) {
   useState(() => {
-    localStorage.setItem('tgw-frame', 'table')
     setTips(true)
     useGame.setState({ status, letters: null })
     useBoard.setState({ wide, looking: false, picture: 'drawn' })
@@ -46,7 +45,7 @@ const hidden = { things: ['A loft'], tax: 4000, interest: 200, penalty: 800, tot
 const world = { id: 'cards' as const, title: 'Nobody can pay', body: 'Nobody can pay for anything. The tills are shut.', phase: 'on' as const, left: 2, dreamOff: 0, lines: [] }
 const row = { id: 'row-1', story: 'permits' as const, here: 'Quorrow', other: 'Perrimund', phase: 'papers' as const, title: 'Quiet locks', body: '', left: 2, lines: [] }
 
-/** The frame, with the game's own parts of today in it. */
+/** The whole game as it lies over the board. */
 export const moments: Drawn[] = [
   moment('turn', goodLife({ cashMoves: [{ change: -30_000, why: 'Student loan repaid' }] })),
   moment('turn in The Grind', evening({ cashMoves: [{ change: 2457, why: 'Payday' }] })),

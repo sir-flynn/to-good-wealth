@@ -19,7 +19,7 @@ export function PlayerRow({ them, state, me, open, onToggle, children }: Props) 
   const score = scoreOf(state, them.id)
   const inside = them.ring === 'inner'
   const busy = busyWords(them, state, me)
-  const playing = them.id === state.turnId
+  const playing = state.phase !== 'over' && them.id === state.turnId
   return (
     <li className={`${styles.row} ${playing ? (me ? styles.yours : styles.playing) : ''}`} style={{ '--own': them.colour } as CSSProperties}>
       <button type="button" className={styles.head} aria-expanded={open} onClick={() => { audio.play('ui-click'); onToggle() }}>
@@ -51,6 +51,7 @@ function Facts({ them, state, me }: { them: PublicPlayer; state: GameState; me: 
     ['Still to go', toGo],
     ['What they run pays', them.ring === 'outer' && pays !== undefined ? `${money(pays)} a payday` : null],
     ['Reputation', nameWords(them)],
+    ['For now', them.famous],
     ['Runs', runsWords(state, them)],
   ]
   return (

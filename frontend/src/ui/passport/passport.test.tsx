@@ -3,7 +3,6 @@ import { describe, expect, it, vi } from 'vitest'
 import type { GameState, Player, Residency, Stamp } from '../../net/protocol'
 import { dream, player, stamps, state } from '../logic/testState'
 import { placesFor } from '../table/places'
-import { OnTable } from '../table/onTable'
 import { PlacesContext } from '../table/usePlaces'
 import { Passport } from './Passport'
 import { markOf } from './Mark'
@@ -14,7 +13,7 @@ vi.hoisted(() => {
 
 const SIZES = [[1366, 768], [1366, 650], [1024, 768], [390, 844], [390, 664], [844, 390], [667, 375]] as const
 const draw = (me: Player, patch: Partial<GameState> = {}, [width, height]: readonly [number, number] = SIZES[0]) =>
-  renderToStaticMarkup(<OnTable value><PlacesContext value={{ width, height, places: placesFor(width, height) }}><Passport state={state([me], { phase: 'roll', ...patch })} me={me} onClose={() => {}} /></PlacesContext></OnTable>).replaceAll('&#x27;', "'")
+  renderToStaticMarkup(<PlacesContext value={{ width, height, places: placesFor(width, height) }}><Passport state={state([me], { phase: 'roll', ...patch })} me={me} onClose={() => {}} /></PlacesContext>).replaceAll('&#x27;', "'")
 const words = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').replace(/ ([,.:])/g, '$1').trim()
 const button = (html: string, label: string) => [...html.matchAll(/<button([^>]*)>(.*?)<\/button>/g)].find(([, , inside]) => inside === label)?.[1]
 const count = (html: string, part: string) => html.split(part).length - 1

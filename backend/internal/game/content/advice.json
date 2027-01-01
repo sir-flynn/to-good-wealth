@@ -57,21 +57,21 @@
       "id": "cash", "title": "Nobody need know",
       "body": "A cousin of your accountant stands beside a running tap. A good part of what you made this year came in cash, he says, and nobody has written it down. If nobody does, nobody will ask about {saves} of tax. He says this to the tap.",
       "answers": ["Say nothing about it", "Write it down"],
-      "yes": "The money is really there, and so is a gap where it ought to be written. This is tax evasion, and it is a crime. You can tell the Ministry at any time from your balance sheet, and it costs far less before anybody asks.",
+      "yes": "The money is really there, and so is a gap where it ought to be written. This is tax evasion, and it is a crime. You can tell the Ministry at any time from your bank book, and it costs far less before anybody asks.",
       "no": "You write it down, and turn off the tap. The cousin looks at you as if you had returned a trolley."
     },
     {
       "id": "books", "concealed": true, "title": "Two sets of books",
       "body": "The new bookkeeper would like to know which set of books the Ministry should see. One is true. The other comes to {saves} less tax, and has the nicer cover.",
       "answers": ["The one with the nicer cover", "There is only one set"],
-      "yes": "The nicer cover goes in the post, and the other goes in a cupboard. This is tax evasion, and it is a crime. Hiding it as well makes it dearer. You can tell the Ministry at any time from your balance sheet, and it costs far less before anybody asks.",
+      "yes": "The nicer cover goes in the post, and the other goes in a cupboard. This is tax evasion, and it is a crime. Hiding it as well makes it dearer. You can tell the Ministry at any time from your bank book, and it costs far less before anybody asks.",
       "no": "The bookkeeper puts the nicer one in the shredder, which jams. By the end of the week you have a new bookkeeper."
     },
     {
       "id": "account", "concealed": true, "title": "An account that nobody mentions",
       "body": "A statement has come to you by mistake, or so the bank says. You have an account in another country that has done rather well, and nobody has ever declared it. There would be {saves} of tax to pay. Nobody has asked.",
       "answers": ["Put it in a drawer", "Declare it"],
-      "yes": "It goes in the drawer, face down. This is tax evasion, and it is a crime. Hiding it as well makes it dearer. You can tell the Ministry at any time from your balance sheet, and it costs far less before anybody asks.",
+      "yes": "It goes in the drawer, face down. This is tax evasion, and it is a crime. Hiding it as well makes it dearer. You can tell the Ministry at any time from your bank book, and it costs far less before anybody asks.",
       "no": "You declare it. The Ministry thanks you for the statement, and says that it had been wondering whose that was."
     }
   ],

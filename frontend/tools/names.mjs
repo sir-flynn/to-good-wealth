@@ -15,7 +15,8 @@ export const NAMES = {
   watchAgain: 'Watch again',
   help: 'How to play',
   ofTheHelp: /^(Go and|See the)/,
-  settings: 'Settings',
+  settings: /^Settings$/,
+  corner: /^Settings, sound and help/, // the one button for all of that on a small window
   lowPicture: /^Low/,
   motion: 'Motion',
   realWorld: 'The real world',
@@ -26,13 +27,12 @@ export const NAMES = {
   move: /move$/,
   yourMove: 'Your move',
   roll: /^Roll/,
-  showMove: 'Show the move',
+  showMove: /^Show the (card|pause)$/,
   carryOn: 'Carry on',
   carryOnAlone: /^Carry on$/,
 
   // B: the bank book
-  money: /Money and loans/,
-  moneyOrCash: /Money and loans|^£/,
+  money: /^Bank book/,
   growOrDoUp: /^(Grow it|Do it up)/,
   whatYouOwn: 'What you own', // on the table a phone has this tab to press before anything owned or owed can be
 
@@ -42,12 +42,12 @@ export const NAMES = {
   dreamOnceMore: 'See your dream once more',
 
   // D: shares
-  shares: /Stock market/,
+  shares: /^Shares/,
   cashLeft: 'What is Cash left?',
   buyTwo: /^Buy 2 /,
 
   // E: people, the race and the plate
-  everything: 'Everything so far',
+  everything: 'What has happened',
   visitTown: /^Visit (?!your)/,
   finishEarly: 'Finish early',
 
@@ -92,15 +92,3 @@ export const NAMES = {
   // Of everybody
   close: 'Close',
 }
-
-/** The same in the new frame, for the tools that are asked to play in it: SMOKE_FRAME=table. */
-export const ON_TABLE = process.env.SMOKE_FRAME === 'table'
-if (ON_TABLE) Object.assign(NAMES, {
-  money: /^Bank book/,
-  moneyOrCash: /^Bank book/,
-  shares: /^Shares/,
-  corner: /^Settings, sound and help/,
-  settings: /^Settings$/,
-  showMove: /^Show the (card|pause)$/,
-  everything: 'What has happened',
-})

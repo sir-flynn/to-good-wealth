@@ -1,6 +1,0 @@
-/* What is inside goes by the width of the sheet, not of the window. */
-.statement {
-  display: flex;
-  flex-direction: column;
-  container-type: inline-size;
-}

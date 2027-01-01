@@ -1,39 +1,10 @@
 .spread {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   height: 100%;
 }
 
-.page {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  min-width: 0;
-  padding: 28px 40px 0;
-  overflow: hidden auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--faint) transparent;
-}
-
-.page[hidden] {
-  display: none;
-}
-
-/* The last thing on a page keeps clear of its edge, which padding at the end of what scrolls does not do for a band. */
-.page::after {
-  content: '';
-  flex: none;
-  height: 10px;
-}
-
-.page:has(> .band)::after {
-  display: none;
-}
-
-.page + .page {
-  border-left: 2px solid var(--line);
+:global(dialog:not([data-form='laptop'])) .spread {
+  display: grid;
+  height: auto;
 }
 
 .empty {
@@ -42,114 +13,13 @@
   color: var(--slip);
 }
 
-.part {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  gap: 8px;
-  scroll-margin-top: 16px;
-}
-
-.part:focus:not(:focus-visible) {
-  outline: none;
-}
-
-.heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0 12px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--line);
-}
-
-.heading h3 {
-  flex: 1 1 auto;
-  font-size: 18px;
-  line-height: 24px;
-}
-
-.aside {
-  color: var(--quiet);
-  font-size: 15px;
-  font-weight: 500;
-  line-height: 22px;
-}
-
-/* In view however much there is above it, as far as the height allows. */
-.band {
-  position: relative;
-  flex: none;
-  margin: auto -40px 0;
-  padding: 20px 40px 18px;
-  background: #f0e4d3;
-}
-
-@media (min-height: 700px) {
-  :global([data-form='laptop']) .page:has(> .band) {
-    scroll-padding-bottom: 200px; /* or the keyboard would go to what the band hides */
-  }
-
-  :global([data-form='laptop']) .band {
-    position: sticky;
-    z-index: 1;
-    bottom: 0;
-  }
-}
-
-:global([data-form='laptop'][data-tabs='top']) .page {
-  gap: 12px;
-  padding: 14px 32px 0;
-}
-
-:global([data-form='laptop'][data-tabs='top']) .band {
-  margin-inline: -32px;
-  padding: 9px 32px 8px;
-}
-
-/* One under the other, and all of it scrolls together. */
-:global([data-form='upright']) .spread,
-:global([data-form='side']) .spread {
-  display: flex;
-  flex-direction: column;
-  height: auto;
-  min-height: 100%;
-}
-
-:global([data-form='upright']) .page,
-:global([data-form='side']) .page {
-  flex: 1 0 auto;
-  gap: 16px;
-  padding: 16px 16px 0;
-  overflow: visible;
-}
-
-:global([data-form='upright']) .page + .page,
-:global([data-form='side']) .page + .page {
-  border: 0;
-}
-
-:global([data-form='upright']) .empty,
-:global([data-form='side']) .empty {
+:global(dialog:not([data-form='laptop'])) .empty {
   display: none;
 }
 
-:global([data-form='upright']) .band,
-:global([data-form='side']) .band {
-  margin-inline: -16px;
-  padding: 16px;
-}
-
-/* On the way to a thing of its own, as it looked on dusk. */
-.guest {
-  padding: 16px 20px 20px;
-  background: var(--ground);
-}
-
-/* On its side there is room for two columns on a page, though not on the narrowest phones. Whatever comes first has one to itself, and a chart the wider. */
+/* On its side there is room for two columns on a page that is alone, though not on the narrowest phones. Whatever comes first has one to itself, and a chart the wider. */
 @container (min-width: 640px) {
-  :global([data-form='side']) .page:not([hidden]) {
+  :global([data-form='side']) .spread[data-alone] > div > div:not([hidden]) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-auto-rows: max-content;
@@ -158,46 +28,36 @@
     padding-inline: 22px;
   }
 
-  :global([data-form='side']) .page:has(> :global([data-beside])) {
+  :global([data-form='side']) .spread[data-alone] > div > div:has(> :global([data-beside])) {
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   }
 
-  :global([data-form='side']) .page > * {
+  :global([data-form='side']) .spread[data-alone] > div > div > * {
     margin: 0 0 16px;
   }
 
-  :global([data-form='side']) .page::after {
+  :global([data-form='side']) .spread[data-alone] > div > div::after {
     display: none;
   }
 
-  :global([data-form='side']) .page > .part:first-child,
-  :global([data-form='side']) .page > :global([data-beside]) {
+  :global([data-form='side']) .spread[data-alone] > div > div > section:first-child,
+  :global([data-form='side']) .spread[data-alone] > div > div > :global([data-beside]) {
     grid-row: 1 / span 12;
   }
 
-  :global([data-form='side']) .page > :global([data-beside]) {
+  :global([data-form='side']) .spread[data-alone] > div > div > :global([data-beside]) {
     grid-column: 2;
     align-self: start;
   }
 
-  :global([data-form='side']) .band {
-    padding: 12px;
-  }
-
   /* With nothing beside it, a list runs in two columns itself. */
-  :global([data-form='side']) .page:has(> .part:only-child) {
+  :global([data-form='side']) .spread[data-alone] > div > div:has(> section:only-child) {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  :global([data-form='side']) .part:only-child > :global([data-many]) {
+  :global([data-form='side']) .spread[data-alone] section:only-child > :global([data-many]) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0 30px;
   }
-}
-
-/* Nothing below it has room for an explanation. */
-.band p [role='tooltip'] {
-  top: auto;
-  bottom: 100%;
 }

@@ -11,7 +11,8 @@ import { LandmarksSection } from '../landmarks/LandmarksSection'
 import { FinalStandings } from '../over/FinalStandings'
 import { Podium } from '../over/Podium'
 import { coversWords } from '../players/them'
-import { Page, Pages, Part, Sheet } from '../players/Sheet'
+import { Page, Pages, Part } from '../table/Pages'
+import { Opened } from '../table/Opened'
 import { QuartersSection } from '../quarters/QuartersSection'
 import { type PublicPlayer, publicPlayer } from '../table/public'
 import { useAction } from '../turn/useAction'
@@ -25,9 +26,9 @@ interface Props { state: GameState; me: Player; onClose: () => void }
 /** The whole race: who has how many points and from where, what this player's next ones need, and what the flag does. */
 export function RaceDialog({ state, me, onClose }: Props) {
   return (
-    <Sheet title={state.encore ? 'How it ended' : 'The race'} look="flag" onClose={onClose}>
+    <Opened title={state.encore ? 'How it ended' : 'The race'} look="flag" onClose={onClose}>
       {state.encore ? <div className={styles.ended} data-on="dusk"><Podium state={state} myId={me.id} /><FinalStandings state={state} myId={me.id} /></div> : <Race state={state} me={me} onClose={onClose} />}
-    </Sheet>
+    </Opened>
   )
 }
 

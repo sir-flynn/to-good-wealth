@@ -1,8 +1,7 @@
 /* As high as what is in it, with the white roofline of a card that is dealt. */
 .sheet {
   position: fixed;
-  top: auto;
-  right: auto;
+  width: auto;
   flex-direction: column;
   height: auto;
   max-width: none;

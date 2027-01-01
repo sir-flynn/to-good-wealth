@@ -4,7 +4,8 @@ import { CoverPolicies } from '../insurance/CoverPolicies'
 import { CoverQuote } from '../insurance/CoverQuote'
 import { coverOf } from '../logic/insurance'
 import type { ActionSender } from '../turn/useAction'
-import { Part, Spread } from './Page'
+import { Part } from '../table/Pages'
+import { Spread } from './Page'
 
 const QUOTE = 'It stands until you roll. Whatever you decide, you will hear later how it turned out.'
 

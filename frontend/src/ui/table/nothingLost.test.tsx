@@ -4,7 +4,6 @@ import type { Mine, Player } from '../../net/protocol'
 import { useGame } from '../../net/store'
 import { holding, player, state } from '../logic/testState'
 import { TableLayout } from './Layout'
-import { OnTable } from './onTable'
 
 let form = 'laptop'
 vi.hoisted(() => {
@@ -33,7 +32,7 @@ for (const [name, width, height] of [['laptop', 1366, 768], ['upright', 390, 844
     const me = player(patch)
     Object.assign(useGame.getInitialState(), { mine: mine ?? null })
     const companies = [{ id: 'JAM', name: 'Jam', about: '', price: 21, reports: [] }]
-    const page = renderToStaticMarkup(<OnTable value><TableLayout state={state([me, player({ id: 'bea', name: 'Bea' })], { phase: 'roll', companies })} me={me} moving={false} open={() => {}} /></OnTable>)
+    const page = renderToStaticMarkup(<TableLayout state={state([me, player({ id: 'bea', name: 'Bea' })], { phase: 'roll', companies })} me={me} moving={false} open={() => {}} />)
     const all = [page.replace(/<[^>]+>/g, ' '), ...[...page.matchAll(/aria-label="([^"]*)"/g)].map(([, label]) => label)].join(' ').replace(/\s+/g, ' ')
     expect(all).toMatch(words)
   })

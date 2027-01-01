@@ -7,7 +7,6 @@ import { nextInLine, problemAhead } from '../logic/relying'
 import { card, player, state } from '../logic/testState'
 import { ActionPanel } from '../turn/ActionPanel'
 import { CountingOnYou } from './CountingOnYou'
-import { WhoCounts } from './WhoCounts'
 
 // The layouts ask the browser about its window as soon as they load.
 vi.hoisted(() => {
@@ -121,18 +120,12 @@ describe('the list', () => {
     const me = { ...known(0), relying, next: { ...next, in: 2, cost: 2_400_000 } }
     expect(words(markup(<CountingOnYou state={state([me], { turnId: 'bea' })} me={me} />))).toContain('Next problem, in 2 turns: Tenants, very large. £2,400,000 to put it all right.')
   })
-  it('tells the table in a line, without the town until there is a dream or anybody who is settled', () => {
-    const line = (someone: Player) => words(markup(<WhoCounts state={state([someone], { turnId: 'bea' })} player={someone} />))
-    expect(line(player({ relying, next }))).toBe('Counted on by: Tenants, very large; Staff, small.')
-    expect(line({ ...known(0), relying, next: { ...next, in: 1 } })).toBe('Counted on by: Tenants, very large; Staff, small; The town, large. Next problem, next turn: Tenants, very large.')
-    expect(line(player())).toBe('')
-  })
 })
 
 describe('near the end', () => {
   const last = { left: 1, firstId: 'me', worth: { freedom: 20, stamp: 3, reputation: 40 } } as GameState['closing']
   const owner = (turns: number): Player => ({ ...known(0), relying, next: { ...next, in: turns, cost: 2_400_000 } })
-  const all = (me: Player, now: GameState) => [words(markup(<CountingOnYou state={now} me={me} />)), words(markup(<WhoCounts state={now} player={me} />)), nextInLine(now, me)?.when ?? '', problemAhead(now, me) ?? ''].join(' ')
+  const all = (me: Player, now: GameState) => [words(markup(<CountingOnYou state={now} me={me} />)), nextInLine(now, me)?.when ?? '', problemAhead(now, me) ?? ''].join(' ')
   it('promises no problem that the game will not last long enough to bring', () => {
     const me = owner(2)
     expect(all(me, state([me], { phase: 'roll', closing: last }))).not.toMatch(/Next problem|brings a problem|A problem comes/)

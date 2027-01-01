@@ -163,7 +163,7 @@ describe('The Good Life', () => {
     const html = page(card({ kind: 'venture', cost: 6_000_000 }), rich)
     expect(unavailable(html)).toEqual(['Buy a stake, £1,000,000 short'])
     expect(words(html)).toContain('There are no loans in The Good Life.')
-    expect(words(html)).not.toMatch(/Borrow|Money and loans/)
+    expect(words(html)).not.toMatch(/Borrow|bank book/)
   })
 
   it('keeps a dream in sight until there is the cash and the stamps for it', () => {

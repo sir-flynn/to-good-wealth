@@ -6,7 +6,7 @@ import { giveUpValue } from '../logic/hobby'
 import { Decision } from '../turn/Decision'
 import type { DecisionProps } from '../turn/Decisions'
 
-/** Whether to keep something up once it has given all it had to give. It is asked once. After that the button is under Money and loans. */
+/** Whether to keep something up once it has given all it had to give. It is asked once. After that the button is in the bank book. */
 export function HobbyDecision({ me: { hobby }, act, busy }: DecisionProps) {
   if (!hobby) return null
   return (

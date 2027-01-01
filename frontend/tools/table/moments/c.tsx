@@ -23,7 +23,7 @@ const TWENTY = Array.from({ length: 20 }, (_, i): Stamp => ({ ...LONG[i % LONG.l
 
 const ESTATE: Partial<Dream> = {
   name: 'The equestrian estate', location: 'The Cotswolds, England', blurb: 'Honey stone stables, a proper arena and a horse who has opinions about the time you call breakfast.',
-  brings: 'Every payday there is one chance in four of a rosette, which does your name good. Hay costs a little.',
+  brings: 'Every payday there is one chance in five of a rosette, which does your name good. Hay costs a little.',
 }
 const PARK: Partial<Dream> = {
   id: 'namesake-park', name: 'The park with your name on it', location: 'The Berkshire Downs, England', price: 4_500_000, stamps: 12, value: 200_000, yearly: true, now: 4_050_000,

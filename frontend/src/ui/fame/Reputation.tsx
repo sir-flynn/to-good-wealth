@@ -1,14 +1,14 @@
 import { useEffect, useRef } from 'react'
 import type { Fame, GameState, Player } from '../../net/protocol'
 import { ProgressBar } from '../common/ProgressBar'
-import { Tabs } from '../common/Tabs'
 import text from '../common/text.module.css'
 import { CourtRecord } from '../court/CourtRecord'
 import { inCourt } from '../court/inCourt'
 import { HonourRule } from '../honours/HonourRule'
 import { nextPoints } from '../logic/race'
 import { plural } from '../logic/words'
-import { Page, Pages, Part, Sheet } from '../players/Sheet'
+import { Page, Pages, Part } from '../table/Pages'
+import { Opened } from '../table/Opened'
 import { CountingOnYou } from '../relying/CountingOnYou'
 import styles from './Reputation.module.css'
 import { ReputationStory } from './ReputationStory'
@@ -35,14 +35,10 @@ export function Reputation({ state, me, onClose, at }: Props) {
       </Pages>
     </div>
   )
-  const court = inCourt(state, me) ? [{ name: 'In court', content: <div className={styles.court}><CourtRecord state={state} me={me} /></div> }] : []
+  const court = inCourt(state, me) ? [{ name: 'In court', content: <Pages><Page><div className={styles.court}><CourtRecord state={state} me={me} /></div></Page></Pages> }] : []
   const known = { name: me.fame ? 'Reputation' : 'Who counts on you', content: name }
   const tabs = me.fame || relying || court.length === 0 ? [known, ...court] : court
-  return (
-    <Sheet title={me.fame ? 'Your reputation' : tabs[0].name} look="plate" onClose={onClose}>
-      <Tabs label="Parts of the plate" tabs={tabs} start={at === 'court' && court.length > 0 ? 'In court' : undefined} />
-    </Sheet>
-  )
+  return <Opened title={me.fame ? 'Your reputation' : tabs[0].name} look="plate" onClose={onClose} tabs={{ label: 'Parts of the plate', list: tabs, start: at === 'court' && court.length > 0 ? 'In court' : undefined }} />
 }
 
 function HowKnown({ state, me, fame }: { state: GameState; me: Player; fame: Fame }) {

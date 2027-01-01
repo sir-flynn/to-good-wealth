@@ -9,7 +9,7 @@ import { cardMoves } from '../logic/cardMoves'
 import { lastTurn, turnsLeft } from '../logic/closing'
 import { quarters } from '../logic/testEmpire'
 import { card, holding, player, race, score, state } from '../logic/testState'
-import { RaceLine } from '../race/RaceLine'
+import { Flag } from '../table/Corner'
 import { LastMoney } from './Backing'
 
 vi.hoisted(() => {
@@ -79,7 +79,7 @@ it('is called what it is wherever the page says what it waits for', () => {
   expect(callFor(table(), 'me', false)).toMatchObject({ title: 'Your last money', action: 'Go and choose' })
   expect(announcement(table(), 'me')).toBe('Your last money. Which quarter does the money you have left stand behind? Waiting for you.')
   expect(announcement(table({ waiting: ['bea'] }), 'me')).toContain('Everybody is choosing')
-  expect(words(<RaceLine state={table()} me={me} open={() => {}} />)).toMatch(/Last question.*One last question for everybody, and then the count\./)
+  expect(renderToStaticMarkup(<Flag state={table()} me={me} open={() => {}} />)).toMatch(/Last question.*One last question for everybody, and then the count\./)
 })
 
 it('gives nobody another turn while it is open', () => {

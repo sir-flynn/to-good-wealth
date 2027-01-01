@@ -3,7 +3,7 @@ import type { Letter as Kept, Player } from '../../net/protocol'
 import { Button } from '../common/Button'
 import text from '../common/text.module.css'
 import { SEALS_COPIED, STAMPED, sumsOf } from '../logic/letters'
-import { Page, Pages } from '../players/Sheet'
+import { Page, Pages } from '../table/Pages'
 import { usePlaces } from '../table/usePlaces'
 import { EnvelopeMark } from './EnvelopeMark'
 import { Letter } from './Letter'
@@ -50,7 +50,7 @@ export function LetterList({ letters, me, children }: { letters: Kept[]; me: Pla
       <OldLetter letter={letter} me={me} />
     </Page>
   )
-  return beside ? <Pages>{all}{open}</Pages> : letter ? open : all
+  return <Pages>{beside || !letter ? all : null}{open}</Pages>
 }
 
 /** One of them, open again. */

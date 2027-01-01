@@ -1,11 +1,14 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, expect, it, vi } from 'vitest'
-import type { GameState, Player, Row, World } from '../../net/protocol'
+import type { Card, GameState, Player, Row, World } from '../../net/protocol'
 import { useBoard } from '../../scene/store'
+import { useCeremony } from '../../scene/honours/room'
 import { useGuide } from '../../scene/town/guide'
 import { card, player, race, score, stamps, state } from '../logic/testState'
 import { TableLayout } from './Layout'
-import { OnTable } from './onTable'
+import { placesFor } from './places'
+import { Seats } from './Seats'
+import { PlacesContext } from './usePlaces'
 import { asSettled } from './useStill'
 
 let form = 'laptop'
@@ -16,7 +19,7 @@ const look = (wide: boolean) => Object.assign(useBoard.getInitialState(), { wide
 const at = (guide: { at: string | null; asked: boolean }) => Object.assign(useGuide.getInitialState(), { ...guide, open: guide.at !== null })
 afterEach(() => { vi.unstubAllGlobals(); look(false); at({ at: null, asked: false }) })
 
-const draw = (game: GameState, me: Player) => renderToStaticMarkup(<OnTable value><TableLayout state={game} me={me} moving={false} open={() => {}} /></OnTable>).replace(/&#x27;/g, "'")
+const draw = (game: GameState, me: Player) => renderToStaticMarkup(<TableLayout state={game} me={me} moving={false} open={() => {}} />).replace(/&#x27;/g, "'")
 /** What can be seen, and what a thing says of itself to whoever does not see it. */
 const read = (game: GameState, me: Player) => { const html = draw(game, me); return `${html.replace(/<[^>]+>/g, ' ')} ${[...html.matchAll(/aria-label="([^"]*)"/g)].map(([, label]) => label).join(' | ')}`.replace(/\s+/g, ' ') }
 
@@ -29,6 +32,8 @@ for (const [name, width, height] of [['laptop', 1366, 768], ['upright', 390, 844
     const bill = state([me], { turnId: 'bea', waiting: ['bea'], card: card({ title: 'A setback' }) })
     expect(read(bill, me)).toContain('Reach Starbonne to buy it 6 spaces ahead. You cannot roll past it.')
     expect(read(bill, { ...me, stamps: stamps(7) })).not.toContain('to buy it')
+    const there = { ...me, pos: 4 }
+    expect(read(state([there], { card: card({ kind: 'dream', title: 'Starbonne' }) }), there)).not.toContain('to buy it')
   })
 
   it(`${name}: has the stock market in a thing of its own in either ring, and says when a company has gone`, () => {
@@ -40,7 +45,7 @@ for (const [name, width, height] of [['laptop', 1366, 768], ['upright', 390, 844
       const me = player({ ring, skipTurns: 1 })
       const html = read(state([me, bea], { companies, endings, turnNo: 4, phase: 'roll', turnId }), me)
       expect(html).toMatch(/Shares, none yet/)
-      expect(html).toContain('Polite Parking went bust.')
+      expect(html).toContain('Polite Parking went bust. You held on and lost the £300 you put in.')
     }
   })
 
@@ -101,6 +106,50 @@ for (const [name, width, height] of [['laptop', 1366, 768], ['upright', 390, 844
   })
 }
 
+it('leaves the cards of an upright phone to somebody who is only taken to a town, and folds them for who asked to go or while somebody is honoured', () => {
+  form = 'upright'
+  vi.stubGlobal('innerWidth', 390)
+  vi.stubGlobal('innerHeight', 844)
+  const me = player()
+  const deal = state([me, player({ id: 'bea', name: 'Bea' })], { card: card({ title: 'A setback' }) })
+  at({ at: 'me', asked: false })
+  expect(read(deal, me)).not.toContain('Show the card')
+  at({ at: 'me', asked: true })
+  expect(read(deal, me)).toMatch(/A setback is waiting Show the card/)
+  at({ at: null, asked: false })
+  const theirs = state([me, player({ id: 'bea', name: 'Bea' })], { phase: 'roll', turnId: 'bea', waiting: [] })
+  expect(read(theirs, me)).toContain('See the board')
+  Object.assign(useCeremony.getInitialState(), { playerId: 'bea' })
+  try { expect(read(theirs, me)).toContain('Show the card') } finally { Object.assign(useCeremony.getInitialState(), { playerId: null }) }
+})
+
+it('gives a question from the press the whole width of a small phone on its side, until it is answered', () => {
+  form = 'side'
+  vi.stubGlobal('innerWidth', 667)
+  vi.stubGlobal('innerHeight', 375)
+  const me = player({ ring: 'outer' })
+  const answers = ['Say nothing', 'Say sorry', 'Say more']
+  const outcome = { chosen: 0, change: 0, reputation: 40, notes: [], lesson: '', text: 'They wrote it down.' }
+  const things = (publicity: Card['publicity']) => read(state([me], { card: card({ kind: 'publicity', title: 'A question', publicity }), waiting: ['me'] }), me).includes('Bank book')
+  expect(things({ answers })).toBe(false)
+  expect(things({ answers, outcome })).toBe(true)
+})
+
+it('marks whoever has the turn with more than a colour, and your own turn apart', () => {
+  const [me, bea] = [player(), player({ id: 'bea', name: 'Bea' })]
+  const seats = (turnId: string) => renderToStaticMarkup(<Seats state={state([me, bea], { turnId })} me={me} slips={[]} onOpen={() => {}} />)
+  for (const [width, height] of [[1366, 768], [390, 844]] as const) {
+    const at = (turnId: string) => renderToStaticMarkup(<PlacesContext value={{ width, height, places: placesFor(width, height) }}><Seats state={state([me, bea], { turnId })} me={me} slips={[]} onOpen={() => {}} /></PlacesContext>)
+    expect(at('bea')).toMatch(/Bea, in The Grind, playing now/)
+    expect(at('me')).toMatch(/in The Grind, your turn/)
+    expect(at('gone')).not.toMatch(/your turn|playing now/)
+  }
+  expect(seats('bea')).toMatch(/aria-current.*Playing now/)
+  expect(seats('bea')).not.toMatch(/_yours_/)
+  expect(seats('me')).toMatch(/aria-current.*_yours_.*Your turn/)
+  expect(seats('gone')).not.toContain('aria-current')
+})
+
 it('counts nothing once the table plays on after the end', () => {
   form = 'laptop'
   const me = player({ ring: 'outer', name: 'Ada' })
@@ -116,7 +165,7 @@ it('gives nothing away by points, a report or the flag while a piece still moves
   const now = state([me], { phase: 'card', card: card({ title: 'Secret' }), race: race({ flag: 75 }), scores: [score('me', 'Ada', { total: 45 })], companies: [{ ...jam, price: 30, reports: [report] }], turnNo: 2 })
   const shown = asSettled(now, before)
   expect([shown.race, shown.scores, shown.companies]).toEqual([before.race, before.scores, before.companies])
-  const page = renderToStaticMarkup(<OnTable value><TableLayout state={shown} me={me} moving open={() => {}} /></OnTable>)
+  const page = renderToStaticMarkup(<TableLayout state={shown} me={me} moving open={() => {}} />)
   expect(page).toContain('The flag is at 80. You have 25 points')
   expect(page).not.toContain('Secret')
 })

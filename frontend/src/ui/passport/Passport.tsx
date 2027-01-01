@@ -5,8 +5,8 @@ import type { GameState, Player } from '../../net/protocol'
 import { dreamGap, dreamOf } from '../logic/progress'
 import { plural } from '../logic/words'
 import { DreamWay } from '../money/DreamWay'
+import { Opened } from '../table/Opened'
 import { usePlaces } from '../table/usePlaces'
-import { Cover } from './Cover'
 import { Mark } from './Mark'
 import styles from './Passport.module.css'
 import { EmptyFrame, PassportStamp } from './PassportStamp'
@@ -15,7 +15,7 @@ import { WhereYouLive } from './WhereYouLive'
 interface Props { state: GameState; me: Player; onClose: () => void }
 
 export const Passport = ({ state, me, onClose }: Props) => (
-  <Cover title="Passport" closes="Close the passport" as="passport" onClose={onClose}><Pages state={state} me={me} /></Cover>
+  <Opened title="Passport" closes="Close the passport" look="passport" onClose={onClose}><Pages state={state} me={me} /></Opened>
 )
 
 const ABOVE = 182 // the count and what it is for, with the edges of the page

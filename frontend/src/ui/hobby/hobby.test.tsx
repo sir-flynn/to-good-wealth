@@ -7,7 +7,7 @@ import { isCrowded, openDecisions } from '../logic/decisions'
 import { flights, giveUpValue, hobbyLine } from '../logic/hobby'
 import { card, player, state } from '../logic/testState'
 import { ActionPanel } from '../turn/ActionPanel'
-import { RollStage } from '../turn/RollStage'
+import { RollStage, WithDice } from '../turn/RollStage'
 import { HobbyColumn } from './HobbyColumn'
 
 vi.hoisted(() => {
@@ -80,7 +80,7 @@ describe('wings', () => {
   const learnt = [{ kind: 'wings' as const, text: 'Wings.' }]
   const outer = [{ kind: 'visit' as const, label: 'Como', price: 9000 }, { kind: 'payday' as const, label: 'Payday' }, { kind: 'visit' as const, label: 'Rome', price: 4000 }]
   it('are offered beside the dice, once out of The Grind', () => {
-    const page = (me: Player) => words(<RollStage state={state([me], { phase: 'roll', outer })} me={me} {...idle} />)
+    const page = (me: Player) => words(<WithDice value><RollStage state={state([me], { phase: 'roll', outer })} me={me} {...idle} /></WithDice>)
     expect(page(player({ ring: 'outer', learnt }))).toContain('Fly somewhere')
     expect(page(player({ learnt }))).not.toContain('Fly somewhere')
   })

@@ -1,4 +1,5 @@
 import type { OpenPanel } from '../panels'
+import { atSeat } from '../players/at'
 import type { PublicPlayer } from '../table/public'
 import { Crew, Seat } from '../table/Seat'
 import look from '../table/Seat.module.css'
@@ -22,10 +23,13 @@ export function EndSeats({ seated, open }: { seated: Seated[]; open?: OpenPanel 
   const inOrder = form === 'laptop' ? seated : [...seated].sort((a, b) => Number(b.me) - Number(a.me))
   const seats = inOrder.map(({ player, me, points, onSteps }, seat) => ({ player: { ...player, ring: 'outer' as const, stamps: [] }, seat, me, points, onSteps, playing: false }))
   if (!open) return <ul className={styles.list} aria-hidden="true">{seats.map((seat) => <Counted key={seat.player.id} {...seat} />)}</ul>
-  const show = () => open('table')
+  const show = (id?: string) => {
+    if (id) atSeat(id)
+    open('table')
+  }
   return (
     <ul className={styles.list} aria-label="Around the table">
-      {form === 'laptop' ? seats.map(({ onSteps, ...seat }) => (onSteps ? <Counted key={seat.player.id} {...seat} onSteps /> : <Seat key={seat.player.id} {...seat} onOpen={show} />)) : <Crew seats={seats} onOpen={show} />}
+      {form === 'laptop' ? seats.map(({ onSteps, ...seat }) => (onSteps ? <Counted key={seat.player.id} {...seat} onSteps /> : <Seat key={seat.player.id} {...seat} onOpen={() => show(seat.player.id)} />)) : <Crew seats={seats} onOpen={() => show()} />}
     </ul>
   )
 }

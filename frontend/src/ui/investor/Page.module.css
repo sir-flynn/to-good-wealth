@@ -1,6 +1,5 @@
 /* One page of the folder: what there is to read, which scrolls, and what can be done, which does not. */
 .page {
-  --band: #f0e4d3;
 
   display: flex;
   flex-direction: column;

@@ -12,7 +12,7 @@ import { useCountdown } from './useCountdown'
  * Along the edge of an open sheet: tells a player that the game has started waiting for them. What it was already waiting for
  * when they opened the sheet is something they know about.
  */
-export function TurnBar({ onClose }: { onClose: () => void }) {
+export function TurnBar({ onClose, roof }: { onClose: () => void; /** It stands on a sheet that is only as tall as what is in it. */ roof?: boolean }) {
   const call = useContext(CallContext)
   const [known] = useState(call?.key)
   const news = newsSince(known, call)
@@ -28,7 +28,7 @@ export function TurnBar({ onClose }: { onClose: () => void }) {
     <>
       <p role="status" className={text.hidden}>{news && `${news.words}.`}</p>
       {news && (
-        <div className={styles.bar}>
+        <div className={styles.bar} data-roof={roof}>
           <p className={styles.words}>
             <strong aria-hidden="true">{news.words}</strong>
             {seconds !== null && <span className={styles.time} role="timer">{seconds}s left</span>}

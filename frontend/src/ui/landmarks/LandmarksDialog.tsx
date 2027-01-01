@@ -6,7 +6,8 @@ import { AnswerButton } from '../common/AnswerButton'
 import text from '../common/text.module.css'
 import { buildShut, nextPart, onOffer, partsOf } from '../logic/landmarks'
 import { builtNews } from '../logic/landmarkNews'
-import { Page, Pages, Part, Sheet } from '../players/Sheet'
+import { Page, Pages, Part } from '../table/Pages'
+import { Opened } from '../table/Opened'
 import { Rows } from '../table/Rows'
 import { useSettled } from '../turn/settled'
 import { useAction } from '../turn/useAction'
@@ -31,9 +32,9 @@ export function LandmarksDialog({ state, me, onClose }: Props) {
   const seen = seenKey(state)
   useEffect(() => useSettled.setState({ landmarks: seen }), [seen])
 
-  if (landmarks.length === 0) return <Sheet title="Landmarks" look="flag" onClose={onClose}><p className={styles.none}>There is nothing to build yet.</p></Sheet>
+  if (landmarks.length === 0) return <Opened title="Landmarks" look="flag" onClose={onClose}><Pages><Page><p>There is nothing to build yet.</p></Page></Pages></Opened>
   return (
-    <Sheet title="Landmarks" look="flag" onClose={onClose}>
+    <Opened title="Landmarks" look="flag" onClose={onClose}>
       <Pages>
         <Page>
           <p role="status" className={news ? text.note : text.hidden}>{news}</p>
@@ -76,7 +77,7 @@ export function LandmarksDialog({ state, me, onClose }: Props) {
           )}
         </Page>
       </Pages>
-    </Sheet>
+    </Opened>
   )
 }
 

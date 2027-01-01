@@ -78,5 +78,4 @@ export const moments: Drawn[] = [
   { name: 'shares from cards in The Grind', state: grind, show: () => <Turned to={/^(Crumpet Logic|From cards)/}>{onTable(grind)}</Turned> },
   { name: 'shares out of reach', state: poor, show: () => onTable(poor) },
   { name: 'shares and nobody selling', state: nobody, show: () => onTable(nobody) },
-  { name: 'shares in the old frame', state: good, show: () => <Folder state={good} /> },
 ]

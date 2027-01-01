@@ -3,13 +3,16 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it, vi } from 'vitest'
 import type { GameState, Player } from '../../net/protocol'
 import { card, player, race, score, stamps, state } from '../logic/testState'
-import { RaceLine } from '../race/RaceLine'
+import { Flag } from '../table/Corner'
+import { Seats } from '../table/Seats'
 import { ActionPanel } from '../turn/ActionPanel'
 
 vi.hoisted(() => {
   globalThis.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
 })
 
+/** What the flag says to whoever does not see it, and all that stands on it. */
+const flag = (now: GameState, who: Player) => renderToStaticMarkup(<Flag state={now} me={who} open={() => {}} />).replace(/<button[^>]*aria-label="([^"]*)"[^>]*>/, '$1 ').replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/\s+/g, ' ')
 const read = (node: ReactNode) => renderToStaticMarkup(node).replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/\s+/g, ' ')
 const fame = { reputation: 40, style: 'builder' as const, name: 'The builder', about: '', why: 'You bought one thing.', since: 1, past: [] }
 const buyer = player({ id: 'bea', name: 'Bea', ring: 'outer', fame, dreamTurn: 1, stamps: stamps(8) })
@@ -76,12 +79,13 @@ it('tells somebody who bought a reserved dream before their roll, and then lets 
 })
 
 it('keeps the points of everybody, the flag and the time left in view all game', () => {
-  const line = (now: GameState, mineOnly = false) => read(<RaceLine state={now} me={saver} open={() => {}} mineOnly={mineOnly} />)
+  const line = (now: GameState) => flag(now, saver)
+  const seats = (now: GameState) => read(<Seats state={now} me={saver} slips={[]} onOpen={() => {}} />)
   const racing = game(saver, { closing: null })
-  for (const words of ['You have 15 points, 2nd of 2.', 'Bea 75', 'Marlowe 15', 'The flag is at 75', 'Next 30: your dream needs £2m and 3 more stamps']) expect(line(racing)).toContain(words)
-  expect(line(racing, true)).toContain('15 points, 2nd of 2')
-  expect(line(racing, true)).not.toContain('Bea')
-  expect(line(game(saver, { closing: { left: 2 } }))).toContain('Last lap One more turn each after this round.')
+  for (const words of ['You have 15 points, 2nd of 2.', 'The flag is at 75', 'Next 30: your dream needs £2m and 3 more stamps']) expect(line(racing)).toContain(words)
+  for (const words of ['Bea 75 points', 'Marlowe 15 points']) expect(seats(racing)).toContain(words)
+  expect(line(racing)).not.toContain('Bea')
+  expect(line(game(saver, { closing: { left: 2 } }))).toMatch(/Last lap\..*One more turn each after this round\./)
   expect(line(game(saver, { closing: { left: 1 } }))).toContain('Last turns')
   expect(line(state([saver]))).toBe('')
 })
@@ -89,5 +93,5 @@ it('keeps the points of everybody, the flag and the time left in view all game',
 it('says who won, and that it is safe, while the table plays on', () => {
   const { scores } = game(saver)
   const now = game(saver, { encore: { rounds: 3 }, scores: undefined, closing: null, result: { winnerIds: ['bea'], scores: scores!, decided: 'dream', loose: [], epilogues: [] } })
-  expect(read(<RaceLine state={now} me={saver} open={() => {}} />)).toContain('Bea wins The result is safe. See the podium.')
+  expect(flag(now, saver)).toContain('Bea wins. The result is safe. See the podium.')
 })

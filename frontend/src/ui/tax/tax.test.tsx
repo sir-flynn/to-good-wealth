@@ -8,7 +8,7 @@ import { isPlayedFor, missedNews } from '../logic/away'
 import { balanceSheet } from '../logic/balanceSheet'
 import { repayHint } from '../logic/hints'
 import { card, player, state } from '../logic/testState'
-import { MoneyPanel } from '../money/MoneyPanel'
+import { Statement } from '../money/Statement'
 import { ActionPanel } from '../turn/ActionPanel'
 
 vi.hoisted(() => {
@@ -23,7 +23,7 @@ const figures: TaxReturn = { untaxed: 6000, free: 1000, rate: 20, tax: 1000, pot
 const bea = player({ id: 'bea', name: 'Bea' })
 const panel = (it: Card, me = player(), patch: Partial<GameState> = {}) => markup(<ActionPanel state={state([me, bea], { card: it, ...patch })} me={me} moving={false} />)
 const roll = (me: Player) => markup(<ActionPanel state={state([me, bea], { phase: 'roll' })} me={me} moving={false} />)
-const money = (me: Player, patch: Partial<GameState> = {}) => markup(<MoneyPanel state={state([me, bea], { phase: 'roll', ...patch })} me={me} open={() => {}} />)
+const money = (me: Player, patch: Partial<GameState> = {}) => markup(<Statement state={state([me, bea], { phase: 'roll', ...patch })} me={me} onClose={() => {}} />)
 const asked = (patch: Partial<Card> = {}) => card({
   kind: 'tax', from: 'ministry', title: 'Your return is due', body: 'It has enclosed a form.', return: figures,
   tax: { answers: ['Send it and pay', 'Send it, and ask for time', 'Deal with it later'], costs: [800, 0, 0] }, ...patch,
@@ -87,11 +87,11 @@ describe('tax to come', () => {
   })
 })
 
-it('tells of a ticking engine beside the money, and of how it ended before the next roll', () => {
-  expect(words(money(player({ car: { ticking: true } })))).toContain('The engine is ticking.')
+it('tells of a ticking engine on a turn, and of how it ended before the next roll', () => {
+  expect(words(roll(player({ car: { ticking: true } })))).toContain('The engine is ticking.')
   const me = player({ car: { lesson: 'You got away with it.' } })
-  expect(words(money(me))).toContain('You got away with it.')
-  expect(words(money(me, { phase: 'card' }))).not.toContain('You got away with it.')
+  expect(words(roll(me))).toContain('You got away with it.')
+  expect(words(panel(card({ title: 'A setback' }), me))).not.toContain('You got away with it.')
 })
 
 it('settles up on the way into The Good Life', () => {

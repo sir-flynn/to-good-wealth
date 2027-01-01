@@ -44,7 +44,7 @@ it('tells someone who never joined what it would have come to', () => {
 })
 
 it('mentions the pension only early on, and only until it is settled', () => {
-  expect(pensionHint(player({ pension: pension() }))).toMatch(/Money and loans/)
+  expect(pensionHint(player({ pension: pension() }))).toMatch(/your bank book, under Pension/)
   for (const patch of [{ rate: 2 }, { own: 100 }, { years: 3 }]) expect(pensionHint(player({ pension: pension(patch) }))).toBeNull()
   expect(pensionHint(player())).toBeNull()
 })

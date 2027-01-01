@@ -13,7 +13,6 @@ import { Reputation } from '../../../src/ui/fame/Reputation'
 import { RaceDialog } from '../../../src/ui/race/RaceDialog'
 import type { Call } from '../../../src/ui/logic/call'
 import { CallContext } from '../../../src/ui/turn/CallContext'
-import { OnTable } from '../../../src/ui/table/onTable'
 import type { Drawn } from '../moment'
 import { evening, goodLife } from '../people'
 import { Whole } from '../Whole'
@@ -85,7 +84,7 @@ const SUITS = {
 }
 
 /** On the table, where the old sheets have given up what moved. */
-const on = (state: GameState, opened: ReactNode) => <OnTable value><Whole state={state} opened={opened} /></OnTable>
+const on = (state: GameState, opened: ReactNode) => <Whole state={state} opened={opened} />
 const props = (state: GameState) => ({ state, me: me(state), onClose: nothing })
 const seat = (state: GameState, id: string) => { towns(); useAt.setState({ seat: id }); return on(state, <TableDialog {...props(state)} />) }
 const list = (state: GameState) => { towns(); useAt.setState({ seat: null }); return on(state, <TableDialog {...props(state)} />) }

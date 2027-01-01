@@ -7,7 +7,7 @@ import { HaggleOffer } from './haggling/HaggleOffer'
 import { InvestorReports } from './investor/InvestorReports'
 import { missedNews } from './logic/away'
 import { card, dream, player, stamps, state } from './logic/testState'
-import { GoodLifeProgress } from './money/GoodLifeProgress'
+import { DreamOpened } from './dream/DreamOpened'
 import { Headlines } from './money/Headlines'
 import { MoneyButton } from './money/MoneyButton'
 import { PricedAnswers } from './relying/PricedAnswers'
@@ -84,7 +84,7 @@ it('always says how far the dream is in The Good Life, and that it is bought the
   const at = (patch = {}) => {
     const me = player({ ring: 'outer', pos: 0, ...patch })
     const table = state([me], { phase: 'roll' })
-    return [<GoodLifeProgress state={table} me={me} />, <Headlines state={table} me={me} onShowDream={() => {}} />, <MoneyButton state={table} me={me} open={() => {}} />].map(words)
+    return [<DreamOpened state={table} me={me} onClose={() => {}} />, <Headlines state={table} me={me} onShowDream={() => {}} />, <MoneyButton state={table} me={me} open={() => {}} />].map(words)
   }
   for (const page of at()) expect(page).toMatch(/4 spaces ahead/i)
   for (const page of at().slice(0, 2)) expect(page).toContain('You buy it there.')

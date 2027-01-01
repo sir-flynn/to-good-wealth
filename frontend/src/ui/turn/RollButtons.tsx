@@ -8,7 +8,7 @@ import type { ActionSender } from './useAction'
 
 export const CASE_FIRST = 'Answer the case first. Then you can roll.'
 
-/** The dice under the news of a turn, in the old frame and in the reel. */
+/** The dice under the news of a turn, in the reel. */
 export function RollButtons({ state, me, act, busy }: ActionSender & { state: GameState; me: Player }) {
   const choices = diceChoices(me)
   const sued = Boolean(caseToAnswer(state, me)) // the server waits for an answer before the dice

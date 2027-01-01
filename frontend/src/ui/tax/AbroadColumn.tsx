@@ -5,7 +5,7 @@ import { FactList } from '../common/FactList'
 import text from '../common/text.module.css'
 import { abroadFacts, stayLine } from '../logic/abroad'
 import type { ActionSender } from '../turn/useAction'
-import { Part } from '../money/Page'
+import { Part } from '../table/Pages'
 
 interface Props extends ActionSender { abroad: Abroad; state: GameState; me: Player }
 

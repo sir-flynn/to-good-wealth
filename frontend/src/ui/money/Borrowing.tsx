@@ -11,7 +11,8 @@ import type { ActionSender } from '../turn/useAction'
 import { BorrowForm } from './BorrowForm'
 import { CreditScore } from './CreditScore'
 import { DearLoans } from './DearLoans'
-import { Part, Spread } from './Page'
+import { Part } from '../table/Pages'
+import { Spread } from './Page'
 import { RepayLink } from './RepayLink'
 
 interface Props extends ActionSender { state: GameState; me: Player; canBank: boolean }

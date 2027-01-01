@@ -4,7 +4,8 @@ import { useGame } from '../net/store'
 import { PartBoundary } from '../PartBoundary'
 import { pieceInfo } from '../pieces/info'
 import { Button } from '../ui/common/Button'
-import { Sheet } from '../ui/help/Sheet'
+import { Opened } from '../ui/table/Opened'
+import { besidePicture } from '../ui/table/besidePicture'
 import styles from './PieceRow.module.css'
 
 const PieceThumb = lazy(() => import('./PieceThumb').then((module) => ({ default: module.PieceThumb })))
@@ -29,7 +30,7 @@ export function PieceRow({ state, me }: { state: GameState; me: Player }) {
 export function PieceSheet({ state, me, onClose }: { state: GameState; me: Player; onClose: () => void }) {
   const send = useGame((game) => game.send)
   return (
-    <Sheet title="Your piece and colour" aside closes="Back to your choices" onClose={onClose}>
+    <Opened title="Your piece and colour" at={besidePicture} closes="Back to your choices" onClose={onClose}>
       <PartBoundary problem="The pieces did not load. Your seat is safe, so reload to choose one.">
         <Suspense fallback={<p role="status">Unpacking the pieces…</p>}>
           <PiecePicker
@@ -40,6 +41,6 @@ export function PieceSheet({ state, me, onClose }: { state: GameState; me: Playe
           />
         </Suspense>
       </PartBoundary>
-    </Sheet>
+    </Opened>
   )
 }

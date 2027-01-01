@@ -6,14 +6,12 @@ import { incomeLines, spendingLines } from '../logic/balanceSheet'
 import { isCrowded } from '../logic/decisions'
 import { deedGain, dreamSum, soonWords } from '../logic/dreamLife'
 import { giftWords } from '../logic/gifts'
-import { sheetTabs } from '../logic/sheetTabs'
 import { gift } from '../logic/testLife'
 import { card, dream, player, state } from '../logic/testState'
 import { SendGift } from '../gifts/SendGift'
 import { ChosenDream } from '../../lobby/dreams/ChosenDream'
 import { ActionPanel } from '../turn/ActionPanel'
 import { DreamOpened } from './DreamOpened'
-import { DreamPage } from './DreamPage'
 
 // The layouts ask the browser about its window as soon as they load.
 vi.hoisted(() => {
@@ -64,11 +62,11 @@ describe('when it does something', () => {
   })
 })
 
-describe('its page under Money', () => {
-  const page = (patch: Partial<DreamLife>) => words(markup(<DreamPage dream={star} life={life(patch)} />))
+describe('what it has done and will do', () => {
+  const page = (patch: Partial<DreamLife>) => words(markup(<DreamOpened state={state([owner()], { dreams: [star] })} me={owner({ dreamLife: life(patch) })} onClose={() => {}} />))
   it('is there once there is a dream to tell of', () => {
-    expect(sheetTabs(owner())).toContain('Your dream')
-    expect(sheetTabs(player({ ring: 'outer' }))).not.toContain('Your dream')
+    expect(page({})).toContain('What it has done')
+    expect(words(markup(<DreamOpened state={state([player({ ring: 'outer' })], { dreams: [star] })} me={player({ ring: 'outer' })} onClose={() => {}} />))).not.toContain('What it has done')
   })
   it('tells what it has done, newest first, and what is to come', () => {
     const read = page({
@@ -92,9 +90,6 @@ describe('its page under Money', () => {
 
 describe('its picture, opened', () => {
   const open = (me: Player, patch: Partial<typeof star> = {}) => words(markup(<DreamOpened state={state([me], { dreams: [{ ...star, ...patch }] })} me={me} onClose={() => {}} />))
-  it('is where the page is once it lies on the table', () => {
-    expect(sheetTabs(owner(), {}, true)).not.toContain('Your dream')
-  })
   it('has what it costs here, its worth, what it brings and how far it is', () => {
     const read = open(player({ ring: 'outer', cash: 900_000, pos: 2 }))
     expect(read).toContain('£7,000,000 deposit and 8 stamps Worth £22m in this game')
