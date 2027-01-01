@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import type { GameState, Missed, Residency } from '../../net/protocol'
 
 /** What the player has read or decided that the server need not know, by a key that goes out of date when there is something new. */
-export const useSettled = create(() => ({ missed: '', stay: '', market: '', landmarks: '' }))
+export const useSettled = create(() => ({ missed: '', stay: '', market: '', landmarks: '', arrived: '' }))
 
 export const missedKey = ({ code }: GameState, { turns, offers, more = 0, settled = [], before, after }: Missed) => [code, turns, offers.length + more, settled.length, before, after].join()
 

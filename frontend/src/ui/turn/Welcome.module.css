@@ -1,0 +1,57 @@
+/* What pays how much of it, in one bar, with the same colours before the words. */
+.bar {
+  display: flex;
+  gap: 2px;
+  height: 20px;
+  margin-bottom: 8px;
+}
+
+.bar > i,
+.lines dt > i {
+  background: var(--plum);
+}
+
+.bar > i:nth-child(2),
+.lines > :nth-child(2) dt > i {
+  background: #8c6a9c;
+}
+
+.bar > i:nth-child(n + 3),
+.lines > :nth-child(n + 3) dt > i {
+  background: #c2a7c3;
+}
+
+.lines {
+  margin: 0;
+}
+
+.lines > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  line-height: 24px;
+}
+
+.lines dt > i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 10px;
+}
+
+.lines dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.lines .total {
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 2px solid var(--words);
+  font-weight: 700;
+}
+
+.lines .total dd {
+  font: 400 24px/30px var(--krona);
+}

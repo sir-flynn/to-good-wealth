@@ -4,6 +4,7 @@ import { dueGrounds } from '../logic/decisions'
 import { plural } from '../logic/words'
 import { Decision } from '../turn/Decision'
 import type { DecisionProps } from '../turn/Decisions'
+import { GAVEL } from '../turn/emblems'
 import { GroundsChoice } from './GroundsChoice'
 
 /** Something another player did that this one could take to court. */
@@ -17,6 +18,7 @@ export function GroundsDecision({ state, me, act, busy }: DecisionProps) {
       title={`Take ${them} to court?`}
       detail={`Over ${SUBJECT[kind]}. It cost you ${money(harm)}. ${left > 1 ? `${plural(left, 'turn')} to decide.` : 'Last chance to decide.'}`}
       sheet={`You and ${them}`}
+      emblem={GAVEL}
     >
       {(close) => <GroundsChoice ground={ground} onWait={close} state={state} me={me} act={act} busy={busy} />}
     </Decision>

@@ -1,4 +1,4 @@
-import { createContext, useContext } from 'react'
+import { type ReactNode, useContext } from 'react'
 import { hasDream } from '../../net/hasDream'
 import type { GameState, Player } from '../../net/protocol'
 import { CarNote } from '../affairs/CarNote'
@@ -34,13 +34,11 @@ import { NEWS_SHOWN, TurnNews } from './TurnNews'
 import type { ActionSender } from './useAction'
 import { useOncePerGame } from './useOncePerGame'
 import { useTurnNews } from './useTurnNews'
+import { InReel } from './InReel'
 
 interface Props extends ActionSender { me: Player; state: GameState }
 
-/** Whether the dice stand under what there is to read, as in the reel. On the table they lie on a block of their own. */
-export const WithDice = createContext(false)
-
-/** What there is to read and to settle before a roll. */
+/** What there is to read and to settle before a roll, all in one place, as the reel shows it. On the table `BeforeRoll` has what has to be settled, and the things have the rest. */
 export function RollStage({ me, state, act, busy }: Props) {
   const boosted = me.boostTurns > 0
   const justEscaped = me.escapedTurn === state.turnNo
@@ -59,7 +57,7 @@ export function RollStage({ me, state, act, busy }: Props) {
   const market = me.ring === 'inner' ? marketHint(state, me) : null
   const introduceMarket = useOncePerGame('tgw-market-hint', advising && !introduce && market !== null, state)
   const introducing = introduce || introduceMarket
-  const withDice = useContext(WithDice)
+  const withDice = useContext(InReel) !== null
   return (
     <Stage
       title={justEscaped ? 'Welcome to The Good Life' : withDice ? 'Your turn' : undefined}
@@ -93,3 +91,6 @@ export function RollStage({ me, state, act, busy }: Props) {
     </Stage>
   )
 }
+
+/** Round whatever the reel shows of a move. */
+export const WithDice = ({ children }: { value?: boolean; children: ReactNode }) => <InReel value={RollStage}>{children}</InReel>

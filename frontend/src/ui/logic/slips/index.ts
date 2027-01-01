@@ -1,14 +1,8 @@
 import type { GameState, Mine, Player } from '../../../net/protocol'
 import type { ThingName } from '../things'
-import { bookSlips } from './book'
-import { dreamSlips } from './dream'
 import { flagSlips } from './flag'
-import { keysSlips } from './keys'
-import { passportSlips } from './passport'
-import { plateSlips } from './plate'
-import { postSlips } from './post'
+import { piecesOf } from './homes'
 import { seatsSlips } from './seats'
-import { sharesSlips } from './shares'
 
 /** What comes first where one thing has more to say than fits. Advice, which can wait for another turn, is last of all. */
 export const ORDER = ['roll', 'due', 'cost', 'brought', 'advice'] as const
@@ -25,6 +19,8 @@ export interface Slip {
   phone: string
   /** There is something to open or to settle, which the square in lamplight says. */
   mark?: boolean
+  /** The same on most turns, such as what is set aside for tax. It is in the name of its thing and in its page, and never sticks out. */
+  quiet?: boolean
   /** How long it stays out: until this player rolls again, for a round, until it is opened, or until it is settled. */
   until: 'roll' | 'round' | 'opened' | 'settled'
 }
@@ -32,14 +28,8 @@ export interface Slip {
 /** On somebody's place card, where everybody reads it. */
 export interface SeatSlip extends Slip { playerId: string; /** The turn it is from, as the newest two show. */ turn: number }
 
-/** News of a player's own things may draw on what only they know. */
-export type OwnSlips = (state: GameState, me: Player, mine: Mine | null) => Slip[]
 /** News for place cards and the flag. It is never given what only one player knows, so it cannot tell it. */
 export type PublicSlips<Kind extends Slip = Slip> = (state: GameState) => Kind[]
-
-const SOURCES: Record<ThingName | 'post', OwnSlips> = {
-  dream: dreamSlips, book: bookSlips, keys: keysSlips, passport: passportSlips, shares: sharesSlips, plate: plateSlips, post: postSlips,
-}
 
 export type SlipPlace = ThingName | 'post' | 'flag'
 export interface AllSlips extends Record<SlipPlace, Slip[]> { seats: SeatSlip[] }
@@ -49,14 +39,15 @@ export const inOrder = <Kind extends Slip>(slips: Kind[]): Kind[] => [...slips].
 
 /** All that is new, by the thing it belongs to. */
 export function slipsFor(state: GameState, me: Player, mine: Mine | null): AllSlips {
-  const own = Object.fromEntries(Object.entries(SOURCES).map(([place, tell]) => [place, inOrder(tell(state, me, mine))])) as Record<ThingName | 'post', Slip[]>
-  return { ...own, flag: inOrder(flagSlips(state)), seats: seatsSlips(state) }
+  const all: AllSlips = { dream: [], book: [], keys: [], passport: [], shares: [], plate: [], post: [], flag: flagSlips(state), seats: seatsSlips(state) } // what is private goes on things, as the envelope has no room for a mark yet
+  for (const piece of inOrder(piecesOf(state, me, mine))) all[piece.on].push(piece)
+  return all
 }
 
 /** What one slip on a thing says: the first of them, and how many more are inside. */
 export function onTop(slips: Slip[]): { slip: Slip; more: string | null } | null {
-  const [slip] = inOrder(slips)
-  return slip ? { slip, more: slips.length > 1 ? `and ${slips.length - 1} more` : null } : null
+  const [slip, ...rest] = inOrder(slips.filter(({ quiet }) => !quiet))
+  return slip ? { slip, more: rest.length > 0 ? `and ${rest.length} more` : null } : null
 }
 
 const SEATS_SHOWN = 2
@@ -71,6 +62,6 @@ export const filedUnder = (place: SlipPlace | 'seats'): Filed => FILES[place]
 
 /** How many things are new, said once for somebody who does not see them. */
 export function newsCount({ seats: _, ...places }: AllSlips): string | null {
-  const count = Object.values(places).filter((slips) => slips.length > 0).length
+  const count = Object.values(places).filter((slips) => slips.some(({ quiet }) => !quiet)).length
   return count === 0 ? null : count === 1 ? '1 thing is new' : `${count} things are new`
 }

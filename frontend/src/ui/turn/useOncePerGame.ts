@@ -1,23 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import type { GameState } from '../../net/protocol'
+import { recall, remember } from '../logic/slips/once'
 import { tell, tellEach, type Told } from '../logic/telling'
-
-/** Storage throws in some private windows, where the worst that can happen is being told again. */
-function recall<T>(key: string): T | null {
-  try {
-    return JSON.parse(sessionStorage.getItem(key) ?? 'null') as T | null
-  } catch {
-    return null
-  }
-}
-
-function remember(key: string, told: unknown) {
-  try {
-    sessionStorage.setItem(key, JSON.stringify(told))
-  } catch {
-    // Nothing to do: see recall.
-  }
-}
 
 // What is told is read once a turn, so that it stays on screen for all of it. What to remember starts from what is stored by then, since a turn
 // goes on after its news: writing what was known when it began would forget the telling.
