@@ -99,7 +99,8 @@ async function checkQuestion(ada) {
   await page.setViewportSize({ width: 320, height: 640 })
   await button(ada, 'Carry on living').evaluate((carryOn) => {
     const rules = [...document.styleSheets].flatMap((sheet) => [...sheet.cssRules])
-    const [, name] = rules.map(({ selectorText }) => /^\.(\S*asked\S*) button$/.exec(selectorText)).find(Boolean)
+    // the games kept on a device ask too, by a style of the same name whose buttons may shrink
+    const [, name] = rules.filter(({ style }) => style?.flexShrink === '0').map(({ selectorText }) => /^\.(\S*asked\S*) button$/.exec(selectorText)).find(Boolean)
     const question = document.createElement('div')
     question.className = name
     for (const words of ['Carry on too', 'No, thank you']) {
