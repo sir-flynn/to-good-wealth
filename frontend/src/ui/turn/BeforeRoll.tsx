@@ -17,12 +17,11 @@ import { HOMES, type Piece } from '../logic/slips/homes'
 import { SleepingNews } from '../sleeping/SleepingNews'
 import { usePlaces } from '../table/usePlaces'
 import { HiddenAsked } from '../tax/HiddenAsked'
-import { MinistryNews } from '../tax/MinistryNews'
-import { VATNews } from '../vat/VATNews'
 import styles from './BeforeRoll.module.css'
 import { OnDusk } from './Dealt'
 import { Decisions } from './Decisions'
 import { First, useFirst } from './First'
+import { LetterSlip } from './LetterSlip'
 import { CASE_FIRST } from './RollButtons'
 import type { ActionSender } from './useAction'
 import { WhatIsNew } from './WhatIsNew'
@@ -47,13 +46,14 @@ export function BeforeRoll({ state, me, mine, pieces, act, busy }: Props) {
     ...(form === 'laptop' ? [] : passedNews(state, me.id)), // place cards have room for a slip only on a laptop
   ].filter(Boolean)
   const sleeping = mine?.sleeping?.inCar
-  const letters = Boolean(mine?.hidden?.asking || mine?.honours?.letter || me.ministry?.news || me.taxes?.news || me.vat?.news)
+  const letters = [me.ministry?.news ?? me.taxes?.news, me.vat?.news].filter((news) => news !== undefined)
+  const asked = mine?.hidden?.asking || mine?.honours?.letter
   const first = useFirst(state, me)
   const last = isLastRound(state) && state.race && scoreOf(state, me.id) // as LastBuys has it
   const closing = useGame(({ status }) => status === 'open') && Boolean(state.closing)
   useEffect(() => { if (closing) LastBuys.fetch() }, [closing])
   const settling = openDecisions(state, me).length > 0 || pieces.some(({ name }) => name === 'part')
-  if (news.length + said.length === 0 && !settling && !sleeping && !letters && !last && !first) return <span className={styles.calm} hidden />
+  if (news.length + said.length === 0 && !settling && !sleeping && letters.length === 0 && !asked && !last && !first) return <span className={styles.calm} hidden />
   return (
     <div className={styles.slips} data-paper="" data-on="paper" data-lifted={lifted || undefined}>
       <div className={styles.all} data-part>
@@ -63,8 +63,7 @@ export function BeforeRoll({ state, me, mine, pieces, act, busy }: Props) {
         {mine?.honours?.letter && <ul aria-label="A letter that only you can see"><HonourLetter letter={mine.honours.letter} act={act} busy={busy} /></ul>}
         <HiddenAsked act={act} busy={busy} />
         {sleeping && <div className={styles.note}><SleepingNews act={act} busy={busy} /></div>}
-        <MinistryNews me={me} />
-        <VATNews me={me} />
+        {letters.length > 0 && <ul aria-label="From the Ministry">{letters.map((news) => <LetterSlip key={news.title} news={news} to={me.name} />)}</ul>}
         <BuildLine state={state} me={me} />
         {last && <PartBoundary><Suspense><OnDusk><LastBuys state={state} me={me} /></OnDusk></Suspense></PartBoundary>}
         {news.length > 0 && <WhatIsNew me={me} pieces={news} />}

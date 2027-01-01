@@ -8,8 +8,13 @@ import { Hud } from '../../../src/ui/Hud'
 import { gift, ground, heard, suit } from '../../../src/ui/logic/testLife'
 import { stamps } from '../../../src/ui/logic/testState'
 import { useSettled } from '../../../src/ui/turn/settled'
+import { LastBuys } from '../../../src/ui/turn/BeforeRoll'
+import { Welcome } from '../../../src/ui/turn/First'
 import type { Drawn } from '../moment'
 import { evening, goodLife } from '../people'
+
+Welcome.fetch() // as a game has them by then
+LastBuys.fetch()
 
 /** The whole game, with a slip by the dice pressed if there is a `press`, by the start of its words. */
 function InGame({ press }: { press?: string }) {
@@ -76,6 +81,10 @@ export const moments: Drawn[] = [
   moment('welcome', arrived(), 'Welcome', { arrival: 'Nobody ever asked where the first deposit came from.' } as Mine),
   moment('away', long(goodLife({ missed })), 'While you'),
   moment('a letter in confidence', goodLife({}, {}), undefined, { honours: { letter } } as Mine),
+  moment('letters from the Ministry', evening({ ministry: { ...ministry, late: undefined, news: { title: 'A brown envelope', body: 'It is the kind with a little window that nobody wants to open. The Ministry of Brown Envelopes writes: you have income that nobody has taxed. Tell us by 5 October. You have now told them, and that costs nothing.' } } as Player['ministry'], vat: { turnover: 95_000, line: 90_000, trades: [], registered: true, news: { title: 'You are registered', body: 'Your businesses charge VAT from today.' } } as unknown as Player['vat'] })),
+  moment('sleeping in the car', evening(), undefined, { sleeping: { inCar: true, home: 900, costs: 120, goHome: 450, paydays: 1, left: 2, saved: 780, cost: 0, news: 'The windows had frost on the inside.' } } as Mine),
+  moment('a part to build', goodLife({ cash: 3_000_000, building: { cost: 2_000_000 } as Player['building'] }, { landmarks: [{ id: 'ferry', name: 'The Ferry', does: 'Visits cost half.', parts: [], of: 4, open: true }] as unknown as GameState['landmarks'] })),
+  moment('asked about tax', evening(), undefined, { hidden: { things: ['A loft'], tax: 4000, interest: 200, penalty: 800, total: 5000, later: 9000, laterPoints: 4, asking: true } } as Mine),
   moment('a last turn', goodLife({ cash: 6_500_000, stamps: stamps(3) }, { closing: { left: 1, total: 2 } as GameState['closing'] })),
   moment('a dream to reach', goodLife({ cash: 6_500_000, stamps: stamps(11), pos: 30 })),
   moment('wings', goodLife({ learnt: [{ kind: 'wings' }] as Player['learnt'] })),

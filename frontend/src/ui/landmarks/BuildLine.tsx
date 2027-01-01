@@ -4,6 +4,7 @@ import { Button } from '../common/Button'
 import { isLastRound } from '../logic/closing'
 import { canBuild, nextPart, offeredWords } from '../logic/landmarks'
 import { useOpenPanel } from '../panels'
+import { Mark } from '../table/Slip'
 import { useSettled } from '../turn/settled'
 import styles from '../turn/Decision.module.css'
 
@@ -17,8 +18,9 @@ export function BuildLine({ state, me }: { state: GameState; me: Player }) {
   if (!part || !canBuild(state, me) || isLastRound(state) || seen === seenKey(state)) return null
   return (
     <Button className={styles.decision} aria-haspopup="dialog" onClick={() => open('landmarks')}>
-      <span className={styles.title}>Build a part of a landmark, {shortMoney(part.cost)}</span>
-      <span className={styles.detail}>{state.race?.worth.part ?? 0} points for good. On offer: {offeredWords(state)}.</span>
+      <span className={styles.mark}><Mark /></span>
+      <span className={styles.told}><span className={styles.title}>Build a part of a landmark, {shortMoney(part.cost)}</span>
+      <span className={styles.detail}>{state.race?.worth.part ?? 0} points for good. On offer: {offeredWords(state)}.</span></span>
     </Button>
   )
 }

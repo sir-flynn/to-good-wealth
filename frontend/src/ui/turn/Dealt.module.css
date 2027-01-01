@@ -38,7 +38,7 @@
 
 /* The title keeps clear of the way out. */
 .dealt header {
-  padding-right: 52px !important;
+  padding-right: 40px !important;
 }
 
 /* The words of these are paragraphs, lists and facts. */
@@ -58,6 +58,15 @@
   height: 100%;
   object-fit: cover;
   object-position: 50% 80%;
+}
+
+/* One button among the words is what the card is for, so it stays in view. */
+.dealt [data-part] > :global(.button),
+.dealt [data-part] > div:only-child:not([class*='_row_'], [class*='answers']) > :global(.button) {
+  position: sticky;
+  bottom: 0;
+  flex: none;
+  background: var(--ground);
 }
 
 .dusk:empty {
@@ -86,7 +95,7 @@
 }
 
 /* There what is to be answered stands beside its answers too. */
-.dealt[data-form='side'] [data-part]:has(> [class*='_row_']) {
+.dealt[data-form='side'] [data-paper] > div:only-child [data-part]:has(> [class*='_row_']) {
   display: grid;
   flex: 1 1 auto;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -95,11 +104,11 @@
   padding-top: 14px; /* room for a thumb round a question mark on the first line */
 }
 
-.dealt[data-form='side'] [data-part] > :not([class*='_row_']) {
+.dealt[data-form='side'] [data-paper] > div:only-child [data-part] > :not([class*='_row_']) {
   grid-column: 1;
 }
 
-.dealt[data-form='side'] [data-part] > [class*='_row_'] {
+.dealt[data-form='side'] [data-paper] > div:only-child [data-part] > [class*='_row_'] {
   top: 0;
   bottom: auto;
   grid-row: 1 / span 12;
@@ -109,7 +118,7 @@
   overflow: hidden auto;
 }
 
-.dealt[data-form='side'] [class*='_row_'] > button {
+.dealt[data-form='side'] [data-paper] > div:only-child [class*='_row_'] > button {
   flex: 1 1 100%;
 }
 
