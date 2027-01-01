@@ -100,6 +100,14 @@ export class Governor {
     this.settledAt = Math.max(this.settledAt, this.clock + SETTLE_MS / 3)
   }
 
+  /** The player has every dot back. What was measured with fewer says nothing now, so it settles before it judges. What it knows of the levels stays. */
+  settle() {
+    this.pause()
+    this.stalls = this.heldAt = 0
+    this.trial = null
+    this.settledAt = this.clock + SETTLE_MS
+  }
+
   private judge(average: number, fullSize: boolean, mostMs: number): Level | null {
     const { trial } = this
     const slowMs = this.climbed ? Math.min(mostMs, SLOW_MS) : mostMs // a finer level that is only bearable is no gain on one that was smooth and had all its dots

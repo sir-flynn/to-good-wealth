@@ -1,5 +1,6 @@
 import { Quaternion, Vector3, type WebGLRenderer } from 'three'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { forgetDots } from '../../settings/fewerDots'
 import { emptyGlobe, emptyOuting, seatedCamera } from './fixtures'
 import { type BoardSide, Journey } from './journey'
 import { boardAt, JOIN, type Outing, type Showings } from './outing'
@@ -145,6 +146,17 @@ describe('for somebody who wants less movement', () => {
     expect(shown.at(-1)!.clock).toBeCloseTo(again.at(-1)!.clock)
     journey.goHome()
     expect(pictures(1).length).toBeGreaterThan(55)
+  })
+
+  it('draws a picture that rests anew once every dot has come back', () => {
+    still = true
+    journey.welcome(outing)
+    run(() => journey.stage === 'there')
+    pictures(3)
+    forgetDots()
+    expect(pictures(0.5).length).toBeGreaterThan(25)
+    expect(pictures(4).length).toBeLessThan(120)
+    journey.end()
   })
 
   it('draws every picture for everybody else, with a clock that runs', () => {

@@ -2,8 +2,9 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { defaultChoices, knownVisits, type Choices } from './defaults'
 import { guessLevel, highestLevel, isCramped, readDevice } from './device'
+import { forgetDots } from './fewerDots'
 import { keep, learnSlow, learnSmooth, nothingLearnt, recall, startingLevel, timesTooSlow } from './learnt'
-import { LEVELS, stepLevel, type Level } from './levels'
+import { LEVELS, stepLevel, type Level, type Quality } from './levels'
 
 interface Settings extends Choices {
   activeQuality: Level
@@ -63,6 +64,13 @@ export const useSettings = create<Settings>()(
     },
   ),
 )
+
+/** The player asks for a level or for Auto, which may be what they have already: then only the dots come back, and Auto goes on from where it is. */
+export function chooseLevel(quality: Quality) {
+  const now = useSettings.getState()
+  if (quality !== now.quality) now.set({ quality })
+  forgetDots()
+}
 
 /** Only Auto calls this, when measured frame time says so. */
 export const setAutoLevel = (level: Level) =>

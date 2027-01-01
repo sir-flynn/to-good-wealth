@@ -1,6 +1,7 @@
 import { useThree } from '@react-three/fiber'
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react'
 import type { WebGLRenderer } from 'three'
+import { timesForgotten, whenForgotten } from '../../settings/fewerDots'
 import { useQuality } from '../../settings/quality'
 import { useSettings } from '../../settings/store'
 import type { BoardSide, Outing } from '../../world'
@@ -113,9 +114,10 @@ function useLevel(): Level {
   const { maps, place } = useQuality()
   const behind = useDots(s => s.kept < 1)
   const auto = useSettings(s => s.quality === 'auto')
-  const plain = useRef(false)
-  plain.current = auto && (plain.current || behind) // and it stays so, as nothing has changed but the work
-  return { maps, dots: place, place: plain.current && place !== 'low' ? 'phone' : place }
+  const asked = useSyncExternalStore(whenForgotten, timesForgotten)
+  const plain = useRef({ asked, is: false })
+  plain.current = { asked, is: auto && ((plain.current.is && plain.current.asked === asked) || behind) } // and it stays so until the player chooses a level, as nothing has changed but the work
+  return { maps, dots: place, place: plain.current.is && place !== 'low' ? 'phone' : place }
 }
 
 /** The same for as long as the canvas is, whatever level is chosen meanwhile: a place made for another is made again when it is next wanted. */

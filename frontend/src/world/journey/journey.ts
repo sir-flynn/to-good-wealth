@@ -2,6 +2,7 @@ import { type PerspectiveCamera, Quaternion, type Vector3, type WebGLRenderer } 
 import type { GlobeParts } from '../../scene/globe/boardGlobe'
 import type { Act } from '../../scene/stage/stage'
 import { type Shown, Showing } from '../../scene/stage/Showing'
+import { whenForgotten } from '../../settings/fewerDots'
 import { type Spot, toPlace } from '../planet/axes'
 import { setLens } from '../planet/planet'
 import type { View } from '../places/kit/view'
@@ -112,7 +113,8 @@ export class Journey implements Act {
     this.door = place.viewOf('door', this.aspect)
     const looker = new Looker(this.door, place.hand, place.groundAt)
     this.looker = looker
-    this.letGo = turnedBy(this.needs.canvas, looker, () => this.stage === 'there')
+    const letGo = [turnedBy(this.needs.canvas, looker, () => this.stage === 'there'), whenForgotten(() => { this.unchanged = 0 })] // or a picture that rests would stay as soft as it is
+    this.letGo = () => { for (const each of letGo) each() }
     this.resize()
   }
 

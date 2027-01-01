@@ -58,6 +58,12 @@ export class Load {
     return slow
   }
 
+  /** Knows nothing any more of how things stand, and looks again soon. */
+  forget() {
+    this.stop()
+    this.nextAt = this.well = 0
+  }
+
   /** Forgets what is half measured, as when something else is drawn. */
   stop() {
     this.spent = this.pictures = this.asked = 0

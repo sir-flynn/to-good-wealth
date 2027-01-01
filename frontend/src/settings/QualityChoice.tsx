@@ -3,11 +3,15 @@ import { audio } from '../audio'
 import { HEAT_NOTE, LEVEL_NAMES, LEVEL_NOTES } from './copy'
 import { LEVELS, type Quality } from './levels'
 import { ReloadNote } from './ReloadNote'
-import { useSettings } from './store'
+import { chooseLevel, useSettings } from './store'
 import styles from './Settings.module.css'
 
 export function QualityChoice() {
-  const { quality, activeQuality, set } = useSettings()
+  const { quality, activeQuality } = useSettings()
+  const choose = (value: Quality) => {
+    audio.play('ui-click')
+    chooseLevel(value)
+  }
   const autoNote = quality === 'auto'
     ? `Adjusts to keep the game smooth. Using ${LEVEL_NAMES[activeQuality]} now.`
     : 'Adjusts to keep the game smooth.'
@@ -26,10 +30,8 @@ export function QualityChoice() {
               type="radio"
               name="quality"
               checked={quality === value}
-              onChange={() => {
-                audio.play('ui-click')
-                set({ quality: value })
-              }}
+              onChange={() => choose(value)}
+              onClick={() => { if (quality === value) choose(value) }} // which is no change
             />
             <span>
               <span className={styles.name}>{name}</span>

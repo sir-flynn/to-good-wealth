@@ -4,6 +4,7 @@ import { CardTime, cardTime } from '../scene/pace/CardTime'
 import { measured, whenJudgedAgain } from '../scene/pace/FrameTimes'
 import { keepMoving } from '../scene/pace/leases'
 import { useDots } from '../scene/stage/thrift'
+import { whenForgotten } from './fewerDots'
 import { Governor, HOLDS_MS } from './governor'
 import type { Level } from './levels'
 import { qualityOf } from './quality'
@@ -59,10 +60,15 @@ function Measure() {
       cardTime.now = trial.current
       atFullPace.current = keepMoving('trial of a level')
     }
-    const stop = whenJudgedAgain(tryOut)
+    const stops = [whenJudgedAgain(tryOut), whenForgotten(() => {
+      governor.current?.settle()
+      if (!trial.current) return
+      tried = null // half of it was measured with fewer dots
+      tryOut()
+    })]
     document.addEventListener('visibilitychange', pause)
     return () => {
-      stop()
+      for (const stop of stops) stop()
       stopTrial()
       document.removeEventListener('visibilitychange', pause)
     }
