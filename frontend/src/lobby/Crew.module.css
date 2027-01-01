@@ -53,5 +53,13 @@
 
   .card {
     flex: 1 1 0;
+    padding-inline: 2px;
+  }
+}
+
+/* “Choosing” is the longest word of them. */
+@media (orientation: landscape) {
+  .me {
+    flex-grow: 1.4;
   }
 }
