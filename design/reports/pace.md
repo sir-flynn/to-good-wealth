@@ -57,7 +57,11 @@ At rest the game draws every other refresh on purpose, so 33 to 36 between pictu
 
 ## Reviews
 
-Both reviewers read the finished code. The engineer found eight faults that count, all mended, with tests for most: Auto could go back to the level it had given up; the turn before the way home was drawn as if nobody moved, and the test for it did not turn; making a window larger and smaller cost dots each time; a place forgot its number when it was made again; a card that never answers kept Auto waiting; a card at rest could look slow; and a place that was ready was thrown away when the board let go of its first dot. The security review found nothing that stands in the way. Left: the old entry `tgw-pace` stays in browsers that ran a development build. It was never released.
+Both reviewers read the finished code. The engineer found eight faults that count, all mended, with tests for most: Auto could go back to the level it had given up; the turn before the way home was drawn as if nobody moved, and the test for it did not turn; making a window larger and smaller cost dots each time; a place forgot its number when it was made again; a card that never answers kept Auto waiting; a card at rest could look slow; and a place that was ready was thrown away when the board let go of its first dot. The security review found nothing that stands in the way. Left: the old entry `tgw-pace` stays in browsers that ran a development build. It was never released. What was mended after the review has not been reviewed again.
+
+## Checks
+
+Types and the budget pass. Of 4915 tests 6 do not on this laptop, in files that this branch does not touch: three need links or file names that Windows refuses, and three took longer than five seconds while everything ran at once. Those three pass by themselves. `npm run levels -- --card d3d11 --browser msedge` passes on the Iris: the picture stood still for 111 ms at most, and for 134 before. Drawn in software, `npm run levels -- --browser msedge` fails on this laptop for pictures that stand still, and does so without this branch too: 12 to 24 seconds at worst with it, 30 without. No CI was started.
 
 ## Left
 
