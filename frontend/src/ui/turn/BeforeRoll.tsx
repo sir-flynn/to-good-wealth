@@ -3,6 +3,7 @@ import { partOf } from '../../part'
 import { PartBoundary } from '../../PartBoundary'
 import type { GameState, Mine, Player } from '../../net/protocol'
 import { useGame } from '../../net/store'
+import { CallTime } from '../closing/CallTime'
 import { HonourLetter } from '../honours/HonourNews'
 import { BuildLine } from '../landmarks/BuildLine'
 import { caseToAnswer, openDecisions } from '../logic/decisions'
@@ -31,7 +32,7 @@ export const LastBuys = partOf(() => import('../race/LastBuys'), 'LastBuys')
 
 interface Props extends ActionSender { state: GameState; me: Player; mine: Mine | null; pieces: Piece[] }
 
-/** The slips by the dice: what can be settled before they are thrown, each with a card behind it, and the whole of what is new. On a calm turn there are none. */
+/** The slips by the dice: what can be settled before they are thrown, each with a card behind it, and the whole of what is new. On a calm turn there are none, and finishing early is behind the flag alone. */
 export function BeforeRoll({ state, me, mine, pieces, act, busy }: Props) {
   const { form } = usePlaces().places
   const news = pieces.filter(({ name, quiet, mark }) => !quiet && !mark && !HOMES[name].inside)
@@ -67,6 +68,7 @@ export function BeforeRoll({ state, me, mine, pieces, act, busy }: Props) {
         <BuildLine state={state} me={me} />
         {last && <PartBoundary><Suspense><OnDusk><LastBuys state={state} me={me} /></OnDusk></Suspense></PartBoundary>}
         {news.length > 0 && <WhatIsNew me={me} pieces={news} />}
+        <CallTime state={state} me={me} act={act} busy={busy} />
       </div>
     </div>
   )

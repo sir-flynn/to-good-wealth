@@ -43,6 +43,7 @@
 
 /* The words of these are paragraphs, lists and facts. */
 .dealt [data-part] {
+  scroll-padding-block: 24px 84px; /* what the keyboard comes to stops clear of the button at the foot */
   display: flex;
   flex-direction: column;
   gap: 10px;
