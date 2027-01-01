@@ -14,7 +14,8 @@ import { passedNews } from '../logic/passed'
 import { secondTurn } from '../logic/race'
 import { scoreOf } from '../logic/standings'
 import { isFull } from '../logic/slips/full'
-import { HOMES, type Piece, piecesOf } from '../logic/slips/homes'
+import { HOMES, type Piece } from '../logic/slips/homes'
+import { useFresh } from '../logic/slips/useFresh'
 import { SleepingNews } from '../sleeping/SleepingNews'
 import { usePlaces } from '../table/usePlaces'
 import { HiddenAsked } from '../tax/HiddenAsked'
@@ -56,7 +57,7 @@ function useSlips({ state, me, mine }: Turn, pieces: Piece[], phone: boolean) {
 
 /** Whether there is anything to lay by the dice, and whether it is much. On a calm turn there is nothing, and finishing early is behind the flag. */
 export function useBeside(turn: Turn, phone: boolean) {
-  const pieces = piecesOf(turn.state, turn.me, turn.mine)
+  const pieces = useFresh(turn.state, turn.me, turn.mine)
   return { any: useSlips(turn, pieces, phone).any, full: isFull(turn, pieces) }
 }
 
@@ -76,7 +77,7 @@ export function BeforeRoll({ state, me, mine, pieces, act, busy }: Props) {
         {letters.length > 0 && <ul aria-label="From the Ministry">{letters.map((news) => <LetterSlip key={news.title} news={news} to={me.name} />)}</ul>}
         <BuildLine state={state} me={me} />
         {last && <PartBoundary><Suspense><div className={styles.note}><LastBuys state={state} me={me} /></div></Suspense></PartBoundary>}
-        {news.length > 0 && <WhatIsNew me={me} pieces={news} />}
+        {news.length > 0 && <WhatIsNew state={state} me={me} pieces={news} />}
       </div>
     </div>
   )

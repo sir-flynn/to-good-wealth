@@ -5,13 +5,14 @@ import { audio } from '../../audio'
 import { Explain } from '../common/Explain'
 import { Icon } from '../common/Icon'
 import text from '../common/text.module.css'
-import { marketShut, otherShares, reportsKey } from '../logic/investing'
+import { marketShut, otherShares, reportOf } from '../logic/investing'
 import { type Asked, askedNews } from '../logic/owning'
+import { readIn, useRead } from '../logic/slips/read'
 import { useOpenPanel } from '../panels'
 import { Opened } from '../table/Opened'
 import { TAB } from '../table/SheetTabs'
+import { Mark } from '../table/Slip'
 import { useWindow } from '../table/useWindow'
-import { useSettled } from '../turn/settled'
 import { useAction } from '../turn/useAction'
 import { cardPrice, CardSharePage, CardShares, SETS_PRICE, whenSold } from './CardShares'
 import { Choice } from './Choice'
@@ -23,6 +24,7 @@ import { cardPage, companyPage, endedPage, endedWords, firstPage, howMany, isNew
 import page from './Page.module.css'
 import { Certificate, SmallChart } from './PriceChart'
 import { useSaid } from './useSaid'
+import { useReads } from './useUnread'
 
 interface Props { state: GameState; me: Player; onClose: () => void }
 
@@ -36,16 +38,17 @@ export function InvestorReports({ state, me, onClose }: Props) {
   const { form } = useWindow().places
   const openPanel = useOpenPanel()
   const error = useGame((game) => game.error)
-  const [read] = useState(() => useSettled.getState().market) // as it was when the folder was opened, so that the marks stay while it is
+  const [read, setRead] = useState(() => readIn(useRead.getState(), state, me).reports) // as it was when the folder was opened, and each that has been looked at since
   const [wanted, setWanted] = useState<Page | null>(() => firstPage(state, me, read))
   const [asked, setAsked] = useState<Asked>()
-  const reports = reportsKey(state)
-  useEffect(() => useSettled.setState({ market: reports }), [reports])
+  useReads(state, me)
 
   const { companies = [], endings = [] } = state
   const cards = otherShares(state, me)
   const { company, ending, card } = pageNow(state, wanted)
   const at = company?.id ?? ending?.id ?? card?.id
+  const reading = company && reportOf(company)
+  if (reading && !read.includes(reading)) setRead([...read, reading])
   const two = form === 'laptop'
   const sold = asked ? askedNews(asked, state, me) : null
   const sell = (holding: Holding, qty: number, sum: number) => {
@@ -87,6 +90,7 @@ export function InvestorReports({ state, me, onClose }: Props) {
             <Choice
               key={each.id} name={each.name} chosen={each.id === at} onChoose={() => turnTo(companyPage(each))} label={fresh ? 'new report' : undefined} tab={!two}
               {...(two && { price: each.price, words: `${moved(each)}${fresh ? '.' : ''}`, icon: <SmallChart prices={each.reports.map(({ price }) => price)} />, children: fresh && <NewMark /> })}
+              {...(!two && fresh && { children: <Mark /> })}
             />
           )
         })}
@@ -113,7 +117,7 @@ export function InvestorReports({ state, me, onClose }: Props) {
       <div className={styles.folder}>
         {two && list}
         <div ref={shown} tabIndex={-1} className={styles.shown}>
-          {company && <CompanyReport key={at} company={company} state={state} me={me} open={!marketShut(state, me)} act={act} busy={busy} fresh={isNew(read, company)} more={!two && <>{lessons}{ended}</>} />}
+          {company && <CompanyReport key={at} company={company} state={state} me={me} open={!marketShut(state, me)} act={act} busy={busy} more={!two && <>{lessons}{ended}</>} />}
           {ending && <Ended key={at} ending={ending} myId={me.id} />}
           {card && two && holding && <CardSharePage key={at} holding={holding} state={state} me={me} busy={busy} onSell={sell} news={news} />}
           {card && !(two && holding) && (

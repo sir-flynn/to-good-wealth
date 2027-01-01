@@ -133,22 +133,22 @@ describe('news from the Ministry', () => {
 
 describe('letters that were kept', () => {
   const kept = (patch: Partial<Kept> = {}): Kept => ({ no: 1, round: 7, title: 'A year you had forgotten', body: 'It asks for the tax.', cost: 210, stamp: 'paid', ...patch })
-  const list = (letters: Kept[], older?: number) => words(<AllLetters letters={{ letters, older }} me={me} />)
+  const list = (letters: Kept[], older?: number) => words(<AllLetters letters={{ letters, older }} state={state([me])} me={me} />)
   it('are listed with their round and what came of them', () => {
-    expect(list([kept({ no: 2, title: 'A box', stamp: undefined, false: true }), kept()])).toContain('A box Round 7. A false one A year you had forgotten Round 7. Paid')
+    expect(list([kept({ no: 2, title: 'A box', stamp: undefined, false: true }), kept()])).toContain('A box Round 7. A false one A year you had forgotten Unread. Round 7. Paid')
   })
   it('say how many have gone', () => {
     expect(list([kept()], 5)).toContain('5 older letters have gone.')
     expect(list([kept()])).not.toContain('gone')
   })
   it('open as they were', () => {
-    const page = words(<OldLetter letter={kept()} me={me} />)
+    const page = words(<OldLetter letter={kept()} state={state([me])} me={me} />)
     for (const part of ['To Marlowe', 'It asks for the tax.', 'Paid £210']) expect(page).toContain(part)
     expect(page).not.toContain('copied')
-    expect(words(<OldLetter letter={kept({ false: true })} me={me} />)).toContain('This was a false one.')
+    expect(words(<OldLetter letter={kept({ false: true })} state={state([me])} me={me} />)).toContain('This was a false one.')
   })
   it('have words for having none, and for waiting', () => {
     expect(list([])).toBe('The Ministry has not written to you yet.')
-    expect(words(<AllLetters letters={null} me={me} />)).toBe('Looking in the drawer.')
+    expect(words(<AllLetters letters={null} state={state([me])} me={me} />)).toBe('Looking in the drawer.')
   })
 })

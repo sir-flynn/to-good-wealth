@@ -1,8 +1,10 @@
+import { useEffect } from 'react'
 import type { GameState, Mine, Player } from '../../net/protocol'
 import { useVerdictNews } from '../court/useVerdictNews'
 import { openedByOthers } from '../logic/landmarkNews'
 import { takenFrom } from '../logic/quarters'
 import { type Piece, piecesOf } from '../logic/slips/homes'
+import { forgetNews } from '../logic/slips/read'
 import { useRowNews } from '../rows/useRowNews'
 import { useWorldNews } from '../world/useWorldNews'
 import { useOnceEach, useOncePerGame } from './useOncePerGame'
@@ -18,5 +20,6 @@ export function useTell(state: GameState, me: Player, mine: Mine | null): Piece[
   useOncePerGame('tgw-honour-hint', says('near'), state)
   useOncePerGame('tgw-loan-hint', says('loans'), state)
   useOncePerGame('tgw-market-hint', says('market'), state)
+  useEffect(() => { if (state.phase === 'roll' && state.turnId === me.id) forgetNews(state, me, mine) }, [state, me, mine])
   return pieces
 }

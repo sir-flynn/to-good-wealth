@@ -74,7 +74,7 @@ function Laid({ state, myId, lies, live, pressing, nudge, gestures, onTouch }: P
   const story = Boolean(card?.publicity)
   const high = inner.height >= inner.width && least ? Math.min(least, cardRoom(inner, story)) : undefined // without its emblem, which leaves the picture more
   const { act, busy } = move.props
-  const { book, ...rest } = plainNews(told, me, false)
+  const { book, ...rest } = plainNews(told, me, [])
   const slips: ReturnType<typeof plainNews> = { ...rest, ...(useExplained(me) && book && { book }) }
   const touched = card ? touchedBy(card, shown, me) : me.ring === 'inner' ? 'keys' : 'book'
   const Moves = useMovement()

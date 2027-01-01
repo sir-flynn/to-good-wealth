@@ -1,6 +1,6 @@
 import { money } from '../../net/money'
 import type { Ending, GameState, Holding, Listing, Player } from '../../net/protocol'
-import { priceMove, stakeIn } from '../logic/investing'
+import { priceMove, reportOf, stakeIn } from '../logic/investing'
 
 /** What the folder is open at. The name stays when what it names has gone, so that nobody is moved to something else under their hand. */
 export interface Page { kind: 'company' | 'card' | 'ended'; id: string; name: string }
@@ -9,11 +9,11 @@ export const companyPage = ({ id, name }: Listing): Page => ({ kind: 'company', 
 export const cardPage = ({ id, name }: Holding): Page => ({ kind: 'card', id, name })
 export const endedPage = ({ id, name }: Ending): Page => ({ kind: 'ended', id, name })
 
-/** Whether a company has said something since the folder was last open. `read` is the key of what had been read by then: see reportsKey. */
-export const isNew = (read: string, { id, reports }: Listing) => !read.split(',').includes(`${id}:${reports.length}`)
+/** Whether a company has said something since the folder was last open. `read` is what had been read by then. */
+export const isNew = (read: string[], company: Listing) => !read.includes(reportOf(company))
 
 /** Where the folder opens: at news of a company that is theirs, or any news, or what is theirs, or the first. */
-export function firstPage({ companies = [] }: GameState, me: Player, read: string): Page | null {
+export function firstPage({ companies = [] }: GameState, me: Player, read: string[]): Page | null {
   const held = companies.filter(({ id }) => stakeIn(me, id))
   const first = held.find((company) => isNew(read, company)) ?? companies.find((company) => isNew(read, company)) ?? held[0] ?? companies[0]
   return first ? companyPage(first) : null

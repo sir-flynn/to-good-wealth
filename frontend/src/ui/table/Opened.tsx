@@ -11,7 +11,7 @@ import { useWindow } from './useWindow'
 /** What it is bound in, which says what thing it is. Without one it is a sheet of paper with its title on it. */
 export type Look = 'paper' | 'book' | 'passport' | 'picture' | 'folder' | 'flag' | 'plate' | 'post' | 'place' | 'everybody'
 
-export interface OpenedTabs { label: string; list: SheetTab[]; /** Where it begins, for tabs that bring what they open. */ start?: string; /** For whoever turns the pages by themselves. */ chosen?: string; onChoose?: (name: string) => void; /** The start of the ids of its tabs and pages. */ id?: string }
+export interface OpenedTabs { label: string; list: SheetTab[]; /** Where it begins, for tabs that bring what they open. */ start?: string; /** For whoever turns the pages by themselves. */ chosen?: string; onChoose?: (name: string) => void; /** For whoever only wants to know which is open. */ onTurn?: (name: string) => void; /** The start of the ids of its tabs and pages. */ id?: string }
 
 interface Props {
   title: string
@@ -66,10 +66,13 @@ export function Opened({ title, look = 'paper', onClose, closes = 'Close', note,
             {note && form === 'side' && <div className={styles.note}>{note}</div>}
           </header>
           {(list.length > 1 || beside) && (
+            <>
+            {!held && <i className={styles.side} aria-hidden="true" />}
             <div className={styles.tabs}>
-              {list.length > 1 && <SheetTabs label={tabs!.label} list={list} chosen={chosen} group={group} upright={form === 'side' || side === 'right'} onChoose={tabs!.onChoose ?? setTurned} />}
+              {list.length > 1 && <SheetTabs label={tabs!.label} list={list} chosen={chosen} group={group} upright={form === 'side' || side === 'right'} onChoose={tabs!.onChoose ?? ((name) => { setTurned(name); tabs!.onTurn?.(name) })} />}
               {beside}
             </div>
+            </>
           )}
           <div className={styles.paper} data-on={held ? 'dusk' : 'paper'}>
             {lost && <p role="alert" className={styles.lost}>{LOST}</p>}

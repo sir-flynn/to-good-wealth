@@ -14,6 +14,7 @@ import { needsWidth } from '../logic/craze'
 import { caseToAnswer, openDecisions } from '../logic/decisions'
 import { knows } from '../logic/hobby'
 import { type AllSlips, inOrder, slipsFor } from '../logic/slips'
+import { useFresh } from '../logic/slips/useFresh'
 import { type ThingName, thingsOf, touchedBy } from '../logic/things'
 import { DreamReady } from '../money/DreamReady'
 import type { OpenPanel, PanelName } from '../panels'
@@ -107,7 +108,7 @@ export function TableLayout({ state, me, moving, open }: LayoutProps) {
     ring: me.ring, seats: state.players.length, playing: state.players.findIndex(({ id }) => id === told.turnId),
     dealt: dealt && !hides, touched: aboutIn(move, state, me), story, need, least: need && height.least, folded: hides, strip,
   }
-  const slips = slipsFor(told, me, mine)
+  const slips = slipsFor(told, me, mine, useFresh(told, me, mine))
   const laid = useBeside({ state, me, mine }, layout !== 'laptop')
   const calm = lay === 'dice' && !(laid.any || late || me.still || state.encore || state.pause || state.call || (me.ring === 'outer' && knows(me, 'wings'))) // nothing but the dice
   const plain = plainNews(told, me, unread)
@@ -124,14 +125,8 @@ export function TableLayout({ state, me, moving, open }: LayoutProps) {
     if (askedTown) leaveTown()
     setFolded('')
   } })
-  const [posted, setPosted] = useState('') // which letters have been looked at, as what wants nothing is opened only once
-  const post = `${state.turnNo} ${slips.post.length}`
   const openPanel: OpenPanel = (panel) => {
-    if (panel === 'letters') {
-      if (settles('post')) return
-      setPosted(post)
-    }
-    open(panel)
+    if (panel !== 'letters' || !settles('post')) open(panel)
   }
   const openSeat = (id?: string) => {
     if (id) atSeat(id)
@@ -158,7 +153,7 @@ export function TableLayout({ state, me, moving, open }: LayoutProps) {
       })}
       strip={hides ? <FoldedStrip waits={waitsIn(move)} paused={Boolean(state.pause?.on)} onShow={fold} /> : strip && (town ? <TownStrip state={state} me={me} /> : <BayStrip state={state} me={me} />)}
       seats={<Seats state={told} me={me} slips={slips.seats} onOpen={openSeat} />}
-      corner={<><Brand /><Flag state={told} me={me} open={open} /><Corner open={openPanel} letters={slips.post.filter(({ key }) => hasCard(key) || posted !== post).map(({ words }) => words)} /></>}
+      corner={<><Brand /><Flag state={told} me={me} open={open} /><Corner open={openPanel} moving={moving} asks={slips.post.filter(({ key }) => hasCard(key)).map(({ words }) => words)} /></>}
       board={<Beside state={state} me={me} open={open} beside={beside} high={dealt || bare || calm ? 0 : height.stands} onNews={setNews} fold={upright && !strip && !calm ? { folded: !dealt && bare, onFold: fold } : null} />}
     />
   )

@@ -168,6 +168,24 @@
   font-weight: 700;
 }
 
+/* What is new in the page that it opens, under its name. */
+.fresh {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 18px;
+}
+
+.fresh i {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  outline: 1px solid var(--dusk);
+  background: var(--lamplight);
+}
+
 /* A laptop: the cover shows all round the pages, and its spine above and below them. */
 .opened[data-form='laptop'] .cover {
   box-shadow: 0 0 0 var(--edge) var(--cover);
@@ -189,7 +207,39 @@
   bottom: auto;
 }
 
-/* With room at the right, the tabs and the way out lie there on the table, and the title is only read out. */
+.side {
+  display: none;
+}
+
+/* With room at the right, the cover goes on there under the tabs and the way out, or they would lie among whatever is on the table, and the title is
+   only read out. As on a phone, one page is paper and the others are not. */
+.opened[data-tabs='right'] .side {
+  display: block;
+  position: absolute;
+  inset: calc(-1 * var(--edge)) -174px calc(-1 * var(--edge)) 100%;
+  background: var(--cover);
+}
+
+.opened[data-tabs='right'] .tab:not([aria-selected='true']) {
+  background: var(--plum);
+  box-shadow: inset 0 0 0 1px var(--mauve);
+  color: var(--plaster);
+}
+
+/* In one line with them. */
+.opened[data-tabs='right'] .side ~ .foot {
+  bottom: 0;
+  left: calc(100% + var(--edge));
+}
+
+.opened[data-tabs='right'] .side ~ .foot .close {
+  width: 154px;
+}
+
+.opened[data-tabs='right'] .tab:not([aria-selected='true']):hover {
+  background: var(--mauve);
+  color: var(--ink-strip);
+}
 .opened[data-tabs='right'] .title {
   position: absolute;
   width: 1px;
@@ -496,6 +546,48 @@
 
 .opened[data-look='paper']:not([data-form='laptop']) .body {
   padding: 14px calc(16px + var(--safe-right)) 16px 16px;
+}
+
+/* The post is as high as what there is to read, up to where any other sheet ends, and says on its cover what it is. */
+.opened[data-look='post'][data-form='laptop'] {
+  bottom: auto !important;
+}
+
+.opened[data-look='post'][data-form='laptop'] .cover {
+  height: auto;
+  min-height: 280px;
+  max-height: var(--high);
+}
+
+.opened[data-look='post'][data-tabs='right'] .header {
+  padding: 2px 30px 12px;
+}
+
+.opened[data-look='post'][data-tabs='right'] .title {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  font-size: 22px;
+  line-height: 32px;
+}
+
+/* From where the paper begins. */
+.opened[data-look='post'][data-tabs='right'] .tabs {
+  top: 54px;
+}
+
+.opened[data-look='post'][data-form='laptop'] .page {
+  height: auto;
+}
+
+.opened[data-look='post'][data-form='upright'] {
+  top: auto !important;
+}
+
+.opened[data-look='post'][data-form='upright'] .cover {
+  height: auto;
+  max-height: var(--high);
 }
 
 /* Beside these stands a thing that has a place of its own. */

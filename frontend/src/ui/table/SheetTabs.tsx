@@ -4,7 +4,7 @@ import { Icon } from '../common/Icon'
 import type { IconName } from '../common/icons'
 import styles from './Opened.module.css'
 
-export interface SheetTab { name: string; /** Where that is not its name. */ label?: string; icon?: IconName; /** The id of the page it opens, if not its own. */ opens?: string; content?: ReactNode }
+export interface SheetTab { name: string; /** Where that is not its name. */ label?: string; icon?: IconName; /** Under its name, where something in it is new: "2 unread". */ note?: string; /** The id of the page it opens, if not its own. */ opens?: string; content?: ReactNode }
 
 /** The look of a tab, for what stands among them and is none. */
 export const TAB = styles.tab
@@ -33,9 +33,9 @@ export function SheetTabs({ label, list, chosen, group, upright, onChoose }: Pro
   }
   return (
     <div ref={ref} role="tablist" aria-label={label} aria-orientation={upright ? 'vertical' : undefined} className={styles.list} onKeyDown={onKeyDown}>
-      {list.map(({ name, label: words = name, icon, opens }) => (
+      {list.map(({ name, label: words = name, icon, note, opens }) => (
         <button key={name} type="button" role="tab" id={tabIds(group, name).tab} aria-selected={name === chosen} aria-controls={opens ?? tabIds(group, name).page} tabIndex={name === chosen ? 0 : -1} className={styles.tab} onClick={() => choose(name)}>
-          {words}{icon && <Icon name={icon} size={22} weight={8} />}
+          {note ? <span>{words}<span className={styles.fresh}><i aria-hidden="true" />{note}</span></span> : words}{icon && <Icon name={icon} size={22} weight={8} />}
         </button>
       ))}
     </div>

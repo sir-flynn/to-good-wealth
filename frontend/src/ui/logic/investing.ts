@@ -80,9 +80,9 @@ export function marketShut({ phase, turnId, waiting, players, closing, pause }: 
   return null
 }
 
-/** Changes whenever a company publishes a report, or another takes its place. */
-export const reportsKey = ({ code, companies = [] }: Pick<GameState, 'code' | 'companies'>) =>
-  [code, ...companies.map(({ id, reports }) => `${id}:${reports.length}`)].join()
+/** A company and how many reports it has published, which is another once there is a new one. */
+export const reportOf = ({ id, reports }: Pick<Listing, 'id' | 'reports'>) => `${id}:${reports.length}`
+export const reportsOf = ({ companies = [] }: Pick<GameState, 'companies'>) => companies.map(reportOf)
 
 /** Companies whose story has just ended while this player held their shares: what came of each, until they next roll. Missing turns must not cost them the news. */
 export function endingNews({ endings = [] }: GameState, me: Player): string[] {

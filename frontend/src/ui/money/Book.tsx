@@ -87,6 +87,6 @@ export function Book({ state, cash, pages, start = 'Your money', onClose }: Prop
 /** Not a page of the book, but the other thing that money is kept in. `way` is for a line of a list. */
 function ToMarket({ state, way }: { state: GameState; way?: boolean }) {
   const open = useOpenPanel()
-  const unread = useUnread(state)
+  const unread = useUnread(state).length > 0
   return <button type="button" className={way ? WAY : TAB} onClick={() => { audio.play('ui-click'); open('investor') }}>Stock market{unread && <><span className={text.hidden}>, with a new report</span><Mark /></>}{way ? <WayIcons name="Stock market" /> : <Icon name={PICTURES['Stock market']} size={22} weight={8} />}</button>
 }
