@@ -178,7 +178,8 @@ export class Preparation {
       }
       const large = !shapes.has(thing.geometry) && weightOf(thing.geometry) > LARGE
       const fresh = this.draw(thing, camera)
-      await (fresh || large ? this.card(large) : this.turn())
+      // a card finishes a shader only as it first draws with it, which took one 120 ms, so no two of those go together
+      await (fresh || large ? this.card(true) : this.turn())
     }
   }
 

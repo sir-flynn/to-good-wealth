@@ -7,8 +7,12 @@ export const elsewhere = new WebGLRenderTarget(1, 1)
 
 export const nextTask = () => new Promise(resolve => setTimeout(resolve))
 
-/** The level that is being made ready while another is still drawn, whose shadows and water any shader asked for now will be drawn with. */
-export const coming: { look: Preset | null } = { look: null }
+/**
+ * The level that is being made ready, whose shadows and water any shader asked for now will be drawn with. It goes `gently` while another is
+ * still drawn: many shaders at once leave the processor nothing for the picture.
+ */
+export const coming: { look: Preset | null; gently: boolean } = { look: null, gently: false }
+let last: Promise<unknown> = Promise.resolve()
 
 /** Asks the graphics card for the shaders of everything in a scene, and does not wait for them. See `compileFor`. */
 export function askFor(target: WebGLRenderTarget | null, gl: WebGLRenderer, what: Object3D, camera: Camera, joins: Scene | null = null) {
@@ -22,7 +26,7 @@ export function askFor(target: WebGLRenderTarget | null, gl: WebGLRenderer, what
  * Prepares the shaders for everything in a scene without holding up the page. They differ between the screen and a render
  * target, so say which it will be drawn to. Something on its own also needs the scene whose lights it will join.
  */
-export function compileFor(target: WebGLRenderTarget | null, gl: WebGLRenderer, what: Object3D, camera: Camera, joins: Scene | null = null) {
+export function compileFor(target: WebGLRenderTarget | null, gl: WebGLRenderer, what: Object3D, camera: Camera, joins: Scene | null = null): Promise<unknown> {
   const compile = () => {
     const before = gl.getRenderTarget()
     gl.setRenderTarget(target)
@@ -30,5 +34,9 @@ export function compileFor(target: WebGLRenderTarget | null, gl: WebGLRenderer, 
     gl.setRenderTarget(before)
     return compiled
   }
-  return coming.look ? inLook(gl, coming.look, compile) : compile()
+  const ask = () => (coming.look ? inLook(gl, coming.look, compile) : compile())
+  if (!coming.gently) return ask()
+  const mine = last.then(ask) // one after the other
+  last = mine.catch(() => {})
+  return mine
 }

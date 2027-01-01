@@ -45,13 +45,13 @@ export function ShaderWarmth({ onHold }: { onHold: (holding: boolean) => void })
     // Whoever asks the card about a shader waits for every picture that it has still to draw, and the whole page with them, so there is never more than one.
     const keepUp = first ? () => {} : backlog.watch(gl.getContext() as WebGL2RenderingContext, 1)
     understudy.now?.settle()
-    coming.look = quality
+    Object.assign(coming, { look: quality, gently: !first })
     if (first) onHold(true)
 
     const show = () => {
       const all = drawnIn(scene)
       for (const material of new Set(all.flatMap(materialsOf))) material.needsUpdate = true // has three look for the shader of this level, which is there
-      coming.look = null
+      Object.assign(coming, { look: null, gently: false })
       Object.assign(gl.shadowMap, shadowsFor(quality)) // the canvas does so too, but a little later
       showLevel(level)
       understudy.now?.end()
@@ -66,8 +66,7 @@ export function ShaderWarmth({ onHold }: { onHold: (holding: boolean) => void })
       try {
         // every material's shader depends on the sky's light map
         while (wanted && !scene.environment) await nextTask()
-        const finished = finishing.next?.compile(camera(), elsewhere, !first)
-        if (!first) await finished
+        const finished = finishing.next?.compile(camera(), elsewhere)
         for (let round = 0; wanted && round < ROUNDS; round++) {
           const fresh = [...drawnIn(scene), ...drawnIn(dreams.models)].filter(thing => !preparation.isKnown(thing))
           if (!fresh.length) break
@@ -93,7 +92,8 @@ export function ShaderWarmth({ onHold }: { onHold: (holding: boolean) => void })
 
   useLayoutEffect(() => () => {
     understudy.now?.end()
-    understudy.now = gate.now = coming.look = null
+    understudy.now = gate.now = null
+    Object.assign(coming, { look: null, gently: false })
   }, [])
 
   return null

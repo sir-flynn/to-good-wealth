@@ -18,18 +18,12 @@ export function settleOutput(pass: OutputPass, { outputColorSpace, toneMapping, 
   pass.render(nowhere as unknown as WebGLRenderer, target, target, 0, false)
 }
 
-/**
- * Prepares the shaders of the finishing passes, of which only the last draws to the screen. With `gently` one pass waits for the other, as all of
- * them together leave the processor nothing for a picture that is still drawn.
- */
-export async function compileFinishing(gl: WebGLRenderer, passes: readonly Pass[], camera: Camera, offScreen: WebGLRenderTarget, gently = false) {
-  const compiled: Promise<unknown>[] = []
-  for (const pass of passes) {
+/** Prepares the shaders of the finishing passes, of which only the last draws to the screen. */
+export function compileFinishing(gl: WebGLRenderer, passes: readonly Pass[], camera: Camera, offScreen: WebGLRenderTarget) {
+  return Promise.all(passes.map(pass => {
     if (pass instanceof OutputPass) settleOutput(pass, gl, offScreen)
     const scene = new Scene()
     for (const material of shadersIn(pass)) scene.add(new Mesh(plane, material))
-    compiled.push(compileFor(pass === passes.at(-1) ? null : offScreen, gl, scene, camera))
-    if (gently) await compiled.at(-1)
-  }
-  await Promise.all(compiled)
+    return compileFor(pass === passes.at(-1) ? null : offScreen, gl, scene, camera)
+  }))
 }

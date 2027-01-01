@@ -60,7 +60,7 @@ export function composeFinish(gl: WebGLRenderer, scene: Scene, camera: Perspecti
       composer.setSize(width, height)
     },
     /** Prepares the shaders of every pass. */
-    compile: (seenBy: Camera, offScreen: WebGLRenderTarget, gently: boolean) => compileFinishing(gl, composer.passes, seenBy, offScreen, gently),
+    compile: (seenBy: Camera, offScreen: WebGLRenderTarget) => compileFinishing(gl, composer.passes, seenBy, offScreen),
     /** Whether edges are smoothed once more at the end. The picture has been smoothed as it was drawn already. */
     smooth(on: boolean) { if (smoother) smoother.enabled = on },
     dispose() {
