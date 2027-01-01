@@ -43,7 +43,7 @@ vec3 throughWater(vec3 at, vec3 ray, vec2 waves, float threads) {
 export const ROSE = /* glsl */ `
 {
   float pale = dot(diffuseColor.rgb, vec3(.35, .5, .15));
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.36, .94, .86) * (pale * .88 + .07), .78 * min(1., uDaySky.r));
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.46, .93, .8) * (pale * .88 + .07), .78 * min(1., uDaySky.r));
 }
 `
 
@@ -63,7 +63,8 @@ if (uDaySky.r > 0.) {
     vec3 ray = inverseTransformDirection(-normalize(vViewPosition), viewMatrix);
     vec3 wave = inverseTransformDirection(normal, viewMatrix);
     float flat5 = pow(1. - abs(dot(normal, normalize(vViewPosition))), 5.);
-    vec3 water = face.y > .5 ? throughWater(vLocal, ray, wave.xz, caustic) : vec3(.15, .38, .45);
+    vec3 water = face.y > .5 ? throughWater(vLocal, ray, wave.xz, caustic) : vec3(.15, .38, .45) * (.72 + 1.3 * vLocal.y);
+    water = mix(vec3(dot(water, vec3(.3, .5, .2))), water, .84); // no louder than the board beside it
     float shows = min(1., uDaySky.r);
     reflectedLight.directDiffuse *= 1. - shows;
     reflectedLight.indirectDiffuse *= 1. - shows;

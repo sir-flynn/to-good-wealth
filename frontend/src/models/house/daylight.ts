@@ -3,7 +3,7 @@ import type { Look } from '../../environment/look'
 import { smoothstep } from '../../environment/math'
 
 /** How far the day is up, 0 to 1. Nothing at all from dusk until dawn: the evening has lamps of its own. */
-export const dayShare = (t: number): number => smoothstep(0.05, 0.17, t) * (1 - smoothstep(0.42, 0.56, t))
+export const dayShare = (t: number): number => smoothstep(0.05, 0.17, t) * (1 - smoothstep(0.45, 0.6, t))
 
 /** How high the sun stands over the skylights in the roof. It passes across them around noon. */
 const overhead = (t: number): number => smoothstep(0.17, 0.25, t) * (1 - smoothstep(0.33, 0.41, t))

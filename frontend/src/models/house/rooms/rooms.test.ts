@@ -35,6 +35,25 @@ describe.each(MAKINGS)('%s rooms', (making) => {
     }
   })
 
+  it('have daylight from the glass to the wall behind, and the sun only below a skylight', () => {
+    const { day, place, position, normal } = made.rooms.inside!.attributes
+    const floors = ROOMS.map(() => ({ front: 0, back: Infinity, sun: 0 }))
+    for (let i = 0; i < day.count; i++) {
+      const room = floors[Math.round(place.getX(i) / 16)]
+      room.sun = Math.max(room.sun, day.getW(i))
+      if (normal.getY(i) < 0.99) continue
+      room.front = Math.max(room.front, day.getY(i))
+      if (position.getZ(i) < -3.2) room.back = Math.min(room.back, day.getY(i))
+    }
+    ROOMS.forEach((name, i) => {
+      if (name === 'terrace') return
+      expect(floors[i].front, name).toBeGreaterThan(0.4)
+      expect(floors[i].back, name).toBeLessThan(floors[i].front * 0.8)
+      const below = !['living', 'dining', 'hall', 'younger'].includes(name)
+      expect(floors[i].sun > 0.5, name).toBe(below)
+    })
+  })
+
   it('leave no room in the dark, or without its share of the day', () => {
     const { light, place } = made.rooms.inside!.attributes
     const found = ROOMS.map(() => ({ lamp: 0, day: 0 }))

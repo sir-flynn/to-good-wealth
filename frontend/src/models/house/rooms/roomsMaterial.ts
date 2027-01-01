@@ -16,7 +16,7 @@ const GLINTS: [x: number, y: number, z: number, strength: number, room: number][
 ]
 
 /** How brightly the day is drawn in the rooms, on the terrace, and where the sun falls through a skylight. */
-const DAY = { inside: '2.5', outside: '.8', sun: '1.3' }
+const DAY = { inside: '2.5', outside: '.55', sun: '1.3' }
 
 const VERTEX_HEAD = /* glsl */ `
 attribute vec4 light;
