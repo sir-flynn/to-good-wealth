@@ -94,6 +94,7 @@ export const moments: Drawn[] = [
   moment('false letter checked', dealt(checked)),
   moment('false letter found out', dealt(found)),
   moment('letter of others', evening({}, { ...theirs, phase: 'card', card: card({ id: 'x', kind: 'tax', from: 'ministry' }) })),
+  moment('something private of others', evening({}, { ...theirs, phase: 'card', card: card({ id: 'x', kind: 'sealed', title: '' }) })),
   moment('demand', outside(card({ id: 'd', kind: 'tax', from: 'ministry', title: advice.enquiry.title, body: advice.enquiry.bad.replace(/\{\w+\}/g, '£5,360'), cost: 53_600, stamp: 'paid' }))),
   moment('letter from people', outside(fromTenants)),
   moment('letter from people answered', outside(answered)),

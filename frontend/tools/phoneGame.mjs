@@ -118,10 +118,10 @@ async function withoutExtras({ page, problems }) {
       await page.unroute(extras)
       const words = page.getByText(NAMES.didNotLoad)
       const how = await until(async () => {
+        assert(await stayed(), 'The page reloaded itself for something that the game can do without')
         if (await words.count()) return 'offered in words'
         return await page.evaluate(() => performance.getEntriesByType('resource').some(({ name, responseStatus, transferSize }) => /\/Extras-[^/]*\.js$/.test(name) && (responseStatus === 200 || transferSize > 0))) && 'asked for again'
       }, 'what did not load')
-      assert(await stayed(), 'The page reloaded itself for something that the game can do without')
       if (how === 'offered in words') {
         await words.locator('..').getByRole('button', { name: 'Dismiss' }).tap()
         await until(async () => !(await words.count()), 'those words to go')

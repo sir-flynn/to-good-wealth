@@ -32,6 +32,21 @@
   background: var(--press);
 }
 
+.reload {
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+:global(:is([data-form='upright'], [data-form='side'])) ~ .notices .more {
+  display: none;
+}
+
 /* In a game that is under the place cards and the slips that hang from them. */
 :global([data-form='laptop']) ~ .notices {
   top: calc(124px + var(--safe-top));

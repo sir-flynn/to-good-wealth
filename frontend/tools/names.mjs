@@ -22,7 +22,7 @@ export const NAMES = {
   realWorld: 'The real world',
   fetchAll: 'Fetch them all the same',
   sound: /sound/,
-  didNotLoad: /^Something the game can do without did not load/,
+  didNotLoad: /^Something did not load/,
 
   // A: the frame, the move and the dice
   move: /move$/,
