@@ -715,8 +715,16 @@ func TestTheCardSaysWhetherToSign(t *testing.T) {
 				if len(card.Body) > 330 {
 					t.Errorf("%s: %d letters are too many", s.ID, len(card.Body))
 				}
-				a, _ := g.botRow(p, card)
-				equal(t, fmt.Sprintf("%s, held for %d: a bot signs", s.ID, held), a.Option == rowSign, held == 0 || held == 1 && s.ID != "permits")
+				signed := 0
+				for range 200 {
+					if a, _ := g.botRow(p, card); a.Option == rowSign {
+						signed++
+					}
+				}
+				worth := held == 0 || held == 1 && s.ID != "permits"
+				if worth && (signed < 160 || signed == 200) || !worth && signed > 0 {
+					t.Errorf("%s, held for %d: a bot signs %d times in 200", s.ID, held, signed)
+				}
 				do(t, g, p, Action{Type: "answer", Option: rowSign, Ref: g.state.Row.ID})
 				equal(t, "what was offered is what comes", p.Cash, -card.Row.Answers[rowSign].Now)
 			}

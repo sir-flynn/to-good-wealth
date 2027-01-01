@@ -3,20 +3,21 @@ package game
 import "slices"
 
 const (
+	botSigns       = 90 // percent of contracts worth signing that a bot takes
 	botSignsFor    = 3  // paydays to come, without which it takes no contract
 	botExpectsRow  = 85 // percent of contracts in a normal game that the papers reach before the last lap does
 	botGoesHalfway = 20 // percent of notices
 )
 
-// botRow signs a contract that is worth the trouble by the figures on its card. It reads a notice rightly two times in three, by a guess of its own, so that what one bot does is no sure
-// sign to anybody else.
+// botRow signs nearly every contract that is worth the trouble by the figures on its card. It reads a notice rightly two times in three, by a
+// guess of its own, so that what one bot does is no sure sign to anybody else.
 func (g *Game) botRow(p *Player, card *Card) (Action, bool) {
 	if p.ID != g.state.TurnID || !card.Row.waits() {
 		return Action{}, false
 	}
 	a := Action{Type: "answer", Ref: card.Row.RowID}
 	if card.Row.Step == rowContract {
-		if g.paydaysLeft(p) < botSignsFor || !card.Row.worthSigning() {
+		if g.paydaysLeft(p) < botSignsFor || !card.Row.worthSigning() || !g.chance(botSigns) {
 			a.Option = rowRefuse
 		}
 		return a, true
