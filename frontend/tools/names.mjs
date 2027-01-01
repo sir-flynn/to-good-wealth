@@ -34,10 +34,13 @@ export const NAMES = {
   // B: the bank book
   money: /^Bank book/,
   growOrDoUp: /^(Grow it|Do it up)/,
+  moreOfBook: 'More',
+  marketInBook: /^Stock market/,
   whatYouOwn: 'What you own', // on the table a phone has this tab to press before anything owned or owed can be
 
   // C: the passport and the picture
   dreamPage: 'Your dream',
+  picture: /^Your dream, /,
   passport: /^Passport/,
   dreamOnceMore: 'See your dream once more',
 
@@ -48,6 +51,8 @@ export const NAMES = {
 
   // E: people, the race and the plate
   everything: 'What has happened',
+  everybody: /Look at (everybody|your dream and money)$/,
+  race: /^The flag is at/,
   theirCard: /Look at their dream and money$/,
   visitTown: /^Visit (?!your)/,
   finishEarly: 'Finish early',

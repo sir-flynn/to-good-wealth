@@ -26,7 +26,7 @@ and a rare storm. Both are pure functions of the wall clock and the room code, s
 Icons, pieces and the active space must stay easy to read at every moment. Lamps in the house come on at dusk. Purely atmospheric: it never affects the rules.
 Settings can hold the sky at dusk or turn weather off. `prefers-reduced-motion` starts with dusk held and weather off.
 
-Sound: a mute button is always on screen. Laptops show the name of the track with music on or off and next track; phones have the same at the top of Settings. Each scene draws at random from a short playlist (`frontend/src/audio/playlists.ts`). No vocals, ever.
+Sound: a mute button is on screen wherever there is room for it, from 1280 wide, and else one press away, at the top of Settings. Laptops show the name of the track with music on or off and next track; phones have the same at the top of Settings. Each scene draws at random from a short playlist (`frontend/src/audio/playlists.ts`). No vocals, ever.
 When somebody gives in The Good Life, a small round stage with a lit microphone comes up beside the space, and a muted horn (`audio/speech.py`) says a few words that nobody can make out: two phrases for the smallest gift, one more each time it doubles, six at most, then applause.
 
 ## Dreams and scenery
@@ -48,10 +48,10 @@ Twenty-four small sculpted pieces (list in `protocol.ts`) in the owner's colour,
 preview, one tap to choose, a "Pick one for me" button, and the last piece, colour and dream put back when a player joins a new game.
 
 ## Screens
-Two real layouts, not one squeezed. **Laptop:** board fills the window, players along the top, card and finances at the right. **Phone, portrait:** board on top,
-a compact status bar, the card as a bottom sheet within thumb reach, finances and players behind buttons. **Phone, landscape:** board left, narrow action column right.
-Tablets take whichever fits. The balance sheet is a wide sheet that hangs from the top, with what belongs together side by side and the rest behind tabs. If the game starts waiting for somebody who has a sheet open,
-a lamplight bar on that sheet says so, without moving anything they are doing. Whoever has the turn has a filled chip, lamplight for your own and pale for anybody else's, always with a mark and the words.
+Two real layouts, not one squeezed. A game is played on a table: everybody's place cards along the top, the board, this player's own things at the front edge, and a card dealt to them.
+**Laptop:** the card at the right, and the dice where it will lie. **Phone, portrait:** the card over the foot of the board within thumb reach, and two things above it; it can be put away. **Phone, landscape:** two things at the left, the card at the right.
+Tablets take whichever fits. `frontend/src/ui/table/places.ts` says where everything stands at any size. A thing opens over the board as what it is, such as a bank book or a passport (`Opened`), on paper, with tabs for the rest. If the game starts waiting for somebody who has a sheet open,
+a lamplight bar on that sheet says so, without moving anything they are doing. Whoever has the turn has a line under their place card, lamplight for your own and pale for anybody else's, always with the words.
 Somebody new gets a tip where they need it, each once on a device (`ui/guide`). A tip never covers or holds up a move, and can be turned off where it stands or in Settings. Touch targets at least 44 px, safe-area insets respected, one finger orbits, two fingers zoom.
 
 ## Graphics quality

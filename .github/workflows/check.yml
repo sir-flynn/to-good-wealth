@@ -278,6 +278,36 @@ jobs:
           path: pictures
           retention-days: 3
           if-no-files-found: ignore
+      # The same few of a real game, each at 1366 by 768 and 390 by 844, for whoever wants to see how the table looks.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }} # the others have no such files, and so nothing of this name
+        with:
+          name: table-wave-1
+          path: |
+            pictures/chromium-laptop-??-welcome.png
+            pictures/chromium-laptop-??-lobby.png
+            pictures/chromium-laptop-??-opening.png
+            pictures/chromium-laptop-??-sheet-Money.png
+            pictures/chromium-laptop-??-sheet-Shares.png
+            pictures/chromium-laptop-??-sheet-Passport.png
+            pictures/chromium-laptop-??-sheet-Dream.png
+            pictures/chromium-laptop-??-sheet-Race.png
+            pictures/chromium-laptop-??-sheet-Everybody.png
+            pictures/chromium-laptop-??-sheet-Settings.png
+            pictures/chromium-laptop-??-podium.png
+            pictures/chromium-upright-??-welcome.png
+            pictures/chromium-upright-??-lobby.png
+            pictures/chromium-upright-??-opening.png
+            pictures/chromium-upright-??-sheet-Money.png
+            pictures/chromium-upright-??-sheet-Shares.png
+            pictures/chromium-upright-??-sheet-Passport.png
+            pictures/chromium-upright-??-sheet-Dream.png
+            pictures/chromium-upright-??-sheet-Race.png
+            pictures/chromium-upright-??-sheet-Everybody.png
+            pictures/chromium-upright-??-sheet-Settings.png
+            pictures/chromium-upright-??-podium.png
+          retention-days: 30
+          if-no-files-found: ignore
 
   # From a real game to an invented island and home, under the server's security policy: skipped, called home, on a phone and at another
   # level. By itself, as it takes a while without a graphics card. It says nothing about speed.

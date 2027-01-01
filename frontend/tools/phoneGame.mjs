@@ -56,6 +56,18 @@ async function buyShares(person) {
   return bought === true
 }
 
+/** A phone with a card out has the bank book in reach and not the shares, which the book leads to. What is closed then gives the card back. */
+async function readMarketFromCard(person) {
+  const title = person.state.card.title
+  await tap(person, NAMES.money)
+  await sheetOf(person).getByRole('tab', { name: NAMES.moreOfBook }).tap()
+  await sheetOf(person).getByRole('button', { name: NAMES.marketInBook }).tap()
+  await sheetOf(person).getByRole('heading', { name: NAMES.shares }).waitFor()
+  await look(person, 'the market, with a card out')
+  await closeSheet(person)
+  await person.page.getByRole('region', { name: NAMES.yourMove }).getByText(title).first().waitFor()
+}
+
 /** Whoever is first out of The Grind has nobody to hire people from, and cannot afford the other way. The next one can. */
 const canGrow = (person) => me(person).holdings.some(({ ways = [] }) => ways.some(({ cost }) => cost <= me(person).cash))
 
@@ -206,12 +218,14 @@ async function play(browser, server) {
         const kind = state.card?.kind
         if (kind && isTheirMove(person) && person.state === state && await person.page.getByRole('region', { name: NAMES.yourMove }).getByRole('button').count()) {
           await once(`${person.name} ${kind}`, () => look(person, `the card ${kind}`))
+          if (person === ada && !state.card.taken && state.companies?.length && await button(ada, NAMES.money).count() && !(await button(ada, NAMES.shares).count())) await once('the market from a card', () => readMarketFromCard(ada))
         }
         await takeTurn(person, person.state, { touch: true })
       }
       if (both.every(({ state }) => state.phase === 'over')) return true
     }, 'the end of the game', GAME_PATIENCE)
     assert(done.has('shares in the turn of somebody else'), 'Nobody bought shares while somebody else played')
+    assert(done.has('the market from a card'), 'Nobody went from a card to the market')
     console.log(`Looked at ${taken} things, with ${[...done].join(', ')}`)
 
     for (const person of both) {

@@ -18,7 +18,7 @@ const SCREENS = {
   upright: { width: 390, height: 844, moves: true },
   sideways: { width: 844, height: 390 },
 }
-const SHEETS = [['Money', NAMES.money], ['Shares', NAMES.shares], ['Passport', NAMES.passport], ['Settings', NAMES.settings], ['Help', NAMES.help]]
+const SHEETS = [['Money', NAMES.money], ['Shares', NAMES.shares], ['Passport', NAMES.passport], ['Dream', NAMES.picture], ['Race', NAMES.race], ['Everybody', NAMES.everybody], ['Settings', NAMES.settings], ['Help', NAMES.help]]
 const GAMES_A_SERVER = 5 // that one address may have open
 const SOUND_FILE = /\/AudioDirector-[^/]*\.js$/
 const FEWEST_COLOURS = 60 // of the 32,768 that are told apart
