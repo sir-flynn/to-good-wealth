@@ -1,0 +1,147 @@
+import { type Ref, useEffect, useRef } from 'react'
+import { money } from '../../net/money'
+import type { Card, GameState, Player } from '../../net/protocol'
+import { GapNote } from '../afford/GapNote'
+import { Purchase } from '../afford/Purchase'
+import { SellerSays } from '../affairs/SellerSays'
+import { CheckFirst } from '../approach/ApproachChoice'
+import { Button } from '../common/Button'
+import text from '../common/text.module.css'
+import { useUnfold } from '../common/useUnfold'
+import { CardTip } from '../guide/CardTip'
+import { HaggleOffer } from '../haggling/HaggleOffer'
+import { Offers, OfferWords, Places } from '../haggling/Offers'
+import { SellerNews, Story } from '../haggling/SellerNote'
+import { Thanks } from '../landmarks/Thanks'
+import { tightNote } from '../logic/affording'
+import { shortfall } from '../logic/borrowing'
+import { offerCopy, stageReward } from '../logic/cardCopy'
+import { isBought, isDeal, monthlyGain } from '../logic/cardMoney'
+import { type CardMoves, cardMoves } from '../logic/cardMoves'
+import { inReach, lost } from '../logic/haggling'
+import { takenCopy } from '../logic/takenCopy'
+import { periodOf } from '../logic/words'
+import { choosesQuarter, QuarterChoice } from '../quarters/QuarterChoice'
+import { WhereItStands } from '../quarters/WhereItStands'
+import { Bars } from '../table/Bars'
+import { Emblem } from '../table/emblems/Emblem'
+import { emblemOf } from '../table/emblems/names'
+import { type Figure, Figures } from '../table/Figures'
+import { usePlaces } from '../table/usePlaces'
+import type { ActionSender } from '../turn/useAction'
+import { PastTheLine } from '../vat/TradeFacts'
+import styles from './DealCard.module.css'
+import { DealMore } from './DealMore'
+import { FittedCard } from './FittedCard'
+import { HardshipNote } from './HardshipNote'
+import { type Terms, termsOf } from './terms'
+import { WatchedCard } from './WatchedCard'
+import { WhoseDream } from './WhoseDream'
+
+interface Props extends ActionSender { card: Card; state: GameState; me: Player }
+
+/** Something that could be bought, grown or floated: what it is, what it takes now and brings each month, and its price beside what similar ones sell for. */
+export function DealCard(props: Props) {
+  const { card, state, me, act, busy } = props
+  const { open, toggle, whenSettled, goTo } = useUnfold<'offers' | 'places'>()
+  const opener = useRef<HTMLButtonElement>(null)
+  const { places: { form }, height } = usePlaces()
+  const moves = cardMoves(card, state, me)
+  const mine = state.turnId === me.id
+  const turned = Boolean(card.offers?.length) && moves.accept !== null ? open : null
+
+  // Turned back, the keyboard is where it was.
+  const was = useRef(turned)
+  useEffect(() => {
+    if (was.current !== turned && document.activeElement === document.body) opener.current?.focus({ preventScroll: true })
+    was.current = turned
+  }, [turned])
+
+  if (!mine) return <WatchedCard {...props} />
+  const owned = me.holdings.find(({ id }) => id === card.holdingId)
+  const look = { title: card.title, emblem: !(turned === 'offers' && form === 'side') && <Emblem name={emblemOf(owned ? { ...card, class: owned.class } : card)} square={turned === 'offers'} /> }
+  if (turned === 'offers') return <FittedCard key="offers" form="offer" {...look} words={<OfferWords card={card} state={state} me={me} />} answers={<Offers {...props} whenSettled={whenSettled} goTo={goTo} onBack={() => toggle('offers')} />} />
+
+  const terms = termsOf(card, me, true)
+  const lower = { card, state, me, act, busy }
+  const gap = moves.accept === 'offer' && !card.offers?.length ? shortfall(terms.cost, me, state) : null
+  const apart = gap && (form === 'side' || height <= 640) ? gap : null // the terms of a loan stand with the words, where the answers have no room for them
+  return (
+    <FittedCard
+      key="deal" form="deal" {...look}
+      words={<>
+        {apart && <p><GapNote gap={apart} me={me} price={terms.cost} monthly={monthlyGain(card, me)} /></p>}
+        <DealWords {...props} moves={moves} terms={terms} />
+      </>}
+      figures={!lost(card) && <DealFigures card={card} me={me} terms={terms} deciding={moves.accept !== null} tight={turned === 'places' || (moves.accept !== null && Boolean(card.approach) && !card.approach?.check) || (!card.offers?.length && moves.accept !== null && (terms.cost > me.cash || choosesQuarter(card, state)))} />}
+      answers={
+        turned === 'places' ? <Places {...lower} whenSettled={whenSettled} goTo={goTo} onBack={() => toggle('places')} />
+          : moves.finish && <DealAnswers {...lower} told={apart !== null} moves={moves} onTurn={() => toggle('offers')} onPlace={() => toggle('places')} opener={opener} />
+      }
+    />
+  )
+}
+
+function DealWords({ card, state, me, moves, terms }: Props & { moves: CardMoves; terms: Terms }) {
+  const taken = takenCopy(card, me, Boolean(state.encore))
+  const reward = moves.accept && (card.kind === 'company' ? stageReward(card, me) : offerCopy(card, me, state).reward)
+  return (
+    <>
+      {!isBought(card) && <HardshipNote state={state} myId={me.id} />}
+      {taken && <p className={text.note}>{taken}</p>}
+      <SellerNews card={card} mine />
+      <Story card={card} />
+      {isDeal(card) && <SellerSays card={card} me={me} mine />}
+      {reward && <p>{reward}</p>}
+      <Thanks card={card} state={state} />
+      {card.help && <p className={text.note}>{card.help}</p>}
+      <div className={styles.tip} data-on="dusk"><CardTip card={card} state={state} me={me} moves={moves} /></div>
+      <PastTheLine card={card} me={me} />
+      <WhoseDream card={card} state={state} me={me} />
+      <WhereItStands card={card} state={state} me={me} />
+      {(isDeal(card) || card.kind === 'company' || card.lifts) && <DealMore card={card} state={state} me={me} terms={terms} />}
+    </>
+  )
+}
+
+/** What decides it. Cash that comes in by itself needs no price before it. */
+function figuresOf(card: Card, me: Player, { cost, monthly }: Terms): Figure[] {
+  const every = { value: `${monthly > 0 ? '+' : ''}${money(monthly)}`, what: `every ${periodOf(me)}` }
+  const now = card.effect === 'float' ? { value: money(card.sale?.net ?? card.gain ?? 0), what: 'for you, in cash' } : { value: money(cost), what: card.taken ? 'paid' : 'to pay now' }
+  return [...(cost > 0 || card.effect === 'float' || isDeal(card) ? [now] : []), ...(monthly !== 0 || isDeal(card) ? [every] : [])]
+}
+
+function DealFigures({ card, me, terms, deciding, tight: brief }: { card: Card; me: Player; terms: Terms; deciding: boolean; /** The answers need some of its room. */ tight: boolean }) {
+  const { cost, price, mortgage, worth } = terms
+  const [first, second] = figuresOf(card, me, terms)
+  const tight = deciding && tightNote(cost, me, monthlyGain(card, me))
+  const short = deciding && !card.offers?.length && cost > me.cash
+  return (
+    <div className={styles.figures} data-tight={brief || undefined} data-wide={(first?.value.length ?? 0) + (second?.value.length ?? 0) > 14 || undefined}>
+      {first && <Figures first={first} second={second} />}
+      {(tight || short) && <p className={styles.left} data-short={short || undefined}>{tight || `You have ${money(me.cash)}.`}</p>}
+      {isDeal(card) && (
+        <Bars bars={[
+          { label: 'Full price', value: money(price), amount: price, lent: mortgage > 0 ? { amount: mortgage, words: `${money(mortgage)} mortgage` } : undefined },
+          { label: 'Similar ones sell for', value: money(worth), amount: worth },
+        ]} />
+      )}
+    </div>
+  )
+}
+
+function DealAnswers({ card, state, me, act, busy, moves: { accept, finish }, told, onTurn, onPlace, opener }: Props & { moves: CardMoves; /** What a loan would do stands elsewhere. */ told: boolean; onTurn: () => void; onPlace: () => void; opener: Ref<HTMLButtonElement> }) {
+  const shared = { card, state, me, act, busy }
+  const done = <Button primary={!accept} cue={accept ? 'ui-cancel' : 'ui-confirm'} disabled={busy} onClick={() => act({ type: 'done' })}>{finish}</Button>
+  if (!accept) return done
+  const survey = card.approach && inReach(card, me.cash) && <CheckFirst approach={card.approach} survey me={me} act={act} busy={busy} />
+  if (card.offers?.length) return <>{survey}<HaggleOffer {...shared} onTurn={onTurn} onPlace={onPlace} opener={opener}>{done}</HaggleOffer></>
+  return (
+    <Purchase
+      even talking={told} price={card.cost ?? 0} monthly={monthlyGain(card, me)} label={offerCopy(card, me, state).accept} state={state} me={me} act={act} busy={busy}
+      yes={choosesQuarter(card, state) && <QuarterChoice {...shared} />} onBuy={() => act({ type: 'buy' })}
+    >
+      {survey}{done}
+    </Purchase>
+  )
+}

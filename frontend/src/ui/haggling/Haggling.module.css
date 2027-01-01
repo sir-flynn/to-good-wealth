@@ -4,11 +4,21 @@
   gap: 4px;
 }
 
-/* Where height is short, a loan's terms leave room for only a line or two of the card. */
-@media (max-height: 500px), (orientation: portrait) and (max-height: 860px) {
-  .later {
-    order: 1;
-  }
+/* All as wide as each other, for as long as their words allow it. */
+.front {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.front > button {
+  flex: 1 1 0;
+  min-width: max-content;
+}
+
+:global([data-form='upright']) .front,
+:global([data-form='side']) .front {
+  column-gap: 10px;
 }
 
 .offers {
@@ -17,21 +27,199 @@
   gap: 8px;
 }
 
-.offer {
-  text-align: left;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0 12px;
-}
-
-.note {
-  font-size: 14px;
-  font-weight: 400;
-}
-
 /* Focus lands here only to keep a keyboard user's place; the offers inside show the ring. */
 .offers:focus {
   outline: none;
+}
+
+/* What it is called and what it takes now, and below that where the rest would come from. */
+.offers .offer.offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: space-between;
+  gap: 0 12px;
+  min-height: 70px;
+  padding: 2px 12px;
+  text-align: left;
+}
+
+.offer > span {
+  flex: 1 1 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.offer > span:first-child {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.offer > span > span:last-child {
+  text-align: right;
+}
+
+/* Heard, not seen: the other side of the button is pause enough on screen. */
+.pause {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+.foot {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.foot > button {
+  flex: 1 1 auto;
+}
+
+.foot > button:first-child {
+  flex: 0 0 110px;
+}
+
+.foot > button:only-child {
+  flex: 0 0 48%;
+}
+
+/* The words of the seller stand beside the emblem, as part of the title. */
+:global([data-on][data-paper]):has(.beside) :global(header[data-part]) {
+  min-height: 0;
+}
+
+:global([data-on][data-paper]) :global([aria-hidden='true'] + header + div) .beside {
+  box-sizing: border-box;
+  min-height: 62px;
+  padding-left: 112px;
+}
+
+.rule {
+  color: var(--words);
+}
+
+:global([data-form='side']) :global([aria-hidden='true'] + header + div) .beside.beside {
+  min-height: 0;
+  padding-left: 0;
+}
+
+:global([data-form='side']) .offers {
+  gap: 6px;
+}
+
+:global([data-form='side']) .offers .offer.offer {
+  min-height: 62px;
+  padding-inline: 8px;
+}
+
+:global([data-form='side']) .offer.offer > span {
+  gap: 6px;
+  font-size: 14px;
+}
+
+:global([data-form='side']) .offer.offer > span:first-child {
+  font-size: 15px;
+}
+
+:global([data-form='side']) .foot {
+  margin-top: 0;
+}
+
+/* The prices need more of the width than the words do. */
+:global([data-form='side']) div:has(> [data-part] > * > .offers) {
+  flex-grow: 1.6;
+}
+
+/* With four prices there is no room to say of each what its loan would cost, which stands on the button that borrows. */
+@media (max-height: 740px) and (min-width: 560px), (max-width: 359px) {
+  .offers:has(> :nth-child(5)) > .offer.offer {
+    min-height: 44px;
+    line-height: 17px;
+  }
+
+  .offers:has(> :nth-child(5)) > .offer > span:nth-child(3) {
+    display: none;
+  }
+}
+
+@media (max-width: 359px) {
+  .offers .offer.offer > span,
+  .offers .offer.offer > span:first-child {
+    gap: 4px;
+    font-size: 14px;
+  }
+
+  .foot.foot > button:first-child:not(:only-child) {
+    flex-basis: 64px;
+  }
+}
+
+:global([data-form='side']) .foot > button:first-child:not(:only-child) {
+  flex-basis: 76px;
+}
+
+:global([data-form='side']) .front > button {
+  min-width: 0;
+}
+
+@media (max-width: 739px) {
+  :global([data-form='side']) .front.front > button {
+    padding-inline: 2px;
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 739px) {
+  :global([data-form='side'] [data-paper]):has(.offers) :global(h1) {
+    font-size: 17px;
+  }
+
+  :global([data-form='side']) .offers .offer.offer {
+    padding-inline: 6px;
+  }
+
+  :global([data-form='side']) .offer.offer > span:first-child {
+    gap: 4px;
+    font-size: 14px;
+  }
+}
+
+/* One under the other, and side by side where height is short. */
+.both {
+  display: flex;
+  flex: 1 1 100%;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.both > button {
+  flex: none;
+}
+
+@media (max-height: 640px) and (min-width: 560px) {
+  .both {
+    flex-direction: row;
+  }
+
+  .both.both > button {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
+@media (max-height: 640px) and (min-width: 560px) {
+  .offers:has(> :nth-child(5)) {
+    gap: 5px;
+  }
+
+  .foot {
+    margin-top: 4px;
+  }
+}
+
+:global([data-form='upright'] [data-paper]):has(.beside) :global([aria-hidden='true'] + header h1) {
+  font-size: 21px;
 }

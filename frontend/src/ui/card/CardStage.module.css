@@ -19,8 +19,7 @@
 /* When height is short the figures come first and the story is what scrolls. */
 @media (max-height: 900px) {
   .story,
-  .introduction,
-  .where {
+  .introduction {
     order: 1;
   }
 }
@@ -43,16 +42,9 @@
   cursor: pointer;
 }
 
-/* Shorter still, it makes way for them, unless the story is all there is. useLeftOut.ts goes by the same sizes, and by those of .aside. */
+/* Shorter still, it makes way for them, unless the story is all there is. useLeftOut.ts goes by the same sizes. */
 @media (max-height: 500px), (orientation: portrait) and (max-height: 700px) {
   .story:not(:only-child) {
-    display: none;
-  }
-}
-
-/* On a phone, or a low window, the number of shares to buy comes before what is said about them. */
-@media (max-height: 800px), (orientation: portrait) and (max-width: 767px) {
-  .aside:not(:only-child) {
     display: none;
   }
 }

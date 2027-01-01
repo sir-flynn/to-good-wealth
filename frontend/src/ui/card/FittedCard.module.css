@@ -1,0 +1,140 @@
+.words {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.words[data-more]::after {
+  content: '';
+  position: sticky;
+  bottom: 0;
+  flex: none;
+  height: 18px;
+  margin-top: -24px;
+  background: linear-gradient(transparent, var(--ground));
+  pointer-events: none;
+}
+
+/* Whatever stands here is one of several answers, all of one size and none dearer-looking than another. The single thing there is to do stays solid. */
+.answers {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.answers :global(.button) {
+  min-height: 54px;
+  padding: 4px 8px;
+  border-width: 2px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.answers :global(.button-primary):not(:only-child) {
+  border-color: var(--button-line);
+  background: transparent;
+  color: var(--words);
+}
+
+.answers :global(.button-primary):not(:only-child):hover {
+  background: var(--press);
+}
+
+:global([data-form='side']) .answers :global(.button) {
+  min-height: 46px;
+  padding: 2px 6px;
+  font-size: 16px;
+  line-height: 18px;
+}
+
+:global([data-form='upright']) .answers :global(.button) {
+  min-height: 52px;
+  padding-inline: 5px;
+}
+
+/* What is in the bank book, where the things have left the table: it stands on the table itself and not on a card. */
+:global([data-card='dealt']):has(.words) > p:first-child {
+  color: var(--plaster);
+}
+
+@media (max-width: 739px) {
+  :global([data-form='side']) .answers.answers :global(.button) {
+    font-size: 15px;
+  }
+}
+
+/* Paper fades its own words, and the frame's dusk would lie over the answers. */
+:global(#current-move) div:has(> [data-paper])::after {
+  content: none !important;
+}
+
+@media (min-width: 960px) and (max-height: 640px) {
+  .answers :global(.button) {
+    min-height: 44px;
+    padding-block: 2px;
+  }
+
+  :global([data-paper]):has(.answers) :global(h1) {
+    font-size: 19px;
+  }
+
+  /* All that is between the words and the answers is a little nearer. */
+  :global([data-paper]):has(.answers) > div > :global([data-part]):has(> .answers) {
+    padding-top: 14px;
+  }
+}
+
+@media (max-width: 739px) {
+  :global([data-form='side']) .answers.answers {
+    gap: 4px;
+  }
+
+  :global([data-form='side']) .answers.answers :global(.button) {
+    min-height: 44px;
+  }
+}
+
+/* In the film the card still stands in the old frame, which has no table round it and little room. This goes when the film gets a table (O). */
+:global(:root:not(:has([data-form])) [data-paper]) {
+  flex: none;
+  padding: 4px 0 12px;
+}
+
+:global(:root:not(:has([data-form])) [data-paper] h1) {
+  font-size: 19px;
+}
+
+:global(:root:not(:has([data-form])) [data-paper] [data-part]) {
+  flex: none;
+  padding: 10px 14px 0;
+}
+
+:global(:root:not(:has([data-form])) [data-paper] header + [data-part]) {
+  padding-top: 4px;
+  font-size: 15px;
+  line-height: 20px;
+}
+
+:global(:root:not(:has([data-form])) [data-paper] :is(details, dl dd + dd)) {
+  display: none;
+}
+
+:global(:root:not(:has([data-form])) [data-paper] dl) {
+  gap: 2px;
+  font-size: 15px;
+}
+
+:global(:root:not(:has([data-form])) [data-paper]) :global([data-part]):has(> .answers) {
+  position: sticky;
+  bottom: -6px;
+  padding-bottom: 6px;
+  background: var(--ground);
+}
+
+:global(:root:not(:has([data-form]))) .answers.answers :global(.button) {
+  min-width: 0;
+  min-height: 44px;
+  padding: 2px;
+  font-size: 15px;
+}

@@ -1,3 +1,3 @@
-import { CardStage } from '../../card/CardStage'
+import { DealCard } from '../../card/DealCard'
 
-export const PropertyForm = CardStage
+export const PropertyForm = DealCard

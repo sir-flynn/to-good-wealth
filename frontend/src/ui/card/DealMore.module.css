@@ -1,0 +1,29 @@
+.more {
+  padding-bottom: 12px;
+}
+
+p:has(button) + .more {
+  margin-top: 8px;
+}
+
+.more summary {
+  position: relative;
+  width: fit-content;
+  color: var(--note);
+  font-weight: var(--note-weight);
+  cursor: pointer;
+}
+
+/* Room enough for a thumb, without pushing the lines apart. */
+.more summary::after {
+  content: '';
+  position: absolute;
+  inset: -12px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 12px;
+}
