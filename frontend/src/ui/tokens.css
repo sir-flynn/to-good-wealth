@@ -178,8 +178,11 @@ label {
   cursor: pointer;
 }
 
-.button:hover:not(:disabled, [aria-disabled='true']) {
-  background: var(--press);
+/* Not for a finger, after which a phone would leave the next button there looking pressed. */
+@media (hover: hover) {
+  .button:hover:not(:disabled, [aria-disabled='true']) {
+    background: var(--press);
+  }
 }
 
 .button-primary {
@@ -188,9 +191,11 @@ label {
   color: var(--dusk);
 }
 
-.button-primary:hover:not(:disabled, [aria-disabled='true']) {
-  border-color: var(--lit);
-  background: var(--lit);
+@media (hover: hover) {
+  .button-primary:hover:not(:disabled, [aria-disabled='true']) {
+    border-color: var(--lit);
+    background: var(--lit);
+  }
 }
 
 .button-primary:focus-visible {

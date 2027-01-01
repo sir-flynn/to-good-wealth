@@ -112,6 +112,7 @@ async function lock(person, line) {
   }, hidden)
   await openCorner(person, NAMES.help)
   await hide(true)
+  const before = person.problems.length
   line.cut()
   await sheetOf(person).getByText(/^Connection lost/).waitFor() // which the sheet would otherwise cover
   await look(person, 'a lost line')
@@ -121,6 +122,8 @@ async function lock(person, line) {
   await until(() => person.state, 'the game after the phone was locked')
   await until(async () => !(await person.page.getByText(/^Connection lost/).count()), 'the words about the line to go')
   await closeSheet(person)
+  // whatever was on its way as the line was cut, which a browser grumbles about, and which is asked for again
+  person.problems.push(...person.problems.splice(before).filter((words) => !/^Failed to load resource/.test(words)))
 }
 
 /** The first of them to have a turn asks to finish early, and the other agrees. */
