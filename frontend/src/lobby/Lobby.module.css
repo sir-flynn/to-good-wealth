@@ -295,7 +295,7 @@
 /* The narrowest phones on their side. */
 @media (orientation: landscape) and (max-width: 739px) {
   .narrow {
-    grid-template-columns: 148px minmax(0, 1fr) auto;
+    grid-template-columns: 158px minmax(0, 1fr) auto;
     column-gap: 12px;
   }
 

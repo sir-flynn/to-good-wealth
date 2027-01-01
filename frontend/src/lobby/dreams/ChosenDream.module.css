@@ -187,9 +187,13 @@
   }
 }
 
+/* Narrower still, its buttons do not fit side by side, and what it costs comes before them. */
 @media (orientation: landscape) and (max-width: 739px) {
-  .ways > * {
-    padding-inline: 4px;
-    font-size: 15px;
+  .picture {
+    height: 84px;
+  }
+
+  .ways {
+    order: 1;
   }
 }
