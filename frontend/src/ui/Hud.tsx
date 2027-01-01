@@ -16,6 +16,7 @@ import { OpenedPanel } from './OpenedPanel'
 import { Opening } from './opening/Opening'
 import { PanelContext, type PanelName } from './panels'
 import { TableLayout } from './table/Layout'
+import { fetchSheets } from './table/sheets/later'
 import { fetchDealt } from './table/stages/dealt'
 import { CallContext } from './turn/CallContext'
 import { useCallTitle } from './turn/useCallTitle'
@@ -33,7 +34,7 @@ export function Hud() {
   const joined = useGame((s) => s.status === 'open')
   useEffect(() => {
     if (!joined) return // a part that fails to come has the page reload
-    void fetchDealt() // at once, as somebody reads who they are
+    void fetchDealt().then(fetchSheets) // at once, as somebody reads who they are
     const timer = setTimeout(WinScreen.fetch, END_MS)
     return () => clearTimeout(timer)
   }, [joined])

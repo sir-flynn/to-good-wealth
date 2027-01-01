@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import { type ReactNode, Suspense } from 'react'
+import { PartBoundary } from '../PartBoundary'
 import type { PanelName } from './panels'
 import { BorrowingSheet } from './table/sheets/borrowing'
 import { CountingSheet } from './table/sheets/counting'
@@ -42,5 +43,5 @@ export const SHEETS: Record<PanelName, (props: SheetProps) => ReactNode> = {
 
 export function OpenedPanel({ name, ...props }: SheetProps & { name: PanelName }) {
   const Sheet = SHEETS[name]
-  return <Sheet {...props} />
+  return <PartBoundary problem="This did not load. Reload to see it. Your place is safe." onLeave={props.onClose}><Suspense><Sheet {...props} /></Suspense></PartBoundary>
 }

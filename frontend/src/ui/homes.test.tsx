@@ -1,8 +1,11 @@
 import { renderToStaticMarkup } from 'react-dom/server'
-import { expect, it, vi } from 'vitest'
+import { beforeAll, expect, it, vi } from 'vitest'
 import { player, state } from './logic/testState'
 import { SHEETS } from './OpenedPanel'
+import { fetchSheets } from './table/sheets/later'
 import type { PanelName } from './panels'
+
+beforeAll(fetchSheets) // which a game does soon after it opens
 
 vi.hoisted(() => {
   globalThis.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
