@@ -1,6 +1,6 @@
 // Where the small card stands that is not the card of a move: somebody else's turn, or what there is to read before a roll. It goes by places.ts.
 import type { Insets } from '../../scene/camera/framing'
-import type { Box, PlaceName, Places } from './places'
+import { type Box, type PlaceName, type Places, SEAT_HIGH } from './places'
 
 export interface AsideNeeds {
   /** It stands over the dice rather than in their place. */
@@ -18,9 +18,9 @@ export interface AsideNeeds {
 const [WIDE, WIDER] = [304, 400]
 const ROOF = 10
 const GAP = 12
-const SEATS = 88 // as high as the place card of whoever has the turn
 /** The least of an upright phone's board that stays clear beside it. */
 const BOARD = 60
+const LOW = { under: 600, board: 44 } // no more than the button that puts the card away, or there is no room for the card
 const THINGS = ['dream', 'book', 'keys', 'passport', 'shares', 'plate'] as const satisfies readonly PlaceName[]
 
 /** On a phone on its side there is not always room beside the dice. Then the card stands over them, and they lie flat. */
@@ -36,7 +36,7 @@ export function asidePlace({ form, at }: Places, width: number, height: number, 
     const left = right - (crowded ? WIDER : WIDE)
     const under = THINGS.flatMap((name) => { const box = at[name]; return box && box[2] > left - GAP && box[0] < right ? [box[1]] : [] })
     const foot = Math.min(height - 26, ...under, ...(dice ? [die[1]] : [])) - GAP
-    return [left, SEATS + ROOF + (news && news + GAP), right, foot]
+    return [left, SEAT_HIGH + ROOF + (news && news + GAP), right, foot]
   }
   if (form === 'side') {
     const [left, right] = [324, width - 12]
@@ -45,7 +45,10 @@ export function asidePlace({ form, at }: Places, width: number, height: number, 
     return liesFlat(width) ? [left, top, right, height - 10 - FLAT - GAP] : [left, top, die[0] - GAP, height - 10]
   }
   const foot = Math.min(at.bay![3], at.dream![1] - (slip ? 32 : 0))
-  return [die[0], 56 + news + (asked ? 0 : BOARD) + GAP, die[2], foot]
+  const top = 56 + news + (asked ? 0 : height < LOW.under ? LOW.board : BOARD) + GAP
+  const meets = die[2] > at.ways![0] && top < at.ways![3] + 8
+  if (meets && height < LOW.under) return [die[0], top, at.ways![0] - 4, foot] // beside the ways to look, and under them where there is more room
+  return [die[0], meets ? at.ways![3] + 8 : top, die[2], foot]
 }
 
 /** Every edge that is covered, with the small card out. `high` is how much of its room it takes. */
@@ -67,5 +70,6 @@ export function footPlace({ form, at, clear }: Places, width: number, height: nu
   if (form === 'side') return card ? { left: 12, right: width - card[0] + 24, top: 60 + news } : { left: 320, right: 12, bottom: height - at.bay![3] }
   const top = at.bay && (card ? aside![3] - high - 8 : at.bay[3]) - 44
   if (!at.bay || top! < clear.top + news) return null // the card has all of the board
-  return { left: at.bay[2] - (width - 32 > 560 ? 560 : width - 32), right: width - at.bay[2], bottom: height - at.bay[3] + (card ? high + 8 : 0) }
+  const right = top! < at.ways![3] ? Math.max(width - at.bay[2], width - at.ways![0] + 4) : width - at.bay[2] // beside the ways to look
+  return { left: at.bay[2] - (width - 32 > 560 ? 560 : width - 32), right, bottom: height - at.bay[3] + (card ? high + 8 : 0) }
 }

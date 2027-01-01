@@ -83,7 +83,7 @@ for (const [name, width, height] of [['laptop', 1366, 768], ['upright', 390, 844
     on()
     const me = player()
     const turn = state([me], { phase: 'roll' })
-    expect(read(turn, me)).toMatch(/Roll the die.*See the whole bay/)
+    expect(read(turn, me)).toMatch(name === 'laptop' ? /Roll the die.*The board Whole bay/ : /Roll the die.*Look round/)
     look(true)
     expect(read(turn, me)).toMatch(/The whole bay\..*Back to the board/)
     expect(read(turn, me)).not.toContain('Roll the die')
@@ -143,8 +143,8 @@ it('marks whoever has the turn with more than a colour, and your own turn apart'
   const seats = (turnId: string) => renderToStaticMarkup(<Seats state={state([me, bea], { turnId })} me={me} slips={[]} onOpen={() => {}} />)
   for (const [width, height] of [[1366, 768], [390, 844]] as const) {
     const at = (turnId: string) => renderToStaticMarkup(<PlacesContext value={{ width, height, places: placesFor(width, height) }}><Seats state={state([me, bea], { turnId })} me={me} slips={[]} onOpen={() => {}} /></PlacesContext>)
-    expect(at('bea')).toMatch(/\u2068Bea\u2069, in The Grind, playing now/)
-    expect(at('me')).toMatch(/in The Grind, your turn/)
+    expect(at('bea')).toMatch(/\u2068Bea\u2069, in The Grind, [^.]*expenses, playing now/)
+    expect(at('me')).toMatch(/in The Grind, [^.]*expenses, your turn/)
     expect(at('gone')).not.toMatch(/your turn|playing now/)
   }
   expect(seats('bea')).toMatch(/aria-current.*Playing now/)

@@ -11,7 +11,7 @@ import { useGuide, visitTown } from '../town/guide'
 import { boardTowns } from '../town/handle'
 import { useDoor } from '../world/useWay'
 import { dropLabel, labelElements, useLabels } from './anchors'
-import { clearForNames, placeNames, whoseIs } from './bayNames'
+import { clearForNames, keptFor, placeNames, whoseIs } from './bayNames'
 
 const AFTER_CAMERA = -0.5
 const point = new Vector3()
@@ -60,7 +60,7 @@ function Names() {
       return [{ element, behind: point.z >= 1, x: ((point.x + 1) / 2) * width, y: ((1 - point.y) / 2) * height, wide: element.offsetWidth, high: element.offsetHeight }]
     }).filter(({ element, behind }) => { if (behind) element.style.visibility = 'hidden'; return !behind })
     const clear = clearForNames(useBoard.getState().cover ?? NO_INSETS, layout, door)
-    const places = clear ? placeNames(shown, width, height, clear) : []
+    const places = clear ? placeNames(shown, width, height, clear, keptFor(layout)) : []
     shown.forEach(({ element, wide }, i) => {
       const place = places[i]
       element.style.visibility = place ? 'visible' : 'hidden'

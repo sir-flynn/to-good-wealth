@@ -64,10 +64,19 @@
   translate: none;
 }
 
+/* As far as the ways to look, and under them while they are open. */
+:global([data-form='upright']) ~ .notices {
+  max-width: min(420px, 100vw - 64px);
+}
+
+:global([data-form='upright']):has(:global([data-open])) ~ .notices {
+  top: calc(100px + var(--safe-top));
+}
+
 /* So low that the small card comes up to there. */
 @media (max-height: 640px) {
   :global([data-form='laptop']) ~ .notices {
-    left: 32px;
+    left: 106px; /* beside the ways to look */
     max-width: calc(100% - 480px);
     translate: none;
   }
@@ -133,7 +142,7 @@
   line-height: 20px;
 }
 
-/* On its side there is no such room, but beside the way to the whole bay. */
+/* On its side there is no such room, but under the corner. */
 :global([data-form='side']) ~ .notices .lost {
   display: block;
   width: min(220px, 100vw - 530px);

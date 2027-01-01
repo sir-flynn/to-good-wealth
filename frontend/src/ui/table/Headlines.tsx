@@ -21,6 +21,6 @@ export function Headlines({ state, open, onHeight }: { state: GameState; open: O
     sizes.observe(element)
     return () => sizes.disconnect()
   }, [onHeight])
-  const place = laptop ? { top: 98, right: card ? width - card[0] + 40 : width < 1024 ? 16 : 32, width: 304 } : { top: form === 'upright' ? 52 : 48, left: 0, right: 0 }
+  const place = laptop ? { top: 98, right: card ? width - card[0] + 40 : width < 1024 ? 16 : 32, width: 304 } : { top: form === 'upright' ? 52 : 48, left: 0, right: form === 'upright' ? width - at.ways![0] : 0 }
   return <div ref={ref} className={styles.lines} style={place} hidden={!laptop && Boolean(at.card)}><WorldLine state={state} open={open} /><RowLine state={state} open={open} /></div>
 }

@@ -1,6 +1,5 @@
 import { useCallback, useLayoutEffect } from 'react'
 import { audio } from '../../audio'
-import { TOWN_BAR } from '../town/guide'
 import { labelElements, useLabels } from './anchors'
 import styles from './labels.module.css'
 
@@ -23,7 +22,7 @@ function LabelButton({ id }: { id: string }) {
   const register = useRegister(id)
   useLayoutEffect(() => () => {
     if (document.activeElement !== labelElements.get(id)) return
-    setTimeout(() => { if (document.activeElement === document.body) document.querySelector<HTMLElement>(`#${TOWN_BAR} button, main [role='status'] button`)?.focus({ preventScroll: true }) })
+    setTimeout(() => { if (document.activeElement === document.body) document.querySelector<HTMLElement>('[data-ways]')?.focus({ preventScroll: true }) })
   }, [id])
   if (!label) return null
   return (

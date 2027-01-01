@@ -46,6 +46,7 @@ import { Throw } from './Throw'
 import { useLate } from './useLate'
 import { usePlaces } from './usePlaces'
 import { useStill } from './useStill'
+import { Ways } from './Ways'
 
 interface LayoutProps { state: GameState; me: Player; moving: boolean; open: OpenPanel }
 
@@ -151,7 +152,7 @@ export function TableLayout({ state, me, moving, open }: LayoutProps) {
         const { nameOf, Shown } = FACES[name]
         return <Thing key={name} thing={name} name={nameOf(told, me)} slips={[...(plain[name] ?? []), ...slips[name]]} wanted={name === 'keys' && wanted} onOpen={() => { if (!settles(name)) open(OPENS[name]) }}>{(lies) => <Shown state={told} me={me} lies={lies} />}</Thing>
       })}
-      strip={hides ? <FoldedStrip waits={waitsIn(move)} paused={Boolean(state.pause?.on)} onShow={fold} /> : strip && (town ? <TownStrip state={state} me={me} /> : <BayStrip state={state} me={me} />)}
+      strip={hides ? <FoldedStrip waits={waitsIn(move)} paused={Boolean(state.pause?.on)} onShow={fold} /> : strip && (town ? <TownStrip state={state} me={me} /> : <BayStrip state={state} />)}
       seats={<Seats state={told} me={me} slips={slips.seats} onOpen={openSeat} />}
       corner={<><Brand /><Flag state={told} me={me} open={open} /><Corner open={openPanel} moving={moving} asks={slips.post.filter(({ key }) => hasCard(key)).map(({ words }) => words)} /></>}
       board={<Beside state={state} me={me} open={open} beside={beside} high={dealt || bare || calm ? 0 : height.stands} onNews={setNews} fold={upright && !strip && !calm ? { folded: !dealt && bare, onFold: fold } : null} />}
@@ -220,7 +221,8 @@ function Beside({ state, me, open, beside, high, onNews, fold }: BesideProps) {
   return (
     <>
       <Headlines state={state} open={open} onHeight={onNews} />
-      <BoardFoot state={state} me={me} aside={aside} high={high} news={beside.news} fold={fold} />
+      <BoardFoot state={state} aside={aside} high={high} news={beside.news} fold={fold} />
+      <Ways players={state.players} dreams={state.dreams} myId={me.id} news={beside.news} onFold={fold?.onFold} />
       <Cover aside={aside} high={high} news={beside.news} />
     </>
   )

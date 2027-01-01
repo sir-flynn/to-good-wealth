@@ -41,6 +41,11 @@ const GAP = 8
 /** How much of an upright phone's board there has to be, with the line of small buttons at its foot. */
 const LEAST = { offer: 108, notice: 136 }
 
+/** The ways to look at the top right of an upright phone, as wide and as high. */
+const WAYS = 44
+/** And at the left of a laptop. */
+const COLUMN = 94
+
 /** No room for words with a button beside them. */
 const NARROW = 240
 
@@ -54,7 +59,7 @@ function besideBoard(cover: Insets | null, layout: Layout, least = LEAST.offer):
   const margin = layout === 'landscape' ? 12 : layout === 'laptop' && innerWidth >= 1024 ? 32 : 16
   const beside = { left: left + margin, maxWidth: Math.min(layout === 'landscape' ? 296 : 440, innerWidth - left - right - margin - 12) }
   if (layout !== 'portrait') return least === LEAST.notice && beside.maxWidth < NARROW ? null : { ...beside, bottom: bottom + GAP }
-  return innerHeight - top - bottom < least ? null : { ...beside, top: top + GAP }
+  return innerHeight - top - bottom < least ? null : { ...beside, maxWidth: beside.maxWidth - WAYS, top: top + GAP }
 }
 
 const invited = ({ name, dream, again }: Offer) => (dream ? `See your dream${again ? ' once more' : ''}` : `See where ${name} is`)
@@ -94,7 +99,7 @@ export function Panels({ destinations, globe, choosing, getting, ready, place, s
   const offered = !lobby && !choosing && !still && !needed && !problem && !getting && !atTown && !wide && (looksAt || offer)
   return (
     <>
-      {door && playing && !still && <button type="button" className={`button ${styles.door}`} data-on="paper" data-shown={(wide && layout !== 'laptop' && !getting && !problem && at) || undefined} style={at ?? undefined} {...{ [WAY_IN]: 'door' }} onClick={() => choose(true)}>Look round the world</button>}
+      {door && playing && !still && <button type="button" className={`button ${styles.door}`} data-on="paper" data-shown={(wide && layout !== 'laptop' && !getting && !problem && at) || undefined} style={at && wide && typeof at.top === 'number' ? { ...at, top: at.top + WAYS } : at ?? undefined} {...{ [WAY_IN]: 'door' }} onClick={() => choose(true)}>Look round the world</button>}
       {getting && <Notice {...notice} action={<Button onClick={stayHere}>Stay here</Button>}>{ready === getting.id ? `${getting.name} is ready. You set off when nothing here needs you.` : `Getting ${getting.name} ready. ${lobby ? 'Go on choosing' : 'Play on'} meanwhile.`}</Notice>}
       {problem && !choosing && <Notice {...notice} action={<Button onClick={() => choose(false)}>Close</Button>}>{problem}</Notice>}
       {offered && at !== null && (
@@ -166,7 +171,10 @@ const POSTCARD = { width: 300, height: 260, foot: 52 }
 function StillPicture({ still }: { still: Still }) {
   const { name, where, address } = still
   const cover = useBoard(s => s.cover)
-  const fits = !cover || (innerWidth - cover.left - cover.right >= POSTCARD.width && innerHeight - cover.top - cover.bottom - POSTCARD.foot >= POSTCARD.height)
+  const layout = useLayout()
+  // beside the ways to look on a laptop, and under them on an upright phone
+  const at = cover && { top: cover.top + (layout === 'portrait' ? WAYS : 0), right: cover.right, bottom: cover.bottom + POSTCARD.foot, left: cover.left + (layout === 'laptop' ? COLUMN : 0) }
+  const fits = !at || (innerWidth - at.left - at.right >= POSTCARD.width && innerHeight - at.top - at.bottom >= POSTCARD.height)
   useEffect(() => {
     const press = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.repeat || document.querySelector('dialog[open]')) return
@@ -186,7 +194,7 @@ function StillPicture({ still }: { still: Still }) {
   )
   if (!fits) return <Opened title={name} closes="Close the picture" onClose={close}><div className={styles.opened}>{picture}{words}</div></Opened>
   return (
-    <aside className={styles.still} style={cover ? { top: cover.top, right: cover.right, bottom: cover.bottom + POSTCARD.foot, left: cover.left } : undefined} aria-label={`A picture of ${name}`}>
+    <aside className={styles.still} style={at ?? undefined} aria-label={`A picture of ${name}`}>
       <div className={styles.postcard} data-on="paper">
         {picture}
         <div className={styles.beside}>{words}<Button onClick={close}>Close the picture</Button></div>

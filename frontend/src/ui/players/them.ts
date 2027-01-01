@@ -7,7 +7,7 @@ import { NAMES } from '../logic/standing'
 import { scoreOf } from '../logic/standings'
 import { plural } from '../logic/words'
 import { comebackWords } from '../race/comebackWords'
-import type { PublicPlayer } from '../table/public'
+import { type PublicPlayer, wayOf } from '../table/public'
 
 // What a place card says of somebody, out of what everybody may read.
 
@@ -23,14 +23,14 @@ export const placeWords = (state: GameState, id: string): string => (scoreOf(sta
 /** "47, Known" */
 export const nameWords = ({ fame }: PublicPlayer): string | null => (fame ? `${fame.reputation}, ${NAMES[calledAt(fame.reputation)]}` : null)
 
-/** As far as the server tells how near somebody else is to leaving The Grind: see `seenFinances` there. */
-const TOLD_TO = 90
-
 /** How much of the way out of The Grind they have come, which is on everybody's card. */
-export function coversWords({ finances: { passive, expenses } }: PublicPlayer, me: boolean): string {
-  const percent = expenses > 0 ? Math.max(0, Math.min(100, Math.floor((passive / expenses) * 100))) : 100
-  return me ? `What you own covers ${percent}% of what you spend` : `What they own covers ${percent < TOLD_TO ? `${percent}%` : `${TOLD_TO}% or more`} of what they spend`
+export function coversWords(them: PublicPlayer, me: boolean): string {
+  const { percent, more } = wayOf(them, me)
+  return me ? `What you own covers ${Math.min(100, percent)}% of what you spend` : `What they own covers ${percent}%${more ? ' or more' : ''} of what they spend`
 }
+
+/** "£760 of £1,305", the two figures of it as everybody is sent them. */
+export const sumsWords = ({ finances: { passive, expenses } }: PublicPlayer): string => `${money(passive)} of ${money(expenses)}`
 
 /** What they are up to, when that is more than waiting for their turn. */
 export function busyWords(them: PublicPlayer, state: GameState, me: boolean): string | null {

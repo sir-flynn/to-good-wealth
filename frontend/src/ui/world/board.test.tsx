@@ -3,11 +3,10 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, expect, it, vi } from 'vitest'
 import type { Player, Row, World } from '../../net/protocol'
 import { useBoard } from '../../scene/store'
-import { BayButton } from '../common/BayButton'
 import { player, state } from '../logic/testState'
 import { RowDialog } from '../rows/RowDialog'
 import { RowLine } from '../rows/RowLine'
-import { TownBar } from '../towns/TownBar'
+import { Ways } from '../table/Ways'
 import { WorldDialog } from './WorldDialog'
 import { WorldLine } from './WorldLine'
 
@@ -35,7 +34,7 @@ afterEach(() => { Object.assign(board, before); kept.clear() })
 
 it('tells nothing that only its player knows, in the papers, at a town or in the board in lines', () => {
   Object.assign(board, { picture: 'failed', cover: { top: 92, right: 0, bottom: 234, left: 0 } })
-  const all = [<WorldDialog state={table} me={me} onClose={() => {}} />, <RowDialog state={table} onClose={() => {}} />, <WorldLine state={table} open={() => {}} />, <RowLine state={table} open={() => {}} />, <TownBar players={table.players} myId="me" />]
+  const all = [<WorldDialog state={table} me={me} onClose={() => {}} />, <RowDialog state={table} onClose={() => {}} />, <WorldLine state={table} open={() => {}} />, <RowLine state={table} open={() => {}} />, <Ways players={table.players} dreams={table.dreams} myId="me" news={0} />]
   for (const one of all) {
     expect(markup(one)).not.toBe('')
     expect(markup(one)).not.toContain(SECRET)
@@ -51,8 +50,8 @@ it('marks a headline until the paper has been opened, and again when there is ot
 })
 
 it('has the board in lines, and no way to look round, when there is no picture of it', () => {
-  const both = () => markup(<><TownBar players={table.players} myId="me" /><BayButton /></>)
-  expect(both()).toContain('See the whole bay')
+  const both = () => markup(<Ways players={table.players} dreams={table.dreams} myId="me" news={0} />)
+  expect(both()).toContain('Whole bay')
   Object.assign(board, { picture: 'failed', cover: { top: 92, right: 0, bottom: 234, left: 0 } })
   expect(both()).toContain('The board, without its picture')
   expect(both()).not.toContain('<button')

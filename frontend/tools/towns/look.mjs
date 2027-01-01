@@ -161,6 +161,7 @@ async function look(url, count) {
       await sleep(8000)
       assert.equal(await page.evaluate(() => window.towns.asked), 0, 'An upright window begins no towns by itself')
       await picture(`${count}-players-before-any`)
+      await page.getByRole('button', { name: NAMES.lookRoundHere }).click()
       await page.getByRole('button', { name: NAMES.yourTownExactly, exact: true }).click()
       await picture(`${count}-players-on-its-way`)
     }
@@ -169,6 +170,7 @@ async function look(url, count) {
     await picture(`${count}-players-${round < 0 ? 'late' : `round-${round}`}`)
     if (wide) {
       const press = (name) => page.getByRole('button', { name }).evaluate((button) => button.click())
+      if (height > width) await press(NAMES.lookRoundHere)
       await press(NAMES.seeBay)
       await sleep(6000)
       await picture(`${count}-players-${round < 0 ? 'late' : `round-${round}`}-wide`)

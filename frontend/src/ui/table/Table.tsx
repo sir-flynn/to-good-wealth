@@ -21,7 +21,7 @@ interface Props {
   seats: ReactNode
   /** Flag, newspaper, envelope, help, sound and settings. */
   corner?: ReactNode
-  /** What the board has beside it, such as the way to the whole bay. The board itself is behind the table, so a hand turns it wherever nothing lies. */
+  /** What the board has beside it, and the ways to look. The board itself is behind the table, so a hand turns it wherever nothing lies. */
   board?: ReactNode
   /** The one line on the edge of the table. */
   strip?: ReactNode

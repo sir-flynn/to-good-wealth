@@ -1,8 +1,10 @@
 import { useRef } from 'react'
+import { flushSync } from 'react-dom'
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import type { Card, GameState } from '../../net/protocol'
 import { useGame } from '../../net/store'
 import { lookWide, useBoard } from '../../scene/store'
+import { useGuide } from '../../scene/town/guide'
 import { useParts } from '../common/useParts'
 import { openPage, type Part } from '../logic/testPage'
 import { card, holding, player, state } from '../logic/testState'
@@ -189,6 +191,95 @@ it.each([['a laptop', 1366, 768], ['a phone', 390, 844], ['a phone on its side',
     asked(key, { ...game, ...more } as unknown as GameState)
     expect(useBoard.getState().wide).toBe(false)
   }
+})
+
+it.each([['a laptop', 1366, 768], ['a phone', 390, 844], ['a phone on its side', 844, 390]])('takes a keyboard that goes to the whole bay on %s to the way back, and from there to the move', (_, width, height) => {
+  vi.stubGlobal('innerWidth', width)
+  vi.stubGlobal('innerHeight', height)
+  const game = state([me], { phase: 'roll' })
+  table(game)
+  if (width < 960 || height < 560) open.button('Look round')!.press()
+  const bay = open.button('Whole bay')!
+  bay.focus()
+  bay.press()
+  table(game)
+  vi.runOnlyPendingTimers()
+  expect(useBoard.getState().wide).toBe(true)
+  expect(on()).toBe('Back to the board')
+  expect(open.button('Whole bay')!.getAttribute('aria-current')).toBe('true')
+  open.button('Back to the board')!.press()
+  table(game)
+  vi.runOnlyPendingTimers()
+  expect(useBoard.getState().wide).toBe(false)
+  expect(on()).toBe('Your move')
+})
+
+it('opens the ways to look on a phone with one press, and closes them with Escape and with whatever is pressed beside them', () => {
+  const told = new Map<string, (event: object) => void>()
+  vi.stubGlobal('addEventListener', (name: string, listener: (event: object) => void) => told.set(name, listener))
+  vi.stubGlobal('removeEventListener', () => {})
+  table(state([me], { phase: 'roll' }))
+  const look = () => open.button('Look round')!
+  expect(look().getAttribute('aria-expanded')).toBe('false')
+  for (const close of [() => (open.find('[aria-label="Ways to look"]')!.props.onKeyDown as (event: object) => void)({ key: 'Escape' }), () => told.get('pointerdown')!({ target: open.page.body })]) {
+    look().press()
+    expect(look().getAttribute('aria-expanded')).toBe('true')
+    expect(open.button('Whole bay')).toBeTruthy()
+    flushSync(close)
+    expect(open.button('Whole bay')).toBeFalsy()
+  }
+})
+
+const NO_TOWNS = { open: false, at: null, asked: false, toCome: false, wish: null, failed: null, refused: null, missed: null }
+const shownWhy = () => { const why = open.find('#ways-why'); return why && !/hidden/.test(why.getAttribute('class') ?? '') ? why.textContent : null }
+
+it('says on a phone what becomes of towns that are asked for, where they were asked for, and keeps the keyboard there', () => {
+  useGuide.setState({ ...NO_TOWNS, toCome: true })
+  try {
+    const game = state([me], { phase: 'roll' })
+    table(game)
+    open.button('Look round')!.press()
+    const town = open.button('Your town')!
+    town.focus()
+    town.press()
+    table(game)
+    expect(useGuide.getState().wish).toMatchObject({ playerId: 'me' })
+    expect(on()).toBe('On its way')
+    useGuide.setState({ wish: null, failed: { playerId: 'me', block: null } })
+    table(game)
+    expect(on()).toBe('Try again')
+    expect(shownWhy()).toBe('The towns could not be fetched.')
+    flushSync(() => (open.find('[aria-label="Ways to look"]')!.props.onKeyDown as (event: object) => void)({ key: 'Escape' }))
+    expect(on()).toBe('Look round. The towns could not be fetched.')
+  } finally { useGuide.setState(NO_TOWNS) }
+})
+
+it('keeps the reason on a phone when a way that is closed is pressed, in the bay as well', () => {
+  useGuide.setState({ ...NO_TOWNS, open: true, refused: 'Answer your card first.' })
+  try {
+    const game = state([me], { phase: 'roll' })
+    table(game)
+    lookWide(true)
+    table(game)
+    expect(open.find('#ways-why')).toBeTruthy() // read out with the button, and seen once that is pressed
+    expect(shownWhy()).toBeNull()
+    open.button('Your town')!.press()
+    expect(shownWhy()).toBe('Answer your card first.')
+  } finally { lookWide(false); useGuide.setState(NO_TOWNS) }
+})
+
+it('can put a card away that leaves nothing of the board, when there is no picture of it too', () => {
+  vi.stubGlobal('innerHeight', 568)
+  vi.stubGlobal('innerWidth', 320)
+  useBoard.setState({ picture: 'failed' })
+  try {
+    table(deal())
+    const put = open.button('See the board')!
+    put.focus()
+    put.press()
+    vi.runOnlyPendingTimers()
+    expect(on()).toBe('Show the card')
+  } finally { useBoard.setState({ picture: 'loading' }) }
 })
 
 const at = (width: number, height: number, node: React.ReactNode) => <PlacesContext value={{ width, height, places: placesFor(width, height, { dealt: true }) }}>{node}</PlacesContext>
