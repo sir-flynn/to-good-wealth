@@ -22,7 +22,7 @@ export interface Shown {
   won: boolean
   /** The last roll. */
   roll: number
-  /** The things that they own something in, and whether that roll has ended in a fresh start, which takes it. */
+  /** The things that they own something in, and whether that roll has ended in a fresh start, which takes it once the piece stands. */
   holds: ThingName[]
   broke: boolean
   /** Where things lie, and every slip. When neither this nor any of the others has changed, nothing is looked at. */
@@ -148,7 +148,7 @@ export class Movement extends Component<Shown> {
     if (!was.things.size) return
     const out = shown.ring === 'inner' && now.ring === 'outer'
     const welcome = this.table.querySelector('[data-lying]') // which has come by itself
-    const lost = now.broke && !shown.broke ? shown.holds.filter((name) => !now.holds.includes(name)) : []
+    const lost = now.broke ? shown.holds.filter((name) => !now.holds.includes(name)) : []
     const settled = out ? this.leaves(was, next || welcome ? at + TIMES.dealt : 0) : this.slides(was, next ? at : wait, lost, next ? at + TIMES.dealt : wait) // they come up again as a card goes
     this.slips(was, lost.length ? settled : next ? at + TIMES.dealt : settled)
     if (now.won && !shown.won) {
