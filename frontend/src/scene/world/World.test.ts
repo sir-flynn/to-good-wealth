@@ -2,6 +2,7 @@ import { PerspectiveCamera, type WebGLRenderer } from 'three'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { useGame } from '../../net/store'
 import { useSettings } from '../../settings/store'
+import { useDots } from '../stage/thrift'
 import { player, state } from '../../ui/logic/testState'
 import { mount } from '../../ui/logic/testMount'
 import type { BoardSide } from '../../world'
@@ -89,7 +90,8 @@ beforeEach(async () => {
   world.depart = (_: string, board: BoardSide, onStage: (stage: Stage) => void) =>
     new Journey(gl as unknown as WebGLRenderer, { board, spot: { lat: 56, lng: -4, turn: 0 }, canvas: element as unknown as HTMLCanvasElement, onStage })
   boardGlobe.parts = emptyGlobe()
-  useSettings.setState({ drawnQuality: 'medium' })
+  useSettings.setState({ quality: 'medium', drawnQuality: 'medium' })
+  useDots.setState({ side: 1, kept: 1, settling: false })
   heard = new EventTarget()
   screen = mount(World as (props: object) => unknown)
   Object.assign(document, { hidden: false, addEventListener: heard.addEventListener.bind(heard), removeEventListener: heard.removeEventListener.bind(heard) })
@@ -379,4 +381,30 @@ it('is at the board, with nowhere to go, once the graphics card has given up', a
   element.dispatchEvent(new Event('webglcontextlost'))
   expect(away()).toMatchObject({ place: null, stage: null, destinations: [], getting: null })
   expect([loan.lent, director.visit]).toEqual([false, null])
+})
+
+it('makes places as plain as a phone has them, and as sharp, once the board is too much for the card, if the page may choose', async () => {
+  const went = async () => {
+    await flyTo('home')
+    await until(() => away().place === null)
+    return made.at(-1)!.detail
+  }
+  useSettings.setState({ quality: 'medium' })
+  useDots.setState({ kept: 0.8 })
+  screen.render({ screen: 'game' })
+  await wait(0.1)
+  expect(await went()).toBe('medium') // whoever has chosen a level gets it
+  useSettings.setState({ quality: 'auto' })
+  screen.render({ screen: 'game' })
+  await wait(0.1)
+  expect(await went()).toBe('phone')
+  useDots.setState({ kept: 1 })
+  screen.render({ screen: 'game' })
+  await wait(0.1)
+  await went()
+  expect(made).toHaveLength(2)
+  useSettings.setState({ drawnQuality: 'low' })
+  screen.render({ screen: 'game' })
+  await wait(0.1)
+  expect(await went()).toBe('low')
 })

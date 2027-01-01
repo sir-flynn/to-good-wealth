@@ -73,6 +73,7 @@ export function createOuting(gl: WebGLRenderer, { spot, entries, maps, place, co
   const key = new Vector3()
   const clear = new Color()
   let ratio = 1
+  let most = { width: 1, height: 1 }
   let drawnAt = 0
   const load = new Load(gl.getContext() as WebGL2RenderingContext)
   let rested = false
@@ -136,11 +137,17 @@ export function createOuting(gl: WebGLRenderer, { spot, entries, maps, place, co
     gl.autoClear = true
   }
 
+  /** Gives the picture its dots. One that were only drawn smaller would still cost the smoothing of all its edges. */
+  function fit() {
+    picture.setSize(Math.round(most.width * dots.side), Math.round(most.height * dots.side))
+    ratio = within(picture.target.width, picture.target.height, fineness.moving)
+  }
+
   /** Lets go of dots where a place at rest is too much for the card. On the way there are few enough. */
   function keepUp(atRest: boolean, now: number) {
     if (!atRest) load.stop()
     const slow = atRest ? load.look(now, rested ? now - drawnAt : 0) : null
-    if (slow !== null) dots.hear(slow, now)
+    if (slow !== null && dots.hear(slow, now)) fit()
     rested = atRest
   }
 
@@ -152,7 +159,7 @@ export function createOuting(gl: WebGLRenderer, { spot, entries, maps, place, co
     drawnAt = at
     const { shown, ball } = boardAt(left)
     const flying = now.moving
-    const side = flying ? ratio : dots.side
+    const side = flying ? ratio : 1
     picture.use(picture.target.width * side, picture.target.height * side)
     above.use(above.target.width, above.target.height)
     const { autoClear } = gl
@@ -191,10 +198,11 @@ export function createOuting(gl: WebGLRenderer, { spot, entries, maps, place, co
     setSize(width: number, height: number, points?: number) {
       const still = within(width, height, fineness.resting)
       const [w, h] = [Math.round(width * still), Math.round(height * still)]
-      picture.setSize(w, h)
-      ratio = within(w, h, fineness.moving)
+      most = { width: w, height: h }
       if (points) dots.fit(sidesFor(Math.sqrt((w * h) / points)))
-      above.setSize(Math.round(w * ratio * fineness.over), Math.round(h * ratio * fineness.over))
+      fit()
+      const moving = within(w, h, fineness.moving) * fineness.over
+      above.setSize(Math.round(w * moving), Math.round(h * moving))
     },
     /** For the shaders, which have to be prepared before anything is drawn. */
     async prepare() {

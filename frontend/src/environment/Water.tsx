@@ -25,7 +25,11 @@ function MirrorWater({ finish }: { finish: MirrorFinish & { share: number; least
 
   useEffect(() => {
     const scale = Math.min(finish.most, dpr * kept * Math.max(finish.least, over * finish.share))
-    water.mirror.getRenderTarget().setSize(Math.round(width * scale), Math.round(height * scale))
+    const target = water.mirror.getRenderTarget()
+    const samples = kept < 1 && !finish.fine ? 0 : finish.samples // a card that is behind has no time for smooth edges under ripples
+    if (target.samples !== samples) target.dispose()
+    target.samples = samples
+    target.setSize(Math.round(width * scale), Math.round(height * scale))
   }, [water, width, height, dpr, over, kept, finish])
   useEffect(() => water.dispose, [water])
   useFrame(() => { if (thrift.reflection) water.refresh() })
