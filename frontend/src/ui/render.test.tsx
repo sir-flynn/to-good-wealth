@@ -136,10 +136,10 @@ describe('coming back after dropping out', () => {
     expect(page([bea, ada])).toMatch(/Waiting for Bea and Ada $/)
   })
   it('tells the others how long they are waiting for somebody who has dropped, then that they are played for', () => {
-    const gone = { ...bea, connected: false, missed: { ...missed, turns: 0, offers: [] } }
+    const gone = { ...bea, connected: false }
     const wait = (seconds: number, patch: Partial<Player> = {}) => panel(player(), { turnId: 'bea', deadline: Date.now() + seconds * 1000 }, [{ ...gone, ...patch }])
     expect(wait(140)).toMatch(/Bea has lost their connection. Playing on without them in 1[34]\ds/)
-    expect(wait(2, { missed })).toMatch(/Playing for Bea until they are back $/)
+    expect(wait(2, { playedFor: true })).toMatch(/Playing for Bea until they are back $/)
     expect(wait(140)).not.toContain('about to roll')
     expect(wait(140, { connected: true })).toContain('Waiting for Bea')
   })

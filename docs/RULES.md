@@ -172,6 +172,7 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
     real leaflet about receipts: `from`, two answers of which the second is free, and a `check` for £10. Only its words tell them apart. A check is right 88% of the time about the false one, and always about the leaflet. Once it is answered, `approach.reveal` says what it was, with the signs in its words, and the page says that a seal can be copied.
     Not answering puts it in the bin. The real leaflet may come at the market too, and the false letter in place of a bill (12% of the bills a letter could take the place of), so the space a player stands on does not say which it is.
   - **On paper**: a card with `from: "ministry"` is drawn as a letter with the seal. So are the letters that want nothing (`news`), behind *Open it*, and the private one about something hidden. `stamp` is the red one, paid or late. `figures` are the sums that the words mention.
+    Everybody but its reader learns only that one came, true or false: they are sent a card with its `from` and nothing else, one neutral line in the log, and no sums, no kind and no answer. What it did to a name is said to all.
     An adviser, a scheme and a friend at a barbecue never have the seal. What the friend says about VAT is `aside`, below the letter.
   - **Letters are kept** (`letterbox.go`): the last 40 for each player, one record for each letter, with the round it came in. An answer or finding out a false one changes its record. Nobody else is ever sent them. `Mine.letters` is a number that goes up when they change, and the message `letters` asks for them all,
     at any time, even during a pause. They are under Money, as *Letters from the Ministry*. A fresh start keeps them, and a rematch begins with none.
@@ -913,7 +914,7 @@ always shows. A verdict, an event in the papers that is coming or has just arriv
   time back, and `missed` tells them what was done. It only happens while somebody else at the table is moving, so nobody alone with bots is hurried, and a table where everybody has gone quiet waits as it always did. A pause and a vote still ask them, and somebody who then
   loses their connection is waited for like anybody else.
 - **Coming back**: `missed` holds the turns taken for them, the offers passed on for them by name, the tax sent for them, their cash before and after, and the three biggest reasons it changed (`reasons`, added up by what each was for). It stays until they next roll.
-- **Cash**: `cashMoves` holds the last eight changes to each player's cash, each with its reason. `toward` marks an insurance claim or a forced loan
+- **Cash**: `cashMoves` holds the last eight changes to each player's cash, each with its reason. Only that player is sent them. `toward` marks an insurance claim or a forced loan
   that went straight to the cost after it, so the two can be shown as one change.
 
 ## Turn flow

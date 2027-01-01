@@ -131,10 +131,11 @@ jobs:
           BRANCH: ${{ github.head_ref }}
           BASE: origin/${{ github.base_ref }}
       # Maps of real places have licences of their own, and never go into git, nor into any commit that is not on main yet: what is taken out
-      # again can still be fetched. On main itself those are the commits that have just come.
+      # again can still be fetched. On main itself those are the commits that have just come. On any other branch a newer push cancels the run of an
+      # older one, so what has just come is not enough there.
       - run: npm run world:guard -- --since "$SINCE"
         env:
-          SINCE: ${{ github.event_name == 'push' && github.event.before || 'origin/main' }}
+          SINCE: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before || 'origin/main' }}
       - run: npm run build -- --manifest # checks the types first
       - run: npm run budget # the board stays as quick to fetch as it was, and the world comes by itself
 

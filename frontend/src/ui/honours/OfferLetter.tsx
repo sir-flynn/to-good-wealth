@@ -13,16 +13,16 @@ export function OfferLetter({ letter: { title, body, answers }, to, act, busy }:
   useEffect(() => audio.play('honour-letter'), [])
   return (
     <>
-      <article className={styles.letter} aria-label={`Letter: ${title}`}>
+      <article className={styles.letter} data-on="paper" aria-label={`Letter: ${title}`}>
         <header className={styles.head}><span>Cabinet Office</span> <span>In confidence</span></header>
         <p className={styles.to}>To {to}</p>
         <h3 className={styles.title}>{title}</h3>
         <p>{body}</p>
       </article>
-      <p className={text.quiet}>It brings no points, and it is lost if your reputation falls below 30. Close this, and it waits for you.</p>
       <div className={styles.answers}>
         {answers.map((label, option) => <Button key={label} cue="ui-confirm" disabled={busy} onClick={() => act({ type: 'answerHonour', option })}>{label}</Button>)}
       </div>
+      <p className={text.body}>It brings no points, and it is lost if your reputation falls below 30. Close this, and it waits for you. <strong>Only you can see this.</strong></p>
     </>
   )
 }

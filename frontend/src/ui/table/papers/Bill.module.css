@@ -1,0 +1,45 @@
+.sum {
+  margin-bottom: 14px;
+  color: var(--quiet);
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.sum b {
+  display: block;
+  color: var(--words);
+  font: 400 42px/50px var(--krona);
+  white-space: nowrap;
+}
+
+:global([data-form='upright']) .sum {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 12px;
+  margin-bottom: 8px;
+}
+
+:global([data-form='upright']) .sum b {
+  font-size: 34px;
+  line-height: 42px;
+}
+
+:global([data-form='side']) .sum {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  margin-bottom: 4px;
+}
+
+:global([data-form='side']) .sum b {
+  font-size: 26px;
+  line-height: 32px;
+}
+
+:global([data-form='side']) .rows dl > div {
+  min-height: 26px;
+  padding-block: 3px;
+  font-size: 15px;
+}

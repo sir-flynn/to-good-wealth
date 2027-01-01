@@ -8,6 +8,7 @@ import { crazeAnnouncement } from './craze'
 import { rolled } from './dice'
 import { sellerHindsight, sellerNews } from './haggling'
 import { hardshipOf } from './hardship'
+import { letterCame } from '../letter/came'
 import { dreamOf } from './progress'
 import { caseToAnswer } from './decisions'
 import { endingNews } from './investing'
@@ -51,6 +52,7 @@ function cardNews(state: GameState, myId: string, name: string): string {
   if (card.craze) return crazeAnnouncement(state, myId)
   if (card.kind === 'backing') return state.waiting.includes(myId) ? `${card.title}. ${card.body} Waiting for you.` : 'Everybody is choosing which quarter their last money stands behind.'
   const mine = state.turnId === myId
+  if (card.from && !mine) return letterCame(name)
   if (card.kind === 'last') return mine ? `${card.title} That was your last turn. Waiting for you.` : `${name} is choosing what becomes of everything they built.`
   const me = state.players.find((p) => p.id === myId)
   const taken = mine && me && takenCopy(card, me, Boolean(state.encore))

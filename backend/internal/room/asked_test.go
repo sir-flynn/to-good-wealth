@@ -31,7 +31,10 @@ func TestWhoeverGoesToBedIsPlayedForAtOnceAndMayComeBack(t *testing.T) {
 		}
 		back, err := sleeper.room.rejoin(sleeperView.token, sleeperView)
 		must(t, err)
-		if p := view.player(back.playerID); !p.Connected || p.Asleep || p.Missed == nil || p.Missed.Turns == 0 {
+		if p := view.player(back.playerID); !p.Connected || p.Asleep || p.Missed != nil {
+			t.Errorf("the other was told: %+v", p)
+		}
+		if p := sleeperView.player(back.playerID); p.Missed == nil || p.Missed.Turns == 0 {
 			t.Errorf("not told what they missed: %+v", p)
 		}
 		back.Disconnect()

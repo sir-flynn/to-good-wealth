@@ -4,6 +4,7 @@ import { useGame } from '../../net/store'
 import { AnswerButton } from '../common/AnswerButton'
 import text from '../common/text.module.css'
 import { sleepingLine, sleepingSoFar } from '../logic/sleeping'
+import { useFetchPapers } from '../table/papers/usePapers'
 import { Decision } from '../turn/Decision'
 import styles from '../turn/Decisions.module.css'
 import type { ActionSender } from '../turn/useAction'
@@ -11,6 +12,7 @@ import { HelpLink } from './HelpLink'
 
 export function SleepingNews(props: ActionSender) {
   const sleeping = useGame((game) => game.mine?.sleeping)
+  useFetchPapers() // here, since this is asked before every roll
   return sleeping ? <Away sleeping={sleeping} {...props} /> : null
 }
 

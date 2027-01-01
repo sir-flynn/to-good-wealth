@@ -421,7 +421,7 @@ type DreamSoon struct {
 	Text string `json:"text"`
 }
 
-// Mine is what one player may see and nobody else. The state goes to the whole table, so nothing in here may be put there.
+// Mine is what the engine reckons for one player and nobody else. It goes out in their Private, and nothing in here may be put in Public.
 type Mine struct {
 	Evidence map[string]string `json:"evidence,omitempty"` // what they kept, by the id of the grounds or the case
 	Hidden   *Hidden           `json:"hidden,omitempty"`   // what they have not told the Ministry
@@ -1600,9 +1600,12 @@ type LogEntry struct {
 	Seq      int    `json:"seq"`
 	PlayerID string `json:"playerId,omitempty"`
 	Text     string `json:"text"`
+
+	private bool   // for its player alone
+	others  string // what everybody else reads in its place, if anything
 }
 
-// State is everything clients may see. Slices are never nil, so they always encode as arrays.
+// State is everything the engine has to show. Clients get it as Public, and what only one of them may see as Private. Slices are never nil, so they always encode as arrays.
 type State struct {
 	Code      string     `json:"code"`
 	HostID    string     `json:"hostId"`

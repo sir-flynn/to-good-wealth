@@ -128,7 +128,7 @@ func (g *Game) openLetter(p *Player, l taxLetter) {
 		return
 	}
 	p.pay(amount, l.Title)
-	g.log(p.ID, fmt.Sprintf("The Ministry of Brown Envelopes sent %s %s.", p.Name, pounds(amount)))
+	g.logLetter(p, fmt.Sprintf("The Ministry of Brown Envelopes sent %s %s.", p.Name, pounds(amount)), "")
 	g.show(p, Card{Kind: kindTax, From: fromMinistry, Title: l.Title, Body: strings.ReplaceAll(l.Owed, "{cash}", pounds(amount)), Gain: amount})
 	g.tell(Happening{Kind: saysTaxLetter, PlayerID: p.ID, Result: letterRefund, Amount: amount})
 }
@@ -136,8 +136,8 @@ func (g *Game) openLetter(p *Player, l taxLetter) {
 // taxDemand is a letter that has to be paid, like any other bill.
 func (g *Game) taxDemand(p *Player, title, body string, cost int) {
 	due, saved := g.billCost(cost)
-	g.log(p.ID, fmt.Sprintf("%s paid the Ministry of Brown Envelopes %s.", p.Name, pounds(due)))
-	g.noteSaving(p, saved, "bill")
+	g.logLetter(p, fmt.Sprintf("%s paid the Ministry of Brown Envelopes %s.", p.Name, pounds(due)), "")
+	g.noteLetterSaving(p, saved, "bill")
 	g.charge(p, due, title)
 	g.show(p, Card{Kind: kindTax, From: fromMinistry, Stamp: stampPaid, Title: title, Body: body, Cost: due, Saved: saved})
 	g.tell(Happening{Kind: saysTaxLetter, PlayerID: p.ID, Result: letterReal, Amount: due})
@@ -151,7 +151,7 @@ func (g *Game) settleReceipts(p *Player, chosen, does int) {
 	p.post.kept = does == receiptsKept
 	if paid > 0 {
 		p.pay(-paid, card.Title)
-		g.noteSaving(p, c.Cost-paid, "box")
+		g.noteLetterSaving(p, c.Cost-paid, "box")
 	}
 }
 

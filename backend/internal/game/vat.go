@@ -175,7 +175,7 @@ func (p *Player) paidByPublic() int {
 	return total
 }
 
-// refreshVAT works out what everybody may see of it. A business that joins the others of somebody registered charges VAT from the start.
+// refreshVAT works out what its player may see of it. A business that joins the others of somebody registered charges VAT from the start.
 func (p *Player) refreshVAT() {
 	v := &VAT{Line: content().taxFacts.VATLine.Value, Trades: []Trade{}, Registered: p.till.registered, Small: p.till.small, Split: p.till.split, Late: p.till.late, InTill: p.vatInTill(), News: p.till.news}
 	for i := range p.Holdings {
@@ -351,7 +351,7 @@ func (g *Game) registerVAT(p *Player) int {
 	p.till.registered, p.till.small, p.till.late, p.till.split = true, 0, nil, false
 	p.pay(back, "VAT claimed back")
 	p.refresh()
-	g.log(p.ID, fmt.Sprintf("%s registered for VAT.", p.Name))
+	g.logLetter(p, fmt.Sprintf("%s registered for VAT.", p.Name), "")
 	g.tell(Happening{Kind: saysVATRegistered, PlayerID: p.ID})
 	return back
 }
@@ -405,7 +405,7 @@ func (g *Game) collectVAT(p *Player, owed, percent int, words moment) {
 	p.refresh()
 	g.vatNews(p, words, marks{"", vatFigures(owed, penalty)}, "{owed}", pounds(owed), "{penalty}", pounds(penalty))
 	g.payLateVAT(p, owed+penalty)
-	g.log(p.ID, fmt.Sprintf("The Ministry of Brown Envelopes registered %s for VAT, and asked for %s.", p.Name, pounds(owed+penalty)))
+	g.logLetter(p, fmt.Sprintf("The Ministry of Brown Envelopes registered %s for VAT, and asked for %s.", p.Name, pounds(owed+penalty)), "")
 	g.tell(Happening{Kind: saysVATRegistered, PlayerID: p.ID, Amount: owed + penalty})
 }
 
@@ -454,7 +454,7 @@ func (g *Game) registerLate(p *Player, how int) error {
 	}
 	g.vatNews(p, words, marks{stamp, vatFigures(l.Owed, l.Penalty)}, "{owed}", pounds(l.Owed), "{penalty}", pounds(l.Penalty), "{monthly}", pounds(monthly))
 	p.refresh()
-	g.log(p.ID, fmt.Sprintf("%s registered for VAT, a little late.", p.Name))
+	g.logLetter(p, fmt.Sprintf("%s registered for VAT, a little late.", p.Name), "")
 	g.tell(Happening{Kind: saysVATRegistered, PlayerID: p.ID, Amount: owed})
 	return nil
 }

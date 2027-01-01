@@ -71,7 +71,7 @@ func New(code string, rng *rand.Rand) *Game {
 	return g
 }
 
-// State is the live state; the caller must hold its lock while encoding it.
+// State is the live state, with everything in it. What goes to clients is Public and Private.
 func (g *Game) State() *State { return &g.state }
 
 // SetDeadline records when the server will act for whoever is holding things up.

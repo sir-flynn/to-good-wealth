@@ -35,7 +35,7 @@ Anything longer than a minute or two is better played on GitHub: put a name, a t
 | `ORIGIN_KEY` | none | Secret that the proxy in front must send as `X-Origin-Key`; see below. At least 32 characters, or the server will not start |
 | `DEV` | none | `1` allows `http://localhost:5173` |
 
-`GET /healthz` answers `ok`. `GET /ws` speaks the protocol in `frontend/src/net/protocol.ts`. The state is encoded once for the whole table, so nothing private may go in it: what only one player may see goes in their `Mine`, which is added to their own copy.
+`GET /healthz` answers `ok`. `GET /ws` speaks the protocol in `frontend/src/net/protocol.ts`. The state is encoded once for the whole table, as `Public`, so nothing private may go in it: of a player it holds only what `Seen` lists. What only one player may see goes in their `Private`, with all of themselves, and is added to their own copy (`public.go`).
 
 ## Behaviour worth knowing
 

@@ -62,7 +62,7 @@ export function hardshipOf(state: GameState, myId: string): Hardship | null {
   if (roll.freshStart) return startAgain(roll.freshStart, mine, !state.encore, borrower, borrower && justOver(state, borrower, 'freshStart'))
   if (!roll.borrowed || !borrower) return null
   return {
-    title: `${mine ? 'You' : 'They'} had to borrow ${money(roll.borrowed)}, which adds ${money(monthlyPayment(borrower, roll.borrowed))} a month.`,
+    title: mine ? `You had to borrow ${money(roll.borrowed)}, which adds ${money(monthlyPayment(borrower, roll.borrowed))} a month.` : `They had to borrow ${money(roll.borrowed)}.`,
     lines: mine ? ['You can repay it on your turn, in your bank book. Your credit score will take a knock.'] : [],
   }
 }

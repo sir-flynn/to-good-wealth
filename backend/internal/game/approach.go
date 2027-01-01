@@ -154,11 +154,11 @@ func (g *Game) check(p *Player) error {
 	card.Approach.Check, g.truth = &f, truth
 	p.deeds.checks++
 	p.deeds.vetted++
-	what := "an offer"
 	if card.doubtful() {
-		what = "a letter"
+		g.logLetter(p, fmt.Sprintf("%s paid %s to have a letter checked: %s.", p.Name, pounds(card.Approach.Fee), card.Title), "")
+		return nil
 	}
-	g.log(p.ID, fmt.Sprintf("%s paid %s to have %s checked: %s.", p.Name, pounds(card.Approach.Fee), what, card.Title))
+	g.log(p.ID, fmt.Sprintf("%s paid %s to have an offer checked: %s.", p.Name, pounds(card.Approach.Fee), card.Title))
 	return nil
 }
 
@@ -186,7 +186,7 @@ func (g *Game) unmask(p *Player, accepted bool) {
 		if accepted {
 			did = "paid " + pounds(card.Cost) + " to answer a letter"
 		}
-		g.log(p.ID, fmt.Sprintf("%s %s: %s. It was false.", p.Name, did, card.Title))
+		g.logLetter(p, fmt.Sprintf("%s %s: %s. It was false.", p.Name, did, card.Title), "")
 		return
 	}
 	if !accepted {

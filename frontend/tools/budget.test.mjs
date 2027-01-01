@@ -6,7 +6,7 @@ import { afterEach, beforeEach, expect, it } from 'vitest'
 import { PARTS, weigh } from './budget.mjs'
 
 const KB = 1024
-const [board, world, towns, finish, table, , page] = PARTS
+const [board, world, towns, finish, table, , , page] = PARTS
 let folder
 let manifest
 

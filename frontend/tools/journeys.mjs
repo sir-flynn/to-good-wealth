@@ -12,6 +12,7 @@ import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { chromium } from 'playwright'
 import { NAMES } from './names.mjs'
+import { putTogether } from './own.mjs'
 import { openCorner } from './player.mjs'
 import { buildPage, sleep, startServer, until, workFolder } from './serve.mjs'
 import { lendLand } from './world/lend.mjs'
@@ -185,6 +186,7 @@ async function sitDown(browser, url, { part, settings = {}, reducedMotion = 'no-
       const told = JSON.parse(message)
       if (told.type === 'joined') person.id = told.playerId
       if (told.type === 'state') {
+        putTogether(told) // the change is to the same player that the page takes for its own
         person.change(told.state, told.state.players.find(({ id }) => id === person.id))
         person.state = told.state
       }

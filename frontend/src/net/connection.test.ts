@@ -360,7 +360,7 @@ test('a player who has already started another game does not lose it to a reload
 /** The older release still has the rooms whose codes start with A, as ABCDE does. The newer one has the rest. */
 const twoReleases = () => releases((path) => (path.startsWith('/play/A') ? 'first' : 'second'))
 const tableMoved = { type: 'moved', code: 'ZYXWV', token: 'fresh' } as const
-const stateOf = (code: string) => ({ type: 'state', state: { code, phase: 'lobby', players: [] } as unknown as GameState }) as const
+const stateOf = (code: string) => ({ type: 'state', state: { code, phase: 'lobby', players: [], log: [] } as unknown as GameState }) as const
 
 test('a link from before rooms had their own address still works', async () => {
   const tab = await seatedTab()
@@ -611,7 +611,7 @@ test('a seat that did not wait at the new table is explained with the code that 
   expect(tab.address()).toBe('/play/ZYXWV')
 })
 
-const table = (seqs: number[]) => ({ phase: 'roll', happenings: seqs.map((seq) => ({ seq, kind: 'grown', playerId: 'p1', shot: 1 })) }) as unknown as GameState
+const table = (seqs: number[]) => ({ phase: 'roll', players: [], log: [], happenings: seqs.map((seq) => ({ seq, kind: 'grown', playerId: 'p1', shot: 1 })) }) as unknown as GameState
 
 test('the board is told each thing once, and nothing old after coming back', async () => {
   const tab = await seatedTab()
@@ -650,7 +650,7 @@ test('letters arrive when they are asked for, stay through other news, and never
   expect(FakeWebSocket.latest.sent.at(-1)).toEqual({ type: 'letters' })
   const letter = { no: 1, round: 2, title: 'A brown envelope', body: 'Tell us.' }
   FakeWebSocket.latest.deliver({ type: 'letters', letters: [letter] })
-  const state = { players: [] } as unknown as GameState
+  const state = { players: [], log: [] } as unknown as GameState
   FakeWebSocket.latest.deliver({ type: 'state', state, mine: { letters: 1 } })
   expect(tab.game().letters?.letters).toEqual([letter])
   FakeWebSocket.latest.deliver({ type: 'state', state })

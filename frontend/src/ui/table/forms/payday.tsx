@@ -1,3 +1,4 @@
-import { CardStage } from '../../card/CardStage'
+import { onPaper } from '../papers/onPaper'
 
-export const PaydayForm = CardStage
+/** A payday that somebody landed on. */
+export const PaydayForm = onPaper('Payday')

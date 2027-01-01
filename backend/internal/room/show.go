@@ -32,10 +32,10 @@ func (r *Room) show() {
 		r.arm(&r.later, wait, r.show)
 		return
 	}
-	shared := encode(stateMessage{Type: "state", State: r.game.State()})
+	shared := encode(stateMessage{Type: "state", State: r.game.Public()})
 	for id, s := range r.seats {
 		if s.client != nil {
-			s.client.SendState(shared, encodeMine(r.game.Mine(id)))
+			s.client.SendState(shared, encodeMine(r.game.Private(id)))
 		}
 	}
 }

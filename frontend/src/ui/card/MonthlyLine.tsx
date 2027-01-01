@@ -2,11 +2,11 @@ import type { Card, CardKind } from '../../net/protocol'
 import { money } from '../../net/money'
 import text from '../common/text.module.css'
 
+const cameIn = (amount: number, whose: string) => `${whose} payday: ${money(amount)} came in.`
+
 const MEANING: Partial<Record<CardKind, (amount: number, whose: string) => string>> = {
   payday: (amount) => (amount < 0 ? `${money(-amount)} went out.` : `${money(amount)} came in.`),
-  residency: (amount, whose) => `${whose} payday: ${money(amount)} came in.`,
-  meeting: (amount, whose) => `${whose} payday: ${money(amount)} came in.`,
-  splurge: (amount, whose) => `${whose} payday: ${money(amount)} came in.`, // where one comes in place of the payday's own card
+  residency: cameIn, meeting: cameIn, splurge: cameIn, // where one comes in place of the payday's own card
   baby: (amount, whose) => `${whose} expenses go up by ${money(-amount)} a month.`,
 }
 

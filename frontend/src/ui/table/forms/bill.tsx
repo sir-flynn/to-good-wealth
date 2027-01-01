@@ -1,3 +1,4 @@
-import { CardStage } from '../../card/CardStage'
+import { onPaper } from '../papers/onPaper'
 
-export const BillForm = CardStage
+/** A bill, or whatever else has just happened with nothing to decide. */
+export const BillForm = onPaper('Bill')

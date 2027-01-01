@@ -255,6 +255,7 @@ export interface Missed {
   vat?: boolean // registered for them
 }
 
+/** A player of a game. Of anybody else the server sends only what is in `Seen`, and the page has nothing in place of the rest: see `net/own.ts`. */
 export interface Player {
   id: string
   name: string
@@ -264,6 +265,7 @@ export interface Player {
   connected: boolean
   asleep?: boolean // they have gone to bed: they are played for, and keep their place
   still?: boolean // they are here but have not moved for two turns, so they are played for until they press something
+  playedFor?: boolean // of somebody else: moves have been made for them while they were away. What those were is in their own `missed`
   /** Where what they own is built, 0 to 5. Dealt in turn order as the game starts, and kept when others leave. Missing in the lobby. */
   street?: number
   /** To start, in the lobby. Missing for somebody still choosing, and in a game. Bots always are. */
@@ -358,6 +360,30 @@ export interface Player {
   vat?: VAT
   /** In The Good Life. */
   taxes?: Taxes
+}
+
+/** What everybody at the table is sent of a player. It mirrors `Seen` on the server, a list of what is allowed. */
+export type Seen = Pick<Player,
+  | 'id' | 'name' | 'colour' | 'piece' | 'bot' | 'connected' | 'asleep' | 'still' | 'playedFor' | 'street' | 'ready' | 'resting' | 'honour' | 'dreamId' | 'dreamTurn' | 'reserved' | 'ring' | 'pos' | 'stamps'
+  | 'skipTurns' | 'skipWhy' | 'boostTurns' | 'escapedTurn' | 'cash' | 'outerIncome' | 'comebacks' | 'children'> & {
+  finances: Pick<Finances, 'passive' | 'expenses' | 'cashflow'>
+  /** What stands on the board, and so no shares. `runDown` is also set for one with a snag. */
+  holdings: (Pick<Holding, 'id' | 'kind' | 'class' | 'name' | 'cashflow' | 'quarter' | 'stage' | 'plot' | 'placeId' | 'space' | 'level' | 'runDown' | 'garden'> & { works?: Pick<Works, 'level' | 'cheap' | 'stopped'> })[]
+  fame?: Pick<Fame, 'reputation' | 'style' | 'name' | 'why'>
+  standing?: Pick<Standing, 'name'>
+  craze?: Omit<Craze, 'mark'>
+  gifts?: Omit<Gift, 'note'>[]
+  car?: { lesson?: string }
+}
+
+/** The state as it travels. Of a card with `from`, whoever it did not come to gets no more than that it came. */
+export type SharedState = Omit<GameState, 'players'> & { players: Seen[] }
+
+/** What travels beside it for one player: what only they may see, themselves in full, and whatever the table gets less of. */
+export type OwnPart = Mine & {
+  player?: Player
+  card?: Card // theirs, where the others get less of it
+  log?: LogEntry[] // their own lines that the others read otherwise, or not at all
 }
 
 /** What a player does for its own sake. Given up with `giveUp`. */
@@ -1457,7 +1483,7 @@ export type ClientMessage =
 
 export type ServerMessage =
   | { type: 'joined'; code: string; playerId: string; token: string }
-  | { type: 'state'; state: GameState; mine?: Mine }
+  | { type: 'state'; state: SharedState; mine?: OwnPart }
   | ({ type: 'letters' } & Letters)
   | { type: 'error'; code: 'bad_request' | 'no_room' | 'room_full' | 'started' | 'not_allowed' | 'rate_limited' | 'server_full' | 'closing'; message: string } // 'closing' refuses nothing: the server is about to stop
   | { type: 'moved'; code: string; token: string } // the table plays its next game on a newer release, where this seat is waiting. The token is empty for somebody who had no seat

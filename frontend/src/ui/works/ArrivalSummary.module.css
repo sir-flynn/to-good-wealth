@@ -1,0 +1,49 @@
+/* One bar for a payday, in as many parts as there are things that pay. They are told apart on dusk and on paper. */
+.bar {
+  display: flex;
+  gap: 2px;
+  height: 26px;
+  margin: 10px 0 6px;
+}
+
+.bar > span {
+  flex: 1 1 0;
+  background: var(--tone);
+}
+
+.came dl {
+  margin: 0;
+  font-weight: 500;
+  line-height: 26px;
+}
+
+.came dl > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.came dt[style]::before {
+  content: '';
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 10px;
+  background: var(--tone);
+}
+
+.came dd {
+  margin: 0;
+}
+
+.came .whole {
+  margin-top: 6px;
+  border-top: 2px solid var(--words);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.whole dd {
+  font: 400 24px/38px var(--krona);
+}
