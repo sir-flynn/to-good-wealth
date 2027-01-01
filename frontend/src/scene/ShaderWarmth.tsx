@@ -2,7 +2,6 @@ import { useThree } from '@react-three/fiber'
 import { useLayoutEffect } from 'react'
 import type { Object3D } from 'three'
 import { dreamStandIn } from '../models/dreams/load/standIn'
-import { drawsInSoftware } from '../settings/device'
 import { useQuality } from '../settings/quality'
 import { showLevel, useSettings } from '../settings/store'
 import { shadowsFor } from './change/look'
@@ -12,7 +11,7 @@ import { type Drawn, isDrawn, materialsOf, understudy } from './change/understud
 import { coming, elsewhere, nextTask } from './compile'
 import { finishing } from './effects/finishing'
 import { meetShaders } from './meetShaders'
-import { backlog, giveWay } from './pace/backlog'
+import { backlog } from './pace/backlog'
 import { holdJudgement } from './pace/FrameTimes'
 
 /** How often to look for what has joined the scene since it was begun. Whatever comes later still has to pass the gate. */
@@ -44,7 +43,7 @@ export function ShaderWarmth({ onHold }: { onHold: (holding: boolean) => void })
     const met = new Set(gl.info.programs)
     const judgeAgain = holdJudgement()
     // Whoever asks the card about a shader waits for every picture that it has still to draw, and the whole page with them, so there is never more than one.
-    const keepUp = first ? () => {} : drawsInSoftware() ? giveWay(gl, 1) : backlog.watch(gl.getContext() as WebGL2RenderingContext, 1)
+    const keepUp = first ? () => {} : backlog.watch(gl.getContext() as WebGL2RenderingContext, 1)
     understudy.now?.settle()
     coming.look = quality
     if (first) onHold(true)

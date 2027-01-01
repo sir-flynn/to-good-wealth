@@ -75,8 +75,8 @@ export const backlog = new Backlog()
 
 let guests = 0
 /** Something large is being made ready on the card, so a board at rest draws less until the returned function is called. */
-export function giveWay(gl: WebGLRenderer, most = MOST): () => void {
-  const stop = backlog.watch(gl.getContext() as WebGL2RenderingContext, most)
+export function giveWay(gl: WebGLRenderer): () => void {
+  const stop = backlog.watch(gl.getContext() as WebGL2RenderingContext)
   guests++
   thrift.busy = true
   let giving = true
