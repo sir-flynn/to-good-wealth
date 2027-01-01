@@ -1,4 +1,5 @@
-import { type CSSProperties, type ReactNode, useLayoutEffect, useRef } from 'react'
+import { type CSSProperties, type ReactNode, useRef } from 'react'
+import { useParts } from '../common/useParts'
 import panel from '../turn/ActionPanel.module.css'
 import { MoveParts } from '../turn/MoveParts'
 import { useKeepPlace } from '../turn/useKeepPlace'
@@ -46,15 +47,11 @@ export function MoveCard({ move, aside, foot, onHeight, cash, inside, below, bri
   const { places: { at, form } } = usePlaces()
   const notePlace = useKeepPlace({ get current() { return ref.current?.closest('section') ?? null } })
 
-  useLayoutEffect(() => { // after every change, since what is inside may be new
-    const [card, words] = [ref.current, content.current]
-    if (!card || !words) return
-    const measure = () => onHeight(heightOf(card, words))
-    measure()
-    const sizes = new ResizeObserver(measure)
-    for (const part of [card, words, ...words.children, ...card.querySelectorAll('[data-part]')]) sizes.observe(part)
-    return () => sizes.disconnect()
-  })
+  useParts(
+    ref,
+    (card) => [card, ...card.children, ...(content.current?.children ?? []), ...card.querySelectorAll('[data-part], [data-part] > *')],
+    (card) => { if (content.current) onHeight(heightOf(card, content.current)) },
+  )
 
   const die = at.dice
   const room: CSSProperties | undefined = aside && die ? { position: 'absolute', left: aside[0] - die[0], top: aside[1] - die[1], width: aside[2] - aside[0], height: aside[3] - aside[1] } : undefined

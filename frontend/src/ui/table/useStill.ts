@@ -1,12 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useRef } from 'react'
 import type { GameState } from '../../net/protocol'
 
 /** The game for place cards, things and the flag, which stand still while a piece moves, as points, prices or a flag would give away what the dice did. Money is held back already, by `useShown`. */
 export function useStill(state: GameState, moving: boolean): GameState {
-  const [settled, setSettled] = useState(state)
-  if (!moving && settled !== state) setSettled(state)
-  if (!moving) return state
-  return asSettled(state, settled)
+  const settled = useRef(state)
+  useEffect(() => { if (!moving) settled.current = state }, [state, moving])
+  return moving ? asSettled(state, settled.current) : state
 }
 
 /** What the dice did is told by these besides the money. */

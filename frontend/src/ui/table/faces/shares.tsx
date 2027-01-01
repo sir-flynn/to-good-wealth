@@ -4,14 +4,14 @@ import type { Face } from './props'
 
 const BARS = 5
 
-/** What the shares held today were worth at each of the last reports. Shares from cards have no reports, so they count with what they cost. */
+/** What the shares held today were worth at each of the last reports. The last bar is the same report for all of them. What had no report then, and shares from cards, which never have one, count with what they cost. */
 function worths({ companies = [] }: GameState, { holdings }: Player): number[] {
   const held = holdings.filter(({ kind }) => kind === 'shares')
   if (held.length === 0) return []
   const reports = Math.min(BARS, Math.max(1, ...held.map(({ class: id }) => companies.find((company) => company.id === id)?.reports.length ?? 1)))
   return Array.from({ length: reports }, (_, i) => held.reduce((sum, { class: id, qty, price }) => {
-    const told = companies.find((company) => company.id === id)?.reports.slice(-reports)
-    return sum + qty * (told?.[i]?.price ?? price)
+    const told = companies.find((company) => company.id === id)?.reports ?? []
+    return sum + qty * (told[told.length - reports + i]?.price ?? price)
   }, 0))
 }
 

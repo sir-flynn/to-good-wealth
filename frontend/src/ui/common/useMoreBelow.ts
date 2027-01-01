@@ -1,20 +1,16 @@
 import { type RefObject, useEffect, useState } from 'react'
+import { useParts } from './useParts'
+
+const isMore = (box: HTMLElement) => box.scrollHeight - box.scrollTop - box.clientHeight > 1
 
 /** Whether something that scrolls has more below what is in view. */
 export function useMoreBelow(ref: RefObject<HTMLElement | null>): boolean {
   const [more, setMore] = useState(false)
-  useEffect(() => { // after every change, since what is inside may be new
-    const box = ref.current
-    if (!box) return
-    const look = () => setMore(box.scrollHeight - box.scrollTop - box.clientHeight > 1)
-    look()
-    const sizes = new ResizeObserver(look)
-    for (const part of [box, ...box.children]) sizes.observe(part)
-    box.addEventListener('scroll', look, { passive: true })
-    return () => {
-      sizes.disconnect()
-      box.removeEventListener('scroll', look)
-    }
-  })
+  useParts(ref, (box) => [box, ...box.children], (box) => setMore(isMore(box)))
+  useEffect(() => { // a scroll does not bubble, but it can be heard on its way down, whichever page of a paper it is on
+    const look = ({ target }: Event) => { if (target === ref.current && ref.current) setMore(isMore(ref.current)) }
+    document.addEventListener('scroll', look, { capture: true, passive: true })
+    return () => document.removeEventListener('scroll', look, { capture: true })
+  }, [ref])
   return more
 }

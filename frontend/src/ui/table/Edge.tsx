@@ -15,18 +15,23 @@ import styles from './Edge.module.css'
 import { Strip } from './Strip'
 import { fromTop, usePlaces } from './usePlaces'
 
+/** For the one button of a strip. Whoever pressed the way here with the keyboard has lost it, as it has gone with the dice or the card, and so they do again on the way back. */
+function useTakesOver() {
+  const ref = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (document.activeElement === document.body) ref.current?.focus({ preventScroll: true })
+    return () => { setTimeout(() => { if (document.activeElement === document.body) (document.getElementById(MOVE_PANEL) ? toMove() : document.querySelector<HTMLElement>('[data-bay] button')?.focus({ preventScroll: true })) }) }
+  }, [])
+  return ref
+}
+
 /** On the edge of the table while the camera is at the whole bay, a dream or the house: what is in view, and the way back. */
 export function BayStrip({ state }: { state: GameState }) {
   const wide = useBoard((board) => board.wide)
   const dream = useBoard(({ viewing }) => state.dreams.find(({ id }) => id === viewing?.dreamId)?.name)
   const { places: { form } } = usePlaces()
   const needed = useMyMove()
-  const ref = useRef<HTMLButtonElement>(null)
-  // whoever pressed the way here with the keyboard has lost it, as it has gone with the dice
-  useEffect(() => {
-    if (document.activeElement === document.body) ref.current?.focus({ preventScroll: true })
-    return () => { setTimeout(() => { if (document.activeElement === document.body) (document.getElementById(MOVE_PANEL) ? toMove() : document.querySelector<HTMLElement>('[data-bay] button')?.focus({ preventScroll: true })) }) }
-  }, [])
+  const ref = useTakesOver()
   return (
     <div className={styles.line}><Strip actions={<Button ref={ref} primary onClick={() => lookRound(true)}>Back to the board</Button>}>
       {wide ? 'The whole bay.' : dream ? `${dream}.` : 'The house.'}{needed && (form === 'laptop' ? ' It is your turn at the table.' : ' It is your turn.')}
@@ -45,9 +50,10 @@ export function TownStrip({ state, me }: { state: GameState; me: Player }) {
 interface FoldProps { waits: string; paused: boolean; onShow: () => void }
 
 /** In place of a card on an upright phone that has been put away: what waits, and how to have it back. */
-export const FoldedStrip = ({ waits, paused, onShow }: FoldProps) => (
-  <div className={styles.line}><Strip actions={<Button primary onClick={onShow}>{paused ? 'Show the pause' : 'Show the card'}</Button>}>{waits}</Strip></div>
-)
+export function FoldedStrip({ waits, paused, onShow }: FoldProps) {
+  const ref = useTakesOver()
+  return <div className={styles.line}><Strip actions={<Button ref={ref} primary onClick={onShow}>{paused ? 'Show the pause' : 'Show the card'}</Button>}>{waits}</Strip></div>
+}
 
 interface FoldButtonProps { folded: boolean; style?: CSSProperties; onFold: () => void }
 

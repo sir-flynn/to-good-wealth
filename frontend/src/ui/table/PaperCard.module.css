@@ -64,6 +64,17 @@
   scrollbar-color: var(--faint) transparent;
 }
 
+.words[data-more]::after {
+  content: '';
+  position: sticky;
+  bottom: 0;
+  display: block;
+  height: 20px;
+  margin-top: -20px;
+  background: linear-gradient(transparent, var(--ground));
+  pointer-events: none;
+}
+
 .figures {
   flex: none;
   padding: 20px 18px 0;
@@ -95,9 +106,10 @@
 }
 
 .letter {
+  --ground: #fff;
+
   padding: 28px 10px 24px;
   border: 1px solid var(--rule);
-  background: #fff;
 }
 
 .letter::before {
@@ -166,6 +178,12 @@
 
 :global([data-form='side']) .told {
   flex-grow: 0.8;
+}
+
+/* Notes under it may leave little height. The emblem gives way before a word does. */
+:global([data-form='side']) .deal .emblem {
+  flex: 0 1000 auto;
+  min-height: 0;
 }
 
 :global([data-form='side']) :is(.header, .words) {

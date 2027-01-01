@@ -51,6 +51,10 @@
   font-size: 21px;
 }
 
+.header h2:focus {
+  outline: none;
+}
+
 .lost {
   flex: none;
   padding: 8px calc(28px + var(--safe-right)) 8px var(--from-left);
