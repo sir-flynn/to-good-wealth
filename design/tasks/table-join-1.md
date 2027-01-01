@@ -33,3 +33,8 @@ Keep some 20 pictures of real games, at 1366x768 and 390x844, in an artifact of 
 
 ## Done
 Check green but for `TestEveryOtherRace` (or wholly, if the cure of `claude/judging` is in by then; do not join that yourself). Push the finished commit as `claude/table` too, by a plain forward push. Report in `design/reports/table-join-1.md`, last, with a list for each piece of wave 2, H to N, of its files, its door and what it must not touch.
+
+## Seen in F's pictures, to be mended in part 5
+- The first page on a laptop: the logo and its words lie in a large dark box hung over the sky, which is heavy beside `B-Welcome`. Find a way that keeps the words readable and lets the picture be seen: smaller, or a shade in the sky itself.
+- The lobby on a phone: with a long name, *Start without …* takes three lines. Shorten what it shows, and keep the whole name for a screen reader.
+- The lobby shows *Setting the table…* on an empty page while it is fetched. Fetch it early enough that this is hardly ever seen.
