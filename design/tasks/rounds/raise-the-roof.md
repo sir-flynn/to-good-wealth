@@ -1,0 +1,12 @@
+# raise-the-roof: notes of the judge on the first round
+
+Seen on a real graphics card at High, in the place's own hour: 28 ms for each moving picture, which is good. Keep the idea, the joinery of the new roof, the view from the pit, the eucalyptus and the terraces. About 550,000 triangles at High is enough.
+
+1. **The cross on the roof reads as a maze.** From `door` and `above` nobody sees three crosses one within another. It is the one picture that everyone knows. Three clean raised bands that follow the outline of the cross, equal all round, evenly lit, pale on their tops and dark in the grooves, with little lichen on them. No shadow of a rafter may cross them in `door`: move the sun, or let the whole roof throw its shadow elsewhere.
+2. **The church is half hidden on arrival.** The new roof fills the middle of `door` and the church is a stump in the dark. Turn or raise the camera, or let the western arms be less far on, so that two fronts can be seen well down into the pit, with the doors and at least two rows of windows, and the rafters frame it rather than cover it.
+3. **The rock is blurred.** Bare ground is a smooth pink sheet with cloudy blots. It is red volcanic tuff: pitted, chiselled, cracked in long lines, with grit in the hollows, pale worn paths, black and yellow lichen, tool marks along the edges of pit and trench. The lip of the pit and of the trench must be broken edges of cut stone and not a rounded roll of dough. Walls of the pit: pick marks, niches, streaks.
+4. **`trench`** shows mostly empty ground with the shadow of a tree. Put the camera in the trench, at the height of somebody who walks down it, between its walls, with the church ahead through the gap.
+5. **People are white pegs.** White cotton in folds: a shawl over head and shoulders with a coloured border, arms, hands, brown faces, sandals, a prayer stick. In different poses, and grouped. In `chairs` they should be seen from the front or side.
+6. **The dry wall** looks like an orange sausage: single stones of different size, flat tops, a few fallen, brown and grey.
+7. **The land round it** is a plain English green. June in the highlands: short new green over red earth, ploughed strips, stones, paths of red dust, round houses with thatch near enough to be seen, and blue ranges behind one another.
+8. **Warmer, lower light.** It is a flat afternoon. Late sun from the side that reaches into the pit, the rain with light in it behind, and the lanterns lit.
