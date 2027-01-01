@@ -1,5 +1,5 @@
 /* The bubble hangs from the whole line it explains, never from a label within that line, which would squeeze it to a word a row. */
-:is(p, h3):has(.explain) {
+:is(p, h2, h3):has(.explain) {
   position: relative;
 }
 

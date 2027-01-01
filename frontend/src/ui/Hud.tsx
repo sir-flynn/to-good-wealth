@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
+import { partOf } from '../part'
+import { PartBoundary } from '../PartBoundary'
 import { useKeepGame } from '../choosing/keptGames'
 import type { GameState } from '../net/protocol'
 import { useGame, useMe } from '../net/store'
@@ -12,22 +14,29 @@ import { callFor } from './logic/call'
 import { useLooksRound } from './opening/useLooksRound'
 import { OpenedPanel } from './OpenedPanel'
 import { Opening } from './opening/Opening'
-import { WinScreen } from './over/WinScreen'
 import { PanelContext, type PanelName } from './panels'
 import { TableLayout } from './table/Layout'
 import { CallContext } from './turn/CallContext'
 import { useCallTitle } from './turn/useCallTitle'
 import { useShown } from './turn/useShown'
 
+/** The end of a game weighs as much as a tenth of all the rest, and comes an hour later. */
+const WinScreen = partOf(() => import('./over/WinScreen'), 'WinScreen')
+const END_MS = 20_000 // once the board and the towns have had the line
+
 /** Everything drawn over the board during a game. */
 export function Hud() {
   const state = useGame((s) => s.state)
   const me = useMe()
   useKeepGame(state, me?.id ?? null)
+  useEffect(() => {
+    const timer = setTimeout(WinScreen.fetch, END_MS)
+    return () => clearTimeout(timer)
+  }, [])
   if (!state || !me || state.phase === 'lobby') return null
   return (
     <div className={styles.hud}>
-      {state.phase === 'over' ? <WinScreen state={state} myId={me.id} /> : <Playing state={state} myId={me.id} />}
+      {state.phase === 'over' ? <PartBoundary problem="The results did not load. Reload to see them."><Suspense><WinScreen state={state} myId={me.id} /></Suspense></PartBoundary> : <Playing state={state} myId={me.id} />}
       <Notices />
     </div>
   )

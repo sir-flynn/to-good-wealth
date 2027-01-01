@@ -6,6 +6,7 @@ import { useGame } from '../../net/store'
 import { holding, player, race, score, state } from '../logic/testState'
 import { WatchStage } from '../turn/WatchStage'
 import { ActionPanel } from '../turn/ActionPanel'
+import { Ended } from '../over/Ended'
 import { RaceDialog } from './RaceDialog'
 
 vi.hoisted(() => {
@@ -40,7 +41,7 @@ it('shows the podium in that sheet while the table plays on', () => {
   const scores = [score('bea', 'Bea', { total: 80 }), score('me', 'Marlowe', { total: 40 })]
   const result = { winnerIds: ['bea'], scores, decided: 'kept' as const, loose: [], epilogues: [], places: [{ playerId: 'bea', place: 1, by: 'kept' as const }, { playerId: 'me', place: 2, by: 'freedom' as const }] }
   expect(words(<RaceDialog state={table(me, { encore: { rounds: 2 }, result })} me={me} onClose={() => {}} />)).toContain('How it ended')
-  expect(words(<RaceDialog state={table(me, { encore: { rounds: 2 }, result })} me={me} onClose={() => {}} />)).toMatch(/Bea 80 points.*You 40 points.*What they run did most for them.*Marlowe \(you\)/)
+  expect(words(<Ended state={table(me, { encore: { rounds: 2 }, result })} myId={me.id} />)).toMatch(/Bea 80 points.*You 40 points.*What they run did most for them.*Marlowe \(you\)/)
 })
 
 it('explains a second turn to whoever has it, and to whoever is watching', () => {

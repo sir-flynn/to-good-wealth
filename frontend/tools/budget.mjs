@@ -15,7 +15,7 @@ const BOARD = 'src/scene/GameCanvas.tsx'
 /**
  * What each part may weigh, gzipped. The board may grow by 15 KB from what it was before the world was begun. When other work
  * makes it larger with good reason, move BOARD_WAS in a commit that says so, and leave the 15 KB to the world.
- * The table may have 25 KB while the old frame and the new one are both there, 12 of them for emblems, and 5 KB once the old one is gone.
+ * The table may have 25 KB while it is being built, 12 of them for emblems, and 5 KB once all of it is there.
  */
 export const PARTS = [
   { name: 'The board', from: BOARD, most: BOARD_WAS + 15 * KB },
@@ -23,6 +23,7 @@ export const PARTS = [
   { name: 'The towns', from: ['src/scene/town/Towns.tsx', 'src/scene/town/TownLife.tsx'], most: 90 * KB },
   { name: 'The finish of Medium and above', from: ['src/scene/effects/composeFinish.ts', 'src/scene/effects/smoother.ts'], most: 52 * KB },
   { name: 'The table', from: 'src/ui/Hud.tsx', most: TABLE_WAS + 25 * KB },
+  { name: 'The end of a game', from: ['src/ui/over/WinScreen.tsx', 'src/ui/over/Ended.tsx'], most: 20 * KB }, // by itself since 1 January 2027, and fetched while the game is played
   { name: 'The first page', from: PAGE, most: PAGE_WAS + 8 * KB },
 ]
 

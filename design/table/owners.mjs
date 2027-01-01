@@ -28,7 +28,7 @@ export const OWNERS = {
 
   E: ['src/ui/table/sheets/{race,table,reputation,plate,counting,court,landmarks,letters}.tsx', 'src/ui/players/**', 'src/ui/race/**', 'src/ui/quarters/{QuarterList,QuartersSection}.*', 'src/ui/quarters/quarters.test.tsx', 'src/ui/landmarks/**', 'src/ui/fame/{Reputation*,YourName,Struck}.*', 'src/ui/relying/{CountingOnYou,Size}.*', 'src/ui/court/CourtRecord.tsx', 'src/ui/court/inCourt.ts', 'src/ui/gifts/{SendGift,gifts}.*', 'src/ui/gifts/gifts.test.tsx', 'src/ui/honours/{HonourRule,HonourMark}.*', 'src/ui/honours/honours.test.tsx', 'src/ui/letter/{LettersPanel,LetterList}.*'],
 
-  F: ['src/ui/table/sheets/help.tsx', 'src/scene/camera/insets/before.ts', 'src/lobby/**', 'src/choosing/**', 'src/settings/**', 'src/ui/help/**', 'src/App.*', 'src/Backdrop.tsx', 'src/PartBoundary.*', 'src/privacy/**'],
+  F: ['src/ui/table/sheets/help.tsx', 'src/scene/camera/insets/before.ts', 'src/lobby/**', 'src/choosing/**', 'src/settings/**', 'src/ui/help/**', 'src/App.*', 'src/Backdrop.tsx', 'src/PartBoundary.*', 'src/part.*', 'src/privacy/**'],
 
   G: ['src/scene/camera/insets/over.ts', 'src/ui/over/**', 'src/ui/closing/EncoreBar.*'],
 

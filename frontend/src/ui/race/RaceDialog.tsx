@@ -1,4 +1,5 @@
-import type { CSSProperties } from 'react'
+import { type CSSProperties, Suspense } from 'react'
+import { partOf } from '../../part'
 import { useGame } from '../../net/store'
 import type { GameState, Player, Score } from '../../net/protocol'
 import { CallTime } from '../closing/CallTime'
@@ -8,8 +9,6 @@ import { placeNow, stageNews } from '../logic/closing'
 import { sourcesOf } from '../logic/points'
 import { flagAt, flagWords, nextPoints, secretWords } from '../logic/race'
 import { LandmarksSection } from '../landmarks/LandmarksSection'
-import { FinalStandings } from '../over/FinalStandings'
-import { Podium } from '../over/Podium'
 import { coversWords } from '../players/them'
 import { Page, Pages, Part } from '../table/Pages'
 import { Opened } from '../table/Opened'
@@ -21,13 +20,15 @@ import { NextPoints } from './NextPoints'
 import { comebackWords } from './comebackWords'
 import styles from './RaceDialog.module.css'
 
+const Ended = partOf(() => import('../over/Ended'), 'Ended')
+
 interface Props { state: GameState; me: Player; onClose: () => void }
 
 /** The whole race: who has how many points and from where, what this player's next ones need, and what the flag does. */
 export function RaceDialog({ state, me, onClose }: Props) {
   return (
     <Opened title={state.encore ? 'How it ended' : 'The race'} look="flag" onClose={onClose}>
-      {state.encore ? <div className={styles.ended} data-on="dusk"><Podium state={state} myId={me.id} /><FinalStandings state={state} myId={me.id} /></div> : <Race state={state} me={me} onClose={onClose} />}
+      {state.encore ? <Suspense><Ended state={state} myId={me.id} /></Suspense> : <Race state={state} me={me} onClose={onClose} />}
     </Opened>
   )
 }

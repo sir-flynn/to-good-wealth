@@ -5,6 +5,7 @@ import { Welcome } from './lobby/Welcome'
 import type { Phase } from './net/protocol'
 import { useGame } from './net/store'
 import { PartBoundary } from './PartBoundary'
+import { partOf } from './part'
 import { closeReel, connect, useReelOpen, watchAddress } from './reel/door'
 import { Opening } from './reel/Opening'
 import type { Screen } from './scene/camera/insets'
@@ -15,9 +16,8 @@ import { useWorldly } from './scene/world/useWay'
 const AudioDirector = lazy(() => import('./audio/AudioDirector').then((module) => ({ default: module.AudioDirector })))
 const Reel = lazy(() => import('./reel/Reel').then((module) => ({ default: module.Reel })))
 const WorldPanels = lazy(() => import('./scene/world/WorldPanels').then((module) => ({ default: module.WorldPanels })))
-const fetchLobby = () => import('./lobby/Lobby')
-const Lobby = lazy(() => fetchLobby().then((module) => ({ default: module.Lobby })))
-const Hud = lazy(() => import('./ui/Hud').then((module) => ({ default: module.Hud })))
+const Lobby = partOf(() => import('./lobby/Lobby'), 'Lobby')
+const Hud = partOf(() => import('./ui/Hud'), 'Hud')
 
 function screenFor(phase: Phase | undefined): Screen {
   if (!phase) return 'welcome'
@@ -47,8 +47,11 @@ export function App() {
 }
 
 function Screens({ screen }: { screen: Screen }) {
-  // after the first page is there, and before anybody has typed their name
-  useEffect(() => { if (screen === 'welcome') fetchLobby().catch(() => {}) }, [screen])
+  // after the first page is there, and before anybody has typed their name or started
+  useEffect(() => {
+    if (screen === 'welcome') Lobby.fetch()
+    if (screen === 'lobby') Hud.fetch()
+  }, [screen])
   if (screen === 'welcome') return <Welcome />
   return <Table screen={screen} />
 }
