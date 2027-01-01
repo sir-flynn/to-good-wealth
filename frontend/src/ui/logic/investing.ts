@@ -8,9 +8,6 @@ import { plural } from './words'
 export const stakeIn = (me: Player, companyId: string): Holding | undefined =>
   me.holdings.find((h) => h.kind === 'shares' && h.class === companyId)
 
-/** Shares change hands on anybody's turn, at nearly any moment: see marketShut in backend/internal/game/trading.go. */
-export const marketOpen = (state: GameState, me: Player) => marketShut(state, me) === null
-
 /** Most shares they may buy now. In The Good Life a stake may come to one payday's worth, as in backend/internal/game/investor.go. */
 export function mostShares(me: Player, { id, price }: Listing): number {
   const most = maxShares(me.cash, price)
@@ -72,7 +69,7 @@ export function marketHint(state: GameState, me: Player): string | null {
   return 'There is a stock market here too. You can buy and sell shares in three companies, on your turn before you roll or while others play. See Stock market.'
 }
 
-/** Why this player cannot trade now, or null while they can. */
+/** Why this player cannot trade now, or null while they can: on anybody's turn, at nearly any moment, as in backend/internal/game/trading.go. */
 export function marketShut({ phase, turnId, waiting, players, closing, pause }: GameState, me: Player): string | null {
   if (pause?.on) return 'The game is paused, so the market is shut until it goes on.'
   if (turnId === me.id) return phase === 'roll' ? null : 'You have rolled, so the market is shut until your turn is over.'

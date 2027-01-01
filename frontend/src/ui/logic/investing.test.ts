@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import type { Closing, Ending } from '../../net/protocol'
 import { announcement } from './announcement'
-import { endingNews, figures, hindsight, isFullStake, marketOpen, marketShut, mostShares, otherShares, priceMove, reportsKey, stakeLine, tradeNews } from './investing'
+import { endingNews, figures, hindsight, isFullStake, marketShut, mostShares, otherShares, priceMove, reportsKey, stakeLine, tradeNews } from './investing'
 import { holding, player, state } from './testState'
 
 const ending = (patch: Partial<Ending>): Ending => ({
@@ -116,12 +116,11 @@ it('knows a new report from one that has been read', () => {
 
 it('opens the market before your own roll and all through the turns of others, in either ring', () => {
   const me = player()
-  expect(marketOpen(state([me], { phase: 'roll' }), me)).toBe(true)
-  expect(marketOpen(state([me], { phase: 'card' }), me)).toBe(false)
-  expect(marketOpen(state([me], { phase: 'roll', turnId: 'bea' }), me)).toBe(true)
-  expect(marketOpen(state([me], { turnId: 'bea', waiting: ['bea'] }), me)).toBe(true)
+  expect(marketShut(state([me], { phase: 'roll' }), me)).toBeNull()
+  expect(marketShut(state([me], { phase: 'card' }), me)).not.toBeNull()
+  expect(marketShut(state([me], { phase: 'roll', turnId: 'bea' }), me)).toBeNull()
+  expect(marketShut(state([me], { turnId: 'bea', waiting: ['bea'] }), me)).toBeNull()
   const out = player({ ring: 'outer' })
-  expect(marketOpen(state([out], { phase: 'roll' }), out)).toBe(true)
   expect(marketShut(state([out], { phase: 'roll' }), out)).toBeNull()
 })
 

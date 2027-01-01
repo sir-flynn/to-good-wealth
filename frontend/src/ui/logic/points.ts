@@ -23,6 +23,3 @@ export const SOURCES: PointSource[] = [
 
 /** Where one player's points came from, without what brought none. A bad name takes some away. */
 export const sourcesOf = (score: Score) => SOURCES.map((source) => ({ ...source, points: source.of(score) })).filter(({ points }) => points !== 0)
-
-/** The sources that anybody at the table has points from. */
-export const sourcesAmong = (scores: Score[]) => SOURCES.filter(({ of }) => scores.some((score) => of(score) > 0))
