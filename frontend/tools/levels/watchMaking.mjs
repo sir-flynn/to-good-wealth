@@ -6,6 +6,7 @@
 export function watchMaking(shaderMs) {
   const card = WebGL2RenderingContext.prototype
   const READY = 0x91b1
+  Error.stackTraceLimit = 30
   const none = () => ({ shaders: 0, early: [], shapes: 0, shapeBytes: 0, pictures: 0, drawn: 0, stillMs: 0, pageMs: 0 })
   const seen = window.making = { now: none(), since: 0, start() { seen.now = none(); drawnAt = seen.since = performance.now() } }
   let drawnAt = performance.now()
@@ -51,7 +52,9 @@ export function watchMaking(shaderMs) {
   before('shaderSource', (_, shader, source) => sources.set(shader, source))
   before('attachShader', (_, program, shader) => {
     const source = sources.get(shader) ?? ''
-    names.set(program, `${names.get(program) ?? ''} ${/#define SHADER_TYPE (\S+)/.exec(source)?.[1] ?? ''} ${/#define SHADER_NAME (\S+)/.exec(source)?.[1] ?? ''}`.trim())
+    if (source.includes('gl_Position')) return
+    const uniforms = [...source.matchAll(/^\s*uniform \w+ ([\w, ]+)/gm)].map(([, name]) => name)
+    names.set(program, `${/#define SHADER_TYPE (\S+)/.exec(source)?.[1] ?? 'Shader'} ${/#define SHADER_NAME (\S+)/.exec(source)?.[1] ?? ''} with ${uniforms.slice(-4).join(', ')}`)
   })
   before('linkProgram', (_, program) => {
     seen.now.shaders++
@@ -60,7 +63,7 @@ export function watchMaking(shaderMs) {
   const ask = card.getProgramParameter
   const early = (program) => {
     if (!program || !waiting.delete(program)) return
-    seen.now.early.push(`${names.get(program)}, asked for by ${new Error().stack.split('\n').slice(3, 12).map((line) => line.trim().split(' ')[1]).join(' < ')}`)
+    seen.now.early.push(`${document.querySelector("[data-level]")?.dataset.level} ${names.get(program)}, asked for by ${new Error().stack.split('\n').slice(3, 18).map((line) => line.trim().split(' ')[1]).join(' < ')}`)
   }
   card.getProgramParameter = function (program, what) {
     if (what !== READY) early(program)

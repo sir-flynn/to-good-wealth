@@ -27,6 +27,20 @@ interface Program { program?: unknown; isReady(): boolean; getUniforms(): unknow
 /** Every shader that a material has been drawn with or may be, as one that is seen through from both sides has two. */
 const programsOf = (gl: WebGLRenderer, material: Material) => [...(gl.properties.get(material) as { programs?: Map<string, Program> }).programs?.values() ?? []]
 
+/**
+ * Does something that gives materials the shaders of another level, and gives them back those they had. Three would go on with the new one,
+ * ready or not, wherever neither the lights nor the target tell it that the picture is still the old one.
+ */
+function keepingShaders<T>(gl: WebGLRenderer, materials: readonly Material[], work: () => T): T {
+  const had = materials.map((material) => {
+    const of = gl.properties.get(material) as { currentProgram?: Program; uniformsList?: unknown }
+    return { of, program: of.currentProgram }
+  })
+  const done = work()
+  for (const { of, program } of had) if (program?.program) Object.assign(of, { currentProgram: program, uniformsList: null })
+  return done
+}
+
 /** What three makes another shader for, apart from the material. */
 function kindOf(thing: Drawn) {
   const { attributes, morphAttributes } = thing.geometry as BufferGeometry
@@ -47,6 +61,21 @@ function caster(side: Side, map: Texture | null): MeshDepthMaterial {
 const LARGE = 200_000
 const weightOf = ({ attributes, index }: BufferGeometry) => [...Object.values(attributes), index].reduce((sum, each) => sum + (each && 'array' in each ? each.array.byteLength : 0), 0)
 
+/** Shaders that three knows all about, so that nobody has to ask the card about them again, and those that something has been drawn with. */
+const [familiar, used] = [new WeakSet<Program>(), new WeakSet<Program>()]
+
+/** What the graphics card holds of ours, until somebody lets go of it. Most of a scene stays from one level to the next. */
+class OnCard<T extends BufferGeometry | Texture> {
+  private readonly there = new WeakSet<T>()
+  private readonly forget = ({ target }: { target: unknown }) => { this.there.delete(target as T) }
+  has(thing: T) { return this.there.has(thing) }
+  add(thing: T) {
+    this.there.add(thing)
+    thing.addEventListener('dispose', this.forget as never)
+  }
+}
+const [shapes, pictures] = [new OnCard<BufferGeometry>(), new OnCard<Texture>()]
+
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 /**
@@ -56,9 +85,6 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 export class Preparation {
   private readonly offScreen: boolean
   private readonly known = new WeakMap<Material, Set<string>>()
-  private readonly uploaded = new WeakSet<Texture>()
-  private readonly tried = new WeakSet<BufferGeometry>()
-  private readonly used = new WeakSet<Program>()
   private readonly trial: { target: WebGLRenderTarget; dispose(): void }
   private turnEnds = 0
   private handed = 0
@@ -74,7 +100,7 @@ export class Preparation {
 
   isKnown(thing: Drawn) {
     const kind = kindOf(thing)
-    return this.tried.has(thing.geometry) && materialsOf(thing).every((material) => this.known.get(material)?.has(kind))
+    return shapes.has(thing.geometry) && materialsOf(thing).every((material) => this.known.get(material)?.has(kind))
   }
 
   /** Asks for every shader that something needs, without waiting. */
@@ -83,7 +109,7 @@ export class Preparation {
     const alone = standFor(thing, scene)
     const shadow = thing.castShadow && quality.shadows && 'isMesh' in thing
     return inLook(gl, quality, () => {
-      askFor(offScreen ? elsewhere : null, gl, alone, camera, scene)
+      keepingShaders(gl, materialsOf(thing), () => askFor(offScreen ? elsewhere : null, gl, alone, camera, scene))
       const asked = materialsOf(thing).flatMap((material) => programsOf(gl, material))
       if (shadow) {
         const { fog } = scene
@@ -121,6 +147,7 @@ export class Preparation {
           await this.turn()
           // three may have thrown it away meanwhile, and asking after one that has gone is an error
           if (program.program) program.getUniforms()
+          familiar.add(program)
         }
         if (waiting.length <= most) return
         await wait(LOOK_AGAIN_MS)
@@ -133,7 +160,7 @@ export class Preparation {
       if (asked.has(name)) continue
       asked.add(name)
       for (const program of this.ask(thing, camera)) {
-        if (met.has(program)) continue
+        if (met.has(program) || familiar.has(program)) continue
         met.add(program)
         waiting.push(program)
       }
@@ -146,10 +173,19 @@ export class Preparation {
       if (!goesOn()) return
       // somebody may have let go of it meanwhile, and its shaders with it
       if (materialsOf(thing).some((material) => !programsOf(gl, material).length)) continue
-      const large = !this.tried.has(thing.geometry) && weightOf(thing.geometry) > LARGE
+      if (shapes.has(thing.geometry) && materialsOf(thing).flatMap((material) => programsOf(gl, material)).every((program) => used.has(program))) {
+        this.note(thing)
+        continue
+      }
+      const large = !shapes.has(thing.geometry) && weightOf(thing.geometry) > LARGE
       const fresh = this.draw(thing, camera)
       await (fresh || large ? this.card(large) : this.turn())
     }
+  }
+
+  private note(thing: Drawn) {
+    const kind = kindOf(thing)
+    for (const material of materialsOf(thing)) this.known.set(material, (this.known.get(material) ?? new Set()).add(kind))
   }
 
   dispose() { this.trial.dispose() }
@@ -179,10 +215,10 @@ export class Preparation {
 
   private async pictures(things: readonly Drawn[], goesOn: () => boolean) {
     for (const picture of new Set(things.flatMap(materialsOf).flatMap(picturesOf))) {
-      if (this.uploaded.has(picture) || !picture.image || picture.isRenderTargetTexture) continue
+      if (pictures.has(picture) || !picture.image || picture.isRenderTargetTexture) continue
       if (!goesOn()) return
       this.gl.initTexture(picture)
-      this.uploaded.add(picture)
+      pictures.add(picture)
       await this.card()
     }
   }
@@ -201,20 +237,16 @@ export class Preparation {
       Object.assign(gl.shadowMap, { autoUpdate: false, needsUpdate: false })
       try {
         gl.setRenderTarget(trial.target)
-        gl.render(stage, camera)
+        keepingShaders(gl, materialsOf(thing), () => gl.render(stage, camera))
       } finally {
         gl.setRenderTarget(before)
         Object.assign(gl.shadowMap, { autoUpdate, needsUpdate })
       }
     })
-    this.tried.add(thing.geometry)
-    const kind = kindOf(thing)
-    for (const material of materialsOf(thing)) {
-      const kinds = this.known.get(material) ?? new Set()
-      this.known.set(material, kinds.add(kind))
-    }
-    const fresh = materialsOf(thing).flatMap((material) => programsOf(gl, material)).filter((program) => !this.used.has(program))
-    for (const program of fresh) this.used.add(program)
+    shapes.add(thing.geometry)
+    this.note(thing)
+    const fresh = materialsOf(thing).flatMap((material) => programsOf(gl, material)).filter((program) => !used.has(program))
+    for (const program of fresh) used.add(program)
     return fresh.length > 0
   }
 }

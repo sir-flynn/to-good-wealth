@@ -8,7 +8,7 @@ import { showLevel, useSettings } from '../settings/store'
 import { shadowsFor } from './change/look'
 import { gate, Newcomers } from './change/newcomers'
 import { IN_A_HURRY, Preparation } from './change/preparation'
-import { type Drawn, isDrawn, understudy } from './change/understudy'
+import { type Drawn, isDrawn, materialsOf, understudy } from './change/understudy'
 import { coming, elsewhere, nextTask } from './compile'
 import { finishing } from './effects/finishing'
 import { meetShaders } from './meetShaders'
@@ -51,6 +51,7 @@ export function ShaderWarmth({ onHold }: { onHold: (holding: boolean) => void })
 
     const show = () => {
       const all = drawnIn(scene)
+      for (const material of new Set(all.flatMap(materialsOf))) material.needsUpdate = true // has three look for the shader of this level, which is there
       coming.look = null
       Object.assign(gl.shadowMap, shadowsFor(quality)) // the canvas does so too, but a little later
       showLevel(level)

@@ -1,8 +1,8 @@
 import {
   BackSide, CubeCamera, HalfFloatType, LinearMipmapLinearFilter, LinearSRGBColorSpace, Mesh, type PerspectiveCamera, PMREMGenerator, Scene, ShaderMaterial, SphereGeometry, WebGLCubeRenderTarget,
-  type WebGLRenderer,
+  PCFShadowMap, type WebGLRenderer,
 } from 'three'
-import { compileFor, nextTask } from '../scene/compile'
+import { nextTask } from '../scene/compile'
 import type { Preset } from '../settings/quality'
 import { SOFTEN_SAMPLES, softenFragment, softenVertex } from './shaders/soften'
 import { createCaptureMaterial } from './skyMaterial'
@@ -46,19 +46,33 @@ export async function createSkyLightMap(gl: WebGLRenderer, lighting: Preset['lig
   const camera = new CubeCamera(0.1, 100, sky)
   const oneSide = camera.children[0] as PerspectiveCamera
 
+  /** The sky throws no shadows, and yet its shaders would be made anew for a level with shadows of another kind. */
+  const unshaded = <T>(work: () => T): T => {
+    const { enabled, type } = gl.shadowMap
+    Object.assign(gl.shadowMap, { enabled: false, type: PCFShadowMap })
+    try {
+      return work()
+    } finally {
+      Object.assign(gl.shadowMap, { enabled, type })
+    }
+  }
   const draw = (target: WebGLCubeRenderTarget, level: number, material: ShaderMaterial) => {
     const size = target.width >> level
     dome.material = material
     camera.renderTarget = target
     camera.activeMipmapLevel = level
     target.viewport.set(0, 0, size, size)
-    camera.update(gl, scene)
+    unshaded(() => camera.update(gl, scene))
     target.viewport.set(0, 0, target.width, target.height)
   }
 
   const prepare = (material: ShaderMaterial) => {
     dome.material = material
-    return compileFor(sky, gl, scene, oneSide)
+    const before = gl.getRenderTarget()
+    gl.setRenderTarget(sky)
+    const compiled = unshaded(() => gl.compileAsync(scene, oneSide))
+    gl.setRenderTarget(before)
+    return compiled
   }
 
   for (const material of [soften, capture]) await prepare(material)
