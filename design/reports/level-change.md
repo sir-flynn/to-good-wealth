@@ -6,7 +6,7 @@ Branch `claude/level-change`, from `origin/claude/joined-2` at `527504d7`. Page 
 
 **When the level changes, the old board now stays on the screen and goes on moving until the new one is ready.** The same goes for a level chosen in the settings. At the start of a game the pieces appear once they can be drawn, and nothing stops for them.
 
-**Nobody has seen it on a real graphics card yet.** Here everything was drawn on the processor, beside an imitated slow card. Please do "What to measure" below on the laptop where it was 6 to 8 seconds.
+**On a real graphics card it still stood still for 4 to 5 seconds at first. That is mended on the branch `life/level`:** see "On a real graphics card" below. What comes before and after that section was written when everything was drawn on the processor, beside an imitated slow card.
 
 **One job of Check is red, `simulations (every other race)`, as it is on `joined-2`.** It is the race with two players that `joined.md` describes. I did not touch it.
 
@@ -38,6 +38,38 @@ GitHub's slower machine, which takes up to 0.8 s for a picture of Medium in a ga
    - The privacy page says what is kept.
 5. **`npm run levels`** counts what is made when a game begins and when the level changes. It fails when a shader is used too soon, when the old picture is not drawn while the next shaders are made, or when the picture stands still. It is in Check, in the job `world`. With the understudy taken out it fails: no picture was drawn beside the shaders, where 21 to 148 are now.
 
+## On a real graphics card
+
+Intel Iris Plus, a laptop with 8 GB, Edge through Direct3D 11, 1920x1080. Each figure is the longest time without a new picture, then the longest time the page did not answer, in milliseconds. "Now" is six runs of the built page.
+
+| | Before (two runs) | Now | Aim |
+|---|---|---|---|
+| Into the lobby | 331 / 325, 461 / 256 | 131 to 233 / 0 to 81 | 250 / 100 |
+| Medium to Low | 4996 / 4953, 3747 / 3723 | 117 to 222 / 0 to 66, once 127 | 250 / 100 |
+| Low to Medium | 104 / under 50, 70 / 64 | 74 to 192 / 51 to 72, once 143 | 250 / 100 |
+| Medium to High | 4966 / 4868, 5128 / 5094 | 209, 215, 297, 298, 325, 350 / 0 to 69 | 250 / 100 |
+| A game begins | | 210 to 432 / 64 to 239 | none set |
+
+**Two more runs are left out of "Now", as the laptop was hot and busy.** Its processor ran at about 64% of its usual speed just after them. They had up to 411 ms to Low, 1040 to Medium, 463 to High and 358 in the lobby, and the page did not answer for up to 368.
+
+### What it was
+
+1. **The page asked after shaders that were still being made** (`meetShaders.ts`). Several things prepare shaders at once, and each of them went through everybody's. The question stops the page until the card is done: the 4 to 5 seconds. Now each shader is asked only once it says that it is ready.
+2. **Shaders were deleted half made** (`deleteLinked.ts`). Whoever changed the level again within a few seconds dropped the finer globe of the last one. The browser then waited for its shaders, and showed nothing for 2.6 to 4.8 seconds although the page itself went on. It was in every run of the built page that changed the level again so soon, seven out of seven, going from Low to Medium. They are deleted once they are finished now. Same laptop, runs in turn: 4275, 3958 and 2572 without this, 90, 1040 and 496 with it, the last two being the hot runs above.
+3. **Pictures piled up** (`oneAtATime` in `backlog.ts`). The browser stood still for up to 465 ms until it could show the next. One waits at a time now, from the press until two seconds after the change.
+4. **Smaller ones:** the sound device was opened in the page's own time (190 to 270 ms in the lobby); the picker asked the card for many things in one go; the house was built in one piece; all shaders were asked for together and left the processor nothing for the picture; and a picture that was late made the board rest as long again.
+
+No setting of any level was changed. Low, Medium and High were looked at beside the old page, once each at the start of a game, and look the same. The weather and the pieces differ from game to game, so they were not compared dot for dot.
+
+### What is left
+
+- **Into High, up to 350 ms.** In the runs that were looked into, the longest waits came just after High had appeared, and High itself takes this card 190 to 400 ms for each picture at this size. That is the card drawing, and only less to draw would make it shorter. Auto does not stay on a level that slow.
+- **Now and then one shader takes the card about 400 ms when it is first drawn with.** It was seen in 3 of about 15 runs, to Low or to Medium, with the page and the browser both idle meanwhile. I take it to be the driver finishing the shader, which a page can neither see nor hurry, but that is a guess.
+- **The page's own silence** is over 100 ms now and then, as the two single figures in the table show.
+- **The start of a game** still goes over both limits at times. It was not part of this, and `npm run levels` names it.
+
+So the command below can still fail on this laptop, mostly for High.
+
 ## What to measure, and how
 
 On the laptop, plugged in, with other programs closed. Node and Go are needed, as in the README.
@@ -47,6 +79,8 @@ git fetch origin && git checkout claude/level-change
 cd frontend && npm ci && npx playwright install chromium
 npm run levels -- --card d3d11 --size 1920x1080 --levels medium,low,medium,high
 ```
+
+`--browser msedge` or `chrome` uses a browser that is installed instead. `--slow 50` names every call to the card that took 50 ms or more, and who made it. Let no tracing run beside it: that changes the times, and hid the second cause at first.
 
 `--card` is `d3d11` on Windows, `metal` on a Mac and `gl-egl` on Linux. A window opens and plays by itself for a minute or two. Leave it in front.
 
@@ -104,7 +138,7 @@ No test was skipped or weakened.
 
 ## Left
 
-- The measuring above, above all.
+- The measuring above on other cards, above all.
 - While the next level is made ready, what is new on the board, such as another dream or a mark on a space, may come a few seconds late.
 - Firefox and Safari do not all say when a shader is ready or how long the card takes. There one shader at a time is waited for, and Auto goes by the time between pictures, as before.
 - Going into Ultra, one task of 2.8 s was seen on the processor. The page's own part is at most 0.1 s, and the rest is drawing. Worth a look on a strong card: `--levels high,ultra,high`.
