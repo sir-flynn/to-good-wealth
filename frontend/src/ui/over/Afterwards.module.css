@@ -2,8 +2,8 @@
   display: flex;
   flex-direction: column;
   gap: 9px;
-  padding: 14px;
-  background: var(--plum);
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
 }
 
 .answers {
@@ -15,5 +15,4 @@
 .answer {
   min-height: 44px;
   padding-inline: 14px;
-  font-size: 15px;
 }

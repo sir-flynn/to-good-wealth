@@ -6,7 +6,7 @@
   min-width: 0;
   gap: 8px;
   padding: 10px 14px 12px;
-  background: var(--plum);
+  background: var(--slip);
 }
 
 .asked p,
@@ -20,4 +20,7 @@
 .asked button {
   flex: 1 0 auto;
   padding-inline: 12px;
+  border-width: 2px;
+  font-weight: 700;
+  white-space: nowrap;
 }

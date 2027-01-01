@@ -5,91 +5,118 @@
 }
 
 .quarters li {
-  padding: 7px 12px 8px;
-  background: var(--plum);
+  box-sizing: border-box;
+  min-height: 78px; /* with two lines under the name, so that nothing jumps when one is opened */
+  padding: 9px 12px 9px 16px;
+  background: var(--slip);
   transition: background 600ms linear;
 }
 
 .quarters .shut {
   background: transparent;
-  outline: 1px dashed var(--line);
-  outline-offset: -1px;
+  outline: 1.5px dashed var(--quiet);
+  outline-offset: -1.5px;
 }
 
 .quarters .newest {
-  box-shadow: inset 4px 0 0 var(--lamplight);
+  box-shadow: inset 6px 0 0 var(--lamplight);
 }
 
 .top {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 0 12px;
+  font-size: 17px;
+  line-height: 24px;
 }
 
 .runner {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 8px;
-  color: var(--lamplight);
   font-weight: 700;
   overflow-wrap: anywhere;
 }
 
 .figures {
-  color: var(--soft);
-  font-size: 14px;
-  line-height: 1.35;
+  color: var(--quiet);
+  font-size: 15px;
+  line-height: 18px;
   overflow-wrap: anywhere;
 }
 
 .table {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 18px;
+  gap: 6px 20px;
 }
 
 .table li {
   display: flex;
-  align-items: baseline;
-  gap: 7px;
+  align-items: center;
+  gap: 8px;
   overflow-wrap: anywhere;
 }
 
 .table .gained {
-  color: var(--lamplight);
+  font-weight: 700;
 }
 
-/* On a phone held sideways, two and two, so that the totals stay in view. */
-@media (max-height: 500px) {
+@media (orientation: portrait) and (max-height: 740px) {
   .quarters {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 5px;
+    gap: 6px;
   }
 
   .quarters li {
-    padding: 2px 10px 3px;
+    min-height: 58px;
+    padding-block: 2px;
   }
 
   .figures {
-    font-size: 13px;
-    line-height: 1.25;
-  }
-
-  .runner {
     font-size: 14px;
+    line-height: 16px;
   }
 
-  .next { /* so that everybody's points stay in view, which matter more here */
-    display: none;
+  .top {
+    line-height: 22px;
   }
+}
 
-  .table {
-    gap: 0 14px;
-    font-size: 14px;
-  }
+/* On a phone held sideways, two and two, so that the totals stay in view. */
+:global([data-form='side']) .quarters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+:global([data-form='side']) .quarters li {
+  min-height: 62px;
+  padding: 3px 8px 3px 10px;
+}
+
+:global([data-form='side']) .top {
+  font-size: 15px;
+  line-height: 20px;
+}
+
+:global([data-form='side']) .runner > span:first-child {
+  height: 14px;
+}
+
+:global([data-form='side']) .figures {
+  font-size: 14px;
+  line-height: 16px;
+}
+
+:global([data-form='side']) .next { /* so that everybody's points stay in view, which matter more here */
+  display: none;
+}
+
+:global([data-form='side']) .table {
+  gap: 2px 14px;
+  font-size: 14px;
 }
 
 @media (prefers-reduced-motion: reduce) {

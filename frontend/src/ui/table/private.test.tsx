@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it } from 'vitest'
 import type { Player } from '../../net/protocol'
 import { holding, player, race, score, stamps, state } from '../logic/testState'
+import { EndSeats } from '../over/EndSeats'
 import type { SeatSlip } from '../logic/slips'
 import { PlaceCard } from '../players/PlaceCard'
 import { PlayerRow } from '../players/PlayerRow'
@@ -39,6 +40,8 @@ const SEEN: Record<string, (them: ReturnType<typeof publicPlayer>) => ReactNode>
   Seats: () => <Seats state={state([player(), marked], { turnId: 'rafe', scores: [score('rafe', 'Rafe', { total: 60 })] })} me={player()} slips={[slip]} onOpen={() => {}} />,
   PlaceCard: (them) => <PlaceCard them={them} state={table} me={false} />,
   PlayerRow: (them) => <PlayerRow them={them} state={table} me={false} open onToggle={() => {}} />,
+  'EndSeats while the points are counted': (them) => <EndSeats seated={[{ player: them, me: false, points: 60 }]} />,
+  'EndSeats with the results': (them) => <EndSeats seated={[{ player: them, me: false, points: 60 }]} open={() => {}} />,
   BoardOutline: (them) => <BoardOutline players={[them]} />,
 }
 

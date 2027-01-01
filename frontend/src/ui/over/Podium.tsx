@@ -1,10 +1,8 @@
 import type { CSSProperties } from 'react'
 import type { GameState } from '../../net/protocol'
-import { Icon } from '../common/Icon'
 import text from '../common/text.module.css'
 import { finishersOf, STEPS, type Finisher } from '../logic/finale'
 import { ordinal } from '../logic/moments'
-import { plural } from '../logic/words'
 import styles from './Podium.module.css'
 
 const COLUMNS = 4 // a tie for the last step may bring one more
@@ -18,32 +16,34 @@ interface Props {
   rising?: string
 }
 
+/** Everybody with a step to stand on, best first. */
+export const onSteps = (state: Pick<GameState, 'result'>) => finishersOf(state).filter(({ placing }) => placing.place <= STEPS).slice(0, COLUMNS)
+
 /** The highest in the middle, with the second and third either side. */
 const inOrder = ([first, second, ...rest]: Finisher[]) => (second && rest.length > 0 ? [second, first, ...rest] : [first, second]).filter((each): each is Finisher => Boolean(each))
 
-/** First, second and third, on steps of their own colour. Those whose place is not known yet are only an outline. */
+/** First, second and third, each place card on a step of its own. Those whose place is not known yet are only an outline. */
 export function Podium({ state, myId, known, rising }: Props) {
-  const steps = finishersOf(state).filter(({ placing }) => placing.place <= STEPS).slice(0, COLUMNS)
+  const steps = onSteps(state)
   if (steps.length === 0) return null
   return (
-    <ol className={`${styles.podium} ${steps.length === COLUMNS ? styles.crowded : ''} ${known ? '' : styles.settled}`} aria-label="The podium">
+    <ol className={styles.podium} aria-label="The podium">
       {inOrder(steps).map(({ placing: { place, playerId }, score }) => {
         const shown = !known || known.includes(playerId)
         const { colour = 'var(--mauve)', bot = false } = state.players.find(({ id }) => id === playerId) ?? {} // for somebody who has left since
+        const name = playerId === myId ? 'You' : score.name
         return (
-          <li
-            key={playerId}
-            className={`${styles.column} ${styles[ordinal(place)]} ${shown ? '' : styles.waiting} ${rising === playerId ? styles.rising : ''}`}
-            style={{ '--own': colour } as CSSProperties}
-          >
+          <li key={playerId} className={`${styles.column} ${styles[ordinal(place)]} ${shown ? '' : styles.waiting} ${rising === playerId ? styles.rising : ''}`}>
             {shown && (
               <>
-                {place === 1 && <span className={styles.flag}><Icon name="flag" size={30} weight={7} /></span>}
-                <span className={styles.name}>{playerId === myId ? 'You' : score.name}{bot && <> <span className={text.whole}>(bot)</span></>}</span>
-                <span className={styles.points}><b>{score.total}</b> {plural(score.total, 'point').replace(/^\S+ /, '')}</span>
+                {place === 1 && <svg className={styles.flag} viewBox="0 0 40 62" aria-hidden="true"><path d="M0 0h4v62H0z" fill="currentColor" /><path d="M4 2h34l-9 11 9 11H4z" fill="var(--lamplight)" /></svg>}
+                <span className={styles.card} style={{ '--own': colour } as CSSProperties}>
+                  <span className={styles.name} aria-hidden="true">{name}{bot && <> <span className={styles.bot}>(bot)</span></>}</span>
+                  <span className={styles.points}><b>{score.total}</b> <span className={styles.unit}>{score.total === 1 ? 'point' : 'points'}</span></span>
+                </span>
               </>
             )}
-            <span className={styles.step}><span className={styles.numeral} aria-hidden="true">{place}</span><span className={text.hidden}>{shown ? ordinal(place) : `${ordinal(place)}, not known yet`}</span></span>
+            <span className={styles.step}><span className={styles.numeral} aria-hidden="true">{place}</span><span className={text.hidden}>{shown ? `${ordinal(place)}, ${name}${bot ? ' (bot)' : ''}` : `${ordinal(place)}, not known yet`}</span></span>
           </li>
         )
       })}

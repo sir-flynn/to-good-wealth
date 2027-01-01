@@ -1,0 +1,9 @@
+.tag {
+  display: inline-block;
+  flex: none;
+  align-self: center;
+  box-sizing: border-box;
+  width: 14px;
+  height: 24px;
+  border: 1px solid rgb(43 33 27 / 45%);
+}
