@@ -68,7 +68,7 @@ export const SCENES: Scene[] = [
     },
   ],
   [
-    { show: 'trailer', shot: 'stall', table: 'move', meanwhile: 'Your next turn.', words: 'This one pays you every month.', ms: 2600, presses: 'first' },
+    { show: 'trailer', shot: 'stall', table: 'move', meanwhile: 'Your next turn.', words: 'Take what goes out from what comes in.', ms: 2600, presses: 'first' },
     { show: 'trailerBought', shot: 'stall', table: 'move', words: '£420 a month, even while you sleep.', ms: 2300 },
   ],
   [

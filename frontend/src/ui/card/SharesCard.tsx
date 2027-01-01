@@ -39,11 +39,11 @@ export function SharesCard(props: Props) {
         {taken && <p className={text.note}>{taken}</p>}
         <p>{card.body}</p>
         {narrow && usual && <p>{usual}</p>}
-        <p>{cashflow > 0 ? 'They pay for as long as you hold them.' : 'Buy low, sell high.'} You can sell when a card for this company comes up again.</p>
+        <p>What they pay each month comes for as long as you hold them. You can sell when a card for this company comes up again.</p>
       </>}
       figures={
         <div className={styles.figures}>
-          <Figures first={{ value: money(price), what: 'a share' }} second={cashflow > 0 ? { value: `+${money(cashflow)}`, what: 'a share, every month' } : undefined} />
+          <Figures first={{ value: money(price), what: 'a share' }} second={{ value: money(cashflow), what: 'a share, each month' }} />
           {!narrow && usual && <Range at={pricePosition(price, low, high)}>{usual}</Range>}
         </div>
       }

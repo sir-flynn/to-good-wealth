@@ -71,7 +71,7 @@ export function offerCopy(card: Card, me: Player, state?: GameState): OfferCopy 
     case 'giving':
       return { accept: `Give ${money(card.cost ?? 0)}`, decline: 'Not now', reward: givingReward(me) }
     case 'venture':
-      return { accept: 'Buy a stake', decline: 'Leave it', reward: `Adds ${money(card.cashflow ?? 0)} to every payday, and other players pay you to stay.${card.place && hasStamp(me, card.place.name) ? '' : ' You get a passport stamp too.'}` }
+      return { accept: 'Buy a stake', decline: 'Leave it', reward: `Other players pay you to stay.${card.place && hasStamp(me, card.place.name) ? '' : ' You get a passport stamp too.'}` }
     case 'company':
       return card.effect === 'float' ? { accept: 'Ring the bell', decline: 'Stay private', reward: '' } : { accept: 'Grow the business', decline: 'Stay small', reward: '' }
     case 'approach':

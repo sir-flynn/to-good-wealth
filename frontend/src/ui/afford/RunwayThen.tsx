@@ -6,3 +6,8 @@ import styles from './RunwayThen.module.css'
 export const RunwayThen = ({ runway }: { runway: Runway }) => (
   <span className={styles.line}><strong className={styles.loss}>{runwayThen(runway)}</strong><Explain about="running out of savings">{runningOut(runway)}</Explain></span>
 )
+
+/** For a deal: that the next payday could not be met, and no more. What each month would come to is for the player to work out. */
+export const ShortPayday = ({ runway }: { runway: Runway }) => (
+  <span className={styles.line}><strong className={styles.loss}>You could not pay for your next payday.</strong><Explain about="a payday you cannot pay for">{runningOut(runway)}</Explain></span>
+)

@@ -133,3 +133,103 @@
     display: none;
   }
 }
+
+/* With what comes in and goes out below it, a price by itself has its words beside it, and not on a line of their own. */
+.figures[data-month] > p:first-child > span:only-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 14px;
+}
+
+:global([data-form='laptop']) .figures[data-month] {
+  gap: 14px;
+}
+
+@media (max-width: 374px) {
+  :global([data-form='upright']) .figures[data-month] > p > span:only-child {
+    column-gap: 10px;
+  }
+
+  :global([data-form='upright']) .figures[data-month] > p > span:only-child > b {
+    font-size: 22px;
+  }
+}
+
+@media (max-width: 739px) {
+  :global([data-form='side']) .figures[data-month] > p > span:only-child {
+    column-gap: 8px;
+  }
+
+  :global([data-form='side']) .figures[data-month] > p > span:only-child > b {
+    font-size: 18px;
+  }
+}
+
+/* A long sum still has its words beside it. */
+:global([data-form='laptop']) .figures[data-long] > p > span > b {
+  font-size: 34px;
+}
+
+:global([data-form='upright']) .figures[data-long] > p > span > b {
+  font-size: clamp(20px, 6.9vw, 28px);
+}
+
+:global([data-form='side']) .figures[data-long] > p > span > b {
+  font-size: clamp(17px, 2.5vw, 21px);
+}
+
+.price {
+  margin: 0;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.price > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.price dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+:global([data-form='side']) .price {
+  font-size: 14px;
+  line-height: 19px;
+}
+
+@media (max-height: 699px) {
+  .figures.figures[data-month] {
+    gap: 8px;
+  }
+
+  .price > .lent {
+    display: none; /* "More about it" has it */
+  }
+}
+
+/* The same where the answers or a warning need the room. */
+.figures.figures[data-month][data-tight] {
+  gap: 8px;
+}
+
+.figures[data-tight] > .price > .lent {
+  display: none;
+}
+
+:global([data-form='laptop']) .figures[data-month][data-tight] > p > span > b {
+  font-size: 30px;
+}
+
+@media (max-height: 640px) {
+  .figures.figures[data-month][data-tight] {
+    gap: 5px;
+  }
+
+  :global([data-form='laptop']) .figures[data-month][data-tight] > p > span > b {
+    font-size: 24px;
+  }
+}
