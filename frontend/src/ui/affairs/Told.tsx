@@ -49,8 +49,9 @@ export function Told({ form, card, theirs, tale, figures, facts, rule, answers, 
     <PaperCard
       form={form}
       title={card.title}
-      whose={theirs && <p className={styles.whose}><Swatch colour={theirs.colour} edged /> {theirs.name}'s card</p>}
-      emblem={!theirs && !brief && <Emblem name={pictureOf(card)} square />}
+      whose={theirs // whether there is room for the emblem is settled here, and not by the table, which only keeps some for that of a deal
+        ? <p className={styles.whose}><Swatch colour={theirs.colour} edged /> {theirs.name}'s card</p>
+        : !brief && <div className={styles.emblem}><Emblem name={pictureOf(card)} square /></div>}
       words={
         <div ref={inside} className={styles.told} data-told={form} data-brief={brief || undefined} data-theirs={theirs && true} data-split={(form === 'offer' && Boolean(figures)) || undefined} data-more={more || undefined}>
           {tale && <p className={styles.tale}>{tale}</p>}

@@ -5,6 +5,7 @@
 }
 
 .choices {
+  --edge: 0px;
   --fade: 0px; /* nothing passes beneath them on a paper */
 }
 
@@ -79,6 +80,15 @@
 
 :global([data-form='side']) .stacked {
   margin-top: 0;
+}
+
+:global([data-form='upright']) .choices:not(.stacked) :global(.button.button) {
+  padding-inline: 4px;
+  font-size: 16px;
+}
+
+:global([data-form='upright']) .stacked > div {
+  gap: 6px;
 }
 
 :global([data-form='upright']) .stacked :global(.button.button) {

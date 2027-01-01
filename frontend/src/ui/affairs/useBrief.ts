@@ -1,5 +1,4 @@
 import { type RefObject, useLayoutEffect, useState } from 'react'
-import { placesFor } from '../table/places'
 import { usePlaces } from '../table/usePlaces'
 
 /** 0 with everything; 1 without the emblem and in smaller type; 2 with the facts among the words, for the lowest windows with the most answers. */
@@ -7,6 +6,7 @@ export type Brief = 0 | 1 | 2
 
 const LEAST = 48 // of words in view, so that there is something to scroll
 const UPRIGHT = 124 // what never gives way above and below a card there: the crew, one line of things and the edges
+const TIDY = 210 // the same with both things whole enough to read, and the least of the board
 const THUMB = 14 // of the room a question mark keeps for one, past its line
 
 const highOf = (part: Element | null | undefined) => (part ? Math.max((part as HTMLElement).offsetHeight, part.scrollHeight) : 0)
@@ -31,7 +31,7 @@ export function useBrief(inside: RefObject<HTMLElement | null>, told: string): B
     const figures = words.parentElement?.nextElementSibling?.querySelector('[data-part]:not(:last-child)')
     const cut = form === 'side' && Boolean(figures && figures.scrollHeight > figures.clientHeight + THUMB) // where they stand beside the words
     const fits = brief === 0
-      ? form === 'upright' ? placesFor(width, height, { dealt: true, need, least: need }).emblem > 0 : !cut && words.scrollHeight <= words.clientHeight + 1
+      ? form === 'upright' ? need <= height - TIDY : !cut && words.scrollHeight <= words.clientHeight + 1
       : form === 'upright' ? need - highOf(words) + Math.min(LEAST, highOf(words)) <= height - UPRIGHT : !cut && (words.clientHeight >= LEAST || words.scrollHeight <= words.clientHeight + 1)
     if (!fits) setFound({ now, brief: brief === 0 ? 1 : 2 })
   })

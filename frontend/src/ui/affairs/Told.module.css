@@ -7,11 +7,58 @@
   line-height: 22px;
 }
 
-/* A question mark at the end of a line has room for a thumb past the edge, which is nothing to scroll to. */
-.told {
+/* Beside the title, which stands in the middle of its height. */
+.emblem {
+  position: absolute;
+  top: 24px;
+  left: 28px;
+  width: 96px;
+  height: 96px;
+}
+
+.emblem svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+[data-paper] header:has(> .emblem) {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  justify-content: center;
+  box-sizing: content-box;
+  min-height: 96px;
+  padding: 14px 18px 0 132px;
+}
+
+:global([data-form='upright']) .emblem {
+  top: 15px;
+  left: 20px;
+}
+
+:global([data-form='upright'] [data-paper]) header:has(> .emblem) {
+  padding: 7px 8px 0 122px;
+}
+
+:global([data-form='side']) .emblem {
+  top: 16px;
+  left: 18px;
+  width: 64px;
+  height: 64px;
+}
+
+:global([data-form='side'] [data-paper]) header:has(> .emblem) {
+  min-height: 64px;
+  padding: 8px 0 0 88px;
+}
+
+/* A question mark at the end of a line has room for a thumb past the edge, which is nothing to scroll to. */
+.told {
+  --gap: 8px;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
   overflow-x: clip;
   color: var(--words);
   font-size: 16px;
@@ -39,7 +86,7 @@
   bottom: 0;
   flex: none;
   height: 32px;
-  margin-top: -40px;
+  margin-top: calc(-32px - var(--gap)); /* so that it takes no room of its own */
   background: linear-gradient(transparent, var(--ground));
   pointer-events: none;
 }
@@ -48,8 +95,9 @@
 .figures {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-top: -8px;
+  gap: 6px;
+  margin-top: -14px;
+  line-height: 22px;
 }
 
 /* Two sums of much the same length have to fit side by side. */
@@ -72,7 +120,7 @@
 }
 
 :global([data-form='side']) .told {
-  gap: 6px;
+  --gap: 6px;
   font-size: 15px;
   line-height: 18px;
 }
@@ -135,8 +183,8 @@
   margin-top: -4px;
 }
 
-:is(:global([data-form='upright']) [data-paper]:has(.told), :global([data-form='laptop']) [data-paper]:has([data-brief])) > :last-child:not(:first-child) > :last-child {
-  padding-top: 20px;
+:is(:global([data-form='upright']), :global([data-form='laptop'])) [data-paper]:has(.told) > :last-child:not(:first-child) > :last-child {
+  padding-top: 18px;
 }
 
 /* The clock and what it is worth, side by side. */
@@ -156,8 +204,14 @@
 }
 
 :global([data-form='upright']) [data-paper]:has([data-told]) .figures dl > div {
+  gap: 10px;
   min-height: 30px;
   padding-block: 4px;
+  font-size: 15px;
+}
+
+:global([data-form='upright']) .told {
+  --gap: 6px;
 }
 
 /* Somebody else's card has hardly any room. */
