@@ -1,5 +1,7 @@
+/* Sums of eight digits do not always fit beside each other, and then the second goes below the first. */
 .figures {
   display: flex;
+  flex-wrap: wrap;
   align-items: end;
   justify-content: space-between;
   gap: 8px;
