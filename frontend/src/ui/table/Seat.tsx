@@ -60,7 +60,7 @@ export function Seat({ onOpen, ...seat }: SeatProps & { onOpen: () => void }) {
           {outside ? <span><b>{points}</b><span className={styles.unit}> points</span></span> : !gone && second(player)}
           {gone ? <span>{gone}</span> : standing ? <span>{standing}</span> : player.stamps.length > 0 && <span><StampMark /> {player.stamps.length}</span>}
         </span>
-        {playing && <span className={`${styles.third} ${me ? styles.yours : ''}`}>{away ?? (me ? 'Your turn' : 'Playing now')}</span>}
+        {playing && <><span className={`${styles.third} ${me ? styles.yours : ''}`}>{away ?? (me ? 'Your turn' : 'Playing now')}</span><i data-turn className={`${styles.line} ${me ? styles.yours : ''}`} /></>}
       </button>
       {slip && <span className={styles.below}><Slip slip={slip} /></span>}
     </li>
@@ -99,9 +99,10 @@ function Small({ player, seat, points, standing, playing, me, letters }: SeatPro
   const style = usePlace(`seat ${seat + 1}`)
   const short = letters && !me
   return style && (
-    <span className={`${styles.small} ${short ? styles.letters : ''} ${playing ? styles.playing : ''}`} style={{ ...style, borderLeftColor: player.colour }} data-seat={seat + 1}>
+    <span className={`${styles.small} ${short ? styles.letters : ''}`} style={{ ...style, borderLeftColor: player.colour }} data-seat={seat + 1}>
       <span className={`${styles.name} ${!me && !short && isLong(player.name, style, 14) ? styles.long : ''}`}><bdi>{me ? 'You' : short ? bare(player.name).slice(0, 2) : player.name}</bdi></span>
       <span>{short ? points ?? '–' : letters && player.ring === 'outer' ? <><b>{points ?? '–'}</b>{standing && `, ${standing.replace('level ', '')}`}</> : second(player, points)}</span>
+      {playing && <i data-turn className={`${styles.line} ${styles.yours}`} />}
     </span>
   )
 }

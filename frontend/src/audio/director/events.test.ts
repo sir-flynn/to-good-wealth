@@ -81,6 +81,17 @@ describe('momentOf', () => {
     expect(cues.map((cue) => cue.id)).toContain('money-out')
   })
 
+  it('is heard as it is seen: a card after the one before it, a stamp as it lands, and money as the figure changes', () => {
+    const when = (c: Change, id: string) => momentOf(c).cues.find((cue) => cue.id === id)?.at
+    const dinner = card({ id: 'dinner', kind: 'splurge', cost: 400 })
+    const next = change(game({ phase: 'choose' }), game({ phase: 'card', card: dinner }))
+    expect([when(next, 'card-in'), when({ ...next, calm: true }, 'card-in')]).toEqual([140, 0])
+    expect(when(change(game(), game({ phase: 'card', card: dinner })), 'card-in')).toBe(0)
+    const went = change(game({ phase: 'card', card: dinner }), game({ phase: 'card', card: { ...dinner, taken: true }, players: [player('me', { cash: 1, stamps: [{ name: 'a' }] }), player('bea')] }))
+    expect([when(went, 'stamp'), when(went, 'money-out')]).toEqual([340, 260])
+    expect([when({ ...went, calm: true }, 'stamp'), when({ ...went, calm: true }, 'money-out')]).toEqual([0, 0])
+  })
+
   it('tells small deals from big ones', () => {
     const before = game({ phase: 'choose' })
     expect(heard(change(before, game({ phase: 'card', card: card({ kind: 'property', cost: 3500 }) })))).toContain('choose-small')

@@ -27,11 +27,11 @@ const Line = ({ frame, inner }: { frame: Frame; inner?: boolean }) => (
   </svg>
 )
 
-export function PassportStamp({ stamp, index }: { stamp: Stamp; index: number }) {
+export function PassportStamp({ stamp, index, fresh }: { stamp: Stamp; index: number; /** It comes down as it is given. */ fresh?: boolean }) {
   const mark = markOf(stamp)
   const frame = FRAMES[mark] === 'oval' && stamp.name.length > 24 ? 'cut' : FRAMES[mark] // a long name does not fit in the foot of an oval
   return (
-    <li className={styles.stamp} data-frame={frame} data-ink={index % 3} style={{ '--wide': `${WIDE[frame]}%` } as CSSProperties}>
+    <li className={styles.stamp} data-stamped={fresh || undefined} data-frame={frame} data-ink={index % 3} style={{ '--wide': `${WIDE[frame]}%` } as CSSProperties}>
       <Line frame={frame} inner />
       <Mark name={mark} />
       <span className={styles.name}>{stamp.name}</span>

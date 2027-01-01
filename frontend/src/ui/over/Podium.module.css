@@ -167,9 +167,3 @@
     -webkit-line-clamp: 1;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .rising {
-    animation: none;
-  }
-}

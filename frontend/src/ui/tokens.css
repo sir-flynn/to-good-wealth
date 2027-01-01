@@ -30,17 +30,6 @@
   --albert: 'Albert Sans Variable', system-ui, sans-serif;
 
   --ease-table: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --time-dealt: 320ms;
-  --time-slide: 220ms; /* things that are not needed for a card */
-  --time-turn: 240ms; /* a card's lower half, and the turn from one place card to the next */
-  --time-answer: 160ms;
-  --time-gone: 280ms;
-  --time-slip: 260ms;
-  --time-filed: 200ms;
-  --time-open: 300ms;
-  --time-close: 220ms;
-  --time-stamp: 180ms;
-  --time-fade: 120ms; /* in place of any of these, with less motion */
 
   --roofline: 10px;
   --safe-top: env(safe-area-inset-top, 0px);
@@ -220,4 +209,21 @@ label {
   background: transparent;
   color: var(--quiet);
   cursor: not-allowed;
+}
+
+/* With less motion, by the system or by the settings, nothing of the page moves. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+:root[data-calm] *,
+:root[data-calm] *::before,
+:root[data-calm] *::after {
+  animation: none !important;
+  transition: none !important;
 }

@@ -1,5 +1,6 @@
 import { dreamHere } from '../../net/dreamHere'
 import type { Card, GameState } from '../../net/protocol'
+import { AFTER_ANOTHER } from '../../ui/table/times'
 import { find, nearness, type Change, type Cue } from './cue'
 
 const HOUSEHOLD = /boiler|washing machine|energy|leak/i
@@ -7,12 +8,13 @@ const MOTORING = /tyre|\bMOT\b|parking|\bcar\b/i
 const SMALLEST_BIG_DEAL = 7000 // small deals ask for less than this down, big ones for more
 
 /** A new card, and what it announces. */
-export function cardCues({ before, after, myId }: Change, at: number): Cue[] {
+export function cardCues({ before, after, myId, calm }: Change, at: number): Cue[] {
   const { card } = after
   if (!card) return before.card ? [{ id: 'card-out', at, gain: 0.6 }] : []
   if (card.id === before.card?.id) return []
   const near = nearness(after.turnId, myId)
-  const cues: Cue[] = [{ id: 'card-in', at, gain: near }]
+  const comes = at + (!calm && (before.card || before.phase === 'choose') ? AFTER_ANOTHER : 0) // as it is seen to
+  const cues: Cue[] = [{ id: 'card-in', at: comes, gain: near }]
   if (before.phase === 'choose') cues.push({ id: (card.cost ?? 0) >= SMALLEST_BIG_DEAL ? 'choose-big' : 'choose-small', at, gain: near })
   if (card.place) cues.push({ id: 'globe-spin', at: at + 150, gain: 0.5 * near }, { id: 'globe-pin', at: at + 1500, gain: 0.5 * near })
   const announcement = announce(card, after)

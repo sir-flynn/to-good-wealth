@@ -31,10 +31,10 @@ export function paySlip(me: Player, stays: number): { into: SheetLine[]; out: Sh
   return { into, out }
 }
 
-const Side = ({ title, lines }: { title: string; lines: SheetLine[] }) => (
+const Side = ({ title, lines, pays }: { title: string; lines: SheetLine[]; pays?: boolean }) => (
   <dl className={styles.side}>
     <div className={styles.whole}><dt>{title}</dt><dd>{money(total(lines))}</dd></div>
-    {lines.map(({ id, label, value }) => <div key={id}><dt>{label}</dt><dd>{money(value)}</dd></div>)}
+    {lines.map(({ id, label, value }) => <div key={id} data-pays={pays || undefined}><dt>{label}</dt><dd>{money(value)}</dd></div>)}
   </dl>
 )
 
@@ -50,7 +50,7 @@ export function Payday({ card, state, me, act, busy }: FormProps) {
         <>
           <HardshipNote state={state} myId={me.id} />
           <div className={styles.sides}>
-            <Side title="Comes in" lines={into} />
+            <Side pays title="Comes in" lines={into} />
             {out.length > 0 && <Side title="Goes out" lines={out} />}
           </div>
         </>

@@ -80,9 +80,3 @@
   grid-row: 1;
   text-align: right;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .bar i {
-    transition: none;
-  }
-}

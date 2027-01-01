@@ -9,7 +9,6 @@
 .course > i {
   height: 100%;
   background: var(--own);
-  transition: width 0.6s ease-out;
 }
 
 /* What can be lost again is striped, so that it is told apart without a second colour. */
@@ -30,13 +29,6 @@
   width: 2px;
   translate: -2px;
   background: var(--lamplight);
-  transition: left 0.6s ease-out;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .course > i {
-    transition: none;
-  }
 }
 
 /* On paper, where a pale colour needs something dark round it. */

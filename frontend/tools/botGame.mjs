@@ -154,6 +154,7 @@ async function checkSheets(person, picture) {
     }
     const sheet = page.getByRole('dialog')
     await sheet.waitFor()
+    await until(() => sheet.evaluate((one) => one.getAnimations().length === 0), `${what} to have opened`) // it grows out of its thing first
     await picture(`sheet ${what}`)
     const box = await sheet.boundingBox()
     assert(box.x >= -1 && box.y >= -1 && box.x + box.width <= width + 1 && box.y + box.height <= height + 1, `${what} does not fit: ${JSON.stringify(box)}`)

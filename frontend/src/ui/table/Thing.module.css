@@ -6,6 +6,7 @@
 
 .thing {
   position: relative;
+  isolation: isolate; /* a slip that goes sinks behind the face */
   display: flex;
   flex: 1;
   flex-direction: column;

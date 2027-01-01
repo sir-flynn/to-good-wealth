@@ -1,8 +1,9 @@
-import { type ComponentProps, type CSSProperties, type ReactNode, Suspense, useId, useMemo } from 'react'
+import { type ComponentProps, type CSSProperties, type ReactNode, type Ref, Suspense, useId, useLayoutEffect, useMemo, useRef } from 'react'
 import { PartBoundary } from '../../PartBoundary'
 import { IconButton } from '../common/IconButton'
 import { LOST } from '../common/Notices'
 import { useDialog } from '../common/useDialog'
+import { motion } from '../table/motion'
 import { PaperCard, type PaperForm } from '../table/PaperCard'
 import { type Box, placesFor } from '../table/places'
 import { overWindow, PlacesContext } from '../table/usePlaces'
@@ -21,11 +22,15 @@ export function Dealt(props: DealtCard & { onClose: () => void }) {
 }
 
 /** One that came by itself. It lies there as any card does: all that is round it stays in reach, and it takes the keyboard from nobody, so it is no dialog, to whoever hears it or to what asks whether a sheet is open. */
-export const Lying = (props: DealtCard & { onClose: () => void }) => <Card {...props} close={props.onClose} />
+export function Lying(props: DealtCard & { onClose: () => void }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => motion.opens?.(ref.current!), [])
+  return <Card {...props} group={ref} close={props.onClose} />
+}
 
-interface CardProps extends DealtCard { /** For one that was asked for. */ dialog?: ComponentProps<'dialog'>; close: () => void; lost?: boolean }
+interface CardProps extends DealtCard { /** For one that was asked for. */ dialog?: ComponentProps<'dialog'>; group?: Ref<HTMLDivElement>; close: () => void; lost?: boolean }
 
-function Card({ title, form = 'offer', emblem, words, figures, answers, dialog, close, lost }: CardProps) {
+function Card({ title, form = 'offer', emblem, words, figures, answers, dialog, group, close, lost }: CardProps) {
   const { width, height } = useWindow()
   const id = useId()
   const places = useMemo(() => placesFor(width, height, { dealt: true, story: true }), [width, height])
@@ -35,7 +40,7 @@ function Card({ title, form = 'offer', emblem, words, figures, answers, dialog, 
   const Lies = dialog ? 'dialog' : 'div'
   return (
     <PlacesContext value={{ width, height, places }}>
-      <Lies {...(dialog ?? { role: 'group' }) as object} className={styles.dealt} data-form={size} data-lying={dialog ? undefined : ''} data-on="dusk" style={{ ...overWindow(box, { width, height }), top: 'auto', '--high': `${box[3] - box[1]}px` } as CSSProperties} aria-labelledby={id}>
+      <Lies {...(dialog ?? { role: 'group', ref: group }) as object} className={styles.dealt} data-form={size} data-lying={dialog ? undefined : ''} data-on="dusk" style={{ ...overWindow(box, { width, height }), top: 'auto', '--high': `${box[3] - box[1]}px` } as CSSProperties} aria-labelledby={id}>
         {lost && <p role="alert" className={styles.lost}>{LOST}</p>}
         <div className={styles.card}>
           <PaperCard form={form} title={title} titleId={id} emblem={size !== 'side' && emblem} words={<PartBoundary problem="This card did not load. Reload to see it. Your place is safe."><Suspense fallback={<p role="status">The rest of it is on its way.</p>}>{words}</Suspense></PartBoundary>} figures={figures} answers={answers} />

@@ -24,3 +24,7 @@
     display: none;
   }
 }
+
+:global([data-calm]) .confetti {
+  display: none;
+}

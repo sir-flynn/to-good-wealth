@@ -6,7 +6,7 @@ import { usePlaces } from './usePlaces'
 export function Slip({ slip, more }: { slip: News; more?: string | null }) {
   const { form } = usePlaces().places
   return (
-    <span className={styles.slip} data-on="paper" aria-hidden="true">
+    <span data-slip className={styles.slip} data-on="paper" aria-hidden="true">
       {slip.mark && <i className={styles.mark} />}
       <span className={styles.told}>
         <span className={`${styles.words} ${more ? styles.one : ''}`}>{form === 'laptop' ? slip.laptop : slip.phone}</span>

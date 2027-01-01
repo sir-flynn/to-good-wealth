@@ -1,7 +1,8 @@
 // Draws every moment on the table at every size, with made-up states and no server, board or graphics card, and measures it: npm run table [words in a name]
 // It fails when something is cut, outside, under something else, too small or too pale, when an answer has to be scrolled to, or when a thing stands
 // more than 2px from where it is drawn: tools/table/drawn.mjs. TABLE_PICTURES is a folder for pictures of it all, TABLE_SIZES some of the sizes, such
-// as 390x664,1366x768, and -- --keys goes through each moment with the keyboard and writes the order beside the pictures.
+// as 390x664,1366x768, and -- --keys goes through each moment with the keyboard and writes the order beside the pictures. What moves is looked at
+// after all that, and by itself with -- --motion: tools/table/motions.mjs.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
@@ -10,6 +11,7 @@ import { frontend, workFolder } from './serve.mjs'
 import { drawnIn } from './table/drawn.mjs'
 import { goThrough } from './table/keys.mjs'
 import { boxes, wrongs } from './table/measure.mjs'
+import { lookAtMotions } from './table/motions.mjs'
 import { faults, MARK, THUMB } from './touch.mjs'
 import { world } from './world/plugin.mjs'
 
@@ -22,7 +24,8 @@ const SLACK = 2
 
 const args = process.argv.slice(2)
 const keys = args.includes('--keys')
-const wanted = args.filter((arg) => arg !== '--keys').join(' ').toLowerCase()
+const motion = args.includes('--motion')
+const wanted = args.filter((arg) => !arg.startsWith('--')).join(' ').toLowerCase()
 const sizes = process.env.TABLE_SIZES?.split(',') ?? SIZES
 const pictures = process.env.TABLE_PICTURES ?? (process.env.SMOKE_PICTURES && join(process.env.SMOKE_PICTURES, 'table'))
 if (pictures) mkdirSync(pictures, { recursive: true })
@@ -86,9 +89,11 @@ try {
   server = await preview({ root, configFile: false, publicDir: false, build: { outDir }, preview: { host: '127.0.0.1', port: 0 } })
   browser = await chromium.launch()
   const counts = []
-  await Promise.all(Array.from({ length: ABREAST }, async () => { while (left.length) counts.push(await look(...left.shift())) }))
+  if (!motion) await Promise.all(Array.from({ length: ABREAST }, async () => { while (left.length) counts.push(await look(...left.shift())) }))
   const drawn = counts.reduce((sum, count) => sum + count, 0)
-  if (!drawn) throw new Error(`No moment has “${wanted}” in its name`)
+  if (!drawn && !motion) throw new Error(`No moment has “${wanted}” in its name`)
+  const moves = motion || (!wanted && !process.env.TABLE_SIZES) ? await lookAtMotions(browser, server.resolvedUrls.local[0], { wanted, pictures }) : []
+  wrong.push(...moves.map((words) => ({ first: true, words })))
   for (const { words } of wrong.sort((a, b) => b.first - a.first || a.words.localeCompare(b.words))) console.error(words)
   console.log(wrong.length ? `${wrong.length} faults in ${drawn} pictures, ${wrong.filter(({ first }) => first).length} of them at the sizes that come first` : `All ${drawn} pictures are as they should be`)
   if (wrong.length) process.exitCode = 1
