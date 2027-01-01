@@ -558,16 +558,17 @@ Quorrow, are invented, and which is which is drawn each time. There are three st
 
 | | A row in | Rows met by each player | What signing comes to, in best paydays | Length of the game |
 |---|---|---|---|---|
-| Short, with 2, 4 and 6 players | 83, 91, 95% of games | 0.56, 0.38, 0.31 | +18, +8, +1% | -0.3, +0.5, -1.1% |
-| Normal, with 2, 3, 4 and 6 | 96, 98, 99, 99% | 1.07, 0.90, 0.84, 0.75 | -3, -7, -12, -15% | 0, +0.5, +0.6, -0.1% |
-| Long, with 2, 4 and 6 | 99, 100, 100% | 1.63, 1.35, 1.26 | -12, -16, -14% | -0.2, +0.5, -0.3% |
+| Short, with 2, 4 and 6 players | 88, 95, 96% of games | 0.52, 0.30, 0.23 | +22, +7, +6% | 0, 0, -0.2% |
+| Normal, with 2, 3, 4 and 6 | 98, 99, 100, 100% | 1.04, 0.81, 0.68, 0.58 | +20, +17, +17, +14% | -0.3, -0.2, 0, -0.4% |
+| Long, with 2, 4 and 6 | 100, 100, 100% | 1.63, 1.17, 1.04 | +12, +12, +15% | -0.3, +0.1, -0.1% |
 
-- So in a normal or a long game signing costs a bot a little in the end. Somebody who reads the words right three times in four comes out about even with two players, and 7 to 9% of a best payday down with more.
+- That is for bots, which sign what the figures on the card are in favour of, nine times in ten, and read two notices in three rightly. Where everybody signs everything, with four players, the contracts that the card speaks for bring in 10 to 18% of a best payday, and the others, about three in ten, cost 24 to 30%. So neither always nor never is best. `TestAContractIsWorthAThought` holds them to it.
+- Before this it paid 7% each payday, and 35% on signing in a short game. That was right until quarters and landmarks brought points faster and the flags moved further off: a contract then paid for fewer paydays, and the papers came before the last lap more often. Look at it again whenever the points or the flags change.
 
 - The last lap cuts short at most 4 rows in 100. Every game ended.
-- About a fifth of the contracts in a normal game are never tested, because the last lap comes first, and then what they paid is kept.
-- In 2,400 normal games with two players, always signing wins as often as never signing, to within 1 game in 100. Reading the words right three times in four saves 13% of a best payday a row against always taking the sure answer, and always saying nothing costs the most of all.
-- The microphone comes in 3 to 5% of normal games, in under 1% of short ones and in 10 to 15% of long ones.
+- About one in seven of the contracts in a normal game is never tested, because the last lap comes first, and then what it paid is kept. That happens most to whoever leaves The Grind late, so a pilot gains more from a contract than a barista does.
+- In 2,400 normal games, one player who always signs and reads the words right three times in four gains 15% of a best payday a contract with two players and 7% with four. They win as often as somebody who never signs, to within 2 games in 100. Reading that well saves 11 to 13% a row against always taking the sure answer, and always saying nothing costs the most of all.
+- The microphone comes in 3 to 4% of normal games, in under 1% of short ones and in 9 to 15% of long ones.
 - `go test -tags balance ./internal/game -run 'TestHowOftenOther|TestWaysOfAnswering' -v` measures it, with the same settings as the race.
 
 ## The four quarters
