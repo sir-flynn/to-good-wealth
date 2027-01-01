@@ -115,7 +115,7 @@ it('warns that a sale would lose a quarter, and only then', () => {
 
 it('shows in the race who runs what, and what is in hand apart from every total', () => {
   const sheet = words(<RaceDialog state={table()} me={me} onClose={() => {}} />)
-  for (const part of ['The four quarters', 'Each is worth 10 points at the end, and nothing before that.', 'The Harbour Bea runs it, £120,000 a payday. You: £90,000.', 'The Market You run it, £80,000 a payday. Nobody else has anything there that pays.', 'The Gardens Nobody runs it: Bea and you are level on £50,000.', 'The Old Town Nobody runs it. You have nothing there that pays.', '40 Freedom 40 In hand 10']) expect(sheet).toContain(part)
+  for (const part of ['The four quarters', 'Each is worth 10 points at the end, and nothing before that.', 'The Harbour Bea runs it, £120,000 a payday. You: £90,000.', 'The Market You run it, £80,000 a payday. Nobody else has anything there that pays.', 'The Gardens Nobody runs it: Bea and you are level on £50,000.', 'The Old Town Nobody runs it. You have nothing there that pays.', '40 Freedom 40. In hand 10']) expect(sheet).toContain(part)
   const line = words(<RaceLine state={table({ phase: 'roll' })} me={me} open={() => {}} />)
   expect(line).toContain('40 +10 in hand')
   expect(words(<RaceDialog state={table({ quarters: undefined, scores: [score('me', 'Marlowe')] })} me={me} onClose={() => {}} />)).not.toMatch(/quarter|hand/)

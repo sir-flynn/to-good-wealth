@@ -26,7 +26,7 @@ export const OWNERS = {
 
   D: ['src/ui/table/sheets/investor.tsx', 'src/ui/investor/**', 'src/ui/common/QuantityStepper.*'],
 
-  E: ['src/ui/table/sheets/{race,table,reputation,plate,counting,court,landmarks,letters}.tsx', 'src/ui/players/**', 'src/ui/race/**', 'src/ui/quarters/{QuarterList,QuartersSection}.*', 'src/ui/quarters/quarters.test.tsx', 'src/ui/landmarks/**', 'src/ui/fame/{Reputation*,YourName,FameProgress,Struck}.*', 'src/ui/fame/ReputationDetail.module.css', 'src/ui/relying/{CountingOnYou,NextInLine,WhoCounts,Size}.*', 'src/ui/court/CourtRecord.tsx', 'src/ui/gifts/{SendGift,gifts}.*', 'src/ui/gifts/gifts.test.tsx', 'src/ui/honours/{HonourRule,HonourMark}.*', 'src/ui/honours/honours.test.tsx', 'src/ui/letter/{LettersPanel,LetterList}.*'],
+  E: ['src/ui/table/sheets/{race,table,reputation,plate,counting,court,landmarks,letters}.tsx', 'src/ui/players/**', 'src/ui/race/**', 'src/ui/quarters/{QuarterList,QuartersSection}.*', 'src/ui/quarters/quarters.test.tsx', 'src/ui/landmarks/**', 'src/ui/fame/{Reputation*,YourName,FameProgress,Struck}.*', 'src/ui/relying/{CountingOnYou,NextInLine,WhoCounts,Size}.*', 'src/ui/court/CourtRecord.tsx', 'src/ui/court/inCourt.ts', 'src/ui/gifts/{SendGift,gifts}.*', 'src/ui/gifts/gifts.test.tsx', 'src/ui/honours/{HonourRule,HonourMark}.*', 'src/ui/honours/honours.test.tsx', 'src/ui/letter/{LettersPanel,LetterList}.*'],
 
   F: ['src/ui/table/sheets/help.tsx', 'src/scene/camera/insets/before.ts', 'src/lobby/**', 'src/choosing/**', 'src/settings/**', 'src/ui/help/**', 'src/App.*', 'src/Backdrop.tsx', 'src/PartBoundary.*', 'src/privacy/**'],
 

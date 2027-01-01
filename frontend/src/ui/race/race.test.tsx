@@ -21,7 +21,9 @@ const panel = (me: Player, patch: Partial<GameState>) => words(<ActionPanel stat
 it('has a sheet with where all the points came from, and what the next ones need', () => {
   const me = player()
   const sheet = words(<RaceDialog state={table(me)} me={me} onClose={() => {}} />)
-  for (const part of ['The race', 'The first to 75 calls the last lap', '1st Bea 15 Freedom 10 Business and property 5', '2nd Marlowe (you) 0 No points yet.', 'Striped points can still be lost.', 'Where your next points are 10 Leave The Grind.']) expect(sheet).toContain(part)
+  for (const part of ['The race', 'The first to 75 calls the last lap', 'Bea 1st 15 Freedom 10, Business and property 5.', 'Marlowe (you) 2nd 0 What you own covers 0% of what you spend.', 'Striped points can still be lost.', 'Where your next points are 10 Leave The Grind.']) expect(sheet).toContain(part)
+  const out = player({ ring: 'outer' })
+  expect(words(<RaceDialog state={table(out)} me={out} onClose={() => {}} />)).toContain('Marlowe (you) 2nd 0 No points yet.')
 })
 
 it('lists only for its owner what may come out, without a figure', () => {

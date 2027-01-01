@@ -20,7 +20,7 @@
 
 /* A piece may be as dark as the sheet, so each keeps an edge. */
 .parts li > i {
-  border: 1px solid var(--mauve);
+  border: 1px solid var(--faint);
 }
 
 .parts .free > i {
