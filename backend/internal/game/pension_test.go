@@ -16,7 +16,7 @@ func TestChoosingAPension(t *testing.T) {
 
 	p.Living = 2_300 // leaves 200 a month, which covers 5% but not 10%
 	p.refresh()
-	refused(t, g.Apply(p.ID, Action{Type: "pension", Amount: 8}))
+	refused(t, g.Apply(p.ID, Action{Type: "pension", Amount: pensionMaxRate}))
 	do(t, g, p, Action{Type: "pension", Amount: 5})
 	g.state.Phase = phaseChoose
 	refused(t, g.Apply(p.ID, Action{Type: "pension", Amount: 0}))
@@ -28,7 +28,7 @@ func TestChoosingAPension(t *testing.T) {
 func TestPaydayFillsThePot(t *testing.T) {
 	g := table(t, 2)
 	p := current(g)
-	do(t, g, p, Action{Type: "pension", Amount: 8})
+	do(t, g, p, Action{Type: "pension", Amount: pensionMaxRate})
 	g.innerPayday(p)
 	equal(t, "cash", p.Cash, 5_760)
 	equal(t, "own", p.Pension.Own, 240)
@@ -97,7 +97,7 @@ func TestRedundancyAndFreshStartLeaveThePotAlone(t *testing.T) {
 func TestAPensionDoesNotHoldAnyoneInTheGrind(t *testing.T) {
 	g := table(t, 2)
 	p := current(g)
-	do(t, g, p, Action{Type: "pension", Amount: 8})
+	do(t, g, p, Action{Type: "pension", Amount: pensionMaxRate})
 	g.innerPayday(p)
 	cash, pot := p.Cash, p.Pension.Pot
 	p.Holdings = []Holding{{ID: "h", Kind: kindProperty, Cashflow: 2_001, Qty: 1}}
