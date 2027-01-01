@@ -24,3 +24,6 @@ The way home from a place may not pass through or close before what the place ha
 
 ## Later
 - `lake-cabin-2` 868c252a. Its `still.ts` mirrors the place by changing `userData.finish` and hanging on `onBeforeRender`: leave it so, but see that leaving the place and a lost graphics context let go of all that it holds.
+- `finca-cortesin-2` 644449f6.
+
+That is all: with these two every place is in. The count in `places.test` or wherever it is held has to say so, and no dream may still have a made place in place of a built one.
