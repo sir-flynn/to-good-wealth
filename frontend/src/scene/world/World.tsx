@@ -38,6 +38,8 @@ const SMALLER_MS = 60
 /** A place that could not be made for a journey that nobody asked for is tried again after these, and then left alone until somebody asks for it. */
 const AGAIN_MS = [30_000, 120_000]
 const IN_PICTURE = 0.8
+/** Radians a second, from the globe. A camera that is slower has come to rest: in the lobby it always drifts a little to and fro, and nobody waits for that to end. */
+const RESTS = 0.015
 const CENTRE = new Vector3(GLOBE.position[0], GLOBE.centre, GLOBE.position[2])
 const seen = new Vector3()
 
@@ -247,7 +249,7 @@ export function World({ screen }: { screen: Screen }) {
 
   /** Takes the globe and the camera, once the globe is in the picture and the board's own camera has come to rest. */
   const takeHold = (now: Trip, delta: number) => {
-    const { visible, still } = watchCamera(camera)
+    const { visible, still } = watchCamera(camera, delta)
     if (now.finding === 0 && !visible) recentre()
     now.finding += delta || 0.001
     if (!(visible && still && now.finding > delta) && now.finding < FINDS_S) return
@@ -314,10 +316,10 @@ export function World({ screen }: { screen: Screen }) {
 
 const before = new Vector3()
 /** Whether the globe is well within the picture, and whether the camera has all but stopped since it was last asked. */
-function watchCamera(camera: PerspectiveCamera) {
+function watchCamera(camera: PerspectiveCamera, delta: number) {
   camera.updateMatrixWorld()
   seen.copy(CENTRE).project(camera)
   const moved = before.distanceTo(camera.position)
   before.copy(camera.position)
-  return { visible: seen.z < 1 && Math.abs(seen.x) < IN_PICTURE && Math.abs(seen.y) < IN_PICTURE, still: moved < 0.004 }
+  return { visible: seen.z < 1 && Math.abs(seen.x) < IN_PICTURE && Math.abs(seen.y) < IN_PICTURE, still: moved < RESTS * delta * camera.position.distanceTo(CENTRE) }
 }

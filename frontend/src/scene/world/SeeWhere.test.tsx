@@ -14,12 +14,12 @@ const shown = (placeId: string, away: Partial<typeof start>) => {
   Object.assign(start, away)
   return renderToStaticMarkup(<SeeWhere placeId={placeId} />)
 }
-afterEach(() => { Object.assign(start, { destinations: [], place: null, getting: null, needed: null }) })
+afterEach(() => { Object.assign(start, { destinations: [], place: null, getting: null, ready: null, needed: null }) })
 
 it('is offered only for a place that is there', () => {
   expect(shown('barn', { destinations: [] })).toBe('')
   expect(shown('mill', { destinations: [barn] })).toBe('')
-  expect(shown('barn', { destinations: [barn] })).toContain('See where it is')
+  expect(shown('barn', { destinations: [barn] })).toMatch(/Fly there.*See the real place/)
 })
 
 it('is not offered to somebody who is away already', () => {
@@ -40,8 +40,10 @@ it('has the place made ready, and leaves the camera at the board until it is', (
   useAway.setState({ destinations: [] })
 })
 
-it('is not offered while the table waits on them, wherever it stands', () => {
-  expect(shown('barn', { destinations: [barn], needed: 'table' })).toBe('')
+it.each([['table', 'the table needs you'], ['cut off', 'no connection']] as const)('cannot be pressed while they are wanted, and says why: %s', (needed, why) => {
+  const page = shown('barn', { destinations: [barn], needed })
+  expect(page).toContain('aria-disabled="true"')
+  expect(page).toContain(why)
 })
 
 it('leaves nothing waiting that would take the camera later, once they have answered', () => {
@@ -64,6 +66,22 @@ it('leaves nothing waiting that would take the camera later, once they have answ
   vi.unstubAllGlobals()
 })
 
-it('is not offered again while that very place is being made ready', () => {
-  expect(shown('barn', { destinations: [barn], getting: barn })).toBe('')
+it('says how far the place it was pressed for has got, in the same spot, and nothing of any other', () => {
+  const mill = { ...barn, id: 'mill' }
+  const says = (away: Partial<typeof start>) => shown('barn', { destinations: [barn, mill], ready: null, ...away })
+  expect(says({ getting: barn })).toMatch(/data-state="making".*Getting it ready/)
+  expect(says({ getting: barn, ready: 'barn' })).toMatch(/data-state="ready".*Ready to fly/)
+  expect(says({ getting: mill, ready: 'mill' })).toMatch(/data-state="open".*Fly there/)
+})
+
+it('is taken back by a second press', () => {
+  useAway.setState({ destinations: [barn], getting: null })
+  const seen = mount(SeeWhere)
+  const press = () => (seen.render({ placeId: 'barn' }) as ReactElement<{ onClick(): void }>).props.onClick()
+  press()
+  expect(useAway.getState().getting).toBe(barn)
+  press()
+  expect(useAway.getState().getting).toBeNull()
+  seen.unmount()
+  useAway.setState({ destinations: [] })
 })

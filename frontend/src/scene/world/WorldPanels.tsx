@@ -16,6 +16,7 @@ import { useGuide } from '../town/guide'
 import type { Way } from './allowed'
 import { type Away, choose, stayHere, useAway, wishFor } from './away'
 import { Credits as PlaceCredits } from './Credits'
+import { Fly } from './Fly'
 import { useFocusBack, WAY_IN } from './focus'
 import { inOrder } from './order'
 import { SeeWhere } from './SeeWhere'
@@ -98,7 +99,7 @@ export function Panels({ destinations, globe, choosing, getting, ready, place, s
       {problem && !choosing && <Notice {...notice} action={<Button onClick={() => choose(false)}>Close</Button>}>{problem}</Notice>}
       {offered && at !== null && (
         <div className={styles.offer} data-on="paper" data-over={!playing || undefined} style={at}>
-          {looksAt ? <SeeWhere placeId={looksAt} /> : offer && <Button {...{ [WAY_IN]: 'offer' }} onClick={() => show(way, offer.id)}>{invited(offer)}</Button>}
+          {looksAt ? <SeeWhere placeId={looksAt} /> : offer && <Fly {...{ [WAY_IN]: 'offer' }} does={way === 'still' ? 'See a picture' : undefined} words={invited(offer)} onClick={() => show(way, offer.id)} />}
         </div>
       )}
       {way === 'still' && <p role="status" className={text.hidden}>{still && `Here is a picture of ${still.name}.`}</p>}

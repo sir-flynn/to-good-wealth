@@ -31,6 +31,8 @@ interface Away {
 const [HALF_WAY, PAUSE] = [0.42, 2.6]
 /** How quickly the camera makes room for something higher than what was there. */
 const RISES = 4
+/** A place for the board's camera this far from the one it was on its way to is another. */
+const ELSEWHERE = 1
 const [NEAREST, FURTHEST] = [0.45, 2.2]
 const [LOWEST, HIGHEST] = [-0.35, 0.8]
 
@@ -84,8 +86,17 @@ export class CameraCoach {
     if (away.stage === 'home' && away.lasts - away.at <= WAY.called) return // there as soon as it could be
     const pause = pauses && !hurry && !jump && !this.paused
     if (pause) this.paused = true
+    const from = this.pose() // before its way home is another, by which a glide stands
     away.home = loan.seat?.() ?? away.home // straight to what is wanted now, and not first to where it was
-    Object.assign(away, { stage: pause ? 'pausing' : 'home', from: this.pose(), at: 0, lasts: jump ? 0 : hurry ? WAY.called : WAY.home })
+    Object.assign(away, { stage: pause ? 'pausing' : 'home', from, at: 0, lasts: jump ? 0 : hurry ? WAY.called : WAY.home })
+  }
+
+  /** Something else was asked for on the way home, so the way leads there from here. What only makes a little more room is seen to at the board. */
+  private turnAside(away: Away) {
+    const seat = away.stage === 'home' || away.stage === 'pausing' ? loan.seat?.() : null
+    if (!seat || seat.position.distanceTo(away.home.position) < ELSEWHERE) return
+    const from = this.pose()
+    Object.assign(away, { stage: 'home', from, home: seat, at: 0, lasts: away.lasts && WAY.home })
   }
 
   /** A hand on the picture: radians round and up, and how much nearer. */
@@ -101,6 +112,7 @@ export class CameraCoach {
   step(delta: number, still: boolean) {
     const { away, camera } = this
     if (!away) return
+    this.turnAside(away)
     away.at += delta
     this.lookUp(away, still ? 1 : 1 - Math.exp(-RISES * delta))
     if (away.stage === 'there' && away.at >= away.lasts) Object.assign(away, { stage: 'staying', at: away.at - away.lasts })

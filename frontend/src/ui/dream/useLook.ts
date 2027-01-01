@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { DreamId } from '../../net/protocol'
-import { lookAt, useBoard } from '../../scene/store'
+import { callOff, lookAt, useBoard } from '../../scene/store'
 
 /** A button that leads to a dream on the board and back: what it says, and what a press does. `onGone` is for when the camera has set off, which may be a while after the press. */
 export function useLook(dreamId: DreamId, words: string, onGone?: () => void) {
@@ -14,6 +14,7 @@ export function useLook(dreamId: DreamId, words: string, onGone?: () => void) {
     waits.current = false
     if (looking) gone.current?.() // and not if they have thought better of it
   }, [coming, looking])
+  useEffect(() => () => { if (waits.current) callOff() }, []) // nobody who has put the sheet away is taken there later
   return {
     coming,
     words: coming ? 'The model is coming' : looking ? 'Back to the board' : words,

@@ -172,13 +172,13 @@ it('tells a player when a place could not be reached', () => {
 it('shows one button at a time in the one spot, which names no dream', () => {
   const board = useBoard.getInitialState()
   const offer = { id: GLENEAGLES.id, name: GLENEAGLES.name, dream: true, again: false }
-  const buttons = (state: Parameters<typeof render>[0]) => render({ destinations: [GLENEAGLES], ...state }).match(/See [^<]+(?=<\/button>)/g)
+  const buttons = (state: Parameters<typeof render>[0]) => render({ destinations: [GLENEAGLES], ...state }).match(/See [^<]+(?=<\/span>)/g)
   expect(buttons({ offer })).toEqual(['See your dream'])
   expect(buttons({ offer: { ...offer, dream: false } })?.join()).toMatch(/^See where .*Gleneagles.* is$/)
   Object.assign(board, { viewing: { dreamId: GLENEAGLES.id, plot: 0 } })
   Object.assign(away, { destinations: [GLENEAGLES] })
   try {
-    expect(buttons({ offer })).toEqual(['See where it is'])
+    expect(buttons({ offer })).toEqual(['See the real place'])
     expect(buttons({ offer: { ...offer, again: true }, playing: false })).toEqual(['See your dream once more'])
     expect(buttons({ offer, problem: 'It could not be reached.' })).toBeNull()
     expect(buttons({ offer, getting: GLENEAGLES })).toBeNull()

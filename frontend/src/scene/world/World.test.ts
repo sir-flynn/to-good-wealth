@@ -125,6 +125,15 @@ it('leaves the game and its camera alone until the place is ready, and then sets
   expect(loan.lent).toBe(true)
 })
 
+it('does not wait for a camera that only drifts, as it does in the lobby', async () => {
+  askFor(GLENEAGLES)
+  await settle()
+  made[0].done()
+  await until(() => away().place !== null, 0.5)
+  const { position } = canvas.three.camera as PerspectiveCamera
+  await until(() => { if (!loan.lent) position.x += 0.25 * STEP; return loan.lent }, 0.5)
+})
+
 it('waits with setting off until nothing is open and the table does not need them', async () => {
   open = true
   heed('table')

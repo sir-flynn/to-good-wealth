@@ -26,7 +26,7 @@ export function ChosenDream({ dream, others, onSurprise }: Props) {
       <div className={styles.ways}>
         <Button onClick={onSurprise}>Pick one for me</Button>
         <Button id={LOOK_CLOSELY} aria-busy={coming || undefined} onClick={() => lookClosely(dream.id)}>{coming ? 'The model is coming' : 'Look closely'}</Button>
-        <SeeWhere placeId={dream.id} words="See the real place" />
+        <SeeWhere placeId={dream.id} />
       </div>
       <p role="status" className={text.hidden}>{coming && `The model of ${dream.name} is coming. You are taken to it once it is there.`}</p>
       <div className={styles.about} aria-live="polite">

@@ -149,10 +149,6 @@ button.slowly {
   bottom: auto;
 }
 
-.offer button {
-  background: var(--ground);
-}
-
 .notice {
   z-index: 1;
   align-items: center;

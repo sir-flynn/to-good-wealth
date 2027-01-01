@@ -1,0 +1,132 @@
+/* An air ticket: torn from its book at both ends, with the globe of the board on its stamp. It brings its own colours, so it is the same on a card, on a
+   strip and over the board, and it is never the one lamplight button of any of them. */
+button.fly {
+  --ticket: var(--slip);
+  --edge: var(--plum);
+
+  position: relative;
+  isolation: isolate;
+  justify-content: flex-start;
+  gap: 11px;
+  min-height: 50px;
+  padding: 4px 16px 4px 11px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+}
+
+/* The line round it follows the holes along which it was torn. */
+.ticket {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  filter: drop-shadow(1px 0 var(--edge)) drop-shadow(-1px 0 var(--edge)) drop-shadow(0 1px var(--edge)) drop-shadow(0 -1px var(--edge));
+}
+
+.ticket::before {
+  position: absolute;
+  inset: 1px;
+  background: var(--ticket);
+  content: '';
+  mask:
+    radial-gradient(circle 3.5px at 0 50%, transparent 96%, #000) 0 0 / 50.5% 12px no-repeat round,
+    radial-gradient(circle 3.5px at 100% 50%, transparent 96%, #000) 100% 0 / 50.5% 12px no-repeat round;
+}
+
+.stamp {
+  flex: none;
+  fill: none;
+  stroke-width: 2;
+}
+
+.words {
+  display: grid;
+  min-width: 0;
+  font-weight: 500;
+  line-height: 17px;
+}
+
+.words strong {
+  font: 400 15px/19px var(--krona);
+}
+
+.words span {
+  color: var(--ink-quiet);
+  font-size: 14px;
+}
+
+/* The way there, as long as there is room for it. */
+.way {
+  display: flex;
+  flex: 1 1 0;
+  gap: 8px;
+  align-items: center;
+  max-width: 220px;
+  margin-left: auto;
+  overflow: hidden;
+  color: var(--plum);
+  container-type: inline-size;
+}
+
+.way::before {
+  flex: 1;
+  height: 2px;
+  background: repeating-linear-gradient(to left, var(--plum) 0 5px, transparent 5px 10px);
+  content: '';
+}
+
+.way svg {
+  rotate: 90deg;
+}
+
+/* A stub of it says nothing. */
+@container (max-width: 71px) {
+  .way::before,
+  .way svg {
+    visibility: hidden;
+  }
+}
+
+@media (hover: hover) {
+  .fly:hover:not([aria-disabled='true']) {
+    --ticket: #fff;
+
+    background: none;
+  }
+}
+
+/* While it is made ready the globe turns, and the aeroplane stands at the beginning of its way. */
+.fly[data-state='making'] .land {
+  animation: turn 2.4s steps(12) infinite;
+}
+
+@keyframes turn {
+  to { translate: 24px; }
+}
+
+.fly[data-state='making'] .way svg {
+  order: -1;
+}
+
+/* There, and only waiting for a quiet moment: the way is one line. */
+.fly[data-state='ready'] .way::before {
+  background: var(--plum);
+}
+
+/* Not now: a ticket with little printed on it. */
+button.fly[data-state='shut'] {
+  --edge: var(--ink-quiet);
+  --ticket: var(--paper);
+
+  border: 0;
+  color: var(--ink-quiet);
+}
+
+.fly[data-state='shut'] .stamp {
+  opacity: 0.45;
+}
+
+.fly[data-state='shut'] .way {
+  visibility: hidden;
+}

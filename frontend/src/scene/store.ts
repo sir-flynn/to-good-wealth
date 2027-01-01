@@ -62,6 +62,7 @@ export function departed(playerId: string) {
 
 /** Dice were thrown for a piece that does not travel. A dream's own card keeps the camera; anything else gives it back. */
 export function thrownInstantly(playerId: string) {
+  if (playerId === useGame.getState().myId) callOff()
   if (useGame.getState().state?.card?.kind !== 'dream' && !isKept(playerId)) leaveAll()
 }
 
@@ -109,6 +110,9 @@ const isShowable = (dreamId: DreamId) => showable.current?.(dreamId) ?? useBoard
 
 /** What becomes of a press once its dream is there. */
 let pressed: (() => void) | null = null
+/** Whoever has waited this long is doing something else by now, and would be taken away from it. They can press again. */
+const WAITS_MS = 30_000
+let patience: ReturnType<typeof setTimeout> | undefined
 
 /** One press is one movement: the camera sets off when there is something to go to, and not before. */
 function onceThere(dreamId: DreamId, go: () => void) {
@@ -116,6 +120,8 @@ function onceThere(dreamId: DreamId, go: () => void) {
     callOff()
     return go()
   }
+  clearTimeout(patience)
+  patience = setTimeout(callOff, WAITS_MS)
   pressed = go
   useBoard.setState({ coming: dreamId })
 }
@@ -129,6 +135,7 @@ export function hasCome() {
 
 /** Nobody waits for a dream any more: they have thought better of it, or asked for something else. */
 export function callOff() {
+  clearTimeout(patience)
   pressed = null
   if (useBoard.getState().coming) useBoard.setState({ coming: null })
 }
@@ -174,6 +181,7 @@ export function lookAlone(alone: boolean) {
 export function lookClosely(dreamId: DreamId) {
   if (useBoard.getState().coming === dreamId) return callOff()
   onceThere(dreamId, () => {
+    if (globalThis.document?.querySelector('dialog[open]')) return // it stands among the papers, and would be folded away with them
     view(dreamId)
     lookAlone(true)
   })

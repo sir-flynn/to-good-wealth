@@ -258,10 +258,10 @@ export function CameraRig({ screen }: { screen: Screen }) {
       }}
       onEnd={() => {
         const turned = grasped.distanceTo(camera.position) > MOVED
-        const { along, resting } = hand.current
+        const { along, resting, taken } = hand.current
         if (!turned && (along || resting)) Object.assign(hand.current, { taken: false, zoom: 1 }) // no more than a press, which does not take the view
         if (screen === 'game' && !shot && turned) useBoard.setState(s => ({ turned: s.turned + 1 })) // a tap on a space moves nothing
-        Object.assign(hand.current, { holding: false, releasedAt: performance.now() })
+        Object.assign(hand.current, { holding: false, ...(taken && { releasedAt: performance.now() }) }) // what was asked for meanwhile has the view, and waits for nothing
         if (controls.current) release(controls.current)
         director.setHand(false)
       }}
