@@ -17,6 +17,7 @@ npm run table      # draws every moment of the new interface at every size, with
 npm run table -- --motion    # only what moves on the table, a picture at a time: see src/ui/table/moving. With TABLE_PICTURES it keeps the frames
 npm run games      # plays five games in a row and fails if the page keeps a listener of each; -- --who says whose
 npm run resize     # changes the size of the board and the number of its dots on every level, and fails if anybody could see it empty
+npm run levels     # counts what is made when a game begins or the level changes, and fails if anybody has to wait for it; tools/levels.mjs says how to measure a real graphics card
 npm run build -- --manifest && npm run budget    # fails when the code that comes with the board has grown too much; see tools/budget.mjs
 npm run measure    # how quickly the board appears on this machine, and what it costs to draw; tools/measure.mjs says how to compare two builds
 npm run textures   # repaints src/scene/textures after a change to tools/textures (tools/textures/finest is for Ultra)
@@ -38,6 +39,25 @@ npm run build      # into dist/, which the Go server serves when STATIC_DIR poin
 | `src/audio`, `src/settings` | Sound, and what a player can adjust. |
 | `tools` | The smoke tests, the check of the target the world is drawn into, the limits on download size, the world's maps, the measuring of speed, and the painters behind the board's textures and the lobby's dream pictures. |
 
+## The house
+
+The house beside the board is in two parts. `src/models/house` makes the building with the board: outline, roofs, terrace, pool and planting. Everything in it and on its terraces is in
+`src/models/house/rooms`, which is made in the worker of the dreams and comes a moment later, in three makings: `plain` on Low, `soft` on Medium, `fine` above. `design/reports/house-design.md` says what each room is for.
+
+- Furniture is made in metres round its own feet (`pieces/`) with the tools of a `Setting`, and put down in a room by `ground.ts`, `upstairs.ts` and `outdoors.ts`. What goes into `close()` is fetched only when somebody comes close.
+- `bake.ts` works out the light at every point: what reaches it from the lamps of its room, from the fire and from the sky through the glass. Say where a lamp hangs with `lamp()`. Whatever is made with `box()` keeps light away; for anything else call `shade()`.
+- The day is worked out there too: what the sky sends through the glass (`glazed`, `eaves`), what the floors throw back up, and the noon sun through the skylights in the roof. `daylight.ts` says how far the day is up; from dusk on it is 0 and the pictures of the evening do not change by a dot. `sunlit.ts` is the same for the building and its pool.
+- `roomsMaterial.ts` is the material of every model with that light in it. `lampTimes.ts` says when each room is lit and when it goes dark, the same for every player.
+- `useRooms.ts` has them made and frees them. Only those of the current level are kept. Above Low the frames of the glass come with them too, and the building has none of its own.
+- `rooms.test.ts` holds the rooms to limits of their own.
+
+Look at it from every side, and into each room, by day, at dusk and late at night. The views are named in `tools/house/views.ts`:
+
+```sh
+node tools/house/shoot.mjs living kitchen --levels low,high --hours day,early,dusk,late --size 1366x768    # into .house
+node tools/house/weigh.mjs <built page> [another]    # what it costs in a real game
+```
+
 ## Dreams
 
 Each of the 31 dreams is one sculpture on its own plinth: `equestrian-estate` is `buildEquestrianEstate` in
@@ -57,7 +77,7 @@ flames are held to be the brightest thing near them, so after a change to exposu
 
 Dreams are sculpted in a worker, so the page never drops a frame for one (`src/models/dreams/load`). The last few are kept, a failed
 download is tried again until it works, with a bare plinth standing in, and a plot waits a second for a change of mind to settle. What nobody
-waits for any more is not made. Nothing
+waits for any more is not made. What takes long, as the rooms of the house do, is made in pieces that let others in (`bench.ts`). Nothing
 a dream uses may touch the page: no `document`, no `window`.
 
 Shared parts are in `src/models/kit`, in folders named after what they make. Several hold variants, because changing which one a
@@ -254,7 +274,8 @@ a field.
   follows each reflection, and light handed on between surfaces.
 - A phone, or a machine with little memory, gets a smaller Ultra (`compact.ts`). A graphics card that gives up on Ultra comes back to High.
 - **Auto** steps on measured frame time (`governor.ts`). It tries Ultra only on graphics cards known to be strong, and keeps it only while it
-  is about as smooth as High was.
+  is about as smooth as High was. What it learns about a device is kept there for a week (`learnt.ts`), so the next visit begins at the right level. Each
+  level is also tried out as soon as it is shown (`CardTime.ts`), where the browser can say how long the graphics card takes.
 - **Pace** (`src/scene/pace`) draws about 60 pictures a second while something moves or a hand is on the picture, and about 30 while only the
   water, sky and flames do, always on every nth refresh so that the steps stay even. Whatever moves says so with `useMoving`, or it is drawn
   at 30. Auto is told only of pictures drawn at full pace, so it never takes resting for slowness.
@@ -262,8 +283,16 @@ a field.
   keeps the chip it was made with, so the settings ask for a reload when the choice goes into or out of Ultra.
 - Shadows reach the board and the house. What stands further out is drawn `beyond` and follows the light over the picture of itself from above
   (`src/models/materials/shade.ts`), in as many steps as the level's `shade`.
-- New shaders must be found by `src/scene/ShaderWarmth.tsx`, or the page freezes while they are made. `dreamStandIn` stands in there for
-  the dreams, which come later. Several change parts of three.js by name:
+- **A change of level is made ready beside the picture** (`src/scene/change`). Auto or the player sets `activeQuality`, `LevelGate` fetches what the level
+  needs and sets `drawnQuality`, from which everything in the scene is made (`useQuality`), and `ShaderWarmth` has the graphics card make it all ready, a
+  little at a time (`preparation.ts`). Until it sets `shownQuality` (`useShownQuality`), the `understudy` is on the canvas: the old shapes and
+  materials, in the places of the real ones, kept on the card however soon somebody lets go of them. So use `useShownQuality` for what belongs to the
+  canvas or changes something that both levels draw with, and `whenUnseen` to let go of what the scene holds but no mesh does.
+- **Never wait for the graphics card without an end**: some say of a shader for ever that it is not ready, and a card may give up. `patience` says whether to go on
+  waiting, and `compileFor` has it within. Tell that one what is still `wanted`, or it makes what nobody will see. `npm run levels -- --stuck 30` imitates such a card.
+- Whatever joins the scene later passes the gate (`newcomers.ts`), which keeps it back until its shaders are there. What somebody else draws with a
+  renderer of their own goes through `rehearse` first. `dreamStandIn` has the shaders of the dreams made before the dreams are there.
+- **A light more or fewer makes every shader in the scene anew.** Keep a lamp that is out, as `ActiveSpace` does. Several change parts of three.js by name:
   `finestShaders.test.ts` and `contactShadow.test.ts` notice if a new release renames them, and `patchShader` fails by itself in a test.
 
 ## Seats and tabs

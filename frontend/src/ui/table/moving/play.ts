@@ -11,8 +11,8 @@ interface Options { delay?: number; /** When it has ended, or has been ended. */
 
 const running = new Map<Animation, { element: HTMLElement | SVGElement; end: () => void }>()
 
-/** With less motion, by the settings or by the system, things are faded in or simply there. */
-export const isCalm = () => useSettings.getState().reducedMotion || matchMedia('(prefers-reduced-motion: reduce)').matches
+/** With less motion things are faded in or simply there. */
+export const isCalm = () => useSettings.getState().reducedMotion
 
 export function play(element: HTMLElement | SVGElement, frames: Frame[], duration: number, { delay = 0, after }: Options = {}) {
   if (document.hidden) return after?.()

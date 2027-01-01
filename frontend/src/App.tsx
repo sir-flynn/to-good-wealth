@@ -12,7 +12,6 @@ import { Reel } from './reel/part'
 import type { Screen } from './scene/camera/insets'
 import { useAway } from './scene/world/away'
 import { useWorldly } from './scene/world/useWay'
-import { useSettings } from './settings/store'
 
 // Sound follows the pieces, so it brings three.js with it and must not hold up the first panel.
 const AudioDirector = lazy(() => import('./audio/AudioDirector').then((module) => ({ default: module.AudioDirector })))
@@ -29,8 +28,6 @@ function screenFor(phase: Phase | undefined): Screen {
 export function App() {
   const screen = useGame((game) => screenFor(game.state?.phase))
   const watching = useReelOpen((reel) => reel.open)
-  const calm = useSettings((settings) => settings.reducedMotion)
-  useEffect(() => { document.documentElement.toggleAttribute('data-calm', calm) }, [calm])
 
   useEffect(watchAddress, [])
   // The reel gives the board back as it goes, which is before this runs.

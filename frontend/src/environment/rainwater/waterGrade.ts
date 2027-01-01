@@ -27,3 +27,10 @@ export function setWaterGrade(surface: Preset['surface']) {
     else wet.delete(held)
   }
 }
+
+/** For a shader or a picture of another level than the one the page is going over to. Nothing may wait in between. Returns how to give it back. */
+export function borrowWaterGrade(surface: Preset['surface']): () => void {
+  const usual = grade
+  grade = GRADES[surface]
+  return () => { grade = usual }
+}

@@ -1,6 +1,6 @@
 import { Vector3 } from 'three'
 import type { DreamId } from '../../net/protocol'
-import { AQUALOT, DREAM_PLOTS, HOUSE_POSITION, type Plot, PLOT_SCALE, standingOn, type Vec3 } from '../layout'
+import { AQUALOT, DREAM_PLOTS, HOUSE_POSITION, HOUSE_SCALE, type Plot, PLOT_SCALE, standingOn, type Vec3 } from '../layout'
 import { AT_SEA, type Viewing } from '../seats'
 
 /** Pixels at each edge of the window that the interface covers. */
@@ -110,6 +110,17 @@ export const HOUSE_VIEW: View = {
   nearest: 8,
   points: [-1, 1].flatMap(side => [[side * 5.2, -0.4, 1.6], [side * 5.2, -0.4, -2.4], [side * 4.4, 1.6, -1]] as Vec3[]),
   sink: 0.25,
+}
+
+/** Round the house, its planting and the deck before it, in its own units: no eye goes in there. In front it ends at the pool, a few steps from the glass. */
+const KEEP_OUT = { side: 6.9, top: 3.3, back: -5.4, front: 0.1 }
+
+/** How near anybody may come to the house from a direction, however long the arrow that says it, so that they can look into its rooms and never stand in a wall. */
+export function houseReach(from: Vector3): number {
+  const [x, y, z] = HOUSE_VIEW.centre.map((at, i) => (at - HOUSE_POSITION[i]) / HOUSE_SCALE)
+  const along = (towards: number, at: number, least: number, most: number) => (towards === 0 ? Infinity : ((towards > 0 ? most : least) - at) / towards)
+  const { side, top, back, front } = KEEP_OUT
+  return Math.min(along(from.x, x, -side, side), along(from.y, y, -Infinity, top), along(from.z, z, back, front)) * HOUSE_SCALE * from.length()
 }
 
 /** Half the length and beam of Aqualot with the line of light round her, and the height of her mast, before scaling. */

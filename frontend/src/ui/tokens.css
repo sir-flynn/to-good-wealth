@@ -211,16 +211,7 @@ label {
   cursor: not-allowed;
 }
 
-/* With less motion, by the system or by the settings, nothing of the page moves. */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
-  }
-}
-
+/* With less motion nothing of the page moves. See settings/calm.ts. */
 :root[data-calm] *,
 :root[data-calm] *::before,
 :root[data-calm] *::after {

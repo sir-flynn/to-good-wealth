@@ -19,12 +19,6 @@
   to { transform: translate(24px, 640px) rotate(640deg); opacity: 0; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .confetti {
-    display: none;
-  }
-}
-
 :global([data-calm]) .confetti {
   display: none;
 }

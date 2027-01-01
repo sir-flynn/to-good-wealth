@@ -201,12 +201,6 @@ button.slowly {
   animation: appear 0.6s;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .still {
-    animation: none;
-  }
-}
-
 .postcard {
   display: flex;
   flex-direction: column;

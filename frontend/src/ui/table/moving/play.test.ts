@@ -52,11 +52,9 @@ it('begins nothing on a page in the background, and is done with it at once', ()
   expect([made.length, after.mock.calls.length]).toEqual([0, 1])
 })
 
-it('is calm by the settings or by the system, whichever asks for it', () => {
+it('is calm by the settings alone, which begin with what the system asks for', () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: true }))
   expect(isCalm()).toBe(false)
   useSettings.setState({ reducedMotion: true })
-  expect(isCalm()).toBe(true)
-  useSettings.setState({ reducedMotion: false })
-  vi.stubGlobal('matchMedia', () => ({ matches: true }))
   expect(isCalm()).toBe(true)
 })

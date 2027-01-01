@@ -188,7 +188,13 @@ describe('a block that is drawn by itself', () => {
     expect(shapes.every(({ boundingSphere }) => boundingSphere)).toBe(true) // three.js cannot work it out from the graphics card
     const left: string[][] = []
     for (const shape of shapes) shape.addEventListener('dispose', () => left.push([...Object.keys(shape.attributes), String(shape.index)]))
+    const { understudy } = await import('../../change/understudy')
+    let end = () => {}
+    understudy.now = { then: (work: () => void) => { end = work } } as never
     rising.dispose()
+    expect(shapes.every((shape) => shape.hasAttribute('position'))).toBe(true) // the last level's picture still shows it
+    understudy.now = null
+    end()
     expect(left).toEqual(Array(4).fill(['null']))
     expect([Object.keys(town.attributes), town.index?.count]).toEqual([['position', 'info'], 3])
     const spare = spareRising('parts', [{ heights: 8, steps: 5 }, { heights: 16, steps: 5 }])

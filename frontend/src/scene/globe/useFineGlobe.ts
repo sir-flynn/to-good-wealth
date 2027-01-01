@@ -76,7 +76,7 @@ export function useFineGlobe(): GlobePiece | null {
       let piece: GlobePiece | null = null
       try {
         piece = await world.buildGlobe({ sides, signal })
-        await compileFor(finishes(quality) ? elsewhere : null, gl, new Group().add(piece.ball, piece.band, piece.metal), camera, scene)
+        await compileFor(finishes(quality) ? elsewhere : null, gl, new Group().add(piece.ball, piece.band, piece.metal), camera, scene, () => !signal.aborted)
         judgeAgain()
         takeBack()
         await calm(signal) // it changes between two pictures, and never under a journey

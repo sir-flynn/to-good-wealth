@@ -47,6 +47,11 @@ export function composeFinish(gl: WebGLRenderer, scene: Scene, camera: Perspecti
 
   return {
     composer,
+    /** Draws a scene, which is another one while the next level is made ready, and finishes the picture. */
+    draw(what: Scene, seconds: number) {
+      picture.scene = what
+      composer.render(seconds)
+    },
     /** `ratio` is the canvas's pixels for each point of the page, and `over` how many are drawn along each side of one. */
     resize(width: number, height: number, ratio: number, over: number) {
       if (occlusion && ao === 'fine') occlusion.scale = Math.min(1, FINE_SHADE_ROWS / (height * ratio)) / over
@@ -55,7 +60,7 @@ export function composeFinish(gl: WebGLRenderer, scene: Scene, camera: Perspecti
       composer.setSize(width, height)
     },
     /** Prepares the shaders of every pass. */
-    compile: (seenBy: Camera, offScreen: WebGLRenderTarget) => compileFinishing(gl, composer.passes, seenBy, offScreen),
+    compile: (seenBy: Camera, offScreen: WebGLRenderTarget, wanted: () => boolean) => compileFinishing(gl, composer.passes, seenBy, offScreen, wanted),
     /** Whether edges are smoothed once more at the end. The picture has been smoothed as it was drawn already. */
     smooth(on: boolean) { if (smoother) smoother.enabled = on },
     dispose() {

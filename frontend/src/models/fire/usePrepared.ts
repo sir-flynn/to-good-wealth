@@ -18,7 +18,7 @@ export function usePrepared(object: RefObject<Object3D | null>, version: unknown
   useEffect(() => {
     let current = true
     ready.current = false
-    if (object.current) void compileFor(offScreen ? elsewhere : null, gl, object.current, camera, scene).then(() => { if (current) ready.current = true })
+    if (object.current) void compileFor(offScreen ? elsewhere : null, gl, object.current, camera, scene, () => current).then(() => { if (current) ready.current = true })
     return () => { current = false }
   }, [object, version, offScreen, gl, scene, camera])
   return ready

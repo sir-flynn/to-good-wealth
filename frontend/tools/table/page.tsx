@@ -7,12 +7,14 @@ import { createRoot } from 'react-dom/client'
 import type { GameState } from '../../src/net/protocol'
 import { useGame } from '../../src/net/store'
 import { useBoard } from '../../src/scene/store'
+import { tellStyles } from '../../src/settings/calm'
 import { useSettings } from '../../src/settings/store'
 import { useGuide } from '../../src/scene/town/guide'
 import { Cards } from '../../src/ui/table/stages/dealt'
 import type { Drawn } from './moment'
 import { Game, type Motion, motions } from './moving'
 
+tellStyles()
 await Cards.fetch() // which a game does as it opens
 const moments = Object.entries(import.meta.glob<Drawn[]>('./moments/*.tsx', { import: 'moments', eager: true })).flatMap(([file, list]) => list.map((moment) => ({ ...moment, file })))
 

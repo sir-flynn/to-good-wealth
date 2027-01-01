@@ -1,4 +1,7 @@
 import { useFrame } from '@react-three/fiber'
+import type { Scene } from 'three'
+import { gate } from '../change/newcomers'
+import { understudy } from '../change/understudy'
 import { useFinish } from '../effects/useFinish'
 import { stage } from './stage'
 
@@ -9,7 +12,13 @@ const DRAWS = 1
 export function Painter() {
   const finish = useFinish()
   useFrame(({ gl, scene, camera }, delta) => {
-    stage.paint(gl, delta, finish ? seconds => finish.composer.render(seconds) : () => gl.render(scene, camera))
+    const board = (seconds: number) => {
+      const draw = (what: Scene) => (finish ? finish.draw(what, seconds) : gl.render(what, camera))
+      if (understudy.now) return understudy.now.paint(draw)
+      gate.now?.look()
+      draw(scene)
+    }
+    stage.paint(gl, delta, board)
   }, DRAWS)
   return null
 }

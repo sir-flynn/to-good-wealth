@@ -1,7 +1,7 @@
 // Has the graphics card make the towns' shaders ready while nothing moves: in the lobby, or else before the first town is handed over.
 import type { Camera, Mesh, Scene, WebGLRenderer, WebGLRenderTarget } from 'three'
 import type { Preset } from '../../settings/quality'
-import { compileFor, nextTask } from '../compile'
+import { coming, compileFor, nextTask } from '../compile'
 import { meetShaders } from '../meetShaders'
 import { spareRising } from './beacon/Rising'
 import { FAR, NEAR } from './draw/detail'
@@ -14,7 +14,8 @@ export async function prepareEach(gl: WebGLRenderer, target: WebGLRenderTarget |
   for (const mesh of meshes) {
     await nextTask()
     if (!wanted()) return
-    compiled.push(compileFor(target, gl, mesh, camera, scene))
+    compiled.push(compileFor(target, gl, mesh, camera, scene, wanted))
+    if (coming.gently) await compiled.at(-1) // it would have to stand in line, and may be unwanted by then
   }
   await Promise.all(compiled)
   await meetShaders(gl, wanted, met)

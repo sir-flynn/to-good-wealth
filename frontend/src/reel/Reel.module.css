@@ -344,16 +344,3 @@
 @keyframes ask {
   50% { box-shadow: 0 0 0 5px rgb(255 180 105 / 45%); }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .reel,
-  .words span,
-  .nudge,
-  .table[data-live] .card :global(.button):global(.button) {
-    animation: none;
-  }
-
-  .table {
-    transition: none;
-  }
-}

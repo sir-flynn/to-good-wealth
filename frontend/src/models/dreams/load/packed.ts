@@ -1,9 +1,9 @@
 import { BufferAttribute, BufferGeometry, Sphere, Vector3 } from 'three'
 import type { ModelGeometry } from '../../sculpt/model'
 
-type Values = Float32Array<ArrayBuffer> | Uint16Array<ArrayBuffer> | Uint32Array<ArrayBuffer>
+type Values = Float32Array<ArrayBuffer> | Int8Array<ArrayBuffer> | Uint8Array<ArrayBuffer> | Uint16Array<ArrayBuffer> | Uint32Array<ArrayBuffer>
 export interface PackedPart {
-  attributes: { name: string; values: Values; size: number }[]
+  attributes: { name: string; values: Values; size: number; normalized?: boolean }[]
   index: Values | null
   /** The middle and radius of the sphere around it. */
   bounds: [number, number, number, number]
@@ -16,7 +16,7 @@ export function packPart(geometry: BufferGeometry): PackedPart {
   if (!geometry.boundingSphere) geometry.computeBoundingSphere()
   const { center, radius } = geometry.boundingSphere!
   return {
-    attributes: Object.entries(geometry.attributes).map(([name, { array, itemSize }]) => ({ name, values: array as Values, size: itemSize })),
+    attributes: Object.entries(geometry.attributes).map(([name, { array, itemSize, normalized }]) => ({ name, values: array as Values, size: itemSize, normalized })),
     index: geometry.index && (geometry.index.array as Values),
     bounds: [...center.toArray(), radius],
     notes: geometry.userData,
@@ -25,7 +25,7 @@ export function packPart(geometry: BufferGeometry): PackedPart {
 
 export function unpackPart({ attributes, index, bounds: [x, y, z, radius], notes }: PackedPart): BufferGeometry {
   const geometry = new BufferGeometry()
-  for (const { name, values, size } of attributes) geometry.setAttribute(name, new BufferAttribute(values, size))
+  for (const { name, values, size, normalized } of attributes) geometry.setAttribute(name, new BufferAttribute(values, size, normalized))
   if (index) geometry.setIndex(new BufferAttribute(index, 1))
   geometry.boundingSphere = new Sphere(new Vector3(x, y, z), radius)
   geometry.userData = notes

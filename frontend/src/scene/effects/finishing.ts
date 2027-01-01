@@ -6,8 +6,8 @@ export type Finish = ReturnType<typeof composeFinish>
 
 export const finishes = ({ ao, bloom, antialias }: Pick<Finishes, 'ao' | 'bloom' | 'antialias'>) => Boolean(ao || bloom) || antialias !== 'none'
 
-/** The finish in use, for whoever prepares its shaders. Null on the lowest level, which has none. */
-export const finishing: { now: Finish | null } = { now: null }
+/** The finish of the level that the scene is made for, for whoever prepares its shaders. Null on the lowest level, which has none. */
+export const finishing: { next: Finish | null } = { next: null }
 
 /** The code of the finishing passes, as far as it has been fetched. */
 export const fetched: { compose?: typeof composeFinish; Smoother?: typeof import('./smoother').Smoother } = {}

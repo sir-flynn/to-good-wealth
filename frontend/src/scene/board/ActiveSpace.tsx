@@ -23,7 +23,7 @@ export function ActiveSpace({ spot, materials }: Partial<Pick<Props, 'spot'>> & 
     <>
       {spot && <Lit spot={spot} materials={materials} />}
       {/* fades slowly, or it would set fire to a tall piece standing right against it */}
-      {shadows && <pointLight ref={light} color={LAMP} intensity={0} distance={2} decay={1} position={[x, y + 0.45, z + 0.2]} />}
+      {shadows && <pointLight name="space in play" ref={light} color={LAMP} intensity={0} distance={2} decay={1} position={[x, y + 0.45, z + 0.2]} />}
     </>
   )
 }

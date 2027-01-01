@@ -3,6 +3,9 @@ import type { Fineness } from '../../../scene/board/mason'
 import { type PackedCauseways, unpackCauseways } from '../../../scene/board/packedCauseways'
 import type { Detail } from '../../materials/solid'
 import type { ModelGeometry } from '../../sculpt/model'
+import type { RoomsGeometry } from '../../house/rooms/build'
+import { type PackedRooms, unpackRooms } from '../../house/rooms/packedRooms'
+import type { Making, Part } from '../../house/rooms/setting'
 import type { Delivery, Order, Wanted } from './dreamWorker'
 import type { SculptureId } from './loadDream'
 import { type PackedModel, unpack } from './packed'
@@ -58,5 +61,7 @@ function order(wanted: Wanted, unwanted?: AbortSignal): Promise<NonNullable<Deli
 
 export const sculpt = async (dreamId: SculptureId, detail: Detail, unwanted: AbortSignal): Promise<ModelGeometry> =>
   unpack(await order({ dreamId, detail }, unwanted) as PackedModel)
+
+export const furnish = async (rooms: Making, part: Part, unwanted?: AbortSignal): Promise<RoomsGeometry> => unpackRooms(await order({ rooms, part }, unwanted) as PackedRooms)
 
 export const layCauseways = async (causeways: Fineness): Promise<Causeways> => unpackCauseways(await order({ causeways }) as PackedCauseways)

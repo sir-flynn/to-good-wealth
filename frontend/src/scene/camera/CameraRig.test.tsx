@@ -10,7 +10,7 @@ import { departed, lookAlone, lookAt, lookWide, recentre, useBoard, view } from 
 import { CameraRig } from './CameraRig'
 import { TurnKeys } from './TurnKeys'
 import { director } from './director'
-import { FOV } from './framing'
+import { FOV, houseReach } from './framing'
 import type { Screen } from './insets'
 import { loan } from './loan'
 
@@ -556,5 +556,79 @@ describe.each(WINDOWS)('a dream looked at by itself in the lobby, in a window of
     settle(6)
     await key('keyup', '+')
     expect(stand().distance).toBeCloseTo(before.distance * 0.38, 1)
+  })
+})
+
+it('comes close enough to look into the house, and is kept out of its walls as it is turned to the side', async () => {
+  await open(1440, 900)
+  await go('house')
+  settle()
+  const usual = stand().distance
+  await down()
+  for (let i = 1; i <= 30; i++) await drag(500 - i * 3, 400) // to the front
+  await up()
+  for (let i = 0; i < 60; i++) await wheel(-200)
+  const near = stand()
+  expect(near.distance).toBeLessThan(usual * 0.38)
+  await down()
+  for (let i = 1; i <= 60; i++) {
+    await drag(500 - i * 8, 400)
+    frame()
+    const eye = camera.position.clone().sub(controls.target)
+    expect(eye.length()).toBeGreaterThanOrEqual(houseReach(eye) - 0.05)
+  }
+  expect(stand().distance).toBeGreaterThan(near.distance)
+  await up()
+  expect(frame().distance).toBeCloseTo(stand().distance)
+})
+
+it.each([[150, 'the dining room'], [90, 'the great wall']])('does not end up inside the house when a phone is turned with the camera close to it, %d degrees round: %s', async (degrees) => {
+  await open(390, 844)
+  await go('house')
+  settle()
+  await down()
+  for (let i = 0; i < 400 && Math.abs(stand().turn - (degrees * Math.PI) / 180) > 0.03; i++) {
+    await drag(500 - i * 4, 400)
+    frame()
+  }
+  await up()
+  for (let i = 0; i < 80; i++) await wheel(-200)
+  frame()
+  const outside = () => {
+    const eye = camera.position.clone().sub(controls.target)
+    expect(eye.length()).toBeGreaterThanOrEqual(houseReach(eye) - 0.05)
+  }
+  expect(stand().turn).toBeCloseTo((degrees * Math.PI) / 180, 1)
+  outside()
+  const { turn } = stand()
+  await resize(844, 390)
+  for (let i = 0; i < 120; i++) {
+    frame()
+    outside()
+  }
+  expect(stand().turn).toBeCloseTo(turn)
+})
+
+describe.each(WINDOWS)('a hand that takes hold just after the house was pressed, in a window of %d by %d', (width, height) => {
+  it.each([0, 0.1, 0.4, 1])('finds the camera where it is after %d seconds, and never in a wall later', async (seconds) => {
+    await open(width, height)
+    await go('dream')
+    settle()
+    await down() // from close to a dream and to one side, where the walls of the house would be further out than the camera
+    for (let i = 1; i <= 60 && stand().turn < 2; i++) { await drag(500 - i * 12, 400); frame() }
+    await up()
+    for (let i = 0; i < 40; i++) await wheel(-200)
+    await go('house')
+    settle(seconds)
+    const before = stand()
+    await down()
+    expect(stand().distance).toBeCloseTo(before.distance)
+    await drag(501, 400)
+    expect(Math.abs(frame().distance - before.distance)).toBeLessThan(0.01)
+    await up()
+    for (let i = 0; i < 80; i++) await wheel(-200)
+    settle()
+    const eye = camera.position.clone().sub(controls.target)
+    expect(eye.length()).toBeGreaterThanOrEqual(houseReach(eye) - 0.05)
   })
 })
