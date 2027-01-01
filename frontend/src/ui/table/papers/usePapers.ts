@@ -10,14 +10,24 @@ let had: Papers | undefined
 /** Bills, pay slips, reports and letters are a download of their own. What fails to come is asked for again with the next of them. */
 export const fetchPapers = () => import('./all').then((papers) => { had = papers }, () => {})
 
-/** The papers, once they are here, or nothing: then the card is drawn as it was before there were any. What a card begins as it stays. */
-export function usePapers(): Papers | undefined {
-  const [kept] = useState(() => had)
-  const joined = useGame(({ status }) => status === 'open')
+const isJoined = ({ status }: { status: string }) => status === 'open' // a part that fails to come has the page reload
+
+/** Before there are any, from whatever is there as a game begins and before every roll. */
+export function useFetchPapers() {
+  const joined = useGame(isJoined)
   useEffect(() => {
-    if (!joined || had) return // a part that fails to come has the page reload
+    if (!joined || had) return
     const timer = setTimeout(fetchPapers, SOON_MS)
     return () => clearTimeout(timer)
   }, [joined])
-  return kept
+}
+
+/** The papers, or nothing for the moment that they are on their way: then the card is drawn as it was before there were any. */
+export function usePapers(): Papers | undefined {
+  const [papers, setPapers] = useState(had)
+  const joined = useGame(isJoined)
+  useEffect(() => {
+    if (joined && !papers) void fetchPapers().then(() => setPapers(had))
+  }, [joined, papers])
+  return papers
 }

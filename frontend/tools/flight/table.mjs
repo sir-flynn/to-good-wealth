@@ -1,5 +1,6 @@
 // Somebody at a real table who can fly away from it, for flight.mjs and its scenes.
 import { NAMES } from '../names.mjs'
+import { putTogether } from '../own.mjs'
 import { until } from '../serve.mjs'
 
 /** For the slowest thing there is: a first journey drawn without a graphics card. */
@@ -47,7 +48,7 @@ export async function open(browser, name, { level, size, still, touch = false })
   tab.on('websocket', (socket) => socket.on('framereceived', ({ payload }) => {
     const message = JSON.parse(payload)
     if (message.type === 'joined') person.id = message.playerId
-    if (message.type === 'state') person.state = message.state
+    if (message.type === 'state') person.state = putTogether(message)
   }))
   await tab.addInitScript(watch, level)
   return person

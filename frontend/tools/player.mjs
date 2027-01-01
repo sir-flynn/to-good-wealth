@@ -2,6 +2,7 @@
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { NAMES } from './names.mjs'
+import { putTogether } from './own.mjs'
 import { until } from './serve.mjs'
 
 export const PATIENCE = 60_000 // without a graphics card, a scene that is new to the page can hold up everything else on it for half a minute
@@ -28,7 +29,7 @@ export async function sitDown(browser, name, viewport, { settings, ...more } = {
   page.on('websocket', (socket) => socket.on('framereceived', ({ payload }) => {
     const message = JSON.parse(payload)
     if (message.type === 'joined') person.id = message.playerId
-    if (message.type === 'state') person.state = message.state
+    if (message.type === 'state') person.state = putTogether(message)
   }))
   people.push(person)
   return person

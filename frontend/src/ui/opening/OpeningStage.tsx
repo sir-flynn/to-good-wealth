@@ -8,6 +8,7 @@ import { aJob, listOf } from '../logic/words'
 import { Answers } from '../table/Answers'
 import { Emblem } from '../table/emblems/Emblem'
 import { PaperCard } from '../table/PaperCard'
+import { useFetchPapers } from '../table/papers/usePapers'
 import { Rows } from '../table/Rows'
 import { usePlaces } from '../table/usePlaces'
 
@@ -16,6 +17,7 @@ interface Props { state: GameState; me: Player; onCarryOn: () => void }
 /** Who a player is, what they are after and who begins, before their first turn. */
 export function OpeningStage({ state, me, onCarryOn }: Props) {
   const { places: { form } } = usePlaces()
+  useFetchPapers()
   const [first] = state.players
   const dream = dreamOf(state, me)
   const guiding = useTip('steps', true, state, 'game')
