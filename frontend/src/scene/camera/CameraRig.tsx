@@ -42,10 +42,13 @@ const showsBay = (screen: Screen, width: number, height: number) => screen !== '
 
 type Orbit = ComponentRef<typeof OrbitControls>
 
+/** How near the camera may come from where `offset` has it, hand or no hand: nowhere but round the house are there walls to end up in. */
+const leastFrom = (house: boolean) => (house ? houseReach(offset) : 0)
+
 /** The controls hold the camera to these in every frame, so they are set only for a hand, and never so tight that taking hold would move it. Round the house, where one may come much closer, its walls are what holds. */
 function hold(orbit: Orbit, usual: number, house: boolean) {
   const { radius, phi } = spherical.setFromVector3(offset.subVectors(orbit.object.position, orbit.target))
-  orbit.minDistance = house ? houseReach(offset) : Math.min(usual * NEAREST, radius)
+  orbit.minDistance = house ? leastFrom(house) : Math.min(usual * NEAREST, radius)
   orbit.maxDistance = Math.max(usual * FURTHEST, radius)
   orbit.minPolarAngle = Math.min(HIGHEST, phi)
   orbit.maxPolarAngle = Math.max(LOWEST, phi)
@@ -124,7 +127,9 @@ export function CameraRig({ screen }: { screen: Screen }) {
       const zoom = framing.distance / last.distance
       if (hand.current.taken && last.width === width && last.height === height) hand.current.zoom *= zoom // the picture itself stays as it is, so nothing in it may jump
       else if (hand.current.taken) {
-        camera.position.sub(orbit.target).multiplyScalar(zoom).add(orbit.target)
+        offset.subVectors(camera.position, orbit.target).multiplyScalar(zoom)
+        offset.setLength(Math.max(offset.length(), leastFrom(beside === HOUSE_VIEW)))
+        camera.position.copy(orbit.target).add(offset)
         if (hand.current.holding) hold(orbit, framing.distance, beside === HOUSE_VIEW)
       }
     }
@@ -172,7 +177,7 @@ export function CameraRig({ screen }: { screen: Screen }) {
       spherical.phi = settle(spherical.phi, Math.PI / 2 - view.elevation, 2)
       offset.setFromSpherical(spherical)
     } else {
-      const goal = offset.length() * hand.current.zoom
+      const goal = Math.max(offset.length() * hand.current.zoom, leastFrom(beside === HOUSE_VIEW))
       offset.setLength(settle(offset.length(), goal, 2))
       hand.current.zoom = goal / offset.length()
     }

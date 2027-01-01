@@ -581,3 +581,30 @@ it('comes close enough to look into the house, and is kept out of its walls as i
   await up()
   expect(frame().distance).toBeCloseTo(stand().distance)
 })
+
+it.each([[150, 'the dining room'], [90, 'the great wall']])('does not end up inside the house when a phone is turned with the camera close to it, %d degrees round: %s', async (degrees) => {
+  await open(390, 844)
+  await go('house')
+  settle()
+  await down()
+  for (let i = 0; i < 400 && Math.abs(stand().turn - (degrees * Math.PI) / 180) > 0.03; i++) {
+    await drag(500 - i * 4, 400)
+    frame()
+  }
+  await up()
+  for (let i = 0; i < 80; i++) await wheel(-200)
+  frame()
+  const outside = () => {
+    const eye = camera.position.clone().sub(controls.target)
+    expect(eye.length()).toBeGreaterThanOrEqual(houseReach(eye) - 0.05)
+  }
+  expect(stand().turn).toBeCloseTo((degrees * Math.PI) / 180, 1)
+  outside()
+  const { turn } = stand()
+  await resize(844, 390)
+  for (let i = 0; i < 120; i++) {
+    frame()
+    outside()
+  }
+  expect(stand().turn).toBeCloseTo(turn)
+})
