@@ -81,6 +81,37 @@ async function checkPage({ page }, where) {
   assert(canvas && !told, `${where} has no board`)
 }
 
+/** What to do next is said in short words, which are read at a glance only if each button keeps to one line. */
+async function checkButtons({ page }, names) {
+  for (const name of names) {
+    const lines = await page.getByRole('button', { name, exact: true }).evaluate((element) => {
+      const words = document.createRange()
+      words.selectNodeContents(element)
+      return new Set([...words.getClientRects()].map(({ top }) => Math.round(top))).size
+    })
+    assert.equal(lines, 1, `the lines that "${name}" takes`)
+  }
+}
+
+/** Bots agree to carry on at once, so the question that people get is put together here from its own styles, on the narrowest phone. */
+async function checkQuestion(ada) {
+  const { page } = ada
+  await page.setViewportSize({ width: 320, height: 640 })
+  await button(ada, 'Carry on living').evaluate((carryOn) => {
+    const rules = [...document.styleSheets].flatMap((sheet) => [...sheet.cssRules])
+    const [, name] = rules.map(({ selectorText }) => /^\.(\S*asked\S*) button$/.exec(selectorText)).find(Boolean)
+    const question = document.createElement('div')
+    question.className = name
+    for (const words of ['Carry on too', 'No, thank you']) {
+      const answer = carryOn.cloneNode()
+      answer.textContent = words
+      question.append(answer)
+    }
+    carryOn.before(question)
+  })
+  await checkButtons(ada, ['Carry on too', 'No, thank you'])
+}
+
 /** How many colours the canvas shows with everything else hidden. A blank one has hardly any. */
 async function coloursDrawn({ page }) {
   const showOnlyCanvas = (only) => page.evaluate((hide) => {
@@ -311,6 +342,8 @@ async function play(browser, server, screen) {
     await page.getByRole('heading', { name: 'How well you chose' }).scrollIntoViewIfNeeded()
     await picture('how well they chose')
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('tgw-past-games'))?.length), 1, 'games kept in the browser')
+    await checkButtons(ada, ['Carry on living', 'Play again together', 'Leave'])
+    if (screen === 'upright') await checkQuestion(ada)
     assert.deepEqual(problems, [], 'the console')
     console.log(`${engine}, ${screen}, ${width} by ${height}: played to the podium in ${ada.state.race.round} rounds, with ${[...kinds].join(', ')}`)
   } catch (error) {

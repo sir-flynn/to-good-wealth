@@ -41,6 +41,19 @@ func spareDreams(g *Game) []string {
 	return ids
 }
 
+// A real business must not find a figure here that was worked out from its accounts.
+func TestTheResortsValueComesFromItsPriceInTheGame(t *testing.T) {
+	for _, d := range content().dreams {
+		if d.ID == "finca-cortesin" {
+			if d.Value != 16*d.Price {
+				t.Errorf("%s has a value of %d, not sixteen times its price of %d", d.Name, d.Value, d.Price)
+			}
+			return
+		}
+	}
+	t.Error("the resort is gone")
+}
+
 func TestDreamPlots(t *testing.T) {
 	g := New("TEST", rand.New(rand.NewPCG(1, 2)))
 	checkBoard(t, g)

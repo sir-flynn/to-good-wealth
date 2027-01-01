@@ -3,6 +3,7 @@
   display: flex;
   flex: 1 1 100%;
   flex-wrap: wrap;
+  min-width: 0;
   gap: 8px;
   padding: 10px 14px 12px;
   background: var(--plum);
@@ -11,8 +12,12 @@
 .asked p,
 .note {
   flex: 1 1 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
+/* Side by side where each fits on one line, and otherwise one above the other. */
 .asked button {
-  flex: 1;
+  flex: 1 0 auto;
+  padding-inline: 12px;
 }

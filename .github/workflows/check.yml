@@ -7,7 +7,7 @@ on:
     paths-ignore: [design/**, docs/**, '**.md']
   schedule:
     - cron: '17 6 * * 1' # new vulnerabilities appear without any change of ours
-  workflow_dispatch:
+  workflow_dispatch: # a commit may be released once this or a push has passed on it, so both play everything: see release.yml
 
 permissions:
   contents: read
