@@ -6,7 +6,7 @@ const MOST = 3
 /** A fence this old has been forgotten, as when the card has given up. */
 const FORGOTTEN_MS = 400
 /** Where only one may wait, it is waited for longer: a slow card takes as long as that, and more would pile up behind its back. */
-const FORGOTTEN_ALONE_MS = 2000
+const FORGOTTEN_ALONE_MS = 1000
 /**
  * While something else is made ready, how long the card has for that after each picture, beside what the picture took, and at most. With all of
  * that, pictures come no further apart than EVEN_MS unless the card is so slow that it would have less than half of its time for the other.

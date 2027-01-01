@@ -165,6 +165,6 @@ it('lets no second picture pile up behind a slow one while only one may wait, an
   const { gl } = card()
   backlog.watch(gl, 1)
   backlog.drew(0)
-  expect(backlog.full(1500)).toBe(true)
-  expect(backlog.full(2100)).toBe(false)
+  expect(backlog.full(900)).toBe(true)
+  expect(backlog.full(1100)).toBe(false)
 })
