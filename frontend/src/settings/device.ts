@@ -45,7 +45,7 @@ let known: string | undefined
 const rendererName = () => (known ??= askRenderer())
 
 function askRenderer(): string {
-  const gl = document.createElement('canvas').getContext('webgl2')
+  const gl = globalThis.document?.createElement('canvas').getContext('webgl2')
   if (!gl) return ''
   const info = gl.getExtension('WEBGL_debug_renderer_info')
   const name = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? '')

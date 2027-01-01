@@ -14,7 +14,7 @@ export function useLook(dreamId: DreamId, words: string, onGone?: () => void) {
     waits.current = false
     if (looking) gone.current?.() // and not if they have thought better of it
   }, [coming, looking])
-  useEffect(() => () => { if (waits.current) callOff() }, []) // nobody who has put the sheet away is taken there later
+  useEffect(() => () => { if (waits.current && gone.current) callOff() }, []) // a sheet that goes by itself once the camera sets off was put away by somebody who thought better of it
   return {
     coming,
     words: coming ? 'The model is coming' : looking ? 'Back to the board' : words,

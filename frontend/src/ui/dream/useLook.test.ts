@@ -45,6 +45,17 @@ it('does not take somebody there who has put the sheet away meanwhile', () => {
   expect(director.visit).toBeNull()
 })
 
+it('still takes somebody there who has closed what does not close by itself, to see the board', () => {
+  there = false
+  const page = mount(() => useLook('lake-cabin', 'Go and look'))
+  page.render({})
+  page.now().press()
+  page.render({})
+  page.unmount()
+  hasCome()
+  expect(director.visit?.subject).toMatchObject({ kind: 'dream', dreamId: 'lake-cabin' })
+})
+
 it('leaves the sheet where it is for somebody who thinks better of it', () => {
   there = false
   const page = use()

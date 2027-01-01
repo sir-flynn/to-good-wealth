@@ -84,7 +84,7 @@ it.each(Object.entries(SEEN))('%s tells nothing that only its player knows, on a
 
 /** In The Grind, half way out and as near as the others are told. */
 const inside = [10, 18].map((passive) => ({ ...marked, ring: 'inner', finances: { ...marked.finances, passive, expenses: 20 } }) as Player)
-it.each(inside.map((them) => [them.finances.passive, them] as const))('tells no more than the two sums of somebody in The Grind, at %d of 20', (_, them) => {
+it.each(inside.map((them) => [them.finances.passive, them] as const))('tells no more than the two sums of somebody in The Grind, and not those once they are near the way out, at %d of 20', (_, them) => {
   const seen = publicPlayer(them)
   const game = state([player(), them], { turnId: 'rafe', race: race(), scores: [score('rafe', 'Rafe', { total: 0 })] })
   for (const [width, height] of SIZES) for (const show of [
@@ -97,8 +97,9 @@ it.each(inside.map((them) => [them.finances.passive, them] as const))('tells no 
     if (html === '') continue // a laptop has no row of everybody in one
     expect(html).not.toContain(SECRET)
     expect(html).not.toMatch(/987[,.]?654|988m/)
-    expect(html).toContain(`£${them.finances.passive} of £20`)
-    expect(/90%[^<"]* or more|90%\+/.test(html)).toBe(them.finances.passive === 18)
+    const near = them.finances.passive === 18
+    expect(html.includes(`£${them.finances.passive} of £20`)).toBe(!near) // which would not be their real expenses
+    expect(/90%[^<"]* or more|90%\+/.test(html)).toBe(near)
   }
 })
 

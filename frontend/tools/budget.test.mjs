@@ -62,10 +62,10 @@ it('counts code that the board shares with other parts', () => {
 })
 
 it('holds the world and the towns to limits of their own', () => {
-  part(world, { size: 119, imports: [board.from] })
+  part(world, { size: 129, imports: [board.from] })
   part(towns, { size: 89 })
   expect(problems()).toEqual([])
-  part(world, { size: 125 })
+  part(world, { size: 135 })
   part(towns, { size: 95 })
   expect(problems()).toEqual([expect.stringMatching(/^The world: .* over/), expect.stringMatching(/^The towns: .* over/)])
 })
@@ -104,9 +104,9 @@ it('holds what is drawn over the board to a limit of its own, without what the b
   write('assets/shared.js', 30)
   manifest['_shared.js'] = { file: 'assets/shared.js' }
   manifest[board.from].imports.push('_shared.js')
-  part(table, { size: 140, imports: ['index.html', '_shared.js'] })
+  part(table, { size: 145, imports: ['index.html', '_shared.js'] })
   expect(problems()).toEqual([])
-  part(table, { size: 145 })
+  part(table, { size: 150 })
   expect(problems()).toEqual([expect.stringMatching(/^The table: .* over/)])
 })
 

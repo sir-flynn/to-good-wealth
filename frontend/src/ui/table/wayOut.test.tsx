@@ -60,7 +60,9 @@ it('never says of somebody else that they are nearer than the server tells, and 
   expect(wayOf(publicPlayer(bea({ finances: near })), true)).toEqual({ part: 0.9, percent: 90, more: false })
   const html = draw(state([me, bea({ finances: near })]))
   expect(html.match(/data-more/g)).toHaveLength(1)
-  expect(said(html)).toContain('£1,305 of £1,450 expenses, 90% of the way or more')
+  expect(seen(html)).toContain('90% or more')
+  expect(said(html)).toContain('passive income covers 90% of their expenses or more')
+  expect(html).not.toContain('£1,450')
 })
 
 it('has room for who is away beside the figures', () => {

@@ -20,7 +20,7 @@ const BOARD = 'src/scene/GameCanvas.tsx'
  */
 export const PARTS = [
   { name: 'The board', from: BOARD, most: BOARD_WAS + 15 * KB },
-  { name: 'The world', from: ['src/world/index.ts', 'src/scene/world/World.tsx'], most: 130 * KB }, // 9 of them are the list of all maps, which only a build with the real ones has,
+  { name: 'The world', from: ['src/world/index.ts', 'src/scene/world/World.tsx'], most: 130 * KB }, // 9 of them are the list of all maps, which only a build with the real ones has
   { name: 'The towns', from: ['src/scene/town/Towns.tsx', 'src/scene/town/TownLife.tsx'], most: 90 * KB },
   { name: 'The finish of Medium and above', from: ['src/scene/effects/composeFinish.ts', 'src/scene/effects/smoother.ts'], most: 52 * KB },
   { name: 'The table', from: 'src/ui/Hud.tsx', most: TABLE_WAS + 30 * KB },

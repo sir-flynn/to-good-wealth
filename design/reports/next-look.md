@@ -52,7 +52,7 @@ Decided on the way:
 - In the built page with the real server, drawn in software at Low: a press in the game, the lobby with a line held up by half a second, a second look after a scroll, a phone, and a whole press on "Fly there" up to the flight. The land there is the invented one, lent to the cabin on the lake.
 - Types, all frontend tests, the budget and the guard against real maps. There is no separate lint.
 - `npm run table -- --keys`: the whole run found one thing, 72 times over. It could not tell what the words of the ticket stand on. The words now say so, nothing looks different, and the moments with the ticket were run again at all 13 sizes and are right. The rest was not run again after that one line.
-- Check is green on the last commit with code, `5e1110b9`.
+- Check was red on the last commit with code, `5e1110b9`, in `journeys` alone: the tools still looked for the button by the name it had before. That was mended once the jobs were joined.
 - Two reviews. The security audit found no leaks. The engineer found six real faults in the waiting and in the way home from a town, all mended, each with a test.
 
 ## Left

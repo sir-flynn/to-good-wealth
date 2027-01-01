@@ -52,6 +52,7 @@ export class Part {
   getBoundingClientRect() { return { left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 } }
   addEventListener() {}
   removeEventListener() {}
+  getContext() { return null } // there is no graphics card, which is asked about where the maps are
   getAttribute(name: string) { return this.attributes.get(name) ?? null }
   hasAttribute(name: string) { return this.attributes.has(name) }
   setAttribute(name: string, value: string) { this.attributes.set(name, `${value}`) }

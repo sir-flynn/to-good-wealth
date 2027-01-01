@@ -44,7 +44,7 @@ function courseOf({ player, points, flag, me }: SeatProps): Course | null {
   if (player.ring === 'inner') {
     const { passive, expenses } = player.finances
     const { part, percent, more } = wayOf(player, me)
-    return { part, more, said: `passive income ${money(passive)} of ${money(expenses)} expenses${more ? `, ${percent}% of the way or more` : ''}` }
+    return { part, more, said: more ? `passive income covers ${percent}% of their expenses or more` : `passive income ${money(passive)} of ${money(expenses)} expenses` }
   }
   if (points === undefined || !flag) return null
   return { part: Math.max(0, Math.min(1, Math.floor((points / flag) * 1000) / 1000)), said: `${plural(points, 'point')} of the ${flag} for the flag` }
@@ -60,6 +60,8 @@ function sumsIn({ passive, expenses }: PublicPlayer['finances'], room: number): 
   const ways = [money, shortMoney].flatMap((of) => [' of ', ' / ', '/'].map((between) => `${of(passive)}${between}${of(expenses)}`))
   return ways.find((words) => wideOf(words) <= room) ?? [passive, expenses].map((sum) => shortMoney(Number(sum.toPrecision(2)))).join('/')
 }
+/** In place of the sums of somebody who may be further than the server tells, as the second one is not theirs then. */
+const NEAR = '90% or more'
 const STAMPS = 38 // with the gap before them
 
 const LETTER = 8.5 // as wide as most are
@@ -84,7 +86,7 @@ export function Seat({ onOpen, ...seat }: SeatProps & { onOpen: () => void }) {
   const wide = parseFloat(`${style.width}`)
   const room = wide - (wide <= 130 ? 18 : 30) // without its edges, as Seat.module.css has them
   const marks = player.stamps.length > 0
-  const sums = player.ring === 'inner' ? sumsIn(player.finances, room) : ''
+  const sums = player.ring !== 'inner' ? '' : course?.more ? NEAR : sumsIn(player.finances, room)
   const fitting = !sums || wideOf(sums) + STAMPS <= room // the card that opens has the stamps too
   return (
     <li className={styles.place} style={third ? { ...style, height: `${SEAT_HIGH}px` } : style} aria-current={playing || undefined} data-seat={seat.seat + 1}>

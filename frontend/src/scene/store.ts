@@ -6,6 +6,7 @@ import type { Insets } from './camera/framing'
 import type { Shot } from './camera/shot'
 import { look, seatsIn, type Viewing } from './seats'
 import type { Spot } from './spaces'
+import { useGuide } from './town/guide'
 
 interface BoardState {
   /** The space to light for each player: where the piece stands or, once its dice have settled, where it is going. */
@@ -120,7 +121,7 @@ function onceThere(dreamId: DreamId, go: () => void) {
     callOff()
     return go()
   }
-  clearTimeout(patience)
+  callOff()
   patience = setTimeout(callOff, WAITS_MS)
   pressed = go
   useBoard.setState({ coming: dreamId })
@@ -133,8 +134,13 @@ export function hasCome() {
   go?.()
 }
 
-/** Nobody waits for a dream any more: they have thought better of it, or asked for something else. */
+/** Nobody waits for a dream or a town any more: they have thought better of it, or asked for something else. */
 export function callOff() {
+  forgetDream()
+  if (useGuide.getState().wish) useGuide.setState({ wish: null })
+}
+
+function forgetDream() {
   clearTimeout(patience)
   pressed = null
   if (useBoard.getState().coming) useBoard.setState({ coming: null })
@@ -214,6 +220,7 @@ director.watch(visit => {
     return { viewing: seen && { dreamId: seen.dreamId, plot: seen.plot } }
   })
 })
+useGuide.subscribe(({ wish }, before) => { if (wish && wish !== before.wish) forgetDream() }) // a town is waited for in its place
 useBoard.subscribe(({ shot, picture, coming }, before) => {
   if (coming && picture === 'failed') hasCome()
   if (!shot !== !before.shot) director.setReel(shot !== null)

@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { GameState } from '../../net/protocol'
 import { useGame } from '../../net/store'
-import { useBoard } from '../store'
+import { director } from '../camera/director'
+import { hasCome, lookAt, lookWide, recentre, showable, useBoard } from '../store'
 import { coach, giveUp, useGuide, visitTown } from './guide'
 import { boardTowns, type Shown } from './handle'
 import { takeWishes, whenWanted } from './onDemand'
@@ -62,6 +63,27 @@ describe('somebody who asks before there are towns', () => {
     vi.advanceTimersByTime(1000)
     expect(go.mock.calls).toEqual([['me', 4]])
     expect(useGuide.getState()).toMatchObject({ wish: null, toCome: false })
+  })
+  it.each<[string, () => void]>([['the whole bay', () => lookWide(true)], ['the board', recentre], ['the house', () => lookAt('house')], ['a dream that is still coming', () => lookAt('lake-cabin')]])('is not taken there any more once they have asked for %s', (_, ask) => {
+    showable.current = () => false
+    stops = [takeWishes(), () => { recentre(); showable.current = null }]
+    visitTown('me')
+    ask()
+    const go = vi.fn(() => true)
+    coach.current = { go, home: vi.fn() }
+    stand('me')
+    vi.advanceTimersByTime(31_000)
+    expect(go).not.toHaveBeenCalled()
+    expect(useGuide.getState()).toMatchObject({ wish: null, failed: null })
+  })
+  it('no longer waits for a dream', () => {
+    showable.current = () => false
+    stops = [takeWishes(), () => { showable.current = null }]
+    lookAt('lake-cabin')
+    visitTown('me')
+    expect(useBoard.getState().coming).toBeNull()
+    hasCome()
+    expect(director.visit).toBeNull()
   })
   it('is told that it did not come, and is taken to the same place if they try again', () => {
     stops = [takeWishes()]
