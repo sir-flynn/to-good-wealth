@@ -14,7 +14,7 @@ export function WatchCard({ card, state }: { card: Card; state: GameState }) {
   const { title, words, figure, came, sealed } = watchedCard(card, them, state)
   return (
     <SmallCard title={title} colour={them.colour} emblem={<Emblem name={sealed ? 'envelope' : emblemOf(card)} />}>
-      <p>{words}</p>
+      <p className={styles.words}>{words}</p>
       {figure && <p className={styles.figure}><b>{figure.value}</b> {figure.what}</p>}
       {came && <p className={styles.came}>{came}</p>}
     </SmallCard>

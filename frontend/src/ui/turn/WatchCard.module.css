@@ -13,3 +13,8 @@
   font-size: 17px;
   line-height: 24px;
 }
+
+/* A phone held upright has little room, and what came of it is the news. */
+:global([data-form='upright']) .words:has(~ .came) {
+  display: none;
+}

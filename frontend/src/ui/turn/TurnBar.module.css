@@ -40,6 +40,11 @@
   outline-color: var(--dusk);
 }
 
+/* In line with the button that closes the sheet. */
+:global([data-form='upright']) .bar {
+  padding-inline: 16px;
+}
+
 /* A bottom sheet is only as tall as what is in it, so there the bar stands on its roof instead. */
 @media (max-width: 640px) and (orientation: portrait) {
   .bar[data-roof] {

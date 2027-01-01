@@ -134,7 +134,7 @@
   inset: calc(64px + var(--safe-top)) 0 auto;
   width: min(100% - 32px, 640px);
   margin: 0 auto;
-  border: 0;
+  border: 2px solid var(--words);
   overflow: visible;
 }
 

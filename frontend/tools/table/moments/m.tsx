@@ -3,6 +3,7 @@ import type { Card, GameState, Mine, Player } from '../../../src/net/protocol'
 import { useGame } from '../../../src/net/store'
 import { useBoard } from '../../../src/scene/store'
 import { useGuide } from '../../../src/scene/town/guide'
+import { useSettings } from '../../../src/settings/store'
 import { CallTime } from '../../../src/ui/closing/CallTime'
 import { setTips } from '../../../src/ui/guide/tips'
 import { Hud } from '../../../src/ui/Hud'
@@ -38,7 +39,7 @@ const deal = () => { for (const form of Object.keys(FORMS) as (keyof typeof FORM
 function InGame({ old = false, status = 'open', error, warning, press, then }: Scene) {
   useState(() => {
     setTips(true)
-    useGame.setState({ status, letters: null })
+    useGame.setState({ status, letters: null, send: () => {} }) // there is no server to refuse anything
     useBoard.setState({ wide: false, looking: false, picture: 'drawn' })
     useGuide.setState({ open: false, at: null, asked: false })
     if (!old) deal()
@@ -47,16 +48,23 @@ function InGame({ old = false, status = 'open', error, warning, press, then }: S
     if (press) [...document.querySelectorAll<HTMLElement>('button')].find((button) => (button.ariaLabel ?? button.innerText).startsWith(press))?.click()
   }, [press])
   useEffect(() => {
-    useGame.setState({ error: error ?? null, warning: warning ?? null })
+    const frame = requestAnimationFrame(() => useGame.setState({ error: error ?? null, warning: warning ?? null })) // once what is pressed lies open
     if (!old) deal() // once more, as the moment before puts them back after this one is drawn
     return () => {
+      cancelAnimationFrame(frame)
       Object.assign(FORMS, OLD)
       useGame.setState({ error: null, warning: null })
     }
   }, [old, error, warning])
   useEffect(() => {
-    const { state } = useGame.getState()
-    if (then && state) useGame.setState({ state: { ...state, ...then } })
+    if (!then) return
+    const was = useSettings.getState().reducedMotion
+    useSettings.setState({ reducedMotion: false }) // or nothing would ever be on its way
+    const frame = requestAnimationFrame(() => useGame.setState(({ state }) => ({ state: state && { ...state, ...then } })))
+    return () => {
+      cancelAnimationFrame(frame)
+      useSettings.setState({ reducedMotion: was })
+    }
   }, [then])
   return <Hud />
 }
