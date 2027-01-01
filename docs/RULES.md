@@ -25,7 +25,7 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
 - Roll 1 die (while `boostTurns > 0`, may choose 1 or 2; each such turn uses one up).
 - **Payday**: each time you pass or land, receive monthly cashflow (income - expenses), which may be negative.
 - **Opportunity**: choose `small` or `big`, draw a deal: property, business or shares.
-  A small deal asks £1,200 to £6,000 up front, and the middle one of those worth having pays nearly 10% of that a month, which is £340. A big one asks £16,000 to £90,000 and pays nearly 6%, which is £1,950. So small is for when money is
+  A small deal asks £1,200 to £6,000 up front, and the middle one of those worth having pays nearly 10% of that a month, which is £340. A big one asks £16,000 to £90,000 and pays nearly 6%, which is £2,000. So small is for when money is
   short, and big for when it would otherwise lie idle. The page shows your cash and what the bank would lend beside the two. Somebody who reads every card well and opens the big pack once those come to £20,000 wins more often than one who
   always opens the same. `go test -tags balance ./internal/game -run 'WhatThePacksAreWorth|HowOftenAPackIsOpened' -v -timeout 90m` measures it.
   Property/business: pay `down`, the rest is a mortgage held inside the asset; adds `cashflow` a month. Shares: buy any
@@ -90,12 +90,12 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   A scam takes the lot. A genuine offer pays what it named (130-170%, or 150-230% where it is called certain), but 12% fall short and return 40-70%.
   Clients are not told which it is until the player has decided. Saying yes to everything loses about a quarter of each stake on average,
   and reading the clues and checking the mixed ones gains about an eighth.
-- **Pension**: on your own turn (roll or card phase) `pension` sets the share of salary to put away each payday, 0, 2, 5 or 8%, until
+- **Pension**: on your own turn (roll or card phase) `pension` sets the share of salary to put away each payday, 0, 2, 5 or 10%, until
   it is changed. The employer adds three times what you do, up to 2% of salary. It is not an expense, so it does not count against
   leaving The Grind, but it comes off what is left over each month, which also lowers what the bank will lend.
   Each payday, whether or not you are saving, counts as a year: the pot grows 6-22% three years in four, falls 4-20% otherwise, and
   then takes the contributions. A month that cannot carry the contribution skips it, so a pension never causes a loan or a fresh
-  start. Paying in what the employer matches from the first payday that can carry it is nearly always right: without the running start a bot wins 0.7 of a turn in 94 sooner than with nothing, and 2.1 sooner than with the most, and waiting for a better moment gains nothing. Redundancy gives the pot a year with nothing paid in. A fresh start leaves the pot alone and sets the share to 0. A pot
+  start. Paying in what the employer matches from the first payday that can carry it is nearly always right: without the running start a bot wins 1 turn in 94 sooner than with nothing, and 2.3 sooner than with the most, and waiting for a better moment gains nothing. Redundancy gives the pot a year with nothing paid in. A fresh start leaves the pot alone and sets the share to 0. A pot
   holds at most £25,000. On leaving The Grind nothing is paid out. Instead each pound pays £5 on every payday in The Good Life, for the rest of
   the game (`paid`). The state then splits the pot into own money, employer's money and growth, and gives what each payday would have been
   had the player started at the first payday, or five paydays later.
