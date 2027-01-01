@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { MathUtils, Matrix4, type Mesh } from 'three'
+import { MathUtils, Matrix4, type Mesh, type MeshStandardMaterial } from 'three'
 import { look } from '../environment/atmosphere'
 import { useQuality } from '../settings/quality'
 import { glassFor } from './materials/glass'
@@ -20,6 +20,8 @@ interface Finish {
   beyond?: boolean
   /** What its glass is for: see glass.ts. */
   glass?: Parameters<typeof glassFor>[1]
+  /** Anything more to do to its material. The same one each time, or the material is made again. */
+  also?: (material: MeshStandardMaterial) => void
 }
 
 /** A model that is kept for as long as the page is open. */
@@ -29,11 +31,15 @@ export function Sculpture({ name, builder, ...finish }: Finish & { name: string;
 }
 
 /** Draws a sculpted model in two calls (solid, glass) and eases its lamps so they never jump. */
-export function Sculpted({ geometry, detail, lamps, grain, beyond = false, glass }: Finish & { geometry: ModelGeometry }) {
+export function Sculpted({ geometry, detail, lamps, grain, beyond = false, glass, also }: Finish & { geometry: ModelGeometry }) {
   const { surface, shade } = useQuality()
   const steps = beyond ? shade : 0
   const mesh = useRef<Mesh>(null)
-  const solid = useMemo(() => createSolidMaterial(detail, surface, grain, steps), [detail, surface, grain, steps])
+  const solid = useMemo(() => {
+    const made = createSolidMaterial(detail, surface, grain, steps)
+    also?.(made.material)
+    return made
+  }, [detail, surface, grain, steps, also])
   useEffect(() => () => solid.material.dispose(), [solid])
   useLayoutEffect(() => solid.shelter(geometry.solid), [solid, geometry])
   useFrame((_, delta) => {

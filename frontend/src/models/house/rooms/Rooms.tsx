@@ -70,7 +70,7 @@ function Furnished({ rooms: { inside, outside, glass }, own: { material }, surfa
     <group dispose={null}>
       {inside && <mesh ref={hold} geometry={inside} material={material} receiveShadow />}
       {outside && <mesh geometry={outside} material={material} castShadow={!small} receiveShadow />}
-      {glass && <mesh geometry={glass} material={glassFor(surface)} />}
+      {glass && <mesh geometry={glass} material={glassFor(surface, 'rooms')} />}
     </group>
   )
 }

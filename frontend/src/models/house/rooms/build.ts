@@ -13,13 +13,17 @@ const only = (name: RoomName) => () => ROOMS.indexOf(name)
 /** The living room, the dining table and the hall are one space, and the light of one fades into the next. */
 const alongTheGlass = (x: number) => Math.min(1, Math.max(0, (x + 0.55) / 0.5)) + Math.min(1, Math.max(0, (x - 1.25) / 0.4))
 
-const upstairs = (span: readonly [number, number], glazed: number[], back = UP.back) => ({ bounds: [span[0], UP.floor, back, span[1], UP.ceiling, UP.front], glazed })
+/** The skylights, where roof.ts has them. */
+const ROOF_LIGHT = [-4.56, -2.31, 0.16, -2.04, 2.7] as const
+const WING_LIGHT = [3.36, -4.04, 4.44, -3.46, 1.56] as const
+
+const upstairs = (span: readonly [number, number], glazed: number[], back = UP.back) => ({ bounds: [span[0], UP.floor, back, span[1], UP.ceiling, UP.front], glazed, eaves: 0.83, skylight: ROOF_LIGHT })
 const [LEFT, RIGHT, FRONT] = [0, 3, 5]
 
 const INSIDE: { furnish: (r: Setting) => void; room: Room }[] = [
-  { furnish: groundFloor, room: { bounds: [-2.6, LOW.floor, LOW.back, 2.33, LOW.ceiling, LOW.front], glazed: [FRONT], zone: alongTheGlass, bounce: [0.42, 0.34, 0.27] } },
-  { furnish: kitchen, room: { bounds: [3, LOW.floor, LOW.back, 5.7, LOW.ceiling, -2.12], glazed: [FRONT, RIGHT], zone: only('kitchen'), bounce: [0.42, 0.35, 0.29] } },
-  { furnish: bath, room: { ...upstairs(SPANS.bath, [FRONT, LEFT]), zone: only('bath'), bounce: [0.42, 0.34, 0.28] } },
+  { furnish: groundFloor, room: { bounds: [-2.6, LOW.floor, LOW.back, 2.33, LOW.ceiling, LOW.front], glazed: [FRONT], eaves: 1.2, zone: alongTheGlass, bounce: [0.42, 0.34, 0.27] } },
+  { furnish: kitchen, room: { bounds: [3, LOW.floor, LOW.back, 5.7, LOW.ceiling, -2.12], glazed: [FRONT, RIGHT], eaves: 0.85, skylight: WING_LIGHT, zone: only('kitchen'), bounce: [0.42, 0.35, 0.29] } },
+  { furnish: bath, room: { ...upstairs(SPANS.bath, [FRONT, LEFT]), lets: 0.7, zone: only('bath'), bounce: [0.42, 0.34, 0.28] } },
   { furnish: bedroom, room: { ...upstairs(SPANS.bedroom, [FRONT]), zone: only('bedroom'), bounce: [0.42, 0.32, 0.25] } },
   { furnish: study, room: { ...upstairs(SPANS.study, [FRONT]), zone: only('study'), bounce: [0.32, 0.33, 0.24] } },
   { furnish: landing, room: { ...upstairs(SPANS.landing, [FRONT], WELL.z[0]), zone: only('landing'), bounce: [0.42, 0.34, 0.27] } },
@@ -51,6 +55,7 @@ function join(parts: readonly BufferGeometry[]): BufferGeometry | null {
     gather('surface', 4, new Uint8Array(count * 4), false, (value, k) => Math.round(value * PACKED[k]))
     gather('light', 4, new Uint8Array(count * 4), true)
     gather('place', 4, new Uint8Array(count * 4), false)
+    gather('day', 4, new Uint8Array(count * 4), true)
   } else {
     gather('normal', 3, new Float32Array(count * 3), false)
     gather('surface', 4, new Float32Array(count * 4), false)
@@ -70,9 +75,10 @@ const PACKED = [255, 255, 50, 1]
 
 function lit(setting: Setting, room: Room, making: Making): BufferGeometry {
   const geometry = setting.solid.build()
-  const { light, place } = bake(geometry, setting, room, making, polish)
+  const { light, place, day } = bake(geometry, setting, room, making, polish)
   geometry.setAttribute('light', new BufferAttribute(light, 4))
   geometry.setAttribute('place', new BufferAttribute(place, 4))
+  geometry.setAttribute('day', new BufferAttribute(day, 4))
   return geometry
 }
 

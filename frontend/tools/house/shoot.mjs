@@ -1,6 +1,6 @@
 // Draws the house from wherever a player sees it and into each of its rooms, without a graphics card: node tools/house/shoot.mjs [view ...]
 //   --levels low,...   which levels; high unless told
-//   --hours day,...    day, dusk or late; dusk unless told
+//   --hours day,...    dawn, morning, day, afternoon, early (in the evening), dusk or late; dusk unless told
 //   --size 1366x768    the window; 390x844 and 844x390 are phones
 //   --out <folder>     where the pictures go; .house in the folder of the frontend unless told
 //   --quality 0.9      how well the JPEGs are kept

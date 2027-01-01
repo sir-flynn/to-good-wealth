@@ -1,7 +1,9 @@
 import { type IUniform, Matrix4, type MeshStandardMaterial, Vector3, Vector4 } from 'three'
 import type { Preset } from '../../../settings/quality'
-import { WITHOUT_LAMPS } from '../../materials/glass'
+import { wallsByDay, WITHOUT_LAMPS } from '../../materials/glass'
 import { createSolidMaterial, waterTime } from '../../materials/solid'
+import { day } from '../daylight'
+import { GIVES_WAY, ROSE } from '../sunlit'
 import { MOST_LIGHT, ZONE_STEPS } from './bake'
 import { ROOMS } from './names'
 
@@ -13,9 +15,16 @@ const GLINTS: [x: number, y: number, z: number, strength: number, room: number][
   [1.2, 2.25, -2.5, 0.8, 8], [-1.7, 2.02, -2.6, 0.5, 6], [0.1, 2.1, -3.74, 0.8, 7],
 ]
 
+/** How brightly the day is drawn in the rooms, on the terrace, and where the sun falls through a skylight. */
+const DAY = { inside: '2.5', outside: '.8', sun: '1.3' }
+
 const VERTEX_HEAD = /* glsl */ `
 attribute vec4 light;
 attribute vec4 place;
+attribute vec4 day;
+uniform vec3 uDaySky;
+uniform vec3 uDaySun;
+uniform float uGain;
 uniform float uRooms[${ROOMS.length}];
 varying vec4 vLamplight;
 varying vec3 vRoom;
@@ -28,6 +37,8 @@ vSurface = vec4(surface.xy / 255., surface.z / 50., surface.w);
   float power = mix(uRooms[from], uRooms[min(from + 1, ${ROOMS.length - 1})], fract(room));
   float fire = place.y / 255.;
   vLamplight = vec4(light.rgb * light.rgb * ${MOST_LIGHT.toFixed(1)} * power, light.a);
+  // the day rides along with the lamplight, and so costs nothing more at each point of the picture
+  vLamplight.rgb += (day.rgb * day.rgb * uDaySky * (place.w > 0. ? ${DAY.inside} : ${DAY.outside}) + day.a * day.a * uDaySun * ${DAY.sun}) / uGain;
   vRoom = vec3(power, fire * fire * ${MOST_LIGHT.toFixed(1)}, place.w / 255.);
   vPolish = place.z / 255.;
 }
@@ -38,6 +49,8 @@ const GAIN = { eye: 2.1, lake: 11 }
 
 const FRAGMENT_HEAD = /* glsl */ `
 uniform float uGain;
+uniform float uByDay;
+uniform vec3 uDaySky;
 varying vec4 vLamplight;
 varying vec3 vRoom;
 varying float vPolish;
@@ -80,10 +93,12 @@ if (pattern != 3) {
   float day = vLamplight.a;
   float reached = smoothstep(.02, .42, day);
   float used = mix(1., .42, uFire * vRoom.z);
+  used *= 1. - uByDay * .75 * vRoom.z; // by day the rooms have light that was worked out for them
   reflectedLight.directDiffuse *= mix(.1, 1., reached) * used;
   reflectedLight.directSpecular *= reached;
   reflectedLight.indirectDiffuse *= min(1., .1 + day * 1.25) * used;
   reflectedLight.indirectSpecular *= min(1., day * 1.3);
+  if (uByDay > 0. && vRoom.z < .5) { ${GIVES_WAY} }
 }
 `
 
@@ -109,12 +124,13 @@ export function createRoomsMaterial({ detail, surface }: Pick<Preset, 'detail' |
   material.customProgramCacheKey = () => `${key()} rooms ${polished}`
   material.onBeforeCompile = (shader, renderer) => {
     compile.call(material, shader, renderer)
-    Object.assign(shader.uniforms, { uRooms: rooms, uFire: fire, uEye: eye, uGain: gain, uGlints: { value: glints }, uTime: waterTime })
+    Object.assign(shader.uniforms, { uRooms: rooms, uFire: fire, uEye: eye, uGain: gain, uByDay: wallsByDay, uDaySky: day.sky, uDaySun: day.sun, uGlints: { value: glints }, uTime: waterTime })
     shader.vertexShader = shader.vertexShader
       .replace('void main() {', `${VERTEX_HEAD}varying float vPolish;\nvoid main() {`)
       .replace('vSurface = surface;', VERTEX_BODY)
     shader.fragmentShader = shader.fragmentShader
       .replace('void main() {', `${FRAGMENT_HEAD}\nvoid main() {`)
+      .replace('#include <roughnessmap_fragment>', `if (uByDay > 0. && vRoom.z < .5 && (pattern == 1 || pattern == 8)) ${ROSE}#include <roughnessmap_fragment>`)
       .replace('* vSurface.z * uLamps;', `* vSurface.z * vRoom.x;\n${LAMPLIGHT}`)
       .replace('#include <lights_fragment_begin>', WITHOUT_LAMPS) // the rooms have light of their own already
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n${DAYLIGHT}`)

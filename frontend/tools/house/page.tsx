@@ -21,7 +21,7 @@ import { standFor, VIEWS } from './views'
 const SETTLING = 4
 const FRAME_SECONDS = 2.5
 /** Parts of the day. */
-export const HOURS = { day: 0.26, dusk: 0.64, late: 0.9 }
+export const HOURS = { dawn: 0.06, morning: 0.12, day: 0.26, afternoon: 0.41, early: 0.52, dusk: 0.64, late: 0.9 }
 
 export interface Wanted { view: string; level: Level; hour: keyof typeof HOURS; width: number; height: number; quality?: number }
 export interface Drawn { picture: string; triangles: number; calls: number }
