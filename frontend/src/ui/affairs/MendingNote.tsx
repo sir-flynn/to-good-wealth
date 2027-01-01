@@ -4,7 +4,7 @@ import { FactList } from '../common/FactList'
 import text from '../common/text.module.css'
 import { returnDetails } from '../logic/tax'
 import { choseWords, mendingNews } from '../logic/mending'
-import styles from './MendingNote.module.css'
+import { CouldAnswer } from './CouldAnswer'
 
 interface Props { card: Card; mending: Mending; /** Whose it is. */ owner?: Player; watching?: string }
 
@@ -26,11 +26,7 @@ export function MendingNote({ card, mending, owner, watching }: Props) {
     <>
       {thing && <FactList facts={[{ label: thing.name, value: `${money(thing.cashflow)} a payday` }]} />}
       {card.repair && !watching && <p className={text.quiet}>{card.vat ? 'The words say how deep the trouble goes. Do too little and the business pays less until it is put right. Do too much and the money is wasted.' : 'The words say how deep the trouble goes. Do too little and it pays less until it is mended. Do too much and the money is wasted.'}</p>}
-      {watching && (
-        <ul className={styles.answers} aria-label="What they can answer">
-          {answers.map((label, i) => <li key={label}><span>{label}</span><span>{prices[i]}</span></li>)}
-        </ul>
-      )}
+      {watching && <CouldAnswer answers={answers.map((label, i) => ({ label, price: prices[i] }))} />}
     </>
   )
 }

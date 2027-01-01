@@ -26,9 +26,9 @@ export function CrazeOutcome({ face, player, mine }: Props) {
       </p>
       {!given && <p className={text.quiet}>{answer ? `${who} chose: ${answer.label}.${moved(answer.cash)}` : `${who} did not answer.`}</p>}
       {!mine && <p className={text.quiet}>What {player.name} was told:</p>}
-      <p className={`${text.body} ${styles.told}`}>{outcome.text}</p>
-      {outcome.why && <p className={`${styles.why} ${styles.told}`}>{outcome.why}</p>}
-      {outcome.ending && <p className={`${text.body} ${styles.told}`}>{outcome.ending}</p>}
+      <p className={text.body}>{outcome.text}</p>
+      {outcome.why && <p className={styles.why}>{outcome.why}</p>}
+      {outcome.ending && <p className={text.body}>{outcome.ending}</p>}
       {!spoiled && !given && <Ladder ladder={ladder} minutes={outcome.minutes} />}
       {step === 4 && !given && past.length > 0 && <p className={text.quiet}>{mine ? 'Your' : 'Their'} turns: {turnsSoFar(player.craze)}</p>}
     </>

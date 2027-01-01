@@ -1,0 +1,124 @@
+/* Heard, not seen: a line or a side of its own is pause enough on screen. */
+.pause {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+.stacked {
+  margin-top: -8px;
+}
+
+.choices :global(.button.button) {
+  flex: 1 1 0;
+  min-width: 96px;
+  min-height: 54px;
+  padding: 5px 10px;
+  border-width: 2px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.stacked :global(.button.button) {
+  flex: 1 1 100%;
+  justify-content: space-between;
+  min-height: 52px;
+  gap: 6px;
+  padding: 4px 14px;
+  text-align: left;
+}
+
+.stacked :global(.button) > :only-child {
+  flex: 1;
+}
+
+.price {
+  flex: none;
+  max-width: 58%;
+  text-align: right;
+}
+
+.price > * {
+  display: block;
+}
+
+.price > b {
+  font-weight: 700;
+}
+
+.price > span {
+  color: var(--quiet);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 17px;
+}
+
+/* What is said at length has the whole width, under the name. */
+.stacked :global(.button)[data-long] {
+  display: block;
+}
+
+[data-long] > .price {
+  display: block;
+  max-width: none;
+  font-size: 15px;
+  text-align: left;
+}
+
+
+:global([data-form='side']) .stacked {
+  margin-top: 0;
+}
+
+:global([data-form='upright']) .stacked :global(.button.button) {
+  padding-inline: 12px;
+}
+
+[data-paper]:has([data-brief]) .choices :global(.button.button) {
+  min-height: 46px;
+  padding-block: 2px;
+}
+
+/* Four of them stand two by two then, each price under its name. */
+:global([data-form='laptop']) [data-paper]:has([data-brief]) .choices > div:has(> button:nth-of-type(4)) > :global(.button.button) {
+  flex: 1 1 40%;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0;
+  padding-inline: 10px;
+}
+
+/* On its side they stand in one line under everything, each price under its name. */
+:global([data-form='side']) .choices :global(.button.button) {
+  flex: 1 1 0;
+  min-height: 46px;
+  padding: 3px 8px;
+  font-size: 16px;
+  line-height: 19px;
+}
+
+:global([data-form='side']) .stacked :global(.button.button) {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0;
+}
+
+:global([data-form='side']) .stacked :global(.button)[data-long] {
+  flex-grow: 2;
+}
+
+:global([data-form='side']) .stacked :global(.button) > :only-child {
+  flex: none;
+}
+
+:global([data-form='side']) .price {
+  max-width: none;
+  text-align: left;
+}
+
+:global([data-form='side']) [data-long] > .price {
+  font-size: 14px;
+  line-height: 17px;
+}

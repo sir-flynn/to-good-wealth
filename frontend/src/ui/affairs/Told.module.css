@@ -1,0 +1,149 @@
+.whose {
+  color: var(--quiet);
+  font-size: 15px;
+  line-height: 22px;
+}
+
+/* A question mark at the end of a line has room for a thumb past the edge, which is nothing to scroll to. */
+.told {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-x: clip;
+  color: var(--words);
+  font-size: 16px;
+  line-height: 20px;
+}
+
+.tale {
+  text-wrap: pretty;
+}
+
+[data-told='story'] > .tale {
+  font-size: 18px;
+  line-height: 25px;
+}
+
+[data-told='offer'] > .tale {
+  color: var(--quiet);
+  line-height: 22px;
+}
+
+/* Words fade where there are more of them to scroll to. */
+.told[data-more]::after {
+  content: '';
+  position: sticky;
+  bottom: 0;
+  flex: none;
+  height: 32px;
+  margin-top: -40px;
+  background: linear-gradient(transparent, var(--ground));
+  pointer-events: none;
+}
+
+/* A little nearer to the words than on a deal, as there is more to say. */
+.figures {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: -8px;
+}
+
+/* Two sums of much the same length have to fit side by side. */
+[data-paper]:has([data-told='offer']) .figures > p > :first-child > b {
+  font-size: clamp(20px, 8vw - 2px, 36px);
+}
+
+:global([data-form='upright']) [data-told='story'] > .tale {
+  line-height: 24px;
+}
+
+:global([data-form]) [data-told='story']:is([data-brief], [data-theirs]) > .tale {
+  font-size: 16px;
+  line-height: 22px;
+}
+
+:global([data-form='side']) .told > .tale.tale {
+  font-size: 16px;
+  line-height: 20px;
+}
+
+:global([data-form='side']) .told {
+  gap: 6px;
+  font-size: 15px;
+  line-height: 18px;
+}
+
+:global([data-form='side']) .figures {
+  gap: 6px;
+  margin-top: 0;
+}
+
+:global([data-form='side']) [data-paper]:has([data-told='offer']) .figures > p > :first-child > b {
+  font-size: clamp(18px, 2.9vw, 25px);
+}
+
+/* Where the things have left the table, the cash stands on the table itself and not on a card of dusk. */
+:global([data-form='side'] [data-card]):has(.told) > p:first-child {
+  color: var(--words);
+}
+
+/* On its side the words have all of the width, and the answers stand in one line below. */
+:global([data-form='side'] [data-paper]):has(.told:not([data-theirs])) {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  gap: 8px 18px;
+}
+
+/* The facts of an offer stand beside its words. */
+:global([data-form='side'] [data-paper]):has([data-split]:not([data-theirs])) {
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+}
+
+:global([data-form='side'] [data-paper]):has(.told:not([data-theirs], [data-split])) > :last-child > * {
+  padding-left: 10px;
+}
+
+:global([data-form='side'] [data-paper]):has(.told:not([data-theirs])) > :last-child:not(:first-child) {
+  display: contents;
+}
+
+:global([data-form='side'] [data-paper]):has(.told:not([data-theirs])) > :last-child:not(:first-child) > :last-child {
+  grid-column: 1 / -1;
+  padding: 0 0 0 10px;
+}
+
+/* The same lines in less room, before anything has to be scrolled to. */
+:is(:global([data-form='side']) [data-paper]:has(.told), [data-paper]:has([data-brief])) .figures {
+  font-size: 15px;
+  line-height: 20px;
+}
+
+:is(:global([data-form='side']) [data-paper]:has(.told), [data-paper]:has([data-brief])) .figures dl > div {
+  min-height: 27px;
+  padding-block: 3px;
+}
+
+:global([data-form='laptop']) [data-paper]:has([data-brief]) h1 {
+  font-size: 23px;
+}
+
+/* The clock and what it is worth, side by side. */
+:global([data-form='side']) [data-paper]:has(.told:not([data-split])) .figures {
+  flex-direction: row;
+  gap: 16px;
+}
+
+:global([data-form='side']) [data-paper]:has(.told:not([data-split])) .figures > * {
+  flex: 1;
+}
+
+/* A tip is still a slip of dusk. What it says of a loan stands on its button too. */
+.told[data-brief] > .tip {
+  display: none;
+}
+
+.tip:not(:empty) {
+  padding: 4px 12px 0;
+  background: var(--ground);
+}

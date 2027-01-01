@@ -1,5 +1,6 @@
 import { money } from '../../net/money'
 import type { GameState, RowCard } from '../../net/protocol'
+import { CouldAnswer } from '../affairs/CouldAnswer'
 import text from '../common/text.module.css'
 import { Fold } from '../help/Fold'
 import { answerPrice, rowChoice, whoseRow } from '../logic/rows'
@@ -22,17 +23,13 @@ export function RowNote({ face, state, watching }: Props) {
   return (
     <>
       {watching && <p className={text.note}>{whoseRow(face, watching, state.row)}</p>}
-      {watching && (
-        <ul className={styles.answers} aria-label="What they can answer">
-          {answers.map((answer) => <li key={answer.label}><span>{answer.label}</span><span>{answerPrice(answer)}</span></li>)}
-        </ul>
-      )}
+      {watching && <CouldAnswer answers={answers.map((answer) => ({ label: answer.label, price: answerPrice(answer) }))} />}
       {step === 'notice' && (
         <p className={styles.terms}>
           Taken from {watching ? 'their' : 'your'} next four paydays. If the race ends first, this is settled then. {most ? `The most any of these could cost is ${money(most)}. ` : ''}Saying nothing costs more.
         </p>
       )}
-      {more && more.length > 0 && <div className={styles.more}><Fold title="Why they ask">{more.map((line) => <p key={line} className={text.quiet}>{line}</p>)}</Fold></div>}
+      {more && more.length > 0 && <Fold title="Why they ask">{more.map((line) => <p key={line} className={text.quiet}>{line}</p>)}</Fold>}
     </>
   )
 }

@@ -3,10 +3,10 @@ import { TwoLines } from '../afford/TwoLines'
 import { money } from '../../net/money'
 import type { CasinoCard, Player } from '../../net/protocol'
 import { Button } from '../common/Button'
-import { ButtonRow } from '../common/ButtonRow'
 import { BET_NAMES, covers, oddsOf, placesFor, winOf } from '../logic/casino'
 import type { ActionSender } from '../turn/useAction'
 import styles from './Casino.module.css'
+import { Choices } from './Choice'
 
 interface Props extends ActionSender { casino: CasinoCard; me: Player; /** The button that walks away, which looks like all the others. */ children: ReactNode }
 
@@ -16,13 +16,13 @@ export function CasinoTable({ casino: { bets, stakes, spins, table, most }, me, 
   const [on, setOn] = useState(1)
   const label = useId()
   const bet = bets[option]
-  if (spins <= 0 || !bet) return <ButtonRow>{children}</ButtonRow>
-  if (most <= 0) return <ButtonRow note="You have won all that one evening can bring. Another bet could only lose.">{children}</ButtonRow>
+  if (spins <= 0 || !bet) return <Choices>{children}</Choices>
+  if (most <= 0) return <Choices stacked={false} note="You have won all that one evening can bring. Another bet could only lose.">{children}</Choices>
   const places = placesFor(bet.kind)
   const spin = (amount: number) => act({ type: 'bet', option, qty: on, amount })
   const capped = [...stakes, table].some((stake) => winOf(bet, stake, most) < stake * bet.pays)
   return (
-    <>
+    <div className={styles.bets}>
       <div className={styles.choice} role="group" aria-label="Which bet">
         {bets.map((each, i) => (
           <Button key={each.kind} className={styles.option} aria-pressed={i === option} disabled={busy} onClick={() => { setOption(i); setOn(1) }}>
@@ -44,7 +44,7 @@ export function CasinoTable({ casino: { bets, stakes, spins, table, most }, me, 
           ))}
         </div>
       )}
-      <ButtonRow note={capped && `One evening can win ${money(most)} more at most, so some of these pay less than ${bet.pays} to 1.`}>
+      <Choices stacked={false} note={capped && `One evening can win ${money(most)} more at most, so some of these pay less than ${bet.pays} to 1.`}>
         <div className={styles.stakes}>
           {stakes.map((stake) => {
             const short = stake - me.cash
@@ -63,7 +63,7 @@ export function CasinoTable({ casino: { bets, stakes, spins, table, most }, me, 
           )}
           {children}
         </div>
-      </ButtonRow>
-    </>
+      </Choices>
+    </div>
   )
 }

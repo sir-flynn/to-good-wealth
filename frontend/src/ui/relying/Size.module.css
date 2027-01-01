@@ -11,6 +11,6 @@
 }
 
 .size > .full {
-  border-color: var(--lamplight);
-  background: var(--lamplight);
+  border-color: var(--note);
+  background: var(--note);
 }
