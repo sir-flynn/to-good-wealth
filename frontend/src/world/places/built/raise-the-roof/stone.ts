@@ -55,7 +55,7 @@ export const hewn = () => rock('hewn', `float near=${seen(0.3)},close_=${seen(0.
   float upright=1.-smoothstep(.55,.85,abs(vFace.y)),run=vn(vec2(flat_w.x*2.3+grain.x*.5,vP.y*.13))*.6+vn(vec2(flat_w.x*6.1,vP.y*.24+4.))*.4;
   vec3 k=mix(vec3(.30,.108,.062),vec3(.45,.185,.112),big.x*.5+patch_.x*.5);k=mix(k,vec3(.56,.41,.335)*(.84+.24*patch_.x)*(.9+.2*fine.x),(1.-upright)*.92);k*=1.-.46*smoothstep(.5,.78,run+told.b*.34-.1)*mix(.5,1.,told.b)*upright;
   ${LICHEN}float grows=smoothstep(.1,-.07,patch_.x*.42+grain.x*.24+fine.x*.3+run*.12-told.r*1.02);k=mix(k,gold*(.66+.6*fine.x),grows*.8);
-  vec3 cut=picks(flat_w+grain.yz*.02,.17)*${seen(0.07)}*upright,some=dots(flat_w*5.+patch_.x,.3)*${seen(0.07)}*.7,small=dots(flat_w*15.,.45)*${seen(0.03)}*.6;
+  vec3 cut=picks(flat_w+grain.yz*.02,.17)*${seen(0.07)}*upright,some=dots(flat_w*5.+patch_.x,.3)*${seen(0.07)}*.7,small=vec3(0.);if(${seen(0.03)}>0.)small=dots(flat_w*15.,.45)*${seen(0.03)}*.6;
   diffuseColor.rgb=k*(.84+.32*mix(.5,grain.x,near))*(.88+.24*mix(.5,fine.x,close_))*(1.-.34*min(1.,some.x+small.x))*(1.-.16*cut.x)*told.g;vec2 g=-.011*cut.yz-(.016*5.)*some.yz-(.006*15.)*small.yz;
   gSlope=patch_.yzw*.05+grain.yzw*.1*near+fine.yzw*.07*close_+${BACK}*upright;`, DoubleSide)
 
@@ -65,9 +65,9 @@ export const bedrock = () => rock('bedrock', `float near=${seen(0.45)},close_=${
   vec3 k=mix(vec3(.20,.077,.049),vec3(.40,.17,.107),big.x*.45+patch_.x*.35+grain.x*.2);k=mix(k,vec3(.43,.25,.175),smoothstep(.62,.8,grain.x*.6+big.x*.4)*.5);k=mix(k,vec3(.34,.205,.155)*(.6+.5*patch_.x+.3*grain.x),(1.-stands)*.85);
   k=mix(k,k*vec3(.3,.34,.38),smoothstep(.44,.6,run+told.b*.22)*stands*(.75+.25*fine.x));k=mix(k,vec3(.26,.22,.13),smoothstep(.66,.82,run+.16*grain.x+.14*(fine.x-.5))*stands*.3);
   ${LICHEN}float grows=smoothstep(.1,-.07,patch_.x*.42+grain.x*.24+fine.x*.3+run*.12-told.r);k=mix(k,gold*(.6+.6*fine.x),grows*.75);
-  vec3 cut=picks(flat_w+patch_.yz*.05,.3)*${seen(0.12)}*stands*smoothstep(.25,.5,big.x*.5+patch_.x*.5),some=dots(flat_w*2.3+grain.x,.3)*${seen(0.16)}*.7,small=dots(flat_w*8.,.45)*${seen(0.06)}*.6;float bed=vP.y*.74+patch_.x*.3+grain.x*.08,ledge=smoothstep(.014+dot_,.0,abs(fract(bed)-.5))*near*stands*smoothstep(.35,.6,vn(vec2(flat_w.x*.8,floor(bed)*7.)));
+  vec3 cut=picks(flat_w+patch_.yz*.05,.3)*${seen(0.12)}*stands*smoothstep(.25,.5,big.x*.5+patch_.x*.5),some=dots(flat_w*2.3+grain.x,.3)*${seen(0.16)}*.7,small=vec3(0.);if(${seen(0.06)}>0.)small=dots(flat_w*8.,.45)*${seen(0.06)}*.6;float bed=vP.y*.74+patch_.x*.3+grain.x*.08,ledge=smoothstep(.014+dot_,.0,abs(fract(bed)-.5))*near*stands*smoothstep(.35,.6,vn(vec2(flat_w.x*.8,floor(bed)*7.)));
   diffuseColor.rgb=k*(.8+.4*mix(.5,grain.x,near))*(.86+.28*mix(.5,fine.x,close_))*(1.-.4*min(1.,some.x+small.x))*(1.-.2*cut.x)*(1.-.35*ledge)*told.g;vec2 g=-.02*cut.yz-(.05*2.3)*some.yz-(.015*8.)*small.yz;
-  vec4 grit=t3(vP*27.+fine.yzw)*${seen(0.035)};diffuseColor.rgb*=.86+.28*mix(.5,grit.x,${seen(0.035)});
+  vec4 grit=vec4(0.);if(${seen(0.035)}>0.)grit=t3(vP*27.+fine.yzw)*${seen(0.035)};diffuseColor.rgb*=.86+.28*mix(.5,grit.x,${seen(0.035)});
   // close to, one sees the chips that were struck off
   float by=${seen(0.06)};if(by>0.){vec2 chip=split(flat_w*vec2(6.5,3.6)+grain.yz*.5+fine.yz*.22);diffuseColor.rgb*=mix(1.,(.84+.32*chip.y)*(1.-.12*smoothstep(.1,.0,chip.x)),by*stands);g+=(vec2(chip.y,fract(chip.y*7.))-.5)*.5*by;}gSlope=patch_.yzw*.2+grain.yzw*.3*near+fine.yzw*.2*close_+grit.yzw*.12+${BACK}*stands;`)
 
@@ -78,13 +78,13 @@ export const bareRock = () => rock('bare rock', `float near=${seen(0.45)},close_
   float skin=smoothstep(-.03,.045,big.x*.35+patch_.x*.4+grain.x*.25+(fine.x-.5)*.22+(s.y-.5)*.2-.4-worn*.45-tool*.12);
   vec3 red=mix(vec3(.265,.157,.122),vec3(.37,.243,.195),patch_.x*.6+grain.x*.4),grey=mix(vec3(.205,.172,.155),vec3(.355,.298,.265),big.x*.4+grain.x*.6);vec3 k=mix(red,grey,skin)*(.9+.2*s.y);k=mix(k,vec3(.45,.37,.315)*(.86+.28*grain.x),worn*.52);
   float hollow=vn(p*.31+3.)*.62+vn(p*.93)*.24+grain.x*.14,sand=smoothstep(.5,.6,hollow+.06*(fine.x-.5))*flat_*(1.-.6*tool),damp=smoothstep(.6,.66,hollow+(fine.x-.5)*.06)*flat_,pool=smoothstep(.735,.75+dot_*.1,hollow+(fine.x-.5)*.02)*smoothstep(.95,.98,vFace.y)*(1.-worn)*(1.-tool);
-  vec4 grit=t3(vP*33.+fine.yzw)*${seen(0.03)};float speck=h21(floor(p*38.)),beds=(patch_.x*.5+grain.x*.22+vn(p*.33+60.)*.9+fine.x*.05)*6.5,broad=fwidth(beds),bed=fract(beds),flake=smoothstep(.05+broad*1.3,.0,bed)*clamp(1.5-broad*3.,0.,1.)*(1.-worn)*(1.-sand);k*=mix(1.,.86+.28*h21(vec2(floor(beds),4.)),(1.-.7*worn)*flat_);k=mix(k,mix(vec3(.36,.19,.12),vec3(.5,.34,.25),speck*${seen(0.03)}+.5*(1.-${seen(0.03)})),sand*.62);
+  vec4 grit=vec4(0.);if(${seen(0.03)}>0.)grit=t3(vP*33.+fine.yzw)*${seen(0.03)};float speck=h21(floor(p*38.)),beds=(patch_.x*.5+grain.x*.22+vn(p*.33+60.)*.9+fine.x*.05)*6.5,broad=fwidth(beds),bed=fract(beds),flake=smoothstep(.05+broad*1.3,.0,bed)*clamp(1.5-broad*3.,0.,1.)*(1.-worn)*(1.-sand);k*=mix(1.,.86+.28*h21(vec2(floor(beds),4.)),(1.-.7*worn)*flat_);k=mix(k,mix(vec3(.36,.19,.12),vec3(.5,.34,.25),speck*${seen(0.03)}+.5*(1.-${seen(0.03)})),sand*.62);
   // and it is mottled all over, as tuff is, with what was in the ash
   vec4 ash=t3(vP*5.1+grain.yzw*.5);k*=1.-.2*smoothstep(.56,.74,ash.x)*${seen(0.16)}*(1.-.5*worn);k=mix(k,vec3(.5,.42,.36),smoothstep(.34,.24,ash.x)*${seen(0.16)}*.2);
   // lichen grows in rounds: most of it black, some pale and some yellow
   float soot=dots(p*.9+grain.yw*.1,.5).x*.9+dots(p*2.3+fine.yw*.05+7.,.42).x;soot*=smoothstep(.3,.52,fine.x*.6+grain.x*.5)*skin*(1.-sand);k=mix(k,vec3(.085,.07,.062),min(1.,soot)*.72);
   float pale=dots(p*1.7+30.+fine.yw*.06,.3).x*smoothstep(.28,.5,fine.x)*(1.-sand)*(1.-worn);k=mix(k,h21(floor(p*1.7+30.))<.14?vec3(.52,.37,.12):vec3(.46,.44,.36),pale*.62);
-  float rough_=(1.-.75*worn)*(1.-sand)*smoothstep(.3,.62,vn(p*.6+50.));vec3 some=dots(p*2.1+grain.yw*.08,.4)*${seen(0.2)}*rough_,small=dots(p*6.5+patch_.x,.45)*${seen(0.08)}*.8*rough_,least=dots(p*19.,.5)*${seen(0.027)}*.6*(1.-.6*worn),cut=picks(mat2(.94,.34,-.34,.94)*p,.24)*tool*smoothstep(.3,.6,vn(p*.9+80.))*${seen(0.1)}*(1.-.5*worn);
+  float rough_=(1.-.75*worn)*(1.-sand)*smoothstep(.3,.62,vn(p*.6+50.));vec3 some=dots(p*2.1+grain.yw*.08,.4)*${seen(0.2)}*rough_,small=dots(p*6.5+patch_.x,.45)*${seen(0.08)}*.8*rough_,least=vec3(0.),cut=vec3(0.);if(${seen(0.027)}>0.)least=dots(p*19.,.5)*${seen(0.027)}*.6*(1.-.6*worn);if(tool>0.)cut=picks(mat2(.94,.34,-.34,.94)*p,.24)*tool*smoothstep(.3,.6,vn(p*.9+80.))*${seen(0.1)}*(1.-.5*worn);
   float gone=max(crack,hair*.7)*flat_;k=mix(k,vec3(.33,.3,.12),smoothstep(.1,.03,gape)*crack*smoothstep(.55,.68,vn(p*.7+20.))*.6);
   diffuseColor.rgb=k*(.84+.32*mix(.5,grain.x,near))*(.76+.48*mix(.5,fine.x,close_))*(1.-.38*min(1.,some.x+small.x+least.x))*(1.-.14*cut.x)*(.9+.2*grit.x+.1*(1.-${seen(0.03)}))*(1.-.62*gone)*(1.-.24*flake*flat_)*mix(1.,.84,damp)*told.g;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.3+vec3(.085,.096,.11),pool);gWet=max(pool,damp*.3);
   gSlope=(patch_.yzw*.1+grain.yzw*.12*near+fine.yzw*.13*close_+grit.yzw*.09)*(1.-.6*sand);vec2 g=-(.05*2.1)*some.yz-(.018*6.5)*small.yz-(.005*19.)*least.yz-.016*(cut.yz*mat2(.94,.34,-.34,.94));gSlope+=vec3(g.x,0.,g.y)*flat_;`)
