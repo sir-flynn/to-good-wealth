@@ -15,8 +15,11 @@ import { OfferLetter } from '../../../src/ui/honours/OfferLetter'
 import { Hud } from '../../../src/ui/Hud'
 import { card, holding } from '../../../src/ui/logic/testState'
 import { Dialog } from '../../../src/ui/common/Dialog'
+import { fetchPapers } from '../../../src/ui/table/papers/usePapers'
 import type { Drawn } from '../moment'
 import { evening, goodLife } from '../people'
+
+await fetchPapers() // which a game does as it begins
 
 function InGame({ tips = false }: { tips?: boolean }) {
   useState(() => {

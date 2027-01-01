@@ -19,6 +19,7 @@ import { PlacesContext } from './usePlaces'
 import { ActionPanel } from '../turn/ActionPanel'
 import { WatchStage } from '../turn/WatchStage'
 import { LetterForm } from './forms/letter'
+import { fetchPapers } from './papers/usePapers'
 import { CardMoment } from './stages/card'
 
 vi.hoisted(() => {
@@ -93,7 +94,8 @@ const WATCHED: Record<string, (now: GameState) => ReactNode> = {
   ActionPanel: (now) => <ActionPanel state={now} me={player()} moving={false} />,
 }
 
-it.each(Object.entries(WATCHED))('%s says of a letter of somebody else only that it came', (_, show) => {
+it.each(Object.entries(WATCHED).flatMap(([name, show]) => [[name, false, show] as const, [name, true, show] as const]))('%s says of a letter of somebody else only that it came, with the papers here: %s', async (_, here, show) => {
+  if (here) await fetchPapers()
   for (const now of Object.values(LETTERS)) {
     const html = renderToStaticMarkup(show(now))
     expect(html).not.toContain(SECRET)

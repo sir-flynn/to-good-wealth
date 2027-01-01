@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import advice from '../../../../backend/internal/game/content/advice.json'
 import taxWords from '../../../../backend/internal/game/content/tax.json'
 import type { Approach, Card, GameState, Letter as Kept } from '../../net/protocol'
 import { card, player, state } from '../logic/testState'
 import { gistOf, referenceOf, sumsOf } from '../logic/letters'
 import { AskedAbout } from '../tax/HiddenAsked'
+import { fetchPapers } from '../table/papers/usePapers'
 import { ActionPanel } from '../turn/ActionPanel'
 import { EnvelopeMark } from './EnvelopeMark'
 import { Letter } from './Letter'
@@ -19,6 +20,8 @@ import { Stamp } from './Seal'
 vi.hoisted(() => {
   globalThis.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
 })
+
+beforeAll(fetchPapers)
 
 const html = (node: ReactNode) => renderToStaticMarkup(node)
 const words = (node: ReactNode) => html(node).replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/\s+/g, ' ').replace(/ ([,.])/g, '$1').trim()

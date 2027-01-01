@@ -2,3 +2,9 @@
 .answers.answers button {
   flex: 1 0 100%;
 }
+
+.told {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

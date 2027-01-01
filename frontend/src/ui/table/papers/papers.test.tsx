@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import type { Card, GameState, Player } from '../../../net/protocol'
 import { card, holding, player, state } from '../../logic/testState'
-import { BillForm } from './bill'
-import { LetterForm } from './letter'
-import { PaydayForm, paySlip } from './payday'
-import { ReportForm } from './report'
+import { BillForm } from '../forms/bill'
+import { LetterForm } from '../forms/letter'
+import { PaydayForm } from '../forms/payday'
+import { ReportForm } from '../forms/report'
+import { paySlip } from './Payday'
+import { fetchPapers } from './usePapers'
 
 vi.hoisted(() => {
   globalThis.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
@@ -18,6 +20,13 @@ const draw = (Form: typeof BillForm, it: Card, me: Partial<Player> = {}, patch: 
   return words(<Form card={it} state={state([mine, player({ id: 'bea', name: 'Bea' })], { card: it, ...patch })} me={mine} act={() => {}} busy={false} />)
 }
 const roll = (patch: object) => ({ playerId: 'me', seq: 1, dice: [1], ring: 'inner', from: 0, to: 1, ...patch }) as never
+
+it('draws the card of before while the papers are on their way, with all that it says', () => {
+  expect(draw(BillForm, card({ kind: 'bill', title: 'The boiler', body: 'It has opinions.', cost: 650 }))).toMatch(/The boiler.*It has opinions.*£650 already paid.*Continue$/)
+})
+
+describe('once the papers are here', () => {
+beforeAll(fetchPapers)
 
 describe('a bill', () => {
   const boiler = card({ kind: 'bill', title: 'The boiler', body: 'It has opinions.', cost: 650 })
@@ -77,4 +86,5 @@ describe('a letter from people', () => {
     expect(page).not.toMatch(/Ministry|Our reference|every patience/)
   })
   it('is no secret', () => expect(draw(LetterForm, people, {}, { turnId: 'bea', waiting: ['bea'] })).toContain('Somebody writes.'))
+})
 })

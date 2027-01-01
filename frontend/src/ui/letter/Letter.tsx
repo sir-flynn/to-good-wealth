@@ -17,15 +17,17 @@ interface Props {
   heading?: 'h1' | 'h3'
   /** Somebody else who writes, on paper without a seal or a number. */
   from?: string
+  /** As it lies on the table. */
+  className?: string
   /** What else belongs to its words. */
   children?: ReactNode
 }
 
 /** A letter on white paper, folded once. One from the Ministry is drawn from its words and figures alone, so a false one looks exactly as official. */
-export function Letter({ to, title, body, sums = [], stamp, heading: Heading = 'h3', from, children }: Props) {
+export function Letter({ to, title, body, sums = [], stamp, heading: Heading = 'h3', from, className = '', children }: Props) {
   return (
-    <article className={`${styles.letter} ${Heading === 'h1' ? styles.lies : ''}`} data-on="paper" aria-label={`Letter: ${title}`}>
-      <header className={styles.top} data-part>
+    <article className={`${styles.letter} ${className}`} data-stamped={stamp} data-on="paper" aria-label={`Letter: ${title}`}>
+      <header className={styles.top} data-part="top">
         {from ? <p className={styles.head}><strong>{from}</strong></p> : (
           <div className={styles.head}>
             <Ring className={styles.seal} />
@@ -38,13 +40,13 @@ export function Letter({ to, title, body, sums = [], stamp, heading: Heading = '
         </dl>
         <Heading className={styles.title} tabIndex={Heading === 'h1' ? -1 : undefined}>{title}</Heading>
       </header>
-      <div className={`${styles.words} ${stamp && sums.length === 0 ? styles.stamped : ''}`} data-part>
+      <div className={`${styles.words} ${stamp && sums.length === 0 ? styles.stamped : ''}`} data-part="words">
         <p>{body}</p>
         {children}
         {!from && sums.length === 0 && <Ending />}
       </div>
       {sums.length > 0 && (
-        <div className={`${styles.figures} ${stamp ? styles.stamped : ''}`} data-part>
+        <div className={`${styles.figures} ${stamp ? styles.stamped : ''}`} data-part="sums">
           <table className={styles.sums}>
             <tbody>
               {sums.map(({ label, value, strong, explain }) => (
@@ -63,4 +65,4 @@ export function Letter({ to, title, body, sums = [], stamp, heading: Heading = '
   )
 }
 
-const Ending = () => <p className={styles.ending}>Yours, with every patience,<br />The Ministry</p>
+const Ending = () => <footer className={styles.ending}>Yours, with every patience,<br />The Ministry</footer>

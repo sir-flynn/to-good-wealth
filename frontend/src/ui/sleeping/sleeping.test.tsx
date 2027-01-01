@@ -3,7 +3,6 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it, vi } from 'vitest'
 import type { HomeQuestion, Sleeping } from '../../net/protocol'
 import { HowToPlay } from '../help/HowToPlay'
-import { card } from '../logic/testState'
 import { Away } from './SleepingNews'
 import { SleepingStage } from './SleepingStage'
 
@@ -17,14 +16,14 @@ const question: HomeQuestion = { title: 'The sums do not work', body: 'Your home
 const sleeping: Sleeping = { inCar: true, home: 440, costs: 180, goHome: 250, paydays: 2, left: 1, saved: 520, cost: 152 }
 
 it('asks in private, with what each answer means and real help beside it', () => {
-  const page = words(<SleepingStage question={question} card={card({})} waiting {...idle} />)
+  const page = words(<SleepingStage question={question} waiting {...idle} />)
   for (const part of ['The sums do not work', 'Only you can see this.', 'If this is happening to you', 'Ask for help first. A free adviser.', 'Stay where you are. Nothing changes.']) expect(page).toContain(part)
   expect(page).not.toContain('Carry on')
 })
 
 it('says what follows from the answer', () => {
   const outcome = { chosen: 0, result: '' as const, text: 'You have an appointment.' }
-  const page = words(<SleepingStage question={{ ...question, outcome }} card={card({})} waiting {...idle} />)
+  const page = words(<SleepingStage question={{ ...question, outcome }} waiting {...idle} />)
   expect(page).toContain('You chose: ask for help first. You have an appointment.')
   expect(page).toContain('Carry on')
 })

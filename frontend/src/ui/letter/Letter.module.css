@@ -42,7 +42,6 @@
   display: block;
   color: var(--quiet);
   font-size: 15px;
-  font-weight: 500;
   line-height: 19px;
 }
 
@@ -55,17 +54,12 @@
   font-size: 15px;
   font-weight: 500;
   line-height: 20px;
-}
-
-.reference > div {
-  display: flex;
-  gap: 5px;
-  min-width: 0;
-}
-
-.reference dd {
-  margin: 0;
   overflow-wrap: anywhere;
+}
+
+.reference :is(dt, dd) {
+  display: inline;
+  margin: 0;
 }
 
 .title {
@@ -135,30 +129,8 @@
   transform: rotate(-11deg);
 }
 
-/* On the table it gives way where it must, and then its words are scrolled to and never its sums. */
-.lies > :is(.top, .figures) {
-  flex: none;
-}
-
-.lies > .words {
-  flex: 0 1 auto;
-  min-height: 44px;
-  overflow: hidden auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--faint) transparent;
-}
-
-.lies > .words > * {
-  flex: none;
-}
-
 /* On a phone the sums matter more than the ceremony. */
 @container (max-width: 360px) {
-  .head {
-    gap: 9px;
-    padding-bottom: 11px;
-  }
-
   .seal {
     width: 39px;
   }
@@ -168,14 +140,10 @@
     line-height: 20px;
   }
 
-  .head span {
-    font-size: 14px;
-    line-height: 17px;
-  }
-
+  .head span,
   .reference {
-    margin-top: 9px;
     font-size: 14px;
+    line-height: 18px;
   }
 
   .title {
@@ -184,166 +152,8 @@
     line-height: 28px;
   }
 
-  .words {
-    padding-top: 6px;
-    line-height: 21px;
-  }
-
-  .sums {
-    margin-top: 8px;
-  }
-
   .sums th,
   .sums td {
     padding-block: 2px;
-  }
-
-  .ending {
-    margin-top: 8px;
-    line-height: 20px;
-  }
-}
-
-:global([data-form='upright']) .lies {
-  padding-inline: 19px;
-}
-
-:global([data-form='upright']) .lies > .top {
-  padding-top: 14px;
-}
-
-:global([data-form='upright']) .lies > :nth-last-child(1 of :is(.words, .figures)) {
-  padding-bottom: 14px;
-}
-
-/* On its side, and on the smallest phones, nobody signs it. */
-:global([data-form='side']) .lies {
-  padding-inline: 16px;
-  line-height: 20px;
-}
-
-:global([data-form='side']) .lies > .top {
-  padding-top: 8px;
-}
-
-:global([data-form='side']) .lies > :nth-last-child(1 of :is(.words, .figures)) {
-  padding-bottom: 9px;
-}
-
-:global([data-form='side']) .lies .head {
-  padding-bottom: 5px;
-}
-
-:global([data-form='side']) .lies .seal {
-  width: 32px;
-}
-
-:global([data-form='side']) .lies .head span,
-
-
-:global([data-form='side']) .lies .reference {
-  margin-top: 4px;
-  font-size: 14px;
-}
-
-:global([data-form='side']) .lies .title {
-  margin-top: 4px;
-  font-size: 19px;
-  line-height: 24px;
-}
-
-:global([data-form='side']) .lies .words {
-  gap: 4px;
-  padding-top: 3px;
-  font-size: 15px;
-  line-height: 19px;
-}
-
-:global([data-form='side']) .lies .sums {
-  margin-top: 4px;
-  font-size: 15px;
-}
-
-:global([data-form='side']) .lies :is(th, td) {
-  padding-block: 0;
-}
-
-:global([data-form='side']) .lies .stamped {
-  min-height: 72px;
-}
-
-:global([data-form='side']) .lies .stamped > * {
-  width: calc(100% - 72px);
-}
-
-:global([data-form='side']) .lies .stamp {
-  right: 12px;
-  bottom: 8px;
-  width: 64px;
-}
-
-@media (orientation: portrait) and (max-height: 760px), (orientation: landscape) and (max-height: 720px) {
-  /* The stamp beside the sums, where there is no name for it to stand beside. */
-  .lies .stamped {
-    min-height: 76px;
-  }
-
-  .lies .stamped > * {
-    width: calc(100% - 72px);
-  }
-
-  .lies .stamp {
-    right: 12px;
-    bottom: 10px;
-    width: 64px;
-  }
-
-  .lies .ending {
-    display: none;
-  }
-
-  .lies .head {
-    padding-bottom: 7px;
-  }
-
-  .lies .reference {
-    margin-top: 6px;
-  }
-
-  .lies .title {
-    margin-top: 6px;
-    font-size: 20px;
-    line-height: 25px;
-  }
-}
-
-/* As little of the letterhead as still says whose it is. */
-@media (max-height: 660px) {
-  .lies.lies > .top {
-    padding-top: 10px;
-  }
-
-  .lies.lies > :nth-last-child(1 of :is(.words, .figures)) {
-    padding-bottom: 10px;
-  }
-
-  .lies .head span {
-    display: none;
-  }
-
-  .lies .seal {
-    width: 32px;
-  }
-
-  .lies .sums {
-    margin-top: 5px;
-  }
-
-  .lies :is(th, td) {
-    padding-block: 1px;
-  }
-
-  .lies > .words {
-    min-height: 21px;
   }
 }

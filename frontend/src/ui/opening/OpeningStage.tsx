@@ -10,7 +10,6 @@ import { Emblem } from '../table/emblems/Emblem'
 import { PaperCard } from '../table/PaperCard'
 import { Rows } from '../table/Rows'
 import { usePlaces } from '../table/usePlaces'
-import styles from './OpeningStage.module.css'
 
 interface Props { state: GameState; me: Player; onCarryOn: () => void }
 
@@ -30,7 +29,7 @@ export function OpeningStage({ state, me, onCarryOn }: Props) {
       words={
         <>
           {state.race && <p>It is a race to {state.race.flag} points. {me.holdings.length > 0 && `You begin with ${listOf(me.holdings.map(({ name }) => name))}${me.holdings.some(({ tied }) => tied) ? ', which you cannot sell in the first five rounds' : ''}. `}Your first 10 are for leaving The Grind.</p>}
-          {guiding && <div className={styles.tip} data-on="dusk"><FirstSteps /></div>}
+          {guiding && <div data-on="dusk"><FirstSteps /></div>}
         </>
       }
       figures={

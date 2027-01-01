@@ -15,16 +15,11 @@
   gap: 0 16px;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--rule);
-  font-size: 16px;
   font-weight: 600;
-  line-height: 22px;
 }
 
 .to {
   margin-top: 14px;
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 22px;
   overflow-wrap: anywhere;
 }
 
@@ -60,17 +55,7 @@
   }
 
   .title {
-    margin: 6px 0;
     font-size: 21px;
-    line-height: 27px;
-  }
-
-  .to {
-    margin-top: 8px;
-  }
-
-  .answers {
-    gap: 8px;
   }
 
   .answers button {

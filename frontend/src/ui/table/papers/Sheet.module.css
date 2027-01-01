@@ -1,0 +1,161 @@
+/* A letter as it lies on the table, by the parts that `Letter` has. In a list or a sheet it needs none of this. It gives way where it must, and then its words are scrolled to and never its sums. */
+.lies > :is([data-part='top'], [data-part='sums']) {
+  flex: none;
+}
+
+.lies > [data-part='words'] {
+  flex: 0 1 auto;
+  min-height: 44px;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--faint) transparent;
+}
+
+.lies > [data-part='words'] > * {
+  flex: none;
+}
+
+:global([data-form='upright']) .lies {
+  padding-inline: 19px;
+}
+
+:global([data-form='upright']) .lies > [data-part='top'] {
+  padding-top: 14px;
+}
+
+:global([data-form='upright']) .lies > :nth-last-child(1 of :is([data-part='words'], [data-part='sums'])) {
+  padding-bottom: 14px;
+}
+
+/* On its side, and on the smallest phones, nobody signs it. */
+:global([data-form='side']) .lies {
+  padding-inline: 16px;
+  line-height: 20px;
+}
+
+:global([data-form='side']) .lies > [data-part='top'] {
+  padding-top: 8px;
+}
+
+:global([data-form='side']) .lies > :nth-last-child(1 of :is([data-part='words'], [data-part='sums'])) {
+  padding-bottom: 9px;
+}
+
+:global([data-form='side']) .lies header > :first-child {
+  padding-bottom: 5px;
+}
+
+:global([data-form='side']) .lies header svg {
+  width: 32px;
+}
+
+:global([data-form='side']) .lies :is(header div span, footer) {
+  display: none;
+}
+
+:global([data-form='side']) .lies header dl {
+  margin-top: 4px;
+  font-size: 14px;
+}
+
+:global([data-form='side']) .lies h1 {
+  margin-top: 4px;
+  font-size: 19px;
+  line-height: 24px;
+}
+
+:global([data-form='side']) .lies [data-part='words'] {
+  gap: 4px;
+  padding-top: 3px;
+  font-size: 15px;
+  line-height: 19px;
+}
+
+:global([data-form='side']) .lies table {
+  margin-top: 4px;
+  font-size: 15px;
+}
+
+:global([data-form='side']) .lies :is(th, td) {
+  padding-block: 0;
+}
+
+:global([data-form='side']) .lies[data-stamped] > :nth-last-child(2) {
+  min-height: 72px;
+}
+
+:global([data-form='side']) .lies[data-stamped] > :nth-last-child(2) > * {
+  width: calc(100% - 72px);
+}
+
+:global([data-form='side']) .lies > svg {
+  right: 12px;
+  bottom: 8px;
+  width: 64px;
+}
+
+@media (orientation: portrait) and (max-height: 760px), (orientation: landscape) and (max-height: 720px) {
+  /* The stamp beside the sums, where there is no name for it to stand beside. */
+  .lies[data-stamped] > :nth-last-child(2) {
+    min-height: 76px;
+  }
+
+  .lies[data-stamped] > :nth-last-child(2) > * {
+    width: calc(100% - 72px);
+  }
+
+  .lies > svg {
+    right: 12px;
+    bottom: 10px;
+    width: 64px;
+  }
+
+  .lies footer {
+    display: none;
+  }
+
+  .lies header > :first-child {
+    padding-bottom: 7px;
+  }
+
+  .lies header dl {
+    margin-top: 6px;
+  }
+
+  .lies h1 {
+    margin-top: 6px;
+    font-size: 20px;
+    line-height: 25px;
+  }
+}
+
+/* As little of the letterhead as still says whose it is. */
+@media (max-height: 660px) {
+  .lies.lies > [data-part='top'] {
+    padding-top: 10px;
+  }
+
+  .lies.lies > :nth-last-child(1 of :is([data-part='words'], [data-part='sums'])) {
+    padding-bottom: 10px;
+  }
+
+  .lies header div span {
+    display: none;
+  }
+
+  .lies header svg {
+    width: 32px;
+  }
+
+  .lies table {
+    margin-top: 5px;
+  }
+
+  .lies :is(th, td) {
+    padding-block: 1px;
+  }
+
+  .lies > [data-part='words'] {
+    min-height: 21px;
+  }
+}
