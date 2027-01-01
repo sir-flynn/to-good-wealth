@@ -1,41 +1,46 @@
-import type { GameState, Player } from '../net/protocol'
-import { useGame } from '../net/store'
-import { Reputation } from './fame/Reputation'
-import { HowToPlay } from './help/HowToPlay'
-import { InvestorReports } from './investor/InvestorReports'
-import { LandmarksDialog } from './landmarks/LandmarksDialog'
-import { LettersPanel } from './letter/LettersPanel'
-import { Statement } from './money/Statement'
+import type { ReactNode } from 'react'
 import type { PanelName } from './panels'
-import { Passport } from './passport/Passport'
-import { TableDialog } from './players/TableDialog'
-import { RaceDialog } from './race/RaceDialog'
-import { RowDialog } from './rows/RowDialog'
-import { WorldDialog } from './world/WorldDialog'
+import { BorrowingSheet } from './table/sheets/borrowing'
+import { CountingSheet } from './table/sheets/counting'
+import { CourtSheet } from './table/sheets/court'
+import { DreamSheet } from './table/sheets/dream'
+import { HelpSheet } from './table/sheets/help'
+import { InvestorSheet } from './table/sheets/investor'
+import { LandmarksSheet } from './table/sheets/landmarks'
+import { LettersSheet } from './table/sheets/letters'
+import { OwnedSheet } from './table/sheets/owned'
+import { PassportSheet } from './table/sheets/passport'
+import { PlateSheet } from './table/sheets/plate'
+import type { SheetProps } from './table/sheets/props'
+import { RaceSheet } from './table/sheets/race'
+import { ReputationSheet } from './table/sheets/reputation'
+import { RowSheet } from './table/sheets/row'
+import { StatementSheet } from './table/sheets/statement'
+import { TableSheet } from './table/sheets/table'
+import { WorldSheet } from './table/sheets/world'
 
-interface Props { name: PanelName; state: GameState; me: Player; onClose: () => void }
-
-/** While somebody else's piece is on its way the money on the page waits for it, but shares are bought with what is there now. */
-function Market({ state, me, onClose }: Omit<Props, 'name'>) {
-  const now = useGame((s) => s.state)
-  const live = now && state.turnId !== me.id ? now : state
-  return <InvestorReports state={live} me={live.players.find(({ id }) => id === me.id) ?? me} onClose={onClose} />
+/** Each has a file of its own, so that whoever changes one opens no other. */
+export const SHEETS: Record<PanelName, (props: SheetProps) => ReactNode> = {
+  statement: StatementSheet,
+  borrowing: BorrowingSheet,
+  owned: OwnedSheet,
+  counting: CountingSheet,
+  court: CourtSheet,
+  dream: DreamSheet,
+  plate: PlateSheet,
+  reputation: ReputationSheet,
+  world: WorldSheet,
+  row: RowSheet,
+  passport: PassportSheet,
+  investor: InvestorSheet,
+  race: RaceSheet,
+  table: TableSheet,
+  letters: LettersSheet,
+  landmarks: LandmarksSheet,
+  help: HelpSheet,
 }
 
-export function OpenedPanel({ name, state, me, onClose }: Props) {
-  switch (name) {
-    case 'statement': return <Statement state={state} me={me} onClose={onClose} />
-    case 'borrowing': return <Statement state={state} me={me} onClose={onClose} at="Borrowing" />
-    case 'counting': return <Statement state={state} me={me} onClose={onClose} at="Counting on you" />
-    case 'world': return <WorldDialog state={state} me={me} onClose={onClose} />
-    case 'row': return <RowDialog state={state} onClose={onClose} />
-    case 'passport': return <Passport state={state} me={me} onClose={onClose} />
-    case 'investor': return <Market state={state} me={me} onClose={onClose} />
-    case 'race': return <RaceDialog state={state} me={me} onClose={onClose} />
-    case 'table': return <TableDialog state={state} myId={me.id} onClose={onClose} />
-    case 'reputation': return <Reputation state={state} me={me} onClose={onClose} />
-    case 'letters': return <LettersPanel me={me} onClose={onClose} />
-    case 'landmarks': return <LandmarksDialog state={state} me={me} onClose={onClose} />
-    case 'help': return <HowToPlay onClose={onClose} />
-  }
+export function OpenedPanel({ name, ...props }: SheetProps & { name: PanelName }) {
+  const Sheet = SHEETS[name]
+  return <Sheet {...props} />
 }

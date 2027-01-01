@@ -1,41 +1,37 @@
 import { useEffect, useRef } from 'react'
-import type { GameState, Player } from '../../net/protocol'
+import type { GameState, Phase, Player } from '../../net/protocol'
 import { useGame, useMyMove } from '../../net/store'
-import { CardStage } from '../card/CardStage'
 import { CallVote } from '../closing/CallVote'
-import { ClockNews } from '../closing/ClockNews'
-import { DreamNews } from '../closing/DreamNews'
 import { EncoreBar } from '../closing/EncoreBar'
 import { useClockNews } from '../closing/useClockNews'
 import { useDreamNews } from '../closing/useDreamNews'
 import { useMoreBelow } from '../common/useMoreBelow'
-import { LegacyNews } from '../craze/LegacyNews'
 import { useLegacyNews } from '../craze/useLegacyNews'
-import { FromNowOn } from '../dream/FromNowOn'
-import { LetterStage } from '../letter/LetterStage'
 import { openDecisions } from '../logic/decisions'
 import { mendingOf } from '../logic/mending'
-import { OpeningStage } from '../opening/OpeningStage'
 import { useOpening } from '../opening/useOpening'
-import { Paused } from '../pause/Paused'
 import { PauseQuestion } from '../pause/PauseQuestion'
+import { STAGES } from '../table/stages'
+import type { Moment } from '../table/stages/props'
 import styles from './ActionPanel.module.css'
-import { SleepingStage } from '../sleeping/SleepingStage'
-import { ChooseStage } from './ChooseStage'
 import { MissedNote } from './MissedNote'
 import { MOVE_PANEL } from './movePanel'
-import { MovingStage } from './MovingStage'
 import { PassedNote } from './PassedNote'
 import { QuietNote } from './QuietNote'
-import { RollStage } from './RollStage'
 import { useSettled } from './settled'
 import { useAction } from './useAction'
 import { useHere } from './useHere'
 import { useKeepPlace } from './useKeepPlace'
 import { Waiting } from './Waiting'
-import { WatchStage } from './WatchStage'
 
 interface Props { state: GameState; me: Player; moving: boolean }
+
+/** A turn that is somebody else's is watched, and a card may be a letter, or make way for a question about a month that could not be paid for. */
+function momentOf(stage: Moment | Phase, mine: boolean, asked: boolean, { card }: GameState): Moment {
+  if (stage === 'roll' || stage === 'choose') return mine ? stage : 'watch'
+  if (stage !== 'card' && stage !== 'lobby' && stage !== 'over') return stage
+  return asked && mine ? 'sleeping' : card?.from ? 'letter' : 'card'
+}
 
 /** Always answers "what do I do now?", whatever the moment. */
 export function ActionPanel({ state, me, moving }: Props) {
@@ -48,11 +44,13 @@ export function ActionPanel({ state, me, moving }: Props) {
   const { legacy, readLegacy } = useLegacyNews(state, me)
   const { started, readClock } = useClockNews(state)
   const opening = useOpening(state, me)
+  const asked = useGame((game) => game.mine?.sleeping?.question)
   const { pause } = state
   const stage = pause?.on ? 'paused' : buyer ? 'dream' : started ? 'clock' : legacy ? 'legacy' : opening ? 'opening' : moving ? 'moving' : state.phase
+  const Stage = STAGES[momentOf(stage, mine, Boolean(asked), state)]
   const key = `${state.turnNo}-${stage}-${state.card?.id ?? ''}`
+  const readers: Partial<Record<Moment | Phase, () => void>> = { dream: carryOn, clock: readClock, legacy: readLegacy, opening: opening?.carryOn }
   const needed = useMyMove()
-  const asked = useGame((game) => game.mine?.sleeping?.question)
   const open = openDecisions(state, me).length
   const read = useSettled((settled) => settled.missed)
   const missed = <MissedNote state={state} me={me} /> // below a card, whose title and price must stay in view
@@ -76,19 +74,20 @@ export function ActionPanel({ state, me, moving }: Props) {
       {!pause?.on && <CallVote state={state} me={me} act={act} busy={busy} />}
       {!pause?.on && <EncoreBar state={state} me={me} act={act} busy={busy} />}
       <div ref={content} className={styles.content} data-more={more || undefined}>
-        {stage === 'paused' && pause && <Paused state={state} pause={pause} myId={me.id} />}
         {stage !== 'card' && !buyer && !started && !legacy && missed}
-        {stage === 'dream' && buyer === me && <FromNowOn state={state} me={me} />}
-        {stage === 'dream' && buyer && <DreamNews state={state} me={me} buyer={buyer} busy={busy} onCarryOn={carryOn} />}
-        {stage === 'clock' && <ClockNews state={state} me={me} onCarryOn={readClock} />}
-        {stage === 'legacy' && legacy && <LegacyNews legacy={legacy} me={me} onCarryOn={readLegacy} />}
-        {stage === 'opening' && opening && <OpeningStage state={state} me={me} onCarryOn={opening.carryOn} />}
-        {stage === 'moving' && state.lastRoll && <MovingStage key={state.lastRoll.seq} state={state} roll={state.lastRoll} myId={me.id} />}
         {(stage === 'roll' || stage === 'choose') && <PassedNote state={state} myId={me.id} />}
-        {stage === 'roll' && mine && <RollStage key={key} me={me} state={state} act={act} busy={busy} />}
-        {stage === 'choose' && mine && <ChooseStage state={state} myId={me.id} act={act} busy={busy} />}
-        {(stage === 'roll' || stage === 'choose') && !mine && <WatchStage state={state} me={me} />}
-        {stage === 'card' && state.card && (asked && mine ? <SleepingStage key={key} question={asked} card={state.card} waiting={needed} act={act} busy={busy} /> : state.card.from ? <LetterStage key={key} card={state.card} state={state} me={me} act={act} busy={busy} /> : <CardStage key={key} card={state.card} state={state} me={me} act={act} busy={busy} />)}
+        <Stage
+          state={state}
+          me={me}
+          act={act}
+          busy={busy}
+          waiting={needed}
+          moment={key}
+          onCarryOn={() => readers[stage]?.()}
+          buyer={buyer ?? null}
+          legacy={legacy ?? null}
+          question={asked}
+        />
         {stage === 'card' && missed}
       </div>
       {!moving && !pause?.on && !((buyer || started || legacy) && !needed) && <Waiting state={state} myId={me.id} />}

@@ -11,6 +11,7 @@ import { dreamOf } from '../logic/progress'
 import { sheetTabs, type SheetTab } from '../logic/sheetTabs'
 import { CountingOnYou } from '../relying/CountingOnYou'
 import { PartnerDetail } from '../romance/PartnerDetail'
+import { useOnTable } from '../table/onTable'
 import { useAction } from '../turn/useAction'
 import { Accounts } from './Accounts'
 import { Borrowing } from './Borrowing'
@@ -25,6 +26,7 @@ interface Props { state: GameState; me: Player; onClose: () => void; at?: SheetT
 /** A player's whole finances: the figures that matter most, then one part at a time. */
 export function Statement({ state, me, onClose, at }: Props) {
   const { act, busy } = useAction()
+  const onTable = useOnTable()
   const canBank = bankOpen(state, me)
   const dream = dreamOf(state, me)
   const parts: Record<SheetTab, () => ReactNode> = {
@@ -43,7 +45,7 @@ export function Statement({ state, me, onClose, at }: Props) {
     <Dialog title="Your balance sheet" wide onClose={onClose}>
       <div className={styles.statement}>
         <Headlines state={state} me={me} onShowDream={onClose} />
-        <Tabs label="Parts of your balance sheet" start={at} tabs={sheetTabs(me, state).map((name) => ({ name, content: parts[name]() }))} />
+        <Tabs label="Parts of your balance sheet" start={at} tabs={sheetTabs(me, state, onTable).map((name) => ({ name, content: parts[name]() }))} />
       </div>
     </Dialog>
   )
