@@ -6,6 +6,8 @@
 //                      not only remark on it. Bring such work to main as one new commit, as a merge would take the old ones along
 //   --remote <name>    before a push there: fails for a commit that none of its branches has yet, if that puts a private home more closely than
 //                      a kilometre, and for a name on the owner's own list (see unsaid.mjs)
+//   --ref <name>       with --since, what is being pushed, as refs/tags/v1: its name is always read, and the words of a tag, even where the commit is
+//                      on main already
 //   --in <folder>      another repository than this one
 // Of a position or a name it says the file and the line, and never the position or the name.
 // On GitHub, where anybody reads what it says, it tells neither which commit has such a thing nor what is the matter with it.
@@ -19,20 +21,21 @@ import { MAGIC, open } from '../../src/world/maps/pack.ts'
 import { besides } from './nearby.mjs'
 import { EXTRACT, onlyInvented } from './notices.mjs'
 import { copiedIn, outlineIn } from './outlines.mjs'
-import { saidIn } from './pictures.mjs'
+import { otherIn, picturesIn, saidIn } from './pictures.mjs'
 import { readUnsaid, unsaidIn } from './unsaid.mjs'
 
 const INVENTED = 'frontend/world/test/'
 const UNPACKED = 'frontend/.world'
 /** Ground plans for the towns, drawn by us. tools/towns/make.test.mjs holds each to the sketch it is made from, so no other file is let by, not even in their folder. */
 const PLANS = new Set(['harbour', 'hill', 'canal', 'garden', 'fishing', 'market'].flatMap((kind) => [1, 2].map((n) => `frontend/src/scene/town/plans/${kind}-${n}.json`)))
+const STILLS = 'frontend/src/scene/world/stills/'
 /**
  * Pictures of places that players see without any map. A real map would look no different to this guard, so each is let by for its SHA-256
- * alone, once somebody has seen it drawn from the invented land.
+ * alone, once somebody has seen it drawn from the invented land. An icon, a PDF, a film or a sound that the guard does not read is let by in the
+ * same way, with a remark on what it is and who needs it. There is none yet, as our sounds carry nothing besides the sound.
  */
-const STILLS = 'frontend/src/scene/world/stills/'
-const APPROVED = new Map([
-  ['the-gleneagles-hotel.webp', 'e5b26a437daf2c678f92791002367fbb55ef46baf27a80ce06c4fbdcc3cb3aa6'],
+export const APPROVED = new Map([
+  [`${STILLS}the-gleneagles-hotel.webp`, 'e5b26a437daf2c678f92791002367fbb55ef46baf27a80ce06c4fbdcc3cb3aa6'],
 ])
 /**
  * Earlier versions of two of our own tests, as git names their content. Their made-up samples of two or three points are written the way a map is, and
@@ -92,7 +95,7 @@ function wordsOf(start, all) {
 
 const isPacked = (start) => PACKED.some((says) => start.startsWith(says)) || start.startsWith(TAR.says, TAR.at)
 
-const isApproved = (name, bytes) => APPROVED.get(name.slice(STILLS.length)) === createHash('sha256').update(bytes).digest('hex')
+const isApproved = (name, bytes) => APPROVED.get(name) === createHash('sha256').update(bytes).digest('hex')
 
 /** Whether a file is a map or place of the invented land, and of nothing else. */
 function isInvented(bytes) {
@@ -119,7 +122,13 @@ function whyNot(name, beginning, all, beside) {
   if (PHOTOGRAPH.test(name) && name !== BESIDE_THE_PAGE && !OUR_PHOTOGRAPHS.some((folder) => name.startsWith(folder))) return 'a picture outside the folders of our own'
   const said = saidIn(start, all)
   if (said) return `a picture that carries ${said}, which may say where it was taken`
+  const other = otherIn(start, all)
+  if (other && !isApproved(name, all())) return other
   const words = wordsOf(start, all)
+  for (const { line, bytes } of words ? picturesIn(words) : []) {
+    const why = whyNot('', () => bytes.subarray(0, 8192).toString('latin1'), () => bytes, beside)
+    if (why) return { line, why: `a picture written into it: ${why.why ?? why}` }
+  }
   const line = words && !PLACES.has(name) ? beside(words)[0] : 0 // in our own lists each spot has its name, and they are looked at below
   if (line) return { line, why: BESIDE }
   if (PLANS.has(name)) return null
@@ -229,21 +238,40 @@ export function straysSince(root, since, to = 'HEAD') {
   return found.map(({ commit, name, line }) => ({ commit, name, ...(line && { line }) }))
 }
 
-/** The tags of these commits that have words of their own, each with them. `to` may be one that has no name here yet. */
-function tagsOf(root, since, to) {
+const isTag = (root, id) => git(root, ['cat-file', '-t', id]).toString().trim() === 'tag'
+/** All that a tag says, and the tag it may stand on. One without words says nothing. */
+function saidByTag(root, id) {
+  let said = ''
+  for (let at = id; isTag(root, at);) {
+    const words = git(root, ['cat-file', 'tag', at]).toString()
+    said += `${words}\n`
+    at = words.match(/^object (\w+)/)[1]
+  }
+  return said
+}
+/** What a branch or a tag is called, without the folder that git keeps it in. */
+const calledIn = (ref) => ref.replace(/^refs\/(heads|tags)\//, '')
+
+/**
+ * The tags of these commits, each with its name and its words. `to` may be one that has no name here yet. `ref` is what is being pushed, and is there
+ * whatever it stands at. Before a push `to` is what it will stand at, as it may be called something else here.
+ */
+function tagsOf(root, since, to, ref = '') {
   const inRange = new Set(git(root, ['rev-list', `${since}..${to}`, '--']).toString().split('\n').filter(Boolean))
   const named = git(root, ['for-each-ref', '--format=%(objectname) %(objecttype) %(*objectname) %(objectname:short) %(refname:strip=2)', 'refs/tags']).toString().split('\n').filter(Boolean).map((line) => line.split(' '))
-  const tags = new Map(named.filter(([id, type, commit]) => inRange.has(type === 'tag' ? commit : id)).map(([id, type, , , name]) => [id, { tag: type === 'tag', name }]))
-  const at = git(root, ['rev-parse', to]).toString().trim()
-  if (!tags.has(at) && git(root, ['cat-file', '-t', at]).toString().trim() === 'tag') tags.set(at, { tag: true, name: '' })
-  return [...tags].map(([id, { tag, name }]) => ({ what: `the tag ${id.slice(0, 8)}`, words: `${name}\n${tag ? git(root, ['cat-file', 'tag', id]) : ''}` }))
+  const tags = named.filter(([id, type, commit]) => inRange.has(type === 'tag' ? commit : id)).map(([id, , , , name]) => ({ id, name }))
+  const pushed = ref.startsWith('refs/tags/')
+  const id = git(root, ['rev-parse', '--verify', pushed && to === 'HEAD' ? ref : to]).toString().trim()
+  const name = pushed ? calledIn(ref) : ''
+  if ((pushed || isTag(root, id)) && !tags.some((each) => each.id === id && (!name || each.name === name))) tags.push({ id, name })
+  return tags.map((each) => ({ what: `the tag ${each.id.slice(0, 8)}`, words: `${each.name}\n${saidByTag(root, each.id)}` }))
 }
 
-/** What the commits since another say of themselves that no file may say either, and their tags, each with the line. */
-export function toldSince(root, since, to = 'HEAD') {
+/** What the commits since another say of themselves that no file may say either, and their tags, each with the line. So may not what is being pushed, `ref`. */
+export function toldSince(root, since, to = 'HEAD', ref = '') {
   const beside = besides(homesOf(listAt(root, to)))
   const commits = git(root, ['log', '-z', '--format=%H%n%B', `${since}..${to}`, '--']).toString().split('\0').filter(Boolean)
-  const all = [...commits.map((each) => ({ what: each.slice(0, 8), words: each.slice(41) })), ...tagsOf(root, since, to)]
+  const all = [...commits.map((each) => ({ what: each.slice(0, 8), words: each.slice(41) })), ...tagsOf(root, since, to, ref), ...(ref.startsWith('refs/tags/') ? [] : [{ what: 'the name of the branch', words: calledIn(ref) }])]
   return all.flatMap(({ what, words }) => {
     const lines = beside(words)
     return lines.length ? lines.map((line) => ({ what, line })) : outlineIn(words, {}) || hasRings(words) ? [{ what, line: 1 }] : []
@@ -302,8 +330,8 @@ function oldSpots(root, commits, to) {
 }
 const ELSEWHERE = 'elsewhere than the list has it now'
 
-/** Where a push to a remote would say one of these names: in a file, in the name of one, in what a commit says of itself, or in a tag. */
-export function unsaidSince(root, remote, names, to = 'HEAD') {
+/** Where a push to a remote would say one of these names: in a file, in the name of one, in what a commit says of itself, in a tag, or in what the tag or the branch, `ref`, is called there. */
+export function unsaidSince(root, remote, names, to = 'HEAD', ref = '') {
   const look = unsaidIn(names)
   const found = []
   const files = broughtIn(root, unpushed(remote, to))
@@ -314,24 +342,25 @@ export function unsaidSince(root, remote, names, to = 'HEAD') {
   }
   const said = git(root, ['log', '-z', '--format=%H%n%B', ...unpushed(remote, to), '--']).toString().split('\0').filter(Boolean)
   for (const each of said) for (const line of look(each.slice(41))) found.push(`line ${line} of what ${each.slice(0, 8)} says of itself`)
-  if (git(root, ['cat-file', '-t', to]).toString().trim() === 'tag') for (const line of look(git(root, ['cat-file', 'tag', to]).toString())) found.push(`line ${line} of the tag`)
+  for (const line of look(saidByTag(root, to))) found.push(`line ${line} of the tag`)
+  if (look(calledIn(ref)).length) found.push('the name of the tag or the branch')
   return found
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  const { values: { since, to, 'onto-main': ontoMain, remote, in: folder } } = parseArgs({ options: { since: { type: 'string' }, to: { type: 'string' }, 'onto-main': { type: 'boolean' }, remote: { type: 'string' }, in: { type: 'string' } } })
+  const { values: { since, to, 'onto-main': ontoMain, remote, ref, in: folder } } = parseArgs({ options: { since: { type: 'string' }, to: { type: 'string' }, 'onto-main': { type: 'boolean' }, remote: { type: 'string' }, ref: { type: 'string' }, in: { type: 'string' } } })
   const root = folder ? resolve(folder) : fileURLToPath(new URL('../../..', import.meta.url))
   const inPublic = Boolean(process.env.GITHUB_ACTIONS) // everybody can read what is said there
   const found = strays(root).map((each) => (inPublic ? each.replace(/: (a private|where a private).*/, ': may not be here') : each))
   const at = (name, line) => (line ? `${name}:${line}` : name)
   if (since) for (const { commit, name, line } of straysSince(root, since, to)) found.push(inPublic ? `${at(name, line)}, as it was in an earlier commit` : `${at(name, line)}, as it was in ${commit.slice(0, 8)}`)
-  if (since) for (const { what, line } of toldSince(root, since, to)) found.push(inPublic ? 'what an earlier commit or a tag says of itself: may not be here' : `line ${line} of what ${what} says of itself`)
+  if (since) for (const { what, line } of toldSince(root, since, to, ref)) found.push(inPublic ? 'what an earlier commit, a tag or the name of a branch says of itself: may not be here' : `line ${line} of what ${what} says of itself`)
   if (found.length) console.error(`${found.join('\n')}\nMaps belong in an archive, see LICENSE-MAPS.md${inPublic ? '' : ', and nothing closer than a kilometre may be said of a private home'}.`)
   const told = (all) => all.map(({ commit, name, why }) => `  ${name} in ${commit.slice(0, 8)}: ${why}`).join('\n')
   const close = remote ? closeSpots(root, remote, to) : []
   if (close.length) console.error(`Nothing was pushed, as what is pushed once stays public. These commits put a private home more closely than a kilometre:\n${told(close)}`)
   const names = remote ? readUnsaid(root) : null
-  const said = names ? unsaidSince(root, remote, names, to) : []
+  const said = names ? unsaidSince(root, remote, names, to, ref) : []
   if (said.length) console.error(`Nothing was pushed, as a name that is never said is in it:\n${said.map((each) => `  ${each}`).join('\n')}`)
   const old = since ? oldSpotsSince(root, since, to) : []
   if (old.length) {

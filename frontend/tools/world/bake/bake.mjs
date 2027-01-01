@@ -24,7 +24,7 @@ import { withoutHouses } from './estates.mjs'
 import { creditFaults, pinFaults } from './faults.mjs'
 import { gather, outlinedFor } from './gather.mjs'
 import { clearOf, isBare } from './homes.mjs'
-import { listFaults, mapsFor, pins, readAllowed, readHidden, readSites, toldOfHidden, writeSites } from './list.mjs'
+import { listFaults, mapsFor, pins, readAllowed, readHidden, readSites, strangeAllowed, toldOfHidden, writeSites } from './list.mjs'
 import { mapJob, siteJob } from './made.mjs'
 import { planMaps } from './plan.mjs'
 import { builtAbout, checkHomes, quietRound } from './quiet.mjs'
@@ -42,6 +42,7 @@ const homes = quietRound(list.sites)
 const estates = list.sites.filter(({ estate }) => estate)
 const hidden = orStop(() => readHidden(values.hidden))
 const allowed = orStop(() => readAllowed(values.hidden))
+for (const n of strangeAllowed(values.hidden)) console.log(`Line ${n} of the private list allows an id that belongs to no dream`)
 const chosen = ids.length ? ids.map((id) => list.sites.find((site) => site.id === id) ?? stop(`There is no "${id}" in sites.json`)) : list.sites
 
 function stop(why) {

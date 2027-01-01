@@ -9,7 +9,7 @@ import { mapFile, siteFile } from '../fixtures.mjs'
 import { creditFaults } from './faults.mjs'
 import { outlinedFor } from './gather.mjs'
 import { isBare } from './homes.mjs'
-import { mapsFor, readAllowed, readHidden, readSites, toldOfHidden } from './list.mjs'
+import { mapsFor, readAllowed, readHidden, readSites, strangeAllowed, toldOfHidden } from './list.mjs'
 import { mapJob, siteJob } from './made.mjs'
 import { bringLarge, get } from './net.mjs'
 import { readExtract } from './pbf.mjs'
@@ -60,6 +60,25 @@ it('stops at a private list that is not there or is empty', () => {
   writeFileSync(path, 'allowed: mill-house\n')
   expect(() => readHidden(path)).toThrow('empty')
   expect(readAllowed().size).toBe(0)
+})
+
+it('reads what the private list allows in any case, and tells of what belongs to no dream by the number of its line alone', () => {
+  const path = join(work, 'allowing.txt')
+  const known = [{ id: 'mill-house', kind: 'dreams' }, { id: 'corner-inn', kind: 'places' }]
+  writeFileSync(path, '\ufeffThe Inn\r\n\r\nAllowed: mill-house\r\nALLOWED:mill-house\r\n  aLLowed:   mill-hose\r\n\r\nallowed: corner-inn\r\nAllowed:\r\n')
+  expect(readHidden(path)).toMatchObject([{ name: 'The Inn' }])
+  expect(readAllowed(path).has('mill-house')).toBe(true)
+  expect(strangeAllowed(path, known)).toEqual([5, 7, 8])
+  expect(strangeAllowed(undefined, known)).toEqual([])
+  writeFileSync(path, 'Allowed: mill-house\n')
+  expect(() => readHidden(path)).toThrow('empty')
+  // the lines are counted as somebody who opens the file counts them
+  writeFileSync(path, 'The Inn\n\n\nDunroamin, 1.5 -2.5\n')
+  expect(() => readHidden(path)).toThrow(/^Line 4 /)
+  writeFileSync(path, 'Old Mossgrove\n\nAllowed: quillfeather\n')
+  const { stdout, stderr } = bake('check', '--to', work, '--hidden', path)
+  expect(stdout + stderr).toContain('Line 3 of the private list allows an id that belongs to no dream')
+  expect(stdout + stderr).not.toMatch(/quillfeather|mossgrove/i)
 })
 
 it('stops at a position on the private list that it cannot read, and says only which line', () => {

@@ -314,10 +314,13 @@ process.exitCode = existsSync('bad.txt') ? 1 : 0`)
   git('push', '-q', 'origin', 'side')
   git('push', '-q', 'origin', '--delete', 'side')
   const asked = () => readFileSync(join(root, 'asked.txt'), 'utf8').trim().split('\n')
-  expect(asked()).toEqual([`--since ${first} --to ${second} --remote origin --onto-main`, `--since origin/main --to ${third} --remote origin`])
+  expect(asked()).toEqual([`--since ${first} --to ${second} --remote origin --ref refs/heads/main --onto-main`, `--since origin/main --to ${third} --remote origin --ref refs/heads/side`])
+  git('tag', 'v1', first)
+  git('push', '-q', 'origin', 'v1:refs/tags/v2')
+  expect(asked().at(-1)).toBe(`--since origin/main --to ${first} --remote origin --ref refs/tags/v2`)
   put('bad.txt', 'x')
   expect(() => git('push', '-q', 'origin', 'side', 'side:more')).toThrow()
-  expect(asked()).toHaveLength(3)
+  expect(asked()).toHaveLength(4)
 })
 
 // Made up, and worked out here rather than written down, so that this file is not a find itself.
@@ -487,6 +490,78 @@ it('reads what commits and tags say of themselves as it reads a file', { timeout
     expect([status, stderr]).toEqual([1, expect.stringContaining('says of itself')])
     expect(stdout + stderr).not.toMatch(/41\.2|133\.5|12345/)
   }
+})
+
+it('always reads the name and the words of a tag that is pushed, and the name of a branch, where main has the commit already', { timeout: 60_000 }, () => {
+  as('init', '-q', '--initial-branch=main')
+  put(LIST, JSON.stringify({ sites: [SEA], maps: [] }))
+  const main = kept()
+  const tag = (...args) => as('-c', 'tag.gpgsign=false', 'tag', ...args)
+  tag('fine')
+  tag('-a', 'well', '-m', 'The first release, 1.2.3')
+  for (const ref of ['refs/tags/fine', 'refs/tags/well', 'refs/heads/main', 'refs/heads/claude/isle-2']) expect(toldSince(root, main, undefined, ref), ref).toEqual([])
+  tag('-a', 'v1', '-m', 'With the isle at 41.28 S, 133.5 W')
+  tag('-a', 'v2', '-m', 'Nothing by itself', 'v1')
+  tag('-a', 'at-41.28,-133.5', '-m', 'Nothing in the words')
+  tag('by-41.28,-133.5')
+  for (const ref of ['refs/tags/v1', 'refs/tags/v2', 'refs/tags/at-41.28,-133.5', 'refs/tags/by-41.28,-133.5', 'refs/heads/isle/41.28_133.5']) {
+    expect(toldSince(root, main, undefined, ref), ref).not.toEqual([])
+    for (const where of [{}, { GITHUB_ACTIONS: 'true' }]) {
+      const { status, stdout, stderr } = spawnSync(process.execPath, [join(REPOSITORY, 'frontend/tools/world/guard.mjs'), '--in', root, '--since', main, '--ref', ref], { encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: '', ...where } })
+      expect([status, stderr], ref).toEqual([1, expect.stringContaining('says of itself')])
+      expect(stdout + stderr).not.toMatch(/41\.2|133\.5/)
+    }
+  }
+  // the hook is told what is pushed and what it will be called there, which need not be its name here
+  expect(toldSince(root, main, as('rev-parse', 'v1'), 'refs/tags/fine')).toHaveLength(1)
+  expect(toldSince(root, main, main, 'refs/tags/by-41.28,-133.5')).toEqual([{ what: `the tag ${main.slice(0, 8)}`, line: 1 }])
+  expect(() => toldSince(root, main, undefined, 'refs/tags/gone')).toThrow()
+  // two that stand at one commit are two names
+  const next = kept()
+  tag('near-41.28,-133.5')
+  tag('zz')
+  expect(toldSince(root, main)).toEqual([{ what: `the tag ${next.slice(0, 8)}`, line: 1 }])
+})
+
+it('stops a push for the name of a tag or a branch, and for a name on the owner\'s own list in either', { timeout: 60_000 }, () => {
+  const away = mkdtempSync(join(tmpdir(), 'tgw-unsaid-'))
+  try {
+    writeFileSync(join(away, 'names.txt'), 'Old Mossgrove\n')
+    put('.githooks/pre-push', readFileSync(join(REPOSITORY, '.githooks/pre-push')))
+    chmodSync(join(root, '.githooks/pre-push'), 0o755)
+    put('frontend/tools/world/guard.mjs', `import { spawnSync } from 'node:child_process'
+delete process.env.GITHUB_ACTIONS
+const { status, stdout, stderr } = spawnSync(process.execPath, [${JSON.stringify(join(REPOSITORY, 'frontend/tools/world/guard.mjs'))}, '--in', process.cwd(), ...process.argv.slice(2)], { encoding: 'utf8' })
+console.log(stdout + stderr)
+process.exitCode = status`)
+    put('.gitignore', 'far.git\n')
+    put(LIST, JSON.stringify({ sites: [SEA], maps: [] }))
+    as('init', '-q', '--initial-branch=main')
+    as('init', '-q', '--bare', 'far.git')
+    as('remote', 'add', 'origin', join(root, 'far.git'))
+    kept()
+    as('push', '-q', 'origin', 'main')
+    as('config', 'core.hooksPath', '.githooks')
+    as('config', 'tgw.unsaid', join(away, 'names.txt'))
+    const push = (what) => { try { as('push', '-q', 'origin', what); return 'pushed' } catch ({ stdout, stderr }) { return stdout + stderr } }
+    as('tag', 'v1')
+    as('-c', 'tag.gpgsign=false', 'tag', '-a', 'v2', '-m', 'For old mossgrove')
+    as('-c', 'tag.gpgsign=false', 'tag', '-a', 'v3', '-m', 'Around it', 'v2')
+    for (const what of ['v1', 'main:refs/heads/side']) expect(push(what), what).toBe('pushed')
+    for (const what of ['v1:refs/tags/at-41.28,-133.5', 'main:refs/heads/at-41.28,-133.5']) expect(push(what), what).toContain('says of itself')
+    for (const what of ['v1:refs/tags/old-mossgrove', 'main:refs/heads/to/old_mossgrove', 'v2', 'v3']) expect(push(what).replace(/^.*(?:->|refs\/).*$/gm, ''), what).toMatch(/Nothing was pushed, as a name that is never said is in it:\n {2}(?!.*mossgrove)/)
+    for (const what of [':refs/tags/v1', ':refs/heads/side']) expect(push(what), what).toBe('pushed')
+  } finally {
+    rmSync(away, { recursive: true, force: true })
+  }
+})
+
+it('is started on GitHub by every push, of a tag too, and is told what was pushed', () => {
+  const flow = readFileSync(join(REPOSITORY, '.github/workflows/guard.yml'), 'utf8')
+  expect(flow).toMatch(/^on: push$/m) // without a list of branches, which would leave out the tags
+  expect(flow).toContain('REF: ${{ github.ref }}')
+  expect(flow).toMatch(/guard\.mjs --since "\$SINCE" --ref "\$REF"/)
+  expect(flow).toContain('git fetch --force origin "$REF:$REF"')
 })
 
 it('is quick, whatever it is given', () => {

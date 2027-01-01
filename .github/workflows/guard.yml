@@ -2,6 +2,8 @@ name: Guard the maps
 
 # Maps of real places have licences of their own and never go into git. Every branch is looked at, because every branch is public.
 # This says so after the event: .githooks/pre-push stops it before. It looks at every push, whatever that changed, and never stops for a newer one.
+# A push of a tag is one too, as no branches are listed here. GitHub starts nothing when more than three tags are pushed at once, and for a tag on an
+# old commit it starts this as it was then: only the hook sees those.
 on: push
 
 permissions:
@@ -20,9 +22,15 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
+      - if: github.ref_type == 'tag' # a checkout may leave only the commit that it stands at, without its words
+        run: git fetch --force origin "$REF:$REF"
+        env:
+          REF: ${{ github.ref }}
       # On main those are the commits that have just come, and if the one before them cannot be found this fails. On a branch they are all that
       # main has not got, and it only warns of old positions of private homes.
-      - run: node frontend/tools/world/guard.mjs --since "$SINCE" $ONTO
+      # The name of what is pushed, and what a tag says, are read even where main has all its commits.
+      - run: node frontend/tools/world/guard.mjs --since "$SINCE" --ref "$REF" $ONTO
         env:
+          REF: ${{ github.ref }}
           SINCE: ${{ github.ref == 'refs/heads/main' && github.event.before || 'origin/main' }}
           ONTO: ${{ github.ref == 'refs/heads/main' && '--onto-main' || '' }}
