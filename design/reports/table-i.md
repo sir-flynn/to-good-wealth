@@ -34,11 +34,11 @@ Branch `claude/table-i`, from `claude/table`. Deals, big deals, stakes, a busine
 
 ## Check
 
-[Run 53109055201](https://github.com/sir-flynn/to-good-wealth/actions/runs/53109055201), on the last commit of code. Firefox is green with all three games in it. Red are:
+[Run 53109055201](https://github.com/sir-flynn/to-good-wealth/actions/runs/53109055201), on the last commit of code. Chromium, Firefox and WebKit are green with all three games in them. Red, now or in the first attempt:
 
 - **The budget**, because of this piece.
 - **`TestEveryOtherRace`**, as known before: 81.1% and 80.4%, the same figures as in the join. Nothing of the server is changed here.
-- **`smoke:bots` on a phone, in Chromium upright and in WebKit on its side: an older fault of the tool.** When the bot wins its dream while the tool is still opening one sheet after another, that news is dealt as a card, and on a phone the passport and the picture leave the table. The tool then waits a minute for a button that has gone. `claude/table` without this piece does the same, 2 times in 28 here. I left it, as `botGame.mjs` is A's. `smoke:phones` comes after it and so did not run in those two, and the failed jobs are being run once more for that: see the end of this report.
+- **`smoke:bots` on a phone, in Chromium upright and in WebKit on its side: an older fault of the tool.** When the bot wins its dream while the tool is still opening one sheet after another, that news is dealt as a card, and on a phone the passport and the picture leave the table. The tool then waits a minute for a button that has gone. `claude/table` without this piece does the same, 2 times in 28 here. I left it, as `botGame.mjs` is A's. It was red in the first attempt only. I ran the failed jobs once more after finding the cause, and **all three browsers are green in the second**, `smoke:phones` included.
 
 ## Weight
 
