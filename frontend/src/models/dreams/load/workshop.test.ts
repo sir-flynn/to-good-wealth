@@ -68,3 +68,41 @@ it('tells the worker of rooms that nobody wants any more', async () => {
   await expect(dropped).rejects.toThrow('Nobody wants it')
   expect(worker.orders).toEqual([{ id: 1, wanted: { rooms: 'fine', part: 'rooms' } }, { id: 1, wanted: null }])
 })
+
+it('gives up on a worker that never answers, and waits longer for the next', async () => {
+  vi.useFakeTimers()
+  const never = () => new AbortController().signal
+  const patience = workshop.SILENT_MS
+  const failed = [workshop.sculpt('starbonne', 'high', never()), workshop.sculpt('lake-cabin', 'high', never())].map((made) => expect(made).rejects.toThrow('silent'))
+  const [silent] = Idle.all
+  await vi.advanceTimersByTimeAsync(patience - 1)
+  expect(silent.closed).toBe(false)
+  silent.deliver(0, null) // a word about anything is a sign of life
+  failed.push(expect(workshop.sculpt('starbonne', 'high', never())).rejects.toThrow('silent')) // and a failure has the next go to a new one
+  await vi.advanceTimersByTimeAsync(patience - 1)
+  expect(silent.closed).toBe(false)
+  await vi.advanceTimersByTimeAsync(1)
+  await Promise.all(failed)
+  expect(silent.closed).toBe(true)
+  void workshop.sculpt('starbonne', 'high', never()).catch(() => {})
+  const last = Idle.all.at(-1)!
+  await vi.advanceTimersByTimeAsync(patience * 2 - 1)
+  expect(last.closed).toBe(false)
+  vi.useRealTimers()
+})
+
+it('does not blame a worker that has slept as long as the page, nor one that nobody waits for', async () => {
+  vi.useFakeTimers()
+  const stop = new AbortController()
+  const dropped = expect(workshop.sculpt('starbonne', 'high', stop.signal)).rejects.toThrow('Nobody')
+  const [worker] = Idle.all
+  const now = vi.spyOn(performance, 'now').mockReturnValue(workshop.SILENT_MS * 20)
+  await vi.advanceTimersByTimeAsync(workshop.SILENT_MS)
+  now.mockRestore()
+  expect(worker.closed).toBe(false)
+  stop.abort()
+  await dropped
+  await vi.advanceTimersByTimeAsync(workshop.SILENT_MS * 50)
+  expect(worker.closed).toBe(false)
+  vi.useRealTimers()
+})

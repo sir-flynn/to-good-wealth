@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { Engine } from './engine'
+import { Graph } from './graph'
 
 /** Every answer the sound desk gave, and what was made of each. */
 const answers: { then: ReturnType<typeof vi.spyOn> }[] = []
@@ -164,4 +165,31 @@ it('has a browser other than Chrome open its sound device with the desk, whateve
   const context = ShakyContext.made[0] as UnheardContext
   expect([context.sinkId, context.state]).toEqual(['', 'running'])
   expect(context.setSinkId).not.toHaveBeenCalled()
+})
+
+it.each(['the player', 'the desk'])('gives up on a sound device that never answers %s, and tries again at the next press', async (who) => {
+  vi.useFakeTimers()
+  vi.stubGlobal('navigator', { userAgentData: {} })
+  vi.stubGlobal('window', globalThis)
+  const asked = vi.fn()
+  let answers = false
+  const ask = () => {
+    asked()
+    return answers ? Promise.resolve() : new Promise<never>(() => {})
+  }
+  if (who === 'the player') vi.stubGlobal('Audio', class { src = ''; addEventListener() {} play = ask; pause() {} })
+  vi.stubGlobal('AudioContext', class extends UnheardContext {
+    setSinkId = vi.fn(async (id: string) => {
+      if (who === 'the desk') await ask()
+      this.sinkId = id
+    })
+  })
+  ShakyContext.ready = true
+  const graph = new Graph({ master: 1, music: 1, ambience: 1, effects: 1 })
+  const first = expect(graph.start()).rejects.toThrow('did not open')
+  await vi.advanceTimersByTimeAsync(5_000)
+  await first
+  answers = true
+  await graph.start() // the next press
+  expect([asked.mock.calls.length, graph.isOn]).toEqual([2, true])
 })

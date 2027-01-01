@@ -3,6 +3,8 @@ import type { BusLevels } from './volumes'
 
 const DUCKED = 0.35
 const FADE = 0.05
+/** A sound device that has not opened by then may never do so, and would keep every later press waiting for it. */
+const OPENS_IN_MS = 5_000
 
 /** A desk that plays to nobody yet, for Chrome and Edge alone, which also say so here. Safari's engine takes it as well, falls silent and is never heard again. */
 const unheard = () => ('userAgentData' in navigator ? { sinkId: { type: 'none' } } : {})
@@ -38,13 +40,17 @@ export class Graph {
 
   /**
    * Chrome has the whole page wait for a desk to open the sound device, for a fifth of a second if nothing has played for a while. It does not
-   * wait for a plain player, so one of those wakes the device first, and the desk joins it.
+   * wait for a plain player, so one of those wakes the device first, and the desk joins it. That is given up
+   * after a while, and the next press tries again.
    */
   start(): Promise<void> {
     const { context } = this
     if (!this.isUnheard) return context.resume()
     const woken = () => new Audio(SILENCE).play().catch(() => undefined)
-    this.opening ??= woken().then(() => context.setSinkId('')).finally(() => { this.opening = null })
+    this.opening ??= new Promise<void>((resolve, reject) => {
+      const late = setTimeout(reject, OPENS_IN_MS, new Error('The sound device did not open.'))
+      woken().then(() => context.setSinkId('')).finally(() => clearTimeout(late)).then(resolve, reject)
+    }).finally(() => { this.opening = null })
     return this.opening.then(() => (document.hidden ? undefined : context.resume()))
   }
 
