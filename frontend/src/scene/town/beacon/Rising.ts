@@ -1,4 +1,5 @@
 import { BufferGeometry, type DataTexture, Group, Mesh, type MeshStandardMaterial } from 'three'
+import { whenUnseen } from '../../change/understudy'
 import type { Preset } from '../../../settings/quality'
 import { townMaterial, type TownLight } from '../draw/material'
 import { patched } from '../draw/patched'
@@ -102,7 +103,10 @@ export class Rising {
     if (things < 1) parts.things.own.uTop.value = foot + GROUND + things * tall
   }
 
-  dispose() {
+  /** While the level changes, the picture of the last one goes on showing it. */
+  dispose() { whenUnseen(() => this.letGo()) }
+
+  private letGo() {
     for (const { mesh } of Object.values(this.parts)) {
       for (const each of [mesh.material].flat()) each.dispose()
       // three.js lets go of the numbers with the shape, and these are the town's
