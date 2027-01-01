@@ -122,3 +122,10 @@
   margin-bottom: -4px;
   padding: 2px 14px;
 }
+
+/* The answer that was chosen, for a moment before what comes of it. */
+.card :global(.button[data-given]) {
+  border-color: var(--plum) !important;
+  background: var(--plum) !important;
+  color: var(--plaster) !important;
+}

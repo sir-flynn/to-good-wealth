@@ -118,9 +118,3 @@
   gap: 2px 14px;
   font-size: 14px;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .quarters li {
-    transition: none;
-  }
-}

@@ -1,4 +1,4 @@
-import { type Ref, useEffect, useRef } from 'react'
+import { type Ref, useLayoutEffect, useRef } from 'react'
 import { money } from '../../net/money'
 import type { Card, GameState, Player } from '../../net/protocol'
 import { GapNote } from '../afford/GapNote'
@@ -28,6 +28,7 @@ import { Bars } from '../table/Bars'
 import { Emblem } from '../table/emblems/Emblem'
 import { emblemOf } from '../table/emblems/names'
 import { type Figure, Figures } from '../table/Figures'
+import { motion } from '../table/motion'
 import { PaperCard } from '../table/PaperCard'
 import { usePlaces } from '../table/usePlaces'
 import type { ActionSender } from '../turn/useAction'
@@ -51,8 +52,9 @@ export function DealCard(props: Props) {
 
   // Turned back, the keyboard is where it was.
   const was = useRef(turned)
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (was.current !== turned && document.activeElement === document.body) opener.current?.focus({ preventScroll: true })
+    if (was.current !== turned) motion.turns?.()
     was.current = turned
   }, [turned])
 

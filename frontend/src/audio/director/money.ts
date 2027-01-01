@@ -1,4 +1,5 @@
 import type { GameState, Holding, Player } from '../../net/protocol'
+import { TIMES } from '../../ui/table/times'
 import { find, type Change, type Cue } from './cue'
 import { ring, type Travel } from './travel'
 
@@ -20,7 +21,9 @@ export function moneyCues(change: Change, travel: Travel | null, at: number): Cu
   ]
   const delta = after.cash - before.cash
   const giving = change.after.card?.kind === 'giving'
-  if (!cues.length && delta && !giving) cues.push(plain(delta, after, at + 200))
+  const dealt = change.after.card && change.after.card.id !== change.before.card?.id
+  const seen = at + (change.calm ? 0 : TIMES.slip + (dealt ? TIMES.dealt : 0)) // as its slip stops and the figure changes
+  if (!cues.length && delta && !giving) cues.push(plain(delta, after, seen))
   return cues
 }
 

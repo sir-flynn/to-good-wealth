@@ -38,7 +38,7 @@ export function DiceBlock({ choices, busy, shut, flat, onRoll, children }: Props
 }
 
 const Die = () => (
-  <svg className={styles.die} viewBox="0 0 84 84" aria-hidden="true">
+  <svg data-die className={styles.die} viewBox="0 0 84 84" aria-hidden="true">
     <path d="M6 26 L24 6 H78 L60 26Z" fill="#fff" />
     <path d="M60 26 L78 6 V58 L60 78Z" fill="#cdb9d0" />
     <path d="M6 26H60V78H6Z" fill="#f4e9ef" />

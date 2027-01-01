@@ -1,6 +1,7 @@
 .place {
   position: absolute;
   container-type: inline-size;
+  isolation: isolate; /* so that a slip comes out from behind it */
   pointer-events: auto;
 }
 
@@ -109,8 +110,8 @@
   font-weight: 700;
 }
 
-.third::after {
-  content: '';
+/* Under whoever plays, over the edge in their colour too. */
+.line {
   position: absolute;
   right: 0;
   bottom: 0;
@@ -123,13 +124,14 @@
   color: var(--lamplight);
 }
 
-.yours::after {
+.line.yours {
   background: var(--lamplight);
 }
 
 .below {
   position: absolute;
   top: 100%;
+  z-index: -1;
   right: 0;
   left: 8px;
 }
@@ -170,6 +172,7 @@
   text-overflow: clip;
 }
 
-.playing {
-  box-shadow: inset 0 -4px var(--lamplight);
+.small .line {
+  left: 0;
+  height: 4px;
 }

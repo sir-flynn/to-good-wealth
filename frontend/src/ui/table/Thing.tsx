@@ -14,6 +14,8 @@ interface Props {
   /** What it is and its figure, as it is read out: "Bank book, £640,000". */
   name: string
   slips?: News[]
+  /** Somebody would buy what hangs there, so it is lifted. */
+  wanted?: boolean
   onOpen: () => void
   /** Its face, from ui/table/faces, by how it lies. */
   children: (lies: Lying) => ReactNode
@@ -25,7 +27,7 @@ const PICTURES: Record<ThingName, IconName> = { dream: 'kind:dream', book: 'kind
 const LOWER: ReadonlySet<ThingName> = new Set(['keys', 'passport', 'shares', 'plate'])
 
 /** One of a player's things: a button with its figure, and what is new behind it. Slid down it still opens. */
-export function Thing({ thing, name, slips = [], onOpen, children }: Props) {
+export function Thing({ thing, name, slips = [], wanted, onOpen, children }: Props) {
   const style = usePlace(thing, 'foot')
   const { places } = usePlaces()
   const { form } = places
@@ -35,7 +37,7 @@ export function Thing({ thing, name, slips = [], onOpen, children }: Props) {
   const noRoom = lies === 'low' || lies === 'bare' || lies === 'line' || (form === 'side' && LOWER.has(thing))
   const box = places.at[thing]!
   return (
-    <li className={styles.place} style={{ ...style, '--high': `${box[3] - box[1]}px` } as CSSProperties} data-thing={thing} data-lies={lies}>
+    <li className={styles.place} style={{ ...style, '--high': `${box[3] - box[1]}px` } as CSSProperties} data-thing={thing} data-lies={lies} data-wanted={wanted || undefined}>
       <button
         type="button"
         className={styles.thing}
@@ -48,7 +50,7 @@ export function Thing({ thing, name, slips = [], onOpen, children }: Props) {
         }}
       >
         {news && !noRoom && <Slip {...news} />}
-        <span className={styles.face}>{lies === 'bare' ? <span className={styles.bare}><Icon name={PICTURES[thing]} size={28} /></span> : children(lies)}</span>
+        <span data-face className={styles.face}>{lies === 'bare' ? <span className={styles.bare}><Icon name={PICTURES[thing]} size={28} /></span> : children(lies)}</span>
         {news?.slip.mark && noRoom && <Mark />}
       </button>
     </li>

@@ -1,5 +1,6 @@
 import { useCallback, useContext, useEffect, useState } from 'react'
 import type { GameState, Player } from '../../net/protocol'
+import { hasDream } from '../../net/hasDream'
 import { money } from '../../net/money'
 import { useGame } from '../../net/store'
 import { endRoom, makesRoom, useCeremony } from '../../scene/honours/room'
@@ -9,6 +10,7 @@ import { useAway } from '../../scene/world/away'
 import { useLongRead } from '../craze/useLongRead'
 import { FlyButton } from '../hobby/FlyButton'
 import { useUnread } from '../investor/useUnread'
+import { cardMoves } from '../logic/cardMoves'
 import { caseToAnswer } from '../logic/decisions'
 import { slipsFor } from '../logic/slips'
 import { type ThingName, thingsOf, touchedBy } from '../logic/things'
@@ -25,10 +27,12 @@ import { Corner, Flag } from './Corner'
 import { Cover } from './Cover'
 import { BayStrip, BoardFoot, FoldButton, FoldedStrip, TownStrip } from './Edge'
 import { FACES } from './faces'
+import { notYetMissing } from '../../newRelease'
 import { Headlines } from './Headlines'
 import { layOf } from './lay'
 import { type Height, MoveCard } from './MoveCard'
 import type { Moment, Places } from './places'
+import type { Movement } from './moving/Movement'
 import { plainNews } from './plainNews'
 import { Seats } from './Seats'
 import { Table } from './Table'
@@ -41,6 +45,13 @@ import { useStill } from './useStill'
 interface LayoutProps { state: GameState; me: Player; moving: boolean; open: OpenPanel }
 
 const OPENS: Record<ThingName, PanelName> = { dream: 'dream', book: 'statement', keys: 'owned', passport: 'passport', shares: 'investor', plate: 'plate' }
+
+/** What moves as the game goes on, which comes when it comes. Without it everything is simply there. */
+function useMovement(): typeof Movement | null {
+  const [Part, setPart] = useState<typeof Movement | null>(null)
+  useEffect(() => { void import('./moving/Movement').then((module) => setPart(() => module.Movement), notYetMissing) }, [])
+  return Part
+}
 
 /** What the card of a move is about. News that is on no card is about the dream, or the money. */
 function aboutIn({ moment, props: { buyer } }: Move, state: GameState, me: Player): ThingName {
@@ -104,6 +115,10 @@ export function TableLayout({ state, me, moving, open }: LayoutProps) {
   const slips = slipsFor(told, me, mine)
   const plain = plainNews(told, me, unread)
   if (layout === 'landscape' && dealt) delete plain.dream // it lies in the lower row then, where there is no room for a slip, and its face says the same
+  const on = state.card && /card|letter|sleeping/.test(move.moment)
+  const lies = dealt ? !hides : lay === 'small' && !bare && on
+  const wanted = dealt && !hides && Boolean(on && state.card!.kind === 'market' && cardMoves(state.card!, state, me).sells.length)
+  const Moves = useMovement()
   const beside: AsideNeeds = { crowded: crowded && lay === 'dice', dice: lay === 'dice', news, asked: Boolean((state.pause && !state.pause.on) || state.call || me.still), slip: Boolean(plain.dream ?? slips.dream.length) }
   const openSeat = (id?: string) => {
     if (id) atSeat(id)
@@ -113,11 +128,18 @@ export function TableLayout({ state, me, moving, open }: LayoutProps) {
   return (
     <Table
       moment={where}
+      under={Moves && (
+        <Moves
+          card={lies ? `${move.props.moment}-${move.moment}` : ''} into={where.touched} asKey={Boolean(on && /property|business/.test(state.card!.kind))} taken={Boolean(on && state.card!.taken)} away={put || makesWay}
+          turnId={told.turnId} ring={me.ring} won={hasDream(me)} roll={state.lastRoll?.seq ?? 0}
+          lies={JSON.stringify([dealt, hides, strip, where.touched, plain, slips])}
+        />
+      )}
       mine={move.needed}
       move={<MoveHere move={move} dealt={dealt} bare={bare} story={story} beside={beside} onHeight={onHeight} />}
       things={thingsOf(me).map((name) => {
         const { nameOf, Shown } = FACES[name]
-        return <Thing key={name} thing={name} name={nameOf(told, me)} slips={[...(plain[name] ?? []), ...slips[name]]} onOpen={() => open(OPENS[name])}>{(lies) => <Shown state={told} me={me} lies={lies} />}</Thing>
+        return <Thing key={name} thing={name} name={nameOf(told, me)} slips={[...(plain[name] ?? []), ...slips[name]]} wanted={name === 'keys' && wanted} onOpen={() => open(OPENS[name])}>{(lies) => <Shown state={told} me={me} lies={lies} />}</Thing>
       })}
       strip={hides ? <FoldedStrip waits={waitsIn(move)} paused={Boolean(state.pause?.on)} onShow={fold} /> : strip && (town ? <TownStrip state={state} me={me} /> : <BayStrip state={state} me={me} />)}
       seats={<Seats state={told} me={me} slips={slips.seats} onOpen={openSeat} />}

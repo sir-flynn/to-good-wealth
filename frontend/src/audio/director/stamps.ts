@@ -1,4 +1,5 @@
 import type { Player } from '../../net/protocol'
+import { TIMES } from '../../ui/table/times'
 import { find, nearness, type Change, type Cue } from './cue'
 
 const SECRET = 'The Piazza' // the one with the hidden door
@@ -12,7 +13,7 @@ export function stampCues(change: Change, at: number): Cue[] {
   })
 }
 
-function mine({ after, motionOf, myId }: Change, player: Player, at: number): Cue[] {
+function mine({ after, motionOf, myId, calm }: Change, player: Player, at: number): Cue[] {
   const { card } = after
   if (card?.kind === 'giving') {
     if (player.ring === 'outer') return [{ id: 'stamp', at: at + 1200 }] // the rest comes with the speech
@@ -23,7 +24,8 @@ function mine({ after, motionOf, myId }: Change, player: Player, at: number): Cu
       { id: 'sting-giving', at: at + 300 },
     ]
   }
-  const cues: Cue[] = [{ id: 'stamp', at: at + 1200 }, { id: 'sting-stamp', at: at + 1300 }]
+  const lands = at + (calm ? 0 : TIMES.answer + TIMES.stamp) // as it is seen to, on the card
+  const cues: Cue[] = [{ id: 'stamp', at: lands }, { id: 'sting-stamp', at: lands + 100 }]
   if (card?.place) {
     cues.push({ id: card.place.name.includes(SECRET) ? 'visit-secret' : `visit-${card.place.category}`, at: at + 300, gain: nearness(player.id, myId) })
     if (motionOf(player.piece) === 'drive') cues.push({ id: 'car-door', at, gain: 0.7 })

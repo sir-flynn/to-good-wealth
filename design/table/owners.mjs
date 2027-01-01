@@ -48,6 +48,8 @@ export const OWNERS = {
   N: ['src/ui/table/sheets/{world,row}.tsx', 'src/ui/towns/**', 'src/ui/common/BayButton.*', 'src/ui/world/**', 'src/ui/rows/{RowLine,RowDialog}.*', 'src/ui/guide/BoardHint.*', 'src/scene/world/{WorldPanels,MapCredits,MapCreditsButton,Credits,SeeWhere}*', 'src/scene/world/focus*.ts', 'src/scene/labels/**', 'src/scene/board/{CrazeLabel,SpaceLabel}.tsx', 'src/scene/celebrations/**', 'src/scene/honours/**', 'tools/towns/table.mjs'],
 
   O: ['src/reel/**'],
+
+  P: ['src/ui/table/moving/**', 'src/ui/table/{motion,times}.ts', 'src/ui/table/faces/keyShape.ts'],
 }
 /** Changed by one piece in an earlier wave, before its owner has it. Nobody else may. */
 export const EARLIER = {

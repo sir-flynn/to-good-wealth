@@ -74,11 +74,3 @@
 :global([data-form='side']) .line {
   font-size: 16px;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .moving,
-  .moving .line,
-  .progress .now {
-    animation: none;
-  }
-}

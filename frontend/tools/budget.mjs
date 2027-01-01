@@ -25,6 +25,7 @@ export const PARTS = [
   { name: 'The table', from: 'src/ui/Hud.tsx', most: TABLE_WAS + 25 * KB },
   { name: 'The cards', from: ['src/ui/table/stages/cards.tsx', 'src/ui/turn/Welcome.tsx'], most: 28.5 * KB }, // all that is dealt, with its pictures: by itself since 1 January 2027, fetched as soon as a game opens, and no more than a tenth over what it weighed
   { name: 'The list of a last turn', from: 'src/ui/race/LastBuys.tsx', most: 2.5 * KB }, // on the last lap alone
+  { name: 'What moves on the table', from: 'src/ui/table/moving/Movement.tsx', most: 4 * KB }, // 1 January 2027: everything is there without it, so it comes when it comes
   { name: 'The end of a game', from: ['src/ui/closing/LastQuestion.tsx', 'src/ui/over/WinScreen.tsx', 'src/ui/over/Ended.tsx'], most: 20 * KB }, // by itself since 1 January 2027, and fetched while the game is played
   { name: 'The first page', from: PAGE, most: PAGE_WAS + 8 * KB },
 ]

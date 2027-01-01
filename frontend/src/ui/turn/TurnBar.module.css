@@ -10,6 +10,7 @@
   border-top: 4px solid var(--lamplight);
   background: var(--plaster);
   color: var(--ink);
+  animation: arrive 0.3s ease-out;
 }
 
 .words {
@@ -56,12 +57,6 @@
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .bar {
-    animation: arrive 0.3s ease-out;
-  }
-
-  @keyframes arrive {
-    from { opacity: 0; }
-  }
+@keyframes arrive {
+  from { opacity: 0; }
 }

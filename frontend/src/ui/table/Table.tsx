@@ -6,6 +6,8 @@ import { fromFoot, fromTop, PlacesContext, useRoom } from './usePlaces'
 
 interface Props {
   moment: Moment
+  /** What lies under all the rest. */
+  under?: ReactNode
   /** The card that is out or else the dice, and whether it is this player's move. Nothing on somebody else's turn without a card. */
   move?: ReactNode
   mine: boolean
@@ -24,7 +26,7 @@ interface Props {
 }
 
 /** The table, with its five places. Where each stands is said by `placesFor` alone. In the page, and so with Tab, the move comes first, then the things, the seats and the corner, and the board last. */
-export function Table({ moment, move, mine, things, seats, corner, board, strip, opened }: Props) {
+export function Table({ moment, under, move, mine, things, seats, corner, board, strip, opened }: Props) {
   const inner = useRef<HTMLDivElement>(null)
   const { width, height } = useRoom(inner)
   const { ring, seats: count, playing, dealt, touched, story, need, least, folded, strip: said } = moment
@@ -36,6 +38,7 @@ export function Table({ moment, move, mine, things, seats, corner, board, strip,
       <div className={styles.room} data-form={places.form} data-on="dusk">
         <div className={styles.surface} style={{ top: `calc(${places.edge}px + var(--safe-top))` }} />
         <main ref={inner} className={styles.inner} aria-label="The table">
+          {under}
           {move && at && (
             <section id={MOVE_PANEL} className={styles.move} style={dealt && places.form !== 'side' ? fromFoot(at, height) : fromTop(at)} tabIndex={-1} data-yours={mine || undefined} aria-label={mine ? 'Your move' : 'Current move'}>{move}</section>
           )}

@@ -20,5 +20,5 @@ export function Sum({ amount, on, beside = 0 }: { amount: number; on: ThingName;
   const room = box ? box[2] - box[0] - beside : Infinity
   const whole = money(amount)
   const words = whole.length * NARROW * LEAST > room ? shortMoney(amount) : whole // the name of the thing has every digit
-  return <span className={styles.figure} style={box && fitting(words.length, room, form === 'laptop' ? 26 : 17)}>{words}</span>
+  return <span data-figure className={styles.figure} style={box && fitting(words.length, room, form === 'laptop' ? 26 : 17)}>{words}</span>
 }

@@ -21,7 +21,7 @@ export function OutingForm(props: FormProps) {
       figures={
         <div className={styles.withStamp}>
           <Figures first={{ value: money(card.cost ?? 0), what: card.taken ? 'paid' : 'to pay now' }} />
-          <ul className={styles.stamp} data-stamps="small" aria-label={there ? 'Stamped in your passport' : 'It brings a stamp'}>{there ? <PassportStamp stamp={{ name: 'Stamped', category: card.place?.category }} index={0} /> : <EmptyFrame index={1} />}</ul>
+          <ul className={styles.stamp} data-stamps="small" aria-label={there ? 'Stamped in your passport' : 'It brings a stamp'}>{there ? <PassportStamp stamp={{ name: 'Stamped', category: card.place?.category }} index={0} fresh={card.taken} /> : <EmptyFrame index={1} />}</ul>
         </div>
       }
       more={<p className={text.quiet}>{offerCopy(card, me, state).reward}</p>}
