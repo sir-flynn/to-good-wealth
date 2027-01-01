@@ -1,7 +1,6 @@
 import { loadManifest, type Manifest } from './manifest'
-import { STAND_INS } from './standIns'
 
-/** Which files exist for each cue, or for what stands in for it. Until it has loaded, and for any other cue never recorded, the answer is none. */
+/** Which files exist for each cue. Until it has loaded, and for a cue never recorded, the answer is none. */
 export class Library {
   private manifest: Manifest = {}
   readonly ready = loadManifest().then((manifest) => {
@@ -9,7 +8,7 @@ export class Library {
   })
 
   files(id: string): string[] {
-    return (this.manifest[id] ?? this.manifest[STAND_INS[id]])?.files ?? []
+    return this.manifest[id]?.files ?? []
   }
 
   name(id: string): string {

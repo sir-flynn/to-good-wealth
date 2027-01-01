@@ -3,7 +3,7 @@ import { expect, it, vi } from 'vitest'
 import type { Mine, Player } from '../../net/protocol'
 import { useGame } from '../../net/store'
 import { honourCues } from '../../audio/director/honours'
-import { TOUCHES } from '../../scene/honours/plan'
+import { LASTS_S, TOUCHES } from '../../scene/honours/plan'
 import { momentWords } from '../logic/moments'
 import { player, race, state } from '../logic/testState'
 import { PlayerRow } from '../players/PlayerRow'
@@ -80,6 +80,7 @@ it('is heard once, by everybody, and further away for the others', () => {
   const ids = (...told: Parameters<typeof heard>) => heard(...told).map(({ id }) => id)
   expect(ids(before, after)).toEqual(['sting-honour', 'honour-draw', 'honour-touch', 'honour-touch', 'honour-applause'])
   expect(heard(before, after).filter(({ id }) => id === 'honour-touch').map(({ at }) => at / 1000)).toEqual(TOUCHES) // with the sword on the board
+  expect(heard(before, after).at(-1)).toMatchObject({ id: 'honour-applause', at: LASTS_S * 1000 }) // any sooner, and it is over before the music
   expect(ids(before, after, 'me', true)).toEqual(['sting-honour', 'honour-applause'])
   expect(ids(after, after)).toEqual([])
   expect(heard(before, after, 'bea')[0].gain).toBe(0.5)
