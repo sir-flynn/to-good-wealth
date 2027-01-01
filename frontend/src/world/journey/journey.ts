@@ -7,6 +7,7 @@ import { setLens } from '../planet/planet'
 import type { View } from '../places/kit/view'
 import { Looker, turnedBy } from './hand'
 import { type BoardLook, boardAt, type Outing } from './outing'
+import { turnBack, Turning } from './leaving'
 import { type Looking, type Path, plotPath, shown, type Sight, sightOf } from './path'
 import { Schedule, type Stage, WAY_S } from './schedule'
 import { keepStill } from './still'
@@ -69,6 +70,8 @@ export class Journey implements Act {
   private looker: Looker | null = null
   private door: View | null = null
   private letGo: (() => void) | null = null
+  /** Turns away from what stands behind somebody who is about to go home. */
+  private turning: Turning | null = null
   private look: Looking | null = null
   private told: Stage | null = null
   /** Somebody is in a hurry: the next picture is the last of the way, and is kept to fade into where it goes. */
@@ -94,11 +97,11 @@ export class Journey implements Act {
     this.schedule = new Schedule(this.turnFrom.angleTo(this.turnTo) / Math.PI)
   }
 
-  get stage(): Stage { return this.schedule.stage }
+  get stage(): Stage { return this.turning ? 'home' : this.schedule.stage }
   /** The board has the picture to itself again. */
   get done() { return this.lost || (this.schedule.stage === 'over' && !this.blend) }
   /** Something other than water and flags is moving. */
-  get moving() { return this.schedule.stage === 'there' ? this.restless > 0 || this.blend !== null : !this.schedule.waiting }
+  get moving() { return this.turning ? true : this.schedule.stage === 'there' ? this.restless > 0 || this.blend !== null : !this.schedule.waiting }
   get share() { return this.schedule.share }
   private get aspect() { return this.gl.domElement.width / this.gl.domElement.height }
 
@@ -116,8 +119,8 @@ export class Journey implements Act {
   /** The canvas has changed its size, so the way has to be found again. */
   resize() {
     if (!this.outing || !this.looker) return
-    const { width, height } = this.gl.domElement
-    this.outing.setSize(width, height)
+    const { width, height, clientWidth, clientHeight } = this.gl.domElement
+    this.outing.setSize(width, height, clientWidth * clientHeight)
     this.looker.aspect = this.aspect
     this.unchanged = 0
     const door = this.outing.place.viewOf('door', this.aspect)
@@ -125,9 +128,11 @@ export class Journey implements Act {
     this.plot()
   }
 
-  private plot() {
+  private plot() { this.path = this.wayFrom(this.looker!.sight()) }
+
+  private wayFrom(sight: ReturnType<Looker['sight']>): Path {
     const { board } = this.needs
-    this.path = plotPath({ centre: board.centre, radius: board.radius, site: this.turnTo.clone().multiply(this.toPlace.clone().invert()) }, this.seat, this.looker!.sight(), this.aspect, this.looker!.clearAt)
+    return plotPath({ centre: board.centre, radius: board.radius, site: this.turnTo.clone().multiply(this.toPlace.clone().invert()) }, this.seat, sight, this.aspect, this.looker!.clearAt)
   }
 
   step(delta: number) {
@@ -141,9 +146,10 @@ export class Journey implements Act {
     board.evening(schedule.evening)
     board.pins(this.stage === 'there' ? 1 : schedule.pins) // nobody sees them there, and they are kept warm with the rest
     if (this.stage === 'there') this.lookRound(step)
+    if (this.turning?.step(step)) this.setOff()
     if (before === 'turning' || !this.path) board.globe.turning.quaternion.slerpQuaternions(this.turnFrom, this.turnTo, schedule.turned)
-    this.look = this.path && schedule.share > 0 && this.stage !== 'there' ? this.path.at(schedule.share) : null
-    if (this.stage === 'there') this.look = this.lookingFromHere()
+    this.look = this.path && schedule.share > 0 && schedule.stage !== 'there' ? this.path.at(schedule.share) : null
+    if (schedule.stage === 'there') this.look = this.lookingFromHere()
     this.unchanged = this.stage === 'there' && board.still() && !this.moving ? this.unchanged + step : 0
     this.standOverBoard()
     if (this.stage !== this.told) this.needs.onStage((this.told = this.stage))
@@ -154,7 +160,7 @@ export class Journey implements Act {
   }
 
   private lookingFromHere(): Looking {
-    const { position, quaternion, fov, shift, at } = this.looker!.sight()
+    const { position, quaternion, fov, shift, at } = this.turning?.sight() ?? this.looker!.sight()
     const eye = position.sub(at)
     const still = this.path!.at(1)
     return { ...still, at, eye, turn: quaternion, left: eye.length(), lens: { fov, shift, aspect: this.aspect } }
@@ -212,6 +218,7 @@ export class Journey implements Act {
     }
     if (this.hurried) {
       this.hurried = false
+      if (this.turning) this.setOff()
       this.endBlend()
       this.blend = { still: keepStill(gl), left: BLEND_S }
       this.schedule.arrive()
@@ -233,7 +240,7 @@ export class Journey implements Act {
 
   /** Is where it is going at once, by a short change of picture. */
   arrive() {
-    if (this.schedule.flying) this.hurried = true
+    if (this.turning || this.schedule.flying) this.hurried = true
   }
 
   private endBlend() {
@@ -243,7 +250,23 @@ export class Journey implements Act {
 
   /** Home from wherever it is, in so many seconds for the whole way or, once on the way home, for the rest of it. */
   goHome(seconds = WAY_S) {
-    if (this.stage === 'there') this.plot() // from wherever the hand has taken it
+    if (this.turning) return this.turning.hurry(seconds)
+    if (this.stage === 'there') {
+      const back = turnBack(this.looker!, sight => this.wayFrom(sight))
+      if (back) {
+        this.turning = new Turning(this.looker!, back, seconds)
+        return
+      }
+      this.plot() // from wherever the hand has taken it
+    }
+    this.schedule.goHome(seconds)
+  }
+
+  /** The camera stands clear of what was behind it. */
+  private setOff() {
+    const seconds = this.turning!.end()
+    this.turning = null
+    this.plot()
     this.schedule.goHome(seconds)
   }
 
@@ -254,6 +277,7 @@ export class Journey implements Act {
   end() {
     const { board } = this.needs
     this.letGo?.()
+    this.outing?.leave()
     this.endBlend()
     this.showing.dispose()
     this.seatAgain()

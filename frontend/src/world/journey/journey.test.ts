@@ -230,3 +230,47 @@ it('turns the globe until the place faces the camera', () => {
   expect(board.globe.turning.quaternion.angleTo(start)).toBeGreaterThan(0.1)
   expect(board.globe.fit).not.toHaveBeenCalled()
 })
+
+describe('with a cliff behind somebody who has turned round', () => {
+  const cliff = (_: number, z: number) => (z < -24 ? 400 : 0)
+  beforeEach(() => {
+    outing = emptyOuting(shown)
+    Object.assign(outing.place, { viewOf: () => ({ eye: new Vector3(0, 2, 22), at: new Vector3(0, 8, 0), fov: 48 }), groundAt: cliff })
+    Object.assign(outing.place.hand, { away: [10, 60], over: { roofAt: () => null, beyond: 1e3 } })
+    journey.welcome(outing)
+    run(() => journey.stage === 'there')
+    journey['looker']!.turn(179, 0)
+    run(() => !journey.moving)
+  })
+  /** How far the camera goes in each picture, from where it stood before, beside how far it is from what it looks at. */
+  const jumps = () => shown.map(({ look }, i) => (i ? look.eye.clone().add(look.at).distanceTo(shown[i - 1].look.eye.clone().add(shown[i - 1].look.at)) / look.left : 0))
+
+  it('turns clear of it before the way home begins, and goes through nothing', () => {
+    shown.length = 0
+    journey.goHome()
+    expect(journey['turning']).not.toBeNull()
+    expect([journey.stage, journey.moving]).toEqual(['home', true])
+    const took = run(() => journey.done)
+    expect(took).toBeCloseTo(8, 0)
+    expect(stages).toEqual(['turning', 'out', 'there', 'home', 'over'])
+    for (const { look } of shown.filter(({ look }) => look.left < 9000)) {
+      const { x, y, z } = look.eye.clone().add(look.at)
+      expect(y, `${z}`).toBeGreaterThan(cliff(x, z))
+    }
+    expect(Math.max(...jumps())).toBeLessThan(0.2)
+  })
+
+  it('is home in time when it is called, and may skip the turn with the way', () => {
+    journey.goHome(1.5)
+    expect(journey['turning']).not.toBeNull()
+    expect(run(() => journey.done)).toBeLessThan(1.7)
+  })
+
+  it('may skip the turn with the way', () => {
+    journey.goHome()
+    run(() => true)
+    shown.length = 0
+    journey.arrive()
+    expect(run(() => journey.done, 1)).toBeLessThan(0.6)
+  })
+})

@@ -287,6 +287,9 @@ a field.
 - **Auto** steps on measured frame time (`governor.ts`). It tries Ultra only on graphics cards known to be strong, and keeps it only while it
   is about as smooth as High was. What it learns about a device is kept there for a week (`learnt.ts`), so the next visit begins at the right level. Each
   level is also tried out as soon as it is shown (`CardTime.ts`), where the browser can say how long the graphics card takes.
+- **A card that falls behind lets go of dots**, a few at a time, before Auto gives up a level (`LowResolution.tsx`, `fewerDots.ts`). From Medium up it never has
+  fewer than one for each point of the page, so only a dense screen has any to spare, and it never takes them back. The board and every place find their own
+  number. `Load` asks the card every now and then. Once the board has let go of some, Auto also gives places the plainer things of a phone.
 - **Pace** (`src/scene/pace`) draws about 60 pictures a second while something moves or a hand is on the picture, and about 30 while only the
   water, sky and flames do, always on every nth refresh so that the steps stay even. Whatever moves says so with `useMoving`, or it is drawn
   at 30. Auto is told only of pictures drawn at full pace, so it never takes resting for slowness.

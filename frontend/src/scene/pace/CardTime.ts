@@ -43,7 +43,7 @@ export class CardTime {
   read(): number | null {
     const { gl, timer, asked, took } = this
     if (!timer) return null
-    while (asked.length && gl.getQueryParameter(asked[0], gl.QUERY_RESULT_AVAILABLE)) {
+    while (asked.length > Number(this.open) && gl.getQueryParameter(asked[0], gl.QUERY_RESULT_AVAILABLE)) {
       const query = asked.shift()!
       const ms = Number(gl.getQueryParameter(query, gl.QUERY_RESULT)) / 1e6
       gl.deleteQuery(query)

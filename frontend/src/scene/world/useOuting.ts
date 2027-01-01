@@ -2,19 +2,21 @@ import { useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import type { WebGLRenderer } from 'three'
 import { useQuality } from '../../settings/quality'
+import { useSettings } from '../../settings/store'
 import type { BoardSide, Outing } from '../../world'
 import type { DetailName } from '../../world/places/detail'
 import type { Detail } from '../../world/maps/pack'
 import { boardGlobe, type GlobeParts } from '../globe/boardGlobe'
 import { giveWay } from '../pace/backlog'
 import { holdJudgement } from '../pace/FrameTimes'
+import { useDots } from '../stage/thrift'
 import { freeMaps, theWorld } from './theWorld'
 
 /** A place is kept this long after it was last wanted, so that going again is quick, and then the graphics card has its room back. */
 const KEPT_MS = 120_000
 
-interface Level { maps: Detail; place: DetailName }
-interface Kept { id: string; level: DetailName; parts: GlobeParts; stop: AbortController; made: Promise<Outing>; outing: Outing | null }
+interface Level { maps: Detail; place: DetailName; /** Where it has its dots from. */ dots: DetailName }
+interface Kept { id: string; dots: DetailName; parts: GlobeParts; stop: AbortController; made: Promise<Outing>; outing: Outing | null }
 
 /** Makes places ready, one at a time, and keeps the last for a while. */
 class Outings {
@@ -25,8 +27,9 @@ class Outings {
 
   private world() { return theWorld(this.gl, this.now().maps) }
 
-  private fits({ id, level, parts }: Kept, wanted: string) {
-    return id === wanted && level === this.now().place && parts === boardGlobe.parts
+  /** One that was made before places became plainer will do for as long as it is there. */
+  private fits({ id, dots, parts }: Kept, wanted: string) {
+    return id === wanted && dots === this.now().dots && parts === boardGlobe.parts
   }
 
   /** The place, if it can be set off for in the very next picture: made for this level and this globe, and at hand. */
@@ -56,12 +59,12 @@ class Outings {
     this.putAway()
     const stop = new AbortController()
     const { signal } = stop
-    const level = this.now().place
+    const { place: level, dots } = this.now()
     const takeBack = giveWay(this.gl)
     const judgeAgain = holdJudgement() // heavy for a while, which says nothing of how the machine copes with the board
     const made = this.world().then(world => {
       world.maps.trim(0, [id]) // the last place has gone, and its maps with it, but for those the two share
-      return world.prepare(id, { board, detail: level, signal })
+      return world.prepare(id, { board, detail: level, dots, signal })
     }).then(outing => {
       if (signal.aborted) {
         outing.dispose()
@@ -73,7 +76,7 @@ class Outings {
       judgeAgain()
       takeBack()
     })
-    const mine: Kept = { id, level, parts, stop, made, outing: null }
+    const mine: Kept = { id, dots, parts, stop, made, outing: null }
     this.kept = mine
     made.catch(() => { if (this.kept === mine) this.kept = null }) // whoever asks next tries again
     return made
@@ -102,12 +105,25 @@ class Outings {
   }
 }
 
+/**
+ * A card that has had to let go of dots at the board would fall behind in a place, where there is more to draw and nothing to wait for. So where the level
+ * is left to the page, places are as rich as on a phone from then on, and no less sharp.
+ */
+function useLevel(): Level {
+  const { maps, place } = useQuality()
+  const behind = useDots(s => s.kept < 1)
+  const auto = useSettings(s => s.quality === 'auto')
+  const plain = useRef(false)
+  plain.current = auto && (plain.current || behind) // and it stays so, as nothing has changed but the work
+  return { maps, dots: place, place: plain.current && place !== 'low' ? 'phone' : place }
+}
+
 /** The same for as long as the canvas is, whatever level is chosen meanwhile: a place made for another is made again when it is next wanted. */
 export function useOuting(boardSide: () => BoardSide | null): Outings {
   const gl = useThree(s => s.gl)
-  const quality = useQuality()
-  const latest = useRef<Level>(quality)
-  latest.current = quality
+  const level = useLevel()
+  const latest = useRef(level)
+  latest.current = level
   const outings = useMemo(() => new Outings(gl, boardSide, () => latest.current), [gl, boardSide])
   useEffect(() => outings.drop, [outings])
   return outings

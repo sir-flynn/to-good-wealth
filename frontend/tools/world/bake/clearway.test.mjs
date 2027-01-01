@@ -31,12 +31,18 @@ const behind = (up) => (x, z) => up((x * Math.sin(300 * Math.PI / 180) - z * Mat
 const [hill, cliff] = [90, 42].map((from) => behind((away) => Math.max(0, away - from) * 60))
 
 it('knows from a finished pack whether whoever arrives at the door of the built place comes in through a hill', { timeout: 60_000 }, async () => {
-  for (const land of [() => 0, hill]) expect(await wayTo(SITE, ...made(land))).toMatchObject({ hill: 0, built: 0 })
+  for (const land of [() => 0, hill]) expect(await wayTo(SITE, ...made(land))).toMatchObject({ hill: 0, built: 0, home: 0 })
   const shut = await wayTo(SITE, ...made(cliff))
   expect(shut.hill).toBeGreaterThan(10)
   // what counts is where the built place has its door, and not the way that the list has it look
   expect(await wayTo({ ...SITE, look: 90 }, ...made(cliff))).toEqual(shut)
   expect((await wayTo(SITE, ...made((x, z) => cliff(-x, -z)))).hill).toBe(0) // a cliff behind the house
+})
+
+it('knows whether somebody who has turned right round there can go home again without going through a hill', { timeout: 60_000 }, async () => {
+  // behind the house, so that whoever arrives never comes near it
+  const { hill, home } = await wayTo(SITE, ...made((x, z) => cliff(-x, -z)))
+  expect({ hill, home }).toEqual({ hill: 0, home: 0 })
 })
 
 it('asks the maps about the hills further off, as the page does', { timeout: 60_000 }, async () => {

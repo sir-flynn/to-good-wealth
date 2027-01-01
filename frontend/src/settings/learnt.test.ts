@@ -104,7 +104,7 @@ it('keeps it for the same card alone, and takes no harm from anything else that 
   expect(recall('card')).toEqual(learnt)
   expect(recall('another')).toEqual(nothingLearnt('another'))
   for (const odd of ['{', 'null', '3', '{"renderer":"card"}', '{"renderer":"card","slow":null}']) {
-    store.set('tgw-pace', odd)
+    store.set('tgw-pace-2', odd)
     expect(recall('card')).toEqual(fresh)
   }
   vi.stubGlobal('localStorage', undefined)

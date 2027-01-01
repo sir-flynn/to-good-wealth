@@ -1,6 +1,7 @@
 import { LEVELS, stepLevel, type Level } from './levels'
 
-const KEY = 'tgw-pace'
+/** With a new number whenever Auto begins to judge by other rules, or what it learnt by the last ones would be held against a level. */
+const KEY = 'tgw-pace-2'
 /** A new browser, a new driver or one busy evening may have changed everything, so nothing is held against a level for longer. */
 const FORGOTTEN_MS = 7 * 24 * 60 * 60 * 1000
 /** A window this much smaller than the one that was too much is another matter, and so is one this much larger than the one that was not. */

@@ -37,6 +37,7 @@ export function useFinish() {
   const dpr = useThree(s => s.viewport.dpr)
   const over = useOversampling(quality)
   const side = useDots(s => s.side)
+  const kept = useDots(s => s.kept)
   const composed = useComposed()
   const next = composed.for(made)
   const finish = composed.for(quality)
@@ -49,9 +50,9 @@ export function useFinish() {
   // before the next picture, which would otherwise be the first of its level and a single dot
   useLayoutEffect(() => {
     if (!finish) return
-    finish.resize(width, height, dpr * side, side < 1 ? 1 : over)
+    finish.resize(width, height, dpr * side * kept, side < 1 ? 1 : over)
     finish.smooth(side === 1)
-  }, [finish, width, height, dpr, over, side])
+  }, [finish, width, height, dpr, over, side, kept])
   useEffect(() => composed.keep(made, quality), [composed, made, quality])
   return finish
 }

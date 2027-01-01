@@ -34,7 +34,7 @@ export interface World {
   /** Makes a place and the way to it ready to be drawn. Whoever asked lets go of it, before the world. */
   prepare(id: string, wanted: Omit<Wanted, 'breathe'>): Promise<Outing>
   /** Has everything of a place that was made ready some time ago at hand again. */
-  wake(outing: Outing, wanted: Omit<Wanted, 'breathe' | 'detail'>): Promise<void>
+  wake(outing: Outing, wanted: Omit<Wanted, 'breathe' | 'detail' | 'dots'>): Promise<void>
   /** Takes the globe and the camera for a trip to a place, which may not be ready yet. */
   depart(id: string, board: BoardSide, onStage: (stage: Stage) => void): Journey
   /** Dots in a picture while the camera travels. */
