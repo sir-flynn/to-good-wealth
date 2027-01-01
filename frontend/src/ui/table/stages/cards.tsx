@@ -4,6 +4,13 @@ import { LegacyNews } from '../../craze/LegacyNews'
 import { formOf } from '../../logic/formOf'
 import { SleepingStage } from '../../sleeping/SleepingStage'
 import { WatchCard } from '../../turn/WatchCard'
+export { Emblem } from '../emblems/Emblem'
+// what lies on the cards of some slips
+export { GroundsChoice } from '../../court/GroundsChoice'
+export { SuitChoice } from '../../court/SuitChoice'
+export { GiftChoice } from '../../gifts/GiftChoice'
+export { StayChoice } from '../../residency/StayChoice'
+export { PartnerChoice } from '../../romance/PartnerChoice'
 import { FORMS } from '../forms'
 import type { Dealt, StageProps } from './props'
 

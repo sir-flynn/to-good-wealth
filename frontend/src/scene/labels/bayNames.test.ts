@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { clearForNames, placeNames } from './bayNames'
+import { clearForNames, placeNames, whoseIs } from './bayNames'
 
 const clear = { top: 60, right: 0, bottom: 200, left: 0 }
 const name = (x: number, y: number) => ({ x, y, wide: 120, high: 44 })
@@ -25,4 +25,11 @@ it('keeps clear of the strip, the slips and the buttons, and has no names on a p
   expect(clearForNames({ ...side, right: 548 }, 'landscape', false)).toBeNull()
   expect(clearForNames({ top: 92, right: 496, bottom: 234, left: 0 }, 'laptop', false)).toMatchObject({ right: 496, bottom: 290 })
   expect(clearForNames({ top: 56, right: 0, bottom: 258, left: 0 }, 'portrait', true)).toMatchObject({ top: 112, bottom: 290 })
+})
+
+it('counts a dream that somebody else has too as yours', () => {
+  const players = [{ id: 'bea', name: 'Bea', dreamId: 'starbonne' }, { id: 'me', name: 'Ada', dreamId: 'starbonne' }, { id: 'cal', name: 'Yours', dreamId: 'ark' }]
+  expect(whoseIs('starbonne', players, 'me')).toEqual({ more: 'Bea, Yours', mine: true })
+  expect(whoseIs('ark', players, 'me')).toEqual({ more: 'Yours', mine: false }) // which is what Cal is called
+  expect(whoseIs('castle', players, 'me')).toEqual({ more: null, mine: false })
 })

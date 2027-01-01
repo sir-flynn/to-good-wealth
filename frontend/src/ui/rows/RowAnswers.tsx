@@ -1,5 +1,6 @@
 import type { RowCard } from '../../net/protocol'
-import { Choice, Choices } from '../affairs/Choice'
+import { Choices } from '../affairs/Choices'
+import { AnswerButton } from '../common/AnswerButton'
 import { answerPrice } from '../logic/rows'
 import type { ActionSender } from '../turn/useAction'
 
@@ -8,7 +9,7 @@ export function RowAnswers({ face: { rowId, answers }, act, busy }: ActionSender
   return (
     <Choices>
       {answers.map((answer, option) => (
-        <Choice key={answer.label} label={answer.label} detail={answerPrice(answer)} busy={busy} onClick={() => act({ type: 'answer', option, ref: rowId })} />
+        <AnswerButton key={answer.label} label={answer.label} detail={answerPrice(answer)} busy={busy} onClick={() => act({ type: 'answer', option, ref: rowId })} />
       ))}
     </Choices>
   )

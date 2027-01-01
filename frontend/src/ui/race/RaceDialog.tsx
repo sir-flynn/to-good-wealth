@@ -66,7 +66,7 @@ function Course({ state, myId }: { state: GameState; myId: string }) {
         <ol>
           {everybody.map(({ score, them }) => (
             <li key={score.playerId}>
-              <p className={styles.who}><strong>{score.name}{score.playerId === myId && ' (you)'}</strong> <span>{placeNow(state, score.playerId).place}</span></p>
+              <p className={styles.who}><strong><bdi>{score.name}</bdi>{score.playerId === myId && ' (you)'}</strong> <span>{placeNow(state, score.playerId).place}</span></p>
               <p className={styles.bar}>{them && <CourseBar state={state} player={them} together />}<b>{score.total}</b></p>
               <p className={styles.from}><From score={score} them={them} me={score.playerId === myId} /></p>
             </li>

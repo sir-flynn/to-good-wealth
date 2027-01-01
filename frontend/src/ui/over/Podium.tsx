@@ -1,3 +1,4 @@
+import { apart } from '../../net/apart'
 import type { CSSProperties } from 'react'
 import type { GameState } from '../../net/protocol'
 import text from '../common/text.module.css'
@@ -38,12 +39,12 @@ export function Podium({ state, myId, known, rising }: Props) {
               <>
                 {place === 1 && <svg className={styles.flag} viewBox="0 0 40 62" aria-hidden="true"><path d="M0 0h4v62H0z" fill="currentColor" /><path d="M4 2h34l-9 11 9 11H4z" fill="var(--lamplight)" /></svg>}
                 <span className={styles.card} style={{ '--own': colour } as CSSProperties}>
-                  <span className={styles.name} aria-hidden="true">{name}{bot && <> <span className={styles.bot}>(bot)</span></>}</span>
+                  <span className={styles.name} aria-hidden="true"><bdi>{name}</bdi>{bot && <> <span className={styles.bot}>(bot)</span></>}</span>
                   <span className={styles.points}><b>{score.total}</b> <span className={styles.unit}>{score.total === 1 ? 'point' : 'points'}</span></span>
                 </span>
               </>
             )}
-            <span className={styles.step}><span className={styles.numeral} aria-hidden="true">{place}</span><span className={text.hidden}>{shown ? `${ordinal(place)}, ${name}${bot ? ' (bot)' : ''}` : `${ordinal(place)}, not known yet`}</span></span>
+            <span className={styles.step}><span className={styles.numeral} aria-hidden="true">{place}</span><span className={text.hidden}>{shown ? `${ordinal(place)}, ${apart(name)}${bot ? ' (bot)' : ''}` : `${ordinal(place)}, not known yet`}</span></span>
           </li>
         )
       })}

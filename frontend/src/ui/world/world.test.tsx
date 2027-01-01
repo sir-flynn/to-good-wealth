@@ -66,5 +66,5 @@ it('says on the final screen what came out as the game ended, to whom it was sai
   const loose = [{ kind: 'news' as const, playerId: 'me', about: 'A map', text: 'You left it in the rain.', change: -9 }, { kind: 'suit' as const, playerId: 'bea', text: 'Case closed.' }]
   const now = state(seats, { result: { winnerIds: ['bea'], scores: [], decided: 'dream', loose, epilogues: [] } })
   expect(words(<LastDayNews state={now} myId="me" />)).toBe('“A map” came back for you. You left it in the rain. Reputation -9.')
-  expect(words(<LastDayNews state={now} myId="bea" />)).toBe('“A map” came back for Marlowe. Marlowe was told: “You left it in the rain.” Reputation -9.')
+  expect(words(<LastDayNews state={now} myId="bea" />)).toBe('“A map” came back for Marlowe . Marlowe was told: “You left it in the rain.” Reputation -9.')
 })

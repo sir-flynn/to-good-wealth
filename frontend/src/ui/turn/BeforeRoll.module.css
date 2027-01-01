@@ -14,19 +14,19 @@
 }
 
 .all,
-.all ul:not(dialog *) {
+.all ul:not(dialog *, [data-lying] *) {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
-.all :global(.button):not(dialog *) {
+.all :global(.button):not(dialog *, [data-lying] *) {
   outline-offset: -3px;
   border-color: transparent;
   background: var(--slip);
 }
 
-.all :global(.button):not(dialog *):hover {
+.all :global(.button):not(dialog *, [data-lying] *):hover {
   background: var(--paper);
 }
 
@@ -38,24 +38,7 @@
   line-height: 20px;
 }
 
-/* The frame has more of its own under this: why the dream can be bought, which is among the slips, and a fade to dusk. */
-:global([data-card='small']) > div:has(> .slips) > :global(p):not([role]),
+/* The frame would have the foot of this fade to dusk. */
 :global([data-card='small']) > div:has(> .slips)::after {
-  display: none;
-}
-
-/* On a calm turn nothing stands over the dice. The frame always lays a card there, so it goes when that holds nothing but this. */
-:global([data-card='small']):has(> div > .calm) {
-  padding: 0;
-  background: none;
-}
-
-:global([data-card='small']):has(> div > .calm)::before,
-:global([data-card='small']):has(> div:only-child > .calm) {
-  display: none;
-}
-
-/* Then there is no card to put away either. */
-:global(main):has(:global([data-card='small']) > div:only-child > .calm) :global([data-bay]) > button[aria-expanded]:last-child {
   display: none;
 }

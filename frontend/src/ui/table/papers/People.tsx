@@ -22,7 +22,7 @@ export function People({ card, publicity, state, me, act, busy }: FormProps & { 
     <Laid
       below={outcome && <LetterOutcome outcome={outcome} />}
       answers={finish && (accept && costs
-        ? <PricedAnswers card={card} costs={costs} me={me} act={act} busy={busy} />
+        ? <PricedAnswers card={card} me={me} act={act} busy={busy} />
         : <Answers only busy={busy} answers={[{ label: 'Carry on', cue: 'ui-confirm', onPress: () => act({ type: 'done' }) }]} />)}
     >
       <Letter heading="h1" className={sheet.lies} from={problem?.name ?? 'Somebody you know'} to={me.name} title={card.title} body={card.body}>

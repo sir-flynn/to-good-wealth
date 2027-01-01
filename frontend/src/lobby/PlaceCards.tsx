@@ -1,3 +1,4 @@
+import { apart } from '../net/apart'
 import { useRef, useState } from 'react'
 import { audio } from '../audio'
 import type { GameState, Player } from '../net/protocol'
@@ -37,13 +38,13 @@ export function PlaceCards({ state, me, hosting }: Props) {
                 className={styles.card}
                 style={{ borderLeftColor: player.colour }}
                 aria-haspopup="dialog"
-                aria-label={`${player.name}, ${words}. Look at ${isMe ? 'your' : 'their'} dream and piece`}
+                aria-label={`${apart(player.name)}, ${words}. Look at ${isMe ? 'your' : 'their'} dream and piece`}
                 onClick={() => {
                   audio.play('ui-click')
                   setOpened(player.id)
                 }}
               >
-                <span className={`${styles.name} ${player.name.length > LONG ? styles.long : ''}`}>{player.name}</span>
+                <span className={`${styles.name} ${player.name.length > LONG ? styles.long : ''}`}><bdi>{player.name}</bdi></span>
                 <span className={styles.words}>{words === 'Ready' && <Icon name="tick" size={14} weight={12} />}{words}</span>
               </button>
             </li>

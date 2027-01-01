@@ -6,7 +6,7 @@ import { Button } from '../common/Button'
 import { BET_NAMES, covers, oddsOf, placesFor, winOf } from '../logic/casino'
 import type { ActionSender } from '../turn/useAction'
 import styles from './Casino.module.css'
-import { Choices } from './Choice'
+import { Choices } from './Choices'
 
 interface Props extends ActionSender { casino: CasinoCard; me: Player; /** The button that walks away, which looks like all the others. */ children: ReactNode }
 

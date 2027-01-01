@@ -6,15 +6,18 @@
   text-align: left;
 }
 
-.label,
-.detail {
+.answer > * {
   display: block;
 }
 
-.detail {
+.price {
   color: var(--soft);
   font-size: 14px;
   font-weight: 400;
+}
+
+.price > b {
+  font-weight: inherit;
 }
 
 /* Heard, not seen: a line of its own is pause enough on screen. */
@@ -47,7 +50,7 @@
     line-height: 1.2;
   }
 
-  .long.long {
+  .answer.answer[data-long] {
     flex-grow: 2;
   }
 }

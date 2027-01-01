@@ -1,4 +1,5 @@
-import { type ComponentProps, type CSSProperties, type ReactNode, useId, useMemo } from 'react'
+import { type ComponentProps, type CSSProperties, type ReactNode, Suspense, useId, useMemo } from 'react'
+import { PartBoundary } from '../../PartBoundary'
 import { IconButton } from '../common/IconButton'
 import { LOST } from '../common/Notices'
 import { useDialog } from '../common/useDialog'
@@ -19,10 +20,10 @@ export function Dealt(props: DealtCard & { onClose: () => void }) {
   return <Card {...props} dialog={dialog} close={close} lost={lost} />
 }
 
-/** One that came by itself. It lies there as any card does: all that is round it stays in reach, and it takes the keyboard from nobody, which is no dialog to whoever hears it. */
-export const Lying = (props: DealtCard & { onClose: () => void }) => <Card {...props} dialog={{ open: true, role: 'group' }} close={props.onClose} />
+/** One that came by itself. It lies there as any card does: all that is round it stays in reach, and it takes the keyboard from nobody, so it is no dialog, to whoever hears it or to what asks whether a sheet is open. */
+export const Lying = (props: DealtCard & { onClose: () => void }) => <Card {...props} close={props.onClose} />
 
-interface CardProps extends DealtCard { dialog: ComponentProps<'dialog'>; close: () => void; lost?: boolean }
+interface CardProps extends DealtCard { /** For one that was asked for. */ dialog?: ComponentProps<'dialog'>; close: () => void; lost?: boolean }
 
 function Card({ title, form = 'offer', emblem, words, figures, answers, dialog, close, lost }: CardProps) {
   const { width, height } = useWindow()
@@ -31,16 +32,17 @@ function Card({ title, form = 'offer', emblem, words, figures, answers, dialog, 
   const { form: size, at } = places
   const [left, top, right, foot] = at.card!
   const box: Box = [left, size === 'upright' ? SEATS : top, right, foot]
+  const Lies = dialog ? 'dialog' : 'div'
   return (
     <PlacesContext value={{ width, height, places }}>
-      <dialog {...dialog} className={styles.dealt} data-form={size} data-lying={dialog.open || undefined} data-on="dusk" style={{ ...overWindow(box, { width, height }), top: 'auto', '--high': `${box[3] - box[1]}px` } as CSSProperties} aria-labelledby={id}>
+      <Lies {...(dialog ?? { role: 'group' }) as object} className={styles.dealt} data-form={size} data-lying={dialog ? undefined : ''} data-on="dusk" style={{ ...overWindow(box, { width, height }), top: 'auto', '--high': `${box[3] - box[1]}px` } as CSSProperties} aria-labelledby={id}>
         {lost && <p role="alert" className={styles.lost}>{LOST}</p>}
         <div className={styles.card}>
-          <PaperCard form={form} title={title} titleId={id} emblem={size !== 'side' && emblem} words={words} figures={figures} answers={answers} />
+          <PaperCard form={form} title={title} titleId={id} emblem={size !== 'side' && emblem} words={<PartBoundary problem="This card did not load. Reload to see it. Your place is safe."><Suspense fallback={<p role="status">The rest of it is on its way.</p>}>{words}</Suspense></PartBoundary>} figures={figures} answers={answers} />
           <div className={styles.close} data-on="paper"><IconButton icon="close" label="Close" onClick={close} /></div>
         </div>
-        {!dialog.open && <TurnBar onClose={close} />}
-      </dialog>
+        {dialog && <TurnBar onClose={close} />}
+      </Lies>
     </PlacesContext>
   )
 }

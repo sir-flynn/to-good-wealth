@@ -1,3 +1,4 @@
+import { apart } from '../net/apart'
 import { useState } from 'react'
 import type { Dream, Player } from '../net/protocol'
 import { Button } from '../ui/common/Button'
@@ -20,11 +21,11 @@ export function PlayerRow({ player, dream, isMe, seat, onRemove }: Props) {
   return (
     <li className={styles.row} style={{ borderLeftColor: player.colour }}>
       <div className={styles.who}>
-        <p className={styles.name}>{player.name}</p>
+        <p className={styles.name}><bdi>{player.name}</bdi></p>
         <p className={styles.detail}>{words}{dream && seat !== 'choosing' && seat !== 'away' ? `. ${dream.name}` : ''}</p>
       </div>
       {onRemove && !asking && (
-        <Button className={styles.remove} aria-label={`Remove ${player.name}`} autoFocus={asking === false} onClick={() => (player.bot ? onRemove() : setAsking(true))}>Remove</Button>
+        <Button className={styles.remove} aria-label={`Remove ${apart(player.name)}`} autoFocus={asking === false} onClick={() => (player.bot ? onRemove() : setAsking(true))}>Remove</Button>
       )}
       {onRemove && asking && <RemoveQuestion name={player.name} onKeep={() => setAsking(false)} onRemove={onRemove} />}
     </li>

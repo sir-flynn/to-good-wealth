@@ -1,7 +1,8 @@
 import type { CrazeCard, GameState, Player } from '../../net/protocol'
 import { BorrowRest } from '../afford/BorrowRest'
 import { GapNote } from '../afford/GapNote'
-import { Choice, Choices } from '../affairs/Choice'
+import { Choices } from '../affairs/Choices'
+import { AnswerButton } from '../common/AnswerButton'
 import { shortfall } from '../logic/borrowing'
 import type { ActionSender } from '../turn/useAction'
 
@@ -14,7 +15,7 @@ export function CrazeAnswers({ face, state, me, act, busy }: Props) {
   return (
     <Choices note={gap && <GapNote gap={gap} me={me} price={price} />}>
       {face.answers.map(({ label, detail, cash }, option) => (
-        <Choice key={label} label={label} detail={detail} short={-cash - me.cash} busy={busy} onClick={() => act({ type: 'answer', option })} />
+        <AnswerButton key={label} label={label} detail={detail} short={-cash - me.cash} busy={busy} onClick={() => act({ type: 'answer', option })} />
       ))}
       {gap && <BorrowRest gap={gap} state={state} me={me} act={act} busy={busy} />}
     </Choices>

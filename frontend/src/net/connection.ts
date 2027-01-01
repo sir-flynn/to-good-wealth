@@ -5,6 +5,7 @@ import { onForeground } from './foreground'
 import { happenedSince, newestOf } from './happenings'
 import { invitedRoom, roomPath, showRoom } from './invite'
 import { leaveNotice, takeNotice } from './notice'
+import { setApart } from './apart'
 import { putTogether } from './own'
 import type { ClientMessage, GameState, Happening, Letters, Mine, ServerMessage } from './protocol'
 import { ENDED, EVICTED, explainGreeting, OFFLINE, seatLost, TAKEN, UNREACHABLE, type Greeting } from './refusals'
@@ -151,9 +152,10 @@ export function createConnection(set: (patch: Partial<ConnectionState>) => void)
         catchUp()
         break
       }
-      case 'state':
+      case 'state': {
+        const told = setApart({ state: message.state, own: message.mine })
         set({
-          ...putTogether(message.state, message.mine), happened: happenedSince(shown, message.state.happenings),
+          ...putTogether(told.state, told.own), happened: happenedSince(shown, message.state.happenings),
           ...(!message.mine?.letters && { letters: null }), // a new game, which begins with none
           ...(arriving && { myId: arriving }),
         })
@@ -161,6 +163,7 @@ export function createConnection(set: (patch: Partial<ConnectionState>) => void)
         if (arriving) moving = false
         arriving = null
         break
+      }
       case 'letters':
         set({ letters: { letters: message.letters, older: message.older } })
         break

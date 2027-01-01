@@ -9,15 +9,20 @@ import { useAway } from '../../scene/world/away'
 import { useLongRead } from '../craze/useLongRead'
 import { FlyButton } from '../hobby/FlyButton'
 import { useUnread } from '../investor/useUnread'
-import { caseToAnswer } from '../logic/decisions'
-import { slipsFor } from '../logic/slips'
+import { caseToAnswer, openDecisions } from '../logic/decisions'
+import { knows } from '../logic/hobby'
+import { type AllSlips, inOrder, slipsFor } from '../logic/slips'
 import { type ThingName, thingsOf, touchedBy } from '../logic/things'
 import { DreamReady } from '../money/DreamReady'
 import type { OpenPanel, PanelName } from '../panels'
 import { atSeat } from '../players/at'
 import { CallContext } from '../turn/CallContext'
+import { useAnySlips } from '../turn/BeforeRoll'
+import { hasCard } from '../turn/Decisions'
+import { useSettled } from '../turn/settled'
 import { useCrowded } from '../turn/useCrowded'
 import { type Move, useMove } from '../turn/useMove'
+import { useTell } from '../turn/useTell'
 import { useLayout } from '../useLayout'
 import { type AsideNeeds, asidePlace } from './aside'
 import { Brand } from './Brand'
@@ -56,7 +61,7 @@ const waitsIn = ({ moment, props: { state } }: Move): string =>
 export function TableLayout({ state, me, moving, open }: LayoutProps) {
   const layout = useLayout()
   const upright = layout === 'portrait'
-  const move = useMove(state, me, moving)
+  const move = useMove(state, me, moving, layout !== 'laptop')
   const told = useStill(state, moving)
   const unread = useUnread(told)
   const mine = useGame((game) => game.mine)
@@ -79,7 +84,7 @@ export function TableLayout({ state, me, moving, open }: LayoutProps) {
   const [folded, setFolded] = useState('')
   const put = upright && folded === moment
   const makesWay = upright && (away || ceremony || wide || askedTown)
-  useEffect(() => { if (upright && call) lookWide(false) }, [upright, call])
+  useEffect(() => { if (call) lookWide(false) }, [call]) // what is asked lies where the bay has its strip
 
   const lay = layOf(move.moment, state.turnId === me.id || move.needed)
   const dealt = lay === 'dealt'
@@ -102,9 +107,27 @@ export function TableLayout({ state, me, moving, open }: LayoutProps) {
     dealt: dealt && !hides, touched: aboutIn(move, state, me), story, need, least: need && height.least, folded: hides, strip,
   }
   const slips = slipsFor(told, me, mine)
+  const slipped = useAnySlips({ state, me, mine }, layout !== 'laptop')
+  const calm = lay === 'dice' && !(slipped || late || me.still || state.encore || state.pause || state.call || (me.ring === 'outer' && knows(me, 'wings'))) // nothing but the dice
   const plain = plainNews(told, me, unread)
   if (layout === 'landscape' && dealt) delete plain.dream // it lies in the lower row then, where there is no room for a slip, and its face says the same
   const beside: AsideNeeds = { crowded: crowded && lay === 'dice', dice: lay === 'dice', news, asked: Boolean((state.pause && !state.pause.on) || state.call || me.still), slip: Boolean(plain.dream ?? slips.dream.length) }
+  const settles = useDealing({ move, state, me, slips, moment, back: () => {
+    if (ceremony) endRoom()
+    lookBack()
+    lookWide(false)
+    if (askedTown) leaveTown()
+    setFolded('')
+  } })
+  const [posted, setPosted] = useState('') // which letters have been looked at, as what wants nothing is opened only once
+  const post = `${state.turnNo} ${slips.post.length}`
+  const openPanel: OpenPanel = (panel) => {
+    if (panel === 'letters') {
+      if (settles('post')) return
+      setPosted(post)
+    }
+    open(panel)
+  }
   const openSeat = (id?: string) => {
     if (id) atSeat(id)
     open('table')
@@ -114,25 +137,49 @@ export function TableLayout({ state, me, moving, open }: LayoutProps) {
     <Table
       moment={where}
       mine={move.needed}
-      move={<MoveHere move={move} dealt={dealt} bare={bare} story={story} beside={beside} onHeight={onHeight} />}
+      move={<>{lay === 'dice' && <Telling key={moment} state={state} me={me} mine={mine} />}<MoveHere move={move} dealt={dealt} lays={!bare && !calm} story={story} beside={beside} onHeight={onHeight} /></>}
       things={thingsOf(me).map((name) => {
         const { nameOf, Shown } = FACES[name]
-        return <Thing key={name} thing={name} name={nameOf(told, me)} slips={[...(plain[name] ?? []), ...slips[name]]} onOpen={() => open(OPENS[name])}>{(lies) => <Shown state={told} me={me} lies={lies} />}</Thing>
+        return <Thing key={name} thing={name} name={nameOf(told, me)} slips={[...(plain[name] ?? []), ...slips[name]]} onOpen={() => { if (!settles(name)) open(OPENS[name]) }}>{(lies) => <Shown state={told} me={me} lies={lies} />}</Thing>
       })}
       strip={hides ? <FoldedStrip waits={waitsIn(move)} paused={Boolean(state.pause?.on)} onShow={fold} /> : strip && (town ? <TownStrip state={state} me={me} /> : <BayStrip state={state} me={me} />)}
       seats={<Seats state={told} me={me} slips={slips.seats} onOpen={openSeat} />}
-      corner={<><Brand /><Flag state={told} me={me} open={open} /><Corner open={open} /></>}
-      board={<Beside state={state} me={me} open={open} beside={beside} high={dealt || bare ? 0 : height.stands} onNews={setNews} fold={upright && !strip ? { folded: !dealt && bare, onFold: fold } : null} />}
+      corner={<><Brand /><Flag state={told} me={me} open={open} /><Corner open={openPanel} letters={slips.post.filter(({ key }) => hasCard(key) || posted !== post).map(({ words }) => words)} /></>}
+      board={<Beside state={state} me={me} open={open} beside={beside} high={dealt || bare || calm ? 0 : height.stands} onNews={setNews} fold={upright && !strip && !calm ? { folded: !dealt && bare, onFold: fold } : null} />}
     />
   )
 }
 
-interface Here { move: Move; dealt: boolean; bare: boolean; story: boolean; beside: AsideNeeds; onHeight: (height: Height) => void }
+interface Dealing { move: Move; state: GameState; me: Player; slips: AllSlips; moment: string; /** Has the table as it is when nobody looks elsewhere, for the card to lie on. */ back: () => void }
+
+/** A press on a thing, or on the envelope, deals the card that its slip wants settled, and says so. Once that has been looked at, the next press opens the thing, as somebody who will not settle it yet still has to get at the rest. */
+function useDealing({ move, state, me, slips, moment, back }: Dealing) {
+  const [looked, setLooked] = useState({ moment: '', cards: [] as string[] })
+  return (on: ThingName | 'post'): boolean => {
+    if (move.moment !== 'roll') return false
+    const before = looked.moment === moment ? looked.cards : []
+    const waits = [...(on === 'dream' && openDecisions(state, me).includes('dream') ? ['dream'] : []), ...inOrder(slips[on]).map(({ key }) => key).filter(hasCard)]
+    const card = waits.find((name) => !before.includes(name))
+    if (!card) return false
+    setLooked({ moment, cards: [...before, card] })
+    back()
+    useSettled.setState({ deal: card })
+    return true
+  }
+}
+
+/** Keeps in mind what a turn has told, for what is told once. */
+function Telling({ state, me, mine }: { state: GameState; me: Player; mine: Parameters<typeof useTell>[2] }) {
+  useTell(state, me, mine)
+  return null
+}
+
+interface Here { move: Move; dealt: boolean; lays: boolean; story: boolean; beside: AsideNeeds; onHeight: (height: Height) => void }
 
 const asideIn = (places: Places, width: number, height: number, beside: Here['beside']) => asidePlace(places, width, height, beside)
 
 /** The card that is dealt, or else the dice and the small card, which both hang from the place of the dice. */
-function MoveHere({ move, dealt, bare, story, beside, onHeight }: Here) {
+function MoveHere({ move, dealt, lays, story, beside, onHeight }: Here) {
   const { places, width, height } = usePlaces()
   const { state, me, act, busy } = move.props
   if (dealt) return <MoveCard move={move} onHeight={onHeight} cash={story && !places.at.book ? money(me.cash) : undefined} />
@@ -140,14 +187,14 @@ function MoveHere({ move, dealt, bare, story, beside, onHeight }: Here) {
   return (
     <>
       {beside.dice && <Throw state={state} me={me} act={act} busy={busy} />}
-      {!bare && aside && (
+      {lays && aside && (
         <MoveCard
           move={move}
           aside={aside}
           foot={beside.dice || places.form === 'upright'}
           onHeight={onHeight}
           brief={places.form !== 'laptop' && beside.asked}
-          inside={<DreamReady state={state} me={me} />}
+          inside={<DreamReady state={state} me={me} slip={beside.dice} />}
           below={beside.dice && <FlyButton state={state} me={me} act={act} busy={busy} closed={Boolean(caseToAnswer(state, me))} />}
         />
       )}

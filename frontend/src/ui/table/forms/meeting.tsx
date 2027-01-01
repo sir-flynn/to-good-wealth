@@ -1,4 +1,4 @@
-import { Choices, LeaveIt } from '../../affairs/Choice'
+import { Choices, LeaveIt } from '../../affairs/Choices'
 import { Told } from '../../affairs/Told'
 import { Button } from '../../common/Button'
 import text from '../../common/text.module.css'

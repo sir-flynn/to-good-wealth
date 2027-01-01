@@ -51,7 +51,7 @@ it('keeps a medal beside somebody honoured, with a title or without, and shows a
   expect(seat({})).not.toContain('on the honours list')
   expect(seat({ honour: { turn: 3 } })).toMatch(/on the honours list.*_medal_/)
   expect(seat({ honour: { turn: 3 } })).not.toMatch(/_long_|_packed_/)
-  expect(seat({ name: 'Dame Montgomery Fitzwarre', honour: { title: 'Dame', turn: 3 } })).toMatch(/_long_[^"]*_packed_[^>]*>Dame Montgomery Fitzwarre</)
+  expect(seat({ name: 'Dame Montgomery Fitzwarre', honour: { title: 'Dame', turn: 3 } })).toMatch(/_long_[^"]*_packed_[^>]*><bdi>Dame Montgomery Fitzwarre</)
   expect(seat({ name: 'Sir Mo Winterbotham', honour: { title: 'Sir', turn: 3 } })).toMatch(/_long_/)
   expect(seat({ name: 'Sir Mo Winterbotham', honour: { title: 'Sir', turn: 3 } })).not.toContain('_packed_')
   const honoured = player({ honour: { title: 'Sir', turn: 3 } })

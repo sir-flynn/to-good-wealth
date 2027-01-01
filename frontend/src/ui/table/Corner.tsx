@@ -14,6 +14,7 @@ import { plural } from '../logic/words'
 import type { OpenPanel, PanelName } from '../panels'
 import { lastWords, secondLine } from '../race/raceWords'
 import styles from './Corner.module.css'
+import { Mark } from './Slip'
 import { fromTop, usePlaces } from './usePlaces'
 
 const THUMB = 44
@@ -58,12 +59,15 @@ export interface CornerProps {
   open?: OpenPanel
   /** For whoever keeps the sheet of it, as it has to outlast what this stands on. */
   onSheet?: (sheet: Sheet) => void
+  /** Letters that nobody has opened yet, by the whole words of their slips. */
+  letters?: string[]
 }
 
 /** What is not of the game itself: the post, help, sound and settings, or one button for all of them where there is less room. */
-export function Corner({ open, onSheet }: CornerProps) {
+export function Corner({ open, onSheet, letters = [] }: CornerProps) {
   const { places: { at }, width } = usePlaces()
-  const { sheet, show } = useCornerSheet(open)
+  const { sheet, show } = useCornerSheet(open, undefined, letters.length > 0)
+  const news = letters.map((words) => `New: ${words}`).join('. ')
   if (!at.tools) return null
   const wide = at.tools[2] - at.tools[0] > 2 * THUMB
   const setShown = onSheet ?? show
@@ -72,12 +76,12 @@ export function Corner({ open, onSheet }: CornerProps) {
       <div className={styles.tools} style={{ top: at.tools[1], right: width - at.tools[2] }} data-place="tools">
         {wide ? (
           <>
-            {open && <IconButton icon="kind:approach" label={POST} onClick={() => open('letters')} />}
+            {open && <IconButton icon="kind:approach" label={POST} news={news} onClick={() => open('letters')}>{news && <Mark />}</IconButton>}
             {open && <IconButton icon="help" label="How to play" onClick={() => open('help')} />}
             <MuteButton />
             <SettingsButton onOpen={() => setShown('settings')} />
           </>
-        ) : <button type="button" className={styles.all} aria-label="Settings, sound and help" aria-haspopup="dialog" onClick={() => setShown('all')}><SettingsIcon /></button>}
+        ) : <button type="button" className={styles.all} aria-label={`Settings, sound and help${news && `. ${news}`}`} aria-haspopup="dialog" onClick={() => setShown('all')}><SettingsIcon />{news && <Mark />}</button>}
       </div>
       {sheet}
     </>
@@ -85,7 +89,7 @@ export function Corner({ open, onSheet }: CornerProps) {
 }
 
 /** What the corner opens, and how to open it. */
-export function useCornerSheet(open?: OpenPanel, onClosed?: () => void) {
+export function useCornerSheet(open?: OpenPanel, onClosed?: () => void, letters = false) {
   const [shown, show] = useState<Sheet | null>(null)
   const go = (panel: PanelName) => () => {
     show(null)
@@ -95,6 +99,6 @@ export function useCornerSheet(open?: OpenPanel, onClosed?: () => void) {
     show(null)
     onClosed?.()
   }
-  const sheet = shown && <SettingsDialog inGame ways={shown === 'all' && open && <><Button onClick={go('letters')}>{POST}</Button><Button onClick={go('help')}>How to play</Button></>} onClose={close} />
+  const sheet = shown && <SettingsDialog inGame ways={shown === 'all' && open && <><Button onClick={go('letters')}>{POST}{letters && <span className={styles.new}>New</span>}</Button><Button onClick={go('help')}>How to play</Button></>} onClose={close} />
   return { sheet, show }
 }

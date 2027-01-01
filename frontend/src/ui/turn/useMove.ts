@@ -8,6 +8,7 @@ import { openDecisions } from '../logic/decisions'
 import { mendingOf } from '../logic/mending'
 import { useOpening } from '../opening/useOpening'
 import type { Moment, StageProps } from '../table/stages/props'
+import { useArrival } from './First'
 import { toMove } from './movePanel'
 import { useSettled } from './settled'
 import { useAction } from './useAction'
@@ -21,18 +22,20 @@ function momentOf(stage: Moment | Phase, mine: boolean, asked: boolean, { card }
 }
 
 /** What a turn is at, and all that its panel needs to show it. There is one of these for as long as a game is on, so that the second half of a double tap is ignored whatever has taken the first button's place. */
-export function useMove(state: GameState, me: Player, moving: boolean) {
+export function useMove(state: GameState, me: Player, moving: boolean, /** A table with no room for a card beside its dice. */ phone = false) {
   const { act, busy } = useAction(state.card?.id)
   const mine = state.turnId === me.id
   const { buyer, carryOn } = useDreamNews(state, me, act)
   const { legacy, readLegacy } = useLegacyNews(state, me)
   const { started, readClock } = useClockNews(state)
   const opening = useOpening(state, me)
+  const arrival = useArrival(state, me)
+  const arrived = phone && !moving && state.phase === 'roll' && mine && arrival
   const asked = useGame((game) => game.mine?.sleeping?.question)
   const { pause, card } = state
-  const stage = pause?.on ? 'paused' : buyer ? 'dream' : started ? 'clock' : legacy ? 'legacy' : opening ? 'opening' : moving ? 'moving' : state.phase
+  const stage = pause?.on ? 'paused' : buyer ? 'dream' : started ? 'clock' : legacy ? 'legacy' : opening ? 'opening' : arrived ? 'arrived' : moving ? 'moving' : state.phase
   const key = `${state.turnNo}-${stage}-${card?.id ?? ''}`
-  const readers: Partial<Record<Moment | Phase, () => void>> = { dream: carryOn, clock: readClock, legacy: readLegacy, opening: opening?.carryOn }
+  const readers: Partial<Record<Moment | Phase, () => void>> = { dream: carryOn, clock: readClock, legacy: readLegacy, opening: opening?.carryOn, arrived: arrival?.read }
   const needed = useMyMove()
   const open = openDecisions(state, me).length
   const read = useSettled((settled) => settled.missed)

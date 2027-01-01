@@ -11,12 +11,12 @@ import { useGuide, visitTown } from '../town/guide'
 import { boardTowns } from '../town/handle'
 import { useDoor } from '../world/useWay'
 import { dropLabel, labelElements, useLabels } from './anchors'
-import { clearForNames, placeNames } from './bayNames'
+import { clearForNames, placeNames, whoseIs } from './bayNames'
 
 const AFTER_CAMERA = -0.5
 const point = new Vector3()
 
-interface Named { id: string; /** The foot of what it names, on the side nearest to the player. */ at: Vec3; title: string; more: string | null; press: () => void }
+interface Named { id: string; /** The foot of what it names, on the side nearest to the player. */ at: Vec3; title: string; more: string | null; /** Yours, also where somebody else has the same dream. */ mine: boolean; press: () => void }
 
 /** While the whole bay is in view: what each dream is called and whose it is, and whose town is where. A press goes there, which a keyboard can do nowhere else. */
 export function BayLabels() {
@@ -38,15 +38,13 @@ function Names() {
       const dream = dreams.find((each) => each.id === id)
       if (!dream) return []
       const [x, , z] = dream.id === AT_SEA ? AQUALOT.position : DREAM_PLOTS[plot].position
-      const whose = players.filter(({ dreamId }) => dreamId === dream.id)
-      return [{ id: `dream ${dream.id}`, at: [x, 0, z + 1.6 * PLOT_SCALE], title: dream.name, more: whose.map(({ id, name }) => (id === myId ? 'Yours' : name)).join(', ') || null, press: () => lookAt(dream.id) }]
+      return [{ id: `dream ${dream.id}`, at: [x, 0, z + 1.6 * PLOT_SCALE], title: dream.name, ...whoseIs(dream.id, players, myId), press: () => lookAt(dream.id) }]
     })
     const standing = towns ? players.flatMap(({ id, name }): Named[] => {
       const place = boardTowns.whereIs(id)
-      return place ? [{ id: `town ${id}`, at: [place.position[0], 0, place.position[2] + TOWN_REACH * 0.7], title: id === myId ? 'Your town' : `${name}'s town`, more: null, press: () => { visitTown(id) } }] : []
+      return place ? [{ id: `town ${id}`, at: [place.position[0], 0, place.position[2] + TOWN_REACH * 0.7], title: id === myId ? 'Your town' : `${name}'s town`, more: null, mine: id === myId, press: () => { visitTown(id) } }] : []
     }) : []
-    const own = (name: Named) => Number(name.more !== 'Yours' && name.title !== 'Your town')
-    return [...seated, ...standing].sort((a, b) => own(a) - own(b))
+    return [...seated, ...standing].sort((a, b) => Number(b.mine) - Number(a.mine))
   }, [state, myId, towns])
 
   useEffect(() => {

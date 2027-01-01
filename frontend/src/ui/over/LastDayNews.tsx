@@ -8,6 +8,6 @@ export const LastDayNews = ({ state, myId }: { state: GameState; myId: string })
     const name = state.players.find(({ id }) => id === end.playerId)?.name
     if (end.kind !== 'news' || !name) return null
     const mine = end.playerId === myId
-    return <p key={end.playerId} className={text.note}>“{end.about}” came back for {mine ? 'you' : name}. {mine ? end.text : `${name} was told: “${end.text}”`} Reputation {signed(end.change ?? 0)}.</p>
+    return <p key={end.playerId} className={text.note}>“{end.about}” came back for {mine ? 'you' : <bdi>{name}</bdi>}. {mine ? end.text : `${name} was told: “${end.text}”`} Reputation {signed(end.change ?? 0)}.</p>
   })
 )

@@ -52,8 +52,8 @@ interface Turn { state: GameState; me: Player; mine: Mine | null }
 type Said = Pick<Slip, 'words' | 'laptop' | 'phone' | 'quiet' | 'mark'>
 
 export interface Home {
-  /** The thing it is on. A name has a plate only in The Good Life, and the keys are only in The Grind. */
-  on: ThingName | ((turn: Turn) => ThingName)
+  /** The thing it is on, or the envelope for a letter. A name has a plate only in The Good Life, and the keys are only in The Grind. */
+  on: ThingName | 'post' | ((turn: Turn) => ThingName)
   rank: Slip['rank']
   /** It waits for an answer, or can be opened. */
   mark?: true
@@ -90,8 +90,8 @@ export const HOMES: Record<HomeName, Home> = {
   stay: { on: 'passport', rank: 'due', mark: true, say: (turn) => ask(settles('stay', turn), 'Stay on?', 'Stay?') },
   hobby: { on: 'book', rank: 'due', mark: true, say: (turn) => ask(settles('hobby', turn), `${turn.me.hobby?.name}: keep it up?`, 'Hobby?') },
   partner: { on: 'book', rank: 'brought', mark: true, say: (turn) => ask(settles('partner', turn), `You are seeing ${turn.me.partner?.name}`, turn.me.partner?.name ?? '') },
-  asked: { on: 'book', rank: 'due', mark: true, say: ({ mine }) => ask(mine?.hidden?.asking, 'The Ministry has a question', 'A question') },
-  honour: { on: plate, rank: 'due', mark: true, say: ({ mine }) => ask(mine?.honours?.letter, 'A letter in confidence', 'A letter') },
+  asked: { on: 'post', rank: 'due', mark: true, say: ({ mine }) => ask(mine?.hidden?.asking, 'The Ministry has a question', 'A question') },
+  honour: { on: 'post', rank: 'due', mark: true, say: ({ mine }) => ask(mine?.honours?.letter, 'A letter in confidence', 'A letter') },
   sleeping: { on: 'book', rank: 'cost', say: ({ mine }) => {
     const line = mine?.sleeping && [mine.sleeping.news, sleepingLine(mine.sleeping)].filter(Boolean).join(' ')
     const told = say(line, mine?.sleeping?.inCar ? 'Where you are sleeping' : 'News from home', mine?.sleeping?.inCar ? 'Tonight' : 'Home')
@@ -102,8 +102,8 @@ export const HOMES: Record<HomeName, Home> = {
     return say(part && `You can build a part of ${offeredWords(state)} for ${shortMoney(part.cost)}`, `Build a part, ${part && shortMoney(part.cost)}`, 'Build a part')
   } },
 
-  ministry: { on: 'book', rank: 'due', mark: true, say: ({ me }) => ask(me.ministry?.news ?? me.taxes?.news, 'A letter from the Ministry', 'A letter') },
-  registered: { on: 'book', rank: 'due', mark: true, say: ({ me }) => ask(me.vat?.news, 'A letter about your VAT', 'VAT letter') },
+  ministry: { on: 'post', rank: 'due', mark: true, say: ({ me }) => ask(me.ministry?.news ?? me.taxes?.news, 'A letter from the Ministry', 'A letter') },
+  registered: { on: 'post', rank: 'due', mark: true, say: ({ me }) => ask(me.vat?.news, 'A letter about your VAT', 'VAT letter') },
 
   verdict: { on: plate, rank: 'cost', say: ({ state, me }) => {
     const ended = casesOf(state, me).filter(({ phase }) => phase === 'over')
@@ -208,7 +208,7 @@ const ONCE: Partial<Record<HomeName, string>> = { loans: 'tgw-loan-hint', market
 /** The most news that a turn has beside advice. */
 const NEWS = 3
 
-export interface Piece extends Slip { name: HomeName; on: ThingName }
+export interface Piece extends Slip { name: HomeName; on: ThingName | 'post' }
 
 /** All that there is to say as this player's turn begins, in the order of the list above. At any other time there is nothing. */
 export function piecesOf(state: GameState, me: Player, mine: Mine | null): Piece[] {

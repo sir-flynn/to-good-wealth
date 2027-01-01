@@ -36,7 +36,7 @@ export function SeatCard({ state, player, seat, isMe, onClose, onChange, onRemov
       aria-labelledby={id}
     >
       <div className={styles.in}>
-        <h2 id={id} tabIndex={-1} className={styles.name}>{player.name}</h2>
+        <h2 id={id} tabIndex={-1} className={styles.name}><bdi>{player.name}</bdi></h2>
         <p className={styles.words}>{seatWords(player, seatOf(player, state.hostId), isMe)}</p>
         {dream && (
           <>

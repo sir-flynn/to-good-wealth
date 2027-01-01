@@ -1,5 +1,5 @@
 /* Heard, not seen: a line or a side of its own is pause enough on screen. */
-.pause {
+.choices [data-pause] {
   position: absolute;
   clip-path: inset(50%);
 }
@@ -26,6 +26,7 @@
 }
 
 .stacked :global(.button.button) {
+  display: flex;
   flex: 1 1 100%;
   justify-content: space-between;
   min-height: 52px;
@@ -44,21 +45,21 @@
   margin-inline: 0;
 }
 
-.price {
+.choices [data-price] {
   flex: none;
   max-width: 58%;
   text-align: right;
 }
 
-.price > * {
+.choices [data-price] > * {
   display: block;
 }
 
-.price > b {
+.choices [data-price] > b {
   font-weight: 700;
 }
 
-.price > span {
+.choices [data-price] > span {
   color: var(--quiet);
   font-size: 14px;
   font-weight: 500;
@@ -66,11 +67,11 @@
 }
 
 /* What is said at length has the whole width, under the name. */
-.stacked :global(.button)[data-long] {
+.stacked :global(.button.button)[data-long] {
   display: block;
 }
 
-[data-long] > .price {
+.choices [data-long] > [data-price] {
   display: block;
   max-width: none;
   font-size: 15px;
@@ -127,7 +128,7 @@
   gap: 0;
 }
 
-:is(:global([data-form='side']) .stacked, :global([data-form='laptop']) [data-paper][data-brief] .stacked > div:has(> button:nth-of-type(4))) .price {
+:is(:global([data-form='side']) .stacked, :global([data-form='laptop']) [data-paper][data-brief] .stacked > div:has(> button:nth-of-type(4))) [data-price] {
   max-width: none;
   text-align: left;
 }
@@ -138,7 +139,7 @@
     gap: 0;
   }
 
-  .stacked .price {
+  .stacked [data-price] {
     max-width: none;
     text-align: left;
   }

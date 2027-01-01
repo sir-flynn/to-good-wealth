@@ -1,3 +1,4 @@
+import { apart } from '../../net/apart'
 import type { CSSProperties } from 'react'
 import { audio } from '../../audio'
 import { plural } from '../logic/words'
@@ -51,13 +52,13 @@ function OnPodium({ player: { name, colour }, seat, me, points = 0, onOpen }: { 
         className={`${styles.outline} ${styles.opens}`}
         style={{ borderLeft: `8px solid ${colour}` }}
         aria-haspopup="dialog"
-        aria-label={`${name}, ${plural(points, 'point')}, on the podium. Look at ${me ? 'your' : 'their'} dream and money`}
+        aria-label={`${apart(name)}, ${plural(points, 'point')}, on the podium. Look at ${me ? 'your' : 'their'} dream and money`}
         onClick={() => {
           audio.play('ui-click')
           onOpen()
         }}
       >
-        <span className={`${look.name} ${isLong(name, style, 24) ? look.long : ''}`}>{name}</span>
+        <span className={`${look.name} ${isLong(name, style, 24) ? look.long : ''}`}><bdi>{name}</bdi></span>
       </button>
     </li>
   )
@@ -75,7 +76,7 @@ function Counted({ player: { name, colour }, seat, me, points, onSteps }: { play
   return form === 'laptop' ? (
     <li className={look.place} style={style}>
       <span className={`${look.seat} ${styles.still}`} style={{ borderLeftColor: colour }}>
-        <span className={`${look.name} ${long}`}>{name}</span>
+        <span className={`${look.name} ${long}`}><bdi>{name}</bdi></span>
         {points !== undefined && <span className={look.second}><span><b>{points}</b><span className={look.unit}> points</span></span></span>}
       </span>
     </li>

@@ -31,13 +31,13 @@ it('says that a low price is no safer, and how a share can end, without the odds
 })
 
 it('says what an answer leaves in cash, where it can be paid for', () => {
-  const answers = (kind: Card['kind']) => words(<PricedAnswers card={card({ kind, publicity: { answers: ['All of it', 'Half', 'Nothing'], costs: [900, 400, 0] } })} costs={[900, 400, 0]} me={player({ cash: 1000 })} {...idle} />)
+  const answers = (kind: Card['kind']) => words(<PricedAnswers card={card({ kind, publicity: { answers: ['All of it', 'Half', 'Nothing'], costs: [900, 400, 0] } })} me={player({ cash: 1000 })} {...idle} />)
   for (const kind of ['problem', 'letter'] as const) {
     expect(answers(kind)).toContain('£900, leaves you £100')
     expect(answers(kind)).toContain('£400, leaves you £600')
     expect(answers(kind)).toMatch(/Nothing[ .,]+Free/)
   }
-  const poor = words(<PricedAnswers card={card({ kind: 'problem', publicity: { answers: ['All of it', 'Nothing'], costs: [900, 0] } })} costs={[900, 0]} me={player({ cash: 100 })} {...idle} />)
+  const poor = words(<PricedAnswers card={card({ kind: 'problem', publicity: { answers: ['All of it', 'Nothing'], costs: [900, 0] } })} me={player({ cash: 100 })} {...idle} />)
   expect(poor).toContain('£900, £800 short')
   expect(poor).not.toContain('leaves')
 })

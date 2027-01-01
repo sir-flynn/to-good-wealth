@@ -78,4 +78,18 @@ export const papers: EmblemGroup = {
       <path d="M172 126H268V146H172Z" fill="#fbf6ea" />
     </>
   ),
+  // with its drawer out, and something in it that is not the shop's
+  till: (
+    <>
+      {FLOOR}
+      <path d="M180 26H260V62H180Z" fill="#fbf6ea" />
+      <path d="M192 38H248V50H192Z" fill="#ffb469" />
+      <path d="M168 62H272L286 120H154Z" fill="#bc9a66" />
+      <path d="M182 76H258M178 92H262M174 108H266" stroke="#2e1a47" strokeWidth="7" strokeDasharray="12 8" fill="none" />
+      <path d="M144 120H296V168H144Z" fill="#d3b583" />
+      <path d="M156 132H284V142H156Z" fill="#2e1a47" />
+      <path d="M176 126H222V142H176Z" fill="#9db8ae" />
+      <circle cx="220" cy="156" r="6" fill="#2e1a47" />
+    </>
+  ),
 }

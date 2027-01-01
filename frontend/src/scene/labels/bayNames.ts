@@ -37,3 +37,9 @@ export function placeNames(names: Name[], width: number, height: number, { top, 
     return null
   })
 }
+
+/** Whose dream it is, as its label says it. One may be the dream of more than one of them, and is this player's all the same. */
+export function whoseIs(dreamId: string, players: { id: string; name: string; dreamId: string }[], myId: string | null): { more: string | null; mine: boolean } {
+  const whose = players.filter((player) => player.dreamId === dreamId)
+  return { more: whose.map(({ id, name }) => (id === myId ? 'Yours' : name)).join(', ') || null, mine: whose.some(({ id }) => id === myId) }
+}

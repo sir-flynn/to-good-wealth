@@ -1,4 +1,4 @@
-import { type RefObject, useLayoutEffect, useState } from 'react'
+import { type RefObject, useState } from 'react'
 import { useParts } from '../common/useParts'
 import { usePlaces } from './usePlaces'
 
@@ -10,10 +10,13 @@ const UPRIGHT = 124 // what never gives way above and below a card there: the cr
 const TIDY = 210 // the same with both things whole enough to read, and the least of the board
 const THUMB = 14 // of the room a question mark keeps for one, past its line
 
+/** Every part, and what is in it, since a part that scrolls stays as high as it is when its words grow. */
+const followed = (paper: HTMLElement) => [paper, ...paper.querySelectorAll('[data-part], [data-part] > *')]
+
 const highOf = (part: Element | null | undefined) => (part ? Math.max((part as HTMLElement).offsetHeight, part.scrollHeight) : 0)
 
 /**
- * `ref` is its words. How much of a card has to give way for its answers and figures to stay in view. Said once it stays said, for as long as the card tells the same in
+ * `ref` is the card. How much of a card has to give way for its answers and figures to stay in view. Said once it stays said, for as long as the card tells the same in
  * the same window, since with less on it there would be room for more again.
  */
 export function useBrief(ref: RefObject<HTMLElement | null>, told: string, asked: boolean): Brief {
@@ -21,10 +24,10 @@ export function useBrief(ref: RefObject<HTMLElement | null>, told: string, asked
   const now = `${told} ${width}x${height}`
   const [found, setFound] = useState<{ now: string; brief: Brief }>({ now, brief: 0 })
   const brief = found.now === now ? found.brief : 0
-  useLayoutEffect(() => { // after every change, since the height of the table is settled by what this takes
-    const words = ref.current
-    const paper = words?.closest<HTMLElement>('[data-paper]')
-    if (!asked || brief === 2 || !words || !paper) return
+  const measures = asked && brief < 2
+  useParts(ref, (paper) => (measures ? followed(paper) : []), (paper) => {
+    const words = paper.querySelector<HTMLElement>('[data-words]')
+    if (!measures || !words) return
     const { paddingTop, paddingBottom } = getComputedStyle(paper)
     const edges = parseFloat(paddingTop) + parseFloat(paddingBottom)
     const parts = [...paper.querySelectorAll('[data-part]')]
@@ -35,7 +38,7 @@ export function useBrief(ref: RefObject<HTMLElement | null>, told: string, asked
       ? form === 'upright' ? need <= height - TIDY : !cut && words.scrollHeight <= words.clientHeight + 1
       : form === 'upright' ? need - highOf(words) + Math.min(LEAST, highOf(words)) <= height - UPRIGHT : !cut && (words.clientHeight >= LEAST || words.scrollHeight <= words.clientHeight + 1)
     if (!fits) setFound({ now, brief: brief === 0 ? 1 : 2 })
-  })
+  }, `${now} ${brief} ${measures}`)
   return brief
 }
 
@@ -55,6 +58,6 @@ export function useEmblem(ref: RefObject<HTMLElement | null>, asked: boolean): n
   const { places: { form, emblem } } = usePlaces()
   const [room, setRoom] = useState(Infinity)
   const measures = asked && form !== 'upright'
-  useParts(ref, (paper) => (measures ? [paper, ...paper.querySelectorAll('[data-part], [data-part] > *')] : []), (paper) => { if (measures) setRoom(left(paper)) })
+  useParts(ref, (paper) => (measures ? followed(paper) : []), (paper) => { if (measures) setRoom(left(paper)) }, `${measures}`) // a phone that is turned has other parts to follow
   return !measures || room >= emblem ? emblem : room < LEAST_EMBLEM ? 0 : room
 }

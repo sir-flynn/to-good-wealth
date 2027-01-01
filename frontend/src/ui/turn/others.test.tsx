@@ -19,7 +19,7 @@ const theirs = { turnId: 'bea', waiting: ['bea'] }
 it('says in their colour that somebody is choosing, and no longer once they have chosen', () => {
   const html = renderToStaticMarkup(<Waiting state={state([me, bea], { ...theirs, card: card({ kind: 'business' }) })} myId="me" />)
   expect(html).toContain('background:#D9B36C')
-  expect(html).toContain('Bea is choosing')
+  expect(html).toContain('<bdi>Bea</bdi> is choosing')
   expect(words(<Waiting state={state([me, bea], { ...theirs, card: card({ kind: 'business', taken: true }) })} myId="me" />)).toBe('Waiting for Bea')
 })
 

@@ -10,7 +10,7 @@ import { Dealt } from './Dealt'
 import decision from './Decision.module.css'
 import styles from './WhatIsNew.module.css'
 
-const CALLED: Record<ThingName, string> = { dream: 'Your dream', book: 'Bank book', keys: 'Passive income', passport: 'Passport', shares: 'Shares', plate: 'Reputation' }
+const CALLED: Record<ThingName | 'post', string> = { dream: 'Your dream', book: 'Bank book', keys: 'Passive income', passport: 'Passport', shares: 'Shares', plate: 'Reputation', post: 'Your post' }
 
 interface Props { me: Player; pieces: Piece[] }
 

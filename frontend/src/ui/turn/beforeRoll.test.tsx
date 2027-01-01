@@ -5,6 +5,7 @@ import { useGame } from '../../net/store'
 import { suit } from '../logic/testLife'
 import { player, race, score, stamps, state } from '../logic/testState'
 import { placesFor } from '../table/places'
+import { ArrivedMoment } from '../table/stages/arrived'
 import { RollMoment } from '../table/stages/roll'
 import { PlacesContext } from '../table/usePlaces'
 import { LastBuys } from './BeforeRoll'
@@ -26,14 +27,14 @@ const props = (me: Player, patch: Partial<GameState>) => ({ state: state([me, be
 const turn = (me: Player, patch: Partial<GameState> = {}, mine: Partial<Mine> | null = null) => {
   Object.assign(begun, { mine })
   const html = renderToStaticMarkup(<RollMoment {...props(me, patch)} />)
-  const [slips, ...cards] = html.split('<dialog')
+  const [slips, ...cards] = html.split(/<dialog|<div role="group"/)
   return { html, slips: words(slips), cards: words(cards.join(' ')) }
 }
 const missed = { turns: 2, offers: ['Flat'], before: 3000, after: 2000 }
 const letter = { title: 'Your return has gone', body: 'It was sent and paid.' }
 
 it('has nothing by the dice on a calm turn', () => {
-  expect(turn(player({ cashMoves: [{ change: 900, why: 'Payday' }] })).html).toMatch(/^<span class="[^"]*calm[^"]*" hidden=""><\/span>$/)
+  expect(turn(player({ cashMoves: [{ change: 900, why: 'Payday' }] })).html).toBe('')
 })
 
 it('puts each thing to settle on a slip that deals a card, with a way out that answers nothing', () => {
@@ -91,9 +92,20 @@ it('leaves it on its slip on a phone, where it would lie over the bank book', ()
   const me = player({ missed })
   const html = renderToStaticMarkup(<PlacesContext value={{ width: 390, height: 664, places: placesFor(390, 664) }}><RollMoment {...props(me, {})} /></PlacesContext>)
   expect(html).toContain('While you were away')
-  expect(html).not.toContain('<dialog')
+  expect(html).not.toMatch(/<dialog|data-lying/)
+})
+
+it('leaves the welcome on a phone to the card of the move itself', () => {
+  const me = player({ ring: 'outer', escapedTurn: 9 })
+  const html = renderToStaticMarkup(<PlacesContext value={{ width: 390, height: 664, places: placesFor(390, 664) }}><RollMoment {...props(me, {})} /></PlacesContext>)
+  expect(html).not.toContain('Welcome')
+  const dealt = renderToStaticMarkup(<PlacesContext value={{ width: 390, height: 664, places: placesFor(390, 664, { dealt: true }) }}><ArrivedMoment {...props(me, {})} /></PlacesContext>)
+  expect(words(dealt)).toMatch(/Welcome to The Good Life.*Carry on/)
+  expect(dealt).toMatch(/button-primary/)
 })
 
 it('lets a card that came by itself take nothing else out of reach', () => {
-  expect(turn(player({ missed })).html).toMatch(/<dialog open="" role="group"/)
+  const { html } = turn(player({ missed }))
+  expect(html).toMatch(/<div role="group" class="[^"]*" [^>]*data-lying=""/)
+  expect(html).not.toContain('<dialog') // or the keys that turn the board would stop for as long as it lies there
 })

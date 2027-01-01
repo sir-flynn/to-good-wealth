@@ -18,8 +18,8 @@ export function WatchStage({ state, me }: Props) {
   const famous = player && timeInHand(player, false)
   return (
     <SmallCard title={player ? `${player.name}'s turn` : 'The next turn'} colour={player?.colour}>
-      {player?.escapedTurn === state.turnNo && <p>{player.name} has escaped The Grind.</p>}
-      {player && !isAway(player) && !player.still && <p>{player.name} is {doing}.</p>}
+      {player?.escapedTurn === state.turnNo && <p><bdi>{player.name}</bdi> has escaped The Grind.</p>}
+      {player && !isAway(player) && !player.still && <p><bdi>{player.name}</bdi> is {doing}.</p>}
       <SecondTurn state={state} myId={me.id} />
       <EndingNews state={state} me={me} />
       {famous && <p>{famous}</p>}

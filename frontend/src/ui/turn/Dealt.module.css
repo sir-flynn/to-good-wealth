@@ -19,7 +19,7 @@
 }
 
 /* What one that came by itself lies on is out of reach under it: the dice, the other slips, the button for the bay and, but in a wide window, the last thing. */
-:global(#current-move):has(.dealt[data-lying]) :global(button):not(dialog *),
+:global(#current-move):has(.dealt[data-lying]) :global(button):not(dialog *, .dealt *),
 :global(main):has(.dealt[data-lying]) > :global([data-bay]) {
   visibility: hidden;
 }

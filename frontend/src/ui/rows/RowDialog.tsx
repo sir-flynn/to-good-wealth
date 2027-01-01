@@ -29,8 +29,8 @@ export function RowDialog({ state, onClose }: { state: GameState; onClose: () =>
         {signed.length === 0 && <p>Nobody, so far.</p>}
         {signed.map(({ playerId, name, answer, came }) => (
           <div key={playerId}>
-            <p><strong>{name}</strong>{answer && `. Their answer: “${answer}”.`}</p>
-            {came && <p className={text.quiet}>{name} was told: “{came}”</p>}
+            <p><strong><bdi>{name}</bdi></strong>{answer && `. Their answer: “${answer}”.`}</p>
+            {came && <p className={text.quiet}><bdi>{name}</bdi> was told: “{came}”</p>}
           </div>
         ))}
       </Part>

@@ -1,3 +1,4 @@
+import { apart } from '../net/apart'
 import { useSyncExternalStore } from 'react'
 import { audio } from '../audio'
 import type { GameState, Player } from '../net/protocol'
@@ -24,7 +25,7 @@ export function Crew({ state: { players, hostId }, me, onOpen }: Props) {
     <button
       type="button"
       className={styles.crew}
-      aria-label={`${players.map((player) => `${player.name}, ${seatWords(player, seatOf(player, hostId), player.id === me.id)}`).join('. ')}. Look at everybody`}
+      aria-label={`${players.map((player) => `${apart(player.name)}, ${seatWords(player, seatOf(player, hostId), player.id === me.id)}`).join('. ')}. Look at everybody`}
       onClick={() => {
         audio.play('ui-click')
         onOpen()

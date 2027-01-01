@@ -1,5 +1,6 @@
 import type { HomeQuestion } from '../../net/protocol'
-import { Choice, Choices } from '../affairs/Choice'
+import { Choices } from '../affairs/Choices'
+import { AnswerButton } from '../common/AnswerButton'
 import text from '../common/text.module.css'
 import { choseWords } from '../logic/mending'
 import { Answers } from '../table/Answers'
@@ -22,7 +23,7 @@ export function SleepingStage({ question, waiting, act, busy }: ActionSender & {
           <HelpLink />
           {outcome
             ? <Answers only busy={busy} answers={[{ label: 'Carry on', cue: 'ui-confirm', onPress: () => act({ type: 'done' }) }]} />
-            : <div className={styles.answers}><Choices>{answers.map((label, option) => <Choice key={label} label={label} detail={notes[option] ?? ''} busy={busy} onClick={() => act({ type: 'answer', option })} />)}</Choices></div>}
+            : <div className={styles.answers}><Choices>{answers.map((label, option) => <AnswerButton key={label} label={label} detail={notes[option] ?? ''} busy={busy} onClick={() => act({ type: 'answer', option })} />)}</Choices></div>}
         </>
       )}
     />

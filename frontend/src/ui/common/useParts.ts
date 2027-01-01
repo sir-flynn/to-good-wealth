@@ -5,16 +5,20 @@ const CHANGES: MutationObserverInit = { childList: true, subtree: true, characte
 
 /**
  * Has something measured when it comes, when what is in it changes and when a part of it gets another size. Not after every render, as each message
- * from the server brings one, and to ask for a height has the whole page laid out.
+ * from the server brings one, and to ask for a height has the whole page laid out. `again` is for whatever else decides which parts they are or what
+ * they are held against, and has them followed afresh when it changes.
  */
-export function useParts<Box extends HTMLElement>(ref: RefObject<Box | null>, partsOf: (box: Box) => Iterable<Element>, measure: (box: Box) => void) {
+export function useParts<Box extends HTMLElement>(ref: RefObject<Box | null>, partsOf: (box: Box) => Iterable<Element>, measure: (box: Box) => void, again = '') {
   const now = useRef({ partsOf, measure })
-  const kept = useRef<{ box: Box; changes: MutationObserver; follow: () => void; stop: () => void } | null>(null)
+  const kept = useRef<{ box: Box; changes: MutationObserver; again: string; follow: () => void; stop: () => void } | null>(null)
   useLayoutEffect(() => {
     now.current = { partsOf, measure }
     const box = ref.current
     if (kept.current?.box === box) { // what this render has changed is measured before it is painted
-      if (kept.current?.changes.takeRecords().length) kept.current.follow()
+      if (kept.current && (kept.current.changes.takeRecords().length || kept.current.again !== again)) {
+        kept.current.again = again
+        kept.current.follow()
+      }
       return
     }
     kept.current?.stop()
@@ -28,7 +32,7 @@ export function useParts<Box extends HTMLElement>(ref: RefObject<Box | null>, pa
     }
     const changes = new MutationObserver(follow)
     changes.observe(box, CHANGES)
-    kept.current = { box, changes, follow, stop: () => { sizes.disconnect(); changes.disconnect() } }
+    kept.current = { box, changes, again, follow, stop: () => { sizes.disconnect(); changes.disconnect() } }
     follow()
   })
   useLayoutEffect(() => () => {

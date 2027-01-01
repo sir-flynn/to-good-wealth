@@ -41,6 +41,7 @@ export class Part {
   get tagName() { return this.nodeName }
   get children() { return this.childNodes.filter(({ nodeType }) => nodeType === 1) }
   get parentElement() { return this.parentNode }
+  get firstElementChild(): Parent { return this.children[0] ?? null }
   get firstChild(): Parent { return this.childNodes[0] ?? null }
   get lastChild(): Parent { return this.childNodes.at(-1) ?? null }
   get nextSibling(): Parent { const all = this.parentNode?.childNodes; return all?.[all.indexOf(this) + 1] ?? null }

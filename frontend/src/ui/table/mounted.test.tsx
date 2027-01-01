@@ -13,6 +13,11 @@ import { Opened } from './Opened'
 import { PaperCard, ToldContext } from './PaperCard'
 import { useStill } from './useStill'
 import { Cards } from './stages/dealt'
+import { STAGES } from './stages'
+import { useSettled } from '../turn/settled'
+import { placesFor } from './places'
+import { PlacesContext } from './usePlaces'
+import { Part as Element } from '../logic/testPage'
 import { CallContext } from '../turn/CallContext'
 import { TurnBar } from '../turn/TurnBar'
 
@@ -171,4 +176,111 @@ it('has the camera back at the table when a sheet says that it is their move, or
   open.button('Go to your turn')!.press()
   expect(closed).toHaveBeenCalledOnce()
   expect(useBoard.getState().wide).toBe(false)
+})
+
+it.each([['a laptop', 1366, 768], ['a phone', 390, 844], ['a phone on its side', 844, 390]])('leaves the whole bay on %s when something is asked of this player, as it could not be seen from there', (_, width, height) => {
+  vi.stubGlobal('innerWidth', width)
+  vi.stubGlobal('innerHeight', height)
+  const bea = player({ id: 'bea', name: 'Bea' })
+  const game = state([me, bea], { phase: 'roll', turnId: 'bea' })
+  const asked = (key: string | null, now: GameState = game) => {
+    useGame.setState({ state: now, myId: me.id, status: 'open' })
+    open.render(<CallContext value={key ? { key, title: '', words: '', action: '', deadline: 0 } : null}><TableLayout state={now} me={me} moving={false} open={nothing} /></CallContext>)
+  }
+  for (const [key, more] of [['pause-bea-1', { pause: { byId: 'bea', agreed: ['bea'], on: false, until: 1 } }], ['call-bea', { call: { byId: 'bea', yes: ['bea'], waiting: ['me'] } }]] as const) {
+    asked(null)
+    lookWide(true)
+    asked(null)
+    expect(useBoard.getState().wide).toBe(true)
+    asked(key, { ...game, ...more } as unknown as GameState)
+    expect(useBoard.getState().wide).toBe(false)
+  }
+})
+
+const at = (width: number, height: number, node: React.ReactNode) => <PlacesContext value={{ width, height, places: placesFor(width, height, { dealt: true }) }}>{node}</PlacesContext>
+
+it.each([['a story', 'story', 1366, 768], ['an offer', 'offer', 390, 844], ['a deal', 'deal', 1366, 768]] as const)('asks no part of %s how high it is for a message that changes nothing', (_, form, width, height) => {
+  let asked = 0
+  for (const size of ['offsetHeight', 'clientHeight', 'scrollHeight'] as const) {
+    const values = new WeakMap<object, number>()
+    Object.defineProperty(Element.prototype, size, { configurable: true, get() { asked++; return values.get(this) ?? 0 }, set(value: number) { values.set(this, value) } })
+  }
+  try {
+    const paper = () => at(width, height, <PaperCard form={form} title="A tale" emblem={<i />} words={<p>Once upon a time</p>} figures={<p>£9</p>} answers={<button type="button">Yes</button>} />)
+    open.render(paper())
+    for (const part of open.page.body.querySelectorAll('*')) for (const size of ['offsetHeight', 'clientHeight', 'scrollHeight'] as const) delete (part as unknown as Record<string, unknown>)[size]
+    open.sizes.look()
+    expect(asked).toBeGreaterThan(0) // it is measured at all
+    asked = 0
+    for (let turn = 0; turn < 5; turn++) open.render(paper())
+    expect(asked).toBe(0)
+  } finally {
+    for (const size of ['offsetHeight', 'clientHeight', 'scrollHeight']) delete (Element.prototype as unknown as Record<string, unknown>)[size]
+  }
+})
+
+it('follows the parts of a deal again once a phone has been turned, as upright the table itself sees to its emblem', () => {
+  const paper = <PaperCard form="deal" title="A cafe" emblem={<i />} words="Words" />
+  const followed = () => [...open.sizes.all].some(({ watched }) => [...watched].some((part) => part.hasAttribute('data-words')))
+  const words = () => [...open.sizes.all].filter(({ watched }) => [...watched].some((part) => part.getAttribute('data-paper') === 'deal')).length
+  open.render(at(390, 844, paper))
+  const before = words()
+  open.render(at(844, 390, paper))
+  expect(followed()).toBe(true)
+  expect(words()).toBe(before + 1)
+  open.render(at(390, 844, paper))
+  expect(words()).toBe(before)
+})
+
+it('gives a card its chance after one that failed', () => {
+  const quiet = vi.spyOn(console, 'error').mockImplementation(() => {})
+  const was = FORMS.bill
+  FORMS.bill = () => { throw new Error('broken') }
+  const Card = STAGES.card
+  const show = (id: string) => open.render(<Card state={state([me], { card: card({ id, kind: 'bill', title: 'The boiler', cost: 10 }), waiting: [me.id] })} me={me} act={nothing} busy={false} waiting moment={id} onCarryOn={nothing} buyer={null} legacy={null} question={undefined} />)
+  try {
+    show('a')
+    expect(open.page.body.textContent).toContain('This card did not load')
+    FORMS.bill = was
+    show('a')
+    expect(open.page.body.textContent).toContain('This card did not load')
+    show('b')
+    expect(open.page.body.textContent).toContain('The boiler')
+  } finally {
+    FORMS.bill = was
+    quiet.mockRestore()
+  }
+})
+
+it('deals the card that a thing has waiting, and opens the thing itself once that has been looked at', () => {
+  const seeing = player({ partner: { name: 'Kit', job: 'vet', status: 'seeing', since: 1, clues: [], wedding: 0 } })
+  const game = state([seeing], { phase: 'roll' })
+  const opened = vi.fn()
+  useGame.setState({ state: game, myId: seeing.id, status: 'open' })
+  open.render(<TableLayout state={game} me={seeing} moving={false} open={opened} />)
+  const book = () => open.button(/^Bank book/)!
+  book().press()
+  expect(opened).not.toHaveBeenCalled()
+  expect(open.find('dialog')?.textContent).toContain('You and Kit')
+  open.button('Close')!.press()
+  expect(open.find('dialog')).toBeNull()
+  book().press()
+  expect(opened).toHaveBeenCalledExactlyOnceWith('statement')
+  book().press()
+  open.button(/^You are seeing Kit/)!.press() // the slip always deals it
+  open.render(<TableLayout state={{ ...game, turnNo: 9, phase: 'choose' }} me={seeing} moving={false} open={opened} />)
+  expect(useSettled.getState().deal).toBe('') // or the next of its kind would lie open
+})
+
+it('lays nothing by the dice on a calm turn, and so has nothing to put away', () => {
+  const calm = player()
+  const show = (game: GameState) => { useGame.setState({ state: game, myId: calm.id, status: 'open' }); open.render(<TableLayout state={game} me={calm} moving={false} open={nothing} />) }
+  const game = state([calm], { phase: 'roll' })
+  show(game)
+  expect(open.find('[data-card="small"]')).toBeNull()
+  expect(open.button('See the board')).toBeNull()
+  expect(open.button(/^Roll/)).toBeTruthy()
+  show({ ...game, call: { byId: 'bea', yes: [], waiting: ['me'] } })
+  expect(open.find('[data-card="small"]')).toBeTruthy()
+  expect(open.button('See the board')).toBeTruthy()
 })

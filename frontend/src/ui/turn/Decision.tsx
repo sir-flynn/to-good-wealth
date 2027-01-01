@@ -1,13 +1,19 @@
-import { type ReactNode, useContext, useState } from 'react'
+import { createContext, type ReactNode, useContext, useEffect, useId } from 'react'
 import { Button } from '../common/Button'
 import { Mark } from '../table/Slip'
 import { Dealt, type DealtCard } from './Dealt'
 import styles from './Decision.module.css'
 import { InReel } from './InReel'
+import { useSettled } from './settled'
 
 type Inside = ReactNode | ((close: () => void) => ReactNode)
 
+/** What the slips of a thing call the card, by which a press on the thing deals it. */
+export const DealtName = createContext('')
+
 interface Props extends Pick<DealtCard, 'form' | 'emblem' | 'figures'> {
+  /** Where no `DealtName` says it. */
+  name?: string
   title: string
   detail: string
   /** Beside the title. */
@@ -21,14 +27,18 @@ interface Props extends Pick<DealtCard, 'form' | 'emblem' | 'figures'> {
 }
 
 /** One thing to settle before rolling, as a slip that deals the card of it. Settling it takes the slip away, and the card with it. */
-export function Decision({ title, detail, mark, sheet, children, answers, ...card }: Props) {
-  const [open, setOpen] = useState(false)
+export function Decision({ name, title, detail, mark, sheet, children, answers, ...card }: Props) {
+  const made = useId()
+  const given = useContext(DealtName)
+  const id = name || given || made
+  const open = useSettled(({ deal }) => deal === id)
+  useEffect(() => () => { if (useSettled.getState().deal === id) useSettled.setState({ deal: '' }) }, [id]) // or the next of its kind would lie open
   const inReel = useContext(InReel) !== null
-  const close = () => setOpen(false)
+  const close = () => useSettled.setState({ deal: '' })
   const inside = (part: Inside) => (typeof part === 'function' ? part(close) : part)
   return (
     <li>
-      <Button className={styles.decision} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+      <Button className={styles.decision} aria-haspopup="dialog" onClick={() => useSettled.setState({ deal: id })}>
         {!inReel && (mark ?? <span className={styles.mark}><Mark /></span>)}
         <span className={styles.told}><span className={styles.title}>{inReel && mark}{title}</span>
         <span className={styles.detail}>{detail}</span></span>

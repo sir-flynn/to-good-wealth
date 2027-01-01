@@ -24,7 +24,7 @@ export function SecretPage({ end, after, state, myId }: Props) {
       <ol className={styles.order}>
         {after.map(({ playerId, name, total }, i) => (
           <li key={playerId} className={playerId === end.playerId ? styles.told : undefined}>
-            <span>{i + 1}</span><Tag colour={state.players.find(({ id }) => id === playerId)?.colour} /><span>{name}{playerId === myId && ' (you)'}</span><span className={text.figure}>{total}</span>
+            <span>{i + 1}</span><Tag colour={state.players.find(({ id }) => id === playerId)?.colour} /><span><bdi>{name}</bdi>{playerId === myId && ' (you)'}</span><span className={text.figure}>{total}</span>
           </li>
         ))}
       </ol>

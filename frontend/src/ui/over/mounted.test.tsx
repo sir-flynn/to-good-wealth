@@ -37,7 +37,7 @@ const over = (watching: string[]) => state([me, bea], {
 it('opens whoever stands on the podium from the outline of their card on a laptop', () => {
   const show = vi.fn()
   open.render(<EndSeats open={show} seated={[{ player: publicPlayer(me), me: true, points: 20 }, { player: publicPlayer(bea), me: false, points: 45, onSteps: true }]} />)
-  open.button(/^Bea, 45 points, on the podium\. Look at their dream and money$/)!.press()
+  open.button(/^\u2068Bea\u2069, 45 points, on the podium\. Look at their dream and money$/)!.press()
   expect(show).toHaveBeenCalledWith('table')
 })
 

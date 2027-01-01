@@ -24,7 +24,7 @@ export function AskedAbout({ hidden, to = 'You', act, busy }: ActionSender & { h
   return (
     <ul className={styles.list} aria-label="A letter that only you can see">
       <Decision
-        title={title} detail={body} mark={<EnvelopeMark />} sheet="A question from the Ministry"
+        name="asked" title={title} detail={body} mark={<EnvelopeMark />} sheet="A question from the Ministry"
         answers={<Answers busy={busy} answers={[{ label: `Tell the Ministry, for ${money(hidden.total)}`, cue: 'ui-confirm', onPress: () => act({ type: 'tellMinistry' }) }]} />}
       >
         <Letter to={to} title={title} body={body} sums={hiddenFacts(hidden)} />

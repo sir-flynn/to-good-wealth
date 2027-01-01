@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { ArrivedMoment } from './arrived'
 import { ChooseMoment } from './choose'
 import { dealtAs } from './dealt'
 import { MovingMoment } from './moving'
@@ -9,6 +10,6 @@ import { RollMoment } from './roll'
 import { WatchMoment } from './watch'
 
 export const STAGES: Record<Moment, (props: StageProps) => ReactNode> = {
-  paused: PausedMoment, opening: OpeningMoment, moving: MovingMoment, roll: RollMoment, choose: ChooseMoment, watch: WatchMoment,
+  paused: PausedMoment, opening: OpeningMoment, arrived: ArrivedMoment, moving: MovingMoment, roll: RollMoment, choose: ChooseMoment, watch: WatchMoment,
   card: dealtAs('card'), letter: dealtAs('letter'), sleeping: dealtAs('sleeping'), dream: dealtAs('dream'), clock: dealtAs('clock'), legacy: dealtAs('legacy'),
 }

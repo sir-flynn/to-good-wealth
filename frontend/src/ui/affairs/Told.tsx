@@ -9,7 +9,7 @@ import { Emblem } from '../table/emblems/Emblem'
 import { emblemOf } from '../table/emblems/names'
 import { usePlaces } from '../table/usePlaces'
 import { Besides, isSunk } from './Besides'
-import { Choices } from './Choice'
+import { Choices } from './Choices'
 import styles from './Told.module.css'
 
 interface Props {

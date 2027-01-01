@@ -30,7 +30,7 @@ export function Waiting({ state, myId }: { state: GameState; myId: string }) {
     <p data-strip className={`${styles.waiting} ${one ? styles.one : ''}`} style={one && { background: one.colour }}>
       {!one && others.map(({ id, colour }) => <Swatch key={id} colour={colour} />)}
       <span className={choosing ? text.hidden : styles.who}>{news}</span>
-      {choosing && <span className={styles.who} aria-hidden="true">{one.name} is choosing</span>}
+      {choosing && <span className={styles.who} aria-hidden="true"><bdi>{one.name}</bdi> is choosing</span>}
       {seconds !== null && !playedFor && <span className={styles.time} role="timer">{seconds}s</span>}
     </p>
   )

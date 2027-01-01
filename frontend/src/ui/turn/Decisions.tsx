@@ -15,6 +15,7 @@ import { PartnerDecision } from '../romance/PartnerDecision'
 import { VATDecision } from '../vat/VATDecision'
 import styles from './Decisions.module.css'
 import { InReel } from './InReel'
+import { DealtName } from './Decision'
 import type { ActionSender } from './useAction'
 
 export interface DecisionProps extends ActionSender { state: GameState; me: Player }
@@ -23,6 +24,9 @@ const LINES: Record<DecisionKind, FC<DecisionProps>> = {
   suit: SuitDecision, gift: GiftDecision, grounds: GroundsDecision, tax: LateDecision, vat: VATDecision, dream: DreamDecision,
   cover: CoverDecision, rate: RateDecision, stay: StayDecision, hobby: HobbyDecision, partner: PartnerDecision,
 }
+
+/** Whether a slip of this name has a card that a press on its thing deals. */
+export const hasCard = (slip: string) => slip in LINES || slip === 'asked' || slip === 'honour'
 
 /** Everything a player may settle before rolling, short enough to stay in view together. */
 export function Decisions(props: DecisionProps) {
@@ -36,7 +40,7 @@ export function Decisions(props: DecisionProps) {
       <ul className={styles.list} aria-labelledby={title}>
         {kinds.map((kind) => {
           const Line = LINES[kind]
-          return <Line key={kind} {...props} />
+          return <DealtName key={kind} value={kind}><Line {...props} /></DealtName>
         })}
       </ul>
     </div>

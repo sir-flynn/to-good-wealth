@@ -6,7 +6,7 @@ export type EmblemName =
   | 'terrace' | 'flat' | 'garage' | 'student house' | 'block' | 'guest house' | 'holiday let'
   | 'plate' | 'bell' | 'glass' | 'mask' | 'anchor' | 'plane' | 'bag' | 'arch'
   | 'coats' | 'boiler' | 'suitcase' | 'scooter' | 'town clock' | 'piggy bank'
-  | 'bill' | 'car' | 'pram' | 'box' | 'spanner' | 'coins' | 'envelope'
+  | 'bill' | 'car' | 'pram' | 'box' | 'spanner' | 'coins' | 'envelope' | 'till'
   | 'jar' | 'cups' | 'telephone' | 'microphone' | 'wheel' | 'flags' | 'clock' | 'parcel' | 'ribbon' | 'roofs' | 'picture' | 'bee'
   | 'sign'
 

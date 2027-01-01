@@ -21,7 +21,7 @@ export function HonourNews({ state, act, busy }: ActionSender & { state: GameSta
 export function HonourLetter({ letter, act, busy }: ActionSender & { letter: NonNullable<Honours['letter']> }) {
   const me = useMe()
   return (
-    <Decision title={letter.title} detail="Only you can see this. Open it, and take your time." mark={<span className={own.mark}><Icon name="kind:letter" size={20} /></span>} sheet="A letter in confidence">
+    <Decision name="honour" title={letter.title} detail="Only you can see this. Open it, and take your time." mark={<span className={own.mark}><Icon name="kind:letter" size={20} /></span>} sheet="A letter in confidence">
       <OfferLetter letter={letter} to={me?.name ?? 'you'} act={act} busy={busy} />
     </Decision>
   )

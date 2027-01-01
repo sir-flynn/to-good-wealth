@@ -5,7 +5,8 @@ import type { GameState, Mending, Player } from '../../net/protocol'
 import { shortfall } from '../logic/borrowing'
 import { priceOf } from '../logic/priceOf'
 import type { ActionSender } from '../turn/useAction'
-import { Choice, Choices } from './Choice'
+import { Choices } from './Choices'
+import { AnswerButton } from '../common/AnswerButton'
 
 interface Props extends ActionSender { mending: Mending; state: GameState; me: Player; /** What may be done before answering. */ first?: ReactNode; /** A way out, for when none of the answers is free. */ children: ReactNode }
 
@@ -19,7 +20,7 @@ export function MendingAnswers({ mending: { answers, costs, notes }, state, me, 
       {first}
       {answers.map((label, option) => {
         const cost = costs[option] ?? 0
-        return <Choice key={label} label={label} detail={notes?.[option] ?? priceOf(cost, me.cash)} short={cost > 0 ? cost - me.cash : 0} busy={busy} onClick={() => act({ type: 'answer', option })} />
+        return <AnswerButton key={label} label={label} detail={notes?.[option] ?? priceOf(cost, me.cash)} short={cost > 0 ? cost - me.cash : 0} busy={busy} onClick={() => act({ type: 'answer', option })} />
       })}
       {gap && <BorrowRest gap={gap} state={state} me={me} act={act} busy={busy} />}
       {!answers.some((_, option) => !costs[option]) && children}

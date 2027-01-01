@@ -1,6 +1,6 @@
 import { CasinoNote, casinoFacts } from '../../affairs/CasinoNote'
 import { CasinoTable } from '../../affairs/CasinoTable'
-import { LeaveIt } from '../../affairs/Choice'
+import { LeaveIt } from '../../affairs/Choices'
 import { Told } from '../../affairs/Told'
 import { cardMoves } from '../../logic/cardMoves'
 import { Rows } from '../Rows'

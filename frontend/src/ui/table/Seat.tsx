@@ -1,3 +1,4 @@
+import { apart, bare } from '../../net/apart'
 import type { CSSProperties, ReactNode } from 'react'
 import { audio } from '../../audio'
 import { Icon } from '../common/Icon'
@@ -32,7 +33,7 @@ const isLong = (name: string, style: CSSProperties, edges: number) => name.lengt
 const isPacked = (name: string, style: CSSProperties) => name.length * LETTER > 1.5 * (parseFloat(`${style.width}`) - 18)
 
 const nameOf = ({ player, points, standing, playing, me, away }: SeatProps) =>
-  [player.name, player.honour && 'on the honours list', player.ring === 'inner' ? 'in The Grind' : second(player, points), standing, player.stamps.length > 0 && plural(player.stamps.length, 'stamp'), playing && (me ? 'your turn' : 'playing now'), away?.toLowerCase()].filter(Boolean).join(', ')
+  [apart(player.name), player.honour && 'on the honours list', player.ring === 'inner' ? 'in The Grind' : second(player, points), standing, player.stamps.length > 0 && plural(player.stamps.length, 'stamp'), playing && (me ? 'your turn' : 'playing now'), away?.toLowerCase()].filter(Boolean).join(', ')
 
 /** Somebody's place card. A wide window has room for each to open by itself. */
 export function Seat({ onOpen, ...seat }: SeatProps & { onOpen: () => void }) {
@@ -54,7 +55,7 @@ export function Seat({ onOpen, ...seat }: SeatProps & { onOpen: () => void }) {
           onOpen()
         }}
       >
-        <span className={`${styles.name} ${isLong(player.name, style, player.honour ? 42 : 24) ? styles.long : ''} ${isPacked(player.name, style) ? styles.packed : ''}`}>{player.honour && !isPacked(player.name, style) && <span className={styles.medal}><Icon name="honour" size={15} weight={9} /></span>}{player.name}</span>
+        <span className={`${styles.name} ${isLong(player.name, style, player.honour ? 42 : 24) ? styles.long : ''} ${isPacked(player.name, style) ? styles.packed : ''}`}>{player.honour && !isPacked(player.name, style) && <span className={styles.medal}><Icon name="honour" size={15} weight={9} /></span>}<bdi>{player.name}</bdi></span>
         <span className={styles.second}>
           {outside ? <span><b>{points}</b><span className={styles.unit}> points</span></span> : !gone && second(player)}
           {gone ? <span>{gone}</span> : standing ? <span>{standing}</span> : player.stamps.length > 0 && <span><StampMark /> {player.stamps.length}</span>}
@@ -99,7 +100,7 @@ function Small({ player, seat, points, standing, playing, me, letters }: SeatPro
   const short = letters && !me
   return style && (
     <span className={`${styles.small} ${short ? styles.letters : ''} ${playing ? styles.playing : ''}`} style={{ ...style, borderLeftColor: player.colour }} data-seat={seat + 1}>
-      <span className={`${styles.name} ${!me && !short && isLong(player.name, style, 14) ? styles.long : ''}`}>{me ? 'You' : short ? player.name.slice(0, 2) : player.name}</span>
+      <span className={`${styles.name} ${!me && !short && isLong(player.name, style, 14) ? styles.long : ''}`}><bdi>{me ? 'You' : short ? bare(player.name).slice(0, 2) : player.name}</bdi></span>
       <span>{short ? points ?? '–' : letters && player.ring === 'outer' ? <><b>{points ?? '–'}</b>{standing && `, ${standing.replace('level ', '')}`}</> : second(player, points)}</span>
     </span>
   )

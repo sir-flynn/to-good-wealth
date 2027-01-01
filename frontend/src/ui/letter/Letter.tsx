@@ -35,7 +35,7 @@ export function Letter({ to, title, body, sums = [], stamp, heading: Heading = '
           </div>
         )}
         <dl className={styles.reference}>
-          <div><dt>To</dt> <dd>{to}</dd></div>
+          <div><dt>To</dt> <dd><bdi>{to}</bdi></dd></div>
           {!from && <div><dt>Our reference</dt> <dd>{referenceOf(title)}</dd></div>}
         </dl>
         <Heading className={styles.title} tabIndex={Heading === 'h1' ? -1 : undefined}>{title}</Heading>

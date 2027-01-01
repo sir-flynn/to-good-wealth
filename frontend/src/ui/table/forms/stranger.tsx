@@ -1,5 +1,5 @@
 import { money } from '../../../net/money'
-import { LeaveIt } from '../../affairs/Choice'
+import { LeaveIt } from '../../affairs/Choices'
 import { Told } from '../../affairs/Told'
 import styles from '../../affairs/Told.module.css'
 import { useCashCheck } from '../../afford/useCashCheck'

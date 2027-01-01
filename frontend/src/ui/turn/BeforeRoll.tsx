@@ -3,7 +3,6 @@ import { partOf } from '../../part'
 import { PartBoundary } from '../../PartBoundary'
 import type { GameState, Mine, Player } from '../../net/protocol'
 import { useGame } from '../../net/store'
-import { CallTime } from '../closing/CallTime'
 import { HonourLetter } from '../honours/HonourNews'
 import { BuildLine } from '../landmarks/BuildLine'
 import { caseToAnswer, openDecisions } from '../logic/decisions'
@@ -14,7 +13,7 @@ import { dreamOf } from '../logic/progress'
 import { passedNews } from '../logic/passed'
 import { secondTurn } from '../logic/race'
 import { scoreOf } from '../logic/standings'
-import { HOMES, type Piece } from '../logic/slips/homes'
+import { HOMES, type Piece, piecesOf } from '../logic/slips/homes'
 import { SleepingNews } from '../sleeping/SleepingNews'
 import { usePlaces } from '../table/usePlaces'
 import { HiddenAsked } from '../tax/HiddenAsked'
@@ -29,33 +28,40 @@ import { WhatIsNew } from './WhatIsNew'
 /** Only on a last turn, so it is fetched when the last lap is called. */
 export const LastBuys = partOf(() => import('../race/LastBuys'), 'LastBuys')
 
-interface Props extends ActionSender { state: GameState; me: Player; mine: Mine | null; pieces: Piece[] }
+interface Turn { state: GameState; me: Player; mine: Mine | null }
+interface Props extends ActionSender, Turn { pieces: Piece[] }
 
-/** The slips by the dice: what can be settled before they are thrown, each with a card behind it, and the whole of what is new. On a calm turn there are none, and finishing early is behind the flag alone. */
-export function BeforeRoll({ state, me, mine, pieces, act, busy }: Props) {
-  const { form } = usePlaces().places
+/** All that lies by the dice: what can be settled before they are thrown, each with a card behind it, and the whole of what is new. */
+function useSlips({ state, me, mine }: Turn, pieces: Piece[], phone: boolean) {
   const news = pieces.filter(({ name, quiet, mark }) => !quiet && !mark && !HOMES[name].inside)
-  const again = secondTurn(state, me.id)
   const ready = dreamReady(state, me) && rollsLeft(state, me) > 0 && dreamOf(state, me)
-  const lifted = form === 'upright' && Boolean(ready || pieces.some(({ on, quiet }) => on === 'dream' && !quiet))
   const said = [
     caseToAnswer(state, me) && CASE_FIRST,
     me.boostTurns > 0 && `${EXTRA_DICE} Choose how many to roll.`,
-    again?.short,
+    secondTurn(state, me.id)?.short,
     ready && !me.reserved && `Reach ${ready.name} to buy it, ${dreamAhead(state, me)}. You cannot roll past it.`,
-    ...(form === 'laptop' ? [] : passedNews(state, me.id)), // place cards have room for a slip only on a laptop
+    ...(phone ? passedNews(state, me.id) : []), // place cards have room for a slip only on a laptop
   ].filter(Boolean)
   const sleeping = mine?.sleeping?.inCar
   const letters = [me.ministry?.news ?? me.taxes?.news, me.vat?.news].filter((news) => news !== undefined)
-  const asked = mine?.hidden?.asking || mine?.honours?.letter
-  const first = useFirst(state, me)
+  const first = useFirst(state, me, phone)
   const last = isLastRound(state) && state.race && scoreOf(state, me.id) // as LastBuys has it
+  const settling = openDecisions(state, me).length > 0 || pieces.some(({ name }) => name === 'part')
+  const any = Boolean(news.length + said.length || settling || sleeping || letters.length || mine?.hidden?.asking || mine?.honours?.letter || last || first)
   const closing = useGame(({ status }) => status === 'open') && Boolean(state.closing)
   useEffect(() => { if (closing) LastBuys.fetch() }, [closing])
-  const settling = openDecisions(state, me).length > 0 || pieces.some(({ name }) => name === 'part')
-  if (news.length + said.length === 0 && !settling && !sleeping && letters.length === 0 && !asked && !last && !first) return <span className={styles.calm} hidden />
-  return (
-    <div className={styles.slips} data-paper="" data-on="paper" data-lifted={lifted || undefined}>
+  return { any, news, said, sleeping, letters, first, last, dream: Boolean(ready || pieces.some(({ on, quiet }) => on === 'dream' && !quiet)) }
+}
+
+/** Whether there is anything to lay by the dice. On a calm turn there is not, and finishing early is behind the flag. */
+export const useAnySlips = (turn: Turn, phone: boolean) => useSlips(turn, piecesOf(turn.state, turn.me, turn.mine), phone).any
+
+/** The slips by the dice. */
+export function BeforeRoll({ state, me, mine, pieces, act, busy }: Props) {
+  const { form } = usePlaces().places
+  const { any, news, said, sleeping, letters, first, last, dream } = useSlips({ state, me, mine }, pieces, form !== 'laptop')
+  return any && (
+    <div className={styles.slips} data-paper="" data-on="paper" data-lifted={(form === 'upright' && dream) || undefined}>
       <div className={styles.all} data-part>
         {first && <First key={first.title} first={first} me={me} now={!caseToAnswer(state, me)} />}
         {said.map((words) => <p key={words as string} className={styles.said}>{words}</p>)}
@@ -67,7 +73,6 @@ export function BeforeRoll({ state, me, mine, pieces, act, busy }: Props) {
         <BuildLine state={state} me={me} />
         {last && <PartBoundary><Suspense><div className={styles.note}><LastBuys state={state} me={me} /></div></Suspense></PartBoundary>}
         {news.length > 0 && <WhatIsNew me={me} pieces={news} />}
-        <CallTime state={state} me={me} act={act} busy={busy} />
       </div>
     </div>
   )

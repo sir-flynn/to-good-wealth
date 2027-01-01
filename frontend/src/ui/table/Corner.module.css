@@ -69,6 +69,18 @@
   cursor: pointer;
 }
 
+.tools > button:has(> i) {
+  position: relative; /* for the mark of a letter */
+}
+
+.new {
+  margin-left: 8px;
+  padding: 1px 6px;
+  background: var(--lamplight);
+  color: var(--ink);
+  font-size: 14px;
+}
+
 .tools > button:hover {
   background: var(--press);
 }

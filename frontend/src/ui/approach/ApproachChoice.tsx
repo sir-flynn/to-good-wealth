@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
 import { money } from '../../net/money'
 import type { Approach, Card, GameState, Player } from '../../net/protocol'
-import { Alike } from '../affairs/Choice'
 import { BuyButton } from '../afford/BuyButton'
 import { Offer } from '../card/Offer'
+import { Alike } from '../table/Alike'
 import type { ActionSender } from '../turn/useAction'
 
 interface Props extends ActionSender { card: Card; approach: Approach; state: GameState; me: Player; children: ReactNode }

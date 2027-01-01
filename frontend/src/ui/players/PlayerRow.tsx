@@ -24,7 +24,7 @@ export function PlayerRow({ them, state, me, open, onToggle, children }: Props) 
     <li className={`${styles.row} ${playing ? (me ? styles.yours : styles.playing) : ''}`} style={{ '--own': them.colour } as CSSProperties}>
       <button type="button" className={styles.head} aria-expanded={open} onClick={() => { audio.play('ui-click'); onToggle() }}>
         <span className={styles.line}>
-          <strong className={styles.name}>{them.name}{me ? ', you' : them.bot && <span className={styles.bot}>, bot</span>}</strong>
+          <strong className={styles.name}><bdi>{them.name}</bdi>{me ? ', you' : them.bot && <span className={styles.bot}>, bot</span>}</strong>
           <span className={styles.points}>{inside && !score?.total ? 'The Grind' : <><b>{score?.total ?? 0}</b> {score?.total === 1 ? 'point' : 'points'}</>}</span>
         </span>
         <span className={styles.line}>

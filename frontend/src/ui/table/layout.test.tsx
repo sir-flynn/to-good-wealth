@@ -143,7 +143,7 @@ it('marks whoever has the turn with more than a colour, and your own turn apart'
   const seats = (turnId: string) => renderToStaticMarkup(<Seats state={state([me, bea], { turnId })} me={me} slips={[]} onOpen={() => {}} />)
   for (const [width, height] of [[1366, 768], [390, 844]] as const) {
     const at = (turnId: string) => renderToStaticMarkup(<PlacesContext value={{ width, height, places: placesFor(width, height) }}><Seats state={state([me, bea], { turnId })} me={me} slips={[]} onOpen={() => {}} /></PlacesContext>)
-    expect(at('bea')).toMatch(/Bea, in The Grind, playing now/)
+    expect(at('bea')).toMatch(/\u2068Bea\u2069, in The Grind, playing now/)
     expect(at('me')).toMatch(/in The Grind, your turn/)
     expect(at('gone')).not.toMatch(/your turn|playing now/)
   }
@@ -156,7 +156,7 @@ it('marks whoever has the turn with more than a colour, and your own turn apart'
 it('counts nothing once the table plays on after the end', () => {
   form = 'laptop'
   const me = player({ ring: 'outer', name: 'Ada' })
-  expect(read(state([me], { phase: 'roll' }), me)).toMatch(/Ada, The Good Life/)
+  expect(read(state([me], { phase: 'roll' }), me)).toMatch(/\u2068Ada\u2069, The Good Life/)
 })
 
 it('gives nothing away by points, a report or the flag while a piece still moves', () => {

@@ -39,7 +39,7 @@ export const inOrder = <Kind extends Slip>(slips: Kind[]): Kind[] => [...slips].
 
 /** All that is new, by the thing it belongs to. */
 export function slipsFor(state: GameState, me: Player, mine: Mine | null): AllSlips {
-  const all: AllSlips = { dream: [], book: [], keys: [], passport: [], shares: [], plate: [], post: [], flag: flagSlips(state), seats: seatsSlips(state) } // what is private goes on things, as the envelope has no room for a mark yet
+  const all: AllSlips = { dream: [], book: [], keys: [], passport: [], shares: [], plate: [], post: [], flag: flagSlips(state), seats: seatsSlips(state) }
   for (const piece of inOrder(piecesOf(state, me, mine))) all[piece.on].push(piece)
   return all
 }

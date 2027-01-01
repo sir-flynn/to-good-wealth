@@ -16,7 +16,7 @@ import { OpenedPanel } from './OpenedPanel'
 import { Opening } from './opening/Opening'
 import { PanelContext, type PanelName } from './panels'
 import { TableLayout } from './table/Layout'
-import { Cards } from './table/stages/dealt'
+import { fetchDealt } from './table/stages/dealt'
 import { CallContext } from './turn/CallContext'
 import { useCallTitle } from './turn/useCallTitle'
 import { useShown } from './turn/useShown'
@@ -33,7 +33,7 @@ export function Hud() {
   const joined = useGame((s) => s.status === 'open')
   useEffect(() => {
     if (!joined) return // a part that fails to come has the page reload
-    void Cards.fetch() // at once, as somebody reads who they are
+    void fetchDealt() // at once, as somebody reads who they are
     const timer = setTimeout(WinScreen.fetch, END_MS)
     return () => clearTimeout(timer)
   }, [joined])

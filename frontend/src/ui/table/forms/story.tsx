@@ -2,9 +2,8 @@ import { money } from '../../../net/money'
 import type { Card } from '../../../net/protocol'
 import { AffairActions } from '../../affairs/AffairActions'
 import { AffairNote } from '../../affairs/AffairNote'
-import { LeaveIt } from '../../affairs/Choice'
+import { LeaveIt } from '../../affairs/Choices'
 import { Told } from '../../affairs/Told'
-import { Answers } from '../../fame/Answers'
 import { OutcomeNote } from '../../fame/OutcomeNote'
 import { isAffair } from '../../logic/cardMoney'
 import { cardMoves } from '../../logic/cardMoves'
@@ -37,8 +36,7 @@ export function StoryForm(props: FormProps) {
       tale={!settled && card.body}
       figures={sum ? <Figures first={sum} /> : hobby && !settled && <Rows rows={hobbyFacts(hobby, me).slice(0, -1)} />} // what it gives has more words than a row holds
       asks={isAffair(card) ? <AffairActions {...does} state={state}><LeaveIt label={cardMoves(card, state, me).finish} act={act} busy={busy} /></AffairActions>
-        : publicity?.costs ? <PricedAnswers {...does} costs={publicity.costs} />
-          : <Answers {...does} />}
+        : <PricedAnswers {...does} />}
     >
       <ProblemNote card={card} cash={me.cash} />
       {outcome && <OutcomeNote card={card} outcome={outcome} />}

@@ -1,3 +1,4 @@
+import { apart } from '../../net/apart'
 import { useRef } from 'react'
 import { money } from '../../net/money'
 import type { GameState, GiftKind, Player } from '../../net/protocol'
@@ -27,9 +28,9 @@ export function SendGift({ me, to }: Props) {
   return (
     <div ref={ref} tabIndex={-1} className={styles.gifts} onFocus={notePlace}>
       {news && <p className={text.quiet}>{news}</p>}
-      {offers.length > 0 && <Button aria-expanded={open !== null} onClick={() => toggle(open ?? 'list')}>{open ? 'No present' : `Send ${to.name} a present`}</Button>}
+      {offers.length > 0 && <Button aria-expanded={open !== null} onClick={() => toggle(open ?? 'list')}>{open ? 'No present' : <>Send <bdi>{to.name}</bdi> a present</>}</Button>}
       {open && offers.length > 0 && (
-        <div ref={goTo} tabIndex={-1} className={styles.choices} role="group" aria-label={picked ? GIFTS[picked.kind].name : `A present for ${to.name}`}>
+        <div ref={goTo} tabIndex={-1} className={styles.choices} role="group" aria-label={picked ? GIFTS[picked.kind].name : `A present for ${apart(to.name)}`}>
           {picked ? (
             <>
               <p className={text.quiet}>{picked.kind === 'weekend' ? 'Which place?' : 'Which one?'} {picked.cost > 0 ? `It costs ${money(picked.cost)}.` : 'You made the pot, so it costs nothing.'}</p>
@@ -40,7 +41,7 @@ export function SendGift({ me, to }: Props) {
             </>
           ) : (
             <>
-              <p className={text.quiet}>If {to.name} keeps it, they forgive anything they could take you to court for.</p>
+              <p className={text.quiet}>If <bdi>{to.name}</bdi> keeps it, they forgive anything they could take you to court for.</p>
               {offers.map(({ kind, cost }) => {
                 const several = kind === 'weekend' || kind === 'garden'
                 return (
