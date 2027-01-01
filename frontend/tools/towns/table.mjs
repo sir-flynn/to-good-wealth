@@ -122,7 +122,6 @@ async function phone(browser, url) {
   await page.evaluate(haveReloaded)
   await look()
   await button.tap()
-  await look()
   await says('The towns could not be fetched.')
   assert(problems.length > 0, 'The console says nothing of towns that could not be fetched')
   problems.length = 0
