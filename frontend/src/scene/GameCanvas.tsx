@@ -11,6 +11,7 @@ import { useCanvasRatio } from '../settings/useRatio'
 import { spare } from '../spare'
 import { Board } from './board/Board'
 import { CameraRig } from './camera/CameraRig'
+import { Coming } from './camera/Coming'
 import { FOV } from './camera/framing'
 import type { Screen } from './camera/insets'
 import { board } from './cardDone'
@@ -86,6 +87,7 @@ export function GameCanvas({ screen }: { screen: Screen }) {
         onCreated={meetCard}
       >
         <CameraRig screen={screen} />
+        <Coming />
         {alone && <PartBoundary><Suspense fallback={null}><TurnKeys /></Suspense></PartBoundary>}
         {HAS_WORLD && <Suspense fallback={null}><World screen={screen} /></Suspense>}
         <Painter />

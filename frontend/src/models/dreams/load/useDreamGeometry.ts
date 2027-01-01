@@ -14,6 +14,29 @@ const SETTLE_MS = 1_000
 
 const cache = createDreamCache(sculpt, KEPT)
 
+/** How many plots show each dream by now, in whatever detail. */
+const standing = new Map<SculptureId, number>()
+
+/** Whether somebody who comes closer to a dream finds it there: it stands already, or is ready to. */
+export const isThere = (dreamId: SculptureId, detail: Detail) => standing.has(dreamId) || cache.has(dreamId, detail)
+
+/** Has a dream made, and kept for whoever shows it. Returns how to stop asking. */
+export function fetchDream(dreamId: SculptureId, detail: Detail, onThere: () => void): () => void {
+  let loan: Loan | undefined
+  const giveBack = () => {
+    loan?.giveBack()
+    loan = undefined
+  }
+  const stop = keepAsking('dreams', async () => {
+    giveBack()
+    await (loan = cache.borrow(dreamId, detail)).model
+  }, onThere)
+  return () => {
+    stop()
+    giveBack()
+  }
+}
+
 /** `shown` is the dream that `model` is of, which lags behind the one asked for. Undefined until the first arrives. */
 interface Ready { shown?: SculptureId | null; model: ModelGeometry | null; loan?: Loan }
 
@@ -62,5 +85,15 @@ export function useDreamGeometry(dreamId: SculptureId | null, detail: Detail, ne
   }, [dreamId, detail, near])
 
   useEffect(() => () => ready.loan?.giveBack(), [ready])
+  useEffect(() => {
+    const { shown: here } = ready
+    if (!here) return
+    standing.set(here, (standing.get(here) ?? 0) + 1)
+    return () => {
+      const left = standing.get(here)! - 1
+      if (left) standing.set(here, left)
+      else standing.delete(here)
+    }
+  }, [ready])
   return ready
 }

@@ -45,11 +45,12 @@ function DreamDoors() {
   const seats = useGame(useShallow(s => seatsIn(s.state)))
   const dreams = useGame(s => s.state?.dreams)
   const viewed = useBoard(s => s.viewing?.dreamId)
+  const coming = useBoard(s => s.coming)
   return seats.map((id, plot) => {
     const dream = dreams?.find(each => each.id === id)
     if (!id || !dream) return null
     const { position: [x, y, z] } = standingOn(DREAM_PLOTS[plot], id)
-    const door = { title: dream.name, looking: viewed === id, onPress: () => lookAt(id) }
+    const door = { title: dream.name, looking: viewed === id, coming: coming === id, onPress: () => lookAt(id) }
     if (id === AT_SEA) {
       const [seaX, seaY, seaZ] = AQUALOT.position
       return (
@@ -76,11 +77,13 @@ interface DoorProps {
   title: string
   /** The camera is there already, so a press brings it back. */
   looking: boolean
+  /** It has been pressed, and is gone to once its model is there. */
+  coming?: boolean
   onPress(): void
   children: ReactNode
 }
 
-function Door({ at, turn = 0, scale = 1, labelAt, title, looking, onPress, children }: DoorProps) {
+function Door({ at, turn = 0, scale = 1, labelAt, title, looking, coming, onPress, children }: DoorProps) {
   const [hovered, setHovered] = useState(false)
   useEffect(() => {
     if (!hovered) return
@@ -102,7 +105,7 @@ function Door({ at, turn = 0, scale = 1, labelAt, title, looking, onPress, child
   return (
     <>
       <group position={at} rotation-y={turn} scale={scale} onPointerMove={point} onPointerOut={() => setHovered(false)} onClick={press}>{children}</group>
-      {hovered && !looking && <Label at={labelAt} title={title} more="Press to look closely." />}
+      {(hovered || coming) && !looking && <Label at={labelAt} title={title} more={coming ? 'The model is coming.' : 'Press to look closely.'} />}
     </>
   )
 }

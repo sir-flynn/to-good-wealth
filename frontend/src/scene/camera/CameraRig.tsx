@@ -1,6 +1,6 @@
 import { OrbitControls } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
-import { type ComponentRef, useEffect, useMemo, useRef } from 'react'
+import { type ComponentRef, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { MathUtils, type PerspectiveCamera, Spherical, TOUCH, Vector3 } from 'three'
 import { useGame } from '../../net/store'
 import { useSettings } from '../../settings/store'
@@ -14,7 +14,7 @@ import { director } from './director'
 import { loan } from './loan'
 import { Dolly } from './Dolly'
 import { BACK, CLOSER, Follower, pieceView, turnWithPiece } from './follow'
-import { closeView, cramped, defaultView, frame, HOUSE_VIEW, houseReach, NO_INSETS, viewOf, wideView } from './framing'
+import { closeView, cramped, defaultView, frame, HOUSE_VIEW, houseReach, NO_INSETS, viewDirection, viewOf, wideView } from './framing'
 import { insetsFor, insetsForAlone, insetsForBay, type Screen } from './insets'
 import { cameraInsets, type Shot } from './shot'
 
@@ -29,6 +29,8 @@ const HOME = 0.05
 const MOVED = 0.01
 /** As near as this to where it was going, the camera has come to rest. */
 const RESTS = 0.05
+/** The longest that the camera waits for the room that folded papers leave, in seconds of pictures. */
+const UNFOLDS = 1
 const LANDMARK_AT: Vec3 = [LANDMARK.x, 0, LANDMARK.z]
 
 const offset = new Vector3()
@@ -39,6 +41,9 @@ const spherical = new Spherical()
 
 /** Before a game and after it nothing is asked of anybody, so a window with the room shows the whole bay. */
 const showsBay = (screen: Screen, width: number, height: number) => screen !== 'game' && width > height
+
+/** On a phone the papers of the lobby take most of the window, and the canvas has the whole of it only a few pictures after they are folded. What is framed before that is framed again. */
+const isUnfolding = (width: number, height: number) => typeof innerWidth === 'number' && (width < innerWidth * 0.8 || height < innerHeight * 0.8)
 
 type Orbit = ComponentRef<typeof OrbitControls>
 
@@ -103,15 +108,32 @@ export function CameraRig({ screen }: { screen: Screen }) {
     const nearer = pieceView(view)
     return { view: nearer, framing: frame(nearer, width, height, insetsFor(screen, layout, width, height, cover)) }
   }, [layout, screen, shot, beside, wide, close, view, width, height, cover])
+  const seat = useRef({ view, framing })
+  seat.current = { view, framing }
+  /** Seconds for which the camera has waited for the papers to fold. */
+  const unfolding = useRef(0)
+  const lent = useRef(false)
   const fitted = useRef({ width, height, distance: framing.distance })
 
   useEffect(() => () => { director.setHand(false); follower.leave() }, [follower]) // a canvas that goes takes the hand on it too
 
-  // a new subject is worth letting go of the player's own angle for, and is followed all the way there, unless it was the player's hand that made way for it
+  // whoever brings the camera back brings it to where it is wanted by then, unless a hand has left it somewhere of its own
   useEffect(() => {
+    loan.seat = () => {
+      if (hand.current.taken) return null
+      const { view, framing: { distance, shiftX, shiftY } } = seat.current
+      const target = new Vector3(...view.centre)
+      return { position: viewDirection(view).multiplyScalar(distance).add(target), target, shiftX, shiftY }
+    }
+    return () => { loan.seat = null }
+  }, [])
+
+  // A new subject is worth letting go of the player's own angle for, and is followed all the way there, unless it was the player's hand that made way for it.
+  // The patience after a hand is for a look round by hand: the press that asks for something else ends it, or the camera would come closer at once and only turn to it seconds later.
+  useLayoutEffect(() => {
     const { leftBay } = hand.current
     hand.current.leftBay = false
-    if (!leftBay || wide || beside || shot) Object.assign(hand.current, { taken: false, homing: true, zoom: 1 })
+    if (!leftBay || wide || beside || shot) Object.assign(hand.current, { taken: false, homing: true, zoom: 1, releasedAt: -PATIENCE_MS })
   }, [screen, beside, wide, recentred, shot])
 
   // close to, the space in play has to be found again whenever it changes, even where nothing is seen to travel there
@@ -121,7 +143,17 @@ export function CameraRig({ screen }: { screen: Screen }) {
     const orbit = controls.current
     if (!orbit) return
     orbit.enabled = !loan.lent
-    if (loan.lent) return follower.leave()
+    if (loan.lent) {
+      lent.current = true
+      return follower.leave()
+    }
+    if (lent.current) {
+      lent.current = false
+      const { view: lens } = camera // it may come back to another place than it left, with the lens set for that
+      if (lens && shift.current.placed) Object.assign(shift.current, { x: (-2 * lens.offsetX) / lens.fullWidth, y: (2 * lens.offsetY) / lens.fullHeight })
+    }
+    unfolding.current = alone && screen === 'lobby' && isUnfolding(width, height) ? unfolding.current + delta : 0
+    if (unfolding.current > 0 && unfolding.current < UNFOLDS) return
     // a turned phone, another size of window, a sheet that opens or folds: whatever changes the usual distance keeps the player's own angle
     // and zoom, also when they were away meanwhile
     const last = fitted.current

@@ -84,6 +84,7 @@ export class CameraCoach {
     if (away.stage === 'home' && away.lasts - away.at <= WAY.called) return // there as soon as it could be
     const pause = pauses && !hurry && !jump && !this.paused
     if (pause) this.paused = true
+    away.home = loan.seat?.() ?? away.home // straight to what is wanted now, and not first to where it was
     Object.assign(away, { stage: pause ? 'pausing' : 'home', from: this.pose(), at: 0, lasts: jump ? 0 : hurry ? WAY.called : WAY.home })
   }
 
@@ -125,6 +126,7 @@ export class CameraCoach {
     this.away = null
     camera.position.copy(away.home.position)
     camera.lookAt(away.home.target)
+    this.controls()?.target.copy(away.home.target)
     this.shift(away.home.shiftX, away.home.shiftY)
     loan.lent = false
   }

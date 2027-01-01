@@ -3,7 +3,6 @@ import { hasDream } from '../../net/hasDream'
 import { money } from '../../net/money'
 import { priceNow } from '../../net/priceNow'
 import type { Dream, DreamLife, GameState, Player } from '../../net/protocol'
-import { lookAt, useBoard } from '../../scene/store'
 import { SeeWhere } from '../../scene/world/SeeWhere'
 import { Button } from '../common/Button'
 import { Explain } from '../common/Explain'
@@ -19,6 +18,7 @@ import { Opened } from '../table/Opened'
 import { usePlaces } from '../table/usePlaces'
 import { Done, ToCome } from './Deeds'
 import styles from './DreamOpened.module.css'
+import { useLook } from './useLook'
 
 interface Props { state: GameState; me: Player; onClose: () => void }
 
@@ -34,16 +34,13 @@ export function DreamOpened({ state, me, onClose }: Props) {
 
 function Picture({ state, me, dream, onClose }: Props & { dream: Dream }) {
   const { form, tabs } = usePlaces().places
-  const looking = useBoard((board) => board.viewing?.dreamId === dream.id)
+  const look = useLook(dream.id, 'See your dream', onClose)
   const yours = hasDream(me)
   const way = (
     <div className={styles.way}>
       {yours ? <Since me={me} dream={dream} /> : <Way state={state} me={me} dream={dream} />}
       <div className={styles.buttons}>
-        <Button onClick={() => {
-          lookAt(dream.id)
-          onClose()
-        }}>{looking ? 'Back to the board' : 'See your dream'}</Button>
+        <Button aria-busy={look.coming || undefined} onClick={look.press}>{look.words}</Button>
         <SeeWhere placeId={dream.id} onGo={onClose} />
       </div>
     </div>

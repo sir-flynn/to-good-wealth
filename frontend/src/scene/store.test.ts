@@ -157,8 +157,8 @@ describe('a dream that a card shows by itself', () => {
 
 describe('what a player has pressed to look at', () => {
   const seen = () => { const { viewing, house, looking } = useBoard.getState(); return [viewing?.dreamId ?? (house ? 'house' : null), looking] }
-  beforeEach(() => useGame.setState({ myId: 'ada' }))
-  afterEach(() => useGame.setState({ myId: null }))
+  beforeEach(() => { useGame.setState({ myId: 'ada' }); useBoard.setState({ picture: 'drawn' }) })
+  afterEach(() => { useGame.setState({ myId: null }); useBoard.setState({ picture: 'loading' }) })
 
   it.each(['lake-cabin', 'house'] as const)('is gone to, and left by another press: %s', (what) => {
     lookAt(what)

@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import type { DreamId, Ring } from '../net/protocol'
 import { useGame } from '../net/store'
-import { director, type Visit } from './camera/director'
+import { director, type Subject, type Visit } from './camera/director'
 import type { Insets } from './camera/framing'
 import type { Shot } from './camera/shot'
 import { look, seatsIn, type Viewing } from './seats'
@@ -20,6 +20,8 @@ interface BoardState {
   house: boolean
   /** This player has pressed what is being looked at, or the button for it, so it stays in view while others play. */
   looking: boolean
+  /** A dream that this player has asked to see closely, and whose model is still being made. The camera stays where it is until then. */
+  coming: DreamId | null
   /** The lobby's panels are folded away, so that the model of a dream can be turned round. */
   alone: boolean
   /** Whether the whole bay is in view rather than the board as it is played. */
@@ -40,7 +42,7 @@ interface BoardState {
 
 /** What the scene is showing, as opposed to what the server says. */
 export const useBoard = create<BoardState>()(() => ({
-  marked: {}, moving: [], hovered: null, tapped: null, viewing: null, house: false, looking: false, alone: false, wide: false, cover: null, recentred: 0, shot: null, jumps: 0, turned: 0, picture: 'loading',
+  marked: {}, moving: [], hovered: null, tapped: null, viewing: null, house: false, looking: false, coming: null, alone: false, wide: false, cover: null, recentred: 0, shot: null, jumps: 0, turned: 0, picture: 'loading',
 }))
 
 /** Whether the camera is close to something beside the board. */
@@ -54,6 +56,7 @@ export function departed(playerId: string) {
   if (useBoard.getState().moving.includes(playerId)) return
   useBoard.setState(s => ({ moving: [...s.moving, playerId] }))
   if (!isKept(playerId)) leaveAll()
+  if (playerId === useGame.getState().myId) callOff() // it is their move now, and the camera stays for it
   if (playerId === useGame.getState().myId || director.visit?.why === 'mine') director.leave('board')
 }
 
@@ -80,6 +83,7 @@ export function removed(playerId: string) {
 }
 
 export function recentre() {
+  callOff()
   useBoard.setState(s => ({ recentred: s.recentred + 1, viewing: null }))
   director.leave('board', 'dream', 'house', 'town')
 }
@@ -99,12 +103,53 @@ export function view(dreamId: DreamId | null, settled = true) {
 /** What the camera was last sent to look at by this player. */
 let own: Visit | null = null
 
-/** This player has pressed a dream or the house, or the button for one: the camera goes there, or back again if it is there already. */
+/** Says whether a dream can be seen closely just now, for as long as there is a canvas to see it in. */
+export const showable: { current: ((dreamId: DreamId) => boolean) | null } = { current: null }
+const isShowable = (dreamId: DreamId) => showable.current?.(dreamId) ?? useBoard.getState().picture !== 'loading' // without a picture there is nothing to wait for
+
+/** What becomes of a press once its dream is there. */
+let pressed: (() => void) | null = null
+
+/** One press is one movement: the camera sets off when there is something to go to, and not before. */
+function onceThere(dreamId: DreamId, go: () => void) {
+  if (isShowable(dreamId)) {
+    callOff()
+    return go()
+  }
+  pressed = go
+  useBoard.setState({ coming: dreamId })
+}
+
+/** The dream that was waited for is there, so the press that asked for it is answered. */
+export function hasCome() {
+  const go = pressed
+  callOff()
+  go?.()
+}
+
+/** Nobody waits for a dream any more: they have thought better of it, or asked for something else. */
+export function callOff() {
+  pressed = null
+  if (useBoard.getState().coming) useBoard.setState({ coming: null })
+}
+
+/** This player has pressed a dream or the house, or the button for one: the camera goes there, or back again if it is there already. A dream that is still being made is gone to once it is there, unless it is pressed again. */
 export function lookAt(what: DreamId | 'house') {
-  const { viewing, house, looking } = useBoard.getState()
-  if (what === 'house' ? house : viewing?.dreamId === what) return looking ? lookBack() : leaveAll()
+  const { viewing, house, looking, coming } = useBoard.getState()
+  if (what === coming) return callOff()
+  if (what === 'house' ? house : viewing?.dreamId === what) {
+    callOff()
+    return looking ? lookBack() : leaveAll()
+  }
   if (director.visit?.subject.kind === 'place') return
-  own = director.ask(what === 'house' ? { kind: 'house' } : { kind: 'dream', ...look(seatsIn(useGame.getState().state), viewing, what, true) }, 'asked')
+  if (what !== 'house') return onceThere(what, () => goTo({ kind: 'dream', ...look(seatsIn(useGame.getState().state), useBoard.getState().viewing, what, true) }))
+  callOff()
+  goTo({ kind: 'house' })
+}
+
+function goTo(subject: Subject) {
+  if (director.visit?.subject.kind === 'place') return
+  own = director.ask(subject, 'asked')
   useBoard.setState({ looking: director.visit === own })
 }
 
@@ -120,7 +165,19 @@ function leaveAll() {
 }
 
 /** Folds the lobby's panels away from the dream in view, or has them back. Either way the camera finds its own place again. */
-export const lookAlone = (alone: boolean) => useBoard.setState(s => (s.alone === alone ? {} : { alone, recentred: s.recentred + 1 }))
+export function lookAlone(alone: boolean) {
+  if (!alone) callOff()
+  useBoard.setState(s => (s.alone === alone ? {} : { alone, recentred: s.recentred + 1 }))
+}
+
+/** Folds them away for a dream once it is there, and the camera goes to it in the same moment. Pressed again meanwhile, all stays as it is. */
+export function lookClosely(dreamId: DreamId) {
+  if (useBoard.getState().coming === dreamId) return callOff()
+  onceThere(dreamId, () => {
+    view(dreamId)
+    lookAlone(true)
+  })
+}
 
 /** A card about a dream shows it by itself, which ranks below whatever this player asked to see, and waits for that. Returns how to let it go. */
 export function showDream(dreamId: DreamId): () => void {
@@ -130,6 +187,7 @@ export function showDream(dreamId: DreamId): () => void {
 
 /** The whole bay, or the board as it is played again. It stays wide until the player's own dice are thrown. */
 export function lookWide(wide: boolean) {
+  callOff()
   if (!wide) director.leave('board')
   else if (director.visit?.subject.kind !== 'place') director.ask({ kind: 'board', view: 'wide' }, 'asked')
 }
@@ -141,13 +199,15 @@ director.watch(visit => {
   const house = visit?.subject.kind === 'house'
   const looking = visit !== null && visit === own
   const board = useBoard.getState()
+  if (visit?.why === 'asked') callOff() // they have gone somewhere else meanwhile
   if (board.wide !== wide || board.house !== house || board.looking !== looking) useBoard.setState({ wide, house, looking })
   useBoard.setState(({ viewing }) => {
     if (viewing?.dreamId === seen?.dreamId && viewing?.plot === seen?.plot) return {}
     return { viewing: seen && { dreamId: seen.dreamId, plot: seen.plot } }
   })
 })
-useBoard.subscribe(({ shot }, before) => {
+useBoard.subscribe(({ shot, picture, coming }, before) => {
+  if (coming && picture === 'failed') hasCome()
   if (!shot !== !before.shot) director.setReel(shot !== null)
 })
 

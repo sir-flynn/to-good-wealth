@@ -1,7 +1,9 @@
+import { useEffect } from 'react'
 import type { Dream, Player } from '../../net/protocol'
-import { lookAlone } from '../../scene/store'
+import { callOff, lookClosely, useBoard } from '../../scene/store'
 import { SeeWhere } from '../../scene/world/SeeWhere'
 import { Button } from '../../ui/common/Button'
+import text from '../../ui/common/text.module.css'
 import { listOf } from '../../ui/logic/words'
 import styles from './ChosenDream.module.css'
 import { DreamPicture } from './DreamPicture'
@@ -16,14 +18,17 @@ interface Props { dream: Dream; others: Player[]; onSurprise: () => void }
 
 /** The dream a player is saving for, as large as there is room for. Its words give way before what it costs. */
 export function ChosenDream({ dream, others, onSurprise }: Props) {
+  const coming = useBoard((board) => board.coming === dream.id)
+  useEffect(() => callOff, [dream.id]) // whoever chooses another does not wait for this one
   return (
     <div className={styles.chosen}>
       <div className={styles.picture}><DreamPicture dreamId={dream.id} /></div>
       <div className={styles.ways}>
         <Button onClick={onSurprise}>Pick one for me</Button>
-        <Button id={LOOK_CLOSELY} onClick={() => lookAlone(true)}>Look closely</Button>
+        <Button id={LOOK_CLOSELY} aria-busy={coming || undefined} onClick={() => lookClosely(dream.id)}>{coming ? 'The model is coming' : 'Look closely'}</Button>
         <SeeWhere placeId={dream.id} words="See the real place" />
       </div>
+      <p role="status" className={text.hidden}>{coming && `The model of ${dream.name} is coming. You are taken to it once it is there.`}</p>
       <div className={styles.about} aria-live="polite">
         <h2 className={styles.name}>{dream.name}</h2>
         <Place dream={dream} others={others} className={styles.place} />
