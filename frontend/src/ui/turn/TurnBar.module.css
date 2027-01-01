@@ -7,8 +7,9 @@
   gap: 12px;
   min-height: 60px;
   padding: 7px calc(28px + var(--safe-right)) calc(7px + var(--safe-bottom)) var(--from-left, 28px);
-  background: var(--lamplight);
-  color: var(--dusk);
+  border-top: 4px solid var(--lamplight);
+  background: var(--plaster);
+  color: var(--ink);
 }
 
 .words {
@@ -37,6 +38,11 @@
 
 .go.go:focus-visible {
   outline-color: var(--dusk);
+}
+
+/* In line with the button that closes the sheet. */
+:global([data-form='upright']) .bar {
+  padding-inline: 16px;
 }
 
 /* A bottom sheet is only as tall as what is in it, so there the bar stands on its roof instead. */

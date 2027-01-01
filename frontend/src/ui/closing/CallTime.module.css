@@ -1,0 +1,24 @@
+.words {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 560px;
+}
+
+.ask.ask {
+  margin-right: 12px;
+}
+
+:global([data-form='upright']) .ask.ask {
+  width: 100%;
+  min-height: 52px;
+  margin: 0 0 8px;
+}
+
+:global([data-form='side']) .ask.ask {
+  width: 100%;
+  min-height: 46px;
+  margin: 0 0 8px;
+  padding: 4px 8px;
+  line-height: 18px;
+}
