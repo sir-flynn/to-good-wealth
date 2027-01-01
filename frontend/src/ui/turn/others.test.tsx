@@ -24,7 +24,7 @@ it('says in their colour that somebody is choosing, and no longer once they have
 })
 
 it('says of a bill, and of whatever is private, no more than that they are waited for', () => {
-  for (const shown of [card({ kind: 'bill', cost: 560 }), card({ kind: 'payday' }), card({ kind: 'tax', from: 'ministry' }), card({ kind: 'approach', from: 'ministry' }), card({ kind: 'caller' })])
+  for (const shown of [card({ kind: 'bill', cost: 560 }), card({ kind: 'payday' }), card({ kind: 'tax', from: 'ministry' }), card({ kind: 'approach', from: 'ministry' }), card({ kind: 'caller' }), card({ kind: 'sealed', title: '' })])
     expect(words(<Waiting state={state([me, bea], { ...theirs, card: shown })} myId="me" />)).toBe('Waiting for Bea')
 })
 

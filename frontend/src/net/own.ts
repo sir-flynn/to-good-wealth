@@ -12,22 +12,26 @@ const somebodyElse = (seen: Seen): Player => ({
   gifts: seen.gifts?.map((gift) => ({ note: '', ...gift })),
 })
 
-/** The log with this player's own words in place of what the others read there. */
+/** The log with this player's own words in place of what the others read there. A line that the others do not get has no number, and goes after the one it came after. */
 function withOwn(log: LogEntry[], own: LogEntry[] = []): LogEntry[] {
   if (own.length === 0) return log
-  const all = new Map([...log, ...own].map((entry) => [entry.seq, entry]))
+  const all = new Map([...log, ...own.map(({ part = 0, ...entry }) => ({ ...entry, seq: entry.seq + part / 1000 }))].map((entry) => [entry.seq, entry]))
   return [...all.values()].sort((a, b) => a.seq - b.seq)
 }
 
-/** The game as this page shows it: what everybody is sent, with the whole of this player and their own card in place of what the others get of them. */
+/** The game as this page shows it: what everybody is sent, with the whole of this player, their own card and whatever else is theirs in place of what the others get of it. */
 export function putTogether(shared: SharedState, own?: OwnPart): { state: GameState; mine: Mine | null } {
-  const { player, card, log, ...mine } = own ?? {}
+  const { player, card, roll, log, suits, ready, ...mine } = own ?? {}
+  const { world } = shared
   return {
     state: {
       ...shared,
       players: shared.players.map((seen) => (seen.id === player?.id ? player : somebodyElse(seen))),
       card: card && card.id === shared.card?.id ? card : shared.card,
+      lastRoll: roll && roll.seq === shared.lastRoll?.seq ? roll : shared.lastRoll,
       log: withOwn(shared.log, log),
+      ...(suits && { suits: shared.suits?.map((suit) => suits.find(({ id }) => id === suit.id) ?? suit) }),
+      ...(ready && world && { world: { ...world, lines: world.lines.map((line) => (line.playerId === player?.id ? { ...line, ready } : line)) } }),
     },
     mine: Object.keys(mine).length > 0 ? mine : null,
   }

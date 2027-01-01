@@ -60,6 +60,7 @@ function cardNews(state: GameState, myId: string, name: string): string {
   if (!mine && card.kind === 'dream' && card.taken) return dreamWon(state, name, card.title)
   if (taken) return [taken, sellerHindsight(card), `You have ${money(me?.cash ?? 0)} left.`].filter(Boolean).join(' ')
   if (mine && card.haggle) return [sellerNews(card), reach(state, myId), 'Waiting for you.'].filter(Boolean).join(' ')
+  if (!mine && card.kind === 'meeting') return `${name} has met somebody.`
   const roll = lastRoll?.playerId === state.turnId ? `rolled ${rolled(lastRoll)} and ` : ''
   if (state.waiting.includes(myId) && mine && card.publicity) return `${roll ? `You ${roll}` : 'You '}${asked(card)} Waiting for you.`
   const hardship = hardshipOf(state, myId)

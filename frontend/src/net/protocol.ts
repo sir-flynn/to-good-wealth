@@ -16,6 +16,7 @@ export type CardKind =
   | 'repair' | 'casino' | 'car' | 'last' // the last is what becomes of what a player built
   | 'backing' // which quarter everybody's last money stands behind. It waits for everybody at once
   | 'caller' // somebody who says that an honour can be bought
+  | 'sealed' // all that the others get of a card which is between its player and whoever it came from
 
 export type PlaceCategory = 'restaurant' | 'hotel' | 'bar' | 'club' | 'harbour' | 'airfield' | 'store' | 'landmark'
 
@@ -382,8 +383,11 @@ export type SharedState = Omit<GameState, 'players'> & { players: Seen[] }
 /** What travels beside it for one player: what only they may see, themselves in full, and whatever the table gets less of. */
 export type OwnPart = Mine & {
   player?: Player
-  card?: Card // theirs, where the others get less of it
+  card?: Card // theirs, of which the others get only what it is and what came of it
+  roll?: Roll // theirs, if it had them borrow or make a fresh start
   log?: LogEntry[] // their own lines that the others read otherwise, or not at all
+  suits?: Suit[] // against them, where cover of theirs takes something off
+  ready?: string // why the event in the world cost them half
 }
 
 /** What a player does for its own sake. Given up with `giveUp`. */
@@ -1280,7 +1284,7 @@ export type HappeningKind =
   | 'casino-arrived' | 'casino-spin' | 'casino-left'
   | 'car-ticking' | 'car-died' | 'car-replaced'
   | 'came-back' | 'flag-walks' | 'last-lap' | 'last-round' | 'last-day'
-  | 'tax-letter' | 'tax-late' | 'tax-paid' | 'tax-named' | 'vat-registered'
+  | 'tax-letter' | 'tax-named'
   | 'moved-abroad' | 'came-home'
   | 'went-out' | 'moved-in' | 'moved-out' // to, into or out of a place, and never why
   | 'quarter-taken' | 'part-bought' | 'landmark-done'
@@ -1308,7 +1312,7 @@ export interface Happening {
   shot: 1 | 2 | 3 // everybody goes to look, only if the camera is free, no camera
 }
 
-export interface LogEntry { seq: number; playerId?: string; text: string }
+export interface LogEntry { seq: number; playerId?: string; text: string; /** Only in `OwnPart`: which of their lines after `seq` it is, where the others get none. */ part?: number }
 
 export interface GameState {
   code: string
@@ -1436,7 +1440,7 @@ export type GameAction =
   | { type: 'registerVat'; option: 0 | 1 } // late, before rolling: pay what is owed, or ask for time
   | { type: 'tellMinistry' } // own up to whatever is in `Mine.hidden`, on your own turn
   | { type: 'comeHome' } // from living abroad, on your own turn, before rolling
-  | { type: 'answer'; option: number; ref?: string } // one of the card's answers, counting from 0. With the id of the row, where the card has one
+  | { type: 'answer'; option: number; ref?: string; card?: string } // one of the card's answers, counting from 0. With the id of the row, where the card has one, and of the card itself, which `useAction` adds
   | { type: 'bet'; option: number; qty: number; amount: number } // at the casino: which of the card's bets, what it is on, and the stake
   // From here to the presents, all are for your own turn, before rolling.
   | { type: 'improve'; holdingId: string; option: 0 | 1 } // properly, or for less

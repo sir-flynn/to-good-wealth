@@ -58,17 +58,17 @@ test('explains a loan or a fresh start that nobody chose', () => {
   const now = (patch: Partial<Roll>) => state([me], { lastRoll: roll(patch) })
   expect(hardshipOf(now({}), 'me')).toBeNull()
   expect(hardshipOf(now({ borrowed: 3000 }), 'me')?.title).toBe('You had to borrow £3,000, which adds £300 a month.')
-  expect(hardshipOf(now({ borrowed: 3000 }), 'bea')?.title).toMatch(/^They had to borrow/)
+  expect(hardshipOf(now({ borrowed: 3000 }), 'bea')).toBeNull() // and the server does not send it
   expect(hardshipOf({ ...now({ borrowed: 3000 }), turnId: 'bea' }, 'me')).toBeNull()
   const fresh = hardshipOf(now({ freshStart: { sold: ['A flat', 'A garage'], cleared: 9000, cash: 3500 } }), 'me')
   expect(fresh?.lines).toEqual([
     'A flat and A garage had to be sold, and the £9,000 borrowed from the bank is written off.',
     'You have £3,500 to begin again with, and miss the next two turns.',
   ])
-  const taxed = (tax: { pot?: number; tax?: number }, who = 'me') => hardshipOf(now({ freshStart: { sold: [], cleared: 0, cash: 3500, ...tax } }), who)!.lines[0]
+  const taxed = (tax: { pot?: number; tax?: number }) => hardshipOf(now({ freshStart: { sold: [], cleared: 0, cash: 3500, ...tax } }), 'me')!.lines[0]
   expect(taxed({ pot: 2000, tax: 1100 })).toBe('The £2,000 you had set aside for tax has gone too, but the £1,100 you owed the Ministry of Brown Envelopes is written off.')
   expect(taxed({ pot: 2000 })).toBe('The £2,000 you had set aside for tax has gone too.')
-  expect(taxed({ tax: 1100 }, 'bea')).toBe('The £1,100 they owed the Ministry of Brown Envelopes is written off.')
+  expect(taxed({ tax: 1100 })).toBe('The £1,100 you owed the Ministry of Brown Envelopes is written off.')
   const past: DearLoan[] = [{ id: 'd', turn: 1, lent: 4000, cost: 1600, paydays: 2, bought: ['A flat'], brought: -9000, lost: 9000, sold: true, ended: 'freshStart' }]
   const scored = player({ credit: { score: 500, saved: 0, proven: false, cooling: 0, marks: [] }, dear: { limit: 6000, room: 6000, price: 200, past } })
   const told = hardshipOf({ ...now({ freshStart: { sold: ['A flat'], cleared: 9000, dear: 4000, cash: 3500 } }), players: [scored] }, 'me')!.lines

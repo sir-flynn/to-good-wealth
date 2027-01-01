@@ -22,7 +22,7 @@ function momentOf(stage: Moment | Phase, mine: boolean, asked: boolean, { card }
 
 /** What a turn is at, and all that its panel needs to show it. There is one of these for as long as a game is on, so that the second half of a double tap is ignored whatever has taken the first button's place. */
 export function useMove(state: GameState, me: Player, moving: boolean) {
-  const { act, busy } = useAction()
+  const { act, busy } = useAction(state.card?.id)
   const mine = state.turnId === me.id
   const { buyer, carryOn } = useDreamNews(state, me, act)
   const { legacy, readLegacy } = useLegacyNews(state, me)

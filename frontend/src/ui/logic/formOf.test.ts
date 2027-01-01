@@ -10,7 +10,7 @@ const PLAIN: Record<CardKind, CardForm> = {
   property: 'property', business: 'property', shares: 'shares', market: 'sale', splurge: 'outing', bill: 'bill', giving: 'giving', baby: 'bill', redundancy: 'bill',
   company: 'bill', payday: 'payday', venture: 'property', visit: 'outing', dream: 'dream', approach: 'stranger', residency: 'stay', meeting: 'meeting', publicity: 'story',
   letter: 'letter', problem: 'story', craze: 'craze', tax: 'story', hobby: 'story', favour: 'story', row: 'story', repair: 'story', casino: 'casino', car: 'story', last: 'last',
-  backing: 'backing', caller: 'caller',
+  backing: 'backing', caller: 'caller', sealed: 'letter',
 }
 const approach = { pays: 0, fee: 0, clues: [] }
 

@@ -13,7 +13,7 @@ const BY_KIND: Record<CardKind, CardForm> = {
   shares: 'shares', market: 'sale',
   approach: 'stranger', meeting: 'meeting', casino: 'casino', last: 'last', caller: 'caller', craze: 'craze',
   publicity: 'story', problem: 'story', tax: 'story', hobby: 'story', favour: 'story', row: 'story', repair: 'story', car: 'story',
-  bill: 'bill', baby: 'bill', redundancy: 'bill', payday: 'payday', letter: 'letter',
+  bill: 'bill', baby: 'bill', redundancy: 'bill', payday: 'payday', letter: 'letter', sealed: 'letter',
   dream: 'dream', residency: 'stay', splurge: 'outing', visit: 'outing', giving: 'giving', backing: 'backing',
 }
 

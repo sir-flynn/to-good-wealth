@@ -77,7 +77,7 @@ test('tells a screen reader who has been reached, and what came of it', () => {
     state([famous()], { card: card({ kind: 'craze', title: 'The post has arrived', taken: Boolean(outcome), craze: face(outcome) }), lastRoll: { seq: 1, playerId: 'me', dice: [4], ring: 'inner', from: 0, to: 4 } })
   expect(announcement(now(), 'me')).toBe('You rolled 4. You have 30 minutes of fame, and one turn left to use it. The post has arrived. Waiting for you.')
   expect(announcement(now({ doubled: true, minutes: 60 }), 'me')).toBe('Your time doubles: an hour. It rained.')
-  expect(announcement(now({ doubled: true, minutes: 60 }), 'bea')).toBe('Marlowe\'s time doubles: an hour. Marlowe was told: It rained.')
+  expect(announcement(now({ doubled: true, minutes: 60 }), 'bea')).toBe('Marlowe\'s time doubles: an hour.')
 })
 
 const legacy = { name: 'The Plain Bill', line: '', by: 'Marlowe', byId: 'me', colour: '', turn: 1, worth: 7000, saved: 0 }

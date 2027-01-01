@@ -38,6 +38,7 @@ function announce(card: Card, state: GameState): string | null {
     case 'publicity':
     case 'letter':
     case 'caller':
+    case 'sealed':
     case 'hobby':
     case 'meeting': return 'ui-notify'
     case 'baby': return 'baby'

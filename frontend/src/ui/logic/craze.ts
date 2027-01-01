@@ -97,7 +97,7 @@ export function crazeAnnouncement(state: GameState, myId: string): string {
   if (outcome) {
     const result = crazeResult(card.craze, player, mine)
     if (!mine && player.craze?.ended === 'given') return `${result} Every bill is halved for everybody, and so is putting a letter right, for the rest of the game.`
-    return [result, !mine && `${player.name} was told:`, outcome.text, outcome.ending].filter(Boolean).join(' ')
+    return mine ? [result, outcome.text, outcome.ending].filter(Boolean).join(' ') : result
   }
   const roll = lastRoll?.playerId === turnId ? `${mine ? 'You' : player.name} rolled ${rolled(lastRoll)}. ` : ''
   return `${roll}${timeInHand(player, mine)} ${card.title}.${waiting.includes(myId) ? ' Waiting for you.' : ''}`

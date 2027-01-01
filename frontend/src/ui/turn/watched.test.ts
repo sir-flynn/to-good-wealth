@@ -17,12 +17,13 @@ it('says what a deal takes, what was offered, and what came of it', () => {
 
 it('has one line for a letter from the Ministry, whoever it is really from', () => {
   const real = told({ kind: 'tax', from: 'ministry', title: 'Your return is due', body: 'Pay.', cost: 152 })
+  expect(told({ kind: 'sealed', from: 'ministry', title: '' })).toEqual(real)
   expect(real).toEqual({ title: 'A letter', words: 'A letter from the Ministry of Brown Envelopes came for Bea.', sealed: true })
   expect(told({ kind: 'approach', from: 'ministry', title: 'Your return is dew', cost: 90 })).toEqual(real)
 })
 
 it('does not even name what is between somebody and a man with a price for an honour, or their VAT', () => {
-  for (const shown of [{ kind: 'caller' }, { kind: 'tax', vat: 'early' }, { kind: 'repair', vat: 'squeeze' }] as const) expect(JSON.stringify(told({ ...shown, title: 'A pleasant man to see you', cost: 5000 }))).not.toMatch(/pleasant|5,000/)
+  for (const shown of [{ kind: 'caller' }, { kind: 'tax', vat: 'early' }, { kind: 'repair', vat: 'squeeze' }, { kind: 'sealed' }] as const) expect(JSON.stringify(told({ ...shown, title: 'A pleasant man to see you', cost: 5000 }))).not.toMatch(/pleasant|5,000/)
 })
 
 it('has the table see whether somebody said yes to an adviser, and neither his words nor his price', () => {

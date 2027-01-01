@@ -51,6 +51,7 @@ const KINDS: Record<CardKind, IconPaths> = {
   car: { stroke: `M10 66 V50 L24 46 L34 28 H66 L78 46 L90 50 V66 Z ${circle(30, 68, 9)} ${circle(70, 68, 9)}` },
   tax: { stroke: 'M12 24 H88 V78 H12 Z M22 48 H56 V66 H22 Z M70 34 H78 V42 H70 Z' },
   last: house,
+  sealed: envelope,
   caller: { stroke: 'M10 78 H90 M28 78 V20 H72 V78 M28 62 H72' },
   backing: { stroke: `${circle(50, 50, 36)} M50 14 V86 M14 50 H86` }, // the ring in its four quarters
 }

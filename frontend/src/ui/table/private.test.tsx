@@ -51,6 +51,7 @@ const WATCHED = [
   ...KINDS.map((kind) => card({ ...told, kind, title: kind === 'meeting' ? SECRET : 'A card' } as unknown as Partial<Card>)),
   card({ ...told, kind: 'caller', title: SECRET, cost: FIGURE } as unknown as Partial<Card>),
   ...(['tax', 'approach'] as const).map((kind) => card({ ...told, kind, from: 'ministry', title: SECRET, cost: FIGURE } as unknown as Partial<Card>)),
+  card({ kind: 'sealed', title: '' }),
   card({ ...told, kind: 'repair', vat: 'squeeze', title: SECRET, cost: FIGURE } as unknown as Partial<Card>),
 ]
 

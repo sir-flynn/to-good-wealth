@@ -82,6 +82,7 @@ const TOLD: Record<CardKind, Telling> = {
   }),
   tax: (card, name) => ({ words: `Somebody has an idea about tax for ${name}.`, came: card.tax?.outcome && choseWords(card.tax, name) }), // the rules have the table see them say yes
   caller: () => SEALED,
+  sealed: () => SEALED,
   hobby: trouble,
   favour: trouble,
   repair: trouble,

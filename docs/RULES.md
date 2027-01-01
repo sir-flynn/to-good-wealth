@@ -36,7 +36,7 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   first gives up all of the excess, an ordinary one half and a firm one none. An offer they can take is accepted. Below that, each percent short adds 5% (at most
   90%) to the chance that they sell to somebody else, which ends the deal. Otherwise they meet the player 40-80% of the way from the asking price to their
   lowest, or hold firm if they have no room. The player may then buy at the new price or leave it. A discount comes off the deposit first, down to half of it,
-  and only the rest comes off the mortgage. The monthly figure stays the same. Against the same play without it, haggling by the clue wins about 57% of games for a sharp player and 65% for a bot. Their lowest price is sent only once the deal is bought or lost (`floor`), or in the log after a haggle that ends in no sale.
+  and only the rest comes off the mortgage. The monthly figure stays the same. Against the same play without it, haggling by the clue wins about 57% of games for a sharp player and 65% for a bot. Their lowest price is sent only once the deal is bought or lost (`floor`), or in their own log after a haggle that ends in no sale.
   `haggled` is set by a player's first offer in a game. Until then the page makes offering look as good as buying.
 - **Market**: a buyer pays `mult`% of the asset's `worth` for a class of asset. Any holder may sell; they get offer - mortgage (never below 0).
 - **Company**: with no business of your own, a small one is offered. Otherwise a card for one of yours that could move up, the one nearest the stock market first, drawn for its stage:
@@ -172,7 +172,7 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
     real leaflet about receipts: `from`, two answers of which the second is free, and a `check` for £10. Only its words tell them apart. A check is right 88% of the time about the false one, and always about the leaflet. Once it is answered, `approach.reveal` says what it was, with the signs in its words, and the page says that a seal can be copied.
     Not answering puts it in the bin. The real leaflet may come at the market too, and the false letter in place of a bill (12% of the bills a letter could take the place of), so the space a player stands on does not say which it is.
   - **On paper**: a card with `from: "ministry"` is drawn as a letter with the seal. So are the letters that want nothing (`news`), behind *Open it*, and the private one about something hidden. `stamp` is the red one, paid or late. `figures` are the sums that the words mention.
-    Everybody but its reader learns only that one came, true or false: they are sent a card with its `from` and nothing else, one neutral line in the log, and no sums, no kind and no answer. What it did to a name is said to all.
+    Everybody but its reader learns only that one came, true or false: they are sent a card of the kind `sealed` with its `from` and nothing else, and one neutral line in the log as it comes, whatever it is. Nothing is told of what is done about it, no number in the log is missing, and what the legacy takes off it is not in `legacy.saved`. What it did to a name is said to all, in that same line.
     An adviser, a scheme and a friend at a barbecue never have the seal. What the friend says about VAT is `aside`, below the letter.
   - **Letters are kept** (`letterbox.go`): the last 40 for each player, one record for each letter, with the round it came in. An answer or finding out a false one changes its record. Nobody else is ever sent them. `Mine.letters` is a number that goes up when they change, and the message `letters` asks for them all,
     at any time, even during a pause. They are under Money, as *Letters from the Ministry*. A fresh start keeps them, and a rematch begins with none.
@@ -440,7 +440,7 @@ who pays `100 + (mult - 100) / 2`% of its worth, less any mortgage, and never ca
 - Every figure is the seller's word (`sayso`). One in three has a **snag**, and what the card says gives it away. Each can be said in two ways when it is sound and two when it is not, and often opens with the same words, so nobody can know it by its first line. It is what they mean that tells, and no single word: the seller speaks up as often in either.
 - A business bought this way has been trading for years, so it joins what you own as growing, not as a start-up: it cannot close, and may be floated.
 - `check` has it **surveyed**, for 2% of the asking price. A survey is right 88% of the time.
-- A snag shows as soon as the deal is bought (`snag`): it pays 35% of what was said and is worth 65%, until it is mended. Somebody who leaves a deal is told in the log what it was.
+- A snag shows as soon as the deal is bought (`snag`): it pays 35% of what was said and is worth 65%, until it is mended. Somebody who leaves a deal is told in the log what it was, and nobody else is. The others read that there is a snag, and not what it is.
 - Clients are not told that there is a snag until then.
 - Haggling over one, having it surveyed or leaving it says nothing about a player's style, as everybody looks twice at a big deal.
 - Bots read the words rightly two times in three, and pay for a survey where the words worry them. They buy what would pay for itself by their dream, or by the end of the game, unless it would put off a dream they could have by their next payday.
@@ -916,6 +916,14 @@ always shows. A verdict, an event in the papers that is coming or has just arriv
 - **Coming back**: `missed` holds the turns taken for them, the offers passed on for them by name, the tax sent for them, their cash before and after, and the three biggest reasons it changed (`reasons`, added up by what each was for). It stays until they next roll.
 - **Cash**: `cashMoves` holds the last eight changes to each player's cash, each with its reason. Only that player is sent them. `toward` marks an insurance claim or a forced loan
   that went straight to the cost after it, so the two can be shown as one change.
+
+## What everybody is told
+The server sends each player all of themselves, and of anybody else only what is listed in `public.go`. The log is the same for everybody but for these lines:
+- **For all**: what somebody buys, sells, builds, grows and wins, and for how much; where they go and where they live; their job and losing it; a baby, a wedding, a hobby; cases in court; a fresh start, with what had to be sold; and whatever moves their name.
+- **For their own player alone**: their credit score and what the bank charges them, loans and paying them off, a fixed rate, a remortgage, their pension, insurance and what it pays, and the tax on a sale. So is what came of a letter from the Ministry, a check or a survey, what a stranger turned out to be,
+  what a seller would have taken, and who it is that they are seeing, until they marry.
+- **Of somebody else's card** the others get what it is called, the one figure it is about and what was answered. What it says, what each answer would cost, a stranger's clues and what a seller says are for its player. A letter with the seal, a question about VAT and a visitor with a word about a title come to them as `sealed`.
+- **In court**, `lose` is what losing would cost before any cover. Whoever is sued is sent what it would cost them.
 
 ## Turn flow
 `roll` -> (inner opportunity: `choose`) -> `card` -> next player's `roll`. Every landing produces a card, including payday.
