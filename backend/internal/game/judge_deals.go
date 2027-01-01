@@ -117,7 +117,7 @@ func (p *Player) overTheLine(card *Card) bool {
 	return card.Trade != nil && !p.till.registered && !p.till.unpaid() && card.Trade.Total > content().taxFacts.VATLine.Value
 }
 
-// wouldFree reports whether a deal would have its buyer out of The Grind on their next turn, which its card says too.
+// wouldFree reports whether a deal would have its buyer out of The Grind on their next turn, which the parts on its card come to.
 func (p *Player) wouldFree(card *Card) bool {
 	return p.Ring == ringInner && !p.isFree() && p.Finances.Passive+card.pays() > p.Finances.Expenses
 }

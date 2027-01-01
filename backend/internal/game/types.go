@@ -913,6 +913,7 @@ type Card struct {
 	Worth    int    `json:"worth,omitempty"`
 	Mortgage int    `json:"mortgage,omitempty"`
 	Cashflow int    `json:"cashflow,omitempty"`
+	Month    *Month `json:"month,omitempty"` // what Cashflow is made of, for a property, a business or a stake in a hotel to buy
 	Low      int    `json:"low,omitempty"`
 	High     int    `json:"high,omitempty"`
 	Mult     int    `json:"mult,omitempty"`

@@ -8,6 +8,7 @@ func (g *Game) landVenture(p *Player, space *Space) {
 	switch space.OwnerID {
 	case "":
 		card.Body, card.Cost = content().moments["venture"].Body, space.Price
+		card.Month = roomsOf(space.Income)
 	case p.ID:
 		card.Body, card.Taken = content().moments["home"].Body, true
 		p.stamp(placeStamp(space.Place))

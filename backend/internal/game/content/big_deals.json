@@ -79,9 +79,9 @@
     {"title": "Peaceful student house", "body": "It is a pleasant walk to lectures, says the agent, who has packed you a lunch."},
     {"title": "Student house in the country", "body": "There is a bus to the university. The agent is nearly sure which day."}
   ]},
-  {"kind": "property", "class": "block of flats", "title": "Flats with a cladding letter", "body": "The letter runs to forty pages. The rent does not run to the repairs.", "price": 480000, "worth": 315000, "down": 48000, "cashflow": -1650, "others": [
-    {"title": "Flats behind scaffolding", "body": "It went up three years ago. The rent does not cover it, or whatever is behind it."},
-    {"title": "Flats with a fire report", "body": "The report has nine chapters of things to put right. The rent would pay for the first."}
+  {"kind": "property", "class": "block of flats", "title": "Flats with a cladding letter", "body": "The letter runs to forty pages. Thirty-eight of them are about repairs.", "price": 480000, "worth": 315000, "down": 48000, "cashflow": -1650, "others": [
+    {"title": "Flats behind scaffolding", "body": "It went up three years ago, and is hired by the day. Nobody will say what is behind it."},
+    {"title": "Flats with a fire report", "body": "The report has nine chapters of things to put right, and a builder's card between each of them."}
   ]},
   {"kind": "property", "class": "guest house", "title": "Historic guest house", "body": "Listed, leaning and full of character. The character is mostly damp.", "price": 390000, "worth": 250000, "down": 44500, "cashflow": -900, "others": [
     {"title": "Guest house of great age", "body": "The beams are from 1620, and so is the smell. Guests get two towels, and one is for the wall."},

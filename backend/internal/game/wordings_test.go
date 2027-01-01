@@ -53,7 +53,7 @@ var giveaways = map[string][]string{
 	"Beach hut, inland":            {"set out early", "crossed two borders", "It last came in 2009"},
 	"Exclusive vending territory":  {"The machines are extra", "things to buy", "Somebody else's machines"},
 	"House miles from campus":      {"By helicopter", "packed you a lunch", "nearly sure which day"},
-	"Flats with a cladding letter": {"does not run to the repairs", "The rent does not cover it", "The rent would pay for the first"},
+	"Flats with a cladding letter": {"about repairs", "hired by the day", "things to put right"},
 	"Historic guest house":         {"mostly damp", "one is for the wall", "mushrooms"},
 	"Clifftop cottage":             {"closer every winter", "longer last year", "The shed went in March"},
 	"Concept cafe":                 {"moving abroad quite quickly", "leaving the country", "off abroad on Sunday"},
@@ -64,7 +64,7 @@ var giveaways = map[string][]string{
 	"Riverside storage":            {"has been in twice", "every winter", "got out by themselves"},
 	"Cafe with a famous cake":      {"a place of her own, over the road", "has rented the shop next door", "it goes over the road"},
 	// sound, but it pays little for its price or is not in its best clothes
-	"Flat with potential":      {"It barely pays", "It barely pays", "It barely pays"},
+	"Flat with potential":      {"The rent is low", "The rent is low", "The rent is low"},
 	"Flat over a dance school": {"The rent is low", "The rent is low", "The rent is low"},
 	"Tired guest house":        {"The price has noticed", "The price allows for both", "The price has owned up"},
 	"Half-finished flats":      {"ran out of money", "ran out of money", "money ran out"},
