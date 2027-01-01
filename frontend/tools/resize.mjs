@@ -112,7 +112,7 @@ try {
   for (const [turn, level] of through.entries()) {
     const before = await wiped()
     // pressed in the page, since the window is too small here for the whole sheet
-    await page.evaluate(() => document.querySelector('button[aria-label=Settings]').click())
+    await page.evaluate(() => document.querySelector('button[aria-label^=Settings]').click())
     await page.locator('input[name=quality]').nth(1 + LEVELS.indexOf(level)).evaluate((choice) => choice.click())
     await page.keyboard.press('Escape')
     // some changes fall while the level is still being made ready, and others once it is there
