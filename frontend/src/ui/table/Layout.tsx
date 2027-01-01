@@ -141,6 +141,7 @@ function MoveHere({ move, dealt, bare, story, beside, onHeight }: Here) {
           aside={aside}
           foot={beside.dice || places.form === 'upright'}
           onHeight={onHeight}
+          brief={places.form !== 'laptop' && beside.asked}
           inside={<DreamReady state={state} me={me} />}
           below={beside.dice && <FlyButton state={state} me={me} act={act} busy={busy} closed={Boolean(caseToAnswer(state, me))} />}
         />

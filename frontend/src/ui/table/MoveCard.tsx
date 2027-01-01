@@ -20,10 +20,11 @@ interface Props {
   cash?: string
   inside?: ReactNode
   below?: ReactNode
+  brief?: boolean
 }
 
 /** What a move has to say, on a card of dusk until its own form is there. */
-export function MoveCard({ move, aside, foot, onHeight, cash, inside, below }: Props) {
+export function MoveCard({ move, aside, foot, onHeight, cash, inside, below, brief }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   const content = useRef<HTMLDivElement>(null)
   const { places: { at, form } } = usePlaces()
@@ -45,7 +46,7 @@ export function MoveCard({ move, aside, foot, onHeight, cash, inside, below }: P
     <div className={aside ? styles.aside : styles.dealt} style={room} data-foot={foot || undefined}>
       <div ref={ref} className={`${panel.panel} ${styles.card}`} data-on="dusk" data-card={aside ? 'small' : 'dealt'} data-tight={form !== 'laptop' || undefined} onFocus={notePlace}>
         {cash && <p className={styles.cash}><span>Cash</span> <b>{cash}</b></p>}
-        <MoveParts move={move} content={content} inside={inside} below={below} />
+        <MoveParts move={move} content={content} inside={inside} below={below} brief={brief} />
       </div>
     </div>
   )

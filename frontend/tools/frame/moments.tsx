@@ -63,6 +63,7 @@ export const moments: Drawn[] = [
   moment('longest deal', long(evening({ cash: 123_456_789 }, { phase: 'card', card: offer }))),
   moment('paused', goodLife({}, { pause: { byId: 'rafe', agreed: ['rafe', 'me'], on: true, until: Date.now() + 600_000 } })),
   moment('asked to pause', evening({}, { pause: { byId: 'rafe', agreed: ['rafe'], on: false, until: Date.now() + 60_000 } })),
+  moment('asked to pause with a card of others', long(theirs('card', { card: offer, pause: { byId: 'clem', agreed: ['clem'], on: false, until: Date.now() + 60_000 } }))),
   moment('last turns', goodLife({}, { closing: { left: 1, total: 2 } as GameState['closing'] })),
   moment('bay', goodLife(), { wide: true }),
   moment('bay with a card', evening({}, { phase: 'card', card: offer }), { wide: true }),

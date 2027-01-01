@@ -266,7 +266,7 @@ jobs:
       - run: npm run table -- --keys # every moment on the table at every size, measured
         if: matrix.browser == 'chromium'
       - run: npm run frame -- --keys # the same of the whole game as it lies on the table
-        if: ${{ !cancelled() && matrix.browser == 'chromium' && steps.installed.outcome == 'success' }}
+        if: matrix.browser == 'chromium'
       - run: xvfb-run -a npm run smoke
         if: ${{ !cancelled() && steps.installed.outcome == 'success' }}
       - run: xvfb-run -a npm run smoke:bots
@@ -278,7 +278,7 @@ jobs:
           failed=0
           for game in smoke smoke:bots smoke:phones; do xvfb-run -a npm run "$game" || failed=1; done
           exit $failed
-        if: ${{ !cancelled() && matrix.browser == 'chromium' && steps.installed.outcome == 'success' }}
+        if: matrix.browser == 'chromium'
         env:
           SMOKE_FRAME: table
           SMOKE_PICTURES: ${{ github.workspace }}/pictures/in-the-frame
