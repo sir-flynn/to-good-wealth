@@ -23,4 +23,4 @@ As in the first task: everything drawn before and after at Medium, arrivals at a
 The way home from a place may not pass through or close before what the place has built (seen at `claridge-s`): see whether the sum that leads the camera in can keep clear of it on the way out as well, for all places, with a test.
 
 ## Later
-(nothing yet)
+- `lake-cabin-2` 868c252a. Its `still.ts` mirrors the place by changing `userData.finish` and hanging on `onBeforeRender`: leave it so, but see that leaving the place and a lost graphics context let go of all that it holds.
