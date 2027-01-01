@@ -1,7 +1,7 @@
 import { Vector3 } from 'three'
 import { expect, it } from 'vitest'
 import { Sculptor } from '../../sculpt/Sculptor'
-import { bake, type Room } from './bake'
+import { atOnce, bake, type Room } from './bake'
 import { paper } from './finishes'
 import { Setting } from './setting'
 
@@ -14,7 +14,7 @@ function under(between: (r: Setting) => void): number {
   between(setting)
   const sheet = new Sculptor()
   sheet.quad(...([[-0.1, 0.1], [0.1, 0.1], [0.1, -0.1], [-0.1, -0.1]] as const).map(([x, z]) => sheet.vertex(new Vector3(x, 0, z), new Vector3(0, 1, 0), paper)) as [number, number, number, number])
-  return Math.max(...bake(sheet.build(), setting, ROOM, 'soft', () => 0).light.filter((_, i) => i % 4 === 0))
+  return Math.max(...atOnce(bake(sheet.build(), setting, ROOM, 'soft', () => 0)).light.filter((_, i) => i % 4 === 0))
 }
 
 it('puts what stands below a tray in its shade, and not what stands beside it', () => {

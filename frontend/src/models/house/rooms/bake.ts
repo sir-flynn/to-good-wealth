@@ -145,8 +145,19 @@ function sunThrough([x0, z0, x1, z1, y]: NonNullable<Room['skylight']>, ceiling:
   return clear ? falls * Math.min(1, within / 0.04) : 0
 }
 
-/** Works out the light of the lamps, the fire and the day at every point of what stands in a room. */
-export function bake(geometry: BufferGeometry, { shades, lamps }: Setting, room: Room, making: Making, polish: (y: number, up: number) => number): Baked {
+/** Goes through something that is made in pieces without a break. */
+export function atOnce<T>(pieces: Generator<void, T>): T {
+  for (;;) {
+    const { done, value } = pieces.next()
+    if (done) return value
+  }
+}
+
+/** Points whose light is worked out at a time, which takes a few hundredths of a second at most. */
+const AT_A_TIME = 400
+
+/** Works out the light of the lamps, the fire and the day at every point of what stands in a room, a few points at a time. */
+export function* bake(geometry: BufferGeometry, { shades, lamps }: Setting, room: Room, making: Making, polish: (y: number, up: number) => number): Generator<void, Baked> {
   const { bounds, glazed, zone, bounce, eaves = 0, skylight } = room
   const positions = geometry.getAttribute('position').array
   const normals = geometry.getAttribute('normal').array
@@ -163,6 +174,7 @@ export function bake(geometry: BufferGeometry, { shades, lamps }: Setting, room:
   const boxes = Float64Array.from(shades.flatMap((box) => box.map((edge, k) => edge + (k < 3 ? SHRUNK : -SHRUNK))))
 
   for (let i = 0; i < count; i++) {
+    if (i % AT_A_TIME === AT_A_TIME - 1) yield
     const at = i * 3
     n.set(normals[at], normals[at + 1], normals[at + 2])
     const [ox, oy, oz] = [positions[at] + n.x * LIFT, positions[at + 1] + n.y * LIFT, positions[at + 2] + n.z * LIFT]

@@ -1,5 +1,5 @@
 import { BufferAttribute, type BufferGeometry } from 'three'
-import { bake, type Room } from './bake'
+import { atOnce, bake, type Room } from './bake'
 import { groundFloor, kitchen, LOW, WELL } from './ground'
 import { outdoors } from './outdoors'
 import { ROOMS, type RoomName } from './names'
@@ -73,27 +73,34 @@ function join(parts: readonly BufferGeometry[]): BufferGeometry | null {
 /** Roughness, metalness, glow and pattern, as steps in a byte: see roomsMaterial.ts, which takes them apart again. */
 const PACKED = [255, 255, 50, 1]
 
-function lit(setting: Setting, room: Room, making: Making): BufferGeometry {
+function* lit(setting: Setting, room: Room, making: Making): Generator<void, BufferGeometry> {
   const geometry = setting.solid.build()
-  const { light, place, day } = bake(geometry, setting, room, making, polish)
+  const { light, place, day } = yield* bake(geometry, setting, room, making, polish)
   geometry.setAttribute('light', new BufferAttribute(light, 4))
   geometry.setAttribute('place', new BufferAttribute(place, 4))
   geometry.setAttribute('day', new BufferAttribute(day, 4))
   return geometry
 }
 
-/** Furnishes the house and works out its light. It takes a second or so, so it belongs in a worker. */
-export function buildRooms(making: Making, part: Part): RoomsGeometry {
-  const rooms = INSIDE.map(({ furnish, room }) => {
+/** Furnishes the house and works out its light. It takes a second or so, so it belongs in a worker, which may do something else between two pieces of it. */
+export function* roomsInPieces(making: Making, part: Part): Generator<void, RoomsGeometry> {
+  const rooms: { solid: BufferGeometry; glass: BufferGeometry }[] = []
+  for (const { furnish, room } of INSIDE) {
+    yield
     const setting = new Setting(making, part)
     furnish(setting)
-    return { solid: lit(setting, room, making), glass: setting.glass.build() }
-  })
+    rooms.push({ solid: yield* lit(setting, room, making), glass: setting.glass.build() })
+  }
+  yield
   const terrace = new Setting(making, part)
   outdoors(terrace)
+  const outside = yield* lit(terrace, OUTSIDE, making)
   return {
     inside: join(rooms.map(({ solid }) => solid)),
-    outside: join([lit(terrace, OUTSIDE, making)]),
+    outside: join([outside]),
     glass: join([...rooms.map(({ glass }) => glass), terrace.glass.build()]),
   }
 }
+
+/** The same, all at once. */
+export const buildRooms = (making: Making, part: Part): RoomsGeometry => atOnce(roomsInPieces(making, part))

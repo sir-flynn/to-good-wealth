@@ -4,7 +4,7 @@ import type { Detail } from '../../materials/solid'
 import type { PackedRooms } from '../../house/rooms/packedRooms'
 import type { Making, Part } from '../../house/rooms/setting'
 import { buildModel } from '../../sculpt/model'
-import { createBench } from './bench'
+import { createBench, type Work } from './bench'
 import { loadDream, type SculptureId } from './loadDream'
 import { buffersOf, pack, type PackedModel } from './packed'
 
@@ -17,7 +17,7 @@ export interface Delivery { id: number; made: PackedModel | PackedCauseways | Pa
 const deliver = (delivery: Delivery, transfer: ArrayBuffer[] = []) => self.postMessage(delivery, { transfer })
 
 /** Fetches what it takes to make something, and returns how to make it. Most of it comes with the first that is made, not with the board. */
-async function prepare(id: number, wanted: Wanted): Promise<() => void> {
+async function prepare(id: number, wanted: Wanted): Promise<Work> {
   if ('causeways' in wanted) {
     const [{ buildCauseways }, { packCauseways }] = await Promise.all([import('../../../scene/board/buildCauseways'), import('../../../scene/board/packedCauseways')])
     return () => {
@@ -26,9 +26,9 @@ async function prepare(id: number, wanted: Wanted): Promise<() => void> {
     }
   }
   if ('rooms' in wanted) {
-    const [{ buildRooms }, { packRooms }] = await Promise.all([import('../../house/rooms/build'), import('../../house/rooms/packedRooms')])
-    return () => {
-      const made = packRooms(buildRooms(wanted.rooms, wanted.part))
+    const [{ roomsInPieces }, { packRooms }] = await Promise.all([import('../../house/rooms/build'), import('../../house/rooms/packedRooms')])
+    return function* () {
+      const made = packRooms(yield* roomsInPieces(wanted.rooms, wanted.part))
       deliver({ id, made }, buffersOf(made.inside, made.outside, made.glass))
     }
   }

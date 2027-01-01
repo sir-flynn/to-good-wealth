@@ -5,7 +5,7 @@ const at = (after: number, work: () => void) => new Promise<() => void>((resolve
 
 function setUp() {
   const made: string[] = []
-  return { bench: createBench(), made, make: (what: string) => () => { made.push(what) } }
+  return { bench: createBench(0), made, make: (what: string) => () => { made.push(what) } }
 }
 
 it('makes one thing after another, whichever has arrived first', async () => {
@@ -35,4 +35,34 @@ it('goes on after a failure, and forgets what was dropped too late', async () =>
   bench.drop(3)
   expect(await bench.take(3, at(0, make('third')))).toBe(true)
   expect(made).toEqual(['third'])
+})
+
+/** Something in so many pieces, which notes each, and does something after one of them. */
+const pieces = (made: string[], what: string, count: number, after: Record<number, () => void> = {}) => function* () {
+  for (let i = 1; i <= count; i++) {
+    made.push(`${what} ${i}`)
+    after[i]?.()
+    yield
+  }
+  made.push(what)
+}
+
+it('lets what is wanted at once go between two pieces of something larger', async () => {
+  const { bench, made, make } = setUp()
+  let causeways: Promise<boolean> | null = null
+  const first = bench.take(1, Promise.resolve(pieces(made, 'rooms', 3, { 1: () => { causeways = bench.take(2, Promise.resolve(make('causeways'))) } })))
+  const second = bench.take(3, Promise.resolve(pieces(made, 'close', 1)))
+  expect(await Promise.all([first, second])).toEqual([true, true])
+  expect(await causeways).toBe(true)
+  expect(made).toEqual(['rooms 1', 'causeways', 'rooms 2', 'rooms 3', 'rooms', 'close 1', 'close'])
+})
+
+it('leaves off between two pieces once nobody wants the rest, and after a failure goes on to the next', async () => {
+  const { bench, made, make } = setUp()
+  const dropped = bench.take(1, Promise.resolve(pieces(made, 'rooms', 3, { 2: () => bench.drop(1) })))
+  const failed = bench.take(2, Promise.resolve(pieces(made, 'close', 3, { 1: () => { throw new Error('broken') } })))
+  expect(await dropped).toBe(false)
+  await expect(failed).rejects.toThrow('broken')
+  expect(await bench.take(1, at(0, make('again')))).toBe(true)
+  expect(made).toEqual(['rooms 1', 'rooms 2', 'close 1', 'again'])
 })
