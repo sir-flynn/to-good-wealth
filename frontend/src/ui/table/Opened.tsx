@@ -66,10 +66,13 @@ export function Opened({ title, look = 'paper', onClose, closes = 'Close', note,
             {note && form === 'side' && <div className={styles.note}>{note}</div>}
           </header>
           {(list.length > 1 || beside) && (
+            <>
+            <i className={styles.side} aria-hidden="true" />
             <div className={styles.tabs}>
               {list.length > 1 && <SheetTabs label={tabs!.label} list={list} chosen={chosen} group={group} upright={form === 'side' || side === 'right'} onChoose={tabs!.onChoose ?? setTurned} />}
               {beside}
             </div>
+            </>
           )}
           <div className={styles.paper} data-on={held ? 'dusk' : 'paper'}>
             {lost && <p role="alert" className={styles.lost}>{LOST}</p>}

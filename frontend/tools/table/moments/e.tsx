@@ -108,6 +108,7 @@ const worst = named(good())
 const first = evening({ relying: RELYING.slice(0, 1) })
 const suing = good({ ...SUITS })
 const honours = good({}, { race: race({ planted: 80, flag: 80, round: 20, worth: { ...race().worth, honourFrom: 60 } }) })
+const early = { ...now, log: now.log.slice(0, 2) }
 const ending = good({}, { closing: { left: 2, total: 2 } })
 
 /** People, the race, the plate and the post. */
@@ -136,5 +137,6 @@ export const moments: Drawn[] = [
   { name: 'e needed in the race', state: now, show: () => <Needed>{on(now, <RaceDialog {...props(now)} />)}</Needed> },
   { name: 'e needed among everybody', state: now, show: () => <Needed>{list(now)}</Needed> },
   { name: 'e needed at a place card', state: now, show: () => <Needed>{seat(now, 'clem')}</Needed> },
+  { name: 'e post at its start', state: early, show: () => post(early, 'log', []) },
   { name: 'e no letters', state: now, show: () => post(now, 'letters', []) },
 ]

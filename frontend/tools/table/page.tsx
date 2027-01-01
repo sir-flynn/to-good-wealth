@@ -6,6 +6,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { GameState } from '../../src/net/protocol'
 import { useGame } from '../../src/net/store'
+import { useRead } from '../../src/ui/logic/slips/read'
 import { useBoard } from '../../src/scene/store'
 import { tellStyles } from '../../src/settings/calm'
 import { useSettings } from '../../src/settings/store'
@@ -29,6 +30,7 @@ window.show = (name) => {
   if (!moment) throw new Error(`No moment is called ${name}`)
   useGame.setState({ state: moment.state, mine: moment.mine ?? null, myId: 'me', status: 'open', error: null, send: () => {} })
   useBoard.setState({ wide: false, looking: false }) // whatever the last one looked at
+  useRead.setState({ games: {} })
   useGuide.setState({ open: false, at: null, asked: false })
   root.render(<StrictMode key={shown++}>{moment.show()}</StrictMode>)
 }
