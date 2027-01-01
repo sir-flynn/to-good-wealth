@@ -311,11 +311,11 @@
 
 /* So low that the pages want the foot: without tabs the way out goes up beside the title. */
 @media (max-height: 640px) {
-  .opened[data-form='laptop'][data-tabs='top'] .cover:not(:has([role='tablist'])) {
+  .opened[data-form='laptop'][data-tabs='top']:not([data-look='paper'], [data-look='everybody'], [data-look='place']) .cover:not(:has([role='tablist'])) {
     grid-template: 'title tabs foot' minmax(54px, auto) 'paper paper paper' minmax(0, 1fr) / minmax(min-content, 1fr) auto auto;
   }
 
-  .opened[data-form='laptop'][data-tabs='top'] .cover:not(:has([role='tablist'])) .foot {
+  .opened[data-form='laptop'][data-tabs='top']:not([data-look='paper'], [data-look='everybody'], [data-look='place']) .cover:not(:has([role='tablist'])) .foot {
     --focus: var(--lamplight);
 
     padding: 3px 0 3px 8px;
@@ -323,7 +323,7 @@
     background: none;
   }
 
-  .opened[data-form='laptop'][data-tabs='top'] .cover:not(:has([role='tablist'])) .close {
+  .opened[data-form='laptop'][data-tabs='top']:not([data-look='paper'], [data-look='everybody'], [data-look='place']) .cover:not(:has([role='tablist'])) .close {
     min-height: 48px;
     border-color: var(--plaster);
     font-size: 16px;

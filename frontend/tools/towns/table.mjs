@@ -125,7 +125,7 @@ async function phone(browser, url) {
   problems.length = 0
   fails = false
   await button.filter({ hasText: NAMES.tryAgain }).tap()
-  await isAt(person, 'phone', 'Your town', { left: 0.1, right: 0.9, top: 0.35, bottom: 0.7 })
+  await isAt(person, 'phone', 'Your town', { left: 0.1, right: 0.9, top: 0.28, bottom: 0.44 }) // above the things, whose paper would count as green
   const move = page.getByRole('region', { name: NAMES.move })
   assert.equal(await move.count(), 0, 'The sheet lies over the town')
   await button.filter({ hasText: NAMES.backToBoard }).tap()

@@ -38,7 +38,10 @@ async function look(person, where) {
   await checkTouch(person, `${where} for ${person.name}`)
 }
 
-/** Shares may be bought while somebody else plays, by typing how many. */
+const dearest = ({ state }) => Math.max(...state.companies.map(({ price }) => price))
+const canBuyTwo = (person) => person.state.companies?.length > 0 && me(person).cash >= 2 * dearest(person)
+
+/** Shares may be bought while somebody else plays, by typing how many. What others do may take the cash for them meanwhile, and the button with it: then this is for later. */
 async function buyShares(person) {
   await tap(person, NAMES.shares)
   const box = sheetOf(person).getByRole('textbox').first()
@@ -47,9 +50,10 @@ async function buyShares(person) {
   await look(person, 'the stock market')
   const held = () => me(person).holdings.filter(({ kind }) => kind === 'shares').reduce((sum, { qty }) => sum + qty, 0)
   const before = held()
-  await sheetOf(person).getByRole('button', { name: NAMES.buyTwo }).first().tap()
-  await until(() => held() === before + 2, 'two shares')
+  const pressed = await sheetOf(person).getByRole('button', { name: NAMES.buyTwo }).first().tap({ timeout: PRESS_PATIENCE }).then(() => true, () => false)
+  const bought = await until(() => held() === before + 2 || (!canBuyTwo(person) && 'too late'), pressed ? 'two shares' : 'a button to buy two shares, with the money for them')
   await closeSheet(person)
+  return bought === true
 }
 
 /** Whoever is first out of The Grind has nobody to hire people from, and cannot afford the other way. The next one can. */
@@ -182,7 +186,7 @@ async function play(browser, server) {
     const once = async (what, act) => {
       if (done.has(what)) return
       done.add(what)
-      await act()
+      if (await act() === false) done.delete(what)
     }
     await pause(bea, ada)
     await lock(ada, line)
@@ -198,7 +202,7 @@ async function play(browser, server) {
           if (canGrow(person)) await once('something grown', () => grow(person))
           await once(`${person.name} rolls`, () => look(person, 'a roll'))
         }
-        if (out && state.turnId !== person.id && !isTheirMove(person) && state.companies?.length) await once('shares in the turn of somebody else', () => buyShares(person))
+        if (out && state.turnId !== person.id && !isTheirMove(person) && canBuyTwo(person)) await once('shares in the turn of somebody else', () => buyShares(person))
         const kind = state.card?.kind
         if (kind && isTheirMove(person) && person.state === state && await person.page.getByRole('region', { name: NAMES.yourMove }).getByRole('button').count()) {
           await once(`${person.name} ${kind}`, () => look(person, `the card ${kind}`))

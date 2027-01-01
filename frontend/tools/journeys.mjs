@@ -12,6 +12,7 @@ import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { chromium } from 'playwright'
 import { NAMES } from './names.mjs'
+import { openCorner } from './player.mjs'
 import { buildPage, sleep, startServer, until, workFolder } from './serve.mjs'
 import { lendLand } from './world/lend.mjs'
 
@@ -342,8 +343,7 @@ const PARTS = {
     await wantTheWorld(person)
     await somewhereToGo(person)
     person.wait()
-    await button(person, NAMES.settings).focus()
-    await page.keyboard.press('Enter')
+    await openCorner(person, NAMES.settings)
     await page.getByRole('radio', { name: NAMES.lowPicture }).check({ force: true })
     await page.keyboard.press('Escape')
     await sleep(1000)
@@ -451,7 +451,7 @@ const PARTS = {
     assert.equal(await button(refuser, NAMES.lookRound).count(), 0, 'There is a door to nowhere')
     const choices = refuser.page.getByRole('group', { name: NAMES.realWorld })
     const openSettings = async () => {
-      if (!(await choices.isVisible())) await button(refuser, NAMES.settings).click()
+      if (!(await choices.isVisible())) await openCorner(refuser, NAMES.settings)
       await choices.evaluate((group) => group.scrollIntoView({ block: 'center' }))
     }
     await openSettings()
@@ -500,7 +500,7 @@ async function without(browser, url) {
   person.show(person.state)
   await sleep(5000)
   assert.equal(await person.page.getByRole('button', { name: NAMES.lookRoundOrWhere }).count(), 0)
-  await button(person, NAMES.settings).click()
+  await openCorner(person, NAMES.settings)
   await person.page.getByRole('group', { name: NAMES.motion }).waitFor()
   assert.equal(await person.page.getByRole('group', { name: NAMES.realWorld }).count(), 0)
   assert.deepEqual([...person.maps, ...asked.filter((address) => /world|gleneagles|Credits/i.test(address))], [], 'Something of the world was asked for')
