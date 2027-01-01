@@ -214,7 +214,8 @@ export function bake(geometry: BufferGeometry, { shades, lamps }: Setting, room:
       }
       clear += hit >= NEAR ? 1 : hit / NEAR
       if (seen) day += ray.y > -0.05 ? 1 : 0.4
-      if (seen && !bounds) for (let c = 0; c < 3; c++) sky[at + c] += (ray.y > 0 ? SKY : GROUND)[c] * (ray.z > 0 ? 0.8 : 0.45) / rays
+      // on the terrace a roof or a wall in the way sends some of it back
+      if (!bounds) for (let c = 0; c < 3; c++) sky[at + c] += (seen ? (ray.y > 0 ? SKY : GROUND)[c] * (ray.z > 0 ? 0.8 : 0.45) : SOFFIT[c] * 1.3) / rays
     }
     open[i] = clear / rays
     light[i * 4 + 3] = Math.round(255 * Math.min(1, day / rays + 0.1 * open[i]))
