@@ -7,6 +7,7 @@ import { letterKey, readIn, readLetter, useRead } from '../logic/slips/read'
 const RETRY_MS = 3000
 const TOO_SOON = 2000 // the envelope and the post both ask, and one answer does for both
 let asked = { changes: -1, at: 0 }
+let answered = -1 // what had been added or changed when the last answer came
 
 function ask() {
   const { mine, send } = useGame.getState()
@@ -25,14 +26,14 @@ export function useLetters(wanted = true) {
   const changes = useGame(({ mine }) => mine?.letters ?? 0)
   const online = useGame(({ status }) => status === 'open')
   const letters = useGame((game) => game.letters)
-  const waiting = letters === null
   const asks = online && (wanted || changes > 0)
   useEffect(() => { if (asks) ask() }, [asks, changes])
-  useEffect(() => { // the first try may have been refused for coming too soon after others, or may have gone with a lost line
-    if (!asks || !waiting) return
-    const again = setInterval(ask, RETRY_MS)
+  useEffect(() => { if (letters) answered = asked.changes }, [letters])
+  useEffect(() => { // any try may have been refused for coming too soon after others, or may have gone with a lost line
+    if (!asks) return
+    const again = setInterval(() => { if (useGame.getState().letters === null || answered !== changes) ask() }, RETRY_MS)
     return () => clearInterval(again)
-  }, [asks, waiting])
+  }, [asks, changes])
   const moving = useOnItsWay((all) => all.moving)
   const held = useRef(letters)
   useEffect(() => { if (!moving) held.current = letters }, [moving, letters])

@@ -65,6 +65,7 @@ export function PrivacyPage() {
           choice. They name nobody and are never sent to us. “Games on this device” on the first page shows them, and can delete them.
         </li>
         <li>the codes and keys to your last few seats, so you can return to a game</li>
+        <li>which news, reports and letters you have read in your last six games, as short marks without their words</li>
         <li>any seat you are giving up, until the server has heard</li>
       </ul>
       <p>

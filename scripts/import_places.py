@@ -72,10 +72,10 @@ def places(root, excluded, private=()):
 
 
 def names_in(lines):
-    """The names on the private list, which may have a latitude and a longitude behind them, and lines that only allow a name.
+    """The names on the private list with the line that each is on, which may have a latitude and a longitude behind them, and lines that only allow a name.
 
     A position that cannot be read stops it, as the name would never be found with that behind it. Only the number of the line is told."""
-    names = set()
+    names = {}
     for n, line in enumerate(lines, 1):
         line = line.strip()
         if not line or re.match(r"allowed:", line, re.I):
@@ -85,7 +85,7 @@ def names_in(lines):
             sys.exit(f"Line {n} of the private list has a position that cannot be read. Write a name, a latitude and a longitude, with commas between")
         if not bare(name):
             sys.exit(f"Line {n} of the private list has no name")
-        names.add(bare(name))
+        names.setdefault(bare(name), n)
     return names
 
 
@@ -94,8 +94,13 @@ if __name__ == "__main__":
     parser.add_argument("map")
     parser.add_argument("--exclude", type=argparse.FileType(encoding="utf-8-sig"))  # Windows puts a mark before the first name
     args = parser.parse_args()
-    private = names_in(args.exclude) if args.exclude else set()
+    private = names_in(args.exclude) if args.exclude else {}
     if args.exclude and not private:
         sys.exit("The private list has no name in it, so nothing would be kept out")
-    json.dump(list(places(ET.parse(args.map).getroot(), EXCLUDED, private)), sys.stdout, ensure_ascii=False, indent=1)
+    root = ET.parse(args.map).getroot()
+    json.dump(list(places(root, EXCLUDED, private)), sys.stdout, ensure_ascii=False, indent=1)
     print()
+    on_map = [bare(mark.findtext("k:name", "", NS)) for mark in root.iter(f"{{{NS['k']}}}Placemark")]
+    idle = [str(n) for secret, n in private.items() if not any(secret in name for name in on_map)]
+    if idle:  # by name alone, so a place that the map calls something else is not found
+        print(f"Nothing on the map has the name on line {', '.join(idle)} of the private list. Is it spelt as it is there?", file=sys.stderr)

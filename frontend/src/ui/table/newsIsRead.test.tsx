@@ -231,3 +231,22 @@ it('bears with whatever the browser has kept', () => {
   expect(gamesIn('[1]')).toEqual({ 0: { reports: [], news: [], letters: [] } })
   expect(gamesIn('{"a":{"reports":[1,"b"],"letters":"no"},"c":null}')).toEqual({ a: { reports: ['b'], news: [], letters: [] }, c: { reports: [], news: [], letters: [] } })
 })
+
+it('asks again for a letter that came while the server would not answer, and no longer once it has', () => {
+  const asked = () => sent.mock.calls.filter(([message]) => message.type === 'letters').length
+  post([{ no: 1, title: 'One', body: 'x' } as Letter])
+  play(game(poor))
+  vi.advanceTimersByTime(10_000)
+  useGame.setState({ letters: { letters: [{ no: 1, title: 'One', body: 'x' } as Letter] } })
+  play(game(poor))
+  sent.mockClear()
+  useGame.setState({ mine: { letters: 2 } as Mine }) // and nothing comes back
+  play(game(poor))
+  vi.advanceTimersByTime(7000)
+  expect(asked()).toBeGreaterThan(1)
+  useGame.setState({ letters: { letters: [{ no: 2, title: 'Two', body: 'y' } as Letter] } })
+  play(game(poor))
+  sent.mockClear()
+  vi.advanceTimersByTime(10_000)
+  expect(asked()).toBe(0)
+})
