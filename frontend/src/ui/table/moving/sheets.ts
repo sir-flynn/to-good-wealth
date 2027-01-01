@@ -1,5 +1,5 @@
 import { TIMES } from '../times'
-import { copyOf, endAll, fadeIn, isCalm, play, pressed, send, towards } from './play'
+import { copyOf, endAll, fadeIn, isCalm, play, pressed, putAll, send, towards } from './play'
 
 const JUST_NOW = 1500 // a sheet may have to be fetched
 const LEAST = 0.08
@@ -28,12 +28,13 @@ export function opens(sheet: HTMLElement): () => void {
     if (document.hidden) return
     endAll()
     const { box, put } = copyOf(sheet)
+    const back = from?.on.isConnected ? from.on.getBoundingClientRect() : from?.box
     const copy = put(document.body)
+    putAll()
     const calm = isCalm() || (!dealt && !from)
     if (calm) return send(copy, [{ opacity: 1 }, { opacity: 0 }], TIMES.fade)
     if (dealt) return send(copy, [{ transform: 'none' }, { transform: `translateX(${innerWidth - box.left + 30}px)` }], TIMES.gone)
-    const back = from!.on.isConnected ? from!.on.getBoundingClientRect() : from!.box
-    send(copy, [{ transform: 'none', opacity: 1 }, { opacity: 1, offset: 0.7 }, { transform: small(back, box), opacity: 0 }], TIMES.closes)
+    send(copy, [{ transform: 'none', opacity: 1 }, { opacity: 1, offset: 0.7 }, { transform: small(back!, box), opacity: 0 }], TIMES.closes)
   }
 }
 

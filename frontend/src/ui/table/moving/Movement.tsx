@@ -2,7 +2,7 @@ import { Component, createRef } from 'react'
 import { KEY } from '../faces/keyShape'
 import { motion } from '../motion'
 import { AFTER_ANOTHER, TIMES } from '../times'
-import { copyOf, endAll, type Frame, isCalm, listen, play, send, stillGiven, towards } from './play'
+import { copyOf, endAll, type Frame, isCalm, listen, play, putAll, putLast, send, stillGiven, towards } from './play'
 import { deal, opens, turns } from './sheets'
 
 export interface Shown {
@@ -38,10 +38,12 @@ const isLow = ({ dataset: { lies } }: HTMLElement) => lies === 'low' || lies ===
 
 const faceOf = (place: HTMLElement) => place.querySelector('[data-face]')!.getBoundingClientRect()
 
-const aKey = (box: DOMRect) => {
+/** Something made for the occasion, to be put over the table. */
+function made(box: { left: number; top: number; width: number; height: number }, style: Partial<CSSStyleDeclaration> = {}) {
   const copy = document.createElement('div')
-  copy.innerHTML = `<svg viewBox="0 0 60 112" width="60" height="112">${KEY}</svg>`
-  Object.assign(copy.style, { position: 'fixed', left: `${box.left + box.width / 2 - 30}px`, top: `${box.top + box.height / 2 - 56}px`, width: '60px', height: '112px', pointerEvents: 'none' })
+  copy.dataset.copy = ''
+  copy.ariaHidden = 'true'
+  Object.assign(copy.style, { position: 'fixed', left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px`, pointerEvents: 'none', ...style })
   return copy
 }
 
@@ -49,6 +51,15 @@ const aKey = (box: DOMRect) => {
 function putBack({ copy, box }: Copy, place: DOMRect) {
   Object.assign(copy.style, { position: 'absolute', left: `${box.left - place.left}px`, top: 'auto', bottom: `${place.bottom - box.bottom}px` })
   return copy
+}
+
+/** A figure says what it did until the slip that explains it has come. */
+function holdBack(figure: HTMLElement, was: string, delay: number) {
+  const words = figure.firstChild
+  const now = words?.nodeValue
+  if (!words || now === was) return
+  words.nodeValue = was
+  play(figure, [{ opacity: 1 }, { opacity: 1 }], TIMES.slip, { delay, after: () => { if (words.nodeValue === was) words.nodeValue = now! } }) // it may have changed again
 }
 
 /**
@@ -74,7 +85,7 @@ export class Movement extends Component<Shown> {
     if (this.before || document.hidden || names.every((name) => name === 'into' || name === 'asKey' || this.props[name] === shown[name])) return null
     endAll() // what the last change began is over, so that nothing piles up
     this.before = { shown, was: this.look(shown) }
-    queueMicrotask(() => this.move()) // a card on a phone is measured first, and its table laid again for it
+    queueMicrotask(() => { this.move(); putAll() }) // a card on a phone is measured first, and its table laid again for it
     return null
   }
 
@@ -86,10 +97,10 @@ export class Movement extends Component<Shown> {
   private card() { return this.table.querySelector<HTMLElement>('#current-move [data-card]') }
 
   private look(shown: Shown): Before {
-    const { card, turnId, roll } = this.props
+    const { card, turnId, roll, ring, won, lies } = this.props
     const things = new Map<string, Was>()
     const calm = isCalm()
-    if (!calm) for (const place of this.table.querySelectorAll<HTMLElement>('[data-thing]')) {
+    if (!calm && (shown.lies !== lies || shown.ring !== ring || shown.won !== won)) for (const place of this.table.querySelectorAll<HTMLElement>('[data-thing]')) {
       const slip = place.querySelector<HTMLElement>(SLIP)
       const figure = place.querySelector<HTMLElement>('[data-figure]')
       const box = faceOf(place)
@@ -127,6 +138,7 @@ export class Movement extends Component<Shown> {
     const key = next && this.table.querySelector<SVGElement>('[data-wanted] [data-face] svg')
     if (key) play(key, [{ transform: 'none' }, { transform: 'translateY(-8px)' }], TIMES.slide, { delay: at + TIMES.dealt })
     if (next) this.paid(next, at + TIMES.dealt)
+    if (!was.things.size) return
     const out = shown.ring === 'inner' && now.ring === 'outer'
     const welcome = this.table.querySelector('[data-lying]') // which has come by itself
     const settled = out ? this.leaves(was, next || welcome ? at + TIMES.dealt : 0) : this.slides(was, at)
@@ -146,8 +158,11 @@ export class Movement extends Component<Shown> {
     if (!thing) return send(copy, [{ transform: 'none' }, { transform: this.props.away ? `translateY(${innerHeight - box.top + 20}px)` : `translateX(${innerWidth - box.left + 30}px)` }], TIMES.gone, delay)
     send(copy, [gone, { opacity: 1, offset: 0.75 }, { transform: towards(box, thing, 0.14), opacity: 0 }], TIMES.gone, delay)
     if (!asKey) return
-    const turned = this.table.appendChild(aKey(box))
-    send(turned, [{ transform: 'scale(1.6)', opacity: 0 }, { opacity: 1, offset: 0.4 }, { opacity: 1, offset: 0.85 }, { transform: towards(turned.getBoundingClientRect(), thing, 0.7), opacity: 0 }], TIMES.gone, delay)
+    const at = { left: box.left + box.width / 2 - 30, top: box.top + box.height / 2 - 56, width: 60, height: 112 }
+    const turned = made(at)
+    turned.innerHTML = `<svg viewBox="0 0 60 112">${KEY}</svg>`
+    putLast(turned, this.table)
+    send(turned, [{ transform: 'scale(1.6)', opacity: 0 }, { opacity: 1, offset: 0.4 }, { opacity: 1, offset: 0.85 }, { transform: towards(at, thing, 0.7), opacity: 0 }], TIMES.gone, delay)
   }
 
   /** Things that are not needed slide down and come up again, and the others go to where they lie now. Returns when they have. */
@@ -185,7 +200,7 @@ export class Movement extends Component<Shown> {
     for (const place of this.table.querySelectorAll<HTMLElement>('[data-thing]')) {
       const old = was.things.get(place.dataset.thing!)
       const box = faceOf(place)
-      if (place.dataset.thing === 'dream') place.style.zIndex = '1' // over what makes way for it
+      if (old && place.dataset.thing === 'dream') place.style.zIndex = '1' // over what makes way for it
       if (old) play(place, [{ transform: `translate(${old.box.left - box.left}px, ${old.box.top - box.top}px)` }, { transform: 'none' }], TIMES.toFront, { delay: laid, after: () => { place.style.zIndex = '' } })
       else this.rises(place, TIMES.laid, laid + TIMES.toFront + 20)
     }
@@ -207,18 +222,13 @@ export class Movement extends Component<Shown> {
       const button = place.firstElementChild as HTMLElement
       if (old.slip && !slip) {
         const sinks = putBack(old.slip, old.box)
-        button.prepend(sinks) // behind the face
+        putLast(sinks, button)
+        sinks.style.zIndex = '-1' // behind the face
         send(sinks, [{ transform: 'none' }, { transform: `translateY(${old.slip.box.height}px)` }], TIMES.filed, delay)
       }
       if (!slip) continue
       const figure = place.querySelector<HTMLElement>('[data-figure]')
-      if (figure && old.figure && figure.textContent !== old.figure) {
-        const stays = putBack(copyOf(figure), faceOf(place))
-        stays.textContent = old.figure
-        figure.closest('[data-face]')!.append(stays)
-        send(stays, [{ opacity: 1 }, { opacity: 1 }], TIMES.slip, next)
-        play(figure, [{ opacity: 0 }, { opacity: 0 }], TIMES.slip, { delay: next })
-      }
+      if (figure && old.figure) holdBack(figure, old.figure, next)
       rise(slip, slip.getBoundingClientRect().height)
     }
     for (const seat of this.table.querySelectorAll<HTMLElement>('[data-seat]')) {
@@ -247,12 +257,12 @@ export class Movement extends Component<Shown> {
     const book = this.table.querySelector('[data-thing="book"]')?.getBoundingClientRect()
     if (!book) return
     ;[...card.querySelectorAll<HTMLElement>('[data-pays] dd')].slice(0, 4).forEach((sum, i) => {
-      const from = sum.getBoundingClientRect()
-      const strip = this.table.appendChild(document.createElement('div'))
+      const { right, top } = sum.getBoundingClientRect()
+      const from = { left: right - 96, top, width: 96, height: 28 }
+      const strip = made(from, { padding: '4px 8px', background: 'var(--slip)', color: 'var(--ink)', font: '600 14px/20px var(--albert)', textAlign: 'right' })
       strip.textContent = sum.textContent
-      strip.ariaHidden = 'true'
-      Object.assign(strip.style, { position: 'fixed', left: `${from.right - 96}px`, top: `${from.top}px`, width: '96px', height: '28px', padding: '4px 8px', background: 'var(--slip)', color: 'var(--ink)', font: '600 14px/20px var(--albert)', textAlign: 'right', pointerEvents: 'none' })
-      send(strip, [{ transform: 'none', opacity: 0 }, { opacity: 1, offset: 0.05 }, { opacity: 1, offset: 0.9 }, { transform: towards(strip.getBoundingClientRect(), book, 0.8), opacity: 0 }], TIMES.strip, delay + i * TIMES.nextStrip)
+      putLast(strip, this.table)
+      send(strip, [{ transform: 'none', opacity: 0 }, { opacity: 1, offset: 0.05 }, { opacity: 1, offset: 0.9 }, { transform: towards(from, book, 0.8), opacity: 0 }], TIMES.strip, delay + i * TIMES.nextStrip)
     })
   }
 

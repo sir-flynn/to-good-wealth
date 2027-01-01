@@ -36,8 +36,17 @@ export function endAll(held?: Node) {
 
 export const fadeIn = (element: HTMLElement, ms: number = TIMES.fade) => play(element, [{ opacity: 0 }, { opacity: 1 }], ms)
 
+const toPut: (() => void)[] = []
+
+/** Puts everything there at once, after all has been measured, or the page would be laid out again for each. */
+export function putAll() {
+  for (const put of toPut.splice(0)) put()
+}
+
+export const putLast = (copy: Element, into: Element) => { toPut.push(() => into.append(copy)) }
+
 /** A picture of something that is about to go, to be moved in its place. Nobody can press it, find it or hear it. */
-export function copyOf(element: HTMLElement | SVGElement): { copy: HTMLElement; box: DOMRect; /** Puts it there, where it stood. */ put: (into: Element) => HTMLElement } {
+export function copyOf(element: HTMLElement | SVGElement): { copy: HTMLElement; box: DOMRect; /** Has it put there, where it stood, by `putAll`. */ put: (into: Element) => HTMLElement } {
   const box = element.getBoundingClientRect()
   const scrolled = [...element.querySelectorAll('*')].map(({ scrollTop }) => scrollTop)
   const drawn = element.cloneNode(true) as HTMLElement
@@ -54,9 +63,11 @@ export function copyOf(element: HTMLElement | SVGElement): { copy: HTMLElement; 
   return {
     copy, box,
     put(into) {
-      into.append(copy)
-      const parts = copy.querySelectorAll('*')
-      scrolled.forEach((top, i) => { if (top && parts[i]) parts[i].scrollTop = top })
+      putLast(copy, into)
+      if (scrolled.some(Boolean)) toPut.push(() => {
+        const parts = copy.querySelectorAll('*')
+        scrolled.forEach((top, i) => { if (top && parts[i]) parts[i].scrollTop = top })
+      })
       return copy
     },
   }
