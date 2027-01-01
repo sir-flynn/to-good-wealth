@@ -24,6 +24,7 @@ export const Choice = ({ name, chosen, onChoose, icon, price, words, children, l
     >
       {icon}
       <span className={styles.named}><span className={`${styles.name} ${name.length > LONG ? styles.long : ''}`}>{name}</span>{words && <span className={styles.words}>{words}{children}</span>}</span>
+      {tab && children}
       {price !== undefined && <span className={styles.sum}>{money(price)}</span>}
     </button>
   </li>

@@ -242,16 +242,6 @@
   line-height: 42px;
 }
 
-:global([data-form='upright']) .beside .fresh,
-:global([data-form='side']) .beside .fresh {
-  display: block;
-}
-
-:global([data-form='upright']) .beside .fresh i,
-:global([data-form='side']) .beside .fresh i {
-  margin-left: 0;
-}
-
 :global([data-form='upright']) .told {
   padding: 10px 16px 0;
 }

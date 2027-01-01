@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import type { Closing, Ending } from '../../net/protocol'
 import { announcement } from './announcement'
-import { endingNews, figures, hindsight, isFullStake, marketShut, mostShares, otherShares, priceMove, reportsKey, stakeLine, tradeNews } from './investing'
+import { endingNews, figures, hindsight, isFullStake, marketShut, mostShares, otherShares, priceMove, reportsOf, stakeLine, tradeNews } from './investing'
 import { holding, player, state } from './testState'
 
 const ending = (patch: Partial<Ending>): Ending => ({
@@ -108,10 +108,10 @@ it('says why the market is shut', () => {
 it('knows a new report from one that has been read', () => {
   const report = { title: '', body: '', price: 1, sales: 0, runway: 9, bosses: 0 as const }
   const company = { id: 'c', name: '', about: '', price: 1, reports: [report] }
-  const key = reportsKey({ code: 'A', companies: [company] })
-  expect(reportsKey({ code: 'A', companies: [{ ...company, price: 9 }] })).toBe(key)
-  expect(reportsKey({ code: 'A', companies: [{ ...company, reports: [report, report] }] })).not.toBe(key)
-  expect(reportsKey({ code: 'A', companies: [{ ...company, id: 'd' }] })).not.toBe(key)
+  const key = reportsOf({ companies: [company] })
+  expect(reportsOf({ companies: [{ ...company, price: 9 }] })).toEqual(key)
+  expect(reportsOf({ companies: [{ ...company, reports: [report, report] }] })).not.toEqual(key)
+  expect(reportsOf({ companies: [{ ...company, id: 'd' }] })).not.toEqual(key)
 })
 
 it('opens the market before your own roll and all through the turns of others, in either ring', () => {

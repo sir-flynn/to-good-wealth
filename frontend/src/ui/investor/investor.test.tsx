@@ -41,12 +41,12 @@ const ended: Ending = { id: 'ending-1', name: 'B', kind: 'bust', title: 'Gone', 
 it('opens at news of what is theirs, then at any news, then at what is theirs', () => {
   const table = state([me], { companies: [listing('a', [9]), listing('b', [9, 8]), listing('c', [9])] })
   const mine = player({ holdings: [holding({ kind: 'shares', class: 'c' })] })
-  expect(firstPage(table, mine, '')?.id).toBe('c')
-  expect(firstPage(table, mine, 'ABCD,a:1,b:1,c:1')?.id).toBe('b')
-  expect(firstPage(table, mine, 'ABCD,a:1,b:2,c:1')?.id).toBe('c')
-  expect(firstPage(table, player(), 'ABCD,a:1,b:2,c:1')?.id).toBe('a')
-  expect(firstPage(state([me]), me, '')).toBeNull()
-  expect(isNew('ABCD,a:1', listing('a', [9]))).toBe(false)
+  expect(firstPage(table, mine, [])?.id).toBe('c')
+  expect(firstPage(table, mine, ['a:1', 'b:1', 'c:1'])?.id).toBe('b')
+  expect(firstPage(table, mine, ['a:1', 'b:2', 'c:1'])?.id).toBe('c')
+  expect(firstPage(table, player(), ['a:1', 'b:2', 'c:1'])?.id).toBe('a')
+  expect(firstPage(state([me]), me, [])).toBeNull()
+  expect(isNew(['a:1'], listing('a', [9]))).toBe(false)
 })
 
 it('shows how a company ended to somebody who was reading it, and never the next one under their hand', () => {

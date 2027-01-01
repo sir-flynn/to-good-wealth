@@ -1,7 +1,7 @@
 import type { GameState, Mine, Player } from '../../../net/protocol'
 import type { ThingName } from '../things'
 import { flagSlips } from './flag'
-import { piecesOf } from './homes'
+import { type Piece, piecesOf } from './homes'
 import { seatsSlips } from './seats'
 
 /** What comes first where one thing has more to say than fits. Advice, which can wait for another turn, is last of all. */
@@ -37,10 +37,10 @@ export interface AllSlips extends Record<SlipPlace, Slip[]> { seats: SeatSlip[] 
 /** Those that matter most first, and otherwise in the order they were told. */
 export const inOrder = <Kind extends Slip>(slips: Kind[]): Kind[] => [...slips].sort((a, b) => ORDER.indexOf(a.rank) - ORDER.indexOf(b.rank))
 
-/** All that is new, by the thing it belongs to. */
-export function slipsFor(state: GameState, me: Player, mine: Mine | null): AllSlips {
+/** All that is new, by the thing it belongs to. `pieces` is without what has been read, for whoever knows that. */
+export function slipsFor(state: GameState, me: Player, mine: Mine | null, pieces: Piece[] = piecesOf(state, me, mine)): AllSlips {
   const all: AllSlips = { dream: [], book: [], keys: [], passport: [], shares: [], plate: [], post: [], flag: flagSlips(state), seats: seatsSlips(state) }
-  for (const piece of inOrder(piecesOf(state, me, mine))) all[piece.on].push(piece)
+  for (const piece of inOrder(pieces)) all[piece.on].push(piece)
   return all
 }
 

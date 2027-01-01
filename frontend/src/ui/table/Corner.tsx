@@ -7,6 +7,7 @@ import { SettingsDialog } from '../../settings/SettingsDialog'
 import { Button } from '../common/Button'
 import { Icon } from '../common/Icon'
 import { IconButton } from '../common/IconButton'
+import { useUnreadLetters } from '../letter/useLetters'
 import { standingNow } from '../logic/closing'
 import { scoreOf } from '../logic/standings'
 import { headline } from '../logic/verdict'
@@ -14,7 +15,6 @@ import { plural } from '../logic/words'
 import type { OpenPanel, PanelName } from '../panels'
 import { lastWords, secondLine } from '../race/raceWords'
 import styles from './Corner.module.css'
-import { Mark } from './Slip'
 import { fromTop, usePlaces } from './usePlaces'
 
 const THUMB = 44
@@ -59,15 +59,19 @@ export interface CornerProps {
   open?: OpenPanel
   /** For whoever keeps the sheet of it, as it has to outlast what this stands on. */
   onSheet?: (sheet: Sheet) => void
-  /** Letters that nobody has opened yet, by the whole words of their slips. */
-  letters?: string[]
+  /** What the Ministry or somebody grander wants answered, by the whole words of its slip. */
+  asks?: string[]
+  /** A piece is on its way, and nothing may say where to. */
+  moving?: boolean
 }
 
 /** What is not of the game itself: the post, help, sound and settings, or one button for all of them where there is less room. */
-export function Corner({ open, onSheet, letters = [] }: CornerProps) {
+export function Corner({ open, onSheet, asks = [], moving }: CornerProps) {
   const { places: { at }, width } = usePlaces()
-  const { sheet, show } = useCornerSheet(open, undefined, letters.length > 0)
-  const news = letters.map((words) => `New: ${words}`).join('. ')
+  const unread = useUnreadLetters(moving)
+  const count = open ? unread + asks.length : 0
+  const { sheet, show } = useCornerSheet(open, undefined, count)
+  const news = [unread > 0 && `${plural(unread, 'letter')} unread`, ...asks.map((words) => `New: ${words}`)].filter(Boolean).join('. ')
   if (!at.tools) return null
   const wide = at.tools[2] - at.tools[0] > 2 * THUMB
   const setShown = onSheet ?? show
@@ -76,20 +80,30 @@ export function Corner({ open, onSheet, letters = [] }: CornerProps) {
       <div className={styles.tools} style={{ top: at.tools[1], right: width - at.tools[2] }} data-place="tools">
         {wide ? (
           <>
-            {open && <IconButton icon="kind:approach" label={POST} news={news} onClick={() => open('letters')}>{news && <Mark />}</IconButton>}
+            {open && (count > 0 ? <FullEnvelope count={count} news={news} onClick={() => open('letters')} /> : <IconButton icon="kind:approach" label={POST} onClick={() => open('letters')} />)}
             {open && <IconButton icon="help" label="How to play" onClick={() => open('help')} />}
             <MuteButton />
             <SettingsButton onOpen={() => setShown('settings')} />
           </>
-        ) : <button type="button" className={styles.all} aria-label={`Settings, sound and help${news && `. ${news}`}`} aria-haspopup="dialog" onClick={() => setShown('all')}><SettingsIcon />{news && <Mark />}</button>}
+        ) : <button type="button" className={styles.all} aria-label={`Settings, sound and help${count > 0 ? `. ${news}` : ''}`} aria-haspopup="dialog" onClick={() => setShown('all')}><SettingsIcon /><Count of={count} /></button>}
       </div>
       {sheet}
     </>
   )
 }
 
+const Count = ({ of }: { of: number }) => of > 0 && <b className={styles.count} aria-hidden="true">{of}</b>
+
+/** The envelope with something in it that nobody has read: of paper, and not only its outline, with how many there are. */
+const FullEnvelope = ({ count, news, onClick }: { count: number; news: string; onClick: () => void }) => (
+  <button type="button" aria-label={`${POST}. ${news}`} title={POST} onClick={() => { audio.play('ui-click'); onClick() }}>
+    <svg className={styles.envelope} viewBox="0 0 32 22" aria-hidden="true"><path d="M0 0H32V22H0Z" /><path d="M1 1.5 16 13 31 1.5" /></svg>
+    <Count of={count} />
+  </button>
+)
+
 /** What the corner opens, and how to open it. */
-export function useCornerSheet(open?: OpenPanel, onClosed?: () => void, letters = false) {
+export function useCornerSheet(open?: OpenPanel, onClosed?: () => void, count = 0) {
   const [shown, show] = useState<Sheet | null>(null)
   const go = (panel: PanelName) => () => {
     show(null)
@@ -99,6 +113,6 @@ export function useCornerSheet(open?: OpenPanel, onClosed?: () => void, letters 
     show(null)
     onClosed?.()
   }
-  const sheet = shown && <SettingsDialog inGame ways={shown === 'all' && open && <><Button onClick={go('letters')}>{POST}{letters && <span className={styles.new}>New</span>}</Button><Button onClick={go('help')}>How to play</Button></>} onClose={close} />
+  const sheet = shown && <SettingsDialog inGame ways={shown === 'all' && open && <><Button onClick={go('letters')}>{POST}{count > 0 && <span className={styles.new}>{count} new</span>}</Button><Button onClick={go('help')}>How to play</Button></>} onClose={close} />
   return { sheet, show }
 }

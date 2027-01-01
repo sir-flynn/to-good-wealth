@@ -175,7 +175,7 @@ export const HOMES: Record<HomeName, Home> = {
 
   car: { on: 'book', rank: 'due', inside: true, say: ({ me: { car } }) => say(car?.ticking && 'The engine is ticking.', 'The engine is ticking', 'Car is ticking') },
   hobbyCosts: { on: 'book', rank: 'advice', quiet: true, say: ({ me }) => say(hobbyLine(me), me.hobby?.name ?? '', 'Your hobby') },
-  taxToCome: { on: 'book', rank: 'due', quiet: true, say: ({ me: { ministry } }) => {
+  taxToCome: { on: 'book', rank: 'due', quiet: true, inside: true, say: ({ me: { ministry } }) => {
     if (!ministry || !hasTax(ministry) || ministry.late) return null
     const told = say(`Tax to come: ${money(ministry.toCome)}, ${whenDue(ministry)}.${ministry.pot > 0 ? ` You have set ${money(ministry.pot)} aside.` : ''}`, 'Tax due next payday', 'Tax due')
     return told && { ...told, quiet: ministry.dueIn > 1 }

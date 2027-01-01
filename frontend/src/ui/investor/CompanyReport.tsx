@@ -13,16 +13,15 @@ import { lendersOpen } from '../logic/loans'
 import { usePlaces } from '../table/usePlaces'
 import type { ActionSender } from '../turn/useAction'
 import { paidEach } from './pages'
-import { NewMark } from './NewMark'
 import styles from './Page.module.css'
 import { PriceChart } from './PriceChart'
 import { Trade } from './Trade'
 import { useSaid } from './useSaid'
 
-interface Props extends ActionSender { company: Listing; state: GameState; me: Player; open: boolean; fresh?: boolean; /** What stands after it all where there is no page beside this one. */ more?: ReactNode }
+interface Props extends ActionSender { company: Listing; state: GameState; me: Player; open: boolean; /** What stands after it all where there is no page beside this one. */ more?: ReactNode }
 
 /** One company: its price at each report, the latest with the figures behind it, and buying or selling, which stays in view. */
-export function CompanyReport({ company, state, me, open, act, busy, fresh, more }: Props) {
+export function CompanyReport({ company, state, me, open, act, busy, more }: Props) {
   const report = latest(company)
   const listed = usePlaces().places.form === 'laptop' // at the left, with how the price has moved
   const stake = stakeIn(me, company.id)
@@ -33,7 +32,7 @@ export function CompanyReport({ company, state, me, open, act, busy, fresh, more
         <header className={styles.header}>
           <h2>{company.name}</h2>
           <p className={styles.price}>{money(company.price)}</p>
-          <p className={listed ? text.hidden : styles.beside}>a share{priceMove(company)}.{fresh && !listed && <NewMark />}</p>
+          <p className={listed ? text.hidden : styles.beside}>a share{priceMove(company)}.</p>
         </header>
         <PriceChart prices={company.reports.map(({ price }) => price)} paid={stake && paidEach(stake)} />
         <div>
