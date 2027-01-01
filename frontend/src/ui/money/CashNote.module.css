@@ -20,6 +20,6 @@
 }
 
 .note b {
-  color: var(--plaster);
+  color: var(--words);
   font-weight: 600;
 }

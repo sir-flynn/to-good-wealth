@@ -22,7 +22,7 @@
 }
 
 .fee {
-  color: var(--lamplight);
+  color: var(--note);
 }
 
 .after {
@@ -40,7 +40,7 @@
 }
 
 .cost strong {
-  color: var(--plaster);
+  color: var(--words);
 }
 
 /* A phone held sideways has to show both amounts and what they cost at once. */

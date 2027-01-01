@@ -1,5 +1,4 @@
 import type { GameState, Player } from '../../net/protocol'
-import { Column, Columns } from '../common/Column'
 import text from '../common/text.module.css'
 import { DEAR_LENDER } from '../logic/borrowing'
 import { dearLoans } from '../logic/dearHindsight'
@@ -10,9 +9,9 @@ import { FixedDeal } from '../rates/FixedDeal'
 import { Remortgaging } from '../remortgage/Remortgaging'
 import type { ActionSender } from '../turn/useAction'
 import { BorrowForm } from './BorrowForm'
-import styles from './Borrowing.module.css'
 import { CreditScore } from './CreditScore'
 import { DearLoans } from './DearLoans'
+import { Part, Spread } from './Page'
 import { RepayLink } from './RepayLink'
 
 interface Props extends ActionSender { state: GameState; me: Player; canBank: boolean }
@@ -27,16 +26,23 @@ export function Borrowing({ state, me, canBank, act, busy }: Props) {
   const shut = lendersShut(state, me)
   const lends = canBank && !state.closing
   return (
-    <>
-      {shut && <p className={`${text.note} ${styles.shut}`}>{shut}</p>}
-      <Columns>
-        <Column title="Borrow" explain={LIMIT}><BorrowForm me={me} canBank={lends} act={act} busy={busy} /><RepayLink me={me} /></Column>
-        {dearLoans(me).length > 0 && <Column title={DEAR_LENDER}><DearLoans me={me} /></Column>}
-        {me.remortgages && <Column title="Remortgage" explain={REMORTGAGE}><Remortgaging remortgages={me.remortgages} me={me} canBank={lends} act={act} busy={busy} /></Column>}
-        {rates && <Column title="Interest rates"><BankRate rates={rates} me={me} /></Column>}
-        {rates && canFix(rates, me) && <Column title="Fix your rate?"><FixedDeal rates={rates} me={me} canBank={canBank} act={act} busy={busy} /></Column>}
-        {me.credit && <Column title="Credit score" explain={SCORE}><CreditScore me={me} credit={me.credit} /></Column>}
-      </Columns>
-    </>
+    <Spread
+      left={(
+        <>
+          {shut && <p className={text.note}>{shut}</p>}
+          <Part title="Borrow" explain={LIMIT}><BorrowForm me={me} canBank={lends} act={act} busy={busy} /><RepayLink me={me} /></Part>
+          {dearLoans(me).length > 0 && <Part title={DEAR_LENDER}><DearLoans me={me} /></Part>}
+          {me.remortgages && <Part title="Remortgage" explain={REMORTGAGE}><Remortgaging remortgages={me.remortgages} me={me} canBank={lends} act={act} busy={busy} /></Part>}
+        </>
+      )}
+      right={(rates || me.credit) && (
+        <>
+          {rates && canFix(rates, me) && <Part title="Fix your rate?"><FixedDeal rates={rates} me={me} canBank={canBank} act={act} busy={busy} /></Part>}
+          {rates && <Part title="Interest rates"><BankRate rates={rates} me={me} /></Part>}
+          {me.credit && <Part title="Credit score" explain={SCORE}><CreditScore me={me} credit={me.credit} /></Part>}
+        </>
+      )}
+      picture="kind:bill"
+    />
   )
 }

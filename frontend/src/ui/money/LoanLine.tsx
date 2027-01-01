@@ -1,14 +1,13 @@
 import { useState } from 'react'
-import type { Loan, Player } from '../../net/protocol'
 import { money } from '../../net/money'
+import type { Loan, Player } from '../../net/protocol'
 import { Button } from '../common/Button'
 import { QuantityStepper } from '../common/QuantityStepper'
-import { capital } from '../logic/balanceSheet'
+import text from '../common/text.module.css'
 import { inSteps, LOAN_STEP, mustWait, repayLimit, setsFree } from '../logic/loans'
 import { loanRate } from '../logic/rates'
 import type { ActionSender } from '../turn/useAction'
-import text from '../common/text.module.css'
-import lines from './Lines.module.css'
+import { Entry } from './Entry'
 import styles from './LoanLine.module.css'
 
 interface Props extends ActionSender { loan: Loan; me: Player; canBank: boolean }
@@ -23,26 +22,29 @@ export function LoanLine({ loan, me, canBank, act, busy }: Props) {
   const title = id === 'home' ? 'Home mortgage' : name
   const short = canBank && limit === 0 && !mustWait(loan, me) ? `, ${money((partial ? LOAN_STEP : balance) - me.cash)} short of repaying${partial ? ` ${money(LOAN_STEP)}` : ''}` : ''
   const saves = (payment * amount) / balance
-  const rate = loanRate(loan, me)
+  const open = canBank && limit > 0
   const repay = () => act({ type: 'repay', loanId: id, amount })
 
   return (
-    <li className={lines.line}>
-      <p className={lines.main}><span>{title}</span><span className={lines.amount}>{money(balance)}</span></p>
-      <div className={styles.cost}>
-        {canBank && limit > 0 && !partial && <p className={lines.detail}>{capital(rate)}</p>}
-        {!(canBank && limit > 0 && !partial) && <p className={lines.detail}>{money(payment)} a month, at {rate}{short}</p>}
-        {canBank && limit > 0 && !partial && (
-          <Button className={styles.repay} disabled={busy} aria-label={`Repay ${title}, ${money(balance)}, and save ${money(payment)} a month`} onClick={repay}>Repay, save {money(payment)} a month</Button>
-        )}
-      </div>
-      {canBank && limit > 0 && partial && (
-        <div className={styles.part}>
-          {limit > LOAN_STEP && <QuantityStepper label="Amount to repay" value={amount} max={limit} unit={LOAN_STEP} onChange={setWanted} />}
-          <Button disabled={busy} onClick={repay}>Repay {money(amount)}, save {money(saves)} a month</Button>
-        </div>
+    <Entry
+      picture="bill"
+      label={title}
+      figure={money(balance)}
+      unit="to repay"
+      detail={`${money(payment)} a month, at ${loanRate(loan, me)}${short}`}
+      action={open && !partial && <Button disabled={busy} aria-label={`Repay ${title}, ${money(balance)}, and save ${money(payment)} a month`} onClick={repay}>Repay</Button>}
+    >
+      {open && (partial || setsFree(me, saves)) && (
+        <>
+          {partial && (
+            <div className={styles.part}>
+              {limit > LOAN_STEP && <QuantityStepper label="Amount to repay" value={amount} max={limit} unit={LOAN_STEP} onChange={setWanted} />}
+              <Button disabled={busy} onClick={repay}>Repay {money(amount)}, save {money(saves)} a month</Button>
+            </div>
+          )}
+          {setsFree(me, saves) && <p className={text.note}>That gets you out of The Grind at the start of your next turn.</p>}
+        </>
       )}
-      {canBank && limit > 0 && setsFree(me, saves) && <p className={text.note}>That gets you out of The Grind at the start of your next turn.</p>}
-    </li>
+    </Entry>
   )
 }

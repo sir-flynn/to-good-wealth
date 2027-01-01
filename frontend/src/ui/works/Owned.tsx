@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
+import { money } from '../../net/money'
 import type { GameAction, GameState, Holding, Player } from '../../net/protocol'
 import text from '../common/text.module.css'
 import { ownedLine, restOutHere } from '../logic/balanceSheet'
 import { askedNews, canManage, manageShut, ownedOutHere, underWay, type Asked } from '../logic/owning'
-import { Line } from '../money/Lines'
+import { Entry } from '../money/Entry'
 import type { ActionSender } from '../turn/useAction'
 import { HoldingSheet } from './HoldingSheet'
 import styles from './Owned.module.css'
@@ -45,9 +46,9 @@ export function Owned({ state, me, act, busy }: Props) {
       {things.length > 0 && shut && <p className={text.quiet}>{shut}</p>}
       {open && working && <p className={text.quiet}>One job at a time: nothing else can be started until {working.name} is finished.</p>}
       {things.length + rest.length === 0 && <p className={text.quiet}>Only your cash, so far. Land on a venture to buy a stake in a hotel.</p>}
-      <ul className={styles.things}>
+      <ul data-many>
         {things.map((holding) => <OwnedItem key={holding.id} holding={holding} line={ownedLine(state, holding)} open={open} onManage={() => manage(holding)} />)}
-        {rest.map(({ id, ...line }) => <Line key={id} {...line} />)}
+        {rest.map(({ id, label, detail, value }) => <Entry key={id} stacked picture={id === 'home' ? 'home' : 'pot'} label={label} figure={money(value)} detail={detail} />)}
       </ul>
       {chosen && (
         <HoldingSheet

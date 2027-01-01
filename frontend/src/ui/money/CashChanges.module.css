@@ -1,0 +1,23 @@
+.moves > li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.moves > li:last-child {
+  border: 0;
+}
+
+.moves span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.moves b {
+  flex: none;
+  font: 400 17px/22px var(--krona);
+}
