@@ -55,6 +55,7 @@
   flex-direction: column;
   gap: var(--gap);
   overflow-x: clip;
+  font-size: 16px;
   color: var(--words);
   line-height: 20px;
 }
@@ -145,7 +146,7 @@
 
 /* The facts of an offer stand beside its words. */
 :global([data-form='side'] [data-paper]):has([data-split]) {
-  grid-template-columns: minmax(0, 0.6fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 0.68fr) minmax(0, 1fr);
 }
 
 :global([data-form='side'] [data-paper]):has(.told:not([data-split])) > :last-child:not(:first-child) > * {
