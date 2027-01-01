@@ -175,17 +175,20 @@ func TestThePriceOfTheDealThatFreesThemIsNotJudged(t *testing.T) {
 
 func TestADealThatWasBoughtToGetOutHasPaidOnceTheyAreOut(t *testing.T) {
 	g, p, card := small(t, "Soup van", moodFirm, 20_000)
+	card.Cashflow = 40 // a poor one that pays a little all the same
 	nearlyOut(p, card)
 	do(t, g, p, Action{Type: "buy"})
 	g.crossOver(p)
 	equal(t, "whatever it would fetch", lastJudged(p, choiceDeal).words(), "Good decision, and it paid.")
 
 	g, p, card = small(t, "Soup van", moodFirm, 20_000)
+	card.Cashflow = 40 // a poor one that pays a little all the same
 	nearlyOut(p, card)
 	do(t, g, p, Action{Type: "done"})
 	equal(t, "leaving it is not praised", len(p.chose.judged), 0)
 
 	g, p, card = small(t, "Soup van", moodFirm, 20_000)
+	card.Cashflow = 40 // a poor one that pays a little all the same
 	nearlyOut(p, card)
 	p.Holdings[0].Cashflow += 1_000
 	p.refresh()

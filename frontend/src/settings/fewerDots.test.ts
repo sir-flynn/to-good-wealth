@@ -92,3 +92,18 @@ it('does not go back to a level that was too slow because the one below still ha
   expect(feed(45, 20, Infinity)).toBeNull()
   expect(feed(33.3, 600)).toBeNull()
 })
+
+it('climbs from a smooth level only to one that is smooth as well, and keeps one it began on that is bearable', () => {
+  const governor = new Governor('medium', 'high')
+  const feed = (ms: number, seconds: number, whole: boolean) => {
+    for (let at = 0; at < seconds * 1000; at += ms) {
+      const next = governor.frame(ms, whole, HOLDS_MS)
+      if (next) return next
+    }
+    return null
+  }
+  expect(feed(30, 60, false)).toBeNull() // where it began
+  expect(feed(14, 30, true)).toBe('high')
+  expect(feed(28, 20, false)).toBe('medium') // after letting go of dots
+  expect(feed(14, 110, true)).toBeNull()
+})

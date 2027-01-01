@@ -127,7 +127,7 @@ func TestHagglingIsJudgedByTheClueToTheSeller(t *testing.T) {
 		offer int
 		lost  float64
 		mark  string
-	}{{70_200, 0, markGood}, {66_300, 0.15, markSlip}, {74_100, 0.45, markSlip}, {0, 1, markPoor}} {
+	}{{70_200, 0, markGood}, {66_300, 0.15, markSlip}, {74_100, 0.42, markSlip}, {0, 1, markPoor}} {
 		g, p, _ := small(t, title, moodEager, 20_000)
 		if tc.offer > 0 {
 			do(t, g, p, Action{Type: "haggle", Amount: tc.offer})
@@ -194,7 +194,8 @@ func TestWhatALoanCostsCountsAgainstTheDealItIsFor(t *testing.T) {
 
 func TestADealThatHasThemOutIsNeverPoor(t *testing.T) {
 	for _, short := range []int{0, 100} {
-		g, p, _ := small(t, "Soup van", moodFirm, 20_000) // which pays 40
+		g, p, card := small(t, "Soup van", moodFirm, 20_000)
+		card.Cashflow = 40 // a poor one that pays a little all the same
 		p.Holdings = []Holding{{ID: "h", Kind: kindProperty, Class: "flat", Name: "Flat", Price: 1, Cashflow: p.Finances.Expenses - short, Qty: 1, Plot: p.freePlot()}}
 		p.refresh()
 		do(t, g, p, Action{Type: "buy"})

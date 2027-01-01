@@ -566,3 +566,27 @@ func TestTheSumsSayNothingOfTheVAT(t *testing.T) {
 		}
 	}
 }
+
+func TestTheExtraPaydaySaysNothingOfTheVATEither(t *testing.T) {
+	for what, k := range map[string]till{
+		"nothing to hide": {}, "registered": {registered: true}, "in the drawer": {late: &LateVAT{Left: latePaydays}}, "split on paper": {split: true},
+	} {
+		for _, living := range []int{500, 2_000, 9_000} { // with 2,000 only the VAT leaves anything
+			g := table(t, 2)
+			p := trading(t, g, 50_000, 2_000, -100)
+			p.Salary, p.Living, p.Tax, p.till = 0, living, 0, k
+			p.refresh()
+			g.startClosing(closingFlag, after(g, p).ID)
+			sees, had, owed := g.Public().Players[slices.Index(g.state.Players, p)].Finances.Cashflow, p.Cash, p.till.late.owed()+p.till.owed
+			till := p.vatInTill()
+			g.closeRound()
+			equal(t, what+": what the others could expect", p.Cash-had, max(0, sees))
+			if sees <= 0 {
+				till = 0
+			}
+			if now := p.till.late.owed() + p.till.owed; now < owed+till || (till == 0 && now != owed) {
+				t.Errorf("%s: owed %d with %d of it in the payday, and then %d", what, owed, till, now)
+			}
+		}
+	}
+}

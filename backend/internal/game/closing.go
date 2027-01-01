@@ -89,8 +89,7 @@ func (g *Game) closeRound() bool {
 		g.tell(Happening{Kind: saysLastRound})
 		if alone := g.player(c.AloneID); alone != nil {
 			with := "two turns"
-			if extra := alone.Finances.Cashflow; extra > 0 { // a bad one would be no help to them
-				alone.pay(extra, "An extra payday for the last round")
+			if extra := g.extraPayday(alone); extra > 0 {
 				with += " and an extra payday of " + pounds(extra)
 			}
 			g.log(alone.ID, fmt.Sprintf("This is the last round, and %s has it alone, with %s.", alone.Name, with))
@@ -99,6 +98,28 @@ func (g *Game) closeRound() bool {
 		}
 	}
 	return false
+}
+
+// extraPayday gives somebody what a payday would leave them, and returns it. One that would cost them something is no help, so they get nothing.
+// The VAT that they have yet to pay comes in with it, as at any payday, or the log would tell the others that it is there.
+func (g *Game) extraPayday(p *Player) int {
+	flow, till := p.Finances.Cashflow, 0
+	if p.Ring == ringInner {
+		till = p.vatInTill()
+	}
+	if flow+till <= 0 {
+		return 0
+	}
+	p.pay(till, "VAT you have yet to pay")
+	p.pay(flow, "An extra payday for the last round")
+	switch {
+	case till == 0:
+	case p.till.late != nil:
+		g.missVAT(p)
+	case p.till.split:
+		p.till.owed += till
+	}
+	return flow + till
 }
 
 // endGame is what follows the last turn of all, however it came: the one question that is left, if there is anybody to ask, and then the

@@ -56,7 +56,8 @@ export function stageNews(state: GameState, me: Player): string | null {
 export function lastRoundWords(state: Pick<GameState, 'closing' | 'players'>, me: Player): string {
   const alone = aloneAtLast(state)
   if (!alone) return 'everybody has one more turn'
-  return alone.id === me.id ? 'you have the last one alone, with two turns' : `${alone.name} has the last one alone, with two turns`
+  const brings = `with two turns${alone.finances.cashflow > 0 ? ' and an extra payday' : ''}`
+  return alone.id === me.id ? `you have the last one alone, ${brings}` : `${alone.name} has the last one alone, ${brings}`
 }
 
 const ORDINALS = ['1st', '2nd', '3rd', '4th', '5th', '6th']

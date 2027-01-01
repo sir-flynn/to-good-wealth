@@ -41,6 +41,7 @@ export class Governor {
   private trial: { from: Level; average: number } | null = null
   private heldAt = 0 // frame time that dropping a level did not improve
   private below = 0 // frame time on the level that Auto last climbed from
+  private climbed = false // to where it is now, from a level that was smooth
 
   /** What was found out for good about a level, as opposed to a drop that did not help. */
   onLearn: (level: Level, copes: boolean) => void = () => {}
@@ -99,8 +100,9 @@ export class Governor {
     this.settledAt = Math.max(this.settledAt, this.clock + SETTLE_MS / 3)
   }
 
-  private judge(average: number, fullSize: boolean, slowMs: number): Level | null {
+  private judge(average: number, fullSize: boolean, mostMs: number): Level | null {
     const { trial } = this
+    const slowMs = this.climbed ? Math.min(mostMs, SLOW_MS) : mostMs // a finer level that is only bearable is no gain on one that was smooth and had all its dots
     this.trial = null
     const holds = slowMs > SLOW_MS && average <= slowMs // it was not in vain if this level does all that is asked of it
     if (trial && !holds && average > trial.average * HELPED && average <= VERY_SLOW_MS) {
@@ -147,11 +149,14 @@ export class Governor {
     const chances = next === TOP ? TOP_FAILURES : MAX_FAILURES
     if (failed && (failed.count >= chances || this.clock - failed.at < RETRY_MS)) return null
     this.below = average
-    return this.change(next)
+    this.change(next)
+    this.climbed = true
+    return next
   }
 
   private change(level: Level): Level {
     this.current = level
+    this.climbed = false
     this.slow = this.smooth = 0
     this.settledAt = this.clock + SETTLE_MS
     return level
