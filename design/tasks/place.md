@@ -10,10 +10,11 @@ Somebody flies round the world to see their dream. The owner looked at the place
 3. How the dream looks on the board and what it says: `frontend/src/models/dreams/` and `dreams.json`. What is built for the board stays the same thing here, at its full size, and far richer.
 
 ## What is different from the guide and from `RULES.md`
-- There are briefs for places where somebody lives, too. Such a house is invented, and nothing in code, tests, notes or commits says where it is, whose it is, or what stands near it.
+- There are briefs for places where somebody lives, too. Such a house is invented, and nothing in code, tests, notes or commits says where it is, whose it is, or what stands near it. Invent its measures, name no source for them, and give its land only a rough slope and a rough direction: no latitude, no longitude, no true street, water or neighbour.
 - **You have no maps.** Build on `country.ts`, the stand-in land, as the brief tells of it. Somebody with the maps draws it on its true land later, so stand everything on `at(u, v)`.
 - **`u` and `v` are counted from the spot that the brief wants**, also where it says that the spot has to move. Somebody else moves it.
 - **Touch nothing outside your folder.** `sites.json`, `told.ts` and `dreams.json` are shared: write in the report, word for word, what has to change there (`look`, `width`, names, words). If the kit lacks something, make it in your own folder, and say in the report if others could use it.
+- A folder holds only `.ts` files, which import only from `three` and from within `src/world/places`.
 - **Do not start Check.** Some thirty people build at the same time, and GitHub's machines are few. Run here: `npm test`, `npm run typecheck`, `npm run world:guard`, `npm run build -- --manifest` and `npm run budget`.
 
 ## What the first judge learnt from the White House
