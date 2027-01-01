@@ -29,10 +29,12 @@ export function Hud() {
   const state = useGame((s) => s.state)
   const me = useMe()
   useKeepGame(state, me?.id ?? null)
+  const joined = useGame((s) => s.status === 'open')
   useEffect(() => {
+    if (!joined) return // a part that fails to come has the page reload
     const timer = setTimeout(WinScreen.fetch, END_MS)
     return () => clearTimeout(timer)
-  }, [])
+  }, [joined])
   if (!state || !me || state.phase === 'lobby') return null
   return (
     <div className={styles.hud}>

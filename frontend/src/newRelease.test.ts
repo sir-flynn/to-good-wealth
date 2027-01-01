@@ -3,6 +3,7 @@ import { mendMissingParts, otherPageAt, reloadIfReplaced, reloadOnPurpose } from
 
 const page = (entry: string) => new Response(`<script type="module" crossorigin src="/assets/${entry}.js"></script>`)
 const reload = vi.fn()
+let reading = false
 const ask = vi.fn<(path: string) => Promise<Response>>()
 
 beforeEach(() => {
@@ -14,7 +15,8 @@ beforeEach(() => {
   vi.stubGlobal('location', { reload, pathname: '/play/ABCDE' })
   vi.stubGlobal('fetch', ask)
   vi.stubGlobal('window', new EventTarget())
-  vi.stubGlobal('document', { querySelector: () => ({ getAttribute: () => '/assets/old.js' }) })
+  reading = false
+  vi.stubGlobal('document', { querySelector: (what: string) => (what.startsWith('dialog') ? reading || null : { getAttribute: () => '/assets/old.js' }) })
 })
 afterEach(() => {
   vi.useRealTimers()
@@ -60,6 +62,18 @@ it('mends a page with a missing part once the server answers', async () => {
   await vi.advanceTimersByTimeAsync(2_900)
   expect(reload).not.toHaveBeenCalled()
   await vi.advanceTimersByTimeAsync(200)
+  expect(reload).toHaveBeenCalledTimes(1)
+})
+
+it('does not take a sheet away from whoever is reading it', async () => {
+  ask.mockImplementation(async () => page('old'))
+  reading = true
+  mendMissingParts()
+  window.dispatchEvent(new Event('vite:preloadError'))
+  await vi.advanceTimersByTimeAsync(30_000)
+  expect(reload).not.toHaveBeenCalled()
+  reading = false
+  await vi.advanceTimersByTimeAsync(60_000)
   expect(reload).toHaveBeenCalledTimes(1)
 })
 

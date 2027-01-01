@@ -81,11 +81,13 @@ export async function reloadIfReplaced(prepare?: () => boolean) {
   if (latest && running && latest !== running) reload(latest, prepare)
 }
 
-/** Part of the page itself is missing, which only a reload can mend. Waits for the server, so as not to land on an error page. */
+const nothingOpen = () => !document.querySelector('dialog[open]')
+
+/** Part of the page itself is missing, which only a reload can mend. Waits for the server, so as not to land on an error page, and for whoever is reading a sheet. */
 async function mend() {
   for (let pause = ASK_AGAIN_MS; ; pause = Math.min(pause * 2, PAUSE_MS)) {
     const latest = await latestEntry()
-    if (latest && reload(latest)) return
+    if (latest && reload(latest, nothingOpen)) return
     await new Promise((resolve) => setTimeout(resolve, pause))
   }
 }
