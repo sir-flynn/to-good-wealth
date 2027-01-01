@@ -15,7 +15,7 @@ const DRAWN: [window: [number, number], moment: Moment, places: string, slack?: 
   // B-Deal
   [[1366, 768], { dealt: true }, 'book 32 586 282 742, keys 312 630 550 742, card 898 92 1334 742'],
   // B-PhoneTurn, B-PhoneDeal, B-PhoneSide
-  [[390, 844], { ring: 'outer' }, 'crew 0 0 344 52, tools 344 4 388 48, seat_1 8 0 88 52, seat_6 267 0 308 52, dream 16 486 374 586, book 16 625 146 742, passport 154 642 218 742, shares 226 633 284 742, plate 292 651 374 742, dice 16 762 374 828'],
+  [[390, 844], { ring: 'outer' }, 'crew 0 0 344 52, tools 344 4 388 48, seat_1 8 0 80 52, seat_6 259 0 300 52, dream 16 486 374 586, book 16 625 146 742, passport 154 642 218 742, shares 226 633 284 742, plate 292 651 374 742, dice 16 762 374 828'],
   [[390, 844], DEAL, 'book 16 208 174 284, keys 186 208 374 284, card 16 302 374 830'],
   [[844, 390], { dealt: true }, 'seat_1 12 0 112 48, seat_2 116 0 226 48, book 12 226 282 296, keys 12 306 282 380, card 308 70 832 380'],
   // set 4, and two of set 1
@@ -74,6 +74,13 @@ describe('places on the table', () => {
 
   it('leave the bottom edge of the board alone on a laptop and on a phone on its side when a card comes', () => {
     for (const [width, height] of [[1366, 768], [1366, 650], [960, 560], [1920, 1080], [844, 390], [667, 375]]) expect(placesFor(width, height, { dealt: true }).clear.bottom).toBe(placesFor(width, height).clear.bottom)
+  })
+
+  it('leave the bar of the last player clear of the flag, which is as wide as a thumb', () => {
+    for (let width = 320; width < 768; width++) {
+      const { at } = placesFor(width, 844)
+      expect(at['seat 6']![2], `${width}`).toBeLessThanOrEqual(at.flag![2] - 44)
+    }
   })
 
   it('keep the ways to look where they are, whatever comes to the table or is opened on it', () => {

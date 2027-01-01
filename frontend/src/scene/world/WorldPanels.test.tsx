@@ -142,6 +142,7 @@ it('puts a picture over the board as a postcard, or opens it where the board has
   const board = useBoard.getInitialState()
   vi.stubGlobal('innerWidth', 390)
   vi.stubGlobal('innerHeight', 664)
+  on.laptop = false
   try {
     Object.assign(board, { cover: { top: 56, right: 0, bottom: 200, left: 0 } })
     expect(render({ way: 'still', still: STILLS[0] })).toMatch(/<aside[^>]*aria-label="A picture of/)
@@ -149,6 +150,7 @@ it('puts a picture over the board as a postcard, or opens it where the board has
     expect(render({ way: 'still', still: STILLS[0] })).toMatch(/<dialog[^]*Close the picture/)
   } finally {
     Object.assign(board, { cover: null })
+    on.laptop = true
     vi.unstubAllGlobals()
   }
 })

@@ -67,7 +67,7 @@
 /* So low that the small card comes up to there. */
 @media (max-height: 640px) {
   :global([data-form='laptop']) ~ .notices {
-    left: 32px;
+    left: 106px; /* beside the ways to look */
     max-width: calc(100% - 480px);
     translate: none;
   }

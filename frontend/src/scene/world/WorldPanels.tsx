@@ -42,6 +42,8 @@ const LEAST = { offer: 108, notice: 136 }
 
 /** The ways to look at the top right of an upright phone, as wide and as high. */
 const WAYS = 44
+/** And at the left of a laptop. */
+const COLUMN = 94
 
 /** No room for words with a button beside them. */
 const NARROW = 240
@@ -168,7 +170,10 @@ const POSTCARD = { width: 300, height: 260, foot: 52 }
 function StillPicture({ still }: { still: Still }) {
   const { name, where, address } = still
   const cover = useBoard(s => s.cover)
-  const fits = !cover || (innerWidth - cover.left - cover.right >= POSTCARD.width && innerHeight - cover.top - cover.bottom - POSTCARD.foot >= POSTCARD.height)
+  const layout = useLayout()
+  // beside the ways to look on a laptop, and under them on an upright phone
+  const at = cover && { top: cover.top + (layout === 'portrait' ? WAYS : 0), right: cover.right, bottom: cover.bottom + POSTCARD.foot, left: cover.left + (layout === 'laptop' ? COLUMN : 0) }
+  const fits = !at || (innerWidth - at.left - at.right >= POSTCARD.width && innerHeight - at.top - at.bottom >= POSTCARD.height)
   useEffect(() => {
     const press = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.repeat || document.querySelector('dialog[open]')) return
@@ -188,7 +193,7 @@ function StillPicture({ still }: { still: Still }) {
   )
   if (!fits) return <Opened title={name} closes="Close the picture" onClose={close}><div className={styles.opened}>{picture}{words}</div></Opened>
   return (
-    <aside className={styles.still} style={cover ? { top: cover.top, right: cover.right, bottom: cover.bottom + POSTCARD.foot, left: cover.left } : undefined} aria-label={`A picture of ${name}`}>
+    <aside className={styles.still} style={at ?? undefined} aria-label={`A picture of ${name}`}>
       <div className={styles.postcard} data-on="paper">
         {picture}
         <div className={styles.beside}>{words}<Button onClick={close}>Close the picture</Button></div>

@@ -204,7 +204,13 @@
   margin: 2px 4px 0 0;
 }
 
-/* Lower than an upright one. A long name ends in dots there, as the card that opens has all of it. */
+/* On a phone a long name ends in dots, as the card that opens has all of it. */
+.small .long {
+  line-height: inherit;
+  white-space: nowrap;
+}
+
+/* Lower than an upright one. */
 :global([data-form='side']) .small {
   padding-top: 3px;
   line-height: 17px;

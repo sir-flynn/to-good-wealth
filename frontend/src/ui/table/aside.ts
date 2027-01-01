@@ -20,6 +20,7 @@ const ROOF = 10
 const GAP = 12
 /** The least of an upright phone's board that stays clear beside it. */
 const BOARD = 60
+const LOW = { under: 600, board: 44 } // no more than the button that puts the card away, or there is no room for the card
 const THINGS = ['dream', 'book', 'keys', 'passport', 'shares', 'plate'] as const satisfies readonly PlaceName[]
 
 /** On a phone on its side there is not always room beside the dice. Then the card stands over them, and they lie flat. */
@@ -44,7 +45,7 @@ export function asidePlace({ form, at }: Places, width: number, height: number, 
     return liesFlat(width) ? [left, top, right, height - 10 - FLAT - GAP] : [left, top, die[0] - GAP, height - 10]
   }
   const foot = Math.min(at.bay![3], at.dream![1] - (slip ? 32 : 0))
-  const top = 56 + news + (asked ? 0 : BOARD) + GAP
+  const top = 56 + news + (asked ? 0 : height < LOW.under ? LOW.board : BOARD) + GAP
   return [die[0], die[2] > at.ways![0] ? Math.max(top, at.ways![3] + 8) : top, die[2], foot]
 }
 

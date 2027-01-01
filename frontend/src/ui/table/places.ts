@@ -198,9 +198,9 @@ function upright(w: number, h: number, { ring, seats, dealt, touched, need, leas
   const tablet = w >= 768
   const inner = tablet ? 560 : w - 32
   const x = (w - inner) / 2
-  const mine = w < 350 ? 80 : 88 // or the flag would lie over the end of the last bar
+  const mine = tablet ? 88 : 80 // so that the flag, which is as wide as a thumb, does not lie over the end of the last bar
   const at: Places['at'] = { crew: [0, 0, w - 46, 52], tools: [w - 46, 4, w - 2, 48], ways: [w - 46, 52, w - 2, 52 + THUMB], 'seat 1': [8, 0, mine, 52] }
-  const others = Math.min(tablet ? 110 : 41, Math.floor((w - 94 - mine) / 5))
+  const others = Math.min(tablet ? 110 : 41, Math.floor((w - 105 - mine) / 5))
   for (let i = 1; i < seats; i++) at[seat(i)] = [mine + 3 + (i - 1) * (others + 3), 0, mine + 3 + (i - 1) * (others + 3) + others, 52]
   at.flag = [w - 76, 0, w - 46, 52]
   const sheet: Box = [tablet ? x : 0, 60, tablet ? x + inner : w, h]
