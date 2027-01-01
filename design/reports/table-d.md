@@ -58,7 +58,10 @@ All that is drawn over the board is 127.7 KB gzipped, of 142.2. It was 118.1 bef
 
 ## Checks
 
-Not finished: Check is still running on `93362787`. This file becomes `table-d.md` when it is done.
+- **Check at `93362787`: every job passes but `TestEveryOtherRace`** ([run](https://github.com/sir-flynn/to-good-wealth/actions/runs/53074041042)), red for the two races of two without the running start, as in the report on the base. The games pass in Chromium, Firefox and WebKit. Only this report came after.
+- An earlier run failed in Firefox, upright, for the Escape described above. It is mended, and the same game passes.
+- Here the types, all the tests (3,334 passed), the build, the budget, the owners for D, `npm run table -- --keys` and the three games in Chromium pass. Go was not run here, as nothing of the server has changed; Check ran it.
+- The pictures of all sizes are in Check's `pictures-chromium`, for three days.
 
 ## Left
 
