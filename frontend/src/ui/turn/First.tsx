@@ -4,6 +4,8 @@ import { PartBoundary } from '../../PartBoundary'
 import type { GameState, Player } from '../../net/protocol'
 import { useGame } from '../../net/store'
 import { Button } from '../common/Button'
+import { Mark } from '../table/Slip'
+import { usePlaces } from '../table/usePlaces'
 import { Dealt } from './Dealt'
 import decision from './Decision.module.css'
 import { useMissed } from './MissedNote'
@@ -27,13 +29,14 @@ export function useFirst(state: GameState, me: Player) {
 
 interface Props { first: NonNullable<ReturnType<typeof useFirst>>; me: Player; /** It is the turn to read it, and not to answer a case. */ now: boolean }
 
-/** A card that is dealt by itself, and has a slip by the dice until it has been read: whoever closes it finds it there, and so does whoever had a sheet open when it came. */
+/** A card that is dealt by itself where it leaves the bank book and the rest in reach, which a phone has no room for. It has a slip by the dice until it has been read: whoever closes it finds it there, and so does whoever had a sheet open when it came. */
 export function First({ first: { title, words, read }, me, now }: Props) {
-  const [open, setOpen] = useState(() => now && !isReading())
+  const { form } = usePlaces().places
+  const [open, setOpen] = useState(() => now && form === 'laptop' && !isReading())
   const close = () => setOpen(false)
   return (
     <>
-      <Button className={decision.decision} aria-haspopup="dialog" onClick={() => setOpen(true)}><span className={decision.told}>{title}</span></Button>
+      <Button className={decision.decision} aria-haspopup="dialog" onClick={() => setOpen(true)}><span className={decision.mark}><Mark /></span><span className={`${decision.told} ${decision.title}`}>{title}</span></Button>
       {open && (words
         ? <Dealt form="report" title={title} words={<p>{words}</p>} answers={<Read onRead={read} />} onClose={close} />
         : <PartBoundary><Suspense><Welcome me={me} onRead={read} onClose={close} /></Suspense></PartBoundary>)}

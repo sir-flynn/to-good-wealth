@@ -4,7 +4,9 @@ import type { GameState, Mine, Player } from '../../net/protocol'
 import { useGame } from '../../net/store'
 import { suit } from '../logic/testLife'
 import { player, race, score, stamps, state } from '../logic/testState'
+import { placesFor } from '../table/places'
 import { RollMoment } from '../table/stages/roll'
+import { PlacesContext } from '../table/usePlaces'
 import { LastBuys } from './BeforeRoll'
 import { Welcome } from './First'
 import { MissedNote } from './MissedNote'
@@ -83,4 +85,11 @@ it('welcomes somebody to The Good Life on the turn they arrive, with what only t
 it('says by the dice that it is a second turn, and what a last one can still do', () => {
   expect(turn(player(), { race: { ...race(), second: true } }).slips).toContain('You go again: this is your second turn of the round.')
   expect(turn(player({ ring: 'outer' }), { closing: { left: 1 }, race: race(), scores: [score('me', 'Marlowe'), score('bea', 'Bea')] }).slips).toMatch(/Cash brings no points/)
+})
+
+it('leaves it on its slip on a phone, where it would lie over the bank book', () => {
+  const me = player({ missed })
+  const html = renderToStaticMarkup(<PlacesContext value={{ width: 390, height: 664, places: placesFor(390, 664) }}><RollMoment {...props(me, {})} /></PlacesContext>)
+  expect(html).toContain('While you were away')
+  expect(html).not.toContain('<dialog')
 })
