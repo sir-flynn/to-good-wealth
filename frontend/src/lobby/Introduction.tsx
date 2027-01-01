@@ -10,7 +10,7 @@ export function Introduction() {
   return (
     <button
       type="button"
-      className={styles.watch}
+      className={styles.way}
       onPointerEnter={fetchAhead}
       onFocus={fetchAhead}
       onClick={({ detail }) => {

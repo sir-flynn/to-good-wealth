@@ -41,14 +41,42 @@
   padding-inline: 12px;
 }
 
-.more {
+/* The next free seat, as large as the rows of those who sit there. */
+.add {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 46px;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 4px 12px;
+  border: 2px solid var(--dusk);
+  background: none;
+  color: var(--dusk);
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.add > :not(.room) {
+  flex: none;
+}
+
+.add > .room {
+  margin-left: auto;
+  font-weight: 500;
+  text-align: right;
 }
 
 .room {
   color: var(--quiet);
+}
+
+/* While nobody else is there. */
+.add[data-next] {
+  background: var(--dusk);
+  color: var(--plaster);
+}
+
+.add[data-next] > .room {
+  color: #cdb9d0;
 }

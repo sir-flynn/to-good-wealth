@@ -6,6 +6,7 @@ import { parseArgs } from 'node:util'
 import { chromium } from 'playwright'
 import { total } from '../measure/downloads.mjs'
 import { watchDrawing } from '../measure/watchDrawing.mjs'
+import { NAMES } from '../names.mjs'
 import { sleep, startServer, until, workFolder } from '../serve.mjs'
 
 const { values, positionals: pages } = parseArgs({ allowPositionals: true, options: { levels: { type: 'string', default: 'low,medium,high,ultra' } } })
@@ -56,7 +57,7 @@ try {
           const first = await page.evaluate(() => window.drawing.first)
           await page.getByLabel('Your name').fill('Ada')
           await page.getByRole('button', { name: 'Create a game' }).click()
-          await page.getByRole('button', { name: 'Add a bot' }).click()
+          await page.getByRole('button', { name: NAMES.addBot }).click()
           await page.getByRole('button', { name: 'Start the game' }).click()
           await page.getByRole('region', { name: /move$/ }).waitFor()
           await sleep(6000)

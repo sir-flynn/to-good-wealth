@@ -3,6 +3,12 @@
   margin-bottom: 30px;
   font-weight: 600;
   line-height: 22px;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.link {
+  user-select: all;
 }
 
 .buttons {
@@ -43,8 +49,7 @@
     margin-bottom: 8px;
   }
 
-  .hint:empty,
-  .hint:has(.spare) {
+  .spare {
     display: none; /* the two pages say as much */
   }
 
@@ -70,6 +75,10 @@
     flex: 1 1 0;
     margin: 0;
     line-height: 19px;
+  }
+
+  .spare {
+    display: none;
   }
 
   .buttons {
