@@ -10,7 +10,7 @@ import { Stage } from './Stage'
 import type { ActionSender } from './useAction'
 
 /** What the deposits in each pack run from and to. A test holds them to the cards. */
-export const DEPOSITS = { small: [1200, 6000], big: [16_000, 90_000] } as const
+export const DEPOSITS = { small: [1200, 6000], big: [16_500, 92_500] } as const
 
 const range = (size: keyof typeof DEPOSITS) => `${money(DEPOSITS[size][0])} to ${money(DEPOSITS[size][1])}`
 
