@@ -7,6 +7,6 @@ const LIGHTS = [
 /** Warm light falling from the rooms onto the terrace, pool and nearest spaces. */
 export function LampSpill({ lamps }: { lamps: number }) {
   return LIGHTS.map(({ position, intensity, distance }) => (
-    <pointLight key={position.join()} position={position} color="#ffa552" intensity={intensity * lamps} distance={distance} decay={1.8} />
+    <pointLight key={position.join()} name={`lamp at ${position.join()}`} position={position} color="#ffa552" intensity={intensity * lamps} distance={distance} decay={1.8} />
   ))
 }

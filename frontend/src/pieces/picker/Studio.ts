@@ -1,9 +1,11 @@
 import {
-  type BufferGeometry, Color, DirectionalLight, type Material, Mesh, MeshStandardMaterial, NeutralToneMapping,
+  type BufferGeometry, Color, DirectionalLight, type Material, Mesh, MeshDepthMaterial, MeshStandardMaterial, NeutralToneMapping,
   OrthographicCamera, PerspectiveCamera, PMREMGenerator, Scene, Vector3, WebGLRenderer, type WebGLRenderTarget,
 } from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import type { PieceId } from '../../net/protocol'
+import { castingSide } from '../../scene/change/castingSide'
+import { rehearse } from '../../scene/rehearse'
 import { makeFinishes } from '../kit/finishes'
 import { turned } from '../kit/surfaces'
 import { sculpt } from '../sculpt'
@@ -17,12 +19,14 @@ const STONE_DEPTH = 0.05
 const TILT = 0.4
 /** Room left around a piece in its picture. */
 const MARGIN = 1.12
+/** How soft the light of the room is. */
+const BLUR = 0.04
 
 /** One small offscreen renderer shared by every picture in the picker. Nothing in it is shared with the main scene. */
 export class Studio {
   private readonly renderer = new WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' })
   private readonly scene = new Scene()
-  private readonly surroundings: WebGLRenderTarget
+  private surroundings: WebGLRenderTarget | null = null
   private readonly geometries = new Map<PieceId, BufferGeometry>()
   private readonly subject = new Mesh<BufferGeometry, Material[]>()
   private readonly stone = new Mesh(
@@ -31,18 +35,28 @@ export class Studio {
   )
   private readonly portrait = new PerspectiveCamera(24, 1, 0.1, 10)
   private readonly icon = new OrthographicCamera()
+  /** Kept for as long as the studio is open, as a shader goes with the last material that uses it. */
+  private readonly spare = makeFinishes('#ffffff', 'high')
   private colour = ''
 
-  constructor() {
+  /** Null if nobody wants it any more by the time it is ready. Made all at once, it would hold up the page that it is for. */
+  static async open(wanted: () => boolean): Promise<Studio | null> {
+    const studio = new Studio()
+    try {
+      await studio.prepare(wanted)
+    } catch (error) {
+      studio.dispose()
+      throw error
+    }
+    if (wanted()) return studio
+    studio.dispose()
+    return null
+  }
+
+  private constructor() {
     this.renderer.setSize(LARGEST, LARGEST, false)
     this.renderer.toneMapping = NeutralToneMapping
     this.renderer.shadowMap.enabled = true
-    const pmrem = new PMREMGenerator(this.renderer)
-    const room = new RoomEnvironment()
-    this.surroundings = pmrem.fromScene(room, 0.04)
-    room.dispose()
-    pmrem.dispose()
-    this.scene.environment = this.surroundings.texture
     this.scene.environmentIntensity = 0.5
 
     const key = new DirectionalLight(new Color('#ffe0cf'), 2)
@@ -59,6 +73,31 @@ export class Studio {
     this.icon.position.set(0, 1.6, 3)
     this.icon.lookAt(0, 0, 0)
     this.icon.updateMatrixWorld()
+  }
+
+  /** Has the graphics card make the shaders for the light of a room, and then for a piece in it. */
+  private async prepare(wanted: () => boolean) {
+    const { renderer, scene } = this
+    const pmrem = new PMREMGenerator(renderer)
+    const room = new RoomEnvironment()
+    let light: WebGLRenderTarget | null = null
+    await rehearse(renderer, () => { light = pmrem.fromScene(room, BLUR) }, wanted)
+    light!.dispose()
+    if (wanted()) {
+      this.surroundings = pmrem.fromScene(room, BLUR)
+      scene.environment = this.surroundings.texture
+      await rehearse(renderer, () => {
+        const piece = new Mesh(this.stone.geometry, this.spare)
+        // three draws the shadow of each with a material of its own
+        const shadows = [...new Set(this.spare.map(castingSide))].map((side) => new Mesh(this.stone.geometry, new MeshDepthMaterial({ side })))
+        for (const each of [piece, this.stone]) renderer.compile(each, this.portrait, scene)
+        renderer.setRenderTarget(this.surroundings)
+        for (const each of shadows) renderer.compile(each, this.portrait, scene)
+        renderer.setRenderTarget(null)
+      }, wanted)
+    }
+    room.dispose()
+    pmrem.dispose()
   }
 
   thumbnail(piece: PieceId, colour: string, target: HTMLCanvasElement) {
@@ -87,9 +126,10 @@ export class Studio {
   dispose() {
     for (const geometry of this.geometries.values()) geometry.dispose()
     this.releaseFinishes()
+    for (const material of this.spare) material.dispose()
     this.stone.geometry.dispose()
     this.stone.material.dispose()
-    this.surroundings.dispose()
+    this.surroundings?.dispose()
     this.renderer.dispose()
     this.renderer.forceContextLoss()
   }

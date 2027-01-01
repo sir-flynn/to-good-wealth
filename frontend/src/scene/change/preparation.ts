@@ -1,10 +1,11 @@
 import {
-  BackSide, type BufferGeometry, type Camera, DoubleSide, FrontSide, HalfFloatType, type Light, type Material, type Mesh, MeshDepthMaterial, type Scene, Scene as Stage, type Side, type Texture, type WebGLRenderer, WebGLRenderTarget,
+  type BufferGeometry, type Camera, HalfFloatType, type Light, type Material, type Mesh, MeshDepthMaterial, type Scene, Scene as Stage, type Side, type Texture, type WebGLRenderer, WebGLRenderTarget,
 } from 'three'
 import type { Preset } from '../../settings/presets'
 import { askFor, elsewhere, nextTask } from '../compile'
 import { finishes } from '../effects/finishing'
 import { LikeScreen } from '../stage/likeScreen'
+import { castingSide } from './castingSide'
 import { inLook } from './look'
 import { type Drawn, materialsOf, picturesOf, standFor } from './understudy'
 
@@ -19,8 +20,8 @@ const LOOK_AGAIN_MS = 8
 
 interface Program { program?: unknown; isReady(): boolean; getUniforms(): unknown }
 
-/** The shader that a material would be drawn with just now. */
-const programOf = (gl: WebGLRenderer, material: Material) => (gl.properties.get(material) as { currentProgram?: Program }).currentProgram
+/** Every shader that a material has been drawn with or may be, as one that is seen through from both sides has two. */
+const programsOf = (gl: WebGLRenderer, material: Material) => [...(gl.properties.get(material) as { programs?: Map<string, Program> }).programs?.values() ?? []]
 
 /** What three makes another shader for, apart from the material. */
 function kindOf(thing: Drawn) {
@@ -29,14 +30,12 @@ function kindOf(thing: Drawn) {
   return [thing.type, 'isInstancedMesh' in thing, Boolean(instanceColor), attributes.color?.itemSize, Boolean(attributes.normal), Boolean(attributes.tangent), Object.keys(morphAttributes).length, thing.castShadow].join()
 }
 
-/** The side that three draws for a shadow, which is the one away from the light unless a material says otherwise. */
-const castingSide = ({ side, shadowSide }: Material): Side => shadowSide ?? (side === DoubleSide ? DoubleSide : side === FrontSide ? BackSide : FrontSide)
-
 /** The materials three draws shadows with are its own, so these stand in for them, and are kept since their shaders would go with them. */
-const casters = new Map<Side, MeshDepthMaterial>()
-function caster(side: Side): MeshDepthMaterial {
-  const material = casters.get(side) ?? new MeshDepthMaterial({ side })
-  casters.set(side, material)
+const casters = new Map<string, MeshDepthMaterial>()
+function caster(side: Side, map: Texture | null): MeshDepthMaterial {
+  const kind = `${side} ${map?.channel}`
+  const material = casters.get(kind) ?? new MeshDepthMaterial({ side, map })
+  casters.set(kind, material)
   return material
 }
 
@@ -80,18 +79,18 @@ export class Preparation {
     const shadow = thing.castShadow && quality.shadows && 'isMesh' in thing
     return inLook(gl, quality, () => {
       askFor(offScreen ? elsewhere : null, gl, alone, camera, scene)
-      const asked = materialsOf(thing).map((material) => programOf(gl, material))
+      const asked = materialsOf(thing).flatMap((material) => programsOf(gl, material))
       if (shadow) {
         const { fog } = scene
         scene.fog = null // as three draws them
         for (const each of materialsOf(thing)) {
-          const material = caster(castingSide(each))
+          const material = caster(castingSide(each), 'map' in each ? each.map as Texture | null : null)
           askFor(elsewhere, gl, standFor(thing as Mesh, scene, { material }), camera, scene)
-          asked.push(programOf(gl, material))
+          asked.push(...programsOf(gl, material))
         }
         scene.fog = fog
       }
-      return asked.filter((program) => program !== undefined)
+      return asked
     })
   }
 
@@ -139,6 +138,8 @@ export class Preparation {
     await this.pictures(fresh, goesOn)
     for (const thing of fresh) {
       if (!goesOn()) return
+      // somebody may have let go of it meanwhile, and its shaders with it
+      if (materialsOf(thing).some((material) => !programsOf(gl, material).length)) continue
       const large = !this.tried.has(thing.geometry) && weightOf(thing.geometry) > LARGE
       const fresh = this.draw(thing, camera)
       await (fresh || large ? this.card() : this.turn())
@@ -204,8 +205,8 @@ export class Preparation {
       const kinds = this.known.get(material) ?? new Set()
       this.known.set(material, kinds.add(kind))
     }
-    const fresh = materialsOf(thing).map((material) => programOf(gl, material)).filter((program) => program && !this.used.has(program))
-    for (const program of fresh) this.used.add(program!)
+    const fresh = materialsOf(thing).flatMap((material) => programsOf(gl, material)).filter((program) => !this.used.has(program))
+    for (const program of fresh) this.used.add(program)
     return fresh.length > 0
   }
 }
