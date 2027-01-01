@@ -7,7 +7,7 @@ import { useSettings } from '../../settings/store'
 import { useLayout } from '../../ui/useLayout'
 import { insetsFor, type Screen } from '../camera/insets'
 import { displayInsets } from '../camera/shot'
-import { isClose, useBoard } from '../store'
+import { coveredIn, isClose, useBoard } from '../store'
 import { budgetFor, needsReflection } from './budget'
 import { host } from './celebrate'
 import { watch } from './events/watch'
@@ -23,7 +23,7 @@ export function Celebrations({ screen }: { screen: Screen }) {
   const { width, height } = useThree(s => s.size)
   const layout = useLayout()
   const closeUp = useBoard(isClose)
-  const covered = useBoard(s => s.covered)
+  const covered = useBoard(coveredIn)
   const shot = useBoard(s => s.shot)
   const level = useSettings(s => s.drawnQuality)
   const quality = useQuality()

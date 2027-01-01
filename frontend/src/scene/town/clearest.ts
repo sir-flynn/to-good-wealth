@@ -3,6 +3,7 @@ import { PerspectiveCamera, Vector3 } from 'three'
 import type { Layout } from '../../ui/useLayout'
 import { defaultView, FOV, frame, viewDirection, wideView } from '../camera/framing'
 import { insetsFor, insetsForBay } from '../camera/insets'
+import type { Covered } from '../camera/insets/table'
 import { DREAM_PLOTS, HOUSE_POSITION, TOWN_PLACES, type TownPlace } from '../layout'
 
 /** Half of an island each way, and the heights at which it is looked at: its shore and its roofs. */
@@ -31,7 +32,7 @@ const isHidden = (from: Vector3, to: Vector3) => IN_FRONT.some(({ x, z, reach, h
 })
 
 /** The share of each place that nothing covers in a window of this size, from 0 to 1. An upright one shows towns in its wide view alone, so that is what counts there. */
-export function clearIn(width: number, height: number, layout: Layout, covered: number | null = null): number[] {
+export function clearIn(width: number, height: number, layout: Layout, covered: Covered = null): number[] {
   const upright = layout === 'portrait'
   const clear = insetsFor('game', layout, width, height, false, covered)
   const insets = upright ? insetsForBay(clear, 'game', layout) : clear

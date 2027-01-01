@@ -9,7 +9,7 @@ import { useLayout } from '../../ui/useLayout'
 import { LANDMARK, tileOf, type Vec3 } from '../layout'
 import { live } from '../pieces/live'
 import { turnTowards } from '../pieces/travel'
-import { useBoard } from '../store'
+import { coveredIn, useBoard } from '../store'
 import { director } from './director'
 import { loan } from './loan'
 import { Dolly } from './Dolly'
@@ -68,7 +68,7 @@ export function CameraRig({ screen }: { screen: Screen }) {
   const house = useBoard(s => s.house)
   const asked = useBoard(s => s.wide)
   const alone = useBoard(s => s.alone)
-  const covered = useBoard(s => s.covered)
+  const covered = useBoard(coveredIn)
   const lines = useBoard(s => s.lines)
   const recentred = useBoard(s => s.recentred)
   const shot = useBoard(s => s.shot)

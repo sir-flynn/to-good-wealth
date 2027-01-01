@@ -14,7 +14,7 @@ import { finishes } from '../effects/finishing'
 import { Label } from '../labels/Label'
 import { holdJudgement } from '../pace/FrameTimes'
 import { useMoving } from '../pace/useMoving'
-import { useBoard } from '../store'
+import { coveredIn, useBoard } from '../store'
 import { grounds, type Island } from './beacon/grounds'
 import { GroundsOnBoard } from './beacon/onBoard'
 import { Shows } from './beacon/Shows'
@@ -51,7 +51,7 @@ export function TownLife() {
   const camera = useThree((s) => s.camera) as PerspectiveCamera
   const { width, height } = useThree((s) => s.size)
   const layout = useLayout()
-  const covered = useBoard((s) => s.covered)
+  const covered = useBoard(coveredIn)
   const asked = useGuide((s) => s.asked)
   const quality = useQuality()
   const { bloom, arrival } = quality
