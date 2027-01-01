@@ -30,7 +30,7 @@ type Telling = (card: Card, name: string, state: GameState) => Omit<Watched, 'ti
 const now = ({ cost = 0 }: Card, what = 'to pay now') => (cost > 0 ? { figure: { value: money(cost), what } } : {})
 
 const deal: Telling = (card, name) => ({
-  words: `${name} is looking at a deal.`, ...now(card),
+  words: `${name} is looking at a deal.`, ...now(card, card.taken ? 'paid' : undefined),
   came: card.taken ? `${name} bought it.` : lost(card) ? 'Somebody else got it.' : offerNews(card) ?? undefined,
 })
 const bill: Telling = (card, name, { legacy }) => ({ words: `This came to ${name}.`, ...now(card, 'paid'), came: card.saved && legacy ? savedBy(legacy, card.saved, name) : undefined })

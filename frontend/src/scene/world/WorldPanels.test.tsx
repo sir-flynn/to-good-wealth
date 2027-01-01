@@ -11,8 +11,10 @@ import { STILLS } from './stills'
 import { NOT_CONNECTED } from './words'
 import { Panels, WorldPanels } from './WorldPanels'
 
-vi.hoisted(() => {
-  globalThis.matchMedia = ((asked: string) => ({ matches: asked.includes('960px'), /* a laptop */ addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
+const on = vi.hoisted(() => {
+  const on = { laptop: true }
+  globalThis.matchMedia = ((asked: string) => ({ get matches() { return on.laptop && asked.includes('960px') }, addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
+  return on
 })
 vi.mock('virtual:world-there', () => ({ default: { fine: false, light: false, trial: false } })) // the same with and without maps on this machine
 
@@ -125,9 +127,12 @@ it('shows the way to the world to everybody while the whole bay is in view, in p
   try {
     expect(render({ destinations: [GLENEAGLES], offer })).not.toContain('data-shown')
     Object.assign(board, { wide: true })
+    expect(render({ destinations: [GLENEAGLES], offer })).not.toContain('data-shown') // the strip has it: ui/table/Edge.tsx
+    on.laptop = false
     expect(render({ destinations: [GLENEAGLES], offer })).toMatch(/data-shown[^>]*>Look round the world/)
     expect(render({ destinations: [GLENEAGLES], offer })).not.toContain('See your dream')
   } finally {
+    on.laptop = true
     Object.assign(board, { wide: false, cover: null })
     vi.unstubAllGlobals()
   }

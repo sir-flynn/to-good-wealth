@@ -54,6 +54,7 @@ function left(paper: HTMLElement): number {
 export function useEmblem(ref: RefObject<HTMLElement | null>, asked: boolean): number {
   const { places: { form, emblem } } = usePlaces()
   const [room, setRoom] = useState(Infinity)
-  useParts(ref, (paper) => (asked && form === 'laptop' ? [paper, ...paper.querySelectorAll('[data-part], [data-part] > *')] : []), (paper) => { if (asked && form === 'laptop') setRoom(left(paper)) })
-  return form !== 'laptop' || room >= emblem ? emblem : room < LEAST_EMBLEM ? 0 : room
+  const measures = asked && form !== 'upright'
+  useParts(ref, (paper) => (measures ? [paper, ...paper.querySelectorAll('[data-part], [data-part] > *')] : []), (paper) => { if (measures) setRoom(left(paper)) })
+  return !measures || room >= emblem ? emblem : room < LEAST_EMBLEM ? 0 : room
 }
