@@ -79,10 +79,14 @@ function drawBeside(cost: number, ms: number) {
   return pictures
 }
 
-it('leaves a slow card two thirds of its time for what is being made ready, and still draws at least once in a second and a half', () => {
-  expect(drawBeside(300, 9000)).toBeCloseTo(10, -1)
-  expect(drawBeside(300, 9000) * 300).toBeLessThan(9000 * 0.4)
+it('leaves a slow card half of its time for what is being made ready, and still draws at least once in a second and a half', () => {
+  expect(drawBeside(300, 9000)).toBeCloseTo(15, -1)
+  expect(drawBeside(300, 9000) * 300).toBeLessThan(9000 * 0.55)
   expect(drawBeside(2000, 9000)).toBeGreaterThanOrEqual(6)
+})
+
+it('never has somebody wait a quarter of a second for the next picture of a card that can draw it sooner', () => {
+  for (const cost of [30, 60, 80, 100]) expect(drawBeside(cost, 10_000)).toBeGreaterThan(40)
 })
 
 it('asks no more of a quick card than the pace of a busy board does', () => {

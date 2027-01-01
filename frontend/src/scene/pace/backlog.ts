@@ -5,8 +5,11 @@ import { thrift } from '../stage/thrift'
 const MOST = 3
 /** A fence this old has been forgotten, as when the card has given up. */
 const FORGOTTEN_MS = 400
-/** While something else is made ready, how long the card has for that after each picture, beside what the picture took, and at most. */
-const [REST, MOST_REST_MS] = [2, 1000]
+/**
+ * While something else is made ready, how long the card has for that after each picture, beside what the picture took, and at most. With all of
+ * that, pictures come no further apart than EVEN_MS unless the card is so slow that it would have less than half of its time for the other.
+ */
+const [REST, MOST_REST_MS, EVEN_MS] = [2, 1000, 200]
 
 interface Fence { sync: WebGLSync; at: number }
 
@@ -58,8 +61,10 @@ export class Backlog {
    * screen, so if a slow card drew the board every time, a place could take minutes to make. Ask `full` first.
    */
   resting(now: number): boolean {
-    return this.gl !== null && (this.fences.length > 0 || now - this.doneAt < Math.min(MOST_REST_MS, this.took * REST))
+    return this.gl !== null && (this.fences.length > 0 || now - this.doneAt < this.rest)
   }
+
+  private get rest() { return Math.min(MOST_REST_MS, this.took * REST, Math.max(this.took, EVEN_MS - this.took)) }
 
   /** A picture has just been asked for. */
   drew(now: number) {
