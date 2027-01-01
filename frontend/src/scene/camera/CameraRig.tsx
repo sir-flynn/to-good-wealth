@@ -42,11 +42,15 @@ const showsBay = (screen: Screen, width: number, height: number) => screen !== '
 
 type Orbit = ComponentRef<typeof OrbitControls>
 
+const houseAt = new Vector3(...HOUSE_VIEW.centre)
 /** How near the camera may come from where `offset` has it, hand or no hand: nowhere but round the house are there walls to end up in. */
 const leastFrom = (house: boolean) => (house ? houseReach(offset) : 0)
+/** Whether the camera turns round the house by now. On the way there, its walls are measured from a point that means nothing to whoever has taken hold. */
+const roundHouse = (orbit: Orbit, house: boolean) => house && orbit.target.distanceTo(houseAt) < HOME
 
 /** The controls hold the camera to these in every frame, so they are set only for a hand, and never so tight that taking hold would move it. Round the house, where one may come much closer, its walls are what holds. */
-function hold(orbit: Orbit, usual: number, house: boolean) {
+function hold(orbit: Orbit, usual: number, beside: boolean) {
+  const house = roundHouse(orbit, beside)
   const { radius, phi } = spherical.setFromVector3(offset.subVectors(orbit.object.position, orbit.target))
   orbit.minDistance = house ? leastFrom(house) : Math.min(usual * NEAREST, radius)
   orbit.maxDistance = Math.max(usual * FURTHEST, radius)
@@ -128,7 +132,7 @@ export function CameraRig({ screen }: { screen: Screen }) {
       if (hand.current.taken && last.width === width && last.height === height) hand.current.zoom *= zoom // the picture itself stays as it is, so nothing in it may jump
       else if (hand.current.taken) {
         offset.subVectors(camera.position, orbit.target).multiplyScalar(zoom)
-        offset.setLength(Math.max(offset.length(), leastFrom(beside === HOUSE_VIEW)))
+        offset.setLength(Math.max(offset.length(), leastFrom(roundHouse(orbit, beside === HOUSE_VIEW))))
         camera.position.copy(orbit.target).add(offset)
         if (hand.current.holding) hold(orbit, framing.distance, beside === HOUSE_VIEW)
       }
@@ -164,7 +168,7 @@ export function CameraRig({ screen }: { screen: Screen }) {
     shift.current.placed = true
     camera.setViewOffset(width, height, (-shift.current.x * width) / 2, (shift.current.y * height) / 2, width, height)
     if (holding) {
-      if (beside === HOUSE_VIEW) hold(orbit, framing.distance, true) // how near it may be differs from side to side
+      if (roundHouse(orbit, beside === HOUSE_VIEW)) hold(orbit, framing.distance, true) // how near it may be differs from side to side
       return
     }
 

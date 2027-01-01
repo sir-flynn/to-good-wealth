@@ -608,3 +608,27 @@ it.each([[150, 'the dining room'], [90, 'the great wall']])('does not end up ins
   }
   expect(stand().turn).toBeCloseTo(turn)
 })
+
+describe.each(WINDOWS)('a hand that takes hold just after the house was pressed, in a window of %d by %d', (width, height) => {
+  it.each([0, 0.1, 0.4, 1])('finds the camera where it is after %d seconds, and never in a wall later', async (seconds) => {
+    await open(width, height)
+    await go('dream')
+    settle()
+    await down() // from close to a dream and to one side, where the walls of the house would be further out than the camera
+    for (let i = 1; i <= 60 && stand().turn < 2; i++) { await drag(500 - i * 12, 400); frame() }
+    await up()
+    for (let i = 0; i < 40; i++) await wheel(-200)
+    await go('house')
+    settle(seconds)
+    const before = stand()
+    await down()
+    expect(stand().distance).toBeCloseTo(before.distance)
+    await drag(501, 400)
+    expect(Math.abs(frame().distance - before.distance)).toBeLessThan(0.01)
+    await up()
+    for (let i = 0; i < 80; i++) await wheel(-200)
+    settle()
+    const eye = camera.position.clone().sub(controls.target)
+    expect(eye.length()).toBeGreaterThanOrEqual(houseReach(eye) - 0.05)
+  })
+})

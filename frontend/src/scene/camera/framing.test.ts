@@ -331,6 +331,7 @@ it('lets a hand come close to every side of the house, but never into it', () =>
     const eye = centre.clone().addScaledVector(from, houseReach(from) / HOUSE_SCALE)
     const clear = eye.x < min.x || eye.x > max.x || eye.y > max.y || eye.z < min.z || eye.z > max.z
     expect(clear, `${turn} ${elevation}`).toBe(true)
+    expect(houseReach(from.clone().multiplyScalar(8))).toBeCloseTo(houseReach(from)) // the rig has an arrow as long as the way to the camera
   }
   // from the water it is much nearer than any other look at the board, and nearer than the sides allow
   const ahead = houseReach(viewDirection({ azimuth: 0, elevation: 0.21 }))
