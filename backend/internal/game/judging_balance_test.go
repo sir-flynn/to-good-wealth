@@ -31,6 +31,33 @@ func onBigDeals(name string, buy bool) kind {
 	}}
 }
 
+// readsWords buys a big deal when its words sound right, and has it surveyed when they do not. It reads as well as a bot does, which is
+// right two times in three, or else every time, and differs only in not putting a good deal off.
+func readsWords(name string, haggles, rightly bool) kind {
+	return kind{name: name, move: func(g *Game, p *Player, a Action) Action {
+		c := g.state.Card
+		if g.state.Phase != phaseCard || p.ID != g.state.TurnID || !c.surveyable() {
+			return a
+		}
+		worried, found := (g.dealt.snag != "") != (g.dealt.misread && !rightly), c.Approach.Check
+		switch {
+		case found != nil && !found.Clean, g.mayAccept(p, c, 0) != nil && a.Type != "haggle":
+			return Action{Type: "done"}
+		case worried && found == nil && p.Cash >= c.Cost+c.Approach.Fee:
+			return Action{Type: "check"}
+		case worried && found == nil:
+			return Action{Type: "done"}
+		}
+		if offer, ok := botOffer(c, g.seller.clue); haggles && ok {
+			return Action{Type: "haggle", Amount: offer}
+		}
+		if g.mayAccept(p, c, 0) != nil {
+			return Action{Type: "done"}
+		}
+		return Action{Type: "buy", Option: a.Option}
+	}}
+}
+
 // tossesUp buys this many in a hundred of what it could pay for. The toss comes from the card, as the dice of the game are not its own.
 func tossesUp(percent int) kind {
 	return kind{name: "tosses a coin", move: func(g *Game, p *Player, a Action) Action {
@@ -176,6 +203,8 @@ func TestWhatJudgingIsWorth(t *testing.T) {
 		borrowsAll.plays("buys all and borrows"),
 		onBigDeals("outside: buys all", true),
 		onBigDeals("outside: never buys", false),
+		readsWords("outside: reads", true, false),
+		readsWords("outside: reads rightly", true, true),
 		tossesUp(setting("RACE_TOSS", 68)),
 		judging{takes: never}.plays("never buys"),
 		readsAll.plays("big pack: reads"),
